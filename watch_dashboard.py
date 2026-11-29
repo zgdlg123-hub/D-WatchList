@@ -1,7 +1,6 @@
 import datetime
 import json
 import os
-import time
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
@@ -13,8 +12,6 @@ HTML_OUT = "docs/index.html"
 DATA_OUT = "docs/data.json"
 
 DING_WEBHOOK = os.environ.get("DING_WEBHOOK", "").strip()
-OSSEC_TOKEN = os.environ.get("OSSEC_TOKEN", "").strip()
-OSSEC_COOKIE = os.environ.get("OSSEC_COOKIE", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
 BJ_TZ = datetime.timezone(datetime.timedelta(hours=8))
 
@@ -53,7 +50,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .card .lbl { font-size: 11px; color: #64748b; }
     .c-green { color: #15803d; } .c-amber { color: #b45309; } .c-red { color: #b91c1c; }
     .table-box { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1120px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1060px; font-size: 13px; }
     th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
     th { background: #f1f5f9; font-weight: 600; color: #334155; position: sticky; top: 0; }
     th.col-lw { background: #eef2ff; color: #3730a3; }
@@ -87,7 +84,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📋 V9.8 + D-WatchList 双源实战盯盘</h1>
+        <h1>📋 V9.8 + D-WatchList 实战盯盘</h1>
         <div class="meta" id="metaLine">资金更新：-- ｜ 现价刷新：--</div>
       </div>
       <div class="meta" id="livePill" style="cursor:pointer;padding:4px 8px;background:#ecfdf5;color:#059669;border-radius:999px;font-weight:600;" onclick="toggleAutoLive()">🟢 现价15秒自动刷新</div>
@@ -96,7 +93,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="toolbar">
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 跑V9.8选股</button>
       <button class="btn btn-teal" onclick="openImportModal()">📋 批量导入老王</button>
-      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在刷新行情与腾讯资金...')">🔄 刷新数据</button>
+      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在刷新行情与腾讯参考...')">🔄 刷新数据</button>
       <button class="btn btn-primary" onclick="openAddModal()">➕ 加股(名/码)</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
       <button class="btn btn-gray" onclick="refreshLiveQuotes(true)">⚡ 秒刷现价</button>
@@ -122,10 +119,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <th>实时现价</th>
             <th>实时涨幅</th>
             <th>换手 / 均线</th>
-            <th class="col-lw">老王明盘(万)</th>
-            <th class="col-lw">老王暗盘 / 30分</th>
-            <th class="col-lw">老王总资 / 占流</th>
-            <th class="col-tx">腾讯参考(万)</th>
+            <th class="col-lw">老王明盘</th>
+            <th class="col-lw">老王暗盘</th>
+            <th class="col-tx">腾讯参考</th>
             <th>D活跃度</th>
             <th>实战研判信号</th>
             <th>防守 / 压力位</th>
@@ -136,15 +132,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      在老王页面跑完批量提取脚本后，点「📋 批量导入老王」粘贴结果即可自动填入对应股票行；现价每 15 秒自动跳动。
+      在老王页面点「抓老王全池」书签后，回本页点「📋 批量导入老王」粘贴即可填入；现价每 15 秒自动跳动。
     </div>
   </div>
 
-  <!-- 批量导入老王数据弹窗 -->
   <div class="modal-bg" id="importModal">
     <div class="modal">
-      <h3>📋 批量导入老王明暗盘</h3>
-      <p>把老王控制台抓出来的多行结果粘贴到下方（每行格式：<code>代码,明盘,暗盘</code>，例如 <code>002011,120.5,-35.0</code>）：</p>
+      <h3>📋 批量导入老王数据</h3>
+      <p>粘贴书签或控制台抓出来的多行内容（每行：<code>代码,明盘,暗盘</code>）：</p>
       <textarea id="importText" rows="6" placeholder="粘贴多行 代码,明盘,暗盘 ..."></textarea>
       <div class="modal-actions">
         <button class="btn btn-gray" onclick="closeModal('importModal')">取消</button>
@@ -153,11 +148,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- 跑 V9.8 选股弹窗 -->
   <div class="modal-bg" id="screenModal">
     <div class="modal">
       <h3>🎯 手动运行 V9.8 选股并自动入池</h3>
-      <p>选出后自动加入关注池，并刷新行情与资金（全程约 1 分 20 秒）：</p>
+      <p>选出后自动加入关注池，并刷新行情与参考（全程约 1 分 20 秒）：</p>
       <label class="chk-row"><input type="checkbox" id="chk3Act" checked> 条件一：命中3个关键词进攻（5~6灯）</label>
       <label class="chk-row"><input type="checkbox" id="chk2Act" checked> 条件二：命中2个关键词进攻（5~6灯）</label>
       <label class="chk-row"><input type="checkbox" id="chk3Di" checked> 条件三：命中3个关键词潜伏（3底同日）</label>
@@ -169,7 +163,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- 新增股票弹窗 -->
   <div class="modal-bg" id="addModal">
     <div class="modal">
       <h3>➕ 新增股票（支持中文名或代码）</h3>
@@ -183,7 +176,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- 绑定遥控器弹窗 -->
   <div class="modal-bg" id="patModal">
     <div class="modal">
       <h3>⚙️ 绑定 GitHub 遥控钥匙（仅存本机）</h3>
@@ -262,6 +254,30 @@ function openImportModal() {
   openModal("importModal");
 }
 
+function parseToWan(str) {
+  if (str === null || str === undefined) return NaN;
+  const s = String(str).trim().replace(/,/g, "");
+  if (!s) return NaN;
+  const n = parseFloat(s.replace(/[万亿元]/g, ""));
+  if (isNaN(n)) return NaN;
+  if (s.includes("亿")) return n * 10000;
+  return n;
+}
+
+function fmtWanOrYi(valOrStr) {
+  if (valOrStr === null || valOrStr === undefined || String(valOrStr).trim() === "") {
+    return `<span class="sub">-</span>`;
+  }
+  const s = String(valOrStr).trim();
+  const n = parseToWan(s);
+  if (isNaN(n)) return `<span>${esc(s)}</span>`;
+  const cls = n > 0 ? "up" : (n < 0 ? "down" : "");
+  const sign = n > 0 ? "+" : (n < 0 ? "-" : "");
+  const absW = Math.abs(n);
+  const outTxt = absW >= 10000 ? `${sign}${(absW / 10000).toFixed(2)}亿` : `${sign}${absW.toFixed(2)}万`;
+  return `<span class="${cls}">${outTxt}</span>`;
+}
+
 function applyBatchImport() {
   const raw = document.getElementById("importText").value.trim();
   if (!raw) return alert("请先粘贴老王数据");
@@ -277,36 +293,33 @@ function applyBatchImport() {
     const code = (parts[0] || "").trim();
     const r = mapByCode[code];
     if (!r) return;
-    const mp = parseFloat(parts[1]);
-    const ap = parseFloat(parts[2]);
-    if (!isNaN(mp)) r.lw_mingpan = Number(mp.toFixed(1));
-    if (!isNaN(ap)) r.lw_anpan = Number(ap.toFixed(1));
-    if (!isNaN(mp) || !isNaN(ap)) {
-      const mVal = isNaN(mp) ? 0 : mp;
-      const aVal = isNaN(ap) ? 0 : ap;
-      r.lw_total = Number((mVal + aVal).toFixed(1));
-      if (aVal > 0 && mVal <= 0) {
-        r.signal = "🟡明砸暗吸";
-        r.signal_tip = "导入数据·暗盘承接";
-      } else if (mVal > 0 && aVal < 0) {
-        r.signal = "⚠️明拉暗砸";
-        r.signal_tip = "导入数据·表面拉升";
-      } else if (mVal > 0 && aVal > 0) {
-        r.signal = "🔥明暗共振";
-        r.signal_tip = "导入数据·双线净入";
-      }
-      matched++;
+    const mpStr = (parts[1] || "").trim();
+    const apStr = (parts[2] || "").trim();
+    if (mpStr) r.lw_mingpan = mpStr;
+    if (apStr) r.lw_anpan = apStr;
+    const mpNum = parseToWan(mpStr);
+    const apNum = parseToWan(apStr);
+    if (!isNaN(apNum) && apNum > 0 && (isNaN(mpNum) || mpNum <= 0)) {
+      r.signal = "🟡明砸暗吸";
+      r.signal_tip = "导入数据·暗盘承接";
+    } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum < 0) {
+      r.signal = "⚠️明拉暗砸";
+      r.signal_tip = "导入数据·表面拉升";
+    } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum > 0) {
+      r.signal = "🔥明暗共振";
+      r.signal_tip = "导入数据·双线净入";
     }
+    matched++;
   });
 
   if (matched > 0) {
-    STATE.fund_status = `已导入老王 ${matched}/${rows.length} 只 + 腾讯参考`;
+    STATE.fund_status = `已导入老王 ${matched}/${rows.length} 只`;
     STATE.update_time = new Date().toTimeString().slice(0, 5);
     renderTable();
     closeModal("importModal");
-    showStatus(`✅ 已自动匹配并填入 ${matched} 只股票的老王明暗盘数据！`, false);
+    showStatus(`✅ 已填入 ${matched} 只股票的老王数据（万/亿保留两位小数）！`, false);
   } else {
-    alert("没有匹配到当前监控池里的股票代码，请检查格式是否为：代码,明盘,暗盘");
+    alert("未匹配到监控池股票代码，请检查格式：代码,明盘,暗盘");
   }
 }
 
@@ -320,11 +333,6 @@ function fmtNum(val, dec=1) {
   const n = Number(val);
   const cls = n > 0 ? "up" : (n < 0 ? "down" : "");
   return `<span class="${cls}">${n >= 0 ? "+" : ""}${n.toFixed(dec)}</span>`;
-}
-function fmtPct(val) {
-  if (val === null || val === undefined || isNaN(val)) return "";
-  const n = Number(val);
-  return `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
 }
 
 function renderTable() {
@@ -350,22 +358,6 @@ function renderTable() {
       ? `防 ${Number(r.def_price).toFixed(2)}<span class="sub">压 ${Number(r.res_price).toFixed(2)}</span>`
       : "-";
 
-    const lwPlainCell = r.lw_mingpan != null
-      ? `${fmtNum(r.lw_mingpan, 1)}<span class="sub">${fmtPct(r.lw_plain_mv_pct)}</span>`
-      : `<span class="sub">-</span>`;
-
-    let lwGraySub = "";
-    if (r.gray_30m != null && !isNaN(r.gray_30m)) {
-      const m = Number(r.gray_30m);
-      const mCls = m > 0 ? "up" : (m < 0 ? "down" : "");
-      lwGraySub = `<span class="sub">30分 <span class="${mCls}">${m >= 0 ? "+" : ""}${m.toFixed(0)}</span></span>`;
-    }
-    const lwGrayCell = r.lw_anpan != null ? `${fmtNum(r.lw_anpan, 1)}${lwGraySub}` : `<span class="sub">-</span>`;
-
-    const lwTotCell = r.lw_total != null
-      ? `${fmtNum(r.lw_total, 1)}<span class="sub">占流 ${fmtPct(r.lw_total_mv_pct)}</span>`
-      : `<span class="sub">-</span>`;
-
     const txCell = (r.tx_main != null || r.tx_small != null)
       ? `主 ${fmtNum(r.tx_main, 1)}<span class="sub">小 ${fmtNum(r.tx_small, 1)}</span>`
       : `-`;
@@ -379,9 +371,8 @@ function renderTable() {
       <td>${Number(r.price || 0).toFixed(2)}</td>
       <td class="${chgCls}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</td>
       <td>${Number(r.hsl || 0).toFixed(1)}%${vwapTxt}</td>
-      <td>${lwPlainCell}</td>
-      <td>${lwGrayCell}</td>
-      <td>${lwTotCell}</td>
+      <td>${fmtWanOrYi(r.lw_mingpan)}</td>
+      <td>${fmtWanOrYi(r.lw_anpan)}</td>
       <td>${txCell}</td>
       <td>${r.d_active == null ? "-" : r.d_active}</td>
       <td><span class="badge">${esc(sig)}</span>${sigTip}</td>
@@ -390,7 +381,7 @@ function renderTable() {
     </tr>`;
   });
 
-  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : '<tr><td colspan="13">当前股票池为空，点击上方「🎯 跑V9.8选股」「➕ 加股」或「📷 截图识股」</td></tr>';
+  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : '<tr><td colspan="12">当前股票池为空，点击上方「🎯 跑V9.8选股」「➕ 加股」或「📷 截图识股」</td></tr>';
   document.getElementById("cntTotal").textContent = rows.length;
   document.getElementById("cntRes").textContent = resCnt;
   document.getElementById("cntHid").textContent = hidCnt;
@@ -1037,7 +1028,7 @@ def main():
         return
 
     symbols = [f"{get_market_prefix(item['code'])}{item['code']}" for item in pool]
-    print(f"开始拉取 {len(symbols)} 只股票行情与腾讯资金...", flush=True)
+    print(f"开始拉取 {len(symbols)} 只股票行情与腾讯参考...", flush=True)
     qt_map = fetch_qt_batch(symbols)
     ff_map = fetch_ff_batch(symbols)
     pk_map = fetch_pk_batch(symbols)
@@ -1074,10 +1065,6 @@ def main():
             "hsl": rt["hsl"],
             "lw_mingpan": None,
             "lw_anpan": None,
-            "lw_total": None,
-            "gray_30m": None,
-            "lw_plain_mv_pct": None,
-            "lw_total_mv_pct": None,
             "tx_main": tx_fund["mingpan"] if tx_fund else None,
             "tx_small": tx_fund["anpan"] if tx_fund else None,
             "sort_mv_pct": metrics["total_mv_pct"],
@@ -1092,7 +1079,7 @@ def main():
         reverse=True,
     )
 
-    fund_status = "腾讯参考已更新(支持批量导入老王)"
+    fund_status = "腾讯参考已更新"
 
     render_outputs({
         "update_time": now_str,
@@ -1116,7 +1103,7 @@ def main():
 
     for r in show_list:
         tag_s = f" [{r['v98_tag']}]" if r["v98_tag"] else ""
-        tx_s = f"腾讯：主 `{r['tx_main']:+.1f}万` / 小 `{r['tx_small']:+.1f}万`" if r["tx_main"] is not None else "腾讯：`-`"
+        tx_s = f"腾讯：主 `{r['tx_main']:+.1f}` / 小 `{r['tx_small']:+.1f}`" if r["tx_main"] is not None else "腾讯：`-`"
         lines.append(
             f"- **{r['name']}({r['code']})**{tag_s} **{r['signal']}**（{r['signal_tip']}）  \n"
             f"  现价 `{r['price']}`({r['change_pct']:+.2f}%·{r['vwap_tag']}) | D值 `{r['d_active']}`  \n"
