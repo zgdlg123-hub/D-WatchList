@@ -287,7 +287,6 @@ async function saveLwTokenAndTest() {
   await tryLocalLwFetch(true);
 }
 
-// === 本机浏览器直连老王接口尝试（受老王服务器跨域/CORS策略影响，若被浏览器拦截会给出明确提示） ===
 async function tryLocalLwFetch(showNotice) {
   const tok = getLwToken();
   const rows = STATE.rows || [];
