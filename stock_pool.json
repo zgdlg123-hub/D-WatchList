@@ -1,10 +1,58 @@
 [
   {
+    "code": "002011",
+    "name": "盾安环境",
+    "group": "V9.9中启",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图同[中启]｜6灯(主+资)",
+    "def_price": 11.11,
+    "res_price": 14.98
+  },
+  {
+    "code": "600563",
+    "name": "法拉电子",
+    "group": "V9.9中启",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图同[中启]｜6灯(主+资)",
+    "def_price": 107.34,
+    "res_price": 122.82
+  },
+  {
+    "code": "002913",
+    "name": "奥士康",
+    "group": "V9.9中启",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图同[中启]｜5灯(主+资)",
+    "def_price": 60.54,
+    "res_price": 98.18
+  },
+  {
+    "code": "002713",
+    "name": "东易日盛",
+    "group": "V9.9中启",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图同[中启]｜5灯(主+资)",
+    "def_price": 7.38,
+    "res_price": 9.33
+  },
+  {
     "code": "600094",
     "name": "大名城",
     "group": "手动自选",
     "source": "manual",
-    "added_date": "2026-11-29"
+    "added_date": "2026-11-27",
+    "hit_times": 2,
+    "v98_tag": "2图同[中启]｜6灯(主+资)",
+    "def_price": 4.27,
+    "res_price": 4.71
   },
   {
     "code": "603057",
@@ -49,12 +97,12 @@
   {
     "code": "002141",
     "name": "贤丰控股",
-    "group": "V9.9底启",
+    "group": "V9.9中启",
     "source": "auto",
     "added_date": "2026-11-27",
     "hit_times": 1,
-    "v98_tag": "2图同[底启]｜5灯(豁免)",
-    "def_price": 4.5,
+    "v98_tag": "2图同[中启]｜5灯(主+资)",
+    "def_price": 4.59,
     "res_price": 5.2
   },
   {
