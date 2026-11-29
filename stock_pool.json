@@ -1,5 +1,19 @@
 [
   {
+    "code": "600094",
+    "name": "大名城",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-11-29"
+  },
+  {
+    "code": "603057",
+    "name": "紫燕食品",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-11-29"
+  },
+  {
     "code": "002190",
     "name": "成飞集成",
     "group": "V9.9底启",
