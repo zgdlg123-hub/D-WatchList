@@ -1,5 +1,12 @@
 [
   {
+    "code": "002387",
+    "name": "维信诺",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-11-29"
+  },
+  {
     "code": "603931",
     "name": "格林达",
     "group": "右侧进攻",
@@ -74,7 +81,7 @@
     "hit_times": 1,
     "v98_tag": "右侧进攻·3图[板]｜5灯",
     "def_price": 20.12,
-    "res_price": 23.0
+    "res_price": 23
   },
   {
     "code": "603667",
@@ -140,7 +147,7 @@
     "hit_times": 1,
     "v98_tag": "右侧进攻·2图[板]｜5灯",
     "def_price": 10.54,
-    "res_price": 13.0
+    "res_price": 13
   },
   {
     "code": "002491",
@@ -250,7 +257,7 @@
     "hit_times": 1,
     "v98_tag": "底部反转·3图[底]｜3灯",
     "def_price": 8.86,
-    "res_price": 10.0
+    "res_price": 10
   },
   {
     "code": "600338",
