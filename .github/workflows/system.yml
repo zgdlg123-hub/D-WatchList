@@ -1,0 +1,82 @@
+name: V9.8 选股 + D-WatchList 盯盘系统
+
+on:
+  schedule:
+    # 盘中仅刷资金盯盘看板（北京时间 10:00 / 11:20 / 14:00）
+    - cron: '0 2 * * 1-5'
+    - cron: '20 3 * * 1-5'
+    - cron: '0 6 * * 1-5'
+    # 尾盘全流程：14:25 自动跑 V9.8 选股 -> 入池 -> 算明暗盘 -> 更新网页
+    - cron: '25 6 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: '运行模式（选股+盯盘 / 仅刷盯盘看板）'
+        required: true
+        default: 'screen_and_watch'
+        type: choice
+        options:
+          - screen_and_watch
+          - watch_only
+      pick_3_active:
+        description: '条件一：3图同字进攻（3个相同积极字+今日5~6灯）'
+        required: false
+        default: true
+        type: boolean
+      pick_2_active:
+        description: '条件二：2图同字进攻（2个相同积极字+今日5~6灯）'
+        required: false
+        default: true
+        type: boolean
+      pick_3_di:
+        description: '条件三：3图同底潜伏（3个底同日·免5灯）'
+        required: false
+        default: true
+        type: boolean
+      pick_2_di:
+        description: '条件四：2图同底潜伏（2个底同日·免5灯）'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  run-system:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install -q -r requirements.txt
+
+      - name: 1. 运行 V9.8 选股并自动入池
+        if: (github.event_name == 'schedule' && github.event.schedule == '25 6 * * 1-5') || (github.event_name == 'workflow_dispatch' && github.event.inputs.run_mode == 'screen_and_watch')
+        env:
+          DING_WEBHOOK: ${{ secrets.DING_WEBHOOK }}
+          PICK_3_ACTIVE: ${{ github.event.inputs.pick_3_active }}
+          PICK_2_ACTIVE: ${{ github.event.inputs.pick_2_active }}
+          PICK_3_DI: ${{ github.event.inputs.pick_3_di }}
+          PICK_2_DI: ${{ github.event.inputs.pick_2_di }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python v72_screener.py
+
+      - name: 2. 运行明暗盘盯盘并生成网页看板
+        env:
+          DING_WEBHOOK: ${{ secrets.DING_WEBHOOK }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python watch_dashboard.py
+
+      - name: 3. 自动保存股票池与最新网页看板
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add stock_pool.json docs/index.html
+          git diff --staged --quiet || (git commit -m "自动更新选股池与盯盘看板" && git pull --rebase && git push)
