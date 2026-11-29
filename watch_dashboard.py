@@ -39,6 +39,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .btn-amber { background: #d97706; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
     .btn-teal { background: #0d9488; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
     .btn-gray { background: #e2e8f0; color: #334155; }
     .btn-del { background: #fee2e2; color: #b91c1c; padding: 4px 8px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -51,13 +52,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .card .lbl { font-size: 11px; color: #64748b; }
     .c-green { color: #15803d; } .c-amber { color: #b45309; } .c-red { color: #b91c1c; }
     .table-box { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1060px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1080px; font-size: 13px; }
     th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
     th { background: #f1f5f9; font-weight: 600; color: #334155; position: sticky; top: 0; }
     th.col-lw { background: #eef2ff; color: #3730a3; }
     th.col-tx { background: #f0f9ff; color: #0369a1; }
     td:first-child, th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; padding-left: 10px; }
     th:first-child { background: #f1f5f9; z-index: 2; }
+    .stk-cell { display: flex; align-items: center; gap: 7px; }
+    .stk-chk { width: 16px; height: 16px; margin: 0; accent-color: #dc2626; cursor: pointer; flex-shrink: 0; }
     tr.row-green td { background: #e8f8ec; }
     tr.row-yellow td { background: #fef9db; }
     tr.row-red td { background: #fdeaea; }
@@ -94,10 +97,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="toolbar">
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 跑V9.8选股</button>
       <button class="btn btn-teal" onclick="goFetchLaowang()">⚡ 一键去老王抓数据</button>
-      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在刷新行情与腾讯参考...')">🔄 刷新数据</button>
-      <button class="btn btn-primary" onclick="openAddModal()">➕ 加股(名/码)</button>
+      <button class="btn btn-primary" onclick="openAddModal()">➕ 批量加股</button>
+      <button class="btn btn-red" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 批量删除</button>
+      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在刷新行情与腾讯参考...')">🔄 刷新行情</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
-      <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴老王</button>
+      <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
       <button class="btn btn-gray" onclick="refreshLiveQuotes(true)">⚡ 秒刷现价</button>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
@@ -116,7 +120,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <table>
         <thead>
           <tr>
-            <th>股票</th>
+            <th>
+              <div class="stk-cell">
+                <input type="checkbox" class="stk-chk" id="chkAll" onchange="toggleSelectAll(this.checked)">
+                <span>股票</span>
+              </div>
+            </th>
             <th>V9.8形态 / 分组</th>
             <th>实时现价</th>
             <th>实时涨幅</th>
@@ -134,7 +143,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      标准流程：① 点「🎯 跑V9.8选股」或「➕ 加股」→ ② 点「⚡ 一键去老王抓数据」自动抓完跳回并永久保存（刷新不丢）。
+      标准流程：① 点「🎯 跑V9.8选股」或「➕ 批量加股」→ ② 自动/一键去老王补抓暗盘并永久保存（刷新不丢）；不想要的票可勾选后点「🗑️ 批量删除」。
+    </div>
+  </div>
+
+  <div class="modal-bg" id="deleteModal">
+    <div class="modal">
+      <h3>🗑️ 确认移出关注池</h3>
+      <p id="delConfirmText">确定移出选中的股票吗？</p>
+      <div class="modal-actions">
+        <button class="btn btn-gray" onclick="closeModal('deleteModal')">取消</button>
+        <button class="btn btn-red" id="btnConfirmDel" onclick="executeDelete()">确认删除</button>
+      </div>
     </div>
   </div>
 
@@ -167,10 +187,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <div class="modal-bg" id="addModal">
     <div class="modal">
-      <h3>➕ 新增股票（支持中文名或代码）</h3>
+      <h3>➕ 批量新增股票（支持中文名或代码）</h3>
       <p>可一次输入多只，用空格、逗号或换行隔开。例如：<br><b>贵州茅台 平安银行 000001</b></p>
-      <textarea id="addInput" rows="3" placeholder="输入股票名称或6位代码..."></textarea>
+      <textarea id="addInput" rows="4" placeholder="输入股票名称或6位代码..."></textarea>
       <input id="addGroup" type="text" value="手动自选" placeholder="分组名称（默认：手动自选）">
+      <label class="chk-row" style="border-bottom:none;">
+        <input type="checkbox" id="chkAutoLwAfterAdd" checked>
+        入池并刷新行情后，自动跳去老王补抓新股暗盘
+      </label>
       <div class="modal-actions">
         <button class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
         <button class="btn btn-primary" id="btnDoAdd" onclick="submitAddStocks()">识别并加入</button>
@@ -181,7 +205,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="modal-bg" id="patModal">
     <div class="modal">
       <h3>⚙️ 绑定 GitHub 遥控钥匙（仅存本机）</h3>
-      <p>粘贴你的 GitHub 个人钥匙（ghp_ 开头，已勾 repo 与 workflow）。钥匙只保存在你这部手机本地。</p>
+      <p>粘贴你的 GitHub 个人钥匙（ghp_ 开头，已勾 repo 与 workflow）。换新浏览器（如 Via）时需重新绑定一次。</p>
       <input id="patInput" type="password" placeholder="粘贴 ghp_ 开头的遥控钥匙...">
       <div class="modal-actions">
         <button class="btn btn-gray" onclick="clearPat()">清除</button>
@@ -199,6 +223,8 @@ let STATE = __INITIAL_DATA_JSON__;
 let AUTO_LIVE = true;
 let LIVE_TIMER = null;
 let LAST_LIVE_TIME = "等待刷新";
+let SELECTED_CODES = new Set();
+let PENDING_DEL_CODES = [];
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -248,7 +274,11 @@ function clearPat() {
   showStatus("已清除本机保存的遥控钥匙。", false);
 }
 function requirePat() {
-  if (!getPat()) { openPatModal(); return false; }
+  if (!getPat()) {
+    showStatus("⚠️ 请先绑定 GitHub 遥控钥匙（ghp_ 开头），绑定后才能新增/删除/选股。", true);
+    openPatModal();
+    return false;
+  }
   return true;
 }
 
@@ -325,13 +355,15 @@ function mergeCachedLaowangIntoState() {
   }
 }
 
-function goFetchLaowang() {
+function goFetchLaowang(customCodes) {
   const rows = STATE.rows || [];
-  if (!rows.length) return alert("当前股票池为空，请先点「🎯 跑V9.8选股」或「➕ 加股」");
-  const codes = rows.map(r => String(r.code).trim()).filter(Boolean);
+  let codes = Array.isArray(customCodes) && customCodes.length
+    ? customCodes.map(c => String(c).trim()).filter(Boolean)
+    : rows.map(r => String(r.code).trim()).filter(Boolean);
+  if (!codes.length) return alert("当前股票池为空，请先点「🎯 跑V9.8选股」或「➕ 批量加股」");
   const backUrl = location.origin + location.pathname;
   const target = `https://stock.ossec.cn/tools#dwl_codes=${encodeURIComponent(codes.join(","))}&dwl_back=${encodeURIComponent(backUrl)}`;
-  showStatus(`🚀 正在携带当前 ${codes.length} 只股票前往老王自动抓取...`, false);
+  showStatus(`🚀 正在携带 ${codes.length} 只股票前往老王极速抓取暗盘...`, false);
   location.href = target;
 }
 
@@ -340,14 +372,61 @@ function openImportModal() {
   openModal("importModal");
 }
 
+async function ghReq(path, method="GET", body=null) {
+  const pat = getPat();
+  const sep = path.includes("?") ? "&" : "?";
+  const url = `https://api.github.com/repos/${REPO}/${path}${method === "GET" ? sep + "_=" + Date.now() : ""}`;
+  const opts = {
+    method,
+    headers: { "Authorization": "Bearer " + pat, "Accept": "application/vnd.github+json" }
+  };
+  if (body) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body);
+  }
+  const resp = await fetch(url, opts);
+  if (resp.status === 204) return {};
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const err = new Error(data.message || ("HTTP " + resp.status));
+    err.status = resp.status;
+    throw err;
+  }
+  return data;
+}
+
+async function ghGetJsonFile(filePath) {
+  const res = await ghReq(`contents/${filePath}?ref=main`);
+  return { sha: res.sha, data: JSON.parse(b64ToUtf8(res.content)) };
+}
+async function ghPutFile(filePath, contentB64, message, sha=null) {
+  const payload = { message, content: contentB64, branch: "main" };
+  if (sha) payload.sha = sha;
+  return await ghReq(`contents/${filePath}`, "PUT", payload);
+}
+
+// 带冲突自动重试的 JSON 文件更新（解决删除/保存时的 409 冲突报错）
+async function ghUpdateJsonWithRetry(filePath, modifierFn, commitMsg) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { sha, data } = await ghGetJsonFile(filePath);
+    const nextData = modifierFn(data);
+    try {
+      await ghPutFile(filePath, utf8ToB64(JSON.stringify(nextData, null, 2)), commitMsg, sha);
+      return nextData;
+    } catch (e) {
+      if (e.status === 409 && attempt === 0) continue;
+      throw e;
+    }
+  }
+}
+
 async function persistStateToGitHub() {
   if (!getPat() || !REPO) return false;
   try {
-    const { sha } = await ghGetJsonFile("docs/data.json");
-    await ghPutFile("docs/data.json", utf8ToB64(JSON.stringify(STATE, null, 2)), "自动保存老王明暗盘数据", sha);
+    await ghUpdateJsonWithRetry("docs/data.json", () => STATE, "同步看板最新状态");
     return true;
   } catch (e) {
-    console.log("同步老王数据到云端失败:", e.message);
+    console.log("同步data.json失败:", e.message);
     return false;
   }
 }
@@ -377,12 +456,13 @@ async function importLaowangText(raw, isAuto) {
 
   if (matched > 0) {
     saveLwCache(cache);
-    STATE.fund_status = `已保存老王 ${matched}/${rows.length} 只`;
+    const totalLw = rows.filter(r => r.lw_mingpan != null || r.lw_anpan != null).length;
+    STATE.fund_status = `已保存老王 ${totalLw}/${rows.length} 只`;
     STATE.update_time = new Date().toTimeString().slice(0, 5);
     renderTable();
     const cloudSaved = await persistStateToGitHub();
-    const tip = cloudSaved ? "并已同步永久保存到云端与本机（刷新不丢）" : "并已永久保存在本机（刷新不丢）";
-    showStatus(`✅ ${isAuto ? "老王自动回传成功！" : "导入成功！"}已更新 ${matched} 只股票${tip}。`, false);
+    const tip = cloudSaved ? "并已永久保存到云端与本机（刷新不丢）" : "并已永久保存在本机（刷新不丢）";
+    showStatus(`✅ ${isAuto ? "老王自动回传成功！" : "导入成功！"}本次更新 ${matched} 只股票${tip}。`, false);
   }
   return matched;
 }
@@ -409,6 +489,90 @@ async function receiveLaowangFromHash() {
   return matched > 0;
 }
 
+function updateSelectUI() {
+  const rows = STATE.rows || [];
+  const validSet = new Set(rows.map(r => String(r.code).trim()));
+  for (const c of Array.from(SELECTED_CODES)) {
+    if (!validSet.has(c)) SELECTED_CODES.delete(c);
+  }
+  const cnt = SELECTED_CODES.size;
+  const btn = document.getElementById("btnBatchDel");
+  if (btn) btn.textContent = cnt > 0 ? `🗑️ 批量删除(${cnt})` : "🗑️ 批量删除";
+  const chkAll = document.getElementById("chkAll");
+  if (chkAll) chkAll.checked = rows.length > 0 && cnt === rows.length;
+}
+
+function toggleRowSelect(code, checked) {
+  const c = String(code).trim();
+  if (checked) SELECTED_CODES.add(c); else SELECTED_CODES.delete(c);
+  updateSelectUI();
+}
+
+function toggleSelectAll(checked) {
+  const rows = STATE.rows || [];
+  SELECTED_CODES.clear();
+  if (checked) rows.forEach(r => SELECTED_CODES.add(String(r.code).trim()));
+  document.querySelectorAll(".row-chk").forEach(el => { el.checked = checked; });
+  updateSelectUI();
+}
+
+function openSingleDeleteModal(code, name) {
+  if (!requirePat()) return;
+  PENDING_DEL_CODES = [String(code).trim()];
+  document.getElementById("delConfirmText").innerHTML = `确定将 <b>${esc(name)}(${esc(code)})</b> 移出关注清单吗？`;
+  openModal("deleteModal");
+}
+
+function openBatchDeleteModal() {
+  if (!requirePat()) return;
+  const list = Array.from(SELECTED_CODES);
+  if (!list.length) {
+    showStatus("ℹ️ 请先勾选股票名称左侧的方框，再点「🗑️ 批量删除」。", false);
+    return;
+  }
+  PENDING_DEL_CODES = list;
+  const names = (STATE.rows || [])
+    .filter(r => SELECTED_CODES.has(String(r.code).trim()))
+    .map(r => `${r.name}(${r.code})`);
+  const preview = names.slice(0, 6).join("、") + (names.length > 6 ? ` 等共 ${names.length} 只` : "");
+  document.getElementById("delConfirmText").innerHTML = `确定批量移出以下 <b>${list.length}</b> 只股票吗？<br><span style="color:#0f172a;">${esc(preview)}</span>`;
+  openModal("deleteModal");
+}
+
+async function executeDelete() {
+  if (!PENDING_DEL_CODES.length) return closeModal("deleteModal");
+  const delSet = new Set(PENDING_DEL_CODES);
+  const btn = document.getElementById("btnConfirmDel");
+  btn.disabled = true;
+  btn.textContent = "删除中...";
+  showStatus(`正在从关注池移出 ${delSet.size} 只股票...`, false);
+  try {
+    await ghUpdateJsonWithRetry(
+      "stock_pool.json",
+      pool => (Array.isArray(pool) ? pool.filter(x => !delSet.has(String(x.code).trim())) : []),
+      `网页删除股票 ${delSet.size} 只`
+    );
+    STATE.rows = (STATE.rows || []).filter(r => !delSet.has(String(r.code).trim()));
+    const cache = getLwCache();
+    delSet.forEach(c => {
+      delete cache[c];
+      SELECTED_CODES.delete(c);
+    });
+    saveLwCache(cache);
+    renderTable();
+    closeModal("deleteModal");
+    await persistStateToGitHub();
+    showStatus(`✅ 已成功移出 ${delSet.size} 只股票并同步保存！`, false);
+  } catch (e) {
+    closeModal("deleteModal");
+    showStatus(`❌ 删除失败：${esc(e.message)}（请检查是否已在当前浏览器点「⚙️ 绑定遥控器」且钥匙勾选了 repo 权限）`, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "确认删除";
+    PENDING_DEL_CODES = [];
+  }
+}
+
 function getPrefix(code) {
   if (code.startsWith("6") || code.startsWith("9")) return "sh";
   if (code.startsWith("0") || code.startsWith("3")) return "sz";
@@ -425,6 +589,7 @@ function renderTable() {
   const rows = STATE.rows || [];
   let resCnt = 0, hidCnt = 0, warnCnt = 0;
   const htmlList = rows.map(r => {
+    const codeStr = String(r.code).trim();
     const sig = r.signal || "🔍分歧博弈";
     let rowCls = "row-normal";
     if (sig.includes("共振") || sig.includes("涌动")) { rowCls = "row-green"; resCnt++; }
@@ -450,9 +615,15 @@ function renderTable() {
 
     const vwapTxt = r.vwap_tag ? `<span class="sub">${esc(r.vwap_tag)}</span>` : "";
     const sigTip = r.signal_tip ? `<span class="sub">${esc(r.signal_tip)}</span>` : "";
+    const isChecked = SELECTED_CODES.has(codeStr) ? "checked" : "";
 
-    return `<tr class="${rowCls}" data-code="${esc(r.code)}">
-      <td><span class="name">${esc(r.name)}</span><span class="code">${esc(r.code)}</span></td>
+    return `<tr class="${rowCls}" data-code="${esc(codeStr)}">
+      <td>
+        <div class="stk-cell">
+          <input type="checkbox" class="stk-chk row-chk" ${isChecked} onchange="toggleRowSelect('${esc(codeStr)}', this.checked)">
+          <div><span class="name">${esc(r.name)}</span><span class="code">${esc(codeStr)}</span></div>
+        </div>
+      </td>
       <td>${v98Cell}</td>
       <td>${Number(r.price || 0).toFixed(2)}</td>
       <td class="${chgCls}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</td>
@@ -463,17 +634,18 @@ function renderTable() {
       <td>${r.d_active == null ? "-" : r.d_active}</td>
       <td><span class="badge">${esc(sig)}</span>${sigTip}</td>
       <td>${defRes}</td>
-      <td><button class="btn-del" onclick="deleteStock('${esc(r.code)}','${esc(r.name)}')">删</button></td>
+      <td><button class="btn-del" onclick="openSingleDeleteModal('${esc(codeStr)}','${esc(r.name)}')">删</button></td>
     </tr>`;
   });
 
-  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : '<tr><td colspan="12">当前股票池为空，点击上方「🎯 跑V9.8选股」「➕ 加股」或「📷 截图识股」</td></tr>';
+  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : '<tr><td colspan="12">当前股票池为空，点击上方「🎯 跑V9.8选股」「➕ 批量加股」或「📷 截图识股」</td></tr>';
   document.getElementById("cntTotal").textContent = rows.length;
   document.getElementById("cntRes").textContent = resCnt;
   document.getElementById("cntHid").textContent = hidCnt;
   document.getElementById("cntWarn").textContent = warnCnt;
   document.getElementById("metaLine").textContent =
     `资金更新：${STATE.update_time || "--"}（${STATE.fund_status || ""}） ｜ 现价刷新：${LAST_LIVE_TIME}`;
+  updateSelectUI();
 }
 
 function refreshLiveQuotes(manual) {
@@ -534,35 +706,6 @@ function startLiveLoop() {
   LIVE_TIMER = setInterval(() => { if (AUTO_LIVE && !document.hidden) refreshLiveQuotes(false); }, 15000);
 }
 
-async function ghReq(path, method="GET", body=null) {
-  const pat = getPat();
-  const sep = path.includes("?") ? "&" : "?";
-  const url = `https://api.github.com/repos/${REPO}/${path}${method === "GET" ? sep + "_=" + Date.now() : ""}`;
-  const opts = {
-    method,
-    headers: { "Authorization": "Bearer " + pat, "Accept": "application/vnd.github+json" }
-  };
-  if (body) {
-    opts.headers["Content-Type"] = "application/json";
-    opts.body = JSON.stringify(body);
-  }
-  const resp = await fetch(url, opts);
-  if (resp.status === 204) return {};
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new Error(data.message || ("HTTP " + resp.status));
-  return data;
-}
-
-async function ghGetJsonFile(filePath) {
-  const res = await ghReq(`contents/${filePath}?ref=main`);
-  return { sha: res.sha, data: JSON.parse(b64ToUtf8(res.content)) };
-}
-async function ghPutFile(filePath, contentB64, message, sha=null) {
-  const payload = { message, content: contentB64, branch: "main" };
-  if (sha) payload.sha = sha;
-  return await ghReq(`contents/${filePath}`, "PUT", payload);
-}
-
 async function syncLatestDataFromGh() {
   if (!getPat() || !REPO) return;
   try {
@@ -579,7 +722,7 @@ async function syncLatestDataFromGh() {
 }
 
 async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
-  if (!requirePat()) return;
+  if (!requirePat()) return false;
   const b1 = document.getElementById("btnRefreshFund");
   const b2 = document.getElementById("btnScreen");
   b1.disabled = true; b2.disabled = true;
@@ -591,6 +734,7 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
       inputs: Object.assign({ run_mode: runMode }, extraInputs)
     });
     let done = false;
+    let isSuccess = false;
     for (let i = 0; i < 65; i++) {
       await new Promise(r => setTimeout(r, 4000));
       const runs = await ghReq(`actions/workflows/${WORKFLOW_FILE}/runs?per_page=1`);
@@ -603,6 +747,7 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
         if (run.conclusion === "success") {
           await syncLatestDataFromGh();
           showStatus(`✅ 云端运行完成（耗时 ${sec} 秒），表格已同步最新数据！`, false);
+          isSuccess = true;
         } else {
           showStatus(`⚠️ 云端任务失败（状态：${run.conclusion}），请点 GitHub Actions 查看报错日志。`, true);
         }
@@ -612,8 +757,10 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
       }
     }
     if (!done) showStatus("⏳ 云端仍在运行，稍后可刷新网页查看结果。", false);
+    return isSuccess;
   } catch (e) {
     showStatus("❌ 遥控触发失败：" + e.message, true);
+    return false;
   } finally {
     b1.disabled = false; b2.disabled = false;
   }
@@ -674,6 +821,7 @@ function openAddModal() {
 async function submitAddStocks() {
   const raw = document.getElementById("addInput").value.trim();
   const group = document.getElementById("addGroup").value.trim() || "手动自选";
+  const autoLw = document.getElementById("chkAutoLwAfterAdd").checked;
   if (!raw) return alert("请输入股票名称或代码");
 
   const btn = document.getElementById("btnDoAdd");
@@ -689,21 +837,29 @@ async function submitAddStocks() {
 
     closeModal("addModal");
     showStatus(`正在加入 ${resolved.map(x => x.name + "(" + x.code + ")").join("、")}...`, false);
-    const { sha, data: pool } = await ghGetJsonFile("stock_pool.json");
     const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
-    const exist = new Set(pool.map(x => String(x.code)));
-    let addCnt = 0;
+    const addedCodes = [];
 
-    for (const s of resolved) {
-      if (!exist.has(s.code)) {
-        pool.unshift({ code: s.code, name: s.name, group, source: "manual", added_date: today });
-        exist.add(s.code); addCnt++;
+    await ghUpdateJsonWithRetry("stock_pool.json", pool => {
+      const list = Array.isArray(pool) ? pool : [];
+      const exist = new Set(list.map(x => String(x.code).trim()));
+      for (const s of resolved) {
+        if (!exist.has(s.code)) {
+          list.unshift({ code: s.code, name: s.name, group, source: "manual", added_date: today });
+          exist.add(s.code);
+          addedCodes.push(s.code);
+        }
       }
-    }
-    if (addCnt > 0) {
-      await ghPutFile("stock_pool.json", utf8ToB64(JSON.stringify(pool, null, 2)), `网页新增股票 ${addCnt} 只`, sha);
+      return list;
+    }, `网页批量新增股票 ${resolved.length} 只`);
+
+    if (addedCodes.length > 0) {
       const failTip = failed.length ? `（未识别：${failed.join("、")}）` : "";
-      await triggerCloudWatch("watch_only", `已加入 ${addCnt} 只新股${failTip}，正在后台刷新数据...`);
+      const ok = await triggerCloudWatch("watch_only", `已加入 ${addedCodes.length} 只新股${failTip}，正在后台刷新基础行情...`);
+      if (ok && autoLw) {
+        showStatus(`✅ 新股已入池！即将自动跳转老王，只补抓这 ${addedCodes.length} 只的暗盘数据...`, false);
+        setTimeout(() => goFetchLaowang(addedCodes), 800);
+      }
     } else {
       showStatus("所选股票已在监控池中，无需重复添加。", false);
     }
@@ -711,26 +867,6 @@ async function submitAddStocks() {
     showStatus("❌ 新增股票失败：" + e.message, true);
   } finally {
     btn.disabled = false; btn.textContent = "识别并加入";
-  }
-}
-
-async function deleteStock(code, name) {
-  if (!requirePat()) return;
-  if (!confirm(`确定将 ${name}(${code}) 移出关注清单吗？`)) return;
-  showStatus(`正在移出 ${name}(${code})...`, false);
-  try {
-    const { sha, data: pool } = await ghGetJsonFile("stock_pool.json");
-    const newPool = pool.filter(x => String(x.code) !== String(code));
-    await ghPutFile("stock_pool.json", utf8ToB64(JSON.stringify(newPool, null, 2)), `网页删除股票 ${code}`, sha);
-    STATE.rows = (STATE.rows || []).filter(r => String(r.code) !== String(code));
-    const cache = getLwCache();
-    delete cache[String(code)];
-    saveLwCache(cache);
-    renderTable();
-    await persistStateToGitHub();
-    showStatus(`✅ 已移出 ${name}(${code})。`, false);
-  } catch (e) {
-    showStatus("❌ 删除失败：" + e.message, true);
   }
 }
 
