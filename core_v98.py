@@ -10,7 +10,7 @@ import requests
 
 ACTIVE_KEYS = ("突", "攻", "推", "吸")
 
-# 东财多节点（若国内运行或未限流，优先拿原生行业与真实历史成交额）
+# 东财多节点（国内IP或未限流时优先取原生行业与历史真实成交额）
 EM_PUSH_HOSTS = [
     "https://82.push2.eastmoney.com",
     "https://29.push2.eastmoney.com",
@@ -23,31 +23,31 @@ EM_HIS_HOSTS = [
     "https://91.push2his.eastmoney.com",
 ]
 
-# 零成本高可用方案：腾讯 100% 稳定可拉的 24 只主流 A 股行业 ETF（盘中实时 + 280日历史）
+# 24只腾讯100%稳定可拉的主流行业ETF（严格剔除“集成/智能/科技/能源/动力/资源”等歧义词，仅保留高专一词作相关性校验辅配）
 SECTOR_ETFS = [
-    ("sh512480", "半导体ETF", ("半导", "芯片", "微电", "集成", "晶圆", "光刻", "存储", "封测", "电子")),
-    ("sh512660", "军工ETF", ("军工", "海防", "成飞", "航发", "航空", "航天", "兵器", "船舶", "重工", "雷达", "导弹", "防务")),
-    ("sh512010", "医药ETF", ("医药", "药业", "制药", "中药", "生物", "疫苗", "胶囊", "健康", "国药", "同仁")),
-    ("sh512170", "医疗ETF", ("医疗", "器械", "诊断", "医院", "口腔", "眼科", "体检", "迈瑞")),
-    ("sh512880", "证券ETF", ("证券", "券商", "期货", "资本", "信托", "金控")),
-    ("sh512800", "银行ETF", ("银行", "农商", "城商")),
-    ("sh512200", "地产ETF", ("地产", "置业", "城建", "名城", "万科", "保利", "蛇口", "开发", "物业", "园区", "陆家嘴")),
-    ("sh512400", "有色ETF", ("有色", "资源", "矿业", "黄金", "铜业", "铝业", "稀土", "钨", "钼", "锡", "锌", "铅", "钴", "镍", "金属", "盐湖")),
+    ("sh512480", "半导体ETF", ("半导", "芯片", "微电", "晶圆", "光刻", "封测")),
+    ("sh512660", "军工ETF", ("军工", "海防", "成飞", "航发", "航空", "航天", "兵器", "船舶", "防务", "中航")),
+    ("sh512010", "医药ETF", ("医药", "药业", "制药", "中药", "疫苗", "国药", "同仁堂")),
+    ("sh512170", "医疗ETF", ("医疗", "器械", "诊断", "医院", "口腔", "眼科", "体检")),
+    ("sh512880", "证券ETF", ("证券", "期货", "券商")),
+    ("sh512800", "银行ETF", ("银行", "农商行", "城商行")),
+    ("sh512200", "地产ETF", ("地产", "置业", "万科", "保利", "蛇口", "大名城", "陆家嘴", "城建")),
+    ("sh512400", "有色ETF", ("有色", "矿业", "黄金", "铜业", "铝业", "稀土", "钨业", "钼业", "锡业", "锌业", "铅锌", "锂业")),
     ("sh515220", "煤炭ETF", ("煤炭", "煤业", "焦煤", "焦化", "煤电", "神华", "陕煤", "兖矿")),
-    ("sh515210", "钢铁ETF", ("钢铁", "特钢", "钢构", "轧钢", "宝钢")),
-    ("sh516020", "化工ETF", ("化工", "化学", "石化", "化纤", "聚氨", "钛白", "磷", "氟", "氯碱", "树脂", "助剂", "新材", "农药", "化肥")),
-    ("sh515790", "光伏ETF", ("光伏", "硅业", "硅片", "组件", "逆变", "太阳", "绿能", "通威", "隆基")),
-    ("sz159755", "电池ETF", ("电池", "锂电", "锂业", "正极", "负极", "隔膜", "电解液", "储能", "能源")),
-    ("sh561560", "电力ETF", ("电力", "水电", "火电", "核电", "热电", "电网", "发电", "燃气", "公用")),
-    ("sh516110", "汽车ETF", ("汽车", "客车", "重汽", "汽配", "轮胎", "变速", "底盘", "车业", "动力", "电机")),
+    ("sh515210", "钢铁ETF", ("钢铁", "特钢", "钢构", "轧钢", "宝钢", "鞍钢", "河钢")),
+    ("sh516020", "化工ETF", ("化工", "化学", "石化", "化纤", "聚氨", "钛白", "氯碱", "农药", "化肥")),
+    ("sh515790", "光伏ETF", ("光伏", "硅业", "硅片", "逆变器", "通威", "隆基")),
+    ("sz159755", "电池ETF", ("电池", "锂电", "隔膜", "电解液", "宁德")),
+    ("sh561560", "电力ETF", ("电力", "水电", "火电", "核电", "热电", "电网", "发电", "燃气")),
+    ("sh516110", "汽车ETF", ("汽车", "客车", "重汽", "汽配", "轮胎", "车业")),
     ("sh515170", "食品饮料ETF", ("食品", "乳业", "肉业", "调味", "饮料", "零食", "烘焙", "伊利", "海天")),
-    ("sh512690", "酒ETF", ("酒", "茅台", "五粮", "老窖", "汾酒", "啤酒", "黄酒")),
-    ("sh512980", "传媒ETF", ("传媒", "出版", "影视", "文化", "广电", "游戏", "广告", "报业", "院线")),
-    ("sh512720", "计算机ETF", ("软件", "信息", "数据", "云", "智能", "网络", "数科", "信安", "算力", "科技")),
-    ("sh515880", "通信ETF", ("通信", "通讯", "光纤", "光缆", "光模块", "联通", "移动", "电信", "卫星", "广通")),
-    ("sz159732", "消费电子ETF", ("光学", "精密", "电路", "声学", "面板", "显示", "终端", "立讯", "歌尔", "京东方")),
-    ("sh516750", "建材ETF", ("建材", "水泥", "玻璃", "防水", "管业", "涂料", "陶瓷", "家居", "装修")),
-    ("sh516970", "基建ETF", ("建筑", "建工", "工程", "路桥", "铁建", "交建", "电建", "中铁", "中建", "隧道", "港口", "高速")),
+    ("sh512690", "酒ETF", ("茅台", "五粮液", "老窖", "汾酒", "酒业", "啤酒", "黄酒", "洋河", "古井", "舍得", "水井坊", "酒鬼")),
+    ("sh512980", "传媒ETF", ("传媒", "出版", "影视", "广电", "游戏", "广告", "报业", "院线")),
+    ("sh512720", "计算机ETF", ("软件", "信安", "网安", "算力", "用友", "金山")),
+    ("sh515880", "通信ETF", ("通信", "通讯", "光纤", "光缆", "联通", "移动", "电信")),
+    ("sz159732", "消费电子ETF", ("立讯", "歌尔", "蓝思", "声学", "面板", "京东方")),
+    ("sh516750", "建材ETF", ("建材", "水泥", "玻璃", "防水", "管业", "涂料", "陶瓷")),
+    ("sh516970", "基建ETF", ("建筑", "建工", "路桥", "铁建", "交建", "电建", "中铁", "中建", "隧道", "港口", "高速")),
     ("sz159865", "农业ETF", ("农业", "农牧", "牧业", "养殖", "种业", "粮食", "饲料", "渔业", "畜牧", "糖业")),
 ]
 BROAD_BENCHMARKS = [
@@ -72,8 +72,8 @@ _HY_CACHE = {}
 
 _ETF_LOCK = threading.Lock()
 _ETF_LOADED = False
-_ETF_CLOSE_MAP = {}   # sym -> {date: close}
-_ETF_RET_SER = {}     # sym -> pd.Series(daily_ret, index=date)
+_ETF_CLOSE_MAP = {}       # sym -> {date: close}
+_ETF_RET_DF = None        # aligned DataFrame(index=dates, columns=sector_etf_syms)
 _ETF_NAME_MAP = {sym: nm for sym, nm, _ in SECTOR_ETFS}
 for _bsym, _bnm in BROAD_BENCHMARKS:
     _ETF_NAME_MAP[_bsym] = _bnm
@@ -172,7 +172,7 @@ def gen_mainboard_symbols():
     return syms
 
 
-# ==================== 数据源层（东财优先 + 腾讯实时24行业ETF零成本代理） ====================
+# ==================== 数据源层（东财优先 + 腾讯24行业ETF客观联动代理） ====================
 
 def fetch_qt_batch(symbols):
     if not symbols:
@@ -265,12 +265,13 @@ def fetch_qq_kline(symbol, days=280, qfq=True):
 
 
 def preload_etf_benchmarks():
-    """并行加载 24 只行业 ETF + 中证500/1000 实时日K（腾讯源，海外节点100%稳定，耗时约1.5秒）"""
-    global _ETF_LOADED
+    """并行加载 24 只行业 ETF + 中证500/1000 实时日K，并预构建向量化收益矩阵"""
+    global _ETF_LOADED, _ETF_RET_DF
     with _ETF_LOCK:
         if _ETF_LOADED:
             return
     all_syms = [s for s, _, _ in SECTOR_ETFS] + [s for s, _ in BROAD_BENCHMARKS]
+    sector_set = {s for s, _, _ in SECTOR_ETFS}
     live_qt = fetch_qt_batch(all_syms)
 
     def _load_one(sym):
@@ -293,66 +294,74 @@ def preload_etf_benchmarks():
         ser = pd.Series(df["close"].to_numpy(dtype=float), index=df["date"]).pct_change().dropna()
         return sym, cmap, ser
 
+    sector_ret_dict = {}
     loaded_cnt = 0
     with ThreadPoolExecutor(max_workers=8) as ex:
         for sym, cmap, ser in ex.map(_load_one, all_syms):
             if cmap and ser is not None and len(ser) >= 40:
                 _ETF_CLOSE_MAP[sym] = cmap
-                _ETF_RET_SER[sym] = ser
+                if sym in sector_set:
+                    sector_ret_dict[sym] = ser
                 loaded_cnt += 1
 
     with _ETF_LOCK:
+        if sector_ret_dict:
+            _ETF_RET_DF = pd.DataFrame(sector_ret_dict).sort_index()
         _ETF_LOADED = True
-    print(f"腾讯实时行业ETF基准库加载完成：{loaded_cnt}/{len(all_syms)} 个行业/宽基在线", flush=True)
+    print(f"腾讯实时行业ETF基准库加载完成：{loaded_cnt}/{len(all_syms)} 个在线", flush=True)
 
 
 def match_stock_to_etf(code, name, dates, close_arr, float_mv=50.0):
     """
-    零成本行业归类引擎：
-    1) 优先按股名行业关键词直接匹配对应行业ETF
-    2) 其次用近60个交易日收益相关性自动聚类匹配最贴合的行业ETF (corr >= 0.40)
-    3) 独立冷门股按流通市值匹配中证500/中证1000宽基，绝不空缺、不误用上证指数
+    客观联动优先的行业归类引擎（杜绝字面错配）：
+    1) 向量化计算该股近60日收益率与24只行业ETF的客观相关系数
+    2) 若股名命中高专一行业词 且 客观相关性 >= 0.30（双重核验防错配），选用该行业ETF
+    3) 否则直接按近60日客观相关性最高者归类（要求 corr >= 0.42）
+    4) 独立走势冷门股按流通市值归入中证500/中证1000宽基，绝不空缺
     """
     if not _ETF_LOADED:
         preload_etf_benchmarks()
 
+    corr_map = {}
+    if _ETF_RET_DF is not None and (not _ETF_RET_DF.empty) and len(dates) >= 30:
+        s_ret = pd.Series(close_arr, index=dates, dtype=float).pct_change().dropna()
+        common = _ETF_RET_DF.index.intersection(s_ret.index)[-60:]
+        if len(common) >= 25:
+            x = s_ret.loc[common].to_numpy(dtype=float)
+            x_c = x - np.mean(x)
+            x_norm = float(np.linalg.norm(x_c))
+            if x_norm > 1e-8:
+                sub_df = _ETF_RET_DF.loc[common].fillna(0.0)
+                Y = sub_df.to_numpy(dtype=float)
+                Y_c = Y - np.mean(Y, axis=0)
+                Y_norm = np.linalg.norm(Y_c, axis=0)
+                corrs = (x_c @ Y_c) / np.maximum(x_norm * Y_norm, 1e-12)
+                for sym, val in zip(sub_df.columns, corrs):
+                    if not math.isnan(val):
+                        corr_map[sym] = float(val)
+
+    # 双重核验：专一行业词 + 客观联动 >= 0.30
     nm = str(name or "")
     for sym, etf_nm, kws in SECTOR_ETFS:
         if sym in _ETF_CLOSE_MAP and any(kw in nm for kw in kws):
-            return f"{etf_nm}(名配)", _ETF_CLOSE_MAP[sym]
+            c_val = corr_map.get(sym, 0.0)
+            if c_val >= 0.30 or not corr_map:
+                return f"{etf_nm}(行业)", _ETF_CLOSE_MAP[sym]
 
-    # 近60日日收益率相关性匹配
-    if len(dates) >= 35 and _ETF_RET_SER:
-        tail_d = dates[-65:]
-        tail_c = close_arr[-65:]
-        s_ser = pd.Series(tail_c, index=tail_d).pct_change().dropna()
-        best_sym, best_corr = None, 0.0
-        for sym, _, _ in SECTOR_ETFS:
-            e_ser = _ETF_RET_SER.get(sym)
-            if e_ser is None:
-                continue
-            aligned = pd.concat([s_ser, e_ser], axis=1, join="inner").dropna()
-            if len(aligned) < 25:
-                continue
-            a = aligned.iloc[:, 0].to_numpy(dtype=float)
-            b = aligned.iloc[:, 1].to_numpy(dtype=float)
-            if np.std(a) < 1e-8 or np.std(b) < 1e-8:
-                continue
-            corr = float(np.corrcoef(a, b)[0, 1])
-            if not math.isnan(corr) and corr > best_corr:
-                best_corr = corr
-                best_sym = sym
-        if best_sym and best_corr >= 0.40:
-            return f"{_ETF_NAME_MAP[best_sym]}(相关{best_corr:.2f})", _ETF_CLOSE_MAP[best_sym]
+    # 纯客观 60 日收益率联动最高者（corr >= 0.42）
+    if corr_map:
+        best_sym, best_corr = max(corr_map.items(), key=lambda kv: kv[1])
+        if best_corr >= 0.42 and best_sym in _ETF_CLOSE_MAP:
+            return f"{_ETF_NAME_MAP[best_sym]}(联{best_corr:.2f})", _ETF_CLOSE_MAP[best_sym]
 
-    # 市值分层宽基兜底
+    # 独立冷门股按流通市值落中证500/中证1000
     b_sym = "sh000905" if (float_mv or 0) >= 100.0 else "sh000852"
     if b_sym in _ETF_CLOSE_MAP:
         return _ETF_NAME_MAP[b_sym], _ETF_CLOSE_MAP[b_sym]
     return "", {}
 
 
-def _em_push_get(params, timeout=6):
+def _em_push_get(params, timeout=5):
     global _ACTIVE_PUSH_HOST
     hosts = ([_ACTIVE_PUSH_HOST] + [h for h in EM_PUSH_HOSTS if h != _ACTIVE_PUSH_HOST]) if _ACTIVE_PUSH_HOST else EM_PUSH_HOSTS
     last_err = None
@@ -372,7 +381,7 @@ def _em_push_get(params, timeout=6):
 
 
 def fetch_em_industry_maps():
-    """优先拉取东财原生行业映射；同时预加载腾讯24行业ETF库，确保行业覆盖率100%不掉线"""
+    """优先拉取东财原生行业映射；同步预加载腾讯24行业ETF库保证100%在线"""
     board_name_to_bk = {}
     stock_to_hy = {}
     try:
@@ -403,9 +412,8 @@ def fetch_em_industry_maps():
                     break
             print(f"东财原生行业映射加载成功：{len(board_name_to_bk)} 个行业，覆盖 {len(stock_to_hy)} 只主板股", flush=True)
     except Exception as e:
-        print(f"东财海外节点受限({e})，自动启用腾讯24行业ETF实时代理基准！", flush=True)
+        print(f"东财海外节点受限({e})，自动启用腾讯24行业ETF客观联动基准！", flush=True)
 
-    # 无论东财是否成功，均预加载腾讯实时行业ETF库作零成本高可用保障
     preload_etf_benchmarks()
     return stock_to_hy
 
@@ -450,7 +458,7 @@ def fetch_em_kline(secid, limit=280, fqt=1):
         _EM_FAILS += 1
         if _EM_FAILS >= 6:
             _EM_DISABLED = True
-            print("东财K线连续超时，已快速切换腾讯K线 + 24行业ETF实时基准。", flush=True)
+            print("东财K线连续超时，已切腾讯K线 + 24行业ETF实时基准。", flush=True)
     return pd.DataFrame()
 
 
@@ -459,7 +467,7 @@ def fetch_daily_kline(symbol, days=280, qfq=True):
     if not df.empty:
         return df, "东财全真源", True
     df2 = fetch_qq_kline(symbol, days=days, qfq=qfq)
-    return df2, "腾讯+ETF行业代理", False
+    return df2, "腾讯+ETF行业基准", False
 
 
 def get_board_close_map(bk_code):
@@ -670,7 +678,7 @@ def build_index_map(sh_quote):
     return idx_map, last_info
 
 
-# ==================== V9.9 终极严格引擎（ETF行业复活 + 五维正交 + 龙头分流） ====================
+# ==================== V9.9 严格无放水核心大脑 ====================
 
 def analyze_stock_v98(
     q,
@@ -769,7 +777,7 @@ def analyze_stock_v98(
     liq06 = zt | (est_amt >= 60000000.0)
     low_price_mine = C < 2.2
 
-    # --- 大盘 + 行业板块（优先东财原生，受限时无缝切腾讯24行业ETF代理，彻底消灭 0/27）---
+    # --- 大盘 + 行业板块（优先东财原生，受限时切客观相关性ETF基准）---
     idx_valid = np.array([idx_map.get(d, (False, False, False, 0.0, np.nan))[0] for d in dates], dtype=bool)
     mkt_freeze = np.array([idx_map.get(d, (False, False, False, 0.0, np.nan))[1] for d in dates], dtype=bool)
     mkt_diverge = np.array([idx_map.get(d, (False, False, False, 0.0, np.nan))[2] for d in dates], dtype=bool)
@@ -811,7 +819,7 @@ def analyze_stock_v98(
     )
     sys_crash = (idx_valid & (idx_pct <= -1.5)) | (hy_valid & (hy_pct <= -2.5))
 
-    # 均价与防放水校验（当日有真实成交额，历史若缺成交额则收紧承接防虚报）
+    # 均价与防放水校验（当日有腾讯实时真实成交额，历史若缺成交额则收紧承接防虚报）
     raw_vwap = np.where((V > 0) & (A > 0), A / np.maximum(V * 100.0, 1e-6), -1.0)
     vwap = np.where((raw_vwap >= L * 0.99) & (raw_vwap <= H * 1.01), raw_vwap, (H + L + O + C) / 4.0)
     hold_rate = (C - L) / amp_diff
@@ -1136,7 +1144,7 @@ def analyze_stock_v98(
     zj_blue = (zj_flow < 0.0) & (zj_flow <= ref(zj_flow, 1))
     zj_good_zt = zt & (gain60 < 45.0) & (count_cond(zt, 5) <= 2) & (real_turn >= 2.0) & (real_turn <= 15.0) & (zj_flow > 0.0) & (scr <= 26.0)
 
-    # ================= 图 4：RS 结构风控雷达 V9.9（真实/ETF行业双保 + 区分底启/中启） =================
+    # ================= 图 4：RS 结构风控雷达 V9.9（严格行业基准 + 区分底启/中启） =================
     pan_ratio = np.where(idx_valid & (idx_c > 0), C / np.maximum(idx_c, 0.001) * 1000.0, 1.0)
     hy_ratio = np.where(hy_valid & (hy_c > 0), C / np.maximum(hy_c, 0.001) * 1000.0, pan_ratio)
     rs_pan = (pan_ratio / np.maximum(np.nan_to_num(ma(pan_ratio, 20), nan=1.0), 0.001) - 1.0) * 100.0
@@ -1268,7 +1276,7 @@ def analyze_stock_v98(
     r_ya = tdx_filter((touch_sell | good_bomb) & (~r_po) & (~r_zha) & (~r_lei) & (~r_luo) & (~r_yin), 2)
     r_che = tdx_filter(rs_che_raw & (~rs_xi) & (~r_po) & (~r_zha) & (~r_lei) & (~r_luo) & (~r_yin) & (~r_ya), 3)
 
-    # ================= 五维正交路由 + 龙头强板分流 =================
+    # ================= 严格无放水多图共振路由（绝不单图凑数） =================
     i = n - 1
     ln = int(lights[i])
     need_active = pick_3_active or pick_2_active
@@ -1281,21 +1289,21 @@ def analyze_stock_v98(
         or (rs_che_raw[i] and not (m_xi[i] or zj_xi[i] or rs_xi[i]))
     )
 
-    # 低位优质龙头涨停认定（不与未涨停的底启/中启混淆，单独分流）
-    low_dragon_zt = bool(
-        good_zt[i]
-        or (
-            zt[i] and (not has_fatal_risk) and (gain60[i] < 45.0) and (count_cond(zt, 5)[i] <= 2)
-            and (2.0 <= real_turn[i] <= 16.0) and (not big_press[i]) and (not sys_crash[i])
-            and (m_qi[i] or zj_qi[i] or rs_di_qi[i] or zj_good_zt[i])
-        )
+    # 低位优质龙头强板（必须严格过2/3图共振开关，绝不绕过开关）
+    low_dragon_base = bool(
+        zt[i] and (not has_fatal_risk) and (gain60[i] < 45.0) and (count_cond(zt, 5)[i] <= 2)
+        and (2.0 <= real_turn[i] <= 16.0) and (not big_press[i]) and (not sys_crash[i]) and (not stag3[i])
     )
+    dragon_cs = []
+    if low_dragon_base:
+        if m_qi[i] or (C[i] >= bbi[i] and H[i] < up_rail[i] * 1.03 and strong_gene[i]):
+            dragon_cs.append("主图")
+        if zj_good_zt[i] or zj_qi[i] or zj_tu[i]:
+            dragon_cs.append("资金")
+        if good_zt[i] or rs_di_qi[i] or rs_zhong_qi[i]:
+            dragon_cs.append("RS强板")
+    low_dragon_zt = bool(low_dragon_base and len(dragon_cs) >= 2)
     not_zt_buyable = (not zt[i]) and (pct[i] < 8.8)
-
-    # 图2筹码资金正交确认（消除3图因0.2%边界差互相打架）
-    dim2_qi_ok = bool((zj_flow[i] > zj_flow[i - 1]) and (not zj_blue[i]) and (net_flow[i] >= 0.18) and (scr[i] <= 26.0))
-    dim2_right_ok = bool((zj_flow[i] > 0.0) and (zj_flow[i] >= zj_flow[i - 1]) and (net_flow[i] >= 0.15) and (scr[i] <= 28.0))
-    dim4_hy_ok = bool(hy_valid[i] and (alpha_hy[i] >= 0.5) and (alpha_day[i] >= 1.0))
 
     pool = None
     hit_cnt = 0
@@ -1305,21 +1313,17 @@ def analyze_stock_v98(
     blocked_reason = ""
 
     if (not has_fatal_risk) and need_active:
-        # 0) 优先分流【龙头强板】（低位优质首/二板，支持盘中排板/盘后明日接力）
-        if low_dragon_zt:
-            d_cs = []
-            if m_qi[i] or m_tu[i] or m_gong[i]:
-                d_cs.append("主图")
-            if zj_qi[i] or zj_good_zt[i] or zj_tu[i]:
-                d_cs.append("资金")
-            if good_zt[i] or rs_di_qi[i] or rs_zhong_qi[i]:
-                d_cs.append("RS强板")
-            if not d_cs:
-                d_cs = ["优质强板"]
-            pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "DRAGON_BOARD", max(len(d_cs), 2), "强板", d_cs, (ln < 5)
+        # 0) 龙头强板分流（严格服从 3图/2图 开关）
+        d_cnt = len(dragon_cs)
+        if low_dragon_zt and ((d_cnt == 3 and pick_3_active) or (d_cnt == 2 and pick_2_active)):
+            pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "DRAGON_BOARD", d_cnt, "强板", dragon_cs, (ln < 5)
 
-        # 1) 底部启动【底启】（非涨停、0灯豁免，补齐大顶死压与系统急跌护栏）
-        elif not_zt_buyable and zone_bottom[i] and (not big_press[i]) and (not sys_crash[i]) and (upper_shd[i] < 0.35) and (net_flow[i] >= 0.05):
+        # 1) 底部启动【底启】（非涨停、0灯豁免、严守大顶/急跌/不跑输行业护栏、无单图放水）
+        elif (
+            not_zt_buyable and zone_bottom[i] and (not big_press[i]) and (not sys_crash[i])
+            and (upper_shd[i] < 0.35) and (net_flow[i] >= 0.05)
+            and ((not hy_valid[i]) or (alpha_hy[i] >= 0.0))
+        ):
             q_cs = []
             if m_qi[i]:
                 q_cs.append("主图")
@@ -1328,15 +1332,14 @@ def analyze_stock_v98(
             if rs_di_qi[i]:
                 q_cs.append("RS底启")
             q_cnt = len(q_cs)
-            # 正交兜底：主图或RS出底启 + 图2筹资确认 + 跑赢行业，防0.2%阈值差误杀
-            if q_cnt == 1 and (m_qi[i] or rs_di_qi[i]) and dim2_qi_ok and dim4_hy_ok and pick_2_active:
-                q_cs.append("正交筹资")
-                q_cnt = 2
             if (q_cnt == 3 and pick_3_active) or (q_cnt == 2 and pick_2_active):
                 pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "BOTTOM_START", q_cnt, "底启", q_cs, True
 
-        # 2) 中部启动【中启】（非涨停、严卡4锁 + 行业超额）
-        elif not_zt_buyable and zone_middle[i] and mid_qi_base_locks[i] and mid_qi_hy_locks[i] and (upper_shd[i] < 0.35) and (net_flow[i] >= 0.05):
+        # 2) 中部启动【中启】（非涨停、严卡4锁 + 真实行业超额、无单图放水）
+        elif (
+            not_zt_buyable and zone_middle[i] and mid_qi_base_locks[i] and mid_qi_hy_locks[i]
+            and (upper_shd[i] < 0.35) and (net_flow[i] >= 0.05)
+        ):
             q_cs = []
             if m_qi[i]:
                 q_cs.append("主图")
@@ -1345,13 +1348,10 @@ def analyze_stock_v98(
             if rs_zhong_qi[i]:
                 q_cs.append("RS中启")
             q_cnt = len(q_cs)
-            if q_cnt == 1 and rs_zhong_qi[i] and dim2_right_ok and pick_2_active:
-                q_cs.append("正交筹资")
-                q_cnt = 2
             if (q_cnt == 3 and pick_3_active) or (q_cnt == 2 and pick_2_active):
                 pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "MID_START", q_cnt, "中启", q_cs, False
 
-        # 3) 右侧四阳【突/攻/推/吸】（非涨停，突攻推严格>=5灯，吸允许缩量4灯）
+        # 3) 右侧四阳【突/攻/推/吸】（非涨停、严守真2/3图同字共振，无单图放水）
         if pool is None and not_zt_buyable and (H[i] < up_rail[i] * 1.02):
             c1_m = {"突": m_tu[i], "攻": m_gong[i], "推": m_tui[i], "吸": m_xi[i]}
             c2_m = {"突": zj_tu[i], "攻": zj_gong[i], "推": zj_tui[i], "吸": zj_xi[i]}
@@ -1365,6 +1365,8 @@ def analyze_stock_v98(
                 else:
                     if ln < 5 or upper_shd[i] >= 0.35 or net_flow[i] < 0.05:
                         continue
+                    if hy_valid[i] and alpha_hy[i] < 0.0:
+                        continue
                 cs = []
                 if c1_m[k]:
                     cs.append("主图")
@@ -1372,10 +1374,6 @@ def analyze_stock_v98(
                     cs.append("资金")
                 if c4_m[k]:
                     cs.append("RS雷达")
-                # 正交放行：RS雷达严格达标 + 筹码资金无背离确认，消除重复投票打架
-                if len(cs) == 1 and c4_m[k] and pick_2_active:
-                    if (k == "吸" and zj_flow[i] > 0 and net_flow[i] >= -0.10) or (k != "吸" and dim2_right_ok):
-                        cs.append("正交筹资")
                 if len(cs) < 2:
                     continue
                 matches.append((len(cs), int("RS雷达" in cs), k, cs))
@@ -1385,10 +1383,10 @@ def analyze_stock_v98(
                 if (hc == 3 and pick_3_active) or (hc == 2 and pick_2_active):
                     pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "RIGHT", hc, hw, cs, False
 
-    # 4) 底部见底苗头【底】（完全豁免六灯，0灯也认，必须老王真暗吸才允许埋伏）
+    # 4) 底部见底苗头【底】（完全豁免六灯，0灯也认，统一排雷防自相矛盾）
     if pool is None and need_di and (not zt[i]):
         di_veto = bool(
-            brk[i] or nuke[i] or touch_fail[i] or mine_all[i] or bleed[i]
+            brk[i] or nuke[i] or touch_fail[i] or mine_all[i] or bleed[i] or touch_sell[i]
             or m_luo[i] or zj_luo[i] or zj_po[i] or zj_blue[i] or rs_luo_raw[i]
             or (est_amt[i] < 40000000.0) or (upper_shd[i] >= 0.45)
         )
@@ -1409,7 +1407,7 @@ def analyze_stock_v98(
     if pool is None:
         pool = "DIAG"
         if zt[i] and (not low_dragon_zt):
-            blocked_reason = "高位/爆量弱板已过滤(空仓慎排)"
+            blocked_reason = "高位/弱板或共振不足已过滤"
         elif not hy_valid[i]:
             blocked_reason = "缺行业基准数据(RS阳已锁)"
         elif big_press[i]:
@@ -1530,17 +1528,19 @@ def analyze_stock_v98(
     is_bottom_track = pool in ("BOTTOM_START", "BOTTOM_SEED") or bool(rs_di_qi[i])
     price_stop = L[i] if (is_bottom_track or status_code == 34) else (today_def_final[i] if is_live_intraday else tom_def[i])
 
-    # 普涨日聚焦强度分（0~100）：帮你在多票同时达标时一眼锁定最硬 Top 3~5
+    # 客观技术基础分（0~65分，不偏向追高、不给涨停白送分；剩下35分交由老王L2真金打分）
     tech_score = 0.0
     if pool in ("DRAGON_BOARD", "BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED"):
-        tech_score += 30.0 if hit_cnt >= 3 else 20.0
-        tech_score += min(max(float(alpha_hy[i]), -5.0), 10.0) * 2.5 if hy_valid[i] else 0.0
-        tech_score += 15.0 if scr[i] <= 16.0 else (10.0 if scr[i] <= 24.0 else 3.0)
-        tech_score += min(max(float(rr[i]), 0.0), 3.0) * 6.0
-        tech_score += (ln * 2.0) if not lamp_exempt else (8.0 + ln * 1.0)
-        if pool == "DRAGON_BOARD":
-            tech_score += 8.0
-    focus_score = int(min(max(round(tech_score), 0), 100))
+        # ① 筹码锁仓与低位赔率（最高30分）
+        tech_score += 15.0 if scr[i] <= 14.0 else (11.0 if scr[i] <= 20.0 else (6.0 if scr[i] <= 26.0 else 2.0))
+        tech_score += 15.0 if gain60[i] < 15.0 else (11.0 if gain60[i] < 30.0 else (6.0 if gain60[i] < 45.0 else 2.0))
+        # ② 共振维度与行业超额（最高25分，超额封顶+6%防追高失真）
+        tech_score += 13.0 if hit_cnt >= 3 else 7.0
+        if hy_valid[i]:
+            tech_score += max(0.0, min(float(alpha_hy[i]), 6.0)) * 2.0
+        # ③ 盈亏比赔率（最高10分）
+        tech_score += min(max(float(rr[i]), 0.0), 2.5) * 4.0
+    focus_score = int(min(max(round(tech_score), 0), 65))
 
     # 图 1~4 大白话（全部原汁原味保留）
     c1_risk = bool(
@@ -1646,7 +1646,7 @@ def analyze_stock_v98(
     elif ln == 6:
         c3_suffix = "持续六灯全亮多头强!持股守防线勿追高"
     elif ln == 5:
-        c3_suffix = "五灯达标偏强!配合正交共振可做"
+        c3_suffix = "五灯达标偏强!配合同字共振可做"
     elif ln == 4:
         c3_suffix = "四灯震荡分化!中部启动/缩量低吸可用"
     else:
@@ -1866,7 +1866,7 @@ def analyze_stock_v98(
     }
 
     if pool == "DRAGON_BOARD":
-        v98_tag = f"龙头强板｜{ln}灯"
+        v98_tag = f"{hit_cnt}图[强板]｜{ln}灯"
     elif pool == "BOTTOM_START":
         v98_tag = f"{hit_cnt}图[底启]｜{ln}灯(豁免)"
     elif pool == "MID_START":
@@ -1889,10 +1889,11 @@ def analyze_stock_v98(
         "is_zt": bool(zt[i]),
         "is_good_zt": low_dragon_zt,
         "time_phase": time_phase,
+        "vol_ratio": round(float(ratio), 4),
         "vwap_hold": bool(vwap_hold[i]),
         "hit_cnt": hit_cnt,
         "hit_word": hit_word,
-        "hit_charts": "+".join(hit_charts) if hit_charts else "未达正交共振",
+        "hit_charts": "+".join(hit_charts) if hit_charts else "未达真共振",
         "lamp_exempt": lamp_exempt,
         "has_fatal_risk": has_fatal_risk,
         "blocked_reason": blocked_reason,
@@ -1906,10 +1907,11 @@ def analyze_stock_v98(
         "close": clean_num(C[i], 2),
         "pct": clean_num(pct[i], 2),
         "turn": clean_num(real_turn[i] if zt[i] else turn[i], 1),
+        "amt_yi": clean_num(est_amt[i] / 1e8, 2),
+        "raw_amt_wan": clean_num(A[i] / 10000.0, 1),   # 当日累计真实成交额(万)，与老王盘中累计口径100%对齐
+        "amt_wan": clean_num(A[i] / 10000.0, 1),
         "winner": clean_num(winner[i], 1),
         "gain60": clean_num(gain60[i], 1),
-        "amt_yi": clean_num(est_amt[i] / 1e8, 2),
-        "amt_wan": clean_num(est_amt[i] / 10000.0, 1),
         "alpha": clean_num(alpha_day[i], 2),
         "alpha_hy": clean_num(alpha_hy[i], 2) if hy_valid[i] else None,
         "rs_pan": clean_num(rs_pan[i], 2),
@@ -1936,7 +1938,7 @@ def analyze_stock_v98(
 
 
 def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_flags=None, mv_min=15.0, mv_max=300.0):
-    """严格全真扫描沪深主板：按综合聚焦强度排序，只输出通过五维验证的标的"""
+    """严格扫描沪深主板：纯按客观 focus_score 排序，不偏爱涨停"""
     if pick_flags is None:
         pick_flags = (
             env_flag("PICK_3_ACTIVE", True),
@@ -1984,7 +1986,7 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
             continue
         candidates.append(q)
 
-    print(f"V9.9五维正交引擎扫主板 | 有效:{len(quotes)} | 进入精算:{len(candidates)}", flush=True)
+    print(f"V9.9严格审计引擎扫主板 | 有效:{len(quotes)} | 进入精算:{len(candidates)}", flush=True)
     active_list, di_list = [], []
     with ThreadPoolExecutor(max_workers=10) as ex:
         futs = [
@@ -2000,25 +2002,60 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
             elif res["pool"] == "BOTTOM_SEED":
                 di_list.append(res)
 
-    pool_prio = {"BOTTOM_START": 4, "MID_START": 3, "DRAGON_BOARD": 2, "RIGHT": 1}
+    # 纯按客观技术基础分排座（不主观偏向涨停）
     active_list.sort(
         key=lambda x: (
             x.get("focus_score") or 0,
             x["hit_cnt"],
-            pool_prio.get(x["pool"], 0),
-            x["lights"],
             x["rr"] or 0,
+            -(x["gain60"] or 50),
         ),
         reverse=True,
     )
     di_list.sort(
-        key=lambda x: (x.get("focus_score") or 0, x["hit_cnt"], int((x["scr"] or 99) <= 22.0), -(x["winner"] or 50)),
+        key=lambda x: (x.get("focus_score") or 0, x["hit_cnt"], -(x["winner"] or 50)),
         reverse=True,
     )
     return active_list, di_list, {"scanned": len(quotes), "candidates": len(candidates)}
 
 
-# ==================== 严格五维终筛裁决（分时段 + 龙头排板 + 老王净额占比门槛 + 手动免踢） ====================
+# ==================== 客观综合打分（技术65分 + 老王真金35分，总净流出封顶） ====================
+
+def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan):
+    """满分100：技术低位锁仓/共振/超额/盈亏比占65分 + 老王L2真金占35分；总净流出为负最高仅加12分"""
+    base = float(focus_score or 0.0)
+    if lw_mp_wan is None and lw_ap_wan is None:
+        return int(round(base))
+
+    mp = float(lw_mp_wan or 0.0)
+    ap = float(lw_ap_wan or 0.0)
+    tot = mp + ap
+    amt = max(float(raw_amt_wan or 0.0), 1.0)
+    has_amt = (raw_amt_wan is not None and float(raw_amt_wan) > 0)
+    ap_pct = (ap / amt * 100.0) if has_amt else 0.0
+    tot_pct = (tot / amt * 100.0) if has_amt else 0.0
+
+    lw_score = 0.0
+    if mp > 0 and ap > 0:
+        lw_score = 15.0 + (min(tot_pct * 3.0, 20.0) if has_amt else min(tot / 200.0, 20.0))
+    elif ap > 0 and mp <= 0:
+        if tot >= 0:
+            # 真明砸暗吸且暗盘完全吃掉砸盘（全天净流入）
+            lw_score = 12.0 + (min(ap_pct * 2.5, 18.0) if has_amt else min(ap / 200.0, 18.0))
+        elif ap >= abs(mp) * 0.65:
+            # 暗盘承接较强但全天仍有小幅净流出，分数严格封顶，绝不压过全天净流入票
+            lw_score = min(4.0 + (ap_pct * 1.2 if has_amt else ap / 400.0), 12.0)
+        else:
+            lw_score = -10.0
+    elif mp > 0 and ap < 0:
+        lw_score = -20.0
+    else:
+        lw_score = -15.0
+
+    return int(min(max(round(base + lw_score), 0), 100))
+
+
+# ==================== 严格五维终筛裁决（累计口径对齐 + 0.65真暗吸门槛 + 手动免踢） ====================
 
 def combine_v98_and_laowang(
     pool_type,
@@ -2031,34 +2068,45 @@ def combine_v98_and_laowang(
     lw_mp_wan,
     lw_ap_wan,
     is_manual=False,
-    amt_wan=None,
+    raw_amt_wan=None,
     time_phase="AFTER_HOURS",
+    vol_ratio=1.0,
     vwap_hold=True,
 ):
     """
-    终筛裁决规则：
-    1. 手动自选(is_manual=True) 永久免踢，只标「📌 自选保留·...」警示
-    2. 分时段控制：EARLY_BAN(9:30-10:00) 禁发实操买标；INTRADAY(10:00-14:30) 限半仓试错；TAIL/AFTER_HOURS 正式确认
-    3. 龙头强板(DRAGON_BOARD) 独立分流：盘中提示可排板/回封跟，盘后提示明日接力预案
-    4. 老王L2净额与占比门槛：堵死“明砸1亿暗吸50万”假暗吸和微弱噪音
-    返回：(signal_title, signal_tip, keep_bool, final_pos_pct)
+    终筛裁决（与前端 JS 1:1 严格同源）：
+    - 分母使用当日累计成交额 raw_amt_wan，与老王盘中累计明暗盘物理口径完全对齐
+    - 绝对金额门槛按盘中进度 vol_ratio 动态缩放
+    - 真明砸暗吸要求暗盘至少覆盖明盘砸盘的 65% 且占成交额 >= 1.5%
+    - 手动自选(is_manual=True) 永久免踢
     """
     has_lw = (lw_mp_wan is not None) or (lw_ap_wan is not None)
     mp = float(lw_mp_wan or 0.0) if has_lw else 0.0
     ap = float(lw_ap_wan or 0.0) if has_lw else 0.0
     tot = mp + ap
-    amt = max(float(amt_wan or 0.0), 1.0)
-    ap_pct = (ap / amt * 100.0) if amt_wan else 0.0
-    tot_pct = (tot / amt * 100.0) if amt_wan else 0.0
 
-    # 老王真金质量门槛（杜绝 -1亿/+50万 假暗吸 与 +20万 噪音）
-    if amt_wan and amt_wan > 0:
-        lw_res = has_lw and (mp > 0 and ap > 0) and (tot >= 400.0 or tot_pct >= 1.2)
-        lw_xi = has_lw and (ap > 0 and mp <= 0) and (ap >= 250.0) and (ap >= abs(mp) * 0.45) and (ap_pct >= 1.2 or ap >= 800.0)
+    r_scale = max(min(float(vol_ratio or 1.0), 1.0), 0.25)
+    min_res_wan = max(120.0, 400.0 * r_scale)
+    min_xi_wan = max(100.0, 300.0 * r_scale)
+    big_xi_wan = max(300.0, 1000.0 * r_scale)
+
+    has_amt = (raw_amt_wan is not None and float(raw_amt_wan) > 0)
+    amt = max(float(raw_amt_wan or 0.0), 1.0)
+    ap_pct = (ap / amt * 100.0) if has_amt else 0.0
+    tot_pct = (tot / amt * 100.0) if has_amt else 0.0
+
+    if has_amt:
+        lw_res = has_lw and (mp > 0 and ap > 0) and (tot >= min_res_wan or tot_pct >= 1.5)
+        lw_xi = (
+            has_lw and (ap > 0 and mp <= 0)
+            and (ap >= min_xi_wan)
+            and (ap >= abs(mp) * 0.65)
+            and (ap_pct >= 1.5 or ap >= big_xi_wan)
+        )
         lw_weak_noise = has_lw and (ap > 0) and (not lw_res) and (not lw_xi)
     else:
-        lw_res = has_lw and (mp > 0 and ap > 0) and (tot >= 300.0)
-        lw_xi = has_lw and (ap > 0 and mp <= 0) and (ap >= 200.0) and (ap >= abs(mp) * 0.45)
+        lw_res = has_lw and (mp > 0 and ap > 0) and (tot >= min_res_wan)
+        lw_xi = has_lw and (ap > 0 and mp <= 0) and (ap >= min_xi_wan) and (ap >= abs(mp) * 0.65)
         lw_weak_noise = has_lw and (ap > 0) and (not lw_res) and (not lw_xi)
     lw_trap = has_lw and (mp > 0 and ap < 0)
 
@@ -2069,7 +2117,7 @@ def combine_v98_and_laowang(
 
     valid_pools = ("DRAGON_BOARD", "BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED")
     if pool_type not in valid_pools:
-        tip = blocked_reason if blocked_reason else "未通过五维正交验证"
+        tip = blocked_reason if blocked_reason else "未通过严格多图共振验证"
         if is_manual:
             if lw_res or lw_xi:
                 lw_txt = "老王真明暗双入" if lw_res else "老王真明砸暗吸"
@@ -2081,20 +2129,19 @@ def combine_v98_and_laowang(
 
     tag = hit_word or pool_type
 
-    # 早盘排雷期（09:30~10:00）：严禁盲目喊买，只标异动观察
     if time_phase == "EARLY_BAN":
         return f"🔍 早盘异动·{tag}(10点后定)", "9:30-10:00量能失真期，只盯不急买，等10点后确认", True, 0
 
     if not has_lw:
         if pool_type == "DRAGON_BOARD":
-            return "⏳ 待老王验资·强板", f"低位优质龙头强板({lights}灯)·需老王确认真封单", True, 0
+            return "⏳ 待老王验资·强板", f"{hit_cnt}图[强板]({lights}灯)·需老王确认真封单", True, 0
         if pool_type == "BOTTOM_START":
-            return "⏳ 待老王验资·底启", f"{hit_cnt}维[底启](0灯豁免)·需暗盘真吸才可买", True, 0
+            return "⏳ 待老王验资·底启", f"{hit_cnt}图[底启](0灯豁免)·需暗盘真吸才可买", True, 0
         if pool_type == "BOTTOM_SEED":
-            return "⏳ 待老王验资·底", f"{hit_cnt}维[底](0灯豁免)·需真暗吸防接飞刀", True, 0
+            return "⏳ 待老王验资·底", f"{hit_cnt}图[底](0灯豁免)·需真暗吸防接飞刀", True, 0
         if pool_type == "MID_START":
-            return "⏳ 待老王验资·中启", f"{hit_cnt}维[中启]+4锁全过·需老王验资防派发", True, 0
-        return f"⏳ 待老王验资·{tag}", f"{hit_cnt}维[{tag}]({lights}灯)·点去老王终审", True, 0
+            return "⏳ 待老王验资·中启", f"{hit_cnt}图[中启]+4锁全过·需老王验资防派发", True, 0
+        return f"⏳ 待老王验资·{tag}", f"{hit_cnt}图[{tag}]({lights}灯)·点去老王终审", True, 0
 
     def _reject(title_auto, title_manual, reason):
         if is_manual:
@@ -2106,50 +2153,50 @@ def combine_v98_and_laowang(
             return max(5, int((p * 0.5) // 5) * 5)
         return p
 
-    # 赛道 0：低位优质龙头强板（分流排板 vs 明日接力）
+    # 赛道 0：低位优质龙头强板
     if pool_type == "DRAGON_BOARD":
         if lw_res or lw_xi:
-            mode = "明暗共振" if lw_res else "暗盘强承接"
+            mode = "明暗共振" if lw_res else "真暗盘承接"
             p = min(max(pos_pct, 10), 15)
             if time_phase in ("INTRADAY", "TAIL_CONFIRM"):
-                return f"🚀 龙头强板·可排板({p}%)", f"低位优质板 + 老王{mode}｜可排/回封跟，破均撤", True, p
+                return f"🚀 龙头强板·可排板({p}%)", f"{hit_cnt}图优质板 + 老王{mode}｜可排/回封跟，破均撤", True, p
             return f"🚀 龙头强板·明日接力({p}%)", f"已封死强板 + 老王{mode}｜明平~+3%承接跟，高开>6%不追", True, p
         if lw_trap:
             return _reject("诱多烂板", "强板防炸", "涨停但老王明拉暗砸，空仓慎排防次日低开")
         if lw_weak_noise:
-            return _reject("板资偏弱", "强板量弱", "老王暗盘占比不足，谨防次日溢价不足")
+            return _reject("板资偏弱", "强板量弱", f"老王暗盘占比或净额不足(明{mp:+.0f}/暗{ap:+.0f}万)")
         return _reject("板资净出", "强板分歧", "涨停但老王双线净出，不建议排板")
 
-    # 赛道 1：大底苗头【底】（完全豁免六灯）
+    # 赛道 1：大底苗头【底】
     if pool_type == "BOTTOM_SEED":
         if lw_xi or lw_res:
             mode = "明暗双入" if lw_res else "真明砸暗吸"
             p = _cap_intraday(10)
             pfx = "⚡ 盘中埋伏" if time_phase == "INTRADAY" else "🟡 留池埋伏"
-            return f"{pfx}·底+暗吸({p}%)", f"{hit_cnt}维[底] + 老王{mode}(暗占{ap_pct:.1f}%)，轻仓等底启", True, p
+            return f"{pfx}·底+暗吸({p}%)", f"{hit_cnt}图[底] + 老王{mode}(暗占{ap_pct:.1f}%)，轻仓等底启", True, p
         if lw_trap:
             return _reject("假底诱多", "底防诱多", "老王明拉暗砸，防二次探底")
         if lw_weak_noise:
-            return _reject("假暗吸/量小", "底资不足", f"暗盘未能覆盖砸盘或占比过低(明{mp:+.0f}/暗{ap:+.0f}万)")
+            return _reject("假暗吸/量小", "底资不足", f"暗盘未覆65%砸盘或占比<1.5%(明{mp:+.0f}/暗{ap:+.0f}万)")
         return _reject("底无真资", "底待资金", "老王双线净出无吸筹，严防接飞刀")
 
     # 盘中非强板必须守住分时均价才允许试错
     if time_phase == "INTRADAY" and (not vwap_hold):
         return _reject("盘中破均", "盘中破均价", "盘中跌破分时均价，暂不试错防回落")
 
-    # 赛道 2：底部启动【底启】（完全豁免六灯，非涨停）
+    # 赛道 2：底部启动【底启】
     if pool_type == "BOTTOM_START":
         if lw_res or lw_xi:
             mode = "明暗共振" if lw_res else "真明砸暗吸"
             base_p = 15 if hit_cnt >= 3 else 10
             p = _cap_intraday(base_p)
             if time_phase == "INTRADAY":
-                return f"⚡ 盘中试错·底启({p}%)", f"{hit_cnt}维[底启] + 老王{mode}｜限半仓防回落，破今低撤", True, p
-            return f"✅ 实操可买·底启({p}%)", f"{hit_cnt}维[底启](免六灯) + 老王{mode}，破今低必撤", True, p
+                return f"⚡ 盘中试错·底启({p}%)", f"{hit_cnt}图[底启] + 老王{mode}｜限半仓防回落，破今低撤", True, p
+            return f"✅ 实操可买·底启({p}%)", f"{hit_cnt}图[底启](免六灯) + 老王{mode}，破今低必撤", True, p
         if lw_trap:
             return _reject("底部诱多", "底启诱多", "底部拉阳但老王明拉暗砸，防一日游假启")
         if lw_weak_noise:
-            return _reject("假暗吸/量弱", "底启资弱", f"老王明砸远大于暗吸或流入过微(明{mp:+.0f}/暗{ap:+.0f}万)")
+            return _reject("假暗吸/量弱", "底启资弱", f"暗盘未覆65%砸盘或占比<1.5%(明{mp:+.0f}/暗{ap:+.0f}万)")
         return _reject("假启无资", "底启无资", "老王双线净出无真金点火，淘汰")
 
     # 赛道 3：中部启动【中启】
@@ -2157,32 +2204,32 @@ def combine_v98_and_laowang(
         if lw_res:
             p = _cap_intraday(min(max(pos_pct, 15), 20))
             if time_phase == "INTRADAY":
-                return f"⚡ 盘中试错·中启({p}%)", f"{hit_cnt}维[中启]+4锁 + 老王明暗双入｜限半仓防回落", True, p
-            return f"🔥 实操优选·中启({p}%)", f"{hit_cnt}维[中启]+4锁 + 老王明暗双入", True, p
+                return f"⚡ 盘中试错·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王明暗双入｜限半仓防回落", True, p
+            return f"🔥 实操优选·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王明暗双入", True, p
         if lw_xi:
             p = _cap_intraday(15)
             if time_phase == "INTRADAY":
-                return f"⚡ 盘中试错·中启({p}%)", f"{hit_cnt}维[中启]+4锁 + 老王真暗吸｜限半仓防回落", True, p
-            return f"✅ 实操可买·中启({p}%)", f"{hit_cnt}维[中启]+4锁 + 老王真暗吸承接", True, p
+                return f"⚡ 盘中试错·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王真暗吸｜限半仓防回落", True, p
+            return f"✅ 实操可买·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王真暗吸承接", True, p
         if lw_trap:
             return _reject("中部派发", "中部诱多", "中部再启遇老王明拉暗砸，坚决不接盘")
         if lw_weak_noise:
-            return _reject("中部资弱", "中部量不足", f"老王资金占比不足或砸盘偏重(明{mp:+.0f}/暗{ap:+.0f}万)")
+            return _reject("中部资弱", "中部量不足", f"暗盘未覆65%砸盘或占比<1.5%(明{mp:+.0f}/暗{ap:+.0f}万)")
         return _reject("中部无资", "中部背离", "老王双线净出，中部无承接淘汰")
 
     # 赛道 4：右侧共振【突/攻/推/吸】
     if lw_res:
         p = _cap_intraday(min(max(pos_pct, 15), 25))
         if time_phase == "INTRADAY":
-            return f"⚡ 盘中试错·{tag}({p}%)", f"{hit_cnt}维[{tag}]({lights}灯) + 老王明暗双入｜限半仓防回落", True, p
-        return f"🔥 满血共振·{tag}({p}%)", f"{hit_cnt}维[{tag}]({lights}灯) + 老王明暗双入", True, p
+            return f"⚡ 盘中试错·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王明暗双入｜限半仓防回落", True, p
+        return f"🔥 满血共振·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王明暗双入", True, p
     if lw_xi:
         p = _cap_intraday(min(max(pos_pct, 10), 20))
         if time_phase == "INTRADAY":
-            return f"⚡ 盘中试错·{tag}({p}%)", f"{hit_cnt}维[{tag}]({lights}灯) + 老王真暗吸｜限半仓防回落", True, p
-        return f"✅ 暗吸共振·{tag}({p}%)", f"{hit_cnt}维[{tag}]({lights}灯) + 老王真明砸暗吸", True, p
+            return f"⚡ 盘中试错·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王真暗吸｜限半仓防回落", True, p
+        return f"✅ 暗吸共振·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王真明砸暗吸", True, p
     if lw_trap:
         return _reject("高位诱多", "防诱多", "形态好看但老王明拉暗砸，严防追高被套")
     if lw_weak_noise:
-        return _reject("假暗吸/量弱", "资金偏弱", f"暗盘未能覆盖砸盘或占比过低(明{mp:+.0f}/暗{ap:+.0f}万)")
+        return _reject("假暗吸/量弱", "资金偏弱", f"暗盘未覆65%砸盘或占比<1.5%(明{mp:+.0f}/暗{ap:+.0f}万)")
     return _reject("资金背离", "资金背离", "技术达标但老王双线净出，淘汰")
