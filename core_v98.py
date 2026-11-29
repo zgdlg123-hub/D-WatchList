@@ -1052,8 +1052,9 @@ def analyze_stock_v98(
     )
     zone_bottom = ((~l1) | (winner <= 45.0)) & (gain60 < 30.0)
     zone_middle = l1 & (winner > 45.0) & (winner <= 78.0) & (gain60 < 55.0)
+    # 修复：中启显式加上 hy_valid 真实行业硬锁，防止两图绕过行业校验
     mid_qi_locks = (
-        liq10 & l2 & l4 & (lights >= 4)
+        hy_valid & liq10 & l2 & l4 & (lights >= 4)
         & (alpha_hy >= 0.5) & (rs_hy >= 0.0)
         & (~big_press) & (~touch_sell) & (~reduce)
         & (~mkt_freeze) & (~sys_crash) & (rr >= 0.85)
@@ -1119,17 +1120,23 @@ def analyze_stock_v98(
         # 1) 优先查【底启】与【中启】（严格按位置分轨，底启完全豁免六灯）
         if zone_bottom[i] and (not ((not zt[i]) and upper_shd[i] >= 0.35)) and (net_flow[i] >= 0.05):
             q_cs = []
-            if m_qi[i]: q_cs.append("主图")
-            if zj_qi[i]: q_cs.append("资金")
-            if rs_di_qi[i]: q_cs.append("RS底启")
+            if m_qi[i]:
+                q_cs.append("主图")
+            if zj_qi[i]:
+                q_cs.append("资金")
+            if rs_di_qi[i]:
+                q_cs.append("RS底启")
             q_cnt = len(q_cs)
             if (q_cnt == 3 and pick_3_active) or (q_cnt == 2 and pick_2_active):
                 pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "BOTTOM_START", q_cnt, "底启", q_cs, True
         elif zone_middle[i] and mid_qi_locks[i] and (not ((not zt[i]) and upper_shd[i] >= 0.35)) and (net_flow[i] >= 0.05):
             q_cs = []
-            if m_qi[i]: q_cs.append("主图")
-            if zj_qi[i]: q_cs.append("资金")
-            if rs_zhong_qi[i]: q_cs.append("RS中启")
+            if m_qi[i]:
+                q_cs.append("主图")
+            if zj_qi[i]:
+                q_cs.append("资金")
+            if rs_zhong_qi[i]:
+                q_cs.append("RS中启")
             q_cnt = len(q_cs)
             if (q_cnt == 3 and pick_3_active) or (q_cnt == 2 and pick_2_active):
                 pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "MID_START", q_cnt, "中启", q_cs, False
@@ -1153,9 +1160,12 @@ def analyze_stock_v98(
                     if net_flow[i] < 0.05:
                         continue
                 cs = []
-                if c1_m[k]: cs.append("主图")
-                if c2_m[k]: cs.append("资金")
-                if c4_m[k]: cs.append("RS雷达")
+                if c1_m[k]:
+                    cs.append("主图")
+                if c2_m[k]:
+                    cs.append("资金")
+                if c4_m[k]:
+                    cs.append("RS雷达")
                 if len(cs) < 2:
                     continue
                 matches.append((len(cs), int("RS雷达" in cs), k, cs))
@@ -1165,18 +1175,22 @@ def analyze_stock_v98(
                 if (hc == 3 and pick_3_active) or (hc == 2 and pick_2_active):
                     pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "RIGHT", hc, hw, cs, False
 
-    # 3) 底部见底苗头【底】（完全豁免六灯，0灯也认，交由老王终筛）
+    # 3) 底部见底苗头【底】（完全豁免六灯，0灯也认，同时统一排雷口径防止刚选出就被踢）
     if pool is None and need_di:
         di_veto = bool(
-            brk[i] or nuke[i] or touch_fail[i] or mine_all[i] or zj_blue[i]
+            brk[i] or nuke[i] or touch_fail[i] or mine_all[i] or bleed[i]
+            or m_luo[i] or zj_luo[i] or zj_po[i] or zj_blue[i] or rs_luo_raw[i]
             or ((not zt[i]) and est_amt[i] < 40000000.0)
             or ((not zt[i]) and upper_shd[i] >= 0.45)
         )
         if not di_veto:
             dcs = []
-            if m_di[i]: dcs.append("主图")
-            if zj_di[i]: dcs.append("资金")
-            if rs_di[i]: dcs.append("RS底")
+            if m_di[i]:
+                dcs.append("主图")
+            if zj_di[i]:
+                dcs.append("资金")
+            if rs_di[i]:
+                dcs.append("RS底")
             dcnt = len(dcs)
             if (dcnt == 3 and pick_3_di) or (dcnt == 2 and pick_2_di):
                 pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "BOTTOM_SEED", dcnt, "底", dcs, True
@@ -1185,6 +1199,10 @@ def analyze_stock_v98(
         return None
     if pool is None:
         pool = "DIAG"
+
+    # 修复：已通过严格 di_veto 的大底苗头豁免右侧 reduce(<=3灯破MA5) 误杀，防止刚选进池就被踢
+    if pool == "BOTTOM_SEED":
+        has_fatal_risk = False
 
     # ================= 1:1 完整还原 36 状态码、价位、仓位与四图大白话 =================
     trend_ok = bool(
@@ -1319,7 +1337,7 @@ def analyze_stock_v98(
         c1_cmd = "指令:【落】高位派发/退潮止盈"
     elif m_che[i]:
         c1_cmd = "指令:【撤】假启动触发止损"
-    elif c1_risk:
+    elif c1_risk and pool != "BOTTOM_SEED":
         c1_cmd = "指令:【避险/兑现】触发风控看雷达"
     elif m_di[i]:
         c1_cmd = "指令:【底】低位衰竭观察(待老王验资)"
@@ -1457,7 +1475,7 @@ def analyze_stock_v98(
             f"RS中部启动(4锁全过)｜防{s_fang}{loss_tag}｜待老王验资"
         ),
         35: f"RS大底苗头(免六灯)｜先于板块止跌｜防今低{s_low}｜待老王验资",
-        36: f"强板可排｜低位健康封板可排/回封跟,破均撤",
+        36: "强板可排｜低位健康封板可排/回封跟,破均撤",
     }
     bot_map = {
         0: "明日[不适用]:仅限沪深主板非ST满60日个股",
@@ -1495,7 +1513,7 @@ def analyze_stock_v98(
         32: f"明日[待确认]:多看少动!明过{s_mya}转强,破{s_mfang}清",
         33: f"明日[领涨延续]:平~+2%跟｜高开>3.5%不追｜破{s_mfang}弃",
         34: f"明日[启动验证]:不破{s_low}且强于板块轻试｜破{s_low}必撤",
-        35: f"明日[底部潜伏]:老王暗吸留池埋伏，等放量出【底启】加仓",
+        35: "明日[底部潜伏]:老王暗吸留池埋伏，等放量出【底启】加仓",
         36: f"明日[强板接力]:平~+3%承接强可轻追｜高开>6%不追｜防{s_mfang}",
     }
 
@@ -1625,7 +1643,8 @@ def analyze_stock_v98(
         v98_tag = f"未过共振｜{ln}灯·码{status_code}"
 
     return {
-        "pool": pool,  # BOTTOM_START / MID_START / RIGHT / BOTTOM_SEED / DIAG
+        "pool": pool,       # BOTTOM_START / MID_START / RIGHT / BOTTOM_SEED / DIAG
+        "pool_type": pool,
         "v98_tag": v98_tag,
         "data_src": data_src,
         "hy_name": hy_name if hy_valid[i] else "缺行业(RS已锁)",
@@ -1791,11 +1810,11 @@ def combine_v98_and_laowang(
 
     if not has_lw:
         if pool_type == "BOTTOM_START":
-            return f"⏳ 待老王验资·底启", f"{hit_cnt}图同[底启](0灯豁免)·需暗盘>0才可买", True, 0
+            return "⏳ 待老王验资·底启", f"{hit_cnt}图同[底启](0灯豁免)·需暗盘>0才可买", True, 0
         if pool_type == "BOTTOM_SEED":
-            return f"⏳ 待老王验资·底", f"{hit_cnt}图同[底](0灯豁免)·需暗吸确认防飞刀", True, 0
+            return "⏳ 待老王验资·底", f"{hit_cnt}图同[底](0灯豁免)·需暗吸确认防飞刀", True, 0
         if pool_type == "MID_START":
-            return f"⏳ 待老王验资·中启", f"{hit_cnt}图同[中启]+4锁全过·需老王验资防派发", True, 0
+            return "⏳ 待老王验资·中启", f"{hit_cnt}图同[中启]+4锁全过·需老王验资防派发", True, 0
         return f"⏳ 待老王验资·{tag}", f"{hit_cnt}图同[{tag}]({lights}灯)·点去老王终审", True, 0
 
     mp = float(lw_mp_wan or 0.0)
