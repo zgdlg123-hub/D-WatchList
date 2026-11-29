@@ -2,8 +2,7 @@ import datetime
 import html
 import json
 import os
-import time
-import akshare as ak
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 import requests
@@ -91,7 +90,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      明盘=超大单+大单净额；暗盘=2万~20万等额机器拆单集群净额（辅以均价承接校验），非原生L2数据。自动入选标的保留约5个交易日后自动移出。
+      明盘=主力大单净额；暗盘=盘口主动中小单外盘减内盘净额（叠加均价承接修正），非原生L2数据。自动入选标的保留约5个交易日后自动移出。
     </div>
   </div>
 </body>
@@ -133,15 +132,16 @@ def load_pool():
 
 
 def fetch_qt_batch(symbols):
+    """一次请求拉完所有股票实时行情"""
     if not symbols:
         return {}
     url = "https://qt.gtimg.cn/q=" + ",".join(symbols)
     out = {}
     try:
-        resp = SESSION.get(url, timeout=10)
+        resp = SESSION.get(url, timeout=8)
         text = resp.content.decode("gbk", errors="ignore")
     except Exception as e:
-        print("[腾讯行情失败]", e)
+        print("[腾讯行情失败]", e, flush=True)
         return out
     for line in text.strip().splitlines():
         if '="' not in line:
@@ -154,7 +154,8 @@ def fetch_qt_batch(symbols):
         price = safe_float(parts[3])
         prev_c = safe_float(parts[4])
         vol = safe_float(parts[6])
-        amt = safe_float(parts[37]) * 10000.0
+        turnover_wan = safe_float(parts[37])
+        amt = turnover_wan * 10000.0
         hsl = safe_float(parts[38])
         float_mv = safe_float(parts[44])
         ts = parts[30] if len(parts) > 30 else ""
@@ -178,8 +179,67 @@ def fetch_qt_batch(symbols):
             "change_pct": round(chg, 2),
             "hsl": round(hsl, 2),
             "vol": vol,
+            "turnover_wan": turnover_wan,
             "vwap": round(vwap, 3),
             "capital": max(capital, 1.0),
+        }
+    return out
+
+
+def fetch_ff_batch(symbols):
+    """一次请求拉完所有股票腾讯主力资金流（单位：万元）"""
+    if not symbols:
+        return {}
+    url = "https://qt.gtimg.cn/q=" + ",".join(f"ff_{s}" for s in symbols)
+    out = {}
+    try:
+        resp = SESSION.get(url, timeout=8)
+        text = resp.content.decode("gbk", errors="ignore")
+    except Exception as e:
+        print("[腾讯资金流失败]", e, flush=True)
+        return out
+    for line in text.strip().splitlines():
+        if '="' not in line:
+            continue
+        left, right = line.split('="', 1)
+        sym = left.replace("v_ff_", "").strip()
+        parts = right.rstrip('";').split("~")
+        if len(parts) < 8:
+            continue
+        out[sym] = {
+            "main_in": safe_float(parts[1]),
+            "main_out": safe_float(parts[2]),
+            "main_net": safe_float(parts[3]),
+            "retail_net": safe_float(parts[7]),
+        }
+    return out
+
+
+def fetch_pk_batch(symbols):
+    """一次请求拉完所有股票盘口大小单内外盘占比"""
+    if not symbols:
+        return {}
+    url = "https://qt.gtimg.cn/q=" + ",".join(f"s_pk{s}" for s in symbols)
+    out = {}
+    try:
+        resp = SESSION.get(url, timeout=8)
+        text = resp.content.decode("gbk", errors="ignore")
+    except Exception as e:
+        print("[腾讯盘口占比失败]", e, flush=True)
+        return out
+    for line in text.strip().splitlines():
+        if '="' not in line:
+            continue
+        left, right = line.split('="', 1)
+        sym = left.replace("v_s_pk", "").strip()
+        parts = right.rstrip('";').split("~")
+        if len(parts) < 4:
+            continue
+        out[sym] = {
+            "buy_big": safe_float(parts[0]),
+            "buy_small": safe_float(parts[1]),
+            "sell_big": safe_float(parts[2]),
+            "sell_small": safe_float(parts[3]),
         }
     return out
 
@@ -191,7 +251,7 @@ def fetch_kline_qq(symbol, days=30):
     ]
     for url in urls:
         try:
-            r = SESSION.get(url, timeout=10).json()
+            r = SESSION.get(url, timeout=6).json()
             rows = r.get("data", {}).get(symbol, {}).get("qfqday") or r.get("data", {}).get(symbol, {}).get("day") or []
             if rows:
                 data = []
@@ -238,92 +298,23 @@ def calc_d_active(kline_df, rt, n=13):
     return round(float(d_val), 2)
 
 
-def get_capital_flow(code: str):
-    flow_fn = getattr(ak, "stock_fund_flow_individual_hist_em", None) or getattr(ak, "stock_individual_fund_flow", None)
-    if flow_fn is None:
-        return None
-    market = get_market_prefix(code)
-    for attempt in range(2):
-        try:
-            df = flow_fn(stock=code, market=market)
-            if df is not None and not df.empty:
-                d = df.iloc[-1]
-                return {
-                    "super_big": round(safe_float(d.get("超大单净流入-净额")) / 10000.0, 2),
-                    "big": round(safe_float(d.get("大单净流入-净额")) / 10000.0, 2),
-                    "mid": round(safe_float(d.get("中单净流入-净额")) / 10000.0, 2),
-                    "small": round(safe_float(d.get("小单净流入-净额")) / 10000.0, 2),
-                }
-        except Exception as e:
-            print(f"[东财资金流 {code} 第{attempt+1}次跳过] {e}")
-            time.sleep(0.6)
-    return None
+def calc_fund(rt, ff_info, pk_info):
+    turnover_wan = rt["turnover_wan"]
+    mingpan = None
+    anpan = 0.0
 
+    if ff_info is not None:
+        mingpan = ff_info["main_net"]
+    elif pk_info is not None and turnover_wan > 0:
+        mingpan = (pk_info["buy_big"] - pk_info["sell_big"]) * turnover_wan
 
-def get_intraday_ticks(symbol: str) -> pd.DataFrame:
-    tick_fn = getattr(ak, "stock_zh_a_tick_tx", None) or getattr(ak, "stock_zh_a_tick_tx_js", None)
-    if tick_fn is None:
-        return pd.DataFrame()
-    try:
-        df = tick_fn(symbol=symbol)
-        return df if df is not None else pd.DataFrame()
-    except Exception as e:
-        print(f"[分笔异常 {symbol}] {e}")
-        return pd.DataFrame()
-
-
-def analyze_ticks(ticks_df: pd.DataFrame):
-    if ticks_df is None or ticks_df.empty:
-        return None, 0.0
-    required = {"成交时间", "成交量", "成交金额", "性质"}
-    if not required.issubset(ticks_df.columns):
-        return None, 0.0
-
-    df = ticks_df.copy()
-    df["金额"] = pd.to_numeric(df["成交金额"], errors="coerce").fillna(0.0)
-    df["手数"] = pd.to_numeric(df["成交量"], errors="coerce").fillna(0.0)
-    valid_df = df[df["性质"].isin(["买盘", "卖盘"])]
-    if valid_df.empty:
-        return None, 0.0
-
-    big_df = valid_df[valid_df["金额"] >= 200000.0]
-    big_buy = big_df[big_df["性质"] == "买盘"]["金额"].sum()
-    big_sell = big_df[big_df["性质"] == "卖盘"]["金额"].sum()
-    big_net = round((big_buy - big_sell) / 10000.0, 2)
-
-    mid_df = valid_df[(valid_df["金额"] >= 20000.0) & (valid_df["金额"] < 200000.0)].copy()
-    hidden_yuan = 0.0
-    if not mid_df.empty:
-        mid_df["分钟"] = mid_df["成交时间"].astype(str).str.slice(0, 5)
-        for (_, direction), grp in mid_df.groupby(["分钟", "性质"]):
-            if len(grp) < 3:
-                continue
-            vols = grp["手数"].values
-            mean_v = np.mean(vols)
-            if mean_v > 0 and (np.std(vols) / mean_v) < 0.35:
-                amt = grp["金额"].sum()
-                hidden_yuan += amt if direction == "买盘" else -amt
-
-    return big_net, round(hidden_yuan / 10000.0, 2)
-
-
-def calc_fund(cap_flow, ticks_df, price: float, vwap: float):
-    big_tick_net, tick_anpan = analyze_ticks(ticks_df)
-
-    if cap_flow:
-        mingpan = cap_flow["super_big"] + cap_flow["big"]
-    elif big_tick_net is not None:
-        mingpan = big_tick_net
-    else:
+    if mingpan is None:
         return None
 
-    vwap_bias = 1.15 if (vwap > 0 and price >= vwap) else 0.85
-    if tick_anpan != 0.0:
-        anpan = tick_anpan * (vwap_bias if tick_anpan > 0 else (2.0 - vwap_bias))
-    elif cap_flow:
-        anpan = cap_flow["mid"] * (0.6 if price >= vwap else 0.4)
-    else:
-        anpan = 0.0
+    if pk_info is not None and turnover_wan > 0:
+        raw_anpan = (pk_info["buy_small"] - pk_info["sell_small"]) * turnover_wan
+        vwap_bias = 1.15 if (rt["vwap"] > 0 and rt["price"] >= rt["vwap"]) else 0.85
+        anpan = raw_anpan * (vwap_bias if raw_anpan > 0 else (2.0 - vwap_bias))
 
     return {
         "mingpan": round(mingpan, 1),
@@ -437,16 +428,16 @@ def render_html(rows, update_time: str, trade_date: str):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已生成网页看板：{HTML_OUT}（共 {len(rows)} 只标的）")
+    print(f"✅ 已生成网页看板：{HTML_OUT}（共 {len(rows)} 只标的）", flush=True)
 
 
 def send_dingtalk(title: str, md_text: str):
     if not DING_WEBHOOK:
-        print("ℹ️ 未配置 DING_WEBHOOK，跳过钉钉推送。")
+        print("ℹ️ 未配置 DING_WEBHOOK，跳过钉钉推送。", flush=True)
         return
     payload = {"msgtype": "markdown", "markdown": {"title": title, "text": md_text}}
     resp = requests.post(DING_WEBHOOK, json=payload, timeout=10)
-    print("钉钉看板推送返回：", resp.status_code, resp.text)
+    print("钉钉看板推送返回：", resp.status_code, resp.text, flush=True)
 
 
 def main():
@@ -457,17 +448,25 @@ def main():
     idx_qt = fetch_qt_batch(["sh000001"]).get("sh000001")
     trade_date = idx_qt["date"] if idx_qt and idx_qt.get("date") else today_str
     if EVENT_NAME == "schedule" and trade_date != today_str:
-        print(f"今日({today_str})非交易日（最近交易日 {trade_date}），跳过定时盯盘。")
+        print(f"今日({today_str})非交易日（最近交易日 {trade_date}），跳过定时盯盘。", flush=True)
         return
 
     pool = load_pool()
     if not pool:
         render_html([], now_str, trade_date)
-        print("股票池为空，已更新空看板。")
+        print("股票池为空，已更新空看板。", flush=True)
         return
 
     symbols = [f"{get_market_prefix(item['code'])}{item['code']}" for item in pool]
+    print(f"开始批量拉取 {len(symbols)} 只股票行情与资金...", flush=True)
     qt_map = fetch_qt_batch(symbols)
+    ff_map = fetch_ff_batch(symbols)
+    pk_map = fetch_pk_batch(symbols)
+
+    kline_map = {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for sym, df in zip(symbols, ex.map(fetch_kline_qq, symbols)):
+            kline_map[sym] = df
 
     rows = []
     for item in pool:
@@ -477,11 +476,8 @@ def main():
         if not rt or rt["price"] <= 0:
             continue
 
-        kline_df = fetch_kline_qq(sym, days=30)
-        d_val = calc_d_active(kline_df, rt)
-        cap_flow = get_capital_flow(code)
-        ticks_df = get_intraday_ticks(sym)
-        fund = calc_fund(cap_flow, ticks_df, rt["price"], rt["vwap"])
+        d_val = calc_d_active(kline_map.get(sym), rt)
+        fund = calc_fund(rt, ff_map.get(sym), pk_map.get(sym))
         sig = detect_signal(fund, d_val)
 
         rows.append({
@@ -503,7 +499,6 @@ def main():
             "d_active": d_val,
             "signal": sig,
         })
-        time.sleep(0.4)
 
     rows.sort(
         key=lambda r: (signal_rank(r["signal"]), r["hit_times"], r["total"] if r["total"] is not None else -99999),
