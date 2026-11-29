@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #1e293b; padding: 10px; }
-    .wrap { max-width: 1420px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    .wrap { max-width: 1480px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     h1 { font-size: 18px; margin: 0; }
     .meta { font-size: 12px; color: #64748b; }
@@ -31,9 +31,11 @@
     .card .lbl { font-size: 11px; color: #64748b; }
     .c-green { color: #15803d; } .c-amber { color: #b45309; } .c-red { color: #b91c1c; }
     .table-box { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1020px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1120px; font-size: 13px; }
     th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
     th { background: #f1f5f9; font-weight: 600; color: #334155; position: sticky; top: 0; }
+    th.col-lw { background: #eef2ff; color: #3730a3; }
+    th.col-tx { background: #f0f9ff; color: #0369a1; }
     td:first-child, th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; padding-left: 10px; }
     th:first-child { background: #f1f5f9; z-index: 2; }
     tr.row-green td { background: #e8f8ec; }
@@ -47,8 +49,6 @@
     .up { color: #dc2626; font-weight: 600; }
     .down { color: #16a34a; font-weight: 600; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.88); }
-    .src-l2 { font-size: 10px; color: #059669; display: block; }
-    .src-est { font-size: 10px; color: #94a3b8; display: block; }
     .foot { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: right; line-height: 1.6; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 99; align-items: center; justify-content: center; padding: 14px; }
     .modal-bg.show { display: flex; }
@@ -65,8 +65,8 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📋 V9.8 + D-WatchList 实战盯盘</h1>
-        <div class="meta" id="metaLine">明暗盘更新：-- ｜ 现价刷新：--</div>
+        <h1>📋 V9.8 + D-WatchList 双源实战盯盘</h1>
+        <div class="meta" id="metaLine">资金更新：-- ｜ 现价刷新：--</div>
       </div>
       <div class="meta" id="livePill" style="cursor:pointer;padding:4px 8px;background:#ecfdf5;color:#059669;border-radius:999px;font-weight:600;" onclick="toggleAutoLive()">🟢 现价15秒自动刷新</div>
     </div>
@@ -75,7 +75,7 @@
 
     <div class="toolbar">
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 跑V9.8选股</button>
-      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在拉取老王量化最新明暗盘与分时曲线...')">🔄 刷新明暗盘</button>
+      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在拉取老王量化 L2 明暗盘与腾讯资金...')">🔄 刷新明暗盘</button>
       <button class="btn btn-primary" onclick="openAddModal()">➕ 加股(名/码)</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
       <button class="btn btn-gray" onclick="refreshLiveQuotes(true)">⚡ 秒刷现价</button>
@@ -101,9 +101,10 @@
             <th>实时现价</th>
             <th>实时涨幅</th>
             <th>换手 / 均线</th>
-            <th>明盘(万)</th>
-            <th>暗盘(万) / 近30分</th>
-            <th>总资金 / 占流通</th>
+            <th class="col-lw">老王明盘(万)</th>
+            <th class="col-lw">老王暗盘 / 30分</th>
+            <th class="col-lw">老王总资 / 占流</th>
+            <th class="col-tx">腾讯参考(万)</th>
             <th>D活跃度</th>
             <th>实战研判信号</th>
             <th>防守 / 压力位</th>
@@ -114,7 +115,7 @@
       </table>
     </div>
     <div class="foot">
-      现价/涨幅/换手每 15 秒前端直连自动刷新；明暗盘来自老王量化 L2 统计与分时曲线（含占流通市值比与近 30 分钟暗盘斜率）；自动选股保留约 5 个交易日，手动/截图股永不自动删。
+      【老王L2列】直连老王量化精准明暗盘（未命中显示“-”，绝不冒充）；【腾讯参考列】上行为腾讯主力净额、下行为中小单估算，便于双源交叉验证。现价每15秒自动跳动。
     </div>
   </div>
 
@@ -122,7 +123,7 @@
   <div class="modal-bg" id="screenModal">
     <div class="modal">
       <h3>🎯 手动运行 V9.8 选股并自动入池</h3>
-      <p>选出后自动去重加入关注池，并立即抓取最新精准明暗盘（全程约 1 分 20 秒，完成后本页自动刷新）：</p>
+      <p>选出后自动加入关注池，并立即抓取老王量化明暗盘与腾讯资金（全程约 1 分 20 秒，完成后本页自动刷新）：</p>
       <label class="chk-row"><input type="checkbox" id="chk3Act" checked> 条件一：命中3个关键词进攻（5~6灯）</label>
       <label class="chk-row"><input type="checkbox" id="chk2Act" checked> 条件二：命中2个关键词进攻（5~6灯）</label>
       <label class="chk-row"><input type="checkbox" id="chk3Di" checked> 条件三：命中3个关键词潜伏（3底同日）</label>
@@ -165,7 +166,7 @@
 <script>
 const REPO = "zgdlg123-hub/D-WatchList";
 const WORKFLOW_FILE = "system.yml";
-let STATE = {"update_time": "11-29 13:04", "trade_date": "2026-11-27", "fund_status": "腾讯估算兜底", "ossec_expired": false, "ossec_err": "", "rows": [{"code": "002011", "name": "盾安环境", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·6灯", "def_price": 10.89, "res_price": 14.98, "price": 11.78, "change_pct": 7.19, "hsl": 4.08, "mingpan": 7331.3, "anpan": 6722.0, "total": 14053.4, "gray_30m": null, "plain_mv_pct": 0.59, "total_mv_pct": 1.12, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 9.44, "signal": "🔥明暗强共振", "signal_tip": "净入占额+28%"}, {"code": "000603", "name": "盛达资源", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 23.2, "res_price": 28.14, "price": 26.25, "change_pct": 10.02, "hsl": 9.53, "mingpan": 10275.9, "anpan": 5635.9, "total": 15911.9, "gray_30m": null, "plain_mv_pct": 0.59, "total_mv_pct": 0.91, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 14.44, "signal": "🔥明暗强共振", "signal_tip": "净入占额+10%"}, {"code": "002727", "name": "一心堂", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[吸]·6灯", "def_price": 13.22, "res_price": 14.12, "price": 13.37, "change_pct": 0.91, "hsl": 5.07, "mingpan": 503.2, "anpan": 3441.3, "total": 3944.5, "gray_30m": null, "plain_mv_pct": 0.09, "total_mv_pct": 0.74, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 10.83, "signal": "🔥明暗强共振", "signal_tip": "净入占额+15%"}, {"code": "002721", "name": "金一文化", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 2.27, "res_price": 2.52, "price": 2.44, "change_pct": 3.39, "hsl": 5.77, "mingpan": 2840.1, "anpan": 1926.2, "total": 4766.3, "gray_30m": null, "plain_mv_pct": 0.44, "total_mv_pct": 0.73, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 11.45, "signal": "🔥明暗强共振", "signal_tip": "净入占额+13%"}, {"code": "600764", "name": "中国海防", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 15.58, "res_price": 17.44, "price": 16.41, "change_pct": 2.18, "hsl": 1.99, "mingpan": 296.6, "anpan": 2361.2, "total": 2657.8, "gray_30m": null, "plain_mv_pct": 0.03, "total_mv_pct": 0.23, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 7.6, "signal": "🔥明暗强共振", "signal_tip": "净入占额+12%"}, {"code": "002141", "name": "贤丰控股", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 4.5, "res_price": 5.2, "price": 4.9, "change_pct": 5.6, "hsl": 17.57, "mingpan": -3500.8, "anpan": 12568.8, "total": 9068.0, "gray_30m": null, "plain_mv_pct": -0.69, "total_mv_pct": 1.79, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 17.51, "signal": "🚀暗盘涌动", "signal_tip": "拆单持续扫货·势能强"}, {"code": "603202", "name": "天有为", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 42.94, "res_price": 49.2, "price": 45.41, "change_pct": 5.14, "hsl": 2.64, "mingpan": -213.0, "anpan": 1986.9, "total": 1773.9, "gray_30m": null, "plain_mv_pct": -0.09, "total_mv_pct": 0.78, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 6.45, "signal": "🚀暗盘涌动", "signal_tip": "拆单持续扫货·势能强"}, {"code": "603311", "name": "金海高科", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 22.31, "res_price": 27.65, "price": 23.98, "change_pct": 7.34, "hsl": 1.85, "mingpan": 527.4, "anpan": 3545.6, "total": 4073.0, "gray_30m": null, "plain_mv_pct": 0.09, "total_mv_pct": 0.72, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 6.43, "signal": "🚀暗盘涌动", "signal_tip": "拆单持续扫货·势能强"}, {"code": "600094", "name": "大名城", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·6灯", "def_price": 4.12, "res_price": 4.71, "price": 4.45, "change_pct": 6.21, "hsl": 1.61, "mingpan": 1280.1, "anpan": 4758.7, "total": 6038.8, "gray_30m": null, "plain_mv_pct": 0.14, "total_mv_pct": 0.64, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 7.12, "signal": "🚀暗盘涌动", "signal_tip": "拆单持续扫货·势能强"}, {"code": "603035", "name": "常熟汽饰", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 8.76, "res_price": 9.91, "price": 9.28, "change_pct": 5.33, "hsl": 1.29, "mingpan": 0.0, "anpan": 1353.0, "total": 1353.0, "gray_30m": null, "plain_mv_pct": 0.0, "total_mv_pct": 0.4, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 6.0, "signal": "🟡明砸暗吸", "signal_tip": "承接有力·疑似洗盘"}, {"code": "603057", "name": "紫燕食品", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 14.02, "res_price": 16.2, "price": 15.0, "change_pct": 6.31, "hsl": 0.83, "mingpan": 0.0, "anpan": 1819.9, "total": 1819.9, "gray_30m": null, "plain_mv_pct": 0.0, "total_mv_pct": 0.29, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 5.49, "signal": "🟡明砸暗吸", "signal_tip": "承接有力·疑似洗盘"}, {"code": "605007", "name": "五洲特纸", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·3灯", "def_price": 10.72, "res_price": 11.8, "price": 11.33, "change_pct": 4.71, "hsl": 0.82, "mingpan": -159.7, "anpan": 1295.7, "total": 1136.0, "gray_30m": null, "plain_mv_pct": -0.03, "total_mv_pct": 0.21, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 4.41, "signal": "🟡明砸暗吸", "signal_tip": "承接有力·疑似洗盘"}, {"code": "605167", "name": "利柏特", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 11.11, "res_price": 12.91, "price": 12.04, "change_pct": 7.98, "hsl": 0.85, "mingpan": 131.2, "anpan": 2519.5, "total": 2650.7, "gray_30m": null, "plain_mv_pct": 0.02, "total_mv_pct": 0.43, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 6.37, "signal": "🔍温和净入", "signal_tip": "占流通+0.43%"}, {"code": "603281", "name": "江瀚新材", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·4灯", "def_price": 14.97, "res_price": 17.5, "price": 16.03, "change_pct": 7.37, "hsl": 0.71, "mingpan": 544.3, "anpan": 2108.3, "total": 2652.5, "gray_30m": null, "plain_mv_pct": 0.07, "total_mv_pct": 0.32, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 5.85, "signal": "🔍温和净入", "signal_tip": "占流通+0.32%"}, {"code": "603882", "name": "金域医学", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·6灯", "def_price": 26.85, "res_price": 29.8, "price": 28.35, "change_pct": 3.35, "hsl": 2.48, "mingpan": 948.0, "anpan": 508.8, "total": 1456.8, "gray_30m": null, "plain_mv_pct": 0.07, "total_mv_pct": 0.11, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 7.71, "signal": "🔍温和净入", "signal_tip": "占流通+0.11%"}, {"code": "600519", "name": "贵州茅台", "group": "手动自选", "source": "manual", "added_date": "2026-11-29", "hit_times": 1, "v98_tag": "", "def_price": null, "res_price": null, "price": 1472.36, "change_pct": 0.23, "hsl": 0.32, "mingpan": 77208.3, "anpan": 5381.2, "total": 82589.4, "gray_30m": null, "plain_mv_pct": 0.04, "total_mv_pct": 0.04, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 3.35, "signal": "🔍温和净入", "signal_tip": "占流通+0.04%"}, {"code": "603203", "name": "快克智能", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 30.68, "res_price": 37.09, "price": 34.05, "change_pct": 10.02, "hsl": 6.38, "mingpan": -2090.6, "anpan": 0.0, "total": -2090.6, "gray_30m": null, "plain_mv_pct": -0.19, "total_mv_pct": -0.19, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 9.99, "signal": "🔍分歧博弈", "signal_tip": "占流通-0.19%"}, {"code": "002713", "name": "东易日盛", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 7.56, "res_price": 9.33, "price": 8.36, "change_pct": 10.0, "hsl": 8.21, "mingpan": 2511.9, "anpan": -789.7, "total": 1722.2, "gray_30m": null, "plain_mv_pct": 0.57, "total_mv_pct": 0.39, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 12.14, "signal": "⚠️明拉暗砸", "signal_tip": "表面大单拉·暗中派发"}, {"code": "002190", "name": "成飞集成", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 19.3, "res_price": 22.97, "price": 21.36, "change_pct": 9.99, "hsl": 6.02, "mingpan": 8628.6, "anpan": -10367.9, "total": -1739.3, "gray_30m": null, "plain_mv_pct": 1.13, "total_mv_pct": -0.23, "vwap_tag": "均线上", "fund_src": "腾讯估算", "d_active": 11.6, "signal": "⚠️明拉暗砸", "signal_tip": "表面大单拉·暗中派发"}]};
+let STATE = {"update_time": "11-29 13:32", "trade_date": "2026-11-27", "fund_status": "⚠️老王凭证失效(暂看腾讯)", "ossec_expired": true, "ossec_err": "code=403 请先登录!", "rows": [{"code": "002011", "name": "盾安环境", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·6灯", "def_price": 10.89, "res_price": 14.98, "price": 11.78, "change_pct": 7.19, "hsl": 4.08, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 7331.3, "tx_small": 6722.0, "sort_mv_pct": 1.12, "vwap_tag": "均线上", "d_active": 9.44, "signal": "🔥明暗强共振", "signal_tip": "净入占额+28%·腾讯估算"}, {"code": "000603", "name": "盛达资源", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 23.2, "res_price": 28.14, "price": 26.25, "change_pct": 10.02, "hsl": 9.53, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 10275.9, "tx_small": 5635.9, "sort_mv_pct": 0.91, "vwap_tag": "均线上", "d_active": 14.44, "signal": "🔥明暗强共振", "signal_tip": "净入占额+10%·腾讯估算"}, {"code": "002727", "name": "一心堂", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[吸]·6灯", "def_price": 13.22, "res_price": 14.12, "price": 13.37, "change_pct": 0.91, "hsl": 5.07, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 503.2, "tx_small": 3441.3, "sort_mv_pct": 0.74, "vwap_tag": "均线上", "d_active": 10.83, "signal": "🔥明暗强共振", "signal_tip": "净入占额+15%·腾讯估算"}, {"code": "002721", "name": "金一文化", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 2.27, "res_price": 2.52, "price": 2.44, "change_pct": 3.39, "hsl": 5.77, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 2840.1, "tx_small": 1926.2, "sort_mv_pct": 0.73, "vwap_tag": "均线上", "d_active": 11.45, "signal": "🔥明暗强共振", "signal_tip": "净入占额+13%·腾讯估算"}, {"code": "600764", "name": "中国海防", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 15.58, "res_price": 17.44, "price": 16.41, "change_pct": 2.18, "hsl": 1.99, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 296.6, "tx_small": 2361.2, "sort_mv_pct": 0.23, "vwap_tag": "均线上", "d_active": 7.6, "signal": "🔥明暗强共振", "signal_tip": "净入占额+12%·腾讯估算"}, {"code": "002141", "name": "贤丰控股", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 4.5, "res_price": 5.2, "price": 4.9, "change_pct": 5.6, "hsl": 17.57, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": -3500.8, "tx_small": 12568.8, "sort_mv_pct": 1.79, "vwap_tag": "均线上", "d_active": 17.51, "signal": "🚀暗盘涌动", "signal_tip": "拆单持续扫货·势能强·腾讯估算"}, {"code": "603202", "name": "天有为", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 42.94, "res_price": 49.2, "price": 45.41, "change_pct": 5.14, "hsl": 2.64, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": -213.0, "tx_small": 1986.9, "sort_mv_pct": 0.78, "vwap_tag": "均线上", "d_active": 6.45, "signal": "🚀暗盘涌动", "signal_tip": "拆单持续扫货·势能强·腾讯估算"}, {"code": "603311", "name": "金海高科", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 22.31, "res_price": 27.65, "price": 23.98, "change_pct": 7.34, "hsl": 1.85, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 527.4, "tx_small": 3545.6, "sort_mv_pct": 0.72, "vwap_tag": "均线上", "d_active": 6.43, "signal": "🚀暗盘涌动", "signal_tip": "拆单持续扫货·势能强·腾讯估算"}, {"code": "600094", "name": "大名城", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·6灯", "def_price": 4.12, "res_price": 4.71, "price": 4.45, "change_pct": 6.21, "hsl": 1.61, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 1280.1, "tx_small": 4758.7, "sort_mv_pct": 0.64, "vwap_tag": "均线上", "d_active": 7.12, "signal": "🚀暗盘涌动", "signal_tip": "拆单持续扫货·势能强·腾讯估算"}, {"code": "603035", "name": "常熟汽饰", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 8.76, "res_price": 9.91, "price": 9.28, "change_pct": 5.33, "hsl": 1.29, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 0.0, "tx_small": 1353.0, "sort_mv_pct": 0.4, "vwap_tag": "均线上", "d_active": 6.0, "signal": "🟡明砸暗吸", "signal_tip": "承接有力·疑似洗盘·腾讯估算"}, {"code": "603057", "name": "紫燕食品", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 14.02, "res_price": 16.2, "price": 15.0, "change_pct": 6.31, "hsl": 0.83, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 0.0, "tx_small": 1819.9, "sort_mv_pct": 0.29, "vwap_tag": "均线上", "d_active": 5.49, "signal": "🟡明砸暗吸", "signal_tip": "承接有力·疑似洗盘·腾讯估算"}, {"code": "605007", "name": "五洲特纸", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·3灯", "def_price": 10.72, "res_price": 11.8, "price": 11.33, "change_pct": 4.71, "hsl": 0.82, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": -159.7, "tx_small": 1295.7, "sort_mv_pct": 0.21, "vwap_tag": "均线上", "d_active": 4.41, "signal": "🟡明砸暗吸", "signal_tip": "承接有力·疑似洗盘·腾讯估算"}, {"code": "605167", "name": "利柏特", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 11.11, "res_price": 12.91, "price": 12.04, "change_pct": 7.98, "hsl": 0.85, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 131.2, "tx_small": 2519.5, "sort_mv_pct": 0.43, "vwap_tag": "均线上", "d_active": 6.37, "signal": "🔍温和净入", "signal_tip": "占流+0.43%·腾讯估算"}, {"code": "603281", "name": "江瀚新材", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·4灯", "def_price": 14.97, "res_price": 17.5, "price": 16.03, "change_pct": 7.37, "hsl": 0.71, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 544.3, "tx_small": 2108.3, "sort_mv_pct": 0.32, "vwap_tag": "均线上", "d_active": 5.85, "signal": "🔍温和净入", "signal_tip": "占流+0.32%·腾讯估算"}, {"code": "603882", "name": "金域医学", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·6灯", "def_price": 26.85, "res_price": 29.8, "price": 28.35, "change_pct": 3.35, "hsl": 2.48, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 948.0, "tx_small": 508.8, "sort_mv_pct": 0.11, "vwap_tag": "均线上", "d_active": 7.71, "signal": "🔍温和净入", "signal_tip": "占流+0.11%·腾讯估算"}, {"code": "600519", "name": "贵州茅台", "group": "手动自选", "source": "manual", "added_date": "2026-11-29", "hit_times": 1, "v98_tag": "", "def_price": null, "res_price": null, "price": 1472.36, "change_pct": 0.23, "hsl": 0.32, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 77208.3, "tx_small": 5381.2, "sort_mv_pct": 0.04, "vwap_tag": "均线上", "d_active": 3.35, "signal": "🔍温和净入", "signal_tip": "占流+0.04%·腾讯估算"}, {"code": "603203", "name": "快克智能", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 30.68, "res_price": 37.09, "price": 34.05, "change_pct": 10.02, "hsl": 6.38, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": -2090.6, "tx_small": 0.0, "sort_mv_pct": -0.19, "vwap_tag": "均线上", "d_active": 9.99, "signal": "🔍分歧博弈", "signal_tip": "占流-0.19%·腾讯估算"}, {"code": "002713", "name": "东易日盛", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 7.56, "res_price": 9.33, "price": 8.36, "change_pct": 10.0, "hsl": 8.21, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 2511.9, "tx_small": -789.7, "sort_mv_pct": 0.39, "vwap_tag": "均线上", "d_active": 12.14, "signal": "⚠️明拉暗砸", "signal_tip": "表面大单拉·暗中派发·腾讯估算"}, {"code": "002190", "name": "成飞集成", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 19.3, "res_price": 22.97, "price": 21.36, "change_pct": 9.99, "hsl": 6.02, "lw_mingpan": null, "lw_anpan": null, "lw_total": null, "gray_30m": null, "lw_plain_mv_pct": null, "lw_total_mv_pct": null, "tx_main": 8628.6, "tx_small": -10367.9, "sort_mv_pct": -0.23, "vwap_tag": "均线上", "d_active": 11.6, "signal": "⚠️明拉暗砸", "signal_tip": "表面大单拉·暗中派发·腾讯估算"}]};
 let AUTO_LIVE = true;
 let LIVE_TIMER = null;
 let LAST_LIVE_TIME = "等待刷新";
@@ -226,11 +227,11 @@ function getPrefix(code) {
   if (code.startsWith("0") || code.startsWith("3")) return "sz";
   return "bj";
 }
-function fmtNum(val) {
+function fmtNum(val, dec=1) {
   if (val === null || val === undefined || isNaN(val)) return "-";
   const n = Number(val);
   const cls = n > 0 ? "up" : (n < 0 ? "down" : "");
-  return `<span class="${cls}">${n >= 0 ? "+" : ""}${n.toFixed(1)}</span>`;
+  return `<span class="${cls}">${n >= 0 ? "+" : ""}${n.toFixed(dec)}</span>`;
 }
 function fmtPct(val) {
   if (val === null || val === undefined || isNaN(val)) return "";
@@ -241,7 +242,7 @@ function fmtPct(val) {
 function renderTable() {
   const expBanner = document.getElementById("expiredBanner");
   if (STATE.ossec_expired) {
-    expBanner.innerHTML = `🚨 <b>老王量化登录凭证已过期</b>（${esc(STATE.ossec_err || "鉴权失效")}），当前明暗盘已临时切回估算兜底。请用带开发者工具的浏览器重新登录 stock.ossec.cn/tools 复制新 Token，更新到 GitHub 仓库 Secrets → <b>OSSEC_TOKEN</b> 后再点「刷新明暗盘」。`;
+    expBanner.innerHTML = `🚨 <b>老王量化登录凭证已过期</b>（${esc(STATE.ossec_err || "鉴权失效")}）。老王 L2 列已置空，当前研判暂参考腾讯估算。请重新登录 stock.ossec.cn/tools 复制新 Token，更新到 GitHub Secrets → <b>OSSEC_TOKEN</b> 后点「刷新明暗盘」。`;
     expBanner.className = "alert-expired show";
   } else {
     expBanner.className = "alert-expired";
@@ -250,7 +251,7 @@ function renderTable() {
   const rows = STATE.rows || [];
   let resCnt = 0, hidCnt = 0, warnCnt = 0;
   const htmlList = rows.map(r => {
-    const sig = r.signal || "🔍均衡博弈";
+    const sig = r.signal || "🔍分歧博弈";
     let rowCls = "row-normal";
     if (sig.includes("共振") || sig.includes("涌动")) { rowCls = "row-green"; resCnt++; }
     else if (sig.includes("暗吸")) { rowCls = "row-yellow"; hidCnt++; }
@@ -269,15 +270,25 @@ function renderTable() {
       ? `防 ${Number(r.def_price).toFixed(2)}<span class="sub">压 ${Number(r.res_price).toFixed(2)}</span>`
       : "-";
 
-    const m30 = r.gray_30m;
-    let m30Tag = `<span class="${String(r.fund_src || "").includes("精准") ? "src-l2" : "src-est"}">${esc(r.fund_src || "")}</span>`;
-    if (m30 !== null && m30 !== undefined && !isNaN(m30)) {
-      const mCls = m30 > 0 ? "up" : (m30 < 0 ? "down" : "");
-      m30Tag = `<span class="sub">30分 <span class="${mCls}">${m30 >= 0 ? "+" : ""}${Number(m30).toFixed(0)}万</span></span>`;
-    }
+    const lwPlainCell = r.lw_mingpan != null
+      ? `${fmtNum(r.lw_mingpan, 1)}<span class="sub">${fmtPct(r.lw_plain_mv_pct)}</span>`
+      : `<span class="sub">-</span>`;
 
-    const mvPctTag = (r.total_mv_pct !== null && r.total_mv_pct !== undefined)
-      ? `<span class="sub">占流 ${fmtPct(r.total_mv_pct)}</span>` : "";
+    let lwGraySub = "";
+    if (r.gray_30m != null && !isNaN(r.gray_30m)) {
+      const m = Number(r.gray_30m);
+      const mCls = m > 0 ? "up" : (m < 0 ? "down" : "");
+      lwGraySub = `<span class="sub">30分 <span class="${mCls}">${m >= 0 ? "+" : ""}${m.toFixed(0)}</span></span>`;
+    }
+    const lwGrayCell = r.lw_anpan != null ? `${fmtNum(r.lw_anpan, 1)}${lwGraySub}` : `<span class="sub">-</span>`;
+
+    const lwTotCell = r.lw_total != null
+      ? `${fmtNum(r.lw_total, 1)}<span class="sub">占流 ${fmtPct(r.lw_total_mv_pct)}</span>`
+      : `<span class="sub">-</span>`;
+
+    const txCell = (r.tx_main != null || r.tx_small != null)
+      ? `主 ${fmtNum(r.tx_main, 1)}<span class="sub">小 ${fmtNum(r.tx_small, 1)}</span>`
+      : `-`;
 
     const vwapTxt = r.vwap_tag ? `<span class="sub">${esc(r.vwap_tag)}</span>` : "";
     const sigTip = r.signal_tip ? `<span class="sub">${esc(r.signal_tip)}</span>` : "";
@@ -288,9 +299,10 @@ function renderTable() {
       <td>${Number(r.price || 0).toFixed(2)}</td>
       <td class="${chgCls}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</td>
       <td>${Number(r.hsl || 0).toFixed(1)}%${vwapTxt}</td>
-      <td>${fmtNum(r.mingpan)}<span class="sub">${fmtPct(r.plain_mv_pct)}</span></td>
-      <td>${fmtNum(r.anpan)}${m30Tag}</td>
-      <td>${fmtNum(r.total)}${mvPctTag}</td>
+      <td>${lwPlainCell}</td>
+      <td>${lwGrayCell}</td>
+      <td>${lwTotCell}</td>
+      <td>${txCell}</td>
       <td>${r.d_active == null ? "-" : r.d_active}</td>
       <td><span class="badge">${esc(sig)}</span>${sigTip}</td>
       <td>${defRes}</td>
@@ -298,13 +310,13 @@ function renderTable() {
     </tr>`;
   });
 
-  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : '<tr><td colspan="12">当前股票池为空，点击上方「🎯 跑V9.8选股」「➕ 加股」或「📷 截图识股」</td></tr>';
+  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : '<tr><td colspan="13">当前股票池为空，点击上方「🎯 跑V9.8选股」「➕ 加股」或「📷 截图识股」</td></tr>';
   document.getElementById("cntTotal").textContent = rows.length;
   document.getElementById("cntRes").textContent = resCnt;
   document.getElementById("cntHid").textContent = hidCnt;
   document.getElementById("cntWarn").textContent = warnCnt;
   document.getElementById("metaLine").textContent =
-    `明暗盘：${STATE.update_time || "--"}（${STATE.fund_status || ""}） ｜ 现价刷新：${LAST_LIVE_TIME}`;
+    `资金更新：${STATE.update_time || "--"}（${STATE.fund_status || ""}） ｜ 现价刷新：${LAST_LIVE_TIME}`;
 }
 
 function refreshLiveQuotes(manual) {
@@ -462,7 +474,7 @@ async function submitRunScreener() {
   };
   if (Object.values(inputs).every(v => v === "false")) return alert("请至少勾选 1 个选股条件");
   closeModal("screenModal");
-  await triggerCloudWatch("screen_and_watch", "正在全市场跑 V9.8 选股并抓取老王量化明暗盘（约 80 秒）...", inputs);
+  await triggerCloudWatch("screen_and_watch", "正在全市场跑 V9.8 选股并抓取双源资金（约 80 秒）...", inputs);
 }
 
 function resolveStockBySmartbox(keyword) {
@@ -533,7 +545,7 @@ async function submitAddStocks() {
     if (addCnt > 0) {
       await ghPutFile("stock_pool.json", utf8ToB64(JSON.stringify(pool, null, 2)), `网页新增股票 ${addCnt} 只`, sha);
       const failTip = failed.length ? `（未识别：${failed.join("、")}）` : "";
-      await triggerCloudWatch("watch_only", `已加入 ${addCnt} 只新股${failTip}，正在后台拉取老王量化明暗盘...`);
+      await triggerCloudWatch("watch_only", `已加入 ${addCnt} 只新股${failTip}，正在后台拉取老王明暗盘与腾讯资金...`);
     } else {
       showStatus("所选股票已在监控池中，无需重复添加。", false);
     }
@@ -592,7 +604,7 @@ async function handleOcrFile(ev) {
   try {
     const b64 = await compressImageToB64(file);
     await ghPutFile(`ocr_inbox/img_${Date.now()}.jpg`, b64, "上传截图进行OCR识股");
-    await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识别股票名称/代码并抓取明暗盘（约 45 秒）...");
+    await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识别股票并抓取双源资金（约 45 秒）...");
   } catch (e) {
     showStatus("❌ 截图上传失败：" + e.message, true);
   }
