@@ -1,5 +1,12 @@
 [
   {
+    "code": "000889",
+    "name": "中嘉博创",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-11-30"
+  },
+  {
     "code": "603680",
     "name": "今创集团",
     "group": "V9.9强板",
@@ -172,7 +179,7 @@
     "added_date": "2026-11-27",
     "hit_times": 1,
     "v98_tag": "3图[底]｜3灯(豁免)",
-    "def_price": 10.0,
+    "def_price": 10,
     "res_price": 12.45
   },
   {
