@@ -7,21 +7,6 @@
     "added_date": "2026-11-29"
   },
   {
-    "code": "600094",
-    "group": "V9.8进攻",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "priority": 2,
-    "name": "大名城",
-    "v98_tag": "命中3个关键词[启]·6灯",
-    "def_label": "撤位(今低)",
-    "def_price": 4.12,
-    "res_price": 4.71,
-    "rr": 1.06,
-    "last_hit_date": "2026-11-27"
-  },
-  {
     "code": "603311",
     "group": "V9.8进攻",
     "source": "auto",
