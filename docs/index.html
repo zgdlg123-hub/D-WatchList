@@ -72,10 +72,11 @@
 
     <div class="toolbar">
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 跑V9.8选股</button>
-      <button class="btn btn-teal" onclick="openImportModal()">📋 批量导入老王</button>
+      <button class="btn btn-teal" onclick="goFetchLaowang()">⚡ 一键去老王抓数据</button>
       <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在刷新行情与腾讯参考...')">🔄 刷新数据</button>
       <button class="btn btn-primary" onclick="openAddModal()">➕ 加股(名/码)</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
+      <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴老王</button>
       <button class="btn btn-gray" onclick="refreshLiveQuotes(true)">⚡ 秒刷现价</button>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
@@ -112,18 +113,18 @@
       </table>
     </div>
     <div class="foot">
-      在老王页面点「抓老王全池」书签后，回本页点「📋 批量导入老王」粘贴即可填入；现价每 15 秒自动跳动。
+      标准流程：① 点「🎯 跑V9.8选股」或「➕ 加股」→ ② 点「⚡ 一键去老王抓数据」自动抓完跳回并永久保存（刷新不丢）。
     </div>
   </div>
 
   <div class="modal-bg" id="importModal">
     <div class="modal">
-      <h3>📋 批量导入老王数据</h3>
-      <p>粘贴书签或控制台抓出来的多行内容（每行：<code>代码,明盘,暗盘</code>）：</p>
+      <h3>📋 手动粘贴老王数据（备用）</h3>
+      <p>如未自动跳回，可粘贴多行内容（每行：<code>代码,明盘,暗盘</code>）：</p>
       <textarea id="importText" rows="6" placeholder="粘贴多行 代码,明盘,暗盘 ..."></textarea>
       <div class="modal-actions">
         <button class="btn btn-gray" onclick="closeModal('importModal')">取消</button>
-        <button class="btn btn-teal" onclick="applyBatchImport()">一键填入表格</button>
+        <button class="btn btn-teal" onclick="applyBatchImport()">一键填入并保存</button>
       </div>
     </div>
   </div>
@@ -172,7 +173,8 @@
 <script>
 const REPO = "zgdlg123-hub/D-WatchList";
 const WORKFLOW_FILE = "system.yml";
-let STATE = {"update_time": "11-29 15:53", "trade_date": "2026-11-27", "fund_status": "腾讯参考已更新", "rows": [{"code": "002011", "name": "盾安环境", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·6灯", "def_price": 10.89, "res_price": 14.98, "price": 11.78, "change_pct": 7.19, "hsl": 4.08, "lw_mingpan": null, "lw_anpan": null, "tx_main": 7331.3, "tx_small": 6722.0, "sort_mv_pct": 1.12, "vwap_tag": "均线上", "d_active": 9.44, "signal": "🔥主力共振", "signal_tip": "占额+28%·腾讯参考"}, {"code": "000603", "name": "盛达资源", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 23.2, "res_price": 28.14, "price": 26.25, "change_pct": 10.02, "hsl": 9.53, "lw_mingpan": null, "lw_anpan": null, "tx_main": 10275.9, "tx_small": 5635.9, "sort_mv_pct": 0.91, "vwap_tag": "均线上", "d_active": 14.44, "signal": "🔥主力共振", "signal_tip": "占额+10%·腾讯参考"}, {"code": "002727", "name": "一心堂", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[吸]·6灯", "def_price": 13.22, "res_price": 14.12, "price": 13.37, "change_pct": 0.91, "hsl": 5.07, "lw_mingpan": null, "lw_anpan": null, "tx_main": 503.2, "tx_small": 3441.3, "sort_mv_pct": 0.74, "vwap_tag": "均线上", "d_active": 10.83, "signal": "🔥主力共振", "signal_tip": "占额+15%·腾讯参考"}, {"code": "002721", "name": "金一文化", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 2.27, "res_price": 2.52, "price": 2.44, "change_pct": 3.39, "hsl": 5.77, "lw_mingpan": null, "lw_anpan": null, "tx_main": 2840.1, "tx_small": 1926.2, "sort_mv_pct": 0.73, "vwap_tag": "均线上", "d_active": 11.45, "signal": "🔥主力共振", "signal_tip": "占额+13%·腾讯参考"}, {"code": "600764", "name": "中国海防", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 15.58, "res_price": 17.44, "price": 16.41, "change_pct": 2.18, "hsl": 1.99, "lw_mingpan": null, "lw_anpan": null, "tx_main": 296.6, "tx_small": 2361.2, "sort_mv_pct": 0.23, "vwap_tag": "均线上", "d_active": 7.6, "signal": "🔥主力共振", "signal_tip": "占额+12%·腾讯参考"}, {"code": "002141", "name": "贤丰控股", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 4.5, "res_price": 5.2, "price": 4.9, "change_pct": 5.6, "hsl": 17.57, "lw_mingpan": null, "lw_anpan": null, "tx_main": -3500.8, "tx_small": 12568.8, "sort_mv_pct": 1.79, "vwap_tag": "均线上", "d_active": 17.51, "signal": "🚀资金涌动", "signal_tip": "占流+1.79%·腾讯参考"}, {"code": "603202", "name": "天有为", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 42.94, "res_price": 49.2, "price": 45.41, "change_pct": 5.14, "hsl": 2.64, "lw_mingpan": null, "lw_anpan": null, "tx_main": -213.0, "tx_small": 1986.9, "sort_mv_pct": 0.78, "vwap_tag": "均线上", "d_active": 6.45, "signal": "🚀资金涌动", "signal_tip": "占流+0.78%·腾讯参考"}, {"code": "603311", "name": "金海高科", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 22.31, "res_price": 27.65, "price": 23.98, "change_pct": 7.34, "hsl": 1.85, "lw_mingpan": null, "lw_anpan": null, "tx_main": 527.4, "tx_small": 3545.6, "sort_mv_pct": 0.72, "vwap_tag": "均线上", "d_active": 6.43, "signal": "🚀资金涌动", "signal_tip": "占流+0.72%·腾讯参考"}, {"code": "600094", "name": "大名城", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·6灯", "def_price": 4.12, "res_price": 4.71, "price": 4.45, "change_pct": 6.21, "hsl": 1.61, "lw_mingpan": null, "lw_anpan": null, "tx_main": 1280.1, "tx_small": 4758.7, "sort_mv_pct": 0.64, "vwap_tag": "均线上", "d_active": 7.12, "signal": "🚀资金涌动", "signal_tip": "占流+0.64%·腾讯参考"}, {"code": "605167", "name": "利柏特", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 11.11, "res_price": 12.91, "price": 12.04, "change_pct": 7.98, "hsl": 0.85, "lw_mingpan": null, "lw_anpan": null, "tx_main": 131.2, "tx_small": 2519.5, "sort_mv_pct": 0.43, "vwap_tag": "均线上", "d_active": 6.37, "signal": "🚀资金涌动", "signal_tip": "占流+0.43%·腾讯参考"}, {"code": "603035", "name": "常熟汽饰", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 8.76, "res_price": 9.91, "price": 9.28, "change_pct": 5.33, "hsl": 1.29, "lw_mingpan": null, "lw_anpan": null, "tx_main": 0.0, "tx_small": 1353.0, "sort_mv_pct": 0.4, "vwap_tag": "均线上", "d_active": 6.0, "signal": "🚀资金涌动", "signal_tip": "占流+0.40%·腾讯参考"}, {"code": "603281", "name": "江瀚新材", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·4灯", "def_price": 14.97, "res_price": 17.5, "price": 16.03, "change_pct": 7.37, "hsl": 0.71, "lw_mingpan": null, "lw_anpan": null, "tx_main": 544.3, "tx_small": 2108.3, "sort_mv_pct": 0.32, "vwap_tag": "均线上", "d_active": 5.85, "signal": "🚀资金涌动", "signal_tip": "占流+0.32%·腾讯参考"}, {"code": "603057", "name": "紫燕食品", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 14.02, "res_price": 16.2, "price": 15.0, "change_pct": 6.31, "hsl": 0.83, "lw_mingpan": null, "lw_anpan": null, "tx_main": 0.0, "tx_small": 1819.9, "sort_mv_pct": 0.29, "vwap_tag": "均线上", "d_active": 5.49, "signal": "🚀资金涌动", "signal_tip": "占流+0.29%·腾讯参考"}, {"code": "605007", "name": "五洲特纸", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·3灯", "def_price": 10.72, "res_price": 11.8, "price": 11.33, "change_pct": 4.71, "hsl": 0.82, "lw_mingpan": null, "lw_anpan": null, "tx_main": -159.7, "tx_small": 1295.7, "sort_mv_pct": 0.21, "vwap_tag": "均线上", "d_active": 4.41, "signal": "🚀资金涌动", "signal_tip": "占流+0.21%·腾讯参考"}, {"code": "603882", "name": "金域医学", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·6灯", "def_price": 26.85, "res_price": 29.8, "price": 28.35, "change_pct": 3.35, "hsl": 2.48, "lw_mingpan": null, "lw_anpan": null, "tx_main": 948.0, "tx_small": 508.8, "sort_mv_pct": 0.11, "vwap_tag": "均线上", "d_active": 7.71, "signal": "🚀资金涌动", "signal_tip": "占流+0.11%·腾讯参考"}, {"code": "600519", "name": "贵州茅台", "group": "手动自选", "source": "manual", "added_date": "2026-11-29", "hit_times": 1, "v98_tag": "", "def_price": null, "res_price": null, "price": 1472.36, "change_pct": 0.23, "hsl": 0.32, "lw_mingpan": null, "lw_anpan": null, "tx_main": 77208.3, "tx_small": 5381.2, "sort_mv_pct": 0.04, "vwap_tag": "均线上", "d_active": 3.35, "signal": "🚀资金涌动", "signal_tip": "占流+0.04%·腾讯参考"}, {"code": "002713", "name": "东易日盛", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 7.56, "res_price": 9.33, "price": 8.36, "change_pct": 10.0, "hsl": 8.21, "lw_mingpan": null, "lw_anpan": null, "tx_main": 2511.9, "tx_small": -789.7, "sort_mv_pct": 0.39, "vwap_tag": "均线上", "d_active": 12.14, "signal": "🔍温和净入", "signal_tip": "占流+0.39%·腾讯参考"}, {"code": "603203", "name": "快克智能", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 30.68, "res_price": 37.09, "price": 34.05, "change_pct": 10.02, "hsl": 6.38, "lw_mingpan": null, "lw_anpan": null, "tx_main": -2090.6, "tx_small": 0.0, "sort_mv_pct": -0.19, "vwap_tag": "均线上", "d_active": 9.99, "signal": "🔍温和净出", "signal_tip": "占流-0.19%·腾讯参考"}, {"code": "002190", "name": "成飞集成", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 19.3, "res_price": 22.97, "price": 21.36, "change_pct": 9.99, "hsl": 6.02, "lw_mingpan": null, "lw_anpan": null, "tx_main": 8628.6, "tx_small": -10367.9, "sort_mv_pct": -0.23, "vwap_tag": "均线上", "d_active": 11.6, "signal": "🔍温和净出", "signal_tip": "占流-0.23%·腾讯参考"}]};
+const LW_CACHE_KEY = "DWL_LW_CACHE_V1";
+let STATE = {"update_time": "11-29 16:59", "trade_date": "2026-11-27", "fund_status": "腾讯参考已更新", "rows": [{"code": "002011", "name": "盾安环境", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·6灯", "def_price": 10.89, "res_price": 14.98, "price": 11.78, "change_pct": 7.19, "hsl": 4.08, "lw_mingpan": null, "lw_anpan": null, "tx_main": 7331.3, "tx_small": 6722.0, "sort_mv_pct": 1.12, "vwap_tag": "均线上", "d_active": 9.44, "signal": "🔥主力共振", "signal_tip": "占额+28%·腾讯参考"}, {"code": "000603", "name": "盛达资源", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 23.2, "res_price": 28.14, "price": 26.25, "change_pct": 10.02, "hsl": 9.53, "lw_mingpan": null, "lw_anpan": null, "tx_main": 10275.9, "tx_small": 5635.9, "sort_mv_pct": 0.91, "vwap_tag": "均线上", "d_active": 14.44, "signal": "🔥主力共振", "signal_tip": "占额+10%·腾讯参考"}, {"code": "002727", "name": "一心堂", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[吸]·6灯", "def_price": 13.22, "res_price": 14.12, "price": 13.37, "change_pct": 0.91, "hsl": 5.07, "lw_mingpan": null, "lw_anpan": null, "tx_main": 503.2, "tx_small": 3441.3, "sort_mv_pct": 0.74, "vwap_tag": "均线上", "d_active": 10.83, "signal": "🔥主力共振", "signal_tip": "占额+15%·腾讯参考"}, {"code": "002721", "name": "金一文化", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 2.27, "res_price": 2.52, "price": 2.44, "change_pct": 3.39, "hsl": 5.77, "lw_mingpan": null, "lw_anpan": null, "tx_main": 2840.1, "tx_small": 1926.2, "sort_mv_pct": 0.73, "vwap_tag": "均线上", "d_active": 11.45, "signal": "🔥主力共振", "signal_tip": "占额+13%·腾讯参考"}, {"code": "600764", "name": "中国海防", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 15.58, "res_price": 17.44, "price": 16.41, "change_pct": 2.18, "hsl": 1.99, "lw_mingpan": null, "lw_anpan": null, "tx_main": 296.6, "tx_small": 2361.2, "sort_mv_pct": 0.23, "vwap_tag": "均线上", "d_active": 7.6, "signal": "🔥主力共振", "signal_tip": "占额+12%·腾讯参考"}, {"code": "002141", "name": "贤丰控股", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 4.5, "res_price": 5.2, "price": 4.9, "change_pct": 5.6, "hsl": 17.57, "lw_mingpan": null, "lw_anpan": null, "tx_main": -3500.8, "tx_small": 12568.8, "sort_mv_pct": 1.79, "vwap_tag": "均线上", "d_active": 17.51, "signal": "🚀资金涌动", "signal_tip": "占流+1.79%·腾讯参考"}, {"code": "603202", "name": "天有为", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 42.94, "res_price": 49.2, "price": 45.41, "change_pct": 5.14, "hsl": 2.64, "lw_mingpan": null, "lw_anpan": null, "tx_main": -213.0, "tx_small": 1986.9, "sort_mv_pct": 0.78, "vwap_tag": "均线上", "d_active": 6.45, "signal": "🚀资金涌动", "signal_tip": "占流+0.78%·腾讯参考"}, {"code": "603311", "name": "金海高科", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 22.31, "res_price": 27.65, "price": 23.98, "change_pct": 7.34, "hsl": 1.85, "lw_mingpan": null, "lw_anpan": null, "tx_main": 527.4, "tx_small": 3545.6, "sort_mv_pct": 0.72, "vwap_tag": "均线上", "d_active": 6.43, "signal": "🚀资金涌动", "signal_tip": "占流+0.72%·腾讯参考"}, {"code": "600094", "name": "大名城", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·6灯", "def_price": 4.12, "res_price": 4.71, "price": 4.45, "change_pct": 6.21, "hsl": 1.61, "lw_mingpan": null, "lw_anpan": null, "tx_main": 1280.1, "tx_small": 4758.7, "sort_mv_pct": 0.64, "vwap_tag": "均线上", "d_active": 7.12, "signal": "🚀资金涌动", "signal_tip": "占流+0.64%·腾讯参考"}, {"code": "605167", "name": "利柏特", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 11.11, "res_price": 12.91, "price": 12.04, "change_pct": 7.98, "hsl": 0.85, "lw_mingpan": null, "lw_anpan": null, "tx_main": 131.2, "tx_small": 2519.5, "sort_mv_pct": 0.43, "vwap_tag": "均线上", "d_active": 6.37, "signal": "🚀资金涌动", "signal_tip": "占流+0.43%·腾讯参考"}, {"code": "603035", "name": "常熟汽饰", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 8.76, "res_price": 9.91, "price": 9.28, "change_pct": 5.33, "hsl": 1.29, "lw_mingpan": null, "lw_anpan": null, "tx_main": 0.0, "tx_small": 1353.0, "sort_mv_pct": 0.4, "vwap_tag": "均线上", "d_active": 6.0, "signal": "🚀资金涌动", "signal_tip": "占流+0.40%·腾讯参考"}, {"code": "603281", "name": "江瀚新材", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·4灯", "def_price": 14.97, "res_price": 17.5, "price": 16.03, "change_pct": 7.37, "hsl": 0.71, "lw_mingpan": null, "lw_anpan": null, "tx_main": 544.3, "tx_small": 2108.3, "sort_mv_pct": 0.32, "vwap_tag": "均线上", "d_active": 5.85, "signal": "🚀资金涌动", "signal_tip": "占流+0.32%·腾讯参考"}, {"code": "603057", "name": "紫燕食品", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·2灯", "def_price": 14.02, "res_price": 16.2, "price": 15.0, "change_pct": 6.31, "hsl": 0.83, "lw_mingpan": null, "lw_anpan": null, "tx_main": 0.0, "tx_small": 1819.9, "sort_mv_pct": 0.29, "vwap_tag": "均线上", "d_active": 5.49, "signal": "🚀资金涌动", "signal_tip": "占流+0.29%·腾讯参考"}, {"code": "605007", "name": "五洲特纸", "group": "V9.8筑底", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[底]·3灯", "def_price": 10.72, "res_price": 11.8, "price": 11.33, "change_pct": 4.71, "hsl": 0.82, "lw_mingpan": null, "lw_anpan": null, "tx_main": -159.7, "tx_small": 1295.7, "sort_mv_pct": 0.21, "vwap_tag": "均线上", "d_active": 4.41, "signal": "🚀资金涌动", "signal_tip": "占流+0.21%·腾讯参考"}, {"code": "603882", "name": "金域医学", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·6灯", "def_price": 26.85, "res_price": 29.8, "price": 28.35, "change_pct": 3.35, "hsl": 2.48, "lw_mingpan": null, "lw_anpan": null, "tx_main": 948.0, "tx_small": 508.8, "sort_mv_pct": 0.11, "vwap_tag": "均线上", "d_active": 7.71, "signal": "🚀资金涌动", "signal_tip": "占流+0.11%·腾讯参考"}, {"code": "600519", "name": "贵州茅台", "group": "手动自选", "source": "manual", "added_date": "2026-11-29", "hit_times": 1, "v98_tag": "", "def_price": null, "res_price": null, "price": 1472.36, "change_pct": 0.23, "hsl": 0.32, "lw_mingpan": null, "lw_anpan": null, "tx_main": 77208.3, "tx_small": 5381.2, "sort_mv_pct": 0.04, "vwap_tag": "均线上", "d_active": 3.35, "signal": "🚀资金涌动", "signal_tip": "占流+0.04%·腾讯参考"}, {"code": "002713", "name": "东易日盛", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中2个关键词[启]·5灯", "def_price": 7.56, "res_price": 9.33, "price": 8.36, "change_pct": 10.0, "hsl": 8.21, "lw_mingpan": null, "lw_anpan": null, "tx_main": 2511.9, "tx_small": -789.7, "sort_mv_pct": 0.39, "vwap_tag": "均线上", "d_active": 12.14, "signal": "🔍温和净入", "signal_tip": "占流+0.39%·腾讯参考"}, {"code": "603203", "name": "快克智能", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 30.68, "res_price": 37.09, "price": 34.05, "change_pct": 10.02, "hsl": 6.38, "lw_mingpan": null, "lw_anpan": null, "tx_main": -2090.6, "tx_small": 0.0, "sort_mv_pct": -0.19, "vwap_tag": "均线上", "d_active": 9.99, "signal": "🔍温和净出", "signal_tip": "占流-0.19%·腾讯参考"}, {"code": "002190", "name": "成飞集成", "group": "V9.8进攻", "source": "auto", "added_date": "2026-11-27", "hit_times": 1, "v98_tag": "命中3个关键词[启]·5灯", "def_price": 19.3, "res_price": 22.97, "price": 21.36, "change_pct": 9.99, "hsl": 6.02, "lw_mingpan": null, "lw_anpan": null, "tx_main": 8628.6, "tx_small": -10367.9, "sort_mv_pct": -0.23, "vwap_tag": "均线上", "d_active": 11.6, "signal": "🔍温和净出", "signal_tip": "占流-0.23%·腾讯参考"}]};
 let AUTO_LIVE = true;
 let LIVE_TIMER = null;
 let LAST_LIVE_TIME = "等待刷新";
@@ -229,9 +231,11 @@ function requirePat() {
   return true;
 }
 
-function openImportModal() {
-  document.getElementById("importText").value = "";
-  openModal("importModal");
+function getLwCache() {
+  try { return JSON.parse(localStorage.getItem(LW_CACHE_KEY) || "{}") || {}; } catch (_) { return {}; }
+}
+function saveLwCache(obj) {
+  try { localStorage.setItem(LW_CACHE_KEY, JSON.stringify(obj)); } catch (_) {}
 }
 
 function parseToWan(str) {
@@ -258,15 +262,83 @@ function fmtWanOrYi(valOrStr) {
   return `<span class="${cls}">${outTxt}</span>`;
 }
 
-function applyBatchImport() {
-  const raw = document.getElementById("importText").value.trim();
-  if (!raw) return alert("请先粘贴老王数据");
+function applyLwSignalToRow(r) {
+  const mpNum = parseToWan(r.lw_mingpan);
+  const apNum = parseToWan(r.lw_anpan);
+  if (!isNaN(apNum) && apNum > 0 && (isNaN(mpNum) || mpNum <= 0)) {
+    r.signal = "🟡明砸暗吸";
+    r.signal_tip = "老王数据·暗盘承接";
+  } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum < 0) {
+    r.signal = "⚠️明拉暗砸";
+    r.signal_tip = "老王数据·表面拉升";
+  } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum > 0) {
+    r.signal = "🔥明暗共振";
+    r.signal_tip = "老王数据·双线净入";
+  }
+}
+
+function mergeCachedLaowangIntoState() {
+  const cache = getLwCache();
+  const rows = STATE.rows || [];
+  let hasLwCnt = 0;
+  let cacheChanged = false;
+  rows.forEach(r => {
+    const code = String(r.code).trim();
+    const hasRowLw = (r.lw_mingpan !== null && r.lw_mingpan !== undefined && String(r.lw_mingpan).trim() !== "")
+      || (r.lw_anpan !== null && r.lw_anpan !== undefined && String(r.lw_anpan).trim() !== "");
+    if (hasRowLw) {
+      cache[code] = { mp: r.lw_mingpan, ap: r.lw_anpan };
+      cacheChanged = true;
+      applyLwSignalToRow(r);
+      hasLwCnt++;
+    } else if (cache[code]) {
+      r.lw_mingpan = cache[code].mp;
+      r.lw_anpan = cache[code].ap;
+      applyLwSignalToRow(r);
+      hasLwCnt++;
+    }
+  });
+  if (cacheChanged) saveLwCache(cache);
+  if (hasLwCnt > 0 && !(STATE.fund_status || "").includes("老王")) {
+    STATE.fund_status = `已保存老王 ${hasLwCnt}/${rows.length} 只`;
+  }
+}
+
+function goFetchLaowang() {
+  const rows = STATE.rows || [];
+  if (!rows.length) return alert("当前股票池为空，请先点「🎯 跑V9.8选股」或「➕ 加股」");
+  const codes = rows.map(r => String(r.code).trim()).filter(Boolean);
+  const backUrl = location.origin + location.pathname;
+  const target = `https://stock.ossec.cn/tools#dwl_codes=${encodeURIComponent(codes.join(","))}&dwl_back=${encodeURIComponent(backUrl)}`;
+  showStatus(`🚀 正在携带当前 ${codes.length} 只股票前往老王自动抓取...`, false);
+  location.href = target;
+}
+
+function openImportModal() {
+  document.getElementById("importText").value = "";
+  openModal("importModal");
+}
+
+async function persistStateToGitHub() {
+  if (!getPat() || !REPO) return false;
+  try {
+    const { sha } = await ghGetJsonFile("docs/data.json");
+    await ghPutFile("docs/data.json", utf8ToB64(JSON.stringify(STATE, null, 2)), "自动保存老王明暗盘数据", sha);
+    return true;
+  } catch (e) {
+    console.log("同步老王数据到云端失败:", e.message);
+    return false;
+  }
+}
+
+async function importLaowangText(raw, isAuto) {
   const rows = STATE.rows || [];
   const mapByCode = {};
   rows.forEach(r => { mapByCode[String(r.code).trim()] = r; });
+  const cache = getLwCache();
 
   let matched = 0;
-  raw.split(/\r?\n/).forEach(line => {
+  String(raw || "").split(/[\r\n;]+/).forEach(line => {
     const clean = line.trim();
     if (!clean) return;
     const parts = clean.split(/[\s,，\t]+/);
@@ -275,32 +347,45 @@ function applyBatchImport() {
     if (!r) return;
     const mpStr = (parts[1] || "").trim();
     const apStr = (parts[2] || "").trim();
-    if (mpStr) r.lw_mingpan = mpStr;
-    if (apStr) r.lw_anpan = apStr;
-    const mpNum = parseToWan(mpStr);
-    const apNum = parseToWan(apStr);
-    if (!isNaN(apNum) && apNum > 0 && (isNaN(mpNum) || mpNum <= 0)) {
-      r.signal = "🟡明砸暗吸";
-      r.signal_tip = "导入数据·暗盘承接";
-    } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum < 0) {
-      r.signal = "⚠️明拉暗砸";
-      r.signal_tip = "导入数据·表面拉升";
-    } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum > 0) {
-      r.signal = "🔥明暗共振";
-      r.signal_tip = "导入数据·双线净入";
-    }
+    if (mpStr && mpStr !== "ERR") r.lw_mingpan = mpStr;
+    if (apStr && apStr !== "ERR") r.lw_anpan = apStr;
+    cache[code] = { mp: r.lw_mingpan, ap: r.lw_anpan };
+    applyLwSignalToRow(r);
     matched++;
   });
 
   if (matched > 0) {
-    STATE.fund_status = `已导入老王 ${matched}/${rows.length} 只`;
+    saveLwCache(cache);
+    STATE.fund_status = `已保存老王 ${matched}/${rows.length} 只`;
     STATE.update_time = new Date().toTimeString().slice(0, 5);
     renderTable();
+    const cloudSaved = await persistStateToGitHub();
+    const tip = cloudSaved ? "并已同步永久保存到云端与本机（刷新不丢）" : "并已永久保存在本机（刷新不丢）";
+    showStatus(`✅ ${isAuto ? "老王自动回传成功！" : "导入成功！"}已更新 ${matched} 只股票${tip}。`, false);
+  }
+  return matched;
+}
+
+async function applyBatchImport() {
+  const raw = document.getElementById("importText").value.trim();
+  if (!raw) return alert("请先粘贴老王数据");
+  const matched = await importLaowangText(raw, false);
+  if (matched > 0) {
     closeModal("importModal");
-    showStatus(`✅ 已填入 ${matched} 只股票的老王数据（万/亿保留两位小数）！`, false);
   } else {
     alert("未匹配到监控池股票代码，请检查格式：代码,明盘,暗盘");
   }
+}
+
+async function receiveLaowangFromHash() {
+  const h = location.hash || "";
+  if (!h.includes("dwl_lw=")) return false;
+  const params = new URLSearchParams(h.replace(/^#/, ""));
+  const payload = params.get("dwl_lw") || "";
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+  if (!payload) return false;
+  const matched = await importLaowangText(payload, true);
+  return matched > 0;
 }
 
 function getPrefix(code) {
@@ -463,6 +548,7 @@ async function syncLatestDataFromGh() {
     const { data } = await ghGetJsonFile("docs/data.json");
     if (data && Array.isArray(data.rows)) {
       STATE = data;
+      mergeCachedLaowangIntoState();
       renderTable();
       refreshLiveQuotes(false);
     }
@@ -616,11 +702,11 @@ async function deleteStock(code, name) {
     const newPool = pool.filter(x => String(x.code) !== String(code));
     await ghPutFile("stock_pool.json", utf8ToB64(JSON.stringify(newPool, null, 2)), `网页删除股票 ${code}`, sha);
     STATE.rows = (STATE.rows || []).filter(r => String(r.code) !== String(code));
+    const cache = getLwCache();
+    delete cache[String(code)];
+    saveLwCache(cache);
     renderTable();
-    try {
-      const { sha: dSha } = await ghGetJsonFile("docs/data.json");
-      await ghPutFile("docs/data.json", utf8ToB64(JSON.stringify(STATE, null, 2)), `同步移除 ${code}`, dSha);
-    } catch (_) {}
+    await persistStateToGitHub();
     showStatus(`✅ 已移出 ${name}(${code})。`, false);
   } catch (e) {
     showStatus("❌ 删除失败：" + e.message, true);
@@ -661,11 +747,15 @@ async function handleOcrFile(ev) {
   }
 }
 
-updateBindBtn();
-renderTable();
-refreshLiveQuotes(false);
-startLiveLoop();
-syncLatestDataFromGh();
+(async () => {
+  updateBindBtn();
+  mergeCachedLaowangIntoState();
+  renderTable();
+  refreshLiveQuotes(false);
+  startLiveLoop();
+  await syncLatestDataFromGh();
+  await receiveLaowangFromHash();
+})();
 </script>
 </body>
 </html>
