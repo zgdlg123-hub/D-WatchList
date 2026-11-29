@@ -27,7 +27,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>V9.8 四图 + 老王暗盘 终极实战终端</title>
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
+  <script>
+    (function fallbackEcharts(urls, idx) {
+      if (window.echarts || idx >= urls.length) return;
+      var s = document.createElement("script");
+      s.src = urls[idx];
+      s.onerror = function() { fallbackEcharts(urls, idx + 1); };
+      document.head.appendChild(s);
+    })([
+      "https://cdn.staticfile.net/echarts/5.5.0/echarts.min.js",
+      "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
+    ], 0);
+  </script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #1e293b; padding: 10px; }
@@ -89,6 +101,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .chk-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
     .chk-row input { width: 18px; height: 18px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .test-box { font-size: 12px; padding: 8px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 8px; display: none; line-height: 1.5; }
 
     /* 四联图暗黑专业看盘弹窗 */
     .chart-modal-bg { display: none; position: fixed; inset: 0; background: rgba(5,8,15,0.88); z-index: 120; overflow-y: auto; padding: 8px; }
@@ -125,13 +138,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="toolbar">
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 跑V9.8全真选股</button>
       <button class="btn btn-teal" onclick="goFetchLaowang()">⚡ 一键去老王抓暗盘</button>
+      <button class="btn btn-green" id="btnLocalRefresh" onclick="refreshLocalFourCharts()">🔄 刷新四图(免遥控)</button>
       <button class="btn btn-primary" onclick="openAddModal()">➕ 批量加股</button>
       <button class="btn btn-gray" onclick="selectNonHitOrRisk()">🧹 勾选风控/未命中</button>
       <button class="btn btn-red" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 批量删除</button>
-      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在用V9.8引擎重算全池四图...')">🔄 重算四图</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
+      <button class="btn btn-gray" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在用云端 core_v98 重算280天全量四图...')">☁️ 云端重算</button>
       <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
-      <button class="btn btn-gray" onclick="refreshLiveQuotes(true)">⚡ 秒刷现价</button>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
     </div>
@@ -171,7 +184,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      闭环流程：① 跑V9.8全真选股（与四图100%同源零漂移）或批量加股 → ② 一键去老王抓暗盘自动回传并永久保存 → ③ 点任意股票展开一主三副四联图看精准价位。
+      日常看盘直接点「🔄 刷新四图(免遥控)」即时刷新实时 K 线与老王联合裁决；仅在全市场选股或增删股票池时才走云端遥控。
     </div>
   </div>
 
@@ -246,10 +259,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="modal-bg" id="patModal">
     <div class="modal">
       <h3>⚙️ 绑定 GitHub 遥控钥匙（自动提纯）</h3>
-      <p>粘贴你的 GitHub 个人钥匙（<code>ghp_</code> 开头，已勾 repo 与 workflow）。程序会自动剔除混入的中文或空格，防止请求头报错。</p>
+      <p>粘贴你的 GitHub 个人钥匙（<code>ghp_</code> 开头，需勾选 <b>repo</b> 与 <b>workflow</b> 权限）。程序会自动剔除混入的中文或空格。</p>
       <input id="patInput" type="password" placeholder="粘贴 ghp_ 开头的遥控钥匙...">
+      <div id="patTestResult" class="test-box"></div>
       <div class="modal-actions">
         <button class="btn btn-gray" onclick="clearPat()">清除</button>
+        <button class="btn btn-teal" onclick="testRemoteConnection()">🔍 测试连接</button>
         <button class="btn btn-gray" onclick="closeModal('patModal')">取消</button>
         <button class="btn btn-primary" onclick="savePat()">保存钥匙</button>
       </div>
@@ -257,8 +272,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
 <script>
-const REPO = "__REPO_FULL_NAME__";
-const WORKFLOW_FILE = "system.yml";
+let REPO = "__REPO_FULL_NAME__";
+if (!REPO || REPO.indexOf("/") === -1) {
+  const hp = location.hostname.split(".");
+  const pp = location.pathname.split("/").filter(Boolean);
+  if (hp.length >= 3 && hp[1] === "github" && pp.length >= 1) {
+    REPO = hp[0] + "/" + pp[0];
+  }
+}
 const LW_CACHE_KEY = "DWL_LW_CACHE_V2";
 const V98_RISK_SET = new Set([1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26]);
 const V98_BUY_SET = new Set([20, 21, 22, 23, 24, 25, 33, 34, 36]);
@@ -271,6 +292,7 @@ let LAST_LIVE_TIME = "等待刷新";
 let SELECTED_CODES = new Set();
 let PENDING_DEL_CODES = [];
 let ACTIVE_CHARTS = [];
+let OPEN_CHART_CODE = null;
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -302,6 +324,17 @@ function getPat() {
   return clean;
 }
 
+function explainGhError(e) {
+  const msg = String((e && e.message) || e || "");
+  const st = e && e.status;
+  if (st === 401 || /Bad credentials/i.test(msg)) return "钥匙无效、过期或已被 GitHub 自动作废，请重新生成勾选 repo+workflow 的钥匙";
+  if (st === 403 || /Resource not accessible/i.test(msg)) return "钥匙权限不足（创建钥匙时必须同时勾选 repo 和 workflow 两项）";
+  if (st === 404 || /Not Found/i.test(msg)) return `未找到目标资源（当前仓库：${REPO || "未识别"}），请检查工作流或钥匙权限`;
+  if (st === 422) return "工作流输入参数不匹配，请确认仓库 .github/workflows/ 下的文件已更新";
+  if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return "手机当前网络连不上 api.github.com（请检查网络/加速节点后重试）";
+  return msg;
+}
+
 function showStatus(msg, isErr) {
   const el = document.getElementById("statusBar");
   el.innerHTML = msg;
@@ -315,6 +348,8 @@ function updateBindBtn() {
 }
 function openPatModal() {
   document.getElementById("patInput").value = getPat();
+  const box = document.getElementById("patTestResult");
+  if (box) { box.style.display = "none"; box.innerHTML = ""; }
   openModal("patModal");
 }
 function savePat() {
@@ -323,7 +358,7 @@ function savePat() {
   localStorage.setItem("DWL_GH_PAT", clean);
   updateBindBtn();
   closeModal("patModal");
-  showStatus("✅ 遥控钥匙已提纯并保存在本机！现在可正常增删与选股。", false);
+  showStatus("✅ 遥控钥匙已提纯并保存在本机！", false);
   syncLatestDataFromGh();
 }
 function clearPat() {
@@ -334,11 +369,36 @@ function clearPat() {
 }
 function requirePat() {
   if (!getPat()) {
-    showStatus("⚠️ 请先点「⚙️ 绑定遥控器」填入 ghp_ 钥匙。", true);
+    showStatus("⚠️ 该操作需要写入 GitHub，请先点「⚙️ 绑定遥控器」填入 ghp_ 钥匙。", true);
     openPatModal();
     return false;
   }
   return true;
+}
+
+async function testRemoteConnection() {
+  const box = document.getElementById("patTestResult");
+  const clean = sanitizePat(document.getElementById("patInput").value || getPat());
+  box.style.display = "block";
+  if (!clean) {
+    box.style.color = "#b91c1c";
+    box.innerHTML = "❌ 请先在上方粘贴 ghp_ 开头的钥匙再测试。";
+    return;
+  }
+  localStorage.setItem("DWL_GH_PAT", clean);
+  updateBindBtn();
+  box.style.color = "#1d4ed8";
+  box.innerHTML = `⏳ 正在检测仓库 <b>${esc(REPO || "未知")}</b> 与工作流权限...`;
+  try {
+    const repoInfo = await ghReq("");
+    const wf = await resolveWorkflowInfo();
+    const canPush = repoInfo && repoInfo.permissions && repoInfo.permissions.push;
+    box.style.color = "#15803d";
+    box.innerHTML = `✅ 连接成功！<br>仓库：<b>${esc(repoInfo.full_name || REPO)}</b>（写入权：${canPush ? "正常" : "未知"}）<br>识别到工作流：<b>${esc(wf.name)}</b>（${esc(wf.path)}）`;
+  } catch (e) {
+    box.style.color = "#b91c1c";
+    box.innerHTML = `❌ 检测失败：${esc(explainGhError(e))}`;
+  }
 }
 
 function getLwCache() {
@@ -446,6 +506,33 @@ function mergeCachedLaowangIntoState() {
   if (hasLwCnt > 0) STATE.lw_status = `老王 ${hasLwCnt}/${rows.length}`;
 }
 
+// 免遥控本地秒刷四图（直接拉网页静态 JSON + 实时更新每只股票当日 K 线）
+async function refreshLocalFourCharts() {
+  const btn = document.getElementById("btnLocalRefresh");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 刷新中..."; }
+  try {
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch("./data.json?_=" + Date.now(), { cache: "no-store" }),
+        fetch("./charts.json?_=" + Date.now(), { cache: "no-store" }),
+      ]);
+      if (r1.ok) {
+        const d = await r1.json();
+        if (d && Array.isArray(d.rows)) STATE = d;
+      }
+      if (r2.ok) {
+        const c = await r2.json();
+        if (c && typeof c === "object") CHARTS_MAP = c;
+      }
+    } catch (_) {}
+
+    mergeCachedLaowangIntoState();
+    refreshLiveQuotes(true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 刷新四图(免遥控)"; }
+  }
+}
+
 function goFetchLaowang(customCodes) {
   const rows = STATE.rows || [];
   const codes = Array.isArray(customCodes) && customCodes.length
@@ -466,8 +553,10 @@ function openImportModal() {
 async function ghReq(path, method="GET", body=null) {
   const pat = getPat();
   if (!pat) throw new Error("未绑定遥控钥匙");
-  const sep = path.includes("?") ? "&" : "?";
-  const url = `https://api.github.com/repos/${REPO}/${path}${method === "GET" ? sep + "_=" + Date.now() : ""}`;
+  if (!REPO || REPO.indexOf("/") === -1) throw new Error("未识别到 GitHub 仓库名");
+  const suffix = path ? "/" + path.replace(/^\/+/, "") : "";
+  const sep = suffix.includes("?") ? "&" : "?";
+  const url = `https://api.github.com/repos/${REPO}${suffix}${method === "GET" ? sep + "_=" + Date.now() : ""}`;
   const opts = {
     method,
     headers: { "Authorization": "Bearer " + pat, "Accept": "application/vnd.github+json" }
@@ -487,6 +576,17 @@ async function ghReq(path, method="GET", body=null) {
   return data;
 }
 
+async function resolveWorkflowInfo() {
+  const res = await ghReq("actions/workflows");
+  const wfs = (res.workflows || []).filter(w => w.state === "active");
+  if (!wfs.length) throw new Error("仓库 .github/workflows/ 下没有已启用的工作流文件");
+  const exact = wfs.find(w => (w.path || "").endsWith("/system.yml"));
+  if (exact) return exact;
+  const byName = wfs.find(w => /V9\.8|选股|盯盘/i.test(w.name || ""));
+  if (byName) return byName;
+  return wfs[0];
+}
+
 async function ghGetJsonFile(filePath) {
   const res = await ghReq(`contents/${filePath}?ref=main`);
   return { sha: res.sha, data: JSON.parse(b64ToUtf8(res.content)) };
@@ -496,9 +596,17 @@ async function ghPutFile(filePath, contentB64, message, sha=null) {
   if (sha) payload.sha = sha;
   return await ghReq(`contents/${filePath}`, "PUT", payload);
 }
-async function ghUpdateJsonWithRetry(filePath, modifierFn, commitMsg) {
+async function ghUpdateJsonWithRetry(filePath, modifierFn, commitMsg, defaultVal=[]) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const { sha, data } = await ghGetJsonFile(filePath);
+    let sha = null;
+    let data = defaultVal;
+    try {
+      const res = await ghGetJsonFile(filePath);
+      sha = res.sha;
+      data = res.data;
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
     const nextData = modifierFn(data);
     try {
       await ghPutFile(filePath, utf8ToB64(JSON.stringify(nextData, null, 2)), commitMsg, sha);
@@ -513,7 +621,7 @@ async function ghUpdateJsonWithRetry(filePath, modifierFn, commitMsg) {
 async function persistStateToGitHub() {
   if (!getPat() || !REPO) return false;
   try {
-    await ghUpdateJsonWithRetry("docs/data.json", () => STATE, "同步看板最新状态");
+    await ghUpdateJsonWithRetry("docs/data.json", () => STATE, "同步看板最新状态", {});
     return true;
   } catch (e) {
     console.log("同步data.json失败:", e.message);
@@ -641,7 +749,8 @@ async function executeDelete() {
     await ghUpdateJsonWithRetry(
       "stock_pool.json",
       pool => (Array.isArray(pool) ? pool.filter(x => !delSet.has(String(x.code).trim())) : []),
-      `网页删除股票 ${delSet.size} 只`
+      `网页删除股票 ${delSet.size} 只`,
+      []
     );
     STATE.rows = (STATE.rows || []).filter(r => !delSet.has(String(r.code).trim()));
     const cache = getLwCache();
@@ -653,7 +762,7 @@ async function executeDelete() {
     showStatus(`✅ 已移出 ${delSet.size} 只股票并同步云端保存！`, false);
   } catch (e) {
     closeModal("deleteModal");
-    showStatus(`❌ 删除失败：${esc(e.message)}`, true);
+    showStatus(`❌ 删除失败：${esc(explainGhError(e))}`, true);
   } finally {
     btn.disabled = false; btn.textContent = "确认删除"; PENDING_DEL_CODES = [];
   }
@@ -665,6 +774,7 @@ function disposeCharts() {
   ACTIVE_CHARTS = [];
 }
 function closeChartModal() {
+  OPEN_CHART_CODE = null;
   disposeCharts();
   document.getElementById("chartModal").classList.remove("show");
 }
@@ -672,6 +782,7 @@ function openFourCharts(code) {
   const cStr = String(code).trim();
   const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
   if (!s) return;
+  OPEN_CHART_CODE = cStr;
   const chartData = CHARTS_MAP[cStr];
   const pct = Number(s.change_pct || 0);
   const pctColor = pct >= 0 ? "#ff453a" : "#30d158";
@@ -717,8 +828,12 @@ function openFourCharts(code) {
   `;
 
   document.getElementById("chartModal").classList.add("show");
-  if (!chartData || typeof echarts === "undefined") {
-    document.getElementById("ch1").innerHTML = '<div style="padding:30px;text-align:center;color:#94a3b8;">暂无K线图序列（点顶部「🔄 重算四图」即可补齐）</div>';
+  if (!chartData) {
+    document.getElementById("ch1").innerHTML = '<div style="padding:30px;text-align:center;color:#94a3b8;">该股票暂无四图历史包，请点顶部「🔄 刷新四图(免遥控)」或「☁️ 云端重算」</div>';
+    return;
+  }
+  if (typeof echarts === "undefined") {
+    document.getElementById("ch1").innerHTML = '<div style="padding:30px;text-align:center;color:#f87171;">图表库仍在加载或网络受限，请稍等 2 秒后关闭重开此图</div>';
     return;
   }
 
@@ -875,7 +990,10 @@ function renderTable() {
 
 function refreshLiveQuotes(manual) {
   const rows = STATE.rows || [];
-  if (!rows.length) return;
+  if (!rows.length) {
+    if (manual) showStatus("ℹ️ 当前股票池为空。", false);
+    return;
+  }
   const syms = rows.map(r => getPrefix(r.code) + r.code);
   const old = document.getElementById("qqQuoteScript");
   if (old) old.remove();
@@ -887,25 +1005,44 @@ function refreshLiveQuotes(manual) {
   sc.onload = () => {
     let updated = 0;
     rows.forEach(r => {
-      const sym = getPrefix(r.code) + r.code;
+      const codeStr = String(r.code).trim();
+      const sym = getPrefix(codeStr) + codeStr;
       const raw = window["v_" + sym];
       if (!raw) return;
       const p = raw.split("~");
       if (p.length < 40) return;
       const price = parseFloat(p[3]);
       const prev = parseFloat(p[4]);
+      const openP = parseFloat(p[5]);
+      const highP = parseFloat(p[33]);
+      const lowP = parseFloat(p[34]);
       const hsl = parseFloat(p[38]);
+      const ts = String(p[30] || "");
+      const mmdd = ts.length >= 8 ? (ts.slice(4, 6) + "-" + ts.slice(6, 8)) : "";
       if (price > 0) {
         r.price = price;
         if (prev > 0) r.change_pct = (price - prev) / prev * 100;
         if (!isNaN(hsl)) r.hsl = hsl;
         if (p[1]) r.name = p[1];
+        // 同步更新本地四联图最后一根当日 K 线（无需遥控）
+        const ch = CHARTS_MAP[codeStr];
+        if (ch && Array.isArray(ch.dates) && Array.isArray(ch.ohlc) && ch.dates.length) {
+          const lastIdx = ch.dates.length - 1;
+          if (mmdd && ch.dates[lastIdx] === mmdd && openP > 0 && highP > 0 && lowP > 0) {
+            ch.ohlc[lastIdx] = [openP, price, lowP, highP];
+          }
+        }
+        applyCombinedVerdict(r);
         updated++;
       }
     });
     LAST_LIVE_TIME = new Date().toTimeString().slice(0, 8);
     renderTable();
-    if (manual) showStatus(`⚡ 已秒刷 ${updated} 只股票实时现价（${LAST_LIVE_TIME}）`, false);
+    if (OPEN_CHART_CODE) openFourCharts(OPEN_CHART_CODE);
+    if (manual) showStatus(`✅ 免遥控刷新完成：已同步 ${updated} 只股票最新现价、当日 K 线与联合裁决（${LAST_LIVE_TIME}）`, false);
+  };
+  sc.onerror = () => {
+    if (manual) showStatus("⚠️ 实时行情拉取超时，请稍后再试。", true);
   };
   document.body.appendChild(sc);
 }
@@ -951,18 +1088,42 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
   if (!requirePat()) return false;
   const b1 = document.getElementById("btnRefreshFund");
   const b2 = document.getElementById("btnScreen");
-  b1.disabled = true; b2.disabled = true;
+  if (b1) b1.disabled = true;
+  if (b2) b2.disabled = true;
   showStatus("🚀 " + tipMsg, false);
   try {
     const startTs = Date.now();
-    await ghReq(`actions/workflows/${WORKFLOW_FILE}/dispatches`, "POST", {
-      ref: "main",
-      inputs: Object.assign({ run_mode: runMode }, extraInputs)
-    });
+    const wf = await resolveWorkflowInfo();
+    const wfId = wf.id;
+
+    try {
+      await ghReq(`actions/workflows/${wfId}/dispatches`, "POST", {
+        ref: "main",
+        inputs: Object.assign({ run_mode: runMode }, extraInputs)
+      });
+    } catch (e) {
+      if (e.status === 422) {
+        try {
+          await ghReq(`actions/workflows/${wfId}/dispatches`, "POST", {
+            ref: "main",
+            inputs: { run_mode: runMode }
+          });
+        } catch (e2) {
+          if (e2.status === 422) {
+            await ghReq(`actions/workflows/${wfId}/dispatches`, "POST", { ref: "main" });
+          } else {
+            throw e2;
+          }
+        }
+      } else {
+        throw e;
+      }
+    }
+
     let done = false, isSuccess = false;
     for (let i = 0; i < 75; i++) {
       await new Promise(r => setTimeout(r, 4000));
-      const runs = await ghReq(`actions/workflows/${WORKFLOW_FILE}/runs?per_page=1`);
+      const runs = await ghReq(`actions/workflows/${wfId}/runs?per_page=1`);
       const run = (runs.workflow_runs || [])[0];
       if (!run) continue;
       if (new Date(run.created_at).getTime() < startTs - 15000) continue;
@@ -981,13 +1142,14 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
         showStatus(`⏳ ${tipMsg}（已用 ${sec} 秒，状态：${run.status}）`, false);
       }
     }
-    if (!done) showStatus("⏳ 云端仍在运行，稍后可刷新网页查看结果。", false);
+    if (!done) showStatus("⏳ 云端仍在运行，稍后点「🔄 刷新四图(免遥控)」即可看到最新结果。", false);
     return isSuccess;
   } catch (e) {
-    showStatus("❌ 遥控触发失败：" + e.message, true);
+    showStatus("❌ 遥控触发失败：" + esc(explainGhError(e)), true);
     return false;
   } finally {
-    b1.disabled = false; b2.disabled = false;
+    if (b1) b1.disabled = false;
+    if (b2) b2.disabled = false;
   }
 }
 
@@ -1010,6 +1172,25 @@ async function submitRunScreener() {
   await triggerCloudWatch("screen_and_watch", "正在用 core_v98 扫全主板并生成四联图（约 90 秒）...", inputs);
 }
 
+function resolveNameByQt(code) {
+  return new Promise(resolve => {
+    const sym = getPrefix(code) + code;
+    const sc = document.createElement("script");
+    sc.charset = "gbk";
+    sc.src = "https://qt.gtimg.cn/q=" + sym + "&_=" + Date.now();
+    const timer = setTimeout(() => { sc.remove(); resolve(code); }, 3000);
+    sc.onload = () => {
+      clearTimeout(timer);
+      const raw = window["v_" + sym] || "";
+      const p = raw.split("~");
+      sc.remove();
+      resolve((p.length > 2 && p[1]) ? p[1] : code);
+    };
+    sc.onerror = () => { clearTimeout(timer); sc.remove(); resolve(code); };
+    document.body.appendChild(sc);
+  });
+}
+
 function resolveStockBySmartbox(keyword) {
   return new Promise(resolve => {
     const kw = keyword.trim();
@@ -1021,7 +1202,7 @@ function resolveStockBySmartbox(keyword) {
     sc.id = "qqSmartScript";
     sc.src = "https://smartbox.gtimg.cn/s3/?v=2&q=" + encodeURIComponent(kw) + "&t=gp&_=" + Date.now();
     const timer = setTimeout(() => finish(), 4000);
-    function finish() {
+    async function finish() {
       clearTimeout(timer);
       const raw = String(window.v_hint || "");
       if (raw && raw !== "N") {
@@ -1031,7 +1212,10 @@ function resolveStockBySmartbox(keyword) {
           return resolve({ code: exact[1], name: exact[2] });
         }
       }
-      if (/^(60|00)\d{4}$/.test(kw)) return resolve({ code: kw, name: kw });
+      if (/^(60|00)\d{4}$/.test(kw)) {
+        const nm = await resolveNameByQt(kw);
+        return resolve({ code: kw, name: nm });
+      }
       resolve(null);
     }
     sc.onload = finish; sc.onerror = finish;
@@ -1059,7 +1243,7 @@ async function submitAddStocks() {
       const item = await resolveStockBySmartbox(t);
       if (item) resolved.push(item); else failed.push(t);
     }
-    if (!resolved.length) return alert("未能识别有效 A 股：" + failed.join("、"));
+    if (!resolved.length) return alert("未能识别有效主板 A 股：" + failed.join("、"));
 
     closeModal("addModal");
     showStatus(`正在加入 ${resolved.map(x => x.name + "(" + x.code + ")").join("、")}...`, false);
@@ -1077,7 +1261,7 @@ async function submitAddStocks() {
         }
       }
       return list;
-    }, `网页批量新增股票 ${resolved.length} 只`);
+    }, `网页批量新增股票 ${resolved.length} 只`, []);
 
     if (addedCodes.length > 0) {
       const failTip = failed.length ? `（未识别：${failed.join("、")}）` : "";
@@ -1090,7 +1274,7 @@ async function submitAddStocks() {
       showStatus("所选股票已在监控池中，无需重复添加。", false);
     }
   } catch (e) {
-    showStatus("❌ 新增股票失败：" + e.message, true);
+    showStatus("❌ 新增股票失败：" + esc(explainGhError(e)), true);
   } finally {
     btn.disabled = false; btn.textContent = "识别并加入";
   }
@@ -1126,7 +1310,7 @@ async function handleOcrFile(ev) {
     await ghPutFile(`ocr_inbox/img_${Date.now()}.jpg`, b64, "上传截图进行OCR识股");
     await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识别股票并算四图（约 45 秒）...");
   } catch (e) {
-    showStatus("❌ 截图上传失败：" + e.message, true);
+    showStatus("❌ 截图上传失败：" + esc(explainGhError(e)), true);
   }
 }
 
@@ -1344,7 +1528,6 @@ def main():
     precomputed = {}
     screen_summary = ""
 
-    # 定时任务(14:25)或手动点「跑V9.8全真选股」时，直接用 core_v98 选股并入池
     do_screen = (RUN_MODE == "screen_and_watch") or (EVENT_NAME == "schedule")
     if do_screen:
         active_list, di_list, stat = v98.run_full_screener(
@@ -1365,7 +1548,6 @@ def main():
         }, {})
         return
 
-    # 批量拉取池内所有股票最新行情快照，再用 core_v98 逐只算四联图
     symbols = [v98.code_to_symbol(item["code"]) for item in pool]
     qt_map = v98.fetch_qt_batch(symbols)
 
@@ -1499,7 +1681,6 @@ def main():
     }
     render_outputs(state_obj, charts_map)
 
-    # 推送钉钉 / PushPlus 简报
     pages_url = get_pages_url()
     lines = [
         f"### 📋 V9.8 四图 + 老王暗盘 盯盘终端",
