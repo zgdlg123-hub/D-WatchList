@@ -37,15 +37,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .alert-expired { display: none; background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px; line-height: 1.5; }
     .alert-expired.show { display: block; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
-    .btn { border: none; border-radius: 8px; padding: 8px 11px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .btn { border: none; border-radius: 8px; padding: 8px 11px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
     .btn-purple { background: #7c3aed; color: #fff; }
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
+    .btn-teal { background: #0d9488; color: #fff; }
     .btn-gray { background: #e2e8f0; color: #334155; }
     .btn-del { background: #fee2e2; color: #b91c1c; padding: 4px 8px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .status-bar { display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+    .status-bar { display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; line-height: 1.5; }
     .status-bar.show { display: block; }
     .status-bar.err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
     .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -81,7 +82,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .modal textarea, .modal input[type="text"], .modal input[type="password"] { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
     .chk-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
     .chk-row input { width: 18px; height: 18px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -98,7 +99,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="toolbar">
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 跑V9.8选股</button>
-      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在拉取老王量化 L2 明暗盘与腾讯资金...')">🔄 刷新明暗盘</button>
+      <button class="btn btn-teal" id="btnLwLogin" onclick="openLwModal()">🔑 老王登录/Token</button>
+      <button class="btn btn-green" id="btnRefreshFund" onclick="fetchAllFundsNow(true)">🔄 刷新明暗盘</button>
       <button class="btn btn-primary" onclick="openAddModal()">➕ 加股(名/码)</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
       <button class="btn btn-gray" onclick="refreshLiveQuotes(true)">⚡ 秒刷现价</button>
@@ -138,7 +140,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      【老王L2列】直连老王量化精准明暗盘（未命中显示“-”，绝不冒充）；【腾讯参考列】上行为腾讯主力净额、下行为中小单估算，便于双源交叉验证。现价每15秒自动跳动。
+      点击「🔑 老王登录/Token」可直达登录老王量化并保存本机 Token；点「🔄 刷新明暗盘」优先尝试本机直拉老王数据，同时可唤醒云端同步；现价每 15 秒自动跳动。
+    </div>
+  </div>
+
+  <!-- 老王登录与 Token 弹窗 -->
+  <div class="modal-bg" id="lwModal">
+    <div class="modal">
+      <h3>🔑 老王量化登录与 Token 设置</h3>
+      <p>
+        1. 先点下方「去登录老王」打开登录页完成登录；<br>
+        2. 登录后在老王页面里复制你的 32 位 <b>token</b> 粘贴到下方（仅存本机），点「保存并试拉明暗盘」。
+      </p>
+      <input id="lwTokenInput" type="text" placeholder="粘贴老王 32 位 token...">
+      <div class="modal-actions">
+        <a class="btn btn-amber" href="https://stock.ossec.cn/tools" target="_blank" rel="noopener">🌐 去登录老王</a>
+        <button class="btn btn-gray" onclick="clearLwToken()">清除</button>
+        <button class="btn btn-gray" onclick="closeModal('lwModal')">取消</button>
+        <button class="btn btn-teal" onclick="saveLwTokenAndTest()">保存并试拉明暗盘</button>
+      </div>
     </div>
   </div>
 
@@ -146,7 +166,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="modal-bg" id="screenModal">
     <div class="modal">
       <h3>🎯 手动运行 V9.8 选股并自动入池</h3>
-      <p>选出后自动加入关注池，并立即抓取老王量化明暗盘与腾讯资金（全程约 1 分 20 秒，完成后本页自动刷新）：</p>
+      <p>选出后自动加入关注池，并立即抓取双源资金（全程约 1 分 20 秒，完成后本页自动刷新）：</p>
       <label class="chk-row"><input type="checkbox" id="chk3Act" checked> 条件一：命中3个关键词进攻（5~6灯）</label>
       <label class="chk-row"><input type="checkbox" id="chk2Act" checked> 条件二：命中2个关键词进攻（5~6灯）</label>
       <label class="chk-row"><input type="checkbox" id="chk3Di" checked> 条件三：命中3个关键词潜伏（3底同日）</label>
@@ -210,16 +230,19 @@ function b64ToUtf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 function getPat() { return (localStorage.getItem("DWL_GH_PAT") || "").trim(); }
+function getLwToken() { return (localStorage.getItem("DWL_LW_TOKEN") || "").trim(); }
+
 function showStatus(msg, isErr) {
   const el = document.getElementById("statusBar");
-  el.textContent = msg;
+  el.innerHTML = msg;
   el.className = "status-bar show" + (isErr ? " err" : "");
 }
 function openModal(id) { document.getElementById(id).classList.add("show"); }
 function closeModal(id) { document.getElementById(id).classList.remove("show"); }
 
-function updateBindBtn() {
+function updateButtonsState() {
   document.getElementById("btnBind").textContent = getPat() ? "🔑 遥控已绑定" : "⚙️ 绑定遥控器";
+  document.getElementById("btnLwLogin").textContent = getLwToken() ? "✅ 老王Token已存" : "🔑 老王登录/Token";
 }
 function openPatModal() {
   document.getElementById("patInput").value = getPat();
@@ -229,20 +252,111 @@ function savePat() {
   const v = document.getElementById("patInput").value.trim();
   if (!v) return alert("请先粘贴 GitHub 钥匙");
   localStorage.setItem("DWL_GH_PAT", v);
-  updateBindBtn();
+  updateButtonsState();
   closeModal("patModal");
-  showStatus("✅ 遥控钥匙已保存在本机！所有按钮已激活。", false);
+  showStatus("✅ 遥控钥匙已保存在本机！", false);
   syncLatestDataFromGh();
 }
 function clearPat() {
   localStorage.removeItem("DWL_GH_PAT");
-  updateBindBtn();
+  updateButtonsState();
   closeModal("patModal");
   showStatus("已清除本机保存的遥控钥匙。", false);
 }
 function requirePat() {
   if (!getPat()) { openPatModal(); return false; }
   return true;
+}
+
+function openLwModal() {
+  document.getElementById("lwTokenInput").value = getLwToken();
+  openModal("lwModal");
+}
+function clearLwToken() {
+  localStorage.removeItem("DWL_LW_TOKEN");
+  updateButtonsState();
+  closeModal("lwModal");
+  showStatus("已清除本机保存的老王 Token。", false);
+}
+async function saveLwTokenAndTest() {
+  const tok = document.getElementById("lwTokenInput").value.trim();
+  if (!tok) return alert("请先粘贴老王 32 位 token");
+  localStorage.setItem("DWL_LW_TOKEN", tok);
+  updateButtonsState();
+  closeModal("lwModal");
+  await tryLocalLwFetch(true);
+}
+
+// === 本机浏览器直连老王接口尝试（受老王服务器跨域/CORS策略影响，若被浏览器拦截会给出明确提示） ===
+async function tryLocalLwFetch(showNotice) {
+  const tok = getLwToken();
+  const rows = STATE.rows || [];
+  if (!tok || !rows.length) {
+    if (showNotice) showStatus("请先在「🔑 老王登录/Token」里填入 token。", true);
+    return false;
+  }
+  if (showNotice) showStatus("正在本机尝试直连老王量化接口拉取明暗盘...", false);
+  let hit = 0;
+  let blockedOrExpired = "";
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    try {
+      const url = `https://api.ossec.cn/v1/stock/gray_money?token=${encodeURIComponent(tok)}&keyword=${encodeURIComponent(r.code)}&days=1`;
+      const resp = await fetch(url, { mode: "cors" });
+      const data = await resp.json();
+      if (data && (data.code === 0 || data.code === "0" || data.plain_money !== undefined)) {
+        const mp = Number(data.plain_money || 0) / 10000.0;
+        const tot = Number(data.total_money || 0) / 10000.0;
+        const ap = tot - mp;
+        let g30 = null;
+        if (Array.isArray(data.gray_money_line) && data.gray_money_line.length >= 2) {
+          const lastPt = data.gray_money_line[data.gray_money_line.length - 1];
+          const prevPt = data.gray_money_line[Math.max(0, data.gray_money_line.length - 31)];
+          g30 = Number(lastPt.gray_money || 0) - Number(prevPt.gray_money || 0);
+        }
+        r.lw_mingpan = Number(mp.toFixed(2));
+        r.lw_anpan = Number(ap.toFixed(2));
+        r.lw_total = Number(tot.toFixed(2));
+        r.gray_30m = g30 != null ? Number(g30.toFixed(1)) : null;
+        hit++;
+      } else {
+        blockedOrExpired = data.msg || ("code=" + data.code);
+        if (hit === 0) break;
+      }
+    } catch (e) {
+      blockedOrExpired = "浏览器跨域拦截或网络受限(" + e.message + ")";
+      if (hit === 0) break;
+    }
+    await new Promise(res => setTimeout(res, 250));
+  }
+
+  if (hit > 0) {
+    STATE.fund_status = `本机直连命中 ${hit}/${rows.length} + 腾讯对照`;
+    STATE.update_time = new Date().toTimeString().slice(0, 5);
+    STATE.ossec_expired = false;
+    renderTable();
+    if (showNotice) showStatus(`✅ 本机直连成功！已填入 ${hit}/${rows.length} 只股票的老王明暗盘数据。`, false);
+    return true;
+  } else {
+    if (showNotice) {
+      showStatus(
+        `⚠️ 本机直连未拿到老王数据（${esc(blockedOrExpired)}）。原因通常是老王接口限制了跨站网页直接读取，或 token 已失效。建议：1）重新登录老王更新 token；2）或点「🔄 刷新明暗盘」让云端跑最新行情+腾讯对照，同时对照老王页面查看。`,
+        true
+      );
+    }
+    return false;
+  }
+}
+
+async function fetchAllFundsNow(showNotice) {
+  const localOk = await tryLocalLwFetch(false);
+  if (localOk) {
+    if (showNotice) showStatus("✅ 已通过本机拉取最新老王明暗盘并刷新表格！", false);
+    return;
+  }
+  if (!requirePat()) return;
+  await triggerCloudWatch("watch_only", "正在后台刷新行情、双源资金与实战研判...");
 }
 
 function getPrefix(code) {
@@ -264,8 +378,8 @@ function fmtPct(val) {
 
 function renderTable() {
   const expBanner = document.getElementById("expiredBanner");
-  if (STATE.ossec_expired) {
-    expBanner.innerHTML = `🚨 <b>老王量化登录凭证已过期</b>（${esc(STATE.ossec_err || "鉴权失效")}）。老王 L2 列已置空，当前研判暂参考腾讯估算。请重新登录 stock.ossec.cn/tools 复制新 Token，更新到 GitHub Secrets → <b>OSSEC_TOKEN</b> 后点「刷新明暗盘」。`;
+  if (STATE.ossec_expired && !getLwToken()) {
+    expBanner.innerHTML = `💡 <b>提示</b>：云端老王接口返回鉴权提示（${esc(STATE.ossec_err || "需登录")}）。你可点上方 <b>「🔑 老王登录/Token」</b> 填入本机 token 试拉，或直接对照老王页面使用。`;
     expBanner.className = "alert-expired show";
   } else {
     expBanner.className = "alert-expired";
@@ -437,6 +551,7 @@ async function syncLatestDataFromGh() {
       STATE = data;
       renderTable();
       refreshLiveQuotes(false);
+      if (getLwToken()) await tryLocalLwFetch(false);
     }
   } catch (e) {
     console.log("同步data.json跳过:", e.message);
@@ -467,7 +582,7 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
         done = true;
         if (run.conclusion === "success") {
           await syncLatestDataFromGh();
-          showStatus(`✅ 云端运行完成（耗时 ${sec} 秒），表格已零延迟同步最新数据！`, false);
+          showStatus(`✅ 云端运行完成（耗时 ${sec} 秒），表格已同步最新数据！`, false);
         } else {
           showStatus(`⚠️ 云端任务失败（状态：${run.conclusion}），请点 GitHub Actions 查看报错日志。`, true);
         }
@@ -497,7 +612,7 @@ async function submitRunScreener() {
   };
   if (Object.values(inputs).every(v => v === "false")) return alert("请至少勾选 1 个选股条件");
   closeModal("screenModal");
-  await triggerCloudWatch("screen_and_watch", "正在全市场跑 V9.8 选股并抓取双源资金（约 80 秒）...", inputs);
+  await triggerCloudWatch("screen_and_watch", "正在全市场跑 V9.8 选股并抓取数据（约 80 秒）...", inputs);
 }
 
 function resolveStockBySmartbox(keyword) {
@@ -568,7 +683,7 @@ async function submitAddStocks() {
     if (addCnt > 0) {
       await ghPutFile("stock_pool.json", utf8ToB64(JSON.stringify(pool, null, 2)), `网页新增股票 ${addCnt} 只`, sha);
       const failTip = failed.length ? `（未识别：${failed.join("、")}）` : "";
-      await triggerCloudWatch("watch_only", `已加入 ${addCnt} 只新股${failTip}，正在后台拉取老王明暗盘与腾讯资金...`);
+      await triggerCloudWatch("watch_only", `已加入 ${addCnt} 只新股${failTip}，正在后台刷新数据...`);
     } else {
       showStatus("所选股票已在监控池中，无需重复添加。", false);
     }
@@ -627,13 +742,13 @@ async function handleOcrFile(ev) {
   try {
     const b64 = await compressImageToB64(file);
     await ghPutFile(`ocr_inbox/img_${Date.now()}.jpg`, b64, "上传截图进行OCR识股");
-    await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识别股票并抓取双源资金（约 45 秒）...");
+    await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识别股票并刷新数据（约 45 秒）...");
   } catch (e) {
     showStatus("❌ 截图上传失败：" + e.message, true);
   }
 }
 
-updateBindBtn();
+updateButtonsState();
 renderTable();
 refreshLiveQuotes(false);
 startLiveLoop();
@@ -821,7 +936,6 @@ def fetch_kline_qq(symbol, days=30):
 
 
 def fetch_ossec_fund(code: str):
-    """拉取老王量化精准明暗盘 + 全天逐分钟曲线"""
     if not OSSEC_TOKEN:
         return None, False, "未配置OSSEC_TOKEN"
 
@@ -856,7 +970,7 @@ def fetch_ossec_fund(code: str):
         expired = any(k in msg.lower() for k in ("login", "token", "auth", "vip", "登录", "过期", "失效", "权限")) or ret_code in (401, 403, -1)
         return None, expired, f"code={ret_code} {msg}"
     if is_vip == 0:
-        return None, True, "接口返回 is_vip=0（登录态失效或需补Cookie）"
+        return None, True, "接口返回 is_vip=0（登录态失效）"
 
     gray_30m = None
     plain_30m = None
@@ -905,7 +1019,6 @@ def fetch_ossec_fund(code: str):
 
 
 def calc_tx_fund(rt, ff_info, pk_info):
-    """独立计算腾讯主力净流入与盘口中小单估算，供对照列始终展示"""
     turnover_wan = rt["turnover_wan"]
     mingpan = None
     anpan = 0.0
@@ -1004,7 +1117,7 @@ def detect_pro_signal(primary_fund, d_active, rt, is_l2: bool):
         "total_mv_pct": total_mv_pct,
         "vwap_tag": vwap_tag,
     }
-    src_sfx = "" if is_l2 else "·腾讯估算"
+    src_sfx = "" if is_l2 else "·腾讯参考"
 
     if (mp > 0 and ap < 0 and (gray_mv_pct <= -0.15 or tot < 0 or g30_mv_pct <= -0.10)) or (
         chg >= 2.5 and mp > 0 and gray_mv_pct <= -0.22
@@ -1181,9 +1294,9 @@ def main():
     if ossec_ok_cnt > 0:
         fund_status = f"老王L2命中 {ossec_ok_cnt}/{len(rows)} + 腾讯对照"
     elif ossec_expired:
-        fund_status = "⚠️老王凭证失效(暂看腾讯)"
+        fund_status = "老王需登录(暂看腾讯)"
     elif not OSSEC_TOKEN:
-        fund_status = "未配OSSEC_TOKEN(仅腾讯)"
+        fund_status = "未配Token(仅腾讯)"
     else:
         fund_status = "老王未命中(仅腾讯)"
 
@@ -1205,12 +1318,6 @@ def main():
     if ocr_info:
         add_s = "、".join(ocr_info.get("added", [])) or "无新增（均已在池中或未认出有效A股）"
         lines.append(f"📷 **截图识股结果**：新入池 {add_s}")
-
-    if ossec_expired:
-        lines.append(
-            f"🚨 **【老王量化登录凭证过期提醒】**  \n"
-            f"原因：`{ossec_err_reason}`。请重新登录 `stock.ossec.cn/tools` 获取最新 `token` 更新到 GitHub `Secrets -> OSSEC_TOKEN`。"
-        )
 
     show_list = key_alerts[:10] if key_alerts else rows[:10]
     lines.append("#### 🔔 实战资金异动" if key_alerts else "#### 🔍 监控池双源体检（前 10 只）")
