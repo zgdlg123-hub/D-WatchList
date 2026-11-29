@@ -27,7 +27,6 @@ AUTO_POOL_MAX = 20   # 自动入池数量上限
 
 DING_WEBHOOK = os.environ.get("DING_WEBHOOK", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
-EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual")
 
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": "Mozilla/5.0"})
@@ -927,7 +926,7 @@ def sync_to_stock_pool(show_act, show_di, trade_date):
     for s in picked:
         code = s["code"]
         tag_prefix = "进攻" if s["pool"] == "ACTIVE" else "筑底"
-        v98_tag = f"{s['hit_cnt']}图同[{s['hit_word']}]·{s['lights']}灯"
+        v98_tag = f"命中{s['hit_cnt']}个关键词[{s['hit_word']}]·{s['lights']}灯"
         group_name = f"V9.8{tag_prefix}"
 
         meta_patch = {
@@ -978,7 +977,7 @@ def sync_to_stock_pool(show_act, show_di, trade_date):
     with open(POOL_FILE, "w", encoding="utf-8") as f:
         json.dump(final_pool, f, ensure_ascii=False, indent=2)
 
-    print(f"✅ 股票池同步完成：手动 {len(manual_map)} 只 + 自动 {len(auto_list)} 只（今日新入 {added_cnt} 只，复选 {repeat_cnt} 只）")
+    print(f"✅ 股票池同步完成：手动 {len(manual_map)} 只 + 自动 {len(auto_list)} 只（新入 {added_cnt}，复选 {repeat_cnt}）")
     return added_cnt, repeat_cnt, len(final_pool)
 
 
@@ -1002,13 +1001,13 @@ def push_dingtalk(title, md_text):
 def main():
     selected_tags = []
     if PICK_3_ACTIVE:
-        selected_tags.append("3图进攻")
+        selected_tags.append("命中3关键词进攻")
     if PICK_2_ACTIVE:
-        selected_tags.append("2图进攻")
+        selected_tags.append("命中2关键词进攻")
     if PICK_3_DI:
-        selected_tags.append("3底潜伏")
+        selected_tags.append("命中3关键词潜伏")
     if PICK_2_DI:
-        selected_tags.append("2底潜伏")
+        selected_tags.append("命中2关键词潜伏")
     if not selected_tags:
         print("4个选股开关均未勾选，请至少开启1个条件后重新运行。")
         return
@@ -1027,14 +1026,10 @@ def main():
         sz_idx_map = sh_idx_map
 
     trade_date = sh_info["date"]
-    if EVENT_NAME == "schedule" and trade_date != today_str:
-        print(f"今日({today_str})非交易日（最近交易日 {trade_date}），跳过定时选股。")
-        return
-
     is_live_intraday = (trade_date == today_str) and (0 < from_open < 240)
     ratio = expected_vol_ratio(from_open) if is_live_intraday else 1.0
     mode_summary = " + ".join(selected_tags)
-    print(f"V9.8选股(沪深分指版) | 已勾:[{mode_summary}] | 市值:{MV_MIN}-{MV_MAX}亿 | 交易日:{trade_date}")
+    print(f"V9.8选股 | 已勾:[{mode_summary}] | 交易日:{trade_date}")
 
     all_syms = gen_mainboard_symbols()
     batches = [all_syms[i:i + 80] for i in range(0, len(all_syms), 80)]
@@ -1116,38 +1111,37 @@ def main():
         f"### 🎯 V9.8 盯盘选股报告（{trade_date}）",
         f"> 时间：{now_bj.strftime('%H:%M')} | 环境：**{status}**  \n"
         f"> 上证 `{sh_info['close']:.2f}`({sh_info['pct']:+.2f}%){sz_str}  \n"
-        f"> 进攻 {len(active_list)} 只(3图:{cnt3}/2图:{cnt2}) | 筑底 {len(di_list)} 只(3底:{di3}/2底:{di2})  \n"
-        f"> 股票池已自动更新：新入 **{added_cnt}** 只 / 复选 **{repeat_cnt}** 只（当前监控共 {total_pool} 只）",
+        f"> 进攻 {len(active_list)} 只(命中3词:{cnt3} / 命中2词:{cnt2}) | 筑底 {len(di_list)} 只(命中3词:{di3} / 命中2词:{di2})  \n"
+        f"> 已自动入池：新入 **{added_cnt}** 只 / 复选 **{repeat_cnt}** 只（当前监控共 {total_pool} 只）",
     ]
 
     if not show_act and not show_di:
         md.append(f"今日无满足已勾条件（{mode_summary}）的沪深主板标的，宁缺毋滥，空仓等待。")
 
     if show_act:
-        md.append(f"#### 一、积极同字精选（前 {len(show_act)} 只）")
+        md.append(f"#### 一、积极进攻精选（前 {len(show_act)} 只）")
         for s in show_act:
-            lv = "S级·3图" if s["hit_cnt"] == 3 else "A级·2图"
             zt_s = " `[优质强板]`" if (s["is_zt"] and s["is_good_zt"]) else (" `[高位板慎追]`" if s["is_zt"] else "")
             purity = " **[高纯主资]**" if (s["hit_cnt"] == 2 and s["pure_mz"]) else (" `[含RS]`" if s["hit_cnt"] == 2 else "")
             lock_s = f" `[锁仓{s['scr']:.0f}]`" if s["scr"] <= 20.0 else ""
             md.append(
-                f"- **{s['code']} {s['name']}**（{s['mv']:.0f}亿）【{lv}[{s['hit_word']}]|{s['lights']}灯】{zt_s}{purity}{lock_s}  \n"
+                f"- **{s['code']} {s['name']}**（{s['mv']:.0f}亿）**【命中{s['hit_cnt']}个关键词[{s['hit_word']}]｜{s['lights']}灯】**{zt_s}{purity}{lock_s}  \n"
                 f"  现价 `{s['close']:.2f}`({s['pct']:+.2f}%) | 换手 `{s['turn']:.1f}%` | 盈亏比 **{s['rr']:.2f}**  \n"
                 f"  {s['def_label']} `{s['tom_def']:.2f}` / 压 `{s['tom_res']:.2f}` | 命中：{s['hit_charts']}"
             )
 
     if show_di:
-        md.append(f"#### 二、低位同底潜伏（前 {len(show_di)} 只）")
+        md.append(f"#### 二、低位筑底潜伏（前 {len(show_di)} 只）")
         for s in show_di:
             purity = " **[高纯主资]**" if (s["hit_cnt"] == 2 and s["pure_mz"]) else (" `[含RS]`" if s["hit_cnt"] == 2 else "")
             md.append(
-                f"- **{s['code']} {s['name']}**（{s['mv']:.0f}亿）【{s['hit_cnt']}图同[底]|{s['lights']}灯】{purity}  \n"
+                f"- **{s['code']} {s['name']}**（{s['mv']:.0f}亿）**【命中{s['hit_cnt']}个关键词[底]｜{s['lights']}灯】**{purity}  \n"
                 f"  现价 `{s['close']:.2f}`({s['pct']:+.2f}%) | 获利 `{s['winner']:.0f}%` | 筹峰 `{s['scr']:.0f}` | 底防 `{s['tom_def']:.2f}`"
             )
 
     pages_url = get_pages_url()
     if pages_url:
-        md.append(f"🌐 [点此打开手机彩色盯盘网页]({pages_url})")
+        md.append(f"🌐 [点此打开手机实时盯盘网页]({pages_url})")
 
     md_text = "\n\n".join(md)
     print(title)
