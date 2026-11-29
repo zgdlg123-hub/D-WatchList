@@ -1,98 +1,14 @@
 [
   {
-    "code": "000889",
-    "name": "中嘉博创",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-30"
-  },
-  {
     "code": "603680",
     "name": "今创集团",
     "group": "V9.9强板",
     "source": "auto",
     "added_date": "2026-11-27",
     "hit_times": 1,
-    "v98_tag": "3图[强板]｜6灯",
+    "v98_tag": "2图[强板]｜6灯",
     "def_price": 9.95,
     "res_price": 11.45
-  },
-  {
-    "code": "603901",
-    "name": "永创智能",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜5灯",
-    "def_price": 9.77,
-    "res_price": 11.58
-  },
-  {
-    "code": "601789",
-    "name": "宁波建工",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜5灯",
-    "def_price": 3.38,
-    "res_price": 3.99
-  },
-  {
-    "code": "002048",
-    "name": "宁波华翔",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜4灯",
-    "def_price": 15.8,
-    "res_price": 18.94
-  },
-  {
-    "code": "603386",
-    "name": "骏亚科技",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "3图[强板]｜5灯",
-    "def_price": 14.46,
-    "res_price": 22.4
-  },
-  {
-    "code": "603997",
-    "name": "继峰股份",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜5灯",
-    "def_price": 9.13,
-    "res_price": 10.67
-  },
-  {
-    "code": "603213",
-    "name": "镇洋发展",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜6灯",
-    "def_price": 13.4,
-    "res_price": 15.03
-  },
-  {
-    "code": "001228",
-    "name": "永泰运",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜5灯",
-    "def_price": 29.34,
-    "res_price": 35.16
   },
   {
     "code": "002190",
@@ -106,28 +22,6 @@
     "res_price": 22.97
   },
   {
-    "code": "002670",
-    "name": "国盛证券",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜5灯",
-    "def_price": 8.82,
-    "res_price": 10.22
-  },
-  {
-    "code": "603956",
-    "name": "威派格",
-    "group": "V9.9强板",
-    "source": "auto",
-    "added_date": "2026-11-27",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜5灯",
-    "def_price": 5.99,
-    "res_price": 7.67
-  },
-  {
     "code": "002716",
     "name": "湖南白银",
     "group": "V9.9底启",
@@ -139,70 +33,165 @@
     "res_price": 8.1
   },
   {
-    "code": "603281",
-    "name": "江瀚新材",
-    "group": "V9.9大底",
+    "code": "603386",
+    "name": "骏亚科技",
+    "group": "V9.9强板",
     "source": "auto",
     "added_date": "2026-11-27",
     "hit_times": 1,
-    "v98_tag": "3图[底]｜4灯(豁免)",
+    "v98_tag": "2图[强板]｜5灯",
+    "def_price": 14.46,
+    "res_price": 22.4
+  },
+  {
+    "code": "600790",
+    "name": "轻纺城",
+    "group": "V9.9底启",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图[底启]｜4灯(豁免)",
+    "def_price": 3.01,
+    "res_price": 3.31
+  },
+  {
+    "code": "600095",
+    "name": "湘财股份",
+    "group": "V9.9强板",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图[强板]｜5灯",
+    "def_price": 6.51,
+    "res_price": 7.5
+  },
+  {
+    "code": "002825",
+    "name": "纳尔股份",
+    "group": "V9.9强板",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图[强板]｜6灯",
+    "def_price": 8.51,
+    "res_price": 9.46
+  },
+  {
+    "code": "002687",
+    "name": "乔治白",
+    "group": "V9.9强板",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图[强板]｜6灯",
+    "def_price": 5.76,
+    "res_price": 6.48
+  },
+  {
+    "code": "603799",
+    "name": "华友钴业",
+    "group": "V9.9底启",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "3图[底启]｜5灯(豁免)",
+    "def_price": 29.96,
+    "res_price": 34.26
+  },
+  {
+    "code": "600711",
+    "name": "盛屯矿业",
+    "group": "V9.9底启",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图[底启]｜5灯(豁免)",
+    "def_price": 7.1,
+    "res_price": 8.89
+  },
+  {
+    "code": "002827",
+    "name": "高争民爆",
+    "group": "V9.9底启",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "2图[底启]｜5灯(豁免)",
+    "def_price": 46.68,
+    "res_price": 55.71
+  },
+  {
+    "code": "603281",
+    "name": "江瀚新材",
+    "group": "V9.9潜伏",
+    "source": "auto",
+    "added_date": "2026-11-27",
+    "hit_times": 1,
+    "v98_tag": "3图[底]｜4灯(潜伏)",
     "def_price": 14.97,
     "res_price": 17.5
   },
   {
     "code": "600452",
     "name": "涪陵电力",
-    "group": "V9.9大底",
+    "group": "V9.9潜伏",
     "source": "auto",
     "added_date": "2026-11-27",
     "hit_times": 1,
-    "v98_tag": "3图[底]｜3灯(豁免)",
+    "v98_tag": "3图[底]｜3灯(潜伏)",
     "def_price": 7.18,
     "res_price": 8.12
   },
   {
     "code": "002652",
     "name": "扬子新材",
-    "group": "V9.9大底",
+    "group": "V9.9潜伏",
     "source": "auto",
     "added_date": "2026-11-27",
     "hit_times": 1,
-    "v98_tag": "3图[底]｜1灯(豁免)",
+    "v98_tag": "3图[底]｜1灯(潜伏)",
     "def_price": 3.33,
     "res_price": 4.11
   },
   {
     "code": "002549",
     "name": "凯美特气",
-    "group": "V9.9大底",
+    "group": "V9.9潜伏",
     "source": "auto",
     "added_date": "2026-11-27",
     "hit_times": 1,
-    "v98_tag": "3图[底]｜3灯(豁免)",
-    "def_price": 10,
+    "v98_tag": "3图[底]｜3灯(潜伏)",
+    "def_price": 10.0,
     "res_price": 12.45
   },
   {
     "code": "603202",
     "name": "天有为",
-    "group": "V9.9大底",
+    "group": "V9.9潜伏",
     "source": "auto",
     "added_date": "2026-11-27",
     "hit_times": 1,
-    "v98_tag": "3图[底]｜2灯(豁免)",
+    "v98_tag": "3图[底]｜2灯(潜伏)",
     "def_price": 42.94,
     "res_price": 49.2
   },
   {
     "code": "600864",
     "name": "哈投股份",
-    "group": "V9.9大底",
+    "group": "V9.9潜伏",
     "source": "auto",
     "added_date": "2026-11-27",
     "hit_times": 1,
-    "v98_tag": "3图[底]｜5灯(豁免)",
+    "v98_tag": "3图[底]｜5灯(潜伏)",
     "def_price": 4.48,
     "res_price": 5.16
+  },
+  {
+    "code": "000889",
+    "name": "中嘉博创",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-11-30"
   },
   {
     "code": "600094",
@@ -211,7 +200,7 @@
     "source": "manual",
     "added_date": "2026-11-27",
     "hit_times": 2,
-    "v98_tag": "2图同[中启]｜6灯(主+资)",
+    "v98_tag": "3图[中启]｜6灯",
     "def_price": 4.27,
     "res_price": 4.71
   },
