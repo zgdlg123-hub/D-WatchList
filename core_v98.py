@@ -10,16 +10,35 @@ import requests
 
 ACTIVE_KEYS = ("突", "攻", "推", "吸")
 
+# 多节点轮换，显著降低 GitHub 海外服务器连东财超时导致「行业覆盖 0/N」的概率
+EM_PUSH_HOSTS = [
+    "https://82.push2.eastmoney.com",
+    "https://29.push2.eastmoney.com",
+    "https://79.push2.eastmoney.com",
+    "https://91.push2.eastmoney.com",
+    "https://17.push2.eastmoney.com",
+    "https://push2.eastmoney.com",
+]
+EM_HIS_HOSTS = [
+    "https://push2his.eastmoney.com",
+    "https://82.push2his.eastmoney.com",
+    "https://91.push2his.eastmoney.com",
+    "https://17.push2his.eastmoney.com",
+]
+
 SESSION = requests.Session()
 SESSION.headers.update({
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Referer": "https://quote.eastmoney.com/",
+    "Accept": "*/*",
+    "Accept-Language": "zh-CN,zh;q=0.9",
 })
 
-# 东财熔断保护（海外云节点偶发限流时自动切腾讯兜底，同时自动收紧防放水）
 _EM_LOCK = threading.Lock()
 _EM_FAILS = 0
 _EM_DISABLED = False
+_ACTIVE_PUSH_HOST = None
+_ACTIVE_HIS_IDX = 0
 _HY_CACHE = {}
 
 
@@ -105,7 +124,7 @@ def gen_mainboard_symbols():
     return syms
 
 
-# ==================== 数据源层（东财全真源 + 腾讯自动兜底） ====================
+# ==================== 数据源层（东财多节点探活 + 腾讯自动兜底） ====================
 
 def fetch_qt_batch(symbols):
     if not symbols:
@@ -170,33 +189,47 @@ def fetch_qt_batch(symbols):
     return out
 
 
+def _em_push_get(params, timeout=7):
+    global _ACTIVE_PUSH_HOST
+    hosts = ([_ACTIVE_PUSH_HOST] + [h for h in EM_PUSH_HOSTS if h != _ACTIVE_PUSH_HOST]) if _ACTIVE_PUSH_HOST else EM_PUSH_HOSTS
+    last_err = None
+    for host in hosts:
+        try:
+            r = SESSION.get(f"{host}/api/qt/clist/get", params=params, timeout=timeout)
+            j = r.json()
+            if isinstance(j, dict) and j.get("data"):
+                _ACTIVE_PUSH_HOST = host
+                return j
+        except Exception as e:
+            last_err = e
+            continue
+    if last_err:
+        raise last_err
+    return {}
+
+
 def fetch_em_industry_maps():
-    """拉取东方财富行业板块目录 + 主板个股所属行业映射（用于 1:1 严格还原 HY_INDEXC）"""
+    """多节点拉取东方财富行业板块目录 + 主板个股所属行业映射（用于 1:1 严格还原 HY_INDEXC）"""
     board_name_to_bk = {}
     stock_to_hy = {}
     try:
-        r1 = SESSION.get(
-            "https://push2.eastmoney.com/api/qt/clist/get",
-            params={
-                "pn": 1, "pz": 200, "po": 1, "np": 1, "fltt": 2, "invt": 2,
-                "fid": "f3", "fs": "m:90+t:2+f:!50", "fields": "f12,f14",
-            },
-            timeout=10,
-        ).json()
+        r1 = _em_push_get({
+            "pn": 1, "pz": 200, "po": 1, "np": 1, "fltt": 2, "invt": 2,
+            "fid": "f3", "fs": "m:90+t:2+f:!50", "fields": "f12,f14",
+        }, timeout=7)
         for item in (r1.get("data") or {}).get("diff") or []:
             bk = str(item.get("f12", "")).strip()
             nm = str(item.get("f14", "")).strip()
             if bk and nm:
                 board_name_to_bk[nm] = bk
+        if not board_name_to_bk:
+            print("东财行业目录为空（RS雷达将锁阳防虚报，主图+资金双共振仍可进待验资）。", flush=True)
+            return stock_to_hy
         for pn in range(1, 10):
-            r2 = SESSION.get(
-                "https://push2.eastmoney.com/api/qt/clist/get",
-                params={
-                    "pn": pn, "pz": 500, "po": 1, "np": 1, "fltt": 2, "invt": 2,
-                    "fid": "f12", "fs": "m:1+t:2,m:0+t:6", "fields": "f12,f100",
-                },
-                timeout=10,
-            ).json()
+            r2 = _em_push_get({
+                "pn": pn, "pz": 500, "po": 1, "np": 1, "fltt": 2, "invt": 2,
+                "fid": "f12", "fs": "m:1+t:2,m:0+t:6", "fields": "f12,f100",
+            }, timeout=7)
             diffs = (r2.get("data") or {}).get("diff") or []
             if not diffs:
                 break
@@ -207,49 +240,58 @@ def fetch_em_industry_maps():
                     stock_to_hy[code] = (hy_name, board_name_to_bk[hy_name])
             if len(diffs) < 500:
                 break
-        print(f"行业板块映射加载成功：{len(board_name_to_bk)} 个行业，覆盖 {len(stock_to_hy)} 只主板股", flush=True)
+        print(f"行业板块映射加载成功({_ACTIVE_PUSH_HOST})：{len(board_name_to_bk)} 个行业，覆盖 {len(stock_to_hy)} 只主板股", flush=True)
     except Exception as e:
-        print(f"东财行业映射拉取受限（RS雷达将严格锁阳防虚报）：{e}", flush=True)
+        print(f"东财多节点行业映射拉取受限（RS雷达严格锁阳，主+资双共振照常进入待验资）：{e}", flush=True)
     return stock_to_hy
 
 
 def fetch_em_kline(secid, limit=280, fqt=1):
-    """东方财富历史日K：自带每日真实成交额(amount)和真实历史换手率(turn_hist)"""
-    global _EM_FAILS, _EM_DISABLED
+    """东方财富历史日K（带多节点自动轮换）：自带每日真实成交额和真实历史换手率"""
+    global _EM_FAILS, _EM_DISABLED, _ACTIVE_HIS_IDX
     if _EM_DISABLED:
         return pd.DataFrame()
-    try:
-        r = SESSION.get(
-            "https://push2his.eastmoney.com/api/qt/stock/kline/get",
-            params={
-                "secid": secid, "klt": 101, "fqt": fqt, "lmt": limit, "end": "20500101",
-                "fields1": "f1,f2,f3,f4,f5,f6",
-                "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
-            },
-            timeout=8,
-        ).json()
-        klines = (r.get("data") or {}).get("klines") or []
-        if not klines:
-            return pd.DataFrame()
-        rows = []
-        for line in klines:
-            p = line.split(",")
-            if len(p) < 11:
+
+    with _EM_LOCK:
+        start_idx = _ACTIVE_HIS_IDX
+
+    params = {
+        "secid": secid, "klt": 101, "fqt": fqt, "lmt": limit, "end": "20500101",
+        "fields1": "f1,f2,f3,f4,f5,f6",
+        "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
+    }
+
+    for step in range(len(EM_HIS_HOSTS)):
+        idx = (start_idx + step) % len(EM_HIS_HOSTS)
+        host = EM_HIS_HOSTS[idx]
+        try:
+            r = SESSION.get(f"{host}/api/qt/stock/kline/get", params=params, timeout=6).json()
+            klines = (r.get("data") or {}).get("klines") or []
+            if not klines:
                 continue
-            d = p[0]
-            o, c, h, l = to_float(p[1]), to_float(p[2]), to_float(p[3]), to_float(p[4])
-            v, amt, turn = to_float(p[5]), to_float(p[6]), to_float(p[10])
-            if c <= 0:
-                continue
-            rows.append((d, o, h, l, c, v, amt, turn))
-        if rows:
-            return pd.DataFrame(rows, columns=["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"])
-    except Exception:
-        with _EM_LOCK:
-            _EM_FAILS += 1
-            if _EM_FAILS >= 8:
-                _EM_DISABLED = True
-                print("东财K线接口连续超时，已切腾讯兜底并自动收紧均价防放水。", flush=True)
+            rows = []
+            for line in klines:
+                p = line.split(",")
+                if len(p) < 11:
+                    continue
+                d = p[0]
+                o, c, h, l = to_float(p[1]), to_float(p[2]), to_float(p[3]), to_float(p[4])
+                v, amt, turn = to_float(p[5]), to_float(p[6]), to_float(p[10])
+                if c <= 0:
+                    continue
+                rows.append((d, o, h, l, c, v, amt, turn))
+            if rows:
+                with _EM_LOCK:
+                    _ACTIVE_HIS_IDX = idx
+                return pd.DataFrame(rows, columns=["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"])
+        except Exception:
+            continue
+
+    with _EM_LOCK:
+        _EM_FAILS += 1
+        if _EM_FAILS >= 12:
+            _EM_DISABLED = True
+            print("东财多节点K线均超时，已切换腾讯兜底并自动收紧均价防放水。", flush=True)
     return pd.DataFrame()
 
 
@@ -496,7 +538,7 @@ def build_index_map(sh_quote):
     return idx_map, last_info
 
 
-# ==================== V9.9 严格无缩水核心大脑（RS零放水 + 位置分轨） ====================
+# ==================== V9.9 严格无缩水核心大脑（RS零放水 + 位置分轨 + 误杀解绑） ====================
 
 def analyze_stock_v98(
     q,
@@ -1050,17 +1092,19 @@ def analyze_stock_v98(
         & (vr5 >= 1.15) & (turn < 18.0) & (winner < 88.0) & (H < up_rail * 1.02),
         8,
     )
-    zone_bottom = ((~l1) | (winner <= 45.0)) & (gain60 < 30.0)
-    zone_middle = l1 & (winner > 45.0) & (winner <= 78.0) & (gain60 < 55.0)
-    # 修复：中启显式加上 hy_valid 真实行业硬锁，防止两图绕过行业校验
-    mid_qi_locks = (
-        hy_valid & liq10 & l2 & l4 & (lights >= 4)
-        & (alpha_hy >= 0.5) & (rs_hy >= 0.0)
+    # 精准划分底部区与中部区：避免获利盘已超 60% 的票混入底启
+    zone_bottom = (((~l1) & (winner <= 60.0)) | (winner <= 45.0)) & (gain60 < 30.0)
+    zone_middle = (~zone_bottom) & l2 & (winner <= 78.0) & (gain60 < 55.0)
+
+    mid_qi_base_locks = (
+        liq10 & l2 & l4 & (lights >= 4)
         & (~big_press) & (~touch_sell) & (~reduce)
         & (~mkt_freeze) & (~sys_crash) & (rr >= 0.85)
     )
+    mid_qi_hy_locks = hy_valid & (alpha_hy >= 0.5) & (rs_hy >= 0.0)
+
     rs_di_qi = rs_qi_raw & zone_bottom & (~touch_sell)
-    rs_zhong_qi = rs_qi_raw & zone_middle & mid_qi_locks
+    rs_zhong_qi = rs_qi_raw & zone_middle & mid_qi_base_locks & mid_qi_hy_locks
     rs_qi_blocked = rs_qi_raw & (~rs_di_qi) & (~rs_zhong_qi)
     rs_qi = rs_di_qi | rs_zhong_qi
 
@@ -1108,16 +1152,8 @@ def analyze_stock_v98(
     lamp_exempt = False
     blocked_reason = ""
 
-    if not hy_valid[i]:
-        blocked_reason = "缺真实行业数据(RS阳信号已锁)"
-    elif rs_qi_blocked[i]:
-        if winner[i] > 78.0 or gain60[i] >= 55.0:
-            blocked_reason = f"高位伪启已拦截(获利{winner[i]:.0f}%/60日涨{gain60[i]:.0f}%)"
-        else:
-            blocked_reason = "中部启动未过4道加严锁"
-
     if (not has_fatal_risk) and need_active:
-        # 1) 优先查【底启】与【中启】（严格按位置分轨，底启完全豁免六灯）
+        # 1) 优先查【底启】与【中启】
         if zone_bottom[i] and (not ((not zt[i]) and upper_shd[i] >= 0.35)) and (net_flow[i] >= 0.05):
             q_cs = []
             if m_qi[i]:
@@ -1129,17 +1165,24 @@ def analyze_stock_v98(
             q_cnt = len(q_cs)
             if (q_cnt == 3 and pick_3_active) or (q_cnt == 2 and pick_2_active):
                 pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "BOTTOM_START", q_cnt, "底启", q_cs, True
-        elif zone_middle[i] and mid_qi_locks[i] and (not ((not zt[i]) and upper_shd[i] >= 0.35)) and (net_flow[i] >= 0.05):
-            q_cs = []
-            if m_qi[i]:
-                q_cs.append("主图")
-            if zj_qi[i]:
-                q_cs.append("资金")
-            if rs_zhong_qi[i]:
-                q_cs.append("RS中启")
-            q_cnt = len(q_cs)
-            if (q_cnt == 3 and pick_3_active) or (q_cnt == 2 and pick_2_active):
-                pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "MID_START", q_cnt, "中启", q_cs, False
+        elif zone_middle[i] and mid_qi_base_locks[i] and (not ((not zt[i]) and upper_shd[i] >= 0.35)) and (net_flow[i] >= 0.05):
+            if hy_valid[i]:
+                # 有真实行业数据：严格考核行业超额
+                if mid_qi_hy_locks[i]:
+                    q_cs = []
+                    if m_qi[i]:
+                        q_cs.append("主图")
+                    if zj_qi[i]:
+                        q_cs.append("资金")
+                    if rs_zhong_qi[i]:
+                        q_cs.append("RS中启")
+                    q_cnt = len(q_cs)
+                    if (q_cnt == 3 and pick_3_active) or (q_cnt == 2 and pick_2_active):
+                        pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "MID_START", q_cnt, "中启", q_cs, False
+            else:
+                # 缺真实行业数据：RS雷达保持锁阳不虚报，但允许【主图+资金】双命中且>=5灯+明显强于大盘的真好票进待老王验资
+                if m_qi[i] and zj_qi[i] and pick_2_active and ln >= 5 and alpha_day[i] >= 1.5:
+                    pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "MID_START", 2, "中启", ["主图", "资金(缺行业)"], False
 
         # 2) 再查【右侧四阳：突/攻/推/吸】（突攻推严格>=5灯；吸允许健康缩量4灯）
         if pool is None and (not ((not zt[i]) and (H[i] >= up_rail[i] * 1.02))):
@@ -1199,8 +1242,15 @@ def analyze_stock_v98(
         return None
     if pool is None:
         pool = "DIAG"
+        if not hy_valid[i]:
+            blocked_reason = "缺真实行业数据(RS阳信号已锁)"
+        elif rs_qi_blocked[i]:
+            if winner[i] > 78.0 or gain60[i] >= 55.0:
+                blocked_reason = f"高位伪启已拦截(获利{winner[i]:.0f}%/60日涨{gain60[i]:.0f}%)"
+            else:
+                blocked_reason = "中部启动未过4道加严锁"
 
-    # 修复：已通过严格 di_veto 的大底苗头豁免右侧 reduce(<=3灯破MA5) 误杀，防止刚选进池就被踢
+    # 已通过严格 di_veto 的大底苗头豁免右侧 reduce(<=3灯破MA5) 误杀
     if pool == "BOTTOM_SEED":
         has_fatal_risk = False
 
@@ -1271,7 +1321,7 @@ def analyze_stock_v98(
     )
 
     env_k = (
-        (0.7 if rs_qi[i] else 0.0) if (mkt_freeze[i] or sys_crash[i]) else (
+        (0.7 if (rs_qi[i] or pool in ("BOTTOM_START", "MID_START")) else 0.0) if (mkt_freeze[i] or sys_crash[i]) else (
             0.85 if (mkt_diverge[i] and rs_pan[i] > 0 and rs_hy[i] >= 0) else (
                 0.65 if mkt_diverge[i] else 1.0
             )
@@ -1279,9 +1329,9 @@ def analyze_stock_v98(
     )
     base_pos = (
         25.0 if (rs_gong[i] or eff_bo) else (
-            20.0 if (rs_tu[i] or rs_xi[i] or rs_zhong_qi[i]) else (
-                15.0 if (rs_tui[i] or rs_di_qi[i] or status_code == 36) else (
-                    10.0 if rs_di[i] else 0.0
+            20.0 if (rs_tu[i] or rs_xi[i] or rs_zhong_qi[i] or pool == "MID_START") else (
+                15.0 if (rs_tui[i] or rs_di_qi[i] or pool == "BOTTOM_START" or status_code == 36) else (
+                    10.0 if (rs_di[i] or pool == "BOTTOM_SEED") else 0.0
                 )
             )
         )
@@ -1465,7 +1515,7 @@ def analyze_stock_v98(
         29: f"今天不追｜触上轨/离5线远!冲{s_pao}卖半破{s_fang}清",
         30: f"波动率挤压蓄势｜盯放量过{s_tu}跟｜破{s_fang}清",
         31: (
-            f"跑输板块属跟风｜勿追高!持仓守{s_fang}防分歧" if alpha_hy[i] < 0 else
+            f"跑输板块属跟风｜勿追高!持仓守{s_fang}防分歧" if (hy_valid[i] and alpha_hy[i] < 0) else
             f"趋势健康·勿追｜踩{s_xi}吸或过{s_tu}跟｜破{s_fang}清"
         ),
         32: f"今天不买｜{weak_reason},持仓破{s_fang}清",
@@ -1634,7 +1684,7 @@ def analyze_stock_v98(
     if pool == "BOTTOM_START":
         v98_tag = f"{hit_cnt}图同[底启]｜{ln}灯(豁免)"
     elif pool == "MID_START":
-        v98_tag = f"{hit_cnt}图同[中启]｜{ln}灯"
+        v98_tag = f"{hit_cnt}图同[中启]｜{ln}灯" + ("" if hy_valid[i] else "(主+资)")
     elif pool == "RIGHT":
         v98_tag = f"{hit_cnt}图同[{hit_word}]｜{ln}灯"
     elif pool == "BOTTOM_SEED":
@@ -1778,7 +1828,7 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
     return active_list, di_list, {"scanned": len(quotes), "candidates": len(candidates)}
 
 
-# ==================== 严格保守联合裁决 + 老王 L2 终筛踢票器 ====================
+# ==================== 严格保守联合裁决 + 老王 L2 终筛（手动自选永不自动踢） ====================
 
 def combine_v98_and_laowang(
     pool_type,
@@ -1790,22 +1840,37 @@ def combine_v98_and_laowang(
     blocked_reason,
     lw_mp_wan,
     lw_ap_wan,
+    is_manual=False,
 ):
     """
     严格保守终筛规则：
-    - 必须先过多图严格共振且零排雷，否则一律不给买点（直接标踢出）
-    - 未抓老王数据前，只给【待老王验资】，绝不提前喊可买
-    - 抓到老王明暗盘后，按【底 / 底启 / 中启 / 右侧】四赛道执行留/踢终审
+    - 手动自选股 (is_manual=True) 永久免踢：即便风控/未过共振/老王背离，也只标「📌 自选保留·...」警示，绝不踢出
+    - 自动选股 (is_manual=False) 严格执行三步漏斗：未过共振或老王验资不合直接标「❌ 踢出·...」
     返回：(signal_title, signal_tip, keep_bool, final_pos_pct)
     """
+    has_lw = (lw_mp_wan is not None) or (lw_ap_wan is not None)
+    mp = float(lw_mp_wan or 0.0) if has_lw else 0.0
+    ap = float(lw_ap_wan or 0.0) if has_lw else 0.0
+    lw_res = has_lw and (mp > 0 and ap > 0)
+    lw_xi = has_lw and (ap > 0 and mp <= 0)
+    lw_trap = has_lw and (mp > 0 and ap < 0)
+
     if has_fatal_risk:
+        if is_manual:
+            return "📌 自选保留·风控预警", "手动自选不自动踢｜触发破/炸/雷/落/阴/撤，注意防险", True, 0
         return "❌ 踢出·风控排雷", "触发破/炸/雷/落/阴/撤，无条件淘汰", False, 0
 
     if pool_type not in ("BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED"):
-        tip = blocked_reason if blocked_reason else "未通过多图严格共振验证，不进入实操池"
-        return "❌ 踢出·未过共振", tip, False, 0
+        tip = blocked_reason if blocked_reason else "未通过多图严格共振验证"
+        if is_manual:
+            if lw_res or lw_xi:
+                lw_txt = "老王明暗双入" if lw_res else "老王明砸暗吸"
+                return "📌 自选保留·暗盘观察", f"手动自选不自动踢｜未过共振但{lw_txt}，继续盯盘", True, 0
+            if lw_trap:
+                return "📌 自选保留·防诱多", "手动自选不自动踢｜未过共振且老王明拉暗砸，防回落", True, 0
+            return "📌 自选保留·观望体检", f"手动自选不自动踢｜{tip}", True, 0
+        return "❌ 踢出·未过共振", f"{tip}，不进入实操池", False, 0
 
-    has_lw = (lw_mp_wan is not None) or (lw_ap_wan is not None)
     tag = hit_word or pool_type
 
     if not has_lw:
@@ -1814,41 +1879,44 @@ def combine_v98_and_laowang(
         if pool_type == "BOTTOM_SEED":
             return "⏳ 待老王验资·底", f"{hit_cnt}图同[底](0灯豁免)·需暗吸确认防飞刀", True, 0
         if pool_type == "MID_START":
-            return "⏳ 待老王验资·中启", f"{hit_cnt}图同[中启]+4锁全过·需老王验资防派发", True, 0
+            return "⏳ 待老王验资·中启", f"{hit_cnt}图同[中启]+锁全过·需老王验资防派发", True, 0
         return f"⏳ 待老王验资·{tag}", f"{hit_cnt}图同[{tag}]({lights}灯)·点去老王终审", True, 0
 
-    mp = float(lw_mp_wan or 0.0)
-    ap = float(lw_ap_wan or 0.0)
-    lw_res = (mp > 0 and ap > 0)       # 明暗双入
-    lw_xi = (ap > 0 and mp <= 0)       # 明砸暗吸
-    lw_trap = (mp > 0 and ap < 0)      # 明拉暗砸（诱多）
-
-    # 赛道 1：大底苗头【底】（完全豁免六灯，但必须老王真吸筹，否则踢）
+    # 赛道 1：大底苗头【底】（完全豁免六灯）
     if pool_type == "BOTTOM_SEED":
         if lw_xi or lw_res:
             mode = "明暗双入" if lw_res else "明砸暗吸"
             return "🟡 留池埋伏·底+暗吸", f"{hit_cnt}图同[底] + 老王{mode}，轻仓10%/等底启", True, 10
+        if is_manual:
+            msg = "老王明拉暗砸防二次探底" if lw_trap else "老王双线净出无吸筹"
+            return "📌 自选保留·底待资金", f"手动自选不自动踢｜{msg}，暂不加仓", True, 0
         if lw_trap:
             return "❌ 踢出·假底诱多", "老王明拉暗砸，防二次探底直接淘汰", False, 0
         return "❌ 踢出·底无真资", "老王双线净出无吸筹，严防接飞刀", False, 0
 
-    # 赛道 2：底部启动【底启】（完全豁免六灯，必须老王暗盘点火，破今低必撤）
+    # 赛道 2：底部启动【底启】（完全豁免六灯）
     if pool_type == "BOTTOM_START":
         if lw_res or lw_xi:
             mode = "明暗共振" if lw_res else "明砸暗吸"
             p = 15 if hit_cnt >= 3 else 10
             return f"✅ 实操可买·底启({p}%)", f"{hit_cnt}图[底启](免六灯) + 老王{mode}，破今低必撤", True, p
+        if is_manual:
+            msg = "底部拉阳但老王明拉暗砸" if lw_trap else "老王双线净出无真金点火"
+            return "📌 自选保留·底启背离", f"手动自选不自动踢｜{msg}，暂不追", True, 0
         if lw_trap:
             return "❌ 踢出·底部诱多", "底部拉阳但老王明拉暗砸，防一日游假启", False, 0
         return "❌ 踢出·假启无资", "老王双线净出无真金点火，淘汰", False, 0
 
-    # 赛道 3：中部启动【中启】（严卡4锁，老王明拉暗砸/净出一票否决）
+    # 赛道 3：中部启动【中启】
     if pool_type == "MID_START":
         if lw_res:
             p = min(max(pos_pct, 15), 20)
-            return f"🔥 实操优选·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王明暗双入", True, p
+            return f"🔥 实操优选·中启({p}%)", f"{hit_cnt}图[中启] + 老王明暗双入", True, p
         if lw_xi:
-            return "✅ 实操可买·中启(15%)", f"{hit_cnt}图[中启]+4锁 + 老王暗吸承接", True, 15
+            return "✅ 实操可买·中启(15%)", f"{hit_cnt}图[中启] + 老王暗吸承接", True, 15
+        if is_manual:
+            msg = "中部再启遇老王明拉暗砸" if lw_trap else "老王双线净出无承接"
+            return "📌 自选保留·中部背离", f"手动自选不自动踢｜{msg}，勿追高", True, 0
         if lw_trap:
             return "❌ 踢出·中部派发", "中部再启遇老王明拉暗砸，坚决不接盘", False, 0
         return "❌ 踢出·中部无资", "老王双线净出，中部无承接淘汰", False, 0
@@ -1860,6 +1928,9 @@ def combine_v98_and_laowang(
     if lw_xi:
         p = min(max(pos_pct, 10), 20)
         return f"✅ 暗吸共振·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王明砸暗吸", True, p
+    if is_manual:
+        msg = "形态好看但老王明拉暗砸" if lw_trap else "老王双线净出"
+        return "📌 自选保留·资金背离", f"手动自选不自动踢｜{msg}，注意减仓防套", True, 0
     if lw_trap:
         return "❌ 踢出·高位诱多", "形态好看但老王明拉暗砸，严防追高被套", False, 0
     return "❌ 踢出·资金背离", "技术达标但老王双线净出，淘汰", False, 0
