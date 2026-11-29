@@ -30,7 +30,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #1e293b; padding: 10px; }
-    .wrap { max-width: 1420px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    .wrap { max-width: 1480px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     h1 { font-size: 18px; margin: 0; }
     .meta { font-size: 12px; color: #64748b; }
@@ -54,9 +54,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .card .lbl { font-size: 11px; color: #64748b; }
     .c-green { color: #15803d; } .c-amber { color: #b45309; } .c-red { color: #b91c1c; }
     .table-box { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 1020px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1120px; font-size: 13px; }
     th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
     th { background: #f1f5f9; font-weight: 600; color: #334155; position: sticky; top: 0; }
+    th.col-lw { background: #eef2ff; color: #3730a3; }
+    th.col-tx { background: #f0f9ff; color: #0369a1; }
     td:first-child, th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; padding-left: 10px; }
     th:first-child { background: #f1f5f9; z-index: 2; }
     tr.row-green td { background: #e8f8ec; }
@@ -70,8 +72,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .up { color: #dc2626; font-weight: 600; }
     .down { color: #16a34a; font-weight: 600; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.88); }
-    .src-l2 { font-size: 10px; color: #059669; display: block; }
-    .src-est { font-size: 10px; color: #94a3b8; display: block; }
     .foot { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: right; line-height: 1.6; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 99; align-items: center; justify-content: center; padding: 14px; }
     .modal-bg.show { display: flex; }
@@ -88,8 +88,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📋 V9.8 + D-WatchList 实战盯盘</h1>
-        <div class="meta" id="metaLine">明暗盘更新：-- ｜ 现价刷新：--</div>
+        <h1>📋 V9.8 + D-WatchList 双源实战盯盘</h1>
+        <div class="meta" id="metaLine">资金更新：-- ｜ 现价刷新：--</div>
       </div>
       <div class="meta" id="livePill" style="cursor:pointer;padding:4px 8px;background:#ecfdf5;color:#059669;border-radius:999px;font-weight:600;" onclick="toggleAutoLive()">🟢 现价15秒自动刷新</div>
     </div>
@@ -98,7 +98,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="toolbar">
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 跑V9.8选股</button>
-      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在拉取老王量化最新明暗盘与分时曲线...')">🔄 刷新明暗盘</button>
+      <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在拉取老王量化 L2 明暗盘与腾讯资金...')">🔄 刷新明暗盘</button>
       <button class="btn btn-primary" onclick="openAddModal()">➕ 加股(名/码)</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
       <button class="btn btn-gray" onclick="refreshLiveQuotes(true)">⚡ 秒刷现价</button>
@@ -124,9 +124,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <th>实时现价</th>
             <th>实时涨幅</th>
             <th>换手 / 均线</th>
-            <th>明盘(万)</th>
-            <th>暗盘(万) / 近30分</th>
-            <th>总资金 / 占流通</th>
+            <th class="col-lw">老王明盘(万)</th>
+            <th class="col-lw">老王暗盘 / 30分</th>
+            <th class="col-lw">老王总资 / 占流</th>
+            <th class="col-tx">腾讯参考(万)</th>
             <th>D活跃度</th>
             <th>实战研判信号</th>
             <th>防守 / 压力位</th>
@@ -137,7 +138,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      现价/涨幅/换手每 15 秒前端直连自动刷新；明暗盘来自老王量化 L2 统计与分时曲线（含占流通市值比与近 30 分钟暗盘斜率）；自动选股保留约 5 个交易日，手动/截图股永不自动删。
+      【老王L2列】直连老王量化精准明暗盘（未命中显示“-”，绝不冒充）；【腾讯参考列】上行为腾讯主力净额、下行为中小单估算，便于双源交叉验证。现价每15秒自动跳动。
     </div>
   </div>
 
@@ -145,7 +146,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="modal-bg" id="screenModal">
     <div class="modal">
       <h3>🎯 手动运行 V9.8 选股并自动入池</h3>
-      <p>选出后自动去重加入关注池，并立即抓取最新精准明暗盘（全程约 1 分 20 秒，完成后本页自动刷新）：</p>
+      <p>选出后自动加入关注池，并立即抓取老王量化明暗盘与腾讯资金（全程约 1 分 20 秒，完成后本页自动刷新）：</p>
       <label class="chk-row"><input type="checkbox" id="chk3Act" checked> 条件一：命中3个关键词进攻（5~6灯）</label>
       <label class="chk-row"><input type="checkbox" id="chk2Act" checked> 条件二：命中2个关键词进攻（5~6灯）</label>
       <label class="chk-row"><input type="checkbox" id="chk3Di" checked> 条件三：命中3个关键词潜伏（3底同日）</label>
@@ -249,11 +250,11 @@ function getPrefix(code) {
   if (code.startsWith("0") || code.startsWith("3")) return "sz";
   return "bj";
 }
-function fmtNum(val) {
+function fmtNum(val, dec=1) {
   if (val === null || val === undefined || isNaN(val)) return "-";
   const n = Number(val);
   const cls = n > 0 ? "up" : (n < 0 ? "down" : "");
-  return `<span class="${cls}">${n >= 0 ? "+" : ""}${n.toFixed(1)}</span>`;
+  return `<span class="${cls}">${n >= 0 ? "+" : ""}${n.toFixed(dec)}</span>`;
 }
 function fmtPct(val) {
   if (val === null || val === undefined || isNaN(val)) return "";
@@ -264,7 +265,7 @@ function fmtPct(val) {
 function renderTable() {
   const expBanner = document.getElementById("expiredBanner");
   if (STATE.ossec_expired) {
-    expBanner.innerHTML = `🚨 <b>老王量化登录凭证已过期</b>（${esc(STATE.ossec_err || "鉴权失效")}），当前明暗盘已临时切回估算兜底。请用带开发者工具的浏览器重新登录 stock.ossec.cn/tools 复制新 Token，更新到 GitHub 仓库 Secrets → <b>OSSEC_TOKEN</b> 后再点「刷新明暗盘」。`;
+    expBanner.innerHTML = `🚨 <b>老王量化登录凭证已过期</b>（${esc(STATE.ossec_err || "鉴权失效")}）。老王 L2 列已置空，当前研判暂参考腾讯估算。请重新登录 stock.ossec.cn/tools 复制新 Token，更新到 GitHub Secrets → <b>OSSEC_TOKEN</b> 后点「刷新明暗盘」。`;
     expBanner.className = "alert-expired show";
   } else {
     expBanner.className = "alert-expired";
@@ -273,7 +274,7 @@ function renderTable() {
   const rows = STATE.rows || [];
   let resCnt = 0, hidCnt = 0, warnCnt = 0;
   const htmlList = rows.map(r => {
-    const sig = r.signal || "🔍均衡博弈";
+    const sig = r.signal || "🔍分歧博弈";
     let rowCls = "row-normal";
     if (sig.includes("共振") || sig.includes("涌动")) { rowCls = "row-green"; resCnt++; }
     else if (sig.includes("暗吸")) { rowCls = "row-yellow"; hidCnt++; }
@@ -292,15 +293,25 @@ function renderTable() {
       ? `防 ${Number(r.def_price).toFixed(2)}<span class="sub">压 ${Number(r.res_price).toFixed(2)}</span>`
       : "-";
 
-    const m30 = r.gray_30m;
-    let m30Tag = `<span class="${String(r.fund_src || "").includes("精准") ? "src-l2" : "src-est"}">${esc(r.fund_src || "")}</span>`;
-    if (m30 !== null && m30 !== undefined && !isNaN(m30)) {
-      const mCls = m30 > 0 ? "up" : (m30 < 0 ? "down" : "");
-      m30Tag = `<span class="sub">30分 <span class="${mCls}">${m30 >= 0 ? "+" : ""}${Number(m30).toFixed(0)}万</span></span>`;
-    }
+    const lwPlainCell = r.lw_mingpan != null
+      ? `${fmtNum(r.lw_mingpan, 1)}<span class="sub">${fmtPct(r.lw_plain_mv_pct)}</span>`
+      : `<span class="sub">-</span>`;
 
-    const mvPctTag = (r.total_mv_pct !== null && r.total_mv_pct !== undefined)
-      ? `<span class="sub">占流 ${fmtPct(r.total_mv_pct)}</span>` : "";
+    let lwGraySub = "";
+    if (r.gray_30m != null && !isNaN(r.gray_30m)) {
+      const m = Number(r.gray_30m);
+      const mCls = m > 0 ? "up" : (m < 0 ? "down" : "");
+      lwGraySub = `<span class="sub">30分 <span class="${mCls}">${m >= 0 ? "+" : ""}${m.toFixed(0)}</span></span>`;
+    }
+    const lwGrayCell = r.lw_anpan != null ? `${fmtNum(r.lw_anpan, 1)}${lwGraySub}` : `<span class="sub">-</span>`;
+
+    const lwTotCell = r.lw_total != null
+      ? `${fmtNum(r.lw_total, 1)}<span class="sub">占流 ${fmtPct(r.lw_total_mv_pct)}</span>`
+      : `<span class="sub">-</span>`;
+
+    const txCell = (r.tx_main != null || r.tx_small != null)
+      ? `主 ${fmtNum(r.tx_main, 1)}<span class="sub">小 ${fmtNum(r.tx_small, 1)}</span>`
+      : `-`;
 
     const vwapTxt = r.vwap_tag ? `<span class="sub">${esc(r.vwap_tag)}</span>` : "";
     const sigTip = r.signal_tip ? `<span class="sub">${esc(r.signal_tip)}</span>` : "";
@@ -311,9 +322,10 @@ function renderTable() {
       <td>${Number(r.price || 0).toFixed(2)}</td>
       <td class="${chgCls}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</td>
       <td>${Number(r.hsl || 0).toFixed(1)}%${vwapTxt}</td>
-      <td>${fmtNum(r.mingpan)}<span class="sub">${fmtPct(r.plain_mv_pct)}</span></td>
-      <td>${fmtNum(r.anpan)}${m30Tag}</td>
-      <td>${fmtNum(r.total)}${mvPctTag}</td>
+      <td>${lwPlainCell}</td>
+      <td>${lwGrayCell}</td>
+      <td>${lwTotCell}</td>
+      <td>${txCell}</td>
       <td>${r.d_active == null ? "-" : r.d_active}</td>
       <td><span class="badge">${esc(sig)}</span>${sigTip}</td>
       <td>${defRes}</td>
@@ -321,13 +333,13 @@ function renderTable() {
     </tr>`;
   });
 
-  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : '<tr><td colspan="12">当前股票池为空，点击上方「🎯 跑V9.8选股」「➕ 加股」或「📷 截图识股」</td></tr>';
+  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : '<tr><td colspan="13">当前股票池为空，点击上方「🎯 跑V9.8选股」「➕ 加股」或「📷 截图识股」</td></tr>';
   document.getElementById("cntTotal").textContent = rows.length;
   document.getElementById("cntRes").textContent = resCnt;
   document.getElementById("cntHid").textContent = hidCnt;
   document.getElementById("cntWarn").textContent = warnCnt;
   document.getElementById("metaLine").textContent =
-    `明暗盘：${STATE.update_time || "--"}（${STATE.fund_status || ""}） ｜ 现价刷新：${LAST_LIVE_TIME}`;
+    `资金更新：${STATE.update_time || "--"}（${STATE.fund_status || ""}） ｜ 现价刷新：${LAST_LIVE_TIME}`;
 }
 
 function refreshLiveQuotes(manual) {
@@ -485,7 +497,7 @@ async function submitRunScreener() {
   };
   if (Object.values(inputs).every(v => v === "false")) return alert("请至少勾选 1 个选股条件");
   closeModal("screenModal");
-  await triggerCloudWatch("screen_and_watch", "正在全市场跑 V9.8 选股并抓取老王量化明暗盘（约 80 秒）...", inputs);
+  await triggerCloudWatch("screen_and_watch", "正在全市场跑 V9.8 选股并抓取双源资金（约 80 秒）...", inputs);
 }
 
 function resolveStockBySmartbox(keyword) {
@@ -556,7 +568,7 @@ async function submitAddStocks() {
     if (addCnt > 0) {
       await ghPutFile("stock_pool.json", utf8ToB64(JSON.stringify(pool, null, 2)), `网页新增股票 ${addCnt} 只`, sha);
       const failTip = failed.length ? `（未识别：${failed.join("、")}）` : "";
-      await triggerCloudWatch("watch_only", `已加入 ${addCnt} 只新股${failTip}，正在后台拉取老王量化明暗盘...`);
+      await triggerCloudWatch("watch_only", `已加入 ${addCnt} 只新股${failTip}，正在后台拉取老王明暗盘与腾讯资金...`);
     } else {
       showStatus("所选股票已在监控池中，无需重复添加。", false);
     }
@@ -615,7 +627,7 @@ async function handleOcrFile(ev) {
   try {
     const b64 = await compressImageToB64(file);
     await ghPutFile(`ocr_inbox/img_${Date.now()}.jpg`, b64, "上传截图进行OCR识股");
-    await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识别股票名称/代码并抓取明暗盘（约 45 秒）...");
+    await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识别股票并抓取双源资金（约 45 秒）...");
   } catch (e) {
     showStatus("❌ 截图上传失败：" + e.message, true);
   }
@@ -705,7 +717,7 @@ def fetch_qt_batch(symbols):
         turnover_wan = safe_float(parts[37])
         amt = turnover_wan * 10000.0
         hsl = safe_float(parts[38])
-        float_mv = safe_float(parts[44])  # 流通市值（亿元）
+        float_mv = safe_float(parts[44])
         ts = parts[30] if len(parts) > 30 else ""
         date_str = f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}" if len(ts) >= 8 and ts[:8].isdigit() else ""
         chg = ((price - prev_c) / prev_c * 100.0) if prev_c > 0 else 0.0
@@ -809,7 +821,7 @@ def fetch_kline_qq(symbol, days=30):
 
 
 def fetch_ossec_fund(code: str):
-    """拉取老王量化精准明暗盘 + 全天逐分钟曲线（计算近30分钟斜率与日内高点回撤抛压）"""
+    """拉取老王量化精准明暗盘 + 全天逐分钟曲线"""
     if not OSSEC_TOKEN:
         return None, False, "未配置OSSEC_TOKEN"
 
@@ -844,17 +856,15 @@ def fetch_ossec_fund(code: str):
         expired = any(k in msg.lower() for k in ("login", "token", "auth", "vip", "登录", "过期", "失效", "权限")) or ret_code in (401, 403, -1)
         return None, expired, f"code={ret_code} {msg}"
     if is_vip == 0:
-        return None, True, "接口返回 is_vip=0（登录态失效）"
+        return None, True, "接口返回 is_vip=0（登录态失效或需补Cookie）"
 
-    # 解析分时曲线（单位已是万元）：算近 30 分钟暗盘/明盘增减、暗盘峰值回撤
     gray_30m = None
     plain_30m = None
     gray_drawdown = 0.0
     line = data.get("gray_money_line")
     if isinstance(line, list) and len(line) >= 2:
         last_pt = line[-1]
-        prev_idx = max(0, len(line) - 31)
-        prev_pt = line[prev_idx]
+        prev_pt = line[max(0, len(line) - 31)]
         gray_30m = round(safe_float(last_pt.get("gray_money")) - safe_float(prev_pt.get("gray_money")), 2)
         plain_30m = round(safe_float(last_pt.get("plain_money")) - safe_float(prev_pt.get("plain_money")), 2)
         peaks = [safe_float(pt.get("gray_money")) for pt in line]
@@ -874,7 +884,7 @@ def fetch_ossec_fund(code: str):
             "gray_30m": gray_30m,
             "plain_30m": plain_30m,
             "gray_drawdown": gray_drawdown,
-            "source": "精准L2",
+            "source": "老王L2",
         }, False, "OK"
 
     if isinstance(line, list) and line:
@@ -888,13 +898,14 @@ def fetch_ossec_fund(code: str):
             "gray_30m": gray_30m,
             "plain_30m": plain_30m,
             "gray_drawdown": gray_drawdown,
-            "source": "精准分时",
+            "source": "老王分时",
         }, False, "OK(分时)"
 
     return None, False, "返回数据缺少明暗盘字段"
 
 
-def calc_fallback_fund(rt, ff_info, pk_info):
+def calc_tx_fund(rt, ff_info, pk_info):
+    """独立计算腾讯主力净流入与盘口中小单估算，供对照列始终展示"""
     turnover_wan = rt["turnover_wan"]
     mingpan = None
     anpan = 0.0
@@ -954,20 +965,15 @@ def calc_d_active(kline_df, rt, n=13):
     return round(float(d_val), 2)
 
 
-def detect_pro_signal(fund_info, d_active, rt):
-    """
-    实战级六维量化资金研判：
-    综合 占流通市值比 + 占成交额纯度 + 近30分暗盘斜率 + 暗盘峰值回撤 + 均线承接 + D活跃度
-    返回 (signal_label, signal_tip, metrics_dict)
-    """
-    if not fund_info:
+def detect_pro_signal(primary_fund, d_active, rt, is_l2: bool):
+    if not primary_fund:
         return "⚪数据缺失", "", {"plain_mv_pct": None, "total_mv_pct": None, "vwap_tag": ""}
 
-    mp = fund_info["mingpan"]
-    ap = fund_info["anpan"]
-    tot = fund_info["total"]
-    g30 = fund_info.get("gray_30m")
-    g_dd = fund_info.get("gray_drawdown", 0.0)
+    mp = primary_fund["mingpan"]
+    ap = primary_fund["anpan"]
+    tot = primary_fund["total"]
+    g30 = primary_fund.get("gray_30m")
+    g_dd = primary_fund.get("gray_drawdown", 0.0)
     d = d_active if d_active is not None else 0.0
 
     mv_wan = max(rt["float_mv_wan"], 1.0)
@@ -998,46 +1004,40 @@ def detect_pro_signal(fund_info, d_active, rt):
         "total_mv_pct": total_mv_pct,
         "vwap_tag": vwap_tag,
     }
+    src_sfx = "" if is_l2 else "·腾讯估算"
 
-    # 1. 明拉暗砸（最高优先级排雷：明盘做局，暗盘派发）
     if (mp > 0 and ap < 0 and (gray_mv_pct <= -0.15 or tot < 0 or g30_mv_pct <= -0.10)) or (
         chg >= 2.5 and mp > 0 and gray_mv_pct <= -0.22
     ):
-        return "⚠️明拉暗砸", "表面大单拉·暗中派发", metrics
+        return "⚠️明拉暗砸", f"表面大单拉·暗中派发{src_sfx}", metrics
 
-    # 2. 冲高抛压（高位兑现/长上影+暗盘回撤或30分转流出）
     if (pullback_pct >= 2.5 or upper_shd >= 0.42) and (
         (g30 is not None and g30_mv_pct <= -0.08) or dd_mv_pct >= 0.18 or tot < 0
     ):
-        return "📉冲高抛压", "借高兑现·上方压盘重", metrics
+        return "📉冲高抛压", f"借高兑现·上方压盘重{src_sfx}", metrics
 
-    # 3. 明暗强共振（主升）
     if mp > 0 and ap > 0 and (total_mv_pct >= 0.30 or total_amt_pct >= 8.0) and above_vwap and d >= 7.5:
         tip = "尾盘加速抢筹" if (g30 is not None and g30_mv_pct >= 0.08) else f"净入占额{total_amt_pct:+.0f}%"
-        return "🔥明暗强共振", tip, metrics
+        return "🔥明暗强共振", f"{tip}{src_sfx}", metrics
 
-    # 4. 暗盘涌动（隐蔽扫货加速）
     if ap > 0 and tot > 0 and gray_mv_pct >= 0.25 and above_vwap and (
         (g30 is not None and (g30_mv_pct >= 0.10 or (g30 > 0 and g30 >= ap * 0.35)))
         or gray_mv_pct >= 0.45
     ):
-        return "🚀暗盘涌动", "拆单持续扫货·势能强", metrics
+        return "🚀暗盘涌动", f"拆单持续扫货·势能强{src_sfx}", metrics
 
-    # 5. 明砸暗吸（洗盘建仓）
     if mp <= 0 and ap > 0 and (gray_mv_pct >= 0.18 or tot > 0) and chg >= -3.5:
         tip = "承接有力·疑似洗盘" if above_vwap else "低位暗接·等翻红"
-        return "🟡明砸暗吸", tip, metrics
+        return "🟡明砸暗吸", f"{tip}{src_sfx}", metrics
 
-    # 6. 资金溃散（明暗双逃）
     if mp < 0 and ap < 0 and (total_mv_pct <= -0.25 or ((not above_vwap) and total_amt_pct <= -6.0)):
-        return "❌资金溃散", "明暗双逃·果断规避", metrics
+        return "❌资金溃散", f"明暗双逃·果断规避{src_sfx}", metrics
 
-    # 7. 常规温和状态（告别笼统“观察中”）
     if tot > 0 and ap > 0:
-        return "🔍温和净入", f"占流通{total_mv_pct:+.2f}%", metrics
+        return "🔍温和净入", f"占流{total_mv_pct:+.2f}%{src_sfx}", metrics
     if tot < 0 and ap < 0:
-        return "🔍温和净出", f"占流通{total_mv_pct:+.2f}%", metrics
-    return "🔍分歧博弈", f"占流通{total_mv_pct:+.2f}%", metrics
+        return "🔍温和净出", f"占流{total_mv_pct:+.2f}%{src_sfx}", metrics
+    return "🔍分歧博弈", f"占流{total_mv_pct:+.2f}%{src_sfx}", metrics
 
 
 def signal_rank(sig: str) -> int:
@@ -1071,7 +1071,7 @@ def render_outputs(state_obj):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已输出实战看板 {HTML_OUT} 与数据 {DATA_OUT}", flush=True)
+    print(f"✅ 已输出双源看板 {HTML_OUT} 与数据 {DATA_OUT}", flush=True)
 
 
 def send_dingtalk(title: str, md_text: str):
@@ -1103,7 +1103,7 @@ def main():
         return
 
     symbols = [f"{get_market_prefix(item['code'])}{item['code']}" for item in pool]
-    print(f"开始拉取 {len(symbols)} 只股票行情与老王量化精准明暗盘...", flush=True)
+    print(f"开始拉取 {len(symbols)} 只股票行情、老王L2明暗盘与腾讯资金...", flush=True)
     qt_map = fetch_qt_batch(symbols)
     ff_map = fetch_ff_batch(symbols)
     pk_map = fetch_pk_batch(symbols)
@@ -1126,25 +1126,25 @@ def main():
             continue
 
         d_val = calc_d_active(kline_map.get(sym), rt)
-        fund = None
+        tx_fund = calc_tx_fund(rt, ff_map.get(sym), pk_map.get(sym))
+        lw_fund = None
 
         if OSSEC_TOKEN and not ossec_expired:
-            fund, expired, reason = fetch_ossec_fund(code)
-            if fund:
+            lw_fund, expired, reason = fetch_ossec_fund(code)
+            if lw_fund:
                 ossec_ok_cnt += 1
                 if idx == 0:
-                    print(f"[老王量化首条验证成功] {code}: 明={fund['mingpan']}万 暗={fund['anpan']}万 30分={fund['gray_30m']}万", flush=True)
+                    print(f"[老王L2首条命中] {code}: 明={lw_fund['mingpan']}万 暗={lw_fund['anpan']}万 30分={lw_fund['gray_30m']}万", flush=True)
             else:
-                print(f"[老王量化未命中] {code}: {reason}", flush=True)
+                print(f"[老王L2未命中] {code}: {reason}", flush=True)
                 if expired:
                     ossec_expired = True
                     ossec_err_reason = reason
             time.sleep(1.0)
 
-        if not fund:
-            fund = calc_fallback_fund(rt, ff_map.get(sym), pk_map.get(sym))
+        primary = lw_fund if lw_fund else tx_fund
+        sig, sig_tip, metrics = detect_pro_signal(primary, d_val, rt, is_l2=bool(lw_fund))
 
-        sig, sig_tip, metrics = detect_pro_signal(fund, d_val, rt)
         rows.append({
             "code": code,
             "name": rt["name"] or item.get("name", code),
@@ -1158,30 +1158,34 @@ def main():
             "price": rt["price"],
             "change_pct": rt["change_pct"],
             "hsl": rt["hsl"],
-            "mingpan": fund["mingpan"] if fund else None,
-            "anpan": fund["anpan"] if fund else None,
-            "total": fund["total"] if fund else None,
-            "gray_30m": fund.get("gray_30m") if fund else None,
-            "plain_mv_pct": metrics["plain_mv_pct"],
-            "total_mv_pct": metrics["total_mv_pct"],
+            "lw_mingpan": lw_fund["mingpan"] if lw_fund else None,
+            "lw_anpan": lw_fund["anpan"] if lw_fund else None,
+            "lw_total": lw_fund["total"] if lw_fund else None,
+            "gray_30m": lw_fund.get("gray_30m") if lw_fund else None,
+            "lw_plain_mv_pct": metrics["plain_mv_pct"] if lw_fund else None,
+            "lw_total_mv_pct": metrics["total_mv_pct"] if lw_fund else None,
+            "tx_main": tx_fund["mingpan"] if tx_fund else None,
+            "tx_small": tx_fund["anpan"] if tx_fund else None,
+            "sort_mv_pct": metrics["total_mv_pct"],
             "vwap_tag": metrics["vwap_tag"],
-            "fund_src": fund["source"] if fund else "缺失",
             "d_active": d_val,
             "signal": sig,
             "signal_tip": sig_tip,
         })
 
     rows.sort(
-        key=lambda r: (signal_rank(r["signal"]), r["total_mv_pct"] if r["total_mv_pct"] is not None else -999.0),
+        key=lambda r: (signal_rank(r["signal"]), r["sort_mv_pct"] if r["sort_mv_pct"] is not None else -999.0),
         reverse=True,
     )
 
     if ossec_ok_cnt > 0:
-        fund_status = f"老王L2命中 {ossec_ok_cnt}/{len(rows)}"
+        fund_status = f"老王L2命中 {ossec_ok_cnt}/{len(rows)} + 腾讯对照"
     elif ossec_expired:
-        fund_status = "⚠️凭证失效(已兜底)"
+        fund_status = "⚠️老王凭证失效(暂看腾讯)"
+    elif not OSSEC_TOKEN:
+        fund_status = "未配OSSEC_TOKEN(仅腾讯)"
     else:
-        fund_status = "腾讯估算兜底"
+        fund_status = "老王未命中(仅腾讯)"
 
     render_outputs({
         "update_time": now_str,
@@ -1194,8 +1198,8 @@ def main():
 
     key_alerts = [r for r in rows if any(k in r["signal"] for k in ["🔥", "🚀", "🟡", "⚠️", "📉"])]
     lines = [
-        f"### 📋 D-WatchList 实战盯盘看板",
-        f"> 时间：{now_str} | 监控 {len(rows)} 只 | 数据源：**{fund_status}**",
+        f"### 📋 D-WatchList 双源实战盯盘",
+        f"> 时间：{now_str} | 监控 {len(rows)} 只 | 状态：**{fund_status}**",
     ]
 
     if ocr_info:
@@ -1205,30 +1209,32 @@ def main():
     if ossec_expired:
         lines.append(
             f"🚨 **【老王量化登录凭证过期提醒】**  \n"
-            f"原因：`{ossec_err_reason}`（本次已自动切回腾讯估算兜底）。  \n"
-            f"请用带开发者工具的浏览器重新登录 `stock.ossec.cn/tools`，复制最新 `token` 更新到 GitHub `Secrets -> OSSEC_TOKEN`。"
+            f"原因：`{ossec_err_reason}`。请重新登录 `stock.ossec.cn/tools` 获取最新 `token` 更新到 GitHub `Secrets -> OSSEC_TOKEN`。"
         )
 
     show_list = key_alerts[:10] if key_alerts else rows[:10]
-    lines.append("#### 🔔 实战资金异动" if key_alerts else "#### 🔍 监控池资金体检（前 10 只）")
+    lines.append("#### 🔔 实战资金异动" if key_alerts else "#### 🔍 监控池双源体检（前 10 只）")
 
     for r in show_list:
-        mp = f"{r['mingpan']:+.1f}万" if r["mingpan"] is not None else "-"
-        ap = f"{r['anpan']:+.1f}万" if r["anpan"] is not None else "-"
-        m30 = f" (30分{r['gray_30m']:+.0f}万)" if r["gray_30m"] is not None else ""
-        mv_s = f"占流{r['total_mv_pct']:+.2f}%" if r["total_mv_pct"] is not None else ""
         tag_s = f" [{r['v98_tag']}]" if r["v98_tag"] else ""
+        if r["lw_mingpan"] is not None:
+            m30 = f" (30分{r['gray_30m']:+.0f}万)" if r["gray_30m"] is not None else ""
+            lw_s = f"老王L2：明 `{r['lw_mingpan']:+.1f}万` / 暗 `{r['lw_anpan']:+.1f}万`{m30}"
+        else:
+            lw_s = "老王L2：`-`"
+        tx_s = f"腾讯：主 `{r['tx_main']:+.1f}万` / 小 `{r['tx_small']:+.1f}万`" if r["tx_main"] is not None else "腾讯：`-`"
         lines.append(
             f"- **{r['name']}({r['code']})**{tag_s} **{r['signal']}**（{r['signal_tip']}）  \n"
-            f"  现价 `{r['price']}`({r['change_pct']:+.2f}%·{r['vwap_tag']}) | D值 `{r['d_active']}` | `{mv_s}`  \n"
-            f"  明盘 `{mp}` | 暗盘 `{ap}`{m30}"
+            f"  现价 `{r['price']}`({r['change_pct']:+.2f}%·{r['vwap_tag']}) | D值 `{r['d_active']}`  \n"
+            f"  {lw_s}  \n"
+            f"  {tx_s}"
         )
 
     pages_url = get_pages_url()
     if pages_url:
-        lines.append(f"🌐 **[点此打开手机实时盯盘看板]({pages_url})**")
+        lines.append(f"🌐 **[点此打开手机实时双源看板]({pages_url})**")
 
-    send_dingtalk("D-WatchList 实战盯盘看板", "\n\n".join(lines))
+    send_dingtalk("D-WatchList 双源实战盯盘", "\n\n".join(lines))
 
 
 if __name__ == "__main__":
