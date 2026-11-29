@@ -10,6 +10,8 @@ import pandas as pd
 import requests
 
 ACTIVE_KEYS = ("启", "突", "攻", "推", "吸")
+V98_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
+V98_BUY_CODES = {20, 21, 22, 23, 24, 25, 33, 34, 36}
 
 SESSION = requests.Session()
 SESSION.headers.update({
@@ -17,7 +19,6 @@ SESSION.headers.update({
     "Referer": "https://quote.eastmoney.com/",
 })
 
-# 东财熔断保护（海外云节点偶发限流时自动切腾讯兜底，不拖慢速度）
 _EM_LOCK = threading.Lock()
 _EM_FAILS = 0
 _EM_DISABLED = False
@@ -36,6 +37,16 @@ def to_float(val, default=0.0):
         if val in ("", None, "-"):
             return default
         f = float(val)
+        return default if (math.isnan(f) or math.isinf(f)) else f
+    except Exception:
+        return default
+
+
+def safe_val(v, default=0.0):
+    try:
+        if v is None:
+            return default
+        f = float(v)
         return default if (math.isnan(f) or math.isinf(f)) else f
     except Exception:
         return default
@@ -97,7 +108,7 @@ def symbol_to_secid(symbol):
 
 
 def gen_mainboard_symbols():
-    """仅生成沪深主板 60xxxx / 00xxxx 股票代码（严格剔除创业板/科创板/北交所）"""
+    """仅生成沪深主板 60xxxx / 00xxxx 代码（严格剔除创业板/科创板/北交所）"""
     syms = []
     for r in [(600000, 602000), (603000, 604000), (605000, 606000)]:
         syms.extend(f"sh{i:06d}" for i in range(r[0], r[1]))
@@ -172,7 +183,6 @@ def fetch_qt_batch(symbols):
 
 
 def fetch_em_industry_maps():
-    """拉取东方财富行业板块目录 + 主板个股所属行业映射（用于 1:1 还原 HY_INDEXC）"""
     board_name_to_bk = {}
     stock_to_hy = {}
     try:
@@ -215,7 +225,6 @@ def fetch_em_industry_maps():
 
 
 def fetch_em_kline(secid, limit=280, fqt=1):
-    """东方财富历史日K：自带每日真实成交额(amount)和真实历史换手率(turn_hist)"""
     global _EM_FAILS, _EM_DISABLED
     if _EM_DISABLED:
         return pd.DataFrame()
@@ -394,7 +403,6 @@ def tdx_filter(cond, n):
 
 
 def calc_chip_metrics(O, H, L, C, V, cap, turn_hist=None, lookback=250, bins=120):
-    """优先使用每日真实历史换手率（消除除权失真）计算 250 日三角衰减筹码分布"""
     n = len(C)
     start = max(0, n - lookback)
     lo = float(np.min(L[start:])) - 0.01
@@ -497,7 +505,12 @@ def build_index_map(sh_quote):
     return idx_map, last_info
 
 
-# ==================== V9.8 一主三副 1:1 唯一核心大脑 ====================
+def _any_win(arr, idx, days=3):
+    st = max(0, idx - days + 1)
+    return bool(np.any(arr[st:idx + 1]))
+
+
+# ==================== V9.8 一主三副 1:1 唯一核心大脑 + 三赛道严选 ====================
 
 def analyze_stock_v98(
     q,
@@ -595,7 +608,6 @@ def analyze_stock_v98(
     liq06 = zt | (est_amt >= 60000000.0)
     low_price_mine = C < 2.2
 
-    # 大盘 + 所属行业板块（HY_INDEXC 1:1 还原）
     idx_valid = np.array([idx_map.get(d, (False, False, False, 0.0, np.nan))[0] for d in dates], dtype=bool)
     mkt_freeze = np.array([idx_map.get(d, (False, False, False, 0.0, np.nan))[1] for d in dates], dtype=bool)
     mkt_diverge = np.array([idx_map.get(d, (False, False, False, 0.0, np.nan))[2] for d in dates], dtype=bool)
@@ -743,11 +755,6 @@ def analyze_stock_v98(
     l5 = diff >= dea
     l6 = k1 >= d1
     lights = l1.astype(int) + l2.astype(int) + l3.astype(int) + l4.astype(int) + l5.astype(int) + l6.astype(int)
-
-    need_active = pick_3_active or pick_2_active
-    need_di = pick_3_di or pick_2_di
-    if (not force_detail) and (not need_di) and lights[-1] < 5:
-        return None
 
     # ================= 全套风控排雷防线（1:1 还原） =================
     brk = normal_mb & (cross(bbi, C) | ((ref_c1 >= ref(bbi, 1)) & (ref_c1 >= today_def) & (C < today_def)))
@@ -956,7 +963,7 @@ def analyze_stock_v98(
     zj_blue = (zj_flow < 0.0) & (zj_flow <= ref(zj_flow, 1))
     zj_good_zt = zt & (gain60 < 45.0) & (count_cond(zt, 5) <= 2) & (real_turn >= 2.0) & (real_turn <= 15.0) & (zj_flow > 0.0) & (scr <= 26.0)
 
-    # ================= 图 4：RS 结构风控雷达 V9.8（含真实行业 RS板/超板） =================
+    # ================= 图 4：RS 结构风控雷达 V9.8 =================
     pan_ratio = np.where(idx_valid & (idx_c > 0), C / np.maximum(idx_c, 0.001) * 1000.0, 1.0)
     hy_ratio = np.where(hy_valid & (hy_c > 0), C / np.maximum(hy_c, 0.001) * 1000.0, pan_ratio)
     rs_pan = (pan_ratio / np.maximum(np.nan_to_num(ma(pan_ratio, 20), nan=1.0), 0.001) - 1.0) * 100.0
@@ -1057,7 +1064,6 @@ def analyze_stock_v98(
         & (C < np.nan_to_num(valuewhen(rs_qi, L), nan=0.0) * 0.995)
     )
 
-    # 雷达下半区 7 个风控柱（1:1 互斥）
     r_po = tdx_filter(brk, 2)
     r_zha = tdx_filter((nuke | bad_bomb) & (~r_po), 2)
     r_lei = tdx_filter(mine_all & (~r_po) & (~r_zha), 2)
@@ -1066,84 +1072,7 @@ def analyze_stock_v98(
     r_ya = tdx_filter((touch_sell | good_bomb) & (~r_po) & (~r_zha) & (~r_lei) & (~r_luo) & (~r_yin), 2)
     r_che = tdx_filter(rs_che_raw & (~rs_xi) & (~r_po) & (~r_zha) & (~r_lei) & (~r_luo) & (~r_yin) & (~r_ya), 3)
 
-    # ================= 选股路由判定（同源 1:1 零漂移） =================
-    pool = None
-    hit_cnt = 0
-    pure_mz = False
-    hit_word = ""
-    hit_charts = []
-
-    if need_active and lights[-1] >= 5:
-        off_veto = bool(
-            brk[-1] or nuke[-1] or touch_fail[-1] or mine_all[-1] or bleed[-1] or touch_sell[-1]
-            or m_luo[-1] or m_che[-1] or zj_luo[-1] or zj_po[-1] or zj_che[-1] or zj_blue[-1]
-            or rs_luo_raw[-1] or (rs_che_raw[-1] and not (m_xi[-1] or zj_xi[-1] or rs_xi[-1]))
-            or ((not zt[-1]) and (H[-1] >= up_rail[-1] * 1.02))
-        )
-        if not off_veto:
-            c1_m = {"启": m_qi[-1], "突": m_tu[-1], "攻": m_gong[-1], "推": m_tui[-1], "吸": m_xi[-1]}
-            c2_m = {"启": zj_qi[-1], "突": zj_tu[-1], "攻": zj_gong[-1], "推": zj_tui[-1], "吸": zj_xi[-1]}
-            c4_m = {"启": rs_qi[-1], "突": rs_tu[-1], "攻": rs_gong[-1], "推": rs_tui[-1], "吸": rs_xi[-1]}
-            matches = []
-            for k in ACTIVE_KEYS:
-                cs = []
-                if c1_m[k]:
-                    cs.append("主图")
-                if c2_m[k]:
-                    cs.append("资金")
-                if c4_m[k]:
-                    cs.append("RS雷达")
-                if len(cs) < 2:
-                    continue
-                if k == "吸":
-                    if upper_shd[-1] >= 0.45:
-                        continue
-                else:
-                    if (not zt[-1]) and upper_shd[-1] >= 0.35:
-                        continue
-                    if net_flow[-1] < 0.05:
-                        continue
-                pmz = (len(cs) == 3) or ("RS雷达" not in cs) or bool(hy_valid[-1])
-                if len(cs) == 2 and ("RS雷达" in cs) and (not hy_valid[-1]):
-                    if k == "吸":
-                        if rs_pan5[-1] < 2.5 or alpha_day[-1] < 0.5:
-                            continue
-                    else:
-                        if alpha_day[-1] < 1.8 or rs_pan5[-1] < 3.0 or net_flow[-1] < 0.15:
-                            continue
-                matches.append((len(cs), int(pmz), k, cs, pmz))
-            if matches:
-                matches.sort(key=lambda x: (x[0], x[1]), reverse=True)
-                hc, _, hw, cs, pmz = matches[0]
-                if (hc == 3 and pick_3_active) or (hc == 2 and pick_2_active):
-                    pool, hit_cnt, hit_word, hit_charts, pure_mz = "ACTIVE", hc, hw, cs, pmz
-
-    if pool is None and need_di:
-        di_veto = bool(
-            brk[-1] or nuke[-1] or touch_fail[-1] or mine_all[-1] or zj_blue[-1]
-            or ((not zt[-1]) and est_amt[-1] < 40000000.0)
-            or ((not zt[-1]) and upper_shd[-1] >= 0.45)
-        )
-        if not di_veto:
-            dcs = []
-            if m_di[-1]:
-                dcs.append("主图")
-            if zj_di[-1]:
-                dcs.append("资金")
-            if rs_di[-1]:
-                dcs.append("RS雷达")
-            dcnt = len(dcs)
-            if (dcnt == 3 and pick_3_di) or (dcnt == 2 and pick_2_di):
-                pmz = (dcnt == 3) or ("RS雷达" not in dcs) or bool(hy_valid[-1])
-                if not (dcnt == 2 and ("RS雷达" in dcs) and (not hy_valid[-1]) and (alpha_day[-1] < 1.0 or net_flow[-1] < 0.10)):
-                    pool, hit_cnt, hit_word, hit_charts, pure_mz = "DI", dcnt, "底", dcs, pmz
-
-    if (pool is None) and (not force_detail):
-        return None
-    if pool is None:
-        pool = "DIAG"
-
-    # ================= 1:1 完整还原 36 状态码、价位、仓位与四图大白话 =================
+    # ================= 先算 36 状态码与价位 =================
     i = n - 1
     trend_ok = bool(
         normal_mb[i] and l1[i] and l2[i] and liq10[i] and (not low_price_mine[i])
@@ -1180,22 +1109,11 @@ def analyze_stock_v98(
     prev_plan = bool(rs_tu[i - 1] or rs_gong[i - 1] or rs_tui[i - 1] or rs_xi[i - 1] or rs_qi[i - 1]) if i > 0 else False
 
     def_code = (
-        1 if brk[i] else
-        2 if nuke[i] else
-        3 if bad_bomb[i] else
-        4 if ho_brk[i] else
-        5 if fake_bo[i] else
-        6 if mine_core[i] else
-        7 if stag3[i] else
-        8 if bleed[i] else
-        9 if good_bomb[i] else
-        36 if good_zt[i] else
-        10 if zt[i] else
-        11 if touch_sell[i] else
-        12 if (near_res and not rs_qi[i]) else
-        13 if (rs_che_raw[i] and not rs_xi[i]) else
-        14 if (alert_raw[i] and not rs_tu[i]) else
-        0
+        1 if brk[i] else 2 if nuke[i] else 3 if bad_bomb[i] else 4 if ho_brk[i] else
+        5 if fake_bo[i] else 6 if mine_core[i] else 7 if stag3[i] else 8 if bleed[i] else
+        9 if good_bomb[i] else 36 if good_zt[i] else 10 if zt[i] else 11 if touch_sell[i] else
+        12 if (near_res and not rs_qi[i]) else 13 if (rs_che_raw[i] and not rs_xi[i]) else
+        14 if (alert_raw[i] and not rs_tu[i]) else 0
     )
     disc_code = (
         15 if ((low_price_mine[i] and has_draft) or liq_short) else
@@ -1207,24 +1125,12 @@ def analyze_stock_v98(
         0
     )
     off_code = (
-        21 if eff_bo else
-        33 if rs_tu[i] else
-        22 if rs_gong[i] else
-        23 if rs_tui[i] else
-        24 if (rs_xi[i] and intraday_obs) else
-        25 if rs_xi[i] else
-        34 if rs_qi[i] else
-        0
+        21 if eff_bo else 33 if rs_tu[i] else 22 if rs_gong[i] else 23 if rs_tui[i] else
+        24 if (rs_xi[i] and intraday_obs) else 25 if rs_xi[i] else 34 if rs_qi[i] else 0
     )
     norm_code = (
-        35 if rs_di[i] else
-        26 if not l2[i] else
-        27 if not l1[i] else
-        28 if big_press[i] else
-        29 if momentum_over[i] else
-        30 if (squeeze[i] and l1[i] and l2[i]) else
-        31 if trend_ok else
-        32
+        35 if rs_di[i] else 26 if not l2[i] else 27 if not l1[i] else 28 if big_press[i] else
+        29 if momentum_over[i] else 30 if (squeeze[i] and l1[i] and l2[i]) else 31 if trend_ok else 32
     )
     status_code = 0 if not normal_mb[i] else (
         def_code if def_code > 0 else (
@@ -1234,6 +1140,246 @@ def analyze_stock_v98(
         )
     )
 
+    # ================= 第一道闸：全套保守严选（0红线 + 三赛道分灯 + 3日阶梯共振） =================
+    rr_now = safe_val(rr[i], 0.0)
+    win_now = safe_val(winner[i], 50.0)
+    scr_now = safe_val(scr[i], 30.0)
+    pct_now = safe_val(pct[i], 0.0)
+    turn_now = safe_val(real_turn[i] if zt[i] else turn[i], 0.0)
+    amt_now = safe_val(est_amt[i], 0.0)
+    ahy_now = safe_val(alpha_hy[i], 0.0)
+    aday_now = safe_val(alpha_day[i], 0.0)
+    ushd_now = safe_val(upper_shd[i], 0.0)
+    nf_now = safe_val(net_flow[i], 0.0)
+    ln = int(lights[i])
+
+    # 通用一票否决红线
+    veto_reasons = []
+    if not normal_mb[i] or low_price_mine[i]:
+        veto_reasons.append("非主板/低价股")
+    if (
+        brk[i] or nuke[i] or touch_fail[i] or mine_all[i] or bleed[i] or touch_sell[i]
+        or high_win_dump[i] or m_luo[i] or m_che[i] or zj_luo[i] or zj_po[i] or zj_che[i]
+        or zj_blue[i] or rs_luo_raw[i] or (status_code in V98_RISK_CODES)
+    ):
+        veto_reasons.append("触发结构风控/排雷柱")
+    if not vwap_hold[i]:
+        veto_reasons.append("跌破分时均价线")
+    if (not good_zt[i]) and (pct_now >= 7.5):
+        veto_reasons.append("当日涨幅过高禁追")
+    if (not good_zt[i]) and (win_now >= 90.0):
+        veto_reasons.append("获利盘过高(>=90%)")
+    if rr_now < 0.95:
+        veto_reasons.append(f"盈亏比不足({rr_now:.2f})")
+
+    strict_tech_pass = False
+    track = ""
+    pool = None
+    hit_cnt = 0
+    pure_mz = False
+    hit_word = ""
+    hit_charts = []
+    resonance_desc = ""
+    reject_reason = veto_reasons[0] if veto_reasons else ""
+
+    if not veto_reasons:
+        # 1) 赛道三：右侧进攻（突 / 攻 / 推 / 优质强板）
+        t3_c1 = bool(m_tu[i] or m_gong[i] or m_tui[i] or good_zt[i])
+        t3_c2 = bool(zj_tu[i] or zj_gong[i] or zj_tui[i] or zj_good_zt[i])
+        t3_c4 = bool(rs_tu[i] or rs_gong[i] or rs_tui[i] or good_zt[i])
+        t3_today_any = t3_c1 or t3_c2 or t3_c4
+
+        if t3_today_any and (pick_3_active or pick_2_active):
+            # 同日多图或 3 日阶梯共振（近 3 天 >=2 张图亮启/突/攻/推）
+            r3_c1 = _any_win(m_tu | m_gong | m_tui | m_qi | good_zt, i, 3)
+            r3_c2 = _any_win(zj_tu | zj_gong | zj_tui | zj_qi | zj_good_zt, i, 3)
+            r3_c4 = _any_win(rs_tu | rs_gong | rs_tui | rs_qi | good_zt, i, 3)
+            t3_charts = []
+            if r3_c1:
+                t3_charts.append("主图")
+            if r3_c2:
+                t3_charts.append("资金")
+            if r3_c4:
+                t3_charts.append("RS雷达")
+
+            same_day_cnt = int(t3_c1) + int(t3_c2) + int(t3_c4)
+            t3_cnt = max(same_day_cnt, len(t3_charts))
+            t3_word = "板" if good_zt[i] else ("突" if (m_tu[i] or zj_tu[i] or rs_tu[i]) else ("攻" if (m_gong[i] or zj_gong[i] or rs_gong[i]) else "推"))
+
+            t3_fails = []
+            if mkt_freeze[i] or sys_crash[i]:
+                t3_fails.append("大盘冰点/急跌禁右侧")
+            if ln < 5:
+                t3_fails.append(f"右侧需5~6灯(现{ln}灯)")
+            if (hy_valid[i] and ahy_now < 0.0) or ((not hy_valid[i]) and aday_now < 1.0):
+                t3_fails.append("跑输板块/大盘")
+            if rr_now < 1.2:
+                t3_fails.append(f"右侧盈亏比<1.2({rr_now:.2f})")
+            if scr_now > 25.0:
+                t3_fails.append(f"筹码偏散({scr_now:.1f})")
+            if (not good_zt[i]) and win_now > 85.0:
+                t3_fails.append(f"获利盘偏高({win_now:.0f}%)")
+            if (not good_zt[i]) and (turn_now < 2.0 or turn_now > 14.0):
+                t3_fails.append(f"换手不健康({turn_now:.1f}%)")
+            if (not zt[i]) and (ushd_now >= 0.35 or nf_now < 0.05):
+                t3_fails.append("上影/盘口承接弱")
+            if status_code not in {20, 21, 22, 23, 33, 36}:
+                t3_fails.append(f"雷达状态未达买点(码{status_code})")
+            if t3_cnt < 2:
+                t3_fails.append("仅单图孤立信号")
+            if not ((t3_cnt >= 3 and pick_3_active) or (t3_cnt == 2 and pick_2_active)):
+                t3_fails.append("未勾选对应共振档位")
+
+            if not t3_fails:
+                strict_tech_pass = True
+                track = "右侧进攻"
+                pool = "ACTIVE"
+                hit_cnt = t3_cnt
+                hit_word = t3_word
+                hit_charts = t3_charts
+                pure_mz = (t3_cnt >= 3) or bool(hy_valid[i])
+                resonance_desc = "同日多图" if same_day_cnt >= 2 else "3日阶梯共振"
+            elif not reject_reason:
+                reject_reason = t3_fails[0]
+
+        # 2) 赛道二：趋势回踩（吸，豁免3灯缩量与6灯KDJ）
+        t2_c1, t2_c2, t2_c4 = bool(m_xi[i]), bool(zj_xi[i]), bool(rs_xi[i])
+        if (not strict_tech_pass) and (t2_c1 or t2_c2 or t2_c4) and (pick_3_active or pick_2_active):
+            r2_c1 = t2_c1 or _any_win(m_tu | m_gong | m_tui | m_qi, i - 1, 2) if i > 0 else t2_c1
+            r2_c2 = t2_c2 or _any_win(zj_tu | zj_gong | zj_tui | zj_qi, i - 1, 2) if i > 0 else t2_c2
+            r2_c4 = t2_c4 or _any_win(rs_tu | rs_gong | rs_tui | rs_qi, i - 1, 2) if i > 0 else t2_c4
+            t2_charts = []
+            if r2_c1:
+                t2_charts.append("主图")
+            if r2_c2:
+                t2_charts.append("资金")
+            if r2_c4:
+                t2_charts.append("RS雷达")
+
+            same_day_cnt = int(t2_c1) + int(t2_c2) + int(t2_c4)
+            t2_cnt = max(same_day_cnt, len(t2_charts))
+
+            t2_fails = []
+            if mkt_freeze[i] or sys_crash[i]:
+                t2_fails.append("大盘冰点/急跌暂缓低吸")
+            if not (l1[i] and l2[i] and l4[i]):
+                t2_fails.append("回踩缺1/2/4必亮灯")
+            if rr_now < 1.0:
+                t2_fails.append(f"回踩盈亏比<1.0({rr_now:.2f})")
+            if scr_now > 26.0:
+                t2_fails.append(f"筹码偏散({scr_now:.1f})")
+            if win_now > 85.0:
+                t2_fails.append(f"获利盘偏高({win_now:.0f}%)")
+            if ushd_now >= 0.40:
+                t2_fails.append("上影过长抛压重")
+            if t2_cnt < 2:
+                t2_fails.append("仅单图回踩无前序配合")
+            if not ((t2_cnt >= 3 and pick_3_active) or (t2_cnt == 2 and pick_2_active)):
+                t2_fails.append("未勾选对应共振档位")
+
+            if not t2_fails:
+                strict_tech_pass = True
+                track = "趋势回踩"
+                pool = "ACTIVE"
+                hit_cnt = t2_cnt
+                hit_word = "吸"
+                hit_charts = t2_charts
+                pure_mz = (t2_cnt >= 3) or bool(hy_valid[i])
+                resonance_desc = "同日回踩" if same_day_cnt >= 2 else "突破后缩量接力"
+            elif not reject_reason:
+                reject_reason = t2_fails[0]
+
+        # 3) 赛道一 A：底部首启（启，豁免1灯60线与3灯1亿）
+        t1q_c1, t1q_c2, t1q_c4 = bool(m_qi[i]), bool(zj_qi[i]), bool(rs_qi[i])
+        if (not strict_tech_pass) and (t1q_c1 or t1q_c2 or t1q_c4) and (pick_3_active or pick_2_active):
+            r1_c1 = t1q_c1 or (_any_win(m_di, i - 1, 2) if i > 0 else False)
+            r1_c2 = t1q_c2 or (_any_win(zj_di, i - 1, 2) if i > 0 else False)
+            r1_c4 = t1q_c4 or (_any_win(rs_di, i - 1, 2) if i > 0 else False)
+            t1_charts = []
+            if r1_c1:
+                t1_charts.append("主图")
+            if r1_c2:
+                t1_charts.append("资金")
+            if r1_c4:
+                t1_charts.append("RS雷达")
+
+            same_day_cnt = int(t1q_c1) + int(t1q_c2) + int(t1q_c4)
+            t1_cnt = max(same_day_cnt, len(t1_charts))
+
+            t1_fails = []
+            if not (l4[i] and (l5[i] or l6[i])):
+                t1_fails.append("底部启需4灯+5/6灯亮")
+            if win_now > 45.0:
+                t1_fails.append(f"非真低位(获利{win_now:.0f}%>45%)")
+            if (not zt[i]) and amt_now < 60000000.0:
+                t1_fails.append("成交额不足6000万")
+            if ushd_now >= 0.35 or nf_now < 0.05:
+                t1_fails.append("盘口承接不够扎实")
+            if t1_cnt < 2:
+                t1_fails.append("仅单图启动无底部共振")
+            if not ((t1_cnt >= 3 and pick_3_active) or (t1_cnt == 2 and pick_2_active)):
+                t1_fails.append("未勾选对应共振档位")
+
+            if not t1_fails:
+                strict_tech_pass = True
+                track = "底部首启"
+                pool = "ACTIVE"
+                hit_cnt = t1_cnt
+                hit_word = "启"
+                hit_charts = t1_charts
+                pure_mz = (t1_cnt >= 3) or bool(hy_valid[i])
+                resonance_desc = "同日首启" if same_day_cnt >= 2 else "底→启阶梯启动"
+            elif not reject_reason:
+                reject_reason = t1_fails[0]
+
+        # 4) 赛道一 B：底部暗吸（底，严格要求同日2~3图同底，受底开关控制）
+        t1d_c1, t1d_c2, t1d_c4 = bool(m_di[i]), bool(zj_di[i]), bool(rs_di[i])
+        if (not strict_tech_pass) and (t1d_c1 or t1d_c2 or t1d_c4) and (pick_3_di or pick_2_di):
+            d_charts = []
+            if t1d_c1:
+                d_charts.append("主图")
+            if t1d_c2:
+                d_charts.append("资金")
+            if t1d_c4:
+                d_charts.append("RS雷达")
+            d_cnt = len(d_charts)
+
+            td_fails = []
+            if d_cnt < 2:
+                td_fails.append("仅单图见底")
+            if not (l4[i] and (l5[i] or l6[i])):
+                td_fails.append("底部需4灯+5/6灯止跌")
+            if win_now > 35.0:
+                td_fails.append(f"获利盘>35%({win_now:.0f}%)")
+            if (not zt[i]) and amt_now < 40000000.0:
+                td_fails.append("成交额不足4000万")
+            if ushd_now >= 0.40:
+                td_fails.append("上影线过长")
+            if not ((d_cnt >= 3 and pick_3_di) or (d_cnt == 2 and pick_2_di)):
+                td_fails.append("未勾选对应底部档位")
+
+            if not td_fails:
+                strict_tech_pass = True
+                track = "底部反转"
+                pool = "DI"
+                hit_cnt = d_cnt
+                hit_word = "底"
+                hit_charts = d_charts
+                pure_mz = (d_cnt >= 3) or bool(hy_valid[i])
+                resonance_desc = "同日多图筑底"
+            elif not reject_reason:
+                reject_reason = td_fails[0]
+
+        if (not strict_tech_pass) and (not reject_reason):
+            reject_reason = "未触发三赛道共振买点"
+
+    # 选股模式：未 100% 通过第一道严选闸的，直接淘汰不返回
+    if (not strict_tech_pass) and (not force_detail):
+        return None
+    if pool is None:
+        pool = "DIAG"
+
+    # ================= 仓位与价位计算 =================
     env_k = (
         (0.7 if rs_qi[i] else 0.0) if (mkt_freeze[i] or sys_crash[i]) else (
             0.85 if (mkt_diverge[i] and rs_pan[i] > 0 and rs_hy[i] >= 0) else (
@@ -1245,26 +1391,30 @@ def analyze_stock_v98(
         30.0 if (rs_gong[i] or eff_bo) else (
             25.0 if (rs_tu[i] or rs_xi[i]) else (
                 20.0 if rs_tui[i] else (
-                    15.0 if (rs_qi[i] or status_code == 36) else 0.0
+                    15.0 if (rs_qi[i] or status_code == 36 or track in ("底部首启", "趋势回踩")) else (
+                        10.0 if track == "底部反转" else 0.0
+                    )
                 )
             )
         )
     )
-    rr_k = 1.1 if rr[i] >= 2.0 else (0.75 if rr[i] < 1.2 else 1.0)
-    raw_pos = min(base_pos * env_k * rr_k, 1.5 / max(stop_dist[i], 0.1) * 100.0) * (
+    rr_k = 1.1 if rr_now >= 2.0 else (0.75 if rr_now < 1.2 else 1.0)
+    raw_pos = min(base_pos * env_k * rr_k, 1.5 / max(safe_val(stop_dist[i], 4.0), 0.1) * 100.0) * (
         0.5 if status_code == 24 else (0.7 if status_code == 21 else 1.0)
     )
-    if status_code not in (20, 21, 22, 23, 24, 25, 33, 34, 36) or base_pos == 0:
+    if (not strict_tech_pass) and (status_code not in V98_BUY_CODES or base_pos == 0):
         pos_pct = 0
     else:
-        pos_pct = int(min(max(int(raw_pos // 5) * 5, 10 if status_code == 36 else 0), 30))
+        floor_pos = 10 if (strict_tech_pass or status_code == 36) else 0
+        cap_pos = 25 if track == "右侧进攻" else (20 if track == "趋势回踩" else (15 if track == "底部首启" else 10))
+        pos_pct = int(min(max(int(raw_pos // 5) * 5, floor_pos), cap_pos))
 
     struct_sell = min(today_res[i], up_rail[i]) if up_rail[i] > C[i] * 1.015 else today_res[i]
     price_xi = (
         (min(C[i], max(today_def[i], min(ma5[i], vwap[i]))) if is_live_intraday else min(C[i], max(tom_def[i], ma5[i])))
-        if (trend_ok or rs_right[i]) else 0.0
+        if (trend_ok or rs_right[i] or strict_tech_pass) else 0.0
     )
-    price_bo = (today_res[i] if is_live_intraday else tom_res[i]) if (trend_ok or rs_right[i]) else 0.0
+    price_bo = (today_res[i] if is_live_intraday else tom_res[i]) if (trend_ok or rs_right[i] or strict_tech_pass) else 0.0
     if zt[i]:
         price_sell = zt_price[i]
     elif C[i] < vwap[i]:
@@ -1274,9 +1424,9 @@ def analyze_stock_v98(
         price_sell = min(zt_price[i], max(today_res[i] + atr_y[i] * 1.2, cand_hi))
     else:
         price_sell = min(zt_price[i], struct_sell)
-    price_stop = L[i] if status_code == 34 else (today_def_final[i] if is_live_intraday else tom_def[i])
+    price_stop = L[i] if (status_code == 34 or track in ("底部首启", "底部反转")) else (today_def_final[i] if is_live_intraday else tom_def[i])
 
-    # 图 1 主图指令
+    # 图 1~4 大白话指令
     c1_risk = bool(
         (brk[i] or nuke[i] or touch_fail[i] or mine_all[i] or bleed[i] or touch_sell[i]
          or reduce[i] or high_win_dump[i] or m_luo[i] or m_che[i])
@@ -1311,7 +1461,6 @@ def analyze_stock_v98(
     else:
         c1_cmd = "指令:【空仓观望】弱势区"
 
-    # 图 2 真量资顶/底大白话
     z_state = (
         "红柱加速流入｜" if (zj_flow[i] >= 0 and zj_flow[i] >= zj_flow[i - 1]) else (
             "黄柱流入减速｜" if zj_flow[i] >= 0 else (
@@ -1319,10 +1468,10 @@ def analyze_stock_v98(
             )
         )
     )
-    s_state = "筹码高度锁仓" if scr[i] <= 15 else ("筹码较集中" if scr[i] <= 24 else "筹码较分散")
+    s_state = "筹码高度锁仓" if scr_now <= 15 else ("筹码较集中" if scr_now <= 24 else "筹码较分散")
     e_state = (
-        "(轻筹易拉)" if (elasticity[i] >= 0.65 and pct[i] >= 2.5) else (
-            "(高换对倒)" if (turn[i] >= 18 and net_flow[i] < 0.15) else ""
+        "(轻筹易拉)" if (elasticity[i] >= 0.65 and pct_now >= 2.5) else (
+            "(高换对倒)" if (turn_now >= 18 and nf_now < 0.15) else ""
         )
     )
     c2_top = z_state + s_state + e_state
@@ -1355,7 +1504,7 @@ def analyze_stock_v98(
         c2_bot = "资金结论:【底】低位暗吸现底背离,先盯盘等【启】"
     elif zj_top_div[i] or zj_high_dump[i]:
         c2_bot = "资金结论:获利盘松动/暗中出货,别追高防砸盘"
-    elif zj_flow[i] >= 0 and zj_flow[i] >= zj_flow[i - 1] and net_flow[i] >= 0:
+    elif zj_flow[i] >= 0 and zj_flow[i] >= zj_flow[i - 1] and nf_now >= 0:
         c2_bot = "资金结论:主力持续净流入,资金面健康持股为主"
     elif zj_flow[i] >= 0 and zj_flow[i] >= zj_flow[i - 1]:
         c2_bot = "资金结论:虽处红柱但今日盘口分歧,切勿盲目追"
@@ -1366,13 +1515,11 @@ def analyze_stock_v98(
     else:
         c2_bot = "资金结论:蓝柱持续净流出,弱势抽血期管住手"
 
-    # 图 3 六灯顶/底大白话
     l3_txt = "3量能亮" if l3[i] else ("3量能缩" if vol_shrink[i] else ("3量能热" if vol_hot[i] else "3量能冷"))
     c3_top = (
         f"{'1大势亮' if l1[i] else '1大势灭'} {'2多空亮' if l2[i] else '2多空灭'} {l3_txt} "
         f"{'4承接亮' if l4[i] else '4承接灭'} {'5动能亮' if l5[i] else '5动能灭'} {'6拐点亮' if l6[i] else '6拐点灭'}"
     )
-    ln = int(lights[i])
     prev_ln = int(lights[i - 1]) if i > 0 else 0
     if not normal_mb[i]:
         c3_suffix = "非沪深主板/次新股不适用"
@@ -1383,14 +1530,13 @@ def analyze_stock_v98(
     elif ln == 5:
         c3_suffix = "五灯达标偏强!配合同字共振可做"
     elif ln == 4:
-        c3_suffix = "四灯震荡分化!未达5灯选股门槛先观察"
+        c3_suffix = "四灯震荡分化!底部/回踩看专属灯豁免"
     elif ln == 3:
-        c3_suffix = "三灯多空胶着!持仓控仓空仓观望"
+        c3_suffix = "三灯多空胶着!仅底部反转看4+5/6灯"
     else:
         c3_suffix = "两灯及以下弱势区!坚决管住手"
     c3_bot = f"{ln}亮{6 - ln}灭｜{c3_suffix}"
 
-    # 图 4 雷达 36 状态码顶/底大白话
     loss_tag = "[亏查F10]" if q.get("is_loss") else ""
     s_jun = f"{vwap[i]:.2f}"
     s_xi = f"{price_xi:.2f}"
@@ -1439,13 +1585,13 @@ def analyze_stock_v98(
         29: f"今天不追｜触上轨/离5线远!冲{s_pao}卖半破{s_fang}清",
         30: f"波动率挤压蓄势｜盯放量过{s_tu}跟｜破{s_fang}清",
         31: (
-            f"跑输板块属跟风｜勿追高!持仓守{s_fang}防分歧" if alpha_hy[i] < 0 else
+            f"跑输板块属跟风｜勿追高!持仓守{s_fang}防分歧" if ahy_now < 0 else
             f"趋势健康·勿追｜踩{s_xi}吸或过{s_tu}跟｜破{s_fang}清"
         ),
         32: f"今天不买｜{weak_reason},持仓破{s_fang}清",
         33: f"今天能买(挤压突{pos_pct}%)｜{s_jun}上买{loss_tag}｜抛{s_pao}",
         34: f"今天可试(独立启{pos_pct}%)｜超额反转{loss_tag}｜破今低{s_low}撤",
-        35: "今日观察(RS底)｜先于大盘/板块止跌,先盯盘等【启】",
+        35: "今日观察(RS底)｜先于大盘/板块止跌,结合老王暗吸轻试",
         36: f"强板可排({pos_pct}%)｜低位健康封板可排/回封跟,破均撤",
     }
     bot_map = {
@@ -1481,17 +1627,16 @@ def analyze_stock_v98(
         29: f"明日[分歧震荡]:不追高!持仓冲{s_pao}分批卖,空仓等踩5线",
         30: f"明日[变盘在即]:弹簧已压紧!放量破{s_mya}直接跟,破{s_mfang}弃",
         31: (
-            f"明日[防补跌]:今日跑输板块,明看分歧能否抗跌,破{s_mfang}清" if alpha_hy[i] < 0 else
+            f"明日[防补跌]:今日跑输板块,明看分歧能否抗跌,破{s_mfang}清" if ahy_now < 0 else
             f"明日[待确认]:放量站稳{tom_res_name}{s_mya}可跟,持仓破{s_mfang}清"
         ),
         32: f"明日[待确认]:多看少动!明过{s_mya}转强,破{s_mfang}清",
         33: f"明日[领涨延续]:平~+2%买{pos_pct}%｜高开>3.5%不追｜破{s_mfang}弃",
         34: f"明日[独立反转]:不破{s_low}且强于板块轻试{pos_pct}%｜破{s_low}必撤",
-        35: "明日[底部观察]:加入自选盯盘!放量出【启】再考虑轻试",
+        35: f"明日[底部反转]:守今低{s_low}试错，放量出【启】再加仓",
         36: f"明日[强板接力]:平~+3%承接强可轻追｜高开>6%不追｜防{s_mfang}",
     }
 
-    # 打包最近 75 个交易日四联图完整绘图序列
     w = min(75, n)
     st = n - w
     c1_marks, c2_marks, c4_pos_bars, c4_neg_bars = [], [], [], []
@@ -1501,14 +1646,10 @@ def analyze_stock_v98(
     for k in range(st, n):
         idx_k = k - st
         for flag, lbl, col, pos in [
-            (m_tu[k], "突", "#0088ff", "low"),
-            (m_gong[k], "攻", "#ff3b30", "low"),
-            (m_tui[k], "推", "#00e5ff", "low"),
-            (m_xi[k], "吸", "#ffd60a", "low"),
-            (m_qi[k], "启", "#ff2df7", "low"),
-            (m_di[k], "底", "#ffd60a", "low"),
-            (m_luo[k], "落", "#ff4dff", "high"),
-            (m_che[k], "撤", "#00d966", "high"),
+            (m_tu[k], "突", "#0088ff", "low"), (m_gong[k], "攻", "#ff3b30", "low"),
+            (m_tui[k], "推", "#00e5ff", "low"), (m_xi[k], "吸", "#ffd60a", "low"),
+            (m_qi[k], "启", "#ff2df7", "low"), (m_di[k], "底", "#ffd60a", "low"),
+            (m_luo[k], "落", "#ff4dff", "high"), (m_che[k], "撤", "#00d966", "high"),
             (m_po[k], "破", "#00b34d", "high"),
         ]:
             if flag:
@@ -1520,14 +1661,10 @@ def analyze_stock_v98(
         c2_bars.append({"value": clean_num(zf, 1), "itemStyle": {"color": zcol}})
 
         for flag, lbl, col, side in [
-            (zj_tu[k], "突", "#0088ff", 1),
-            (zj_gong[k], "攻", "#ff3b30", 1),
-            (zj_tui[k], "推", "#00e5ff", 1),
-            (zj_xi[k], "吸", "#ffd60a", 1),
-            (zj_qi[k], "启", "#ff2df7", 1),
-            (zj_luo[k], "落", "#ff4dff", 1),
-            (zj_po[k], "破", "#00d966", -1),
-            (zj_che[k], "撤", "#00aa44", -1),
+            (zj_tu[k], "突", "#0088ff", 1), (zj_gong[k], "攻", "#ff3b30", 1),
+            (zj_tui[k], "推", "#00e5ff", 1), (zj_xi[k], "吸", "#ffd60a", 1),
+            (zj_qi[k], "启", "#ff2df7", 1), (zj_luo[k], "落", "#ff4dff", 1),
+            (zj_po[k], "破", "#00d966", -1), (zj_che[k], "撤", "#00aa44", -1),
             (zj_di[k], "底", "#ffd60a", -1),
         ]:
             if flag:
@@ -1536,12 +1673,9 @@ def analyze_stock_v98(
 
         l3c = "#ff3b30" if l3[k] else ("#00e5ff" if vol_shrink[k] else ("#ffd60a" if vol_hot[k] else "#555555"))
         row_cols = [
-            "#ff3b30" if l1[k] else "#00a844",
-            "#ff3b30" if l2[k] else "#00a844",
-            l3c,
-            "#ff3b30" if l4[k] else "#00a844",
-            "#ff3b30" if l5[k] else "#00a844",
-            "#ff3b30" if l6[k] else "#00a844",
+            "#ff3b30" if l1[k] else "#00a844", "#ff3b30" if l2[k] else "#00a844",
+            l3c, "#ff3b30" if l4[k] else "#00a844",
+            "#ff3b30" if l5[k] else "#00a844", "#ff3b30" if l6[k] else "#00a844",
         ]
         for r_i in range(6):
             l_rows[r_i].append(row_cols[r_i])
@@ -1599,13 +1733,17 @@ def analyze_stock_v98(
         "squeeze": [1 if squeeze[k] else 0 for k in range(st, n)],
     }
 
-    is_qi = hit_word == "启"
+    is_low_stop = track in ("底部首启", "底部反转")
     v98_tag = (
-        f"{hit_cnt}图同[{hit_word}]｜{ln}灯" if pool in ("ACTIVE", "DI") else f"{ln}灯｜码{status_code}"
+        f"{track}·{hit_cnt}图[{hit_word}]｜{ln}灯" if strict_tech_pass else f"未过严选｜{ln}灯·码{status_code}"
     )
 
     return {
         "pool": pool,
+        "strict_tech_pass": strict_tech_pass,
+        "track": track,
+        "resonance_desc": resonance_desc,
+        "reject_reason": reject_reason,
         "v98_tag": v98_tag,
         "data_src": data_src,
         "hy_name": hy_name or "大盘基准",
@@ -1617,18 +1755,19 @@ def analyze_stock_v98(
         "hit_word": hit_word,
         "hit_charts": "+".join(hit_charts) if hit_charts else "单票全检",
         "lights": ln,
-        "scr": clean_num(scr[i], 1),
-        "rr": clean_num(rr[i], 2),
+        "scr": clean_num(scr_now, 1),
+        "rr": clean_num(rr_now, 2),
         "code": q["code"],
         "name": q["name"],
         "mv": clean_num(q["float_mv"], 0),
         "close": clean_num(C[i], 2),
-        "pct": clean_num(pct[i], 2),
-        "turn": clean_num(real_turn[i] if zt[i] else turn[i], 1),
-        "winner": clean_num(winner[i], 1),
-        "amt_yi": clean_num(est_amt[i] / 1e8, 2),
-        "alpha": clean_num(alpha_day[i], 2),
-        "alpha_hy": clean_num(alpha_hy[i], 2),
+        "pct": clean_num(pct_now, 2),
+        "turn": clean_num(turn_now, 1),
+        "winner": clean_num(win_now, 1),
+        "amt_wan": clean_num(amt_now / 10000.0, 1),
+        "amt_yi": clean_num(amt_now / 1e8, 2),
+        "alpha": clean_num(aday_now, 2),
+        "alpha_hy": clean_num(ahy_now, 2),
         "vwap_tag": "均线上" if vwap_hold[i] else "均线下",
         "status_code": status_code,
         "pos_pct": pos_pct,
@@ -1636,8 +1775,8 @@ def analyze_stock_v98(
         "price_bo": clean_num(price_bo, 2),
         "price_sell": clean_num(price_sell, 2),
         "price_stop": clean_num(price_stop, 2),
-        "tom_def": clean_num(L[i] if is_qi else tom_def[i], 2),
-        "def_label": "撤位(今低)" if is_qi else "明防",
+        "tom_def": clean_num(L[i] if is_low_stop else tom_def[i], 2),
+        "def_label": "撤位(今低)" if is_low_stop else "明防",
         "tom_res": clean_num(tom_res[i], 2),
         "c1_cmd": c1_cmd,
         "c2_top": c2_top,
@@ -1651,7 +1790,7 @@ def analyze_stock_v98(
 
 
 def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_flags=None, mv_min=15.0, mv_max=300.0):
-    """使用唯一 V9.8 大脑扫描全沪深主板（与看盘 100% 同源零漂移）"""
+    """全主板严选扫描：只输出 100% 通过第一道技术全检的实操候选股"""
     if pick_flags is None:
         pick_flags = (
             env_flag("PICK_3_ACTIVE", True),
@@ -1674,7 +1813,7 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
     candidates = []
     need_di = p3d or p2d
     min_amt_pre = 35000000.0 if need_di else 55000000.0
-    min_pct_pre = -4.5 if need_di else -3.8
+    min_pct_pre = -4.0 if need_di else -3.5
 
     for q in quotes.values():
         nm = q["name"].upper()
@@ -1691,15 +1830,17 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
         is_zt_now = q["zt_price"] > 0 and q["close"] >= q["zt_price"] - 1e-4 and abs(q["close"] - q["high"]) < 1e-4
         if q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and not is_zt_now:
             continue
+        if (not is_zt_now) and pct_v >= 7.5:
+            continue
         est_amt = q["amount"] / ratio if is_live_intraday else q["amount"]
         if (not is_zt_now) and est_amt < min_amt_pre:
             continue
         est_turn = q["turnover"] / ratio if is_live_intraday else q["turnover"]
-        if (not is_zt_now) and q["turnover"] > 0 and est_turn >= 19.0:
+        if (not is_zt_now) and q["turnover"] > 0 and est_turn >= 18.0:
             continue
         candidates.append(q)
 
-    print(f"V9.8全真引擎扫主板 | 有效:{len(quotes)} | 进入精算:{len(candidates)}", flush=True)
+    print(f"V9.8严选引擎扫主板 | 有效:{len(quotes)} | 进入精算:{len(candidates)}", flush=True)
     active_list, di_list = [], []
     with ThreadPoolExecutor(max_workers=10) as ex:
         futs = [
@@ -1708,84 +1849,100 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
         ]
         for fut in as_completed(futs):
             res = fut.result()
-            if not res:
+            if not res or (not res.get("strict_tech_pass")):
                 continue
             if res["pool"] == "ACTIVE":
                 active_list.append(res)
             elif res["pool"] == "DI":
                 di_list.append(res)
 
+    track_order = {"右侧进攻": 4, "趋势回踩": 3, "底部首启": 2, "底部反转": 1}
     active_list.sort(
         key=lambda x: (
+            track_order.get(x["track"], 0),
             x["hit_cnt"],
             int(x["pure_mz"]),
             x["lights"],
-            2 if (not x["is_zt"]) else (1 if x["is_good_zt"] else 0),
-            int((x["scr"] or 99) <= 20.0),
             x["rr"] or 0,
         ),
         reverse=True,
     )
     di_list.sort(
-        key=lambda x: (x["hit_cnt"], int(x["pure_mz"]), int((x["scr"] or 99) <= 22.0), -(x["winner"] or 50)),
+        key=lambda x: (x["hit_cnt"], int(x["pure_mz"]), -(x["winner"] or 50)),
         reverse=True,
     )
     return active_list, di_list, {"scanned": len(quotes), "candidates": len(candidates)}
 
 
-# ==================== V9.8 四图 + 老王暗盘 联合买卖裁决 ====================
+# ==================== 第二道闸：V9.8 + 老王占成交额比例 严格终审 ====================
 
-V98_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
-V98_BUY_CODES = {20, 21, 22, 23, 24, 25, 33, 34, 36}
-
-
-def combine_v98_and_laowang(status_code, pool_type, pos_pct, lw_mp_wan, lw_ap_wan):
-    """结合 V9.8 四图状态码与老王实盘明暗盘，输出最终可执行大白话裁决"""
-    is_risk = status_code in V98_RISK_CODES
-    is_buy = status_code in V98_BUY_CODES
-    is_di = (status_code == 35) or (pool_type == "DI")
+def combine_v98_and_laowang(
+    strict_tech_pass,
+    track,
+    status_code,
+    pos_pct,
+    amt_wan,
+    lw_mp_wan,
+    lw_ap_wan,
+    reject_reason="",
+):
+    """
+    返回: (signal_label, signal_tip, final_pass_bool, pending_lw_bool, final_pos_pct)
+    只有 V9.8 全检通过 且 老王暗盘按成交额比例达标，final_pass_bool 才为 True。
+    """
     has_lw = (lw_mp_wan is not None) or (lw_ap_wan is not None)
+    amt_base = max(safe_val(amt_wan, 10000.0), 1000.0)
+    mp = safe_val(lw_mp_wan, 0.0) if lw_mp_wan is not None else 0.0
+    ap = safe_val(lw_ap_wan, 0.0) if lw_ap_wan is not None else 0.0
+    tot = mp + ap
+    tot_ratio = tot / amt_base * 100.0
+    ap_ratio = ap / amt_base * 100.0
 
+    # 第一道闸未通过：直接淘汰，绝不给买点
+    if not strict_tech_pass:
+        if status_code in V98_RISK_CODES:
+            return "❌ 风控破位·严禁买", reject_reason or "四图触发风控排雷", False, False, 0
+        if has_lw and mp > 0 and ap < 0 and (abs(ap) >= 150.0 or abs(ap_ratio) >= 1.2):
+            return "⚠️ 诱多排雷·禁追", "技术未过关且老王明拉暗砸", False, False, 0
+        return "⛔ 未过严选·已滤除", reject_reason or "未通过V9.8三赛道全检", False, False, 0
+
+    # 第一道闸已过，但还没抓老王数据：标为待终审（提示去老王3秒核验）
     if not has_lw:
-        if is_risk:
-            return "❌ V9.8风控离场", "四图触发排雷/破位，反抽减清"
-        if is_buy:
-            return f"🟢 V9.8可买({pos_pct}%)", "四图达标·点「去老王」核验暗盘"
-        if is_di:
-            return "🟡 V9.8底部潜伏", "低位止跌观察·等出【启】与暗吸"
-        return "🔍 V9.8观察待定", "结构未到买点·点「去老王」看资金"
+        return "⏳ 待老王暗盘终审", f"{track}技术全过·点「去老王」验真金", False, True, 0
 
-    mp = lw_mp_wan if lw_mp_wan is not None else 0.0
-    ap = lw_ap_wan if lw_ap_wan is not None else 0.0
-    lw_res = (mp > 0 and ap > 0)
-    lw_xi = (ap > 0 and mp <= 0)
-    lw_trap = (mp > 0 and ap < 0)
-    lw_out = (mp <= 0 and ap <= 0)
+    # 老王通用一票否决（明拉暗砸 / 暗盘大出）
+    if mp > 0 and ap < 0 and (abs(ap) >= 150.0 or abs(ap_ratio) >= 1.2):
+        return "⚠️ 终审否决·明拉暗砸", f"暗盘出{ap:.0f}万({ap_ratio:.1f}%)·防诱多", False, False, 0
+    if ap <= -200.0 and abs(ap_ratio) >= 1.5:
+        return "⚠️ 终审否决·暗盘出货", f"暗盘净出{ap:.0f}万({ap_ratio:.1f}%)", False, False, 0
 
-    if is_risk:
-        return "❌ 破位/风控离场", "四图已破位，老王短流不扛单"
-    if is_buy:
-        if lw_res:
-            return f"🔥 满血共振·买{pos_pct}%", "四图买点 + 老王明暗双入"
-        if lw_xi:
-            return f"✅ 暗吸共振·买{pos_pct}%", "四图买点 + 老王明砸暗吸"
-        if lw_trap:
-            return "⚠️ 诱多排雷·禁追", "四图好看但老王明拉暗砸，防套"
-        if lw_out:
-            return "⚠️ 资金背离·先看", "四图达标但老王双线净出，缓买"
-    if is_di:
-        if lw_xi or lw_res:
-            return "🟡 暗盘潜伏·盯启", "底部结构 + 老王资金承接，等【启】"
-        if lw_trap:
-            return "⚠️ 假底诱多·慎看", "老王明拉暗砸，防二次探底"
-        return "🔍 底部观察·等量", "老王尚未流入，先盯盘不动"
+    # 赛道三：右侧进攻（最严）
+    if track == "右侧进攻":
+        if mp > 0 and ap > 0 and tot >= 300.0 and tot_ratio >= 2.0:
+            fp = min(max(int(pos_pct or 20), 15), 25)
+            return f"🏆 S级·共振可买({fp}%)", f"明暗双入+{tot:.0f}万(占额{tot_ratio:.1f}%)", True, False, fp
+        if ap >= 250.0 and ap_ratio >= 2.0 and (mp >= 0 or ap >= abs(mp) * 0.55):
+            fp = min(max((int((pos_pct or 20) * 0.75) // 5) * 5, 10), 15)
+            return f"✅ A级·暗吸可买({fp}%)", f"强暗吸+{ap:.0f}万(占额{ap_ratio:.1f}%)", True, False, fp
+        return "⛔ 终审淘汰·老王力度不足", f"右侧需双入>=300万或强暗吸>=2%(现{tot_ratio:+.1f}%)", False, False, 0
 
-    if lw_xi:
-        return "🟡 暗吸潜伏·待结构", "老王明砸暗吸，等V9.8出买点"
-    if lw_res:
-        return "🚀 资金转强·待突破", "老王双线净入，等V9.8站稳过压"
-    if lw_trap:
-        return "⚠️ 明拉暗砸·防回落", "表面拉升暗盘出货，勿追高"
-    if lw_out:
-        return "❌ 弱势抽血·空仓", "四图无买点且老王双线净出"
-    return "🔍 观察待定", "多空分歧，按四图防守位应对"
+    # 赛道二：趋势回踩（严防真出货）
+    if track == "趋势回踩":
+        if ap >= 120.0 and ap_ratio >= 1.2 and (mp >= 0 or ap >= abs(mp) * 0.5):
+            fp = min(max(int(pos_pct or 15), 10), 20)
+            return f"✅ 缩量低吸买({fp}%)", f"暗盘承接+{ap:.0f}万(占额{ap_ratio:.1f}%)·挂低吸", True, False, fp
+        return "⛔ 终审淘汰·回踩缺暗盘承接", f"暗盘仅{ap:+.0f}万({ap_ratio:+.1f}%)未达1.2%", False, False, 0
+
+    # 赛道一：底部首启 / 底部反转
+    if track == "底部首启":
+        if ap >= 150.0 and ap_ratio >= 1.5 and (tot >= 200.0 or (mp < 0 and ap >= abs(mp) * 0.6)):
+            fp = min(max(int(pos_pct or 15), 10), 15)
+            return f"✅ 底部首启买({fp}%)", f"暗盘点火+{ap:.0f}万(占额{ap_ratio:.1f}%)·破今低撤", True, False, fp
+        return "⛔ 终审淘汰·首启缺暗盘点火", f"暗盘{ap:+.0f}万({ap_ratio:+.1f}%)未达1.5%", False, False, 0
+
+    if track == "底部反转":
+        if ap >= 150.0 and ap_ratio >= 1.5 and (mp >= 0 or ap >= abs(mp) * 0.6):
+            return "✅ 底部暗吸轻试(10%)", f"强暗吸+{ap:.0f}万(占额{ap_ratio:.1f}%)·破今低止损", True, False, 10
+        return "⛔ 终审淘汰·底部无真暗吸", f"暗盘{ap:+.0f}万({ap_ratio:+.1f}%)未达1.5%", False, False, 0
+
+    return "⛔ 未过终审·已滤除", "不符合实操买入条件", False, False, 0
