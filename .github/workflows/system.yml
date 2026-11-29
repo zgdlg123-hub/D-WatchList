@@ -1,94 +1,96 @@
-name: V9.8 手动选股 + 实战盯盘中心
+name: V9.8 四图选股与实战盯盘中心
 
 on:
+  schedule:
+    # 北京时间 14:25（UTC 06:25），周一至周五自动跑 V9.8 全真选股并更新四图看板
+    - cron: '25 6 * * 1-5'
   workflow_dispatch:
     inputs:
       run_mode:
-        description: '运行模式（选股+刷暗盘 / 仅刷明暗盘 / OCR识股+刷暗盘）'
+        description: '运行模式'
         required: true
-        default: 'screen_and_watch'
+        default: 'watch_only'
         type: choice
         options:
-          - screen_and_watch
           - watch_only
+          - screen_and_watch
           - ocr_and_watch
       pick_3_active:
-        description: '条件一：命中3个关键词进攻（5~6灯）'
+        description: '① 3图同字进攻（5~6灯）'
         required: false
         default: true
         type: boolean
       pick_2_active:
-        description: '条件二：命中2个关键词进攻（5~6灯）'
+        description: '② 2图同字进攻（5~6灯）'
         required: false
         default: true
         type: boolean
       pick_3_di:
-        description: '条件三：命中3个关键词潜伏（3底同日·免5灯）'
+        description: '③ 3图同底潜伏（免5灯）'
         required: false
         default: true
         type: boolean
       pick_2_di:
-        description: '条件四：命中2个关键词潜伏（2底同日·免5灯）'
+        description: '④ 2图同底潜伏（免5灯）'
         required: false
         default: true
+        type: boolean
+      clear_old_auto:
+        description: '选股前清空旧自动选股（保留手动自选）'
+        required: false
+        default: false
         type: boolean
 
 permissions:
   contents: write
 
-concurrency:
-  group: dwl-system-run
-  cancel-in-progress: false
-
 jobs:
   run-system:
     runs-on: ubuntu-latest
     steps:
-      - name: 拉取代码
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v4
 
-      - name: 配置 Python 环境
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: 安装基础依赖
-        run: pip install -q -r requirements.txt
+        run: pip install -q requests pandas numpy
 
-      - name: 1. 截图 OCR 识别导入股票
-        if: github.event.inputs.run_mode == 'ocr_and_watch'
+      - name: 截图 OCR 识股（仅 ocr_and_watch 模式运行）
+        if: ${{ github.event.inputs.run_mode == 'ocr_and_watch' }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libglib2.0-0
-          pip install -q rapidocr-onnxruntime pillow
-          python ocr_import.py
+          OCR_SCRIPT=$(ls *ocr*.py 2>/dev/null | head -n 1)
+          if [ -n "$OCR_SCRIPT" ]; then
+            pip install -q pillow rapidocr-onnxruntime || true
+            echo "运行 OCR 脚本: $OCR_SCRIPT"
+            python "$OCR_SCRIPT"
+          else
+            echo "未找到 OCR 脚本，跳过此步"
+          fi
 
-      - name: 2. 运行 V9.8 选股并自动入池
-        if: github.event.inputs.run_mode == 'screen_and_watch'
+      - name: 运行 V9.8 一主三副全真引擎与看板生成
         env:
           DING_WEBHOOK: ${{ secrets.DING_WEBHOOK }}
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          RUN_MODE: ${{ github.event.inputs.run_mode }}
           PICK_3_ACTIVE: ${{ github.event.inputs.pick_3_active }}
           PICK_2_ACTIVE: ${{ github.event.inputs.pick_2_active }}
           PICK_3_DI: ${{ github.event.inputs.pick_3_di }}
           PICK_2_DI: ${{ github.event.inputs.pick_2_di }}
-        run: python v72_screener.py
-
-      - name: 3. 拉取老王量化明暗盘并生成实战看板
-        env:
-          DING_WEBHOOK: ${{ secrets.DING_WEBHOOK }}
-          OSSEC_TOKEN: ${{ secrets.OSSEC_TOKEN }}
-          OSSEC_COOKIE: ${{ secrets.OSSEC_COOKIE }}
+          CLEAR_OLD_AUTO: ${{ github.event.inputs.clear_old_auto }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: python watch_dashboard.py
 
-      - name: 4. 自动保存股票池与网页数据（防冲突版）
+      - name: 提交更新后的股票池与手机四联图网页
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A stock_pool.json docs
-          git add -u
+          git add stock_pool.json docs/ ocr_inbox/ 2>/dev/null || git add stock_pool.json docs/
           if ! git diff --staged --quiet; then
-            git commit -m "更新股票池与实战盯盘看板"
-            git pull --no-rebase --no-edit -X ours origin main
+            git commit -m "Update V9.8 4-chart dashboard & stock pool"
+            git pull --rebase origin main || true
             git push origin main
           fi
