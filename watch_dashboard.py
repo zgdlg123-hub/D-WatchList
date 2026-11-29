@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+import re
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
@@ -92,10 +93,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="toolbar">
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 跑V9.8选股</button>
-      <button class="btn btn-teal" onclick="openImportModal()">📋 批量导入老王</button>
+      <button class="btn btn-teal" onclick="goFetchLaowang()">⚡ 一键去老王抓数据</button>
       <button class="btn btn-green" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在刷新行情与腾讯参考...')">🔄 刷新数据</button>
       <button class="btn btn-primary" onclick="openAddModal()">➕ 加股(名/码)</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
+      <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴老王</button>
       <button class="btn btn-gray" onclick="refreshLiveQuotes(true)">⚡ 秒刷现价</button>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
@@ -132,18 +134,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      在老王页面点「抓老王全池」书签后，回本页点「📋 批量导入老王」粘贴即可填入；现价每 15 秒自动跳动。
+      标准流程：① 点「🎯 跑V9.8选股」或「➕ 加股」→ ② 点「⚡ 一键去老王抓数据」自动抓完跳回并永久保存（刷新不丢）。
     </div>
   </div>
 
   <div class="modal-bg" id="importModal">
     <div class="modal">
-      <h3>📋 批量导入老王数据</h3>
-      <p>粘贴书签或控制台抓出来的多行内容（每行：<code>代码,明盘,暗盘</code>）：</p>
+      <h3>📋 手动粘贴老王数据（备用）</h3>
+      <p>如未自动跳回，可粘贴多行内容（每行：<code>代码,明盘,暗盘</code>）：</p>
       <textarea id="importText" rows="6" placeholder="粘贴多行 代码,明盘,暗盘 ..."></textarea>
       <div class="modal-actions">
         <button class="btn btn-gray" onclick="closeModal('importModal')">取消</button>
-        <button class="btn btn-teal" onclick="applyBatchImport()">一键填入表格</button>
+        <button class="btn btn-teal" onclick="applyBatchImport()">一键填入并保存</button>
       </div>
     </div>
   </div>
@@ -192,6 +194,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <script>
 const REPO = "__REPO_FULL_NAME__";
 const WORKFLOW_FILE = "system.yml";
+const LW_CACHE_KEY = "DWL_LW_CACHE_V1";
 let STATE = __INITIAL_DATA_JSON__;
 let AUTO_LIVE = true;
 let LIVE_TIMER = null;
@@ -249,9 +252,11 @@ function requirePat() {
   return true;
 }
 
-function openImportModal() {
-  document.getElementById("importText").value = "";
-  openModal("importModal");
+function getLwCache() {
+  try { return JSON.parse(localStorage.getItem(LW_CACHE_KEY) || "{}") || {}; } catch (_) { return {}; }
+}
+function saveLwCache(obj) {
+  try { localStorage.setItem(LW_CACHE_KEY, JSON.stringify(obj)); } catch (_) {}
 }
 
 function parseToWan(str) {
@@ -278,15 +283,83 @@ function fmtWanOrYi(valOrStr) {
   return `<span class="${cls}">${outTxt}</span>`;
 }
 
-function applyBatchImport() {
-  const raw = document.getElementById("importText").value.trim();
-  if (!raw) return alert("请先粘贴老王数据");
+function applyLwSignalToRow(r) {
+  const mpNum = parseToWan(r.lw_mingpan);
+  const apNum = parseToWan(r.lw_anpan);
+  if (!isNaN(apNum) && apNum > 0 && (isNaN(mpNum) || mpNum <= 0)) {
+    r.signal = "🟡明砸暗吸";
+    r.signal_tip = "老王数据·暗盘承接";
+  } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum < 0) {
+    r.signal = "⚠️明拉暗砸";
+    r.signal_tip = "老王数据·表面拉升";
+  } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum > 0) {
+    r.signal = "🔥明暗共振";
+    r.signal_tip = "老王数据·双线净入";
+  }
+}
+
+function mergeCachedLaowangIntoState() {
+  const cache = getLwCache();
+  const rows = STATE.rows || [];
+  let hasLwCnt = 0;
+  let cacheChanged = false;
+  rows.forEach(r => {
+    const code = String(r.code).trim();
+    const hasRowLw = (r.lw_mingpan !== null && r.lw_mingpan !== undefined && String(r.lw_mingpan).trim() !== "")
+      || (r.lw_anpan !== null && r.lw_anpan !== undefined && String(r.lw_anpan).trim() !== "");
+    if (hasRowLw) {
+      cache[code] = { mp: r.lw_mingpan, ap: r.lw_anpan };
+      cacheChanged = true;
+      applyLwSignalToRow(r);
+      hasLwCnt++;
+    } else if (cache[code]) {
+      r.lw_mingpan = cache[code].mp;
+      r.lw_anpan = cache[code].ap;
+      applyLwSignalToRow(r);
+      hasLwCnt++;
+    }
+  });
+  if (cacheChanged) saveLwCache(cache);
+  if (hasLwCnt > 0 && !(STATE.fund_status || "").includes("老王")) {
+    STATE.fund_status = `已保存老王 ${hasLwCnt}/${rows.length} 只`;
+  }
+}
+
+function goFetchLaowang() {
+  const rows = STATE.rows || [];
+  if (!rows.length) return alert("当前股票池为空，请先点「🎯 跑V9.8选股」或「➕ 加股」");
+  const codes = rows.map(r => String(r.code).trim()).filter(Boolean);
+  const backUrl = location.origin + location.pathname;
+  const target = `https://stock.ossec.cn/tools#dwl_codes=${encodeURIComponent(codes.join(","))}&dwl_back=${encodeURIComponent(backUrl)}`;
+  showStatus(`🚀 正在携带当前 ${codes.length} 只股票前往老王自动抓取...`, false);
+  location.href = target;
+}
+
+function openImportModal() {
+  document.getElementById("importText").value = "";
+  openModal("importModal");
+}
+
+async function persistStateToGitHub() {
+  if (!getPat() || !REPO) return false;
+  try {
+    const { sha } = await ghGetJsonFile("docs/data.json");
+    await ghPutFile("docs/data.json", utf8ToB64(JSON.stringify(STATE, null, 2)), "自动保存老王明暗盘数据", sha);
+    return true;
+  } catch (e) {
+    console.log("同步老王数据到云端失败:", e.message);
+    return false;
+  }
+}
+
+async function importLaowangText(raw, isAuto) {
   const rows = STATE.rows || [];
   const mapByCode = {};
   rows.forEach(r => { mapByCode[String(r.code).trim()] = r; });
+  const cache = getLwCache();
 
   let matched = 0;
-  raw.split(/\r?\n/).forEach(line => {
+  String(raw || "").split(/[\r\n;]+/).forEach(line => {
     const clean = line.trim();
     if (!clean) return;
     const parts = clean.split(/[\s,，\t]+/);
@@ -295,32 +368,45 @@ function applyBatchImport() {
     if (!r) return;
     const mpStr = (parts[1] || "").trim();
     const apStr = (parts[2] || "").trim();
-    if (mpStr) r.lw_mingpan = mpStr;
-    if (apStr) r.lw_anpan = apStr;
-    const mpNum = parseToWan(mpStr);
-    const apNum = parseToWan(apStr);
-    if (!isNaN(apNum) && apNum > 0 && (isNaN(mpNum) || mpNum <= 0)) {
-      r.signal = "🟡明砸暗吸";
-      r.signal_tip = "导入数据·暗盘承接";
-    } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum < 0) {
-      r.signal = "⚠️明拉暗砸";
-      r.signal_tip = "导入数据·表面拉升";
-    } else if (!isNaN(mpNum) && mpNum > 0 && !isNaN(apNum) && apNum > 0) {
-      r.signal = "🔥明暗共振";
-      r.signal_tip = "导入数据·双线净入";
-    }
+    if (mpStr && mpStr !== "ERR") r.lw_mingpan = mpStr;
+    if (apStr && apStr !== "ERR") r.lw_anpan = apStr;
+    cache[code] = { mp: r.lw_mingpan, ap: r.lw_anpan };
+    applyLwSignalToRow(r);
     matched++;
   });
 
   if (matched > 0) {
-    STATE.fund_status = `已导入老王 ${matched}/${rows.length} 只`;
+    saveLwCache(cache);
+    STATE.fund_status = `已保存老王 ${matched}/${rows.length} 只`;
     STATE.update_time = new Date().toTimeString().slice(0, 5);
     renderTable();
+    const cloudSaved = await persistStateToGitHub();
+    const tip = cloudSaved ? "并已同步永久保存到云端与本机（刷新不丢）" : "并已永久保存在本机（刷新不丢）";
+    showStatus(`✅ ${isAuto ? "老王自动回传成功！" : "导入成功！"}已更新 ${matched} 只股票${tip}。`, false);
+  }
+  return matched;
+}
+
+async function applyBatchImport() {
+  const raw = document.getElementById("importText").value.trim();
+  if (!raw) return alert("请先粘贴老王数据");
+  const matched = await importLaowangText(raw, false);
+  if (matched > 0) {
     closeModal("importModal");
-    showStatus(`✅ 已填入 ${matched} 只股票的老王数据（万/亿保留两位小数）！`, false);
   } else {
     alert("未匹配到监控池股票代码，请检查格式：代码,明盘,暗盘");
   }
+}
+
+async function receiveLaowangFromHash() {
+  const h = location.hash || "";
+  if (!h.includes("dwl_lw=")) return false;
+  const params = new URLSearchParams(h.replace(/^#/, ""));
+  const payload = params.get("dwl_lw") || "";
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+  if (!payload) return false;
+  const matched = await importLaowangText(payload, true);
+  return matched > 0;
 }
 
 function getPrefix(code) {
@@ -483,6 +569,7 @@ async function syncLatestDataFromGh() {
     const { data } = await ghGetJsonFile("docs/data.json");
     if (data && Array.isArray(data.rows)) {
       STATE = data;
+      mergeCachedLaowangIntoState();
       renderTable();
       refreshLiveQuotes(false);
     }
@@ -636,11 +723,11 @@ async function deleteStock(code, name) {
     const newPool = pool.filter(x => String(x.code) !== String(code));
     await ghPutFile("stock_pool.json", utf8ToB64(JSON.stringify(newPool, null, 2)), `网页删除股票 ${code}`, sha);
     STATE.rows = (STATE.rows || []).filter(r => String(r.code) !== String(code));
+    const cache = getLwCache();
+    delete cache[String(code)];
+    saveLwCache(cache);
     renderTable();
-    try {
-      const { sha: dSha } = await ghGetJsonFile("docs/data.json");
-      await ghPutFile("docs/data.json", utf8ToB64(JSON.stringify(STATE, null, 2)), `同步移除 ${code}`, dSha);
-    } catch (_) {}
+    await persistStateToGitHub();
     showStatus(`✅ 已移出 ${name}(${code})。`, false);
   } catch (e) {
     showStatus("❌ 删除失败：" + e.message, true);
@@ -681,11 +768,15 @@ async function handleOcrFile(ev) {
   }
 }
 
-updateBindBtn();
-renderTable();
-refreshLiveQuotes(false);
-startLiveLoop();
-syncLatestDataFromGh();
+(async () => {
+  updateBindBtn();
+  mergeCachedLaowangIntoState();
+  renderTable();
+  refreshLiveQuotes(false);
+  startLiveLoop();
+  await syncLatestDataFromGh();
+  await receiveLaowangFromHash();
+})();
 </script>
 </body>
 </html>
@@ -709,6 +800,19 @@ def safe_float(val, default=0.0):
         return default
 
 
+def parse_lw_to_wan(val):
+    if val is None:
+        return None
+    s = str(val).strip().replace(",", "")
+    if not s:
+        return None
+    m = re.search(r"[-+]?\d+(?:\.\d+)?", s)
+    if not m:
+        return None
+    num = float(m.group(0))
+    return num * 10000.0 if "亿" in s else num
+
+
 def get_market_prefix(code: str) -> str:
     if code.startswith(("6", "9")):
         return "sh"
@@ -723,6 +827,26 @@ def load_pool():
             return json.load(f)
     except Exception:
         return []
+
+
+def load_prev_lw(trade_date: str):
+    if not os.path.exists(DATA_OUT):
+        return {}
+    try:
+        with open(DATA_OUT, "r", encoding="utf-8") as f:
+            prev = json.load(f)
+        if prev.get("trade_date") != trade_date:
+            return {}
+        out = {}
+        for r in prev.get("rows", []):
+            code = str(r.get("code", "")).strip()
+            mp = r.get("lw_mingpan")
+            ap = r.get("lw_anpan")
+            if code and (mp not in (None, "") or ap not in (None, "")):
+                out[code] = (mp, ap)
+        return out
+    except Exception:
+        return {}
 
 
 def pop_ocr_summary():
@@ -972,7 +1096,7 @@ def signal_rank(sig: str) -> int:
         return 7
     if "涌动" in sig:
         return 6
-    if "承接" in sig:
+    if "暗吸" in sig or "承接" in sig:
         return 5
     if "净入" in sig:
         return 4
@@ -1018,6 +1142,7 @@ def main():
     ocr_info = pop_ocr_summary()
     idx_qt = fetch_qt_batch(["sh000001"]).get("sh000001")
     trade_date = idx_qt["date"] if idx_qt and idx_qt.get("date") else today_str
+    prev_lw = load_prev_lw(trade_date)
 
     pool = load_pool()
     if not pool:
@@ -1039,6 +1164,7 @@ def main():
             kline_map[sym] = df
 
     rows = []
+    lw_kept = 0
     for item in pool:
         code = item["code"]
         sym = f"{get_market_prefix(code)}{code}"
@@ -1049,6 +1175,18 @@ def main():
         d_val = calc_d_active(kline_map.get(sym), rt)
         tx_fund = calc_tx_fund(rt, ff_map.get(sym), pk_map.get(sym))
         sig, sig_tip, metrics = detect_tx_signal(tx_fund, d_val, rt)
+
+        lw_mp, lw_ap = prev_lw.get(code, (None, None))
+        if lw_mp is not None or lw_ap is not None:
+            lw_kept += 1
+            mp_w = parse_lw_to_wan(lw_mp)
+            ap_w = parse_lw_to_wan(lw_ap)
+            if ap_w is not None and ap_w > 0 and (mp_w is None or mp_w <= 0):
+                sig, sig_tip = "🟡明砸暗吸", "老王数据·暗盘承接"
+            elif mp_w is not None and mp_w > 0 and ap_w is not None and ap_w < 0:
+                sig, sig_tip = "⚠️明拉暗砸", "老王数据·表面拉升"
+            elif mp_w is not None and mp_w > 0 and ap_w is not None and ap_w > 0:
+                sig, sig_tip = "🔥明暗共振", "老王数据·双线净入"
 
         rows.append({
             "code": code,
@@ -1063,8 +1201,8 @@ def main():
             "price": rt["price"],
             "change_pct": rt["change_pct"],
             "hsl": rt["hsl"],
-            "lw_mingpan": None,
-            "lw_anpan": None,
+            "lw_mingpan": lw_mp,
+            "lw_anpan": lw_ap,
             "tx_main": tx_fund["mingpan"] if tx_fund else None,
             "tx_small": tx_fund["anpan"] if tx_fund else None,
             "sort_mv_pct": metrics["total_mv_pct"],
@@ -1079,7 +1217,7 @@ def main():
         reverse=True,
     )
 
-    fund_status = "腾讯参考已更新"
+    fund_status = f"已保留老王 {lw_kept}/{len(rows)} 只" if lw_kept > 0 else "腾讯参考已更新"
 
     render_outputs({
         "update_time": now_str,
