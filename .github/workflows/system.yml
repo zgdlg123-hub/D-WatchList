@@ -36,12 +36,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: dwl-system-run
+  cancel-in-progress: false
+
 jobs:
   run-system:
     runs-on: ubuntu-latest
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: 配置 Python 环境
         uses: actions/setup-python@v5
@@ -75,10 +81,14 @@ jobs:
           OSSEC_COOKIE: ${{ secrets.OSSEC_COOKIE }}
         run: python watch_dashboard.py
 
-      - name: 4. 自动保存股票池与网页数据
+      - name: 4. 自动保存股票池与网页数据（防冲突版）
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A stock_pool.json docs
           git add -u
-          git diff --staged --quiet || (git commit -m "更新股票池与实战盯盘看板" && git pull --rebase && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "更新股票池与实战盯盘看板"
+            git pull --no-rebase --no-edit -X ours origin main
+            git push origin main
+          fi
