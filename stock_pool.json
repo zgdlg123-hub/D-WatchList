@@ -7,7 +7,7 @@
     "added_date": "2026-11-30",
     "hit_times": 1,
     "v98_tag": "3图[突]｜6灯",
-    "def_price": 9.33,
+    "def_price": 9.35,
     "res_price": 10.34
   },
   {
@@ -31,6 +31,17 @@
     "v98_tag": "3图[强板]｜6灯",
     "def_price": 11.58,
     "res_price": 13.54
+  },
+  {
+    "code": "000539",
+    "name": "粤电力Ａ",
+    "group": "V10右侧",
+    "source": "auto",
+    "added_date": "2026-11-30",
+    "hit_times": 1,
+    "v98_tag": "2图[吸]｜6灯",
+    "def_price": 4.97,
+    "res_price": 5.58
   },
   {
     "code": "002774",
@@ -66,15 +77,48 @@
     "res_price": 13.71
   },
   {
-    "code": "000837",
-    "name": "秦川机床",
+    "code": "002445",
+    "name": "中南文化",
     "group": "V10强板",
     "source": "auto",
     "added_date": "2026-11-30",
     "hit_times": 1,
-    "v98_tag": "3图[强板]｜6灯",
-    "def_price": 9.24,
-    "res_price": 11.05
+    "v98_tag": "2图[强板]｜6灯",
+    "def_price": 3.28,
+    "res_price": 4.08
+  },
+  {
+    "code": "600438",
+    "name": "通威股份",
+    "group": "V10右侧",
+    "source": "auto",
+    "added_date": "2026-11-30",
+    "hit_times": 1,
+    "v98_tag": "2图[突]｜6灯",
+    "def_price": 11.44,
+    "res_price": 12.72
+  },
+  {
+    "code": "603565",
+    "name": "中谷物流",
+    "group": "V10右侧",
+    "source": "auto",
+    "added_date": "2026-11-30",
+    "hit_times": 1,
+    "v98_tag": "2图[攻]｜6灯",
+    "def_price": 12.34,
+    "res_price": 13.15
+  },
+  {
+    "code": "600970",
+    "name": "中材国际",
+    "group": "V10抗跌底",
+    "source": "auto",
+    "added_date": "2026-11-30",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜2灯(潜伏)",
+    "def_price": 6.89,
+    "res_price": 7.53
   },
   {
     "code": "002270",
@@ -92,39 +136,6 @@
     "hold_date": "2026-11-30"
   },
   {
-    "code": "002445",
-    "name": "中南文化",
-    "group": "V10强板",
-    "source": "auto",
-    "added_date": "2026-11-30",
-    "hit_times": 1,
-    "v98_tag": "2图[强板]｜6灯",
-    "def_price": 3.28,
-    "res_price": 4.08
-  },
-  {
-    "code": "600438",
-    "name": "通威股份",
-    "group": "V10中启",
-    "source": "auto",
-    "added_date": "2026-11-30",
-    "hit_times": 1,
-    "v98_tag": "2图[中启]｜6灯",
-    "def_price": 11.45,
-    "res_price": 12.72
-  },
-  {
-    "code": "002062",
-    "name": "宏润建设",
-    "group": "V10底启",
-    "source": "auto",
-    "added_date": "2026-11-30",
-    "hit_times": 1,
-    "v98_tag": "2图[底启]｜5灯(豁免)",
-    "def_price": 6.72,
-    "res_price": 7.98
-  },
-  {
     "code": "002651",
     "name": "利君股份",
     "group": "手动自选",
@@ -139,7 +150,7 @@
     "added_date": "2026-11-30",
     "hit_times": 1,
     "v98_tag": "3图[中启]｜6灯",
-    "def_price": 56.32,
+    "def_price": 56.34,
     "res_price": 70.23,
     "hold_cost": 61.177,
     "hold_peak": 61.177,
