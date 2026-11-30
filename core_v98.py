@@ -17,7 +17,7 @@ EM_HIS_HOSTS = [
     "https://91.push2his.eastmoney.com",
 ]
 
-# V10.2 零估算精准市值基准（腾讯源 + 通达信 100% 精准一致、盘中实时、永不掉线）
+# V10.5 零估算精准市值基准（腾讯源 + 通达信 100% 精准一致、盘中实时、永不掉线）
 PEER_BENCHMARKS = [
     ("sh000300", "沪深300(精准)"),
     ("sh000905", "中证500(精准)"),
@@ -309,7 +309,7 @@ def preload_peer_benchmarks(days=280):
 
     with _PEER_LOCK:
         _PEER_LOADED = True
-    print(f"V10.2 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
+    print(f"V10.5 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
 
 
 def get_peer_benchmark(float_mv, days=280):
@@ -479,17 +479,22 @@ def tdx_filter(cond, n):
 
 
 def calc_chip_metrics(O, H, L, C, V, cap, turn_hist=None, lookback=360, bins=160):
-    """360日严格因果三角衰减筹码分布（同时满足实盘与1年历史回测）"""
+    """V10.5 360日严格因果三角衰减筹码分布：同步输出获利比(winners)、集中度(scr)与头顶真实套牢主峰(peak_up)"""
     n = len(C)
     start = max(0, n - max(lookback, 250))
     lo = float(np.min(L[start:])) - 0.01
     hi = float(np.max(H[start:])) + 0.01
     if hi <= lo + 1e-6:
-        return np.full(n, 50.0, dtype=float), np.full(n, 30.0, dtype=float)
+        return (
+            np.full(n, 50.0, dtype=float),
+            np.full(n, 30.0, dtype=float),
+            np.full(n, np.nan, dtype=float),
+        )
     grid = np.linspace(lo, hi, bins)
     chips = np.zeros(bins, dtype=float)
     winners = np.full(n, 50.0, dtype=float)
     scr = np.full(n, 30.0, dtype=float)
+    peak_up = np.full(n, np.nan, dtype=float)
     fallback_t = V / max(cap, 1.0)
     if turn_hist is not None:
         raw_t = np.where((~np.isnan(turn_hist)) & (turn_hist > 0), turn_hist / 100.0, fallback_t)
@@ -525,7 +530,10 @@ def calc_chip_metrics(O, H, L, C, V, cap, turn_hist=None, lookback=360, bins=160
             c15 = grid[int(np.clip(np.searchsorted(cdf, 0.15), 0, bins - 1))]
             c85 = grid[int(np.clip(np.searchsorted(cdf, 0.85), 0, bins - 1))]
             scr[i] = (c85 - c15) / max(c85 + c15, 0.01) * 100.0
-    return winners, scr
+            up_m = grid > ci * 1.012
+            if np.any(up_m) and (np.sum(chips[up_m]) / tot >= 0.08):
+                peak_up[i] = grid[up_m][int(np.argmax(chips[up_m]))]
+    return winners, scr, peak_up
 
 
 def build_index_map(sh_quote, days=280):
@@ -598,9 +606,9 @@ def compute_v10_series(
     chip_lookback=360,
 ):
     """
-    严格因果全序列指标计算引擎（零未来函数）：
-    - 修正 9:30-9:35 阻尼量比双向失真：恢复真实经验占比外推，且前10分钟禁用缩量【吸】防误报
-    - 9:25-9:29 集合竞价期支持低开核按钮排雷 (auction_nuke)，不伪造K线买点
+    V10.5 严格因果全序列指标计算引擎（零未来函数）：
+    - 接入头顶真实筹码主峰(chip_up)与60日内未回补向下跳空缺口(gap_res)，双门槛补平3%近身阻力盲区
+    - 相对爆量派发防线(rel_t_boom)增加开盘30分钟保护，新增高位相对3日滞涨(rel_stag3)与40日大双头顶背离
     """
     n = len(df)
     O = df["open"].to_numpy(dtype=float)
@@ -623,7 +631,6 @@ def compute_v10_series(
     pct = (C - ref_c1) / np.maximum(np.nan_to_num(ref_c1, nan=0.001), 0.001) * 100.0
     open_pct = (O - ref_c1) / np.maximum(np.nan_to_num(ref_c1, nan=0.001), 0.001) * 100.0
 
-    # 精确分时量能缩放：使用真实经验曲线 ratio（不再人为0.08截断误杀突破），开盘前10分钟禁用缩量【吸】
     intraday_arr = np.zeros(n, dtype=bool)
     intraday_arr[-1] = bool(is_live_intraday)
     auction_arr = intraday_arr & (from_open <= 0)
@@ -740,7 +747,7 @@ def compute_v10_series(
     t_hist_est = T_hist.copy()
     if is_live_intraday and (not np.isnan(t_hist_est[-1])) and (not zt[-1]):
         t_hist_est[-1] = t_hist_est[-1] / ratio_turn
-    winner, scr = calc_chip_metrics(O, H, L, C, est_vol, capital, turn_hist=t_hist_est, lookback=chip_lookback, bins=160)
+    winner, scr, chip_up = calc_chip_metrics(O, H, L, C, est_vol, capital, turn_hist=t_hist_est, lookback=chip_lookback, bins=160)
     win_chg = winner - ref(winner, 1)
 
     tr1 = np.maximum(np.maximum(H - L, np.abs(H - ref_c1)), np.abs(L - ref_c1))
@@ -761,6 +768,9 @@ def compute_v10_series(
     vr20 = est_vol / np.maximum(np.nan_to_num(ref(ma_v20, 1), nan=0.001), 0.001)
     real_turn = np.where((~np.isnan(T_hist)) & (T_hist > 0), T_hist, V / max(capital, 1.0) * 100.0)
     turn = np.where(intraday_arr, real_turn / ratio_turn, real_turn)
+    avg_t20 = np.nan_to_num(ref(ma(real_turn, 20), 1), nan=3.0)
+    # V10.5 修复1：相对爆量防线统一加开盘30分钟保护，彻底杜绝早盘误触落/排雷
+    rel_t_boom = mine_vol_stable & (avg_t20 < 3.5) & (turn >= np.maximum(avg_t20 * 3.2, 5.5))
 
     h10 = hhv(H, 10)
     h20, h60, h120 = hhv(H, 20), hhv(H, 60), hhv(H, 120)
@@ -808,23 +818,36 @@ def compute_v10_series(
             res = np.minimum(res, cand)
         return res
 
-    t_thresh = ref_c1 + np.maximum(atr_y * 0.8, ref_c1 * 0.03)
-    t_real_res = min_above(
-        [
-            ref(bbi, 1), ref(ma20, 1), ref(ma60, 1), ref(m120, 1), ref(m250, 1),
-            ref_h20, ref(h60, 1), ref(h120, 1),
-            ref(cost20, 1), ref(cost60, 1),
-        ],
-        t_thresh,
+    # V10.5：追踪 60 日内所有尚未回补的向下跳空缺口（取最近一档压盘）
+    gap_res = np.full(n, np.nan, dtype=float)
+    active_gaps = []
+    for k in range(1, n):
+        if H[k] < L[k - 1] * 0.997:
+            active_gaps.append((L[k - 1], k))
+        if active_gaps:
+            active_gaps = [(gp, idx) for gp, idx in active_gaps if H[k] < gp and (k - idx) <= 60]
+            if active_gaps:
+                gap_res[k] = min(gp for gp, _ in active_gaps)
+
+    # 双门槛测压：硬阻力(筹码主峰/缺口/60-120前高/半年年线)+1.5%捕获；软阻力(短均线/成本)+2.5%捕获
+    t_hard = min_above(
+        [ref(m120, 1), ref(m250, 1), ref(h60, 1), ref(h120, 1), ref(chip_up, 1), ref(gap_res, 1)],
+        ref_c1 * 1.015,
     )
+    t_soft = min_above(
+        [ref(bbi, 1), ref(ma20, 1), ref(ma60, 1), ref_h20, ref(cost20, 1), ref(cost60, 1)],
+        ref_c1 + np.maximum(atr_y * 0.6, ref_c1 * 0.025),
+    )
+    t_real_res = np.minimum(t_hard, t_soft)
     today_res = np.where(
         t_real_res < 900000.0,
         t_real_res,
         np.maximum(2.0 * ref((H + L + C) / 3.0, 1) - ref(L, 1), ref_c1 + atr_y),
     )
 
-    m_thresh = C + np.maximum(atr14 * 0.8, C * 0.03)
-    m_real_res = min_above([bbi, ma20, ma60, m120, m250, h20, h60, h120, cost20, cost60], m_thresh)
+    m_hard = min_above([m120, m250, h60, h120, chip_up, gap_res], C * 1.015)
+    m_soft = min_above([bbi, ma20, ma60, h20, cost20, cost60], C + np.maximum(atr14 * 0.6, C * 0.025))
+    m_real_res = np.minimum(m_hard, m_soft)
     tom_res = np.where(m_real_res < 900000.0, m_real_res, np.maximum(2.0 * (H + L + C) / 3.0 - L, C + atr14))
 
     # ================= 图 3：六灯排座体检仪 V9.4 =================
@@ -850,7 +873,7 @@ def compute_v10_series(
     l6 = k1 >= d1
     lights = l1.astype(int) + l2.astype(int) + l3.astype(int) + l4.astype(int) + l5.astype(int) + l6.astype(int)
 
-    # ================= 全套风控排雷防线（含9:25集合竞价核按钮排雷） =================
+    # ================= 全套风控排雷防线（含大盘股相对爆量 + 高位3日相对滞涨 + 40日大M头） =================
     brk = normal_mb & (cross(bbi, C) | ((ref_c1 >= ref(bbi, 1)) & (ref_c1 >= today_def) & (C < today_def)))
     auction_nuke = auction_arr & (ref_c1 >= ref(bbi, 1)) & (open_pct <= -3.5)
     nuke = normal_mb & (
@@ -861,11 +884,19 @@ def compute_v10_series(
     bad_bomb = touch_fail & (~good_bomb)
     ho_brk = normal_mb & (~zt) & (~touch_fail) & (open_pct >= 4.0) & (C < O) & (C < vwap)
     fake_bo = normal_mb & (~zt) & (~touch_fail) & (H > today_res * 1.005) & (C < today_res) & (C < vwap)
-    stag3 = (
-        normal_mb & (~zt) & mine_vol_stable & (rsum(turn, 3) >= 40.0)
-        & ((C - ref(C, 3)) / np.maximum(np.nan_to_num(ref(C, 3), nan=0.001), 0.001) * 100.0 < 5.0)
+
+    # V10.5 修复2a：补齐低换手中大盘股的高位3日爆量滞涨（限定高位防误杀底部放量建仓）
+    gain3 = (C - ref(C, 3)) / np.maximum(np.nan_to_num(ref(C, 3), nan=0.001), 0.001) * 100.0
+    turn3 = rsum(turn, 3)
+    rel_stag3 = (
+        (avg_t20 < 4.5)
+        & ((winner >= 70.0) | (gain60 >= 30.0))
+        & (turn3 >= np.maximum(avg_t20 * 7.5, 18.0))
+        & (gain3 < 3.5)
     )
-    div1 = mine_vol_stable & (turn >= 20.0) & ((C < O) | (upper_shd >= 0.38) | (pct < 3.0))
+    stag3 = normal_mb & (~zt) & mine_vol_stable & (((turn3 >= 40.0) & (gain3 < 5.0)) | rel_stag3)
+
+    div1 = mine_vol_stable & ((turn >= 20.0) | rel_t_boom) & ((C < O) | (upper_shd >= 0.38) | (pct < 3.0))
     div2 = mine_vol_stable & (
         (((H - L) / np.maximum(np.nan_to_num(ref_c1, nan=0.001), 0.001) * 100.0 >= 4.5)
          & (upper_shd >= 0.48) & (C < vwap) & (vr5 >= 1.5))
@@ -881,7 +912,12 @@ def compute_v10_series(
         & (C < ma5) & (ma5 < ref(ma5, 1)) & (C < ref(C, 3) * 0.985) & (~brk)
     )
     high_win_dump = normal_mb & (~zt) & (~touch_fail) & (winner >= 92.0) & (
-        (real_turn >= 15.0) | (mine_vol_stable & ((turn >= 16.0) | ((turn >= 12.0) & (upper_shd >= 0.38))))
+        (real_turn >= 15.0)
+        | (mine_vol_stable & (
+            (turn >= 16.0)
+            | ((turn >= 12.0) & (upper_shd >= 0.38))
+            | (rel_t_boom & ((C < O) | (upper_shd >= 0.35) | (C < vwap)))
+        ))
     )
     p_rush = (
         (H >= today_res * 0.992)
@@ -968,7 +1004,7 @@ def compute_v10_series(
     m_luo = tdx_filter(
         normal_mb & (~zt) & (~m_qi) & ((ctrl > 0.0) | ((m_qiju >= 1) & (m_qiju <= 25)))
         & (
-            ((winner >= 90.0) & (touch_fail | (turn >= 18.0) | ((turn >= 12.0) & ((upper_shd >= 0.38) | (C < vwap)))))
+            ((winner >= 90.0) & (touch_fail | (turn >= 18.0) | ((turn >= 12.0) & ((upper_shd >= 0.38) | (C < vwap))) | (rel_t_boom & ((C < O) | (upper_shd >= 0.35) | (C < vwap)))))
             | ((hhv(ctrl, 10) >= 6.0) & cross(ctrl_ma, ctrl) & ((C < ma5) | (C < vwap)))
             | ((winner >= 70.0) & (C < O) & (C < vwap) & (vr5 >= 1.5) & (pct <= -2.0))
         ),
@@ -987,7 +1023,7 @@ def compute_v10_series(
     m_po = tdx_filter(brk, 3) & (~(m_luo | m_che))
     m_right = m_tu | m_gong | m_tui | m_xi
 
-    # ================= 图 2：真量资庄控 V9.8 =================
+    # ================= 图 2：真量资庄控 V9.8（补40日大双头资金顶背离） =================
     pos_flow = np.where(H > L, ((C - L) - (H - C)) / amp_diff, np.where(C >= ref_c1, 1.0, -1.0))
     vwap_flow = np.where(H > L, np.clip((C - vwap) / amp_diff * 2.0, -1.0, 1.0), np.where(C >= ref_c1, 1.0, -1.0))
     net_flow = pos_flow * 0.6 + vwap_flow * 0.4
@@ -1042,8 +1078,10 @@ def compute_v10_series(
     ) & (~zj_buy)
 
     zj_buyju = barslast(zj_qi | zj_tu | zj_gong)
-    zj_top_div = (hhv(H, 3) >= hhv(H, 15) * 0.99) & (hhv(zj_flow, 15) >= 18.0) & (zj_flow < hhv(zj_flow, 15) * 0.65) & (net_flow < 0.0) & ((C < vwap) | (C < O))
-    zj_high_dump = (winner >= 90.0) & (touch_fail | ((turn >= 15.0) & (net_flow < 0.15)) | ((turn >= 12.0) & (net_flow < -0.20)))
+    zj_top_div15 = (hhv(H, 3) >= hhv(H, 15) * 0.99) & (hhv(zj_flow, 15) >= 18.0) & (zj_flow < hhv(zj_flow, 15) * 0.65)
+    zj_top_div40 = (hhv(H, 3) >= hhv(H, 40) * 0.99) & (hhv(zj_flow, 40) >= 22.0) & (zj_flow < hhv(zj_flow, 40) * 0.55) & (zj_flow < ref(zj_flow, 1))
+    zj_top_div = (zj_top_div15 | zj_top_div40) & (net_flow < 0.0) & ((C < vwap) | (C < O))
+    zj_high_dump = (winner >= 90.0) & (touch_fail | (((turn >= 15.0) | rel_t_boom) & (net_flow < 0.15)) | ((turn >= 12.0) & (net_flow < -0.20)))
     zj_escape = (hhv(zj_flow, 10) >= 12.0) & (cross(np.zeros(n), zj_flow) | (cross(zj_ma, zj_flow) & (net_flow < -0.25) & (C < vwap)))
     zj_luo = tdx_filter(normal_mb & (~zt) & (~zj_buy) & ((zj_flow > 0.0) | ((zj_buyju >= 1) & (zj_buyju <= 25))) & (zj_top_div | zj_high_dump | zj_escape), 4)
     zj_po = tdx_filter(normal_mb & (~zt) & (~zj_buy) & (~zj_luo) & cross(np.zeros(n), zj_flow) & (net_flow <= -0.20) & (zj_flow < zj_ma), 4)
@@ -1058,10 +1096,11 @@ def compute_v10_series(
     zj_blue = (zj_flow < 0.0) & (zj_flow <= ref(zj_flow, 1))
     zj_good_zt = zt & (gain60 < 45.0) & (count_cond(zt, 5) <= 2) & (real_turn >= 2.0) & (real_turn <= 15.0) & (zj_flow > 0.0) & (scr <= 26.0)
 
-    # ================= 图 4：V10.2 蓄势抗跌结构雷达（有符号ER + 滞后Beta + VCP + 7排雷） =================
+    # ================= 图 4：V10.5 蓄势抗跌结构雷达（补40日大双头强弱+MACD顶背离） =================
+    rs_top_div15 = (hhv(H, 3) >= hhv(H, 15) * 0.99) & (hhv(rs_peer, 15) >= 5.0) & (rs_peer < hhv(rs_peer, 15) * 0.65)
+    rs_top_div40 = (hhv(H, 3) >= hhv(H, 40) * 0.99) & (hhv(rs_peer, 40) >= 8.0) & (rs_peer < hhv(rs_peer, 40) * 0.55) & (rs_peer < ref(rs_peer, 1))
     rs_top_div = (
-        normal_mb & (~zt) & (~touch_fail) & (hhv(H, 3) >= hhv(H, 15) * 0.99)
-        & (hhv(rs_peer, 15) >= 5.0) & (rs_peer < hhv(rs_peer, 15) * 0.65)
+        normal_mb & (~zt) & (~touch_fail) & (rs_top_div15 | rs_top_div40)
         & (alpha_id <= -1.2) & ((C < vwap) | (C < O))
     )
     rs_luo_raw = high_win_dump | rs_top_div
@@ -1083,6 +1122,7 @@ def compute_v10_series(
                 | ((gain60 >= 75.0) & (C < O))
             ))
             | ((C >= bbi) & (H >= hhv(H, 15)) & (diff > 0.0) & (diff < hhv(diff, 15) * 0.90))
+            | ((C >= bbi) & (H >= hhv(H, 40) * 0.995) & (diff > 0.0) & (diff < hhv(diff, 40) * 0.78) & (diff < ref(diff, 1)))
         )
     )
 
@@ -1196,7 +1236,8 @@ def compute_v10_series(
         "bbi": bbi, "ma5": ma5, "ma20": ma20, "ma60": ma60, "m120": m120, "m250": m250,
         "cost20": cost20, "cost60": cost60, "h20": h20, "h60": h60, "h120": h120,
         "ref_h10": ref_h10, "ref_h20": ref_h20, "up_rail": up_rail, "dn_rail": dn_rail,
-        "winner": winner, "scr": scr, "atr14": atr14, "atr_y": atr_y, "upper_shd": upper_shd,
+        "winner": winner, "scr": scr, "chip_up": chip_up, "gap_res": gap_res,
+        "atr14": atr14, "atr_y": atr_y, "upper_shd": upper_shd,
         "gain60": gain60, "vr5": vr5, "real_turn": real_turn, "turn": turn,
         "vcr": vcr, "vcp_tight": vcp_tight, "vcp_dot": vcp_dot, "vcp_coil": vcp_coil,
         "vol_dry": vol_dry, "er10": er10, "box_coil": box_coil,
@@ -1222,8 +1263,6 @@ def compute_v10_series(
         "rs_di": rs_di, "rs_che_raw": rs_che_raw,
         "r_po": r_po, "r_zha": r_zha, "r_lei": r_lei, "r_luo": r_luo, "r_yin": r_yin, "r_ya": r_ya, "r_che": r_che,
     }
-
-
 def classify_bar_signal(s, i, pick_flags=(True, True, True, True)):
     """单一路由真相源：实盘与回测 100% 共用"""
     pick_3_active, pick_2_active, pick_3_di, pick_2_di = pick_flags
@@ -1481,9 +1520,16 @@ def analyze_stock_v98(
     intraday_obs = is_live_intraday and (30 <= from_open < 210)
     ln = int(s["lights"][i])
 
+    # V10.5：精准识别头顶真实压力来源（优先报出跳空缺口与筹码主峰）
     mr_val = float(s["tom_res"][i])
+    cu_val = float(s["chip_up"][i]) if not np.isnan(s["chip_up"][i]) else -1.0
+    gp_val = float(s["gap_res"][i]) if not np.isnan(s["gap_res"][i]) else -1.0
     if s["m_real_res"][i] >= 900000.0:
         tom_res_name = "短压"
+    elif gp_val > 0 and abs(mr_val - gp_val) < 0.003:
+        tom_res_name = "跳空缺口"
+    elif cu_val > 0 and abs(mr_val - cu_val) < 0.003:
+        tom_res_name = "筹码主峰"
     elif abs(mr_val - s["ma60"][i]) < 0.003:
         tom_res_name = "60线"
     elif abs(mr_val - s["m120"][i]) < 0.003 or abs(mr_val - s["m250"][i]) < 0.003:
@@ -1740,7 +1786,7 @@ def analyze_stock_v98(
         11: f"今天不买(卖半)｜撞压{s_tu}回落先卖半,破{s_jun}清",
         12: f"今天不追｜顶压{s_tu},持仓破{s_jun}卖半",
         13: f"今天不买(撤退)｜{weak_reason},先减半破{s_fang}清",
-        14: f"今天不买(落袋)｜高获利派发/独立超额背离,冲{s_pao}卖半破{s_jun}清",
+        14: f"今天不买(落袋)｜高获利派发/顶背离预警,冲{s_pao}卖半破{s_jun}清",
         15: "今天不买｜股价<2.2或成交额不足,冷门放弃",
         16: "今天不买｜大盘缩量冰点期,空仓休息",
         17: f"今天慎买｜大盘/同盘基准急跌防补跌!持仓破{s_fang}清",
@@ -2016,7 +2062,7 @@ def analyze_stock_v98(
 
 
 def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_flags=None, mv_min=None, mv_max=None):
-    """V10.2 全天候零估算全主板扫描（9:25-9:29 集合竞价友好跳过，9:30-15:00+盘后全畅通）"""
+    """V10.5 全天候零估算全主板扫描（9:25-9:29 集合竞价友好跳过，9:30-15:00+盘后全畅通）"""
     if mv_min is None:
         mv_min = to_float(os.environ.get("MV_MIN"), 15.0)
     if mv_max is None:
@@ -2079,7 +2125,7 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
         candidates.append(q)
 
     phase_tag = get_time_phase(is_live_intraday, from_open)
-    print(f"V10.2全天候引擎[{phase_tag}]扫主板({mv_min:.0f}-{mv_max:.0f}亿) | 有效:{len(quotes)} | 精算:{len(candidates)}", flush=True)
+    print(f"V10.5全天候引擎[{phase_tag}]扫主板({mv_min:.0f}-{mv_max:.0f}亿) | 有效:{len(quotes)} | 精算:{len(candidates)}", flush=True)
     active_list, di_list = [], []
     with ThreadPoolExecutor(max_workers=10) as ex:
         futs = [
@@ -2184,7 +2230,6 @@ def combine_v98_and_laowang(
             return "📌 自选保留·风控预警", "手动自选不自动踢｜触发破/炸/雷/落/阴/撤或低开核按，注意防险", True, 0
         return "❌ 踢出·风控排雷", "触发破/炸/雷/落/阴/撤或低开核按，无条件淘汰", False, 0
 
-    # 9:25-9:29 集合竞价期：已放行上方核按钮排雷，其余非危股票一律保护待开盘，绝不因 O=H=L=C 误踢
     if time_phase == "CALL_AUCTION":
         return "🔔 9:25集合竞价·待开盘", "竞价期无K线实体，盯紧持仓防核按，9:30开盘走稳(建议9:35后)再选股", True, 0
 
@@ -2236,7 +2281,6 @@ def combine_v98_and_laowang(
             return f"📌 自选保留·{title_manual}", f"手动自选不自动踢｜{reason}", True, 0
         return f"❌ 踢出·{title_auto}", reason, False, 0
 
-    # 早盘期（9:30-10:00）：正常出票且联动老王分级
     if time_phase == "EARLY_BAN":
         if not has_lw:
             return f"🔍 早盘异动·{tag}(待验/10点定)", "9:30-10:00全天候选出票｜可先点老王验资或等10点确认", True, 0
