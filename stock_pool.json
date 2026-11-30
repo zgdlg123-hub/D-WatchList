@@ -338,7 +338,8 @@
     "hit_times": 1,
     "v98_tag": "3图[底]｜3灯(潜伏)",
     "def_price": 8.17,
-    "res_price": 9.8
+    "res_price": 9.8,
+    "hold_cost": 8.983
   },
   {
     "code": "600864",
