@@ -30,7 +30,7 @@
     "hit_times": 1,
     "v98_tag": "2图[推]｜6灯",
     "def_price": 83.26,
-    "res_price": 121.0
+    "res_price": 121
   },
   {
     "code": "601886",
@@ -106,7 +106,7 @@
     "added_date": "2026-11-30",
     "hit_times": 1,
     "v98_tag": "2图[底启]｜5灯(豁免)",
-    "def_price": 110.0,
+    "def_price": 110,
     "res_price": 119.79
   },
   {
@@ -332,8 +332,8 @@
   {
     "code": "002745",
     "name": "木林森",
-    "group": "V10抗跌底",
-    "source": "auto",
+    "group": "手动自选",
+    "source": "manual",
     "added_date": "2026-11-27",
     "hit_times": 1,
     "v98_tag": "3图[底]｜3灯(潜伏)",
@@ -359,7 +359,7 @@
     "added_date": "2026-11-27",
     "hit_times": 1,
     "v98_tag": "2图[底]｜3灯(潜伏)",
-    "def_price": 10.0,
+    "def_price": 10,
     "res_price": 12.45
   },
   {
