@@ -824,8 +824,6 @@ def main():
         f.write(md_text)
 
     print("\n" + md_text + "\n", flush=True)
-    push_notifications(f"V10.2逐日盯市回测({min_d}~{max_d}) 组合{port_close['total_ret']:+.1f}%", md_text)
-
-
+    
 if __name__ == "__main__":
     main()
