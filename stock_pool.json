@@ -7,7 +7,7 @@
     "added_date": "2026-11-30",
     "hit_times": 1,
     "v98_tag": "3图[突]｜6灯",
-    "def_price": 9.31,
+    "def_price": 9.34,
     "res_price": 10.34
   },
   {
@@ -55,6 +55,17 @@
     "res_price": 13.71
   },
   {
+    "code": "000523",
+    "name": "红棉股份",
+    "group": "V10底启",
+    "source": "auto",
+    "added_date": "2026-11-30",
+    "hit_times": 1,
+    "v98_tag": "3图[底启]｜5灯(豁免)",
+    "def_price": 2.71,
+    "res_price": 3.0
+  },
+  {
     "code": "000837",
     "name": "秦川机床",
     "group": "V10强板",
@@ -95,7 +106,7 @@
     "added_date": "2026-11-30",
     "hit_times": 1,
     "v98_tag": "2图[突]｜6灯",
-    "def_price": 11.44,
+    "def_price": 11.45,
     "res_price": 12.72
   },
   {
@@ -108,28 +119,6 @@
     "v98_tag": "2图[强板]｜6灯",
     "def_price": 51.11,
     "res_price": 67.77
-  },
-  {
-    "code": "002595",
-    "name": "豪迈科技",
-    "group": "V10底启",
-    "source": "auto",
-    "added_date": "2026-11-30",
-    "hit_times": 1,
-    "v98_tag": "3图[底启]｜6灯(豁免)",
-    "def_price": 41.05,
-    "res_price": 44.77
-  },
-  {
-    "code": "600970",
-    "name": "中材国际",
-    "group": "V10抗跌底",
-    "source": "auto",
-    "added_date": "2026-11-30",
-    "hit_times": 1,
-    "v98_tag": "2图[底]｜2灯(潜伏)",
-    "def_price": 6.89,
-    "res_price": 7.53
   },
   {
     "code": "002651",
@@ -146,7 +135,7 @@
     "added_date": "2026-11-30",
     "hit_times": 1,
     "v98_tag": "3图[中启]｜6灯",
-    "def_price": 56.48,
+    "def_price": 56.53,
     "res_price": 70.23,
     "hold_cost": 61.177,
     "hold_peak": 61.177,
