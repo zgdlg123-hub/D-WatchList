@@ -1,5 +1,12 @@
 [
   {
+    "code": "002651",
+    "name": "利君股份",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-11-30"
+  },
+  {
     "code": "301348",
     "name": "蓝箭电子",
     "group": "截图导入",
@@ -128,7 +135,7 @@
     "hit_times": 1,
     "v98_tag": "2图[强板]｜6灯",
     "def_price": 46.16,
-    "res_price": 55.0
+    "res_price": 55
   },
   {
     "code": "002595",
