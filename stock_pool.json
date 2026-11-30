@@ -11,17 +11,6 @@
     "res_price": 13.95
   },
   {
-    "code": "600110",
-    "name": "诺德股份",
-    "group": "V10抗跌底",
-    "source": "auto",
-    "added_date": "2026-11-30",
-    "hit_times": 1,
-    "v98_tag": "2图[底]｜5灯(潜伏)",
-    "def_price": 7.88,
-    "res_price": 8.98
-  },
-  {
     "code": "002745",
     "name": "木林森",
     "group": "手动自选",
@@ -34,71 +23,11 @@
     "hold_cost": 8.983
   },
   {
-    "code": "600790",
-    "name": "轻纺城",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-30"
-  },
-  {
-    "code": "002081",
-    "name": "金螳螂",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-30"
-  },
-  {
-    "code": "002042",
-    "name": "华孚时尚",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-30"
-  },
-  {
-    "code": "000889",
-    "name": "中嘉博创",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-30"
-  },
-  {
-    "code": "600094",
-    "name": "大名城",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-27",
-    "hit_times": 2,
-    "v98_tag": "3图[中启]｜6灯",
-    "def_price": 4.27,
-    "res_price": 4.71
-  },
-  {
-    "code": "603057",
-    "name": "紫燕食品",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-29"
-  },
-  {
     "code": "002387",
     "name": "维信诺",
     "group": "手动自选",
     "source": "manual",
     "added_date": "2026-11-29",
     "hold_cost": 6.58
-  },
-  {
-    "code": "603123",
-    "name": "翠微股份",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-29"
-  },
-  {
-    "code": "600172",
-    "name": "黄河旋风",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-29"
   }
 ]
