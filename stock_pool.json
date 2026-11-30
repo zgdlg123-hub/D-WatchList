@@ -80,12 +80,16 @@
     "code": "002270",
     "name": "华明装备",
     "group": "V10右侧",
-    "source": "auto",
+    "source": "manual",
     "added_date": "2026-11-30",
     "hit_times": 1,
     "v98_tag": "3图[突]｜6灯",
     "def_price": 18.77,
-    "res_price": 20.93
+    "res_price": 20.93,
+    "hold_cost": 19.586,
+    "hold_peak": 19.586,
+    "hold_dd_pct": 3.5,
+    "hold_date": "2026-11-30"
   },
   {
     "code": "002445",
