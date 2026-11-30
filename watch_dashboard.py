@@ -4,8 +4,6 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-import requests
-
 import core_v98 as v98
 
 POOL_FILE = "stock_pool.json"
@@ -14,8 +12,6 @@ HTML_OUT = "docs/index.html"
 DATA_OUT = "docs/data.json"
 CHARTS_OUT = "docs/charts.json"
 
-DING_WEBHOOK = (os.environ.get("DING_WEBHOOK") or os.environ.get("DINGTALK_WEBHOOK") or "").strip()
-PUSHPLUS_TOKEN = os.environ.get("PUSHPLUS_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
 EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual").strip()
 RUN_MODE = os.environ.get("RUN_MODE", "watch_only").strip()
@@ -26,7 +22,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>V10.2 全天候五维正交 + 持仓风控终端</title>
+  <title>V10.3 全天候五维正交 + 持仓回撤守护终端</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -119,18 +115,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .down { color: #16a34a; font-weight: 600; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.92); }
     .foot { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: right; line-height: 1.6; }
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.58); z-index: 99; align-items: center; justify-content: center; padding: 12px; }
+
+    /* 修复遮挡Bug：所有二级功能弹窗 z-index=160，始终高于黑色四图/研判弹窗(120) */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.62); z-index: 160; align-items: center; justify-content: center; padding: 12px; }
     .modal-bg.show { display: flex; }
-    .modal { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; box-shadow: 0 10px 30px rgba(0,0,0,0.22); max-height: 92vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; box-shadow: 0 10px 30px rgba(0,0,0,0.28); max-height: 92vh; overflow-y: auto; }
     .modal h3 { margin: 0 0 8px 0; font-size: 16px; }
     .modal p { margin: 0 0 10px 0; font-size: 12px; color: #64748b; line-height: 1.5; }
+    .modal label.fld-lbl { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     .modal textarea, .modal input[type="text"], .modal input[type="number"], .modal input[type="password"] { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
     .chk-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
     .chk-row input { width: 18px; height: 18px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .test-box { font-size: 12px; padding: 8px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 8px; display: none; line-height: 1.5; }
 
-    /* 双模式专业看盘弹窗（无闪屏且上下完全同步） */
+    /* 双模式专业看盘弹窗（z-index=120，低于 .modal-bg=160） */
     .chart-modal-bg { display: none; position: fixed; inset: 0; background: rgba(5,8,15,0.90); z-index: 120; overflow-y: auto; padding: 8px; }
     .chart-modal-bg.show { display: block; }
     .chart-sheet { max-width: 980px; margin: 0 auto; background: #0b0e14; color: #e6edf3; border: 1px solid #263147; border-radius: 14px; padding: 12px; }
@@ -178,7 +177,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📋 V10.2 全天候五维正交 + 持仓风控终端</h1>
+        <h1>📋 V10.3 全天候五维正交 + 持仓回撤守护终端</h1>
         <div class="meta" id="metaLine">更新：-- ｜ 现价刷新：--</div>
       </div>
       <div class="meta" id="livePill" style="cursor:pointer;padding:4px 9px;background:#ecfdf5;color:#059669;border-radius:999px;font-weight:600;" onclick="toggleAutoLive()">🟢 现价15秒自动刷新</div>
@@ -192,7 +191,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="btn btn-gray" onclick="selectKickCandidates()">🧹 勾选待踢票</button>
       <button class="btn btn-red" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 批量删除</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
-      <button class="btn btn-gray" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在用 V10.2 全天候引擎重算280天全量四图...')">☁️ 云端重算</button>
+      <button class="btn btn-gray" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在用 V10.3 全天候引擎重算280天全量四图...')">☁️ 云端重算</button>
       <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
@@ -251,8 +250,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <th>换手 / 获利%</th>
             <th class="col-lw">老王明盘</th>
             <th class="col-lw">老王暗盘</th>
-            <th>终筛裁决 / 持仓报警</th>
-            <th class="col-v98">V10.2指令 &amp; VCP/ER/抗跌</th>
+            <th>终筛裁决 / 持仓回撤守护</th>
+            <th class="col-v98">V10.3指令 &amp; VCP/ER/抗跌</th>
             <th>低吸 / 突破</th>
             <th>高抛 / 止损</th>
             <th>操作</th>
@@ -262,7 +261,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      V10.2 全天候(9:25竞价防核按 / 9:30后真量比选股 / 9:40后启缩量吸)；有符号ER拦截阴跌；弹窗无闪屏且上下同步；持仓成本云端/本机防脑裂同步。
+      V10.3 已彻底静音选股钉钉提醒（钉钉仅由独立后台 hold_monitor.py 为持仓异动/高点回撤/破止损触发）；点每行或弹窗内「记入持仓」即可开启云端+券商条件单双轨风控。
     </div>
   </div>
 
@@ -271,16 +270,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="chart-sheet" id="chartSheet"></div>
   </div>
 
-  <!-- 录入/修改持仓成本弹窗 -->
+  <!-- 录入/修改持仓成本与移动回撤线弹窗（z-index=160，彻底解决弹窗遮挡） -->
   <div class="modal-bg" id="holdModal">
     <div class="modal">
-      <h3 id="holdModalTitle">💼 设置持仓成本（开启破位/止盈强报警）</h3>
-      <p>录入你的实际买入成本价后，系统会自动将其设为永久免踢保护，并在盘中 15 秒实时监控浮盈亏、破止损位、触压力位与 -5% 硬止损。清仓后点「清除持仓」即可。</p>
-      <input id="holdCostInput" type="number" step="0.001" placeholder="输入持仓成本价（例如：14.85）">
+      <h3 id="holdModalTitle">💼 设置持仓成本与移动回撤线</h3>
+      <p>保存后会同步到云端 <code>stock_pool.json</code>，后台 <b>hold_monitor.py</b> 会自动在盘中为你钉钉盯防：<b>上涨里程碑 / 高点移动回撤线 / 保本底线 / 破止损位</b>。</p>
+      <label class="fld-lbl">1. 你的买入成本价（元）*</label>
+      <input id="holdCostInput" type="number" step="0.001" placeholder="例如：9.76">
+      <label class="fld-lbl">2. 最高价移动回撤止盈线（%，默认 3.5%）</label>
+      <input id="holdDdInput" type="number" step="0.1" value="3.5" placeholder="浮盈超4%后，从最高点回落超过该比例立即钉钉报警">
+      <label class="fld-lbl">3. 买入后最高价（可选，留空自动按成本与现价较大值起步）</label>
+      <input id="holdPeakInput" type="number" step="0.001" placeholder="若前几天已买入且创过更高价，可手动填入">
       <div class="modal-actions">
         <button class="btn btn-red" onclick="clearHoldingCost()">清除持仓(已卖出)</button>
         <button class="btn btn-gray" onclick="closeModal('holdModal')">取消</button>
-        <button class="btn btn-primary" onclick="saveHoldingCost()">保存持仓</button>
+        <button class="btn btn-primary" onclick="saveHoldingCost()">保存并开启钉钉守护</button>
       </div>
     </div>
   </div>
@@ -310,11 +314,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- 跑 V10.2 全天候选股弹窗 -->
+  <!-- 跑 V10.3 全天候选股弹窗 -->
   <div class="modal-bg" id="screenModal">
     <div class="modal">
-      <h3>🎯 运行 V10.2 全天候零估算选股</h3>
-      <p>9:30-15:00 及盘后全时段畅通（9:25-9:29 竞价期仅查核按不空转）；有符号ER剔除阴跌；<b>底/底启</b>完全豁免六灯；<b>手动自选与持仓股永久保留</b>：</p>
+      <h3>🎯 运行 V10.3 全天候零估算选股</h3>
+      <p>选股完全静默不发钉钉（钉钉仅报持仓）；9:30-15:00 及盘后全畅通；<b>底/底启</b>豁免六灯；<b>手动自选与持仓股永久保留</b>：</p>
       <label class="chk-row"><input type="checkbox" id="chk3Act" checked> 条件一：真3图共振（强板 / 底启 / 中启 / 右侧）</label>
       <label class="chk-row"><input type="checkbox" id="chk2Act" checked> 条件二：真2图共振（强板 / 底启 / 中启 / 右侧）</label>
       <label class="chk-row"><input type="checkbox" id="chk3Di" checked> 条件三：真3图同[底]抗跌潜伏（0灯豁免）</label>
@@ -373,7 +377,8 @@ if (!REPO || REPO.indexOf("/") === -1) {
   }
 }
 const LW_CACHE_KEY = "DWL_LW_CACHE_V3";
-const HOLD_CACHE_KEY = "DWL_HOLDINGS_V1";
+const HOLD_CACHE_KEY = "DWL_HOLDINGS_V2";
+const OLD_HOLD_KEY = "DWL_HOLDINGS_V1";
 try { localStorage.removeItem("DWL_LW_CACHE_V1"); localStorage.removeItem("DWL_LW_CACHE_V2"); } catch (_) {}
 
 let STATE = __INITIAL_DATA_JSON__;
@@ -427,7 +432,6 @@ function expectedVolRatioJs(m) {
   return Math.max(r, 0.045);
 }
 
-// 与 core_v98.py V10.2 1:1 严格一致：独立区分 9:25-9:29 CALL_AUCTION
 function getLiveTimeContext() {
   const bj = new Date(Date.now() + 8 * 3600000);
   const y = bj.getUTCFullYear();
@@ -544,14 +548,30 @@ async function testRemoteConnection() {
   }
 }
 
-// ==================== 持仓成本与防脑裂双端同步 ====================
+// ==================== 持仓成本 + 高水位移动回撤线 + 保本上移 4层状态机 ====================
 function getHoldCache() {
+  let out = {};
   try {
-    const obj = JSON.parse(localStorage.getItem(HOLD_CACHE_KEY) || "{}");
-    return (obj && typeof obj === "object") ? obj : {};
-  } catch (_) {
-    return {};
-  }
+    const raw2 = JSON.parse(localStorage.getItem(HOLD_CACHE_KEY) || "null");
+    if (raw2 && typeof raw2 === "object") out = raw2;
+  } catch (_) {}
+  // 平滑迁移旧版 V1 缓存，不丢已录成本
+  try {
+    const raw1 = JSON.parse(localStorage.getItem(OLD_HOLD_KEY) || "null");
+    if (raw1 && typeof raw1 === "object") {
+      let migrated = false;
+      Object.entries(raw1).forEach(([k, v]) => {
+        if (!(k in out)) {
+          if (v === -1) out[k] = { cleared: true };
+          else if (Number(v) > 0) out[k] = { cost: Number(v), peak: Number(v), dd: 3.5 };
+          migrated = true;
+        }
+      });
+      if (migrated) saveHoldCache(out);
+      localStorage.removeItem(OLD_HOLD_KEY);
+    }
+  } catch (_) {}
+  return out;
 }
 function saveHoldCache(mapObj) {
   try { localStorage.setItem(HOLD_CACHE_KEY, JSON.stringify(mapObj || {})); } catch (_) {}
@@ -560,32 +580,83 @@ function saveHoldCache(mapObj) {
 function evaluateHoldingAlert(r) {
   const cost = Number(r.hold_cost || 0);
   if (!(cost > 0)) return null;
+  const ddLimit = Math.min(Math.max(Number(r.hold_dd_pct || 3.5), 1.0), 15.0);
   const price = Number(r.price || 0);
-  if (!(price > 0)) return { cost, pnl: 0, level: "ok", label: "🛡️ 持仓守防线", tip: "等待行情同步" };
+  const peak = Math.max(Number(r.hold_peak || 0), cost, price > 0 ? price : 0);
+  const peakPnl = (peak - cost) / cost * 100.0;
+  const ddFromPeak = (peak > 0 && price > 0) ? Math.max(0.0, (peak - price) / peak * 100.0) : 0.0;
+  const trailPrice = peak * (1.0 - ddLimit / 100.0);
+
+  if (!(price > 0)) {
+    return { cost, peak, ddLimit, peakPnl, ddFromPeak: 0, trailPrice, pnl: 0, level: "ok", label: "🛡️ 持仓守防线", tip: "等待行情同步" };
+  }
   const pnl = (price - cost) / cost * 100.0;
   const pStop = Number(r.price_stop || 0);
   const pSell = Number(r.price_sell || 0);
   const vwapHold = (r.vwap_hold !== false);
 
+  // Layer 1: 保命硬止损 / 致命排雷
   if (r.has_fatal_risk) {
-    return { cost, pnl, level: "danger", label: "🚨 持仓风控快走", tip: "触发破/炸/雷/落/阴/撤或低开核按，优先锁利/止损离场" };
+    return { cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl, level: "danger", label: "🚨 持仓风控快走", tip: "触发破/炸/雷/落/阴/撤或核按，优先保命离场" };
   }
   if (pStop > 0 && price < pStop) {
-    return { cost, pnl, level: "danger", label: `🚨 破止损位(${pStop.toFixed(2)})`, tip: "现价已跌破止损底线，纪律清仓不幻想" };
+    return { cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl, level: "danger", label: `🚨 破止损位(${pStop.toFixed(2)})`, tip: "现价已跌破结构止损底线，纪律清仓不幻想" };
   }
   if (pnl <= -5.0) {
-    return { cost, pnl, level: "danger", label: "🛑 触-5%硬止损", tip: `当前浮亏 ${pnl.toFixed(2)}%，严控单笔最大亏损` };
+    return { cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl, level: "danger", label: "🛑 触-5%硬止损", tip: `当前浮亏 ${pnl.toFixed(2)}%，严控单笔最大亏损` };
   }
+
+  // Layer 2: 最高价移动回撤线（最高浮盈曾经 >= 4% 后启动追踪）
+  if (peakPnl >= 4.0 && ddFromPeak >= ddLimit && !r.is_zt) {
+    return {
+      cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl,
+      level: pnl >= 0 ? "profit" : "danger",
+      label: `⚠️ 触回撤线(-${ddFromPeak.toFixed(1)}%)`,
+      tip: `较最高点 ${peak.toFixed(2)} 回撤超 ${ddLimit}%（线位 ${trailPrice.toFixed(2)}），保住剩余 ${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}% 利润立刻止盈！`
+    };
+  }
+
+  // Layer 3: 保本底线保护（曾浮盈 >= 5% 后绝不允许盈利变亏损）
+  if (peakPnl >= 5.0 && pnl <= 0.5 && !r.is_zt) {
+    return {
+      cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl,
+      level: "danger",
+      label: "🛡️ 触保本底线",
+      tip: `最高曾浮盈 +${peakPnl.toFixed(1)}% 现已回落至成本附近，严禁盈利变亏损！`
+    };
+  }
+
+  // Layer 4: 上涨里程碑 & 结构高抛提醒
   if (pSell > 0 && price >= pSell * 0.992 && !r.is_zt) {
-    return { cost, pnl, level: "profit", label: `💰 触高抛位(${pSell.toFixed(2)})`, tip: "已到结构强压区，建议分批落袋减半" };
+    return {
+      cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl,
+      level: "profit",
+      label: `💰 触高抛位(${pSell.toFixed(2)})`,
+      tip: `浮盈 ${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}% 冲到结构强压，建议分批落袋减半，剩仓守回撤线 ${trailPrice.toFixed(2)}`
+    };
   }
   if (pnl >= 8.0 && !vwapHold && !r.is_zt) {
-    return { cost, pnl, level: "profit", label: "💰 高盈破均止盈", tip: `浮盈 ${pnl.toFixed(1)}% 且跌破分时均价，先锁定利润` };
+    return {
+      cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl,
+      level: "profit",
+      label: "💰 高盈破均止盈",
+      tip: `浮盈 +${pnl.toFixed(1)}% 且跌破分时均价，先锁定一半利润`
+    };
   }
+  if (pnl >= 5.0) {
+    return {
+      cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl,
+      level: "ok",
+      label: `📈 浮盈+${pnl.toFixed(1)}%(保本)`,
+      tip: `已脱离成本！止损上移至成本 ${cost.toFixed(2)} 保本｜回撤线 ${trailPrice.toFixed(2)}(高点${peak.toFixed(2)}-${ddLimit}%)`
+    };
+  }
+
   return {
-    cost, pnl, level: "ok",
+    cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl,
+    level: "ok",
     label: `🛡️ 持仓 ${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%`,
-    tip: `成本 ${cost.toFixed(2)}｜止损 ${pStop > 0 ? pStop.toFixed(2) : "-"} / 高抛 ${pSell > 0 ? pSell.toFixed(2) : "-"}`
+    tip: `成本 ${cost.toFixed(2)}｜止损 ${pStop > 0 ? pStop.toFixed(2) : "-"}｜回撤线 ${peakPnl >= 4 ? trailPrice.toFixed(2) : "浮盈4%激活"}`
   };
 }
 
@@ -594,12 +665,14 @@ function openHoldModal(code) {
   const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
   if (!s) return;
   EDIT_HOLD_CODE = cStr;
-  document.getElementById("holdModalTitle").textContent = `💼 持仓设置：${s.name}(${cStr})`;
+  document.getElementById("holdModalTitle").textContent = `💼 持仓守护设置：${s.name}(${cStr})`;
   document.getElementById("holdCostInput").value = s.hold_cost > 0 ? s.hold_cost : "";
+  document.getElementById("holdDdInput").value = s.hold_dd_pct > 0 ? s.hold_dd_pct : 3.5;
+  document.getElementById("holdPeakInput").value = s.hold_peak > 0 ? s.hold_peak : "";
   openModal("holdModal");
 }
 
-async function syncHoldingToPool(code, costVal) {
+async function syncHoldingToPool(code, costVal, peakVal, ddVal, holdDate) {
   if (!getPat() || !REPO) return { ok: false, err: "未绑定遥控钥匙" };
   try {
     await ghUpdateJsonWithRetry("stock_pool.json", pool => {
@@ -608,14 +681,20 @@ async function syncHoldingToPool(code, costVal) {
         if (String(x.code).trim() === code) {
           if (costVal > 0) {
             x.hold_cost = costVal;
+            x.hold_peak = peakVal;
+            x.hold_dd_pct = ddVal;
+            x.hold_date = x.hold_date || holdDate;
             x.source = "manual";
           } else {
             delete x.hold_cost;
+            delete x.hold_peak;
+            delete x.hold_dd_pct;
+            delete x.hold_date;
           }
         }
       });
       return list;
-    }, costVal > 0 ? `设置持仓成本 ${code}` : `清除持仓 ${code}`, []);
+    }, costVal > 0 ? `设置持仓守护 ${code}` : `清除持仓 ${code}`, []);
     return { ok: true };
   } catch (e) {
     return { ok: false, err: explainGhError(e) };
@@ -624,28 +703,40 @@ async function syncHoldingToPool(code, costVal) {
 
 async function saveHoldingCost() {
   if (!EDIT_HOLD_CODE) return closeModal("holdModal");
-  const val = parseFloat(document.getElementById("holdCostInput").value);
-  if (isNaN(val) || val <= 0) return alert("请输入大于 0 的有效成本价");
+  const costVal = parseFloat(document.getElementById("holdCostInput").value);
+  if (isNaN(costVal) || costVal <= 0) return alert("请输入大于 0 的有效成本价");
+  let ddVal = parseFloat(document.getElementById("holdDdInput").value);
+  if (isNaN(ddVal) || ddVal < 1.0 || ddVal > 15.0) ddVal = 3.5;
+  ddVal = Math.round(ddVal * 10) / 10;
+
   const code = EDIT_HOLD_CODE;
-  const cache = getHoldCache();
-  cache[code] = val;
-  saveHoldCache(cache);
   const r = (STATE.rows || []).find(x => String(x.code).trim() === code);
+  const curPx = r ? Number(r.price || 0) : 0;
+  const rawPeak = parseFloat(document.getElementById("holdPeakInput").value);
+  const peakVal = Math.round(Math.max(costVal, curPx > 0 ? curPx : 0, (!isNaN(rawPeak) && rawPeak > 0) ? rawPeak : 0) * 1000) / 1000;
+  const todayStr = getEffectiveTradeDate() || new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+
+  const cache = getHoldCache();
+  cache[code] = { cost: costVal, peak: peakVal, dd: ddVal, date: (r && r.hold_date) || todayStr };
+  saveHoldCache(cache);
   if (r) {
-    r.hold_cost = val;
+    r.hold_cost = costVal;
+    r.hold_peak = peakVal;
+    r.hold_dd_pct = ddVal;
+    r.hold_date = r.hold_date || todayStr;
     r.source = "manual";
   }
   closeModal("holdModal");
   recomputeAndSortAll();
   renderTable();
   if (OPEN_CHART_CODE === code) updateOpenModalLiveDom();
-  showStatus(`⏳ 已在本机记录 ${code} 持仓成本 ${val.toFixed(2)}，正在同步到云端 stock_pool.json...`, false);
-  const res = await syncHoldingToPool(code, val);
+  showStatus(`⏳ 已记录 ${code} 持仓成本 ${costVal.toFixed(2)}（回撤线 ${ddVal}%），正在同步到云端开启钉钉后台守护...`, false);
+  const res = await syncHoldingToPool(code, costVal, peakVal, ddVal, todayStr);
   const dOk = await persistStateToGitHub();
   if (res.ok && dOk) {
-    showStatus(`✅ 已记录 ${code} 持仓成本 ${val.toFixed(2)} 并永久同步云端（已开启实时破位/止盈报警并设为免踢）`, false);
+    showStatus(`✅ ${code} 持仓已同步云端（成本 ${costVal.toFixed(2)} / 最高价 ${peakVal.toFixed(2)} / 回撤线 ${ddVal}%），盘中后台将自动钉钉守护！`, false);
   } else {
-    showStatus(`⚠️ ${code} 持仓已保存在本机，但云端同步失败（${esc(res.err || "网络超时")}），请检查遥控器绑定后重试以免被云端覆盖。`, "warn");
+    showStatus(`⚠️ ${code} 持仓已保存在本机，但云端同步失败（${esc(res.err || "未绑定遥控器")}），请先绑定遥控器并重存，否则后台钉钉无法读取！`, "warn");
   }
 }
 
@@ -653,25 +744,29 @@ async function clearHoldingCost() {
   if (!EDIT_HOLD_CODE) return closeModal("holdModal");
   const code = EDIT_HOLD_CODE;
   const cache = getHoldCache();
-  // 写入 -1 防复活墓碑，确保即便刷新本地也不会在云端同步前把旧持仓复活
-  cache[code] = -1;
+  cache[code] = { cleared: true };
   saveHoldCache(cache);
   const r = (STATE.rows || []).find(x => String(x.code).trim() === code);
-  if (r) r.hold_cost = null;
+  if (r) {
+    r.hold_cost = null;
+    r.hold_peak = null;
+    r.hold_dd_pct = null;
+    r.hold_date = null;
+  }
   closeModal("holdModal");
   recomputeAndSortAll();
   renderTable();
   if (OPEN_CHART_CODE === code) updateOpenModalLiveDom();
-  showStatus(`⏳ 已在本机清除 ${code} 持仓标记，正在同步云端...`, false);
-  const res = await syncHoldingToPool(code, 0);
+  showStatus(`⏳ 已在本机清除 ${code} 持仓标记，正在同步云端停止钉钉监控...`, false);
+  const res = await syncHoldingToPool(code, 0, 0, 0, "");
   const dOk = await persistStateToGitHub();
   if (res.ok && dOk) {
     const c2 = getHoldCache();
     delete c2[code];
     saveHoldCache(c2);
-    showStatus(`✅ 已彻底清除 ${code} 持仓标记并同步云端。`, false);
+    showStatus(`✅ 已彻底清除 ${code} 持仓并同步云端，后台不再监控该票。`, false);
   } else {
-    showStatus(`⚠️ ${code} 持仓已在本机清除，但云端 stock_pool.json 未同步（${esc(res.err || "网络超时")}），请稍后点「💼持仓」再清一次以防下次重算复活。`, "warn");
+    showStatus(`⚠️ ${code} 持仓已在本机清除，但云端 stock_pool.json 未同步（${esc(res.err || "网络超时")}），请稍后再清一次。`, "warn");
   }
 }
 
@@ -780,7 +875,6 @@ function calcFinalRankScoreJs(r) {
   return Math.max(0, Math.min(100, Math.round(base + lwScore)));
 }
 
-// 与 core_v98.py V10.2 1:1 严格同口径
 function combineV98AndLaowang(r, ctx) {
   const isManual = (r.source === "manual") || (Number(r.hold_cost || 0) > 0);
   if (isRowStaleTech(r)) {
@@ -858,9 +952,7 @@ function combineV98AndLaowang(r, ctx) {
   };
 
   if (timePhase === "EARLY_BAN") {
-    if (!hasLw) {
-      return [`🔍 早盘异动·${tag}(待验/10点定)`, "9:30-10:00全天候选出票｜可先点老王验资或等10点确认", true, 0];
-    }
+    if (!hasLw) return [`🔍 早盘异动·${tag}(待验/10点定)`, "9:30-10:00全天候选出票｜可先点老王验资或等10点确认", true, 0];
     if (lwTrap) return reject("早盘诱多", "早盘防诱多", "早盘冲高但老王明拉暗砸，严防高开套人");
     if ((lwRes || lwXi) && vwapHold) {
       const mode = lwRes ? "明暗共振" : "真暗吸";
@@ -1040,14 +1132,25 @@ function mergeCachedLaowangIntoState() {
       r.lw_anpan = cache[code].ap;
       hasLwCnt++;
     }
-    // 防脑裂墓碑校验：若本机显式清除了持仓(-1)，阻止云端旧 data.json 将其复活
-    if (holdCache[code] === -1) {
+
+    const hc = holdCache[code];
+    if (hc && hc.cleared) {
       r.hold_cost = null;
+      r.hold_peak = null;
+      r.hold_dd_pct = null;
+      r.hold_date = null;
     } else if (Number(r.hold_cost || 0) > 0) {
-      holdCache[code] = Number(r.hold_cost);
+      const mergedPeak = Math.max(Number(r.hold_peak || 0), Number(r.hold_cost), (hc && Number(hc.peak || 0)) || 0);
+      const ddV = Number(r.hold_dd_pct || (hc && hc.dd) || 3.5);
+      r.hold_peak = mergedPeak;
+      r.hold_dd_pct = ddV;
+      holdCache[code] = { cost: Number(r.hold_cost), peak: mergedPeak, dd: ddV, date: r.hold_date || (hc && hc.date) || "" };
       holdChanged = true;
-    } else if (Number(holdCache[code] || 0) > 0) {
-      r.hold_cost = Number(holdCache[code]);
+    } else if (hc && Number(hc.cost || 0) > 0) {
+      r.hold_cost = Number(hc.cost);
+      r.hold_peak = Math.max(Number(hc.peak || 0), Number(hc.cost));
+      r.hold_dd_pct = Number(hc.dd || 3.5);
+      r.hold_date = hc.date || "";
       r.source = "manual";
     }
   });
@@ -1411,7 +1514,7 @@ async function executeDelete() {
   }
 }
 
-// ==================== 🧠 V10.2 零估算大白话深度研判引擎 ====================
+// ==================== 🧠 V10.3 零估算大白话研判 + 移动回撤线与券商条件单预案 ====================
 function buildMktMoodHtml() {
   if (LIVE_MKT.shPct !== null && LIVE_MKT.zz1000Pct !== null) {
     const sh = LIVE_MKT.shPct, z1000 = LIVE_MKT.zz1000Pct, cyb = LIVE_MKT.cybPct;
@@ -1431,16 +1534,65 @@ function buildHoldBannerHtml(s) {
   const h = s._hold || evaluateHoldingAlert(s);
   if (!h) {
     return `<div id="csHoldBanner" class="hold-banner" style="background:#111827;border-color:#263147;color:#94a3b8;">
-      <span>💼 未录入持仓成本（买入后可一键记成本，开启实时破位与止盈报警）</span>
+      <span>💼 未录入持仓成本（点右侧记入成本与回撤线，开启云端后台钉钉专属守护）</span>
       <button class="btn-mini btn-hold" onclick="openHoldModal('${esc(s.code)}')">记入持仓</button>
     </div>`;
   }
   const cls = h.level === "danger" ? "danger" : (h.level === "profit" ? "profit" : "");
   const pnlTxt = `${h.pnl >= 0 ? "+" : ""}${h.pnl.toFixed(2)}%`;
+  const trailTxt = h.peakPnl >= 4.0
+    ? `回撤线 <b>${h.trailPrice.toFixed(2)}</b>(高点${h.peak.toFixed(2)}-${h.ddLimit}%)`
+    : `最高 ${h.peak.toFixed(2)} · 浮盈4%激活回撤线(-${h.ddLimit}%)`;
   return `<div id="csHoldBanner" class="hold-banner ${cls}">
-    <div><b>${esc(h.label)}</b> ｜ 成本 ${h.cost.toFixed(2)} ｜ 实时盈亏 <b>${pnlTxt}</b><br><span style="font-size:11.5px;opacity:0.9;">${esc(h.tip)}</span></div>
-    <button class="btn-mini btn-hold has-pos" onclick="openHoldModal('${esc(s.code)}')">改成本/清仓</button>
+    <div><b>${esc(h.label)}</b> ｜ 成本 ${h.cost.toFixed(2)} ｜ 浮盈 <b>${pnlTxt}</b> ｜ ${trailTxt}<br><span style="font-size:11.5px;opacity:0.92;">${esc(h.tip)}</span></div>
+    <button class="btn-mini btn-hold has-pos" onclick="openHoldModal('${esc(s.code)}')">改成本/回撤线</button>
   </div>`;
+}
+
+function buildHoldingStrategyCardHtml(s) {
+  const h = s._hold || evaluateHoldingAlert(s);
+  const price = Number(s.price || 0);
+  const pStop = Number(s.price_stop || 0);
+  const pSell = Number(s.price_sell || 0);
+  const basePx = h ? h.cost : price;
+  const ddPct = h ? h.ddLimit : 3.5;
+
+  if (!(basePx > 0)) return "";
+  const stopPx = (pStop > 0 && pStop < basePx) ? pStop : (basePx * 0.95);
+  const beTrigger = basePx * 1.05;
+  const trailActTrigger = basePx * 1.04;
+  const sellTarget = (pSell > basePx) ? pSell : (basePx * 1.08);
+
+  if (h) {
+    const peak = h.peak;
+    const trailPx = h.trailPrice;
+    const isTrailActive = h.peakPnl >= 4.0;
+    const isBeActive = h.peakPnl >= 5.0;
+    return `
+      <div class="brief-card" style="border-left:4px solid #38bdf8;">
+        <div class="brief-hd"><span>🛡️ 持仓高水位回撤守护 & 券商条件单挂单参数</span><span style="font-size:11px;color:#38bdf8;">钉钉后台已接管</span></div>
+        <ul class="brief-ul">
+          <li><b>① 初始保命止损线：</b>当前结构止损 <b>${stopPx.toFixed(2)}</b>（或浮亏 -5% = <b>${(basePx * 0.95).toFixed(2)}</b>），跌破绝不扛单。</li>
+          <li><b>② 保本上移线（+5% = ${beTrigger.toFixed(2)}）：</b>${isBeActive ? `<span class="b-good">✅ 已激活！</span>最高曾盈 +${h.peakPnl.toFixed(1)}%，止损底线已强制上移至成本 <b>${basePx.toFixed(2)}</b>，严禁盈利变亏损！` : `尚未触发；一旦涨破 <b>${beTrigger.toFixed(2)}</b> 立刻把止损上移到成本价 <b>${basePx.toFixed(2)}</b> 保本，不卖飞也不做电梯。`}</li>
+          <li><b>③ 高点移动回撤线（-${ddPct}%）：</b>当前记录最高价 <b>${peak.toFixed(2)}</b>，${isTrailActive ? `已激活动态回撤止盈位 <b class="b-warn">${trailPx.toFixed(2)}</b>（当前已回撤 ${h.ddFromPeak.toFixed(1)}%），跌破即锁定利润！` : `待浮盈过 +4%（<b>${trailActTrigger.toFixed(2)}</b>）自动激活，从最高点回撤超 <b>${ddPct}%</b> 立即钉钉报警。`}</li>
+          <li><b>④ 券商 APP 毫秒级双保险（建议 15 秒挂好）：</b>GitHub 后台巡检有 5~10 分钟延迟，防闪崩请直接在券商 APP 挂两张免费单：<br>
+            <span class="b-hi">• 止损条件单：</span>跌破 <b>${(isBeActive ? basePx : stopPx).toFixed(2)}</b> 自动提醒/卖出；<br>
+            <span class="b-hi">• 回落卖出单：</span>${isTrailActive ? `最新价从最高 <b>${peak.toFixed(2)}</b> 回落 <b>${ddPct}%</b>（触及 <b>${trailPx.toFixed(2)}</b>）卖出` : `涨至 <b>${beTrigger.toFixed(2)}</b> 以上后，拐头回落 <b>${ddPct}%</b> 自动卖出`}（冲 <b>${sellTarget.toFixed(2)}</b> 压力位可先止盈一半）。
+          </li>
+        </ul>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="brief-card" style="border-left:4px solid #38bdf8;">
+      <div class="brief-hd"><span>🛡️ 若在现价(${basePx.toFixed(2)})买入 · 持仓回撤与条件单预案</span><span style="font-size:11px;color:#94a3b8;">买后点上方「记入持仓」自动盯</span></div>
+      <ul class="brief-ul">
+        <li><b>切忌涨 1%~2% 就乱动卖飞：</b>不盯微幅波动，买入后只守 4 条硬线——<b>初始止损 ${stopPx.toFixed(2)}</b> / <b>+5%保本线 ${beTrigger.toFixed(2)}</b> / <b>压力高抛 ${sellTarget.toFixed(2)}</b> / <b>高点移动回撤 -${ddPct}%</b>。</li>
+        <li><b>双轨最优执行法：</b>买完后立刻点上方「<b>记入持仓</b>」让 GitHub 后台自动追踪最高价推钉钉；同时在券商 APP 顺手挂上「<b>跌破 ${stopPx.toFixed(2)} 止损</b>」+「<b>涨破 ${beTrigger.toFixed(2)} 后回落 ${ddPct}% 卖出</b>」免费条件单，兼顾毫秒防闪崩与吃满主升浪。</li>
+      </ul>
+    </div>
+  `;
 }
 
 function buildPlainBriefHtml(s) {
@@ -1503,7 +1655,7 @@ function buildPlainBriefHtml(s) {
     summary = `股价跌到低位（获利盘 ${winner ?? "-"}%），下跌日抗跌度 ${fmtSigned(downRes, "%")} 显示跌不动且有资金托底，但还没打出放量阳线确认反转。有老王真暗吸最多轻仓潜伏等【底启】。`;
   } else {
     headline = "👀 今日非新起爆买点 · 持仓守防线，空仓先观望";
-    summary = `今天没有触发 2~3 图同步新买点（原因：${s.blocked_reason || "可能昨日已触发处于冷却期，或当前仅单图异动"}）。若是已持仓股，不触发排雷柱即可按止损线安心持有；若是空仓，宁可错过也别硬上。`;
+    summary = `今天没有触发 2~3 图同步新买点（原因：${s.blocked_reason || "可能昨日已触发处于冷却期，或当前仅单图异动"}）。若是已持仓股，不触发排雷柱即可按下方动态止损/回撤线安心持有；若是空仓，宁可错过也别硬上。`;
   }
 
   let vcpRead = "";
@@ -1624,8 +1776,10 @@ function buildPlainBriefHtml(s) {
       <p class="brief-p">${summary}</p>
     </div>
 
+    ${buildHoldingStrategyCardHtml(s)}
+
     <div class="brief-card">
-      <div class="brief-hd"><span>🔬 V10.2 三核零估算机构体检</span></div>
+      <div class="brief-hd"><span>🔬 V10.3 三核零估算机构体检</span></div>
       <ul class="brief-ul">
         <li><b>独立抗跌：</b>${alphaRead || "-"}</li>
         <li><b>VCP 蓄势：</b>${vcpRead || "-"}</li>
@@ -1670,7 +1824,7 @@ function buildPlainBriefHtml(s) {
   `;
 }
 
-// ==================== 双模式弹窗（局部无闪屏 + 研判上下100%同步） ====================
+// ==================== 双模式弹窗 ====================
 function disposeCharts() {
   ACTIVE_CHARTS.forEach(c => { try { c.dispose(); } catch (_) {} });
   ACTIVE_CHARTS = [];
@@ -1713,7 +1867,6 @@ function updateOpenModalLiveDom() {
     if (tmp.firstElementChild) hb.replaceWith(tmp.firstElementChild);
   }
 
-  // 研判页全量同步更新 #csBriefContainer 且锁死滚动条位置，彻底杜绝上下打架与回弹
   if (MODAL_TAB === "brief") {
     const bc = document.getElementById("csBriefContainer");
     if (bc) {
@@ -1798,7 +1951,7 @@ async function openStockModal(code, tab="brief") {
       <div class="pane-bot" style="color:#ffd60a">${esc(s.c3_bot || "-")}</div>
     </div>
     <div class="pane-box">
-      <div class="pane-txt" style="color:#ffd60a"><b>图4·V10.2蓄势抗跌结构雷达(零估算)：</b>${esc(s.c4_top || "-")} <span style="color:#c084fc;">[紫线=有符号ER(0上多/0下空) · 金点=VCP压紧]</span></div>
+      <div class="pane-txt" style="color:#ffd60a"><b>图4·V10.3蓄势抗跌结构雷达(零估算)：</b>${esc(s.c4_top || "-")} <span style="color:#c084fc;">[紫线=有符号ER(0上多/0下空) · 金点=VCP压紧]</span></div>
       <div id="ch4" class="c-rad"></div>
       <div class="pane-bot" style="color:#64d2ff"><b>明日预案：</b>${esc(s.c4_bot || "-")}</div>
     </div>
@@ -1956,7 +2109,7 @@ function renderTable() {
 
   const alarmEl = document.getElementById("holdAlarmBar");
   if (urgentAlarms.length) {
-    alarmEl.innerHTML = `🔔 <b>持仓卖出/风控实时报警：</b><br>` + urgentAlarms.map(x => `• ${esc(x)}`).join("<br>");
+    alarmEl.innerHTML = `🔔 <b>持仓卖出/回撤实时报警：</b><br>` + urgentAlarms.map(x => `• ${esc(x)}`).join("<br>");
     alarmEl.className = "hold-alarm show";
   } else {
     alarmEl.className = "hold-alarm";
@@ -2035,7 +2188,7 @@ function renderTable() {
 
   const emptyMap = {
     focus: "尚无通过双卡验资的今日精选（请点「⚡ 一键去老王验资」，或跨日后先点「☁️ 云端重算」）",
-    hold: "尚未录入任何持仓股（在买入的股票行尾点「💼持仓」录入成本价，即可开启实时破位/止盈报警）",
+    hold: "尚未录入任何持仓股（在买入的股票行尾点「💼持仓」录入成本与回撤线，开启云端钉钉后台守护）",
     buy: "当前暂无【实操可买/强板】标的（未启动大底已单独放「🟡 底部潜伏」）",
     wait: "当前没有【竞价/早盘/待验】待确认股票",
     kick: "当前没有【老王不合/待踢】的淘汰股票",
@@ -2142,6 +2295,8 @@ function refreshLiveQuotes(manual) {
       }
     }
 
+    const holdCache = getHoldCache();
+    let holdPeakUpdated = false;
     rows.forEach(r => {
       const codeStr = String(r.code).trim();
       const sym = getPrefix(codeStr) + codeStr;
@@ -2174,6 +2329,19 @@ function refreshLiveQuotes(manual) {
           }
         }
         if (p[1]) r.name = p[1];
+        // 持仓自动推高最高价：建仓次日及之后用日内最高价，建仓当日仅用实时现价防误计买入前尖刺
+        if (Number(r.hold_cost || 0) > 0) {
+          const boughtEarlier = Boolean(r.hold_date && detectedDate && r.hold_date < detectedDate);
+          const candPeak = boughtEarlier && highP > 0 ? Math.max(price, highP) : price;
+          const oldPeak = Number(r.hold_peak || r.hold_cost);
+          if (candPeak > oldPeak) {
+            r.hold_peak = Math.round(candPeak * 1000) / 1000;
+            if (holdCache[codeStr] && !holdCache[codeStr].cleared) {
+              holdCache[codeStr].peak = r.hold_peak;
+              holdPeakUpdated = true;
+            }
+          }
+        }
         const ch = CHARTS_MAP[codeStr];
         if (ch && Array.isArray(ch.dates) && Array.isArray(ch.ohlc) && ch.dates.length) {
           const lastIdx = ch.dates.length - 1;
@@ -2184,11 +2352,12 @@ function refreshLiveQuotes(manual) {
         updated++;
       }
     });
+    if (holdPeakUpdated) saveHoldCache(holdCache);
     recomputeAndSortAll();
     LAST_LIVE_TIME = new Date().toTimeString().slice(0, 8);
     renderTable();
     updateOpenModalLiveDom();
-    if (manual) showStatus(`✅ 免遥控刷新完成：已同步 ${updated} 只股票现价、实时情绪与持仓风控（${LAST_LIVE_TIME}）`, false);
+    if (manual) showStatus(`✅ 免遥控刷新完成：已同步 ${updated} 只股票现价、实时情绪与持仓回撤线（${LAST_LIVE_TIME}）`, false);
   };
   sc.onerror = () => {
     if (manual) showStatus("⚠️ 实时行情拉取超时，请稍后再试。", "err");
@@ -2283,7 +2452,7 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
         if (run.conclusion === "success") {
           USER_CHOSE_TAB = false;
           await syncLatestDataFromGh();
-          showStatus(`✅ 云端 V10.2 全天候引擎完成（耗时 ${sec} 秒），今日四联图与排座已同步！`, false);
+          showStatus(`✅ 云端 V10.3 全天候引擎完成（耗时 ${sec} 秒），今日四联图与排座已同步！`, false);
           isSuccess = true;
         } else {
           showStatus(`⚠️ 云端任务失败（${run.conclusion}），请查看 GitHub Actions 日志。`, "err");
@@ -2325,7 +2494,7 @@ async function submitRunScreener() {
     return alert("请至少勾选 1 个选股条件");
   }
   closeModal("screenModal");
-  await triggerCloudWatch("screen_and_watch", "正在用 V10.2 全天候引擎扫全主板并按客观分排座（约 75 秒）...", inputs);
+  await triggerCloudWatch("screen_and_watch", "正在用 V10.3 全天候引擎扫全主板并按客观分排座（约 75 秒）...", inputs);
 }
 
 function resolveNameByQt(code) {
@@ -2497,13 +2666,6 @@ window.addEventListener("resize", () => ACTIVE_CHARTS.forEach(c => { try { c.res
 FATAL_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
 
 
-def get_pages_url():
-    if "/" not in GITHUB_REPO:
-        return ""
-    owner, repo = GITHUB_REPO.split("/", 1)
-    return f"https://{owner.lower()}.github.io/{repo}/"
-
-
 def parse_lw_to_wan(val):
     if val is None:
         return None
@@ -2671,31 +2833,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已生成 V10.2 全天候终端 {HTML_OUT}、{DATA_OUT} 与轻量分离包 {CHARTS_OUT}", flush=True)
-
-
-def push_notifications(title: str, md_text: str):
-    if DING_WEBHOOK:
-        try:
-            body = md_text if "盯盘" in md_text else f"【盯盘提醒】\n\n{md_text}"
-            resp = requests.post(
-                DING_WEBHOOK,
-                json={"msgtype": "markdown", "markdown": {"title": title, "text": body}},
-                timeout=12,
-            )
-            print("钉钉推送返回：", resp.status_code, resp.text, flush=True)
-        except Exception as e:
-            print("钉钉推送失败：", e, flush=True)
-    if PUSHPLUS_TOKEN:
-        try:
-            resp = requests.post(
-                "https://www.pushplus.plus/send",
-                json={"token": PUSHPLUS_TOKEN, "title": title, "content": md_text, "template": "markdown"},
-                timeout=12,
-            )
-            print("PushPlus推送返回：", resp.status_code, resp.text, flush=True)
-        except Exception as e:
-            print("PushPlus推送失败：", e, flush=True)
+    print(f"✅ 已静默生成 V10.3 全天候终端 {HTML_OUT}、{DATA_OUT} 与轻量分离包 {CHARTS_OUT}（选股不发钉钉）", flush=True)
 
 
 def main():
@@ -2716,7 +2854,6 @@ def main():
         print(f"今日({today_str})非交易日（最近交易日 {trade_date}），跳过定时执行。", flush=True)
         return
 
-    # 关键修复：0 <= from_open < 240 确保 9:25-9:29 集合竞价准确落入 CALL_AUCTION
     is_live_intraday = (trade_date == today_str) and (0 <= from_open < 240)
     time_phase = v98.get_time_phase(is_live_intraday, from_open)
     vol_ratio = v98.expected_vol_ratio(from_open) if is_live_intraday else 1.0
@@ -2726,7 +2863,6 @@ def main():
 
     pool = load_pool()
     precomputed = {}
-    screen_summary = ""
 
     do_screen = (RUN_MODE == "screen_and_watch") or (EVENT_NAME == "schedule")
     if do_screen:
@@ -2734,14 +2870,16 @@ def main():
             idx_map, stock_to_hy, is_live_intraday, from_open
         )
         if stat.get("auction_skip"):
-            screen_summary = "9:25-9:29集合竞价跳过全市场扫股（保留原池，已执行持仓低开核按体检）"
+            print("9:25-9:29集合竞价跳过全市场扫股（保留原池，已执行持仓低开核按体检）", flush=True)
         else:
             picked = active_list[:12] + di_list[:6]
             for s in picked:
                 precomputed[s["code"]] = s
             pool = merge_screener_into_pool(pool, picked, trade_date, clear_old_auto=CLEAR_OLD_AUTO)
-            screen_summary = f"V10.2全天候选股：强板/启动/右侧 {len(active_list)} 只（取前{min(12,len(active_list))}） / 抗跌大底 {len(di_list)} 只（取前{min(6,len(di_list))}）"
-        print(screen_summary, flush=True)
+            print(f"V10.3全天候选股完成：强板/启动/右侧 {len(active_list)} 只（入池{min(12,len(active_list))}） / 抗跌大底 {len(di_list)} 只（入池{min(6,len(di_list))}）", flush=True)
+
+    if ocr_info:
+        print(f"截图识股新入池：{'、'.join(ocr_info.get('added', [])) or '无'}", flush=True)
 
     if not pool:
         render_outputs({
@@ -2765,7 +2903,7 @@ def main():
                 need_calc.append(q)
 
     if need_calc:
-        print(f"使用 V10.2 core_v98 计算池内 {len(need_calc)} 只股票四联图...", flush=True)
+        print(f"使用 V10.3 core_v98 计算池内 {len(need_calc)} 只股票四联图...", flush=True)
         with ThreadPoolExecutor(max_workers=8) as ex:
             futs = [
                 ex.submit(v98.analyze_stock_v98, q, idx_map, stock_to_hy, is_live_intraday, from_open, True)
@@ -2780,7 +2918,7 @@ def main():
     charts_map = {}
     lw_kept = 0
     peer_ok_cnt = 0
-    hold_alarms = []
+    pool_dirty = False
     data_src_label = idx_info["src"]
 
     for item in pool:
@@ -2793,6 +2931,28 @@ def main():
 
         hold_cost = v98.to_float(item.get("hold_cost"), 0.0)
         hold_cost_val = round(hold_cost, 3) if hold_cost > 0 else None
+        hold_dd_val = None
+        hold_peak_val = None
+        hold_date_val = str(item.get("hold_date") or "").strip() or None
+
+        if hold_cost_val is not None:
+            raw_dd = v98.to_float(item.get("hold_dd_pct"), 3.5)
+            hold_dd_val = round(min(max(raw_dd, 1.0), 15.0), 1)
+            prev_peak = v98.to_float(item.get("hold_peak"), hold_cost_val)
+            cur_px = (rt["close"] if rt else (res["close"] if res else hold_cost_val)) or hold_cost_val
+            cur_hi = (rt["high"] if rt else cur_px) or cur_px
+            # 建仓次日及之后允许使用当日最高价推高 peak；建仓当日仅用当前现价防误计买入前冲高
+            bought_earlier = bool(hold_date_val and trade_date and hold_date_val < trade_date)
+            cand_peak = max(hold_cost_val, prev_peak, cur_px, cur_hi if bought_earlier else cur_px)
+            hold_peak_val = round(cand_peak, 3)
+            if hold_peak_val > prev_peak + 1e-4 or item.get("hold_peak") is None or item.get("hold_dd_pct") is None:
+                item["hold_peak"] = hold_peak_val
+                item["hold_dd_pct"] = hold_dd_val
+                if not hold_date_val:
+                    item["hold_date"] = trade_date
+                    hold_date_val = trade_date
+                pool_dirty = True
+
         is_manual = (item.get("source") == "manual") or (hold_cost_val is not None)
         lw_mp, lw_ap = prev_lw.get(code, (None, None))
         if lw_mp is not None or lw_ap is not None:
@@ -2831,18 +2991,15 @@ def main():
             )
             rank_sc = v98.calc_final_rank_score(focus_sc, mp_w, ap_w, raw_amt_wan)
 
-            if hold_cost_val and res.get("close"):
-                pnl_pct = (res["close"] - hold_cost_val) / hold_cost_val * 100.0
-                p_stop = res.get("price_stop") or 0
-                if has_risk or (p_stop > 0 and res["close"] < p_stop) or pnl_pct <= -5.0:
-                    hold_alarms.append(f"🚨 **{res['name']}({code})** 浮亏 `{pnl_pct:+.1f}%` 触发持仓破位/风控，注意离场！")
-
             rows.append({
                 "code": code,
                 "name": res["name"],
                 "group": item.get("group", "观察"),
                 "source": "manual" if is_manual else "auto",
                 "hold_cost": hold_cost_val,
+                "hold_peak": hold_peak_val,
+                "hold_dd_pct": hold_dd_val,
+                "hold_date": hold_date_val,
                 "added_date": item.get("added_date", trade_date),
                 "tech_date": r_tech_date,
                 "tech_close": r_tech_close,
@@ -2923,6 +3080,9 @@ def main():
                 "group": item.get("group", "观察"),
                 "source": "manual" if is_manual else "auto",
                 "hold_cost": hold_cost_val,
+                "hold_peak": hold_peak_val,
+                "hold_dd_pct": hold_dd_val,
+                "hold_date": hold_date_val,
                 "added_date": item.get("added_date", trade_date),
                 "tech_date": trade_date,
                 "tech_close": round(rt["close"], 2),
@@ -2951,6 +3111,9 @@ def main():
                 "lw_mingpan": lw_mp, "lw_anpan": lw_ap,
                 "signal": fb_sig, "signal_tip": fb_tip, "lw_keep": is_manual,
             })
+
+    if pool_dirty:
+        save_pool(pool)
 
     rows.sort(
         key=lambda r: (
@@ -2988,39 +3151,6 @@ def main():
         "rows": rows,
     }
     render_outputs(state_obj, charts_map)
-
-    focus_rows = [r for r in rows if (1 <= r.get("buy_rank", 0) <= 3) or (1 <= r.get("dragon_rank", 0) <= 2)]
-    strict_rows = [r for r in rows if r.get("lw_keep")]
-    pages_url = get_pages_url()
-    lines = [
-        f"### 📋 V10.2 全天候五维正交 + 持仓风控终端",
-        f"> 时间：{now_str} | 上证 `{idx_info['close']:.2f}` ({idx_info['pct']:+.2f}%·**{env_txt}**) | 今日精选 **{len(focus_rows)}** 只 / 留池 **{len(strict_rows)}/{len(rows)}** 只 | 精准对标 `{peer_ok_cnt}/{len(rows)}`",
-    ]
-    if hold_alarms:
-        lines.extend(hold_alarms)
-    if screen_summary:
-        lines.append(f"🎯 **{screen_summary}**")
-    if ocr_info:
-        lines.append(f"📷 **截图识股**：新入池 {'、'.join(ocr_info.get('added', [])) or '无'}")
-    if pages_url:
-        lines.append(f"🌐 **[点此打开 V10.2 终端（去老王验资 / 看持仓报警）]({pages_url})**")
-
-    show_list = focus_rows if focus_rows else strict_rows[:8]
-    if not show_list:
-        lines.append("ℹ️ 今日无通过 V10.2 严格共振验证的新标的，宁缺毋滥，空仓等待。")
-    for r in show_list:
-        b_rk = r.get("buy_rank", 0)
-        d_rk = r.get("dragon_rank", 0)
-        rk_s = {1: "🥇可买1 ", 2: "🥈可买2 ", 3: "🥉可买3 "}.get(b_rk, f"🚀强板{d_rk} " if d_rk else "")
-        a_s = f"{r['alpha_id']:+.1f}%" if r.get("alpha_id") is not None else "-"
-        er_s = f"{r['er10']:+.2f}" if r.get("er10") is not None else "-"
-        lines.append(
-            f"- {rk_s}**{r['name']}({r['code']})** [总分 `{r['rank_score']}` · {r['v98_tag']}] **{r['signal']}**  \n"
-            f"  现价 `{r['price']}`({r['change_pct']:+.2f}%) | 独超 `{a_s}` · VCR `{r.get('vcr')}` · ER `{er_s}` | 吸 `{r['price_xi']}` / 止 `{r['price_stop']}`  \n"
-            f"  {r['c4_top']}"
-        )
-
-    push_notifications(f"V10.2全天候({trade_date}) 精选{len(focus_rows)}/留池{len(strict_rows)}只", "\n\n".join(lines))
 
 
 if __name__ == "__main__":
