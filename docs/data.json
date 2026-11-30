@@ -1,16 +1,16 @@
 {
-  "update_time": "10:14",
+  "update_time": "10:17",
   "trade_date": "2026-11-30",
   "tech_date": "2026-11-30",
   "lw_date": "2026-11-30",
   "time_phase": "INTRADAY",
-  "vol_ratio": 0.375,
+  "vol_ratio": 0.385,
   "sh_close": "3605.40",
   "sh_pct": "-0.03",
   "env": "分化",
   "data_src": "东财全真+精准宽基",
   "hy_cover": "45/45",
-  "lw_status": "老王 12/12",
+  "lw_status": "老王 3/3",
   "rows": [
     {
       "code": "601886",
@@ -82,9 +82,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "-108.40",
-      "lw_anpan": "1119.20",
+      "lw_anpan": "1246.34",
       "signal": "⚡ 盘中试错·突(10%)",
-      "signal_tip": "2图[突](6灯) + 老王真暗吸(占13.5%)｜限半仓防回落",
+      "signal_tip": "2图[突](6灯) + 老王真暗吸(占15.1%)｜限半仓防回落",
       "lw_keep": true
     },
     {
@@ -156,10 +156,10 @@
       "c4_bot": "明日[抗跌低吸]:不破今低+强于基准低吸｜破6.30放弃",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "-49.56",
-      "lw_anpan": "63.57",
+      "lw_mingpan": "-82.06",
+      "lw_anpan": "63.11",
       "signal": "📌 自选保留·资金偏弱",
-      "signal_tip": "手动自选不自动踢｜未过双卡门槛(明-50/暗+64万·占0.9%)",
+      "signal_tip": "手动自选不自动踢｜未过双卡门槛(明-82/暗+63万·占0.9%)",
       "lw_keep": true
     },
     {
@@ -231,8 +231,8 @@
       "c4_bot": "明日[惯性走弱]:禁抄底!反抽不过9.70走,破8.76必清",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "-2661.57",
-      "lw_anpan": "-189.52",
+      "lw_mingpan": "-2700.20",
+      "lw_anpan": "-189.50",
       "signal": "📌 自选保留·观望体检",
       "signal_tip": "手动自选不自动踢｜今日非新起爆买点(仅观望体检)",
       "lw_keep": true
