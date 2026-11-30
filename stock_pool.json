@@ -21,12 +21,16 @@
     "code": "002653",
     "name": "海思科",
     "group": "V10中启",
-    "source": "auto",
+    "source": "manual",
     "added_date": "2026-11-30",
     "hit_times": 1,
     "v98_tag": "3图[中启]｜6灯",
     "def_price": 56.32,
-    "res_price": 70.23
+    "res_price": 70.23,
+    "hold_cost": 61.177,
+    "hold_peak": 61.177,
+    "hold_dd_pct": 3.5,
+    "hold_date": "2026-11-30"
   },
   {
     "code": "002774",
