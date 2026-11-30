@@ -1,12 +1,5 @@
 [
   {
-    "code": "600790",
-    "name": "轻纺城",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-11-30"
-  },
-  {
     "code": "003013",
     "name": "地铁设计",
     "group": "V10右侧",
@@ -168,7 +161,7 @@
     "added_date": "2026-11-27",
     "hit_times": 1,
     "v98_tag": "2图[底]｜3灯(潜伏)",
-    "def_price": 10,
+    "def_price": 10.0,
     "res_price": 12.45
   },
   {
@@ -203,6 +196,13 @@
     "v98_tag": "2图[底]｜5灯(潜伏)",
     "def_price": 6.37,
     "res_price": 6.96
+  },
+  {
+    "code": "600790",
+    "name": "轻纺城",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-11-30"
   },
   {
     "code": "002081",
