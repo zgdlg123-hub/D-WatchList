@@ -99,8 +99,6 @@ def build_tech_ref_map():
 def evaluate_holding_events(item, q, ref_row, trade_date, time_phase, sent_set):
     """
     评估单只持仓股当前触发的所有新报警事件，并返回 (new_events, mark_keys, updated_peak, summary_line)
-    - new_events: list of (priority_int, tag, detail_str)
-    - mark_keys: 本次推送成功后写入去重锁的 key 列表
     """
     cost = v98.to_float(item.get("hold_cost"), 0.0)
     dd_limit = round(min(max(v98.to_float(item.get("hold_dd_pct"), 3.5), 1.0), 15.0), 1)
@@ -257,9 +255,10 @@ def evaluate_holding_events(item, q, ref_row, trade_date, time_phase, sent_set):
                 )
             break
 
+    stop_str = f"{p_stop:.2f}" if p_stop > 0 else "-"
     summary_line = (
         f"**{q['name']}({item['code']})** 现 `{price:.2f}`(`{pct:+.2f}%`) | 成本 `{cost:.2f}` | 盈亏 **`{pnl:+.2f}%`** | "
-        f"最高 `{peak:.2f}` · 回撤线 `{trail_px:.2f}`(-{dd_limit}%) | 止损 `{p_stop:.2f if p_stop > 0 else 0:.2f}`"
+        f"最高 `{peak:.2f}` · 回撤线 `{trail_px:.2f}`(-{dd_limit}%) | 止损 `{stop_str}`"
     )
     return new_events, mark_keys, peak, summary_line
 
