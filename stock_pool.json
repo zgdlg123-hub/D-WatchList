@@ -1,5 +1,12 @@
 [
   {
+    "code": "600790",
+    "name": "轻纺城",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-11-30"
+  },
+  {
     "code": "003013",
     "name": "地铁设计",
     "group": "V10右侧",
