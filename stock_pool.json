@@ -1,5 +1,26 @@
 [
   {
+    "code": "301348",
+    "name": "蓝箭电子",
+    "group": "截图导入",
+    "source": "manual",
+    "added_date": "2026-11-30"
+  },
+  {
+    "code": "600186",
+    "name": "莲花控股",
+    "group": "截图导入",
+    "source": "manual",
+    "added_date": "2026-11-30"
+  },
+  {
+    "code": "002843",
+    "name": "泰嘉股份",
+    "group": "截图导入",
+    "source": "manual",
+    "added_date": "2026-11-30"
+  },
+  {
     "code": "600236",
     "name": "桂冠电力",
     "group": "V10右侧",
