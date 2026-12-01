@@ -1,47 +1,102 @@
 [
   {
-    "code": "000581",
-    "name": "威孚高科",
-    "group": "V10底启",
+    "code": "603816",
+    "name": "顾家家居",
+    "group": "V11底启",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[破底翻]｜5灯(豁免)",
+    "def_price": 23.86,
+    "res_price": 26.9
+  },
+  {
+    "code": "600101",
+    "name": "明星电力",
+    "group": "V11底启",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "3图[破底翻]｜5灯(豁免)",
-    "def_price": 16.37,
-    "res_price": 17.76
+    "def_price": 6.47,
+    "res_price": 7.52
+  },
+  {
+    "code": "600116",
+    "name": "三峡水利",
+    "group": "V11底启",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "3图[破底翻]｜5灯(豁免)",
+    "def_price": 5.42,
+    "res_price": 5.94
+  },
+  {
+    "code": "600563",
+    "name": "法拉电子",
+    "group": "V11做T",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "做T[振4.2%]｜折返47%",
+    "def_price": 99.41,
+    "res_price": 115.4
+  },
+  {
+    "code": "600008",
+    "name": "首创环保",
+    "group": "V11圆弧底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜5灯(潜伏)",
+    "def_price": 2.7,
+    "res_price": 2.85
+  },
+  {
+    "code": "000581",
+    "name": "威孚高科",
+    "group": "V11底启",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "3图[破底翻]｜5灯(豁免)",
+    "def_price": 16.29,
+    "res_price": 17.64
   },
   {
     "code": "600761",
     "name": "安徽合力",
-    "group": "V10底启",
+    "group": "V11底启",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "2图[破底翻]｜5灯(豁免)",
-    "def_price": 13.77,
-    "res_price": 15.67
+    "def_price": 13.7,
+    "res_price": 15.54
   },
   {
     "code": "601001",
     "name": "晋控煤业",
-    "group": "V10底启",
+    "group": "V11底启",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "2图[破底翻]｜5灯(豁免)",
-    "def_price": 14.02,
-    "res_price": 16.24
+    "def_price": 13.95,
+    "res_price": 16.11
   },
   {
     "code": "001221",
     "name": "悍高集团",
-    "group": "V10底启",
+    "group": "V11底启",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "3图[破底翻]｜6灯(豁免)",
-    "def_price": 30.08,
-    "res_price": 35.95
+    "def_price": 29.93,
+    "res_price": 35.45
   },
   {
     "code": "600299",
@@ -90,13 +145,13 @@
   {
     "code": "601083",
     "name": "锦江航运",
-    "group": "V10做T",
+    "group": "V11做T",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "做T[振4.5%]｜5灯·厚安全垫",
+    "v98_tag": "做T[振4.2%]｜折返56%",
     "def_price": 12.78,
-    "res_price": 15.05
+    "res_price": 14.63
   },
   {
     "code": "000690",
@@ -112,79 +167,79 @@
   {
     "code": "002727",
     "name": "一心堂",
-    "group": "V10做T",
+    "group": "V11做T",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "做T[振4.7%]｜6灯·中安全垫",
+    "v98_tag": "做T[振4.0%]｜折返62%",
     "def_price": 12.31,
-    "res_price": 14.12
+    "res_price": 13.8
   },
   {
     "code": "002351",
     "name": "漫步者",
-    "group": "V10做T",
+    "group": "V11做T",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "做T[振5.5%]｜5灯·中安全垫",
+    "v98_tag": "做T[振4.6%]｜折返52%",
     "def_price": 10.59,
-    "res_price": 12.8
+    "res_price": 12.39
   },
   {
     "code": "603036",
     "name": "如通股份",
-    "group": "V10圆弧底",
+    "group": "V11圆弧底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "2图[圆弧底]｜5灯(潜伏)",
-    "def_price": 13.13,
-    "res_price": 15.64
+    "v98_tag": "2图[圆弧底]｜6灯(潜伏)",
+    "def_price": 13.06,
+    "res_price": 14.35
   },
   {
     "code": "600033",
     "name": "福建高速",
-    "group": "V10圆弧底",
+    "group": "V11圆弧底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "2图[底]｜3灯(潜伏)",
-    "def_price": 3.5,
-    "res_price": 3.65
+    "def_price": 3.48,
+    "res_price": 3.69
   },
   {
     "code": "000848",
     "name": "承德露露",
-    "group": "V10圆弧底",
+    "group": "V11圆弧底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "2图[底]｜2灯(潜伏)",
-    "def_price": 7.29,
-    "res_price": 7.69
+    "def_price": 7.25,
+    "res_price": 7.7
   },
   {
     "code": "002332",
     "name": "仙琚制药",
-    "group": "V10圆弧底",
+    "group": "V11圆弧底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "2图[底]｜2灯(潜伏)",
-    "def_price": 8.39,
-    "res_price": 8.64
+    "v98_tag": "2图[底]｜3灯(潜伏)",
+    "def_price": 8.35,
+    "res_price": 8.78
   },
   {
     "code": "600820",
     "name": "隧道股份",
-    "group": "V10圆弧底",
+    "group": "V11底启",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "2图[底]｜4灯(潜伏)",
-    "def_price": 5.04,
-    "res_price": 5.29
+    "v98_tag": "3图[破底翻]｜5灯(豁免)",
+    "def_price": 4.94,
+    "res_price": 5.28
   },
   {
     "code": "603078",
