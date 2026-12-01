@@ -110,17 +110,6 @@
     "res_price": 11.81
   },
   {
-    "code": "002293",
-    "name": "罗莱生活",
-    "group": "V11隔日做T",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "T+1做T[箱位55%]｜振3.9%",
-    "def_price": 11.4,
-    "res_price": 12.61
-  },
-  {
     "code": "000937",
     "name": "冀中能源",
     "group": "V11圆弧底",
@@ -218,17 +207,6 @@
     "v98_tag": "3图[破底翻]｜5灯(豁免)",
     "def_price": 4.94,
     "res_price": 5.28
-  },
-  {
-    "code": "601083",
-    "name": "锦江航运",
-    "group": "V11隔日做T",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "T+1做T[箱位40%]｜振4.2%",
-    "def_price": 12.78,
-    "res_price": 14.18
   },
   {
     "code": "603036",
