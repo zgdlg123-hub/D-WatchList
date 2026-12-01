@@ -22,6 +22,17 @@
     "res_price": 9.31
   },
   {
+    "code": "002244",
+    "name": "滨江集团",
+    "group": "V10底启",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底启]｜6灯(豁免)",
+    "def_price": 8.45,
+    "res_price": 9.27
+  },
+  {
     "code": "000733",
     "name": "振华科技",
     "group": "V10强板",
@@ -33,15 +44,26 @@
     "res_price": 40.9
   },
   {
-    "code": "001313",
-    "name": "粤海饲料",
+    "code": "600539",
+    "name": "狮头股份",
     "group": "V10底启",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "3图[底启]｜5灯(豁免)",
-    "def_price": 6.04,
-    "res_price": 6.58
+    "v98_tag": "2图[底启]｜5灯(豁免)",
+    "def_price": 12.18,
+    "res_price": 12.8
+  },
+  {
+    "code": "603995",
+    "name": "甬金股份",
+    "group": "V10底启",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底启]｜5灯(豁免)",
+    "def_price": 19.52,
+    "res_price": 22.69
   },
   {
     "code": "600130",
@@ -53,6 +75,17 @@
     "v98_tag": "3图[强板]｜5灯",
     "def_price": 3.55,
     "res_price": 4.19
+  },
+  {
+    "code": "600438",
+    "name": "通威股份",
+    "group": "V10右侧",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[吸]｜5灯",
+    "def_price": 11.53,
+    "res_price": 12.72
   },
   {
     "code": "001216",
@@ -99,6 +132,28 @@
     "res_price": 3.81
   },
   {
+    "code": "000550",
+    "name": "江铃汽车",
+    "group": "V10抗跌底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜4灯(潜伏)",
+    "def_price": 15.6,
+    "res_price": 16.35
+  },
+  {
+    "code": "600882",
+    "name": "妙可蓝多",
+    "group": "V10抗跌底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜4灯(潜伏)",
+    "def_price": 18.05,
+    "res_price": 19.1
+  },
+  {
     "code": "000848",
     "name": "承德露露",
     "group": "V10抗跌底",
@@ -118,7 +173,18 @@
     "hit_times": 1,
     "v98_tag": "2图[底]｜3灯(潜伏)",
     "def_price": 6.69,
-    "res_price": 7.18
+    "res_price": 7.19
+  },
+  {
+    "code": "000937",
+    "name": "冀中能源",
+    "group": "V10抗跌底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜4灯(潜伏)",
+    "def_price": 4.02,
+    "res_price": 4.2
   },
   {
     "code": "600820",
@@ -130,28 +196,6 @@
     "v98_tag": "2图[底]｜4灯(潜伏)",
     "def_price": 5.04,
     "res_price": 5.23
-  },
-  {
-    "code": "000786",
-    "name": "北新建材",
-    "group": "V10抗跌底",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[底]｜4灯(潜伏)",
-    "def_price": 14.91,
-    "res_price": 16.1
-  },
-  {
-    "code": "002332",
-    "name": "仙琚制药",
-    "group": "V10抗跌底",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[底]｜2灯(潜伏)",
-    "def_price": 8.39,
-    "res_price": 8.64
   },
   {
     "code": "002270",
