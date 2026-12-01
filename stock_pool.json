@@ -1,12 +1,5 @@
 [
   {
-    "code": "002653",
-    "name": "海思科",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-01"
-  },
-  {
     "code": "603816",
     "name": "顾家家居",
     "group": "V11底启",
@@ -16,6 +9,39 @@
     "v98_tag": "2图[破底翻]｜5灯(豁免)",
     "def_price": 23.86,
     "res_price": 26.9
+  },
+  {
+    "code": "601001",
+    "name": "晋控煤业",
+    "group": "V11底启",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[破底翻]｜5灯(豁免)",
+    "def_price": 13.95,
+    "res_price": 16.11
+  },
+  {
+    "code": "600761",
+    "name": "安徽合力",
+    "group": "V11底启",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[破底翻]｜5灯(豁免)",
+    "def_price": 13.7,
+    "res_price": 15.54
+  },
+  {
+    "code": "000581",
+    "name": "威孚高科",
+    "group": "V11底启",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "3图[破底翻]｜5灯(豁免)",
+    "def_price": 16.29,
+    "res_price": 17.64
   },
   {
     "code": "600101",
@@ -40,61 +66,6 @@
     "res_price": 5.94
   },
   {
-    "code": "600563",
-    "name": "法拉电子",
-    "group": "V11做T",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "做T[振4.2%]｜折返47%",
-    "def_price": 99.41,
-    "res_price": 115.4
-  },
-  {
-    "code": "600008",
-    "name": "首创环保",
-    "group": "V11圆弧底",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[底]｜5灯(潜伏)",
-    "def_price": 2.7,
-    "res_price": 2.85
-  },
-  {
-    "code": "000581",
-    "name": "威孚高科",
-    "group": "V11底启",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "3图[破底翻]｜5灯(豁免)",
-    "def_price": 16.29,
-    "res_price": 17.64
-  },
-  {
-    "code": "600761",
-    "name": "安徽合力",
-    "group": "V11底启",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[破底翻]｜5灯(豁免)",
-    "def_price": 13.7,
-    "res_price": 15.54
-  },
-  {
-    "code": "601001",
-    "name": "晋控煤业",
-    "group": "V11底启",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[破底翻]｜5灯(豁免)",
-    "def_price": 13.95,
-    "res_price": 16.11
-  },
-  {
     "code": "001221",
     "name": "悍高集团",
     "group": "V11底启",
@@ -106,48 +77,15 @@
     "res_price": 35.45
   },
   {
-    "code": "600299",
-    "name": "安迪苏",
-    "group": "V10底启",
+    "code": "600820",
+    "name": "隧道股份",
+    "group": "V11底启",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "2图[底启]｜5灯(豁免)",
-    "def_price": 7.9,
-    "res_price": 8.38
-  },
-  {
-    "code": "000885",
-    "name": "城发环境",
-    "group": "V10底启",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "3图[破底翻]｜4灯(豁免)",
-    "def_price": 10.77,
-    "res_price": 11.58
-  },
-  {
-    "code": "001914",
-    "name": "招商积余",
-    "group": "V10底启",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[破底翻]｜5灯(豁免)",
-    "def_price": 8.01,
-    "res_price": 8.72
-  },
-  {
-    "code": "600461",
-    "name": "洪城环境",
-    "group": "V10底启",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[底启]｜4灯(豁免)",
-    "def_price": 8.25,
-    "res_price": 8.74
+    "v98_tag": "3图[破底翻]｜5灯(豁免)",
+    "def_price": 4.94,
+    "res_price": 5.28
   },
   {
     "code": "601083",
@@ -159,17 +97,6 @@
     "v98_tag": "做T[振4.2%]｜折返56%",
     "def_price": 12.78,
     "res_price": 14.63
-  },
-  {
-    "code": "000690",
-    "name": "宝新能源",
-    "group": "V10做T",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "做T[振3.8%]｜5灯·中安全垫",
-    "def_price": 5.21,
-    "res_price": 6
   },
   {
     "code": "002727",
@@ -194,6 +121,17 @@
     "res_price": 12.39
   },
   {
+    "code": "600563",
+    "name": "法拉电子",
+    "group": "V11做T",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "做T[振4.2%]｜折返47%",
+    "def_price": 99.41,
+    "res_price": 115.4
+  },
+  {
     "code": "603036",
     "name": "如通股份",
     "group": "V11圆弧底",
@@ -216,15 +154,15 @@
     "res_price": 3.69
   },
   {
-    "code": "000848",
-    "name": "承德露露",
+    "code": "600008",
+    "name": "首创环保",
     "group": "V11圆弧底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "2图[底]｜2灯(潜伏)",
-    "def_price": 7.25,
-    "res_price": 7.7
+    "v98_tag": "2图[底]｜5灯(潜伏)",
+    "def_price": 2.7,
+    "res_price": 2.85
   },
   {
     "code": "002332",
@@ -238,15 +176,22 @@
     "res_price": 8.78
   },
   {
-    "code": "600820",
-    "name": "隧道股份",
-    "group": "V11底启",
+    "code": "000848",
+    "name": "承德露露",
+    "group": "V11圆弧底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "3图[破底翻]｜5灯(豁免)",
-    "def_price": 4.94,
-    "res_price": 5.28
+    "v98_tag": "2图[底]｜2灯(潜伏)",
+    "def_price": 7.25,
+    "res_price": 7.7
+  },
+  {
+    "code": "002653",
+    "name": "海思科",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-01"
   },
   {
     "code": "603078",
