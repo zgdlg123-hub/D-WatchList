@@ -11,13 +11,39 @@ from requests.adapters import HTTPAdapter
 
 ACTIVE_KEYS = ("突", "攻", "推", "吸")
 
+# V10.6 分池双阶分数闸门（入池卡技术分 / 验资后留池卡综合总分；持仓与手动自选永远 0 分豁免）
+POOL_MIN_TECH_SCORE = {
+    "RIGHT": 36,
+    "BOTTOM_START": 32,
+    "MID_START": 40,
+    "BOTTOM_SEED": 28,
+    "DRAGON_BOARD": 38,
+    "QUASI_BOARD": 40,
+}
+POOL_MIN_TOTAL_SCORE = {
+    "RIGHT": 58,
+    "BOTTOM_START": 52,
+    "MID_START": 62,
+    "BOTTOM_SEED": 45,
+    "DRAGON_BOARD": 62,
+    "QUASI_BOARD": 65,
+}
+FEATURED_MIN_SCORE = 65
+LW_WARN_TRADE_MINS = 60
+LW_EXPIRE_TRADE_MINS = 90
+TECH_WARN_TRADE_MINS = 45
+SCAN_WARN_TRADE_MINS = 60
+BREADTH_FREEZE_UP_RATIO = 28.0
+BREADTH_FREEZE_DT_CNT = 15
+BREADTH_DIVERGE_UP_RATIO = 45.0
+
 EM_HIS_HOSTS = [
     "https://push2his.eastmoney.com",
     "https://82.push2his.eastmoney.com",
     "https://91.push2his.eastmoney.com",
 ]
 
-# V10.5 零估算精准市值基准（腾讯源 + 通达信 100% 精准一致、盘中实时、永不掉线）
+# V10.6 零估算精准市值基准（腾讯源 + 通达信 100% 精准一致、盘中实时、永不掉线）
 PEER_BENCHMARKS = [
     ("sh000300", "沪深300(精准)"),
     ("sh000905", "中证500(精准)"),
@@ -84,6 +110,54 @@ def clean_num(v, ndigits=2):
 
 def get_bj_now():
     return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+
+
+def _dt_to_trade_min(dt_bj):
+    """将北京时间映射为当日累计交易分钟数 [0, 240]（自动折叠 11:30-13:00 午休）"""
+    hm = dt_bj.hour * 60 + dt_bj.minute
+    if hm <= 9 * 60 + 30:
+        return 0
+    if hm <= 11 * 60 + 30:
+        return hm - (9 * 60 + 30)
+    if hm < 13 * 60:
+        return 120
+    if hm < 15 * 60:
+        return 120 + (hm - 13 * 60)
+    return 240
+
+
+def parse_bj_datetime(ts_val):
+    """兼容 epoch 秒/毫秒、'YYYY-MM-DD HH:MM:SS'、ISO 字符串解析为北京时间"""
+    tz_bj = datetime.timezone(datetime.timedelta(hours=8))
+    if ts_val is None or ts_val == "":
+        return None
+    try:
+        if isinstance(ts_val, datetime.datetime):
+            return ts_val.astimezone(tz_bj) if ts_val.tzinfo else ts_val.replace(tzinfo=tz_bj)
+        if isinstance(ts_val, (int, float)):
+            sec = float(ts_val) / 1000.0 if float(ts_val) > 1e11 else float(ts_val)
+            return datetime.datetime.fromtimestamp(sec, tz=tz_bj)
+        s = str(ts_val).strip()
+        if s.isdigit():
+            sec = float(s) / 1000.0 if len(s) >= 12 else float(s)
+            return datetime.datetime.fromtimestamp(sec, tz=tz_bj)
+        s = s.replace("Z", "+00:00").replace("/", "-")
+        dt = datetime.datetime.fromisoformat(s)
+        return dt.astimezone(tz_bj) if dt.tzinfo else dt.replace(tzinfo=tz_bj)
+    except Exception:
+        return None
+
+
+def calc_trading_minutes_between(past_ts, now_bj=None):
+    """计算距上次刷新已流逝的 A 股交易分钟数；跨交易日返回 9999；午休自动暂停计时"""
+    if now_bj is None:
+        now_bj = get_bj_now()
+    dt = parse_bj_datetime(past_ts)
+    if dt is None:
+        return None
+    if dt.date() != now_bj.date():
+        return 9999
+    return max(0, _dt_to_trade_min(now_bj) - _dt_to_trade_min(dt))
 
 
 def calc_from_open(now_bj):
@@ -185,6 +259,7 @@ def fetch_qt_batch(symbols):
         pe_ttm = to_float(parts[39], default=1.0)
         float_mv = to_float(parts[44])
         zt_p = to_float(parts[47])
+        dt_p = to_float(parts[48]) if len(parts) > 48 else 0.0
         ts = parts[30] if len(parts) > 30 else ""
         date_str = f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}" if len(ts) >= 8 and ts[:8].isdigit() else ""
         if price <= 0 or open_p <= 0 or vol <= 0:
@@ -213,6 +288,7 @@ def fetch_qt_batch(symbols):
             "float_mv": float_mv,
             "capital": max(capital, 1.0),
             "zt_price": zt_p,
+            "dt_price": dt_p,
             "is_loss": pe_ttm < 0,
         }
     return out
@@ -309,7 +385,7 @@ def preload_peer_benchmarks(days=280):
 
     with _PEER_LOCK:
         _PEER_LOADED = True
-    print(f"V10.5 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
+    print(f"V10.6 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
 
 
 def get_peer_benchmark(float_mv, days=280):
@@ -479,7 +555,7 @@ def tdx_filter(cond, n):
 
 
 def calc_chip_metrics(O, H, L, C, V, cap, turn_hist=None, lookback=360, bins=160):
-    """V10.5 360日严格因果三角衰减筹码分布：同步输出获利比(winners)、集中度(scr)与头顶真实套牢主峰(peak_up)"""
+    """V10.6 360日严格因果三角衰减筹码分布：输出获利比(winners)、集中度(scr)、头顶主峰(peak_up)与脚下底峰承接率(bot_support)"""
     n = len(C)
     start = max(0, n - max(lookback, 250))
     lo = float(np.min(L[start:])) - 0.01
@@ -489,12 +565,14 @@ def calc_chip_metrics(O, H, L, C, V, cap, turn_hist=None, lookback=360, bins=160
             np.full(n, 50.0, dtype=float),
             np.full(n, 30.0, dtype=float),
             np.full(n, np.nan, dtype=float),
+            np.full(n, 30.0, dtype=float),
         )
     grid = np.linspace(lo, hi, bins)
     chips = np.zeros(bins, dtype=float)
     winners = np.full(n, 50.0, dtype=float)
     scr = np.full(n, 30.0, dtype=float)
     peak_up = np.full(n, np.nan, dtype=float)
+    bot_support = np.full(n, 30.0, dtype=float)
     fallback_t = V / max(cap, 1.0)
     if turn_hist is not None:
         raw_t = np.where((~np.isnan(turn_hist)) & (turn_hist > 0), turn_hist / 100.0, fallback_t)
@@ -533,7 +611,9 @@ def calc_chip_metrics(O, H, L, C, V, cap, turn_hist=None, lookback=360, bins=160
             up_m = grid > ci * 1.012
             if np.any(up_m) and (np.sum(chips[up_m]) / tot >= 0.08):
                 peak_up[i] = grid[up_m][int(np.argmax(chips[up_m]))]
-    return winners, scr, peak_up
+            bot_m = (grid >= ci * 0.85) & (grid <= ci * 1.015)
+            bot_support[i] = np.sum(chips[bot_m]) / tot * 100.0
+    return winners, scr, peak_up, bot_support
 
 
 def build_index_map(sh_quote, days=280):
@@ -606,9 +686,10 @@ def compute_v10_series(
     chip_lookback=360,
 ):
     """
-    V10.5 严格因果全序列指标计算引擎（零未来函数）：
-    - 接入头顶真实筹码主峰(chip_up)与60日内未回补向下跳空缺口(gap_res)，双门槛补平3%近身阻力盲区
-    - 相对爆量派发防线(rel_t_boom)增加开盘30分钟保护，新增高位相对3日滞涨(rel_stag3)与40日大双头顶背离
+    V10.6 严格因果全序列指标计算引擎（零未来函数）：
+    - 筹码主峰(chip_up) + 底峰承接率(bot_support) + 60日未补向下跳空缺口(gap_res)
+    - 修复 high_win_dump 对低位光头实体大阳线的误杀，并适度放宽低位暴力首破量比/乖离
+    - 保留相对爆量(30分钟保护)、高位3日相对滞涨与40日大双头顶背离全套排雷
     """
     n = len(df)
     O = df["open"].to_numpy(dtype=float)
@@ -747,7 +828,9 @@ def compute_v10_series(
     t_hist_est = T_hist.copy()
     if is_live_intraday and (not np.isnan(t_hist_est[-1])) and (not zt[-1]):
         t_hist_est[-1] = t_hist_est[-1] / ratio_turn
-    winner, scr, chip_up = calc_chip_metrics(O, H, L, C, est_vol, capital, turn_hist=t_hist_est, lookback=chip_lookback, bins=160)
+    winner, scr, chip_up, bot_support = calc_chip_metrics(
+        O, H, L, C, est_vol, capital, turn_hist=t_hist_est, lookback=chip_lookback, bins=160
+    )
     win_chg = winner - ref(winner, 1)
 
     tr1 = np.maximum(np.maximum(H - L, np.abs(H - ref_c1)), np.abs(L - ref_c1))
@@ -761,6 +844,8 @@ def compute_v10_series(
     upper_shd = (H - np.maximum(O, C)) / amp_diff
     body_rate = (C - O) / amp_diff
     solid_yang = zt | ((upper_shd < 0.30) & (hold_rate >= 0.65) & (body_rate >= 0.45))
+    # V10.6 走弱确认锁：防止把低位光头实体大阳线突破新高误杀为高获利派发
+    weak_bar = (C < O) | (upper_shd >= 0.35) | (~vwap_hold) | (pct < 3.0)
 
     llv60 = llv(L, 60)
     gain60 = (C - llv60) / np.maximum(np.nan_to_num(llv60, nan=0.001), 0.001) * 100.0
@@ -769,7 +854,6 @@ def compute_v10_series(
     real_turn = np.where((~np.isnan(T_hist)) & (T_hist > 0), T_hist, V / max(capital, 1.0) * 100.0)
     turn = np.where(intraday_arr, real_turn / ratio_turn, real_turn)
     avg_t20 = np.nan_to_num(ref(ma(real_turn, 20), 1), nan=3.0)
-    # V10.5 修复1：相对爆量防线统一加开盘30分钟保护，彻底杜绝早盘误触落/排雷
     rel_t_boom = mine_vol_stable & (avg_t20 < 3.5) & (turn >= np.maximum(avg_t20 * 3.2, 5.5))
 
     h10 = hhv(H, 10)
@@ -818,7 +902,7 @@ def compute_v10_series(
             res = np.minimum(res, cand)
         return res
 
-    # V10.5：追踪 60 日内所有尚未回补的向下跳空缺口（取最近一档压盘）
+    # 追踪 60 日内所有尚未回补的向下跳空缺口
     gap_res = np.full(n, np.nan, dtype=float)
     active_gaps = []
     for k in range(1, n):
@@ -850,7 +934,7 @@ def compute_v10_series(
     m_real_res = np.minimum(m_hard, m_soft)
     tom_res = np.where(m_real_res < 900000.0, m_real_res, np.maximum(2.0 * (H + L + C) / 3.0 - L, C + atr14))
 
-    # ================= 图 3：六灯排座体检仪 V9.4 =================
+    # ================= 图 3：六灯排座体检仪 =================
     diff = ema(C, 8) - ema(C, 13)
     dea = ema(diff, 5)
     rsv = (C - llv(L, 8)) / np.maximum(np.nan_to_num(hhv(H, 8) - llv(L, 8), nan=0.001), 0.001) * 100.0
@@ -873,7 +957,7 @@ def compute_v10_series(
     l6 = k1 >= d1
     lights = l1.astype(int) + l2.astype(int) + l3.astype(int) + l4.astype(int) + l5.astype(int) + l6.astype(int)
 
-    # ================= 全套风控排雷防线（含大盘股相对爆量 + 高位3日相对滞涨 + 40日大M头） =================
+    # ================= 全套风控排雷防线（含大盘股相对爆量 + 高位3日相对滞涨 + 40日大M头 + 解除光头强阳误杀） =================
     brk = normal_mb & (cross(bbi, C) | ((ref_c1 >= ref(bbi, 1)) & (ref_c1 >= today_def) & (C < today_def)))
     auction_nuke = auction_arr & (ref_c1 >= ref(bbi, 1)) & (open_pct <= -3.5)
     nuke = normal_mb & (
@@ -885,7 +969,6 @@ def compute_v10_series(
     ho_brk = normal_mb & (~zt) & (~touch_fail) & (open_pct >= 4.0) & (C < O) & (C < vwap)
     fake_bo = normal_mb & (~zt) & (~touch_fail) & (H > today_res * 1.005) & (C < today_res) & (C < vwap)
 
-    # V10.5 修复2a：补齐低换手中大盘股的高位3日爆量滞涨（限定高位防误杀底部放量建仓）
     gain3 = (C - ref(C, 3)) / np.maximum(np.nan_to_num(ref(C, 3), nan=0.001), 0.001) * 100.0
     turn3 = rsum(turn, 3)
     rel_stag3 = (
@@ -911,12 +994,13 @@ def compute_v10_series(
         & (count_cond((C < vwap) & ((C < ref_c1) | (C < O)), 3) == 3)
         & (C < ma5) & (ma5 < ref(ma5, 1)) & (C < ref(C, 3) * 0.985) & (~brk)
     )
-    high_win_dump = normal_mb & (~zt) & (~touch_fail) & (winner >= 92.0) & (
+    # V10.6：加入 weak_bar 确认，不再误杀低位突破新高的光头实体强阳线
+    high_win_dump = normal_mb & (~zt) & (~touch_fail) & (winner >= 92.0) & weak_bar & (
         (real_turn >= 15.0)
         | (mine_vol_stable & (
             (turn >= 16.0)
             | ((turn >= 12.0) & (upper_shd >= 0.38))
-            | (rel_t_boom & ((C < O) | (upper_shd >= 0.35) | (C < vwap)))
+            | rel_t_boom
         ))
     )
     p_rush = (
@@ -934,7 +1018,7 @@ def compute_v10_series(
     stop_dist = np.maximum((C - tom_def) / np.maximum(C, 0.001) * 100.0, np.minimum(np.maximum(vol_rate * 1.35, 3.2), 5.5))
     rr = np.maximum((tom_res - C) / np.maximum(C, 0.001) * 100.0, 0.0) / np.maximum(stop_dist, 0.001)
 
-    # ================= 图 1：V9.8 融通主图（全天候准确量比 + 前10分钟禁缩量吸） =================
+    # ================= 图 1：V10.6 融通主图（放宽低位暴力第一枪量比与乖离） =================
     strong_gene = count_cond(zt | ((pct >= 4.0) & (vr5 >= 1.25) & vwap_hold), 8) >= 1
     yang_days = barslast(~((C >= O) & (C > ref_c1)))
     ma5_safe = np.maximum(np.nan_to_num(ma5, nan=0.001), 0.001)
@@ -947,24 +1031,28 @@ def compute_v10_series(
     )
     base_clean = xi_clean & (~reduce)
 
+    low_bo_ok = (gain60 < 35.0) & (~np.isnan(ref_h20)) & (C > ref_h20)
+    gong_vr_max = np.where(low_bo_ok, 5.5, 3.8)
+    gong_dev_max = np.where(low_bo_ok, 2.30, 1.85)
+
     tu_raw = (
         base_clean & liq10 & l2 & (real_turn < 15.0) & (turn < 15.0) & (~big_press)
         & box_coil & (C > ref_h10) & (C >= ma60) & (C > O) & vwap_hold
         & (pct >= 3.0) & (pct <= 8.5) & (upper_shd < 0.35) & (vr5 >= 1.30) & (early_arr | (vr5 <= 6.0))
-        & (winner >= 45.0) & (winner <= 92.0) & (gain60 < 45.0) & (H < up_rail * 1.02) & (rr >= 0.9)
+        & (winner >= 45.0) & (winner <= 95.0) & (gain60 < 45.0) & (H < up_rail * 1.02) & (rr >= 0.9)
     )
     gong_raw = (
         base_clean & liq15 & l1 & l2 & l4 & (l5 | l6) & (~vol_hot)
         & (C >= cost20) & (~big_press) & (C > ref_c1) & (C > O) & (upper_shd < 0.35)
-        & (pct >= 2.8) & (pct <= 7.8) & not_lag & (vr5 >= 1.10) & (early_arr | (vr5 <= 3.8))
-        & (turn < 18.0) & (winner >= 50.0) & (winner <= 92.0) & (H < up_rail * 1.01)
-        & (gain60 < 65.0) & (dev5 <= 1.85) & (rr >= 0.9) & (~tu_raw)
+        & (pct >= 2.8) & (pct <= 8.2) & not_lag & (vr5 >= 1.10) & (early_arr | (vr5 <= gong_vr_max))
+        & (turn < 18.0) & (winner >= 50.0) & (winner <= 95.0) & (H < up_rail * 1.02)
+        & (gain60 < 65.0) & (dev5 <= gong_dev_max) & (rr >= 0.85) & (~tu_raw)
     )
     tui_raw = (
         base_clean & liq10 & l1 & l2 & l4 & (~vol_hot)
         & (ma10 >= ma20) & (ma5 >= ref(ma5, 1)) & (yang_days >= 2) & (yang_days <= 4)
         & (pct >= 0.6) & (pct <= 3.5) & (upper_shd < 0.32) & (L >= ref_c1 * 0.985)
-        & (vr5 >= 0.85) & (early_arr | (vr5 <= 2.2)) & (turn < 13.0) & (winner <= 92.0)
+        & (vr5 >= 0.85) & (early_arr | (vr5 <= 2.2)) & (turn < 13.0) & (winner <= 94.0)
         & (H < up_rail * 1.01) & (dev5 <= 1.25) & (gain60 < 55.0) & (rr >= 0.9)
         & (~tu_raw) & (~gong_raw)
     )
@@ -1004,7 +1092,7 @@ def compute_v10_series(
     m_luo = tdx_filter(
         normal_mb & (~zt) & (~m_qi) & ((ctrl > 0.0) | ((m_qiju >= 1) & (m_qiju <= 25)))
         & (
-            ((winner >= 90.0) & (touch_fail | (turn >= 18.0) | ((turn >= 12.0) & ((upper_shd >= 0.38) | (C < vwap))) | (rel_t_boom & ((C < O) | (upper_shd >= 0.35) | (C < vwap)))))
+            ((winner >= 90.0) & (touch_fail | (weak_bar & ((turn >= 18.0) | ((turn >= 12.0) & ((upper_shd >= 0.38) | (C < vwap))) | rel_t_boom))))
             | ((hhv(ctrl, 10) >= 6.0) & cross(ctrl_ma, ctrl) & ((C < ma5) | (C < vwap)))
             | ((winner >= 70.0) & (C < O) & (C < vwap) & (vr5 >= 1.5) & (pct <= -2.0))
         ),
@@ -1023,7 +1111,7 @@ def compute_v10_series(
     m_po = tdx_filter(brk, 3) & (~(m_luo | m_che))
     m_right = m_tu | m_gong | m_tui | m_xi
 
-    # ================= 图 2：真量资庄控 V9.8（补40日大双头资金顶背离） =================
+    # ================= 图 2：真量资庄控 V10.6（40日双头背离 + 解除光头强阳误杀） =================
     pos_flow = np.where(H > L, ((C - L) - (H - C)) / amp_diff, np.where(C >= ref_c1, 1.0, -1.0))
     vwap_flow = np.where(H > L, np.clip((C - vwap) / amp_diff * 2.0, -1.0, 1.0), np.where(C >= ref_c1, 1.0, -1.0))
     net_flow = pos_flow * 0.6 + vwap_flow * 0.4
@@ -1041,19 +1129,19 @@ def compute_v10_series(
 
     zj_tu_raw = (
         normal_mb & (~auction_arr) & (~touch_fail) & (scr <= 26.0) & (zj_flow > 0.0) & (zj_flow > ref(zj_flow, 1))
-        & (net_flow >= 0.20) & (ref(winner, 1) >= 28.0) & (winner >= 45.0) & (winner <= 92.0) & (win_chg >= 8.0)
+        & (net_flow >= 0.20) & (ref(winner, 1) >= 28.0) & (winner >= 45.0) & (winner <= 95.0) & (win_chg >= 8.0)
         & ((C > O) | zt) & vwap_hold & (vr5 >= 1.25) & (turn < 16.0) & (zt | (est_amt >= 100000000.0))
     )
     zj_gong_raw = (
         normal_mb & (~auction_arr) & (~touch_fail) & (zj_flow >= 5.0) & (zj_flow > ref(zj_flow, 1)) & (zj_flow > zj_ma)
         & (net_flow >= 0.30) & ((elasticity >= 0.60) | (vr5 >= 1.25)) & (pct >= 2.8) & (C > O) & vwap_hold
-        & (turn < 18.0) & (winner >= 50.0) & (winner <= 92.0) & (zt | (est_amt >= 120000000.0)) & (~zj_tu_raw)
+        & (turn < 18.0) & (winner >= 50.0) & (winner <= 95.0) & (zt | (est_amt >= 120000000.0)) & (~zj_tu_raw)
     )
     zj_tui_raw = (
         normal_mb & (~auction_arr) & (~touch_fail)
         & (count_cond((zj_flow > 0.0) & (zj_flow >= ref(zj_flow, 1)), 3) == 3)
         & (net_flow >= 0.15) & (scr <= 28.0) & (pct >= 0.5) & (pct <= 3.5) & (C >= O) & vwap_hold
-        & (turn < 14.0) & (winner <= 92.0) & (zt | (est_amt >= 80000000.0)) & (~zj_tu_raw) & (~zj_gong_raw)
+        & (turn < 14.0) & (winner <= 94.0) & (zt | (est_amt >= 80000000.0)) & (~zj_tu_raw) & (~zj_gong_raw)
     )
     zj_xi_raw = (
         normal_mb & (~auction_arr) & xi_vol_ready & (~touch_fail) & (zj_flow > 0.0) & (ref(hhv(zj_flow, 8), 1) >= 10.0)
@@ -1081,7 +1169,7 @@ def compute_v10_series(
     zj_top_div15 = (hhv(H, 3) >= hhv(H, 15) * 0.99) & (hhv(zj_flow, 15) >= 18.0) & (zj_flow < hhv(zj_flow, 15) * 0.65)
     zj_top_div40 = (hhv(H, 3) >= hhv(H, 40) * 0.99) & (hhv(zj_flow, 40) >= 22.0) & (zj_flow < hhv(zj_flow, 40) * 0.55) & (zj_flow < ref(zj_flow, 1))
     zj_top_div = (zj_top_div15 | zj_top_div40) & (net_flow < 0.0) & ((C < vwap) | (C < O))
-    zj_high_dump = (winner >= 90.0) & (touch_fail | (((turn >= 15.0) | rel_t_boom) & (net_flow < 0.15)) | ((turn >= 12.0) & (net_flow < -0.20)))
+    zj_high_dump = (winner >= 90.0) & (touch_fail | (weak_bar & (((turn >= 15.0) | rel_t_boom) & (net_flow < 0.15))) | ((turn >= 12.0) & (net_flow < -0.20)))
     zj_escape = (hhv(zj_flow, 10) >= 12.0) & (cross(np.zeros(n), zj_flow) | (cross(zj_ma, zj_flow) & (net_flow < -0.25) & (C < vwap)))
     zj_luo = tdx_filter(normal_mb & (~zt) & (~zj_buy) & ((zj_flow > 0.0) | ((zj_buyju >= 1) & (zj_buyju <= 25))) & (zj_top_div | zj_high_dump | zj_escape), 4)
     zj_po = tdx_filter(normal_mb & (~zt) & (~zj_buy) & (~zj_luo) & cross(np.zeros(n), zj_flow) & (net_flow <= -0.20) & (zj_flow < zj_ma), 4)
@@ -1096,7 +1184,7 @@ def compute_v10_series(
     zj_blue = (zj_flow < 0.0) & (zj_flow <= ref(zj_flow, 1))
     zj_good_zt = zt & (gain60 < 45.0) & (count_cond(zt, 5) <= 2) & (real_turn >= 2.0) & (real_turn <= 15.0) & (zj_flow > 0.0) & (scr <= 26.0)
 
-    # ================= 图 4：V10.5 蓄势抗跌结构雷达（补40日大双头强弱+MACD顶背离） =================
+    # ================= 图 4：V10.6 蓄势抗跌结构雷达 =================
     rs_top_div15 = (hhv(H, 3) >= hhv(H, 15) * 0.99) & (hhv(rs_peer, 15) >= 5.0) & (rs_peer < hhv(rs_peer, 15) * 0.65)
     rs_top_div40 = (hhv(H, 3) >= hhv(H, 40) * 0.99) & (hhv(rs_peer, 40) >= 8.0) & (rs_peer < hhv(rs_peer, 40) * 0.55) & (rs_peer < ref(rs_peer, 1))
     rs_top_div = (
@@ -1140,7 +1228,7 @@ def compute_v10_series(
         & (peer_ratio >= hhv(peer_ratio, 20) * 0.995)
         & (alpha_id >= 1.8) & (rs_peer5 >= 2.5) & (er10 >= 0.35)
         & (C > O) & vwap_hold & (pct >= 2.8) & (pct <= 8.2) & (upper_shd < 0.35)
-        & (vr5 >= 1.10) & (turn < 18.0) & (winner <= 92.0) & (H < up_rail * 1.02) & (~tu_pass)
+        & (vr5 >= 1.10) & (turn < 18.0) & (winner <= 95.0) & (H < up_rail * 1.02) & (~tu_pass)
     )
     gong_pass = gong_draft & liq15 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.85)
 
@@ -1149,7 +1237,7 @@ def compute_v10_series(
         & (rs_peer > 0.0) & (count_cond(rs_peer > ref(rs_peer, 1), 3) == 3)
         & (rs_peer5 >= 2.0) & (er10 >= 0.45) & (alpha_id >= 0.3)
         & (C >= O) & vwap_hold & (pct >= 0.5) & (pct <= 3.5) & (upper_shd < 0.35)
-        & (turn < 13.0) & (winner <= 92.0) & (H < up_rail * 1.01) & (~tu_pass) & (~gong_pass)
+        & (turn < 13.0) & (winner <= 94.0) & (H < up_rail * 1.01) & (~tu_pass) & (~gong_pass)
     )
     tui_pass = tui_draft & liq10 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.85)
 
@@ -1224,6 +1312,7 @@ def compute_v10_series(
 
     return {
         "n": n, "dates": dates, "peer_name": peer_name,
+        "is_live_intraday": bool(is_live_intraday), "from_open": int(from_open),
         "O": O, "H": H, "L": L, "C": C, "V": V, "A": A,
         "normal_mb": normal_mb, "zt": zt, "zt_price": zt_price, "zt_cnt5": zt_cnt5,
         "touch_fail": touch_fail, "pct": pct, "open_pct": open_pct,
@@ -1236,8 +1325,8 @@ def compute_v10_series(
         "bbi": bbi, "ma5": ma5, "ma20": ma20, "ma60": ma60, "m120": m120, "m250": m250,
         "cost20": cost20, "cost60": cost60, "h20": h20, "h60": h60, "h120": h120,
         "ref_h10": ref_h10, "ref_h20": ref_h20, "up_rail": up_rail, "dn_rail": dn_rail,
-        "winner": winner, "scr": scr, "chip_up": chip_up, "gap_res": gap_res,
-        "atr14": atr14, "atr_y": atr_y, "upper_shd": upper_shd,
+        "winner": winner, "scr": scr, "chip_up": chip_up, "bot_support": bot_support, "gap_res": gap_res,
+        "atr14": atr14, "atr_y": atr_y, "upper_shd": upper_shd, "weak_bar": weak_bar,
         "gain60": gain60, "vr5": vr5, "real_turn": real_turn, "turn": turn,
         "vcr": vcr, "vcp_tight": vcp_tight, "vcp_dot": vcp_dot, "vcp_coil": vcp_coil,
         "vol_dry": vol_dry, "er10": er10, "box_coil": box_coil,
@@ -1263,12 +1352,71 @@ def compute_v10_series(
         "rs_di": rs_di, "rs_che_raw": rs_che_raw,
         "r_po": r_po, "r_zha": r_zha, "r_lei": r_lei, "r_luo": r_luo, "r_yin": r_yin, "r_ya": r_ya, "r_che": r_che,
     }
-def classify_bar_signal(s, i, pick_flags=(True, True, True, True)):
-    """单一路由真相源：实盘与回测 100% 共用"""
+def calc_market_breadth(quotes):
+    """V10.6 零成本计算全主板真实涨跌广度（利用已拉取的 2000+ 只实时行情，防指数失真）"""
+    total = up_cnt = dn_cnt = flat_cnt = zt_cnt = dt_cnt = 0
+    for q in (quotes or {}).values():
+        nm = str(q.get("name", "")).upper()
+        if "ST" in nm or nm.startswith("S") or "退" in nm:
+            continue
+        pc = float(q.get("prev_close") or 0.0)
+        cl = float(q.get("close") or 0.0)
+        if pc <= 0 or cl <= 0:
+            continue
+        total += 1
+        pct_v = (cl - pc) / pc * 100.0
+        if pct_v > 0.05:
+            up_cnt += 1
+        elif pct_v < -0.05:
+            dn_cnt += 1
+        else:
+            flat_cnt += 1
+        zt_p = float(q.get("zt_price") or 0.0)
+        dt_p = float(q.get("dt_price") or 0.0)
+        if zt_p > 0 and cl >= zt_p - 1e-4:
+            zt_cnt += 1
+        elif dt_p > 0 and cl <= dt_p + 1e-4:
+            dt_cnt += 1
+        elif pct_v >= 9.85:
+            zt_cnt += 1
+        elif pct_v <= -9.85:
+            dt_cnt += 1
+
+    up_ratio = round(up_cnt / total * 100.0, 1) if total > 0 else 50.0
+    is_freeze = bool(total >= 300 and (up_ratio < BREADTH_FREEZE_UP_RATIO or dt_cnt >= BREADTH_FREEZE_DT_CNT))
+    is_diverge = bool((not is_freeze) and total >= 300 and up_ratio < BREADTH_DIVERGE_UP_RATIO)
+    label = "冰点" if is_freeze else ("分化" if is_diverge else "暖盘")
+    return {
+        "total": total,
+        "up_cnt": up_cnt,
+        "down_cnt": dn_cnt,
+        "flat_cnt": flat_cnt,
+        "up_ratio": up_ratio,
+        "zt_cnt": zt_cnt,
+        "dt_cnt": dt_cnt,
+        "is_freeze": is_freeze,
+        "is_diverge": is_diverge,
+        "label": label,
+        "ts": get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
+def classify_bar_signal(
+    s,
+    i,
+    pick_flags=(True, True, True, True),
+    is_loss=False,
+    market_breadth=None,
+):
+    """V10.6 单一路由真相源：独立准强板隔离 + 筹码底峰加权 + 亏损扣分 + 分池技术分门槛"""
     pick_3_active, pick_2_active, pick_3_di, pick_2_di = pick_flags
     need_active = pick_3_active or pick_2_active
     need_di = pick_3_di or pick_2_di
     ln = int(s["lights"][i])
+
+    is_live_bar = bool(s.get("is_live_intraday", False)) and (i == s["n"] - 1)
+    from_open = int(s.get("from_open", 240)) if is_live_bar else 240
+    breadth_freeze = bool((market_breadth or {}).get("is_freeze", False))
 
     has_fatal_risk = bool(
         s["brk"][i] or s["nuke"][i] or s["touch_fail"][i] or s["mine_all"][i] or s["bleed"][i] or s["touch_sell"][i]
@@ -1296,6 +1444,29 @@ def classify_bar_signal(s, i, pick_flags=(True, True, True, True)):
         if s["good_zt"][i] or s["rs_di_qi"][i] or s["rs_zhong_qi"][i]:
             dragon_cs.append("蓄势强板")
     low_dragon_zt = bool(low_dragon_base and len(dragon_cs) >= 2)
+
+    # V10.6 独立赛道：QUASI_BOARD（准强板），仅盘中 10:00-14:55 有效，盘后未封自动清零，冰点盘自动禁开
+    quasi_window_ok = bool(is_live_bar and (from_open >= 30) and (from_open < 240))
+    quasi_base = bool(
+        quasi_window_ok and (not breadth_freeze) and (not has_fatal_risk) and (not s["zt"][i])
+        and (7.5 <= s["pct"][i] <= 9.6)
+        and (s["gain60"][i] < 35.0) and (s["zt_cnt5"][i] <= 1)
+        and (not s["big_press"][i]) and (not s["sys_crash"][i]) and (not s["stag3"][i])
+        and s["vwap_hold"][i] and (s["upper_shd"][i] < 0.15) and (s["hold_rate"][i] >= 0.80)
+        and (s["vr5"][i] >= 1.25) and s["liq10"][i]
+        and (s["real_turn"][i] < 18.0) and (s["turn"][i] < 21.0)
+        and (s["zj_flow"][i] > 0.0) and (s["net_flow"][i] >= 0.30) and (s["alpha_id"][i] >= 2.5)
+    )
+    quasi_cs = []
+    if quasi_base:
+        if m_dragon_ok or s["m_gong"][i] or s["m_tu"][i] or (s["l2"][i] and s["C"][i] > s["ref_h10"][i]):
+            quasi_cs.append("主图")
+        if (s["zj_flow"][i] >= 5.0 and s["zj_flow"][i] > s["zj_ma"][i]) or s["zj_qi"][i] or s["zj_tu"][i] or s["zj_gong"][i]:
+            quasi_cs.append("资金")
+        if (s["rs_peer"][i] > 0.0 and s["alpha_id"][i] >= 3.0) or s["rs_tu"][i] or s["rs_gong"][i] or s["rs_qi"][i]:
+            quasi_cs.append("冲板雷达")
+    is_quasi_board = bool(quasi_base and len(quasi_cs) >= 2)
+
     not_zt_buyable = (not s["zt"][i]) and (s["pct"][i] < 8.8)
 
     pool = None
@@ -1307,8 +1478,12 @@ def classify_bar_signal(s, i, pick_flags=(True, True, True, True)):
 
     if (not has_fatal_risk) and need_active:
         d_cnt = len(dragon_cs)
+        q_b_cnt = len(quasi_cs)
         if low_dragon_zt and ((d_cnt == 3 and pick_3_active) or (d_cnt == 2 and pick_2_active)):
             pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "DRAGON_BOARD", d_cnt, "强板", dragon_cs, (ln < 5)
+
+        elif is_quasi_board and ((q_b_cnt == 3 and pick_3_active) or (q_b_cnt == 2 and pick_2_active)):
+            pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "QUASI_BOARD", q_b_cnt, "准强板", quasi_cs, (ln < 5)
 
         elif (
             not_zt_buyable and s["zone_bottom"][i] and (not s["big_press"][i]) and (not s["sys_crash"][i])
@@ -1326,7 +1501,8 @@ def classify_bar_signal(s, i, pick_flags=(True, True, True, True)):
                 pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "BOTTOM_START", q_cnt, "底启", q_cs, True
 
         elif (
-            not_zt_buyable and s["zone_middle"][i] and s["mid_qi_locks"][i]
+            (not breadth_freeze)
+            and not_zt_buyable and s["zone_middle"][i] and s["mid_qi_locks"][i]
             and (s["upper_shd"][i] < 0.35) and (s["net_flow"][i] >= 0.05)
         ):
             q_cs = []
@@ -1388,7 +1564,9 @@ def classify_bar_signal(s, i, pick_flags=(True, True, True, True)):
                 pool, hit_cnt, hit_word, hit_charts, lamp_exempt = "BOTTOM_SEED", dcnt, "底", dcs, True
 
     if pool is None:
-        if s["zt"][i] and (not low_dragon_zt):
+        if breadth_freeze and (s["zone_middle"][i] or (7.5 <= s["pct"][i] <= 9.6)):
+            blocked_reason = "全主板冰点普跌，禁开中部再启/准强板"
+        elif s["zt"][i] and (not low_dragon_zt):
             blocked_reason = "高位/弱板或共振不足已过滤"
         elif s["big_press"][i]:
             blocked_reason = "头顶紧贴半年/年线大顶死压"
@@ -1403,22 +1581,55 @@ def classify_bar_signal(s, i, pick_flags=(True, True, True, True)):
     if pool == "BOTTOM_SEED":
         has_fatal_risk = False
 
+    # V10.6 客观技术打分（满分65）：纳入筹码底峰承接率 + 强板盘口纯度 + 亏损股扣6分
     tech_score = 0.0
-    if pool in ("DRAGON_BOARD", "BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED"):
-        tech_score += 12.0 if s["scr"][i] <= 14.0 else (9.0 if s["scr"][i] <= 20.0 else (5.0 if s["scr"][i] <= 26.0 else 1.0))
-        tech_score += 12.0 if s["gain60"][i] < 15.0 else (9.0 if s["gain60"][i] < 30.0 else (5.0 if s["gain60"][i] < 45.0 else 1.0))
-        vcp_pts = 8.0 if s["vcp_coil"][i] else (6.0 if s["vcr"][i] <= 0.78 else (3.0 if s["vcr"][i] <= 0.90 else 0.0))
+    valid_pools = ("DRAGON_BOARD", "QUASI_BOARD", "BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED")
+    if pool in valid_pools:
+        tech_score += 11.0 if s["scr"][i] <= 14.0 else (8.0 if s["scr"][i] <= 20.0 else (4.0 if s["scr"][i] <= 26.0 else 1.0))
+        tech_score += 11.0 if s["gain60"][i] < 15.0 else (8.0 if s["gain60"][i] < 30.0 else (4.0 if s["gain60"][i] < 45.0 else 1.0))
+        bs_val = float(s["bot_support"][i]) if "bot_support" in s else 30.0
+        tech_score += 4.0 if bs_val >= 50.0 else (2.5 if bs_val >= 35.0 else (1.0 if bs_val >= 22.0 else 0.0))
+
+        vcp_pts = 7.5 if s["vcp_coil"][i] else (5.5 if s["vcr"][i] <= 0.78 else (2.5 if s["vcr"][i] <= 0.90 else 0.0))
         er_val = float(s["er10"][i])
-        er_pts = 8.0 if er_val >= 0.48 else (6.0 if er_val >= 0.32 else (3.0 if er_val >= 0.18 else (-4.0 if er_val <= -0.25 else 0.0)))
+        er_pts = 7.5 if er_val >= 0.48 else (5.5 if er_val >= 0.32 else (2.5 if er_val >= 0.18 else (-4.0 if er_val <= -0.25 else 0.0)))
         if pool in ("BOTTOM_START", "BOTTOM_SEED"):
-            tech_score += min(max(vcp_pts * 1.4 + max(er_pts, 0.0) * 0.6, 0.0), 16.0)
+            tech_score += min(max(vcp_pts * 1.4 + max(er_pts, 0.0) * 0.6, 0.0), 15.0)
         else:
-            tech_score += min(max(vcp_pts + er_pts, 0.0), 16.0)
+            tech_score += min(max(vcp_pts + er_pts, 0.0), 15.0)
+
         tech_score += 7.0 if hit_cnt >= 3 else 4.0
         tech_score += max(0.0, min(float(s["alpha_id"][i]), 5.0)) * 1.2
         tech_score += max(0.0, min(float(s["down_res15"][i]), 2.0)) * 2.0
-        tech_score += min(max(float(s["rr"][i]), 0.0), 2.5) * 3.2
+
+        if pool in ("DRAGON_BOARD", "QUASI_BOARD"):
+            tape_pts = (1.0 - min(float(s["upper_shd"][i]), 1.0)) * 3.5 + min(float(s["hold_rate"][i]), 1.0) * 3.0 + (1.5 if s["scr"][i] <= 18.0 else 0.5)
+            tech_score += min(tape_pts, 8.0)
+        else:
+            tech_score += min(max(float(s["rr"][i]), 0.0), 2.5) * 3.2
+
+        if is_loss:
+            tech_score -= 6.0
+
     focus_score = int(min(max(round(tech_score), 0), 65))
+
+    # V10.6 第一阶分数闸门：按池子卡入池技术分，低于及格线直接拦截不入候选池
+    pool_cn_map = {
+        "RIGHT": "右侧实操",
+        "BOTTOM_START": "底部启动",
+        "MID_START": "中部再启",
+        "BOTTOM_SEED": "底部潜伏",
+        "DRAGON_BOARD": "龙头强板",
+        "QUASI_BOARD": "准强板",
+    }
+    min_tech_req = POOL_MIN_TECH_SCORE.get(pool, 0) if pool else 0
+    if pool in POOL_MIN_TECH_SCORE and focus_score < min_tech_req:
+        loss_note = "(含亏损-6分)" if is_loss else ""
+        blocked_reason = f"{pool_cn_map.get(pool, pool)}技术分{focus_score}{loss_note}低于入池门槛({min_tech_req}分)"
+        pool = None
+        hit_cnt = 0
+        hit_word = ""
+        hit_charts = []
 
     return {
         "pool": pool,
@@ -1428,8 +1639,11 @@ def classify_bar_signal(s, i, pick_flags=(True, True, True, True)):
         "lamp_exempt": lamp_exempt,
         "has_fatal_risk": has_fatal_risk,
         "low_dragon_zt": low_dragon_zt,
+        "is_quasi_board": bool(pool == "QUASI_BOARD"),
         "blocked_reason": blocked_reason,
         "focus_score": focus_score,
+        "min_tech_score": POOL_MIN_TECH_SCORE.get(pool, 0) if pool else 0,
+        "min_total_score": POOL_MIN_TOTAL_SCORE.get(pool, 0) if pool else 0,
     }
 
 
@@ -1441,6 +1655,7 @@ def analyze_stock_v98(
     from_open,
     force_detail=False,
     pick_flags=None,
+    market_breadth=None,
 ):
     if pick_flags is None:
         pick_flags = (
@@ -1498,7 +1713,8 @@ def analyze_stock_v98(
 
     n = s["n"]
     i = n - 1
-    cls = classify_bar_signal(s, i, pick_flags=pick_flags)
+    is_loss = bool(q.get("is_loss", False))
+    cls = classify_bar_signal(s, i, pick_flags=pick_flags, is_loss=is_loss, market_breadth=market_breadth)
     pool = cls["pool"]
     if (pool is None) and (not force_detail):
         return None
@@ -1511,6 +1727,7 @@ def analyze_stock_v98(
     lamp_exempt = cls["lamp_exempt"]
     has_fatal_risk = cls["has_fatal_risk"]
     low_dragon_zt = cls["low_dragon_zt"]
+    is_quasi_board = cls["is_quasi_board"]
     blocked_reason = cls["blocked_reason"]
     focus_score = cls["focus_score"]
 
@@ -1519,8 +1736,10 @@ def analyze_stock_v98(
     early_ban = (time_phase == "EARLY_BAN")
     intraday_obs = is_live_intraday and (30 <= from_open < 210)
     ln = int(s["lights"][i])
+    breadth_freeze = bool((market_breadth or {}).get("is_freeze", False))
+    breadth_diverge = bool((market_breadth or {}).get("is_diverge", False))
 
-    # V10.5：精准识别头顶真实压力来源（优先报出跳空缺口与筹码主峰）
+    # 精准识别头顶真实压力来源（优先报出跳空缺口与筹码主峰）
     mr_val = float(s["tom_res"][i])
     cu_val = float(s["chip_up"][i]) if not np.isnan(s["chip_up"][i]) else -1.0
     gp_val = float(s["gap_res"][i]) if not np.isnan(s["gap_res"][i]) else -1.0
@@ -1553,7 +1772,7 @@ def analyze_stock_v98(
         and (s["alpha_id"][i] >= 1.0) and (s["er10"][i] >= 0.25)
     )
     near_res = bool(
-        s["normal_mb"][i] and (not s["zt"][i]) and (not s["touch_fail"][i])
+        s["normal_mb"][i] and (not s["zt"][i]) and (not s["touch_fail"][i]) and (not is_quasi_board)
         and (s["today_res"][i] * 0.985 <= s["C"][i] <= s["today_res"][i] * 1.008)
         and s["vwap_hold"][i] and (not s["touch_sell"][i]) and (not eff_bo)
     )
@@ -1580,7 +1799,7 @@ def analyze_stock_v98(
     def_code = (
         1 if s["brk"][i] else 2 if s["nuke"][i] else 3 if s["bad_bomb"][i] else 4 if s["ho_brk"][i] else
         5 if s["fake_bo"][i] else 6 if s["mine_core"][i] else 7 if s["stag3"][i] else 8 if s["bleed"][i] else
-        9 if s["good_bomb"][i] else 36 if low_dragon_zt else 10 if s["zt"][i] else 11 if s["touch_sell"][i] else
+        9 if s["good_bomb"][i] else 36 if low_dragon_zt else 37 if is_quasi_board else 10 if s["zt"][i] else 11 if s["touch_sell"][i] else
         12 if (near_res and not s["rs_qi"][i]) else 13 if (s["rs_che_raw"][i] and not s["rs_xi"][i]) else
         14 if (s["alert_raw"][i] and not s["rs_tu"][i]) else 0
     )
@@ -1588,7 +1807,7 @@ def analyze_stock_v98(
         15 if ((s["low_price_mine"][i] and has_draft) or liq_short) else
         16 if (s["mkt_freeze"][i] and has_draft) else
         17 if (s["sys_crash"][i] and (has_draft or eff_bo)) else
-        18 if (is_call_auction or (early_ban and (prev_plan or (ln >= 5 and s["vwap_hold"][i]) or pool in ("BOTTOM_START", "MID_START", "RIGHT", "DRAGON_BOARD")))) else
+        18 if (is_call_auction or (early_ban and (prev_plan or (ln >= 5 and s["vwap_hold"][i]) or pool in ("BOTTOM_START", "MID_START", "RIGHT", "DRAGON_BOARD", "QUASI_BOARD")))) else
         19 if ((s["tu_draft"][i] and s["rr"][i] < 0.85) or (s["gong_draft"][i] and s["rr"][i] < 0.85) or (s["tui_draft"][i] and s["rr"][i] < 0.85) or (s["xi_draft"][i] and s["rr"][i] < 0.75)) else
         20 if (intraday_obs and (s["rs_tu"][i] or s["rs_gong"][i] or s["rs_tui"][i] or s["rs_qi"][i]) and not eff_bo) else 0
     )
@@ -1615,29 +1834,38 @@ def analyze_stock_v98(
             )
         )
     )
+    if breadth_freeze:
+        env_k *= 0.5
+    elif breadth_diverge:
+        env_k *= 0.85
+
     base_pos = (
-        25.0 if (s["rs_gong"][i] or eff_bo) else (
-            20.0 if (s["rs_tu"][i] or s["rs_xi"][i] or s["rs_zhong_qi"][i] or pool == "MID_START") else (
-                15.0 if (s["rs_tui"][i] or s["rs_di_qi"][i] or pool in ("BOTTOM_START", "DRAGON_BOARD") or status_code == 36) else (
-                    10.0 if (s["rs_di"][i] or pool == "BOTTOM_SEED") else 0.0
+        10.0 if (pool == "QUASI_BOARD" or status_code == 37) else (
+            25.0 if (s["rs_gong"][i] or eff_bo) else (
+                20.0 if (s["rs_tu"][i] or s["rs_xi"][i] or s["rs_zhong_qi"][i] or pool == "MID_START") else (
+                    15.0 if (s["rs_tui"][i] or s["rs_di_qi"][i] or pool in ("BOTTOM_START", "DRAGON_BOARD") or status_code == 36) else (
+                        10.0 if (s["rs_di"][i] or pool == "BOTTOM_SEED") else 0.0
+                    )
                 )
             )
         )
     )
-    rr_k = 1.1 if s["rr"][i] >= 2.0 else (0.75 if s["rr"][i] < 1.2 else 1.0)
+    rr_k = 1.0 if pool in ("DRAGON_BOARD", "QUASI_BOARD") else (1.1 if s["rr"][i] >= 2.0 else (0.75 if s["rr"][i] < 1.2 else 1.0))
     raw_pos = min(base_pos * env_k * rr_k, 1.5 / max(s["stop_dist"][i], 0.1) * 100.0) * (
         0.5 if status_code == 24 else (0.7 if status_code == 21 else 1.0)
     )
-    pos_pct = int(min(max(int(raw_pos // 5) * 5, 10 if base_pos > 0 else 0), 25)) if base_pos > 0 else 0
+    max_cap_pos = 10 if pool == "QUASI_BOARD" else 25
+    min_floor_pos = 5 if (breadth_freeze or pool == "QUASI_BOARD") else 10
+    pos_pct = int(min(max(int(raw_pos // 5) * 5, min_floor_pos if base_pos > 0 else 0), max_cap_pos)) if base_pos > 0 else 0
 
     C_i, L_i, vwap_i = float(s["C"][i]), float(s["L"][i]), float(s["vwap"][i])
     struct_sell = min(s["today_res"][i], s["up_rail"][i]) if s["up_rail"][i] > C_i * 1.015 else s["today_res"][i]
     price_xi = (
         (min(C_i, max(s["today_def"][i], min(s["ma5"][i], vwap_i))) if is_live_intraday else min(C_i, max(s["tom_def"][i], s["ma5"][i])))
-        if (trend_ok or s["rs_right"][i] or pool in ("BOTTOM_START", "MID_START", "BOTTOM_SEED", "DRAGON_BOARD")) else 0.0
+        if (trend_ok or s["rs_right"][i] or pool in ("BOTTOM_START", "MID_START", "BOTTOM_SEED", "DRAGON_BOARD", "QUASI_BOARD")) else 0.0
     )
-    price_bo = (s["today_res"][i] if is_live_intraday else s["tom_res"][i]) if (trend_ok or s["rs_right"][i] or pool in ("BOTTOM_START", "MID_START", "DRAGON_BOARD")) else 0.0
-    if s["zt"][i]:
+    price_bo = (s["today_res"][i] if is_live_intraday else s["tom_res"][i]) if (trend_ok or s["rs_right"][i] or pool in ("BOTTOM_START", "MID_START", "DRAGON_BOARD", "QUASI_BOARD")) else 0.0
+    if s["zt"][i] or is_quasi_board:
         price_sell = s["zt_price"][i]
     elif C_i < vwap_i:
         price_sell = vwap_i
@@ -1648,16 +1876,22 @@ def analyze_stock_v98(
         price_sell = min(s["zt_price"][i], struct_sell)
 
     is_bottom_track = pool in ("BOTTOM_START", "BOTTOM_SEED") or bool(s["rs_di_qi"][i])
-    price_stop = L_i if (is_bottom_track or status_code == 34) else (s["today_def_final"][i] if is_live_intraday else s["tom_def"][i])
+    price_stop = (
+        vwap_i if is_quasi_board else (
+            L_i if (is_bottom_track or status_code == 34) else (s["today_def_final"][i] if is_live_intraday else s["tom_def"][i])
+        )
+    )
 
     # 图 1~4 大白话
     c1_risk = bool(
         (s["brk"][i] or s["nuke"][i] or s["touch_fail"][i] or s["mine_all"][i] or s["bleed"][i] or s["touch_sell"][i]
          or s["reduce"][i] or s["high_win_dump"][i] or s["m_luo"][i] or s["m_che"][i])
-        and (not s["zt"][i]) and (not (s["m_right"][i] or s["m_qi"][i]))
+        and (not s["zt"][i]) and (not (s["m_right"][i] or s["m_qi"][i] or is_quasi_board))
     )
     if low_dragon_zt:
         c1_cmd = "指令:【强板】低位优质首/二板(盘中可排/盘后次日接)"
+    elif is_quasi_board:
+        c1_cmd = "指令:【准强板】低位冲板进攻前哨(仅限轻仓5~10%，破均弃)"
     elif s["zt"][i]:
         c1_cmd = "指令:【高位/弱板】持仓格局(空仓慎排)"
     elif s["m_right"][i] and s["m_qi"][i]:
@@ -1692,7 +1926,8 @@ def analyze_stock_v98(
             )
         )
     )
-    s_state = "筹码高度锁仓" if s["scr"][i] <= 15 else ("筹码较集中" if s["scr"][i] <= 24 else "筹码较分散")
+    bs_i = float(s["bot_support"][i])
+    s_state = "底峰厚锁仓" if (s["scr"][i] <= 18 and bs_i >= 45) else ("筹码高度锁仓" if s["scr"][i] <= 15 else ("筹码较集中" if s["scr"][i] <= 24 else "筹码较分散"))
     e_state = (
         "(轻筹易拉)" if (s["elasticity"][i] >= 0.65 and s["pct"][i] >= 2.5) else (
             "(高换对倒)" if (s["turn"][i] >= 18 and s["net_flow"][i] < 0.15) else ""
@@ -1704,6 +1939,8 @@ def analyze_stock_v98(
         c2_bot = "非沪深主板或次新股,不适用本套资金模型"
     elif s["zj_good_zt"][i] or low_dragon_zt:
         c2_bot = "资金结论:【强板锁仓】低位筹码健康!盘中可排板/回封跟，盘后看次日接力"
+    elif is_quasi_board:
+        c2_bot = "资金结论:【准强板冲锋】光头实体强攻近板!需老王明暗双入确认，破均立刻弃"
     elif s["zt"][i]:
         c2_bot = "资金结论:高位/爆量涨停!持仓格局防炸,空仓切勿盲排"
     elif s["zj_qi"][i] and s["zj_right"][i]:
@@ -1748,7 +1985,7 @@ def analyze_stock_v98(
     if not s["normal_mb"][i]:
         c3_suffix = "非沪深主板/次新股不适用"
     elif lamp_exempt:
-        c3_suffix = f"底部赛道豁免绿灯({ln}灯也认·油门限轻仓)，核心看老王暗盘"
+        c3_suffix = f"底部/强板豁免绿灯({ln}灯也认·油门限轻仓)，核心看老王暗盘"
     elif ln == 6 and prev_ln < 6:
         c3_suffix = "首日六灯全亮转强!优先看共振买点"
     elif ln == 6:
@@ -1761,7 +1998,7 @@ def analyze_stock_v98(
         c3_suffix = "三灯及以下弱势区!仅底部豁免赛道看，右侧坚决管住手"
     c3_bot = f"{ln}亮{6 - ln}灭｜{c3_suffix}"
 
-    loss_tag = "[亏查F10]" if q.get("is_loss") else ""
+    loss_tag = "[亏-6分·禁精选]" if is_loss else ""
     s_jun = f"{vwap_i:.2f}"
     s_xi = f"{price_xi:.2f}"
     s_tu = f"{s['today_res'][i]:.2f}"
@@ -1821,6 +2058,7 @@ def analyze_stock_v98(
             f"龙头强板可排({pos_pct}%)｜盘中可排板/回封跟,破均{s_jun}撤" if is_live_intraday else
             f"龙头强板({pos_pct}%)｜已封板看明日接力预案,防{s_mfang}"
         ),
+        37: f"⚡ 准强板冲锋({pos_pct}%)｜仅限轻仓试错，封不住或破均{s_jun}立刻弃{loss_tag}",
     }
     bot_map = {
         0: "明日[不适用]:仅限沪深主板非ST满60日个股",
@@ -1860,6 +2098,7 @@ def analyze_stock_v98(
         34: f"明日[启动验证]:不破{s_low}且跑赢基准轻试｜破{s_low}必撤",
         35: "明日[底部潜伏]:老王真暗吸留池埋伏，等放量出【底启】加仓",
         36: f"明日[强板接力]:平~+3%承接强可轻追/回封排｜高开>6%不追｜防{s_mfang}",
+        37: f"盘中准强板:封死涨停{s['zt_price'][i]:.2f}转强板格局｜收盘未封自动失效踢出",
     }
 
     c4_top_txt = top_map.get(status_code, "")
@@ -1980,6 +2219,8 @@ def analyze_stock_v98(
         v98_tag = f"集合竞价｜{ln}灯"
     elif pool == "DRAGON_BOARD":
         v98_tag = f"{hit_cnt}图[强板]｜{ln}灯"
+    elif pool == "QUASI_BOARD":
+        v98_tag = f"{hit_cnt}图[准强板]｜{ln}灯"
     elif pool == "BOTTOM_START":
         v98_tag = f"{hit_cnt}图[底启]｜{ln}灯(豁免)"
     elif pool == "MID_START":
@@ -1991,10 +2232,13 @@ def analyze_stock_v98(
     else:
         v98_tag = f"未过共振｜{ln}灯·码{status_code}"
 
+    now_ts_str = get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
+
     return {
         "pool": pool,
         "pool_type": pool,
         "tech_date": s["dates"][i],
+        "tech_ts": now_ts_str,
         "tech_close": clean_num(C_i, 2),
         "v98_tag": v98_tag,
         "data_src": data_src,
@@ -2004,8 +2248,11 @@ def analyze_stock_v98(
         "hy_is_proxy": False,
         "is_zt": bool(s["zt"][i]),
         "is_good_zt": low_dragon_zt,
+        "is_quasi_board": is_quasi_board,
+        "is_loss": is_loss,
         "time_phase": time_phase,
         "vol_ratio": round(float(s["ratio"]), 4),
+        "vwap": clean_num(vwap_i, 2),
         "vwap_hold": bool(s["vwap_hold"][i]),
         "hit_cnt": hit_cnt,
         "hit_word": hit_word,
@@ -2014,8 +2261,12 @@ def analyze_stock_v98(
         "has_fatal_risk": has_fatal_risk,
         "blocked_reason": blocked_reason,
         "focus_score": focus_score,
+        "min_tech_score": cls["min_tech_score"],
+        "min_total_score": cls["min_total_score"],
+        "featured_min_score": FEATURED_MIN_SCORE,
         "lights": ln,
         "scr": clean_num(s["scr"][i], 1),
+        "bot_support": clean_num(bs_i, 1),
         "rr": clean_num(s["rr"][i], 2),
         "alpha_id": clean_num(s["alpha_id"][i], 2),
         "down_res": clean_num(s["down_res15"][i], 2),
@@ -2047,9 +2298,11 @@ def analyze_stock_v98(
         "price_bo": clean_num(price_bo, 2),
         "price_sell": clean_num(price_sell, 2),
         "price_stop": clean_num(price_stop, 2),
+        "today_res": clean_num(s["today_res"][i], 2),
         "tom_def": clean_num(L_i if is_bottom_track else s["tom_def"][i], 2),
-        "def_label": "撤位(今低)" if is_bottom_track else "明防",
+        "def_label": "撤位(今低)" if is_bottom_track else ("破均撤" if is_quasi_board else "明防"),
         "tom_res": clean_num(s["tom_res"][i], 2),
+        "tom_res_name": tom_res_name,
         "c1_cmd": c1_cmd,
         "c2_top": c2_top,
         "c2_bot": c2_bot,
@@ -2062,11 +2315,11 @@ def analyze_stock_v98(
 
 
 def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_flags=None, mv_min=None, mv_max=None):
-    """V10.5 全天候零估算全主板扫描（9:25-9:29 集合竞价友好跳过，9:30-15:00+盘后全畅通）"""
+    """V10.6 全天候全主板扫描：默认市值收紧 15-500 亿 + 全主板真实涨跌广度 + 准强板独立入池"""
     if mv_min is None:
         mv_min = to_float(os.environ.get("MV_MIN"), 15.0)
     if mv_max is None:
-        mv_max = to_float(os.environ.get("MV_MAX"), 800.0)
+        mv_max = to_float(os.environ.get("MV_MAX"), 500.0)
     if pick_flags is None:
         pick_flags = (
             env_flag("PICK_3_ACTIVE", True),
@@ -2076,11 +2329,11 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
         )
     p3a, p2a, p3d, p2d = pick_flags
     if not any(pick_flags):
-        return [], [], {"scanned": 0, "candidates": 0}
+        return [], [], {"scanned": 0, "candidates": 0, "market_breadth": None}
 
     if is_live_intraday and from_open <= 0:
         print("当前处于 9:25-9:29 集合竞价期(O=H=L=C)，跳过全市场扫描，请 9:30 开盘后(建议9:35后)再跑全天候选股。", flush=True)
-        return [], [], {"scanned": 0, "candidates": 0, "auction_skip": True}
+        return [], [], {"scanned": 0, "candidates": 0, "auction_skip": True, "market_breadth": None}
 
     is_early = is_live_intraday and (0 < from_open < 30)
     ratio = expected_vol_ratio(from_open) if is_live_intraday else 1.0
@@ -2091,6 +2344,8 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
     with ThreadPoolExecutor(max_workers=10) as ex:
         for res in ex.map(fetch_qt_batch, batches):
             quotes.update(res)
+
+    market_breadth = calc_market_breadth(quotes)
 
     candidates = []
     need_di = p3d or p2d
@@ -2115,28 +2370,32 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
         est_amt = q["amount"] / ratio if is_live_intraday else q["amount"]
         if (not is_zt_now) and est_amt < min_amt_pre:
             continue
+        # V10.6 预筛换手放宽到 12% / 22%，避免提前误杀低位暴力首破与准强板
         if (not is_zt_now) and q["turnover"] > 0:
             if is_early:
-                if q["turnover"] >= 10.0:
+                if q["turnover"] >= 12.0:
                     continue
             else:
-                if (q["turnover"] / ratio) >= 19.0:
+                if (q["turnover"] / ratio) >= 22.0:
                     continue
         candidates.append(q)
 
     phase_tag = get_time_phase(is_live_intraday, from_open)
-    print(f"V10.5全天候引擎[{phase_tag}]扫主板({mv_min:.0f}-{mv_max:.0f}亿) | 有效:{len(quotes)} | 精算:{len(candidates)}", flush=True)
+    print(
+        f"V10.6引擎[{phase_tag}]扫主板({mv_min:.0f}-{mv_max:.0f}亿) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%/涨停{market_breadth['zt_cnt']}/跌停{market_breadth['dt_cnt']}) | 有效:{len(quotes)} | 精算:{len(candidates)}",
+        flush=True,
+    )
     active_list, di_list = [], []
     with ThreadPoolExecutor(max_workers=10) as ex:
         futs = [
-            ex.submit(analyze_stock_v98, q, idx_map, stock_to_hy, is_live_intraday, from_open, False, pick_flags)
+            ex.submit(analyze_stock_v98, q, idx_map, stock_to_hy, is_live_intraday, from_open, False, pick_flags, market_breadth)
             for q in candidates
         ]
         for fut in as_completed(futs):
             res = fut.result()
             if not res:
                 continue
-            if res["pool"] in ("DRAGON_BOARD", "BOTTOM_START", "MID_START", "RIGHT"):
+            if res["pool"] in ("DRAGON_BOARD", "QUASI_BOARD", "BOTTOM_START", "MID_START", "RIGHT"):
                 active_list.append(res)
             elif res["pool"] == "BOTTOM_SEED":
                 di_list.append(res)
@@ -2154,7 +2413,14 @@ def run_full_screener(idx_map, stock_to_hy, is_live_intraday, from_open, pick_fl
         key=lambda x: (x.get("focus_score") or 0, x["hit_cnt"], x.get("down_res") or 0, -(x["winner"] or 50)),
         reverse=True,
     )
-    return active_list, di_list, {"scanned": len(quotes), "candidates": len(candidates)}
+    quasi_cnt = sum(1 for x in active_list if x.get("pool") == "QUASI_BOARD")
+    return active_list, di_list, {
+        "scanned": len(quotes),
+        "candidates": len(candidates),
+        "quasi_cnt": quasi_cnt,
+        "market_breadth": market_breadth,
+        "scan_ts": get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
 
 
 # ==================== 客观综合打分（技术65分 + 老王真金35分，总净流出封顶） ====================
@@ -2195,7 +2461,7 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan):
     return int(min(max(round(base + lw_score), 0), 100))
 
 
-# ==================== 全天候严格终筛裁决（含9:25集合竞价保护 + 盘中/尾盘双均价防线） ====================
+# ==================== V10.6 五级漏斗终审裁决（时效锁 + 硬排雷 + 冰点油门 + 分池分数线 + 准强板隔离） ====================
 
 def combine_v98_and_laowang(
     pool_type,
@@ -2214,26 +2480,54 @@ def combine_v98_and_laowang(
     vwap_hold=True,
     is_stale_tech=False,
     is_intraday_broken=False,
+    focus_score=None,
+    lw_ts=None,
+    is_loss=False,
+    market_breadth=None,
+    is_holding=False,
+    now_bj=None,
 ):
+    keep_protected = bool(is_manual or is_holding)
+    keep_pfx = "💼 持仓守护" if is_holding else "📌 自选保留"
+
+    # 第 1 级：数据时效锁（四图过期 / 盘中大回撤）
     if is_stale_tech:
-        if is_manual:
-            return "📌 自选·昨日图待重算", "新交易日已开盘，请点「☁️ 云端重算」更新今日四图后再判", True, 0
+        if keep_protected:
+            return f"{keep_pfx}·昨日图待重算", "新交易日已开盘，请点「☁️ 云端重算」更新今日四图后再判", True, 0
         return "⏳ 昨日图过期·待重算", "新交易日严禁拿昨日形态配今日老王，请点「☁️ 云端重算」", True, 0
 
     if is_intraday_broken:
-        if is_manual:
-            return "📌 自选·盘中大回撤", "现价较上次重算明显回落，旧买点已失效，请点「☁️ 云端重算」复核", True, 0
+        if keep_protected:
+            return f"{keep_pfx}·盘中大回撤", "现价较上次重算明显回落，旧买点已失效，请点「☁️ 云端重算」复核", True, 0
         return "⚠️ 盘中走坏·待重算", "现价较上午重算大幅回落，禁止沿用旧买点，请点「☁️ 云端重算」", True, 0
 
+    # 第 2 级：硬风控排雷（一票否决）
     if has_fatal_risk:
-        if is_manual:
-            return "📌 自选保留·风控预警", "手动自选不自动踢｜触发破/炸/雷/落/阴/撤或低开核按，注意防险", True, 0
+        if keep_protected:
+            return f"{keep_pfx}·风控预警", "持仓/自选不自动踢｜触发破/炸/雷/落/阴/撤或低开核按，立刻看防守位", True, 0
         return "❌ 踢出·风控排雷", "触发破/炸/雷/落/阴/撤或低开核按，无条件淘汰", False, 0
 
     if time_phase == "CALL_AUCTION":
         return "🔔 9:25集合竞价·待开盘", "竞价期无K线实体，盯紧持仓防核按，9:30开盘走稳(建议9:35后)再选股", True, 0
 
+    # 检查老王明暗盘数据时效（跨日或盘中超 90 交易分钟视为过期，禁止放行买点）
     has_lw = (lw_mp_wan is not None) or (lw_ap_wan is not None)
+    lw_age = calc_trading_minutes_between(lw_ts, now_bj=now_bj) if (has_lw and lw_ts) else None
+    lw_expired = bool(
+        has_lw and lw_age is not None and (
+            lw_age >= 9999 or (time_phase in ("EARLY_BAN", "INTRADAY", "TAIL_CONFIRM") and lw_age >= LW_EXPIRE_TRADE_MINS)
+        )
+    )
+    lw_warn_note = (
+        f"｜⚠️老王已过{lw_age}分建议复验"
+        if (has_lw and (not lw_expired) and lw_age is not None and time_phase in ("INTRADAY", "TAIL_CONFIRM") and lw_age >= LW_WARN_TRADE_MINS)
+        else ""
+    )
+
+    if lw_expired:
+        exp_txt = "跨日已过期" if lw_age >= 9999 else f"已超{lw_age}交易分过期"
+        return f"⏳ 老王{exp_txt}·待复验", f"老王明暗盘{exp_txt}，严禁拿旧资金下单，点去老王复验后再定", True, 0
+
     mp = float(lw_mp_wan or 0.0) if has_lw else 0.0
     ap = float(lw_ap_wan or 0.0) if has_lw else 0.0
     tot = mp + ap
@@ -2262,24 +2556,34 @@ def combine_v98_and_laowang(
         lw_weak_noise = has_lw and (ap > 0) and (not lw_res) and (not lw_xi)
     lw_trap = has_lw and (mp > 0 and ap < 0)
 
-    valid_pools = ("DRAGON_BOARD", "BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED")
+    def _reject(title_auto, title_manual, reason):
+        if keep_protected:
+            return f"{keep_pfx}·{title_manual}", f"持仓/自选不自动踢｜{reason}", True, 0
+        return f"❌ 踢出·{title_auto}", reason, False, 0
+
+    valid_pools = ("DRAGON_BOARD", "QUASI_BOARD", "BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED")
     if pool_type not in valid_pools:
         tip = blocked_reason if blocked_reason else "未通过严格多图共振验证"
-        if is_manual:
+        if keep_protected:
             if lw_res or lw_xi:
                 lw_txt = "老王真明暗双入" if lw_res else "老王真明砸暗吸"
-                return "📌 自选保留·暗盘观察", f"手动自选不自动踢｜未过买点但{lw_txt}，继续盯盘", True, 0
+                return f"{keep_pfx}·暗盘观察", f"持仓/自选不自动踢｜未过买点但{lw_txt}，继续盯盘{lw_warn_note}", True, 0
             if lw_trap:
-                return "📌 自选保留·防诱多", "手动自选不自动踢｜未过买点且老王明拉暗砸，防回落", True, 0
-            return "📌 自选保留·观望体检", f"手动自选不自动踢｜{tip}", True, 0
+                return f"{keep_pfx}·防诱多", "持仓/自选不自动踢｜未过买点且老王明拉暗砸，防回落", True, 0
+            return f"{keep_pfx}·观望体检", f"持仓/自选不自动踢｜{tip}", True, 0
         return "❌ 踢出·未过验证", f"{tip}，不进入实操池", False, 0
 
-    tag = hit_word or pool_type
+    # 第 3 级：全主板真实广度“冰点油门”
+    breadth_freeze = bool((market_breadth or {}).get("is_freeze", False))
+    breadth_note = f"｜🥶主板冰点(涨{(market_breadth or {}).get('up_ratio', 0):.0f}%)仓位已减半" if breadth_freeze else ""
+    if breadth_freeze and pool_type in ("QUASI_BOARD", "MID_START"):
+        return _reject("冰点禁开", "冰点慎开", f"全主板普跌冰点(上涨仅{(market_breadth or {}).get('up_ratio', 0):.0f}%)，严禁开准强板/中部再启")
 
-    def _reject(title_auto, title_manual, reason):
-        if is_manual:
-            return f"📌 自选保留·{title_manual}", f"手动自选不自动踢｜{reason}", True, 0
-        return f"❌ 踢出·{title_auto}", reason, False, 0
+    # 准强板盘后自动失效清理
+    if pool_type == "QUASI_BOARD" and time_phase == "AFTER_HOURS":
+        return _reject("准强板未封失效", "未封板回落", "收盘未能封死涨停，准强板信号已失效，严禁隔夜追高")
+
+    tag = hit_word or pool_type
 
     if time_phase == "EARLY_BAN":
         if not has_lw:
@@ -2296,6 +2600,8 @@ def combine_v98_and_laowang(
     if not has_lw:
         if pool_type == "DRAGON_BOARD":
             return "⏳ 待老王验资·强板", f"{hit_cnt}图[强板]({lights}灯)·需老王确认真封单", True, 0
+        if pool_type == "QUASI_BOARD":
+            return "⏳ 待老王验资·准强板", f"{hit_cnt}图[准强板]·仅盘中有效，需老王明暗双入才可轻试", True, 0
         if pool_type == "BOTTOM_START":
             return "⏳ 待老王验资·底启", f"{hit_cnt}图[底启](0灯豁免)·需暗盘真吸才可买", True, 0
         if pool_type == "BOTTOM_SEED":
@@ -2304,18 +2610,50 @@ def combine_v98_and_laowang(
             return "⏳ 待老王验资·中启", f"{hit_cnt}图[中启]+4锁全过·需老王验资防派发", True, 0
         return f"⏳ 待老王验资·{tag}", f"{hit_cnt}图[{tag}]({lights}灯)·点去老王终审", True, 0
 
-    def _cap_intraday(p):
+    # 第 4 级：分池验资后总分闸门（低分杂毛自动归入待踢；持仓与手动自选 0 分豁免）
+    final_score = calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan) if focus_score is not None else None
+    min_tot_req = POOL_MIN_TOTAL_SCORE.get(pool_type, 55)
+    score_tag = f"｜总分{final_score}/门槛{min_tot_req}" if final_score is not None else ""
+    loss_warn = "｜[亏股禁入精选]" if is_loss else ""
+
+    def _check_score_gate():
+        if final_score is not None and final_score < min_tot_req:
+            return _reject("分低淘汰", "综合分偏低", f"客观总分{final_score}低于该池留存门槛({min_tot_req}分)，优选淘汰")
+        return None
+
+    def _cap_pos(p):
+        p_out = p
         if time_phase == "INTRADAY":
-            return max(5, int((p * 0.5) // 5) * 5)
-        return p
+            p_out = max(5, int((p_out * 0.5) // 5) * 5)
+        if breadth_freeze:
+            p_out = max(5, int((p_out * 0.5) // 5) * 5)
+        return p_out
+
+    if pool_type == "QUASI_BOARD":
+        if not vwap_hold:
+            return _reject("准强板破均", "冲板破均价", "盘中已跌破分时均价，冲板失败立刻放弃")
+        if lw_res:
+            gate = _check_score_gate()
+            if gate is not None:
+                return gate
+            p = min(max(_cap_pos(10), 5), 10)
+            return f"⚡ 准强板·轻仓进攻({p}%)", f"{hit_cnt}图低位冲板 + 老王明暗双入(占{tot_pct:.1f}%){score_tag}｜破均价立刻弃{loss_warn}{lw_warn_note}", True, p
+        if lw_trap:
+            return _reject("冲板诱多", "冲板防诱多", "拉高近板但老王明拉暗砸，极易炸板大面")
+        if lw_xi or lw_weak_noise:
+            return _reject("冲板缺明盘", "冲板合资不足", f"准强板必须明暗双入，当前明{mp:+.0f}/暗{ap:+.0f}万不够硬")
+        return _reject("冲板净出", "冲板背离", "拉高近板但老王双线净出，严禁追高")
 
     if pool_type == "DRAGON_BOARD":
         if lw_res or lw_xi:
+            gate = _check_score_gate()
+            if gate is not None:
+                return gate
             mode = "明暗共振" if lw_res else "真暗盘承接"
-            p = min(max(pos_pct, 10), 15)
+            p = min(max(_cap_pos(max(pos_pct, 10)), 5), 15)
             if time_phase in ("INTRADAY", "TAIL_CONFIRM"):
-                return f"🚀 龙头强板·可排板({p}%)", f"{hit_cnt}图优质板 + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%)｜可排/回封跟，破均撤", True, p
-            return f"🚀 龙头强板·明日接力({p}%)", f"已封死强板 + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%)｜明平~+3%跟，高开>6%不追", True, p
+                return f"🚀 龙头强板·可排板({p}%)", f"{hit_cnt}图优质板 + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%){score_tag}｜可排/回封跟，破均撤{loss_warn}{breadth_note}{lw_warn_note}", True, p
+            return f"🚀 龙头强板·明日接力({p}%)", f"已封死强板 + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%){score_tag}｜明平~+3%跟，高开>6%不追{loss_warn}{breadth_note}", True, p
         if lw_trap:
             return _reject("诱多烂板", "强板防炸", "涨停但老王明拉暗砸，空仓慎排防次日低开")
         if lw_weak_noise:
@@ -2324,10 +2662,13 @@ def combine_v98_and_laowang(
 
     if pool_type == "BOTTOM_SEED":
         if lw_xi or lw_res:
+            gate = _check_score_gate()
+            if gate is not None:
+                return gate
             mode = "明暗双入" if lw_res else "真明砸暗吸"
-            p = _cap_intraday(10)
+            p = _cap_pos(10)
             pfx = "🟡 盘中潜伏" if time_phase == "INTRADAY" else "🟡 潜伏埋伏"
-            return f"{pfx}·底+暗吸({p}%)", f"{hit_cnt}图[底] + 老王{mode}(暗占{ap_pct:.1f}%)，轻仓潜伏等底启", True, p
+            return f"{pfx}·底+暗吸({p}%)", f"{hit_cnt}图[底] + 老王{mode}(暗占{ap_pct:.1f}%){score_tag}，轻仓潜伏等底启{loss_warn}{breadth_note}{lw_warn_note}", True, p
         if lw_trap:
             return _reject("假底诱多", "底防诱多", "老王明拉暗砸，防二次探底")
         if lw_weak_noise:
@@ -2339,12 +2680,15 @@ def combine_v98_and_laowang(
 
     if pool_type == "BOTTOM_START":
         if lw_res or lw_xi:
+            gate = _check_score_gate()
+            if gate is not None:
+                return gate
             mode = "明暗共振" if lw_res else "真明砸暗吸"
             base_p = 15 if hit_cnt >= 3 else 10
-            p = _cap_intraday(base_p)
+            p = _cap_pos(base_p)
             if time_phase == "INTRADAY":
-                return f"⚡ 盘中试错·底启({p}%)", f"{hit_cnt}图[底启] + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%)｜限半仓防回落，破今低撤", True, p
-            return f"✅ 实操可买·底启({p}%)", f"{hit_cnt}图[底启](免六灯) + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%)，破今低必撤", True, p
+                return f"⚡ 盘中试错·底启({p}%)", f"{hit_cnt}图[底启] + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%){score_tag}｜限半仓防回落，破今低撤{loss_warn}{breadth_note}{lw_warn_note}", True, p
+            return f"✅ 实操可买·底启({p}%)", f"{hit_cnt}图[底启](免六灯) + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%){score_tag}，破今低必撤{loss_warn}{breadth_note}", True, p
         if lw_trap:
             return _reject("底部诱多", "底启诱多", "底部拉阳但老王明拉暗砸，防一日游假启")
         if lw_weak_noise:
@@ -2353,15 +2697,21 @@ def combine_v98_and_laowang(
 
     if pool_type == "MID_START":
         if lw_res:
-            p = _cap_intraday(min(max(pos_pct, 15), 20))
+            gate = _check_score_gate()
+            if gate is not None:
+                return gate
+            p = _cap_pos(min(max(pos_pct, 15), 20))
             if time_phase == "INTRADAY":
-                return f"⚡ 盘中试错·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王明暗双入(占{tot_pct:.1f}%)｜限半仓防回落", True, p
-            return f"🔥 实操优选·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王明暗双入(占{tot_pct:.1f}%)", True, p
+                return f"⚡ 盘中试错·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王明暗双入(占{tot_pct:.1f}%){score_tag}｜限半仓防回落{loss_warn}{lw_warn_note}", True, p
+            return f"🔥 实操优选·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王明暗双入(占{tot_pct:.1f}%){score_tag}{loss_warn}", True, p
         if lw_xi:
-            p = _cap_intraday(15)
+            gate = _check_score_gate()
+            if gate is not None:
+                return gate
+            p = _cap_pos(15)
             if time_phase == "INTRADAY":
-                return f"⚡ 盘中试错·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王真暗吸(占{ap_pct:.1f}%)｜限半仓防回落", True, p
-            return f"✅ 实操可买·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王真暗吸承接(占{ap_pct:.1f}%)", True, p
+                return f"⚡ 盘中试错·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王真暗吸(占{ap_pct:.1f}%){score_tag}｜限半仓防回落{loss_warn}{lw_warn_note}", True, p
+            return f"✅ 实操可买·中启({p}%)", f"{hit_cnt}图[中启]+4锁 + 老王真暗吸承接(占{ap_pct:.1f}%){score_tag}{loss_warn}", True, p
         if lw_trap:
             return _reject("中部派发", "中部诱多", "中部再启遇老王明拉暗砸，坚决不接盘")
         if lw_weak_noise:
@@ -2369,15 +2719,21 @@ def combine_v98_and_laowang(
         return _reject("中部无资", "中部背离", "老王双线净出，中部无承接淘汰")
 
     if lw_res:
-        p = _cap_intraday(min(max(pos_pct, 15), 25))
+        gate = _check_score_gate()
+        if gate is not None:
+            return gate
+        p = _cap_pos(min(max(pos_pct, 15), 25))
         if time_phase == "INTRADAY":
-            return f"⚡ 盘中试错·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王明暗双入(占{tot_pct:.1f}%)｜限半仓防回落", True, p
-        return f"🔥 满血共振·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王明暗双入(占{tot_pct:.1f}%)", True, p
+            return f"⚡ 盘中试错·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王明暗双入(占{tot_pct:.1f}%){score_tag}｜限半仓防回落{loss_warn}{breadth_note}{lw_warn_note}", True, p
+        return f"🔥 满血共振·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王明暗双入(占{tot_pct:.1f}%){score_tag}{loss_warn}{breadth_note}", True, p
     if lw_xi:
-        p = _cap_intraday(min(max(pos_pct, 10), 20))
+        gate = _check_score_gate()
+        if gate is not None:
+            return gate
+        p = _cap_pos(min(max(pos_pct, 10), 20))
         if time_phase == "INTRADAY":
-            return f"⚡ 盘中试错·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王真暗吸(占{ap_pct:.1f}%)｜限半仓防回落", True, p
-        return f"✅ 暗吸共振·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王真明砸暗吸(占{ap_pct:.1f}%)", True, p
+            return f"⚡ 盘中试错·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王真暗吸(占{ap_pct:.1f}%){score_tag}｜限半仓防回落{loss_warn}{breadth_note}{lw_warn_note}", True, p
+        return f"✅ 暗吸共振·{tag}({p}%)", f"{hit_cnt}图[{tag}]({lights}灯) + 老王真明砸暗吸(占{ap_pct:.1f}%){score_tag}{loss_warn}{breadth_note}", True, p
     if lw_trap:
         return _reject("高位诱多", "防诱多", "形态好看但老王明拉暗砸，严防追高被套")
     if lw_weak_noise:
