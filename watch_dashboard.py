@@ -403,9 +403,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="hint">实时风控+赔率合格</div>
       </div>
       <div class="card card-wait" id="cardWait" onclick="setViewTab('wait')">
-        <div class="lbl">偏高/过期/待验</div>
+             <div class="lbl">偏高/潜伏/观察</div>
         <div class="num c-blue" id="cntWait">0</div>
-        <div class="hint">含等入绿区与待复验</div>
+        <div class="hint">含等绿区/大底/自选/待验</div>
       </div>
       <div class="card card-kick" id="cardKick" onclick="setViewTab('kick')">
         <div class="lbl">分低淘汰/待踢</div>
@@ -1764,8 +1764,9 @@ function combineV98AndLaowang(r, ctx, pa, hubMacro, hubFactor) {
     if (breadthFreeze) {
       if (lwRes && (hitCnt >= 3 || lights >= 6)) {
         const g = checkScoreGate(); if (g) return g;
-        const p = (r.is_quasi_dragon || timePhase === "INTRADAY") ? 5 : 10;
-        return [`🚀 冰点逆势龙·轻试(${p}%)`, `冰点活口！${hitCnt}图强龙(${lights}灯) + 老王双入(占${totPct.toFixed(1)}%)${scoreTag}｜次日冲+3.5%先锁利${hubNote}${lossWarn}${lwWarnNote}`, true, p];
+        const p = (r.is_quasi_dragon || timePhase === "INTRADAY" || hubRetreat) ? 5 : 10;
+        return [`🚀 冰点逆势龙·轻试(${p}%)`, `冰点活口！${hitCnt}图强龙(${lights}灯) + 老王双入(占${totPct.toFixed(1)}%)${scoreTag}｜次日冲+3.5%先锁利${hubNote}${envNote}${lossWarn}${lwWarnNote}`, true, p];
+
       }
       return reject("冰点弱龙淘汰", "冰点慎做弱龙", "主板冰点仅认「3图/6灯+老王明暗双入」逆势真龙，防诱多核按");
     }
@@ -1856,7 +1857,7 @@ function isBuyableAction(r) {
   return s.includes("🔥") || s.includes("✅") || s.includes("⚡") || s.includes("📈") || s.includes("🔄") || s.includes("🚀");
 }
 function isRowBuy(r) { return isBuyableAction(r); }
-function isRowWait(r) { const s = r.signal || ""; return s.includes("⏳") || s.includes("🔍") || s.includes("⚠️") || s.includes("🔔") || s.includes("🟠") || s.includes("🚨"); }
+function isRowWait(r) { return !isRowBuy(r) && !isRowKick(r); }
 function isRowKick(r) { return (r.signal || "").includes("❌"); }
 function isRowFocus(r) { return (r.buy_rank >= 1 && r.buy_rank <= 3) || (r.dragon_rank >= 1 && r.dragon_rank <= 2) || (r.tswing_rank >= 1 && r.tswing_rank <= 2); }
 function isRowHold(r) { return Number(r.hold_cost || 0) > 0; }
@@ -1865,10 +1866,11 @@ function tierGroupJs(r) {
   if (isRowBuy(r)) return 6;
   if ((r.signal || "").includes("🟠")) return 5;
   if (isSeedAction(r)) return 4;
-  if (isRowWait(r)) return 3;
   if ((r.signal || "").includes("📌") || (r.signal || "").includes("💼")) return 2;
+  if (isRowWait(r)) return 3;
   return 1;
 }
+
 
 function recomputeAndSortAll() {
   const ctx = getLiveTimeContext();
@@ -1892,13 +1894,17 @@ function recomputeAndSortAll() {
     r._hold = evaluateHoldingAlert(r, pa);
   });
 
+  const sortScore = (x) => {
+    const base = Number(x.rank_score || 0);
+    const kwBonus = x.pool_type === "KW_RES" ? 3 : 0;
+    const slowPen = (x.pool_type !== "DRAGON" && x.pool_type !== "SLOW_BULL" && x.pool_type !== "KW_SEED" && Number(x.hsl || 0) > 0 && Number(x.hsl || 0) < 1.5) ? -6 : 0;
+    return base + kwBonus + slowPen;
+  };
   rows.sort((a, b) => {
     const ta = tierGroupJs(a), tb = tierGroupJs(b);
     if (tb !== ta) return tb - ta;
-    const overA = (a.rank_score || 0) - (POOL_MIN_TOTAL_SCORE[a.pool_type] || 60);
-    const overB = (b.rank_score || 0) - (POOL_MIN_TOTAL_SCORE[b.pool_type] || 60);
-    if (overB !== overA) return overB - overA;
-    if ((b.rank_score || 0) !== (a.rank_score || 0)) return (b.rank_score || 0) - (a.rank_score || 0);
+    const sa = sortScore(a), sb = sortScore(b);
+    if (sb !== sa) return sb - sa;
     const rrA = (a._pa && a._pa.liveRR != null) ? a._pa.liveRR : Number(a.rr || 0);
     const rrB = (b._pa && b._pa.liveRR != null) ? b._pa.liveRR : Number(b.rr || 0);
     return rrB - rrA;
@@ -1906,12 +1912,14 @@ function recomputeAndSortAll() {
 
   let bRank = 1, dRank = 1, tRank = 1;
   rows.forEach(r => {
-    const featOk = isBuyableAction(r) && (Number(r.rank_score || 0) >= FEATURED_MIN_SCORE) && (!r.is_loss) && (!r._lwExp) && (!isRowStaleTech(r)) && (!isRowIntradayBroken(r, ctx)) && !(r._hub && r._hub.hotStatus === "nuke");
+    const isSlowT1 = (r.pool_type !== "DRAGON" && r.pool_type !== "SLOW_BULL" && r.pool_type !== "KW_SEED" && Number(r.hsl || 0) > 0 && Number(r.hsl || 0) < 1.2);
+    const featOk = isBuyableAction(r) && !isSlowT1 && (Number(r.rank_score || 0) >= FEATURED_MIN_SCORE) && (!r.is_loss) && (!r._lwExp) && (!isRowStaleTech(r)) && (!isRowIntradayBroken(r, ctx)) && !(r._hub && r._hub.hotStatus === "nuke");
     if (!featOk) return;
     if (r.pool_type === "DRAGON") { if (dRank <= 2) r.dragon_rank = dRank++; }
     else if (r.pool_type === "T_SWING") { if (tRank <= 2) r.tswing_rank = tRank++; }
     else if (bRank <= 3) { r.buy_rank = bRank++; }
   });
+
 
   if (anyStale && !STALE_WARNED) {
     STALE_WARNED = true;
@@ -2764,7 +2772,13 @@ function renderTable() {
     const scoreCell = `<span class="score-pill${(minTot > 0 && rkSc < minTot) ? " low" : ""}">${rkSc}</span><span class="sub">技${r.focus_score ?? 0}${hubD}${minTot > 0 ? "/线" + minTot : ""}</span>`;
     const v98Cell = `<div>${engTags}</div><span class="sub">${esc(indLabel)} · ${esc(srcTag)}</span>`;
     const priceCell = `<b>${Number(r.price || 0).toFixed(2)}</b><span class="sub ${chgCls}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</span>`;
-    const turnCell = `${Number(r.hsl || 0).toFixed(1)}%<span class="sub" style="${rrStyle}">赔率 ${liveRR != null ? liveRR.toFixed(2) : "-"}</span>`;
+    const hslVal = Number(r.hsl || 0);
+    const slowTag = (hslVal > 0 && hslVal < 1.5 && pt !== "SLOW_BULL" && pt !== "KW_SEED") ? `<span style="color:#b45309;font-size:10px;">(慢)</span>` : "";
+    const rrLine = (pt === "DRAGON" && (r.is_zt || chg >= 9.75))
+      ? `<span class="sub" style="color:#be123c;font-weight:700;">次日+3.5~6.5%</span>`
+      : `<span class="sub" style="${rrStyle}">赔率 ${liveRR != null ? liveRR.toFixed(2) : "-"}</span>`;
+    const turnCell = `${hslVal.toFixed(1)}%${slowTag}${rrLine}`;
+
 
     const lwPart = parseTsParts(r.lw_ts);
     let lwAgeHtml = `<span class="lw-age warn" onclick="goFetchLaowang(['${esc(codeStr)}'])">⚡ 点我验资</span>`;
