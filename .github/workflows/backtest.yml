@@ -1,0 +1,57 @@
+name: V11.1 历史回测体检（2年全主板）
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_size:
+        description: '分层抽样主板股票数（推荐 320，约2~3分钟；500 约4分钟）'
+        required: false
+        default: '320'
+      days:
+        description: '回测历史交易日数（520 ≈ 2年，260 ≈ 1年）'
+        required: false
+        default: '520'
+      fee_pct:
+        description: '双边摩擦成本%（印花税+佣金+滑点，默认 0.20）'
+        required: false
+        default: '0.20'
+
+permissions:
+  contents: write
+
+jobs:
+  run-backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖包
+        run: pip install --upgrade pip && pip install numpy pandas requests
+
+      - name: 运行 V11.1 云端历史回测体检
+        env:
+          BT_SAMPLE_SIZE: ${{ github.event.inputs.sample_size || '320' }}
+          BT_DAYS: ${{ github.event.inputs.days || '520' }}
+          BT_FEE_PCT: ${{ github.event.inputs.fee_pct || '0.20' }}
+          BT_WORKERS: '8'
+        run: python backtest_v11.py
+
+      - name: 自动提交回测体检网页报告
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/backtest.html docs/backtest.json
+          if git diff --cached --quiet; then
+            echo "回测结果无变化，跳过提交"
+          else
+            git pull --rebase origin main || true
+            git commit -m "📊 更新 V11.1 两年历史回测体检报告"
+            git push
+          fi
