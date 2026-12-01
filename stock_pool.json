@@ -1,5 +1,49 @@
 [
   {
+    "code": "000525",
+    "name": "红太阳",
+    "group": "V11低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "龙头[逆势龙]｜3图·6灯",
+    "def_price": 4.45,
+    "res_price": 4.87
+  },
+  {
+    "code": "000518",
+    "name": "四环生物",
+    "group": "V11低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "龙头[逆势龙]｜3图·5灯",
+    "def_price": 2.89,
+    "res_price": 3.17
+  },
+  {
+    "code": "003029",
+    "name": "吉大正元",
+    "group": "V11低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "龙头[逆势龙]｜3图·6灯",
+    "def_price": 17.29,
+    "res_price": 18.94
+  },
+  {
+    "code": "600882",
+    "name": "妙可蓝多",
+    "group": "V11圆弧大底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜3-5日潜伏",
+    "def_price": 17.96,
+    "res_price": 19.18
+  },
+  {
     "code": "603816",
     "name": "顾家家居",
     "group": "V11底启破翻",
