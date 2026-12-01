@@ -961,7 +961,6 @@ function evaluatePriceAction(r, ctx) {
     liveRR = Number(r.rr);
   }
 
-  // 实时四色区间落点判断（让新手1秒看清现价落在哪块颜色里）
   let zoneLoc = "in-hold";
   let zoneLocTxt = "📍中轴观望";
   if (price > 0) {
@@ -1917,7 +1916,7 @@ function buildCockpitHtml(s, foldWasOpen=false) {
     heroAction = `空仓坚决不买；持仓破均价 ${liveVwap > 0 ? liveVwap.toFixed(2) : "-"} 或红线 ${z.stop_line.toFixed(2)} 立刻止损。`;
   } else if (pt === "DRAGON" && isBuyableAction(s)) {
     heroCls = "hero-dragon"; heroTitle = `${s.signal}`; heroBasis = s.signal_tip;
-    heroAction = r.is_quasi_dragon ? `仅限轻仓试错，封不住或破均价 ${liveVwap.toFixed(2)} 立刻弃。` : `平~+3%承接强可轻跟，高开>6%坚决放弃，守红线 ${z.stop_line.toFixed(2)}。`;
+    heroAction = s.is_quasi_dragon ? `仅限轻仓试错，封不住或破均价 ${liveVwap.toFixed(2)} 立刻弃。` : `平~+3%承接强可轻跟，高开>6%坚决放弃，守红线 ${z.stop_line.toFixed(2)}。`;
   } else if ((s.signal || "").includes("🟠")) {
     heroCls = "hero-warn"; heroTitle = `🟠 好票别追高 · 等回踩绿区 ${z.buy_lo.toFixed(2)}~${z.buy_hi.toFixed(2)}`;
     heroBasis = `质地与老王过线(总分${rankSc}/${minTot})，但${pa.shortDesc}`;
@@ -1942,7 +1941,6 @@ function buildCockpitHtml(s, foldWasOpen=false) {
     heroAction = h ? `继续按红线 ${z.stop_line.toFixed(2)} 与橙区 ${z.sell_lo.toFixed(2)} 纪律持有。` : `空仓管住手不硬上，可参考下方四色区间观察。`;
   }
 
-  // 持仓 / 通达信直抄卡片
   let actionCardHtml = "";
   if (h) {
     const actCls = h.level === "danger" ? "hold-danger" : (h.level === "profit" ? "hold-profit" : "");
@@ -1978,7 +1976,6 @@ function buildCockpitHtml(s, foldWasOpen=false) {
     `;
   }
 
-  // 2x2 引擎专属核心底牌
   const rawAmt = Number(s.raw_amt_wan || s.amt_wan || 0);
   const mpW = parseToWan(s.lw_mingpan), apW = parseToWan(s.lw_anpan);
   const hasLw = !isNaN(mpW) || !isNaN(apW);
@@ -2274,7 +2271,6 @@ function renderTable() {
     let holdBadge = r._hold ? `<span class="hold-pill ${r._hold.level === 'danger' ? 'danger' : (r._hold.level === 'profit' ? 'profit' : '')}">${esc(r._hold.label)}</span>` : "";
     const lossBadge = r.is_loss ? '<span class="loss-pill">亏</span>' : "";
 
-    // 多引擎命中徽章（兼中时同时标出，不再互相吞票）
     const engTags = (Array.isArray(r.matched_engines) && r.matched_engines.length ? r.matched_engines : [pt]).map(ek => {
       const cls = ek === "DRAGON" ? "dragon" : (ek === "SLOW_BULL" ? "sb" : (ek === "T_SWING" ? "ts" : "kw"));
       return `<span class="eng-mini ${cls}">${esc(ENGINE_CN[ek] || ek)}</span>`;
@@ -2511,7 +2507,6 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
       await ghReq(`actions/workflows/${wfId}/dispatches`, "POST", { ref: "main", inputs: baseInputs });
     } catch (e) {
       if (e.status === 422) {
-        // 兼容旧版 system.yml 未定义 use_* 输入项时自动降级提交原字段
         const legacyInputs = {
           run_mode: runMode,
           pick_3_active: extraInputs.pick_3_active || "true",
