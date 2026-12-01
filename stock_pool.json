@@ -1,5 +1,12 @@
 [
   {
+    "code": "002653",
+    "name": "海思科",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-01"
+  },
+  {
     "code": "601968",
     "name": "宝钢包装",
     "group": "V10底启",
