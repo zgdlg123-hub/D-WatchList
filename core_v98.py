@@ -1406,6 +1406,9 @@ def compute_v10_series(
         "rs_di": rs_di, "rs_che_raw": rs_che_raw,
         "r_po": r_po, "r_zha": r_zha, "r_lei": r_lei, "r_luo": r_luo, "r_yin": r_yin, "r_ya": r_ya, "r_che": r_che,
     }
+
+
+
 def _sf(v, default=0.0):
     try:
         f = float(v)
@@ -2138,6 +2141,10 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
         "buy_timing": buy_timing,
         "sell_timing": sell_timing,
     }
+
+
+
+
 def _build_why_and_risk(s, i, pool, zones, is_loss, is_low_val, is_quasi_dragon, tom_res_name):
     """按独立引擎自动生成大白话【核心机会】与【核心风险】供驾驶舱直读"""
     g60 = _sf(s["gain60"][i], 0.0)
@@ -2183,11 +2190,10 @@ def _build_why_and_risk(s, i, pool, zones, is_loss, is_low_val, is_quasi_dragon,
             f"60日低位({g60:.1f}%) + 坑底止损极近，向下空间小、赔率高"
         )
         risk = f"最怕假启动一日游或反弹遇头顶{tom_res_name}({zones['sell_lo']:.2f})滞涨回落；破坑底{zones['stop_line']:.2f}绝不幻想"
-    elif pool == "KW_SEED":
-        why = (
-            f"{'250日圆弧大底(年内分位' + f'{p250:.0f}%·四线粘合{s[\"ma_glue\"][i]:.1f}%)' if s['round_bot_ok'][i] else '低位抗跌大底'}，"
-            f"底峰托底{bs:.0f}%，等老王真暗吸确认可轻仓拿先手"
-        )
+        elif pool == "KW_SEED":
+        glue_v = _sf(s["ma_glue"][i], 0.0)
+        seed_head = f"250日圆弧大底(年内分位{p250:.0f}%·四线粘合{glue_v:.1f}%)" if s["round_bot_ok"][i] else "低位抗跌大底"
+        why = f"{seed_head}，底峰托底{bs:.0f}%，等老王真暗吸确认可轻仓拿先手"
         risk = "左侧潜伏尚未放量点火，最怕横盘太久成僵尸股或破箱底阴跌；严格限轻仓且破坑底必撤"
     elif pool == "KW_RES":
         why = (
