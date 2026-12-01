@@ -1,10 +1,10 @@
 {
-  "update_time": "11:08",
+  "update_time": "11:13",
   "trade_date": "2026-12-01",
   "tech_date": "2026-12-01",
   "lw_date": "2026-12-01",
   "time_phase": "INTRADAY",
-  "vol_ratio": 0.557654,
+  "vol_ratio": 0.571819,
   "sh_close": "3662.58",
   "sh_pct": "-0.32",
   "env": "分化",
@@ -86,9 +86,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "10759.19",
-      "lw_anpan": "7632.97",
+      "lw_anpan": "7672.34",
       "signal": "🚀 龙头强板·可排板(10%)",
-      "signal_tip": "3图优质板 + 老王明暗共振(占47.2%)｜可排/回封跟，破均撤",
+      "signal_tip": "3图优质板 + 老王明暗共振(占47.3%)｜可排/回封跟，破均撤",
       "lw_keep": true
     },
     {
@@ -164,10 +164,10 @@
       "c4_bot": "明日[强板接力]:平~+3%承接强可轻追/回封排｜高开>6%不追｜防34.93",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "12547.97",
-      "lw_anpan": "15048.88",
+      "lw_mingpan": "12420.40",
+      "lw_anpan": "15251.56",
       "signal": "🚀 龙头强板·可排板(10%)",
-      "signal_tip": "3图优质板 + 老王明暗共振(占31.6%)｜可排/回封跟，破均撤",
+      "signal_tip": "3图优质板 + 老王明暗共振(占31.7%)｜可排/回封跟，破均撤",
       "lw_keep": true
     },
     {
@@ -243,10 +243,10 @@
       "c4_bot": "明日[强板接力]:平~+3%承接强可轻追/回封排｜高开>6%不追｜防3.62",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "3490.44",
-      "lw_anpan": "3510.15",
+      "lw_mingpan": "3423.12",
+      "lw_anpan": "3563.51",
       "signal": "🚀 龙头强板·可排板(10%)",
-      "signal_tip": "3图优质板 + 老王明暗共振(占63.3%)｜可排/回封跟，破均撤",
+      "signal_tip": "3图优质板 + 老王明暗共振(占63.2%)｜可排/回封跟，破均撤",
       "lw_keep": true
     },
     {
@@ -323,9 +323,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "6253.26",
-      "lw_anpan": "2608.17",
+      "lw_anpan": "2624.18",
       "signal": "🚀 龙头强板·可排板(10%)",
-      "signal_tip": "3图优质板 + 老王明暗共振(占60.2%)｜可排/回封跟，破均撤",
+      "signal_tip": "3图优质板 + 老王明暗共振(占60.3%)｜可排/回封跟，破均撤",
       "lw_keep": true
     },
     {
@@ -402,9 +402,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "1679.55",
-      "lw_anpan": "1137.89",
+      "lw_anpan": "1211.62",
       "signal": "🚀 龙头强板·可排板(10%)",
-      "signal_tip": "3图优质板 + 老王明暗共振(占56.6%)｜可排/回封跟，破均撤",
+      "signal_tip": "3图优质板 + 老王明暗共振(占58.0%)｜可排/回封跟，破均撤",
       "lw_keep": true
     },
     {
@@ -481,9 +481,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "2801.55",
-      "lw_anpan": "2266.60",
+      "lw_anpan": "2314.61",
       "signal": "🚀 龙头强板·可排板(10%)",
-      "signal_tip": "3图优质板 + 老王明暗共振(占14.8%)｜可排/回封跟，破均撤",
+      "signal_tip": "3图优质板 + 老王明暗共振(占14.9%)｜可排/回封跟，破均撤",
       "lw_keep": true
     },
     {
@@ -560,9 +560,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "6358.61",
-      "lw_anpan": "3275.33",
+      "lw_anpan": "3302.04",
       "signal": "🚀 龙头强板·可排板(10%)",
-      "signal_tip": "3图优质板 + 老王明暗共振(占57.4%)｜可排/回封跟，破均撤",
+      "signal_tip": "3图优质板 + 老王明暗共振(占57.6%)｜可排/回封跟，破均撤",
       "lw_keep": true
     },
     {
@@ -638,8 +638,8 @@
       "c4_bot": "盘中预案:14:30守均4.27确认加仓｜破4.14清",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "283.24",
-      "lw_anpan": "892.66",
+      "lw_mingpan": "238.96",
+      "lw_anpan": "862.22",
       "signal": "🟠 偏高勿追·底启(等4.15吸)",
       "signal_tip": "质地+老王达标，但距压力 4.48 仅剩 3.5% 肉，却扛 4.4% 坑（实时赔率 0.79）",
       "lw_keep": true
@@ -717,8 +717,8 @@
       "c4_bot": "明日[领涨延续]:平~+2%跟｜高开>3.5%不追｜破8.68弃",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "1321.94",
-      "lw_anpan": "8608.60",
+      "lw_mingpan": "1268.46",
+      "lw_anpan": "9491.52",
       "signal": "🟠 偏高勿追·底启(等8.60吸)",
       "signal_tip": "质地+老王达标，但距压力 9.27 仅剩 1.5% 肉，却扛 7.4% 坑（实时赔率 0.21）",
       "lw_keep": true
@@ -796,8 +796,8 @@
       "c4_bot": "盘中预案:14:30守均20.08确认加仓｜破19.52清",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "348.43",
-      "lw_anpan": "650.42",
+      "lw_mingpan": "246.28",
+      "lw_anpan": "472.10",
       "signal": "🟠 偏高勿追·底启(等19.34吸)",
       "signal_tip": "质地+老王达标，但距压力 20.97 仅剩 2.8% 肉，却扛 4.3% 坑（实时赔率 0.67）",
       "lw_keep": true
@@ -831,7 +831,7 @@
       "vol_ratio": 0.535,
       "vwap_hold": true,
       "focus_score": 47,
-      "rank_score": 68,
+      "rank_score": 69,
       "buy_rank": 0,
       "dragon_rank": 0,
       "mv": 29,
@@ -876,7 +876,7 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "-81.47",
-      "lw_anpan": "245.19",
+      "lw_anpan": "259.14",
       "signal": "🟠 偏高勿追·底启(等11.84吸)",
       "signal_tip": "质地+老王达标，但距压力 12.65 仅剩 0.6% 肉，却扛 3.2% 坑（实时赔率 0.18）",
       "lw_keep": true
@@ -954,10 +954,10 @@
       "c4_bot": "明日[底部潜伏]:老王真暗吸留池埋伏，等放量出【底启】加仓",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "443.48",
-      "lw_anpan": "732.88",
+      "lw_mingpan": "521.70",
+      "lw_anpan": "1025.11",
       "signal": "🟡 盘中潜伏·底+暗吸(5%)",
-      "signal_tip": "2图[底] + 老王明暗双入(暗占4.9%)，轻仓潜伏等底启",
+      "signal_tip": "2图[底] + 老王明暗双入(暗占6.8%)，轻仓潜伏等底启",
       "lw_keep": true
     },
     {
@@ -1034,9 +1034,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "505.61",
-      "lw_anpan": "595.79",
+      "lw_anpan": "547.26",
       "signal": "🟡 盘中潜伏·底+暗吸(5%)",
-      "signal_tip": "2图[底] + 老王明暗双入(暗占11.0%)，轻仓潜伏等底启",
+      "signal_tip": "2图[底] + 老王明暗双入(暗占10.1%)，轻仓潜伏等底启",
       "lw_keep": true
     },
     {
@@ -1113,9 +1113,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "1141.96",
-      "lw_anpan": "1107.79",
+      "lw_anpan": "1154.01",
       "signal": "🟡 盘中潜伏·底+暗吸(5%)",
-      "signal_tip": "2图[底] + 老王明暗双入(暗占20.2%)，轻仓潜伏等底启",
+      "signal_tip": "2图[底] + 老王明暗双入(暗占21.1%)，轻仓潜伏等底启",
       "lw_keep": true
     },
     {
@@ -1191,10 +1191,10 @@
       "c4_bot": "明日[底部潜伏]:老王真暗吸留池埋伏，等放量出【底启】加仓",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "1193.46",
-      "lw_anpan": "772.00",
+      "lw_mingpan": "999.35",
+      "lw_anpan": "1271.28",
       "signal": "🟡 盘中潜伏·底+暗吸(5%)",
-      "signal_tip": "2图[底] + 老王明暗双入(暗占9.1%)，轻仓潜伏等底启",
+      "signal_tip": "2图[底] + 老王明暗双入(暗占15.0%)，轻仓潜伏等底启",
       "lw_keep": true
     },
     {
@@ -1226,7 +1226,7 @@
       "vol_ratio": 0.535,
       "vwap_hold": false,
       "focus_score": 0,
-      "rank_score": 33,
+      "rank_score": 32,
       "buy_rank": 0,
       "dragon_rank": 0,
       "mv": 177,
@@ -1270,8 +1270,8 @@
       "c4_bot": "明日[分歧震荡]:先看承接!过20.22转强,破18.98清",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "313.87",
-      "lw_anpan": "858.31",
+      "lw_mingpan": "356.36",
+      "lw_anpan": "724.30",
       "signal": "📌 自选保留·暗盘观察",
       "signal_tip": "手动自选不自动踢｜今日非新买点但老王真明暗双入，继续盯盘",
       "lw_keep": true
@@ -1305,7 +1305,7 @@
       "vol_ratio": 0.535,
       "vwap_hold": false,
       "focus_score": 0,
-      "rank_score": 0,
+      "rank_score": 24,
       "buy_rank": 0,
       "dragon_rank": 0,
       "mv": 323,
@@ -1349,10 +1349,10 @@
       "c4_bot": "明日[待确认]:放量站稳半年年线61.72可跟,持仓破57.12清",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "464.51",
-      "lw_anpan": "-49.09",
-      "signal": "📌 自选保留·防诱多",
-      "signal_tip": "手动自选不自动踢｜今日非新买点且老王明拉暗砸，防回落",
+      "lw_mingpan": "503.55",
+      "lw_anpan": "166.38",
+      "signal": "📌 自选保留·暗盘观察",
+      "signal_tip": "手动自选不自动踢｜今日非新买点但老王真明暗双入，继续盯盘",
       "lw_keep": true
     },
     {
@@ -1384,7 +1384,7 @@
       "vol_ratio": 0.535,
       "vwap_hold": true,
       "focus_score": 46,
-      "rank_score": 52,
+      "rank_score": 53,
       "buy_rank": 0,
       "dragon_rank": 0,
       "mv": 82,
@@ -1429,9 +1429,9 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "-81.95",
-      "lw_anpan": "70.05",
+      "lw_anpan": "76.00",
       "signal": "❌ 踢出·假暗吸/量小",
-      "signal_tip": "未过双卡门槛(明-82/暗+70万·暗占1.9%)",
+      "signal_tip": "未过双卡门槛(明-82/暗+76万·暗占2.1%)",
       "lw_keep": false
     },
     {
@@ -1507,8 +1507,8 @@
       "c4_bot": "明日[待确认]:放量站稳前高12.72可跟,持仓破11.54清",
       "has_fatal_risk": false,
       "blocked_reason": "",
-      "lw_mingpan": "-787.36",
-      "lw_anpan": "-387.97",
+      "lw_mingpan": "-812.83",
+      "lw_anpan": "-643.04",
       "signal": "❌ 踢出·资金背离",
       "signal_tip": "技术达标但老王双线净出，淘汰",
       "lw_keep": false
@@ -1587,7 +1587,7 @@
       "has_fatal_risk": false,
       "blocked_reason": "",
       "lw_mingpan": "46.73",
-      "lw_anpan": "-44.85",
+      "lw_anpan": "-29.19",
       "signal": "❌ 踢出·假底诱多",
       "signal_tip": "老王明拉暗砸，防二次探底",
       "lw_keep": false
