@@ -2158,52 +2158,35 @@ def _build_why_and_risk(s, i, pool, zones, is_loss, is_low_val, is_quasi_dragon,
     p250 = _sf(s["pos_250"][i], 50.0)
     cr = _sf(s["cost_ratio"][i], 1.0)
     aid = _sf(s["alpha_id"][i], 0.0)
+    glue_v = _sf(s["ma_glue"][i], 0.0)
+    scr_v = _sf(s["scr"][i], 0.0)
+    tdays_v = int(s["t_days10"][i])
 
     if pool == "DRAGON":
-        why = (
-            f"低位{'冲板准龙' if is_quasi_dragon else '首/二板强龙'}（60日涨{g60:.1f}%）+ 六灯≥5 + 多图共振，"
-            f"独立超额{aid:+.1f}%，博弈主线加速溢价"
-        )
-        risk = (
-            "高波动强博弈赛道：若盘中封不住/炸板破分时均价，或次日高开>6%盲追极易吃大面；严禁重仓"
-            + ("（且为亏损股，禁入精选）" if is_loss else "")
-        )
+        d_lbl = "冲板准龙" if is_quasi_dragon else "首/二板强龙"
+        why = f"低位{d_lbl}（60日涨{g60:.1f}%）+ 六灯≥5 + 多图共振，独立超额{aid:+.1f}%，博弈主线加速溢价"
+        loss_tail = "（且为亏损股，禁入精选）" if is_loss else ""
+        risk = f"高波动强博弈赛道：若盘中封不住/炸板破分时均价，或次日高开>6%盲追极易吃大面；严禁重仓{loss_tail}"
     elif pool == "SLOW_BULL":
-        why = (
-            f"初段低回撤慢牛：20日趋势拟合度R²={r2:.2f}、最大回撤仅{mdd:.1f}%、下行Beta={db:.2f}抗跌，"
-            f"现价贴60日主力成本(比值{cr:.2f})且底峰托底{bs:.0f}%"
-            + (" + 盈利低估硬底" if is_low_val else "")
-        )
+        val_tail = " + 盈利低估硬底" if is_low_val else ""
+        why = f"初段低回撤慢牛：20日趋势拟合度R²={r2:.2f}、最大回撤仅{mdd:.1f}%、下行Beta={db:.2f}抗跌，现价贴60日主力成本(比值{cr:.2f})且底峰托底{bs:.0f}%{val_tail}"
         risk = "最怕早盘急拉脱离5线时追高被日内洗盘，以及老王出现「慢拉暗出」温水煮青蛙派发；连续破10线必走"
     elif pool == "T_SWING":
-        why = (
-            f"高频均值回归做T神股：10日中位振幅{med_a:.1f}%、日内折返率{rev:.0f}%、近10天有{int(s['t_days10'][i])}天达标，"
-            f"股价≥5元低点差 + 成交活跃 + 底峰{bs:.0f}%托底（当前箱体分位{b_pos:.0f}%）"
-        )
-        risk = (
-            "最怕正T做套变隔夜重仓（14:45前无论盈亏必卖老仓还原）或放量破20日箱底变单边阴跌；"
-            + ("当前处箱体高位，严禁空仓新建底仓！" if b_pos >= 70.0 else "破箱底止损线立刻全清绝不补仓")
-        )
+        why = f"高频均值回归做T神股：10日中位振幅{med_a:.1f}%、日内折返率{rev:.0f}%、近10天有{tdays_v}天达标，股价≥5元低点差 + 成交活跃 + 底峰{bs:.0f}%托底（当前箱体分位{b_pos:.0f}%）"
+        pos_tail = "当前处箱体高位，严禁空仓新建底仓！" if b_pos >= 70.0 else "破箱底止损线立刻全清绝不补仓"
+        risk = f"最怕正T做套变隔夜重仓（14:45前无论盈亏必卖老仓还原）或放量破20日箱底变单边阴跌；{pos_tail}"
     elif pool == "KW_START":
-        why = (
-            f"{'威科夫破底翻（砸破箱底诱空后放量拉回）' if s['wyckoff_spring'][i] else '底部破冰首启'}，"
-            f"60日低位({g60:.1f}%) + 坑底止损极近，向下空间小、赔率高"
-        )
+        st_lbl = "威科夫破底翻（砸破箱底诱空后放量拉回）" if s["wyckoff_spring"][i] else "底部破冰首启"
+        why = f"{st_lbl}，60日低位({g60:.1f}%) + 坑底止损极近，向下空间小、赔率高"
         risk = f"最怕假启动一日游或反弹遇头顶{tom_res_name}({zones['sell_lo']:.2f})滞涨回落；破坑底{zones['stop_line']:.2f}绝不幻想"
-        elif pool == "KW_SEED":
-        glue_v = _sf(s["ma_glue"][i], 0.0)
+    elif pool == "KW_SEED":
         seed_head = f"250日圆弧大底(年内分位{p250:.0f}%·四线粘合{glue_v:.1f}%)" if s["round_bot_ok"][i] else "低位抗跌大底"
         why = f"{seed_head}，底峰托底{bs:.0f}%，等老王真暗吸确认可轻仓拿先手"
         risk = "左侧潜伏尚未放量点火，最怕横盘太久成僵尸股或破箱底阴跌；严格限轻仓且破坑底必撤"
     elif pool == "KW_RES":
-        why = (
-            f"多图同字共振 + 六灯达标 + 独立超额{aid:+.1f}%，筹码集中(筹峰{s['scr'][i]:.1f})、"
-            f"底峰托底{bs:.0f}%，抓右侧主升波段"
-        )
-        risk = (
-            f"紧盯头顶{tom_res_name}({zones['sell_lo']:.2f})抛压与老王明拉暗砸陷阱；"
-            + ("当前买卖区间较窄，等回踩绿区再动手" if zones["zone_squeezed"] else "高开>3.5%不追，破生命线认错")
-        )
+        why = f"多图同字共振 + 六灯达标 + 独立超额{aid:+.1f}%，筹码集中(筹峰{scr_v:.1f})、底峰托底{bs:.0f}%，抓右侧主升波段"
+        sq_tail = "当前买卖区间较窄，等回踩绿区再动手" if zones["zone_squeezed"] else "高开>3.5%不追，破生命线认错"
+        risk = f"紧盯头顶{tom_res_name}({zones['sell_lo']:.2f})抛压与老王明拉暗砸陷阱；{sq_tail}"
     else:
         why = f"手动自选/持仓体检：250日分位{p250:.0f}%、下行Beta={db:.2f}、脚下底峰{bs:.0f}%，按四色区间纪律盯防"
         risk = f"当前未触发四大引擎新开仓信号，空仓多看少动；持仓重点防头顶{tom_res_name}({zones['sell_lo']:.2f})回落与止损位{zones['stop_line']:.2f}"
