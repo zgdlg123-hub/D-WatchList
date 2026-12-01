@@ -2476,7 +2476,8 @@ async function executeDelete() {
   finally { btn.disabled = false; btn.textContent = "确认删除"; PENDING_DEL_CODES = []; }
 }
 
-t] || pt}，安全垫评级「${s.safety_grade || "中安全垫"}」`;function buildPriceRulerHtml(s, pa) {
+function buildPriceRulerHtml(s, pa) {
+
   const price = Number(s.price || 0), z = pa.z;
   if (!(price > 0) || !(z.stop_line > 0) || !(z.sell_hi > 0)) return "";
   const vals = [price, z.stop_line, z.buy_lo, z.buy_hi, z.sell_lo, z.sell_hi];
