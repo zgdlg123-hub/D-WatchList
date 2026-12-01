@@ -1,5 +1,49 @@
 [
   {
+    "code": "603036",
+    "name": "如通股份",
+    "group": "V11圆弧大底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[圆弧底]｜3-5日潜伏",
+    "def_price": 13.06,
+    "res_price": 15.44
+  },
+  {
+    "code": "600882",
+    "name": "妙可蓝多",
+    "group": "V11圆弧大底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜3-5日潜伏",
+    "def_price": 17.96,
+    "res_price": 19.18
+  },
+  {
+    "code": "600033",
+    "name": "福建高速",
+    "group": "V11圆弧大底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜3-5日潜伏",
+    "def_price": 3.48,
+    "res_price": 3.69
+  },
+  {
+    "code": "600008",
+    "name": "首创环保",
+    "group": "V11圆弧大底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜3-5日潜伏",
+    "def_price": 2.7,
+    "res_price": 2.85
+  },
+  {
     "code": "603816",
     "name": "顾家家居",
     "group": "V11底启破翻",
