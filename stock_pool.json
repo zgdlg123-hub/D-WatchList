@@ -55,28 +55,6 @@
     "res_price": 3.17
   },
   {
-    "code": "600189",
-    "name": "泉阳泉",
-    "group": "V11强势反包",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "T+1反包[涨停回踩]｜振4.9%",
-    "def_price": 8.55,
-    "res_price": 9.39
-  },
-  {
-    "code": "002727",
-    "name": "一心堂",
-    "group": "V11强势反包",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "T+1反包[强阳反包]｜振4.0%",
-    "def_price": 13.02,
-    "res_price": 13.97
-  },
-  {
     "code": "000400",
     "name": "许继电气",
     "group": "V11慢牛波段",
