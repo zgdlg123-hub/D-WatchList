@@ -162,7 +162,7 @@
     "hit_times": 1,
     "v98_tag": "做T[振3.8%]｜5灯·中安全垫",
     "def_price": 5.21,
-    "res_price": 6.0
+    "res_price": 6
   },
   {
     "code": "002727",
@@ -258,13 +258,6 @@
   {
     "code": "002584",
     "name": "西陇科学",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-01"
-  },
-  {
-    "code": "002270",
-    "name": "华明装备",
     "group": "手动自选",
     "source": "manual",
     "added_date": "2026-12-01"
