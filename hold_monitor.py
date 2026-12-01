@@ -8,7 +8,9 @@ import core_v98 as v98
 
 POOL_FILE = "stock_pool.json"
 DATA_FILE = "docs/data.json"
+CHARTS_FILE = "docs/charts.json"
 STATE_FILE = "hold_alert_state.json"
+
 
 DING_WEBHOOK = (os.environ.get("DING_WEBHOOK") or os.environ.get("DINGTALK_WEBHOOK") or "").strip()
 PUSHPLUS_TOKEN = os.environ.get("PUSHPLUS_TOKEN", "").strip()
@@ -86,23 +88,42 @@ def send_notifications(title: str, md_text: str) -> bool:
 
 
 def build_tech_ref_map():
-    """读取 docs/data.json 中已算好的结构止损位与压力位，避免重复拉 280 天 K 线"""
+    """读取 docs/data.json 与 docs/charts.json，提取结构位、大盘环境、主线板块及5日均线"""
     data = load_json(DATA_FILE, {})
     ref_map = {}
     for r in (data.get("rows") or []):
         c = str(r.get("code", "")).strip()
         if c:
             ref_map[c] = r
-    return ref_map
+    mb = data.get("market_breadth") if isinstance(data.get("market_breadth"), dict) else {}
+    hub = data.get("lw_hub") if isinstance(data.get("lw_hub"), dict) else {}
+    top_secs = [str(s.get("n", "")).strip() for s in (hub.get("top") or []) if isinstance(s, dict) and s.get("n")]
+    mkt_ctx = {
+        "is_freeze": bool(mb.get("is_freeze") or data.get("env") == "冰点"),
+        "is_diverge": bool(mb.get("is_diverge") or data.get("env") == "分化"),
+        "top_secs": top_secs,
+    }
+    charts = load_json(CHARTS_FILE, {})
+    ma5_map = {}
+    if isinstance(charts, dict):
+        for c, ch in charts.items():
+            arr = (ch or {}).get("ma5") if isinstance(ch, dict) else None
+            if isinstance(arr, list):
+                vals = [v98.to_float(x, 0.0) for x in arr if x is not None and v98.to_float(x, 0.0) > 0]
+                if vals:
+                    ma5_map[str(c).strip()] = round(vals[-1], 2)
+    return ref_map, mkt_ctx, ma5_map
 
 
-def evaluate_holding_events(item, q, ref_row, trade_date, time_phase, sent_set):
+def evaluate_holding_events(item, q, ref_row, trade_date, time_phase, sent_set, mkt_ctx=None, ma5_val=0.0):
     """
-    V10.4 持仓全状态机评估：
-    - 压力位4阶博弈（触压滞涨 / 有效突破顶底互换 / 假突破多头陷阱 / 破位反抽逃命）
-    - 高水位移动回撤线 + 保本底线 + 硬止损 + 炸板回封 + 上涨里程碑
+    V12.0 持仓双轨状态机评估：
+    - 轨道A（冰点/主线低位龙头）：55分批格局（冲高>=2.5%先卖一半，余仓守保本与5日均线）
+    - 轨道B（关键词共振/暖盘短跑）：次日冲高>=2%落袋，尾盘走弱防第3天回吐
+    - 叠加：压力位4阶博弈 + 高水位移动回撤线 + 硬止损 + 炸板回封
     返回 (new_events, mark_keys, updated_peak, summary_line)
     """
+
     cost = v98.to_float(item.get("hold_cost"), 0.0)
     dd_limit = round(min(max(v98.to_float(item.get("hold_dd_pct"), 3.5), 1.0), 15.0), 1)
     hold_date = str(item.get("hold_date") or "").strip()
@@ -300,7 +321,41 @@ def evaluate_holding_events(item, q, ref_row, trade_date, time_phase, sent_set):
             f"总浮盈 `+{pnl:.2f}%` 但现价 `{price:.2f}` 已破分时均价 `{vwap:.2f}`，防冲高回落先锁利！"
         )
 
+    # 7B) V12.0 双轨卖出引擎（冰点/主线低位龙头55分批格局 vs 共振/暖盘次日短跑）
+    mkt_ctx = mkt_ctx or {}
+    pt_hold = str((ref_row or {}).get("pool_type") or "").strip()
+    ind_hold = str((ref_row or {}).get("real_industry") or "").strip()
+    top_secs = mkt_ctx.get("top_secs") or []
+    is_main_sec = bool(ind_hold and any((ind_hold in s or s in ind_hold) for s in top_secs))
+    is_split_track = (pt_hold == "DRAGON") and (bool(mkt_ctx.get("is_freeze")) or is_main_sec)
+    guard_ma5 = round(max(cost, ma5_val), 2) if (peak_pnl >= 2.5 and ma5_val > 0) else (round(ma5_val, 2) if ma5_val > 0 else round(cost, 2))
+
+    if bought_earlier and (not is_zt) and time_phase != "CALL_AUCTION":
+        if is_split_track:
+            if pnl >= 2.5 or pct >= 2.5:
+                _add(
+                    "V12_HALF_LOCK", 84, "🟠 龙头55分批·先落袋一半",
+                    f"【轨道A·55分批格局】现价 `{price:.2f}`（今日 `{pct:+.2f}%` / 总盈 `{pnl:+.2f}%`）达安全垫区，先卖50%锁利！余仓防守线上移至 `{guard_ma5:.2f}`（成本/5日线取高），博3~5日主升浪！"
+                )
+            if ma5_val > 0 and price < ma5_val and time_phase == "TAIL_CONFIRM":
+                _add(
+                    "V12_MA5_EXIT", 91, "🔴 尾盘破5日线·清余仓",
+                    f"【轨道A·红止损触发】尾盘现价 `{price:.2f}` 已破5日均线 `{ma5_val:.2f}`（总盈 `{pnl:+.2f}%`），格局结束无条件清光余仓！"
+                )
+        else:
+            if pnl >= 2.0 or pct >= 2.2:
+                _add(
+                    "V12_T1_TAKE", 84, "🟠 短跑达标·次日落袋",
+                    f"【轨道B·次日见好就收】现价 `{price:.2f}`（今日 `{pct:+.2f}%` / 总盈 `{pnl:+.2f}%`），共振/暖盘第3天易回吐，趁冲高分批或全额兑现不恋战！"
+                )
+            elif time_phase == "TAIL_CONFIRM" and (pnl < 1.5 or (not vwap_hold)):
+                _add(
+                    "V12_TAIL_EXIT", 85, "🟠 次日尾盘走弱·防第3天吐血",
+                    f"【轨道B·尾盘定去留】已至次日尾盘未封板且承接偏弱（现 `{price:.2f}` / 总盈 `{pnl:+.2f}%`），回测暖盘与分化市第3天大概率回吐，尾盘果断清仓换强！"
+                )
+
     # 8) 上涨里程碑阶梯提醒（只报当前最高未报档，避免跳空大涨连发两遍）
+
     be_tip = (
         f"已脱离成本区！建议把止损上移至成本 `{cost:.2f}` 保本（留意上方压力 `{p_sell:.2f}`）"
         if (p_sell > cost and cost * 1.05 >= p_sell * 0.99)
@@ -367,7 +422,8 @@ def main():
 
     is_live = (trade_date == today_str) and (0 <= from_open < 240)
     time_phase = v98.get_time_phase(is_live, from_open)
-    ref_map = build_tech_ref_map()
+    ref_map, mkt_ctx, ma5_map = build_tech_ref_map()
+
 
     # 读取当日防刷屏去重状态（跨日自动清空）
     state = load_json(STATE_FILE, {})
@@ -389,8 +445,10 @@ def main():
 
         sent_set = set(sent_map.get(code) or [])
         events, mark_keys, new_peak, sum_line = evaluate_holding_events(
-            item, q, ref_map.get(code), trade_date, time_phase, sent_set
+            item, q, ref_map.get(code), trade_date, time_phase, sent_set,
+            mkt_ctx=mkt_ctx, ma5_val=ma5_map.get(code, 0.0)
         )
+
         all_summaries.append(sum_line)
 
         old_peak = v98.to_float(item.get("hold_peak"), 0.0)
@@ -416,7 +474,8 @@ def main():
         print("已将刷新后的持仓最高价(hold_peak)写回 stock_pool.json。", flush=True)
 
     pages_url = get_pages_url()
-    link_line = f"\n\n🌐 **[点此打开 V10.4 交易驾驶舱查看标尺]({pages_url})**" if pages_url else ""
+    link_line = f"\n\n🌐 **[点此打开 V12.0 狙击手交易驾驶舱]({pages_url})**" if pages_url else ""
+
 
     if all_alert_blocks:
         urgent_icon = "🚨" if max_prio >= 85 else ("💰" if max_prio >= 75 else "📈")
