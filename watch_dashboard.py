@@ -2476,7 +2476,7 @@ async function executeDelete() {
   finally { btn.disabled = false; btn.textContent = "确认删除"; PENDING_DEL_CODES = []; }
 }
 
-function buildPriceRulerHtml(s, pa) {
+t] || pt}，安全垫评级「${s.safety_grade || "中安全垫"}」`;function buildPriceRulerHtml(s, pa) {
   const price = Number(s.price || 0), z = pa.z;
   if (!(price > 0) || !(z.stop_line > 0) || !(z.sell_hi > 0)) return "";
   const vals = [price, z.stop_line, z.buy_lo, z.buy_hi, z.sell_lo, z.sell_hi];
@@ -2486,7 +2486,7 @@ function buildPriceRulerHtml(s, pa) {
   const toPct = (v) => Math.max(2, Math.min(98, ((v - minP) / (maxP - minP)) * 100));
 
   const xStop = toPct(z.stop_line), xBuyLo = toPct(z.buy_lo), xBuyHi = toPct(z.buy_hi), xSellLo = toPct(z.sell_lo), xSellHi = toPct(z.sell_hi), xCur = toPct(price);
-const rrVal = pa.liveRR;
+  const rrVal = pa.liveRR;
   const rrCls = rrVal == null ? "b-hi" : (rrVal >= RR_HIGH_GOOD ? "b-bad" : (rrVal < RR_NORMAL_OK ? "b-good" : "b-hi"));
   const rrTxt = rrVal == null ? "-" : (rrVal >= RR_HIGH_GOOD ? `${rrVal.toFixed(2)} (⚠️弱动量·禁精选)` : (rrVal < RR_NORMAL_OK ? `${rrVal.toFixed(2)} (🔥强动量·回测+0.3%)` : `${rrVal.toFixed(2)} (✅正常动量)`));
   const upTxt = pa.upsidePct !== null ? `${pa.upsidePct >= 0 ? "+" : ""}${pa.upsidePct.toFixed(1)}%` : "-";
@@ -2494,11 +2494,61 @@ const rrVal = pa.liveRR;
   const resGrade = z.res_is_hard ? "·硬压" : "·软压";
   const resSrc = s.tom_res_name ? `(${esc(s.tom_res_name)}${resGrade})` : "";
 
-  const pt = normalizePoolTypeJs(s.pool_type);
+  return `
+    <div class="ruler-card">
+      <div class="ruler-hd">
+        <span>📏 四色买卖区间地图（黄点=现价 · 亮框=当前落点）</span>
+        <span class="ruler-stage">${esc(pa.zoneLocTxt)} ｜ ${esc(pa.tag)}</span>
+      </div>
+      <div class="ruler-wrap">
+        <div class="ruler-dot-lbl" style="left:${xCur}%;">现 ${price.toFixed(2)}</div>
+        <div class="ruler-track">
+          <div class="ruler-seg" style="left:0%;width:${xStop}%;background:rgba(239,68,68,0.65);border-radius:999px 0 0 999px;"></div>
+          <div class="ruler-seg" style="left:${xBuyLo}%;width:${Math.max(2, xBuyHi - xBuyLo)}%;background:rgba(34,197,94,0.78);"></div>
+          <div class="ruler-seg" style="left:${xBuyHi}%;width:${Math.max(0, xSellLo - xBuyHi)}%;background:rgba(59,130,246,0.45);"></div>
+          <div class="ruler-seg" style="left:${xSellLo}%;width:${Math.max(2, xSellHi - xSellLo)}%;background:rgba(249,115,22,0.78);"></div>
+          <div class="ruler-seg" style="left:${xSellHi}%;width:${Math.max(0, 100 - xSellHi)}%;background:rgba(56,189,248,0.45);border-radius:0 999px 999px 0;"></div>
+          <div class="ruler-tick" style="left:${xStop}%;background:#f87171;"></div>
+          <div class="ruler-tick" style="left:${xBuyHi}%;background:#4ade80;"></div>
+          <div class="ruler-tick" style="left:${xSellLo}%;background:#fb923c;"></div>
+          <div class="ruler-dot" style="left:${xCur}%;"></div>
+        </div>
+      </div>
+      <div class="ruler-labels">
+        <div class="rl-item ${pa.zoneLoc === 'in-stop' ? 'active-zone' : ''}">
+          <div class="k">🔴 止损死线</div><div class="v b-bad">&lt; ${z.stop_line.toFixed(2)}</div><div class="d">${esc(s.def_label || "破线认错")}</div>
+        </div>
+        <div class="rl-item ${pa.zoneLoc === 'in-buy' ? 'active-zone' : ''}">
+          <div class="k">🟢 绿买/低吸区</div><div class="v b-good">${z.buy_lo.toFixed(2)}~${z.buy_hi.toFixed(2)}</div><div class="d">T日最佳买区</div>
+        </div>
+        <div class="rl-item ${pa.zoneLoc === 'in-hold' ? 'active-zone' : ''}">
+          <div class="k">🔵 蓝区持股/等踩</div><div class="v b-hi">${z.buy_hi.toFixed(2)}~${z.sell_lo.toFixed(2)}</div><div class="d">空仓等踩/持仓拿</div>
+        </div>
+        <div class="rl-item ${pa.zoneLoc === 'in-sell' ? 'active-zone' : ''}">
+          <div class="k">🟠 橙区目标${resSrc}</div><div class="v b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</div><div class="d">T+1次日高抛走</div>
+        </div>
+      </div>
+      <div class="ruler-kpi">
+        <div class="rk-pill"><div class="k">距橙区利润空间(肉)</div><div class="v ${pa.upsidePct !== null && pa.upsidePct >= 3.5 ? 'b-good' : 'b-warn'}">${upTxt}</div></div>
+        <div class="rk-pill"><div class="k">距红线止损空间(坑)</div><div class="v ${pa.downsidePct !== null && pa.downsidePct <= 4.5 ? 'b-good' : 'b-bad'}">${dnTxt}</div></div>
+        <div class="rk-pill"><div class="k">动量赔率(&lt;1.20强 · ≥1.20弱)</div><div class="v ${rrCls}">${rrTxt}</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function buildManualCardHtml(s, pa) {
+  const z = pa.z, pt = normalizePoolTypeJs(s.pool_type);
+  const whyTxt = s.why_pick || `当前引擎：${ENGINE_CN[pt] || pt}，安全垫评级「${s.safety_grade || "中安全垫"}」`;
+  const riskTxt = s.core_risk || "严守红色止损死线，不追高、不扛单；下单前核查公告雷";
+  const liveVwap = Number(s.live_vwap || s.vwap || s.price || 0);
+  const hw = String(s.hit_word || "").trim();
+  const glossTxt = KW_GLOSSARY[hw] || "";
+  const glossBanner = glossTxt ? `<div style="background:#141d2e;border:1px dashed #38bdf8;border-radius:8px;padding:7px 9px;margin-bottom:9px;font-size:12px;color:#bae6fd;line-height:1.5;">📘 <b>术语大白话：</b>${esc(glossTxt)}</div>` : "";
+  const hardTip = z.hard_res ? `（硬天花板 ${z.hard_res.toFixed(2)}，距今 ${pa.hardDistPct != null ? pa.hardDistPct.toFixed(1) : "-"}%）` : "";
   const mb = STATE.market_breadth || {};
   const isMainOrCluster = Boolean(s._hub && (s._hub.secStatus === "top" || (s._hub.clusterCnt || 0) >= 2));
   const isSplit55 = (pt === "DRAGON") && (Boolean(mb.is_freeze) || isMainOrCluster);
-
   const sellTrackHtml = isSplit55
     ? `• <b>🟠 轨道A·55分批格局</b>：次日冲高≥+2.5%或触橙区 <b class="b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</b>${hardTip} <b>先卖一半锁安全垫</b><br>• <b>🔵 余仓格局/🔴 红线</b>：剩余50%防守线上移至「成本保本位与5日均线较高者」博3~5日主升；收盘破5日线或红线 <b class="b-bad">${z.stop_line.toFixed(2)}</b> 清光`
     : `• <b>🟠 轨道B·次日短跑兑现</b>：次日冲高≥+2%或入橙区 <b class="b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</b>${hardTip} 直接分批落袋<br>• <b>🔵 蓝区持股/🔴 红线</b>：次日盘中别被小幅深蹲洗飞，但<b>尾盘不封板或走弱必须清光（不扛第3天）</b>；破红线 <b class="b-bad">${z.stop_line.toFixed(2)}</b> 止损`;
@@ -2523,44 +2573,6 @@ const rrVal = pa.liveRR;
         <div class="t-box t-box-rev">
           <div class="tt b-warn">${isSplit55 ? "🟠 冰点/主线龙头 · 55分批格局卖法" : "🟠 共振/暖盘短跑 · 次日见好就收"}</div>
           ${sellTrackHtml}
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function buildManualCardHtml(s, pa) {
-  const z = pa.z, pt = normalizePoolTypeJs(s.pool_type);
-  const whyTxt = s.why_pick || `当前引擎：${ENGINE_CN[pt] || pt}，安全垫评级「${s.safety_grade || "中安全垫"}」`;
-  const riskTxt = s.core_risk || "严守红色止损死线，不追高、不扛单；下单前核查公告雷";
-  const liveVwap = Number(s.live_vwap || s.vwap || s.price || 0);
-  const hw = String(s.hit_word || "").trim();
-  const glossTxt = KW_GLOSSARY[hw] || "";
-  const glossBanner = glossTxt ? `<div style="background:#141d2e;border:1px dashed #38bdf8;border-radius:8px;padding:7px 9px;margin-bottom:9px;font-size:12px;color:#bae6fd;line-height:1.5;">📘 <b>术语大白话：</b>${esc(glossTxt)}</div>` : "";
-  const hardTip = z.hard_res ? `（硬天花板 ${z.hard_res.toFixed(2)}，距今 ${pa.hardDistPct != null ? pa.hardDistPct.toFixed(1) : "-"}%）` : "";
-  const isSwing = (pt === "SLOW_BULL" || pt === "KW_SEED");
-
-  return `
-    <div class="manual-card">
-      <div class="manual-hd">
-        <span>📖 ${isSwing ? "3~5日波段买卖说明书" : "T+1 隔日超短买卖说明书"}（${esc(ENGINE_CN[pt] || pt)}）</span>
-        <span style="font-size:11px;color:#94a3b8;">≥1.2高赔率 · 0.75~1.2可博 · &lt;0.65别追</span>
-      </div>
-      ${glossBanner}
-      <div class="manual-grid">
-        <div class="m-sec sec-why"><div class="mt b-hi">💡 1. 为什么选它（核心依据）</div>${esc(whyTxt)}</div>
-        <div class="m-sec sec-risk"><div class="mt b-bad">⚠️ 2. 先说坏话（最大风险与红线）</div>${esc(riskTxt)}</div>
-      </div>
-      <div class="t-grid">
-        <div class="t-box t-box-pos">
-          <div class="tt b-good">${isSwing ? "⏱️ 3~5日波段/潜伏建仓节奏" : "⏱️ T日（今天）怎么买 · 博明天上涨"}</div>
-          • <b>最佳时间</b>：${esc(z.buy_timing)}<br>
-          • <b>挂单绿区</b>：<b class="b-good">${z.buy_lo.toFixed(2)} ~ ${z.buy_hi.toFixed(2)} 元</b>（建议仓位 ${s.final_pos || 0}%）${pa.blockChase ? `<br>• <b class="b-warn">当前位置偏高/顶硬压，切勿硬追，挂单等回踩！</b>` : `<br>• 当前赔率达标，守分时均价 <b>${liveVwap.toFixed(2)}</b> 分批低吸`}
-        </div>
-        <div class="t-box t-box-rev">
-          <div class="tt b-warn">${isSwing ? "⏱️ 3~5日波段止盈与止损纪律" : "⏱️ T+1日（明天）怎么走 · 落袋为安"}</div>
-          • <b>冲高止盈</b>：${esc(z.sell_timing)}（橙区 <b class="b-warn">${z.sell_lo.toFixed(2)} ~ ${z.sell_hi.toFixed(2)}</b>${hardTip}）<br>
-          • <b>弱走纪律</b>：${isSwing ? `有效跌破红线 <b class="b-bad">${z.stop_line.toFixed(2)}</b> 立刻认错` : `次日 10:30 前若不涨反弱压均价下，<b>果断平盘换股不死耗</b>；破红线 <b class="b-bad">${z.stop_line.toFixed(2)}</b> 必止损`}
         </div>
       </div>
     </div>
