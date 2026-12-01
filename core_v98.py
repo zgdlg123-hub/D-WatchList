@@ -13,13 +13,14 @@ ACTIVE_KEYS = ("突", "攻", "推", "吸")
 
 # V11.1 四核独立双阶分数闸门（T+1隔日超短精锐版；持仓与手动自选永远 0 分豁免）
 POOL_MIN_TECH_SCORE = {
-    "DRAGON": 42,
+    "DRAGON": 46,
     "KW_RES": 38,
     "KW_START": 34,
     "KW_SEED": 32,
     "SLOW_BULL": 38,
-    "T_SWING": 38,
+    "T_SWING": 46,
 }
+
 POOL_MIN_TOTAL_SCORE = {
     "DRAGON": 65,
     "KW_RES": 60,
@@ -1565,7 +1566,8 @@ def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=Non
             and (_sf(s["vr5"][i]) >= 1.20) and (s["H"][i] < s["up_rail"][i] * 1.02))
     )
 
-    is_sealed = bool(s["zt"][i] and g60 < 42.0 and zt_c5 <= 2 and (2.2 <= r_turn <= 15.0))
+    is_sealed = bool(s["zt"][i] and g60 < 35.0 and zt_c5 <= 2 and (2.5 <= r_turn <= 13.5))
+
     is_quasi = bool(
         (not s["zt"][i]) and is_live_bar and (30 <= from_open < 240)
         and (7.5 <= pct_v <= 9.6) and g60 < 35.0 and zt_c5 <= 1
@@ -1590,7 +1592,9 @@ def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=Non
         return {"passed": False, "score": 0, "reason": "龙头共振不足2图"}
     if is_ice and not (len(cs) >= 3 or (ln == 6 and g60 < 32.0 and aid >= 4.5)):
         return {"passed": False, "score": 0, "reason": "冰点仅放行3图满血或6灯低位逆势真龙"}
-    if is_div and not (len(cs) >= 3 or (zt_c5 <= 1 and g60 < 30.0 and aid >= 5.0)):
+    if (not is_ice) and not (len(cs) >= 3 or (zt_c5 <= 1 and g60 < 28.0 and aid >= 4.5)):
+        return {"passed": False, "score": 0, "reason": "非3图满血或极低位强首板，严控杂毛板"}
+
         return {"passed": False, "score": 0, "reason": "分化电风扇市仅放行3图满血或极低位强首板"}
 
     # 独立 65 分龙头专业赋分（V11.2：强化首板/共振/独立超额/筹码锁仓权重）
@@ -1702,8 +1706,9 @@ def eval_engine_keyword(s, i, pick_flags=(True, True, True, True), is_loss=False
                     if (not lamp_ok) or _sf(s["upper_shd"][i], 1.0) >= 0.45:
                         continue
                 else:
-                    if ln < 5 or _sf(s["upper_shd"][i], 1.0) >= 0.35 or _sf(s["net_flow"][i], -1.0) < 0.05 or _sf(s["alpha_id"][i], -9.0) < 0.0:
+                    if ln < 5 or _sf(s["turn"][i], 0.0) < 1.5 or _sf(s["upper_shd"][i], 1.0) >= 0.35 or _sf(s["net_flow"][i], -1.0) < 0.05 or _sf(s["alpha_id"][i], -9.0) < 0.5:
                         continue
+
                 b1_n, b2_n, b4_n = bool(c1_map[k][i]), bool(c2_map[k][i]), bool(c4_map[k][i])
                 if not (b1_n or b2_n or b4_n):
                     continue
@@ -1923,20 +1928,17 @@ def eval_engine_tswing(s, i, is_loss=False, is_low_val=False, market_breadth=Non
     if not (s["normal_mb"][i] and est_amt_v >= 100000000.0):
         return {"passed": False, "score": 0, "reason": "成交额不足1亿防次日滑点"}
 
-    # 1) 近 7 日强势基因检测（不含今日）
-    lb_st = max(0, i - 7)
+    # 1) 近 6 日真涨停基因硬锁（砍掉普通中阳接飞刀）
+    lb_st = max(0, i - 6)
     zt_recent = 0
-    surge_recent = 0
     best_surge_pct = 0.0
     for k in range(lb_st, i):
         if bool(s["zt"][k]):
             zt_recent += 1
             best_surge_pct = max(best_surge_pct, _sf(s["pct"][k], 10.0))
-        elif _sf(s["pct"][k], 0.0) >= 4.5 and _sf(s["vr5"][k], 0.0) >= 1.30 and bool(s["vwap_hold"][k]):
-            surge_recent += 1
-            best_surge_pct = max(best_surge_pct, _sf(s["pct"][k], 0.0))
-    if (zt_recent == 0) and (surge_recent == 0):
-        return {"passed": False, "score": 0, "reason": "近7日无涨停/强势放量阳基因，非反包标的"}
+    if zt_recent == 0:
+        return {"passed": False, "score": 0, "reason": "近6日无真涨停基因，严禁普通中阳接飞刀"}
+
 
     # 2) 多头结构与低位防追高
     ma5_v = _sf(s["ma5"][i], c_v)
@@ -1956,9 +1958,10 @@ def eval_engine_tswing(s, i, is_loss=False, is_low_val=False, market_breadth=Non
     vol_ratio_prev = est_v / prev_v
     turn_v = _sf(s["turn"][i], 0.0)
     near_support = (l_v <= ma5_v * 1.018) or (l_v <= ma10_v * 1.022) or (l_v <= bbi_v * 1.02)
-    shrink_ok = (vol_ratio_prev <= 0.92) or (vr5_v <= 1.10) or bool(s["vol_shrink"][i])
-    if not (near_support and shrink_ok and (-3.5 <= pct_v <= 2.5) and (dev5_v <= 0.85) and (1.5 <= turn_v <= 14.0)):
-        return {"passed": False, "score": 0, "reason": "非缩量回踩5/10线企稳形态"}
+    shrink_ok = (vol_ratio_prev <= 0.78) or (vr5_v <= 0.90)
+    if not (near_support and shrink_ok and (g60 < 38.0) and (-2.8 <= pct_v <= 2.5) and (dev5_v <= 0.75) and (2.0 <= turn_v <= 12.0)):
+        return {"passed": False, "score": 0, "reason": "非低位极致缩量回踩5/10线形态"}
+
 
     # 4) 盘口承接与主力未逃
     amp_d = max(h_v - l_v, 0.001)
@@ -1973,7 +1976,8 @@ def eval_engine_tswing(s, i, is_loss=False, is_low_val=False, market_breadth=Non
     bs_v = _sf(s["bot_support"][i], 0.0)
     scr_v = _sf(s["scr"][i], 30.0)
 
-    demand_ok = (vwap_ok or hr_v >= 0.52 or lower_shd >= 0.28) and (upper_shd < 0.35) and (zj_v > 0.0) and (med_amp >= 2.8)
+    demand_ok = ((c_v >= o_v) or (lower_shd >= 0.35)) and (vwap_ok or hr_v >= 0.58) and (upper_shd < 0.30) and (zj_v >= 5.0) and (med_amp >= 3.2)
+
     if not demand_ok:
         return {"passed": False, "score": 0, "reason": "回踩缺下影/均价承接或主力资金已翻绿"}
 
@@ -3325,5 +3329,3 @@ def combine_v98_and_laowang(
     if lw_weak_noise:
         return _reject("假暗吸/量弱", "资金偏弱", f"未过双卡门槛(明{mp:+.0f}/暗{ap:+.0f}万)")
     return _reject("资金背离", "资金背离", "技术达标但老王双线净出，淘汰")
-
-
