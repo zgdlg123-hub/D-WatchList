@@ -1,5 +1,26 @@
 [
   {
+    "code": "603078",
+    "name": "江化微",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-01"
+  },
+  {
+    "code": "600206",
+    "name": "有研新材",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-01"
+  },
+  {
+    "code": "002584",
+    "name": "西陇科学",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-01"
+  },
+  {
     "code": "000733",
     "name": "振华科技",
     "group": "V10强板",
