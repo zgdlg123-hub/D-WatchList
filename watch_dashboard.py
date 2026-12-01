@@ -2494,9 +2494,11 @@ const rrVal = pa.liveRR;
   const resGrade = z.res_is_hard ? "·硬压" : "·软压";
   const resSrc = s.tom_res_name ? `(${esc(s.tom_res_name)}${resGrade})` : "";
 
-const mb = STATE.market_breadth || {};
+  const pt = normalizePoolTypeJs(s.pool_type);
+  const mb = STATE.market_breadth || {};
   const isMainOrCluster = Boolean(s._hub && (s._hub.secStatus === "top" || (s._hub.clusterCnt || 0) >= 2));
   const isSplit55 = (pt === "DRAGON") && (Boolean(mb.is_freeze) || isMainOrCluster);
+
   const sellTrackHtml = isSplit55
     ? `• <b>🟠 轨道A·55分批格局</b>：次日冲高≥+2.5%或触橙区 <b class="b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</b>${hardTip} <b>先卖一半锁安全垫</b><br>• <b>🔵 余仓格局/🔴 红线</b>：剩余50%防守线上移至「成本保本位与5日均线较高者」博3~5日主升；收盘破5日线或红线 <b class="b-bad">${z.stop_line.toFixed(2)}</b> 清光`
     : `• <b>🟠 轨道B·次日短跑兑现</b>：次日冲高≥+2%或入橙区 <b class="b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</b>${hardTip} 直接分批落袋<br>• <b>🔵 蓝区持股/🔴 红线</b>：次日盘中别被小幅深蹲洗飞，但<b>尾盘不封板或走弱必须清光（不扛第3天）</b>；破红线 <b class="b-bad">${z.stop_line.toFixed(2)}</b> 止损`;
