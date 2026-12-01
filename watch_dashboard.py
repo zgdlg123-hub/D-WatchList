@@ -783,11 +783,16 @@ function calcTradingMinsJs(tsVal) {
   if (!p) return null;
   const nowP = getBjPartsNow();
   const refDate = getEffectiveTradeDate() || nowP.dateStr;
-  if (p.dateStr !== refDate) return 9999;
   const ctx = getLiveTimeContext();
-  const curTm = ctx.isLive ? hmToTradeMin(nowP.hm) : 240;
-  return Math.max(0, curTm - hmToTradeMin(p.hm));
+  if (p.dateStr < refDate) return 9999;
+  if (!ctx.isLive) {
+    if (p.dateStr > refDate) return 0;
+    return Math.max(0, 240 - hmToTradeMin(p.hm));
+  }
+  if (p.dateStr === refDate && p.hm < 9 * 60 + 25) return 9999;
+  return Math.max(0, hmToTradeMin(nowP.hm) - hmToTradeMin(p.hm));
 }
+
 function expectedVolRatioJs(m) {
   let r;
   if (m <= 5) r = 0.0325 + 0.0125 * m;
@@ -900,12 +905,21 @@ async function testRemoteConnection() {
 }
 
 // ==================== V11.6 老王行情中枢（宏观 + 涨停情绪梯队 + 美股强映射 + 板块 + 热榜） ====================
+function isHubObjFresh(obj, td) {
+  if (!obj || typeof obj !== "object") return false;
+  if (td && obj.d && obj.d < td) return false;
+  const ctx = getLiveTimeContext();
+  if (ctx.isLive && obj.ts) {
+    const age = calcTradingMinsJs(obj.ts);
+    if (age !== null && age >= 9999) return false;
+  }
+  return true;
+}
 function getHubCache() {
   const td = getEffectiveTradeDate() || getBjPartsNow().dateStr;
   try {
     const obj = JSON.parse(localStorage.getItem(HUB_CACHE_KEY) || "null");
-    if (!obj || typeof obj !== "object") return null;
-    if (td && obj.d && obj.d !== td) { localStorage.removeItem(HUB_CACHE_KEY); return null; }
+    if (!isHubObjFresh(obj, td)) { localStorage.removeItem(HUB_CACHE_KEY); return null; }
     return obj;
   } catch (_) { return null; }
 }
@@ -915,7 +929,7 @@ function saveHubCache(hub) {
 }
 function getActiveHub() {
   const td = getEffectiveTradeDate() || getBjPartsNow().dateStr;
-  const stHub = (STATE.lw_hub && typeof STATE.lw_hub === "object" && (!td || !STATE.lw_hub.d || STATE.lw_hub.d === td)) ? STATE.lw_hub : null;
+  const stHub = isHubObjFresh(STATE.lw_hub, td) ? STATE.lw_hub : null;
   const locHub = getHubCache();
   if (stHub && locHub) return (String(locHub.ts || "") >= String(stHub.ts || "")) ? locHub : stHub;
   return locHub || stHub || null;
@@ -1758,10 +1772,11 @@ function getLwCache() {
   try {
     const obj = JSON.parse(localStorage.getItem(LW_CACHE_KEY) || "null");
     if (!obj || typeof obj !== "object") return {};
-    if (td && obj.date && obj.date !== td) { localStorage.removeItem(LW_CACHE_KEY); return {}; }
+    if (td && obj.date && obj.date < td) { localStorage.removeItem(LW_CACHE_KEY); return {}; }
     return (obj.map && typeof obj.map === "object") ? obj.map : {};
   } catch (_) { return {}; }
 }
+
 function saveLwCache(mapObj) { try { localStorage.setItem(LW_CACHE_KEY, JSON.stringify({ date: getEffectiveTradeDate(), map: mapObj || {} })); } catch (_) {} }
 function parseToWan(str) {
   if (str === null || str === undefined) return NaN;
@@ -2391,8 +2406,9 @@ async function receiveLaowangFromHash() {
     try {
       const parsedHub = JSON.parse(hubPayload);
       if (parsedHub && typeof parsedHub === "object") {
-        if (!parsedHub.d) parsedHub.d = getEffectiveTradeDate() || getBjPartsNow().dateStr;
+        parsedHub.d = getEffectiveTradeDate() || parsedHub.d || getBjPartsNow().dateStr;
         if (!parsedHub.ts) parsedHub.ts = getBjPartsNow().fullStr;
+
         const prev = getActiveHub() || {};
         const merged = {
           d: parsedHub.d, ts: parsedHub.ts,
@@ -3515,8 +3531,9 @@ def load_prev_state(trade_date: str):
                 prev_ind_map[code] = ind
 
         prev_lw = {}
-        lw_d = prev.get("lw_date") or prev.get("trade_date")
-        if lw_d == trade_date:
+        lw_d = str(prev.get("lw_date") or prev.get("trade_date") or "").strip()
+        if lw_d and lw_d >= trade_date:
+
             for r in prev.get("rows", []):
                 code = str(r.get("code", "")).strip()
                 mp = r.get("lw_mingpan")
@@ -3537,7 +3554,8 @@ def load_prev_state(trade_date: str):
         hub_obj = prev.get("lw_hub")
         if isinstance(hub_obj, dict):
             hub_d = str(hub_obj.get("d") or "").strip()
-            if (hub_d == trade_date) or (not hub_d and lw_d == trade_date):
+            if (hub_d and hub_d >= trade_date) or (not hub_d and lw_d and lw_d >= trade_date):
+
                 has_hub_val = bool(
                     hub_obj.get("m")
                     or hub_obj.get("z")
@@ -3706,8 +3724,10 @@ def _pick_by_engine_quotas(active_list, di_list):
     c_d = _add_items(dragon_cands, quotas[1][1])
     c_t = _add_items(ts_cands, quotas[2][1])
     c_s = _add_items(sb_cands, quotas[3][1])
-    c_di = _add_items(di_list, 4)
+    di_limit = 4 if (v98.env_flag("PICK_3_DI", False) or v98.env_flag("PICK_2_DI", False)) else 0
+    c_di = _add_items(di_list, di_limit)
     return picked, (c_d, c_k, c_s, c_t, c_di)
+
 
 
 def render_outputs(state_obj, charts_map):
@@ -3915,15 +3935,17 @@ def main():
             r_tech_close = res.get("tech_close") if res.get("tech_close") is not None else res.get("close")
             z_obj = res.get("zones") or {}
 
+            lw_ts_eff = lw_ts if is_live_intraday else (lw_ts if (lw_ts and lw_ts[:10] < trade_date) else "")
             sig, sig_tip, lw_keep, final_pos = v98.combine_v98_and_laowang(
                 pt, hit_word, hit_cnt, lights, pos_pct, has_risk, blocked_reason,
                 mp_w, ap_w, is_manual=is_manual, raw_amt_wan=raw_amt_wan,
                 time_phase=r_phase, vol_ratio=r_ratio, vwap_hold=vwap_hold,
                 is_stale_tech=False, is_intraday_broken=False,
-                focus_score=focus_sc, lw_ts=lw_ts, is_loss=is_loss,
+                focus_score=focus_sc, lw_ts=lw_ts_eff, is_loss=is_loss,
                 market_breadth=market_breadth, is_holding=is_holding,
                 is_quasi_dragon=is_quasi_dragon, now_bj=now_bj,
             )
+
             base_rank_sc = v98.calc_final_rank_score(focus_sc, mp_w, ap_w, raw_amt_wan, pool_type=pt)
             hub_delta, is_hot_nuke = calc_hub_delta_py(
                 code, real_ind, prev_lw_hub,
@@ -4040,8 +4062,13 @@ def main():
     is_diverge_py = bool(isinstance(market_breadth, dict) and market_breadth.get("is_diverge"))
     b_rank, d_rank, t_rank = 1, 1, 1
     for r in rows:
-        lw_age = v98.calc_trading_minutes_between(r.get("lw_ts"), now_bj=now_bj) if r.get("lw_ts") else None
-        lw_exp = bool(lw_age is not None and (lw_age >= 9999 or (is_live_intraday and lw_age >= v98.LW_EXPIRE_TRADE_MINS)))
+        lw_ts_r = str(r.get("lw_ts") or "").strip()
+        if is_live_intraday:
+            lw_age = v98.calc_trading_minutes_between(lw_ts_r, now_bj=now_bj) if lw_ts_r else None
+            lw_exp = bool(lw_age is not None and (lw_age >= 9999 or lw_age >= v98.LW_EXPIRE_TRADE_MINS))
+        else:
+            lw_exp = bool(lw_ts_r and lw_ts_r[:10] < trade_date)
+
         pt = r.get("pool_type")
         hsl_v = v98.to_float(r.get("hsl"), 0.0)
         rr_v = v98.to_float(r.get("rr"), 0.0)
