@@ -33,17 +33,6 @@
     "res_price": 40.9
   },
   {
-    "code": "600539",
-    "name": "狮头股份",
-    "group": "V10底启",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[底启]｜5灯(豁免)",
-    "def_price": 12.18,
-    "res_price": 12.8
-  },
-  {
     "code": "001313",
     "name": "粤海饲料",
     "group": "V10底启",
@@ -64,17 +53,6 @@
     "v98_tag": "3图[强板]｜5灯",
     "def_price": 3.55,
     "res_price": 4.19
-  },
-  {
-    "code": "600438",
-    "name": "通威股份",
-    "group": "V10右侧",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[吸]｜5灯",
-    "def_price": 11.53,
-    "res_price": 12.72
   },
   {
     "code": "001216",
@@ -119,28 +97,6 @@
     "v98_tag": "3图[强板]｜5灯",
     "def_price": 3.25,
     "res_price": 3.81
-  },
-  {
-    "code": "600236",
-    "name": "桂冠电力",
-    "group": "V10右侧",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[吸]｜6灯",
-    "def_price": 9.42,
-    "res_price": 10.34
-  },
-  {
-    "code": "600882",
-    "name": "妙可蓝多",
-    "group": "V10抗跌底",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[底]｜4灯(潜伏)",
-    "def_price": 18.05,
-    "res_price": 19.1
   },
   {
     "code": "000848",
