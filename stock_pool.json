@@ -1,5 +1,12 @@
 [
   {
+    "code": "002653",
+    "name": "海思科",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-01"
+  },
+  {
     "code": "603816",
     "name": "顾家家居",
     "group": "V11底启",
