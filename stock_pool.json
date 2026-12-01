@@ -1,49 +1,5 @@
 [
   {
-    "code": "000544",
-    "name": "中原环保",
-    "group": "V11龙头",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "龙头[逆势龙]｜3图·6灯",
-    "def_price": 6.98,
-    "res_price": 7.65
-  },
-  {
-    "code": "001318",
-    "name": "阳光乳业",
-    "group": "V11龙头",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "龙头[逆势龙]｜3图·6灯",
-    "def_price": 12.47,
-    "res_price": 13.86
-  },
-  {
-    "code": "605003",
-    "name": "众望布艺",
-    "group": "V11龙头",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "龙头[逆势龙]｜3图·5灯",
-    "def_price": 21.24,
-    "res_price": 23.6
-  },
-  {
-    "code": "605033",
-    "name": "美邦股份",
-    "group": "V11龙头",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "龙头[逆势龙]｜3图·5灯",
-    "def_price": 15.96,
-    "res_price": 17.73
-  },
-  {
     "code": "600968",
     "name": "海油发展",
     "group": "V11共振",
@@ -88,17 +44,6 @@
     "res_price": 11.79
   },
   {
-    "code": "000400",
-    "name": "许继电气",
-    "group": "V11稳健慢牛",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "中段稳牛[R²=0.66]｜回撤4.9%",
-    "def_price": 25.77,
-    "res_price": 27.56
-  },
-  {
     "code": "002293",
     "name": "罗莱生活",
     "group": "V11隔日做T",
@@ -117,7 +62,7 @@
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "2图[底]｜4灯(潜伏)",
-    "def_price": 4.0,
+    "def_price": 4,
     "res_price": 4.37
   },
   {
@@ -220,39 +165,6 @@
     "res_price": 14.18
   },
   {
-    "code": "002727",
-    "name": "一心堂",
-    "group": "V11隔日做T",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "T+1做T[箱位56%]｜振4.0%",
-    "def_price": 12.31,
-    "res_price": 13.51
-  },
-  {
-    "code": "002351",
-    "name": "漫步者",
-    "group": "V11隔日做T",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "T+1做T[箱位55%]｜振4.6%",
-    "def_price": 10.59,
-    "res_price": 11.91
-  },
-  {
-    "code": "600563",
-    "name": "法拉电子",
-    "group": "V11做T",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "做T[振4.2%]｜折返47%",
-    "def_price": 99.41,
-    "res_price": 115.4
-  },
-  {
     "code": "603036",
     "name": "如通股份",
     "group": "V11圆弧底",
@@ -284,17 +196,6 @@
     "v98_tag": "2图[底]｜5灯(潜伏)",
     "def_price": 2.7,
     "res_price": 2.85
-  },
-  {
-    "code": "002332",
-    "name": "仙琚制药",
-    "group": "V11圆弧底",
-    "source": "auto",
-    "added_date": "2026-12-01",
-    "hit_times": 1,
-    "v98_tag": "2图[底]｜3灯(潜伏)",
-    "def_price": 8.35,
-    "res_price": 8.78
   },
   {
     "code": "000848",
