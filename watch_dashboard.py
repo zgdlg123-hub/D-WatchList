@@ -22,7 +22,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>V10.6 全天候实时风控 · 3秒交易驾驶舱</title>
+  <title>V10.7 低风险安全垫 · 3秒交易驾驶舱</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -44,7 +44,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     h1 { font-size: 18px; margin: 0; letter-spacing: -0.2px; }
     .meta { font-size: 12px; color: #64748b; line-height: 1.5; }
 
-    /* V10.6 四层全链路数据时效雷达（点击即刷新） */
+    /* V10.7 四层全链路数据时效雷达（点击即刷新） */
     .fresh-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
     @media (max-width: 720px) { .fresh-bar { grid-template-columns: repeat(2, 1fr); } }
     .fr-chip { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; border-radius: 9px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-size: 11.8px; font-weight: 600; cursor: pointer; transition: all .15s; text-align: left; }
@@ -98,6 +98,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .card .hint { font-size: 10px; color: #94a3b8; margin-top: 2px; }
     .c-green { color: #15803d; } .c-amber { color: #b45309; } .c-red { color: #b91c1c; } .c-blue { color: #1d4ed8; }
 
+    /* V10.7 极简五赛道标签栏 */
     .view-tabs { display: flex; gap: 7px; margin-bottom: 10px; flex-wrap: wrap; }
     .vtab { border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .vtab.active { background: #0f172a; color: #ffd60a; border-color: #0f172a; }
@@ -105,8 +106,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .vtab-gold.active { background: #854d0e; color: #fef08a; border-color: #854d0e; }
     .vtab-hold { border-color: #0284c7; background: #f0f9ff; color: #0369a1; }
     .vtab-hold.active { background: #0369a1; color: #fff; border-color: #0369a1; }
-    .vtab-quasi { border-color: #f97316; background: #fff7ed; color: #c2410c; }
-    .vtab-quasi.active { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .vtab-trend { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+    .vtab-trend.active { background: #15803d; color: #fff; border-color: #15803d; }
+    .vtab-tswing { border-color: #0891b2; background: #ecfeff; color: #155e75; }
+    .vtab-tswing.active { background: #0e7490; color: #fff; border-color: #0e7490; }
 
     /* 主列表表格 */
     .table-box { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; }
@@ -121,8 +124,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .stk-chk { width: 16px; height: 16px; margin: 0; accent-color: #dc2626; cursor: pointer; flex-shrink: 0; }
     .stk-link { cursor: pointer; }
     .top-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #fef08a; color: #854d0e; border: 1px solid #eab308; margin-left: 4px; vertical-align: middle; }
-    .dragon-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #ffe4e6; color: #be123c; border: 1px solid #fb7185; margin-left: 4px; vertical-align: middle; }
-    .quasi-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #ffedd5; color: #c2410c; border: 1px solid #fb923c; margin-left: 4px; vertical-align: middle; }
+    .safe-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #dcfce7; color: #166534; border: 1px solid #86efac; margin-left: 4px; vertical-align: middle; }
+    .safe-pill.mid { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+    .safe-pill.thin { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .hold-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #dbeafe; color: #1d4ed8; border: 1px solid #60a5fa; margin-left: 4px; vertical-align: middle; }
     .hold-pill.danger { background: #fee2e2; color: #b91c1c; border-color: #ef4444; }
     .hold-pill.profit { background: #fef9c3; color: #854d0e; border-color: #eab308; }
@@ -134,8 +138,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .lw-age.warn { color: #b45309; background: #fffbeb; font-weight: 700; }
     .lw-age.exp { color: #b91c1c; background: #fef2f2; font-weight: 800; }
     tr.row-green td { background: #e8f8ec; }
-    tr.row-dragon td { background: #fff1f2; }
-    tr.row-quasi td { background: #fff7ed; }
+    tr.row-tswing td { background: #ecfeff; }
     tr.row-orange td { background: #fff7ed; }
     tr.row-yellow td { background: #fef9db; }
     tr.row-blue td { background: #eff6ff; }
@@ -164,7 +167,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .test-box { font-size: 12px; padding: 8px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 8px; display: none; line-height: 1.5; }
 
-    /* ==================== V10.6 美工级黑曜石 3 秒交易驾驶舱 ==================== */
+    /* ==================== V10.7 黑曜石 3 秒交易驾驶舱 ==================== */
     .chart-modal-bg { display: none; position: fixed; inset: 0; background: rgba(3,7,14,0.92); backdrop-filter: blur(4px); z-index: 120; overflow-y: auto; padding: 8px; }
     .chart-modal-bg.show { display: block; }
     .chart-sheet { max-width: 960px; margin: 0 auto; background: #090d16; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 16px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
@@ -179,7 +182,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     /* 1. 三段式红绿灯决策头灯 */
     .hero-box { border-radius: 13px; padding: 13px 14px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.1); position: relative; overflow: hidden; }
     .hero-buy { background: linear-gradient(135deg, rgba(22,163,74,0.24), rgba(15,23,42,0.92)); border-color: rgba(74,222,128,0.45); }
-    .hero-breakout { background: linear-gradient(135deg, rgba(234,88,12,0.28), rgba(15,23,42,0.92)); border-color: rgba(251,146,60,0.5); }
+    .hero-tswing { background: linear-gradient(135deg, rgba(8,145,178,0.28), rgba(15,23,42,0.92)); border-color: rgba(56,189,248,0.5); }
     .hero-warn { background: linear-gradient(135deg, rgba(217,119,6,0.26), rgba(15,23,42,0.92)); border-color: rgba(251,191,36,0.45); }
     .hero-wait { background: linear-gradient(135deg, rgba(37,99,235,0.22), rgba(15,23,42,0.92)); border-color: rgba(96,165,250,0.4); }
     .hero-danger { background: linear-gradient(135deg, rgba(220,38,38,0.28), rgba(15,23,42,0.94)); border-color: rgba(248,113,113,0.55); }
@@ -222,7 +225,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .act-steps li { margin-bottom: 4px; }
     .cond-box { margin-top: 8px; background: #090e1a; border: 1px dashed #334155; border-radius: 9px; padding: 8px 10px; font-size: 12px; line-height: 1.6; color: #cbd5e1; }
 
-    /* 4. 零重复 2x2 极简底牌网格 */
+    /* 4. 零重复 2x2 安全垫底牌网格 */
     .intel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
     .ig-card { background: #0f1624; border: 1px solid #1e293b; border-radius: 11px; padding: 10px 11px; }
     .ig-t { font-size: 11.5px; font-weight: 800; color: #94a3b8; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
@@ -236,8 +239,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .fold-box summary::-webkit-details-marker { display: none; }
     .fold-box[open] summary { border-bottom: 1px solid #1e293b; color: #facc15; }
     .fold-body { padding: 10px 12px; font-size: 12.5px; line-height: 1.65; color: #e2e8f0; }
-    .brief-ul { margin: 4px 0 8px 0; padding-left: 18px; }
-    .brief-ul li { margin-bottom: 3px; }
 
     .b-good { color: #4ade80; font-weight: 700; }
     .b-warn { color: #fbbf24; font-weight: 700; }
@@ -262,13 +263,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📋 V10.6 实时风控 · 3秒交易驾驶舱</h1>
+        <h1>📋 V10.7 低风险安全垫 · 3秒交易驾驶舱</h1>
         <div class="meta" id="metaLine">更新：-- ｜ 现价刷新：--</div>
       </div>
       <div class="meta" id="livePill" style="cursor:pointer;padding:4px 9px;background:#ecfdf5;color:#059669;border-radius:999px;font-weight:600;" onclick="toggleAutoLive()">🟢 现价15秒自动刷新</div>
     </div>
 
-    <!-- V10.6 四层全链路数据时效雷达（点击即刷新） -->
+    <!-- V10.7 四层全链路数据时效雷达（点击即刷新） -->
     <div class="fresh-bar">
       <button class="fr-chip ok" id="frQuoteBtn" onclick="refreshLiveQuotes(true)">
         <span id="frQuoteTxt">🟢 现价 等待刷新</span>
@@ -278,7 +279,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span id="frScanTxt">🟣 全扫 --</span>
         <span class="fr-act">点我重扫</span>
       </button>
-      <button class="fr-chip" id="frTechBtn" onclick="triggerCloudWatch('watch_only', '正在用 V10.6 引擎重算监控池四图与风控...')">
+      <button class="fr-chip" id="frTechBtn" onclick="triggerCloudWatch('watch_only', '正在用 V10.7 引擎重算监控池四图与安全垫...')">
         <span id="frTechTxt">☁️ 四图 --</span>
         <span class="fr-act">点我重算</span>
       </button>
@@ -288,7 +289,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </button>
     </div>
 
-    <!-- V10.6 全主板真实涨跌广度 & 冰点油门横幅 -->
+    <!-- V10.7 全主板真实涨跌广度 & 冰点油门横幅 -->
     <div id="breadthBar" class="breadth-bar"></div>
 
     <div class="toolbar">
@@ -299,7 +300,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="btn btn-gray" onclick="selectKickCandidates()">🧹 勾选待踢票</button>
       <button class="btn btn-red" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 批量删除</button>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
-      <button class="btn btn-gray" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在用 V10.6 引擎重算监控池四图...')">☁️ 云端重算</button>
+      <button class="btn btn-gray" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在用 V10.7 引擎重算监控池四图...')">☁️ 云端重算</button>
       <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
@@ -311,7 +312,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <!-- 4 个顶部数字卡片全部可点击筛选 -->
     <div class="cards">
       <div class="card card-buy" id="cardBuy" onclick="setViewTab('buy')">
-        <div class="lbl">现价可买/强板</div>
+        <div class="lbl">现价可买/慢牛/做T</div>
         <div class="num c-green" id="cntBuy">0</div>
         <div class="hint">实时风控+分数合格</div>
       </div>
@@ -335,10 +336,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="view-tabs">
       <button class="vtab vtab-gold" id="tabFocus" onclick="setViewTab('focus')">🏆 今日精选(≥65非亏) (<span id="tCntFocus">0</span>)</button>
       <button class="vtab vtab-hold" id="tabHold" onclick="setViewTab('hold')">💼 我的持仓 (<span id="tCntHold">0</span>)</button>
-      <button class="vtab" id="tabStrict" onclick="setViewTab('strict')">✅ 留池(稳健+等吸+自选) (<span id="tCntStrict">0</span>)</button>
-      <button class="vtab vtab-quasi" id="tabQuasi" onclick="setViewTab('quasi')">⚡ 准强板(独立进攻) (<span id="tCntQuasi">0</span>)</button>
-      <button class="vtab" id="tabDragon" onclick="setViewTab('dragon')">🚀 龙头强板 (<span id="tCntDragon">0</span>)</button>
-      <button class="vtab" id="tabSeed" onclick="setViewTab('seed')">🟡 底部潜伏 (<span id="tCntSeed">0</span>)</button>
+      <button class="vtab" id="tabStrict" onclick="setViewTab('strict')">✅ 留池(全部合格+自选) (<span id="tCntStrict">0</span>)</button>
+      <button class="vtab vtab-trend" id="tabTrend" onclick="setViewTab('trend')">📈 初段慢牛 (<span id="tCntTrend">0</span>)</button>
+      <button class="vtab vtab-tswing" id="tabTswing" onclick="setViewTab('tswing')">🔄 黄金做T (<span id="tCntTswing">0</span>)</button>
+      <button class="vtab" id="tabSeed" onclick="setViewTab('seed')">🟡 圆弧大底 (<span id="tCntSeed">0</span>)</button>
       <button class="vtab" id="tabManual" onclick="setViewTab('manual')">📌 我的手动自选 (<span id="tCntManual">0</span>)</button>
       <button class="vtab" id="tabAll" onclick="setViewTab('all')">📋 全部 (<span id="tCntAll">0</span>)</button>
     </div>
@@ -354,13 +355,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               </div>
             </th>
             <th>总分 / 门槛</th>
-            <th class="col-v98">严格赛道 / 精准宽基</th>
+            <th class="col-v98">极简赛道 / 精准宽基</th>
             <th>现价 / 涨幅</th>
             <th>换手 / 实时赔率</th>
             <th class="col-lw">老王明盘</th>
             <th class="col-lw">老王暗盘 / 时效</th>
             <th>15秒实时风控裁决 / 持仓守护</th>
-            <th class="col-v98">实时盘口态 &amp; 底峰/ER</th>
+            <th class="col-v98">安全垫 &amp; 下行Beta/振幅</th>
             <th>低吸 / 突破</th>
             <th>压力 / 止损</th>
             <th>操作</th>
@@ -370,11 +371,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </table>
     </div>
     <div class="foot">
-      V10.6 实装四层全链路时效雷达 + 15 秒实时五重风控熔断 + 全主板冰点油门 + 准强板独立隔离池 + 分池双阶分数线；选股静音，钉钉仅由 hold_monitor.py 为持仓异动报警。
+      V10.7 瘦身提纯五赛道（右侧共振·初段慢牛·黄金做T·破底翻·圆弧大底），全员先打分过门槛再入池；选股静音，钉钉仅由 hold_monitor.py 为持仓异动报警。
     </div>
   </div>
 
-  <!-- V10.6 黑曜石 3 秒交易驾驶舱弹窗 -->
+  <!-- V10.7 黑曜石 3 秒交易驾驶舱弹窗 -->
   <div class="chart-modal-bg" id="chartModal" onclick="if(event.target===this) closeChartModal()">
     <div class="chart-sheet" id="chartSheet"></div>
   </div>
@@ -423,15 +424,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- 跑 V10.6 全天候选股弹窗 -->
+  <!-- 跑 V10.7 全天候选股弹窗 -->
   <div class="modal-bg" id="screenModal">
     <div class="modal">
-      <h3>🎯 运行 V10.6 全天候低风险选股（默认 15~500 亿）</h3>
-      <p>选股完全静默不发钉钉；已实装<b>分池双阶分数线 + 全主板冰点广度 + 准强板独立隔离池</b>；<b>手动自选与持仓股永久 0 分豁免保留</b>：</p>
-      <label class="chk-row"><input type="checkbox" id="chk3Act" checked> 条件一：真3图共振（强板 / 准强板 / 底启 / 中启 / 右侧）</label>
-      <label class="chk-row"><input type="checkbox" id="chk2Act" checked> 条件二：真2图共振（强板 / 准强板 / 底启 / 中启 / 右侧）</label>
-      <label class="chk-row"><input type="checkbox" id="chk3Di" checked> 条件三：真3图同[底]抗跌潜伏（0灯豁免 · 门槛45分）</label>
-      <label class="chk-row"><input type="checkbox" id="chk2Di" checked> 条件四：真2图同[底]抗跌潜伏（0灯豁免 · 门槛45分）</label>
+      <h3>🎯 运行 V10.7 瘦身安全垫选股（默认 15~500 亿）</h3>
+      <p>已精简剔除打板/准强板噪音，全部赛道<b>先过技术分硬门槛才能入池</b>（右侧≥38 / 慢牛≥40 / 做T≥38 / 破底翻≥34 / 圆弧底≥32）；<b>手动自选与持仓永久 0 分豁免</b>：</p>
+      <label class="chk-row"><input type="checkbox" id="chk3Act" checked> 条件一：3图共振 + 初段安全慢牛 + 黄金做T</label>
+      <label class="chk-row"><input type="checkbox" id="chk2Act" checked> 条件二：2图共振(含2日错峰补漏) + 威科夫破底翻</label>
+      <label class="chk-row"><input type="checkbox" id="chk3Di" checked> 条件三：3图同[圆弧底/大底]贴地潜伏（0灯豁免）</label>
+      <label class="chk-row"><input type="checkbox" id="chk2Di" checked> 条件四：2图同[圆弧底/大底]贴地潜伏（0灯豁免）</label>
       <label class="chk-row" style="border-bottom:none;color:#b45309;font-weight:600;">
         <input type="checkbox" id="chkClearOldAuto" checked> 选股前先清空旧的自动选股（保留手动自选与持仓）
       </label>
@@ -493,14 +494,13 @@ try {
   localStorage.removeItem("DWL_LW_CACHE_V3");
 } catch (_) {}
 
-// V10.6 分池双阶分数线（与 core_v98.py 100% 同步；持仓与手动自选 0 分永不踢）
+// V10.7 极简五赛道留池总分门槛（与 core_v98.py 100% 同步；持仓与手动自选 0 分永不踢）
 const POOL_MIN_TOTAL_SCORE = {
-  RIGHT: 58,
-  BOTTOM_START: 52,
-  MID_START: 62,
-  BOTTOM_SEED: 45,
-  DRAGON_BOARD: 62,
-  QUASI_BOARD: 65,
+  RIGHT: 60,
+  TREND_BULL: 60,
+  T_SWING: 58,
+  BOTTOM_START: 54,
+  BOTTOM_SEED: 48,
 };
 const FEATURED_MIN_SCORE = 65;
 const LW_WARN_MINS = 60;
@@ -550,7 +550,7 @@ function b64ToUtf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 
-// ==================== V10.6 A股交易分钟智能时钟（午休自动暂停 · 盘后定格） ====================
+// ==================== A股交易分钟智能时钟（午休自动暂停 · 盘后定格） ====================
 function getBjPartsNow() {
   const bj = new Date(Date.now() + 8 * 3600000);
   const y = bj.getUTCFullYear();
@@ -737,13 +737,12 @@ async function testRemoteConnection() {
   }
 }
 
-// ==================== V10.6 四层数据时效雷达 & 全主板真实广度横幅 ====================
+// ==================== V10.7 四层数据时效雷达 & 全主板真实广度横幅 ====================
 function renderFreshnessBar() {
   const ctx = getLiveTimeContext();
   const rows = STATE.rows || [];
   const nowMs = Date.now();
 
-  // 1. 实时行情心跳
   const qBtn = document.getElementById("frQuoteBtn");
   const qTxt = document.getElementById("frQuoteTxt");
   if (qBtn && qTxt) {
@@ -760,7 +759,6 @@ function renderFreshnessBar() {
     }
   }
 
-  // 2. 全主板选股时效
   const sBtn = document.getElementById("frScanBtn");
   const sTxt = document.getElementById("frScanTxt");
   if (sBtn && sTxt) {
@@ -790,7 +788,6 @@ function renderFreshnessBar() {
     }
   }
 
-  // 3. 监控池四图重算时效
   const tBtn = document.getElementById("frTechBtn");
   const tTxt = document.getElementById("frTechTxt");
   if (tBtn && tTxt) {
@@ -821,7 +818,6 @@ function renderFreshnessBar() {
     }
   }
 
-  // 4. 老王明暗盘全池时效
   const lBtn = document.getElementById("frLwBtn");
   const lTxt = document.getElementById("frLwTxt");
   if (lBtn && lTxt) {
@@ -869,17 +865,17 @@ function renderBreadthBar() {
   const tsTxt = tp ? tp.hmStr : "";
   if (mb.is_freeze) {
     el.className = "breadth-bar show freeze";
-    el.innerHTML = `<span>🥶 <b>全主板真实冰点</b>：仅上涨 <b>${mb.up_ratio}%</b>（涨${mb.up_cnt} / 跌${mb.down_cnt} · 涨停${mb.zt_cnt} / 跌停${mb.dt_cnt}）</span><span>🛡️ 自动禁开准强板/中部再启 · 稳健池仓位已减半（${tsTxt}）</span>`;
+    el.innerHTML = `<span>🥶 <b>全主板真实冰点</b>：仅上涨 <b>${mb.up_ratio}%</b>（涨${mb.up_cnt} / 跌${mb.down_cnt} · 涨停${mb.zt_cnt} / 跌停${mb.dt_cnt}）</span><span>🛡️ 自动收紧仓位减半 · 只看厚安全垫低吸（${tsTxt}）</span>`;
   } else if (mb.is_diverge) {
     el.className = "breadth-bar show diverge";
-    el.innerHTML = `<span>🌤️ <b>全主板分化震荡</b>：上涨 <b>${mb.up_ratio}%</b>（涨${mb.up_cnt} / 跌${mb.down_cnt} · 涨停${mb.zt_cnt} / 跌停${mb.dt_cnt}）</span><span>🎯 只认高分强抗跌票，不追跟风杂毛（${tsTxt}）</span>`;
+    el.innerHTML = `<span>🌤️ <b>全主板分化震荡</b>：上涨 <b>${mb.up_ratio}%</b>（涨${mb.up_cnt} / 跌${mb.down_cnt} · 涨停${mb.zt_cnt} / 跌停${mb.dt_cnt}）</span><span>🎯 优选高分慢牛、做T与强抗跌底（${tsTxt}）</span>`;
   } else {
     el.className = "breadth-bar show warm";
-    el.innerHTML = `<span>☀️ <b>全主板情绪偏暖</b>：上涨 <b>${mb.up_ratio}%</b>（涨${mb.up_cnt} / 跌${mb.down_cnt} · 涨停${mb.zt_cnt} / 跌停${mb.dt_cnt}）</span><span>✅ 正常按分池分数线与实时赔率执行（${tsTxt}）</span>`;
+    el.innerHTML = `<span>☀️ <b>全主板情绪偏暖</b>：上涨 <b>${mb.up_ratio}%</b>（涨${mb.up_cnt} / 跌${mb.down_cnt} · 涨停${mb.zt_cnt} / 跌停${mb.dt_cnt}）</span><span>✅ 正常按五赛道门槛与实时赔率执行（${tsTxt}）</span>`;
   }
 }
 
-// ==================== V10.6 15秒实时五重风控熔断引擎 ====================
+// ==================== V10.7 15秒实时风控熔断 + 慢牛/做T专属判定 ====================
 function evaluatePriceAction(r, ctx) {
   const price = Number(r.price || 0);
   const pStop = Number(r.price_stop || 0);
@@ -895,8 +891,6 @@ function evaluatePriceAction(r, ctx) {
   const vwapHold = (r.vwap_hold !== false);
   const isZt = Boolean(r.is_zt) || chg >= 9.75;
   const pt = r.pool_type || "DIAG";
-  const isQuasi = (pt === "QUASI_BOARD");
-  const isDragon = (pt === "DRAGON_BOARD");
 
   const amp = Math.max(dayHigh - dayLow, 0.001);
   const liveUpperShd = (dayHigh > dayLow) ? ((dayHigh - Math.max(openP, price)) / amp) : 0;
@@ -916,7 +910,7 @@ function evaluatePriceAction(r, ctx) {
   }
 
   if (price <= 0) {
-    return { state: "NO_DATA", tag: "等待行情", shortDesc: "-", upsidePct: null, downsidePct: null, liveRR: null, distBoPct: null, distXiPct: null, pRes, pStop, pXi, pBo, blockChase: false, liveFuse: false, fuseReason: "" };
+    return { state: "NO_DATA", tag: "等待行情", shortDesc: "-", upsidePct: null, downsidePct: null, liveRR: null, distBoPct: null, distXiPct: null, pRes, pStop, pXi, pBo, blockChase: false, liveFuse: false, fuseReason: "", liveUpperShd: 0, dropFromHighPct: 0 };
   }
 
   let state = "NORMAL_GOOD";
@@ -926,53 +920,63 @@ function evaluatePriceAction(r, ctx) {
   let liveFuse = false;
   let fuseReason = "";
 
-  // 15秒五重实时风控熔断（最高优先级，不等云端重算）
-  if (isQuasi) {
-    if (!isZt && (!vwapHold || dropFromHighPct >= 1.8)) {
-      state = "QUASI_FAIL";
-      tag = "❌ 冲板失败熔断";
-      shortDesc = !vwapHold ? "准强板跌破分时均价，冲板失败立刻放弃" : `距最高 ${dayHigh.toFixed(2)} 已回落 ${dropFromHighPct.toFixed(1)}%，上影拉长立刻放弃`;
-      blockChase = true;
-      liveFuse = true;
-      fuseReason = shortDesc;
-    } else {
-      state = "QUASI_ATTACK";
-      tag = "⚡ 准强板冲锋(免乖离)";
-      shortDesc = `实盘强势紧逼涨停（上影 ${(liveUpperShd * 100).toFixed(0)}%），破均价或回落超1.8%立即放弃`;
-      blockChase = false;
-    }
-  } else if (pStop > 0 && price < pStop) {
+  // 15秒核心风控熔断（不等云端重算）
+  if (pStop > 0 && price < pStop) {
     state = "BELOW_STOP";
     tag = "🚨 实时破止损";
-    shortDesc = `现价 ${price.toFixed(2)} 已跌破防守止损位 ${pStop.toFixed(2)}，严禁抄底，持仓立刻止损`;
+    shortDesc = `现价 ${price.toFixed(2)} 已跌破防守底线 ${pStop.toFixed(2)}，严禁抄底，持仓立刻止损`;
     blockChase = true;
     liveFuse = true;
     fuseReason = shortDesc;
-  } else if (!isZt && todayRes > 0 && dayHigh >= todayRes * 1.005 && price < todayRes && !vwapHold) {
+  } else if (!isZt && pt !== "T_SWING" && todayRes > 0 && dayHigh >= todayRes * 1.005 && price < todayRes && !vwapHold) {
     state = "FAKE_BO";
     tag = "🛑 实时假突破熔断";
     shortDesc = `盘中刺穿压力 ${todayRes.toFixed(2)} 后被砸回且破分时均价，典型诱多严禁接盘`;
     blockChase = true;
     liveFuse = true;
     fuseReason = shortDesc;
-  } else if (!isZt && ctx && ctx.isLive && ctx.timePhase !== "CALL_AUCTION" && dropFromHighPct >= 2.5 && liveUpperShd >= 0.40) {
+  } else if (!isZt && ctx && ctx.isLive && ctx.timePhase !== "CALL_AUCTION" && dropFromHighPct >= 2.5 && liveUpperShd >= 0.42) {
     state = "LONG_SHD_TRAP";
     tag = "⚠️ 实时长上影诱多";
     shortDesc = `较日高 ${dayHigh.toFixed(2)} 回落 ${dropFromHighPct.toFixed(1)}% 且上影占 ${(liveUpperShd * 100).toFixed(0)}%，抛压沉重严禁追买`;
     blockChase = true;
     liveFuse = true;
     fuseReason = shortDesc;
-  } else if (isDragon) {
-    state = isZt ? "DRAGON_LOCK" : "DRAGON_BOMB";
-    tag = isZt ? "🚀 龙头封板(免乖离)" : (vwapHold ? "🟠 炸板回踩均价" : "🚨 炸板破均价");
-    shortDesc = isZt ? "封死涨停板，豁免正乖离标橙，次日高开>6%不追" : "涨停已打开，严盯分时均价承接";
-    blockChase = !isZt;
-    if (!isZt && !vwapHold) { liveFuse = true; fuseReason = "炸板并跌破分时均价，立刻放弃"; }
+  } else if (pt === "T_SWING") {
+    // 黄金做 T 专属区间判断：靠箱底低吸、靠箱顶高抛
+    if (pRes > 0 && (upsidePct !== null && upsidePct < 1.8 || chg >= 3.5)) {
+      state = "T_HIGH_SELL";
+      tag = "🟠 靠箱顶高抛区(勿买)";
+      shortDesc = `逼近箱顶 ${pRes.toFixed(2)}，有底仓先做正T高抛，空仓等回踩 ${pXi > 0 ? pXi.toFixed(2) : "下沿"} 再接`;
+      blockChase = true;
+    } else if (pXi > 0 && distXiPct !== null && distXiPct <= 1.8) {
+      state = "T_LOW_BUY";
+      tag = "🔄 黄金低吸接T区";
+      shortDesc = `靠近箱体下沿 ${pXi.toFixed(2)} 且未破止损 ${pStop.toFixed(2)}，适合分批低吸建底仓或做T接回`;
+      blockChase = false;
+    } else {
+      state = "T_MID_BOX";
+      tag = "🔄 箱体中轴震荡";
+      shortDesc = `下沿低吸 ${pXi > 0 ? pXi.toFixed(2) : "-"} / 上沿高抛 ${pRes > 0 ? pRes.toFixed(2) : "-"}，不追急拉`;
+      blockChase = false;
+    }
+  } else if (pt === "TREND_BULL") {
+    if (!isZt && (chg >= 4.2 || (distXiPct !== null && distXiPct >= 3.5) || (upsidePct !== null && upsidePct < 2.5))) {
+      state = "OVER_EXTENDED";
+      tag = "🟠 慢牛急拉勿追(等5线)";
+      shortDesc = `已偏离5日低吸位 ${pXi > 0 ? pXi.toFixed(2) : "-"}，慢牛忌追急拉，耐心等回踩5线或分时均价`;
+      blockChase = true;
+    } else {
+      state = "GOLDEN_DIP";
+      tag = "📈 贴5线安全低吸区";
+      shortDesc = `贴近5日线支撑 ${pXi > 0 ? pXi.toFixed(2) : "-"}，实时赔率 ${liveRR !== null ? liveRR.toFixed(2) : "-"}，止损近肉多`;
+      blockChase = false;
+    }
   } else if (pRes > 0 && price >= pRes * 1.015 && (vwapHold || isZt)) {
     state = "BREAKOUT_VALID";
     tag = "🚀 有效突破(顶底互换)";
     shortDesc = `放量站稳原压力 ${pRes.toFixed(2)} 上方，旧压转新撑，场内格局、空仓等回踩吸`;
-    blockChase = !isZt && chg >= 5.8;
+    blockChase = !isZt && chg >= 5.5;
   } else if (!isZt && pRes > 0 && (upsidePct < 2.5 || (liveRR !== null && liveRR < 0.85))) {
     state = "NEAR_PRESSURE";
     tag = "🟠 顶压倒挂(勿追高)";
@@ -1003,7 +1007,7 @@ function evaluatePriceAction(r, ctx) {
   return { state, tag, shortDesc, upsidePct, downsidePct, liveRR, distBoPct, distXiPct, pRes, pStop, pXi, pBo, blockChase, liveFuse, fuseReason, liveUpperShd, dropFromHighPct };
 }
 
-// ==================== 持仓成本 + 高水位移动回撤线 + 压力位状态机 ====================
+// ==================== 持仓成本 + 高水位移动回撤线 ====================
 function getHoldCache() {
   let out = {};
   try {
@@ -1085,8 +1089,8 @@ function evaluateHoldingAlert(r, pa) {
     return {
       cost, peak, ddLimit, peakPnl, ddFromPeak, trailPrice, pnl,
       level: "profit",
-      label: `💰 触压滞涨(${pSell.toFixed(2)})`,
-      tip: `抵近强压力 ${pSell.toFixed(2)}，未放量站稳前先分批减半锁利，剩仓守回撤线 ${trailPrice.toFixed(2)}`
+      label: `💰 触压高抛(${pSell.toFixed(2)})`,
+      tip: `抵近压力/箱顶 ${pSell.toFixed(2)}，可先高抛做T减半锁利，剩仓守回撤线 ${trailPrice.toFixed(2)}`
     };
   }
   if (pnl >= 8.0 && !vwapHold && !isZt) {
@@ -1236,10 +1240,8 @@ function isRowIntradayBroken(r, ctx) {
   const tc = Number(r.tech_close || 0);
   const p = Number(r.price || 0);
   if (!(tc > 0) || !(p > 0)) return false;
-  const validPools = ["DRAGON_BOARD", "QUASI_BOARD", "BOTTOM_START", "MID_START", "RIGHT"];
+  const validPools = ["RIGHT", "TREND_BULL", "BOTTOM_START"];
   if (!validPools.includes(r.pool_type)) return false;
-  if (r.pool_type === "DRAGON_BOARD" && p < tc * 0.992) return true;
-  if (r.pool_type === "QUASI_BOARD" && p < tc * 0.982) return true;
   if ((p - tc) / tc <= -0.025) return true;
   return false;
 }
@@ -1325,7 +1327,7 @@ function calcFinalRankScoreJs(r) {
   return Math.max(0, Math.min(100, Math.round(base + lwScore)));
 }
 
-// ==================== V10.6 前端五级漏斗终审（与 core_v98.py + 15秒熔断 100% 统一） ====================
+// ==================== V10.7 前端五级漏斗终审（与 core_v98.py 100% 统一） ====================
 function combineV98AndLaowang(r, ctx, pa) {
   const isHold = Number(r.hold_cost || 0) > 0;
   const isManual = (r.source === "manual") || isHold;
@@ -1335,7 +1337,6 @@ function combineV98AndLaowang(r, ctx, pa) {
     return [`❌ 踢出·${tAuto}`, reason, false, 0];
   };
 
-  // 第 1 级：数据时效锁（四图过期 / 盘中大回撤）
   if (isRowStaleTech(r)) {
     if (isManual) return [`${keepPfx}·昨日图待重算`, "新交易日已开盘，请点「☁️ 云端重算」更新今日四图后再判", true, 0];
     return ["⏳ 昨日图过期·待重算", "新交易日严禁拿昨日形态配今日老王，请点「☁️ 云端重算」", true, 0];
@@ -1345,13 +1346,11 @@ function combineV98AndLaowang(r, ctx, pa) {
     return ["⚠️ 盘中走坏·待重算", "现价较上午重算大幅回落，禁止沿用旧买点，请点「☁️ 云端重算」", true, 0];
   }
 
-  // 第 2 级：实时五重风控熔断 + 日线硬排雷（保命最高权）
   if (r.has_fatal_risk) {
     if (isManual) return [`${keepPfx}·风控预警`, "持仓/自选不自动踢｜触发破/炸/雷/落/阴/撤或低开核按，立刻看防守位", true, 0];
     return ["❌ 踢出·风控排雷", "触发破/炸/雷/落/阴/撤或低开核按，无条件淘汰", false, 0];
   }
   if (pa && pa.liveFuse) {
-    if (r.pool_type === "QUASI_BOARD") return reject("准强板熔断", "冲板失败", pa.fuseReason || "准强板破均价或冲高回落，立刻放弃");
     if (isManual) return [`${keepPfx}·实时熔断`, `15秒实时风控触发｜${pa.fuseReason}`, true, 0];
     return ["🚨 实时熔断·禁买", pa.fuseReason || "15秒实时风控已熔断，严禁开仓", true, 0];
   }
@@ -1405,9 +1404,9 @@ function combineV98AndLaowang(r, ctx, pa) {
   const lwTrap = hasLw && mp > 0 && ap < 0;
 
   const pt = r.pool_type || "DIAG";
-  const validPools = ["DRAGON_BOARD", "QUASI_BOARD", "BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED"];
+  const validPools = ["RIGHT", "TREND_BULL", "T_SWING", "BOTTOM_START", "BOTTOM_SEED"];
   if (!validPools.includes(pt)) {
-    const tip = r.blocked_reason || "今日非新起爆买点(仅观望体检)";
+    const tip = r.blocked_reason || "未通过V10.7五赛道入池门槛";
     if (isManual) {
       if (lwRes || lwXi) {
         const lwTxt = lwRes ? "老王真明暗双入" : "老王真明砸暗吸";
@@ -1416,20 +1415,12 @@ function combineV98AndLaowang(r, ctx, pa) {
       if (lwTrap) return [`${keepPfx}·防诱多`, "持仓/自选不自动踢｜今日非新买点且老王明拉暗砸，防回落", true, 0];
       return [`${keepPfx}·观望体检`, `持仓/自选不自动踢｜${tip}`, true, 0];
     }
-    return ["❌ 踢出·未过验证", `${tip}，不进入今日新买池`, false, 0];
+    return ["❌ 踢出·未过验证", `${tip}，不进入实操池`, false, 0];
   }
 
-  // 第 3 级：全主板真实广度“冰点油门”
   const mb = STATE.market_breadth || {};
   const breadthFreeze = Boolean(mb.is_freeze);
-  const breadthNote = breadthFreeze ? `｜🥶主板冰点(涨${mb.up_ratio}%)仓位已减半` : "";
-  if (breadthFreeze && (pt === "QUASI_BOARD" || pt === "MID_START")) {
-    return reject("冰点禁开", "冰点慎开", `全主板普跌冰点(上涨仅${mb.up_ratio}%)，严禁开准强板/中部再启`);
-  }
-  if (pt === "QUASI_BOARD" && timePhase === "AFTER_HOURS") {
-    return reject("准强板未封失效", "未封板回落", "收盘未能封死涨停，准强板信号已失效，严禁隔夜追高");
-  }
-
+  const breadthNote = breadthFreeze ? `｜🥶主板冰点(涨${mb.up_ratio}%)仓位减半` : "";
   const hitCnt = Number(r.hit_cnt || 0);
   const lights = Number(r.lights || 0);
   const basePos = Number(r.pos_pct || 0);
@@ -1439,26 +1430,24 @@ function combineV98AndLaowang(r, ctx, pa) {
   if (timePhase === "EARLY_BAN") {
     if (!hasLw) return [`🔍 早盘异动·${tag}(待验/10点定)`, "9:30-10:00全天候选出票｜可先点老王验资或等10点确认", true, 0];
     if (lwTrap) return reject("早盘诱多", "早盘防诱多", "早盘冲高但老王明拉暗砸，严防高开套人");
-    if ((lwRes || lwXi) && vwapHold) {
+    if ((lwRes || lwXi) && (vwapHold || pt === "T_SWING")) {
       const mode = lwRes ? "明暗共振" : "真暗吸";
-      return [`🔍 早盘真资·${tag}(限5%试)`, `早盘${hitCnt}图[${tag}] + 老王${mode}且站均价｜最多极轻试5%，10点确认再加`, true, 5];
+      return [`🔍 早盘真资·${tag}(限5%试)`, `早盘[${tag}] + 老王${mode}｜最多极轻试5%，10点确认再加`, true, 5];
     }
     if (!vwapHold) return reject("早盘破均", "早盘破均价", "早盘已跌破分时均价，暂不试错");
     return [`🔍 早盘观察·${tag}(10点定)`, "早盘资金暂未达双卡门槛，先盯盘等10点后再定", true, 0];
   }
 
   if (!hasLw) {
-    if (pt === "DRAGON_BOARD") return ["⏳ 待老王验资·强板", `${hitCnt}图[强板](${lights}灯)·需老王确认真封单`, true, 0];
-    if (pt === "QUASI_BOARD") return ["⏳ 待老王验资·准强板", `${hitCnt}图[准强板]·仅盘中有效，需老王明暗双入才可轻试`, true, 0];
-    if (pt === "BOTTOM_START") return ["⏳ 待老王验资·底启", `${hitCnt}图[底启](0灯豁免)·需暗盘真吸才可买`, true, 0];
-    if (pt === "BOTTOM_SEED") return ["⏳ 待老王验资·底", `${hitCnt}图[底](0灯豁免)·需真暗吸防接飞刀`, true, 0];
-    if (pt === "MID_START") return ["⏳ 待老王验资·中启", `${hitCnt}图[中启]+4锁全过·需老王验资防派发`, true, 0];
+    if (pt === "TREND_BULL") return ["⏳ 待老王验资·慢牛", `初段安全慢牛(${lights}灯)·需老王确认真机构推升防慢拉暗出`, true, 0];
+    if (pt === "T_SWING") return ["⏳ 待老王验资·做T", `黄金做T活跃箱体·需老王确认无持续派发才滚T`, true, 0];
+    if (pt === "BOTTOM_START") return [`⏳ 待老王验资·${tag}`, `${hitCnt}图[${tag}](0灯豁免)·需暗盘真吸才可买`, true, 0];
+    if (pt === "BOTTOM_SEED") return [`⏳ 待老王验资·${tag}`, `${hitCnt}图[${tag}](0灯豁免)·需真暗吸防接飞刀`, true, 0];
     return [`⏳ 待老王验资·${tag}`, `${hitCnt}图[${tag}](${lights}灯)·点去老王终审`, true, 0];
   }
 
-  // 第 4 级：分池验资后总分闸门（低于及格线自动踢出；持仓与手动自选 0 分豁免）
   const finalScore = calcFinalRankScoreJs(r);
-  const minTotReq = Number(r.min_total_score || POOL_MIN_TOTAL_SCORE[pt] || 55);
+  const minTotReq = Number(r.min_total_score || POOL_MIN_TOTAL_SCORE[pt] || 58);
   const scoreTag = `｜总分${finalScore}/门槛${minTotReq}`;
   const lossWarn = r.is_loss ? "｜[亏股禁入精选]" : "";
 
@@ -1478,54 +1467,6 @@ function combineV98AndLaowang(r, ctx, pa) {
   const maxPct = Math.max(totPct, apPct).toFixed(1);
   const fmtPair = () => `明${mp >= 0 ? "+" : ""}${Math.round(mp)}/暗${ap >= 0 ? "+" : ""}${Math.round(ap)}万·占${maxPct}%`;
 
-  if (pt === "QUASI_BOARD") {
-    if (!vwapHold) return reject("准强板破均", "冲板破均价", "盘中已跌破分时均价，冲板失败立刻放弃");
-    if (lwRes) {
-      const g = checkScoreGate();
-      if (g) return g;
-      const p = Math.min(Math.max(capPos(10), 5), 10);
-      return [`⚡ 准强板·轻仓进攻(${p}%)`, `${hitCnt}图低位冲板 + 老王明暗双入(占${totPct.toFixed(1)}%)${scoreTag}｜破均价立刻弃${lossWarn}${lwWarnNote}`, true, p];
-    }
-    if (lwTrap) return reject("冲板诱多", "冲板防诱多", "拉高近板但老王明拉暗砸，极易炸板大面");
-    if (lwXi || lwWeakNoise) return reject("冲板缺明盘", "冲板合资不足", `准强板必须明暗双入，当前${fmtPair()}不够硬`);
-    return reject("冲板净出", "冲板背离", "拉高近板但老王双线净出，严禁追高");
-  }
-
-  if (pt === "DRAGON_BOARD") {
-    if (lwRes || lwXi) {
-      const g = checkScoreGate();
-      if (g) return g;
-      const mode = lwRes ? "明暗共振" : "真暗盘承接";
-      const p = Math.min(Math.max(capPos(Math.max(basePos, 10)), 5), 15);
-      if (timePhase === "INTRADAY" || timePhase === "TAIL_CONFIRM") {
-        return [`🚀 龙头强板·可排板(${p}%)`, `${hitCnt}图优质板 + 老王${mode}(占${maxPct}%)${scoreTag}｜可排/回封跟，破均撤${lossWarn}${breadthNote}${lwWarnNote}`, true, p];
-      }
-      return [`🚀 龙头强板·明日接力(${p}%)`, `已封死强板 + 老王${mode}(占${maxPct}%)${scoreTag}｜明平~+3%跟，高开>6%不追${lossWarn}${breadthNote}`, true, p];
-    }
-    if (lwTrap) return reject("诱多烂板", "强板防炸", "涨停但老王明拉暗砸，空仓慎排防次日低开");
-    if (lwWeakNoise) return reject("板资偏弱", "强板量弱", `资金未过双卡(${fmtPair()})`);
-    return reject("板资净出", "强板分歧", "涨停但老王双线净出，不建议排板");
-  }
-
-  if (pt === "BOTTOM_SEED") {
-    if (lwXi || lwRes) {
-      const g = checkScoreGate();
-      if (g) return g;
-      const mode = lwRes ? "明暗双入" : "真明砸暗吸";
-      const p = capPos(10);
-      const pfx = timePhase === "INTRADAY" ? "🟡 盘中潜伏" : "🟡 潜伏埋伏";
-      return [`${pfx}·底+暗吸(${p}%)`, `${hitCnt}图[底] + 老王${mode}(暗占${apPct.toFixed(1)}%)${scoreTag}，轻仓潜伏等底启${lossWarn}${breadthNote}${lwWarnNote}`, true, p];
-    }
-    if (lwTrap) return reject("假底诱多", "底防诱多", "老王明拉暗砸，防二次探底");
-    if (lwWeakNoise) return reject("假暗吸/量小", "底资不足", `未过双卡门槛(明${mp >= 0 ? "+" : ""}${Math.round(mp)}/暗${ap >= 0 ? "+" : ""}${Math.round(ap)}万·暗占${apPct.toFixed(1)}%)`);
-    return reject("底无真资", "底待资金", "老王双线净出无吸筹，严防接飞刀");
-  }
-
-  if ((timePhase === "INTRADAY" || timePhase === "TAIL_CONFIRM") && !vwapHold) {
-    return reject("实时破均价", "实时跌破均价", "15秒实时已跌破分时均价，严禁买进防回落");
-  }
-
-  // 稳健池 15 秒实时价位闸门（顶压/正乖离自动标橙防追高）
   const gateBuyable = (rawSig, rawTip, rawPos) => {
     if (!pa) return [rawSig, rawTip, true, rawPos];
     if (pa.blockChase) {
@@ -1535,40 +1476,78 @@ function combineV98AndLaowang(r, ctx, pa) {
     return [rawSig, rawTip, true, rawPos];
   };
 
+  // 1. 圆弧大底
+  if (pt === "BOTTOM_SEED") {
+    if (lwXi || lwRes) {
+      const g = checkScoreGate();
+      if (g) return g;
+      const mode = lwRes ? "明暗双入" : "真明砸暗吸";
+      const p = capPos(10);
+      const pfx = timePhase === "INTRADAY" ? "🟡 盘中潜伏" : "🟡 贴地潜伏";
+      return [`${pfx}·${tag}(${p}%)`, `${hitCnt}图[${tag}] + 老王${mode}(暗占${apPct.toFixed(1)}%)${scoreTag}，轻仓埋伏等启动${lossWarn}${breadthNote}${lwWarnNote}`, true, p];
+    }
+    if (lwTrap) return reject("假底诱多", "底防诱多", "老王明拉暗砸，防二次探底");
+    if (lwWeakNoise) return reject("假暗吸/量小", "底资不足", `未过双卡门槛(${fmtPair()})`);
+    return reject("底无真资", "底待资金", "老王双线净出无吸筹，严防接飞刀");
+  }
+
+  // 2. 黄金做 T（允许绿盘急跌箱底低吸；箱顶自动标橙提醒高抛勿追）
+  if (pt === "T_SWING") {
+    if (lwRes || lwXi) {
+      const g = checkScoreGate();
+      if (g) return g;
+      const mode = lwRes ? "明暗双入" : "真暗吸承接";
+      const p = capPos(15);
+      return gateBuyable(
+        `🔄 黄金做T·可滚T(${p}%)`,
+        `高活箱体 + 老王${mode}(占${maxPct}%)${scoreTag}｜下沿低吸上沿高抛${breadthNote}${lwWarnNote}`,
+        p
+      );
+    }
+    if (lwTrap) return reject("做T诱多", "做T防派发", "箱体拉高但老王明拉暗砸，防破箱底");
+    if (lwWeakNoise) return reject("做T资弱", "做T量弱", `资金未过双卡(${fmtPair()})`);
+    return reject("做T净出", "做T资金出逃", "老王双线净出，禁止做T防越T越套");
+  }
+
+  // 3. 其余赛道盘中/尾盘必须守均价
+  if ((timePhase === "INTRADAY" || timePhase === "TAIL_CONFIRM") && !vwapHold) {
+    return reject("实时破均价", "实时跌破均价", "15秒实时已跌破分时均价，严禁买进防回落");
+  }
+
+  // 4. 初段安全慢牛
+  if (pt === "TREND_BULL") {
+    if (lwRes || lwXi) {
+      const g = checkScoreGate();
+      if (g) return g;
+      const mode = lwRes ? "明暗双入" : "真暗盘承接";
+      const p = capPos(Math.min(Math.max(basePos, 15), 20));
+      return gateBuyable(
+        `📈 慢牛低吸·贴5线(${p}%)`,
+        `初段流畅慢牛 + 老王${mode}(占${maxPct}%)${scoreTag}｜贴5线低吸不追高${breadthNote}${lwWarnNote}`,
+        p
+      );
+    }
+    if (lwTrap) return reject("慢拉暗出", "慢牛防派发", "走势看似慢牛但老王明拉暗砸，谨防温水煮青蛙");
+    if (lwWeakNoise) return reject("慢牛资弱", "慢牛量弱", `资金未过双卡(${fmtPair()})`);
+    return reject("慢牛净出", "慢牛背离", "老王双线净出，淘汰");
+  }
+
+  // 5. 底部启动 / 威科夫破底翻
   if (pt === "BOTTOM_START") {
     if (lwRes || lwXi) {
       const g = checkScoreGate();
       if (g) return g;
       const mode = lwRes ? "明暗共振" : "真明砸暗吸";
       const p = capPos(hitCnt >= 3 ? 15 : 10);
-      if (timePhase === "INTRADAY") return gateBuyable(`⚡ 盘中试错·底启(${p}%)`, `${hitCnt}图[底启] + 老王${mode}(占${maxPct}%)${scoreTag}｜限半仓防回落，破今低撤${lossWarn}${breadthNote}${lwWarnNote}`, p);
-      return gateBuyable(`✅ 实操可买·底启(${p}%)`, `${hitCnt}图[底启](免六灯) + 老王${mode}(占${maxPct}%)${scoreTag}，破今低必撤${lossWarn}${breadthNote}`, p);
+      if (timePhase === "INTRADAY") return gateBuyable(`⚡ 盘中试错·${tag}(${p}%)`, `${hitCnt}图[${tag}] + 老王${mode}(占${maxPct}%)${scoreTag}｜限半仓防回落，破坑底撤${lossWarn}${breadthNote}${lwWarnNote}`, p);
+      return gateBuyable(`✅ 实操可买·${tag}(${p}%)`, `${hitCnt}图[${tag}](免六灯) + 老王${mode}(占${maxPct}%)${scoreTag}，破坑底必撤${lossWarn}${breadthNote}`, p);
     }
     if (lwTrap) return reject("底部诱多", "底启诱多", "底部拉阳但老王明拉暗砸，防一日游假启");
     if (lwWeakNoise) return reject("假暗吸/量弱", "底启资弱", `未过双卡门槛(${fmtPair()})`);
     return reject("假启无资", "底启无资", "老王双线净出无真金点火，淘汰");
   }
 
-  if (pt === "MID_START") {
-    if (lwRes) {
-      const g = checkScoreGate();
-      if (g) return g;
-      const p = capPos(Math.min(Math.max(basePos, 15), 20));
-      if (timePhase === "INTRADAY") return gateBuyable(`⚡ 盘中试错·中启(${p}%)`, `${hitCnt}图[中启]+4锁 + 老王明暗双入(占${totPct.toFixed(1)}%)${scoreTag}｜限半仓防回落${lossWarn}${lwWarnNote}`, p);
-      return gateBuyable(`🔥 实操优选·中启(${p}%)`, `${hitCnt}图[中启]+4锁 + 老王明暗双入(占${totPct.toFixed(1)}%)${scoreTag}${lossWarn}`, p);
-    }
-    if (lwXi) {
-      const g = checkScoreGate();
-      if (g) return g;
-      const p = capPos(15);
-      if (timePhase === "INTRADAY") return gateBuyable(`⚡ 盘中试错·中启(${p}%)`, `${hitCnt}图[中启]+4锁 + 老王真暗吸(占${apPct.toFixed(1)}%)${scoreTag}｜限半仓防回落${lossWarn}${lwWarnNote}`, p);
-      return gateBuyable(`✅ 实操可买·中启(${p}%)`, `${hitCnt}图[中启]+4锁 + 老王真暗吸承接(占${apPct.toFixed(1)}%)${scoreTag}${lossWarn}`, p);
-    }
-    if (lwTrap) return reject("中部派发", "中部诱多", "中部再启遇老王明拉暗砸，坚决不接盘");
-    if (lwWeakNoise) return reject("中部资弱", "中部量不足", `未过双卡门槛(${fmtPair()})`);
-    return reject("中部无资", "中部背离", "老王双线净出，中部无承接淘汰");
-  }
-
+  // 6. 右侧共振
   if (lwRes) {
     const g = checkScoreGate();
     if (g) return g;
@@ -1588,24 +1567,22 @@ function combineV98AndLaowang(r, ctx, pa) {
   return reject("资金背离", "资金背离", "技术达标但老王双线净出，淘汰");
 }
 
-function isQuasiAction(r) { return r.pool_type === "QUASI_BOARD" || (r.signal || "").includes("准强板"); }
-function isDragonAction(r) { return (r.signal || "").includes("🚀"); }
+function isTrendAction(r) { return r.pool_type === "TREND_BULL" || (r.signal || "").includes("📈"); }
+function isTswingAction(r) { return r.pool_type === "T_SWING" || (r.signal || "").includes("🔄"); }
+function isSeedAction(r) { return (r.signal || "").includes("🟡"); }
 function isBuyableAction(r) {
   const s = r.signal || "";
-  if (isDragonAction(r) || isQuasiAction(r)) return false;
   if (s.includes("🟡") || s.includes("🟠") || s.includes("⏳") || s.includes("❌") || s.includes("⚠️") || s.includes("🚨") || s.includes("🛑") || s.includes("📌") || s.includes("💼")) return false;
-  return s.includes("🔥") || s.includes("✅") || s.includes("⚡");
+  return s.includes("🔥") || s.includes("✅") || s.includes("⚡") || s.includes("📈") || s.includes("🔄");
 }
-function isSeedAction(r) { return (r.signal || "").includes("🟡"); }
-function isRowBuy(r) { return isBuyableAction(r) || isDragonAction(r); }
+function isRowBuy(r) { return isBuyableAction(r); }
 function isRowWait(r) { const s = r.signal || ""; return s.includes("⏳") || s.includes("🔍") || s.includes("⚠️") || s.includes("🔔") || s.includes("🟠") || s.includes("🚨"); }
 function isRowKick(r) { return (r.signal || "").includes("❌"); }
-function isRowFocus(r) { return (r.buy_rank >= 1 && r.buy_rank <= 3) || (r.dragon_rank >= 1 && r.dragon_rank <= 2); }
+function isRowFocus(r) { return (r.buy_rank >= 1 && r.buy_rank <= 3) || (r.tswing_rank >= 1 && r.tswing_rank <= 2); }
 function isRowHold(r) { return Number(r.hold_cost || 0) > 0; }
 
 function tierGroupJs(r) {
-  if (isRowBuy(r)) return 7;
-  if (isQuasiAction(r) && !isRowKick(r) && !isRowWait(r)) return 6;
+  if (isRowBuy(r)) return 6;
   if ((r.signal || "").includes("🟠")) return 5;
   if (isSeedAction(r)) return 4;
   if (isRowWait(r)) return 3;
@@ -1630,7 +1607,7 @@ function recomputeAndSortAll() {
     r.final_pos = finalPos;
     r.rank_score = calcFinalRankScoreJs(r);
     r.buy_rank = 0;
-    r.dragon_rank = 0;
+    r.tswing_rank = 0;
     r._hold = evaluateHoldingAlert(r, pa);
   });
 
@@ -1638,20 +1615,25 @@ function recomputeAndSortAll() {
     const ta = tierGroupJs(a), tb = tierGroupJs(b);
     if (tb !== ta) return tb - ta;
     if ((b.rank_score || 0) !== (a.rank_score || 0)) return (b.rank_score || 0) - (a.rank_score || 0);
-    if (Number(b.hit_cnt || 0) !== Number(a.hit_cnt || 0)) return Number(b.hit_cnt || 0) - Number(a.hit_cnt || 0);
+    const dbA = a.down_beta20 != null ? Number(a.down_beta20) : 1.0;
+    const dbB = b.down_beta20 != null ? Number(b.down_beta20) : 1.0;
+    if (dbA !== dbB) return dbA - dbB;
     const rrA = (a._pa && a._pa.liveRR != null) ? a._pa.liveRR : Number(a.rr || 0);
     const rrB = (b._pa && b._pa.liveRR != null) ? b._pa.liveRR : Number(b.rr || 0);
     if (rrB !== rrA) return rrB - rrA;
     return Number(a.gain60 || 99) - Number(b.gain60 || 99);
   });
 
-  // V10.6 今日精选硬门槛：总分 >= 65 + 非亏损 + 老王未过期 + 四图新鲜（准强板物理隔离不入精选）
-  let bRank = 1, dRank = 1;
+  // V10.7 今日精选：总分 >= 65 + 非亏损 + 老王新鲜 + 四图新鲜（稳健/慢牛/破底翻 Top3 + 黄金做T Top2）
+  let bRank = 1, tRank = 1;
   rows.forEach(r => {
-    const featOk = (Number(r.rank_score || 0) >= FEATURED_MIN_SCORE) && (!r.is_loss) && (!r._lwExp) && (!isRowStaleTech(r)) && (!isRowIntradayBroken(r, ctx));
+    const featOk = isBuyableAction(r) && (Number(r.rank_score || 0) >= FEATURED_MIN_SCORE) && (!r.is_loss) && (!r._lwExp) && (!isRowStaleTech(r)) && (!isRowIntradayBroken(r, ctx));
     if (!featOk) return;
-    if (isBuyableAction(r) && bRank <= 3) r.buy_rank = bRank++;
-    else if (isDragonAction(r) && dRank <= 2) r.dragon_rank = dRank++;
+    if (r.pool_type === "T_SWING") {
+      if (tRank <= 2) r.tswing_rank = tRank++;
+    } else if (bRank <= 3) {
+      r.buy_rank = bRank++;
+    }
   });
 
   if (anyStale && !STALE_WARNED) {
@@ -1729,7 +1711,7 @@ function updateFilterHighlights() {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("active", VIEW_TAB === k);
   });
-  const tabMap = { focus: "tabFocus", hold: "tabHold", strict: "tabStrict", quasi: "tabQuasi", dragon: "tabDragon", seed: "tabSeed", manual: "tabManual", all: "tabAll" };
+  const tabMap = { focus: "tabFocus", hold: "tabHold", strict: "tabStrict", trend: "tabTrend", tswing: "tabTswing", seed: "tabSeed", manual: "tabManual", all: "tabAll" };
   Object.entries(tabMap).forEach(([k, id]) => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("active", VIEW_TAB === k);
@@ -1750,11 +1732,11 @@ function getVisibleRows() {
   if (VIEW_TAB === "buy") return rows.filter(isRowBuy);
   if (VIEW_TAB === "wait") return rows.filter(isRowWait);
   if (VIEW_TAB === "kick") return rows.filter(isRowKick);
-  if (VIEW_TAB === "quasi") return rows.filter(r => r.pool_type === "QUASI_BOARD");
-  if (VIEW_TAB === "dragon") return rows.filter(r => r.pool_type === "DRAGON_BOARD" || isDragonAction(r));
+  if (VIEW_TAB === "trend") return rows.filter(isTrendAction);
+  if (VIEW_TAB === "tswing") return rows.filter(isTswingAction);
   if (VIEW_TAB === "seed") return rows.filter(r => r.pool_type === "BOTTOM_SEED" || isSeedAction(r));
   if (VIEW_TAB === "manual") return rows.filter(r => r.source === "manual");
-  if (VIEW_TAB === "strict") return rows.filter(r => r.lw_keep === true && (r.pool_type !== "QUASI_BOARD" || r.source === "manual" || isRowHold(r)));
+  if (VIEW_TAB === "strict") return rows.filter(r => r.lw_keep === true);
   return rows;
 }
 
@@ -1835,11 +1817,8 @@ function goFetchPendingLaowang() {
     if (!hasLw && !isRowKick(r)) return true;
     return Boolean(r._lwExp || r._lwWarn);
   }).map(r => String(r.code).trim());
-  if (needCodes.length > 0) {
-    goFetchLaowang(needCodes);
-  } else {
-    goFetchLaowang(rows.map(r => String(r.code).trim()));
-  }
+  if (needCodes.length > 0) goFetchLaowang(needCodes);
+  else goFetchLaowang(rows.map(r => String(r.code).trim()));
 }
 
 function openImportModal() {
@@ -1928,7 +1907,7 @@ async function persistStateToGitHub() {
       return copy;
     });
     const cleanState = Object.assign({}, STATE, { rows: cleanRows });
-    await ghUpdateJsonWithRetry("docs/data.json", () => cleanState, "同步V10.6看板最新状态与时间戳", {});
+    await ghUpdateJsonWithRetry("docs/data.json", () => cleanState, "同步V10.7看板最新状态与时间戳", {});
     return true;
   } catch (e) {
     console.log("同步data.json失败:", e.message);
@@ -1982,7 +1961,7 @@ async function importLaowangText(raw, isAuto) {
       showStatus(`⚠️ 已保存 ${matched} 只老王数据（${nowFull.slice(11, 16)}）${tip}，但四图仍为 ${STATE.tech_date} 旧数据，请点顶部「☁️ 四图 · 点我重算」！`, "warn");
     } else {
       const kickHint = kickCnt > 0 ? ` 筛出 ${kickCnt} 只待踢/低分票（点「🧹 勾选待踢票」清理）。` : "";
-      showStatus(`✅ ${isAuto ? "老王终筛完成！" : "导入并终筛完成！"}更新 ${matched} 只（时间戳 ${nowFull.slice(11, 16)}）→ 现价可买 ${buyCnt} 只${tip}。${kickHint}`, false);
+      showStatus(`✅ ${isAuto ? "老王终筛完成！" : "导入并终筛完成！"}更新 ${matched} 只（时间戳 ${nowFull.slice(11, 16)}）→ 合格可买/慢牛/做T共 ${buyCnt} 只${tip}。${kickHint}`, false);
     }
   }
   return matched;
@@ -2045,7 +2024,7 @@ function selectKickCandidates() {
     VIEW_TAB = "kick";
     updateFilterHighlights();
     renderTable();
-    showStatus(`🧹 已自动勾选 ${SELECTED_CODES.size} 只待踢票（含分低淘汰、风控排雷、盘后失效准强板及过期降级票；手动自选与持仓全程保护），核对后点「🗑️ 批量删除」清理。`, false);
+    showStatus(`🧹 已自动勾选 ${SELECTED_CODES.size} 只待踢票（含分低淘汰、风控排雷及未过门槛降级票；手动自选与持仓全程保护），核对后点「🗑️ 批量删除」清理。`, false);
   } else {
     renderTable();
     showStatus("✅ 当前没有待踢的自动选股淘汰票。", false);
@@ -2102,7 +2081,7 @@ async function executeDelete() {
   }
 }
 
-// ==================== V10.6 美工级 3 秒交易驾驶舱（三段式透明大白话 + 快捷复验） ====================
+// ==================== V10.7 黑曜石 3 秒交易驾驶舱（安全垫底牌 + 慢牛/做T剧本） ====================
 function buildPriceRulerHtml(s, pa) {
   const price = Number(s.price || 0);
   const pStop = pa.pStop || 0;
@@ -2160,13 +2139,13 @@ function buildPriceRulerHtml(s, pa) {
         </div>
       </div>
       <div class="ruler-labels">
-        <div class="rl-item"><div class="k">防守止损</div><div class="v b-bad">${pStop.toFixed(2)}</div><div class="d b-bad">${fmtDist(pStop)}</div></div>
-        <div class="rl-item"><div class="k">黄金低吸</div><div class="v b-good">${pXi > 0 ? pXi.toFixed(2) : "-"}</div><div class="d b-good">${fmtDist(pXi)}</div></div>
-        <div class="rl-item"><div class="k">启动突破</div><div class="v b-hi">${pBo > 0 ? pBo.toFixed(2) : "-"}</div><div class="d b-hi">${fmtDist(pBo)}</div></div>
+        <div class="rl-item"><div class="k">${esc(s.def_label || "防守止损")}</div><div class="v b-bad">${pStop.toFixed(2)}</div><div class="d b-bad">${fmtDist(pStop)}</div></div>
+        <div class="rl-item"><div class="k">${s.pool_type === "T_SWING" ? "箱底低吸" : "黄金低吸"}</div><div class="v b-good">${pXi > 0 ? pXi.toFixed(2) : "-"}</div><div class="d b-good">${fmtDist(pXi)}</div></div>
+        <div class="rl-item"><div class="k">${s.pool_type === "T_SWING" ? "箱顶突破" : "启动突破"}</div><div class="v b-hi">${pBo > 0 ? pBo.toFixed(2) : "-"}</div><div class="d b-hi">${fmtDist(pBo)}</div></div>
         <div class="rl-item"><div class="k">压力${resSrc}</div><div class="v b-warn">${pRes.toFixed(2)}</div><div class="d b-warn">${fmtDist(pRes)}</div></div>
       </div>
       <div class="ruler-kpi">
-        <div class="rk-pill"><div class="k">上方空间(肉)</div><div class="v ${pa.upsidePct !== null && pa.upsidePct >= 4 ? 'b-good' : 'b-warn'}">${upTxt}</div></div>
+        <div class="rk-pill"><div class="k">上方空间(肉)</div><div class="v ${pa.upsidePct !== null && pa.upsidePct >= 3.5 ? 'b-good' : 'b-warn'}">${upTxt}</div></div>
         <div class="rk-pill"><div class="k">下方止损(坑)</div><div class="v ${pa.downsidePct !== null && pa.downsidePct <= 4.5 ? 'b-good' : 'b-bad'}">${dnTxt}</div></div>
         <div class="rk-pill"><div class="k">实时动态赔率</div><div class="v ${rrCls}">${rrTxt}</div></div>
       </div>
@@ -2183,16 +2162,14 @@ function buildCockpitHtml(s, foldWasOpen=false) {
   const code = String(s.code).trim();
   const pt = s.pool_type || "DIAG";
   const price = Number(s.price || 0);
-  const chg = Number(s.change_pct || 0);
-  const isLoss = Boolean(s.is_loss) || String(s.c4_top || "").includes("亏");
+  const isLoss = Boolean(s.is_loss);
   const vwapHold = (s.vwap_hold !== false);
-  const isBottomStyle = (pt === "BOTTOM_START" || pt === "BOTTOM_SEED");
   const minTot = Number(s.min_total_score || POOL_MIN_TOTAL_SCORE[pt] || 0);
   const rankSc = Number(s.rank_score ?? s.focus_score ?? 0);
   const lwPart = parseTsParts(s.lw_ts);
   const techPart = parseTsParts(s.tech_ts || STATE.tech_ts);
+  const safetyGrade = s.safety_grade || "中安全垫";
 
-  // 顶部快捷时效复验按钮条
   const lwBtnCls = s._lwExp ? "danger" : (s._lwWarn ? "warn" : "");
   const lwBtnTxt = s._lwExp
     ? `🔴 老王已过期 · 点我单票复验`
@@ -2200,7 +2177,6 @@ function buildCockpitHtml(s, foldWasOpen=false) {
   const techBtnCls = stale ? "danger" : "";
   const techBtnTxt = stale ? `🔴 四图(${s.tech_date})已过期 · 点我重算` : `☁️ 四图 ${techPart ? techPart.hmStr : (STATE.update_time || "--")} · 点我重算`;
 
-  // 1. 三段式透明大白话头灯（结论 / 依据 / 动作）
   let heroCls = "hero-wait";
   let heroTitle = "";
   let heroBasis = "";
@@ -2220,55 +2196,55 @@ function buildCockpitHtml(s, foldWasOpen=false) {
     heroCls = "hero-warn";
     heroTitle = `💰 持仓兑现窗口 · ${h.label}`;
     heroBasis = h.tip;
-    heroAction = `逢冲高先锁利一半，剩余仓位死守回撤线 ${h.trailPrice.toFixed(2)} 或分时均价。`;
+    heroAction = `逢冲高先锁利/做T高抛一半，剩余仓位死守回撤线 ${h.trailPrice.toFixed(2)} 或分时均价。`;
   } else if (stale || s._lwExp) {
     heroCls = "hero-warn";
     heroTitle = stale ? "⏳ 昨日四图已过期 · 禁止按旧图下单" : "⏳ 老王暗盘已过期 · 禁止按旧资金下单";
-    heroBasis = stale ? `今日行情日期 ${LIVE_QUOTE_DATE}，当前四图仍为 ${s.tech_date || STATE.tech_date}` : `老王上次刷新距今已超 ${s._lwAge} 交易分钟，盘口资金可能早已反手`;
+    heroBasis = stale ? `今日行情日期 ${LIVE_QUOTE_DATE}，当前四图仍为 ${s.tech_date || STATE.tech_date}` : `老王上次刷新距今已超 ${s._lwAge} 交易分钟，盘口资金可能已变脸`;
     heroAction = `先点击下方「${stale ? "☁️ 四图重算" : "⚡ 单票复验"}」更新至最新数据后再决策。`;
   } else if (pa.liveFuse || broken || s.has_fatal_risk) {
     heroCls = "hero-danger";
     heroTitle = pa.liveFuse ? `🚨 15秒实时熔断 · ${pa.tag}` : (broken ? "⚠️ 盘中大回撤 · 旧买点失效" : "🛑 触发风控排雷 · 严禁买入");
     heroBasis = pa.liveFuse ? pa.fuseReason : (broken ? `现价 ${price.toFixed(2)} 较重算价 ${s.tech_close} 明显回落` : (s.signal_tip || "触发日线硬排雷防线"));
     heroAction = `空仓坚决不买；持仓反抽不过均价 ${liveVwap > 0 ? liveVwap.toFixed(2) : "-"} 或破止损 ${pStop > 0 ? pStop.toFixed(2) : "-"} 立刻止损。`;
-  } else if (pt === "QUASI_BOARD" && !isRowKick(s) && !isRowWait(s)) {
-    heroCls = "hero-breakout";
-    heroTitle = `⚡ 准强板进攻前哨 · 仅限轻仓 (${s.final_pos}%)`;
-    heroBasis = `${s.signal_tip}｜低位冲板(60日涨${s.gain60 ?? "-"}%) + 实盘上影${(pa.liveUpperShd * 100).toFixed(0)}%`;
-    heroAction = `空仓仅限 5~10% 轻仓试错，封不住或破均价 ${liveVwap > 0 ? liveVwap.toFixed(2) : "-"} 立刻弃；收盘未封自动作废。`;
   } else if ((s.signal || "").includes("🟠")) {
     heroCls = "hero-warn";
-    heroTitle = `🟠 好票别追高 · 等回踩 ${pXi > 0 ? pXi.toFixed(2) : "低吸位"} 再吸`;
-    heroBasis = `质地与老王合格(总分${rankSc}/${minTot})，但${pa.shortDesc}`;
-    heroAction = `空仓挂低吸区 ${pXi > 0 ? pXi.toFixed(2) : "-"} 耐心等，不接解套盘；持仓到 ${pRes > 0 ? pRes.toFixed(2) : "-"} 滞涨先抛半。`;
-  } else if (isDragonAction(s)) {
-    heroCls = "hero-breakout";
-    heroTitle = ctx.isLive ? `🚀 龙头强板 · 可轻仓排板 (${s.final_pos}%)` : `🚀 低位优质龙头板 · 盯明日接力 (${s.final_pos}%)`;
-    heroBasis = `${s.signal_tip}｜60日涨 ${s.gain60 ?? "-"}% · 筹峰 ${s.scr ?? "-"}`;
-    heroAction = ctx.isLive ? `守均价 ${liveVwap > 0 ? liveVwap.toFixed(2) : "-"} 可排/回封跟，炸板破均立刻撤。` : `明平~+3%承接强可跟，高开>6%坚决不追。`;
+    heroTitle = pt === "T_SWING" ? `🟠 靠箱顶高抛区 · 别追买，等踩 ${pXi > 0 ? pXi.toFixed(2) : "下沿"}` : `🟠 好票别追高 · 等回踩 ${pXi > 0 ? pXi.toFixed(2) : "低吸位"} 再吸`;
+    heroBasis = `质地与老王合格(总分${rankSc}/${minTot} · ${safetyGrade})，但${pa.shortDesc}`;
+    heroAction = `空仓挂低吸区 ${pXi > 0 ? pXi.toFixed(2) : "-"} 耐心等；有持仓冲到 ${pRes > 0 ? pRes.toFixed(2) : "-"} 附近先高抛一半。`;
+  } else if (pt === "T_SWING" && isBuyableAction(s)) {
+    heroCls = "hero-tswing";
+    heroTitle = `🔄 黄金做T标的 · 建议底仓 ${s.final_pos}%`;
+    heroBasis = `${s.signal_tip}｜10日均振 ${s.avg_amp10 ?? "-"}% (${s.t_days10 ?? "-"}/10天活跃) · ${safetyGrade}`;
+    heroAction = `急跌靠箱底 ${pXi > 0 ? pXi.toFixed(2) : "-"} 分批低吸/接T，急拉近箱顶 ${pRes > 0 ? pRes.toFixed(2) : "-"} 高抛；有效破箱底 ${pStop > 0 ? pStop.toFixed(2) : "-"} 认错。`;
+  } else if (pt === "TREND_BULL" && isBuyableAction(s)) {
+    heroCls = "hero-buy";
+    heroTitle = `📈 初段安全慢牛 · 贴5线低吸 (${s.final_pos}%)`;
+    heroBasis = `${s.signal_tip}｜下行Beta ${s.down_beta20 ?? "-"} · 60日成本比 ${s.cost_ratio ?? "-"} · ${safetyGrade}`;
+    heroAction = `贴近5线 ${pXi > 0 ? pXi.toFixed(2) : price.toFixed(2)} 分批低吸，绝不追急拉；破防守 ${pStop > 0 ? pStop.toFixed(2) : "-"} 认错。`;
   } else if (isBuyableAction(s)) {
     heroCls = "hero-buy";
     heroTitle = `✅ 现价可买 · ${s.hit_word || "共振"} (建议 ${s.final_pos}%)`;
-    heroBasis = `${s.signal_tip}｜底峰托底 ${s.bot_support ?? "-"}% · 实时赔率 ${pa.liveRR ?? "-"}`;
+    heroBasis = `${s.signal_tip}｜${safetyGrade} · 下行Beta ${s.down_beta20 ?? "-"} · 实时赔率 ${pa.liveRR ?? "-"}`;
     heroAction = `空仓：${pXi > 0 ? pXi.toFixed(2) : price.toFixed(2)} 附近分批跟，破 ${pStop > 0 ? pStop.toFixed(2) : "-"} 认错｜上看压力 ${pRes > 0 ? pRes.toFixed(2) : "-"}。`;
   } else if (isSeedAction(s)) {
     heroCls = "hero-warn";
-    heroTitle = `🟡 抗跌大底潜伏 · 极轻仓埋伏 (${s.final_pos}%)`;
-    heroBasis = `${s.signal_tip}｜15日跌抗 ${fmtSigned(s.down_res, "%")}`;
-    heroAction = `只宜轻仓潜伏等出【底启】加仓，有效跌破今低 ${pStop > 0 ? pStop.toFixed(2) : "-"} 立刻认错离场。`;
+    heroTitle = `🟡 圆弧大底贴地潜伏 · 轻仓埋伏 (${s.final_pos}%)`;
+    heroBasis = `${s.signal_tip}｜250日分位 ${s.pos_250 ?? "-"}% · 四线粘合 ${s.ma_glue ?? "-"}% · ${safetyGrade}`;
+    heroAction = `只宜轻仓潜伏等出【底启/破底翻】加仓，有效跌破坑底 ${pStop > 0 ? pStop.toFixed(2) : "-"} 立刻认错。`;
   } else if ((s.signal || "").includes("⏳")) {
     heroCls = "hero-wait";
-    heroTitle = "⏳ 形态已达标 · 差最后一步「老王验资」";
-    heroBasis = `技术分 ${s.focus_score ?? 0} 已过入池门槛，但未确认真实明暗盘资金流向`;
-    heroAction = `点击下方「⚡ 立刻验资」核实老王暗盘，未验资前严禁盲目下单。`;
+    heroTitle = "⏳ 技术分已过门槛 · 差最后一步「老王验资」";
+    heroBasis = `技术分 ${s.focus_score ?? 0} 已过入池门槛（${safetyGrade}），需确认真实明暗盘资金无派发`;
+    heroAction = `点击上方「⚡ 立刻验资」核实老王暗盘，未验资前严禁盲目下单。`;
   } else {
     heroCls = isRowKick(s) ? "hero-danger" : "hero-wait";
-    heroTitle = isRowKick(s) ? `${s.signal}` : (h ? `🛡️ 持仓平稳运行 · 浮盈 ${h.pnl >= 0 ? "+" : ""}${h.pnl.toFixed(1)}%` : "👀 今日非新起爆买点 · 观望体检");
-    heroBasis = s.signal_tip || s.blocked_reason || "未满足当前池子共振或总分门槛";
+    heroTitle = isRowKick(s) ? `${s.signal}` : (h ? `🛡️ 持仓平稳运行 · 浮盈 ${h.pnl >= 0 ? "+" : ""}${h.pnl.toFixed(1)}%` : "👀 今日未过门槛 · 观望体检");
+    heroBasis = s.signal_tip || s.blocked_reason || "未满足V10.7五赛道入池或留池分数门槛";
     heroAction = h ? `继续守住止损位 ${pStop > 0 ? pStop.toFixed(2) : "-"} 与移动回撤线安心持有。` : `空仓管住手不硬上，自动选股淘汰票可一键勾选清理。`;
   }
 
-  // 2. 空仓 vs 持仓智能切屏作战卡
+  // 空仓 / 持仓作战卡
   let actionCardHtml = "";
   const pBo = pa.pBo || 0;
   if (h) {
@@ -2277,9 +2253,9 @@ function buildCockpitHtml(s, foldWasOpen=false) {
     const isBeActive = h.peakPnl >= 5.0;
     const isTrailActive = h.peakPnl >= 4.0;
     const effFloor = pa.state === "BREAKOUT_VALID" ? Math.max(pRes, isBeActive ? h.cost : pStop) : (isBeActive ? h.cost : (pStop > 0 ? pStop : h.cost * 0.95));
-    const beNote = (pRes > h.cost && beTrigger > pRes)
-      ? `保本触发价(${beTrigger.toFixed(2)})高于压力位(${pRes.toFixed(2)})，建议到压力位先减半锁利，放量站稳再格局。`
-      : (isBeActive ? `<span class="b-good">已激活！</span>底线强制上移至成本 <b>${h.cost.toFixed(2)}</b>，严禁盈利变亏损。` : `涨破 <b>${beTrigger.toFixed(2)}</b> (+5%) 立刻将止损上移至成本保本。`);
+    const tTip = pt === "T_SWING"
+      ? `<li><b>每日滚T参考：</b>急拉近 <b>${pRes > 0 ? pRes.toFixed(2) : "-"}</b>（分时上冲偏离均价+1.8%）先卖1/3~1/2；急跌回踩 <b>${pXi > 0 ? pXi.toFixed(2) : "-"}</b> 或均价企稳接回。</li>`
+      : "";
 
     actionCardHtml = `
       <div class="act-card ${actCls}">
@@ -2288,9 +2264,9 @@ function buildCockpitHtml(s, foldWasOpen=false) {
           <button class="btn-mini btn-hold has-pos" onclick="openHoldModal('${esc(code)}')">改成本/清仓</button>
         </div>
         <ul class="act-steps">
-          <li><b>当下防守底线：</b><b class="b-bad">${effFloor.toFixed(2)}</b>${pa.state === "BREAKOUT_VALID" ? "（原压力转新支撑·顶底互换）" : (isBeActive ? "（已上移至成本保本）" : "（结构止损位）")}；跌破无条件离场。</li>
-          <li><b>高点移动回撤（-${h.ddLimit}%）：</b>记录最高 <b>${h.peak.toFixed(2)}</b>，${isTrailActive ? `已激活回撤线 <b class="b-warn">${h.trailPrice.toFixed(2)}</b>（已回撤 ${h.ddFromPeak.toFixed(1)}%），破线立刻锁利！` : `浮盈过 +4%（<b>${(h.cost * 1.04).toFixed(2)}</b>）自动激活。`}</li>
-          <li><b>保本与压力处置：</b>${beNote}</li>
+          <li><b>当下防守底线：</b><b class="b-bad">${effFloor.toFixed(2)}</b>${pa.state === "BREAKOUT_VALID" ? "（顶底互换新撑）" : (isBeActive ? "（已上移至成本保本）" : "（结构止损位）")}；有效跌破无条件离场。</li>
+          <li><b>高点移动回撤（-${h.ddLimit}%）：</b>最高 <b>${h.peak.toFixed(2)}</b>，${isTrailActive ? `已激活回撤线 <b class="b-warn">${h.trailPrice.toFixed(2)}</b>（已回撤 ${h.ddFromPeak.toFixed(1)}%），破线立刻锁利！` : `浮盈过 +4%（<b>${(h.cost * 1.04).toFixed(2)}</b>）自动激活。`}</li>
+          ${tTip}
         </ul>
         <div class="cond-box">
           <b>📲 券商 APP 免费条件单直抄（配合 hold_monitor.py 钉钉双保险）：</b><br>
@@ -2300,6 +2276,12 @@ function buildCockpitHtml(s, foldWasOpen=false) {
       </div>
     `;
   } else {
+    const planLine = pt === "T_SWING"
+      ? `<li><b>黄金做T建仓与滚T法：</b>先在箱底低吸区 <b>${pXi > 0 ? pXi.toFixed(2) : "-"}</b> 附近建 10~15% 底仓；次日起急拉靠 <b>${pRes > 0 ? pRes.toFixed(2) : "-"}</b> 卖一半、急跌回落接回，跌破箱底 <b>${pStop > 0 ? pStop.toFixed(2) : "-"}</b> 全清止损。</li>`
+      : (pt === "TREND_BULL"
+        ? `<li><b>初段慢牛贴线法：</b>严禁追急拉！耐心等回踩5日线 <b>${pXi > 0 ? pXi.toFixed(2) : "-"}</b> 或分时均价分批吸，拿波段守防守线 <b>${pStop > 0 ? pStop.toFixed(2) : "-"}</b>。</li>`
+        : `<li><b>进场纪律：</b>低吸优先 <b>${pXi > 0 ? pXi.toFixed(2) : "-"}</b> 附近，突破看 <b>${pBo > 0 ? pBo.toFixed(2) : "-"}</b>，9:45 前不追高，破 <b>${pStop > 0 ? pStop.toFixed(2) : "-"}</b> 认错。</li>`);
+
     actionCardHtml = `
       <div class="act-card">
         <div class="act-hd">
@@ -2308,13 +2290,13 @@ function buildCockpitHtml(s, foldWasOpen=false) {
         </div>
         <ul class="act-steps">
           <li><b>手机通达信分时填参：</b>压力=<b class="b-warn">${pRes > 0 ? pRes.toFixed(2) : "0"}</b> ｜ 低吸=<b class="b-good">${pXi > 0 ? pXi.toFixed(2) : "0"}</b> ｜ 止损=<b class="b-bad">${pStop > 0 ? pStop.toFixed(2) : "0"}</b></li>
-          <li><b>进场纪律：</b>${pt === "QUASI_BOARD" ? "仅限轻仓 5~10% 博弈封板，破分时均价或上影拉长立即放弃。" : `低吸优先 <b>${pXi > 0 ? pXi.toFixed(2) : "-"}</b> 附近，突破看 <b>${pBo > 0 ? pBo.toFixed(2) : "-"}</b>，9:45 前不追高，破 <b>${pStop > 0 ? pStop.toFixed(2) : "-"}</b> 认错。`}</li>
+          ${planLine}
         </ul>
       </div>
     `;
   }
 
-  // 3. 零重复 2x2 极简底牌网格
+  // 2x2 安全垫底牌网格
   const rawAmt = Number(s.raw_amt_wan || s.amt_wan || 0);
   const mpW = parseToWan(s.lw_mingpan), apW = parseToWan(s.lw_anpan);
   const hasLw = !isNaN(mpW) || !isNaN(apW);
@@ -2328,47 +2310,31 @@ function buildCockpitHtml(s, foldWasOpen=false) {
   if (hasLw) {
     if (mp > 0 && ap > 0) {
       lwBadge = totPct >= 1.2 ? `<span class="b-good">明暗双入(占${totPct.toFixed(1)}%)</span>` : `<span class="b-warn">双红量碎(${totPct.toFixed(1)}%)</span>`;
-      lwShort = totPct >= 1.2 ? "主力摆明车马在做多，资金质量过关。" : "净流入占比不足1.2%，属于微弱噪音。";
+      lwShort = totPct >= 1.2 ? "主力真金做多，资金质量过关。" : "净流入占比不足1.2%，属于微弱噪音。";
     } else if (ap > 0 && mp <= 0) {
-      if (tot >= 0 && apPct >= 1.2) { lwBadge = `<span class="b-good">真明砸暗吸(${apPct.toFixed(1)}%)</span>`; lwShort = "明盘故意吓散户，暗盘反手大举吃货，全天净流入。"; }
-      else if (ap >= Math.abs(mp) * 0.65 && apPct >= 1.2) { lwBadge = `<span class="b-hi">暗盘强承接(${apPct.toFixed(1)}%)</span>`; lwShort = "暗盘托底护盘，但全天仍有小幅净流出，别重仓。"; }
-      else { lwBadge = `<span class="b-bad">假暗吸/盖不住砸盘</span>`; lwShort = "暗盘买盘远小于明盘抛压，警惕忽悠接盘。"; }
+      if (tot >= 0 && apPct >= 1.2) { lwBadge = `<span class="b-good">真明砸暗吸(${apPct.toFixed(1)}%)</span>`; lwShort = "明盘吓散户、暗盘大举吃货，全天净流入。"; }
+      else if (ap >= Math.abs(mp) * 0.65 && apPct >= 1.2) { lwBadge = `<span class="b-hi">暗盘强承接(${apPct.toFixed(1)}%)</span>`; lwShort = "暗盘托底护盘，可轻仓参与。"; }
+      else { lwBadge = `<span class="b-bad">假暗吸/盖不住砸盘</span>`; lwShort = "暗盘买盘远小于明盘抛压，警惕接盘。"; }
     } else if (mp > 0 && ap < 0) {
-      lwBadge = `<span class="b-bad">明拉暗砸陷阱！</span>`; lwShort = "明盘拉K线诱多、暗盘偷偷出货，谁追谁站岗！";
+      lwBadge = `<span class="b-bad">明拉暗砸陷阱！</span>`; lwShort = "明盘诱多、暗盘偷偷出货，坚决不碰！";
     } else {
-      lwBadge = `<span class="b-bad">双线净流出</span>`; lwShort = "没有大资金愿意真金白银买单，坚决不碰。";
+      lwBadge = `<span class="b-bad">双线净流出</span>`; lwShort = "大资金持续流出，管住手。";
     }
   }
 
-  const vcr = s.vcr != null ? Number(s.vcr) : null;
-  const er10 = s.er10 != null ? Number(s.er10) : null;
-  let vcpStateTxt = "-";
-  if (vcr !== null) {
-    if (chg >= 3.8 || vcr >= 1.0) vcpStateTxt = `<span class="b-hi">已放量展开</span>（VCR ${vcr}）`;
-    else if (s.vcp_coil || vcr <= 0.78) vcpStateTxt = `<span class="b-good">VCP弹簧压紧</span>（VCR ${vcr}${s.vol_dry ? " + 地量" : ""}）`;
-    else vcpStateTxt = `波动正常（VCR ${vcr}）`;
-  }
-  let erStateTxt = "-";
-  if (er10 !== null) {
-    if (isBottomStyle) erStateTxt = `ER ${fmtSigned(er10)}（底部拐头已豁免）`;
-    else if (er10 >= 0.45) erStateTxt = `<span class="b-good">机构流畅推升</span>（ER ${fmtSigned(er10)}）`;
-    else if (er10 >= 0.25) erStateTxt = `方向清晰（ER ${fmtSigned(er10)}）`;
-    else if (er10 <= -0.25) erStateTxt = `<span class="b-bad">流畅阴跌</span>（ER ${fmtSigned(er10)}）`;
-    else erStateTxt = `<span class="b-warn">毛刺拉锯偏重</span>（ER ${fmtSigned(er10)}）`;
-  }
-
-  const alphaId = s.alpha_id != null ? Number(s.alpha_id) : null;
-  const downRes = s.down_res != null ? Number(s.down_res) : null;
-  const peerShort = (s.peer_name || s.hy_name || "精准宽基").replace("(精准)", "");
-  const scr = s.scr != null ? Number(s.scr) : null;
+  const dbVal = s.down_beta20 != null ? Number(s.down_beta20) : null;
+  const dbTxt = dbVal == null ? "-" : (dbVal <= 0.70 ? `<span class="b-good">${dbVal.toFixed(2)}(极抗跌)</span>` : (dbVal <= 0.90 ? `<span class="b-hi">${dbVal.toFixed(2)}(稳健)</span>` : `<span class="b-warn">${dbVal.toFixed(2)}(波动大)</span>`));
+  const crVal = s.cost_ratio != null ? Number(s.cost_ratio) : null;
+  const crTxt = crVal == null ? "-" : (crVal >= 0.95 && crVal <= 1.07 ? `<span class="b-good">${crVal.toFixed(2)}(贴主力成本)</span>` : `${crVal.toFixed(2)}`);
+  const p250Val = s.pos_250 != null ? Number(s.pos_250) : null;
+  const p250Txt = p250Val == null ? "-" : (p250Val <= 35 ? `<span class="b-good">${p250Val}%(年内低位)</span>` : (p250Val >= 70 ? `<span class="b-warn">${p250Val}%(偏高)</span>` : `${p250Val}%`));
+  const peTxt = s.pe_ttm != null ? (Number(s.pe_ttm) < 0 ? `<span class="b-bad">亏损(${s.pe_ttm})</span>` : `${s.pe_ttm}`) : "-";
+  const pbTxt = s.pb != null && Number(s.pb) > 0 ? `${s.pb}` : "-";
   const botSup = s.bot_support != null ? Number(s.bot_support) : null;
-  const scrTxt = scr == null ? "-" : (scr <= 15 ? `<span class="b-good">${scr}(极死)</span>` : (scr <= 24 ? `<span class="b-hi">${scr}(集中)</span>` : `<span class="b-warn">${scr}(偏散)</span>`));
-  const botTxt = botSup == null ? "-" : (botSup >= 45 ? `<span class="b-good">${botSup}%(厚底峰)</span>` : (botSup >= 28 ? `${botSup}%(中)` : `<span class="b-warn">${botSup}%(弱)</span>`));
-  const g60 = s.gain60 != null ? Number(s.gain60) : null;
-  const g60Txt = g60 == null ? "-" : (g60 < 20 ? `<span class="b-good">${g60}%(低位)</span>` : (g60 >= 50 ? `<span class="b-warn">${g60}%(偏高)</span>` : `${g60}%(中位)`));
+  const botTxt = botSup == null ? "-" : (botSup >= 45 ? `<span class="b-good">${botSup}%(厚底峰)</span>` : `${botSup}%`);
 
   const lossWarnHtml = isLoss
-    ? `<div class="intel-alert">🚨 <b>基本面红灯：该股为业绩亏损股（PE&lt;0），技术分已自动扣 6 分并禁止进入「今日精选」！</b>买前请务必核查下方公告雷！</div>`
+    ? `<div class="intel-alert">🚨 <b>基本面红灯：该股为业绩亏损股（PE=${s.pe_ttm}），技术分已扣 8 分并禁止进入「慢牛 / 做T / 今日精选」！</b></div>`
     : "";
 
   const emNoticeUrl = `https://data.eastmoney.com/notices/stock/${code}.html`;
@@ -2386,7 +2352,7 @@ function buildCockpitHtml(s, foldWasOpen=false) {
     <div class="hero-box ${heroCls}">
       <div class="hero-top">
         <div class="hero-badge">${heroTitle}</div>
-        <div class="hero-meta">总分 ${rankSc}${minTot > 0 ? " / 门槛" + minTot : ""} · 实时 ${LAST_LIVE_TIME}</div>
+        <div class="hero-meta">总分 ${rankSc}${minTot > 0 ? " / 门槛" + minTot : ""} · ${esc(safetyGrade)}</div>
       </div>
       <div class="hero-tri">
         <div class="hero-tri-row"><b>【依据】</b>${heroBasis}</div>
@@ -2399,24 +2365,24 @@ function buildCockpitHtml(s, foldWasOpen=false) {
 
     <div class="intel-grid">
       <div class="ig-card">
+        <div class="ig-t"><span>🛡️ 安全垫核心（正凸性）</span><span>${esc(safetyGrade)}</span></div>
+        <div class="ig-main">下行Beta ${dbTxt} ｜ 成本比 ${crTxt}</div>
+        <div class="ig-sub">250日分位 ${p250Txt} ｜ PE ${peTxt} / PB <b>${pbTxt}</b>${s.is_low_val ? " <span class='b-good'>(低估+4)</span>" : ""}</div>
+      </div>
+      <div class="ig-card">
         <div class="ig-t"><span>💰 老王真金底牌</span><span>${lwBadge}</span></div>
         <div class="ig-main">明盘 ${fmtWanOrYi(s.lw_mingpan)} ｜ 暗盘 ${fmtWanOrYi(s.lw_anpan)}</div>
         <div class="ig-sub">${lwShort}</div>
       </div>
       <div class="ig-card">
-        <div class="ig-t"><span>🧱 筹码底峰 &amp; 位置</span><span>${s.lights ?? "-"} / 6 灯</span></div>
-        <div class="ig-main">筹峰 ${scrTxt} ｜ 底峰托底 ${botTxt}</div>
-        <div class="ig-sub">获利盘 <b>${s.winner ?? "-"}%</b> ｜ 60日涨幅 ${g60Txt}</div>
+        <div class="ig-t"><span>🧱 筹码底峰 &amp; 均线结构</span><span>${s.lights ?? "-"} / 6 灯</span></div>
+        <div class="ig-main">底峰托底 ${botTxt} ｜ 筹峰 <b>${s.scr ?? "-"}</b> ｜ 四线粘合 <b>${s.ma_glue ?? "-"}%</b></div>
+        <div class="ig-sub">获利盘 <b>${s.winner ?? "-"}%</b> ｜ 60日涨幅 <b>${s.gain60 ?? "-"}%</b></div>
       </div>
       <div class="ig-card">
-        <div class="ig-t"><span>🌡️ 独立超额 &amp; 抗跌</span><span>对标 ${esc(peerShort)}</span></div>
-        <div class="ig-main">独超 <span class="${(alphaId||0)>=0?'b-good':'b-bad'}">${fmtSigned(alphaId, "%")}</span> ｜ 15日跌抗 <span class="${(downRes||0)>=0?'b-good':'b-bad'}">${fmtSigned(downRes, "%")}</span></div>
-        <div class="ig-sub">分时均价 <b>${liveVwap > 0 ? liveVwap.toFixed(2) : "-"}</b>（${vwapHold ? "<span class='b-good'>站稳均线上</span>" : "<span class='b-bad'>压在均线下</span>"}）</div>
-      </div>
-      <div class="ig-card">
-        <div class="ig-t"><span>🔬 蓄势与走势纯净度</span><span>滞后Beta ${s.beta20 ?? "-"}</span></div>
-        <div class="ig-main">${vcpStateTxt}</div>
-        <div class="ig-sub">${erStateTxt} ｜ 命中：${esc(s.hit_charts || "-")}</div>
+        <div class="ig-t"><span>🔄 波动活性 &amp; 盘口均价</span><span>10日均振 ${s.avg_amp10 ?? "-"}%</span></div>
+        <div class="ig-main">活T天数 <b>${s.t_days10 ?? "-"}/10天</b> ｜ ER <b>${fmtSigned(s.er10)}</b></div>
+        <div class="ig-sub">分时均价 <b>${liveVwap > 0 ? liveVwap.toFixed(2) : "-"}</b>（${vwapHold ? "<span class='b-good'>站均线上</span>" : "<span class='b-bad'>压均线下</span>"}）｜ 命中：${esc(s.hit_charts || "-")}</div>
       </div>
     </div>
 
@@ -2430,7 +2396,7 @@ function buildCockpitHtml(s, foldWasOpen=false) {
           <b>明日预案：</b>${esc(s.c4_bot || "-")}
         </div>
         <div style="padding-top:8px;border-top:1px dashed #24324a;">
-          <div style="font-size:11.5px;color:#94a3b8;margin-bottom:4px;">下单前 5 秒直达扫雷（防昨晚突发减持/问询函/解禁）：</div>
+          <div style="font-size:11.5px;color:#94a3b8;margin-bottom:4px;">下单前 5 秒直达扫雷（配合同花顺核查扣非净利与减持公告）：</div>
           <div class="intel-bar">
             <a class="intel-btn" href="${emNoticeUrl}" target="_blank" rel="noopener">📄 东财最新公告</a>
             <a class="intel-btn" href="${cninfoUrl}" target="_blank" rel="noopener">🏛️ 巨潮官方公告</a>
@@ -2498,7 +2464,7 @@ async function openStockModal(code, tab="brief") {
 
   const pct = Number(s.change_pct || 0);
   const pctColor = pct >= 0 ? "#ff453a" : "#30d158";
-  const topMark = s.buy_rank === 1 ? " 🥇精选1" : (s.buy_rank === 2 ? " 🥈精选2" : (s.buy_rank === 3 ? " 🥉精选3" : (s.dragon_rank ? ` 🚀强板${s.dragon_rank}` : (s.pool_type === "QUASI_BOARD" ? " ⚡准强板" : ""))));
+  const topMark = s.buy_rank === 1 ? " 🥇精选1" : (s.buy_rank === 2 ? " 🥈精选2" : (s.buy_rank === 3 ? " 🥉精选3" : (s.tswing_rank ? ` 🔄做T精选${s.tswing_rank}` : "")));
 
   const headHtml = `
     <div class="cs-head">
@@ -2531,7 +2497,7 @@ async function openStockModal(code, tab="brief") {
   const chartData = CHARTS_MAP[cStr];
   document.getElementById("chartSheet").innerHTML = headHtml + `
     <div class="pane-box">
-      <div class="pane-txt" style="color:#ffd60a"><b>图1·V10.6融通主图：</b>${esc(s.c1_cmd || "-")}｜${esc(s.def_label || "明防")}${s.tom_def ?? "-"} / 明压${s.tom_res ?? "-"}(${esc(s.tom_res_name || "压")})</div>
+      <div class="pane-txt" style="color:#ffd60a"><b>图1·V10.7融通主图：</b>${esc(s.c1_cmd || "-")}｜${esc(s.def_label || "明防")}${s.tom_def ?? "-"} / 明压${s.tom_res ?? "-"}(${esc(s.tom_res_name || "压")})</div>
       <div id="ch1" class="c-main"></div>
     </div>
     <div class="pane-box">
@@ -2545,7 +2511,7 @@ async function openStockModal(code, tab="brief") {
       <div class="pane-bot" style="color:#ffd60a">${esc(s.c3_bot || "-")}</div>
     </div>
     <div class="pane-box">
-      <div class="pane-txt" style="color:#ffd60a"><b>图4·V10.6蓄势抗跌结构雷达：</b>${esc(s.c4_top || "-")} <span style="color:#c084fc;">[紫线=有符号ER · 金点=VCP压紧]</span></div>
+      <div class="pane-txt" style="color:#ffd60a"><b>图4·V10.7安全垫雷达：</b>${esc(s.c4_top || "-")} <span style="color:#c084fc;">[紫线=有符号ER · 金点=VCP压紧]</span></div>
       <div id="ch4" class="c-rad"></div>
       <div class="pane-bot" style="color:#64d2ff"><b>明日预案：</b>${esc(s.c4_bot || "-")}</div>
     </div>
@@ -2681,14 +2647,14 @@ function getPrefix(code) {
 
 function renderTable() {
   const allRows = STATE.rows || [];
-  let buyCnt = 0, waitCnt = 0, kickCnt = 0, strictCnt = 0, manualCnt = 0, quasiCnt = 0, dragonCnt = 0, seedCnt = 0, focusCnt = 0, holdCnt = 0;
+  let buyCnt = 0, waitCnt = 0, kickCnt = 0, strictCnt = 0, manualCnt = 0, trendCnt = 0, tswingCnt = 0, seedCnt = 0, focusCnt = 0, holdCnt = 0;
   const urgentAlarms = [];
 
   allRows.forEach(r => {
-    if (r.lw_keep === true && (r.pool_type !== "QUASI_BOARD" || r.source === "manual" || isRowHold(r))) strictCnt++;
+    if (r.lw_keep === true) strictCnt++;
     if (r.source === "manual") manualCnt++;
-    if (r.pool_type === "QUASI_BOARD") quasiCnt++;
-    if (r.pool_type === "DRAGON_BOARD" || isDragonAction(r)) dragonCnt++;
+    if (isTrendAction(r)) trendCnt++;
+    if (isTswingAction(r)) tswingCnt++;
     if (r.pool_type === "BOTTOM_SEED" || isSeedAction(r)) seedCnt++;
     if (isRowFocus(r)) focusCnt++;
     if (isRowHold(r)) {
@@ -2715,9 +2681,8 @@ function renderTable() {
     const codeStr = String(r.code).trim();
     const sig = r.signal || "❌ 踢出·未过验证";
     let rowCls = "row-normal";
-    if (sig.includes("🚀")) rowCls = "row-dragon";
-    else if (isQuasiAction(r) && !isRowKick(r)) rowCls = "row-quasi";
-    else if (sig.includes("🔥") || sig.includes("✅") || sig.includes("⚡")) rowCls = "row-green";
+    if (sig.includes("🔄")) rowCls = "row-tswing";
+    else if (sig.includes("🔥") || sig.includes("✅") || sig.includes("⚡") || sig.includes("📈")) rowCls = "row-green";
     else if (sig.includes("🟠")) rowCls = "row-orange";
     else if (sig.includes("🟡")) rowCls = "row-yellow";
     else if (sig.includes("⏳") || sig.includes("🔍") || sig.includes("⚠️") || sig.includes("🔔")) rowCls = "row-blue";
@@ -2735,15 +2700,19 @@ function renderTable() {
     if (r.buy_rank === 1) rankBadge = '<span class="top-pill">🥇精选1</span>';
     else if (r.buy_rank === 2) rankBadge = '<span class="top-pill">🥈精选2</span>';
     else if (r.buy_rank === 3) rankBadge = '<span class="top-pill">🥉精选3</span>';
-    else if (r.dragon_rank >= 1 && r.dragon_rank <= 2) rankBadge = `<span class="dragon-pill">🚀强板${r.dragon_rank}</span>`;
-    else if (r.pool_type === "QUASI_BOARD") rankBadge = '<span class="quasi-pill">⚡准强板</span>';
+    else if (r.tswing_rank >= 1 && r.tswing_rank <= 2) rankBadge = `<span class="top-pill">🔄做T精选${r.tswing_rank}</span>`;
+
+    let safeBadge = "";
+    if (r.safety_grade === "厚安全垫") safeBadge = '<span class="safe-pill">厚垫</span>';
+    else if (r.safety_grade === "中安全垫") safeBadge = '<span class="safe-pill mid">中垫</span>';
+    else if (r.safety_grade === "偏薄防回撤") safeBadge = '<span class="safe-pill thin">偏薄</span>';
 
     let holdBadge = "";
     if (r._hold) {
       const hCls = r._hold.level === "danger" ? "danger" : (r._hold.level === "profit" ? "profit" : "");
       holdBadge = `<span class="hold-pill ${hCls}">${esc(r._hold.label)}</span>`;
     }
-    const lossBadge = r.is_loss ? '<span class="loss-pill">亏-6</span>' : "";
+    const lossBadge = r.is_loss ? '<span class="loss-pill">亏-8</span>' : "";
 
     const pa = r._pa;
     const liveRR = (pa && pa.liveRR != null) ? pa.liveRR : (r.rr != null ? Number(r.rr) : null);
@@ -2756,7 +2725,6 @@ function renderTable() {
     const priceCell = `<b>${Number(r.price || 0).toFixed(2)}</b><span class="sub ${chgCls}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</span>`;
     const turnCell = `${Number(r.hsl || 0).toFixed(1)}%<span class="sub" style="${rrStyle}">赔率 ${liveRR != null ? liveRR.toFixed(2) : "-"}</span>`;
 
-    // 老王暗盘列 + 单票可点击时效复验标签
     const lwPart = parseTsParts(r.lw_ts);
     let lwAgeHtml = `<span class="lw-age warn" onclick="goFetchLaowang(['${esc(codeStr)}'])">⚡ 点我验资</span>`;
     if (r.lw_mingpan != null || r.lw_anpan != null) {
@@ -2774,7 +2742,7 @@ function renderTable() {
     const resNm = r.tom_res_name ? `(${r.tom_res_name})` : "";
     const sellPair = (r.price_sell || r.price_stop) ? `压 ${r.price_sell || "-"}${esc(resNm)}<span class="sub">止 ${r.price_stop || "-"}</span>` : "-";
     const paTitle = pa ? pa.tag : (r.c4_top || "-").slice(0, 20);
-    const v10Metrics = `底峰${r.bot_support ?? "-"}% · ER${fmtSigned(r.er10)} · 跌抗${fmtSigned(r.down_res, "%")}`;
+    const v10Metrics = `下行β${r.down_beta20 ?? "-"} · 均振${r.avg_amp10 ?? "-"}% · 底峰${r.bot_support ?? "-"}%`;
     const cmdCell = `<span style="font-weight:700;">${esc(paTitle)}</span><span class="sub">${esc(v10Metrics)}</span>`;
     const isChecked = SELECTED_CODES.has(codeStr) ? "checked" : "";
     const holdBtnCls = isRowHold(r) ? "btn-mini btn-hold has-pos" : "btn-mini btn-hold";
@@ -2784,8 +2752,8 @@ function renderTable() {
         <div class="stk-cell">
           <input type="checkbox" class="stk-chk row-chk" ${isChecked} onchange="toggleRowSelect('${esc(codeStr)}', this.checked)">
           <div class="stk-link" onclick="openBriefModal('${esc(codeStr)}')">
-            <span class="name">${esc(r.name)}${lossBadge}${rankBadge}${holdBadge}</span>
-            <span class="code">${esc(codeStr)} · ${r.lights ?? "-"}灯</span>
+            <span class="name">${esc(r.name)}${lossBadge}${safeBadge}${rankBadge}${holdBadge}</span>
+            <span class="code">${esc(codeStr)} · ${r.lights ?? "-"}灯 · 250分位${r.pos_250 ?? "-"}%</span>
           </div>
         </div>
       </td>
@@ -2809,16 +2777,16 @@ function renderTable() {
   });
 
   const emptyMap = {
-    focus: "尚无满足「≥65分 + 非亏损 + 老王新鲜 + 实时风控合格」的今日精选（宁缺毋滥，可看「留池」或「偏高/过期/待验」）",
+    focus: "尚无满足「≥65分 + 非亏损 + 老王新鲜 + 实时风控合格」的今日精选（宁缺毋滥，可先看「留池」或「偏高/过期/待验」）",
     hold: "尚未录入任何持仓股（在买入的股票行尾点「💼持仓」录入成本与回撤线，开启云端钉钉后台守护）",
-    buy: "当前暂无【现价赔率+分数合格】的稳健可买票（准强板已独立隔离在「⚡ 准强板」标签页）",
+    buy: "当前暂无【现价赔率+分数合格】的可买/慢牛/做T标的",
     wait: "当前没有【偏高/过期/待验】股票",
     kick: "当前没有【淘汰/分低/待踢】股票",
-    quasi: "当前没有符合「盘中+7.5%~9.6% 低位光头强阳且非冰点」的独立【准强板】（收盘后自动归零）",
-    dragon: "当前监控池中没有通过严格共振与分数线的低位【龙头强板】",
-    seed: "当前监控池中没有通过 45 分门槛的【底部潜伏】抗跌大底苗头",
+    trend: "当前监控池中没有通过 40 分硬门槛的【初段安全慢牛】",
+    tswing: "当前监控池中没有通过 38 分硬门槛的【黄金做T】活跃箱体股",
+    seed: "当前监控池中没有通过 32 分门槛的【圆弧大底】贴地潜伏票",
     manual: "当前还没有手动添加的自选股（点上方「➕ 批量加股」添加）",
-    strict: "当前无稳健留池标的（点「🎯 全天候选股」或「➕ 批量加股」）",
+    strict: "当前无留池标的（点「🎯 全天候选股」或「➕ 批量加股」）",
     all: "当前股票池为空，点上方「🎯 全天候选股」或「➕ 批量加股」",
   };
   const emptyTip = emptyMap[VIEW_TAB] || emptyMap.all;
@@ -2831,8 +2799,8 @@ function renderTable() {
   document.getElementById("tCntFocus").textContent = focusCnt;
   document.getElementById("tCntHold").textContent = holdCnt;
   document.getElementById("tCntStrict").textContent = strictCnt;
-  document.getElementById("tCntQuasi").textContent = quasiCnt;
-  document.getElementById("tCntDragon").textContent = dragonCnt;
+  document.getElementById("tCntTrend").textContent = trendCnt;
+  document.getElementById("tCntTswing").textContent = tswingCnt;
   document.getElementById("tCntSeed").textContent = seedCnt;
   document.getElementById("tCntManual").textContent = manualCnt;
   document.getElementById("tCntAll").textContent = allRows.length;
@@ -3097,7 +3065,7 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}) {
           USER_CHOSE_TAB = false;
           CLOUD_RUNNING_MODE = "";
           await syncLatestDataFromGh();
-          showStatus(`✅ 云端 V10.6 引擎完成（耗时 ${sec} 秒），已自动同步至 ${getBjPartsNow().hmStr} 最新四图与全主板广度！`, false);
+          showStatus(`✅ 云端 V10.7 瘦身安全垫引擎完成（耗时 ${sec} 秒），已自动同步至 ${getBjPartsNow().hmStr} 最新四图与全主板广度！`, false);
           isSuccess = true;
         } else {
           showStatus(`⚠️ 云端任务失败（${run.conclusion}），请查看 GitHub Actions 日志。`, "err");
@@ -3141,7 +3109,7 @@ async function submitRunScreener() {
     return alert("请至少勾选 1 个选股条件");
   }
   closeModal("screenModal");
-  await triggerCloudWatch("screen_and_watch", "正在用 V10.6 引擎全主板扫描（15-500亿 · 算广度+准强板+分池门槛，约 75 秒）...", inputs);
+  await triggerCloudWatch("screen_and_watch", "正在用 V10.7 瘦身引擎全主板扫描（15-500亿 · 算安全垫+初段慢牛+黄金做T，约 75 秒）...", inputs);
 }
 
 function resolveNameByQt(code) {
@@ -3383,20 +3351,18 @@ def pop_ocr_summary():
 
 def normalize_pool_type(res):
     pt = res.get("pool_type") or res.get("pool") or "DIAG"
-    if pt in ("DRAGON_BOARD", "QUASI_BOARD", "BOTTOM_START", "MID_START", "RIGHT", "BOTTOM_SEED", "DIAG"):
+    if pt in ("RIGHT", "TREND_BULL", "T_SWING", "BOTTOM_START", "BOTTOM_SEED", "DIAG"):
         return pt
     if pt == "DI":
         return "BOTTOM_SEED"
     if pt == "ACTIVE":
         hw = str(res.get("hit_word") or "")
-        if hw == "准强板":
-            return "QUASI_BOARD"
-        if hw in ("底启", "启"):
-            winner = res.get("winner")
-            gain60 = res.get("gain60")
-            if (winner is not None and winner <= 45.0) and (gain60 is None or gain60 < 30.0):
-                return "BOTTOM_START"
-            return "MID_START"
+        if hw == "慢牛":
+            return "TREND_BULL"
+        if hw == "做T":
+            return "T_SWING"
+        if hw in ("底启", "破底翻", "启"):
+            return "BOTTOM_START"
         return "RIGHT"
     return "DIAG"
 
@@ -3408,18 +3374,17 @@ def merge_screener_into_pool(pool, screen_items, trade_date, clear_old_auto=Fals
     by_code = {str(x.get("code", "")).strip(): x for x in pool}
     new_add = []
     grp_map = {
-        "DRAGON_BOARD": "V10强板",
-        "QUASI_BOARD": "V10准强板",
-        "BOTTOM_START": "V10底启",
-        "MID_START": "V10中启",
         "RIGHT": "V10右侧",
-        "BOTTOM_SEED": "V10抗跌底",
+        "TREND_BULL": "V10慢牛",
+        "T_SWING": "V10做T",
+        "BOTTOM_START": "V10底启",
+        "BOTTOM_SEED": "V10圆弧底",
     }
 
     for s in screen_items:
         code = str(s["code"]).strip()
         pt = normalize_pool_type(s)
-        grp = grp_map.get(pt, "V10严格")
+        grp = grp_map.get(pt, "V10精选")
         if code in by_code:
             item = by_code[code]
             if item.get("added_date") != trade_date:
@@ -3450,21 +3415,11 @@ def merge_screener_into_pool(pool, screen_items, trade_date, clear_old_auto=Fals
     return merged
 
 
-def is_quasi_action(row) -> bool:
-    return (row.get("pool_type") == "QUASI_BOARD") or ("准强板" in str(row.get("signal") or ""))
-
-
-def is_dragon_action(row) -> bool:
-    return "🚀" in str(row.get("signal") or "")
-
-
 def is_buyable_action(row) -> bool:
     s = str(row.get("signal") or "")
-    if is_dragon_action(row) or is_quasi_action(row):
-        return False
     if any(k in s for k in ("🟡", "🟠", "⏳", "❌", "⚠️", "🚨", "🛑", "📌", "💼")):
         return False
-    return any(k in s for k in ("🔥", "✅", "⚡"))
+    return any(k in s for k in ("🔥", "✅", "⚡", "📈", "🔄"))
 
 
 def is_seed_action(row) -> bool:
@@ -3473,9 +3428,7 @@ def is_seed_action(row) -> bool:
 
 def tier_group_py(row) -> int:
     s = str(row.get("signal") or "")
-    if is_buyable_action(row) or is_dragon_action(row):
-        return 7
-    if is_quasi_action(row) and ("❌" not in s) and ("⏳" not in s) and ("⚠️" not in s):
+    if is_buyable_action(row):
         return 6
     if "🟠" in s:
         return 5
@@ -3503,7 +3456,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已静默生成 V10.6 实时风控驾驶舱 {HTML_OUT}、{DATA_OUT} 与轻量分离包 {CHARTS_OUT}（选股不发钉钉）", flush=True)
+    print(f"✅ 已静默生成 V10.7 安全垫驾驶舱 {HTML_OUT}、{DATA_OUT} 与轻量分离包 {CHARTS_OUT}（选股不发钉钉）", flush=True)
 
 
 def main():
@@ -3547,15 +3500,16 @@ def main():
         if stat.get("auction_skip"):
             print("9:25-9:29集合竞价跳过全市场扫股（保留原池，已执行持仓低开核按体检）", flush=True)
         else:
-            # 稳健池与准强板分别限额入池，防止准强板挤占低风险好票名额
-            steady_active = [x for x in active_list if x.get("pool") != "QUASI_BOARD"]
-            quasi_active = [x for x in active_list if x.get("pool") == "QUASI_BOARD"]
-            picked = steady_active[:12] + quasi_active[:5] + di_list[:6]
+            # 五赛道分额限流，防止单一赛道把池子占满
+            right_bot = [x for x in active_list if x.get("pool") in ("RIGHT", "BOTTOM_START")]
+            trend_list = [x for x in active_list if x.get("pool") == "TREND_BULL"]
+            tswing_list = [x for x in active_list if x.get("pool") == "T_SWING"]
+            picked = right_bot[:8] + trend_list[:5] + tswing_list[:5] + di_list[:5]
             for s in picked:
                 precomputed[s["code"]] = s
             pool = merge_screener_into_pool(pool, picked, trade_date, clear_old_auto=CLEAR_OLD_AUTO)
             print(
-                f"V10.6全天候选股完成：稳健/强板 {len(steady_active)} 只(入池{min(12, len(steady_active))}) / 准强板 {len(quasi_active)} 只(入池{min(5, len(quasi_active))}) / 抗跌大底 {len(di_list)} 只(入池{min(6, len(di_list))})",
+                f"V10.7瘦身全扫完成：右侧/破底翻 {len(right_bot)}(入{min(8, len(right_bot))}) / 初段慢牛 {len(trend_list)}(入{min(5, len(trend_list))}) / 黄金做T {len(tswing_list)}(入{min(5, len(tswing_list))}) / 圆弧大底 {len(di_list)}(入{min(5, len(di_list))})",
                 flush=True,
             )
 
@@ -3595,7 +3549,7 @@ def main():
                 need_calc.append(q)
 
     if need_calc:
-        print(f"使用 V10.6 core_v98 计算池内 {len(need_calc)} 只股票四联图...", flush=True)
+        print(f"使用 V10.7 core_v98 计算池内 {len(need_calc)} 只股票四联图与安全垫...", flush=True)
         with ThreadPoolExecutor(max_workers=8) as ex:
             futs = [
                 ex.submit(
@@ -3720,8 +3674,13 @@ def main():
                 "hy_ok": bool(res.get("hy_ok", False)),
                 "hy_is_proxy": False,
                 "is_zt": bool(res.get("is_zt", False)),
-                "is_quasi_board": bool(res.get("is_quasi_board", pt == "QUASI_BOARD")),
                 "is_loss": is_loss,
+                "is_low_val": bool(res.get("is_low_val", False)),
+                "pe_ttm": res.get("pe_ttm"),
+                "pb": res.get("pb"),
+                "safety_grade": res.get("safety_grade", "中安全垫"),
+                "wyckoff_spring": bool(res.get("wyckoff_spring", False)),
+                "round_bot_ok": bool(res.get("round_bot_ok", False)),
                 "data_src": res.get("data_src", data_src_label),
                 "time_phase": r_phase,
                 "vol_ratio": r_ratio,
@@ -3733,7 +3692,7 @@ def main():
                 "min_total_score": int(res.get("min_total_score") or v98.POOL_MIN_TOTAL_SCORE.get(pt, 0)),
                 "rank_score": rank_sc,
                 "buy_rank": 0,
-                "dragon_rank": 0,
+                "tswing_rank": 0,
                 "mv": res.get("mv"),
                 "price": res.get("close"),
                 "change_pct": res.get("pct"),
@@ -3748,6 +3707,12 @@ def main():
                 "alpha_id": res.get("alpha_id"),
                 "down_res": res.get("down_res"),
                 "beta20": res.get("beta20"),
+                "down_beta20": res.get("down_beta20"),
+                "pos_250": res.get("pos_250"),
+                "ma_glue": res.get("ma_glue"),
+                "cost_ratio": res.get("cost_ratio"),
+                "avg_amp10": res.get("avg_amp10"),
+                "t_days10": res.get("t_days10"),
                 "vcr": res.get("vcr"),
                 "er10": res.get("er10"),
                 "vcp_coil": bool(res.get("vcp_coil", False)),
@@ -3811,18 +3776,24 @@ def main():
                 "v98_tag": "次新/非主板",
                 "hit_cnt": 0, "hit_word": "", "hit_charts": "基础行情",
                 "hy_name": "缺失", "peer_name": "缺失", "hy_ok": False, "hy_is_proxy": False,
-                "is_zt": False, "is_quasi_board": False, "is_loss": bool(rt.get("is_loss", False)),
+                "is_zt": False, "is_loss": bool(rt.get("is_loss", False)),
+                "is_low_val": bool(rt.get("is_low_val", False)),
+                "pe_ttm": rt.get("pe_ttm"), "pb": rt.get("pb"), "safety_grade": "待评估",
+                "wyckoff_spring": False, "round_bot_ok": False,
                 "data_src": "基础快照",
                 "time_phase": time_phase, "vol_ratio": vol_ratio,
                 "vwap": round(rt["close"], 2), "live_vwap": round(rt["close"], 2), "vwap_hold": True,
-                "focus_score": 0, "min_tech_score": 0, "min_total_score": 0, "rank_score": 0, "buy_rank": 0, "dragon_rank": 0,
+                "focus_score": 0, "min_tech_score": 0, "min_total_score": 0, "rank_score": 0,
+                "buy_rank": 0, "tswing_rank": 0,
                 "mv": round(rt["float_mv"], 0),
                 "price": round(rt["close"], 2),
                 "change_pct": round(chg, 2),
                 "hsl": round(rt["turnover"], 1),
                 "raw_amt_wan": raw_amt, "amt_wan": raw_amt,
                 "winner": None, "scr": None, "bot_support": None, "lights": 0, "rr": None,
-                "alpha_id": None, "down_res": None, "beta20": None,
+                "alpha_id": None, "down_res": None, "beta20": None, "down_beta20": None,
+                "pos_250": None, "ma_glue": None, "cost_ratio": None,
+                "avg_amp10": None, "t_days10": None,
                 "vcr": None, "er10": None, "vcp_coil": False, "vcp_tight": False, "vol_dry": False,
                 "alpha_hy": None, "rs_pan": None, "rs_hy": None, "gain60": None,
                 "status_code": 0, "pos_pct": 0, "final_pos": 0,
@@ -3842,15 +3813,15 @@ def main():
         key=lambda r: (
             tier_group_py(r),
             r.get("rank_score") or 0,
-            r.get("hit_cnt") or 0,
+            -(r.get("down_beta20") if r.get("down_beta20") is not None else 1.0),
             r.get("rr") or 0,
             -(r.get("gain60") if r.get("gain60") is not None else 99.0),
         ),
         reverse=True,
     )
 
-    # 今日精选硬门槛：总分 >= 65 + 非亏损 + 老王未过期 + 稳健可买/龙头强板（准强板物理隔离）
-    b_rank, d_rank = 1, 1
+    # 今日精选硬门槛：总分 >= 65 + 非亏损 + 老王新鲜（稳健/慢牛/破底翻 Top3 + 黄金做T Top2）
+    b_rank, t_rank = 1, 1
     for r in rows:
         lw_age = v98.calc_trading_minutes_between(r.get("lw_ts"), now_bj=now_bj) if r.get("lw_ts") else None
         lw_exp = bool(
@@ -3858,15 +3829,21 @@ def main():
                 lw_age >= 9999 or (is_live_intraday and lw_age >= v98.LW_EXPIRE_TRADE_MINS)
             )
         )
-        feat_ok = (int(r.get("rank_score") or 0) >= v98.FEATURED_MIN_SCORE) and (not r.get("is_loss")) and (not lw_exp)
+        feat_ok = (
+            is_buyable_action(r)
+            and (int(r.get("rank_score") or 0) >= v98.FEATURED_MIN_SCORE)
+            and (not r.get("is_loss"))
+            and (not lw_exp)
+        )
         if not feat_ok:
             continue
-        if is_buyable_action(r) and b_rank <= 3:
+        if r.get("pool_type") == "T_SWING":
+            if t_rank <= 2:
+                r["tswing_rank"] = t_rank
+                t_rank += 1
+        elif b_rank <= 3:
             r["buy_rank"] = b_rank
             b_rank += 1
-        elif is_dragon_action(r) and d_rank <= 2:
-            r["dragon_rank"] = d_rank
-            d_rank += 1
 
     state_obj = {
         "update_time": now_str,
