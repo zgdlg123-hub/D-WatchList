@@ -11,30 +11,30 @@ from requests.adapters import HTTPAdapter
 
 ACTIVE_KEYS = ("突", "攻", "推", "吸")
 
-# V11.0 四核独立双阶分数闸门（入池卡技术分 / 验资后留池卡综合总分；持仓与手动自选永远 0 分豁免）
+# V11.1 四核独立双阶分数闸门（T+1隔日超短精锐版；持仓与手动自选永远 0 分豁免）
 POOL_MIN_TECH_SCORE = {
     "DRAGON": 42,
     "KW_RES": 38,
     "KW_START": 34,
     "KW_SEED": 32,
-    "SLOW_BULL": 40,
-    "T_SWING": 40,
+    "SLOW_BULL": 38,
+    "T_SWING": 38,
 }
 POOL_MIN_TOTAL_SCORE = {
     "DRAGON": 65,
     "KW_RES": 60,
     "KW_START": 55,
     "KW_SEED": 50,
-    "SLOW_BULL": 62,
-    "T_SWING": 60,
+    "SLOW_BULL": 60,
+    "T_SWING": 58,
 }
 ENGINE_CN = {
     "DRAGON": "低位龙头",
     "KW_RES": "关键词共振",
     "KW_START": "底部启动",
     "KW_SEED": "圆弧大底",
-    "SLOW_BULL": "初段慢牛",
-    "T_SWING": "黄金做T",
+    "SLOW_BULL": "稳健慢牛",
+    "T_SWING": "T+1隔日做T",
     "DIAG": "自选体检",
 }
 FEATURED_MIN_SCORE = 66
@@ -45,6 +45,12 @@ SCAN_WARN_TRADE_MINS = 60
 BREADTH_FREEZE_UP_RATIO = 28.0
 BREADTH_FREEZE_DT_CNT = 15
 BREADTH_DIVERGE_UP_RATIO = 45.0
+
+# T+1 赔率分级标准（解除软均线误杀：>=1.2 高赔率划算 / 0.75~1.2 正常可博 / <0.65 真正倒挂）
+RR_HIGH_GOOD = 1.20
+RR_NORMAL_OK = 0.75
+RR_HARD_BLOCK = 0.65
+HARD_RES_WARN_PCT = 2.0
 
 EM_HIS_HOSTS = [
     "https://push2his.eastmoney.com",
@@ -391,7 +397,7 @@ def preload_peer_benchmarks(days=280):
 
     with _PEER_LOCK:
         _PEER_LOADED = True
-    print(f"V11.0 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
+    print(f"V11.1 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
 
 
 def get_peer_benchmark(float_mv, days=280):
@@ -637,8 +643,8 @@ def calc_chip_metrics(O, H, L, C, V, cap, turn_hist=None, lookback=360, bins=160
             c15 = grid[int(np.clip(np.searchsorted(cdf, 0.15), 0, bins - 1))]
             c85 = grid[int(np.clip(np.searchsorted(cdf, 0.85), 0, bins - 1))]
             scr[i] = (c85 - c15) / max(c85 + c15, 0.01) * 100.0
-            up_m = grid > ci * 1.012
-            if np.any(up_m) and (np.sum(chips[up_m]) / tot >= 0.08):
+            up_m = grid > ci * 1.015
+            if np.any(up_m) and (np.sum(chips[up_m]) / tot >= 0.10):
                 peak_up[i] = grid[up_m][int(np.argmax(chips[up_m]))]
             bot_m = (grid >= ci * 0.85) & (grid <= ci * 1.015)
             bot_support[i] = np.sum(chips[bot_m]) / tot * 100.0
@@ -700,7 +706,7 @@ def build_index_map(sh_quote, days=280):
     return idx_map, last_info
 
 
-# ==================== V11.0 统一底层特征序列（共用排雷底座 + 四大引擎全部机构级指标） ====================
+# ==================== V11.1 统一底层特征序列（共用排雷底座 + 压力分级 + T+1赔率校准） ====================
 
 def compute_v10_series(
     df,
@@ -850,7 +856,7 @@ def compute_v10_series(
     up_rail = eh25 + (eh25 - el25)
     dn_rail = el25 - (eh25 - el25)
 
-    # --- V11.0 机构级慢牛与做T核心指标 ---
+    # --- V11.1 机构级慢牛与T+1做T核心指标 ---
     r2_20, max_dd_20 = calc_rolling_r2_and_dd(C, window=20)
     up_day_m = C >= O
     up_v_sum = pd.Series(np.where(up_day_m, est_vol, 0.0), dtype=float).rolling(20, min_periods=10).sum().to_numpy()
@@ -867,7 +873,6 @@ def compute_v10_series(
     ma_lo4 = np.minimum(np.minimum(ma5, ma10), np.minimum(ma20, ma60))
     ma_glue = np.nan_to_num((ma_hi4 - ma_lo4) / np.maximum(np.nan_to_num(ma60, nan=0.001), 0.001) * 100.0, nan=20.0)
 
-    # 做T核心：10日中位振幅 + 达标天数 + 日内折返率(均值回归弹性) + 箱体分位
     day_amp = (H - L) / np.maximum(np.nan_to_num(ref_c1, nan=0.001), 0.001) * 100.0
     avg_amp10 = np.nan_to_num(ma(day_amp, 10), nan=0.0)
     med_amp10 = np.nan_to_num(pd.Series(day_amp, dtype=float).rolling(10, min_periods=10).median().to_numpy(), nan=0.0)
@@ -962,25 +967,40 @@ def compute_v10_series(
             if active_gaps:
                 gap_res[k] = min(gp for gp, _ in active_gaps)
 
+    # V11.1 压力分级（硬天花板 vs 软阻力）：彻底解决附近普通均线压扁赔率分子导致的误杀
+    # 硬天花板：半年线 / 年线 / 60-120日前高 / 筹码主峰 / 未补跳空缺口
     t_hard = min_above(
         [ref(m120, 1), ref(m250, 1), ref(h60, 1), ref(h120, 1), ref(chip_up, 1), ref(gap_res, 1)],
-        ref_c1 * 1.015,
+        ref_c1 * 1.018,
     )
+    # 软阻力：只取 60线 / 20日前高 / 60日套牢成本，且至少高于昨收 3.8% 才计入阻力带
     t_soft = min_above(
-        [ref(bbi, 1), ref(ma20, 1), ref(ma60, 1), ref_h20, ref(cost20, 1), ref(cost60, 1)],
-        ref_c1 + np.maximum(atr_y * 0.6, ref_c1 * 0.025),
+        [ref(ma60, 1), ref_h20, ref(cost60, 1)],
+        ref_c1 + np.maximum(np.nan_to_num(atr_y, nan=0.0) * 0.85, ref_c1 * 0.038),
     )
     t_real_res = np.minimum(t_hard, t_soft)
     today_res = np.where(
         t_real_res < 900000.0,
         t_real_res,
-        np.maximum(2.0 * ref((H + L + C) / 3.0, 1) - ref(L, 1), ref_c1 + atr_y),
+        np.maximum(2.0 * ref((H + L + C) / 3.0, 1) - ref(L, 1), ref_c1 + np.maximum(np.nan_to_num(atr_y, nan=0.0) * 1.25, ref_c1 * 0.045)),
     )
 
-    m_hard = min_above([m120, m250, h60, h120, chip_up, gap_res], C * 1.015)
-    m_soft = min_above([bbi, ma20, ma60, h20, cost20, cost60], C + np.maximum(atr14 * 0.6, C * 0.025))
+    m_hard_tight = min_above([m120, m250, h60, h120, chip_up, gap_res], C * 1.005)
+    m_hard = min_above([m120, m250, h60, h120, chip_up, gap_res], C * 1.018)
+    m_soft = min_above([ma60, h20, cost60], C + np.maximum(np.nan_to_num(atr14, nan=0.0) * 0.85, C * 0.038))
     m_real_res = np.minimum(m_hard, m_soft)
-    tom_res = np.where(m_real_res < 900000.0, m_real_res, np.maximum(2.0 * (H + L + C) / 3.0 - L, C + atr14))
+    res_is_hard = (m_hard < 900000.0) & (m_hard <= m_soft + 1e-4)
+    hard_res = np.where(m_hard_tight < 900000.0, m_hard_tight, np.nan)
+    hard_dist_pct = np.where(
+        ~np.isnan(hard_res),
+        (hard_res - C) / np.maximum(C, 0.001) * 100.0,
+        99.0,
+    )
+    tom_res = np.where(
+        m_real_res < 900000.0,
+        m_real_res,
+        np.maximum(2.0 * (H + L + C) / 3.0 - L, C + np.maximum(np.nan_to_num(atr14, nan=0.0) * 1.25, C * 0.045)),
+    )
 
     # ================= 六灯排座体检仪（供关键词共振 & 龙头强板使用） =================
     diff = ema(C, 8) - ema(C, 13)
@@ -1051,7 +1071,12 @@ def compute_v10_series(
         (cross(ma5, C) & (lights <= 3))
         | ((ref(lights.astype(float), 1) >= 5) & (lights <= 3) & (C < ref_c1))
     )
-    stop_dist = np.maximum((C - tom_def) / np.maximum(C, 0.001) * 100.0, np.minimum(np.maximum(vol_rate * 1.35, 3.2), 5.5))
+
+    # V11.1 T+1 赔率分母校准：贴近真实紧凑止损带 (2.5% ~ 4.5%)，不再虚高垫厚分母
+    stop_dist = np.maximum(
+        (C - tom_def) / np.maximum(C, 0.001) * 100.0,
+        np.minimum(np.maximum(np.nan_to_num(vol_rate, nan=2.5) * 1.10, 2.5), 4.5),
+    )
     rr = np.maximum((tom_res - C) / np.maximum(C, 0.001) * 100.0, 0.0) / np.maximum(stop_dist, 0.001)
 
     # ================= 图 1：主图关键字（突/攻/推/吸/底启/破底翻/圆弧底） =================
@@ -1074,28 +1099,28 @@ def compute_v10_series(
         base_clean & liq10 & l2 & (real_turn < 15.0) & (turn < 15.0) & (~big_press)
         & box_coil & (C > ref_h10) & (C >= ma60) & (C > O) & vwap_hold
         & (pct >= 3.0) & (pct <= 8.5) & (upper_shd < 0.35) & (vr5 >= 1.30) & (early_arr | (vr5 <= 6.0))
-        & (winner >= 45.0) & (winner <= 95.0) & (gain60 < 45.0) & (H < up_rail * 1.02) & (rr >= 0.9)
+        & (winner >= 45.0) & (winner <= 95.0) & (gain60 < 45.0) & (H < up_rail * 1.02) & (rr >= 0.75)
     )
     gong_raw = (
         base_clean & liq15 & l1 & l2 & l4 & (l5 | l6) & (~vol_hot)
         & (C >= cost20) & (~big_press) & (C > ref_c1) & (C > O) & (upper_shd < 0.35)
         & (pct >= 2.8) & (pct <= 8.2) & not_lag & (vr5 >= 1.10) & (early_arr | (vr5 <= gong_vr_max))
         & (turn < 18.0) & (winner >= 50.0) & (winner <= 95.0) & (H < up_rail * 1.02)
-        & (gain60 < 65.0) & (dev5 <= gong_dev_max) & (rr >= 0.85) & (~tu_raw)
+        & (gain60 < 65.0) & (dev5 <= gong_dev_max) & (rr >= 0.75) & (~tu_raw)
     )
     tui_raw = (
         base_clean & liq10 & l1 & l2 & l4 & (~vol_hot)
         & (ma10 >= ma20) & (ma5 >= ref(ma5, 1)) & (yang_days >= 2) & (yang_days <= 4)
         & (pct >= 0.6) & (pct <= 3.5) & (upper_shd < 0.32) & (L >= ref_c1 * 0.985)
         & (vr5 >= 0.85) & (early_arr | (vr5 <= 2.2)) & (turn < 13.0) & (winner <= 94.0)
-        & (H < up_rail * 1.01) & (dev5 <= 1.25) & (gain60 < 55.0) & (rr >= 0.9)
+        & (H < up_rail * 1.01) & (dev5 <= 1.25) & (gain60 < 55.0) & (rr >= 0.75)
         & (~tu_raw) & (~gong_raw)
     )
     xi_raw = (
         xi_clean & xi_vol_ready & liq08 & l1 & l2 & (~vol_hot) & (~big_press) & strong_gene
         & (est_vol < ref(V, 1) * 0.85) & (turn < 15.0) & (winner <= 90.0) & (gain60 < 65.0)
         & ((L <= ma5 * 1.02) | (L <= dn_rail * 1.01)) & ((C >= O) | (hold_rate >= 0.48))
-        & (pct >= -3.5) & (pct <= 2.5) & (rr >= 0.75) & (~tu_raw) & (~gong_raw) & (~tui_raw)
+        & (pct >= -3.5) & (pct <= 2.5) & (rr >= 0.70) & (~tu_raw) & (~gong_raw) & (~tui_raw)
     )
 
     llv20_prev = ref(l20, 1)
@@ -1237,7 +1262,7 @@ def compute_v10_series(
     rs_weak = normal_mb & (~zt) & (ref(rs_peer, 1) > 0.0) & cross(np.zeros(n), rs_peer) & (alpha_id <= -1.5)
     good_zt = (
         zt & peer_valid & (gain60 < 45.0) & (zt_cnt5 <= 2) & (real_turn >= 2.0) & (real_turn <= 16.0)
-        & (lights >= 5) & (alpha_id >= 3.5) & (alpha_day >= 3.0) & (~big_press) & (~mkt_freeze) & (~sys_crash) & (~stag3)
+        & (lights >= 5) & (alpha_id >= 3.5) & (alpha_day >= 3.0) & (~big_press) & (~sys_crash) & (~stag3)
     )
 
     momentum_over = (
@@ -1264,7 +1289,7 @@ def compute_v10_series(
         & vcp_bo & (alpha_id >= 1.2) & (C > O) & vwap_hold
         & (pct >= 2.8) & (pct <= 8.5) & (upper_shd < 0.35) & (vr5 >= 1.25) & (gain60 < 50.0) & (H < up_rail * 1.02)
     )
-    tu_pass = tu_draft & liq10 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.85)
+    tu_pass = tu_draft & liq10 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.75)
 
     gong_draft = (
         radar_clean & (~touch_sell) & (~reduce) & l2 & (~vol_hot) & (~big_press)
@@ -1273,7 +1298,7 @@ def compute_v10_series(
         & (C > O) & vwap_hold & (pct >= 2.8) & (pct <= 8.2) & (upper_shd < 0.35)
         & (vr5 >= 1.10) & (turn < 18.0) & (winner <= 95.0) & (H < up_rail * 1.02) & (~tu_pass)
     )
-    gong_pass = gong_draft & liq15 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.85)
+    gong_pass = gong_draft & liq15 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.75)
 
     tui_draft = (
         radar_clean & (~touch_sell) & (~reduce) & l1 & l2 & (~vol_hot)
@@ -1282,7 +1307,7 @@ def compute_v10_series(
         & (C >= O) & vwap_hold & (pct >= 0.5) & (pct <= 3.5) & (upper_shd < 0.35)
         & (turn < 13.0) & (winner <= 94.0) & (H < up_rail * 1.01) & (~tu_pass) & (~gong_pass)
     )
-    tui_pass = tui_draft & liq10 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.85)
+    tui_pass = tui_draft & liq10 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.75)
 
     anti_fall = (
         ((peer_pct <= 0.2) & (alpha_id >= 0.8))
@@ -1293,7 +1318,7 @@ def compute_v10_series(
         & (er10 >= 0.20) & (turn < 15.0) & (winner <= 90.0) & ((C >= O) | (hold_rate >= 0.52))
         & (pct >= -3.0) & (pct <= 2.8) & (~tu_pass) & (~gong_pass) & (~tui_pass)
     )
-    xi_pass = xi_draft & liq08 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.75)
+    xi_pass = xi_draft & liq08 & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & (rr >= 0.70)
 
     rs_tu = tdx_filter(tu_pass, 5)
     rs_gong = tdx_filter(gong_pass, 3) & (~rs_tu)
@@ -1326,22 +1351,23 @@ def compute_v10_series(
         6,
     ) & (~(rs_right | rs_qi))
 
-    # 仅用于历史四联图绘制辅助的慢牛/做T状态序列（不参与任何关键词或六灯判断）
+    # 历史四联图辅助标记序列（同步 V11.1 双轨稳健慢牛 & T+1 隔日做T）
     slow_bull_bar = (
-        radar_clean & (~touch_sell) & (~zt) & (~big_press) & (~low_price_mine) & (~mkt_freeze) & (~sys_crash) & liq08
-        & l1 & l2 & (count_cond(C >= bbi, 5) == 5)
-        & (ma5 >= ma10) & (ma10 >= ma20) & (ma20 >= ref(ma20, 5))
-        & (r2_20 >= 0.65) & (max_dd_20 <= 7.0) & (down_beta20 <= 0.85)
-        & (gain60 < 28.0) & (cost_ratio >= 0.96) & (cost_ratio <= 1.10)
-        & (dev5 >= -0.45) & (dev5 <= 1.05) & (pct >= -2.2) & (pct <= 3.8)
-        & (turn >= 1.0) & (turn <= 10.0) & (vr5 < 3.0) & (zj_flow > 0.0)
+        radar_clean & (~touch_sell) & (~zt) & (~big_press) & (~low_price_mine) & (~sys_crash) & liq08
+        & l1 & l2 & (count_cond(C >= bbi, 5) >= 4)
+        & (ma10 >= ma20 * 0.995) & (ma20 >= ref(ma20, 5) * 0.995)
+        & (r2_20 >= 0.55) & (max_dd_20 <= 9.5) & (down_beta20 <= 0.92)
+        & (gain60 < 55.0) & (cost_ratio >= 0.95) & (cost_ratio <= 1.18)
+        & (dev5 >= -0.95) & (dev5 <= 1.15) & (pct >= -2.8) & (pct <= 4.2)
+        & (turn >= 0.9) & (turn <= 11.5) & (vr5 < 3.2) & (zj_flow > -2.0)
     )
     t_swing_bar = (
-        radar_clean & (~touch_sell) & (~zt) & (~big_press) & (~mkt_freeze) & (~sys_crash) & liq15
-        & (C >= 5.0) & (med_amp10 >= 3.2) & (med_amp10 <= 7.2) & (t_days10 >= 6) & (reversion10 >= 0.42)
-        & (box_amp20 >= 8.0) & (box_amp20 <= 20.0) & (gain60 < 35.0)
-        & (er10 >= -0.15) & (er10 <= 0.45) & (down_beta20 <= 0.98) & (bot_support >= 32.0)
-        & (turn >= 2.0) & (turn <= 11.5) & (zj_flow > -6.0)
+        radar_clean & (~touch_sell) & (~zt) & (~big_press) & (~sys_crash) & (est_amt >= 120000000.0)
+        & (C >= 4.5) & (med_amp10 >= 3.0) & (med_amp10 <= 7.5) & (t_days10 >= 6) & (reversion10 >= 0.38)
+        & (box_amp20 >= 8.0) & (box_amp20 <= 22.0) & (box_pos20 <= 58.0) & (gain60 < 38.0)
+        & (er10 >= -0.15) & (er10 <= 0.45) & (down_beta20 <= 0.96) & (bot_support >= 32.0)
+        & (turn >= 1.8) & (turn <= 12.0) & (pct >= -2.8) & (pct <= 3.5)
+        & (vwap_hold | (hold_rate >= 0.45)) & (zj_flow > -6.0)
     )
 
     rs_qiju = barslast(rs_qi)
@@ -1387,6 +1413,7 @@ def compute_v10_series(
         "vol_dry": vol_dry, "er10": er10, "box_coil": box_coil,
         "base_def": base_def, "today_def": today_def, "tom_def": tom_def, "today_def_final": today_def_final,
         "big_press": big_press, "today_res": today_res, "tom_res": tom_res, "m_real_res": m_real_res,
+        "t_hard": t_hard, "m_hard": m_hard, "hard_res": hard_res, "res_is_hard": res_is_hard, "hard_dist_pct": hard_dist_pct,
         "l1": l1, "l2": l2, "l3": l3, "l4": l4, "l5": l5, "l6": l6, "lights": lights,
         "vol_hot": vol_hot, "vol_shrink": vol_shrink,
         "brk": brk, "nuke": nuke, "good_bomb": good_bomb, "bad_bomb": bad_bomb,
@@ -1406,9 +1433,6 @@ def compute_v10_series(
         "rs_di": rs_di, "rs_che_raw": rs_che_raw,
         "r_po": r_po, "r_zha": r_zha, "r_lei": r_lei, "r_luo": r_luo, "r_yin": r_yin, "r_ya": r_ya, "r_che": r_che,
     }
-
-
-
 def _sf(v, default=0.0):
     try:
         f = float(v)
@@ -1507,20 +1531,18 @@ def _has_common_fatal_risk(s, i):
     )
 
 
-# ==================== 引擎 1：低位龙头强板（必看关键词共振 + 六灯>=5 · 独立65分制） ====================
+# ==================== 引擎 1：低位龙头强板（必看关键词共振 + 五灯以上 · 冰点放行逆势真龙） ====================
 
 def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=None):
     """
-    独立评估低位龙头（DRAGON）：
-    - 必过五灯（lights >= 5）+ 关键词/突破共振 >= 2图 + 60日涨幅 < 45% + 近5日连板 <= 2
-    - 冰点盘禁开；盘中(10:00-14:55)兼容光头强攻准龙(7.5%~9.6%)，收盘未封自动作废
-    - 独立 65 分：共振六灯(15) + 低位首二板(15) + 盘口硬度(15) + 独立领涨超额(15) + 盈利(+5/-10)
+    V11.1 独立评估低位龙头（DRAGON）：
+    - 正常盘：五灯及以上 + 共振>=2图 + 低位首二板（60日涨<45%）
+    - 冰点盘（不封杀，转逆势真龙严选）：必须 3图满血共振 或 (6灯全亮且60日涨<30%)，后续老王必须明暗双入且限5-10%轻试
     """
-    if _has_common_fatal_risk(s, i) or s["big_press"][i] or s["sys_crash"][i] or s["stag3"][i] or s["mkt_freeze"][i]:
+    if _has_common_fatal_risk(s, i) or s["big_press"][i] or s["sys_crash"][i] or s["stag3"][i]:
         return {"passed": False, "score": 0, "reason": "触发排雷或大顶压制"}
-    if bool((market_breadth or {}).get("is_freeze", False)):
-        return {"passed": False, "score": 0, "reason": "全主板冰点禁开龙头"}
 
+    is_ice = bool((market_breadth or {}).get("is_freeze", False)) or bool(s["mkt_freeze"][i])
     ln = int(s["lights"][i])
     if ln < 5:
         return {"passed": False, "score": 0, "reason": f"龙头必过五灯(当前{ln}灯)"}
@@ -1563,25 +1585,24 @@ def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=Non
 
     if len(cs) < 2:
         return {"passed": False, "score": 0, "reason": "龙头共振不足2图"}
+    if is_ice and not (len(cs) >= 3 or (ln == 6 and g60 < 30.0)):
+        return {"passed": False, "score": 0, "reason": "冰点仅放行3图满血或6灯极低位逆势真龙"}
 
     # 独立 65 分龙头专业赋分
     sc = 0.0
-    # 1) 共振与六灯纯度（15分）
     sc += (9.0 if len(cs) >= 3 else 6.0) + (6.0 if ln == 6 else 4.0)
-    # 2) 低位首二板空间优势（15分）
     sc += (8.0 if g60 < 20.0 else (5.5 if g60 < 32.0 else 3.0))
     sc += (7.0 if zt_c5 <= 1 else 4.0)
-    # 3) 封板/盘口硬度与筹码锁仓（15分）
     scr_v = _sf(s["scr"][i], 30.0)
     bs_v = _sf(s["bot_support"][i], 30.0)
     sc += 6.0 if is_sealed else max(0.0, (1.0 - _sf(s["upper_shd"][i], 0.5)) * 4.5)
     sc += 5.0 if scr_v <= 16.0 else (3.5 if scr_v <= 22.0 else 1.5)
     sc += 4.0 if bs_v >= 45.0 else (2.5 if bs_v >= 32.0 else 1.0)
-    # 4) 独立领涨超额（15分）
     aid = _sf(s["alpha_id"][i], 0.0)
     sc += min(max(aid, 0.0), 7.5) * 1.6
     sc += min(max(_sf(s["down_res15"][i], 0.0), 0.0), 1.5) * 2.0
-    # 5) 基本面微调（+5 / -10）
+    if is_ice and aid >= 5.0:
+        sc += 3.0
     if is_low_val:
         sc += 5.0
     elif not is_loss:
@@ -1599,7 +1620,7 @@ def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=Non
         "pool": "DRAGON",
         "score": score,
         "hit_cnt": len(cs),
-        "hit_word": "准龙" if is_quasi else "强板",
+        "hit_word": "准龙" if is_quasi else ("逆势龙" if is_ice else "强板"),
         "hit_charts": cs,
         "is_quasi_dragon": is_quasi,
         "lamp_exempt": False,
@@ -1724,7 +1745,6 @@ def eval_engine_keyword(s, i, pick_flags=(True, True, True, True), is_loss=False
 
     # 独立 65 分关键词共振赋分
     sc = 0.0
-    # 1) 共振强度（12分）
     if hit_cnt >= 3 and same_day_cnt >= 3:
         sc += 12.0
     elif hit_cnt >= 3:
@@ -1733,17 +1753,14 @@ def eval_engine_keyword(s, i, pick_flags=(True, True, True, True), is_loss=False
         sc += 8.0
     else:
         sc += 6.0
-    # 2) 筹码锁仓与底峰（15分）
     scr_v = _sf(s["scr"][i], 30.0)
     bs_v = _sf(s["bot_support"][i], 30.0)
     sc += 9.0 if scr_v <= 14.0 else (6.5 if scr_v <= 20.0 else (3.5 if scr_v <= 26.0 else 1.0))
     sc += 6.0 if bs_v >= 48.0 else (4.0 if bs_v >= 36.0 else (2.0 if bs_v >= 25.0 else 0.0))
-    # 3) 位置与赔率空间（16分）
     g60_v = _sf(s["gain60"][i], 50.0)
     rr_v = _sf(s["rr"][i], 0.0)
     sc += 8.0 if g60_v < 18.0 else (5.5 if g60_v < 32.0 else (3.0 if g60_v < 48.0 else 1.0))
-    sc += min(max(rr_v, 0.0), 2.5) * 3.2
-    # 4) VCP蓄势 + 独立超额 + 跌抗（18分）
+    sc += min(max(rr_v, 0.0), 2.2) * 3.6
     vcp_pts = 7.0 if s["vcp_coil"][i] else (4.5 if _sf(s["vcr"][i], 1.0) <= 0.78 else (2.0 if _sf(s["vcr"][i], 1.0) <= 0.90 else 0.0))
     if pool in ("KW_START", "KW_SEED"):
         spr_pts = 4.0 if bool(s["wyckoff_spring"][i]) else (3.0 if _sf(s["ma_glue"][i], 20.0) <= 7.0 else 0.0)
@@ -1754,7 +1771,6 @@ def eval_engine_keyword(s, i, pick_flags=(True, True, True, True), is_loss=False
         sc += min(max(vcp_pts + er_pts, 0.0), 10.0)
     sc += min(max(_sf(s["alpha_id"][i], 0.0), 0.0), 4.0) * 1.0
     sc += min(max(_sf(s["down_res15"][i], 0.0), 0.0), 2.0) * 2.0
-    # 5) 盈利微调（+4 / -8）
     if is_low_val:
         sc += 4.0
     if is_loss:
@@ -1777,27 +1793,26 @@ def eval_engine_keyword(s, i, pick_flags=(True, True, True, True), is_loss=False
     }
 
 
-# ==================== 引擎 3：初段安全慢牛（不看关键词与六灯 · R²+回撤+下行Beta · 独立65分制） ====================
+# ==================== 引擎 3：稳健慢牛（初段 + 中段双轨并行 · 不看关键词与六灯 · 独立65分制） ====================
 
 def eval_engine_slow_bull(s, i, is_loss=False, is_low_val=False, pe_ttm=0.0, pb=0.0):
     """
-    独立评估初段安全慢牛（SLOW_BULL）：
-    - 彻底脱离关键词与六灯（允许健康缩量回踩5线时KDJ短暂死叉）
-    - 铁律：禁亏损股 + R^2 >= 0.65 + 20日最大回撤 <= 7.0% + 下行Beta <= 0.85 + 贴5线/贴60日主力成本
-    - 独立 65 分：趋势平滑R²/回撤(20) + 安全垫/下行Beta/成本比(20) + 涨跌量比/底峰(15) + 基本面硬底(10)
+    V11.1 稳健慢牛（初段 + 中段双轨并行，不看关键词与六灯）：
+    - 初段慢牛(60日涨<28%)安全垫最厚；中段稳牛(28%~55%)专抓回踩5/10线次日反弹点
+    - 允许大盘回调日温和缩量回踩至10日线附近(dev5 >= -0.95)，终结误杀空池
     """
     if is_loss:
         return {"passed": False, "score": 0, "reason": "慢牛禁亏损股(PE<0)"}
-    if _has_common_fatal_risk(s, i) or s["zt"][i] or s["big_press"][i] or s["low_price_mine"][i] or s["mkt_freeze"][i] or s["sys_crash"][i]:
-        return {"passed": False, "score": 0, "reason": "触发排雷或大盘冰点"}
+    if _has_common_fatal_risk(s, i) or s["zt"][i] or s["big_press"][i] or s["low_price_mine"][i] or s["sys_crash"][i]:
+        return {"passed": False, "score": 0, "reason": "触发排雷或大顶压制"}
     if not (s["normal_mb"][i] and s["liq08"][i] and s["l1"][i] and s["l2"][i]):
         return {"passed": False, "score": 0, "reason": "未站稳60线与生命线"}
 
-    ma5_i, ma10_i, ma20_i = _sf(s["ma5"][i]), _sf(s["ma10"][i]), _sf(s["ma20"][i])
+    ma10_i, ma20_i = _sf(s["ma10"][i]), _sf(s["ma20"][i])
     ma20_prev = _sf(s["ma20"][max(0, i - 5)], ma20_i)
-    bbi_ok5 = all(s["C"][k] >= s["bbi"][k] for k in range(max(0, i - 4), i + 1))
-    if not (bbi_ok5 and ma5_i >= ma10_i and ma10_i >= ma20_i and ma20_i >= ma20_prev * 0.998):
-        return {"passed": False, "score": 0, "reason": "均线未形成稳定多头排列"}
+    bbi_ok4 = sum(1 for k in range(max(0, i - 4), i + 1) if s["C"][k] >= s["bbi"][k]) >= 4
+    if not (bbi_ok4 and ma10_i >= ma20_i * 0.995 and ma20_i >= ma20_prev * 0.995):
+        return {"passed": False, "score": 0, "reason": "中期均线未维持上升通道"}
 
     r2 = _sf(s["r2_20"][i], 0.0)
     mdd = _sf(s["max_dd_20"][i], 20.0)
@@ -1812,33 +1827,30 @@ def eval_engine_slow_bull(s, i, is_loss=False, is_low_val=False, pe_ttm=0.0, pb=
     bs_v = _sf(s["bot_support"][i], 0.0)
     scr_v = _sf(s["scr"][i], 40.0)
     p250_v = _sf(s["pos_250"][i], 100.0)
+    rr_v = _sf(s["rr"][i], 0.0)
 
     cond_ok = (
-        r2 >= 0.65 and mdd <= 7.0 and db <= 0.85
-        and g60 < 28.0 and (0.96 <= cr <= 1.10) and p250_v <= 62.0
-        and (-0.45 <= dev5 <= 1.05) and (-2.2 <= pct_v <= 3.8)
-        and (1.0 <= turn_v <= 10.0) and (vr5_v < 3.0)
-        and (bs_v >= 35.0) and (scr_v <= 24.0)
-        and (_sf(s["zj_flow"][i], -1.0) > 0.0)
-        and (_sf(s["rr"][i], 0.0) >= 1.0)
+        r2 >= 0.55 and mdd <= 9.5 and db <= 0.92
+        and g60 < 55.0 and (0.95 <= cr <= 1.18) and p250_v <= 85.0
+        and (-0.95 <= dev5 <= 1.15) and (-2.8 <= pct_v <= 4.2)
+        and (0.9 <= turn_v <= 11.5) and (vr5_v < 3.2)
+        and (bs_v >= 28.0) and (scr_v <= 28.0)
+        and (_sf(s["zj_flow"][i], -5.0) > -2.0)
+        and (rr_v >= RR_NORMAL_OK)
     )
     if not cond_ok:
-        return {"passed": False, "score": 0, "reason": f"未过慢牛硬指标(R²={r2:.2f}/回撤{mdd:.1f}%/下行β={db:.2f})"}
+        return {"passed": False, "score": 0, "reason": f"未过慢牛指标(R²={r2:.2f}/回撤{mdd:.1f}%/下行β={db:.2f})"}
 
-    # 独立 65 分慢牛专业赋分
+    stage = "初段慢牛" if g60 < 28.0 else "中段稳牛"
     sc = 0.0
-    # 1) 趋势平滑度 R^2 + 20日低回撤（20分）
-    sc += 11.0 if r2 >= 0.84 else (8.5 if r2 >= 0.75 else 6.0)
-    sc += 9.0 if mdd <= 4.0 else (6.5 if mdd <= 5.5 else 4.0)
-    # 2) 正凸性安全垫：下行Beta + 60日成本贴合 + 低位（20分）
-    sc += 8.0 if db <= 0.55 else (6.0 if db <= 0.72 else 3.5)
-    sc += 7.0 if (0.98 <= cr <= 1.05) else (5.0 if cr <= 1.08 else 3.0)
-    sc += 5.0 if (g60 < 16.0 and p250_v <= 40.0) else (3.0 if g60 < 22.0 else 1.5)
-    # 3) 温和量价与底峰锁仓（15分）
-    sc += 6.0 if ud_v >= 1.30 else (4.0 if ud_v >= 1.10 else 2.0)
-    sc += 5.0 if bs_v >= 50.0 else (3.5 if bs_v >= 42.0 else 2.0)
-    sc += 4.0 if scr_v <= 16.0 else (2.5 if scr_v <= 20.0 else 1.0)
-    # 4) 基本面硬底 PE/PB（10分）
+    sc += 11.0 if r2 >= 0.80 else (8.5 if r2 >= 0.68 else 6.0)
+    sc += 9.0 if mdd <= 4.5 else (6.5 if mdd <= 6.8 else 4.0)
+    sc += 8.0 if db <= 0.60 else (6.0 if db <= 0.78 else 3.5)
+    sc += 7.0 if (0.98 <= cr <= 1.06) else (5.0 if cr <= 1.12 else 3.0)
+    sc += 5.0 if g60 < 22.0 else (3.5 if g60 < 35.0 else 2.0)
+    sc += 6.0 if ud_v >= 1.25 else (4.0 if ud_v >= 1.05 else 2.0)
+    sc += 5.0 if bs_v >= 45.0 else (3.5 if bs_v >= 35.0 else 2.0)
+    sc += 4.0 if scr_v <= 18.0 else (2.5 if scr_v <= 24.0 else 1.0)
     if is_low_val:
         sc += 10.0
     elif (0.0 < pe_ttm <= 50.0) and (0.0 < pb <= 5.0):
@@ -1855,34 +1867,34 @@ def eval_engine_slow_bull(s, i, is_loss=False, is_low_val=False, pe_ttm=0.0, pb=
         "passed": True,
         "pool": "SLOW_BULL",
         "score": score,
-        "hit_cnt": 3 if (r2 >= 0.75 and db <= 0.75) else 2,
-        "hit_word": "慢牛",
-        "hit_charts": [f"R²={r2:.2f}", f"回撤{mdd:.1f}%", f"下行β{db:.2f}"],
+        "hit_cnt": 3 if (r2 >= 0.72 and db <= 0.78) else 2,
+        "hit_word": stage,
+        "hit_charts": [stage, f"R²={r2:.2f}", f"回撤{mdd:.1f}%"],
         "lamp_exempt": True,
         "reason": "",
     }
 
 
-# ==================== 引擎 4：黄金做 T 箱体（不看关键词与六灯 · 折返率+中位振幅+防点差 · 独立65分制） ====================
+# ==================== 引擎 4：T+1 隔日低吸高抛做T（专博次日冲高兑现 · 独立65分制） ====================
 
 def eval_engine_tswing(s, i, is_loss=False, is_low_val=False):
     """
-    独立评估黄金做 T 箱体（T_SWING）：
-    - 彻底脱离关键词与六灯
-    - 铁律：禁亏损股 + 股价>=5元(防1分钱点差吞噬利润) + 成交>=1.5亿 + 10日中位振幅3.2%~7.2%
-      + 日内折返率>=42%(均值回归基因) + 20日箱体8%~20%不阴跌
-    - 独立 65 分：中位振幅与折返率(25) + 流动性低摩擦(12) + 箱体安全垫(18) + 当日箱体分位(10)
+    V11.1 T+1 隔日超短做T引擎（彻底脱离关键词与六灯）：
+    - 目标：今天在箱体下沿/支撑企稳低吸，博明天早盘大概率反弹 +3%~+6% 直接兑现落袋
+    - 铁律：禁亏损 + 股价>=4.5元 + 成交>=1.2亿 + 10日中位振3.0%~7.5% + 活T>=6天 + 20日箱宽8%~22%
+      + 必须处于箱体中下沿(box_pos20 <= 58%)且今日未拉飞(pct <= 3.5%) + 尾盘企稳(hold_rate>=0.45或站均价)
     """
     if is_loss:
-        return {"passed": False, "score": 0, "reason": "做T禁亏损股(防隔夜暴雷)"}
-    if _has_common_fatal_risk(s, i) or s["zt"][i] or s["big_press"][i] or s["mkt_freeze"][i] or s["sys_crash"][i]:
-        return {"passed": False, "score": 0, "reason": "触发排雷或大盘冰点"}
+        return {"passed": False, "score": 0, "reason": "T+1做T禁亏损股(防隔夜暴雷)"}
+    if _has_common_fatal_risk(s, i) or s["zt"][i] or s["big_press"][i] or s["sys_crash"][i]:
+        return {"passed": False, "score": 0, "reason": "触发排雷或大顶压制"}
 
     c_v = _sf(s["C"][i], 0.0)
-    if c_v < 5.0:
-        return {"passed": False, "score": 0, "reason": f"股价{c_v:.2f}<5元点差摩擦过高"}
-    if not (s["normal_mb"][i] and s["liq15"][i]):
-        return {"passed": False, "score": 0, "reason": "成交额不足1.5亿防做T滑点"}
+    if c_v < 4.5:
+        return {"passed": False, "score": 0, "reason": f"股价{c_v:.2f}<4.5元点差偏高"}
+    est_amt_v = _sf(s["est_amt"][i], 0.0)
+    if not (s["normal_mb"][i] and est_amt_v >= 120000000.0):
+        return {"passed": False, "score": 0, "reason": "成交额不足1.2亿防次日滑点"}
 
     med_amp = _sf(s["med_amp10"][i], 0.0)
     t_days = int(s["t_days10"][i])
@@ -1895,54 +1907,48 @@ def eval_engine_tswing(s, i, is_loss=False, is_low_val=False):
     g60 = _sf(s["gain60"][i], 99.0)
     bs_v = _sf(s["bot_support"][i], 0.0)
     turn_v = _sf(s["turn"][i], 0.0)
-    est_yi = _sf(s["est_amt"][i], 0.0) / 1e8
+    pct_v = _sf(s["pct"][i], 0.0)
+    hr_v = _sf(s["hold_rate"][i], 0.0)
+    vwap_ok = bool(s["vwap_hold"][i])
+    est_yi = est_amt_v / 1e8
 
     cond_ok = (
-        (3.2 <= med_amp <= 7.2) and (t_days >= 6) and (rev10 >= 0.42)
-        and (8.0 <= b_amp <= 20.0) and (g60 < 35.0)
-        and (s["l1"][i] or _sf(s["pos_250"][i], 100.0) <= 48.0)
-        and (c_v >= _sf(s["bbi"][i], c_v) * 0.97)
-        and (-0.15 <= er_v <= 0.45) and (db <= 0.98) and (bs_v >= 32.0)
-        and (2.0 <= turn_v <= 11.5) and (_sf(s["zj_flow"][i], -10.0) > -6.0)
+        (3.0 <= med_amp <= 7.5) and (t_days >= 6) and (rev10 >= 0.38)
+        and (8.0 <= b_amp <= 22.0) and (b_pos <= 58.0) and (g60 < 38.0)
+        and (s["l1"][i] or _sf(s["pos_250"][i], 100.0) <= 52.0)
+        and (c_v >= _sf(s["bbi"][i], c_v) * 0.965)
+        and (-0.15 <= er_v <= 0.45) and (db <= 0.96) and (bs_v >= 32.0)
+        and (1.8 <= turn_v <= 12.0) and (-2.8 <= pct_v <= 3.5)
+        and (vwap_ok or hr_v >= 0.45) and (_sf(s["zj_flow"][i], -10.0) > -6.0)
     )
     if not cond_ok:
-        return {"passed": False, "score": 0, "reason": f"未过做T指标(中位振{med_amp:.1f}%/折返{rev10*100:.0f}%/活{t_days}天)"}
+        return {"passed": False, "score": 0, "reason": f"未过T+1低吸条件(箱位{b_pos:.0f}%/中位振{med_amp:.1f}%/折返{rev10*100:.0f}%)"}
 
-    # 独立 65 分黄金做 T 专业赋分
+    # 独立 65 分 T+1 隔日反弹赋分（重仓考核箱体低位赔率 + 次日弹性 + 托底承接）
     sc = 0.0
-    # 1) 中位振幅甜区 + 活T命中率 + 日内折返率（25分）
-    sc += 9.0 if (3.8 <= med_amp <= 6.2) else 6.0
-    sc += 6.0 if t_days >= 8 else (4.5 if t_days >= 7 else 3.0)
-    sc += 10.0 if rev10 >= 0.58 else (7.5 if rev10 >= 0.50 else 5.0)
-    # 2) 流动性低摩擦成本（12分）
-    sc += 6.0 if (2.2 <= est_yi <= 25.0) else 4.0
-    sc += 6.0 if (c_v >= 10.0 and 2.5 <= turn_v <= 8.5) else 4.0
-    # 3) 箱体边界清晰 + 防阴跌安全垫（18分）
-    sc += 6.0 if (10.0 <= b_amp <= 16.5 and b_hits >= 2) else 3.5
-    sc += 6.0 if (bs_v >= 45.0 and db <= 0.80) else (4.0 if bs_v >= 36.0 else 2.0)
-    sc += 6.0 if (er_v >= 0.0 and is_low_val) else (4.0 if er_v >= -0.05 else 2.0)
-    # 4) 当日箱体分位可操作性（10分：靠箱底最适合建底仓/正T）
-    if b_pos <= 32.0:
-        sc += 10.0
-    elif b_pos <= 55.0:
-        sc += 7.5
-    elif b_pos <= 72.0:
-        sc += 5.0
-    else:
-        sc += 2.5
+    sc += 15.0 if b_pos <= 32.0 else (11.0 if b_pos <= 45.0 else 6.5)
+    sc += 7.0 if (vwap_ok and hr_v >= 0.60) else (4.5 if (vwap_ok or hr_v >= 0.50) else 2.0)
+    sc += 8.0 if (3.6 <= med_amp <= 6.5) else 5.5
+    sc += 5.0 if t_days >= 8 else (3.5 if t_days >= 7 else 2.5)
+    sc += 7.0 if rev10 >= 0.54 else (5.0 if rev10 >= 0.46 else 3.5)
+    sc += 6.0 if (10.0 <= b_amp <= 18.0 and b_hits >= 2) else 3.5
+    sc += 5.0 if (bs_v >= 45.0 and db <= 0.80) else (3.5 if bs_v >= 36.0 else 2.0)
+    sc += 4.0 if (er_v >= 0.0 and is_low_val) else (2.5 if er_v >= -0.05 else 1.0)
+    sc += 4.0 if (2.0 <= est_yi <= 25.0) else 2.5
+    sc += 4.0 if (c_v >= 8.0 and 2.2 <= turn_v <= 9.0) else 2.5
 
     score = int(min(max(round(sc), 0), 65))
     min_req = POOL_MIN_TECH_SCORE["T_SWING"]
     if score < min_req:
-        return {"passed": False, "score": score, "reason": f"做T技术分{score}低于入池线({min_req}分)"}
+        return {"passed": False, "score": score, "reason": f"T+1做T技术分{score}低于入池线({min_req}分)"}
 
     return {
         "passed": True,
         "pool": "T_SWING",
         "score": score,
-        "hit_cnt": 3 if (rev10 >= 0.52 and t_days >= 7) else 2,
-        "hit_word": "做T",
-        "hit_charts": [f"中位振{med_amp:.1f}%", f"折返{rev10*100:.0f}%", f"箱位{b_pos:.0f}%"],
+        "hit_cnt": 3 if (b_pos <= 35.0 and rev10 >= 0.48) else 2,
+        "hit_word": "T+1低吸",
+        "hit_charts": [f"箱位{b_pos:.0f}%", f"中位振{med_amp:.1f}%", f"折返{rev10*100:.0f}%"],
         "lamp_exempt": True,
         "reason": "",
     }
@@ -1960,7 +1966,7 @@ def classify_bar_signal(
     market_breadth=None,
 ):
     """
-    V11.0 四核并行路由（彻底拆开运行、互不吞票、独立打分）：
+    V11.1 四核并行路由（彻底拆开运行、互不吞票、独立打分）：
     engine_flags = (use_keyword, use_dragon, use_slow_bull, use_tswing)
     """
     use_kw, use_dragon, use_sb, use_ts = engine_flags
@@ -1983,7 +1989,6 @@ def classify_bar_signal(
     safety_grade = calc_safety_grade(s, i, is_loss=is_loss, is_low_val=is_low_val)
 
     if passed_list:
-        # 主赛道按“自身超出门槛的盈余分 + 优先级”决定，同时保留 matched_engines 供多标签同时展示
         prio_order = {"DRAGON": 5, "KW_RES": 4, "KW_START": 3, "SLOW_BULL": 3, "T_SWING": 2, "KW_SEED": 1}
         passed_list.sort(
             key=lambda x: (x["score"] - POOL_MIN_TECH_SCORE.get(x["pool"], 35), prio_order.get(x["pool"], 0), x["score"]),
@@ -2010,7 +2015,6 @@ def classify_bar_signal(
             "min_total_score": POOL_MIN_TOTAL_SCORE.get(pool, 0),
         }
 
-    # 未通过任意引擎时，汇总清晰拦截原因（供自选体检展示）
     reasons = [r["reason"] for r in (r_dragon, r_kw, r_sb, r_ts) if r.get("reason")]
     best_diag_score = max(r_dragon["score"], r_kw["score"], r_sb["score"], r_ts["score"])
     return {
@@ -2023,7 +2027,7 @@ def classify_bar_signal(
         "lamp_exempt": False,
         "is_quasi_dragon": False,
         "has_fatal_risk": has_fatal_risk,
-        "blocked_reason": reasons[0] if reasons else "未通过四核独立入池门槛",
+        "blocked_reason": reasons[0] if reasons else "未通过V11.1四核独立入池门槛",
         "focus_score": best_diag_score,
         "safety_grade": safety_grade,
         "min_tech_score": 0,
@@ -2031,16 +2035,12 @@ def classify_bar_signal(
     }
 
 
-# ==================== V11.0 全池统一「四色买卖区间地图」算子 ====================
+# ==================== V11.1 全池统一「四色买卖区间地图」（含硬/软压力区分 + T+1校准） ====================
 
 def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_dragon=False):
     """
-    为全池每一只股票（四核入选 + 手动自选 + 持仓）统一生成规范化四色买卖区间：
-    - 🟢 buy_lo ~ buy_hi（买入/低吸/建底仓区间）
-    - 🔵 buy_hi ~ sell_lo（中轴观望/持股区间）
-    - 🟠 sell_lo ~ sell_hi（压力/高抛/止盈区间）
-    - 🔴 stop_line（认错止损死线）
-    - 🔄 黄金做T额外输出盘中正T/倒T动态区间
+    V11.1 全池统一四色买卖区间（适配 T+1 今天低吸埋伏、明天早盘冲高落袋节奏）
+    同时输出 hard_res / res_is_hard / hard_dist_pct，供前端精准区分硬天花板与软阻力
     """
     c_v = _sf(s["C"][i], 1.0)
     l_v = _sf(s["L"][i], c_v)
@@ -2057,6 +2057,11 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
     t_res = _sf(s["today_res"][i] if is_live_intraday else s["tom_res"][i], c_v * 1.05)
     m_res = _sf(s["tom_res"][i], c_v * 1.05)
 
+    raw_hard_res = s["hard_res"][i] if "hard_res" in s else np.nan
+    hard_res_val = clean_num(raw_hard_res, 2) if (not np.isnan(raw_hard_res)) else None
+    res_is_hard = bool(s["res_is_hard"][i]) if "res_is_hard" in s else False
+    hard_dist_pct = clean_num(s["hard_dist_pct"][i], 2) if "hard_dist_pct" in s else 99.0
+
     t_buy_lo = t_buy_hi = t_sell_lo = t_sell_hi = None
     bo_lo = bo_hi = None
 
@@ -2064,66 +2069,64 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
         stop_line = vwap_v if is_quasi_dragon else max(t_def, c_v * 0.945)
         buy_lo = round(c_v * 0.995, 2) if is_quasi_dragon else round(c_v * 1.00, 2)
         buy_hi = round(zt_p, 2) if is_quasi_dragon else round(c_v * 1.03, 2)
-        sell_lo = round(zt_p, 2) if is_quasi_dragon else round(c_v * 1.06, 2)
+        sell_lo = round(zt_p, 2) if is_quasi_dragon else round(c_v * 1.05, 2)
         sell_hi = round(zt_p, 2) if is_quasi_dragon else round(c_v * 1.10, 2)
-        buy_timing = "盘中守分时均价可轻排/回封跟" if is_live_intraday else "明早9:35-10:00平~+3%承接强可轻追，高开>6%坚决放弃"
-        sell_timing = "封死格局；次日冲高+6%~涨停遇长上影分批锁利，破均价立刻走"
+        buy_timing = "盘中守分时均价可轻排/回封跟" if is_live_intraday else "明早9:35-10:00平~+3%强承接可轻跟，高开>6%坚决不追"
+        sell_timing = "T+1次日早盘9:35-10:15急拉+5%~涨停滞涨直接落袋；炸板破均价立刻走"
     elif pool == "SLOW_BULL":
         stop_line = min(ma10_v * 0.99, bbi_v)
         anchor = min(ma5_v, c_v)
-        buy_lo = max(stop_line * 1.008, max(ma10_v, anchor - 0.35 * atr_v))
-        buy_hi = max(buy_lo * 1.008, ma5_v + 0.35 * atr_v)
-        sell_lo = max(buy_hi * 1.035, min(m_res, ma5_v + 1.45 * atr_v))
+        buy_lo = max(stop_line * 1.008, max(ma10_v, anchor - 0.40 * atr_v))
+        buy_hi = max(buy_lo * 1.008, ma5_v + 0.30 * atr_v)
+        sell_lo = max(buy_hi * 1.032, min(m_res, ma5_v + 1.35 * atr_v))
         sell_hi = max(sell_lo * 1.015, min(zt_p, max(m_res * 1.01, up_v)))
-        buy_timing = "盘中缩量回踩5/10日线且企稳时分批低吸（严禁早盘急拉>3.5%追高）"
-        sell_timing = "急拉脱离5线进入橙区先抛半做差价；连续2日收破10线或放巨量长上影清仓"
+        buy_timing = "14:30尾盘或盘中缩量回踩5/10线绿区企稳低吸（严禁早盘急拉>3.5%追高）"
+        sell_timing = "T+1次日急拉入橙区滞涨先落袋大半（做隔日差价），若次日走弱破10线/红线认错"
     elif pool == "T_SWING":
         box_w = max(h20_v - l20_v, c_v * 0.06)
+        med_a = min(max(_sf(s["med_amp10"][i], 4.2), 3.0), 7.2) / 100.0
         stop_line = min(l20_v * 0.985, t_def)
-        buy_lo = max(stop_line * 1.01, l20_v * 1.005)
-        buy_hi = max(buy_lo * 1.01, l20_v + 0.28 * box_w)
-        sell_lo = max(buy_hi * 1.03, h20_v - 0.20 * box_w)
+        buy_lo = max(stop_line * 1.008, l20_v * 1.005)
+        buy_hi = max(buy_lo * 1.01, l20_v + 0.32 * box_w)
+        t1_target = max(buy_hi * 1.032, min(h20_v - 0.16 * box_w, buy_hi * (1.0 + med_a * 0.95)))
+        sell_lo = max(buy_hi * 1.03, t1_target)
         sell_hi = max(sell_lo * 1.012, min(zt_p, h20_v * 1.005))
-        # 盘中实时正T/倒T参考区间（基于分时均价与10日中位振幅）
-        med_a = min(max(_sf(s["med_amp10"][i], 4.2), 3.2), 7.0) / 100.0
-        t_buy_lo = round(max(stop_line * 1.005, vwap_v * (1.0 - 0.55 * med_a)), 2)
-        t_buy_hi = round(max(t_buy_lo * 1.005, vwap_v * (1.0 - 0.32 * med_a)), 2)
-        t_sell_lo = round(vwap_v * (1.0 + 0.35 * med_a), 2)
-        t_sell_hi = round(min(zt_p, max(t_sell_lo * 1.008, vwap_v * (1.0 + 0.58 * med_a))), 2)
-        buy_timing = "空仓仅在箱底绿区建10-15%底仓；有底仓于9:45后急跌入正T买区且缩量止跌时先买1/3-1/2"
-        sell_timing = "急拉入倒T卖区或箱顶橙区先卖1/3-1/2；正T仓14:45前无论盈亏必卖老仓闭环；破箱底全清"
+        t_buy_lo = round(buy_lo, 2)
+        t_buy_hi = round(buy_hi, 2)
+        t_sell_lo = round(sell_lo, 2)
+        t_sell_hi = round(sell_hi, 2)
+        buy_timing = "T日14:30尾盘或盘中回踩箱底绿区企稳低吸（中轴偏高绝不硬买，等跌回绿区）"
+        sell_timing = "T+1次日9:35-10:15冲高入橙区(+3%~+6%)直接高抛走人；次日不涨反弱破均价趁早换股，破箱底必止损"
     elif pool in ("KW_START", "KW_SEED"):
         pit_low = float(np.min(s["L"][max(0, i - 4):i + 1])) if bool(s["wyckoff_spring"][i]) else l_v
         stop_line = pit_low * 0.995
         anchor = min(c_v, max(pit_low * 1.015, min(ma5_v, vwap_v)))
         buy_lo = max(stop_line * 1.01, anchor - 0.30 * atr_v)
         buy_hi = max(buy_lo * 1.01, min(c_v * 1.012, anchor + 0.35 * atr_v))
-        sell_lo = max(buy_hi * 1.03, m_res - 0.30 * atr_v)
+        sell_lo = max(buy_hi * 1.03, m_res - 0.25 * atr_v)
         sell_hi = max(sell_lo * 1.015, min(zt_p, m_res * 1.01))
-        buy_timing = "10:00后或14:30尾盘确认站稳均价且不破坑底时分批试错（高开>3.5%不追）"
-        sell_timing = f"反弹抵近头顶第一阻力({tom_res_name})橙区先卖半落袋，有效跌破坑底立刻认错"
+        buy_timing = "T日14:30尾盘或10:00后回踩绿区守均价试错（今日已拉高致赔率<0.65坚决不追）"
+        sell_timing = f"T+1次日冲抵头顶阻力({tom_res_name})橙区逢滞涨直接止盈落袋；破坑底红线立刻认错"
     else:
-        # KW_RES 右侧共振 & DIAG 手动自选/持仓
         stop_line = t_def
         anchor = min(c_v, max(stop_line * 1.008, min(ma5_v, vwap_v)))
         buy_lo = max(stop_line * 1.008, anchor - 0.35 * atr_v)
         buy_hi = max(buy_lo * 1.008, anchor + 0.35 * atr_v)
         res_base = m_res if c_v >= t_res * 0.99 else t_res
-        sell_lo = max(buy_hi * 1.02, res_base - 0.30 * atr_v)
+        sell_lo = max(buy_hi * 1.022, res_base - 0.25 * atr_v)
         sell_hi = max(sell_lo * 1.012, min(zt_p, res_base * 1.012))
         bo_lo = round(res_base, 2)
         bo_hi = round(min(zt_p, res_base * 1.015), 2)
-        buy_timing = "10:00-10:30回踩绿区站均价分批吸，或14:30尾盘确认；高开>3.5%不追"
-        sell_timing = f"冲入头顶阻力({tom_res_name})橙区遇滞涨先卖半，放量站稳上沿+1.5%转格局"
+        buy_timing = "T日14:30尾盘确认或10:00后回踩绿区站均价低吸（赔率<0.65或距硬压<2%不追）"
+        sell_timing = f"T+1次日早盘冲入阻力({tom_res_name})橙区遇滞涨直接落袋；放量站稳上沿才格局"
 
-    # 强制区间合法性校验（止损 < 买下 <= 买上；若肉太少标记挤压）
     stop_line = round(max(stop_line, 0.01), 2)
     buy_lo = round(max(buy_lo, stop_line * 1.005), 2)
     buy_hi = round(max(buy_hi, buy_lo * 1.005), 2)
     sell_lo = round(max(sell_lo, buy_hi * 1.005), 2)
     sell_hi = round(max(sell_hi, sell_lo * 1.005), 2)
     meat_pct = (sell_lo - buy_hi) / max(buy_hi, 0.01) * 100.0
-    zone_squeezed = bool(pool != "DRAGON" and meat_pct < 2.5)
+    zone_squeezed = bool(pool != "DRAGON" and res_is_hard and meat_pct < HARD_RES_WARN_PCT)
 
     return {
         "stop_line": stop_line,
@@ -2137,16 +2140,15 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
         "t_buy_hi": t_buy_hi,
         "t_sell_lo": t_sell_lo,
         "t_sell_hi": t_sell_hi,
+        "hard_res": hard_res_val,
+        "res_is_hard": res_is_hard,
+        "hard_dist_pct": hard_dist_pct,
         "zone_squeezed": zone_squeezed,
         "buy_timing": buy_timing,
         "sell_timing": sell_timing,
     }
-
-
-
-
 def _build_why_and_risk(s, i, pool, zones, is_loss, is_low_val, is_quasi_dragon, tom_res_name):
-    """按独立引擎自动生成大白话【核心机会】与【核心风险】供驾驶舱直读"""
+    """按独立引擎生成大白话【核心机会】与【核心风险】（Python 3.11 零反斜杠安全写法）"""
     g60 = _sf(s["gain60"][i], 0.0)
     bs = _sf(s["bot_support"][i], 0.0)
     db = _sf(s["down_beta20"][i], 1.0)
@@ -2161,35 +2163,39 @@ def _build_why_and_risk(s, i, pool, zones, is_loss, is_low_val, is_quasi_dragon,
     glue_v = _sf(s["ma_glue"][i], 0.0)
     scr_v = _sf(s["scr"][i], 0.0)
     tdays_v = int(s["t_days10"][i])
+    sell_lo_v = zones["sell_lo"]
+    stop_v = zones["stop_line"]
+    res_grade = "硬天花板" if zones.get("res_is_hard") else "软阻力"
 
     if pool == "DRAGON":
-        d_lbl = "冲板准龙" if is_quasi_dragon else "首/二板强龙"
-        why = f"低位{d_lbl}（60日涨{g60:.1f}%）+ 六灯≥5 + 多图共振，独立超额{aid:+.1f}%，博弈主线加速溢价"
+        d_lbl = "冲板准龙" if is_quasi_dragon else "低位首/二板强龙"
+        why = f"{d_lbl}（60日涨{g60:.1f}%）+ 五灯以上共振，独立超额{aid:+.1f}%，博弈T+1次日高开加速溢价"
         loss_tail = "（且为亏损股，禁入精选）" if is_loss else ""
-        risk = f"高波动强博弈赛道：若盘中封不住/炸板破分时均价，或次日高开>6%盲追极易吃大面；严禁重仓{loss_tail}"
+        risk = f"高波动强博弈：封不住/炸板破均价或次日高开>6%盲追极易吃大面；冰点仅限5-10%轻仓{loss_tail}"
     elif pool == "SLOW_BULL":
+        stage = "初段慢牛" if g60 < 28.0 else "中段稳牛"
         val_tail = " + 盈利低估硬底" if is_low_val else ""
-        why = f"初段低回撤慢牛：20日趋势拟合度R²={r2:.2f}、最大回撤仅{mdd:.1f}%、下行Beta={db:.2f}抗跌，现价贴60日主力成本(比值{cr:.2f})且底峰托底{bs:.0f}%{val_tail}"
-        risk = "最怕早盘急拉脱离5线时追高被日内洗盘，以及老王出现「慢拉暗出」温水煮青蛙派发；连续破10线必走"
+        why = f"{stage}回踩低吸：20日趋势拟合R²={r2:.2f}、最大回撤{mdd:.1f}%、下行Beta={db:.2f}抗跌，成本比{cr:.2f}、底峰托底{bs:.0f}%{val_tail}"
+        risk = "最怕早盘急拉脱离5线时追高被洗，以及老王「慢拉暗出」派发；次日若不反弹且破10线果断止损"
     elif pool == "T_SWING":
-        why = f"高频均值回归做T神股：10日中位振幅{med_a:.1f}%、日内折返率{rev:.0f}%、近10天有{tdays_v}天达标，股价≥5元低点差 + 成交活跃 + 底峰{bs:.0f}%托底（当前箱体分位{b_pos:.0f}%）"
-        pos_tail = "当前处箱体高位，严禁空仓新建底仓！" if b_pos >= 70.0 else "破箱底止损线立刻全清绝不补仓"
-        risk = f"最怕正T做套变隔夜重仓（14:45前无论盈亏必卖老仓还原）或放量破20日箱底变单边阴跌；{pos_tail}"
+        why = f"T+1隔日反弹高弹性标：当前箱位仅{b_pos:.0f}%靠下沿，10日中位振幅{med_a:.1f}%、折返率{rev:.0f}%、近10天{tdays_v}天活跃，底峰{bs:.0f}%托底，适合今天低吸、明天冲高直接走"
+        pos_tail = "当前已偏离箱底绿区，空仓等回踩再吸，别在半山腰赔率倒挂时买！" if b_pos >= 45.0 else "有效跌破箱底红线立刻认错，绝不把隔日超短熬成长线"
+        risk = f"最怕次日开盘不涨反弱陷入磨人震荡（次日早盘弱于均价建议平盘换股）；{pos_tail}"
     elif pool == "KW_START":
-        st_lbl = "威科夫破底翻（砸破箱底诱空后放量拉回）" if s["wyckoff_spring"][i] else "底部破冰首启"
-        why = f"{st_lbl}，60日低位({g60:.1f}%) + 坑底止损极近，向下空间小、赔率高"
-        risk = f"最怕假启动一日游或反弹遇头顶{tom_res_name}({zones['sell_lo']:.2f})滞涨回落；破坑底{zones['stop_line']:.2f}绝不幻想"
+        st_lbl = "破底翻（假跌破箱底洗盘后放量拉回）" if s["wyckoff_spring"][i] else "底部放量破冰首启"
+        why = f"{st_lbl}，60日低位({g60:.1f}%) + 坑底止损极近，次日向上冲高赔率划算"
+        risk = f"最怕一日游假启动或次日冲抵{tom_res_name}[{res_grade}]({sell_lo_v:.2f})回落；破坑底{stop_v:.2f}立刻认错"
     elif pool == "KW_SEED":
         seed_head = f"250日圆弧大底(年内分位{p250:.0f}%·四线粘合{glue_v:.1f}%)" if s["round_bot_ok"][i] else "低位抗跌大底"
-        why = f"{seed_head}，底峰托底{bs:.0f}%，等老王真暗吸确认可轻仓拿先手"
-        risk = "左侧潜伏尚未放量点火，最怕横盘太久成僵尸股或破箱底阴跌；严格限轻仓且破坑底必撤"
+        why = f"{seed_head}，底峰托底{bs:.0f}%，老王真暗吸确认后可绿区轻仓埋伏博启动"
+        risk = "左侧潜伏最怕追高买在单日大阳后（赔率倒挂），或买后3天不启动耗时间；必须等回踩绿区且破坑底必撤"
     elif pool == "KW_RES":
-        why = f"多图同字共振 + 六灯达标 + 独立超额{aid:+.1f}%，筹码集中(筹峰{scr_v:.1f})、底峰托底{bs:.0f}%，抓右侧主升波段"
-        sq_tail = "当前买卖区间较窄，等回踩绿区再动手" if zones["zone_squeezed"] else "高开>3.5%不追，破生命线认错"
-        risk = f"紧盯头顶{tom_res_name}({zones['sell_lo']:.2f})抛压与老王明拉暗砸陷阱；{sq_tail}"
+        why = f"多图同字共振 + 五灯以上 + 独立超额{aid:+.1f}%，筹码集中(筹峰{scr_v:.1f})、底峰{bs:.0f}%，博次日延续冲高"
+        sq_tail = "上方硬天花板较近，等回踩绿区再动手" if zones["zone_squeezed"] else "高开>3.5%不追，次日早盘冲高滞涨先落袋"
+        risk = f"紧盯头顶{tom_res_name}[{res_grade}]({sell_lo_v:.2f})抛压与老王明拉暗砸；{sq_tail}"
     else:
-        why = f"手动自选/持仓体检：250日分位{p250:.0f}%、下行Beta={db:.2f}、脚下底峰{bs:.0f}%，按四色区间纪律盯防"
-        risk = f"当前未触发四大引擎新开仓信号，空仓多看少动；持仓重点防头顶{tom_res_name}({zones['sell_lo']:.2f})回落与止损位{zones['stop_line']:.2f}"
+        why = f"手动自选/持仓体检：250日分位{p250:.0f}%、下行Beta={db:.2f}、脚下底峰{bs:.0f}%，按四色区间与T+1纪律盯防"
+        risk = f"当前未触发四大引擎新开仓信号，空仓多看少动；持仓重点防头顶{tom_res_name}[{res_grade}]({sell_lo_v:.2f})回落与红线{stop_v:.2f}"
 
     return why, risk
 
@@ -2320,16 +2326,18 @@ def analyze_stock_v98(
         tom_res_name = "跳空缺口"
     elif cu_val > 0 and abs(mr_val - cu_val) < 0.003:
         tom_res_name = "筹码主峰"
-    elif abs(mr_val - _sf(s["ma60"][i], -1.0)) < 0.003:
-        tom_res_name = "60线"
     elif abs(mr_val - _sf(s["m120"][i], -1.0)) < 0.003 or abs(mr_val - _sf(s["m250"][i], -1.0)) < 0.003:
         tom_res_name = "半年年线"
-    elif abs(mr_val - _sf(s["cost20"][i], -1.0)) < 0.003 or abs(mr_val - _sf(s["cost60"][i], -1.0)) < 0.003:
-        tom_res_name = "套牢成本"
-    elif abs(mr_val - _sf(s["h20"][i], -1.0)) < 0.003 or abs(mr_val - _sf(s["h60"][i], -1.0)) < 0.003 or abs(mr_val - _sf(s["h120"][i], -1.0)) < 0.003:
-        tom_res_name = "前高"
+    elif abs(mr_val - _sf(s["h60"][i], -1.0)) < 0.003 or abs(mr_val - _sf(s["h120"][i], -1.0)) < 0.003:
+        tom_res_name = "阶段前高"
+    elif abs(mr_val - _sf(s["ma60"][i], -1.0)) < 0.003:
+        tom_res_name = "60线"
+    elif abs(mr_val - _sf(s["cost60"][i], -1.0)) < 0.003:
+        tom_res_name = "60日成本"
+    elif abs(mr_val - _sf(s["h20"][i], -1.0)) < 0.003:
+        tom_res_name = "20日前高"
     else:
-        tom_res_name = "均线"
+        tom_res_name = "短压"
 
     zones = calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_dragon=is_quasi_dragon)
     why_pick, core_risk = _build_why_and_risk(s, i, pool, zones, is_loss, is_low_val, is_quasi_dragon, tom_res_name)
@@ -2349,17 +2357,6 @@ def analyze_stock_v98(
         s["normal_mb"][i] and (not s["zt"][i]) and (not s["touch_fail"][i])
         and (s["today_res"][i] * 0.985 <= s["C"][i] <= s["today_res"][i] * 1.008)
         and s["vwap_hold"][i] and (not s["touch_sell"][i]) and (not eff_bo)
-    )
-    weak_reason = (
-        "破BBI趋势坏" if not s["l2"][i] else (
-            "破5线盘口弱" if s["C"][i] < s["ma5"][i] else (
-                "压均价下抛压重" if not s["vwap_hold"][i] else (
-                    "跑输同市值基准" if s["alpha_id"][i] < -1.2 else (
-                        "向下阴跌/毛刺重" if s["er10"][i] < 0.15 else "缺独立超额资金推动"
-                    )
-                )
-            )
-        )
     )
     has_draft = bool(s["tu_draft"][i] or s["gong_draft"][i] or s["tui_draft"][i] or s["xi_draft"][i])
     liq_short = bool(
@@ -2383,7 +2380,7 @@ def analyze_stock_v98(
         16 if (s["mkt_freeze"][i] and has_draft) else
         17 if (s["sys_crash"][i] and (has_draft or eff_bo)) else
         18 if (is_call_auction or (early_ban and (prev_plan or (ln >= 5 and s["vwap_hold"][i]) or pool != "DIAG"))) else
-        19 if ((s["tu_draft"][i] and s["rr"][i] < 0.85) or (s["gong_draft"][i] and s["rr"][i] < 0.85) or (s["tui_draft"][i] and s["rr"][i] < 0.85) or (s["xi_draft"][i] and s["rr"][i] < 0.75)) else
+        19 if ((s["tu_draft"][i] and s["rr"][i] < 0.75) or (s["gong_draft"][i] and s["rr"][i] < 0.75) or (s["tui_draft"][i] and s["rr"][i] < 0.75) or (s["xi_draft"][i] and s["rr"][i] < 0.70)) else
         20 if (intraday_obs and (s["rs_tu"][i] or s["rs_gong"][i] or s["rs_tui"][i] or s["rs_qi"][i]) and not eff_bo) else 0
     )
     off_code = (
@@ -2406,7 +2403,7 @@ def analyze_stock_v98(
     )
 
     env_k = (
-        (0.7 if pool == "KW_START" else 0.0) if (s["mkt_freeze"][i] or s["sys_crash"][i]) else (
+        (0.7 if pool in ("KW_START", "DRAGON") else 0.0) if (s["mkt_freeze"][i] or s["sys_crash"][i]) else (
             0.85 if (s["mkt_diverge"][i] and s["rs_peer"][i] > 0 and s["down_res15"][i] >= 0) else (
                 0.65 if s["mkt_diverge"][i] else 1.0
             )
@@ -2430,7 +2427,7 @@ def analyze_stock_v98(
             )
         )
     )
-    rr_k = 1.0 if pool == "DRAGON" else (1.1 if s["rr"][i] >= 2.0 else (0.75 if s["rr"][i] < 1.2 else 1.0))
+    rr_k = 1.0 if pool == "DRAGON" else (1.1 if s["rr"][i] >= 1.5 else (0.85 if s["rr"][i] < 1.0 else 1.0))
     raw_pos = min(base_pos * env_k * rr_k, 1.5 / max(_sf(s["stop_dist"][i], 4.0), 0.1) * 100.0) * (
         0.5 if status_code == 24 else (0.7 if status_code == 21 else 1.0)
     )
@@ -2438,22 +2435,21 @@ def analyze_stock_v98(
     min_floor = 5 if (breadth_freeze or (pool == "DRAGON" and is_quasi_dragon)) else 10
     pos_pct = int(min(max(int(raw_pos // 5) * 5, min_floor if base_pos > 0 else 0), cap_max)) if base_pos > 0 else 0
 
-    C_i, L_i, vwap_i = _sf(s["C"][i]), _sf(s["L"][i]), _sf(s["vwap"][i])
+    C_i, vwap_i = _sf(s["C"][i]), _sf(s["vwap"][i])
     price_xi = round((zones["buy_lo"] + zones["buy_hi"]) / 2.0, 2)
     price_bo = zones["bo_lo"] if zones["bo_lo"] is not None else zones["sell_lo"]
     price_sell = zones["sell_lo"]
     price_stop = zones["stop_line"]
 
     # 图 1~4 大白话
-    c1_risk = bool(
-        has_fatal_risk and (not s["zt"][i]) and (pool == "DIAG")
-    )
+    c1_risk = bool(has_fatal_risk and (not s["zt"][i]) and (pool == "DIAG"))
     if pool == "DRAGON":
-        c1_cmd = f"指令:【{'准龙冲锋' if is_quasi_dragon else '低位龙头'}】共振+{ln}灯，{'破均撤' if is_quasi_dragon else '看次日接力预案'}"
+        d_tag_cn = "准龙冲锋" if is_quasi_dragon else ("冰点逆势龙" if hit_word == "逆势龙" else "低位龙头")
+        c1_cmd = f"指令:【{d_tag_cn}】共振+{ln}灯，{'破均撤' if is_quasi_dragon else '博T+1次日溢价'}"
     elif pool == "SLOW_BULL":
-        c1_cmd = f"指令:【初段慢牛】R²={s['r2_20'][i]:.2f}/回撤{s['max_dd_20'][i]:.1f}%，贴绿区{zones['buy_lo']:.2f}~{zones['buy_hi']:.2f}低吸"
+        c1_cmd = f"指令:【{hit_word or '稳健慢牛'}】R²={s['r2_20'][i]:.2f}/回撤{s['max_dd_20'][i]:.1f}%，贴绿区{zones['buy_lo']:.2f}~{zones['buy_hi']:.2f}低吸"
     elif pool == "T_SWING":
-        c1_cmd = f"指令:【黄金做T】中位振{s['med_amp10'][i]:.1f}%/折返{s['reversion10'][i]*100:.0f}%，箱底{zones['buy_lo']:.2f}吸/箱顶{zones['sell_lo']:.2f}抛"
+        c1_cmd = f"指令:【T+1隔日做T】箱位{s['box_pos20'][i]:.0f}%/振{s['med_amp10'][i]:.1f}%，绿区{zones['buy_lo']:.2f}~{zones['buy_hi']:.2f}吸/次日橙区{zones['sell_lo']:.2f}走"
     elif s["zt"][i]:
         c1_cmd = "指令:【高位/弱板】持仓格局守均价，空仓慎排"
     elif s["wyckoff_spring"][i]:
@@ -2499,9 +2495,9 @@ def analyze_stock_v98(
     elif pool == "DRAGON":
         c2_bot = "资金结论:【低位强龙】需老王确认真封单/双入，明拉暗砸立刻弃"
     elif pool == "SLOW_BULL":
-        c2_bot = f"资金结论:【慢牛稳推】涨跌量比{s['up_dn_vol20'][i]:.2f}、下行Beta{s['down_beta20'][i]:.2f}，老王无派发即贴线吸"
+        c2_bot = f"资金结论:【稳健慢牛】涨跌量比{s['up_dn_vol20'][i]:.2f}、下行Beta{s['down_beta20'][i]:.2f}，老王无派发即贴线吸"
     elif pool == "T_SWING":
-        c2_bot = f"资金结论:【活跃做T】中位振幅{s['med_amp10'][i]:.1f}%/折返{s['reversion10'][i]*100:.0f}%，老王无大额出逃即可滚T"
+        c2_bot = f"资金结论:【T+1隔日做T】箱位{s['box_pos20'][i]:.0f}%/中位振{s['med_amp10'][i]:.1f}%，老王无大额出逃即可低吸博次日反抽"
     elif s["zj_qi"][i]:
         c2_bot = "资金结论:【启】真资破冰点火!待老王暗盘终验"
     elif s["zj_tu"][i]:
@@ -2539,7 +2535,8 @@ def analyze_stock_v98(
     else:
         c3_bot = f"{ln}亮{6 - ln}灭｜四灯及以下震荡弱势，右侧共振与龙头不参与"
 
-    c4_top_txt = f"买区{zones['buy_lo']:.2f}~{zones['buy_hi']:.2f}｜卖区{zones['sell_lo']:.2f}~{zones['sell_hi']:.2f}｜止损{zones['stop_line']:.2f}"
+    res_lvl_tag = "硬压" if zones.get("res_is_hard") else "软压"
+    c4_top_txt = f"买区{zones['buy_lo']:.2f}~{zones['buy_hi']:.2f}｜卖区{zones['sell_lo']:.2f}~{zones['sell_hi']:.2f}({tom_res_name}·{res_lvl_tag})｜止损{zones['stop_line']:.2f}"
     if blocked_reason and pool == "DIAG":
         c4_top_txt = f"[{blocked_reason}] {c4_top_txt}"
     c4_bot_txt = f"买：{zones['buy_timing']} ｜ 卖：{zones['sell_timing']}"
@@ -2663,9 +2660,9 @@ def analyze_stock_v98(
     elif pool == "DRAGON":
         v98_tag = f"龙头[{hit_word}]｜{hit_cnt}图·{ln}灯"
     elif pool == "SLOW_BULL":
-        v98_tag = f"慢牛[R²={s['r2_20'][i]:.2f}]｜回撤{s['max_dd_20'][i]:.1f}%"
+        v98_tag = f"{hit_word or '稳健慢牛'}[R²={s['r2_20'][i]:.2f}]｜回撤{s['max_dd_20'][i]:.1f}%"
     elif pool == "T_SWING":
-        v98_tag = f"做T[振{s['med_amp10'][i]:.1f}%]｜折返{s['reversion10'][i]*100:.0f}%"
+        v98_tag = f"T+1做T[箱位{s['box_pos20'][i]:.0f}%]｜振{s['med_amp10'][i]:.1f}%"
     elif pool == "KW_START":
         v98_tag = f"{hit_cnt}图[{hit_word}]｜{ln}灯(豁免)"
     elif pool == "KW_RES":
@@ -2719,6 +2716,9 @@ def analyze_stock_v98(
         "scr": clean_num(s["scr"][i], 1),
         "bot_support": clean_num(bs_i, 1),
         "rr": clean_num(s["rr"][i], 2),
+        "hard_res": zones.get("hard_res"),
+        "res_is_hard": bool(zones.get("res_is_hard", False)),
+        "hard_dist_pct": zones.get("hard_dist_pct"),
         "alpha_id": clean_num(s["alpha_id"][i], 2),
         "down_res": clean_num(s["down_res15"][i], 2),
         "beta20": clean_num(s["beta20"][i], 2),
@@ -2791,7 +2791,7 @@ def run_full_screener(
     mv_max=None,
     engine_flags=None,
 ):
-    """V11.0 四核独立并行全市场扫描（低位龙头 / 关键词共振 / 初段慢牛 / 黄金做T，全员先过分再入池）"""
+    """V11.1 四核独立并行全市场扫描（低位龙头 / 关键词共振 / 稳健慢牛 / T+1隔日做T，全员先过分再入池）"""
     if mv_min is None:
         mv_min = to_float(os.environ.get("MV_MIN"), 15.0)
     if mv_max is None:
@@ -2847,7 +2847,6 @@ def run_full_screener(
         if pct_v < -4.5:
             continue
         is_zt_now = q["zt_price"] > 0 and q["close"] >= q["zt_price"] - 1e-4 and abs(q["close"] - q["high"]) < 1e-4
-        # 炸板未封直接过滤；若关闭龙头引擎则跳过涨停板
         if q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and not is_zt_now:
             continue
         if (not use_dragon) and (is_zt_now or pct_v >= 8.8):
@@ -2864,7 +2863,7 @@ def run_full_screener(
 
     phase_tag = get_time_phase(is_live_intraday, from_open)
     print(
-        f"V11.0四核引擎[{phase_tag}]扫主板({mv_min:.0f}-{mv_max:.0f}亿) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%/跌停{market_breadth['dt_cnt']}) | 有效:{len(quotes)} | 精算:{len(candidates)}",
+        f"V11.1四核引擎[{phase_tag}]扫主板({mv_min:.0f}-{mv_max:.0f}亿) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%/跌停{market_breadth['dt_cnt']}) | 有效:{len(quotes)} | 精算:{len(candidates)}",
         flush=True,
     )
     active_list, di_list = [], []
@@ -2927,7 +2926,6 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
 
     lw_score = 0.0
     if pool_type == "SLOW_BULL":
-        # 慢牛不苛求爆买：温和暗盘流入 >= 0.8% 即高分，严打慢拉暗出
         if mp > 0 and ap < 0:
             lw_score = -25.0
         elif mp <= 0 and ap <= 0:
@@ -2942,7 +2940,6 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
             else:
                 lw_score = -8.0
     elif pool_type == "T_SWING":
-        # 做T箱体：无明拉暗砸/无大额双线出逃即及格，箱底暗吸或双入拿满分
         if mp > 0 and ap < 0:
             lw_score = -22.0
         elif mp <= 0 and ap <= 0:
@@ -2955,7 +2952,6 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
             else:
                 lw_score = 5.0
     elif pool_type == "DRAGON":
-        # 龙头强板：最严格，必须真金双入或强暗盘承接
         if mp > 0 and ap < 0:
             lw_score = -25.0
         elif mp > 0 and ap > 0:
@@ -2968,7 +2964,6 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
         else:
             lw_score = -20.0
     else:
-        # 关键词共振（原标准）
         if mp > 0 and ap > 0:
             if has_amt and tot_pct < 1.2:
                 lw_score = min(tot_pct * 4.0, 5.0)
@@ -2991,7 +2986,7 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
     return int(min(max(round(base + lw_score), 0), 100))
 
 
-# ==================== V11.0 五级漏斗终审裁决（四核独立老王标准 + 严格分低淘汰） ====================
+# ==================== V11.1 五级漏斗终审裁决（冰点逆势龙轻试 + T+1隔日超短纪律 + 分低淘汰） ====================
 
 def combine_v98_and_laowang(
     pool_type,
@@ -3062,13 +3057,11 @@ def combine_v98_and_laowang(
 
     r_scale = max(min(float(vol_ratio or 1.0), 1.0), 0.25)
     min_res_wan = max(100.0, 250.0 * r_scale)
-    min_xi_wan = max(100.0, 250.0 * r_scale)
     has_amt = (raw_amt_wan is not None and float(raw_amt_wan) > 0)
     amt = max(float(raw_amt_wan or 0.0), 1.0)
     ap_pct = (ap / amt * 100.0) if has_amt else 0.0
     tot_pct = (tot / amt * 100.0) if has_amt else 0.0
 
-    # 分引擎老王门槛：慢牛/做T用 0.8% 温和护盘线，关键词/龙头用 1.2% 严格点火线
     pct_gate = 0.8 if pool_type in ("SLOW_BULL", "T_SWING") else 1.2
     wan_gate = min_res_wan * (0.65 if pool_type in ("SLOW_BULL", "T_SWING") else 1.0)
 
@@ -3089,7 +3082,7 @@ def combine_v98_and_laowang(
 
     valid_pools = ("DRAGON", "KW_RES", "KW_START", "KW_SEED", "SLOW_BULL", "T_SWING")
     if pool_type not in valid_pools:
-        tip = blocked_reason if blocked_reason else "未通过V11.0四核独立入池门槛"
+        tip = blocked_reason if blocked_reason else "未通过V11.1四核独立入池门槛"
         if keep_protected:
             if lw_res or lw_xi:
                 lw_txt = "老王真明暗双入" if lw_res else "老王真明砸暗吸"
@@ -3099,10 +3092,9 @@ def combine_v98_and_laowang(
             return f"{keep_pfx}·区间体检", f"持仓/自选不自动踢｜{tip}", True, 0
         return "❌ 踢出·未过验证", f"{tip}，不进入实操池", False, 0
 
-    breadth_freeze = bool((market_breadth or {}).get("is_freeze", False))
-    breadth_note = f"｜🥶主板冰点(涨{(market_breadth or {}).get('up_ratio', 0):.0f}%)仓位减半" if breadth_freeze else ""
-    if breadth_freeze and pool_type == "DRAGON":
-        return _reject("冰点禁开龙", "冰点慎做龙", f"全主板冰点(上涨仅{(market_breadth or {}).get('up_ratio', 0):.0f}%)，严禁打板/追龙头")
+    mb_obj = market_breadth or {}
+    breadth_freeze = bool(mb_obj.get("is_freeze", False))
+    breadth_note = f"｜🥶主板冰点(涨{mb_obj.get('up_ratio', 0):.0f}%·跌停{mb_obj.get('dt_cnt', 0)}家)轻仓" if breadth_freeze else ""
     if pool_type == "DRAGON" and is_quasi_dragon and time_phase == "AFTER_HOURS":
         return _reject("准龙未封失效", "未封板失效", "收盘未能封死涨停，盘中准龙信号自动失效")
 
@@ -3141,10 +3133,18 @@ def combine_v98_and_laowang(
             p_out = max(5, int((p_out * 0.5) // 5) * 5)
         return p_out
 
-    # 1. 低位龙头（DRAGON）
+    # 1. 低位龙头（DRAGON · 冰点允许3图/6灯+明暗双入的逆势真龙轻试5-10%）
     if pool_type == "DRAGON":
         if is_quasi_dragon and (not vwap_hold):
             return _reject("准龙破均", "冲板破均价", "盘中跌破分时均价，冲板失败立刻放弃")
+        if breadth_freeze:
+            if lw_res and (hit_cnt >= 3 or lights >= 6):
+                gate = _check_score_gate()
+                if gate is not None:
+                    return gate
+                p = 5 if (is_quasi_dragon or time_phase == "INTRADAY") else 10
+                return f"🚀 冰点逆势龙·轻试({p}%)", f"主板冰点唯一活口！{hit_cnt}图强龙({lights}灯) + 老王明暗双入(占{tot_pct:.1f}%){score_tag}｜严限轻仓博次日溢价{loss_warn}{lw_warn_note}", True, p
+            return _reject("冰点弱龙淘汰", "冰点慎做弱龙", "主板冰点只认「3图/6灯+老王明暗双入」逆势真龙，防诱多核按")
         if lw_res or (lw_xi and not is_quasi_dragon):
             gate = _check_score_gate()
             if gate is not None:
@@ -3162,18 +3162,18 @@ def combine_v98_and_laowang(
             return _reject("龙资偏弱", "龙头合资不足", f"资金未过龙头严选门槛(明{mp:+.0f}/暗{ap:+.0f}万)")
         return _reject("龙资净出", "龙头分歧", "拉板但老王双线净出，淘汰")
 
-    # 2. 黄金做 T（T_SWING）
+    # 2. T+1 隔日做 T（T_SWING）
     if pool_type == "T_SWING":
         if lw_trap:
             return _reject("做T诱多", "做T防派发", "箱体拉高但老王明拉暗砸，防破箱底")
         if (not lw_res) and (not lw_xi) and has_amt and tot < 0 and abs(tot_pct) >= 1.5:
-            return _reject("做T出逃", "做T资金出逃", f"老王大额净流出({tot_pct:.1f}%)，禁止做T防越T越套")
+            return _reject("做T出逃", "做T资金出逃", f"老王大额净流出({tot_pct:.1f}%)，禁做T防次日闷杀")
         gate = _check_score_gate()
         if gate is not None:
             return gate
         mode = "明暗双入" if lw_res else ("暗盘承接" if lw_xi else "箱体换手平稳")
         p = _cap_pos(15)
-        return f"🔄 黄金做T·可滚T({p}%)", f"活跃折返箱体 + 老王{mode}{score_tag}｜箱底建仓·盘中正反T{breadth_note}{lw_warn_note}", True, p
+        return f"🔄 T+1低吸可买({p}%)", f"箱底高弹性企稳 + 老王{mode}{score_tag}｜今日绿区低吸·明日早盘冲高落袋{breadth_note}{lw_warn_note}", True, p
 
     # 3. 圆弧大底（KW_SEED）
     if pool_type == "KW_SEED":
@@ -3184,14 +3184,14 @@ def combine_v98_and_laowang(
             mode = "明暗双入" if lw_res else "真明砸暗吸"
             p = _cap_pos(10)
             pfx = "🟡 盘中潜伏" if time_phase == "INTRADAY" else "🟡 贴地潜伏"
-            return f"{pfx}·{tag}({p}%)", f"{hit_cnt}图[{tag}] + 老王{mode}(暗占{ap_pct:.1f}%){score_tag}，轻仓埋伏等启动{loss_warn}{breadth_note}{lw_warn_note}", True, p
+            return f"{pfx}·{tag}({p}%)", f"{hit_cnt}图[{tag}] + 老王{mode}(暗占{ap_pct:.1f}%){score_tag}，绿区轻仓埋伏等启动{loss_warn}{breadth_note}{lw_warn_note}", True, p
         if lw_trap:
             return _reject("假底诱多", "底防诱多", "老王明拉暗砸，防二次探底")
         if lw_weak_noise:
             return _reject("假暗吸/量小", "底资不足", f"未过双卡门槛(明{mp:+.0f}/暗{ap:+.0f}万)")
         return _reject("底无真资", "底待资金", "老王双线净出无吸筹，严防接飞刀")
 
-    # 4. 初段慢牛（SLOW_BULL，允许健康缩量踩均价，但严禁明拉暗砸或大跌破位）
+    # 4. 稳健慢牛（SLOW_BULL：初段 + 中段双轨）
     if pool_type == "SLOW_BULL":
         if lw_trap:
             return _reject("慢拉暗出", "慢牛防派发", "走势看似慢牛但老王明拉暗砸，谨防温水煮青蛙")
@@ -3201,7 +3201,7 @@ def combine_v98_and_laowang(
                 return gate
             mode = "明暗双入" if lw_res else "温和暗盘护盘"
             p = _cap_pos(min(max(pos_pct, 15), 20))
-            return f"📈 初段慢牛·贴线吸({p}%)", f"低回撤流畅慢牛 + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%){score_tag}｜贴5线低吸不追高{breadth_note}{lw_warn_note}", True, p
+            return f"📈 {tag}·贴线吸({p}%)", f"低回撤流畅慢牛 + 老王{mode}(占{max(tot_pct, ap_pct):.1f}%){score_tag}｜贴5/10线低吸博次日反弹{breadth_note}{lw_warn_note}", True, p
         if lw_weak_noise:
             return _reject("慢牛资弱", "慢牛量弱", f"温和流入占比不足0.8%(明{mp:+.0f}/暗{ap:+.0f}万)")
         return _reject("慢牛净出", "慢牛背离", "老王双线净出，淘汰")
