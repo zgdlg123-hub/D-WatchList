@@ -1,19 +1,118 @@
 [
   {
-    "code": "600968",
-    "name": "海油发展",
-    "group": "V11共振",
+    "code": "001318",
+    "name": "阳光乳业",
+    "group": "V11低位龙头",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "3图[突]｜6灯",
+    "v98_tag": "龙头[逆势龙]｜3图·6灯",
+    "def_price": 12.47,
+    "res_price": 13.67
+  },
+  {
+    "code": "605003",
+    "name": "众望布艺",
+    "group": "V11低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "龙头[逆势龙]｜3图·5灯",
+    "def_price": 21.24,
+    "res_price": 23.27
+  },
+  {
+    "code": "605033",
+    "name": "美邦股份",
+    "group": "V11低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "龙头[逆势龙]｜3图·5灯",
+    "def_price": 15.96,
+    "res_price": 17.49
+  },
+  {
+    "code": "000525",
+    "name": "红太阳",
+    "group": "V11低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "龙头[逆势龙]｜3图·6灯",
+    "def_price": 4.45,
+    "res_price": 4.87
+  },
+  {
+    "code": "000518",
+    "name": "四环生物",
+    "group": "V11低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "龙头[逆势龙]｜3图·5灯",
+    "def_price": 2.89,
+    "res_price": 3.17
+  },
+  {
+    "code": "600189",
+    "name": "泉阳泉",
+    "group": "V11强势反包",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "T+1反包[涨停回踩]｜振4.9%",
+    "def_price": 8.55,
+    "res_price": 9.39
+  },
+  {
+    "code": "002727",
+    "name": "一心堂",
+    "group": "V11强势反包",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "T+1反包[强阳反包]｜振4.0%",
+    "def_price": 13.02,
+    "res_price": 13.97
+  },
+  {
+    "code": "000400",
+    "name": "许继电气",
+    "group": "V11慢牛波段",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "中段稳牛[3-5日]｜R²=0.66",
+    "def_price": 25.77,
+    "res_price": 27.61
+  },
+  {
+    "code": "600882",
+    "name": "妙可蓝多",
+    "group": "V11圆弧大底",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "2图[底]｜3-5日潜伏",
+    "def_price": 17.96,
+    "res_price": 19.18
+  },
+  {
+    "code": "600968",
+    "name": "海油发展",
+    "group": "V11右侧共振",
+    "source": "auto",
+    "added_date": "2026-12-01",
+    "hit_times": 1,
+    "v98_tag": "3图[突]｜6灯(主力)",
     "def_price": 4.19,
     "res_price": 4.48
   },
   {
     "code": "000885",
     "name": "城发环境",
-    "group": "V11底启",
+    "group": "V11底启破翻",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
@@ -35,13 +134,13 @@
   {
     "code": "002452",
     "name": "长高电气",
-    "group": "V11稳健慢牛",
+    "group": "V11慢牛波段",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "初段慢牛[R²=0.82]｜回撤5.5%",
+    "v98_tag": "初段慢牛[3-5日]｜R²=0.82",
     "def_price": 10.69,
-    "res_price": 11.79
+    "res_price": 11.81
   },
   {
     "code": "002293",
@@ -68,7 +167,7 @@
   {
     "code": "603816",
     "name": "顾家家居",
-    "group": "V11底启",
+    "group": "V11底启破翻",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
@@ -79,7 +178,7 @@
   {
     "code": "601001",
     "name": "晋控煤业",
-    "group": "V11底启",
+    "group": "V11底启破翻",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
@@ -90,7 +189,7 @@
   {
     "code": "600761",
     "name": "安徽合力",
-    "group": "V11底启",
+    "group": "V11底启破翻",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
@@ -101,18 +200,18 @@
   {
     "code": "000581",
     "name": "威孚高科",
-    "group": "V11底启",
+    "group": "V11底启破翻",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "3图[破底翻]｜5灯(豁免)",
     "def_price": 16.29,
-    "res_price": 17.64
+    "res_price": 17.66
   },
   {
     "code": "600101",
     "name": "明星电力",
-    "group": "V11底启",
+    "group": "V11底启破翻",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
@@ -134,13 +233,13 @@
   {
     "code": "001221",
     "name": "悍高集团",
-    "group": "V11底启",
+    "group": "V11底启破翻",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
     "v98_tag": "3图[破底翻]｜6灯(豁免)",
     "def_price": 29.93,
-    "res_price": 35.45
+    "res_price": 35.04
   },
   {
     "code": "600820",
@@ -167,33 +266,33 @@
   {
     "code": "603036",
     "name": "如通股份",
-    "group": "V11圆弧底",
+    "group": "V11圆弧大底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "2图[圆弧底]｜6灯(潜伏)",
+    "v98_tag": "2图[圆弧底]｜3-5日潜伏",
     "def_price": 13.06,
     "res_price": 15.44
   },
   {
     "code": "600033",
     "name": "福建高速",
-    "group": "V11圆弧底",
+    "group": "V11圆弧大底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "2图[底]｜3灯(潜伏)",
+    "v98_tag": "2图[底]｜3-5日潜伏",
     "def_price": 3.48,
     "res_price": 3.69
   },
   {
     "code": "600008",
     "name": "首创环保",
-    "group": "V11圆弧底",
+    "group": "V11圆弧大底",
     "source": "auto",
     "added_date": "2026-12-01",
     "hit_times": 1,
-    "v98_tag": "2图[底]｜5灯(潜伏)",
+    "v98_tag": "2图[底]｜3-5日潜伏",
     "def_price": 2.7,
     "res_price": 2.85
   },
