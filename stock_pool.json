@@ -1,23 +1,5 @@
 [
   {
-    "code": "000555",
-    "name": "神州信息",
-    "group": "V15.6底→启",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜3图·5灯·评71",
-    "def_price": 9.26,
-    "res_price": 10.23,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-02",
-    "signal_close": 9.75,
-    "signal_score": 55,
-    "signal_stop": 9.26,
-    "signal_word": "底→启",
-    "signal_reason": "主图+资金+雷达"
-  },
-  {
     "code": "002452",
     "name": "长高电气",
     "group": "V15.6提纯共振",
@@ -109,7 +91,7 @@
     "added_date": "2026-12-02",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.16点火",
-    "def_price": 13.0,
+    "def_price": 13,
     "res_price": 14.12
   },
   {
