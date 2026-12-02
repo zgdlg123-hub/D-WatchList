@@ -1,9 +1,9 @@
 {
-  "update_time": "12-02 09:19",
+  "update_time": "12-02 09:23",
   "trade_date": "2026-12-01",
   "tech_date": "2026-12-01",
-  "tech_ts": "2026-12-02 09:19:23",
-  "scan_ts": "2026-12-02 09:19:30",
+  "tech_ts": "2026-12-02 09:23:51",
+  "scan_ts": "2026-12-02 09:24:00",
   "lw_date": "2026-12-01",
   "lw_hub": null,
   "time_phase": "AFTER_HOURS",
@@ -21,7 +21,7 @@
     "is_freeze": false,
     "is_diverge": false,
     "label": "暖盘",
-    "ts": "2026-12-02 09:19:30"
+    "ts": "2026-12-02 09:24:00"
   },
   "rows": []
 }
