@@ -1,0 +1,27 @@
+{
+  "update_time": "12-02 09:19",
+  "trade_date": "2026-12-01",
+  "tech_date": "2026-12-01",
+  "tech_ts": "2026-12-02 09:19:23",
+  "scan_ts": "2026-12-02 09:19:30",
+  "lw_date": "2026-12-01",
+  "lw_hub": null,
+  "time_phase": "AFTER_HOURS",
+  "vol_ratio": 1.0,
+  "sh_close": "3653.22",
+  "sh_pct": "-0.58",
+  "market_breadth": {
+    "total": 0,
+    "up_cnt": 0,
+    "down_cnt": 0,
+    "flat_cnt": 0,
+    "up_ratio": 50.0,
+    "zt_cnt": 0,
+    "dt_cnt": 0,
+    "is_freeze": false,
+    "is_diverge": false,
+    "label": "暖盘",
+    "ts": "2026-12-02 09:19:30"
+  },
+  "rows": []
+}
