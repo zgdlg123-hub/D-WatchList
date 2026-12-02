@@ -674,7 +674,23 @@ def build_index_map(sh_quote, days=280):
     return idx_map, last_info
 
 
-# ==================== V14.2 精简底层特征序列（零废弃条件·零反向赔率误杀） ====================
+
+def calc_dynamic_liq_floor(float_mv):
+    """动态流动性门槛：按流通市值缩放，释放20~50亿小盘真龙，严控中盘僵尸股"""
+    mv = float(float_mv or 50.0)
+    return max(50000000.0, min(150000000.0, mv * 1e8 * 0.015))
+
+
+def calc_dynamic_turn_cap(float_mv):
+    """动态首板/进攻换手上限：小盘容忍充分换手，中大盘防派发"""
+    mv = float(float_mv or 50.0)
+    if mv <= 80.0:
+        return 20.0
+    if mv <= 200.0:
+        return 17.0
+    return 14.0
+
+# ==================== V15.0 全关键词恢复 + 动态自适应特征序列（零未来函数） ====================
 def compute_v10_series(
     df,
     idx_map,
@@ -841,6 +857,9 @@ def compute_v10_series(
     vol_rate = atr14 / np.maximum(C, 0.01) * 100.0
     dev5 = (C - ma5) / np.maximum(np.nan_to_num(atr14, nan=0.01), 0.01)
     upper_shd = (H - np.maximum(O, C)) / amp_diff
+    lower_shd = (np.minimum(O, C) - L) / amp_diff
+    atr_pct = np.nan_to_num(vol_rate, nan=3.0)
+    cross_prev_h = C > np.nan_to_num(ref(H, 1), nan=999999.0)
     weak_bar = (C < O) | (upper_shd >= 0.35) | (~vwap_hold) | (pct < 3.0)
 
     llv60 = llv(L, 60)
@@ -861,6 +880,7 @@ def compute_v10_series(
     box_amp10 = (h10 - llv(L, 10)) / llv10_safe * 100.0
     box_amp20 = (h20 - l20) / np.maximum(np.nan_to_num(l20, nan=0.001), 0.001) * 100.0
     box_pos20 = np.clip(np.nan_to_num((C - l20) / np.maximum(h20 - l20, 0.001) * 100.0, nan=50.0), 0.0, 100.0)
+    box_amp20_q35 = pd.Series(box_amp20, dtype=float).rolling(120, min_periods=30).quantile(0.35).to_numpy()
 
     vcr = np.nan_to_num(atr5 / np.maximum(np.nan_to_num(atr20, nan=0.01), 0.01), nan=1.0)
     bb_w = 2.0 * rstd(C, 20)
@@ -1056,6 +1076,19 @@ def compute_v10_series(
     m_tui = tdx_filter(tui_raw, 4) & (~(m_tu | m_gong))
     m_xi = tdx_filter(xi_raw, 3) & (~(m_tu | m_gong | m_tui))
     m_right = m_tu | m_gong | m_tui | m_xi
+    di_raw = (
+        normal_mb & (C >= 2.2) & (~zt) & (winner <= 25.0) & (pos_250 <= 45.0)
+        & (C <= ma60 * 0.99) & ((C <= dn_rail * 1.03) | (dev5 <= -1.1) | (box_pos20 <= 22.0))
+        & (pct >= -4.8) & ((C >= O) | (lower_shd >= 0.28) | (vr5 <= 0.95))
+    )
+    m_di = tdx_filter(di_raw, 5)
+    has_bot_env = (pos_250 <= 52.0) & (gain60 < 35.0) & ((ref(winner, 1) <= 45.0) | (count_cond(m_di, 12) >= 1) | (C < ma60 * 1.05))
+    qi_raw = (
+        normal_mb & (~brk) & (~nuke) & (~mine_all) & (~bleed) & has_bot_env
+        & (C > O) & (C > ref_c1) & vwap_hold & (pct >= 1.8) & (pct <= 9.5)
+        & (vr5 >= 1.15) & (upper_shd < 0.38) & ((C >= ma5) | (C >= ma10) | cross_prev_h)
+    )
+    m_qi = tdx_filter(qi_raw, 4) & (~m_tu) & (~m_gong)
     m_luo = tdx_filter(
         normal_mb & (~zt) & (~m_right) & (
             ((winner >= 90.0) & (touch_fail | (weak_bar & ((turn >= 18.0) | ((turn >= 12.0) & ((upper_shd >= 0.38) | (C < vwap))) | rel_t_boom))))
@@ -1101,6 +1134,18 @@ def compute_v10_series(
     zj_tui = tdx_filter(zj_tui_raw, 4) & (~(zj_tu | zj_gong))
     zj_xi = tdx_filter(zj_xi_raw, 3) & (~(zj_tu | zj_gong | zj_tui))
     zj_right = zj_tu | zj_gong | zj_tui | zj_xi
+    zj_di_raw = (
+        normal_mb & (~auction_arr) & (winner <= 28.0) & (pos_250 <= 48.0)
+        & (zj_flow < 0.0) & ((zj_flow > ref(zj_flow, 1)) | (net_flow >= -0.05) | (vr20 <= 0.85))
+        & (pct >= -4.8)
+    )
+    zj_di = tdx_filter(zj_di_raw, 5)
+    zj_qi_raw = (
+        normal_mb & (~auction_arr) & (~touch_fail) & (gain60 < 40.0) & (pos_250 <= 55.0)
+        & (zj_flow > ref(zj_flow, 1)) & ((zj_flow > zj_ma) | cross(zj_flow, zj_ma) | (zj_flow >= 0.0))
+        & (net_flow >= 0.15) & ((C > O) | zt) & vwap_hold & (vr5 >= 1.15) & (~zj_tu) & (~zj_gong)
+    )
+    zj_qi = tdx_filter(zj_qi_raw, 4)
 
     zj_buyju = barslast(zj_tu | zj_gong)
     zj_top_div15 = (hhv(H, 3) >= hhv(H, 15) * 0.99) & (hhv(zj_flow, 15) >= 18.0) & (zj_flow < hhv(zj_flow, 15) * 0.65)
@@ -1188,6 +1233,20 @@ def compute_v10_series(
     rs_tui = tdx_filter(tui_pass, 4) & (~(rs_tu | rs_gong))
     rs_xi = tdx_filter(xi_pass, 3) & (~(rs_tu | rs_gong | rs_tui))
     rs_right = rs_tu | rs_gong | rs_tui | rs_xi
+    rs_di_raw = (
+        normal_mb & peer_valid & (winner <= 28.0) & (pos_250 <= 48.0)
+        & (rs_peer < 0.0) & ((rs_peer > ref(rs_peer, 1)) | (alpha_id >= 0.3)) & (pct >= -4.5)
+    )
+    rs_di = tdx_filter(rs_di_raw, 5)
+    rs_di_qi_raw = (
+        radar_clean & (gain60 < 40.0) & (pos_250 <= 55.0)
+        & ((ref(winner, 1) <= 48.0) | (count_cond(rs_di, 12) >= 1))
+        & (alpha_id >= 1.0) & (rs_peer > ref(rs_peer, 1)) & (C > O) & vwap_hold
+        & (pct >= 1.8) & (vr5 >= 1.15) & (~rs_tu) & (~rs_gong)
+    )
+    rs_di_qi = tdx_filter(rs_di_qi_raw, 4)
+    di_res_cnt = m_di.astype(int) + zj_di.astype(int) + rs_di.astype(int)
+    qi_res_cnt = m_qi.astype(int) + zj_qi.astype(int) + rs_di_qi.astype(int)
 
     rs_che_raw = reduce | rs_weak
     r_po = tdx_filter(brk, 2)
@@ -1240,6 +1299,9 @@ def compute_v10_series(
         "rs_tu": rs_tu, "rs_gong": rs_gong, "rs_tui": rs_tui, "rs_xi": rs_xi, "rs_right": rs_right,
         "rs_che_raw": rs_che_raw,
         "r_po": r_po, "r_zha": r_zha, "r_lei": r_lei, "r_luo": r_luo, "r_yin": r_yin, "r_ya": r_ya, "r_che": r_che,
+        "lower_shd": lower_shd, "atr_pct": atr_pct, "cross_prev_h": cross_prev_h, "vr20": vr20, "box_amp20_q35": box_amp20_q35,
+        "m_di": m_di, "m_qi": m_qi, "zj_di": zj_di, "zj_qi": zj_qi, "rs_di": rs_di, "rs_di_qi": rs_di_qi,
+        "di_res_cnt": di_res_cnt, "qi_res_cnt": qi_res_cnt,
     }
 
 
@@ -1321,7 +1383,7 @@ def _has_common_fatal_risk(s, i):
 
 
 # ==================== 二梯队引擎 1：低位龙头强板（DRAGON · 须配老王终审） ====================
-def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=None):
+def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=None, mv=60.0):
     if _has_common_fatal_risk(s, i) or s["big_press"][i] or s["sys_crash"][i] or s["stag3"][i]:
         return {"passed": False, "score": 0, "reason": "触发排雷或大顶压制"}
     mb = market_breadth or {}
@@ -1335,16 +1397,19 @@ def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=Non
     turn_v = _sf(s["turn"][i], 0.0)
     pct_v = _sf(s["pct"][i], 0.0)
     aid = _sf(s["alpha_id"][i], 0.0)
+    turn_cap = calc_dynamic_turn_cap(mv)
     is_live_bar = bool(s.get("is_live_intraday", False)) and (i == s["n"] - 1)
     from_open = int(s.get("from_open", 240)) if is_live_bar else 240
 
     m_bo_ok = bool(
-        s["m_tu"][i] or s["m_gong"][i]
+        s["m_tu"][i] or s["m_gong"][i] or s["m_qi"][i]
         or (s["box_coil"][i] and (not np.isnan(s["ref_h10"][i])) and (s["C"][i] > s["ref_h10"][i]) and s["l1"][i])
         or (s["l1"][i] and s["l2"][i] and (not np.isnan(s["ref_h20"][i])) and (s["C"][i] > s["ref_h20"][i])
             and (_sf(s["vr5"][i]) >= 1.20) and (s["H"][i] < s["up_rail"][i] * 1.02))
+        or (g60 < 28.0 and zt_c5 <= 1 and s["l2"][i] and (not np.isnan(s["ref_h10"][i])) and (s["C"][i] > s["ref_h10"][i])
+            and (_sf(s["vr5"][i]) >= 1.20))
     )
-    is_sealed = bool(s["zt"][i] and g60 < 35.0 and zt_c5 <= 2 and (2.5 <= r_turn <= 13.5))
+    is_sealed = bool(s["zt"][i] and g60 < 35.0 and zt_c5 <= 2 and (2.0 <= r_turn <= turn_cap))
     is_quasi = bool(
         (not s["zt"][i]) and is_live_bar and (30 <= from_open < 240)
         and (7.5 <= pct_v <= 9.6) and g60 < 35.0 and zt_c5 <= 1
@@ -1359,9 +1424,9 @@ def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=Non
     cs = []
     if m_bo_ok:
         cs.append("主图共振")
-    if s["zj_good_zt"][i] or s["zj_tu"][i] or s["zj_gong"][i] or (is_quasi and _sf(s["zj_flow"][i]) >= 5.0 and s["zj_flow"][i] > s["zj_ma"][i]):
+    if s["zj_good_zt"][i] or s["zj_tu"][i] or s["zj_gong"][i] or s["zj_qi"][i] or (is_quasi and _sf(s["zj_flow"][i]) >= 5.0 and s["zj_flow"][i] > s["zj_ma"][i]):
         cs.append("资金强板")
-    if s["good_zt"][i] or s["rs_tu"][i] or s["rs_gong"][i] or (is_quasi and _sf(s["rs_peer"][i]) > 0.0 and aid >= 3.0):
+    if s["good_zt"][i] or s["rs_tu"][i] or s["rs_gong"][i] or s["rs_di_qi"][i] or (is_quasi and _sf(s["rs_peer"][i]) > 0.0 and aid >= 3.0):
         cs.append("雷达领涨")
     if len(cs) < 2:
         return {"passed": False, "score": 0, "reason": "龙头共振不足2图"}
@@ -1388,7 +1453,7 @@ def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=Non
     elif not is_loss:
         sc += 1.0
     if is_loss:
-        sc -= 10.0
+        sc -= 3.0
     score = int(min(max(round(sc), 0), 65))
     min_req = POOL_MIN_TECH_SCORE["DRAGON"]
     if score < min_req:
@@ -1796,6 +1861,8 @@ def analyze_stock_v98(
             (s["m_gong"][k], "攻", "#ff3b30", "low"),
             (s["m_tui"][k], "推", "#00e5ff", "low"),
             (s["m_xi"][k], "吸", "#ffd60a", "low"),
+            (s["m_qi"][k], "启", "#c084fc", "low"),
+            (s["m_di"][k], "底", "#facc15" if s["di_res_cnt"][k] >= 2 else "#94a3b8", "low"),
             (s["m_luo"][k], "落", "#ff4dff", "high"),
             (s["m_po"][k], "破", "#00b34d", "high"),
         ]:
@@ -1811,6 +1878,8 @@ def analyze_stock_v98(
             (s["zj_gong"][k], "攻", "#ff3b30", 1),
             (s["zj_tui"][k], "推", "#00e5ff", 1),
             (s["zj_xi"][k], "吸", "#ffd60a", 1),
+            (s["zj_qi"][k], "启", "#c084fc", 1),
+            (s["zj_di"][k], "底", "#facc15" if s["di_res_cnt"][k] >= 2 else "#94a3b8", -1),
             (s["zj_luo"][k], "落", "#ff4dff", 1),
             (s["zj_po"][k], "破", "#00d966", -1),
             (s["zj_che"][k], "撤", "#00aa44", -1),
@@ -1842,6 +1911,10 @@ def analyze_stock_v98(
             p_val, p_lbl, p_col = 4.2, "推", "#ffd60a"
         elif s["rs_xi"][k]:
             p_val, p_lbl, p_col = 3.5, "吸", "#00e5ff"
+        elif s["rs_di_qi"][k]:
+            p_val, p_lbl, p_col = 3.8, "底启", "#c084fc"
+        elif s["rs_di"][k]:
+            p_val, p_lbl, p_col = 2.6, "底", "#facc15" if s["di_res_cnt"][k] >= 2 else "#94a3b8"
         c4_pos_bars.append({"value": p_val, "lbl": p_lbl, "itemStyle": {"color": p_col}})
 
         n_val, n_lbl, n_col = 0, "", "#444"
