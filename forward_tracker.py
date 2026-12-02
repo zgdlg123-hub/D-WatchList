@@ -3,22 +3,17 @@ import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-
 import numpy as np
-
 import core_v98 as v98
 import v13_engines as v13
-
 DATA_FILE = "docs/data.json"
 FORWARD_POOL_FILE = "forward_pool.json"
 HTML_OUT = "docs/forward.html"
 FEE_PCT = float(os.environ.get("BT_FEE_PCT", "0.20") or 0.20)
 MAX_NEW_PER_DAY = int(os.environ.get("FWD_MAX_NEW", "25") or 25)
 ENABLE_FULL_SCAN = v98.env_flag("FWD_FULL_SCAN", True)
-
 POS_ANN_RE = re.compile(r"预增|扭亏|大幅增长|中标|重大合同|回购|增持|战略合作")
 NEG_ANN_RE = re.compile(r"减持|立案|警示|预亏|问询|解禁|质押|退市|违约|处罚|违规|冻结|诉讼|亏损")
-
 SECTOR_ALIAS_GROUPS = [
     ("房地产", "房地产开发", "房地产服务"),
     ("白酒", "酿酒行业", "酿酒"),
@@ -39,8 +34,6 @@ SECTOR_ALIAS_GROUPS = [
     ("油气开采", "石油行业", "石油石化", "燃气"),
     ("军工", "航天航空", "国防军工", "船舶制造"),
 ]
-
-
 def load_json(path, default):
     if not os.path.exists(path):
         return default
@@ -49,16 +42,12 @@ def load_json(path, default):
             return json.load(f)
     except Exception:
         return default
-
-
 def save_json(path, obj):
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
-
-
 def parse_lw_to_wan(val):
     if val is None:
         return None
@@ -70,8 +59,6 @@ def parse_lw_to_wan(val):
         return None
     num = float(m.group(0))
     return num * 10000.0 if "亿" in s else num
-
-
 def classify_lw_tag(mp_val, ap_val):
     mp = parse_lw_to_wan(mp_val)
     ap = parse_lw_to_wan(ap_val)
@@ -86,12 +73,8 @@ def classify_lw_tag(mp_val, ap_val):
     if m > 0 and a < 0:
         return "明拉暗砸(诱多)"
     return "双线净流出"
-
-
 def _clean_sec(s):
     return re.sub(r"[ⅠⅡ\s]", "", str(s or "")).replace("行业", "").strip()
-
-
 def match_sector(ind_name, sec_name):
     a, b = _clean_sec(ind_name), _clean_sec(sec_name)
     if len(a) < 2 or len(b) < 2:
@@ -104,8 +87,6 @@ def match_sector(ind_name, sec_name):
         if ha and hb:
             return True
     return False
-
-
 def fetch_em_ann_signal(code, trade_date):
     """免费扫描近15天东财公告（正面催化 +5分 / 负面雷 -12分，海外受限时静默降级）"""
     url = "https://np-anotice-stock.eastmoney.com/api/security/ann"
@@ -118,7 +99,6 @@ def fetch_em_ann_signal(code, trade_date):
         items = ((r.get("data") or {}).get("list")) or []
     except Exception:
         return {"type": "中性", "kw": "", "title": "", "delta": 0}
-
     neg_hit = None
     pos_hit = None
     for it in items:
@@ -140,14 +120,11 @@ def fetch_em_ann_signal(code, trade_date):
         m_pos = POS_ANN_RE.search(title)
         if m_pos and pos_hit is None:
             pos_hit = {"type": "🌟正面催化", "kw": m_pos.group(0), "title": title[:40], "delta": 5}
-
     if neg_hit:
         return neg_hit
     if pos_hit:
         return pos_hit
     return {"type": "中性", "kw": "", "title": "", "delta": 0}
-
-
 def score_tier_label(rec):
     if rec.get("lw_tag") == "待老王/纯技术":
         return "纯技术对照(未验老王)"
@@ -159,15 +136,11 @@ def score_tier_label(rec):
     if ts >= 70:
         return "A级 (70~79分)"
     return "B级 (<70分)"
-
-
 def calc_live_cum_avg(recs):
     vals = [float(r["cum_ret_now"]) for r in recs if r.get("cum_ret_now") is not None]
     if not vals:
         return 0.0
     return round(float(np.mean(vals)), 2)
-
-
 def build_group_row(recs):
     settled = [r for r in recs if r.get("status") == "settled_3d" and r.get("ret_rule_3d") is not None]
     m = v13.calc_3d_metrics(settled)
@@ -175,11 +148,9 @@ def build_group_row(recs):
     m["settled_cnt"] = len(settled)
     m["live_avg"] = calc_live_cum_avg(recs)
     return m
-
-
 def scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows_map):
     """
-    全主板扫描 V13.0 六大形态 + 老王主线反向捞低位补涨（SECTOR_CATCHUP）
+    全主板扫描 V15.6 王牌形态 + 老王主线反向捞低位补涨（SECTOR_CATCHUP）
     """
     top_secs = []
     if isinstance(lw_hub, dict) and isinstance(lw_hub.get("top"), list):
@@ -187,7 +158,6 @@ def scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows
             if isinstance(s, dict) and s.get("n"):
                 if float(s.get("f") or 0) >= 10.0 or int(s.get("zt") or 0) >= 3:
                     top_secs.append(str(s["n"]).strip())
-
     cands = []
     for q in quotes.values():
         nm = str(q.get("name", "")).upper()
@@ -196,7 +166,7 @@ def scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows
         if q["close"] < 2.5 or q["prev_close"] <= 0:
             continue
         mv = float(q.get("float_mv") or 0.0)
-        if mv < 15.0 or mv > 1500.0:
+        if mv < 15.0 or mv > 500.0:
             continue
         pct_v = (q["close"] - q["prev_close"]) / q["prev_close"] * 100.0
         if pct_v < -3.0:
@@ -208,10 +178,8 @@ def scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows
         if (not is_zt_now) and q["amount"] < min_amt:
             continue
         cands.append(q)
-
-    print(f"前向追踪扫描：主板初筛 {len(cands)} 只，启动 V13.0 六大形态并发精算...", flush=True)
+    print(f"前向追踪扫描：主板初筛 {len(cands)} 只，启动 V15.6 王牌形态并发精算...", flush=True)
     enrolled = []
-
     def _eval_one(q):
         df = v98.fetch_qq_kline(q["symbol"], days=160, qfq=True)
         if df.empty or len(df) < 65:
@@ -228,7 +196,6 @@ def scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows
                     df.iloc[-1, df.columns.get_loc(k)] = v
             elif qd > df["date"].iloc[-1]:
                 df = v98.pd.concat([df, v98.pd.DataFrame([live_row])], ignore_index=True)
-
         mv = float(q.get("float_mv") or 50.0)
         peer_name, peer_map = v98.get_peer_benchmark(mv, days=180)
         s = v98.compute_v10_series(
@@ -241,7 +208,6 @@ def scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows
             s, i, mv=mv, is_loss=bool(q.get("is_loss")), is_low_val=bool(q.get("is_low_val")),
             market_breadth=market_breadth,
         )
-
         # 附加轨道二专属：老王主线板块反向捞低位补涨苗子（SECTOR_CATCHUP）
         code = str(q["code"]).strip()
         row_ref = data_rows_map.get(code) or {}
@@ -267,7 +233,6 @@ def scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows
                     "next_open_entry": False,
                     "reason": f"命中老王前3主线【{hit_top_sec}】低位首启补涨",
                 })
-
         out = []
         for h in hits:
             if int(h.get("score", 0)) >= v13.FORWARD_MIN_TECH_SCORE or h["pool"] == "SECTOR_CATCHUP":
@@ -279,18 +244,14 @@ def scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows
                 h["real_industry"] = real_ind
                 out.append(h)
         return out
-
     with ThreadPoolExecutor(max_workers=8) as ex:
         futs = [ex.submit(_eval_one, q) for q in cands]
         for fut in as_completed(futs):
             res = fut.result()
             if res:
                 enrolled.extend(res)
-
     enrolled.sort(key=lambda x: x.get("score", 0), reverse=True)
     return enrolled[:MAX_NEW_PER_DAY]
-
-
 def update_records_performance(records, quotes, trade_date):
     """
     1) 对尚未结案(status != settled_3d)且入池日 < trade_date 的记录，拉近25日K线精准核算3日确定性
@@ -301,7 +262,6 @@ def update_records_performance(records, quotes, trade_date):
         for r in records
         if r.get("status") != "settled_3d" and str(r.get("date", "")) < trade_date
     })
-
     kline_map = {}
     if need_kline_codes:
         def _fetch_k(code):
@@ -317,23 +277,19 @@ def update_records_performance(records, quotes, trade_date):
                     float(row["low"]), float(row["close"]),
                 ))
             return code, rows
-
         with ThreadPoolExecutor(max_workers=8) as ex:
             for code, krows in ex.map(_fetch_k, need_kline_codes):
                 if krows:
                     kline_map[code] = krows
-
     for rec in records:
         code = str(rec["code"]).strip()
         sym = v98.code_to_symbol(code)
         q = quotes.get(sym)
-
         # 更新尚未结案的 3 日确定性轨迹
         if rec.get("status") != "settled_3d" and str(rec.get("date", "")) < trade_date:
             krows = kline_map.get(code) or []
             sig_date = str(rec["date"])
             after_bars = [b for b in krows if b[0] > sig_date]
-
             # 若为涨停隔日开盘接力型（next_open_entry=True），第一根开盘价作为真实买入价
             if rec.get("next_open_entry") and not rec.get("entry_locked"):
                 if after_bars:
@@ -346,12 +302,10 @@ def update_records_performance(records, quotes, trade_date):
                     after_bars = after_bars[1:]
             elif rec.get("next_open_entry") and rec.get("entry_locked"):
                 after_bars = after_bars[1:] if len(after_bars) >= 1 else []
-
             entry = float(rec.get("entry") or 0.0)
             stop_eff = float(rec.get("stop_line") or 0.0)
             sell_eff = float(rec.get("sell_target") or 0.0)
             rec["tracked_days"] = min(len(after_bars), 3)
-
             if entry > 0 and len(after_bars) >= 1:
                 rec["ret_t1"] = round((after_bars[0][4] / entry - 1.0) * 100.0 - FEE_PCT, 2)
             if entry > 0 and len(after_bars) >= 2:
@@ -363,7 +317,16 @@ def update_records_performance(records, quotes, trade_date):
                     rec.update(sim)
                     rec["status"] = "settled_3d"
                     rec["settled_date"] = after_bars[2][0]
-
+                # V15.6 同步结算实盘温和绿盘低吸(-1.5%, 开盘-3.0%~+1.0%) 方案A(卖6) 与 方案B(卖8)
+                sig_c_ref = float(rec.get("sig_close") or rec.get("entry") or 0.0)
+                if sig_c_ref > 0 and (not rec.get("next_open_entry")):
+                    dip_sim = v13.simulate_v156_dip_trade(sig_c_ref, bars_3d, fee_pct=FEE_PCT)
+                    if dip_sim:
+                        rec["v156_dip_filled"] = bool(dip_sim["filled"])
+                        rec["v156_dip_entry"] = dip_sim["entry"]
+                        rec["v156_ret_x6"] = dip_sim["ret_x6"]
+                        rec["v156_ret_x8"] = dip_sim["ret_x8"]
+                        rec["v156_dip_tag"] = dip_sim["tag"]
         # 永久记录全量刷新「入池至今最新盈亏」
         entry_px = float(rec.get("entry") or 0.0)
         if q and q.get("close", 0.0) > 0 and entry_px > 0:
@@ -371,14 +334,12 @@ def update_records_performance(records, quotes, trade_date):
             rec["latest_price"] = round(cur_px, 2)
             rec["latest_date"] = q.get("date") or trade_date
             rec["cum_ret_now"] = round((cur_px / entry_px - 1.0) * 100.0 - FEE_PCT, 2)
-
-
 HTML_FORWARD_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>V13.0 轨道二 · 永久高分前向追踪池（3日确定性 + 至今盈亏）</title>
+  <title>V15.6 永久高分前向追踪池（温和低吸-1.5% + 方案A/B实盘验真）（3日确定性 + 至今盈亏）</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
     body { margin: 0; background: #090d16; color: #e2e8f0; padding: 10px; }
@@ -424,7 +385,7 @@ HTML_FORWARD_TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📊 V13.0 永久前向追踪池 · 真行情验真成绩单</h1>
+        <h1>📊 V15.6 永久前向追踪池 · 温和低吸与双模卖法真行情成绩单</h1>
         <div class="meta" id="metaTxt">加载中...</div>
       </div>
       <div class="nav-btns">
@@ -432,13 +393,10 @@ HTML_FORWARD_TEMPLATE = r"""<!DOCTYPE html>
         <a class="nav-btn" href="./index.html">← 返回盯盘看板</a>
       </div>
     </div>
-
     <div class="note">
       📌 <b>专家定稿入池规则（永久留档·永不删除）</b>：每日收盘后自动收录<b>「总分≥70分」</b>及<b>「命中6大形态且技分≥54分 / 老王主线补涨」</b>标的，按 <b>≥85分 / 80~84分 / 70~79分 / 纯技术对照</b> 自动分档归因；满 3 个交易日自动定格<b>「3日内确定性」</b>官方成绩单，同时持续追踪<b>「入池至今累计盈亏」</b>！
     </div>
-
     <div class="kpis" id="kpiRow"></div>
-
     <div class="grid2">
       <div class="card">
         <h2>🎯 维度一：按分数段验真（打分是否真准？） <span>重点看 ≥85 / 80~84 / 70~79 差异</span></h2>
@@ -449,7 +407,6 @@ HTML_FORWARD_TEMPLATE = r"""<!DOCTYPE html>
         <div class="tbl-box"><table><thead><tr><th>老王资金类别</th><th>收录/已结3日</th><th>3日给肉≥2.5%</th><th>3日深坑≤-3.5%</th><th>3日四色均益</th><th>入池至今均益</th></tr></thead><tbody id="lwTbody"></tbody></table></div>
       </div>
     </div>
-
     <div class="grid2">
       <div class="card">
         <h2>🏆 维度三：6大形态 + 主线补涨 实盘赛马 <span>全量前向样本对比</span></h2>
@@ -460,7 +417,6 @@ HTML_FORWARD_TEMPLATE = r"""<!DOCTYPE html>
         <div class="tbl-box"><table><thead><tr><th>环境 / 公告</th><th>收录/已结3日</th><th>3日给肉≥2.5%</th><th>3日深坑≤-3.5%</th><th>3日四色均益</th><th>入池至今均益</th></tr></thead><tbody id="envTbody"></tbody></table></div>
       </div>
     </div>
-
     <div class="card">
       <h2>🧾 永久前向追踪总账本（点击上方标签筛选 · 永不删历史） <span id="ledgerCnt"></span></h2>
       <div class="filters" id="filterRow"></div>
@@ -469,7 +425,7 @@ HTML_FORWARD_TEMPLATE = r"""<!DOCTYPE html>
           <thead>
             <tr>
               <th>入池日</th><th>股票(行业)</th><th>形态</th><th>总分(技分)</th><th>老王明暗盘</th><th>公告/大盘</th>
-              <th>入池价</th><th>3日最高/最大坑</th><th>四色3日收益</th><th>3日状态</th><th>最新价 / 至今盈亏</th>
+              <th>入池价</th><th>3日最高/最大坑</th><th>四色3日 / 低吸卖6·卖8</th><th>3日状态</th><th>最新价 / 至今盈亏</th>
             </tr>
           </thead>
           <tbody id="ledgerTbody"></tbody>
@@ -477,24 +433,20 @@ HTML_FORWARD_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
   </div>
-
 <script>
 const FWD = __FWD_JSON__;
 const PAT_CN = FWD.pattern_cn || {};
 function clsVal(v){ return v == null ? "" : (Number(v) > 0 ? "up" : (Number(v) < 0 ? "dn" : "")); }
 function fmtPct(v){ if(v == null) return "-"; const n = Number(v); return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`; }
-
 document.getElementById("metaTxt").textContent =
   `最后更新：${FWD.meta.updated_at} ｜ 最新交易日：${FWD.meta.trade_date} ｜ 累计永久收录：${FWD.meta.total_records} 笔（已满3日结案 ${FWD.meta.settled_records} 笔 · 追踪中 ${FWD.meta.tracking_records} 笔）`;
-
 const ov = FWD.overall;
 document.getElementById("kpiRow").innerHTML = `
   <div class="kpi core"><div class="k">🏆 已结案 3日四色扣费均益</div><div class="v ${clsVal(ov.avg_3d)}">${fmtPct(ov.avg_3d)}</div><div class="s">已结案 ${ov.settled_cnt} 笔 · 胜率 ${ov.win_3d}% / 盈亏比 ${ov.pl_ratio}</div></div>
   <div class="kpi core"><div class="k">🎯 3日给肉≥2.5% / 深坑≤-3.5%</div><div class="v" style="color:#38bdf8;">${ov.pop25}% / ${ov.pit35}%</div><div class="s">给肉≥4%达 ${ov.pop40}% · 触红止损 ${ov.stop_rate}%</div></div>
   <div class="kpi"><div class="k">📈 全池入池至今累计均益</div><div class="v ${clsVal(ov.live_avg)}">${fmtPct(ov.live_avg)}</div><div class="s">共 ${ov.total_cnt} 笔永久留档实时核算</div></div>
-  <div class="kpi"><div class="k">⚡ 距离30笔验真样本进度</div><div class="v" style="color:#facc15;">${ov.settled_cnt} / 30</div><div class="s">${ov.settled_cnt >= 30 ? "✅ 已达最小统计学归因样本" : "持续自动积累，满30笔做减法"}</div></div>
+  <div class="kpi core"><div class="k">🟢 V15.6 温和低吸-1.5% 实盘战绩</div><div class="v ${(FWD.v156_dip && FWD.v156_dip.x8 && FWD.v156_dip.x8.avg > 0) ? 'up' : 'dn'}">${(FWD.v156_dip && FWD.v156_dip.x8 && FWD.v156_dip.x8.cnt) ? ("卖8 " + fmtPct(FWD.v156_dip.x8.avg)) : "待结案"}</div><div class="s">${(FWD.v156_dip && FWD.v156_dip.x8 && FWD.v156_dip.x8.cnt) ? ("卖6胜" + FWD.v156_dip.x6.win + "%(" + fmtPct(FWD.v156_dip.x6.avg) + ") · 卖8胜" + FWD.v156_dip.x8.win + "% · " + FWD.v156_dip.x8.cnt + "笔/成" + FWD.v156_dip.x8.fill_rate + "%") : "满3交易日自动按买法2(-1.5%)结算方案A/B"}</div></div>
 `;
-
 function renderGroupTable(tbodyId, obj, showWin=false){
   const entries = Object.entries(obj || {});
   document.getElementById(tbodyId).innerHTML = entries.length ? entries.map(([k, st]) => `
@@ -508,16 +460,13 @@ function renderGroupTable(tbodyId, obj, showWin=false){
     </tr>
   `).join("") : `<tr><td colspan="6" style="color:#64748b;padding:16px;">暂无数据</td></tr>`;
 }
-
 renderGroupTable("tierTbody", FWD.by_tier, false);
 renderGroupTable("lwTbody", FWD.by_lw, false);
 renderGroupTable("patTbody", FWD.by_pattern, true);
-
 const envMerged = {};
 Object.entries(FWD.by_regime || {}).forEach(([k, v]) => envMerged["大盘·" + k] = v);
 Object.entries(FWD.by_ann || {}).forEach(([k, v]) => envMerged["公告·" + k] = v);
 renderGroupTable("envTbody", envMerged, false);
-
 let CUR_FILTER = "ALL";
 const FILTER_TABS = [
   ["ALL", "📋 全部永久记录"],
@@ -527,7 +476,6 @@ const FILTER_TABS = [
   ["SETTLED", "🏁 已满3日结案"],
   ["TRACKING", "⏳ 3日追踪中"],
 ];
-
 function renderLedger(){
   document.getElementById("filterRow").innerHTML = FILTER_TABS.map(([k, lbl]) =>
     `<button class="fbtn ${CUR_FILTER === k ? 'active' : ''}" onclick="CUR_FILTER='${k}';renderLedger()">${lbl}</button>`
@@ -557,7 +505,7 @@ function renderLedger(){
       <td>${annTag} · ${r.regime || "-"}</td>
       <td>${r.entry}</td>
       <td><span class="${clsVal(r.max_3d)}">${fmtPct(r.max_3d)}</span> / <span class="dn">${fmtPct(r.min_3d)}</span></td>
-      <td class="${clsVal(r.ret_rule_3d)}">${fmtPct(r.ret_rule_3d)}</td>
+      <td><span class="${clsVal(r.ret_rule_3d)}">${fmtPct(r.ret_rule_3d)}</span>${r.v156_dip_filled === true ? `<br><span style="font-size:10.5px;color:#38bdf8;">吸:卖6 ${fmtPct(r.v156_ret_x6)}/卖8 ${fmtPct(r.v156_ret_x8)}</span>` : (r.v156_dip_filled === false ? `<br><span style="font-size:10px;color:#64748b;">未踩-1.5%</span>` : "")}</td>
       <td>${stTag}</td>
       <td>${r.latest_price || "-"} (<span class="${clsVal(r.cum_ret_now)}">${fmtPct(r.cum_ret_now)}</span>)</td>
     </tr>`;
@@ -568,30 +516,24 @@ renderLedger();
 </body>
 </html>
 """
-
-
 def render_forward_html(records, trade_date, updated_at):
     settled_all = [r for r in records if r.get("status") == "settled_3d"]
     overall = build_group_row(records)
-
     by_tier = {}
     for tier in ["S+级 (≥85分)", "S级 (80~84分)", "A级 (70~79分)", "纯技术对照(未验老王)", "B级 (<70分)"]:
         sub = [r for r in records if score_tier_label(r) == tier]
         if sub or tier != "B级 (<70分)":
             by_tier[tier] = build_group_row(sub)
-
     by_lw = {}
     for lt in ["明暗双入", "明砸暗吸", "待老王/纯技术", "明拉暗砸(诱多)", "双线净流出"]:
         sub = [r for r in records if (r.get("lw_tag") or "待老王/纯技术") == lt]
         if sub or lt in ("明暗双入", "明砸暗吸", "待老王/纯技术"):
             by_lw[lt] = build_group_row(sub)
-
     by_pattern = {}
     for p in v13.V13_PATTERNS + ["SECTOR_CATCHUP", "HIGH_SCORE"]:
         sub = [r for r in records if r.get("pool") == p]
         if sub or p in v13.V13_PATTERNS:
             by_pattern[p] = build_group_row(sub)
-
     by_regime = {
         rg: build_group_row([r for r in records if r.get("regime") == rg])
         for rg in ["冰点", "暖盘", "分化"]
@@ -600,9 +542,19 @@ def render_forward_html(records, trade_date, updated_at):
         at: build_group_row([r for r in records if (r.get("ann_type") or "中性") == at])
         for at in ["🌟正面催化", "中性", "💣公告雷"]
     }
-
     sorted_recs = sorted(records, key=lambda x: (x.get("date", ""), int(x.get("total_score") or 0)), reverse=True)
+    dip_recs = [r for r in records if r.get("v156_dip_filled") is True and r.get("v156_ret_x8") is not None]
+    dip_checked = [r for r in records if r.get("v156_dip_filled") in (True, False)]
+    def _dip_stat(key_ret):
+        arr = [float(r[key_ret]) for r in dip_recs if r.get(key_ret) is not None]
+        if not arr:
+            return {"cnt": 0, "win": 0.0, "avg": 0.0, "fill_rate": 0.0}
+        na = np.array(arr, dtype=float)
+        fr = round(len(dip_recs) / len(dip_checked) * 100.0, 1) if dip_checked else 0.0
+        return {"cnt": len(arr), "win": round(float(np.mean(na > 0)) * 100.0, 1), "avg": round(float(np.mean(na)), 2), "fill_rate": fr}
+    v156_dip_summary = {"x6": _dip_stat("v156_ret_x6"), "x8": _dip_stat("v156_ret_x8")}
     payload = {
+        "v156_dip": v156_dip_summary,
         "meta": {
             "updated_at": updated_at,
             "trade_date": trade_date,
@@ -619,15 +571,12 @@ def render_forward_html(records, trade_date, updated_at):
         "by_ann": by_ann,
         "records": sorted_recs[:400],
     }
-
     os.makedirs(os.path.dirname(HTML_OUT), exist_ok=True)
     rep_str = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     html = HTML_FORWARD_TEMPLATE.replace("__FWD_JSON__", rep_str)
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"✅ V13.0 永久前向追踪成绩单已生成：{HTML_OUT}（总记录 {len(records)} 笔 / 已结3日 {len(settled_all)} 笔）", flush=True)
-
-
+    print(f"✅ V15.6 永久前向追踪成绩单已生成：{HTML_OUT}（总记录 {len(records)} 笔 / 已结3日 {len(settled_all)} 笔）", flush=True)
 def run_forward_tracker():
     t0 = time.time()
     now_str = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
@@ -638,7 +587,6 @@ def run_forward_tracker():
         return
     trade_date = idx_info["date"]
     v98.preload_peer_benchmarks(days=180)
-
     # 拉取全主板实时行情（同时用于算广度、更新历史池实时盈亏、全形态扫描）
     all_syms = v98.gen_mainboard_symbols()
     batches = [all_syms[i:i + 80] for i in range(0, len(all_syms), 80)]
@@ -648,7 +596,6 @@ def run_forward_tracker():
             quotes.update(res)
     market_breadth = v98.calc_market_breadth(quotes)
     regime_today = market_breadth.get("label") or ("冰点" if idx_info["freeze"] else ("分化" if idx_info["diverge"] else "暖盘"))
-
     # 读取看板最新状态（获取已同步的老王明暗盘、行情中枢、真实行业）
     dash_data = load_json(DATA_FILE, {})
     lw_hub = dash_data.get("lw_hub") if isinstance(dash_data.get("lw_hub"), dict) else {}
@@ -657,12 +604,10 @@ def run_forward_tracker():
         c = str(r.get("code", "")).strip()
         if c:
             data_rows_map[c] = r
-
     # 加载永久追踪池（永不删除历史）
     pool_obj = load_json(FORWARD_POOL_FILE, {"updated_at": "", "records": []})
     records = pool_obj.get("records") if isinstance(pool_obj.get("records"), list) else []
     rec_key_map = {(str(r.get("date")), str(r.get("code")), str(r.get("pool"))): r for r in records}
-
     # A) 回填今日老王数据（若用户在14:25之后同步了老王，把明暗盘与总分补写到今日记录）
     for r in records:
         if str(r.get("date")) != trade_date:
@@ -679,7 +624,6 @@ def run_forward_tracker():
                 r["total_score"] = int(min(max(int(dr["rank_score"]) + int(r.get("ann_delta") or 0), 0), 100))
         if dr.get("real_industry") and not r.get("real_industry"):
             r["real_industry"] = dr["real_industry"]
-
     # B) 从看板高分/达标股直接收录（含老王已验资的高分票）
     new_added = []
     for code, dr in data_rows_map.items():
@@ -712,7 +656,7 @@ def run_forward_tracker():
             "lw_ap": dr.get("lw_anpan"),
             "lw_tag": classify_lw_tag(dr.get("lw_mingpan"), dr.get("lw_anpan")),
             "regime": regime_today,
-            "entry": round(px, 2),
+            "sig_close": round(px, 2), "entry": round(px, 2), "v156_score": dr.get("v156_score") or 0.0,
             "stop_line": round(float(z.get("stop_line") or px * 0.95), 2),
             "sell_target": round(float(z.get("sell_lo") or px * 1.035), 2),
             "next_open_entry": (pool_tag == "DRAGON"),
@@ -729,8 +673,7 @@ def run_forward_tracker():
         records.append(rec)
         rec_key_map[key] = rec
         new_added.append(rec)
-
-    # C) 全主板 V13.0 六大形态 + 老王主线补涨扫描收录
+    # C) 全主板 V15.6 王牌形态 + 老王主线补涨扫描收录
     if ENABLE_FULL_SCAN:
         scanned_hits = scan_today_v13_candidates(quotes, idx_map, market_breadth, lw_hub, data_rows_map)
         for h in scanned_hits:
@@ -759,7 +702,7 @@ def run_forward_tracker():
                 "lw_ap": ap_v,
                 "lw_tag": lw_tag,
                 "regime": regime_today,
-                "entry": round(float(h["close"]), 2),
+                "sig_close": round(float(h["close"]), 2), "entry": round(float(h["close"]), 2), "v156_score": float(h.get("v156_score") or 0.0),
                 "stop_line": round(float(h["stop_line"]), 2),
                 "sell_target": round(float(h["sell_lo"]), 2),
                 "next_open_entry": bool(h.get("next_open_entry", False)),
@@ -776,7 +719,6 @@ def run_forward_tracker():
             records.append(rec)
             rec_key_map[key] = rec
             new_added.append(rec)
-
     # D) 免费扫描今日新入池股票的近15天正面催化与负面公告雷
     if new_added:
         uniq_new_codes = sorted({r["code"] for r in new_added})
@@ -792,10 +734,8 @@ def run_forward_tracker():
             r["ann_kw"] = a["kw"]
             r["ann_delta"] = int(a["delta"])
             r["total_score"] = int(min(max(int(r.get("total_score") or 0) + int(a["delta"]), 0), 100))
-
     # E) 结算满3日成绩单 + 刷新全部历史池最新累计盈亏
     update_records_performance(records, quotes, trade_date)
-
     # F) 永久保存 forward_pool.json 并生成手机成绩单 docs/forward.html
     save_json(FORWARD_POOL_FILE, {"updated_at": now_str, "trade_date": trade_date, "records": records})
     render_forward_html(records, trade_date, now_str)
@@ -803,7 +743,5 @@ def run_forward_tracker():
         f"🏁 前向追踪完成（耗时 {round(time.time() - t0, 1)}s）：今日新收录 {len(new_added)} 笔，永久总池 {len(records)} 笔。",
         flush=True,
     )
-
-
 if __name__ == "__main__":
     run_forward_tracker()
