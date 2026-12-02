@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "code": "003029",
+    "name": "003029",
+    "source": "manual",
+    "added_date": "2026-12-02"
+  },
+  {
+    "code": "000518",
+    "name": "000518",
+    "source": "manual",
+    "added_date": "2026-12-02"
+  },
+  {
+    "code": "000525",
+    "name": "000525",
+    "source": "manual",
+    "added_date": "2026-12-02"
+  },
+  {
+    "code": "605033",
+    "name": "605033",
+    "source": "manual",
+    "added_date": "2026-12-02"
+  },
+  {
+    "code": "605003",
+    "name": "605003",
+    "source": "manual",
+    "added_date": "2026-12-02"
+  }
+]
