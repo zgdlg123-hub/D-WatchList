@@ -14,10 +14,10 @@ JSON_OUT = "docs/backtest.json"
 
 # 拉取 620 根日K（前 120 根做均线/筹码预热，真实有效回测约 490+ 交易日 = 完整 2 年）
 BT_DAYS = int(os.environ.get("BT_DAYS", "620") or 620)
-BT_SAMPLE_SIZE = int(os.environ.get("BT_SAMPLE_SIZE", "320") or 320)
-BT_BIGCAP_SIZE = int(os.environ.get("BT_BIGCAP_SIZE", "80") or 80)
+BT_SAMPLE_SIZE = int(os.environ.get("BT_SAMPLE_SIZE", "1200") or 1200)
+BT_BIGCAP_SIZE = int(os.environ.get("BT_BIGCAP_SIZE", "0") or 0)
 BT_FEE_PCT = float(os.environ.get("BT_FEE_PCT", "0.20") or 0.20)
-BT_WORKERS = int(os.environ.get("BT_WORKERS", "8") or 8)
+BT_WORKERS = int(os.environ.get("BT_WORKERS", "12") or 12)
 BT_SEED = int(os.environ.get("BT_SEED", "20261202") or 20261202)
 BT_MIN_VALID_SAMPLES = 40
 
@@ -601,7 +601,8 @@ def run_backtest():
         "meta": {
             "run_ts": now_str,
             "fetch_days": BT_DAYS,
-            "actual_trade_days": len(all_dates),
+            "actual_trade_days": len([d for d in idx_map if all_dates and all_dates[0] <= d <= all_dates[-1]]) if all_dates else 0,
+
             "sample_target": len(picked),
             "sample_ok": ok_stocks,
             "universe_total": universe_total,
