@@ -2,23 +2,24 @@ import math
 import numpy as np
 import core_v98 as v98
 
-# V13.0 全形态赛马统一配置（沪深主板 60xxxx/00xxxx 10%涨跌幅）
+# V14.0 全形态赛马统一配置（沪深主板 15~500亿 10%涨跌幅；保留 BIG_CAP_START 兼容历史账本）
 V13_PATTERNS = [
     "DRAGON",
     "KW_RES",
-    "ZT_REBOUND",
     "BOX_BREAK",
     "GAP_BREAK",
-    "BIG_CAP_START",
+    "STRONG_DIP",
+    "ZT_REBOUND",
 ]
 
 V13_PATTERN_CN = {
-    "DRAGON": "🚀 低位龙头(现役主力)",
-    "KW_RES": "⚡ 关键词共振(现役主力)",
-    "ZT_REBOUND": "🔄 涨停基因·右侧反包",
+    "DRAGON": "🚀 低位龙头(强板)",
+    "KW_RES": "⚡ 关键词共振(右侧)",
     "BOX_BREAK": "📦 箱体压紧·倍量出坑",
     "GAP_BREAK": "⚡ 低位突破型跳空缺口",
-    "BIG_CAP_START": "🏛️ 主线容量中军(500-1500亿)",
+    "STRONG_DIP": "🧲 强趋势·5日线缩量承接",
+    "ZT_REBOUND": "🔄 涨停基因·右侧反包",
+    "BIG_CAP_START": "🏛️ 主线容量中军(已证伪)",
     "SECTOR_CATCHUP": "🔥 老王主线·低位补涨",
     "HIGH_SCORE": "🏆 看板高分留档",
 }
@@ -29,8 +30,49 @@ V13_MIN_TECH_SCORE = {
     "ZT_REBOUND": 46,
     "BOX_BREAK": 46,
     "GAP_BREAK": 46,
+    "STRONG_DIP": 46,
     "BIG_CAP_START": 46,
     "SECTOR_CATCHUP": 42,
+}
+
+# 5大买点全枚举（严格遵循A股 T+1 交割规则）
+ENTRY_MODES = [
+    "E1_SIG_CLOSE",
+    "E2_NEXT_OPEN",
+    "E3_GOLD_OPEN",
+    "E4_DIP_BUY",
+    "E5_BREAK_CONFIRM",
+]
+
+ENTRY_MODE_CN = {
+    "E1_SIG_CLOSE": "买法A·信号日尾盘买(14:55收稳)",
+    "E2_NEXT_OPEN": "买法B·次日竞价开盘买(9:25直接上)",
+    "E3_GOLD_OPEN": "买法C·次日黄金开盘买(-0.5%~+2.5%)",
+    "E4_DIP_BUY": "买法D·次日绿盘低吸买(回踩-1.5%绿区)",
+    "E5_BREAK_CONFIRM": "买法E·次日弱转强突破买(越昨日高点)",
+}
+
+# 8大卖点与1日/2日持仓周期全枚举（含核心「T+1承接留与不留」战法）
+EXIT_MODES = [
+    "X1_T1_CLOSE",
+    "X2_T1_QUICK25",
+    "X3_T1_SYM35",
+    "X4_T1_KEEP_T2",
+    "X5_SPLIT_12D",
+    "X6_T2_CLOSE",
+    "X7_T2_WIDE_TP",
+    "X8_T2_TRAIL",
+]
+
+EXIT_MODE_CN = {
+    "X1_T1_CLOSE": "卖法1·[1日] T+1收盘全卖(基准)",
+    "X2_T1_QUICK25": "卖法2·[1日] 急冲+2.5%快跑/-3.5%止损",
+    "X3_T1_SYM35": "卖法3·[1日] 对称+3.5%止盈/-3.5%止损",
+    "X4_T1_KEEP_T2": "卖法4·[1~2日] 强承接留T+2/弱承接T+1清",
+    "X5_SPLIT_12D": "卖法5·[1~2日] 55分批(+3%卖半·余仓保本)",
+    "X6_T2_CLOSE": "卖法6·[2日] T+2收盘全卖(基准)",
+    "X7_T2_WIDE_TP": "卖法7·[2日] 宽止盈+6%/紧止损-3.5%",
+    "X8_T2_TRAIL": "卖法8·[2日] 保本移动止盈(盈3.5%保本)",
 }
 
 # 专家定稿统一入池与分层标准（前向追踪池永不删除，按此分档归因）
@@ -47,27 +89,19 @@ def _sf(v, default=0.0):
 
 
 def eval_zt_rebound(s, i, mv=50.0, is_loss=False, is_low_val=False):
-    """
-    形态3：涨停基因·右侧确认反包（彻底修正旧版左侧接刀的 -0.72% 暗坑）
-    条件：
-    1) 15~500亿主板，无七大硬排雷，成交额>=1亿，60日涨幅<45%，站稳20线
-    2) 近2~5日内存在真涨停板；涨停次日至昨日出现缩量洗盘回踩且守住涨停实体中位或5日线
-    3) 今日放量阳线站上昨日最高价（右侧确认），站稳分时均价、上影<30%、主力资金为正
-    """
+    """形态：涨停基因·右侧确认反包"""
     if mv < 15.0 or mv > 500.0 or i < 12:
         return {"passed": False, "score": 0, "reason": "市值或K线不足"}
     if v98._has_common_fatal_risk(s, i) or s["zt"][i] or s["big_press"][i] or s["sys_crash"][i]:
         return {"passed": False, "score": 0, "reason": "触发硬排雷"}
     c_i = _sf(s["C"][i])
     o_i = _sf(s["O"][i], c_i)
-    h_i = _sf(s["H"][i], c_i)
     l_i = _sf(s["L"][i], c_i)
     if c_i < 2.5 or _sf(s["est_amt"][i]) < 100000000.0 or _sf(s["gain60"][i], 99.0) >= 45.0:
         return {"passed": False, "score": 0, "reason": "流动性或位置不符"}
     if c_i < _sf(s["ma20"][i], c_i):
         return {"passed": False, "score": 0, "reason": "未站稳20日线"}
 
-    # 寻找 [i-5 .. i-2] 内最近一次真涨停
     k_zt = -1
     for k in range(i - 2, max(0, i - 6) - 1, -1):
         if bool(s["zt"][k]):
@@ -76,7 +110,6 @@ def eval_zt_rebound(s, i, mv=50.0, is_loss=False, is_low_val=False):
     if k_zt < 0:
         return {"passed": False, "score": 0, "reason": "近2-5日无真涨停基因"}
 
-    # 洗盘段 [k_zt+1 .. i-1]：至少有一根调整/回踩，缩量且守住涨停实体一半或5日线
     pull_l = float(np.min(s["L"][k_zt + 1:i]))
     pull_has_dip = any((s["C"][k] < s["O"][k]) or (_sf(s["pct"][k]) <= 0.5) for k in range(k_zt + 1, i))
     zt_mid = (_sf(s["O"][k_zt]) + _sf(s["C"][k_zt])) * 0.5
@@ -88,7 +121,6 @@ def eval_zt_rebound(s, i, mv=50.0, is_loss=False, is_low_val=False):
     if not (pull_has_dip and hold_support and shrink_pull):
         return {"passed": False, "score": 0, "reason": "洗盘未缩量或跌破涨停中位"}
 
-    # 今日右侧放量确认：越过昨日最高价 + 站稳分时均价 + 实体扎实
     h_prev = _sf(s["H"][i - 1], c_i)
     pct_i = _sf(s["pct"][i])
     vol_exp = _sf(s["est_vol"][i]) / v_prev
@@ -100,7 +132,6 @@ def eval_zt_rebound(s, i, mv=50.0, is_loss=False, is_low_val=False):
     ):
         return {"passed": False, "score": 0, "reason": "今日未完成放量反包右侧确认"}
 
-    # 65分统一技术打分
     days_gap = i - k_zt
     sc = 0.0
     sc += 11.0 if days_gap <= 3 else 8.5
@@ -122,10 +153,10 @@ def eval_zt_rebound(s, i, mv=50.0, is_loss=False, is_low_val=False):
     if score < V13_MIN_TECH_SCORE["ZT_REBOUND"]:
         return {"passed": False, "score": score, "reason": "技术分不足"}
 
-    stop_line = round(max(min(pull_l, l_i) * 0.992, c_i * 0.955), 2)
+    stop_line = round(max(min(pull_l, l_i) * 0.992, c_i * 0.962), 2)
     buy_lo = round(max(stop_line * 1.008, min(h_prev, c_i * 0.99)), 2)
     buy_hi = round(max(buy_lo * 1.005, c_i * 1.008), 2)
-    sell_lo = round(max(buy_hi * 1.032, min(_sf(s["tom_res"][i], c_i * 1.04), c_i * 1.045)), 2)
+    sell_lo = round(max(buy_hi * 1.035, c_i * 1.04), 2)
     sell_hi = round(max(sell_lo * 1.015, c_i * 1.065), 2)
     return {
         "passed": True,
@@ -142,13 +173,7 @@ def eval_zt_rebound(s, i, mv=50.0, is_loss=False, is_low_val=False):
 
 
 def eval_box_break(s, i, mv=50.0, is_loss=False, is_low_val=False):
-    """
-    形态4：箱体极度压缩·倍量出坑阳（高性价比中军/小波段启动）
-    条件：
-    1) 15~500亿主板，无硬排雷，未涨停，成交额>=1亿，60日涨幅<35%，年内分位<=65%
-    2) 前20日振幅压紧 <=14.5% 且 均线粘合 <=8.5%
-    3) 今日首根1.65~4.2倍量阳线干净站上20日箱顶（涨幅3.8%~7.8%），站稳分时均价与60线
-    """
+    """形态：箱体极度压缩·倍量出坑阳"""
     if mv < 15.0 or mv > 500.0 or i < 25:
         return {"passed": False, "score": 0, "reason": "市值或K线不足"}
     if v98._has_common_fatal_risk(s, i) or s["zt"][i] or s["big_press"][i] or s["sys_crash"][i]:
@@ -200,7 +225,7 @@ def eval_box_break(s, i, mv=50.0, is_loss=False, is_low_val=False):
     if score < V13_MIN_TECH_SCORE["BOX_BREAK"]:
         return {"passed": False, "score": score, "reason": "技术分不足"}
 
-    stop_line = round(max(prev_h20 * 0.975, l_i * 0.992, c_i * 0.955), 2)
+    stop_line = round(max(prev_h20 * 0.975, l_i * 0.992, c_i * 0.962), 2)
     buy_lo = round(max(stop_line * 1.008, prev_h20), 2)
     buy_hi = round(max(buy_lo * 1.005, c_i * 1.008), 2)
     sell_lo = round(max(buy_hi * 1.035, c_i * 1.038), 2)
@@ -220,13 +245,7 @@ def eval_box_break(s, i, mv=50.0, is_loss=False, is_low_val=False):
 
 
 def eval_gap_break(s, i, mv=50.0, is_loss=False, is_low_val=False):
-    """
-    形态5：低位突破型跳空缺口（主升浪强催化启动器）
-    条件：
-    1) 15~500亿主板，无硬排雷，成交额>=1.2亿，60日涨幅<35%，年内分位<=65%
-    2) 今日物理向上跳空未回补（L[i] > H[i-1]*1.003）且开盘跳空>=2%，非一字板（H>L可成交）
-    3) 越过前60日平台高点（C[i] >= prev_h60 * 0.995），放量>=1.35倍且守分时均价
-    """
+    """形态：低位突破型跳空缺口"""
     if mv < 15.0 or mv > 500.0 or i < 62:
         return {"passed": False, "score": 0, "reason": "市值或K线不足"}
     if v98._has_common_fatal_risk(s, i) or s["sys_crash"][i]:
@@ -272,7 +291,7 @@ def eval_gap_break(s, i, mv=50.0, is_loss=False, is_low_val=False):
     if score < V13_MIN_TECH_SCORE["GAP_BREAK"]:
         return {"passed": False, "score": score, "reason": "技术分不足"}
 
-    stop_line = round(max(h_prev * 0.995, c_i * 0.945), 2)
+    stop_line = round(max(h_prev * 0.995, c_i * 0.960), 2)
     buy_lo = round(max(stop_line * 1.008, l_i), 2)
     buy_hi = round(max(buy_lo * 1.005, c_i * 1.01), 2)
     sell_lo = round(max(buy_hi * 1.035, c_i * 1.04), 2)
@@ -292,154 +311,412 @@ def eval_gap_break(s, i, mv=50.0, is_loss=False, is_low_val=False):
     }
 
 
-def eval_big_cap_start(s, i, mv=50.0, is_loss=False, is_low_val=False):
+def eval_strong_dip(s, i, mv=50.0, is_loss=False, is_low_val=False):
     """
-    形态6：主线容量中军首启（放宽市值至 500~1500 亿主板大票，专测机构容量核心3日爆发力）
+    形态：强趋势·5日线缩量承接低吸（专测超短回踩强承接）
     条件：
-    1) 500~1500亿主板，无硬排雷，成交额>=8亿，60日涨幅<35%，非亏损股
-    2) 站稳20线与60线且20线向上，放量突破20日高点（或1.45倍量破10日高点）
-    3) 涨幅2.0%~7.5%，独立超额>=1.5%，资金流>0，走势效率ER>=0.20
+    1) 15~500亿主板，无硬排雷，成交额>=1亿，60日涨幅<45%，严格多头排列(MA5>MA10>MA20>MA60)
+    2) 近8日内有过强势放量拉升（涨停或涨幅>=5%且量比>=1.3）
+    3) 今日缩量回踩贴5日线（L <= MA5*1.012，C >= MA10*0.995），较昨日缩量<=0.85，收盘显承接（站均价或收在上半部）
     """
-    if mv < 500.0 or mv > 1500.0 or i < 25 or is_loss:
-        return {"passed": False, "score": 0, "reason": "非500-1500亿盈利中军"}
-    if v98._has_common_fatal_risk(s, i) or s["big_press"][i] or s["sys_crash"][i]:
+    if mv < 15.0 or mv > 500.0 or i < 20:
+        return {"passed": False, "score": 0, "reason": "市值或K线不足"}
+    if v98._has_common_fatal_risk(s, i) or s["zt"][i] or s["big_press"][i] or s["sys_crash"][i]:
         return {"passed": False, "score": 0, "reason": "触发硬排雷"}
     c_i = _sf(s["C"][i])
     o_i = _sf(s["O"][i], c_i)
+    h_i = _sf(s["H"][i], c_i)
     l_i = _sf(s["L"][i], c_i)
-    if _sf(s["est_amt"][i]) < 800000000.0 or _sf(s["gain60"][i], 99.0) >= 35.0:
-        return {"passed": False, "score": 0, "reason": "成交额不足8亿或偏高"}
+    if c_i < 2.5 or _sf(s["est_amt"][i]) < 100000000.0 or _sf(s["gain60"][i], 99.0) >= 45.0:
+        return {"passed": False, "score": 0, "reason": "成交额或涨幅不符"}
 
-    ma20_i = _sf(s["ma20"][i], c_i)
-    ma60_i = _sf(s["ma60"][i], c_i)
-    ma20_prev = _sf(s["ma20"][max(0, i - 5)], ma20_i)
-    if not (c_i >= ma20_i and c_i >= ma60_i and ma20_i >= ma20_prev * 0.995):
-        return {"passed": False, "score": 0, "reason": "中期通道未走强"}
+    ma5_i = _sf(s["ma5"][i])
+    ma10_i = _sf(s["ma10"][i])
+    ma20_i = _sf(s["ma20"][i])
+    ma60_i = _sf(s["ma60"][i])
+    if not (ma5_i > ma10_i > ma20_i > ma60_i and c_i >= ma10_i * 0.995):
+        return {"passed": False, "score": 0, "reason": "非严格多头排列"}
 
-    prev_h20 = float(np.max(s["H"][i - 20:i]))
-    prev_h10 = float(np.max(s["H"][i - 10:i]))
-    vr5_i = _sf(s["vr5"][i])
+    has_surge = False
+    for k in range(max(0, i - 8), i):
+        if bool(s["zt"][k]) or (_sf(s["pct"][k]) >= 5.0 and _sf(s["vr5"][k]) >= 1.3):
+            has_surge = True
+            break
+    if not has_surge:
+        return {"passed": False, "score": 0, "reason": "近8日无强攻基因"}
+
+    v_prev = max(_sf(s["V"][i - 1], 1.0), 1.0)
+    vol_ratio_prev = _sf(s["est_vol"][i]) / v_prev
     pct_i = _sf(s["pct"][i])
-    aid_i = _sf(s["alpha_id"][i])
-    bo_ok = (c_i > prev_h20 and vr5_i >= 1.25) or (c_i > prev_h10 and vr5_i >= 1.45)
+    hr_i = _sf(s["hold_rate"][i], 0.0)
+    amp_d = max(h_i - l_i, 0.001)
+    lower_shd = (min(o_i, c_i) - l_i) / amp_d
     if not (
-        bo_ok and c_i > o_i and bool(s["vwap_hold"][i])
-        and (2.0 <= pct_i <= 7.5) and (_sf(s["upper_shd"][i], 1.0) < 0.30)
-        and (aid_i >= 1.5) and (_sf(s["zj_flow"][i], -1.0) > 0.0)
-        and (_sf(s["er10"][i], -1.0) >= 0.20)
+        l_i <= ma5_i * 1.012 and vol_ratio_prev <= 0.85
+        and (-2.5 <= pct_i <= 2.2) and (1.5 <= _sf(s["turn"][i], 0.0) <= 14.0)
+        and (bool(s["vwap_hold"][i]) or hr_i >= 0.55 or lower_shd >= 0.35)
+        and (_sf(s["upper_shd"][i], 1.0) < 0.32) and (_sf(s["zj_flow"][i], -1.0) > 2.0)
     ):
-        return {"passed": False, "score": 0, "reason": "未触发容量中军放量首启"}
+        return {"passed": False, "score": 0, "reason": "非缩量回踩强承接形态"}
 
     sc = 0.0
-    sc += min(max(aid_i, 0.0), 5.0) * 2.4
-    sc += 8.0 if c_i > prev_h20 else 5.5
-    sc += 7.5 if vr5_i >= 1.5 else 5.0
-    sc += 7.5 if _sf(s["r2_20"][i]) >= 0.65 else 4.5
-    sc += 6.5 if _sf(s["down_beta20"][i], 1.0) <= 0.85 else 3.5
-    sc += 6.5 if _sf(s["scr"][i], 30.0) <= 18.0 else 3.5
-    sc += 6.0 if _sf(s["bot_support"][i], 30.0) >= 40.0 else 3.0
-    sc += 6.0 if _sf(s["gain60"][i], 35.0) < 20.0 else 3.5
+    sc += 11.0 if vol_ratio_prev <= 0.68 else 8.0
+    sc += 9.0 if (bool(s["vwap_hold"][i]) and hr_i >= 0.60) else 6.0
+    sc += 7.5 if c_i >= ma5_i * 0.995 else 4.5
+    sc += 7.0 if lower_shd >= 0.32 else 4.0
+    scr_v = _sf(s["scr"][i], 30.0)
+    bs_v = _sf(s["bot_support"][i], 30.0)
+    sc += 7.5 if scr_v <= 16.0 else (5.0 if scr_v <= 22.0 else 2.0)
+    sc += 6.0 if bs_v >= 42.0 else (3.5 if bs_v >= 30.0 else 1.5)
+    sc += 6.0 if _sf(s["zj_flow"][i]) >= 10.0 else 3.5
+    sc += 5.5 if _sf(s["gain60"][i], 45.0) < 28.0 else 3.0
+    sc += min(max(_sf(s["down_res15"][i], 0.0), 0.0), 2.0) * 1.8
     if is_low_val:
-        sc += 3.5
+        sc += 2.0
+    if is_loss:
+        sc -= 8.0
     score = int(min(max(round(sc), 0), 65))
-    if score < V13_MIN_TECH_SCORE["BIG_CAP_START"]:
+    if score < V13_MIN_TECH_SCORE["STRONG_DIP"]:
         return {"passed": False, "score": score, "reason": "技术分不足"}
 
-    stop_line = round(max(l_i * 0.99, _sf(s["ma10"][i], c_i * 0.96) * 0.985, c_i * 0.955), 2)
-    buy_lo = round(max(stop_line * 1.008, min(_sf(s["ma5"][i], c_i * 0.99), c_i * 0.99)), 2)
+    stop_line = round(max(min(l_i * 0.992, ma10_i * 0.99), c_i * 0.962), 2)
+    buy_lo = round(max(stop_line * 1.008, l_i), 2)
     buy_hi = round(max(buy_lo * 1.005, c_i * 1.008), 2)
-    sell_lo = round(max(buy_hi * 1.028, c_i * 1.032), 2)
-    sell_hi = round(max(sell_lo * 1.015, c_i * 1.058), 2)
+    sell_lo = round(max(buy_hi * 1.032, c_i * 1.038), 2)
+    sell_hi = round(max(sell_lo * 1.015, c_i * 1.065), 2)
     return {
         "passed": True,
-        "pool": "BIG_CAP_START",
+        "pool": "STRONG_DIP",
         "score": score,
-        "hit_word": "容量中军",
+        "hit_word": "5线承接",
         "stop_line": stop_line,
         "buy_lo": buy_lo,
         "buy_hi": buy_hi,
         "sell_lo": sell_lo,
         "sell_hi": sell_hi,
-        "reason": f"{mv:.0f}亿中军{vr5_i:.1f}倍量破高·独超{aid_i:+.1f}%",
+        "reason": f"多头缩量({vol_ratio_prev:.2f})贴5线强承接",
     }
 
 
+def eval_big_cap_start(s, i, mv=50.0, is_loss=False, is_low_val=False):
+    """保留兼容函数（已证伪，默认不启用）"""
+    return {"passed": False, "score": 0, "reason": "大盘中军已证伪停用"}
+
+
 def evaluate_all_v13_patterns(s, i, mv=50.0, is_loss=False, is_low_val=False, market_breadth=None):
-    """
-    一次性并行评估 V13.0 全部 6 大形态，返回所有命中的形态列表（互不吞票，独立赛马）。
-    """
+    """并行评估全部 6 大 15~500亿 主板超短形态（互不吞票，公平赛马）"""
     hits = []
+    if mv < 15.0 or mv > 500.0:
+        return hits
     c_i = _sf(s["C"][i])
 
-    # 1) 现役主力1：低位龙头（15~500亿）
-    if 15.0 <= mv <= 500.0:
-        r_d = v98.eval_engine_dragon(s, i, is_loss=is_loss, is_low_val=is_low_val, market_breadth=market_breadth)
-        if r_d.get("passed"):
-            z = v98.calc_four_color_zones(s, i, "DRAGON", "阻力", is_live_intraday=False, is_quasi_dragon=bool(r_d.get("is_quasi_dragon")))
-            hits.append({
-                "pool": "DRAGON",
-                "score": int(r_d["score"]),
-                "hit_word": r_d.get("hit_word", "强板"),
-                "stop_line": float(z["stop_line"]),
-                "buy_lo": float(z["buy_lo"]),
-                "buy_hi": float(z["buy_hi"]),
-                "sell_lo": float(z["sell_lo"]),
-                "sell_hi": float(z["sell_hi"]),
-                "next_open_entry": True,
-                "reason": "低位强板多图共振",
-            })
+    # 1) 低位龙头
+    r_d = v98.eval_engine_dragon(s, i, is_loss=is_loss, is_low_val=is_low_val, market_breadth=market_breadth)
+    if r_d.get("passed"):
+        z = v98.calc_four_color_zones(s, i, "DRAGON", "阻力", is_live_intraday=False, is_quasi_dragon=bool(r_d.get("is_quasi_dragon")))
+        hits.append({
+            "pool": "DRAGON",
+            "score": int(r_d["score"]),
+            "hit_word": r_d.get("hit_word", "强板"),
+            "stop_line": float(z["stop_line"]),
+            "buy_lo": float(z["buy_lo"]),
+            "buy_hi": float(z["buy_hi"]),
+            "sell_lo": float(z["sell_lo"]),
+            "sell_hi": float(z["sell_hi"]),
+            "is_zt_sig": bool(s["zt"][i]),
+            "next_open_entry": True,
+            "reason": "低位强板多图共振",
+        })
 
-        # 2) 现役主力2：关键词共振 KW_RES（15~500亿）
-        r_k = v98.eval_engine_keyword(s, i, (True, True, False, False), is_loss=is_loss, is_low_val=is_low_val, market_breadth=market_breadth)
-        if r_k.get("passed") and r_k.get("pool") == "KW_RES":
-            z = v98.calc_four_color_zones(s, i, "KW_RES", "阻力", is_live_intraday=False)
-            hits.append({
-                "pool": "KW_RES",
-                "score": int(r_k["score"]),
-                "hit_word": r_k.get("hit_word", "共振"),
-                "stop_line": float(z["stop_line"]),
-                "buy_lo": float(z["buy_lo"]),
-                "buy_hi": float(z["buy_hi"]),
-                "sell_lo": max(float(z["sell_lo"]), round(c_i * 1.03, 2)),
-                "sell_hi": float(z["sell_hi"]),
-                "next_open_entry": False,
-                "reason": f"{r_k.get('hit_cnt', 2)}图同字[{r_k.get('hit_word', '')}]",
-            })
+    # 2) 关键词共振 KW_RES
+    r_k = v98.eval_engine_keyword(s, i, (True, True, False, False), is_loss=is_loss, is_low_val=is_low_val, market_breadth=market_breadth)
+    if r_k.get("passed") and r_k.get("pool") == "KW_RES":
+        z = v98.calc_four_color_zones(s, i, "KW_RES", "阻力", is_live_intraday=False)
+        hits.append({
+            "pool": "KW_RES",
+            "score": int(r_k["score"]),
+            "hit_word": r_k.get("hit_word", "共振"),
+            "stop_line": float(z["stop_line"]),
+            "buy_lo": float(z["buy_lo"]),
+            "buy_hi": float(z["buy_hi"]),
+            "sell_lo": max(float(z["sell_lo"]), round(c_i * 1.03, 2)),
+            "sell_hi": float(z["sell_hi"]),
+            "is_zt_sig": bool(s["zt"][i]),
+            "next_open_entry": False,
+            "reason": f"{r_k.get('hit_cnt', 2)}图同字[{r_k.get('hit_word', '')}]",
+        })
 
-        # 3) 涨停基因·右侧确认反包
-        r_zr = eval_zt_rebound(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
-        if r_zr.get("passed"):
-            r_zr["next_open_entry"] = False
-            hits.append(r_zr)
+    # 3) 箱体倍阳
+    r_bb = eval_box_break(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
+    if r_bb.get("passed"):
+        r_bb["is_zt_sig"] = False
+        r_bb["next_open_entry"] = False
+        hits.append(r_bb)
 
-        # 4) 箱体极度压缩·倍量出坑阳
-        r_bb = eval_box_break(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
-        if r_bb.get("passed"):
-            r_bb["next_open_entry"] = False
-            hits.append(r_bb)
+    # 4) 低位突破缺口
+    r_gb = eval_gap_break(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
+    if r_gb.get("passed"):
+        r_gb["is_zt_sig"] = bool(r_gb.get("is_zt_gap", False))
+        r_gb["next_open_entry"] = bool(r_gb.get("is_zt_gap", False))
+        hits.append(r_gb)
 
-        # 5) 低位突破型跳空缺口
-        r_gb = eval_gap_break(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
-        if r_gb.get("passed"):
-            r_gb["next_open_entry"] = bool(r_gb.get("is_zt_gap", False))
-            hits.append(r_gb)
+    # 5) 强趋势5日线缩量承接
+    r_sd = eval_strong_dip(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
+    if r_sd.get("passed"):
+        r_sd["is_zt_sig"] = False
+        r_sd["next_open_entry"] = False
+        hits.append(r_sd)
 
-    # 6) 主线容量中军首启（500~1500亿）
-    if 500.0 <= mv <= 1500.0:
-        r_bc = eval_big_cap_start(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
-        if r_bc.get("passed"):
-            r_bc["next_open_entry"] = False
-            hits.append(r_bc)
+    # 6) 涨停基因右侧反包
+    r_zr = eval_zt_rebound(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
+    if r_zr.get("passed"):
+        r_zr["is_zt_sig"] = False
+        r_zr["next_open_entry"] = False
+        hits.append(r_zr)
 
     return hits
 
 
+def resolve_entry_price(entry_mode, s, i, is_zt_sig=False):
+    """
+    严格模拟 5 种实盘买点（返回 (buy_bar_idx, entry_price) 或 (None, 0.0) 表示买不到/不满足挂单条件）
+    严格遵循 A 股真实成交：一字涨停板买不到，信号日已涨停则 E1 尾盘买不到。
+    """
+    n = s["n"]
+    O, H, L, C = s["O"], s["H"], s["L"], s["C"]
+    zt_p = s["zt_price"]
+    open_pct = s["open_pct"]
+
+    if entry_mode == "E1_SIG_CLOSE":
+        if is_zt_sig or bool(s["zt"][i]):
+            return None, 0.0
+        px = float(C[i])
+        return (i, px) if px > 0 else (None, 0.0)
+
+    # 以下买法均在次日 i+1 成交，买入后最早卖出日为 i+2（严格 T+1）
+    if i + 1 >= n:
+        return None, 0.0
+    o1, h1, l1, c1 = float(O[i + 1]), float(H[i + 1]), float(L[i + 1]), float(C[i + 1])
+    zt1 = float(zt_p[i + 1])
+    opct1 = float(open_pct[i + 1])
+    c0 = float(C[i])
+    h0 = float(H[i])
+
+    # 一字板封死买不到
+    if o1 <= 0 or (zt1 > 0 and l1 >= zt1 - 1e-4):
+        return None, 0.0
+
+    if entry_mode == "E2_NEXT_OPEN":
+        if (zt1 > 0 and o1 >= zt1 - 1e-4) or opct1 > 6.0 or opct1 < -4.0:
+            return None, 0.0
+        return i + 1, o1
+
+    if entry_mode == "E3_GOLD_OPEN":
+        if -0.5 <= opct1 <= 2.5:
+            return i + 1, o1
+        return None, 0.0
+
+    if entry_mode == "E4_DIP_BUY":
+        # 次日开盘不能核按（>=-3.5%），盘中回踩至昨收 -1.5% 绿买区挂单成交
+        target_dip = round(c0 * 0.985, 2)
+        if opct1 < -3.5 or opct1 > 3.5:
+            return None, 0.0
+        if l1 <= target_dip:
+            return i + 1, min(o1, target_dip)
+        return None, 0.0
+
+    if entry_mode == "E5_BREAK_CONFIRM":
+        # 次日开盘在 -2.5% ~ +3.5%，盘中放量突破信号日最高价 H[i] 确认承接再买
+        trigger_px = round(h0 * 1.002, 2)
+        if opct1 < -2.5 or opct1 > 3.5:
+            return None, 0.0
+        if zt1 > 0 and trigger_px >= zt1 - 1e-4:
+            return None, 0.0
+        if h1 >= trigger_px:
+            return i + 1, max(o1, trigger_px)
+        return None, 0.0
+
+    return None, 0.0
+
+
+def check_t1_strong_support(entry, o1, h1, l1, c1, zt1, ma5_1):
+    """
+    核心「留还是不留」T+1 尾盘强承接客观量化标准：
+    1) 封死涨停板 -> 必留
+    2) 否则必须同时满足：T+1 收盘浮盈 >= +1.5% + 收盘站稳当日振幅上 60%（等效站稳分时均价）
+       + 上影线 < 30%（无长上影抛压）+ 站稳 5 日均线
+    """
+    is_zt = (zt1 > 0) and (c1 >= zt1 - 1e-4) and (abs(c1 - h1) < 1e-4)
+    if is_zt:
+        return True
+    pnl_pct = (c1 / entry - 1.0) * 100.0
+    amp = max(h1 - l1, 0.001)
+    close_pos = (c1 - l1) / amp
+    upper_shd = (h1 - max(o1, c1)) / amp
+    above_ma5 = (ma5_1 <= 0) or (c1 >= ma5_1)
+    return bool(pnl_pct >= 1.5 and close_pos >= 0.60 and upper_shd < 0.30 and above_ma5)
+
+
+def simulate_all_exits_12d(entry, s, buy_bar, fee_pct=0.20):
+    """
+    针对单笔真实入场 (buy_bar, entry)，一次并行算出全部 8 种卖法（1日/2日/留强去弱/55分批/移动止盈）
+    的精确扣费收益。保守原则：同日同时触红线与橙区一律先算止损，绝不美化。
+    """
+    n = s["n"]
+    k1 = buy_bar + 1
+    k2 = buy_bar + 2
+    if k2 >= n or entry <= 0:
+        return None
+
+    o1, h1, l1, c1 = float(s["O"][k1]), float(s["H"][k1]), float(s["L"][k1]), float(s["C"][k1])
+    o2, h2, l2, c2 = float(s["O"][k2]), float(s["H"][k2]), float(s["L"][k2]), float(s["C"][k2])
+    zt1 = float(s["zt_price"][k1])
+    ma5_1 = _sf(s["ma5"][k1], 0.0)
+
+    def _ret(px):
+        return round((px / entry - 1.0) * 100.0 - fee_pct, 2)
+
+    stop35 = round(entry * 0.965, 2)
+    tp25 = round(entry * 1.025, 2)
+    tp30 = round(entry * 1.030, 2)
+    tp35 = round(entry * 1.035, 2)
+    tp50 = round(entry * 1.050, 2)
+    tp60 = round(entry * 1.060, 2)
+    tp70 = round(entry * 1.070, 2)
+    be_px = round(entry * 1.002, 2)
+
+    hit_stop1 = (l1 <= stop35)
+    stop1_px = min(o1, stop35)
+    strong_t1 = (not hit_stop1) and check_t1_strong_support(entry, o1, h1, l1, c1, zt1, ma5_1)
+
+    # X1: 1日·T+1收盘全卖
+    x1 = _ret(c1)
+
+    # X2: 1日·急冲+2.5%快跑 / -3.5%止损 / T+1尾盘清
+    if hit_stop1:
+        x2 = _ret(stop1_px)
+    elif h1 >= tp25:
+        x2 = _ret(max(o1, tp25))
+    else:
+        x2 = _ret(c1)
+
+    # X3: 1日·对称±3.5%短跑 / T+1尾盘清
+    if hit_stop1:
+        x3 = _ret(stop1_px)
+    elif h1 >= tp35:
+        x3 = _ret(max(o1, tp35))
+    else:
+        x3 = _ret(c1)
+
+    # X4: 1~2日·核心「强承接留T+2 / 弱承接T+1清」
+    if hit_stop1:
+        x4 = _ret(stop1_px)
+    elif not strong_t1:
+        x4 = _ret(c1)
+    else:
+        # 留到 T+2：底线抬至保本位，冲+6%落袋，否则T+2收盘清
+        if l2 <= be_px:
+            x4 = _ret(min(o2, be_px))
+        elif h2 >= tp60:
+            x4 = _ret(max(o2, tp60))
+        else:
+            x4 = _ret(c2)
+
+    # X5: 1~2日·55分批（T+1冲+3%卖半·余仓保本留T+2）
+    if hit_stop1:
+        x5 = _ret(stop1_px)
+    elif h1 >= tp30:
+        r_half1 = _ret(max(o1, tp30))
+        if l2 <= be_px:
+            r_half2 = _ret(min(o2, be_px))
+        elif h2 >= tp70:
+            r_half2 = _ret(max(o2, tp70))
+        else:
+            r_half2 = _ret(c2)
+        x5 = round(0.5 * r_half1 + 0.5 * r_half2, 2)
+    elif strong_t1:
+        if l2 <= be_px:
+            x5 = _ret(min(o2, be_px))
+        elif h2 >= tp60:
+            x5 = _ret(max(o2, tp60))
+        else:
+            x5 = _ret(c2)
+    else:
+        x5 = _ret(c1)
+
+    # X6: 2日·T+2收盘全卖
+    x6 = _ret(c2)
+
+    # X7: 2日·宽止盈+6% / 紧止损-3.5% / T+2尾盘清
+    if hit_stop1:
+        x7 = _ret(stop1_px)
+    elif h1 >= tp60:
+        x7 = _ret(max(o1, tp60))
+    elif l2 <= stop35:
+        x7 = _ret(min(o2, stop35))
+    elif h2 >= tp60:
+        x7 = _ret(max(o2, tp60))
+    else:
+        x7 = _ret(c2)
+
+    # X8: 2日·保本移动止盈（盈3.5%且收>1%锁保本；冲+6%锁+5%移动保护）
+    if hit_stop1:
+        x8 = _ret(stop1_px)
+    else:
+        armed_be = (h1 >= tp35) and (c1 >= entry * 1.01)
+        floor2 = be_px if armed_be else stop35
+        if l2 <= floor2:
+            x8 = _ret(min(o2, floor2))
+        elif h2 >= tp60:
+            x8 = _ret(max(o2, tp50 if c2 < tp50 else c2))
+        else:
+            x8 = _ret(c2)
+
+    return {
+        "X1_T1_CLOSE": x1,
+        "X2_T1_QUICK25": x2,
+        "X3_T1_SYM35": x3,
+        "X4_T1_KEEP_T2": x4,
+        "X5_SPLIT_12D": x5,
+        "X6_T2_CLOSE": x6,
+        "X7_T2_WIDE_TP": x7,
+        "X8_T2_TRAIL": x8,
+        "max_1d": round((h1 / entry - 1.0) * 100.0 - fee_pct, 2),
+        "max_2d": round((max(h1, h2) / entry - 1.0) * 100.0 - fee_pct, 2),
+        "min_2d": round((min(l1, l2) / entry - 1.0) * 100.0, 2),
+        "strong_t1": strong_t1,
+    }
+
+
+def calc_ret_metrics(rets, max_arr=None, min_arr=None):
+    """通用扣费收益统计（样本数、胜率、均益、盈亏比、给肉率、深坑率）"""
+    cnt = len(rets)
+    if cnt == 0:
+        return {
+            "cnt": 0, "win": 0.0, "avg": 0.0, "pl": 0.0,
+            "pop25": 0.0, "pit35": 0.0, "max_loss": 0.0,
+        }
+    arr = np.array(rets, dtype=float)
+    wins = arr[arr > 0]
+    losses = arr[arr <= 0]
+    aw = float(np.mean(wins)) if len(wins) else 0.0
+    al = float(np.mean(np.abs(losses))) if len(losses) else 0.0
+    pl = round(aw / al, 2) if al > 1e-6 else (9.99 if aw > 0 else 0.0)
+    pop25 = round(float(np.mean(np.array(max_arr, dtype=float) >= 2.5)) * 100.0, 1) if max_arr is not None and len(max_arr) else 0.0
+    pit35 = round(float(np.mean(np.array(min_arr, dtype=float) <= -3.5)) * 100.0, 1) if min_arr is not None and len(min_arr) else 0.0
+    return {
+        "cnt": cnt,
+        "win": round(float(np.mean(arr > 0)) * 100.0, 1),
+        "avg": round(float(np.mean(arr)), 2),
+        "pl": pl,
+        "pop25": pop25,
+        "pit35": pit35,
+        "max_loss": round(float(np.min(arr)), 2),
+    }
+
+
+# ==================== 保留 V13.0 兼容函数（供 forward_tracker.py 直接调用） ====================
 def simulate_3d_certainty(entry, stop_eff, sell_eff, bars_3d, fee_pct=0.20):
-    """
-    全系统唯一「3日内确定性」考核尺子：
-    bars_3d: 长度为 3 的列表，每项为 (open, high, low, close) 对应 T+1, T+2, T+3
-    返回 dict：3日最高给肉、3日最大坑、四色纪律3日净收益、退出标签、T+1/T+2/T+3收盘收益
-    """
     if entry <= 0 or len(bars_3d) < 3:
         return None
     o1, h1, l1, c1 = bars_3d[0]
@@ -454,7 +731,6 @@ def simulate_3d_certainty(entry, stop_eff, sell_eff, bars_3d, fee_pct=0.20):
     ret_t2 = (c2 / entry - 1.0) * 100.0 - fee_pct
     ret_t3 = (c3 / entry - 1.0) * 100.0 - fee_pct
 
-    # 四色纪律逐日模拟（保守优先：同日同时触红线和橙区，按先止损算，绝不美化）
     exit_px = c3
     exit_tag = "T+3尾盘清"
     hit_stop = False
@@ -486,7 +762,6 @@ def simulate_3d_certainty(entry, stop_eff, sell_eff, bars_3d, fee_pct=0.20):
 
 
 def calc_3d_metrics(trades):
-    """汇总一组交易的 5 项 3 日确定性硬指标"""
     cnt = len(trades)
     if cnt == 0:
         return {
