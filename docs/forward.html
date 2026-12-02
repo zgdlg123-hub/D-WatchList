@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>V13.0 轨道二 · 永久高分前向追踪池（3日确定性 + 至今盈亏）</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
+    body { margin: 0; background: #090d16; color: #e2e8f0; padding: 10px; }
+    .wrap { max-width: 1360px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #0f1624; border: 1px solid #1e293b; border-radius: 14px; padding: 13px 15px; margin-bottom: 10px; }
+    h1 { margin: 0; font-size: 18px; color: #facc15; }
+    .meta { font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.5; }
+    .nav-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .nav-btn { background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 9px; padding: 7px 11px; font-size: 12.2px; font-weight: 700; text-decoration: none; }
+    .nav-btn.blue { background: #1d4ed8; border-color: #3b82f6; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 11px 10px; text-align: center; }
+    .kpi.core { border-color: #eab308; background: linear-gradient(135deg, rgba(234,179,8,0.14), #0f1624); }
+    .kpi .k { font-size: 11.5px; color: #94a3b8; }
+    .kpi .v { font-size: 20px; font-weight: 900; margin-top: 4px; }
+    .kpi .s { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .note { background: rgba(22,163,74,0.14); border: 1px dashed #22c55e; color: #bbf7d0; border-radius: 10px; padding: 9px 12px; font-size: 12px; line-height: 1.6; margin-bottom: 10px; }
+    .card { background: #0f1624; border: 1px solid #1e293b; border-radius: 13px; padding: 13px 14px; margin-bottom: 10px; }
+    .card h2 { margin: 0 0 9px 0; font-size: 14.5px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .card h2 span { font-size: 11px; color: #94a3b8; font-weight: 500; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+    .tbl-box { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 12.2px; }
+    th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #1e293b; white-space: nowrap; }
+    th { background: #141d2e; color: #94a3b8; font-weight: 700; }
+    td:first-child, th:first-child { text-align: left; padding-left: 10px; position: sticky; left: 0; background: #0f1624; }
+    th:first-child { background: #141d2e; }
+    .up { color: #f87171; font-weight: 700; }
+    .dn { color: #4ade80; font-weight: 700; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #1e293b; color: #38bdf8; }
+    .pill.done { background: rgba(22,163,74,0.25); color: #86efac; }
+    .pill.run { background: rgba(234,179,8,0.22); color: #fde68a; }
+    .pill.mine { background: rgba(220,38,38,0.3); color: #fecaca; }
+    .pill.pos { background: rgba(56,189,248,0.24); color: #bae6fd; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .fbtn { border: 1px solid #334155; background: #141d2e; color: #cbd5e1; border-radius: 999px; padding: 5px 10px; font-size: 11.8px; font-weight: 700; cursor: pointer; }
+    .fbtn.active { background: #facc15; color: #0f172a; border-color: #facc15; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>📊 V13.0 永久前向追踪池 · 真行情验真成绩单</h1>
+        <div class="meta" id="metaTxt">加载中...</div>
+      </div>
+      <div class="nav-btns">
+        <a class="nav-btn blue" href="./backtest.html">🔬 轨道一·2年赛马报告</a>
+        <a class="nav-btn" href="./index.html">← 返回盯盘看板</a>
+      </div>
+    </div>
+
+    <div class="note">
+      📌 <b>专家定稿入池规则（永久留档·永不删除）</b>：每日收盘后自动收录<b>「总分≥70分」</b>及<b>「命中6大形态且技分≥54分 / 老王主线补涨」</b>标的，按 <b>≥85分 / 80~84分 / 70~79分 / 纯技术对照</b> 自动分档归因；满 3 个交易日自动定格<b>「3日内确定性」</b>官方成绩单，同时持续追踪<b>「入池至今累计盈亏」</b>！
+    </div>
+
+    <div class="kpis" id="kpiRow"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>🎯 维度一：按分数段验真（打分是否真准？） <span>重点看 ≥85 / 80~84 / 70~79 差异</span></h2>
+        <div class="tbl-box"><table><thead><tr><th>分数分档</th><th>收录/已结3日</th><th>3日给肉≥2.5%</th><th>3日深坑≤-3.5%</th><th>3日四色均益</th><th>入池至今均益</th></tr></thead><tbody id="tierTbody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>💰 维度二：老王明暗盘真金归因 <span>验证老王暗盘到底加了多少胜率</span></h2>
+        <div class="tbl-box"><table><thead><tr><th>老王资金类别</th><th>收录/已结3日</th><th>3日给肉≥2.5%</th><th>3日深坑≤-3.5%</th><th>3日四色均益</th><th>入池至今均益</th></tr></thead><tbody id="lwTbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>🏆 维度三：6大形态 + 主线补涨 实盘赛马 <span>全量前向样本对比</span></h2>
+        <div class="tbl-box"><table><thead><tr><th>形态类别</th><th>收录/已结3日</th><th>3日给肉≥2.5%</th><th>3日胜率</th><th>3日四色均益</th><th>入池至今均益</th></tr></thead><tbody id="patTbody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>🌡️ 维度四：大盘择时 &amp; 东财公告催化对照 <span>正面公告 vs 负面公告雷</span></h2>
+        <div class="tbl-box"><table><thead><tr><th>环境 / 公告</th><th>收录/已结3日</th><th>3日给肉≥2.5%</th><th>3日深坑≤-3.5%</th><th>3日四色均益</th><th>入池至今均益</th></tr></thead><tbody id="envTbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧾 永久前向追踪总账本（点击上方标签筛选 · 永不删历史） <span id="ledgerCnt"></span></h2>
+      <div class="filters" id="filterRow"></div>
+      <div class="tbl-box">
+        <table style="min-width:1020px;">
+          <thead>
+            <tr>
+              <th>入池日</th><th>股票(行业)</th><th>形态</th><th>总分(技分)</th><th>老王明暗盘</th><th>公告/大盘</th>
+              <th>入池价</th><th>3日最高/最大坑</th><th>四色3日收益</th><th>3日状态</th><th>最新价 / 至今盈亏</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+const FWD = {"meta": {"updated_at": "2026-12-02 15:59:18", "trade_date": "2026-12-02", "total_records": 7, "settled_records": 0, "tracking_records": 7}, "pattern_cn": {"BOX_BREAK": "📦 箱体压紧·倍量出坑", "GAP_BREAK": "⚡ 低位突破型跳空缺口", "DRAGON": "🚀 低位龙头(强板)", "KW_RES": "⚡ 关键词共振(右侧)", "COIL_PREP": "🔭 蓄势预备池(待点火)", "SECTOR_CATCHUP": "🔥 老王主线·低位补涨", "HIGH_SCORE": "🏆 看板高分留档"}, "overall": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 7, "settled_cnt": 0, "live_avg": -0.2}, "by_tier": {"S+级 (≥85分)": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 3, "settled_cnt": 0, "live_avg": -0.2}, "S级 (80~84分)": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 2, "settled_cnt": 0, "live_avg": -0.2}, "A级 (70~79分)": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 0, "settled_cnt": 0, "live_avg": 0.0}, "纯技术对照(未验老王)": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 1, "settled_cnt": 0, "live_avg": -0.2}, "B级 (<70分)": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 1, "settled_cnt": 0, "live_avg": -0.2}}, "by_lw": {"明暗双入": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 2, "settled_cnt": 0, "live_avg": -0.2}, "明砸暗吸": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 3, "settled_cnt": 0, "live_avg": -0.2}, "待老王/纯技术": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 1, "settled_cnt": 0, "live_avg": -0.2}, "明拉暗砸(诱多)": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 1, "settled_cnt": 0, "live_avg": -0.2}}, "by_pattern": {"BOX_BREAK": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 0, "settled_cnt": 0, "live_avg": 0.0}, "GAP_BREAK": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 0, "settled_cnt": 0, "live_avg": 0.0}, "DRAGON": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 1, "settled_cnt": 0, "live_avg": -0.2}, "KW_RES": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 0, "settled_cnt": 0, "live_avg": 0.0}}, "by_regime": {"冰点": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 0, "settled_cnt": 0, "live_avg": 0.0}, "暖盘": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 7, "settled_cnt": 0, "live_avg": -0.2}, "分化": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 0, "settled_cnt": 0, "live_avg": 0.0}}, "by_ann": {"🌟正面催化": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 2, "settled_cnt": 0, "live_avg": -0.2}, "中性": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 4, "settled_cnt": 0, "live_avg": -0.2}, "💣公告雷": {"cnt": 0, "pop25": 0.0, "pop40": 0.0, "pit35": 0.0, "stop_rate": 0.0, "win_3d": 0.0, "avg_3d": 0.0, "pl_ratio": 0.0, "avg_t1": 0.0, "avg_t2": 0.0, "avg_t3": 0.0, "max_loss": 0.0, "max_consec_loss": 0, "best_day": "样本不足", "total_cnt": 1, "settled_cnt": 0, "live_avg": -0.2}}, "records": [{"date": "2026-12-02", "code": "002468", "name": "申通快递", "mv": 213, "real_industry": "物流", "pool": "COIL_PREP", "hit_word": "箱体蓄势", "tech_score": 56, "total_score": 96, "lw_mp": "-348.77", "lw_ap": "2426.12", "lw_tag": "明砸暗吸", "regime": "暖盘", "entry": 14.53, "stop_line": 13.4, "sell_target": 15.97, "next_open_entry": false, "entry_locked": true, "ann_type": "🌟正面催化", "ann_kw": "回购", "ann_delta": 5, "status": "tracking", "tracked_days": 0, "latest_price": 14.53, "latest_date": "2026-12-02", "cum_ret_now": -0.2}, {"date": "2026-12-02", "code": "000683", "name": "博源化工", "mv": 211, "real_industry": "化学原料", "pool": "COIL_PREP", "hit_word": "箱体蓄势", "tech_score": 60, "total_score": 95, "lw_mp": "2787.04", "lw_ap": "1377.34", "lw_tag": "明暗双入", "regime": "暖盘", "entry": 6.31, "stop_line": 5.79, "sell_target": 6.6, "next_open_entry": false, "entry_locked": true, "ann_type": "中性", "ann_kw": "", "ann_delta": 0, "status": "tracking", "tracked_days": 0, "latest_price": 6.31, "latest_date": "2026-12-02", "cum_ret_now": -0.2}, {"date": "2026-12-02", "code": "600930", "name": "华电新能", "mv": 437, "real_industry": "电力", "pool": "COIL_PREP", "hit_word": "箱体蓄势", "tech_score": 53, "total_score": 88, "lw_mp": "-1359.74", "lw_ap": "9200.45", "lw_tag": "明砸暗吸", "regime": "暖盘", "entry": 4.07, "stop_line": 3.84, "sell_target": 4.3, "next_open_entry": false, "entry_locked": true, "ann_type": "中性", "ann_kw": "", "ann_delta": 0, "status": "tracking", "tracked_days": 0, "latest_price": 4.07, "latest_date": "2026-12-02", "cum_ret_now": -0.2}, {"date": "2026-12-02", "code": "600057", "name": "厦门象屿", "mv": 127, "real_industry": "物流", "pool": "COIL_PREP", "hit_word": "箱体蓄势", "tech_score": 57, "total_score": 80, "lw_mp": "-428.39", "lw_ap": "2041.40", "lw_tag": "明砸暗吸", "regime": "暖盘", "entry": 6.07, "stop_line": 5.57, "sell_target": 6.45, "next_open_entry": false, "entry_locked": true, "ann_type": "💣公告雷", "ann_kw": "减持", "ann_delta": -12, "status": "tracking", "tracked_days": 0, "latest_price": 6.07, "latest_date": "2026-12-02", "cum_ret_now": -0.2}, {"date": "2026-12-02", "code": "600535", "name": "天士力", "mv": 213, "real_industry": "中药Ⅱ", "pool": "COIL_PREP", "hit_word": "箱体蓄势", "tech_score": 53, "total_score": 80, "lw_mp": "519.37", "lw_ap": "2013.57", "lw_tag": "明暗双入", "regime": "暖盘", "entry": 14.23, "stop_line": 13.66, "sell_target": 15.13, "next_open_entry": false, "entry_locked": true, "ann_type": "中性", "ann_kw": "", "ann_delta": 0, "status": "tracking", "tracked_days": 0, "latest_price": 14.23, "latest_date": "2026-12-02", "cum_ret_now": -0.2}, {"date": "2026-12-02", "code": "603583", "name": "捷昌驱动", "mv": 107.0, "real_industry": "", "pool": "DRAGON", "hit_word": "强板", "tech_score": 56, "total_score": 61, "lw_mp": null, "lw_ap": null, "lw_tag": "待老王/纯技术", "regime": "暖盘", "entry": 27.85, "stop_line": 26.47, "sell_target": 28.56, "next_open_entry": true, "entry_locked": false, "ann_type": "🌟正面催化", "ann_kw": "回购", "ann_delta": 5, "status": "tracking", "tracked_days": 0, "latest_price": 27.85, "latest_date": "2026-12-02", "cum_ret_now": -0.2}, {"date": "2026-12-02", "code": "600301", "name": "华锡有色", "mv": 123, "real_industry": "小金属", "pool": "COIL_PREP", "hit_word": "箱体蓄势", "tech_score": 58, "total_score": 43, "lw_mp": "254.70", "lw_ap": "-451.61", "lw_tag": "明拉暗砸(诱多)", "regime": "暖盘", "entry": 44.67, "stop_line": 42.06, "sell_target": 47.99, "next_open_entry": false, "entry_locked": true, "ann_type": "中性", "ann_kw": "", "ann_delta": 0, "status": "tracking", "tracked_days": 0, "latest_price": 44.67, "latest_date": "2026-12-02", "cum_ret_now": -0.2}]};
+const PAT_CN = FWD.pattern_cn || {};
+function clsVal(v){ return v == null ? "" : (Number(v) > 0 ? "up" : (Number(v) < 0 ? "dn" : "")); }
+function fmtPct(v){ if(v == null) return "-"; const n = Number(v); return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`; }
+
+document.getElementById("metaTxt").textContent =
+  `最后更新：${FWD.meta.updated_at} ｜ 最新交易日：${FWD.meta.trade_date} ｜ 累计永久收录：${FWD.meta.total_records} 笔（已满3日结案 ${FWD.meta.settled_records} 笔 · 追踪中 ${FWD.meta.tracking_records} 笔）`;
+
+const ov = FWD.overall;
+document.getElementById("kpiRow").innerHTML = `
+  <div class="kpi core"><div class="k">🏆 已结案 3日四色扣费均益</div><div class="v ${clsVal(ov.avg_3d)}">${fmtPct(ov.avg_3d)}</div><div class="s">已结案 ${ov.settled_cnt} 笔 · 胜率 ${ov.win_3d}% / 盈亏比 ${ov.pl_ratio}</div></div>
+  <div class="kpi core"><div class="k">🎯 3日给肉≥2.5% / 深坑≤-3.5%</div><div class="v" style="color:#38bdf8;">${ov.pop25}% / ${ov.pit35}%</div><div class="s">给肉≥4%达 ${ov.pop40}% · 触红止损 ${ov.stop_rate}%</div></div>
+  <div class="kpi"><div class="k">📈 全池入池至今累计均益</div><div class="v ${clsVal(ov.live_avg)}">${fmtPct(ov.live_avg)}</div><div class="s">共 ${ov.total_cnt} 笔永久留档实时核算</div></div>
+  <div class="kpi"><div class="k">⚡ 距离30笔验真样本进度</div><div class="v" style="color:#facc15;">${ov.settled_cnt} / 30</div><div class="s">${ov.settled_cnt >= 30 ? "✅ 已达最小统计学归因样本" : "持续自动积累，满30笔做减法"}</div></div>
+`;
+
+function renderGroupTable(tbodyId, obj, showWin=false){
+  const entries = Object.entries(obj || {});
+  document.getElementById(tbodyId).innerHTML = entries.length ? entries.map(([k, st]) => `
+    <tr>
+      <td><b>${PAT_CN[k] || k}</b></td>
+      <td>${st.total_cnt} / ${st.settled_cnt}</td>
+      <td>${st.settled_cnt ? st.pop25 + "%" : "-"}</td>
+      <td>${st.settled_cnt ? (showWin ? st.win_3d + "%" : st.pit35 + "%") : "-"}</td>
+      <td class="${st.settled_cnt ? clsVal(st.avg_3d) : ''}">${st.settled_cnt ? fmtPct(st.avg_3d) : "待满3日"}</td>
+      <td class="${clsVal(st.live_avg)}">${fmtPct(st.live_avg)}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="6" style="color:#64748b;padding:16px;">暂无数据</td></tr>`;
+}
+
+renderGroupTable("tierTbody", FWD.by_tier, false);
+renderGroupTable("lwTbody", FWD.by_lw, false);
+renderGroupTable("patTbody", FWD.by_pattern, true);
+
+const envMerged = {};
+Object.entries(FWD.by_regime || {}).forEach(([k, v]) => envMerged["大盘·" + k] = v);
+Object.entries(FWD.by_ann || {}).forEach(([k, v]) => envMerged["公告·" + k] = v);
+renderGroupTable("envTbody", envMerged, false);
+
+let CUR_FILTER = "ALL";
+const FILTER_TABS = [
+  ["ALL", "📋 全部永久记录"],
+  ["S80", "🏆 ≥80分尖子"],
+  ["A70", "✅ ≥70分达标"],
+  ["LW_OK", "💰 老王真金(双入/暗吸)"],
+  ["SETTLED", "🏁 已满3日结案"],
+  ["TRACKING", "⏳ 3日追踪中"],
+];
+
+function renderLedger(){
+  document.getElementById("filterRow").innerHTML = FILTER_TABS.map(([k, lbl]) =>
+    `<button class="fbtn ${CUR_FILTER === k ? 'active' : ''}" onclick="CUR_FILTER='${k}';renderLedger()">${lbl}</button>`
+  ).join("");
+  const all = FWD.records || [];
+  const list = all.filter(r => {
+    if (CUR_FILTER === "S80") return Number(r.total_score || 0) >= 80 && r.lw_tag !== "待老王/纯技术";
+    if (CUR_FILTER === "A70") return Number(r.total_score || 0) >= 70 && r.lw_tag !== "待老王/纯技术";
+    if (CUR_FILTER === "LW_OK") return r.lw_tag === "明暗双入" || r.lw_tag === "明砸暗吸";
+    if (CUR_FILTER === "SETTLED") return r.status === "settled_3d";
+    if (CUR_FILTER === "TRACKING") return r.status !== "settled_3d";
+    return true;
+  });
+  document.getElementById("ledgerCnt").textContent = `当前显示 ${list.length} / ${all.length} 笔`;
+  document.getElementById("ledgerTbody").innerHTML = list.length ? list.map(r => {
+    const annTag = r.ann_type === "💣公告雷" ? `<span class="pill mine">💣${r.ann_kw || "雷"}</span>` : (r.ann_type === "🌟正面催化" ? `<span class="pill pos">🌟${r.ann_kw || "催化"}</span>` : "中性");
+    const stTag = r.status === "settled_3d"
+      ? `<span class="pill done">${r.exit_tag || "已结案"}</span>`
+      : `<span class="pill run">追踪第${r.tracked_days || 0}/3日</span>`;
+    const scoreTxt = r.lw_tag === "待老王/纯技术" ? `技${r.tech_score} (待验)` : `<b>${r.total_score}</b> (技${r.tech_score})`;
+    return `<tr>
+      <td>${r.date}</td>
+      <td><b>${r.name}</b> <span style="color:#64748b;">${r.code}${r.real_industry ? "·" + r.real_industry : ""}</span></td>
+      <td>${PAT_CN[r.pool] || r.pool}</td>
+      <td>${scoreTxt}</td>
+      <td>${r.lw_tag || "-"}</td>
+      <td>${annTag} · ${r.regime || "-"}</td>
+      <td>${r.entry}</td>
+      <td><span class="${clsVal(r.max_3d)}">${fmtPct(r.max_3d)}</span> / <span class="dn">${fmtPct(r.min_3d)}</span></td>
+      <td class="${clsVal(r.ret_rule_3d)}">${fmtPct(r.ret_rule_3d)}</td>
+      <td>${stTag}</td>
+      <td>${r.latest_price || "-"} (<span class="${clsVal(r.cum_ret_now)}">${fmtPct(r.cum_ret_now)}</span>)</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="11" style="padding:22px;color:#64748b;">当前筛选下暂无记录</td></tr>`;
+}
+renderLedger();
+</script>
+</body>
+</html>
