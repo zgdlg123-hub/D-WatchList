@@ -2197,16 +2197,34 @@ function getVisibleRows() {
   if (VIEW_TAB === "manual") return rows.filter(r => r.source === "manual");
   return rows;
 }
-async function ensureChartsLoaded(forceReload=false) {
-  if (CHARTS_LOADED && !forceReload) return CHARTS_MAP;
-  if (CHARTS_LOADING_PROMISE && !forceReload) return CHARTS_LOADING_PROMISE;
+async function ensureChartsLoaded(forceReload=false, requireCode="") {
+  const needCode = String(requireCode || "").trim();
+  const hasNeeded = !needCode || Boolean(CHARTS_MAP && CHARTS_MAP[needCode]);
+  if (CHARTS_LOADED && !forceReload && hasNeeded) return CHARTS_MAP;
+  if (CHARTS_LOADING_PROMISE && !forceReload && hasNeeded) return CHARTS_LOADING_PROMISE;
   CHARTS_LOADING_PROMISE = (async () => {
+    // 强刷或指定股票缺失时，若已绑定遥控器，优先直连 GitHub Raw API（彻底绕过 GitHub Pages 30~90秒CDN缓存延迟！）
+    if (getPat() && REPO && (forceReload || (needCode && !(CHARTS_MAP && CHARTS_MAP[needCode])))) {
+      try {
+        const chData = await ghGetRawJsonFile("docs/charts.json");
+        if (chData && typeof chData === "object") { CHARTS_MAP = chData; CHARTS_LOADED = true; return CHARTS_MAP; }
+      } catch (_) {}
+    }
     try {
       const resp = await fetch("./charts.json?_=" + Date.now(), { cache: "no-store" });
-      if (resp.ok) { const c = await resp.json(); if (c && typeof c === "object") { CHARTS_MAP = c; CHARTS_LOADED = true; return CHARTS_MAP; } }
+      if (resp.ok) {
+        const c = await resp.json();
+        if (c && typeof c === "object") {
+          CHARTS_MAP = c; CHARTS_LOADED = true;
+          if (!needCode || CHARTS_MAP[needCode]) return CHARTS_MAP;
+        }
+      }
     } catch (_) {}
     if (getPat() && REPO) {
-      try { const { data: chData } = await ghGetJsonFile("docs/charts.json"); if (chData && typeof chData === "object") { CHARTS_MAP = chData; CHARTS_LOADED = true; } } catch (_) {}
+      try {
+        const chData = await ghGetRawJsonFile("docs/charts.json");
+        if (chData && typeof chData === "object") { CHARTS_MAP = chData; CHARTS_LOADED = true; }
+      } catch (_) {}
     }
     return CHARTS_MAP;
   })();
@@ -2260,15 +2278,40 @@ async function ghReq(path, method="GET", body=null) {
   if (!resp.ok) { const err = new Error(data.message || ("HTTP " + resp.status)); err.status = resp.status; throw err; }
   return data;
 }
-async function resolveWorkflowInfo() {
+const WF_CACHE_KEY = "DWL_WF_INFO_V1";
+async function resolveWorkflowInfo(forceRefresh=false) {
+  if (!forceRefresh) {
+    try {
+      const c = JSON.parse(localStorage.getItem(WF_CACHE_KEY) || "null");
+      if (c && c.repo === REPO && c.id && (Date.now() - Number(c.ts || 0)) < 7 * 86400 * 1000) return c;
+    } catch (_) {}
+  }
   const res = await ghReq("actions/workflows");
   const wfs = (res.workflows || []).filter(w => w.state === "active");
   if (!wfs.length) throw new Error("仓库 .github/workflows/ 下没有已启用的工作流文件");
-  return wfs.find(w => (w.path || "").endsWith("/system.yml")) || wfs.find(w => /V9|V10|V11|V13|V14|选股|盯盘/i.test(w.name || "")) || wfs[0];
+  const picked = wfs.find(w => (w.path || "").endsWith("/system.yml")) || wfs.find(w => /V9|V10|V11|V13|V14|V15|选股|盯盘/i.test(w.name || "")) || wfs[0];
+  try { localStorage.setItem(WF_CACHE_KEY, JSON.stringify({ repo: REPO, id: picked.id, name: picked.name, path: picked.path, ts: Date.now() })); } catch (_) {}
+  return picked;
+}
+async function ghGetRawJsonFile(filePath) {
+  const pat = getPat();
+  if (!pat) throw new Error("未绑定遥控钥匙");
+  if (!REPO || REPO.indexOf("/") === -1) throw new Error("未识别到 GitHub 仓库名");
+  const url = `https://api.github.com/repos/${REPO}/contents/${filePath}?ref=main&_=${Date.now()}`;
+  const resp = await fetch(url, {
+    method: "GET",
+    headers: { "Authorization": "Bearer " + pat, "Accept": "application/vnd.github.raw" }
+  });
+  if (!resp.ok) { const err = new Error("HTTP " + resp.status); err.status = resp.status; throw err; }
+  return await resp.json();
 }
 async function ghGetJsonFile(filePath) {
   const res = await ghReq(`contents/${filePath}?ref=main`);
-  return { sha: res.sha, data: JSON.parse(b64ToUtf8(res.content)) };
+  if (res && res.content) {
+    return { sha: res.sha, data: JSON.parse(b64ToUtf8(res.content)) };
+  }
+  const rawData = await ghGetRawJsonFile(filePath);
+  return { sha: res && res.sha ? res.sha : null, data: rawData };
 }
 async function ghPutFile(filePath, contentB64, message, sha=null) {
   const payload = { message, content: contentB64, branch: "main" };
@@ -2935,6 +2978,14 @@ function closeChartModal() { OPEN_CHART_CODE = null; disposeCharts(); document.g
 function switchModalTab(tab) { MODAL_TAB = tab; if (OPEN_CHART_CODE) openStockModal(OPEN_CHART_CODE, tab); }
 function openFourCharts(code) { openStockModal(code, "charts"); }
 function openBriefModal(code) { openStockModal(code, "brief"); }
+async function reloadModalChartsNow(code) {
+  const cStr = String(code || "").trim();
+  showGlobalRefresh(`🔄 正在直连云端强刷 ${cStr} 最新四联图...`, "fast", 0, false);
+  await ensureChartsLoaded(true, cStr);
+  refreshSingleQuote(cStr);
+  if (OPEN_CHART_CODE === cStr) openStockModal(cStr, "charts");
+  showGlobalRefresh(`✅ ${cStr} 四联图数据包已强刷完成！`, "done", 3000, false);
+}
 function updateOpenModalLiveDom() {
   if (!OPEN_CHART_CODE) return;
   const s = (STATE.rows || []).find(x => String(x.code).trim() === OPEN_CHART_CODE);
@@ -2985,21 +3036,32 @@ async function openStockModal(code, tab="brief") {
     document.getElementById("chartModal").classList.add("show");
     return;
   }
-  if (!CHARTS_LOADED) {
-    document.getElementById("chartSheet").innerHTML = headHtml + `<div style="padding:36px;text-align:center;color:#94a3b8;">⏳ 正在按需加载四联图历史数据包...</div>`;
+  const chartFreshRowHtml = `
+    <div class="cs-fresh-row">
+      <button class="cs-fr-btn" onclick="refreshSingleQuote('${esc(cStr)}')">🟢 仅刷现价 (${LAST_LIVE_TIME})</button>
+      <button class="cs-fr-btn" onclick="reloadModalChartsNow('${esc(cStr)}')">🔄 重拉四图数据</button>
+      <button class="cs-fr-btn" onclick="triggerSingleStockRecalc('${esc(cStr)}','${esc(s.name)}')">⚡ 单票重算四图(快)</button>
+      <button class="cs-fr-btn" onclick="goFetchLaowang(['${esc(cStr)}'])">💰 单票验老王</button>
+    </div>
+  `;
+  if (!CHARTS_LOADED || !CHARTS_MAP[cStr]) {
+    document.getElementById("chartSheet").innerHTML = headHtml + chartFreshRowHtml + `<div style="padding:36px;text-align:center;color:#94a3b8;">⏳ 正在直连拉取 ${esc(s.name)}(${esc(cStr)}) 最新四联图数据包...</div>`;
     document.getElementById("chartModal").classList.add("show");
-    await ensureChartsLoaded(false);
+    await ensureChartsLoaded(!CHARTS_MAP[cStr], cStr);
     if (OPEN_CHART_CODE !== cStr || MODAL_TAB !== "charts") return;
   }
   const chartData = CHARTS_MAP[cStr];
-  document.getElementById("chartSheet").innerHTML = headHtml + `
+  document.getElementById("chartSheet").innerHTML = headHtml + chartFreshRowHtml + `
     <div class="pane-box"><div class="pane-txt" style="color:#ffd60a"><b>图1·五阶段主图（淡青筑底·亮金箱启/缺启·洋红二波·橘红高潮）：</b>${esc(s.c1_cmd || "-")}</div><div id="ch1" class="c-main"></div></div>
     <div class="pane-box"><div class="pane-txt" style="color:#ffd60a"><b>图2·结构风控雷达：</b>${esc(s.c4_top || "-")} <span style="color:#c084fc;">[紫线=趋势效率 · 金点=缩量压紧]</span></div><div id="ch4" class="c-rad"></div><div class="pane-bot" style="color:#64d2ff">${esc(s.c4_bot || "-")}</div></div>
     <div class="pane-box"><div class="pane-txt" style="color:#ff8a80"><b>图3·日线估算资金（终审以老王明暗盘为准）：</b>${esc(s.c2_top || "-")}（筹峰${s.scr ?? "-"} · 底峰${s.bot_support ?? "-"}%）</div><div id="ch2" class="c-sub"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c2_bot || "-")}</div></div>
     <div class="pane-box"><div class="pane-txt" style="color:#ff8a80"><b>图4·六灯体检：</b>${esc(s.c3_top || "-")}</div><div id="ch3" class="c-lights"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c3_bot || "-")}</div></div>
   `;
   document.getElementById("chartModal").classList.add("show");
-  if (!chartData) { document.getElementById("ch1").innerHTML = '<div style="padding:30px;text-align:center;color:#94a3b8;">该股票暂无四图历史包，请点顶部「🔄 刷新四图」或「☁️ 云端重算」</div>'; return; }
+  if (!chartData) {
+    document.getElementById("ch1").innerHTML = `<div style="padding:26px;text-align:center;color:#94a3b8;line-height:1.8;">暂未拉到该股四图历史包（可能是刚入池尚未重算）。<br><button class="btn btn-primary" style="margin-top:8px;" onclick="triggerSingleStockRecalc('${esc(cStr)}','${esc(s.name)}')">⚡ 立即单票生成四联图</button></div>`;
+    return;
+  }
   if (typeof echarts === "undefined") { document.getElementById("ch1").innerHTML = '<div style="padding:30px;text-align:center;color:#f87171;">图表库加载中，请稍等2秒后重开</div>'; return; }
   setTimeout(() => {
     disposeCharts();
@@ -3485,8 +3547,8 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}, isFastSingle=f
       } else throw e;
     }
     let done = false, isSuccess = false;
-    for (let i = 0; i < 75; i++) {
-      await new Promise(r => setTimeout(r, 3500));
+    for (let i = 0; i < 120; i++) {
+      await new Promise(r => setTimeout(r, 2000));
       renderFreshnessBar();
       const sec = Math.round((Date.now() - startTs) / 1000);
       const runs = await ghReq(`actions/workflows/${wfId}/runs?per_page=1`);
@@ -3501,8 +3563,7 @@ async function triggerCloudWatch(runMode, tipMsg, extraInputs={}, isFastSingle=f
           if (!isFastSingle) USER_CHOSE_TAB = false;
           CLOUD_RUNNING_MODE = "";
           showGlobalRefresh(`🔄 云端计算完成（${sec}秒），正在自动拉取最新数据并刷新界面...`, "done", 0, false);
-          await syncLatestDataFromGh();
-          await ensureChartsLoaded(true);
+          await Promise.all([syncLatestDataFromGh(), ensureChartsLoaded(true)]);
           renderTable();
           updateOpenModalLiveDom();
           const doneTime = getBjPartsNow().timeStr;
@@ -3569,33 +3630,91 @@ function resolveNameByQt(code) {
   return new Promise(resolve => {
     const sym = getPrefix(code) + code, sc = document.createElement("script");
     sc.charset = "gbk"; sc.src = "https://qt.gtimg.cn/q=" + sym + "&_=" + Date.now();
-    const timer = setTimeout(() => { sc.remove(); resolve(code); }, 3000);
-    sc.onload = () => { clearTimeout(timer); const p = (window["v_" + sym] || "").split("~"); sc.remove(); resolve((p.length > 2 && p[1]) ? p[1] : code); };
-    sc.onerror = () => { clearTimeout(timer); sc.remove(); resolve(code); };
+    let done = false;
+    const finish = (nm) => { if (done) return; done = true; clearTimeout(timer); try { sc.remove(); } catch (_) {} resolve(nm || ""); };
+    const timer = setTimeout(() => finish(""), 3500);
+    sc.onload = () => { const p = (window["v_" + sym] || "").split("~"); finish((p.length > 2 && p[1]) ? p[1].trim() : ""); };
+    sc.onerror = () => finish("");
     document.body.appendChild(sc);
   });
 }
-function resolveStockBySmartbox(keyword) {
+function resolveByEastmoneySuggest(kw) {
   return new Promise(resolve => {
-    const kw = keyword.trim(); if (!kw) return resolve(null);
+    const cb = `_dwlEmSug_${Math.floor(Math.random() * 1000000)}`;
+    const sc = document.createElement("script");
+    let done = false;
+    const finish = (val) => {
+      if (done) return; done = true; clearTimeout(timer);
+      try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+      try { sc.remove(); } catch (_) {}
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 3800);
+    window[cb] = (res) => {
+      try {
+        const list = (res && res.QuotationCodeTable && Array.isArray(res.QuotationCodeTable.Data)) ? res.QuotationCodeTable.Data : [];
+        const aList = list.filter(x => x && /^\d{6}$/.test(String(x.Code || "")) && (x.MktNum === "0" || x.MktNum === "1") && /A|Stock/i.test(String(x.SecurityTypeName || x.Classify || "A")));
+        const mbList = aList.filter(x => /^(60|00)\d{4}$/.test(String(x.Code)));
+        const exactMb = mbList.find(x => x.Code === kw || x.Name === kw) || mbList[0];
+        if (exactMb) return finish({ ok: true, code: String(exactMb.Code), name: String(exactMb.Name || exactMb.Code) });
+        const nonMb = aList.find(x => x.Code === kw || x.Name === kw) || aList[0];
+        if (nonMb) return finish({ ok: false, reason: `${nonMb.Name}(${nonMb.Code})非沪深主板(60/00)` });
+      } catch (_) {}
+      finish(null);
+    };
+    sc.onerror = () => finish(null);
+    sc.src = `https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(kw)}&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=8&cb=${cb}&_=${Date.now()}`;
+    document.head.appendChild(sc);
+  });
+}
+async function resolveStockBySmartbox(rawToken) {
+  const kw = String(rawToken || "").trim().replace(/^[\d一二三四五六七八九十]+[\.、\)）]/, "").replace(/^(sh|sz|SH|SZ)/, "").trim();
+  if (!kw) return null;
+  // 1) 若直接输入 6 位代码：直查腾讯行情（100%精准不误配指数/ETF），非主板明确报原因
+  if (/^\d{6}$/.test(kw)) {
+    if (/^(60|00)\d{4}$/.test(kw)) {
+      const nm = await resolveNameByQt(kw);
+      if (nm) return { ok: true, code: kw, name: nm };
+      return { ok: false, reason: `未查到主板代码 ${kw}` };
+    }
+    const nmOther = await resolveNameByQt(kw);
+    const boardTxt = kw.startsWith("30") ? "创业板" : (kw.startsWith("688") ? "科创板" : "非主板");
+    return { ok: false, reason: `${nmOther || kw}(${kw})属${boardTxt}，本系统仅做沪深主板(60/00)` };
+  }
+  // 2) 中文名称/拼音：先查腾讯 Smartbox（严格过滤只选 GP-A 且优先沪深主板 60/00）
+  const qqRes = await new Promise(resolve => {
     const old = document.getElementById("qqSmartScript"); if (old) old.remove();
     window.v_hint = "";
     const sc = document.createElement("script");
-    sc.id = "qqSmartScript"; sc.src = "https://smartbox.gtimg.cn/s3/?v=2&q=" + encodeURIComponent(kw) + "&t=gp&_=" + Date.now();
-    const timer = setTimeout(() => finish(), 4000);
-    async function finish() {
-      clearTimeout(timer);
+    sc.id = "qqSmartScript";
+    sc.src = "https://smartbox.gtimg.cn/s3/?v=2&q=" + encodeURIComponent(kw) + "&t=gp&_=" + Date.now();
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true; clearTimeout(timer);
       const raw = String(window.v_hint || "");
       if (raw && raw !== "N") {
-        const items = raw.split("^").map(x => x.split("~")).filter(p => p.length >= 3 && (p[0] === "sh" || p[0] === "sz") && /^\d{6}$/.test(p[1]));
-        if (items.length) { const exact = items.find(p => p[1] === kw || p[2] === kw) || items[0]; return resolve({ code: exact[1], name: exact[2] }); }
+        const items = raw.split("^").map(x => x.split("~")).filter(p => p.length >= 3 && (p[0] === "sh" || p[0] === "sz") && /^\d{6}$/.test(p[1]) && (!p[4] || p[4].includes("GP-A")));
+        const mbItems = items.filter(p => /^(60|00)\d{4}$/.test(p[1]));
+        if (mbItems.length) {
+          const exact = mbItems.find(p => p[1] === kw || p[2] === kw) || mbItems[0];
+          return resolve({ ok: true, code: exact[1], name: exact[2] });
+        }
+        if (items.length) {
+          const other = items.find(p => p[2] === kw) || items[0];
+          const bTxt = other[1].startsWith("30") ? "创业板" : (other[1].startsWith("688") ? "科创板" : "非主板");
+          return resolve({ ok: false, reason: `${other[2]}(${other[1]})属${bTxt}，本系统仅做沪深主板(60/00)` });
+        }
       }
-      if (/^(60|00)\d{4}$/.test(kw)) return resolve({ code: kw, name: await resolveNameByQt(kw) });
       resolve(null);
-    }
+    };
+    const timer = setTimeout(finish, 3800);
     sc.onload = finish; sc.onerror = finish;
     document.body.appendChild(sc);
   });
+  if (qqRes) return qqRes;
+  // 3) 兜底：腾讯 Smartbox 未命中或超时，自动切东财搜索接口补捞，彻底杜绝“3只丢1只”！
+  const emRes = await resolveByEastmoneySuggest(kw);
+  return emRes || { ok: false, reason: `未识别「${kw}」` };
 }
 function switchDiagnoseTab(tab) {
   const isImg = (tab === "img");
@@ -3617,46 +3736,58 @@ function openAddModal() { openDiagnoseModal("text"); }
 async function submitAddStocks() {
   const raw = document.getElementById("addInput").value.trim(), group = "手动自选", autoLw = document.getElementById("chkAutoLwAfterAdd").checked;
   if (!raw) return alert("请输入股票名称或6位代码");
-  const btn = document.getElementById("btnDoAdd"); btn.disabled = true; btn.textContent = "识别中...";
+  const btn = document.getElementById("btnDoAdd"); btn.disabled = true; btn.textContent = "双源识别中...";
   try {
-    const tokens = raw.split(/[\s,，、;；\n]+/).filter(Boolean), resolved = [], failed = [];
-    for (const t of tokens) { const item = await resolveStockBySmartbox(t); if (item) resolved.push(item); else failed.push(t); }
-    if (!resolved.length) return alert("未能识别有效主板 A 股：" + failed.join("、"));
-    const allCodes = Array.from(new Set(resolved.map(x => String(x.code).trim())));
+    const tokens = raw.split(/[\s,，、;；\n\/|]+/).map(x => x.trim()).filter(Boolean);
+    const resolved = [], seenCode = new Set(), failedReasons = [];
+    for (const t of tokens) {
+      const res = await resolveStockBySmartbox(t);
+      if (res && res.ok) {
+        if (!seenCode.has(res.code)) { seenCode.add(res.code); resolved.push({ code: res.code, name: res.name }); }
+      } else {
+        failedReasons.push((res && res.reason) ? res.reason : `未识别「${t}」`);
+      }
+    }
+    if (!resolved.length) return alert("未能识别有效沪深主板(60/00)股票：\n• " + failedReasons.join("\n• "));
+    if (failedReasons.length > 0) {
+      const okNames = resolved.map(x => `${x.name}(${x.code})`).join("、");
+      alert(`已识别 ${resolved.length} 只主板股：${okNames}\n\n以下 ${failedReasons.length} 项未加入（点击确定继续诊断已识别股票）：\n• ${failedReasons.join("\n• ")}`);
+    }
+    const allCodes = resolved.map(x => String(x.code).trim());
     closeModal("addModal");
-    showStatus(`🩺 正在将 ${resolved.map(x => x.name + "(" + x.code + ")").join("、")} 加入自选并准备 V15.6 一键诊断...`, false);
-    const today = getBjPartsNow().dateStr, addedCodes = [], upgradedManual = [];
+    const skipTip = failedReasons.length ? `（另跳过${failedReasons.length}项：${failedReasons.join("；")}）` : "";
+    showStatus(`🩺 正在将 ${resolved.map(x => x.name + "(" + x.code + ")").join("、")} 加入自选并极速诊断...${skipTip}`, false);
+    const today = getBjPartsNow().dateStr;
     await ghUpdateJsonWithRetry("stock_pool.json", pool => {
       const list = Array.isArray(pool) ? pool : [], byCode = {};
       list.forEach(x => { byCode[String(x.code).trim()] = x; });
       for (const s of resolved) {
-        if (!byCode[s.code]) { list.unshift({ code: s.code, name: s.name, group, source: "manual", added_date: today }); byCode[s.code] = list[0]; addedCodes.push(s.code); }
-        else if (byCode[s.code].source !== "manual") { byCode[s.code].source = "manual"; byCode[s.code].group = group; upgradedManual.push(s.code); }
+        if (!byCode[s.code]) { list.unshift({ code: s.code, name: s.name, group, source: "manual", added_date: today }); byCode[s.code] = list[0]; }
+        else { byCode[s.code].source = "manual"; byCode[s.code].group = group; }
       }
       return list;
     }, `一键诊断新增手动自选 ${resolved.length} 只`, []);
 
-    // 判断是否全部已在当前新鲜看板中（若已有新鲜四图则秒开诊断，无需苦等45秒）
     const existingRowsMap = {};
     (STATE.rows || []).forEach(r => { existingRowsMap[String(r.code).trim()] = r; });
-    const needCloudCalc = allCodes.some(c => !existingRowsMap[c] || isRowStaleTech(existingRowsMap[c]));
+    const needCloudCalc = allCodes.some(c => !existingRowsMap[c] || isRowStaleTech(existingRowsMap[c]) || !CHARTS_MAP[c]);
     let readyOk = true;
     if (needCloudCalc) {
       try { await writeDiagReqFile(allCodes); } catch (_) {}
-      readyOk = await triggerCloudWatch("watch_only", `单票极速诊断 ${allCodes.join("、")}（只算这${allCodes.length}只，不动全池）...`, {}, true);
+      readyOk = await triggerCloudWatch("watch_only", `单票极速诊断 ${resolved.map(x => x.name).join("、")}（只算这${allCodes.length}只，不动全池）...`, {}, true);
     } else {
       allCodes.forEach(c => { if (existingRowsMap[c]) { existingRowsMap[c].source = "manual"; existingRowsMap[c].group = group; } });
       recomputeAndSortAll();
       renderTable();
-      showStatus(`✅ 已保护进手动自选！该票四图数据已是最新，直接为你弹出 V15.6 大白话诊断报告！`, false);
+      showStatus(`✅ 已保护进手动自选！四图数据已是最新，直接弹出 V15.6 大白话诊断！${skipTip}`, false);
     }
     if (readyOk) {
       DIAG_BATCH_CODES = allCodes.filter(c => (STATE.rows || []).some(r => String(r.code).trim() === c));
       if (autoLw) {
-        showStatus(`✅ 诊断算完！即将自动跳去老王补抓这 ${allCodes.length} 只股票暗盘...`, false);
-        setTimeout(() => goFetchLaowang(allCodes), 600);
+        showStatus(`✅ 诊断算完！即将跳去老王补抓这 ${allCodes.length} 只暗盘...`, false);
+        setTimeout(() => goFetchLaowang(allCodes), 500);
       } else if (DIAG_BATCH_CODES.length > 0) {
-        setTimeout(() => openStockModal(DIAG_BATCH_CODES[0], "brief"), 200);
+        setTimeout(() => openStockModal(DIAG_BATCH_CODES[0], "brief"), 180);
       }
     }
   } catch (e) { showStatus("❌ 一键诊断失败：" + esc(explainGhError(e)), "err"); }
@@ -4471,7 +4602,6 @@ def main():
     time_phase = v98.get_time_phase(is_live_intraday, from_open)
     vol_ratio = v98.expected_vol_ratio(from_open) if is_live_intraday else 1.0
     env_txt = "破20线空仓" if (not sh_bull20) else ("冰点" if idx_info["freeze"] else ("分化" if idx_info["diverge"] else "暖盘"))
-    stock_to_hy = v98.fetch_em_industry_maps()
     prev_lw, scan_ts, market_breadth, prev_lw_hub, prev_ind_map, prev_br_hist = load_prev_state(trade_date)
     use_flags = (
         v98.env_flag("USE_BOX", True),
@@ -4483,6 +4613,11 @@ def main():
     pool = load_pool()
     precomputed = {}
     do_screen = (RUN_MODE == "screen_and_watch") or (EVENT_NAME == "schedule")
+    # 提速关键：单票热插拔极速模式直接跳过全量东财探活+3大宽基预加载，按需拉取仅需的1个对标指数！
+    if do_screen or (not diag_req_codes and not ocr_info):
+        stock_to_hy = v98.fetch_em_industry_maps()
+    else:
+        stock_to_hy = {}
     if do_screen:
         picked, stat = run_v14_dual_tier_screener(
             idx_map, stock_to_hy, is_live_intraday, from_open, use_flags=use_flags
