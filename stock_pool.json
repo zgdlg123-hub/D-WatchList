@@ -2,7 +2,7 @@
   {
     "code": "002767",
     "name": "先锋电子",
-    "group": "V11低位龙头",
+    "group": "V14低位龙头",
     "source": "auto",
     "added_date": "2026-12-02",
     "hit_times": 1,
@@ -17,7 +17,7 @@
     "source": "manual",
     "added_date": "2026-12-02",
     "hold_cost": 4.952,
-    "hold_peak": 5.1,
+    "hold_peak": 5.18,
     "hold_dd_pct": 3.5,
     "hold_date": "2026-12-02"
   },
