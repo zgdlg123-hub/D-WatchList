@@ -1,14 +1,15 @@
-name: V14.2 双梯队超短 · 蓄势预备池 · 赛马 · 永久前向追踪
+name: V15.6 四大王牌超短 · 蓄势预备池 · 赛马 · 永久前向追踪
+
 on:
   schedule:
-    # 北京时间 14:25（UTC 06:25）：盘中尾盘双梯队选股 + 盯盘看板 + 同步更新前向追踪
+    # 北京时间 14:25（UTC 06:25）：盘中尾盘王牌选股 + 盯盘看板 + 同步更新前向追踪
     - cron: '25 6 * * 1-5'
     # 北京时间 15:15（UTC 07:15）：收盘定格永久前向追踪池（3日确定性结案 + 全形态收盘收录）
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
       run_mode:
-        description: '运行模式（选股盯盘 / V14赛马回测 / 前向追踪结算）'
+        description: '运行模式（选股盯盘 / V15.6赛马回测 / 前向追踪结算）'
         required: true
         default: 'watch_only'
         type: choice
@@ -34,7 +35,7 @@ on:
         default: true
         type: boolean
       use_keyword:
-        description: '二梯队2：⚡ 关键词共振（须老王终审）'
+        description: '二梯队2：👑 V15.6四大王牌关键词共振（低灯启/底→启/突/吸）'
         required: false
         default: true
         type: boolean
@@ -54,10 +55,14 @@ on:
         default: true
         type: boolean
       clear_old_auto:
-        description: '选股前清空旧自动选股（保留手动自选、持仓与T+1待低吸一梯队）'
+        description: '选股前清空旧自动选股（保留手动自选、持仓与T+1待低吸主力）'
         required: false
         default: true
         type: boolean
+
+concurrency:
+  group: v156-main-system
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -65,24 +70,48 @@ permissions:
 jobs:
   run-system:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: 拉取仓库最新代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 安装基础依赖
-        run: pip install -q requests pandas numpy
+
+      - name: 缓存预装 Python 环境（提速关键：命中后省去15秒装包）
+        id: cache-venv
+        uses: actions/cache@v4
+        with:
+          path: ~/.dwl_venv
+          key: dwl-venv-py311-${{ runner.os }}-v156-base
+
+      - name: 启用或初始化基础依赖（requests / pandas / numpy）
+        run: |
+          if [ ! -x "$HOME/.dwl_venv/bin/python" ]; then
+            python -m venv "$HOME/.dwl_venv"
+            "$HOME/.dwl_venv/bin/pip" install --prefer-binary -q requests pandas numpy
+          fi
+          echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
+
+      - name: 缓存 OCR 依赖（仅截图识股模式使用）
+        if: ${{ github.event.inputs.run_mode == 'ocr_and_watch' }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip-ocr
+          key: dwl-pip-ocr-py311-${{ runner.os }}-v1
 
       - name: 截图 OCR 识股（仅 ocr_and_watch 模式运行）
         if: ${{ github.event.inputs.run_mode == 'ocr_and_watch' }}
         run: |
           OCR_SCRIPT=$(ls *ocr*.py 2>/dev/null | head -n 1)
           if [ -n "$OCR_SCRIPT" ]; then
-            pip install -q pillow rapidocr-onnxruntime || true
+            pip install --cache-dir "$HOME/.cache/pip-ocr" --prefer-binary -q pillow rapidocr-onnxruntime || true
             python "$OCR_SCRIPT"
           fi
 
-      - name: 运行 V14.2 双梯队实战盯盘看板（含T+1待低吸守护与蓄势预备池）
+      - name: 运行 V15.6 王牌超短实战盯盘看板（含单票极速诊断、T+1守护与蓄势预备池）
         if: ${{ github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
         env:
           RUN_MODE: ${{ github.event.inputs.run_mode || 'watch_only' }}
@@ -98,7 +127,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python watch_dashboard.py
 
-      - name: 运行 V14.0 全矩阵赛马回测
+      - name: 运行 V15.6 全矩阵赛马回测
         if: ${{ github.event.inputs.run_mode == 'backtest_v13' }}
         run: python backtest_v11.py
 
@@ -106,15 +135,16 @@ jobs:
         if: ${{ github.event.inputs.run_mode == 'forward_track' || github.event.schedule == '15 7 * * 1-5' || github.event.schedule == '25 6 * * 1-5' }}
         run: python forward_tracker.py
 
-      - name: 提交更新后的股票池、前向追踪账本与手机网页
+      - name: 提交更新后的股票池、前向追踪账本、单票锁清理与手机网页
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add stock_pool.json docs/ 2>/dev/null || true
           [ -f forward_pool.json ] && git add forward_pool.json || true
-          [ -d ocr_inbox ] && git add ocr_inbox/ || true
+          [ -d ocr_inbox ] && git add -A ocr_inbox/ || true
+          git add -A diag_req.json ocr_last_result.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "Update V14.2 dashboard, prep pool & forward tracker"
+            git commit -m "Update V15.6 dashboard, diag & forward tracker"
             git pull --rebase origin main || true
             git push origin main
           fi
