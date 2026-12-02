@@ -3,12 +3,16 @@
     "code": "002967",
     "name": "广电计量",
     "group": "V11底启破翻",
-    "source": "auto",
+    "source": "manual",
     "added_date": "2026-12-02",
     "hit_times": 1,
     "v98_tag": "3图[破底翻]｜6灯(豁免)",
     "def_price": 15.52,
-    "res_price": 18.05
+    "res_price": 18.05,
+    "hold_cost": 17.846,
+    "hold_peak": 17.86,
+    "hold_dd_pct": 3.5,
+    "hold_date": "2026-12-02"
   },
   {
     "code": "002335",
@@ -51,7 +55,7 @@
     "added_date": "2026-12-02",
     "hit_times": 1,
     "v98_tag": "3图[破底翻]｜4灯(豁免)",
-    "def_price": 10.0,
+    "def_price": 10,
     "res_price": 11.35
   },
   {
