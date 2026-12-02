@@ -1,14 +1,14 @@
-name: V13.0 双轨量化盯盘 · 六大形态赛马 · 永久前向追踪
+name: V14.2 双梯队超短 · 蓄势预备池 · 赛马 · 永久前向追踪
 on:
   schedule:
-    # 北京时间 14:25（UTC 06:25）：盘中尾盘选股 + 盯盘看板 + 同步更新前向追踪
+    # 北京时间 14:25（UTC 06:25）：盘中尾盘双梯队选股 + 盯盘看板 + 同步更新前向追踪
     - cron: '25 6 * * 1-5'
-    # 北京时间 15:15（UTC 07:15）：收盘定格永久前向追踪池（3日确定性结案 + 六大形态收盘收录）
+    # 北京时间 15:15（UTC 07:15）：收盘定格永久前向追踪池（3日确定性结案 + 全形态收盘收录）
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
       run_mode:
-        description: '运行模式（选股盯盘 / V13回测赛马 / 前向追踪结算）'
+        description: '运行模式（选股盯盘 / V14赛马回测 / 前向追踪结算）'
         required: true
         default: 'watch_only'
         type: choice
@@ -18,48 +18,43 @@ on:
           - ocr_and_watch
           - backtest_v13
           - forward_track
-      use_keyword:
-        description: '主力1：关键词共振'
+      use_box:
+        description: '一梯队1：📦 箱体压紧·倍量出坑（冠军）'
+        required: false
+        default: true
+        type: boolean
+      use_gap:
+        description: '一梯队2：⚡ 低位突破型跳空缺口（王牌）'
         required: false
         default: true
         type: boolean
       use_dragon:
-        description: '主力2：低位龙头强板'
+        description: '二梯队1：🚀 低位龙头强板（须老王终审）'
         required: false
         default: true
         type: boolean
-      use_slow_bull:
-        description: '稳健慢牛（回测负期望·默认关）'
+      use_keyword:
+        description: '二梯队2：⚡ 关键词共振（须老王终审）'
         required: false
-        default: false
+        default: true
         type: boolean
-      use_tswing:
-        description: '旧版强势反包（回测负期望·默认关）'
+      use_prep:
+        description: '预备窗：🔭 蓄势预备池（单列观察·不进精选）'
         required: false
-        default: false
+        default: true
         type: boolean
       pick_3_active:
-        description: '① 3图同字进攻（5~6灯）'
+        description: '↳ 共振含3图同字进攻'
         required: false
         default: true
         type: boolean
       pick_2_active:
-        description: '② 2图同字进攻（5~6灯）'
+        description: '↳ 共振含2图同字进攻'
         required: false
         default: true
         type: boolean
-      pick_3_di:
-        description: '③ 3图圆弧大底（默认关）'
-        required: false
-        default: false
-        type: boolean
-      pick_2_di:
-        description: '④ 2图圆弧大底（默认关）'
-        required: false
-        default: false
-        type: boolean
       clear_old_auto:
-        description: '选股前清空旧自动选股（保留手动自选与持仓）'
+        description: '选股前清空旧自动选股（保留手动自选、持仓与T+1待低吸一梯队）'
         required: false
         default: true
         type: boolean
@@ -87,28 +82,27 @@ jobs:
             python "$OCR_SCRIPT"
           fi
 
-      - name: 运行实战盯盘看板（非纯回测/非纯15:15收盘追踪时运行）
+      - name: 运行 V14.2 双梯队实战盯盘看板（含T+1待低吸守护与蓄势预备池）
         if: ${{ github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
         env:
           RUN_MODE: ${{ github.event.inputs.run_mode || 'watch_only' }}
-          USE_KEYWORD: ${{ github.event.inputs.use_keyword }}
+          USE_BOX: ${{ github.event.inputs.use_box }}
+          USE_GAP: ${{ github.event.inputs.use_gap }}
           USE_DRAGON: ${{ github.event.inputs.use_dragon }}
-          USE_SLOW_BULL: ${{ github.event.inputs.use_slow_bull }}
-          USE_TSWING: ${{ github.event.inputs.use_tswing }}
+          USE_KEYWORD: ${{ github.event.inputs.use_keyword }}
+          USE_PREP: ${{ github.event.inputs.use_prep }}
           PICK_3_ACTIVE: ${{ github.event.inputs.pick_3_active }}
           PICK_2_ACTIVE: ${{ github.event.inputs.pick_2_active }}
-          PICK_3_DI: ${{ github.event.inputs.pick_3_di }}
-          PICK_2_DI: ${{ github.event.inputs.pick_2_di }}
           CLEAR_OLD_AUTO: ${{ github.event.inputs.clear_old_auto }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python watch_dashboard.py
 
-      - name: 运行 V13.0 轨道一（六大形态 3日确定性 2年历史赛马）
+      - name: 运行 V14.0 全矩阵赛马回测
         if: ${{ github.event.inputs.run_mode == 'backtest_v13' }}
         run: python backtest_v11.py
 
-      - name: 运行 V13.0 轨道二（永久前向追踪池收录与3日结案）
+      - name: 运行轨道二（永久前向追踪池收录与3日结案）
         if: ${{ github.event.inputs.run_mode == 'forward_track' || github.event.schedule == '15 7 * * 1-5' || github.event.schedule == '25 6 * * 1-5' }}
         run: python forward_tracker.py
 
@@ -116,9 +110,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add stock_pool.json forward_pool.json docs/ ocr_inbox/ 2>/dev/null || git add stock_pool.json docs/
+          git add stock_pool.json docs/ 2>/dev/null || true
+          [ -f forward_pool.json ] && git add forward_pool.json || true
+          [ -d ocr_inbox ] && git add ocr_inbox/ || true
           if ! git diff --staged --quiet; then
-            git commit -m "Update V13.0 dashboard, backtest & forward tracker"
+            git commit -m "Update V14.2 dashboard, prep pool & forward tracker"
             git pull --rebase origin main || true
             git push origin main
           fi
