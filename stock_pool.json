@@ -4,7 +4,11 @@
     "name": "红太阳",
     "group": "手动自选",
     "source": "manual",
-    "added_date": "2026-12-02"
+    "added_date": "2026-12-02",
+    "hold_cost": 4.592,
+    "hold_peak": 4.64,
+    "hold_dd_pct": 3.5,
+    "hold_date": "2026-12-02"
   },
   {
     "code": "002967",
