@@ -590,6 +590,95 @@ def build_report_v151(all_short, all_matrix, all_risk, sm_agg, stock_cnt, date_m
     }
 
 
+
+def build_ai_static_digest_html(report):
+    """生成纯静态HTML数据总表（不依赖JS渲染），供网页抓取与AI直接100%读取全部精确数据"""
+    m = report["meta"]
+    lines = []
+    lines.append(f"<h3>[V15.1 完整静态数据总表] 更新:{m['update_time']} | 股票:{m['stock_cnt']}只 | 区间:{m['date_range']} | 切分:{m['split_date']} | 超短样本:{m['short_events']} | 差词样本:{m['risk_events']}</h3>")
+
+    def _fmt(v):
+        return f"{float(v or 0.0):+.2f}%"
+
+    # 维度一：1~5日逐日盈利曲线
+    lines.append("<h4>[维度1A: 20线上暖盘·T+1至T+5逐日扣费均益与胜率]</h4><ul>")
+    for x in report["daily_bull"]:
+        lines.append(
+            f"<li>{x['name']} | 样本{x['cnt']} | T1:{_fmt(x['d1'])}(胜{x['w1']}%) | T2:{_fmt(x['d2'])}(胜{x['w2']}%) | "
+            f"T3:{_fmt(x['d3'])}(胜{x['w3']}%) | T4:{_fmt(x['d4'])}(胜{x['w4']}%) | T5:{_fmt(x['d5'])}(胜{x['w5']}%) | "
+            f"3日摸3%:{x['pop3']}% | 3日坑-3.5%:{x['pit3']}% | 最佳:{x['best_day']}</li>"
+        )
+    lines.append("</ul><h4>[维度1B: 全天候·T+1至T+5逐日扣费均益]</h4><ul>")
+    for x in report["daily_all"]:
+        lines.append(
+            f"<li>{x['name']} | 样本{x['cnt']} | T1:{_fmt(x['d1'])} | T2:{_fmt(x['d2'])} | T3:{_fmt(x['d3'])} | "
+            f"T4:{_fmt(x['d4'])} | T5:{_fmt(x['d5'])} | 最佳:{x['best_day']}</li>"
+        )
+    lines.append("</ul><h4>[维度1C: 20线上·前半段vs后半段稳定性]</h4><ul>")
+    for r in report["daily_half"]:
+        h1, h2 = r["h1"], r["h2"]
+        lines.append(
+            f"<li>{r['name']} | 前半({h1['cnt']}笔):T1 {_fmt(h1['d1'])}/T2 {_fmt(h1['d2'])}/T5 {_fmt(h1['d5'])} | "
+            f"后半({h2['cnt']}笔):T1 {_fmt(h2['d1'])}/T2 {_fmt(h2['d2'])}/T5 {_fmt(h2['d5'])}</li>"
+        )
+    lines.append("</ul>")
+
+    # 维度二：状态机实战对照
+    def _sm_str(o):
+        return f"{_fmt(o['avg'])}(胜{o['win']}%/比{o['pl']}/{o['avg_hold']}天/{o['cnt']}笔)"
+
+    lines.append("<h4>[维度2A: 20线上·好词进差词出状态机PK]</h4><ul>")
+    for r in report["sm_rows_bull"]:
+        lines.append(
+            f"<li>{r['name']} | A纯差词:{_sm_str(r['pure'])} | B5天:{_sm_str(r['d5'])} | "
+            f"C5天+止损:{_sm_str(r['d5_stop'])} | D去撤5天:{_sm_str(r['d5_core'])} | "
+            f"双半场(C):前{_sm_str(r['h1'])} / 后{_sm_str(r['h2'])}</li>"
+        )
+    lines.append("</ul><h4>[维度2B: 全天候·状态机PK]</h4><ul>")
+    for r in report["sm_rows_all"]:
+        lines.append(
+            f"<li>{r['name']} | A纯差词:{_sm_str(r['pure'])} | B5天:{_sm_str(r['d5'])} | "
+            f"C5天+止损:{_sm_str(r['d5_stop'])} | D去撤5天:{_sm_str(r['d5_core'])}</li>"
+        )
+    lines.append("</ul><h4>[维度2C: 差词空仓冷却>=2天后再启 vs 直接买(20线上·5天+止损)]</h4><ul>")
+    for r in report["reentry_ab"]:
+        ab, nm = r["after_bad"], r["normal"]
+        diff = round(ab["avg"] - nm["avg"], 2) if (ab["cnt"] and nm["cnt"]) else 0.0
+        lines.append(f"<li>{r['name']} | 空仓再启:{_sm_str(ab)} | 直接买:{_sm_str(nm)} | 增益:{_fmt(diff)}</li>")
+    lines.append("</ul>")
+
+    # 维度三：四指标解耦共振矩阵
+    lines.append("<h4>[维度3: 四指标解耦共振矩阵(20线上·1图vs2~3图 × 0~3灯/4灯/5~6灯)]</h4><ul>")
+    col_keys = [
+        ("1图×0~3灯", "单图(1图)|0~3灯(低灯拐点)"),
+        ("1图×4灯", "单图(1图)|4灯(半亮蓄势)"),
+        ("1图×5~6灯", "单图(1图)|5~6灯(高灯多头)"),
+        ("2~3图×0~3灯", "2~3图共振|0~3灯(低灯拐点)"),
+        ("2~3图×4灯", "2~3图共振|4灯(半亮蓄势)"),
+        ("2~3图×5~6灯", "2~3图共振|5~6灯(高灯多头)"),
+    ]
+    for r in report["matrix_rows"]:
+        parts = []
+        for lbl, ck in col_keys:
+            c = r["cells"].get(ck) or {}
+            if c.get("cnt"):
+                parts.append(f"{lbl}:T1 {_fmt(c['d1'])}/T2 {_fmt(c['d2'])}/T3 {_fmt(c['d3'])}(摸3%:{c['pop3']}%/{c['cnt']}笔)")
+            else:
+                parts.append(f"{lbl}:0笔")
+        lines.append(f"<li>好词[{r['kw']}] | " + " | ".join(parts) + "</li>")
+    lines.append("</ul>")
+
+    # 维度四：差词1~3日超短逃顶精准度
+    lines.append("<h4>[维度4: 差词1~3日超短逃顶精准度]</h4><ul>")
+    for r in report["risk_rows"]:
+        lines.append(
+            f"<li>{r['name']} | 样本{r['cnt']} | 次日跌:{r['dn1_rate']}% | 3日逃顶:{r['esc3_rate']}% | "
+            f"3日避大跌:{r['save4_rate']}% | 3日卖飞:{r['fly3_rate']}% | 次日均:{_fmt(r['avg_c1'])} | 3日均:{_fmt(r['avg_c3'])}</li>"
+        )
+    lines.append("</ul>")
+    return "\n".join(lines)
+
+
 HTML_TEMPLATE_V151 = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -643,6 +732,7 @@ HTML_TEMPLATE_V151 = r"""<!DOCTYPE html>
       <div class="nav-btns">
         <a class="btn btn-gold" href="./index.html">← 返回实盘看板</a>
         <a class="btn btn-blue" href="./forward.html">📊 永久前向追踪池</a>
+        <button class="btn" style="background:#059669;color:#fff;border:none;cursor:pointer;" onclick="copyAiDigest(this)">📋 一键复制全表给AI</button>
       </div>
     </div>
     <div class="kpi-grid" id="kpiGrid"></div>
@@ -682,6 +772,13 @@ HTML_TEMPLATE_V151 = r"""<!DOCTYPE html>
     <div class="tip">检验作为状态机“一键清仓指令”的 4 个差词在未来 1~3 天内到底有多准：次日收跌率、3日避坑率、以及误报卖飞率（3日大涨≥4%且收≥2%）。</div>
     <div class="tbl-box" id="dim4Box"></div>
   </div>
+
+  <details class="sec" id="aiStaticDigest">
+    <summary style="cursor:pointer;font-size:13px;font-weight:800;color:#38bdf8;">🤖 AI直读静态完整数据总表（直接发本网页链接给AI即可自动读取全部精确数字 · 点击可展开）</summary>
+    <div style="margin-top:8px;font-size:11.5px;color:#cbd5e1;line-height:1.6;">
+__AI_STATIC_DIGEST__
+    </div>
+  </details>
 </div>
 
 <script>
@@ -805,6 +902,27 @@ function round2(v) { return Math.round(v * 100) / 100; }
   </tr>`).join("")}</tbody></table>`;
 })();
 
+function copyAiDigest(btn) {
+  const el = document.getElementById("aiStaticDigest");
+  const txt = el ? el.innerText.trim() : "";
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      btn.textContent = "✅ 已复制！直接粘贴给AI";
+      setTimeout(() => { btn.textContent = "📋 一键复制全表给AI"; }, 2500);
+    }).catch(() => fallbackCopy(txt, btn));
+  } else {
+    fallbackCopy(txt, btn);
+  }
+}
+function fallbackCopy(txt, btn) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); btn.textContent = "✅ 已复制！直接粘贴给AI"; } catch (_) {}
+  ta.remove();
+  setTimeout(() => { btn.textContent = "📋 一键复制全表给AI"; }, 2500);
+}
+
 showDaily("bull");
 showSm("bull");
 </script>
@@ -884,7 +1002,12 @@ def main():
     with open(JSON_OUT, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    html = HTML_TEMPLATE_V151.replace("__REPORT_JSON__", json.dumps(report, ensure_ascii=False).replace("</", "<\\/"))
+    static_digest = build_ai_static_digest_html(report)
+    html = (
+        HTML_TEMPLATE_V151
+        .replace("__REPORT_JSON__", json.dumps(report, ensure_ascii=False).replace("</", "<\\/"))
+        .replace("__AI_STATIC_DIGEST__", static_digest)
+    )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"✅ V15.1 超短1~5日+状态机+四指标解耦报告已生成：{HTML_OUT}（耗时 {time.time() - t0:.1f} 秒）", flush=True)
