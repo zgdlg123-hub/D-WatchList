@@ -1,5 +1,27 @@
 [
   {
+    "code": "000682",
+    "name": "东方电子",
+    "group": "V14低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-02",
+    "hit_times": 1,
+    "v98_tag": "二梯队龙头[强板]｜3图·5灯",
+    "def_price": 9.44,
+    "res_price": 10.42
+  },
+  {
+    "code": "603881",
+    "name": "数据港",
+    "group": "V14低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-02",
+    "hit_times": 1,
+    "v98_tag": "二梯队龙头[强板]｜3图·5灯",
+    "def_price": 19.83,
+    "res_price": 21.9
+  },
+  {
     "code": "000683",
     "name": "博源化工",
     "group": "V14蓄势预备",
