@@ -314,6 +314,34 @@
     .c-sub { height: 145px; width: 100%; }
     .c-lights { height: 115px; width: 100%; }
     .c-rad { height: 155px; width: 100%; }
+    /* V15.6 一键诊断股票弹窗 & 大白话诊断报告 */
+    .btn-diag-hero { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; box-shadow: 0 2px 8px rgba(124,58,237,0.28); }
+    .diag-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; background: #f1f5f9; padding: 4px; border-radius: 9px; }
+    .diag-tab { border: none; background: transparent; color: #475569; padding: 8px 6px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .diag-tab.active { background: #2563eb; color: #fff; box-shadow: 0 2px 6px rgba(37,99,235,0.28); }
+    .diag-drop { border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 12px; padding: 20px 12px; text-align: center; cursor: pointer; color: #1d4ed8; margin-bottom: 10px; transition: all .15s; }
+    .diag-drop:active { transform: scale(0.99); background: #dbeafe; }
+    .diag-drop .dd-ico { font-size: 28px; margin-bottom: 6px; }
+    .diag-drop .dd-t { font-size: 14px; font-weight: 800; }
+    .diag-drop .dd-s { font-size: 11.5px; color: #475569; margin-top: 4px; line-height: 1.5; }
+    .diag-batch-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; margin-bottom: 10px; background: #141d2e; border: 1px solid #334155; border-radius: 10px; font-size: 11.8px; color: #94a3b8; }
+    .diag-batch-pill { border: 1px solid #475569; background: #0f172a; color: #e2e8f0; border-radius: 999px; padding: 4px 10px; font-size: 11.8px; font-weight: 700; cursor: pointer; }
+    .diag-batch-pill.active { background: #facc15; color: #0f172a; border-color: #facc15; }
+    .plain-diag { background: linear-gradient(145deg, #10192b, #0b111e); border: 2px solid #38bdf8; border-radius: 14px; padding: 13px 14px; margin-bottom: 11px; }
+    .plain-diag.buy { border-color: #22c55e; background: linear-gradient(145deg, rgba(20,83,45,0.34), #0b111e); }
+    .plain-diag.warn { border-color: #f59e0b; background: linear-gradient(145deg, rgba(120,53,15,0.34), #0b111e); }
+    .plain-diag.stop { border-color: #ef4444; background: linear-gradient(145deg, rgba(127,29,29,0.38), #0b111e); }
+    .pd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .pd-title { font-size: 15.5px; font-weight: 900; color: #fff; }
+    .pd-prob { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.2); color: #facc15; }
+    .pd-prob.up { color: #4ade80; border-color: rgba(74,222,128,0.5); }
+    .pd-prob.dn { color: #f87171; border-color: rgba(248,113,113,0.5); }
+    .pd-talk { font-size: 13px; line-height: 1.65; color: #f1f5f9; background: rgba(15,23,42,0.72); border-radius: 10px; padding: 9px 11px; margin-bottom: 9px; border: 1px solid rgba(148,163,184,0.16); }
+    .pd-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    @media (max-width: 600px) { .pd-list { grid-template-columns: 1fr; } }
+    .pd-item { background: rgba(20,29,46,0.88); border: 1px solid #1f2b42; border-radius: 8px; padding: 7px 9px; font-size: 12px; line-height: 1.55; color: #e2e8f0; }
+    .pd-item b.k { color: #94a3b8; display: block; font-size: 11px; margin-bottom: 2px; }
+    .pd-item.full { grid-column: 1 / -1; border-color: #334155; background: rgba(15,23,42,0.92); }
   </style>
 </head>
 <body>
@@ -352,13 +380,12 @@
     <div id="auctionBar" class="auction-bar"></div>
     <!-- 快捷操作栏 -->
     <div class="toolbar">
+      <button class="btn btn-diag-hero" onclick="openDiagnoseModal('text')">🩺 一键诊断股票</button>
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 V15.6王牌选股</button>
       <button class="btn btn-teal" onclick="goFetchLaowang()">⚡ 全部去老王验资</button>
       <button class="btn btn-amber" onclick="toggleAuctionPanel()">🔔 9:25竞价</button>
       <button class="btn btn-green" id="btnLocalRefresh" onclick="refreshLocalFourCharts()">🔄 刷新四图(免遥控)</button>
-      <button class="btn btn-primary" onclick="openAddModal()">➕ 批量加股</button>
       <button class="btn btn-red" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 批量删除</button>
-      <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
       <button class="btn btn-gray" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在用 V14.1 双梯队引擎重算监控池四图...')">☁️ 云端重算</button>
       <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
       <a class="btn btn-dark" href="./backtest.html">🔬 V15.6赛马</a>
@@ -506,19 +533,36 @@
       </div>
     </div>
   </div>
-  <!-- 批量加股弹窗 -->
+  <!-- V15.6 一键诊断股票弹窗（文字识股 + 图片识股二合一 · 自动加自选并出大白话报告） -->
   <div class="modal-bg" id="addModal">
     <div class="modal">
-      <h3>➕ 批量新增手动自选股（永不自动踢）</h3>
-      <p>可一次输入多只，用空格、逗号或换行隔开，默认归入手动自选并自动生成 V14 四色区间：<br><b>贵州茅台 平安银行 000001</b></p>
-      <textarea id="addInput" rows="4" placeholder="输入股票名称或6位代码..."></textarea>
-      <label class="chk-row" style="border-bottom:none;">
-        <input type="checkbox" id="chkAutoLwAfterAdd" checked>
-        入池并算完四图后，自动跳去老王补抓新股暗盘
-      </label>
-      <div class="modal-actions">
-        <button class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
-        <button class="btn btn-primary" id="btnDoAdd" onclick="submitAddStocks()">识别并加入</button>
+      <h3>🩺 一键诊断股票（文字/截图二合一 · 自动加自选）</h3>
+      <p>输入股票名称/代码或上传截图，系统<b>自动加入手动自选（永不自动踢）</b>，按 V15.6 规则算完四图后<b>自动弹出大白话诊断报告</b>（能不能买、偏涨还是偏跌、精确买卖止损价）。</p>
+      <div class="diag-tabs">
+        <button class="diag-tab active" id="diagTabText" onclick="switchDiagnoseTab('text')">⌨️ 输入代码 / 名称</button>
+        <button class="diag-tab" id="diagTabImg" onclick="switchDiagnoseTab('img')">📷 截图 / 图片识股</button>
+      </div>
+      <div id="diagPaneText">
+        <textarea id="addInput" rows="4" placeholder="输入股票名称或6位代码（支持多只，用空格/逗号/换行隔开）&#10;例如：数据港 603881 平安银行"></textarea>
+        <label class="chk-row" style="border-bottom:none;font-size:12.2px;color:#475569;">
+          <input type="checkbox" id="chkAutoLwAfterAdd">
+          诊断算完后直接跳去老王补抓暗盘（不勾选则先弹出大白话报告，报告内也可一键去老王）
+        </label>
+        <div class="modal-actions">
+          <button class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
+          <button class="btn btn-primary" id="btnDoAdd" onclick="submitAddStocks()">🩺 加入自选并一键诊断</button>
+        </div>
+      </div>
+      <div id="diagPaneImg" style="display:none;">
+        <div class="diag-drop" onclick="triggerFilePick()">
+          <div class="dd-ico">📷</div>
+          <div class="dd-t">点此选择股票截图 / 拍照识股</div>
+          <div class="dd-s">支持券商自选股列表、K线界面或聊天股票代码截图<br>上传后云端自动 OCR 识股 → 自动加自选 → 约 45 秒自动弹出大白话诊断</div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
+          <button class="btn btn-amber" onclick="triggerFilePick()">📷 选择图片开始诊断</button>
+        </div>
       </div>
     </div>
   </div>
@@ -635,7 +679,7 @@ const LW_EXPIRE_MINS = 90;
 const TECH_WARN_MINS = 45;
 const SCAN_WARN_MINS = 60;
 const IND_TTL_MS = 30 * 86400 * 1000;
-let STATE = {"update_time": "12-02 21:11", "trade_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:04", "scan_ts": "2026-12-02 20:44:27", "lw_date": "2026-12-02", "lw_hub": {"d": "2026-12-02", "ts": "2026-12-02 20:45:30", "m": {"up": 3520, "flat": 246, "dn": 1458, "med": 0.88, "mf": 121, "mfd": 581.8, "amt": 15915, "amtd": 7487}, "z": {"zt": 12, "zb": 0, "max": 9, "rate": 70.2, "lb": {"1": [3, 3], "2": [2, 2], "3": [2, 2], "4": [2, 2], "5": [2, 2]}, "r1": 100}, "us": [{"n": "AI算力", "p": -0.5}, {"n": "半导体", "p": -0.68}, {"n": "石油", "p": 2.21}, {"n": "黄金", "p": 0.17}, {"n": "军工", "p": -0.1}, {"n": "游戏", "p": -1.64}], "top": [{"n": "元件", "p": -0.79, "f": 31.25, "zt": 0}, {"n": "电池", "p": -0.21, "f": 8.53, "zt": 0}, {"n": "金属新材料", "p": 4.19, "f": 1.69, "zt": 0}, {"n": "电力", "p": 0.29, "f": 1.62, "zt": 0}, {"n": "煤炭开采加工", "p": 0.86, "f": 1.45, "zt": 6}], "bot": [{"n": "文化传媒", "p": -3.85, "f": -20.2, "zt": 0}, {"n": "半导体", "p": -2.28, "f": -19.02, "zt": 0}, {"n": "通用设备", "p": -1.69, "f": -12.3, "zt": 0}, {"n": "通信设备", "p": -1.34, "f": -11.55, "zt": 0}, {"n": "医疗服务", "p": -2.88, "f": -9.88, "zt": 0}], "hot": []}, "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "sh_close": "3667.76", "sh_pct": "+0.40", "sh_ma20": 3608.17, "sh_bull20": true, "env": "暖盘", "market_breadth": {"total": 3052, "up_cnt": 1795, "down_cnt": 1125, "flat_cnt": 132, "up_ratio": 58.8, "zt_cnt": 73, "dt_cnt": 0, "is_freeze": false, "is_diverge": false, "label": "暖盘", "ts": "2026-12-02 20:43:16", "ma3_up_ratio": 58.8, "ma3_ok": true}, "breadth_history": [{"date": "2026-12-02", "up_ratio": 58.8}], "data_src": "东财全真+精准宽基", "hy_cover": "9/9", "lw_status": "老王 9/9", "rows": [{"code": "002452", "name": "长高电气", "group": "V15.6提纯共振", "source": "auto", "real_industry": "电网设备", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:09", "tech_close": 11.5, "is_t1_dip_watch": false, "signal_date": "2026-12-02", "signal_close": 11.5, "signal_stop": 10.93, "trigger_price": null, "box_floor": null, "day_open": 11.4, "day_high": 11.55, "day_low": 11.2, "hit_times": 1, "pool_type": "KW_RES", "matched_engines": ["KW_RES"], "engine_scores": {"KW_RES": 57}, "v98_tag": "⚡王牌[吸]｜2图·5灯·评75", "hit_cnt": 2, "hit_word": "吸", "hit_charts": "主图+资金", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 9.4, "pb": 2.25, "safety_grade": "中安全垫", "lifecycle_stage": "", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 11.37, "live_vwap": 11.37, "vwap_hold": true, "focus_score": 57, "v156_score": 74.6, "min_tech_score": 50, "min_total_score": 58, "rank_score": 92, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 60.0, "price": 11.5, "change_pct": 0.97, "hsl": 3.4, "raw_amt_wan": 19971.0, "amt_wan": 19971.0, "winner": 84.0, "scr": 8.9, "bot_support": 67.4, "lights": 5, "rr": 1.46, "hard_res": 11.69, "res_is_hard": true, "hard_dist_pct": 1.65, "alpha_id": 0.48, "down_res": 2.99, "beta20": 0.35, "down_beta20": -0.24, "pos_250": 62.7, "ma_glue": 7.5, "cost_ratio": 1.08, "box_amp20": 28.1, "box_pos20": 87.0, "vcr": 1.18, "er10": 0.5, "vcp_coil": false, "vcp_tight": false, "vol_dry": false, "alpha_hy": 0.48, "rs_pan": 8.98, "rs_hy": 8.04, "gain60": 26.2, "status_code": 31, "pos_pct": 25, "final_pos": 25, "zones": {"dip_px": 11.33, "dip20_px": 11.27, "stop_line": 10.93, "buy_lo": 11.24, "buy_hi": 11.39, "split25_px": 11.61, "be_px": 11.35, "lock5_px": 11.9, "sell_lo": 11.79, "sell_hi": 12.07, "bo_lo": null, "bo_hi": null, "hard_res": 11.69, "res_is_hard": true, "hard_dist_pct": 1.65, "zone_squeezed": true, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(11.33)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(10.93) / T1冲+3.5%(11.79)激活保本(11.35) / T2冲+6%(12.07)锁+5%(11.90) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(11.61)先卖半落袋，余半次日保本"}, "why_pick": "[V15.6主力·吸] 强势趋势缩量回踩[吸](盲测卖8均益+0.97%/胜53%)，筹峰8.9、底峰67%、独超+0.5%，须老王验资防诱多", "core_risk": "快肉品种严禁恋战！次日开盘-3%~+1%内回踩-1.5%(11.33)低吸，严格T+2尾盘闭环，破-3.5%(10.93)认错", "price_xi": 11.33, "price_bo": 11.79, "price_sell": 12.07, "price_stop": 10.93, "today_res": 12.41, "tom_def": 10.93, "def_label": "V15紧止损", "tom_res": 12.41, "tom_res_name": "阶段前高", "c1_cmd": "指令:【吸】V15.5强势缩量回踩", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.08", "c2_bot": "日线估算资金:V15.5提纯多头信号，待老王明暗盘终审确认", "c3_top": "1大势亮 2多空亮 3量能缩 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸11.33｜紧止损10.93｜卖法8锁利目标12.07(阶段前高)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(11.33)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(10.93) / T1冲+3.5%(11.79)激活保本(11.35) / T2冲+6%(12.07)锁+5%(11.90) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(11.61)先卖半落袋，余半次日保本", "has_fatal_risk": false, "blocked_reason": "", "lw_mingpan": "-58.76", "lw_anpan": "1643.73", "lw_ts": "2026-12-02 20:45:33", "signal": "🏆 ⚡ 提纯[吸]·明日绿区吸(25%)", "signal_tip": "[V15.6主力] 老王暗吸｜明日开盘-3%~+1%内回踩-1.5%绿区(11.33)低吸，方案B卖8/方案A卖6", "lw_keep": true}, {"code": "000682", "name": "东方电子", "group": "V15.6低位龙头", "source": "auto", "real_industry": "电网设备", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:09", "tech_close": 9.93, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": null, "box_floor": null, "day_open": 9.17, "day_high": 9.93, "day_low": 9.1, "hit_times": 1, "pool_type": "DRAGON", "matched_engines": ["DRAGON"], "engine_scores": {"DRAGON": 57}, "v98_tag": "🚀二梯队龙头[强板]｜3图·5灯", "hit_cnt": 3, "hit_word": "强板", "hit_charts": "主图共振+资金强板+雷达领涨", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": true, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 14.2, "pb": 2.11, "safety_grade": "厚安全垫", "lifecycle_stage": "二波", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 9.55, "live_vwap": 9.55, "vwap_hold": true, "focus_score": 57, "v156_score": 76.8, "min_tech_score": 54, "min_total_score": 65, "rank_score": 97, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 1, "mv": 133.0, "price": 9.93, "change_pct": 9.97, "hsl": 3.0, "raw_amt_wan": 38130.0, "amt_wan": 38130.0, "winner": 19.9, "scr": 15.9, "bot_support": 22.9, "lights": 5, "rr": 0.88, "hard_res": 11.06, "res_is_hard": false, "hard_dist_pct": 11.38, "alpha_id": 9.15, "down_res": 0.14, "beta20": 0.7, "down_beta20": 0.67, "pos_250": 22.4, "ma_glue": 10.7, "cost_ratio": 0.98, "box_amp20": 26.1, "box_pos20": 72.0, "vcr": 1.15, "er10": 0.12, "vcp_coil": false, "vcp_tight": false, "vol_dry": false, "alpha_hy": 9.15, "rs_pan": 3.37, "rs_hy": 1.82, "gain60": 18.9, "status_code": 38, "pos_pct": 15, "final_pos": 15, "zones": {"dip_px": 9.78, "dip20_px": 9.73, "stop_line": 9.44, "buy_lo": 9.7, "buy_hi": 9.83, "split25_px": 10.02, "be_px": 9.8, "lock5_px": 10.27, "sell_lo": 10.17, "sell_hi": 10.41, "bo_lo": null, "bo_hi": null, "hard_res": 11.06, "res_is_hard": false, "hard_dist_pct": 11.38, "zone_squeezed": false, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(9.78)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(9.44) / T1冲+3.5%(10.17)激活保本(9.80) / T2冲+6%(10.41)锁+5%(10.27) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(10.02)先卖半落袋，余半次日保本"}, "why_pick": "[V15.6二梯队] 低位强板(60日涨18.9%) + 五灯以上共振，独立超额+9.1%，须经老王明暗盘终审", "core_risk": "严禁次日竞价/高开追涨！等回踩绿区(9.78)或强承接轻试，买进后死守-3.5%红线(9.44)", "price_xi": 9.78, "price_bo": 10.17, "price_sell": 10.41, "price_stop": 9.44, "today_res": 10.14, "tom_def": 9.44, "def_label": "V15紧止损", "tom_res": 10.53, "tom_res_name": "20日前高", "c1_cmd": "指令:【低位强龙】共振+5灯，须老王终审·次日回踩绿区跟", "c2_top": "红柱加速流入｜筹码较集中｜成本比0.98", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸9.78｜紧止损9.44｜卖法8锁利目标10.41(20日前高)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(9.78)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(9.44) / T1冲+3.5%(10.17)激活保本(9.80) / T2冲+6%(10.41)锁+5%(10.27) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(10.02)先卖半落袋，余半次日保本", "has_fatal_risk": false, "blocked_reason": "", "lw_mingpan": "8943.43", "lw_anpan": "14824.11", "lw_ts": "2026-12-02 20:45:33", "signal": "🚀 二梯队龙头·绿区跟(15%)", "signal_tip": "[V14二梯队] 老王真金确认｜次日不追高，回踩绿区(9.78)轻跟", "lw_keep": true}, {"code": "603881", "name": "数据港", "group": "V15.6低位龙头", "source": "auto", "real_industry": "通信服务", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:08", "tech_close": 20.86, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": null, "box_floor": null, "day_open": 19.2, "day_high": 20.86, "day_low": 19.2, "hit_times": 1, "pool_type": "DRAGON", "matched_engines": ["DRAGON"], "engine_scores": {"DRAGON": 55}, "v98_tag": "🚀二梯队龙头[强板]｜3图·5灯", "hit_cnt": 3, "hit_word": "强板", "hit_charts": "主图共振+资金强板+雷达领涨", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": true, "is_quasi_dragon": false, "is_loss": false, "is_low_val": false, "pe_ttm": 128.8, "pb": 5.32, "safety_grade": "中安全垫", "lifecycle_stage": "二波", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 20.55, "live_vwap": 20.55, "vwap_hold": true, "focus_score": 55, "v156_score": 74.8, "min_tech_score": 54, "min_total_score": 65, "rank_score": 82, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 2, "mv": 180.0, "price": 20.86, "change_pct": 10.02, "hsl": 4.8, "raw_amt_wan": 84401.0, "amt_wan": 84401.0, "winner": 48.7, "scr": 15.1, "bot_support": 47.8, "lights": 5, "rr": 1.63, "hard_res": 23.62, "res_is_hard": true, "hard_dist_pct": 13.22, "alpha_id": 8.57, "down_res": -0.95, "beta20": 1.23, "down_beta20": 1.56, "pos_250": 20.0, "ma_glue": 14.2, "cost_ratio": 1.0, "box_amp20": 29.2, "box_pos20": 85.0, "vcr": 1.19, "er10": 0.11, "vcp_coil": false, "vcp_tight": false, "vol_dry": false, "alpha_hy": 8.57, "rs_pan": 6.06, "rs_hy": 4.52, "gain60": 24.9, "status_code": 38, "pos_pct": 15, "final_pos": 15, "zones": {"dip_px": 20.55, "dip20_px": 20.44, "stop_line": 19.83, "buy_lo": 20.39, "buy_hi": 20.65, "split25_px": 21.06, "be_px": 20.59, "lock5_px": 21.58, "sell_lo": 21.37, "sell_hi": 21.88, "bo_lo": null, "bo_hi": null, "hard_res": 23.62, "res_is_hard": true, "hard_dist_pct": 13.22, "zone_squeezed": false, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(20.55)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(19.83) / T1冲+3.5%(21.37)激活保本(20.59) / T2冲+6%(21.88)锁+5%(21.58) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(21.06)先卖半落袋，余半次日保本"}, "why_pick": "[V15.6二梯队] 低位强板(60日涨24.9%) + 五灯以上共振，独立超额+8.6%，须经老王明暗盘终审", "core_risk": "严禁次日竞价/高开追涨！等回踩绿区(20.55)或强承接轻试，买进后死守-3.5%红线(19.83)", "price_xi": 20.55, "price_bo": 21.37, "price_sell": 21.88, "price_stop": 19.83, "today_res": 20.76, "tom_def": 19.83, "def_label": "V15紧止损", "tom_res": 23.62, "tom_res_name": "半年年线", "c1_cmd": "指令:【低位强龙】共振+5灯，须老王终审·次日回踩绿区跟", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.00", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸20.55｜紧止损19.83｜卖法8锁利目标21.88(半年年线)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(20.55)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(19.83) / T1冲+3.5%(21.37)激活保本(20.59) / T2冲+6%(21.88)锁+5%(21.58) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(21.06)先卖半落袋，余半次日保本", "has_fatal_risk": false, "blocked_reason": "", "lw_mingpan": "27971.84", "lw_anpan": "27393.41", "lw_ts": "2026-12-02 20:45:33", "signal": "🚀 二梯队龙头·绿区跟(15%)", "signal_tip": "[V14二梯队] 老王真金确认｜次日不追高，回踩绿区(20.55)轻跟", "lw_keep": true}, {"code": "000683", "name": "博源化工", "group": "V15.6蓄势预备", "source": "auto", "real_industry": "化学原料", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:09", "tech_close": 6.31, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": 6.38, "box_floor": 5.79, "day_open": 6.26, "day_high": 6.33, "day_low": 6.17, "hit_times": 1, "pool_type": "COIL_PREP", "matched_engines": ["COIL_PREP"], "engine_scores": {"COIL_PREP": 60}, "v98_tag": "🔭 蓄势预备｜破6.38点火", "hit_cnt": 0, "hit_word": "箱体蓄势", "hit_charts": "20日振幅压紧9.1%·粘合6.0%·5灯蓄势｜站稳6.38点火/破5.79淘汰", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 23.1, "pb": 1.86, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 6.23, "live_vwap": 6.23, "vwap_hold": true, "focus_score": 60, "v156_score": 0.0, "min_tech_score": 46, "min_total_score": 46, "rank_score": 72, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 211.0, "price": 6.31, "change_pct": 0.64, "hsl": 1.2, "raw_amt_wan": 24429.0, "amt_wan": 24429.0, "winner": 87.0, "scr": 6.0, "bot_support": 87.7, "lights": 5, "rr": 2.97, "hard_res": 6.42, "res_is_hard": true, "hard_dist_pct": 1.74, "alpha_id": 0.23, "down_res": 1.98, "beta20": 0.35, "down_beta20": -0.38, "pos_250": 25.0, "ma_glue": 6.0, "cost_ratio": 1.08, "box_amp20": 9.1, "box_pos20": 89.0, "vcr": 1.3, "er10": 0.61, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": 0.23, "rs_pan": 2.55, "rs_hy": 0.92, "gain60": 21.8, "status_code": 31, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 6.38, "dip20_px": 6.18, "stop_line": 5.79, "buy_lo": 6.35, "buy_hi": 6.38, "split25_px": 6.38, "be_px": 6.23, "lock5_px": 6.53, "sell_lo": 6.6, "sell_hi": 6.76, "bo_lo": null, "bo_hi": null, "hard_res": 6.42, "res_is_hard": true, "hard_dist_pct": 1.74, "zone_squeezed": true, "buy_timing": "🔭 预备池暂不推荐买入：紧盯箱顶点火价 ≥6.38（放量站上自动晋升箱体倍阳），严禁底部做小T", "sell_timing": "🔴 跌破20日箱底红线 <5.79 自动淘汰出池", "is_prep": true, "trigger_price": 6.38, "box_floor": 5.79}, "why_pick": "[V14.1蓄势预备池·不进精选] 20日振幅压紧9.1%·粘合6.0%·5灯蓄势｜站稳6.38点火/破5.79淘汰，提前放入雷达观察基本面与资金动向", "core_risk": "横盘不等于跌不动！严禁提前重仓死耗或底部做小T；跌破箱底红线(5.79)立刻淘汰认错", "price_xi": 6.38, "price_bo": 6.38, "price_sell": 6.63, "price_stop": 5.79, "today_res": 6.46, "tom_def": 5.79, "def_label": "V15紧止损", "tom_res": 6.9, "tom_res_name": "半年年线", "c1_cmd": "指令:【生命线上】按V15四色区间与卖法8执行", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.08", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能缩 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸6.22｜紧止损6.11｜卖法8锁利目标6.63(半年年线)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(6.22)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(6.11) / T1冲+3.5%(6.47)激活保本(6.23) / T2冲+6%(6.63)锁+5%(6.53) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(6.38)先卖半落袋，余半次日保本", "has_fatal_risk": false, "blocked_reason": "未命中V15.6四大王牌2~3图共振", "lw_mingpan": "2787.04", "lw_anpan": "1377.34", "lw_ts": "2026-12-02 20:45:33", "signal": "🔭 蓄势待点火(≥6.38)", "signal_tip": "单列观察·不进精选｜放量破箱顶6.38自动晋升箱体倍阳，破箱底5.79淘汰，严禁底部做小T", "lw_keep": true}, {"code": "002468", "name": "申通快递", "group": "V15.6蓄势预备", "source": "auto", "real_industry": "物流", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:08", "tech_close": 14.53, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": 15.43, "box_floor": 13.4, "day_open": 14.46, "day_high": 14.64, "day_low": 14.35, "hit_times": 1, "pool_type": "COIL_PREP", "matched_engines": ["COIL_PREP"], "engine_scores": {"COIL_PREP": 56}, "v98_tag": "🔭 蓄势预备｜破15.43点火", "hit_cnt": 0, "hit_word": "箱体蓄势", "hit_charts": "20日振幅压紧14.0%·粘合1.5%·5灯蓄势｜站稳15.43点火/破13.40淘汰", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 10.2, "pb": 1.83, "safety_grade": "厚安全垫", "lifecycle_stage": "筑底", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 14.5, "live_vwap": 14.5, "vwap_hold": true, "focus_score": 56, "v156_score": 0.0, "min_tech_score": 46, "min_total_score": 46, "rank_score": 66, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 213.0, "price": 14.53, "change_pct": 0.41, "hsl": 0.7, "raw_amt_wan": 13836.0, "amt_wan": 13836.0, "winner": 51.3, "scr": 6.2, "bot_support": 63.2, "lights": 5, "rr": 1.92, "hard_res": 14.78, "res_is_hard": false, "hard_dist_pct": 1.72, "alpha_id": 0.0, "down_res": 1.02, "beta20": 0.35, "down_beta20": 0.34, "pos_250": 38.2, "ma_glue": 1.5, "cost_ratio": 1.0, "box_amp20": 14.0, "box_pos20": 54.0, "vcr": 1.09, "er10": -0.08, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": 0.0, "rs_pan": -1.71, "rs_hy": -3.25, "gain60": 8.3, "status_code": 31, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 15.43, "dip20_px": 14.24, "stop_line": 13.4, "buy_lo": 15.37, "buy_hi": 15.43, "split25_px": 14.67, "be_px": 14.34, "lock5_px": 15.03, "sell_lo": 15.97, "sell_hi": 16.36, "bo_lo": null, "bo_hi": null, "hard_res": 14.78, "res_is_hard": false, "hard_dist_pct": 1.72, "zone_squeezed": false, "buy_timing": "🔭 预备池暂不推荐买入：紧盯箱顶点火价 ≥15.43（放量站上自动晋升箱体倍阳），严禁底部做小T", "sell_timing": "🔴 跌破20日箱底红线 <13.40 自动淘汰出池", "is_prep": true, "trigger_price": 15.43, "box_floor": 13.4}, "why_pick": "[V14.1蓄势预备池·不进精选] 20日振幅压紧14.0%·粘合1.5%·5灯蓄势｜站稳15.43点火/破13.40淘汰，提前放入雷达观察基本面与资金动向", "core_risk": "横盘不等于跌不动！严禁提前重仓死耗或底部做小T；跌破箱底红线(13.40)立刻淘汰认错", "price_xi": 15.43, "price_bo": 15.43, "price_sell": 15.24, "price_stop": 13.4, "today_res": 15.4, "tom_def": 13.4, "def_label": "V15紧止损", "tom_res": 15.4, "tom_res_name": "20日前高", "c1_cmd": "指令:【生命线上】按V15四色区间与卖法8执行", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.00", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能缩 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸14.31｜紧止损13.81｜卖法8锁利目标15.24(20日前高)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(14.31)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(13.81) / T1冲+3.5%(14.88)激活保本(14.34) / T2冲+6%(15.24)锁+5%(15.03) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(14.67)先卖半落袋，余半次日保本", "has_fatal_risk": false, "blocked_reason": "流动性低于动态市值门槛", "lw_mingpan": "-348.77", "lw_anpan": "2426.12", "lw_ts": "2026-12-02 20:45:33", "signal": "🔭 蓄势待点火(≥15.43)", "signal_tip": "单列观察·不进精选｜放量破箱顶15.43自动晋升箱体倍阳，破箱底13.40淘汰，严禁底部做小T", "lw_keep": true}, {"code": "002078", "name": "太阳纸业", "group": "V15.6蓄势预备", "source": "auto", "real_industry": "造纸", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:09", "tech_close": 13.45, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": 14.16, "box_floor": 13.0, "day_open": 13.62, "day_high": 13.62, "day_low": 13.24, "hit_times": 1, "pool_type": "COIL_PREP", "matched_engines": ["COIL_PREP"], "engine_scores": {"COIL_PREP": 53}, "v98_tag": "🔭 蓄势预备｜破14.16点火", "hit_cnt": 0, "hit_word": "箱体蓄势", "hit_charts": "20日振幅压紧7.9%·粘合0.9%·2灯蓄势｜站稳14.16点火/破13.00淘汰", "hy_name": "沪深300(精准)", "peer_name": "沪深300(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 10.4, "pb": 1.19, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 13.39, "live_vwap": 13.39, "vwap_hold": true, "focus_score": 53, "v156_score": 0.0, "min_tech_score": 46, "min_total_score": 46, "rank_score": 53, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 373.0, "price": 13.45, "change_pct": -1.03, "hsl": 0.9, "raw_amt_wan": 34756.0, "amt_wan": 34756.0, "winner": 25.4, "scr": 6.5, "bot_support": 41.4, "lights": 2, "rr": 0.78, "hard_res": 13.58, "res_is_hard": true, "hard_dist_pct": 0.95, "alpha_id": -0.98, "down_res": 1.13, "beta20": 0.35, "down_beta20": -0.5, "pos_250": 33.0, "ma_glue": 0.9, "cost_ratio": 0.99, "box_amp20": 7.9, "box_pos20": 34.0, "vcr": 1.09, "er10": -0.4, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": -0.98, "rs_pan": -3.07, "rs_hy": -2.87, "gain60": 7.9, "status_code": 31, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 14.16, "dip20_px": 13.18, "stop_line": 13.0, "buy_lo": 14.1, "buy_hi": 14.16, "split25_px": 13.58, "be_px": 13.28, "lock5_px": 13.91, "sell_lo": 14.66, "sell_hi": 15.01, "bo_lo": null, "bo_hi": null, "hard_res": 13.58, "res_is_hard": true, "hard_dist_pct": 0.95, "zone_squeezed": true, "buy_timing": "🔭 预备池暂不推荐买入：紧盯箱顶点火价 ≥14.16（放量站上自动晋升箱体倍阳），严禁底部做小T", "sell_timing": "🔴 跌破20日箱底红线 <13.00 自动淘汰出池", "is_prep": true, "trigger_price": 14.16, "box_floor": 13.0}, "why_pick": "[V14.1蓄势预备池·不进精选] 20日振幅压紧7.9%·粘合0.9%·2灯蓄势｜站稳14.16点火/破13.00淘汰，提前放入雷达观察基本面与资金动向", "core_risk": "横盘不等于跌不动！严禁提前重仓死耗或底部做小T；跌破箱底红线(13.00)立刻淘汰认错", "price_xi": 14.16, "price_bo": 14.16, "price_sell": 14.12, "price_stop": 13.0, "today_res": 14.13, "tom_def": 13.0, "def_label": "V15紧止损", "tom_res": 13.72, "tom_res_name": "筹码主峰", "c1_cmd": "指令:【弱势观望】生命线下方管住手", "c2_top": "红柱加速流入｜筹码高度锁仓｜成本比0.99", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空灭 3量能亮 4承接亮 5动能灭 6拐点灭", "c3_bot": "2亮4灭｜低灯拐点区(配启/底→启)", "c4_top": "绿盘低吸13.25｜紧止损12.79｜卖法8锁利目标14.12(筹码主峰)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(13.25)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(12.79) / T1冲+3.5%(13.79)激活保本(13.28) / T2冲+6%(14.12)锁+5%(13.91) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(13.58)先卖半落袋，余半次日保本", "has_fatal_risk": false, "blocked_reason": "未命中V15.6四大王牌2~3图共振", "lw_mingpan": "-932.80", "lw_anpan": "-3345.00", "lw_ts": "2026-12-02 20:45:33", "signal": "🔭 蓄势待点火(≥14.16)", "signal_tip": "单列观察·不进精选｜放量破箱顶14.16自动晋升箱体倍阳，破箱底13.00淘汰，严禁底部做小T", "lw_keep": true}, {"code": "600301", "name": "华锡有色", "group": "V15.6蓄势预备", "source": "auto", "real_industry": "小金属", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:09", "tech_close": 44.67, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": 46.37, "box_floor": 42.06, "day_open": 44.76, "day_high": 44.86, "day_low": 44.14, "hit_times": 1, "pool_type": "COIL_PREP", "matched_engines": ["COIL_PREP"], "engine_scores": {"COIL_PREP": 58}, "v98_tag": "🔭 蓄势预备｜破46.37点火", "hit_cnt": 0, "hit_word": "箱体蓄势", "hit_charts": "20日振幅压紧9.2%·粘合3.1%·4灯蓄势｜站稳46.37点火/破42.06淘汰", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": false, "pe_ttm": 23.9, "pb": 5.2, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 44.49, "live_vwap": 44.49, "vwap_hold": true, "focus_score": 58, "v156_score": 0.0, "min_tech_score": 46, "min_total_score": 46, "rank_score": 51, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 123.0, "price": 44.67, "change_pct": -0.49, "hsl": 1.7, "raw_amt_wan": 21152.0, "amt_wan": 21152.0, "winner": 35.5, "scr": 5.3, "bot_support": 50.3, "lights": 4, "rr": 1.96, "hard_res": 47.43, "res_is_hard": true, "hard_dist_pct": 6.18, "alpha_id": -0.92, "down_res": 1.76, "beta20": 0.36, "down_beta20": 0.27, "pos_250": 25.4, "ma_glue": 3.1, "cost_ratio": 0.97, "box_amp20": 8.1, "box_pos20": 53.0, "vcr": 0.89, "er10": -0.01, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": -0.92, "rs_pan": -1.34, "rs_hy": -2.91, "gain60": 7.4, "status_code": 31, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 46.37, "dip20_px": 43.78, "stop_line": 42.06, "buy_lo": 46.18, "buy_hi": 46.37, "split25_px": 45.1, "be_px": 44.09, "lock5_px": 46.2, "sell_lo": 47.99, "sell_hi": 49.15, "bo_lo": null, "bo_hi": null, "hard_res": 47.43, "res_is_hard": true, "hard_dist_pct": 6.18, "zone_squeezed": false, "buy_timing": "🔭 预备池暂不推荐买入：紧盯箱顶点火价 ≥46.37（放量站上自动晋升箱体倍阳），严禁底部做小T", "sell_timing": "🔴 跌破20日箱底红线 <42.06 自动淘汰出池", "is_prep": true, "trigger_price": 46.37, "box_floor": 42.06}, "why_pick": "[V14.1蓄势预备池·不进精选] 20日振幅压紧9.2%·粘合3.1%·4灯蓄势｜站稳46.37点火/破42.06淘汰，提前放入雷达观察基本面与资金动向", "core_risk": "横盘不等于跌不动！严禁提前重仓死耗或底部做小T；跌破箱底红线(42.06)立刻淘汰认错", "price_xi": 46.37, "price_bo": 46.37, "price_sell": 46.87, "price_stop": 42.06, "today_res": 47.43, "tom_def": 42.06, "def_label": "V15紧止损", "tom_res": 47.43, "tom_res_name": "筹码主峰", "c1_cmd": "指令:【生命线上】按V15四色区间与卖法8执行", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比0.97", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空亮 3量能缩 4承接亮 5动能亮 6拐点亮", "c3_bot": "4亮2灭｜低灯拐点区(配启/底→启)", "c4_top": "绿盘低吸44.00｜紧止损42.46｜卖法8锁利目标46.87(筹码主峰)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(44.00)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(42.46) / T1冲+3.5%(45.77)激活保本(44.09) / T2冲+6%(46.87)锁+5%(46.20) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(45.10)先卖半落袋，余半次日保本", "has_fatal_risk": false, "blocked_reason": "未命中V15.6四大王牌2~3图共振", "lw_mingpan": "254.70", "lw_anpan": "-451.61", "lw_ts": "2026-12-02 20:45:33", "signal": "🔭 蓄势待点火(≥46.37)", "signal_tip": "单列观察·不进精选｜放量破箱顶46.37自动晋升箱体倍阳，破箱底42.06淘汰，严禁底部做小T", "lw_keep": true}, {"code": "000525", "name": "红太阳", "group": "手动自选", "source": "manual", "real_industry": "农化制品", "hold_cost": 4.952, "hold_peak": 5.18, "hold_dd_pct": 3.5, "hold_date": "2026-12-02", "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:08", "tech_close": 5.18, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": null, "box_floor": null, "day_open": 4.69, "day_high": 5.18, "day_low": 4.58, "hit_times": 1, "pool_type": "DIAG", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜6灯·亏损慎碰", "hit_cnt": 0, "hit_word": "", "hit_charts": "未达门槛", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": true, "is_quasi_dragon": false, "is_loss": true, "is_low_val": false, "pe_ttm": -147.7, "pb": 2.61, "safety_grade": "亏损慎碰", "lifecycle_stage": "高潮", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 4.91, "live_vwap": 4.91, "vwap_hold": true, "focus_score": 0, "v156_score": 0.0, "min_tech_score": 50, "min_total_score": 60, "rank_score": 35, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 58.0, "price": 5.18, "change_pct": 9.98, "hsl": 17.7, "raw_amt_wan": 96597.0, "amt_wan": 96597.0, "winner": 84.4, "scr": 11.0, "bot_support": 47.1, "lights": 6, "rr": 0.22, "hard_res": 5.31, "res_is_hard": true, "hard_dist_pct": 2.52, "alpha_id": 9.49, "down_res": 0.93, "beta20": 0.35, "down_beta20": -0.24, "pos_250": 37.3, "ma_glue": 6.9, "cost_ratio": 1.1, "box_amp20": 52.5, "box_pos20": 66.0, "vcr": 0.97, "er10": 0.51, "vcp_coil": false, "vcp_tight": false, "vol_dry": false, "alpha_hy": 9.49, "rs_pan": 10.27, "rs_hy": 9.91, "gain60": 34.5, "status_code": 10, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 5.1, "dip20_px": 5.08, "stop_line": 4.92, "buy_lo": 5.06, "buy_hi": 5.13, "split25_px": 5.23, "be_px": 5.11, "lock5_px": 5.35, "sell_lo": 5.31, "sell_hi": 5.44, "bo_lo": null, "bo_hi": null, "hard_res": 5.31, "res_is_hard": true, "hard_dist_pct": 2.52, "zone_squeezed": false, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(5.10)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(4.92) / T1冲+3.5%(5.31)激活保本(5.11) / T2冲+6%(5.44)锁+5%(5.35) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(5.23)先卖半落袋，余半次日保本"}, "why_pick": "手动自选/持仓体检：250日分位37%、下行Beta=-0.24、底峰47%，按V15.6四色区间与卖法6/8盯防", "core_risk": "当前未触发V15.6主力新开仓信号，空仓管住手；持仓死守-3.5%红线(4.92)与提纯差词(雷/落/破)", "price_xi": 5.1, "price_bo": 5.31, "price_sell": 5.44, "price_stop": 4.92, "today_res": 5.17, "tom_def": 4.92, "def_label": "V15紧止损", "tom_res": 5.31, "tom_res_name": "筹码主峰", "c1_cmd": "指令:【涨停】持仓格局守均价，空仓绝不追高", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.10", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "6亮0灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸5.10｜紧止损4.92｜卖法8锁利目标5.44(筹码主峰)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(5.10)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(4.92) / T1冲+3.5%(5.31)激活保本(5.11) / T2冲+6%(5.44)锁+5%(5.35) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(5.23)先卖半落袋，余半次日保本", "has_fatal_risk": false, "blocked_reason": "触发排雷或涨停不可低吸", "lw_mingpan": "14011.70", "lw_anpan": "15128.74", "lw_ts": "2026-12-02 20:45:33", "signal": "💼 持仓守护·区间体检", "signal_tip": "非V14双梯队形态", "lw_keep": true}, {"code": "002967", "name": "广电计量", "group": "V11底启破翻", "source": "manual", "real_industry": "专业服务", "hold_cost": 17.846, "hold_peak": 17.88, "hold_dd_pct": 3.5, "hold_date": "2026-12-02", "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:11:08", "tech_close": 17.72, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": null, "box_floor": null, "day_open": 16.81, "day_high": 18.2, "day_low": 16.75, "hit_times": 1, "pool_type": "DIAG", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜5灯·厚安全垫", "hit_cnt": 0, "hit_word": "", "hit_charts": "未达门槛", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 24.0, "pb": 2.25, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "东财全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 17.72, "live_vwap": 17.72, "vwap_hold": false, "focus_score": 0, "v156_score": 0.0, "min_tech_score": 50, "min_total_score": 60, "rank_score": 35, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 107.0, "price": 17.72, "change_pct": 5.54, "hsl": 2.3, "raw_amt_wan": 25018.0, "amt_wan": 25018.0, "winner": 52.3, "scr": 12.6, "bot_support": 60.3, "lights": 5, "rr": 0.92, "hard_res": 18.44, "res_is_hard": true, "hard_dist_pct": 4.06, "alpha_id": 4.69, "down_res": 0.2, "beta20": 0.72, "down_beta20": 0.58, "pos_250": 19.8, "ma_glue": 2.2, "cost_ratio": 1.03, "box_amp20": 16.7, "box_pos20": 81.0, "vcr": 1.43, "er10": 0.03, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": 4.69, "rs_pan": 1.25, "rs_hy": -0.31, "gain60": 13.6, "status_code": 11, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 17.45, "dip20_px": 17.37, "stop_line": 17.05, "buy_lo": 17.31, "buy_hi": 17.54, "split25_px": 17.89, "be_px": 17.48, "lock5_px": 18.32, "sell_lo": 18.15, "sell_hi": 18.59, "bo_lo": null, "bo_hi": null, "hard_res": 18.44, "res_is_hard": true, "hard_dist_pct": 4.06, "zone_squeezed": false, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(17.45)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(17.05) / T1冲+3.5%(18.15)激活保本(17.48) / T2冲+6%(18.59)锁+5%(18.32) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(17.89)先卖半落袋，余半次日保本"}, "why_pick": "手动自选/持仓体检：250日分位20%、下行Beta=0.58、底峰60%，按V15.6四色区间与卖法6/8盯防", "core_risk": "当前未触发V15.6主力新开仓信号，空仓管住手；持仓死守-3.5%红线(17.05)与提纯差词(雷/落/破)", "price_xi": 17.45, "price_bo": 18.15, "price_sell": 18.59, "price_stop": 17.05, "today_res": 17.3, "tom_def": 17.05, "def_label": "V15紧止损", "tom_res": 18.44, "tom_res_name": "阶段前高", "c1_cmd": "指令:【避险/排雷】触发七大风控红线", "c2_top": "青柱水下回升｜底峰厚锁仓｜成本比1.03", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能亮 4承接灭 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸17.45｜紧止损17.05｜卖法8锁利目标18.59(阶段前高)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(17.45)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(17.05) / T1冲+3.5%(18.15)激活保本(17.48) / T2冲+6%(18.59)锁+5%(18.32) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(17.89)先卖半落袋，余半次日保本", "has_fatal_risk": true, "blocked_reason": "触发排雷或涨停不可低吸", "lw_mingpan": "387.77", "lw_anpan": "4391.25", "lw_ts": "2026-12-02 20:45:33", "signal": "💼 持仓守护·风控预警", "signal_tip": "触发硬排雷，立刻看红止损", "lw_keep": true}]};
+let STATE = {"update_time": "12-02 21:16", "trade_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:13", "scan_ts": "2026-12-02 20:44:27", "lw_date": "2026-12-02", "lw_hub": {"d": "2026-12-02", "ts": "2026-12-02 20:45:30", "m": {"up": 3520, "flat": 246, "dn": 1458, "med": 0.88, "mf": 121, "mfd": 581.8, "amt": 15915, "amtd": 7487}, "z": {"zt": 12, "zb": 0, "max": 9, "rate": 70.2, "lb": {"1": [3, 3], "2": [2, 2], "3": [2, 2], "4": [2, 2], "5": [2, 2]}, "r1": 100}, "us": [{"n": "AI算力", "p": -0.5}, {"n": "半导体", "p": -0.68}, {"n": "石油", "p": 2.21}, {"n": "黄金", "p": 0.17}, {"n": "军工", "p": -0.1}, {"n": "游戏", "p": -1.64}], "top": [{"n": "元件", "p": -0.79, "f": 31.25, "zt": 0}, {"n": "电池", "p": -0.21, "f": 8.53, "zt": 0}, {"n": "金属新材料", "p": 4.19, "f": 1.69, "zt": 0}, {"n": "电力", "p": 0.29, "f": 1.62, "zt": 0}, {"n": "煤炭开采加工", "p": 0.86, "f": 1.45, "zt": 6}], "bot": [{"n": "文化传媒", "p": -3.85, "f": -20.2, "zt": 0}, {"n": "半导体", "p": -2.28, "f": -19.02, "zt": 0}, {"n": "通用设备", "p": -1.69, "f": -12.3, "zt": 0}, {"n": "通信设备", "p": -1.34, "f": -11.55, "zt": 0}, {"n": "医疗服务", "p": -2.88, "f": -9.88, "zt": 0}], "hot": []}, "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "sh_close": "3667.76", "sh_pct": "+0.40", "sh_ma20": 3608.17, "sh_bull20": true, "env": "分化", "market_breadth": {"total": 3052, "up_cnt": 1795, "down_cnt": 1125, "flat_cnt": 132, "up_ratio": 58.8, "zt_cnt": 73, "dt_cnt": 0, "is_freeze": false, "is_diverge": false, "label": "暖盘", "ts": "2026-12-02 20:43:16", "ma3_up_ratio": 58.8, "ma3_ok": true}, "breadth_history": [{"date": "2026-12-02", "up_ratio": 58.8}], "data_src": "腾讯全真+精准宽基", "hy_cover": "9/9", "lw_status": "老王 9/9", "last_ocr_codes": [], "rows": [{"code": "002452", "name": "长高电气", "group": "V15.6提纯共振", "source": "auto", "real_industry": "电网设备", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:21", "tech_close": 11.5, "is_t1_dip_watch": false, "signal_date": "2026-12-02", "signal_close": 11.5, "signal_stop": 10.93, "trigger_price": null, "box_floor": null, "day_open": 11.4, "day_high": 11.55, "day_low": 11.2, "hit_times": 1, "pool_type": "KW_RES", "matched_engines": ["KW_RES"], "engine_scores": {"KW_RES": 57}, "v98_tag": "⚡王牌[吸]｜2图·5灯·评75", "hit_cnt": 2, "hit_word": "吸", "hit_charts": "主图+资金", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 9.4, "pb": 2.25, "safety_grade": "中安全垫", "lifecycle_stage": "", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 11.37, "live_vwap": 11.37, "vwap_hold": true, "focus_score": 57, "v156_score": 74.6, "min_tech_score": 50, "min_total_score": 58, "rank_score": 92, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 60.0, "price": 11.5, "change_pct": 0.97, "hsl": 3.4, "raw_amt_wan": 19971.0, "amt_wan": 19971.0, "winner": 84.0, "scr": 8.9, "bot_support": 67.4, "lights": 5, "rr": 1.46, "hard_res": 11.69, "res_is_hard": true, "hard_dist_pct": 1.65, "alpha_id": 0.48, "down_res": 2.99, "beta20": 0.35, "down_beta20": -0.24, "pos_250": 62.7, "ma_glue": 7.5, "cost_ratio": 1.08, "box_amp20": 28.1, "box_pos20": 87.0, "vcr": 1.18, "er10": 0.5, "vcp_coil": false, "vcp_tight": false, "vol_dry": false, "alpha_hy": 0.48, "rs_pan": 8.98, "rs_hy": 8.04, "gain60": 26.2, "status_code": 31, "pos_pct": 25, "final_pos": 25, "zones": {"dip_px": 11.33, "dip20_px": 11.27, "stop_line": 10.93, "buy_lo": 11.24, "buy_hi": 11.39, "split25_px": 11.61, "be_px": 11.35, "lock5_px": 11.9, "sell_lo": 11.79, "sell_hi": 12.07, "bo_lo": null, "bo_hi": null, "hard_res": 11.69, "res_is_hard": true, "hard_dist_pct": 1.65, "zone_squeezed": true, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(11.33)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(10.93) / T1冲+3.5%(11.79)激活保本(11.35) / T2冲+6%(12.07)锁+5%(11.90) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(11.61)先卖半落袋，余半次日保本"}, "why_pick": "[V15.6主力·吸] 强势趋势缩量回踩[吸](盲测卖8均益+0.97%/胜53%)，筹峰8.9、底峰67%、独超+0.5%，须老王验资防诱多", "core_risk": "快肉品种严禁恋战！次日开盘-3%~+1%内回踩-1.5%(11.33)低吸，严格T+2尾盘闭环，破-3.5%(10.93)认错", "price_xi": 11.33, "price_bo": 11.79, "price_sell": 12.07, "price_stop": 10.93, "today_res": 12.41, "tom_def": 10.93, "def_label": "V15紧止损", "tom_res": 12.41, "tom_res_name": "阶段前高", "c1_cmd": "指令:【吸】V15.5强势缩量回踩", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.08", "c2_bot": "日线估算资金:V15.5提纯多头信号，待老王明暗盘终审确认", "c3_top": "1大势亮 2多空亮 3量能缩 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸11.33｜紧止损10.93｜卖法8锁利目标12.07(阶段前高)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(11.33)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(10.93) / T1冲+3.5%(11.79)激活保本(11.35) / T2冲+6%(12.07)锁+5%(11.90) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(11.61)先卖半落袋，余半次日保本", "has_fatal_risk": false, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "", "lw_mingpan": "-58.76", "lw_anpan": "1643.73", "lw_ts": "2026-12-02 20:45:33", "signal": "🏆 ⚡ 提纯[吸]·明日绿区吸(25%)", "signal_tip": "[V15.6主力] 老王暗吸｜明日开盘-3%~+1%内回踩-1.5%绿区(11.33)低吸，方案B卖8/方案A卖6", "lw_keep": true}, {"code": "000682", "name": "东方电子", "group": "V15.6低位龙头", "source": "auto", "real_industry": "电网设备", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:21", "tech_close": 9.93, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": null, "box_floor": null, "day_open": 9.17, "day_high": 9.93, "day_low": 9.1, "hit_times": 1, "pool_type": "DRAGON", "matched_engines": ["DRAGON"], "engine_scores": {"DRAGON": 57}, "v98_tag": "🚀二梯队龙头[强板]｜3图·5灯", "hit_cnt": 3, "hit_word": "强板", "hit_charts": "主图共振+资金强板+雷达领涨", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": true, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 14.2, "pb": 2.11, "safety_grade": "厚安全垫", "lifecycle_stage": "二波", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 9.55, "live_vwap": 9.55, "vwap_hold": true, "focus_score": 57, "v156_score": 76.8, "min_tech_score": 54, "min_total_score": 65, "rank_score": 97, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 1, "mv": 133.0, "price": 9.93, "change_pct": 9.97, "hsl": 3.0, "raw_amt_wan": 38130.0, "amt_wan": 38130.0, "winner": 20.0, "scr": 15.9, "bot_support": 22.9, "lights": 5, "rr": 0.88, "hard_res": 11.06, "res_is_hard": false, "hard_dist_pct": 11.41, "alpha_id": 9.15, "down_res": 0.14, "beta20": 0.7, "down_beta20": 0.67, "pos_250": 22.4, "ma_glue": 10.7, "cost_ratio": 0.98, "box_amp20": 26.1, "box_pos20": 72.0, "vcr": 1.15, "er10": 0.12, "vcp_coil": false, "vcp_tight": false, "vol_dry": false, "alpha_hy": 9.15, "rs_pan": 3.37, "rs_hy": 1.82, "gain60": 18.9, "status_code": 38, "pos_pct": 15, "final_pos": 15, "zones": {"dip_px": 9.78, "dip20_px": 9.73, "stop_line": 9.44, "buy_lo": 9.7, "buy_hi": 9.83, "split25_px": 10.02, "be_px": 9.8, "lock5_px": 10.27, "sell_lo": 10.17, "sell_hi": 10.41, "bo_lo": null, "bo_hi": null, "hard_res": 11.06, "res_is_hard": false, "hard_dist_pct": 11.41, "zone_squeezed": false, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(9.78)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(9.44) / T1冲+3.5%(10.17)激活保本(9.80) / T2冲+6%(10.41)锁+5%(10.27) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(10.02)先卖半落袋，余半次日保本"}, "why_pick": "[V15.6二梯队] 低位强板(60日涨18.9%) + 五灯以上共振，独立超额+9.1%，须经老王明暗盘终审", "core_risk": "严禁次日竞价/高开追涨！等回踩绿区(9.78)或强承接轻试，买进后死守-3.5%红线(9.44)", "price_xi": 9.78, "price_bo": 10.17, "price_sell": 10.41, "price_stop": 9.44, "today_res": 10.14, "tom_def": 9.44, "def_label": "V15紧止损", "tom_res": 10.53, "tom_res_name": "20日前高", "c1_cmd": "指令:【低位强龙】共振+5灯，须老王终审·次日回踩绿区跟", "c2_top": "红柱加速流入｜筹码较集中｜成本比0.98", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸9.78｜紧止损9.44｜卖法8锁利目标10.41(20日前高)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(9.78)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(9.44) / T1冲+3.5%(10.17)激活保本(9.80) / T2冲+6%(10.41)锁+5%(10.27) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(10.02)先卖半落袋，余半次日保本", "has_fatal_risk": false, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "", "lw_mingpan": "8943.43", "lw_anpan": "14824.11", "lw_ts": "2026-12-02 20:45:33", "signal": "🚀 二梯队龙头·绿区跟(15%)", "signal_tip": "[V14二梯队] 老王真金确认｜次日不追高，回踩绿区(9.78)轻跟", "lw_keep": true}, {"code": "603881", "name": "数据港", "group": "V15.6低位龙头", "source": "auto", "real_industry": "通信服务", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:21", "tech_close": 20.86, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": null, "box_floor": null, "day_open": 19.2, "day_high": 20.86, "day_low": 19.2, "hit_times": 1, "pool_type": "DRAGON", "matched_engines": ["DRAGON"], "engine_scores": {"DRAGON": 55}, "v98_tag": "🚀二梯队龙头[强板]｜3图·5灯", "hit_cnt": 3, "hit_word": "强板", "hit_charts": "主图共振+资金强板+雷达领涨", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": true, "is_quasi_dragon": false, "is_loss": false, "is_low_val": false, "pe_ttm": 128.8, "pb": 5.32, "safety_grade": "中安全垫", "lifecycle_stage": "二波", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 20.55, "live_vwap": 20.55, "vwap_hold": true, "focus_score": 55, "v156_score": 74.8, "min_tech_score": 54, "min_total_score": 65, "rank_score": 82, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 2, "mv": 180.0, "price": 20.86, "change_pct": 10.02, "hsl": 4.8, "raw_amt_wan": 84401.0, "amt_wan": 84401.0, "winner": 48.7, "scr": 15.1, "bot_support": 47.8, "lights": 5, "rr": 1.63, "hard_res": 23.62, "res_is_hard": true, "hard_dist_pct": 13.22, "alpha_id": 8.57, "down_res": -0.95, "beta20": 1.23, "down_beta20": 1.56, "pos_250": 20.0, "ma_glue": 14.2, "cost_ratio": 1.0, "box_amp20": 29.2, "box_pos20": 85.0, "vcr": 1.19, "er10": 0.11, "vcp_coil": false, "vcp_tight": false, "vol_dry": false, "alpha_hy": 8.57, "rs_pan": 6.06, "rs_hy": 4.52, "gain60": 24.9, "status_code": 38, "pos_pct": 15, "final_pos": 15, "zones": {"dip_px": 20.55, "dip20_px": 20.44, "stop_line": 19.83, "buy_lo": 20.39, "buy_hi": 20.65, "split25_px": 21.06, "be_px": 20.59, "lock5_px": 21.58, "sell_lo": 21.37, "sell_hi": 21.88, "bo_lo": null, "bo_hi": null, "hard_res": 23.62, "res_is_hard": true, "hard_dist_pct": 13.22, "zone_squeezed": false, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(20.55)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(19.83) / T1冲+3.5%(21.37)激活保本(20.59) / T2冲+6%(21.88)锁+5%(21.58) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(21.06)先卖半落袋，余半次日保本"}, "why_pick": "[V15.6二梯队] 低位强板(60日涨24.9%) + 五灯以上共振，独立超额+8.6%，须经老王明暗盘终审", "core_risk": "严禁次日竞价/高开追涨！等回踩绿区(20.55)或强承接轻试，买进后死守-3.5%红线(19.83)", "price_xi": 20.55, "price_bo": 21.37, "price_sell": 21.88, "price_stop": 19.83, "today_res": 20.76, "tom_def": 19.83, "def_label": "V15紧止损", "tom_res": 23.62, "tom_res_name": "半年年线", "c1_cmd": "指令:【低位强龙】共振+5灯，须老王终审·次日回踩绿区跟", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.00", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸20.55｜紧止损19.83｜卖法8锁利目标21.88(半年年线)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(20.55)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(19.83) / T1冲+3.5%(21.37)激活保本(20.59) / T2冲+6%(21.88)锁+5%(21.58) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(21.06)先卖半落袋，余半次日保本", "has_fatal_risk": false, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "", "lw_mingpan": "27971.84", "lw_anpan": "27393.41", "lw_ts": "2026-12-02 20:45:33", "signal": "🚀 二梯队龙头·绿区跟(15%)", "signal_tip": "[V14二梯队] 老王真金确认｜次日不追高，回踩绿区(20.55)轻跟", "lw_keep": true}, {"code": "000683", "name": "博源化工", "group": "V15.6蓄势预备", "source": "auto", "real_industry": "化学原料", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:21", "tech_close": 6.31, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": 6.38, "box_floor": 5.79, "day_open": 6.26, "day_high": 6.33, "day_low": 6.17, "hit_times": 1, "pool_type": "COIL_PREP", "matched_engines": ["COIL_PREP"], "engine_scores": {"COIL_PREP": 60}, "v98_tag": "🔭 蓄势预备｜破6.38点火", "hit_cnt": 0, "hit_word": "箱体蓄势", "hit_charts": "20日振幅压紧9.1%·粘合6.0%·5灯蓄势｜站稳6.38点火/破5.79淘汰", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 23.1, "pb": 1.86, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 6.23, "live_vwap": 6.23, "vwap_hold": true, "focus_score": 60, "v156_score": 0.0, "min_tech_score": 46, "min_total_score": 46, "rank_score": 72, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 211.0, "price": 6.31, "change_pct": 0.64, "hsl": 1.2, "raw_amt_wan": 24429.0, "amt_wan": 24429.0, "winner": 86.9, "scr": 6.0, "bot_support": 87.7, "lights": 5, "rr": 2.97, "hard_res": 6.42, "res_is_hard": true, "hard_dist_pct": 1.74, "alpha_id": 0.23, "down_res": 1.98, "beta20": 0.35, "down_beta20": -0.38, "pos_250": 25.0, "ma_glue": 6.0, "cost_ratio": 1.08, "box_amp20": 9.1, "box_pos20": 89.0, "vcr": 1.3, "er10": 0.61, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": 0.23, "rs_pan": 2.55, "rs_hy": 0.92, "gain60": 21.8, "status_code": 31, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 6.38, "dip20_px": 6.18, "stop_line": 5.79, "buy_lo": 6.35, "buy_hi": 6.38, "split25_px": 6.38, "be_px": 6.23, "lock5_px": 6.53, "sell_lo": 6.6, "sell_hi": 6.76, "bo_lo": null, "bo_hi": null, "hard_res": 6.42, "res_is_hard": true, "hard_dist_pct": 1.74, "zone_squeezed": true, "buy_timing": "🔭 预备池暂不推荐买入：紧盯箱顶点火价 ≥6.38（放量站上自动晋升箱体倍阳），严禁底部做小T", "sell_timing": "🔴 跌破20日箱底红线 <5.79 自动淘汰出池", "is_prep": true, "trigger_price": 6.38, "box_floor": 5.79}, "why_pick": "[V14.1蓄势预备池·不进精选] 20日振幅压紧9.1%·粘合6.0%·5灯蓄势｜站稳6.38点火/破5.79淘汰，提前放入雷达观察基本面与资金动向", "core_risk": "横盘不等于跌不动！严禁提前重仓死耗或底部做小T；跌破箱底红线(5.79)立刻淘汰认错", "price_xi": 6.38, "price_bo": 6.38, "price_sell": 6.63, "price_stop": 5.79, "today_res": 6.46, "tom_def": 5.79, "def_label": "V15紧止损", "tom_res": 6.9, "tom_res_name": "半年年线", "c1_cmd": "指令:【生命线上】按V15四色区间与卖法8执行", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.08", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能缩 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸6.22｜紧止损6.11｜卖法8锁利目标6.63(半年年线)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(6.22)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(6.11) / T1冲+3.5%(6.47)激活保本(6.23) / T2冲+6%(6.63)锁+5%(6.53) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(6.38)先卖半落袋，余半次日保本", "has_fatal_risk": false, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "未命中V15.6四大王牌2~3图共振", "lw_mingpan": "2787.04", "lw_anpan": "1377.34", "lw_ts": "2026-12-02 20:45:33", "signal": "🔭 蓄势待点火(≥6.38)", "signal_tip": "单列观察·不进精选｜放量破箱顶6.38自动晋升箱体倍阳，破箱底5.79淘汰，严禁底部做小T", "lw_keep": true}, {"code": "002468", "name": "申通快递", "group": "V15.6蓄势预备", "source": "auto", "real_industry": "物流", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:20", "tech_close": 14.53, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": 15.43, "box_floor": 13.4, "day_open": 14.46, "day_high": 14.64, "day_low": 14.35, "hit_times": 1, "pool_type": "COIL_PREP", "matched_engines": ["COIL_PREP"], "engine_scores": {"COIL_PREP": 56}, "v98_tag": "🔭 蓄势预备｜破15.43点火", "hit_cnt": 0, "hit_word": "箱体蓄势", "hit_charts": "20日振幅压紧14.0%·粘合1.5%·5灯蓄势｜站稳15.43点火/破13.40淘汰", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 10.2, "pb": 1.83, "safety_grade": "厚安全垫", "lifecycle_stage": "筑底", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 14.5, "live_vwap": 14.5, "vwap_hold": true, "focus_score": 56, "v156_score": 0.0, "min_tech_score": 46, "min_total_score": 46, "rank_score": 66, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 213.0, "price": 14.53, "change_pct": 0.41, "hsl": 0.7, "raw_amt_wan": 13836.0, "amt_wan": 13836.0, "winner": 51.3, "scr": 6.2, "bot_support": 63.3, "lights": 5, "rr": 1.92, "hard_res": 14.78, "res_is_hard": false, "hard_dist_pct": 1.72, "alpha_id": 0.0, "down_res": 1.02, "beta20": 0.35, "down_beta20": 0.34, "pos_250": 38.2, "ma_glue": 1.5, "cost_ratio": 1.0, "box_amp20": 14.0, "box_pos20": 54.0, "vcr": 1.09, "er10": -0.08, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": 0.0, "rs_pan": -1.71, "rs_hy": -3.25, "gain60": 8.3, "status_code": 31, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 15.43, "dip20_px": 14.24, "stop_line": 13.4, "buy_lo": 15.37, "buy_hi": 15.43, "split25_px": 14.67, "be_px": 14.34, "lock5_px": 15.03, "sell_lo": 15.97, "sell_hi": 16.36, "bo_lo": null, "bo_hi": null, "hard_res": 14.78, "res_is_hard": false, "hard_dist_pct": 1.72, "zone_squeezed": false, "buy_timing": "🔭 预备池暂不推荐买入：紧盯箱顶点火价 ≥15.43（放量站上自动晋升箱体倍阳），严禁底部做小T", "sell_timing": "🔴 跌破20日箱底红线 <13.40 自动淘汰出池", "is_prep": true, "trigger_price": 15.43, "box_floor": 13.4}, "why_pick": "[V14.1蓄势预备池·不进精选] 20日振幅压紧14.0%·粘合1.5%·5灯蓄势｜站稳15.43点火/破13.40淘汰，提前放入雷达观察基本面与资金动向", "core_risk": "横盘不等于跌不动！严禁提前重仓死耗或底部做小T；跌破箱底红线(13.40)立刻淘汰认错", "price_xi": 15.43, "price_bo": 15.43, "price_sell": 15.24, "price_stop": 13.4, "today_res": 15.4, "tom_def": 13.4, "def_label": "V15紧止损", "tom_res": 15.4, "tom_res_name": "20日前高", "c1_cmd": "指令:【生命线上】按V15四色区间与卖法8执行", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.00", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能缩 4承接亮 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸14.31｜紧止损13.81｜卖法8锁利目标15.24(20日前高)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(14.31)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(13.81) / T1冲+3.5%(14.88)激活保本(14.34) / T2冲+6%(15.24)锁+5%(15.03) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(14.67)先卖半落袋，余半次日保本", "has_fatal_risk": false, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "流动性低于动态市值门槛", "lw_mingpan": "-348.77", "lw_anpan": "2426.12", "lw_ts": "2026-12-02 20:45:33", "signal": "🔭 蓄势待点火(≥15.43)", "signal_tip": "单列观察·不进精选｜放量破箱顶15.43自动晋升箱体倍阳，破箱底13.40淘汰，严禁底部做小T", "lw_keep": true}, {"code": "002078", "name": "太阳纸业", "group": "V15.6蓄势预备", "source": "auto", "real_industry": "造纸", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:21", "tech_close": 13.45, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": 14.16, "box_floor": 13.0, "day_open": 13.62, "day_high": 13.62, "day_low": 13.24, "hit_times": 1, "pool_type": "COIL_PREP", "matched_engines": ["COIL_PREP"], "engine_scores": {"COIL_PREP": 56}, "v98_tag": "🔭 蓄势预备｜破14.16点火", "hit_cnt": 0, "hit_word": "箱体蓄势", "hit_charts": "20日振幅压紧7.9%·粘合0.9%·2灯蓄势｜站稳14.16点火/破13.00淘汰", "hy_name": "沪深300(精准)", "peer_name": "沪深300(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 10.4, "pb": 1.19, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 13.39, "live_vwap": 13.39, "vwap_hold": true, "focus_score": 56, "v156_score": 0.0, "min_tech_score": 46, "min_total_score": 46, "rank_score": 56, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 373.0, "price": 13.45, "change_pct": -1.03, "hsl": 0.9, "raw_amt_wan": 34756.0, "amt_wan": 34756.0, "winner": 25.4, "scr": 6.5, "bot_support": 41.4, "lights": 2, "rr": 0.78, "hard_res": 13.58, "res_is_hard": true, "hard_dist_pct": 0.95, "alpha_id": -0.98, "down_res": 1.13, "beta20": 0.35, "down_beta20": -0.5, "pos_250": 33.0, "ma_glue": 0.9, "cost_ratio": 0.99, "box_amp20": 7.9, "box_pos20": 34.0, "vcr": 1.09, "er10": -0.4, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": -0.98, "rs_pan": -3.07, "rs_hy": -2.87, "gain60": 7.9, "status_code": 31, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 14.16, "dip20_px": 13.18, "stop_line": 13.0, "buy_lo": 14.1, "buy_hi": 14.16, "split25_px": 13.58, "be_px": 13.28, "lock5_px": 13.91, "sell_lo": 14.66, "sell_hi": 15.01, "bo_lo": null, "bo_hi": null, "hard_res": 13.58, "res_is_hard": true, "hard_dist_pct": 0.95, "zone_squeezed": true, "buy_timing": "🔭 预备池暂不推荐买入：紧盯箱顶点火价 ≥14.16（放量站上自动晋升箱体倍阳），严禁底部做小T", "sell_timing": "🔴 跌破20日箱底红线 <13.00 自动淘汰出池", "is_prep": true, "trigger_price": 14.16, "box_floor": 13.0}, "why_pick": "[V14.1蓄势预备池·不进精选] 20日振幅压紧7.9%·粘合0.9%·2灯蓄势｜站稳14.16点火/破13.00淘汰，提前放入雷达观察基本面与资金动向", "core_risk": "横盘不等于跌不动！严禁提前重仓死耗或底部做小T；跌破箱底红线(13.00)立刻淘汰认错", "price_xi": 14.16, "price_bo": 14.16, "price_sell": 14.12, "price_stop": 13.0, "today_res": 14.13, "tom_def": 13.0, "def_label": "V15紧止损", "tom_res": 13.72, "tom_res_name": "筹码主峰", "c1_cmd": "指令:【弱势观望】生命线下方管住手", "c2_top": "黄柱流入减速｜筹码高度锁仓｜成本比0.99", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空灭 3量能亮 4承接亮 5动能灭 6拐点灭", "c3_bot": "2亮4灭｜低灯拐点区(配启/底→启)", "c4_top": "绿盘低吸13.25｜紧止损12.79｜卖法8锁利目标14.12(筹码主峰)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(13.25)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(12.79) / T1冲+3.5%(13.79)激活保本(13.28) / T2冲+6%(14.12)锁+5%(13.91) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(13.58)先卖半落袋，余半次日保本", "has_fatal_risk": false, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "未命中V15.6四大王牌2~3图共振", "lw_mingpan": "-932.80", "lw_anpan": "-3345.00", "lw_ts": "2026-12-02 20:45:33", "signal": "🔭 蓄势待点火(≥14.16)", "signal_tip": "单列观察·不进精选｜放量破箱顶14.16自动晋升箱体倍阳，破箱底13.00淘汰，严禁底部做小T", "lw_keep": true}, {"code": "600301", "name": "华锡有色", "group": "V15.6蓄势预备", "source": "auto", "real_industry": "小金属", "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_date": null, "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:21", "tech_close": 44.67, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": 46.37, "box_floor": 42.06, "day_open": 44.76, "day_high": 44.86, "day_low": 44.14, "hit_times": 1, "pool_type": "COIL_PREP", "matched_engines": ["COIL_PREP"], "engine_scores": {"COIL_PREP": 58}, "v98_tag": "🔭 蓄势预备｜破46.37点火", "hit_cnt": 0, "hit_word": "箱体蓄势", "hit_charts": "20日振幅压紧9.2%·粘合3.1%·4灯蓄势｜站稳46.37点火/破42.06淘汰", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": false, "pe_ttm": 23.9, "pb": 5.2, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 44.49, "live_vwap": 44.49, "vwap_hold": true, "focus_score": 58, "v156_score": 0.0, "min_tech_score": 46, "min_total_score": 46, "rank_score": 51, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 123.0, "price": 44.67, "change_pct": -0.49, "hsl": 1.7, "raw_amt_wan": 21152.0, "amt_wan": 21152.0, "winner": 35.5, "scr": 5.3, "bot_support": 50.4, "lights": 4, "rr": 1.96, "hard_res": 47.43, "res_is_hard": true, "hard_dist_pct": 6.18, "alpha_id": -0.92, "down_res": 1.76, "beta20": 0.36, "down_beta20": 0.27, "pos_250": 25.4, "ma_glue": 3.1, "cost_ratio": 0.97, "box_amp20": 8.1, "box_pos20": 53.0, "vcr": 0.89, "er10": -0.01, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": -0.92, "rs_pan": -1.34, "rs_hy": -2.91, "gain60": 7.4, "status_code": 31, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 46.37, "dip20_px": 43.78, "stop_line": 42.06, "buy_lo": 46.18, "buy_hi": 46.37, "split25_px": 45.1, "be_px": 44.09, "lock5_px": 46.2, "sell_lo": 47.99, "sell_hi": 49.15, "bo_lo": null, "bo_hi": null, "hard_res": 47.43, "res_is_hard": true, "hard_dist_pct": 6.18, "zone_squeezed": false, "buy_timing": "🔭 预备池暂不推荐买入：紧盯箱顶点火价 ≥46.37（放量站上自动晋升箱体倍阳），严禁底部做小T", "sell_timing": "🔴 跌破20日箱底红线 <42.06 自动淘汰出池", "is_prep": true, "trigger_price": 46.37, "box_floor": 42.06}, "why_pick": "[V14.1蓄势预备池·不进精选] 20日振幅压紧9.2%·粘合3.1%·4灯蓄势｜站稳46.37点火/破42.06淘汰，提前放入雷达观察基本面与资金动向", "core_risk": "横盘不等于跌不动！严禁提前重仓死耗或底部做小T；跌破箱底红线(42.06)立刻淘汰认错", "price_xi": 46.37, "price_bo": 46.37, "price_sell": 46.87, "price_stop": 42.06, "today_res": 47.43, "tom_def": 42.06, "def_label": "V15紧止损", "tom_res": 47.43, "tom_res_name": "筹码主峰", "c1_cmd": "指令:【生命线上】按V15四色区间与卖法8执行", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比0.97", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空亮 3量能缩 4承接亮 5动能亮 6拐点亮", "c3_bot": "4亮2灭｜低灯拐点区(配启/底→启)", "c4_top": "绿盘低吸44.00｜紧止损42.46｜卖法8锁利目标46.87(筹码主峰)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(44.00)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(42.46) / T1冲+3.5%(45.77)激活保本(44.09) / T2冲+6%(46.87)锁+5%(46.20) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(45.10)先卖半落袋，余半次日保本", "has_fatal_risk": false, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "未命中V15.6四大王牌2~3图共振", "lw_mingpan": "254.70", "lw_anpan": "-451.61", "lw_ts": "2026-12-02 20:45:33", "signal": "🔭 蓄势待点火(≥46.37)", "signal_tip": "单列观察·不进精选｜放量破箱顶46.37自动晋升箱体倍阳，破箱底42.06淘汰，严禁底部做小T", "lw_keep": true}, {"code": "000525", "name": "红太阳", "group": "手动自选", "source": "manual", "real_industry": "农化制品", "hold_cost": 4.952, "hold_peak": 5.18, "hold_dd_pct": 3.5, "hold_date": "2026-12-02", "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:21", "tech_close": 5.18, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": null, "box_floor": null, "day_open": 4.69, "day_high": 5.18, "day_low": 4.58, "hit_times": 1, "pool_type": "DIAG", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜6灯·亏损慎碰", "hit_cnt": 0, "hit_word": "", "hit_charts": "未达门槛", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": true, "is_quasi_dragon": false, "is_loss": true, "is_low_val": false, "pe_ttm": -147.7, "pb": 2.61, "safety_grade": "亏损慎碰", "lifecycle_stage": "高潮", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 4.91, "live_vwap": 4.91, "vwap_hold": true, "focus_score": 0, "v156_score": 0.0, "min_tech_score": 50, "min_total_score": 60, "rank_score": 35, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 58.0, "price": 5.18, "change_pct": 9.98, "hsl": 17.7, "raw_amt_wan": 96597.0, "amt_wan": 96597.0, "winner": 84.4, "scr": 11.0, "bot_support": 47.1, "lights": 6, "rr": 0.22, "hard_res": 5.31, "res_is_hard": true, "hard_dist_pct": 2.52, "alpha_id": 9.49, "down_res": 0.93, "beta20": 0.35, "down_beta20": -0.24, "pos_250": 37.3, "ma_glue": 6.9, "cost_ratio": 1.1, "box_amp20": 52.5, "box_pos20": 66.0, "vcr": 0.97, "er10": 0.51, "vcp_coil": false, "vcp_tight": false, "vol_dry": false, "alpha_hy": 9.49, "rs_pan": 10.27, "rs_hy": 9.91, "gain60": 34.5, "status_code": 10, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 5.1, "dip20_px": 5.08, "stop_line": 4.92, "buy_lo": 5.06, "buy_hi": 5.13, "split25_px": 5.23, "be_px": 5.11, "lock5_px": 5.35, "sell_lo": 5.31, "sell_hi": 5.44, "bo_lo": null, "bo_hi": null, "hard_res": 5.31, "res_is_hard": true, "hard_dist_pct": 2.52, "zone_squeezed": false, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(5.10)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(4.92) / T1冲+3.5%(5.31)激活保本(5.11) / T2冲+6%(5.44)锁+5%(5.35) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(5.23)先卖半落袋，余半次日保本"}, "why_pick": "手动自选/持仓体检：250日分位37%、下行Beta=-0.24、底峰47%，按V15.6四色区间与卖法6/8盯防", "core_risk": "当前未触发V15.6主力新开仓信号，空仓管住手；持仓死守-3.5%红线(4.92)与提纯差词(雷/落/破)", "price_xi": 5.1, "price_bo": 5.31, "price_sell": 5.44, "price_stop": 4.92, "today_res": 5.17, "tom_def": 4.92, "def_label": "V15紧止损", "tom_res": 5.31, "tom_res_name": "筹码主峰", "c1_cmd": "指令:【涨停】持仓格局守均价，空仓绝不追高", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.10", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "6亮0灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸5.10｜紧止损4.92｜卖法8锁利目标5.44(筹码主峰)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(5.10)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(4.92) / T1冲+3.5%(5.31)激活保本(5.11) / T2冲+6%(5.44)锁+5%(5.35) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(5.23)先卖半落袋，余半次日保本", "has_fatal_risk": false, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "触发排雷或涨停不可低吸", "lw_mingpan": "14011.70", "lw_anpan": "15128.74", "lw_ts": "2026-12-02 20:45:33", "signal": "💼 持仓守护·区间体检", "signal_tip": "非V14双梯队形态", "lw_keep": true}, {"code": "002967", "name": "广电计量", "group": "V11底启破翻", "source": "manual", "real_industry": "专业服务", "hold_cost": 17.846, "hold_peak": 17.88, "hold_dd_pct": 3.5, "hold_date": "2026-12-02", "added_date": "2026-12-02", "tech_date": "2026-12-02", "tech_ts": "2026-12-02 21:16:21", "tech_close": 17.72, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "trigger_price": null, "box_floor": null, "day_open": 16.81, "day_high": 18.2, "day_low": 16.75, "hit_times": 1, "pool_type": "DIAG", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜5灯·厚安全垫", "hit_cnt": 0, "hit_word": "", "hit_charts": "未达门槛", "hy_name": "中证500(精准)", "peer_name": "中证500(精准)", "hy_ok": true, "hy_is_proxy": false, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 24.0, "pb": 2.25, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "腾讯全真+精准宽基", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 17.72, "live_vwap": 17.72, "vwap_hold": false, "focus_score": 0, "v156_score": 0.0, "min_tech_score": 50, "min_total_score": 60, "rank_score": 35, "hub_nuke": false, "buy_rank": 0, "dragon_rank": 0, "mv": 107.0, "price": 17.72, "change_pct": 5.54, "hsl": 2.3, "raw_amt_wan": 25018.0, "amt_wan": 25018.0, "winner": 51.6, "scr": 12.6, "bot_support": 59.4, "lights": 5, "rr": 0.92, "hard_res": 18.44, "res_is_hard": true, "hard_dist_pct": 4.06, "alpha_id": 4.69, "down_res": 0.2, "beta20": 0.72, "down_beta20": 0.58, "pos_250": 19.8, "ma_glue": 2.2, "cost_ratio": 1.03, "box_amp20": 16.7, "box_pos20": 81.0, "vcr": 1.43, "er10": 0.03, "vcp_coil": true, "vcp_tight": false, "vol_dry": false, "alpha_hy": 4.69, "rs_pan": 1.25, "rs_hy": -0.31, "gain60": 13.6, "status_code": 11, "pos_pct": 0, "final_pos": 0, "zones": {"dip_px": 17.45, "dip20_px": 17.37, "stop_line": 17.05, "buy_lo": 17.31, "buy_hi": 17.54, "split25_px": 17.89, "be_px": 17.48, "lock5_px": 18.32, "sell_lo": 18.15, "sell_hi": 18.59, "bo_lo": null, "bo_hi": null, "hard_res": 18.44, "res_is_hard": true, "hard_dist_pct": 4.06, "zone_squeezed": false, "buy_timing": "V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(17.45)缩量企稳低吸", "sell_timing": "方案B(默认·卖法8)：-3.5%止损(17.05) / T1冲+3.5%(18.15)激活保本(17.48) / T2冲+6%(18.59)锁+5%(18.32) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(17.89)先卖半落袋，余半次日保本"}, "why_pick": "手动自选/持仓体检：250日分位20%、下行Beta=0.58、底峰59%，按V15.6四色区间与卖法6/8盯防", "core_risk": "当前未触发V15.6主力新开仓信号，空仓管住手；持仓死守-3.5%红线(17.05)与提纯差词(雷/落/破)", "price_xi": 17.45, "price_bo": 18.15, "price_sell": 18.59, "price_stop": 17.05, "today_res": 17.3, "tom_def": 17.05, "def_label": "V15紧止损", "tom_res": 18.44, "tom_res_name": "阶段前高", "c1_cmd": "指令:【避险/排雷】触发七大风控红线", "c2_top": "青柱水下回升｜底峰厚锁仓｜成本比1.03", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能亮 4承接灭 5动能亮 6拐点亮", "c3_bot": "5亮1灭｜五灯以上多头强(配突/攻/吸)", "c4_top": "绿盘低吸17.45｜紧止损17.05｜卖法8锁利目标18.59(阶段前高)", "c4_bot": "买：V15.6买法2：次日开盘落在-3.0%~+1.0%内（高开>+1.0%砸回放弃不接），专等温和回踩-1.5%绿买区(17.45)缩量企稳低吸 ｜ 卖：方案B(默认·卖法8)：-3.5%止损(17.05) / T1冲+3.5%(18.15)激活保本(17.48) / T2冲+6%(18.59)锁+5%(18.32) / 快肉品种严格T+2尾盘14:50闭环 ｜ 方案A(高胜率67%·卖6)：冲+2.5%(17.89)先卖半落袋，余半次日保本", "has_fatal_risk": true, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "触发排雷或涨停不可低吸", "lw_mingpan": "387.77", "lw_anpan": "4391.25", "lw_ts": "2026-12-02 20:45:33", "signal": "💼 持仓守护·风控预警", "signal_tip": "触发硬排雷，立刻看红止损", "lw_keep": true}]};
 if (!STATE.tech_date) STATE.tech_date = STATE.trade_date || "";
 if (!STATE.lw_date) STATE.lw_date = STATE.trade_date || "";
 let LIVE_MKT = { shPct: null, shClose: null, cybPct: null, zz1000Pct: null };
@@ -661,6 +705,7 @@ let USER_CHOSE_TAB = false;
 let IND_FETCHING = false;
 let ANN_FETCHING = false;
 let SHOW_AUCTION_MANUAL = false;
+let DIAG_BATCH_CODES = [];
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -2433,6 +2478,200 @@ function buildManualCardHtml(s, pa) {
     </div>
   `;
 }
+function buildPlainDiagnosisHtml(s, pa, hf, h) {
+  const z = pa.z;
+  const pt = normalizePoolTypeJs(s.pool_type);
+  const shSt = getLiveShBull20();
+  const mb = STATE.market_breadth || {};
+  const ma3Val = mb.ma3_up_ratio != null ? Number(mb.ma3_up_ratio) : (mb.up_ratio != null ? Number(mb.up_ratio) : null);
+  const price = Number(s.price || 0);
+  const chg = Number(s.change_pct || 0);
+  const lights = Number(s.lights || 0);
+  const scr = s.scr != null ? Number(s.scr) : null;
+  const pos250 = s.pos_250 != null ? Number(s.pos_250) : null;
+  const g60 = s.gain60 != null ? Number(s.gain60) : null;
+  const vwapHold = (s.vwap_hold !== false);
+  const isLoss = Boolean(s.is_loss);
+  const annHit = Boolean(s._annMine && s._annMine.hit);
+  const annPos = Boolean(s._annMine && s._annMine.pos);
+  const redTags = Array.isArray(s.bad_red_tags) ? s.bad_red_tags : [];
+  const yelTags = Array.isArray(s.bad_yellow_tags) ? s.bad_yellow_tags : [];
+
+  const mpW = parseToWan(s.lw_mingpan), apW = parseToWan(s.lw_anpan);
+  const hasLw = !isNaN(mpW) || !isNaN(apW);
+  const mp = hasLw ? (isNaN(mpW) ? 0 : mpW) : 0;
+  const ap = hasLw ? (isNaN(apW) ? 0 : apW) : 0;
+  const lwTrap = hasLw && mp > 0 && ap < 0;
+  const lwGood = hasLw && ((mp > 0 && ap > 0) || (ap > 0 && mp <= 0 && (mp + ap >= 0 || ap >= Math.abs(mp) * 0.6)));
+  const lwBadOut = hasLw && !lwTrap && !lwGood && (mp + ap < 0);
+
+  const hasRedRisk = Boolean(s.has_fatal_risk || redTags.length > 0 || pa.liveFuse || lwTrap || annHit);
+  const mktBlocked = (!shSt.bull20) || Boolean(mb.is_diverge);
+  const isElite = V156_ELITE_POOLS.includes(pt);
+  const hw = String(s.hit_word || ENGINE_CN[pt] || "");
+
+  // 1) 一句话拍板：到底能不能买？
+  let cardCls = "warn", verdictTitle = "", probBadge = "", probCls = "", talkHtml = "", actionPlain = "";
+
+  if (h) {
+    if (h.level === "danger") {
+      cardCls = "stop";
+      verdictTitle = `💼 持仓诊断：立刻防守/止损（${esc(h.diagTitle || h.label)}）`;
+      probBadge = "📉 短期偏跌/破位风险高";
+      probCls = "dn";
+      talkHtml = `你当前持仓成本 <b>${h.cost.toFixed(2)}</b>，现价 <b>${price.toFixed(2)}</b>（盈亏 <b class="${h.pnl>=0?'b-bad':'b-good'}">${h.pnl>=0?'+':''}${h.pnl.toFixed(2)}%</b>）。已经触发 V15.6 防守红线或保本线，大白话就一句：<b>别抱幻想扛单，按纪律先保命/锁利出来！</b>`;
+      actionPlain = esc(h.diagAdvice || h.tip);
+    } else if (h.level === "profit") {
+      cardCls = "warn";
+      verdictTitle = `💼 持仓诊断：触发移动锁利，果断落袋吃肉`;
+      probBadge = "🟠 冲高回落锁利区";
+      talkHtml = `你这笔单子已经吃到大肉了（最高曾盈 <b>+${h.peakPnl.toFixed(1)}%</b>），现回落触碰移动锁利线。按咱们 V15.6 卖法8，<b>落袋为安别坐过山车！</b>`;
+      actionPlain = esc(h.diagAdvice || h.tip);
+    } else if (redTags.length > 0) {
+      cardCls = "stop";
+      verdictTitle = `💼 持仓诊断：触发提纯红牌差词【${esc(redTags.join("/"))}】，优先离场`;
+      probBadge = "📉 3日偏跌/逃顶率 63%~75%";
+      probCls = "dn";
+      talkHtml = `虽然还没打穿硬止损，但日线/盘口已经亮出 V15.5 提纯红牌差词【<b class="b-bad">${esc(redTags.join("/"))}</b>】（两年回测 3 日逃顶准确率 63%~75%）。<b>建议趁反弹优先减仓或清仓，别等砸穿止损线！</b>`;
+      actionPlain = `优先逢高兑现；若继续持有必须死守 -3.5% 红线(${(h.cost*0.965).toFixed(2)})。`;
+    } else {
+      cardCls = "buy";
+      verdictTitle = `💼 持仓诊断：结构没坏，拿着不动按卖法8盯防`;
+      probBadge = h.pnl >= 2.5 ? "📈 浮盈占优·格局锁利" : "🔵 蓝区正常波动";
+      probCls = h.pnl >= 2.5 ? "up" : "";
+      talkHtml = `你当前持仓盈亏 <b>${h.pnl>=0?'+':''}${h.pnl.toFixed(2)}%</b>，没破 -3.5% 紧止损、也没出红牌差词，属于正常洗盘或上行过程。<b>现在最忌讳被盘中小波动吓跑，安心拿着，交给钉钉自动盯盘就行！</b>`;
+      actionPlain = `死守 -3.5% 止损(${(h.cost*0.965).toFixed(2)})；方案A冲 +2.5%(${(h.cost*1.025).toFixed(2)})可先卖半；方案B冲 +3.5% 激活保本(${(h.cost*1.002).toFixed(2)})，冲 +6% 锁 +5%(${(h.cost*1.05).toFixed(2)})，满 T+2 尾盘清。`;
+    }
+  } else if (hasRedRisk) {
+    cardCls = "stop";
+    const whyBad = [];
+    if (lwTrap) whyBad.push("老王明拉暗砸诱多出货");
+    if (redTags.length) whyBad.push(`触发红牌差词【${redTags.join("/")}】`);
+    if (annHit) whyBad.push(`近15天公告雷【${s._annMine.kw}】`);
+    if (pa.liveFuse) whyBad.push(pa.tag);
+    else if (s.has_fatal_risk) whyBad.push("触发七大硬排雷");
+    verdictTitle = `🔴 结论：明确不能买！（触雷避坑）`;
+    probBadge = "📉 买完偏跌风险大（约 65%~75% 易走弱）";
+    probCls = "dn";
+    talkHtml = `大白话直说：<b>这只票现在坚决不能碰！</b>它踩中了咱们系统的致命红线（<b class="b-bad">${esc(whyBad.join(" + "))}</b>）。按两年 1,596 只主板回测，这类信号后面 3 天大概率走弱甚至吃大面，管住手就是赚到。`;
+    actionPlain = `空仓直接放弃不买！如果手里原本有货，死守红线 ${z.stop_line.toFixed(2)}，反抽无力立刻走人。`;
+  } else if (mktBlocked) {
+    cardCls = "stop";
+    verdictTitle = !shSt.bull20 ? "🔴 结论：大盘破20日线，全市场强制空仓不能买！" : "🔴 结论：分化绞肉机市，今天管住手不能买！";
+    probBadge = "📉 逆势出手偏跌（大盘环境拖累）";
+    probCls = "dn";
+    talkHtml = `不管个股图形看着多诱人，<b>大盘天时不对一票否决</b>！咱们两年大数据测得很透：大盘破 20 日线或处于分化电风扇市（上涨 28%~45%）时，全市场好词平均都是亏钱的。<b>先留自选观察，等顶部总闸翻绿再动手。</b>`;
+    actionPlain = `今天一分钱都别买，空仓等大盘站回 20 日线且暖盘(涨≥45%)再看。`;
+  } else if (isLoss) {
+    cardCls = "stop";
+    verdictTitle = `🔴 结论：基本面亏损股（PE=${s.pe_ttm}），强烈建议别买！`;
+    probBadge = "📉 易突发利空·回测胜率明显偏低";
+    probCls = "dn";
+    talkHtml = `大白话：这只票是<b>业绩亏损股</b>，在 V15.6 实盘精选里是被一刀剔除的（极易隔夜爆雷或遭遇机构砸盘）。哪怕短线有技术反弹，性价比也不如去买每天评分最高的非亏王牌。`;
+    actionPlain = `建议直接放弃；如果非要跟踪，切忌重仓，破红线 ${z.stop_line.toFixed(2)} 无条件止损。`;
+  } else if (isElite && isBuyableAction(s)) {
+    cardCls = "buy";
+    let statTxt = "温和低吸 -1.5% 下统计偏涨概率约 58%~65%";
+    let holdStyle = "1~2天快肉，T+2尾盘闭环";
+    if (pt === "LOW_QI") { statTxt = "命中 V15.6 全场头牌【低灯启】！2年盲测温和低吸 -1.5% 胜率约 60%~65%、卖8均益 +1.74%（深绿 -2% 达 +2.64%）"; holdStyle = "可分批挂 -1.5%/-2.0% 低吸；T+2浮盈≥2%无差词可保本留T+3"; }
+    else if (pt === "DI_TO_QI") { statTxt = "命中波段耐力王牌【底→启接力】！2年盲测卖7胜率达 65.0%、状态机均益 +1.38%"; holdStyle = "T+2小洗盘正常，浮盈且无雷落破可保本留T+3多吃一口"; }
+    else if (pt === "KW_RES" && hw === "突") { statTxt = "命中爆发王牌【提纯突】！2年盲测卖6胜率 66.2%、卖8均益 +1.89%"; holdStyle = "典型 1~2 天快肉，T+2 必须落袋，拖到 T+3 容易吐回"; }
+    else if (pt === "KW_RES" && hw === "吸") { statTxt = "命中低吸王牌【提纯吸】！2年盲测卖6胜率 61.1%、卖8均益 +0.97%"; holdStyle = "纯 1~2 天反抽快肉，见好就收严禁恋战"; }
+    else if (pt === "BOX_BREAK" || pt === "GAP_BREAK") { statTxt = `命中一梯队【${ENGINE_CN[pt]}】，锁筹突破结构健康，回踩绿盘承接偏涨概率较高`; }
+
+    const lwAdd = lwGood ? "，而且<b class='b-good'>老王资金已经真金确认</b>，胜算再加一档！" : (!hasLw ? "。⚠️ <b>目前还没验老王明暗盘</b>，买前务必点一下「⚡去老王验资」，排除明拉暗砸陷阱后再下单！" : "，资金面总体平稳。");
+    const ma3Tip = (ma3Val != null && ma3Val < 45) ? "（提醒：3日广度均值暂未站稳45%，建议先半仓试水）" : "";
+    if (z.is_t1_watch && pa.state === "T1_DIP_HIT") {
+      verdictTitle = `🟢 结论：现在可以分仓低吸！（已踩进 -1.5% 黄金买点）`;
+    } else if (z.is_t1_watch && (pa.state === "T1_HIGH_OPEN" || pa.state === "T1_NUKE_SKIP")) {
+      cardCls = "stop";
+      verdictTitle = `🔴 结论：今天放弃不买！（开盘落出 -3.0%~+1.0% 黄金窗）`;
+    } else {
+      verdictTitle = `🟢 结论：符合王牌买股标准 · 等次日 -1.5% 绿盘低吸（今天别追高）`;
+    }
+    probBadge = cardCls === "stop" ? "📉 高开砸回/核按易亏·放弃" : "📈 统计偏涨占优（胜率约 60%~67%）";
+    probCls = cardCls === "stop" ? "dn" : "up";
+    talkHtml = `大白话：<b>这是一只通过咱们 V15.6 严选的好票！</b>${statTxt}${lwAdd}${ma3Tip} 记住实话：<b>不是买进去就稳赚不赔</b>，仍有约 3~4 成概率触发 -3.5% 止损，所以必须分仓（25%左右）+ 严格等绿盘低吸，绝不在红盘追高。`;
+    actionPlain = cardCls === "stop"
+      ? `今日开盘已落出黄金窗（高开>+1%砸回盲测大亏，低开<-3%防飞刀），直接放弃看下一只！`
+      : `买法：${z.is_t1_watch ? "今日" : "明早"}开盘在 <b>-3.0%~+1.0%</b> 内，挂 <b class="b-good">${z.dip_px.toFixed(2)} (-1.5%)</b> 缩量企稳低吸（放巨量跳水撤单）；卖法：死守 <b class="b-bad">${z.stop_line.toFixed(2)} (-3.5%)</b> 止损，方案A冲 <b>${(z.split25_px || z.sell_lo).toFixed(2)} (+2.5%)</b> 先卖半 / 方案B卖法8冲+3.5%保本·冲+6%锁+5%（${holdStyle}）。`;
+  } else if (pt === "COIL_PREP") {
+    cardCls = "warn";
+    verdictTitle = `🟡 结论：暂时别买 · 放预备池盯着（突破 ${z.trigger_price.toFixed(2)} 再看）`;
+    probBadge = "⚖️ 短期偏横盘磨人（未点火）";
+    talkHtml = `大白话：这票属于<b>「蓄势预备池」</b>，筹码和箱体确实在压紧，但主力还没真正点火拉升。现在提前买进去大概率<b>横盘震荡死耗时间</b>，还可能熬不住割在起爆前夜；万一跌破箱底还会转跌。`;
+    actionPlain = `管住手先放自选观察！哪天放量站稳箱顶 <b class="b-good">${z.trigger_price.toFixed(2)}</b> 系统会自动晋升，跌破箱底 <b class="b-bad">${z.box_floor.toFixed(2)}</b> 直接移出。`;
+  } else if (pt === "DRAGON") {
+    cardCls = "warn";
+    verdictTitle = hasLw ? `🟡 结论：强板高波动票 · 严禁追涨停，只等绿盘轻试` : `🟡 结论：先别急着买 · 差一步老王明暗盘终审`;
+    probBadge = "⚖️ 高波动博弈（防次日砸深坑）";
+    talkHtml = `大白话：强板龙头看着刺激，但咱们回测发现它<b>次日砸 -3.5% 深坑的概率接近一半</b>！空仓绝对不要去打板或竞价追高，必须先用老王确认是<b>明暗双入</b>，且等次日不追高、回踩绿区承接稳了才能极轻仓（10%~15%）试水。`;
+    actionPlain = `${!hasLw ? "第一步先点「⚡ 补验老王」；" : ""}绝不竞价/红盘追！次日回踩绿区(${z.dip_px.toFixed(2)})承接稳再轻试，破 ${z.stop_line.toFixed(2)} 立马认错。`;
+  } else if ((s.signal || "").includes("⏳")) {
+    cardCls = "warn";
+    verdictTitle = `🟡 结论：先别急着下单 · 先去验老王明暗盘`;
+    probBadge = "⚖️ 技术达标·待资金定音";
+    talkHtml = `大白话：K线技术分已经达标了，但还没看主力真金白银有没有偷偷出货。点上方「⚡ 立刻验资」抓完老王，只要确认不是明拉暗砸，就能按绿盘低吸计划走。`;
+    actionPlain = `立刻点「⚡ 尚未验老王」补抓暗盘，回来自动刷新最终能不能买！`;
+  } else {
+    // 纯自选体检（DIAG）或未过门槛：根据六灯、位置、筹码、资金、均价给出大白话偏涨/偏跌体检
+    let bullPts = 0, bearPts = 0;
+    const pros = [], cons = [];
+    if (lights >= 5) { bullPts += 2; pros.push(`${lights}灯多头排列`); }
+    else if (lights <= 2) { bearPts += 2; cons.push(`仅亮${lights}灯趋势偏空`); }
+    else { cons.push(`仅亮${lights}灯多空纠结`); }
+    if (vwapHold) { bullPts += 1; pros.push("站稳分时均价"); }
+    else { bearPts += 1; cons.push("压在分时均价下方"); }
+    if (scr != null && scr <= 15) { bullPts += 1; pros.push(`筹峰${scr.toFixed(1)}锁仓集中`); }
+    else if (scr != null && scr > 22) { bearPts += 1; cons.push(`筹峰${scr.toFixed(1)}筹码分散`); }
+    if (pos250 != null && pos250 >= 78) { bearPts += 2; cons.push(`250日高分位(${pos250.toFixed(0)}%)防接盘`); }
+    else if (pos250 != null && pos250 <= 35) { bullPts += 1; pros.push(`250日低位(${pos250.toFixed(0)}%)`); }
+    if (g60 != null && g60 >= 50) { bearPts += 1; cons.push(`60日已大涨+${g60.toFixed(0)}%`); }
+    if (lwGood) { bullPts += 2; pros.push("老王真金流入"); }
+    else if (lwBadOut) { bearPts += 2; cons.push("老王资金净流出"); }
+    if (yelTags.length) { bearPts += 1; cons.push(`出现黄牌【${yelTags.join("/")}】`); }
+    if (annPos) { bullPts += 1; pros.push(`公告利好【${s._annMine.kw}】`); }
+
+    const isWeak = bearPts >= bullPts + 1;
+    cardCls = isWeak ? "stop" : "warn";
+    verdictTitle = isWeak ? `🔴 结论：不建议买（结构偏弱，没出咱们王牌买点）` : `🟡 结论：暂不建议买（趋势尚可，但没命中 V15.6 高胜率信号）`;
+    probBadge = isWeak ? "📉 短期偏弱/偏跌风险偏大" : "⚖️ 震荡五五开（无统计胜率优势）";
+    probCls = isWeak ? "dn" : "";
+    const proTxt = pros.length ? `优点是${pros.join("、")}；` : "";
+    const conTxt = cons.length ? `短板是${cons.join("、")}。` : "";
+    talkHtml = `大白话：这只票<b>没有触发咱们 V15.6 四大王牌（低灯启/底→启/突/吸）或一梯队信号</b>。${proTxt}${conTxt} 咱们两年大数据证明，没触发王牌信号去盲买，<b>胜率没有明显优势（五五开甚至偏跌）</b>，没必要拿真金白银去赌，优先把钱留给系统每天筛出的 Top 1~2 最高分王牌！`;
+    actionPlain = `已自动留在「📌 手动自选」里帮你盯着；空仓继续观望，等它哪天真正走出【低灯启/突/吸】共振再考虑。若你已买进，点右上角「记入持仓」填成本，破 ${z.stop_line.toFixed(2)} 务必止损。`;
+  }
+
+  // 2) 五维精炼摘要
+  const dimEnv = !shSt.bull20 ? `<span class="b-bad">破20线红灯(禁买)</span>` : (mb.is_diverge ? `<span class="b-bad">分化绞肉红灯(禁买)</span>` : (ma3Val != null && ma3Val < 45 ? `<span class="b-warn">转暖但3日均${ma3Val.toFixed(0)}%(半仓)</span>` : `<span class="b-good">20线上+暖盘绿灯</span>`));
+  const dimTech = `<b>${esc(ENGINE_CN[pt] || "未中王牌")}</b> · ${lights}/6灯 · 筹峰${scr != null ? scr.toFixed(1) : "-"}${scr != null && scr <= 15 ? "(锁仓)" : ""} · 250位${pos250 != null ? pos250.toFixed(0) + "%" : "-"}`;
+  const riskItems = [];
+  if (redTags.length) riskItems.push(`<span class="b-bad">红牌【${esc(redTags.join("/"))}】</span>`);
+  if (yelTags.length) riskItems.push(`<span class="b-warn">黄牌【${esc(yelTags.join("/"))}】</span>`);
+  if (isLoss) riskItems.push(`<span class="b-bad">业绩亏损</span>`);
+  if (annHit) riskItems.push(`<span class="b-bad">公告雷【${esc(s._annMine.kw)}】</span>`);
+  const dimRisk = riskItems.length ? riskItems.join(" · ") : `<span class="b-good">✅ 无红牌差词/无亏损/无公告雷</span>`;
+  const dimFund = lwTrap ? `<span class="b-bad">明拉暗砸诱多！</span>` : (lwGood ? `<span class="b-good">老王真金流入</span>` : (lwBadOut ? `<span class="b-bad">老王净流出</span>` : `<span class="b-warn">待验老王</span>`));
+  const dimSec = hf.secStatus === "top" ? `<span class="b-good">主线前8【${esc(hf.secName)}】</span>` : (hf.secStatus === "bot" ? `<span class="b-bad">失血板块【${esc(hf.secName)}】</span>` : `${esc(s.real_industry || "普通板块")}`);
+
+  return `
+    <div class="plain-diag ${cardCls}">
+      <div class="pd-top">
+        <div class="pd-title">${verdictTitle}</div>
+        <div class="pd-prob ${probCls}">${probBadge}</div>
+      </div>
+      <div class="pd-talk">${talkHtml}</div>
+      <div class="pd-list">
+        <div class="pd-item"><b class="k">① 大盘天时总闸</b>${dimEnv}</div>
+        <div class="pd-item"><b class="k">② 形态与筹码体检</b>${dimTech}</div>
+        <div class="pd-item"><b class="k">③ 差词与基本面排雷</b>${dimRisk}</div>
+        <div class="pd-item"><b class="k">④ 老王资金与板块</b>${dimFund} ｜ ${dimSec}</div>
+        <div class="pd-item full"><b class="k">⑤ 怎么操作（大白话执行指令）</b>${actionPlain}</div>
+      </div>
+    </div>
+  `;
+}
 function buildCockpitHtml(s, foldWasOpen=false) {
   const ctx = getLiveTimeContext();
   const pa = s._pa || evaluatePriceAction(s, ctx);
@@ -2551,6 +2790,7 @@ function buildCockpitHtml(s, foldWasOpen=false) {
       <button class="cs-fr-btn ${techBtnCls}" onclick="closeChartModal();triggerCloudWatch('watch_only','正在重算监控池四图与V14区间...')">${techBtnTxt}</button>
       <button class="cs-fr-btn ${lwBtnCls}" onclick="goFetchLaowang(['${esc(code)}'])">${lwBtnTxt}</button>
     </div>
+    ${buildPlainDiagnosisHtml(s, pa, hf, h)}
     <div class="hero-box ${heroCls}">
       <div class="hero-top">
         <div class="hero-badge">${heroTitle}</div>
@@ -2591,9 +2831,9 @@ function buildCockpitHtml(s, foldWasOpen=false) {
       <div class="fold-body">
         <div style="margin-bottom:8px;">
           <b>图1主图：</b>${esc(s.c1_cmd || "-")}<br>
-          <b>图2资金：</b>${esc(s.c2_bot || "-")}<br>
-          <b>图3六灯：</b>${esc(s.c3_bot || "-")}<br>
-          <b>图4区间：</b>${esc(s.c4_top || "-")}
+          <b>图2雷达：</b>${esc(s.c4_top || "-")}<br>
+          <b>图3资金：</b>${esc(s.c2_bot || "-")}<br>
+          <b>图4六灯：</b>${esc(s.c3_bot || "-")}
         </div>
         <div style="padding-top:8px;border-top:1px dashed #24324a;">
           <div class="intel-bar">
@@ -2626,7 +2866,7 @@ function updateOpenModalLiveDom() {
     const bc = document.getElementById("csBriefContainer");
     if (bc) { bc.innerHTML = buildCockpitHtml(s, foldWasOpen); if (modalEl) modalEl.scrollTop = prevScroll; }
   } else if (MODAL_TAB === "charts" && ACTIVE_CHARTS[0] && CHARTS_MAP[OPEN_CHART_CODE]) {
-    try { ACTIVE_CHARTS[0].setOption({ series: [{ name: "K线", data: CHARTS_MAP[OPEN_CHART_CODE].ohlc }] }); } catch (_) {}
+    try { ACTIVE_CHARTS[0].setOption({ series: [{ name: "当日行情", data: CHARTS_MAP[OPEN_CHART_CODE].ohlc }] }); } catch (_) {}
   }
 }
 async function openStockModal(code, tab="brief") {
@@ -2645,8 +2885,13 @@ async function openStockModal(code, tab="brief") {
       </div>
       <button class="cs-close" onclick="closeChartModal()">关闭 ✕</button>
     </div>
+    ${(Array.isArray(DIAG_BATCH_CODES) && DIAG_BATCH_CODES.length > 1 && DIAG_BATCH_CODES.includes(cStr)) ? `<div class="diag-batch-bar"><span>🩺 本次共诊断 <b>${DIAG_BATCH_CODES.length}</b> 只（点击切换）：</span>${DIAG_BATCH_CODES.map(bc => {
+      const br = (STATE.rows || []).find(x => String(x.code).trim() === bc);
+      const bLbl = br ? `${br.name}(${bc})` : bc;
+      return `<button class="diag-batch-pill ${bc === cStr ? 'active' : ''}" onclick="openStockModal('${esc(bc)}', MODAL_TAB)">${esc(bLbl)}</button>`;
+    }).join("")}</div>` : ""}
     <div class="m-tabs">
-      <button class="m-tab ${tab === 'brief' ? 'active' : ''}" onclick="switchModalTab('brief')">🧠 V14四色说明书</button>
+      <button class="m-tab ${tab === 'brief' ? 'active' : ''}" onclick="switchModalTab('brief')">🩺 一键大白话诊断</button>
       <button class="m-tab ${tab === 'charts' ? 'active' : ''}" onclick="switchModalTab('charts')">📊 一主三副四联图</button>
     </div>
   `;
@@ -2664,10 +2909,10 @@ async function openStockModal(code, tab="brief") {
   }
   const chartData = CHARTS_MAP[cStr];
   document.getElementById("chartSheet").innerHTML = headHtml + `
-    <div class="pane-box"><div class="pane-txt" style="color:#ffd60a"><b>图1·V14.2五阶段主图（淡青筑底·亮金箱启/缺启·洋红二波·橘红高潮）：</b>${esc(s.c1_cmd || "-")}</div><div id="ch1" class="c-main"></div></div>
-    <div class="pane-box"><div class="pane-txt" style="color:#ff8a80"><b>图2·日线估算资金（终审以老王明暗盘为准）：</b>${esc(s.c2_top || "-")}（筹峰${s.scr ?? "-"} · 底峰${s.bot_support ?? "-"}%）</div><div id="ch2" class="c-sub"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c2_bot || "-")}</div></div>
-    <div class="pane-box"><div class="pane-txt" style="color:#ff8a80"><b>图3·六灯体检：</b>${esc(s.c3_top || "-")}</div><div id="ch3" class="c-lights"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c3_bot || "-")}</div></div>
-    <div class="pane-box"><div class="pane-txt" style="color:#ffd60a"><b>图4·V14雷达：</b>${esc(s.c4_top || "-")} <span style="color:#c084fc;">[紫线=ER · 金点=VCP]</span></div><div id="ch4" class="c-rad"></div><div class="pane-bot" style="color:#64d2ff">${esc(s.c4_bot || "-")}</div></div>
+    <div class="pane-box"><div class="pane-txt" style="color:#ffd60a"><b>图1·五阶段主图（淡青筑底·亮金箱启/缺启·洋红二波·橘红高潮）：</b>${esc(s.c1_cmd || "-")}</div><div id="ch1" class="c-main"></div></div>
+    <div class="pane-box"><div class="pane-txt" style="color:#ffd60a"><b>图2·结构风控雷达：</b>${esc(s.c4_top || "-")} <span style="color:#c084fc;">[紫线=趋势效率 · 金点=缩量压紧]</span></div><div id="ch4" class="c-rad"></div><div class="pane-bot" style="color:#64d2ff">${esc(s.c4_bot || "-")}</div></div>
+    <div class="pane-box"><div class="pane-txt" style="color:#ff8a80"><b>图3·日线估算资金（终审以老王明暗盘为准）：</b>${esc(s.c2_top || "-")}（筹峰${s.scr ?? "-"} · 底峰${s.bot_support ?? "-"}%）</div><div id="ch2" class="c-sub"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c2_bot || "-")}</div></div>
+    <div class="pane-box"><div class="pane-txt" style="color:#ff8a80"><b>图4·六灯体检：</b>${esc(s.c3_top || "-")}</div><div id="ch3" class="c-lights"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c3_bot || "-")}</div></div>
   `;
   document.getElementById("chartModal").classList.add("show");
   if (!chartData) { document.getElementById("ch1").innerHTML = '<div style="padding:30px;text-align:center;color:#94a3b8;">该股票暂无四图历史包，请点顶部「🔄 刷新四图」或「☁️ 云端重算」</div>'; return; }
@@ -2675,25 +2920,80 @@ async function openStockModal(code, tab="brief") {
   setTimeout(() => {
     disposeCharts();
     const d = chartData, grid = { left: 44, right: 10, top: 14, bottom: 20 };
+    const fmtPx = (v) => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? "-" : Number(v).toFixed(2);
     const c1 = echarts.init(document.getElementById("ch1"));
     c1.setOption({
-      backgroundColor: "#0b0e14", animation: false, grid, tooltip: { trigger: "axis", axisPointer: { type: "cross" } },
+      backgroundColor: "#0b0e14", animation: false, grid,
+      tooltip: {
+        trigger: "axis", confine: true, axisPointer: { type: "cross" },
+        formatter: (params) => {
+          if (!Array.isArray(params) || !params.length) return "";
+          const dt = params[0].axisValue || "";
+          const rows = [`<div style="font-weight:700;margin-bottom:4px;">日期：${esc(dt)}</div>`];
+          params.forEach(p => {
+            if (p.seriesType === "candlestick") {
+              const raw = Array.isArray(p.data) ? p.data : (Array.isArray(p.value) ? p.value : null);
+              if (raw && raw.length >= 4) {
+                const ohlc = raw.length >= 5 ? raw.slice(1, 5) : raw;
+                rows.push(`<div style="margin-bottom:2px;">${p.marker}<b>当日行情</b></div>`);
+                rows.push(`<div style="padding-left:12px;">开盘：<b>${fmtPx(ohlc[0])}</b></div>`);
+                rows.push(`<div style="padding-left:12px;">收盘：<b>${fmtPx(ohlc[1])}</b></div>`);
+                rows.push(`<div style="padding-left:12px;">最低：<b>${fmtPx(ohlc[2])}</b></div>`);
+                rows.push(`<div style="padding-left:12px;">最高：<b>${fmtPx(ohlc[3])}</b></div>`);
+              }
+            } else {
+              const val = Array.isArray(p.value) ? p.value[1] : p.value;
+              rows.push(`<div>${p.marker}${esc(p.seriesName)}：<b>${fmtPx(val)}</b></div>`);
+            }
+          });
+          return rows.join("");
+        }
+      },
       xAxis: { type: "category", data: d.dates, axisLabel: { color: "#6e7681", fontSize: 10 } },
       yAxis: { scale: true, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#6e7681", fontSize: 10 } },
       series: [
-        { name: "K线", type: "candlestick", data: d.ohlc, itemStyle: { color: "#ff3b30", color0: "#00c853", borderColor: "#ff3b30", borderColor0: "#00c853" },
+        { name: "当日行情", type: "candlestick", data: d.ohlc, itemStyle: { color: "#ff3b30", color0: "#00c853", borderColor: "#ff3b30", borderColor0: "#00c853" },
           markPoint: { symbol: "circle", symbolSize: 1, data: (d.c1_marks || []).map(m => ({ coord: [m[0], m[1]], value: m[2], label: { show: true, formatter: m[2], color: m[3], fontSize: 11, fontWeight: "bold", position: m[4] === "low" ? "bottom" : "top" } })) } },
-        { name: "MA5", type: "line", data: d.ma5, showSymbol: false, lineStyle: { width: 1, color: "#ffffff" } },
+        { name: "5日线", type: "line", data: d.ma5, showSymbol: false, lineStyle: { width: 1, color: "#ffffff" } },
         { name: "生命线", type: "line", data: d.life, showSymbol: false, lineStyle: { width: 2, color: "#ffd60a" } },
         { name: "破防线", type: "line", data: d.brk_line, showSymbol: false, lineStyle: { width: 1, type: "dashed", color: "#00d966" } },
-        { name: "MA60", type: "line", data: d.ma60, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "#888888" } },
+        { name: "60日线", type: "line", data: d.ma60, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "#888888" } },
         { name: "上轨", type: "line", data: d.up_rail, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "#ff9933" } },
         { name: "下轨", type: "line", data: d.dn_rail, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "#0077aa" } },
       ]
     });
+    const c4 = echarts.init(document.getElementById("ch4"));
+    const c4Series = [
+      { name: "积极信号", type: "bar", stack: "r", data: d.c4_pos, label: { show: true, position: "top", formatter: p => p.data.lbl || "", color: "#ffd60a", fontSize: 10, fontWeight: "bold" } },
+      { name: "风控排雷", type: "bar", stack: "r", data: d.c4_neg, label: { show: true, position: "bottom", formatter: p => p.data.lbl || "", color: "#00d966", fontSize: 10, fontWeight: "bold" } },
+      { name: "缩量压紧", type: "scatter", symbolSize: 5, data: (d.squeeze || []).map((v, idx) => v ? [idx, 0] : null).filter(Boolean), itemStyle: { color: "#ffd60a" } }
+    ];
+    if (Array.isArray(d.c4_er) && d.c4_er.length) c4Series.push({ name: "趋势效率", type: "line", data: d.c4_er, showSymbol: false, smooth: true, lineStyle: { width: 1.6, color: "#a855f7", opacity: 0.9 }, markLine: { silent: true, symbol: "none", lineStyle: { color: "#334155", type: "dashed" }, data: [{ yAxis: 0 }] } });
+    c4.setOption({
+      backgroundColor: "#0b0e14", animation: false, grid,
+      tooltip: {
+        trigger: "axis", confine: true,
+        formatter: (params) => {
+          if (!Array.isArray(params) || !params.length) return "";
+          const dt = params[0].axisValue || "";
+          const rows = [`<div style="font-weight:700;margin-bottom:4px;">日期：${esc(dt)}</div>`];
+          params.forEach(p => {
+            if (p.seriesName === "缩量压紧") { rows.push(`<div>${p.marker}缩量压紧：<b>触发</b></div>`); return; }
+            const lbl = (p.data && p.data.lbl) ? `【${esc(p.data.lbl)}】` : "";
+            const val = (p.data && typeof p.data === "object" && p.data.value !== undefined) ? p.data.value : p.value;
+            if ((p.seriesName === "积极信号" || p.seriesName === "风控排雷") && Number(val || 0) === 0) return;
+            rows.push(`<div>${p.marker}${esc(p.seriesName)}：<b>${lbl}${val ?? "-"}</b></div>`);
+          });
+          return rows.join("");
+        }
+      },
+      xAxis: { type: "category", data: d.dates, axisLabel: { color: "#6e7681", fontSize: 10 } },
+      yAxis: { min: -7, max: 7, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { show: false } },
+      series: c4Series
+    });
     const c2 = echarts.init(document.getElementById("ch2"));
     c2.setOption({
-      backgroundColor: "#0b0e14", animation: false, grid, tooltip: { trigger: "axis" },
+      backgroundColor: "#0b0e14", animation: false, grid, tooltip: { trigger: "axis", confine: true },
       xAxis: { type: "category", data: d.dates, axisLabel: { color: "#6e7681", fontSize: 10 } },
       yAxis: { splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#6e7681", fontSize: 10 } },
       series: [
@@ -2710,15 +3010,7 @@ async function openStockModal(code, tab="brief") {
       yAxis: { type: "category", data: lNames, axisLabel: { color: "#9da7b3", fontSize: 10 } },
       series: [{ type: "heatmap", data: lCells }]
     });
-    const c4 = echarts.init(document.getElementById("ch4"));
-    const c4Series = [
-      { name: "积极信号", type: "bar", stack: "r", data: d.c4_pos, label: { show: true, position: "top", formatter: p => p.data.lbl || "", color: "#ffd60a", fontSize: 10, fontWeight: "bold" } },
-      { name: "风控排雷", type: "bar", stack: "r", data: d.c4_neg, label: { show: true, position: "bottom", formatter: p => p.data.lbl || "", color: "#00d966", fontSize: 10, fontWeight: "bold" } },
-      { name: "VCP压紧", type: "scatter", symbolSize: 5, data: (d.squeeze || []).map((v, idx) => v ? [idx, 0] : null).filter(Boolean), itemStyle: { color: "#ffd60a" } }
-    ];
-    if (Array.isArray(d.c4_er) && d.c4_er.length) c4Series.push({ name: "有符号ER", type: "line", data: d.c4_er, showSymbol: false, smooth: true, lineStyle: { width: 1.6, color: "#a855f7", opacity: 0.9 }, markLine: { silent: true, symbol: "none", lineStyle: { color: "#334155", type: "dashed" }, data: [{ yAxis: 0 }] } });
-    c4.setOption({ backgroundColor: "#0b0e14", animation: false, grid, tooltip: { trigger: "axis" }, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#6e7681", fontSize: 10 } }, yAxis: { min: -7, max: 7, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { show: false } }, series: c4Series });
-    ACTIVE_CHARTS = [c1, c2, c3, c4];
+    ACTIVE_CHARTS = [c1, c4, c2, c3];
     echarts.connect(ACTIVE_CHARTS);
   }, 60);
 }
@@ -2832,7 +3124,7 @@ function renderTable() {
       <td>${buyZoneCell}</td>
       <td>${sellZoneCell}</td>
       <td>
-        <button class="btn-mini btn-brief" onclick="openBriefModal('${esc(codeStr)}')">📖说明书</button>
+        <button class="btn-mini btn-brief" onclick="openBriefModal('${esc(codeStr)}')">🩺诊断</button>
         <button class="btn-mini btn-chart" onclick="openFourCharts('${esc(codeStr)}')">📊四图</button>
         <button class="${isRowHold(r) ? 'btn-mini btn-hold has-pos' : 'btn-mini btn-hold'}" onclick="openHoldModal('${esc(codeStr)}')">💼持仓</button>
         <button class="btn-mini btn-del" onclick="openSingleDeleteModal('${esc(codeStr)}','${esc(r.name)}')">删</button>
@@ -3112,23 +3404,34 @@ function resolveStockBySmartbox(keyword) {
     document.body.appendChild(sc);
   });
 }
-function openAddModal() {
-  if (requirePat()) {
-    document.getElementById("addInput").value = "";
-    openModal("addModal");
-    setTimeout(() => { const el = document.getElementById("addInput"); if (el) el.focus(); }, 120);
-  }
+function switchDiagnoseTab(tab) {
+  const isImg = (tab === "img");
+  const t1 = document.getElementById("diagTabText"), t2 = document.getElementById("diagTabImg");
+  const p1 = document.getElementById("diagPaneText"), p2 = document.getElementById("diagPaneImg");
+  if (t1) t1.classList.toggle("active", !isImg);
+  if (t2) t2.classList.toggle("active", isImg);
+  if (p1) p1.style.display = isImg ? "none" : "block";
+  if (p2) p2.style.display = isImg ? "block" : "none";
+  if (!isImg) setTimeout(() => { const el = document.getElementById("addInput"); if (el) el.focus(); }, 100);
 }
+function openDiagnoseModal(tab="text") {
+  if (!requirePat()) return;
+  document.getElementById("addInput").value = "";
+  openModal("addModal");
+  switchDiagnoseTab(tab);
+}
+function openAddModal() { openDiagnoseModal("text"); }
 async function submitAddStocks() {
   const raw = document.getElementById("addInput").value.trim(), group = "手动自选", autoLw = document.getElementById("chkAutoLwAfterAdd").checked;
-  if (!raw) return alert("请输入股票名称或代码");
+  if (!raw) return alert("请输入股票名称或6位代码");
   const btn = document.getElementById("btnDoAdd"); btn.disabled = true; btn.textContent = "识别中...";
   try {
     const tokens = raw.split(/[\s,，、;；\n]+/).filter(Boolean), resolved = [], failed = [];
     for (const t of tokens) { const item = await resolveStockBySmartbox(t); if (item) resolved.push(item); else failed.push(t); }
     if (!resolved.length) return alert("未能识别有效主板 A 股：" + failed.join("、"));
+    const allCodes = Array.from(new Set(resolved.map(x => String(x.code).trim())));
     closeModal("addModal");
-    showStatus(`正在加入 ${resolved.map(x => x.name + "(" + x.code + ")").join("、")}（设为手动自选·永不自动踢）...`, false);
+    showStatus(`🩺 正在将 ${resolved.map(x => x.name + "(" + x.code + ")").join("、")} 加入自选并准备 V15.6 一键诊断...`, false);
     const today = getBjPartsNow().dateStr, addedCodes = [], upgradedManual = [];
     await ghUpdateJsonWithRetry("stock_pool.json", pool => {
       const list = Array.isArray(pool) ? pool : [], byCode = {};
@@ -3138,14 +3441,32 @@ async function submitAddStocks() {
         else if (byCode[s.code].source !== "manual") { byCode[s.code].source = "manual"; byCode[s.code].group = group; upgradedManual.push(s.code); }
       }
       return list;
-    }, `网页批量新增手动自选 ${resolved.length} 只`, []);
-    const targetCodes = addedCodes.concat(upgradedManual);
-    if (targetCodes.length > 0) {
-      const ok = await triggerCloudWatch("watch_only", `已加入/保护 ${targetCodes.length} 只手动自选${failed.length ? `（未识别：${failed.join("、")}）` : ""}，正在算四图与V14区间...`);
-      if (ok && autoLw) { showStatus(`✅ 四图已算完！即将自动跳去老王补抓这 ${targetCodes.length} 只新股暗盘...`, false); setTimeout(() => goFetchLaowang(targetCodes), 800); }
-    } else showStatus("所选股票已在你的手动自选池中，无需重复添加。", false);
-  } catch (e) { showStatus("❌ 新增股票失败：" + esc(explainGhError(e)), "err"); }
-  finally { btn.disabled = false; btn.textContent = "识别并加入"; }
+    }, `一键诊断新增手动自选 ${resolved.length} 只`, []);
+
+    // 判断是否全部已在当前新鲜看板中（若已有新鲜四图则秒开诊断，无需苦等45秒）
+    const existingRowsMap = {};
+    (STATE.rows || []).forEach(r => { existingRowsMap[String(r.code).trim()] = r; });
+    const needCloudCalc = allCodes.some(c => !existingRowsMap[c] || isRowStaleTech(existingRowsMap[c]));
+    let readyOk = true;
+    if (needCloudCalc) {
+      readyOk = await triggerCloudWatch("watch_only", `已加入自选 ${allCodes.length} 只${failed.length ? `（未识别：${failed.join("、")}）` : ""}，正在云端用 V15.6 逻辑精算诊断...`);
+    } else {
+      allCodes.forEach(c => { if (existingRowsMap[c]) { existingRowsMap[c].source = "manual"; existingRowsMap[c].group = group; } });
+      recomputeAndSortAll();
+      renderTable();
+      showStatus(`✅ 已保护进手动自选！该票四图数据已是最新，直接为你弹出 V15.6 大白话诊断报告！`, false);
+    }
+    if (readyOk) {
+      DIAG_BATCH_CODES = allCodes.filter(c => (STATE.rows || []).some(r => String(r.code).trim() === c));
+      if (autoLw) {
+        showStatus(`✅ 诊断算完！即将自动跳去老王补抓这 ${allCodes.length} 只股票暗盘...`, false);
+        setTimeout(() => goFetchLaowang(allCodes), 600);
+      } else if (DIAG_BATCH_CODES.length > 0) {
+        setTimeout(() => openStockModal(DIAG_BATCH_CODES[0], "brief"), 200);
+      }
+    }
+  } catch (e) { showStatus("❌ 一键诊断失败：" + esc(explainGhError(e)), "err"); }
+  finally { btn.disabled = false; btn.textContent = "🩺 加入自选并一键诊断"; }
 }
 function triggerFilePick() { if (requirePat()) { document.getElementById("ocrFileInput").value = ""; document.getElementById("ocrFileInput").click(); } }
 function compressImageToB64(file) {
@@ -3164,11 +3485,25 @@ function compressImageToB64(file) {
 }
 async function handleOcrFile(ev) {
   const file = ev.target.files && ev.target.files[0]; if (!file) return;
-  showStatus("📷 正在压缩并上传截图到云端 OCR 识别...", false);
+  closeModal("addModal");
+  const prevCodes = new Set((STATE.rows || []).map(r => String(r.code).trim()));
+  showStatus("📷 正在压缩并上传截图到云端 OCR 识股，完成后自动加入自选并弹出大白话诊断...", false);
   try {
-    await ghPutFile(`ocr_inbox/img_${Date.now()}.jpg`, await compressImageToB64(file), "上传截图进行OCR识股");
-    await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识别股票并算四图与区间（约 45 秒）...");
-  } catch (e) { showStatus("❌ 截图上传失败：" + esc(explainGhError(e)), "err"); }
+    await ghPutFile(`ocr_inbox/img_${Date.now()}.jpg`, await compressImageToB64(file), "一键诊断：上传截图OCR识股");
+    const ok = await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识股 + 加入自选 + V15.6 精算诊断（约 45 秒）...");
+    if (ok) {
+      const fromMeta = Array.isArray(STATE.last_ocr_codes) ? STATE.last_ocr_codes.map(x => String(x).trim()).filter(Boolean) : [];
+      const newlyAdded = (STATE.rows || []).map(r => String(r.code).trim()).filter(c => !prevCodes.has(c));
+      const targets = Array.from(new Set(fromMeta.length ? fromMeta : newlyAdded)).filter(c => (STATE.rows || []).some(r => String(r.code).trim() === c));
+      if (targets.length > 0) {
+        DIAG_BATCH_CODES = targets;
+        showStatus(`✅ 截图识股并加入自选完成（共识别 ${targets.length} 只），已自动弹出大白话诊断报告！`, false);
+        setTimeout(() => openStockModal(targets[0], "brief"), 220);
+      } else {
+        showStatus("⚠️ 截图已完成处理，但未识别出新的沪深主板 60/00 股票代码（或图片较模糊），可点「🩺 一键诊断股票」改用文字输入。", "warn");
+      }
+    }
+  } catch (e) { showStatus("❌ 截图识股诊断失败：" + esc(explainGhError(e)), "err"); }
 }
 window.addEventListener("resize", () => ACTIVE_CHARTS.forEach(c => { try { c.resize(); } catch (_) {} }));
 (async () => {
