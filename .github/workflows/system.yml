@@ -16,6 +16,7 @@ on:
         options:
           - watch_only
           - screen_and_watch
+          - ocr_only
           - ocr_and_watch
           - backtest_v13
           - forward_track
@@ -95,24 +96,72 @@ jobs:
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
-      - name: 缓存 OCR 依赖（仅截图识股模式使用）
-        if: ${{ github.event.inputs.run_mode == 'ocr_and_watch' }}
+      - name: 缓存 OCR 独立虚拟环境（命中后免 pip 安装，极速识股提速 15 秒）
+        if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
         uses: actions/cache@v4
         with:
-          path: ~/.cache/pip-ocr
-          key: dwl-pip-ocr-py311-${{ runner.os }}-v1
+          path: ~/.dwl_venv_ocr
+          key: dwl-venv-ocr-py311-${{ runner.os }}-v1
 
-      - name: 截图 OCR 识股（仅 ocr_and_watch 模式运行）
-        if: ${{ github.event.inputs.run_mode == 'ocr_and_watch' }}
+      - name: 截图纯 OCR 识股（ocr_only 仅识名入「一键智选」，不跑后台计算！）
+        if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
         run: |
+          if [ ! -x "$HOME/.dwl_venv_ocr/bin/python" ]; then
+            python -m venv "$HOME/.dwl_venv_ocr"
+            "$HOME/.dwl_venv_ocr/bin/pip" install --prefer-binary -q requests pillow rapidocr-onnxruntime || true
+          fi
           OCR_SCRIPT=$(ls *ocr*.py 2>/dev/null | head -n 1)
           if [ -n "$OCR_SCRIPT" ]; then
-            pip install --cache-dir "$HOME/.cache/pip-ocr" --prefer-binary -q pillow rapidocr-onnxruntime || true
-            python "$OCR_SCRIPT"
+            "$HOME/.dwl_venv_ocr/bin/python" "$OCR_SCRIPT"
           fi
+          python - << 'PY'
+          import json, os, re, datetime
+          pool_path = "stock_pool.json"
+          ocr_path = "ocr_last_result.json"
+          out_path = "docs/ocr_quick.json"
+          codes = []
+          if os.path.exists(ocr_path):
+              try:
+                  raw = open(ocr_path, "r", encoding="utf-8").read()
+                  for c in re.findall(r"(?<!\d)(?:60|00)\d{4}(?!\d)", raw):
+                      if c not in codes:
+                          codes.append(c)
+              except Exception:
+                  pass
+          items = []
+          if os.path.exists(pool_path) and codes:
+              try:
+                  pool = json.load(open(pool_path, "r", encoding="utf-8"))
+                  if isinstance(pool, list):
+                      by_code = {str(x.get("code") or "").strip(): x for x in pool if isinstance(x, dict)}
+                      dirty = False
+                      for c in codes:
+                          x = by_code.get(c)
+                          if x:
+                              if x.get("group") != "手动自选" and float(x.get("hold_cost") or 0) <= 0:
+                                  x["source"] = "smart"
+                                  x["group"] = "一键智选"
+                                  dirty = True
+                              items.append({"code": c, "name": str(x.get("name") or c)})
+                          else:
+                              items.append({"code": c, "name": c})
+                      if dirty:
+                          json.dump(pool, open(pool_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+              except Exception:
+                  items = [{"code": c, "name": c} for c in codes]
+          else:
+              items = [{"code": c, "name": c} for c in codes]
+          os.makedirs("docs", exist_ok=True)
+          json.dump({
+              "ts": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
+              "codes": codes,
+              "items": items,
+          }, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          print(f"✅ OCR 极速识股清单已生成：{len(codes)} 只 -> {codes}", flush=True)
+          PY
 
       - name: 运行 V15.6 王牌超短实战盯盘看板（含单票极速诊断、T+1守护与蓄势预备池）
-        if: ${{ github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
+        if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
         env:
           RUN_MODE: ${{ github.event.inputs.run_mode || 'watch_only' }}
           USE_BOX: ${{ github.event.inputs.use_box }}
