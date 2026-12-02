@@ -399,7 +399,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="btn btn-amber" onclick="triggerFilePick()">📷 截图识股</button>
       <button class="btn btn-gray" id="btnRefreshFund" onclick="triggerCloudWatch('watch_only', '正在用 V11.6 四核引擎重算监控池四图...')">☁️ 云端重算</button>
       <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
-      <a class="btn btn-dark" href="./backtest.html">🔬 2年回测</a>
+      <a class="btn btn-dark" href="./backtest.html">🔬 V13赛马</a>
+<a class="btn btn-amber" href="./forward.html">📊 前向追踪池</a>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
     </div>
