@@ -6,7 +6,7 @@
     "source": "manual",
     "added_date": "2026-12-02",
     "hold_cost": 4.592,
-    "hold_peak": 4.64,
+    "hold_peak": 4.98,
     "hold_dd_pct": 3.5,
     "hold_date": "2026-12-02"
   },
@@ -21,7 +21,7 @@
     "def_price": 15.52,
     "res_price": 18.05,
     "hold_cost": 17.846,
-    "hold_peak": 17.86,
+    "hold_peak": 17.88,
     "hold_dd_pct": 3.5,
     "hold_date": "2026-12-02"
   },
