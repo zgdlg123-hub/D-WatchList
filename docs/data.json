@@ -1,8 +1,8 @@
 {
-  "update_time": "12-02 22:12",
+  "update_time": "12-02 22:13",
   "trade_date": "2026-12-02",
   "tech_date": "2026-12-02",
-  "tech_ts": "2026-12-02 22:12:13",
+  "tech_ts": "2026-12-02 22:13:55",
   "scan_ts": "2026-12-02 20:44:27",
   "lw_date": "2026-12-02",
   "lw_hub": {
@@ -330,7 +330,7 @@
       "hold_date": null,
       "added_date": "2026-12-02",
       "tech_date": "2026-12-02",
-      "tech_ts": "2026-12-02 22:12:20",
+      "tech_ts": "2026-12-02 22:14:03",
       "tech_close": 9.75,
       "is_t1_dip_watch": false,
       "signal_date": "",
