@@ -3689,7 +3689,6 @@ def run_v14_dual_tier_screener(idx_map, stock_to_hy, is_live_intraday, from_open
     )
     return full_picked, {
         "market_breadth": market_breadth,
-        "breadth_history": br_hist,
         "scan_ts": v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
     }
 def merge_screener_into_pool(pool, screen_items, trade_date, idx_map, clear_old_auto=False):
@@ -3894,6 +3893,12 @@ def main():
         )
         if stat.get("market_breadth"):
             market_breadth = stat["market_breadth"]
+        if stat.get("scan_ts"):
+            scan_ts = stat["scan_ts"]
+        if not stat.get("auction_skip"):
+            for s in picked:
+                precomputed[s["code"]] = s
+            pool = merge_screener_into_pool(pool, picked, trade_date, idx_map, clear_old_auto=CLEAR_OLD_AUTO)
     # 维护最近 5 日主板涨跌广度历史并计算 V15.6 3日广度均线 (MA3_UP)
     br_hist = [x for x in (prev_br_hist or []) if isinstance(x, dict) and x.get("date") and x.get("up_ratio") is not None]
     if isinstance(market_breadth, dict) and market_breadth.get("up_ratio") is not None:
@@ -3905,12 +3910,6 @@ def main():
         ma3_val = round(sum(recent3) / len(recent3), 1) if recent3 else up_now
         market_breadth["ma3_up_ratio"] = ma3_val
         market_breadth["ma3_ok"] = bool(ma3_val >= 45.0)
-        if stat.get("scan_ts"):
-            scan_ts = stat["scan_ts"]
-        if not stat.get("auction_skip"):
-            for s in picked:
-                precomputed[s["code"]] = s
-            pool = merge_screener_into_pool(pool, picked, trade_date, idx_map, clear_old_auto=CLEAR_OLD_AUTO)
     if ocr_info:
         ocr_added = "、".join(ocr_info.get("added", [])) or "无"
         print(f"截图识股新入池：{ocr_added}", flush=True)
@@ -4235,6 +4234,7 @@ def main():
         "sh_bull20": sh_bull20,
         "env": env_txt,
         "market_breadth": market_breadth,
+        "breadth_history": br_hist,
         "data_src": data_src_label,
         "hy_cover": f"{peer_ok_cnt}/{len(rows)}",
         "lw_status": f"老王 {lw_kept}/{len(rows)}" if lw_kept > 0 else "待抓老王",
