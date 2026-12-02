@@ -26,61 +26,6 @@
     "hold_date": "2026-12-02"
   },
   {
-    "code": "002335",
-    "name": "科华数据",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "3图[破底翻]｜5灯(豁免)",
-    "def_price": 20.55,
-    "res_price": 24.8
-  },
-  {
-    "code": "002232",
-    "name": "启明信息",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "2图[破底翻]｜5灯(豁免)",
-    "def_price": 10.95,
-    "res_price": 13.6
-  },
-  {
-    "code": "600869",
-    "name": "远东股份",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "2图[破底翻]｜5灯(豁免)",
-    "def_price": 10.96,
-    "res_price": 14.25
-  },
-  {
-    "code": "000948",
-    "name": "南天信息",
-    "group": "V11圆弧大底",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "3图[圆弧底]｜3-5日潜伏",
-    "def_price": 12.97,
-    "res_price": 14.43
-  },
-  {
-    "code": "603477",
-    "name": "巨星农牧",
-    "group": "V11圆弧大底",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "2图[圆弧底]｜3-5日潜伏",
-    "def_price": 14.7,
-    "res_price": 15.65
-  },
-  {
     "code": "002653",
     "name": "海思科",
     "group": "手动自选",
