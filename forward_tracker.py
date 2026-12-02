@@ -634,6 +634,34 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     .charts-grid-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .pane-box { background: #0e131d; border: 1px solid #1f2937; border-radius: 10px; padding: 6px 8px; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
     .pane-box:hover { border-color: #38bdf8; }
+    .pane-box .c-main, .pane-box .c-rad, .pane-box .c-sub, .pane-box .c-lights { pointer-events: none; }
+    .intraday-box { background: #0e131d; border: 1px solid #26344d; border-radius: 11px; padding: 7px 9px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s; }
+    .intraday-box:hover { border-color: #38bdf8; }
+    .intraday-box .c-intraday { height: 158px; width: 100%; pointer-events: none; }
+    .fs-status-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 3px; font-size: 10.8px; color: #94a3b8; }
+    .fs-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10.2px; font-weight: 800; }
+    .fs-tag.up { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(248,113,113,0.45); }
+    .fs-tag.dn { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(74,222,128,0.45); }
+    .fs-tag.hit { background: rgba(250,204,21,0.22); color: #fef08a; border: 1px solid rgba(250,204,21,0.5); }
+    .pd-prof-box { margin-bottom: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(15,23,42,0.82); border: 1px solid #27344d; font-size: 11.6px; line-height: 1.5; color: #cbd5e1; }
+    .pd-prof-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+    .pd-prof-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+    .prof-ind-chip { display: inline-block; padding: 1.5px 7px; border-radius: 5px; font-size: 10.8px; font-weight: 800; background: rgba(37,99,235,0.26); color: #93c5fd; border: 1px solid rgba(59,130,246,0.5); white-space: nowrap; }
+    .prof-con-chip { display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10.4px; font-weight: 700; background: rgba(180,83,9,0.22); color: #fde68a; border: 1px solid rgba(245,158,11,0.4); white-space: nowrap; }
+    .prof-more-btn { border: 1px solid #38bdf8; background: rgba(14,165,233,0.18); color: #bae6fd; border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .pd-prof-brief { font-size: 11.4px; color: #94a3b8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.48; }
+    .prof-modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.88); backdrop-filter: blur(5px); z-index: 200; align-items: center; justify-content: center; padding: 12px; }
+    .prof-modal-bg.show { display: flex; }
+    .prof-sheet { width: 100%; max-width: 620px; max-height: 86vh; overflow-y: auto; background: #0d1424; color: #e2e8f0; border: 1.5px solid #38bdf8; border-radius: 14px; padding: 14px 15px; box-shadow: 0 22px 54px rgba(0,0,0,0.72); }
+    .prof-sh-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 9px; margin-bottom: 10px; border-bottom: 1px solid #1e293b; }
+    .prof-sh-title { font-size: 15.5px; font-weight: 900; color: #facc15; }
+    .prof-sh-close { background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .prof-sec { margin-bottom: 11px; }
+    .prof-sec-t { font-size: 12px; font-weight: 800; color: #38bdf8; margin-bottom: 5px; }
+    .prof-sec-body { font-size: 12.6px; line-height: 1.7; color: #e2e8f0; background: #131c31; border: 1px solid #1f2d47; border-radius: 9px; padding: 9px 11px; }
+    .prof-hl-item { padding: 6px 0; border-bottom: 1px dashed #24334f; font-size: 12.2px; line-height: 1.6; }
+    .prof-hl-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .chart-zoom-bg.show .cs-float-close { display: flex; z-index: 195; }
     .pane-hd-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
     .pane-txt { font-size: 11px; line-height: 1.38; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
     .pane-zoom-tag { font-size: 9.8px; font-weight: 700; color: #93c5fd; background: rgba(30,58,138,0.45); border: 1px solid rgba(56,189,248,0.35); border-radius: 4px; padding: 1px 5px; white-space: nowrap; flex-shrink: 0; }
@@ -745,12 +773,14 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="chart-sheet" id="chartSheet"></div>
   </div>
 
-  <!-- 单图全屏放大层（再轻点一下关闭） -->
+  <!-- 单图全屏放大层（放大后点/滑K线看详情，点左右关闭条或顶部退出） -->
   <div class="chart-zoom-bg" id="chartZoomModal" onclick="if(event.target===this) closeChartZoom()">
-    <div class="chart-zoom-sheet">
+    <button class="cs-float-close left" onclick="event.stopPropagation();closeChartZoom()" aria-label="退出放大">✕<span>退出</span></button>
+    <button class="cs-float-close right" onclick="event.stopPropagation();closeChartZoom()" aria-label="退出放大">✕<span>退出</span></button>
+    <div class="chart-zoom-sheet" onclick="event.stopPropagation()">
       <div class="cz-head" onclick="closeChartZoom()">
         <div class="cz-title" id="czTitle">📊 图表放大视图</div>
-        <div class="cz-tip">轻点图表或点此退出放大 ✕</div>
+        <div class="cz-tip">点/滑K线看数据 ｜ 点此退出 ✕</div>
       </div>
       <div class="cz-sub" id="czSub"></div>
       <div class="cz-canvas-wrap" id="czCanvasWrap">
@@ -759,13 +789,21 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="cz-bot" id="czBot" onclick="closeChartZoom()"></div>
     </div>
   </div>
+  <!-- 所属板块 / 所属概念 / 公司简介完整弹窗 -->
+  <div class="prof-modal-bg" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
+    <div class="prof-sheet" id="profileSheet" onclick="event.stopPropagation()"></div>
+  </div>
 
 <script>
 const FWD = __INITIAL_FWD_JSON__;
 let CUR_FILTER = "ALL";
 let CHARTS_CACHE = {};
 let CHARTS_READY = false;
+const PROF_CACHE_KEY = "DWL_PROFILE_CACHE_V1";
+const PROF_TTL_MS = 14 * 86400 * 1000;
 let ACTIVE_CHARTS = [];
+let INTRADAY_CHART_INST = null;
+let INTRADAY_DATA_CACHE = {};
 let ZOOM_CHART_INST = null;
 let ZOOM_OPEN_KEY = "";
 let ZOOM_TOGGLE_TS = 0;
@@ -803,6 +841,290 @@ function fmtPct(v, nullTxt="-") {
   if (v === null || v === undefined || isNaN(Number(v))) return `<span class="muted">${nullTxt}</span>`;
   const n = Number(v), cls = n > 0 ? "up" : (n < 0 ? "down" : "");
   return `<span class="${cls}">${n >= 0 ? "+" : ""}${n.toFixed(2)}%</span>`;
+}
+
+
+function getProfCache() {
+  try { const obj = JSON.parse(localStorage.getItem(PROF_CACHE_KEY) || "{}"); return (obj && typeof obj === "object") ? obj : {}; } catch (_) { return {}; }
+}
+function saveProfCache(mp) { try { localStorage.setItem(PROF_CACHE_KEY, JSON.stringify(mp || {})); } catch (_) {} }
+function jsonpRequest(url, cbParamName="callback", timeoutMs=4500) {
+  return new Promise(resolve => {
+    const cb = `_fwdJp_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
+    const sc = document.createElement("script");
+    let done = false;
+    const finish = (val) => {
+      if (done) return; done = true; clearTimeout(timer);
+      try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+      try { sc.remove(); } catch (_) {}
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    window[cb] = (res) => finish(res);
+    sc.onerror = () => finish(null);
+    const sep = url.includes("?") ? "&" : "?";
+    sc.src = `${url}${sep}${cbParamName}=${cb}&_=${Date.now()}`;
+    document.head.appendChild(sc);
+  });
+}
+function getEmSecuCode(code) {
+  const c = String(code || "").trim();
+  return `${c}.${(c.startsWith("6") || c.startsWith("9")) ? "SH" : "SZ"}`;
+}
+async function fetchStockProfileLive(code, recDetail) {
+  const cStr = String(code || "").trim();
+  if (!cStr) return null;
+  if (recDetail && recDetail.profile && (recDetail.profile.brief || (Array.isArray(recDetail.profile.concepts) && recDetail.profile.concepts.length))) {
+    return recDetail.profile;
+  }
+  const cache = getProfCache();
+  const hit = cache[cStr];
+  if (hit && hit.val && (Date.now() - Number(hit.ts || 0)) < PROF_TTL_MS && (hit.val.brief || (hit.val.concepts && hit.val.concepts.length))) {
+    if (recDetail) recDetail.profile = hit.val;
+    return hit.val;
+  }
+  const secu = getEmSecuCode(cStr);
+  const fEnc = encodeURIComponent(`(SECUCODE="${secu}")`);
+  const [resBoard, resBasic, resCore] = await Promise.all([
+    jsonpRequest(`https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_CORETHEME_BOARDTYPE&columns=BOARD_NAME,IS_PRECISE,BOARD_RANK&filter=${fEnc}&pageSize=30&sortColumns=BOARD_RANK&sortTypes=1`),
+    jsonpRequest(`https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_ORG_BASICINFO&columns=ORG_NAME,EM2016,PROVINCE,MAIN_BUSINESS,ORG_PROFILE&filter=${fEnc}&pageSize=1`),
+    jsonpRequest(`https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_CORETHEME_CONTENT&columns=KEY_CLASSIF,KEYWORD,MAINPOINT_CONTENT,MAINPOINT_NUM&filter=${fEnc}&pageSize=8&sortColumns=MAINPOINT_NUM&sortTypes=1`),
+  ]);
+  const concepts = [];
+  ((resBoard && resBoard.result && resBoard.result.data) || []).forEach(x => {
+    const bn = String((x && x.BOARD_NAME) || "").trim();
+    if (bn && !concepts.includes(bn) && !/板块$|昨日|融资融券|深股通|沪股通|标准普尔|富时罗素|MSCI|转融券|机构重仓|百元股|中证500|沪深300/.test(bn)) concepts.push(bn);
+  });
+  const basic = (resBasic && resBasic.result && resBasic.result.data && resBasic.result.data[0]) || {};
+  const indStr = String((recDetail && recDetail.real_industry) || basic.EM2016 || "").split("-").pop().trim();
+  const highlights = ((resCore && resCore.result && resCore.result.data) || []).map(x => ({
+    t: String((x && (x.KEYWORD || x.KEY_CLASSIF)) || "核心题材").trim(),
+    c: String((x && x.MAINPOINT_CONTENT) || "").trim()
+  })).filter(x => x.c).slice(0, 6);
+  const prof = { ind: indStr || "主板", org_name: String(basic.ORG_NAME || "").trim(), province: String(basic.PROVINCE || "").trim(), concepts: concepts.slice(0, 18), main_biz: String(basic.MAIN_BUSINESS || "").trim(), brief: String(basic.ORG_PROFILE || "").trim(), highlights };
+  if (prof.brief || prof.main_biz || prof.concepts.length || prof.highlights.length) {
+    cache[cStr] = { val: prof, ts: Date.now() };
+    saveProfCache(cache);
+    if (recDetail) recDetail.profile = prof;
+  }
+  return prof;
+}
+function buildProfilePreviewHtml(code, s) {
+  const cStr = String(code || "").trim();
+  const p = (s && s.profile) || (getProfCache()[cStr] && getProfCache()[cStr].val) || null;
+  const ind = (p && p.ind) || (s && s.real_industry) || "主板";
+  const concepts = (p && Array.isArray(p.concepts)) ? p.concepts : [];
+  const briefRaw = (p && (p.main_biz || p.brief)) ? String(p.main_biz || p.brief).replace(/\s+/g, " ").trim() : "";
+  const conHtml = concepts.length
+    ? concepts.slice(0, 4).map(c => `<span class="prof-con-chip">${esc(c)}</span>`).join("") + (concepts.length > 4 ? `<span style="font-size:10.5px;color:#94a3b8;">+${concepts.length - 4}</span>` : "")
+    : `<span style="font-size:10.8px;color:#64748b;">${p ? "暂无细分概念标签" : "概念与公司简介加载中..."}</span>`;
+  return `
+    <div class="pd-prof-box">
+      <div class="pd-prof-top">
+        <div class="pd-prof-tags"><span class="prof-ind-chip">板块：${esc(ind)}</span>${conHtml}</div>
+        <button type="button" class="prof-more-btn" onclick="openProfileModal('${esc(cStr)}')">📖 板块/概念/简介 ▸</button>
+      </div>
+      <div class="pd-prof-brief">${esc(briefRaw || (p ? "点击右侧查看完整板块与企业资料" : "正在实时拉取所属概念与公司简述..."))}</div>
+    </div>
+  `;
+}
+function closeProfileModal() { const el = document.getElementById("profileModal"); if (el) el.classList.remove("show"); }
+async function openProfileModal(code) {
+  const cStr = String(code || "").trim();
+  const rec = (FWD.records || []).find(r => String(r.code).trim() === cStr);
+  const name = rec ? rec.name : cStr;
+  const sheet = document.getElementById("profileSheet"), modal = document.getElementById("profileModal");
+  if (!sheet || !modal) return;
+  sheet.innerHTML = `<div class="prof-sh-hd"><div class="prof-sh-title">📖 ${esc(name)}(${esc(cStr)}) · 板块 / 概念 / 公司简介</div><button class="prof-sh-close" onclick="closeProfileModal()">关闭 ✕</button></div><div style="padding:24px;text-align:center;color:#94a3b8;">⏳ 正在拉取完整资料...</div>`;
+  modal.classList.add("show");
+  const p = await fetchStockProfileLive(cStr, rec && rec.detail);
+  const ind = (p && p.ind) || (rec && rec.industry) || "主板";
+  const concepts = (p && Array.isArray(p.concepts)) ? p.concepts : [];
+  const conHtml = concepts.length ? concepts.map(c => `<span class="prof-con-chip" style="font-size:11.5px;padding:3px 8px;">${esc(c)}</span>`).join("") : `<span style="color:#94a3b8;">暂无概念标签数据</span>`;
+  const hlHtml = (p && Array.isArray(p.highlights) && p.highlights.length) ? `<div class="prof-sec"><div class="prof-sec-t">🔥 核心题材要点</div><div class="prof-sec-body">${p.highlights.map(h => `<div class="prof-hl-item"><b style="color:#facc15;">【${esc(h.t)}】</b>${esc(h.c)}</div>`).join("")}</div></div>` : "";
+  sheet.innerHTML = `
+    <div class="prof-sh-hd"><div><div class="prof-sh-title">📖 ${esc(name)}(${esc(cStr)}) · 企业与概念全览</div>${p && p.org_name ? `<div style="font-size:11px;color:#94a3b8;margin-top:2px;">${esc(p.org_name)}${p.province ? " ｜ " + esc(p.province) : ""}</div>` : ""}</div><button class="prof-sh-close" onclick="closeProfileModal()">关闭 ✕</button></div>
+    <div class="prof-sec"><div class="prof-sec-t">🏛️ 所属板块</div><div class="prof-sec-body"><span class="prof-ind-chip" style="font-size:12px;padding:3px 10px;">${esc(ind)}</span></div></div>
+    <div class="prof-sec"><div class="prof-sec-t">🏷️ 所属概念（共 ${concepts.length} 项）</div><div class="prof-sec-body" style="display:flex;flex-wrap:wrap;gap:6px;">${conHtml}</div></div>
+    ${p && p.main_biz ? `<div class="prof-sec"><div class="prof-sec-t">⚙️ 主营业务</div><div class="prof-sec-body">${esc(p.main_biz)}</div></div>` : ""}
+    <div class="prof-sec"><div class="prof-sec-t">📝 公司简介</div><div class="prof-sec-body">${esc((p && p.brief) ? p.brief : "暂未拉到完整公司简介，可点击下方链接直达查看。")}</div></div>
+    ${hlHtml}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <div class="intel-bar"><a class="intel-btn" href="https://stock.ossec.cn/stock/${esc(cStr)}" target="_blank" rel="noopener">🔍 老王个股页</a><a class="intel-btn" href="https://emweb.securities.eastmoney.com/pc_hsf10/pages/index.html?type=web&code=${esc(getEmSecuCode(cStr).split('.').reverse().join(''))}" target="_blank" rel="noopener">🏛️ 东财F10资料</a></div>
+      <button class="prof-sh-close" onclick="closeProfileModal()">关闭 ✕</button>
+    </div>
+  `;
+}
+
+const INTRADAY_SLOTS = (() => {
+  const slots = [], pad = n => String(n).padStart(2, "0");
+  for (let m = 9 * 60 + 30; m <= 11 * 60 + 30; m++) slots.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
+  for (let m = 13 * 60 + 1; m <= 15 * 60; m++) slots.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
+  return slots;
+})();
+
+async function fetchIntradayMinuteData(code, force=false) {
+  const cStr = String(code || "").trim();
+  if (!cStr) return null;
+  const cached = INTRADAY_DATA_CACHE[cStr];
+  if (!force && cached && (Date.now() - cached.ts) < 12000) return cached.data;
+  const secid = `${(cStr.startsWith("6") || cStr.startsWith("9")) ? "1" : "0"}.${cStr}`;
+  const emRes = await jsonpRequest(`https://push2.eastmoney.com/api/qt/stock/trends2/get?fields1=f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13&fields2=f51,f52,f53,f54,f55,f56,f57,f58&secid=${secid}&ndays=1&iscr=0`, "cb", 4200);
+  if (emRes && emRes.data && Array.isArray(emRes.data.trends) && emRes.data.trends.length) {
+    const preClose = Number(emRes.data.preClose || 0);
+    const byTime = {}; let dateStr = "";
+    emRes.data.trends.forEach(line => {
+      const parts = String(line || "").split(",");
+      if (parts.length >= 8) {
+        const dt = parts[0].trim(); dateStr = dt.slice(0, 10);
+        const px = parseFloat(parts[2]), avg = parseFloat(parts[7]);
+        if (!isNaN(px) && px > 0) byTime[dt.slice(11, 16)] = { px, avg: (!isNaN(avg) && avg > 0) ? avg : px };
+      }
+    });
+    const prices = [], avgs = []; let lastPx = null, lastAvg = null, lastTime = "";
+    INTRADAY_SLOTS.forEach(hm => {
+      if (byTime[hm]) { prices.push(byTime[hm].px); avgs.push(byTime[hm].avg); lastPx = byTime[hm].px; lastAvg = byTime[hm].avg; lastTime = hm; }
+      else { prices.push(null); avgs.push(null); }
+    });
+    if (preClose > 0 && lastPx !== null) {
+      const out = { code: cStr, date: dateStr, preClose, times: INTRADAY_SLOTS, prices, avgs, lastPx, lastAvg, lastTime };
+      INTRADAY_DATA_CACHE[cStr] = { ts: Date.now(), data: out };
+      return out;
+    }
+  }
+  const sym = getPrefix(cStr) + cStr;
+  const qqData = await new Promise(resolve => {
+    const vName = `_fwdMin_${sym}_${Math.floor(Math.random() * 100000)}`;
+    const sc = document.createElement("script");
+    let done = false;
+    const finish = (val) => { if (done) return; done = true; clearTimeout(timer); try { delete window[vName]; } catch (_) { window[vName] = undefined; } try { sc.remove(); } catch (_) {} resolve(val); };
+    const timer = setTimeout(() => finish(null), 4200);
+    sc.onload = () => {
+      try {
+        const node = window[vName] && window[vName].data && window[vName].data[sym];
+        const arr = node && node.data && Array.isArray(node.data.data) ? node.data.data : [];
+        const preClose = parseFloat((node && node.qt && node.qt[sym] && node.qt[sym][4]) || 0);
+        if (arr.length && preClose > 0) {
+          const byTime = {};
+          arr.forEach(line => {
+            const p = String(line || "").trim().split(/\s+/);
+            if (p.length >= 4) {
+              const hm = `${p[0].slice(0, 2)}:${p[0].slice(2, 4)}`, px = parseFloat(p[1]), cVol = parseFloat(p[2]), cAmt = parseFloat(p[3]);
+              const avg = (cVol > 0 && cAmt > 0) ? (cAmt / (cVol * 100.0)) : px;
+              if (!isNaN(px) && px > 0) byTime[hm] = { px, avg: (avg > preClose * 0.8 && avg < preClose * 1.2) ? Math.round(avg * 100) / 100 : px };
+            }
+          });
+          const prices = [], avgs = []; let lastPx = null, lastAvg = null, lastTime = "";
+          INTRADAY_SLOTS.forEach(hm => {
+            if (byTime[hm]) { prices.push(byTime[hm].px); avgs.push(byTime[hm].avg); lastPx = byTime[hm].px; lastAvg = byTime[hm].avg; lastTime = hm; }
+            else { prices.push(null); avgs.push(null); }
+          });
+          const rawD = String((node.data && node.data.date) || "");
+          const dateStr = rawD.length === 8 ? `${rawD.slice(0, 4)}-${rawD.slice(4, 6)}-${rawD.slice(6, 8)}` : "";
+          if (lastPx !== null) return finish({ code: cStr, date: dateStr, preClose, times: INTRADAY_SLOTS, prices, avgs, lastPx, lastAvg, lastTime });
+        }
+      } catch (_) {}
+      finish(null);
+    };
+    sc.onerror = () => finish(null);
+    sc.src = `https://web.ifzq.gtimg.cn/appstock/app/minute/query?_var=${vName}&code=${sym}&_=${Date.now()}`;
+    document.head.appendChild(sc);
+  });
+  if (qqData) INTRADAY_DATA_CACHE[cStr] = { ts: Date.now(), data: qqData };
+  return qqData;
+}
+
+function buildIntradayChartOption(rec, fsData, z, isZoomed) {
+  const preC = Number(fsData.preClose || 0);
+  const isHold = Boolean(rec.is_hold || rec.track_kind === "HOLD");
+  const holdCost = Number(rec.hold_cost || 0);
+  const stopPx = isHold && holdCost > 0 ? Math.max(holdCost * 0.965, z.stop_line) : z.stop_line;
+  const dipPx = z.dip_px;
+  const split25Px = isHold && holdCost > 0 ? (holdCost * 1.025) : z.split25_px;
+  const sellHiPx = isHold && holdCost > 0 ? (holdCost * 1.060) : z.sell_hi;
+  const validPxs = [];
+  fsData.prices.forEach((p, idx) => { if (p != null && p > 0) validPxs.push(p); const av = fsData.avgs[idx]; if (av != null && av > 0) validPxs.push(av); });
+  const maxP = validPxs.length ? Math.max(...validPxs) : preC * 1.02, minP = validPxs.length ? Math.min(...validPxs) : preC * 0.98;
+  const maxDiff = Math.max(Math.abs(maxP - preC), Math.abs(minP - preC), preC * 0.012);
+  const yMin = Math.round((preC - maxDiff * 1.15) * 100) / 100, yMax = Math.round((preC + maxDiff * 1.15) * 100) / 100;
+
+  const hitMarks = [], hitSummaries = [];
+  const hitLines = [{ yAxis: preC, lineStyle: { color: "#64748b", type: "dashed", width: 1.2 }, label: { show: isZoomed, formatter: `昨收 ${preC.toFixed(2)}`, color: "#94a3b8", fontSize: 10, position: "insideEndTop" } }];
+  let hitStop = false, hitDip = false, hitSellHalf = false, hitSellHi = false;
+  for (let i = 0; i < fsData.prices.length; i++) {
+    const p = fsData.prices[i]; if (p == null || !(p > 0)) continue;
+    const tm = fsData.times[i];
+    if (!hitStop && stopPx > 0 && p <= stopPx) {
+      hitStop = true;
+      hitMarks.push({ coord: [tm, p], value: "止损", itemStyle: { color: "#ef4444" }, label: { show: true, formatter: "止损", color: "#fff", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#dc2626", padding: [2, 4], borderRadius: 4, position: "bottom" } });
+      hitLines.push({ yAxis: stopPx, lineStyle: { color: "rgba(239,68,68,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `止损 ${stopPx.toFixed(2)}`, color: "#f87171", fontSize: 10, position: "insideStartBottom" } });
+      hitSummaries.push(`🔴${tm}触止损`);
+    }
+    if (!isHold && !hitDip && dipPx > 0 && p <= dipPx * 1.004 && p > stopPx) {
+      hitDip = true;
+      hitMarks.push({ coord: [tm, p], value: "低吸", itemStyle: { color: "#22c55e" }, label: { show: true, formatter: "低吸", color: "#052e16", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#4ade80", padding: [2, 4], borderRadius: 4, position: "bottom" } });
+      hitLines.push({ yAxis: dipPx, lineStyle: { color: "rgba(74,222,128,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `绿吸 ${dipPx.toFixed(2)}`, color: "#4ade80", fontSize: 10, position: "insideStartTop" } });
+      hitSummaries.push(`🟢${tm}入绿吸区`);
+    }
+    if (!hitSellHalf && split25Px > 0 && p >= split25Px) {
+      hitSellHalf = true;
+      hitMarks.push({ coord: [tm, p], value: "卖半", itemStyle: { color: "#f59e0b" }, label: { show: true, formatter: "卖半", color: "#0f172a", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#facc15", padding: [2, 4], borderRadius: 4, position: "top" } });
+      hitLines.push({ yAxis: split25Px, lineStyle: { color: "rgba(250,204,21,0.55)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `卖半 ${split25Px.toFixed(2)}`, color: "#facc15", fontSize: 10, position: "insideStartTop" } });
+      hitSummaries.push(`🟡${tm}达卖半`);
+    }
+    if (!hitSellHi && sellHiPx > 0 && p >= sellHiPx) {
+      hitSellHi = true;
+      hitMarks.push({ coord: [tm, p], value: "锁利", itemStyle: { color: "#f97316" }, label: { show: true, formatter: "锁利", color: "#fff", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#ea580c", padding: [2, 4], borderRadius: 4, position: "top" } });
+      hitLines.push({ yAxis: sellHiPx, lineStyle: { color: "rgba(249,115,22,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `锁利 ${sellHiPx.toFixed(2)}`, color: "#fb923c", fontSize: 10, position: "insideStartTop" } });
+      hitSummaries.push(`🟠${tm}达锁利`);
+    }
+  }
+  const fs = isZoomed ? 11 : 9.5;
+  const grid = isZoomed ? { left: 50, right: 48, top: 20, bottom: 26 } : { left: 42, right: 40, top: 12, bottom: 18 };
+  const option = {
+    backgroundColor: "#0b0e14", animation: false, grid,
+    tooltip: isZoomed ? {
+      trigger: "axis", confine: true, axisPointer: { type: "cross" },
+      formatter: (params) => {
+        if (!Array.isArray(params) || !params.length) return "";
+        const tm = params[0].axisValue || "";
+        const pObj = params.find(x => x.seriesName === "分时价"), aObj = params.find(x => x.seriesName === "均价");
+        const px = pObj && pObj.value != null ? Number(pObj.value) : null, av = aObj && aObj.value != null ? Number(aObj.value) : null;
+        if (px == null) return `时间：${esc(tm)}（无成交）`;
+        const pct = preC > 0 ? ((px - preC) / preC * 100.0) : 0;
+        return `<div style="font-weight:700;margin-bottom:3px;">分时：${esc(tm)}</div><div>现价：<b style="color:${pct >= 0 ? '#f87171' : '#4ade80'};">${px.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</b></div>` + (av != null ? `<div>均价：<b>${av.toFixed(2)}</b></div>` : "") + `<div>昨收基准：<b>${preC.toFixed(2)}</b></div>`;
+      }
+    } : { show: false },
+    visualMap: { show: false, type: "piecewise", seriesIndex: 0, dimension: 1, pieces: [{ gte: preC, color: "#ff3b30" }, { lt: preC, color: "#00c853" }] },
+    xAxis: { type: "category", data: fsData.times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: fs, interval: (idx, val) => (val === "09:30" || val === "10:30" || val === "11:30" || val === "14:00" || val === "15:00") } },
+    yAxis: [
+      { type: "value", min: yMin, max: yMax, splitNumber: 4, splitLine: { lineStyle: { color: "#161e2e" } }, axisLabel: { color: (v) => (Number(v) > preC + 0.001 ? "#f87171" : (Number(v) < preC - 0.001 ? "#4ade80" : "#cbd5e1")), fontSize: fs, formatter: (v) => Number(v).toFixed(2) } },
+      { type: "value", min: yMin, max: yMax, splitNumber: 4, splitLine: { show: false }, axisLabel: { color: (v) => (Number(v) > preC + 0.001 ? "#f87171" : (Number(v) < preC - 0.001 ? "#4ade80" : "#cbd5e1")), fontSize: fs, formatter: (v) => preC > 0 ? `${((Number(v) - preC) / preC * 100).toFixed(1)}%` : "" } }
+    ],
+    series: [
+      { name: "分时价", type: "line", data: fsData.prices, showSymbol: false, lineStyle: { width: isZoomed ? 2.0 : 1.6 }, areaStyle: { opacity: 0.16, origin: preC }, markLine: { silent: true, symbol: "none", data: hitLines }, markPoint: hitMarks.length ? { symbol: "circle", symbolSize: isZoomed ? 7 : 5, data: hitMarks } : undefined },
+      { name: "均价", type: "line", data: fsData.avgs, showSymbol: false, lineStyle: { width: isZoomed ? 1.4 : 1.1, color: "#facc15" } }
+    ]
+  };
+  return { option, hitSummaries };
+}
+
+function renderModalIntraday(rec, z, fsData) {
+  if (INTRADAY_CHART_INST) { try { INTRADAY_CHART_INST.dispose(); } catch (_) {} INTRADAY_CHART_INST = null; }
+  const wrap = document.getElementById("csIntradayWrap");
+  if (!wrap) return;
+  if (!fsData) { wrap.innerHTML = `<div class="intraday-box" style="padding:14px;text-align:center;color:#94a3b8;font-size:12px;">暂无当日分时数据</div>`; return; }
+  const built = buildIntradayChartOption(rec, fsData, z, false);
+  const lastPct = fsData.preClose > 0 ? ((fsData.lastPx - fsData.preClose) / fsData.preClose * 100.0) : 0;
+  const above = fsData.lastPx >= fsData.preClose;
+  const pills = [
+    `<span class="fs-tag ${above ? 'up' : 'dn'}">${above ? "水上红" : "水下绿"} ${lastPct >= 0 ? "+" : ""}${lastPct.toFixed(2)}%</span>`,
+    `<span>昨收基准 ${fsData.preClose.toFixed(2)} ｜ 均价 ${fsData.lastAvg ? fsData.lastAvg.toFixed(2) : "-"}</span>`,
+    ...(built.hitSummaries.length ? built.hitSummaries.map(x => `<span class="fs-tag hit">${esc(x)}</span>`) : [`<span>未触买卖/止损红线</span>`])
+  ];
+  wrap.innerHTML = `<div class="intraday-box" id="paneBoxFS"><div class="pane-hd-row"><div class="pane-txt" style="color:#f8fafc;"><b>📈 当日实时分时</b>（${esc(fsData.date || "")} ${esc(fsData.lastTime || "")} · 水上红 / 水下绿 / 黄线均价）</div><span class="pane-zoom-tag">🔍放大看分钟</span></div><div id="chIntraday" class="c-intraday"></div><div class="fs-status-pills">${pills.join("")}</div></div>`;
+  if (typeof echarts !== "undefined") { INTRADAY_CHART_INST = echarts.init(document.getElementById("chIntraday")); INTRADAY_CHART_INST.setOption(built.option); }
+  bindSmartTap(document.getElementById("paneBoxFS"), () => openChartZoom("fs"));
 }
 
 function getRecById(id) {
@@ -1166,6 +1488,7 @@ function buildModalDiagCardHtml(rec, s, z) {
         <div>${lwLine}</div>
         <span class="pd-lw-badge ${lwBadgeCls}">${lwStat}</span>
       </div>
+      <div id="csProfileBar_${esc(rec.code)}">${buildProfilePreviewHtml(rec.code, s)}</div>
       <div class="pd-talk">${talk}</div>
       <div class="pd-hm-grid">
         <div class="pd-hm-box ok"><div class="hm-hd">✅ 好的地方 / 追踪亮点</div>${goodItems.length ? goodItems.map(x => `• ${x}`).join("<br>") : "• 常规追踪记录"}</div>
@@ -1198,7 +1521,7 @@ function buildSingleChartOption(chartKey, s, d, isZoomed) {
   if (chartKey === "c1") {
     return {
       backgroundColor: "#0b0e14", animation: false, grid,
-      tooltip: {
+      tooltip: isZoomed ? {
         trigger: "axis", confine: true, axisPointer: { type: "cross" },
         formatter: (params) => {
           if (!Array.isArray(params) || !params.length) return "";
@@ -1217,7 +1540,7 @@ function buildSingleChartOption(chartKey, s, d, isZoomed) {
           });
           return rows.join("");
         }
-      },
+      } : { show: false },
       xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
       yAxis: { scale: true, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } },
       series: [
@@ -1239,11 +1562,11 @@ function buildSingleChartOption(chartKey, s, d, isZoomed) {
       { name: "缩量压紧", type: "scatter", symbolSize: isZoomed ? 6 : 4.5, data: (d.squeeze || []).map((v, idx) => v ? [idx, 0] : null).filter(Boolean), itemStyle: { color: "#ffd60a" } }
     ];
     if (Array.isArray(d.c4_er) && d.c4_er.length) c4Series.push({ name: "趋势效率", type: "line", data: d.c4_er, showSymbol: false, smooth: true, lineStyle: { width: 1.8, color: "#a855f7" }, markLine: { silent: true, symbol: "none", lineStyle: { color: "#334155", type: "dashed" }, data: [{ yAxis: 0 }] } });
-    return { backgroundColor: "#0b0e14", animation: false, grid, tooltip: { trigger: "axis", confine: true }, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } }, yAxis: { min: -7, max: 7, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { show: false } }, series: c4Series };
+    return { backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false }, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } }, yAxis: { min: -7, max: 7, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { show: false } }, series: c4Series };
   }
   if (chartKey === "c2") {
     return {
-      backgroundColor: "#0b0e14", animation: false, grid, tooltip: { trigger: "axis", confine: true },
+      backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
       xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
       yAxis: { splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } },
       series: [
@@ -1257,12 +1580,12 @@ function buildSingleChartOption(chartKey, s, d, isZoomed) {
   return { backgroundColor: "#0b0e14", animation: false, grid: isZoomed ? { left: 54, right: 14, top: 10, bottom: 26 } : { left: 42, right: 8, top: 4, bottom: 18 }, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } }, yAxis: { type: "category", data: lNames, axisLabel: { color: "#cbd5e1", fontSize: fs } }, series: [{ type: "heatmap", data: lCells }] };
 }
 
-function disposeCharts() { ACTIVE_CHARTS.forEach(c => { try { c.dispose(); } catch (_) {} }); ACTIVE_CHARTS = []; }
+function disposeCharts() { ACTIVE_CHARTS.forEach(c => { try { c.dispose(); } catch (_) {} }); ACTIVE_CHARTS = []; if (INTRADAY_CHART_INST) { try { INTRADAY_CHART_INST.dispose(); } catch (_) {} INTRADAY_CHART_INST = null; } }
 function disposeZoomChart() { if (ZOOM_CHART_INST) { try { ZOOM_CHART_INST.dispose(); } catch (_) {} ZOOM_CHART_INST = null; } }
 function closeChartModal() {
   disposeZoomChart();
   const zm = document.getElementById("chartZoomModal"); if (zm) zm.classList.remove("show");
-  OPEN_REC_ID = null; ZOOM_OPEN_KEY = ""; disposeCharts();
+  closeProfileModal(); OPEN_REC_ID = null; ZOOM_OPEN_KEY = ""; disposeCharts();
   document.getElementById("chartModal").classList.remove("show");
 }
 function closeChartZoom() {
@@ -1273,13 +1596,23 @@ function closeChartZoom() {
 function openChartZoom(chartKey) {
   if (Date.now() - ZOOM_TOGGLE_TS < 260 || !OPEN_REC_ID) return;
   const rec = getRecById(OPEN_REC_ID);
-  if (!rec) return;
-  const s = rec.detail || rec, d = CHARTS_CACHE[String(rec.code).trim()];
-  if (!d || typeof echarts === "undefined") return;
+  if (!rec || typeof echarts === "undefined") return;
+  const cStr = String(rec.code).trim();
+  const s = Object.assign({}, rec.detail || {}, { code: rec.code, name: rec.name, price: rec.price_now });
+  let opt = null;
+  if (chartKey === "fs") {
+    const cachedFs = INTRADAY_DATA_CACHE[cStr];
+    if (!cachedFs || !cachedFs.data) return;
+    opt = buildIntradayChartOption(rec, cachedFs.data, buildModalZones(s), true).option;
+  } else {
+    const d = CHARTS_CACHE[cStr];
+    if (!d) return;
+    opt = buildSingleChartOption(chartKey, s, d, true);
+  }
   ZOOM_TOGGLE_TS = Date.now(); ZOOM_OPEN_KEY = chartKey;
-  const titles = { c1: `图1·主图 — ${rec.name}(${rec.code})`, c4: `图2·结构雷达 — ${rec.name}(${rec.code})`, c2: `图3·估算资金 — ${rec.name}(${rec.code})`, c3: `图4·六灯体检 — ${rec.name}(${rec.code})` };
-  const subs = { c1: s.c1_cmd || "-", c4: s.c4_top || "-", c2: s.c2_top || "-", c3: s.c3_top || "-" };
-  const bots = { c1: "左右拖动查看每日开/收/高/低，轻点退出放大", c4: s.c4_bot || "轻点退出放大", c2: s.c2_bot || "轻点退出放大", c3: s.c3_bot || "轻点退出放大" };
+  const titles = { fs: `📈 当日实时分时 — ${rec.name}(${rec.code})`, c1: `图1·主图 — ${rec.name}(${rec.code})`, c4: `图2·结构雷达 — ${rec.name}(${rec.code})`, c2: `图3·估算资金 — ${rec.name}(${rec.code})`, c3: `图4·六灯体检 — ${rec.name}(${rec.code})` };
+  const subs = { fs: "水上红色 · 水下绿色 · 虚线昨收基准 · 黄线分时均价（到达区间才打标）", c1: s.c1_cmd || "-", c4: s.c4_top || "-", c2: s.c2_top || "-", c3: s.c3_top || "-" };
+  const bots = { fs: "点/滑任意分钟看分时详情；点顶部、底部或左右浮标退出", c1: "点/滑任意K线看开/收/高/低；点顶部、底部或左右浮标退出", c4: s.c4_bot || "点此退出放大", c2: s.c2_bot || "点此退出放大", c3: s.c3_bot || "点此退出放大" };
   document.getElementById("czTitle").textContent = titles[chartKey] || "放大图";
   document.getElementById("czSub").textContent = subs[chartKey] || "";
   document.getElementById("czBot").textContent = bots[chartKey] || "";
@@ -1289,7 +1622,7 @@ function openChartZoom(chartKey) {
     const dom = document.getElementById("chZoom");
     if (!dom) return;
     ZOOM_CHART_INST = echarts.init(dom);
-    ZOOM_CHART_INST.setOption(buildSingleChartOption(chartKey, s, d, true));
+    ZOOM_CHART_INST.setOption(opt);
   }, 40);
 }
 
@@ -1318,7 +1651,6 @@ function renderModalFourCharts(rec, s, chartData) {
   const c2 = echarts.init(document.getElementById("ch2")); c2.setOption(buildSingleChartOption("c2", s, chartData, false));
   const c3 = echarts.init(document.getElementById("ch3")); c3.setOption(buildSingleChartOption("c3", s, chartData, false));
   ACTIVE_CHARTS = [c1, c4, c2, c3];
-  echarts.connect(ACTIVE_CHARTS);
   bindSmartTap(document.getElementById("paneBoxC1"), () => openChartZoom("c1"));
   bindSmartTap(document.getElementById("paneBoxC4"), () => openChartZoom("c4"));
   bindSmartTap(document.getElementById("paneBoxC2"), () => openChartZoom("c2"));
@@ -1349,7 +1681,6 @@ async function openRecDetail(recId, isLiveUpdate=false) {
         <div class="cs-title">${esc(cStr)} ${esc(rec.name)}${kindBadge} <span style="color:${pctColor};margin-left:6px;">${Number(rec.price_now || 0).toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span></div>
         <div class="cs-sub">入池日 ${esc(rec.date)} ｜ ${esc(rec.industry || "主板")} ｜ ${s.mv || "-"}亿 ｜ 图日 ${esc(s.tech_date || rec.date)}</div>
       </div>
-      <button class="cs-close" onclick="closeChartModal()">关闭 ✕</button>
     </div>
     <div class="cs-fresh-row">
       <button class="cs-fr-btn" onclick="refreshAllQuotes('${esc(cStr)}')">🟢 秒刷此股现价</button>
@@ -1357,7 +1688,8 @@ async function openRecDetail(recId, isLiveUpdate=false) {
     </div>
     ${buildModalDiagCardHtml(rec, s, z)}
     ${buildModalRulerHtml(s, z)}
-    <div class="chart-sec-hd"><span>📊 一主三副四联图（点任意小图放大 · 再点一下关闭）</span><span style="font-size:10.5px;color:#64748b;">大屏2×2 · 小屏竖排</span></div>
+    <div id="csIntradayWrap"><div class="intraday-box" style="padding:16px;text-align:center;color:#94a3b8;font-size:12px;">⏳ 正在拉取当日实时分时走势（水上红 / 水下绿）...</div></div>
+    <div class="chart-sec-hd"><span>📊 一主三副四联图（小图不弹白框 · 点任意图放大后看K线详情）</span><span style="font-size:10.5px;color:#64748b;">大屏2×2 · 小屏竖排</span></div>
     <div id="csChartsWrap"><div class="pane-box" style="padding:22px;text-align:center;color:#94a3b8;">⏳ 正在加载四联图数据包...</div></div>
     <details class="fold-box">
       <summary><span>📂 展开详细筹码资金 / 官方公告直达</span><span style="font-size:11px;color:#64748b;">点击展开/收起 ▾</span></summary>
@@ -1377,6 +1709,16 @@ async function openRecDetail(recId, isLiveUpdate=false) {
   modalEl.classList.add("show");
   if (isLiveUpdate) modalEl.scrollTop = prevScroll;
 
+  fetchStockProfileLive(cStr, rec.detail).then(prof => {
+    if (OPEN_REC_ID === recId && prof) {
+      const pb = document.getElementById(`csProfileBar_${cStr}`);
+      if (pb) pb.innerHTML = buildProfilePreviewHtml(cStr, Object.assign({}, s, { profile: prof }));
+    }
+  });
+  fetchIntradayMinuteData(cStr, isLiveUpdate).then(fsData => {
+    if (OPEN_REC_ID === recId) renderModalIntraday(rec, z, fsData);
+  });
+
   if (!CHARTS_READY) await ensureForwardChartsLoaded(false);
   if (OPEN_REC_ID !== recId) return;
   setTimeout(() => {
@@ -1387,11 +1729,11 @@ async function openRecDetail(recId, isLiveUpdate=false) {
 
 window.addEventListener("resize", () => {
   ACTIVE_CHARTS.forEach(c => { try { c.resize(); } catch (_) {} });
+  if (INTRADAY_CHART_INST) { try { INTRADAY_CHART_INST.resize(); } catch (_) {} }
   if (ZOOM_CHART_INST) { try { ZOOM_CHART_INST.resize(); } catch (_) {} }
 });
 
 (() => {
-  bindSmartTap(document.getElementById("czCanvasWrap"), () => closeChartZoom());
   renderHeaderAndKpis();
   renderFilterTabs();
   renderMainTable();
