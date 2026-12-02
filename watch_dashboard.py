@@ -151,7 +151,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .vtab-hint { font-size: 11px; color: #64748b; margin: -4px 0 8px 2px; line-height: 1.4; }
     .btn-to-watch { background: #059669; color: #fff; }
     .cs-fr-btn.accent { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; border-color: #60a5fa; }
+    .cs-fr-btn.calc-now { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: #fde68a; box-shadow: 0 2px 10px rgba(245,158,11,0.38); }
     .cs-fr-btn.ok-watch { background: rgba(22,163,74,0.25); color: #86efac; border-color: #22c55e; }
+    .stk-sc.pending { background: #1d4ed8; color: #dbeafe; font-size: 10px; }
+    .diag-add-pill { border: 1px dashed #38bdf8; background: rgba(14,165,233,0.16); color: #7dd3fc; border-radius: 999px; padding: 4px 10px; font-size: 11.8px; font-weight: 800; cursor: pointer; }
+    .diag-add-pill:active { background: #0284c7; color: #fff; }
+    .ocr-preview-box { display: none; margin-top: 8px; padding: 8px; background: #fff; border: 1px solid #bfdbfe; border-radius: 9px; align-items: center; gap: 10px; text-align: left; }
+    .ocr-preview-box.show { display: flex; }
+    .ocr-preview-img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; flex-shrink: 0; }
+    .ocr-preview-meta { font-size: 12px; color: #1e293b; line-height: 1.45; min-width: 0; flex: 1; }
     /* 全局顶部固定悬浮刷新进度与完成提醒条 */
     .global-refresh-bar { display: none; position: sticky; top: 0; z-index: 260; margin: -10px -10px 10px -10px; padding: 10px 14px; font-size: 13px; font-weight: 700; line-height: 1.45; box-shadow: 0 4px 14px rgba(15,23,42,0.18); align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .global-refresh-bar.show { display: flex; }
@@ -730,14 +738,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
   </div>
-  <!-- V15.6 一键智选弹窗（极速秒入「一键智选」独立池，不混入自选；防安卓输入法打架） -->
+  <!-- V15.6 一键智选弹窗（输入文字 / 导入图片完全统一：先极速加名称进切换对话框，点计算才算） -->
   <div class="modal-bg" id="addModal">
     <div class="modal">
       <div class="modal-hd-row">
-        <h3>🩺 一键智选（极速秒入 · 独立归类）</h3>
+        <h3>🩺 一键智选（极速入框 · 按需计算）</h3>
         <button type="button" class="modal-x-btn" onclick="closeModal('addModal')">✕</button>
       </div>
-      <p>输入股票名称或代码后<b>秒开「一键智选」多股切换详情窗</b>（先看实时现价、分时与板块简介，弹窗内再点按钮一键刷后台四图）；结果独立存于「<b>🩺 一键智选</b>」，看中再点「加入自选」。</p>
+      <p><b>先加名称秒弹对话框，绝不提前浪费时间算后台！</b>文字输入和截图识股都会先把股票名极速加进多股切换详情窗（先看现价、分时与简介），你在弹窗里点<b>「🧮 开始计算」</b>才触发后台四图评分。</p>
       <div class="diag-tabs">
         <button type="button" class="diag-tab active" id="diagTabText" onclick="switchDiagnoseTab('text')">⌨️ 输入代码 / 名称</button>
         <button type="button" class="diag-tab" id="diagTabImg" onclick="switchDiagnoseTab('img')">📷 截图 / 图片识股</button>
@@ -750,14 +758,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
       </div>
       <div id="diagPaneImg" style="display:none;">
-        <div class="diag-drop" onclick="triggerFilePick()">
+        <div class="diag-drop" onclick="triggerFilePick(false)">
           <div class="dd-ico">📷</div>
-          <div class="dd-t">点此选择股票截图 / 拍照识股</div>
-          <div class="dd-s">支持券商列表、K线界面或聊天截图<br>云端 OCR 识股 → 自动归入「🩺 一键智选」→ 算完自动弹出多股切换详情窗</div>
+          <div class="dd-t" id="ocrDropTitle">点此选择股票截图 / 拍照识股</div>
+          <div class="dd-s">只做极速 OCR 识别股票名称并直接弹出切换对话框，<b>不在后台提前计算</b>；加进对话框后再点计算按钮！</div>
+          <div class="ocr-preview-box" id="ocrPreviewBox" onclick="event.stopPropagation();triggerFilePick(false)">
+            <img id="ocrPreviewImg" class="ocr-preview-img" src="" alt="预览">
+            <div class="ocr-preview-meta" id="ocrPreviewMeta">已选截图</div>
+          </div>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
-          <button type="button" class="btn btn-amber" onclick="triggerFilePick()">📷 选择图片开始智选</button>
+          <button type="button" class="btn btn-primary" id="btnDoOcrAdd" onclick="submitOcrFastAdd()">⚡ 秒入一键智选并打开</button>
         </div>
       </div>
     </div>
@@ -2795,7 +2807,7 @@ async function persistStateToGitHub() {
   try {
     const cleanRows = (STATE.rows || []).map(r => {
       const copy = Object.assign({}, r);
-      delete copy._hold; delete copy._pa; delete copy._hub; delete copy._annMine; delete copy._lwStrong; delete copy._lwAge; delete copy._lwExp; delete copy._lwWarn; delete copy._need_backend_calc;
+      delete copy._hold; delete copy._pa; delete copy._hub; delete copy._annMine; delete copy._lwStrong; delete copy._lwAge; delete copy._lwExp; delete copy._lwWarn;
       return copy;
     });
     await ghUpdateJsonWithRetry("docs/data.json", () => Object.assign({}, STATE, { rows: cleanRows }), "同步V14.0看板状态与行情中枢", {});
@@ -3152,6 +3164,10 @@ async function openProfileModal(code) {
   `;
 }
 
+function isStockPendingCalc(s) {
+  return Boolean(s && (s.need_calc === true || s._need_backend_calc === true));
+}
+
 function buildPlainDiagnosisHtml(s, pa, hf, h) {
   const z = pa.z;
   const pt = normalizePoolTypeJs(s.pool_type);
@@ -3326,6 +3342,43 @@ function buildPlainDiagnosisHtml(s, pa, hf, h) {
     badItems.push(`<span class="sev-tag crit">严重</span>今天开盘落出 -3%~+1% 合理区间（高开砸回极易大亏 / 低开核按防飞刀），今天放弃`);
   } else if (pa.blockChase) {
     badItems.push(`<span class="sev-tag med">中等</span>短线已经拉急了，此刻红盘追进去很容易吃回落，要等回踩绿盘`);
+  }
+
+  if (isStockPendingCalc(s) && !h) {
+    const inBatch = Array.isArray(MODAL_NAV_CODES) && MODAL_NAV_CODES.length > 0 && MODAL_NAV_CODES.includes(code);
+    const pendingCnt = inBatch ? MODAL_NAV_CODES.filter(bc => {
+      const br = (STATE.rows || []).find(x => String(x.code).trim() === bc);
+      return br && isStockPendingCalc(br);
+    }).length : 1;
+    const totalCnt = inBatch ? MODAL_NAV_CODES.length : 1;
+    const calcBtnTxt = totalCnt > 1
+      ? `🧮 开始后台计算（待算 ${pendingCnt} 只 / 共 ${totalCnt} 只）`
+      : `🧮 开始后台计算此股四联图与评分`;
+    const calcAction = totalCnt > 1 ? `triggerBatchModalRecalc()` : `triggerSingleStockRecalc('${esc(code)}','${esc(s.name)}')`;
+    return `
+      <div class="plain-diag" style="border-color:#38bdf8;background:linear-gradient(145deg, rgba(29,78,216,0.26), #0b111e);">
+        <div class="pd-head-row">
+          <div class="pd-score-box" style="border-color:#38bdf8;background:linear-gradient(145deg, #172554, #0f172a);">
+            <span class="pd-score-num" style="font-size:16px;color:#7dd3fc;">待算</span>
+            <span class="pd-score-lbl">已秒入框</span>
+          </div>
+          <div class="pd-head-right">
+            <div class="pd-top" style="margin-bottom:4px;">
+              <div class="pd-title">⏳ 已极速加入「一键智选」· 等你点按钮才开始后台计算</div>
+              <div class="pd-prob" style="color:#7dd3fc;border-color:rgba(56,189,248,0.5);">⚡ 极速预览中</div>
+            </div>
+            <div style="font-size:11.2px;color:#94a3b8;">实时现价 <b>${price.toFixed(2)}</b> (${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%) ｜ 换手 ${hsl.toFixed(1)}% ｜ 行业 ${esc(s.real_industry || "识别中")}</div>
+          </div>
+        </div>
+        ${lwStripHtml}
+        <div id="csProfileBar_${esc(code)}">${buildProfilePreviewHtml(s)}</div>
+        <div class="pd-talk">已按你的节奏先秒速加进对话框（<b>不提前在后台算，不浪费等待时间</b>）。下方<b>当日实时分时图</b>与上方<b>板块/概念/公司简介</b>已可直接看；你可以先点上方「<b>➕ 继续加股</b>」把要看的票全加进来，准备好后点下面按钮统一计算日K四联图与综合打分！</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-weight:800;" onclick="${calcAction}">${calcBtnTxt}</button>
+          <button type="button" class="btn btn-primary" onclick="openDiagnoseModal('text')">➕ 继续加股进本框</button>
+        </div>
+      </div>
+    `;
   }
 
   // 直接给结论点评（不带多余前缀）
@@ -3532,7 +3585,7 @@ function buildUnifiedTopSummaryHtml(s) {
   const hf = s._hub || evaluateHubFactor(s, getActiveHub());
   const h = s._hold || evaluateHoldingAlert(s, pa);
   const code = String(s.code).trim();
-  const stale = isRowStaleTech(s) || Boolean(s._need_backend_calc);
+  const stale = isRowStaleTech(s) || isStockPendingCalc(s);
   const lwPart = parseTsParts(s.lw_ts);
   const lwBtnCls = s._lwExp ? "danger" : (s._lwWarn ? "warn" : "");
   const lwBtnTxt = s._lwExp ? `老王过期·复验` : (lwPart ? `验老王(${lwPart.hmStr})` : `单票验老王`);
@@ -3541,9 +3594,14 @@ function buildUnifiedTopSummaryHtml(s) {
   const isManualNow = isRowManualOnly(s);
   const inBatch = Array.isArray(MODAL_NAV_CODES) && MODAL_NAV_CODES.length > 0 && MODAL_NAV_CODES.includes(code);
   const batchCnt = inBatch ? MODAL_NAV_CODES.length : 1;
+  const pendingInBatch = inBatch ? MODAL_NAV_CODES.filter(bc => {
+    const br = (STATE.rows || []).find(x => String(x.code).trim() === bc);
+    return br && isStockPendingCalc(br);
+  }).length : (isStockPendingCalc(s) ? 1 : 0);
+  const batchBtnCls = pendingInBatch > 0 ? "calc-now" : "accent";
   const batchBtnHtml = batchCnt > 1
-    ? `<button class="cs-fr-btn accent" onclick="triggerBatchModalRecalc()">☁️ 刷新本批后台(${batchCnt}只)</button>`
-    : `<button class="cs-fr-btn accent ${techBtnCls}" onclick="triggerSingleStockRecalc('${esc(code)}','${esc(s.name)}')">☁️ 刷新后台数据</button>`;
+    ? `<button class="cs-fr-btn ${batchBtnCls}" onclick="triggerBatchModalRecalc()">🧮 ${pendingInBatch > 0 ? `开始计算(待算${pendingInBatch}/共${batchCnt}只)` : `重算本批后台(${batchCnt}只)`}</button>`
+    : `<button class="cs-fr-btn ${batchBtnCls}" onclick="triggerSingleStockRecalc('${esc(code)}','${esc(s.name)}')">🧮 ${pendingInBatch > 0 ? "开始后台计算" : "重算后台数据"}</button>`;
   const watchBtnHtml = isManualNow
     ? `<button class="cs-fr-btn ok-watch" disabled>✅ 已在自选</button>`
     : `<button class="cs-fr-btn" style="border-color:#22c55e;color:#86efac;" onclick="promoteToManual('${esc(code)}')">➕ 加入自选</button>`;
@@ -4050,10 +4108,10 @@ async function openStockModal(code, tab="brief") {
     </div>
     ${(Array.isArray(MODAL_NAV_CODES) && MODAL_NAV_CODES.length >= 1 && MODAL_NAV_CODES.includes(cStr)) ? `<div class="diag-batch-bar"><span>${esc(MODAL_NAV_TITLE || "🩺 一键智选")} 共 <b>${MODAL_NAV_CODES.length}</b> 只（点名称切换）：</span>${MODAL_NAV_CODES.map(bc => {
       const br = (STATE.rows || []).find(x => String(x.code).trim() === bc);
-      const scStr = (br && !br._need_backend_calc && br.rank_score != null) ? ` ${br.rank_score}分` : (br && br._need_backend_calc ? " 待刷" : "");
+      const scStr = (br && !isStockPendingCalc(br) && br.rank_score != null) ? ` ${br.rank_score}分` : (br && isStockPendingCalc(br) ? " ·待算" : "");
       const bLbl = br ? `${br.name}(${bc})${scStr}` : bc;
       return `<button class="diag-batch-pill ${bc === cStr ? 'active' : ''}" onclick="openStockModal('${esc(bc)}', 'brief')">${esc(bLbl)}</button>`;
-    }).join("")}</div>` : ""}
+    }).join("")}<button class="diag-add-pill" onclick="openDiagnoseModal('text')">➕ 继续加股</button></div>` : ""}
   `;
   disposeCharts();
   document.getElementById("chartSheet").innerHTML = headHtml
@@ -4223,11 +4281,13 @@ function renderTable() {
     const indLabel = (r.real_industry || (r.peer_name || r.hy_name || "主板").replace("(精准)", "")).slice(0, 6);
     const { subHtml } = buildCompactRowBadges(r);
 
+    const isPendCalc = isStockPendingCalc(r);
     const minTot = Number(r.min_total_score || POOL_MIN_TOTAL_SCORE[pt] || 0), rkSc = Number(r.rank_score ?? r.focus_score ?? 0);
-    const scCls = rkSc >= 90 ? "s90" : ((minTot > 0 && rkSc < minTot) ? "low" : "");
+    const scCls = isPendCalc ? "pending" : (rkSc >= 90 ? "s90" : ((minTot > 0 && rkSc < minTot) ? "low" : ""));
+    const scDisp = isPendCalc ? "待算" : rkSc;
 
     // 第 2 列：命中信号 + 现价/涨幅·换手
-    const hitSum = formatHitSummaryJs(r);
+    const hitSum = isPendCalc ? "⏳ 待点计算 · 可先看分时" : formatHitSummaryJs(r);
     const sigCls = hitSum.includes("红牌") ? "bad" : (V156_ELITE_POOLS.includes(pt) || pt === "DRAGON" ? "hit" : "");
     const hslVal = Number(r.hsl || 0);
     const pxNum = Number(r.price || 0);
@@ -4260,7 +4320,7 @@ function renderTable() {
         <div class="stk-cell">
           <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(codeStr) ? "checked" : ""} onchange="toggleRowSelect('${esc(codeStr)}', this.checked)">
           <div class="stk-link" onclick="openBriefModal('${esc(codeStr)}')">
-            <div class="stk-row1"><span class="stk-sc ${scCls}">${rkSc}</span><span class="name">${esc(r.name)}</span></div>
+            <div class="stk-row1"><span class="stk-sc ${scCls}">${scDisp}</span><span class="name">${esc(r.name)}</span></div>
             <div class="stk-row2">${esc(codeStr)} · ${esc(indLabel)}</div>
             ${subHtml ? `<div class="stk-row3">${subHtml}</div>` : ""}
           </div>
@@ -4814,9 +4874,24 @@ function fetchQtBatchPromise(codes) {
   });
 }
 
+let PENDING_OCR_FILE = null;
+let OCR_AUTO_SUBMIT_ON_PICK = false;
+
+function resetOcrPickerUi() {
+  PENDING_OCR_FILE = null;
+  OCR_AUTO_SUBMIT_ON_PICK = false;
+  const pvBox = document.getElementById("ocrPreviewBox");
+  const pvImg = document.getElementById("ocrPreviewImg");
+  const dropT = document.getElementById("ocrDropTitle");
+  if (pvBox) pvBox.classList.remove("show");
+  if (pvImg) pvImg.src = "";
+  if (dropT) dropT.textContent = "点此选择股票截图 / 拍照识股";
+}
+
 function openDiagnoseModal(tab="text") {
   const inp = document.getElementById("addInput");
   if (inp) inp.value = "";
+  resetOcrPickerUi();
   openModal("addModal");
   switchDiagnoseTab(tab);
   if (tab === "text" && inp) {
@@ -4824,116 +4899,188 @@ function openDiagnoseModal(tab="text") {
   }
 }
 function openAddModal() { openDiagnoseModal("text"); }
+
+// 极速并发解析：6位代码一次性批量查腾讯，中文名并发查东财建议（失败自动兜底腾讯Smartbox）
+async function resolveTokensUltraFast(tokens) {
+  const cleanTokens = tokens.map(t => String(t || "").trim().replace(/^[\d一二三四五六七八九十]+[\.、\)）]/, "").replace(/^(sh|sz|SH|SZ)/, "").trim()).filter(Boolean);
+  const codeTokens = [];
+  const nameTokens = [];
+  const failedReasons = [];
+  const seenRaw = new Set();
+  cleanTokens.forEach(kw => {
+    if (seenRaw.has(kw)) return;
+    seenRaw.add(kw);
+    if (/^\d{6}$/.test(kw)) {
+      if (/^(60|00)\d{4}$/.test(kw)) codeTokens.push(kw);
+      else {
+        const bTxt = kw.startsWith("30") ? "创业板" : (kw.startsWith("688") ? "科创板" : "非主板");
+        failedReasons.push(`${kw}属${bTxt}，仅支持沪深主板(60/00)`);
+      }
+    } else {
+      nameTokens.push(kw);
+    }
+  });
+
+  const resolved = [], seenCode = new Set();
+  const [qtCodeMap, emNameResults] = await Promise.all([
+    codeTokens.length ? fetchQtBatchPromise(codeTokens) : Promise.resolve({}),
+    Promise.all(nameTokens.map(async kw => ({ kw, res: await resolveByEastmoneySuggest(kw) })))
+  ]);
+
+  codeTokens.forEach(c => {
+    const q = qtCodeMap[c];
+    if (q && q.name) {
+      if (!seenCode.has(c)) { seenCode.add(c); resolved.push({ code: c, name: q.name, qt: q }); }
+    } else {
+      failedReasons.push(`未查到主板代码 ${c}`);
+    }
+  });
+
+  const fallbackNames = [];
+  emNameResults.forEach(({ kw, res }) => {
+    if (res && res.ok) {
+      if (!seenCode.has(res.code)) { seenCode.add(res.code); resolved.push({ code: res.code, name: res.name }); }
+    } else if (res && res.ok === false) {
+      failedReasons.push(res.reason || `跳过「${kw}」`);
+    } else {
+      fallbackNames.push(kw);
+    }
+  });
+
+  for (const kw of fallbackNames) {
+    const res = await resolveStockBySmartbox(kw);
+    if (res && res.ok) {
+      if (!seenCode.has(res.code)) { seenCode.add(res.code); resolved.push({ code: res.code, name: res.name }); }
+    } else {
+      failedReasons.push((res && res.reason) ? res.reason : `未识别「${kw}」`);
+    }
+  }
+  return { resolved, failedReasons };
+}
+
+// 统一核心：将一批股票极速加入「🩺 一键智选」并立即弹出多股切换详情对话框（不跑后台计算！）
+async function ingestStocksToSmartAndOpen(resolvedList, failedReasons=[], skipCloudPoolSync=false) {
+  const allNewCodes = resolvedList.map(x => String(x.code).trim()).filter(Boolean);
+  if (!allNewCodes.length) return;
+  const needQtCodes = resolvedList.filter(x => !x.qt).map(x => String(x.code).trim());
+  const extraQt = needQtCodes.length ? await fetchQtBatchPromise(needQtCodes) : {};
+  const qtMap = {};
+  resolvedList.forEach(x => { if (x.qt) qtMap[String(x.code).trim()] = x.qt; });
+  Object.assign(qtMap, extraQt);
+
+  const today = getEffectiveTradeDate() || getBjPartsNow().dateStr;
+  const rows = STATE.rows || (STATE.rows = []);
+  const byCode = {};
+  rows.forEach(r => { byCode[String(r.code).trim()] = r; });
+
+  resolvedList.forEach(s => {
+    const c = String(s.code).trim();
+    const q = qtMap[c] || null;
+    if (byCode[c]) {
+      if (!isRowManualOnly(byCode[c])) {
+        byCode[c].source = "smart";
+        byCode[c].group = "一键智选";
+      }
+      if (q) {
+        byCode[c].price = q.price;
+        byCode[c].change_pct = q.chg;
+        byCode[c].hsl = q.hsl;
+        byCode[c].day_open = q.open;
+        byCode[c].day_high = q.high;
+        byCode[c].day_low = q.low;
+        if (q.amtWan > 0) { byCode[c].raw_amt_wan = q.amtWan; byCode[c].amt_wan = q.amtWan; }
+      }
+      if (!CHARTS_MAP[c] && !(Number(byCode[c].focus_score || 0) > 0)) {
+        byCode[c].need_calc = true;
+      }
+    } else {
+      const px = q ? q.price : 0;
+      const dipPx = px > 0 ? Math.round(px * 0.985 * 100) / 100 : 0;
+      const stopPx = dipPx > 0 ? Math.round(dipPx * 0.965 * 100) / 100 : 0;
+      const liveVwap = (q && q.vol > 0 && q.amtWan > 0) ? Math.round(((q.amtWan * 10000.0) / (q.vol * 100.0)) * 100) / 100 : px;
+      const stub = {
+        code: c, name: (q && q.name) || s.name || c, group: "一键智选", source: "smart",
+        added_date: today, tech_date: STATE.tech_date || today, tech_close: px,
+        day_open: q ? q.open : px, day_high: q ? q.high : px, day_low: q ? q.low : px,
+        pool_type: "DIAG", matched_engines: [], v98_tag: "一键智选·待点计算",
+        hit_summary: "⏳ 待点计算", real_industry: "",
+        mv: q ? q.mv : 0, price: px, change_pct: q ? q.chg : 0, hsl: q ? q.hsl : 0,
+        raw_amt_wan: q ? q.amtWan : 0, amt_wan: q ? q.amtWan : 0,
+        vwap: liveVwap, live_vwap: liveVwap, vwap_hold: px >= liveVwap,
+        pe_ttm: q ? q.pe : null, pb: q ? q.pb : null, is_loss: Boolean(q && q.pe !== null && q.pe < 0),
+        focus_score: 0, rank_score: 0, lights: 0, need_calc: true,
+        zones: {
+          dip_px: dipPx, stop_line: stopPx,
+          buy_lo: Math.round(dipPx * 0.992 * 100) / 100, buy_hi: Math.round(dipPx * 1.006 * 100) / 100,
+          sell_lo: Math.round(dipPx * 1.035 * 100) / 100, sell_hi: Math.round(dipPx * 1.060 * 100) / 100,
+        },
+        why_pick: "已秒速加入「一键智选」，实时现价/分时/板块简介已可直接查看；点击弹窗顶部「🧮 开始计算」后才会触发后台四联图与评分。",
+        core_risk: "尚未进行后台日K四图计算与老王验资，请点击计算按钮后再做买卖参考。",
+      };
+      rows.unshift(stub);
+      byCode[c] = stub;
+    }
+  });
+
+  recomputeAndSortAll();
+  USER_CHOSE_TAB = true;
+  VIEW_TAB = "smart";
+  renderTable();
+  fetchIndustriesForPool();
+  fetchAnnouncementsForPool();
+
+  // 把新加入的股票置顶 + 保留当前「一键智选」里的其他股票一起放进顶部切换栏，方便连续加股后再统一计算！
+  const existingSmartCodes = getRowsForTab("smart").map(r => String(r.code).trim()).filter(Boolean);
+  MODAL_NAV_CODES = Array.from(new Set(allNewCodes.concat(existingSmartCodes)));
+  MODAL_NAV_TITLE = "🩺 一键智选";
+  const skipTip = failedReasons.length ? `（另跳过${failedReasons.length}项）` : "";
+  showGlobalRefresh(`⚡ 已秒入「🩺 一键智选」+${allNewCodes.length}只${skipTip}！已弹出切换窗，准备好后点「🧮 开始计算」`, "done", 6500, false);
+  openStockModal(allNewCodes[0], "brief");
+
+  // 后台静默同步写入 stock_pool.json（绝不卡 UI、绝不触发 GitHub Actions 计算！）
+  if (!skipCloudPoolSync && getPat() && REPO) {
+    ghUpdateJsonWithRetry("stock_pool.json", pool => {
+      const list = Array.isArray(pool) ? pool : [], mp = {};
+      list.forEach(x => { mp[String(x.code).trim()] = x; });
+      resolvedList.forEach(s => {
+        const c = String(s.code).trim();
+        if (!mp[c]) {
+          list.unshift({ code: c, name: s.name || c, group: "一键智选", source: "smart", added_date: today });
+          mp[c] = list[0];
+        } else if (mp[c].source !== "manual") {
+          mp[c].source = "smart";
+          mp[c].group = "一键智选";
+        }
+      });
+      return list;
+    }, `一键智选秒入 ${resolvedList.length} 只（未算待计算）`, []).then(() => persistStateToGitHub()).catch(err => console.log("一键智选静默同步跳过:", err.message));
+  }
+}
+
 async function submitAddStocks() {
   const raw = document.getElementById("addInput").value.trim();
   if (!raw) return alert("请输入股票名称或6位代码");
-  const btn = document.getElementById("btnDoAdd"); btn.disabled = true; btn.textContent = "极速识别中...";
+  const btn = document.getElementById("btnDoAdd"); btn.disabled = true; btn.textContent = "秒速识别中...";
   try {
     const tokens = raw.split(/[\s,，、;；\n\/|]+/).map(x => x.trim()).filter(Boolean);
-    const resolved = [], seenCode = new Set(), failedReasons = [];
-    for (const t of tokens) {
-      const res = await resolveStockBySmartbox(t);
-      if (res && res.ok) {
-        if (!seenCode.has(res.code)) { seenCode.add(res.code); resolved.push({ code: res.code, name: res.name }); }
-      } else {
-        failedReasons.push((res && res.reason) ? res.reason : `未识别「${t}」`);
-      }
-    }
+    const { resolved, failedReasons } = await resolveTokensUltraFast(tokens);
     if (!resolved.length) return alert("未能识别有效沪深主板(60/00)股票：\n• " + failedReasons.join("\n• "));
     if (failedReasons.length > 0) {
       const okNames = resolved.map(x => `${x.name}(${x.code})`).join("、");
-      alert(`已识别 ${resolved.length} 只主板股：${okNames}\n\n以下 ${failedReasons.length} 项未加入（点击确定立刻进入一键智选）：\n• ${failedReasons.join("\n• ")}`);
+      alert(`已识别 ${resolved.length} 只主板股：${okNames}\n\n以下 ${failedReasons.length} 项未加入（点击确定立刻弹出对话框）：\n• ${failedReasons.join("\n• ")}`);
     }
-    btn.textContent = "秒拉行情中...";
-    const allCodes = resolved.map(x => String(x.code).trim());
-    const qtRes = await fetchQtBatchPromise(allCodes);
-    const today = getEffectiveTradeDate() || getBjPartsNow().dateStr;
-    const rows = STATE.rows || (STATE.rows = []);
-    const byCode = {};
-    rows.forEach(r => { byCode[String(r.code).trim()] = r; });
-
-    resolved.forEach(s => {
-      const c = String(s.code).trim();
-      const q = qtRes[c] || null;
-      if (byCode[c]) {
-        if (!isRowManualOnly(byCode[c])) {
-          byCode[c].source = "smart";
-          byCode[c].group = "一键智选";
-        }
-        if (q) {
-          byCode[c].price = q.price;
-          byCode[c].change_pct = q.chg;
-          byCode[c].hsl = q.hsl;
-          byCode[c].day_open = q.open;
-          byCode[c].day_high = q.high;
-          byCode[c].day_low = q.low;
-          if (q.amtWan > 0) { byCode[c].raw_amt_wan = q.amtWan; byCode[c].amt_wan = q.amtWan; }
-        }
-      } else {
-        const px = q ? q.price : 0;
-        const dipPx = px > 0 ? Math.round(px * 0.985 * 100) / 100 : 0;
-        const stopPx = dipPx > 0 ? Math.round(dipPx * 0.965 * 100) / 100 : 0;
-        const liveVwap = (q && q.vol > 0 && q.amtWan > 0) ? Math.round(((q.amtWan * 10000.0) / (q.vol * 100.0)) * 100) / 100 : px;
-        const stub = {
-          code: c, name: (q && q.name) || s.name, group: "一键智选", source: "smart",
-          added_date: today, tech_date: STATE.tech_date || today, tech_close: px,
-          day_open: q ? q.open : px, day_high: q ? q.high : px, day_low: q ? q.low : px,
-          pool_type: "DIAG", matched_engines: [], v98_tag: "一键智选·待刷四图",
-          hit_summary: "新入智选·点上方刷后台", real_industry: "",
-          mv: q ? q.mv : 0, price: px, change_pct: q ? q.chg : 0, hsl: q ? q.hsl : 0,
-          raw_amt_wan: q ? q.amtWan : 0, amt_wan: q ? q.amtWan : 0,
-          vwap: liveVwap, live_vwap: liveVwap, vwap_hold: px >= liveVwap,
-          pe_ttm: q ? q.pe : null, pb: q ? q.pb : null, is_loss: Boolean(q && q.pe !== null && q.pe < 0),
-          focus_score: 0, rank_score: 0, lights: 0, _need_backend_calc: true,
-          zones: {
-            dip_px: dipPx, stop_line: stopPx,
-            buy_lo: Math.round(dipPx * 0.992 * 100) / 100, buy_hi: Math.round(dipPx * 1.006 * 100) / 100,
-            sell_lo: Math.round(dipPx * 1.035 * 100) / 100, sell_hi: Math.round(dipPx * 1.060 * 100) / 100,
-          },
-          why_pick: "已秒速加入「一键智选」，现价/分时/板块简介已可实时查看；点击弹窗顶部「☁️ 刷新本批后台」即可云端生成日K四联图与完整评分。",
-          core_risk: "尚未完成云端日K四图排雷与老王验资，下单前请先刷后台四图与验老王。",
-        };
-        rows.unshift(stub);
-        byCode[c] = stub;
-      }
-    });
-
     closeModal("addModal");
-    recomputeAndSortAll();
-    USER_CHOSE_TAB = true;
-    VIEW_TAB = "smart";
-    renderTable();
-    fetchIndustriesForPool();
-    fetchAnnouncementsForPool();
-
-    MODAL_NAV_CODES = allCodes;
-    MODAL_NAV_TITLE = "🩺 一键智选";
-    const skipTip = failedReasons.length ? `（另跳过${failedReasons.length}项）` : "";
-    showGlobalRefresh(`⚡ 已秒入「🩺 一键智选」(${allCodes.length}只)${skipTip}！弹窗内可点「☁️ 刷新本批后台」生成四联图`, "done", 6000, false);
-    openStockModal(allCodes[0], "brief");
-
-    // 后台静默同步写入 stock_pool.json（不卡界面）
-    if (getPat() && REPO) {
-      ghUpdateJsonWithRetry("stock_pool.json", pool => {
-        const list = Array.isArray(pool) ? pool : [], mp = {};
-        list.forEach(x => { mp[String(x.code).trim()] = x; });
-        resolved.forEach(s => {
-          const c = String(s.code).trim();
-          if (!mp[c]) {
-            list.unshift({ code: c, name: s.name, group: "一键智选", source: "smart", added_date: today });
-            mp[c] = list[0];
-          } else if (mp[c].source !== "manual") {
-            mp[c].source = "smart";
-            mp[c].group = "一键智选";
-          }
-        });
-        return list;
-      }, `一键智选秒入 ${resolved.length} 只`, []).then(() => persistStateToGitHub()).catch(err => console.log("一键智选静默同步跳过:", err.message));
-    }
+    await ingestStocksToSmartAndOpen(resolved, failedReasons, false);
   } catch (e) { showStatus("❌ 一键智选失败：" + esc(explainGhError(e)), "err"); }
   finally { btn.disabled = false; btn.textContent = "⚡ 秒入一键智选并打开"; }
 }
-function triggerFilePick() { if (requirePat()) { document.getElementById("ocrFileInput").value = ""; document.getElementById("ocrFileInput").click(); } }
+
+function triggerFilePick(autoSubmit=false) {
+  OCR_AUTO_SUBMIT_ON_PICK = Boolean(autoSubmit);
+  const inp = document.getElementById("ocrFileInput");
+  if (inp) { inp.value = ""; inp.click(); }
+}
+
 function compressImageToB64(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -4948,29 +5095,120 @@ function compressImageToB64(file) {
     img.src = URL.createObjectURL(file);
   });
 }
-async function handleOcrFile(ev) {
-  const file = ev.target.files && ev.target.files[0]; if (!file) return;
-  closeModal("addModal");
-  const prevCodes = new Set((STATE.rows || []).map(r => String(r.code).trim()));
-  showStatus("📷 正在压缩并上传截图到云端 OCR 识股，完成后自动加入自选并弹出综合诊断...", false);
+
+function handleOcrFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) { OCR_AUTO_SUBMIT_ON_PICK = false; return; }
+  PENDING_OCR_FILE = file;
+  const pvBox = document.getElementById("ocrPreviewBox");
+  const pvImg = document.getElementById("ocrPreviewImg");
+  const pvMeta = document.getElementById("ocrPreviewMeta");
+  const dropT = document.getElementById("ocrDropTitle");
+  if (pvImg) pvImg.src = URL.createObjectURL(file);
+  if (pvMeta) pvMeta.innerHTML = `<b>✅ 已选截图：</b>${esc(file.name || "手机图片")}<br><span style="color:#2563eb;">点下方「⚡ 秒入一键智选并打开」立即识名弹出对话框</span>`;
+  if (pvBox) pvBox.classList.add("show");
+  if (dropT) dropT.textContent = "已选好截图（点此处可重新更换图片）";
+  if (OCR_AUTO_SUBMIT_ON_PICK) {
+    OCR_AUTO_SUBMIT_ON_PICK = false;
+    submitOcrFastAdd();
+  }
+}
+
+// 图片识股极速通路：只跑纯 OCR 识名称（绝不跑耗时的后台四图计算！），识完秒弹切换对话框，等你点计算再算！
+async function runOcrOnlyWorkflowAndReadCodes(file) {
+  const startTs = Date.now();
+  const wf = await resolveWorkflowInfo();
+  const wfId = wf.id;
+  showGlobalRefresh("📷 正在上传截图并极速 OCR 识别股票名称（不跑后台计算）...", "fast", 0, false);
+  await ghPutFile(`ocr_inbox/img_${Date.now()}.jpg`, await compressImageToB64(file), "一键智选：上传截图纯OCR识股");
+  let usedOcrOnly = true;
   try {
-    await ghPutFile(`ocr_inbox/img_${Date.now()}.jpg`, await compressImageToB64(file), "一键诊断：上传截图OCR识股");
-    const ok = await triggerCloudWatch("ocr_and_watch", "截图已上传，云端正在 OCR 识股 + 单票极速诊断（只算新识出的股票）...", {}, true);
-    if (ok) {
-      const fromMeta = Array.isArray(STATE.last_ocr_codes) ? STATE.last_ocr_codes.map(x => String(x).trim()).filter(Boolean) : [];
-      const newlyAdded = (STATE.rows || []).map(r => String(r.code).trim()).filter(c => !prevCodes.has(c));
-      const targets = Array.from(new Set(fromMeta.length ? fromMeta : newlyAdded)).filter(c => (STATE.rows || []).some(r => String(r.code).trim() === c));
-      if (targets.length > 0) {
-        MODAL_NAV_CODES = targets;
+    await ghReq(`actions/workflows/${wfId}/dispatches`, "POST", { ref: "main", inputs: { run_mode: "ocr_only" } });
+  } catch (e) {
+    if (e.status === 422) {
+      usedOcrOnly = false;
+      showGlobalRefresh("⚠️ 检测到工作流尚未升级 ocr_only，已自动降级兼容模式（建议覆盖最新 system.yml 提速）...", "busy", 0, false);
+      await ghReq(`actions/workflows/${wfId}/dispatches`, "POST", { ref: "main", inputs: { run_mode: "ocr_and_watch" } });
+    } else throw e;
+  }
+  for (let i = 0; i < 90; i++) {
+    await new Promise(r => setTimeout(r, 1800));
+    const sec = Math.round((Date.now() - startTs) / 1000);
+    const runs = await ghReq(`actions/workflows/${wfId}/runs?per_page=1`);
+    const run = (runs.workflow_runs || [])[0];
+    if (!run || new Date(run.created_at).getTime() < startTs - 15000) {
+      showGlobalRefresh(`📷 纯 OCR 识股排队中（${sec}秒 · 不做后台计算，识完秒弹对话框）...`, "fast", 0, false);
+      continue;
+    }
+    if (run.status === "completed") {
+      if (run.conclusion !== "success") throw new Error(`云端 OCR 任务失败（${run.conclusion}）`);
+      if (!usedOcrOnly) {
+        await Promise.all([syncLatestDataFromGh(), ensureChartsLoaded(true)]);
+        const fromMeta = Array.isArray(STATE.last_ocr_codes) ? STATE.last_ocr_codes.map(x => String(x).trim()).filter(Boolean) : [];
+        return { usedOcrOnly: false, items: fromMeta.map(c => ({ code: c, name: c })) };
+      }
+      // 优先读 docs/ocr_quick.json（ocr_only 模式专吐出的极简名称代码清单）
+      let items = [];
+      try {
+        const qk = await ghGetRawJsonFile("docs/ocr_quick.json");
+        if (qk && Array.isArray(qk.items) && qk.items.length) items = qk.items;
+        else if (qk && Array.isArray(qk.codes) && qk.codes.length) items = qk.codes.map(c => ({ code: String(c).trim(), name: String(c).trim() }));
+      } catch (_) {}
+      if (!items.length) {
+        try {
+          const lr = await ghGetRawJsonFile("ocr_last_result.json");
+          const rawBlob = JSON.stringify(lr || {});
+          const seen = new Set();
+          (rawBlob.match(/(?<!\d)(?:60|00)\d{4}(?!\d)/g) || []).forEach(c => {
+            if (!seen.has(c)) { seen.add(c); items.push({ code: c, name: c }); }
+          });
+        } catch (_) {}
+      }
+      return { usedOcrOnly: true, items };
+    }
+    const stCn = run.status === "queued" ? "排队中" : "识字中";
+    showGlobalRefresh(`📷 纯 OCR 识股${stCn}（${sec}秒 · 不算四图，识完立刻弹出对话框）...`, "fast", 0, false);
+  }
+  throw new Error("OCR 识别等待超时，请稍后重试");
+}
+
+async function submitOcrFastAdd() {
+  if (!requirePat()) return;
+  if (!PENDING_OCR_FILE) {
+    triggerFilePick(true);
+    return;
+  }
+  const file = PENDING_OCR_FILE;
+  const btn = document.getElementById("btnDoOcrAdd");
+  if (btn) { btn.disabled = true; btn.textContent = "极速识股中..."; }
+  closeModal("addModal");
+  try {
+    const res = await runOcrOnlyWorkflowAndReadCodes(file);
+    resetOcrPickerUi();
+    const items = (res && Array.isArray(res.items)) ? res.items : [];
+    if (!items.length) {
+      showGlobalRefresh("⚠️ 未从截图中识别到有效的沪深主板(60/00)股票，请换清晰截图或直接输入文字", "err", 6000, false);
+      return;
+    }
+    if (!res.usedOcrOnly) {
+      const codes = items.map(x => String(x.code).trim()).filter(c => (STATE.rows || []).some(r => String(r.code).trim() === c));
+      if (codes.length) {
+        const existingSmart = getRowsForTab("smart").map(r => String(r.code).trim());
+        MODAL_NAV_CODES = Array.from(new Set(codes.concat(existingSmart)));
         MODAL_NAV_TITLE = "🩺 一键智选";
         USER_CHOSE_TAB = true; VIEW_TAB = "smart"; renderTable();
-        showStatus(`✅ 截图识股并归入「🩺 一键智选」完成（共识别 ${targets.length} 只），已自动弹出多股切换详情窗！`, false);
-        setTimeout(() => openStockModal(targets[0], "brief"), 220);
-      } else {
-        showStatus("⚠️ 截图已完成处理，但未识别出新的沪深主板 60/00 股票代码（或图片较模糊），可点「🩺 一键智选」改用文字输入。", "warn");
+        openStockModal(codes[0], "brief");
+        showGlobalRefresh(`✅ 已识出 ${codes.length} 只并打开切换对话框！`, "done", 5000, false);
       }
+      return;
     }
-  } catch (e) { showStatus("❌ 截图识股诊断失败：" + esc(explainGhError(e)), "err"); }
+    // 纯 OCR 识出名称后，直接走与文字输入完全一致的秒入切换框流程（不提前计算！）
+    await ingestStocksToSmartAndOpen(items, [], true);
+  } catch (e) {
+    showGlobalRefresh("❌ 图片识股失败：" + esc(explainGhError(e)), "err", 7000, false);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "⚡ 秒入一键智选并打开"; }
+  }
 }
 window.addEventListener("resize", () => {
   if (isAnyInputModalOpen()) return;
@@ -6136,7 +6374,7 @@ def main():
                 "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
                 "data_src": res.get("data_src", data_src_label),
                 "time_phase": r_phase, "vol_ratio": r_ratio, "vwap": res.get("vwap"), "live_vwap": res.get("vwap"), "vwap_hold": vwap_hold,
-                "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0, "min_tech_score": int(res.get("min_tech_score") or V14_MIN_TECH_SCORE),
+                "need_calc": False, "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0, "min_tech_score": int(res.get("min_tech_score") or V14_MIN_TECH_SCORE),
                 "min_total_score": int(V14_MIN_TOTAL_SCORE.get(pt, 60)),
                 "rank_score": rank_sc, "hub_nuke": is_hot_nuke, "buy_rank": 0, "dragon_rank": 0,
                 "mv": res.get("mv"), "price": cur_px, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -6181,7 +6419,7 @@ def main():
                 "is_zt": False, "is_quasi_dragon": False, "is_loss": bool(rt.get("is_loss", False)), "is_low_val": bool(rt.get("is_low_val", False)),
                 "pe_ttm": rt.get("pe_ttm"), "pb": rt.get("pb"), "safety_grade": "待评估", "lifecycle_stage": "",
                 "data_src": "基础快照", "time_phase": time_phase, "vol_ratio": vol_ratio, "vwap": cp, "live_vwap": cp, "vwap_hold": True,
-                "focus_score": 0, "v156_score": 0.0, "min_tech_score": 0, "min_total_score": 0, "rank_score": 0, "hub_nuke": False,
+                "need_calc": False, "focus_score": 0, "v156_score": 0.0, "min_tech_score": 0, "min_total_score": 0, "rank_score": 0, "hub_nuke": False,
                 "buy_rank": 0, "dragon_rank": 0, "mv": round(rt["float_mv"], 0), "price": cp,
                 "change_pct": round(chg, 2), "hsl": round(rt["turnover"], 1), "raw_amt_wan": raw_amt, "amt_wan": raw_amt,
                 "winner": None, "scr": None, "bot_support": None, "lights": 0, "rr": None, "hard_res": None, "res_is_hard": False, "hard_dist_pct": 99.0,
