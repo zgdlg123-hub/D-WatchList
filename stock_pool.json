@@ -62,28 +62,6 @@
     "res_price": 46.87
   },
   {
-    "code": "601139",
-    "name": "深圳燃气",
-    "group": "V15.6蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破6.54点火",
-    "def_price": 6.01,
-    "res_price": 6.7
-  },
-  {
-    "code": "002043",
-    "name": "兔 宝 宝",
-    "group": "V15.6蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破13.68点火",
-    "def_price": 11.96,
-    "res_price": 13.52
-  },
-  {
     "code": "002078",
     "name": "太阳纸业",
     "group": "V15.6蓄势预备",
