@@ -1,5 +1,19 @@
 [
   {
+    "code": "002536",
+    "name": "飞龙股份",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-02"
+  },
+  {
+    "code": "000555",
+    "name": "神州信息",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-02"
+  },
+  {
     "code": "000603",
     "name": "盛达资源",
     "group": "手动自选",
