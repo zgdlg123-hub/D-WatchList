@@ -1,93 +1,5 @@
 [
   {
-    "code": "000948",
-    "name": "南天信息",
-    "group": "V11右侧共振",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "2图[攻]｜6灯(主力)",
-    "def_price": 12.71,
-    "res_price": 14.43
-  },
-  {
-    "code": "002649",
-    "name": "博彦科技",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "2图[破底翻]｜6灯(豁免)",
-    "def_price": 7.61,
-    "res_price": 9.81
-  },
-  {
-    "code": "601789",
-    "name": "宁波建工",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "2图[破底翻]｜5灯(豁免)",
-    "def_price": 3.32,
-    "res_price": 3.96
-  },
-  {
-    "code": "002335",
-    "name": "科华数据",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "3图[破底翻]｜5灯(豁免)",
-    "def_price": 20.55,
-    "res_price": 26.18
-  },
-  {
-    "code": "003002",
-    "name": "壶化股份",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "3图[破底翻]｜5灯(豁免)",
-    "def_price": 10.46,
-    "res_price": 13.07
-  },
-  {
-    "code": "605128",
-    "name": "上海沿浦",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "3图[破底翻]｜5灯(豁免)",
-    "def_price": 14.98,
-    "res_price": 21.08
-  },
-  {
-    "code": "000565",
-    "name": "渝三峡Ａ",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "3图[底启]｜4灯(豁免)",
-    "def_price": 5.13,
-    "res_price": 5.75
-  },
-  {
-    "code": "600602",
-    "name": "云赛智联",
-    "group": "V11底启破翻",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "2图[底启]｜5灯(豁免)",
-    "def_price": 14.61,
-    "res_price": 15.79
-  },
-  {
     "code": "002767",
     "name": "先锋电子",
     "group": "V11低位龙头",
@@ -97,17 +9,6 @@
     "v98_tag": "龙头[强板]｜3图·5灯",
     "def_price": 14.11,
     "res_price": 15.46
-  },
-  {
-    "code": "603881",
-    "name": "数据港",
-    "group": "V11低位龙头",
-    "source": "auto",
-    "added_date": "2026-12-02",
-    "hit_times": 1,
-    "v98_tag": "龙头[强板]｜2图·5灯",
-    "def_price": 19.71,
-    "res_price": 21.6
   },
   {
     "code": "000525",
