@@ -1,59 +1,65 @@
-name: V10.3 持仓高水位回撤钉钉守护
+name: V15.6 全天买卖双守护（持仓止盈止损 + T+1买点钉钉自动提醒）
 
 on:
   schedule:
-    # GitHub 定时为 UTC 时间，以下精确对应北京时间（UTC+8）周一至周五 A 股交易时段
-    - cron: '25-59/5 1 * * 1-5'   # 北京时间 09:25 - 09:55（含集合竞价核按监测）
-    - cron: '*/5 2 * * 1-5'       # 北京时间 10:00 - 10:55
-    - cron: '0-35/5 3 * * 1-5'    # 北京时间 11:00 - 11:35
-    - cron: '*/5 5-6 * * 1-5'     # 北京时间 13:00 - 14:55
-    - cron: '0 7 * * 1-5'         # 北京时间 15:00 收盘终检
+    # 北京时间 周一至周五 交易时段每 5 分钟巡检一次（共 51 次/天）
+    # 上午 09:25 ~ 09:55 (UTC 01:25 ~ 01:55)
+    - cron: '25,30,35,40,45,50,55 1 * * 1-5'
+    # 上午 10:00 ~ 10:55 (UTC 02:00 ~ 02:55)
+    - cron: '*/5 2 * * 1-5'
+    # 上午 11:00 ~ 11:30 (UTC 03:00 ~ 03:30)
+    - cron: '0,5,10,15,20,25,30 3 * * 1-5'
+    # 下午 13:00 ~ 14:55 (UTC 05:00 ~ 06:55)
+    - cron: '*/5 5-6 * * 1-5'
+    # 下午 15:00 收盘前最后一次复核 (UTC 07:00)
+    - cron: '0 7 * * 1-5'
   workflow_dispatch:
     inputs:
       send_heartbeat:
-        description: '无报警时也发一条持仓测试汇总（验证钉钉连通，true/false）'
+        description: '手动测试时是否强制发一条钉钉巡检简报 (true/false)'
         required: false
         default: 'true'
+
+concurrency:
+  group: v156-hold-buy-monitor
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
-concurrency:
-  group: hold-monitor-guard
-  cancel-in-progress: false
-
 jobs:
-  monitor-holdings:
+  monitor:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: 拉取最新持仓池与状态锁
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 配置 Python 环境
+      - name: Setup Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: 安装依赖
-        run: pip install requests pandas numpy
+      - name: Install dependencies
+        run: pip install -q requests pandas numpy
 
-      - name: 运行 V10.3 持仓高水位回撤守护
+      - name: Run V15.6 All-Day Buy & Sell Monitor
         env:
           DING_WEBHOOK: ${{ secrets.DING_WEBHOOK }}
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          ENABLE_BUY_ALERTS: 'true'
+          BUY_ALERT_TOP_N: '3'
           SEND_HEARTBEAT: ${{ github.event.inputs.send_heartbeat || 'false' }}
         run: python hold_monitor.py
 
-      - name: 回写持仓最高价与当日防刷屏状态锁
+      - name: Commit anti-spam state & updated peaks
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.io"
-          for f in stock_pool.json hold_alert_state.json; do
-            [ -f "$f" ] && git add "$f"
-          done
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hold_alert_state.json stock_pool.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "Update holding peak & alert state"
-            git pull --rebase origin main || (git rebase --abort && git pull --no-rebase -X ours --no-edit origin main || true)
-            git push origin main
+            git commit -m "chore: update V15.6 hold/buy alert lock [skip ci]"
+            git pull --rebase origin main || true
+            git push origin main || true
           fi
