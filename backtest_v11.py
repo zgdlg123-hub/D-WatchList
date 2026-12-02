@@ -15,47 +15,52 @@ BT_MAX_STOCKS = int(os.environ.get("BT_MAX_STOCKS", "1600") or "1600")
 BT_DAYS = int(os.environ.get("BT_DAYS", "520") or "520")
 FEE_PCT = 0.20
 
-KW_ORDER_BOTTOM = ["DI_ALL", "DI_RES23", "DI_DYN"]
-KW_ORDER_LAUNCH = [
-    "QI_ALL",
+# 超短 1~5 日解剖核心关键词池
+SHORT_KW_ORDER = [
     "QI_RES23",
-    "QI_DYN",
     "DI_TO_QI",
-    "TU_RES",
-    "GONG_RES",
-    "TUI_RES",
-    "XI_RES",
-    "DRAGON_STATIC",
+    "TU_RES23",
+    "GONG_RES23",
+    "TUI_RES23",
+    "XI_RES23",
+    "LOW_LAMP_RES23",
+    "HIGH_LAMP_RES23",
     "DRAGON_DYN",
-    "BOX_STATIC",
     "BOX_DYN",
     "GAP_BREAK",
     "COMBO_KING",
 ]
-KW_ORDER_RISK = ["LUO_TOP", "PO_BRK", "CHE_EXIT", "LEI_MINE"]
 
-KW_CN = {
-    "DI_ALL": "🟡 底（全量原版·含单图）",
-    "DI_RES23": "🟡 底（2~3图共振）",
-    "DI_DYN": "✨ 底（动态校准·止跌+地量）",
-    "QI_ALL": "🟣 启/底启（全量原版）",
+SHORT_KW_CN = {
     "QI_RES23": "🟣 启/底启（2~3图共振）",
-    "QI_DYN": "✨ 启（ATR动态+越昨高）",
     "DI_TO_QI": "🔥 底→启接力（1~5日利君式）",
-    "TU_RES": "🔵 突（2~3图共振）",
-    "GONG_RES": "🔴 攻（2~3图共振）",
-    "TUI_RES": "🩵 推（2~3图共振）",
-    "XI_RES": "🟡 吸（2~3图共振）",
-    "DRAGON_STATIC": "🚀 低位强板（旧静态13.5%）",
-    "DRAGON_DYN": "✨ 低位强板（动态换手/流动）",
-    "BOX_STATIC": "📦 箱体倍阳（旧静态≤14.5%）",
-    "BOX_DYN": "✨ 箱体倍阳（动态120日分位）",
+    "TU_RES23": "🔵 突（2~3图共振）",
+    "GONG_RES23": "🔴 攻（2~3图共振）",
+    "TUI_RES23": "🩵 推（2~3图共振）",
+    "XI_RES23": "🟡 吸（2~3图共振）",
+    "LOW_LAMP_RES23": "⚡ 低灯拐点（0~4灯+2~3图好字）",
+    "HIGH_LAMP_RES23": "🔥 高灯加速（5~6灯+2~3图好字）",
+    "DRAGON_DYN": "🚀 低位强板（动态换手/流动）",
+    "BOX_DYN": "📦 箱体倍阳（动态120日分位）",
     "GAP_BREAK": "⚡ 低位突破缺口",
     "COMBO_KING": "👑 王炸叠加（箱体/缺口×共振）",
-    "LUO_TOP": "🟣 落（高位派发逃顶字）",
-    "PO_BRK": "🟢 破（破生命线排雷字）",
-    "CHE_EXIT": "🩵 撤（资金断流撤退字）",
+}
+
+SM_STRATS = [
+    ("SM_ALL_GOOD", "🌟 全好词共振(启/突/攻/推/吸·不限灯)"),
+    ("SM_LOW_LAMP", "⚡ 低灯抢拐点(0~4灯+2~3图好字)"),
+    ("SM_HIGH_LAMP", "🔥 高灯做加速(5~6灯+2~3图好字)"),
+    ("SM_DI_TO_QI", "🟣 利君式底→启(2~3图底后1~5日出启)"),
+    ("SM_DRAGON_DYN", "🚀 低位强板(动态换手/流动)"),
+    ("SM_BOX_GAP", "📦 冠军骨架(动态箱体倍阳/突破缺口)"),
+]
+
+RISK_KW_ORDER = ["LEI_MINE", "LUO_TOP", "CHE_EXIT", "PO_BRK"]
+RISK_KW_CN = {
     "LEI_MINE": "💣 雷（诱多/高开低走排雷）",
+    "LUO_TOP": "🟣 落（高位派发逃顶字）",
+    "CHE_EXIT": "🩵 撤（资金断流撤退字）",
+    "PO_BRK": "🟢 破（破生命线排雷字）",
 }
 
 
@@ -67,63 +72,144 @@ def _sf(v, d=0.0):
         return d
 
 
-def _mv_tier(mv):
-    if mv < 50.0:
-        return "15~50亿(小盘)"
-    if mv < 150.0:
-        return "50~150亿(中盘)"
-    return "150~500亿(中大盘)"
-
-
-def _light_bucket(ln):
+def _light_band(ln):
     if ln <= 3:
-        return "0~3灯"
+        return "0~3灯(低灯拐点)"
     if ln == 4:
-        return "4灯"
-    if ln == 5:
-        return "5灯"
-    return "6灯"
+        return "4灯(半亮蓄势)"
+    return "5~6灯(高灯多头)"
 
 
-def _sim_sell8_custom(entry, s, buy_bar, stop_pct=3.5, fee_pct=FEE_PCT):
-    """买法D绿盘低吸后，对比固定-3.5%止损 vs 动态ATR止损的卖法8扣费收益"""
+def _sim_state_machine_on_stock(s, good_mask, bad_mask, sh_bull20_arr, split_idx, max_hold_days=5, stop_pct=None, bull20_only=False):
+    """
+    严格因果「好词进 → 没出差词一直吃 → 见差词立刻清仓空仓 → 等下次好词再进」状态机模拟：
+    - 入场：信号日非涨停则按当日收盘 C[i] 买（尾盘确认）；若信号日涨停买不到，按次日开盘 O[i+1] 买（非一字板且开盘在-4%~+6%）。
+    - 出场（严格遵循 A 股 T+1）：买入后从次日 k = buy_bar + 1 开始逐日监控：
+        1) 若设 stop_pct（如 3.5%）：盘中最低 L[k] <= entry*(1-stop_pct/100) 立刻止损离场；
+        2) 若当日出现差词 bad_mask[k]：按当日收盘 C[k] 确认清仓（或 T+1 防守退出），立刻进入空仓态；
+        3) 若 max_hold_days > 0 且持仓达到 max_hold_days 天未出差词：当日收盘落袋离场。
+    - 空仓期记录：若在空仓期间出现过差词，标记 after_bad=True 并记录沉淀天数，验证「差词空仓后再启」是否更准！
+    """
     n = s["n"]
-    k1 = buy_bar + 1
-    k2 = buy_bar + 2
-    if k2 >= n or entry <= 0:
-        return None
-    o1, h1, l1, c1 = float(s["O"][k1]), float(s["H"][k1]), float(s["L"][k1]), float(s["C"][k1])
-    o2, h2, l2, c2 = float(s["O"][k2]), float(s["H"][k2]), float(s["L"][k2]), float(s["C"][k2])
+    O, H, L, C = s["O"], s["H"], s["L"], s["C"]
+    zt = s["zt"]
+    zt_p = s["zt_price"]
+    open_pct = s["open_pct"]
 
-    def _ret(px):
-        return round((px / entry - 1.0) * 100.0 - fee_pct, 2)
+    trades = []
+    pos = False
+    entry = 0.0
+    buy_bar = -1
+    entry_sig_bar = -1
+    entry_after_bad = False
+    entry_cool_days = 0
+    entry_bull20 = True
+    entry_half = 0
 
-    stop_px = round(entry * (1.0 - stop_pct / 100.0), 2)
-    tp35 = round(entry * 1.035, 2)
-    tp50 = round(entry * 1.050, 2)
-    tp60 = round(entry * 1.060, 2)
-    be_px = round(entry * 1.002, 2)
+    last_bad_bar = -999
+    had_bad_since_flat = False
 
-    if l1 <= stop_px:
-        return _ret(min(o1, stop_px))
-    armed_be = (h1 >= tp35) and (c1 >= entry * 1.01)
-    floor2 = be_px if armed_be else stop_px
-    if l2 <= floor2:
-        return _ret(min(o2, floor2))
-    if h2 >= tp60:
-        return _ret(max(o2, tp50 if c2 < tp50 else c2))
-    return _ret(c2)
+    i = 65
+    while i < n - 2:
+        if not pos:
+            if bad_mask[i]:
+                last_bad_bar = i
+                had_bad_since_flat = True
+            if good_mask[i] and (not bad_mask[i]):
+                if bull20_only and (not sh_bull20_arr[i]):
+                    i += 1
+                    continue
+                # 确定真实可成交买入日与价格
+                if bool(zt[i]):
+                    # 涨停日尾盘买不到，看次日开盘
+                    nb = i + 1
+                    if nb >= n - 1:
+                        break
+                    o1, l1, zt1, op1 = float(O[nb]), float(L[nb]), float(zt_p[nb]), float(open_pct[nb])
+                    if o1 <= 0 or (zt1 > 0 and l1 >= zt1 - 1e-4) or op1 > 6.0 or op1 < -4.0:
+                        i += 1
+                        continue
+                    buy_bar = nb
+                    entry = o1
+                else:
+                    c0 = float(C[i])
+                    if c0 <= 0:
+                        i += 1
+                        continue
+                    buy_bar = i
+                    entry = c0
+
+                pos = True
+                entry_sig_bar = i
+                entry_after_bad = bool(had_bad_since_flat and (i - last_bad_bar) >= 2)
+                entry_cool_days = (i - last_bad_bar) if had_bad_since_flat else 0
+                entry_bull20 = bool(sh_bull20_arr[i])
+                entry_half = 0 if i < split_idx else 1
+                i = buy_bar + 1
+                continue
+            i += 1
+        else:
+            # 持仓态：i >= buy_bar + 1（严格满足 A 股 T+1）
+            hold_days = i - buy_bar
+            o_i, h_i, l_i, c_i = float(O[i]), float(H[i]), float(L[i]), float(C[i])
+            exit_px = None
+            exit_reason = ""
+
+            if stop_pct is not None:
+                stop_px = round(entry * (1.0 - stop_pct / 100.0), 2)
+                if l_i <= stop_px:
+                    exit_px = min(o_i, stop_px)
+                    exit_reason = "止损"
+
+            if exit_px is None and bad_mask[i]:
+                exit_px = c_i
+                exit_reason = "差词清仓"
+
+            if exit_px is None and max_hold_days > 0 and hold_days >= max_hold_days:
+                exit_px = c_i
+                exit_reason = f"满{max_hold_days}日清"
+
+            if exit_px is None and i >= n - 2:
+                exit_px = c_i
+                exit_reason = "期末平仓"
+
+            if exit_px is not None:
+                ret = round((exit_px / entry - 1.0) * 100.0 - FEE_PCT, 2)
+                peak_hi = float(np.max(H[buy_bar + 1:i + 1]))
+                max_up = round((peak_hi / entry - 1.0) * 100.0 - FEE_PCT, 2)
+                trades.append({
+                    "ret": ret,
+                    "hold": hold_days,
+                    "max_up": max_up,
+                    "reason": exit_reason,
+                    "after_bad": entry_after_bad,
+                    "cool": entry_cool_days,
+                    "bull20": entry_bull20,
+                    "half": entry_half,
+                })
+                pos = False
+                if bad_mask[i]:
+                    last_bad_bar = i
+                    had_bad_since_flat = True
+                else:
+                    had_bad_since_flat = False
+                i += 1
+                continue
+            i += 1
+
+    return trades
 
 
-def analyze_single_stock_events(q, idx_map, sh_bull20_map, split_date):
-    """对单只股票2年历史逐日扫描，提取全部关键词客观解剖样本（零未来函数）"""
+def analyze_stock_v151(q, idx_map, sh_bull20_map, split_date):
+    """单只股票全量 2 年超短 1~5 日剖析 + 四指标解耦矩阵 + 状态机模拟（修复 chip_lookback=BT_DAYS）"""
     df = v98.fetch_qq_kline(q["symbol"], days=BT_DAYS, qfq=True)
-    if df.empty or len(df) < 90:
-        return []
+    if df.empty or len(df) < 95:
+        return None
     mv = float(q.get("float_mv") or 50.0)
     if mv < 15.0 or mv > 500.0:
-        return []
+        return None
     peer_name, peer_map = v98.get_peer_benchmark(mv, days=BT_DAYS)
+    # 关键修复：chip_lookback=BT_DAYS，彻底解决前半段(旧周期)获利盘默认50导致底信号为0的Bug
     s = v98.compute_v10_series(
         df=df,
         idx_map=idx_map,
@@ -134,21 +220,27 @@ def analyze_single_stock_events(q, idx_map, sh_bull20_map, split_date):
         is_live_intraday=False,
         from_open=240,
         has_real_amount=False,
-        chip_lookback=240,
+        chip_lookback=BT_DAYS,
     )
     n = s["n"]
-    if n < 85:
-        return []
+    if n < 90:
+        return None
 
-    O, H, L, C, V = s["O"], s["H"], s["L"], s["C"], s["V"]
+    O, H, L, C = s["O"], s["H"], s["L"], s["C"]
     dates = s["dates"]
     is_loss = bool(q.get("is_loss", False))
     is_low_val = bool(q.get("is_low_val", False))
     dyn_liq_floor = v98.calc_dynamic_liq_floor(mv)
     dyn_turn_cap = v98.calc_dynamic_turn_cap(mv)
-    mv_t = _mv_tier(mv)
 
-    # 预计算 2~3 图右侧共振次数，避免重复计算
+    sh_bull20_arr = np.array([bool(sh_bull20_map.get(d, True)) for d in dates], dtype=bool)
+    split_idx = 0
+    for idx_d, d in enumerate(dates):
+        if d >= split_date:
+            split_idx = idx_d
+            break
+
+    # 三图字共振序列
     tu_cnt = s["m_tu"].astype(int) + s["zj_tu"].astype(int) + s["rs_tu"].astype(int)
     gong_cnt = s["m_gong"].astype(int) + s["zj_gong"].astype(int) + s["rs_gong"].astype(int)
     tui_cnt = s["m_tui"].astype(int) + s["zj_tui"].astype(int) + s["rs_tui"].astype(int)
@@ -156,148 +248,100 @@ def analyze_single_stock_events(q, idx_map, sh_bull20_map, split_date):
     di_cnt = s["di_res_cnt"]
     qi_cnt = s["qi_res_cnt"]
 
-    events = []
-    for i in range(65, n - 11):
+    # 差词掩码（用于状态机逃顶与空仓过滤）
+    bad_lei = s["r_lei"].astype(bool)
+    bad_luo = (s["m_luo"] | s["zj_luo"] | s["r_luo"]).astype(bool)
+    bad_che = (s["zj_che"] | s["r_che"]).astype(bool)
+    bad_po = (s["m_po"] | s["zj_po"] | s["r_po"]).astype(bool)
+    bad_all = bad_lei | bad_luo | bad_che | bad_po
+    bad_core = bad_lei | bad_luo | bad_po  # 对比：去掉偏敏感的「撤」是否减少卖飞
+
+    # 好词掩码（用于状态机入场）
+    sm_all_good = np.zeros(n, dtype=bool)
+    sm_low_lamp = np.zeros(n, dtype=bool)
+    sm_high_lamp = np.zeros(n, dtype=bool)
+    sm_di_to_qi = np.zeros(n, dtype=bool)
+    sm_dragon_dyn = np.zeros(n, dtype=bool)
+    sm_box_gap = np.zeros(n, dtype=bool)
+
+    short_events = []
+    matrix_events = []
+    risk_events = []
+
+    for i in range(65, n - 6):
         c_i = float(C[i])
         if c_i < 2.2:
             continue
-        d_str = dates[i]
-        is_bull20 = bool(sh_bull20_map.get(d_str, True))
-        if not is_bull20:
-            regime = "破20线弱势"
-        elif bool(s["mkt_diverge"][i]) or bool(s["mkt_freeze"][i]):
-            regime = "20线上分化/冰点"
-        else:
-            regime = "20线上暖盘"
-        half_p = "前半段(旧周期)" if d_str < split_date else "后半段(近周期)"
-
-        # 未来 3 / 5 / 10 日客观走势（用于评判“标得准不准”）
-        hi3 = float(np.max(H[i + 1:i + 4]))
-        lo3 = float(np.min(L[i + 1:i + 4]))
-        hi5 = float(np.max(H[i + 1:i + 6]))
-        lo5 = float(np.min(L[i + 1:i + 6]))
-        hi10 = float(np.max(H[i + 1:i + 11]))
-        lo10 = float(np.min(L[i + 1:i + 11]))
-
-        max_3d = round((hi3 / c_i - 1.0) * 100.0, 2)
-        min_3d = round((lo3 / c_i - 1.0) * 100.0, 2)
-        max_5d = round((hi5 / c_i - 1.0) * 100.0, 2)
-        min_5d = round((lo5 / c_i - 1.0) * 100.0, 2)
-        max_10d = round((hi10 / c_i - 1.0) * 100.0, 2)
-        min_10d = round((lo10 / c_i - 1.0) * 100.0, 2)
-        ret_3d = round((float(C[i + 3]) / c_i - 1.0) * 100.0, 2)
-        ret_5d = round((float(C[i + 5]) / c_i - 1.0) * 100.0, 2)
-        ret_10d = round((float(C[i + 10]) / c_i - 1.0) * 100.0, 2)
-
-        # 关键驱动特征快照
+        is_zt_i = bool(s["zt"][i])
         ln = int(s["lights"][i])
-        vr5_v = round(_sf(s["vr5"][i], 1.0), 2)
-        vr20_v = round(_sf(s["vr20"][i], 1.0), 2)
-        turn_v = round(_sf(s["turn"][i], 0.0), 2)
-        atr_p = round(_sf(s["atr_pct"][i], 3.0), 2)
-        pct_v = round(_sf(s["pct"][i], 0.0), 2)
-        lshd = round(_sf(s["lower_shd"][i], 0.0) * 100.0, 1)
-        ushd = round(_sf(s["upper_shd"][i], 0.0) * 100.0, 1)
-        x_prev_h = 1 if bool(s["cross_prev_h"][i]) else 0
-        scr_v = round(_sf(s["scr"][i], 25.0), 1)
-        bs_v = round(_sf(s["bot_support"][i], 30.0), 1)
-        p250 = round(_sf(s["pos_250"][i], 50.0), 1)
-        aid = round(_sf(s["alpha_id"][i], 0.0), 2)
-        bamp = round(_sf(s["box_amp20"][i], 20.0), 1)
+        lband = _light_band(ln)
+        bull20_i = bool(sh_bull20_arr[i])
+        half_i = 0 if i < split_idx else 1
         est_amt = _sf(s["est_amt"][i], 0.0)
-        prev_di_1to5 = 1 if int(np.max(di_cnt[max(0, i - 5):i])) >= 2 else 0
-        prev_di_any = 1 if int(np.max(di_cnt[max(0, i - 5):i])) >= 1 else 0
+        pct_v = _sf(s["pct"][i], 0.0)
+        vr5_v = _sf(s["vr5"][i], 1.0)
+        ushd = _sf(s["upper_shd"][i], 0.0) * 100.0
+        p250 = _sf(s["pos_250"][i], 50.0)
 
-        # 阶段二衔接：买法D绿盘低吸 + 卖法8（固定-3.5% vs 动态ATR止损）
-        dip_bar, dip_px = v13.resolve_entry_price("E4_DIP_BUY", s, i, is_zt_sig=bool(s["zt"][i]))
-        dyn_stop_pct = min(max(1.2 * atr_p, 2.8), 4.5)
-        r_fix35 = _sim_sell8_custom(dip_px, s, dip_bar, stop_pct=3.5) if (dip_bar is not None) else None
-        r_dyn_atr = _sim_sell8_custom(dip_px, s, dip_bar, stop_pct=dyn_stop_pct) if (dip_bar is not None) else None
+        # 真实可成交基准（非涨停按尾盘 C[i] 买，次日起为 T+1..T+5；涨停按次日非一字开盘 O[i+1] 买，次日起为 T+1..T+5）
+        if is_zt_i:
+            b_bar = i + 1
+            if b_bar + 5 >= n:
+                continue
+            o1, l1, zt1, op1 = float(O[b_bar]), float(L[b_bar]), float(s["zt_price"][b_bar]), float(s["open_pct"][b_bar])
+            can_buy = (o1 > 0) and (not (zt1 > 0 and l1 >= zt1 - 1e-4)) and (-4.0 <= op1 <= 6.0)
+            entry_px = o1 if can_buy else 0.0
+        else:
+            b_bar = i
+            can_buy = True
+            entry_px = c_i
 
-        def _emit(kw_key, res_n):
-            events.append({
-                "kw": kw_key,
-                "res": int(res_n),
-                "ln": ln,
-                "reg": regime,
-                "half": half_p,
-                "mv_t": mv_t,
-                "max3": max_3d, "min3": min_3d, "ret3": ret_3d,
-                "max5": max_5d, "min5": min_5d, "ret5": ret_5d,
-                "max10": max_10d, "min10": min_10d, "ret10": ret_10d,
-                "vr5": vr5_v, "vr20": vr20_v, "turn": turn_v, "atr": atr_p,
-                "pct": pct_v, "lshd": lshd, "ushd": ushd, "xph": x_prev_h,
-                "scr": scr_v, "bs": bs_v, "p250": p250, "aid": aid, "bamp": bamp,
-                "pdi": prev_di_1to5,
-                "r_fix": r_fix35, "r_dyn": r_dyn_atr,
-            })
+        # 计算 T+1 / T+2 / T+3 / T+4 / T+5 逐日扣费收益与摸高/深坑
+        if can_buy and entry_px > 0 and (b_bar + 5 < n):
+            d_rets = [round((float(C[b_bar + d]) / entry_px - 1.0) * 100.0 - FEE_PCT, 2) for d in range(1, 6)]
+            hi3 = float(np.max(H[b_bar + 1:b_bar + 4]))
+            hi5 = float(np.max(H[b_bar + 1:b_bar + 6]))
+            lo3 = float(np.min(L[b_bar + 1:b_bar + 4]))
+            lo5 = float(np.min(L[b_bar + 1:b_bar + 6]))
+            max3 = round((hi3 / entry_px - 1.0) * 100.0 - FEE_PCT, 2)
+            max5 = round((hi5 / entry_px - 1.0) * 100.0 - FEE_PCT, 2)
+            min3 = round((lo3 / entry_px - 1.0) * 100.0, 2)
+            min5 = round((lo5 / entry_px - 1.0) * 100.0, 2)
+        else:
+            d_rets = None
 
-        # 1) 底类关键词（全量原版 / 2~3图共振 / 动态校准：止跌实体+地量）
-        dc_i = int(di_cnt[i])
-        if dc_i >= 1:
-            _emit("DI_ALL", dc_i)
-            if dc_i >= 2:
-                _emit("DI_RES23", dc_i)
-            # 动态校准底：2~3图共振 + 止跌实体(收阳或下影>=35%收在上半部) + 地量(vr20<=0.88) + 流动性过动态线
-            stop_bar_ok = (c_i >= float(O[i])) or (lshd >= 35.0 and _sf(s["hold_rate"][i]) >= 0.50)
-            if dc_i >= 2 and stop_bar_ok and vr20_v <= 0.88 and est_amt >= dyn_liq_floor * 0.7:
-                _emit("DI_DYN", dc_i)
+        qi_i = int(qi_cnt[i])
+        tu_i = int(tu_cnt[i])
+        go_i = int(gong_cnt[i])
+        tu2_i = int(tui_cnt[i])
+        xi_i = int(xi_cnt[i])
+        prev_di2 = int(np.max(di_cnt[max(0, i - 5):i])) >= 2
 
-        # 2) 启/底启类关键词（全量原版 / 2~3图共振 / 动态ATR+越昨高 / 底→启接力）
-        qc_i = int(qi_cnt[i])
-        if qc_i >= 1:
-            _emit("QI_ALL", qc_i)
-            if qc_i >= 2:
-                _emit("QI_RES23", qc_i)
-            # 动态校准启：ATR自适应涨幅 + 越昨日高点 + 量比>=1.25 + 2~3图共振 + 动态流动性
-            dyn_pct_gate = max(1.8, 0.75 * atr_p)
-            if qc_i >= 2 and pct_v >= dyn_pct_gate and x_prev_h == 1 and vr5_v >= 1.25 and est_amt >= dyn_liq_floor:
-                _emit("QI_DYN", qc_i)
-            # 利君式「底→启接力」：前1~5日有2~3图底 + 今日2~3图启
-            if qc_i >= 2 and prev_di_1to5 == 1 and est_amt >= dyn_liq_floor:
-                _emit("DI_TO_QI", qc_i)
+        max_good_res = max(qi_i, tu_i, go_i, tu2_i, xi_i)
 
-        # 3) 右侧四剑客共振（突 / 攻 / 推 / 吸）
-        tc_i, gc_i, tuc_i, xc_i = int(tu_cnt[i]), int(gong_cnt[i]), int(tui_cnt[i]), int(xi_cnt[i])
-        any_attack_res = False
-        if tc_i >= 1:
-            if tc_i >= 2:
-                any_attack_res = True
-            _emit("TU_RES", tc_i)
-        if gc_i >= 1:
-            if gc_i >= 2:
-                any_attack_res = True
-            _emit("GONG_RES", gc_i)
-        if tuc_i >= 1:
-            if tuc_i >= 2:
-                any_attack_res = True
-            _emit("TUI_RES", tuc_i)
-        if xc_i >= 1:
-            if xc_i >= 2:
-                any_attack_res = True
-            _emit("XI_RES", xc_i)
+        # 构建状态机好词掩码（仅需动态流动性过线）
+        if max_good_res >= 2 and est_amt >= dyn_liq_floor:
+            sm_all_good[i] = True
+            if ln <= 4:
+                sm_low_lamp[i] = True
+            else:
+                sm_high_lamp[i] = True
+        if qi_i >= 2 and prev_di2 and est_amt >= dyn_liq_floor:
+            sm_di_to_qi[i] = True
 
-        # 4) 低位强板（静态旧门槛 1亿+13.5%换手 vs 动态门槛 5000w~1.5亿 + 市值分层换手20/17/14%）
-        if bool(s["zt"][i]) and ln >= 5 and _sf(s["gain60"][i], 99.0) < 35.0 and int(s["zt_cnt5"][i]) <= 2:
+        # 动态低位强板
+        dragon_hit = False
+        if is_zt_i and ln >= 5 and _sf(s["gain60"][i], 99.0) < 35.0 and int(s["zt_cnt5"][i]) <= 2:
             r_drg = v98.eval_engine_dragon(s, i, is_loss=is_loss, is_low_val=is_low_val, mv=mv)
-            if r_drg.get("passed"):
-                hc_d = int(r_drg.get("hit_cnt") or 2)
-                if est_amt >= dyn_liq_floor and _sf(s["real_turn"][i]) <= dyn_turn_cap:
-                    _emit("DRAGON_DYN", hc_d)
-                if est_amt >= 100000000.0 and 2.5 <= _sf(s["real_turn"][i]) <= 13.5 and (not is_loss):
-                    _emit("DRAGON_STATIC", hc_d)
+            if r_drg.get("passed") and est_amt >= dyn_liq_floor and _sf(s["real_turn"][i]) <= dyn_turn_cap:
+                dragon_hit = True
+                sm_dragon_dyn[i] = True
 
-        # 5) 经典骨架：箱体倍阳（静态≤14.5% vs 动态120日箱幅35%分位）+ 突破缺口 + 王炸叠加
-        r_box = v13.eval_box_break(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
-        box_static_hit = bool(r_box.get("passed"))
-        if box_static_hit:
-            _emit("BOX_STATIC", 2)
-
-        # 动态箱体倍阳：用该股自身 120日箱幅35%分位上限(<=16.5%) + 动态流动性门槛
+        # 动态箱体倍阳 & 突破缺口
+        box_dyn_hit = False
         q35_val = _sf(s["box_amp20_q35"][i], 14.5)
         dyn_amp_cap = min(max(q35_val, 11.0), 16.5)
-        box_dyn_hit = False
-        if (not v98._has_common_fatal_risk(s, i)) and (not s["zt"][i]) and (not s["big_press"][i]) and (not s["sys_crash"][i]):
+        if (not v98._has_common_fatal_risk(s, i)) and (not is_zt_i) and (not s["big_press"][i]) and (not s["sys_crash"][i]):
             if est_amt >= dyn_liq_floor and _sf(s["gain60"][i], 99.0) < 35.0 and p250 <= 65.0 and c_i >= _sf(s["ma60"][i], c_i):
                 prev_h20 = float(np.max(H[i - 20:i]))
                 prev_l20 = float(np.min(L[i - 20:i]))
@@ -306,215 +350,256 @@ def analyze_single_stock_events(q, idx_map, sh_bull20_map, split_date):
                     if ba20 <= dyn_amp_cap and _sf(s["ma_glue"][i - 1], 20.0) <= 9.0:
                         if c_i > prev_h20 * 1.002 and c_i > float(O[i]) and bool(s["vwap_hold"][i]) and (3.2 <= pct_v <= 8.2) and (1.55 <= vr5_v <= 4.5) and ushd < 30.0:
                             box_dyn_hit = True
-                            _emit("BOX_DYN", 2)
 
         r_gap = v13.eval_gap_break(s, i, mv=mv, is_loss=is_loss, is_low_val=is_low_val)
         gap_hit = bool(r_gap.get("passed"))
-        if gap_hit:
-            _emit("GAP_BREAK", 2)
+        if box_dyn_hit or gap_hit:
+            sm_box_gap[i] = True
 
-        # 👑 优中取优王炸叠加：箱体倍阳/突破缺口 + (任一进攻词2~3图共振 或 5~6灯且老式启共振)
-        if (box_static_hit or box_dyn_hit or gap_hit) and (any_attack_res or (qc_i >= 2 and ln >= 5)):
-            _emit("COMBO_KING", 3)
+        # 记录超短 1~5 日解剖样本
+        if d_rets is not None:
+            def _add_short(k_name):
+                short_events.append((k_name, bull20_i, half_i, d_rets[0], d_rets[1], d_rets[2], d_rets[3], d_rets[4], max3, max5, min3, min5))
 
-        # 6) 逃顶 / 风控排雷关键词（反向验真：出了之后是不是真的跌了？）
-        if bool(s["m_luo"][i]) or bool(s["zj_luo"][i]) or bool(s["r_luo"][i]):
-            _emit("LUO_TOP", int(s["m_luo"][i]) + int(s["zj_luo"][i]) + int(s["r_luo"][i]))
-        if bool(s["m_po"][i]) or bool(s["zj_po"][i]) or bool(s["r_po"][i]):
-            _emit("PO_BRK", int(s["m_po"][i]) + int(s["zj_po"][i]) + int(s["r_po"][i]))
-        if bool(s["zj_che"][i]) or bool(s["r_che"][i]):
-            _emit("CHE_EXIT", int(s["zj_che"][i]) + int(s["r_che"][i]))
-        if bool(s["r_lei"][i]):
-            _emit("LEI_MINE", 1)
+            if qi_i >= 2 and est_amt >= dyn_liq_floor:
+                _add_short("QI_RES23")
+            if qi_i >= 2 and prev_di2 and est_amt >= dyn_liq_floor:
+                _add_short("DI_TO_QI")
+            if tu_i >= 2:
+                _add_short("TU_RES23")
+            if go_i >= 2:
+                _add_short("GONG_RES23")
+            if tu2_i >= 2:
+                _add_short("TUI_RES23")
+            if xi_i >= 2:
+                _add_short("XI_RES23")
+            if max_good_res >= 2 and est_amt >= dyn_liq_floor:
+                _add_short("LOW_LAMP_RES23" if ln <= 4 else "HIGH_LAMP_RES23")
+            if dragon_hit:
+                _add_short("DRAGON_DYN")
+            if box_dyn_hit:
+                _add_short("BOX_DYN")
+            if gap_hit:
+                _add_short("GAP_BREAK")
+            if (box_dyn_hit or gap_hit) and max_good_res >= 2:
+                _add_short("COMBO_KING")
 
-    return events
+            # 四指标解耦矩阵样本（1/2/3图字共振 × 0~3/4/5~6灯）
+            for m_kw, m_cnt in [("启", qi_i), ("突", tu_i), ("攻", go_i), ("推", tu2_i), ("吸", xi_i)]:
+                if m_cnt >= 1:
+                    matrix_events.append((m_kw, m_cnt, lband, bull20_i, d_rets[0], d_rets[1], d_rets[2], d_rets[4], max3, max5, min3))
+
+        # 差词 1~3 日超短逃顶精准度检验
+        if i + 3 < n:
+            hi3_r = float(np.max(H[i + 1:i + 4]))
+            lo3_r = float(np.min(L[i + 1:i + 4]))
+            c1_r = round((float(C[i + 1]) / c_i - 1.0) * 100.0, 2)
+            c3_r = round((float(C[i + 3]) / c_i - 1.0) * 100.0, 2)
+            mx3_r = round((hi3_r / c_i - 1.0) * 100.0, 2)
+            mn3_r = round((lo3_r / c_i - 1.0) * 100.0, 2)
+            for rk, rflag in [("LEI_MINE", bad_lei[i]), ("LUO_TOP", bad_luo[i]), ("CHE_EXIT", bad_che[i]), ("PO_BRK", bad_po[i])]:
+                if bool(rflag):
+                    risk_events.append((rk, c1_r, c3_r, mx3_r, mn3_r))
+
+    # 运行 6 套入场 × 4 套出场状态机模拟（全量 + 仅20线上暖盘）
+    sm_masks = {
+        "SM_ALL_GOOD": sm_all_good,
+        "SM_LOW_LAMP": sm_low_lamp,
+        "SM_HIGH_LAMP": sm_high_lamp,
+        "SM_DI_TO_QI": sm_di_to_qi,
+        "SM_DRAGON_DYN": sm_dragon_dyn,
+        "SM_BOX_GAP": sm_box_gap,
+    }
+    sm_results = {}
+    for sk, mask in sm_masks.items():
+        # A: 纯状态机(见差词才走, 不设天数上限)
+        t_pure = _sim_state_machine_on_stock(s, mask, bad_all, sh_bull20_arr, split_idx, max_hold_days=0, stop_pct=None)
+        # B: 超短状态机(见差词走, 最多5天封顶)
+        t_5d = _sim_state_machine_on_stock(s, mask, bad_all, sh_bull20_arr, split_idx, max_hold_days=5, stop_pct=None)
+        # C: 超短状态机 + -3.5%紧止损双保险
+        t_5d_stop = _sim_state_machine_on_stock(s, mask, bad_all, sh_bull20_arr, split_idx, max_hold_days=5, stop_pct=3.5)
+        # D: 核心差词(仅雷/落/破，去掉偏敏感的撤) + 5天封顶
+        t_5d_core = _sim_state_machine_on_stock(s, mask, bad_core, sh_bull20_arr, split_idx, max_hold_days=5, stop_pct=None)
+        sm_results[sk] = {"pure": t_pure, "d5": t_5d, "d5_stop": t_5d_stop, "d5_core": t_5d_core}
+
+    return {"short": short_events, "matrix": matrix_events, "risk": risk_events, "sm": sm_results}
 
 
-def calc_bottom_stats(ev_list):
-    cnt = len(ev_list)
+def _calc_daily_15(rows):
+    """统计 T+1 ~ T+5 逐日扣费均益、胜率、3日/5日摸高与最佳落袋天"""
+    cnt = len(rows)
     if cnt == 0:
-        return {"cnt": 0, "true_bot": 0.0, "bounce5": 0.0, "crash6": 0.0, "avg_max10": 0.0, "avg_min10": 0.0, "avg_ret10": 0.0}
-    max10 = np.array([e["max10"] for e in ev_list], dtype=float)
-    min10 = np.array([e["min10"] for e in ev_list], dtype=float)
-    ret10 = np.array([e["ret10"] for e in ev_list], dtype=float)
+        return {
+            "cnt": 0, "d1": 0.0, "w1": 0.0, "d2": 0.0, "w2": 0.0,
+            "d3": 0.0, "w3": 0.0, "d4": 0.0, "w4": 0.0, "d5": 0.0, "w5": 0.0,
+            "pop3": 0.0, "pop5": 0.0, "pit3": 0.0, "avg_max5": 0.0, "best_day": "-",
+        }
+    arr = np.array([[r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]] for r in rows], dtype=float)
+    avgs = [round(float(np.mean(arr[:, k])), 2) for k in range(5)]
+    wins = [round(float(np.mean(arr[:, k] > 0.0)) * 100.0, 1) for k in range(5)]
+    best_idx = int(np.argmax(avgs))
     return {
         "cnt": cnt,
-        "true_bot": round(float(np.mean(min10 > -3.5)) * 100.0, 1),
-        "bounce5": round(float(np.mean(max10 >= 5.0)) * 100.0, 1),
-        "crash6": round(float(np.mean(min10 <= -6.0)) * 100.0, 1),
-        "avg_max10": round(float(np.mean(max10)), 2),
-        "avg_min10": round(float(np.mean(min10)), 2),
-        "avg_ret10": round(float(np.mean(ret10)), 2),
+        "d1": avgs[0], "w1": wins[0],
+        "d2": avgs[1], "w2": wins[1],
+        "d3": avgs[2], "w3": wins[2],
+        "d4": avgs[3], "w4": wins[3],
+        "d5": avgs[4], "w5": wins[4],
+        "pop3": round(float(np.mean(arr[:, 5] >= 3.0)) * 100.0, 1),
+        "pop5": round(float(np.mean(arr[:, 6] >= 5.0)) * 100.0, 1),
+        "pit3": round(float(np.mean(arr[:, 7] <= -3.5)) * 100.0, 1),
+        "avg_max5": round(float(np.mean(arr[:, 6])), 2),
+        "best_day": f"T+{best_idx + 1} ({avgs[best_idx]:+.2f}%)",
     }
 
 
-def calc_launch_stats(ev_list):
-    cnt = len(ev_list)
+def _calc_sm_stats(trades):
+    cnt = len(trades)
     if cnt == 0:
-        return {"cnt": 0, "launch5": 0.0, "wave10": 0.0, "trap4": 0.0, "avg_max5": 0.0, "avg_ret5": 0.0, "avg_ret10": 0.0}
-    max5 = np.array([e["max5"] for e in ev_list], dtype=float)
-    min5 = np.array([e["min5"] for e in ev_list], dtype=float)
-    max10 = np.array([e["max10"] for e in ev_list], dtype=float)
-    ret5 = np.array([e["ret5"] for e in ev_list], dtype=float)
-    ret10 = np.array([e["ret10"] for e in ev_list], dtype=float)
+        return {"cnt": 0, "win": 0.0, "avg": 0.0, "pl": 0.0, "avg_hold": 0.0, "pop5": 0.0, "bad_exit_pct": 0.0}
+    rets = np.array([t["ret"] for t in trades], dtype=float)
+    holds = np.array([t["hold"] for t in trades], dtype=float)
+    maxups = np.array([t["max_up"] for t in trades], dtype=float)
+    wins = rets[rets > 0]
+    losses = rets[rets <= 0]
+    aw = float(np.mean(wins)) if len(wins) else 0.0
+    al = float(np.mean(np.abs(losses))) if len(losses) else 0.0
+    pl = round(aw / al, 2) if al > 1e-6 else (9.99 if aw > 0 else 0.0)
+    bad_ex = sum(1 for t in trades if t["reason"] == "差词清仓")
     return {
         "cnt": cnt,
-        "launch5": round(float(np.mean(max5 >= 5.0)) * 100.0, 1),
-        "wave10": round(float(np.mean(max10 >= 10.0)) * 100.0, 1),
-        "trap4": round(float(np.mean(min5 <= -4.0)) * 100.0, 1),
-        "avg_max5": round(float(np.mean(max5)), 2),
-        "avg_ret5": round(float(np.mean(ret5)), 2),
-        "avg_ret10": round(float(np.mean(ret10)), 2),
+        "win": round(float(np.mean(rets > 0)) * 100.0, 1),
+        "avg": round(float(np.mean(rets)), 2),
+        "pl": pl,
+        "avg_hold": round(float(np.mean(holds)), 1),
+        "pop5": round(float(np.mean(maxups >= 5.0)) * 100.0, 1),
+        "bad_exit_pct": round(bad_ex / cnt * 100.0, 1),
     }
 
 
-def calc_risk_stats(ev_list):
-    cnt = len(ev_list)
-    if cnt == 0:
-        return {"cnt": 0, "esc_acc": 0.0, "save6": 0.0, "sell_fly": 0.0, "avg_min5": 0.0, "avg_ret5": 0.0}
-    max5 = np.array([e["max5"] for e in ev_list], dtype=float)
-    min5 = np.array([e["min5"] for e in ev_list], dtype=float)
-    ret5 = np.array([e["ret5"] for e in ev_list], dtype=float)
-    return {
-        "cnt": cnt,
-        "esc_acc": round(float(np.mean((min5 <= -3.0) | (ret5 < 0.0))) * 100.0, 1),
-        "save6": round(float(np.mean(min5 <= -6.0)) * 100.0, 1),
-        "sell_fly": round(float(np.mean((max5 >= 5.0) & (ret5 >= 3.0))) * 100.0, 1),
-        "avg_min5": round(float(np.mean(min5)), 2),
-        "avg_ret5": round(float(np.mean(ret5)), 2),
-    }
+def build_report_v151(all_short, all_matrix, all_risk, sm_agg, stock_cnt, date_min, date_max, split_date, elapsed_s):
+    # 维度一：1~5 日逐日盈利曲线（全天候 vs 仅20线上暖盘）
+    by_s = {}
+    for r in all_short:
+        by_s.setdefault(r[0], []).append(r)
 
-
-def calc_driver_anatomy(ev_list, is_true_fn):
-    """解剖真信号 vs 假信号在全部核心驱动因子上的均值差异"""
-    t_grp = [e for e in ev_list if is_true_fn(e)]
-    f_grp = [e for e in ev_list if not is_true_fn(e)]
-    fields = [
-        ("res", "共振图数(1~3)"),
-        ("ln", "六灯亮灯数"),
-        ("vr5", "5日量比(vr5)"),
-        ("vr20", "20日量比(vr20)"),
-        ("turn", "换手率(%)"),
-        ("atr", "14日波动ATR(%)"),
-        ("pct", "当日涨幅(%)"),
-        ("lshd", "下影线占比(%)"),
-        ("ushd", "上影线占比(%)"),
-        ("xph", "越过昨日高点率(%)"),
-        ("scr", "筹峰集中度(越小越锁)"),
-        ("bs", "脚下底峰承接(%)"),
-        ("p250", "250日年内分位(%)"),
-        ("aid", "独立超额alpha(%)"),
-        ("bamp", "20日箱体振幅(%)"),
-        ("pdi", "前1~5日有2+图底(%)"),
-    ]
-    rows = []
-    for k, cname in fields:
-        scale = 100.0 if k in ("xph", "pdi") else 1.0
-        tv = round(float(np.mean([e[k] for e in t_grp])) * scale, 2) if t_grp else 0.0
-        fv = round(float(np.mean([e[k] for e in f_grp])) * scale, 2) if f_grp else 0.0
-        diff = round(tv - fv, 2)
-        rows.append({"key": k, "name": cname, "true_avg": tv, "false_avg": fv, "diff": diff})
-    return {"true_cnt": len(t_grp), "false_cnt": len(f_grp), "rows": rows}
-
-
-def calc_stop_ab(ev_list):
-    """对比买法D绿盘低吸后：固定-3.5%止损 vs 动态ATR止损的扣费实战收益"""
-    fix_rets = [e["r_fix"] for e in ev_list if e.get("r_fix") is not None]
-    dyn_rets = [e["r_dyn"] for e in ev_list if e.get("r_dyn") is not None]
-    return v13.calc_ret_metrics(fix_rets), v13.calc_ret_metrics(dyn_rets)
-
-
-def build_report_data(all_events, stock_cnt, date_min, date_max, split_date, elapsed_s):
-    by_kw = {}
-    for e in all_events:
-        by_kw.setdefault(e["kw"], []).append(e)
-
-    # 维度一：三类总检表
-    bot_table = [{"kw": k, "name": KW_CN[k], **calc_bottom_stats(by_kw.get(k, []))} for k in KW_ORDER_BOTTOM]
-    launch_table = [{"kw": k, "name": KW_CN[k], **calc_launch_stats(by_kw.get(k, []))} for k in KW_ORDER_LAUNCH]
-    risk_table = [{"kw": k, "name": KW_CN[k], **calc_risk_stats(by_kw.get(k, []))} for k in KW_ORDER_RISK]
-
-    # 维度二：共振图数(1/2/3图) × 亮灯数(0-3/4/5/6灯) 交叉拆解
-    res_light_rows = []
-    for k, mode in [("DI_ALL", "bot"), ("QI_ALL", "launch"), ("TU_RES", "launch"), ("GONG_RES", "launch"), ("TUI_RES", "launch"), ("XI_RES", "launch")]:
-        evs = by_kw.get(k, [])
-        res_slices = {}
-        for r_n in (1, 2, 3):
-            sub = [e for e in evs if e["res"] == r_n]
-            res_slices[f"{r_n}图"] = calc_bottom_stats(sub) if mode == "bot" else calc_launch_stats(sub)
-        light_slices = {}
-        for lb in ("0~3灯", "4灯", "5灯", "6灯"):
-            sub = [e for e in evs if _light_bucket(e["ln"]) == lb]
-            light_slices[lb] = calc_bottom_stats(sub) if mode == "bot" else calc_launch_stats(sub)
-        res_light_rows.append({"kw": k, "name": KW_CN[k], "mode": mode, "res_slices": res_slices, "light_slices": light_slices})
-
-    # 维度三：真底 vs 假底 & 真启 vs 假启 & 真突攻 vs 假突攻 驱动因子解剖
-    anatomy_di = calc_driver_anatomy(by_kw.get("DI_ALL", []), lambda e: (e["min10"] > -3.5) and (e["max10"] >= 5.0))
-    anatomy_qi = calc_driver_anatomy(by_kw.get("QI_ALL", []), lambda e: (e["max5"] >= 5.0) and (e["min5"] > -4.0))
-    attack_all = by_kw.get("TU_RES", []) + by_kw.get("GONG_RES", []) + by_kw.get("TUI_RES", []) + by_kw.get("XI_RES", [])
-    anatomy_atk = calc_driver_anatomy([e for e in attack_all if e["res"] >= 2], lambda e: (e["max5"] >= 5.0) and (e["min5"] > -4.0))
-
-    # 维度四：静态门槛 vs 动态门槛 A/B 对照
-    ab_pairs = [
-        ("🟡 底：全量原版 vs 动态止跌+地量校准", "bot", calc_bottom_stats(by_kw.get("DI_ALL", [])), calc_bottom_stats(by_kw.get("DI_DYN", []))),
-        ("🟣 启：全量原版 vs ATR动态涨幅+越昨高", "launch", calc_launch_stats(by_kw.get("QI_ALL", [])), calc_launch_stats(by_kw.get("QI_DYN", []))),
-        ("🔥 启：单发原版 vs 利君式「底→启接力」", "launch", calc_launch_stats(by_kw.get("QI_ALL", [])), calc_launch_stats(by_kw.get("DI_TO_QI", []))),
-        ("🚀 低位强板：静态13.5%换手 vs 动态市值换手/流动", "launch", calc_launch_stats(by_kw.get("DRAGON_STATIC", [])), calc_launch_stats(by_kw.get("DRAGON_DYN", []))),
-        ("📦 箱体倍阳：静态≤14.5% vs 动态120日35%分位", "launch", calc_launch_stats(by_kw.get("BOX_STATIC", [])), calc_launch_stats(by_kw.get("BOX_DYN", []))),
-        ("👑 纯箱体倍阳 vs 优中取优「骨架×共振王炸」", "launch", calc_launch_stats(by_kw.get("BOX_STATIC", [])), calc_launch_stats(by_kw.get("COMBO_KING", []))),
+    daily_all = [{"kw": k, "name": SHORT_KW_CN[k], **_calc_daily_15(by_s.get(k, []))} for k in SHORT_KW_ORDER]
+    daily_bull = [{"kw": k, "name": SHORT_KW_CN[k], **_calc_daily_15([r for r in by_s.get(k, []) if r[1]])} for k in SHORT_KW_ORDER]
+    daily_half = [
+        {
+            "kw": k, "name": SHORT_KW_CN[k],
+            "h1": _calc_daily_15([r for r in by_s.get(k, []) if r[2] == 0 and r[1]]),
+            "h2": _calc_daily_15([r for r in by_s.get(k, []) if r[2] == 1 and r[1]]),
+        }
+        for k in SHORT_KW_ORDER
     ]
 
-    # 维度五：时间段（前后半段）× 大盘环境（20线上暖盘/分化/破20线）× 市值段切片
-    env_rows = []
-    for k, mode in [("DI_RES23", "bot"), ("DI_TO_QI", "launch"), ("QI_DYN", "launch"), ("TU_RES", "launch"), ("GONG_RES", "launch"), ("DRAGON_DYN", "launch"), ("BOX_DYN", "launch"), ("GAP_BREAK", "launch"), ("COMBO_KING", "launch")]:
-        evs = by_kw.get(k, [])
-        if k in ("TU_RES", "GONG_RES"):
-            evs = [e for e in evs if e["res"] >= 2]
-        fn = calc_bottom_stats if mode == "bot" else calc_launch_stats
-        reg_map = {r: fn([e for e in evs if e["reg"] == r]) for r in ("20线上暖盘", "20线上分化/冰点", "破20线弱势")}
-        half_map = {h: fn([e for e in evs if e["half"] == h]) for h in ("前半段(旧周期)", "后半段(近周期)")}
-        mv_map = {m: fn([e for e in evs if e["mv_t"] == m]) for m in ("15~50亿(小盘)", "50~150亿(中盘)", "150~500亿(中大盘)")}
-        env_rows.append({"kw": k, "name": KW_CN[k], "mode": mode, "reg": reg_map, "half": half_map, "mv": mv_map})
+    # 维度二：状态机实战对照（纯差词走 vs 5天封顶 vs 5天+紧止损 vs 去撤核词；全天候 vs 20线上）
+    sm_rows_all = []
+    sm_rows_bull = []
+    reentry_ab = []
+    for sk, sname in SM_STRATS:
+        d = sm_agg[sk]
+        sm_rows_all.append({
+            "key": sk, "name": sname,
+            "pure": _calc_sm_stats(d["pure"]),
+            "d5": _calc_sm_stats(d["d5"]),
+            "d5_stop": _calc_sm_stats(d["d5_stop"]),
+            "d5_core": _calc_sm_stats(d["d5_core"]),
+        })
+        sm_rows_bull.append({
+            "key": sk, "name": sname,
+            "pure": _calc_sm_stats([t for t in d["pure"] if t["bull20"]]),
+            "d5": _calc_sm_stats([t for t in d["d5"] if t["bull20"]]),
+            "d5_stop": _calc_sm_stats([t for t in d["d5_stop"] if t["bull20"]]),
+            "d5_core": _calc_sm_stats([t for t in d["d5_core"] if t["bull20"]]),
+            "h1": _calc_sm_stats([t for t in d["d5_stop"] if t["bull20"] and t["half"] == 0]),
+            "h2": _calc_sm_stats([t for t in d["d5_stop"] if t["bull20"] and t["half"] == 1]),
+        })
+        # 专门验证：经历「差词空仓冷却≥2天后再出好词」vs「未经过差词空仓直接买」
+        b_trades = [t for t in d["d5_stop"] if t["bull20"]]
+        reentry_ab.append({
+            "key": sk, "name": sname,
+            "after_bad": _calc_sm_stats([t for t in b_trades if t["after_bad"]]),
+            "normal": _calc_sm_stats([t for t in b_trades if not t["after_bad"]]),
+        })
 
-    # 维度六：阶段二交易衔接 — 固定-3.5%止损 vs 动态ATR止损（仅统计20线上暖盘 + 买法D绿盘低吸）
-    stop_ab_rows = []
-    for k in ("DI_TO_QI", "QI_DYN", "TU_RES", "GONG_RES", "DRAGON_DYN", "BOX_STATIC", "BOX_DYN", "GAP_BREAK", "COMBO_KING"):
-        evs = [e for e in by_kw.get(k, []) if e["reg"] == "20线上暖盘"]
-        if k in ("TU_RES", "GONG_RES"):
-            evs = [e for e in evs if e["res"] >= 2]
-        m_fix, m_dyn = calc_stop_ab(evs)
-        stop_ab_rows.append({"kw": k, "name": KW_CN[k], "fix": m_fix, "dyn": m_dyn})
+    # 维度三：四指标解耦共振矩阵（图1/2/4字共振数 × 图3六灯分层，仅20线上暖盘）
+    matrix_rows = []
+    for kw_cn in ("启", "突", "攻", "推", "吸"):
+        sub_kw = [m for m in all_matrix if m[0] == kw_cn and m[3]]
+        cells = {}
+        for r_lbl, r_cond in [("单图(1图)", lambda c: c == 1), ("2~3图共振", lambda c: c >= 2)]:
+            for l_lbl in ("0~3灯(低灯拐点)", "4灯(半亮蓄势)", "5~6灯(高灯多头)"):
+                grp = [m for m in sub_kw if r_cond(m[1]) and m[2] == l_lbl]
+                ckey = f"{r_lbl}|{l_lbl}"
+                if grp:
+                    arr = np.array([[x[4], x[5], x[6], x[7], x[8], x[9], x[10]] for x in grp], dtype=float)
+                    cells[ckey] = {
+                        "cnt": len(grp),
+                        "d1": round(float(np.mean(arr[:, 0])), 2),
+                        "d2": round(float(np.mean(arr[:, 1])), 2),
+                        "d3": round(float(np.mean(arr[:, 2])), 2),
+                        "d5": round(float(np.mean(arr[:, 3])), 2),
+                        "pop3": round(float(np.mean(arr[:, 4] >= 3.0)) * 100.0, 1),
+                        "pit3": round(float(np.mean(arr[:, 6] <= -3.5)) * 100.0, 1),
+                    }
+                else:
+                    cells[ckey] = {"cnt": 0, "d1": 0.0, "d2": 0.0, "d3": 0.0, "d5": 0.0, "pop3": 0.0, "pit3": 0.0}
+        matrix_rows.append({"kw": kw_cn, "cells": cells})
+
+    # 维度四：差词 1~3 日超短逃顶精准度
+    by_r = {}
+    for x in all_risk:
+        by_r.setdefault(x[0], []).append(x)
+    risk_rows = []
+    for rk in RISK_KW_ORDER:
+        grp = by_r.get(rk, [])
+        if grp:
+            arr = np.array([[x[1], x[2], x[3], x[4]] for x in grp], dtype=float)
+            risk_rows.append({
+                "kw": rk, "name": RISK_KW_CN[rk], "cnt": len(grp),
+                "dn1_rate": round(float(np.mean(arr[:, 0] < 0.0)) * 100.0, 1),
+                "esc3_rate": round(float(np.mean((arr[:, 3] <= -2.5) | (arr[:, 1] < 0.0))) * 100.0, 1),
+                "save4_rate": round(float(np.mean(arr[:, 3] <= -4.0)) * 100.0, 1),
+                "fly3_rate": round(float(np.mean((arr[:, 2] >= 4.0) & (arr[:, 1] >= 2.0))) * 100.0, 1),
+                "avg_c1": round(float(np.mean(arr[:, 0])), 2),
+                "avg_c3": round(float(np.mean(arr[:, 1])), 2),
+            })
+        else:
+            risk_rows.append({"kw": rk, "name": RISK_KW_CN[rk], "cnt": 0, "dn1_rate": 0.0, "esc3_rate": 0.0, "save4_rate": 0.0, "fly3_rate": 0.0, "avg_c1": 0.0, "avg_c3": 0.0})
 
     return {
         "meta": {
             "update_time": v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
             "stock_cnt": stock_cnt,
-            "total_events": len(all_events),
+            "short_events": len(all_short),
+            "risk_events": len(all_risk),
             "date_range": f"{date_min} ~ {date_max}",
             "split_date": split_date,
             "elapsed_s": round(elapsed_s, 1),
         },
-        "bot_table": bot_table,
-        "launch_table": launch_table,
-        "risk_table": risk_table,
-        "res_light_rows": res_light_rows,
-        "anatomy": {"di": anatomy_di, "qi": anatomy_qi, "atk": anatomy_atk},
-        "ab_pairs": [{"title": t, "mode": m, "a": a, "b": b} for t, m, a, b in ab_pairs],
-        "env_rows": env_rows,
-        "stop_ab_rows": stop_ab_rows,
+        "daily_all": daily_all,
+        "daily_bull": daily_bull,
+        "daily_half": daily_half,
+        "sm_rows_all": sm_rows_all,
+        "sm_rows_bull": sm_rows_bull,
+        "reentry_ab": reentry_ab,
+        "matrix_rows": matrix_rows,
+        "risk_rows": risk_rows,
     }
 
 
-HTML_REPORT_TEMPLATE = r"""<!DOCTYPE html>
+HTML_TEMPLATE_V151 = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>V15.0 全主板数千股 · 关键词精准度解剖与动态校准大验真报告</title>
+  <title>V15.1 超短1~5日逐日解剖 · 好词进差词出状态机 · 四指标解耦共振报告</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
     body { margin: 0; background: #090d16; color: #e2e8f0; padding: 10px; line-height: 1.5; }
-    .wrap { max-width: 1520px; margin: 0 auto; }
+    .wrap { max-width: 1560px; margin: 0 auto; }
     .hero { background: linear-gradient(135deg, #131c31, #0b111e); border: 1px solid #26344d; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
     .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
     h1 { margin: 0; font-size: 18px; color: #facc15; }
@@ -527,13 +612,13 @@ HTML_REPORT_TEMPLATE = r"""<!DOCTYPE html>
     @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 10px; text-align: center; }
     .kpi .k { font-size: 11px; color: #94a3b8; }
-    .kpi .v { font-size: 18px; font-weight: 800; color: #38bdf8; margin-top: 2px; }
+    .kpi .v { font-size: 17px; font-weight: 800; color: #38bdf8; margin-top: 2px; }
     .sec { background: #0f1624; border: 1px solid #1e293b; border-radius: 13px; padding: 12px 14px; margin-bottom: 12px; }
     .sec h2 { margin: 0 0 6px 0; font-size: 15px; color: #facc15; }
     .sec .tip { font-size: 11.8px; color: #94a3b8; margin-bottom: 9px; }
     .tbl-box { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #1e293b; border-radius: 9px; }
-    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12px; }
-    th, td { padding: 7px 8px; text-align: center; border-bottom: 1px solid #1e293b; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 12px; }
+    th, td { padding: 7px 7px; text-align: center; border-bottom: 1px solid #1e293b; white-space: nowrap; }
     th { background: #162033; color: #cbd5e1; font-weight: 700; }
     td:first-child, th:first-child { text-align: left; position: sticky; left: 0; background: #131c2e; z-index: 1; font-weight: 700; }
     th:first-child { background: #162033; z-index: 2; }
@@ -541,14 +626,10 @@ HTML_REPORT_TEMPLATE = r"""<!DOCTYPE html>
     .bad { color: #f87171; font-weight: 800; }
     .warn { color: #fbbf24; font-weight: 800; }
     .hi { color: #38bdf8; font-weight: 800; }
+    .dim { font-size: 10.5px; color: #94a3b8; display: block; }
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
     .tab { border: 1px solid #334155; background: #141d2e; color: #cbd5e1; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .tab.active { background: #facc15; color: #0f172a; border-color: #facc15; }
-    .ab-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    @media (max-width: 780px) { .ab-grid { grid-template-columns: 1fr; } }
-    .ab-card { background: #141d2e; border: 1px solid #26344d; border-radius: 10px; padding: 10px 12px; }
-    .ab-t { font-size: 12.8px; font-weight: 800; color: #f8fafc; margin-bottom: 6px; }
-    .ab-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-top: 1px dashed #24324a; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -556,7 +637,7 @@ HTML_REPORT_TEMPLATE = r"""<!DOCTYPE html>
   <div class="hero">
     <div class="hero-top">
       <div>
-        <h1>🔬 V15.0 全主板数千股 · 关键词精准度解剖与动态校准大验真</h1>
+        <h1>⚡ V15.1 超短 1~5 日逐日解剖 · 好词进差词出状态机 · 四指标解耦共振</h1>
         <div class="sub" id="metaSub">加载中...</div>
       </div>
       <div class="nav-btns">
@@ -568,201 +649,164 @@ HTML_REPORT_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <div class="sec">
-    <h2>一、全关键词「标得准不准」大样本总检表（先校准准确度，再谈胜率）</h2>
-    <div class="tip">不带任何花哨交易假设，直接拿每只股票信号出现后的未来 5日/10日 真实最高价与最低价验真：底看「真止跌率/反弹率」，启与攻看「5日真启动率/10日大肉率/假启深坑率」，落与破看「真逃顶率/误报卖飞率」。</div>
+    <h2>一、超短 T+1 / T+2 / T+3 / T+4 / T+5 逐日扣费盈利曲线（精准锁定最佳卖点天数）</h2>
+    <div class="tip">砍掉无意义的 10 日长周期！严格按可成交价（非涨停尾盘买、涨停次日非一字开盘买）扣除双边 0.20% 费用，逐日展示 T+1 到 T+5 每一天收盘的真实均益与胜率，一眼看清每个词是“1日肉”“2日肉”还是“5日波段肉”。</div>
     <div class="tabs">
-      <button class="tab active" onclick="showDim1('launch', this)">🚀 启动与进攻关键词（启/突/攻/推/吸/骨架）</button>
-      <button class="tab" onclick="showDim1('bot', this)">🟡 底部关键词（底·原版/共振/动态）</button>
-      <button class="tab" onclick="showDim1('risk', this)">🛡️ 逃顶与排雷关键词（落/破/撤/雷）</button>
+      <button class="tab active" onclick="showDaily('bull', this)">☀️ 仅20线上暖盘（推荐）</button>
+      <button class="tab" onclick="showDaily('all', this)">🌐 全天候不择时</button>
+      <button class="tab" onclick="showDaily('half', this)">🗓️ 前后半段稳定性(已修满2年筹码)</button>
     </div>
     <div class="tbl-box" id="dim1Box"></div>
   </div>
 
   <div class="sec">
-    <h2>二、单图 vs 2图共振 vs 3图共振，以及「不同亮灯数 (0~3 / 4 / 5 / 6灯)」精准度矩阵</h2>
-    <div class="tip">一眼验证：哪些关键词必须靠 2~3 图共振？哪些关键词在 5~6 灯最准，哪些（如底/启）在低灯数反而标得更早更准？</div>
+    <h2>二、「好词持仓 · 见差词清仓 · 空仓等再启」全状态机实战验真（核心升级）</h2>
+    <div class="tip">完全按你的实盘闭环模拟：出好词买入 → 没出差词（落/破/撤/雷）一直拿着吃 → 一旦出差词立刻清仓空仓，直到空仓冷却后再次出好词才买回！并排 PK 4 种出场规则（纯信号不限天 / 5天封顶 / 5天+紧止损-3.5% / 去撤仅用雷落破）。</div>
+    <div class="tabs">
+      <button class="tab active" onclick="showSm('bull', this)">☀️ 20线上状态机 PK</button>
+      <button class="tab" onclick="showSm('all', this)">🌐 全天候状态机 PK</button>
+      <button class="tab" onclick="showSm('reentry', this)">🔄 专门验证：「差词空仓后再启」vs「直接买」</button>
+      <button class="tab" onclick="showSm('half', this)">🗓️ 状态机前后半段双赢检验</button>
+    </div>
     <div class="tbl-box" id="dim2Box"></div>
   </div>
 
   <div class="sec">
-    <h2>三、「真底 vs 假底」「真启 vs 假启」「真突攻 vs 假突攻」驱动因子大解剖</h2>
-    <div class="tip">直接拆出到底是什么因子在驱动真信号与假信号的分水岭！差异列（真组 − 假组）越显著，说明该因子是最核心的动态校准抓手。</div>
-    <div class="tabs">
-      <button class="tab active" onclick="showAnatomy('di', this)">🟡 真底 vs 假底解剖</button>
-      <button class="tab" onclick="showAnatomy('qi', this)">🟣 真启 vs 假启解剖</button>
-      <button class="tab" onclick="showAnatomy('atk', this)">⚡ 真突攻 vs 假突攻解剖</button>
-    </div>
+    <h2>三、四指标解耦共振矩阵：三图字共振（1图 vs 2~3图）× 六灯状态（0~3灯低灯拐点 / 4灯 / 5~6灯）</h2>
+    <div class="tip">验证「灯没全亮但多图好字齐亮，能不能抢到更早、更赚的拐点？」——仅统计 20 线上暖盘，每个格子展示 T+1/T+2/T+3 扣费均益与 3 日摸高 ≥3% 概率。</div>
     <div class="tbl-box" id="dim3Box"></div>
   </div>
 
   <div class="sec">
-    <h2>四、静态死门槛 vs 动态自适应门槛 A/B 对照验真</h2>
-    <div class="tip">同一批 2 年全主板数据真刀真枪 PK：验证动态流动性、市值分层换手、ATR 动态涨幅、120日箱幅分位、利君式「底→启接力」以及「骨架×共振王炸」到底提升多少。</div>
-    <div class="ab-grid" id="dim4Box"></div>
-  </div>
-
-  <div class="sec">
-    <h2>五、时间段、大盘环境与市值段雷达（哪个时间段/市况最准？）</h2>
-    <div class="tip">明确每个关键词在「20线上暖盘 / 分化 / 破20线弱势」、「前半段 vs 后半段」及「小盘 / 中盘 / 中大盘」的真实表现，彻底杜绝跨周期失效。</div>
-    <div class="tabs">
-      <button class="tab active" onclick="showDim5('reg', this)">🌡️ 按大盘20日线环境</button>
-      <button class="tab" onclick="showDim5('half', this)">🗓️ 按时间前后半段</button>
-      <button class="tab" onclick="showDim5('mv', this)">🏛️ 按流通市值分层</button>
-    </div>
-    <div class="tbl-box" id="dim5Box"></div>
-  </div>
-
-  <div class="sec">
-    <h2>六、阶段二衔接验真：买法D绿盘低吸 + 固定-3.5%止损 vs 动态ATR止损（扣0.20%费用）</h2>
-    <div class="tip">仅在大盘站稳 20 日线暖盘环境，按买法 D 次日回踩 -1.5% 绿盘低吸成交，对比卖法 8 固定 -3.5% 止损与动态 clamp(1.2×ATR%, 2.8%, 4.5%) 止损的真实扣费收益。</div>
-    <div class="tbl-box" id="dim6Box"></div>
+    <h2>四、差词（雷 / 落 / 撤 / 破）超短 1~3 日逃顶精准度检验</h2>
+    <div class="tip">检验作为状态机“一键清仓指令”的 4 个差词在未来 1~3 天内到底有多准：次日收跌率、3日避坑率、以及误报卖飞率（3日大涨≥4%且收≥2%）。</div>
+    <div class="tbl-box" id="dim4Box"></div>
   </div>
 </div>
 
 <script>
 const R = __REPORT_JSON__;
 
-function clsPct(v, goodHi=true, mid=50) {
-  if (v == null) return "";
-  if (goodHi) return v >= mid ? "good" : (v < mid - 12 ? "bad" : "warn");
-  return v <= mid ? "good" : (v > mid + 12 ? "bad" : "warn");
-}
-function clsSigned(v) { return v > 0 ? "good" : (v < 0 ? "bad" : ""); }
+function clsS(v) { return v > 0 ? "good" : (v < 0 ? "bad" : ""); }
 function fmtS(v) { return (v > 0 ? "+" : "") + Number(v || 0).toFixed(2) + "%"; }
 
-(function renderMeta() {
+(function renderHeader() {
   const m = R.meta;
   document.getElementById("metaSub").textContent =
-    `更新 ${m.update_time} ｜ 覆盖沪深主板(15~500亿) ${m.stock_cnt} 只 ｜ 回测区间 ${m.date_range}（前后切分点 ${m.split_date}） ｜ 耗时 ${m.elapsed_s} 秒`;
-  const diToQi = (R.launch_table || []).find(x => x.kw === "DI_TO_QI") || {};
-  const combo = (R.launch_table || []).find(x => x.kw === "COMBO_KING") || {};
-  const luo = (R.risk_table || []).find(x => x.kw === "LUO_TOP") || {};
+    `更新 ${m.update_time} ｜ 沪深主板(15~500亿) ${m.stock_cnt} 只 ｜ 完整2年 ${m.date_range}（切分 ${m.split_date} · 全程真实筹码） ｜ 耗时 ${m.elapsed_s} 秒`;
+  const bestDaily = [...R.daily_bull].sort((a, b) => Math.max(b.d1, b.d2, b.d3, b.d4, b.d5) - Math.max(a.d1, a.d2, a.d3, a.d4, a.d5))[0] || {};
+  const bestSm = [...R.sm_rows_bull].sort((a, b) => (b.d5_stop.avg || -99) - (a.d5_stop.avg || -99))[0] || { name: "-", d5_stop: {} };
+  const lei = (R.risk_rows || []).find(x => x.kw === "LEI_MINE") || {};
   document.getElementById("kpiGrid").innerHTML = `
-    <div class="kpi"><div class="k">全主板解剖样本总数</div><div class="v">${m.total_events.toLocaleString()} 笔</div></div>
-    <div class="kpi"><div class="k">利君式「底→启接力」5日真启动率</div><div class="v good">${diToQi.launch5 ?? "-"}% (${diToQi.cnt ?? 0}笔)</div></div>
-    <div class="kpi"><div class="k">王炸「骨架×共振」5日真启动率</div><div class="v good">${combo.launch5 ?? "-"}% (${combo.cnt ?? 0}笔)</div></div>
-    <div class="kpi"><div class="k">「落」字真逃顶准确率</div><div class="v warn">${luo.esc_acc ?? "-"}% (${luo.cnt ?? 0}笔)</div></div>
+    <div class="kpi"><div class="k">超短1~5日解剖样本</div><div class="v">${m.short_events.toLocaleString()} 笔</div></div>
+    <div class="kpi"><div class="k">20线上最猛超短好词</div><div class="v good">${(bestDaily.name || "-").slice(0, 9)} · ${bestDaily.best_day || "-"}</div></div>
+    <div class="kpi"><div class="k">20线上冠军状态机(5日+止损)</div><div class="v good">${(bestSm.name || "-").slice(0, 9)} · ${fmtS(bestSm.d5_stop.avg)}</div></div>
+    <div class="kpi"><div class="k">「雷」3日超短逃顶率</div><div class="v warn">${lei.esc3_rate ?? "-"}% (${lei.cnt ?? 0}笔)</div></div>
   `;
 })();
 
-function showDim1(kind, btn) {
+function showDaily(mode, btn) {
   if (btn) { btn.parentNode.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
   const box = document.getElementById("dim1Box");
-  if (kind === "bot") {
+  if (mode === "half") {
     box.innerHTML = `<table><thead><tr>
-      <th>底部关键词</th><th>样本数</th><th>真止跌率(10日未破-3.5%)</th><th>10日反弹≥5%概率</th><th>假底深套率(10日≤-6%)</th><th>10日均最高</th><th>10日均最低</th><th>10日收盘均益</th>
-    </tr></thead><tbody>${R.bot_table.map(x => `<tr>
-      <td>${x.name}</td><td>${x.cnt}</td>
-      <td class="${clsPct(x.true_bot, true, 50)}">${x.true_bot}%</td>
-      <td class="${clsPct(x.bounce5, true, 48)}">${x.bounce5}%</td>
-      <td class="${clsPct(x.crash6, false, 25)}">${x.crash6}%</td>
-      <td class="good">+${x.avg_max10}%</td><td class="bad">${x.avg_min10}%</td><td class="${clsSigned(x.avg_ret10)}">${fmtS(x.avg_ret10)}</td>
+      <th>关键词（20线上暖盘）</th><th>前半段样本</th><th>前半T+1</th><th>前半T+2</th><th>前半T+5</th><th>后半段样本</th><th>后半T+1</th><th>后半T+2</th><th>后半T+5</th>
+    </tr></thead><tbody>${R.daily_half.map(r => `<tr>
+      <td>${r.name}</td>
+      <td>${r.h1.cnt}</td><td class="${clsS(r.h1.d1)}">${fmtS(r.h1.d1)}</td><td class="${clsS(r.h1.d2)}">${fmtS(r.h1.d2)}</td><td class="${clsS(r.h1.d5)}">${fmtS(r.h1.d5)}</td>
+      <td>${r.h2.cnt}</td><td class="${clsS(r.h2.d1)}">${fmtS(r.h2.d1)}</td><td class="${clsS(r.h2.d2)}">${fmtS(r.h2.d2)}</td><td class="${clsS(r.h2.d5)}">${fmtS(r.h2.d5)}</td>
     </tr>`).join("")}</tbody></table>`;
-  } else if (kind === "risk") {
-    box.innerHTML = `<table><thead><tr>
-      <th>逃顶/排雷关键词</th><th>样本数</th><th>真逃顶率(5日跌≥3%或收跌)</th><th>避开大跌率(5日≤-6%)</th><th>误报卖飞率(5日涨≥5%且收≥3%)</th><th>5日均最低</th><th>5日收盘均变动</th>
-    </tr></thead><tbody>${R.risk_table.map(x => `<tr>
-      <td>${x.name}</td><td>${x.cnt}</td>
-      <td class="${clsPct(x.esc_acc, true, 65)}">${x.esc_acc}%</td>
-      <td class="${clsPct(x.save6, true, 30)}">${x.save6}%</td>
-      <td class="${clsPct(x.sell_fly, false, 15)}">${x.sell_fly}%</td>
-      <td class="warn">${x.avg_min5}%</td><td class="${x.avg_ret5 < 0 ? 'good' : 'bad'}">${fmtS(x.avg_ret5)}</td>
-    </tr>`).join("")}</tbody></table>`;
-  } else {
-    box.innerHTML = `<table><thead><tr>
-      <th>启动/进攻关键词</th><th>样本数</th><th>5日真启动率(最高≥5%)</th><th>10日大肉率(最高≥10%)</th><th>假启深坑率(5日最低≤-4%)</th><th>5日均最高</th><th>5日收盘均益</th><th>10日收盘均益</th>
-    </tr></thead><tbody>${R.launch_table.map(x => `<tr>
-      <td>${x.name}</td><td>${x.cnt}</td>
-      <td class="${clsPct(x.launch5, true, 45)}">${x.launch5}%</td>
-      <td class="${clsPct(x.wave10, true, 30)}">${x.wave10}%</td>
-      <td class="${clsPct(x.trap4, false, 38)}">${x.trap4}%</td>
-      <td class="hi">+${x.avg_max5}%</td>
-      <td class="${clsSigned(x.avg_ret5)}">${fmtS(x.avg_ret5)}</td>
-      <td class="${clsSigned(x.avg_ret10)}">${fmtS(x.avg_ret10)}</td>
-    </tr>`).join("")}</tbody></table>`;
+    return;
   }
+  const rows = mode === "bull" ? R.daily_bull : R.daily_all;
+  box.innerHTML = `<table><thead><tr>
+    <th>好词 / 形态</th><th>样本</th>
+    <th>T+1 均益(胜率)</th><th>T+2 均益(胜率)</th><th>T+3 均益(胜率)</th><th>T+4 均益(胜率)</th><th>T+5 均益(胜率)</th>
+    <th>3日摸高≥3%</th><th>3日深坑≤-3.5%</th><th>最佳落袋天</th>
+  </tr></thead><tbody>${rows.map(x => `<tr>
+    <td>${x.name}</td><td>${x.cnt}</td>
+    <td class="${clsS(x.d1)}">${fmtS(x.d1)}<span class="dim">胜${x.w1}%</span></td>
+    <td class="${clsS(x.d2)}">${fmtS(x.d2)}<span class="dim">胜${x.w2}%</span></td>
+    <td class="${clsS(x.d3)}">${fmtS(x.d3)}<span class="dim">胜${x.w3}%</span></td>
+    <td class="${clsS(x.d4)}">${fmtS(x.d4)}<span class="dim">胜${x.w4}%</span></td>
+    <td class="${clsS(x.d5)}">${fmtS(x.d5)}<span class="dim">胜${x.w5}%</span></td>
+    <td class="hi">${x.pop3}%</td><td class="warn">${x.pit3}%</td><td class="good">${x.best_day}</td>
+  </tr>`).join("")}</tbody></table>`;
 }
 
-(function renderDim2() {
-  const fmtCell = (obj, mode) => {
-    if (!obj || !obj.cnt) return `<span style="color:#64748b">-</span>`;
-    if (mode === "bot") return `<span class="${clsPct(obj.true_bot, true, 50)}">止跌${obj.true_bot}%</span><br><span style="font-size:10.5px;color:#94a3b8;">弹${obj.bounce5}% · ${obj.cnt}笔</span>`;
-    return `<span class="${clsPct(obj.launch5, true, 45)}">启${obj.launch5}%</span><br><span style="font-size:10.5px;color:#94a3b8;">坑${obj.trap4}% · ${obj.cnt}笔</span>`;
-  };
-  document.getElementById("dim2Box").innerHTML = `<table><thead><tr>
-    <th>关键词</th><th>单图(1图)</th><th>2图共振</th><th>3图满血共振</th><th>0~3灯</th><th>4灯</th><th>5灯</th><th>6灯全亮</th>
-  </tr></thead><tbody>${R.res_light_rows.map(r => `<tr>
+function showSm(mode, btn) {
+  if (btn) { btn.parentNode.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
+  const box = document.getElementById("dim2Box");
+  const cell = (o) => !o || !o.cnt ? `<span class="dim">-</span>` :
+    `<span class="${clsS(o.avg)}">${fmtS(o.avg)}</span><span class="dim">胜${o.win}% · 比${o.pl} · ${o.avg_hold}天 · ${o.cnt}笔</span>`;
+
+  if (mode === "reentry") {
+    box.innerHTML = `<table><thead><tr>
+      <th>入场引擎（20线上 · 5日+止损状态机）</th>
+      <th>🔄 差词空仓冷却≥2天后再启</th><th>普通直接买（无前置差词空仓）</th><th>差词空仓过滤增益</th>
+    </tr></thead><tbody>${R.reentry_ab.map(r => {
+      const diff = (r.after_bad.cnt && r.normal.cnt) ? round2(r.after_bad.avg - r.normal.avg) : 0;
+      return `<tr><td>${r.name}</td><td>${cell(r.after_bad)}</td><td>${cell(r.normal)}</td><td class="${clsS(diff)}">${fmtS(diff)}</td></tr>`;
+    }).join("")}</tbody></table>`;
+    return;
+  }
+  if (mode === "half") {
+    box.innerHTML = `<table><thead><tr>
+      <th>入场引擎（20线上 · 5日+止损状态机）</th><th>前半段(旧周期)</th><th>后半段(近周期)</th><th>双半场定性</th>
+    </tr></thead><tbody>${R.sm_rows_bull.map(r => {
+      const ok2 = r.h1.avg > 0 && r.h2.avg > 0;
+      return `<tr><td>${r.name}</td><td>${cell(r.h1)}</td><td>${cell(r.h2)}</td><td class="${ok2 ? 'good' : 'warn'}">${ok2 ? '🏆 双半场稳赢' : '分周期分化'}</td></tr>`;
+    }).join("")}</tbody></table>`;
+    return;
+  }
+  const rows = mode === "bull" ? R.sm_rows_bull : R.sm_rows_all;
+  box.innerHTML = `<table><thead><tr>
+    <th>入场好词引擎</th>
+    <th>方案A·纯信号(见差词才走)</th>
+    <th>方案B·见差词走(最多5天)</th>
+    <th>方案C·差词走+5天+-3.5%止损</th>
+    <th>方案D·仅用雷/落/破(去掉撤·5天)</th>
+  </tr></thead><tbody>${rows.map(r => `<tr>
     <td>${r.name}</td>
-    <td>${fmtCell(r.res_slices["1图"], r.mode)}</td>
-    <td>${fmtCell(r.res_slices["2图"], r.mode)}</td>
-    <td>${fmtCell(r.res_slices["3图"], r.mode)}</td>
-    <td>${fmtCell(r.light_slices["0~3灯"], r.mode)}</td>
-    <td>${fmtCell(r.light_slices["4灯"], r.mode)}</td>
-    <td>${fmtCell(r.light_slices["5灯"], r.mode)}</td>
-    <td>${fmtCell(r.light_slices["6灯"], r.mode)}</td>
+    <td>${cell(r.pure)}</td><td>${cell(r.d5)}</td><td>${cell(r.d5_stop)}</td><td>${cell(r.d5_core)}</td>
   </tr>`).join("")}</tbody></table>`;
-})();
+}
+function round2(v) { return Math.round(v * 100) / 100; }
 
-function showAnatomy(key, btn) {
-  if (btn) { btn.parentNode.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
-  const a = R.anatomy[key];
-  const lblMap = { di: ["真底组(未破-3.5%且反弹≥5%)", "假底组(跌破或无反弹)"], qi: ["真启动组(5日涨≥5%且无深坑)", "假启动组(乏力或深坑)"], atk: ["真突攻组(5日涨≥5%且无深坑)", "假突攻组(乏力或深坑)"] };
-  const [tl, fl] = lblMap[key];
+(function renderMatrix() {
+  const cols = [
+    ["单图(1图)|0~3灯(低灯拐点)", "1图 × 0~3灯"],
+    ["单图(1图)|4灯(半亮蓄势)", "1图 × 4灯"],
+    ["单图(1图)|5~6灯(高灯多头)", "1图 × 5~6灯"],
+    ["2~3图共振|0~3灯(低灯拐点)", "✨2~3图 × 0~3灯"],
+    ["2~3图共振|4灯(半亮蓄势)", "✨2~3图 × 4灯"],
+    ["2~3图共振|5~6灯(高灯多头)", "🔥2~3图 × 5~6灯"],
+  ];
+  const cell = (o) => !o || !o.cnt ? `<span class="dim">-</span>` :
+    `<span class="${clsS(o.d2)}">T2 ${fmtS(o.d2)}</span> / <span class="${clsS(o.d3)}">T3 ${fmtS(o.d3)}</span><span class="dim">T1 ${fmtS(o.d1)} · 摸3%:${o.pop3}% · ${o.cnt}笔</span>`;
   document.getElementById("dim3Box").innerHTML = `<table><thead><tr>
-    <th>驱动因子名称</th><th>${tl} (${a.true_cnt}笔)</th><th>${fl} (${a.false_cnt}笔)</th><th>真组 − 假组 差值</th>
-  </tr></thead><tbody>${a.rows.map(r => `<tr>
-    <td>${r.name}</td><td class="hi">${r.true_avg}</td><td style="color:#94a3b8;">${r.false_avg}</td>
-    <td class="${r.diff > 0 ? 'good' : (r.diff < 0 ? 'warn' : '')}">${r.diff > 0 ? '+' : ''}${r.diff}</td>
-  </tr>`).join("")}</tbody></table>`;
-}
-
-(function renderDim4() {
-  document.getElementById("dim4Box").innerHTML = R.ab_pairs.map(p => {
-    const isBot = p.mode === "bot";
-    const lineA = isBot
-      ? `样本 ${p.a.cnt} ｜ 止跌 <b>${p.a.true_bot}%</b> ｜ 反弹≥5% <b>${p.a.bounce5}%</b> ｜ 深套 <b>${p.a.crash6}%</b>`
-      : `样本 ${p.a.cnt} ｜ 5日真启 <b>${p.a.launch5}%</b> ｜ 10日大肉 <b>${p.a.wave10}%</b> ｜ 深坑 <b>${p.a.trap4}%</b> ｜ 5日均益 <b>${fmtS(p.a.avg_ret5)}</b>`;
-    const lineB = isBot
-      ? `样本 ${p.b.cnt} ｜ 止跌 <b class="good">${p.b.true_bot}%</b> ｜ 反弹≥5% <b class="good">${p.b.bounce5}%</b> ｜ 深套 <b class="warn">${p.b.crash6}%</b>`
-      : `样本 ${p.b.cnt} ｜ 5日真启 <b class="good">${p.b.launch5}%</b> ｜ 10日大肉 <b class="good">${p.b.wave10}%</b> ｜ 深坑 <b class="warn">${p.b.trap4}%</b> ｜ 5日均益 <b class="${clsSigned(p.b.avg_ret5)}">${fmtS(p.b.avg_ret5)}</b>`;
-    return `<div class="ab-card"><div class="ab-t">${p.title}</div>
-      <div class="ab-row"><span style="color:#94a3b8;">A·基准/静态：</span><span>${lineA}</span></div>
-      <div class="ab-row"><span class="hi">B·动态/进阶：</span><span>${lineB}</span></div>
-    </div>`;
-  }).join("");
-})();
-
-function showDim5(sliceType, btn) {
-  if (btn) { btn.parentNode.querySelectorAll(".tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
-  const cols = sliceType === "reg" ? ["20线上暖盘", "20线上分化/冰点", "破20线弱势"]
-    : (sliceType === "half" ? ["前半段(旧周期)", "后半段(近周期)"] : ["15~50亿(小盘)", "50~150亿(中盘)", "150~500亿(中大盘)"]);
-  const fmt = (o, mode) => {
-    if (!o || !o.cnt) return `<span style="color:#64748b">-</span>`;
-    if (mode === "bot") return `<span class="${clsPct(o.true_bot, true, 50)}">止跌${o.true_bot}%</span> / 弹${o.bounce5}%<br><span style="font-size:10.5px;color:#94a3b8;">10日${fmtS(o.avg_ret10)} · ${o.cnt}笔</span>`;
-    return `<span class="${clsPct(o.launch5, true, 45)}">真启${o.launch5}%</span> / 坑${o.trap4}%<br><span style="font-size:10.5px;color:#94a3b8;">5日${fmtS(o.avg_ret5)} · ${o.cnt}笔</span>`;
-  };
-  document.getElementById("dim5Box").innerHTML = `<table><thead><tr>
-    <th>关键词</th>${cols.map(c => `<th>${c}</th>`).join("")}
-  </tr></thead><tbody>${R.env_rows.map(r => `<tr>
-    <td>${r.name}</td>${cols.map(c => `<td>${fmt(r[sliceType][c], r.mode)}</td>`).join("")}
-  </tr>`).join("")}</tbody></table>`;
-}
-
-(function renderDim6() {
-  document.getElementById("dim6Box").innerHTML = `<table><thead><tr>
-    <th>关键词（20线上暖盘·买法D绿盘低吸）</th><th>成交笔数</th>
-    <th>固定-3.5%胜率</th><th>固定-3.5%扣费均益</th><th>固定盈亏比</th>
-    <th>动态ATR胜率</th><th>动态ATR扣费均益</th><th>动态盈亏比</th>
-  </tr></thead><tbody>${R.stop_ab_rows.map(r => `<tr>
-    <td>${r.name}</td><td>${r.fix.cnt}</td>
-    <td>${r.fix.win}%</td><td class="${clsSigned(r.fix.avg)}">${fmtS(r.fix.avg)}</td><td>${r.fix.pl}</td>
-    <td>${r.dyn.win}%</td><td class="${clsSigned(r.dyn.avg)}">${fmtS(r.dyn.avg)}</td><td class="hi">${r.dyn.pl}</td>
+    <th>好词</th>${cols.map(c => `<th>${c[1]}</th>`).join("")}
+  </tr></thead><tbody>${R.matrix_rows.map(r => `<tr>
+    <td>${r.kw}</td>${cols.map(c => `<td>${cell(r.cells[c[0]])}</td>`).join("")}
   </tr>`).join("")}</tbody></table>`;
 })();
 
-showDim1("launch");
-showAnatomy("di");
-showDim5("reg");
+(function renderRisk() {
+  document.getElementById("dim4Box").innerHTML = `<table><thead><tr>
+    <th>差词（状态机清仓指令）</th><th>样本数</th>
+    <th>次日收跌率</th><th>3日真逃顶率(跌≥2.5%或收跌)</th><th>3日避开大跌率(≤-4%)</th>
+    <th>3日误报卖飞率(涨≥4%且收≥2%)</th><th>次日均变动</th><th>3日收盘均变动</th>
+  </tr></thead><tbody>${R.risk_rows.map(r => `<tr>
+    <td>${r.name}</td><td>${r.cnt}</td>
+    <td class="warn">${r.dn1_rate}%</td><td class="good">${r.esc3_rate}%</td><td class="hi">${r.save4_rate}%</td>
+    <td class="bad">${r.fly3_rate}%</td>
+    <td class="${r.avg_c1 < 0 ? 'good' : 'bad'}">${fmtS(r.avg_c1)}</td>
+    <td class="${r.avg_c3 < 0 ? 'good' : 'bad'}">${fmtS(r.avg_c3)}</td>
+  </tr>`).join("")}</tbody></table>`;
+})();
+
+showDaily("bull");
+showSm("bull");
 </script>
 </body>
 </html>
@@ -771,7 +815,7 @@ showDim5("reg");
 
 def main():
     t0 = time.time()
-    print(f"🚀 启动 V15.0 全主板关键词精准度解剖与动态校准大验真（上限 {BT_MAX_STOCKS} 只 · {BT_DAYS} 日）...", flush=True)
+    print(f"🚀 启动 V15.1 超短1~5日逐日解剖 + 状态机 + 四指标解耦共振验真（{BT_MAX_STOCKS}只 × {BT_DAYS}日）...", flush=True)
 
     sh_quote = v98.fetch_qt_batch(["sh000001"]).get("sh000001")
     idx_map, idx_info = v98.build_index_map(sh_quote, days=BT_DAYS)
@@ -779,7 +823,6 @@ def main():
         print("获取上证指数失败，退出。", flush=True)
         return
 
-    # 严格因果计算每日上证 20 日均线多空状态
     idx_dates = sorted(idx_map.keys())
     idx_closes = [float(idx_map[d][4]) for d in idx_dates]
     sh_bull20_map = {}
@@ -812,32 +855,39 @@ def main():
     split_date = idx_dates[len(idx_dates) // 2] if len(idx_dates) >= 20 else idx_info["date"]
     date_min = idx_dates[min(65, len(idx_dates) - 1)] if idx_dates else ""
     date_max = idx_dates[-1] if idx_dates else ""
-    print(f"沪深主板 15~500亿 有效标的 {len(pool_q)} 只，本次抽取 {len(target_q)} 只并行回溯（切分点 {split_date}）...", flush=True)
+    print(f"主板 15~500亿 有效标的 {len(pool_q)} 只，抽取 {len(target_q)} 只并行回测（全周期真实筹码，切分 {split_date}）...", flush=True)
 
-    all_events = []
+    all_short, all_matrix, all_risk = [], [], []
+    sm_agg = {sk: {"pure": [], "d5": [], "d5_stop": [], "d5_core": []} for sk, _ in SM_STRATS}
+
     done_cnt = 0
     with ThreadPoolExecutor(max_workers=14) as ex:
-        futs = [ex.submit(analyze_single_stock_events, q, idx_map, sh_bull20_map, split_date) for q in target_q]
+        futs = [ex.submit(analyze_stock_v151, q, idx_map, sh_bull20_map, split_date) for q in target_q]
         for fut in as_completed(futs):
             try:
-                evs = fut.result()
-                if evs:
-                    all_events.extend(evs)
+                res = fut.result()
+                if res:
+                    all_short.extend(res["short"])
+                    all_matrix.extend(res["matrix"])
+                    all_risk.extend(res["risk"])
+                    for sk in sm_agg:
+                        for mode_k in ("pure", "d5", "d5_stop", "d5_core"):
+                            sm_agg[sk][mode_k].extend(res["sm"][sk][mode_k])
             except Exception:
                 pass
             done_cnt += 1
             if done_cnt % 250 == 0 or done_cnt == len(target_q):
-                print(f"  进度：{done_cnt}/{len(target_q)} 只 ｜ 累计解剖关键词事件 {len(all_events)} 笔（耗时 {time.time() - t0:.1f}s）", flush=True)
+                print(f"  进度：{done_cnt}/{len(target_q)} 只 ｜ 超短样本 {len(all_short)} 笔（耗时 {time.time() - t0:.1f}s）", flush=True)
 
-    report = build_report_data(all_events, len(target_q), date_min, date_max, split_date, time.time() - t0)
+    report = build_report_v151(all_short, all_matrix, all_risk, sm_agg, len(target_q), date_min, date_max, split_date, time.time() - t0)
     os.makedirs(os.path.dirname(HTML_OUT), exist_ok=True)
     with open(JSON_OUT, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    html = HTML_REPORT_TEMPLATE.replace("__REPORT_JSON__", json.dumps(report, ensure_ascii=False).replace("</", "<\\/"))
+    html = HTML_TEMPLATE_V151.replace("__REPORT_JSON__", json.dumps(report, ensure_ascii=False).replace("</", "<\\/"))
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"✅ V15.0 关键词精准度解剖大报告已生成：{HTML_OUT}（共 {len(all_events)} 笔样本，耗时 {time.time() - t0:.1f} 秒）", flush=True)
+    print(f"✅ V15.1 超短1~5日+状态机+四指标解耦报告已生成：{HTML_OUT}（耗时 {time.time() - t0:.1f} 秒）", flush=True)
 
 
 if __name__ == "__main__":
