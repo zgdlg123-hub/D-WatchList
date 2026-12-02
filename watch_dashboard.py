@@ -975,7 +975,9 @@ function evaluateHubMacroState(hub) {
   const nukeStocks = hot.slice(0, 10).filter(x => x && x.p != null && Number(x.p) <= -8.5);
   const overhotStocks = hot.slice(0, 15).filter(x => x && x.nf != null && Number(x.nf) >= 70.0 && (x.p == null || Number(x.p) >= 5.0));
 
-  const highBomb = Boolean(z && ((z.rate != null && Number(z.rate) >= 38.0) || (z.r1 != null && Number(z.r1) < 50.0)));
+  const trueBombRate = (z && (Number(z.zt) + Number(z.zb)) > 0) ? Math.round(Number(z.zb) / (Number(z.zt) + Number(z.zb)) * 1000) / 10 : (z && z.rate != null ? Number(z.rate) : null);
+  const highBomb = Boolean(z && ((trueBombRate != null && trueBombRate >= 38.0) || (z.r1 != null && Number(z.r1) < 50.0)));
+
   const lowHeight = Boolean(z && z.max != null && Number(z.max) <= 3);
   const shrinkHeavy = (m.amtd != null && Number(m.amtd) <= -2500);
   const mfHeavyOut = (m.mf != null && Number(m.mf) <= -400);
@@ -1129,9 +1131,11 @@ function renderHubBar() {
     chips.push(`<span class="hm-chip">两市成交 <b class="ylw">${m.amt}亿</b>${amtdTxt}</span>`);
   }
   if (z) {
-    const rateCls = (z.rate != null && z.rate >= 38) ? "grn" : "red";
+    const dispRate = (Number(z.zt) + Number(z.zb)) > 0 ? Math.round(Number(z.zb) / (Number(z.zt) + Number(z.zb)) * 1000) / 10 : z.rate;
+    const rateCls = (dispRate != null && dispRate >= 38) ? "grn" : "red";
     const r1Txt = z.r1 != null ? ` · 首板封<b class="${z.r1 < 50 ? 'grn' : 'red'}">${z.r1}%</b>` : "";
-    chips.push(`<span class="hm-chip">🔥涨停情绪 封<b class="red">${z.zt ?? "-"}</b>/炸${z.zb ?? "-"} · 炸板率<b class="${rateCls}">${z.rate ?? "-"}%</b> · 最高<b class="ylw">${z.max ?? "-"}板</b>${r1Txt}</span>`);
+    chips.push(`<span class="hm-chip">🔥涨停情绪 封<b class="red">${z.zt ?? "-"}</b>/炸${z.zb ?? "-"} · 炸板率<b class="${rateCls}">${dispRate ?? "-"}%</b> · 最高<b class="ylw">${z.max ?? "-"}板</b>${r1Txt}</span>`);
+
   }
 
   const topHtml = (hub.top && hub.top.length)
