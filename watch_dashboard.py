@@ -156,20 +156,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .grb-btn { border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.18); color: #fff; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     /* 主列表表格（彻底修复小屏sticky第一列过宽导致无法右滑的Bug，精简为6列减少滑动） */
     .table-box { overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; border: 1px solid #e2e8f0; border-radius: 10px; position: relative; }
-    table { width: 100%; border-collapse: collapse; min-width: 660px; font-size: 12.2px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 12.2px; }
     th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #eef0f3; white-space: nowrap; vertical-align: middle; }
     th { background: #f1f5f9; font-weight: 700; color: #334155; position: sticky; top: 0; }
     th.col-lw { background: #eef2ff; color: #3730a3; }
     th.col-v98 { background: #fdf4ff; color: #7e22ce; }
     th.col-buy { background: #ecfdf5; color: #166534; }
     th.col-sell { background: #fff7ed; color: #9a3412; }
-    td:first-child, th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; padding-left: 8px; padding-right: 6px; width: 152px; min-width: 138px; max-width: 164px; box-shadow: 3px 0 6px rgba(15,23,42,0.06); }
+    td:first-child, th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; padding-left: 8px; padding-right: 6px; width: 164px; min-width: 148px; max-width: 176px; box-shadow: 3px 0 6px rgba(15,23,42,0.06); }
     th:first-child { background: #f1f5f9; z-index: 3; }
     .stk-cell { display: flex; align-items: flex-start; gap: 6px; }
     .stk-chk { width: 15px; height: 15px; margin: 3px 0 0 0; accent-color: #dc2626; cursor: pointer; flex-shrink: 0; }
     .stk-link { cursor: pointer; min-width: 0; flex: 1; white-space: normal; }
-    .stk-row1 { display: block; line-height: 1.25; }
-    .stk-row1 .name { display: block; font-size: 13.5px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stk-row1 { display: flex; align-items: center; gap: 5px; line-height: 1.25; flex-wrap: nowrap; }
+    .stk-sc { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; padding: 1px 5px; border-radius: 5px; font-size: 11px; font-weight: 900; background: #0f172a; color: #ffd60a; flex-shrink: 0; line-height: 1.25; }
+    .stk-sc.s90 { background: linear-gradient(135deg, #b45309, #dc2626); color: #fef08a; box-shadow: 0 1px 4px rgba(220,38,38,0.28); }
+    .stk-sc.low { background: #e2e8f0; color: #64748b; }
+    .stk-row1 .name { display: block; font-size: 13.4px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
     .stk-row2 { font-size: 10.8px; color: #64748b; margin-top: 2px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-row3 { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 4px; }
     .tag-chip { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; line-height: 1.2; padding: 1.5px 5px; border-radius: 4px; white-space: nowrap; margin: 0; letter-spacing: 0; }
@@ -181,19 +184,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .tag-chip.blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
     .tag-chip.teal { background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; }
     .tag-chip.orange { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
-    .sig-line { display: block; font-size: 10.8px; color: #475569; font-weight: 700; margin-top: 3px; white-space: nowrap; }
+    .sig-line { display: block; font-size: 11px; color: #475569; font-weight: 700; margin-bottom: 3px; white-space: nowrap; }
     .sig-line.hit { color: #6d28d9; }
     .sig-line.bad { color: #b91c1c; }
-    .lw-stack { font-size: 11.5px; line-height: 1.45; text-align: left; display: inline-block; }
+    .px-main { font-size: 13.4px; font-weight: 800; color: #0f172a; }
+    .px-sub { font-size: 11px; font-weight: 700; margin-left: 4px; }
+    .zone-act-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2.5px 8px; border-radius: 6px; font-size: 11.4px; font-weight: 800; line-height: 1.25; margin-bottom: 3px; border: 1px solid transparent; }
+    .zone-act-pill.buy { background: #16a34a; color: #fff; border-color: #15803d; box-shadow: 0 1px 4px rgba(22,163,74,0.28); }
+    .zone-act-pill.wait { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+    .zone-act-pill.warn { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+    .zone-act-pill.sell { background: #ea580c; color: #fff; border-color: #c2410c; }
+    .zone-act-pill.stop { background: #dc2626; color: #fff; border-color: #b91c1c; }
+    .zone-act-pill.hold { background: #dbeafe; color: #1e40af; border-color: #60a5fa; }
+    .zone-sub-sig { font-size: 11px; color: #334155; font-weight: 700; margin-bottom: 2px; }
+    .lw-stack { font-size: 11.2px; line-height: 1.42; text-align: left; display: inline-block; }
+    .lw-sum-row { border-top: 1px dashed #cbd5e1; margin-top: 2px; padding-top: 2px; font-weight: 800; }
     .act-grid { display: grid; grid-template-columns: repeat(2, auto); gap: 4px; justify-content: center; }
     .act-grid .btn-mini { padding: 4px 6px; font-size: 11px; }
     @media (max-width: 640px) {
       body { padding: 6px; }
       .wrap { padding: 10px 8px; }
-      table { min-width: 615px; font-size: 11.8px; }
+      table { min-width: 590px; font-size: 11.6px; }
       th, td { padding: 7px 4px; }
-      td:first-child, th:first-child { width: 118px; min-width: 112px; max-width: 124px; padding-left: 6px; padding-right: 4px; }
-      .stk-row1 .name { font-size: 12.6px; }
+      td:first-child, th:first-child { width: 132px; min-width: 124px; max-width: 140px; padding-left: 6px; padding-right: 4px; }
+      .stk-sc { font-size: 10.2px; min-width: 21px; padding: 1px 4px; }
+      .stk-row1 .name { font-size: 12.4px; }
       .stk-row2 { font-size: 10px; }
       .tag-chip { font-size: 9.5px; padding: 1px 4px; }
     }
@@ -303,26 +318,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .cs-fr-btn { background: #141d2e; color: #cbd5e1; border: 1px solid #2b3b55; border-radius: 7px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .cs-fr-btn.warn { border-color: #f59e0b; color: #fde68a; background: rgba(180,83,9,0.25); }
     .cs-fr-btn.danger { border-color: #ef4444; color: #fecaca; background: rgba(185,28,28,0.3); }
-    .ruler-card { background: #0f1624; border: 1px solid #1e293b; border-radius: 13px; padding: 12px 13px; margin-bottom: 10px; }
-    .ruler-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12.5px; font-weight: 800; color: #f8fafc; gap: 6px; flex-wrap: wrap; }
-    .ruler-stage { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #1e293b; color: #38bdf8; }
-    .ruler-wrap { position: relative; padding: 24px 4px 10px 4px; }
-    .ruler-track { position: relative; height: 12px; border-radius: 999px; background: #1e293b; overflow: visible; }
-    .ruler-seg { position: absolute; top: 0; height: 12px; }
-    .ruler-tick { position: absolute; top: -4px; width: 2px; height: 20px; background: rgba(226,232,240,0.5); transform: translateX(-50%); }
-    .ruler-dot { position: absolute; top: 50%; width: 17px; height: 17px; border-radius: 50%; background: #fff; border: 3px solid #facc15; box-shadow: 0 0 12px rgba(250,204,21,0.9); transform: translate(-50%, -50%); z-index: 4; }
-    .ruler-dot-lbl { position: absolute; top: -25px; transform: translateX(-50%); font-size: 11px; font-weight: 800; color: #0f172a; background: #facc15; padding: 1px 6px; border-radius: 5px; white-space: nowrap; z-index: 5; }
-    .ruler-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .ruler-card { background: #0f1624; border: 1px solid #26344d; border-radius: 12px; padding: 9px 11px; margin-bottom: 10px; }
+    .ruler-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 800; color: #f8fafc; gap: 6px; flex-wrap: wrap; }
+    .ruler-stage { font-size: 10.8px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #1e293b; color: #38bdf8; }
+    .ruler-wrap { position: relative; padding: 21px 4px 6px 4px; }
+    .ruler-track { position: relative; height: 10px; border-radius: 999px; background: #1e293b; overflow: visible; }
+    .ruler-seg { position: absolute; top: 0; height: 10px; }
+    .ruler-tick { position: absolute; top: -4px; width: 2px; height: 18px; background: rgba(226,232,240,0.5); transform: translateX(-50%); }
+    .ruler-dot { position: absolute; top: 50%; width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 3px solid #facc15; box-shadow: 0 0 10px rgba(250,204,21,0.9); transform: translate(-50%, -50%); z-index: 4; }
+    .ruler-dot-lbl { position: absolute; top: -22px; transform: translateX(-50%); font-size: 10.5px; font-weight: 800; color: #0f172a; background: #facc15; padding: 1px 6px; border-radius: 5px; white-space: nowrap; z-index: 5; }
+    .ruler-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     @media (max-width: 560px) { .ruler-labels { grid-template-columns: repeat(2, 1fr); } }
-    .rl-item { background: #141d2e; border: 1px solid #1f2b42; border-radius: 8px; padding: 7px 6px; text-align: center; }
+    .rl-item { background: #141d2e; border: 1px solid #1f2b42; border-radius: 8px; padding: 5px 6px; text-align: center; }
     .rl-item.active-zone { border-color: #facc15; box-shadow: 0 0 0 1px rgba(250,204,21,0.5); background: #192438; }
-    .rl-item .k { font-size: 10.5px; color: #94a3b8; font-weight: 700; }
-    .rl-item .v { font-size: 12.8px; font-weight: 800; margin-top: 2px; }
-    .rl-item .d { font-size: 10.5px; margin-top: 2px; font-weight: 600; color: #cbd5e1; }
-    .ruler-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #24324a; }
-    .rk-pill { background: #0b111e; border: 1px solid #1e293b; border-radius: 8px; padding: 6px; text-align: center; }
-    .rk-pill .k { font-size: 10.5px; color: #94a3b8; }
-    .rk-pill .v { font-size: 12.5px; font-weight: 800; margin-top: 2px; }
+    .rl-item .k { font-size: 10.2px; color: #94a3b8; font-weight: 700; }
+    .rl-item .v { font-size: 12.2px; font-weight: 800; margin-top: 2px; }
+    .rl-item .d { font-size: 10px; margin-top: 1px; font-weight: 600; color: #cbd5e1; }
+    .ruler-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed #24324a; }
+    .rk-pill { background: #0b111e; border: 1px solid #1e293b; border-radius: 7px; padding: 5px; text-align: center; }
+    .rk-pill .k { font-size: 10px; color: #94a3b8; }
+    .rk-pill .v { font-size: 11.8px; font-weight: 800; margin-top: 1px; }
     .manual-card { background: #0f1624; border: 1px solid #26344d; border-radius: 13px; padding: 12px 13px; margin-bottom: 10px; }
     .manual-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 9px; font-size: 13px; font-weight: 800; color: #facc15; flex-wrap: wrap; }
     .manual-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -562,13 +577,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <th>
               <div class="stk-cell">
                 <input type="checkbox" class="stk-chk" id="chkAll" onchange="toggleSelectAll(this.checked)">
-                <span>股票 / 亮点</span>
+                <span>分数 · 股票 / 亮点</span>
               </div>
             </th>
-            <th class="col-v98">打分 / 命中信号</th>
-            <th>现价 / 涨幅</th>
-            <th class="col-lw">老王明暗盘</th>
-            <th class="col-buy">实时裁决 / 买卖止损</th>
+            <th class="col-v98">命中信号 / 现价涨幅</th>
+            <th class="col-buy">实时裁决 / 当前区间与买卖止损</th>
+            <th class="col-lw">老王明暗盘 / 总和</th>
             <th>操作</th>
           </tr>
         </thead>
@@ -2621,7 +2635,7 @@ function buildPriceRulerHtml(s, pa) {
   return `
     <div class="ruler-card">
       <div class="ruler-hd">
-        <span>📏 V14.0 四色买卖区间地图（黄点=现价 · 亮框=当前落点）</span>
+        <span>📏 V15.6 四色买卖区间地图（黄点=现价 · 亮框=当前落点）</span>
         <span class="ruler-stage">${esc(pa.zoneLocTxt)} ｜ ${esc(pa.tag)}</span>
       </div>
       <div class="ruler-wrap">
@@ -2640,13 +2654,13 @@ function buildPriceRulerHtml(s, pa) {
       </div>
       <div class="ruler-labels">
         <div class="rl-item ${pa.zoneLoc === 'in-stop' ? 'active-zone' : ''}">
-          <div class="k">${z.is_prep ? "🔴 20日箱底淘汰线" : "🔴 V14紧止损(-3.5%)"}</div><div class="v b-bad">&lt; ${z.stop_line.toFixed(2)}</div><div class="d">${z.is_prep ? "破箱底自动淘汰" : "破线无条件认错"}</div>
+          <div class="k">${z.is_prep ? "🔴 20日箱底淘汰线" : "🔴 紧止损(-3.5%)"}</div><div class="v b-bad">&lt; ${z.stop_line.toFixed(2)}</div><div class="d">${z.is_prep ? "破箱底自动淘汰" : "破线无条件认错"}</div>
         </div>
         <div class="rl-item ${pa.zoneLoc === 'in-buy' ? 'active-zone' : ''}">
           <div class="k">${z.is_prep ? "⚡ 箱顶点火突破价" : "🟢 绿盘低吸(-1.5%)"}</div><div class="v b-good">${z.is_prep ? "≥ " + z.trigger_price.toFixed(2) : z.buy_lo.toFixed(2) + "~" + z.buy_hi.toFixed(2)}</div><div class="d">${z.is_prep ? "放量站上晋升一梯队" : "锚点 " + z.dip_px.toFixed(2)}</div>
         </div>
         <div class="rl-item ${pa.zoneLoc === 'in-hold' ? 'active-zone' : ''}">
-          <div class="k">${z.is_prep ? "🔭 箱内蓄势(只看)" : "🔵 蓝区持股(T+1不封顶)"}</div><div class="v b-hi">${z.is_prep ? z.box_floor.toFixed(2) + "~" + z.trigger_price.toFixed(2) : z.buy_hi.toFixed(2) + "~" + z.sell_lo.toFixed(2)}</div><div class="d">${z.is_prep ? "严禁在底部做小T" : "盈3.5%激活保本"}</div>
+          <div class="k">${z.is_prep ? "🔭 箱内蓄势(只看)" : "🔵 蓝区持股 / 方案A卖半"}</div><div class="v b-hi">${z.is_prep ? z.box_floor.toFixed(2) + "~" + z.trigger_price.toFixed(2) : z.buy_hi.toFixed(2) + "~" + z.sell_lo.toFixed(2)}</div><div class="d">${z.is_prep ? "严禁在底部做小T" : "卖半(+2.5%) " + (z.split25_px || z.sell_lo).toFixed(2)}</div>
         </div>
         <div class="rl-item ${pa.zoneLoc === 'in-sell' ? 'active-zone' : ''}">
           <div class="k">${z.is_prep ? "🟠 晋升后卖法8目标" : "🟠 橙区移动锁利(卖法8)"}</div><div class="v b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</div><div class="d">${z.is_prep ? "晋升成交后启用" : "冲+6%守+5%/T+2清"}</div>
@@ -3020,7 +3034,7 @@ function buildPlainDiagnosisHtml(s, pa, hf, h) {
       <div class="pd-list">
         <div class="pd-item full"><b class="k">👉 操作建议</b>${actionPlain}</div>
       </div>
-      <div class="pd-price-strip">${priceStripHtml}</div>
+
     </div>
   `;
 }
@@ -3074,9 +3088,8 @@ function buildUnifiedDetailFoldHtml(s, foldWasOpen=false) {
   }
   return `
     <details id="csFoldDetail" class="fold-box" ${foldWasOpen ? "open" : ""}>
-      <summary><span>📂 展开买卖区间尺 / 详细筹码资金 / 官方公告直达</span><span style="font-size:11px;color:#64748b;">点击展开/收起 ▾</span></summary>
+      <summary><span>📂 展开详细筹码资金 / 官方公告直达</span><span style="font-size:11px;color:#64748b;">点击展开/收起 ▾</span></summary>
       <div class="fold-body">
-        ${buildPriceRulerHtml(s, pa)}
         ${actionCardHtml}
         <div class="intel-grid">
           <div class="ig-card">
@@ -3131,6 +3144,7 @@ function buildUnifiedTopSummaryHtml(s) {
       <button class="cs-fr-btn" onclick="openHoldModal('${esc(code)}')">💼 ${hasHold ? "改持仓" : "记持仓"}</button>
     </div>
     ${buildPlainDiagnosisHtml(s, pa, hf, h)}
+    ${buildPriceRulerHtml(s, pa)}
   `;
 }
 
@@ -3448,6 +3462,71 @@ function buildCompactRowBadges(r) {
   return { subHtml: chips.slice(0, 3).join("") };
 }
 
+function buildLiveZoneVerdictPill(r, pa) {
+  const z = pa.z;
+  const pt = normalizePoolTypeJs(r.pool_type);
+  const px = Number(r.price || 0);
+  const sig = String(r.signal || "");
+  const h = r._hold || null;
+  const distDipPct = (px > 0 && z.dip_px > 0) ? ((px - z.dip_px) / z.dip_px * 100.0) : null;
+  const distTxt = distDipPct !== null ? (distDipPct > 0.2 ? `距绿+${distDipPct.toFixed(1)}%` : (distDipPct < -0.2 ? `低绿${distDipPct.toFixed(1)}%` : "贴绿线")) : "";
+
+  if (h) {
+    if (h.level === "danger") return `<span class="zone-act-pill stop">🔴 红区破位 · 立刻卖出</span>`;
+    if (h.level === "profit") return `<span class="zone-act-pill sell">🟠 触锁利线 · 立刻卖出</span>`;
+    if (r.is_zt) return `<span class="zone-act-pill hold">🚀 涨停封板 · 持股格局</span>`;
+    if (px > 0 && px >= z.sell_lo) return `<span class="zone-act-pill sell">🟠 橙区冲高 · 准备分批卖</span>`;
+    return `<span class="zone-act-pill hold">🔵 蓝区持股 · 守止损不动</span>`;
+  }
+  if (r.has_fatal_risk || pa.liveFuse || sig.includes("❌") || sig.includes("🚨")) {
+    return `<span class="zone-act-pill stop">🔴 红区/排雷 · 严禁买入</span>`;
+  }
+  if (sig.includes("🚫")) {
+    return `<span class="zone-act-pill stop">🚫 大盘锁买 · 空仓观望</span>`;
+  }
+  if (pt === "COIL_PREP") {
+    if (px > 0 && px < z.box_floor) return `<span class="zone-act-pill stop">🔴 跌破箱底 · 淘汰勿买</span>`;
+    if (px > 0 && px >= z.trigger_price) return `<span class="zone-act-pill warn">⚡ 触箱顶点火 · 盯放量</span>`;
+    return `<span class="zone-act-pill wait">🔭 箱内蓄势 · 观望勿买</span>`;
+  }
+  if (px > 0 && px < z.stop_line) {
+    return `<span class="zone-act-pill stop">🔴 红区破止损 · 严禁接刀</span>`;
+  }
+  if (sig.includes("⏳")) {
+    const locName = (px > 0 && px <= z.buy_hi) ? "绿区" : (px >= z.sell_lo ? "橙区" : "蓝区");
+    return `<span class="zone-act-pill warn">🟡 现处${locName} · 先验老王</span>`;
+  }
+  if (isBuyableAction(r)) {
+    if (z.is_t1_watch) {
+      if (pa.state === "T1_DIP_HIT" || (px > 0 && px <= z.buy_hi)) {
+        return `<span class="zone-act-pill buy">🟢 绿买区触发 · 可立马买</span>`;
+      }
+      if (pa.state === "T1_HIGH_OPEN") {
+        return `<span class="zone-act-pill stop">🛑 高开>+1% · 放弃不买</span>`;
+      }
+      if (px > 0 && px >= z.sell_lo) {
+        return `<span class="zone-act-pill sell">🟠 橙区高位 · 勿追高</span>`;
+      }
+      return `<span class="zone-act-pill wait">🔵 蓝区待踩 · 等回绿买(${distTxt})</span>`;
+    }
+    // T日新达标票：V15.6纪律严禁T0追高，明确提示区间与次日低吸
+    if (px > 0 && px <= z.buy_hi) {
+      return `<span class="zone-act-pill buy">🟢 现处绿买区 · 可分仓吸</span>`;
+    }
+    if (px > 0 && px >= z.sell_lo) {
+      return `<span class="zone-act-pill sell">🟠 橙区偏高 · 明等回踩买</span>`;
+    }
+    return `<span class="zone-act-pill wait">🔵 蓝区达标 · 明踩绿区买(${distTxt})</span>`;
+  }
+  if (px > 0 && px <= z.buy_hi) {
+    return `<span class="zone-act-pill warn">🟡 现处绿区 · 信号未齐观望</span>`;
+  }
+  if (px > 0 && px >= z.sell_lo) {
+    return `<span class="zone-act-pill sell">🟠 橙区高位 · 勿追/逢高卖</span>`;
+  }
+  return `<span class="zone-act-pill wait">🔵 蓝区震荡 · 等待观望</span>`;
+}
+
 function renderTable() {
   const allRows = STATE.rows || [];
   let buyCnt = 0, waitCnt = 0, kickCnt = 0, eliteCnt = 0, manualCnt = 0, dragonCnt = 0, prepCnt = 0, focusCnt = 0, holdCnt = 0;
@@ -3487,49 +3566,52 @@ function renderTable() {
     const indLabel = (r.real_industry || (r.peer_name || r.hy_name || "主板").replace("(精准)", "")).slice(0, 6);
     const { subHtml } = buildCompactRowBadges(r);
 
-    // 第 2 列：总分 + 命中信号摘要（不再堆打分明细）
     const minTot = Number(r.min_total_score || POOL_MIN_TOTAL_SCORE[pt] || 0), rkSc = Number(r.rank_score ?? r.focus_score ?? 0);
+    const scCls = rkSc >= 90 ? "s90" : ((minTot > 0 && rkSc < minTot) ? "low" : "");
+
+    // 第 2 列：命中信号 + 现价/涨幅·换手
     const hitSum = formatHitSummaryJs(r);
     const sigCls = hitSum.includes("红牌") ? "bad" : (V156_ELITE_POOLS.includes(pt) || pt === "DRAGON" ? "hit" : "");
-    const scoreCell = `<span class="score-pill${(minTot > 0 && rkSc < minTot) ? " low" : ""}">${rkSc}</span><span class="sig-line ${sigCls}">${esc(hitSum)}</span>`;
-
-    // 第 3 列：现价 / 涨幅 + 换手
     const hslVal = Number(r.hsl || 0);
-    const priceCell = `<b style="font-size:13.2px;">${Number(r.price || 0).toFixed(2)}</b><span class="sub ${chgCls}" style="max-width:none;">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}% · 换${hslVal.toFixed(1)}%</span>`;
+    const pxNum = Number(r.price || 0);
+    const sigPriceCell = `<span class="sig-line ${sigCls}">${esc(hitSum)}</span><div><span class="px-main">${pxNum.toFixed(2)}</span><span class="px-sub ${chgCls}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</span></div><span class="sub" style="max-width:none;">换手 ${hslVal.toFixed(1)}%</span>`;
 
-    // 第 4 列：老王明暗盘合一
-    const lwPart = parseTsParts(r.lw_ts);
-    let lwAgeHtml = `<span class="lw-age warn" onclick="goFetchLaowang(['${esc(codeStr)}'])">⚡ 单票验资</span>`;
-    if (r.lw_mingpan != null || r.lw_anpan != null) {
-      if (r._lwExp) lwAgeHtml = `<span class="lw-age exp" onclick="goFetchLaowang(['${esc(codeStr)}'])">⏳ 过期·复验</span>`;
-      else if (r._lwWarn) lwAgeHtml = `<span class="lw-age warn" onclick="goFetchLaowang(['${esc(codeStr)}'])">⏳ ${r._lwAge}分·复验</span>`;
-      else lwAgeHtml = `<span class="lw-age ok" onclick="goFetchLaowang(['${esc(codeStr)}'])">✓ ${lwPart ? lwPart.hmStr : "新鲜"}</span>`;
-    }
-    const lwCell = `<div class="lw-stack">明 ${fmtWanOrYi(r.lw_mingpan)}<br>暗 ${fmtWanOrYi(r.lw_anpan)}<br>${lwAgeHtml}</div>`;
-
-    // 第 5 列：实时裁决 + 绿吸/止损/卖法价一条龙
+    // 第 3 列：实时裁决 + 当前价位所处区间（直接明示：立马买 / 等回踩 / 观望 / 要卖了）+ 买卖止损价
     const pa = r._pa || evaluatePriceAction(r, getLiveTimeContext()), z = pa.z;
+    const liveZonePill = buildLiveZoneVerdictPill(r, pa);
     const shortSig = r._hold ? r._hold.label : sig;
     const priceGuide = pt === "COIL_PREP"
       ? `<span class="z-pill z-prep">⚡点火≥${z.trigger_price.toFixed(2)}</span> <span style="color:#b91c1c;font-weight:700;font-size:11px;">破${z.box_floor.toFixed(2)}删</span>`
       : `<span class="z-pill z-buy">吸${z.dip_px.toFixed(2)}</span> <span style="color:#b91c1c;font-weight:700;font-size:11px;">止${z.stop_line.toFixed(2)}</span> <span style="color:#9a3412;font-weight:700;font-size:11px;">卖6:${(z.split25_px || z.sell_lo).toFixed(2)}/卖8:${z.sell_hi.toFixed(2)}</span>`;
-    const actionZoneCell = `<div><span class="badge">${esc(shortSig)}</span></div><div style="margin-top:3px;">${priceGuide}</div>`;
+    const actionZoneCell = `<div>${liveZonePill}</div><div class="zone-sub-sig">${esc(shortSig)}</div><div>${priceGuide}</div>`;
+
+    // 第 4 列：老王明暗盘 + 明暗总和（放在实时裁决后面）
+    const lwPart = parseTsParts(r.lw_ts);
+    const mpW = parseToWan(r.lw_mingpan), apW = parseToWan(r.lw_anpan);
+    const hasLwVal = !isNaN(mpW) || !isNaN(apW);
+    const totLwW = hasLwVal ? ((isNaN(mpW) ? 0 : mpW) + (isNaN(apW) ? 0 : apW)) : null;
+    let lwAgeHtml = `<span class="lw-age warn" onclick="goFetchLaowang(['${esc(codeStr)}'])">⚡ 单票验资</span>`;
+    if (hasLwVal) {
+      if (r._lwExp) lwAgeHtml = `<span class="lw-age exp" onclick="goFetchLaowang(['${esc(codeStr)}'])">⏳ 过期·复验</span>`;
+      else if (r._lwWarn) lwAgeHtml = `<span class="lw-age warn" onclick="goFetchLaowang(['${esc(codeStr)}'])">⏳ ${r._lwAge}分·复验</span>`;
+      else lwAgeHtml = `<span class="lw-age ok" onclick="goFetchLaowang(['${esc(codeStr)}'])">✓ ${lwPart ? lwPart.hmStr : "新鲜"}</span>`;
+    }
+    const lwCell = `<div class="lw-stack">明 ${fmtWanOrYi(r.lw_mingpan)}<br>暗 ${fmtWanOrYi(r.lw_anpan)}<div class="lw-sum-row">合 ${totLwW !== null ? fmtWanOrYi(totLwW) : '<span style="color:#94a3b8;">-</span>'}</div>${lwAgeHtml}</div>`;
 
     return `<tr class="${rowCls}" data-code="${esc(codeStr)}">
       <td>
         <div class="stk-cell">
           <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(codeStr) ? "checked" : ""} onchange="toggleRowSelect('${esc(codeStr)}', this.checked)">
           <div class="stk-link" onclick="openBriefModal('${esc(codeStr)}')">
-            <div class="stk-row1"><span class="name">${esc(r.name)}</span></div>
+            <div class="stk-row1"><span class="stk-sc ${scCls}">${rkSc}</span><span class="name">${esc(r.name)}</span></div>
             <div class="stk-row2">${esc(codeStr)} · ${esc(indLabel)}</div>
             ${subHtml ? `<div class="stk-row3">${subHtml}</div>` : ""}
           </div>
         </div>
       </td>
-      <td>${scoreCell}</td>
-      <td>${priceCell}</td>
-      <td>${lwCell}</td>
+      <td>${sigPriceCell}</td>
       <td style="text-align:left;">${actionZoneCell}</td>
+      <td>${lwCell}</td>
       <td>
         <div class="act-grid">
           <button class="btn-mini btn-brief" onclick="openBriefModal('${esc(codeStr)}')">诊断</button>
@@ -3552,7 +3634,7 @@ function renderTable() {
     manual: "当前还没有手动自选股（点顶部「🩺 一键诊断股票」添加）",
     all: "当前股票池为空",
   };
-  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : `<tr><td colspan="6" style="padding:24px;color:#64748b;">${emptyMap[VIEW_TAB] || emptyMap.all}</td></tr>`;
+  document.getElementById("tbody").innerHTML = htmlList.length ? htmlList.join("") : `<tr><td colspan="5" style="padding:24px;color:#64748b;">${emptyMap[VIEW_TAB] || emptyMap.all}</td></tr>`;
   document.getElementById("cntBuy").textContent = buyCnt;
   document.getElementById("cntWait").textContent = waitCnt;
   document.getElementById("cntKick").textContent = kickCnt;
@@ -5198,7 +5280,7 @@ def main():
                 "c1_cmd": res.get("c1_cmd", "-"), "c2_top": res.get("c2_top", "-"), "c2_bot": res.get("c2_bot", "-"),
                 "c3_top": res.get("c3_top", "-"), "c3_bot": res.get("c3_bot", "-"), "c4_top": res.get("c4_top", "-"), "c4_bot": res.get("c4_bot", "-"),
                 "has_fatal_risk": has_risk, "bad_red_tags": res.get("bad_red_tags") or [], "bad_yellow_tags": res.get("bad_yellow_tags") or [], "blocked_reason": blocked_reason,
-                "lw_mingpan": lw_mp, "lw_anpan": lw_ap, "lw_ts": lw_ts,
+                "lw_mingpan": lw_mp, "lw_anpan": lw_ap, "lw_total": (round(float(mp_w or 0.0) + float(ap_w or 0.0), 2) if (mp_w is not None or ap_w is not None) else None), "lw_ts": lw_ts,
                 "signal": sig, "signal_tip": sig_tip, "lw_keep": lw_keep,
             })
         else:
@@ -5233,7 +5315,7 @@ def main():
                 "today_res": round(cp * 1.04, 2), "tom_def": round(cp * 0.965, 2), "def_label": "紧止损", "tom_res": round(cp * 1.04, 2), "tom_res_name": "压",
                 "c1_cmd": "K线不足60日或非主板", "c2_top": "-", "c2_bot": "-", "c3_top": "-", "c3_bot": "-", "c4_top": "数据不足", "c4_bot": "-",
                 "has_fatal_risk": False, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "K线不足60日或非主板",
-                "lw_mingpan": lw_mp, "lw_anpan": lw_ap, "lw_ts": lw_ts, "signal": fb_sig, "signal_tip": fb_tip, "lw_keep": is_manual,
+                "lw_mingpan": lw_mp, "lw_anpan": lw_ap, "lw_total": (round(float(mp_w or 0.0) + float(ap_w or 0.0), 2) if (mp_w is not None or ap_w is not None) else None), "lw_ts": lw_ts, "signal": fb_sig, "signal_tip": fb_tip, "lw_keep": is_manual,
             })
     # 零噪音：云端判定淘汰的自动选股直接静默清理（手动/持仓/T+1守护永久豁免）
     kept_rows = []
