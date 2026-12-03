@@ -91,17 +91,6 @@
     "res_price": 21.22
   },
   {
-    "code": "002967",
-    "name": "广电计量",
-    "group": "手动自选",
-    "source": "manual",
-    "hold_cost": 17.69,
-    "hold_peak": 17.69,
-    "hold_dd_pct": 3.5,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-03"
-  },
-  {
     "code": "002345",
     "name": "潮宏基",
     "group": "手动自选",
@@ -122,7 +111,7 @@
     "hit_times": 1,
     "v98_tag": "🔥主力[底→启]｜3图·5灯·评80",
     "def_price": 6.35,
-    "res_price": 7.0,
+    "res_price": 7,
     "signal_pool": "DI_TO_QI",
     "signal_date": "2026-12-03",
     "signal_close": 6.68,
