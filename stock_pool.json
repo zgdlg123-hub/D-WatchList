@@ -1,5 +1,38 @@
 [
   {
+    "code": "002768",
+    "name": "国恩股份",
+    "group": "V15.7低位龙头",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🚀二梯队龙头[准龙]｜3图·5灯",
+    "def_price": 54.56,
+    "res_price": 60.22
+  },
+  {
+    "code": "600057",
+    "name": "厦门象屿",
+    "group": "V15.7蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破6.23点火",
+    "def_price": 5.57,
+    "res_price": 6.36
+  },
+  {
+    "code": "601808",
+    "name": "中海油服",
+    "group": "V15.7蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破13.00点火",
+    "def_price": 11.65,
+    "res_price": 12.95
+  },
+  {
     "code": "603444",
     "name": "吉比特",
     "group": "一键智选",
@@ -81,7 +114,7 @@
   {
     "code": "601678",
     "name": "滨化股份",
-    "group": "V15.6低位龙头",
+    "group": "V15.7低位龙头",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
@@ -92,7 +125,7 @@
   {
     "code": "002069",
     "name": "獐子岛",
-    "group": "V15.6低位龙头",
+    "group": "V15.7低位龙头",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
@@ -103,24 +136,24 @@
   {
     "code": "601058",
     "name": "赛轮轮胎",
-    "group": "V15.6蓄势预备",
+    "group": "V15.7蓄势预备",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.91点火",
     "def_price": 11.62,
-    "res_price": 12.92
+    "res_price": 12.78
   },
   {
     "code": "603871",
     "name": "嘉友国际",
-    "group": "V15.6蓄势预备",
+    "group": "V15.7蓄势预备",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.44点火",
     "def_price": 11.21,
-    "res_price": 12.78
+    "res_price": 12.71
   },
   {
     "code": "000729",
@@ -136,13 +169,13 @@
   {
     "code": "002895",
     "name": "川恒股份",
-    "group": "V15.6蓄势预备",
+    "group": "V15.7蓄势预备",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破31.71点火",
     "def_price": 28.56,
-    "res_price": 33.32
+    "res_price": 32.89
   },
   {
     "code": "000525",
@@ -237,13 +270,13 @@
   {
     "code": "600301",
     "name": "华锡有色",
-    "group": "V15.6蓄势预备",
+    "group": "V15.7蓄势预备",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 47.29
+    "res_price": 47.02
   },
   {
     "code": "002078",
