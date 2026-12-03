@@ -1,5 +1,19 @@
 [
   {
+    "code": "603444",
+    "name": "吉比特",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "002230",
+    "name": "科大讯飞",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
     "code": "002917",
     "name": "金奥博",
     "group": "V15.6底→启",
@@ -43,7 +57,7 @@
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "自选体检｜5灯·厚安全垫",
-    "def_price": 27.0,
+    "def_price": 27,
     "res_price": 29.55
   },
   {
@@ -239,7 +253,7 @@
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.16点火",
-    "def_price": 13.0,
+    "def_price": 13,
     "res_price": 14.11
   },
   {
