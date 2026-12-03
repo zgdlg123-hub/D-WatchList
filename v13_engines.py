@@ -69,12 +69,52 @@ EXIT_MODE_CN = {
 # 前向追踪池永久留档门槛
 FORWARD_MIN_TOTAL_SCORE = 70
 FORWARD_MIN_TECH_SCORE = 54
+SLIP_PCT = 0.25
+
+
 def _sf(v, default=0.0):
     try:
         f = float(v)
         return default if (math.isnan(f) or math.isinf(f)) else f
     except Exception:
         return default
+
+
+def check_scissor_guard(sh_pct, zz1000_pct):
+    """16人委员会宏观择时总闸：权重护盘剪刀差识别（与 watch_dashboard.py 1:1 同步）"""
+    if sh_pct is None or zz1000_pct is None:
+        return False
+    sh_p = _sf(sh_pct, 0.0)
+    z_p = _sf(zz1000_pct, 0.0)
+    return bool(((sh_p - z_p) >= 1.2 and z_p <= -0.8) or (sh_p >= 0.0 and z_p <= -1.2))
+
+
+def calc_anomaly_risk_py(s, i):
+    """A股主板异动监管红线距离检测（近3日/近10日涨幅，与看板与通达信V2 1:1同步）"""
+    C = s["C"]
+    c_i = _sf(C[i], 0.0)
+    if c_i <= 0:
+        return {"level": "none", "g3": 0.0, "g10": 0.0}
+    c3 = _sf(C[i - 3], 0.0) if i >= 3 else 0.0
+    c10 = _sf(C[i - 10], 0.0) if i >= 10 else 0.0
+    g3 = round((c_i / c3 - 1.0) * 100.0, 1) if c3 > 0 else 0.0
+    g10 = round((c_i / c10 - 1.0) * 100.0, 1) if c10 > 0 else 0.0
+    if g3 >= 23.0 or g10 >= 85.0:
+        return {"level": "high", "g3": g3, "g10": g10}
+    if g3 >= 18.0 or g10 >= 65.0:
+        return {"level": "warn", "g3": g3, "g10": g10}
+    return {"level": "none", "g3": g3, "g10": g10}
+
+
+def classify_dip_fill_quality(sig_close, entry, dip_px, l1, c1):
+    """逆向选择质量判别（破解-1.5%排队假象：区分温和可吸 / 秒过难排队 / 逆向飞刀）"""
+    if entry <= 0 or sig_close <= 0:
+        return "✅温和可吸"
+    if l1 <= entry * 0.965 and c1 <= entry * 0.975:
+        return "⚠️逆向飞刀"
+    if l1 > dip_px * 0.996 and c1 >= sig_close * 1.010:
+        return "⚡秒过难排队"
+    return "✅温和可吸"
 # ==================== 一梯队冠军引擎 1：箱体压紧·倍量出坑（BOX_BREAK） ====================
 def eval_box_break(s, i, mv=50.0, is_loss=False, is_low_val=False):
     if mv < 15.0 or mv > 500.0 or i < 25:
@@ -453,37 +493,70 @@ def evaluate_all_v13_patterns(s, i, mv=50.0, is_loss=False, is_low_val=False, ma
                 "reason": f"{sub_h.get('hit_cnt', 2)}图共振[{sub_h.get('hit_word', '')}]·评{sub_h.get('v156_score', 0):.0f}",
             })
     return hits
+def _unpack_bar_ohlc(bar):
+    if len(bar) >= 5:
+        return float(bar[1]), float(bar[2]), float(bar[3]), float(bar[4])
+    return float(bar[0]), float(bar[1]), float(bar[2]), float(bar[3])
 
 
-def simulate_v156_dip_trade(sig_close, bars_after, fee_pct=0.20):
+def _settle_sell8_from_bars(entry, o1, h1, l1, c1, b2, fee_pct=0.20):
+    o2, h2, l2, c2 = _unpack_bar_ohlc(b2)
+    sl35 = round(entry * 0.965, 2)
+    be02 = round(entry * 1.002, 2)
+    tp35 = round(entry * 1.035, 2)
+    tp50 = round(entry * 1.050, 2)
+    tp60 = round(entry * 1.060, 2)
+    def _r(px):
+        return round((px / entry - 1.0) * 100.0 - fee_pct, 2)
+    if l1 <= sl35:
+        return _r(min(o1, sl35)), "买后T1止损-3.5%"
+    arm = (h1 >= tp35) and (c1 >= entry * 1.01)
+    fl = be02 if arm else sl35
+    if l2 <= fl:
+        return _r(min(o2, fl)), ("买后T2保本走" if arm else "买后T2止损-3.5%")
+    if h2 >= tp60:
+        return _r(max(o2, tp50 if c2 < tp50 else c2)), "买后T2锁+5%大肉"
+    return _r(c2), "买后T2尾盘闭环"
+
+
+def simulate_v156_dip_trade(sig_close, bars_after, fee_pct=0.20, slip_pct=SLIP_PCT):
     """
-    V15.6 实盘温和绿盘低吸(-1.5%, 开盘-3.0%~+1.0%) 真实结算器（供 forward_tracker.py 验真）：
-    bars_after: 信号日之后的连续交易日列表 [(o, h, l, c), ...]（至少 3 天：T+1买、买后T1与T2结算）
-    同步结算：方案A（卖6·+2.5%卖半+余半保本） 与 方案B（卖8·原版卖法8）
+    V15.7 实盘温和绿盘低吸(-1.5%, 开盘-3.0%~+1.0%) 全维度打假结算器（兼容4元组与5元组K线）：
+    同步输出：理论卖6 / 理论卖8 / 实盘扣滑点卖8(ret_x8_real) / 防卖飞双仓(ret_anti_fly) / 成交质量(fill_quality)
     """
-    if sig_close <= 0 or len(bars_after) < 3:
+    if sig_close <= 0 or not bars_after:
         return None
-    o1, h1, l1, c1 = bars_after[0]
+    o1, h1, l1, c1 = _unpack_bar_ohlc(bars_after[0])
     if o1 <= 0:
         return None
     op1 = (o1 / sig_close - 1.0) * 100.0
     dip15 = round(sig_close * 0.985, 2)
     if op1 < -3.0 or op1 > 1.0 or l1 > dip15:
-        return {"filled": False, "entry": None, "ret_x6": None, "ret_x8": None, "tag": f"未成交(开{op1:+.1f}%)"}
+        return {
+            "filled": False, "entry": None, "entry_real": None,
+            "ret_x6": None, "ret_x8": None, "ret_x8_real": None, "ret_anti_fly": None,
+            "fill_quality": "放弃" if (op1 < -3.0 or op1 > 1.0) else "踏空",
+            "tag": f"未成交(开{op1:+.1f}%)",
+        }
     entry = min(o1, dip15)
-    o2, h2, l2, c2 = bars_after[1]
-    o3, h3, l3, c3 = bars_after[2]
-
-    def _r(px):
-        return round((px / entry - 1.0) * 100.0 - fee_pct, 2)
-
+    entry_real = min(h1, round(entry * (1.0 + max(float(slip_pct), 0.0) / 100.0), 2))
+    fill_quality = classify_dip_fill_quality(sig_close, entry, dip15, l1, c1)
+    if len(bars_after) < 3:
+        cur_r = round((c1 / entry - 1.0) * 100.0 - fee_pct, 2)
+        cur_real = round((c1 / entry_real - 1.0) * 100.0 - fee_pct, 2)
+        return {
+            "filled": True, "entry": round(entry, 2), "entry_real": round(entry_real, 2),
+            "ret_x6": cur_r, "ret_x8": cur_r, "ret_x8_real": cur_real, "ret_anti_fly": cur_real,
+            "fill_quality": fill_quality, "tag": f"T+1低吸({entry:.2f})·{fill_quality}",
+        }
+    o2, h2, l2, c2 = _unpack_bar_ohlc(bars_after[1])
+    o3, h3, l3, c3 = _unpack_bar_ohlc(bars_after[2])
+    def _r(px, base=entry):
+        return round((px / base - 1.0) * 100.0 - fee_pct, 2)
     sl35 = round(entry * 0.965, 2)
     be02 = round(entry * 1.002, 2)
     tp25 = round(entry * 1.025, 2)
-    tp35 = round(entry * 1.035, 2)
-    tp50 = round(entry * 1.050, 2)
     tp60 = round(entry * 1.060, 2)
-
     # 方案A：卖6（55分批：+2.5%卖半，余半次日保本，冲+6%或T+2清）
     if l2 <= sl35:
         rx6 = _r(min(o2, sl35))
@@ -500,31 +573,40 @@ def simulate_v156_dip_trade(sig_close, bars_after, fee_pct=0.20):
             rx6 = round(0.5 * ra + 0.5 * rb, 2)
         else:
             rx6 = _r(c3)
-
-    # 方案B：卖8（原版卖法8：-3.5%紧止损，T+1冲+3.5%收+1%保本，T+2冲+6%锁+5%，T+2清）
-    if l2 <= sl35:
-        rx8 = _r(min(o2, sl35))
-        tag8 = "买后T1止损-3.5%"
-    else:
-        arm = (h2 >= tp35) and (c2 >= entry * 1.01)
-        fl = be02 if arm else sl35
-        if l3 <= fl:
-            rx8 = _r(min(o3, fl))
-            tag8 = "买后T2保本走" if arm else "买后T2止损-3.5%"
-        elif h3 >= tp60:
-            rx8 = _r(max(o3, tp50 if c3 < tp50 else c3))
-            tag8 = "买后T2锁+5%大肉"
+    # 方案B：卖8（理论 & 实盘扣滑点）
+    rx8, tag8 = _settle_sell8_from_bars(entry, o2, h2, l2, c2, bars_after[2], fee_pct=fee_pct)
+    rx8_real, _ = _settle_sell8_from_bars(entry_real, o2, h2, l2, c2, bars_after[2], fee_pct=fee_pct)
+    # 方案F：昨涨停防卖飞双仓（基于实盘扣滑点入场价 entry_real）
+    t1_is_zt = (c1 > 0 and (c2 / c1 - 1.0) >= 0.095 and abs(c2 - h2) <= max(0.015, c2 * 0.002))
+    if t1_is_zt:
+        t2_is_zt = (c2 > 0 and (c3 / c2 - 1.0) >= 0.095 and abs(c3 - h3) <= max(0.015, c3 * 0.002))
+        if o3 < c2 * 0.995:
+            r_af = _r(o3, entry_real)
         else:
-            rx8 = _r(c3)
-            tag8 = "买后T2尾盘闭环"
-
+            half1_px = max(o3, c2 * 1.030) if h3 >= c2 * 1.030 else c3
+            if t2_is_zt and len(bars_after) >= 4:
+                o4, h4, l4, c4 = _unpack_bar_ohlc(bars_after[3])
+                half2_px = c4 if l4 >= c3 * 0.998 else min(o4, c3 * 0.998)
+            elif t2_is_zt or l3 >= c2 * 0.998:
+                half2_px = c3
+            else:
+                half2_px = min(o3, c2 * 0.998)
+            r_af = round(0.5 * _r(half1_px, entry_real) + 0.5 * _r(half2_px, entry_real), 2)
+    else:
+        r_af = rx8_real
     return {
         "filled": True,
         "entry": round(entry, 2),
+        "entry_real": round(entry_real, 2),
         "ret_x6": rx6,
         "ret_x8": rx8,
-        "tag": tag8,
+        "ret_x8_real": rx8_real,
+        "ret_anti_fly": r_af,
+        "fill_quality": fill_quality,
+        "tag": f"{tag8}·{fill_quality}",
     }
+
+
 # ==================== 1~2日买点/卖点矩阵模拟器 & 3日确定性尺子 ====================
 def resolve_entry_price(entry_mode, s, i, is_zt_sig=False):
     n = s["n"]
