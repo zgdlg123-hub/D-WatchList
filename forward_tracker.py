@@ -352,7 +352,7 @@ def extract_detail_snapshot(dr, fallback_pool_item=None, rt=None):
         "hold_date": item.get("hold_date") or "",
         "zones": {
             "dip_px": dip_px,
-            "stop_line": round(cp * 0.965, 2) if cp > 0 else 0.0,
+            "stop_line": round(cp * 0.955, 2) if cp > 0 else 0.0,
             "buy_lo": round(cp * 0.978, 2) if cp > 0 else 0.0,
             "buy_hi": round(cp * 0.992, 2) if cp > 0 else 0.0,
             "sell_lo": round(cp * 1.035, 2) if cp > 0 else 0.0,
@@ -406,7 +406,7 @@ def build_record_from_source(code, track_kind, trade_date, data_row, pool_item, 
         "env": env_label,
         "sig_close": cur_px,
         "entry": entry_px,
-        "stop_line": round(v98.to_float(z.get("stop_line"), entry_px * 0.965), 2) if entry_px > 0 else 0.0,
+        "stop_line": round(v98.to_float(z.get("stop_line"), entry_px * 0.955), 2) if entry_px > 0 else 0.0,
         "sell_lo": round(v98.to_float(z.get("sell_lo"), entry_px * 1.035), 2) if entry_px > 0 else 0.0,
         "sell_hi": round(v98.to_float(z.get("sell_hi"), entry_px * 1.060), 2) if entry_px > 0 else 0.0,
         "price_now": cur_px,
@@ -626,7 +626,7 @@ def calc_stats_summary(records, trade_date, ledger=None):
         "DI_TO_QI": "🔥底→启",
         "KW_RES": "⚡提纯共振",
         "BOX_BREAK": "📦箱体倍阳",
-        "GAP_BREAK": "⚡突破缺口",
+        "GAP_BREAK": "⚡突破缺口(旧)",
         "DRAGON": "🚀低位龙头",
         "DIAG": "📌自选/其他",
     }
@@ -1622,7 +1622,7 @@ function buildModalRulerHtml(s, z) {
   return `
     <div class="ruler-card">
       <div class="ruler-hd">
-        <span>📏 V15.6 四色买卖区间地图（黄点=现价 · 亮框=当前落点）</span>
+        <span>📏 V15.7 四色买卖区间地图（黄点=现价 · 亮框=当前落点）</span>
         <span class="ruler-stage">${esc(z.zoneLocTxt)}</span>
       </div>
       <div class="ruler-wrap">
@@ -1692,7 +1692,7 @@ function buildModalDiagCardHtml(rec, s, z) {
     badItems.push(`<span class="sev-tag crit">严重</span>触发盘面逃顶/排雷红线${s.bad_red_tags && s.bad_red_tags.length ? "【" + esc(s.bad_red_tags.join("/")) + "】" : ""}`);
   }
   if (s.is_loss) badItems.push(`<span class="sev-tag med">中等减分</span>业绩亏损(PE=${s.pe_ttm})，短线需防突发利空`);
-  if (Number(s.price || 0) < z.stop_line) badItems.push(`<span class="sev-tag crit">严重</span>现价已跌破紧止损线 ${z.stop_line.toFixed(2)}`);
+  if (Number(s.price || 0) < z.stop_line) badItems.push(`<span class="sev-tag crit">严重</span>现价已跌破卖10防针止损线 ${z.stop_line.toFixed(2)}`);
 
   let cardCls = "warn", title = "", prob = "", probCls = "", talk = "", act = "";
   const isHold = Boolean(rec.is_hold || rec.track_kind === "HOLD");
@@ -1703,11 +1703,11 @@ function buildModalDiagCardHtml(rec, s, z) {
       talk = `持仓成本 <b>${Number(rec.hold_cost || 0).toFixed(2)}</b>，现价 <b>${Number(rec.price_now || 0).toFixed(2)}</b>（盈亏 ${fmtPct(rec.cum_ret_now)}）。已触防守红线，严禁扛单。`;
       act = `反抽无力立刻止损离场；下方-4.5%防针红线 ${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)}。`;
     } else if (pnl >= 6.0) {
-      cardCls = "buy"; title = "💼 持仓诊断：浮盈丰厚，进入卖法8移动锁利期"; prob = "📈 格局锁利"; probCls = "up";
+      cardCls = "buy"; title = "💼 持仓诊断：浮盈丰厚，进入👑卖10移动锁利期"; prob = "📈 格局锁利"; probCls = "up";
       talk = `当前浮盈 ${fmtPct(rec.cum_ret_now)}，已激活 +5% 移动锁利线（${(Number(rec.hold_cost || 0) * 1.05).toFixed(2)}），不破继续拿、回落触线果断落袋。`;
-      act = `移动锁利线 ${(Number(rec.hold_cost || 0) * 1.05).toFixed(2)}，未破继续持有，T+2尾盘闭环。`;
+      act = `移动锁利线 ${(Number(rec.hold_cost || 0) * 1.05).toFixed(2)}，未破继续持有，最晚 T+3 尾盘闭环。`;
     } else {
-      cardCls = "buy"; title = "💼 持仓诊断：结构可控，按卖法8纪律持有"; prob = "🔵 持仓观察";
+      cardCls = "buy"; title = "💼 持仓诊断：结构可控，按👑卖10/🎯卖7纪律持有"; prob = "🔵 持仓观察";
       talk = `当前盈亏 ${fmtPct(rec.cum_ret_now)}，紧盯 👑卖10 -4.5%防针止损线（${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)}）与 🎯卖7 +3.0%卖半线（${(Number(rec.hold_cost || 0) * 1.030).toFixed(2)}）。`;
       act = `守-4.5%防针止损 ${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)} ｜ 冲+2.5%抬早保本拿到T+3 ｜ 求稳冲 ${(Number(rec.hold_cost || 0) * 1.030).toFixed(2)}(+3.0%)可卖半(卖7)。`;
     }
@@ -1718,7 +1718,7 @@ function buildModalDiagCardHtml(rec, s, z) {
     prob = isGood ? "📈 追踪观察·高分尖子" : "📉 警惕走坏";
     probCls = isGood ? "up" : "dn";
     talk = `入池日 <b>${esc(rec.date)}</b>，综合 <b>${rankSc} 分</b>（${esc(rec.hit_summary || "-")}），当前 ${esc(z.zoneLocTxt)}。${rec.v156_dip_filled === true ? `次日已触发 -1.5% 低吸(实${rec.v156_dip_entry_real || rec.v156_dip_entry})，👑卖10 ${fmtPct(rec.v157_ret_x10_real ?? rec.v156_ret_x8_real)} / 🎯卖7 ${fmtPct(rec.v157_ret_x7_real ?? rec.v156_ret_x6)}。` : `追踪状态：${esc(rec.v156_dip_tag || "待次日开盘")}。`}`;
-    act = `绿盘低吸锚点 <b class="b-good">${z.dip_px.toFixed(2)}</b> ｜ 紧止损 <b class="b-bad">${z.stop_line.toFixed(2)}</b> ｜ 方案A卖半 <b>${z.split25_px.toFixed(2)}</b> ｜ 方案B锁利 <b class="b-warn">${z.sell_hi.toFixed(2)}</b>。`;
+    act = `右侧低吸锚点 <b class="b-good">${z.dip_px.toFixed(2)}</b> ｜ 防针损(-4.5%) <b class="b-bad">${z.stop_line.toFixed(2)}</b> ｜ 🎯卖7卖半(+3%) <b>${z.split25_px.toFixed(2)}</b> ｜ 👑卖10锁利(+6%) <b class="b-warn">${z.sell_hi.toFixed(2)}</b>。`;
   }
 
   return `
