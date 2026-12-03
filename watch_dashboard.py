@@ -542,7 +542,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .pd-item { background: rgba(20,29,46,0.88); border: 1px solid #1f2b42; border-radius: 8px; padding: 7px 9px; font-size: 12px; line-height: 1.55; color: #e2e8f0; }
     .pd-item b.k { color: #94a3b8; display: block; font-size: 11px; margin-bottom: 2px; }
     .pd-item.full { grid-column: 1 / -1; border-color: #334155; background: rgba(15,23,42,0.92); }
-    .pd-hm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+    .pd-verdict-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 9px; background: rgba(9,14,26,0.9); border: 1px solid rgba(148,163,184,0.24); margin-bottom: 8px; font-size: 12px; }
+    .pd-verdict-pill { padding: 2.5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 900; }
+    .pd-verdict-pill.go { background: #16a34a; color: #fff; }
+    .pd-verdict-pill.wait { background: #2563eb; color: #fff; }
+    .pd-verdict-pill.warn { background: #d97706; color: #fff; }
+    .pd-verdict-pill.stop { background: #dc2626; color: #fff; }
+    .pd-fold-hm { margin-top: 7px; border-radius: 9px; border: 1px solid #26344d; background: rgba(15,23,42,0.75); overflow: hidden; }
+    .pd-fold-hm summary { list-style: none; padding: 7px 10px; font-size: 11.8px; font-weight: 800; color: #cbd5e1; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .pd-fold-hm summary::-webkit-details-marker { display: none; }
+    .pd-fold-hm-body { padding: 8px 10px; border-top: 1px dashed #26344d; }
+    .pd-hm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     @media (max-width: 600px) { .pd-hm-grid { grid-template-columns: 1fr; } }
     .pd-hm-box { border-radius: 9px; padding: 8px 10px; font-size: 12px; line-height: 1.55; }
     .pd-hm-box.ok { background: rgba(22,163,74,0.14); border: 1px solid rgba(74,222,128,0.4); color: #dcfce7; }
@@ -3628,6 +3638,21 @@ function buildPlainDiagnosisHtml(s, pa, hf, h) {
     ? `<span>⚡ 箱顶点火价 <b class="b-good">${z.trigger_price.toFixed(2)}</b></span> ｜ <span>🔴 箱底淘汰线 <b class="b-bad">${z.box_floor.toFixed(2)}</b></span> ｜ <span>🔭 暂不做T，放量站上箱顶再看</span>`
     : `<span>🟢 绿盘低吸 <b class="b-good">${z.dip_px.toFixed(2)}</b></span> ｜ <span>🔴 紧止损 <b class="b-bad">${z.stop_line.toFixed(2)}</b></span> ｜ <span>🟡 方案A卖半 <b>${(z.split25_px || z.sell_lo).toFixed(2)}</b></span> ｜ <span>🟠 方案B锁利 <b class="b-warn">${z.sell_hi.toFixed(2)}</b></span>`;
 
+  let canActCls = "wait", canActTxt = "👀 暂勿追高 · 等低吸区";
+  if (h) {
+    if (h.level === "danger" || redTags.length > 0) { canActCls = "stop"; canActTxt = "🚨 触红线 · 优先卖出"; }
+    else if (h.level === "profit") { canActCls = "warn"; canActTxt = "🟠 触锁利 · 果断落袋"; }
+    else { canActCls = "go"; canActTxt = "🛡️ 持仓稳 · 守线拿"; }
+  } else if (hasFatalRisk || mktBlocked || !openOk || cardCls === "stop") {
+    canActCls = "stop"; canActTxt = "🛑 别动手 · 存在硬伤";
+  } else if (z.is_t1_watch && pa.state === "T1_DIP_HIT" && !pa.blockChase) {
+    canActCls = "go"; canActTxt = "🟢 踩进绿区 · 可分仓买";
+  } else if (pt === "COIL_PREP") {
+    canActCls = "wait"; canActTxt = "🔭 蓄势中 · 等破箱顶";
+  } else {
+    canActCls = "wait"; canActTxt = "⏳ 等绿盘(-1.5%) · 勿追";
+  }
+
   return `
     <div class="plain-diag ${cardCls}">
       <div class="pd-head-row">
@@ -3638,28 +3663,33 @@ function buildPlainDiagnosisHtml(s, pa, hf, h) {
         <div class="pd-head-right">
           <div class="pd-top" style="margin-bottom:4px;">
             <div class="pd-title">${verdictTitle}</div>
-            <div class="pd-prob ${probCls}">${probBadge}</div>
+            <span class="pd-verdict-pill ${canActCls}">${canActTxt}</span>
           </div>
           <div style="font-size:11.2px;color:#94a3b8;">${esc(hitSumTxt)} ｜ 技分 ${techSc}${v156Sc > 0 ? ` · 评${v156Sc.toFixed(0)}` : ""} ｜ 行业 ${esc(s.real_industry || "主板")}</div>
         </div>
       </div>
+      <div class="pd-verdict-strip">
+        <div><span>👉 <b>当下动作：</b>${actionPlain}</span></div>
+        <span class="pd-prob ${probCls}">${probBadge}</span>
+      </div>
+      <div class="pd-talk">${talkHtml}</div>
       ${lwStripHtml}
       <div id="csProfileBar_${esc(code)}">${buildProfilePreviewHtml(s)}</div>
-      <div class="pd-talk">${talkHtml}</div>
-      <div class="pd-hm-grid">
-        <div class="pd-hm-box ok">
-          <div class="hm-hd">✅ 好的地方 / 支撑亮点（${goodItems.length}项）</div>
-          ${goodItems.length ? goodItems.map(x => `• ${x}`).join("<br>") : "• 暂无突出多头亮点"}
+      <details class="pd-fold-hm">
+        <summary><span>🔍 展开亮点(${goodItems.length}项)与减分短板(${badItems.length}项)明细</span><span style="font-size:10.8px;color:#38bdf8;">点开查看 ▾</span></summary>
+        <div class="pd-fold-hm-body">
+          <div class="pd-hm-grid">
+            <div class="pd-hm-box ok">
+              <div class="hm-hd">✅ 好的地方 / 支撑亮点（${goodItems.length}项）</div>
+              ${goodItems.length ? goodItems.map(x => `• ${x}`).join("<br>") : "• 暂无突出多头亮点"}
+            </div>
+            <div class="pd-hm-box miss">
+              <div class="hm-hd">⚠️ 减分项 / 风险短板（${badItems.length}项 · 标清轻重）</div>
+              ${badItems.length ? badItems.map(x => `• ${x}`).join("<br>") : "• 暂无明显短板或扣分项"}
+            </div>
+          </div>
         </div>
-        <div class="pd-hm-box miss">
-          <div class="hm-hd">⚠️ 减分项 / 风险短板（${badItems.length}项 · 标清轻重）</div>
-          ${badItems.length ? badItems.map(x => `• ${x}`).join("<br>") : "• 暂无明显短板或扣分项"}
-        </div>
-      </div>
-      <div class="pd-list">
-        <div class="pd-item full"><b class="k">👉 操作建议</b>${actionPlain}</div>
-      </div>
-
+      </details>
     </div>
   `;
 }
@@ -3783,8 +3813,8 @@ function buildUnifiedTopSummaryHtml(s) {
       <button class="cs-fr-btn" onclick="openHoldModal('${esc(code)}')">💼 ${hasHold ? "改持仓" : "记持仓"}</button>
       ${watchBtnHtml}
     </div>
-    ${buildPlainDiagnosisHtml(s, pa, hf, h)}
     ${buildPriceRulerHtml(s, pa)}
+    ${buildPlainDiagnosisHtml(s, pa, hf, h)}
   `;
 }
 
