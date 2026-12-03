@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 14:37",
+  "updated_at": "2026-12-03 14:46",
   "trade_date": "2026-12-03",
   "min_pick_score": 90,
   "ledger_stat": {
@@ -10,8 +10,8 @@
     "sum_net": 0.0
   },
   "hold_cnt": 2,
-  "hold_avg_pnl": -0.45,
-  "top90_cnt": 12,
+  "hold_avg_pnl": -0.14,
+  "top90_cnt": 13,
   "settled_cnt": 0,
   "fill_rate": 0.0,
   "slip_pct": 0.25,
@@ -72,7 +72,7 @@
   "lw_groups": [
     {
       "label": "明暗双入",
-      "total": 10,
+      "total": 11,
       "filled": 0,
       "x6": {
         "cnt": 0,
@@ -124,7 +124,7 @@
   "pt_groups": [
     {
       "label": "🔥底→启",
-      "total": 4,
+      "total": 5,
       "filled": 0,
       "x6": {
         "cnt": 0,

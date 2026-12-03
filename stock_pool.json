@@ -43,13 +43,13 @@
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔥主力[底→启]｜3图·5灯·评80",
-    "def_price": 6.37,
-    "res_price": 7.02,
+    "def_price": 6.35,
+    "res_price": 7.0,
     "signal_pool": "DI_TO_QI",
     "signal_date": "2026-12-03",
-    "signal_close": 6.7,
+    "signal_close": 6.68,
     "signal_score": 61,
-    "signal_stop": 6.37,
+    "signal_stop": 6.35,
     "signal_word": "底→启",
     "signal_reason": "主图+资金+雷达"
   },
@@ -60,14 +60,14 @@
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜2图·5灯·评74",
-    "def_price": 16.35,
-    "res_price": 18.04,
+    "v98_tag": "🔥主力[底→启]｜2图·5灯·评78",
+    "def_price": 16.37,
+    "res_price": 18.06,
     "signal_pool": "DI_TO_QI",
     "signal_date": "2026-12-03",
-    "signal_close": 17.2,
-    "signal_score": 57,
-    "signal_stop": 16.35,
+    "signal_close": 17.22,
+    "signal_score": 59,
+    "signal_stop": 16.37,
     "signal_word": "底→启",
     "signal_reason": "资金+雷达"
   },
@@ -254,7 +254,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.91点火",
     "def_price": 11.62,
-    "res_price": 12.79
+    "res_price": 12.77
   },
   {
     "code": "603871",
@@ -265,7 +265,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.44点火",
     "def_price": 11.21,
-    "res_price": 12.71
+    "res_price": 12.68
   },
   {
     "code": "000729",
@@ -287,7 +287,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破31.71点火",
     "def_price": 28.56,
-    "res_price": 32.81
+    "res_price": 32.76
   },
   {
     "code": "000525",
@@ -388,7 +388,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 47.06
+    "res_price": 46.98
   },
   {
     "code": "002078",
@@ -399,7 +399,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.16点火",
     "def_price": 13.0,
-    "res_price": 13.99
+    "res_price": 13.98
   },
   {
     "code": "601139",
@@ -415,13 +415,13 @@
   {
     "code": "000683",
     "name": "博源化工",
-    "group": "V15.6蓄势预备",
+    "group": "V15.7蓄势预备",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破6.38点火",
     "def_price": 5.79,
-    "res_price": 6.62
+    "res_price": 6.57
   },
   {
     "code": "600535",
