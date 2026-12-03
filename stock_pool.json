@@ -40,96 +40,6 @@
     "hold_date": "2026-12-03"
   },
   {
-    "code": "603123",
-    "name": "翠微股份",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03"
-  },
-  {
-    "code": "000603",
-    "name": "盛达资源",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03"
-  },
-  {
-    "code": "600057",
-    "name": "厦门象屿",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破6.23点火",
-    "def_price": 5.57,
-    "res_price": 6.36
-  },
-  {
-    "code": "601808",
-    "name": "中海油服",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破13.00点火",
-    "def_price": 11.65,
-    "res_price": 12.9
-  },
-  {
-    "code": "603444",
-    "name": "吉比特",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03"
-  },
-  {
-    "code": "002230",
-    "name": "科大讯飞",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03"
-  },
-  {
-    "code": "002345",
-    "name": "潮宏基",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜2图·5灯·评70",
-    "def_price": 7.75,
-    "res_price": 8.55,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 8.15,
-    "signal_score": 54,
-    "signal_stop": 7.75,
-    "signal_word": "底→启",
-    "signal_reason": "资金+雷达",
-    "hold_cost": 8.052,
-    "hold_peak": 8.052,
-    "hold_dd_pct": 3.5,
-    "hold_date": "2026-12-03"
-  },
-  {
-    "code": "603159",
-    "name": "上海亚虹",
-    "group": "V15.6底→启",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜3图·5灯·评68",
-    "def_price": 19.86,
-    "res_price": 21.91,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 20.89,
-    "signal_score": 53,
-    "signal_stop": 19.86,
-    "signal_word": "底→启",
-    "signal_reason": "主图+资金+雷达"
-  },
-  {
     "code": "601678",
     "name": "滨化股份",
     "group": "一键智选",
@@ -185,31 +95,6 @@
     "res_price": 32.76
   },
   {
-    "code": "000525",
-    "name": "红太阳",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03"
-  },
-  {
-    "code": "002683",
-    "name": "广东宏大",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜3图·5灯·评84",
-    "def_price": 28.52,
-    "res_price": 30.71,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 29.28,
-    "signal_score": 64,
-    "signal_stop": 28.52,
-    "signal_word": "底→启",
-    "signal_reason": "主图+资金+雷达"
-  },
-  {
     "code": "603977",
     "name": "国泰集团",
     "group": "V15.6低位龙头",
@@ -230,17 +115,6 @@
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
     "res_price": 46.98
-  },
-  {
-    "code": "002078",
-    "name": "太阳纸业",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破14.16点火",
-    "def_price": 13,
-    "res_price": 13.98
   },
   {
     "code": "000683",
