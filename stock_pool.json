@@ -69,28 +69,6 @@
     "res_price": 3.26
   },
   {
-    "code": "002833",
-    "name": "弘亚数控",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破17.26点火",
-    "def_price": 15.39,
-    "res_price": 17.58
-  },
-  {
-    "code": "002039",
-    "name": "黔源电力",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破20.78点火",
-    "def_price": 18.09,
-    "res_price": 21.22
-  },
-  {
     "code": "002345",
     "name": "潮宏基",
     "group": "手动自选",
