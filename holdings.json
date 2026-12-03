@@ -8,5 +8,15 @@
     "hold_half_sell_px": null,
     "hold_date": "2026-12-03",
     "updated_at": "2026-12-03 13:54:44"
+  },
+  "002967": {
+    "code": "002967",
+    "name": "广电计量",
+    "hold_cost": 17.69,
+    "hold_peak": 17.69,
+    "hold_dd_pct": 3.5,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-03",
+    "updated_at": "2026-12-03 14:31:59"
   }
 }
