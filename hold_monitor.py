@@ -14,6 +14,8 @@ PUSHPLUS_TOKEN = os.environ.get("PUSHPLUS_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
 EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual").strip()
 SEND_HEARTBEAT = v98.env_flag("SEND_HEARTBEAT", False)
+TEST_PUSH = v98.env_flag("TEST_PUSH", False)
+TAIL_BUY_POOLS = ("LOW_QI", "DI_TO_QI")
 ENABLE_BUY_ALERTS = v98.env_flag("ENABLE_BUY_ALERTS", True)
 BUY_ALERT_TOP_N = int(os.environ.get("BUY_ALERT_TOP_N", "3") or "3")
 # V15.7 终极主力池：四大王牌 + 箱体倍阳（已摘牌2年打假0组双正的 GAP_BREAK）
@@ -100,6 +102,10 @@ def send_notifications(title: str, md_text: str) -> bool:
             print("钉钉买卖推送返回：", resp.status_code, j, flush=True)
             if resp.status_code == 200 and j.get("errcode") == 0:
                 delivered = True
+            elif j.get("errcode") == 310000:
+                print("❌ 钉钉安全关键词校验失败(errcode=310000)：请在钉钉群机器人「安全设置 -> 自定义关键词」中添加关键词：盯盘", flush=True)
+            else:
+                print(f"❌ 钉钉返回错误：HTTP={resp.status_code} body={j}", flush=True)
         except Exception as e:
             print("钉钉推送异常：", e, flush=True)
     if PUSHPLUS_TOKEN:
@@ -651,19 +657,86 @@ def evaluate_holding_events(
     return new_events, mark_keys, peak, summary_line
 
 
-def build_tail_tomorrow_preview(ref_map, holding_codes, trade_date, now_bj, sent_map, sh_bull20, is_diverge, is_scissor=False):
+def build_morning_brief_v160(holdings, buy_cands, qt_map, ref_map, trade_date, now_bj, sent_map, sh_bull20, sh_ma20, is_diverge, is_scissor=False):
     """
-    14:48~15:06 推送一次「明日低吸预案」（当日新出炉 Top 1~3 王牌，明牌提示：今天尾盘绝不追，明早右侧拐头低吸）
+    V16.0 09:26~09:48 早盘开盘固定战报（每天开盘必推一次，彻底告别“不知道钉钉通没通”）：
+    - 播报大盘 20 日线与剪刀差天气；
+    - 播报全部持仓的实时成本盈亏与防守红线；
+    - 播报今日【🎯 T+1 今日可买】开盘落窗情况（低开 -3%~0% 明牌标绿：黄金打折买点，不误杀！）。
     """
     hm = now_bj.hour * 60 + now_bj.minute
-    if not (14 * 60 + 48 <= hm <= 15 * 60 + 6):
+    if not (9 * 60 + 26 <= hm <= 9 * 60 + 48):
+        return "", None
+    if "SENT" in (sent_map.get("__MORNING_BRIEF__") or []):
+        return "", None
+
+    weather = (
+        f"🔴 上证破20线({sh_ma20:.0f})·禁开新仓" if (not sh_bull20 and sh_ma20 > 0)
+        else ("🔴 分化绞肉市·锁死买区" if is_diverge else ("🟡 权重剪刀差·半仓试水" if is_scissor else "🟢 20线上暖盘·正常开仓"))
+    )
+    lines = [f"#### 🌅 V16.0 早盘战报（{now_bj.strftime('%H:%M')} · {weather}）"]
+    if holdings:
+        lines.append("**💼 当前持仓开盘体检（纯成本防守）：**")
+        for h_item in holdings:
+            c = str(h_item.get("code") or "").strip()
+            q = qt_map.get(v98.code_to_symbol(c))
+            cost = v98.to_float(h_item.get("hold_cost"), 0.0)
+            px = float(q["close"]) if (q and float(q.get("close") or 0) > 0) else cost
+            pnl = ((px - cost) / cost * 100.0) if (cost > 0 and px > 0) else 0.0
+            stop45 = round(cost * 0.955, 2)
+            split30 = round(cost * 1.030, 2)
+            st_ico = "🚨" if pnl <= -4.5 else ("🔥" if pnl >= 5.0 else "🛡️")
+            lines.append(
+                f"- {st_ico} **{h_item.get('name', c)}({c})** 现 `{px:.2f}`（本 `{cost:.2f}` · **`{pnl:+.1f}%`**）｜ 损 `{stop45:.2f}` / 卖半 `{split30:.2f}`"
+            )
+    else:
+        lines.append("- 💼 当前无实盘持仓")
+
+    if buy_cands and sh_bull20 and (not is_diverge):
+        lines.append("\n**🎯 今日可买 T+1（锁定昨日战力分 · 低开不是走坏）：**")
+        for item in buy_cands[:4]:
+            c = str(item.get("code") or "").strip()
+            q = qt_map.get(v98.code_to_symbol(c))
+            ref = ref_map.get(c) or {}
+            sig_c = v98.to_float(item.get("signal_close"), v98.to_float(ref.get("signal_close"), 0.0))
+            frozen_sc = int(v98.to_float(item.get("signal_rank_score"), v98.to_float(ref.get("rank_score"), v98.to_float(item.get("signal_score"), 0))))
+            dip15 = round(sig_c * 0.985, 2) if sig_c > 0 else 0.0
+            px = float(q["close"]) if (q and float(q.get("close") or 0) > 0) else sig_c
+            op = float(q["open"]) if (q and float(q.get("open") or 0) > 0) else px
+            op_pct = ((op - sig_c) / sig_c * 100.0) if (sig_c > 0 and op > 0) else 0.0
+            if op_pct < -3.0:
+                tag = f"🛑 低开{op_pct:.1f}%超红线·放弃"
+            elif op_pct > 1.0:
+                tag = f"🛑 高开+{op_pct:.1f}%超窗·放弃"
+            elif op_pct <= 0.0:
+                tag = f"🟢 黄金低开窗({op_pct:.1f}%)·打折买点"
+            else:
+                tag = f"🔵 平微红(+{op_pct:.1f}%)·等回绿吸"
+            lines.append(
+                f"- **{item.get('name', c)}({c})** [昨{frozen_sc}分] {tag} ｜ 绿吸 **`{dip15:.2f}`**"
+            )
+    elif sh_bull20 and (not is_diverge):
+        lines.append("- 🎯 今日暂无 T+1 待买标的（下午 14:25 自动扫新票）")
+    return "\n".join(lines), "__MORNING_BRIEF__"
+
+
+def build_tail_tomorrow_preview(ref_map, holding_codes, trade_date, now_bj, sent_map, sh_bull20, is_diverge, is_scissor=False):
+    """
+    V16.0 14:35~15:06 尾盘双通道固定战报（彻底区分“14:40可先买底仓” vs “明早T+1低吸”）：
+    - 剔除预备池(COIL_PREP)、换手<1.2%死水股、亏损股、诱多股及验资后<75分杂票；
+    - 👑低灯启 / 🔥底→启 / 🩵推（已验老王且≥75分）：14:40 可先买 10%~15% 底仓防明早踏空；
+    - 🔵突 / 🟡吸 / 📦箱体倍阳：明牌提示今天不追，明早自动转入 T+1 绿区低吸。
+    """
+    hm = now_bj.hour * 60 + now_bj.minute
+    if not (14 * 60 + 35 <= hm <= 15 * 60 + 6):
         return "", None
     if (not sh_bull20) or is_diverge:
         return "", None
     if "SENT" in (sent_map.get("__TAIL_PREVIEW__") or []):
         return "", None
 
-    picks = []
+    tail_starter_picks = []
+    t1_plan_picks = []
     for code, r in ref_map.items():
         if code in holding_codes:
             continue
@@ -674,30 +747,57 @@ def build_tail_tomorrow_preview(ref_map, holding_codes, trade_date, now_bj, sent
             continue
         if bool(r.get("is_loss")) or bool(r.get("has_fatal_risk")) or _is_lw_trap(r):
             continue
-        brk = int(r.get("buy_rank") or 0)
-        vsc = v98.to_float(r.get("v156_score"), 0.0)
+        hsl = v98.to_float(r.get("hsl"), 0.0)
+        if 0 < hsl < 1.2 and (not bool(r.get("is_zt"))):
+            continue
+        mp_w = parse_lw_to_wan(r.get("lw_mingpan"))
+        ap_w = parse_lw_to_wan(r.get("lw_anpan"))
+        has_lw = (mp_w is not None) or (ap_w is not None)
+        lw_pass = bool(has_lw and (ap_w or 0.0) > 0 and (((mp_w or 0.0) > 0) or ((mp_w or 0.0) + (ap_w or 0.0) >= 0) or ((ap_w or 0.0) >= abs(mp_w or 0.0) * 0.55)))
         rk = v98.to_float(r.get("rank_score"), 0.0)
-        if brk in (1, 2, 3) or vsc >= 72.0:
-            picks.append((1 if brk in (1, 2, 3) else 0, vsc, rk, code, r))
-    if not picks:
+        if has_lw and rk < 75.0:
+            continue
+        vsc = v98.to_float(r.get("v156_score"), 0.0)
+        hw = str(r.get("hit_word") or "").strip()
+        is_tail_ok = (pt in TAIL_BUY_POOLS or hw in ("推", "低灯启", "底→启")) and lw_pass and rk >= 75.0
+        entry_tuple = (1 if lw_pass else 0, rk, vsc, code, r)
+        if is_tail_ok:
+            tail_starter_picks.append(entry_tuple)
+        elif rk >= 75.0 or vsc >= 72.0 or int(r.get("buy_rank") or 0) in (1, 2, 3):
+            t1_plan_picks.append(entry_tuple)
+
+    if (not tail_starter_picks) and (not t1_plan_picks):
         return "", None
 
-    picks.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
-    scis_note = " ｜ ⚠️今日存在权重剪刀差，明早降半仓试水" if is_scissor else ""
-    lines = [f"#### 📋 明日低吸预案 Top3（今日尾盘绝不追 · 明早开盘-3%~+1%内等右侧拐头吃卖一{scis_note}）"]
-    for idx_p, (_, vsc, rk, code, r) in enumerate(picks[:3], start=1):
-        px = v98.to_float(r.get("price"), 0.0)
-        if px <= 0:
-            continue
-        dip15 = round(px * 0.985, 2)
-        dip15_real = round(dip15 * 1.0025, 2)
-        stop45 = round(dip15 * 0.955, 2)
-        pt = str(r.get("pool_type") or "")
-        hw = str(r.get("hit_word") or POOL_CN.get(pt, pt))
-        lines.append(
-            f"- **Top{idx_p} {r.get('name', code)}({code})** [{POOL_CN.get(pt, pt)}·{hw}] 收 `{px:.2f}` ｜ "
-            f"明早绿吸 **`{dip15:.2f}`**(实吸`{dip15_real:.2f}`) ｜ 卖10防针损 `{stop45:.2f}`（V15评{vsc:.0f} / 总分{rk:.0f}）"
-        )
+    tail_starter_picks.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+    t1_plan_picks.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+    scis_note = " ｜ ⚠️今日存在权重剪刀差，仓位减半" if is_scissor else ""
+    lines = [f"#### 🔔 V16.0 尾盘双通道战报（{now_bj.strftime('%H:%M')}{scis_note}）"]
+    if tail_starter_picks:
+        lines.append("**⚡ 通道1·14:40 尾盘可先买 10%~15% 底仓（2年回测尾盘双正 · 防明天拉飞踏空）：**")
+        for _, rk, vsc, code, r in tail_starter_picks[:3]:
+            px = v98.to_float(r.get("price"), 0.0)
+            if px <= 0:
+                continue
+            dip15 = round(px * 0.985, 2)
+            stop45 = round(px * 0.955, 2)
+            pt = str(r.get("pool_type") or "")
+            lines.append(
+                f"- ⚡ **{r.get('name', code)}({code})** [{POOL_CN.get(pt, pt)} · `{rk:.0f}分`] 现 `{px:.2f}` ｜ 尾盘轻买底仓，明早踩 `{dip15:.2f}` 再补，防针损 `{stop45:.2f}`"
+            )
+    if t1_plan_picks:
+        lines.append("\n**📋 通道2·明早 T+1 低吸预案（今日不追 · 明早开盘 -3%~+1% 内回绿再吸）：**")
+        for _, rk, vsc, code, r in t1_plan_picks[:3]:
+            px = v98.to_float(r.get("price"), 0.0)
+            if px <= 0:
+                continue
+            dip15 = round(px * 0.985, 2)
+            dip15_real = round(dip15 * 1.0025, 2)
+            stop45 = round(dip15 * 0.955, 2)
+            pt = str(r.get("pool_type") or "")
+            lines.append(
+                f"- 📋 **{r.get('name', code)}({code})** [{POOL_CN.get(pt, pt)} · `{rk:.0f}分`] 收 `{px:.2f}` ｜ 明早绿吸 **`{dip15:.2f}`**(实`{dip15_real:.2f}`) ｜ 防针损 `{stop45:.2f}`"
+            )
     if len(lines) <= 1:
         return "", None
     return "\n".join(lines), "__TAIL_PREVIEW__"
@@ -736,13 +836,15 @@ def main():
     buy_gate_open = bool(ENABLE_BUY_ALERTS and sh_bull20 and (not is_diverge))
 
     buy_cands = collect_t1_buy_candidates(pool, ref_map, trade_date, trade_dates, top_n=BUY_ALERT_TOP_N) if buy_gate_open else []
-    if (not holdings) and (not buy_cands):
+    force_test_push = bool(TEST_PUSH or SEND_HEARTBEAT or (EVENT_NAME == "workflow_dispatch"))
+    if (not holdings) and (not buy_cands) and (not force_test_push):
         state = load_json(STATE_FILE, {})
         if state.get("date") != trade_date:
             state = {"date": trade_date, "sent": {}}
         sent_map = state.get("sent") or {}
         prev_blk, prev_key = build_tail_tomorrow_preview(ref_map, holding_codes, trade_date, now_bj, sent_map, sh_bull20, is_diverge, is_scissor=is_scissor)
-        if (not prev_blk) and (not SEND_HEARTBEAT):
+        morn_blk, _ = build_morning_brief_v160(holdings, buy_cands, {}, ref_map, trade_date, now_bj, sent_map, sh_bull20, sh_ma20, is_diverge, is_scissor=is_scissor)
+        if (not prev_blk) and (not morn_blk):
             print("当前无持仓且无T+1买点守护标的，静默退出。", flush=True)
             return
 
@@ -832,12 +934,18 @@ def main():
             buy_blocks.append("\n".join(block))
 
     # C) 14:48~15:06 明日低吸预案（Top 1~3）
+    morn_blk, morn_key = build_morning_brief_v160(holdings, buy_cands, qt_map, ref_map, trade_date, now_bj, sent_map, sh_bull20, sh_ma20, is_diverge, is_scissor=is_scissor)
+    if morn_blk and morn_key:
+        buy_blocks.insert(0, morn_blk)
+        pending_marks[morn_key] = ["SENT"]
+        if max_prio < 75:
+            max_prio = 75
     prev_blk, prev_key = build_tail_tomorrow_preview(ref_map, holding_codes, trade_date, now_bj, sent_map, sh_bull20, is_diverge, is_scissor=is_scissor)
     if prev_blk and prev_key:
         buy_blocks.append(prev_blk)
         pending_marks[prev_key] = ["SENT"]
-        if max_prio < 70:
-            max_prio = 70
+        if max_prio < 72:
+            max_prio = 72
 
     if pool_dirty:
         save_json(POOL_FILE, pool)
@@ -886,12 +994,12 @@ def main():
             print("⚠️ 推送未确认送达，保留未锁定状态以便下次巡检补发。", flush=True)
     else:
         print(f"✅ V15.7全天巡检平稳（{now_str}，持仓 {len(holdings)} 只 / T+1买点 {len(buy_cands)} 只，无新报警）。", flush=True)
-        if SEND_HEARTBEAT:
-            title = f"🛡️ V15.7全天盯盘测试巡检 {now_str}"
+        if force_test_push:
+            title = f"🔔 盯盘V16.0连通测试与实况战报 {now_str}"
             md_text = (
-                f"### 🛡️ V15.7 盯盘全天买卖守护测试巡检（{now_str}）\n\n"
-                f"> 持仓 `{len(holdings)}` 只 ｜ T+1买点守护 `{len(buy_cands)}` 只{sh_warn}：\n\n"
-                + ("\n".join(f"- {s}" for s in all_summaries) if all_summaries else "- 当前暂无持仓与T+1守护标的")
+                f"### 🔔 V16.0 盯盘买卖守护·通道连通战报（{now_str}）\n\n"
+                f"> 通道状态：✅ **钉钉/推送已正常联通** ｜ 持仓 `{len(holdings)}` 只 ｜ T+1买点守护 `{len(buy_cands)}` 只{sh_warn}\n\n"
+                + ("\n".join(f"- {s}" for s in all_summaries) if all_summaries else "- 当前暂无持仓与T+1守护标的（盘中触线、09:27早盘与14:40尾盘将自动弹窗提醒）")
                 + link_line
             )
             send_notifications(title, md_text)
