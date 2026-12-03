@@ -1,1 +1,75 @@
-[]
+[
+  {
+    "code": "603738",
+    "name": "泰晶科技",
+    "group": "V15.6底→启",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔥主力[底→启]｜3图·5灯·评75",
+    "def_price": 23.32,
+    "res_price": 25.74,
+    "signal_pool": "DI_TO_QI",
+    "signal_date": "2026-12-03",
+    "signal_close": 24.54,
+    "signal_score": 58,
+    "signal_stop": 23.32,
+    "signal_word": "底→启",
+    "signal_reason": "主图+资金+雷达"
+  },
+  {
+    "code": "600301",
+    "name": "华锡有色",
+    "group": "V15.6蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破46.37点火",
+    "def_price": 42.48,
+    "res_price": 47.36
+  },
+  {
+    "code": "600027",
+    "name": "华电国际",
+    "group": "V15.6蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破5.42点火",
+    "def_price": 4.92,
+    "res_price": 5.44
+  },
+  {
+    "code": "600930",
+    "name": "华电新能",
+    "group": "V15.6蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破4.15点火",
+    "def_price": 3.84,
+    "res_price": 4.27
+  },
+  {
+    "code": "601139",
+    "name": "深圳燃气",
+    "group": "V15.6蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破6.54点火",
+    "def_price": 6.01,
+    "res_price": 6.7
+  },
+  {
+    "code": "000683",
+    "name": "博源化工",
+    "group": "V15.6蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破6.38点火",
+    "def_price": 5.79,
+    "res_price": 6.63
+  }
+]
