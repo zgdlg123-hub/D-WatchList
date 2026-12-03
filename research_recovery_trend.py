@@ -571,7 +571,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; background: #0f1624; border: 1px solid #1e293b; border-radius: 13px; margin-bottom: 10px; }
     h1 { font-size: 17px; margin: 0; color: #facc15; }
     .meta { font-size: 11.8px; color: #94a3b8; margin-top: 3px; }
-    .btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; background: #2563eb; color: #fff; }
+    .btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; background: #2563eb; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-ai { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; box-shadow: 0 2px 8px rgba(5,150,105,0.35); }
+    .top-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .copy-toast { display: none; padding: 8px 11px; margin-bottom: 10px; border-radius: 9px; background: rgba(22,163,74,0.2); border: 1px solid #4ade80; color: #bbf7d0; font-size: 12px; font-weight: 700; }
+    .copy-toast.show { display: block; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .tab { border: 1px solid #334155; background: #141d2e; color: #cbd5e1; border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .tab.active { background: #facc15; color: #0f172a; border-color: #facc15; }
@@ -596,6 +600,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .down { color: #4ade80; font-weight: 800; }
     .gold { color: #facc15; font-weight: 800; }
     .note { background: rgba(30,58,138,0.22); border: 1px solid #263859; border-radius: 9px; padding: 8px 11px; font-size: 12px; color: #cbd5e1; line-height: 1.6; margin-bottom: 10px; }
+    .ai-box-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .ai-textarea { width: 100%; height: 220px; background: #070b14; color: #cbd5e1; border: 1px solid #334155; border-radius: 9px; padding: 10px; font-size: 11.5px; line-height: 1.55; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; -webkit-user-select: text; user-select: text; }
   </style>
 </head>
 <body>
@@ -605,8 +611,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <h1>🔬 亏损逐日变红(T+1~T+20精确到每一天) &amp; 大牛股拿住专项回测</h1>
         <div class="meta" id="metaLine">--</div>
       </div>
-      <a class="btn" href="./index.html">← 返回盯盘首页</a>
+      <div class="top-acts">
+        <button class="btn btn-ai" id="btnCopyAi" onclick="copyAiDigest()">📋 一键复制给AI分析</button>
+        <a class="btn" href="./index.html">← 返回盯盘首页</a>
+      </div>
     </div>
+    <div id="copyToast" class="copy-toast"></div>
     <div class="tabs" id="poolTabs"></div>
     <div class="card">
       <h2>📅 模块一：亏损后“精确到每一天(第1天~第20天)”变红概率与代价</h2>
@@ -655,6 +665,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <tbody id="stratTbody"></tbody>
         </table>
       </div>
+    </div>
+
+    <div class="card" id="aiDigestCard">
+      <div class="ai-box-hd">
+        <h2 style="margin:0;">🤖 AI 专用完整数据摘要（底部双保险 · 点按钮或长按全选复制）</h2>
+        <div class="top-acts">
+          <button class="btn btn-ai" id="btnCopyAiBot" onclick="copyAiDigest()">📋 一键复制全部</button>
+          <button class="btn" style="background:#334155;" onclick="selectAiDigestBox()">✅ 全选文本框</button>
+        </div>
+      </div>
+      <textarea id="aiDigestBox" class="ai-textarea" readonly onclick="this.select()"></textarea>
     </div>
   </div>
 <script>
@@ -747,6 +768,95 @@ function renderAll() {
       <td>${st.max_consec_loss || 0}连亏</td>
     </tr>`;
   }).join("");
+  const box = document.getElementById("aiDigestBox");
+  if (box) box.value = buildAiDigestText();
+}
+
+
+function buildAiDigestText() {
+  const m = RPT.meta || {};
+  const lines = [];
+  lines.push(`# V16.2 专项回测数据摘要（逐日解套T+1~T+20 & 主升浪拿住对比）`);
+  lines.push(`样本: ${m.stock_cnt}只主板非亏股 | 区间: ${m.date_min}~${m.date_max} | 买法2实盘成交: ${m.total_events}笔 | 扣费:${m.fee_pct}%+滑点:${m.slip_pct}%`);
+  lines.push(``);
+  (RPT.pool_order || []).forEach(pk => {
+    const p = RPT.pools[pk];
+    if (!p) return;
+    lines.push(`## ${p.name}（共${p.total_trades}笔）`);
+    const bp = p.bull_profile || {};
+    lines.push(`大牛基因(20日冲≥15%): ${bp.big15_cnt}只(${bp.big15_pct}%) | 超级牛(≥25%): ${bp.super25_cnt}只(${bp.super25_pct}%) | 前3日封板:${bp.big15_zt3d_pct}% | 前3日站5日线:${bp.big15_ma5_3d_pct}% | 大牛均益: 卖10=${bp.big15_s10_avg}% / 双轨A=${bp.big15_s3_avg}% / 满仓豁免=${bp.big15_s5_avg}%`);
+    lines.push(`[6大策略对比]`);
+    (RPT.strat_order || []).forEach(sk => {
+      const st = (p.strats && p.strats[sk]) || {};
+      lines.push(`- ${RPT.strat_cn[sk]}: 胜率${st.win}% | 均益${st.avg >= 0 ? '+' : ''}${st.avg}% | 赚≥10%占${st.big10_pct}% | 盈亏比${st.profit_factor} | 最惨${st.worst}% | 最大连亏${st.max_consec_loss}`);
+    });
+    const cohorts = [
+      ["买入当日收盘浮亏(T+1~T+20)", p.loss_day0, 1],
+      ["T+1浅套0%~-4.5%(T+2~T+20)", p.loss_t1_shallow, 2],
+      ["T+1深套破-4.5%(T+2~T+20)", p.loss_t1_deep, 2],
+    ];
+    cohorts.forEach(([lbl, rec, startD]) => {
+      if (!rec || !rec.total) return;
+      lines.push(`[${lbl}] 共${rec.total}笔 | 20日变红${rec.recovered_pct}% | 中位${rec.median_days}天/平均${rec.avg_days}天 | 峰值第${rec.peak_day}天 | 20日仍死套${rec.unrecovered_pct}%(均亏${rec.unrecovered_avg_ret}%/最深${rec.unrecovered_worst_ret}%)`);
+      const dayTokens = (rec.days || []).filter(d => d.day >= startD).map(d =>
+        `T+${d.day}:+${d.new_intra_pct}%/累${d.cum_intra_pct}%(收${d.cum_close_pct}%/套均${d.still_loss_avg}%)`
+      );
+      lines.push(`  逐日: ${dayTokens.join(" | ")}`);
+    });
+    lines.push(``);
+  });
+  return lines.join("\n");
+}
+
+async function copyAiDigest() {
+  const txt = buildAiDigestText();
+  const toast = document.getElementById("copyToast");
+  const btn = document.getElementById("btnCopyAi");
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+      ok = true;
+    }
+  } catch (_) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = document.execCommand("copy");
+      ta.remove();
+    } catch (_) {}
+  }
+  if (toast) {
+    toast.className = "copy-toast show";
+    toast.textContent = ok
+      ? `✅ 已复制完整 AI 专用数据摘要（${txt.length}字，含全部形态 T+1~T+20 逐日变红率与 6 大策略对比），直接粘贴发给 AI 即可！`
+      : "⚠️ 浏览器拦截了自动复制，请重试或升级浏览器权限。";
+  }
+  if (!ok) selectAiDigestBox();
+  if (ok) {
+    ["btnCopyAi", "btnCopyAiBot"].forEach(id => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      const old = b.textContent;
+      b.textContent = "✅ 已复制";
+      setTimeout(() => { b.textContent = old; }, 2200);
+    });
+  }
+}
+
+function selectAiDigestBox() {
+  const box = document.getElementById("aiDigestBox");
+  if (!box) return;
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+  box.focus();
+  box.select();
+  try { box.setSelectionRange(0, box.value.length); } catch (_) {}
 }
 
 window.addEventListener("resize", () => { if (CHART_INST) CHART_INST.resize(); });
