@@ -1,5 +1,17 @@
 [
   {
+    "code": "002967",
+    "name": "广电计量",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-03",
+    "hold_cost": 17.69,
+    "hold_peak": 17.69,
+    "hold_dd_pct": 3.5,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-03"
+  },
+  {
     "code": "300619",
     "name": "金银河",
     "group": "截图导入",
