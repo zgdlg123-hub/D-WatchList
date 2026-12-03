@@ -23,7 +23,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>V16.0 极简联动驾驶舱 · 三套独立评价体系 · 精中选精</title>
+  <title>V16.1 极简联动驾驶舱 · 7×24突发新闻雷达 · 三套独立评价体系</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -685,6 +685,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .ht-score.pnl-dn .n { color: #86efac; font-size: 17px; }
     .ht-score.t1-lock { border-color: #10b981; background: rgba(6,78,59,0.4); }
     .ht-score.t1-lock .n { color: #fef08a; }
+    /* V16.1 7×24 突发新闻雷达条（平时无大事完全隐藏，命中黑天鹅/超级利好才亮起） */
+    .news-radar-bar { display: none; border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; font-size: 12px; line-height: 1.5; border: 1.5px solid #cbd5e1; background: #fff; }
+    .news-radar-bar.show { display: block; }
+    .news-radar-bar.swan { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+    .news-radar-bar.catalyst { background: #f0fdf4; border-color: #22c55e; color: #166534; }
+    .nr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-weight: 800; }
+    .nr-head-main { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nr-list { display: none; margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(15,23,42,0.16); flex-direction: column; gap: 6px; }
+    .nr-list.open { display: flex; }
+    .nr-item { background: rgba(255,255,255,0.88); border: 1px solid rgba(15,23,42,0.1); border-radius: 8px; padding: 7px 9px; color: #1e293b; font-size: 11.8px; line-height: 1.55; }
+    .nr-item.swan { border-left: 3px solid #dc2626; }
+    .nr-item.catalyst { border-left: 3px solid #16a34a; }
+    .nr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 3px; font-size: 11px; }
+    .nr-tag { padding: 1px 6px; border-radius: 4px; font-weight: 800; font-size: 10.5px; }
+    .nr-tag.swan { background: #dc2626; color: #fff; }
+    .nr-tag.catalyst { background: #16a34a; color: #fff; }
+    .nr-stk-btn { border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 4px; padding: 0.5px 5px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+    .nr-modal-box { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: #111827; border: 1px solid #334155; font-size: 11.8px; line-height: 1.55; color: #e2e8f0; }
+    .nr-modal-item { padding: 5px 0; border-bottom: 1px dashed #24324a; }
+    .nr-modal-item:last-child { border-bottom: none; padding-bottom: 0; }
+
   </style>
 </head>
 <body>
@@ -698,7 +719,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap" id="mainHomeWrap">
     <div class="top">
       <div>
-        <h1>📋 V16.0 极简联动驾驶舱 · 三套独立评价体系 · 精中选精</h1>
+        <h1>📋 V16.1 极简联动驾驶舱 · 7×24突发雷达 · 精中选精</h1>
         <div class="meta" id="metaLine">更新：-- ｜ 现价刷新：--</div>
       </div>
       <div class="meta" id="livePill" style="cursor:pointer;padding:4px 9px;background:#ecfdf5;color:#059669;border-radius:999px;font-weight:600;" onclick="toggleAutoLive()">🟢 现价15秒自动刷新</div>
@@ -715,6 +736,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div id="breadthBar" class="breadth-bar" style="margin-bottom:6px;"></div>
       <div id="hubBar" class="hub-bar" style="margin-bottom:0;"></div>
     </div>
+    <!-- V16.1 7×24 突发新闻雷达（平时无大事自动隐藏，命中持仓/待买黑天鹅或超级利好才亮起） -->
+    <div id="newsRadarBar" class="news-radar-bar"></div>
     <!-- 9:25 集合竞价一锤定音面板 -->
     <div id="auctionBar" class="auction-bar"></div>
     <!-- 区2：V16.0 极简 4 大核心按钮（全系统不重复、不迷惑） -->
@@ -975,6 +998,7 @@ if (!REPO || REPO.indexOf("/") === -1) {
 const LW_CACHE_KEY = "DWL_LW_CACHE_V4";
 const HUB_CACHE_KEY = "DWL_HUB_CACHE_V1";
 const IND_CACHE_KEY = "DWL_IND_MAP_V1";
+const LOCAL_CALC_CACHE_KEY = "DWL_LOCAL_CALC_V1";
 const ANN_CACHE_KEY = "DWL_ANN_MINE_V2";
 const PROF_CACHE_KEY = "DWL_PROFILE_CACHE_V1";
 const HOLD_CACHE_KEY = "DWL_HOLDINGS_V2";
@@ -1388,6 +1412,75 @@ function getIndCache() {
   try { const obj = JSON.parse(localStorage.getItem(IND_CACHE_KEY) || "{}"); return (obj && typeof obj === "object") ? obj : {}; } catch (_) { return {}; }
 }
 function saveIndCache(mp) { try { localStorage.setItem(IND_CACHE_KEY, JSON.stringify(mp || {})); } catch (_) {} }
+
+function getLocalCalcCache() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(LOCAL_CALC_CACHE_KEY) || "{}");
+    return (obj && typeof obj === "object") ? obj : {};
+  } catch (_) { return {}; }
+}
+function saveLocalCalcCache(mp) {
+  try {
+    const keys = Object.keys(mp || {});
+    if (keys.length > 80) {
+      keys.sort((a, b) => Number((mp[a] && mp[a]._saved_ms) || 0) - Number((mp[b] && mp[b]._saved_ms) || 0));
+      keys.slice(0, keys.length - 80).forEach(k => delete mp[k]);
+    }
+    localStorage.setItem(LOCAL_CALC_CACHE_KEY, JSON.stringify(mp || {}));
+  } catch (_) {}
+}
+function saveLocalCalcEntry(code, s) {
+  const cStr = String(code || "").trim();
+  if (!cStr || !s) return;
+  const mp = getLocalCalcCache();
+  mp[cStr] = {
+    tech_date: s.tech_date || "",
+    tech_ts: s.tech_ts || "",
+    tech_close: s.tech_close,
+    lights: s.lights,
+    scr: s.scr,
+    winner: s.winner,
+    bot_support: s.bot_support,
+    box_amp20: s.box_amp20,
+    gain60: s.gain60,
+    pos_250: s.pos_250,
+    c1_cmd: s.c1_cmd,
+    c2_top: s.c2_top, c2_bot: s.c2_bot,
+    c3_top: s.c3_top, c3_bot: s.c3_bot,
+    c4_top: s.c4_top, c4_bot: s.c4_bot,
+    hit_summary: s.hit_summary,
+    v98_tag: s.v98_tag,
+    zones: s.zones,
+    health_score: s.health_score,
+    focus_score: s.focus_score,
+    bad_red_tags: s.bad_red_tags,
+    has_fatal_risk: Boolean(s.has_fatal_risk),
+    need_calc: false,
+    _saved_ms: Date.now(),
+  };
+  saveLocalCalcCache(mp);
+}
+let LOCAL_CALC_PERSIST_TIMER = null;
+function schedulePersistLocalCalc() {
+  if (!getPat() || !REPO) return;
+  if (LOCAL_CALC_PERSIST_TIMER) clearTimeout(LOCAL_CALC_PERSIST_TIMER);
+  LOCAL_CALC_PERSIST_TIMER = setTimeout(() => {
+    LOCAL_CALC_PERSIST_TIMER = null;
+    persistStateToGitHub().catch(err => console.log("本地秒算结果同步云端跳过:", err && err.message));
+  }, 1600);
+}
+const AUTO_HEAL_TRIED = new Set();
+async function autoHealPendingLocalCalc() {
+  const pending = (STATE.rows || [])
+    .filter(r => isStockPendingCalc(r) && !AUTO_HEAL_TRIED.has(String(r.code || "").trim()))
+    .map(r => String(r.code || "").trim())
+    .filter(Boolean);
+  if (!pending.length) return;
+  pending.forEach(c => AUTO_HEAL_TRIED.add(c));
+  const okCnt = await runLocalFourChartsBatch(pending.slice(0, 20), false);
+  if (okCnt > 0) schedulePersistLocalCalc();
+}
+
 function getAnnCache() {
   try { const obj = JSON.parse(localStorage.getItem(ANN_CACHE_KEY) || "{}"); return (obj && typeof obj === "object") ? obj : {}; } catch (_) { return {}; }
 }
@@ -2070,6 +2163,317 @@ async function fetchAnnouncementsForPool() {
   } finally { ANN_FETCHING = false; }
 }
 // ==================== 四层数据时效雷达 & V14 大盘20日线多空总闸横幅 ====================
+
+// ==================== V16.1 7×24 免费突发新闻雷达（东财7×24 JSONP + 新浪7×24 JSONP + 云端镜像三容灾） ====================
+const NEWS_MACRO_SWAN_RE = /加征关税|关税大幅上调|贸易战升级|全面制裁|列入实体清单|突发战争|导弹袭击|军事冲突升级|股市熔断|突发停摆|超预期加息|证监会重拳|严查违规配资|IPO大幅提速|流动性骤紧|系统性金融风险/;
+const NEWS_MACRO_GOOD_RE = /央行降准|央行降息|下调存款准备金|下调LPR|下调印花税|平准基金|政治局会议.*?(?:资本市场|股市|经济)|国常会.*?(?:重磅|刺激|消费|科技)|超长期特别国债|大基金.*?成立|重磅政策利好/;
+const NEWS_STK_SWAN_RE = /立案调查|证监会立案|被留置|采取强制措施|实控人被查|涉嫌违法违规|突发停产|全线停产|安全事故|发生爆炸|发生火灾|产品大规模召回|业绩暴雷|大幅预亏|首亏|商誉大幅减值|清仓式减持|大额减持|股东拟减持|债务违约|银行账户被冻结|退市风险|实施ST|警示函|反倾销调查|出口管制|出口限制|芯片禁令|断供|集采大幅降价|产能过剩预警|监管问询函|下调评级/;
+const NEWS_STK_GOOD_RE = /集体涨价|发布涨价函|产品提价|上调出厂价|现货大涨|价格创.*?新高|重大技术突破|全球首创|打破国外垄断|中标.*?亿元|签署.*?重大合同|重大资产重组|重磅并购|资产注入|获批上市|业绩大幅预增|净利润.*?(?:翻倍|预增[5-9]\d%|预增\d{3}%)|扭亏为盈|大额回购|实控人增持|国家财政补贴|部委.*?(?:重磅支持|行动方案|补贴)|订单暴增|产能供不应求|满产满销/;
+const NEWS_NEGATION_RE = /辟谣|传闻不实|消息不实|予以否认|否认.*?传闻|尚未签署|未涉及|无直接业务|不构成重大影响|纯属谣言|澄清公告/;
+const NEWS_NOISE_RE = /^(?:【?(?:早盘|午间|收盘)播报|龙虎榜|大宗交易|两市融资余额|沪深两市成交额突破|北向资金实时)/;
+const NEWS_IND_KW_MAP = {
+  "半导体": ["半导体", "芯片", "光刻机", "晶圆", "存储芯片", "封测", "GPU", "算力芯片", "EDA", "电子"],
+  "元件": ["PCB", "印制电路板", "覆铜板", "元件", "光模块", "CPO", "消费电子", "光学光电子", "电子元器件"],
+  "通信": ["通信设备", "通信服务", "光模块", "CPO", "算力", "5G", "6G", "卫星通信", "数据中心", "服务器"],
+  "计算机": ["软件开发", "IT服务", "计算机应用", "计算机设备", "AI", "人工智能", "大模型", "算力", "信创", "鸿蒙", "云计算"],
+  "煤炭": ["煤炭", "煤炭开采", "动力煤", "焦煤", "煤矿", "焦炭"],
+  "石油": ["油气开采", "石油石化", "原油", "油价", "石油", "天然气", "OPEC", "油气", "炼化", "燃气"],
+  "有色金属": ["工业金属", "小金属", "能源金属", "有色金属", "黄金", "金价", "铜价", "铝价", "稀土", "钨", "锑", "锂矿", "碳酸锂", "有色"],
+  "贵金属": ["贵金属", "黄金", "金价", "白银"],
+  "电池": ["电池", "能源金属", "锂电池", "固态电池", "碳酸锂", "储能", "动力电池", "六氟磷酸锂", "隔膜", "电解液"],
+  "电力": ["电力", "电网设备", "电网", "特高压", "火电", "水电", "核电", "绿电", "虚拟电厂"],
+  "化工": ["化学制品", "化学原料", "农化制品", "塑料", "化工", "化纤", "MDI", "TDI", "聚氨酯", "钛白粉", "草甘膦", "磷化工", "氟化工", "农药", "化肥", "有机硅"],
+  "医药": ["化学制药", "生物制品", "中药", "医疗器械", "医药商业", "医疗服务", "创新药", "集采", "医药", "FDA", "医保谈判", "减肥药"],
+  "军工": ["国防军工", "航天航空", "军工", "航天", "航空发动机", "无人机", "低空经济", "商业航天", "船舶"],
+  "汽车": ["汽车整车", "汽车零部件", "交运设备", "新能源汽车", "汽车", "自动驾驶", "智驾", "人形机器人", "汽配", "轮胎"],
+  "机械设备": ["通用设备", "专用设备", "工程机械", "自动化设备", "人形机器人", "工业母机", "机床", "核电设备", "光伏设备"],
+  "光伏": ["光伏设备", "风电设备", "光伏", "硅料", "组件", "逆变器", "风电"],
+  "房地产": ["房地产开发", "房地产服务", "房地产", "楼市", "房贷", "土拍", "城中村改造"],
+  "白酒": ["酿酒", "白酒", "茅台", "五粮液", "飞天批价", "食品饮料"],
+  "证券": ["证券", "多元金融", "保险", "券商", "并购重组", "印花税"],
+  "银行": ["国有大型银行", "股份制银行", "城商行", "银行", "存款利率", "LPR", "净息差"],
+  "传媒": ["文化传媒", "影视院线", "游戏", "版号", "影视", "票房", "AI应用", "短剧", "传媒"],
+  "航运": ["航运港口", "物流", "航运", "集运", "运价", "红海", "港口", "快递"],
+  "钢铁": ["钢铁", "水泥", "建材", "螺纹钢", "铁矿石", "粗钢"],
+};
+
+let NEWS_RADAR_FETCHING = false;
+let NEWS_RADAR_LAST_MS = 0;
+let NEWS_RADAR_ALERTS = [];
+let NEWS_RADAR_OPEN = false;
+let LIVE_LOOP_TICKS = 0;
+
+function expandIndNewsKwsJs(indName) {
+  const ind = String(indName || "").trim();
+  if (!isValidIndustryName(ind)) return [];
+  const clean = ind.replace(/[ⅠⅡ\s]/g, "").replace(/行业$/g, "");
+  const out = clean.length >= 2 ? [clean] : [];
+  Object.entries(NEWS_IND_KW_MAP).forEach(([gk, kws]) => {
+    if (clean.includes(gk) || gk.includes(clean) || kws.slice(0, 8).some(k => k.length >= 2 && (clean.includes(k) || k.includes(clean)))) {
+      kws.forEach(k => { if (!out.includes(k)) out.push(k); });
+    }
+  });
+  return out.slice(0, 16);
+}
+
+async function fetchEmFastNewsJsonp() {
+  const res = await jsonpRequest("https://np-listapi.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize=35&req_trace=" + Date.now(), "callback", 4500);
+  const rows = (res && res.data && Array.isArray(res.data.fastNewsList)) ? res.data.fastNewsList : [];
+  return rows.map(x => {
+    const title = String((x && x.title) || "").trim();
+    const sum = String((x && (x.summary || x.digest)) || "").replace(/<[^>]+>/g, "").trim();
+    const text = (title && !sum.includes(title)) ? `【${title}】${sum}` : (sum || title);
+    const st = String((x && x.showTime) || "").trim();
+    const codes = Array.isArray(x && x.stockList) ? x.stockList.map(s => String(s).replace(/\D/g, "").slice(-6)).filter(s => s.length === 6) : [];
+    return {
+      id: `em_${(x && x.code) || text.slice(0, 20)}`,
+      source: "东财7×24",
+      time_hm: st.length >= 16 ? st.slice(5, 16) : st,
+      time_full: st,
+      title: title || text.slice(0, 42),
+      text: text.slice(0, 220),
+      important: Number((x && x.titleColor) || 0) >= 2,
+      codes,
+    };
+  }).filter(x => x.text);
+}
+
+async function fetchSinaFastNewsJsonp() {
+  const res = await jsonpRequest("https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size=35&zhibo_id=152&tag_id=0&dire=f&dpc=1", "callback", 4500);
+  const rows = (res && res.result && res.result.data && res.result.data.feed && Array.isArray(res.result.data.feed.list)) ? res.result.data.feed.list : [];
+  return rows.map(x => {
+    const text = String((x && x.rich_text) || "").replace(/<[^>]+>/g, "").trim();
+    const st = String((x && x.create_time) || "").trim();
+    const tags = Array.isArray(x && x.tag) ? x.tag.map(t => String((t && t.name) || "")) : [];
+    const mt = text.match(/^【([^】]{2,50})】/);
+    return {
+      id: `sina_${(x && x.id) || text.slice(0, 20)}`,
+      source: "新浪7×24",
+      time_hm: st.length >= 16 ? st.slice(5, 16) : st,
+      time_full: st,
+      title: mt ? mt[1] : text.slice(0, 42),
+      text: text.slice(0, 220),
+      important: tags.includes("焦点") || Boolean(x && x.top_value),
+      codes: [],
+    };
+  }).filter(x => x.text);
+}
+
+async function fetchCloudNewsSnapshot() {
+  try {
+    const resp = await fetch("./news_radar.json?_=" + Date.now(), { cache: "no-store" });
+    if (resp.ok) {
+      const d = await resp.json();
+      if (d && Array.isArray(d.items)) return d.items;
+    }
+  } catch (_) {}
+  return [];
+}
+
+function classifyAndAttachNewsRadar(rawItems, cloudAlerts) {
+  const rows = STATE.rows || [];
+  const profCache = getProfCache();
+  rows.forEach(r => { r._newsAlert = null; r._newsList = []; });
+
+  const targets = rows.filter(r => isRowHold(r) || isRowT1Buy(r) || isRowT0New(r) || isRowManualOrSmart(r)).map(r => {
+    const c = String(r.code || "").trim();
+    const nm = String(r.name || c).trim();
+    const cleanNm = nm.replace(/^(?:\*?ST|S\*ST|SST|N|C)/, "").trim();
+    const role = isRowHold(r) ? "HOLD" : (isRowT1Buy(r) ? "T1_BUY" : (isRowT0New(r) ? "T0_NEW" : "WATCH"));
+    const kws = expandIndNewsKwsJs(r.real_industry || "");
+    const pObj = r.profile || (profCache[c] && profCache[c].val) || null;
+    if (pObj && Array.isArray(pObj.concepts)) {
+      pObj.concepts.slice(0, 5).forEach(cn => {
+        const sCn = String(cn || "").trim();
+        if (sCn.length >= 2 && sCn.length <= 8 && !kws.includes(sCn)) kws.push(sCn);
+      });
+    }
+    return { row: r, code: c, name: nm, cleanNm, role, kws };
+  });
+
+  const alerts = [];
+  const seenFp = new Set();
+  const pushAlert = (a) => {
+    const fp = String(a.title || a.text || "").replace(/[\s【】\[\]（）()，。！？：:,.!?]+/g, "").slice(0, 24);
+    if (!fp || seenFp.has(fp)) return;
+    seenFp.add(fp);
+    alerts.push(a);
+  };
+
+  (cloudAlerts || []).forEach(ca => {
+    if (ca && ca.text && ca.kind) pushAlert(ca);
+  });
+
+  (rawItems || []).forEach(it => {
+    const text = String(it.text || "").trim();
+    if (!text || NEWS_NOISE_RE.test(text)) return;
+    const isNeg = NEWS_NEGATION_RE.test(text);
+    const mMacBad = text.match(NEWS_MACRO_SWAN_RE);
+    const mMacGood = isNeg ? null : text.match(NEWS_MACRO_GOOD_RE);
+    const mStkBad = text.match(NEWS_STK_SWAN_RE);
+    const mStkGood = isNeg ? null : text.match(NEWS_STK_GOOD_RE);
+
+    const directHits = [], indHits = [];
+    const cSet = new Set(it.codes || []);
+    targets.forEach(t => {
+      if (cSet.has(t.code) || (t.cleanNm.length >= 2 && text.includes(t.cleanNm)) || text.includes(t.code)) {
+        directHits.push(t);
+      } else {
+        const kw = t.kws.find(k => k.length >= 2 && text.includes(k));
+        if (kw) indHits.push({ t, kw });
+      }
+    });
+
+    if (directHits.length && (mStkBad || mStkGood)) {
+      const isBad = Boolean(mStkBad);
+      const kwHit = isBad ? mStkBad[0] : mStkGood[0];
+      const hasHold = directHits.some(x => x.role === "HOLD");
+      const hasT1 = directHits.some(x => x.role === "T1_BUY");
+      if (isBad || hasHold || hasT1) {
+        pushAlert({
+          id: it.id, kind: isBad ? "black_swan" : "catalyst", scope: "stock",
+          prio: isBad ? (hasHold ? 99 : 94) : (hasHold ? 84 : 76),
+          badge: isBad ? `🦢 个股黑天鹅[${kwHit}]` : `🔥 个股超级利好[${kwHit}]`,
+          kw: kwHit, source: it.source, time_hm: it.time_hm, time_full: it.time_full,
+          title: it.title, text: it.text.slice(0, 150),
+          affected: directHits.map(x => ({ code: x.code, name: x.name, role: x.role })),
+          action: isBad
+            ? (hasHold ? "持仓突发黑天鹅！不等-4.5%止损，优先反抽离场避险！" : "备选股突发黑天鹅！立刻放弃低吸！")
+            : (hasHold ? "持仓突发超级利好！启动防卖飞护盾，水上换手格局！" : "备选股突发催化！严禁高开追高！"),
+        });
+      }
+    } else if (indHits.length && (mStkBad || mMacBad || (mStkGood && (it.important || indHits.some(x => x.t.role === "HOLD"))))) {
+      const isBad = Boolean(mStkBad || mMacBad);
+      const kwHit = isBad ? (mStkBad || mMacBad)[0] : mStkGood[0];
+      const hasHold = indHits.some(x => x.t.role === "HOLD");
+      const hasT1 = indHits.some(x => x.t.role === "T1_BUY");
+      const indKw = indHits[0].kw;
+      if (isBad && (hasHold || hasT1)) {
+        pushAlert({
+          id: it.id, kind: "black_swan", scope: "industry", prio: hasHold ? 92 : 87,
+          badge: `🦢 行业黑天鹅[${indKw}·${kwHit}]`,
+          kw: kwHit, source: it.source, time_hm: it.time_hm, time_full: it.time_full,
+          title: it.title, text: it.text.slice(0, 150),
+          affected: indHits.slice(0, 5).map(x => ({ code: x.t.code, name: x.t.name, role: x.t.role })),
+          action: hasHold ? `所属行业(${indKw})突发利空，盯紧分时均价防泥沙俱下！` : `所属行业(${indKw})突发利空，今日暂缓低吸！`,
+        });
+      } else if (!isBad && hasHold) {
+        pushAlert({
+          id: it.id, kind: "catalyst", scope: "industry", prio: 80,
+          badge: `🔥 持仓行业催化[${indKw}·${kwHit}]`,
+          kw: kwHit, source: it.source, time_hm: it.time_hm, time_full: it.time_full,
+          title: it.title, text: it.text.slice(0, 150),
+          affected: indHits.filter(x => x.t.role === "HOLD").slice(0, 5).map(x => ({ code: x.t.code, name: x.t.name, role: x.t.role })),
+          action: `持仓行业(${indKw})突发重磅催化，按卖10格局防卖飞！`,
+        });
+      }
+    } else if (mMacBad || (mMacGood && it.important)) {
+      const isBad = Boolean(mMacBad);
+      const kwHit = isBad ? mMacBad[0] : mMacGood[0];
+      pushAlert({
+        id: it.id, kind: isBad ? "black_swan" : "catalyst", scope: "macro",
+        prio: isBad ? 95 : 82,
+        badge: isBad ? `⛈️ 宏观黑天鹅[${kwHit}]` : `☀️ 宏观重磅利好[${kwHit}]`,
+        kw: kwHit, source: it.source, time_hm: it.time_hm, time_full: it.time_full,
+        title: it.title, text: it.text.slice(0, 150),
+        affected: [],
+        action: isBad ? "系统性突发利空！管住手降仓避险，持仓严守均价与止损！" : "宏观重磅催化！持仓格局防卖飞，空仓勿盲追高脉冲！",
+      });
+    }
+  });
+
+  alerts.sort((a, b) => (Number(b.prio || 0) - Number(a.prio || 0)) || String(b.time_full || "").localeCompare(String(a.time_full || "")));
+  NEWS_RADAR_ALERTS = alerts.slice(0, 12);
+
+  const rowByCode = {};
+  rows.forEach(r => { rowByCode[String(r.code || "").trim()] = r; });
+  NEWS_RADAR_ALERTS.forEach(a => {
+    (a.affected || []).forEach(af => {
+      const r = rowByCode[String(af.code || "").trim()];
+      if (!r) return;
+      r._newsList = r._newsList || [];
+      r._newsList.push(a);
+      if (!r._newsAlert || (a.kind === "black_swan" && r._newsAlert.kind !== "black_swan") || Number(a.prio || 0) > Number(r._newsAlert.prio || 0)) {
+        r._newsAlert = a;
+      }
+    });
+  });
+}
+
+function toggleNewsRadarList() {
+  NEWS_RADAR_OPEN = !NEWS_RADAR_OPEN;
+  renderNewsRadarBar();
+}
+
+function renderNewsRadarBar() {
+  const bar = document.getElementById("newsRadarBar");
+  if (!bar) return;
+  if (!NEWS_RADAR_ALERTS.length) {
+    bar.className = "news-radar-bar";
+    bar.innerHTML = "";
+    return;
+  }
+  const swanCnt = NEWS_RADAR_ALERTS.filter(x => x.kind === "black_swan").length;
+  const catCnt = NEWS_RADAR_ALERTS.length - swanCnt;
+  const top = NEWS_RADAR_ALERTS[0];
+  const barCls = swanCnt > 0 ? "swan" : "catalyst";
+  const headTxt = swanCnt > 0
+    ? `🦢 突发黑天鹅预警(${swanCnt}条${catCnt ? `/利好${catCnt}` : ""})：${top.title}`
+    : `🔥 突发重磅催化(${catCnt}条)：${top.title}`;
+  const itemsHtml = NEWS_RADAR_ALERTS.slice(0, 8).map(a => {
+    const isSwan = a.kind === "black_swan";
+    const affBtns = (a.affected || []).map(x => `<button type="button" class="nr-stk-btn" onclick="event.stopPropagation();openBriefModal('${esc(x.code)}')">${esc(x.name)}</button>`).join("");
+    return `<div class="nr-item ${isSwan ? 'swan' : 'catalyst'}">
+      <div class="nr-meta">
+        <span class="nr-tag ${isSwan ? 'swan' : 'catalyst'}">${esc(a.badge || (isSwan ? "黑天鹅" : "超级利好"))}</span>
+        <span style="color:#64748b;">${esc(a.source || "7×24")} · ${esc(a.time_hm || "")}</span>
+        ${affBtns}
+      </div>
+      <div>${esc(a.text || a.title)}</div>
+      <div style="margin-top:2px;font-weight:700;color:${isSwan ? '#b91c1c' : '#15803d'};">👉 ${esc(a.action || "")}</div>
+    </div>`;
+  }).join("");
+  bar.className = `news-radar-bar show ${barCls}`;
+  bar.innerHTML = `
+    <div class="nr-head" onclick="toggleNewsRadarList()">
+      <span class="nr-head-main">${esc(headTxt)}</span>
+      <span style="font-size:11px;white-space:nowrap;flex-shrink:0;">${NEWS_RADAR_OPEN ? "收起 ▴" : "展开 ▾"}</span>
+    </div>
+    <div class="nr-list ${NEWS_RADAR_OPEN ? 'open' : ''}">
+      ${itemsHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.8px;color:#64748b;">
+        <span>已自动碰撞你的持仓 / T+1可买 / T0新选与宏观核弹</span>
+        <button type="button" class="sec-pill-btn" onclick="event.stopPropagation();fetchLiveNewsRadar(true)">🔄 刷快讯</button>
+      </div>
+    </div>
+  `;
+}
+
+async function fetchLiveNewsRadar(force=false) {
+  if (NEWS_RADAR_FETCHING) return;
+  if (!force && (Date.now() - NEWS_RADAR_LAST_MS) < 120000) return;
+  NEWS_RADAR_FETCHING = true;
+  try {
+    const [cloudItems, emItems, sinaItems] = await Promise.all([
+      fetchCloudNewsSnapshot(),
+      fetchEmFastNewsJsonp(),
+      fetchSinaFastNewsJsonp(),
+    ]);
+    const combined = [].concat(emItems || [], sinaItems || []);
+    classifyAndAttachNewsRadar(combined, cloudItems);
+    NEWS_RADAR_LAST_MS = Date.now();
+    renderNewsRadarBar();
+    if (!isAnyInputModalOpen()) {
+      renderTable();
+      if (OPEN_CHART_CODE) updateOpenModalLiveDom();
+    }
+  } catch (e) {
+    console.log("7x24新闻雷达刷新跳过:", e && e.message);
+  } finally {
+    NEWS_RADAR_FETCHING = false;
+  }
+}
+
 function renderFreshnessBar() {
   const wb = document.getElementById("weatherBar");
   const wm = document.getElementById("weatherMainTxt");
@@ -2391,7 +2795,7 @@ function isAllowedToBuyToday(r, pa) {
   const z = p ? p.z : getLiveZones(r);
   if (!z || z.is_prep || !z.is_t1_watch) return false; // T日新信号/预备池今日一律不触发买点！
   if (p.liveFuse || p.state === "T1_HIGH_OPEN" || p.state === "T1_NUKE_SKIP" || p.state === "BELOW_STOP") return false;
-  if (r.has_fatal_risk || r.is_loss || (r._annMine && r._annMine.hit)) return false;
+  if (r.has_fatal_risk || r.is_loss || (r._annMine && r._annMine.hit) || (r._newsAlert && r._newsAlert.kind === 'black_swan')) return false;
   const shSt = getLiveShBull20();
   const mb = STATE.market_breadth || {};
   if (!shSt.bull20 || Boolean(mb.is_diverge)) return false;
@@ -3117,7 +3521,7 @@ async function autoPruneKickedAutoRows() {
   return 0;
 }
 function mergeCachedLaowangIntoState() {
-  const cache = getLwCache(), holdCache = getHoldCache(), indCache = getIndCache(), annCache = getAnnCache(), rows = STATE.rows || [];
+  const cache = getLwCache(), holdCache = getHoldCache(), indCache = getIndCache(), annCache = getAnnCache(), localCalcCache = getLocalCalcCache(), rows = STATE.rows || [];
   const hub = getActiveHub();
   if (hub) { STATE.lw_hub = hub; saveHubCache(hub); }
   const nowMs = Date.now();
@@ -3129,6 +3533,38 @@ function mergeCachedLaowangIntoState() {
     }
     if (annCache[code] && (nowMs - Number(annCache[code].ts || 0)) < ANN_TTL_MS) {
       r._annMine = annCache[code].val;
+    }
+    const lc = localCalcCache[code];
+    if (lc && lc.need_calc === false && (nowMs - Number(lc._saved_ms || 0)) < 5 * 86400 * 1000) {
+      const rPend = isStockPendingCalc(r) || Number(r.focus_score || 0) === 0;
+      const lcNewer = Boolean(lc.tech_date && (!r.tech_date || String(lc.tech_date) > String(r.tech_date)));
+      if (rPend || lcNewer) {
+        const keepCloudSig = (!rPend && !lcNewer && normalizePoolTypeJs(r.pool_type) !== "DIAG");
+        r.tech_date = lc.tech_date || r.tech_date;
+        r.tech_ts = lc.tech_ts || r.tech_ts;
+        if (lc.tech_close != null) r.tech_close = lc.tech_close;
+        if (lc.lights != null) r.lights = lc.lights;
+        if (rPend || r.scr == null) r.scr = lc.scr;
+        if (rPend || r.winner == null) r.winner = lc.winner;
+        if (rPend || r.bot_support == null) r.bot_support = lc.bot_support;
+        if (rPend || r.box_amp20 == null) r.box_amp20 = lc.box_amp20;
+        if (rPend || r.gain60 == null) r.gain60 = lc.gain60;
+        if (rPend || r.pos_250 == null) r.pos_250 = lc.pos_250;
+        if (lc.c1_cmd) r.c1_cmd = lc.c1_cmd;
+        if (lc.c2_top) { r.c2_top = lc.c2_top; r.c2_bot = lc.c2_bot; }
+        if (lc.c3_top) { r.c3_top = lc.c3_top; r.c3_bot = lc.c3_bot; }
+        if (lc.c4_top) { r.c4_top = lc.c4_top; r.c4_bot = lc.c4_bot; }
+        if (!keepCloudSig) {
+          if (lc.zones) r.zones = Object.assign({}, r.zones || {}, lc.zones);
+          if (lc.hit_summary) r.hit_summary = lc.hit_summary;
+          if (lc.v98_tag) r.v98_tag = lc.v98_tag;
+          if (Array.isArray(lc.bad_red_tags) && lc.bad_red_tags.length) r.bad_red_tags = lc.bad_red_tags;
+          if (lc.has_fatal_risk) r.has_fatal_risk = true;
+        }
+        if (lc.health_score != null) r.health_score = lc.health_score;
+        if (rPend || Number(r.focus_score || 0) === 0) r.focus_score = lc.focus_score || lc.health_score || 0;
+        r.need_calc = false;
+      }
     }
     const hasRowLw = (r.lw_mingpan != null && String(r.lw_mingpan).trim() !== "") || (r.lw_anpan != null && String(r.lw_anpan).trim() !== "");
     const cObj = cache[code];
@@ -3508,6 +3944,7 @@ async function unifiedSmartRefresh() {
     const okCnt = await runLocalFourChartsBatch(calcTargets, false);
     fetchIndustriesForPool();
     fetchAnnouncementsForPool();
+    fetchLiveNewsRadar(true);
     const costSec = ((Date.now() - t0) / 1000).toFixed(1);
     showGlobalRefresh(`✅ 本地增量刷新完成（${costSec}秒 · 已实时重算 ${okCnt} 只四联图与评分）`, "done", 3800, false);
   } catch (e) {
@@ -3570,17 +4007,27 @@ async function promoteToManual(code) {
     } catch (e) { console.log("加入自选同步云端跳过:", e.message); }
   }
 }
+function _mergeChartsKeepLocal(incoming) {
+  if (!incoming || typeof incoming !== "object") return;
+  const merged = Object.assign({}, incoming);
+  Object.keys(CHARTS_MAP || {}).forEach(k => {
+    const cur = CHARTS_MAP[k];
+    if (cur && cur._local_ts && (!merged[k] || !merged[k].dates || (cur.dates && merged[k].dates && cur.dates[cur.dates.length - 1] >= merged[k].dates[merged[k].dates.length - 1]))) {
+      merged[k] = cur;
+    }
+  });
+  CHARTS_MAP = merged;
+}
 async function ensureChartsLoaded(forceReload=false, requireCode="") {
   const needCode = String(requireCode || "").trim();
   const hasNeeded = !needCode || Boolean(CHARTS_MAP && CHARTS_MAP[needCode]);
   if (CHARTS_LOADED && !forceReload && hasNeeded) return CHARTS_MAP;
   if (CHARTS_LOADING_PROMISE && !forceReload && hasNeeded) return CHARTS_LOADING_PROMISE;
   CHARTS_LOADING_PROMISE = (async () => {
-    // 强刷或指定股票缺失时，若已绑定遥控器，优先直连 GitHub Raw API（彻底绕过 GitHub Pages 30~90秒CDN缓存延迟！）
     if (getPat() && REPO && (forceReload || (needCode && !(CHARTS_MAP && CHARTS_MAP[needCode])))) {
       try {
         const chData = await ghGetRawJsonFile("docs/charts.json");
-        if (chData && typeof chData === "object") { CHARTS_MAP = chData; CHARTS_LOADED = true; return CHARTS_MAP; }
+        if (chData && typeof chData === "object") { _mergeChartsKeepLocal(chData); CHARTS_LOADED = true; return CHARTS_MAP; }
       } catch (_) {}
     }
     try {
@@ -3588,7 +4035,7 @@ async function ensureChartsLoaded(forceReload=false, requireCode="") {
       if (resp.ok) {
         const c = await resp.json();
         if (c && typeof c === "object") {
-          CHARTS_MAP = c; CHARTS_LOADED = true;
+          _mergeChartsKeepLocal(c); CHARTS_LOADED = true;
           if (!needCode || CHARTS_MAP[needCode]) return CHARTS_MAP;
         }
       }
@@ -3596,7 +4043,7 @@ async function ensureChartsLoaded(forceReload=false, requireCode="") {
     if (getPat() && REPO) {
       try {
         const chData = await ghGetRawJsonFile("docs/charts.json");
-        if (chData && typeof chData === "object") { CHARTS_MAP = chData; CHARTS_LOADED = true; }
+        if (chData && typeof chData === "object") { _mergeChartsKeepLocal(chData); CHARTS_LOADED = true; }
       } catch (_) {}
     }
     return CHARTS_MAP;
@@ -3745,7 +4192,7 @@ async function persistStateToGitHub() {
   try {
     const cleanRows = (STATE.rows || []).map(r => {
       const copy = Object.assign({}, r);
-      delete copy._hold; delete copy._pa; delete copy._hub; delete copy._annMine; delete copy._lwStrong; delete copy._lwAge; delete copy._lwExp; delete copy._lwWarn; delete copy._wash; delete copy._lwPrevAp;
+      delete copy._hold; delete copy._pa; delete copy._hub; delete copy._annMine; delete copy._lwStrong; delete copy._lwAge; delete copy._lwExp; delete copy._lwWarn; delete copy._wash; delete copy._lwPrevAp; delete copy._newsAlert; delete copy._newsList;
       return copy;
     });
     await ghUpdateJsonWithRetry("docs/data.json", () => Object.assign({}, STATE, { rows: cleanRows }), "同步V14.0看板状态与行情中枢", {});
@@ -3905,9 +4352,9 @@ async function executeDelete() {
   try {
     await ghUpdateJsonWithRetry("stock_pool.json", pool => (Array.isArray(pool) ? pool.filter(x => !delSet.has(String(x.code).trim())) : []), `网页删除股票 ${delSet.size} 只`, []);
     STATE.rows = (STATE.rows || []).filter(r => !delSet.has(String(r.code).trim()));
-    const cache = getLwCache(), hCache = getHoldCache();
-    delSet.forEach(c => { delete cache[c]; delete hCache[c]; SELECTED_CODES.delete(c); });
-    saveLwCache(cache); saveHoldCache(hCache);
+    const cache = getLwCache(), hCache = getHoldCache(), lcCache = getLocalCalcCache();
+    delSet.forEach(c => { delete cache[c]; delete hCache[c]; delete lcCache[c]; SELECTED_CODES.delete(c); });
+    saveLwCache(cache); saveHoldCache(hCache); saveLocalCalcCache(lcCache);
     recomputeAndSortAll(); renderTable(); closeModal("deleteModal");
     await persistStateToGitHub();
     showStatus(`✅ 已移出 ${delSet.size} 只股票并同步云端保存！`, false);
@@ -4267,7 +4714,9 @@ function buildPlainDiagnosisHtml(s, pa, hf, h) {
   const lwBadOut = hasLw && !lwTrap && !lwBothIn && !lwHiddenIn && tot < 0;
   const mpTxt = fmtWanTextPlain(mp), apTxt = fmtWanTextPlain(ap), totTxt = fmtWanTextPlain(tot);
 
-  const hasFatalRisk = Boolean(s.has_fatal_risk || redTags.length > 0 || pa.liveFuse || lwTrap || annHit);
+  const newsSwanHit = Boolean(s._newsAlert && s._newsAlert.kind === 'black_swan');
+  const newsCatHit = Boolean(s._newsAlert && s._newsAlert.kind === 'catalyst');
+  const hasFatalRisk = Boolean(s.has_fatal_risk || redTags.length > 0 || pa.liveFuse || lwTrap || annHit || newsSwanHit);
   const mktBlocked = (!shSt.bull20) || Boolean(mb.is_diverge);
   const openOk = !(z.is_t1_watch && (pa.state === "T1_HIGH_OPEN" || pa.state === "T1_NUKE_SKIP"));
   const nowBj = getBjPartsNow();
@@ -4331,6 +4780,8 @@ function buildPlainDiagnosisHtml(s, pa, hf, h) {
   else if (hf.secStatus === "bot") moneyParts.push(`所属板块【${esc(hf.secName)}】正在大额失血`);
   if (annHit) moneyParts.push(`<b class="b-bad">近15天有踩雷公告【${esc(s._annMine.kw)}】</b>`);
   else if (annPos) moneyParts.push(`近15天有正面公告【${esc(s._annMine.kw)}】`);
+  if (newsSwanHit) moneyParts.push(`<b class="b-bad">🦢 7×24突发黑天鹅【${esc(s._newsAlert.kw || "利空")}】：${esc(s._newsAlert.title || "")}</b>`);
+  else if (newsCatHit) moneyParts.push(`<b class="b-good">🔥 7×24突发催化【${esc(s._newsAlert.kw || "利好")}】：${esc(s._newsAlert.title || "")}</b>`);
   if (redTags.length) moneyParts.push(`<b class="b-bad">盘面已亮逃顶红牌【${esc(redTags.join("/"))}】</b>`);
   if (anomRisk.level === "high") moneyParts.push(`<b class="b-bad">逼近主板异动监管线（3日${anomRisk.g3 > 0 ? "+" : ""}${anomRisk.g3}%）</b>`);
   const lineMoney = moneyParts.join("；") + "。";
@@ -4369,7 +4820,7 @@ function buildPlainDiagnosisHtml(s, pa, hf, h) {
   } else if (hasFatalRisk || mktBlocked || !openOk || lossIsSevere) {
     cardCls = "stop";
     showRuler = false;
-    const hardWhy = annHit ? "有重大踩雷公告" : (lwTrap ? "老王明拉暗砸出货" : (redTags.length ? `已出【${redTags.join("/")}】逃顶信号` : (!shSt.bull20 ? "大盘跌破20日线" : (mb.is_diverge ? "全市场分化绞肉" : (lossIsSevere ? "高危亏损防雷" : (!openOk ? "今日开盘超窗禁接" : "走势破位"))))));
+    const hardWhy = newsSwanHit ? `突发黑天鹅(${s._newsAlert.kw || "利空"})` : (annHit ? "有重大踩雷公告" : (lwTrap ? "老王明拉暗砸出货" : (redTags.length ? `已出【${redTags.join("/")}】逃顶信号` : (!shSt.bull20 ? "大盘跌破20日线" : (mb.is_diverge ? "全市场分化绞肉" : (lossIsSevere ? "高危亏损防雷" : (!openOk ? "今日开盘超窗禁接" : "走势破位")))))));
     verdictTitle = `🔴 别买 · ${hardWhy}`;
     actionText = `存在一票否决硬伤，空仓直接划走别手痒！如果手里已有货，跌破 <b class="b-bad">${z.stop_line.toFixed(2)}</b> 坚决止损不幻想。`;
   } else if (isElite && isBuyableAction(s) && !isLoss) {
@@ -4438,6 +4889,8 @@ function buildPlainDiagnosisHtml(s, pa, hf, h) {
   else if (hf.secStatus === "bot") pills.push(`<span class="ht-tag bad">⚠️ 失血板块</span>`);
   if (redTags.length) pills.push(`<span class="ht-tag bad">🚨 红牌[${esc(redTags.join("/"))}]</span>`);
   if (isLoss) pills.push(`<span class="ht-tag warn">⚠️ 业绩亏损</span>`);
+  if (newsSwanHit) pills.push(`<span class="ht-tag bad">🦢 突发黑天鹅</span>`);
+  else if (newsCatHit) pills.push(`<span class="ht-tag good">🔥 突发催化</span>`);
   if (annHit) pills.push(`<span class="ht-tag bad">💣 公告雷</span>`);
   if (anomRisk.level !== "none") pills.push(`<span class="ht-tag warn">⚠️ 异动偏陡</span>`);
 
@@ -4560,6 +5013,7 @@ function buildUnifiedDetailFoldHtml(s, foldWasOpen=false) {
             <div class="ig-sub">独立超额 <b>${fmtSigned(s.alpha_id, "%")}</b> · 250日分位 <b>${s.pos_250 ?? "-"}%</b></div>
           </div>
         </div>
+        ${(Array.isArray(s._newsList) && s._newsList.length) ? `<div class="nr-modal-box"><div style="font-weight:800;color:#facc15;margin-bottom:4px;">📰 7×24 关联突发快讯（共${s._newsList.length}条）</div>${s._newsList.slice(0, 4).map(ni => `<div class="nr-modal-item"><b class="${ni.kind === 'black_swan' ? 'b-bad' : 'b-good'}">${esc(ni.badge)}</b> <span style="color:#94a3b8;font-size:10.8px;">(${esc(ni.source)} ${esc(ni.time_hm)})</span><br>${esc(ni.text || ni.title)}</div>`).join("")}</div>` : ""}
         <div class="intel-bar">
           <a class="intel-btn" href="${emNoticeUrl}" target="_blank" rel="noopener">📄 东财最新公告</a>
           <a class="intel-btn" href="${cninfoUrl}" target="_blank" rel="noopener">🏛️ 巨潮官方公告</a>
@@ -5593,6 +6047,8 @@ async function runLocalFourChartsForCode(code, opts={}) {
   if (wasPending || Number(s.focus_score || 0) === 0) {
     s.focus_score = s.health_score;
   }
+  saveLocalCalcEntry(cStr, s);
+  if (!opts.skipPersist) schedulePersistLocalCalc();
   if (!opts.skipRender) {
     recomputeAndSortAll();
     if (!isAnyInputModalOpen()) renderTable();
@@ -5614,11 +6070,12 @@ async function runLocalFourChartsBatch(codes, forceHist=false) {
   const worker = async () => {
     while (idx < list.length) {
       const c = list[idx++];
-      if (await runLocalFourChartsForCode(c, { forceHist, skipRender: true })) okCnt++;
+      if (await runLocalFourChartsForCode(c, { forceHist, skipRender: true, skipPersist: true })) okCnt++;
     }
   };
   await Promise.all(Array.from({ length: Math.min(4, list.length) }, worker));
   if (okCnt > 0) {
+    schedulePersistLocalCalc();
     recomputeAndSortAll();
     if (!isAnyInputModalOpen()) renderTable();
     if (OPEN_CHART_CODE && list.includes(OPEN_CHART_CODE)) {
@@ -5958,6 +6415,8 @@ function buildCompactRowBadges(r) {
   if (r.is_loss) chips.push(`<span class="tag-chip red">亏损</span>`);
 
   const hf = r._hub || {};
+  if (r._newsAlert && r._newsAlert.kind === "black_swan") chips.push(`<span class="tag-chip dark-red">🦢黑天鹅</span>`);
+  else if (r._newsAlert && r._newsAlert.kind === "catalyst") chips.push(`<span class="tag-chip green">🔥利好催化</span>`);
   if (r._annMine && r._annMine.hit) chips.push(`<span class="tag-chip dark-red">公告雷</span>`);
   else if (hf.secStatus === "bot") chips.push(`<span class="tag-chip red">失血</span>`);
   else if (hf.secStatus === "top") chips.push(`<span class="tag-chip green">主线</span>`);
@@ -6303,8 +6762,11 @@ function toggleAutoLive() {
 function startLiveLoop() {
   if (LIVE_TIMER) clearInterval(LIVE_TIMER);
   LIVE_TIMER = setInterval(() => {
-    if (AUTO_LIVE && !document.hidden && !isAnyInputModalOpen()) refreshLiveQuotes(false);
-    else if (!isAnyInputModalOpen()) renderFreshnessBar();
+    LIVE_LOOP_TICKS++;
+    if (AUTO_LIVE && !document.hidden && !isAnyInputModalOpen()) {
+      refreshLiveQuotes(false);
+      if (LIVE_LOOP_TICKS % 12 === 0) fetchLiveNewsRadar(false);
+    } else if (!isAnyInputModalOpen()) renderFreshnessBar();
   }, 15000);
 }
 async function syncLatestDataFromGh() {
@@ -6331,7 +6793,7 @@ async function syncLatestDataFromGh() {
       } else {
         PENDING_TABLE_RENDER = true;
       }
-      fetchIndustriesForPool(); fetchAnnouncementsForPool();
+      fetchIndustriesForPool(); fetchAnnouncementsForPool(); autoHealPendingLocalCalc();
     }
     CHARTS_LOADED = false; ensureChartsLoaded(true);
   } catch (e) { console.log("同步data.json跳过:", e.message); }
@@ -7125,7 +7587,7 @@ window.addEventListener("resize", () => {
   }
   refreshLiveQuotes(false);
   startLiveLoop();
-  setTimeout(() => { ensureChartsLoaded(false); fetchIndustriesForPool(); fetchAnnouncementsForPool(); }, 350);
+  setTimeout(() => { ensureChartsLoaded(false); fetchIndustriesForPool(); fetchAnnouncementsForPool(); fetchLiveNewsRadar(false); autoHealPendingLocalCalc(); }, 350);
   await syncLatestDataFromGh();
   if (returnCode && !reopened && (STATE.rows || []).some(r => String(r.code).trim() === returnCode)) {
     saveReturnModalCode("");
