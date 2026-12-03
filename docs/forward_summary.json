@@ -1,0 +1,106 @@
+{
+  "updated_at": "2026-12-03 11:37",
+  "trade_date": "2026-12-03",
+  "min_pick_score": 90,
+  "ledger_stat": {
+    "cnt": 0,
+    "win_cnt": 0,
+    "win_rate": 0.0,
+    "avg_net": 0.0,
+    "sum_net": 0.0
+  },
+  "hold_cnt": 0,
+  "hold_avg_pnl": null,
+  "top90_cnt": 3,
+  "settled_cnt": 0,
+  "fill_rate": 0.0,
+  "slip_pct": 0.25,
+  "knife_cnt": 0,
+  "flash_cnt": 0,
+  "x8_all": {
+    "cnt": 0,
+    "win": 0.0,
+    "avg": 0.0
+  },
+  "x8_real_all": {
+    "cnt": 0,
+    "win": 0.0,
+    "avg": 0.0
+  },
+  "af_all": {
+    "cnt": 0,
+    "win": 0.0,
+    "avg": 0.0
+  },
+  "x6_all": {
+    "cnt": 0,
+    "win": 0.0,
+    "avg": 0.0
+  },
+  "x8_r20": {
+    "cnt": 0,
+    "win": 0.0,
+    "avg": 0.0
+  },
+  "x8_real_r20": {
+    "cnt": 0,
+    "win": 0.0,
+    "avg": 0.0
+  },
+  "x6_r20": {
+    "cnt": 0,
+    "win": 0.0,
+    "avg": 0.0
+  },
+  "last_prev_date": "",
+  "yest_cnt": 0,
+  "lw_groups": [
+    {
+      "label": "明暗双入",
+      "total": 3,
+      "filled": 0,
+      "x6": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      },
+      "x8": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      }
+    }
+  ],
+  "pt_groups": [
+    {
+      "label": "🔥底→启",
+      "total": 1,
+      "filled": 0,
+      "x6": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      },
+      "x8": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      }
+    },
+    {
+      "label": "🚀低位龙头",
+      "total": 1,
+      "filled": 0,
+      "x6": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      },
+      "x8": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      }
+    }
+  ]
+}
