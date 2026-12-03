@@ -503,6 +503,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .pd-lw-act { font-size: 11px; font-weight: 700; color: #38bdf8; cursor: pointer; text-decoration: underline; white-space: nowrap; }
     /* V15.6 一键诊断股票弹窗 & 综合诊断报告 */
     .btn-diag-hero { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; box-shadow: 0 2px 8px rgba(124,58,237,0.28); }
+    .cush-chip { display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .cush-chip.thick { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+    .cush-chip.mid { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .cush-chip.thin { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .cush-chip.weak { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .home-fold-bar { margin-bottom: 8px; }
+    .home-fold-bar details { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 5px 10px; }
+    .home-fold-bar summary { list-style: none; cursor: pointer; font-size: 11.8px; font-weight: 700; color: #334155; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+    .home-fold-bar summary::-webkit-details-marker { display: none; }
+    .home-fold-inner { margin-top: 8px; }
+    .toolbar-sec-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2e8f0; align-items: center; }
+    .toolbar-sec-lbl { font-size: 11px; color: #64748b; font-weight: 700; }
+    .btn-sec { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
     .diag-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; background: #f1f5f9; padding: 4px; border-radius: 9px; }
     .diag-tab { border: none; background: transparent; color: #475569; padding: 8px 6px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .diag-tab.active { background: #2563eb; color: #fff; box-shadow: 0 2px 6px rgba(37,99,235,0.28); }
@@ -572,26 +585,39 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <span class="fr-act">一键复验</span>
       </button>
     </div>
-    <!-- V14.1 大盘20日线多空总闸 + 全主板真实广度横幅 -->
-    <div id="breadthBar" class="breadth-bar"></div>
-    <!-- 老王行情中枢总闸 -->
-    <div id="hubBar" class="hub-bar"></div>
+    <!-- 区2：大盘总闸 & 老王中枢折叠条（默认折起省屏，点开看盘面全貌；竞价/报警随时自动弹出） -->
+    <div class="home-fold-bar">
+      <details id="homeMarketDetails">
+        <summary><span id="homeMarketSummaryTxt">🧭 大盘20线与老王行情中枢（点此展开看详情）</span><span style="font-size:10.8px;color:#64748b;">展开/收起 ▾</span></summary>
+        <div class="home-fold-inner">
+          <div id="breadthBar" class="breadth-bar" style="margin-bottom:6px;"></div>
+          <div id="hubBar" class="hub-bar" style="margin-bottom:0;"></div>
+        </div>
+      </details>
+    </div>
     <!-- 9:25 集合竞价一锤定音面板 -->
     <div id="auctionBar" class="auction-bar"></div>
-    <!-- 快捷操作栏 -->
-    <div class="toolbar">
+    <!-- 区3：高频核心操作 + 次级工具折叠条 -->
+    <div class="toolbar" style="margin-bottom:6px;">
       <button class="btn btn-diag-hero" onclick="openDiagnoseModal('text')">🩺 一键智选</button>
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 V15.6王牌选股</button>
       <button class="btn btn-teal" onclick="goFetchLaowang()">⚡ 全部去老王验资</button>
-      <button class="btn btn-amber" onclick="toggleAuctionPanel()">🔔 9:25竞价</button>
-      <button class="btn btn-green" id="btnLocalRefresh" onclick="refreshLocalFourCharts()">🔄 刷新四图(免遥控)</button>
-      <button class="btn btn-red" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 批量删除</button>
-      <button class="btn btn-gray" id="btnRefreshFund" onclick="triggerFullPoolRecalc()">☁️ 全池重算</button>
-      <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
-      <a class="btn btn-dark" href="./backtest.html">🔬 V15.6赛马</a>
       <a class="btn btn-amber" href="./forward.html">📊 前向追踪池</a>
-      <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
+      <button class="btn btn-green" id="btnLocalRefresh" onclick="refreshLocalFourCharts()">🔄 刷四图</button>
+      <button class="btn btn-red" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
+    </div>
+    <div class="home-fold-bar" style="margin-bottom:8px;">
+      <details id="homeToolsDetails">
+        <summary><span>🛠️ 更多低频工具（全池重算 / 9:25竞价 / 赛马回测 / 粘贴导入 / 遥控钥匙）</span><span style="font-size:10.8px;color:#64748b;">展开/收起 ▾</span></summary>
+        <div class="toolbar-sec-row" style="border-top:none;margin-top:4px;padding-top:4px;">
+          <button class="btn btn-gray btn-sec" id="btnRefreshFund" onclick="triggerFullPoolRecalc()">☁️ 全池重算</button>
+          <button class="btn btn-amber btn-sec" onclick="toggleAuctionPanel()">🔔 9:25竞价</button>
+          <a class="btn btn-dark btn-sec" href="./backtest.html">🔬 V15.6赛马</a>
+          <button class="btn btn-gray btn-sec" onclick="openImportModal()">📋 手动粘贴</button>
+          <button class="btn btn-gray btn-sec" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
+        </div>
+      </details>
     </div>
     <div id="statusBar" class="status-bar"></div>
     <div id="holdAlarmBar" class="hold-alarm"></div>
@@ -4290,6 +4316,27 @@ async function openStockModal(code, tab="brief") {
   }, 50);
 }
 function getPrefix(code) { return (code.startsWith("6") || code.startsWith("9")) ? "sh" : ((code.startsWith("0") || code.startsWith("3")) ? "sz" : "bj"); }
+function getCushionInfo(r) {
+  const bs = r.bot_support != null ? Number(r.bot_support) : null;
+  const scr = r.scr != null ? Number(r.scr) : null;
+  const p250 = r.pos_250 != null ? Number(r.pos_250) : null;
+  const g60 = r.gain60 != null ? Number(r.gain60) : null;
+  if (bs == null && scr == null) return { cls: "thin", shortTxt: "垫--", detailTxt: "底峰/筹峰待算" };
+  const bsVal = bs != null ? bs : 0;
+  const scrVal = scr != null ? scr : 20;
+  const highRisk = (p250 != null && p250 >= 78) || (g60 != null && g60 >= 55);
+  if (highRisk && bsVal < 22) {
+    return { cls: "weak", shortTxt: `高位薄垫`, detailTxt: `高位${p250 != null ? p250.toFixed(0) + "%分位" : ""}·底${bsVal.toFixed(0)}%` };
+  }
+  if (bsVal >= 25 && scrVal <= 15) {
+    return { cls: "thick", shortTxt: `厚垫·底${bsVal.toFixed(0)}%`, detailTxt: `厚底${bsVal.toFixed(0)}%·峰${scrVal.toFixed(1)}` };
+  }
+  if (bsVal >= 15 || scrVal <= 16) {
+    return { cls: "mid", shortTxt: `中垫·底${bsVal.toFixed(0)}%`, detailTxt: `中垫${bsVal.toFixed(0)}%·峰${scrVal.toFixed(1)}` };
+  }
+  return { cls: "thin", shortTxt: `薄垫·底${bsVal.toFixed(0)}%`, detailTxt: `薄垫${bsVal.toFixed(0)}%·峰${scrVal.toFixed(1)}` };
+}
+
 function buildCompactRowBadges(r) {
   // 全部提示标签统一放到代码下方，纯中文极简扁平样式、绝不挤占名称、绝不折行
   const chips = [];
@@ -4303,18 +4350,18 @@ function buildCompactRowBadges(r) {
     chips.push(`<span class="tag-chip teal">T+1守护</span>`);
   }
 
+  const cInfo = getCushionInfo(r);
+  if (r.bot_support != null || r.scr != null) {
+    chips.push(`<span class="cush-chip ${cInfo.cls}">${esc(cInfo.shortTxt)}</span>`);
+  }
+
   if (r.is_loss) chips.push(`<span class="tag-chip red">亏损</span>`);
 
   const hf = r._hub || {};
   if (r._annMine && r._annMine.hit) chips.push(`<span class="tag-chip dark-red">公告雷</span>`);
   else if (hf.secStatus === "bot") chips.push(`<span class="tag-chip red">失血</span>`);
-  else if (hf.secStatus === "top" && hf.clusterCnt >= 2) chips.push(`<span class="tag-chip green">主线抱团</span>`);
   else if (hf.secStatus === "top") chips.push(`<span class="tag-chip green">主线</span>`);
   else if (hf.clusterCnt >= 2) chips.push(`<span class="tag-chip green">抱团×${hf.clusterCnt}</span>`);
-
-  if (r.lifecycle_stage === "二波") chips.push(`<span class="tag-chip rose">二波</span>`);
-  else if (r.lifecycle_stage === "高潮") chips.push(`<span class="tag-chip orange">高潮</span>`);
-  else if (isT1DipWatchRow(r) && !chips.some(x => x.includes("T+1"))) chips.push(`<span class="tag-chip teal">T+1</span>`);
 
   return { subHtml: chips.slice(0, 3).join("") };
 }
@@ -4439,7 +4486,8 @@ function renderTable() {
     // 第 3 列：实时裁决 + 当前价位所处区间（直接明示：立马买 / 等回踩 / 观望 / 要卖了）+ 买卖止损价
     const pa = r._pa || evaluatePriceAction(r, getLiveTimeContext()), z = pa.z;
     const liveZonePill = buildLiveZoneVerdictPill(r, pa);
-    const shortSig = r._hold ? r._hold.label : sig;
+    const cInfoRow = getCushionInfo(r);
+    const shortSig = r._hold ? r._hold.label : `${sig} · ${cInfoRow.detailTxt}`;
     const priceGuide = pt === "COIL_PREP"
       ? `<span class="z-pill z-prep">⚡点火≥${z.trigger_price.toFixed(2)}</span> <span style="color:#b91c1c;font-weight:700;font-size:11px;">破${z.box_floor.toFixed(2)}删</span>`
       : `<span class="z-pill z-buy">吸${z.dip_px.toFixed(2)}</span> <span style="color:#b91c1c;font-weight:700;font-size:11px;">止${z.stop_line.toFixed(2)}</span> <span style="color:#9a3412;font-weight:700;font-size:11px;">卖6:${(z.split25_px || z.sell_lo).toFixed(2)}/卖8:${z.sell_hi.toFixed(2)}</span>`;
@@ -4516,6 +4564,16 @@ function renderTable() {
   const staleTag = (LIVE_QUOTE_DATE && STATE.tech_date && LIVE_QUOTE_DATE > STATE.tech_date) ? ` ⚠️图旧(${STATE.tech_date})` : "";
   const shDisp = LIVE_MKT.shClose != null ? `${LIVE_MKT.shClose.toFixed(2)} (${LIVE_MKT.shPct >= 0 ? "+" : ""}${LIVE_MKT.shPct.toFixed(2)}%)` : `${STATE.sh_close || "--"} (${STATE.sh_pct || "--"}%)`;
   document.getElementById("metaLine").textContent = `上证 ${shDisp} ${ma20Flag} ｜ ${phaseLabelMap[STATE.time_phase] || "盘后定格"}${staleTag} ｜ ${STATE.lw_status || "待抓老王"}`;
+  const hmSumEl = document.getElementById("homeMarketSummaryTxt");
+  if (hmSumEl) {
+    const mbS = STATE.market_breadth || {};
+    const shS = getLiveShBull20();
+    const hubS = getActiveHub();
+    const ma3S = mbS.ma3_up_ratio != null ? ` · 3日均${Number(mbS.ma3_up_ratio).toFixed(0)}%` : "";
+    const brS = mbS.total ? `涨${mbS.up_ratio}%${ma3S}` : "广度待扫";
+    const hS = hubS && evaluateHubMacroState(hubS).ready ? evaluateHubMacroState(hubS).title.replace(/^[^\s]+\s*/, "").slice(0, 18) : "老王中枢待同步";
+    hmSumEl.textContent = `🧭 ${shS.bull20 ? "20线上" : "破20线"} · ${brS} ｜ ${hS}（点此展开）`;
+  }
   renderFreshnessBar(); renderBreadthBar(); renderHubBar(); renderAuctionBar(); updateFilterHighlights(); updateSelectUI();
 }
 function parseQtIndexPct(sym) {
