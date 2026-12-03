@@ -8,6 +8,8 @@ import core_v98 as v98
 import v13_engines as v13
 
 POOL_FILE = "stock_pool.json"
+HOLDINGS_FILE = "holdings.json"
+LEDGER_FILE = "trade_ledger.json"
 DATA_IN = "docs/data.json"
 CHARTS_IN = "docs/charts.json"
 FORWARD_POOL_FILE = "forward_pool.json"
@@ -389,7 +391,7 @@ def update_records_performance(records, quotes, trade_date):
                 rec["status"] = "holding" if is_hold else "tracking"
 
 
-def calc_stats_summary(records, trade_date):
+def calc_stats_summary(records, trade_date, ledger=None):
     holds = [r for r in records if r.get("is_hold") or r.get("track_kind") == "HOLD"]
     top90 = [r for r in records if not (r.get("is_hold") or r.get("track_kind") == "HOLD")]
     settled = [r for r in top90 if r.get("status") == "settled_3d"]
@@ -462,7 +464,17 @@ def calc_stats_summary(records, trade_date):
             "x8": _agg(sub_f, "v156_ret_x8"),
         })
 
+    ledger_list = [x for x in (ledger or []) if isinstance(x, dict) and x.get("net_pct") is not None]
+    l_nets = [float(x["net_pct"]) for x in ledger_list]
+    ledger_stat = {
+        "cnt": len(l_nets),
+        "win_cnt": sum(1 for v in l_nets if v > 0),
+        "win_rate": round(sum(1 for v in l_nets if v > 0) / len(l_nets) * 100.0, 1) if l_nets else 0.0,
+        "avg_net": round(sum(l_nets) / len(l_nets), 2) if l_nets else 0.0,
+        "sum_net": round(sum(l_nets), 2) if l_nets else 0.0,
+    }
     return {
+        "ledger_stat": ledger_stat,
         "hold_cnt": len(holds),
         "hold_avg_pnl": hold_avg_pnl,
         "top90_cnt": len(top90),
@@ -720,6 +732,28 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
 
     <div class="kpis" id="kpiBar"></div>
+
+    <div class="sec-card" id="ledgerCard">
+      <div class="sec-hd">
+        <h2>💰 实盘已平仓交割单（填买入价 + 卖出价自动归档统计）</h2>
+        <span id="ledgerHint">暂无实盘平仓记录</span>
+      </div>
+      <div class="tbl-box">
+        <table style="min-width:600px;">
+          <thead>
+            <tr>
+              <th>卖出日 / 买入日</th>
+              <th class="left">股票代码 / 名称</th>
+              <th>买入价 → 卖出价</th>
+              <th>持有天数</th>
+              <th>扣费实盘净盈亏</th>
+              <th class="left">卖出备注</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTbody"></tbody>
+        </table>
+      </div>
+    </div>
 
     <div class="sec-card" id="yestCard" style="display:none;">
       <div class="sec-hd">
@@ -1144,9 +1178,9 @@ function renderHeaderAndKpis() {
   const holdCls = st.hold_avg_pnl > 0 ? "up" : (st.hold_avg_pnl < 0 ? "down" : "");
   document.getElementById("kpiBar").innerHTML = `
     <div class="kpi">
-      <div class="k">💼 已持仓追踪 / 均盈亏</div>
-      <div class="v">${st.hold_cnt || 0} 只 <span class="${holdCls}" style="font-size:15px;">${holdPnlTxt}</span></div>
-      <div class="s">按真实买入成本实时跟踪</div>
+      <div class="k">💼 实盘持仓 / 已平仓战绩</div>
+      <div class="v">${st.hold_cnt || 0} 持 <span class="${holdCls}" style="font-size:14px;">${holdPnlTxt}</span></div>
+      <div class="s">已平 ${(st.ledger_stat && st.ledger_stat.cnt) || 0} 笔 · 胜率 ${(st.ledger_stat && st.ledger_stat.cnt) ? st.ledger_stat.win_rate + "%" : "-"} · 均 ${(st.ledger_stat && st.ledger_stat.cnt) ? ((st.ledger_stat.avg_net >= 0 ? "+" : "") + st.ledger_stat.avg_net + "%") : "-"}</div>
     </div>
     <div class="kpi">
       <div class="k">🏆 ≥90分精选收录 / 成交率</div>
@@ -1164,6 +1198,28 @@ function renderHeaderAndKpis() {
       <div class="s">总胜率 ${x6.cnt ? x6.win + "%" : "-"}（对比卖法8优劣）</div>
     </div>
   `;
+
+  // 实盘已平仓交割单渲染
+  const ldg = Array.isArray(FWD.ledger) ? FWD.ledger : [];
+  const ls = st.ledger_stat || { cnt: 0, win_cnt: 0, win_rate: 0, avg_net: 0, sum_net: 0 };
+  const lHint = document.getElementById("ledgerHint");
+  const lBody = document.getElementById("ledgerTbody");
+  if (lHint && lBody) {
+    if (ldg.length) {
+      lHint.innerHTML = `共 <b>${ls.cnt}</b> 笔 ｜ 胜率 <b>${ls.win_rate}%</b> (${ls.win_cnt}/${ls.cnt}) ｜ 实盘均益 ${fmtPct(ls.avg_net)} ｜ 累计 ${fmtPct(ls.sum_net)}`;
+      lBody.innerHTML = ldg.map(t => `<tr>
+        <td><div>${esc(t.sell_date || "-")}</div><div style="font-size:10.5px;color:#94a3b8;">买 ${esc(t.buy_date || "-")}</div></td>
+        <td class="left"><b>${esc(t.name || t.code)}</b> <span class="muted">${esc(t.code)}</span></td>
+        <td>${Number(t.buy_price || 0).toFixed(2)} → <b>${Number(t.sell_price || 0).toFixed(2)}</b></td>
+        <td>${t.hold_days != null ? t.hold_days + "天" : "-"}</td>
+        <td><b>${fmtPct(t.net_pct)}</b></td>
+        <td class="left" style="white-space:normal;max-width:240px;">${esc(t.note || "-")}</td>
+      </tr>`).join("");
+    } else {
+      lHint.textContent = "在首页点「持仓」填写卖出价平仓后，会自动归档到这里统计真实胜率与盈亏";
+      lBody.innerHTML = `<tr><td colspan="6" class="muted" style="padding:16px;">暂无实盘平仓交割记录（卖出股票时在首页「💼持仓」弹窗里填卖出价并点「确认卖出并记入统计」即可记录）</td></tr>`;
+    }
+  }
 
   // 昨日入池今日实况墙
   const lastD = st.last_prev_date || "";
@@ -1745,8 +1801,9 @@ window.addEventListener("resize", () => {
 """
 
 
-def render_forward_html(records, trade_date, updated_at):
-    summary = calc_stats_summary(records, trade_date)
+def render_forward_html(records, trade_date, updated_at, ledger=None):
+    ledger_list = ledger if isinstance(ledger, list) else []
+    summary = calc_stats_summary(records, trade_date, ledger=ledger_list)
     payload = {
         "meta": {
             "updated_at": updated_at,
@@ -1755,6 +1812,7 @@ def render_forward_html(records, trade_date, updated_at):
             "min_pick_score": MIN_PICK_SCORE,
         },
         "summary": summary,
+        "ledger": ledger_list,
         "records": records,
     }
     os.makedirs(os.path.dirname(HTML_OUT), exist_ok=True)
@@ -1787,6 +1845,23 @@ def run_forward_tracker():
 
     pool_list = load_json(POOL_FILE, [])
     pool_by_code = {str(x.get("code") or "").strip(): x for x in pool_list if isinstance(x, dict) and x.get("code")}
+    holdings_vault = load_json(HOLDINGS_FILE, {})
+    if isinstance(holdings_vault, dict):
+        for hc_code, hv in holdings_vault.items():
+            c_clean = str(hc_code or "").strip()
+            if c_clean and isinstance(hv, dict) and v98.to_float(hv.get("hold_cost"), 0.0) > 0:
+                if c_clean not in pool_by_code:
+                    pool_by_code[c_clean] = dict(hv)
+                elif v98.to_float(pool_by_code[c_clean].get("hold_cost"), 0.0) <= 0:
+                    pool_by_code[c_clean].update({
+                        "hold_cost": hv.get("hold_cost"),
+                        "hold_peak": hv.get("hold_peak"),
+                        "hold_dd_pct": hv.get("hold_dd_pct"),
+                        "hold_date": hv.get("hold_date"),
+                    })
+    trade_ledger = load_json(LEDGER_FILE, [])
+    if not isinstance(trade_ledger, list):
+        trade_ledger = []
 
     dash_data = load_json(DATA_IN, {})
     dash_rows = dash_data.get("rows") if isinstance(dash_data, dict) else []
@@ -1942,7 +2017,7 @@ def run_forward_tracker():
 
     save_json(FORWARD_POOL_FILE, records)
     save_json(FORWARD_CHARTS_OUT, fwd_charts, compact=True)
-    render_forward_html(records, trade_date, now_str)
+    render_forward_html(records, trade_date, now_str, ledger=trade_ledger)
 
 
 if __name__ == "__main__":
