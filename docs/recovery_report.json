@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-04 05:10",
+    "generated_at": "2026-12-04 05:22",
     "stock_cnt": 1596,
     "total_events": 502,
     "date_min": "2025-01-16",
@@ -8,7 +8,7 @@
     "fee_pct": 0.2,
     "slip_pct": 0.25,
     "max_hold_days": 20,
-    "elapsed_s": 236.9
+    "elapsed_s": 232.7
   },
   "pool_order": [
     "ELITE_ALL",
@@ -688,7 +688,7 @@
           "big15_cnt": 4,
           "big10_pct": 3.8,
           "worst": -7.92,
-          "max_consec_loss": 10,
+          "max_consec_loss": 9,
           "profit_factor": 1.54
         },
         "S2_SELL7_T3": {
@@ -728,7 +728,7 @@
           "big15_cnt": 9,
           "big10_pct": 3.8,
           "worst": -7.92,
-          "max_consec_loss": 10,
+          "max_consec_loss": 9,
           "profit_factor": 1.36
         },
         "S6_HOLD_TO_RED_20D": {
@@ -738,7 +738,7 @@
           "big15_cnt": 0,
           "big10_pct": 0.6,
           "worst": -22.93,
-          "max_consec_loss": 3,
+          "max_consec_loss": 2,
           "profit_factor": 1.11
         }
       },
