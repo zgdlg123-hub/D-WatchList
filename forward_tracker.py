@@ -90,30 +90,111 @@ def is_lw_verified_for_top90(mp_val, ap_val):
 
 
 def _settle_sell8_t2(entry, o1, h1, l1, c1, b2, fee_pct=0.20):
+    """严格因果卖法8结算（修复补齐买后T+1首日-3.5%止损检测，同K线先判止损）"""
     o2, h2, l2, c2 = float(b2[1]), float(b2[2]), float(b2[3]), float(b2[4])
-    stop_px = entry * 0.965
+    stop_px = round(entry * 0.965, 2)
+    be_px = round(entry * 1.002, 2)
+    # 买后T+1先判硬止损（绝不遗漏首日插针止损）
+    if l1 <= stop_px:
+        return (min(o1, stop_px) / entry - 1.0) * 100.0 - fee_pct
     be_active = (h1 >= entry * 1.035 and c1 >= entry * 1.010)
-    if o2 <= stop_px:
-        return (o2 / entry - 1.0) * 100.0 - fee_pct
-    if be_active and o2 <= entry * 1.002:
-        return (o2 / entry - 1.0) * 100.0 - fee_pct
-    if l2 <= stop_px:
-        return -3.5 - fee_pct
-    if be_active and l2 <= entry * 1.002:
-        return 0.2 - fee_pct
+    fl2 = be_px if be_active else stop_px
+    if l2 <= fl2:
+        return (min(o2, fl2) / entry - 1.0) * 100.0 - fee_pct
     if h2 >= entry * 1.060:
-        return max(5.0, (c2 / entry - 1.0) * 100.0) - fee_pct
+        tp50 = round(entry * 1.050, 2)
+        return (max(o2, tp50 if c2 < tp50 else c2) / entry - 1.0) * 100.0 - fee_pct
     return (c2 / entry - 1.0) * 100.0 - fee_pct
+
+
+def _settle_sell10_3d(entry, bars_after_buy, fee_pct=0.20):
+    """V15.7 全场收益总冠军·卖10（-4.5%防针止损 · 冲+2.5%收+0.5%激活次日保本 · 冲+6%锁+5% · T+3尾盘清）"""
+    if not bars_after_buy or entry <= 0:
+        return None
+    def _r(px):
+        return (px / entry - 1.0) * 100.0 - fee_pct
+    sl45 = round(entry * 0.955, 2)
+    be02 = round(entry * 1.002, 2)
+    tp25 = round(entry * 1.025, 2)
+    tp50 = round(entry * 1.050, 2)
+    tp60 = round(entry * 1.060, 2)
+    b1 = bars_after_buy[0]
+    o1, h1, l1, c1 = float(b1[1]), float(b1[2]), float(b1[3]), float(b1[4])
+    if l1 <= sl45:
+        return _r(min(o1, sl45))
+    if len(bars_after_buy) < 2:
+        return _r(c1)
+    arm1 = (h1 >= tp25) and (c1 >= entry * 1.005)
+    b2 = bars_after_buy[1]
+    o2, h2, l2, c2 = float(b2[1]), float(b2[2]), float(b2[3]), float(b2[4])
+    fl2 = be02 if arm1 else sl45
+    if l2 <= fl2:
+        return _r(min(o2, fl2))
+    if h2 >= tp60:
+        return _r(max(o2, tp50 if c2 < tp50 else c2))
+    if len(bars_after_buy) < 3:
+        return _r(c2)
+    arm2 = arm1 or ((h2 >= tp25) and (c2 >= entry * 1.005))
+    b3 = bars_after_buy[2]
+    o3, h3, l3, c3 = float(b3[1]), float(b3[2]), float(b3[3]), float(b3[4])
+    fl3 = be02 if arm2 else sl45
+    if l3 <= fl3:
+        return _r(min(o3, fl3))
+    if h3 >= tp60:
+        return _r(max(o3, tp50 if c3 < tp50 else c3))
+    return _r(c3)
+
+
+def _settle_sell7_3d(entry, bars_after_buy, fee_pct=0.20):
+    """V15.7 高胜率总冠军·卖7（-3.5%止损 · 冲+3.0%先卖半 · 余半次日保本 · 冲+7%或T+3尾盘清）"""
+    if not bars_after_buy or entry <= 0:
+        return None
+    def _r(px):
+        return (px / entry - 1.0) * 100.0 - fee_pct
+    sl35 = round(entry * 0.965, 2)
+    be02 = round(entry * 1.002, 2)
+    tp30 = round(entry * 1.030, 2)
+    tp70 = round(entry * 1.070, 2)
+    b1 = bars_after_buy[0]
+    o1, h1, l1, c1 = float(b1[1]), float(b1[2]), float(b1[3]), float(b1[4])
+    if l1 <= sl35:
+        return _r(min(o1, sl35))
+    sold_half = (h1 >= tp30)
+    r_a = _r(max(o1, tp30)) if sold_half else 0.0
+    if len(bars_after_buy) < 2:
+        return (0.5 * r_a + 0.5 * _r(c1)) if sold_half else _r(c1)
+    b2 = bars_after_buy[1]
+    o2, h2, l2, c2 = float(b2[1]), float(b2[2]), float(b2[3]), float(b2[4])
+    fl2 = be02 if sold_half else sl35
+    if l2 <= fl2:
+        r_b = _r(min(o2, fl2))
+        return (0.5 * r_a + 0.5 * r_b) if sold_half else r_b
+    if (not sold_half) and h2 >= tp30:
+        sold_half = True
+        r_a = _r(max(o2, tp30))
+    if sold_half and h2 >= tp70:
+        return 0.5 * r_a + 0.5 * _r(max(o2, tp70))
+    if len(bars_after_buy) < 3:
+        return (0.5 * r_a + 0.5 * _r(c2)) if sold_half else _r(c2)
+    b3 = bars_after_buy[2]
+    o3, h3, l3, c3 = float(b3[1]), float(b3[2]), float(b3[3]), float(b3[4])
+    fl3 = be02 if sold_half else sl35
+    if l3 <= fl3:
+        r_b = _r(min(o3, fl3))
+    elif h3 >= tp70:
+        r_b = _r(max(o3, tp70))
+    else:
+        r_b = _r(c3)
+    return (0.5 * r_a + 0.5 * r_b) if sold_half else r_b
 
 
 def simulate_v156_dip_safe(sig_close, bars_after, fee_pct=0.20, slip_pct=SLIP_PCT):
     """
-    V15.6 实盘温和绿盘低吸(-1.5%, 开盘-3.0%~+1.0%) 全维度打假结算器：
-    - ret_x6: 方案A(卖6·冲+2.5%卖半) 理论口径
-    - ret_x8: 方案B(卖8·两日移动止盈) 理论口径
-    - ret_x8_real: 实盘严苛口径（叠加 +0.25% 右侧拐头吃卖一滑点，戳穿排队假象）
-    - ret_anti_fly: 防卖飞双仓口径（实盘扣滑点起步；若T+1涨停则T+2启动水上卖半留半防卖飞护盾）
-    - fill_quality: 逆向选择诊断（✅温和可吸 / ⚡秒过难排队 / ⚠️逆向飞刀）
+    V15.7 实盘温和绿盘低吸(-1.5%, 开盘-3.0%~+1.0%) 全维度双王打假结算器：
+    - ret_x10_real / ret_x10: 👑 主力卖10（-4.5%防针/冲+2.5%早保本/T+3清 · 实盘含+0.25%滑点）
+    - ret_x7_real / ret_x7:   🎯 高胜率卖7（+3.0%卖半/余半保本/+7%/T+3清 · 实盘含+0.25%滑点）
+    - ret_x8_real / ret_x8 / ret_x6: 兼容保留老卖法8与卖6对照
+    - fill_quality: 逆向选择质量（✅温和可吸 / ⚡秒过难排队 / ⚠️逆向飞刀）
     """
     if sig_close <= 0 or not bars_after:
         return None
@@ -121,18 +202,23 @@ def simulate_v156_dip_safe(sig_close, bars_after, fee_pct=0.20, slip_pct=SLIP_PC
     o1, h1, l1, c1 = float(b1[1]), float(b1[2]), float(b1[3]), float(b1[4])
     open_pct = (o1 / sig_close - 1.0) * 100.0
     dip_px = round(sig_close * 0.985, 2)
+    empty_res = {
+        "filled": False, "entry": None, "entry_real": None,
+        "ret_x6": None, "ret_x8": None, "ret_x8_real": None,
+        "ret_x10": None, "ret_x10_real": None, "ret_x7": None, "ret_x7_real": None,
+        "ret_anti_fly": None,
+    }
     if open_pct > 1.0:
-        return {"filled": False, "entry": None, "entry_real": None, "ret_x6": None, "ret_x8": None, "ret_x8_real": None, "ret_anti_fly": None, "fill_quality": "放弃", "tag": f"高开+{open_pct:.1f}%放弃"}
+        return dict(empty_res, fill_quality="放弃", tag=f"高开+{open_pct:.1f}%放弃")
     if open_pct < -3.0:
-        return {"filled": False, "entry": None, "entry_real": None, "ret_x6": None, "ret_x8": None, "ret_x8_real": None, "ret_anti_fly": None, "fill_quality": "放弃", "tag": f"低开{open_pct:.1f}%放弃"}
+        return dict(empty_res, fill_quality="放弃", tag=f"低开{open_pct:.1f}%放弃")
     if l1 > dip_px:
-        return {"filled": False, "entry": None, "entry_real": None, "ret_x6": None, "ret_x8": None, "ret_x8_real": None, "ret_anti_fly": None, "fill_quality": "踏空", "tag": "未踩-1.5%踏空"}
+        return dict(empty_res, fill_quality="踏空", tag="未踩-1.5%踏空")
 
     entry = min(o1, dip_px)
     entry_real = min(h1, round(entry * (1.0 + max(float(slip_pct), 0.0) / 100.0), 2))
     stop_px = entry * 0.965
 
-    # 逆向选择质量判别（专治“牛股秒过买不到、弱票砸穿全买到”）
     if l1 <= entry * 0.965 and c1 <= entry * 0.975:
         fill_quality = "⚠️逆向飞刀"
     elif l1 > dip_px * 0.996 and c1 >= sig_close * 1.010:
@@ -140,76 +226,47 @@ def simulate_v156_dip_safe(sig_close, bars_after, fee_pct=0.20, slip_pct=SLIP_PC
     else:
         fill_quality = "✅温和可吸"
 
-    # 若仅走完 T+1（尚未到 T+2）
+    # 若仅走完买入当日（A股 T+1 买入当日不可卖出，仅展示收盘浮盈）
     if len(bars_after) < 2:
         cur_ret = round((c1 / entry - 1.0) * 100.0 - fee_pct, 2)
         cur_real = round((c1 / entry_real - 1.0) * 100.0 - fee_pct, 2)
         return {
-            "filled": True,
-            "entry": round(entry, 2),
-            "entry_real": round(entry_real, 2),
-            "ret_x6": cur_ret,
-            "ret_x8": cur_ret,
-            "ret_x8_real": cur_real,
+            "filled": True, "entry": round(entry, 2), "entry_real": round(entry_real, 2),
+            "ret_x6": cur_ret, "ret_x8": cur_ret, "ret_x8_real": cur_real,
+            "ret_x10": cur_ret, "ret_x10_real": cur_real,
+            "ret_x7": cur_ret, "ret_x7_real": cur_real,
             "ret_anti_fly": cur_real,
             "fill_quality": fill_quality,
-            "tag": f"T+1低吸({entry:.2f})·{fill_quality}",
+            "tag": f"买日成交({entry:.2f})·{fill_quality}",
         }
 
-    b2 = bars_after[1]
-    o2, h2, l2, c2 = float(b2[1]), float(b2[2]), float(b2[3]), float(b2[4])
+    # 严格遵守 A 股 T+1：买入在 bars_after[0]，卖出窗口为 bars_after[1:4]（买后 T+1 / T+2 / T+3）
+    sell_bars = bars_after[1:4]
+    r10 = _settle_sell10_3d(entry, sell_bars, fee_pct=fee_pct)
+    r10_real = _settle_sell10_3d(entry_real, sell_bars, fee_pct=fee_pct)
+    r7 = _settle_sell7_3d(entry, sell_bars, fee_pct=fee_pct)
+    r7_real = _settle_sell7_3d(entry_real, sell_bars, fee_pct=fee_pct)
 
-    # 1) 理论卖法8 & 实盘扣滑点卖法8
-    r8 = _settle_sell8_t2(entry, o1, h1, l1, c1, b2, fee_pct=fee_pct)
-    r8_real = _settle_sell8_t2(entry_real, o1, h1, l1, c1, b2, fee_pct=fee_pct)
-
-    # 2) 方案A(卖6): 冲+2.5%卖半，余半T+2保本/冲+6%/尾盘清
-    half_sold = (h1 >= entry * 1.025)
-    if half_sold:
-        r_half1 = 2.5 - fee_pct
-        if o2 <= entry * 1.002:
-            r_half2 = (o2 / entry - 1.0) * 100.0 - fee_pct
-        elif l2 <= entry * 1.002:
-            r_half2 = 0.2 - fee_pct
-        elif h2 >= entry * 1.060:
-            r_half2 = 5.5 - fee_pct
-        else:
-            r_half2 = (c2 / entry - 1.0) * 100.0 - fee_pct
-        r6 = 0.5 * (r_half1 + r_half2)
-    else:
-        if h2 >= entry * 1.025 and l2 > stop_px:
-            r_tail = (c2 / entry - 1.0) * 100.0 - fee_pct
-            r6 = 0.5 * (2.5 - fee_pct) + 0.5 * max(0.2 - fee_pct, r_tail)
+    # 兼容保留卖法8 & 卖法6（按买后 T+1 / T+2）
+    if len(sell_bars) >= 2:
+        sb1, sb2 = sell_bars[0], sell_bars[1]
+        so1, sh1, sl1, sc1 = float(sb1[1]), float(sb1[2]), float(sb1[3]), float(sb1[4])
+        r8 = _settle_sell8_t2(entry, so1, sh1, sl1, sc1, sb2, fee_pct=fee_pct)
+        r8_real = _settle_sell8_t2(entry_real, so1, sh1, sl1, sc1, sb2, fee_pct=fee_pct)
+        so2, sh2, sl2, sc2 = float(sb2[1]), float(sb2[2]), float(sb2[3]), float(sb2[4])
+        if sl1 <= stop_px:
+            r6 = (min(so1, stop_px) / entry - 1.0) * 100.0 - fee_pct
+        elif sh1 >= entry * 1.025:
+            ra = (max(so1, entry * 1.025) / entry - 1.0) * 100.0 - fee_pct
+            rb = ((min(so2, entry * 1.002) / entry - 1.0) * 100.0 - fee_pct) if sl2 <= entry * 1.002 else (((max(so2, entry * 1.060) / entry - 1.0) * 100.0 - fee_pct) if sh2 >= entry * 1.060 else ((sc2 / entry - 1.0) * 100.0 - fee_pct))
+            r6 = 0.5 * (ra + rb)
         else:
             r6 = r8
-
-    # 3) 防卖飞双仓版（卖F，同样基于实盘扣滑点入场价 entry_real）：
-    # 若 T+1 封涨停（类似红太阳），T+2 启动水上卖半留半防卖飞盾牌（首半高开/冲+3%锁盈，余半守0%水面博二板！）
-    t1_is_zt = (sig_close > 0 and (c1 / sig_close - 1.0) >= 0.095 and abs(c1 - h1) <= max(0.015, c1 * 0.002))
-    if t1_is_zt:
-        t2_is_zt = (c1 > 0 and (c2 / c1 - 1.0) >= 0.095 and abs(c2 - h2) <= max(0.015, c2 * 0.002))
-        if o2 < c1 * 0.995:
-            # 次日直接水下低开：防核按，直接落袋兑现
-            r_af = (o2 / entry_real - 1.0) * 100.0 - fee_pct
-        else:
-            # 首半仓：高开或盘中冲高超昨收+3%时卖半锁利，否则按收盘兑现
-            half1_px = max(o2, c1 * 1.030) if h2 >= c1 * 1.030 else c2
-            # 剩半底仓：未破0%水面则一直格局到收盘/二板；若盘中破0%水面且未封板则在水面附近撤退
-            if t2_is_zt:
-                # 封二板格局：若有T+3数据，底仓顺延1天到T+3（高开/尾盘兑现）
-                if len(bars_after) >= 3:
-                    b3 = bars_after[2]
-                    o3, h3, l3, c3 = float(b3[1]), float(b3[2]), float(b3[3]), float(b3[4])
-                    half2_px = c3 if l3 >= c2 * 0.998 else min(o3, c2 * 0.998)
-                else:
-                    half2_px = c2
-            elif l2 >= c1 * 0.998:
-                half2_px = c2
-            else:
-                half2_px = min(o2, c1 * 0.998)
-            r_af = 0.5 * ((half1_px / entry_real - 1.0) * 100.0 - fee_pct) + 0.5 * ((half2_px / entry_real - 1.0) * 100.0 - fee_pct)
     else:
-        r_af = r8_real
+        sc1 = float(sell_bars[0][4])
+        r8 = (sc1 / entry - 1.0) * 100.0 - fee_pct
+        r8_real = (sc1 / entry_real - 1.0) * 100.0 - fee_pct
+        r6 = r8
 
     return {
         "filled": True,
@@ -218,7 +275,11 @@ def simulate_v156_dip_safe(sig_close, bars_after, fee_pct=0.20, slip_pct=SLIP_PC
         "ret_x6": round(r6, 2),
         "ret_x8": round(r8, 2),
         "ret_x8_real": round(r8_real, 2),
-        "ret_anti_fly": round(r_af, 2),
+        "ret_x10": round(r10, 2),
+        "ret_x10_real": round(r10_real, 2),
+        "ret_x7": round(r7, 2),
+        "ret_x7_real": round(r7_real, 2),
+        "ret_anti_fly": round(r10_real, 2),
         "fill_quality": fill_quality,
         "tag": f"已成交({entry:.2f}·实{entry_real:.2f})·{fill_quality}",
     }
@@ -365,6 +426,10 @@ def build_record_from_source(code, track_kind, trade_date, data_row, pool_item, 
         "v156_ret_x6": None,
         "v156_ret_x8": None,
         "v156_ret_x8_real": None,
+        "v157_ret_x10": None,
+        "v157_ret_x10_real": None,
+        "v157_ret_x7": None,
+        "v157_ret_x7_real": None,
         "v156_ret_anti_fly": None,
         "v156_fill_quality": "",
         "v156_dip_tag": "待次日开盘",
@@ -453,7 +518,7 @@ def update_records_performance(records, quotes, trade_date):
         if rec.get("status") != "settled_3d":
             bars = kline_map.get(code) or []
             after_bars = [b for b in bars if b[0] > rec_date]
-            rec["tracked_days"] = min(len(after_bars), 3)
+            rec["tracked_days"] = min(len(after_bars), 4)
             sig_c = v98.to_float(rec.get("sig_close"), v98.to_float(rec.get("entry"), 0.0))
             if after_bars and sig_c > 0:
                 rec["next_open_pct"] = round((after_bars[0][1] / sig_c - 1.0) * 100.0, 2)
@@ -462,7 +527,7 @@ def update_records_performance(records, quotes, trade_date):
                 lo_so_far = min(b[3] for b in after_bars[:3])
                 rec["max_up_3d"] = round((hi_so_far / sig_c - 1.0) * 100.0, 2)
                 rec["max_dn_3d"] = round((lo_so_far / sig_c - 1.0) * 100.0, 2)
-                dip_sim = simulate_v156_dip_safe(sig_c, after_bars[:3], fee_pct=FEE_PCT, slip_pct=SLIP_PCT)
+                dip_sim = simulate_v156_dip_safe(sig_c, after_bars[:4], fee_pct=FEE_PCT, slip_pct=SLIP_PCT)
                 if dip_sim:
                     rec["v156_dip_filled"] = bool(dip_sim["filled"])
                     rec["v156_dip_entry"] = dip_sim["entry"]
@@ -470,21 +535,28 @@ def update_records_performance(records, quotes, trade_date):
                     rec["v156_ret_x6"] = dip_sim["ret_x6"]
                     rec["v156_ret_x8"] = dip_sim["ret_x8"]
                     rec["v156_ret_x8_real"] = dip_sim.get("ret_x8_real")
+                    rec["v157_ret_x10"] = dip_sim.get("ret_x10")
+                    rec["v157_ret_x10_real"] = dip_sim.get("ret_x10_real")
+                    rec["v157_ret_x7"] = dip_sim.get("ret_x7")
+                    rec["v157_ret_x7_real"] = dip_sim.get("ret_x7_real")
                     rec["v156_ret_anti_fly"] = dip_sim.get("ret_anti_fly")
                     rec["v156_fill_quality"] = dip_sim.get("fill_quality") or ""
                     rec["v156_dip_tag"] = dip_sim["tag"]
             if len(after_bars) >= 2 and sig_c > 0:
                 rec["ret_t2"] = round((after_bars[1][4] / sig_c - 1.0) * 100.0 - FEE_PCT, 2)
             if len(after_bars) >= 3 and sig_c > 0:
-                stop_eff = v98.to_float(rec.get("stop_line"), sig_c * 0.965)
-                sell_eff = v98.to_float(rec.get("sell_lo"), sig_c * 1.035)
+                stop_eff = v98.to_float(rec.get("stop_line"), sig_c * 0.955)
+                sell_eff = v98.to_float(rec.get("sell_lo"), sig_c * 1.030)
                 sim3 = simulate_3d_safe(sig_c, stop_eff, sell_eff, after_bars[:3], fee_pct=FEE_PCT)
                 if sim3:
                     rec["max_up_3d"] = sim3["max_up_3d"]
                     rec["max_dn_3d"] = sim3["max_dn_3d"]
                     rec["ret_rule_3d"] = sim3["ret_rule_3d"]
-                rec["status"] = "settled_3d"
-                rec["settled_date"] = after_bars[2][0]
+                if len(after_bars) >= 4 or rec.get("v156_dip_filled") is False:
+                    rec["status"] = "settled_3d"
+                    rec["settled_date"] = after_bars[min(len(after_bars) - 1, 3)][0]
+                else:
+                    rec["status"] = "holding" if is_hold else "tracking"
             else:
                 rec["status"] = "holding" if is_hold else "tracking"
 
@@ -510,10 +582,13 @@ def calc_stats_summary(records, trade_date, ledger=None):
     recent20 = sorted(dip_filled, key=lambda x: str(x.get("date") or ""), reverse=True)[:20]
     x8_all = _agg(dip_filled, "v156_ret_x8")
     x8_real_all = _agg(dip_filled, "v156_ret_x8_real")
+    x10_real_all = _agg(dip_filled, "v157_ret_x10_real")
+    x7_real_all = _agg(dip_filled, "v157_ret_x7_real")
     af_all = _agg(dip_filled, "v156_ret_anti_fly")
     x6_all = _agg(dip_filled, "v156_ret_x6")
     x8_r20 = _agg(recent20, "v156_ret_x8")
     x8_real_r20 = _agg(recent20, "v156_ret_x8_real")
+    x10_real_r20 = _agg(recent20, "v157_ret_x10_real")
     x6_r20 = _agg(recent20, "v156_ret_x6")
     fill_rate = round(len(dip_filled) / len(dip_checked) * 100.0, 1) if dip_checked else 0.0
     knife_cnt = sum(1 for x in dip_filled if "飞刀" in str(x.get("v156_fill_quality") or ""))
@@ -541,6 +616,8 @@ def calc_stats_summary(records, trade_date, ledger=None):
             "filled": len(sub_f),
             "x6": _agg(sub_f, "v156_ret_x6"),
             "x8": _agg(sub_f, "v156_ret_x8"),
+            "x10r": _agg(sub_f, "v157_ret_x10_real"),
+            "x7r": _agg(sub_f, "v157_ret_x7_real"),
         })
 
     # 按形态分类对比
@@ -565,6 +642,8 @@ def calc_stats_summary(records, trade_date, ledger=None):
             "filled": len(sub_f),
             "x6": _agg(sub_f, "v156_ret_x6"),
             "x8": _agg(sub_f, "v156_ret_x8"),
+            "x10r": _agg(sub_f, "v157_ret_x10_real"),
+            "x7r": _agg(sub_f, "v157_ret_x7_real"),
         })
 
     ledger_list = [x for x in (ledger or []) if isinstance(x, dict) and x.get("net_pct") is not None]
@@ -588,10 +667,13 @@ def calc_stats_summary(records, trade_date, ledger=None):
         "flash_cnt": flash_cnt,
         "x8_all": x8_all,
         "x8_real_all": x8_real_all,
+        "x10_real_all": x10_real_all,
+        "x7_real_all": x7_real_all,
         "af_all": af_all,
         "x6_all": x6_all,
         "x8_r20": x8_r20,
         "x8_real_r20": x8_real_r20,
+        "x10_real_r20": x10_real_r20,
         "x6_r20": x6_r20,
         "last_prev_date": last_prev_date,
         "yest_cnt": len(yest_recs),
@@ -605,7 +687,7 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>V15.6 实战前向追踪池（已持仓 + 每日≥90分精选）</title>
+  <title>V15.7 实战前向追踪池（已持仓 + 每日≥90分精选）</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -827,7 +909,7 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📊 V15.6 实战前向追踪池（已持仓 + 每日 ≥90分精选）</h1>
+        <h1>📊 V15.7 实战前向追踪池（已持仓 + 每日 ≥90分精选）</h1>
         <div class="meta" id="metaLine">更新：--</div>
       </div>
       <div class="top-btns">
@@ -874,12 +956,12 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     <div class="grid2">
       <div class="sec-card" style="margin-bottom:0;">
-        <div class="sec-hd"><h2>💰 老王明暗盘真金归因（≥90分池）</h2><span>实盘温和低吸-1.5% 卖6 / 卖8 对比</span></div>
-        <div class="tbl-box"><table style="min-width:420px;"><thead><tr><th class="left">资金类别</th><th>收录/成交</th><th>方案A卖6</th><th>方案B卖8</th></tr></thead><tbody id="lwTbody"></tbody></table></div>
+        <div class="sec-hd"><h2>💰 老王明暗盘真金归因（≥90分池）</h2><span>实盘扣0.25%滑点 👑卖10 vs 🎯卖7 对比</span></div>
+        <div class="tbl-box"><table style="min-width:420px;"><thead><tr><th class="left">资金类别</th><th>收录/成交</th><th>👑卖10实盘</th><th>🎯卖7实盘</th></tr></thead><tbody id="lwTbody"></tbody></table></div>
       </div>
       <div class="sec-card" style="margin-bottom:0;">
         <div class="sec-hd"><h2>🏆 王牌形态实盘赛马（≥90分池）</h2><span>验证哪套形态最近最能打</span></div>
-        <div class="tbl-box"><table style="min-width:420px;"><thead><tr><th class="left">形态类别</th><th>收录/成交</th><th>方案A卖6</th><th>方案B卖8</th></tr></thead><tbody id="ptTbody"></tbody></table></div>
+        <div class="tbl-box"><table style="min-width:420px;"><thead><tr><th class="left">形态类别</th><th>收录/成交</th><th>👑卖10实盘</th><th>🎯卖7实盘</th></tr></thead><tbody id="ptTbody"></tbody></table></div>
       </div>
     </div>
 
@@ -899,7 +981,7 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
               <th>老王明暗盘 / 总和</th>
               <th>入池价 / 现价</th>
               <th>3日最高 / 最大坑</th>
-              <th>低吸(-1.5%) 卖6 / 卖8</th>
+              <th>低吸实盘 卖10 / 卖7 / 卖8</th>
               <th>至今盈亏 / 状态</th>
             </tr>
           </thead>
@@ -1181,9 +1263,9 @@ function buildIntradayChartOption(rec, fsData, z, isZoomed) {
   const preC = Number(fsData.preClose || 0);
   const isHold = Boolean(rec.is_hold || rec.track_kind === "HOLD");
   const holdCost = Number(rec.hold_cost || 0);
-  const stopPx = isHold && holdCost > 0 ? Math.max(holdCost * 0.965, z.stop_line) : z.stop_line;
+  const stopPx = isHold && holdCost > 0 ? (holdCost * 0.955) : z.stop_line;
   const dipPx = z.dip_px;
-  const split25Px = isHold && holdCost > 0 ? (holdCost * 1.025) : z.split25_px;
+  const split25Px = isHold && holdCost > 0 ? (holdCost * 1.030) : z.split25_px;
   const sellHiPx = isHold && holdCost > 0 ? (holdCost * 1.060) : z.sell_hi;
   const validPxs = [];
   fsData.prices.forEach((p, idx) => { if (p != null && p > 0) validPxs.push(p); const av = fsData.avgs[idx]; if (av != null && av > 0) validPxs.push(av); });
@@ -1280,11 +1362,10 @@ function renderHeaderAndKpis() {
   document.getElementById("metaLine").textContent =
     `最后更新：${m.updated_at || "--"} ｜ 最新交易日：${m.trade_date || "--"} ｜ 追踪总数：${m.total_records || 0} 只（持仓 ${st.hold_cnt || 0} / ≥90分 ${st.top90_cnt || 0}）`;
 
-  const x8 = st.x8_all || { cnt: 0, win: 0, avg: 0 };
   const x8Real = st.x8_real_all || { cnt: 0, win: 0, avg: 0 };
-  const af = st.af_all || { cnt: 0, win: 0, avg: 0 };
-  const x6 = st.x6_all || { cnt: 0, win: 0, avg: 0 };
-  const x8r = st.x8_real_r20 || st.x8_r20 || { cnt: 0, win: 0, avg: 0 };
+  const x10Real = st.x10_real_all || { cnt: 0, win: 0, avg: 0 };
+  const x7Real = st.x7_real_all || { cnt: 0, win: 0, avg: 0 };
+  const x10r = st.x10_real_r20 || st.x8_real_r20 || { cnt: 0, win: 0, avg: 0 };
   const holdPnlTxt = st.hold_avg_pnl != null ? `${st.hold_avg_pnl >= 0 ? "+" : ""}${st.hold_avg_pnl.toFixed(2)}%` : "--";
   const holdCls = st.hold_avg_pnl > 0 ? "up" : (st.hold_avg_pnl < 0 ? "down" : "");
   document.getElementById("kpiBar").innerHTML = `
@@ -1299,14 +1380,14 @@ function renderHeaderAndKpis() {
       <div class="s">已结案 ${st.settled_cnt || 0} 笔 ｜ ⚠️飞刀 ${st.knife_cnt || 0} · ⚡秒过 ${st.flash_cnt || 0}</div>
     </div>
     <div class="kpi">
-      <div class="k">🧪 卖法8：实盘扣滑点 vs 理论</div>
-      <div class="v">${x8Real.cnt ? fmtPct(x8Real.avg) : (x8.cnt ? fmtPct(x8.avg) : '<span class="muted">待成交</span>')}</div>
-      <div class="s">实盘(含${st.slip_pct || 0.25}%滑点)胜率 ${x8Real.cnt ? x8Real.win + "%" : "-"} ｜ 理论均 ${x8.cnt ? (x8.avg >= 0 ? "+" : "") + x8.avg + "%" : "-"} · 近20笔 ${x8r.cnt ? (x8r.avg >= 0 ? "+" : "") + x8r.avg + "%" : "积累中"}</div>
+      <div class="k">👑 主力卖10(-4.5%防针·含${st.slip_pct || 0.25}%滑点)</div>
+      <div class="v">${x10Real.cnt ? fmtPct(x10Real.avg) : '<span class="muted">待成交</span>'}</div>
+      <div class="s">实盘胜率 ${x10Real.cnt ? x10Real.win + "%" : "-"} ｜ 近20笔 ${x10r.cnt ? (x10r.avg >= 0 ? "+" : "") + x10r.avg + "%" : "积累中"}</div>
     </div>
     <div class="kpi">
-      <div class="k">🛡️ 防卖飞双仓(卖F) vs 卖6</div>
-      <div class="v">${af.cnt ? fmtPct(af.avg) : (x6.cnt ? fmtPct(x6.avg) : '<span class="muted">待成交</span>')}</div>
-      <div class="s">卖F胜率 ${af.cnt ? af.win + "%" : "-"} ｜ 方案A卖6 均 ${x6.cnt ? (x6.avg >= 0 ? "+" : "") + x6.avg + "%" : "-"} (${x6.cnt ? x6.win + "%" : "-"})</div>
+      <div class="k">🎯 高胜率卖7(+3%卖半) vs 卖8</div>
+      <div class="v">${x7Real.cnt ? fmtPct(x7Real.avg) : '<span class="muted">待成交</span>'}</div>
+      <div class="s">卖7胜率 ${x7Real.cnt ? x7Real.win + "%" : "-"} ｜ 卖8实盘均 ${x8Real.cnt ? (x8Real.avg >= 0 ? "+" : "") + x8Real.avg + "%" : "-"} (${x8Real.cnt ? x8Real.win + "%" : "-"})</div>
     </div>
   `;
 
@@ -1365,8 +1446,8 @@ function renderHeaderAndKpis() {
     return arr.map(g => `<tr>
       <td class="left"><b>${esc(g.label)}</b></td>
       <td>${g.total} / ${g.filled}</td>
-      <td>${g.x6.cnt ? `${fmtPct(g.x6.avg)} (${g.x6.win}%)` : '<span class="muted">待成交</span>'}</td>
-      <td>${g.x8.cnt ? `${fmtPct(g.x8.avg)} (${g.x8.win}%)` : '<span class="muted">待成交</span>'}</td>
+      <td>${(g.x10r && g.x10r.cnt) ? `${fmtPct(g.x10r.avg)} (${g.x10r.win}%)` : (g.x8.cnt ? `${fmtPct(g.x8.avg)} (${g.x8.win}%)` : '<span class="muted">待成交</span>')}</td>
+      <td>${(g.x7r && g.x7r.cnt) ? `${fmtPct(g.x7r.avg)} (${g.x7r.win}%)` : (g.x6.cnt ? `${fmtPct(g.x6.avg)} (${g.x6.win}%)` : '<span class="muted">待成交</span>')}</td>
     </tr>`).join("");
   };
   document.getElementById("lwTbody").innerHTML = renderStatRows(st.lw_groups, "暂无≥90分老王归因样本");
@@ -1420,12 +1501,12 @@ function renderMainTable() {
       : `<span class="muted">待次日</span>`;
     const qTag = r.v156_fill_quality ? `<div style="font-size:10px;color:#94a3b8;">${esc(r.v156_fill_quality)}</div>` : "";
     const dipHtml = r.v156_dip_filled === true
-      ? `<div>实盘8 ${fmtPct(r.v156_ret_x8_real != null ? r.v156_ret_x8_real : r.v156_ret_x8)} · 卖F ${fmtPct(r.v156_ret_anti_fly != null ? r.v156_ret_anti_fly : r.v156_ret_x8)}</div><div style="font-size:10.5px;color:#94a3b8;">理论8 ${fmtPct(r.v156_ret_x8)} / 卖6 ${fmtPct(r.v156_ret_x6)}</div>${qTag}`
+      ? `<div>👑卖10 ${fmtPct(r.v157_ret_x10_real != null ? r.v157_ret_x10_real : r.v156_ret_x8_real)} · 🎯卖7 ${fmtPct(r.v157_ret_x7_real != null ? r.v157_ret_x7_real : r.v156_ret_x6)}</div><div style="font-size:10.5px;color:#94a3b8;">卖8实 ${fmtPct(r.v156_ret_x8_real != null ? r.v156_ret_x8_real : r.v156_ret_x8)} / 理论8 ${fmtPct(r.v156_ret_x8)}</div>${qTag}`
       : `<span class="muted">${esc(r.v156_dip_tag || "待次日开盘")}</span>`;
     let stBadge = `<span class="pill new">今日入池·待次日</span>`;
     if (isH) stBadge = `<span class="pill hold">持仓追踪中</span>`;
-    else if (r.status === "settled_3d") stBadge = `<span class="pill done">已满3日结案</span>`;
-    else if (r.tracked_days > 0) stBadge = `<span class="pill run">追踪第${r.tracked_days}/3日</span>`;
+    else if (r.status === "settled_3d") stBadge = `<span class="pill done">已满T+3结案</span>`;
+    else if (r.tracked_days > 0) stBadge = `<span class="pill run">追踪第${r.tracked_days}/4日</span>`;
 
     return `<tr class="${isH ? 'hold-row' : ''}">
       <td><div>${esc(r.date)}</div><div style="margin-top:3px;">${kindPill}</div></td>
@@ -1514,12 +1595,12 @@ function buildModalZones(s) {
   const z0 = (s.zones && typeof s.zones === "object") ? s.zones : {};
   const sigC = Number(s.tech_close || s.signal_close || px || 0);
   const dipPx = Number(z0.dip_px || (sigC > 0 ? Math.round(sigC * 0.985 * 100) / 100 : 0));
-  const stopLine = Number(z0.stop_line || (dipPx > 0 ? Math.round(dipPx * 0.965 * 100) / 100 : 0));
+  const stopLine = Number(dipPx > 0 ? Math.round(dipPx * 0.955 * 100) / 100 : (z0.stop_line || 0));
   const buyLo = Number(z0.buy_lo || Math.round(Math.max(stopLine * 1.008, dipPx * 0.992) * 100) / 100);
   const buyHi = Number(z0.buy_hi || Math.round(Math.max(buyLo * 1.006, dipPx * 1.006) * 100) / 100);
   const sellLo = Number(z0.sell_lo || Math.round(dipPx * 1.035 * 100) / 100);
   const sellHi = Number(z0.sell_hi || Math.round(dipPx * 1.060 * 100) / 100);
-  const split25 = Math.round(dipPx * 1.025 * 100) / 100;
+  const split25 = Math.round(dipPx * 1.030 * 100) / 100;
   let zoneLoc = "in-hold", zoneLocTxt = "📍蓝区持股/等绿盘";
   if (px > 0) {
     if (px < stopLine) { zoneLoc = "in-stop"; zoneLocTxt = "📍已破红线止损"; }
@@ -1560,16 +1641,16 @@ function buildModalRulerHtml(s, z) {
       </div>
       <div class="ruler-labels">
         <div class="rl-item ${z.zoneLoc === 'in-stop' ? 'active-zone' : ''}">
-          <div class="k">🔴 紧止损(-3.5%)</div><div class="v b-bad">&lt; ${z.stop_line.toFixed(2)}</div><div class="d">破线无条件认错</div>
+          <div class="k">🔴 防针止损(-4.5%)</div><div class="v b-bad">&lt; ${z.stop_line.toFixed(2)}</div><div class="d">破线无条件认错</div>
         </div>
         <div class="rl-item ${z.zoneLoc === 'in-buy' ? 'active-zone' : ''}">
           <div class="k">🟢 绿盘低吸(-1.5%)</div><div class="v b-good">${z.buy_lo.toFixed(2)}~${z.buy_hi.toFixed(2)}</div><div class="d">锚点 ${z.dip_px.toFixed(2)}</div>
         </div>
         <div class="rl-item ${z.zoneLoc === 'in-hold' ? 'active-zone' : ''}">
-          <div class="k">🔵 蓝区持股 / 卖半</div><div class="v b-hi">${z.buy_hi.toFixed(2)}~${z.sell_lo.toFixed(2)}</div><div class="d">卖半(+2.5%) ${z.split25_px.toFixed(2)}</div>
+          <div class="k">🔵 蓝区持股 / 卖半</div><div class="v b-hi">${z.buy_hi.toFixed(2)}~${z.sell_lo.toFixed(2)}</div><div class="d">卖7卖半(+3.0%) ${z.split25_px.toFixed(2)}</div>
         </div>
         <div class="rl-item ${z.zoneLoc === 'in-sell' ? 'active-zone' : ''}">
-          <div class="k">🟠 橙区锁利(卖法8)</div><div class="v b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</div><div class="d">冲+6%守+5%/T+2清</div>
+          <div class="k">🟠 橙区锁利(卖10·T+3)</div><div class="v b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</div><div class="d">冲+6%守+5%/T+3清</div>
         </div>
       </div>
     </div>
@@ -1617,18 +1698,18 @@ function buildModalDiagCardHtml(rec, s, z) {
   const isHold = Boolean(rec.is_hold || rec.track_kind === "HOLD");
   if (isHold) {
     const pnl = Number(rec.cum_ret_now || 0);
-    if (pnl <= -3.5 || s.has_fatal_risk) {
+    if (pnl <= -4.5 || s.has_fatal_risk) {
       cardCls = "stop"; title = "💼 持仓诊断：已触止损/排雷红线，优先离场"; prob = "📉 防守止损"; probCls = "dn";
       talk = `持仓成本 <b>${Number(rec.hold_cost || 0).toFixed(2)}</b>，现价 <b>${Number(rec.price_now || 0).toFixed(2)}</b>（盈亏 ${fmtPct(rec.cum_ret_now)}）。已触防守红线，严禁扛单。`;
-      act = `反抽无力立刻止损离场；下方红线 ${(Number(rec.hold_cost || 0) * 0.965).toFixed(2)}。`;
+      act = `反抽无力立刻止损离场；下方-4.5%防针红线 ${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)}。`;
     } else if (pnl >= 6.0) {
       cardCls = "buy"; title = "💼 持仓诊断：浮盈丰厚，进入卖法8移动锁利期"; prob = "📈 格局锁利"; probCls = "up";
       talk = `当前浮盈 ${fmtPct(rec.cum_ret_now)}，已激活 +5% 移动锁利线（${(Number(rec.hold_cost || 0) * 1.05).toFixed(2)}），不破继续拿、回落触线果断落袋。`;
       act = `移动锁利线 ${(Number(rec.hold_cost || 0) * 1.05).toFixed(2)}，未破继续持有，T+2尾盘闭环。`;
     } else {
       cardCls = "buy"; title = "💼 持仓诊断：结构可控，按卖法8纪律持有"; prob = "🔵 持仓观察";
-      talk = `当前盈亏 ${fmtPct(rec.cum_ret_now)}，紧盯 -3.5% 止损线（${(Number(rec.hold_cost || 0) * 0.965).toFixed(2)}）与 +2.5% 方案A卖半线（${(Number(rec.hold_cost || 0) * 1.025).toFixed(2)}）。`;
-      act = `守止损 ${(Number(rec.hold_cost || 0) * 0.965).toFixed(2)} ｜ 冲 ${(Number(rec.hold_cost || 0) * 1.025).toFixed(2)} 可先卖半 ｜ 冲+3.5%抬保本。`;
+      talk = `当前盈亏 ${fmtPct(rec.cum_ret_now)}，紧盯 👑卖10 -4.5%防针止损线（${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)}）与 🎯卖7 +3.0%卖半线（${(Number(rec.hold_cost || 0) * 1.030).toFixed(2)}）。`;
+      act = `守-4.5%防针止损 ${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)} ｜ 冲+2.5%抬早保本拿到T+3 ｜ 求稳冲 ${(Number(rec.hold_cost || 0) * 1.030).toFixed(2)}(+3.0%)可卖半(卖7)。`;
     }
   } else {
     const isGood = !lwTrap && !s.has_fatal_risk && Number(s.price || 0) >= z.stop_line;
@@ -1636,7 +1717,7 @@ function buildModalDiagCardHtml(rec, s, z) {
     title = isGood ? `🏆 ≥90分追踪（${rankSc}分）：形态与资金过硬，盯紧绿盘买点` : `🔴 追踪预警（${rankSc}分）：走势转弱或触发风控`;
     prob = isGood ? "📈 追踪观察·高分尖子" : "📉 警惕走坏";
     probCls = isGood ? "up" : "dn";
-    talk = `入池日 <b>${esc(rec.date)}</b>，综合 <b>${rankSc} 分</b>（${esc(rec.hit_summary || "-")}），当前 ${esc(z.zoneLocTxt)}。${rec.v156_dip_filled === true ? `次日已触发 -1.5% 低吸(${rec.v156_dip_entry})，方案A卖6 ${fmtPct(rec.v156_ret_x6)} / 方案B卖8 ${fmtPct(rec.v156_ret_x8)}。` : `追踪状态：${esc(rec.v156_dip_tag || "待次日开盘")}。`}`;
+    talk = `入池日 <b>${esc(rec.date)}</b>，综合 <b>${rankSc} 分</b>（${esc(rec.hit_summary || "-")}），当前 ${esc(z.zoneLocTxt)}。${rec.v156_dip_filled === true ? `次日已触发 -1.5% 低吸(实${rec.v156_dip_entry_real || rec.v156_dip_entry})，👑卖10 ${fmtPct(rec.v157_ret_x10_real ?? rec.v156_ret_x8_real)} / 🎯卖7 ${fmtPct(rec.v157_ret_x7_real ?? rec.v156_ret_x6)}。` : `追踪状态：${esc(rec.v156_dip_tag || "待次日开盘")}。`}`;
     act = `绿盘低吸锚点 <b class="b-good">${z.dip_px.toFixed(2)}</b> ｜ 紧止损 <b class="b-bad">${z.stop_line.toFixed(2)}</b> ｜ 方案A卖半 <b>${z.split25_px.toFixed(2)}</b> ｜ 方案B锁利 <b class="b-warn">${z.sell_hi.toFixed(2)}</b>。`;
   }
 
@@ -1867,7 +1948,7 @@ async function openRecDetail(recId, isLiveUpdate=false) {
       <div class="fold-body">
         <div class="intel-grid">
           <div class="ig-card"><div class="ig-t"><span>🛡️ 筹码与基本面</span><span>${esc(s.safety_grade || "-")}</span></div><div class="ig-main">PE ${s.pe_ttm ?? "-"} / PB ${s.pb ?? "-"} ｜ 筹峰 ${s.scr ?? "-"}</div><div class="ig-sub">底峰 ${s.bot_support ?? "-"}% · 20日箱幅 ${s.box_amp20 ?? "-"}% · 60日涨 ${s.gain60 ?? "-"}%</div></div>
-          <div class="ig-card"><div class="ig-t"><span>⚡ 追踪成绩</span><span>${esc(rec.status)}</span></div><div class="ig-main">3日最高 ${fmtPct(rec.max_up_3d)} / 最大坑 ${fmtPct(rec.max_dn_3d)}</div><div class="ig-sub">卖6 ${fmtPct(rec.v156_ret_x6)} ｜ 卖8 ${fmtPct(rec.v156_ret_x8)} ｜ 至今 ${fmtPct(rec.cum_ret_now, "待次日")}</div></div>
+          <div class="ig-card"><div class="ig-t"><span>⚡ 追踪成绩</span><span>${esc(rec.status)}</span></div><div class="ig-main">3日最高 ${fmtPct(rec.max_up_3d)} / 最大坑 ${fmtPct(rec.max_dn_3d)}</div><div class="ig-sub">👑卖10实 ${fmtPct(rec.v157_ret_x10_real ?? rec.v156_ret_x8_real)} ｜ 🎯卖7实 ${fmtPct(rec.v157_ret_x7_real ?? rec.v156_ret_x6)} ｜ 卖8实 ${fmtPct(rec.v156_ret_x8_real ?? rec.v156_ret_x8)} ｜ 至今 ${fmtPct(rec.cum_ret_now, "待次日")}</div></div>
         </div>
         <div class="intel-bar">
           <a class="intel-btn" href="${emNoticeUrl}" target="_blank" rel="noopener">📄 东财最新公告</a>
@@ -1942,7 +2023,7 @@ def render_forward_html(records, trade_date, updated_at, ledger=None):
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(html)
     print(
-        f"✅ V15.6 实战前向追踪池已生成：{HTML_OUT}（共 {len(records)} 笔：持仓 {summary['hold_cnt']} / ≥90分 {summary['top90_cnt']}）",
+        f"✅ V15.7 实战前向追踪池已生成：{HTML_OUT}（共 {len(records)} 笔：持仓 {summary['hold_cnt']} / ≥90分 {summary['top90_cnt']}）",
         flush=True,
     )
 
