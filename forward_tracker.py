@@ -19,6 +19,7 @@ HTML_OUT = "docs/forward.html"
 FEE_PCT = float(os.environ.get("BT_FEE_PCT", "0.20") or 0.20)
 SLIP_PCT = float(os.environ.get("BT_SLIP_PCT", "0.25") or 0.25)
 MIN_PICK_SCORE = 90
+ALLOWED_TOP90_POOLS = {"LOW_QI", "DI_TO_QI", "KW_RES", "BOX_BREAK", "DRAGON"}
 
 
 def load_json(path, default):
@@ -324,6 +325,7 @@ def extract_detail_snapshot(dr, fallback_pool_item=None, rt=None):
             d["hold_peak"] = item.get("hold_peak") or d["hold_cost"]
             d["hold_dd_pct"] = item.get("hold_dd_pct") or 3.5
             d["hold_date"] = item.get("hold_date") or ""
+            d["hold_time"] = item.get("hold_time") or ""
         if item.get("hold_half_sell_px") and not d.get("hold_half_sell_px"):
             d["hold_half_sell_px"] = round(v98.to_float(item.get("hold_half_sell_px"), 0.0), 3) or None
         return d
@@ -350,6 +352,7 @@ def extract_detail_snapshot(dr, fallback_pool_item=None, rt=None):
         "hold_peak": item.get("hold_peak") or (round(hc, 3) if hc > 0 else None),
         "hold_dd_pct": item.get("hold_dd_pct") or 3.5,
         "hold_date": item.get("hold_date") or "",
+        "hold_time": item.get("hold_time") or "",
         "zones": {
             "dip_px": dip_px,
             "stop_line": round(cp * 0.955, 2) if cp > 0 else 0.0,
@@ -390,6 +393,8 @@ def build_record_from_source(code, track_kind, trade_date, data_row, pool_item, 
         "track_kind": "HOLD" if is_hold else "TOP90",
         "is_hold": is_hold,
         "hold_cost": round(hold_cost, 3) if hold_cost > 0 else None,
+        "hold_date": str((pool_item or {}).get("hold_date") or detail.get("hold_date") or ""),
+        "hold_time": str((pool_item or {}).get("hold_time") or detail.get("hold_time") or ""),
         "hold_half_sell_px": round(hold_half_px, 3) if hold_half_px > 0 else None,
         "eff_breakeven": eff_be,
         "pool_type": pt,
@@ -687,7 +692,7 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>V15.8 实战前向追踪池（说人话诊断 · 一键长图 · 已持仓 + ≥90分精选）</title>
+  <title>V16.0 实战前向追踪池（纯成本防守 · 零预备杂票 · 已持仓 + ≥90分王牌）</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -918,6 +923,10 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     .ht-score .n { font-size: 20px; font-weight: 900; line-height: 1.05; color: #facc15; }
     .ht-score.hi .n { color: #4ade80; }
     .ht-score.low .n { color: #f87171; }
+    .ht-score.pnl-up { border-color: #ef4444; background: rgba(127,29,29,0.35); }
+    .ht-score.pnl-up .n { color: #fca5a5; font-size: 16.5px; }
+    .ht-score.pnl-dn { border-color: #22c55e; background: rgba(20,83,45,0.35); }
+    .ht-score.pnl-dn .n { color: #86efac; font-size: 16.5px; }
     .ht-score .l { font-size: 9.8px; color: #94a3b8; font-weight: 700; margin-top: 2px; }
     .ht-head-main { flex: 1; min-width: 0; }
     .ht-verdict { font-size: 15.5px; font-weight: 900; color: #fff; line-height: 1.3; }
@@ -960,7 +969,7 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="wrap" id="fwdHomeWrap">
     <div class="top">
       <div>
-        <h1>📊 V15.8 实战前向追踪池（已持仓 + 每日 ≥90分精选）</h1>
+        <h1>📊 V16.0 实战前向追踪池（已持仓 + 每日 ≥90分王牌 · 已隔离预备池）</h1>
         <div class="meta" id="metaLine">更新：--</div>
       </div>
       <div class="top-btns" data-html2canvas-ignore="true">
@@ -1386,11 +1395,15 @@ function buildIntradayChartOption(rec, fsData, z, isZoomed) {
   const hitMarks = [], hitSummaries = [];
   const hitLines = [{ yAxis: preC, lineStyle: { color: "#64748b", type: "dashed", width: 1.2 }, label: { show: isZoomed, formatter: `昨收 ${preC.toFixed(2)}`, color: "#94a3b8", fontSize: 10, position: "insideEndTop" } }];
   let hitStop = false, hitDip = false, hitSellHalf = false, hitSellHi = false;
+  const hDate = String(rec.hold_date || (rec.detail && rec.detail.hold_date) || rec.date || "");
+  const hTime = String(rec.hold_time || (rec.detail && rec.detail.hold_time) || "15:01");
+  const isBoughtTodayHold = Boolean(isHold && hDate && fsData.date && hDate >= String(fsData.date));
+  const allowDipToday = isAllowedToBuyTodayFwd(rec, z);
   for (let i = 0; i < fsData.prices.length; i++) {
     const p = fsData.prices[i]; if (p == null || !(p > 0)) continue;
     const tm = fsData.times[i];
-    const allowDipToday = isAllowedToBuyTodayFwd(rec, z);
-    if ((isHold || allowDipToday) && !hitStop && stopPx > 0 && p <= stopPx) {
+    const holdActiveAtTm = isHold && (!isBoughtTodayHold || tm >= hTime);
+    if ((holdActiveAtTm || allowDipToday) && !hitStop && stopPx > 0 && p <= stopPx) {
       hitStop = true;
       hitMarks.push({ coord: [tm, p], value: "止损", itemStyle: { color: "#ef4444" }, label: { show: true, formatter: "止损", color: "#fff", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#dc2626", padding: [2, 4], borderRadius: 4, position: "bottom" } });
       hitLines.push({ yAxis: stopPx, lineStyle: { color: "rgba(239,68,68,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `止损 ${stopPx.toFixed(2)}`, color: "#f87171", fontSize: 10, position: "insideStartBottom" } });
@@ -1402,13 +1415,13 @@ function buildIntradayChartOption(rec, fsData, z, isZoomed) {
       hitLines.push({ yAxis: dipPx, lineStyle: { color: "rgba(74,222,128,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `绿吸 ${dipPx.toFixed(2)}`, color: "#4ade80", fontSize: 10, position: "insideStartTop" } });
       hitSummaries.push(`🟢${tm}入绿吸区`);
     }
-    if (isHold && !hitSellHalf && split25Px > 0 && p >= split25Px) {
+    if (holdActiveAtTm && !hitSellHalf && split25Px > 0 && p >= split25Px) {
       hitSellHalf = true;
       hitMarks.push({ coord: [tm, p], value: "卖半", itemStyle: { color: "#f59e0b" }, label: { show: true, formatter: "卖半", color: "#0f172a", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#facc15", padding: [2, 4], borderRadius: 4, position: "top" } });
       hitLines.push({ yAxis: split25Px, lineStyle: { color: "rgba(250,204,21,0.55)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `卖半 ${split25Px.toFixed(2)}`, color: "#facc15", fontSize: 10, position: "insideStartTop" } });
       hitSummaries.push(`🟡${tm}达卖半`);
     }
-    if (isHold && !hitSellHi && sellHiPx > 0 && p >= sellHiPx) {
+    if (holdActiveAtTm && !hitSellHi && sellHiPx > 0 && p >= sellHiPx) {
       hitSellHi = true;
       hitMarks.push({ coord: [tm, p], value: "锁利", itemStyle: { color: "#f97316" }, label: { show: true, formatter: "锁利", color: "#fff", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#ea580c", padding: [2, 4], borderRadius: 4, position: "top" } });
       hitLines.push({ yAxis: sellHiPx, lineStyle: { color: "rgba(249,115,22,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `锁利 ${sellHiPx.toFixed(2)}`, color: "#fb923c", fontSize: 10, position: "insideStartTop" } });
@@ -1744,8 +1757,48 @@ function getStockMaContext(code) {
 
 function buildModalRulerHtml(s, z, rec) {
   const price = Number(s.price || 0);
-  if (!(price > 0) || !(z.stop_line > 0) || !(z.sell_hi > 0)) return "";
   const isHold = Boolean(rec && (rec.is_hold || rec.track_kind === "HOLD"));
+  const holdCost = Number((rec && rec.hold_cost) || s.hold_cost || 0);
+  if (isHold && holdCost > 0 && price > 0) {
+    const stop45 = Math.round(holdCost * 0.955 * 100) / 100;
+    const bePx = Math.round(Number((rec && rec.eff_breakeven) || (holdCost * 1.002)) * 100) / 100;
+    const split30 = Math.round(holdCost * 1.030 * 100) / 100;
+    const lock5 = Math.round(holdCost * 1.050 * 100) / 100;
+    const sellHi = Math.round(holdCost * 1.060 * 100) / 100;
+    const vals = [price, stop45, bePx, split30, sellHi];
+    const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
+    const span = Math.max(rawMax - rawMin, price * 0.05);
+    const minP = rawMin - span * 0.12, maxP = rawMax + span * 0.12;
+    const toPct = (v) => Math.max(2, Math.min(98, ((v - minP) / (maxP - minP)) * 100));
+    const xStop = toPct(stop45), xBe = toPct(bePx), xSp = toPct(split30), xHi = toPct(sellHi), xCur = toPct(price);
+    const curStage = price < stop45 ? "🚨已破-4.5%止损" : (price >= sellHi ? "🔥已达+6%移动锁利" : (price >= split30 ? "🎯已达+3%卖半区" : (price >= bePx ? "🛡️保本线之上" : "🔵成本区守防针损")));
+    return `
+      <div class="ruler-card" style="padding:8px 10px;margin-bottom:9px;">
+        <div class="ruler-hd" style="margin-bottom:4px;">
+          <span>💼 持仓成本防守尺（成本 ${holdCost.toFixed(2)} · 现价 ${price.toFixed(2)}）</span>
+          <span class="ruler-stage">${esc(curStage)}</span>
+        </div>
+        <div class="ruler-wrap" style="padding:18px 4px 4px 4px;">
+          <div class="ruler-dot-lbl" style="left:${xCur}%;">现 ${price.toFixed(2)}</div>
+          <div class="ruler-track">
+            <div class="ruler-seg" style="left:0%;width:${xStop}%;background:rgba(239,68,68,0.72);border-radius:999px 0 0 999px;"></div>
+            <div class="ruler-seg" style="left:${xStop}%;width:${Math.max(2, xBe - xStop)}%;background:rgba(59,130,246,0.5);"></div>
+            <div class="ruler-seg" style="left:${xBe}%;width:${Math.max(2, xSp - xBe)}%;background:rgba(34,197,94,0.65);"></div>
+            <div class="ruler-seg" style="left:${xSp}%;width:${Math.max(2, xHi - xSp)}%;background:rgba(249,115,22,0.82);"></div>
+            <div class="ruler-seg" style="left:${xHi}%;width:${Math.max(0, 100 - xHi)}%;background:rgba(56,189,248,0.55);border-radius:0 999px 999px 0;"></div>
+            <div class="ruler-dot" style="left:${xCur}%;"></div>
+          </div>
+        </div>
+        <div class="ruler-labels" style="margin-top:6px;">
+          <div class="rl-item ${price < stop45 ? 'active-zone' : ''}"><div class="k">🔴 防针止损(-4.5%)</div><div class="v b-bad">&lt; ${stop45.toFixed(2)}</div></div>
+          <div class="rl-item ${(price >= stop45 && price < split30) ? 'active-zone' : ''}"><div class="k">${rec && rec.eff_breakeven ? "🛡️ 剩半保本" : "🛡️ 卖10保本"}</div><div class="v b-hi">${bePx.toFixed(2)}</div></div>
+          <div class="rl-item ${(price >= split30 && price < sellHi) ? 'active-zone' : ''}"><div class="k">🎯 卖7半(+3%)</div><div class="v b-good">${split30.toFixed(2)}</div></div>
+          <div class="rl-item ${price >= sellHi ? 'active-zone' : ''}"><div class="k">👑 卖10锁(+5%)</div><div class="v b-warn">${lock5.toFixed(2)}</div></div>
+        </div>
+      </div>
+    `;
+  }
+  if (!(price > 0) || !(z.stop_line > 0) || !(z.sell_hi > 0)) return "";
   const isTomPlan = (!isHold && rec && rec.status === "today_new");
   const canBuyNow = isAllowedToBuyTodayFwd(rec, z);
   const vals = [price, z.stop_line, z.buy_lo, z.buy_hi, z.sell_lo, z.sell_hi];
@@ -1922,7 +1975,7 @@ function buildModalDiagCardHtml(rec, s, z) {
   return `
     <div class="ht-card ${cardCls}">
       <div class="ht-top">
-        <div class="ht-score ${scoreCls}"><div class="n">${rankSc}</div><div class="l">${isHold ? "持仓分" : "入池分"}</div></div>
+        <div class="ht-score ${isHold ? ((Number(rec.cum_ret_now || 0) >= 0) ? 'pnl-up' : 'pnl-dn') : scoreCls}"><div class="n">${isHold ? ((Number(rec.cum_ret_now || 0) >= 0 ? "+" : "") + Number(rec.cum_ret_now || 0).toFixed(1) + "%") : rankSc}</div><div class="l">${isHold ? "持仓盈亏" : "入池分"}</div></div>
         <div class="ht-head-main">
           <div class="ht-verdict">${verdictTitle}</div>
           <div class="ht-meta-row" id="csProfileBar_${esc(code)}">
@@ -2413,6 +2466,7 @@ def run_forward_tracker():
                         "hold_dd_pct": hv.get("hold_dd_pct"),
                         "hold_half_sell_px": hv.get("hold_half_sell_px"),
                         "hold_date": hv.get("hold_date"),
+                        "hold_time": hv.get("hold_time"),
                     })
     trade_ledger = load_json(LEDGER_FILE, [])
     if not isinstance(trade_ledger, list):
@@ -2442,13 +2496,15 @@ def run_forward_tracker():
         is_h = bool(r.get("is_hold") or r.get("track_kind") == "HOLD" or v98.to_float(r.get("hold_cost"), 0.0) > 0)
         lw_ok = is_lw_verified_for_top90(r.get("lw_mingpan"), r.get("lw_anpan"))
         # 如果已清仓：仅当当年已通过老王验资且分 >= 90 才转作历史90分验真；否则移出持仓追踪（已平仓战绩在交割单里永久保留）
+        r_pt = str(r.get("pool_type") or (r.get("detail") or {}).get("pool_type") or "").strip()
+        pt_ok = r_pt in ALLOWED_TOP90_POOLS
         if is_h and (c not in active_hold_codes):
-            if sc >= MIN_PICK_SCORE and lw_ok:
+            if sc >= MIN_PICK_SCORE and lw_ok and pt_ok:
                 r["is_hold"] = False
                 r["track_kind"] = "TOP90"
             else:
                 continue
-        if (not is_h) and (sc < MIN_PICK_SCORE or not lw_ok):
+        if (not is_h) and (sc < MIN_PICK_SCORE or not lw_ok or not pt_ok):
             continue
         rid = str(r.get("id") or f"{'HOLD' if is_h else 'TOP90'}_{r.get('date', trade_date)}_{c}")
         r["id"] = rid
@@ -2460,6 +2516,9 @@ def run_forward_tracker():
     target_codes = set(active_hold_codes)
     top90_today = set()
     for c, dr in data_by_code.items():
+        dr_pt = str(dr.get("pool_type") or "").strip()
+        if dr_pt not in ALLOWED_TOP90_POOLS:
+            continue  # V16.0硬闸：预备池(COIL_PREP)与普通体检股绝不允许混入≥90分尖子追踪池！
         rk = int(v98.to_float(dr.get("rank_score"), v98.to_float(dr.get("focus_score"), 0)))
         if rk >= MIN_PICK_SCORE and is_lw_verified_for_top90(dr.get("lw_mingpan"), dr.get("lw_anpan")):
             top90_today.add(c)
@@ -2478,6 +2537,8 @@ def run_forward_tracker():
         if existing:
             existing.update({
                 "hold_cost": new_rec["hold_cost"],
+                "hold_date": new_rec.get("hold_date") or existing.get("hold_date") or "",
+                "hold_time": new_rec.get("hold_time") or existing.get("hold_time") or "",
                 "hold_half_sell_px": new_rec.get("hold_half_sell_px"),
                 "eff_breakeven": new_rec.get("eff_breakeven"),
                 "entry": new_rec["entry"],
