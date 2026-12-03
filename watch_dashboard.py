@@ -466,6 +466,28 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .prof-sec-body { font-size: 12.6px; line-height: 1.7; color: #e2e8f0; background: #131c31; border: 1px solid #1f2d47; border-radius: 9px; padding: 9px 11px; }
     .prof-hl-item { padding: 6px 0; border-bottom: 1px dashed #24334f; font-size: 12.2px; line-height: 1.6; }
     .prof-hl-item:last-child { border-bottom: none; padding-bottom: 0; }
+    /* 隐身管理员专享：访客与源码安全雷达弹窗 */
+    .vr-sheet { width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; background: #0b1120; color: #e2e8f0; border: 1.5px solid #38bdf8; border-radius: 15px; padding: 14px 15px; box-shadow: 0 22px 54px rgba(0,0,0,0.75); }
+    .vr-sec { background: #111a2e; border: 1px solid #1e2d4a; border-radius: 11px; padding: 10px 11px; margin-bottom: 10px; }
+    .vr-sec-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12.6px; font-weight: 800; color: #facc15; }
+    .vr-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .vr-kpi { background: #0b1222; border: 1px solid #223250; border-radius: 9px; padding: 8px 9px; }
+    .vr-kpi.warn { border-color: #f59e0b; background: rgba(180,83,9,0.18); }
+    .vr-kpi.danger { border-color: #ef4444; background: rgba(185,28,28,0.22); }
+    .vr-kpi.ok { border-color: #22c55e; background: rgba(20,83,45,0.18); }
+    .vr-kpi .k { font-size: 10.8px; color: #94a3b8; font-weight: 700; }
+    .vr-kpi .v { font-size: 18px; font-weight: 900; color: #f8fafc; margin: 3px 0 2px 0; }
+    .vr-kpi .s { font-size: 10.2px; color: #94a3b8; line-height: 1.4; }
+    .vr-tbl { width: 100%; border-collapse: collapse; min-width: 0; font-size: 11.5px; margin-top: 7px; }
+    .vr-tbl th, .vr-tbl td { padding: 5px 6px; border-bottom: 1px solid #1e293b; text-align: center; background: transparent !important; position: static !important; box-shadow: none !important; width: auto !important; min-width: 0 !important; max-width: none !important; color: #e2e8f0; }
+    .vr-tbl th { color: #94a3b8; font-size: 11px; background: #0b1222 !important; }
+    .vr-note { font-size: 11px; color: #94a3b8; line-height: 1.5; margin-top: 6px; }
+    .vr-pill { display: inline-block; padding: 1.5px 6px; border-radius: 999px; font-size: 10.2px; font-weight: 800; }
+    .vr-pill.ok { background: rgba(22,163,74,0.22); color: #86efac; border: 1px solid #22c55e; }
+    .vr-pill.warn { background: rgba(245,158,11,0.24); color: #fde68a; border: 1px solid #f59e0b; }
+    .vr-pill.bad { background: rgba(239,68,68,0.26); color: #fecaca; border: 1px solid #ef4444; }
+    .vr-ref-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .vr-ref-tag { background: #162238; border: 1px solid #2c4066; color: #bae6fd; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; }
     .chart-zoom-bg.show .cs-float-close { display: flex; z-index: 195; }
     /* 左右悬浮居中关闭按钮（滑动页面始终居左中、右中跟随） */
     .cs-float-close { display: none; position: fixed; top: 50%; transform: translateY(-50%); z-index: 155; width: 30px; padding: 11px 4px; background: rgba(15,23,42,0.82); color: #f8fafc; border: 1px solid rgba(148,163,184,0.48); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; font-weight: 900; line-height: 1.1; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 4px 16px rgba(0,0,0,0.52); user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -583,6 +605,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
       <a class="btn btn-dark" href="./backtest.html">🔬 V15.6赛马</a>
       <a class="btn btn-amber" href="./forward.html">📊 前向追踪池</a>
+      <button class="btn btn-dark" id="btnVisitorRadar" style="display:none;" onclick="openVisitorModal()">👁️ 访客雷达</button>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
     </div>
@@ -773,6 +796,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
       </div>
     </div>
+  </div>
+  <!-- 隐身管理员专享：访客与源码安全雷达弹窗 -->
+  <div class="prof-modal-bg" id="visitorModal" onclick="if(event.target===this) closeVisitorModal()">
+    <div class="vr-sheet" id="visitorSheet" onclick="event.stopPropagation()"></div>
   </div>
   <!-- 绑定钥匙弹窗 -->
   <div class="modal-bg" id="patModal">
@@ -1115,7 +1142,10 @@ function closeModal(id) {
   }
 }
 function updateBindBtn() {
-  document.getElementById("btnBind").textContent = getPat() ? "🔑 遥控已绑定" : "⚙️ 绑定遥控器";
+  const hasPat = Boolean(getPat());
+  document.getElementById("btnBind").textContent = hasPat ? "🔑 遥控已绑定" : "⚙️ 绑定遥控器";
+  const vrBtn = document.getElementById("btnVisitorRadar");
+  if (vrBtn) vrBtn.style.display = hasPat ? "inline-flex" : "none";
 }
 function openPatModal() {
   document.getElementById("patInput").value = getPat();
@@ -4381,7 +4411,7 @@ function parseQtIndexPct(sym) {
   return (price > 0 && prev > 0) ? { close: price, pct: (price - prev) / prev * 100 } : null;
 }
 function isAnyInputModalOpen() {
-  return ["addModal", "holdModal", "importModal", "patModal", "screenModal", "deleteModal"].some(id => {
+  return ["addModal", "holdModal", "importModal", "patModal", "screenModal", "deleteModal", "visitorModal"].some(id => {
     const el = document.getElementById(id);
     return Boolean(el && el.classList.contains("show"));
   });
@@ -5210,6 +5240,209 @@ async function submitOcrFastAdd() {
     if (btn) { btn.disabled = false; btn.textContent = "⚡ 秒入一键智选并打开"; }
   }
 }
+
+// ==================== 隐身访客雷达（零注册 Vercount 网页计数 + GitHub 官方仓库流量） ====================
+const VR_PEEK_KEY = "DWL_VR_SELF_PEEKS_V1";
+function getVisitorTrackUrl() {
+  return (location.origin || "https://zgdlg123-hub.github.io") + (location.pathname || "/D-WatchList/");
+}
+function getSelfPeekCount() {
+  try { return Math.max(0, parseInt(localStorage.getItem(VR_PEEK_KEY) || "0", 10) || 0); } catch (_) { return 0; }
+}
+function bumpSelfPeekCount() {
+  const next = getSelfPeekCount() + 1;
+  try { localStorage.setItem(VR_PEEK_KEY, String(next)); } catch (_) {}
+  return next;
+}
+function resetSelfPeekCount() {
+  try { localStorage.setItem(VR_PEEK_KEY, "1"); } catch (_) {}
+  openVisitorModal(true);
+}
+async function postVercountLog(timeoutMs=4500) {
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, timeoutMs) : null;
+  try {
+    const resp = await fetch("https://events.vercount.one/api/v2/log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: getVisitorTrackUrl() }),
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    if (!resp.ok) return null;
+    const raw = await resp.json().catch(() => null);
+    if (!raw || typeof raw !== "object") return null;
+    const d = (raw.data && typeof raw.data === "object") ? raw.data : raw;
+    const uv = Number(d.site_uv ?? d.siteUv ?? NaN);
+    const pv = Number(d.site_pv ?? d.sitePv ?? NaN);
+    const pagePv = Number(d.page_pv ?? d.pagePv ?? NaN);
+    if (isNaN(uv) && isNaN(pv)) return null;
+    return { site_uv: isNaN(uv) ? 0 : uv, site_pv: isNaN(pv) ? 0 : pv, page_pv: isNaN(pagePv) ? 0 : pagePv };
+  } catch (_) {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+// 陌生人（未绑定遥控钥匙）打开页面时静默上报；你本人手机日常看盘 100% 跳过不上报！
+function reportGuestVisitSilently() {
+  if (getPat()) return;
+  if (location.protocol === "file:") return;
+  postVercountLog(4000).catch(() => {});
+}
+function closeVisitorModal() {
+  const el = document.getElementById("visitorModal");
+  if (el) el.classList.remove("show");
+  if (!isAnyInputModalOpen()) {
+    INPUT_LOCK = false;
+    document.body.style.overflow = "";
+    if (PENDING_TABLE_RENDER) { PENDING_TABLE_RENDER = false; renderTable(); updateOpenModalLiveDom(); }
+  }
+}
+async function openVisitorModal(skipPeekBump=false) {
+  if (!requirePat()) return;
+  const modal = document.getElementById("visitorModal");
+  const sheet = document.getElementById("visitorSheet");
+  if (!modal || !sheet) return;
+  INPUT_LOCK = true;
+  document.body.style.overflow = "hidden";
+  modal.classList.add("show");
+  sheet.innerHTML = `
+    <div class="prof-sh-hd">
+      <div class="prof-sh-title">👁️ 访客与源码安全雷达（仅你本人可见）</div>
+      <button class="prof-sh-close" onclick="closeVisitorModal()">关闭 ✕</button>
+    </div>
+    <div style="padding:28px 10px;text-align:center;color:#94a3b8;font-size:13px;">⏳ 正在同时拉取网页访客计数与 GitHub 仓库近 14 天流量...</div>
+  `;
+  const selfPeeks = skipPeekBump ? Math.max(1, getSelfPeekCount()) : bumpSelfPeekCount();
+  const safeGh = async (p) => { try { return await ghReq(p); } catch (e) { return { _err: explainGhError(e) }; } };
+  const [vcData, repoInfo, viewsInfo, clonesInfo, refInfo] = await Promise.all([
+    postVercountLog(5500),
+    safeGh(""),
+    safeGh("traffic/views"),
+    safeGh("traffic/clones"),
+    safeGh("traffic/popular/referrers"),
+  ]);
+
+  // 1) 网页外人访问模块（Vercount）
+  let webBlockHtml = "";
+  if (vcData) {
+    const estGuestUv = Math.max(0, vcData.site_uv - 1);
+    const estGuestPv = Math.max(0, vcData.site_pv - selfPeeks);
+    const uvCls = estGuestUv > 0 ? "warn" : "ok";
+    const uvBadge = estGuestUv > 0 ? `<span class="vr-pill warn">发现 ${estGuestUv} 名外部访客</span>` : `<span class="vr-pill ok">暂未发现外人访问</span>`;
+    webBlockHtml = `
+      <div class="vr-sec">
+        <div class="vr-sec-hd">
+          <span>🌐 网页端外人访问统计（零注册实时计数）</span>
+          ${uvBadge}
+        </div>
+        <div class="vr-grid2">
+          <div class="vr-kpi ${uvCls}">
+            <div class="k">疑似外人独立访客 (UV)</div>
+            <div class="v">${estGuestUv} <span style="font-size:12px;font-weight:700;color:#94a3b8;">人</span></div>
+            <div class="s">原始总计 ${vcData.site_uv} 人（已扣本机 1 台）</div>
+          </div>
+          <div class="vr-kpi ${estGuestPv > 0 ? 'warn' : 'ok'}">
+            <div class="k">疑似外人打开次数 (PV)</div>
+            <div class="v">${estGuestPv} <span style="font-size:12px;font-weight:700;color:#94a3b8;">次</span></div>
+            <div class="s">原始总计 ${vcData.site_pv} 次（已扣本机查账 ${selfPeeks} 次）</div>
+          </div>
+        </div>
+        <div class="vr-note">
+          ✅ <b>自排除已生效：</b>你平时用绑定了钥匙的手机天天刷盘，<b>完全不会触发上报</b>；仅每次点开本雷达查账时接口会记 1 次查询（系统已自动帮您扣除）。
+          <a href="javascript:void(0)" onclick="resetSelfPeekCount()" style="color:#38bdf8;text-decoration:underline;margin-left:6px;">重置本机抵扣</a>
+        </div>
+      </div>
+    `;
+  } else {
+    webBlockHtml = `
+      <div class="vr-sec">
+        <div class="vr-sec-hd"><span>🌐 网页端外人访问统计（零注册实时计数）</span><span class="vr-pill warn">连接超时</span></div>
+        <div class="vr-note">免费计数节点（events.vercount.one）暂时响应超时，不影响你正常看盘，可稍后点下方「🔄 刷新数据」重试。</div>
+      </div>
+    `;
+  }
+
+  // 2) GitHub 仓库源码流量模块（官方 API）
+  const isPrivate = Boolean(repoInfo && repoInfo.private);
+  const stars = repoInfo && !repoInfo._err ? Number(repoInfo.stargazers_count || 0) : "-";
+  const forks = repoInfo && !repoInfo._err ? Number(repoInfo.forks_count || 0) : "-";
+  const vCount = viewsInfo && !viewsInfo._err ? Number(viewsInfo.count || 0) : null;
+  const vUniq = viewsInfo && !viewsInfo._err ? Number(viewsInfo.uniques || 0) : null;
+  const cCount = clonesInfo && !clonesInfo._err ? Number(clonesInfo.count || 0) : null;
+  const cUniq = clonesInfo && !clonesInfo._err ? Number(clonesInfo.uniques || 0) : null;
+  const dailyViews = (viewsInfo && Array.isArray(viewsInfo.views)) ? viewsInfo.views.slice().reverse().slice(0, 10) : [];
+  const refs = Array.isArray(refInfo) ? refInfo : [];
+
+  const dailyHtml = dailyViews.length
+    ? `<table class="vr-tbl"><thead><tr><th>日期</th><th>浏览次数</th><th>独立人数</th><th>状态判定</th></tr></thead><tbody>${dailyViews.map(d => {
+        const dt = String(d.timestamp || "").slice(0, 10);
+        const u = Number(d.uniques || 0), c = Number(d.count || 0);
+        const st = u > 1 ? `<span class="vr-pill warn">疑似有外人(${u}人)</span>` : `<span class="vr-pill ok">仅限本人</span>`;
+        return `<tr><td>${esc(dt)}</td><td>${c}</td><td><b>${u}</b></td><td>${st}</td></tr>`;
+      }).join("")}</tbody></table>`
+    : `<div class="vr-note">${viewsInfo && viewsInfo._err ? "⚠️ 拉取失败：" + esc(viewsInfo._err) : "✅ 近 14 天暂无其他人浏览仓库源码记录。"}</div>`;
+
+  const refHtml = refs.length
+    ? `<div class="vr-ref-row"><span style="font-size:11px;color:#94a3b8;font-weight:700;">来路网站：</span>${refs.slice(0, 6).map(x => `<span class="vr-ref-tag">${esc(x.referrer)} (${x.uniques}人/${x.count}次)</span>`).join("")}</div>`
+    : "";
+
+  const repoSecHtml = `
+    <div class="vr-sec">
+      <div class="vr-sec-hd">
+        <span>🛡️ GitHub 仓库源码访客（近 14 天官方数据）</span>
+        <span class="vr-pill ${vUniq > 1 || Number(forks) > 0 ? 'warn' : 'ok'}">${vUniq > 1 ? '有外部翻看源码' : '源码访问正常'}</span>
+      </div>
+      <div class="vr-grid2">
+        <div class="vr-kpi ${vUniq > 1 ? 'warn' : 'ok'}">
+          <div class="k">14天看源码（人 / 次）</div>
+          <div class="v">${vUniq !== null ? `${vUniq} 人 / ${vCount} 次` : "无权限"}</div>
+          <div class="s">独立人数 &gt; 1 说明有外人点进过仓库</div>
+        </div>
+        <div class="vr-kpi">
+          <div class="k">14天克隆拉取（人 / 次）</div>
+          <div class="v">${cUniq !== null ? `${cUniq} 人 / ${cCount} 次` : "无权限"}</div>
+          <div class="s">含云端 Actions 自身拉取，重点看人数</div>
+        </div>
+        <div class="vr-kpi ${Number(forks) > 0 ? 'danger' : 'ok'}">
+          <div class="k">收藏(Star) / 复刻抄走(Fork)</div>
+          <div class="v">⭐ ${stars} / 🍴 ${forks}</div>
+          <div class="s">${Number(forks) > 0 ? "⚠️ 有人复刻了你的公开仓库！" : "✅ 无人复刻抄走你的代码"}</div>
+        </div>
+        <div class="vr-kpi ok">
+          <div class="k">仓库权限 &amp; 算力额度</div>
+          <div class="v" style="font-size:15px;">${isPrivate ? "🔒 私有库" : "🌍 公开库"}</div>
+          <div class="s">${isPrivate ? "免费额度 2000 分钟/月" : "标准运行器永久免费无限算力"}</div>
+        </div>
+      </div>
+      ${refHtml}
+      ${dailyHtml}
+    </div>
+  `;
+
+  const billingUrl = "https://github.com/settings/billing";
+  const trafficUrl = REPO ? `https://github.com/${REPO}/graphs/traffic` : "https://github.com";
+  sheet.innerHTML = `
+    <div class="prof-sh-hd">
+      <div>
+        <div class="prof-sh-title">👁️ 访客与源码安全雷达</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">仅绑了遥控钥匙的本机可见 · 陌生人完全看不到此入口</div>
+      </div>
+      <button class="prof-sh-close" onclick="closeVisitorModal()">关闭 ✕</button>
+    </div>
+    ${webBlockHtml}
+    ${repoSecHtml}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <div class="intel-bar" style="margin-top:0;">
+        <button class="intel-btn" style="background:#1d4ed8;border-color:#3b82f6;color:#fff;" onclick="openVisitorModal(false)">🔄 刷新数据</button>
+        <a class="intel-btn" href="${billingUrl}" target="_blank" rel="noopener">⚡ 查算力余额 ↗</a>
+        <a class="intel-btn" href="${trafficUrl}" target="_blank" rel="noopener">📊 GitHub流量图 ↗</a>
+      </div>
+      <button class="prof-sh-close" onclick="closeVisitorModal()">关闭 ✕</button>
+    </div>
+  `;
+}
+
 window.addEventListener("resize", () => {
   if (isAnyInputModalOpen()) return;
   ACTIVE_CHARTS.forEach(c => { try { c.resize(); } catch (_) {} });
@@ -5232,6 +5465,7 @@ window.addEventListener("resize", () => {
   refreshLiveQuotes(false);
   startLiveLoop();
   setTimeout(() => { ensureChartsLoaded(false); fetchIndustriesForPool(); fetchAnnouncementsForPool(); }, 350);
+  setTimeout(() => { reportGuestVisitSilently(); }, 1200);
   await syncLatestDataFromGh();
   if (returnCode && !reopened && (STATE.rows || []).some(r => String(r.code).trim() === returnCode)) {
     saveReturnModalCode("");
