@@ -545,6 +545,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .shot-img-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid #1e293b; border-radius: 10px; background: #090d16; padding: 4px; text-align: center; }
     .shot-img-wrap img { width: 100%; height: auto; border-radius: 8px; display: block; -webkit-touch-callout: default; user-select: auto; }
     .shot-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-shot-home { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; }
+    .cz-hd-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .cz-shot-btn { border: 1px solid #34d399; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .prof-hd-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .prof-shot-btn { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: 1px solid #34d399; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 
     /* 公司简介/板块概念全量弹窗 */
     .prof-modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.88); backdrop-filter: blur(5px); z-index: 200; align-items: center; justify-content: center; padding: 12px; }
@@ -653,7 +658,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="grb-btn" onclick="hideGlobalRefresh()">✕</button>
     </div>
   </div>
-  <div class="wrap">
+  <div class="wrap" id="mainHomeWrap">
     <div class="top">
       <div>
         <h1>📋 V15.8 四大王牌超短 · 说人话诊断 · 卖10防针 · Top3</h1>
@@ -693,13 +698,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <!-- 9:25 集合竞价一锤定音面板 -->
     <div id="auctionBar" class="auction-bar"></div>
     <!-- 区3：高频核心操作 + 次级工具折叠条 -->
-    <div class="toolbar" style="margin-bottom:6px;">
+    <div class="toolbar" style="margin-bottom:6px;" data-html2canvas-ignore="true">
       <button class="btn btn-diag-hero" onclick="openDiagnoseModal('text')">🩺 一键智选</button>
       <button class="btn btn-purple" id="btnScreen" onclick="openScreenModal()">🎯 V15.7王牌选股</button>
       <button class="btn btn-teal" onclick="goFetchLaowang()">⚡ 全部去老王验资</button>
       <a class="btn btn-amber" href="./forward.html">📊 前向追踪池</a>
       <a class="btn btn-dark" href="./backtest.html">🔬 V15.7赛马</a>
       <button class="btn btn-green" id="btnLocalRefresh" onclick="refreshLocalFourCharts()">🔄 刷四图</button>
+      <button class="btn btn-shot-home" id="btnHomeShot" data-html2canvas-ignore="true" onclick="captureHomeScreenshot()">📸 整页截图</button>
       <button class="btn btn-red" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
     </div>
@@ -788,7 +794,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="chart-zoom-sheet" id="chartZoomSheet" onclick="event.stopPropagation()">
       <div class="cz-head" onclick="closeChartZoom()">
         <div class="cz-title" id="czTitle">📊 图表放大视图</div>
-        <div class="cz-tip">点/滑K线看数据 ｜ 点此退出 ✕</div>
+        <div class="cz-hd-right">
+          <button type="button" class="cz-shot-btn" id="btnZoomShot" data-html2canvas-ignore="true" onclick="event.stopPropagation();captureZoomScreenshot()">📸 截图</button>
+          <div class="cz-tip" data-html2canvas-ignore="true">点此退出 ✕</div>
+        </div>
       </div>
       <div class="cz-sub" id="czSub"></div>
       <div class="cz-canvas-wrap" id="czCanvasWrap">
@@ -3893,7 +3902,10 @@ async function openProfileModal(code) {
         <div class="prof-sh-title">📖 ${esc(name)}(${esc(cStr)}) · 企业与概念全览</div>
         ${p && p.org_name ? `<div style="font-size:11px;color:#94a3b8;margin-top:2px;">${esc(p.org_name)}${p.province ? " ｜ " + esc(p.province) : ""}</div>` : ""}
       </div>
-      <button class="prof-sh-close" onclick="closeProfileModal()">关闭 ✕</button>
+      <div class="prof-hd-btns" data-html2canvas-ignore="true">
+        <button type="button" class="prof-shot-btn" id="btnProfShot" onclick="captureProfileScreenshot('${esc(cStr)}')">📸 截图</button>
+        <button class="prof-sh-close" onclick="closeProfileModal()">关闭 ✕</button>
+      </div>
     </div>
     <div class="prof-sec">
       <div class="prof-sec-t">🏛️ 所属板块</div>
@@ -4356,40 +4368,55 @@ function closeShotModal() {
   if (el) el.classList.remove("show");
 }
 
-async function captureModalScreenshot(code) {
-  const cStr = String(code || OPEN_CHART_CODE || "").trim();
-  const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
-  const sheet = document.getElementById("chartSheet");
-  const modalEl = document.getElementById("chartModal");
-  if (!sheet || !modalEl) return;
-  const btn = document.getElementById("btnModalShot");
-  const origTxt = btn ? btn.textContent : "📸 截图保存";
+async function captureDomScreenshot(targetEl, opts={}) {
+  if (!targetEl) return;
+  const btn = opts.btnId ? document.getElementById(opts.btnId) : null;
+  const origTxt = btn ? btn.textContent : "";
   if (btn) { btn.disabled = true; btn.textContent = "⏳ 生成中..."; }
-  showGlobalRefresh("📸 正在合成高清完整诊断长图（含结论 + 分时 + 四联图）...", "fast", 0, false);
-  const prevScroll = modalEl.scrollTop;
+  showGlobalRefresh(opts.loadingMsg || "📸 正在合成高清完整长图...", "fast", 0, false);
+  const scrollEl = opts.scrollEl || null;
+  const prevScroll = scrollEl ? scrollEl.scrollTop : window.scrollY;
   try {
     const h2c = await loadHtml2Canvas();
-    // 临时滚回顶部并隐藏左右关闭浮标，确保全幅零裁切
-    modalEl.scrollTop = 0;
-    sheet.classList.add("capturing-shot");
+    if (scrollEl) scrollEl.scrollTop = 0;
+    else if (opts.resetWindowScroll) window.scrollTo(0, 0);
+    targetEl.classList.add("capturing-shot");
     await new Promise(r => setTimeout(r, 90));
-    const canvas = await h2c(sheet, {
-      backgroundColor: "#090d16",
+    const expandTbl = Boolean(opts.expandTable);
+    let capW = targetEl.scrollWidth;
+    if (expandTbl) {
+      targetEl.querySelectorAll("table").forEach(tb => {
+        if (tb.scrollWidth + 32 > capW) capW = tb.scrollWidth + 32;
+      });
+    }
+    const canvas = await h2c(targetEl, {
+      backgroundColor: opts.bgColor || "#090d16",
       scale: Math.min(window.devicePixelRatio || 2, 2),
       useCORS: true,
       allowTaint: true,
       logging: false,
       scrollX: 0,
       scrollY: 0,
-      width: sheet.scrollWidth,
-      height: sheet.scrollHeight,
-      windowWidth: Math.max(document.documentElement.clientWidth, sheet.scrollWidth + 24),
-      windowHeight: sheet.scrollHeight + 60,
+      width: capW,
+      height: opts.expandHeight ? Math.max(targetEl.scrollHeight, targetEl.offsetHeight) : targetEl.scrollHeight,
+      windowWidth: Math.max(document.documentElement.clientWidth, capW + 24),
+      windowHeight: Math.max(document.documentElement.clientHeight, targetEl.scrollHeight + 80),
+      onclone: (clonedDoc) => {
+        const cEl = targetEl.id ? clonedDoc.getElementById(targetEl.id) : null;
+        if (cEl) {
+          cEl.style.maxHeight = "none";
+          cEl.style.overflow = "visible";
+          if (expandTbl) {
+            cEl.style.width = capW + "px";
+            cEl.style.maxWidth = "none";
+            cEl.querySelectorAll(".table-box").forEach(tb => { tb.style.overflow = "visible"; tb.style.width = "auto"; });
+            cEl.querySelectorAll("td:first-child, th:first-child").forEach(cell => { cell.style.position = "static"; cell.style.boxShadow = "none"; });
+          }
+        }
+      }
     });
     const dataUrl = canvas.toDataURL("image/png");
-    const safeNm = String((s && s.name) || cStr).replace(/[\\/:*?"<>|\s]+/g, "");
-    const fname = `${safeNm}_${cStr}_V15.8诊断_${getBjPartsNow().dateStr}.png`;
-    // 1) 自动触发保存下载（安卓 Chrome/Via 直接存入手机下载/相册）
+    const fname = opts.fname || `V15.8截图_${getBjPartsNow().dateStr}.png`;
     try {
       const a = document.createElement("a");
       a.href = dataUrl;
@@ -4398,21 +4425,72 @@ async function captureModalScreenshot(code) {
       a.click();
       a.remove();
     } catch (_) {}
-    // 2) 同时弹出预览层（若某些手机浏览器拦截自动下载，长按即可直接存相册/转发微信）
     const imgEl = document.getElementById("shotPreviewImg");
     const dlEl = document.getElementById("shotDownloadLink");
     if (imgEl) imgEl.src = dataUrl;
     if (dlEl) { dlEl.href = dataUrl; dlEl.download = fname; }
     const sm = document.getElementById("shotModal");
     if (sm) sm.classList.add("show");
-    showGlobalRefresh(`✅ 高清长图已生成并触发保存（${safeNm}）！若相册未弹出请长按预览图保存`, "done", 5500, false);
+    showGlobalRefresh(`✅ 高清长图已生成并触发保存！若相册未弹出请长按预览图保存`, "done", 5500, false);
   } catch (e) {
     showGlobalRefresh("❌ 截图失败：" + esc((e && e.message) || e), "err", 5500, false);
   } finally {
-    sheet.classList.remove("capturing-shot");
-    modalEl.scrollTop = prevScroll;
+    targetEl.classList.remove("capturing-shot");
+    if (scrollEl) scrollEl.scrollTop = prevScroll;
+    else if (opts.resetWindowScroll) window.scrollTo(0, prevScroll);
     if (btn) { btn.disabled = false; btn.textContent = origTxt; }
   }
+}
+
+async function captureHomeScreenshot() {
+  const wrap = document.getElementById("mainHomeWrap");
+  const tabNm = (TAB_TITLE_MAP[VIEW_TAB] || "看板").replace(/[^\u4e00-\u9fa5A-Za-z0-9]+/g, "");
+  return captureDomScreenshot(wrap, {
+    btnId: "btnHomeShot",
+    bgColor: "#f1f5f9",
+    expandTable: true,
+    resetWindowScroll: true,
+    loadingMsg: "📸 正在合成盯盘首页完整高清长图（含全部列与状态）...",
+    fname: `V15.8盯盘首页_${tabNm}_${getBjPartsNow().dateStr}.png`,
+  });
+}
+
+async function captureModalScreenshot(code) {
+  const cStr = String(code || OPEN_CHART_CODE || "").trim();
+  const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
+  const safeNm = String((s && s.name) || cStr).replace(/[\\/:*?"<>|\s]+/g, "");
+  return captureDomScreenshot(document.getElementById("chartSheet"), {
+    btnId: "btnModalShot",
+    scrollEl: document.getElementById("chartModal"),
+    bgColor: "#090d16",
+    loadingMsg: "📸 正在合成高清完整诊断长图（含结论 + 分时 + 四联图）...",
+    fname: `${safeNm}_${cStr}_V15.8诊断_${getBjPartsNow().dateStr}.png`,
+  });
+}
+
+async function captureZoomScreenshot() {
+  const s = (STATE.rows || []).find(x => String(x.code).trim() === String(OPEN_CHART_CODE || "").trim());
+  const safeNm = String((s && s.name) || OPEN_CHART_CODE || "单图").replace(/[\\/:*?"<>|\s]+/g, "");
+  return captureDomScreenshot(document.getElementById("chartZoomSheet"), {
+    btnId: "btnZoomShot",
+    bgColor: "#0b101b",
+    loadingMsg: "📸 正在截取高清放大图...",
+    fname: `${safeNm}_${ZOOM_OPEN_KEY || "chart"}_V15.8高清图_${getBjPartsNow().dateStr}.png`,
+  });
+}
+
+async function captureProfileScreenshot(code) {
+  const cStr = String(code || OPEN_CHART_CODE || "").trim();
+  const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
+  const safeNm = String((s && s.name) || cStr).replace(/[\\/:*?"<>|\s]+/g, "");
+  return captureDomScreenshot(document.getElementById("profileSheet"), {
+    btnId: "btnProfShot",
+    scrollEl: document.getElementById("profileSheet"),
+    bgColor: "#0d1424",
+    expandHeight: true,
+    loadingMsg: "📸 正在截取完整板块/概念/公司简介长图...",
+    fname: `${safeNm}_${cStr}_板块概念简介_${getBjPartsNow().dateStr}.png`,
+  });
 }
 
 function buildUnifiedTopSummaryHtml(s) {
