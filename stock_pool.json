@@ -80,7 +80,11 @@
     "signal_score": 54,
     "signal_stop": 7.75,
     "signal_word": "底→启",
-    "signal_reason": "资金+雷达"
+    "signal_reason": "资金+雷达",
+    "hold_cost": 8.052,
+    "hold_peak": 8.052,
+    "hold_dd_pct": 3.5,
+    "hold_date": "2026-12-03"
   },
   {
     "code": "605090",
