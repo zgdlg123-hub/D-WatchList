@@ -2,8 +2,8 @@
   {
     "code": "002967",
     "name": "广电计量",
-    "group": "一键智选",
-    "source": "smart",
+    "group": "手动自选",
+    "source": "manual",
     "added_date": "2026-12-03"
   },
   {
