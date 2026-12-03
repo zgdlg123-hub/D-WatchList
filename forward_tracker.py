@@ -687,7 +687,7 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>V15.7 实战前向追踪池（已持仓 + 每日≥90分精选）</title>
+  <title>V15.8 实战前向追踪池（说人话诊断 · 一键长图 · 已持仓 + ≥90分精选）</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -903,13 +903,59 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     .b-warn { color: #fbbf24; font-weight: 700; }
     .b-bad { color: #f87171; font-weight: 700; }
     .b-hi { color: #38bdf8; font-weight: 700; }
+    .cs-act-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .cs-act-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: #141d2e; color: #e2e8f0; border: 1px solid #2b3b55; border-radius: 9px; padding: 7px 8px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .cs-act-btn.primary { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; border-color: #60a5fa; }
+    .cs-act-btn.shot { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border-color: #34d399; }
+    .ht-card { background: linear-gradient(145deg, #10192b, #0b111e); border: 1.8px solid #38bdf8; border-radius: 13px; padding: 12px 13px; margin-bottom: 10px; }
+    .ht-card.buy { border-color: #22c55e; background: linear-gradient(145deg, rgba(20,83,45,0.32), #0b111e); }
+    .ht-card.warn { border-color: #f59e0b; background: linear-gradient(145deg, rgba(120,53,15,0.30), #0b111e); }
+    .ht-card.stop { border-color: #ef4444; background: linear-gradient(145deg, rgba(127,29,29,0.36), #0b111e); }
+    .ht-top { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+    .ht-score { min-width: 54px; padding: 5px 8px; border-radius: 10px; text-align: center; background: #0f172a; border: 2px solid #facc15; flex-shrink: 0; }
+    .ht-score.hi { border-color: #22c55e; }
+    .ht-score.low { border-color: #ef4444; }
+    .ht-score .n { font-size: 20px; font-weight: 900; line-height: 1.05; color: #facc15; }
+    .ht-score.hi .n { color: #4ade80; }
+    .ht-score.low .n { color: #f87171; }
+    .ht-score .l { font-size: 9.8px; color: #94a3b8; font-weight: 700; margin-top: 2px; }
+    .ht-head-main { flex: 1; min-width: 0; }
+    .ht-verdict { font-size: 15.5px; font-weight: 900; color: #fff; line-height: 1.3; }
+    .ht-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; font-size: 11px; color: #94a3b8; }
+    .ht-lines { display: flex; flex-direction: column; gap: 6px; }
+    .ht-line { background: rgba(15,23,42,0.78); border: 1px solid rgba(148,163,184,0.16); border-radius: 9px; padding: 7px 10px; font-size: 12.6px; line-height: 1.58; color: #f1f5f9; }
+    .ht-line.act { background: rgba(15,23,42,0.95); border-color: #334155; }
+    .ht-line.act.buy { border-color: rgba(74,222,128,0.5); }
+    .ht-line.act.stop { border-color: rgba(248,113,113,0.5); }
+    .ht-lbl { display: inline-block; font-size: 11px; font-weight: 900; padding: 1px 6px; border-radius: 5px; margin-right: 6px; vertical-align: 1px; background: #1e293b; color: #38bdf8; }
+    .ht-lbl.money { color: #facc15; }
+    .ht-lbl.todo { color: #fb923c; }
+    .ht-price-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .ht-px-chip { flex: 1; min-width: 110px; background: #111827; border: 1px solid #26344d; border-radius: 8px; padding: 5px 8px; text-align: center; }
+    .ht-px-chip .k { font-size: 10.2px; color: #94a3b8; font-weight: 700; }
+    .ht-px-chip .v { font-size: 13px; font-weight: 900; margin-top: 1px; }
+    .ht-tags-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .ht-tag { font-size: 10.6px; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
+    .ht-tag.good { background: rgba(22,163,74,0.2); color: #86efac; border: 1px solid rgba(74,222,128,0.38); }
+    .ht-tag.bad { background: rgba(220,38,38,0.22); color: #fca5a5; border: 1px solid rgba(248,113,113,0.42); }
+    .ht-tag.warn { background: rgba(217,119,6,0.22); color: #fde68a; border: 1px solid rgba(251,191,36,0.42); }
+    .shot-wm { display: none; text-align: center; font-size: 10.5px; color: #64748b; padding-top: 8px; margin-top: 6px; border-top: 1px dashed #1e293b; }
+    .capturing-shot .shot-wm { display: block; }
+    .shot-modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.94); backdrop-filter: blur(6px); z-index: 240; align-items: center; justify-content: center; padding: 12px; }
+    .shot-modal-bg.show { display: flex; }
+    .shot-sheet { width: 100%; max-width: 540px; max-height: 90vh; display: flex; flex-direction: column; background: #0d1424; border: 1.5px solid #34d399; border-radius: 14px; padding: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.8); }
+    .shot-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .shot-tip { font-size: 12px; color: #86efac; font-weight: 800; line-height: 1.45; }
+    .shot-img-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid #1e293b; border-radius: 10px; background: #090d16; padding: 4px; text-align: center; }
+    .shot-img-wrap img { width: 100%; height: auto; border-radius: 8px; display: block; -webkit-touch-callout: default; user-select: auto; }
+    .shot-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📊 V15.7 实战前向追踪池（已持仓 + 每日 ≥90分精选）</h1>
+        <h1>📊 V15.8 实战前向追踪池（已持仓 + 每日 ≥90分精选）</h1>
         <div class="meta" id="metaLine">更新：--</div>
       </div>
       <div class="top-btns">
@@ -1017,6 +1063,19 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <!-- 所属板块 / 所属概念 / 公司简介完整弹窗 -->
   <div class="prof-modal-bg" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
     <div class="prof-sheet" id="profileSheet" onclick="event.stopPropagation()"></div>
+  </div>
+  <!-- 一键长图截图预览与相册保存层 -->
+  <div class="shot-modal-bg" id="shotModal" onclick="if(event.target===this) closeShotModal()">
+    <div class="shot-sheet" onclick="event.stopPropagation()">
+      <div class="shot-hd">
+        <div class="shot-tip">✅ 高清长图已生成！已尝试自动下载，也可<b>长按下方图片 → 保存到相册 / 转发好友</b></div>
+      </div>
+      <div class="shot-img-wrap"><img id="shotPreviewImg" src="" alt="个股追踪高清长图"></div>
+      <div class="shot-actions">
+        <a class="btn btn-refresh" id="shotDownloadLink" href="#" download="stock_track.png">💾 再次保存PNG</a>
+        <button class="btn" style="background:#334155;color:#f8fafc;" onclick="closeShotModal()">关闭 ✕</button>
+      </div>
+    </div>
   </div>
 
 <script>
@@ -1259,6 +1318,22 @@ async function fetchIntradayMinuteData(code, force=false) {
   return qqData;
 }
 
+// 单一总司令开关：严格判定前向追踪池标的「今天此时」是否允许触发绿买区低吸（杜绝分时绿标/标尺与顶部结论打架）
+function isAllowedToBuyTodayFwd(rec, z) {
+  if (!rec) return false;
+  const isHold = Boolean(rec.is_hold || rec.track_kind === "HOLD");
+  if (isHold) return false;
+  if (rec.status === "today_new" || rec.status === "settled_3d") return false;
+  const s = rec.detail || {};
+  const mpW = parseToWan(rec.lw_mingpan ?? s.lw_mingpan), apW = parseToWan(rec.lw_anpan ?? s.lw_anpan);
+  const lwTrap = (!isNaN(mpW) && !isNaN(apW) && mpW > 0 && apW < 0);
+  const redTags = Array.isArray(s.bad_red_tags) ? s.bad_red_tags : [];
+  if (lwTrap || s.has_fatal_risk || redTags.length > 0) return false;
+  const px = Number(rec.price_now || s.price || 0);
+  if (z && z.stop_line > 0 && px > 0 && px < z.stop_line) return false;
+  return true;
+}
+
 function buildIntradayChartOption(rec, fsData, z, isZoomed) {
   const preC = Number(fsData.preClose || 0);
   const isHold = Boolean(rec.is_hold || rec.track_kind === "HOLD");
@@ -1267,11 +1342,37 @@ function buildIntradayChartOption(rec, fsData, z, isZoomed) {
   const dipPx = z.dip_px;
   const split25Px = isHold && holdCost > 0 ? (holdCost * 1.030) : z.split25_px;
   const sellHiPx = isHold && holdCost > 0 ? (holdCost * 1.060) : z.sell_hi;
+  const validPriceOnly = [];
   const validPxs = [];
-  fsData.prices.forEach((p, idx) => { if (p != null && p > 0) validPxs.push(p); const av = fsData.avgs[idx]; if (av != null && av > 0) validPxs.push(av); });
+  fsData.prices.forEach((p, idx) => {
+    if (p != null && !isNaN(Number(p)) && Number(p) > 0) {
+      validPriceOnly.push(Number(p));
+      validPxs.push(Number(p));
+    }
+    const av = fsData.avgs[idx];
+    if (av != null && !isNaN(Number(av)) && Number(av) > 0) validPxs.push(Number(av));
+  });
   const maxP = validPxs.length ? Math.max(...validPxs) : preC * 1.02, minP = validPxs.length ? Math.min(...validPxs) : preC * 0.98;
   const maxDiff = Math.max(Math.abs(maxP - preC), Math.abs(minP - preC), preC * 0.012);
   const yMin = Math.round((preC - maxDiff * 1.15) * 100) / 100, yMax = Math.round((preC + maxDiff * 1.15) * 100) / 100;
+
+  // 彻底剔除手机端易导致分时白屏的 piecewise visualMap + areaStyle.origin，改用垂直渐变稳定画水上红/水下绿
+  const pMax = validPriceOnly.length ? Math.max(...validPriceOnly) : preC;
+  const pMin = validPriceOnly.length ? Math.min(...validPriceOnly) : preC;
+  let lineCol = "#ff453a";
+  if (pMax <= preC) {
+    lineCol = "#00e676";
+  } else if (pMin >= preC) {
+    lineCol = "#ff453a";
+  } else if (typeof echarts !== "undefined" && echarts.graphic && echarts.graphic.LinearGradient) {
+    const cut = Math.max(0.01, Math.min(0.99, (pMax - preC) / Math.max(pMax - pMin, 0.0001)));
+    lineCol = new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+      { offset: 0, color: "#ff453a" },
+      { offset: Math.max(0, cut - 0.002), color: "#ff453a" },
+      { offset: Math.min(1, cut + 0.002), color: "#00e676" },
+      { offset: 1, color: "#00e676" }
+    ]);
+  }
 
   const hitMarks = [], hitSummaries = [];
   const hitLines = [{ yAxis: preC, lineStyle: { color: "#64748b", type: "dashed", width: 1.2 }, label: { show: isZoomed, formatter: `昨收 ${preC.toFixed(2)}`, color: "#94a3b8", fontSize: 10, position: "insideEndTop" } }];
@@ -1279,25 +1380,26 @@ function buildIntradayChartOption(rec, fsData, z, isZoomed) {
   for (let i = 0; i < fsData.prices.length; i++) {
     const p = fsData.prices[i]; if (p == null || !(p > 0)) continue;
     const tm = fsData.times[i];
-    if (!hitStop && stopPx > 0 && p <= stopPx) {
+    const allowDipToday = isAllowedToBuyTodayFwd(rec, z);
+    if ((isHold || allowDipToday) && !hitStop && stopPx > 0 && p <= stopPx) {
       hitStop = true;
       hitMarks.push({ coord: [tm, p], value: "止损", itemStyle: { color: "#ef4444" }, label: { show: true, formatter: "止损", color: "#fff", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#dc2626", padding: [2, 4], borderRadius: 4, position: "bottom" } });
       hitLines.push({ yAxis: stopPx, lineStyle: { color: "rgba(239,68,68,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `止损 ${stopPx.toFixed(2)}`, color: "#f87171", fontSize: 10, position: "insideStartBottom" } });
       hitSummaries.push(`🔴${tm}触止损`);
     }
-    if (!isHold && !hitDip && dipPx > 0 && p <= dipPx * 1.004 && p > stopPx) {
+    if (allowDipToday && !hitDip && dipPx > 0 && p <= dipPx * 1.004 && p > stopPx) {
       hitDip = true;
       hitMarks.push({ coord: [tm, p], value: "低吸", itemStyle: { color: "#22c55e" }, label: { show: true, formatter: "低吸", color: "#052e16", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#4ade80", padding: [2, 4], borderRadius: 4, position: "bottom" } });
       hitLines.push({ yAxis: dipPx, lineStyle: { color: "rgba(74,222,128,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `绿吸 ${dipPx.toFixed(2)}`, color: "#4ade80", fontSize: 10, position: "insideStartTop" } });
       hitSummaries.push(`🟢${tm}入绿吸区`);
     }
-    if (!hitSellHalf && split25Px > 0 && p >= split25Px) {
+    if (isHold && !hitSellHalf && split25Px > 0 && p >= split25Px) {
       hitSellHalf = true;
       hitMarks.push({ coord: [tm, p], value: "卖半", itemStyle: { color: "#f59e0b" }, label: { show: true, formatter: "卖半", color: "#0f172a", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#facc15", padding: [2, 4], borderRadius: 4, position: "top" } });
       hitLines.push({ yAxis: split25Px, lineStyle: { color: "rgba(250,204,21,0.55)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `卖半 ${split25Px.toFixed(2)}`, color: "#facc15", fontSize: 10, position: "insideStartTop" } });
       hitSummaries.push(`🟡${tm}达卖半`);
     }
-    if (!hitSellHi && sellHiPx > 0 && p >= sellHiPx) {
+    if (isHold && !hitSellHi && sellHiPx > 0 && p >= sellHiPx) {
       hitSellHi = true;
       hitMarks.push({ coord: [tm, p], value: "锁利", itemStyle: { color: "#f97316" }, label: { show: true, formatter: "锁利", color: "#fff", fontSize: isZoomed ? 11 : 9.5, fontWeight: "bold", backgroundColor: "#ea580c", padding: [2, 4], borderRadius: 4, position: "top" } });
       hitLines.push({ yAxis: sellHiPx, lineStyle: { color: "rgba(249,115,22,0.65)", type: "dotted", width: 1 }, label: { show: isZoomed, formatter: `锁利 ${sellHiPx.toFixed(2)}`, color: "#fb923c", fontSize: 10, position: "insideStartTop" } });
@@ -1320,15 +1422,14 @@ function buildIntradayChartOption(rec, fsData, z, isZoomed) {
         return `<div style="font-weight:700;margin-bottom:3px;">分时：${esc(tm)}</div><div>现价：<b style="color:${pct >= 0 ? '#f87171' : '#4ade80'};">${px.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</b></div>` + (av != null ? `<div>均价：<b>${av.toFixed(2)}</b></div>` : "") + `<div>昨收基准：<b>${preC.toFixed(2)}</b></div>`;
       }
     } : { show: false },
-    visualMap: { show: false, type: "piecewise", seriesIndex: 0, dimension: 1, pieces: [{ gte: preC, color: "#ff3b30" }, { lt: preC, color: "#00c853" }] },
     xAxis: { type: "category", data: fsData.times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: fs, interval: (idx, val) => (val === "09:30" || val === "10:30" || val === "11:30" || val === "14:00" || val === "15:00") } },
     yAxis: [
       { type: "value", min: yMin, max: yMax, splitNumber: 4, splitLine: { lineStyle: { color: "#161e2e" } }, axisLabel: { color: (v) => (Number(v) > preC + 0.001 ? "#f87171" : (Number(v) < preC - 0.001 ? "#4ade80" : "#cbd5e1")), fontSize: fs, formatter: (v) => Number(v).toFixed(2) } },
       { type: "value", min: yMin, max: yMax, splitNumber: 4, splitLine: { show: false }, axisLabel: { color: (v) => (Number(v) > preC + 0.001 ? "#f87171" : (Number(v) < preC - 0.001 ? "#4ade80" : "#cbd5e1")), fontSize: fs, formatter: (v) => preC > 0 ? `${((Number(v) - preC) / preC * 100).toFixed(1)}%` : "" } }
     ],
     series: [
-      { name: "分时价", type: "line", data: fsData.prices, showSymbol: false, lineStyle: { width: isZoomed ? 2.0 : 1.6 }, areaStyle: { opacity: 0.16, origin: preC }, markLine: { silent: true, symbol: "none", data: hitLines }, markPoint: hitMarks.length ? { symbol: "circle", symbolSize: isZoomed ? 7 : 5, data: hitMarks } : undefined },
-      { name: "均价", type: "line", data: fsData.avgs, showSymbol: false, lineStyle: { width: isZoomed ? 1.4 : 1.1, color: "#facc15" } }
+      { name: "分时价", type: "line", z: 5, data: fsData.prices, showSymbol: false, connectNulls: false, lineStyle: { width: isZoomed ? 2.2 : 1.9, color: lineCol }, markLine: { silent: true, symbol: "none", data: hitLines }, markPoint: hitMarks.length ? { symbol: "circle", symbolSize: isZoomed ? 7 : 5, data: hitMarks } : undefined },
+      { name: "均价", type: "line", z: 4, data: fsData.avgs, showSymbol: false, connectNulls: false, lineStyle: { width: isZoomed ? 1.5 : 1.3, color: "#facc15" } }
     ]
   };
   return { option, hitSummaries };
@@ -1338,16 +1439,16 @@ function renderModalIntraday(rec, z, fsData) {
   if (INTRADAY_CHART_INST) { try { INTRADAY_CHART_INST.dispose(); } catch (_) {} INTRADAY_CHART_INST = null; }
   const wrap = document.getElementById("csIntradayWrap");
   if (!wrap) return;
-  if (!fsData) { wrap.innerHTML = `<div class="intraday-box" style="padding:14px;text-align:center;color:#94a3b8;font-size:12px;">暂无当日分时数据</div>`; return; }
+  if (!fsData) { wrap.innerHTML = `<div class="intraday-box" style="padding:14px;text-align:center;color:#94a3b8;font-size:12px;">暂无当日分时数据（点上方「🔄 刷新」重试）</div>`; return; }
   const built = buildIntradayChartOption(rec, fsData, z, false);
   const lastPct = fsData.preClose > 0 ? ((fsData.lastPx - fsData.preClose) / fsData.preClose * 100.0) : 0;
   const above = fsData.lastPx >= fsData.preClose;
   const pills = [
     `<span class="fs-tag ${above ? 'up' : 'dn'}">${above ? "水上红" : "水下绿"} ${lastPct >= 0 ? "+" : ""}${lastPct.toFixed(2)}%</span>`,
-    `<span>昨收基准 ${fsData.preClose.toFixed(2)} ｜ 均价 ${fsData.lastAvg ? fsData.lastAvg.toFixed(2) : "-"}</span>`,
-    ...(built.hitSummaries.length ? built.hitSummaries.map(x => `<span class="fs-tag hit">${esc(x)}</span>`) : [`<span>未触买卖/止损红线</span>`])
+    `<span>昨收 ${fsData.preClose.toFixed(2)} ｜ 均价 ${fsData.lastAvg ? fsData.lastAvg.toFixed(2) : "-"}</span>`,
+    ...(built.hitSummaries.length ? built.hitSummaries.map(x => `<span class="fs-tag hit">${esc(x)}</span>`) : [])
   ];
-  wrap.innerHTML = `<div class="intraday-box" id="paneBoxFS"><div class="pane-hd-row"><div class="pane-txt" style="color:#f8fafc;"><b>📈 当日实时分时</b>（${esc(fsData.date || "")} ${esc(fsData.lastTime || "")} · 水上红 / 水下绿 / 黄线均价）</div><span class="pane-zoom-tag">🔍放大看分钟</span></div><div id="chIntraday" class="c-intraday"></div><div class="fs-status-pills">${pills.join("")}</div></div>`;
+  wrap.innerHTML = `<div class="intraday-box" id="paneBoxFS"><div class="pane-hd-row"><div class="pane-txt" style="color:#f8fafc;"><b>📈 当日实时分时</b>（${esc(fsData.date || "")} ${esc(fsData.lastTime || "")} · 水上红 / 水下绿 / 黄线均价）</div><span class="pane-zoom-tag" data-html2canvas-ignore="true">🔍放大</span></div><div id="chIntraday" class="c-intraday"></div><div class="fs-status-pills">${pills.join("")}</div></div>`;
   if (typeof echarts !== "undefined") { INTRADAY_CHART_INST = echarts.init(document.getElementById("chIntraday")); INTRADAY_CHART_INST.setOption(built.option); }
   bindSmartTap(document.getElementById("paneBoxFS"), () => openChartZoom("fs"));
 }
@@ -1610,47 +1711,77 @@ function buildModalZones(s) {
   return { dip_px: dipPx, stop_line: stopLine, buy_lo: buyLo, buy_hi: buyHi, sell_lo: sellLo, sell_hi: sellHi, split25_px: split25, zoneLoc, zoneLocTxt };
 }
 
-function buildModalRulerHtml(s, z) {
+function getLatestLineVal(arr) {
+  if (!Array.isArray(arr) || !arr.length) return null;
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const v = arr[i];
+    if (v !== null && v !== undefined && !isNaN(Number(v)) && Number(v) > 0) return Number(v);
+  }
+  return null;
+}
+
+function getStockMaContext(code) {
+  const ch = CHARTS_CACHE && CHARTS_CACHE[String(code || "").trim()];
+  if (!ch) return { life: null, brk: null, bbi: null, ma5: null, ma60: null, aboveBbi: null };
+  const n = Array.isArray(ch.dates) ? ch.dates.length : 0;
+  const lastLife = (n > 0 && ch.life && ch.life[n - 1] != null) ? Number(ch.life[n - 1]) : null;
+  const lastBrk = (n > 0 && ch.brk_line && ch.brk_line[n - 1] != null) ? Number(ch.brk_line[n - 1]) : null;
+  const bbi = lastLife || lastBrk || getLatestLineVal(ch.life) || getLatestLineVal(ch.brk_line);
+  const ma5 = getLatestLineVal(ch.ma5);
+  const ma60 = getLatestLineVal(ch.ma60);
+  const aboveBbi = lastLife != null ? true : (lastBrk != null ? false : null);
+  return { life: lastLife, brk: lastBrk, bbi, ma5, ma60, aboveBbi };
+}
+
+function buildModalRulerHtml(s, z, rec) {
   const price = Number(s.price || 0);
   if (!(price > 0) || !(z.stop_line > 0) || !(z.sell_hi > 0)) return "";
+  const isHold = Boolean(rec && (rec.is_hold || rec.track_kind === "HOLD"));
+  const isTomPlan = (!isHold && rec && rec.status === "today_new");
+  const canBuyNow = isAllowedToBuyTodayFwd(rec, z);
   const vals = [price, z.stop_line, z.buy_lo, z.buy_hi, z.sell_lo, z.sell_hi];
   const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
   const span = Math.max(rawMax - rawMin, price * 0.05);
   const minP = rawMin - span * 0.12, maxP = rawMax + span * 0.12;
   const toPct = (v) => Math.max(2, Math.min(98, ((v - minP) / (maxP - minP)) * 100));
   const xStop = toPct(z.stop_line), xBuyLo = toPct(z.buy_lo), xBuyHi = toPct(z.buy_hi), xSellLo = toPct(z.sell_lo), xSellHi = toPct(z.sell_hi), xCur = toPct(price);
+  const hdTitle = isTomPlan
+    ? `📋 明日低吸预案参考（今日不买 · 明早开盘生效）`
+    : `📏 V15.8 买卖区间位置（黄点=现价 ${price.toFixed(2)}）`;
+  const stageTxt = isTomPlan ? "📅 今日仅预览·明早生效" : z.zoneLocTxt;
+  const buyActiveCls = (!isTomPlan && canBuyNow && z.zoneLoc === "in-buy") ? "active-zone" : "";
+  const stopActiveCls = (!isTomPlan && z.zoneLoc === "in-stop") ? "active-zone" : "";
+  const holdActiveCls = (!isTomPlan && z.zoneLoc === "in-hold") ? "active-zone" : "";
+  const sellActiveCls = (!isTomPlan && z.zoneLoc === "in-sell") ? "active-zone" : "";
   return `
-    <div class="ruler-card">
-      <div class="ruler-hd">
-        <span>📏 V15.7 四色买卖区间地图（黄点=现价 · 亮框=当前落点）</span>
-        <span class="ruler-stage">${esc(z.zoneLocTxt)}</span>
+    <div class="ruler-card" style="padding:8px 10px;margin-bottom:9px;">
+      <div class="ruler-hd" style="margin-bottom:4px;">
+        <span>${hdTitle}</span>
+        <span class="ruler-stage">${esc(stageTxt)}</span>
       </div>
-      <div class="ruler-wrap">
+      <div class="ruler-wrap" style="padding:18px 4px 4px 4px;">
         <div class="ruler-dot-lbl" style="left:${xCur}%;">现 ${price.toFixed(2)}</div>
         <div class="ruler-track">
-          <div class="ruler-seg" style="left:0%;width:${xStop}%;background:rgba(239,68,68,0.65);border-radius:999px 0 0 999px;"></div>
-          <div class="ruler-seg" style="left:${xBuyLo}%;width:${Math.max(2, xBuyHi - xBuyLo)}%;background:rgba(34,197,94,0.78);"></div>
+          <div class="ruler-seg" style="left:0%;width:${xStop}%;background:rgba(239,68,68,0.68);border-radius:999px 0 0 999px;"></div>
+          <div class="ruler-seg" style="left:${xBuyLo}%;width:${Math.max(2, xBuyHi - xBuyLo)}%;background:${isTomPlan ? 'rgba(34,197,94,0.35)' : 'rgba(34,197,94,0.82)'};"></div>
           <div class="ruler-seg" style="left:${xBuyHi}%;width:${Math.max(0, xSellLo - xBuyHi)}%;background:rgba(59,130,246,0.45);"></div>
-          <div class="ruler-seg" style="left:${xSellLo}%;width:${Math.max(2, xSellHi - xSellLo)}%;background:rgba(249,115,22,0.78);"></div>
+          <div class="ruler-seg" style="left:${xSellLo}%;width:${Math.max(2, xSellHi - xSellLo)}%;background:rgba(249,115,22,0.82);"></div>
           <div class="ruler-seg" style="left:${xSellHi}%;width:${Math.max(0, 100 - xSellHi)}%;background:rgba(56,189,248,0.45);border-radius:0 999px 999px 0;"></div>
-          <div class="ruler-tick" style="left:${xStop}%;background:#f87171;"></div>
-          <div class="ruler-tick" style="left:${xBuyHi}%;background:#4ade80;"></div>
-          <div class="ruler-tick" style="left:${xSellLo}%;background:#fb923c;"></div>
           <div class="ruler-dot" style="left:${xCur}%;"></div>
         </div>
       </div>
-      <div class="ruler-labels">
-        <div class="rl-item ${z.zoneLoc === 'in-stop' ? 'active-zone' : ''}">
-          <div class="k">🔴 防针止损(-4.5%)</div><div class="v b-bad">&lt; ${z.stop_line.toFixed(2)}</div><div class="d">破线无条件认错</div>
+      <div class="ruler-labels" style="margin-top:6px;">
+        <div class="rl-item ${stopActiveCls}">
+          <div class="k">${isTomPlan ? "🔴 明日防针损" : "🔴 防针损(-4.5%)"}</div><div class="v b-bad">&lt; ${z.stop_line.toFixed(2)}</div>
         </div>
-        <div class="rl-item ${z.zoneLoc === 'in-buy' ? 'active-zone' : ''}">
-          <div class="k">🟢 绿盘低吸(-1.5%)</div><div class="v b-good">${z.buy_lo.toFixed(2)}~${z.buy_hi.toFixed(2)}</div><div class="d">锚点 ${z.dip_px.toFixed(2)}</div>
+        <div class="rl-item ${buyActiveCls}">
+          <div class="k">${isTomPlan ? "📋 明日绿吸参考" : "🟢 今日低吸(-1.5%)"}</div><div class="v b-good">${z.dip_px.toFixed(2)}</div>
         </div>
-        <div class="rl-item ${z.zoneLoc === 'in-hold' ? 'active-zone' : ''}">
-          <div class="k">🔵 蓝区持股 / 卖半</div><div class="v b-hi">${z.buy_hi.toFixed(2)}~${z.sell_lo.toFixed(2)}</div><div class="d">卖7卖半(+3.0%) ${z.split25_px.toFixed(2)}</div>
+        <div class="rl-item ${holdActiveCls}">
+          <div class="k">🎯 卖7半(+3%)</div><div class="v b-hi">${z.split25_px.toFixed(2)}</div>
         </div>
-        <div class="rl-item ${z.zoneLoc === 'in-sell' ? 'active-zone' : ''}">
-          <div class="k">🟠 橙区锁利(卖10·T+3)</div><div class="v b-warn">${z.sell_lo.toFixed(2)}~${z.sell_hi.toFixed(2)}</div><div class="d">冲+6%守+5%/T+3清</div>
+        <div class="rl-item ${sellActiveCls}">
+          <div class="k">👑 卖10锁(+6%)</div><div class="v b-warn">${z.sell_hi.toFixed(2)}</div>
         </div>
       </div>
     </div>
@@ -1658,96 +1789,149 @@ function buildModalRulerHtml(s, z) {
 }
 
 function buildModalDiagCardHtml(rec, s, z) {
+  const code = String(rec.code || "").trim();
   const rankSc = Number(rec.score || s.rank_score || 0);
-  const scoreCls = rankSc >= 80 ? "hi" : (rankSc >= 62 ? "mid" : "low");
-  const scoreGrade = rankSc >= 90 ? "≥90尖子" : (rankSc >= 75 ? "中上偏强" : "持仓追踪");
+  const scoreCls = rankSc >= 78 ? "hi" : (rankSc >= 58 ? "mid" : "low");
+  const isHold = Boolean(rec.is_hold || rec.track_kind === "HOLD");
+  const price = Number(rec.price_now || s.price || 0);
+  const chg = Number(rec.chg_now || s.change_pct || 0);
+  const ma = getStockMaContext(code);
+  const winner = s.winner != null ? Number(s.winner) : null;
+  const scr = s.scr != null ? Number(s.scr) : null;
+  const bs = s.bot_support != null ? Number(s.bot_support) : null;
+  const lights = s.lights != null ? Number(s.lights) : null;
+  const redTags = Array.isArray(s.bad_red_tags) ? s.bad_red_tags : [];
+
   const mpW = parseToWan(rec.lw_mingpan ?? s.lw_mingpan), apW = parseToWan(rec.lw_anpan ?? s.lw_anpan);
   const hasLw = !isNaN(mpW) || !isNaN(apW);
   const mp = hasLw ? (isNaN(mpW) ? 0 : mpW) : 0, ap = hasLw ? (isNaN(apW) ? 0 : apW) : 0, tot = mp + ap;
   const lwTrap = hasLw && mp > 0 && ap < 0;
   const lwBothIn = hasLw && mp > 0 && ap > 0;
   const lwHiddenIn = hasLw && ap > 0 && mp <= 0 && (tot >= 0 || ap >= Math.abs(mp) * 0.55);
-  let lwStripCls = "miss", lwBadgeCls = "", lwStat = "未验资", lwLine = `<span>💰 <b>老王明暗盘：</b>尚未抓取</span>`;
-  if (hasLw) {
-    lwLine = `<span>💰 <b>明盘</b> ${fmtWanOrYi(rec.lw_mingpan ?? s.lw_mingpan)} ｜ <b>暗盘</b> ${fmtWanOrYi(rec.lw_anpan ?? s.lw_anpan)} ｜ <b>合计</b> ${fmtWanOrYi(tot)}</span>`;
-    if (lwBothIn) { lwStripCls = "good"; lwBadgeCls = "good"; lwStat = "明暗双流入"; }
-    else if (lwHiddenIn) { lwStripCls = "good"; lwBadgeCls = "good"; lwStat = "明砸暗吸"; }
-    else if (lwTrap) { lwStripCls = "bad"; lwBadgeCls = "bad"; lwStat = "明拉暗砸诱多"; }
-    else { lwStripCls = "bad"; lwBadgeCls = "bad"; lwStat = "资金偏弱/流出"; }
-  }
-  const goodItems = [], badItems = [];
-  if (rec.is_hold && Number(rec.hold_cost || 0) > 0) {
-    goodItems.push(`当前持仓成本 <b>${Number(rec.hold_cost).toFixed(2)}</b>，现价 <b>${Number(rec.price_now || 0).toFixed(2)}</b>（实时盈亏 ${fmtPct(rec.cum_ret_now)}）`);
-  }
-  if (rankSc >= 90) goodItems.push(`综合评分高达 <b>${rankSc} 分</b>，命中 <b>${esc(rec.hit_summary || s.hit_summary || "-")}</b>`);
-  if (lwBothIn) goodItems.push(`主力真金进场：明盘 ${fmtWanPlain(mp)}、暗盘 ${fmtWanPlain(ap)}，合计 ${fmtWanPlain(tot)}`);
-  else if (lwHiddenIn) goodItems.push(`主力暗盘承接：明盘 ${fmtWanPlain(mp)} 洗盘、暗盘 ${fmtWanPlain(ap)} 吸筹`);
-  if (s.scr != null && Number(s.scr) <= 15) goodItems.push(`筹码锁仓集中（筹峰 ${s.scr}），下方底峰 ${s.bot_support ?? "-"}%`);
-  if (rec.max_up_3d != null) goodItems.push(`入池后 3 日最高涨幅 ${fmtPct(rec.max_up_3d)}，最大回撤 ${fmtPct(rec.max_dn_3d)}`);
+  const lwBadOut = hasLw && !lwTrap && !lwBothIn && !lwHiddenIn && tot < 0;
 
-  if (lwTrap) badItems.push(`<span class="sev-tag crit">严重</span>老王明盘 ${fmtWanPlain(mp)} 拉升、暗盘 ${fmtWanPlain(ap)} 偷偷出货`);
-  else if (!hasLw) badItems.push(`<span class="sev-tag low">待核实</span>尚未抓取老王明暗盘`);
-  else if (!lwBothIn && !lwHiddenIn && tot < 0) badItems.push(`<span class="sev-tag high">偏严重</span>老王明暗合计净流出 ${fmtWanPlain(tot)}`);
-  if (s.has_fatal_risk || (Array.isArray(s.bad_red_tags) && s.bad_red_tags.length)) {
-    badItems.push(`<span class="sev-tag crit">严重</span>触发盘面逃顶/排雷红线${s.bad_red_tags && s.bad_red_tags.length ? "【" + esc(s.bad_red_tags.join("/")) + "】" : ""}`);
-  }
-  if (s.is_loss) badItems.push(`<span class="sev-tag med">中等减分</span>业绩亏损(PE=${s.pe_ttm})，短线需防突发利空`);
-  if (Number(s.price || 0) < z.stop_line) badItems.push(`<span class="sev-tag crit">严重</span>现价已跌破卖10防针止损线 ${z.stop_line.toFixed(2)}`);
-
-  let cardCls = "warn", title = "", prob = "", probCls = "", talk = "", act = "";
-  const isHold = Boolean(rec.is_hold || rec.track_kind === "HOLD");
-  if (isHold) {
-    const pnl = Number(rec.cum_ret_now || 0);
-    if (pnl <= -4.5 || s.has_fatal_risk) {
-      cardCls = "stop"; title = "💼 持仓诊断：已触止损/排雷红线，优先离场"; prob = "📉 防守止损"; probCls = "dn";
-      talk = `持仓成本 <b>${Number(rec.hold_cost || 0).toFixed(2)}</b>，现价 <b>${Number(rec.price_now || 0).toFixed(2)}</b>（盈亏 ${fmtPct(rec.cum_ret_now)}）。已触防守红线，严禁扛单。`;
-      act = `反抽无力立刻止损离场；下方-4.5%防针红线 ${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)}。`;
-    } else if (pnl >= 6.0) {
-      cardCls = "buy"; title = "💼 持仓诊断：浮盈丰厚，进入👑卖10移动锁利期"; prob = "📈 格局锁利"; probCls = "up";
-      talk = `当前浮盈 ${fmtPct(rec.cum_ret_now)}，已激活 +5% 移动锁利线（${(Number(rec.hold_cost || 0) * 1.05).toFixed(2)}），不破继续拿、回落触线果断落袋。`;
-      act = `移动锁利线 ${(Number(rec.hold_cost || 0) * 1.05).toFixed(2)}，未破继续持有，最晚 T+3 尾盘闭环。`;
+  // 1) 现状大白话
+  const tParts = [];
+  if (ma.bbi != null && price > 0) {
+    if (price < ma.bbi * 0.998) {
+      const gap = ((ma.bbi - price) / price * 100).toFixed(1);
+      tParts.push(`现价 <b>${price.toFixed(2)}</b> 压在生命线(<b>${ma.bbi.toFixed(2)}</b>，高出+${gap}%)下方${ma.ma60 && price < ma.ma60 ? `，上方60日线(${ma.ma60.toFixed(2)})也有压制` : ""}`);
     } else {
-      cardCls = "buy"; title = "💼 持仓诊断：结构可控，按👑卖10/🎯卖7纪律持有"; prob = "🔵 持仓观察";
-      talk = `当前盈亏 ${fmtPct(rec.cum_ret_now)}，紧盯 👑卖10 -4.5%防针止损线（${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)}）与 🎯卖7 +3.0%卖半线（${(Number(rec.hold_cost || 0) * 1.030).toFixed(2)}）。`;
-      act = `守-4.5%防针止损 ${(Number(rec.hold_cost || 0) * 0.955).toFixed(2)} ｜ 冲+2.5%抬早保本拿到T+3 ｜ 求稳冲 ${(Number(rec.hold_cost || 0) * 1.030).toFixed(2)}(+3.0%)可卖半(卖7)。`;
+      tParts.push(`现价 <b>${price.toFixed(2)}</b> 站稳生命线(<b>${ma.bbi.toFixed(2)}</b>)上方${ma.ma60 ? (price >= ma.ma60 ? `，60日线(${ma.ma60.toFixed(2)})在脚下托着` : `，上方60日线(${ma.ma60.toFixed(2)})是压力`) : ""}`);
     }
   } else {
-    const isGood = !lwTrap && !s.has_fatal_risk && Number(s.price || 0) >= z.stop_line;
+    tParts.push(`入池日 <b>${esc(rec.date)}</b>（${esc(rec.hit_summary || rec.pool_type)}），现价 <b>${price.toFixed(2)}</b> (${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%)`);
+  }
+  if (rec.max_up_3d != null) {
+    tParts.push(`入池后 3 日最高冲到 ${fmtPct(rec.max_up_3d)}、最大回撤 ${fmtPct(rec.max_dn_3d)}`);
+  }
+  if (winner != null && winner <= 25) tParts.push(`套牢盘偏重（仅 <b>${Math.round(winner)}%</b> 人赚钱）`);
+  else if (scr != null && scr <= 15) tParts.push(`筹码集中锁仓（筹峰 ${scr}${bs != null ? `，底峰 ${Math.round(bs)}%` : ""}）`);
+  if (lights != null && lights <= 3) tParts.push(`6灯仅亮 <b>${lights}</b> 盏`);
+  const lineTrend = tParts.join("；") + "。";
+
+  // 2) 资金与追踪实绩大白话
+  const mParts = [];
+  if (lwBothIn) mParts.push(`老王明盘 <b>${fmtWanPlain(mp)}</b>、暗盘 <b>${fmtWanPlain(ap)}</b>，主力明暗双流入`);
+  else if (lwHiddenIn) mParts.push(`老王明盘 ${fmtWanPlain(mp)} 洗盘、暗盘 <b>${fmtWanPlain(ap)}</b> 承接吸筹`);
+  else if (lwTrap) mParts.push(`<b class="b-bad">⚠️ 老王明拉暗砸！明盘 ${fmtWanPlain(mp)} 诱多、暗盘 ${fmtWanPlain(ap)} 出货</b>`);
+  else if (lwBadOut) mParts.push(`老王资金净流出 <b>${fmtWanPlain(tot)}</b>（明 ${fmtWanPlain(mp)} / 暗 ${fmtWanPlain(ap)}）`);
+  else mParts.push(`老王明暗盘尚未更新（买前先回首页补验一眼）`);
+  if (rec.v156_dip_filled === true) {
+    mParts.push(`次日已触发 -1.5% 低吸（实吸 ${rec.v156_dip_entry_real || rec.v156_dip_entry}）：👑卖10 ${fmtPct(rec.v157_ret_x10_real ?? rec.v156_ret_x8_real)} / 🎯卖7 ${fmtPct(rec.v157_ret_x7_real ?? rec.v156_ret_x6)}`);
+  } else if (!isHold && rec.v156_dip_tag) {
+    mParts.push(`低吸追踪：${esc(rec.v156_dip_tag)}`);
+  }
+  if (redTags.length) mParts.push(`<b class="b-bad">盘面已亮逃顶红牌【${esc(redTags.join("/"))}】</b>`);
+  const lineMoney = mParts.join("；") + "。";
+
+  // 3) 裁决与怎么办
+  let cardCls = "warn", verdictTitle = "", actionText = "", showRuler = false, priceChipsHtml = "";
+  if (isHold) {
+    showRuler = true;
+    const hc = Number(rec.hold_cost || 0);
+    const pnl = Number(rec.cum_ret_now || 0);
+    const stop45 = hc * 0.955, bePx = Number(rec.eff_breakeven || (hc * 1.002)), split30 = hc * 1.030, lock5 = hc * 1.050;
+    priceChipsHtml = hc > 0 ? `
+      <div class="ht-price-row">
+        <div class="ht-px-chip"><div class="k">🔴 防针止损(-4.5%)</div><div class="v b-bad">${stop45.toFixed(2)}</div></div>
+        <div class="ht-px-chip"><div class="k">${rec.eff_breakeven ? "🛡️ 剩半保本" : "🛡️ 卖10保本"}</div><div class="v b-hi">${bePx.toFixed(2)}</div></div>
+        <div class="ht-px-chip"><div class="k">🎯 卖7半(+3%)</div><div class="v b-good">${split30.toFixed(2)}</div></div>
+        <div class="ht-px-chip"><div class="k">👑 卖10锁(+5%)</div><div class="v b-warn">${lock5.toFixed(2)}</div></div>
+      </div>` : "";
+    if (pnl <= -4.5 || s.has_fatal_risk || redTags.length > 0) {
+      cardCls = "stop";
+      verdictTitle = `🚨 持仓亮红灯 · 别扛了，优先撤（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%）`;
+      actionText = `持仓成本 ${hc.toFixed(2)}，已破 -4.5% 防针红线(${stop45.toFixed(2)})或亮出逃顶红牌，反抽无力直接清仓保本金。`;
+    } else if (pnl >= 6.0) {
+      cardCls = "buy";
+      verdictTitle = `🔥 持仓吃大肉 · 卖10移动锁利（+${pnl.toFixed(1)}%）`;
+      actionText = `下方移动锁利线已抬到 <b class="b-warn">${lock5.toFixed(2)}</b>(+5%)，不破继续拿到 T+3，跌破果断落袋别吐回去。`;
+    } else {
+      cardCls = "buy";
+      verdictTitle = `💼 持仓正常 · 守好止损拿着（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%）`;
+      actionText = `死守 -4.5% 防针线 <b class="b-bad">${stop45.toFixed(2)}</b>；冲过 +2.5% 抬保本到 ${bePx.toFixed(2)} 拿到 T+3；想求稳冲到 <b class="b-good">${split30.toFixed(2)}</b>(+3%) 可先卖一半(卖7)。`;
+    }
+  } else {
+    const isGood = !lwTrap && !s.has_fatal_risk && redTags.length === 0 && price >= z.stop_line;
     cardCls = isGood ? "buy" : "stop";
-    title = isGood ? `🏆 ≥90分追踪（${rankSc}分）：形态与资金过硬，盯紧绿盘买点` : `🔴 追踪预警（${rankSc}分）：走势转弱或触发风控`;
-    prob = isGood ? "📈 追踪观察·高分尖子" : "📉 警惕走坏";
-    probCls = isGood ? "up" : "dn";
-    talk = `入池日 <b>${esc(rec.date)}</b>，综合 <b>${rankSc} 分</b>（${esc(rec.hit_summary || "-")}），当前 ${esc(z.zoneLocTxt)}。${rec.v156_dip_filled === true ? `次日已触发 -1.5% 低吸(实${rec.v156_dip_entry_real || rec.v156_dip_entry})，👑卖10 ${fmtPct(rec.v157_ret_x10_real ?? rec.v156_ret_x8_real)} / 🎯卖7 ${fmtPct(rec.v157_ret_x7_real ?? rec.v156_ret_x6)}。` : `追踪状态：${esc(rec.v156_dip_tag || "待次日开盘")}。`}`;
-    act = `右侧低吸锚点 <b class="b-good">${z.dip_px.toFixed(2)}</b> ｜ 防针损(-4.5%) <b class="b-bad">${z.stop_line.toFixed(2)}</b> ｜ 🎯卖7卖半(+3%) <b>${z.split25_px.toFixed(2)}</b> ｜ 👑卖10锁利(+6%) <b class="b-warn">${z.sell_hi.toFixed(2)}</b>。`;
+    showRuler = isGood;
+    if (isGood) {
+      const isTodayNew = (rec.status === "today_new");
+      verdictTitle = isTodayNew
+        ? `📋 今日新入池≥90分（${rankSc}分）· 今天不买，明早等低吸`
+        : (z.zoneLoc === "in-buy"
+          ? `🟢 今日可买（${rankSc}分）· 已踩进 -1.5% 绿买区！`
+          : `🎯 今日可盯低吸（${rankSc}分）· 等回踩 ${z.dip_px.toFixed(2)} 再吸`);
+      actionText = isTodayNew
+        ? `今天刚入池严禁尾盘追高！明早开盘在 <b>-3%~+1%</b> 内回踩 <b class="b-good">${z.dip_px.toFixed(2)}</b> 后缩量拐头再吃卖一；买后守 -4.5% 防针损 <b class="b-bad">${z.stop_line.toFixed(2)}</b>。`
+        : `严禁红盘追高！回踩 <b class="b-good">${z.dip_px.toFixed(2)}</b>(-1.5%) 后看分时3分钟止跌缩量再吃卖一；买后守 -4.5% 防针损 <b class="b-bad">${z.stop_line.toFixed(2)}</b>，卖10拿到 T+3 / 卖7冲 ${z.split25_px.toFixed(2)} 卖半。`;
+      priceChipsHtml = `
+        <div class="ht-price-row">
+          <div class="ht-px-chip"><div class="k">${isTodayNew ? "📋 明日绿吸参考" : "🟢 今日绿吸(-1.5%)"}</div><div class="v b-good">${z.dip_px.toFixed(2)}</div></div>
+          <div class="ht-px-chip"><div class="k">🔴 防针止损(-4.5%)</div><div class="v b-bad">${z.stop_line.toFixed(2)}</div></div>
+          <div class="ht-px-chip"><div class="k">🎯 卖7半(+3%)</div><div class="v b-hi">${z.split25_px.toFixed(2)}</div></div>
+          <div class="ht-px-chip"><div class="k">👑 卖10锁(+6%)</div><div class="v b-warn">${z.sell_hi.toFixed(2)}</div></div>
+        </div>`;
+    } else {
+      verdictTitle = `🔴 追踪预警 · 走势走弱或触发风控`;
+      actionText = `已经破位、出现逃顶红牌或老王诱多，空仓直接放弃别接飞刀；若已有持仓破 <b class="b-bad">${z.stop_line.toFixed(2)}</b> 立刻离场。`;
+    }
   }
 
+  const pills = [];
+  if (lwBothIn) pills.push(`<span class="ht-tag good">💰 老王双入</span>`);
+  else if (lwHiddenIn) pills.push(`<span class="ht-tag good">💰 暗盘吸筹</span>`);
+  else if (lwTrap) pills.push(`<span class="ht-tag bad">⚠️ 诱多出货</span>`);
+  if (redTags.length) pills.push(`<span class="ht-tag bad">🚨 红牌[${esc(redTags.join("/"))}]</span>`);
+  if (s.is_loss) pills.push(`<span class="ht-tag warn">⚠️ 业绩亏损</span>`);
+
+  const p = (s && s.profile) || (getProfCache()[code] && getProfCache()[code].val) || null;
+  const indStr = (p && p.ind) || rec.industry || s.real_industry || "主板";
+  const topCon = (p && Array.isArray(p.concepts)) ? p.concepts.slice(0, 3).join(" · ") : "";
+
   return `
-    <div class="plain-diag ${cardCls}">
-      <div class="pd-head-row">
-        <div class="pd-score-box ${scoreCls}">
-          <span class="pd-score-num">${rankSc}<span style="font-size:11px;">分</span></span>
-          <span class="pd-score-lbl">${scoreGrade}</span>
-        </div>
-        <div class="pd-head-right">
-          <div class="pd-top">
-            <div class="pd-title">${title}</div>
-            <div class="pd-prob ${probCls}">${prob}</div>
+    <div class="ht-card ${cardCls}">
+      <div class="ht-top">
+        <div class="ht-score ${scoreCls}"><div class="n">${rankSc}</div><div class="l">${isHold ? "持仓分" : "入池分"}</div></div>
+        <div class="ht-head-main">
+          <div class="ht-verdict">${verdictTitle}</div>
+          <div class="ht-meta-row" id="csProfileBar_${esc(code)}">
+            <span class="prof-ind-chip">${esc(indStr)}</span>
+            ${topCon ? `<span>${esc(topCon)}</span>` : ""}
+            <button type="button" class="prof-more-btn" data-html2canvas-ignore="true" onclick="openProfileModal('${esc(code)}')">📖 概念/简介 ▸</button>
           </div>
-          <div style="font-size:11.2px;color:#94a3b8;">${esc(rec.hit_summary || s.hit_summary || "-")} ｜ 技分 ${rec.tech_score || s.focus_score || 0} ｜ 行业 ${esc(rec.industry || s.real_industry || "主板")}</div>
         </div>
       </div>
-      <div class="pd-lw-strip ${lwStripCls}">
-        <div>${lwLine}</div>
-        <span class="pd-lw-badge ${lwBadgeCls}">${lwStat}</span>
+      <div class="ht-lines">
+        <div class="ht-line"><span class="ht-lbl">现状</span>${lineTrend}</div>
+        <div class="ht-line"><span class="ht-lbl money">资金</span>${lineMoney}</div>
+        <div class="ht-line act ${cardCls}"><span class="ht-lbl todo">怎么办</span>${actionText}</div>
       </div>
-      <div id="csProfileBar_${esc(rec.code)}">${buildProfilePreviewHtml(rec.code, s)}</div>
-      <div class="pd-talk">${talk}</div>
-      <div class="pd-hm-grid">
-        <div class="pd-hm-box ok"><div class="hm-hd">✅ 好的地方 / 追踪亮点</div>${goodItems.length ? goodItems.map(x => `• ${x}`).join("<br>") : "• 常规追踪记录"}</div>
-        <div class="pd-hm-box miss"><div class="hm-hd">⚠️ 减分项 / 风险提示</div>${badItems.length ? badItems.map(x => `• ${x}`).join("<br>") : "• 暂无明显短板"}</div>
-      </div>
-      <div class="pd-item"><b class="k">👉 操作建议</b>${act}</div>
+      ${priceChipsHtml}
+      ${pills.length ? `<div class="ht-tags-row">${pills.join("")}</div>` : ""}
     </div>
+    ${showRuler ? buildModalRulerHtml(s, z, rec) : ""}
   `;
 }
 
@@ -1766,11 +1950,46 @@ function bindSmartTap(el, onTap) {
   el.addEventListener("pointercancel", () => { active = false; });
 }
 
-function buildSingleChartOption(chartKey, s, d, isZoomed) {
+function sliceChartData(d, keepN) {
+  if (!d || !Array.isArray(d.dates) || d.dates.length <= keepN) return d;
+  const off = d.dates.length - keepN;
+  const sl = (arr) => Array.isArray(arr) ? arr.slice(off) : arr;
+  const shiftMarks = (marks) => Array.isArray(marks)
+    ? marks.filter(m => Array.isArray(m) && Number(m[0]) >= off).map(m => [Number(m[0]) - off, m[1], m[2], m[3], m[4]])
+    : [];
+  return {
+    dates: sl(d.dates), ohlc: sl(d.ohlc), ma5: sl(d.ma5), life: sl(d.life), brk_line: sl(d.brk_line),
+    ma60: sl(d.ma60), up_rail: sl(d.up_rail), dn_rail: sl(d.dn_rail), c1_marks: shiftMarks(d.c1_marks),
+    c2_bars: sl(d.c2_bars), c2_ma: sl(d.c2_ma), c2_marks: shiftMarks(d.c2_marks),
+    l_rows: Array.isArray(d.l_rows) ? d.l_rows.map(row => sl(row)) : d.l_rows,
+    c4_pos: sl(d.c4_pos), c4_neg: sl(d.c4_neg), c4_er: sl(d.c4_er), squeeze: sl(d.squeeze),
+  };
+}
+
+function buildSingleChartOption(chartKey, s, dRaw, isZoomed) {
+  const d = isZoomed ? dRaw : sliceChartData(dRaw, 42);
   const fs = isZoomed ? 11 : 9.5, mfs = isZoomed ? 12 : 10;
   const grid = isZoomed ? { left: 48, right: 14, top: 18, bottom: 26 } : { left: 38, right: 8, top: 12, bottom: 18 };
   const fmtPx = (v) => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? "-" : Number(v).toFixed(2);
   if (chartKey === "c1") {
+    const c1Series = [
+      {
+        name: "当日行情", type: "candlestick", z: 6, data: d.ohlc,
+        barWidth: isZoomed ? "62%" : "68%", barMinWidth: isZoomed ? 4 : 3.5, barMaxWidth: isZoomed ? 14 : 9,
+        itemStyle: { color: "#ff3b30", color0: "#00e676", borderColor: "#ff3b30", borderColor0: "#00e676", borderWidth: 1.1 },
+        markPoint: { symbol: "circle", symbolSize: 1, z: 8, data: (d.c1_marks || []).map(m => ({ coord: [m[0], m[1]], value: m[2], label: { show: true, formatter: m[2], color: m[3], fontSize: mfs, fontWeight: "bold", position: m[4] === "low" ? "bottom" : "top" } })) }
+      },
+      { name: "5日线", type: "line", z: 2, data: d.ma5, showSymbol: false, lineStyle: { width: isZoomed ? 1.2 : 0.9, color: "rgba(255,255,255,0.72)" } },
+      { name: "生命线", type: "line", z: 3, data: d.life, showSymbol: false, lineStyle: { width: isZoomed ? 2.0 : 1.5, color: "#ffd60a" } },
+      { name: "破防线", type: "line", z: 3, data: d.brk_line, showSymbol: false, lineStyle: { width: 1.2, type: "dashed", color: "#00d966" } },
+      { name: "60日线", type: "line", z: 2, data: d.ma60, showSymbol: false, lineStyle: { width: 1.1, type: "dotted", color: "#94a3b8" } },
+    ];
+    if (isZoomed) {
+      c1Series.push(
+        { name: "上轨", type: "line", z: 1, data: d.up_rail, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "rgba(255,153,51,0.75)" } },
+        { name: "下轨", type: "line", z: 1, data: d.dn_rail, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "rgba(0,119,170,0.75)" } }
+      );
+    }
     return {
       backgroundColor: "#0b0e14", animation: false, grid,
       tooltip: isZoomed ? {
@@ -1795,16 +2014,7 @@ function buildSingleChartOption(chartKey, s, d, isZoomed) {
       } : { show: false },
       xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
       yAxis: { scale: true, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } },
-      series: [
-        { name: "当日行情", type: "candlestick", data: d.ohlc, itemStyle: { color: "#ff3b30", color0: "#00c853", borderColor: "#ff3b30", borderColor0: "#00c853" },
-          markPoint: { symbol: "circle", symbolSize: 1, data: (d.c1_marks || []).map(m => ({ coord: [m[0], m[1]], value: m[2], label: { show: true, formatter: m[2], color: m[3], fontSize: mfs, fontWeight: "bold", position: m[4] === "low" ? "bottom" : "top" } })) } },
-        { name: "5日线", type: "line", data: d.ma5, showSymbol: false, lineStyle: { width: 1.2, color: "#ffffff" } },
-        { name: "生命线", type: "line", data: d.life, showSymbol: false, lineStyle: { width: 2.2, color: "#ffd60a" } },
-        { name: "破防线", type: "line", data: d.brk_line, showSymbol: false, lineStyle: { width: 1.2, type: "dashed", color: "#00d966" } },
-        { name: "60日线", type: "line", data: d.ma60, showSymbol: false, lineStyle: { width: 1.2, type: "dotted", color: "#94a3b8" } },
-        { name: "上轨", type: "line", data: d.up_rail, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "#ff9933" } },
-        { name: "下轨", type: "line", data: d.dn_rail, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "#0077aa" } },
-      ]
+      series: c1Series
     };
   }
   if (chartKey === "c4") {
@@ -1832,10 +2042,76 @@ function buildSingleChartOption(chartKey, s, d, isZoomed) {
   return { backgroundColor: "#0b0e14", animation: false, grid: isZoomed ? { left: 54, right: 14, top: 10, bottom: 26 } : { left: 42, right: 8, top: 4, bottom: 18 }, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } }, yAxis: { type: "category", data: lNames, axisLabel: { color: "#cbd5e1", fontSize: fs } }, series: [{ type: "heatmap", data: lCells }] };
 }
 
+let H2C_PROMISE = null;
+function loadHtml2Canvas() {
+  if (window.html2canvas) return Promise.resolve(window.html2canvas);
+  if (H2C_PROMISE) return H2C_PROMISE;
+  const urls = [
+    "https://registry.npmmirror.com/html2canvas/1.4.1/files/dist/html2canvas.min.js",
+    "https://cdn.staticfile.net/html2canvas/1.4.1/html2canvas.min.js",
+    "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+  ];
+  H2C_PROMISE = new Promise((resolve, reject) => {
+    let idx = 0;
+    const tryNext = () => {
+      if (window.html2canvas) return resolve(window.html2canvas);
+      if (idx >= urls.length) { H2C_PROMISE = null; return reject(new Error("截图组件加载失败，请检查网络")); }
+      const sc = document.createElement("script");
+      sc.src = urls[idx++];
+      sc.onload = () => window.html2canvas ? resolve(window.html2canvas) : tryNext();
+      sc.onerror = tryNext;
+      document.head.appendChild(sc);
+    };
+    tryNext();
+  });
+  return H2C_PROMISE;
+}
+function closeShotModal() { const el = document.getElementById("shotModal"); if (el) el.classList.remove("show"); }
+async function captureRecScreenshot(recId) {
+  const rec = getRecById(recId || OPEN_REC_ID);
+  const sheet = document.getElementById("chartSheet");
+  const modalEl = document.getElementById("chartModal");
+  if (!rec || !sheet || !modalEl) return;
+  const btn = document.getElementById("btnModalShot");
+  const origTxt = btn ? btn.textContent : "📸 截图保存";
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 生成中..."; }
+  const prevScroll = modalEl.scrollTop;
+  try {
+    const h2c = await loadHtml2Canvas();
+    modalEl.scrollTop = 0;
+    sheet.classList.add("capturing-shot");
+    await new Promise(r => setTimeout(r, 90));
+    const canvas = await h2c(sheet, {
+      backgroundColor: "#090d16",
+      scale: Math.min(window.devicePixelRatio || 2, 2),
+      useCORS: true, allowTaint: true, logging: false,
+      scrollX: 0, scrollY: 0,
+      width: sheet.scrollWidth, height: sheet.scrollHeight,
+      windowWidth: Math.max(document.documentElement.clientWidth, sheet.scrollWidth + 24),
+      windowHeight: sheet.scrollHeight + 60,
+    });
+    const dataUrl = canvas.toDataURL("image/png");
+    const safeNm = String(rec.name || rec.code).replace(/[\\/:*?"<>|\s]+/g, "");
+    const fname = `${safeNm}_${rec.code}_V15.8追踪_${rec.date || "today"}.png`;
+    try { const a = document.createElement("a"); a.href = dataUrl; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); } catch (_) {}
+    const imgEl = document.getElementById("shotPreviewImg");
+    const dlEl = document.getElementById("shotDownloadLink");
+    if (imgEl) imgEl.src = dataUrl;
+    if (dlEl) { dlEl.href = dataUrl; dlEl.download = fname; }
+    document.getElementById("shotModal").classList.add("show");
+  } catch (e) {
+    alert("截图失败：" + ((e && e.message) || e));
+  } finally {
+    sheet.classList.remove("capturing-shot");
+    modalEl.scrollTop = prevScroll;
+    if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+  }
+}
+
 function disposeCharts() { ACTIVE_CHARTS.forEach(c => { try { c.dispose(); } catch (_) {} }); ACTIVE_CHARTS = []; if (INTRADAY_CHART_INST) { try { INTRADAY_CHART_INST.dispose(); } catch (_) {} INTRADAY_CHART_INST = null; } }
 function disposeZoomChart() { if (ZOOM_CHART_INST) { try { ZOOM_CHART_INST.dispose(); } catch (_) {} ZOOM_CHART_INST = null; } }
 function closeChartModal() {
-  disposeZoomChart();
+  disposeZoomChart(); closeShotModal();
   const zm = document.getElementById("chartZoomModal"); if (zm) zm.classList.remove("show");
   closeProfileModal(); OPEN_REC_ID = null; ZOOM_OPEN_KEY = ""; disposeCharts();
   document.getElementById("chartModal").classList.remove("show");
@@ -1862,8 +2138,8 @@ function openChartZoom(chartKey) {
     opt = buildSingleChartOption(chartKey, s, d, true);
   }
   ZOOM_TOGGLE_TS = Date.now(); ZOOM_OPEN_KEY = chartKey;
-  const titles = { fs: `📈 当日实时分时 — ${rec.name}(${rec.code})`, c1: `图1·主图 — ${rec.name}(${rec.code})`, c4: `图2·结构雷达 — ${rec.name}(${rec.code})`, c2: `图3·估算资金 — ${rec.name}(${rec.code})`, c3: `图4·六灯体检 — ${rec.name}(${rec.code})` };
-  const subs = { fs: "水上红色 · 水下绿色 · 虚线昨收基准 · 黄线分时均价（到达区间才打标）", c1: s.c1_cmd || "-", c4: s.c4_top || "-", c2: s.c2_top || "-", c3: s.c3_top || "-" };
+  const titles = { fs: `📈 当日实时分时 — ${rec.name}(${rec.code})`, c1: `图1·日K主图 — ${rec.name}(${rec.code})`, c4: `图2·结构雷达 — ${rec.name}(${rec.code})`, c2: `图3·估算资金 — ${rec.name}(${rec.code})`, c3: `图4·六灯体检 — ${rec.name}(${rec.code})` };
+  const subs = { fs: "水上红色 · 水下绿色 · 虚线昨收基准 · 黄线分时均价", c1: s.c1_cmd || "-", c4: s.c4_top || "-", c2: s.c2_top || "-", c3: s.c3_top || "-" };
   const bots = { fs: "点/滑任意分钟看分时详情；点顶部、底部或左右浮标退出", c1: "点/滑任意K线看开/收/高/低；点顶部、底部或左右浮标退出", c4: s.c4_bot || "点此退出放大", c2: s.c2_bot || "点此退出放大", c3: s.c3_bot || "点此退出放大" };
   document.getElementById("czTitle").textContent = titles[chartKey] || "放大图";
   document.getElementById("czSub").textContent = subs[chartKey] || "";
@@ -1878,7 +2154,7 @@ function openChartZoom(chartKey) {
   }, 40);
 }
 
-function renderModalFourCharts(rec, s, chartData) {
+function renderModalFourCharts(rec, s, chartData, z) {
   disposeCharts();
   const box = document.getElementById("csChartsWrap");
   if (!box) return;
@@ -1890,12 +2166,13 @@ function renderModalFourCharts(rec, s, chartData) {
     box.innerHTML = `<div class="pane-box" style="padding:20px;text-align:center;color:#f87171;">图表库加载中，请稍后重试</div>`;
     return;
   }
+  const c4TopLive = z ? `绿吸 ${z.dip_px.toFixed(2)} ｜ 防针损(-4.5%) ${z.stop_line.toFixed(2)} ｜ 卖10锁 ${z.sell_hi.toFixed(2)}` : (s.c4_top || "-");
   box.innerHTML = `
     <div class="charts-grid-2x2">
-      <div class="pane-box" id="paneBoxC1"><div class="pane-hd-row"><div class="pane-txt" style="color:#ffd60a"><b>图1·主图：</b>${esc(s.c1_cmd || "-")}</div><span class="pane-zoom-tag">🔍放大</span></div><div id="ch1" class="c-main"></div></div>
-      <div class="pane-box" id="paneBoxC4"><div class="pane-hd-row"><div class="pane-txt" style="color:#ffd60a"><b>图2·结构雷达：</b>${esc(s.c4_top || "-")}</div><span class="pane-zoom-tag">🔍放大</span></div><div id="ch4" class="c-rad"></div><div class="pane-bot" style="color:#64d2ff">${esc(s.c4_bot || "-")}</div></div>
-      <div class="pane-box" id="paneBoxC2"><div class="pane-hd-row"><div class="pane-txt" style="color:#ff8a80"><b>图3·估算资金：</b>${esc(s.c2_top || "-")}</div><span class="pane-zoom-tag">🔍放大</span></div><div id="ch2" class="c-sub"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c2_bot || "-")}</div></div>
-      <div class="pane-box" id="paneBoxC3"><div class="pane-hd-row"><div class="pane-txt" style="color:#ff8a80"><b>图4·六灯体检：</b>${esc(s.c3_top || "-")}</div><span class="pane-zoom-tag">🔍放大</span></div><div id="ch3" class="c-lights"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c3_bot || "-")}</div></div>
+      <div class="pane-box" id="paneBoxC1"><div class="pane-hd-row"><div class="pane-txt" style="color:#ffd60a"><b>图1·日K主图：</b>${esc(s.c1_cmd || "-")}</div><span class="pane-zoom-tag" data-html2canvas-ignore="true">🔍放大</span></div><div id="ch1" class="c-main"></div></div>
+      <div class="pane-box" id="paneBoxC4"><div class="pane-hd-row"><div class="pane-txt" style="color:#ffd60a"><b>图2·结构雷达：</b>${esc(c4TopLive)}</div><span class="pane-zoom-tag" data-html2canvas-ignore="true">🔍放大</span></div><div id="ch4" class="c-rad"></div><div class="pane-bot" style="color:#64d2ff">${esc(s.c4_bot || "-")}</div></div>
+      <div class="pane-box" id="paneBoxC2"><div class="pane-hd-row"><div class="pane-txt" style="color:#ff8a80"><b>图3·估算资金：</b>${esc(s.c2_top || "-")}</div><span class="pane-zoom-tag" data-html2canvas-ignore="true">🔍放大</span></div><div id="ch2" class="c-sub"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c2_bot || "-")}</div></div>
+      <div class="pane-box" id="paneBoxC3"><div class="pane-hd-row"><div class="pane-txt" style="color:#ff8a80"><b>图4·六灯体检：</b>${esc(s.c3_top || "-")}</div><span class="pane-zoom-tag" data-html2canvas-ignore="true">🔍放大</span></div><div id="ch3" class="c-lights"></div><div class="pane-bot" style="color:#ffd60a">${esc(s.c3_bot || "-")}</div></div>
     </div>
   `;
   const c1 = echarts.init(document.getElementById("ch1")); c1.setOption(buildSingleChartOption("c1", s, chartData, false));
@@ -1934,16 +2211,16 @@ async function openRecDetail(recId, isLiveUpdate=false) {
         <div class="cs-sub">入池日 ${esc(rec.date)} ｜ ${esc(rec.industry || "主板")} ｜ ${s.mv || "-"}亿 ｜ 图日 ${esc(s.tech_date || rec.date)}</div>
       </div>
     </div>
-    <div class="cs-fresh-row">
-      <button class="cs-fr-btn" onclick="refreshAllQuotes('${esc(cStr)}')">🟢 秒刷此股现价</button>
-      <a class="cs-fr-btn" href="./index.html">🏠 返回盯盘首页</a>
+    <div class="cs-act-bar" data-html2canvas-ignore="true">
+      <button class="cs-act-btn primary" onclick="refreshAllQuotes('${esc(cStr)}')">🔄 刷现价分时</button>
+      <a class="cs-act-btn" href="./index.html">🏠 回盯盘首页</a>
+      <button class="cs-act-btn shot" id="btnModalShot" onclick="captureRecScreenshot('${esc(rec.id)}')">📸 截图保存</button>
     </div>
-    ${buildModalDiagCardHtml(rec, s, z)}
-    ${buildModalRulerHtml(s, z)}
+    <div id="csDiagWrap">${buildModalDiagCardHtml(rec, s, z)}</div>
     <div id="csIntradayWrap"><div class="intraday-box" style="padding:16px;text-align:center;color:#94a3b8;font-size:12px;">⏳ 正在拉取当日实时分时走势（水上红 / 水下绿）...</div></div>
-    <div class="chart-sec-hd"><span>📊 一主三副四联图（小图不弹白框 · 点任意图放大后看K线详情）</span><span style="font-size:10.5px;color:#64748b;">大屏2×2 · 小屏竖排</span></div>
+    <div class="chart-sec-hd"><span>📊 一主三副四联图（小图看近42日清晰K线 · 点图放大看75日全貌）</span><span style="font-size:10.5px;color:#64748b;">大屏2×2 · 小屏竖排</span></div>
     <div id="csChartsWrap"><div class="pane-box" style="padding:22px;text-align:center;color:#94a3b8;">⏳ 正在加载四联图数据包...</div></div>
-    <details class="fold-box">
+    <details class="fold-box" data-html2canvas-ignore="true">
       <summary><span>📂 展开详细筹码资金 / 官方公告直达</span><span style="font-size:11px;color:#64748b;">点击展开/收起 ▾</span></summary>
       <div class="fold-body">
         <div class="intel-grid">
@@ -1957,6 +2234,7 @@ async function openRecDetail(recId, isLiveUpdate=false) {
         </div>
       </div>
     </details>
+    <div class="shot-wm">V15.8 前向追踪实盘诊断 · ${esc(rec.name)}(${esc(cStr)}) · 入池 ${esc(rec.date)}</div>
   `;
   modalEl.classList.add("show");
   if (isLiveUpdate) modalEl.scrollTop = prevScroll;
@@ -1964,7 +2242,11 @@ async function openRecDetail(recId, isLiveUpdate=false) {
   fetchStockProfileLive(cStr, rec.detail).then(prof => {
     if (OPEN_REC_ID === recId && prof) {
       const pb = document.getElementById(`csProfileBar_${cStr}`);
-      if (pb) pb.innerHTML = buildProfilePreviewHtml(cStr, Object.assign({}, s, { profile: prof }));
+      if (pb) {
+        const indS = (prof && prof.ind) || rec.industry || s.real_industry || "主板";
+        const conS = (prof && Array.isArray(prof.concepts)) ? prof.concepts.slice(0, 3).join(" · ") : "";
+        pb.innerHTML = `<span class="prof-ind-chip">${esc(indS)}</span>${conS ? `<span>${esc(conS)}</span>` : ""}<button type="button" class="prof-more-btn" data-html2canvas-ignore="true" onclick="openProfileModal('${esc(cStr)}')">📖 概念/简介 ▸</button>`;
+      }
     }
   });
   fetchIntradayMinuteData(cStr, isLiveUpdate).then(fsData => {
@@ -1975,7 +2257,9 @@ async function openRecDetail(recId, isLiveUpdate=false) {
   if (OPEN_REC_ID !== recId) return;
   setTimeout(() => {
     if (OPEN_REC_ID !== recId) return;
-    renderModalFourCharts(rec, s, CHARTS_CACHE[cStr]);
+    renderModalFourCharts(rec, s, CHARTS_CACHE[cStr], z);
+    const dw = document.getElementById("csDiagWrap");
+    if (dw && OPEN_REC_ID === recId) dw.innerHTML = buildModalDiagCardHtml(rec, s, z);
   }, 45);
 }
 
@@ -2023,7 +2307,7 @@ def render_forward_html(records, trade_date, updated_at, ledger=None):
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(html)
     print(
-        f"✅ V15.7 实战前向追踪池已生成：{HTML_OUT}（共 {len(records)} 笔：持仓 {summary['hold_cnt']} / ≥90分 {summary['top90_cnt']}）",
+        f"✅ V15.8 实战前向追踪池已生成：{HTML_OUT}（共 {len(records)} 笔：持仓 {summary['hold_cnt']} / ≥90分 {summary['top90_cnt']}）",
         flush=True,
     )
 
