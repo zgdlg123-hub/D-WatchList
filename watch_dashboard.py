@@ -6,6 +6,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import core_v98 as v98
 import v13_engines as v13
 POOL_FILE = "stock_pool.json"
+HOLDINGS_FILE = "holdings.json"
+LEDGER_FILE = "trade_ledger.json"
 OCR_RESULT_FILE = "ocr_last_result.json"
 DIAG_REQ_FILE = "diag_req.json"
 HTML_OUT = "docs/index.html"
@@ -14,7 +16,7 @@ CHARTS_OUT = "docs/charts.json"
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
 EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual").strip()
 RUN_MODE = os.environ.get("RUN_MODE", "watch_only").strip()
-CLEAR_OLD_AUTO = v98.env_flag("CLEAR_OLD_AUTO", EVENT_NAME == "schedule")
+CLEAR_OLD_AUTO = v98.env_flag("CLEAR_OLD_AUTO", False)
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -147,6 +149,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .vtab-prep.active { background: #4338ca; color: #fff; border-color: #4338ca; }
     .vtab-smart { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
     .vtab-smart.active { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; border-color: #2563eb; }
+    .vtab-kick { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
+    .vtab-kick.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .sell-close-box { margin-top: 12px; padding: 11px 12px; border-radius: 10px; background: #fff7ed; border: 1.5px solid #fdba74; }
+    .sell-close-hd { font-size: 13px; font-weight: 800; color: #9a3412; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .sell-pnl-prev { font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 6px; background: #fff; border: 1px solid #fed7aa; margin-bottom: 8px; color: #334155; }
     .vtab { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     .vtab-hint { font-size: 11px; color: #64748b; margin: -4px 0 8px 2px; line-height: 1.4; }
     .btn-to-watch { background: #059669; color: #fff; }
@@ -466,28 +473,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .prof-sec-body { font-size: 12.6px; line-height: 1.7; color: #e2e8f0; background: #131c31; border: 1px solid #1f2d47; border-radius: 9px; padding: 9px 11px; }
     .prof-hl-item { padding: 6px 0; border-bottom: 1px dashed #24334f; font-size: 12.2px; line-height: 1.6; }
     .prof-hl-item:last-child { border-bottom: none; padding-bottom: 0; }
-    /* 隐身管理员专享：访客与源码安全雷达弹窗 */
-    .vr-sheet { width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; background: #0b1120; color: #e2e8f0; border: 1.5px solid #38bdf8; border-radius: 15px; padding: 14px 15px; box-shadow: 0 22px 54px rgba(0,0,0,0.75); }
-    .vr-sec { background: #111a2e; border: 1px solid #1e2d4a; border-radius: 11px; padding: 10px 11px; margin-bottom: 10px; }
-    .vr-sec-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12.6px; font-weight: 800; color: #facc15; }
-    .vr-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-    .vr-kpi { background: #0b1222; border: 1px solid #223250; border-radius: 9px; padding: 8px 9px; }
-    .vr-kpi.warn { border-color: #f59e0b; background: rgba(180,83,9,0.18); }
-    .vr-kpi.danger { border-color: #ef4444; background: rgba(185,28,28,0.22); }
-    .vr-kpi.ok { border-color: #22c55e; background: rgba(20,83,45,0.18); }
-    .vr-kpi .k { font-size: 10.8px; color: #94a3b8; font-weight: 700; }
-    .vr-kpi .v { font-size: 18px; font-weight: 900; color: #f8fafc; margin: 3px 0 2px 0; }
-    .vr-kpi .s { font-size: 10.2px; color: #94a3b8; line-height: 1.4; }
-    .vr-tbl { width: 100%; border-collapse: collapse; min-width: 0; font-size: 11.5px; margin-top: 7px; }
-    .vr-tbl th, .vr-tbl td { padding: 5px 6px; border-bottom: 1px solid #1e293b; text-align: center; background: transparent !important; position: static !important; box-shadow: none !important; width: auto !important; min-width: 0 !important; max-width: none !important; color: #e2e8f0; }
-    .vr-tbl th { color: #94a3b8; font-size: 11px; background: #0b1222 !important; }
-    .vr-note { font-size: 11px; color: #94a3b8; line-height: 1.5; margin-top: 6px; }
-    .vr-pill { display: inline-block; padding: 1.5px 6px; border-radius: 999px; font-size: 10.2px; font-weight: 800; }
-    .vr-pill.ok { background: rgba(22,163,74,0.22); color: #86efac; border: 1px solid #22c55e; }
-    .vr-pill.warn { background: rgba(245,158,11,0.24); color: #fde68a; border: 1px solid #f59e0b; }
-    .vr-pill.bad { background: rgba(239,68,68,0.26); color: #fecaca; border: 1px solid #ef4444; }
-    .vr-ref-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-    .vr-ref-tag { background: #162238; border: 1px solid #2c4066; color: #bae6fd; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; }
     .chart-zoom-bg.show .cs-float-close { display: flex; z-index: 195; }
     /* 左右悬浮居中关闭按钮（滑动页面始终居左中、右中跟随） */
     .cs-float-close { display: none; position: fixed; top: 50%; transform: translateY(-50%); z-index: 155; width: 30px; padding: 11px 4px; background: rgba(15,23,42,0.82); color: #f8fafc; border: 1px solid rgba(148,163,184,0.48); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; font-weight: 900; line-height: 1.1; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-shadow: 0 4px 16px rgba(0,0,0,0.52); user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -605,7 +590,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="btn btn-gray" onclick="openImportModal()">📋 手动粘贴</button>
       <a class="btn btn-dark" href="./backtest.html">🔬 V15.6赛马</a>
       <a class="btn btn-amber" href="./forward.html">📊 前向追踪池</a>
-      <button class="btn btn-dark" id="btnVisitorRadar" style="display:none;" onclick="openVisitorModal()">👁️ 访客雷达</button>
       <button class="btn btn-gray" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <input type="file" id="ocrFileInput" accept="image/*" style="display:none" onchange="handleOcrFile(event)">
     </div>
@@ -624,9 +608,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="hint">含蓄势预备/破20线锁买/自选</div>
       </div>
       <div class="card card-kick" id="cardKick" onclick="setViewTab('kick')">
-        <div class="lbl">待清/风控拦截</div>
+        <div class="lbl">淘汰/风控待删</div>
         <div class="num c-red" id="cntKick">0</div>
-        <div class="hint">验资或破箱底自动静默清理</div>
+        <div class="hint">绝不自动删·由你手动核查删除</div>
       </div>
       <div class="card card-all" id="cardAll" onclick="setViewTab('all')">
         <div class="lbl">监控总池</div>
@@ -643,6 +627,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="vtab vtab-prep" id="tabPrep" onclick="handleTabTap('prep')">🔭 预备池 (<span id="tCntPrep">0</span>)</button>
       <button class="vtab vtab-smart" id="tabSmart" onclick="handleTabTap('smart')">🩺 一键智选 (<span id="tCntSmart">0</span>)</button>
       <button class="vtab" id="tabManual" onclick="handleTabTap('manual')">📌 自选 (<span id="tCntManual">0</span>)</button>
+      <button class="vtab vtab-kick" id="tabKick" onclick="handleTabTap('kick')">⚠️ 淘汰待删 (<span id="tCntKick">0</span>)</button>
       <button class="vtab" id="tabAll" onclick="handleTabTap('all')">📋 全部 (<span id="tCntAll">0</span>)</button>
     </div>
     <div class="vtab-hint">💡 <b>操作提示：</b>单击任意分类筛选首页列表 ｜ <b>双击任意分类</b>直接弹出多股名称切换详情框（点上面企业标签秒切）</div>
@@ -695,21 +680,38 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="prof-modal-bg" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
     <div class="prof-sheet" id="profileSheet" onclick="event.stopPropagation()"></div>
   </div>
-  <!-- 持仓设置弹窗 -->
+  <!-- 持仓买入 & 卖出平仓记账弹窗 -->
   <div class="modal-bg" id="holdModal">
     <div class="modal">
-      <h3 id="holdModalTitle">💼 设置持仓成本（开启 V14 卖法8 钉钉守护）</h3>
-      <p>保存后同步至云端 <code>stock_pool.json</code>，后台 <b>hold_monitor.py</b> 按 V14 卖法8 自动钉钉盯防：<b>-3.5%紧止损 / 盈3.5%激活保本 / 盈6%激活+5%移动锁利 / T+2尾盘闭环</b>。</p>
-      <label class="fld-lbl">1. 你的买入成本价（元）*</label>
-      <input id="holdCostInput" type="number" step="0.001" placeholder="例如：9.76">
+      <div class="modal-hd-row">
+        <h3 id="holdModalTitle">💼 持仓买入 / 卖出记账（独立保险箱永不丢）</h3>
+        <button type="button" class="modal-x-btn" onclick="closeModal('holdModal')">✕</button>
+      </div>
+      <p>持仓同步写入独立 <code>holdings.json</code> 保险箱（升级代码、选股、验资均不会覆盖）；平仓填写卖出价后自动写入 <code>trade_ledger.json</code> 计入实盘真实胜率与盈亏统计。</p>
+      <label class="fld-lbl">1. 买入成本价（元）*</label>
+      <input id="holdCostInput" type="number" step="0.001" placeholder="例如：9.76" oninput="updateSellPnlPreview()">
       <label class="fld-lbl">2. 高位兜底移动回撤线（%，默认 3.5%，浮盈超8%生效）</label>
       <input id="holdDdInput" type="number" step="0.1" value="3.5" placeholder="默认 3.5%">
       <label class="fld-lbl">3. 买入后最高价（可选，留空自动按成本与现价较大值起步）</label>
       <input id="holdPeakInput" type="number" step="0.001" placeholder="若昨日已买入且创过更高价，可手动填入">
-      <div class="modal-actions">
-        <button class="btn btn-red" onclick="clearHoldingCost()">清除持仓(已卖出)</button>
-        <button class="btn btn-gray" onclick="closeModal('holdModal')">取消</button>
-        <button class="btn btn-primary" onclick="saveHoldingCost()">保存并开启钉钉守护</button>
+      <div class="modal-actions" style="margin-top:6px;">
+        <button type="button" class="btn btn-gray" onclick="closeModal('holdModal')">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveHoldingCost()">💾 保存买入持仓(开钉钉守护)</button>
+      </div>
+      <div class="sell-close-box" id="sellCloseBox">
+        <div class="sell-close-hd">
+          <span>💰 卖出平仓并记入实盘统计</span>
+          <span style="font-size:11px;color:#b45309;">扣0.20%双边费</span>
+        </div>
+        <label class="fld-lbl">卖出成交价（元，默认预填最新现价）</label>
+        <input id="holdSellPriceInput" type="number" step="0.001" placeholder="输入实际卖出价，如 10.35" oninput="updateSellPnlPreview()">
+        <label class="fld-lbl">卖出备注（可选，如：卖6卖半 / 卖8锁利 / 止损）</label>
+        <input id="holdSellNoteInput" type="text" placeholder="例如：方案B卖8锁利 / -3.5%止损">
+        <div class="sell-pnl-prev" id="sellPnlPreview">填入买入价与卖出价后自动试算实盘盈亏</div>
+        <div class="modal-actions" style="margin-top:6px;justify-content:space-between;">
+          <button type="button" class="btn btn-gray" style="font-size:11.5px;color:#b91c1c;" onclick="clearHoldingCost()">仅清除误录(不计统计)</button>
+          <button type="button" class="btn btn-amber" id="btnDoSellClose" onclick="recordSellAndClose()">✅ 确认卖出并记入统计</button>
+        </div>
       </div>
     </div>
   </div>
@@ -753,7 +755,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <label class="chk-row"><input type="checkbox" id="chkEngPrep" checked> <b>🔭 蓄势预备池</b>（20日箱体压紧+均线粘合+多灯/VCP苗头 · 破箱底自动淘汰）</label>
       <div class="eng-group-hd">四、旧池清理选项</div>
       <label class="chk-row" style="border-bottom:none;color:#b45309;font-weight:600;">
-        <input type="checkbox" id="chkClearOldAuto" checked> 选股前清空旧自动选股（永久保留手动自选、持仓与昨日一梯队T+1待低吸股）
+        <input type="checkbox" id="chkClearOldAuto"> 选股前清空旧自动选股（默认不勾选·绝不自动删票，勾选后才会清空旧自动票）
       </label>
       <div class="modal-actions">
         <button class="btn btn-gray" onclick="closeModal('screenModal')">取消</button>
@@ -797,10 +799,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       </div>
     </div>
   </div>
-  <!-- 隐身管理员专享：访客与源码安全雷达弹窗 -->
-  <div class="prof-modal-bg" id="visitorModal" onclick="if(event.target===this) closeVisitorModal()">
-    <div class="vr-sheet" id="visitorSheet" onclick="event.stopPropagation()"></div>
-  </div>
   <!-- 绑定钥匙弹窗 -->
   <div class="modal-bg" id="patModal">
     <div class="modal">
@@ -831,6 +829,7 @@ const IND_CACHE_KEY = "DWL_IND_MAP_V1";
 const ANN_CACHE_KEY = "DWL_ANN_MINE_V2";
 const PROF_CACHE_KEY = "DWL_PROFILE_CACHE_V1";
 const HOLD_CACHE_KEY = "DWL_HOLDINGS_V2";
+const LEDGER_CACHE_KEY = "DWL_TRADE_LEDGER_V1";
 const OLD_HOLD_KEY = "DWL_HOLDINGS_V1";
 const RETURN_MODAL_KEY = "DWL_RETURN_MODAL_V1";
 try {
@@ -1142,10 +1141,7 @@ function closeModal(id) {
   }
 }
 function updateBindBtn() {
-  const hasPat = Boolean(getPat());
-  document.getElementById("btnBind").textContent = hasPat ? "🔑 遥控已绑定" : "⚙️ 绑定遥控器";
-  const vrBtn = document.getElementById("btnVisitorRadar");
-  if (vrBtn) vrBtn.style.display = hasPat ? "inline-flex" : "none";
+  document.getElementById("btnBind").textContent = getPat() ? "🔑 遥控已绑定" : "⚙️ 绑定遥控器";
 }
 function openPatModal() {
   document.getElementById("patInput").value = getPat();
@@ -2470,23 +2466,9 @@ function recomputeAndSortAll() {
   }
   if (!USER_CHOSE_TAB) VIEW_TAB = rows.some(isRowFocus) ? "focus" : "elite";
 }
-// 老王终审后自动静默彻底删除淘汰的自动选股（手动自选与持仓永久豁免）
+// 已按用户要求彻底关闭自动删除：验资未通过/风控拦截的股票保留在「⚠️ 淘汰待删」与「全部」池中，全部由用户手动删除！
 async function autoPruneKickedAutoRows() {
-  const rows = STATE.rows || [];
-  const protCode = String(OPEN_CHART_CODE || PROTECT_MODAL_CODE || "").trim();
-  const kicked = rows.filter(r => String(r.code).trim() !== protCode && r.source !== "manual" && !isRowSmart(r) && !isRowHold(r) && (isRowKick(r) || r.pool_type === "DIAG"));
-  if (!kicked.length) return 0;
-  const delSet = new Set(kicked.map(r => String(r.code).trim()));
-  STATE.rows = rows.filter(r => !delSet.has(String(r.code).trim()));
-  const cache = getLwCache();
-  delSet.forEach(c => { delete cache[c]; SELECTED_CODES.delete(c); });
-  saveLwCache(cache);
-  if (getPat() && REPO) {
-    try {
-      await ghUpdateJsonWithRetry("stock_pool.json", pool => (Array.isArray(pool) ? pool.filter(x => !delSet.has(String(x.code).trim())) : []), `V14自动静默清理淘汰票 ${delSet.size} 只`, []);
-    } catch (e) { console.log("自动清理stock_pool.json跳过:", e.message); }
-  }
-  return delSet.size;
+  return 0;
 }
 function mergeCachedLaowangIntoState() {
   const cache = getLwCache(), holdCache = getHoldCache(), indCache = getIndCache(), annCache = getAnnCache(), rows = STATE.rows || [];
@@ -2528,42 +2510,103 @@ function mergeCachedLaowangIntoState() {
   STATE.lw_status = hasLwCnt > 0 ? `老王 ${hasLwCnt}/${rows.length}` : "待抓老王";
   recomputeAndSortAll();
 }
+function getLedgerCache() {
+  try { const arr = JSON.parse(localStorage.getItem(LEDGER_CACHE_KEY) || "[]"); return Array.isArray(arr) ? arr : []; } catch (_) { return []; }
+}
+function saveLedgerCache(arr) { try { localStorage.setItem(LEDGER_CACHE_KEY, JSON.stringify(arr || [])); } catch (_) {} }
+
+function updateSellPnlPreview() {
+  const el = document.getElementById("sellPnlPreview");
+  if (!el) return;
+  const buyP = parseFloat(document.getElementById("holdCostInput").value);
+  const sellP = parseFloat(document.getElementById("holdSellPriceInput").value);
+  if (!(buyP > 0) || !(sellP > 0)) {
+    el.innerHTML = "填入买入价与卖出价后自动试算实盘盈亏（扣 0.20% 费用）";
+    return;
+  }
+  const gross = (sellP - buyP) / buyP * 100.0;
+  const net = gross - 0.20;
+  const cls = net >= 0 ? "up" : "down";
+  el.innerHTML = `试算结果：毛盈亏 <b>${gross >= 0 ? "+" : ""}${gross.toFixed(2)}%</b> ｜ 扣费实盘净盈亏 <b class="${cls}">${net >= 0 ? "+" : ""}${net.toFixed(2)}%</b>`;
+}
+
 function openHoldModal(code) {
   const cStr = String(code).trim();
   const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
   if (!s) return;
   EDIT_HOLD_CODE = cStr;
-  document.getElementById("holdModalTitle").textContent = `💼 持仓守护(卖法8)：${s.name}(${cStr})`;
+  document.getElementById("holdModalTitle").textContent = `💼 持仓 / 卖出记账：${s.name}(${cStr})`;
   document.getElementById("holdCostInput").value = s.hold_cost > 0 ? s.hold_cost : "";
   document.getElementById("holdDdInput").value = s.hold_dd_pct > 0 ? s.hold_dd_pct : 3.5;
   document.getElementById("holdPeakInput").value = s.hold_peak > 0 ? s.hold_peak : "";
+  const sellInp = document.getElementById("holdSellPriceInput");
+  const noteInp = document.getElementById("holdSellNoteInput");
+  if (sellInp) sellInp.value = Number(s.price || 0) > 0 ? Number(s.price).toFixed(2) : "";
+  if (noteInp) noteInp.value = "";
+  updateSellPnlPreview();
   openModal("holdModal");
 }
-async function syncHoldingToPool(code, costVal, peakVal, ddVal, holdDate) {
+
+async function syncHoldingToPool(code, name, costVal, peakVal, ddVal, holdDate) {
   if (!getPat() || !REPO) return { ok: false, err: "未绑定遥控钥匙" };
   try {
+    // 1) 写入独立持仓保险箱 holdings.json（升级代码/选股/验资绝不覆盖！）
+    await ghUpdateJsonWithRetry("holdings.json", obj => {
+      const mp = (obj && typeof obj === "object" && !Array.isArray(obj)) ? Object.assign({}, obj) : {};
+      if (costVal > 0) {
+        const prev = mp[code] || {};
+        mp[code] = {
+          code,
+          name: name || prev.name || code,
+          hold_cost: costVal,
+          hold_peak: peakVal,
+          hold_dd_pct: ddVal,
+          hold_date: prev.hold_date || holdDate,
+          updated_at: getBjPartsNow().fullStr,
+        };
+      } else {
+        delete mp[code];
+      }
+      return mp;
+    }, costVal > 0 ? `持仓保险箱记录 ${code}` : `持仓保险箱移出 ${code}`, {});
+
+    // 2) 同步 upsert 到 stock_pool.json（若不在池中自动补录，彻底杜绝更新扑空！）
     await ghUpdateJsonWithRetry("stock_pool.json", pool => {
       const list = Array.isArray(pool) ? pool : [];
+      let found = false;
       list.forEach(x => {
         if (String(x.code).trim() === code) {
-          if (costVal > 0) { x.hold_cost = costVal; x.hold_peak = peakVal; x.hold_dd_pct = ddVal; x.hold_date = x.hold_date || holdDate; if (x.source !== "smart" && x.group !== "一键智选") x.source = "manual"; }
-          else { delete x.hold_cost; delete x.hold_peak; delete x.hold_dd_pct; delete x.hold_date; }
+          found = true;
+          if (costVal > 0) {
+            x.hold_cost = costVal; x.hold_peak = peakVal; x.hold_dd_pct = ddVal; x.hold_date = x.hold_date || holdDate;
+            if (x.source !== "smart" && x.group !== "一键智选") x.source = "manual";
+          } else {
+            delete x.hold_cost; delete x.hold_peak; delete x.hold_dd_pct; delete x.hold_date;
+          }
         }
       });
+      if (!found && costVal > 0) {
+        list.unshift({
+          code, name: name || code, group: "手动自选", source: "manual", added_date: holdDate,
+          hold_cost: costVal, hold_peak: peakVal, hold_dd_pct: ddVal, hold_date: holdDate,
+        });
+      }
       return list;
     }, costVal > 0 ? `设置V14持仓守护 ${code}` : `清除持仓 ${code}`, []);
     return { ok: true };
   } catch (e) { return { ok: false, err: explainGhError(e) }; }
 }
+
 async function saveHoldingCost() {
   if (!EDIT_HOLD_CODE) return closeModal("holdModal");
   const costVal = parseFloat(document.getElementById("holdCostInput").value);
-  if (isNaN(costVal) || costVal <= 0) return alert("请输入大于 0 的有效成本价");
+  if (isNaN(costVal) || costVal <= 0) return alert("请输入大于 0 的有效买入成本价");
   let ddVal = parseFloat(document.getElementById("holdDdInput").value);
   if (isNaN(ddVal) || ddVal < 1.0 || ddVal > 15.0) ddVal = 3.5;
   ddVal = Math.round(ddVal * 10) / 10;
   const code = EDIT_HOLD_CODE;
   const r = (STATE.rows || []).find(x => String(x.code).trim() === code);
+  const name = r ? r.name : code;
   const curPx = r ? Number(r.price || 0) : 0;
   const rawPeak = parseFloat(document.getElementById("holdPeakInput").value);
   const peakVal = Math.round(Math.max(costVal, curPx > 0 ? curPx : 0, (!isNaN(rawPeak) && rawPeak > 0) ? rawPeak : 0) * 1000) / 1000;
@@ -2575,27 +2618,96 @@ async function saveHoldingCost() {
   closeModal("holdModal");
   recomputeAndSortAll(); renderTable();
   if (OPEN_CHART_CODE === code) updateOpenModalLiveDom();
-  showStatus(`⏳ 已记录 ${code} 持仓成本 ${costVal.toFixed(2)}，正在同步云端开启 V14 卖法8 钉钉守护...`, false);
-  const res = await syncHoldingToPool(code, costVal, peakVal, ddVal, todayStr);
+  showGlobalRefresh(`⏳ 正在将 ${name}(${code}) 持仓成本 ${costVal.toFixed(2)} 写入独立保险箱 holdings.json...`, "busy", 0, false);
+  const res = await syncHoldingToPool(code, name, costVal, peakVal, ddVal, todayStr);
   const dOk = await persistStateToGitHub();
-  if (res.ok && dOk) showStatus(`✅ ${code} 持仓已同步云端（成本 ${costVal.toFixed(2)}），后台将按 V14 卖法8 自动钉钉守护！`, false);
-  else showStatus(`⚠️ ${code} 持仓已存本机，云端同步失败（${esc(res.err || "未绑定遥控器")}），请绑钥匙重存！`, "warn");
+  if (res.ok && dOk) showGlobalRefresh(`✅ ${name}(${code}) 已写入独立持仓保险箱（成本 ${costVal.toFixed(2)}），升级代码永不丢失！`, "done", 5000, false);
+  else showGlobalRefresh(`⚠️ ${code} 持仓已存本机，云端同步失败（${esc(res.err || "未绑定遥控器")}），请绑钥匙重存！`, "err", 6000, false);
 }
-async function clearHoldingCost() {
+
+async function recordSellAndClose() {
   if (!EDIT_HOLD_CODE) return closeModal("holdModal");
   const code = EDIT_HOLD_CODE;
+  const r = (STATE.rows || []).find(x => String(x.code).trim() === code);
+  const buyVal = parseFloat(document.getElementById("holdCostInput").value) || (r ? Number(r.hold_cost || 0) : 0);
+  const sellVal = parseFloat(document.getElementById("holdSellPriceInput").value);
+  const noteVal = String(document.getElementById("holdSellNoteInput").value || "").trim();
+  if (!(buyVal > 0)) return alert("请先填写有效的买入成本价（用于计算实盘盈亏）");
+  if (!(sellVal > 0)) return alert("请填写有效的卖出成交价");
+
+  const name = r ? r.name : code;
+  const sellDate = getEffectiveTradeDate() || getBjPartsNow().dateStr;
+  const buyDate = (r && r.hold_date) || sellDate;
+  const grossPct = Math.round(((sellVal - buyVal) / buyVal * 100.0) * 100) / 100;
+  const netPct = Math.round((grossPct - 0.20) * 100) / 100;
+  let holdDays = 1;
+  try {
+    const d0 = Date.parse(buyDate), d1 = Date.parse(sellDate);
+    if (!isNaN(d0) && !isNaN(d1) && d1 >= d0) holdDays = Math.max(0, Math.round((d1 - d0) / 86400000));
+  } catch (_) {}
+
+  const tradeRec = {
+    id: `TRD_${Date.now()}_${code}`,
+    code, name,
+    buy_date: buyDate, buy_price: Math.round(buyVal * 1000) / 1000,
+    sell_date: sellDate, sell_price: Math.round(sellVal * 1000) / 1000,
+    gross_pct: grossPct, net_pct: netPct, hold_days: holdDays,
+    pool_type: r ? normalizePoolTypeJs(r.pool_type) : "DIAG",
+    score: r ? Number(r.rank_score ?? r.focus_score ?? 0) : 0,
+    note: noteVal || (netPct >= 0 ? "实盘止盈平仓" : "实盘止损平仓"),
+    closed_at: getBjPartsNow().fullStr,
+  };
+
+  // 本机先记录交割单 + 清除当前持仓
+  const ledger = getLedgerCache();
+  ledger.unshift(tradeRec);
+  saveLedgerCache(ledger);
   const cache = getHoldCache();
   cache[code] = { cleared: true };
   saveHoldCache(cache);
-  const r = (STATE.rows || []).find(x => String(x.code).trim() === code);
   if (r) { r.hold_cost = null; r.hold_peak = null; r.hold_dd_pct = null; r.hold_date = null; }
   closeModal("holdModal");
   recomputeAndSortAll(); renderTable();
   if (OPEN_CHART_CODE === code) updateOpenModalLiveDom();
-  showStatus(`⏳ 已清除 ${code} 持仓标记，正在同步云端停止钉钉监控...`, false);
-  const res = await syncHoldingToPool(code, 0, 0, 0, "");
+
+  showGlobalRefresh(`⏳ 正在写入实盘交割单（${name} 买${buyVal.toFixed(2)}→卖${sellVal.toFixed(2)} · 净${netPct >= 0 ? "+" : ""}${netPct.toFixed(2)}%）...`, "busy", 0, false);
+  let ledgerOk = false;
+  if (getPat() && REPO) {
+    try {
+      await ghUpdateJsonWithRetry("trade_ledger.json", arr => {
+        const list = Array.isArray(arr) ? arr : [];
+        list.unshift(tradeRec);
+        return list;
+      }, `实盘平仓记账 ${name}(${code}) ${netPct >= 0 ? "+" : ""}${netPct.toFixed(2)}%`, []);
+      ledgerOk = true;
+    } catch (e) { console.log("写入trade_ledger.json失败:", e.message); }
+  }
+  const res = await syncHoldingToPool(code, name, 0, 0, 0, "");
   const dOk = await persistStateToGitHub();
-  if (res.ok && dOk) { const c2 = getHoldCache(); delete c2[code]; saveHoldCache(c2); showStatus(`✅ 已彻底清除 ${code} 持仓并同步云端。`, false); }
+  if (ledgerOk && res.ok && dOk) {
+    const c2 = getHoldCache(); delete c2[code]; saveHoldCache(c2);
+    showGlobalRefresh(`✅ 实盘已平仓记账：<b>${name}</b> 买${buyVal.toFixed(2)}→卖${sellVal.toFixed(2)}（扣费净盈亏 <b>${netPct >= 0 ? "+" : ""}${netPct.toFixed(2)}%</b>），已同步前向追踪池统计！`, "done", 7500, false);
+  } else {
+    showGlobalRefresh(`⚠️ 已存本机交割单（净${netPct >= 0 ? "+" : ""}${netPct.toFixed(2)}%），云端同步部分失败，请检查遥控钥匙！`, "err", 6500, false);
+  }
+}
+
+async function clearHoldingCost() {
+  if (!EDIT_HOLD_CODE) return closeModal("holdModal");
+  const code = EDIT_HOLD_CODE;
+  const r = (STATE.rows || []).find(x => String(x.code).trim() === code);
+  const name = r ? r.name : code;
+  const cache = getHoldCache();
+  cache[code] = { cleared: true };
+  saveHoldCache(cache);
+  if (r) { r.hold_cost = null; r.hold_peak = null; r.hold_dd_pct = null; r.hold_date = null; }
+  closeModal("holdModal");
+  recomputeAndSortAll(); renderTable();
+  if (OPEN_CHART_CODE === code) updateOpenModalLiveDom();
+  showStatus(`⏳ 已清除 ${code} 持仓标记（不计入实盘统计），正在同步云端...`, false);
+  const res = await syncHoldingToPool(code, name, 0, 0, 0, "");
+  const dOk = await persistStateToGitHub();
+  if (res.ok && dOk) { const c2 = getHoldCache(); delete c2[code]; saveHoldCache(c2); showStatus(`✅ 已清除 ${code} 持仓误录并同步云端。`, false); }
   else showStatus(`⚠️ 已在本机清除，但云端同步失败（${esc(res.err || "网络超时")}）。`, "warn");
 }
 function isRowSmart(r) {
@@ -2607,7 +2719,7 @@ function isRowManualOnly(r) {
 function updateFilterHighlights() {
   const cardMap = { buy: "cardBuy", wait: "cardWait", kick: "cardKick", all: "cardAll" };
   Object.entries(cardMap).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("active", VIEW_TAB === k); });
-  const tabMap = { focus: "tabFocus", hold: "tabHold", elite: "tabElite", dragon: "tabDragon", prep: "tabPrep", smart: "tabSmart", manual: "tabManual", all: "tabAll" };
+  const tabMap = { focus: "tabFocus", hold: "tabHold", elite: "tabElite", dragon: "tabDragon", prep: "tabPrep", smart: "tabSmart", manual: "tabManual", kick: "tabKick", all: "tabAll" };
   Object.entries(tabMap).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("active", VIEW_TAB === k); });
 }
 function setViewTab(tab) { USER_CHOSE_TAB = true; VIEW_TAB = tab; updateFilterHighlights(); renderTable(); }
@@ -2877,7 +2989,8 @@ async function importLaowangText(raw, isAuto, extraHubMsg="") {
     renderTable();
     const cloudSaved = await persistStateToGitHub();
     const tip = cloudSaved ? "并已同步云端与本机" : "并已保存在本机";
-    const pruneTxt = prunedCnt > 0 ? ` 已自动静默删除 ${prunedCnt} 只淘汰票！` : "";
+    const kickNowCnt = curRows.filter(isRowKick).length;
+    const pruneTxt = kickNowCnt > 0 ? `（另有 ${kickNowCnt} 只未通过终审已归入「⚠️ 淘汰待删」，绝不自动删，可随时手动清理）` : "";
     if (anyStale) showStatus(`⚠️ 已保存 ${matched} 只老王数据（${nowFull.slice(11, 16)}）${extraHubMsg}${tip}，但四图仍为 ${STATE.tech_date} 旧数据，请点顶部「☁️ 四图 · 点我重算」！`, "warn");
     else showStatus(`✅ ${isAuto ? "老王终筛完成！" : "导入并终筛完成！"}更新 ${matched} 只（${nowFull.slice(11, 16)}）${extraHubMsg} → V14双梯队达标共 ${buyCnt} 只${tip}。${pruneTxt}`, false);
   }
@@ -4395,6 +4508,7 @@ function renderTable() {
   setCnt("tCntPrep", prepCnt);
   setCnt("tCntSmart", smartCnt);
   setCnt("tCntManual", manualCnt);
+  setCnt("tCntKick", kickCnt);
   setCnt("tCntAll", allRows.length);
   const phaseLabelMap = { CALL_AUCTION: "9:25集合竞价", EARLY_BAN: "早盘防追高", INTRADAY: "盘中盯-1.5%绿区", TAIL_CONFIRM: "尾盘确认", AFTER_HOURS: "盘后复盘定格" };
   const shSt = getLiveShBull20();
@@ -4411,7 +4525,7 @@ function parseQtIndexPct(sym) {
   return (price > 0 && prev > 0) ? { close: price, pct: (price - prev) / prev * 100 } : null;
 }
 function isAnyInputModalOpen() {
-  return ["addModal", "holdModal", "importModal", "patModal", "screenModal", "deleteModal", "visitorModal"].some(id => {
+  return ["addModal", "holdModal", "importModal", "patModal", "screenModal", "deleteModal"].some(id => {
     const el = document.getElementById(id);
     return Boolean(el && el.classList.contains("show"));
   });
@@ -5240,209 +5354,6 @@ async function submitOcrFastAdd() {
     if (btn) { btn.disabled = false; btn.textContent = "⚡ 秒入一键智选并打开"; }
   }
 }
-
-// ==================== 隐身访客雷达（零注册 Vercount 网页计数 + GitHub 官方仓库流量） ====================
-const VR_PEEK_KEY = "DWL_VR_SELF_PEEKS_V1";
-function getVisitorTrackUrl() {
-  return (location.origin || "https://zgdlg123-hub.github.io") + (location.pathname || "/D-WatchList/");
-}
-function getSelfPeekCount() {
-  try { return Math.max(0, parseInt(localStorage.getItem(VR_PEEK_KEY) || "0", 10) || 0); } catch (_) { return 0; }
-}
-function bumpSelfPeekCount() {
-  const next = getSelfPeekCount() + 1;
-  try { localStorage.setItem(VR_PEEK_KEY, String(next)); } catch (_) {}
-  return next;
-}
-function resetSelfPeekCount() {
-  try { localStorage.setItem(VR_PEEK_KEY, "1"); } catch (_) {}
-  openVisitorModal(true);
-}
-async function postVercountLog(timeoutMs=4500) {
-  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, timeoutMs) : null;
-  try {
-    const resp = await fetch("https://events.vercount.one/api/v2/log", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: getVisitorTrackUrl() }),
-      signal: ctrl ? ctrl.signal : undefined,
-    });
-    if (!resp.ok) return null;
-    const raw = await resp.json().catch(() => null);
-    if (!raw || typeof raw !== "object") return null;
-    const d = (raw.data && typeof raw.data === "object") ? raw.data : raw;
-    const uv = Number(d.site_uv ?? d.siteUv ?? NaN);
-    const pv = Number(d.site_pv ?? d.sitePv ?? NaN);
-    const pagePv = Number(d.page_pv ?? d.pagePv ?? NaN);
-    if (isNaN(uv) && isNaN(pv)) return null;
-    return { site_uv: isNaN(uv) ? 0 : uv, site_pv: isNaN(pv) ? 0 : pv, page_pv: isNaN(pagePv) ? 0 : pagePv };
-  } catch (_) {
-    return null;
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
-// 陌生人（未绑定遥控钥匙）打开页面时静默上报；你本人手机日常看盘 100% 跳过不上报！
-function reportGuestVisitSilently() {
-  if (getPat()) return;
-  if (location.protocol === "file:") return;
-  postVercountLog(4000).catch(() => {});
-}
-function closeVisitorModal() {
-  const el = document.getElementById("visitorModal");
-  if (el) el.classList.remove("show");
-  if (!isAnyInputModalOpen()) {
-    INPUT_LOCK = false;
-    document.body.style.overflow = "";
-    if (PENDING_TABLE_RENDER) { PENDING_TABLE_RENDER = false; renderTable(); updateOpenModalLiveDom(); }
-  }
-}
-async function openVisitorModal(skipPeekBump=false) {
-  if (!requirePat()) return;
-  const modal = document.getElementById("visitorModal");
-  const sheet = document.getElementById("visitorSheet");
-  if (!modal || !sheet) return;
-  INPUT_LOCK = true;
-  document.body.style.overflow = "hidden";
-  modal.classList.add("show");
-  sheet.innerHTML = `
-    <div class="prof-sh-hd">
-      <div class="prof-sh-title">👁️ 访客与源码安全雷达（仅你本人可见）</div>
-      <button class="prof-sh-close" onclick="closeVisitorModal()">关闭 ✕</button>
-    </div>
-    <div style="padding:28px 10px;text-align:center;color:#94a3b8;font-size:13px;">⏳ 正在同时拉取网页访客计数与 GitHub 仓库近 14 天流量...</div>
-  `;
-  const selfPeeks = skipPeekBump ? Math.max(1, getSelfPeekCount()) : bumpSelfPeekCount();
-  const safeGh = async (p) => { try { return await ghReq(p); } catch (e) { return { _err: explainGhError(e) }; } };
-  const [vcData, repoInfo, viewsInfo, clonesInfo, refInfo] = await Promise.all([
-    postVercountLog(5500),
-    safeGh(""),
-    safeGh("traffic/views"),
-    safeGh("traffic/clones"),
-    safeGh("traffic/popular/referrers"),
-  ]);
-
-  // 1) 网页外人访问模块（Vercount）
-  let webBlockHtml = "";
-  if (vcData) {
-    const estGuestUv = Math.max(0, vcData.site_uv - 1);
-    const estGuestPv = Math.max(0, vcData.site_pv - selfPeeks);
-    const uvCls = estGuestUv > 0 ? "warn" : "ok";
-    const uvBadge = estGuestUv > 0 ? `<span class="vr-pill warn">发现 ${estGuestUv} 名外部访客</span>` : `<span class="vr-pill ok">暂未发现外人访问</span>`;
-    webBlockHtml = `
-      <div class="vr-sec">
-        <div class="vr-sec-hd">
-          <span>🌐 网页端外人访问统计（零注册实时计数）</span>
-          ${uvBadge}
-        </div>
-        <div class="vr-grid2">
-          <div class="vr-kpi ${uvCls}">
-            <div class="k">疑似外人独立访客 (UV)</div>
-            <div class="v">${estGuestUv} <span style="font-size:12px;font-weight:700;color:#94a3b8;">人</span></div>
-            <div class="s">原始总计 ${vcData.site_uv} 人（已扣本机 1 台）</div>
-          </div>
-          <div class="vr-kpi ${estGuestPv > 0 ? 'warn' : 'ok'}">
-            <div class="k">疑似外人打开次数 (PV)</div>
-            <div class="v">${estGuestPv} <span style="font-size:12px;font-weight:700;color:#94a3b8;">次</span></div>
-            <div class="s">原始总计 ${vcData.site_pv} 次（已扣本机查账 ${selfPeeks} 次）</div>
-          </div>
-        </div>
-        <div class="vr-note">
-          ✅ <b>自排除已生效：</b>你平时用绑定了钥匙的手机天天刷盘，<b>完全不会触发上报</b>；仅每次点开本雷达查账时接口会记 1 次查询（系统已自动帮您扣除）。
-          <a href="javascript:void(0)" onclick="resetSelfPeekCount()" style="color:#38bdf8;text-decoration:underline;margin-left:6px;">重置本机抵扣</a>
-        </div>
-      </div>
-    `;
-  } else {
-    webBlockHtml = `
-      <div class="vr-sec">
-        <div class="vr-sec-hd"><span>🌐 网页端外人访问统计（零注册实时计数）</span><span class="vr-pill warn">连接超时</span></div>
-        <div class="vr-note">免费计数节点（events.vercount.one）暂时响应超时，不影响你正常看盘，可稍后点下方「🔄 刷新数据」重试。</div>
-      </div>
-    `;
-  }
-
-  // 2) GitHub 仓库源码流量模块（官方 API）
-  const isPrivate = Boolean(repoInfo && repoInfo.private);
-  const stars = repoInfo && !repoInfo._err ? Number(repoInfo.stargazers_count || 0) : "-";
-  const forks = repoInfo && !repoInfo._err ? Number(repoInfo.forks_count || 0) : "-";
-  const vCount = viewsInfo && !viewsInfo._err ? Number(viewsInfo.count || 0) : null;
-  const vUniq = viewsInfo && !viewsInfo._err ? Number(viewsInfo.uniques || 0) : null;
-  const cCount = clonesInfo && !clonesInfo._err ? Number(clonesInfo.count || 0) : null;
-  const cUniq = clonesInfo && !clonesInfo._err ? Number(clonesInfo.uniques || 0) : null;
-  const dailyViews = (viewsInfo && Array.isArray(viewsInfo.views)) ? viewsInfo.views.slice().reverse().slice(0, 10) : [];
-  const refs = Array.isArray(refInfo) ? refInfo : [];
-
-  const dailyHtml = dailyViews.length
-    ? `<table class="vr-tbl"><thead><tr><th>日期</th><th>浏览次数</th><th>独立人数</th><th>状态判定</th></tr></thead><tbody>${dailyViews.map(d => {
-        const dt = String(d.timestamp || "").slice(0, 10);
-        const u = Number(d.uniques || 0), c = Number(d.count || 0);
-        const st = u > 1 ? `<span class="vr-pill warn">疑似有外人(${u}人)</span>` : `<span class="vr-pill ok">仅限本人</span>`;
-        return `<tr><td>${esc(dt)}</td><td>${c}</td><td><b>${u}</b></td><td>${st}</td></tr>`;
-      }).join("")}</tbody></table>`
-    : `<div class="vr-note">${viewsInfo && viewsInfo._err ? "⚠️ 拉取失败：" + esc(viewsInfo._err) : "✅ 近 14 天暂无其他人浏览仓库源码记录。"}</div>`;
-
-  const refHtml = refs.length
-    ? `<div class="vr-ref-row"><span style="font-size:11px;color:#94a3b8;font-weight:700;">来路网站：</span>${refs.slice(0, 6).map(x => `<span class="vr-ref-tag">${esc(x.referrer)} (${x.uniques}人/${x.count}次)</span>`).join("")}</div>`
-    : "";
-
-  const repoSecHtml = `
-    <div class="vr-sec">
-      <div class="vr-sec-hd">
-        <span>🛡️ GitHub 仓库源码访客（近 14 天官方数据）</span>
-        <span class="vr-pill ${vUniq > 1 || Number(forks) > 0 ? 'warn' : 'ok'}">${vUniq > 1 ? '有外部翻看源码' : '源码访问正常'}</span>
-      </div>
-      <div class="vr-grid2">
-        <div class="vr-kpi ${vUniq > 1 ? 'warn' : 'ok'}">
-          <div class="k">14天看源码（人 / 次）</div>
-          <div class="v">${vUniq !== null ? `${vUniq} 人 / ${vCount} 次` : "无权限"}</div>
-          <div class="s">独立人数 &gt; 1 说明有外人点进过仓库</div>
-        </div>
-        <div class="vr-kpi">
-          <div class="k">14天克隆拉取（人 / 次）</div>
-          <div class="v">${cUniq !== null ? `${cUniq} 人 / ${cCount} 次` : "无权限"}</div>
-          <div class="s">含云端 Actions 自身拉取，重点看人数</div>
-        </div>
-        <div class="vr-kpi ${Number(forks) > 0 ? 'danger' : 'ok'}">
-          <div class="k">收藏(Star) / 复刻抄走(Fork)</div>
-          <div class="v">⭐ ${stars} / 🍴 ${forks}</div>
-          <div class="s">${Number(forks) > 0 ? "⚠️ 有人复刻了你的公开仓库！" : "✅ 无人复刻抄走你的代码"}</div>
-        </div>
-        <div class="vr-kpi ok">
-          <div class="k">仓库权限 &amp; 算力额度</div>
-          <div class="v" style="font-size:15px;">${isPrivate ? "🔒 私有库" : "🌍 公开库"}</div>
-          <div class="s">${isPrivate ? "免费额度 2000 分钟/月" : "标准运行器永久免费无限算力"}</div>
-        </div>
-      </div>
-      ${refHtml}
-      ${dailyHtml}
-    </div>
-  `;
-
-  const billingUrl = "https://github.com/settings/billing";
-  const trafficUrl = REPO ? `https://github.com/${REPO}/graphs/traffic` : "https://github.com";
-  sheet.innerHTML = `
-    <div class="prof-sh-hd">
-      <div>
-        <div class="prof-sh-title">👁️ 访客与源码安全雷达</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">仅绑了遥控钥匙的本机可见 · 陌生人完全看不到此入口</div>
-      </div>
-      <button class="prof-sh-close" onclick="closeVisitorModal()">关闭 ✕</button>
-    </div>
-    ${webBlockHtml}
-    ${repoSecHtml}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
-      <div class="intel-bar" style="margin-top:0;">
-        <button class="intel-btn" style="background:#1d4ed8;border-color:#3b82f6;color:#fff;" onclick="openVisitorModal(false)">🔄 刷新数据</button>
-        <a class="intel-btn" href="${billingUrl}" target="_blank" rel="noopener">⚡ 查算力余额 ↗</a>
-        <a class="intel-btn" href="${trafficUrl}" target="_blank" rel="noopener">📊 GitHub流量图 ↗</a>
-      </div>
-      <button class="prof-sh-close" onclick="closeVisitorModal()">关闭 ✕</button>
-    </div>
-  `;
-}
-
 window.addEventListener("resize", () => {
   if (isAnyInputModalOpen()) return;
   ACTIVE_CHARTS.forEach(c => { try { c.resize(); } catch (_) {} });
@@ -5465,7 +5376,6 @@ window.addEventListener("resize", () => {
   refreshLiveQuotes(false);
   startLiveLoop();
   setTimeout(() => { ensureChartsLoaded(false); fetchIndustriesForPool(); fetchAnnouncementsForPool(); }, 350);
-  setTimeout(() => { reportGuestVisitSilently(); }, 1200);
   await syncLatestDataFromGh();
   if (returnCode && !reopened && (STATE.rows || []).some(r => String(r.code).trim() === returnCode)) {
     saveReturnModalCode("");
@@ -5669,6 +5579,22 @@ def load_pool():
 def save_pool(pool_list):
     with open(POOL_FILE, "w", encoding="utf-8") as f:
         json.dump(pool_list, f, ensure_ascii=False, indent=2)
+
+
+def load_holdings_vault():
+    if not os.path.exists(HOLDINGS_FILE):
+        return {}
+    try:
+        with open(HOLDINGS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_holdings_vault(h_map):
+    with open(HOLDINGS_FILE, "w", encoding="utf-8") as f:
+        json.dump(h_map, f, ensure_ascii=False, indent=2)
 def load_prev_state(trade_date: str):
     """停盘全时段保留当日及之后已抓的老王明暗盘、行情中枢、行业映射与3日广度历史"""
     if not os.path.exists(DATA_OUT):
@@ -6314,6 +6240,69 @@ def main():
         v98.env_flag("USE_PREP", True),
     )
     pool = load_pool()
+    # 独立持仓保险箱三重兜底：优先读 holdings.json，同时合并 stock_pool.json 与上一次 docs/data.json 里的持仓，彻底杜绝更新代码或并发覆盖丢持仓！
+    holdings_vault = load_holdings_vault()
+    vault_dirty = False
+    if not holdings_vault and os.path.exists(DATA_OUT):
+        try:
+            with open(DATA_OUT, "r", encoding="utf-8") as _f:
+                _prev_d = json.load(_f)
+            for _r in (_prev_d.get("rows") or []):
+                _hc = v98.to_float(_r.get("hold_cost"), 0.0)
+                _c = str(_r.get("code") or "").strip()
+                if _c and _hc > 0:
+                    holdings_vault[_c] = {
+                        "code": _c, "name": str(_r.get("name") or _c),
+                        "hold_cost": round(_hc, 3),
+                        "hold_peak": round(v98.to_float(_r.get("hold_peak"), _hc), 3),
+                        "hold_dd_pct": round(v98.to_float(_r.get("hold_dd_pct"), 3.5), 1),
+                        "hold_date": str(_r.get("hold_date") or trade_date),
+                    }
+                    vault_dirty = True
+        except Exception:
+            pass
+    pool_by_c = {str(x.get("code") or "").strip(): x for x in pool if isinstance(x, dict) and x.get("code")}
+    for _c, _x in pool_by_c.items():
+        _hc = v98.to_float(_x.get("hold_cost"), 0.0)
+        if _hc > 0 and _c not in holdings_vault:
+            holdings_vault[_c] = {
+                "code": _c, "name": str(_x.get("name") or _c),
+                "hold_cost": round(_hc, 3),
+                "hold_peak": round(v98.to_float(_x.get("hold_peak"), _hc), 3),
+                "hold_dd_pct": round(v98.to_float(_x.get("hold_dd_pct"), 3.5), 1),
+                "hold_date": str(_x.get("hold_date") or trade_date),
+            }
+            vault_dirty = True
+    pool_recovered = False
+    for _c, _hv in holdings_vault.items():
+        _hc = v98.to_float(_hv.get("hold_cost"), 0.0)
+        if _hc <= 0:
+            continue
+        if _c in pool_by_c:
+            _it = pool_by_c[_c]
+            if v98.to_float(_it.get("hold_cost"), 0.0) <= 0:
+                _it["hold_cost"] = round(_hc, 3)
+                _it["hold_peak"] = round(v98.to_float(_hv.get("hold_peak"), _hc), 3)
+                _it["hold_dd_pct"] = round(v98.to_float(_hv.get("hold_dd_pct"), 3.5), 1)
+                _it["hold_date"] = str(_hv.get("hold_date") or trade_date)
+                pool_recovered = True
+        else:
+            _new_it = {
+                "code": _c, "name": str(_hv.get("name") or _c),
+                "group": "手动自选", "source": "manual",
+                "added_date": str(_hv.get("hold_date") or trade_date),
+                "hold_cost": round(_hc, 3),
+                "hold_peak": round(v98.to_float(_hv.get("hold_peak"), _hc), 3),
+                "hold_dd_pct": round(v98.to_float(_hv.get("hold_dd_pct"), 3.5), 1),
+                "hold_date": str(_hv.get("hold_date") or trade_date),
+            }
+            pool.insert(0, _new_it)
+            pool_by_c[_c] = _new_it
+            pool_recovered = True
+    if pool_recovered:
+        save_pool(pool)
+    if vault_dirty:
+        save_holdings_vault(holdings_vault)
     precomputed = {}
     do_screen = (RUN_MODE == "screen_and_watch") or (EVENT_NAME == "schedule")
     # 提速关键：单票热插拔极速模式直接跳过全量东财探活+3大宽基预加载，按需拉取仅需的1个对标指数！
@@ -6667,20 +6656,20 @@ def main():
                 "has_fatal_risk": False, "bad_red_tags": [], "bad_yellow_tags": [], "blocked_reason": "K线不足60日或非主板",
                 "lw_mingpan": lw_mp, "lw_anpan": lw_ap, "lw_total": (round(float(mp_w or 0.0) + float(ap_w or 0.0), 2) if (mp_w is not None or ap_w is not None) else None), "lw_ts": lw_ts, "signal": fb_sig, "signal_tip": fb_tip, "lw_keep": is_manual,
             })
-    # 零噪音：云端判定淘汰的自动选股直接静默清理（手动/持仓/T+1守护永久豁免）
-    kept_rows = []
-    pruned_codes = set()
-    for r in rows:
-        if r.get("source") not in ("manual", "smart") and r.get("group") != "一键智选" and not r.get("hold_cost") and ("❌" in str(r.get("signal") or "")):
-            pruned_codes.add(r["code"])
-            continue
-        kept_rows.append(r)
-    if pruned_codes:
-        pool = [x for x in pool if str(x.get("code", "")).strip() not in pruned_codes]
-        pool_dirty = True
-    rows = kept_rows
+    # 已按用户要求彻底关闭自动删除：所有选出股票均保留在池内（未通过终审者归入「⚠️ 淘汰待删」由用户手动删除）
     if pool_dirty:
         save_pool(pool)
+    # 同步刷新独立持仓保险箱 holdings.json 中的最新最高价
+    vault_sync_dirty = False
+    for r in rows:
+        c_h = str(r.get("code") or "").strip()
+        if r.get("hold_cost") and c_h in holdings_vault:
+            new_pk = v98.to_float(r.get("hold_peak"), 0.0)
+            if new_pk > v98.to_float(holdings_vault[c_h].get("hold_peak"), 0.0) + 1e-4:
+                holdings_vault[c_h]["hold_peak"] = round(new_pk, 3)
+                vault_sync_dirty = True
+    if vault_sync_dirty:
+        save_holdings_vault(holdings_vault)
     eng_bonus_map = {"LOW_QI": 12, "DI_TO_QI": 10, "KW_RES": 9, "BOX_BREAK": 6, "GAP_BREAK": 6, "DRAGON": 4, "COIL_PREP": 0}
     rows.sort(
         key=lambda r: (
