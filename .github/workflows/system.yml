@@ -1,4 +1,4 @@
-name: V15.6 四大王牌超短 · 蓄势预备池 · 赛马 · 永久前向追踪
+name: V15.7 四大王牌超短 · 卖10防针 · 赛马打假 · 永久前向追踪
 
 on:
   schedule:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       run_mode:
-        description: '运行模式（选股盯盘 / V15.6赛马回测 / 前向追踪结算）'
+        description: '运行模式（选股盯盘 / V15.7赛马打假 / 前向追踪结算）'
         required: true
         default: 'watch_only'
         type: choice
@@ -26,9 +26,9 @@ on:
         default: true
         type: boolean
       use_gap:
-        description: '一梯队2：⚡ 低位突破型跳空缺口（王牌）'
+        description: '一梯队2：⚡ 低位突破型跳空缺口（2年打假0组双正·已证伪默认关闭）'
         required: false
-        default: true
+        default: false
         type: boolean
       use_dragon:
         description: '二梯队1：🚀 低位龙头强板（须老王终审）'
@@ -56,13 +56,13 @@ on:
         default: true
         type: boolean
       clear_old_auto:
-        description: '选股前清空旧自动选股（保留手动自选、持仓与T+1待低吸主力）'
+        description: '选股前清空旧自动选股（默认关闭·由你手动删除）'
         required: false
-        default: true
+        default: false
         type: boolean
 
 concurrency:
-  group: v156-main-system
+  group: v157-main-system
   cancel-in-progress: false
 
 permissions:
@@ -160,7 +160,7 @@ jobs:
           print(f"✅ OCR 极速识股清单已生成：{len(codes)} 只 -> {codes}", flush=True)
           PY
 
-      - name: 运行 V15.6 王牌超短实战盯盘看板（含单票极速诊断、T+1守护与蓄势预备池）
+      - name: 运行 V15.7 王牌超短实战盯盘看板（含单票极速诊断、T+1守护与蓄势预备池）
         if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
         env:
           RUN_MODE: ${{ github.event.inputs.run_mode || 'watch_only' }}
@@ -176,12 +176,12 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python watch_dashboard.py
 
-      - name: 运行 V15.6 全矩阵赛马回测
+      - name: 运行 V15.7 全矩阵滑点打假赛马回测
         if: ${{ github.event.inputs.run_mode == 'backtest_v13' }}
         run: python backtest_v11.py
 
-      - name: 运行轨道二（永久前向追踪池收录与3日结案）
-        if: ${{ github.event.inputs.run_mode == 'forward_track' || github.event.schedule == '15 7 * * 1-5' || github.event.schedule == '25 6 * * 1-5' }}
+      - name: 运行轨道二（永久前向追踪池：仅收录老王验资通过≥90分尖子股与持仓）
+        if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'backtest_v13' }}
         run: python forward_tracker.py
 
       - name: 提交更新后的股票池、前向追踪账本、单票锁清理与手机网页
@@ -195,7 +195,7 @@ jobs:
           [ -d ocr_inbox ] && git add -A ocr_inbox/ || true
           git add -A diag_req.json ocr_last_result.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "Update V15.6 dashboard, diag & forward tracker"
+            git commit -m "Update V15.7 dashboard, diag & forward tracker"
             git pull --rebase origin main || true
             git push origin main
           fi
