@@ -1,7 +1,10 @@
 import json
 import math
 import os
+import datetime
+import hashlib
 import re
+import time
 import requests
 import core_v98 as v98
 
@@ -9,6 +12,8 @@ POOL_FILE = "stock_pool.json"
 HOLDINGS_FILE = "holdings.json"
 DATA_FILE = "docs/data.json"
 STATE_FILE = "hold_alert_state.json"
+NEWS_RADAR_OUT = "docs/news_radar.json"
+ENABLE_NEWS_RADAR = v98.env_flag("ENABLE_NEWS_RADAR", True)
 DING_WEBHOOK = (os.environ.get("DING_WEBHOOK") or os.environ.get("DINGTALK_WEBHOOK") or "").strip()
 PUSHPLUS_TOKEN = os.environ.get("PUSHPLUS_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -803,6 +808,464 @@ def build_tail_tomorrow_preview(ref_map, holding_codes, trade_date, now_bj, sent
     return "\n".join(lines), "__TAIL_PREVIEW__"
 
 
+
+# ==================== V16.1 7×24 免费突发新闻雷达（黑天鹅提前避险 + 持仓利好防卖飞） ====================
+NEWS_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Referer": "https://www.cls.cn/telegraph",
+}
+
+MACRO_BLACK_SWAN_RE = re.compile(
+    r"加征关税|关税大幅上调|贸易战升级|全面制裁|列入实体清单|突发战争|导弹袭击|军事冲突升级|"
+    r"股市熔断|突发停摆|超预期加息|证监会重拳|严查违规配资|IPO大幅提速|流动性骤紧|系统性金融风险"
+)
+MACRO_CATALYST_RE = re.compile(
+    r"央行降准|央行降息|下调存款准备金|下调LPR|下调印花税|平准基金|政治局会议.*?(?:资本市场|股市|经济)|"
+    r"国常会.*?(?:重磅|刺激|消费|科技)|超长期特别国债|大基金.*?成立|重磅政策利好"
+)
+STOCK_BLACK_SWAN_RE = re.compile(
+    r"立案调查|证监会立案|被留置|采取强制措施|实控人被查|涉嫌违法违规|突发停产|全线停产|"
+    r"安全事故|发生爆炸|发生火灾|产品大规模召回|业绩暴雷|大幅预亏|首亏|商誉大幅减值|"
+    r"清仓式减持|大额减持|股东拟减持|债务违约|银行账户被冻结|退市风险|实施ST|警示函|"
+    r"反倾销调查|出口管制|出口限制|芯片禁令|断供|集采大幅降价|产能过剩预警|监管问询函|下调评级"
+)
+STOCK_CATALYST_RE = re.compile(
+    r"集体涨价|发布涨价函|产品提价|上调出厂价|现货大涨|价格创.*?新高|重大技术突破|全球首创|"
+    r"打破国外垄断|中标.*?亿元|签署.*?重大合同|重大资产重组|重磅并购|资产注入|获批上市|"
+    r"业绩大幅预增|净利润.*?(?:翻倍|预增[5-9]\d%|预增\d{3}%)|扭亏为盈|大额回购|实控人增持|"
+    r"国家财政补贴|部委.*?(?:重磅支持|行动方案|补贴)|订单暴增|产能供不应求|满产满销"
+)
+NEGATION_GUARD_RE = re.compile(
+    r"辟谣|传闻不实|消息不实|予以否认|否认.*?传闻|尚未签署|未涉及|无直接业务|不构成重大影响|纯属谣言|澄清公告"
+)
+NOISE_SKIP_RE = re.compile(
+    r"^(?:【?(?:早盘|午间|收盘)播报|龙虎榜|大宗交易|两市融资余额|沪深两市成交额突破|北向资金实时)"
+)
+
+INDUSTRY_NEWS_KW_MAP = {
+    "半导体": ["半导体", "芯片", "光刻机", "晶圆", "存储芯片", "封测", "GPU", "算力芯片", "EDA", "电子"],
+    "元件": ["PCB", "印制电路板", "覆铜板", "元件", "光模块", "CPO", "消费电子", "光学光电子", "电子元器件"],
+    "通信": ["通信设备", "通信服务", "光模块", "CPO", "算力", "5G", "6G", "卫星通信", "数据中心", "服务器"],
+    "计算机": ["软件开发", "IT服务", "计算机应用", "计算机设备", "AI", "人工智能", "大模型", "算力", "信创", "鸿蒙", "云计算"],
+    "煤炭": ["煤炭", "煤炭开采", "动力煤", "焦煤", "煤矿", "焦炭"],
+    "石油": ["油气开采", "石油石化", "原油", "油价", "石油", "天然气", "OPEC", "油气", "炼化", "燃气"],
+    "有色金属": ["工业金属", "小金属", "能源金属", "有色金属", "黄金", "金价", "铜价", "铝价", "稀土", "钨", "锑", "锂矿", "碳酸锂", "有色"],
+    "贵金属": ["贵金属", "黄金", "金价", "白银"],
+    "电池": ["电池", "能源金属", "锂电池", "固态电池", "碳酸锂", "储能", "动力电池", "六氟磷酸锂", "隔膜", "电解液"],
+    "电力": ["电力", "电网设备", "电网", "特高压", "火电", "水电", "核电", "绿电", "虚拟电厂"],
+    "化工": ["化学制品", "化学原料", "农化制品", "塑料", "化工", "化纤", "MDI", "TDI", "聚氨酯", "钛白粉", "草甘膦", "磷化工", "氟化工", "农药", "化肥", "有机硅"],
+    "医药": ["化学制药", "生物制品", "中药", "医疗器械", "医药商业", "医疗服务", "创新药", "集采", "医药", "FDA", "医保谈判", "减肥药"],
+    "军工": ["国防军工", "航天航空", "军工", "航天", "航空发动机", "无人机", "低空经济", "商业航天", "船舶"],
+    "汽车": ["汽车整车", "汽车零部件", "交运设备", "新能源汽车", "汽车", "自动驾驶", "智驾", "人形机器人", "汽配", "轮胎"],
+    "机械设备": ["通用设备", "专用设备", "工程机械", "自动化设备", "人形机器人", "工业母机", "机床", "核电设备", "光伏设备"],
+    "光伏": ["光伏设备", "风电设备", "光伏", "硅料", "组件", "逆变器", "风电"],
+    "房地产": ["房地产开发", "房地产服务", "房地产", "楼市", "房贷", "土拍", "城中村改造"],
+    "白酒": ["酿酒", "白酒", "茅台", "五粮液", "飞天批价", "食品饮料"],
+    "证券": ["证券", "多元金融", "保险", "券商", "并购重组", "印花税"],
+    "银行": ["国有大型银行", "股份制银行", "城商行", "银行", "存款利率", "LPR", "净息差"],
+    "传媒": ["文化传媒", "影视院线", "游戏", "版号", "影视", "票房", "AI应用", "短剧", "传媒"],
+    "航运": ["航运港口", "物流", "航运", "集运", "运价", "红海", "港口", "快递"],
+    "钢铁": ["钢铁", "水泥", "建材", "螺纹钢", "铁矿石", "粗钢"],
+}
+
+
+def _expand_industry_keywords(ind_name):
+    ind = str(ind_name or "").strip()
+    if not ind or ind in ("主板", "沪深主板", "未知", "其他", "-"):
+        return []
+    clean = re.sub(r"[ⅠⅡ\s]|行业$", "", ind)
+    kws = []
+    if len(clean) >= 2:
+        kws.append(clean)
+    for grp_k, grp_kws in INDUSTRY_NEWS_KW_MAP.items():
+        if grp_k in clean or clean in grp_k or any((k in clean or clean in k) for k in grp_kws[:8] if len(k) >= 2):
+            for kw in grp_kws:
+                if kw not in kws:
+                    kws.append(kw)
+    return kws[:16]
+
+
+def _parse_bj_ts_to_epoch(ts_str):
+    if isinstance(ts_str, (int, float)) and ts_str > 1e9:
+        return int(ts_str)
+    s = str(ts_str or "").strip().replace("/", "-")
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?", s)
+    if not m:
+        return 0
+    try:
+        dt = datetime.datetime.strptime(
+            f"{m.group(1)} {m.group(2)}:{m.group(3)}:{m.group(4) or '00'}",
+            "%Y-%m-%d %H:%M:%S",
+        )
+        # 北京时间 UTC+8 转为 Unix 秒
+        tz_bj = datetime.timezone(datetime.timedelta(hours=8))
+        return int(dt.replace(tzinfo=tz_bj).timestamp())
+    except Exception:
+        return 0
+
+
+def _fmt_epoch_bj(epoch_sec):
+    try:
+        tz_bj = datetime.timezone(datetime.timedelta(hours=8))
+        dt = datetime.datetime.fromtimestamp(int(epoch_sec), tz=tz_bj)
+        return dt.strftime("%m-%d %H:%M"), dt.strftime("%Y-%m-%d %H:%M:%S")
+    except Exception:
+        return "--", ""
+
+
+def fetch_cls_telegraph(limit=40):
+    """免费源1：财联社 7×24 公开电报（含重要级别 A/B/C 与关联股票）"""
+    items = []
+    try:
+        url = f"https://www.cls.cn/nodeapi/telegraphList?app=CailianpressWeb&os=web&sv=7.7.5&rn={int(limit)}"
+        resp = requests.get(url, headers=NEWS_HEADERS, timeout=6)
+        if resp.status_code != 200:
+            return items
+        j = resp.json()
+        rows = (j.get("data") or {}).get("roll_data") or []
+        for x in rows:
+            if not isinstance(x, dict):
+                continue
+            title = str(x.get("title") or "").strip()
+            content = re.sub(r"<[^>]+>", "", str(x.get("content") or x.get("brief") or "")).strip()
+            text = (f"【{title}】{content}" if (title and title not in content) else (content or title)).strip()
+            if not text:
+                continue
+            ctime = int(x.get("ctime") or 0)
+            lvl = str(x.get("level") or "C").upper()
+            stks = []
+            for sk in (x.get("stock_list") or []):
+                if isinstance(sk, dict):
+                    sc = re.sub(r"\D", "", str(sk.get("StockID") or sk.get("stock_id") or ""))
+                    if len(sc) == 6:
+                        stks.append(sc)
+            subs = [str(s.get("subject_name") or "").strip() for s in (x.get("subjects") or []) if isinstance(s, dict) and s.get("subject_name")]
+            hm_s, full_s = _fmt_epoch_bj(ctime)
+            items.append({
+                "id": f"cls_{x.get('id') or hashlib.md5(text[:48].encode('utf-8')).hexdigest()[:10]}",
+                "source": "财联社",
+                "ctime": ctime,
+                "time_hm": hm_s,
+                "time_full": full_s,
+                "title": title or text[:42],
+                "text": text[:260],
+                "important": lvl in ("A", "B") or bool(x.get("is_top")),
+                "codes": stks,
+                "subjects": subs,
+            })
+    except Exception as e:
+        print(f"财联社电报抓取跳过：{e}", flush=True)
+    return items
+
+
+def fetch_em_fast_news(limit=40):
+    """免费源2：东方财富 7×24 全球快讯（备用互补）"""
+    items = []
+    try:
+        url = (
+            "https://np-listapi.eastmoney.com/comm/web/getFastNewsList"
+            f"?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize={int(limit)}&req_trace={int(time.time() * 1000)}"
+        )
+        hdr = dict(NEWS_HEADERS, Referer="https://kuaixun.eastmoney.com/")
+        resp = requests.get(url, headers=hdr, timeout=6)
+        if resp.status_code != 200:
+            return items
+        j = resp.json()
+        rows = (j.get("data") or {}).get("fastNewsList") or []
+        for x in rows:
+            if not isinstance(x, dict):
+                continue
+            title = str(x.get("title") or "").strip()
+            summary = re.sub(r"<[^>]+>", "", str(x.get("summary") or x.get("digest") or "")).strip()
+            text = (f"【{title}】{summary}" if (title and title not in summary) else (summary or title)).strip()
+            if not text:
+                continue
+            show_t = str(x.get("showTime") or "").strip()
+            ctime = _parse_bj_ts_to_epoch(show_t)
+            stks = []
+            for sk in (x.get("stockList") or []):
+                sc = re.sub(r"\D", "", str(sk))
+                if len(sc) >= 6:
+                    stks.append(sc[-6:])
+            hm_s, full_s = _fmt_epoch_bj(ctime) if ctime > 0 else (show_t[5:16], show_t)
+            items.append({
+                "id": f"em_{x.get('code') or hashlib.md5(text[:48].encode('utf-8')).hexdigest()[:10]}",
+                "source": "东财7×24",
+                "ctime": ctime,
+                "time_hm": hm_s,
+                "time_full": full_s,
+                "title": title or text[:42],
+                "text": text[:260],
+                "important": int(x.get("titleColor") or 0) >= 2,
+                "codes": stks,
+                "subjects": [],
+            })
+    except Exception as e:
+        print(f"东财7×24抓取跳过：{e}", flush=True)
+    return items
+
+
+def fetch_sina_7x24_news(limit=35):
+    """免费源3：新浪财经 7×24 直播（终极兜底）"""
+    items = []
+    try:
+        url = f"https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size={int(limit)}&zhibo_id=152&tag_id=0&dire=f&dpc=1"
+        hdr = dict(NEWS_HEADERS, Referer="https://finance.sina.com.cn/7x24/")
+        resp = requests.get(url, headers=hdr, timeout=6)
+        if resp.status_code != 200:
+            return items
+        j = resp.json()
+        rows = (((j.get("result") or {}).get("data") or {}).get("feed") or {}).get("list") or []
+        for x in rows:
+            if not isinstance(x, dict):
+                continue
+            text = re.sub(r"<[^>]+>", "", str(x.get("rich_text") or "")).strip()
+            if not text:
+                continue
+            show_t = str(x.get("create_time") or "").strip()
+            ctime = _parse_bj_ts_to_epoch(show_t)
+            tags = [str(t.get("name") or "") for t in (x.get("tag") or []) if isinstance(t, dict)]
+            hm_s, full_s = _fmt_epoch_bj(ctime) if ctime > 0 else (show_t[5:16], show_t)
+            m_t = re.match(r"^【([^】]{2,50})】", text)
+            title = m_t.group(1) if m_t else text[:42]
+            items.append({
+                "id": f"sina_{x.get('id') or hashlib.md5(text[:48].encode('utf-8')).hexdigest()[:10]}",
+                "source": "新浪7×24",
+                "ctime": ctime,
+                "time_hm": hm_s,
+                "time_full": full_s,
+                "title": title,
+                "text": text[:260],
+                "important": ("焦点" in tags) or bool(x.get("top_value")),
+                "codes": [],
+                "subjects": tags,
+            })
+    except Exception as e:
+        print(f"新浪7×24抓取跳过：{e}", flush=True)
+    return items
+
+
+def fetch_live_7x24_news():
+    """三源容灾拉取 + 去重合并，单源失败绝不影响主流程"""
+    raw = fetch_cls_telegraph(40)
+    raw.extend(fetch_em_fast_news(35))
+    if len(raw) < 10:
+        raw.extend(fetch_sina_7x24_news(35))
+    dedup = []
+    seen_fp = set()
+    raw.sort(key=lambda x: int(x.get("ctime") or 0), reverse=True)
+    for it in raw:
+        norm = re.sub(r"[\s【】\[\]（）()，。！？：:,.!?]+", "", str(it.get("title") or it.get("text") or ""))[:28]
+        if not norm or norm in seen_fp:
+            continue
+        seen_fp.add(norm)
+        dedup.append(it)
+    return dedup[:60]
+
+
+def _build_news_watch_targets(holdings, buy_cands, ref_map, trade_date):
+    """构建精准碰撞靶点：仅扫描 💼持仓 / 🎯T+1可买 / 📋T0新选，绝不对全市场垃圾新闻乱报"""
+    targets = {}
+
+    def _reg(code, role, name_hint="", ref=None):
+        c = str(code or "").strip()
+        if not c:
+            return
+        r = ref or ref_map.get(c) or {}
+        nm = str(r.get("name") or name_hint or c).strip()
+        clean_nm = re.sub(r"^(?:\*?ST|S\*ST|SST|N|C)", "", nm).strip()
+        ind = str(r.get("real_industry") or "").strip()
+        prof = r.get("profile") if isinstance(r.get("profile"), dict) else {}
+        concepts = [str(x).strip() for x in (prof.get("concepts") or [])[:6] if len(str(x).strip()) >= 2]
+        kws = _expand_industry_keywords(ind)
+        for cn in concepts:
+            if cn not in kws and len(cn) <= 8:
+                kws.append(cn)
+        prio_role = {"HOLD": 3, "T1_BUY": 2, "T0_NEW": 1}
+        if c not in targets or prio_role[role] > prio_role[targets[c]["role"]]:
+            targets[c] = {
+                "code": c,
+                "name": nm,
+                "clean_name": clean_nm,
+                "role": role,
+                "industry": ind or "主板",
+                "ind_kws": kws,
+            }
+
+    for h in (holdings or []):
+        _reg(h.get("code"), "HOLD", h.get("name") or "")
+    for b in (buy_cands or []):
+        _reg(b.get("code"), "T1_BUY", b.get("name") or "")
+    for c, r in (ref_map or {}).items():
+        if str(r.get("tech_date") or "") == trade_date and str(r.get("pool_type") or "") in V157_BUY_POOLS:
+            if not bool(r.get("is_loss")) and not bool(r.get("has_fatal_risk")):
+                _reg(c, "T0_NEW", r.get("name") or "", ref=r)
+    return list(targets.values())
+
+
+def evaluate_news_radar_events(news_items, holdings, buy_cands, ref_map, trade_date, time_phase, now_bj, sent_news_set):
+    """
+    V16.1 突发黑天鹅 & 超级利好精准碰撞引擎：
+    - 严格否定词过滤（辟谣/传闻不实/否认 绝不误报利好）
+    - 仅推送最近 35 分钟（早盘集合竞价期放宽至 120 分钟兜底盘前突发）且未发过的新电报
+    - 返回：(news_blocks, new_news_ids, max_news_prio, radar_snapshot_list)
+    """
+    if not news_items:
+        return [], [], 0, []
+    targets = _build_news_watch_targets(holdings, buy_cands, ref_map, trade_date)
+    now_epoch = int(now_bj.timestamp())
+    push_win_sec = (120 * 60) if time_phase == "CALL_AUCTION" else (38 * 60)
+    snap_win_sec = 24 * 3600
+
+    alerts_to_push = []
+    radar_snapshot = []
+
+    for it in news_items:
+        text = str(it.get("text") or "").strip()
+        title = str(it.get("title") or text[:40]).strip()
+        if not text or NOISE_SKIP_RE.search(text):
+            continue
+        ctime = int(it.get("ctime") or 0)
+        age_sec = max(0, now_epoch - ctime) if ctime > 0 else 0
+        if ctime > 0 and age_sec > snap_win_sec:
+            continue
+
+        is_negated = bool(NEGATION_GUARD_RE.search(text))
+        is_imp = bool(it.get("important"))
+        m_mac_bad = MACRO_BLACK_SWAN_RE.search(text)
+        m_mac_good = (None if is_negated else MACRO_CATALYST_RE.search(text))
+        m_stk_bad = STOCK_BLACK_SWAN_RE.search(text)
+        m_stk_good = (None if is_negated else STOCK_CATALYST_RE.search(text))
+
+        # 1) 个股直接命中 & 行业精准命中检测
+        direct_hits = []
+        ind_hits = []
+        news_codes = set(it.get("codes") or [])
+        for t in targets:
+            c = t["code"]
+            cnm = t["clean_name"]
+            if (c in news_codes) or (len(cnm) >= 2 and cnm in text) or (c in text):
+                direct_hits.append(t)
+            else:
+                matched_kw = next((kw for kw in t["ind_kws"] if len(kw) >= 2 and kw in text), "")
+                if matched_kw:
+                    ind_hits.append((t, matched_kw))
+
+        rec = None
+        # Case A: 个股直接命中黑天鹅 / 超级利好
+        if direct_hits and (m_stk_bad or m_stk_good):
+            is_bad = bool(m_stk_bad)
+            kw_hit = m_stk_bad.group(0) if is_bad else m_stk_good.group(0)
+            roles = {t["role"] for t in direct_hits}
+            has_hold = "HOLD" in roles
+            has_t1 = "T1_BUY" in roles
+            if is_bad:
+                prio = 99 if has_hold else (96 if has_t1 else 88)
+                action = (
+                    "🚨 **持仓突发黑天鹅**！不等 -4.5% 止损线，反抽无力立刻优先离场避险！" if has_hold
+                    else ("🛑 **T+1备选股黑天鹅**！立刻撤销低吸计划，严禁接飞刀！" if has_t1 else "⚠️ 今日新选股触雷，直接放弃！")
+                )
+                rec = {
+                    "id": it["id"], "kind": "black_swan", "scope": "stock", "prio": prio,
+                    "badge": f"🦢 个股黑天鹅[{kw_hit}]", "action": action, "kw": kw_hit,
+                    "affected": [{"code": t["code"], "name": t["name"], "role": t["role"]} for t in direct_hits],
+                }
+            else:
+                prio = 84 if has_hold else (77 if has_t1 else 0)
+                if prio > 0:
+                    action = (
+                        "🔥 **持仓突发超级利好**！启动防卖飞护盾，水上换手别被小洗盘吓跑，优先格局！" if has_hold
+                        else "⚡ **备选股突发催化**！严禁竞价/红盘盲追高，防高开低走兑现！"
+                    )
+                    rec = {
+                        "id": it["id"], "kind": "catalyst", "scope": "stock", "prio": prio,
+                        "badge": f"🔥 个股超级利好[{kw_hit}]", "action": action, "kw": kw_hit,
+                        "affected": [{"code": t["code"], "name": t["name"], "role": t["role"]} for t in direct_hits],
+                    }
+
+        # Case B: 行业突发黑天鹅 / 持仓行业超级利好
+        elif ind_hits and (m_stk_bad or m_mac_bad or (m_stk_good and (is_imp or any(t["role"] == "HOLD" for t, _ in ind_hits)))):
+            is_bad = bool(m_stk_bad or m_mac_bad)
+            kw_hit = (m_stk_bad or m_mac_bad).group(0) if is_bad else m_stk_good.group(0)
+            roles = {t["role"] for t, _ in ind_hits}
+            has_hold = "HOLD" in roles
+            has_t1 = "T1_BUY" in roles
+            ind_kw_lbl = ind_hits[0][1]
+            if is_bad and (has_hold or has_t1):
+                prio = 92 if has_hold else 87
+                action = (
+                    f"🚨 **所属行业({ind_kw_lbl})突发黑天鹅**！盯紧分时均价与板块跳水，持仓防连带杀跌！" if has_hold
+                    else f"🛑 **所属行业({ind_kw_lbl})突发利空**！今日 T+1 低吸先观望，防板块泥沙俱下！"
+                )
+                rec = {
+                    "id": it["id"], "kind": "black_swan", "scope": "industry", "prio": prio,
+                    "badge": f"🦢 行业黑天鹅[{ind_kw_lbl}·{kw_hit}]", "action": action, "kw": kw_hit,
+                    "affected": [{"code": t["code"], "name": t["name"], "role": t["role"]} for t, _ in ind_hits[:5]],
+                }
+            elif (not is_bad) and has_hold:
+                rec = {
+                    "id": it["id"], "kind": "catalyst", "scope": "industry", "prio": 80,
+                    "badge": f"🔥 持仓行业催化[{ind_kw_lbl}·{kw_hit}]",
+                    "action": f"🛡️ **持仓行业({ind_kw_lbl})突发利好**！主线有催化，持仓按卖10格局防卖飞！",
+                    "kw": kw_hit,
+                    "affected": [{"code": t["code"], "name": t["name"], "role": t["role"]} for t, _ in ind_hits if t["role"] == "HOLD"][:5],
+                }
+
+        # Case C: 系统级宏观核弹（与全市场仓位总闸相关）
+        elif m_mac_bad or m_mac_good:
+            is_bad = bool(m_mac_bad)
+            kw_hit = m_mac_bad.group(0) if is_bad else m_mac_good.group(0)
+            if is_bad:
+                rec = {
+                    "id": it["id"], "kind": "black_swan", "scope": "macro", "prio": 95,
+                    "badge": f"⛈️ 宏观突发黑天鹅[{kw_hit}]",
+                    "action": "🛑 **系统性突发利空**！全市场降仓防守，暂停开新仓，持仓严守止损/均价线！",
+                    "kw": kw_hit, "affected": [],
+                }
+            elif is_imp:
+                rec = {
+                    "id": it["id"], "kind": "catalyst", "scope": "macro", "prio": 82,
+                    "badge": f"☀️ 宏观重磅利好[{kw_hit}]",
+                    "action": "🚀 **宏观政策重磅催化**！持仓防卖飞格局，空仓严禁盲目追高脉冲，等分歧低吸主线！",
+                    "kw": kw_hit, "affected": [],
+                }
+
+        if rec:
+            rec.update({
+                "source": it["source"],
+                "time_hm": it["time_hm"],
+                "time_full": it["time_full"],
+                "title": title[:68],
+                "text": text[:160],
+            })
+            radar_snapshot.append(rec)
+            if (ctime == 0 or age_sec <= push_win_sec) and (rec["id"] not in sent_news_set):
+                alerts_to_push.append(rec)
+
+    alerts_to_push.sort(key=lambda x: x["prio"], reverse=True)
+    radar_snapshot.sort(key=lambda x: (x["prio"], x.get("time_full", "")), reverse=True)
+
+    news_blocks = []
+    new_ids = []
+    max_prio = 0
+    for a in alerts_to_push[:4]:
+        new_ids.append(a["id"])
+        if a["prio"] > max_prio:
+            max_prio = a["prio"]
+        aff_str = ""
+        if a["affected"]:
+            role_ico = {"HOLD": "💼", "T1_BUY": "🎯", "T0_NEW": "📋"}
+            aff_str = " ｜ 关联：" + "、".join(f"{role_ico.get(x['role'], '')}**{x['name']}({x['code']})**" for x in a["affected"])
+        block = (
+            f"#### {a['badge']}（{a['source']} {a['time_hm']}）\n"
+            f"- **快讯**：{a['text']}{aff_str}\n"
+            f"- **应对**：{a['action']}"
+        )
+        news_blocks.append(block)
+    return news_blocks, new_ids, max_prio, radar_snapshot[:15]
+
+
 def main():
     now_bj = v98.get_bj_now()
     today_str = now_bj.strftime("%Y-%m-%d")
@@ -837,15 +1300,34 @@ def main():
 
     buy_cands = collect_t1_buy_candidates(pool, ref_map, trade_date, trade_dates, top_n=BUY_ALERT_TOP_N) if buy_gate_open else []
     force_test_push = bool(TEST_PUSH or SEND_HEARTBEAT or (EVENT_NAME == "workflow_dispatch"))
-    if (not holdings) and (not buy_cands) and (not force_test_push):
-        state = load_json(STATE_FILE, {})
-        if state.get("date") != trade_date:
-            state = {"date": trade_date, "sent": {}}
-        sent_map = state.get("sent") or {}
+    state = load_json(STATE_FILE, {})
+    if state.get("date") != trade_date:
+        state = {"date": trade_date, "sent": {}}
+    sent_map = state.get("sent") or {}
+
+    # V16.1 7×24 突发黑天鹅与超级利好雷达（即使当前空仓也会扫描宏观核弹与今日新选突发）
+    news_blocks, new_news_ids, news_max_prio, radar_snapshot = [], [], 0, []
+    if ENABLE_NEWS_RADAR:
+        live_news = fetch_live_7x24_news()
+        sent_news_set = set(sent_map.get("__NEWS_RADAR__") or [])
+        news_blocks, new_news_ids, news_max_prio, radar_snapshot = evaluate_news_radar_events(
+            live_news, holdings, buy_cands, ref_map, trade_date, time_phase, now_bj, sent_news_set
+        )
+        try:
+            os.makedirs(os.path.dirname(NEWS_RADAR_OUT), exist_ok=True)
+            save_json(NEWS_RADAR_OUT, {
+                "updated_at": now_bj.strftime("%Y-%m-%d %H:%M:%S"),
+                "trade_date": trade_date,
+                "items": radar_snapshot,
+            })
+        except Exception:
+            pass
+
+    if (not holdings) and (not buy_cands) and (not news_blocks) and (not force_test_push):
         prev_blk, prev_key = build_tail_tomorrow_preview(ref_map, holding_codes, trade_date, now_bj, sent_map, sh_bull20, is_diverge, is_scissor=is_scissor)
         morn_blk, _ = build_morning_brief_v160(holdings, buy_cands, {}, ref_map, trade_date, now_bj, sent_map, sh_bull20, sh_ma20, is_diverge, is_scissor=is_scissor)
         if (not prev_blk) and (not morn_blk):
-            print("当前无持仓且无T+1买点守护标的，静默退出。", flush=True)
+            print("当前无持仓、无T+1守护标的且无突发黑天鹅快讯，静默退出。", flush=True)
             return
 
     watch_codes = sorted(holding_codes.union({str(x["code"]).strip() for x in buy_cands}))
@@ -857,10 +1339,7 @@ def main():
         idx_map, _ = v98.build_index_map(sh_q, days=120)
         v98.preload_peer_benchmarks(days=120)
 
-    state = load_json(STATE_FILE, {})
-    if state.get("date") != trade_date:
-        state = {"date": trade_date, "sent": {}}
-    sent_map = state.get("sent") or {}
+
 
     sell_blocks = []
     buy_blocks = []
@@ -962,21 +1441,31 @@ def main():
         )
     )
 
-    all_blocks = sell_blocks + buy_blocks
+    if news_blocks:
+        if news_max_prio > max_prio:
+            max_prio = news_max_prio
+        old_news_marks = set(sent_map.get("__NEWS_RADAR__") or [])
+        pending_marks["__NEWS_RADAR__"] = sorted(old_news_marks.union(new_news_ids))[-120:]
+
+    all_blocks = (news_blocks + sell_blocks + buy_blocks) if news_max_prio >= 90 else (sell_blocks + news_blocks + buy_blocks)
     if all_blocks:
+        has_news_swan = bool(news_blocks and news_max_prio >= 90)
         has_sell = bool(sell_blocks)
         has_buy = bool(buy_blocks)
-        if has_sell and has_buy:
+        if has_news_swan:
+            urgent_icon = "🚨"
+            title = f"🚨 V16.1突发黑天鹅预警({len(news_blocks)}条) {now_str}"
+        elif has_sell and has_buy:
             urgent_icon = "🚨" if max_prio >= 90 else "⚡"
-            title = f"{urgent_icon} V15.7买卖双警报(持{len(sell_blocks)}/买{len(buy_blocks)}) {now_str}"
+            title = f"{urgent_icon} V16.1买卖双警报(持{len(sell_blocks)}/买{len(buy_blocks)}) {now_str}"
         elif has_sell:
             urgent_icon = "🚨" if max_prio >= 90 else ("🟠" if max_prio >= 80 else "🛡️")
-            title = f"{urgent_icon} V15.7持仓守护异动({len(sell_blocks)}只) {now_str}"
+            title = f"{urgent_icon} V16.1持仓守护异动({len(sell_blocks)}只) {now_str}"
         else:
             urgent_icon = "🟢" if max_prio >= 85 else "🔔"
-            title = f"{urgent_icon} V15.7买点触发提醒({len(buy_blocks)}条) {now_str}"
+            title = f"{urgent_icon} V16.1买点触发提醒({len(buy_blocks)}条) {now_str}"
         md_lines = [
-            f"### {urgent_icon} 盯盘买卖全天自动提醒·V15.7（{now_str}）",
+            f"### {urgent_icon} 盯盘买卖+突发新闻守护·V16.1（{now_str}）",
             f"> 持仓监控 `{len(holdings)}` 只（👑卖10防针/早保本） ｜ T+1买点监控 `{len(buy_cands)}` 只{sh_warn}",
             "",
             "\n\n".join(all_blocks),
@@ -995,9 +1484,9 @@ def main():
     else:
         print(f"✅ V15.7全天巡检平稳（{now_str}，持仓 {len(holdings)} 只 / T+1买点 {len(buy_cands)} 只，无新报警）。", flush=True)
         if force_test_push:
-            title = f"🔔 盯盘V16.0连通测试与实况战报 {now_str}"
+            title = f"🔔 盯盘V16.1连通测试与新闻雷达战报 {now_str}"
             md_text = (
-                f"### 🔔 V16.0 盯盘买卖守护·通道连通战报（{now_str}）\n\n"
+                f"### 🔔 V16.1 盯盘买卖+7×24新闻雷达·通道连通战报（{now_str}）\n\n"
                 f"> 通道状态：✅ **钉钉/推送已正常联通** ｜ 持仓 `{len(holdings)}` 只 ｜ T+1买点守护 `{len(buy_cands)}` 只{sh_warn}\n\n"
                 + ("\n".join(f"- {s}" for s in all_summaries) if all_summaries else "- 当前暂无持仓与T+1守护标的（盘中触线、09:27早盘与14:40尾盘将自动弹窗提醒）")
                 + link_line
