@@ -1,5 +1,88 @@
 [
   {
+    "code": "600800",
+    "name": "渤海化学",
+    "group": "V15.7低灯启",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "👑头牌[低灯启]｜3图·4灯·评67",
+    "def_price": 2.62,
+    "res_price": 2.89,
+    "signal_pool": "LOW_QI",
+    "signal_date": "2026-12-03",
+    "signal_close": 2.75,
+    "signal_score": 53,
+    "signal_stop": 2.62,
+    "signal_word": "低灯启",
+    "signal_reason": "主图+资金+雷达"
+  },
+  {
+    "code": "002908",
+    "name": "德生科技",
+    "group": "V15.7低灯启",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "👑头牌[低灯启]｜2图·4灯·评66",
+    "def_price": 6.08,
+    "res_price": 6.71,
+    "signal_pool": "LOW_QI",
+    "signal_date": "2026-12-03",
+    "signal_close": 6.4,
+    "signal_score": 52,
+    "signal_stop": 6.08,
+    "signal_word": "低灯启",
+    "signal_reason": "资金+雷达"
+  },
+  {
+    "code": "605066",
+    "name": "天正电气",
+    "group": "V15.7底→启",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔥主力[底→启]｜3图·5灯·评80",
+    "def_price": 6.37,
+    "res_price": 7.02,
+    "signal_pool": "DI_TO_QI",
+    "signal_date": "2026-12-03",
+    "signal_close": 6.7,
+    "signal_score": 61,
+    "signal_stop": 6.37,
+    "signal_word": "底→启",
+    "signal_reason": "主图+资金+雷达"
+  },
+  {
+    "code": "000997",
+    "name": "新 大 陆",
+    "group": "V15.7底→启",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "🔥主力[底→启]｜2图·5灯·评74",
+    "def_price": 16.35,
+    "res_price": 18.04,
+    "signal_pool": "DI_TO_QI",
+    "signal_date": "2026-12-03",
+    "signal_close": 17.2,
+    "signal_score": 57,
+    "signal_stop": 16.35,
+    "signal_word": "底→启",
+    "signal_reason": "资金+雷达"
+  },
+  {
+    "code": "603029",
+    "name": "天鹅股份",
+    "group": "V14双梯队",
+    "source": "auto",
+    "added_date": "2026-12-03",
+    "hit_times": 1,
+    "v98_tag": "自选体检｜6灯·厚安全垫",
+    "def_price": 15.74,
+    "res_price": 17.37
+  },
+  {
     "code": "002967",
     "name": "广电计量",
     "group": "手动自选",
@@ -55,7 +138,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破13.00点火",
     "def_price": 11.65,
-    "res_price": 12.95
+    "res_price": 12.9
   },
   {
     "code": "603444",
@@ -147,7 +230,7 @@
     "source": "smart",
     "added_date": "2026-12-03",
     "hit_times": 1,
-    "v98_tag": "🚀二梯队龙头[强板]｜3图·5灯",
+    "v98_tag": "🚀二梯队龙头[逆势龙]｜3图·5灯",
     "def_price": 4.44,
     "res_price": 4.86
   },
@@ -158,7 +241,7 @@
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
-    "v98_tag": "🚀二梯队龙头[强板]｜2图·6灯",
+    "v98_tag": "🚀二梯队龙头[逆势龙]｜2图·6灯",
     "def_price": 3.55,
     "res_price": 3.92
   },
@@ -171,7 +254,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.91点火",
     "def_price": 11.62,
-    "res_price": 12.78
+    "res_price": 12.79
   },
   {
     "code": "603871",
@@ -204,7 +287,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破31.71点火",
     "def_price": 28.56,
-    "res_price": 32.89
+    "res_price": 32.81
   },
   {
     "code": "000525",
@@ -305,18 +388,18 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 47.02
+    "res_price": 47.06
   },
   {
     "code": "002078",
     "name": "太阳纸业",
-    "group": "V15.6蓄势预备",
+    "group": "V15.7蓄势预备",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.16点火",
-    "def_price": 13,
-    "res_price": 14.11
+    "def_price": 13.0,
+    "res_price": 13.99
   },
   {
     "code": "601139",
@@ -354,12 +437,12 @@
   {
     "code": "600710",
     "name": "苏美达",
-    "group": "V15.6蓄势预备",
+    "group": "V15.7蓄势预备",
     "source": "auto",
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破11.87点火",
     "def_price": 10.77,
-    "res_price": 11.85
+    "res_price": 11.99
   }
 ]
