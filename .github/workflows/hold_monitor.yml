@@ -1,28 +1,26 @@
-name: V15.6 全天买卖双守护（持仓止盈止损 + T+1买点钉钉自动提醒）
+name: V16.0 盯盘钉钉自动守护（早盘战报 · 盘中触线 · 尾盘底仓）
 
 on:
   schedule:
-    # 北京时间 周一至周五 交易时段每 5 分钟巡检一次（共 51 次/天）
-    # 上午 09:25 ~ 09:55 (UTC 01:25 ~ 01:55)
-    - cron: '25,30,35,40,45,50,55 1 * * 1-5'
-    # 上午 10:00 ~ 10:55 (UTC 02:00 ~ 02:55)
-    - cron: '*/5 2 * * 1-5'
-    # 上午 11:00 ~ 11:30 (UTC 03:00 ~ 03:30)
-    - cron: '0,5,10,15,20,25,30 3 * * 1-5'
-    # 下午 13:00 ~ 14:55 (UTC 05:00 ~ 06:55)
-    - cron: '*/5 5-6 * * 1-5'
-    # 下午 15:00 收盘前最后一次复核 (UTC 07:00)
-    - cron: '0 7 * * 1-5'
+    # 北京时间 09:26 ~ 11:36（UTC 01:26 ~ 03:36），每 10 分钟巡检一次
+    - cron: '26,36,46,56 1 * * 1-5'
+    - cron: '6,16,26,36,46,56 2 * * 1-5'
+    - cron: '6,16,26,35 3 * * 1-5'
+    # 北京时间 13:02 ~ 15:02（UTC 05:02 ~ 07:02），每 10 分钟巡检一次（含 14:40 尾盘底仓播报）
+    - cron: '2,12,22,32,42,52 5 * * 1-5'
+    - cron: '2,12,22,32,40,48,56 6 * * 1-5'
+    - cron: '2 7 * * 1-5'
   workflow_dispatch:
     inputs:
-      send_heartbeat:
-        description: '手动测试时是否强制发一条钉钉巡检简报 (true/false)'
+      test_push:
+        description: '立即发送一条钉钉连通测试与当前持仓/T+1实况战报'
         required: false
-        default: 'true'
+        default: true
+        type: boolean
 
 concurrency:
-  group: v156-hold-buy-monitor
-  cancel-in-progress: false
+  group: v160-hold-monitor
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -32,34 +30,45 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout repository
+      - name: 拉取最新代码与持仓保险箱
         uses: actions/checkout@v4
 
-      - name: Setup Python 3.11
+      - name: 配置 Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: pip install -q requests pandas numpy
+      - name: 缓存 Python 基础依赖
+        uses: actions/cache@v4
+        with:
+          path: ~/.dwl_venv
+          key: dwl-venv-py311-${{ runner.os }}-v156-base
 
-      - name: Run V15.6 All-Day Buy & Sell Monitor
+      - name: 启用基础依赖
+        run: |
+          if [ ! -x "$HOME/.dwl_venv/bin/python" ]; then
+            python -m venv "$HOME/.dwl_venv"
+            "$HOME/.dwl_venv/bin/pip" install --prefer-binary -q requests pandas numpy
+          fi
+          echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
+
+      - name: 运行 V16.0 盘中持仓防守 + T+1买点 + 早/尾盘钉钉战报
         env:
           DING_WEBHOOK: ${{ secrets.DING_WEBHOOK }}
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
-          ENABLE_BUY_ALERTS: 'true'
-          BUY_ALERT_TOP_N: '3'
-          SEND_HEARTBEAT: ${{ github.event.inputs.send_heartbeat || 'false' }}
+          TEST_PUSH: ${{ github.event.inputs.test_push || 'false' }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: python hold_monitor.py
 
-      - name: Commit anti-spam state & updated peaks
+      - name: 回写当日防刷屏状态与持仓新高
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add hold_alert_state.json stock_pool.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update V15.6 hold/buy alert lock [skip ci]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add hold_alert_state.json stock_pool.json holdings.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Update V16.0 hold_monitor state"
             git pull --rebase origin main || true
-            git push origin main || true
+            git push origin main
           fi
