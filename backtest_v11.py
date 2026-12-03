@@ -827,7 +827,7 @@ HTML_TEMPLATE_V156 = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>V15.6 胜率冲刺 · 12大卖法深度优化 · 每日最高分Top-N实战赛马</title>
+  <title>V15.7 打假赛马场 · 7买法含滑点 × 14卖法含防卖飞 × 每日Top-N实战</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
     body { margin: 0; background: #090d16; color: #e2e8f0; padding: 10px; line-height: 1.5; }
@@ -865,7 +865,7 @@ HTML_TEMPLATE_V156 = r"""<!DOCTYPE html>
   <div class="hero">
     <div class="hero-top">
       <div>
-        <h1>🏆 V15.6 胜率冲刺赛马场 · 5大买法 × 12大卖法 × 每日最高分 Top-N 实战</h1>
+        <h1>🏆 V15.7 打假赛马场 · 7买法含滑点 × 14卖法含防卖飞 × 每日Top-N实战</h1>
         <div class="sub" id="metaSub">加载中...</div>
       </div>
       <div class="nav-btns">
@@ -881,7 +881,7 @@ HTML_TEMPLATE_V156 = r"""<!DOCTYPE html>
     <div class="tbl-box" id="champBox"></div>
   </div>
   <div class="sec">
-    <h2>二、5 大买法 × 12 大卖法深度赛马（锁定最适合你的“买+卖”黄金搭档）</h2>
+    <h2>二、7 大买法（含实盘滑点打假）× 14 大卖法深度赛马</h2>
     <div class="tip">正面对比「当天尾盘立马买」vs「次日平低开直接买」vs「次日温和绿盘低吸(-1.5% / -2.0%)」，并逐一拆解 12 套卖法的胜率、单笔均益、盈亏比与前后半场稳定性。</div>
     <div class="tabs" id="envTabs"></div>
     <div class="tabs" id="poolTabs"></div>
@@ -1016,14 +1016,37 @@ function renderTopN() {
   </tr>`).join("")}</tbody></table>`;
 }
 function copyAiDigest(btn) {
-  const el = document.getElementById("aiStaticDigest");
-  const txt = el ? el.innerText.trim() : "";
+  const det = document.getElementById("aiStaticDigest");
+  if (!det) return;
+  const wasOpen = det.open;
+  if (!wasOpen) det.open = true;
+  const body = det.querySelector("div");
+  const txt = ((body ? body.innerText : det.innerText) || det.textContent || "").trim();
+  if (!wasOpen) det.open = false;
   if (!txt) return;
+  const doneTip = () => {
+    btn.textContent = "✅ 已复制全表！直接粘贴给AI";
+    setTimeout(() => { btn.textContent = "📋 一键复制全表给AI"; }, 2500);
+  };
+  const fallbackCopy = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      doneTip();
+    } catch (_) {
+      alert("当前浏览器限制自动复制，请展开底部静态总表后全选复制。");
+    }
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => {
-      btn.textContent = "✅ 已复制！直接粘贴给AI";
-      setTimeout(() => { btn.textContent = "📋 一键复制全表给AI"; }, 2500);
-    }).catch(() => {});
+    navigator.clipboard.writeText(txt).then(doneTip).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
   }
 }
 </script>
