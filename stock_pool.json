@@ -1,5 +1,12 @@
 [
   {
+    "code": "000525",
+    "name": "红太阳",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
     "code": "002683",
     "name": "广东宏大",
     "group": "V15.6底→启",
@@ -101,7 +108,7 @@
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.16点火",
-    "def_price": 13.0,
+    "def_price": 13,
     "res_price": 13.98
   },
   {
