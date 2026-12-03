@@ -949,17 +949,23 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     .shot-img-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid #1e293b; border-radius: 10px; background: #090d16; padding: 4px; text-align: center; }
     .shot-img-wrap img { width: 100%; height: auto; border-radius: 8px; display: block; -webkit-touch-callout: default; user-select: auto; }
     .shot-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-shot { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; }
+    .cz-hd-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .cz-shot-btn { border: 1px solid #34d399; background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .prof-hd-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .prof-shot-btn { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: 1px solid #34d399; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap" id="fwdHomeWrap">
     <div class="top">
       <div>
         <h1>📊 V15.8 实战前向追踪池（已持仓 + 每日 ≥90分精选）</h1>
         <div class="meta" id="metaLine">更新：--</div>
       </div>
-      <div class="top-btns">
+      <div class="top-btns" data-html2canvas-ignore="true">
         <button class="btn btn-refresh" onclick="refreshAllQuotes()">🟢 秒刷现价</button>
+        <button class="btn btn-shot" id="btnFwdHomeShot" onclick="captureForwardHomeScreenshot()">📸 整页截图</button>
         <a class="btn btn-home" href="./index.html">← 返回盯盘首页</a>
       </div>
     </div>
@@ -1048,10 +1054,13 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="chart-zoom-bg" id="chartZoomModal" onclick="if(event.target===this) closeChartZoom()">
     <button class="cs-float-close left" onclick="event.stopPropagation();closeChartZoom()" aria-label="退出放大">✕<span>退出</span></button>
     <button class="cs-float-close right" onclick="event.stopPropagation();closeChartZoom()" aria-label="退出放大">✕<span>退出</span></button>
-    <div class="chart-zoom-sheet" onclick="event.stopPropagation()">
+    <div class="chart-zoom-sheet" id="chartZoomSheet" onclick="event.stopPropagation()">
       <div class="cz-head" onclick="closeChartZoom()">
         <div class="cz-title" id="czTitle">📊 图表放大视图</div>
-        <div class="cz-tip">点/滑K线看数据 ｜ 点此退出 ✕</div>
+        <div class="cz-hd-right">
+          <button type="button" class="cz-shot-btn" id="btnZoomShot" data-html2canvas-ignore="true" onclick="event.stopPropagation();captureZoomScreenshot()">📸 截图</button>
+          <div class="cz-tip" data-html2canvas-ignore="true">点此退出 ✕</div>
+        </div>
       </div>
       <div class="cz-sub" id="czSub"></div>
       <div class="cz-canvas-wrap" id="czCanvasWrap">
@@ -1227,7 +1236,7 @@ async function openProfileModal(code) {
   const conHtml = concepts.length ? concepts.map(c => `<span class="prof-con-chip" style="font-size:11.5px;padding:3px 8px;">${esc(c)}</span>`).join("") : `<span style="color:#94a3b8;">暂无概念标签数据</span>`;
   const hlHtml = (p && Array.isArray(p.highlights) && p.highlights.length) ? `<div class="prof-sec"><div class="prof-sec-t">🔥 核心题材要点</div><div class="prof-sec-body">${p.highlights.map(h => `<div class="prof-hl-item"><b style="color:#facc15;">【${esc(h.t)}】</b>${esc(h.c)}</div>`).join("")}</div></div>` : "";
   sheet.innerHTML = `
-    <div class="prof-sh-hd"><div><div class="prof-sh-title">📖 ${esc(name)}(${esc(cStr)}) · 企业与概念全览</div>${p && p.org_name ? `<div style="font-size:11px;color:#94a3b8;margin-top:2px;">${esc(p.org_name)}${p.province ? " ｜ " + esc(p.province) : ""}</div>` : ""}</div><button class="prof-sh-close" onclick="closeProfileModal()">关闭 ✕</button></div>
+    <div class="prof-sh-hd"><div><div class="prof-sh-title">📖 ${esc(name)}(${esc(cStr)}) · 企业与概念全览</div>${p && p.org_name ? `<div style="font-size:11px;color:#94a3b8;margin-top:2px;">${esc(p.org_name)}${p.province ? " ｜ " + esc(p.province) : ""}</div>` : ""}</div><div class="prof-hd-btns" data-html2canvas-ignore="true"><button type="button" class="prof-shot-btn" id="btnProfShot" onclick="captureProfileScreenshot('${esc(cStr)}')">📸 截图</button><button class="prof-sh-close" onclick="closeProfileModal()">关闭 ✕</button></div></div>
     <div class="prof-sec"><div class="prof-sec-t">🏛️ 所属板块</div><div class="prof-sec-body"><span class="prof-ind-chip" style="font-size:12px;padding:3px 10px;">${esc(ind)}</span></div></div>
     <div class="prof-sec"><div class="prof-sec-t">🏷️ 所属概念（共 ${concepts.length} 项）</div><div class="prof-sec-body" style="display:flex;flex-wrap:wrap;gap:6px;">${conHtml}</div></div>
     ${p && p.main_biz ? `<div class="prof-sec"><div class="prof-sec-t">⚙️ 主营业务</div><div class="prof-sec-body">${esc(p.main_biz)}</div></div>` : ""}
@@ -2067,32 +2076,50 @@ function loadHtml2Canvas() {
   return H2C_PROMISE;
 }
 function closeShotModal() { const el = document.getElementById("shotModal"); if (el) el.classList.remove("show"); }
-async function captureRecScreenshot(recId) {
-  const rec = getRecById(recId || OPEN_REC_ID);
-  const sheet = document.getElementById("chartSheet");
-  const modalEl = document.getElementById("chartModal");
-  if (!rec || !sheet || !modalEl) return;
-  const btn = document.getElementById("btnModalShot");
-  const origTxt = btn ? btn.textContent : "📸 截图保存";
+async function captureDomScreenshot(targetEl, opts={}) {
+  if (!targetEl) return;
+  const btn = opts.btnId ? document.getElementById(opts.btnId) : null;
+  const origTxt = btn ? btn.textContent : "";
   if (btn) { btn.disabled = true; btn.textContent = "⏳ 生成中..."; }
-  const prevScroll = modalEl.scrollTop;
+  const scrollEl = opts.scrollEl || null;
+  const prevScroll = scrollEl ? scrollEl.scrollTop : window.scrollY;
   try {
     const h2c = await loadHtml2Canvas();
-    modalEl.scrollTop = 0;
-    sheet.classList.add("capturing-shot");
+    if (scrollEl) scrollEl.scrollTop = 0;
+    else if (opts.resetWindowScroll) window.scrollTo(0, 0);
+    targetEl.classList.add("capturing-shot");
     await new Promise(r => setTimeout(r, 90));
-    const canvas = await h2c(sheet, {
-      backgroundColor: "#090d16",
+    const expandTbl = Boolean(opts.expandTable);
+    let capW = targetEl.scrollWidth;
+    if (expandTbl) {
+      targetEl.querySelectorAll("table").forEach(tb => {
+        if (tb.scrollWidth + 28 > capW) capW = tb.scrollWidth + 28;
+      });
+    }
+    const canvas = await h2c(targetEl, {
+      backgroundColor: opts.bgColor || "#090d16",
       scale: Math.min(window.devicePixelRatio || 2, 2),
       useCORS: true, allowTaint: true, logging: false,
       scrollX: 0, scrollY: 0,
-      width: sheet.scrollWidth, height: sheet.scrollHeight,
-      windowWidth: Math.max(document.documentElement.clientWidth, sheet.scrollWidth + 24),
-      windowHeight: sheet.scrollHeight + 60,
+      width: capW,
+      height: opts.expandHeight ? Math.max(targetEl.scrollHeight, targetEl.offsetHeight) : targetEl.scrollHeight,
+      windowWidth: Math.max(document.documentElement.clientWidth, capW + 24),
+      windowHeight: Math.max(document.documentElement.clientHeight, targetEl.scrollHeight + 80),
+      onclone: (clonedDoc) => {
+        const cEl = targetEl.id ? clonedDoc.getElementById(targetEl.id) : null;
+        if (cEl) {
+          cEl.style.maxHeight = "none";
+          cEl.style.overflow = "visible";
+          if (expandTbl) {
+            cEl.style.width = capW + "px";
+            cEl.style.maxWidth = "none";
+            cEl.querySelectorAll(".tbl-box").forEach(tb => { tb.style.overflow = "visible"; tb.style.width = "auto"; });
+          }
+        }
+      }
     });
     const dataUrl = canvas.toDataURL("image/png");
-    const safeNm = String(rec.name || rec.code).replace(/[\\/:*?"<>|\s]+/g, "");
-    const fname = `${safeNm}_${rec.code}_V15.8追踪_${rec.date || "today"}.png`;
+    const fname = opts.fname || `V15.8追踪截图.png`;
     try { const a = document.createElement("a"); a.href = dataUrl; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); } catch (_) {}
     const imgEl = document.getElementById("shotPreviewImg");
     const dlEl = document.getElementById("shotDownloadLink");
@@ -2102,10 +2129,57 @@ async function captureRecScreenshot(recId) {
   } catch (e) {
     alert("截图失败：" + ((e && e.message) || e));
   } finally {
-    sheet.classList.remove("capturing-shot");
-    modalEl.scrollTop = prevScroll;
+    targetEl.classList.remove("capturing-shot");
+    if (scrollEl) scrollEl.scrollTop = prevScroll;
+    else if (opts.resetWindowScroll) window.scrollTo(0, prevScroll);
     if (btn) { btn.disabled = false; btn.textContent = origTxt; }
   }
+}
+
+async function captureForwardHomeScreenshot() {
+  const dt = (FWD.meta && FWD.meta.trade_date) || "today";
+  return captureDomScreenshot(document.getElementById("fwdHomeWrap"), {
+    btnId: "btnFwdHomeShot",
+    bgColor: "#070b14",
+    expandTable: true,
+    resetWindowScroll: true,
+    fname: `V15.8前向追踪池_${CUR_FILTER}_${dt}.png`,
+  });
+}
+
+async function captureRecScreenshot(recId) {
+  const rec = getRecById(recId || OPEN_REC_ID);
+  if (!rec) return;
+  const safeNm = String(rec.name || rec.code).replace(/[\\/:*?"<>|\s]+/g, "");
+  return captureDomScreenshot(document.getElementById("chartSheet"), {
+    btnId: "btnModalShot",
+    scrollEl: document.getElementById("chartModal"),
+    bgColor: "#090d16",
+    fname: `${safeNm}_${rec.code}_V15.8追踪_${rec.date || "today"}.png`,
+  });
+}
+
+async function captureZoomScreenshot() {
+  const rec = getRecById(OPEN_REC_ID);
+  const safeNm = String((rec && rec.name) || "单图").replace(/[\\/:*?"<>|\s]+/g, "");
+  return captureDomScreenshot(document.getElementById("chartZoomSheet"), {
+    btnId: "btnZoomShot",
+    bgColor: "#0b101b",
+    fname: `${safeNm}_${ZOOM_OPEN_KEY || "chart"}_V15.8高清图.png`,
+  });
+}
+
+async function captureProfileScreenshot(code) {
+  const cStr = String(code || "").trim();
+  const rec = (FWD.records || []).find(r => String(r.code).trim() === cStr);
+  const safeNm = String((rec && rec.name) || cStr).replace(/[\\/:*?"<>|\s]+/g, "");
+  return captureDomScreenshot(document.getElementById("profileSheet"), {
+    btnId: "btnProfShot",
+    scrollEl: document.getElementById("profileSheet"),
+    bgColor: "#0d1424",
+    expandHeight: true,
+    fname: `${safeNm}_${cStr}_板块概念简介.png`,
+  });
 }
 
 function disposeCharts() { ACTIVE_CHARTS.forEach(c => { try { c.dispose(); } catch (_) {} }); ACTIVE_CHARTS = []; if (INTRADAY_CHART_INST) { try { INTRADAY_CHART_INST.dispose(); } catch (_) {} INTRADAY_CHART_INST = null; } }
