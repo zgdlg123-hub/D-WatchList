@@ -17,6 +17,7 @@ FORWARD_CHARTS_OUT = "docs/forward_charts.json"
 FORWARD_SUMMARY_OUT = "docs/forward_summary.json"
 HTML_OUT = "docs/forward.html"
 FEE_PCT = float(os.environ.get("BT_FEE_PCT", "0.20") or 0.20)
+SLIP_PCT = float(os.environ.get("BT_SLIP_PCT", "0.25") or 0.25)
 MIN_PICK_SCORE = 90
 
 
@@ -79,15 +80,41 @@ def classify_lw_tag(mp_val, ap_val):
     return "双线净流出"
 
 
-def simulate_v156_dip_safe(sig_close, bars_after, fee_pct=0.20):
-    """V15.6 实盘温和绿盘低吸(-1.5%, 开盘-3.0%~+1.0%) 方案A(卖6) & 方案B(卖8) 安全结算器"""
-    if hasattr(v13, "simulate_v156_dip_trade"):
-        try:
-            res = v13.simulate_v156_dip_trade(sig_close, bars_after, fee_pct=fee_pct)
-            if isinstance(res, dict):
-                return res
-        except Exception:
-            pass
+def is_lw_verified_for_top90(mp_val, ap_val):
+    """硬性准入门槛：必须经过老王明暗盘验资且资金非诱多、非净流出（明暗双入或明砸暗吸）！未验资一律禁入最终90分池！"""
+    mp = parse_lw_to_wan(mp_val)
+    ap = parse_lw_to_wan(ap_val)
+    if mp is None and ap is None:
+        return False
+    return classify_lw_tag(mp_val, ap_val) in ("明暗双入", "明砸暗吸")
+
+
+def _settle_sell8_t2(entry, o1, h1, l1, c1, b2, fee_pct=0.20):
+    o2, h2, l2, c2 = float(b2[1]), float(b2[2]), float(b2[3]), float(b2[4])
+    stop_px = entry * 0.965
+    be_active = (h1 >= entry * 1.035 and c1 >= entry * 1.010)
+    if o2 <= stop_px:
+        return (o2 / entry - 1.0) * 100.0 - fee_pct
+    if be_active and o2 <= entry * 1.002:
+        return (o2 / entry - 1.0) * 100.0 - fee_pct
+    if l2 <= stop_px:
+        return -3.5 - fee_pct
+    if be_active and l2 <= entry * 1.002:
+        return 0.2 - fee_pct
+    if h2 >= entry * 1.060:
+        return max(5.0, (c2 / entry - 1.0) * 100.0) - fee_pct
+    return (c2 / entry - 1.0) * 100.0 - fee_pct
+
+
+def simulate_v156_dip_safe(sig_close, bars_after, fee_pct=0.20, slip_pct=SLIP_PCT):
+    """
+    V15.6 实盘温和绿盘低吸(-1.5%, 开盘-3.0%~+1.0%) 全维度打假结算器：
+    - ret_x6: 方案A(卖6·冲+2.5%卖半) 理论口径
+    - ret_x8: 方案B(卖8·两日移动止盈) 理论口径
+    - ret_x8_real: 实盘严苛口径（叠加 +0.25% 右侧拐头吃卖一滑点，戳穿排队假象）
+    - ret_anti_fly: 防卖飞双仓口径（实盘扣滑点起步；若T+1涨停则T+2启动水上卖半留半防卖飞护盾）
+    - fill_quality: 逆向选择诊断（✅温和可吸 / ⚡秒过难排队 / ⚠️逆向飞刀）
+    """
     if sig_close <= 0 or not bars_after:
         return None
     b1 = bars_after[0]
@@ -95,37 +122,49 @@ def simulate_v156_dip_safe(sig_close, bars_after, fee_pct=0.20):
     open_pct = (o1 / sig_close - 1.0) * 100.0
     dip_px = round(sig_close * 0.985, 2)
     if open_pct > 1.0:
-        return {"filled": False, "entry": None, "ret_x6": None, "ret_x8": None, "tag": f"高开+{open_pct:.1f}%放弃"}
+        return {"filled": False, "entry": None, "entry_real": None, "ret_x6": None, "ret_x8": None, "ret_x8_real": None, "ret_anti_fly": None, "fill_quality": "放弃", "tag": f"高开+{open_pct:.1f}%放弃"}
     if open_pct < -3.0:
-        return {"filled": False, "entry": None, "ret_x6": None, "ret_x8": None, "tag": f"低开{open_pct:.1f}%放弃"}
+        return {"filled": False, "entry": None, "entry_real": None, "ret_x6": None, "ret_x8": None, "ret_x8_real": None, "ret_anti_fly": None, "fill_quality": "放弃", "tag": f"低开{open_pct:.1f}%放弃"}
     if l1 > dip_px:
-        return {"filled": False, "entry": None, "ret_x6": None, "ret_x8": None, "tag": "未踩-1.5%踏空"}
+        return {"filled": False, "entry": None, "entry_real": None, "ret_x6": None, "ret_x8": None, "ret_x8_real": None, "ret_anti_fly": None, "fill_quality": "踏空", "tag": "未踩-1.5%踏空"}
+
     entry = min(o1, dip_px)
+    entry_real = min(h1, round(entry * (1.0 + max(float(slip_pct), 0.0) / 100.0), 2))
     stop_px = entry * 0.965
-    # 简化精确结算 T+1 ~ T+2（支持已走 1 日或 2 日）
+
+    # 逆向选择质量判别（专治“牛股秒过买不到、弱票砸穿全买到”）
+    if l1 <= entry * 0.965 and c1 <= entry * 0.975:
+        fill_quality = "⚠️逆向飞刀"
+    elif l1 > dip_px * 0.996 and c1 >= sig_close * 1.010:
+        fill_quality = "⚡秒过难排队"
+    else:
+        fill_quality = "✅温和可吸"
+
+    # 若仅走完 T+1（尚未到 T+2）
     if len(bars_after) < 2:
         cur_ret = round((c1 / entry - 1.0) * 100.0 - fee_pct, 2)
-        return {"filled": True, "entry": round(entry, 2), "ret_x6": cur_ret, "ret_x8": cur_ret, "tag": f"T+1低吸已成交({entry:.2f})"}
+        cur_real = round((c1 / entry_real - 1.0) * 100.0 - fee_pct, 2)
+        return {
+            "filled": True,
+            "entry": round(entry, 2),
+            "entry_real": round(entry_real, 2),
+            "ret_x6": cur_ret,
+            "ret_x8": cur_ret,
+            "ret_x8_real": cur_real,
+            "ret_anti_fly": cur_real,
+            "fill_quality": fill_quality,
+            "tag": f"T+1低吸({entry:.2f})·{fill_quality}",
+        }
+
     b2 = bars_after[1]
     o2, h2, l2, c2 = float(b2[1]), float(b2[2]), float(b2[3]), float(b2[4])
-    # 方案A(卖6): 冲+2.5%卖半，余半T+2保本/冲+6%/尾盘清
+
+    # 1) 理论卖法8 & 实盘扣滑点卖法8
+    r8 = _settle_sell8_t2(entry, o1, h1, l1, c1, b2, fee_pct=fee_pct)
+    r8_real = _settle_sell8_t2(entry_real, o1, h1, l1, c1, b2, fee_pct=fee_pct)
+
+    # 2) 方案A(卖6): 冲+2.5%卖半，余半T+2保本/冲+6%/尾盘清
     half_sold = (h1 >= entry * 1.025)
-    # 方案B(卖8): -3.5%止损 / T1冲+3.5%收+1%激活T2保本(+0.2%) / T2冲+6%锁+5% / T2尾盘清
-    be_active = (h1 >= entry * 1.035 and c1 >= entry * 1.010)
-    # T2 卖8结算
-    if o2 <= stop_px:
-        r8 = (o2 / entry - 1.0) * 100.0 - fee_pct
-    elif be_active and o2 <= entry * 1.002:
-        r8 = (o2 / entry - 1.0) * 100.0 - fee_pct
-    elif l2 <= stop_px:
-        r8 = -3.5 - fee_pct
-    elif be_active and l2 <= entry * 1.002:
-        r8 = 0.2 - fee_pct
-    elif h2 >= entry * 1.060:
-        r8 = max(5.0, (c2 / entry - 1.0) * 100.0) - fee_pct
-    else:
-        r8 = (c2 / entry - 1.0) * 100.0 - fee_pct
-    # T2 卖6结算
     if half_sold:
         r_half1 = 2.5 - fee_pct
         if o2 <= entry * 1.002:
@@ -143,12 +182,45 @@ def simulate_v156_dip_safe(sig_close, bars_after, fee_pct=0.20):
             r6 = 0.5 * (2.5 - fee_pct) + 0.5 * max(0.2 - fee_pct, r_tail)
         else:
             r6 = r8
+
+    # 3) 防卖飞双仓版（卖F，同样基于实盘扣滑点入场价 entry_real）：
+    # 若 T+1 封涨停（类似红太阳），T+2 启动水上卖半留半防卖飞盾牌（首半高开/冲+3%锁盈，余半守0%水面博二板！）
+    t1_is_zt = (sig_close > 0 and (c1 / sig_close - 1.0) >= 0.095 and abs(c1 - h1) <= max(0.015, c1 * 0.002))
+    if t1_is_zt:
+        t2_is_zt = (c1 > 0 and (c2 / c1 - 1.0) >= 0.095 and abs(c2 - h2) <= max(0.015, c2 * 0.002))
+        if o2 < c1 * 0.995:
+            # 次日直接水下低开：防核按，直接落袋兑现
+            r_af = (o2 / entry_real - 1.0) * 100.0 - fee_pct
+        else:
+            # 首半仓：高开或盘中冲高超昨收+3%时卖半锁利，否则按收盘兑现
+            half1_px = max(o2, c1 * 1.030) if h2 >= c1 * 1.030 else c2
+            # 剩半底仓：未破0%水面则一直格局到收盘/二板；若盘中破0%水面且未封板则在水面附近撤退
+            if t2_is_zt:
+                # 封二板格局：若有T+3数据，底仓顺延1天到T+3（高开/尾盘兑现）
+                if len(bars_after) >= 3:
+                    b3 = bars_after[2]
+                    o3, h3, l3, c3 = float(b3[1]), float(b3[2]), float(b3[3]), float(b3[4])
+                    half2_px = c3 if l3 >= c2 * 0.998 else min(o3, c2 * 0.998)
+                else:
+                    half2_px = c2
+            elif l2 >= c1 * 0.998:
+                half2_px = c2
+            else:
+                half2_px = min(o2, c1 * 0.998)
+            r_af = 0.5 * ((half1_px / entry_real - 1.0) * 100.0 - fee_pct) + 0.5 * ((half2_px / entry_real - 1.0) * 100.0 - fee_pct)
+    else:
+        r_af = r8_real
+
     return {
         "filled": True,
         "entry": round(entry, 2),
+        "entry_real": round(entry_real, 2),
         "ret_x6": round(r6, 2),
         "ret_x8": round(r8, 2),
-        "tag": f"已成交({entry:.2f})",
+        "ret_x8_real": round(r8_real, 2),
+        "ret_anti_fly": round(r_af, 2),
+        "fill_quality": fill_quality,
+        "tag": f"已成交({entry:.2f}·实{entry_real:.2f})·{fill_quality}",
     }
 
 
@@ -191,6 +263,8 @@ def extract_detail_snapshot(dr, fallback_pool_item=None, rt=None):
             d["hold_peak"] = item.get("hold_peak") or d["hold_cost"]
             d["hold_dd_pct"] = item.get("hold_dd_pct") or 3.5
             d["hold_date"] = item.get("hold_date") or ""
+        if item.get("hold_half_sell_px") and not d.get("hold_half_sell_px"):
+            d["hold_half_sell_px"] = round(v98.to_float(item.get("hold_half_sell_px"), 0.0), 3) or None
         return d
     cp = round(float((rt or {}).get("close") or item.get("hold_cost") or 0.0), 2)
     prev_c = float((rt or {}).get("prev_close") or cp or 1.0)
@@ -233,6 +307,8 @@ def build_record_from_source(code, track_kind, trade_date, data_row, pool_item, 
     score = int(v98.to_float(detail.get("rank_score"), v98.to_float(detail.get("focus_score"), 0)))
     tech_sc = int(v98.to_float(detail.get("focus_score"), 0))
     hold_cost = v98.to_float(detail.get("hold_cost"), v98.to_float((pool_item or {}).get("hold_cost"), 0.0))
+    hold_half_px = v98.to_float(detail.get("hold_half_sell_px"), v98.to_float((pool_item or {}).get("hold_half_sell_px"), 0.0))
+    eff_be = round(max(0.01, 2.0 * hold_cost - hold_half_px * 0.998 + hold_cost * 0.002), 2) if (hold_cost > 0 and hold_half_px > 0) else None
     is_hold = (track_kind == "HOLD") or (hold_cost > 0)
     cur_px = round(v98.to_float((rt or {}).get("close"), v98.to_float(detail.get("price"), hold_cost)), 2)
     entry_px = round(hold_cost, 3) if (is_hold and hold_cost > 0) else cur_px
@@ -253,6 +329,8 @@ def build_record_from_source(code, track_kind, trade_date, data_row, pool_item, 
         "track_kind": "HOLD" if is_hold else "TOP90",
         "is_hold": is_hold,
         "hold_cost": round(hold_cost, 3) if hold_cost > 0 else None,
+        "hold_half_sell_px": round(hold_half_px, 3) if hold_half_px > 0 else None,
+        "eff_breakeven": eff_be,
         "pool_type": pt,
         "hit_summary": str(detail.get("hit_summary") or detail.get("v98_tag") or pt),
         "industry": str(detail.get("real_industry") or "主板"),
@@ -283,10 +361,18 @@ def build_record_from_source(code, track_kind, trade_date, data_row, pool_item, 
         "ret_rule_3d": None,
         "v156_dip_filled": None,
         "v156_dip_entry": None,
+        "v156_dip_entry_real": None,
         "v156_ret_x6": None,
         "v156_ret_x8": None,
+        "v156_ret_x8_real": None,
+        "v156_ret_anti_fly": None,
+        "v156_fill_quality": "",
         "v156_dip_tag": "待次日开盘",
-        "cum_ret_now": round((cur_px / hold_cost - 1.0) * 100.0, 2) if (is_hold and hold_cost > 0 and cur_px > 0) else None,
+        "cum_ret_now": (
+            round((((hold_half_px + cur_px) / (2.0 * hold_cost) - 1.0) * 100.0 - FEE_PCT), 2)
+            if (is_hold and hold_cost > 0 and hold_half_px > 0 and cur_px > 0)
+            else (round((cur_px / hold_cost - 1.0) * 100.0, 2) if (is_hold and hold_cost > 0 and cur_px > 0) else None)
+        ),
         "detail": detail,
     }
 
@@ -340,8 +426,16 @@ def update_records_performance(records, quotes, trade_date):
 
         # 实时至今盈亏：今日新入池且非持仓时不强行扣 0.20% 假亏！
         cur_px = v98.to_float(rec.get("price_now"), 0.0)
+        hold_half_px = v98.to_float(rec.get("hold_half_sell_px"), 0.0)
+        if is_hold and hold_cost > 0 and hold_half_px > 0:
+            rec["eff_breakeven"] = round(max(0.01, 2.0 * hold_cost - hold_half_px * 0.998 + hold_cost * 0.002), 2)
+        else:
+            rec["eff_breakeven"] = None
         if is_hold and hold_cost > 0 and cur_px > 0:
-            rec["cum_ret_now"] = round((cur_px / hold_cost - 1.0) * 100.0, 2)
+            if hold_half_px > 0:
+                rec["cum_ret_now"] = round((((hold_half_px + cur_px) / (2.0 * hold_cost) - 1.0) * 100.0 - FEE_PCT), 2)
+            else:
+                rec["cum_ret_now"] = round((cur_px / hold_cost - 1.0) * 100.0, 2)
         elif rec_date < trade_date and cur_px > 0:
             base_px = v98.to_float(rec.get("v156_dip_entry") if rec.get("v156_dip_filled") else rec.get("entry"), 0.0)
             if base_px > 0:
@@ -368,12 +462,16 @@ def update_records_performance(records, quotes, trade_date):
                 lo_so_far = min(b[3] for b in after_bars[:3])
                 rec["max_up_3d"] = round((hi_so_far / sig_c - 1.0) * 100.0, 2)
                 rec["max_dn_3d"] = round((lo_so_far / sig_c - 1.0) * 100.0, 2)
-                dip_sim = simulate_v156_dip_safe(sig_c, after_bars[:3], fee_pct=FEE_PCT)
+                dip_sim = simulate_v156_dip_safe(sig_c, after_bars[:3], fee_pct=FEE_PCT, slip_pct=SLIP_PCT)
                 if dip_sim:
                     rec["v156_dip_filled"] = bool(dip_sim["filled"])
                     rec["v156_dip_entry"] = dip_sim["entry"]
+                    rec["v156_dip_entry_real"] = dip_sim.get("entry_real")
                     rec["v156_ret_x6"] = dip_sim["ret_x6"]
                     rec["v156_ret_x8"] = dip_sim["ret_x8"]
+                    rec["v156_ret_x8_real"] = dip_sim.get("ret_x8_real")
+                    rec["v156_ret_anti_fly"] = dip_sim.get("ret_anti_fly")
+                    rec["v156_fill_quality"] = dip_sim.get("fill_quality") or ""
                     rec["v156_dip_tag"] = dip_sim["tag"]
             if len(after_bars) >= 2 and sig_c > 0:
                 rec["ret_t2"] = round((after_bars[1][4] / sig_c - 1.0) * 100.0 - FEE_PCT, 2)
@@ -408,13 +506,18 @@ def calc_stats_summary(records, trade_date, ledger=None):
             "avg": round(sum(vals) / len(vals), 2),
         }
 
-    # 滚动近 20 笔温度计
+    # 滚动近 20 笔温度计 + 实盘扣滑点打假 + 防卖飞双仓对比
     recent20 = sorted(dip_filled, key=lambda x: str(x.get("date") or ""), reverse=True)[:20]
     x8_all = _agg(dip_filled, "v156_ret_x8")
+    x8_real_all = _agg(dip_filled, "v156_ret_x8_real")
+    af_all = _agg(dip_filled, "v156_ret_anti_fly")
     x6_all = _agg(dip_filled, "v156_ret_x6")
     x8_r20 = _agg(recent20, "v156_ret_x8")
+    x8_real_r20 = _agg(recent20, "v156_ret_x8_real")
     x6_r20 = _agg(recent20, "v156_ret_x6")
     fill_rate = round(len(dip_filled) / len(dip_checked) * 100.0, 1) if dip_checked else 0.0
+    knife_cnt = sum(1 for x in dip_filled if "飞刀" in str(x.get("v156_fill_quality") or ""))
+    flash_cnt = sum(1 for x in dip_filled if "秒过" in str(x.get("v156_fill_quality") or ""))
 
     # 持仓平均盈亏
     hold_pnls = [float(r["cum_ret_now"]) for r in holds if r.get("cum_ret_now") is not None]
@@ -480,9 +583,15 @@ def calc_stats_summary(records, trade_date, ledger=None):
         "top90_cnt": len(top90),
         "settled_cnt": len(settled),
         "fill_rate": fill_rate,
+        "slip_pct": SLIP_PCT,
+        "knife_cnt": knife_cnt,
+        "flash_cnt": flash_cnt,
         "x8_all": x8_all,
+        "x8_real_all": x8_real_all,
+        "af_all": af_all,
         "x6_all": x6_all,
         "x8_r20": x8_r20,
+        "x8_real_r20": x8_real_r20,
         "x6_r20": x6_r20,
         "last_prev_date": last_prev_date,
         "yest_cnt": len(yest_recs),
@@ -728,7 +837,7 @@ FORWARD_HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
 
     <div class="rule-note">
-      <b>纯净收录纪律</b>：本池只永久记录两类高价值标的——<b>① 你的已持仓股</b>（按真实成本追踪盈亏）与 <b>② 每日选出综合评分 ≥90 分的尖子股</b>（彻底剔除低分杂票与当日假亏 `-0.20%`）。<b>直接点击任意股票的名称或代码，即可弹出与首页同款的综合点评、买卖区间地图与四联图（支持点图放大）</b>。
+      <b>铁律准入纪律</b>：本池只永久收录两类高纯度标的——<b>① 你的实盘已持仓/已平仓交割单</b> 与 <b>② 必须经「老王明暗盘」验资通过（明暗双入/明砸暗吸）且综合分 ≥90 分的尖子股</b>（未经老王验资的股票无论技术分多高，一律不进本池！）。<b>点击任意股票名称/代码可直接弹出详情与四联图</b>。
     </div>
 
     <div class="kpis" id="kpiBar"></div>
@@ -1172,30 +1281,32 @@ function renderHeaderAndKpis() {
     `最后更新：${m.updated_at || "--"} ｜ 最新交易日：${m.trade_date || "--"} ｜ 追踪总数：${m.total_records || 0} 只（持仓 ${st.hold_cnt || 0} / ≥90分 ${st.top90_cnt || 0}）`;
 
   const x8 = st.x8_all || { cnt: 0, win: 0, avg: 0 };
+  const x8Real = st.x8_real_all || { cnt: 0, win: 0, avg: 0 };
+  const af = st.af_all || { cnt: 0, win: 0, avg: 0 };
   const x6 = st.x6_all || { cnt: 0, win: 0, avg: 0 };
-  const x8r = st.x8_r20 || { cnt: 0, win: 0, avg: 0 };
+  const x8r = st.x8_real_r20 || st.x8_r20 || { cnt: 0, win: 0, avg: 0 };
   const holdPnlTxt = st.hold_avg_pnl != null ? `${st.hold_avg_pnl >= 0 ? "+" : ""}${st.hold_avg_pnl.toFixed(2)}%` : "--";
   const holdCls = st.hold_avg_pnl > 0 ? "up" : (st.hold_avg_pnl < 0 ? "down" : "");
   document.getElementById("kpiBar").innerHTML = `
     <div class="kpi">
-      <div class="k">💼 实盘持仓 / 已平仓战绩</div>
+      <div class="k">💼 实盘持仓 / 已平仓交割</div>
       <div class="v">${st.hold_cnt || 0} 持 <span class="${holdCls}" style="font-size:14px;">${holdPnlTxt}</span></div>
       <div class="s">已平 ${(st.ledger_stat && st.ledger_stat.cnt) || 0} 笔 · 胜率 ${(st.ledger_stat && st.ledger_stat.cnt) ? st.ledger_stat.win_rate + "%" : "-"} · 均 ${(st.ledger_stat && st.ledger_stat.cnt) ? ((st.ledger_stat.avg_net >= 0 ? "+" : "") + st.ledger_stat.avg_net + "%") : "-"}</div>
     </div>
     <div class="kpi">
-      <div class="k">🏆 ≥90分精选收录 / 成交率</div>
+      <div class="k">🏆 老王验资≥90分 / 成交质量</div>
       <div class="v">${st.top90_cnt || 0} 笔 <span style="font-size:14px;color:#38bdf8;">吸成${st.fill_rate || 0}%</span></div>
-      <div class="s">已满3日结案 ${st.settled_cnt || 0} 笔（其余追踪中）</div>
+      <div class="s">已结案 ${st.settled_cnt || 0} 笔 ｜ ⚠️飞刀 ${st.knife_cnt || 0} · ⚡秒过 ${st.flash_cnt || 0}</div>
     </div>
     <div class="kpi">
-      <div class="k">🟠 方案B(卖法8) 实盘战绩</div>
-      <div class="v">${x8.cnt ? fmtPct(x8.avg) : '<span class="muted">待成交</span>'}</div>
-      <div class="s">总胜率 ${x8.cnt ? x8.win + "%" : "-"} ｜ 近20笔 ${x8r.cnt ? (x8r.avg >= 0 ? "+" : "") + x8r.avg + "%" : "积累中"}</div>
+      <div class="k">🧪 卖法8：实盘扣滑点 vs 理论</div>
+      <div class="v">${x8Real.cnt ? fmtPct(x8Real.avg) : (x8.cnt ? fmtPct(x8.avg) : '<span class="muted">待成交</span>')}</div>
+      <div class="s">实盘(含${st.slip_pct || 0.25}%滑点)胜率 ${x8Real.cnt ? x8Real.win + "%" : "-"} ｜ 理论均 ${x8.cnt ? (x8.avg >= 0 ? "+" : "") + x8.avg + "%" : "-"} · 近20笔 ${x8r.cnt ? (x8r.avg >= 0 ? "+" : "") + x8r.avg + "%" : "积累中"}</div>
     </div>
     <div class="kpi">
-      <div class="k">🟡 方案A(卖6·+2.5%卖半)</div>
-      <div class="v">${x6.cnt ? fmtPct(x6.avg) : '<span class="muted">待成交</span>'}</div>
-      <div class="s">总胜率 ${x6.cnt ? x6.win + "%" : "-"}（对比卖法8优劣）</div>
+      <div class="k">🛡️ 防卖飞双仓(卖F) vs 卖6</div>
+      <div class="v">${af.cnt ? fmtPct(af.avg) : (x6.cnt ? fmtPct(x6.avg) : '<span class="muted">待成交</span>')}</div>
+      <div class="s">卖F胜率 ${af.cnt ? af.win + "%" : "-"} ｜ 方案A卖6 均 ${x6.cnt ? (x6.avg >= 0 ? "+" : "") + x6.avg + "%" : "-"} (${x6.cnt ? x6.win + "%" : "-"})</div>
     </div>
   `;
 
@@ -1300,12 +1411,16 @@ function renderMainTable() {
     const hasLw = !isNaN(mpW) || !isNaN(apW);
     const totW = hasLw ? ((isNaN(mpW) ? 0 : mpW) + (isNaN(apW) ? 0 : apW)) : r.lw_total_wan;
     const lwHtml = `<div class="lw-col">明 ${fmtWanOrYi(r.lw_mingpan)}<br>暗 ${fmtWanOrYi(r.lw_anpan)}<div class="lw-sum">合 ${totW != null ? fmtWanOrYi(totW) : '<span class="muted">-</span>'}</div></div>`;
-    const entryLbl = isH && r.hold_cost ? `成本 ${Number(r.hold_cost).toFixed(2)}` : `入 ${Number(r.entry || 0).toFixed(2)}`;
+    const halfTag = (isH && Number(r.hold_half_sell_px || 0) > 0 && Number(r.eff_breakeven || 0) > 0)
+      ? `<div style="font-size:10.2px;color:#4ade80;font-weight:700;">🛡️已卖半·保本${Number(r.eff_breakeven).toFixed(2)}</div>`
+      : "";
+    const entryLbl = (isH && r.hold_cost ? `成本 ${Number(r.hold_cost).toFixed(2)}` : `入 ${Number(r.entry || 0).toFixed(2)}`) + halfTag;
     const maxMinHtml = (r.max_up_3d != null || r.max_dn_3d != null)
       ? `${fmtPct(r.max_up_3d)} / ${fmtPct(r.max_dn_3d)}`
       : `<span class="muted">待次日</span>`;
+    const qTag = r.v156_fill_quality ? `<div style="font-size:10px;color:#94a3b8;">${esc(r.v156_fill_quality)}</div>` : "";
     const dipHtml = r.v156_dip_filled === true
-      ? `<div>卖6 ${fmtPct(r.v156_ret_x6)}</div><div>卖8 ${fmtPct(r.v156_ret_x8)}</div>`
+      ? `<div>实盘8 ${fmtPct(r.v156_ret_x8_real != null ? r.v156_ret_x8_real : r.v156_ret_x8)} · 卖F ${fmtPct(r.v156_ret_anti_fly != null ? r.v156_ret_anti_fly : r.v156_ret_x8)}</div><div style="font-size:10.5px;color:#94a3b8;">理论8 ${fmtPct(r.v156_ret_x8)} / 卖6 ${fmtPct(r.v156_ret_x6)}</div>${qTag}`
       : `<span class="muted">${esc(r.v156_dip_tag || "待次日开盘")}</span>`;
     let stBadge = `<span class="pill new">今日入池·待次日</span>`;
     if (isH) stBadge = `<span class="pill hold">持仓追踪中</span>`;
@@ -1857,6 +1972,7 @@ def run_forward_tracker():
                         "hold_cost": hv.get("hold_cost"),
                         "hold_peak": hv.get("hold_peak"),
                         "hold_dd_pct": hv.get("hold_dd_pct"),
+                        "hold_half_sell_px": hv.get("hold_half_sell_px"),
                         "hold_date": hv.get("hold_date"),
                     })
     trade_ledger = load_json(LEDGER_FILE, [])
@@ -1885,14 +2001,15 @@ def run_forward_tracker():
         c = str(r.get("code")).strip()
         sc = int(v98.to_float(r.get("score"), 0))
         is_h = bool(r.get("is_hold") or r.get("track_kind") == "HOLD" or v98.to_float(r.get("hold_cost"), 0.0) > 0)
-        # 如果已清仓且当年入池分 < 90，不再保留杂票；如果 >= 90 则继续留作历史90分验真！
+        lw_ok = is_lw_verified_for_top90(r.get("lw_mingpan"), r.get("lw_anpan"))
+        # 如果已清仓：仅当当年已通过老王验资且分 >= 90 才转作历史90分验真；否则移出持仓追踪（已平仓战绩在交割单里永久保留）
         if is_h and (c not in active_hold_codes):
-            if sc >= MIN_PICK_SCORE:
+            if sc >= MIN_PICK_SCORE and lw_ok:
                 r["is_hold"] = False
                 r["track_kind"] = "TOP90"
             else:
                 continue
-        if (not is_h) and sc < MIN_PICK_SCORE:
+        if (not is_h) and (sc < MIN_PICK_SCORE or not lw_ok):
             continue
         rid = str(r.get("id") or f"{'HOLD' if is_h else 'TOP90'}_{r.get('date', trade_date)}_{c}")
         r["id"] = rid
@@ -1900,12 +2017,12 @@ def run_forward_tracker():
             seen_ids.add(rid)
             records.append(r)
 
-    # 收集今日应入池目标：1) 全部已持仓股；2) docs/data.json 中总分 >= 90 的股票
+    # 收集今日应入池目标：1) 全部已持仓股；2) 必须经老王验资通过（明暗双入/明砸暗吸）且总分 >= 90 的尖子股！
     target_codes = set(active_hold_codes)
     top90_today = set()
     for c, dr in data_by_code.items():
         rk = int(v98.to_float(dr.get("rank_score"), v98.to_float(dr.get("focus_score"), 0)))
-        if rk >= MIN_PICK_SCORE:
+        if rk >= MIN_PICK_SCORE and is_lw_verified_for_top90(dr.get("lw_mingpan"), dr.get("lw_anpan")):
             top90_today.add(c)
             target_codes.add(c)
 
@@ -1922,6 +2039,8 @@ def run_forward_tracker():
         if existing:
             existing.update({
                 "hold_cost": new_rec["hold_cost"],
+                "hold_half_sell_px": new_rec.get("hold_half_sell_px"),
+                "eff_breakeven": new_rec.get("eff_breakeven"),
                 "entry": new_rec["entry"],
                 "score": new_rec["score"] or existing.get("score", 0),
                 "tech_score": new_rec["tech_score"] or existing.get("tech_score", 0),
