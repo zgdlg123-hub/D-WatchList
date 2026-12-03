@@ -21,7 +21,7 @@
     "code": "000997",
     "name": "新 大 陆",
     "group": "V15.7底→启",
-    "source": "auto",
+    "source": "manual",
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔥主力[底→启]｜2图·5灯·评78",
@@ -33,7 +33,11 @@
     "signal_score": 59,
     "signal_stop": 16.37,
     "signal_word": "底→启",
-    "signal_reason": "资金+雷达"
+    "signal_reason": "资金+雷达",
+    "hold_cost": 17.236,
+    "hold_peak": 17.236,
+    "hold_dd_pct": 3.5,
+    "hold_date": "2026-12-03"
   },
   {
     "code": "002967",
