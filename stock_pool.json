@@ -1,16 +1,5 @@
 [
   {
-    "code": "002967",
-    "name": "广电计量",
-    "group": "手动自选",
-    "source": "manual",
-    "hold_cost": 17.69,
-    "hold_peak": 17.69,
-    "hold_dd_pct": 3.5,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-03"
-  },
-  {
     "code": "002345",
     "name": "潮宏基",
     "group": "手动自选",
