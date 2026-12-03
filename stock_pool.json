@@ -1,5 +1,75 @@
 [
   {
+    "code": "002642",
+    "name": "荣联科技",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "600410",
+    "name": "华胜天成",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "603283",
+    "name": "赛腾股份",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "000547",
+    "name": "航天发展",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "000889",
+    "name": "中嘉博创",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "002144",
+    "name": "宏达高科",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "002565",
+    "name": "顺灏股份",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "603386",
+    "name": "骏亚科技",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "002930",
+    "name": "宏川智慧",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
+    "code": "000409",
+    "name": "云鼎科技",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-03"
+  },
+  {
     "code": "002452",
     "name": "长高电气",
     "group": "V15.6提纯共振",
