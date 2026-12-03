@@ -1,176 +1,455 @@
 {
-  "updated_at": "2026-12-04 07:49",
-  "trade_date": "2026-12-03",
-  "min_pick_score": 90,
-  "ledger_stat": {
-    "cnt": 0,
-    "win_cnt": 0,
-    "win_rate": 0.0,
-    "avg_net": 0.0,
-    "sum_net": 0.0
+  "generated_at": "2026-12-04 07:59",
+  "core_summary": {
+    "total": 3,
+    "open_cnt": 3,
+    "m7_s7": {
+      "cnt": 0,
+      "win": 0.0,
+      "avg": 0.0,
+      "pf": 0.0,
+      "worst": 0.0,
+      "best": 0.0,
+      "max_cl": 0
+    },
+    "m7_s10": {
+      "cnt": 0,
+      "win": 0.0,
+      "avg": 0.0,
+      "pf": 0.0,
+      "worst": 0.0,
+      "best": 0.0,
+      "max_cl": 0
+    },
+    "m8_s7": {
+      "cnt": 0,
+      "win": 0.0,
+      "avg": 0.0,
+      "pf": 0.0,
+      "worst": 0.0,
+      "best": 0.0,
+      "max_cl": 0
+    },
+    "s_tier": {
+      "cnt": 0,
+      "win": 0.0,
+      "avg": 0.0,
+      "pf": 0.0,
+      "worst": 0.0,
+      "best": 0.0,
+      "max_cl": 0
+    },
+    "a_tier": {
+      "cnt": 0,
+      "win": 0.0,
+      "avg": 0.0,
+      "pf": 0.0,
+      "worst": 0.0,
+      "best": 0.0,
+      "max_cl": 0
+    }
   },
-  "hold_cnt": 3,
-  "hold_avg_pnl": -0.16,
-  "top90_cnt": 13,
-  "settled_cnt": 0,
-  "fill_rate": 0.0,
-  "slip_pct": 0.25,
-  "knife_cnt": 0,
-  "flash_cnt": 0,
-  "x8_all": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "x8_real_all": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "x10_real_all": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "x7_real_all": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "af_all": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "x6_all": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "x8_r20": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "x8_real_r20": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "x10_real_r20": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "x6_r20": {
-    "cnt": 0,
-    "win": 0.0,
-    "avg": 0.0
-  },
-  "last_prev_date": "",
-  "yest_cnt": 0,
-  "lw_groups": [
-    {
-      "label": "明暗双入",
-      "total": 13,
-      "filled": 0,
-      "x6": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
+  "revival_summary": {
+    "total": 4,
+    "all_s7": {
+      "cnt": 0,
+      "win": 0.0,
+      "avg": 0.0,
+      "pf": 0.0,
+      "worst": 0.0,
+      "best": 0.0,
+      "max_cl": 0
+    },
+    "groups": [
+      {
+        "key": "REV_XI",
+        "name": "🟡 提纯[吸]+老王暗盘",
+        "total": 0,
+        "s7": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "s10": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "verdict": "⏳ 样本积累中 (0/30笔)",
+        "verdict_cls": "wait"
       },
-      "x8": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
+      {
+        "key": "REV_TU",
+        "name": "🔵 提纯[突]+老王暗盘",
+        "total": 0,
+        "s7": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "s10": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "verdict": "⏳ 样本积累中 (0/30笔)",
+        "verdict_cls": "wait"
       },
-      "x10r": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
+      {
+        "key": "REV_BOX",
+        "name": "📦 箱体倍阳+老王暗盘",
+        "total": 0,
+        "s7": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "s10": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "verdict": "⏳ 样本积累中 (0/30笔)",
+        "verdict_cls": "wait"
       },
-      "x7r": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
+      {
+        "key": "REV_6L_DIQI",
+        "name": "🔥 6灯过热底→启+老王暗盘",
+        "total": 0,
+        "s7": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "s10": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "verdict": "⏳ 样本积累中 (0/30笔)",
+        "verdict_cls": "wait"
+      },
+      {
+        "key": "REV_DRAGON_ZT",
+        "name": "🐉 低位首板/龙头+老王暗盘",
+        "total": 4,
+        "s7": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "s10": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "verdict": "⏳ 样本积累中 (0/30笔)",
+        "verdict_cls": "wait"
+      },
+      {
+        "key": "REV_OTHER_KW",
+        "name": "⚡ 其他共振+老王暗盘",
+        "total": 0,
+        "s7": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "s10": {
+          "cnt": 0,
+          "win": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "worst": 0.0,
+          "best": 0.0,
+          "max_cl": 0
+        },
+        "verdict": "⏳ 样本积累中 (0/30笔)",
+        "verdict_cls": "wait"
       }
+    ]
+  },
+  "ledger_summary": {
+    "cnt": 0,
+    "win": 0.0,
+    "avg": 0.0,
+    "sum_pct": 0.0,
+    "pf": 0.0,
+    "consec_losses": 0,
+    "streak_alert": false,
+    "curve": []
+  },
+  "core_rows": [
+    {
+      "id": "FWD_20261203_000997_C",
+      "track": "V17_CORE",
+      "sub_type": "A_DI_TO_QI",
+      "tier_label": "🔥 A级·3~5灯底→启(90+)",
+      "signal_date": "2026-12-03",
+      "code": "000997",
+      "name": "新 大 陆",
+      "industry": "计算机设备",
+      "pool_type": "DI_TO_QI",
+      "hit_word": "底→启",
+      "lights": 5,
+      "rank_score": 99,
+      "signal_close": 17.24,
+      "lw_label": "明暗双入",
+      "lw_mp_wan": 6216.8,
+      "lw_ap_wan": 11093.9,
+      "status": "PENDING",
+      "days_tracked": 0,
+      "t1_open_pct": null,
+      "fill_status": "PENDING",
+      "entry_m7": null,
+      "ret_s7_t5": null,
+      "ret_s10_t5": null,
+      "ret_m8_s7": null,
+      "raw_t5_ret": null,
+      "max_up_5d": null,
+      "max_dn_5d": null,
+      "exit_reason_s7": "",
+      "daily_closes": [],
+      "updated_at": "2026-12-04 07:59"
+    },
+    {
+      "id": "FWD_20261203_001390_C",
+      "track": "V17_CORE",
+      "sub_type": "S_LOW_QI",
+      "tier_label": "👑 S级·3~4灯启(90+)",
+      "signal_date": "2026-12-03",
+      "code": "001390",
+      "name": "古麒绒材",
+      "industry": "纺织制造",
+      "pool_type": "LOW_QI",
+      "hit_word": "低灯启",
+      "lights": 4,
+      "rank_score": 96,
+      "signal_close": 14.6,
+      "lw_label": "明暗双入",
+      "lw_mp_wan": 145.9,
+      "lw_ap_wan": 1384.0,
+      "status": "PENDING",
+      "days_tracked": 0,
+      "t1_open_pct": null,
+      "fill_status": "PENDING",
+      "entry_m7": null,
+      "ret_s7_t5": null,
+      "ret_s10_t5": null,
+      "ret_m8_s7": null,
+      "raw_t5_ret": null,
+      "max_up_5d": null,
+      "max_dn_5d": null,
+      "exit_reason_s7": "",
+      "daily_closes": [],
+      "updated_at": "2026-12-04 07:59"
+    },
+    {
+      "id": "FWD_20261203_605066_C",
+      "track": "V17_CORE",
+      "sub_type": "A_DI_TO_QI",
+      "tier_label": "🔥 A级·3~5灯底→启(90+)",
+      "signal_date": "2026-12-03",
+      "code": "605066",
+      "name": "天正电气",
+      "industry": "电网设备",
+      "pool_type": "DI_TO_QI",
+      "hit_word": "底→启",
+      "lights": 5,
+      "rank_score": 96,
+      "signal_close": 6.68,
+      "lw_label": "明暗双入",
+      "lw_mp_wan": 780.6,
+      "lw_ap_wan": 2094.8,
+      "status": "PENDING",
+      "days_tracked": 0,
+      "t1_open_pct": null,
+      "fill_status": "PENDING",
+      "entry_m7": null,
+      "ret_s7_t5": null,
+      "ret_s10_t5": null,
+      "ret_m8_s7": null,
+      "raw_t5_ret": null,
+      "max_up_5d": null,
+      "max_dn_5d": null,
+      "exit_reason_s7": "",
+      "daily_closes": [],
+      "updated_at": "2026-12-04 07:59"
     }
   ],
-  "pt_groups": [
+  "revival_rows": [
     {
-      "label": "👑低灯启",
-      "total": 2,
-      "filled": 0,
-      "x6": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x8": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x10r": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x7r": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      }
+      "id": "FWD_20261203_001308_R",
+      "track": "DARKPOOL_REVIVAL",
+      "sub_type": "REV_DRAGON_ZT",
+      "tier_label": "🐉 低位首板/龙头+老王暗盘",
+      "signal_date": "2026-12-03",
+      "code": "001308",
+      "name": "康冠科技",
+      "industry": "光学光电子",
+      "pool_type": "DRAGON",
+      "hit_word": "逆势龙",
+      "lights": 6,
+      "rank_score": 100,
+      "signal_close": 21.59,
+      "lw_label": "明暗双入",
+      "lw_mp_wan": 4747.6,
+      "lw_ap_wan": 4639.4,
+      "status": "PENDING",
+      "days_tracked": 0,
+      "t1_open_pct": null,
+      "fill_status": "PENDING",
+      "entry_m7": null,
+      "ret_s7_t5": null,
+      "ret_s10_t5": null,
+      "ret_m8_s7": null,
+      "raw_t5_ret": null,
+      "max_up_5d": null,
+      "max_dn_5d": null,
+      "exit_reason_s7": "",
+      "daily_closes": [],
+      "updated_at": "2026-12-04 07:59"
     },
     {
-      "label": "🔥底→启",
-      "total": 6,
-      "filled": 0,
-      "x6": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x8": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x10r": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x7r": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      }
+      "id": "FWD_20261203_601678_R",
+      "track": "DARKPOOL_REVIVAL",
+      "sub_type": "REV_DRAGON_ZT",
+      "tier_label": "🐉 低位首板/龙头+老王暗盘",
+      "signal_date": "2026-12-03",
+      "code": "601678",
+      "name": "滨化股份",
+      "industry": "化学原料",
+      "pool_type": "DRAGON",
+      "hit_word": "逆势龙",
+      "lights": 5,
+      "rank_score": 99,
+      "signal_close": 4.64,
+      "lw_label": "明暗双入",
+      "lw_mp_wan": 8505.2,
+      "lw_ap_wan": 4639.1,
+      "status": "PENDING",
+      "days_tracked": 0,
+      "t1_open_pct": null,
+      "fill_status": "PENDING",
+      "entry_m7": null,
+      "ret_s7_t5": null,
+      "ret_s10_t5": null,
+      "ret_m8_s7": null,
+      "raw_t5_ret": null,
+      "max_up_5d": null,
+      "max_dn_5d": null,
+      "exit_reason_s7": "",
+      "daily_closes": [],
+      "updated_at": "2026-12-04 07:59"
     },
     {
-      "label": "🚀低位龙头",
-      "total": 5,
-      "filled": 0,
-      "x6": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x8": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x10r": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      },
-      "x7r": {
-        "cnt": 0,
-        "win": 0.0,
-        "avg": 0.0
-      }
+      "id": "FWD_20261203_002069_R",
+      "track": "DARKPOOL_REVIVAL",
+      "sub_type": "REV_DRAGON_ZT",
+      "tier_label": "🐉 低位首板/龙头+老王暗盘",
+      "signal_date": "2026-12-03",
+      "code": "002069",
+      "name": "獐子岛",
+      "industry": "渔业",
+      "pool_type": "DRAGON",
+      "hit_word": "逆势龙",
+      "lights": 6,
+      "rank_score": 96,
+      "signal_close": 3.74,
+      "lw_label": "明暗双入",
+      "lw_mp_wan": 4893.8,
+      "lw_ap_wan": 2235.5,
+      "status": "PENDING",
+      "days_tracked": 0,
+      "t1_open_pct": null,
+      "fill_status": "PENDING",
+      "entry_m7": null,
+      "ret_s7_t5": null,
+      "ret_s10_t5": null,
+      "ret_m8_s7": null,
+      "raw_t5_ret": null,
+      "max_up_5d": null,
+      "max_dn_5d": null,
+      "exit_reason_s7": "",
+      "daily_closes": [],
+      "updated_at": "2026-12-04 07:59"
+    },
+    {
+      "id": "FWD_20261203_603977_R",
+      "track": "DARKPOOL_REVIVAL",
+      "sub_type": "REV_DRAGON_ZT",
+      "tier_label": "🐉 低位首板/龙头+老王暗盘",
+      "signal_date": "2026-12-03",
+      "code": "603977",
+      "name": "国泰集团",
+      "industry": "化学制品",
+      "pool_type": "DRAGON",
+      "hit_word": "逆势龙",
+      "lights": 6,
+      "rank_score": 94,
+      "signal_close": 10.36,
+      "lw_label": "明暗双入",
+      "lw_mp_wan": 7629.0,
+      "lw_ap_wan": 7652.9,
+      "status": "PENDING",
+      "days_tracked": 0,
+      "t1_open_pct": null,
+      "fill_status": "PENDING",
+      "entry_m7": null,
+      "ret_s7_t5": null,
+      "ret_s10_t5": null,
+      "ret_m8_s7": null,
+      "raw_t5_ret": null,
+      "max_up_5d": null,
+      "max_dn_5d": null,
+      "exit_reason_s7": "",
+      "daily_closes": [],
+      "updated_at": "2026-12-04 07:59"
     }
-  ]
+  ],
+  "ledger_rows": []
 }
