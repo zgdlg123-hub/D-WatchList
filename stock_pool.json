@@ -108,28 +108,6 @@
     "res_price": 10.86
   },
   {
-    "code": "600301",
-    "name": "华锡有色",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破46.37点火",
-    "def_price": 42.48,
-    "res_price": 46.98
-  },
-  {
-    "code": "000683",
-    "name": "博源化工",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破6.38点火",
-    "def_price": 5.79,
-    "res_price": 6.57
-  },
-  {
     "code": "600710",
     "name": "苏美达",
     "group": "V15.7蓄势预备",
