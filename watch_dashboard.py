@@ -984,6 +984,23 @@ let USER_CHOSE_TAB = false;
 let IND_FETCHING = false;
 let ANN_FETCHING = false;
 let SHOW_AUCTION_MANUAL = false;
+const SMART_BATCH_KEY = "DWL_SMART_BATCH_V1";
+function saveSmartBatchState(codes, title) {
+  const arr = Array.from(new Set((codes || []).map(c => String(c).trim()).filter(Boolean)));
+  try {
+    if (arr.length) localStorage.setItem(SMART_BATCH_KEY, JSON.stringify({ codes: arr, title: title || "🩺 一键智选", ts: Date.now() }));
+    else localStorage.removeItem(SMART_BATCH_KEY);
+  } catch (_) {}
+}
+function loadSmartBatchState() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(SMART_BATCH_KEY) || "null");
+    if (obj && Array.isArray(obj.codes) && obj.codes.length) {
+      return { codes: obj.codes.map(c => String(c).trim()).filter(Boolean), title: obj.title || "🩺 一键智选" };
+    }
+  } catch (_) {}
+  return null;
+}
 let MODAL_NAV_CODES = [];
 let MODAL_NAV_TITLE = "🩺 一键智选";
 let INPUT_LOCK = false;
@@ -4291,9 +4308,40 @@ function updateOpenModalLiveDom() {
 }
 async function openStockModal(code, tab="brief") {
   const cStr = String(code).trim();
-  const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
-  if (!s) return;
+  let s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
+  if (!s) {
+    // 若当前内存里刚被重算覆盖或代码稍迟同步，尝试从全池/本地缓存抢救或拉取基础行情
+    const savedBatch = loadSmartBatchState();
+    if (savedBatch && savedBatch.codes.includes(cStr)) {
+      const today = getEffectiveTradeDate() || getBjPartsNow().dateStr;
+      s = {
+        code: cStr, name: cStr, group: "一键智选", source: "smart",
+        added_date: today, tech_date: STATE.tech_date || today,
+        pool_type: "DIAG", v98_tag: "一键智选·待点计算", hit_summary: "⏳ 待点计算",
+        price: 0, change_pct: 0, hsl: 0, focus_score: 0, rank_score: 0, need_calc: true,
+        zones: { dip_px: 0, stop_line: 0, buy_lo: 0, buy_hi: 0, sell_lo: 0, sell_hi: 0 },
+      };
+      STATE.rows = STATE.rows || [];
+      STATE.rows.unshift(s);
+    } else {
+      return;
+    }
+  }
   OPEN_CHART_CODE = cStr; MODAL_TAB = "unified";
+  // 关键修复：确保所有「一键智选」标的与当前批次列表始终包含在一起，不丢任何一只
+  const smartPoolCodes = (STATE.rows || []).filter(isRowSmart).map(x => String(x.code).trim()).filter(Boolean);
+  const savedBatch = loadSmartBatchState();
+  const baseNav = Array.isArray(MODAL_NAV_CODES) && MODAL_NAV_CODES.length ? MODAL_NAV_CODES : (savedBatch ? savedBatch.codes : []);
+  if (MODAL_NAV_TITLE === "🩺 一键智选" || smartPoolCodes.includes(cStr)) {
+    const mergedNav = Array.from(new Set([cStr].concat(baseNav).concat(smartPoolCodes)));
+    if (mergedNav.length > 0) {
+      MODAL_NAV_CODES = mergedNav;
+      MODAL_NAV_TITLE = "🩺 一键智选";
+      saveSmartBatchState(MODAL_NAV_CODES, MODAL_NAV_TITLE);
+    }
+  } else if (baseNav.length > 0 && !baseNav.includes(cStr)) {
+    MODAL_NAV_CODES = Array.from(new Set([cStr].concat(baseNav)));
+  }
   const pct = Number(s.change_pct || 0), pctColor = pct >= 0 ? "#ff453a" : "#30d158";
   const topMark = s.buy_rank ? ` 🥇精选${s.buy_rank}` : (s.dragon_rank ? ` 🚀龙${s.dragon_rank}` : "");
   const indTxt = s.real_industry ? ` ｜ ${esc(s.real_industry)}` : "";
@@ -4724,16 +4772,24 @@ function startLiveLoop() {
 }
 async function syncLatestDataFromGh() {
   if (!getPat() || !REPO) return;
+  const keepCode = OPEN_CHART_CODE || PROTECT_MODAL_CODE || "";
   try {
     const { data } = await ghGetJsonFile("docs/data.json");
     if (data && Array.isArray(data.rows)) {
       STATE = data;
       if (!STATE.tech_date) STATE.tech_date = STATE.trade_date || "";
       if (!STATE.lw_date) STATE.lw_date = STATE.trade_date || "";
-      STALE_WARNED = false; mergeCachedLaowangIntoState();
+      STALE_WARNED = false;
+      mergeCachedLaowangIntoState();
+      ensureSmartRowsAndNavSurvive(keepCode);
       if (!isAnyInputModalOpen()) {
         renderTable();
-        updateOpenModalLiveDom();
+        if (keepCode) {
+          OPEN_CHART_CODE = keepCode;
+          openStockModal(keepCode, MODAL_TAB || "brief");
+        } else {
+          updateOpenModalLiveDom();
+        }
         refreshLiveQuotes(false);
       } else {
         PENDING_TABLE_RENDER = true;
@@ -4799,15 +4855,63 @@ async function triggerFullPoolRecalc() {
   return await triggerCloudWatch("watch_only", "正在全池统一重算所有股票四图与信号（完成后自动刷新界面）...", {}, false);
 }
 
+function ensureSmartRowsAndNavSurvive(targetCode="") {
+  const saved = loadSmartBatchState();
+  const navCodes = Array.from(new Set(
+    (Array.isArray(MODAL_NAV_CODES) && MODAL_NAV_CODES.length ? MODAL_NAV_CODES : [])
+      .concat(saved && saved.codes ? saved.codes : [])
+      .concat((STATE.rows || []).filter(isRowSmart).map(x => String(x.code).trim()))
+      .concat(targetCode ? [String(targetCode).trim()] : [])
+      .filter(Boolean)
+  ));
+  const today = getEffectiveTradeDate() || getBjPartsNow().dateStr;
+  STATE.rows = STATE.rows || [];
+  const byCode = {};
+  STATE.rows.forEach(r => { byCode[String(r.code).trim()] = r; });
+  navCodes.forEach(c => {
+    if (byCode[c]) {
+      if (saved && saved.codes && saved.codes.includes(c) && !isRowManualOnly(byCode[c])) {
+        byCode[c].source = "smart";
+        byCode[c].group = "一键智选";
+      }
+      if (Number(byCode[c].focus_score || 0) > 0 || CHARTS_MAP[c]) {
+        byCode[c].need_calc = false;
+      }
+    } else {
+      STATE.rows.unshift({
+        code: c, name: c, group: "一键智选", source: "smart",
+        added_date: today, tech_date: STATE.tech_date || today,
+        pool_type: "DIAG", matched_engines: [], v98_tag: "一键智选·待点计算",
+        hit_summary: "⏳ 待点计算", real_industry: "",
+        price: 0, change_pct: 0, hsl: 0, focus_score: 0, rank_score: 0, lights: 0, need_calc: true,
+        zones: { dip_px: 0, stop_line: 0, buy_lo: 0, buy_hi: 0, sell_lo: 0, sell_hi: 0 },
+      });
+    }
+  });
+  if (navCodes.length > 0) {
+    MODAL_NAV_CODES = navCodes;
+    MODAL_NAV_TITLE = "🩺 一键智选";
+    saveSmartBatchState(MODAL_NAV_CODES, MODAL_NAV_TITLE);
+  }
+  recomputeAndSortAll();
+}
+
 async function triggerBatchModalRecalc() {
   if (!requirePat()) return false;
-  const codes = Array.from(new Set((MODAL_NAV_CODES || []).map(c => String(c).trim()).filter(Boolean)));
+  const saved = loadSmartBatchState();
+  const codes = Array.from(new Set(
+    (Array.isArray(MODAL_NAV_CODES) && MODAL_NAV_CODES.length ? MODAL_NAV_CODES : [])
+      .concat(saved && saved.codes ? saved.codes : [])
+      .map(c => String(c).trim()).filter(Boolean)
+  ));
   if (!codes.length) {
     if (OPEN_CHART_CODE) return await triggerSingleStockRecalc(OPEN_CHART_CODE, "");
     return false;
   }
   const curOpen = OPEN_CHART_CODE || codes[0];
-  showGlobalRefresh(`☁️ 正在同步并刷新本批 ${codes.length} 只后台四图与评分（只算本批，不动全池）...`, "fast", 0, false);
+  PROTECT_MODAL_CODE = curOpen;
+  saveReturnModalCode(curOpen);
+  showGlobalRefresh(`☁️ 正在同步并刷新本批 ${codes.length} 只后台四图与评分（保持弹窗不关）...`, "fast", 0, false);
   try {
     const today = getBjPartsNow().dateStr;
     const rowsByCode = {};
@@ -4820,6 +4924,9 @@ async function triggerBatchModalRecalc() {
           const r = rowsByCode[c];
           list.unshift({ code: c, name: (r && r.name) || c, group: (r && r.group) || "一键智选", source: (r && r.source) || "smart", added_date: today });
           byCode[c] = list[0];
+        } else if (byCode[c].source !== "manual") {
+          byCode[c].source = "smart";
+          byCode[c].group = "一键智选";
         }
       });
       return list;
@@ -4830,9 +4937,13 @@ async function triggerBatchModalRecalc() {
     return false;
   }
   const ok = await triggerCloudWatch("watch_only", `正在后台极速计算本批 ${codes.length} 只四联图与评分...`, {}, true);
+  ensureSmartRowsAndNavSurvive(curOpen);
+  renderTable();
   if (ok) {
     await ensureChartsLoaded(true, curOpen);
-    if (OPEN_CHART_CODE) openStockModal(OPEN_CHART_CODE, "brief");
+    openStockModal(curOpen, "brief");
+  } else if (curOpen) {
+    openStockModal(curOpen, "brief");
   }
   return ok;
 }
@@ -4841,7 +4952,9 @@ async function triggerSingleStockRecalc(code, name) {
   if (!requirePat()) return false;
   const cStr = String(code || "").trim();
   const label = name ? `${name}(${cStr})` : cStr;
-  showGlobalRefresh(`⚡ 正在提交【仅重算 ${label}】单票快算请求（不动池内其他票）...`, "fast", 0, false);
+  PROTECT_MODAL_CODE = cStr;
+  saveReturnModalCode(cStr);
+  showGlobalRefresh(`⚡ 正在提交【仅重算 ${label}】单票快算请求（保持弹窗不关）...`, "fast", 0, false);
   try {
     await writeDiagReqFile([cStr]);
   } catch (e) {
@@ -4849,11 +4962,13 @@ async function triggerSingleStockRecalc(code, name) {
     return false;
   }
   const ok = await triggerCloudWatch("watch_only", `正在单票极速重算 ${label}（只算此股不动全池）...`, {}, true);
+  ensureSmartRowsAndNavSurvive(cStr);
+  renderTable();
   if (ok) {
-    if (OPEN_CHART_CODE === cStr) {
-      await ensureChartsLoaded(true);
-      openStockModal(cStr, MODAL_TAB);
-    }
+    await ensureChartsLoaded(true, cStr);
+    openStockModal(cStr, MODAL_TAB);
+  } else if (cStr) {
+    openStockModal(cStr, MODAL_TAB);
   }
   return ok;
 }
@@ -5261,10 +5376,12 @@ async function ingestStocksToSmartAndOpen(resolvedList, failedReasons=[], skipCl
   fetchIndustriesForPool();
   fetchAnnouncementsForPool();
 
-  // 把新加入的股票置顶 + 保留当前「一键智选」里的其他股票一起放进顶部切换栏，方便连续加股后再统一计算！
+  // 把新加入的股票置顶 + 保留「一键智选」里全部股票一起放进顶部切换栏并持久化，方便连续加股后再统一计算！
   const existingSmartCodes = getRowsForTab("smart").map(r => String(r.code).trim()).filter(Boolean);
-  MODAL_NAV_CODES = Array.from(new Set(allNewCodes.concat(existingSmartCodes)));
+  const prevNav = Array.isArray(MODAL_NAV_CODES) ? MODAL_NAV_CODES : [];
+  MODAL_NAV_CODES = Array.from(new Set(allNewCodes.concat(existingSmartCodes).concat(prevNav)));
   MODAL_NAV_TITLE = "🩺 一键智选";
+  saveSmartBatchState(MODAL_NAV_CODES, MODAL_NAV_TITLE);
   const skipTip = failedReasons.length ? `（另跳过${failedReasons.length}项）` : "";
   showGlobalRefresh(`⚡ 已秒入「🩺 一键智选」+${allNewCodes.length}只${skipTip}！已弹出切换窗，准备好后点「🧮 开始计算」`, "done", 6500, false);
   openStockModal(allNewCodes[0], "brief");
@@ -5450,9 +5567,15 @@ window.addEventListener("resize", () => {
 });
 (async () => {
   updateBindBtn();
+  const savedBatch = loadSmartBatchState();
+  if (savedBatch && Array.isArray(savedBatch.codes) && savedBatch.codes.length) {
+    MODAL_NAV_CODES = savedBatch.codes;
+    MODAL_NAV_TITLE = savedBatch.title || "🩺 一键智选";
+  }
   const returnCode = peekReturnModalCode();
   if (returnCode) PROTECT_MODAL_CODE = returnCode;
   mergeCachedLaowangIntoState();
+  ensureSmartRowsAndNavSurvive(returnCode || "");
   renderTable();
   const gotLw = await receiveLaowangFromHash();
   let reopened = false;
