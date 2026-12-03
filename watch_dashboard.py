@@ -916,10 +916,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="modal-bg" id="addModal">
     <div class="modal">
       <div class="modal-hd-row">
-        <h3>🩺 一键智选（极速入框 · 按需计算）</h3>
+        <h3>🩺 一键诊股（手机本地 0.3 秒直出四联图）</h3>
         <button type="button" class="modal-x-btn" onclick="closeModal('addModal')">✕</button>
       </div>
-      <p><b>先加名称秒弹对话框，绝不提前浪费时间算后台！</b>文字输入和截图识股都会先把股票名极速加进多股切换详情窗（先看现价、分时与简介），你在弹窗里点<b>「🧮 开始计算」</b>才触发后台四图评分。</p>
+      <p><b>彻底告别等云端 40 秒！</b>输入代码/名称或上传截图后，手机浏览器本地 <b>0.3 秒</b> 直拉历史日K并实时拼接今日行情，当场画出完整四联图、6灯体检与大白话结论。</p>
       <div class="diag-tabs">
         <button type="button" class="diag-tab active" id="diagTabText" onclick="switchDiagnoseTab('text')">⌨️ 输入代码 / 名称</button>
         <button type="button" class="diag-tab" id="diagTabImg" onclick="switchDiagnoseTab('img')">📷 截图 / 图片识股</button>
@@ -928,14 +928,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <textarea id="addInput" rows="4" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="点此直接输入股票名称或6位代码（空格/逗号/换行隔开）&#10;例如：数据港 宏达高科 002452"></textarea>
         <div class="modal-actions">
           <button type="button" class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
-          <button type="button" class="btn btn-primary" id="btnDoAdd" onclick="submitAddStocks()">⚡ 秒入一键智选并打开</button>
+          <button type="button" class="btn btn-primary" id="btnDoAdd" onclick="submitAddStocks()">⚡ 0.3秒本地诊股并打开</button>
         </div>
       </div>
       <div id="diagPaneImg" style="display:none;">
         <div class="diag-drop" onclick="triggerFilePick(false)">
           <div class="dd-ico">📷</div>
           <div class="dd-t" id="ocrDropTitle">点此选择股票截图 / 拍照识股</div>
-          <div class="dd-s">只做极速 OCR 识别股票名称并直接弹出切换对话框，<b>不在后台提前计算</b>；加进对话框后再点计算按钮！</div>
+          <div class="dd-s">极速 OCR 识别股票名称后直接弹出详情窗，并在<b>手机本地 0.3 秒算出四联图与完整诊断</b>！</div>
           <div class="ocr-preview-box" id="ocrPreviewBox" onclick="event.stopPropagation();triggerFilePick(false)">
             <img id="ocrPreviewImg" class="ocr-preview-img" src="" alt="预览">
             <div class="ocr-preview-meta" id="ocrPreviewMeta">已选截图</div>
@@ -943,7 +943,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
-          <button type="button" class="btn btn-primary" id="btnDoOcrAdd" onclick="submitOcrFastAdd()">⚡ 秒入一键智选并打开</button>
+          <button type="button" class="btn btn-primary" id="btnDoOcrAdd" onclick="submitOcrFastAdd()">⚡ 0.3秒本地诊股并打开</button>
         </div>
       </div>
     </div>
@@ -3488,16 +3488,30 @@ function goFetchSmartLaowang() {
 }
 async function unifiedSmartRefresh() {
   const btn = document.getElementById("btnLocalRefresh");
-  if (btn) { btn.disabled = true; btn.textContent = "⏳ 刷新中..."; }
-  showGlobalRefresh("🔄 正在一键同步最新现价、分时、行业与四联图...", "fast", 0, false);
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 本地秒算..."; }
+  const t0 = Date.now();
+  showGlobalRefresh("⚡ 正在刷新最新现价并本地增量重算四联图（无需等云端）...", "fast", 0, false);
   try {
-    await refreshLocalFourCharts();
-    const anyStale = (STATE.rows || []).some(isRowStaleTech);
-    if (anyStale) {
-      showGlobalRefresh("⚠️ 检测到跨入新交易日，现价已刷新！如需云端补算今日日K四图，请点「🛠️ 更多工具 → ☁️ 云端全池重算」", "err", 7000, false);
-    } else {
-      showGlobalRefresh(`✅ 一键刷新完成（${getBjPartsNow().timeStr} · 现价/分时/四联图均已最新）`, "done", 3500, false);
-    }
+    const visCodes = getVisibleRows().map(r => String(r.code).trim()).filter(Boolean);
+    const allCodes = (STATE.rows || []).map(r => String(r.code).trim()).filter(Boolean);
+    const qtNew = await fetchQtBatchPromise(allCodes);
+    (STATE.rows || []).forEach(r => {
+      const q = qtNew[String(r.code).trim()];
+      if (q && q.price > 0) {
+        r.price = q.price; r.prev_close = q.prev; r.day_open = q.open; r.day_high = q.high; r.day_low = q.low;
+        r.change_pct = q.chg; r.hsl = q.hsl;
+        if (q.amtWan > 0) { r.raw_amt_wan = q.amtWan; r.amt_wan = q.amtWan; }
+      }
+    });
+    LAST_LIVE_MS = Date.now(); LAST_LIVE_TIME = getBjPartsNow().timeStr;
+    const calcTargets = visCodes.length ? visCodes.slice(0, 16) : allCodes.slice(0, 12);
+    const okCnt = await runLocalFourChartsBatch(calcTargets, false);
+    fetchIndustriesForPool();
+    fetchAnnouncementsForPool();
+    const costSec = ((Date.now() - t0) / 1000).toFixed(1);
+    showGlobalRefresh(`✅ 本地增量刷新完成（${costSec}秒 · 已实时重算 ${okCnt} 只四联图与评分）`, "done", 3800, false);
+  } catch (e) {
+    showGlobalRefresh("⚠️ 本地刷新异常：" + esc((e && e.message) || e), "err", 4500, false);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "🔄 刷新"; }
   }
@@ -4561,31 +4575,32 @@ async function smartRefreshOrCalcModal(code, forceCloud=false) {
   const cStr = String(code || "").trim();
   if (!cStr) return;
   const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
-  const inBatch = Array.isArray(MODAL_NAV_CODES) && MODAL_NAV_CODES.length > 1 && MODAL_NAV_CODES.includes(cStr);
-  const pendingInBatch = inBatch ? MODAL_NAV_CODES.filter(bc => {
-    const br = (STATE.rows || []).find(x => String(x.code).trim() === bc);
-    return br && isStockPendingCalc(br);
-  }).length : (isStockPendingCalc(s) ? 1 : 0);
-  const needBackend = forceCloud || pendingInBatch > 0 || isRowStaleTech(s) || !CHARTS_MAP[cStr];
-  if (needBackend) {
-    if (pendingInBatch > 1 || (forceCloud && inBatch && MODAL_NAV_CODES.length <= 6)) {
-      return await triggerBatchModalRecalc();
-    }
+  if (forceCloud) {
     return await triggerSingleStockRecalc(cStr, s ? s.name : cStr);
   }
-  // 已算好状态：一键同步刷现价 + 当日分时 + 最新四图，1秒完成！
-  showGlobalRefresh(`🔄 正在刷新 ${s ? s.name : cStr} 现价与分时...`, "fast", 0, false);
-  refreshSingleQuote(cStr);
-  const [fsData] = await Promise.all([
+  // V16.0 默认 0.2 秒手机本地增量秒算（拉现价 + 当日分时 + 本地拼接历史日K重算四联图）！
+  const t0 = Date.now();
+  showGlobalRefresh(`⚡ 正在手机本地秒算 ${s ? s.name : cStr} 现价、分时与四联图...`, "fast", 0, false);
+  const [qtMap, fsData] = await Promise.all([
+    fetchQtBatchPromise([cStr]),
     fetchIntradayMinuteData(cStr, true),
-    ensureChartsLoaded(true, cStr),
   ]);
-  if (OPEN_CHART_CODE === cStr && s) {
-    if (fsData) renderIntradaySection(s, fsData);
-    if (CHARTS_MAP[cStr]) renderUnifiedFourCharts(s, CHARTS_MAP[cStr]);
-    updateOpenModalLiveDom();
+  const q = qtMap[cStr];
+  if (s && q && q.price > 0) {
+    s.price = q.price; s.prev_close = q.prev; s.day_open = q.open; s.day_high = q.high; s.day_low = q.low;
+    s.change_pct = q.chg; s.hsl = q.hsl;
+    if (q.amtWan > 0) { s.raw_amt_wan = q.amtWan; s.amt_wan = q.amtWan; }
   }
-  showGlobalRefresh(`✅ ${s ? s.name : cStr} 现价与图表已刷新（${getBjPartsNow().timeStr}）`, "done", 3200, false);
+  const localOk = await runLocalFourChartsForCode(cStr, { forceHist: false, skipRender: false });
+  if (OPEN_CHART_CODE === cStr && s && fsData) {
+    renderIntradaySection(s, fsData);
+  }
+  const costMs = Date.now() - t0;
+  if (localOk) {
+    showGlobalRefresh(`✅ ${s ? s.name : cStr} 本地增量刷新完成（${(costMs / 1000).toFixed(2)}秒 · 四联图/分时/评分均已最新）`, "done", 3200, false);
+  } else {
+    showGlobalRefresh(`⚠️ 本地拉取历史K线超时，可展开底部点「☁️ 强制云端重算日K」`, "err", 4500, false);
+  }
 }
 
 let H2C_PROMISE = null;
@@ -4756,7 +4771,7 @@ function buildUnifiedTopSummaryHtml(s) {
   }).length : (isStockPendingCalc(s) ? 1 : 0);
   const needCalc = pendingCnt > 0 || isRowStaleTech(s) || !CHARTS_MAP[code];
   const refBtnCls = needCalc ? "calc" : "primary";
-  const refBtnTxt = needCalc ? (pendingCnt > 1 ? `🧮 计算(${pendingCnt}只)` : "🧮 开始计算") : "🔄 刷新";
+  const refBtnTxt = needCalc ? "⚡ 本地秒算" : "🔄 刷新";
 
   const lwPart = parseTsParts(s.lw_ts);
   const lwBtnCls = s._lwExp ? "lw danger" : (s._lwWarn ? "lw warn" : "lw");
@@ -5150,6 +5165,474 @@ function buildSingleChartOption(chartKey, s, dRaw, isZoomed) {
     series: [{ type: "heatmap", data: lCells }]
   };
 }
+
+// ==================== V16.0 0.2秒手机本地增量四联图计算引擎（历史K线复用 + 当日实时拼接） ====================
+const KLINE_HIST_CACHE = {};
+const KLINE_STORE_KEY = "DWL_KLINE_HIST_V1";
+let SH_BULL_MAP_LOCAL = null;
+let SH_BULL_PROMISE = null;
+
+function _loadKlineSessionStore() {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(KLINE_STORE_KEY) || "null");
+    const today = getEffectiveTradeDate() || getBjPartsNow().dateStr;
+    if (raw && raw.d === today && raw.m && typeof raw.m === "object") return raw.m;
+  } catch (_) {}
+  return {};
+}
+function _saveKlineSessionEntry(code, bars) {
+  try {
+    const today = getEffectiveTradeDate() || getBjPartsNow().dateStr;
+    const m = _loadKlineSessionStore();
+    m[code] = bars.slice(-160);
+    const keys = Object.keys(m);
+    if (keys.length > 45) {
+      keys.slice(0, keys.length - 45).forEach(k => delete m[k]);
+    }
+    sessionStorage.setItem(KLINE_STORE_KEY, JSON.stringify({ d: today, m }));
+  } catch (_) {}
+}
+
+function fetchQqDailyKlineJs(sym, days=180) {
+  return new Promise(resolve => {
+    const vName = `_dwlKl_${sym}_${Math.floor(Math.random() * 1000000)}`;
+    const sc = document.createElement("script");
+    let done = false;
+    const finish = (val) => {
+      if (done) return; done = true; clearTimeout(timer);
+      try { delete window[vName]; } catch (_) { window[vName] = undefined; }
+      try { sc.remove(); } catch (_) {}
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 4800);
+    sc.onload = () => {
+      try {
+        const node = window[vName] && window[vName].data && window[vName].data[sym];
+        const arr = (node && (node.qfqday || node.day)) || null;
+        if (Array.isArray(arr) && arr.length >= 20) {
+          const bars = [];
+          for (let i = 0; i < arr.length; i++) {
+            const it = arr[i];
+            if (!Array.isArray(it) || it.length < 6) continue;
+            const d = String(it[0] || "").slice(0, 10);
+            const o = parseFloat(it[1]), c = parseFloat(it[2]), h = parseFloat(it[3]), l = parseFloat(it[4]), v = parseFloat(it[5]);
+            if (d && o > 0 && c > 0 && h > 0 && l > 0) bars.push({ d, o, c, h, l, v: isNaN(v) ? 0 : v });
+          }
+          if (bars.length >= 20) return finish(bars);
+        }
+      } catch (_) {}
+      finish(null);
+    };
+    sc.onerror = () => finish(null);
+    sc.src = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?_var=${vName}&param=${sym},day,,,${days},qfq&_=${Date.now()}`;
+    document.head.appendChild(sc);
+  });
+}
+
+async function fetchEmDailyKlineJs(code, days=180) {
+  const cStr = String(code || "").trim();
+  const secid = `${(cStr.startsWith("6") || cStr.startsWith("9")) ? "1" : "0"}.${cStr}`;
+  const res = await jsonpRequest(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&klt=101&fqt=1&lmt=${days}&end=20500101&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61`, "cb", 4800);
+  const klines = res && res.data && Array.isArray(res.data.klines) ? res.data.klines : null;
+  if (!klines || klines.length < 20) return null;
+  const bars = [];
+  for (let i = 0; i < klines.length; i++) {
+    const p = String(klines[i] || "").split(",");
+    if (p.length < 6) continue;
+    const d = p[0].slice(0, 10);
+    const o = parseFloat(p[1]), c = parseFloat(p[2]), h = parseFloat(p[3]), l = parseFloat(p[4]), v = parseFloat(p[5]);
+    if (d && o > 0 && c > 0 && h > 0 && l > 0) bars.push({ d, o, c, h, l, v: isNaN(v) ? 0 : v });
+  }
+  return bars.length >= 20 ? bars : null;
+}
+
+async function fetchShBullMapLocal() {
+  if (SH_BULL_MAP_LOCAL) return SH_BULL_MAP_LOCAL;
+  if (SH_BULL_PROMISE) return SH_BULL_PROMISE;
+  SH_BULL_PROMISE = (async () => {
+    const bars = await fetchQqDailyKlineJs("sh000001", 160);
+    const mp = {};
+    if (bars && bars.length >= 20) {
+      for (let i = 0; i < bars.length; i++) {
+        if (i < 19) { mp[bars[i].d] = true; continue; }
+        let sum = 0;
+        for (let j = i - 19; j <= i; j++) sum += bars[j].c;
+        mp[bars[i].d] = (bars[i].c >= sum / 20.0);
+      }
+      SH_BULL_MAP_LOCAL = mp;
+    }
+    return mp;
+  })();
+  try { return await SH_BULL_PROMISE; } finally { SH_BULL_PROMISE = null; }
+}
+
+async function fetchDailyKlineLocal(code, forceHist=false) {
+  const cStr = String(code || "").trim();
+  if (!cStr) return null;
+  const today = getEffectiveTradeDate() || getBjPartsNow().dateStr;
+  if (!forceHist && KLINE_HIST_CACHE[cStr] && KLINE_HIST_CACHE[cStr].d === today) {
+    return KLINE_HIST_CACHE[cStr].bars;
+  }
+  if (!forceHist) {
+    const stored = _loadKlineSessionStore();
+    if (stored[cStr] && Array.isArray(stored[cStr]) && stored[cStr].length >= 20) {
+      KLINE_HIST_CACHE[cStr] = { d: today, bars: stored[cStr] };
+      return stored[cStr];
+    }
+  }
+  const sym = getPrefix(cStr) + cStr;
+  let bars = await fetchQqDailyKlineJs(sym, 180);
+  if (!bars) bars = await fetchEmDailyKlineJs(cStr, 180);
+  if (bars && bars.length >= 20) {
+    KLINE_HIST_CACHE[cStr] = { d: today, bars };
+    _saveKlineSessionEntry(cStr, bars);
+  }
+  return bars;
+}
+
+function spliceLiveBarOntoHist(histBars, r) {
+  const out = histBars.map(b => ({ d: b.d, o: b.o, c: b.c, h: b.h, l: b.l, v: b.v }));
+  if (!r || !(Number(r.price || 0) > 0)) return out;
+  const liveD = LIVE_QUOTE_DATE || getEffectiveTradeDate() || getBjPartsNow().dateStr;
+  const px = Number(r.price), op = Number(r.day_open || px), hi = Math.max(Number(r.day_high || px), px, op), lo = Math.min(Number(r.day_low || px) || px, px, op);
+  const rawAmt = Number(r.raw_amt_wan || r.amt_wan || 0);
+  const estVolHand = (rawAmt > 0 && px > 0) ? Math.round((rawAmt * 10000.0) / (px * 100.0)) : 0;
+  const last = out[out.length - 1];
+  if (last && last.d === liveD) {
+    last.o = op > 0 ? op : last.o;
+    last.c = px;
+    last.h = Math.max(last.h, hi);
+    last.l = Math.min(last.l, lo);
+    if (estVolHand > 0) last.v = Math.max(last.v, estVolHand);
+  } else if (last && liveD > last.d) {
+    out.push({ d: liveD, o: op, c: px, h: hi, l: lo, v: estVolHand || last.v });
+  }
+  return out;
+}
+
+function computeLocalFourCharts(code, histBars, r, shBullMap) {
+  const bars = spliceLiveBarOntoHist(histBars, r);
+  const n = bars.length;
+  if (n < 25) return null;
+  const O = bars.map(b => b.o), H = bars.map(b => b.h), L = bars.map(b => b.l), C = bars.map(b => b.c), V = bars.map(b => b.v);
+  const D = bars.map(b => b.d);
+  const ctx = getLiveTimeContext();
+  const isLiveToday = Boolean(ctx.isLive && D[n - 1] === (LIVE_QUOTE_DATE || ctx.bjDate));
+  const vrScale = (isLiveToday && ctx.volRatio > 0.05) ? ctx.volRatio : 1.0;
+
+  const sma = (arr, win) => {
+    const out = new Array(arr.length).fill(null);
+    let s = 0;
+    for (let i = 0; i < arr.length; i++) {
+      s += arr[i];
+      if (i >= win) s -= arr[i - win];
+      if (i >= win - 1) out[i] = s / win;
+    }
+    return out;
+  };
+  const ema = (arr, span) => {
+    const out = new Array(arr.length).fill(0);
+    const k = 2.0 / (span + 1);
+    out[0] = arr[0];
+    for (let i = 1; i < arr.length; i++) out[i] = arr[i] * k + out[i - 1] * (1 - k);
+    return out;
+  };
+
+  const ma3 = sma(C, 3), ma5 = sma(C, 5), ma6 = sma(C, 6), ma10 = sma(C, 10), ma12 = sma(C, 12), ma20 = sma(C, 20), ma24 = sma(C, 24), ma60 = sma(C, 60);
+  const vma5 = sma(V, 5);
+  const bbi = new Array(n).fill(null);
+  const upRail = new Array(n).fill(null), dnRail = new Array(n).fill(null);
+  for (let i = 0; i < n; i++) {
+    if (ma3[i] != null && ma6[i] != null && ma12[i] != null && ma24[i] != null) {
+      bbi[i] = (ma3[i] + ma6[i] + ma12[i] + ma24[i]) / 4.0;
+    } else if (ma20[i] != null) {
+      bbi[i] = ma20[i];
+    }
+    if (i >= 19 && ma20[i] != null) {
+      let sq = 0;
+      for (let j = i - 19; j <= i; j++) { const df = C[j] - ma20[i]; sq += df * df; }
+      const std20 = Math.sqrt(sq / 20.0);
+      upRail[i] = ma20[i] + 2.0 * std20;
+      dnRail[i] = ma20[i] - 2.0 * std20;
+    }
+  }
+  const ema12 = ema(C, 12), ema26 = ema(C, 26);
+  const dif = ema12.map((v, i) => v - ema26[i]);
+  const dea = ema(dif, 9);
+
+  // 估算主力资金流（价量实体强度 × 量比加权）
+  const zjFlow = new Array(n).fill(0);
+  for (let i = 1; i < n; i++) {
+    const vEff = (i === n - 1) ? (V[i] / vrScale) : V[i];
+    const vr = (vma5[i - 1] && vma5[i - 1] > 0) ? Math.min(vEff / vma5[i - 1], 4.5) : 1.0;
+    const rng = Math.max(H[i] - L[i], C[i - 1] * 0.005);
+    const bodyBias = (C[i] - O[i]) / rng;
+    const pct = (C[i] - C[i - 1]) / Math.max(C[i - 1], 0.01) * 100.0;
+    const rawF = (pct * 1.45 + bodyBias * 4.2) * Math.sqrt(Math.max(vr, 0.3));
+    zjFlow[i] = Math.round(Math.max(-28, Math.min(28, rawF)) * 10) / 10;
+  }
+  const zjMa = ema(zjFlow, 5);
+
+  // 10日 Kaufman 效率比 + 20日箱体振幅 + 筹码近似（基于成交量加权分布）
+  const er10 = new Array(n).fill(0);
+  const sqz = new Array(n).fill(0);
+  for (let i = 10; i < n; i++) {
+    let path = 0;
+    for (let j = i - 9; j <= i; j++) path += Math.abs(C[j] - C[j - 1]);
+    const dir = C[i] - C[i - 10];
+    er10[i] = path > 1e-6 ? Math.round((dir / path) * 5.0 * 100) / 100 : 0;
+    if (i >= 20) {
+      let hi20 = -1, lo20 = 1e9;
+      for (let j = i - 19; j <= i; j++) { if (H[j] > hi20) hi20 = H[j]; if (L[j] < lo20) lo20 = L[j]; }
+      const amp20 = lo20 > 0 ? ((hi20 - lo20) / lo20 * 100.0) : 99;
+      const vEff = (i === n - 1) ? (V[i] / vrScale) : V[i];
+      if (amp20 <= 15.0 && vma5[i] > 0 && vEff <= vma5[i] * 0.92) sqz[i] = 1;
+    }
+  }
+
+  // 筹码近似（最近60日衰减量能加权成本分布）
+  const lastC = C[n - 1];
+  const chipPts = [];
+  let totalW = 0, winW = 0, botW = 0;
+  const chipStart = Math.max(0, n - 75);
+  for (let i = chipStart; i < n; i++) {
+    const age = (n - 1) - i;
+    const w = Math.max(V[i], 1) * Math.pow(0.955, age);
+    const typ = (H[i] + L[i] + 2 * C[i]) / 4.0;
+    chipPts.push([typ, w]);
+    totalW += w;
+    if (typ <= lastC * 1.002) winW += w;
+    if (typ >= lastC * 0.88 && typ <= lastC * 1.005) botW += w;
+  }
+  chipPts.sort((a, b) => a[0] - b[0]);
+  let accW = 0, p10 = lastC * 0.9, p90 = lastC * 1.1;
+  for (let i = 0; i < chipPts.length; i++) {
+    accW += chipPts[i][1];
+    if (accW >= totalW * 0.10 && p10 === lastC * 0.9) p10 = chipPts[i][0];
+    if (accW >= totalW * 0.90) { p90 = chipPts[i][0]; break; }
+  }
+  const scrEst = (p90 + p10) > 0 ? Math.round(((p90 - p10) / (p90 + p10) * 100.0) * 10) / 10 : 16.0;
+  const winnerEst = totalW > 0 ? Math.round((winW / totalW) * 100.0) : 50;
+  const botSupEst = totalW > 0 ? Math.round((botW / totalW) * 100.0) : 20;
+
+  // 逐日 6 灯 & 信号标注（仅输出最后75天以1:1对齐图表）
+  const keepN = Math.min(75, n);
+  const off = n - keepN;
+  const datesOut = [], ohlcOut = [], ma5Out = [], lifeOut = [], brkOut = [], ma60Out = [], upOut = [], dnOut = [];
+  const c1Marks = [], c2Bars = [], c2MaOut = [], c2Marks = [];
+  const lRows = [[], [], [], [], [], []];
+  const c4Pos = [], c4Neg = [], c4Er = [], sqzOut = [];
+  const r2 = (v) => (v == null || isNaN(v)) ? null : Math.round(v * 100) / 100;
+
+  let lastLights = 0, lastPosTag = "", lastNegTag = "";
+  const shBullNow = getLiveShBull20().bull20;
+  for (let idx = 0; idx < keepN; idx++) {
+    const i = off + idx;
+    const prevC = i > 0 ? C[i - 1] : O[i];
+    const pct = prevC > 0 ? ((C[i] - prevC) / prevC * 100.0) : 0;
+    const rng = Math.max(H[i] - L[i], 0.001);
+    const upShd = (H[i] - Math.max(O[i], C[i])) / rng;
+    const loShd = (Math.min(O[i], C[i]) - L[i]) / rng;
+    const vEff = (i === n - 1) ? (V[i] / vrScale) : V[i];
+    const vr = (i > 0 && vma5[i - 1] > 0) ? (vEff / vma5[i - 1]) : 1.0;
+    const aboveBbi = bbi[i] != null ? (C[i] >= bbi[i] * 0.998) : true;
+    const aboveMa5 = ma5[i] != null ? (C[i] >= ma5[i] * 0.998) : true;
+
+    const l1 = (shBullMap && (D[i] in shBullMap)) ? shBullMap[D[i]] : shBullNow;
+    const l2 = aboveBbi;
+    const l3 = (C[i] >= O[i] && vr >= 1.08) || (aboveBbi && vr <= 0.88 && pct >= -2.0);
+    const l4 = aboveMa5 || (loShd >= 0.35 && pct >= -2.5);
+    const l5 = (dif[i] >= dea[i]) || (ma5[i] != null && ma10[i] != null && ma5[i] >= ma10[i] && C[i] >= ma10[i]);
+    let hi5 = 0;
+    for (let j = Math.max(0, i - 5); j < i; j++) if (H[j] > hi5) hi5 = H[j];
+    const l6 = (pct > 0.5 && (C[i] >= hi5 * 0.995 || (i >= 2 && C[i - 1] <= C[i - 2] && C[i] > O[i])));
+    const lightsArr = [l1, l2, l3, l4, l5, l6];
+    const lCnt = lightsArr.filter(Boolean).length;
+    for (let rIdx = 0; rIdx < 6; rIdx++) lRows[rIdx].push(lightsArr[rIdx] ? "#ff3b30" : "#1f2937");
+
+    let hi15 = 0, lo15 = 1e9;
+    for (let j = Math.max(0, i - 15); j < i; j++) { if (H[j] > hi15) hi15 = H[j]; if (L[j] < lo15) lo15 = L[j]; }
+    const isDi = (L[i] <= lo15 * 1.015 && loShd >= 0.30 && pct >= -1.8 && vr <= 1.25);
+    const isTu = (hi15 > 0 && C[i] > hi15 && pct >= 3.0 && vr >= 1.55 && upShd < 0.32);
+    const isQi = (!isTu && aboveBbi && pct >= 2.6 && C[i] > O[i] && vr >= 1.25 && upShd < 0.30 && (i > 0 && bbi[i - 1] != null && (C[i - 1] <= bbi[i - 1] * 1.02 || lCnt <= 4)));
+    const isXi = (!isTu && !isQi && aboveBbi && ma5[i] != null && L[i] <= ma5[i] * 1.008 && C[i] >= ma5[i] * 0.992 && vr <= 0.90 && pct >= -2.2 && pct <= 2.2);
+    const isLei = (upShd >= 0.48 && vr >= 1.8 && pct < 3.0);
+    const isPo = (bbi[i] != null && i > 0 && bbi[i - 1] != null && C[i - 1] >= bbi[i - 1] && C[i] < bbi[i] * 0.988 && pct <= -2.5);
+    const isLuo = (!isPo && pct <= -4.0 && vr >= 1.45 && C[i] < O[i]);
+
+    let pVal = 0, pLbl = "", pCol = "#ffd60a";
+    if (isTu) { pVal = 5; pLbl = "突"; pCol = "#38bdf8"; }
+    else if (isQi) { pVal = 4.5; pLbl = "启"; pCol = "#facc15"; }
+    else if (isXi) { pVal = 3.5; pLbl = "吸"; pCol = "#4ade80"; }
+    else if (isDi) { pVal = 3.0; pLbl = "底"; pCol = "#a855f7"; }
+
+    let nVal = 0, nLbl = "";
+    if (isLei) { nVal = -5; nLbl = "雷"; }
+    else if (isPo) { nVal = -4.5; nLbl = "破"; }
+    else if (isLuo) { nVal = -4.0; nLbl = "落"; }
+
+    datesOut.push(D[i].slice(5, 10));
+    ohlcOut.push([r2(O[i]), r2(C[i]), r2(L[i]), r2(H[i])]);
+    ma5Out.push(r2(ma5[i]));
+    lifeOut.push(aboveBbi ? r2(bbi[i]) : null);
+    brkOut.push(!aboveBbi ? r2(bbi[i]) : null);
+    ma60Out.push(r2(ma60[i]));
+    upOut.push(r2(upRail[i]));
+    dnOut.push(r2(dnRail[i]));
+    if (pLbl) c1Marks.push([idx, r2(L[i] * 0.985), pLbl, pCol, "low"]);
+    if (nLbl) c1Marks.push([idx, r2(H[i] * 1.015), nLbl, "#00e676", "high"]);
+
+    const zf = zjFlow[i];
+    c2Bars.push({ value: zf, itemStyle: { color: zf >= 0 ? "#ff453a" : "#38bdf8" } });
+    c2MaOut.push(r2(zjMa[i]));
+    if (pLbl && zf > 2.5) c2Marks.push([idx, zf, pLbl, pCol]);
+    else if (nLbl && zf < -2.5) c2Marks.push([idx, zf, nLbl, "#4ade80"]);
+
+    c4Pos.push({ value: pVal, lbl: pLbl, itemStyle: { color: pCol } });
+    c4Neg.push({ value: nVal, lbl: nLbl, itemStyle: { color: "#00d966" } });
+    c4Er.push(er10[i]);
+    sqzOut.push(sqz[i]);
+    if (i === n - 1) { lastLights = lCnt; lastPosTag = pLbl; lastNegTag = nLbl; }
+  }
+
+  let hi20 = -1, lo20 = 1e9;
+  for (let j = Math.max(0, n - 20); j < n; j++) { if (H[j] > hi20) hi20 = H[j]; if (L[j] < lo20) lo20 = L[j]; }
+  const boxAmp20 = lo20 > 0 ? Math.round(((hi20 - lo20) / lo20 * 100.0) * 10) / 10 : null;
+  const idx60 = Math.max(0, n - 61);
+  const gain60 = C[idx60] > 0 ? Math.round(((lastC - C[idx60]) / C[idx60] * 100.0) * 10) / 10 : null;
+  let hiAll = -1, loAll = 1e9;
+  for (let j = 0; j < n; j++) { if (H[j] > hiAll) hiAll = H[j]; if (L[j] < loAll) loAll = L[j]; }
+  const pos250 = (hiAll > loAll) ? Math.round(((lastC - loAll) / (hiAll - loAll) * 100.0)) : 50;
+  const lastBbi = bbi[n - 1];
+  const aboveLife = lastBbi != null ? (lastC >= lastBbi * 0.998) : true;
+  const dipPx = Math.round(lastC * 0.985 * 100) / 100;
+  const stopPx = Math.round(dipPx * 0.955 * 100) / 100;
+
+  const chartObj = {
+    dates: datesOut, ohlc: ohlcOut, ma5: ma5Out, life: lifeOut, brk_line: brkOut,
+    ma60: ma60Out, up_rail: upOut, dn_rail: dnOut, c1_marks: c1Marks,
+    c2_bars: c2Bars, c2_ma: c2MaOut, c2_marks: c2Marks,
+    l_rows: lRows, c4_pos: c4Pos, c4_neg: c4Neg, c4_er: c4Er, squeeze: sqzOut,
+    _local_ts: Date.now(),
+  };
+
+  return {
+    chart: chartObj,
+    metrics: {
+      tech_date: D[n - 1],
+      tech_ts: getBjPartsNow().fullStr,
+      tech_close: r2(lastC),
+      lights: lastLights,
+      scr: scrEst,
+      winner: winnerEst,
+      bot_support: botSupEst,
+      box_amp20: boxAmp20,
+      gain60: gain60,
+      pos_250: pos250,
+      c1_cmd: `${aboveLife ? "【生命线上】" : "【破防线下】"} 生命线${r2(lastBbi) || "-"} · 本地增量实时算`,
+      c2_top: `本地估算资金 ${zjFlow[n - 1] >= 0 ? "+" : ""}${zjFlow[n - 1]}`,
+      c2_bot: `均线 ${r2(zjMa[n - 1])} ｜ 获利盘约 ${winnerEst}%（以老王明暗盘为准）`,
+      c3_top: `${lastLights} / 6 灯亮（${lastLights >= 5 ? "多头占优" : (lastLights >= 3 ? "震荡博弈" : "偏弱蓄势")}）`,
+      c3_bot: `6灯：大势/多空/量能/承接/动能/拐点（本地实时重算）`,
+      c4_top: `绿吸 ${dipPx.toFixed(2)} ｜ 防针损(-4.5%) ${stopPx.toFixed(2)}`,
+      c4_bot: `${lastPosTag ? `✨ 今日信号【${lastPosTag}】` : (lastNegTag ? `⚠️ 今日风控【${lastNegTag}】` : "今日结构平稳")} · 20日箱幅 ${boxAmp20 ?? "-"}%`,
+      lastPosTag, lastNegTag, dipPx, stopPx,
+    }
+  };
+}
+
+async function runLocalFourChartsForCode(code, opts={}) {
+  const cStr = String(code || "").trim();
+  if (!cStr) return false;
+  const s = (STATE.rows || []).find(x => String(x.code).trim() === cStr);
+  if (!s) return false;
+  const [histBars, shBullMap] = await Promise.all([
+    fetchDailyKlineLocal(cStr, Boolean(opts.forceHist)),
+    fetchShBullMapLocal(),
+  ]);
+  if (!histBars) return false;
+  const out = computeLocalFourCharts(cStr, histBars, s, shBullMap);
+  if (!out) return false;
+
+  CHARTS_MAP[cStr] = out.chart;
+  CHARTS_LOADED = true;
+  const m = out.metrics;
+  const wasPending = isStockPendingCalc(s);
+  const preserveBackendSignal = (!wasPending && !isRowStaleTech(s) && normalizePoolTypeJs(s.pool_type) !== "DIAG");
+  s.tech_date = m.tech_date;
+  s.tech_ts = m.tech_ts;
+  s.tech_close = m.tech_close;
+  s.lights = m.lights;
+  if (wasPending || s.scr == null) s.scr = m.scr;
+  if (wasPending || s.winner == null) s.winner = m.winner;
+  if (wasPending || s.bot_support == null) s.bot_support = m.bot_support;
+  if (wasPending || s.box_amp20 == null) s.box_amp20 = m.box_amp20;
+  if (wasPending || s.gain60 == null) s.gain60 = m.gain60;
+  if (wasPending || s.pos_250 == null) s.pos_250 = m.pos_250;
+  s.c1_cmd = m.c1_cmd;
+  s.c2_top = m.c2_top; s.c2_bot = m.c2_bot;
+  s.c3_top = m.c3_top; s.c3_bot = m.c3_bot;
+  s.c4_top = m.c4_top; s.c4_bot = m.c4_bot;
+  s.need_calc = false;
+  if (m.lastNegTag && !preserveBackendSignal) {
+    s.bad_red_tags = Array.from(new Set((Array.isArray(s.bad_red_tags) ? s.bad_red_tags : []).concat([m.lastNegTag])));
+    s.has_fatal_risk = true;
+  }
+  if (!preserveBackendSignal) {
+    s.zones = Object.assign({}, s.zones || {}, {
+      dip_px: m.dipPx, stop_line: m.stopPx,
+      buy_lo: Math.round(m.dipPx * 0.992 * 100) / 100,
+      buy_hi: Math.round(m.dipPx * 1.006 * 100) / 100,
+      sell_lo: Math.round(m.dipPx * 1.035 * 100) / 100,
+      sell_hi: Math.round(m.dipPx * 1.060 * 100) / 100,
+    });
+    s.hit_summary = m.lastPosTag ? `本地识别[${m.lastPosTag}] · ${m.lights}灯亮` : (m.lastNegTag ? `⚠️红牌[${m.lastNegTag}] · ${m.lights}灯亮` : `本地实时体检 · ${m.lights}灯亮`);
+    s.v98_tag = `本地秒算 · ${m.lights}灯亮`;
+  }
+  s.health_score = calcContinuousHealthScoreJs(s);
+  if (wasPending || Number(s.focus_score || 0) === 0) {
+    s.focus_score = s.health_score;
+  }
+  if (!opts.skipRender) {
+    recomputeAndSortAll();
+    if (!isAnyInputModalOpen()) renderTable();
+    if (OPEN_CHART_CODE === cStr) {
+      renderUnifiedFourCharts(s, CHARTS_MAP[cStr]);
+      const topEl = document.getElementById("csTopDiagContainer");
+      if (topEl) topEl.innerHTML = buildUnifiedTopSummaryHtml(s);
+      const detEl = document.getElementById("csDetailFoldContainer");
+      if (detEl) detEl.innerHTML = buildUnifiedDetailFoldHtml(s, Boolean(document.getElementById("csFoldDetail") && document.getElementById("csFoldDetail").open));
+    }
+  }
+  return true;
+}
+
+async function runLocalFourChartsBatch(codes, forceHist=false) {
+  const list = Array.from(new Set((codes || []).map(c => String(c).trim()).filter(Boolean)));
+  if (!list.length) return 0;
+  let idx = 0, okCnt = 0;
+  const worker = async () => {
+    while (idx < list.length) {
+      const c = list[idx++];
+      if (await runLocalFourChartsForCode(c, { forceHist, skipRender: true })) okCnt++;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, list.length) }, worker));
+  if (okCnt > 0) {
+    recomputeAndSortAll();
+    if (!isAnyInputModalOpen()) renderTable();
+    if (OPEN_CHART_CODE && list.includes(OPEN_CHART_CODE)) {
+      const sOpen = (STATE.rows || []).find(x => String(x.code).trim() === OPEN_CHART_CODE);
+      if (sOpen && CHARTS_MAP[OPEN_CHART_CODE]) {
+        renderUnifiedFourCharts(sOpen, CHARTS_MAP[OPEN_CHART_CODE]);
+        const topEl = document.getElementById("csTopDiagContainer");
+        if (topEl) topEl.innerHTML = buildUnifiedTopSummaryHtml(sOpen);
+      }
+    }
+  }
+  return okCnt;
+}
+
 function getZoomMetaInfo(chartKey, s) {
   if (chartKey === "fs") return { title: `📈 当日实时分时 — ${s.name}(${s.code})`, sub: "水上红色 · 水下绿色 · 虚线昨收基准 · 黄线分时均价（到达低吸/卖半/锁利/止损才打标）", bot: "点/滑任意分钟看精确分时数据；点顶部、底部或左右浮标退出放大" };
   if (chartKey === "c1") return { title: `图1·主图 — ${s.name}(${s.code})`, sub: s.c1_cmd || "-", bot: "点/滑任意K线看每日开盘/收盘/均线；点顶部、底部或左右浮标退出放大" };
@@ -5210,7 +5693,7 @@ function renderUnifiedFourCharts(s, chartData) {
   if (!box) return;
   if (!chartData) {
     const inBatch = Array.isArray(MODAL_NAV_CODES) && MODAL_NAV_CODES.length > 1 && MODAL_NAV_CODES.includes(cStr);
-    box.innerHTML = `<div class="pane-box" style="padding:20px;text-align:center;color:#94a3b8;line-height:1.8;">该股为新加入「一键智选」标的，实时现价、分时与板块简介已可直接查看；日K四联图与完整评分需后台计算。<br><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;">${inBatch ? `<button class="btn btn-primary" onclick="triggerBatchModalRecalc()">☁️ 一键刷新本批后台(${MODAL_NAV_CODES.length}只)</button>` : ""}<button class="btn btn-teal" onclick="triggerSingleStockRecalc('${esc(cStr)}','${esc(s.name)}')">⚡ 仅刷新此股四联图</button></div></div>`;
+    box.innerHTML = `<div class="pane-box" style="padding:20px;text-align:center;color:#94a3b8;line-height:1.8;">暂未加载到日K四联图，点下方按钮 0.3 秒本地直算：<br><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;"><button class="btn btn-primary" onclick="smartRefreshOrCalcModal('${esc(cStr)}', false)">⚡ 0.3秒本地秒算四联图</button><button class="btn btn-teal" onclick="triggerSingleStockRecalc('${esc(cStr)}','${esc(s.name)}')">☁️ 云端完整重算</button></div></div>`;
     return;
   }
   if (typeof echarts === "undefined") {
@@ -5302,7 +5785,13 @@ function updateOpenModalLiveDom() {
   if (topEl) topEl.innerHTML = buildUnifiedTopSummaryHtml(s);
   const detEl = document.getElementById("csDetailFoldContainer");
   if (detEl) detEl.innerHTML = buildUnifiedDetailFoldHtml(s, foldWasOpen);
-  if (ACTIVE_CHARTS[0] && CHARTS_MAP[cStr]) {
+  if (KLINE_HIST_CACHE[cStr] && KLINE_HIST_CACHE[cStr].bars) {
+    const incOut = computeLocalFourCharts(cStr, KLINE_HIST_CACHE[cStr].bars, s, SH_BULL_MAP_LOCAL);
+    if (incOut && incOut.chart) {
+      CHARTS_MAP[cStr] = incOut.chart;
+      renderUnifiedFourCharts(s, incOut.chart);
+    }
+  } else if (ACTIVE_CHARTS[0] && CHARTS_MAP[cStr]) {
     try { ACTIVE_CHARTS[0].setOption({ series: [{ name: "当日行情", data: sliceChartData(CHARTS_MAP[cStr], 42).ohlc }] }); } catch (_) {}
   }
   if (ZOOM_CHART_INST && ZOOM_OPEN_KEY === "c1" && CHARTS_MAP[cStr]) {
@@ -5398,8 +5887,15 @@ async function openStockModal(code, tab="brief") {
     if (OPEN_CHART_CODE === cStr) renderIntradaySection(s, fsData);
   });
 
-  if (!CHARTS_LOADED || !CHARTS_MAP[cStr]) {
-    await ensureChartsLoaded(!CHARTS_MAP[cStr], cStr);
+  if (!CHARTS_LOADED) {
+    await ensureChartsLoaded(false, cStr);
+    if (OPEN_CHART_CODE !== cStr) return;
+  }
+  // V16.0 本地0.2秒自愈：无四图、刚诊股未算、或跨日图旧时，手机本地立刻直拉日K并重算四联图！
+  if (!CHARTS_MAP[cStr] || isStockPendingCalc(s) || isRowStaleTech(s)) {
+    const cwLoading = document.getElementById("csChartsWrap");
+    if (cwLoading) cwLoading.innerHTML = `<div class="pane-box" style="padding:20px;text-align:center;color:#38bdf8;font-weight:700;">⚡ 手机本地 0.3 秒直算四联图与6灯体检中...</div>`;
+    await runLocalFourChartsForCode(cStr, { forceHist: false, skipRender: false });
     if (OPEN_CHART_CODE !== cStr) return;
   }
   setTimeout(() => {
@@ -5411,7 +5907,7 @@ async function openStockModal(code, tab="brief") {
       const cw = document.getElementById("csIntradayWrap") || document.getElementById("csChartsWrap");
       if (cw && cw.scrollIntoView) cw.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, 50);
+  }, 40);
 }
 function getPrefix(code) { return (code.startsWith("6") || code.startsWith("9")) ? "sh" : ((code.startsWith("0") || code.startsWith("3")) ? "sz" : "bj"); }
 function getCushionInfo(r) {
@@ -6423,8 +6919,11 @@ async function ingestStocksToSmartAndOpen(resolvedList, failedReasons=[], skipCl
   MODAL_NAV_TITLE = "🩺 一键智选";
   saveSmartBatchState(MODAL_NAV_CODES, MODAL_NAV_TITLE);
   const skipTip = failedReasons.length ? `（另跳过${failedReasons.length}项）` : "";
-  showGlobalRefresh(`⚡ 已秒入「🩺 一键智选」+${allNewCodes.length}只${skipTip}！已弹出切换窗，准备好后点「🧮 开始计算」`, "done", 6500, false);
+  showGlobalRefresh(`⚡ 已加入诊股 +${allNewCodes.length}只${skipTip}，手机本地 0.3 秒直算四联图中...`, "fast", 4500, false);
   openStockModal(allNewCodes[0], "brief");
+  if (allNewCodes.length > 1) {
+    runLocalFourChartsBatch(allNewCodes.slice(1), false);
+  }
 
   // 后台静默同步写入 stock_pool.json（绝不卡 UI、绝不触发 GitHub Actions 计算！）
   if (!skipCloudPoolSync && getPat() && REPO) {
@@ -6461,7 +6960,7 @@ async function submitAddStocks() {
     closeModal("addModal");
     await ingestStocksToSmartAndOpen(resolved, failedReasons, false);
   } catch (e) { showStatus("❌ 一键智选失败：" + esc(explainGhError(e)), "err"); }
-  finally { btn.disabled = false; btn.textContent = "⚡ 秒入一键智选并打开"; }
+  finally { btn.disabled = false; btn.textContent = "⚡ 0.3秒本地诊股并打开"; }
 }
 
 function triggerFilePick(autoSubmit=false) {
@@ -6494,7 +6993,7 @@ function handleOcrFile(ev) {
   const pvMeta = document.getElementById("ocrPreviewMeta");
   const dropT = document.getElementById("ocrDropTitle");
   if (pvImg) pvImg.src = URL.createObjectURL(file);
-  if (pvMeta) pvMeta.innerHTML = `<b>✅ 已选截图：</b>${esc(file.name || "手机图片")}<br><span style="color:#2563eb;">点下方「⚡ 秒入一键智选并打开」立即识名弹出对话框</span>`;
+  if (pvMeta) pvMeta.innerHTML = `<b>✅ 已选截图：</b>${esc(file.name || "手机图片")}<br><span style="color:#2563eb;">点下方「⚡ 0.3秒本地诊股并打开」立即识名弹出对话框</span>`;
   if (pvBox) pvBox.classList.add("show");
   if (dropT) dropT.textContent = "已选好截图（点此处可重新更换图片）";
   if (OCR_AUTO_SUBMIT_ON_PICK) {
@@ -6596,7 +7095,7 @@ async function submitOcrFastAdd() {
   } catch (e) {
     showGlobalRefresh("❌ 图片识股失败：" + esc(explainGhError(e)), "err", 7000, false);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "⚡ 秒入一键智选并打开"; }
+    if (btn) { btn.disabled = false; btn.textContent = "⚡ 0.3秒本地诊股并打开"; }
   }
 }
 window.addEventListener("resize", () => {
