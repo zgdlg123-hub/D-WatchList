@@ -1,5 +1,40 @@
 [
   {
+    "code": "300619",
+    "name": "金银河",
+    "group": "截图导入",
+    "source": "manual",
+    "added_date": "2026-12-04"
+  },
+  {
+    "code": "000059",
+    "name": "华锦股份",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-04"
+  },
+  {
+    "code": "002455",
+    "name": "百川股份",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-04"
+  },
+  {
+    "code": "600230",
+    "name": "沧州大化",
+    "group": "一键智选",
+    "source": "smart",
+    "added_date": "2026-12-04"
+  },
+  {
+    "code": "300785",
+    "name": "值得买",
+    "group": "截图导入",
+    "source": "manual",
+    "added_date": "2026-12-04"
+  },
+  {
     "code": "001390",
     "name": "古麒绒材",
     "group": "V15.7低灯启",
