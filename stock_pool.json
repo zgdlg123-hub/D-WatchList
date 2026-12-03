@@ -1,41 +1,5 @@
 [
   {
-    "code": "600800",
-    "name": "渤海化学",
-    "group": "V15.7低灯启",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "👑头牌[低灯启]｜3图·4灯·评67",
-    "def_price": 2.62,
-    "res_price": 2.89,
-    "signal_pool": "LOW_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 2.75,
-    "signal_score": 53,
-    "signal_stop": 2.62,
-    "signal_word": "低灯启",
-    "signal_reason": "主图+资金+雷达"
-  },
-  {
-    "code": "002908",
-    "name": "德生科技",
-    "group": "V15.7低灯启",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "👑头牌[低灯启]｜2图·4灯·评66",
-    "def_price": 6.08,
-    "res_price": 6.71,
-    "signal_pool": "LOW_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 6.4,
-    "signal_score": 52,
-    "signal_stop": 6.08,
-    "signal_word": "低灯启",
-    "signal_reason": "资金+雷达"
-  },
-  {
     "code": "605066",
     "name": "天正电气",
     "group": "V15.7底→启",
@@ -44,7 +8,7 @@
     "hit_times": 1,
     "v98_tag": "🔥主力[底→启]｜3图·5灯·评80",
     "def_price": 6.35,
-    "res_price": 7.0,
+    "res_price": 7,
     "signal_pool": "DI_TO_QI",
     "signal_date": "2026-12-03",
     "signal_close": 6.68,
@@ -72,17 +36,6 @@
     "signal_reason": "资金+雷达"
   },
   {
-    "code": "603029",
-    "name": "天鹅股份",
-    "group": "V14双梯队",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "自选体检｜6灯·厚安全垫",
-    "def_price": 15.74,
-    "res_price": 17.37
-  },
-  {
     "code": "002967",
     "name": "广电计量",
     "group": "手动自选",
@@ -106,17 +59,6 @@
     "group": "一键智选",
     "source": "smart",
     "added_date": "2026-12-03"
-  },
-  {
-    "code": "002768",
-    "name": "国恩股份",
-    "group": "V15.7低位龙头",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🚀二梯队龙头[准龙]｜3图·5灯",
-    "def_price": 54.56,
-    "res_price": 60.22
   },
   {
     "code": "600057",
@@ -155,24 +97,6 @@
     "added_date": "2026-12-03"
   },
   {
-    "code": "002917",
-    "name": "金奥博",
-    "group": "V15.6底→启",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜3图·5灯·评80",
-    "def_price": 9.19,
-    "res_price": 10.14,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 9.67,
-    "signal_score": 61,
-    "signal_stop": 9.19,
-    "signal_word": "底→启",
-    "signal_reason": "主图+资金+雷达"
-  },
-  {
     "code": "002345",
     "name": "潮宏基",
     "group": "一键智选",
@@ -193,17 +117,6 @@
     "hold_peak": 8.052,
     "hold_dd_pct": 3.5,
     "hold_date": "2026-12-03"
-  },
-  {
-    "code": "605090",
-    "name": "九丰能源",
-    "group": "V14双梯队",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "自选体检｜5灯·厚安全垫",
-    "def_price": 27,
-    "res_price": 29.55
   },
   {
     "code": "603159",
@@ -268,17 +181,6 @@
     "res_price": 12.68
   },
   {
-    "code": "000729",
-    "name": "燕京啤酒",
-    "group": "V15.6蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破11.85点火",
-    "def_price": 10.67,
-    "res_price": 11.86
-  },
-  {
     "code": "002895",
     "name": "川恒股份",
     "group": "V15.7蓄势预备",
@@ -315,60 +217,6 @@
     "signal_reason": "主图+资金+雷达"
   },
   {
-    "code": "001308",
-    "name": "康冠科技",
-    "group": "V15.6底→启",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜2图·6灯·评75",
-    "def_price": 19.82,
-    "res_price": 21.87,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 20.85,
-    "signal_score": 58,
-    "signal_stop": 19.82,
-    "signal_word": "底→启",
-    "signal_reason": "主图+资金"
-  },
-  {
-    "code": "000801",
-    "name": "四川九洲",
-    "group": "V15.6底→启",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜3图·5灯·评73",
-    "def_price": 9.75,
-    "res_price": 10.76,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 10.25,
-    "signal_score": 57,
-    "signal_stop": 9.75,
-    "signal_word": "底→启",
-    "signal_reason": "主图+资金+雷达"
-  },
-  {
-    "code": "603108",
-    "name": "润达医疗",
-    "group": "V15.6底→启",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜3图·5灯·评64",
-    "def_price": 7.75,
-    "res_price": 8.55,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 8.15,
-    "signal_score": 51,
-    "signal_stop": 7.75,
-    "signal_word": "底→启",
-    "signal_reason": "主图+资金+雷达"
-  },
-  {
     "code": "603977",
     "name": "国泰集团",
     "group": "V15.6低位龙头",
@@ -398,19 +246,8 @@
     "added_date": "2026-12-03",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.16点火",
-    "def_price": 13.0,
+    "def_price": 13,
     "res_price": 13.98
-  },
-  {
-    "code": "601139",
-    "name": "深圳燃气",
-    "group": "V15.6蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破6.54点火",
-    "def_price": 6.01,
-    "res_price": 6.67
   },
   {
     "code": "000683",
@@ -422,17 +259,6 @@
     "v98_tag": "🔭 蓄势预备｜破6.38点火",
     "def_price": 5.79,
     "res_price": 6.57
-  },
-  {
-    "code": "600535",
-    "name": "天士力",
-    "group": "V15.6蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破14.62点火",
-    "def_price": 13.66,
-    "res_price": 14.89
   },
   {
     "code": "600710",
