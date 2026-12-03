@@ -861,7 +861,7 @@ HTML_TEMPLATE_V156 = r"""<!DOCTYPE html>
   </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="btWrap">
   <div class="hero">
     <div class="hero-top">
       <div>
@@ -872,6 +872,7 @@ HTML_TEMPLATE_V156 = r"""<!DOCTYPE html>
         <a class="btn btn-gold" href="./index.html">← 返回实盘看板</a>
         <a class="btn btn-blue" href="./forward.html">📊 永久前向追踪池</a>
         <button class="btn btn-green" onclick="copyAiDigest(this)">📋 一键复制全表给AI</button>
+        <button class="btn" style="background:linear-gradient(135deg,#059669,#0d9488);color:#fff;" id="btnBtShot" onclick="captureBacktestScreenshot()">📸 整页截图</button>
       </div>
     </div>
   </div>
@@ -1049,6 +1050,113 @@ function copyAiDigest(btn) {
     fallbackCopy();
   }
 }
+
+let BT_H2C_PROMISE = null;
+function loadBtHtml2Canvas() {
+  if (window.html2canvas) return Promise.resolve(window.html2canvas);
+  if (BT_H2C_PROMISE) return BT_H2C_PROMISE;
+  const urls = [
+    "https://registry.npmmirror.com/html2canvas/1.4.1/files/dist/html2canvas.min.js",
+    "https://cdn.staticfile.net/html2canvas/1.4.1/html2canvas.min.js",
+    "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+  ];
+  BT_H2C_PROMISE = new Promise((resolve, reject) => {
+    let idx = 0;
+    const tryNext = () => {
+      if (window.html2canvas) return resolve(window.html2canvas);
+      if (idx >= urls.length) { BT_H2C_PROMISE = null; return reject(new Error("截图组件加载失败，请检查网络")); }
+      const sc = document.createElement("script");
+      sc.src = urls[idx++];
+      sc.onload = () => window.html2canvas ? resolve(window.html2canvas) : tryNext();
+      sc.onerror = tryNext;
+      document.head.appendChild(sc);
+    };
+    tryNext();
+  });
+  return BT_H2C_PROMISE;
+}
+function ensureBtShotModal() {
+  let bg = document.getElementById("btShotModal");
+  if (bg) return bg;
+  bg = document.createElement("div");
+  bg.id = "btShotModal";
+  bg.style.cssText = "display:none;position:fixed;inset:0;background:rgba(2,6,14,0.94);z-index:300;align-items:center;justify-content:center;padding:12px;";
+  bg.onclick = (e) => { if (e.target === bg) bg.style.display = "none"; };
+  bg.innerHTML = `
+    <div onclick="event.stopPropagation()" style="width:100%;max-width:560px;max-height:90vh;display:flex;flex-direction:column;background:#0f172a;border:1.5px solid #34d399;border-radius:14px;padding:12px;color:#e2e8f0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:12px;color:#86efac;font-weight:800;">✅ 赛马回测报告长图已生成（已尝试自动下载，也可长按图片保存）</span>
+        <button onclick="document.getElementById('btShotModal').style.display='none'" style="border:1px solid #475569;background:#1e293b;color:#f8fafc;border-radius:7px;padding:4px 10px;font-weight:700;cursor:pointer;">关闭 ✕</button>
+      </div>
+      <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid #1e293b;border-radius:10px;background:#090d16;padding:4px;text-align:center;">
+        <img id="btShotImg" src="" alt="赛马回测长图" style="width:100%;height:auto;border-radius:8px;display:block;-webkit-touch-callout:default;user-select:auto;">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+        <a id="btShotDl" href="#" download="V15.7赛马报告.png" style="background:#059669;color:#fff;text-decoration:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;">💾 再次保存PNG</a>
+        <button onclick="document.getElementById('btShotModal').style.display='none'" style="border:none;background:#334155;color:#f8fafc;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;">完成</button>
+      </div>
+    </div>`;
+  document.body.appendChild(bg);
+  return bg;
+}
+async function captureBacktestScreenshot() {
+  const wrap = document.getElementById("btWrap");
+  if (!wrap) return;
+  const btn = document.getElementById("btnBtShot");
+  const orig = btn ? btn.textContent : "📸 整页截图";
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 生成中..."; }
+  const prevY = window.scrollY;
+  const navEl = wrap.querySelector(".nav-btns");
+  if (navEl) navEl.style.display = "none";
+  try {
+    const h2c = await loadBtHtml2Canvas();
+    window.scrollTo(0, 0);
+    await new Promise(r => setTimeout(r, 90));
+    let capW = wrap.scrollWidth;
+    wrap.querySelectorAll("table").forEach(tb => {
+      if (tb.scrollWidth + 32 > capW) capW = tb.scrollWidth + 32;
+    });
+    const canvas = await h2c(wrap, {
+      backgroundColor: "#070b14",
+      scale: Math.min(window.devicePixelRatio || 2, 2),
+      useCORS: true, allowTaint: true, logging: false,
+      scrollX: 0, scrollY: 0,
+      width: capW, height: wrap.scrollHeight,
+      windowWidth: Math.max(document.documentElement.clientWidth, capW + 24),
+      windowHeight: Math.max(document.documentElement.clientHeight, wrap.scrollHeight + 80),
+      onclone: (clonedDoc) => {
+        const cEl = clonedDoc.getElementById("btWrap");
+        if (cEl) {
+          cEl.style.width = capW + "px";
+          cEl.style.maxWidth = "none";
+          cEl.querySelectorAll("*").forEach(nd => {
+            const st = clonedDoc.defaultView ? clonedDoc.defaultView.getComputedStyle(nd) : null;
+            if (st && (st.overflowX === "auto" || st.overflowX === "scroll")) {
+              nd.style.overflowX = "visible";
+              nd.style.maxWidth = "none";
+            }
+          });
+        }
+      }
+    });
+    const url = canvas.toDataURL("image/png");
+    const fname = `V15.7赛马回测报告_${(D && D.meta && D.meta.trade_date) || "report"}.png`;
+    try { const a = document.createElement("a"); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); } catch (_) {}
+    const modal = ensureBtShotModal();
+    const img = document.getElementById("btShotImg");
+    const dl = document.getElementById("btShotDl");
+    if (img) img.src = url;
+    if (dl) { dl.href = url; dl.download = fname; }
+    modal.style.display = "flex";
+  } catch (e) {
+    alert("截图失败：" + ((e && e.message) || e));
+  } finally {
+    if (navEl) navEl.style.display = "";
+    window.scrollTo(0, prevY);
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+  }
+}
+
 </script>
 </body>
 </html>
