@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 12:32",
+  "updated_at": "2026-12-03 12:33",
   "trade_date": "2026-12-03",
   "min_pick_score": 90,
   "ledger_stat": {
@@ -11,7 +11,7 @@
   },
   "hold_cnt": 0,
   "hold_avg_pnl": null,
-  "top90_cnt": 3,
+  "top90_cnt": 10,
   "settled_cnt": 0,
   "fill_rate": 0.0,
   "slip_pct": 0.25,
@@ -72,7 +72,32 @@
   "lw_groups": [
     {
       "label": "明暗双入",
-      "total": 3,
+      "total": 9,
+      "filled": 0,
+      "x6": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      },
+      "x8": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      },
+      "x10r": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      },
+      "x7r": {
+        "cnt": 0,
+        "win": 0.0,
+        "avg": 0.0
+      }
+    },
+    {
+      "label": "明砸暗吸",
+      "total": 1,
       "filled": 0,
       "x6": {
         "cnt": 0,
@@ -99,7 +124,7 @@
   "pt_groups": [
     {
       "label": "🔥底→启",
-      "total": 1,
+      "total": 4,
       "filled": 0,
       "x6": {
         "cnt": 0,
@@ -124,7 +149,7 @@
     },
     {
       "label": "🚀低位龙头",
-      "total": 1,
+      "total": 3,
       "filled": 0,
       "x6": {
         "cnt": 0,
