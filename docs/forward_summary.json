@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 14:59",
+  "updated_at": "2026-12-03 15:21",
   "trade_date": "2026-12-03",
   "min_pick_score": 90,
   "ledger_stat": {
@@ -9,8 +9,8 @@
     "avg_net": 0.0,
     "sum_net": 0.0
   },
-  "hold_cnt": 2,
-  "hold_avg_pnl": -0.19,
+  "hold_cnt": 3,
+  "hold_avg_pnl": -0.16,
   "top90_cnt": 15,
   "settled_cnt": 0,
   "fill_rate": 0.0,
