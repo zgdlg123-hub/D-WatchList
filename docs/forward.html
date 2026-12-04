@@ -3,255 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>V17.1 前向追踪 &amp; 暗盘复活对照池 &amp; 实盘交割单</title>
-  <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
+  <title>📊 V18.0 前向追踪池 & 暗盘复活验真 & 实盘账本</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
-    body { margin: 0; background: #070b14; color: #e2e8f0; padding: 10px; }
-    .wrap { max-width: 1320px; margin: 0 auto; }
-    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; background: #0f1624; border: 1px solid #1e293b; border-radius: 13px; margin-bottom: 10px; }
-    h1 { font-size: 16.5px; margin: 0; color: #facc15; }
-    .meta { font-size: 11.6px; color: #94a3b8; margin-top: 3px; }
-    .btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; background: #2563eb; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-ai { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; }
-    .top-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .copy-toast { display: none; padding: 8px 11px; margin-bottom: 10px; border-radius: 9px; background: rgba(22,163,74,0.2); border: 1px solid #4ade80; color: #bbf7d0; font-size: 12px; font-weight: 700; }
-    .copy-toast.show { display: block; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .tab { border: 1px solid #334155; background: #141d2e; color: #cbd5e1; border-radius: 999px; padding: 7px 13px; font-size: 12.2px; font-weight: 800; cursor: pointer; }
-    .tab.active { background: #facc15; color: #0f172a; border-color: #facc15; }
-    .card { background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .card h2 { margin: 0 0 8px 0; font-size: 14.5px; color: #f8fafc; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
-    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { background: #141d2e; border: 1px solid #26344d; border-radius: 10px; padding: 9px 10px; }
-    .kpi .k { font-size: 11px; color: #94a3b8; font-weight: 700; }
-    .kpi .v { font-size: 18px; font-weight: 900; margin: 3px 0; color: #facc15; }
-    .kpi .s { font-size: 10.6px; color: #cbd5e1; line-height: 1.4; }
-    .tbl-box { overflow-x: auto; border: 1px solid #1e293b; border-radius: 9px; margin-bottom: 8px; }
-    table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 11.8px; }
-    th, td { padding: 7px 6px; text-align: center; border-bottom: 1px solid #1b2538; white-space: nowrap; }
+    body { margin: 0; background: #090d16; color: #e2e8f0; padding: 12px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    h1 { font-size: 18px; margin: 0; color: #facc15; }
+    .back-btn { background: #1e293b; color: #bae6fd; border: 1px solid #38bdf8; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .meta { font-size: 11.5px; color: #94a3b8; margin-top: 3px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #0f1624; border: 1px solid #26344d; border-radius: 12px; padding: 11px 12px; }
+    .card h2 { font-size: 13.5px; margin: 0 0 6px 0; color: #38bdf8; }
+    .kpi { font-size: 12.2px; line-height: 1.65; color: #cbd5e1; }
+    .sec { background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 11px; margin-bottom: 12px; }
+    .sec h3 { font-size: 14px; margin: 0 0 8px 0; color: #f8fafc; }
+    .tbox { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }
     th { background: #141d2e; color: #94a3b8; font-weight: 700; }
-    td.left, th.left { text-align: left; }
+    .sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
     .up { color: #f87171; font-weight: 800; }
-    .down { color: #4ade80; font-weight: 800; }
-    .gold { color: #facc15; font-weight: 800; }
-    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.6px; font-weight: 800; }
-    .pill.good { background: rgba(22,163,74,0.22); color: #86efac; border: 1px solid #4ade80; }
-    .pill.warn { background: rgba(217,119,6,0.22); color: #fde68a; border: 1px solid #f59e0b; }
-    .pill.bad { background: rgba(220,38,38,0.24); color: #fca5a5; border: 1px solid #ef4444; }
-    .pill.wait { background: rgba(37,99,235,0.2); color: #93c5fd; border: 1px solid #60a5fa; }
-    .note { background: rgba(30,58,138,0.22); border: 1px solid #263859; border-radius: 9px; padding: 8px 11px; font-size: 12px; color: #cbd5e1; line-height: 1.6; margin-bottom: 10px; }
-    .chart-box { width: 100%; height: 240px; margin-bottom: 10px; }
-    .ai-box-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .ai-textarea { width: 100%; height: 210px; background: #070b14; color: #cbd5e1; border: 1px solid #334155; border-radius: 9px; padding: 10px; font-size: 11.2px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; -webkit-user-select: text; user-select: text; }
+    .dn { color: #4ade80; font-weight: 800; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+    .pill.ok { background: rgba(22,163,74,0.25); color: #86efac; border: 1px solid #22c55e; }
+    .pill.run { background: rgba(37,99,235,0.28); color: #93c5fd; border: 1px solid #3b82f6; }
+    .pill.wait { background: rgba(217,119,6,0.24); color: #fde68a; border: 1px solid #f59e0b; }
+    .pill.skip { background: rgba(100,116,139,0.25); color: #cbd5e1; border: 1px solid #64748b; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>📊 V17.1 前向实盘追踪 · 🧪 暗盘复活对照池 · 💼 实盘交割单</h1>
-        <div class="meta" id="metaLine">--</div>
+        <h1>📊 V18.0 前向追踪池 & 暗盘复活验真（对称 T+5 闭环）</h1>
+        <div class="meta">最后结算：2026-12-04 13:05:54 ｜ 铁律：未通过老王验资绝不入池 · 扣 0.20% 双边费</div>
       </div>
-      <div class="top-acts">
-        <button class="btn btn-ai" id="btnCopyAi" onclick="copyAiDigest()">📋 一键复制给AI分析</button>
-        <a class="btn" href="./index.html">← 返回盯盘首页</a>
-      </div>
-    </div>
-    <div id="copyToast" class="copy-toast"></div>
-
-    <div class="tabs">
-      <button class="tab active" id="tabCore" onclick="setTab('core')">🏆 V17.0 主战前向池 (<span id="cntCore">0</span>)</button>
-      <button class="tab" id="tabRev" onclick="setTab('revival')">🧪 暗盘复活对照池 (<span id="cntRev">0</span>)</button>
-      <button class="tab" id="tabLed" onclick="setTab('ledger')">💼 我的实盘交割单 (<span id="cntLed">0</span>)</button>
+      <a class="back-btn" href="./index.html">← 返回 V18.0 主驾驶舱</a>
     </div>
 
-    <div id="paneCore">
+    <div class="grid">
       <div class="card">
-        <h2>🏆 V17.0 主战双核（90分+ &amp; 老王验资通过）真实前向战绩</h2>
-        <div class="note">严格规则：仅收录通过 <b>老王明暗双入 / 真明砸暗吸</b> 且综合分 <b>≥ 90 分</b> 的 V17.0 终极双核（👑3~4灯启 / 🔥3~5灯底→启），收盘自动按 T+1~T+5 实盘扣滑点规则记账，彻底杜绝任何事后诸葛亮！</div>
-        <div class="kpis" id="coreKpis"></div>
-        <div class="tbl-box"><table>
-          <thead><tr><th>信号日</th><th class="left">股票 / 梯队</th><th>评分 / 老王</th><th>T+1开盘</th><th>撮合状态</th><th>卖7·T+5</th><th>卖10·T+5</th><th>M8双枪</th><th>5日最高/最深</th><th>退出说明</th></tr></thead>
-          <tbody id="coreTbody"></tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <div id="paneRev" style="display:none;">
-      <div class="card">
-        <h2>🧪 暗盘复活对照池（零成本 A/B 盲测：被 V17 踢掉的票 + 老王真金暗盘到底准不准？）</h2>
-        <div class="note">这里静默收录被 V17.0 剔除的 <b>提纯[吸] / 提纯[突] / 箱体倍阳 / 6灯底→启 / 低位首板龙头</b> 中<b>通过老王验资</b>的样本（不发买入提示、不花一分钱真钱）。满 20~30 笔完结样本后自动给出「平反回归」或「彻底死心」判决！</div>
-        <div class="tbl-box"><table>
-          <thead><tr><th class="left">被踢形态 + 老王暗盘</th><th>收录(完结)</th><th>卖7·T+5 胜率</th><th>卖7·T+5 均益</th><th>卖7 盈亏比</th><th>卖10·T+5 胜/均</th><th>自动判决</th></tr></thead>
-          <tbody id="revGroupTbody"></tbody>
-        </table></div>
-        <div class="tbl-box"><table>
-          <thead><tr><th>信号日</th><th class="left">股票 / 原形态</th><th>评分 / 老王</th><th>T+1开盘</th><th>撮合状态</th><th>卖7·T+5</th><th>卖10·T+5</th><th>5日最高/最深</th><th>结果说明</th></tr></thead>
-          <tbody id="revRowTbody"></tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <div id="paneLed" style="display:none;">
-      <div class="card">
-        <h2>💼 我的实盘交割单（读取 trade_ledger.json · 连亏 3 笔自动联动半仓熔断）</h2>
-        <div class="kpis" id="ledKpis"></div>
-        <div id="ledChart" class="chart-box" style="display:none;"></div>
-        <div class="tbl-box"><table>
-          <thead><tr><th>买入日</th><th>卖出日</th><th class="left">股票 / 形态</th><th>买入价 → 卖出价</th><th>持有</th><th>扣费实盘净盈亏</th><th class="left">平仓备注</th></tr></thead>
-          <tbody id="ledTbody"></tbody>
-        </table></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ai-box-hd">
-        <h2 style="margin:0;">🤖 AI 专用前向追踪与暗盘复活摘要（底部双保险）</h2>
-        <div class="top-acts">
-          <button class="btn btn-ai" id="btnCopyAiBot" onclick="copyAiDigest()">📋 一键复制全部</button>
-          <button class="btn" style="background:#334155;" onclick="selectAiBox()">✅ 全选文本框</button>
+        <h2>👑 90+ 老王终审主池（共 17 笔）</h2>
+        <div class="kpi">
+          成交 0（结案 0 / 追踪 0）｜ 跳过 0 / 踏空 0<br>
+          🎯 <b>卖7·T+5</b>：胜率 <b>0.0%</b> · 均益 <span class="">+0.00%</span> · 累益 <span class="">+0.00%</span><br>
+          👑 <b>卖10·T+5</b>：胜率 <b>0.0%</b> · 均益 <span class="">+0.00%</span> · 累益 <span class="">+0.00%</span>
         </div>
       </div>
-      <textarea id="aiDigestBox" class="ai-textarea" readonly onclick="this.select()"></textarea>
+      <div class="card">
+        <h2>🧪 暗盘复活对照池（共 0 笔）</h2>
+        <div class="kpi">
+          成交 0（结案 0 / 追踪 0）｜ 仅独立盲测不混主池<br>
+          🎯 <b>卖7·T+5</b>：胜率 <b>0.0%</b> · 均益 <span class="">+0.00%</span><br>
+          👑 <b>卖10·T+5</b>：胜率 <b>0.0%</b> · 均益 <span class="">+0.00%</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>💼 我的实盘交割账本（共 2 笔）</h2>
+        <div class="kpi">
+          实盘胜率：<b>50.0%</b> ｜ 单笔均益：<span class="up">+2.33%</span><br>
+          累计净收益：<span class="up">+4.67%</span><br>
+          当前连亏状态：<b>1 笔</b>（满 3 笔自动半仓熔断）
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>👑 90+ 老王验资主池明细（仅老王验资通过 + ≥90分入库）</h3>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>股票 / 信号日</th><th>得分 / 形态</th><th>老王验资</th><th>状态 / 吸价</th><th>🎯 卖7·T+5</th><th>👑 卖10·T+5</th></tr></thead>
+          <tbody><tr><td><b>合百集团</b><div class='sub'>000417 · 2026-12-04</div></td><td><b>95分</b><div class='sub'>DIAG · 6灯</div></td><td>明暗双入<div class='sub'>明+1.35亿 / 暗+3188万</div></td><td><span class="pill wait">⏳ 待T+1开盘</span><div class='sub'>吸6.09</div></td><td>-<div class='sub'>等待 T+1 次日开盘验真</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>新 大 陆</b><div class='sub'>000997 · </div></td><td><b>0分</b><div class='sub'>DI_TO_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">holding</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>潮宏基</b><div class='sub'>002345 · </div></td><td><b>0分</b><div class='sub'>DIAG · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">holding</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>广电计量</b><div class='sub'>002967 · </div></td><td><b>0分</b><div class='sub'>DIAG · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">holding</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>天正电气</b><div class='sub'>605066 · </div></td><td><b>0分</b><div class='sub'>DI_TO_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>滨化股份</b><div class='sub'>601678 · </div></td><td><b>0分</b><div class='sub'>DRAGON · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>金奥博</b><div class='sub'>002917 · </div></td><td><b>0分</b><div class='sub'>DI_TO_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>广东宏大</b><div class='sub'>002683 · </div></td><td><b>0分</b><div class='sub'>DI_TO_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>獐子岛</b><div class='sub'>002069 · </div></td><td><b>0分</b><div class='sub'>DRAGON · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>康冠科技</b><div class='sub'>001308 · </div></td><td><b>0分</b><div class='sub'>DRAGON · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>国泰集团</b><div class='sub'>603977 · </div></td><td><b>0分</b><div class='sub'>DRAGON · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>新 大 陆</b><div class='sub'>000997 · </div></td><td><b>0分</b><div class='sub'>DI_TO_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>国恩股份</b><div class='sub'>002768 · </div></td><td><b>0分</b><div class='sub'>DRAGON · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>古麒绒材</b><div class='sub'>001390 · </div></td><td><b>0分</b><div class='sub'>LOW_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>潮宏基</b><div class='sub'>002345 · </div></td><td><b>0分</b><div class='sub'>DI_TO_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>渤海化学</b><div class='sub'>600800 · </div></td><td><b>0分</b><div class='sub'>LOW_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr>
+<tr><td><b>上海亚虹</b><div class='sub'>603159 · </div></td><td><b>0分</b><div class='sub'>DI_TO_QI · 0灯</div></td><td>-<div class='sub'>明- / 暗-</div></td><td><span class="pill wait">today_new</span><div class='sub'>吸0.00</div></td><td>-<div class='sub'>-</div></td><td>-<div class='sub'>-</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>🧪 暗盘复活对照池明细（非核心形态 + 老王真金盲测）</h3>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>股票 / 信号日</th><th>得分 / 形态</th><th>老王验资</th><th>状态 / 吸价</th><th>🎯 卖7·T+5</th><th>👑 卖10·T+5</th></tr></thead>
+          <tbody><tr><td colspan="7" style="color:#64748b;padding:18px;">暂无达标老王验资记录（未验老王股票绝不入池）</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>💼 我的实盘平仓交割明细（trade_ledger.json）</h3>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>股票</th><th>买卖日期</th><th>成交价</th><th>扣费净盈亏</th><th>备注</th></tr></thead>
+          <tbody><tr><td><b>广电计量</b><div class='sub'>002967</div></td><td>2026-12-03 → 2026-12-04<div class='sub'>持 1 天</div></td><td>17.69 → 17.70</td><td><span class="dn">-0.14%</span></td><td style='text-align:left;white-space:normal;'>实盘止损平仓</td></tr>
+<tr><td><b>新 大 陆</b><div class='sub'>000997</div></td><td>2026-12-03 → 2026-12-04<div class='sub'>持 1 天</div></td><td>17.24 → 18.10</td><td><span class="up">+4.81%</span></td><td style='text-align:left;white-space:normal;'>实盘止盈平仓</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
-<script>
-const RPT = {"generated_at": "2026-12-04 08:31", "core_summary": {"total": 3, "open_cnt": 3, "m7_s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "m7_s10": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "m8_s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "s_tier": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "a_tier": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}}, "revival_summary": {"total": 0, "all_s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "groups": [{"key": "REV_XI", "name": "🟡 提纯[吸]+老王暗盘", "total": 0, "s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "s10": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "verdict": "⏳ 样本积累中 (0/30笔)", "verdict_cls": "wait"}, {"key": "REV_TU", "name": "🔵 提纯[突]+老王暗盘", "total": 0, "s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "s10": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "verdict": "⏳ 样本积累中 (0/30笔)", "verdict_cls": "wait"}, {"key": "REV_BOX", "name": "📦 箱体倍阳+老王暗盘", "total": 0, "s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "s10": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "verdict": "⏳ 样本积累中 (0/30笔)", "verdict_cls": "wait"}, {"key": "REV_6L_DIQI", "name": "🔥 6灯过热底→启+老王暗盘", "total": 0, "s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "s10": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "verdict": "⏳ 样本积累中 (0/30笔)", "verdict_cls": "wait"}, {"key": "REV_DRAGON_ZT", "name": "🐉 低位首板/龙头+老王暗盘", "total": 0, "s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "s10": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "verdict": "⏳ 样本积累中 (0/30笔)", "verdict_cls": "wait"}, {"key": "REV_OTHER_KW", "name": "⚡ 其他共振+老王暗盘", "total": 0, "s7": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "s10": {"cnt": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "worst": 0.0, "best": 0.0, "max_cl": 0}, "verdict": "⏳ 样本积累中 (0/30笔)", "verdict_cls": "wait"}]}, "ledger_summary": {"cnt": 0, "win": 0.0, "avg": 0.0, "sum_pct": 0.0, "pf": 0.0, "consec_losses": 0, "streak_alert": false, "curve": []}, "core_rows": [{"id": "FWD_20261203_000997_C", "track": "V17_CORE", "sub_type": "A_DI_TO_QI", "tier_label": "🔥 A级·3~5灯底→启(90+)", "signal_date": "2026-12-03", "code": "000997", "name": "新 大 陆", "industry": "计算机设备", "pool_type": "DI_TO_QI", "hit_word": "底→启", "lights": 5, "rank_score": 100, "signal_close": 17.24, "lw_label": "明暗双入", "lw_mp_wan": 6216.8, "lw_ap_wan": 11093.9, "status": "PENDING", "days_tracked": 0, "t1_open_pct": null, "fill_status": "PENDING", "entry_m7": null, "ret_s7_t5": null, "ret_s10_t5": null, "ret_m8_s7": null, "raw_t5_ret": null, "max_up_5d": null, "max_dn_5d": null, "exit_reason_s7": "", "daily_closes": [], "updated_at": "2026-12-04 08:31"}, {"id": "FWD_20261203_001390_C", "track": "V17_CORE", "sub_type": "S_LOW_QI", "tier_label": "👑 S级·3~4灯启(90+)", "signal_date": "2026-12-03", "code": "001390", "name": "古麒绒材", "industry": "纺织制造", "pool_type": "LOW_QI", "hit_word": "低灯启", "lights": 4, "rank_score": 100, "signal_close": 14.6, "lw_label": "明暗双入", "lw_mp_wan": 145.9, "lw_ap_wan": 1384.0, "status": "PENDING", "days_tracked": 0, "t1_open_pct": null, "fill_status": "PENDING", "entry_m7": null, "ret_s7_t5": null, "ret_s10_t5": null, "ret_m8_s7": null, "raw_t5_ret": null, "max_up_5d": null, "max_dn_5d": null, "exit_reason_s7": "", "daily_closes": [], "updated_at": "2026-12-04 08:31"}, {"id": "FWD_20261203_605066_C", "track": "V17_CORE", "sub_type": "A_DI_TO_QI", "tier_label": "🔥 A级·3~5灯底→启(90+)", "signal_date": "2026-12-03", "code": "605066", "name": "天正电气", "industry": "电网设备", "pool_type": "DI_TO_QI", "hit_word": "底→启", "lights": 5, "rank_score": 100, "signal_close": 6.68, "lw_label": "明暗双入", "lw_mp_wan": 780.6, "lw_ap_wan": 2094.8, "status": "PENDING", "days_tracked": 0, "t1_open_pct": null, "fill_status": "PENDING", "entry_m7": null, "ret_s7_t5": null, "ret_s10_t5": null, "ret_m8_s7": null, "raw_t5_ret": null, "max_up_5d": null, "max_dn_5d": null, "exit_reason_s7": "", "daily_closes": [], "updated_at": "2026-12-04 08:31"}], "revival_rows": [], "ledger_rows": []};
-let CUR_TAB = "core";
-let LED_CHART = null;
-
-function fp(v) {
-  if (v === null || v === undefined) return "-";
-  const n = Number(v);
-  return `<span class="${n > 0 ? 'up' : (n < 0 ? 'down' : '')}">${n >= 0 ? '+' : ''}${n.toFixed(2)}%</span>`;
-}
-function fillCn(s) {
-  const mp = { FILLED_DIP15: "🟢踩-1.5%成交", MISSED_STRAIGHT_UP: "🚀直拉踏空(M8首半)", SKIP_HIGH_OPEN: "🛑高开>+1%放弃", SKIP_NUKE_OPEN: "💣低开<-3%躲雷", PENDING: "⏳待T+1开盘" };
-  return mp[s] || s || "-";
-}
-
-function setTab(t) {
-  CUR_TAB = t;
-  [["core", "tabCore", "paneCore"], ["revival", "tabRev", "paneRev"], ["ledger", "tabLed", "paneLed"]].forEach(([k, tid, pid]) => {
-    document.getElementById(tid).classList.toggle("active", k === t);
-    document.getElementById(pid).style.display = (k === t) ? "block" : "none";
-  });
-  if (t === "ledger" && LED_CHART) setTimeout(() => LED_CHART.resize(), 40);
-}
-
-function renderAll() {
-  document.getElementById("metaLine").textContent = `更新时间：${RPT.generated_at} ｜ 严格扣 0.20% 双边费 + 0.25% 低吸滑点 ｜ 仅老王验资通过才入池`;
-  const cs = RPT.core_summary || {}, rs = RPT.revival_summary || {}, ls = RPT.ledger_summary || {};
-  document.getElementById("cntCore").textContent = cs.total || 0;
-  document.getElementById("cntRev").textContent = rs.total || 0;
-  document.getElementById("cntLed").textContent = ls.cnt || 0;
-
-  document.getElementById("coreKpis").innerHTML = `
-    <div class="kpi"><div class="k">V17主战归档(完结)</div><div class="v">${cs.total || 0} (${(cs.m7_s7||{}).cnt || 0})</div><div class="s">追踪中 ${cs.open_cnt || 0} 只 · 90+老王终审</div></div>
-    <div class="kpi"><div class="k">M7纯低吸 · 卖7T+5</div><div class="v">${(cs.m7_s7||{}).win || 0}%</div><div class="s">均益 ${fp((cs.m7_s7||{}).avg)} · PF ${(cs.m7_s7||{}).pf || 0}</div></div>
-    <div class="kpi"><div class="k">M7纯低吸 · 卖10T+5</div><div class="v">${(cs.m7_s10||{}).win || 0}%</div><div class="s">均益 ${fp((cs.m7_s10||{}).avg)} · PF ${(cs.m7_s10||{}).pf || 0}</div></div>
-    <div class="kpi"><div class="k">M8防踏空双枪 · 卖7T+5</div><div class="v">${(cs.m8_s7||{}).win || 0}%</div><div class="s">均益 ${fp((cs.m8_s7||{}).avg)} · 完结 ${(cs.m8_s7||{}).cnt || 0} 笔</div></div>
-  `;
-
-  const cRows = RPT.core_rows || [];
-  document.getElementById("coreTbody").innerHTML = cRows.length ? cRows.map(r => `<tr>
-    <td>${r.signal_date}</td>
-    <td class="left"><b>${r.name}(${r.code})</b><br><span style="font-size:10.5px;color:#94a3b8;">${r.tier_label} · ${r.lights}灯</span></td>
-    <td><b class="gold">${r.rank_score}分</b><br><span style="font-size:10.5px;color:#86efac;">${r.lw_label}</span></td>
-    <td>${fp(r.t1_open_pct)}</td><td>${fillCn(r.fill_status)}</td>
-    <td>${fp(r.ret_s7_t5)}</td><td>${fp(r.ret_s10_t5)}</td><td>${fp(r.ret_m8_s7)}</td>
-    <td>${fp(r.max_up_5d)} / ${fp(r.max_dn_5d)}</td><td>${r.exit_reason_s7 || r.status}</td>
-  </tr>`).join("") : `<tr><td colspan="10" style="padding:20px;color:#94a3b8;">暂无 V17.0 主战 90+ 老王验资归档记录（验完老王且 ≥90 分的 3~4灯启 / 3~5灯底→启 会自动入池）</td></tr>`;
-
-  document.getElementById("revGroupTbody").innerHTML = (rs.groups || []).map(g => `<tr>
-    <td class="left"><b>${g.name}</b></td><td>${g.total} (${g.s7.cnt})</td>
-    <td><b class="gold">${g.s7.win}%</b></td><td>${fp(g.s7.avg)}</td><td>${g.s7.pf}</td>
-    <td>${g.s10.win}% / ${fp(g.s10.avg)}</td><td><span class="pill ${g.verdict_cls}">${g.verdict}</span></td>
-  </tr>`).join("");
-
-  const rRows = RPT.revival_rows || [];
-  document.getElementById("revRowTbody").innerHTML = rRows.length ? rRows.map(r => `<tr>
-    <td>${r.signal_date}</td>
-    <td class="left"><b>${r.name}(${r.code})</b><br><span style="font-size:10.5px;color:#94a3b8;">${r.tier_label} · ${r.lights}灯</span></td>
-    <td><b>${r.rank_score}分</b><br><span style="font-size:10.5px;color:#86efac;">${r.lw_label}</span></td>
-    <td>${fp(r.t1_open_pct)}</td><td>${fillCn(r.fill_status)}</td>
-    <td>${fp(r.ret_s7_t5)}</td><td>${fp(r.ret_s10_t5)}</td>
-    <td>${fp(r.max_up_5d)} / ${fp(r.max_dn_5d)}</td><td>${r.exit_reason_s7 || r.status}</td>
-  </tr>`).join("") : `<tr><td colspan="9" style="padding:20px;color:#94a3b8;">暂无暗盘复活对照样本（当你验老王时，通过老王验资的 吸/突/箱体/6灯/首板 会自动静默记账）</td></tr>`;
-
-  document.getElementById("ledKpis").innerHTML = `
-    <div class="kpi"><div class="k">实盘完结交割单</div><div class="v">${ls.cnt || 0} 笔</div><div class="s">连续止损：<b>${ls.consec_losses || 0}</b> 笔${ls.streak_alert ? ' (⚠️触发半仓熔断)' : ' (正常)'}</div></div>
-    <div class="kpi"><div class="k">实盘真实胜率</div><div class="v" style="color:#4ade80;">${ls.win || 0}%</div><div class="s">盈亏比 PF ${ls.pf || 0}</div></div>
-    <div class="kpi"><div class="k">单笔平均净盈亏</div><div class="v">${fp(ls.avg)}</div><div class="s">已扣 0.20% 双边交易费</div></div>
-    <div class="kpi"><div class="k">累计单笔净收益和</div><div class="v">${fp(ls.sum_pct)}</div><div class="s">来源：trade_ledger.json</div></div>
-  `;
-
-  const lRows = RPT.ledger_rows || [];
-  document.getElementById("ledTbody").innerHTML = lRows.length ? lRows.map(x => `<tr>
-    <td>${x.buy_date || "-"}</td><td>${x.sell_date || "-"}</td>
-    <td class="left"><b>${x.name}(${x.code})</b> <span style="font-size:10.5px;color:#94a3b8;">${x.pool_type || ""}</span></td>
-    <td>${Number(x.buy_price || 0).toFixed(2)} → ${Number(x.sell_price || 0).toFixed(2)}</td>
-    <td>${x.hold_days ?? "-"}天</td><td>${fp(x.net_pct)}</td><td class="left">${x.note || ""}</td>
-  </tr>`).join("") : `<tr><td colspan="7" style="padding:20px;color:#94a3b8;">暂无实盘平仓交割单（在首页「持仓」弹窗点「确认卖出并记入统计」后自动记录在此）</td></tr>`;
-
-  if (typeof echarts !== "undefined" && Array.isArray(ls.curve) && ls.curve.length >= 2) {
-    const chEl = document.getElementById("ledChart");
-    chEl.style.display = "block";
-    if (LED_CHART) LED_CHART.dispose();
-    LED_CHART = echarts.init(chEl);
-    LED_CHART.setOption({
-      backgroundColor: "#0b0e14", tooltip: { trigger: "axis" },
-      grid: { left: 54, right: 16, top: 18, bottom: 24 },
-      xAxis: { type: "category", data: ls.curve.map(x => x[0]), axisLabel: { color: "#94a3b8", fontSize: 10 } },
-      yAxis: { type: "value", scale: true, axisLabel: { color: "#94a3b8", formatter: v => (v/10000).toFixed(2)+"万" }, splitLine: { lineStyle: { color: "#1b2230" } } },
-      series: [{ name: "实盘净值推演", type: "line", smooth: true, data: ls.curve.map(x => x[1]), lineStyle: { width: 2.2, color: "#facc15" }, itemStyle: { color: "#facc15" } }]
-    });
-  }
-  document.getElementById("aiDigestBox").value = buildAiDigestText();
-}
-
-function buildAiDigestText() {
-  const cs = RPT.core_summary || {}, rs = RPT.revival_summary || {}, ls = RPT.ledger_summary || {};
-  const L = [];
-  L.push(`# V17.1 前向追踪 + 暗盘复活对照 + 实盘交割单摘要 (${RPT.generated_at})`);
-  L.push(`\n## 1. V17.0 主战双核(90+老王终审) 前向战绩`);
-  L.push(`- 归档:${cs.total}只(追踪中${cs.open_cnt}) | M7卖7T5(${cs.m7_s7.cnt}笔/${cs.m7_s7.win}%/${cs.m7_s7.avg}%/PF${cs.m7_s7.pf}) | M7卖10T5(${cs.m7_s10.cnt}笔/${cs.m7_s10.win}%/${cs.m7_s10.avg}%) | M8双枪(${cs.m8_s7.cnt}笔/${cs.m8_s7.win}%/${cs.m8_s7.avg}%)`);
-  L.push(`\n## 2. 暗盘复活对照池（被V17踢掉形态 + 老王暗盘验证）`);
-  (rs.groups || []).forEach(g => {
-    L.push(`- ${g.name}: 收录${g.total}/完结${g.s7.cnt} | 卖7T5=${g.s7.win}%/${g.s7.avg}%(PF${g.s7.pf}) | 卖10T5=${g.s10.win}%/${g.s10.avg}% | 判决:${g.verdict}`);
-  });
-  L.push(`\n## 3. 个人实盘交割单`);
-  L.push(`- 实盘${ls.cnt}笔 | 胜率${ls.win}% | 均益${ls.avg}% | 累计${ls.sum_pct}% | PF${ls.pf} | 当前连亏${ls.consec_losses}笔`);
-  return L.join("\n");
-}
-
-function selectAiBox() {
-  const box = document.getElementById("aiDigestBox");
-  if (!box) return;
-  box.scrollIntoView({ behavior: "smooth", block: "center" });
-  box.focus(); box.select();
-  try { box.setSelectionRange(0, box.value.length); } catch (_) {}
-}
-
-async function copyAiDigest() {
-  const txt = buildAiDigestText();
-  let ok = false;
-  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); ok = true; } } catch (_) {}
-  if (!ok) {
-    try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (_) {}
-  }
-  const toast = document.getElementById("copyToast");
-  if (toast) {
-    toast.className = "copy-toast show";
-    toast.textContent = ok ? `✅ 已复制前向追踪与暗盘复活摘要（${txt.length}字），直接粘贴发给 AI 即可！` : "⚠️ 已全选底部文本框，长按复制即可。";
-  }
-  if (!ok) selectAiBox();
-  else ["btnCopyAi", "btnCopyAiBot"].forEach(id => { const b = document.getElementById(id); if (b) { const old = b.textContent; b.textContent = "✅ 已复制"; setTimeout(() => { b.textContent = old; }, 2200); } });
-}
-
-renderAll();
-</script>
 </body>
 </html>
