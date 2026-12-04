@@ -115,7 +115,11 @@
     "signal_rank_score": 83,
     "signal_lw_mp": "1620.96",
     "signal_lw_ap": "2168.04",
-    "signal_lw_ts": "2026-12-04 10:05:08"
+    "signal_lw_ts": "2026-12-04 10:05:08",
+    "hold_cost": 17.236,
+    "hold_peak": 18.67,
+    "hold_dd_pct": 3.5,
+    "hold_date": "2026-12-03"
   },
   {
     "code": "601678",

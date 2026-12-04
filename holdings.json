@@ -1,1 +1,11 @@
-{}
+{
+  "000997": {
+    "code": "000997",
+    "name": "新 大 陆",
+    "hold_cost": 17.236,
+    "hold_peak": 18.67,
+    "hold_dd_pct": 3.5,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-03"
+  }
+}
