@@ -1,4 +1,4 @@
-name: V17.1 极简执行系统 · 5毒瘤双核 · 暗盘复活前向追踪
+name: V17.2 极简执行系统 · 5毒瘤双核 · 暗盘复活前向追踪
 
 on:
   schedule:
@@ -69,24 +69,25 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: dwl-main-system
+  cancel-in-progress: false
+
 jobs:
   run-system:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency:
-      group: dwl-main-system
-      cancel-in-progress: false
     steps:
       - name: 拉取仓库最新代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 配置 Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
       - name: 缓存 Python 基础环境（提速 20 秒）
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.dwl_venv
           key: dwl-venv-py311-${{ runner.os }}-v156-base
@@ -145,7 +146,17 @@ jobs:
             fi
           done
           if ! git diff --staged --quiet; then
-            git commit -m "Update V17.1 dashboard, holdings vault & forward tracker"
+            git commit -m "Update V17.2 dashboard, holdings vault & forward tracker"
             git pull --rebase origin main || true
             git push origin main
           fi
+
+      - name: 写入运行摘要（便于总览页直看）
+        if: always()
+        run: |
+          {
+            echo "### ✅ V17.2 主系统运行摘要"
+            echo "- 运行模式：\`${{ github.event.inputs.run_mode || github.event_name }}\`"
+            echo "- 手机盯盘首页：https://zgdlg123-hub.github.io/D-WatchList/"
+            echo "- 前向追踪与暗盘复活：https://zgdlg123-hub.github.io/D-WatchList/forward.html"
+          } >> "$GITHUB_STEP_SUMMARY"
