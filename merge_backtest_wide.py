@@ -13,16 +13,17 @@ STRAT_META = [
     ("BASE_LOW_QI", "⚪ [基准] V18.0 原版低灯启"),
     ("BASE_DI_TO_QI", "⚪ [基准] V18.0 原版底→启"),
     ("BASE_KW_TU", "⚪ [基准] V18.0 原版提纯突"),
-    ("V181_LOW_QI_CORE", "👑 [V18.1] 精修低灯启 (双20线+1.1~2x+无压)"),
-    ("V181_LOW_QI_3C", "👑 [V18.1] 3图满血低灯启 (狙击版)"),
-    ("V181_LOW_QI_PAD", "🛡️ [V18.1] 厚安全垫低灯启 (低位+底峰+抗跌)"),
-    ("V181_DI_TO_QI_CORE", "🔥 [V18.1] 精修底→启 (3~4灯+1.1~2x+双20线)"),
-    ("V181_DI_TO_QI_2C", "🔥 [V18.1] 精修2图底→启 (低位验证)"),
-    ("V181_LOW_XI_4L", "💧 [V18.1] 低灯吸·4灯2图 (双20线)"),
-    ("V181_LOW_XI_34L", "💧 [V18.1] 扩展低灯吸·3~4灯 (新K线定义)"),
-    ("V181_TU_STRONG", "🚀 [V18.1] 6灯强突 (挖2~3x坑+双20线)"),
-    ("V181_TU_3C", "🚀 [V18.1] 3图6灯强突 (狙击版)"),
-    ("V181_ARC_BOT", "🌙 [V18.1] 圆弧底/横盘低位启动 (新形态)"),
+    ("V182_PORTFOLIO_QUAD", "🏆 [V18.2总组合] 四核合一 (启+底启+4灯吸+强突)"),
+    ("V182_LOW_QI_SH20", "👑 [V18.2] S级低灯启 (上证20线+1.1~2x+无压)"),
+    ("V182_LOW_QI_DUAL20", "👑 [V18.2] 低灯启·双20线对照"),
+    ("V182_LOW_QI_3C", "👑 [V18.2] 3图满血低灯启 (狙击版)"),
+    ("V182_LOW_QI_CLEAN", "🛡️ [V18.2] 光头低位安全垫低灯启"),
+    ("V182_DI_TO_QI_SH20", "🔥 [V18.2] A级底→启 (上证20线+3~4灯+1.1~2x)"),
+    ("V182_DI_TO_QI_CLEAN", "🔥 [V18.2] 强阳提纯底→启 (光头+锁筹)"),
+    ("V182_LOW_XI_4L_2C", "💧 [V18.2] 隐藏金矿·4灯2图吸 (上证20线)"),
+    ("V182_LOW_XI_4L_ALL", "💧 [V18.2] 4灯全量吸 (2图+3图对照)"),
+    ("V182_TU_STRONG_SH20", "🚀 [V18.2] 6灯强突 (挖2~3x坑+上证20线)"),
+    ("V182_ARC_BOT", "🌙 [V18.2] 圆弧底/横盘低位启动 (放宽验证)"),
     ("ENV_CHECK_LOW_QI", "🧭 [对照] 精修低灯启·按大盘环境分拆"),
 ]
 STRAT_CN = dict(STRAT_META)
@@ -43,23 +44,23 @@ def make_empty():
         "s10_sum": 0.0,
         "s10_win_sum": 0.0,
         "s10_loss_sum": 0.0,
-        "deep_filled": 0,
-        "deep_s7_wins": 0,
-        "deep_s7_sum": 0.0,
+        "grn_filled": 0,
+        "grn_s7_wins": 0,
+        "grn_s7_sum": 0.0,
     }
 
 
 def merge_bucket(dst, src):
-    for fld in ("signals", "filled", "skip_open", "miss_dip", "s7_wins", "s10_wins", "deep_filled", "deep_s7_wins"):
+    for fld in ("signals", "filled", "skip_open", "miss_dip", "s7_wins", "s10_wins", "grn_filled", "grn_s7_wins"):
         dst[fld] += int(src.get(fld, 0))
-    for fld in ("s7_sum", "s7_win_sum", "s7_loss_sum", "s10_sum", "s10_win_sum", "s10_loss_sum", "deep_s7_sum"):
+    for fld in ("s7_sum", "s7_win_sum", "s7_loss_sum", "s10_sum", "s10_win_sum", "s10_loss_sum", "grn_s7_sum"):
         dst[fld] += float(src.get(fld, 0.0))
 
 
 def calc_metrics(b, extra_risk=None):
     sig = int(b["signals"])
     fil = int(b["filled"])
-    d_fil = int(b.get("deep_filled", 0))
+    g_fil = int(b.get("grn_filled", 0))
     fill_rate = round(fil / sig * 100.0, 1) if sig > 0 else 0.0
     s7_wr = round(b["s7_wins"] / fil * 100.0, 1) if fil > 0 else 0.0
     s7_avg = round(b["s7_sum"] / fil, 2) if fil > 0 else 0.0
@@ -67,8 +68,8 @@ def calc_metrics(b, extra_risk=None):
     s10_wr = round(b["s10_wins"] / fil * 100.0, 1) if fil > 0 else 0.0
     s10_avg = round(b["s10_sum"] / fil, 2) if fil > 0 else 0.0
     s10_pf = round(b["s10_win_sum"] / max(b["s10_loss_sum"], 0.01), 2) if fil > 0 else 0.0
-    deep_wr = round(b.get("deep_s7_wins", 0) / d_fil * 100.0, 1) if d_fil > 0 else 0.0
-    deep_avg = round(b.get("deep_s7_sum", 0.0) / d_fil, 2) if d_fil > 0 else 0.0
+    grn_wr = round(b.get("grn_s7_wins", 0) / g_fil * 100.0, 1) if g_fil > 0 else 0.0
+    grn_avg = round(b.get("grn_s7_sum", 0.0) / g_fil, 2) if g_fil > 0 else 0.0
     out = {
         "signals": sig,
         "filled": fil,
@@ -81,9 +82,9 @@ def calc_metrics(b, extra_risk=None):
         "s10_avg": s10_avg,
         "s10_pf": s10_pf,
         "s10_sum": round(b["s10_sum"], 1),
-        "deep_filled": d_fil,
-        "deep_s7_wr": deep_wr,
-        "deep_s7_avg": deep_avg,
+        "grn_filled": g_fil,
+        "grn_s7_wr": grn_wr,
+        "grn_s7_avg": grn_avg,
     }
     if extra_risk:
         out.update(extra_risk)
@@ -91,7 +92,6 @@ def calc_metrics(b, extra_risk=None):
 
 
 def calc_trade_risk(trades_list):
-    """按交易日合并同日多股均值后计算真实连亏与日均收益风险"""
     if not trades_list:
         return {"trade_days": 0, "max_loss_streak_s7": 0, "worst_day_s7": 0.0}
     by_day = defaultdict(list)
@@ -132,18 +132,17 @@ def render_html(summary):
     meta = summary["meta"]
     dims = summary["dimensions"]
 
-    # 1) 总赛马排行榜（不含 ENV_CHECK）
     board_rows = []
     for sk in STRAT_ORDER:
         if sk == "ENV_CHECK_LOW_QI" or sk not in dims["STRAT"]:
             continue
         m = dims["STRAT"][sk]
         h_map = dims["HALF"].get(sk, {})
-        h1 = h_map.get("前3年(21-23)")
-        h2 = h_map.get("后3年(24-26)")
-        h1_txt = f"{h1['s7_wr']:.0f}% / {h1['s7_avg']:+.2f}%" if (h1 and h1["filled"] > 0) else "-"
-        h2_txt = f"{h2['s7_wr']:.0f}% / {h2['s7_avg']:+.2f}%" if (h2 and h2["filled"] > 0) else "-"
-        dual_pass = bool(h1 and h2 and h1["s7_avg"] > 0 and h2["s7_avg"] > 0 and m["filled"] >= 30)
+        h1 = h_map.get("前3年(21-23熊震)")
+        h2 = h_map.get("后3年(24-26轮动)")
+        h1_txt = f"{h1['s7_wr']:.0f}%/{h1['s7_avg']:+.2f}%({h1['filled']})" if (h1 and h1["filled"] > 0) else "-"
+        h2_txt = f"{h2['s7_wr']:.0f}%/{h2['s7_avg']:+.2f}%({h2['filled']})" if (h2 and h2["filled"] > 0) else "-"
+        dual_pass = bool(h1 and h2 and h1["filled"] >= 10 and h2["filled"] >= 10 and h1["s7_avg"] > 0 and h2["s7_avg"] > 0)
         row_cls = "row-pass" if dual_pass else ("row-base" if sk.startswith("BASE_") else "")
         board_rows.append(
             f"<tr class='{row_cls}'>"
@@ -152,14 +151,13 @@ def render_html(summary):
             f"<td>{fmt_wr(m['s7_wr'])}</td>"
             f"<td>{fmt_pct(m['s7_avg'])} <span class='sub'>PF {m['s7_pf']}</span></td>"
             f"<td>{fmt_wr(m['s10_wr'])} / {fmt_pct(m['s10_avg'])}</td>"
-            f"<td>{fmt_wr(m['deep_s7_wr'])} / {fmt_pct(m['deep_s7_avg'])} <span class='sub'>({m['deep_filled']}笔)</span></td>"
+            f"<td>{fmt_wr(m['grn_s7_wr'])} / {fmt_pct(m['grn_s7_avg'])} <span class='sub'>({m['grn_filled']})</span></td>"
             f"<td><span class='sub'>{h1_txt}</span></td>"
             f"<td><span class='sub'>{h2_txt}</span></td>"
             f"<td>{m.get('max_loss_streak_s7', '-')}连亏</td>"
             f"</tr>"
         )
 
-    # 2) 大盘环境对照表（验证双20线 vs 单上证20线 vs 20线下）
     env_rows = []
     env_map = dims["MKT"].get("ENV_CHECK_LOW_QI", {})
     for lbl in ("双20线上", "仅上证20线上", "20线下"):
@@ -172,7 +170,6 @@ def render_html(summary):
                 f"<td>{fmt_wr(m['s10_wr'])}</td><td>{fmt_pct(m['s10_avg'])}</td></tr>"
             )
 
-    # 3) 各候选策略分年明细折叠卡
     detail_cards = []
     for sk in STRAT_ORDER:
         if sk == "ENV_CHECK_LOW_QI" or sk not in dims["STRAT"]:
@@ -188,8 +185,8 @@ def render_html(summary):
                 f"<td>{fmt_wr(ym['s10_wr'])}</td><td>{fmt_pct(ym['s10_avg'])}</td></tr>"
             )
         detail_cards.append(
-            f"<details class='kw-fold' {'open' if sk in ('V181_LOW_QI_CORE', 'V181_LOW_QI_PAD', 'V181_ARC_BOT') else ''}>"
-            f"<summary>{esc(STRAT_CN.get(sk, sk))} ｜ 成交 {m['filled']} 笔 · 卖7胜率 {m['s7_wr']}% · 均益 {m['s7_avg']:+.2f}% · 盈亏比 {m['s7_pf']}</summary>"
+            f"<details class='kw-fold' {'open' if sk in ('V182_PORTFOLIO_QUAD', 'V182_LOW_QI_SH20', 'V182_LOW_XI_4L_2C') else ''}>"
+            f"<summary>{esc(STRAT_CN.get(sk, sk))} ｜ 成交 {m['filled']} 笔 · 卖7胜率 {m['s7_wr']}% · 均益 {m['s7_avg']:+.2f}% · PF {m['s7_pf']}</summary>"
             f"<div class='fold-body'><div class='tbox'><table>"
             f"<thead><tr><th>年份</th><th>信号</th><th>成交</th><th>卖7胜率</th><th>卖7均益</th><th>卖10胜率</th><th>卖10均益</th></tr></thead>"
             f"<tbody>{''.join(y_rows)}</tbody></table></div></div></details>"
@@ -200,7 +197,7 @@ def render_html(summary):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🔬 V18.1 关键词定位赛马报告（5年全主板 · 双半场防过拟合）</title>
+  <title>🔬 V18.2 真6年全牛熊关键词定位赛马报告 (2021~2026)</title>
   <style>
     * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }}
     body {{ margin: 0; background: #090d16; color: #e2e8f0; padding: 12px; }}
@@ -212,10 +209,10 @@ def render_html(summary):
     .sec {{ background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 12px; }}
     .sec h2 {{ font-size: 14.5px; margin: 0 0 8px 0; color: #38bdf8; }}
     .tbox {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
-    table {{ width: 100%; border-collapse: collapse; min-width: 720px; font-size: 12px; }}
+    table {{ width: 100%; border-collapse: collapse; min-width: 740px; font-size: 12px; }}
     th, td {{ padding: 7px 6px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }}
     th {{ background: #141d2e; color: #94a3b8; font-weight: 700; }}
-    tr.row-pass {{ background: rgba(22, 163, 74, 0.14); }}
+    tr.row-pass {{ background: rgba(22, 163, 74, 0.16); }}
     tr.row-base {{ background: rgba(148, 163, 184, 0.08); }}
     .sub {{ font-size: 10.5px; color: #94a3b8; }}
     .up {{ color: #f87171; font-weight: 800; }}
@@ -232,17 +229,17 @@ def render_html(summary):
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>🔬 V18.1 关键词定位赛马报告（5年全主板 · 双半场防过拟合）</h1>
+        <h1>🔬 V18.2 真 6 年全牛熊关键词赛马报告 (2021~2026)</h1>
         <div class="meta">
-          样本池：全沪深主板非亏股(15~500亿) 共 <b>{meta['stocks_audited']}</b> 只 ｜ 周期：5年(1300交易日) ｜ 严苛摩擦：<b>{meta['fee_slip_pct']}%</b>（含滑点）<br>
-          绿底行 = 前3年(21-23)与后3年(24-26)<b>双半场全正且成交≥30笔</b> ｜ 生成时间：{esc(meta['generated_at'])}
+          样本池：全沪深主板非亏股(15~500亿) 共 <b>{meta['stocks_audited']}</b> 只 ｜ 均K线 <b>{meta['avg_bars']}</b> 根 ｜ 摩擦：<b>{meta['fee_slip_pct']}%</b><br>
+          绿底行 = 前3年(21-23熊震)与后3年(24-26轮动)<b>双半场全正且各≥10笔</b> ｜ 生成：{esc(meta['generated_at'])}
         </div>
       </div>
       <a class="back-btn" href="./index.html">← 返回主驾驶舱</a>
     </div>
 
     <div class="sec">
-      <h2>🏆 A/B 定位精修总榜（V18.0 原版基准 vs V18.1 候选 · 含 -2% 深绿对比）</h2>
+      <h2>🏆 真 6 年全牛熊 A/B 赛马总榜（含仅绿开 -3%~0% 对照）</h2>
       <div class="tbox">
         <table>
           <thead>
@@ -252,10 +249,10 @@ def render_html(summary):
               <th>卖7胜率</th>
               <th>卖7均益 / PF</th>
               <th>卖10胜率 / 均益</th>
-              <th>-2%深绿卖7</th>
-              <th>前3年(21-23)</th>
-              <th>后3年(24-26)</th>
-              <th>日均最大连亏</th>
+              <th>仅绿开(-3~0%)</th>
+              <th>前3年(21-23熊)</th>
+              <th>后3年(24-26轮)</th>
+              <th>最大连亏</th>
             </tr>
           </thead>
           <tbody>{''.join(board_rows)}</tbody>
@@ -264,7 +261,7 @@ def render_html(summary):
     </div>
 
     <div class="sec">
-      <h2>🧭 大盘双 20 日线总闸验真（精修低灯启按大盘状态分拆）</h2>
+      <h2>🧭 6 年真牛熊大盘 20 日线总闸验真</h2>
       <div class="tbox">
         <table style="min-width:520px;">
           <thead><tr><th style="text-align:left;">大盘环境</th><th>信号</th><th>成交(率)</th><th>卖7胜率</th><th>卖7均益</th><th>卖10胜率</th><th>卖10均益</th></tr></thead>
@@ -295,6 +292,7 @@ def main():
     shard_total = len(files)
     trade_date = ""
     fee_slip_pct = 0.30
+    bars_vals = []
 
     for fp in files:
         with open(fp, "r", encoding="utf-8") as f:
@@ -303,6 +301,8 @@ def main():
         total_universe = max(total_universe, int(d.get("total_universe", 0)))
         shard_total = max(shard_total, int(d.get("shard_total", 1)))
         fee_slip_pct = float(d.get("fee_slip_pct", fee_slip_pct))
+        if d.get("avg_bars"):
+            bars_vals.append(int(d["avg_bars"]))
         if d.get("trade_date"):
             trade_date = max(trade_date, str(d["trade_date"]))
         for k, v in (d.get("stats") or {}).items():
@@ -329,12 +329,13 @@ def main():
     now_bj = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
     summary = {
         "meta": {
-            "version": "V18.1_LAB_5Y",
+            "version": "V18.2_LAB_TRUE5Y",
             "fee_slip_pct": fee_slip_pct,
             "shards_loaded": len(files),
             "shard_total": shard_total,
             "total_universe": total_universe,
             "stocks_audited": stocks_audited,
+            "avg_bars": int(sum(bars_vals) / max(len(bars_vals), 1)) if bars_vals else 0,
             "trade_date": trade_date,
             "generated_at": now_bj,
         },
@@ -350,7 +351,7 @@ def main():
     with open(SUMMARY_JSON_OUT, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     render_html(summary)
-    print(f"✅ V18.1 实验室汇总完成（{len(files)} 分片 / {stocks_audited} 只股）-> {HTML_OUT} & {SUMMARY_JSON_OUT}", flush=True)
+    print(f"✅ V18.2 真6年实验室汇总完成（{len(files)} 分片 / {stocks_audited} 股 / 均{summary['meta']['avg_bars']}根K线）", flush=True)
 
 
 if __name__ == "__main__":
