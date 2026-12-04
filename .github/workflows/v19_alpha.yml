@@ -1,0 +1,98 @@
+name: 🚀 V19.0 三核分仓实盘驾驶舱（零侵入并行 · 4.8年验真版）
+
+on:
+  schedule:
+    # 北京时间 14:38（UTC 06:38）：错开 V18.0 14:25 定时任务，尾盘扫描全主板输出次日挂单计划
+    - cron: '38 6 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      enable_push:
+        description: '本次运行是否推送微信/钉钉战报（仅总闸绿灯且有标的时触发）'
+        required: false
+        default: 'true'
+        type: boolean
+      consec_losses_override:
+        description: '可选：手动同步当前连亏笔数（留空=沿用记录；填3=开启半仓10%护盾；填0=恢复20%满槽）'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  v19-alpha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 拉取仓库最新代码
+        uses: actions/checkout@v5
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: 缓存 Python 基础环境
+        uses: actions/cache@v5
+        with:
+          path: ~/.dwl_venv
+          key: dwl-venv-py311-${{ runner.os }}-v156-base
+
+      - name: 启用基础依赖
+        run: |
+          if [ ! -x "$HOME/.dwl_venv/bin/python" ]; then
+            python -m venv "$HOME/.dwl_venv"
+            "$HOME/.dwl_venv/bin/pip" install --prefer-binary -q requests pandas numpy
+          fi
+          echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
+
+      - name: 如手动指定连亏笔数则更新护盾状态
+        if: ${{ github.event.inputs.consec_losses_override != '' }}
+        env:
+          CL_VAL: ${{ github.event.inputs.consec_losses_override }}
+        run: |
+          python -c "import json,os; p='v19_risk_state.json'; d=json.load(open(p)) if os.path.exists(p) else {}; d['consec_losses']=int(os.environ['CL_VAL']); json.dump(d,open(p,'w'),ensure_ascii=False,indent=2)"
+
+      - name: 运行 V19.0 三核分仓实盘引擎（F01 + F12 + F05 · MA60刹车 · 筹码真空）
+        env:
+          V19_ENABLE_PUSH: ${{ github.event.inputs.enable_push || 'true' }}
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+        run: python v19_alpha_engine.py
+
+      - name: 安全推送 V19.0 驾驶舱与持久化选股池（零冲突自愈）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A v19_pool.json v19_risk_state.json docs/v19_alpha.html docs/v19_data.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Update V19.0 three-core live dashboard & pool"
+            pushed=0
+            for attempt in 1 2 3 4; do
+              if git pull --rebase origin main && git push origin main; then
+                pushed=1
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --mixed origin/main
+              git add -A v19_pool.json v19_risk_state.json docs/v19_alpha.html docs/v19_data.json || true
+              if git diff --staged --quiet; then
+                pushed=1
+                break
+              fi
+              git commit -m "Update V19.0 three-core live dashboard & pool" || true
+              if git push origin main; then
+                pushed=1
+                break
+              fi
+              sleep 2
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "❌ 多次同步推送 V19.0 驾驶舱失败" >&2
+              exit 1
+            fi
+          fi
