@@ -496,11 +496,61 @@ def simulate_portfolio_overlay(core_events, core_gate_fn, dragon_trades=None, dr
     return {"trades": used_cnt, "total_ret_pct": tot_ret, "max_dd_pct": round(max_dd, 2), "calmar": calmar}
 
 
+
+def build_ai_copy_text(report_obj):
+    """生成专为手机端一键复制发给 16 人投研委员会分析的紧凑结构化文本"""
+    base = report_obj.get("portfolio_base") or {}
+    g_days = report_obj.get("gate_day_counts") or {}
+    hbs = report_obj.get("half_bounds") or []
+    hb_str = " | ".join(f"H{i+1}:{s}~{e}" for i, (s, e) in enumerate(hbs))
+    lines = [
+        "【🐉 V18.1 追龙副赛道 2年全主板盲测成绩单 · 发给16人委员会分析】",
+        f"生成时间：{report_obj.get('generated_at', '-')} | 样本：{report_obj.get('stock_count', 0)}只主板非亏股 | 区间：{report_obj.get('date_range', '-')}",
+        f"4半年度切片：{hb_str}",
+        f"滤网有效交易日：G0={g_days.get('G0_RAW', '-')}天 | G1(V18大盘)={g_days.get('G1_V18_MKT', '-')}天 | G2(连板情绪)={g_days.get('G2_EMO_WARM', '-')}天 | G3(双闸)={g_days.get('G3_DUAL_GATE', '-')}天",
+        f"V18.0主战基准(S45%/A25%·卖7T5)：{base.get('trades', 0)}笔 | 累计收益 {base.get('total_ret_pct', 0):+.2f}% | 最大回撤 -{base.get('max_dd_pct', 0):.2f}% | 收益回撤比 {base.get('calmar', 0)}",
+        f"总穷举组合：{report_obj.get('total_combos', 0)}组 | ✅通过全部4条硬红线：{report_obj.get('passed_count', 0)}组",
+        "",
+        "=== 一、6大追龙赛道各自最佳表现（D1~D6全覆盖诊断） ===",
+    ]
+    tb_list = report_obj.get("track_bests") or []
+    if not tb_list:
+        lines.append("（无有效样本>=15笔的组合）")
+    for r in tb_list:
+        ov = r.get("overlay") or {}
+        ov_s = f"叠加V18:{ov.get('total_ret_pct', 0):+.1f}%/回撤-{ov.get('max_dd_pct', 0):.2f}%" if ov else "叠加:-"
+        hs = "/".join(f"{x['h']}:{x['avg']:+.1f}%({x['cnt']})" for x in (r.get("h_stats") or []))
+        st = "✅PASS" if r.get("passed") else f"❌{' ; '.join(r.get('fail_reasons') or [])}"
+        lines.append(
+            f"- {r['track']}({r['track_name']}) | {r['gate']} | {r['entry']} | {r['exit']} "
+            f"=> {r['cnt']}笔 胜{r['win_rate']}% 均{r['avg_net']:+.2f}% 盈亏比{r['pl_ratio']} 连亏{r['max_cl']} "
+            f"单笔[{r.get('worst_trade', 0):+.1f}%~{r.get('best_trade', 0):+.1f}%] {r['h_pos']}/4正({hs}) | {ov_s} | {st}"
+        )
+
+    lines.append("")
+    lines.append("=== 二、总榜 TOP 25 组合明细（按通过红线 > 半年度正数 > 均益排序） ===")
+    lb = report_obj.get("leaderboard") or []
+    for idx, r in enumerate(lb[:25], 1):
+        ov = r.get("overlay") or {}
+        ov_s = f"叠加:{ov.get('total_ret_pct', 0):+.1f}%/DD-{ov.get('max_dd_pct', 0):.2f}%" if ov else ""
+        hs = "/".join(f"{x['h']}:{x['avg']:+.1f}%({x['cnt']})" for x in (r.get("h_stats") or []))
+        st = "✅PASS" if r.get("passed") else f"❌{(r.get('fail_reasons') or ['未达标'])[0]}"
+        lines.append(
+            f"{idx:02d}. {st} | {r['track']} | {r['gate']} | {r['entry']} | {r['exit']} "
+            f"=> {r['cnt']}笔 胜{r['win_rate']}% 均{r['avg_net']:+.2f}% 盈亏比{r['pl_ratio']} 连亏{r['max_cl']} {r['h_pos']}/4正({hs}) {ov_s}"
+        )
+
+    lines.append("")
+    lines.append("请16人投研委员会基于以上2年实测数据诊断：1)哪些赛道真有正期望值得留；2)下一轮应重点收紧/调优哪些参数或过滤条件。")
+    return "\n".join(lines)
+
+
 def render_html_report(report_obj):
     esc = html.escape
     passed = [x for x in report_obj["leaderboard"] if x["passed"]]
     top_rows = report_obj["leaderboard"][:35]
     base_pf = report_obj["portfolio_base"]
+    ai_copy_txt = build_ai_copy_text(report_obj)
 
     def _h_str(hs):
         return " / ".join(f"{x['h']}:{x['avg']:+.1f}%({x['cnt']})" for x in hs)
@@ -530,16 +580,26 @@ def render_html_report(report_obj):
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>🐉 V18.1 追龙副赛道 2年全主板盲测成绩单</title>
   <style>
     * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }}
     body {{ margin: 0; background: #090d16; color: #e2e8f0; padding: 12px; }}
     .wrap {{ max-width: 1320px; margin: 0 auto; }}
-    h1 {{ font-size: 18px; color: #facc15; margin: 0 0 6px 0; }}
-    .meta {{ font-size: 12px; color: #94a3b8; margin-bottom: 12px; line-height: 1.6; }}
+    .top-hd {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }}
+    h1 {{ font-size: 18px; color: #facc15; margin: 0; }}
+    .action-bar {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }}
+    .btn-copy {{ border: none; border-radius: 10px; padding: 10px 15px; font-size: 13.5px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #16a34a, #059669); color: #fff; box-shadow: 0 3px 12px rgba(22,163,74,0.35); }}
+    .btn-copy:active {{ transform: scale(0.97); }}
+    .btn-sub {{ border: 1px solid #38bdf8; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; background: #141d2e; color: #bae6fd; text-decoration: none; display: inline-flex; align-items: center; }}
+    .copy-toast {{ display: none; margin-bottom: 10px; padding: 9px 12px; border-radius: 9px; background: rgba(22,163,74,0.22); border: 1.5px solid #22c55e; color: #86efac; font-size: 12.5px; font-weight: 800; }}
+    .copy-toast.show {{ display: block; }}
+    .raw-wrap {{ display: none; margin-bottom: 12px; background: #0f1624; border: 1.5px solid #38bdf8; border-radius: 10px; padding: 10px; }}
+    .raw-wrap.show {{ display: block; }}
+    .raw-wrap textarea {{ width: 100%; height: 240px; background: #090d16; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 11.5px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
+    .meta {{ font-size: 12px; color: #94a3b8; margin-bottom: 10px; line-height: 1.6; }}
     .sum-box {{ background: #0f1624; border: 1.5px solid #38bdf8; border-radius: 12px; padding: 11px 13px; margin-bottom: 12px; font-size: 12.6px; line-height: 1.65; }}
-    .tbox {{ overflow-x: auto; background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; }}
+    .tbox {{ overflow-x: auto; -webkit-overflow-scrolling: touch; background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; }}
     table {{ width: 100%; border-collapse: collapse; min-width: 980px; font-size: 12px; }}
     th, td {{ padding: 8px 6px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }}
     th {{ background: #141d2e; color: #94a3b8; }}
@@ -552,7 +612,22 @@ def render_html_report(report_obj):
 </head>
 <body>
   <div class="wrap">
-    <h1>🐉 V18.1 追龙副赛道 · 2年全主板盲测赛马成绩单</h1>
+    <div class="top-hd">
+      <h1>🐉 V18.1 追龙副赛道 · 2年全主板盲测赛马成绩单</h1>
+      <a class="btn-sub" href="./index.html">← 返回 V18.0 主驾驶舱</a>
+    </div>
+    <div class="action-bar">
+      <button type="button" class="btn-copy" id="btnCopyAi" onclick="copyAiReport()">📋 一键复制完整成绩单发给委员会</button>
+      <button type="button" class="btn-sub" onclick="toggleRawText()">👁️ 展开纯文本(备用手选)</button>
+    </div>
+    <div id="copyToast" class="copy-toast">✅ 已复制完整成绩单（含 V18.0 基准 + 6大赛道最佳 + 总榜前25名）！直接切回聊天框粘贴发给我即可。</div>
+    <div id="rawWrap" class="raw-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:#93c5fd;">
+        <span>📋 如手机浏览器拦截剪贴板，可全选下方文本手动复制：</span>
+        <button type="button" class="btn-sub" style="padding:4px 9px;font-size:11.5px;" onclick="selectAllRaw()">全选文本</button>
+      </div>
+      <textarea id="aiCopyBox" readonly>{esc(ai_copy_txt)}</textarea>
+    </div>
     <div class="meta">
       生成时间：{esc(report_obj["generated_at"])} ｜ 样本范围：{report_obj["stock_count"]} 只沪深主板非亏股 · {report_obj["date_range"]}<br>
       硬成本：买滑点 +0.25% + 双边费 0.20%（严格 T+1 卖出） ｜ 验收4红线：≥40笔 · 胜率≥60%&均益≥+1.5%(或胜≥55%&盈亏比≥1.8) · ≥3/4半年度为正 · 最大连亏≤4次
@@ -570,6 +645,69 @@ def render_html_report(report_obj):
       </table>
     </div>
   </div>
+  <script>
+    function showCopyToast(msg) {{
+      var el = document.getElementById("copyToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._copyToastTimer);
+      window._copyToastTimer = setTimeout(function() {{ el.classList.remove("show"); }}, 6000);
+    }}
+    function fallbackCopy(text) {{
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      ta.setAttribute("readonly", "");
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {{ ta.setSelectionRange(0, ta.value.length); }} catch (e) {{}}
+      var ok = false;
+      try {{ ok = document.execCommand("copy"); }} catch (e) {{ ok = false; }}
+      document.body.removeChild(ta);
+      return ok;
+    }}
+    function copyAiReport() {{
+      var box = document.getElementById("aiCopyBox");
+      var btn = document.getElementById("btnCopyAi");
+      var text = box ? box.value : "";
+      if (!text) return;
+      var onOk = function() {{
+        if (btn) {{
+          btn.textContent = "✅ 已复制！快去聊天框粘贴";
+          setTimeout(function() {{ btn.textContent = "📋 一键复制完整成绩单发给委员会"; }}, 3500);
+        }}
+        showCopyToast("✅ 已复制完整成绩单（含 V18.0 基准 + 6大赛道最佳 + 总榜前25名）！直接切回聊天框粘贴发给我即可。");
+      }};
+      var onFail = function() {{
+        var rw = document.getElementById("rawWrap");
+        if (rw) rw.classList.add("show");
+        selectAllRaw();
+        showCopyToast("⚠️ 浏览器限制自动剪贴板，已为你展开下方纯文本框并全选，请点一下「复制」。");
+      }};
+      if (navigator.clipboard && window.isSecureContext) {{
+        navigator.clipboard.writeText(text).then(onOk).catch(function() {{
+          if (fallbackCopy(text)) onOk(); else onFail();
+        }});
+      }} else {{
+        if (fallbackCopy(text)) onOk(); else onFail();
+      }}
+    }}
+    function toggleRawText() {{
+      var rw = document.getElementById("rawWrap");
+      if (rw) rw.classList.toggle("show");
+    }}
+    function selectAllRaw() {{
+      var box = document.getElementById("aiCopyBox");
+      if (!box) return;
+      box.focus();
+      box.select();
+      try {{ box.setSelectionRange(0, box.value.length); }} catch (e) {{}}
+    }}
+  </script>
 </body>
 </html>
 """
@@ -756,9 +894,16 @@ def main():
     # 排序：通过4红线优先 -> 半年度全正数 -> 单笔均益 -> 胜率
     leaderboard.sort(key=lambda x: (1 if x["passed"] else 0, x["h_pos"], x["avg_net"], x["win_rate"]), reverse=True)
 
-    # 对前 20 名和所有通过红线的组合做 +15% 副仓叠加 V18.0 主仓的真实资金曲线对比！
+    # 找出 6 大赛道各自最佳（即使未进总榜前20，也算好叠加V18回测，确保一键复制发给委员会时全覆盖无盲区！）
+    best_by_track_idx = {}
     for idx, rec in enumerate(leaderboard):
-        if rec["passed"] or idx < 20:
+        if rec["track"] not in best_by_track_idx:
+            best_by_track_idx[rec["track"]] = idx
+    need_overlay_idxs = set(best_by_track_idx.values())
+
+    # 对前 25 名、各赛道最佳、以及所有通过红线的组合做 +15% 副仓叠加 V18.0 主仓的真实资金曲线对比！
+    for idx, rec in enumerate(leaderboard):
+        if rec["passed"] or idx < 25 or idx in need_overlay_idxs:
             ov = simulate_portfolio_overlay(all_core_events, _gate_fn("G1_V18_MKT"), dragon_trades=rec["trades"], dragon_weight=0.15)
             rec["overlay"] = ov
             # 补充第 4 条红线的组合回撤增幅校验（叠加后净收益增且最大回撤增幅 <= 1.0%）
@@ -770,14 +915,28 @@ def main():
 
     leaderboard.sort(key=lambda x: (1 if x["passed"] else 0, x["h_pos"], x["avg_net"], x["win_rate"]), reverse=True)
 
+    gate_day_counts = {
+        gk: sum(1 for d in eval_dates if _gate_fn(gk)(d))
+        for gk in GATE_NAMES
+    }
+    track_bests = []
+    seen_tb = set()
+    for rec in leaderboard:
+        if rec["track"] not in seen_tb:
+            seen_tb.add(rec["track"])
+            track_bests.append(rec)
+    track_bests.sort(key=lambda x: list(TRACK_NAMES.keys()).index(x["track"]))
+
     report = {
         "generated_at": v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
         "stock_count": len(tasks),
         "date_range": f"{eval_dates[0]} ~ {eval_dates[-1]} ({len(eval_dates)}交易日)",
         "half_bounds": half_bounds,
+        "gate_day_counts": gate_day_counts,
         "total_combos": total_combos,
         "portfolio_base": base_pf,
         "passed_count": sum(1 for x in leaderboard if x["passed"]),
+        "track_bests": track_bests,
         "leaderboard": leaderboard[:60],
     }
 
