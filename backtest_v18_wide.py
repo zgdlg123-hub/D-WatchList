@@ -8,13 +8,16 @@ import numpy as np
 import pandas as pd
 import core_v98 as v98
 
-# ==================== V18.5 20人专家委员会终极定型消融实验室 ====================
-# 核心任务（生产升级 core_v98.py 前的最后一趟终审校验）：
-# 1) 四核独立解剖：在 G3季线 + 满血绿灯 + -0.5%浅绿 下，把【低灯启 / 底→启 / 4灯2图吸 / 6灯强突】各自独立打分，定位每一匹马的真实贡献
-# 2) 参数高原验证（第13号反过拟合官）：同根信号横测 -0.5% / -0.8% / -1.0% / 0.0%平盘 四档买点，验证 -0.5% 是否处于稳定参数高原
-# 3) 卖法与星期效应验证（第8/9/10号委员）：对比 卖7(+3%/+7%) vs 卖7B(+3.5%/+8%) vs 卖10；6年实证检验“周五禁买”是否依然有效
-# 4) 分级仓位+消融仿真（第17号资金曲线专家）：在10万实盘并发下，对比四核全量分级 vs 去弱三核消融 vs 精锐获利<=65%版
-# ==============================================================================
+# ==================== V18.6 20人专家委员会收益放大器实验室（真6年2021~2026） ====================
+# 在 V18.5 四核（75.6%胜率 / 10万→24.38万 / -4.9%回撤）底座上，零过拟合主攻 4 大收益放大杠杆：
+# 1) 第9号(波段防卖飞) + 第10号(滑点摩擦)：同根信号实测 4 组卖法
+#    - s7     : 原版卖7·T+5（+3%卖半 / 余半保本+7%清 / T+5清）
+#    - s10    : 原版卖10·T+5（+2.5%抬保本 / +6%锁+5% / T+5清）
+#    - s7_fly : 卖7·余半不封顶追龙（+3%先卖半锁利润，余半取消+7%封顶，涨破+6%抬+4%/破+10%抬+7.5%/破+15%抬+12%，T+5后站稳MA5沿5日线滚到T+12！）
+#    - s10_fly: 卖10·主升防卖飞（全仓沿阶梯移动锁利+5%/+8%/+12%，T+5若盈>=+5%且站稳MA5沿5日线滚到T+12！）
+# 2) 第4号(板块轮动) + 第18号(截面广度)：记录个股横截面相对强度(rs_peer / rs_peer5)，在同日多票抢仓时优先打主线领涨龙头
+# 3) 第8号(凯利风控) + 第17号(资金曲线)：在合并器直接压测 3仓稳健 vs 2仓集中火力(SS60%/SS70%/SS80%) + 空仓期逆回购无风险底息
+# =============================================================================================
 FEE_SLIP_PCT = 0.30  # 0.20%双边费率 + 0.10%实盘滑点冲击成本
 OUT_DIR = "bt_wide_shards"
 
@@ -144,15 +147,22 @@ def build_index_and_peers_5y():
     return idx_map, info, peer_maps, sh_reg, z1000_reg
 
 
-def _run_exit_t5_variants(O, H, L, C, entry: float, buy_idx: int, end_idx: int):
-    """
-    严格因果 T+1 合规卖出结算，同步产出 3 组对称 T+5 卖法：
-    - s7  : -4.5%损 / +3.0%卖半 / 余半保本(+0.2%)冲+7.0%或T+5清
-    - s7b : -4.5%损 / +3.5%卖半 / 余半保本(+0.2%)冲+8.0%或T+5清
-    - s10 : -4.5%损 / 冲+2.5%收+0.5%次日抬保本 / 冲+6.0%锁+5.0% / T+5清
-    """
+def _run_exits_v186(O, H, L, C, MA5, entry: float, buy_idx: int, t5_idx: int, max_idx: int):
+    """严格因果、遵守A股T+1、无偷价、含0.30%严苛摩擦的 4 组卖法模拟器"""
     stop45 = round(entry * 0.955, 2)
     be_px = round(entry * 1.002, 2)
+    split30 = round(entry * 1.030, 2)
+    tp70 = round(entry * 1.070, 2)
+    arm25 = round(entry * 1.025, 2)
+    arm_c05 = round(entry * 1.005, 2)
+    arm60 = round(entry * 1.060, 2)
+    lock50 = round(entry * 1.050, 2)
+    lock40 = round(entry * 1.040, 2)
+    arm100 = round(entry * 1.100, 2)
+    lock75 = round(entry * 1.075, 2)
+    lock80 = round(entry * 1.080, 2)
+    arm150 = round(entry * 1.150, 2)
+    lock120 = round(entry * 1.120, 2)
 
     def _is_zt(k):
         pc = float(C[k - 1])
@@ -161,87 +171,176 @@ def _run_exit_t5_variants(O, H, L, C, entry: float, buy_idx: int, end_idx: int):
         ck, hk = float(C[k]), float(H[k])
         return ((ck - pc) / pc >= 0.095) and (abs(ck - hk) <= max(0.015, ck * 0.002))
 
-    def _sim_split(sp_mult: float, tp_mult: float):
-        sp_px = round(entry * sp_mult, 2)
-        tp_px = round(entry * tp_mult, 2)
-        half = False
-        half_px = 0.0
-        net = None
-        ex = end_idx
-        for k in range(buy_idx + 1, end_idx + 1):
-            ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-            if not half:
-                if ok <= stop45:
-                    net, ex = (ok - entry) / entry * 100.0 - FEE_SLIP_PCT, k
-                    break
-                if lk <= stop45 and hk < sp_px:
-                    net, ex = -4.5 - FEE_SLIP_PCT, k
-                    break
-                if hk >= sp_px:
-                    half = True
-                    half_px = max(ok, sp_px)
-                    if hk >= tp_px:
-                        net, ex = ((half_px + max(ok, tp_px)) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
-                        break
-            else:
-                if ok <= be_px:
-                    net, ex = ((half_px + ok) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
-                    break
-                if hk >= tp_px:
-                    net, ex = ((half_px + tp_px) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
-                    break
-                if lk <= be_px:
-                    net, ex = ((half_px + be_px) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
-                    break
-            if k == end_idx and (not _is_zt(k)):
-                avg_ex = ((half_px + ck) / 2.0) if half else ck
-                net, ex = (avg_ex - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+    # --- 1) s7 (原版卖7·T+5) ---
+    half = False
+    half_px = 0.0
+    s7_net, s7_ex = None, t5_idx
+    for k in range(buy_idx + 1, t5_idx + 1):
+        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
+        if not half:
+            if ok <= stop45:
+                s7_net, s7_ex = (ok - entry) / entry * 100.0 - FEE_SLIP_PCT, k
                 break
-        if net is None:
-            ck = float(C[end_idx])
-            net = (((half_px + ck) / 2.0 if half else ck) - entry) / entry * 100.0 - FEE_SLIP_PCT
-        return round(net, 3), int(ex)
+            if lk <= stop45 and hk < split30:
+                s7_net, s7_ex = -4.5 - FEE_SLIP_PCT, k
+                break
+            if hk >= split30:
+                half = True
+                half_px = max(ok, split30)
+                if hk >= tp70:
+                    s7_net, s7_ex = ((half_px + max(ok, tp70)) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                    break
+        else:
+            if ok <= be_px:
+                s7_net, s7_ex = ((half_px + ok) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+            if hk >= tp70:
+                s7_net, s7_ex = ((half_px + tp70) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+            if lk <= be_px:
+                s7_net, s7_ex = ((half_px + be_px) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+        if k == t5_idx and (not _is_zt(k)):
+            avg_ex = ((half_px + ck) / 2.0) if half else ck
+            s7_net, s7_ex = (avg_ex - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+            break
+    if s7_net is None:
+        ck = float(C[t5_idx])
+        s7_net = (((half_px + ck) / 2.0 if half else ck) - entry) / entry * 100.0 - FEE_SLIP_PCT
 
-    s7, s7_ex = _sim_split(1.030, 1.070)
-    s7b, s7b_ex = _sim_split(1.035, 1.080)
-
-    # 卖10·T+5
-    arm25 = round(entry * 1.025, 2)
-    arm_c05 = round(entry * 1.005, 2)
-    arm60 = round(entry * 1.060, 2)
-    lock50 = round(entry * 1.050, 2)
+    # --- 2) s10 (原版卖10·T+5) ---
     s10_be = (float(H[buy_idx]) >= arm25 and float(C[buy_idx]) >= arm_c05)
     s10_lock5 = (float(H[buy_idx]) >= arm60)
-    s10 = None
-    s10_ex = end_idx
-    for k in range(buy_idx + 1, end_idx + 1):
+    s10_net, s10_ex = None, t5_idx
+    for k in range(buy_idx + 1, t5_idx + 1):
         ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-        floor_px = lock50 if s10_lock5 else (be_px if s10_be else stop45)
-        if ok <= floor_px:
-            s10, s10_ex = (ok - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+        fl = lock50 if s10_lock5 else (be_px if s10_be else stop45)
+        if ok <= fl:
+            s10_net, s10_ex = (ok - entry) / entry * 100.0 - FEE_SLIP_PCT, k
             break
-        if lk <= floor_px:
-            s10, s10_ex = (floor_px - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+        if lk <= fl:
+            s10_net, s10_ex = (fl - entry) / entry * 100.0 - FEE_SLIP_PCT, k
             break
         if hk >= arm60:
             s10_lock5 = True
             if ck <= lock50:
-                s10, s10_ex = (lock50 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                s10_net, s10_ex = (lock50 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
                 break
         if hk >= arm25 and ck >= arm_c05:
             s10_be = True
-        if k == end_idx and (not _is_zt(k)):
-            s10, s10_ex = (ck - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+        if k == t5_idx and (not _is_zt(k)):
+            s10_net, s10_ex = (ck - entry) / entry * 100.0 - FEE_SLIP_PCT, k
             break
-    if s10 is None:
-        s10 = (float(C[end_idx]) - entry) / entry * 100.0 - FEE_SLIP_PCT
+    if s10_net is None:
+        s10_net = (float(C[t5_idx]) - entry) / entry * 100.0 - FEE_SLIP_PCT
 
-    return s7, s7_ex, s7b, s7b_ex, round(s10, 3), int(s10_ex)
+    # --- 3) s7_fly (卖7·余半不封顶 + T+5站稳MA5追龙至T+12) ---
+    f_half = False
+    f_half_px = 0.0
+    rem_floor = stop45
+    s7f_net, s7f_ex = None, max_idx
+    for k in range(buy_idx + 1, max_idx + 1):
+        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
+        ma5_k = float(MA5[k]) if not np.isnan(MA5[k]) else ck
+        is_zt = _is_zt(k)
+
+        if not f_half:
+            if ok <= stop45:
+                s7f_net, s7f_ex = (ok - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+            if lk <= stop45 and hk < split30:
+                s7f_net, s7f_ex = -4.5 - FEE_SLIP_PCT, k
+                break
+            if hk >= split30:
+                f_half = True
+                f_half_px = max(ok, split30)
+                rem_floor = be_px
+                if hk >= arm150:
+                    rem_floor = max(rem_floor, lock120)
+                elif hk >= arm100:
+                    rem_floor = max(rem_floor, lock75)
+                elif hk >= arm60:
+                    rem_floor = max(rem_floor, lock40)
+        else:
+            if ok <= rem_floor:
+                s7f_net, s7f_ex = ((f_half_px + ok) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+            if lk <= rem_floor:
+                s7f_net, s7f_ex = ((f_half_px + rem_floor) / 2.0 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+            if hk >= arm150:
+                rem_floor = max(rem_floor, lock120)
+            elif hk >= arm100:
+                rem_floor = max(rem_floor, lock75)
+            elif hk >= arm60:
+                rem_floor = max(rem_floor, lock40)
+
+        if k == t5_idx and (not is_zt):
+            if (not f_half) or (ck < entry * 1.040) or (ck < ma5_k):
+                avg_ex = ((f_half_px + ck) / 2.0) if f_half else ck
+                s7f_net, s7f_ex = (avg_ex - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+        elif k > t5_idx:
+            if (not is_zt) and ((ck < ma5_k) or (k == max_idx)):
+                avg_ex = ((f_half_px + ck) / 2.0) if f_half else ck
+                s7f_net, s7f_ex = (avg_ex - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+
+    if s7f_net is None:
+        ck = float(C[max_idx])
+        s7f_net = (((f_half_px + ck) / 2.0 if f_half else ck) - entry) / entry * 100.0 - FEE_SLIP_PCT
+
+    # --- 4) s10_fly (卖10·全仓阶梯防卖飞 + T+5站稳MA5追龙至T+12) ---
+    fl10 = stop45
+    if float(H[buy_idx]) >= arm60:
+        fl10 = lock50
+    elif float(H[buy_idx]) >= arm25 and float(C[buy_idx]) >= arm_c05:
+        fl10 = be_px
+    s10f_net, s10f_ex = None, max_idx
+    for k in range(buy_idx + 1, max_idx + 1):
+        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
+        ma5_k = float(MA5[k]) if not np.isnan(MA5[k]) else ck
+        is_zt = _is_zt(k)
+
+        if ok <= fl10:
+            s10f_net, s10f_ex = (ok - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+            break
+        if lk <= fl10:
+            s10f_net, s10f_ex = (fl10 - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+            break
+
+        if hk >= arm150:
+            fl10 = max(fl10, lock120)
+        elif hk >= arm100:
+            fl10 = max(fl10, lock80)
+        elif hk >= arm60:
+            fl10 = max(fl10, lock50)
+        elif hk >= arm25 and ck >= arm_c05:
+            fl10 = max(fl10, be_px)
+
+        if k == t5_idx and (not is_zt):
+            if (ck < entry * 1.050) or (ck < ma5_k):
+                s10f_net, s10f_ex = (ck - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+        elif k > t5_idx:
+            if (not is_zt) and ((ck < ma5_k) or (k == max_idx)):
+                s10f_net, s10f_ex = (ck - entry) / entry * 100.0 - FEE_SLIP_PCT, k
+                break
+
+    if s10f_net is None:
+        s10f_net = (float(C[max_idx]) - entry) / entry * 100.0 - FEE_SLIP_PCT
+
+    return (
+        round(s7_net, 3), int(s7_ex),
+        round(s10_net, 3), int(s10_ex),
+        round(s7f_net, 3), int(s7f_ex),
+        round(s10f_net, 3), int(s10f_ex),
+    )
 
 
-def simulate_dip_ext(O, H, L, C, dates, i: int, dip_ratio: float):
+def simulate_entry_v186(O, H, L, C, MA5, dates, i: int, dip_ratio: float = 0.995):
     n = len(C)
-    if i + 2 >= n:
+    if i + 12 >= n:
         return None
     sig_c = float(C[i])
     if sig_c <= 0:
@@ -250,36 +349,26 @@ def simulate_dip_ext(O, H, L, C, dates, i: int, dip_ratio: float):
     open_pct = (o1 - sig_c) / sig_c * 100.0
     dip_px = round(sig_c * dip_ratio, 2)
     if not (-3.0 <= open_pct <= 1.0) or l1 > dip_px + 1e-4:
-        return {"filled": False}
+        return None
     entry = min(o1, dip_px)
-    end_idx = min(n - 1, i + 5)
-    s7, s7_ex, s7b, s7b_ex, s10, s10_ex = _run_exit_t5_variants(O, H, L, C, entry, i + 1, end_idx)
+    s7, s7e, s10, s10e, s7f, s7fe, s10f, s10fe = _run_exits_v186(
+        O, H, L, C, MA5, entry, buy_idx=i + 1, t5_idx=i + 5, max_idx=i + 12
+    )
     return {
-        "filled": True,
-        "entry_date": dates[i + 1],
-        "s7": s7,
-        "s7_exit_date": dates[s7_ex],
-        "s7b": s7b,
-        "s7b_exit_date": dates[s7b_ex],
-        "s10": s10,
-        "s10_exit_date": dates[s10_ex],
+        "ed": dates[i + 1],
+        "s7": [s7, dates[s7e]],
+        "s10": [s10, dates[s10e]],
+        "s7_fly": [s7f, dates[s7fe]],
+        "s10_fly": [s10f, dates[s10fe]],
     }
 
 
 def audit_single_stock(q, idx_map, peer_maps, sh_reg, z1000_reg):
-    """
-    导出全部候选事件，带完整引擎标签与特征位，交由 merge_backtest_wide.py 一次性完成：
-    - 四核各自独立评估 & 消融组合
-    - 参数高原校验（0.0% / -0.5% / -0.8% / -1.0%）
-    - 卖7 / 卖7B / 卖10 对比
-    - 周一~周四 vs 周五 星期效应检验
-    - 10万本金分级仓位并发复利资金曲线
-    """
     sym = q["symbol"]
     code = str(q["code"]).strip()
     df, has_real_amt = fetch_kline_true_5y(sym, qfq=True)
     if df.empty or len(df) < 120:
-        return [], {}, {}, 0
+        return [], {}, 0
 
     mv = float(q.get("float_mv") or 50.0)
     p_sym = "sh000300" if mv >= 300.0 else ("sh000905" if mv >= 100.0 else "sh000852")
@@ -299,12 +388,11 @@ def audit_single_stock(q, idx_map, peer_maps, sh_reg, z1000_reg):
     )
 
     n = s["n"]
-    O, H, L, C = s["O"], s["H"], s["L"], s["C"]
+    O, H, L, C, MA5 = s["O"], s["H"], s["L"], s["C"], s["ma5"]
     dates = s["dates"]
     pct_arr = s["pct"]
     dyn_liq = v98.calc_dynamic_liq_floor(mv)
 
-    # 第18号专家：历史每日主板涨跌广度原始累加
     daily_br = {}
     for k in range(1, n):
         d_k = dates[k]
@@ -316,14 +404,11 @@ def audit_single_stock(q, idx_map, peer_maps, sh_reg, z1000_reg):
         dt_f = 1 if (pk <= -9.75 and abs(float(C[k]) - float(L[k])) <= max(0.015, float(C[k]) * 0.002)) else 0
         daily_br[d_k] = (1, up_f, zt_f, dt_f)
 
-    # 第19号专家：严格因果历史困境排雷
     ma_amt20 = v98.ma(s["est_amt"], 20)
     h120 = s["h120"]
+    events = []
 
-    events = []  # 每条命中记录四核标签 + 4档买法结果 + 3档卖法结果
-    sig_counts = defaultdict(int)
-
-    for i in range(65, n - 5):
+    for i in range(65, n - 12):
         d_str = dates[i]
         if d_str < "2021-01-01":
             continue
@@ -335,8 +420,7 @@ def audit_single_stock(q, idx_map, peer_maps, sh_reg, z1000_reg):
 
         sr = sh_reg.get(d_str) or {"above20": True, "above60": True}
         zr = z1000_reg.get(d_str) or sr
-        g3_any60 = sr["above20"] and zr["above20"] and (sr["above60"] or zr["above60"])
-        if not g3_any60:
+        if not (sr["above20"] and zr["above20"] and (sr["above60"] or zr["above60"])):
             continue
         if bool(s["big_press"][i]):
             continue
@@ -350,7 +434,6 @@ def audit_single_stock(q, idx_map, peer_maps, sh_reg, z1000_reg):
         tu_cnt = int(s["m_tu"][i]) + int(s["zj_tu"][i]) + int(s["rs_tu"][i])
         xi_cnt = int(s["m_xi"][i]) + int(s["zj_xi"][i]) + int(s["rs_xi"][i])
 
-        # 精确识别 4 个独立子引擎（按优先级赋予主引擎，同时记录全命中列表）
         is_low_qi = (qi_cnt >= 2) and (3 <= ln <= 4) and vr_11_20 and (not prev_di2)
         is_di_qi = (qi_cnt >= 2) and prev_di2 and (3 <= ln <= 4) and vr_11_20
         is_xi_4l = (xi_cnt == 2) and (ln == 4)
@@ -359,9 +442,11 @@ def audit_single_stock(q, idx_map, peer_maps, sh_reg, z1000_reg):
         if not (is_low_qi or is_di_qi or is_xi_4l or is_tu_6l):
             continue
 
-        eng = "LOW_QI" if is_low_qi else ("XI_4L" if is_xi_4l else ("DI_TO_QI" if is_di_qi else "TU_6L"))
-        sig_counts[eng] += 1
+        sim = simulate_entry_v186(O, H, L, C, MA5, dates, i, dip_ratio=0.995)
+        if not sim:
+            continue
 
+        eng = "LOW_QI" if is_low_qi else ("TU_6L" if is_tu_6l else ("DI_TO_QI" if is_di_qi else "XI_4L"))
         amt20_i = float(ma_amt20[i]) if not np.isnan(ma_amt20[i]) else float(s["est_amt"][i])
         h120_i = float(h120[i]) if not np.isnan(h120[i]) else ci
         no_distress = (ci >= 3.0) and (amt20_i >= 50000000.0) and (ci >= h120_i * 0.55)
@@ -370,70 +455,64 @@ def audit_single_stock(q, idx_map, peer_maps, sh_reg, z1000_reg):
         box_v = float(s["box_amp20"][i]) if not np.isnan(s["box_amp20"][i]) else 22.0
         aid_v = float(s["alpha_id"][i]) if not np.isnan(s["alpha_id"][i]) else 0.0
         scr_v = float(s["scr"][i]) if not np.isnan(s["scr"][i]) else 15.0
+        rs_peer = float(s["rs_peer"][i]) if not np.isnan(s["rs_peer"][i]) else 0.0
+        rs_peer5 = float(s["rs_peer5"][i]) if not np.isnan(s["rs_peer5"][i]) else 0.0
 
         win65 = (win_v <= 65.0)
         box18 = (box_v >= 18.0)
         mid_aid = (1.5 <= aid_v <= 3.5)
 
-        # 严格因果综合评分 + 三级分层（SS / S / A）
-        score = 60.0 + (18.0 if eng == "LOW_QI" else (12.0 if eng == "XI_4L" else (11.0 if eng == "DI_TO_QI" else 10.0)))
+        sc_base = 60.0 + (18.0 if eng == "LOW_QI" else (14.0 if eng == "TU_6L" else (12.0 if eng == "DI_TO_QI" else 8.0)))
         if win65:
-            score += 8.0
+            sc_base += 8.0
         if box18:
-            score += 5.0
+            sc_base += 5.0
         if mid_aid:
-            score += 5.0
-        score += max(0.0, 15.0 - scr_v) * 0.4
-        score = round(score, 1)
+            sc_base += 5.0
+        sc_base += max(0.0, 15.0 - scr_v) * 0.4
 
-        if is_low_qi or (no_distress and win65 and (box18 or mid_aid)):
+        sc_rs = sc_base + float(np.clip(rs_peer, -5.0, 15.0)) * 0.6 + float(np.clip(rs_peer5, -3.0, 10.0)) * 0.5
+        eng_base_prio = {"LOW_QI": 300.0, "TU_6L": 200.0, "DI_TO_QI": 150.0, "XI_4L": 50.0}[eng]
+        sc_prio = eng_base_prio + float(np.clip(rs_peer, -5.0, 15.0))
+
+        if eng == "LOW_QI":
             tier = "SS"
-        elif no_distress and win65:
+        elif eng in ("TU_6L", "DI_TO_QI"):
             tier = "S"
         else:
             tier = "A"
 
-        # 同步测试 4 档买点高原：0.0%(平盘) / -0.5% / -0.8% / -1.0%
-        dips = {}
-        any_filled = False
-        for dk, ratio in (("d00", 1.000), ("d05", 0.995), ("d08", 0.992), ("d10", 0.990)):
-            sim = simulate_dip_ext(O, H, L, C, dates, i, dip_ratio=ratio)
-            if sim and sim.get("filled"):
-                any_filled = True
-                dips[dk] = [
-                    sim["entry_date"],
-                    sim["s7"], sim["s7_exit_date"],
-                    sim["s7b"], sim["s7b_exit_date"],
-                    sim["s10"], sim["s10_exit_date"],
-                ]
-        if not any_filled:
-            continue
-
         events.append({
             "sd": d_str,
+            "ed": sim["ed"],
             "c": code,
             "eng": eng,
             "tier": tier,
-            "sc": score,
+            "sc_base": round(sc_base, 1),
+            "sc_rs": round(sc_rs, 1),
+            "sc_prio": round(sc_prio, 1),
             "nd": 1 if no_distress else 0,
             "w65": 1 if win65 else 0,
-            "b18": 1 if box18 else 0,
-            "ma": 1 if mid_aid else 0,
-            "dips": dips,
+            "exits": {
+                "s7": sim["s7"],
+                "s10": sim["s10"],
+                "s7_fly": sim["s7_fly"],
+                "s10_fly": sim["s10_fly"],
+            },
         })
 
-    return events, dict(sig_counts), daily_br, n
+    return events, daily_br, n
 
 
 def main():
-    parser = argparse.ArgumentParser(description="V18.5 20人专家委员会终极定型消融实验室")
+    parser = argparse.ArgumentParser(description="V18.6 20人专家委员会收益放大器实验室")
     parser.add_argument("--shard-idx", type=int, default=0)
     parser.add_argument("--shard-total", type=int, default=1)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--max-stocks", type=int, default=0)
     args = parser.parse_args()
 
-    print(f"🚀 启动 V18.5 终极定型消融实验室 | 分片 {args.shard_idx + 1}/{args.shard_total} | 摩擦={FEE_SLIP_PCT}%", flush=True)
+    print(f"🚀 启动 V18.6 收益放大器实验室 | 分片 {args.shard_idx + 1}/{args.shard_total} | 摩擦={FEE_SLIP_PCT}%", flush=True)
     idx_map, idx_info, peer_maps, sh_reg, z1000_reg = build_index_and_peers_5y()
     print(f"📅 指数区间: {idx_info['start']} ~ {idx_info['date']} (共 {idx_info['bars']} 根)", flush=True)
 
@@ -464,7 +543,6 @@ def main():
     print(f"📊 合规主板股: {len(valid_list)} 只 | 本分片: {len(shard_stocks)} 只", flush=True)
 
     all_events = []
-    all_sig_counts = defaultdict(int)
     breadth_acc = defaultdict(lambda: [0, 0, 0, 0])
     done_cnt = bars_total = bars_ok = 0
 
@@ -473,14 +551,12 @@ def main():
         for fut in as_completed(futs):
             done_cnt += 1
             try:
-                evs, sc_map, br_map, n_bars = fut.result()
+                evs, br_map, n_bars = fut.result()
                 if n_bars > 0:
                     bars_total += n_bars
                     bars_ok += 1
                 if evs:
                     all_events.extend(evs)
-                for k, v in sc_map.items():
-                    all_sig_counts[k] += int(v)
                 for dk, tup in br_map.items():
                     b = breadth_acc[dk]
                     b[0] += tup[0]
@@ -495,7 +571,7 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     out_path = os.path.join(OUT_DIR, f"shard_{args.shard_idx}.json")
     payload = {
-        "version": "V18.5_FINAL_ABLATION_6Y",
+        "version": "V18.6_PROFIT_AMPLIFIER_6Y",
         "fee_slip_pct": FEE_SLIP_PCT,
         "shard_idx": args.shard_idx,
         "shard_total": args.shard_total,
@@ -503,7 +579,6 @@ def main():
         "shard_stocks": len(shard_stocks),
         "avg_bars": int(bars_total / max(bars_ok, 1)),
         "trade_date": idx_info["date"] if idx_info else "",
-        "sig_counts": dict(all_sig_counts),
         "events": all_events,
         "daily_breadth": dict(breadth_acc),
     }
