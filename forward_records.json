@@ -1,6 +1,6 @@
 {
   "version": "V18.0",
-  "updated_at": "2026-12-04 13:08:42",
+  "updated_at": "2026-12-04 13:53:13",
   "stats_top90": {
     "total": 17,
     "filled": 0,
@@ -42,11 +42,11 @@
     }
   },
   "stats_real_ledger": {
-    "cnt": 2,
+    "cnt": 4,
     "win_rate": 50.0,
-    "avg_pct": 2.33,
-    "sum_pct": 4.67,
-    "consec_losses": 1
+    "avg_pct": 0.92,
+    "sum_pct": 3.68,
+    "consec_losses": 0
   },
   "records": [
     {
@@ -70,7 +70,7 @@
       "status": "WAIT_T1",
       "created_at": "2026-12-04 13:05:54",
       "note": "等待 T+1 次日开盘验真",
-      "updated_at": "2026-12-04 13:08:47"
+      "updated_at": "2026-12-04 13:53:19"
     },
     {
       "id": "HOLD_2026-12-03_000997",
