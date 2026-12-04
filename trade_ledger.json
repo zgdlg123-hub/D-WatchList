@@ -1,0 +1,18 @@
+[
+  {
+    "id": "TRD_1796352186774_000997",
+    "code": "000997",
+    "name": "新 大 陆",
+    "buy_date": "2026-12-03",
+    "buy_price": 17.236,
+    "sell_date": "2026-12-04",
+    "sell_price": 18.1,
+    "gross_pct": 5.01,
+    "net_pct": 4.81,
+    "hold_days": 1,
+    "pool_type": "DI_TO_QI",
+    "score": 59,
+    "note": "实盘止盈平仓",
+    "closed_at": "2026-12-04 10:43:06"
+  }
+]
