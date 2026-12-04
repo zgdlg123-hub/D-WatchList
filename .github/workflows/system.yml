@@ -1,15 +1,15 @@
-name: V15.7 四大王牌超短 · 卖10防针 · 赛马打假 · 永久前向追踪
+name: V17.1 极简执行系统 · 5毒瘤双核 · 暗盘复活前向追踪
 
 on:
   schedule:
-    # 北京时间 14:25（UTC 06:25）：盘中尾盘王牌选股 + 盯盘看板 + 同步更新前向追踪
+    # 北京时间 14:25（UTC 06:25）：尾盘选股 + 盯盘看板 + 前向追踪同步（周五选出供下周一 T+1 买）
     - cron: '25 6 * * 1-5'
-    # 北京时间 15:15（UTC 07:15）：收盘定格永久前向追踪池（3日确定性结案 + 全形态收盘收录）
+    # 北京时间 15:15（UTC 07:15）：盘后定格前向追踪池 & 暗盘复活对照池（对称 T+5 结算）
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
       run_mode:
-        description: '运行模式（选股盯盘 / V15.7赛马打假 / 前向追踪结算）'
+        description: '运行模式（盯盘 / 选股盯盘 / 极速OCR / 前向追踪 / 赛马回测）'
         required: true
         default: 'watch_only'
         type: choice
@@ -18,30 +18,35 @@ on:
           - screen_and_watch
           - ocr_only
           - ocr_and_watch
-          - backtest_v13
           - forward_track
+          - backtest_v13
+      use_keyword:
+        description: '🏆 V17.1 主战双核（👑3~4灯启 + 🔥3~5灯底→启 + 暗盘观察）'
+        required: false
+        default: true
+        type: boolean
+      v17_pure_scan:
+        description: '⚡ 纯净模式（勾选=只扫V17双核提速；不勾=保留吸/突/首板供暗盘复活盲测）'
+        required: false
+        default: false
+        type: boolean
       use_box:
-        description: '一梯队1：📦 箱体压紧·倍量出坑（冠军）'
+        description: '📦 箱体倍阳（仅入暗盘复活观察·不占主买）'
+        required: false
+        default: true
+        type: boolean
+      use_dragon:
+        description: '🐉 低位龙头/二连板副攻（仅二连板可轻仓·首板仅观察）'
         required: false
         default: true
         type: boolean
       use_gap:
-        description: '一梯队2：⚡ 低位突破型跳空缺口（2年打假0组双正·已证伪默认关闭）'
+        description: '⚡ 低位突破缺口（已淘汰·默认关）'
         required: false
         default: false
         type: boolean
-      use_dragon:
-        description: '二梯队1：🚀 低位龙头强板（须老王终审）'
-        required: false
-        default: true
-        type: boolean
-      use_keyword:
-        description: '二梯队2：👑 V15.6四大王牌关键词共振（低灯启/底→启/突/吸）'
-        required: false
-        default: true
-        type: boolean
       use_prep:
-        description: '预备窗：🔭 蓄势预备池（单列观察·不进精选）'
+        description: '🔭 蓄势预备池（单列观察·不进精选）'
         required: false
         default: true
         type: boolean
@@ -56,14 +61,10 @@ on:
         default: true
         type: boolean
       clear_old_auto:
-        description: '选股前清空旧自动选股（默认关闭·由你手动删除）'
+        description: '选股前清空旧自动选股（默认关闭·严禁自动删票，手动清理）'
         required: false
         default: false
         type: boolean
-
-concurrency:
-  group: v157-main-system
-  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -72,6 +73,9 @@ jobs:
   run-system:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: dwl-main-system
+      cancel-in-progress: false
     steps:
       - name: 拉取仓库最新代码
         uses: actions/checkout@v4
@@ -81,14 +85,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 缓存预装 Python 环境（提速关键：命中后省去15秒装包）
-        id: cache-venv
+      - name: 缓存 Python 基础环境（提速 20 秒）
         uses: actions/cache@v4
         with:
           path: ~/.dwl_venv
           key: dwl-venv-py311-${{ runner.os }}-v156-base
 
-      - name: 启用或初始化基础依赖（requests / pandas / numpy）
+      - name: 启用基础依赖
         run: |
           if [ ! -x "$HOME/.dwl_venv/bin/python" ]; then
             python -m venv "$HOME/.dwl_venv"
@@ -96,106 +99,53 @@ jobs:
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
-      - name: 缓存 OCR 独立虚拟环境（命中后免 pip 安装，极速识股提速 15 秒）
+      - name: 截图 OCR 识股（ocr_only / ocr_and_watch 模式运行）
         if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
-        uses: actions/cache@v4
-        with:
-          path: ~/.dwl_venv_ocr
-          key: dwl-venv-ocr-py311-${{ runner.os }}-v1
-
-      - name: 截图纯 OCR 识股（ocr_only 仅识名入「一键智选」，不跑后台计算！）
-        if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
+        env:
+          OCR_ONLY: ${{ github.event.inputs.run_mode == 'ocr_only' && 'true' || 'false' }}
         run: |
-          if [ ! -x "$HOME/.dwl_venv_ocr/bin/python" ]; then
-            python -m venv "$HOME/.dwl_venv_ocr"
-            "$HOME/.dwl_venv_ocr/bin/pip" install --prefer-binary -q requests pillow rapidocr-onnxruntime || true
-          fi
           OCR_SCRIPT=$(ls *ocr*.py 2>/dev/null | head -n 1)
           if [ -n "$OCR_SCRIPT" ]; then
-            "$HOME/.dwl_venv_ocr/bin/python" "$OCR_SCRIPT"
+            "$HOME/.dwl_venv/bin/pip" install --prefer-binary -q pillow rapidocr-onnxruntime || true
+            python "$OCR_SCRIPT"
           fi
-          python - << 'PY'
-          import json, os, re, datetime
-          pool_path = "stock_pool.json"
-          ocr_path = "ocr_last_result.json"
-          out_path = "docs/ocr_quick.json"
-          codes = []
-          if os.path.exists(ocr_path):
-              try:
-                  raw = open(ocr_path, "r", encoding="utf-8").read()
-                  for c in re.findall(r"(?<!\d)(?:60|00)\d{4}(?!\d)", raw):
-                      if c not in codes:
-                          codes.append(c)
-              except Exception:
-                  pass
-          items = []
-          if os.path.exists(pool_path) and codes:
-              try:
-                  pool = json.load(open(pool_path, "r", encoding="utf-8"))
-                  if isinstance(pool, list):
-                      by_code = {str(x.get("code") or "").strip(): x for x in pool if isinstance(x, dict)}
-                      dirty = False
-                      for c in codes:
-                          x = by_code.get(c)
-                          if x:
-                              if x.get("group") != "手动自选" and float(x.get("hold_cost") or 0) <= 0:
-                                  x["source"] = "smart"
-                                  x["group"] = "一键智选"
-                                  dirty = True
-                              items.append({"code": c, "name": str(x.get("name") or c)})
-                          else:
-                              items.append({"code": c, "name": c})
-                      if dirty:
-                          json.dump(pool, open(pool_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-              except Exception:
-                  items = [{"code": c, "name": c} for c in codes]
-          else:
-              items = [{"code": c, "name": c} for c in codes]
-          os.makedirs("docs", exist_ok=True)
-          json.dump({
-              "ts": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
-              "codes": codes,
-              "items": items,
-          }, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-          print(f"✅ OCR 极速识股清单已生成：{len(codes)} 只 -> {codes}", flush=True)
-          PY
 
-      - name: 运行 V15.7 王牌超短实战盯盘看板（含单票极速诊断、T+1守护与蓄势预备池）
+      - name: 运行 V17.1 极简执行驾驶舱（5毒瘤硬锁 · 持仓保险箱 · 买卖执行牌）
         if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
         env:
           RUN_MODE: ${{ github.event.inputs.run_mode || 'watch_only' }}
-          USE_BOX: ${{ github.event.inputs.use_box }}
-          USE_GAP: ${{ github.event.inputs.use_gap }}
-          USE_DRAGON: ${{ github.event.inputs.use_dragon }}
-          USE_KEYWORD: ${{ github.event.inputs.use_keyword }}
-          USE_PREP: ${{ github.event.inputs.use_prep }}
-          PICK_3_ACTIVE: ${{ github.event.inputs.pick_3_active }}
-          PICK_2_ACTIVE: ${{ github.event.inputs.pick_2_active }}
-          CLEAR_OLD_AUTO: ${{ github.event.inputs.clear_old_auto }}
+          V17_PURE_SCAN: ${{ github.event.inputs.v17_pure_scan || 'false' }}
+          USE_BOX: ${{ github.event.inputs.use_box || 'true' }}
+          USE_GAP: ${{ github.event.inputs.use_gap || 'false' }}
+          USE_DRAGON: ${{ github.event.inputs.use_dragon || 'true' }}
+          USE_KEYWORD: ${{ github.event.inputs.use_keyword || 'true' }}
+          USE_PREP: ${{ github.event.inputs.use_prep || 'true' }}
+          PICK_3_ACTIVE: ${{ github.event.inputs.pick_3_active || 'true' }}
+          PICK_2_ACTIVE: ${{ github.event.inputs.pick_2_active || 'true' }}
+          CLEAR_OLD_AUTO: ${{ github.event.inputs.clear_old_auto || 'false' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python watch_dashboard.py
 
-      - name: 运行 V15.7 全矩阵滑点打假赛马回测
+      - name: 运行全矩阵赛马回测（仅 backtest_v13 模式）
         if: ${{ github.event.inputs.run_mode == 'backtest_v13' }}
         run: python backtest_v11.py
 
-      - name: 运行轨道二（永久前向追踪池：仅收录老王验资通过≥90分尖子股与持仓）
-        if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'backtest_v13' }}
+      - name: 运行 V17.1 前向追踪 & 暗盘复活对照池结算
+        if: ${{ github.event.inputs.run_mode == 'forward_track' || github.event.schedule == '15 7 * * 1-5' || github.event.schedule == '25 6 * * 1-5' }}
         run: python forward_tracker.py
 
-      - name: 提交更新后的股票池、前向追踪账本、单票锁清理与手机网页
+      - name: 安全提交股票池、持仓保险箱、前向追踪账本与手机网页
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add stock_pool.json docs/ 2>/dev/null || true
-          [ -f forward_pool.json ] && git add forward_pool.json || true
-          [ -f holdings.json ] && git add holdings.json || true
-          [ -f trade_ledger.json ] && git add trade_ledger.json || true
-          [ -d ocr_inbox ] && git add -A ocr_inbox/ || true
-          git add -A diag_req.json ocr_last_result.json 2>/dev/null || true
+          for target in stock_pool.json holdings.json forward_records.json forward_pool.json trade_ledger.json diag_req.json ocr_last_result.json docs ocr_inbox; do
+            if [ -e "$target" ] || git ls-files --error-unmatch "$target" >/dev/null 2>&1; then
+              git add -A "$target" || true
+            fi
+          done
           if ! git diff --staged --quiet; then
-            git commit -m "Update V15.7 dashboard, diag & forward tracker"
+            git commit -m "Update V17.1 dashboard, holdings vault & forward tracker"
             git pull --rebase origin main || true
             git push origin main
           fi
