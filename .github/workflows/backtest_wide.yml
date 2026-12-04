@@ -1,0 +1,100 @@
+name: V18.0 全主板5年关键词精准度回测（6分片并行）
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_stocks:
+        description: '调试用：每片最多跑几只股（0 = 全主板3000+只全量跑）'
+        required: false
+        default: '0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  run-shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - name: 拉取仓库最新代码
+        uses: actions/checkout@v5
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: 缓存 Python 基础环境
+        uses: actions/cache@v5
+        with:
+          path: ~/.dwl_venv
+          key: dwl-venv-py311-${{ runner.os }}-v156-base
+
+      - name: 启用基础依赖
+        run: |
+          if [ ! -x "$HOME/.dwl_venv/bin/python" ]; then
+            python -m venv "$HOME/.dwl_venv"
+            "$HOME/.dwl_venv/bin/pip" install --prefer-binary -q requests pandas numpy
+          fi
+          echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
+
+      - name: 运行分片 ${{ matrix.shard }}（5年全主板审计）
+        run: |
+          python backtest_v18_wide.py \
+            --shard-idx ${{ matrix.shard }} \
+            --shard-total 6 \
+            --workers 8 \
+            --max-stocks ${{ github.event.inputs.max_stocks || '0' }}
+
+      - name: 上传分片结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: bt-shard-${{ matrix.shard }}
+          path: bt_wide_shards/shard_${{ matrix.shard }}.json
+          retention-days: 3
+
+  merge-report:
+    needs: run-shards
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 拉取仓库最新代码
+        uses: actions/checkout@v5
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: 下载全部6个分片数据
+        uses: actions/download-artifact@v4
+        with:
+          pattern: bt-shard-*
+          path: bt_wide_shards
+          merge-multiple: true
+
+      - name: 合并分片并生成手机端5年审计报告
+        run: python merge_backtest_wide.py
+
+      - name: 提交5年审计报告到仓库与网页
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/backtest_wide.html docs/backtest_wide_summary.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Update V18.0 5-year full mainboard keyword audit report"
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push origin main; then
+                exit 0
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep 2
+            done
+            exit 1
+          fi
