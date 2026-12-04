@@ -8,7 +8,7 @@ import pandas as pd
 import requests
 from requests.adapters import HTTPAdapter
 
-# V17.1 终极封版底座（切尽5大毒瘤：3~4灯启 S级 + 3~5灯底→启 A级 · 量比1.1~3.0x · 非亏 · 对称卖7/卖10·T+5）
+# V18.0 唯一真源底座（切尽5大毒瘤：3~4灯启 S级 + 3~5灯底→启 A级 · 量比1.1~3.0x · 非亏 · 对称卖7/卖10·T+5 · 极速广度 & 海外熔断共享）
 ACTIVE_KEYS = ("突", "吸", "攻")
 V156_ELITE_POOLS = ("LOW_QI", "DI_TO_QI", "KW_RES", "BOX_BREAK", "GAP_BREAK")
 V17_CORE_POOLS = ("LOW_QI", "DI_TO_QI")
@@ -363,6 +363,24 @@ def probe_em_once():
         _EM_DISABLED = True
     print("海外节点东财接口受限，已极速切换腾讯通道。", flush=True)
 
+def is_em_disabled():
+    """共享海外节点东财探活熔断状态，供 watch_dashboard.py 跳过慢速东财接口防超时"""
+    with _EM_LOCK:
+        return bool(_EM_DISABLED)
+
+
+def fetch_fast_market_breadth():
+    """~2秒并发拉取全沪深主板腾讯快照，计算实时真实涨跌广度（彻底根治 watch_only 天气过期）"""
+    all_syms = gen_mainboard_symbols()
+    batches = [all_syms[i:i + 80] for i in range(0, len(all_syms), 80)]
+    quotes = {}
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for res in ex.map(fetch_qt_batch, batches):
+            if res:
+                quotes.update(res)
+    return calc_market_breadth(quotes)
+
+
 
 def preload_peer_benchmarks(days=280):
     global _PEER_LOADED
@@ -398,7 +416,7 @@ def preload_peer_benchmarks(days=280):
                 ok_cnt += 1
     with _PEER_LOCK:
         _PEER_LOADED = True
-    print(f"V17.1 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
+    print(f"V18.0 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
 
 
 def get_peer_benchmark(float_mv, days=280):
@@ -689,7 +707,7 @@ def calc_dynamic_turn_cap(float_mv):
     return 14.0
 
 
-# ==================== V17.1 终极精修核心算子（零未来函数 · 100%可译通达信） ====================
+# ==================== V18.0 终极精修核心算子（零未来函数 · 100%可译通达信） ====================
 def compute_v10_series(
     df,
     idx_map,
@@ -1454,7 +1472,7 @@ def calc_bad_reasons(s, i):
 
 def calc_v156_pick_score(s, i, pool_key, hit_cnt=2, is_loss=False, is_low_val=False):
     """
-    V17.1 每日最高分排序器（0~100分，按2年1596股实测胜率重排权重）：
+    V18.0 每日最高分排序器（0~100分，按2年1596股实测胜率重排权重）：
     - 👑 LOW_QI (3~4灯启，胜率88.1%) 居首；
     - 🔥 DI_TO_QI (3~5灯底→启，胜率80.0%) 次之；
     - 0~2灯、6灯底→启、爆天量(>3.0x) 强制扣分压低，严禁挤占前排！
@@ -1594,7 +1612,7 @@ def eval_engine_dragon(s, i, is_loss=False, is_low_val=False, market_breadth=Non
     }
 
 
-# ==================== V17.1 核心主战引擎：切尽5大毒瘤的双核（3~4灯启 S级 + 3~5灯底→启 A级） ====================
+# ==================== V18.0 核心主战引擎：切尽5大毒瘤的双核（3~4灯启 S级 + 3~5灯底→启 A级） ====================
 def eval_engine_keyword(
     s,
     i,
@@ -1605,7 +1623,7 @@ def eval_engine_keyword(
     mv=50.0,
 ):
     """
-    V17.1 源头提纯封版引擎（100%对齐1596股2年终极验收）：
+    V18.0 源头提纯封版引擎（100%对齐1596股2年终极验收）：
     1) 👑 S级 LOW_QI（3~4灯启）：严格 3<=lights<=4 + 2~3图[启] + 量比1.1~3.0x + 非亏（胜率88.1%/均益+3.08%）
     2) 🔥 A级 DI_TO_QI（3~5灯底→启）：严格 3<=lights<=5（踢掉0~2灯弱启与6灯过热！）+ 近5日[底]接力[启] + 量比1.1~3.0x + 非亏（胜率80.0%/均益+1.96%）
     3) 🧪 观察保留 KW_RES（突/吸/攻）：默认仅作暗盘复活对照观察（设置 V17_PURE_SCAN=1 可彻底关闭扫描提速）
@@ -1613,7 +1631,7 @@ def eval_engine_keyword(
     pick_3_active = bool(pick_flags[0]) if len(pick_flags) > 0 else True
     pick_2_active = bool(pick_flags[1]) if len(pick_flags) > 1 else True
     if not (pick_3_active or pick_2_active):
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未开启V17.1关键词共振"}
+        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未开启V18.0关键词共振"}
     if is_loss:
         return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V17铁律：亏损股源头拦截"}
     if _has_common_fatal_risk(s, i) or bool(s["zt"][i]) or _sf(s["C"][i]) < 2.2:
@@ -1693,7 +1711,7 @@ def eval_engine_keyword(
                 return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V17毒瘤拦截：6灯过热底→启(禁追)"}
             if not vol_v17_ok:
                 return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V17毒瘤拦截：量比{vr5_v:.2f}x超出1.1~3.0x安全带"}
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未命中V17.1双核(3~4灯启/3~5灯底→启)"}
+        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未命中V18.0双核(3~4灯启/3~5灯底→启)"}
 
     # 严格排序优先级：S级(低灯启) > A级(底→启) > 观察池(吸/突/攻)
     tier_prio = {"S": 3, "A": 2, "WEAK": 1}
@@ -1766,7 +1784,7 @@ def classify_bar_signal(
     return {
         "pool": None, "matched_engines": [], "engine_scores": {}, "hit_cnt": 0, "hit_word": "",
         "hit_charts": [], "lamp_exempt": False, "is_quasi_dragon": False, "has_fatal_risk": has_fatal_risk,
-        "blocked_reason": reasons[0] if reasons else "未通过V17.1双核门槛",
+        "blocked_reason": reasons[0] if reasons else "未通过V18.0双核门槛",
         "focus_score": max(r_dragon["score"], r_kw["score"]),
         "v156_score": float(r_kw.get("v156_score", 0.0)),
         "safety_grade": safety_grade, "min_tech_score": 0, "min_total_score": 0,
@@ -1775,13 +1793,13 @@ def classify_bar_signal(
 
 
 def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_dragon=False, hit_word=""):
-    """V17.1 统一四色买卖区间（M7纯-1.5%低吸/M8分级双枪 + -4.5%防针硬止损 + 对称卖7/卖10·T+5）"""
+    """V18.0 统一四色买卖区间（M7纯-1.5%低吸/M8分级双枪 + -4.5%防针硬止损 + 对称卖7/卖10·T+5）"""
     c_v = _sf(s["C"][i], 1.0)
     bbi_v = _sf(s["bbi"][i], c_v)
     t_def = _sf(s["today_def_final"][i] if is_live_intraday else s["tom_def"][i], bbi_v)
     dip_px = round(c_v * 0.985, 2)
     dip20_px = round(c_v * 0.980, 2)
-    # V17.1 对齐 -4.5% 防针硬止损（0.955）
+    # V18.0 对齐 -4.5% 防针硬止损（0.955）
     stop_line = round(max(dip_px * 0.955, 0.01), 2)
     if t_def > 0 and dip_px * 0.945 <= t_def < dip_px * 0.960:
         stop_line = round(min(stop_line, t_def), 2)
@@ -1806,7 +1824,7 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
         "sell_lo": sell_lo, "sell_hi": sell_hi, "bo_lo": None, "bo_hi": None,
         "hard_res": hard_res_val, "res_is_hard": res_is_hard, "hard_dist_pct": hard_dist_pct,
         "zone_squeezed": bool(res_is_hard and hard_dist_pct is not None and hard_dist_pct < HARD_RES_WARN_PCT),
-        "buy_timing": f"V17.1买法：次日开盘须在-3.0%~+1.0%（09:30~09:45禁买），09:45后回踩-1.5%({dip_px:.2f})右侧拐头低吸{m8_note}",
+        "buy_timing": f"V18.0买法：次日开盘须在-3.0%~+1.0%（09:30~09:45禁买），09:45后回踩-1.5%({dip_px:.2f})右侧拐头低吸{m8_note}",
         "sell_timing": f"🎯默认卖7·T+5：-4.5%损({stop_line:.2f}) / 冲+3%({split30_px:.2f})卖半 / 余半保本({be_px:.2f})冲+7%({tp70_px:.2f})或T+5清 ｜ 👑收益卖10·T+5：冲+2.5%抬保本 / 冲+6%({sell_hi:.2f})锁+5%({lock5_px:.2f}) / T+5清",
     }
 
@@ -1823,26 +1841,26 @@ def _build_why_and_risk(s, i, pool, zones, is_loss, is_quasi_dragon, tom_res_nam
     dip_v = zones["dip_px"]
     stop_v = zones["stop_line"]
     if pool == "LOW_QI":
-        why = f"[V17.1 S级头牌·3~4灯启] {ln}灯低位拐点 + 多图[启]共振(筹峰{scr_v:.1f}/量比{vr5_v:.1f}x)，2年切5毒瘤实测卖7·T+5胜率88.1%/均益+3.08%(仅1连亏)，须老王验资通过"
+        why = f"[V18.0 S级头牌·3~4灯启] {ln}灯低位拐点 + 多图[启]共振(筹峰{scr_v:.1f}/量比{vr5_v:.1f}x)，2年切5毒瘤实测卖7·T+5胜率88.1%/均益+3.08%(仅1连亏)，须老王验资通过"
         risk = f"仅限满血绿灯日+周一~周四开仓！09:30~09:45禁买，09:45后开盘-3%~+1%内等踩-1.5%({dip_v:.2f})拐头低吸(建议45%仓)，死守-4.5%({stop_v:.2f})"
     elif pool == "DI_TO_QI":
-        why = f"[V17.1 A级主力·3~5灯底→启] 近5日多图[底]接力[启]({ln}灯/筹峰{scr_v:.1f}/量比{vr5_v:.1f}x)，已剔6灯过热，2年实测卖7·T+5胜率80.0%/均益+1.96%，须老王验资通过"
-        risk = f"仅限满血绿灯日+周一~周四开仓！次日09:45后回踩-1.5%({dip_v:.2f})缩量低吸(建议25%仓)，死守-4.5%({stop_v:.2f})，T+3浅套不乱割拿满T+5"
+        why = f"[V18.0 A级主力·3~5灯底→启] 近5日多图[底]接力[启]({ln}灯/筹峰{scr_v:.1f}/量比{vr5_v:.1f}x)，已剔6灯过热，2年实测卖7·T+5胜率80.0%/均益+1.96%，须老王验资通过"
+        risk = f"仅限满血绿灯日+周一~周四开仓！次日09:45后回踩-1.5%({dip_v:.2f})缩量低吸(建议25%仓)，死守-4.5%({stop_v:.2f})，T+5浅套不乱割拿满T+5"
     elif pool == "KW_RES":
         why = f"[🧪暗盘复活观察·{hit_word}] 裸K胜率偏低已移出主买池，若老王明暗双入将自动入暗盘复活池跟踪验真（筹峰{scr_v:.1f}/底峰{bs:.0f}%）"
-        risk = f"V17.1不推荐主仓买入！仅作暗盘A/B观察，避免挤占S/A双核资金"
+        risk = f"V18.0不推荐主仓买入！仅作暗盘A/B观察，避免挤占S/A双核资金"
     elif pool == "DRAGON":
         d_lbl = "⚡低位二连板副攻" if hit_word == "二板副攻" else ("低位首板(观察)" if hit_word == "低位首板" else "低位强板")
         why = f"[V17.2涨停分层] {d_lbl}(60日涨{g60:.1f}%) + 五灯以上共振，独立超额{aid:+.1f}%，须经老王明暗双入终审"
         risk = f"低位首板2年实测拉低净值禁重仓；仅低位二连板可于次日绿开-2.5%~0%轻仓15%试错，严禁高开>+3.5%追板，破-4.5%({stop_v:.2f})认错"
     else:
-        why = f"手动自选/持仓体检：250日分位{p250:.0f}%、下行Beta={db:.2f}、底峰{bs:.0f}%，按V17.1对称T+5规则盯防"
-        risk = f"当前未触发V17.1双核开仓信号，空仓管住手；持仓死守-4.5%红线({stop_v:.2f})与逃顶红牌(雷/落/破)"
+        why = f"手动自选/持仓体检：250日分位{p250:.0f}%、下行Beta={db:.2f}、底峰{bs:.0f}%，按V18.0对称T+5规则盯防"
+        risk = f"当前未触发V18.0双核开仓信号，空仓管住手；持仓死守-4.5%红线({stop_v:.2f})与逃顶红牌(雷/落/破)"
     return why, risk
 
 
 def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type="KW_RES"):
-    """V17.1 统一100分制计分（技术65 + 老王35，与前端JS 100%对齐）"""
+    """V18.0 统一100分制计分（技术65 + 老王35，与前端JS 100%对齐）"""
     base = float(focus_score or 0.0)
     if lw_mp_wan is None and lw_ap_wan is None:
         return int(min(max(round(base), 0), 100))
@@ -1999,13 +2017,13 @@ def analyze_stock_v98(
     elif s["m_xi"][i]:
         c1_cmd = "指令:【吸】强势缩量回踩（暗盘观察）"
     elif s["m_qi"][i]:
-        c1_cmd = "指令:【启】V17.1低灯拐点启动"
+        c1_cmd = "指令:【启】V18.0低灯拐点启动"
     elif s["m_luo"][i]:
         c1_cmd = "指令:【落】高位派发/退潮兑现"
     elif c1_risk:
         c1_cmd = "指令:【避险/排雷】触发七大风控红线"
     elif C_i >= s["bbi"][i]:
-        c1_cmd = "指令:【生命线上】按V17.1对称T+5执行"
+        c1_cmd = "指令:【生命线上】按V18.0对称T+5执行"
     else:
         c1_cmd = "指令:【弱势观望】生命线下方管住手"
 
@@ -2025,7 +2043,7 @@ def analyze_stock_v98(
     elif s["zj_che"][i]:
         c2_bot = "日线估算资金:【撤】资金断流撤退（终审以老王为准）"
     elif s["zj_qi"][i] or s["zj_tu"][i] or s["zj_gong"][i] or s["zj_tui"][i] or s["zj_xi"][i]:
-        c2_bot = "日线估算资金:V17.1多头共振，待老王明暗盘终审确认"
+        c2_bot = "日线估算资金:V18.0多头共振，待老王明暗盘终审确认"
     else:
         c2_bot = "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准"
 
