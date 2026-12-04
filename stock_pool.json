@@ -44,18 +44,6 @@
     "real_industry": "数字媒体"
   },
   {
-    "code": "001308",
-    "name": "康冠科技",
-    "group": "V15.7低位龙头",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🚀二梯队龙头[逆势龙]｜3图·6灯",
-    "def_price": 20.53,
-    "res_price": 22.66,
-    "real_industry": "光学光电子"
-  },
-  {
     "code": "600301",
     "name": "华锡有色",
     "group": "V15.7蓄势预备",
@@ -66,18 +54,6 @@
     "def_price": 42.48,
     "res_price": 47.05,
     "real_industry": "小金属"
-  },
-  {
-    "code": "600300",
-    "name": "维维股份",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破3.29点火",
-    "def_price": 2.88,
-    "res_price": 3.26,
-    "real_industry": "饮料乳品"
   },
   {
     "code": "002345",
@@ -148,18 +124,6 @@
     "real_industry": "化学原料"
   },
   {
-    "code": "002069",
-    "name": "獐子岛",
-    "group": "V15.7低位龙头",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🚀二梯队龙头[逆势龙]｜2图·6灯",
-    "def_price": 3.55,
-    "res_price": 3.92,
-    "real_industry": "渔业"
-  },
-  {
     "code": "601058",
     "name": "赛轮轮胎",
     "group": "V15.7蓄势预备",
@@ -180,17 +144,6 @@
     "v98_tag": "🔭 蓄势预备｜破12.44点火",
     "def_price": 11.21,
     "res_price": 12.68
-  },
-  {
-    "code": "603977",
-    "name": "国泰集团",
-    "group": "V15.6低位龙头",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🚀二梯队龙头[强板]｜3图·6灯",
-    "def_price": 9.84,
-    "res_price": 10.86
   },
   {
     "code": "600710",
