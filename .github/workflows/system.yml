@@ -69,10 +69,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: dwl-main-system
-  cancel-in-progress: false
-
 jobs:
   run-system:
     runs-on: ubuntu-latest
@@ -147,16 +143,33 @@ jobs:
           done
           if ! git diff --staged --quiet; then
             git commit -m "Update V17.2 dashboard, holdings vault & forward tracker"
-            git pull --rebase origin main || true
-            git push origin main
+            pushed=0
+            for attempt in 1 2 3 4; do
+              if git pull --rebase origin main && git push origin main; then
+                pushed=1
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              git fetch origin main
+              git reset --mixed origin/main
+              for target in stock_pool.json holdings.json forward_records.json forward_pool.json trade_ledger.json diag_req.json ocr_last_result.json docs ocr_inbox; do
+                if [ -e "$target" ] || git ls-files --error-unmatch "$target" >/dev/null 2>&1; then
+                  git add -A "$target" || true
+                fi
+              done
+              if git diff --staged --quiet; then
+                pushed=1
+                break
+              fi
+              git commit -m "Update V17.2 dashboard, holdings vault & forward tracker" || true
+              if git push origin main; then
+                pushed=1
+                break
+              fi
+              sleep 2
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "❌ 多次同步推送远端失败" >&2
+              exit 1
+            fi
           fi
-
-      - name: 写入运行摘要（便于总览页直看）
-        if: always()
-        run: |
-          {
-            echo "### ✅ V17.2 主系统运行摘要"
-            echo "- 运行模式：\`${{ github.event.inputs.run_mode || github.event_name }}\`"
-            echo "- 手机盯盘首页：https://zgdlg123-hub.github.io/D-WatchList/"
-            echo "- 前向追踪与暗盘复活：https://zgdlg123-hub.github.io/D-WatchList/forward.html"
-          } >> "$GITHUB_STEP_SUMMARY"
