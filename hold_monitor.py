@@ -11,7 +11,17 @@ import requests
 
 import core_v98 as v98
 
-# ==================== V18.0 唯一真源盘中双通道闹钟（微信 + 钉钉 + 7×24黑天鹅雷达） ====================
+# ==============================================================================
+# V19.0 双引擎并驾齐驱盘中双通道闹钟（微信 + 钉钉 + 7×24黑天鹅雷达）
+# 物理隔离铁律（两套逻辑 100% 独立守护，绝不打架）：
+# 1) SYS1 (V19.0四核)：G3季线总闸 + 满血绿灯广度 + 周一~周四 + 09:45后 -0.5%~-0.8%浅绿拐头吸；
+#    持仓走对称 T+5（支持 sell7_t5 / sell10_t5 / pair_t5 分引擎配卖），-4.5% 防针硬止损
+# 2) SYS2 (v19_two_cond_module原版逻辑零修改)：
+#    - COND_F05_LOCK：大盘 sh_bull20；09:45后开盘-3.5%~+1.5%踩-1.5%绿吸；-4.5%损/+3%卖半/+7%或T+5清
+#    - COND_F01_VCP ：大盘 sh_bull20 & sh_ma60_safe；09:35后开盘-1.5%~+3.5%突破+1.5%买；
+#                     持仓走专属规则：-6.0%硬止损 + 浮盈曾超+5%后收盘破MA10止盈 + 最长T+20清
+# ==============================================================================
+
 HOLDINGS_FILE = "holdings.json"
 POOL_FILE = "stock_pool.json"
 DATA_FILE = "docs/data.json"
@@ -22,14 +32,14 @@ DINGTALK_WEBHOOK = os.environ.get("DINGTALK_WEBHOOK", "").strip()
 DINGTALK_SECRET = os.environ.get("DINGTALK_SECRET", "").strip()
 PUSHPLUS_TOKEN = os.environ.get("PUSHPLUS_TOKEN", "").strip()
 WECOM_WEBHOOK = os.environ.get("WECOM_WEBHOOK", "").strip()
-BUY_MODE = os.environ.get("V17_BUY_MODE", "m7").strip().lower()
-SELL_MODE = os.environ.get("V17_SELL_MODE", "sell7_t5").strip().lower()
+RISK_MODE = os.environ.get("V19_RISK_MODE", "conservative").strip().lower()
+SELL_MODE = os.environ.get("V19_SELL_MODE", os.environ.get("V17_SELL_MODE", "sell7_t5")).strip().lower()
 EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual").strip()
 
-V18_CORE_POOLS = ("LOW_QI", "DI_TO_QI")
-V18_T1_POOLS = ("LOW_QI", "DI_TO_QI", "KW_RES", "BOX_BREAK")
+V19_CORE_POOLS = ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L")
+V19_T1_POOLS = ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L", "KW_RES", "BOX_BREAK")
 
-# 7×24 突发新闻正则（与前端 dashboard_template.html 1:1 对齐）
+# 7×24 突发新闻正则（与前端 1:1 对齐）
 NEWS_MACRO_SWAN_RE = re.compile(
     r"加征关税|关税大幅上调|贸易战升级|全面制裁|列入实体清单|突发战争|导弹袭击|军事冲突升级|"
     r"股市熔断|突发停摆|超预期加息|证监会重拳|严查违规配资|IPO大幅提速|流动性骤紧|系统性金融风险"
@@ -85,15 +95,6 @@ def parse_lw_to_wan(val):
     return num * 10000.0 if "亿" in s else num
 
 
-def fmt_wan(val):
-    if val is None:
-        return "-"
-    v = float(val)
-    sign = "+" if v > 0 else ("-" if v < 0 else "")
-    av = abs(v)
-    return f"{sign}{av / 10000.0:.2f}亿" if av >= 10000.0 else f"{sign}{av:.0f}万"
-
-
 def count_trade_days_between(d_old, d_new, idx_map):
     if not d_old or not d_new or d_old >= d_new:
         return 0
@@ -115,18 +116,54 @@ def count_trade_days_between(d_old, d_new, idx_map):
         return 0
 
 
-def calc_sh_ma20(idx_map, sh_close):
+def calc_sh_macro_for_sys2(idx_map, sh_close):
+    """独立计算 SYS2 所需的 sh_bull20 与 sh_ma60_safe（站稳MA60且MA20斜率>=-0.40%）"""
     dates = sorted(idx_map.keys())
     closes = [float(idx_map[d][4]) for d in dates if float(idx_map[d][4] or 0) > 0]
+    cur_c = float(sh_close or (closes[-1] if closes else 0.0))
     if len(closes) < 20:
-        return round(float(sh_close or 0.0), 2), True
-    ma20 = round(sum(closes[-20:]) / 20.0, 2)
-    return ma20, bool(float(sh_close or closes[-1]) >= ma20)
+        return {"sh_bull20": True, "sh_ma60_safe": True, "sh_ma20": round(cur_c, 2), "sh_ma60": round(cur_c, 2)}
+    ma20 = sum(closes[-20:]) / 20.0
+    bull20 = bool(cur_c >= ma20)
+    if len(closes) >= 25:
+        ma20_p5 = sum(closes[-25:-5]) / 20.0
+        slope = ((ma20 - ma20_p5) / ma20_p5 * 100.0) if ma20_p5 > 0 else 0.0
+    else:
+        slope = 0.0
+    if len(closes) >= 60:
+        ma60 = sum(closes[-60:]) / 60.0
+        above60 = bool(cur_c >= ma60)
+    else:
+        ma60 = ma20
+        above60 = bull20
+    return {
+        "sh_bull20": bull20,
+        "sh_ma60_safe": bool(above60 and slope >= -0.40),
+        "sh_ma20": round(ma20, 2),
+        "sh_ma60": round(ma60, 2),
+        "sh_ma20_slope_pct": round(slope, 2),
+    }
 
 
-# ==================== 免费实时分时拉取 + V18.0 分场景六维洗盘/出货分析 ====================
+def fetch_stock_ma10_live(code, live_close):
+    """仅对 SYS2 F01_VCP 持仓按需计算实时 MA10，不拖慢整体巡检"""
+    df, _, _ = v98.fetch_daily_kline(v98.code_to_symbol(code), days=25, qfq=True)
+    if df.empty or len(df) < 10:
+        return 0.0
+    closes = df["close"].to_numpy(dtype=float).tolist()
+    if live_close > 0:
+        today_str = v98.get_bj_now().strftime("%Y-%m-%d")
+        if str(df["date"].iloc[-1])[:10] == today_str:
+            closes[-1] = float(live_close)
+        else:
+            closes.append(float(live_close))
+    if len(closes) < 10:
+        return 0.0
+    return round(sum(closes[-10:]) / 10.0, 2)
+
+
+# ==================== 免费实时分时拉取 + 六维洗盘/出货分析 ====================
 def fetch_intraday_bars(code):
-    """零成本腾讯分时接口，返回 [{'t': '09:35', 'p': 6.61, 'a': 6.68, 'v': 1200}, ...], pre_close"""
     sym = v98.code_to_symbol(code)
     url = f"https://web.ifzq.gtimg.cn/appstock/app/minute/query?code={sym}"
     try:
@@ -165,7 +202,6 @@ def fetch_intraday_bars(code):
 
 
 def analyze_intraday_v18(bars, pre_c, dip_px=0.0, stop_line=0.0, is_t1_dip=False, lw_trap=False, is_zt=False):
-    """与 dashboard_template.html V18.0 完全 1:1 对齐的分场景分时分析器"""
     if len(bars) < 3 or pre_c <= 0:
         return None
     last = bars[-1]
@@ -226,12 +262,11 @@ def analyze_intraday_v18(bars, pre_c, dip_px=0.0, stop_line=0.0, is_t1_dip=False
 
     chg_pct = (last["p"] - pre_c) / pre_c * 100.0
     above_water = last["p"] >= pre_c * 0.9995
+    above_vwap = last["p"] >= last["a"] * 0.999
     last4 = bars[-4:]
     min4 = min(x["p"] for x in last4)
     stopped_falling_3m = len(last4) >= 3 and (last["p"] > min4 * 1.001) and (last["p"] >= last4[-2]["p"])
     is_rebounding_shrink = bool(stopped_falling_3m and vol_ratio_dn_up <= 1.05 and net_flow_pct > -6.0 and dump_spikes == 0)
-
-    touched_dip = any(b["p"] <= dip_px * 1.006 and b["p"] >= stop_line for b in bars[-12:]) if dip_px > 0 else False
 
     true_dump_stair = (not is_t1_dip) and (not is_rebounding_shrink) and (below_vwap_mins >= 8) and (vwap_slope_pct <= -0.18) and (step_tag == "顶底压低")
     if is_t1_dip:
@@ -255,27 +290,20 @@ def analyze_intraday_v18(bars, pre_c, dip_px=0.0, stop_line=0.0, is_t1_dip=False
     return {
         "last_px": last["p"],
         "last_avg": last["a"],
+        "above_vwap": above_vwap,
         "net_flow_pct": net_flow_pct,
-        "vwap_slope_pct": vwap_slope_pct,
-        "step_tag": step_tag,
         "vol_ratio_dn_up": vol_ratio_dn_up,
-        "dump_spikes": dump_spikes,
         "below_vwap_mins": below_vwap_mins,
-        "below_water_mins": below_water_mins,
-        "above_water": above_water,
         "stopped_falling_3m": stopped_falling_3m,
-        "is_rebounding_shrink": is_rebounding_shrink,
-        "touched_dip": touched_dip,
         "is_true_dump": is_true_dump,
         "dump_reason": " + ".join(reasons),
     }
 
 
-# ==================== 7×24 突发新闻雷达（免费新浪 + 东财通道） ====================
+# ==================== 7×24 突发新闻雷达 ====================
 def fetch_7x24_news():
     items = []
     sess = v98.get_session()
-    # 1) 东财 7x24
     try:
         r = sess.get(
             "https://np-listapi.eastmoney.com/comm/web/getFastNewsList",
@@ -302,7 +330,6 @@ def fetch_7x24_news():
                 })
     except Exception:
         pass
-    # 2) 新浪 7x24
     try:
         r2 = sess.get(
             "https://zhibo.sina.com.cn/api/zhibo/feed",
@@ -333,7 +360,6 @@ def fetch_7x24_news():
 
 
 def build_news_radar_alerts(raw_items, target_stocks):
-    """碰撞持仓 / T+1 备选股与宏观突发黑天鹅，返回高价值告警列表并写入 docs/news_radar.json"""
     alerts = []
     seen = set()
     for it in raw_items:
@@ -371,8 +397,8 @@ def build_news_radar_alerts(raw_items, target_stocks):
                     "title": it["title"], "text": text[:160],
                     "affected": [{"code": x["code"], "name": x["name"], "role": x["role"]} for x in direct],
                     "action": (
-                        "持仓突发黑天鹅！不等-4.5%止损，优先反抽离场避险！" if (is_bad and has_hold)
-                        else ("备选股突发黑天鹅！立刻放弃低吸！" if is_bad else "持仓突发超级利好！开启防卖飞护盾格局！")
+                        "持仓突发黑天鹅！不等止损线，优先反抽离场避险！" if (is_bad and has_hold)
+                        else ("备选股突发黑天鹅！立刻放弃开仓！" if is_bad else "持仓突发超级利好！开启防卖飞护盾格局！")
                     ),
                 })
         elif m_mac_b or (m_mac_g and it.get("important")):
@@ -390,7 +416,7 @@ def build_news_radar_alerts(raw_items, target_stocks):
     return alerts[:12]
 
 
-# ==================== 双通道推送：钉钉 + 微信(PushPlus / 企业微信) ====================
+# ==================== 双通道推送：钉钉 + 微信 ====================
 def push_dingtalk(title, md_text):
     if not DINGTALK_WEBHOOK:
         return False
@@ -450,8 +476,22 @@ def broadcast_alert(title, md_text):
     return bool(sent)
 
 
-# ==================== V18.0 唯一真源持仓评估（与前端 100% 同步分级） ====================
-def evaluate_holding_v18(h_item, row_meta, qt, wash, news_swan, hold_days, now_hm, sell_mode="sell7_t5"):
+# ==================== 规则随票走：独立持仓守护评估（SYS1 T+5 与 SYS2 VCP_MA10_T20 严格分轨） ====================
+def detect_holding_rule_kind(h_item, pool_item, row_meta):
+    """识别该持仓是否属于 SYS2 F01_VCP 波段规则（-6%损 / 盈>5%破MA10 / 最长T+20）"""
+    explicit = str(h_item.get("exit_rule") or (pool_item or {}).get("exit_rule") or "").upper()
+    if "F01" in explicit or "VCP" in explicit:
+        return "SYS2_F01_VCP"
+    if not (row_meta or {}).get("sys1_active"):
+        s2_ids = list((pool_item or {}).get("sys2_cond_ids") or [])
+        s2_hits = list((row_meta or {}).get("sys2_hits") or (pool_item or {}).get("sys2_hits") or (pool_item or {}).get("sys2_last_hits") or [])
+        if "COND_F01_VCP" in s2_ids or any(isinstance(x, dict) and x.get("cond_id") == "COND_F01_VCP" for x in s2_hits):
+            if "COND_F05_LOCK" not in s2_ids:
+                return "SYS2_F01_VCP"
+    return "SYS1_T5"
+
+
+def evaluate_holding_v19(h_item, pool_item, row_meta, qt, wash, news_swan, hold_days, now_hm, sell_mode="sell7_t5", ma10_live=0.0):
     cost = v98.to_float(h_item.get("hold_cost"), 0.0)
     if cost <= 0 or not qt or qt.get("close", 0) <= 0:
         return None
@@ -462,14 +502,50 @@ def evaluate_holding_v18(h_item, row_meta, qt, wash, news_swan, hold_days, now_h
     zt_p = float(qt.get("zt_price") or 0.0)
     is_zt = (zt_p > 0 and price >= zt_p - 1e-4 and abs(price - high_p) < 1e-4) or chg >= 9.75
 
+    peak = max(v98.to_float(h_item.get("hold_peak"), cost), cost, price, high_p if hold_days >= 1 else price)
+    h_item["hold_peak"] = round(peak, 3)
+    pnl = (price - cost) / cost * 100.0
+    peak_pnl = (peak - cost) / cost * 100.0
+
+    # P0 通用最高危：突发黑天鹅
+    if news_swan and (not is_zt):
+        return {
+            "code": "HOLD_NEWS_SWAN", "prio": 100,
+            "headline": "🦢 持仓黑天鹅警报 · 立刻避险",
+            "body": f"命中突发黑天鹅【{news_swan.get('kw', '利空')}】：{news_swan.get('title', '')}。现价 {price:.2f}（盈亏 {pnl:+.1f}%），优先反抽离场！",
+        }
+
+    rule_kind = detect_holding_rule_kind(h_item, pool_item, row_meta)
+
+    # ==================== 轨道 B：SYS2 · COND_F01_VCP 专属波段守护（绝不拿 -4.5% / T+5 误杀它！） ====================
+    if rule_kind == "SYS2_F01_VCP":
+        stop60 = round(cost * 0.940, 2)
+        if (not is_zt) and pnl <= -6.0:
+            return {
+                "code": "HOLD_VCP_STOP6", "prio": 99,
+                "headline": f"🔴 [SYS2·VCP] 触 -6.0% 止损线 · 立刻砍仓",
+                "body": f"现价 {price:.2f} 跌破 F01_VCP 止损线 {stop60:.2f}（当前 {pnl:+.1f}%），严格执行 -6% 硬止损离场！",
+            }
+        if is_zt:
+            return None
+        if peak_pnl >= 5.0 and ma10_live > 0 and price < ma10_live and now_hm >= 14 * 60 + 30:
+            return {
+                "code": "HOLD_VCP_BRK_MA10", "prio": 88,
+                "headline": f"🟠 [SYS2·VCP] 盈超+5%后尾盘破 MA10({ma10_live:.2f}) · 止盈落袋",
+                "body": f"曾最高盈利 +{peak_pnl:.1f}%，现价 {price:.2f}（盈亏 {pnl:+.1f}%）尾盘有效跌破 10 日线 {ma10_live:.2f}，按 F01_VCP 原版规则止盈清仓！",
+            }
+        if hold_days >= 20 and now_hm >= 14 * 60 + 35:
+            return {
+                "code": "HOLD_VCP_T20", "prio": 85,
+                "headline": f"⏰ [SYS2·VCP] 持满最长 T+{hold_days}/20 · 尾盘清仓",
+                "body": f"已持满 F01_VCP 最长 20 个交易日（现价 {price:.2f} / 盈亏 {pnl:+.1f}%），14:50 前按纪律收官！",
+            }
+        return None
+
+    # ==================== 轨道 A：SYS1 (V19.0四核) & SYS2 (F05首板) 对称 T+5 守护 ====================
     half_px = v98.to_float(h_item.get("hold_half_sell_px"), 0.0)
     half_sold = half_px > 0
     eff_be = round(max(0.01, 2.0 * cost - half_px * 0.998 + cost * 0.002), 2) if half_sold else round(cost * 1.002, 2)
-    peak = max(v98.to_float(h_item.get("hold_peak"), cost), cost, price, high_p if hold_days >= 1 else price)
-    h_item["hold_peak"] = round(peak, 3)
-
-    pnl = (price - cost) / cost * 100.0
-    peak_pnl = (peak - cost) / cost * 100.0
     stop45 = round(cost * 0.955, 2)
     split30 = round(cost * 1.030, 2)
     tp70 = round(cost * 1.070, 2)
@@ -477,43 +553,34 @@ def evaluate_holding_v18(h_item, row_meta, qt, wash, news_swan, hold_days, now_h
     dd_limit = max(v98.to_float(h_item.get("hold_dd_pct"), 3.5), 5.5 if row_meta.get("prev_is_zt") else 1.0)
     dd_from_peak = max(0.0, (peak - price) / peak * 100.0) if peak > 0 else 0.0
 
-    red_tags = list(row_meta.get("bad_red_tags") or [])
-    red_reasons = list(row_meta.get("bad_red_reasons") or [])
-    has_fatal = bool(row_meta.get("has_fatal_risk", False)) or bool(red_tags)
-    is_true_dump = bool(wash and wash.get("is_true_dump"))
-    prev_zt = bool(row_meta.get("prev_is_zt", False))
-    use_s7 = (sell_mode != "sell10_t5")
+    # 分引擎配卖自动适配：若设置为 pair_t5，LOW_QI/DI_TO_QI/F05走卖7，TU_6L/XI_4L走卖10
+    pt_hold = str((row_meta or {}).get("pool_type") or "")
+    eff_sell = sell_mode
+    if sell_mode == "pair_t5":
+        eff_sell = "sell10_t5" if pt_hold in ("TU_6L", "XI_4L") else "sell7_t5"
+    use_s7 = (eff_sell != "sell10_t5")
 
-    # 1) P0 最高危：突发黑天鹅 或 跌破 -4.5% 防针硬止损
-    if news_swan and (not is_zt):
-        return {
-            "code": "HOLD_NEWS_SWAN", "prio": 100,
-            "headline": f"🦢 持仓黑天鹅警报 · 立刻避险",
-            "body": f"命中突发黑天鹅【{news_swan.get('kw', '利空')}】：{news_swan.get('title', '')}。现价 {price:.2f}（盈亏 {pnl:+.1f}%），不等-4.5%硬止损，优先反抽离场！",
-        }
+    red_tags = list((row_meta or {}).get("bad_red_tags") or [])
+    red_reasons = list((row_meta or {}).get("bad_red_reasons") or [])
+    has_fatal = bool((row_meta or {}).get("has_fatal_risk", False)) or bool(red_tags)
+    is_true_dump = bool(wash and wash.get("is_true_dump"))
+    prev_zt = bool((row_meta or {}).get("prev_is_zt", False))
+
     is_hard_stop = (not is_zt) and (((not half_sold) and pnl <= -4.5) or (half_sold and price <= max(stop45, eff_be) and pnl < 0))
     if is_hard_stop:
         return {
             "code": "HOLD_HARD_STOP", "prio": 99,
-            "headline": f"🔴 触发 -4.5% 硬止损 · 立刻市价砍仓",
-            "body": f"现价 {price:.2f} 已跌破防针止损线 {stop45:.2f}（当前盈亏 {pnl:+.1f}%），严守 V18.0 保命铁律立刻砍仓认错！",
+            "headline": "🔴 触发 -4.5% 硬止损 · 立刻市价砍仓",
+            "body": f"现价 {price:.2f} 已跌破防针止损线 {stop45:.2f}（当前盈亏 {pnl:+.1f}%），严守保命铁律立刻砍仓！",
         }
-
-    # 2) P0 保本底线全清（曾冲+2.5%或已卖半，回吐到保本线 <= +0.2%）
     if (not is_zt) and (half_sold or peak_pnl >= 2.5) and pnl <= 0.2:
         return {
             "code": "HOLD_BE_STOP", "prio": 95,
-            "headline": f"🛡️ 触保本底线 · 立刻平盘清仓",
-            "body": f"最高曾盈 +{peak_pnl:.1f}%，现价 {price:.2f} 已回吐至保本线 {eff_be:.2f}（盈亏 {pnl:+.1f}%），绝不让盈利变亏损，果断清仓！",
+            "headline": "🛡️ 触保本底线 · 立刻平盘清仓",
+            "body": f"最高曾盈 +{peak_pnl:.1f}%，现价 {price:.2f} 回吐至保本线 {eff_be:.2f}（盈亏 {pnl:+.1f}%），绝不让盈利变亏损！",
         }
-
-    # 3) P1 浮盈遇盘面派发（V18.0核心纠偏：绝不误报破止损，明确写清雷点并建议卖半守保本防卖飞！）
     if (not is_zt) and (has_fatal or is_true_dump) and pnl > 0.2:
-        parts = []
-        if red_reasons:
-            parts.extend(red_reasons)
-        elif red_tags:
-            parts.append(f"盘面亮红牌【{'/'.join(red_tags)}】")
+        parts = list(red_reasons) if red_reasons else ([f"盘面亮红牌【{'/'.join(red_tags)}】"] if red_tags else [])
         if is_true_dump and wash and wash.get("dump_reason"):
             parts.append(f"分时{wash['dump_reason']}")
         why_txt = "；".join(parts) or "盘面出现放量滞涨/派发迹象"
@@ -523,11 +590,9 @@ def evaluate_holding_v18(h_item, row_meta, qt, wash, news_swan, hold_days, now_h
             "body": (
                 f"现价 {price:.2f} 远高于 -4.5% 硬止损({stop45:.2f})，未破止损！\n"
                 f"- **雷点明细**：{why_txt}\n"
-                f"- **防卖飞最优解**：趁高**先卖一半锁定 +{pnl:.1f}% 利润**，余半把防守线抬到保本价 **{eff_be:.2f}**（或+5%锁利线 {lock5:.2f}），下午站回均价拉飞还有底仓吃肉，破线再全清！"
+                f"- **防卖飞最优解**：趁高**先卖一半锁定 +{pnl:.1f}% 利润**，余半守保本价 **{eff_be:.2f}**（或+5%锁利线 {lock5:.2f}）！"
             ),
         }
-
-    # 4) P1 水下亮红牌（未破-4.5%但已浮亏+派发，反抽优先撤）
     if (not is_zt) and (has_fatal or is_true_dump) and pnl <= 0.2:
         why_txt = "；".join(red_reasons) if red_reasons else (wash.get("dump_reason") if wash else "盘面派发红牌")
         return {
@@ -535,103 +600,86 @@ def evaluate_holding_v18(h_item, row_meta, qt, wash, news_swan, hold_days, now_h
             "headline": f"🔴 水下亮红牌预警（{pnl:+.1f}%）· 反抽优先撤",
             "body": f"现价 {price:.2f} 处于浮亏且触发【{why_txt}】，反抽分时均价无力优先离场，不等跌穿 -4.5%({stop45:.2f})！",
         }
-
     if is_zt:
-        return None  # 涨停封板静默格局不打扰
-
-    # 5) 昨涨停防卖飞护盾：水上缩量换手不急着 +3% 机械卖半；14:30 后未封板才提醒落袋
+        return None
     if prev_zt and chg >= 0:
         if now_hm >= 14 * 60 + 30 and chg < 4.0:
             return {
                 "code": "HOLD_PREV_ZT_TAIL", "prio": 82,
                 "headline": f"🟠 昨涨停 14:30 未封板 · 兑现落袋（{pnl:+.1f}%）",
-                "body": f"昨涨停股全天水上换手但尾盘 14:30 仍未封板（现价 {price:.2f} / 当日 {chg:+.1f}%），按纪律兑现落袋。",
+                "body": f"昨涨停股尾盘 14:30 未封板（现价 {price:.2f} / 当日 {chg:+.1f}%），按纪律兑现。",
             }
         return None
-
-    # 6) V18.0 对称 T+5 止盈与满期清仓
     if use_s7 and (not half_sold) and pnl >= 3.0:
         return {
             "code": "HOLD_SELL7_HALF", "prio": 85,
             "headline": f"🎯 卖7 触 +3% 卖半线（+{pnl:.1f}%）· 立刻先卖一半",
-            "body": f"现价 {price:.2f} 已冲破 +3.0%({split30:.2f})！果断**先卖一半落袋**，余半把保本线抬至 {eff_be:.2f} 冲 +7%({tp70:.2f}) 或拿满 T+5！",
+            "body": f"现价 {price:.2f} 冲破 +3.0%({split30:.2f})！果断**先卖一半落袋**，余半保本线抬至 {eff_be:.2f} 冲 +7%({tp70:.2f}) 或拿满 T+5！",
         }
     if use_s7 and half_sold and pnl >= 7.0:
         return {
             "code": "HOLD_SELL7_TP7", "prio": 86,
             "headline": f"🔥 卖7 余半触 +7% 全清线（+{pnl:.1f}%）· 吃满收官",
-            "body": f"余半底仓已冲破 +7.0%({tp70:.2f})，现价 {price:.2f} 果断全仓止盈收官！",
+            "body": f"余半底仓冲破 +7.0%({tp70:.2f})，现价 {price:.2f} 全仓止盈收官！",
         }
     if (not use_s7) and peak_pnl >= 6.0 and pnl <= 5.0:
         return {
             "code": "HOLD_SELL10_LOCK5", "prio": 86,
             "headline": f"👑 卖10 触 +5% 移动锁利（+{pnl:.1f}%）· 落袋清仓",
-            "body": f"最高曾盈 +{peak_pnl:.1f}%，现回落至 +5% 锁利线 {lock5:.2f}，按卖10纪律果断全仓锁利！",
+            "body": f"最高曾盈 +{peak_pnl:.1f}%，现回落至 +5% 锁利线 {lock5:.2f}，按卖10纪律全仓锁利！",
         }
     if peak_pnl >= 8.0 and dd_from_peak >= dd_limit:
         return {
             "code": "HOLD_TRAIL_STOP", "prio": 84,
             "headline": f"🟠 高位回撤锁利（+{pnl:.1f}%）",
-            "body": f"较最高价 {peak:.2f} 已回撤 {dd_from_peak:.1f}%（≥{dd_limit:.1f}%），现价 {price:.2f} 锁定利润落袋！",
+            "body": f"较最高价 {peak:.2f} 回撤 {dd_from_peak:.1f}%（≥{dd_limit:.1f}%），现价 {price:.2f} 锁定利润落袋！",
         }
     if hold_days >= 5 and now_hm >= 14 * 60 + 35:
         return {
             "code": "HOLD_T5_CLOSE", "prio": 85,
             "headline": f"⏰ 持满 T+{hold_days}/5 闭环 · 14:50 前清仓",
-            "body": f"已持满第 {hold_days} 个交易日且未封涨停（现价 {price:.2f} / 盈亏 {pnl:+.1f}%），14:50 前按对称 T+5 纪律清仓释放本金！",
+            "body": f"已持满第 {hold_days} 个交易日且未封涨停（现价 {price:.2f} / 盈亏 {pnl:+.1f}%），14:50 前按对称 T+5 纪律清仓！",
         }
     return None
 
 
-# ==================== V18.0 唯一真源 T+1 低吸买点评估 ====================
-def evaluate_t1_buy_v18(row_meta, qt, wash, news_swan, now_hm, buy_mode="m7"):
-    """仅当：大盘满血绿灯+非周五+09:45后+V18双核+老王通过(且今日无诱多/大额>=3%出逃)+开盘窗合格+缩量拐头 时推送"""
+# ==================== 轨道 A：SYS1 (V19.0四核) T+1 浅绿低吸买点闹钟 ====================
+def evaluate_sys1_t1_buy_v19(row_meta, qt, wash, news_swan, now_hm, g3_gate):
+    if not (g3_gate or {}).get("allow_open", False):
+        return None  # G3季线 / 满血绿灯广度 / 周五红锁 任一不满足直接静默
     if now_hm < 9 * 60 + 45:
-        return None  # 09:30~09:45 假摔保护窗严禁发买点闹钟！
+        return None  # 09:30~09:45 假摔保护窗严禁开仓
     if not qt or qt.get("close", 0) <= 0:
         return None
     if news_swan or row_meta.get("is_loss") or row_meta.get("has_fatal_risk") or row_meta.get("bad_red_tags"):
         return None
 
     pt = str(row_meta.get("pool_type") or "")
-    ln = int(row_meta.get("lights") or 0)
-    vr5 = row_meta.get("vol_ratio5")
-    if vr5 is not None and v98.to_float(vr5, 0.0) > 3.0:
-        return None
-    if pt == "LOW_QI" and not (3 <= ln <= 4):
-        return None
-    if pt == "DI_TO_QI" and not (3 <= ln <= 5):
-        return None
-    if pt not in V18_CORE_POOLS:
+    if pt not in V19_CORE_POOLS:
         return None
 
-    # V18.0 T+1 老王硬闸：允许正常小幅回踩流出，仅拦「未验老王」「明拉暗砸」「大额>=3%出逃」
-    sig_mp = parse_lw_to_wan(row_meta.get("signal_lw_mp"))
-    sig_ap = parse_lw_to_wan(row_meta.get("signal_lw_ap"))
-    cur_mp = parse_lw_to_wan(row_meta.get("lw_mingpan"))
-    cur_ap = parse_lw_to_wan(row_meta.get("lw_anpan"))
+    # 老王验资硬闸（T+1 允许正常回踩小幅流出，严拦未验老王/明拉暗砸/大额>=3%出逃）
+    sig_mp, sig_ap = parse_lw_to_wan(row_meta.get("signal_lw_mp")), parse_lw_to_wan(row_meta.get("signal_lw_ap"))
+    cur_mp, cur_ap = parse_lw_to_wan(row_meta.get("lw_mingpan")), parse_lw_to_wan(row_meta.get("lw_anpan"))
     has_sig_lw = (sig_mp is not None) or (sig_ap is not None)
     has_cur_lw = (cur_mp is not None) or (cur_ap is not None)
     if not (has_sig_lw or has_cur_lw):
         return None
 
-    def _lw_pass(m, a):
+    def _lw_ok(m, a):
         mv, av = float(m or 0.0), float(a or 0.0)
         return av > 0 and (mv > 0 or (mv + av >= 0) or (av >= abs(mv) * 0.55))
 
-    if has_sig_lw and (not _lw_pass(sig_mp, sig_ap)) and (not (has_cur_lw and _lw_pass(cur_mp, cur_ap))):
+    if has_sig_lw and (not _lw_ok(sig_mp, sig_ap)) and (not (has_cur_lw and _lw_ok(cur_mp, cur_ap))):
         return None
-    if (not has_sig_lw) and has_cur_lw:
-        # 今日仅有实时老王（未保存昨日快照）：允许普通回踩微出但不能明拉暗砸或大额出逃
-        pass
     if has_cur_lw:
         cm, ca = float(cur_mp or 0.0), float(cur_ap or 0.0)
         ctot = cm + ca
         amt_w = float(qt.get("amount") or 0.0) / 10000.0
         if cm > 0 and ca < 0:
-            return None  # 今日明拉暗砸诱多
+            return None
         if ctot < 0 and ((amt_w > 0 and abs(ctot) / amt_w * 100.0 >= 3.0) or (amt_w <= 0 and abs(ctot) >= 1500.0)):
-            return None  # 今日大额放量出逃
+            return None
 
     sig_close = v98.to_float(row_meta.get("signal_close") or qt.get("prev_close"), 0.0)
     if sig_close <= 0:
@@ -640,43 +688,92 @@ def evaluate_t1_buy_v18(row_meta, qt, wash, news_swan, now_hm, buy_mode="m7"):
     price = float(qt["close"])
     open_pct = (open_p - sig_close) / sig_close * 100.0
     if open_pct < -3.0 or open_pct > 1.0:
-        return None  # 超出 -3.0%~+1.0% 黄金开盘窗
+        return None
 
-    dip_px = round(sig_close * 0.985, 2)
+    # V19.0 黄金高原买区：-0.5% ~ -0.8% 浅绿低吸
+    dip_px = round(sig_close * 0.995, 2)
+    dip_deep = round(sig_close * 0.992, 2)
     stop_line = round(dip_px * 0.955, 2)
-    if price < stop_line:
-        return None
-    if wash and wash.get("is_true_dump"):
+    if price < stop_line or (wash and wash.get("is_true_dump")):
         return None
 
-    tier_lbl = "👑S级·3~4灯启(建议45%仓)" if pt == "LOW_QI" else "🔥A级·3~5灯底→启(建议25%仓)"
-    vr_txt = f"跌/涨量比 {wash['vol_ratio_dn_up']:.2f}x" if wash else "盘口平稳"
-
-    # 触发条件1：已踩入 -1.5% 绿买区且缩量止跌拐头
-    if price <= dip_px * 1.006:
+    if price <= dip_px * 1.003:
         if wash and (not wash.get("stopped_falling_3m") or wash.get("vol_ratio_dn_up", 1.0) > 1.35):
-            return None  # 还在砸盘没止跌，绝不叫人接飞刀
+            return None
+        pos_c = v98.get_v19_position_pct(pt, mode="conservative")
+        pos_a = v98.get_v19_position_pct(pt, mode="aggressive")
+        eng_lbl = v98.ENGINE_CN.get(pt, pt)
+        vr_txt = f"跌/涨量比 {wash['vol_ratio_dn_up']:.2f}x" if wash else "盘口平稳"
         return {
-            "code": "T1_DIP_BUY", "prio": 92,
-            "headline": f"🟢 T+1 黄金绿区拐头买点触发！",
+            "code": f"SYS1_DIP05_{pt}", "prio": 93,
+            "headline": f"🟢 [SYS1·{eng_lbl}] 浅绿拐头买点触发！",
             "body": (
-                f"**{tier_lbl}**\n"
-                f"- 现价 **{price:.2f}** 已回踩 -1.5% 绿买区({dip_px:.2f})并出现连续3分钟缩量拐头（{vr_txt}）\n"
-                f"- 开盘 {open_pct:+.1f}% 合格 ｜ 买后死守 -4.5% 防针损 **{stop_line:.2f}**"
+                f"- 现价 **{price:.2f}** 踩入 V19.0 浅绿买区({dip_deep:.2f}~{dip_px:.2f})并缩量止跌拐头（{vr_txt}）\n"
+                f"- 建议仓位：稳健 **{pos_c}%** / 激进 **{pos_a}%** ｜ 开盘 {open_pct:+.1f}% 合格\n"
+                f"- 买后立刻挂条件单：-4.5% 止损 **{stop_line:.2f}** ｜ +3% 卖半 **{round(dip_px * 1.03, 2):.2f}**"
             ),
         }
+    return None
 
-    # 触发条件2：M8 模式下 S 级 09:45 站稳先买半防踏空
-    if buy_mode == "m8" and pt == "LOW_QI" and now_hm <= 10 * 60 + 15 and price >= open_p * 0.995:
-        return {
-            "code": "T1_M8_HALF", "prio": 87,
-            "headline": f"🏆 M8 S级防踏空首枪（09:45 站稳先买半）",
-            "body": (
-                f"**{tier_lbl}**\n"
-                f"- 开盘 {open_pct:+.1f}% 合格，09:45 后站稳现价 **{price:.2f}**（{vr_txt}），可按 M8 模式先买半防直拉，回踩 {dip_px:.2f} 再补另半\n"
-                f"- 防针止损红线 **{stop_line:.2f}**"
-            ),
-        }
+
+# ==================== 轨道 B：SYS2 (F05锁筹首板 + F01底部VCP) 独立 T+1 买点闹钟 ====================
+def evaluate_sys2_t1_buy(pool_item, qt, wash, news_swan, now_hm, sh_macro):
+    """完全遵循 v19_two_cond_module.py 原版参数与买卖条件，不与 SYS1 互相干涉"""
+    if news_swan or (not qt) or qt.get("close", 0) <= 0:
+        return None
+    hits = pool_item.get("sys2_hits") if isinstance(pool_item.get("sys2_hits"), list) else []
+    if not hits:
+        return None
+    sig_close = v98.to_float(pool_item.get("sys2_signal_close") or hits[0].get("close") or qt.get("prev_close"), 0.0)
+    if sig_close <= 0:
+        return None
+    open_p = float(qt.get("open") or qt["close"])
+    price = float(qt["close"])
+    open_pct = (open_p - sig_close) / sig_close * 100.0
+
+    for h in hits:
+        cid = str(h.get("cond_id") or "")
+        # 条件1：COND_F05_LOCK（开盘 -3.5%~+1.5% 内，09:45后回踩 -1.5% 绿吸）
+        if cid == "COND_F05_LOCK":
+            if not sh_macro.get("sh_bull20", False):
+                continue
+            if now_hm < 9 * 60 + 45 or not (-3.5 <= open_pct <= 1.5):
+                continue
+            dip15 = round(sig_close * 0.985, 2)
+            stop45 = round(dip15 * 0.955, 2)
+            if price < stop45 or (wash and wash.get("is_true_dump")):
+                continue
+            if price <= dip15 * 1.005:
+                if wash and (not wash.get("stopped_falling_3m") or wash.get("vol_ratio_dn_up", 1.0) > 1.35):
+                    continue
+                return {
+                    "code": "SYS2_F05_BUY", "prio": 91,
+                    "headline": "🔷 [SYS2·F05锁筹首板] -1.5% 绿吸买点触发！",
+                    "body": (
+                        f"- 现价 **{price:.2f}** 回踩 F05 绿吸位 **{dip15:.2f}**(-1.5%)且缩量企稳（开盘 {open_pct:+.1f}%）\n"
+                        f"- 原版规则：-4.5% 止损 **{stop45:.2f}** ｜ +3% 卖半 **{round(dip15 * 1.03, 2):.2f}** ｜ 保本冲 +7% 或 T+5 清"
+                    ),
+                }
+
+        # 条件2：COND_F01_VCP（开盘 -1.5%~+3.5% 内，09:35后向上突破 +1.5% 且站稳均价买）
+        elif cid == "COND_F01_VCP":
+            if not (sh_macro.get("sh_bull20", False) and sh_macro.get("sh_ma60_safe", False)):
+                continue
+            if now_hm < 9 * 60 + 35 or not (-1.5 <= open_pct <= 3.5):
+                continue
+            trig_px = round(sig_close * 1.015, 2)
+            stop60 = round(trig_px * 0.940, 2)
+            if wash and (wash.get("is_true_dump") or (not wash.get("above_vwap", True))):
+                continue
+            if trig_px <= price <= round(sig_close * 1.055, 2):
+                return {
+                    "code": "SYS2_F01_BUY", "prio": 90,
+                    "headline": "🔷 [SYS2·F01底部VCP] +1.5% 突破起爆买点触发！",
+                    "body": (
+                        f"- 现价 **{price:.2f}** 放量站上 VCP 起爆位 **{trig_px:.2f}**(+1.5%)且在分时均价上方（开盘 {open_pct:+.1f}%）\n"
+                        f"- 原版波段规则：-6.0% 止损 **{stop60:.2f}** ｜ 盈超 +5% 后收盘破 MA10 走（最长 T+20）"
+                    ),
+                }
     return None
 
 
@@ -686,11 +783,9 @@ def main():
     now_hm = now_bj.hour * 60 + now_bj.minute
     now_ts = now_bj.strftime("%Y-%m-%d %H:%M:%S")
 
-    # 1) 检查是否交易日
-    sh_qt = v98.fetch_qt_batch(["sh000001", "sh000852"])
-    sh_q = sh_qt.get("sh000001")
-    z1000_q = sh_qt.get("sh000852")
-    idx_map, idx_info = v98.build_index_map(sh_q)
+    # 1) 交易日检查 & 两套宏观大盘总闸独立计算
+    sh_qt = v98.fetch_qt_batch(["sh000001"]).get("sh000001")
+    idx_map, idx_info = v98.build_index_map(sh_qt)
     if not idx_info:
         print("获取上证指数失败，退出。", flush=True)
         return
@@ -699,10 +794,7 @@ def main():
         print(f"今日({today_str})非交易日（最近交易日 {trade_date}），跳过闹钟巡检。", flush=True)
         return
 
-    sh_ma20, sh_bull20 = calc_sh_ma20(idx_map, idx_info["close"])
-    sh_pct = float(idx_info.get("pct") or 0.0)
-    z1000_pct = ((z1000_q["close"] - z1000_q["prev_close"]) / z1000_q["prev_close"] * 100.0) if (z1000_q and z1000_q.get("prev_close", 0) > 0) else sh_pct
-    scissor_active = ((sh_pct - z1000_pct) >= 1.2 and z1000_pct <= -0.8) or (sh_pct >= 0.0 and z1000_pct <= -1.2)
+    sh_macro = calc_sh_macro_for_sys2(idx_map, idx_info["close"])
 
     # 2) 加载持仓保险箱、股票池与看板状态
     holdings = load_json(HOLDINGS_FILE, {})
@@ -711,15 +803,14 @@ def main():
     pool = load_json(POOL_FILE, [])
     if not isinstance(pool, list):
         pool = []
+    pool_by_code = {str(x.get("code") or "").strip(): x for x in pool if isinstance(x, dict) and x.get("code")}
     data_obj = load_json(DATA_FILE, {})
     rows_by_code = {str(r.get("code") or "").strip(): r for r in (data_obj.get("rows") or []) if isinstance(r, dict) and r.get("code")}
 
-    # 补齐 stock_pool.json 中记录但 holdings.json 尚未同步的持仓
     holdings_dirty = False
-    for it in pool:
-        c = str(it.get("code") or "").strip()
+    for c, it in pool_by_code.items():
         hc = v98.to_float(it.get("hold_cost"), 0.0)
-        if c and hc > 0 and c not in holdings:
+        if hc > 0 and c not in holdings:
             holdings[c] = {
                 "code": c, "name": str(it.get("name") or c), "hold_cost": round(hc, 3),
                 "hold_peak": round(v98.to_float(it.get("hold_peak"), hc), 3),
@@ -729,45 +820,36 @@ def main():
             }
             holdings_dirty = True
 
-    # 找出今日 T+1 候选股（精确交易日历 == 1）
-    t1_codes = []
-    for it in pool:
-        c = str(it.get("code") or "").strip()
-        if not c or c in holdings:
+    # 分别找出今日 SYS1 T+1 候选 与 SYS2 T+1 候选（互不干扰）
+    sys1_t1_codes = []
+    sys2_t1_codes = []
+    for c, it in pool_by_code.items():
+        if c in holdings:
             continue
-        sig_pool = str(it.get("signal_pool") or "")
-        sig_date = str(it.get("signal_date") or "")
-        if sig_pool in V18_T1_POOLS and count_trade_days_between(sig_date, trade_date, idx_map) == 1:
-            t1_codes.append(c)
+        if str(it.get("signal_pool") or "") in V19_T1_POOLS and count_trade_days_between(str(it.get("signal_date") or ""), trade_date, idx_map) == 1:
+            sys1_t1_codes.append(c)
+        if isinstance(it.get("sys2_hits"), list) and it.get("sys2_hits") and count_trade_days_between(str(it.get("sys2_signal_date") or ""), trade_date, idx_map) == 1:
+            sys2_t1_codes.append(c)
 
-    watch_codes = sorted(set(list(holdings.keys()) + t1_codes))
+    watch_codes = sorted(set(list(holdings.keys()) + sys1_t1_codes + sys2_t1_codes))
 
-    # 3) 2 秒极速同步实时全主板广度（仅在存在 T+1 候选股时才扫，省时省流）
+    # 3) 若有 SYS1 T+1 候选，2 秒极速同步实时全主板广度并校验 SYS1 G3 季线总闸
     mb = data_obj.get("market_breadth") if isinstance(data_obj.get("market_breadth"), dict) else {}
-    if t1_codes:
+    if sys1_t1_codes:
         try:
             live_mb = v98.fetch_fast_market_breadth()
             if isinstance(live_mb, dict) and live_mb.get("total", 0) >= 300:
+                if mb.get("ma3_up_ratio") is not None:
+                    live_mb["ma3_up_ratio"] = mb["ma3_up_ratio"]
                 mb = live_mb
         except Exception:
             pass
-    up_ratio = v98.to_float(mb.get("up_ratio"), 50.0)
-    ma3_up = v98.to_float(mb.get("ma3_up_ratio"), up_ratio)
-    is_friday = (now_bj.weekday() == 4)
-    market_green_ok = bool(
-        sh_bull20
-        and (not mb.get("is_diverge"))
-        and (not mb.get("is_freeze"))
-        and (up_ratio >= 45.0)
-        and (ma3_up >= 45.0)
-        and (not scissor_active)
-        and (not is_friday)
-    )
+    g3_gate = v98.check_g3_macro_gate(idx_info=idx_info, market_breadth=mb, now_bj=now_bj)
 
-    # 4) 抓取 7×24 突发新闻雷达并落盘 docs/news_radar.json
+    # 4) 7×24 突发新闻雷达
     target_stocks = []
     for c in watch_codes:
-        nm = str((holdings.get(c) or {}).get("name") or (rows_by_code.get(c) or {}).get("name") or c)
+        nm = str((holdings.get(c) or {}).get("name") or (rows_by_code.get(c) or {}).get("name") or (pool_by_code.get(c) or {}).get("name") or c)
         clean_nm = re.sub(r"^(?:\*?ST|S\*ST|SST|N|C)", "", nm).strip()
         target_stocks.append({"code": c, "name": nm, "clean_name": clean_nm, "role": "HOLD" if c in holdings else "T1_BUY"})
     raw_news = fetch_7x24_news()
@@ -783,10 +865,10 @@ def main():
                     swan_by_code[ac] = na
 
     if not watch_codes and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
-        print(f"[{now_ts}] 当前无持仓/T+1待买股且无宏观黑天鹅，巡检静默完成。", flush=True)
+        print(f"[{now_ts}] 当前无持仓/双引擎T+1候选且无宏观黑天鹅，巡检静默完成。", flush=True)
         return
 
-    # 5) 批量拉取实时行情 + 分时微结构
+    # 5) 批量行情 + 分时微结构分析
     qt_map = v98.fetch_qt_batch([v98.code_to_symbol(c) for c in watch_codes]) if watch_codes else {}
     alert_state = load_json(ALERT_STATE_FILE, {})
     if not isinstance(alert_state, dict) or alert_state.get("date") != trade_date:
@@ -794,7 +876,7 @@ def main():
     sent_map = alert_state.setdefault("sent", {})
 
     pending_msgs = []
-    # 5a) 宏观黑天鹅推送
+    # 5a) 宏观黑天鹅
     for na in news_alerts:
         if na.get("scope") == "macro" and na.get("kind") == "black_swan":
             dedup_k = f"MACRO_{na.get('id', '')[:24]}"
@@ -802,16 +884,16 @@ def main():
                 sent_map[dedup_k] = now_ts
                 pending_msgs.append((98, f"⛈️ 宏观突发黑天鹅：{na['title']}", f"- **来源**：{na['source']} {na['time_hm']}\n- **内容**：{na['text']}\n- **应对**：{na['action']}"))
 
-    # 5b) 持仓守护巡检
+    # 5b) 持仓守护巡检（自动识别 SYS1 T+5 与 SYS2 F01_VCP MA10/T+20）
     for c, h_item in holdings.items():
         qt = qt_map.get(v98.code_to_symbol(c))
         if not qt:
             continue
         rm = rows_by_code.get(c) or {}
+        pi = pool_by_code.get(c) or {}
         old_peak = v98.to_float(h_item.get("hold_peak"), 0.0)
         h_days = count_trade_days_between(str(h_item.get("hold_date") or ""), trade_date, idx_map)
-        mp_w = parse_lw_to_wan(rm.get("lw_mingpan"))
-        ap_w = parse_lw_to_wan(rm.get("lw_anpan"))
+        mp_w, ap_w = parse_lw_to_wan(rm.get("lw_mingpan")), parse_lw_to_wan(rm.get("lw_anpan"))
         lw_trap = (mp_w is not None and ap_w is not None and mp_w > 0 and ap_w < 0)
         bars, pre_c = fetch_intraday_bars(c)
         wash = analyze_intraday_v18(
@@ -819,7 +901,8 @@ def main():
             stop_line=round(v98.to_float(h_item.get("hold_cost"), 0.0) * 0.955, 2),
             is_t1_dip=False, lw_trap=lw_trap,
         )
-        res = evaluate_holding_v18(h_item, rm, qt, wash, swan_by_code.get(c), h_days, now_hm, sell_mode=SELL_MODE)
+        ma10_live = fetch_stock_ma10_live(c, float(qt["close"])) if detect_holding_rule_kind(h_item, pi, rm) == "SYS2_F01_VCP" else 0.0
+        res = evaluate_holding_v19(h_item, pi, rm, qt, wash, swan_by_code.get(c), h_days, now_hm, sell_mode=SELL_MODE, ma10_live=ma10_live)
         if v98.to_float(h_item.get("hold_peak"), 0.0) > old_peak + 1e-4:
             holdings_dirty = True
         if res:
@@ -829,43 +912,61 @@ def main():
                 nm = str(h_item.get("name") or qt.get("name") or c)
                 pending_msgs.append((res["prio"], f"💼 {nm}({c}) {res['headline']}", res["body"]))
 
-    # 5c) T+1 低吸买点巡检（严格受大盘绿灯 + 非周五 + 09:45 保护窗控制）
-    if market_green_ok and t1_codes and now_hm >= 9 * 60 + 45:
-        for c in t1_codes:
+    # 5c) SYS1 T+1 浅绿低吸巡检
+    if g3_gate.get("allow_open") and sys1_t1_codes and now_hm >= 9 * 60 + 45:
+        for c in sys1_t1_codes:
             qt = qt_map.get(v98.code_to_symbol(c))
             rm = rows_by_code.get(c) or {}
             if not qt or not rm:
                 continue
             sig_c = v98.to_float(rm.get("signal_close") or qt.get("prev_close"), 0.0)
-            dip_px = round(sig_c * 0.985, 2) if sig_c > 0 else 0.0
+            dip_px = round(sig_c * 0.995, 2) if sig_c > 0 else 0.0
             stop_l = round(dip_px * 0.955, 2) if dip_px > 0 else 0.0
-            mp_w = parse_lw_to_wan(rm.get("lw_mingpan"))
-            ap_w = parse_lw_to_wan(rm.get("lw_anpan"))
+            mp_w, ap_w = parse_lw_to_wan(rm.get("lw_mingpan")), parse_lw_to_wan(rm.get("lw_anpan"))
             lw_trap = (mp_w is not None and ap_w is not None and mp_w > 0 and ap_w < 0)
             bars, pre_c = fetch_intraday_bars(c)
             wash = analyze_intraday_v18(
                 bars, pre_c or float(qt.get("prev_close") or 0.0),
                 dip_px=dip_px, stop_line=stop_l, is_t1_dip=True, lw_trap=lw_trap,
             )
-            res = evaluate_t1_buy_v18(rm, qt, wash, swan_by_code.get(c), now_hm, buy_mode=BUY_MODE)
+            res = evaluate_sys1_t1_buy_v19(rm, qt, wash, swan_by_code.get(c), now_hm, g3_gate)
             if res:
-                dedup_k = f"B_{c}_{res['code']}"
+                dedup_k = f"B1_{c}_{res['code']}"
                 if dedup_k not in sent_map:
                     sent_map[dedup_k] = now_ts
                     nm = str(rm.get("name") or qt.get("name") or c)
                     pending_msgs.append((res["prio"], f"🎯 {nm}({c}) {res['headline']}", res["body"]))
 
-    # 6) 合并推送 & 持久化去重状态/最高价
+    # 5d) SYS2 T+1 买点巡检（完全独立于 SYS1 总闸，严格遵守 F05 / F01 原版条件）
+    if sys2_t1_codes and now_hm >= 9 * 60 + 35:
+        for c in sys2_t1_codes:
+            qt = qt_map.get(v98.code_to_symbol(c))
+            pi = pool_by_code.get(c) or {}
+            if not qt or not pi:
+                continue
+            bars, pre_c = fetch_intraday_bars(c)
+            wash = analyze_intraday_v18(bars, pre_c or float(qt.get("prev_close") or 0.0), is_t1_dip=True)
+            res = evaluate_sys2_t1_buy(pi, qt, wash, swan_by_code.get(c), now_hm, sh_macro)
+            if res:
+                dedup_k = f"B2_{c}_{res['code']}"
+                if dedup_k not in sent_map:
+                    sent_map[dedup_k] = now_ts
+                    nm = str(pi.get("name") or qt.get("name") or c)
+                    pending_msgs.append((res["prio"], f"🔷 {nm}({c}) {res['headline']}", res["body"]))
+
+    # 6) 合并播报 & 持久化状态
     if pending_msgs:
         pending_msgs.sort(key=lambda x: x[0], reverse=True)
-        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V18.0 盘中买卖提醒（{len(pending_msgs)}条）"
-        md_lines = [f"### {top_title}", f"> 时间：{now_ts} ｜ 卖法：`{SELL_MODE}` ｜ 买法：`{BUY_MODE}`", ""]
+        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V19.0 双引擎盘中提醒（{len(pending_msgs)}条）"
+        md_lines = [f"### {top_title}", f"> 时间：{now_ts} ｜ 卖法：`{SELL_MODE}` ｜ SYS1闸：{'绿灯' if g3_gate.get('allow_open') else '锁买'} ｜ SYS2闸：SH20={'开' if sh_macro['sh_bull20'] else '关'}/MA60={'开' if sh_macro['sh_ma60_safe'] else '关'}", ""]
         for _, hd, bd in pending_msgs:
             md_lines.append(f"#### {hd}\n{bd}\n")
         broadcast_alert(top_title, "\n".join(md_lines))
     else:
-        lock_note = "（今日大盘/周五锁开仓）" if not market_green_ok else "（大盘绿灯）"
-        print(f"[{now_ts}] V18.0 巡检完成：持仓 {len(holdings)} 只 / T+1候选 {len(t1_codes)} 只 {lock_note}，暂无新触发报警。", flush=True)
+        print(
+            f"[{now_ts}] V19.0 双引擎巡检完成：持仓 {len(holdings)} 只 / SYS1_T1 {len(sys1_t1_codes)} 只 / SYS2_T1 {len(sys2_t1_codes)} 只，暂无新报警。",
+            flush=True,
+        )
 
     if holdings_dirty:
         save_json(HOLDINGS_FILE, holdings)
