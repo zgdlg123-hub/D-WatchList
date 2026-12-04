@@ -71,12 +71,7 @@
     "name": "潮宏基",
     "group": "手动自选",
     "source": "manual",
-    "added_date": "2026-12-03",
-    "hold_cost": 8.052,
-    "hold_peak": 8.19,
-    "hold_dd_pct": 3.5,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-03"
+    "added_date": "2026-12-03"
   },
   {
     "code": "605066",
