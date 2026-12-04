@@ -1,5 +1,57 @@
 [
   {
+    "code": "000999",
+    "name": "华润三九",
+    "group": "V19·S级6灯强突",
+    "source": "auto",
+    "added_date": "2026-12-04",
+    "hit_times": 1,
+    "v98_tag": "🚀S级[6灯强突]｜2图·6灯·评83",
+    "def_price": 25.1,
+    "res_price": 27.86,
+    "signal_pool": "TU_6L",
+    "signal_date": "2026-12-04",
+    "signal_close": 26.41,
+    "signal_score": 63,
+    "signal_stop": 25.1,
+    "signal_word": "6灯强突",
+    "signal_reason": "主图+资金"
+  },
+  {
+    "code": "603919",
+    "name": "金徽酒",
+    "group": "SYS2·锁筹首板",
+    "source": "auto_sys2",
+    "added_date": "2026-12-04",
+    "hit_times": 1,
+    "v98_tag": "SYS2·条件1·锁筹真龙首板(极纯筹码)",
+    "def_price": 16.18,
+    "res_price": 17.52,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "cond_name": "条件1·锁筹真龙首板(极纯筹码)",
+        "score": 85.5,
+        "gate_ok": true,
+        "date": "2026-12-04",
+        "close": 17.2,
+        "pct": 9.97,
+        "buy_range": "16.6~17.46 踩 16.94 绿吸",
+        "stop_px": 16.18,
+        "tp_hint": "+3%(17.45)卖半 · 保本冲+7%或T+5清",
+        "win_chip": 95.9,
+        "ov_ratio": 2.0,
+        "udv10": 1.77
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-04",
+    "sys2_signal_close": 17.2,
+    "sys2_score": 85.5
+  },
+  {
     "code": "600872",
     "name": "中炬高新",
     "group": "V15.7蓄势预备",
