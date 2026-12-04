@@ -1,12 +1,1 @@
-{
-  "002345": {
-    "code": "002345",
-    "name": "潮宏基",
-    "hold_cost": 8.052,
-    "hold_peak": 8.19,
-    "hold_dd_pct": 3.5,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-03",
-    "updated_at": "2026-12-03 13:54:44"
-  }
-}
+{}
