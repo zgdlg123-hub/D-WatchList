@@ -1,15 +1,15 @@
-name: V18.0 极简执行系统 · 唯一真源 · 6灯1:1对齐 · 对称T+5
+name: V19.0 双引擎并驾齐驱系统 · 四核分级 + 双条件(F05/F01)
 
 on:
   schedule:
-    # 北京时间 14:25（UTC 06:25）：尾盘选股 + 盯盘看板 + 前向追踪同步（周五选出供下周一 T+1 买）
+    # 北京时间 14:25（UTC 06:25）：尾盘双引擎同步选股 + 统一盯盘看板 + 前向追踪同步
     - cron: '25 6 * * 1-5'
-    # 北京时间 15:15（UTC 07:15）：盘后定格前向追踪池 & 暗盘复活对照池（对称 T+5 结算）
+    # 北京时间 15:15（UTC 07:15）：盘后定格前向追踪池（SYS1 / SYS2 独立分账结算）
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
       run_mode:
-        description: '运行模式（盯盘 / 选股盯盘 / 极速OCR / 前向追踪 / 赛马回测）'
+        description: '运行模式（盯盘刷新 / 双引擎同步选股 / 极速OCR / 前向追踪）'
         required: true
         default: 'watch_only'
         type: choice
@@ -19,49 +19,47 @@ on:
           - ocr_only
           - ocr_and_watch
           - forward_track
-          - backtest_v13
-      use_keyword:
-        description: '🏆 V18.0 主战双核（👑3~4灯启 + 🔥3~5灯底→启 + 暗盘观察）'
+      use_sys1:
+        description: '🏆 系统一：V19.0 四核分级（低灯启/6灯强突/底→启/4灯吸）'
         required: false
         default: true
         type: boolean
+      use_sys2:
+        description: '🔷 系统二：双条件独立模块（F05锁筹首板 + F01底部VCP，原版逻辑零修改）'
+        required: false
+        default: true
+        type: boolean
+      v19_risk_mode:
+        description: '🛡️ 仓位模式（conservative稳健3仓 / balanced_pair稳健配卖 / aggressive激进2仓）'
+        required: false
+        default: 'conservative'
+        type: choice
+        options:
+          - conservative
+          - balanced_pair
+          - aggressive
       v17_pure_scan:
-        description: '⚡ 纯净模式（勾选=只扫V18双核提速；不勾=保留吸/突/首板供暗盘复活盲测）'
+        description: '⚡ SYS1纯净模式（勾选=只扫V19四核；不勾=保留观察池）'
         required: false
         default: false
         type: boolean
       use_box:
-        description: '📦 箱体倍阳（仅入暗盘复活观察·不占主买）'
+        description: '📦 SYS1箱体倍阳（观察池）'
         required: false
         default: true
         type: boolean
       use_dragon:
-        description: '🐉 低位龙头/二连板副攻（仅二连板可轻仓·首板仅观察）'
+        description: '🐉 SYS1低位龙头（轻仓观察）'
         required: false
         default: true
-        type: boolean
-      use_gap:
-        description: '⚡ 低位突破缺口（已淘汰·默认关）'
-        required: false
-        default: false
         type: boolean
       use_prep:
-        description: '🔭 蓄势预备池（单列观察·不进精选）'
-        required: false
-        default: true
-        type: boolean
-      pick_3_active:
-        description: '↳ 共振含3图同字进攻'
-        required: false
-        default: true
-        type: boolean
-      pick_2_active:
-        description: '↳ 共振含2图同字进攻'
+        description: '🔭 SYS1蓄势预备池（单列观察）'
         required: false
         default: true
         type: boolean
       clear_old_auto:
-        description: '选股前清空旧自动选股（默认关闭·严禁自动删票，手动清理）'
+        description: '选股前清空旧自动选股（默认关闭·严禁自动删票，必须手动清理）'
         required: false
         default: false
         type: boolean
@@ -107,41 +105,31 @@ jobs:
             python "$OCR_SCRIPT"
           fi
 
-      - name: 运行 V18.0 极简执行驾驶舱（瘦身后端 + 独立前端模板）
-        if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
+      - name: 运行 V19.0 双引擎并驾齐驱看板（一次拉取 · 双核独立运行 · 同步更新四联图）
+        if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
         env:
           RUN_MODE: ${{ github.event.inputs.run_mode || 'watch_only' }}
+          USE_SYS1: ${{ github.event.inputs.use_sys1 || 'true' }}
+          USE_SYS2: ${{ github.event.inputs.use_sys2 || 'true' }}
+          V19_RISK_MODE: ${{ github.event.inputs.v19_risk_mode || 'conservative' }}
           V17_PURE_SCAN: ${{ github.event.inputs.v17_pure_scan || 'false' }}
           USE_BOX: ${{ github.event.inputs.use_box || 'true' }}
-          USE_GAP: ${{ github.event.inputs.use_gap || 'false' }}
+          USE_GAP: 'false'
           USE_DRAGON: ${{ github.event.inputs.use_dragon || 'true' }}
-          USE_KEYWORD: ${{ github.event.inputs.use_keyword || 'true' }}
+          USE_KEYWORD: 'true'
           USE_PREP: ${{ github.event.inputs.use_prep || 'true' }}
-          PICK_3_ACTIVE: ${{ github.event.inputs.pick_3_active || 'true' }}
-          PICK_2_ACTIVE: ${{ github.event.inputs.pick_2_active || 'true' }}
+          PICK_3_ACTIVE: 'true'
+          PICK_2_ACTIVE: 'true'
           CLEAR_OLD_AUTO: ${{ github.event.inputs.clear_old_auto || 'false' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          if [ ! -f dashboard_template.html ]; then
-            echo "⚠️ 根目录缺少 dashboard_template.html，将仅更新数据并保留原页面"
-          fi
-          python watch_dashboard.py
+        run: python watch_dashboard.py
 
-      - name: 运行旧赛马回测（仅 backtest_v13 模式，已瘦身删除时自动跳过）
-        if: ${{ github.event.inputs.run_mode == 'backtest_v13' }}
-        run: |
-          if [ -f backtest_v11.py ]; then
-            python backtest_v11.py
-          else
-            echo "ℹ️ backtest_v11.py 已瘦身移除，跳过旧赛马回测。"
-          fi
-
-      - name: 运行 V18.0 前向追踪 & 暗盘复活对照池（对称 T+5 结算）
+      - name: 运行前向追踪池结算
         if: ${{ github.event.inputs.run_mode == 'forward_track' || github.event.schedule == '15 7 * * 1-5' || github.event.schedule == '25 6 * * 1-5' }}
         run: python forward_tracker.py
 
-      - name: 安全提交股票池、持仓保险箱、前向追踪账本与手机网页
+      - name: 安全提交股票池、持仓保险箱、前向追踪与手机网页
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -151,7 +139,7 @@ jobs:
             fi
           done
           if ! git diff --staged --quiet; then
-            git commit -m "Update V18.0 dashboard, holdings vault & forward tracker"
+            git commit -m "Update V19.0 dual-engine dashboard & vault"
             pushed=0
             for attempt in 1 2 3 4; do
               if git pull --rebase origin main && git push origin main; then
@@ -170,7 +158,7 @@ jobs:
                 pushed=1
                 break
               fi
-              git commit -m "Update V18.0 dashboard, holdings vault & forward tracker" || true
+              git commit -m "Update V19.0 dual-engine dashboard & vault" || true
               if git push origin main; then
                 pushed=1
                 break
