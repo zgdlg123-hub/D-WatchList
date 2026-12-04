@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04 08:20",
+  "generated_at": "2026-12-04 08:24",
   "core_summary": {
     "total": 2,
     "open_cnt": 2,
@@ -254,7 +254,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:20"
+      "updated_at": "2026-12-04 08:24"
     },
     {
       "id": "FWD_20261203_605066_C",
@@ -286,7 +286,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:20"
+      "updated_at": "2026-12-04 08:24"
     }
   ],
   "revival_rows": [
@@ -320,7 +320,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:20"
+      "updated_at": "2026-12-04 08:24"
     },
     {
       "id": "FWD_20261203_601678_R",
@@ -352,7 +352,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:20"
+      "updated_at": "2026-12-04 08:24"
     },
     {
       "id": "FWD_20261203_002069_R",
@@ -384,7 +384,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:20"
+      "updated_at": "2026-12-04 08:24"
     },
     {
       "id": "FWD_20261203_603977_R",
@@ -416,7 +416,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:20"
+      "updated_at": "2026-12-04 08:24"
     }
   ],
   "ledger_rows": []
