@@ -11,39 +11,6 @@
     "res_price": 6.48
   },
   {
-    "code": "002043",
-    "name": "兔 宝 宝",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破13.61点火",
-    "def_price": 11.96,
-    "res_price": 13.45
-  },
-  {
-    "code": "002958",
-    "name": "青农商行",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破3.10点火",
-    "def_price": 2.89,
-    "res_price": 3.08
-  },
-  {
-    "code": "002833",
-    "name": "弘亚数控",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破17.26点火",
-    "def_price": 15.39,
-    "res_price": 17.5
-  },
-  {
     "code": "002967",
     "name": "广电计量",
     "group": "手动自选",
