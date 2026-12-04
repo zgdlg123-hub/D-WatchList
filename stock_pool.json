@@ -6,7 +6,7 @@
     "source": "manual",
     "added_date": "2026-12-03",
     "hold_cost": 17.69,
-    "hold_peak": 17.69,
+    "hold_peak": 18.15,
     "hold_dd_pct": 3.5,
     "hold_half_sell_px": null,
     "hold_date": "2026-12-03"
@@ -16,7 +16,8 @@
     "name": "金银河",
     "group": "截图导入",
     "source": "manual",
-    "added_date": "2026-12-04"
+    "added_date": "2026-12-04",
+    "real_industry": "电池"
   },
   {
     "code": "000059",
@@ -44,7 +45,8 @@
     "name": "值得买",
     "group": "截图导入",
     "source": "manual",
-    "added_date": "2026-12-04"
+    "added_date": "2026-12-04",
+    "real_industry": "数字媒体"
   },
   {
     "code": "001390",
@@ -62,7 +64,8 @@
     "signal_score": 61,
     "signal_stop": 13.88,
     "signal_word": "低灯启",
-    "signal_reason": "主图+资金"
+    "signal_reason": "主图+资金",
+    "real_industry": "纺织制造"
   },
   {
     "code": "600800",
@@ -91,7 +94,8 @@
     "hit_times": 1,
     "v98_tag": "🚀二梯队龙头[逆势龙]｜3图·6灯",
     "def_price": 20.53,
-    "res_price": 22.66
+    "res_price": 22.66,
+    "real_industry": "光学光电子"
   },
   {
     "code": "600301",
@@ -102,7 +106,8 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 47.05
+    "res_price": 47.05,
+    "real_industry": "小金属"
   },
   {
     "code": "600300",
@@ -113,7 +118,8 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破3.29点火",
     "def_price": 2.88,
-    "res_price": 3.26
+    "res_price": 3.26,
+    "real_industry": "饮料乳品"
   },
   {
     "code": "002345",
@@ -122,7 +128,7 @@
     "source": "manual",
     "added_date": "2026-12-03",
     "hold_cost": 8.052,
-    "hold_peak": 8.052,
+    "hold_peak": 8.19,
     "hold_dd_pct": 3.5,
     "hold_half_sell_px": null,
     "hold_date": "2026-12-03"
@@ -143,7 +149,11 @@
     "signal_score": 61,
     "signal_stop": 6.35,
     "signal_word": "底→启",
-    "signal_reason": "主图+资金+雷达"
+    "signal_reason": "主图+资金+雷达",
+    "signal_rank_score": 73,
+    "signal_lw_mp": "41.19",
+    "signal_lw_ap": "3.65",
+    "signal_lw_ts": "2026-12-04 09:35:06"
   },
   {
     "code": "000997",
@@ -163,9 +173,13 @@
     "signal_word": "底→启",
     "signal_reason": "资金+雷达",
     "hold_cost": 17.236,
-    "hold_peak": 17.24,
+    "hold_peak": 18.67,
     "hold_dd_pct": 3.5,
-    "hold_date": "2026-12-03"
+    "hold_date": "2026-12-03",
+    "signal_rank_score": 83,
+    "signal_lw_mp": "1620.96",
+    "signal_lw_ap": "2168.04",
+    "signal_lw_ts": "2026-12-04 10:05:08"
   },
   {
     "code": "601678",
@@ -188,7 +202,8 @@
     "hit_times": 1,
     "v98_tag": "🚀二梯队龙头[逆势龙]｜2图·6灯",
     "def_price": 3.55,
-    "res_price": 3.92
+    "res_price": 3.92,
+    "real_industry": "渔业"
   },
   {
     "code": "601058",
