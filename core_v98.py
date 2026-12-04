@@ -1420,6 +1420,38 @@ def calc_bad_tags(s, i):
     return red_tags, yellow_tags
 
 
+def calc_bad_reasons(s, i):
+    """提取 V17.3 红牌【雷/落/破】的具体大白话触发原因，彻底告别看不懂“雷点是什么”"""
+    reasons = []
+    if bool(s["r_lei"][i]) or bool(s["mine_all"][i]):
+        lei_parts = []
+        if bool(s["stag3"][i]):
+            lei_parts.append("3日爆量换手滞涨")
+        if bool(s["ho_brk"][i]):
+            lei_parts.append("高开冲高砸阴破分时均价")
+        if bool(s["fake_bo"][i]):
+            lei_parts.append("冲高假突破压力后回落破均价")
+        if bool(s["mine_core"][i]):
+            op_p = _sf(s["open_pct"][i], 0.0)
+            ushd = _sf(s["upper_shd"][i], 0.0)
+            vr5_v = _sf(s["vr5"][i], 1.0)
+            if op_p >= 3.5 and (not bool(s["vwap_hold"][i])):
+                lei_parts.append(f"高开+{op_p:.1f}%冲高回落压均价下")
+            elif ushd >= 0.42 and (not bool(s["vwap_hold"][i])):
+                lei_parts.append(f"放量({vr5_v:.1f}x)长上影回落压均价下")
+            else:
+                lei_parts.append(f"盘中放巨量({vr5_v:.1f}x)滞涨或跳水派发")
+        if not lei_parts:
+            lei_parts.append("盘面放量滞涨/高位派发预警")
+        reasons.append(f"【雷】{' + '.join(lei_parts)}")
+    if bool(s["m_luo"][i]) or bool(s["zj_luo"][i]) or bool(s["r_luo"][i]):
+        win_v = _sf(s["winner"][i], 0.0)
+        reasons.append(f"【落】高位获利盘({win_v:.0f}%)放量派发/顶背离")
+    if bool(s["m_po"][i]) or bool(s["zj_po"][i]) or bool(s["r_po"][i]):
+        reasons.append("【破】放量收阴有效跌破生命线/资金破零轴")
+    return reasons
+
+
 def calc_v156_pick_score(s, i, pool_key, hit_cnt=2, is_loss=False, is_low_val=False):
     """
     V17.1 每日最高分排序器（0~100分，按2年1596股实测胜率重排权重）：
@@ -1943,6 +1975,7 @@ def analyze_stock_v98(
     zones = calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_dragon=cls["is_quasi_dragon"], hit_word=cls.get("hit_word", ""))
     why_pick, core_risk = _build_why_and_risk(s, i, pool, zones, is_loss, cls["is_quasi_dragon"], tom_res_name, hit_word=cls.get("hit_word", ""))
     bad_red_tags, bad_yellow_tags = calc_bad_tags(s, i)
+    bad_red_reasons = calc_bad_reasons(s, i)
     def_code = (
         1 if s["brk"][i] else 2 if s["nuke"][i] else 3 if s["bad_bomb"][i] else 4 if s["ho_brk"][i] else
         5 if s["fake_bo"][i] else 6 if s["mine_core"][i] else 7 if s["stag3"][i] else 8 if s["bleed"][i] else
@@ -2136,7 +2169,7 @@ def analyze_stock_v98(
         "hit_cnt": cls["hit_cnt"], "hit_word": cls["hit_word"],
         "hit_charts": "+".join(cls["hit_charts"]) if cls["hit_charts"] else "未达门槛",
         "lamp_exempt": False, "has_fatal_risk": cls["has_fatal_risk"],
-        "bad_red_tags": bad_red_tags, "bad_yellow_tags": bad_yellow_tags,
+        "bad_red_tags": bad_red_tags, "bad_yellow_tags": bad_yellow_tags, "bad_red_reasons": bad_red_reasons,
         "blocked_reason": cls["blocked_reason"],
         "focus_score": cls["focus_score"], "v156_score": clean_num(cls.get("v156_score", 0.0), 1),
         "min_tech_score": cls["min_tech_score"], "min_total_score": cls["min_total_score"],
