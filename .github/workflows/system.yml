@@ -1,4 +1,4 @@
-name: V17.2 极简执行系统 · 5毒瘤双核 · 暗盘复活前向追踪
+name: V18.0 极简执行系统 · 唯一真源 · 6灯1:1对齐 · 对称T+5
 
 on:
   schedule:
@@ -21,12 +21,12 @@ on:
           - forward_track
           - backtest_v13
       use_keyword:
-        description: '🏆 V17.1 主战双核（👑3~4灯启 + 🔥3~5灯底→启 + 暗盘观察）'
+        description: '🏆 V18.0 主战双核（👑3~4灯启 + 🔥3~5灯底→启 + 暗盘观察）'
         required: false
         default: true
         type: boolean
       v17_pure_scan:
-        description: '⚡ 纯净模式（勾选=只扫V17双核提速；不勾=保留吸/突/首板供暗盘复活盲测）'
+        description: '⚡ 纯净模式（勾选=只扫V18双核提速；不勾=保留吸/突/首板供暗盘复活盲测）'
         required: false
         default: false
         type: boolean
@@ -107,7 +107,7 @@ jobs:
             python "$OCR_SCRIPT"
           fi
 
-      - name: 运行 V17.1 极简执行驾驶舱（5毒瘤硬锁 · 持仓保险箱 · 买卖执行牌）
+      - name: 运行 V18.0 极简执行驾驶舱（瘦身后端 + 独立前端模板）
         if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
         env:
           RUN_MODE: ${{ github.event.inputs.run_mode || 'watch_only' }}
@@ -122,13 +122,22 @@ jobs:
           CLEAR_OLD_AUTO: ${{ github.event.inputs.clear_old_auto || 'false' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python watch_dashboard.py
+        run: |
+          if [ ! -f dashboard_template.html ]; then
+            echo "⚠️ 根目录缺少 dashboard_template.html，将仅更新数据并保留原页面"
+          fi
+          python watch_dashboard.py
 
-      - name: 运行全矩阵赛马回测（仅 backtest_v13 模式）
+      - name: 运行旧赛马回测（仅 backtest_v13 模式，已瘦身删除时自动跳过）
         if: ${{ github.event.inputs.run_mode == 'backtest_v13' }}
-        run: python backtest_v11.py
+        run: |
+          if [ -f backtest_v11.py ]; then
+            python backtest_v11.py
+          else
+            echo "ℹ️ backtest_v11.py 已瘦身移除，跳过旧赛马回测。"
+          fi
 
-      - name: 运行 V17.1 前向追踪 & 暗盘复活对照池结算
+      - name: 运行 V18.0 前向追踪 & 暗盘复活对照池（对称 T+5 结算）
         if: ${{ github.event.inputs.run_mode == 'forward_track' || github.event.schedule == '15 7 * * 1-5' || github.event.schedule == '25 6 * * 1-5' }}
         run: python forward_tracker.py
 
@@ -142,7 +151,7 @@ jobs:
             fi
           done
           if ! git diff --staged --quiet; then
-            git commit -m "Update V17.2 dashboard, holdings vault & forward tracker"
+            git commit -m "Update V18.0 dashboard, holdings vault & forward tracker"
             pushed=0
             for attempt in 1 2 3 4; do
               if git pull --rebase origin main && git push origin main; then
@@ -161,7 +170,7 @@ jobs:
                 pushed=1
                 break
               fi
-              git commit -m "Update V17.2 dashboard, holdings vault & forward tracker" || true
+              git commit -m "Update V18.0 dashboard, holdings vault & forward tracker" || true
               if git push origin main; then
                 pushed=1
                 break
