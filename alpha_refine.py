@@ -521,7 +521,7 @@ def simulate_event_driven_mtm(core_trades_map, slot_quotas, all_dates, start_dat
 
 def build_copy_text_final(rep):
     lines = [
-        "【🏆 Alpha Factory V2.0 收官验真 · 因策施策 + 真实每日盯市仿真成绩单（发给20人投研委员会）】",
+        f"【🏆 V2.0-R3 收官真盯市版 · 测试时间 {rep['generated_at']} · 发给20人投研委员会】",
         f"生成时间：{rep['generated_at']} | 样本：{rep['stock_count']}只全主板(全核强制≥4元/≥3000万) | 区间：{rep['date_range']} | 盲测分界：{rep['split_date']}",
         "",
         "=== 一、4大核心「因策施策」专属变体单体统计（6年全周期 + 训/盲分体） ===",
@@ -598,6 +598,9 @@ def render_html_final(rep):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>🏆 Alpha Factory V2.0 收官验真 · 6年因策施策+真实每日盯市</title>
   <style>
     * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }}
@@ -626,11 +629,14 @@ def render_html_final(rep):
 <body>
   <div class="wrap">
     <div class="top-hd">
-      <h1>🏆 Alpha Factory V2.0 收官验真 · 6年因策施策 + 真实每日盯市仿真（20人委员会）</h1>
+      <h1>🏆 Alpha Factory V2.0-R3 收官真盯市版（20人委员会）</h1>
       <a class="btn-sub" href="./alpha_factory.html">← 看6年第1批总榜</a>
     </div>
+    <div style="margin:6px 0 10px 0;padding:8px 12px;border-radius:10px;background:rgba(250,204,21,0.14);border:1.5px solid #facc15;color:#fef08a;font-size:13.5px;font-weight:800;">
+      🕒 本次测试生成时间：{esc(rep["generated_at"])}（北京时间） ｜ 版本：V2.0-R3 因策施策+真实每日盯市
+    </div>
     <div class="action-bar">
-      <button type="button" class="btn-copy" id="btnCopyAi" onclick="copyAiReport()">📋 一键复制6年收官真盯市成绩单发给20人委员会</button>
+      <button type="button" class="btn-copy" id="btnCopyAi" onclick="copyAiReport()">📋 复制成绩单（{esc(rep["generated_at"])} · V2.0-R3）</button>
       <button type="button" class="btn-sub" onclick="toggleRawText()">👁️ 展开纯文本(备用手选)</button>
     </div>
     <div id="copyToast" class="copy-toast">✅ 已复制6年收官真实每日盯市成绩单！直接粘贴发给20人委员会拍板。</div>
@@ -677,7 +683,7 @@ def render_html_final(rep):
     function copyAiReport() {{
       var box = document.getElementById("aiCopyBox"), btn = document.getElementById("btnCopyAi"), text = box ? box.value : "";
       if (!text) return;
-      var okFn = function() {{ if (btn) {{ btn.textContent = "✅ 已复制！去聊天框粘贴"; setTimeout(function(){{ btn.textContent = "📋 一键复制6年收官真盯市成绩单发给20人委员会"; }}, 3500); }} showCopyToast("✅ 已复制6年收官成绩单！切回聊天框粘贴发给我即可。"); }};
+      var okFn = function() {{ if (btn) {{ btn.textContent = "✅ 已复制！去聊天框粘贴"; setTimeout(function(){{ btn.textContent = "📋 复制成绩单（{esc(rep["generated_at"])} · V2.0-R3）"; }}, 3500); }} showCopyToast("✅ 已复制6年收官成绩单！切回聊天框粘贴发给我即可。"); }};
       var failFn = function() {{ var rw = document.getElementById("rawWrap"); if (rw) rw.classList.add("show"); selectAllRaw(); showCopyToast("⚠️ 已展开下方纯文本框并全选，请手动点复制。"); }};
       if (navigator.clipboard && window.isSecureContext) {{ navigator.clipboard.writeText(text).then(okFn).catch(function(){{ if (fallbackCopy(text)) okFn(); else failFn(); }}); }}
       else {{ if (fallbackCopy(text)) okFn(); else failFn(); }}
