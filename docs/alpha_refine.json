@@ -1,1259 +1,1202 @@
 {
-  "generated_at": "2026-12-04 19:30:49",
+  "generated_at": "2026-12-04 20:31:46",
   "stock_count": 2951,
   "date_range": "2020-11-13 ~ 2026-12-04 (1470交易日)",
   "split_date": "2024-07-04",
-  "f07_plateau": {
-    "points": [
-      {
-        "pkey": "S_M20",
-        "label": "收紧-20%(更严)",
-        "all_cnt": 15,
-        "oos_cnt": 11,
-        "is_avg": 3.49,
-        "oos_win": 72.7,
-        "oos_avg": 2.34
-      },
-      {
-        "pkey": "S_M10",
-        "label": "收紧-10%",
-        "all_cnt": 27,
-        "oos_cnt": 15,
-        "is_avg": 2.83,
-        "oos_win": 66.7,
-        "oos_avg": 1.57
-      },
-      {
-        "pkey": "S_000",
-        "label": "基准(RSI≤24/BIAS≤-10.5)",
-        "all_cnt": 52,
-        "oos_cnt": 25,
-        "is_avg": 3.12,
-        "oos_win": 68.0,
-        "oos_avg": 1.71
-      },
-      {
-        "pkey": "S_P10",
-        "label": "放宽+10%",
-        "all_cnt": 92,
-        "oos_cnt": 39,
-        "is_avg": 1.18,
-        "oos_win": 51.3,
-        "oos_avg": 0.43
-      },
-      {
-        "pkey": "S_P20",
-        "label": "放宽+20%(扩样本)",
-        "all_cnt": 154,
-        "oos_cnt": 59,
-        "is_avg": 1.19,
-        "oos_win": 50.8,
-        "oos_avg": 0.52
-      }
-    ],
-    "pos_cnt": 4,
-    "is_plateau": true
-  },
-  "gate_shootout": [
+  "variant_rows": [
     {
-      "strat": "F12_BIG_INST",
-      "name": "F12·中大盘机构趋势",
-      "rows": [
-        {
-          "gk": "B0_MA20",
-          "label": "仅20日线(无牛熊线刹车)",
-          "all_cnt": 805,
-          "oos_cnt": 355,
-          "is_avg": -0.39,
-          "oos_win": 38.0,
-          "oos_avg": 1.24,
-          "pos_all": 5,
-          "pos_oos": 3
-        },
-        {
-          "gk": "B1_MA60",
-          "label": "MA60季线牛熊刹车(SH≥MA60&20线不急跌)",
-          "all_cnt": 677,
-          "oos_cnt": 323,
-          "is_avg": -0.07,
-          "oos_win": 39.6,
-          "oos_avg": 1.36,
-          "pos_all": 5,
-          "pos_oos": 2
-        },
-        {
-          "gk": "B2_MA120",
-          "label": "MA120半年线牛熊刹车(SH≥MA120)",
-          "all_cnt": 688,
-          "oos_cnt": 332,
-          "is_avg": -0.65,
-          "oos_win": 38.6,
-          "oos_avg": 1.2,
-          "pos_all": 3,
-          "pos_oos": 2
-        },
-        {
-          "gk": "B3_MA250",
-          "label": "MA250年线牛熊总闸(SH≥MA250)",
-          "all_cnt": 638,
-          "oos_cnt": 339,
-          "is_avg": -0.42,
-          "oos_win": 38.3,
-          "oos_avg": 1.12,
-          "pos_all": 4,
-          "pos_oos": 2
-        },
-        {
-          "gk": "B4_M60_M250",
-          "label": "双保险牛熊闸(SH≥MA60且≥MA250)",
-          "all_cnt": 575,
-          "oos_cnt": 319,
-          "is_avg": -0.05,
-          "oos_win": 39.5,
-          "oos_avg": 1.42,
-          "pos_all": 5,
-          "pos_oos": 3
-        }
-      ]
+      "key": "F05_B0",
+      "label": "F05·锁筹首板(极纯筹码L4 + 20线G1 + M2绿吸 + X1卖7)",
+      "all_cnt": 192,
+      "oos_cnt": 106,
+      "is_avg": 0.77,
+      "oos_win": 67.0,
+      "oos_avg": 1.44,
+      "oos_pl": 1.05,
+      "oos_cl": 6,
+      "pos_all": 11,
+      "pos_oos": 5
     },
     {
-      "strat": "F01_BOTTOM_VCP",
-      "name": "F01·底部VCP起爆",
-      "rows": [
-        {
-          "gk": "B0_MA20",
-          "label": "仅20日线(无牛熊线刹车)",
-          "all_cnt": 243,
-          "oos_cnt": 99,
-          "is_avg": 0.47,
-          "oos_win": 52.5,
-          "oos_avg": 2.1,
-          "pos_all": 6,
-          "pos_oos": 3
-        },
-        {
-          "gk": "B1_MA60",
-          "label": "MA60季线牛熊刹车(SH≥MA60&20线不急跌)",
-          "all_cnt": 181,
-          "oos_cnt": 84,
-          "is_avg": 0.66,
-          "oos_win": 50.0,
-          "oos_avg": 2.02,
-          "pos_all": 5,
-          "pos_oos": 2
-        },
-        {
-          "gk": "B2_MA120",
-          "label": "MA120半年线牛熊刹车(SH≥MA120)",
-          "all_cnt": 194,
-          "oos_cnt": 84,
-          "is_avg": -0.08,
-          "oos_win": 51.2,
-          "oos_avg": 2.27,
-          "pos_all": 4,
-          "pos_oos": 2
-        },
-        {
-          "gk": "B3_MA250",
-          "label": "MA250年线牛熊总闸(SH≥MA250)",
-          "all_cnt": 185,
-          "oos_cnt": 88,
-          "is_avg": 0.24,
-          "oos_win": 50.0,
-          "oos_avg": 2.04,
-          "pos_all": 4,
-          "pos_oos": 2
-        },
-        {
-          "gk": "B4_M60_M250",
-          "label": "双保险牛熊闸(SH≥MA60且≥MA250)",
-          "all_cnt": 159,
-          "oos_cnt": 84,
-          "is_avg": -0.25,
-          "oos_win": 50.0,
-          "oos_avg": 2.02,
-          "pos_all": 3,
-          "pos_oos": 2
-        }
-      ]
+      "key": "F05_MA60",
+      "label": "F05·锁筹首板(极纯筹码L4 + MA60季线 + M2绿吸 + X1卖7)",
+      "all_cnt": 138,
+      "oos_cnt": 82,
+      "is_avg": 1.07,
+      "oos_win": 69.5,
+      "oos_avg": 1.31,
+      "oos_pl": 0.91,
+      "oos_cl": 5,
+      "pos_all": 8,
+      "pos_oos": 5
     },
     {
-      "strat": "F05_ZT1_LOCK",
-      "name": "F05·锁筹真龙首板",
-      "rows": [
-        {
-          "gk": "B0_MA20",
-          "label": "仅20日线(无牛熊线刹车)",
-          "all_cnt": 297,
-          "oos_cnt": 156,
-          "is_avg": 0.46,
-          "oos_win": 64.1,
-          "oos_avg": 0.99,
-          "pos_all": 11,
-          "pos_oos": 5
-        },
-        {
-          "gk": "B1_MA60",
-          "label": "MA60季线牛熊刹车(SH≥MA60&20线不急跌)",
-          "all_cnt": 217,
-          "oos_cnt": 121,
-          "is_avg": 0.36,
-          "oos_win": 66.9,
-          "oos_avg": 0.98,
-          "pos_all": 9,
-          "pos_oos": 6
-        },
-        {
-          "gk": "B2_MA120",
-          "label": "MA120半年线牛熊刹车(SH≥MA120)",
-          "all_cnt": 230,
-          "oos_cnt": 125,
-          "is_avg": 0.32,
-          "oos_win": 65.6,
-          "oos_avg": 0.67,
-          "pos_all": 10,
-          "pos_oos": 5
-        },
-        {
-          "gk": "B3_MA250",
-          "label": "MA250年线牛熊总闸(SH≥MA250)",
-          "all_cnt": 212,
-          "oos_cnt": 129,
-          "is_avg": 0.57,
-          "oos_win": 65.1,
-          "oos_avg": 0.83,
-          "pos_all": 9,
-          "pos_oos": 5
-        },
-        {
-          "gk": "B4_M60_M250",
-          "label": "双保险牛熊闸(SH≥MA60且≥MA250)",
-          "all_cnt": 184,
-          "oos_cnt": 118,
-          "is_avg": 0.63,
-          "oos_win": 67.8,
-          "oos_avg": 1.04,
-          "pos_all": 9,
-          "pos_oos": 6
-        }
-      ]
+      "key": "F05_DUAL",
+      "label": "F05·锁筹首板(极纯筹码L4 + MA60&250双线 + M2绿吸 + X1卖7)",
+      "all_cnt": 112,
+      "oos_cnt": 78,
+      "is_avg": 1.67,
+      "oos_win": 70.5,
+      "oos_avg": 1.42,
+      "oos_pl": 0.91,
+      "oos_cl": 5,
+      "pos_all": 8,
+      "pos_oos": 5
     },
     {
-      "strat": "F07_ICE_REV",
-      "name": "F07·企稳冰点狙击",
-      "rows": [
-        {
-          "gk": "B0_MA20",
-          "label": "仅20日线(无牛熊线刹车)",
-          "all_cnt": 52,
-          "oos_cnt": 25,
-          "is_avg": 3.12,
-          "oos_win": 68.0,
-          "oos_avg": 1.71,
-          "pos_all": 10,
-          "pos_oos": 5
-        },
-        {
-          "gk": "B1_MA60",
-          "label": "MA60季线牛熊刹车(SH≥MA60&20线不急跌)",
-          "all_cnt": 31,
-          "oos_cnt": 14,
-          "is_avg": 3.91,
-          "oos_win": 50.0,
-          "oos_avg": 0.4,
-          "pos_all": 7,
-          "pos_oos": 3
-        },
-        {
-          "gk": "B2_MA120",
-          "label": "MA120半年线牛熊刹车(SH≥MA120)",
-          "all_cnt": 34,
-          "oos_cnt": 17,
-          "is_avg": 3.91,
-          "oos_win": 58.8,
-          "oos_avg": 0.96,
-          "pos_all": 7,
-          "pos_oos": 3
-        },
-        {
-          "gk": "B3_MA250",
-          "label": "MA250年线牛熊总闸(SH≥MA250)",
-          "all_cnt": 39,
-          "oos_cnt": 23,
-          "is_avg": 3.62,
-          "oos_win": 69.6,
-          "oos_avg": 1.85,
-          "pos_all": 6,
-          "pos_oos": 4
-        },
-        {
-          "gk": "B4_M60_M250",
-          "label": "双保险牛熊闸(SH≥MA60且≥MA250)",
-          "all_cnt": 29,
-          "oos_cnt": 14,
-          "is_avg": 4.14,
-          "oos_win": 50.0,
-          "oos_avg": 0.4,
-          "pos_all": 5,
-          "pos_oos": 3
-        }
-      ]
+      "key": "F01_MA60",
+      "label": "F01·底部VCP(形态提纯L5 + MA60季线 + M4突破 + X3破10线)",
+      "all_cnt": 134,
+      "oos_cnt": 63,
+      "is_avg": 0.35,
+      "oos_win": 50.8,
+      "oos_avg": 2.81,
+      "oos_pl": 2.12,
+      "oos_cl": 6,
+      "pos_all": 5,
+      "pos_oos": 2
+    },
+    {
+      "key": "F01_B0",
+      "label": "F01·底部VCP(形态提纯L5 + 20线G1 + M4突破 + X3破10线)",
+      "all_cnt": 168,
+      "oos_cnt": 69,
+      "is_avg": 0.21,
+      "oos_win": 52.2,
+      "oos_avg": 2.99,
+      "oos_pl": 2.16,
+      "oos_cl": 7,
+      "pos_all": 6,
+      "pos_oos": 3
+    },
+    {
+      "key": "F01_DUAL",
+      "label": "F01·底部VCP(形态提纯L5 + MA60&250双线 + M4突破 + X3破10线)",
+      "all_cnt": 112,
+      "oos_cnt": 62,
+      "is_avg": -0.22,
+      "oos_win": 51.6,
+      "oos_avg": 2.96,
+      "oos_pl": 2.14,
+      "oos_cl": 6,
+      "pos_all": 4,
+      "pos_oos": 2
+    },
+    {
+      "key": "F12_M3_MA60",
+      "label": "F12·机构趋势(排雷L2 + 恢复M3开盘买 + MA60 + X3破10线)",
+      "all_cnt": 1263,
+      "oos_cnt": 612,
+      "is_avg": -0.09,
+      "oos_win": 48.0,
+      "oos_avg": 1.73,
+      "oos_pl": 1.77,
+      "oos_cl": 17,
+      "pos_all": 6,
+      "pos_oos": 3
+    },
+    {
+      "key": "F12_M3S_M60",
+      "label": "F12·机构趋势(排雷L2 + M3拒高开[-2.5~+1%] + MA60 + X3)",
+      "all_cnt": 1170,
+      "oos_cnt": 564,
+      "is_avg": -0.03,
+      "oos_win": 48.8,
+      "oos_avg": 1.65,
+      "oos_pl": 1.7,
+      "oos_cl": 18,
+      "pos_all": 6,
+      "pos_oos": 3
+    },
+    {
+      "key": "F12_M3_DUAL",
+      "label": "F12·机构趋势(排雷L2 + M3开盘买 + MA60&250双线 + X3)",
+      "all_cnt": 1042,
+      "oos_cnt": 606,
+      "is_avg": 0.01,
+      "oos_win": 48.2,
+      "oos_avg": 1.77,
+      "oos_pl": 1.78,
+      "oos_cl": 17,
+      "pos_all": 6,
+      "pos_oos": 3
+    },
+    {
+      "key": "F12_M4_MA60",
+      "label": "F12·机构趋势(排雷L2 + M4突破对照组 + MA60 + X3)",
+      "all_cnt": 642,
+      "oos_cnt": 315,
+      "is_avg": 0.21,
+      "oos_win": 41.0,
+      "oos_avg": 1.85,
+      "oos_pl": 2.34,
+      "oos_cl": 9,
+      "pos_all": 8,
+      "pos_oos": 5
+    },
+    {
+      "key": "F07_BASE_T3",
+      "label": "F07·冰点狙击(基准≥4元/3000万 + 20线G1 + M4突破 + X5_T3)",
+      "all_cnt": 42,
+      "oos_cnt": 20,
+      "is_avg": 3.04,
+      "oos_win": 65.0,
+      "oos_avg": 1.68,
+      "oos_pl": 1.15,
+      "oos_cl": 3,
+      "pos_all": 9,
+      "pos_oos": 4
+    },
+    {
+      "key": "F07_YANG_T3",
+      "label": "F07·冰点狙击(收阳承接≥4元 + 20线G1 + M4突破 + X5_T3)",
+      "all_cnt": 19,
+      "oos_cnt": 10,
+      "is_avg": 5.21,
+      "oos_win": 80.0,
+      "oos_avg": 3.46,
+      "oos_pl": 1.28,
+      "oos_cl": 1,
+      "pos_all": 8,
+      "pos_oos": 4
+    },
+    {
+      "key": "F07_BASE_S7",
+      "label": "F07·冰点狙击(基准≥4元/3000万 + 20线G1 + M4突破 + X1卖7)",
+      "all_cnt": 42,
+      "oos_cnt": 20,
+      "is_avg": 3.11,
+      "oos_win": 70.0,
+      "oos_avg": 1.59,
+      "oos_pl": 0.91,
+      "oos_cl": 3,
+      "pos_all": 8,
+      "pos_oos": 4
+    },
+    {
+      "key": "F07_R10_Y",
+      "label": "F07·冰点狙击(放宽+10%扩样本收阳 + 20线G1 + M4 + X5_T3)",
+      "all_cnt": 44,
+      "oos_cnt": 20,
+      "is_avg": 1.83,
+      "oos_win": 50.0,
+      "oos_avg": 0.84,
+      "oos_pl": 1.49,
+      "oos_cl": 3,
+      "pos_all": 7,
+      "pos_oos": 3
     }
   ],
-  "ablation_blocks": [
+  "standalone_curves": [
     {
-      "strat": "F12_BIG_INST",
-      "name": "F12·中大盘机构趋势",
-      "rows": [
-        {
-          "lk": "L0_RAW",
-          "label": "L0 裸形态(无筹码/无排雷·基线对照)",
-          "all_cnt": 717,
-          "oos_cnt": 331,
-          "is_avg": 0.58,
-          "oos_win": 41.1,
-          "oos_avg": 1.6,
-          "oos_pl": 2.19,
-          "oos_cl": 11,
-          "pos_all": 6,
-          "pos_oos": 3
-        },
-        {
-          "lk": "L1_CHIP_BASE",
-          "label": "L1 +基础筹码真空(获利70~96.5%+压顶<35%)",
-          "all_cnt": 677,
-          "oos_cnt": 323,
-          "is_avg": -0.07,
-          "oos_win": 39.6,
-          "oos_avg": 1.36,
-          "oos_pl": 2.21,
-          "oos_cl": 10,
-          "pos_all": 5,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L2_NO_MINE",
-          "label": "L2 +排雷盾(≥4元+≥3000万+20日0跌停+10日0避雷针)",
-          "all_cnt": 640,
-          "oos_cnt": 314,
-          "is_avg": 0.1,
-          "oos_win": 40.4,
-          "oos_avg": 1.81,
-          "oos_pl": 2.37,
-          "oos_cl": 10,
-          "pos_all": 7,
-          "pos_oos": 5
-        },
-        {
-          "lk": "L3_ANTI_CHASE",
-          "label": "L3 +防追高垫(个股站MA60+BIAS5≤5.5%+前3日不过热+拒高开窗)",
-          "all_cnt": 602,
-          "oos_cnt": 299,
-          "is_avg": -0.3,
-          "oos_win": 39.8,
-          "oos_avg": 1.4,
-          "oos_pl": 2.26,
-          "oos_cl": 12,
-          "pos_all": 4,
-          "pos_oos": 3
-        },
-        {
-          "lk": "L4_CHIP_ULTRA",
-          "label": "L4 +极纯筹码(获利75~96.5%+压顶<15%+吸筹UDV≥1.20)",
-          "all_cnt": 591,
-          "oos_cnt": 288,
-          "is_avg": -0.46,
-          "oos_win": 41.0,
-          "oos_avg": 1.41,
-          "oos_pl": 2.14,
-          "oos_cl": 12,
-          "pos_all": 5,
-          "pos_oos": 3
-        },
-        {
-          "lk": "L5_FORM_PURE",
-          "label": "L5 +形态提纯(F05:0炸板+量比1.3~3.5x | F12:缩量≤0.88x)",
-          "all_cnt": 487,
-          "oos_cnt": 236,
-          "is_avg": -0.39,
-          "oos_win": 39.4,
-          "oos_avg": 0.51,
-          "oos_pl": 1.8,
-          "oos_cl": 7,
-          "pos_all": 4,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L6_SAFE_GOLD",
-          "label": "L6 黄金安全组合(排雷L2 + 防追高L3 + 极纯筹码L4)",
-          "all_cnt": 479,
-          "oos_cnt": 245,
-          "is_avg": -0.83,
-          "oos_win": 41.6,
-          "oos_avg": 0.57,
-          "oos_pl": 1.69,
-          "oos_cl": 11,
-          "pos_all": 6,
-          "pos_oos": 4
-        },
-        {
-          "lk": "L7_SAFE_MAX",
-          "label": "L7 极限满防组合(L2 + L3 + L4 + L5 + 周线多头共振)",
-          "all_cnt": 245,
-          "oos_cnt": 128,
-          "is_avg": -0.38,
-          "oos_win": 45.3,
-          "oos_avg": 0.3,
-          "oos_pl": 1.35,
-          "oos_cl": 9,
-          "pos_all": 5,
-          "pos_oos": 3
-        }
-      ]
-    },
-    {
-      "strat": "F01_BOTTOM_VCP",
-      "name": "F01·底部VCP起爆",
-      "rows": [
-        {
-          "lk": "L0_RAW",
-          "label": "L0 裸形态(无筹码/无排雷·基线对照)",
-          "all_cnt": 359,
-          "oos_cnt": 161,
-          "is_avg": -0.21,
-          "oos_win": 38.5,
-          "oos_avg": -0.26,
-          "oos_pl": 1.46,
-          "oos_cl": 9,
-          "pos_all": 4,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L1_CHIP_BASE",
-          "label": "L1 +基础筹码真空(获利70~96.5%+压顶<35%)",
-          "all_cnt": 181,
-          "oos_cnt": 84,
-          "is_avg": 0.66,
-          "oos_win": 50.0,
-          "oos_avg": 2.02,
-          "oos_pl": 1.83,
-          "oos_cl": 8,
-          "pos_all": 5,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L2_NO_MINE",
-          "label": "L2 +排雷盾(≥4元+≥3000万+20日0跌停+10日0避雷针)",
-          "all_cnt": 165,
-          "oos_cnt": 80,
-          "is_avg": -0.23,
-          "oos_win": 51.2,
-          "oos_avg": 2.26,
-          "oos_pl": 1.86,
-          "oos_cl": 6,
-          "pos_all": 6,
-          "pos_oos": 3
-        },
-        {
-          "lk": "L3_ANTI_CHASE",
-          "label": "L3 +防追高垫(个股站MA60+BIAS5≤5.5%+前3日不过热+拒高开窗)",
-          "all_cnt": 160,
-          "oos_cnt": 75,
-          "is_avg": 0.66,
-          "oos_win": 46.7,
-          "oos_avg": 0.89,
-          "oos_pl": 1.54,
-          "oos_cl": 8,
-          "pos_all": 3,
-          "pos_oos": 1
-        },
-        {
-          "lk": "L4_CHIP_ULTRA",
-          "label": "L4 +极纯筹码(获利75~96.5%+压顶<15%+吸筹UDV≥1.20)",
-          "all_cnt": 119,
-          "oos_cnt": 49,
-          "is_avg": -1.24,
-          "oos_win": 51.0,
-          "oos_avg": 0.97,
-          "oos_pl": 1.35,
-          "oos_cl": 5,
-          "pos_all": 4,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L5_FORM_PURE",
-          "label": "L5 +形态提纯(F05:0炸板+量比1.3~3.5x | F12:缩量≤0.88x)",
-          "all_cnt": 149,
-          "oos_cnt": 65,
-          "is_avg": 1.14,
-          "oos_win": 50.8,
-          "oos_avg": 2.7,
-          "oos_pl": 2.09,
-          "oos_cl": 6,
-          "pos_all": 6,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L6_SAFE_GOLD",
-          "label": "L6 黄金安全组合(排雷L2 + 防追高L3 + 极纯筹码L4)",
-          "all_cnt": 93,
-          "oos_cnt": 42,
-          "is_avg": -1.72,
-          "oos_win": 50.0,
-          "oos_avg": 0.74,
-          "oos_pl": 1.32,
-          "oos_cl": 8,
-          "pos_all": 3,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L7_SAFE_MAX",
-          "label": "L7 极限满防组合(L2 + L3 + L4 + L5 + 周线多头共振)",
-          "all_cnt": 6,
-          "oos_cnt": 2,
-          "is_avg": 2.56,
-          "oos_win": 50.0,
-          "oos_avg": -2.96,
-          "oos_pl": 0.04,
-          "oos_cl": 1,
-          "pos_all": 3,
-          "pos_oos": 1
-        }
-      ]
-    },
-    {
-      "strat": "F05_ZT1_LOCK",
-      "name": "F05·锁筹真龙首板",
-      "rows": [
-        {
-          "lk": "L0_RAW",
-          "label": "L0 裸形态(无筹码/无排雷·基线对照)",
-          "all_cnt": 381,
-          "oos_cnt": 193,
-          "is_avg": 0.01,
-          "oos_win": 56.5,
-          "oos_avg": 0.25,
-          "oos_pl": 0.87,
-          "oos_cl": 6,
-          "pos_all": 5,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L1_CHIP_BASE",
-          "label": "L1 +基础筹码真空(获利70~96.5%+压顶<35%)",
-          "all_cnt": 217,
-          "oos_cnt": 121,
-          "is_avg": 0.36,
-          "oos_win": 66.9,
-          "oos_avg": 0.98,
-          "oos_pl": 0.85,
-          "oos_cl": 4,
-          "pos_all": 9,
-          "pos_oos": 6
-        },
-        {
-          "lk": "L2_NO_MINE",
-          "label": "L2 +排雷盾(≥4元+≥3000万+20日0跌停+10日0避雷针)",
-          "all_cnt": 201,
-          "oos_cnt": 112,
-          "is_avg": 0.45,
-          "oos_win": 65.2,
-          "oos_avg": 0.82,
-          "oos_pl": 0.83,
-          "oos_cl": 5,
-          "pos_all": 9,
-          "pos_oos": 6
-        },
-        {
-          "lk": "L3_ANTI_CHASE",
-          "label": "L3 +防追高垫(个股站MA60+BIAS5≤5.5%+前3日不过热+拒高开窗)",
-          "all_cnt": 170,
-          "oos_cnt": 97,
-          "is_avg": -0.3,
-          "oos_win": 66.0,
-          "oos_avg": 0.85,
-          "oos_pl": 0.83,
-          "oos_cl": 5,
-          "pos_all": 8,
-          "pos_oos": 5
-        },
-        {
-          "lk": "L4_CHIP_ULTRA",
-          "label": "L4 +极纯筹码(获利75~96.5%+压顶<15%+吸筹UDV≥1.20)",
-          "all_cnt": 145,
-          "oos_cnt": 85,
-          "is_avg": 0.68,
-          "oos_win": 70.6,
-          "oos_avg": 1.42,
-          "oos_pl": 0.94,
-          "oos_cl": 5,
-          "pos_all": 9,
-          "pos_oos": 6
-        },
-        {
-          "lk": "L5_FORM_PURE",
-          "label": "L5 +形态提纯(F05:0炸板+量比1.3~3.5x | F12:缩量≤0.88x)",
-          "all_cnt": 143,
-          "oos_cnt": 82,
-          "is_avg": -0.91,
-          "oos_win": 67.1,
-          "oos_avg": 0.73,
-          "oos_pl": 0.76,
-          "oos_cl": 4,
-          "pos_all": 6,
-          "pos_oos": 4
-        },
-        {
-          "lk": "L6_SAFE_GOLD",
-          "label": "L6 黄金安全组合(排雷L2 + 防追高L3 + 极纯筹码L4)",
-          "all_cnt": 101,
-          "oos_cnt": 62,
-          "is_avg": 0.31,
-          "oos_win": 71.0,
-          "oos_avg": 1.31,
-          "oos_pl": 0.85,
-          "oos_cl": 4,
-          "pos_all": 9,
-          "pos_oos": 5
-        },
-        {
-          "lk": "L7_SAFE_MAX",
-          "label": "L7 极限满防组合(L2 + L3 + L4 + L5 + 周线多头共振)",
-          "all_cnt": 19,
-          "oos_cnt": 13,
-          "is_avg": 2.95,
-          "oos_win": 84.6,
-          "oos_avg": 1.8,
-          "oos_pl": 0.63,
-          "oos_cl": 1,
-          "pos_all": 7,
-          "pos_oos": 3
-        }
-      ]
-    },
-    {
-      "strat": "F07_ICE_REV",
-      "name": "F07·企稳冰点狙击",
-      "rows": [
-        {
-          "lk": "L0_RAW",
-          "label": "L0 裸形态(无筹码/无排雷·基线对照)",
-          "all_cnt": 52,
-          "oos_cnt": 25,
-          "is_avg": 3.12,
-          "oos_win": 68.0,
-          "oos_avg": 1.71,
-          "oos_pl": 1.05,
-          "oos_cl": 4,
-          "pos_all": 10,
-          "pos_oos": 5
-        },
-        {
-          "lk": "L1_CHIP_BASE",
-          "label": "L1 +基础筹码真空(获利70~96.5%+压顶<35%)",
-          "all_cnt": 52,
-          "oos_cnt": 25,
-          "is_avg": 3.12,
-          "oos_win": 68.0,
-          "oos_avg": 1.71,
-          "oos_pl": 1.05,
-          "oos_cl": 4,
-          "pos_all": 10,
-          "pos_oos": 5
-        },
-        {
-          "lk": "L2_NO_MINE",
-          "label": "L2 +排雷盾(≥4元+≥3000万+20日0跌停+10日0避雷针)",
-          "all_cnt": 16,
-          "oos_cnt": 2,
-          "is_avg": 2.73,
-          "oos_win": 0.0,
-          "oos_avg": -4.2,
-          "oos_pl": 0.0,
-          "oos_cl": 2,
-          "pos_all": 4,
-          "pos_oos": 0
-        },
-        {
-          "lk": "L3_ANTI_CHASE",
-          "label": "L3 +防追高垫(个股站MA60+BIAS5≤5.5%+前3日不过热+拒高开窗)",
-          "all_cnt": 22,
-          "oos_cnt": 12,
-          "is_avg": 5.12,
-          "oos_win": 75.0,
-          "oos_avg": 2.33,
-          "oos_pl": 1.01,
-          "oos_cl": 2,
-          "pos_all": 7,
-          "pos_oos": 3
-        },
-        {
-          "lk": "L4_CHIP_ULTRA",
-          "label": "L4 +极纯筹码(获利75~96.5%+压顶<15%+吸筹UDV≥1.20)",
-          "all_cnt": 26,
-          "oos_cnt": 13,
-          "is_avg": 3.87,
-          "oos_win": 76.9,
-          "oos_avg": 2.56,
-          "oos_pl": 1.09,
-          "oos_cl": 2,
-          "pos_all": 8,
-          "pos_oos": 4
-        },
-        {
-          "lk": "L5_FORM_PURE",
-          "label": "L5 +形态提纯(F05:0炸板+量比1.3~3.5x | F12:缩量≤0.88x)",
-          "all_cnt": 29,
-          "oos_cnt": 17,
-          "is_avg": 3.12,
-          "oos_win": 70.6,
-          "oos_avg": 2.13,
-          "oos_pl": 1.14,
-          "oos_cl": 2,
-          "pos_all": 5,
-          "pos_oos": 2
-        },
-        {
-          "lk": "L6_SAFE_GOLD",
-          "label": "L6 黄金安全组合(排雷L2 + 防追高L3 + 极纯筹码L4)",
-          "all_cnt": 4,
-          "oos_cnt": 1,
-          "is_avg": 5.21,
-          "oos_win": 0.0,
-          "oos_avg": -4.2,
-          "oos_pl": 0.0,
-          "oos_cl": 1,
-          "pos_all": 2,
-          "pos_oos": 0
-        },
-        {
-          "lk": "L7_SAFE_MAX",
-          "label": "L7 极限满防组合(L2 + L3 + L4 + L5 + 周线多头共振)",
-          "all_cnt": 2,
-          "oos_cnt": 0,
-          "is_avg": 3.63,
-          "oos_win": 0.0,
-          "oos_avg": 0.0,
-          "oos_pl": 0.0,
-          "oos_cl": 0,
-          "pos_all": 1,
-          "pos_oos": 0
-        }
-      ]
-    }
-  ],
-  "portfolio_scenarios": [
-    {
-      "name": "① L1基线 + MA60季线 · 物理5槽(F01:2+F12:2+F05:1)+连亏半仓",
+      "name": "单核 F05·锁筹首板(L4极纯筹码 · 20线G1)",
       "full": {
-        "trades": 335,
-        "win": 44.8,
-        "ret": 0.05,
-        "cagr": 0.01,
-        "dd": 21.03,
-        "calmar": 0.0,
+        "trades": 182,
+        "win": 64.3,
+        "ret": 63.31,
+        "cagr": 8.44,
+        "dd": 7.12,
+        "calmar": 1.18,
+        "sharpe": 1.16,
+        "avg_exp": 8.1,
         "yearly": {
-          "2020": -6.6,
-          "2021": -11.1,
-          "2022": 14.6,
-          "2023": 5.3,
-          "2024": -2.6,
-          "2025": -4.8,
-          "2026": 7.7
+          "2020": -0.9,
+          "2021": 9.7,
+          "2022": 3.3,
+          "2023": 2.9,
+          "2024": 11.2,
+          "2025": 9.1,
+          "2026": 16.5
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 76,
-          "F12_BIG_INST": 160,
-          "F05_ZT1_LOCK": 99
+          "F05_B0": 182
         }
       },
       "oos": {
-        "trades": 155,
-        "win": 51.6,
-        "ret": -1.58,
-        "cagr": -0.79,
-        "dd": 13.26,
-        "calmar": -0.06,
+        "trades": 96,
+        "win": 65.6,
+        "ret": 39.26,
+        "cagr": 14.7,
+        "dd": 7.12,
+        "calmar": 2.06,
+        "sharpe": 1.61,
+        "avg_exp": 10.9,
         "yearly": {
-          "2024": -4.0,
-          "2025": -4.8,
-          "2026": 7.7
+          "2024": 9.6,
+          "2025": 9.1,
+          "2026": 16.5
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 33,
-          "F12_BIG_INST": 74,
-          "F05_ZT1_LOCK": 48
+          "F05_B0": 96
         }
       }
     },
     {
-      "name": "② L1基线 + MA250年线 · 物理5槽(F01:2+F12:2+F05:1)+连亏半仓",
+      "name": "单核 F05·锁筹首板(L4极纯筹码 · MA60季线)",
       "full": {
-        "trades": 331,
-        "win": 42.9,
-        "ret": -8.39,
-        "cagr": -1.5,
-        "dd": 24.02,
-        "calmar": -0.06,
+        "trades": 130,
+        "win": 67.7,
+        "ret": 43.98,
+        "cagr": 6.2,
+        "dd": 6.0,
+        "calmar": 1.03,
+        "sharpe": 1.05,
+        "avg_exp": 5.9,
         "yearly": {
-          "2020": -9.9,
-          "2021": -15.3,
-          "2023": 15.5,
-          "2024": -1.0,
-          "2025": -7.2,
-          "2026": 13.2
+          "2020": -0.9,
+          "2021": 7.7,
+          "2022": 2.4,
+          "2023": 4.2,
+          "2024": 6.2,
+          "2025": 14.4,
+          "2026": 4.1
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 81,
-          "F12_BIG_INST": 150,
-          "F05_ZT1_LOCK": 100
+          "F05_MA60": 130
         }
       },
       "oos": {
-        "trades": 160,
-        "win": 47.5,
-        "ret": 0.83,
-        "cagr": 0.43,
-        "dd": 16.47,
-        "calmar": 0.03,
+        "trades": 74,
+        "win": 67.6,
+        "ret": 24.5,
+        "cagr": 9.5,
+        "dd": 6.0,
+        "calmar": 1.58,
+        "sharpe": 1.29,
+        "avg_exp": 8.9,
         "yearly": {
-          "2024": -4.0,
-          "2025": -7.2,
-          "2026": 13.2
+          "2024": 4.6,
+          "2025": 14.4,
+          "2026": 4.1
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 37,
-          "F12_BIG_INST": 71,
-          "F05_ZT1_LOCK": 52
+          "F05_MA60": 74
         }
       }
     },
     {
-      "name": "③ L6黄金安全 + MA60季线 · 物理5槽+连亏半仓",
+      "name": "单核 F05·锁筹首板(L4极纯筹码 · MA60&250双线)",
       "full": {
-        "trades": 260,
-        "win": 42.7,
-        "ret": -36.4,
-        "cagr": -7.44,
-        "dd": 41.0,
-        "calmar": -0.18,
+        "trades": 104,
+        "win": 69.2,
+        "ret": 44.27,
+        "cagr": 6.24,
+        "dd": 6.0,
+        "calmar": 1.04,
+        "sharpe": 1.15,
+        "avg_exp": 4.8,
         "yearly": {
-          "2020": -6.1,
-          "2021": -6.1,
-          "2022": -2.5,
-          "2023": -6.5,
-          "2024": -6.6,
-          "2025": -2.3,
-          "2026": -13.3
+          "2020": -0.9,
+          "2021": 7.7,
+          "2022": 0.9,
+          "2023": 4.2,
+          "2024": 7.1,
+          "2025": 14.4,
+          "2026": 5.1
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 53,
-          "F12_BIG_INST": 146,
-          "F05_ZT1_LOCK": 61
+          "F05_DUAL": 104
         }
       },
       "oos": {
-        "trades": 121,
-        "win": 47.1,
-        "ret": -16.41,
-        "cagr": -8.61,
-        "dd": 21.82,
-        "calmar": -0.39,
+        "trades": 70,
+        "win": 68.6,
+        "ret": 25.67,
+        "cagr": 9.92,
+        "dd": 6.0,
+        "calmar": 1.65,
+        "sharpe": 1.37,
+        "avg_exp": 8.3,
         "yearly": {
-          "2024": -1.2,
-          "2025": -2.3,
-          "2026": -13.3
+          "2024": 4.6,
+          "2025": 14.4,
+          "2026": 5.1
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 22,
-          "F12_BIG_INST": 69,
-          "F05_ZT1_LOCK": 30
+          "F05_DUAL": 70
         }
       }
     },
     {
-      "name": "④ L6黄金安全 + MA250年线 · 物理5槽+连亏半仓",
+      "name": "单核 F01·底部VCP(L5形态提纯 · MA60季线)",
       "full": {
-        "trades": 249,
-        "win": 43.4,
-        "ret": -27.76,
-        "cagr": -5.46,
-        "dd": 31.78,
-        "calmar": -0.17,
+        "trades": 100,
+        "win": 47.0,
+        "ret": 52.77,
+        "cagr": 7.25,
+        "dd": 23.64,
+        "calmar": 0.31,
+        "sharpe": 0.67,
+        "avg_exp": 18.2,
         "yearly": {
-          "2020": -7.5,
-          "2021": -1.6,
-          "2023": -9.7,
+          "2020": -2.5,
+          "2021": -7.8,
+          "2022": 17.8,
+          "2023": 5.7,
+          "2024": 1.3,
+          "2025": 32.8,
+          "2026": 1.5
+        },
+        "by_core": {
+          "F01_MA60": 100
+        }
+      },
+      "oos": {
+        "trades": 45,
+        "win": 48.9,
+        "ret": 31.84,
+        "cagr": 12.13,
+        "dd": 23.64,
+        "calmar": 0.51,
+        "sharpe": 0.9,
+        "avg_exp": 21.0,
+        "yearly": {
           "2024": -2.2,
-          "2025": 3.7,
-          "2026": -13.3
+          "2025": 32.8,
+          "2026": 1.5
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 48,
-          "F12_BIG_INST": 139,
-          "F05_ZT1_LOCK": 62
-        }
-      },
-      "oos": {
-        "trades": 121,
-        "win": 46.3,
-        "ret": -11.22,
-        "cagr": -5.98,
-        "dd": 21.31,
-        "calmar": -0.28,
-        "yearly": {
-          "2024": -1.2,
-          "2025": 3.7,
-          "2026": -13.3
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 21,
-          "F12_BIG_INST": 69,
-          "F05_ZT1_LOCK": 31
+          "F01_MA60": 45
         }
       }
     },
     {
-      "name": "⑤ L6黄金安全 + MA60&MA250双保险 · 物理5槽+连亏半仓",
+      "name": "单核 F01·底部VCP(L5形态提纯 · 20线G1)",
       "full": {
-        "trades": 217,
-        "win": 41.9,
-        "ret": -31.44,
-        "cagr": -6.31,
-        "dd": 37.01,
-        "calmar": -0.17,
+        "trades": 127,
+        "win": 48.0,
+        "ret": 62.45,
+        "cagr": 8.34,
+        "dd": 25.23,
+        "calmar": 0.33,
+        "sharpe": 0.69,
+        "avg_exp": 23.5,
         "yearly": {
-          "2020": -6.1,
-          "2021": -6.1,
-          "2023": -6.5,
-          "2024": -2.7,
-          "2025": -2.3,
-          "2026": -12.5
+          "2020": -2.5,
+          "2021": 2.3,
+          "2022": 13.7,
+          "2023": 4.1,
+          "2024": 0.5,
+          "2025": 32.2,
+          "2026": 3.5
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 44,
-          "F12_BIG_INST": 124,
-          "F05_ZT1_LOCK": 49
+          "F01_B0": 127
+        }
+      },
+      "oos": {
+        "trades": 47,
+        "win": 48.9,
+        "ret": 41.6,
+        "cagr": 15.49,
+        "dd": 25.23,
+        "calmar": 0.61,
+        "sharpe": 1.05,
+        "avg_exp": 22.7,
+        "yearly": {
+          "2024": 3.5,
+          "2025": 32.2,
+          "2026": 3.5
+        },
+        "by_core": {
+          "F01_B0": 47
+        }
+      }
+    },
+    {
+      "name": "单核 F12·机构趋势(L2排雷 · 恢复M3开盘买 · MA60)",
+      "full": {
+        "trades": 279,
+        "win": 41.2,
+        "ret": 17.5,
+        "cagr": 2.7,
+        "dd": 32.04,
+        "calmar": 0.08,
+        "sharpe": 0.23,
+        "avg_exp": 35.8,
+        "yearly": {
+          "2020": -5.1,
+          "2021": 16.6,
+          "2022": -3.7,
+          "2023": -12.3,
+          "2024": 2.3,
+          "2025": 58.7,
+          "2026": -22.5
+        },
+        "by_core": {
+          "F12_M3_MA60": 279
+        }
+      },
+      "oos": {
+        "trades": 121,
+        "win": 45.5,
+        "ret": 13.9,
+        "cagr": 5.54,
+        "dd": 27.45,
+        "calmar": 0.2,
+        "sharpe": 0.36,
+        "avg_exp": 39.9,
+        "yearly": {
+          "2024": -7.5,
+          "2025": 58.7,
+          "2026": -22.5
+        },
+        "by_core": {
+          "F12_M3_MA60": 121
+        }
+      }
+    },
+    {
+      "name": "单核 F12·机构趋势(L2排雷 · M3拒高开 · MA60)",
+      "full": {
+        "trades": 279,
+        "win": 41.2,
+        "ret": 3.81,
+        "cagr": 0.62,
+        "dd": 40.61,
+        "calmar": 0.02,
+        "sharpe": 0.13,
+        "avg_exp": 35.0,
+        "yearly": {
+          "2020": -9.7,
+          "2021": 7.7,
+          "2022": -3.7,
+          "2023": -14.5,
+          "2024": -0.5,
+          "2025": 36.8,
+          "2026": -4.7
+        },
+        "by_core": {
+          "F12_M3S_M60": 279
+        }
+      },
+      "oos": {
+        "trades": 118,
+        "win": 47.5,
+        "ret": 20.68,
+        "cagr": 8.09,
+        "dd": 19.44,
+        "calmar": 0.42,
+        "sharpe": 0.48,
+        "avg_exp": 39.1,
+        "yearly": {
+          "2024": -7.5,
+          "2025": 36.8,
+          "2026": -4.7
+        },
+        "by_core": {
+          "F12_M3S_M60": 118
+        }
+      }
+    },
+    {
+      "name": "单核 F12·机构趋势(L2排雷 · M3开盘买 · 双线)",
+      "full": {
+        "trades": 236,
+        "win": 41.1,
+        "ret": 30.91,
+        "cagr": 4.55,
+        "dd": 26.66,
+        "calmar": 0.17,
+        "sharpe": 0.33,
+        "avg_exp": 28.7,
+        "yearly": {
+          "2020": -5.1,
+          "2021": 16.6,
+          "2022": -3.1,
+          "2023": -10.0,
+          "2024": 6.1,
+          "2025": 58.7,
+          "2026": -19.4
+        },
+        "by_core": {
+          "F12_M3_DUAL": 236
         }
       },
       "oos": {
         "trades": 116,
         "win": 45.7,
-        "ret": -15.61,
-        "cagr": -8.42,
-        "dd": 21.82,
-        "calmar": -0.39,
+        "ret": 18.37,
+        "cagr": 7.23,
+        "dd": 24.07,
+        "calmar": 0.3,
+        "sharpe": 0.44,
+        "avg_exp": 37.2,
         "yearly": {
-          "2024": -1.2,
-          "2025": -2.3,
-          "2026": -12.5
+          "2024": -7.5,
+          "2025": 58.7,
+          "2026": -19.4
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 21,
-          "F12_BIG_INST": 67,
-          "F05_ZT1_LOCK": 28
+          "F12_M3_DUAL": 116
         }
       }
     },
     {
-      "name": "⑥ L6黄金安全 + MA60季线 + 回撤-8%自动半仓双护盾 · 物理5槽",
+      "name": "单核 F07·冰点狙击(基准≥4元 · 20线G1 · X5_T3)",
       "full": {
-        "trades": 260,
-        "win": 42.7,
-        "ret": -24.6,
-        "cagr": -4.71,
-        "dd": 28.83,
-        "calmar": -0.16,
+        "trades": 37,
+        "win": 67.6,
+        "ret": 51.5,
+        "cagr": 7.1,
+        "dd": 6.34,
+        "calmar": 1.12,
+        "sharpe": 1.02,
+        "avg_exp": 2.1,
         "yearly": {
-          "2020": -6.1,
-          "2021": -4.3,
-          "2022": -1.2,
-          "2023": -5.8,
-          "2024": -3.7,
-          "2025": 0.8,
+          "2020": 12.3,
+          "2021": 13.3,
+          "2022": 4.3,
+          "2023": -1.5,
+          "2024": 3.5,
+          "2025": 12.7,
+          "2026": -0.7
+        },
+        "by_core": {
+          "F07_BASE_T3": 37
+        }
+      },
+      "oos": {
+        "trades": 17,
+        "win": 58.8,
+        "ret": 9.57,
+        "cagr": 3.86,
+        "dd": 6.34,
+        "calmar": 0.61,
+        "sharpe": 0.63,
+        "avg_exp": 2.7,
+        "yearly": {
+          "2024": -2.1,
+          "2025": 12.7,
+          "2026": -0.7
+        },
+        "by_core": {
+          "F07_BASE_T3": 17
+        }
+      }
+    },
+    {
+      "name": "单核 F07·冰点狙击(放宽+10%收阳 · 20线 · X5_T3)",
+      "full": {
+        "trades": 36,
+        "win": 52.8,
+        "ret": 28.32,
+        "cagr": 4.2,
+        "dd": 7.07,
+        "calmar": 0.59,
+        "sharpe": 0.62,
+        "avg_exp": 2.4,
+        "yearly": {
+          "2020": 2.5,
+          "2021": -2.1,
+          "2022": 5.1,
+          "2023": 4.3,
+          "2024": 9.7,
+          "2025": 5.5,
+          "2026": 0.7
+        },
+        "by_core": {
+          "F07_R10_Y": 36
+        }
+      },
+      "oos": {
+        "trades": 16,
+        "win": 50.0,
+        "ret": 8.53,
+        "cagr": 3.45,
+        "dd": 6.44,
+        "calmar": 0.54,
+        "sharpe": 0.5,
+        "avg_exp": 2.5,
+        "yearly": {
+          "2024": 2.2,
+          "2025": 5.5,
+          "2026": 0.7
+        },
+        "by_core": {
+          "F07_R10_Y": 16
+        }
+      }
+    }
+  ],
+  "core_corr": {
+    "F05 vs F01": 0.084,
+    "F05 vs F12": -0.004,
+    "F05 vs F07": 0.038,
+    "F01 vs F12": 0.026,
+    "F01 vs F07": 0.001,
+    "F12 vs F07": -0.015
+  },
+  "portfolio_curves": [
+    {
+      "name": "① 极稳三核(无F12)：F05(2槽·20线) + F01(2槽·MA60) + F07(1槽·20线) · 物理5槽",
+      "full": {
+        "trades": 239,
+        "win": 59.8,
+        "ret": 123.68,
+        "cagr": 14.22,
+        "dd": 13.66,
+        "calmar": 1.04,
+        "sharpe": 1.45,
+        "avg_exp": 15.5,
+        "yearly": {
+          "2020": 2.3,
+          "2021": 10.3,
+          "2022": 16.0,
+          "2023": 5.2,
+          "2024": 9.1,
+          "2025": 33.4,
+          "2026": 11.6
+        },
+        "by_core": {
+          "F05": 148,
+          "F01": 62,
+          "F07": 29
+        }
+      },
+      "oos": {
+        "trades": 115,
+        "win": 60.0,
+        "ret": 53.43,
+        "cagr": 19.4,
+        "dd": 13.66,
+        "calmar": 1.42,
+        "sharpe": 1.67,
+        "avg_exp": 18.6,
+        "yearly": {
+          "2024": 3.1,
+          "2025": 33.4,
+          "2026": 11.6
+        },
+        "by_core": {
+          "F05": 73,
+          "F01": 28,
+          "F07": 14
+        }
+      }
+    },
+    {
+      "name": "② 极稳三核(MA60)：F05(2槽·MA60) + F01(2槽·MA60) + F07(1槽·20线) · 物理5槽",
+      "full": {
+        "trades": 197,
+        "win": 60.4,
+        "ret": 110.75,
+        "cagr": 13.1,
+        "dd": 10.37,
+        "calmar": 1.26,
+        "sharpe": 1.39,
+        "avg_exp": 14.1,
+        "yearly": {
+          "2020": 2.3,
+          "2021": 8.6,
+          "2022": 14.0,
+          "2023": 5.1,
+          "2024": 7.2,
+          "2025": 38.6,
+          "2026": 6.5
+        },
+        "by_core": {
+          "F05": 106,
+          "F01": 62,
+          "F07": 29
+        }
+      },
+      "oos": {
+        "trades": 100,
+        "win": 61.0,
+        "ret": 49.36,
+        "cagr": 18.07,
+        "dd": 10.37,
+        "calmar": 1.74,
+        "sharpe": 1.61,
+        "avg_exp": 17.4,
+        "yearly": {
+          "2024": 1.2,
+          "2025": 38.6,
+          "2026": 6.5
+        },
+        "by_core": {
+          "F05": 58,
+          "F01": 28,
+          "F07": 14
+        }
+      }
+    },
+    {
+      "name": "③ 全明星四核A：F05(2槽·20线) + F01(2槽·MA60) + F12(2槽·M3·MA60) + F07(1槽·20线) · 7槽",
+      "full": {
+        "trades": 383,
+        "win": 52.7,
+        "ret": 89.54,
+        "cagr": 11.14,
+        "dd": 12.07,
+        "calmar": 0.92,
+        "sharpe": 1.08,
+        "avg_exp": 21.9,
+        "yearly": {
+          "2020": -0.3,
+          "2021": 12.4,
+          "2022": 6.2,
+          "2023": 3.9,
+          "2024": 5.0,
+          "2025": 50.2,
+          "2026": -2.8
+        },
+        "by_core": {
+          "F05": 148,
+          "F01": 62,
+          "F12": 144,
+          "F07": 29
+        }
+      },
+      "oos": {
+        "trades": 178,
+        "win": 55.1,
+        "ret": 45.64,
+        "cagr": 16.85,
+        "dd": 10.41,
+        "calmar": 1.62,
+        "sharpe": 1.45,
+        "avg_exp": 25.6,
+        "yearly": {
+          "2024": -0.3,
+          "2025": 50.2,
+          "2026": -2.8
+        },
+        "by_core": {
+          "F05": 73,
+          "F01": 28,
+          "F12": 63,
+          "F07": 14
+        }
+      }
+    },
+    {
+      "name": "④ 全明星四核B(全MA60)：F05(2槽) + F01(2槽) + F12(2槽·M3) + F07(1槽·20线) · 7槽",
+      "full": {
+        "trades": 341,
+        "win": 52.2,
+        "ret": 81.5,
+        "cagr": 10.34,
+        "dd": 14.19,
+        "calmar": 0.73,
+        "sharpe": 1.03,
+        "avg_exp": 21.0,
+        "yearly": {
+          "2020": -0.3,
+          "2021": 11.1,
+          "2022": 4.9,
+          "2023": 3.8,
+          "2024": 3.6,
+          "2025": 54.3,
+          "2026": -5.9
+        },
+        "by_core": {
+          "F05": 106,
+          "F01": 62,
+          "F12": 144,
+          "F07": 29
+        }
+      },
+      "oos": {
+        "trades": 163,
+        "win": 55.2,
+        "ret": 42.82,
+        "cagr": 15.9,
+        "dd": 9.73,
+        "calmar": 1.63,
+        "sharpe": 1.4,
+        "avg_exp": 24.8,
+        "yearly": {
+          "2024": -1.6,
+          "2025": 54.3,
+          "2026": -5.9
+        },
+        "by_core": {
+          "F05": 58,
+          "F01": 28,
+          "F12": 63,
+          "F07": 14
+        }
+      }
+    },
+    {
+      "name": "⑤ 全明星四核B + 真实平仓连亏3笔半仓护盾 · 7槽",
+      "full": {
+        "trades": 341,
+        "win": 52.2,
+        "ret": 68.89,
+        "cagr": 9.04,
+        "dd": 11.54,
+        "calmar": 0.78,
+        "sharpe": 0.95,
+        "avg_exp": 19.8,
+        "yearly": {
+          "2020": -2.6,
+          "2021": 14.8,
+          "2022": 5.6,
+          "2023": 3.5,
+          "2024": 1.7,
+          "2025": 46.3,
           "2026": -7.1
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 53,
-          "F12_BIG_INST": 146,
-          "F05_ZT1_LOCK": 61
+          "F05": 106,
+          "F01": 62,
+          "F12": 144,
+          "F07": 29
         }
       },
       "oos": {
-        "trades": 121,
-        "win": 47.1,
-        "ret": -11.72,
-        "cagr": -6.07,
-        "dd": 15.98,
-        "calmar": -0.38,
+        "trades": 163,
+        "win": 55.2,
+        "ret": 33.11,
+        "cagr": 12.57,
+        "dd": 9.56,
+        "calmar": 1.32,
+        "sharpe": 1.19,
+        "avg_exp": 23.8,
         "yearly": {
-          "2024": -1.2,
-          "2025": -2.3,
-          "2026": -8.5
+          "2024": -2.0,
+          "2025": 46.3,
+          "2026": -7.1
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 22,
-          "F12_BIG_INST": 69,
-          "F05_ZT1_LOCK": 30
+          "F05": 58,
+          "F01": 28,
+          "F12": 63,
+          "F07": 14
         }
       }
     },
     {
-      "name": "⑦ L6黄金安全 + MA250年线 + 回撤-8%自动半仓双护盾 · 物理5槽",
+      "name": "⑥ 全明星四核B + 真实盯市回撤-10%半仓护盾 · 7槽",
       "full": {
-        "trades": 249,
-        "win": 43.4,
-        "ret": -22.51,
-        "cagr": -4.31,
-        "dd": 24.27,
-        "calmar": -0.18,
+        "trades": 341,
+        "win": 52.2,
+        "ret": 69.65,
+        "cagr": 9.12,
+        "dd": 13.31,
+        "calmar": 0.69,
+        "sharpe": 0.97,
+        "avg_exp": 19.3,
         "yearly": {
-          "2020": -8.0,
-          "2021": -5.9,
-          "2023": -5.6,
-          "2024": -0.6,
-          "2025": 1.6,
-          "2026": -6.1
+          "2020": -0.3,
+          "2021": 11.1,
+          "2022": 1.3,
+          "2023": 0.7,
+          "2024": 3.5,
+          "2025": 54.3,
+          "2026": -5.9
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 48,
-          "F12_BIG_INST": 139,
-          "F05_ZT1_LOCK": 62
+          "F05": 106,
+          "F01": 62,
+          "F12": 144,
+          "F07": 29
         }
       },
       "oos": {
-        "trades": 121,
-        "win": 46.3,
-        "ret": -5.85,
-        "cagr": -3.08,
-        "dd": 14.66,
-        "calmar": -0.21,
+        "trades": 163,
+        "win": 55.2,
+        "ret": 42.82,
+        "cagr": 15.9,
+        "dd": 9.73,
+        "calmar": 1.63,
+        "sharpe": 1.4,
+        "avg_exp": 24.8,
         "yearly": {
-          "2024": -1.2,
-          "2025": 3.7,
-          "2026": -8.1
+          "2024": -1.6,
+          "2025": 54.3,
+          "2026": -5.9
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 21,
-          "F12_BIG_INST": 69,
-          "F05_ZT1_LOCK": 31
+          "F05": 58,
+          "F01": 28,
+          "F12": 63,
+          "F07": 14
         }
       }
     },
     {
-      "name": "⑧ L6黄金安全 + MA60季线 + 早保本窄损卖法 · 物理5槽",
+      "name": "⑦ 黄金三核(含F12·无F07)：F05(2槽·MA60) + F01(2槽·MA60) + F12(2槽·M3·MA60) · 6槽",
       "full": {
         "trades": 312,
-        "win": 31.1,
-        "ret": -14.86,
-        "cagr": -2.71,
-        "dd": 21.39,
-        "calmar": -0.13,
+        "win": 51.0,
+        "ret": 76.51,
+        "cagr": 9.84,
+        "dd": 17.39,
+        "calmar": 0.57,
+        "sharpe": 0.88,
+        "avg_exp": 23.7,
         "yearly": {
-          "2020": -4.0,
-          "2021": -3.8,
-          "2022": -1.9,
-          "2023": -5.1,
+          "2020": -3.6,
+          "2021": 8.2,
+          "2022": 4.1,
+          "2023": 5.0,
+          "2024": 2.7,
+          "2025": 61.5,
+          "2026": -6.7
+        },
+        "by_core": {
+          "F05": 106,
+          "F01": 62,
+          "F12": 144
+        }
+      },
+      "oos": {
+        "trades": 149,
+        "win": 55.7,
+        "ret": 48.8,
+        "cagr": 17.89,
+        "dd": 11.27,
+        "calmar": 1.59,
+        "sharpe": 1.39,
+        "avg_exp": 27.8,
+        "yearly": {
+          "2024": -1.3,
+          "2025": 61.5,
+          "2026": -6.7
+        },
+        "by_core": {
+          "F05": 58,
+          "F01": 28,
+          "F12": 63
+        }
+      }
+    },
+    {
+      "name": "⑧ 低位双核(最契合偏好)：F05(2槽·20线) + F01(2槽·MA60) · 物理4槽",
+      "full": {
+        "trades": 210,
+        "win": 59.0,
+        "ret": 126.3,
+        "cagr": 14.44,
+        "dd": 17.4,
+        "calmar": 0.83,
+        "sharpe": 1.26,
+        "avg_exp": 18.2,
+        "yearly": {
+          "2020": -1.9,
+          "2021": 6.0,
+          "2022": 17.6,
+          "2023": 7.3,
+          "2024": 9.2,
+          "2025": 37.7,
+          "2026": 14.8
+        },
+        "by_core": {
+          "F05": 148,
+          "F01": 62
+        }
+      },
+      "oos": {
+        "trades": 101,
+        "win": 61.4,
+        "ret": 65.83,
+        "cagr": 23.3,
+        "dd": 17.4,
+        "calmar": 1.34,
+        "sharpe": 1.68,
+        "avg_exp": 21.6,
+        "yearly": {
+          "2024": 4.9,
+          "2025": 37.7,
+          "2026": 14.8
+        },
+        "by_core": {
+          "F05": 73,
+          "F01": 28
+        }
+      }
+    },
+    {
+      "name": "⑨ 极稳现金双核：F05(2槽·20线) + F07(1槽·20线) · 物理3槽",
+      "full": {
+        "trades": 177,
+        "win": 64.4,
+        "ret": 100.09,
+        "cagr": 12.13,
+        "dd": 8.72,
+        "calmar": 1.39,
+        "sharpe": 1.28,
+        "avg_exp": 9.9,
+        "yearly": {
+          "2020": 5.2,
+          "2021": 20.8,
+          "2022": 3.2,
+          "2023": 2.5,
+          "2024": 15.0,
+          "2025": 15.1,
+          "2026": 12.4
+        },
+        "by_core": {
+          "F05": 148,
+          "F07": 29
+        }
+      },
+      "oos": {
+        "trades": 87,
+        "win": 64.4,
+        "ret": 41.23,
+        "cagr": 15.37,
+        "dd": 6.5,
+        "calmar": 2.37,
+        "sharpe": 1.43,
+        "avg_exp": 12.7,
+        "yearly": {
+          "2024": 9.1,
+          "2025": 15.1,
+          "2026": 12.4
+        },
+        "by_core": {
+          "F05": 73,
+          "F07": 14
+        }
+      }
+    },
+    {
+      "name": "⑩ 双牛熊线严控四核：F05(2槽·双线) + F01(2槽·MA60) + F12(2槽·M3安全·双线) + F07(1槽) · 7槽",
+      "full": {
+        "trades": 300,
+        "win": 52.7,
+        "ret": 100.79,
+        "cagr": 12.2,
+        "dd": 14.19,
+        "calmar": 0.86,
+        "sharpe": 1.22,
+        "avg_exp": 18.4,
+        "yearly": {
+          "2020": -0.3,
+          "2021": 11.1,
+          "2022": 9.7,
+          "2023": 1.4,
+          "2024": 12.6,
+          "2025": 54.3,
+          "2026": -6.2
+        },
+        "by_core": {
+          "F05": 86,
+          "F01": 62,
+          "F12": 123,
+          "F07": 29
+        }
+      },
+      "oos": {
+        "trades": 158,
+        "win": 54.4,
+        "ret": 42.39,
+        "cagr": 15.76,
+        "dd": 9.73,
+        "calmar": 1.62,
+        "sharpe": 1.39,
+        "avg_exp": 23.6,
+        "yearly": {
+          "2024": -1.6,
+          "2025": 54.3,
+          "2026": -6.2
+        },
+        "by_core": {
+          "F05": 55,
+          "F01": 28,
+          "F12": 61,
+          "F07": 14
+        }
+      }
+    },
+    {
+      "name": "⑪ 极端压测(0.45%双倍滑点)：方案① 极稳三核(F05+F01+F07 · 5槽)",
+      "full": {
+        "trades": 239,
+        "win": 59.0,
+        "ret": 103.56,
+        "cagr": 12.45,
+        "dd": 14.94,
+        "calmar": 0.83,
+        "sharpe": 1.28,
+        "avg_exp": 15.5,
+        "yearly": {
+          "2020": 1.9,
+          "2021": 8.3,
+          "2022": 14.7,
+          "2023": 4.1,
+          "2024": 7.7,
+          "2025": 30.6,
+          "2026": 9.8
+        },
+        "by_core": {
+          "F05": 148,
+          "F01": 62,
+          "F07": 29
+        }
+      },
+      "oos": {
+        "trades": 115,
+        "win": 59.1,
+        "ret": 46.65,
+        "cagr": 17.18,
+        "dd": 14.94,
+        "calmar": 1.15,
+        "sharpe": 1.5,
+        "avg_exp": 18.6,
+        "yearly": {
+          "2024": 2.3,
+          "2025": 30.6,
+          "2026": 9.8
+        },
+        "by_core": {
+          "F05": 73,
+          "F01": 28,
+          "F07": 14
+        }
+      }
+    },
+    {
+      "name": "⑫ 极端压测(0.45%双倍滑点)：方案③ 全明星四核A(F05+F01+F12+F07 · 7槽)",
+      "full": {
+        "trades": 383,
+        "win": 52.2,
+        "ret": 70.08,
+        "cagr": 9.17,
+        "dd": 13.26,
+        "calmar": 0.69,
+        "sharpe": 0.9,
+        "avg_exp": 22.0,
+        "yearly": {
+          "2020": -0.8,
+          "2021": 9.9,
+          "2022": 5.0,
+          "2023": 2.6,
+          "2024": 3.4,
+          "2025": 46.8,
+          "2026": -4.6
+        },
+        "by_core": {
+          "F05": 148,
+          "F01": 62,
+          "F12": 144,
+          "F07": 29
+        }
+      },
+      "oos": {
+        "trades": 178,
+        "win": 54.5,
+        "ret": 38.51,
+        "cagr": 14.44,
+        "dd": 11.16,
+        "calmar": 1.29,
+        "sharpe": 1.26,
+        "avg_exp": 25.6,
+        "yearly": {
           "2024": -1.1,
-          "2025": 3.7,
-          "2026": -3.5
+          "2025": 46.8,
+          "2026": -4.6
         },
         "by_core": {
-          "F01_BOTTOM_VCP": 65,
-          "F12_BIG_INST": 182,
-          "F05_ZT1_LOCK": 65
-        }
-      },
-      "oos": {
-        "trades": 139,
-        "win": 38.1,
-        "ret": 1.08,
-        "cagr": 0.54,
-        "dd": 11.23,
-        "calmar": 0.05,
-        "yearly": {
-          "2024": 1.7,
-          "2025": 5.1,
-          "2026": -5.4
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 28,
-          "F12_BIG_INST": 78,
-          "F05_ZT1_LOCK": 33
-        }
-      }
-    },
-    {
-      "name": "⑨ L6黄金安全 + MA60季线 + F07冰点狙击1槽(物理6槽)+双护盾",
-      "full": {
-        "trades": 264,
-        "win": 42.8,
-        "ret": -20.81,
-        "cagr": -3.91,
-        "dd": 24.03,
-        "calmar": -0.16,
-        "yearly": {
-          "2020": -5.1,
-          "2021": -3.8,
-          "2022": -1.0,
-          "2023": -4.8,
-          "2024": -2.4,
-          "2025": 0.6,
-          "2026": -6.3
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 53,
-          "F12_BIG_INST": 146,
-          "F05_ZT1_LOCK": 61,
-          "F07_ICE_REV": 4
-        }
-      },
-      "oos": {
-        "trades": 122,
-        "win": 46.7,
-        "ret": -10.39,
-        "cagr": -5.36,
-        "dd": 14.03,
-        "calmar": -0.38,
-        "yearly": {
-          "2024": -1.0,
-          "2025": -1.9,
-          "2026": -7.7
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 22,
-          "F12_BIG_INST": 69,
-          "F05_ZT1_LOCK": 30,
-          "F07_ICE_REV": 1
-        }
-      }
-    },
-    {
-      "name": "⑩ L6黄金安全 + MA250年线 + F07冰点狙击1槽(物理6槽)+双护盾",
-      "full": {
-        "trades": 253,
-        "win": 43.5,
-        "ret": -15.63,
-        "cagr": -2.89,
-        "dd": 17.54,
-        "calmar": -0.16,
-        "yearly": {
-          "2020": -6.3,
-          "2021": -1.4,
-          "2023": -4.8,
-          "2024": 0.2,
-          "2025": 1.4,
-          "2026": -5.5
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 48,
-          "F12_BIG_INST": 139,
-          "F05_ZT1_LOCK": 62,
-          "F07_ICE_REV": 4
-        }
-      },
-      "oos": {
-        "trades": 122,
-        "win": 45.9,
-        "ret": -5.94,
-        "cagr": -3.12,
-        "dd": 13.37,
-        "calmar": -0.23,
-        "yearly": {
-          "2024": -1.0,
-          "2025": 3.2,
-          "2026": -7.9
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 21,
-          "F12_BIG_INST": 69,
-          "F05_ZT1_LOCK": 31,
-          "F07_ICE_REV": 1
-        }
-      }
-    },
-    {
-      "name": "⑪ 极端压测：L6+MA60物理5槽双护盾 · 0.45%双倍滑点",
-      "full": {
-        "trades": 260,
-        "win": 40.8,
-        "ret": -28.17,
-        "cagr": -5.5,
-        "dd": 31.29,
-        "calmar": -0.18,
-        "yearly": {
-          "2020": -6.5,
-          "2021": -4.8,
-          "2022": -1.7,
-          "2023": -6.4,
-          "2024": -4.3,
-          "2025": -0.6,
-          "2026": -7.8
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 53,
-          "F12_BIG_INST": 146,
-          "F05_ZT1_LOCK": 61
-        }
-      },
-      "oos": {
-        "trades": 121,
-        "win": 44.6,
-        "ret": -13.7,
-        "cagr": -7.13,
-        "dd": 16.6,
-        "calmar": -0.43,
-        "yearly": {
-          "2024": -1.8,
-          "2025": -4.0,
-          "2026": -8.4
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 22,
-          "F12_BIG_INST": 69,
-          "F05_ZT1_LOCK": 30
-        }
-      }
-    },
-    {
-      "name": "⑫ 极端压测：L6+MA250物理5槽双护盾 · 0.45%双倍滑点",
-      "full": {
-        "trades": 249,
-        "win": 41.8,
-        "ret": -25.09,
-        "cagr": -4.86,
-        "dd": 26.77,
-        "calmar": -0.18,
-        "yearly": {
-          "2020": -8.3,
-          "2021": -5.5,
-          "2023": -6.4,
-          "2024": -1.1,
-          "2025": 0.3,
-          "2026": -6.8
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 48,
-          "F12_BIG_INST": 139,
-          "F05_ZT1_LOCK": 62
-        }
-      },
-      "oos": {
-        "trades": 121,
-        "win": 44.6,
-        "ret": -8.91,
-        "cagr": -4.72,
-        "dd": 15.73,
-        "calmar": -0.3,
-        "yearly": {
-          "2024": -1.8,
-          "2025": 1.1,
-          "2026": -8.2
-        },
-        "by_core": {
-          "F01_BOTTOM_VCP": 21,
-          "F12_BIG_INST": 69,
-          "F05_ZT1_LOCK": 31
+          "F05": 73,
+          "F01": 28,
+          "F12": 63,
+          "F07": 14
         }
       }
     }
