@@ -1,0 +1,41 @@
+[
+  {
+    "date": "2026-12-04",
+    "code": "603919",
+    "name": "金徽酒",
+    "core": "F05_ZT1_LOCK",
+    "core_short": "F05·锁筹首板",
+    "close": 17.2,
+    "open_range": "16.6 ~ 17.46 踩 16.94",
+    "stop_px": 16.18,
+    "tp_hint": "+3%(17.45)卖半 · +7%(18.13)清或T+5",
+    "score": 86.1,
+    "gate_open": false
+  },
+  {
+    "date": "2026-12-04",
+    "code": "600171",
+    "name": "上海贝岭",
+    "core": "F05_ZT1_LOCK",
+    "core_short": "F05·锁筹首板",
+    "close": 21.63,
+    "open_range": "20.87 ~ 21.95 踩 21.31",
+    "stop_px": 20.35,
+    "tp_hint": "+3%(21.95)卖半 · +7%(22.8)清或T+5",
+    "score": 86.1,
+    "gate_open": false
+  },
+  {
+    "date": "2026-12-04",
+    "code": "600120",
+    "name": "浙江东方",
+    "core": "F05_ZT1_LOCK",
+    "core_short": "F05·锁筹首板",
+    "close": 4.6,
+    "open_range": "4.44 ~ 4.67 踩 4.53",
+    "stop_px": 4.33,
+    "tp_hint": "+3%(4.67)卖半 · +7%(4.85)清或T+5",
+    "score": 91.3,
+    "gate_open": false
+  }
+]

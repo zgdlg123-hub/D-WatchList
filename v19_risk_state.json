@@ -1,0 +1,6 @@
+{
+  "consec_losses": 0,
+  "manual_note": "连亏>=3笔时自动切换半仓(单槽10%)，止盈1笔归零",
+  "half_mode": false,
+  "effective_slot_pct": 20
+}

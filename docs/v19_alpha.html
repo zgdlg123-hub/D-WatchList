@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🚀 V19.0 三核分仓实盘驾驶舱 · 4.8年验真版</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    body { margin: 0; background: #090d16; color: #e2e8f0; padding: 12px; }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+    .top-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    h1 { font-size: 18px; color: #facc15; margin: 0; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .btn-copy { border: none; border-radius: 10px; padding: 10px 15px; font-size: 13.5px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #16a34a, #059669); color: #fff; }
+    .btn-sub { border: 1px solid #38bdf8; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; background: #141d2e; color: #bae6fd; text-decoration: none; }
+    .copy-toast { display: none; margin-bottom: 10px; padding: 9px 12px; border-radius: 9px; background: rgba(22,163,74,0.22); border: 1.5px solid #22c55e; color: #86efac; font-size: 12.5px; font-weight: 800; }
+    .copy-toast.show { display: block; }
+    .raw-wrap { display: none; margin-bottom: 12px; background: #0f1624; border: 1.5px solid #38bdf8; border-radius: 10px; padding: 10px; }
+    .raw-wrap.show { display: block; }
+    .raw-wrap textarea { width: 100%; height: 220px; background: #090d16; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 11.5px; line-height: 1.5; }
+    .grid-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .box { background: #0f1624; border: 1.5px solid #1e293b; border-radius: 12px; padding: 11px 13px; font-size: 12.5px; line-height: 1.65; }
+    .box.hl { border-color: #38bdf8; }
+    .card { background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 11px; margin-bottom: 12px; }
+    .card-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 14px; color: #f8fafc; }
+    .rule-bar { font-size: 11.8px; color: #93c5fd; background: rgba(56,189,248,0.1); border-radius: 8px; padding: 6px 9px; margin-bottom: 8px; }
+    .tbox { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }
+    th { background: #141d2e; color: #94a3b8; }
+    .sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+    .up { color: #f87171; } .dn { color: #4ade80; }
+    .ok { background: #16a34a; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .bad { background: rgba(220,38,38,0.22); color: #fca5a5; border: 1px solid #ef4444; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .warn { background: #b45309; color: #fef3c7; padding: 1px 5px; border-radius: 4px; font-size: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-hd">
+      <h1>🚀 V19.0 三核分仓实盘驾驶舱 · 4.8年Walk-Forward验真版</h1>
+      <a class="btn-sub" href="./index.html">← 切换 V18.0 主驾驶舱</a>
+    </div>
+    <div class="action-bar">
+      <button type="button" class="btn-copy" id="btnCopyAi" onclick="copyAiReport()">📋 一键复制今日 V19.0 战报发给委员会</button>
+      <button type="button" class="btn-sub" onclick="toggleRawText()">👁️ 展开纯文本(备用手选)</button>
+    </div>
+    <div id="copyToast" class="copy-toast">✅ 已复制今日 V19.0 三核战报！直接粘贴发给委员会复核即可。</div>
+    <div id="rawWrap" class="raw-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:#93c5fd;">
+        <span>📋 如剪贴板被拦截，点全选手动复制：</span>
+        <button type="button" class="btn-sub" style="padding:4px 9px;font-size:11.5px;" onclick="selectAllRaw()">全选文本</button>
+      </div>
+      <textarea id="aiCopyBox" readonly>【🚀 V19.0 三核分仓实盘战报 · 2026-12-04】
+生成时间：2026-12-04 18:30:07 | 全主板扫描：2971只
+大盘总闸：上证 3618.69 | MA20=3605.35(站上) | MA60=3730.47(跌破) | MA20斜率=+0.01%
+市场水位：上涨广度 10.6% (3日均 45.5%) | 全主板量比 1.2x | 跌停 62 家 | 周五(G1避险)
+各核绿灯状态：F01/F05=🔴红灯空仓 | F12=🔴红灯空仓
+账户风控护盾：当前连亏 0 笔 -&gt; 单槽上限 20% (✅标准满槽20%) | 独立配额：F01(2槽) + F12(2槽) + F05(1槽)
+
+=== 核心A · 底部蓄势VCP起爆(筹码真空) [🔴总闸拦截·仅观察] (0只) ===
+  （今日无符合严选门槛标的，宁缺毋滥）
+=== 核心B · 中大盘机构稳健趋势(筹码真空) [🔴总闸拦截·仅观察] (0只) ===
+  （今日无符合严选门槛标的，宁缺毋滥）
+=== 核心C · 低位锁筹首板副攻(限1槽20%) [🔴总闸拦截·仅观察] (3只) ===
+  - 600120 浙江东方 | 现价4.6(+10.1%) | 市值157.1亿 | 获利盘72.7%/压顶22.0% | 评91.3 | 买点:4.44 ~ 4.67 踩 4.53 | 损:4.33 | 卖:+3%(4.67)卖半 · +7%(4.85)清或T+5
+  - 600171 上海贝岭 | 现价21.63(+10.0%) | 市值153.3亿 | 获利盘74.6%/压顶20.8% | 评86.1 | 买点:20.87 ~ 21.95 踩 21.31 | 损:20.35 | 卖:+3%(21.95)卖半 · +7%(22.8)清或T+5
+  - 603919 金徽酒 | 现价17.2(+10.0%) | 市值87.2亿 | 获利盘95.9%/压顶2.0% | 评86.1 | 买点:16.6 ~ 17.46 踩 16.94 | 损:16.18 | 卖:+3%(17.45)卖半 · +7%(18.13)清或T+5
+
+请16人投研委员会复核今日 V19.0 三核信号与次日手机挂单计划（含老王资金/题材主线二次把关）！</textarea>
+    </div>
+
+    <div class="grid-top">
+      <div class="box hl">
+        <b>🚦 MA60 熊市季线总闸（2026-12-04）</b><br>
+        上证：<b>3618.69</b> ｜ MA20：<b>3605.35</b>（✅站上） ｜ MA60：<b>3730.47</b>（❌跌破）<br>
+        MA20斜率：<b>+0.01%</b> ｜ 季线安全：<span class="bad">🔴 季线刹车触发</span>
+      </div>
+      <div class="box">
+        <b>📊 全主板真实情绪与水位（2971只）</b><br>
+        上涨广度：<b>10.6%</b>（3日均 <b>45.5%</b>） ｜ 跌停家数：<b>62</b> 家<br>
+        全主板量比(较20日)：<b>1.2x</b> ｜ 星期：<b>周五(G1避险)</b>
+      </div>
+      <div class="box">
+        <b>🛡️ 5槽物理分仓 & 连亏半仓护盾</b><br>
+        独立配额：<b>F01(2槽) + F12(2槽) + F05(1槽)</b>（永不抢槽）<br>
+        连亏记录：<b>0</b> 笔 ｜ 当前单槽上限：<b style="color:#facc15;">20%</b>（✅标准满槽）
+      </div>
+    </div>
+
+    <div class='card'><div class='card-hd'><div><b>核心A · 底部蓄势VCP起爆(筹码真空)</b> <span class='sub'>（独立配额 2槽 × 单槽20%）</span></div><div><span class="bad">🔴 总闸红灯·仅观察不开仓</span></div></div><div class='rule-bar'>📌 买法：次日开盘 -1.5%~+3.5% 内，右侧突破昨收 +1.5% 确认买 ｜ 退出：波段趋势退出：-6.0% 硬止损 ｜ 盈利曾超 +5% 后收盘破 MA10 落袋 ｜ 最长 T+20</div><div class='tbox'><table><thead><tr><th>#</th><th>股票 / 市值</th><th>收盘/涨幅</th><th>筹码真空</th><th>评分/量能</th><th>次日手机挂单区间</th><th>止损与卖出纪律</th></tr></thead><tbody><tr><td colspan='7' style='color:#64748b;padding:14px;'>今日无同时满足「形态 + 筹码真空无压顶」的标的（宁缺毋滥，空仓也是纪律）</td></tr></tbody></table></div></div><div class='card'><div class='card-hd'><div><b>核心B · 中大盘机构稳健趋势(筹码真空)</b> <span class='sub'>（独立配额 2槽 × 单槽20%）</span></div><div><span class="bad">🔴 总闸红灯·仅观察不开仓</span></div></div><div class='rule-bar'>📌 买法：次日开盘 -3.0%~+2.5% 窗口内开盘直买（中大盘好成交） ｜ 退出：波段趋势退出：-6.0% 硬止损 ｜ 盈利曾超 +5% 后收盘破 MA10 落袋 ｜ 最长 T+20</div><div class='tbox'><table><thead><tr><th>#</th><th>股票 / 市值</th><th>收盘/涨幅</th><th>筹码真空</th><th>评分/量能</th><th>次日手机挂单区间</th><th>止损与卖出纪律</th></tr></thead><tbody><tr><td colspan='7' style='color:#64748b;padding:14px;'>今日无同时满足「形态 + 筹码真空无压顶」的标的（宁缺毋滥，空仓也是纪律）</td></tr></tbody></table></div></div><div class='card'><div class='card-hd'><div><b>核心C · 低位锁筹首板副攻(限1槽20%)</b> <span class='sub'>（独立配额 1槽 × 单槽20%）</span></div><div><span class="bad">🔴 总闸红灯·仅观察不开仓</span></div></div><div class='rule-bar'>📌 买法：次日开盘 -3.5%~+1.5% 内，回踩昨收 -1.5% 绿盘低吸（绝不追高开） ｜ 退出：短线对称T+5卖7：-4.5% 硬损 ｜ +3% 卖半 ｜ 余半保本冲 +7% 或满 T+5 清</div><div class='tbox'><table><thead><tr><th>#</th><th>股票 / 市值</th><th>收盘/涨幅</th><th>筹码真空</th><th>评分/量能</th><th>次日手机挂单区间</th><th>止损与卖出纪律</th></tr></thead><tbody><tr><td>1</td><td style='text-align:left;'><b>600120 浙江东方</b> <div class='sub'>157.1亿 · 额11.47亿</div></td><td class='up'><b>4.6</b><div class='sub'>+10.05%</div></td><td><b>72.7%</b><div class='sub'>压顶22.0%</div></td><td><b>91.3</b><div class='sub'>换7.3%·量3.12x</div></td><td style='text-align:left;color:#fde047;'><b>4.44 ~ 4.67 踩 4.53</b><div class='sub'>单槽上限 20%</div></td><td style='text-align:left;'><span class='dn'>损 4.33</span><div class='sub'>+3%(4.67)卖半 · +7%(4.85)清或T+5</div></td></tr><tr><td>2</td><td style='text-align:left;'><b>600171 上海贝岭</b> <div class='sub'>153.3亿 · 额7.21亿</div></td><td class='up'><b>21.63</b><div class='sub'>+10.02%</div></td><td><b>74.6%</b><div class='sub'>压顶20.8%</div></td><td><b>86.1</b><div class='sub'>换4.7%·量1.88x</div></td><td style='text-align:left;color:#fde047;'><b>20.87 ~ 21.95 踩 21.31</b><div class='sub'>单槽上限 20%</div></td><td style='text-align:left;'><span class='dn'>损 20.35</span><div class='sub'>+3%(21.95)卖半 · +7%(22.8)清或T+5</div></td></tr><tr><td>3</td><td style='text-align:left;'><b>603919 金徽酒</b> <div class='sub'>87.2亿 · 额3.73亿</div></td><td class='up'><b>17.2</b><div class='sub'>+9.97%</div></td><td><b>95.9%</b><div class='sub'>压顶2.0%</div></td><td><b>86.1</b><div class='sub'>换4.28%·量1.92x</div></td><td style='text-align:left;color:#fde047;'><b>16.6 ~ 17.46 踩 16.94</b><div class='sub'>单槽上限 20%</div></td><td style='text-align:left;'><span class='dn'>损 16.18</span><div class='sub'>+3%(17.45)卖半 · +7%(18.13)清或T+5</div></td></tr></tbody></table></div></div>
+
+    <div class="card">
+      <div class="card-hd"><b>📚 V19.0 持久化历史选股池（严禁自动删除，由你手动清理）</b><span class="sub">共保留 3 条记录</span></div>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>选出日期</th><th>所属核心</th><th>股票</th><th>选出收盘</th><th>次日挂单区间</th><th>硬止损</th><th>当日总闸</th></tr></thead>
+          <tbody><tr><td>2026-12-04</td><td><b>F05·锁筹首板</b></td><td><b>603919 金徽酒</b></td><td>17.2</td><td>16.6 ~ 17.46 踩 16.94</td><td>16.18</td><td>🔴观察</td></tr><tr><td>2026-12-04</td><td><b>F05·锁筹首板</b></td><td><b>600171 上海贝岭</b></td><td>21.63</td><td>20.87 ~ 21.95 踩 21.31</td><td>20.35</td><td>🔴观察</td></tr><tr><td>2026-12-04</td><td><b>F05·锁筹首板</b></td><td><b>600120 浙江东方</b></td><td>4.6</td><td>4.44 ~ 4.67 踩 4.53</td><td>4.33</td><td>🔴观察</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script>
+    function showCopyToast(m) { var e = document.getElementById("copyToast"); if (!e) return; e.textContent = m; e.classList.add("show"); clearTimeout(window._t); window._t = setTimeout(function(){ e.classList.remove("show"); }, 6000); }
+    function fallbackCopy(t) { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.top = "-9999px"; a.setAttribute("readonly", ""); document.body.appendChild(a); a.focus(); a.select(); try { a.setSelectionRange(0, a.value.length); } catch(e){} var ok = false; try { ok = document.execCommand("copy"); } catch(e){} document.body.removeChild(a); return ok; }
+    function copyAiReport() {
+      var box = document.getElementById("aiCopyBox"), btn = document.getElementById("btnCopyAi"), text = box ? box.value : "";
+      if (!text) return;
+      var okFn = function() { if (btn) { btn.textContent = "✅ 已复制！去聊天框粘贴"; setTimeout(function(){ btn.textContent = "📋 一键复制今日 V19.0 战报发给委员会"; }, 3500); } showCopyToast("✅ 已复制今日 V19.0 三核战报！"); };
+      var failFn = function() { var rw = document.getElementById("rawWrap"); if (rw) rw.classList.add("show"); selectAllRaw(); showCopyToast("⚠️ 已展开下方纯文本框并全选，请手动点复制。"); };
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(okFn).catch(function(){ if (fallbackCopy(text)) okFn(); else failFn(); }); }
+      else { if (fallbackCopy(text)) okFn(); else failFn(); }
+    }
+    function toggleRawText() { var rw = document.getElementById("rawWrap"); if (rw) rw.classList.toggle("show"); }
+    function selectAllRaw() { var box = document.getElementById("aiCopyBox"); if (!box) return; box.focus(); box.select(); try { box.setSelectionRange(0, box.value.length); } catch(e){} }
+  </script>
+</body>
+</html>
