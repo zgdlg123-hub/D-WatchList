@@ -1358,7 +1358,7 @@ def calc_market_breadth(quotes):
         elif pct_v <= -9.85:
             dt_cnt += 1
     up_ratio = round(up_cnt / total * 100.0, 1) if total > 0 else 50.0
-    is_freeze = bool(total >= 300 and (up_ratio < BREADTH_FREEZE_UP_RATIO or dt_cnt >= BREADTH_FREEZE_DT_CNT))
+    is_freeze = bool(total >= 300 and (up_ratio < BREADTH_FREEZE_UP_RATIO or (up_ratio < BREADTH_DIVERGE_UP_RATIO and dt_cnt >= BREADTH_FREEZE_DT_CNT)))
     is_diverge = bool((not is_freeze) and total >= 300 and up_ratio < BREADTH_DIVERGE_UP_RATIO)
     label = "冰点" if is_freeze else ("分化" if is_diverge else "暖盘")
     return {
