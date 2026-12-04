@@ -1,5 +1,60 @@
 [
   {
+    "code": "600872",
+    "name": "中炬高新",
+    "group": "V15.7蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-04",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破20.47点火",
+    "def_price": 18.31,
+    "res_price": 20.08
+  },
+  {
+    "code": "002043",
+    "name": "兔 宝 宝",
+    "group": "V15.7蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-04",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破13.61点火",
+    "def_price": 11.96,
+    "res_price": 13.55
+  },
+  {
+    "code": "600132",
+    "name": "重庆啤酒",
+    "group": "V15.7蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-04",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破41.36点火",
+    "def_price": 37.07,
+    "res_price": 43.31
+  },
+  {
+    "code": "002958",
+    "name": "青农商行",
+    "group": "V15.7蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-04",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破3.10点火",
+    "def_price": 2.89,
+    "res_price": 3.09
+  },
+  {
+    "code": "000039",
+    "name": "中集集团",
+    "group": "V15.7蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-04",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破9.72点火",
+    "def_price": 8.58,
+    "res_price": 9.84
+  },
+  {
     "code": "000417",
     "name": "合百集团",
     "group": "V15.7低位龙头",
@@ -63,7 +118,7 @@
     "hit_times": 2,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 46.38,
+    "res_price": 46.54,
     "real_industry": "小金属"
   },
   {
