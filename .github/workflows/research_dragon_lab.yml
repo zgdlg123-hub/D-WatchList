@@ -1,10 +1,10 @@
-name: 🔬 V18.1 追龙副赛道 第二轮精调盲测（临时实验）
+name: 🐉 V18.1 追龙副赛道 全主板3200+家盲测实验室（临时实验）
 
 on:
   workflow_dispatch:
     inputs:
       max_stocks:
-        description: '回测主板股票数量（4000=全沪深主板全覆盖 | 2000=2000家）'
+        description: '回测主板股票数量（4000=全沪深主板3200+家全覆盖 | 2000=2000家）'
         required: false
         default: '4000'
         type: choice
@@ -12,12 +12,12 @@ on:
           - '4000'
           - '2000'
       days:
-        description: '回测交易日数（600=约2.5年）'
+        description: '回测交易日数（600=约2.5年完整4半年度）'
         required: false
         default: '600'
         type: string
       universe:
-        description: '样本池范围（all_mb=全沪深主板 | non_loss_15_500=15~500亿非亏）'
+        description: '样本池范围（all_mb=全部沪深主板含微盘大盘 | non_loss_15_500=15~500亿非亏）'
         required: false
         default: 'all_mb'
         type: choice
@@ -29,7 +29,7 @@ permissions:
   contents: write
 
 jobs:
-  dragon-lab-r2:
+  dragon-lab:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -55,20 +55,20 @@ jobs:
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
-      - name: 运行 V18.1 追龙副赛道第二轮 9变体×3滤网×3买法×3卖法（243组）精调
+      - name: 运行 V18.1 追龙副赛道 全主板3200+家 × 384组全矩阵盲测
         env:
           DRAGON_LAB_MAX_STOCKS: ${{ github.event.inputs.max_stocks || '4000' }}
           DRAGON_LAB_DAYS: ${{ github.event.inputs.days || '600' }}
           DRAGON_LAB_UNIVERSE: ${{ github.event.inputs.universe || 'all_mb' }}
-        run: python research_dragon_lab_r2.py
+        run: python research_dragon_lab.py
 
-      - name: 推送第二轮精调成绩单（docs/dragon_lab_r2.html）
+      - name: 提交手机端可直看的追龙成绩单（docs/dragon_lab.html）
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A docs/dragon_lab_r2.html docs/dragon_lab_r2.json || true
+          git add -A docs/dragon_lab.html docs/dragon_lab.json || true
           if ! git diff --staged --quiet; then
-            git commit -m "Publish V18.1 dragon lab round 2 report"
+            git commit -m "Publish V18.1 full-market dragon track backtest report"
             pushed=0
             for attempt in 1 2 3 4; do
               if git pull --rebase origin main && git push origin main; then
@@ -78,12 +78,12 @@ jobs:
               git rebase --abort 2>/dev/null || true
               git fetch origin main
               git reset --mixed origin/main
-              git add -A docs/dragon_lab_r2.html docs/dragon_lab_r2.json || true
+              git add -A docs/dragon_lab.html docs/dragon_lab.json || true
               if git diff --staged --quiet; then
                 pushed=1
                 break
               fi
-              git commit -m "Publish V18.1 dragon lab round 2 report" || true
+              git commit -m "Publish V18.1 full-market dragon track backtest report" || true
               if git push origin main; then
                 pushed=1
                 break
@@ -91,7 +91,7 @@ jobs:
               sleep 2
             done
             if [ "$pushed" -ne 1 ]; then
-              echo "❌ 多次同步推送第二轮报告失败" >&2
+              echo "❌ 多次同步推送追龙报告失败" >&2
               exit 1
             fi
           fi
