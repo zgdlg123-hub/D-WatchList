@@ -18,8 +18,8 @@ import core_v98 as v98
 # 3. 完整 4 半年度样本外切片 + 叠加 V18.0 主战双核组合净值/回撤对比
 # 4. 只有同时跨过 4 条硬性验收红线的组合才标记为「✅ 通过验真」，绝不靠眼红上线！
 
-DAYS = int(os.environ.get("DRAGON_LAB_DAYS", "600"))
-MAX_STOCKS = int(os.environ.get("DRAGON_LAB_MAX_STOCKS", "4000"))
+DAYS = int(os.environ.get("DRAGON_LAB_DAYS", "750"))
+MAX_STOCKS = int(os.environ.get("DRAGON_LAB_MAX_STOCKS", "5000"))
 UNIVERSE_MODE = os.environ.get("DRAGON_LAB_UNIVERSE", "all_mb").strip().lower()
 FEE_PCT = 0.20
 BUY_SLIP_PCT = 0.25
@@ -27,21 +27,26 @@ HTML_OUT = "docs/dragon_lab.html"
 JSON_OUT = "docs/dragon_lab.json"
 
 TRACK_NAMES = {
-    "D1_LOCK_ZT1": "D1 极品锁筹首板(合百原型)",
-    "D2_PURE_ZT2": "D2 提纯低位二连板",
-    "D3_SHOUYIN": "D3 真龙首阴·缩量龙回头",
-    "D4_N_REBOUND": "D4 涨停基因·N字反包启",
-    "D5_ZT1_PULL": "D5 首板断板·次日缩量回踩",
+    "D1_LOCK_ZT1": "D1 锁筹首板(合百原型)",
+    "D2_PURE_ZT2": "D2 低位二连板",
+    "D3_SHOUYIN": "D3 真龙首阴·龙回头",
+    "D4_N_REBOUND": "D4 涨停基因·N字反包",
+    "D5_ZT1_PULL": "D5 首板次日回踩",
     "D6_ALPHA_ZT1": "D6 强超额锁筹首板",
-    "D7_ALL_ZT1": "D7 全主板健康换手首板(大样本对照)",
-    "D8_HIGH_ZT3": "D8 三连板及以上真龙接力",
+    "D7_ALL_ZT1": "D7 健康换手首板",
+    "D8_HIGH_ZT3": "D8 三连板及以上接力",
+    "D9_BROAD_ZT1": "D9 宽池首板(大样本扩池)",
+    "D10_BROAD_ZT2": "D10 宽池二连板(大样本扩池)",
+    "D11_BROAD_PULL": "D11 宽池涨停后回调(大样本扩池)",
 }
 
 ENTRY_NAMES = {
     "E1_DIP15": "绿盘低吸(-1.5%)",
     "E2_DIP25": "深绿分歧(-2.5%)",
     "E3_FLAT0": "弱转强水面吸(0%)",
-    "E4_OPEN": "黄金窗开盘直买",
+    "E4_OPEN": "开盘直买(宽窗)",
+    "E5_WIDE_DIP15": "宽窗绿吸(-1.5%·开盘-4~+2%)",
+    "E6_LIGHT_DIP10": "浅绿低吸(-1.0%·开盘-3~+1.5%)",
 }
 
 EXIT_NAMES = {
@@ -258,12 +263,31 @@ def _worker_extract_stock_events(args):
         ):
             hit_tracks.append(("D7_ALL_ZT1", round(75.0 + aid_v * 1.2 - scr_v * 0.2, 1)))
 
-        # D8: 三连板及以上真龙接力（bc_i >= 3、非一字换手板、无排雷）
+        # D8: 三连板及以上真龙接力（放宽灯数>=3、换手1.5~35%）
         if (
-            bool(zt[i]) and bc_i >= 3 and (not is_one_word) and (not fatal)
-            and (4.0 <= t_v <= 24.0) and ln >= 5
+            bool(zt[i]) and bc_i >= 3 and (not is_one_word)
+            and (1.5 <= t_v <= 35.0) and ln >= 3
         ):
             hit_tracks.append(("D8_HIGH_ZT3", round(85.0 + bc_i * 3.0 + aid_v, 1)))
+
+        # D9: 宽池首板（放宽60日涨幅<=80%、换手1.2~35%、灯数>=2，扩大首板样本）
+        if (
+            bool(zt[i]) and bc_i == 1 and (not is_one_word)
+            and g60_v <= 80.0 and (1.2 <= t_v <= 35.0) and ln >= 2
+        ):
+            hit_tracks.append(("D9_BROAD_ZT1", round(76.0 + aid_v - scr_v * 0.15, 1)))
+
+        # D10: 宽池二连板（放宽60日涨幅<=90%、换手1.5~35%、灯数>=3，扩大二连板样本）
+        if (
+            bool(zt[i]) and bc_i >= 2 and (not is_one_word)
+            and g60_v <= 90.0 and (1.5 <= t_v <= 35.0) and ln >= 3
+        ):
+            hit_tracks.append(("D10_BROAD_ZT2", round(80.0 + aid_v - scr_v * 0.2, 1)))
+
+        # D11: 宽池涨停后1~4日回调（近5日内曾涨停，今日未涨停且涨跌幅在 -8%~+3% 之间，扩大回调样本）
+        if (not bool(zt[i])) and (int(np.sum(zt[max(0, i - 5):i])) >= 1):
+            if (-8.0 <= float(pct[i]) <= 3.0) and (float(est_amt[i]) >= liq_floor * 0.5):
+                hit_tracks.append(("D11_BROAD_PULL", round(74.0 + aid_v - abs(float(pct[i])) * 0.5, 1)))
 
         for trk, sc_val in hit_tracks:
             events.append({
@@ -299,8 +323,18 @@ def simulate_trade(sig_close, fut, entry_mode, exit_mode):
             if l1 <= sig_close + 1e-4:
                 entry_px = min(o1, sig_close) * (1.0 + BUY_SLIP_PCT / 100.0)
     elif entry_mode == "E4_OPEN":
-        if -2.5 <= open_pct <= 1.5:
+        if -3.5 <= open_pct <= 2.5:
             entry_px = o1 * (1.0 + BUY_SLIP_PCT / 100.0)
+    elif entry_mode == "E5_WIDE_DIP15":
+        if -4.0 <= open_pct <= 2.0:
+            dip = round(sig_close * 0.985, 2)
+            if l1 <= dip + 1e-4:
+                entry_px = min(o1, dip) * (1.0 + BUY_SLIP_PCT / 100.0)
+    elif entry_mode == "E6_LIGHT_DIP10":
+        if -3.0 <= open_pct <= 1.5:
+            dip = round(sig_close * 0.990, 2)
+            if l1 <= dip + 1e-4:
+                entry_px = min(o1, dip) * (1.0 + BUY_SLIP_PCT / 100.0)
 
     if entry_px is None or entry_px <= 0:
         return None
@@ -397,7 +431,7 @@ def evaluate_combo(events, gate_fn, entry_mode, exit_mode, half_bounds):
 
     trades = []
     for d in sorted(by_day.keys()):
-        day_list = sorted(by_day[d], key=lambda x: x["score"], reverse=True)[:2]
+        day_list = sorted(by_day[d], key=lambda x: x["score"], reverse=True)[:4]
         for ev in day_list:
             sim = simulate_trade(ev["sig_close"], ev["fut"], entry_mode, exit_mode)
             if sim is not None:
@@ -528,7 +562,7 @@ def build_ai_copy_text(report_obj):
         f"V18.0主战基准(S45%/A25%·卖7T5)：{base.get('trades', 0)}笔 | 累计收益 {base.get('total_ret_pct', 0):+.2f}% | 最大回撤 -{base.get('max_dd_pct', 0):.2f}% | 收益回撤比 {base.get('calmar', 0)}",
         f"总穷举组合：{report_obj.get('total_combos', 0)}组 | ✅通过全部4条硬红线：{report_obj.get('passed_count', 0)}组",
         "",
-        "=== 一、8大追龙赛道各自最佳表现（D1~D8全覆盖诊断） ===",
+        "=== 一、11大追龙赛道各自最佳表现（D1~D11全覆盖诊断） ===",
     ]
     tb_list = report_obj.get("track_bests") or []
     if not tb_list:
@@ -651,7 +685,7 @@ def render_html_report(report_obj):
     </div>
     <div class="sum-box">
       • <b>V18.0 主战双核基准（纯主仓 S=45%/A=25% · 卖7·T+5）</b>：共 {base_pf["trades"]} 笔 ｜ 2年累计收益 <b class="up">{base_pf["total_ret_pct"]:+.2f}%</b> ｜ 最大回撤 <b class="dn">-{base_pf["max_dd_pct"]:.2f}%</b> ｜ 收益/回撤比 <b>{base_pf["calmar"]}</b><br>
-      • <b>追龙盲测结论</b>：本次共穷举测试 <b>{report_obj["total_combos"]}</b> 组（8赛道 × 4滤网 × 4买法 × 3卖法（共384组）），共有 <b style="color:#4ade80;">{len(passed)}</b> 组通过全部 4 条硬性红线！
+      • <b>追龙盲测结论</b>：本次共穷举测试 <b>{report_obj["total_combos"]}</b> 组（11赛道 × 4滤网 × 6买法 × 3卖法（共792组）），共有 <b style="color:#4ade80;">{len(passed)}</b> 组通过全部 4 条硬性红线！
     </div>
     <div class="tbox">
       <table>
