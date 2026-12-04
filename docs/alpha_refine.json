@@ -1,0 +1,566 @@
+{
+  "generated_at": "2026-12-04 17:58:38",
+  "stock_count": 2951,
+  "date_range": "2022-02-10 ~ 2026-12-04 (1170交易日)",
+  "split_date": "2024-12-30",
+  "pick_source": "自动读取第1批 Alpha Factory OOS Top4 优胜家族",
+  "sector_source": "市值波动风格簇(云端行业接口降级)",
+  "plateau_reports": [
+    {
+      "strat": "F01_BOTTOM_VCP",
+      "strat_name": "A1.底部蓄势VCP起爆(低位缩波放量)",
+      "gate": "G1_V18_BULL",
+      "entry": "M4_T1_BREAK",
+      "exit": "X3_T20_MA10",
+      "points": [
+        {
+          "pkey": "P_M20",
+          "label": "参数-20%",
+          "oos_avg": 2.64,
+          "oos_win": 50.6,
+          "oos_cnt": 77
+        },
+        {
+          "pkey": "P_M10",
+          "label": "参数-10%",
+          "oos_avg": 1.4,
+          "oos_win": 44.7,
+          "oos_cnt": 132
+        },
+        {
+          "pkey": "P_000",
+          "label": "基准参数",
+          "oos_avg": 0.77,
+          "oos_win": 43.7,
+          "oos_cnt": 174
+        },
+        {
+          "pkey": "P_P10",
+          "label": "参数+10%",
+          "oos_avg": 0.48,
+          "oos_win": 44.0,
+          "oos_cnt": 182
+        },
+        {
+          "pkey": "P_P20",
+          "label": "参数+20%",
+          "oos_avg": 0.37,
+          "oos_win": 41.7,
+          "oos_cnt": 192
+        }
+      ],
+      "pos_scales": 5,
+      "is_plateau": true
+    },
+    {
+      "strat": "F10_WEEK_RESON",
+      "strat_name": "G1.周日多周期共振主升(周多头+周MACD+日放量)",
+      "gate": "G4_EARN_SAFE",
+      "entry": "M2_T1_DIP15",
+      "exit": "X1_T5_SELL7",
+      "points": [
+        {
+          "pkey": "P_M20",
+          "label": "参数-20%",
+          "oos_avg": 0.29,
+          "oos_win": 59.8,
+          "oos_cnt": 338
+        },
+        {
+          "pkey": "P_M10",
+          "label": "参数-10%",
+          "oos_avg": 0.35,
+          "oos_win": 60.7,
+          "oos_cnt": 484
+        },
+        {
+          "pkey": "P_000",
+          "label": "基准参数",
+          "oos_avg": 0.35,
+          "oos_win": 60.0,
+          "oos_cnt": 580
+        },
+        {
+          "pkey": "P_P10",
+          "label": "参数+10%",
+          "oos_avg": 0.25,
+          "oos_win": 59.8,
+          "oos_cnt": 632
+        },
+        {
+          "pkey": "P_P20",
+          "label": "参数+20%",
+          "oos_avg": 0.1,
+          "oos_win": 58.4,
+          "oos_cnt": 664
+        }
+      ],
+      "pos_scales": 5,
+      "is_plateau": true
+    },
+    {
+      "strat": "F06_ZT_N_WAVE",
+      "strat_name": "C2.涨停基因·N字反包(涨停后回踩不破再启)",
+      "gate": "G1_V18_BULL",
+      "entry": "M2_T1_DIP15",
+      "exit": "X1_T5_SELL7",
+      "points": [
+        {
+          "pkey": "P_M20",
+          "label": "参数-20%",
+          "oos_avg": 0.79,
+          "oos_win": 63.2,
+          "oos_cnt": 57
+        },
+        {
+          "pkey": "P_M10",
+          "label": "参数-10%",
+          "oos_avg": 0.4,
+          "oos_win": 56.9,
+          "oos_cnt": 123
+        },
+        {
+          "pkey": "P_000",
+          "label": "基准参数",
+          "oos_avg": 0.17,
+          "oos_win": 54.0,
+          "oos_cnt": 235
+        },
+        {
+          "pkey": "P_P10",
+          "label": "参数+10%",
+          "oos_avg": 0.13,
+          "oos_win": 55.2,
+          "oos_cnt": 326
+        },
+        {
+          "pkey": "P_P20",
+          "label": "参数+20%",
+          "oos_avg": 0.52,
+          "oos_win": 58.2,
+          "oos_cnt": 373
+        }
+      ],
+      "pos_scales": 5,
+      "is_plateau": true
+    },
+    {
+      "strat": "F07_ICE_REV",
+      "strat_name": "D1.极端冰点错杀反弹(RSI6<22+BIAS<-11%+承接)",
+      "gate": "G0_RAW",
+      "entry": "M4_T1_BREAK",
+      "exit": "X1_T5_SELL7",
+      "points": [
+        {
+          "pkey": "P_M20",
+          "label": "参数-20%",
+          "oos_avg": -0.05,
+          "oos_win": 52.5,
+          "oos_cnt": 61
+        },
+        {
+          "pkey": "P_M10",
+          "label": "参数-10%",
+          "oos_avg": -0.2,
+          "oos_win": 53.6,
+          "oos_cnt": 110
+        },
+        {
+          "pkey": "P_000",
+          "label": "基准参数",
+          "oos_avg": -0.28,
+          "oos_win": 53.8,
+          "oos_cnt": 173
+        },
+        {
+          "pkey": "P_P10",
+          "label": "参数+10%",
+          "oos_avg": -0.65,
+          "oos_win": 49.3,
+          "oos_cnt": 294
+        },
+        {
+          "pkey": "P_P20",
+          "label": "参数+20%",
+          "oos_avg": -0.47,
+          "oos_win": 49.2,
+          "oos_cnt": 457
+        }
+      ],
+      "pos_scales": 0,
+      "is_plateau": false
+    }
+  ],
+  "overlay_reports": [
+    {
+      "strat": "F01_BOTTOM_VCP",
+      "modes": [
+        {
+          "key": "OF0_BASE",
+          "label": "基线(无附加叠加)",
+          "all_cnt": 351,
+          "oos_cnt": 174,
+          "oos_win": 43.7,
+          "oos_avg": 0.77,
+          "oos_pl": 1.65,
+          "pos_all": 6,
+          "pos_oos": 4
+        },
+        {
+          "key": "OF1_SECTOR_TOP",
+          "label": "主线板块(当日行业涨幅前25%+非弱势)",
+          "all_cnt": 236,
+          "oos_cnt": 121,
+          "oos_win": 41.3,
+          "oos_avg": 0.36,
+          "oos_pl": 1.6,
+          "pos_all": 5,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF2_STYLE_MATCH",
+          "label": "风格剪刀差顺势(小盘/大盘风格匹配)",
+          "all_cnt": 304,
+          "oos_cnt": 150,
+          "oos_win": 42.0,
+          "oos_avg": 0.21,
+          "oos_pl": 1.49,
+          "pos_all": 5,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF3_CHIP_VACUUM",
+          "label": "筹码真空区(近60日获利盘70%~96%+无顶压)",
+          "all_cnt": 179,
+          "oos_cnt": 73,
+          "oos_win": 46.6,
+          "oos_avg": 2.17,
+          "oos_pl": 2.15,
+          "pos_all": 6,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF4_COMBO_ELITE",
+          "label": "全维叠加(主线板块+筹码无压+风格不逆风)",
+          "all_cnt": 177,
+          "oos_cnt": 90,
+          "oos_win": 33.3,
+          "oos_avg": -1.48,
+          "oos_pl": 1.1,
+          "pos_all": 2,
+          "pos_oos": 0
+        }
+      ]
+    },
+    {
+      "strat": "F10_WEEK_RESON",
+      "modes": [
+        {
+          "key": "OF0_BASE",
+          "label": "基线(无附加叠加)",
+          "all_cnt": 1094,
+          "oos_cnt": 580,
+          "oos_win": 60.0,
+          "oos_avg": 0.35,
+          "oos_pl": 0.8,
+          "pos_all": 4,
+          "pos_oos": 4
+        },
+        {
+          "key": "OF1_SECTOR_TOP",
+          "label": "主线板块(当日行业涨幅前25%+非弱势)",
+          "all_cnt": 601,
+          "oos_cnt": 352,
+          "oos_win": 59.7,
+          "oos_avg": 0.29,
+          "oos_pl": 0.79,
+          "pos_all": 4,
+          "pos_oos": 4
+        },
+        {
+          "key": "OF2_STYLE_MATCH",
+          "label": "风格剪刀差顺势(小盘/大盘风格匹配)",
+          "all_cnt": 967,
+          "oos_cnt": 531,
+          "oos_win": 59.5,
+          "oos_avg": 0.37,
+          "oos_pl": 0.83,
+          "pos_all": 3,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF3_CHIP_VACUUM",
+          "label": "筹码真空区(近60日获利盘70%~96%+无顶压)",
+          "all_cnt": 319,
+          "oos_cnt": 187,
+          "oos_win": 55.6,
+          "oos_avg": 0.18,
+          "oos_pl": 0.88,
+          "pos_all": 2,
+          "pos_oos": 2
+        },
+        {
+          "key": "OF4_COMBO_ELITE",
+          "label": "全维叠加(主线板块+筹码无压+风格不逆风)",
+          "all_cnt": 527,
+          "oos_cnt": 319,
+          "oos_win": 58.0,
+          "oos_avg": 0.18,
+          "oos_pl": 0.8,
+          "pos_all": 4,
+          "pos_oos": 4
+        }
+      ]
+    },
+    {
+      "strat": "F06_ZT_N_WAVE",
+      "modes": [
+        {
+          "key": "OF0_BASE",
+          "label": "基线(无附加叠加)",
+          "all_cnt": 440,
+          "oos_cnt": 235,
+          "oos_win": 54.0,
+          "oos_avg": 0.17,
+          "oos_pl": 0.92,
+          "pos_all": 7,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF1_SECTOR_TOP",
+          "label": "主线板块(当日行业涨幅前25%+非弱势)",
+          "all_cnt": 209,
+          "oos_cnt": 133,
+          "oos_win": 53.4,
+          "oos_avg": 0.2,
+          "oos_pl": 0.96,
+          "pos_all": 6,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF2_STYLE_MATCH",
+          "label": "风格剪刀差顺势(小盘/大盘风格匹配)",
+          "all_cnt": 364,
+          "oos_cnt": 207,
+          "oos_win": 53.6,
+          "oos_avg": 0.17,
+          "oos_pl": 0.93,
+          "pos_all": 5,
+          "pos_oos": 2
+        },
+        {
+          "key": "OF3_CHIP_VACUUM",
+          "label": "筹码真空区(近60日获利盘70%~96%+无顶压)",
+          "all_cnt": 119,
+          "oos_cnt": 66,
+          "oos_win": 57.6,
+          "oos_avg": 0.15,
+          "oos_pl": 0.79,
+          "pos_all": 5,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF4_COMBO_ELITE",
+          "label": "全维叠加(主线板块+筹码无压+风格不逆风)",
+          "all_cnt": 175,
+          "oos_cnt": 113,
+          "oos_win": 52.2,
+          "oos_avg": -0.01,
+          "oos_pl": 0.91,
+          "pos_all": 5,
+          "pos_oos": 2
+        }
+      ]
+    },
+    {
+      "strat": "F07_ICE_REV",
+      "modes": [
+        {
+          "key": "OF0_BASE",
+          "label": "基线(无附加叠加)",
+          "all_cnt": 389,
+          "oos_cnt": 173,
+          "oos_win": 53.8,
+          "oos_avg": -0.28,
+          "oos_pl": 0.76,
+          "pos_all": 6,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF1_SECTOR_TOP",
+          "label": "主线板块(当日行业涨幅前25%+非弱势)",
+          "all_cnt": 132,
+          "oos_cnt": 76,
+          "oos_win": 51.3,
+          "oos_avg": -0.67,
+          "oos_pl": 0.67,
+          "pos_all": 4,
+          "pos_oos": 2
+        },
+        {
+          "key": "OF2_STYLE_MATCH",
+          "label": "风格剪刀差顺势(小盘/大盘风格匹配)",
+          "all_cnt": 296,
+          "oos_cnt": 141,
+          "oos_win": 50.4,
+          "oos_avg": -0.47,
+          "oos_pl": 0.79,
+          "pos_all": 6,
+          "pos_oos": 3
+        },
+        {
+          "key": "OF3_CHIP_VACUUM",
+          "label": "筹码真空区(近60日获利盘70%~96%+无顶压)",
+          "all_cnt": 0,
+          "oos_cnt": 0,
+          "oos_win": 0.0,
+          "oos_avg": 0.0,
+          "oos_pl": 0.0,
+          "pos_all": 0,
+          "pos_oos": 0
+        },
+        {
+          "key": "OF4_COMBO_ELITE",
+          "label": "全维叠加(主线板块+筹码无压+风格不逆风)",
+          "all_cnt": 88,
+          "oos_cnt": 47,
+          "oos_win": 48.9,
+          "oos_avg": -1.09,
+          "oos_pl": 0.59,
+          "pos_all": 4,
+          "pos_oos": 2
+        }
+      ]
+    }
+  ],
+  "portfolio_members": [
+    "F01_BOTTOM_VCP(OF3_CHIP_VACUUM)",
+    "F10_WEEK_RESON(OF2_STYLE_MATCH)",
+    "F06_ZT_N_WAVE(OF1_SECTOR_TOP)",
+    "F07_ICE_REV(OF0_BASE)"
+  ],
+  "portfolio_corr": {
+    "F01_BOTTOM_VCP(OF3_CHIP_VACUUM) vs F10_WEEK_RESON(OF2_STYLE_MATCH)": -0.051,
+    "F01_BOTTOM_VCP(OF3_CHIP_VACUUM) vs F06_ZT_N_WAVE(OF1_SECTOR_TOP)": 0.064,
+    "F01_BOTTOM_VCP(OF3_CHIP_VACUUM) vs F07_ICE_REV(OF0_BASE)": 0.037,
+    "F10_WEEK_RESON(OF2_STYLE_MATCH) vs F06_ZT_N_WAVE(OF1_SECTOR_TOP)": 0.09,
+    "F10_WEEK_RESON(OF2_STYLE_MATCH) vs F07_ICE_REV(OF0_BASE)": 0.011,
+    "F06_ZT_N_WAVE(OF1_SECTOR_TOP) vs F07_ICE_REV(OF0_BASE)": 0.009
+  },
+  "stress_scenarios": [
+    {
+      "name": "标准4槽(25%/槽 · 常规滑点0.25%)",
+      "full": {
+        "trades": 784,
+        "win": 54.6,
+        "ret": 43.88,
+        "cagr": 8.4,
+        "dd": 44.75,
+        "calmar": 0.19
+      },
+      "oos": {
+        "trades": 394,
+        "win": 54.3,
+        "ret": 31.11,
+        "cagr": 15.11,
+        "dd": 33.78,
+        "calmar": 0.45
+      }
+    },
+    {
+      "name": "集中3槽(33%/槽 · 常规滑点0.25%)",
+      "full": {
+        "trades": 619,
+        "win": 54.1,
+        "ret": 38.31,
+        "cagr": 7.45,
+        "dd": 50.64,
+        "calmar": 0.15
+      },
+      "oos": {
+        "trades": 305,
+        "win": 53.1,
+        "ret": 29.49,
+        "cagr": 14.37,
+        "dd": 37.53,
+        "calmar": 0.38
+      }
+    },
+    {
+      "name": "分散5槽(20%/槽 · 常规滑点0.25%)",
+      "full": {
+        "trades": 939,
+        "win": 55.5,
+        "ret": 52.02,
+        "cagr": 9.73,
+        "dd": 34.69,
+        "calmar": 0.28
+      },
+      "oos": {
+        "trades": 469,
+        "win": 54.8,
+        "ret": 34.94,
+        "cagr": 16.85,
+        "dd": 28.98,
+        "calmar": 0.58
+      }
+    },
+    {
+      "name": "4槽 + 连亏3笔自动半仓风控",
+      "full": {
+        "trades": 784,
+        "win": 54.6,
+        "ret": 70.22,
+        "cagr": 12.51,
+        "dd": 38.24,
+        "calmar": 0.33
+      },
+      "oos": {
+        "trades": 394,
+        "win": 54.3,
+        "ret": 41.03,
+        "cagr": 19.56,
+        "dd": 30.1,
+        "calmar": 0.65
+      }
+    },
+    {
+      "name": "极端压力测试：4槽 + 微盘双倍滑点(0.45%)",
+      "full": {
+        "trades": 784,
+        "win": 54.1,
+        "ret": -2.77,
+        "cagr": -0.62,
+        "dd": 50.56,
+        "calmar": -0.01
+      },
+      "oos": {
+        "trades": 394,
+        "win": 53.8,
+        "ret": 7.67,
+        "cagr": 3.92,
+        "dd": 36.71,
+        "calmar": 0.11
+      }
+    },
+    {
+      "name": "极端压测 + 连亏3笔半仓护盾",
+      "full": {
+        "trades": 784,
+        "win": 54.1,
+        "ret": 17.86,
+        "cagr": 3.71,
+        "dd": 44.15,
+        "calmar": 0.08
+      },
+      "oos": {
+        "trades": 394,
+        "win": 53.8,
+        "ret": 17.17,
+        "cagr": 8.58,
+        "dd": 32.82,
+        "calmar": 0.26
+      }
+    }
+  ]
+}

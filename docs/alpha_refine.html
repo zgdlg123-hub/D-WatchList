@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🔬 Alpha Factory 第2批 · 参数高原与拼盘压测报告</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    body { margin: 0; background: #090d16; color: #e2e8f0; padding: 12px; }
+    .wrap { max-width: 1360px; margin: 0 auto; }
+    .top-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    h1 { font-size: 18px; color: #facc15; margin: 0; }
+    h2 { font-size: 15px; color: #38bdf8; margin: 16px 0 8px 0; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .btn-copy { border: none; border-radius: 10px; padding: 10px 15px; font-size: 13.5px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, #16a34a, #059669); color: #fff; }
+    .btn-sub { border: 1px solid #38bdf8; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; background: #141d2e; color: #bae6fd; text-decoration: none; }
+    .copy-toast { display: none; margin-bottom: 10px; padding: 9px 12px; border-radius: 9px; background: rgba(22,163,74,0.22); border: 1.5px solid #22c55e; color: #86efac; font-size: 12.5px; font-weight: 800; }
+    .copy-toast.show { display: block; }
+    .raw-wrap { display: none; margin-bottom: 12px; background: #0f1624; border: 1.5px solid #38bdf8; border-radius: 10px; padding: 10px; }
+    .raw-wrap.show { display: block; }
+    .raw-wrap textarea { width: 100%; height: 240px; background: #090d16; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px; font-size: 11.5px; line-height: 1.5; }
+    .sum-box { background: #0f1624; border: 1.5px solid #38bdf8; border-radius: 12px; padding: 11px 13px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.7; }
+    .tbox { overflow-x: auto; background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 920px; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }
+    th { background: #141d2e; color: #94a3b8; }
+    .sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+    .up { color: #f87171; } .dn { color: #4ade80; }
+    .ok { background: #16a34a; color: #fff; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+    .bad { background: rgba(220,38,38,0.22); color: #fca5a5; border: 1px solid #ef4444; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-hd">
+      <h1>🔬 Alpha Factory 第2批 · 参数高原 / 主线板块 / 筹码 / 拼盘压力测试</h1>
+      <a class="btn-sub" href="./alpha_factory.html">← 看第1批总榜</a>
+    </div>
+    <div class="action-bar">
+      <button type="button" class="btn-copy" id="btnCopyAi" onclick="copyAiReport()">📋 一键复制第2批深度提纯成绩单发给委员会</button>
+      <button type="button" class="btn-sub" onclick="toggleRawText()">👁️ 展开纯文本(备用手选)</button>
+    </div>
+    <div id="copyToast" class="copy-toast">✅ 已复制第2批深度提纯与压力测试成绩单！直接粘贴发给我即可定型 V19.0。</div>
+    <div id="rawWrap" class="raw-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:#93c5fd;">
+        <span>📋 如剪贴板被拦截，点全选手动复制：</span>
+        <button type="button" class="btn-sub" style="padding:4px 9px;font-size:11.5px;" onclick="selectAllRaw()">全选文本</button>
+      </div>
+      <textarea id="aiCopyBox" readonly>【🔬 Alpha Factory 第2批 · 深度提纯 / 参数高原 / 行业主线 / 拼盘压测成绩单】
+生成时间：2026-12-04 17:58:38 | 样本：2951只全主板 | 区间：2022-02-10 ~ 2026-12-04 (1170交易日) | 盲测分界：2024-12-30
+候选来源：自动读取第1批 Alpha Factory OOS Top4 优胜家族 | 行业数据源：市值波动风格簇(云端行业接口降级)
+
+=== 一、参数高原检验（-20% ~ +20% 扰动，严打孤点过拟合） ===
+- F01_BOTTOM_VCP(G1_V18_BULL/M4_T1_BREAK/X3_T20_MA10) [✅真高原·5/5档为正] =&gt; 参数-20%:盲均+2.64%(胜50.6%,77笔) | 参数-10%:盲均+1.40%(胜44.7%,132笔) | 基准参数:盲均+0.77%(胜43.7%,174笔) | 参数+10%:盲均+0.48%(胜44.0%,182笔) | 参数+20%:盲均+0.37%(胜41.7%,192笔)
+- F10_WEEK_RESON(G4_EARN_SAFE/M2_T1_DIP15/X1_T5_SELL7) [✅真高原·5/5档为正] =&gt; 参数-20%:盲均+0.29%(胜59.8%,338笔) | 参数-10%:盲均+0.35%(胜60.7%,484笔) | 基准参数:盲均+0.35%(胜60.0%,580笔) | 参数+10%:盲均+0.25%(胜59.8%,632笔) | 参数+20%:盲均+0.10%(胜58.4%,664笔)
+- F06_ZT_N_WAVE(G1_V18_BULL/M2_T1_DIP15/X1_T5_SELL7) [✅真高原·5/5档为正] =&gt; 参数-20%:盲均+0.79%(胜63.2%,57笔) | 参数-10%:盲均+0.40%(胜56.9%,123笔) | 基准参数:盲均+0.17%(胜54.0%,235笔) | 参数+10%:盲均+0.13%(胜55.2%,326笔) | 参数+20%:盲均+0.52%(胜58.2%,373笔)
+- F07_ICE_REV(G0_RAW/M4_T1_BREAK/X1_T5_SELL7) [❌疑过拟合·0/5档为正] =&gt; 参数-20%:盲均-0.05%(胜52.5%,61笔) | 参数-10%:盲均-0.20%(胜53.6%,110笔) | 基准参数:盲均-0.28%(胜53.8%,173笔) | 参数+10%:盲均-0.65%(胜49.3%,294笔) | 参数+20%:盲均-0.47%(胜49.2%,457笔)
+
+=== 二、维度1/2/4 附加精筛对比（主线板块 / 风格剪刀差 / 筹码真空区） ===
+- F01_BOTTOM_VCP =&gt; OF0_BASE:全351/盲174笔·盲胜43.7%·盲均+0.77%·6/8正 | OF1_SECTOR_TOP:全236/盲121笔·盲胜41.3%·盲均+0.36%·5/8正 | OF2_STYLE_MATCH:全304/盲150笔·盲胜42.0%·盲均+0.21%·5/8正 | OF3_CHIP_VACUUM:全179/盲73笔·盲胜46.6%·盲均+2.17%·6/8正 | OF4_COMBO_ELITE:全177/盲90笔·盲胜33.3%·盲均-1.48%·2/8正
+- F10_WEEK_RESON =&gt; OF0_BASE:全1094/盲580笔·盲胜60.0%·盲均+0.35%·4/8正 | OF1_SECTOR_TOP:全601/盲352笔·盲胜59.7%·盲均+0.29%·4/8正 | OF2_STYLE_MATCH:全967/盲531笔·盲胜59.5%·盲均+0.37%·3/8正 | OF3_CHIP_VACUUM:全319/盲187笔·盲胜55.6%·盲均+0.18%·2/8正 | OF4_COMBO_ELITE:全527/盲319笔·盲胜58.0%·盲均+0.18%·4/8正
+- F06_ZT_N_WAVE =&gt; OF0_BASE:全440/盲235笔·盲胜54.0%·盲均+0.17%·7/8正 | OF1_SECTOR_TOP:全209/盲133笔·盲胜53.4%·盲均+0.20%·6/8正 | OF2_STYLE_MATCH:全364/盲207笔·盲胜53.6%·盲均+0.17%·5/8正 | OF3_CHIP_VACUUM:全119/盲66笔·盲胜57.6%·盲均+0.15%·5/8正 | OF4_COMBO_ELITE:全175/盲113笔·盲胜52.2%·盲均-0.01%·5/8正
+- F07_ICE_REV =&gt; OF0_BASE:全389/盲173笔·盲胜53.8%·盲均-0.28%·6/8正 | OF1_SECTOR_TOP:全132/盲76笔·盲胜51.3%·盲均-0.67%·4/8正 | OF2_STYLE_MATCH:全296/盲141笔·盲胜50.4%·盲均-0.47%·6/8正 | OF3_CHIP_VACUUM:全0/盲0笔·盲胜0.0%·盲均+0.00%·0/8正 | OF4_COMBO_ELITE:全88/盲47笔·盲胜48.9%·盲均-1.09%·4/8正
+
+=== 三、正交拼盘与账户级风控压力测试（盲测 OOS 40% vs 全周期 4~5年） ===
+拼盘成员：F01_BOTTOM_VCP(OF3_CHIP_VACUUM) + F10_WEEK_RESON(OF2_STYLE_MATCH) + F06_ZT_N_WAVE(OF1_SECTOR_TOP) + F07_ICE_REV(OF0_BASE)
+家族日收益相关系数：F01_BOTTOM_VCP(OF3_CHIP_VACUUM) vs F10_WEEK_RESON(OF2_STYLE_MATCH)=-0.05 | F01_BOTTOM_VCP(OF3_CHIP_VACUUM) vs F06_ZT_N_WAVE(OF1_SECTOR_TOP)=+0.06 | F01_BOTTOM_VCP(OF3_CHIP_VACUUM) vs F07_ICE_REV(OF0_BASE)=+0.04 | F10_WEEK_RESON(OF2_STYLE_MATCH) vs F06_ZT_N_WAVE(OF1_SECTOR_TOP)=+0.09 | F10_WEEK_RESON(OF2_STYLE_MATCH) vs F07_ICE_REV(OF0_BASE)=+0.01 | F06_ZT_N_WAVE(OF1_SECTOR_TOP) vs F07_ICE_REV(OF0_BASE)=+0.01
+- 标准4槽(25%/槽 · 常规滑点0.25%) =&gt; 全周期:累计+43.9% 年化+8.4% 回撤-44.75% 卡玛0.19 | 纯盲测(OOS):累计+31.1% 年化+15.1% 回撤-33.78% 卡玛0.45
+- 集中3槽(33%/槽 · 常规滑点0.25%) =&gt; 全周期:累计+38.3% 年化+7.5% 回撤-50.64% 卡玛0.15 | 纯盲测(OOS):累计+29.5% 年化+14.4% 回撤-37.53% 卡玛0.38
+- 分散5槽(20%/槽 · 常规滑点0.25%) =&gt; 全周期:累计+52.0% 年化+9.7% 回撤-34.69% 卡玛0.28 | 纯盲测(OOS):累计+34.9% 年化+16.9% 回撤-28.98% 卡玛0.58
+- 4槽 + 连亏3笔自动半仓风控 =&gt; 全周期:累计+70.2% 年化+12.5% 回撤-38.24% 卡玛0.33 | 纯盲测(OOS):累计+41.0% 年化+19.6% 回撤-30.10% 卡玛0.65
+- 极端压力测试：4槽 + 微盘双倍滑点(0.45%) =&gt; 全周期:累计-2.8% 年化-0.6% 回撤-50.56% 卡玛-0.01 | 纯盲测(OOS):累计+7.7% 年化+3.9% 回撤-36.71% 卡玛0.11
+- 极端压测 + 连亏3笔半仓护盾 =&gt; 全周期:累计+17.9% 年化+3.7% 回撤-44.15% 卡玛0.08 | 纯盲测(OOS):累计+17.2% 年化+8.6% 回撤-32.82% 卡玛0.26
+
+请16人投研委员会依据以上参数高原、主线/筹码增益和压力测试结果，最终敲定进入第3批(V19.0实盘系统)的独家策略与风控参数！</textarea>
+    </div>
+    <div class="sum-box">
+      • <b>样本与周期</b>：2951 只全主板 ｜ 2022-02-10 ~ 2026-12-04 (1170交易日) ｜ <b>纯盲测期(OOS 40%) ＞ 2024-12-30</b><br>
+      • <b>候选来源</b>：自动读取第1批 Alpha Factory OOS Top4 优胜家族 ｜ <b>板块数据</b>：市值波动风格簇(云端行业接口降级)
+    </div>
+
+    <h2>一、参数高原稳定性检验（-20% ~ +20% 扰动 · OOS 纯盲测均益）</h2>
+    <div class="tbox">
+      <table>
+        <thead><tr><th>优胜家族（滤网/买法/卖法）</th><th>-20%</th><th>-10%</th><th>基准(0%)</th><th>+10%</th><th>+20%</th><th>正档数</th><th>高原结论</th></tr></thead>
+        <tbody><tr><td style='text-align:left;'><b>A1.底部蓄势VCP起爆(低位缩波放量)</b><div class='sub'>G1_V18_BULL / M4_T1_BREAK / X3_T20_MA10</div></td><td class='up'><b>+2.64%</b><div class='sub'>胜50.6% · 77笔</div></td><td class='up'><b>+1.40%</b><div class='sub'>胜44.7% · 132笔</div></td><td class='up'><b>+0.77%</b><div class='sub'>胜43.7% · 174笔</div></td><td class='up'><b>+0.48%</b><div class='sub'>胜44.0% · 182笔</div></td><td class='up'><b>+0.37%</b><div class='sub'>胜41.7% · 192笔</div></td><td><b>5/5</b></td><td><span class="ok">✅ 真高原</span></td></tr><tr><td style='text-align:left;'><b>G1.周日多周期共振主升(周多头+周MACD+日放量)</b><div class='sub'>G4_EARN_SAFE / M2_T1_DIP15 / X1_T5_SELL7</div></td><td class='up'><b>+0.29%</b><div class='sub'>胜59.8% · 338笔</div></td><td class='up'><b>+0.35%</b><div class='sub'>胜60.7% · 484笔</div></td><td class='up'><b>+0.35%</b><div class='sub'>胜60.0% · 580笔</div></td><td class='up'><b>+0.25%</b><div class='sub'>胜59.8% · 632笔</div></td><td class='up'><b>+0.10%</b><div class='sub'>胜58.4% · 664笔</div></td><td><b>5/5</b></td><td><span class="ok">✅ 真高原</span></td></tr><tr><td style='text-align:left;'><b>C2.涨停基因·N字反包(涨停后回踩不破再启)</b><div class='sub'>G1_V18_BULL / M2_T1_DIP15 / X1_T5_SELL7</div></td><td class='up'><b>+0.79%</b><div class='sub'>胜63.2% · 57笔</div></td><td class='up'><b>+0.40%</b><div class='sub'>胜56.9% · 123笔</div></td><td class='up'><b>+0.17%</b><div class='sub'>胜54.0% · 235笔</div></td><td class='up'><b>+0.13%</b><div class='sub'>胜55.2% · 326笔</div></td><td class='up'><b>+0.52%</b><div class='sub'>胜58.2% · 373笔</div></td><td><b>5/5</b></td><td><span class="ok">✅ 真高原</span></td></tr><tr><td style='text-align:left;'><b>D1.极端冰点错杀反弹(RSI6&lt;22+BIAS&lt;-11%+承接)</b><div class='sub'>G0_RAW / M4_T1_BREAK / X1_T5_SELL7</div></td><td class='dn'><b>-0.05%</b><div class='sub'>胜52.5% · 61笔</div></td><td class='dn'><b>-0.20%</b><div class='sub'>胜53.6% · 110笔</div></td><td class='dn'><b>-0.28%</b><div class='sub'>胜53.8% · 173笔</div></td><td class='dn'><b>-0.65%</b><div class='sub'>胜49.3% · 294笔</div></td><td class='dn'><b>-0.47%</b><div class='sub'>胜49.2% · 457笔</div></td><td><b>0/5</b></td><td><span class="bad">❌ 敏感/疑过拟合</span></td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>二、主线板块 / 大小盘风格剪刀差 / 筹码真空区 附加提纯对比</h2>
+    <div class="tbox">
+      <table>
+        <thead><tr><th>策略</th><th>附加维度过滤</th><th>总/盲笔数</th><th>盲测胜率</th><th>盲测均益</th><th>盲盈亏比</th><th>8半年度正数</th></tr></thead>
+        <tbody><tr><td style='text-align:left;'><b>F01_BOTTOM_VCP</b></td><td style='text-align:left;'>基线(无附加叠加)</td><td>351<div class='sub'>盲174笔</div></td><td><b>43.7%</b></td><td class='up'><b>+0.77%</b></td><td>1.65</td><td><b>6/8正</b><div class='sub'>盲4/4</div></td></tr><tr><td style='text-align:left;'><b>F01_BOTTOM_VCP</b></td><td style='text-align:left;'>主线板块(当日行业涨幅前25%+非弱势)</td><td>236<div class='sub'>盲121笔</div></td><td><b>41.3%</b></td><td class='up'><b>+0.36%</b></td><td>1.6</td><td><b>5/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F01_BOTTOM_VCP</b></td><td style='text-align:left;'>风格剪刀差顺势(小盘/大盘风格匹配)</td><td>304<div class='sub'>盲150笔</div></td><td><b>42.0%</b></td><td class='up'><b>+0.21%</b></td><td>1.49</td><td><b>5/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F01_BOTTOM_VCP</b></td><td style='text-align:left;'>筹码真空区(近60日获利盘70%~96%+无顶压)</td><td>179<div class='sub'>盲73笔</div></td><td><b>46.6%</b></td><td class='up'><b>+2.17%</b></td><td>2.15</td><td><b>6/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F01_BOTTOM_VCP</b></td><td style='text-align:left;'>全维叠加(主线板块+筹码无压+风格不逆风)</td><td>177<div class='sub'>盲90笔</div></td><td><b>33.3%</b></td><td class='dn'><b>-1.48%</b></td><td>1.1</td><td><b>2/8正</b><div class='sub'>盲0/4</div></td></tr><tr><td style='text-align:left;'><b>F10_WEEK_RESON</b></td><td style='text-align:left;'>基线(无附加叠加)</td><td>1094<div class='sub'>盲580笔</div></td><td><b>60.0%</b></td><td class='up'><b>+0.35%</b></td><td>0.8</td><td><b>4/8正</b><div class='sub'>盲4/4</div></td></tr><tr><td style='text-align:left;'><b>F10_WEEK_RESON</b></td><td style='text-align:left;'>主线板块(当日行业涨幅前25%+非弱势)</td><td>601<div class='sub'>盲352笔</div></td><td><b>59.7%</b></td><td class='up'><b>+0.29%</b></td><td>0.79</td><td><b>4/8正</b><div class='sub'>盲4/4</div></td></tr><tr><td style='text-align:left;'><b>F10_WEEK_RESON</b></td><td style='text-align:left;'>风格剪刀差顺势(小盘/大盘风格匹配)</td><td>967<div class='sub'>盲531笔</div></td><td><b>59.5%</b></td><td class='up'><b>+0.37%</b></td><td>0.83</td><td><b>3/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F10_WEEK_RESON</b></td><td style='text-align:left;'>筹码真空区(近60日获利盘70%~96%+无顶压)</td><td>319<div class='sub'>盲187笔</div></td><td><b>55.6%</b></td><td class='up'><b>+0.18%</b></td><td>0.88</td><td><b>2/8正</b><div class='sub'>盲2/4</div></td></tr><tr><td style='text-align:left;'><b>F10_WEEK_RESON</b></td><td style='text-align:left;'>全维叠加(主线板块+筹码无压+风格不逆风)</td><td>527<div class='sub'>盲319笔</div></td><td><b>58.0%</b></td><td class='up'><b>+0.18%</b></td><td>0.8</td><td><b>4/8正</b><div class='sub'>盲4/4</div></td></tr><tr><td style='text-align:left;'><b>F06_ZT_N_WAVE</b></td><td style='text-align:left;'>基线(无附加叠加)</td><td>440<div class='sub'>盲235笔</div></td><td><b>54.0%</b></td><td class='up'><b>+0.17%</b></td><td>0.92</td><td><b>7/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F06_ZT_N_WAVE</b></td><td style='text-align:left;'>主线板块(当日行业涨幅前25%+非弱势)</td><td>209<div class='sub'>盲133笔</div></td><td><b>53.4%</b></td><td class='up'><b>+0.20%</b></td><td>0.96</td><td><b>6/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F06_ZT_N_WAVE</b></td><td style='text-align:left;'>风格剪刀差顺势(小盘/大盘风格匹配)</td><td>364<div class='sub'>盲207笔</div></td><td><b>53.6%</b></td><td class='up'><b>+0.17%</b></td><td>0.93</td><td><b>5/8正</b><div class='sub'>盲2/4</div></td></tr><tr><td style='text-align:left;'><b>F06_ZT_N_WAVE</b></td><td style='text-align:left;'>筹码真空区(近60日获利盘70%~96%+无顶压)</td><td>119<div class='sub'>盲66笔</div></td><td><b>57.6%</b></td><td class='up'><b>+0.15%</b></td><td>0.79</td><td><b>5/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F06_ZT_N_WAVE</b></td><td style='text-align:left;'>全维叠加(主线板块+筹码无压+风格不逆风)</td><td>175<div class='sub'>盲113笔</div></td><td><b>52.2%</b></td><td class='dn'><b>-0.01%</b></td><td>0.91</td><td><b>5/8正</b><div class='sub'>盲2/4</div></td></tr><tr><td style='text-align:left;'><b>F07_ICE_REV</b></td><td style='text-align:left;'>基线(无附加叠加)</td><td>389<div class='sub'>盲173笔</div></td><td><b>53.8%</b></td><td class='dn'><b>-0.28%</b></td><td>0.76</td><td><b>6/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F07_ICE_REV</b></td><td style='text-align:left;'>主线板块(当日行业涨幅前25%+非弱势)</td><td>132<div class='sub'>盲76笔</div></td><td><b>51.3%</b></td><td class='dn'><b>-0.67%</b></td><td>0.67</td><td><b>4/8正</b><div class='sub'>盲2/4</div></td></tr><tr><td style='text-align:left;'><b>F07_ICE_REV</b></td><td style='text-align:left;'>风格剪刀差顺势(小盘/大盘风格匹配)</td><td>296<div class='sub'>盲141笔</div></td><td><b>50.4%</b></td><td class='dn'><b>-0.47%</b></td><td>0.79</td><td><b>6/8正</b><div class='sub'>盲3/4</div></td></tr><tr><td style='text-align:left;'><b>F07_ICE_REV</b></td><td style='text-align:left;'>筹码真空区(近60日获利盘70%~96%+无顶压)</td><td>0<div class='sub'>盲0笔</div></td><td><b>0.0%</b></td><td class='dn'><b>+0.00%</b></td><td>0.0</td><td><b>0/8正</b><div class='sub'>盲0/4</div></td></tr><tr><td style='text-align:left;'><b>F07_ICE_REV</b></td><td style='text-align:left;'>全维叠加(主线板块+筹码无压+风格不逆风)</td><td>88<div class='sub'>盲47笔</div></td><td><b>48.9%</b></td><td class='dn'><b>-1.09%</b></td><td>0.59</td><td><b>4/8正</b><div class='sub'>盲2/4</div></td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>三、正交多策略拼盘与极端风控压力测试（0.40%微盘高滑点 + 连亏减仓）</h2>
+    <div class="tbox">
+      <table>
+        <thead><tr><th>组合风控情景</th><th>全笔数</th><th>全累计</th><th>全年化</th><th>全回撤</th><th>全卡玛</th><th>盲笔数</th><th>盲累计</th><th>盲年化</th><th>盲回撤</th><th>盲卡玛</th></tr></thead>
+        <tbody><tr><td style='text-align:left;'><b>标准4槽(25%/槽 · 常规滑点0.25%)</b></td><td>784笔</td><td class='up'><b>+43.9%</b></td><td>+8.4%</td><td class='dn'>-44.75%</td><td><b>0.19</b></td><td>394笔</td><td class='up'><b>+31.1%</b></td><td>+15.1%</td><td class='dn'>-33.78%</td><td><b>0.45</b></td></tr><tr><td style='text-align:left;'><b>集中3槽(33%/槽 · 常规滑点0.25%)</b></td><td>619笔</td><td class='up'><b>+38.3%</b></td><td>+7.5%</td><td class='dn'>-50.64%</td><td><b>0.15</b></td><td>305笔</td><td class='up'><b>+29.5%</b></td><td>+14.4%</td><td class='dn'>-37.53%</td><td><b>0.38</b></td></tr><tr><td style='text-align:left;'><b>分散5槽(20%/槽 · 常规滑点0.25%)</b></td><td>939笔</td><td class='up'><b>+52.0%</b></td><td>+9.7%</td><td class='dn'>-34.69%</td><td><b>0.28</b></td><td>469笔</td><td class='up'><b>+34.9%</b></td><td>+16.9%</td><td class='dn'>-28.98%</td><td><b>0.58</b></td></tr><tr><td style='text-align:left;'><b>4槽 + 连亏3笔自动半仓风控</b></td><td>784笔</td><td class='up'><b>+70.2%</b></td><td>+12.5%</td><td class='dn'>-38.24%</td><td><b>0.33</b></td><td>394笔</td><td class='up'><b>+41.0%</b></td><td>+19.6%</td><td class='dn'>-30.10%</td><td><b>0.65</b></td></tr><tr><td style='text-align:left;'><b>极端压力测试：4槽 + 微盘双倍滑点(0.45%)</b></td><td>784笔</td><td class='dn'><b>-2.8%</b></td><td>-0.6%</td><td class='dn'>-50.56%</td><td><b>-0.01</b></td><td>394笔</td><td class='up'><b>+7.7%</b></td><td>+3.9%</td><td class='dn'>-36.71%</td><td><b>0.11</b></td></tr><tr><td style='text-align:left;'><b>极端压测 + 连亏3笔半仓护盾</b></td><td>784笔</td><td class='up'><b>+17.9%</b></td><td>+3.7%</td><td class='dn'>-44.15%</td><td><b>0.08</b></td><td>394笔</td><td class='up'><b>+17.2%</b></td><td>+8.6%</td><td class='dn'>-32.82%</td><td><b>0.26</b></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    function showCopyToast(m) { var e = document.getElementById("copyToast"); if (!e) return; e.textContent = m; e.classList.add("show"); clearTimeout(window._t); window._t = setTimeout(function(){ e.classList.remove("show"); }, 6000); }
+    function fallbackCopy(t) { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.top = "-9999px"; a.setAttribute("readonly", ""); document.body.appendChild(a); a.focus(); a.select(); try { a.setSelectionRange(0, a.value.length); } catch(e){} var ok = false; try { ok = document.execCommand("copy"); } catch(e){} document.body.removeChild(a); return ok; }
+    function copyAiReport() {
+      var box = document.getElementById("aiCopyBox"), btn = document.getElementById("btnCopyAi"), text = box ? box.value : "";
+      if (!text) return;
+      var okFn = function() { if (btn) { btn.textContent = "✅ 已复制！去聊天框粘贴"; setTimeout(function(){ btn.textContent = "📋 一键复制第2批深度提纯成绩单发给委员会"; }, 3500); } showCopyToast("✅ 已复制第2批成绩单！切回聊天框直接粘贴发给我即可。"); };
+      var failFn = function() { var rw = document.getElementById("rawWrap"); if (rw) rw.classList.add("show"); selectAllRaw(); showCopyToast("⚠️ 已展开下方纯文本框并全选，请手动点复制。"); };
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(okFn).catch(function(){ if (fallbackCopy(text)) okFn(); else failFn(); }); }
+      else { if (fallbackCopy(text)) okFn(); else failFn(); }
+    }
+    function toggleRawText() { var rw = document.getElementById("rawWrap"); if (rw) rw.classList.toggle("show"); }
+    function selectAllRaw() { var box = document.getElementById("aiCopyBox"); if (!box) return; box.focus(); box.select(); try { box.setSelectionRange(0, box.value.length); } catch(e){} }
+  </script>
+</body>
+</html>
