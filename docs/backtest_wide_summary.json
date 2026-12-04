@@ -1,0 +1,1281 @@
+{
+  "meta": {
+    "version": "V18.0_WIDE_5Y",
+    "shards_loaded": 6,
+    "shard_total": 6,
+    "total_universe": 1921,
+    "stocks_audited": 1921,
+    "trade_date": "2026-12-04",
+    "generated_at": "2026-12-04 18:01:23"
+  },
+  "dimensions": {
+    "KW": {
+      "KW_TU": {
+        "signals": 294,
+        "filled": 154,
+        "fill_rate": 52.4,
+        "skip_open": 44,
+        "miss_dip": 96,
+        "s7_wr": 59.1,
+        "s7_avg": 0.31,
+        "s7_sum": 48.0,
+        "s10_wr": 49.4,
+        "s10_avg": 0.51,
+        "s10_sum": 79.0
+      },
+      "QI_ALL": {
+        "signals": 1965,
+        "filled": 1095,
+        "fill_rate": 55.7,
+        "skip_open": 239,
+        "miss_dip": 631,
+        "s7_wr": 57.4,
+        "s7_avg": 0.19,
+        "s7_sum": 203.6,
+        "s10_wr": 46.5,
+        "s10_avg": 0.22,
+        "s10_sum": 245.9
+      },
+      "DI_TO_QI": {
+        "signals": 917,
+        "filled": 523,
+        "fill_rate": 57.0,
+        "skip_open": 114,
+        "miss_dip": 280,
+        "s7_wr": 56.6,
+        "s7_avg": 0.14,
+        "s7_sum": 75.1,
+        "s10_wr": 47.0,
+        "s10_avg": 0.17,
+        "s10_sum": 91.1
+      },
+      "KW_XI": {
+        "signals": 674,
+        "filled": 382,
+        "fill_rate": 56.7,
+        "skip_open": 55,
+        "miss_dip": 237,
+        "s7_wr": 56.8,
+        "s7_avg": 0.02,
+        "s7_sum": 7.4,
+        "s10_wr": 46.3,
+        "s10_avg": -0.05,
+        "s10_sum": -17.5
+      },
+      "LOW_QI": {
+        "signals": 451,
+        "filled": 241,
+        "fill_rate": 53.4,
+        "skip_open": 47,
+        "miss_dip": 163,
+        "s7_wr": 62.2,
+        "s7_avg": 0.49,
+        "s7_sum": 118.2,
+        "s10_wr": 47.3,
+        "s10_avg": 0.39,
+        "s10_sum": 93.3
+      },
+      "KW_GONG": {
+        "signals": 12,
+        "filled": 8,
+        "fill_rate": 66.7,
+        "skip_open": 3,
+        "miss_dip": 1,
+        "s7_wr": 62.5,
+        "s7_avg": 0.14,
+        "s7_sum": 1.1,
+        "s10_wr": 62.5,
+        "s10_avg": 0.05,
+        "s10_sum": 0.4
+      }
+    },
+    "YEAR": {
+      "KW_TU": {
+        "2025": {
+          "signals": 175,
+          "filled": 92,
+          "fill_rate": 52.6,
+          "skip_open": 29,
+          "miss_dip": 54,
+          "s7_wr": 60.9,
+          "s7_avg": 0.74,
+          "s7_sum": 68.5,
+          "s10_wr": 48.9,
+          "s10_avg": 1.01,
+          "s10_sum": 92.8
+        },
+        "2026": {
+          "signals": 62,
+          "filled": 36,
+          "fill_rate": 58.1,
+          "skip_open": 6,
+          "miss_dip": 20,
+          "s7_wr": 55.6,
+          "s7_avg": -0.47,
+          "s7_sum": -16.8,
+          "s10_wr": 41.7,
+          "s10_avg": -0.36,
+          "s10_sum": -12.9
+        },
+        "2024": {
+          "signals": 26,
+          "filled": 10,
+          "fill_rate": 38.5,
+          "skip_open": 6,
+          "miss_dip": 10,
+          "s7_wr": 50.0,
+          "s7_avg": -0.63,
+          "s7_sum": -6.3,
+          "s10_wr": 60.0,
+          "s10_avg": -0.42,
+          "s10_sum": -4.2
+        },
+        "2022": {
+          "signals": 13,
+          "filled": 7,
+          "fill_rate": 53.8,
+          "skip_open": 2,
+          "miss_dip": 4,
+          "s7_wr": 71.4,
+          "s7_avg": 0.97,
+          "s7_sum": 6.8,
+          "s10_wr": 57.1,
+          "s10_avg": -0.06,
+          "s10_sum": -0.5
+        },
+        "2023": {
+          "signals": 16,
+          "filled": 7,
+          "fill_rate": 43.8,
+          "skip_open": 1,
+          "miss_dip": 8,
+          "s7_wr": 57.1,
+          "s7_avg": -0.62,
+          "s7_sum": -4.3,
+          "s10_wr": 71.4,
+          "s10_avg": 0.52,
+          "s10_sum": 3.7
+        },
+        "2021": {
+          "signals": 2,
+          "filled": 2,
+          "fill_rate": 100.0,
+          "skip_open": 0,
+          "miss_dip": 0,
+          "s7_wr": 50.0,
+          "s7_avg": 0.06,
+          "s7_sum": 0.1,
+          "s10_wr": 50.0,
+          "s10_avg": 0.04,
+          "s10_sum": 0.1
+        }
+      },
+      "QI_ALL": {
+        "2026": {
+          "signals": 998,
+          "filled": 620,
+          "fill_rate": 62.1,
+          "skip_open": 110,
+          "miss_dip": 268,
+          "s7_wr": 57.3,
+          "s7_avg": 0.02,
+          "s7_sum": 14.4,
+          "s10_wr": 44.4,
+          "s10_avg": -0.07,
+          "s10_sum": -42.2
+        },
+        "2025": {
+          "signals": 481,
+          "filled": 235,
+          "fill_rate": 48.9,
+          "skip_open": 65,
+          "miss_dip": 181,
+          "s7_wr": 63.0,
+          "s7_avg": 0.96,
+          "s7_sum": 225.2,
+          "s10_wr": 54.5,
+          "s10_avg": 0.89,
+          "s10_sum": 208.1
+        },
+        "2024": {
+          "signals": 262,
+          "filled": 110,
+          "fill_rate": 42.0,
+          "skip_open": 41,
+          "miss_dip": 111,
+          "s7_wr": 57.3,
+          "s7_avg": 0.08,
+          "s7_sum": 8.4,
+          "s10_wr": 48.2,
+          "s10_avg": 1.06,
+          "s10_sum": 117.0
+        },
+        "2022": {
+          "signals": 109,
+          "filled": 69,
+          "fill_rate": 63.3,
+          "skip_open": 9,
+          "miss_dip": 31,
+          "s7_wr": 53.6,
+          "s7_avg": -0.27,
+          "s7_sum": -18.7,
+          "s10_wr": 37.7,
+          "s10_avg": -0.68,
+          "s10_sum": -47.0
+        },
+        "2021": {
+          "signals": 26,
+          "filled": 19,
+          "fill_rate": 73.1,
+          "skip_open": 1,
+          "miss_dip": 6,
+          "s7_wr": 63.2,
+          "s7_avg": 1.79,
+          "s7_sum": 34.1,
+          "s10_wr": 68.4,
+          "s10_avg": 1.44,
+          "s10_sum": 27.3
+        },
+        "2023": {
+          "signals": 89,
+          "filled": 42,
+          "fill_rate": 47.2,
+          "skip_open": 13,
+          "miss_dip": 34,
+          "s7_wr": 33.3,
+          "s7_avg": -1.42,
+          "s7_sum": -59.7,
+          "s10_wr": 33.3,
+          "s10_avg": -0.41,
+          "s10_sum": -17.3
+        }
+      },
+      "DI_TO_QI": {
+        "2026": {
+          "signals": 464,
+          "filled": 302,
+          "fill_rate": 65.1,
+          "skip_open": 48,
+          "miss_dip": 114,
+          "s7_wr": 59.6,
+          "s7_avg": 0.18,
+          "s7_sum": 54.5,
+          "s10_wr": 47.4,
+          "s10_avg": 0.12,
+          "s10_sum": 34.8
+        },
+        "2025": {
+          "signals": 224,
+          "filled": 103,
+          "fill_rate": 46.0,
+          "skip_open": 34,
+          "miss_dip": 87,
+          "s7_wr": 60.2,
+          "s7_avg": 0.68,
+          "s7_sum": 69.6,
+          "s10_wr": 51.5,
+          "s10_avg": 0.68,
+          "s10_sum": 70.1
+        },
+        "2024": {
+          "signals": 127,
+          "filled": 52,
+          "fill_rate": 40.9,
+          "skip_open": 22,
+          "miss_dip": 53,
+          "s7_wr": 46.2,
+          "s7_avg": -0.65,
+          "s7_sum": -33.7,
+          "s10_wr": 46.2,
+          "s10_avg": 0.37,
+          "s10_sum": 19.1
+        },
+        "2022": {
+          "signals": 54,
+          "filled": 35,
+          "fill_rate": 64.8,
+          "skip_open": 5,
+          "miss_dip": 14,
+          "s7_wr": 54.3,
+          "s7_avg": -0.13,
+          "s7_sum": -4.4,
+          "s10_wr": 34.3,
+          "s10_avg": -0.63,
+          "s10_sum": -21.9
+        },
+        "2021": {
+          "signals": 14,
+          "filled": 12,
+          "fill_rate": 85.7,
+          "skip_open": 0,
+          "miss_dip": 2,
+          "s7_wr": 66.7,
+          "s7_avg": 2.18,
+          "s7_sum": 26.2,
+          "s10_wr": 75.0,
+          "s10_avg": 1.93,
+          "s10_sum": 23.1
+        },
+        "2023": {
+          "signals": 34,
+          "filled": 19,
+          "fill_rate": 55.9,
+          "skip_open": 5,
+          "miss_dip": 10,
+          "s7_wr": 15.8,
+          "s7_avg": -1.95,
+          "s7_sum": -37.0,
+          "s10_wr": 26.3,
+          "s10_avg": -1.8,
+          "s10_sum": -34.1
+        }
+      },
+      "KW_XI": {
+        "2026": {
+          "signals": 206,
+          "filled": 111,
+          "fill_rate": 53.9,
+          "skip_open": 21,
+          "miss_dip": 74,
+          "s7_wr": 55.9,
+          "s7_avg": -0.1,
+          "s7_sum": -11.0,
+          "s10_wr": 50.5,
+          "s10_avg": 0.09,
+          "s10_sum": 10.4
+        },
+        "2024": {
+          "signals": 105,
+          "filled": 62,
+          "fill_rate": 59.0,
+          "skip_open": 10,
+          "miss_dip": 33,
+          "s7_wr": 50.0,
+          "s7_avg": -0.55,
+          "s7_sum": -34.1,
+          "s10_wr": 37.1,
+          "s10_avg": -0.93,
+          "s10_sum": -57.7
+        },
+        "2025": {
+          "signals": 314,
+          "filled": 175,
+          "fill_rate": 55.7,
+          "skip_open": 23,
+          "miss_dip": 116,
+          "s7_wr": 60.0,
+          "s7_avg": 0.32,
+          "s7_sum": 56.3,
+          "s10_wr": 48.6,
+          "s10_avg": 0.35,
+          "s10_sum": 60.6
+        },
+        "2022": {
+          "signals": 22,
+          "filled": 18,
+          "fill_rate": 81.8,
+          "skip_open": 1,
+          "miss_dip": 3,
+          "s7_wr": 50.0,
+          "s7_avg": -0.47,
+          "s7_sum": -8.5,
+          "s10_wr": 38.9,
+          "s10_avg": -0.85,
+          "s10_sum": -15.3
+        },
+        "2023": {
+          "signals": 19,
+          "filled": 12,
+          "fill_rate": 63.2,
+          "skip_open": 0,
+          "miss_dip": 7,
+          "s7_wr": 66.7,
+          "s7_avg": 1.0,
+          "s7_sum": 12.0,
+          "s10_wr": 41.7,
+          "s10_avg": -0.61,
+          "s10_sum": -7.4
+        },
+        "2021": {
+          "signals": 8,
+          "filled": 4,
+          "fill_rate": 50.0,
+          "skip_open": 0,
+          "miss_dip": 4,
+          "s7_wr": 50.0,
+          "s7_avg": -1.82,
+          "s7_sum": -7.3,
+          "s10_wr": 25.0,
+          "s10_avg": -2.0,
+          "s10_sum": -8.0
+        }
+      },
+      "LOW_QI": {
+        "2026": {
+          "signals": 262,
+          "filled": 142,
+          "fill_rate": 54.2,
+          "skip_open": 29,
+          "miss_dip": 91,
+          "s7_wr": 61.3,
+          "s7_avg": 0.27,
+          "s7_sum": 38.8,
+          "s10_wr": 44.4,
+          "s10_avg": -0.02,
+          "s10_sum": -3.0
+        },
+        "2025": {
+          "signals": 92,
+          "filled": 46,
+          "fill_rate": 50.0,
+          "skip_open": 9,
+          "miss_dip": 37,
+          "s7_wr": 71.7,
+          "s7_avg": 1.77,
+          "s7_sum": 81.3,
+          "s10_wr": 60.9,
+          "s10_avg": 1.38,
+          "s10_sum": 63.7
+        },
+        "2024": {
+          "signals": 44,
+          "filled": 23,
+          "fill_rate": 52.3,
+          "skip_open": 5,
+          "miss_dip": 16,
+          "s7_wr": 65.2,
+          "s7_avg": 0.78,
+          "s7_sum": 17.9,
+          "s10_wr": 47.8,
+          "s10_avg": 0.69,
+          "s10_sum": 15.9
+        },
+        "2022": {
+          "signals": 27,
+          "filled": 17,
+          "fill_rate": 63.0,
+          "skip_open": 2,
+          "miss_dip": 8,
+          "s7_wr": 41.2,
+          "s7_avg": -1.23,
+          "s7_sum": -20.9,
+          "s10_wr": 29.4,
+          "s10_avg": -1.53,
+          "s10_sum": -26.0
+        },
+        "2021": {
+          "signals": 6,
+          "filled": 3,
+          "fill_rate": 50.0,
+          "skip_open": 0,
+          "miss_dip": 3,
+          "s7_wr": 100.0,
+          "s7_avg": 3.93,
+          "s7_sum": 11.8,
+          "s10_wr": 100.0,
+          "s10_avg": 3.62,
+          "s10_sum": 10.9
+        },
+        "2023": {
+          "signals": 20,
+          "filled": 10,
+          "fill_rate": 50.0,
+          "skip_open": 2,
+          "miss_dip": 8,
+          "s7_wr": 50.0,
+          "s7_avg": -1.06,
+          "s7_sum": -10.6,
+          "s10_wr": 40.0,
+          "s10_avg": 3.19,
+          "s10_sum": 31.9
+        }
+      },
+      "KW_GONG": {
+        "2025": {
+          "signals": 5,
+          "filled": 4,
+          "fill_rate": 80.0,
+          "skip_open": 0,
+          "miss_dip": 1,
+          "s7_wr": 75.0,
+          "s7_avg": 0.91,
+          "s7_sum": 3.6,
+          "s10_wr": 75.0,
+          "s10_avg": 0.22,
+          "s10_sum": 0.9
+        },
+        "2024": {
+          "signals": 3,
+          "filled": 2,
+          "fill_rate": 66.7,
+          "skip_open": 1,
+          "miss_dip": 0,
+          "s7_wr": 0.0,
+          "s7_avg": -4.7,
+          "s7_sum": -9.4,
+          "s10_wr": 0.0,
+          "s10_avg": -4.68,
+          "s10_sum": -9.4
+        },
+        "2026": {
+          "signals": 4,
+          "filled": 2,
+          "fill_rate": 50.0,
+          "skip_open": 2,
+          "miss_dip": 0,
+          "s7_wr": 100.0,
+          "s7_avg": 3.43,
+          "s7_sum": 6.9,
+          "s10_wr": 100.0,
+          "s10_avg": 4.45,
+          "s10_sum": 8.9
+        }
+      }
+    },
+    "LIGHT": {
+      "KW_TU": {
+        "6灯": {
+          "signals": 281,
+          "filled": 146,
+          "fill_rate": 52.0,
+          "skip_open": 42,
+          "miss_dip": 93,
+          "s7_wr": 60.3,
+          "s7_avg": 0.39,
+          "s7_sum": 57.0,
+          "s10_wr": 50.7,
+          "s10_avg": 0.61,
+          "s10_sum": 88.4
+        },
+        "5灯": {
+          "signals": 13,
+          "filled": 8,
+          "fill_rate": 61.5,
+          "skip_open": 2,
+          "miss_dip": 3,
+          "s7_wr": 37.5,
+          "s7_avg": -1.12,
+          "s7_sum": -8.9,
+          "s10_wr": 25.0,
+          "s10_avg": -1.18,
+          "s10_sum": -9.4
+        }
+      },
+      "QI_ALL": {
+        "3~4灯": {
+          "signals": 762,
+          "filled": 412,
+          "fill_rate": 54.1,
+          "skip_open": 88,
+          "miss_dip": 262,
+          "s7_wr": 60.4,
+          "s7_avg": 0.47,
+          "s7_sum": 191.9,
+          "s10_wr": 47.8,
+          "s10_avg": 0.39,
+          "s10_sum": 160.1
+        },
+        "5灯": {
+          "signals": 877,
+          "filled": 502,
+          "fill_rate": 57.2,
+          "skip_open": 106,
+          "miss_dip": 269,
+          "s7_wr": 58.2,
+          "s7_avg": 0.2,
+          "s7_sum": 100.9,
+          "s10_wr": 47.6,
+          "s10_avg": 0.3,
+          "s10_sum": 150.0
+        },
+        "6灯": {
+          "signals": 326,
+          "filled": 181,
+          "fill_rate": 55.5,
+          "skip_open": 45,
+          "miss_dip": 100,
+          "s7_wr": 48.6,
+          "s7_avg": -0.49,
+          "s7_sum": -89.2,
+          "s10_wr": 40.3,
+          "s10_avg": -0.35,
+          "s10_sum": -64.2
+        }
+      },
+      "DI_TO_QI": {
+        "3~4灯": {
+          "signals": 311,
+          "filled": 171,
+          "fill_rate": 55.0,
+          "skip_open": 41,
+          "miss_dip": 99,
+          "s7_wr": 57.9,
+          "s7_avg": 0.43,
+          "s7_sum": 73.8,
+          "s10_wr": 48.5,
+          "s10_avg": 0.39,
+          "s10_sum": 66.8
+        },
+        "5灯": {
+          "signals": 451,
+          "filled": 264,
+          "fill_rate": 58.5,
+          "skip_open": 56,
+          "miss_dip": 131,
+          "s7_wr": 57.6,
+          "s7_avg": 0.16,
+          "s7_sum": 43.0,
+          "s10_wr": 47.7,
+          "s10_avg": 0.28,
+          "s10_sum": 73.7
+        },
+        "6灯": {
+          "signals": 155,
+          "filled": 88,
+          "fill_rate": 56.8,
+          "skip_open": 17,
+          "miss_dip": 50,
+          "s7_wr": 51.1,
+          "s7_avg": -0.47,
+          "s7_sum": -41.6,
+          "s10_wr": 42.0,
+          "s10_avg": -0.56,
+          "s10_sum": -49.5
+        }
+      },
+      "KW_XI": {
+        "6灯": {
+          "signals": 265,
+          "filled": 153,
+          "fill_rate": 57.7,
+          "skip_open": 22,
+          "miss_dip": 90,
+          "s7_wr": 60.8,
+          "s7_avg": 0.11,
+          "s7_sum": 16.7,
+          "s10_wr": 47.1,
+          "s10_avg": 0.05,
+          "s10_sum": 6.9
+        },
+        "5灯": {
+          "signals": 317,
+          "filled": 180,
+          "fill_rate": 56.8,
+          "skip_open": 28,
+          "miss_dip": 109,
+          "s7_wr": 50.6,
+          "s7_avg": -0.35,
+          "s7_sum": -62.7,
+          "s10_wr": 43.3,
+          "s10_avg": -0.59,
+          "s10_sum": -106.3
+        },
+        "3~4灯": {
+          "signals": 92,
+          "filled": 49,
+          "fill_rate": 53.3,
+          "skip_open": 5,
+          "miss_dip": 38,
+          "s7_wr": 67.3,
+          "s7_avg": 1.09,
+          "s7_sum": 53.4,
+          "s10_wr": 55.1,
+          "s10_avg": 1.67,
+          "s10_sum": 81.9
+        }
+      },
+      "LOW_QI": {
+        "3~4灯": {
+          "signals": 451,
+          "filled": 241,
+          "fill_rate": 53.4,
+          "skip_open": 47,
+          "miss_dip": 163,
+          "s7_wr": 62.2,
+          "s7_avg": 0.49,
+          "s7_sum": 118.2,
+          "s10_wr": 47.3,
+          "s10_avg": 0.39,
+          "s10_sum": 93.3
+        }
+      },
+      "KW_GONG": {
+        "6灯": {
+          "signals": 12,
+          "filled": 8,
+          "fill_rate": 66.7,
+          "skip_open": 3,
+          "miss_dip": 1,
+          "s7_wr": 62.5,
+          "s7_avg": 0.14,
+          "s7_sum": 1.1,
+          "s10_wr": 62.5,
+          "s10_avg": 0.05,
+          "s10_sum": 0.4
+        }
+      }
+    },
+    "VR5": {
+      "KW_TU": {
+        "2.0~3.0x": {
+          "signals": 161,
+          "filled": 88,
+          "fill_rate": 54.7,
+          "skip_open": 22,
+          "miss_dip": 51,
+          "s7_wr": 54.5,
+          "s7_avg": -0.07,
+          "s7_sum": -6.1,
+          "s10_wr": 46.6,
+          "s10_avg": -0.08,
+          "s10_sum": -6.8
+        },
+        ">3.0x": {
+          "signals": 85,
+          "filled": 44,
+          "fill_rate": 51.8,
+          "skip_open": 15,
+          "miss_dip": 26,
+          "s7_wr": 65.9,
+          "s7_avg": 0.87,
+          "s7_sum": 38.2,
+          "s10_wr": 52.3,
+          "s10_avg": 1.65,
+          "s10_sum": 72.5
+        },
+        "1.1~2.0x": {
+          "signals": 48,
+          "filled": 22,
+          "fill_rate": 45.8,
+          "skip_open": 7,
+          "miss_dip": 19,
+          "s7_wr": 63.6,
+          "s7_avg": 0.73,
+          "s7_sum": 16.0,
+          "s10_wr": 54.5,
+          "s10_avg": 0.6,
+          "s10_sum": 13.3
+        }
+      },
+      "QI_ALL": {
+        "1.1~2.0x": {
+          "signals": 1185,
+          "filled": 639,
+          "fill_rate": 53.9,
+          "skip_open": 148,
+          "miss_dip": 398,
+          "s7_wr": 59.0,
+          "s7_avg": 0.33,
+          "s7_sum": 210.5,
+          "s10_wr": 48.5,
+          "s10_avg": 0.34,
+          "s10_sum": 220.3
+        },
+        "2.0~3.0x": {
+          "signals": 567,
+          "filled": 326,
+          "fill_rate": 57.5,
+          "skip_open": 62,
+          "miss_dip": 179,
+          "s7_wr": 53.7,
+          "s7_avg": -0.15,
+          "s7_sum": -47.9,
+          "s10_wr": 41.1,
+          "s10_avg": -0.08,
+          "s10_sum": -24.7
+        },
+        ">3.0x": {
+          "signals": 213,
+          "filled": 130,
+          "fill_rate": 61.0,
+          "skip_open": 29,
+          "miss_dip": 54,
+          "s7_wr": 59.2,
+          "s7_avg": 0.32,
+          "s7_sum": 41.0,
+          "s10_wr": 50.0,
+          "s10_avg": 0.39,
+          "s10_sum": 50.4
+        }
+      },
+      "DI_TO_QI": {
+        "1.1~2.0x": {
+          "signals": 570,
+          "filled": 318,
+          "fill_rate": 55.8,
+          "skip_open": 74,
+          "miss_dip": 178,
+          "s7_wr": 58.5,
+          "s7_avg": 0.35,
+          "s7_sum": 110.0,
+          "s10_wr": 49.7,
+          "s10_avg": 0.38,
+          "s10_sum": 120.9
+        },
+        "2.0~3.0x": {
+          "signals": 252,
+          "filled": 146,
+          "fill_rate": 57.9,
+          "skip_open": 29,
+          "miss_dip": 77,
+          "s7_wr": 51.4,
+          "s7_avg": -0.44,
+          "s7_sum": -64.7,
+          "s10_wr": 39.0,
+          "s10_avg": -0.39,
+          "s10_sum": -57.3
+        },
+        ">3.0x": {
+          "signals": 95,
+          "filled": 59,
+          "fill_rate": 62.1,
+          "skip_open": 11,
+          "miss_dip": 25,
+          "s7_wr": 59.3,
+          "s7_avg": 0.51,
+          "s7_sum": 29.9,
+          "s10_wr": 52.5,
+          "s10_avg": 0.47,
+          "s10_sum": 27.5
+        }
+      },
+      "KW_XI": {
+        "<1.1x": {
+          "signals": 487,
+          "filled": 281,
+          "fill_rate": 57.7,
+          "skip_open": 38,
+          "miss_dip": 168,
+          "s7_wr": 55.5,
+          "s7_avg": 0.04,
+          "s7_sum": 11.4,
+          "s10_wr": 46.3,
+          "s10_avg": -0.02,
+          "s10_sum": -5.4
+        },
+        "1.1~2.0x": {
+          "signals": 187,
+          "filled": 101,
+          "fill_rate": 54.0,
+          "skip_open": 17,
+          "miss_dip": 69,
+          "s7_wr": 60.4,
+          "s7_avg": -0.04,
+          "s7_sum": -4.0,
+          "s10_wr": 46.5,
+          "s10_avg": -0.12,
+          "s10_sum": -12.1
+        }
+      },
+      "LOW_QI": {
+        "1.1~2.0x": {
+          "signals": 368,
+          "filled": 196,
+          "fill_rate": 53.3,
+          "skip_open": 37,
+          "miss_dip": 135,
+          "s7_wr": 61.2,
+          "s7_avg": 0.5,
+          "s7_sum": 98.6,
+          "s10_wr": 48.0,
+          "s10_avg": 0.48,
+          "s10_sum": 93.6
+        },
+        "2.0~3.0x": {
+          "signals": 71,
+          "filled": 40,
+          "fill_rate": 56.3,
+          "skip_open": 8,
+          "miss_dip": 23,
+          "s7_wr": 65.0,
+          "s7_avg": 0.41,
+          "s7_sum": 16.5,
+          "s10_wr": 42.5,
+          "s10_avg": -0.11,
+          "s10_sum": -4.5
+        },
+        ">3.0x": {
+          "signals": 12,
+          "filled": 5,
+          "fill_rate": 41.7,
+          "skip_open": 2,
+          "miss_dip": 5,
+          "s7_wr": 80.0,
+          "s7_avg": 0.62,
+          "s7_sum": 3.1,
+          "s10_wr": 60.0,
+          "s10_avg": 0.83,
+          "s10_sum": 4.2
+        }
+      },
+      "KW_GONG": {
+        ">3.0x": {
+          "signals": 3,
+          "filled": 2,
+          "fill_rate": 66.7,
+          "skip_open": 1,
+          "miss_dip": 0,
+          "s7_wr": 100.0,
+          "s7_avg": 3.48,
+          "s7_sum": 7.0,
+          "s10_wr": 100.0,
+          "s10_avg": 2.76,
+          "s10_sum": 5.5
+        },
+        "2.0~3.0x": {
+          "signals": 9,
+          "filled": 6,
+          "fill_rate": 66.7,
+          "skip_open": 2,
+          "miss_dip": 1,
+          "s7_wr": 50.0,
+          "s7_avg": -0.97,
+          "s7_sum": -5.8,
+          "s10_wr": 50.0,
+          "s10_avg": -0.85,
+          "s10_sum": -5.1
+        }
+      }
+    },
+    "HCNT": {
+      "KW_TU": {
+        "3图": {
+          "signals": 87,
+          "filled": 44,
+          "fill_rate": 50.6,
+          "skip_open": 15,
+          "miss_dip": 28,
+          "s7_wr": 63.6,
+          "s7_avg": 0.66,
+          "s7_sum": 28.9,
+          "s10_wr": 52.3,
+          "s10_avg": 0.5,
+          "s10_sum": 22.0
+        },
+        "2图": {
+          "signals": 207,
+          "filled": 110,
+          "fill_rate": 53.1,
+          "skip_open": 29,
+          "miss_dip": 68,
+          "s7_wr": 57.3,
+          "s7_avg": 0.17,
+          "s7_sum": 19.2,
+          "s10_wr": 48.2,
+          "s10_avg": 0.52,
+          "s10_sum": 57.0
+        }
+      },
+      "QI_ALL": {
+        "2图": {
+          "signals": 1160,
+          "filled": 623,
+          "fill_rate": 53.7,
+          "skip_open": 147,
+          "miss_dip": 390,
+          "s7_wr": 58.3,
+          "s7_avg": 0.23,
+          "s7_sum": 142.0,
+          "s10_wr": 46.5,
+          "s10_avg": 0.32,
+          "s10_sum": 200.9
+        },
+        "3图": {
+          "signals": 805,
+          "filled": 472,
+          "fill_rate": 58.6,
+          "skip_open": 92,
+          "miss_dip": 241,
+          "s7_wr": 56.4,
+          "s7_avg": 0.13,
+          "s7_sum": 61.7,
+          "s10_wr": 46.4,
+          "s10_avg": 0.1,
+          "s10_sum": 45.0
+        }
+      },
+      "DI_TO_QI": {
+        "2图": {
+          "signals": 491,
+          "filled": 261,
+          "fill_rate": 53.2,
+          "skip_open": 65,
+          "miss_dip": 165,
+          "s7_wr": 59.8,
+          "s7_avg": 0.4,
+          "s7_sum": 104.4,
+          "s10_wr": 47.1,
+          "s10_avg": 0.49,
+          "s10_sum": 127.6
+        },
+        "3图": {
+          "signals": 426,
+          "filled": 262,
+          "fill_rate": 61.5,
+          "skip_open": 49,
+          "miss_dip": 115,
+          "s7_wr": 53.4,
+          "s7_avg": -0.11,
+          "s7_sum": -29.3,
+          "s10_wr": 46.9,
+          "s10_avg": -0.14,
+          "s10_sum": -36.5
+        }
+      },
+      "KW_XI": {
+        "3图": {
+          "signals": 167,
+          "filled": 105,
+          "fill_rate": 62.9,
+          "skip_open": 13,
+          "miss_dip": 49,
+          "s7_wr": 48.6,
+          "s7_avg": -0.62,
+          "s7_sum": -65.6,
+          "s10_wr": 33.3,
+          "s10_avg": -1.05,
+          "s10_sum": -110.4
+        },
+        "2图": {
+          "signals": 507,
+          "filled": 277,
+          "fill_rate": 54.6,
+          "skip_open": 42,
+          "miss_dip": 188,
+          "s7_wr": 59.9,
+          "s7_avg": 0.26,
+          "s7_sum": 73.0,
+          "s10_wr": 51.3,
+          "s10_avg": 0.34,
+          "s10_sum": 93.0
+        }
+      },
+      "LOW_QI": {
+        "2图": {
+          "signals": 202,
+          "filled": 102,
+          "fill_rate": 50.5,
+          "skip_open": 23,
+          "miss_dip": 77,
+          "s7_wr": 61.8,
+          "s7_avg": 0.19,
+          "s7_sum": 19.1,
+          "s10_wr": 50.0,
+          "s10_avg": 0.02,
+          "s10_sum": 2.3
+        },
+        "3图": {
+          "signals": 249,
+          "filled": 139,
+          "fill_rate": 55.8,
+          "skip_open": 24,
+          "miss_dip": 86,
+          "s7_wr": 62.6,
+          "s7_avg": 0.71,
+          "s7_sum": 99.1,
+          "s10_wr": 45.3,
+          "s10_avg": 0.65,
+          "s10_sum": 91.0
+        }
+      },
+      "KW_GONG": {
+        "2图": {
+          "signals": 10,
+          "filled": 6,
+          "fill_rate": 60.0,
+          "skip_open": 3,
+          "miss_dip": 1,
+          "s7_wr": 66.7,
+          "s7_avg": 0.09,
+          "s7_sum": 0.5,
+          "s10_wr": 66.7,
+          "s10_avg": 0.03,
+          "s10_sum": 0.2
+        },
+        "3图": {
+          "signals": 2,
+          "filled": 2,
+          "fill_rate": 100.0,
+          "skip_open": 0,
+          "miss_dip": 0,
+          "s7_wr": 50.0,
+          "s7_avg": 0.29,
+          "s7_sum": 0.6,
+          "s10_wr": 50.0,
+          "s10_avg": 0.13,
+          "s10_sum": 0.3
+        }
+      }
+    },
+    "MKT": {
+      "KW_TU": {
+        "20线上": {
+          "signals": 248,
+          "filled": 130,
+          "fill_rate": 52.4,
+          "skip_open": 37,
+          "miss_dip": 81,
+          "s7_wr": 64.6,
+          "s7_avg": 0.73,
+          "s7_sum": 94.9,
+          "s10_wr": 53.8,
+          "s10_avg": 0.85,
+          "s10_sum": 111.1
+        },
+        "20线下": {
+          "signals": 46,
+          "filled": 24,
+          "fill_rate": 52.2,
+          "skip_open": 7,
+          "miss_dip": 15,
+          "s7_wr": 29.2,
+          "s7_avg": -1.95,
+          "s7_sum": -46.8,
+          "s10_wr": 25.0,
+          "s10_avg": -1.34,
+          "s10_sum": -32.1
+        }
+      },
+      "QI_ALL": {
+        "20线上": {
+          "signals": 992,
+          "filled": 502,
+          "fill_rate": 50.6,
+          "skip_open": 138,
+          "miss_dip": 352,
+          "s7_wr": 59.2,
+          "s7_avg": 0.39,
+          "s7_sum": 198.0,
+          "s10_wr": 49.2,
+          "s10_avg": 0.43,
+          "s10_sum": 216.2
+        },
+        "20线下": {
+          "signals": 973,
+          "filled": 593,
+          "fill_rate": 60.9,
+          "skip_open": 101,
+          "miss_dip": 279,
+          "s7_wr": 56.0,
+          "s7_avg": 0.01,
+          "s7_sum": 5.7,
+          "s10_wr": 44.2,
+          "s10_avg": 0.05,
+          "s10_sum": 29.7
+        }
+      },
+      "DI_TO_QI": {
+        "20线上": {
+          "signals": 471,
+          "filled": 245,
+          "fill_rate": 52.0,
+          "skip_open": 68,
+          "miss_dip": 158,
+          "s7_wr": 58.0,
+          "s7_avg": 0.25,
+          "s7_sum": 61.7,
+          "s10_wr": 48.2,
+          "s10_avg": 0.25,
+          "s10_sum": 62.3
+        },
+        "20线下": {
+          "signals": 446,
+          "filled": 278,
+          "fill_rate": 62.3,
+          "skip_open": 46,
+          "miss_dip": 122,
+          "s7_wr": 55.4,
+          "s7_avg": 0.05,
+          "s7_sum": 13.5,
+          "s10_wr": 46.0,
+          "s10_avg": 0.1,
+          "s10_sum": 28.8
+        }
+      },
+      "KW_XI": {
+        "20线上": {
+          "signals": 593,
+          "filled": 331,
+          "fill_rate": 55.8,
+          "skip_open": 43,
+          "miss_dip": 219,
+          "s7_wr": 57.4,
+          "s7_avg": 0.08,
+          "s7_sum": 28.1,
+          "s10_wr": 47.1,
+          "s10_avg": 0.09,
+          "s10_sum": 28.9
+        },
+        "20线下": {
+          "signals": 81,
+          "filled": 51,
+          "fill_rate": 63.0,
+          "skip_open": 12,
+          "miss_dip": 18,
+          "s7_wr": 52.9,
+          "s7_avg": -0.41,
+          "s7_sum": -20.7,
+          "s10_wr": 41.2,
+          "s10_avg": -0.91,
+          "s10_sum": -46.4
+        }
+      },
+      "LOW_QI": {
+        "20线上": {
+          "signals": 181,
+          "filled": 90,
+          "fill_rate": 49.7,
+          "skip_open": 20,
+          "miss_dip": 71,
+          "s7_wr": 66.7,
+          "s7_avg": 1.18,
+          "s7_sum": 105.9,
+          "s10_wr": 61.1,
+          "s10_avg": 1.18,
+          "s10_sum": 106.4
+        },
+        "20线下": {
+          "signals": 270,
+          "filled": 151,
+          "fill_rate": 55.9,
+          "skip_open": 27,
+          "miss_dip": 92,
+          "s7_wr": 59.6,
+          "s7_avg": 0.08,
+          "s7_sum": 12.3,
+          "s10_wr": 39.1,
+          "s10_avg": -0.09,
+          "s10_sum": -13.1
+        }
+      },
+      "KW_GONG": {
+        "20线上": {
+          "signals": 11,
+          "filled": 7,
+          "fill_rate": 63.6,
+          "skip_open": 3,
+          "miss_dip": 1,
+          "s7_wr": 71.4,
+          "s7_avg": 0.83,
+          "s7_sum": 5.8,
+          "s10_wr": 71.4,
+          "s10_avg": 0.73,
+          "s10_sum": 5.1
+        },
+        "20线下": {
+          "signals": 1,
+          "filled": 1,
+          "fill_rate": 100.0,
+          "skip_open": 0,
+          "miss_dip": 0,
+          "s7_wr": 0.0,
+          "s7_avg": -4.7,
+          "s7_sum": -4.7,
+          "s10_wr": 0.0,
+          "s10_avg": -4.71,
+          "s10_sum": -4.7
+        }
+      }
+    }
+  }
+}
