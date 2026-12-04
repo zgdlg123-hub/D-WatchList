@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04 08:30",
+  "generated_at": "2026-12-04 08:31",
   "core_summary": {
     "total": 3,
     "open_cnt": 3,
@@ -254,7 +254,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:30"
+      "updated_at": "2026-12-04 08:31"
     },
     {
       "id": "FWD_20261203_001390_C",
@@ -286,7 +286,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:30"
+      "updated_at": "2026-12-04 08:31"
     },
     {
       "id": "FWD_20261203_605066_C",
@@ -318,7 +318,7 @@
       "max_dn_5d": null,
       "exit_reason_s7": "",
       "daily_closes": [],
-      "updated_at": "2026-12-04 08:30"
+      "updated_at": "2026-12-04 08:31"
     }
   ],
   "revival_rows": [],
