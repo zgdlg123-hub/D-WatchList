@@ -1,589 +1,91 @@
 {
-  "generated_at": "2026-12-04 14:35:35",
-  "stock_count": 1597,
-  "date_range": "2024-12-19 ~ 2026-12-04 (475交易日)",
+  "generated_at": "2026-12-04 14:49:50",
+  "stock_count": 2973,
+  "date_range": "2024-09-20 ~ 2026-12-04 (534交易日)",
   "half_bounds": [
     [
-      "2024-12-19",
-      "2025-06-18"
+      "2024-09-20",
+      "2025-04-11"
     ],
     [
-      "2025-06-19",
-      "2025-12-09"
+      "2025-04-14",
+      "2025-10-29"
     ],
     [
-      "2025-12-10",
-      "2026-06-09"
+      "2025-10-30",
+      "2026-05-20"
     ],
     [
-      "2026-06-10",
+      "2026-05-21",
       "2026-12-04"
     ]
   ],
-  "total_combos": 288,
-  "portfolio_base": {
-    "trades": 37,
-    "total_ret_pct": 14.0,
-    "max_dd_pct": 4.19,
-    "calmar": 3.35
+  "gate_day_counts": {
+    "G0_RAW": 534,
+    "G1_V18_MKT": 141,
+    "G2_EMO_WARM": 256,
+    "G3_DUAL_GATE": 109
   },
-  "passed_count": 0,
-  "leaderboard": [
+  "total_combos": 384,
+  "portfolio_base": {
+    "trades": 41,
+    "total_ret_pct": 8.46,
+    "max_dd_pct": 5.67,
+    "calmar": 1.49
+  },
+  "passed_count": 1,
+  "track_bests": [
     {
-      "track": "D5_ZT1_PULL",
-      "track_name": "D5 首板断板·次日缩量回踩",
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
       "gate": "G1_V18_MKT",
       "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
       "entry": "E1_DIP15",
       "entry_name": "绿盘低吸(-1.5%)",
       "exit": "X3_SELL7_T5",
       "exit_name": "X3 V18卖7·T+5",
-      "cnt": 21,
-      "win_rate": 76.2,
-      "avg_net": 2.06,
-      "sum_net": 43.31,
-      "pl_ratio": 1.02,
-      "max_cl": 1,
-      "worst_trade": -4.7,
-      "best_trade": 14.69,
+      "cnt": 42,
+      "win_rate": 71.4,
+      "avg_net": 1.61,
+      "sum_net": 67.76,
+      "pl_ratio": 1.13,
+      "max_cl": 3,
+      "worst_trade": -4.71,
+      "best_trade": 17.95,
       "h_pos": 3,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 5,
-          "avg": 2.39,
-          "wr": 80.0
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H2",
           "cnt": 6,
-          "avg": 2.05,
+          "avg": 1.51,
           "wr": 83.3
         },
         {
           "h": "H3",
-          "cnt": 5,
-          "avg": -0.08,
-          "wr": 60.0
-        },
-        {
-          "h": "H4",
-          "cnt": 5,
-          "avg": 3.89,
-          "wr": 80.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(21<40)"
-      ],
-      "overlay": {
-        "trades": 57,
-        "total_ret_pct": 21.76,
-        "max_dd_pct": 3.6,
-        "calmar": 6.05
-      }
-    },
-    {
-      "track": "D5_ZT1_PULL",
-      "track_name": "D5 首板断板·次日缩量回踩",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 21,
-      "win_rate": 47.6,
-      "avg_net": 0.78,
-      "sum_net": 16.41,
-      "pl_ratio": 1.69,
-      "max_cl": 3,
-      "worst_trade": -5.85,
-      "best_trade": 14.69,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 5,
-          "avg": 0.71,
-          "wr": 60.0
-        },
-        {
-          "h": "H2",
-          "cnt": 6,
-          "avg": 1.46,
-          "wr": 50.0
-        },
-        {
-          "h": "H3",
-          "cnt": 5,
-          "avg": -2.99,
-          "wr": 20.0
-        },
-        {
-          "h": "H4",
-          "cnt": 5,
-          "avg": 3.81,
-          "wr": 60.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(21<40)",
-        "胜率/期望不达标(胜47.6%/均+0.78%/盈亏比1.69)"
-      ],
-      "overlay": {
-        "trades": 57,
-        "total_ret_pct": 17.02,
-        "max_dd_pct": 4.12,
-        "calmar": 4.13
-      }
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 44,
-      "win_rate": 36.4,
-      "avg_net": 0.5,
-      "sum_net": 22.05,
-      "pl_ratio": 2.25,
-      "max_cl": 9,
-      "worst_trade": -5.45,
-      "best_trade": 23.21,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 8,
-          "avg": -1.77,
-          "wr": 25.0
-        },
-        {
-          "h": "H2",
-          "cnt": 11,
-          "avg": 0.78,
-          "wr": 45.5
-        },
-        {
-          "h": "H3",
-          "cnt": 15,
-          "avg": 0.23,
-          "wr": 33.3
-        },
-        {
-          "h": "H4",
-          "cnt": 10,
-          "avg": 2.42,
-          "wr": 40.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜36.4%/均+0.50%/盈亏比2.25)",
-        "连亏超标(9次>4)"
-      ],
-      "overlay": {
-        "trades": 78,
-        "total_ret_pct": 15.44,
-        "max_dd_pct": 5.67,
-        "calmar": 2.72
-      }
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 64,
-      "win_rate": 50.0,
-      "avg_net": 0.37,
-      "sum_net": 23.83,
-      "pl_ratio": 1.19,
-      "max_cl": 4,
-      "worst_trade": -6.31,
-      "best_trade": 20.93,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 11,
-          "avg": -2.24,
-          "wr": 36.4
-        },
-        {
-          "h": "H2",
-          "cnt": 14,
-          "avg": 1.23,
-          "wr": 50.0
-        },
-        {
-          "h": "H3",
-          "cnt": 22,
-          "avg": 1.02,
-          "wr": 54.5
-        },
-        {
-          "h": "H4",
-          "cnt": 17,
-          "avg": 0.51,
-          "wr": 52.9
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜50.0%/均+0.37%/盈亏比1.19)"
-      ],
-      "overlay": {
-        "trades": 96,
-        "total_ret_pct": 12.94,
-        "max_dd_pct": 6.99,
-        "calmar": 1.85
-      }
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 44,
-      "win_rate": 43.2,
-      "avg_net": 0.35,
-      "sum_net": 15.27,
-      "pl_ratio": 1.65,
-      "max_cl": 7,
-      "worst_trade": -4.7,
-      "best_trade": 11.16,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 8,
-          "avg": 0.17,
-          "wr": 37.5
-        },
-        {
-          "h": "H2",
-          "cnt": 11,
-          "avg": 0.03,
-          "wr": 36.4
-        },
-        {
-          "h": "H3",
-          "cnt": 15,
-          "avg": 1.14,
-          "wr": 53.3
-        },
-        {
-          "h": "H4",
-          "cnt": 10,
-          "avg": -0.36,
-          "wr": 40.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜43.2%/均+0.35%/盈亏比1.65)",
-        "连亏超标(7次>4)"
-      ],
-      "overlay": {
-        "trades": 80,
-        "total_ret_pct": 15.96,
-        "max_dd_pct": 5.89,
-        "calmar": 2.71
-      }
-    },
-    {
-      "track": "D5_ZT1_PULL",
-      "track_name": "D5 首板断板·次日缩量回踩",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 33,
-      "win_rate": 54.5,
-      "avg_net": 0.31,
-      "sum_net": 10.27,
-      "pl_ratio": 0.99,
-      "max_cl": 3,
-      "worst_trade": -4.7,
-      "best_trade": 12.97,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 9,
-          "avg": 0.07,
-          "wr": 55.6
-        },
-        {
-          "h": "H2",
-          "cnt": 13,
-          "avg": 1.2,
-          "wr": 61.5
-        },
-        {
-          "h": "H3",
-          "cnt": 5,
-          "avg": -2.18,
-          "wr": 40.0
-        },
-        {
-          "h": "H4",
-          "cnt": 6,
-          "avg": 0.82,
-          "wr": 50.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(33<40)",
-        "胜率/期望不达标(胜54.5%/均+0.31%/盈亏比0.99)"
-      ],
-      "overlay": {
-        "trades": 68,
-        "total_ret_pct": 16.41,
-        "max_dd_pct": 5.3,
-        "calmar": 3.09
-      }
-    },
-    {
-      "track": "D5_ZT1_PULL",
-      "track_name": "D5 首板断板·次日缩量回踩",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 21,
-      "win_rate": 52.4,
-      "avg_net": 0.31,
-      "sum_net": 6.52,
-      "pl_ratio": 1.16,
-      "max_cl": 2,
-      "worst_trade": -4.7,
-      "best_trade": 10.73,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 5,
-          "avg": 0.09,
-          "wr": 60.0
-        },
-        {
-          "h": "H2",
-          "cnt": 6,
-          "avg": -0.88,
-          "wr": 50.0
-        },
-        {
-          "h": "H3",
-          "cnt": 5,
-          "avg": 0.4,
-          "wr": 40.0
-        },
-        {
-          "h": "H4",
-          "cnt": 5,
-          "avg": 1.87,
-          "wr": 60.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(21<40)",
-        "胜率/期望不达标(胜52.4%/均+0.31%/盈亏比1.16)"
-      ],
-      "overlay": {
-        "trades": 58,
-        "total_ret_pct": 15.17,
-        "max_dd_pct": 4.15,
-        "calmar": 3.65
-      }
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E4_OPEN",
-      "entry_name": "黄金窗开盘直买",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 72,
-      "win_rate": 51.4,
-      "avg_net": 0.13,
-      "sum_net": 9.69,
-      "pl_ratio": 1.01,
-      "max_cl": 4,
-      "worst_trade": -7.18,
-      "best_trade": 16.05,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 15,
-          "avg": -1.6,
-          "wr": 40.0
-        },
-        {
-          "h": "H2",
-          "cnt": 14,
-          "avg": 0.37,
-          "wr": 42.9
-        },
-        {
-          "h": "H3",
           "cnt": 24,
-          "avg": 1.12,
-          "wr": 62.5
+          "avg": 1.48,
+          "wr": 66.7
         },
         {
           "h": "H4",
-          "cnt": 19,
-          "avg": 0.08,
-          "wr": 52.6
+          "cnt": 12,
+          "avg": 1.93,
+          "wr": 75.0
         }
       ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜51.4%/均+0.13%/盈亏比1.01)"
-      ],
+      "passed": true,
+      "fail_reasons": [],
       "overlay": {
-        "trades": 105,
-        "total_ret_pct": 11.62,
-        "max_dd_pct": 7.26,
-        "calmar": 1.6
-      }
-    },
-    {
-      "track": "D5_ZT1_PULL",
-      "track_name": "D5 首板断板·次日缩量回踩",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E4_OPEN",
-      "entry_name": "黄金窗开盘直买",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 34,
-      "win_rate": 52.9,
-      "avg_net": 0.12,
-      "sum_net": 3.99,
-      "pl_ratio": 0.95,
-      "max_cl": 3,
-      "worst_trade": -4.7,
-      "best_trade": 12.83,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 9,
-          "avg": 0.07,
-          "wr": 55.6
-        },
-        {
-          "h": "H2",
-          "cnt": 13,
-          "avg": 0.33,
-          "wr": 53.8
-        },
-        {
-          "h": "H3",
-          "cnt": 6,
-          "avg": -0.97,
-          "wr": 50.0
-        },
-        {
-          "h": "H4",
-          "cnt": 6,
-          "avg": 0.79,
-          "wr": 50.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(34<40)",
-        "胜率/期望不达标(胜52.9%/均+0.12%/盈亏比0.95)"
-      ],
-      "overlay": {
-        "trades": 69,
-        "total_ret_pct": 15.46,
-        "max_dd_pct": 5.3,
-        "calmar": 2.91
-      }
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 176,
-      "win_rate": 50.6,
-      "avg_net": -0.23,
-      "sum_net": -41.08,
-      "pl_ratio": 0.87,
-      "max_cl": 8,
-      "worst_trade": -12.57,
-      "best_trade": 20.93,
-      "h_pos": 3,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 39,
-          "avg": 0.08,
-          "wr": 59.0
-        },
-        {
-          "h": "H2",
-          "cnt": 32,
-          "avg": 0.22,
-          "wr": 46.9
-        },
-        {
-          "h": "H3",
-          "cnt": 46,
-          "avg": 0.13,
-          "wr": 52.2
-        },
-        {
-          "h": "H4",
-          "cnt": 59,
-          "avg": -0.96,
-          "wr": 45.8
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜50.6%/均-0.23%/盈亏比0.87)",
-        "连亏超标(8次>4)"
-      ],
-      "overlay": {
-        "trades": 208,
-        "total_ret_pct": 8.71,
-        "max_dd_pct": 14.82,
-        "calmar": 0.59
+        "trades": 72,
+        "total_ret_pct": 18.91,
+        "max_dd_pct": 5.07,
+        "calmar": 3.73
       }
     },
     {
@@ -591,2458 +93,1789 @@
       "track_name": "D2 提纯低位二连板",
       "gate": "G1_V18_MKT",
       "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 20,
-      "win_rate": 40.0,
-      "avg_net": 1.28,
-      "sum_net": 25.52,
-      "pl_ratio": 2.02,
-      "max_cl": 4,
-      "worst_trade": -10.72,
-      "best_trade": 26.86,
-      "h_pos": 2,
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 19,
+      "win_rate": 63.2,
+      "avg_net": 1.26,
+      "sum_net": 23.85,
+      "pl_ratio": 0.89,
+      "max_cl": 2,
+      "worst_trade": -7.92,
+      "best_trade": 12.18,
+      "h_pos": 3,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 4,
-          "avg": -3.17,
-          "wr": 25.0
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 7,
-          "avg": 3.17,
-          "wr": 42.9
+          "cnt": 1,
+          "avg": 4.8,
+          "wr": 100.0
         },
         {
           "h": "H3",
-          "cnt": 5,
-          "avg": -2.85,
-          "wr": 20.0
+          "cnt": 10,
+          "avg": 0.02,
+          "wr": 50.0
         },
         {
           "h": "H4",
-          "cnt": 4,
-          "avg": 7.56,
+          "cnt": 8,
+          "avg": 2.36,
           "wr": 75.0
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "样本不足(20<40)",
-        "胜率/期望不达标(胜40.0%/均+1.28%/盈亏比2.02)",
-        "半年度不稳(2/4正)"
+        "样本不足(19<40)",
+        "胜率/期望不达标(胜63.2%/均+1.26%/盈亏比0.89)"
       ],
       "overlay": {
-        "trades": 57,
-        "total_ret_pct": 17.73,
-        "max_dd_pct": 5.93,
-        "calmar": 2.99
+        "trades": 58,
+        "total_ret_pct": 13.46,
+        "max_dd_pct": 6.67,
+        "calmar": 2.02
       }
     },
     {
       "track": "D3_SHOUYIN",
       "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
       "entry": "E1_DIP15",
       "entry_name": "绿盘低吸(-1.5%)",
       "exit": "X3_SELL7_T5",
       "exit_name": "X3 V18卖7·T+5",
-      "cnt": 74,
-      "win_rate": 54.1,
-      "avg_net": 0.59,
-      "sum_net": 43.36,
-      "pl_ratio": 1.08,
-      "max_cl": 4,
-      "worst_trade": -7.5,
-      "best_trade": 18.24,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 16,
-          "avg": -0.13,
-          "wr": 43.8
-        },
-        {
-          "h": "H2",
-          "cnt": 20,
-          "avg": 0.06,
-          "wr": 55.0
-        },
-        {
-          "h": "H3",
-          "cnt": 21,
-          "avg": 2.59,
-          "wr": 76.2
-        },
-        {
-          "h": "H4",
-          "cnt": 17,
-          "avg": -0.6,
-          "wr": 35.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜54.1%/均+0.59%/盈亏比1.08)",
-        "半年度不稳(2/4正)"
-      ],
-      "overlay": {
-        "trades": 109,
-        "total_ret_pct": 22.81,
-        "max_dd_pct": 6.72,
-        "calmar": 3.4
-      }
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 44,
-      "win_rate": 54.5,
-      "avg_net": 0.58,
-      "sum_net": 25.3,
-      "pl_ratio": 1.09,
-      "max_cl": 6,
-      "worst_trade": -5.45,
-      "best_trade": 20.93,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 8,
-          "avg": -1.64,
-          "wr": 50.0
-        },
-        {
-          "h": "H2",
-          "cnt": 11,
-          "avg": 2.12,
-          "wr": 63.6
-        },
-        {
-          "h": "H3",
-          "cnt": 15,
-          "avg": 1.42,
-          "wr": 60.0
-        },
-        {
-          "h": "H4",
-          "cnt": 10,
-          "avg": -0.62,
-          "wr": 40.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜54.5%/均+0.58%/盈亏比1.09)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
-      ],
-      "overlay": {
-        "trades": 79,
-        "total_ret_pct": 17.34,
-        "max_dd_pct": 6.09,
-        "calmar": 2.85
-      }
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 74,
-      "win_rate": 48.6,
-      "avg_net": 0.51,
-      "sum_net": 37.4,
-      "pl_ratio": 1.35,
-      "max_cl": 4,
-      "worst_trade": -7.5,
-      "best_trade": 19.38,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 16,
-          "avg": 0.61,
-          "wr": 50.0
-        },
-        {
-          "h": "H2",
-          "cnt": 20,
-          "avg": -0.03,
-          "wr": 50.0
-        },
-        {
-          "h": "H3",
-          "cnt": 21,
-          "avg": 1.61,
-          "wr": 61.9
-        },
-        {
-          "h": "H4",
-          "cnt": 17,
-          "avg": -0.33,
-          "wr": 29.4
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜48.6%/均+0.51%/盈亏比1.35)",
-        "半年度不稳(2/4正)"
-      ],
-      "overlay": {
-        "trades": 109,
-        "total_ret_pct": 21.54,
-        "max_dd_pct": 5.81,
-        "calmar": 3.7
-      }
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 40,
-      "win_rate": 57.5,
-      "avg_net": 0.43,
-      "sum_net": 17.11,
-      "pl_ratio": 0.93,
-      "max_cl": 3,
-      "worst_trade": -8.11,
-      "best_trade": 9.97,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 14,
-          "avg": 1.66,
-          "wr": 64.3
-        },
-        {
-          "h": "H2",
-          "cnt": 12,
-          "avg": -0.99,
-          "wr": 33.3
-        },
-        {
-          "h": "H3",
-          "cnt": 6,
-          "avg": 2.21,
-          "wr": 83.3
-        },
-        {
-          "h": "H4",
-          "cnt": 8,
-          "avg": -0.95,
-          "wr": 62.5
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜57.5%/均+0.43%/盈亏比0.93)",
-        "半年度不稳(2/4正)"
-      ],
-      "overlay": {
-        "trades": 74,
-        "total_ret_pct": 18.35,
-        "max_dd_pct": 5.17,
-        "calmar": 3.55
-      }
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E4_OPEN",
-      "entry_name": "黄金窗开盘直买",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 101,
-      "win_rate": 44.6,
-      "avg_net": 0.41,
-      "sum_net": 41.86,
-      "pl_ratio": 1.49,
-      "max_cl": 9,
-      "worst_trade": -9.53,
-      "best_trade": 23.84,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 21,
-          "avg": -0.09,
-          "wr": 42.9
-        },
-        {
-          "h": "H2",
-          "cnt": 23,
-          "avg": 0.13,
-          "wr": 39.1
-        },
-        {
-          "h": "H3",
-          "cnt": 34,
-          "avg": 1.24,
-          "wr": 58.8
-        },
-        {
-          "h": "H4",
-          "cnt": 23,
-          "avg": -0.05,
-          "wr": 30.4
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜44.6%/均+0.41%/盈亏比1.49)",
-        "半年度不稳(2/4正)",
-        "连亏超标(9次>4)"
-      ],
-      "overlay": {
-        "trades": 136,
-        "total_ret_pct": 21.89,
-        "max_dd_pct": 5.32,
-        "calmar": 4.11
-      }
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 64,
-      "win_rate": 56.2,
-      "avg_net": 0.39,
-      "sum_net": 25.14,
-      "pl_ratio": 0.95,
-      "max_cl": 5,
-      "worst_trade": -8.11,
-      "best_trade": 14.7,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 27,
-          "avg": 1.2,
-          "wr": 59.3
-        },
-        {
-          "h": "H2",
-          "cnt": 19,
-          "avg": -0.93,
-          "wr": 36.8
-        },
-        {
-          "h": "H3",
-          "cnt": 9,
-          "avg": 2.0,
-          "wr": 77.8
-        },
-        {
-          "h": "H4",
-          "cnt": 9,
-          "avg": -0.83,
-          "wr": 66.7
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜56.2%/均+0.39%/盈亏比0.95)",
-        "半年度不稳(2/4正)",
-        "连亏超标(5次>4)"
-      ],
-      "overlay": {
-        "trades": 97,
-        "total_ret_pct": 20.27,
-        "max_dd_pct": 5.15,
-        "calmar": 3.94
-      }
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E4_OPEN",
-      "entry_name": "黄金窗开盘直买",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 101,
-      "win_rate": 52.5,
+      "cnt": 56,
+      "win_rate": 58.9,
       "avg_net": 0.36,
-      "sum_net": 36.19,
-      "pl_ratio": 1.04,
-      "max_cl": 5,
-      "worst_trade": -9.53,
-      "best_trade": 18.24,
-      "h_pos": 2,
+      "sum_net": 20.08,
+      "pl_ratio": 0.84,
+      "max_cl": 6,
+      "worst_trade": -5.69,
+      "best_trade": 13.77,
+      "h_pos": 3,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 21,
-          "avg": -1.05,
-          "wr": 42.9
+          "cnt": 17,
+          "avg": 0.82,
+          "wr": 64.7
         },
         {
           "h": "H2",
           "cnt": 23,
-          "avg": -0.56,
-          "wr": 47.8
+          "avg": 0.39,
+          "wr": 56.5
         },
         {
           "h": "H3",
-          "cnt": 34,
-          "avg": 1.97,
-          "wr": 67.6
+          "cnt": 9,
+          "avg": 0.54,
+          "wr": 66.7
         },
         {
           "h": "H4",
-          "cnt": 23,
-          "avg": 0.17,
-          "wr": 43.5
+          "cnt": 7,
+          "avg": -1.11,
+          "wr": 42.9
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "胜率/期望不达标(胜52.5%/均+0.36%/盈亏比1.04)",
-        "半年度不稳(2/4正)",
-        "连亏超标(5次>4)"
+        "胜率/期望不达标(胜58.9%/均+0.36%/盈亏比0.84)",
+        "连亏超标(6次>4)"
       ],
       "overlay": {
-        "trades": 136,
-        "total_ret_pct": 21.31,
-        "max_dd_pct": 4.03,
-        "calmar": 5.29
+        "trades": 93,
+        "total_ret_pct": 14.71,
+        "max_dd_pct": 5.63,
+        "calmar": 2.61
       }
     },
     {
       "track": "D4_N_REBOUND",
       "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 30,
-      "win_rate": 36.7,
-      "avg_net": 0.32,
-      "sum_net": 9.48,
-      "pl_ratio": 2.0,
-      "max_cl": 6,
-      "worst_trade": -5.45,
-      "best_trade": 23.21,
-      "h_pos": 2,
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 56,
+      "win_rate": 51.8,
+      "avg_net": 0.43,
+      "sum_net": 24.26,
+      "pl_ratio": 1.13,
+      "max_cl": 4,
+      "worst_trade": -7.01,
+      "best_trade": 16.27,
+      "h_pos": 3,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 7,
-          "avg": -2.02,
-          "wr": 28.6
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 6,
-          "avg": 0.0,
+          "cnt": 8,
+          "avg": 0.9,
           "wr": 50.0
         },
         {
           "h": "H3",
-          "cnt": 11,
-          "avg": 0.82,
-          "wr": 36.4
+          "cnt": 35,
+          "avg": 0.18,
+          "wr": 48.6
         },
         {
           "h": "H4",
-          "cnt": 6,
-          "avg": 2.43,
-          "wr": 33.3
+          "cnt": 13,
+          "avg": 0.81,
+          "wr": 61.5
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "样本不足(30<40)",
-        "胜率/期望不达标(胜36.7%/均+0.32%/盈亏比2.0)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
+        "胜率/期望不达标(胜51.8%/均+0.43%/盈亏比1.13)"
+      ],
+      "overlay": {
+        "trades": 80,
+        "total_ret_pct": 10.08,
+        "max_dd_pct": 4.66,
+        "calmar": 2.16
+      }
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G2_EMO_WARM",
+      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 20,
+      "win_rate": 60.0,
+      "avg_net": 0.68,
+      "sum_net": 13.65,
+      "pl_ratio": 1.0,
+      "max_cl": 2,
+      "worst_trade": -5.47,
+      "best_trade": 9.77,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": 0.41,
+          "wr": 100.0
+        },
+        {
+          "h": "H3",
+          "cnt": 12,
+          "avg": 0.71,
+          "wr": 58.3
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": 0.67,
+          "wr": 57.1
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(20<40)",
+        "胜率/期望不达标(胜60.0%/均+0.68%/盈亏比1.0)"
+      ],
+      "overlay": {
+        "trades": 61,
+        "total_ret_pct": 10.65,
+        "max_dd_pct": 4.35,
+        "calmar": 2.45
+      }
+    },
+    {
+      "track": "D6_ALPHA_ZT1",
+      "track_name": "D6 强超额锁筹首板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 29,
+      "win_rate": 65.5,
+      "avg_net": 0.75,
+      "sum_net": 21.67,
+      "pl_ratio": 0.76,
+      "max_cl": 3,
+      "worst_trade": -8.02,
+      "best_trade": 11.31,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 1.77,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 12,
+          "avg": 0.11,
+          "wr": 66.7
+        },
+        {
+          "h": "H4",
+          "cnt": 11,
+          "avg": 0.88,
+          "wr": 63.6
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(29<40)",
+        "胜率/期望不达标(胜65.5%/均+0.75%/盈亏比0.76)"
       ],
       "overlay": {
         "trades": 64,
-        "total_ret_pct": 13.32,
-        "max_dd_pct": 5.67,
-        "calmar": 2.35
+        "total_ret_pct": 11.98,
+        "max_dd_pct": 7.46,
+        "calmar": 1.61
       }
     },
     {
-      "track": "D2_PURE_ZT2",
-      "track_name": "D2 提纯低位二连板",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 20,
-      "win_rate": 30.0,
-      "avg_net": 0.3,
-      "sum_net": 5.95,
-      "pl_ratio": 2.52,
-      "max_cl": 4,
-      "worst_trade": -10.72,
-      "best_trade": 27.5,
-      "h_pos": 2,
+      "track": "D7_ALL_ZT1",
+      "track_name": "D7 全主板健康换手首板(大样本对照)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 59,
+      "win_rate": 64.4,
+      "avg_net": 0.82,
+      "sum_net": 48.65,
+      "pl_ratio": 0.86,
+      "max_cl": 3,
+      "worst_trade": -8.02,
+      "best_trade": 10.26,
+      "h_pos": 4,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 4,
-          "avg": -3.1,
-          "wr": 25.0
+          "cnt": 17,
+          "avg": 0.66,
+          "wr": 58.8
         },
         {
           "h": "H2",
-          "cnt": 7,
-          "avg": 2.45,
-          "wr": 42.9
+          "cnt": 17,
+          "avg": 0.22,
+          "wr": 52.9
         },
         {
           "h": "H3",
-          "cnt": 5,
-          "avg": -3.94,
-          "wr": 20.0
+          "cnt": 14,
+          "avg": 1.28,
+          "wr": 78.6
         },
         {
           "h": "H4",
-          "cnt": 4,
-          "avg": 5.22,
-          "wr": 25.0
+          "cnt": 11,
+          "avg": 1.44,
+          "wr": 72.7
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "样本不足(20<40)",
-        "胜率/期望不达标(胜30.0%/均+0.30%/盈亏比2.52)",
-        "半年度不稳(2/4正)"
+        "胜率/期望不达标(胜64.4%/均+0.82%/盈亏比0.86)"
       ],
       "overlay": {
-        "trades": 57,
-        "total_ret_pct": 14.42,
-        "max_dd_pct": 5.25,
-        "calmar": 2.74
+        "trades": 92,
+        "total_ret_pct": 14.7,
+        "max_dd_pct": 7.46,
+        "calmar": 1.97
       }
     },
     {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "track": "D8_HIGH_ZT3",
+      "track_name": "D8 三连板及以上真龙接力",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 59,
+      "win_rate": 35.6,
+      "avg_net": -1.09,
+      "sum_net": -64.3,
+      "pl_ratio": 1.45,
+      "max_cl": 6,
+      "worst_trade": -19.79,
+      "best_trade": 69.18,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 20,
+          "avg": 1.69,
+          "wr": 40.0
+        },
+        {
+          "h": "H2",
+          "cnt": 17,
+          "avg": -5.4,
+          "wr": 17.6
+        },
+        {
+          "h": "H3",
+          "cnt": 9,
+          "avg": -0.74,
+          "wr": 44.4
+        },
+        {
+          "h": "H4",
+          "cnt": 13,
+          "avg": 0.02,
+          "wr": 46.2
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜35.6%/均-1.09%/盈亏比1.45)",
+        "半年度不稳(2/4正)",
+        "连亏超标(6次>4)"
+      ],
+      "overlay": {
+        "trades": 96,
+        "total_ret_pct": -0.12,
+        "max_dd_pct": 21.18,
+        "calmar": -0.01
+      }
+    }
+  ],
+  "leaderboard": [
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 42,
+      "win_rate": 71.4,
+      "avg_net": 1.61,
+      "sum_net": 67.76,
+      "pl_ratio": 1.13,
+      "max_cl": 3,
+      "worst_trade": -4.71,
+      "best_trade": 17.95,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 1.51,
+          "wr": 83.3
+        },
+        {
+          "h": "H3",
+          "cnt": 24,
+          "avg": 1.48,
+          "wr": 66.7
+        },
+        {
+          "h": "H4",
+          "cnt": 12,
+          "avg": 1.93,
+          "wr": 75.0
+        }
+      ],
+      "passed": true,
+      "fail_reasons": [],
+      "overlay": {
+        "trades": 72,
+        "total_ret_pct": 18.91,
+        "max_dd_pct": 5.07,
+        "calmar": 3.73
+      }
+    },
+    {
+      "track": "D7_ALL_ZT1",
+      "track_name": "D7 全主板健康换手首板(大样本对照)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 59,
+      "win_rate": 64.4,
+      "avg_net": 0.82,
+      "sum_net": 48.65,
+      "pl_ratio": 0.86,
+      "max_cl": 3,
+      "worst_trade": -8.02,
+      "best_trade": 10.26,
+      "h_pos": 4,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 17,
+          "avg": 0.66,
+          "wr": 58.8
+        },
+        {
+          "h": "H2",
+          "cnt": 17,
+          "avg": 0.22,
+          "wr": 52.9
+        },
+        {
+          "h": "H3",
+          "cnt": 14,
+          "avg": 1.28,
+          "wr": 78.6
+        },
+        {
+          "h": "H4",
+          "cnt": 11,
+          "avg": 1.44,
+          "wr": 72.7
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜64.4%/均+0.82%/盈亏比0.86)"
+      ],
+      "overlay": {
+        "trades": 92,
+        "total_ret_pct": 14.7,
+        "max_dd_pct": 7.46,
+        "calmar": 1.97
+      }
+    },
+    {
+      "track": "D7_ALL_ZT1",
+      "track_name": "D7 全主板健康换手首板(大样本对照)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
       "entry": "E2_DIP25",
       "entry_name": "深绿分歧(-2.5%)",
       "exit": "X3_SELL7_T5",
       "exit_name": "X3 V18卖7·T+5",
       "cnt": 82,
-      "win_rate": 56.1,
-      "avg_net": 0.26,
-      "sum_net": 21.06,
-      "pl_ratio": 0.89,
-      "max_cl": 6,
-      "worst_trade": -11.72,
-      "best_trade": 20.93,
-      "h_pos": 2,
+      "win_rate": 61.0,
+      "avg_net": 0.73,
+      "sum_net": 60.11,
+      "pl_ratio": 0.92,
+      "max_cl": 3,
+      "worst_trade": -8.02,
+      "best_trade": 11.31,
+      "h_pos": 4,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 23,
-          "avg": -0.06,
-          "wr": 60.9
+          "cnt": 26,
+          "avg": 0.03,
+          "wr": 50.0
         },
         {
           "h": "H2",
+          "cnt": 29,
+          "avg": 1.0,
+          "wr": 58.6
+        },
+        {
+          "h": "H3",
+          "cnt": 15,
+          "avg": 1.28,
+          "wr": 80.0
+        },
+        {
+          "h": "H4",
           "cnt": 12,
-          "avg": 1.7,
+          "avg": 0.93,
+          "wr": 66.7
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜61.0%/均+0.73%/盈亏比0.92)"
+      ],
+      "overlay": {
+        "trades": 115,
+        "total_ret_pct": 16.55,
+        "max_dd_pct": 7.46,
+        "calmar": 2.22
+      }
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 36,
+      "win_rate": 69.4,
+      "avg_net": 1.76,
+      "sum_net": 63.37,
+      "pl_ratio": 1.24,
+      "max_cl": 3,
+      "worst_trade": -4.71,
+      "best_trade": 17.95,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 4,
+          "avg": 1.57,
           "wr": 75.0
         },
         {
           "h": "H3",
-          "cnt": 24,
-          "avg": 0.82,
-          "wr": 50.0
-        },
-        {
-          "h": "H4",
-          "cnt": 23,
-          "avg": -0.77,
-          "wr": 47.8
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜56.1%/均+0.26%/盈亏比0.89)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
-      ]
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 30,
-      "win_rate": 53.3,
-      "avg_net": 0.23,
-      "sum_net": 6.94,
-      "pl_ratio": 0.99,
-      "max_cl": 6,
-      "worst_trade": -5.45,
-      "best_trade": 20.93,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 7,
-          "avg": -2.08,
-          "wr": 42.9
-        },
-        {
-          "h": "H2",
-          "cnt": 6,
-          "avg": 0.68,
+          "cnt": 21,
+          "avg": 1.68,
           "wr": 66.7
         },
         {
-          "h": "H3",
+          "h": "H4",
           "cnt": 11,
-          "avg": 2.33,
-          "wr": 63.6
-        },
-        {
-          "h": "H4",
-          "cnt": 6,
-          "avg": -1.38,
-          "wr": 33.3
+          "avg": 1.98,
+          "wr": 72.7
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "样本不足(30<40)",
-        "胜率/期望不达标(胜53.3%/均+0.23%/盈亏比0.99)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 40,
-      "win_rate": 47.5,
-      "avg_net": 0.21,
-      "sum_net": 8.49,
-      "pl_ratio": 1.28,
-      "max_cl": 4,
-      "worst_trade": -8.11,
-      "best_trade": 11.32,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 14,
-          "avg": 1.58,
-          "wr": 57.1
-        },
-        {
-          "h": "H2",
-          "cnt": 12,
-          "avg": -0.62,
-          "wr": 25.0
-        },
-        {
-          "h": "H3",
-          "cnt": 6,
-          "avg": 2.5,
-          "wr": 83.3
-        },
-        {
-          "h": "H4",
-          "cnt": 8,
-          "avg": -2.64,
-          "wr": 37.5
-        }
+        "样本不足(36<40)"
       ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜47.5%/均+0.21%/盈亏比1.28)",
-        "半年度不稳(2/4正)"
-      ]
+      "overlay": {
+        "trades": 67,
+        "total_ret_pct": 17.84,
+        "max_dd_pct": 5.07,
+        "calmar": 3.52
+      }
     },
     {
       "track": "D2_PURE_ZT2",
       "track_name": "D2 提纯低位二连板",
       "gate": "G1_V18_MKT",
       "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E4_OPEN",
-      "entry_name": "黄金窗开盘直买",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 22,
-      "win_rate": 36.4,
-      "avg_net": 0.2,
-      "sum_net": 4.46,
-      "pl_ratio": 1.83,
-      "max_cl": 5,
-      "worst_trade": -10.72,
-      "best_trade": 29.29,
-      "h_pos": 2,
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 19,
+      "win_rate": 63.2,
+      "avg_net": 1.26,
+      "sum_net": 23.85,
+      "pl_ratio": 0.89,
+      "max_cl": 2,
+      "worst_trade": -7.92,
+      "best_trade": 12.18,
+      "h_pos": 3,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 3,
-          "avg": -6.89,
+          "cnt": 0,
+          "avg": 0.0,
           "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 7,
-          "avg": -0.76,
-          "wr": 28.6
+          "cnt": 1,
+          "avg": 4.8,
+          "wr": 100.0
         },
         {
           "h": "H3",
-          "cnt": 7,
-          "avg": 2.06,
-          "wr": 42.9
+          "cnt": 10,
+          "avg": 0.02,
+          "wr": 50.0
         },
         {
           "h": "H4",
-          "cnt": 5,
-          "avg": 3.2,
-          "wr": 60.0
+          "cnt": 8,
+          "avg": 2.36,
+          "wr": 75.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(19<40)",
+        "胜率/期望不达标(胜63.2%/均+1.26%/盈亏比0.89)"
+      ],
+      "overlay": {
+        "trades": 58,
+        "total_ret_pct": 13.46,
+        "max_dd_pct": 6.67,
+        "calmar": 2.02
+      }
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 21,
+      "win_rate": 66.7,
+      "avg_net": 1.21,
+      "sum_net": 25.38,
+      "pl_ratio": 1.08,
+      "max_cl": 3,
+      "worst_trade": -4.7,
+      "best_trade": 10.26,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": 0.97,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 12,
+          "avg": 0.71,
+          "wr": 66.7
+        },
+        {
+          "h": "H4",
+          "cnt": 6,
+          "avg": 2.33,
+          "wr": 66.7
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(21<40)",
+        "胜率/期望不达标(胜66.7%/均+1.21%/盈亏比1.08)"
+      ],
+      "overlay": {
+        "trades": 56,
+        "total_ret_pct": 12.6,
+        "max_dd_pct": 4.99,
+        "calmar": 2.53
+      }
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 26,
+      "win_rate": 69.2,
+      "avg_net": 1.0,
+      "sum_net": 25.94,
+      "pl_ratio": 0.87,
+      "max_cl": 3,
+      "worst_trade": -5.02,
+      "best_trade": 10.26,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 0.11,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 14,
+          "avg": 0.81,
+          "wr": 71.4
+        },
+        {
+          "h": "H4",
+          "cnt": 6,
+          "avg": 2.33,
+          "wr": 66.7
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(26<40)",
+        "胜率/期望不达标(胜69.2%/均+1.00%/盈亏比0.87)"
+      ],
+      "overlay": {
+        "trades": 60,
+        "total_ret_pct": 12.57,
+        "max_dd_pct": 4.99,
+        "calmar": 2.52
+      }
+    },
+    {
+      "track": "D6_ALPHA_ZT1",
+      "track_name": "D6 强超额锁筹首板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 29,
+      "win_rate": 65.5,
+      "avg_net": 0.75,
+      "sum_net": 21.67,
+      "pl_ratio": 0.76,
+      "max_cl": 3,
+      "worst_trade": -8.02,
+      "best_trade": 11.31,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 1.77,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 12,
+          "avg": 0.11,
+          "wr": 66.7
+        },
+        {
+          "h": "H4",
+          "cnt": 11,
+          "avg": 0.88,
+          "wr": 63.6
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(29<40)",
+        "胜率/期望不达标(胜65.5%/均+0.75%/盈亏比0.76)"
+      ],
+      "overlay": {
+        "trades": 64,
+        "total_ret_pct": 11.98,
+        "max_dd_pct": 7.46,
+        "calmar": 1.61
+      }
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G2_EMO_WARM",
+      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 20,
+      "win_rate": 60.0,
+      "avg_net": 0.68,
+      "sum_net": 13.65,
+      "pl_ratio": 1.0,
+      "max_cl": 2,
+      "worst_trade": -5.47,
+      "best_trade": 9.77,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": 0.41,
+          "wr": 100.0
+        },
+        {
+          "h": "H3",
+          "cnt": 12,
+          "avg": 0.71,
+          "wr": 58.3
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": 0.67,
+          "wr": 57.1
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(20<40)",
+        "胜率/期望不达标(胜60.0%/均+0.68%/盈亏比1.0)"
+      ],
+      "overlay": {
+        "trades": 61,
+        "total_ret_pct": 10.65,
+        "max_dd_pct": 4.35,
+        "calmar": 2.45
+      }
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G2_EMO_WARM",
+      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 44,
+      "win_rate": 63.6,
+      "avg_net": 0.49,
+      "sum_net": 21.72,
+      "pl_ratio": 0.75,
+      "max_cl": 3,
+      "worst_trade": -6.4,
+      "best_trade": 10.06,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": 0.34,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 23,
+          "avg": 0.55,
+          "wr": 65.2
+        },
+        {
+          "h": "H4",
+          "cnt": 18,
+          "avg": 0.45,
+          "wr": 61.1
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜63.6%/均+0.49%/盈亏比0.75)"
+      ],
+      "overlay": {
+        "trades": 81,
+        "total_ret_pct": 10.26,
+        "max_dd_pct": 5.9,
+        "calmar": 1.74
+      }
+    },
+    {
+      "track": "D4_N_REBOUND",
+      "track_name": "D4 涨停基因·N字反包启",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 56,
+      "win_rate": 51.8,
+      "avg_net": 0.43,
+      "sum_net": 24.26,
+      "pl_ratio": 1.13,
+      "max_cl": 4,
+      "worst_trade": -7.01,
+      "best_trade": 16.27,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 8,
+          "avg": 0.9,
+          "wr": 50.0
+        },
+        {
+          "h": "H3",
+          "cnt": 35,
+          "avg": 0.18,
+          "wr": 48.6
+        },
+        {
+          "h": "H4",
+          "cnt": 13,
+          "avg": 0.81,
+          "wr": 61.5
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜51.8%/均+0.43%/盈亏比1.13)"
+      ],
+      "overlay": {
+        "trades": 80,
+        "total_ret_pct": 10.08,
+        "max_dd_pct": 4.66,
+        "calmar": 2.16
+      }
+    },
+    {
+      "track": "D7_ALL_ZT1",
+      "track_name": "D7 全主板健康换手首板(大样本对照)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 109,
+      "win_rate": 57.8,
+      "avg_net": 0.41,
+      "sum_net": 44.36,
+      "pl_ratio": 0.89,
+      "max_cl": 4,
+      "worst_trade": -8.95,
+      "best_trade": 17.95,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 36,
+          "avg": 0.02,
+          "wr": 52.8
+        },
+        {
+          "h": "H2",
+          "cnt": 36,
+          "avg": 0.12,
+          "wr": 52.8
+        },
+        {
+          "h": "H3",
+          "cnt": 21,
+          "avg": 2.12,
+          "wr": 76.2
+        },
+        {
+          "h": "H4",
+          "cnt": 16,
+          "avg": -0.32,
+          "wr": 56.2
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜57.8%/均+0.41%/盈亏比0.89)"
+      ],
+      "overlay": {
+        "trades": 139,
+        "total_ret_pct": 13.89,
+        "max_dd_pct": 6.86,
+        "calmar": 2.02
+      }
+    },
+    {
+      "track": "D3_SHOUYIN",
+      "track_name": "D3 真龙首阴·缩量龙回头",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 56,
+      "win_rate": 58.9,
+      "avg_net": 0.36,
+      "sum_net": 20.08,
+      "pl_ratio": 0.84,
+      "max_cl": 6,
+      "worst_trade": -5.69,
+      "best_trade": 13.77,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 17,
+          "avg": 0.82,
+          "wr": 64.7
+        },
+        {
+          "h": "H2",
+          "cnt": 23,
+          "avg": 0.39,
+          "wr": 56.5
+        },
+        {
+          "h": "H3",
+          "cnt": 9,
+          "avg": 0.54,
+          "wr": 66.7
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": -1.11,
+          "wr": 42.9
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜58.9%/均+0.36%/盈亏比0.84)",
+        "连亏超标(6次>4)"
+      ],
+      "overlay": {
+        "trades": 93,
+        "total_ret_pct": 14.71,
+        "max_dd_pct": 5.63,
+        "calmar": 2.61
+      }
+    },
+    {
+      "track": "D6_ALPHA_ZT1",
+      "track_name": "D6 强超额锁筹首板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 29,
+      "win_rate": 55.2,
+      "avg_net": 0.25,
+      "sum_net": 7.36,
+      "pl_ratio": 0.95,
+      "max_cl": 6,
+      "worst_trade": -8.02,
+      "best_trade": 11.31,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 0.95,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 12,
+          "avg": 0.11,
+          "wr": 41.7
+        },
+        {
+          "h": "H4",
+          "cnt": 11,
+          "avg": 0.03,
+          "wr": 63.6
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(29<40)",
+        "胜率/期望不达标(胜55.2%/均+0.25%/盈亏比0.95)",
+        "连亏超标(6次>4)"
+      ],
+      "overlay": {
+        "trades": 64,
+        "total_ret_pct": 10.69,
+        "max_dd_pct": 7.02,
+        "calmar": 1.52
+      }
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X2_LADDER_T5",
+      "exit_name": "X2 防卖飞阶梯·T+5",
+      "cnt": 42,
+      "win_rate": 35.7,
+      "avg_net": 0.21,
+      "sum_net": 8.83,
+      "pl_ratio": 2.15,
+      "max_cl": 8,
+      "worst_trade": -4.71,
+      "best_trade": 13.0,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 0.35,
+          "wr": 50.0
+        },
+        {
+          "h": "H3",
+          "cnt": 24,
+          "avg": 0.11,
+          "wr": 37.5
+        },
+        {
+          "h": "H4",
+          "cnt": 12,
+          "avg": 0.34,
+          "wr": 25.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜35.7%/均+0.21%/盈亏比2.15)",
+        "连亏超标(8次>4)"
+      ],
+      "overlay": {
+        "trades": 71,
+        "total_ret_pct": 11.89,
+        "max_dd_pct": 5.18,
+        "calmar": 2.3
+      }
+    },
+    {
+      "track": "D3_SHOUYIN",
+      "track_name": "D3 真龙首阴·缩量龙回头",
+      "gate": "G0_RAW",
+      "gate_name": "裸跑(无大盘情绪滤网)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 152,
+      "win_rate": 51.3,
+      "avg_net": -0.12,
+      "sum_net": -17.82,
+      "pl_ratio": 0.9,
+      "max_cl": 6,
+      "worst_trade": -9.86,
+      "best_trade": 18.24,
+      "h_pos": 3,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 42,
+          "avg": 0.29,
+          "wr": 54.8
+        },
+        {
+          "h": "H2",
+          "cnt": 41,
+          "avg": 0.07,
+          "wr": 56.1
+        },
+        {
+          "h": "H3",
+          "cnt": 34,
+          "avg": 0.93,
+          "wr": 61.8
+        },
+        {
+          "h": "H4",
+          "cnt": 35,
+          "avg": -1.84,
+          "wr": 31.4
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜51.3%/均-0.12%/盈亏比0.9)",
+        "连亏超标(6次>4)"
+      ],
+      "overlay": {
+        "trades": 184,
+        "total_ret_pct": 9.31,
+        "max_dd_pct": 7.86,
+        "calmar": 1.18
+      }
+    },
+    {
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E3_FLAT0",
+      "entry_name": "弱转强水面吸(0%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 22,
+      "win_rate": 59.1,
+      "avg_net": 4.94,
+      "sum_net": 108.62,
+      "pl_ratio": 2.07,
+      "max_cl": 3,
+      "worst_trade": -14.31,
+      "best_trade": 94.25,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": 26.01,
+          "wr": 33.3
+        },
+        {
+          "h": "H3",
+          "cnt": 11,
+          "avg": -0.88,
+          "wr": 45.5
+        },
+        {
+          "h": "H4",
+          "cnt": 8,
+          "avg": 5.04,
+          "wr": 87.5
         }
       ],
       "passed": false,
       "fail_reasons": [
         "样本不足(22<40)",
-        "胜率/期望不达标(胜36.4%/均+0.20%/盈亏比1.83)",
-        "半年度不稳(2/4正)",
-        "连亏超标(5次>4)"
-      ]
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 78,
-      "win_rate": 44.9,
-      "avg_net": 0.17,
-      "sum_net": 13.02,
-      "pl_ratio": 1.33,
-      "max_cl": 5,
-      "worst_trade": -8.9,
-      "best_trade": 23.84,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 15,
-          "avg": 0.32,
-          "wr": 46.7
-        },
-        {
-          "h": "H2",
-          "cnt": 18,
-          "avg": -0.94,
-          "wr": 33.3
-        },
-        {
-          "h": "H3",
-          "cnt": 26,
-          "avg": 1.64,
-          "wr": 61.5
-        },
-        {
-          "h": "H4",
-          "cnt": 19,
-          "avg": -0.92,
-          "wr": 31.6
-        }
+        "半年度不稳(2/4正)"
       ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜44.9%/均+0.17%/盈亏比1.33)",
-        "半年度不稳(2/4正)",
-        "连亏超标(5次>4)"
-      ]
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 44,
-      "win_rate": 45.5,
-      "avg_net": 0.12,
-      "sum_net": 5.28,
-      "pl_ratio": 1.27,
-      "max_cl": 5,
-      "worst_trade": -5.31,
-      "best_trade": 14.35,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 8,
-          "avg": -3.19,
-          "wr": 12.5
-        },
-        {
-          "h": "H2",
-          "cnt": 13,
-          "avg": 0.14,
-          "wr": 53.8
-        },
-        {
-          "h": "H3",
-          "cnt": 11,
-          "avg": 3.46,
-          "wr": 72.7
-        },
-        {
-          "h": "H4",
-          "cnt": 12,
-          "avg": -0.76,
-          "wr": 33.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜45.5%/均+0.12%/盈亏比1.27)",
-        "半年度不稳(2/4正)",
-        "连亏超标(5次>4)"
-      ]
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 45,
-      "win_rate": 46.7,
-      "avg_net": 0.1,
-      "sum_net": 4.39,
-      "pl_ratio": 1.2,
-      "max_cl": 5,
-      "worst_trade": -6.31,
-      "best_trade": 20.93,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 8,
-          "avg": -3.15,
-          "wr": 25.0
-        },
-        {
-          "h": "H2",
-          "cnt": 6,
-          "avg": -0.74,
-          "wr": 33.3
-        },
-        {
-          "h": "H3",
-          "cnt": 18,
-          "avg": 1.49,
-          "wr": 55.6
-        },
-        {
-          "h": "H4",
-          "cnt": 13,
-          "avg": 0.55,
-          "wr": 53.8
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜46.7%/均+0.10%/盈亏比1.2)",
-        "半年度不稳(2/4正)",
-        "连亏超标(5次>4)"
-      ]
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 82,
-      "win_rate": 46.3,
-      "avg_net": 0.02,
-      "sum_net": 1.28,
-      "pl_ratio": 1.17,
-      "max_cl": 6,
-      "worst_trade": -11.72,
-      "best_trade": 14.84,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 23,
-          "avg": 0.51,
-          "wr": 56.5
-        },
-        {
-          "h": "H2",
-          "cnt": 12,
-          "avg": 1.73,
-          "wr": 50.0
-        },
-        {
-          "h": "H3",
-          "cnt": 24,
-          "avg": -0.64,
-          "wr": 37.5
-        },
-        {
-          "h": "H4",
-          "cnt": 23,
-          "avg": -0.69,
-          "wr": 43.5
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜46.3%/均+0.02%/盈亏比1.17)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
-      ]
+      "overlay": {
+        "trades": 60,
+        "total_ret_pct": 26.59,
+        "max_dd_pct": 7.91,
+        "calmar": 3.36
+      }
     },
     {
       "track": "D2_PURE_ZT2",
       "track_name": "D2 提纯低位二连板",
       "gate": "G1_V18_MKT",
       "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 20,
-      "win_rate": 45.0,
-      "avg_net": 0.02,
-      "sum_net": 0.36,
-      "pl_ratio": 1.23,
-      "max_cl": 4,
-      "worst_trade": -10.72,
-      "best_trade": 18.36,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 4,
-          "avg": -3.1,
-          "wr": 25.0
-        },
-        {
-          "h": "H2",
-          "cnt": 7,
-          "avg": 1.42,
-          "wr": 42.9
-        },
-        {
-          "h": "H3",
-          "cnt": 5,
-          "avg": -3.16,
-          "wr": 20.0
-        },
-        {
-          "h": "H4",
-          "cnt": 4,
-          "avg": 4.67,
-          "wr": 100.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(20<40)",
-        "胜率/期望不达标(胜45.0%/均+0.02%/盈亏比1.23)",
-        "半年度不稳(2/4正)"
-      ]
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 106,
-      "win_rate": 50.9,
-      "avg_net": -0.02,
-      "sum_net": -1.95,
-      "pl_ratio": 0.95,
-      "max_cl": 6,
-      "worst_trade": -12.61,
-      "best_trade": 20.93,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 24,
-          "avg": -0.73,
-          "wr": 45.8
-        },
-        {
-          "h": "H2",
-          "cnt": 12,
-          "avg": 0.94,
-          "wr": 58.3
-        },
-        {
-          "h": "H3",
-          "cnt": 36,
-          "avg": 0.63,
-          "wr": 50.0
-        },
-        {
-          "h": "H4",
-          "cnt": 34,
-          "avg": -0.55,
-          "wr": 52.9
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜50.9%/均-0.02%/盈亏比0.95)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
-      ]
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
       "entry": "E2_DIP25",
       "entry_name": "深绿分歧(-2.5%)",
       "exit": "X1_FAST_BREAK",
       "exit_name": "X1 断板即走",
-      "cnt": 30,
-      "win_rate": 36.7,
-      "avg_net": -0.02,
-      "sum_net": -0.65,
-      "pl_ratio": 1.7,
-      "max_cl": 7,
-      "worst_trade": -4.7,
-      "best_trade": 9.53,
+      "cnt": 16,
+      "win_rate": 62.5,
+      "avg_net": 3.46,
+      "sum_net": 55.39,
+      "pl_ratio": 1.6,
+      "max_cl": 2,
+      "worst_trade": -6.96,
+      "best_trade": 29.77,
       "h_pos": 2,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 7,
-          "avg": -0.21,
-          "wr": 28.6
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 6,
-          "avg": 0.16,
-          "wr": 33.3
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H3",
-          "cnt": 11,
-          "avg": 0.85,
-          "wr": 45.5
+          "cnt": 10,
+          "avg": 4.15,
+          "wr": 60.0
         },
         {
           "h": "H4",
           "cnt": 6,
-          "avg": -1.59,
-          "wr": 33.3
+          "avg": 2.32,
+          "wr": 66.7
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "样本不足(30<40)",
-        "胜率/期望不达标(胜36.7%/均-0.02%/盈亏比1.7)",
-        "半年度不稳(2/4正)",
-        "连亏超标(7次>4)"
-      ]
+        "样本不足(16<40)",
+        "半年度不稳(2/4正)"
+      ],
+      "overlay": {
+        "trades": 56,
+        "total_ret_pct": 18.97,
+        "max_dd_pct": 6.27,
+        "calmar": 3.03
+      }
     },
     {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
       "gate": "G3_DUAL_GATE",
       "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
       "entry": "E4_OPEN",
       "entry_name": "黄金窗开盘直买",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 54,
-      "win_rate": 51.9,
-      "avg_net": -0.03,
-      "sum_net": -1.79,
-      "pl_ratio": 0.91,
-      "max_cl": 4,
-      "worst_trade": -7.18,
-      "best_trade": 10.67,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 12,
-          "avg": -1.78,
-          "wr": 41.7
-        },
-        {
-          "h": "H2",
-          "cnt": 7,
-          "avg": -1.12,
-          "wr": 28.6
-        },
-        {
-          "h": "H3",
-          "cnt": 20,
-          "avg": 1.34,
-          "wr": 65.0
-        },
-        {
-          "h": "H4",
-          "cnt": 15,
-          "avg": 0.05,
-          "wr": 53.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜51.9%/均-0.03%/盈亏比0.91)",
-        "半年度不稳(2/4正)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
       "exit": "X1_FAST_BREAK",
       "exit_name": "X1 断板即走",
-      "cnt": 64,
-      "win_rate": 39.1,
-      "avg_net": -0.04,
-      "sum_net": -2.81,
-      "pl_ratio": 1.52,
-      "max_cl": 9,
-      "worst_trade": -8.11,
-      "best_trade": 13.53,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 27,
-          "avg": 0.77,
-          "wr": 44.4
-        },
-        {
-          "h": "H2",
-          "cnt": 19,
-          "avg": -1.07,
-          "wr": 21.1
-        },
-        {
-          "h": "H3",
-          "cnt": 9,
-          "avg": 2.15,
-          "wr": 66.7
-        },
-        {
-          "h": "H4",
-          "cnt": 9,
-          "avg": -2.52,
-          "wr": 33.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜39.1%/均-0.04%/盈亏比1.52)",
-        "半年度不稳(2/4正)",
-        "连亏超标(9次>4)"
-      ]
-    },
-    {
-      "track": "D5_ZT1_PULL",
-      "track_name": "D5 首板断板·次日缩量回踩",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 41,
-      "win_rate": 46.3,
-      "avg_net": -0.11,
-      "sum_net": -4.39,
-      "pl_ratio": 1.1,
-      "max_cl": 6,
-      "worst_trade": -8.08,
-      "best_trade": 15.87,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 8,
-          "avg": -0.1,
-          "wr": 50.0
-        },
-        {
-          "h": "H2",
-          "cnt": 8,
-          "avg": 1.41,
-          "wr": 75.0
-        },
-        {
-          "h": "H3",
-          "cnt": 13,
-          "avg": -1.43,
-          "wr": 38.5
-        },
-        {
-          "h": "H4",
-          "cnt": 12,
-          "avg": 0.31,
-          "wr": 33.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜46.3%/均-0.11%/盈亏比1.1)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
-      ]
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 82,
-      "win_rate": 37.8,
-      "avg_net": -0.16,
-      "sum_net": -12.93,
-      "pl_ratio": 1.53,
-      "max_cl": 10,
-      "worst_trade": -11.72,
-      "best_trade": 23.21,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 23,
-          "avg": -0.85,
-          "wr": 43.5
-        },
-        {
-          "h": "H2",
-          "cnt": 12,
-          "avg": 1.65,
-          "wr": 50.0
-        },
-        {
-          "h": "H3",
-          "cnt": 24,
-          "avg": -0.6,
-          "wr": 29.2
-        },
-        {
-          "h": "H4",
-          "cnt": 23,
-          "avg": 0.05,
-          "wr": 34.8
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜37.8%/均-0.16%/盈亏比1.53)",
-        "半年度不稳(2/4正)",
-        "连亏超标(10次>4)"
-      ]
-    },
-    {
-      "track": "D2_PURE_ZT2",
-      "track_name": "D2 提纯低位二连板",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 20,
-      "win_rate": 25.0,
-      "avg_net": -0.18,
-      "sum_net": -3.62,
-      "pl_ratio": 2.89,
-      "max_cl": 6,
-      "worst_trade": -9.99,
+      "cnt": 18,
+      "win_rate": 66.7,
+      "avg_net": 3.23,
+      "sum_net": 58.07,
+      "pl_ratio": 1.16,
+      "max_cl": 2,
+      "worst_trade": -10.1,
       "best_trade": 29.29,
       "h_pos": 2,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 4,
-          "avg": -5.54,
+          "cnt": 0,
+          "avg": 0.0,
           "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 6,
-          "avg": -1.59,
-          "wr": 16.7
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H3",
-          "cnt": 6,
-          "avg": 1.88,
-          "wr": 33.3
-        },
-        {
-          "h": "H4",
-          "cnt": 4,
-          "avg": 4.2,
-          "wr": 50.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(20<40)",
-        "胜率/期望不达标(胜25.0%/均-0.18%/盈亏比2.89)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 64,
-      "win_rate": 34.4,
-      "avg_net": -0.24,
-      "sum_net": -15.49,
-      "pl_ratio": 1.66,
-      "max_cl": 9,
-      "worst_trade": -8.11,
-      "best_trade": 17.5,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 27,
-          "avg": 0.48,
-          "wr": 33.3
-        },
-        {
-          "h": "H2",
-          "cnt": 19,
-          "avg": -1.44,
-          "wr": 26.3
-        },
-        {
-          "h": "H3",
-          "cnt": 9,
-          "avg": 0.8,
-          "wr": 55.6
-        },
-        {
-          "h": "H4",
-          "cnt": 9,
-          "avg": -0.93,
-          "wr": 33.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜34.4%/均-0.24%/盈亏比1.66)",
-        "半年度不稳(2/4正)",
-        "连亏超标(9次>4)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 96,
-      "win_rate": 52.1,
-      "avg_net": -0.26,
-      "sum_net": -24.74,
-      "pl_ratio": 0.81,
-      "max_cl": 4,
-      "worst_trade": -12.66,
-      "best_trade": 9.97,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 29,
-          "avg": 0.44,
-          "wr": 51.7
-        },
-        {
-          "h": "H2",
-          "cnt": 26,
-          "avg": -0.94,
-          "wr": 42.3
-        },
-        {
-          "h": "H3",
-          "cnt": 18,
-          "avg": 0.55,
-          "wr": 66.7
-        },
-        {
-          "h": "H4",
-          "cnt": 23,
-          "avg": -1.0,
-          "wr": 52.2
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜52.1%/均-0.26%/盈亏比0.81)",
-        "半年度不稳(2/4正)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 261,
-      "win_rate": 51.7,
-      "avg_net": -0.27,
-      "sum_net": -71.13,
-      "pl_ratio": 0.82,
-      "max_cl": 7,
-      "worst_trade": -14.19,
-      "best_trade": 23.68,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 72,
-          "avg": 0.59,
-          "wr": 50.0
-        },
-        {
-          "h": "H2",
-          "cnt": 66,
-          "avg": -0.19,
+          "cnt": 11,
+          "avg": 2.09,
           "wr": 54.5
         },
         {
-          "h": "H3",
-          "cnt": 55,
-          "avg": 0.46,
-          "wr": 61.8
-        },
-        {
           "h": "H4",
-          "cnt": 67,
-          "avg": -1.82,
-          "wr": 43.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜51.7%/均-0.27%/盈亏比0.82)",
-        "半年度不稳(2/4正)",
-        "连亏超标(7次>4)"
-      ]
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 24,
-      "win_rate": 41.7,
-      "avg_net": -0.27,
-      "sum_net": -6.56,
-      "pl_ratio": 1.19,
-      "max_cl": 4,
-      "worst_trade": -5.69,
-      "best_trade": 12.6,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 5,
-          "avg": -1.4,
-          "wr": 40.0
-        },
-        {
-          "h": "H2",
-          "cnt": 11,
-          "avg": 0.71,
-          "wr": 45.5
-        },
-        {
-          "h": "H3",
-          "cnt": 5,
-          "avg": 1.36,
-          "wr": 60.0
-        },
-        {
-          "h": "H4",
-          "cnt": 3,
-          "avg": -4.7,
-          "wr": 0.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(24<40)",
-        "胜率/期望不达标(胜41.7%/均-0.27%/盈亏比1.19)",
-        "半年度不稳(2/4正)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 261,
-      "win_rate": 40.2,
-      "avg_net": -0.27,
-      "sum_net": -70.34,
-      "pl_ratio": 1.29,
-      "max_cl": 11,
-      "worst_trade": -14.19,
-      "best_trade": 29.74,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 72,
-          "avg": 1.08,
-          "wr": 45.8
-        },
-        {
-          "h": "H2",
-          "cnt": 66,
-          "avg": -0.54,
-          "wr": 33.3
-        },
-        {
-          "h": "H3",
-          "cnt": 55,
-          "avg": 0.46,
-          "wr": 41.8
-        },
-        {
-          "h": "H4",
-          "cnt": 67,
-          "avg": -2.02,
-          "wr": 40.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜40.2%/均-0.27%/盈亏比1.29)",
-        "半年度不稳(2/4正)",
-        "连亏超标(11次>4)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 40,
-      "win_rate": 30.0,
-      "avg_net": -0.29,
-      "sum_net": -11.71,
-      "pl_ratio": 1.94,
-      "max_cl": 14,
-      "worst_trade": -8.11,
-      "best_trade": 9.97,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 14,
-          "avg": 0.96,
-          "wr": 35.7
-        },
-        {
-          "h": "H2",
-          "cnt": 12,
-          "avg": -1.5,
-          "wr": 16.7
-        },
-        {
-          "h": "H3",
-          "cnt": 6,
-          "avg": 0.72,
-          "wr": 50.0
-        },
-        {
-          "h": "H4",
-          "cnt": 8,
-          "avg": -1.42,
-          "wr": 25.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜30.0%/均-0.29%/盈亏比1.94)",
-        "半年度不稳(2/4正)",
-        "连亏超标(14次>4)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 96,
-      "win_rate": 43.8,
-      "avg_net": -0.3,
-      "sum_net": -29.05,
-      "pl_ratio": 1.07,
-      "max_cl": 8,
-      "worst_trade": -12.66,
-      "best_trade": 14.32,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 29,
-          "avg": 0.78,
-          "wr": 48.3
-        },
-        {
-          "h": "H2",
-          "cnt": 26,
-          "avg": -0.99,
-          "wr": 23.1
-        },
-        {
-          "h": "H3",
-          "cnt": 18,
-          "avg": 0.26,
-          "wr": 55.6
-        },
-        {
-          "h": "H4",
-          "cnt": 23,
-          "avg": -1.33,
-          "wr": 52.2
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜43.8%/均-0.30%/盈亏比1.07)",
-        "半年度不稳(2/4正)",
-        "连亏超标(8次>4)"
-      ]
-    },
-    {
-      "track": "D1_LOCK_ZT1",
-      "track_name": "D1 极品锁筹首板(合百原型)",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 162,
-      "win_rate": 38.9,
-      "avg_net": -0.34,
-      "sum_net": -54.69,
-      "pl_ratio": 1.3,
-      "max_cl": 12,
-      "worst_trade": -8.26,
-      "best_trade": 22.58,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 43,
-          "avg": 0.18,
-          "wr": 46.5
-        },
-        {
-          "h": "H2",
-          "cnt": 33,
-          "avg": -1.7,
-          "wr": 18.2
-        },
-        {
-          "h": "H3",
-          "cnt": 54,
-          "avg": -0.48,
-          "wr": 38.9
-        },
-        {
-          "h": "H4",
-          "cnt": 32,
-          "avg": 0.61,
-          "wr": 50.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜38.9%/均-0.34%/盈亏比1.3)",
-        "半年度不稳(2/4正)",
-        "连亏超标(12次>4)"
-      ]
-    },
-    {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E4_OPEN",
-      "entry_name": "黄金窗开盘直买",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 115,
-      "win_rate": 51.3,
-      "avg_net": -0.35,
-      "sum_net": -40.46,
-      "pl_ratio": 0.8,
-      "max_cl": 9,
-      "worst_trade": -13.05,
-      "best_trade": 10.67,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 28,
-          "avg": -1.42,
-          "wr": 42.9
-        },
-        {
-          "h": "H2",
-          "cnt": 15,
-          "avg": 1.16,
-          "wr": 60.0
-        },
-        {
-          "h": "H3",
-          "cnt": 37,
-          "avg": 0.28,
-          "wr": 54.1
-        },
-        {
-          "h": "H4",
-          "cnt": 35,
-          "avg": -0.82,
-          "wr": 51.4
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜51.3%/均-0.35%/盈亏比0.8)",
-        "半年度不稳(2/4正)",
-        "连亏超标(9次>4)"
-      ]
-    },
-    {
-      "track": "D5_ZT1_PULL",
-      "track_name": "D5 首板断板·次日缩量回踩",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 33,
-      "win_rate": 36.4,
-      "avg_net": -0.36,
-      "sum_net": -12.0,
-      "pl_ratio": 1.42,
-      "max_cl": 5,
-      "worst_trade": -4.7,
-      "best_trade": 12.97,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 9,
-          "avg": -1.37,
-          "wr": 22.2
-        },
-        {
-          "h": "H2",
-          "cnt": 13,
-          "avg": 0.88,
-          "wr": 53.8
-        },
-        {
-          "h": "H3",
-          "cnt": 5,
-          "avg": -2.69,
-          "wr": 20.0
-        },
-        {
-          "h": "H4",
-          "cnt": 6,
-          "avg": 0.39,
-          "wr": 33.3
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "样本不足(33<40)",
-        "胜率/期望不达标(胜36.4%/均-0.36%/盈亏比1.42)",
-        "半年度不稳(2/4正)",
-        "连亏超标(5次>4)"
-      ]
-    },
-    {
-      "track": "D1_LOCK_ZT1",
-      "track_name": "D1 极品锁筹首板(合百原型)",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 252,
-      "win_rate": 37.7,
-      "avg_net": -0.37,
-      "sum_net": -93.64,
-      "pl_ratio": 1.35,
-      "max_cl": 8,
-      "worst_trade": -12.66,
-      "best_trade": 29.74,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 66,
-          "avg": 1.01,
-          "wr": 39.4
-        },
-        {
-          "h": "H2",
-          "cnt": 67,
-          "avg": 0.05,
-          "wr": 43.3
-        },
-        {
-          "h": "H3",
-          "cnt": 60,
-          "avg": -0.16,
-          "wr": 35.0
-        },
-        {
-          "h": "H4",
-          "cnt": 58,
-          "avg": -2.61,
-          "wr": 32.8
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜37.7%/均-0.37%/盈亏比1.35)",
-        "半年度不稳(2/4正)",
-        "连亏超标(8次>4)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 135,
-      "win_rate": 40.7,
-      "avg_net": -0.41,
-      "sum_net": -55.8,
-      "pl_ratio": 1.14,
-      "max_cl": 8,
-      "worst_trade": -12.98,
-      "best_trade": 20.21,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 38,
-          "avg": 0.25,
-          "wr": 42.1
-        },
-        {
-          "h": "H2",
-          "cnt": 36,
-          "avg": -1.35,
-          "wr": 22.2
-        },
-        {
-          "h": "H3",
-          "cnt": 28,
-          "avg": 0.76,
-          "wr": 60.7
-        },
-        {
-          "h": "H4",
-          "cnt": 33,
-          "avg": -1.15,
-          "wr": 42.4
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜40.7%/均-0.41%/盈亏比1.14)",
-        "半年度不稳(2/4正)",
-        "连亏超标(8次>4)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 346,
-      "win_rate": 41.0,
-      "avg_net": -0.42,
-      "sum_net": -143.75,
-      "pl_ratio": 1.16,
-      "max_cl": 8,
-      "worst_trade": -15.06,
-      "best_trade": 28.27,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 92,
-          "avg": 0.4,
-          "wr": 43.5
-        },
-        {
-          "h": "H2",
-          "cnt": 93,
-          "avg": -0.26,
-          "wr": 40.9
-        },
-        {
-          "h": "H3",
-          "cnt": 76,
-          "avg": 0.44,
-          "wr": 48.7
-        },
-        {
-          "h": "H4",
-          "cnt": 84,
-          "avg": -2.22,
-          "wr": 32.1
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜41.0%/均-0.42%/盈亏比1.16)",
-        "半年度不稳(2/4正)",
-        "连亏超标(8次>4)"
-      ]
-    },
-    {
-      "track": "D1_LOCK_ZT1",
-      "track_name": "D1 极品锁筹首板(合百原型)",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 74,
-      "win_rate": 37.8,
-      "avg_net": -0.45,
-      "sum_net": -33.21,
-      "pl_ratio": 1.25,
-      "max_cl": 8,
-      "worst_trade": -7.96,
-      "best_trade": 22.58,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 16,
-          "avg": -1.04,
-          "wr": 37.5
-        },
-        {
-          "h": "H2",
-          "cnt": 18,
-          "avg": -2.04,
-          "wr": 16.7
-        },
-        {
-          "h": "H3",
-          "cnt": 31,
-          "avg": 0.2,
-          "wr": 45.2
-        },
-        {
-          "h": "H4",
-          "cnt": 9,
-          "avg": 1.55,
-          "wr": 55.6
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜37.8%/均-0.45%/盈亏比1.25)",
-        "半年度不稳(2/4正)",
-        "连亏超标(8次>4)"
-      ]
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E4_OPEN",
-      "entry_name": "黄金窗开盘直买",
-      "exit": "X2_LADDER_T5",
-      "exit_name": "X2 防卖飞阶梯·T+5",
-      "cnt": 101,
-      "win_rate": 31.7,
-      "avg_net": -0.45,
-      "sum_net": -45.5,
-      "pl_ratio": 1.77,
-      "max_cl": 6,
-      "worst_trade": -9.53,
-      "best_trade": 24.42,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 21,
-          "avg": -1.61,
-          "wr": 19.0
-        },
-        {
-          "h": "H2",
-          "cnt": 23,
-          "avg": -1.36,
-          "wr": 30.4
-        },
-        {
-          "h": "H3",
-          "cnt": 34,
-          "avg": 0.48,
-          "wr": 38.2
-        },
-        {
-          "h": "H4",
-          "cnt": 23,
-          "avg": 0.13,
-          "wr": 34.8
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜31.7%/均-0.45%/盈亏比1.77)",
-        "半年度不稳(2/4正)",
-        "连亏超标(6次>4)"
-      ]
-    },
-    {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
-      "entry": "E1_DIP15",
-      "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 346,
-      "win_rate": 49.7,
-      "avg_net": -0.48,
-      "sum_net": -165.69,
-      "pl_ratio": 0.81,
-      "max_cl": 7,
-      "worst_trade": -15.06,
-      "best_trade": 22.55,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 92,
-          "avg": 0.12,
-          "wr": 47.8
-        },
-        {
-          "h": "H2",
-          "cnt": 93,
-          "avg": -0.47,
-          "wr": 49.5
-        },
-        {
-          "h": "H3",
-          "cnt": 76,
-          "avg": 0.62,
-          "wr": 61.8
-        },
-        {
-          "h": "H4",
-          "cnt": 84,
-          "avg": -2.09,
-          "wr": 41.7
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜49.7%/均-0.48%/盈亏比0.81)",
-        "半年度不稳(2/4正)",
-        "连亏超标(7次>4)"
-      ]
-    },
-    {
-      "track": "D1_LOCK_ZT1",
-      "track_name": "D1 极品锁筹首板(合百原型)",
-      "gate": "G1_V18_MKT",
-      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X1_FAST_BREAK",
-      "exit_name": "X1 断板即走",
-      "cnt": 111,
-      "win_rate": 38.7,
-      "avg_net": -0.48,
-      "sum_net": -53.11,
-      "pl_ratio": 1.16,
-      "max_cl": 9,
-      "worst_trade": -7.96,
-      "best_trade": 22.58,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 26,
-          "avg": -1.09,
-          "wr": 34.6
-        },
-        {
-          "h": "H2",
-          "cnt": 35,
-          "avg": -1.4,
-          "wr": 25.7
-        },
-        {
-          "h": "H3",
-          "cnt": 35,
-          "avg": 0.22,
-          "wr": 45.7
-        },
-        {
-          "h": "H4",
-          "cnt": 15,
-          "avg": 1.1,
-          "wr": 60.0
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜38.7%/均-0.48%/盈亏比1.16)",
-        "半年度不稳(2/4正)",
-        "连亏超标(9次>4)"
-      ]
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
-      "entry": "E2_DIP25",
-      "entry_name": "深绿分歧(-2.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 18,
-      "win_rate": 38.9,
-      "avg_net": -0.49,
-      "sum_net": -8.88,
-      "pl_ratio": 1.23,
-      "max_cl": 4,
-      "worst_trade": -5.31,
-      "best_trade": 6.37,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 3,
-          "avg": -4.36,
-          "wr": 0.0
-        },
-        {
-          "h": "H2",
-          "cnt": 4,
-          "avg": 0.12,
-          "wr": 50.0
-        },
-        {
-          "h": "H3",
-          "cnt": 5,
-          "avg": 0.94,
-          "wr": 60.0
-        },
-        {
-          "h": "H4",
-          "cnt": 6,
-          "avg": -0.16,
-          "wr": 33.3
+          "cnt": 7,
+          "avg": 5.01,
+          "wr": 85.7
         }
       ],
       "passed": false,
       "fail_reasons": [
         "样本不足(18<40)",
-        "胜率/期望不达标(胜38.9%/均-0.49%/盈亏比1.23)",
         "半年度不稳(2/4正)"
-      ]
+      ],
+      "overlay": {
+        "trades": 57,
+        "total_ret_pct": 18.85,
+        "max_dd_pct": 7.07,
+        "calmar": 2.66
+      }
     },
     {
-      "track": "D6_ALPHA_ZT1",
-      "track_name": "D6 强超额锁筹首板",
-      "gate": "G2_EMO_WARM",
-      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
       "entry": "E1_DIP15",
       "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 135,
-      "win_rate": 49.6,
-      "avg_net": -0.55,
-      "sum_net": -74.69,
-      "pl_ratio": 0.77,
-      "max_cl": 8,
-      "worst_trade": -12.98,
-      "best_trade": 16.27,
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 16,
+      "win_rate": 62.5,
+      "avg_net": 3.22,
+      "sum_net": 51.54,
+      "pl_ratio": 1.37,
+      "max_cl": 2,
+      "worst_trade": -7.92,
+      "best_trade": 29.29,
       "h_pos": 2,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 38,
-          "avg": 0.05,
-          "wr": 50.0
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 36,
-          "avg": -1.79,
-          "wr": 36.1
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H3",
-          "cnt": 28,
-          "avg": 1.02,
-          "wr": 64.3
+          "cnt": 10,
+          "avg": 1.37,
+          "wr": 50.0
         },
         {
           "h": "H4",
-          "cnt": 33,
-          "avg": -1.23,
-          "wr": 51.5
+          "cnt": 6,
+          "avg": 6.31,
+          "wr": 83.3
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "胜率/期望不达标(胜49.6%/均-0.55%/盈亏比0.77)",
-        "半年度不稳(2/4正)",
-        "连亏超标(8次>4)"
-      ]
+        "样本不足(16<40)",
+        "半年度不稳(2/4正)"
+      ],
+      "overlay": {
+        "trades": 56,
+        "total_ret_pct": 19.86,
+        "max_dd_pct": 6.67,
+        "calmar": 2.98
+      }
     },
     {
-      "track": "D1_LOCK_ZT1",
-      "track_name": "D1 极品锁筹首板(合百原型)",
-      "gate": "G0_RAW",
-      "gate_name": "裸跑(无大盘情绪滤网)",
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 19,
+      "win_rate": 57.9,
+      "avg_net": 2.74,
+      "sum_net": 52.1,
+      "pl_ratio": 1.56,
+      "max_cl": 3,
+      "worst_trade": -7.92,
+      "best_trade": 29.29,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": -0.45,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 10,
+          "avg": 1.37,
+          "wr": 50.0
+        },
+        {
+          "h": "H4",
+          "cnt": 8,
+          "avg": 4.86,
+          "wr": 75.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(19<40)",
+        "胜率/期望不达标(胜57.9%/均+2.74%/盈亏比1.56)",
+        "半年度不稳(2/4正)"
+      ],
+      "overlay": {
+        "trades": 59,
+        "total_ret_pct": 19.95,
+        "max_dd_pct": 6.67,
+        "calmar": 2.99
+      }
+    },
+    {
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
       "entry": "E2_DIP25",
       "entry_name": "深绿分歧(-2.5%)",
       "exit": "X3_SELL7_T5",
       "exit_name": "X3 V18卖7·T+5",
-      "cnt": 252,
-      "win_rate": 47.6,
-      "avg_net": -0.55,
-      "sum_net": -138.82,
-      "pl_ratio": 0.83,
-      "max_cl": 9,
-      "worst_trade": -12.66,
-      "best_trade": 23.68,
+      "cnt": 16,
+      "win_rate": 62.5,
+      "avg_net": 2.63,
+      "sum_net": 42.03,
+      "pl_ratio": 1.44,
+      "max_cl": 2,
+      "worst_trade": -6.96,
+      "best_trade": 20.51,
       "h_pos": 2,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 66,
-          "avg": 0.1,
-          "wr": 43.9
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 67,
-          "avg": 0.37,
-          "wr": 61.2
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H3",
-          "cnt": 60,
-          "avg": -0.23,
-          "wr": 50.0
+          "cnt": 10,
+          "avg": 3.2,
+          "wr": 60.0
         },
         {
           "h": "H4",
-          "cnt": 58,
-          "avg": -2.62,
-          "wr": 34.5
+          "cnt": 6,
+          "avg": 1.67,
+          "wr": 66.7
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "胜率/期望不达标(胜47.6%/均-0.55%/盈亏比0.83)",
-        "半年度不稳(2/4正)",
-        "连亏超标(9次>4)"
-      ]
+        "样本不足(16<40)",
+        "半年度不稳(2/4正)"
+      ],
+      "overlay": {
+        "trades": 56,
+        "total_ret_pct": 16.76,
+        "max_dd_pct": 6.33,
+        "calmar": 2.65
+      }
     },
     {
-      "track": "D4_N_REBOUND",
-      "track_name": "D4 涨停基因·N字反包启",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
       "exit": "X1_FAST_BREAK",
       "exit_name": "X1 断板即走",
-      "cnt": 32,
-      "win_rate": 37.5,
-      "avg_net": -0.55,
-      "sum_net": -17.6,
-      "pl_ratio": 1.21,
-      "max_cl": 7,
-      "worst_trade": -6.67,
-      "best_trade": 9.62,
+      "cnt": 21,
+      "win_rate": 61.9,
+      "avg_net": 2.53,
+      "sum_net": 53.18,
+      "pl_ratio": 1.23,
+      "max_cl": 2,
+      "worst_trade": -10.1,
+      "best_trade": 29.29,
       "h_pos": 2,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 6,
-          "avg": 1.27,
-          "wr": 50.0
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 4,
-          "avg": -3.74,
+          "cnt": 1,
+          "avg": -4.91,
           "wr": 0.0
         },
         {
           "h": "H3",
           "cnt": 11,
-          "avg": 0.31,
-          "wr": 45.5
+          "avg": 2.09,
+          "wr": 54.5
         },
         {
           "h": "H4",
-          "cnt": 11,
-          "avg": -1.24,
-          "wr": 36.4
+          "cnt": 9,
+          "avg": 3.9,
+          "wr": 77.8
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "样本不足(32<40)",
-        "胜率/期望不达标(胜37.5%/均-0.55%/盈亏比1.21)",
+        "样本不足(21<40)",
+        "半年度不稳(2/4正)"
+      ],
+      "overlay": {
+        "trades": 60,
+        "total_ret_pct": 17.97,
+        "max_dd_pct": 7.07,
+        "calmar": 2.54
+      }
+    },
+    {
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E3_FLAT0",
+      "entry_name": "弱转强水面吸(0%)",
+      "exit": "X2_LADDER_T5",
+      "exit_name": "X2 防卖飞阶梯·T+5",
+      "cnt": 22,
+      "win_rate": 18.2,
+      "avg_net": 2.43,
+      "sum_net": 53.38,
+      "pl_ratio": 8.72,
+      "max_cl": 7,
+      "worst_trade": -14.31,
+      "best_trade": 74.15,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": 19.42,
+          "wr": 33.3
+        },
+        {
+          "h": "H3",
+          "cnt": 11,
+          "avg": -2.34,
+          "wr": 18.2
+        },
+        {
+          "h": "H4",
+          "cnt": 8,
+          "avg": 2.61,
+          "wr": 12.5
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(22<40)",
+        "胜率/期望不达标(胜18.2%/均+2.43%/盈亏比8.72)",
         "半年度不稳(2/4正)",
         "连亏超标(7次>4)"
-      ]
+      ],
+      "overlay": {
+        "trades": 59,
+        "total_ret_pct": 16.95,
+        "max_dd_pct": 7.82,
+        "calmar": 2.17
+      }
+    },
+    {
+      "track": "D3_SHOUYIN",
+      "track_name": "D3 真龙首阴·缩量龙回头",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 42,
+      "win_rate": 47.6,
+      "avg_net": 1.56,
+      "sum_net": 65.56,
+      "pl_ratio": 2.14,
+      "max_cl": 5,
+      "worst_trade": -5.69,
+      "best_trade": 70.65,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 10,
+          "avg": 7.43,
+          "wr": 60.0
+        },
+        {
+          "h": "H2",
+          "cnt": 16,
+          "avg": -0.21,
+          "wr": 37.5
+        },
+        {
+          "h": "H3",
+          "cnt": 9,
+          "avg": 0.4,
+          "wr": 55.6
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": -1.28,
+          "wr": 42.9
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜47.6%/均+1.56%/盈亏比2.14)",
+        "半年度不稳(2/4正)",
+        "连亏超标(5次>4)"
+      ],
+      "overlay": {
+        "trades": 79,
+        "total_ret_pct": 22.55,
+        "max_dd_pct": 5.67,
+        "calmar": 3.98
+      }
     },
     {
       "track": "D3_SHOUYIN",
@@ -3051,104 +1884,52 @@
       "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
       "entry": "E1_DIP15",
       "entry_name": "绿盘低吸(-1.5%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 24,
-      "win_rate": 45.8,
-      "avg_net": -0.56,
-      "sum_net": -13.36,
-      "pl_ratio": 0.89,
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 56,
+      "win_rate": 51.8,
+      "avg_net": 1.47,
+      "sum_net": 82.05,
+      "pl_ratio": 1.87,
       "max_cl": 3,
       "worst_trade": -5.69,
-      "best_trade": 5.32,
+      "best_trade": 70.65,
       "h_pos": 2,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 5,
-          "avg": -2.7,
-          "wr": 20.0
+          "cnt": 17,
+          "avg": 5.37,
+          "wr": 64.7
         },
         {
           "h": "H2",
-          "cnt": 11,
-          "avg": 0.54,
-          "wr": 54.5
+          "cnt": 23,
+          "avg": -0.16,
+          "wr": 43.5
         },
         {
           "h": "H3",
-          "cnt": 5,
-          "avg": 1.65,
-          "wr": 80.0
+          "cnt": 9,
+          "avg": 0.4,
+          "wr": 55.6
         },
         {
           "h": "H4",
-          "cnt": 3,
-          "avg": -4.7,
-          "wr": 0.0
+          "cnt": 7,
+          "avg": -1.28,
+          "wr": 42.9
         }
       ],
       "passed": false,
       "fail_reasons": [
-        "样本不足(24<40)",
-        "胜率/期望不达标(胜45.8%/均-0.56%/盈亏比0.89)",
+        "胜率/期望不达标(胜51.8%/均+1.47%/盈亏比1.87)",
         "半年度不稳(2/4正)"
       ]
     },
     {
-      "track": "D1_LOCK_ZT1",
-      "track_name": "D1 极品锁筹首板(合百原型)",
-      "gate": "G3_DUAL_GATE",
-      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
-      "entry": "E3_FLAT0",
-      "entry_name": "弱转强水面吸(0%)",
-      "exit": "X3_SELL7_T5",
-      "exit_name": "X3 V18卖7·T+5",
-      "cnt": 74,
-      "win_rate": 44.6,
-      "avg_net": -0.62,
-      "sum_net": -45.57,
-      "pl_ratio": 0.95,
-      "max_cl": 5,
-      "worst_trade": -7.96,
-      "best_trade": 20.59,
-      "h_pos": 2,
-      "h_stats": [
-        {
-          "h": "H1",
-          "cnt": 16,
-          "avg": -1.82,
-          "wr": 37.5
-        },
-        {
-          "h": "H2",
-          "cnt": 18,
-          "avg": -2.12,
-          "wr": 27.8
-        },
-        {
-          "h": "H3",
-          "cnt": 31,
-          "avg": 0.52,
-          "wr": 58.1
-        },
-        {
-          "h": "H4",
-          "cnt": 9,
-          "avg": 0.63,
-          "wr": 44.4
-        }
-      ],
-      "passed": false,
-      "fail_reasons": [
-        "胜率/期望不达标(胜44.6%/均-0.62%/盈亏比0.95)",
-        "半年度不稳(2/4正)",
-        "连亏超标(5次>4)"
-      ]
-    },
-    {
-      "track": "D3_SHOUYIN",
-      "track_name": "D3 真龙首阴·缩量龙回头",
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
       "gate": "G3_DUAL_GATE",
       "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
       "entry": "E1_DIP15",
@@ -3156,45 +1937,1722 @@
       "exit": "X3_SELL7_T5",
       "exit_name": "X3 V18卖7·T+5",
       "cnt": 16,
-      "win_rate": 43.8,
-      "avg_net": -0.68,
-      "sum_net": -10.85,
-      "pl_ratio": 0.93,
-      "max_cl": 3,
-      "worst_trade": -5.69,
-      "best_trade": 5.32,
+      "win_rate": 62.5,
+      "avg_net": 1.18,
+      "sum_net": 18.95,
+      "pl_ratio": 0.88,
+      "max_cl": 2,
+      "worst_trade": -7.92,
+      "best_trade": 12.18,
       "h_pos": 2,
       "h_stats": [
         {
           "h": "H1",
-          "cnt": 2,
-          "avg": -4.7,
+          "cnt": 0,
+          "avg": 0.0,
           "wr": 0.0
         },
         {
           "h": "H2",
-          "cnt": 6,
-          "avg": 0.73,
-          "wr": 50.0
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
         },
         {
           "h": "H3",
-          "cnt": 5,
-          "avg": 1.65,
-          "wr": 80.0
+          "cnt": 10,
+          "avg": 0.02,
+          "wr": 50.0
         },
         {
           "h": "H4",
-          "cnt": 3,
-          "avg": -4.7,
-          "wr": 0.0
+          "cnt": 6,
+          "avg": 3.13,
+          "wr": 83.3
         }
       ],
       "passed": false,
       "fail_reasons": [
         "样本不足(16<40)",
-        "胜率/期望不达标(胜43.8%/均-0.68%/盈亏比0.93)",
+        "胜率/期望不达标(胜62.5%/均+1.18%/盈亏比0.88)",
         "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 18,
+      "win_rate": 66.7,
+      "avg_net": 1.04,
+      "sum_net": 18.73,
+      "pl_ratio": 0.71,
+      "max_cl": 2,
+      "worst_trade": -10.1,
+      "best_trade": 12.14,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 11,
+          "avg": 0.12,
+          "wr": 54.5
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": 2.49,
+          "wr": 85.7
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(18<40)",
+        "胜率/期望不达标(胜66.7%/均+1.04%/盈亏比0.71)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E3_FLAT0",
+      "entry_name": "弱转强水面吸(0%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 28,
+      "win_rate": 64.3,
+      "avg_net": 0.92,
+      "sum_net": 25.72,
+      "pl_ratio": 0.94,
+      "max_cl": 2,
+      "worst_trade": -4.7,
+      "best_trade": 12.97,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": -0.45,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 17,
+          "avg": 1.49,
+          "wr": 76.5
+        },
+        {
+          "h": "H4",
+          "cnt": 10,
+          "avg": 0.08,
+          "wr": 50.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(28<40)",
+        "胜率/期望不达标(胜64.3%/均+0.92%/盈亏比0.94)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E3_FLAT0",
+      "entry_name": "弱转强水面吸(0%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 22,
+      "win_rate": 68.2,
+      "avg_net": 0.89,
+      "sum_net": 19.56,
+      "pl_ratio": 0.65,
+      "max_cl": 3,
+      "worst_trade": -14.31,
+      "best_trade": 17.68,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": 1.59,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 11,
+          "avg": -0.86,
+          "wr": 45.5
+        },
+        {
+          "h": "H4",
+          "cnt": 8,
+          "avg": 3.03,
+          "wr": 100.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(22<40)",
+        "胜率/期望不达标(胜68.2%/均+0.89%/盈亏比0.65)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 30,
+      "win_rate": 63.3,
+      "avg_net": 0.86,
+      "sum_net": 25.73,
+      "pl_ratio": 0.94,
+      "max_cl": 2,
+      "worst_trade": -4.7,
+      "best_trade": 12.83,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": -0.45,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 19,
+          "avg": 1.08,
+          "wr": 68.4
+        },
+        {
+          "h": "H4",
+          "cnt": 10,
+          "avg": 0.57,
+          "wr": 60.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(30<40)",
+        "胜率/期望不达标(胜63.3%/均+0.86%/盈亏比0.94)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 16,
+      "win_rate": 62.5,
+      "avg_net": 0.86,
+      "sum_net": 13.78,
+      "pl_ratio": 0.97,
+      "max_cl": 2,
+      "worst_trade": -4.7,
+      "best_trade": 14.69,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": 0.92,
+          "wr": 100.0
+        },
+        {
+          "h": "H3",
+          "cnt": 8,
+          "avg": -0.79,
+          "wr": 50.0
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": 2.75,
+          "wr": 71.4
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(16<40)",
+        "胜率/期望不达标(胜62.5%/均+0.86%/盈亏比0.97)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G2_EMO_WARM",
+      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 20,
+      "win_rate": 60.0,
+      "avg_net": 0.84,
+      "sum_net": 16.73,
+      "pl_ratio": 0.98,
+      "max_cl": 3,
+      "worst_trade": -5.47,
+      "best_trade": 5.54,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": -4.7,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 12,
+          "avg": 1.27,
+          "wr": 66.7
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": 0.89,
+          "wr": 57.1
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(20<40)",
+        "胜率/期望不达标(胜60.0%/均+0.84%/盈亏比0.98)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 49,
+      "win_rate": 57.1,
+      "avg_net": 0.78,
+      "sum_net": 38.14,
+      "pl_ratio": 1.09,
+      "max_cl": 3,
+      "worst_trade": -5.67,
+      "best_trade": 20.59,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 5,
+          "avg": -1.52,
+          "wr": 40.0
+        },
+        {
+          "h": "H3",
+          "cnt": 30,
+          "avg": 1.17,
+          "wr": 63.3
+        },
+        {
+          "h": "H4",
+          "cnt": 14,
+          "avg": 0.77,
+          "wr": 50.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜57.1%/均+0.78%/盈亏比1.09)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D4_N_REBOUND",
+      "track_name": "D4 涨停基因·N字反包启",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 64,
+      "win_rate": 54.7,
+      "avg_net": 0.73,
+      "sum_net": 46.87,
+      "pl_ratio": 1.21,
+      "max_cl": 3,
+      "worst_trade": -7.01,
+      "best_trade": 15.47,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 7,
+          "avg": -0.27,
+          "wr": 57.1
+        },
+        {
+          "h": "H3",
+          "cnt": 40,
+          "avg": 1.01,
+          "wr": 52.5
+        },
+        {
+          "h": "H4",
+          "cnt": 17,
+          "avg": 0.48,
+          "wr": 58.8
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜54.7%/均+0.73%/盈亏比1.21)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D6_ALPHA_ZT1",
+      "track_name": "D6 强超额锁筹首板",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 24,
+      "win_rate": 66.7,
+      "avg_net": 0.72,
+      "sum_net": 17.31,
+      "pl_ratio": 0.72,
+      "max_cl": 3,
+      "worst_trade": -8.02,
+      "best_trade": 10.26,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": 0.97,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 11,
+          "avg": -0.0,
+          "wr": 63.6
+        },
+        {
+          "h": "H4",
+          "cnt": 10,
+          "avg": 1.44,
+          "wr": 70.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(24<40)",
+        "胜率/期望不达标(胜66.7%/均+0.72%/盈亏比0.72)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 42,
+      "win_rate": 54.8,
+      "avg_net": 0.72,
+      "sum_net": 30.42,
+      "pl_ratio": 1.6,
+      "max_cl": 4,
+      "worst_trade": -4.7,
+      "best_trade": 12.13,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": -0.28,
+          "wr": 33.3
+        },
+        {
+          "h": "H3",
+          "cnt": 24,
+          "avg": 0.82,
+          "wr": 58.3
+        },
+        {
+          "h": "H4",
+          "cnt": 12,
+          "avg": 1.03,
+          "wr": 58.3
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜54.8%/均+0.72%/盈亏比1.6)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D6_ALPHA_ZT1",
+      "track_name": "D6 强超额锁筹首板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 44,
+      "win_rate": 63.6,
+      "avg_net": 0.68,
+      "sum_net": 30.04,
+      "pl_ratio": 0.8,
+      "max_cl": 4,
+      "worst_trade": -8.95,
+      "best_trade": 17.95,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 3.04,
+          "wr": 83.3
+        },
+        {
+          "h": "H3",
+          "cnt": 21,
+          "avg": 0.8,
+          "wr": 61.9
+        },
+        {
+          "h": "H4",
+          "cnt": 17,
+          "avg": -0.3,
+          "wr": 58.8
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜63.6%/均+0.68%/盈亏比0.8)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D3_SHOUYIN",
+      "track_name": "D3 真龙首阴·缩量龙回头",
+      "gate": "G2_EMO_WARM",
+      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 79,
+      "win_rate": 44.3,
+      "avg_net": 0.66,
+      "sum_net": 52.18,
+      "pl_ratio": 1.67,
+      "max_cl": 7,
+      "worst_trade": -9.86,
+      "best_trade": 70.65,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 17,
+          "avg": 3.98,
+          "wr": 52.9
+        },
+        {
+          "h": "H2",
+          "cnt": 21,
+          "avg": -0.33,
+          "wr": 38.1
+        },
+        {
+          "h": "H3",
+          "cnt": 19,
+          "avg": 0.15,
+          "wr": 57.9
+        },
+        {
+          "h": "H4",
+          "cnt": 22,
+          "avg": -0.52,
+          "wr": 31.8
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜44.3%/均+0.66%/盈亏比1.67)",
+        "半年度不稳(2/4正)",
+        "连亏超标(7次>4)"
+      ]
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 21,
+      "win_rate": 57.1,
+      "avg_net": 0.65,
+      "sum_net": 13.58,
+      "pl_ratio": 1.57,
+      "max_cl": 4,
+      "worst_trade": -4.7,
+      "best_trade": 7.0,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": -1.03,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 12,
+          "avg": 0.47,
+          "wr": 41.7
+        },
+        {
+          "h": "H4",
+          "cnt": 6,
+          "avg": 1.83,
+          "wr": 83.3
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(21<40)",
+        "胜率/期望不达标(胜57.1%/均+0.65%/盈亏比1.57)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G2_EMO_WARM",
+      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 44,
+      "win_rate": 43.2,
+      "avg_net": 0.64,
+      "sum_net": 28.29,
+      "pl_ratio": 1.88,
+      "max_cl": 3,
+      "worst_trade": -6.4,
+      "best_trade": 20.17,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": 5.95,
+          "wr": 33.3
+        },
+        {
+          "h": "H3",
+          "cnt": 23,
+          "avg": 0.64,
+          "wr": 47.8
+        },
+        {
+          "h": "H4",
+          "cnt": 18,
+          "avg": -0.24,
+          "wr": 38.9
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜43.2%/均+0.64%/盈亏比1.88)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 36,
+      "win_rate": 52.8,
+      "avg_net": 0.62,
+      "sum_net": 22.33,
+      "pl_ratio": 1.56,
+      "max_cl": 4,
+      "worst_trade": -4.7,
+      "best_trade": 12.13,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 4,
+          "avg": -1.73,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 21,
+          "avg": 1.04,
+          "wr": 61.9
+        },
+        {
+          "h": "H4",
+          "cnt": 11,
+          "avg": 0.68,
+          "wr": 54.5
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(36<40)",
+        "胜率/期望不达标(胜52.8%/均+0.62%/盈亏比1.56)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 57,
+      "win_rate": 56.1,
+      "avg_net": 0.59,
+      "sum_net": 33.78,
+      "pl_ratio": 1.06,
+      "max_cl": 4,
+      "worst_trade": -5.67,
+      "best_trade": 20.59,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 7,
+          "avg": -1.41,
+          "wr": 28.6
+        },
+        {
+          "h": "H3",
+          "cnt": 35,
+          "avg": 0.9,
+          "wr": 62.9
+        },
+        {
+          "h": "H4",
+          "cnt": 15,
+          "avg": 0.81,
+          "wr": 53.3
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜56.1%/均+0.59%/盈亏比1.06)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D6_ALPHA_ZT1",
+      "track_name": "D6 强超额锁筹首板",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 37,
+      "win_rate": 62.2,
+      "avg_net": 0.57,
+      "sum_net": 21.1,
+      "pl_ratio": 0.8,
+      "max_cl": 4,
+      "worst_trade": -8.95,
+      "best_trade": 17.95,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 4,
+          "avg": 1.57,
+          "wr": 75.0
+        },
+        {
+          "h": "H3",
+          "cnt": 18,
+          "avg": 0.92,
+          "wr": 61.1
+        },
+        {
+          "h": "H4",
+          "cnt": 15,
+          "avg": -0.12,
+          "wr": 60.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(37<40)",
+        "胜率/期望不达标(胜62.2%/均+0.57%/盈亏比0.8)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 26,
+      "win_rate": 57.7,
+      "avg_net": 0.56,
+      "sum_net": 14.55,
+      "pl_ratio": 1.33,
+      "max_cl": 4,
+      "worst_trade": -5.02,
+      "best_trade": 7.0,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": -0.3,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 14,
+          "avg": 0.38,
+          "wr": 42.9
+        },
+        {
+          "h": "H4",
+          "cnt": 6,
+          "avg": 1.83,
+          "wr": 83.3
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(26<40)",
+        "胜率/期望不达标(胜57.7%/均+0.56%/盈亏比1.33)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 30,
+      "win_rate": 50.0,
+      "avg_net": 0.54,
+      "sum_net": 16.12,
+      "pl_ratio": 1.42,
+      "max_cl": 2,
+      "worst_trade": -4.7,
+      "best_trade": 8.93,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": -3.02,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 19,
+          "avg": 0.84,
+          "wr": 52.6
+        },
+        {
+          "h": "H4",
+          "cnt": 10,
+          "avg": 0.32,
+          "wr": 50.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(30<40)",
+        "胜率/期望不达标(胜50.0%/均+0.54%/盈亏比1.42)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D4_N_REBOUND",
+      "track_name": "D4 涨停基因·N字反包启",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 64,
+      "win_rate": 53.1,
+      "avg_net": 0.53,
+      "sum_net": 33.66,
+      "pl_ratio": 1.1,
+      "max_cl": 3,
+      "worst_trade": -7.01,
+      "best_trade": 16.05,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 7,
+          "avg": 0.43,
+          "wr": 57.1
+        },
+        {
+          "h": "H3",
+          "cnt": 40,
+          "avg": 0.8,
+          "wr": 55.0
+        },
+        {
+          "h": "H4",
+          "cnt": 17,
+          "avg": -0.08,
+          "wr": 47.1
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜53.1%/均+0.53%/盈亏比1.1)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D2_PURE_ZT2",
+      "track_name": "D2 提纯低位二连板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 21,
+      "win_rate": 61.9,
+      "avg_net": 0.5,
+      "sum_net": 10.52,
+      "pl_ratio": 0.74,
+      "max_cl": 2,
+      "worst_trade": -10.1,
+      "best_trade": 12.14,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": -4.91,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 11,
+          "avg": 0.12,
+          "wr": 54.5
+        },
+        {
+          "h": "H4",
+          "cnt": 9,
+          "avg": 1.57,
+          "wr": 77.8
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(21<40)",
+        "胜率/期望不达标(胜61.9%/均+0.50%/盈亏比0.74)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D4_N_REBOUND",
+      "track_name": "D4 涨停基因·N字反包启",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 56,
+      "win_rate": 50.0,
+      "avg_net": 0.48,
+      "sum_net": 26.62,
+      "pl_ratio": 1.29,
+      "max_cl": 4,
+      "worst_trade": -7.01,
+      "best_trade": 13.82,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 8,
+          "avg": -1.02,
+          "wr": 37.5
+        },
+        {
+          "h": "H3",
+          "cnt": 35,
+          "avg": 0.56,
+          "wr": 45.7
+        },
+        {
+          "h": "H4",
+          "cnt": 13,
+          "avg": 1.17,
+          "wr": 69.2
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜50.0%/均+0.48%/盈亏比1.29)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E3_FLAT0",
+      "entry_name": "弱转强水面吸(0%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 28,
+      "win_rate": 50.0,
+      "avg_net": 0.48,
+      "sum_net": 13.54,
+      "pl_ratio": 1.36,
+      "max_cl": 3,
+      "worst_trade": -4.7,
+      "best_trade": 9.07,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": -3.02,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 17,
+          "avg": 0.96,
+          "wr": 58.8
+        },
+        {
+          "h": "H4",
+          "cnt": 10,
+          "avg": 0.02,
+          "wr": 40.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(28<40)",
+        "胜率/期望不达标(胜50.0%/均+0.48%/盈亏比1.36)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D4_N_REBOUND",
+      "track_name": "D4 涨停基因·N字反包启",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 34,
+      "win_rate": 50.0,
+      "avg_net": 0.31,
+      "sum_net": 10.56,
+      "pl_ratio": 1.14,
+      "max_cl": 3,
+      "worst_trade": -6.17,
+      "best_trade": 17.57,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 7,
+          "avg": 0.59,
+          "wr": 57.1
+        },
+        {
+          "h": "H3",
+          "cnt": 20,
+          "avg": -0.08,
+          "wr": 45.0
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": 1.15,
+          "wr": 57.1
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(34<40)",
+        "胜率/期望不达标(胜50.0%/均+0.31%/盈亏比1.14)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D5_ZT1_PULL",
+      "track_name": "D5 首板断板·次日缩量回踩",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X2_LADDER_T5",
+      "exit_name": "X2 防卖飞阶梯·T+5",
+      "cnt": 16,
+      "win_rate": 37.5,
+      "avg_net": 0.3,
+      "sum_net": 4.88,
+      "pl_ratio": 1.95,
+      "max_cl": 3,
+      "worst_trade": -4.7,
+      "best_trade": 14.69,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 1,
+          "avg": 0.92,
+          "wr": 100.0
+        },
+        {
+          "h": "H3",
+          "cnt": 8,
+          "avg": -1.21,
+          "wr": 25.0
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": 1.94,
+          "wr": 42.9
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(16<40)",
+        "胜率/期望不达标(胜37.5%/均+0.30%/盈亏比1.95)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D4_N_REBOUND",
+      "track_name": "D4 涨停基因·N字反包启",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 34,
+      "win_rate": 44.1,
+      "avg_net": 0.26,
+      "sum_net": 8.82,
+      "pl_ratio": 1.45,
+      "max_cl": 6,
+      "worst_trade": -6.17,
+      "best_trade": 11.16,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 7,
+          "avg": -0.94,
+          "wr": 42.9
+        },
+        {
+          "h": "H3",
+          "cnt": 20,
+          "avg": 0.22,
+          "wr": 40.0
+        },
+        {
+          "h": "H4",
+          "cnt": 7,
+          "avg": 1.56,
+          "wr": 57.1
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(34<40)",
+        "胜率/期望不达标(胜44.1%/均+0.26%/盈亏比1.45)",
+        "半年度不稳(2/4正)",
+        "连亏超标(6次>4)"
+      ]
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X2_LADDER_T5",
+      "exit_name": "X2 防卖飞阶梯·T+5",
+      "cnt": 36,
+      "win_rate": 36.1,
+      "avg_net": 0.26,
+      "sum_net": 9.28,
+      "pl_ratio": 2.16,
+      "max_cl": 8,
+      "worst_trade": -4.71,
+      "best_trade": 13.0,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 4,
+          "avg": -0.07,
+          "wr": 50.0
+        },
+        {
+          "h": "H3",
+          "cnt": 21,
+          "avg": 0.26,
+          "wr": 38.1
+        },
+        {
+          "h": "H4",
+          "cnt": 11,
+          "avg": 0.37,
+          "wr": 27.3
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(36<40)",
+        "胜率/期望不达标(胜36.1%/均+0.26%/盈亏比2.16)",
+        "半年度不稳(2/4正)",
+        "连亏超标(8次>4)"
+      ]
+    },
+    {
+      "track": "D3_SHOUYIN",
+      "track_name": "D3 真龙首阴·缩量龙回头",
+      "gate": "G2_EMO_WARM",
+      "gate_name": "连板情绪暖盘(炸板<35%+溢价>0%+高≥3板)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 79,
+      "win_rate": 51.9,
+      "avg_net": 0.21,
+      "sum_net": 16.76,
+      "pl_ratio": 1.01,
+      "max_cl": 7,
+      "worst_trade": -9.86,
+      "best_trade": 18.24,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 17,
+          "avg": 0.97,
+          "wr": 58.8
+        },
+        {
+          "h": "H2",
+          "cnt": 21,
+          "avg": -0.21,
+          "wr": 47.6
+        },
+        {
+          "h": "H3",
+          "cnt": 19,
+          "avg": 0.91,
+          "wr": 63.2
+        },
+        {
+          "h": "H4",
+          "cnt": 22,
+          "avg": -0.56,
+          "wr": 40.9
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜51.9%/均+0.21%/盈亏比1.01)",
+        "半年度不稳(2/4正)",
+        "连亏超标(7次>4)"
+      ]
+    },
+    {
+      "track": "D1_LOCK_ZT1",
+      "track_name": "D1 极品锁筹首板(合百原型)",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 49,
+      "win_rate": 38.8,
+      "avg_net": 0.21,
+      "sum_net": 10.36,
+      "pl_ratio": 1.79,
+      "max_cl": 6,
+      "worst_trade": -5.67,
+      "best_trade": 22.58,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 5,
+          "avg": -2.7,
+          "wr": 0.0
+        },
+        {
+          "h": "H3",
+          "cnt": 30,
+          "avg": 0.45,
+          "wr": 43.3
+        },
+        {
+          "h": "H4",
+          "cnt": 14,
+          "avg": 0.73,
+          "wr": 42.9
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜38.8%/均+0.21%/盈亏比1.79)",
+        "半年度不稳(2/4正)",
+        "连亏超标(6次>4)"
+      ]
+    },
+    {
+      "track": "D4_N_REBOUND",
+      "track_name": "D4 涨停基因·N字反包启",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E4_OPEN",
+      "entry_name": "黄金窗开盘直买",
+      "exit": "X3_SELL7_T5",
+      "exit_name": "X3 V18卖7·T+5",
+      "cnt": 58,
+      "win_rate": 51.7,
+      "avg_net": 0.19,
+      "sum_net": 10.74,
+      "pl_ratio": 1.01,
+      "max_cl": 3,
+      "worst_trade": -7.01,
+      "best_trade": 10.67,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 0.27,
+          "wr": 50.0
+        },
+        {
+          "h": "H3",
+          "cnt": 37,
+          "avg": 0.63,
+          "wr": 56.8
+        },
+        {
+          "h": "H4",
+          "cnt": 15,
+          "avg": -0.95,
+          "wr": 40.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜51.7%/均+0.19%/盈亏比1.01)",
+        "半年度不稳(2/4正)"
+      ]
+    },
+    {
+      "track": "D6_ALPHA_ZT1",
+      "track_name": "D6 强超额锁筹首板",
+      "gate": "G1_V18_MKT",
+      "gate_name": "V18大盘总闸(20线+广度≥45%+非周五)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 44,
+      "win_rate": 50.0,
+      "avg_net": 0.17,
+      "sum_net": 7.56,
+      "pl_ratio": 1.13,
+      "max_cl": 5,
+      "worst_trade": -8.95,
+      "best_trade": 12.13,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 6,
+          "avg": 0.85,
+          "wr": 33.3
+        },
+        {
+          "h": "H3",
+          "cnt": 21,
+          "avg": 0.69,
+          "wr": 57.1
+        },
+        {
+          "h": "H4",
+          "cnt": 17,
+          "avg": -0.7,
+          "wr": 47.1
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜50.0%/均+0.17%/盈亏比1.13)",
+        "半年度不稳(2/4正)",
+        "连亏超标(5次>4)"
+      ]
+    },
+    {
+      "track": "D6_ALPHA_ZT1",
+      "track_name": "D6 强超额锁筹首板",
+      "gate": "G3_DUAL_GATE",
+      "gate_name": "双闸全开(V18大盘+连板情绪暖盘)",
+      "entry": "E2_DIP25",
+      "entry_name": "深绿分歧(-2.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 24,
+      "win_rate": 58.3,
+      "avg_net": 0.16,
+      "sum_net": 3.79,
+      "pl_ratio": 0.8,
+      "max_cl": 6,
+      "worst_trade": -8.02,
+      "best_trade": 9.3,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 0,
+          "avg": 0.0,
+          "wr": 0.0
+        },
+        {
+          "h": "H2",
+          "cnt": 3,
+          "avg": -1.03,
+          "wr": 66.7
+        },
+        {
+          "h": "H3",
+          "cnt": 11,
+          "avg": 0.17,
+          "wr": 45.5
+        },
+        {
+          "h": "H4",
+          "cnt": 10,
+          "avg": 0.5,
+          "wr": 70.0
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "样本不足(24<40)",
+        "胜率/期望不达标(胜58.3%/均+0.16%/盈亏比0.8)",
+        "半年度不稳(2/4正)",
+        "连亏超标(6次>4)"
+      ]
+    },
+    {
+      "track": "D3_SHOUYIN",
+      "track_name": "D3 真龙首阴·缩量龙回头",
+      "gate": "G0_RAW",
+      "gate_name": "裸跑(无大盘情绪滤网)",
+      "entry": "E1_DIP15",
+      "entry_name": "绿盘低吸(-1.5%)",
+      "exit": "X1_FAST_BREAK",
+      "exit_name": "X1 断板即走",
+      "cnt": 152,
+      "win_rate": 43.4,
+      "avg_net": 0.15,
+      "sum_net": 22.21,
+      "pl_ratio": 1.4,
+      "max_cl": 7,
+      "worst_trade": -9.86,
+      "best_trade": 70.65,
+      "h_pos": 2,
+      "h_stats": [
+        {
+          "h": "H1",
+          "cnt": 42,
+          "avg": 2.08,
+          "wr": 50.0
+        },
+        {
+          "h": "H2",
+          "cnt": 41,
+          "avg": -0.4,
+          "wr": 46.3
+        },
+        {
+          "h": "H3",
+          "cnt": 34,
+          "avg": 0.18,
+          "wr": 50.0
+        },
+        {
+          "h": "H4",
+          "cnt": 35,
+          "avg": -1.56,
+          "wr": 25.7
+        }
+      ],
+      "passed": false,
+      "fail_reasons": [
+        "胜率/期望不达标(胜43.4%/均+0.15%/盈亏比1.4)",
+        "半年度不稳(2/4正)",
+        "连亏超标(7次>4)"
       ]
     }
   ]
