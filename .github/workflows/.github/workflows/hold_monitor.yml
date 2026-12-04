@@ -1,43 +1,78 @@
-name: V17.2 买卖全链路双通道闹钟（微信+钉钉）
+name: V17.2 极简执行系统 · 5毒瘤双核 · 暗盘复活前向追踪
 
 on:
   schedule:
-    # 北京时间 周一~周五 盘中每 5 分钟巡检（09:25~11:35 & 13:00~14:55）
-    - cron: '25-55/5 1 * * 1-5'
-    - cron: '0-55/5 2 * * 1-5'
-    - cron: '0-35/5 3 * * 1-5'
-    - cron: '0-55/5 5 * * 1-5'
-    - cron: '0-55/5 6 * * 1-5'
+    # 北京时间 14:25（UTC 06:25）：尾盘选股 + 盯盘看板 + 前向追踪同步（周五选出供下周一 T+1 买）
+    - cron: '25 6 * * 1-5'
+    # 北京时间 15:15（UTC 07:15）：盘后定格前向追踪池 & 暗盘复活对照池（对称 T+5 结算）
+    - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
-      buy_mode:
-        description: '买法模式（m7=纯-1.5%低吸 | m8=S级防踏空双枪）'
-        required: false
-        default: 'm7'
+      run_mode:
+        description: '运行模式（盯盘 / 选股盯盘 / 极速OCR / 前向追踪 / 赛马回测）'
+        required: true
+        default: 'watch_only'
         type: choice
         options:
-          - m7
-          - m8
-      sell_mode:
-        description: '卖法模式（sell7_t5=卖7·T+5 | sell10_t5=卖10·T+5）'
+          - watch_only
+          - screen_and_watch
+          - ocr_only
+          - ocr_and_watch
+          - forward_track
+          - backtest_v13
+      use_keyword:
+        description: '🏆 V17.1 主战双核（👑3~4灯启 + 🔥3~5灯底→启 + 暗盘观察）'
         required: false
-        default: 'sell7_t5'
-        type: choice
-        options:
-          - sell7_t5
-          - sell10_t5
+        default: true
+        type: boolean
+      v17_pure_scan:
+        description: '⚡ 纯净模式（勾选=只扫V17双核提速；不勾=保留吸/突/首板供暗盘复活盲测）'
+        required: false
+        default: false
+        type: boolean
+      use_box:
+        description: '📦 箱体倍阳（仅入暗盘复活观察·不占主买）'
+        required: false
+        default: true
+        type: boolean
+      use_dragon:
+        description: '🐉 低位龙头/二连板副攻（仅二连板可轻仓·首板仅观察）'
+        required: false
+        default: true
+        type: boolean
+      use_gap:
+        description: '⚡ 低位突破缺口（已淘汰·默认关）'
+        required: false
+        default: false
+        type: boolean
+      use_prep:
+        description: '🔭 蓄势预备池（单列观察·不进精选）'
+        required: false
+        default: true
+        type: boolean
+      pick_3_active:
+        description: '↳ 共振含3图同字进攻'
+        required: false
+        default: true
+        type: boolean
+      pick_2_active:
+        description: '↳ 共振含2图同字进攻'
+        required: false
+        default: true
+        type: boolean
+      clear_old_auto:
+        description: '选股前清空旧自动选股（默认关闭·严禁自动删票，手动清理）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
-concurrency:
-  group: v171-hold-monitor
-  cancel-in-progress: true
-
 jobs:
-  v171-dual-alert:
+  run-system:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - name: 拉取仓库最新代码
         uses: actions/checkout@v5
@@ -47,7 +82,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 缓存 Python 依赖
+      - name: 缓存 Python 基础环境（提速 20 秒）
         uses: actions/cache@v5
         with:
           path: ~/.dwl_venv
@@ -61,27 +96,68 @@ jobs:
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
-      - name: 运行 V17.1 买卖全链路双通道闹钟（微信+钉钉）
+      - name: 截图 OCR 识股（ocr_only / ocr_and_watch 模式运行）
+        if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
         env:
-          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
-          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
-          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
-          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
-          V17_BUY_MODE: ${{ github.event.inputs.buy_mode || 'm7' }}
-          V17_SELL_MODE: ${{ github.event.inputs.sell_mode || 'sell7_t5' }}
-        run: python hold_monitor.py
+          OCR_ONLY: ${{ github.event.inputs.run_mode == 'ocr_only' && 'true' || 'false' }}
+        run: |
+          OCR_SCRIPT=$(ls *ocr*.py 2>/dev/null | head -n 1)
+          if [ -n "$OCR_SCRIPT" ]; then
+            "$HOME/.dwl_venv/bin/pip" install --prefer-binary -q pillow rapidocr-onnxruntime || true
+            python "$OCR_SCRIPT"
+          fi
 
-      - name: 同步报警去重状态与7×24雷达快照
+      - name: 运行 V17.1 极简执行驾驶舱（5毒瘤硬锁 · 持仓保险箱 · 买卖执行牌）
+        if: ${{ github.event.inputs.run_mode != 'ocr_only' && github.event.inputs.run_mode != 'backtest_v13' && github.event.inputs.run_mode != 'forward_track' && github.event.schedule != '15 7 * * 1-5' }}
+        env:
+          RUN_MODE: ${{ github.event.inputs.run_mode || 'watch_only' }}
+          V17_PURE_SCAN: ${{ github.event.inputs.v17_pure_scan || 'false' }}
+          USE_BOX: ${{ github.event.inputs.use_box || 'true' }}
+          USE_GAP: ${{ github.event.inputs.use_gap || 'false' }}
+          USE_DRAGON: ${{ github.event.inputs.use_dragon || 'true' }}
+          USE_KEYWORD: ${{ github.event.inputs.use_keyword || 'true' }}
+          USE_PREP: ${{ github.event.inputs.use_prep || 'true' }}
+          PICK_3_ACTIVE: ${{ github.event.inputs.pick_3_active || 'true' }}
+          PICK_2_ACTIVE: ${{ github.event.inputs.pick_2_active || 'true' }}
+          CLEAR_OLD_AUTO: ${{ github.event.inputs.clear_old_auto || 'false' }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python watch_dashboard.py
+
+      - name: 运行全矩阵赛马回测（仅 backtest_v13 模式）
+        if: ${{ github.event.inputs.run_mode == 'backtest_v13' }}
+        run: python backtest_v11.py
+
+      - name: 运行 V17.1 前向追踪 & 暗盘复活对照池结算
+        if: ${{ github.event.inputs.run_mode == 'forward_track' || github.event.schedule == '15 7 * * 1-5' || github.event.schedule == '25 6 * * 1-5' }}
+        run: python forward_tracker.py
+
+      - name: 安全提交股票池、持仓保险箱、前向追踪账本与手机网页
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for target in hold_alert_state.json holdings.json docs/news_radar.json; do
+          for target in stock_pool.json holdings.json forward_records.json forward_pool.json trade_ledger.json diag_req.json ocr_last_result.json docs ocr_inbox; do
             if [ -e "$target" ] || git ls-files --error-unmatch "$target" >/dev/null 2>&1; then
               git add -A "$target" || true
             fi
           done
           if ! git diff --staged --quiet; then
-            git commit -m "Sync V17.2 dual-channel alert state & news radar"
-            git pull --rebase origin main || true
-            git push origin main
+            git commit -m "Update V17.2 dashboard, holdings vault & forward tracker"
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main; then
+                if git push origin main; then
+                  break
+                fi
+              else
+                git rebase --abort 2>/dev/null || true
+                git fetch origin main
+                git reset --soft origin/main
+                git add -A
+                git commit -m "Update V17.2 dashboard, holdings vault & forward tracker" || true
+                if git push origin main; then
+                  break
+                fi
+              fi
+              sleep 2
+            done
           fi
