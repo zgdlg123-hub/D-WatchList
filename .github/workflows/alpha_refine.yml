@@ -1,21 +1,16 @@
-name: 🔬 Alpha Factory 第2批 · 参数高原 / 行业主线 / 拼盘压测
+name: 🔬 Alpha Factory V2.0 第2批 · 6年极致安全消融 + 牛熊线 + 物理分仓
 
 on:
   workflow_dispatch:
     inputs:
       days:
-        description: '与第1批保持一致的交易日数（1200=直接命中第1批行情缓存秒跑）'
+        description: '必须与第1批一致（1560=0秒命中6年全主板缓存秒跑）'
         required: false
-        default: '1200'
+        default: '1560'
         type: choice
         options:
+          - '1560'
           - '1200'
-          - '1000'
-      refine_strats:
-        description: '留空=自动读取第1批 Top4 优胜家族；也可手动指定如 F02_ARC_BOTTOM,F03_TREND_PB'
-        required: false
-        default: ''
-        type: string
 
 permissions:
   contents: write
@@ -23,7 +18,7 @@ permissions:
 jobs:
   alpha-refine:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: 拉取仓库最新代码
         uses: actions/checkout@v5
@@ -47,31 +42,30 @@ jobs:
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
-      - name: 生成本周缓存键（直接复用第1批4~5年全主板行情包，0秒下载）
+      - name: 生成本周6年行情缓存键（0秒复用第1批行情包）
         id: cache_key
         run: echo "wk=$(date -u +%Y-W%V)" >> "$GITHUB_OUTPUT"
 
-      - name: 加载第1批行情数据包缓存
+      - name: 加载第1批6年行情数据包缓存
         uses: actions/cache@v5
         with:
           path: ~/.alpha_factory_cache
-          key: alpha-mb-${{ github.event.inputs.days || '1200' }}-${{ steps.cache_key.outputs.wk }}
+          key: alpha-mb-${{ github.event.inputs.days || '1560' }}-${{ steps.cache_key.outputs.wk }}
           restore-keys: |
-            alpha-mb-${{ github.event.inputs.days || '1200' }}-
+            alpha-mb-${{ github.event.inputs.days || '1560' }}-
 
-      - name: 运行 Alpha Factory 第2批（参数高原 + 主线板块 + 风格剪刀差 + 筹码 + 压测）
+      - name: 运行 Alpha Factory V2.0 第2批（6年极致安全消融 + 牛熊线横评 + 真物理分仓）
         env:
-          ALPHA_DAYS: ${{ github.event.inputs.days || '1200' }}
-          REFINE_STRATS: ${{ github.event.inputs.refine_strats || '' }}
+          ALPHA_DAYS: ${{ github.event.inputs.days || '1560' }}
         run: python alpha_refine.py
 
-      - name: 安全推送第2批深度提纯成绩单（docs/alpha_refine.html）
+      - name: 安全推送手机端第2批成绩单（docs/alpha_refine.html）
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A docs/alpha_refine.html docs/alpha_refine.json || true
           if ! git diff --staged --quiet; then
-            git commit -m "Publish Alpha Factory Stage 2 plateau & stress report"
+            git commit -m "Publish Alpha Factory V2.0 Stage 2 6-year safety & bull-bear report"
             pushed=0
             for attempt in 1 2 3 4; do
               if git pull --rebase origin main && git push origin main; then
@@ -86,7 +80,7 @@ jobs:
                 pushed=1
                 break
               fi
-              git commit -m "Publish Alpha Factory Stage 2 plateau & stress report" || true
+              git commit -m "Publish Alpha Factory V2.0 Stage 2 6-year safety & bull-bear report" || true
               if git push origin main; then
                 pushed=1
                 break
@@ -94,7 +88,7 @@ jobs:
               sleep 2
             done
             if [ "$pushed" -ne 1 ]; then
-              echo "❌ 多次同步推送第2批提纯报告失败" >&2
+              echo "❌ 多次同步推送6年第2批报告失败" >&2
               exit 1
             fi
           fi
