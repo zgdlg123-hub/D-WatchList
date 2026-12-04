@@ -9,20 +9,15 @@ SHARD_DIR = "bt_wide_shards"
 SUMMARY_JSON_OUT = "docs/backtest_wide_summary.json"
 HTML_OUT = "docs/backtest_wide.html"
 SURVIVOR_HAIRCUT_PCT = 0.15
+REPO_ANNUAL_PCT = 1.80  # 空仓闲置资金国债逆回购/货基现实年化利率 1.8%
 
 ENG_CN = {
-    "LOW_QI": "👑 S级·低灯启 (3~4灯 · 1.1~2.0x)",
-    "XI_4L": "💧 隐藏王牌·4灯2图吸",
-    "DI_TO_QI": "🔥 A级·底→启 (3~4灯 · 1.1~2.0x)",
-    "TU_6L": "🚀 6灯强突 (挖2~3x坑)",
+    "LOW_QI": "👑 S级·低灯启",
+    "TU_6L": "🚀 A级·6灯强突",
+    "DI_TO_QI": "🔥 A级·精修底→启",
+    "XI_4L": "💧 B级·4灯2图吸",
 }
-ENG_ORDER = ["LOW_QI", "XI_4L", "DI_TO_QI", "TU_6L"]
-DIP_CN = {
-    "d00": "0.0% 平盘即买",
-    "d05": "-0.5% 浅绿低吸 (V18.4冠军)",
-    "d08": "-0.8% 温和绿吸",
-    "d10": "-1.0% 中绿低吸",
-}
+ENG_ORDER = ["LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L"]
 
 
 def build_historical_breadth(breadth_sum: dict):
@@ -48,64 +43,64 @@ def _is_friday(d_str: str) -> bool:
         return False
 
 
-def calc_stats_from_evs(evs: list, dip_k: str = "d05"):
-    vals_s7, vals_s7b, vals_s10 = [], [], []
-    for e in evs:
-        rec = e["dips"].get(dip_k)
-        if not rec:
-            continue
-        vals_s7.append(float(rec[1]))
-        vals_s7b.append(float(rec[3]))
-        vals_s10.append(float(rec[5]))
-
-    def _agg(arr):
-        n = len(arr)
-        if n == 0:
-            return {"n": 0, "wr": 0.0, "avg": 0.0, "pf": 0.0, "sum": 0.0, "stress": 0.0}
-        w = sum(1 for x in arr if x > 0)
-        wp = sum(x for x in arr if x > 0)
-        lp = sum(abs(x) for x in arr if x <= 0)
-        avg = sum(arr) / n
-        return {
-            "n": n,
-            "wr": round(w / n * 100.0, 1),
-            "avg": round(avg, 2),
-            "pf": round(wp / max(lp, 0.01), 2),
-            "sum": round(sum(arr), 1),
-            "stress": round(avg - SURVIVOR_HAIRCUT_PCT, 2),
-        }
-
-    return {"s7": _agg(vals_s7), "s7b": _agg(vals_s7b), "s10": _agg(vals_s10)}
+def _pick_exit(ev: dict, exit_mode: str):
+    ex = ev["exits"]
+    if exit_mode in ("s7", "s10", "s7_fly", "s10_fly"):
+        return ex[exit_mode]
+    if exit_mode == "pair_t5":
+        return ex["s7"] if ev["eng"] in ("LOW_QI", "DI_TO_QI") else ex["s10"]
+    if exit_mode == "pair_fly":
+        return ex["s7_fly"] if ev["eng"] in ("LOW_QI", "DI_TO_QI") else ex["s10_fly"]
+    return ex["s7"]
 
 
-def simulate_tiered_portfolio(evs: list, dip_k: str = "d05", sell_mode: str = "s7", weight_map=None, max_pos: int = 3, init_cap: float = 100000.0):
-    """第8号凯利风控 + 第17号资金曲线专家：10万本金分级仓位并发复利仿真"""
+def calc_exit_stats(evs: list, exit_mode: str):
+    arr = [float(_pick_exit(e, exit_mode)[0]) for e in evs]
+    n = len(arr)
+    if n == 0:
+        return {"n": 0, "wr": 0.0, "avg": 0.0, "pf": 0.0, "sum": 0.0, "stress": 0.0}
+    w = sum(1 for x in arr if x > 0)
+    wp = sum(x for x in arr if x > 0)
+    lp = sum(abs(x) for x in arr if x <= 0)
+    avg = sum(arr) / n
+    return {
+        "n": n,
+        "wr": round(w / n * 100.0, 1),
+        "avg": round(avg, 2),
+        "pf": round(wp / max(lp, 0.01), 2),
+        "sum": round(sum(arr), 1),
+        "stress": round(avg - SURVIVOR_HAIRCUT_PCT, 2),
+    }
+
+
+def simulate_portfolio_v186(
+    evs: list,
+    trade_calendar: list,
+    exit_mode: str = "s7",
+    rank_field: str = "sc_base",
+    weight_map=None,
+    max_pos: int = 3,
+    init_cap: float = 100000.0,
+    with_repo: bool = False,
+):
+    """第8号(凯利风控) + 第17号(资金曲线仿真)联合引擎"""
     if weight_map is None:
-        weight_map = {"SS": 0.45, "S": 0.35, "A": 0.25}
-    ret_idx = 1 if sell_mode == "s7" else (3 if sell_mode == "s7b" else 5)
-    ex_idx = 2 if sell_mode == "s7" else (4 if sell_mode == "s7b" else 6)
+        weight_map = {"SS": 0.50, "S": 0.35, "A": 0.20}
 
     by_entry = defaultdict(list)
-    all_dates = set()
     for e in evs:
-        rec = e["dips"].get(dip_k)
-        if not rec:
-            continue
-        ed = rec[0]
-        xd = rec[ex_idx]
-        ret = float(rec[ret_idx])
-        by_entry[ed].append((float(e["sc"]), e["c"], xd, ret, e["tier"]))
-        all_dates.add(ed)
-        all_dates.add(xd)
+        ret, xd = _pick_exit(e, exit_mode)
+        by_entry[e["ed"]].append((float(e.get(rank_field, e["sc_base"])), e["c"], xd, float(ret), e["tier"]))
 
-    if not all_dates:
+    cal = sorted(d for d in trade_calendar if d >= "2021-01-01")
+    if not cal:
         return {
             "executed": 0, "final_equity": init_cap, "total_ret_pct": 0.0,
             "cagr_pct": 0.0, "max_dd_pct": 0.0, "calmar": 0.0,
-            "win_rate": 0.0, "max_consec_loss": 0, "yearly_ret": {},
+            "win_rate": 0.0, "max_consec_loss": 0, "idle_pct": 100.0, "yearly_ret": {},
         }
 
-    sorted_dates = sorted(all_dates)
+    daily_repo_rate = (REPO_ANNUAL_PCT / 100.0) / 245.0 if with_repo else 0.0
     cash = init_cap
     open_pos = []
     peak_eq = init_cap
@@ -113,9 +108,13 @@ def simulate_tiered_portfolio(evs: list, dip_k: str = "d05", sell_mode: str = "s
     consec_loss = max_consec_loss = 0
     exec_cnt = exec_wins = 0
     yr_end_eq = {}
+    cash_ratio_sum = 0.0
 
-    for d in sorted_dates:
+    for d in cal:
         yr = d[:4]
+        if daily_repo_rate > 0 and cash > 0:
+            cash += cash * daily_repo_rate
+
         still = []
         for pos in open_pos:
             if pos["exit_d"] <= d:
@@ -153,7 +152,9 @@ def simulate_tiered_portfolio(evs: list, dip_k: str = "d05", sell_mode: str = "s
             open_pos.append({"code": code, "exit_d": xd, "alloc": alloc, "ret": ret})
             held.add(code)
 
-        yr_end_eq[yr] = cash + sum(p["alloc"] for p in open_pos)
+        cur_eq_after = cash + sum(p["alloc"] for p in open_pos)
+        cash_ratio_sum += (cash / cur_eq_after) if cur_eq_after > 0 else 1.0
+        yr_end_eq[yr] = cur_eq_after
 
     for pos in open_pos:
         cash += pos["alloc"] * (1.0 + pos["ret"] / 100.0)
@@ -161,12 +162,14 @@ def simulate_tiered_portfolio(evs: list, dip_k: str = "d05", sell_mode: str = "s
         if pos["ret"] > 0:
             exec_wins += 1
     final_eq = cash
-    yr_end_eq[sorted_dates[-1][:4]] = final_eq
+    yr_end_eq[cal[-1][:4]] = final_eq
     max_dd = max(max_dd, (peak_eq - final_eq) / peak_eq * 100.0 if peak_eq > 0 else 0.0)
 
     total_ret = (final_eq / init_cap - 1.0) * 100.0
     cagr = ((final_eq / init_cap) ** (1.0 / 5.9) - 1.0) * 100.0 if final_eq > 0 else -100.0
     calmar = round(cagr / max(max_dd, 0.5), 2)
+    idle_pct = round(cash_ratio_sum / len(cal) * 100.0, 1)
+
     yearly_ret = {}
     prev_e = init_cap
     for y in sorted(yr_end_eq.keys()):
@@ -183,6 +186,7 @@ def simulate_tiered_portfolio(evs: list, dip_k: str = "d05", sell_mode: str = "s
         "calmar": calmar,
         "win_rate": round(exec_wins / exec_cnt * 100.0, 1) if exec_cnt > 0 else 0.0,
         "max_consec_loss": max_consec_loss,
+        "idle_pct": idle_pct,
         "yearly_ret": yearly_ret,
     }
 
@@ -201,74 +205,39 @@ def render_html(summary):
     esc = html.escape
     meta = summary["meta"]
 
-    # 1) 四核独立解剖表
     eng_rows = []
-    for ek in ENG_ORDER:
-        d = summary["engines"].get(ek)
+    for ek in ENG_ORDER + ["ALL_QUAD"]:
+        d = summary["exit_by_engine"].get(ek)
         if not d:
             continue
-        m = d["all"]["s7"]
-        m10 = d["all"]["s10"]
-        h1 = d["h1"]["s7"]
-        h2 = d["h2"]["s7"]
-        mw = d["win65"]["s7"]
+        lbl = "🏆 四核全量合计 (周一~周四)" if ek == "ALL_QUAD" else ENG_CN[ek]
+        s7, s10, s7f, s10f = d["s7"], d["s10"], d["s7_fly"], d["s10_fly"]
         eng_rows.append(
-            f"<tr class='{'row-pass' if (h1['avg'] > 0 and h2['avg'] > 0) else ''}'>"
-            f"<td style='text-align:left;font-weight:700;'>{esc(ENG_CN[ek])}</td>"
-            f"<td>{m['n']}</td><td>{fmt_wr(m['wr'])}</td>"
-            f"<td>{fmt_pct(m['avg'])} <span class='sub'>PF {m['pf']}</span></td>"
-            f"<td>{fmt_pct(m10['avg'])} <span class='sub'>PF {m10['pf']}</span></td>"
-            f"<td><span class='sub'>{h1['wr']:.0f}%/{h1['avg']:+.2f}%({h1['n']})</span></td>"
-            f"<td><span class='sub'>{h2['wr']:.0f}%/{h2['avg']:+.2f}%({h2['n']})</span></td>"
-            f"<td>{fmt_wr(mw['wr'])} / {fmt_pct(mw['avg'])} <span class='sub'>({mw['n']}笔)</span></td>"
-            f"</tr>"
-        )
-
-    # 2) 参数高原表（4档买点 × 3档卖法）
-    plat_rows = []
-    for dk in ("d00", "d05", "d08", "d10"):
-        d = summary["dip_plateau"].get(dk)
-        if not d:
-            continue
-        s7, s7b, s10 = d["all"]["s7"], d["all"]["s7b"], d["all"]["s10"]
-        h1, h2 = d["h1"]["s7"], d["h2"]["s7"]
-        plat_rows.append(
-            f"<tr class='{'row-pass' if dk == 'd05' else ''}'>"
-            f"<td style='text-align:left;font-weight:700;'>{esc(DIP_CN[dk])}</td>"
+            f"<tr class='{'row-pass' if ek == 'ALL_QUAD' else ''}'>"
+            f"<td style='text-align:left;font-weight:700;'>{esc(lbl)}</td>"
             f"<td>{s7['n']}</td>"
             f"<td>{fmt_wr(s7['wr'])} / {fmt_pct(s7['avg'])} <span class='sub'>PF {s7['pf']}</span></td>"
-            f"<td>{fmt_wr(s7b['wr'])} / {fmt_pct(s7b['avg'])} <span class='sub'>PF {s7b['pf']}</span></td>"
+            f"<td>{fmt_wr(s7f['wr'])} / {fmt_pct(s7f['avg'])} <span class='sub'>PF {s7f['pf']}</span></td>"
             f"<td>{fmt_wr(s10['wr'])} / {fmt_pct(s10['avg'])} <span class='sub'>PF {s10['pf']}</span></td>"
-            f"<td><span class='sub'>{h1['wr']:.0f}%/{h1['avg']:+.2f}%({h1['n']})</span></td>"
-            f"<td><span class='sub'>{h2['wr']:.0f}%/{h2['avg']:+.2f}%({h2['n']})</span></td>"
+            f"<td>{fmt_wr(s10f['wr'])} / {fmt_pct(s10f['avg'])} <span class='sub'>PF {s10f['pf']}</span></td>"
             f"</tr>"
         )
 
-    # 3) 星期效应表
-    wk_rows = []
-    for lbl, k in (("周一~周四入场 (现行允许)", "mon_thu"), ("周五入场 (现行禁买)", "fri")):
-        m = summary["weekday_check"][k]["s7"]
-        m10 = summary["weekday_check"][k]["s10"]
-        wk_rows.append(
-            f"<tr><td style='text-align:left;font-weight:700;'>{esc(lbl)}</td>"
-            f"<td>{m['n']}</td><td>{fmt_wr(m['wr'])}</td><td>{fmt_pct(m['avg'])} (PF {m['pf']})</td>"
-            f"<td>{fmt_wr(m10['wr'])} / {fmt_pct(m10['avg'])}</td></tr>"
-        )
-
-    # 4) 10万本金分级仓位 & 消融组合终极榜
-    port_rows = []
+    p_rows = []
     for item in summary["portfolios"]:
-        p7, p7b, p10 = item["s7"], item["s7b"], item["s10"]
-        yr_str = " ".join(f"{y[2:]}:{v:+.0f}%" for y, v in sorted(p7["yearly_ret"].items()))
-        all_pos = all(v > 0 for v in p7["yearly_ret"].values()) and len(p7["yearly_ret"]) >= 6
-        port_rows.append(
+        p = item["pure"]
+        pr = item["with_repo"]
+        yr_str = " ".join(f"{y[2:]}:{v:+.0f}%" for y, v in sorted(p["yearly_ret"].items()))
+        all_pos = all(v > 0 for v in p["yearly_ret"].values()) and len(p["yearly_ret"]) >= 6
+        p_rows.append(
             f"<tr class='{'row-pass' if all_pos else ''}'>"
             f"<td style='text-align:left;font-weight:700;'>{esc(item['label'])}</td>"
-            f"<td>{p7['executed']}</td><td>{fmt_wr(p7['win_rate'])}</td>"
-            f"<td><b>¥{int(p7['final_equity']):,}</b> <span class='sub'>(年化{p7['cagr_pct']:+.1f}%)</span></td>"
-            f"<td><b class='dn'>-{p7['max_dd_pct']:.1f}%</b> <span class='sub'>卡玛{p7['calmar']}</span></td>"
-            f"<td>¥{int(p7b['final_equity']):,} <span class='sub'>(-{p7b['max_dd_pct']:.1f}%)</span></td>"
-            f"<td>¥{int(p10['final_equity']):,} <span class='sub'>(-{p10['max_dd_pct']:.1f}%)</span></td>"
+            f"<td>{p['executed']}</td>"
+            f"<td>{fmt_wr(p['win_rate'])}</td>"
+            f"<td><b>¥{int(p['final_equity']):,}</b> <span class='sub'>({p['cagr_pct']:+.1f}%/年)</span></td>"
+            f"<td><b class='dn'>-{p['max_dd_pct']:.1f}%</b> <span class='sub'>卡玛{p['calmar']}</span></td>"
+            f"<td><b>¥{int(pr['final_equity']):,}</b> <span class='sub'>({pr['cagr_pct']:+.1f}%/年)</span></td>"
+            f"<td><span class='sub'>{p['idle_pct']}%空仓</span></td>"
             f"<td style='text-align:left;'><span class='sub'>{esc(yr_str)}</span></td>"
             f"</tr>"
         )
@@ -278,11 +247,11 @@ def render_html(summary):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🏆 V18.5 终极定型消融报告（20人委员会 · 真6年满血绿灯）</title>
+  <title>🚀 V18.6 收益放大器终极赛马报告（20人委员会 · 真6年）</title>
   <style>
     * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }}
     body {{ margin: 0; background: #090d16; color: #e2e8f0; padding: 12px; }}
-    .wrap {{ max-width: 1240px; margin: 0 auto; }}
+    .wrap {{ max-width: 1260px; margin: 0 auto; }}
     .top {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }}
     h1 {{ font-size: 18px; margin: 0; color: #facc15; }}
     .back-btn {{ background: #1e293b; color: #bae6fd; border: 1px solid #38bdf8; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; text-decoration: none; }}
@@ -290,7 +259,7 @@ def render_html(summary):
     .sec {{ background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 12px; }}
     .sec h2 {{ font-size: 14.5px; margin: 0 0 8px 0; color: #38bdf8; }}
     .tbox {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
-    table {{ width: 100%; border-collapse: collapse; min-width: 740px; font-size: 12px; }}
+    table {{ width: 100%; border-collapse: collapse; min-width: 760px; font-size: 12px; }}
     th, td {{ padding: 7px 6px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }}
     th {{ background: #141d2e; color: #94a3b8; font-weight: 700; }}
     tr.row-pass {{ background: rgba(22, 163, 74, 0.18); }}
@@ -306,48 +275,28 @@ def render_html(summary):
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>🏆 V18.5 终极定型消融报告（20人委员会 · 真6年 2021~2026）</h1>
-        <div class="meta">全主板：<b>{meta['stocks_audited']}</b> 股 ｜ 均K线 <b>{meta['avg_bars']}</b> 根 ｜ 历史广度 <b>{meta['breadth_days']}</b> 日 ｜ 摩擦 <b>{meta['fee_slip_pct']}%</b> ｜ 生成：{esc(meta['generated_at'])}</div>
+        <h1>🚀 V18.6 收益放大器终极赛马报告（20人委员会 · 真6年 2021~2026）</h1>
+        <div class="meta">全主板：<b>{meta['stocks_audited']}</b> 股 ｜ 满血绿灯+周一~周四入场 ｜ 摩擦：<b>{meta['fee_slip_pct']}%</b> ｜ 空仓逆回购年化：{meta['repo_annual_pct']}% ｜ 生成：{esc(meta['generated_at'])}</div>
       </div>
       <a class="back-btn" href="./index.html">← 返回主驾驶舱</a>
     </div>
 
     <div class="sec">
-      <h2>🔬 1. 四核各自独立成绩（G3季线 + 满血绿灯 + -0.5%浅绿）</h2>
+      <h2>🔥 1. 防卖飞卖法正面 PK（原版 T+5 vs 站稳MA5延伸至T+12）</h2>
       <div class="tbox">
         <table>
-          <thead><tr><th style="text-align:left;">独立子引擎</th><th>成交</th><th>卖7胜率</th><th>卖7均益 / PF</th><th>卖10均益 / PF</th><th>前3年熊</th><th>后3年轮</th><th>叠加获利≤65%+排困境</th></tr></thead>
+          <thead><tr><th style="text-align:left;">子引擎</th><th>成交</th><th>原版卖7·T+5</th><th>卖7·余半追龙(T+12)</th><th>原版卖10·T+5</th><th>卖10·主升追龙(T+12)</th></tr></thead>
           <tbody>{''.join(eng_rows)}</tbody>
         </table>
       </div>
     </div>
 
     <div class="sec">
-      <h2>⛰️ 2. 参数高原验真（4档买点 × 3档卖法 · 严防单点过拟合）</h2>
+      <h2>💰 2. 10万本金 6 年真实复利放大器排行榜（绿底=纯策略6年全正）</h2>
       <div class="tbox">
         <table>
-          <thead><tr><th style="text-align:left;">买点档位</th><th>成交</th><th>卖7(+3%/+7%)</th><th>卖7B(+3.5%/+8%)</th><th>卖10(+6%锁5%)</th><th>前3年熊(卖7)</th><th>后3年轮(卖7)</th></tr></thead>
-          <tbody>{''.join(plat_rows)}</tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="sec">
-      <h2>📅 3. 星期效应实证（周一~周四 vs 周五入场）</h2>
-      <div class="tbox">
-        <table style="min-width:500px;">
-          <thead><tr><th style="text-align:left;">入场日</th><th>成交</th><th>卖7胜率</th><th>卖7均益 / PF</th><th>卖10胜率 / 均益</th></tr></thead>
-          <tbody>{''.join(wk_rows)}</tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="sec">
-      <h2>💰 4. 10万本金 6 年分级仓位 & 消融组合终极复利榜（绿底=6年全正）</h2>
-      <div class="tbox">
-        <table>
-          <thead><tr><th style="text-align:left;">组合方案（满血绿灯日 · 最多3仓 · 3连亏半仓）</th><th>成交</th><th>胜率</th><th>卖7期末(年化)</th><th>回撤 / 卡玛</th><th>卖7B期末(回撤)</th><th>卖10期末(回撤)</th><th style="text-align:left;">6年逐年收益(21~26)</th></tr></thead>
-          <tbody>{''.join(port_rows)}</tbody>
+          <thead><tr><th style="text-align:left;">组合方案（满血绿灯 · 周一~周四 · 3连亏半仓）</th><th>成交</th><th>胜率</th><th>纯策略期末(年化)</th><th>回撤 / 卡玛</th><th>含空仓逆回购(年化)</th><th>空仓占比</th><th style="text-align:left;">纯策略6年逐年收益(21~26)</th></tr></thead>
+          <tbody>{''.join(p_rows)}</tbody>
         </table>
       </div>
     </div>
@@ -366,7 +315,6 @@ def main():
         raise SystemExit(f"❌ 未找到分片文件：{SHARD_DIR}/shard_*.json")
 
     all_events = []
-    merged_sigs = defaultdict(int)
     breadth_sum = defaultdict(lambda: [0, 0, 0, 0])
     stocks_audited = total_universe = 0
     shard_total = len(files)
@@ -386,91 +334,70 @@ def main():
         if d.get("trade_date"):
             trade_date = max(trade_date, str(d["trade_date"]))
         all_events.extend(d.get("events") or [])
-        for k, v in (d.get("sig_counts") or {}).items():
-            merged_sigs[k] += int(v)
         for dk, arr4 in (d.get("daily_breadth") or {}).items():
             b = breadth_sum[dk]
             for j in range(4):
                 b[j] += int(arr4[j])
 
     daily_breadth = build_historical_breadth(breadth_sum)
-    br_days = sum(1 for d in daily_breadth if d >= "2021-01-01")
+    trade_cal = sorted(d for d in daily_breadth if d >= "2021-01-01")
 
-    # 过滤至满血绿灯日（与实盘总闸 1:1 对齐）
-    gf_events = [e for e in all_events if (daily_breadth.get(e["sd"]) or {}).get("green_full", False)]
+    base_evs = [
+        e for e in all_events
+        if (daily_breadth.get(e["sd"]) or {}).get("green_full", False) and (not _is_friday(e["ed"]))
+    ]
+    trio_evs = [e for e in base_evs if e["eng"] != "XI_4L"]
 
-    # 1) 四核各自独立表现
-    engines_out = {}
+    exit_by_engine = {}
     for ek in ENG_ORDER:
-        sub = [e for e in gf_events if e["eng"] == ek]
-        engines_out[ek] = {
-            "all": calc_stats_from_evs(sub, "d05"),
-            "h1": calc_stats_from_evs([e for e in sub if e["sd"][:4] <= "2023"], "d05"),
-            "h2": calc_stats_from_evs([e for e in sub if e["sd"][:4] >= "2024"], "d05"),
-            "win65": calc_stats_from_evs([e for e in sub if e["nd"] == 1 and e["w65"] == 1], "d05"),
-        }
+        sub = [e for e in base_evs if e["eng"] == ek]
+        exit_by_engine[ek] = {m: calc_exit_stats(sub, m) for m in ("s7", "s10", "s7_fly", "s10_fly")}
+    exit_by_engine["ALL_QUAD"] = {m: calc_exit_stats(base_evs, m) for m in ("s7", "s10", "s7_fly", "s10_fly")}
 
-    # 2) 参数高原验真（4档买点 × 3档卖法）
-    dip_plateau = {}
-    for dk in ("d00", "d05", "d08", "d10"):
-        dip_plateau[dk] = {
-            "all": calc_stats_from_evs(gf_events, dk),
-            "h1": calc_stats_from_evs([e for e in gf_events if e["sd"][:4] <= "2023"], dk),
-            "h2": calc_stats_from_evs([e for e in gf_events if e["sd"][:4] >= "2024"], dk),
-        }
+    w3_std = {"SS": 0.50, "S": 0.35, "A": 0.20}
+    w2_mid = {"SS": 0.60, "S": 0.45, "A": 0.30}
+    w2_hi = {"SS": 0.70, "S": 0.50, "A": 0.35}
+    w2_max = {"SS": 0.80, "S": 0.55, "A": 0.35}
 
-    # 3) 星期效应实证（按真实入场日判断是否周五）
-    mon_thu_evs = [e for e in gf_events if "d05" in e["dips"] and (not _is_friday(e["dips"]["d05"][0]))]
-    fri_evs = [e for e in gf_events if "d05" in e["dips"] and _is_friday(e["dips"]["d05"][0])]
-    weekday_check = {
-        "mon_thu": calc_stats_from_evs(mon_thu_evs, "d05"),
-        "fri": calc_stats_from_evs(fri_evs, "d05"),
-    }
-
-    # 4) 10万本金分级仓位 & 消融组合仿真
-    w_std = {"SS": 0.45, "S": 0.35, "A": 0.25}
-    w_aggr = {"SS": 0.50, "S": 0.35, "A": 0.20}
-    port_specs = [
-        ("QUAD_ALL_TIERED", "🏆 四核全量分级 (SS50%/S35%/A20%)", gf_events, "d05", w_aggr),
-        ("QUAD_ALL_STD", "🛡️ 四核全量稳健 (SS45%/S35%/A25%)", gf_events, "d05", w_std),
-        ("QUAD_NO_FRI", "📅 四核全量 + 周五禁买 (SS50%/S35%/A20%)", mon_thu_evs, "d05", w_aggr),
-        ("QUAD_DIP08", "⛰️ 四核全量 · -0.8%买点对照", gf_events, "d08", w_aggr),
-        ("QUAD_DIP00", "⛰️ 四核全量 · 0.0%平盘买点对照", gf_events, "d00", w_aggr),
-        ("TRIO_NO_DIQI", "🔬 消融A：去掉[底→启] (低灯启+4灯吸+6灯突)", [e for e in gf_events if e["eng"] != "DI_TO_QI"], "d05", w_aggr),
-        ("TRIO_NO_XI", "🔬 消融B：去掉[4灯吸] (低灯启+底→启+6灯突)", [e for e in gf_events if e["eng"] != "XI_4L"], "d05", w_aggr),
-        ("TRIO_NO_TU", "🔬 消融C：去掉[6灯突] (低灯启+底→启+4灯吸)", [e for e in gf_events if e["eng"] != "TU_6L"], "d05", w_aggr),
-        ("ELITE_WIN65_ND", "💎 精锐版：仅获利≤65%+排困境 (SS50%/S35%)", [e for e in gf_events if e["nd"] == 1 and e["w65"] == 1], "d05", w_aggr),
-        ("ELITE_WIN65_PLUS_TU", "🚀 黄金混编：获利≤65%四核 + 全量6灯强突", [e for e in gf_events if (e["nd"] == 1 and e["w65"] == 1) or e["eng"] == "TU_6L"], "d05", w_aggr),
+    specs = [
+        ("BASE_V185_3POS", "⚪ [V18.5基准] 四核·卖7·3仓(50/35/20)", base_evs, "s7", "sc_base", w3_std, 3),
+        ("EXIT_PAIR_T5_3POS", "🎯 [杠杆1] 分引擎配卖(启卖7+突吸卖10)·3仓", base_evs, "pair_t5", "sc_base", w3_std, 3),
+        ("EXIT_S7_FLY_3POS", "🦅 [杠杆1] 四核·卖7余半追龙(T+12)·3仓", base_evs, "s7_fly", "sc_base", w3_std, 3),
+        ("EXIT_S10_FLY_3POS", "🐉 [杠杆1] 四核·卖10主升追龙(T+12)·3仓", base_evs, "s10_fly", "sc_base", w3_std, 3),
+        ("EXIT_PAIR_FLY_3POS", "👑 [杠杆1] 分引擎配卖+追龙(T+12)·3仓", base_evs, "pair_fly", "sc_base", w3_std, 3),
+        ("RANK_RS_3POS", "🌊 [杠杆2] 卖7余半追龙 + 主线相对强度排序·3仓", base_evs, "s7_fly", "sc_rs", w3_std, 3),
+        ("RANK_PRIO_3POS", "🌊 [杠杆2] 卖7余半追龙 + 严格引擎优先排序·3仓", base_evs, "s7_fly", "sc_prio", w3_std, 3),
+        ("FOCUS_2POS_MID_S7", "💰 [杠杆3] 四核·原版卖7·2仓集中(60/45/30)", base_evs, "s7", "sc_rs", w2_mid, 2),
+        ("FOCUS_2POS_MID_FLY", "🔥 [杠杆1+2+3] 卖7追龙+RS排序+2仓(60/45/30)", base_evs, "s7_fly", "sc_rs", w2_mid, 2),
+        ("FOCUS_2POS_HI_FLY", "🚀 [全杠杆冲刺] 卖7追龙+RS排序+2仓(70/50/35)", base_evs, "s7_fly", "sc_rs", w2_hi, 2),
+        ("FOCUS_2POS_HI_PFLY", "👑 [全杠杆配卖] 分引擎追龙+RS排序+2仓(70/50/35)", base_evs, "pair_fly", "sc_rs", w2_hi, 2),
+        ("FOCUS_2POS_MAX_FLY", "⚡ [凯利极限压测] 卖7追龙+RS排序+2仓(80/55/35)", base_evs, "s7_fly", "sc_rs", w2_max, 2),
+        ("TRIO_2POS_HI_FLY", "💎 [对照] 纯黄金三核·卖7追龙+2仓(70/50)", trio_evs, "s7_fly", "sc_rs", w2_hi, 2),
     ]
 
     portfolios = []
-    for key, label, ev_sub, dk, wm in port_specs:
-        portfolios.append({
-            "key": key,
-            "label": label,
-            "s7": simulate_tiered_portfolio(ev_sub, dk, "s7", wm),
-            "s7b": simulate_tiered_portfolio(ev_sub, dk, "s7b", wm),
-            "s10": simulate_tiered_portfolio(ev_sub, dk, "s10", wm),
-        })
+    for key, label, ev_sub, ex_m, rk_f, wm, mp in specs:
+        pure = simulate_portfolio_v186(ev_sub, trade_cal, ex_m, rk_f, wm, mp, with_repo=False)
+        w_repo = simulate_portfolio_v186(ev_sub, trade_cal, ex_m, rk_f, wm, mp, with_repo=True)
+        portfolios.append({"key": key, "label": label, "pure": pure, "with_repo": w_repo})
 
     now_bj = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
     summary = {
         "meta": {
-            "version": "V18.5_FINAL_ABLATION_6Y",
+            "version": "V18.6_PROFIT_AMPLIFIER_6Y",
             "fee_slip_pct": fee_slip_pct,
             "survivor_haircut_pct": SURVIVOR_HAIRCUT_PCT,
+            "repo_annual_pct": REPO_ANNUAL_PCT,
             "shards_loaded": len(files),
             "shard_total": shard_total,
             "total_universe": total_universe,
             "stocks_audited": stocks_audited,
             "avg_bars": int(sum(bars_vals) / max(len(bars_vals), 1)) if bars_vals else 0,
-            "breadth_days": br_days,
+            "breadth_days": len(trade_cal),
             "trade_date": trade_date,
             "generated_at": now_bj,
         },
-        "engines": engines_out,
-        "dip_plateau": dip_plateau,
-        "weekday_check": weekday_check,
+        "exit_by_engine": exit_by_engine,
         "portfolios": portfolios,
     }
 
@@ -478,7 +405,7 @@ def main():
     with open(SUMMARY_JSON_OUT, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     render_html(summary)
-    print(f"✅ V18.5 终极定型消融报告生成完毕（满血绿灯事件 {len(gf_events)} 条）", flush=True)
+    print(f"✅ V18.6 收益放大器报告生成完毕（底座事件 {len(base_evs)} 条）", flush=True)
 
 
 if __name__ == "__main__":
