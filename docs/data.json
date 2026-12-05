@@ -237,6 +237,171 @@
   "last_ocr_codes": [],
   "rows": [
     {
+      "code": "605179",
+      "name": "一鸣食品",
+      "group": "手动自选",
+      "source": "manual",
+      "real_industry": "沪深主板",
+      "systems": [
+        "MANUAL"
+      ],
+      "sys1_active": false,
+      "sys2_active": false,
+      "dual_resonance": false,
+      "pool_type": "DIAG",
+      "need_calc": true,
+      "price": 17.89,
+      "change_pct": -5.14,
+      "mv": 71.74,
+      "hsl": 2.88,
+      "raw_amt_wan": 21363,
+      "amt_wan": 21363,
+      "lights": 0,
+      "focus_score": 0,
+      "health_score": 0,
+      "rank_score": 0,
+      "hit_summary": "待云端算图 · 分时/10日已就绪",
+      "lw_3layer": {
+        "has_lw": true,
+        "tier": "red",
+        "veto_reason": "启动日老王净流出-1481万（占成交-6.9%），主力并未真金进场",
+        "mp_wan": -230.68,
+        "ap_wan": -1250.77,
+        "tot_wan": -1481.45,
+        "tot_pct": -6.93,
+        "day_badge": "🔴 全天主力出逃（占全天成交-6.9%）",
+        "day_text": "🔴 启动日老王净流出-1481万（占成交-6.9%），主力并未真金进场",
+        "multi_badge": "⚪ 当日首验",
+        "short_badge": "⚪ 待间隔5分钟复验",
+        "short_text": "仅1次快照，隔5~10分钟再验一次即可看清短线强弱",
+        "summary": "🔴 启动日老王净流出-1481万（占成交-6.9%），主力并未真金进场。临盘：⚪ 待间隔5分钟复验。"
+      },
+      "deep_audit": null,
+      "sys1_card": {
+        "strategy_id": "sys1_quad",
+        "tier_icon": "🩺",
+        "tier_cn": "自选体检(待算图)",
+        "priority": 8,
+        "status": "REJECT",
+        "tone": "stop",
+        "allow_buy": false,
+        "show_position": false,
+        "suggested_pos_pct": 0,
+        "rank_score": 0,
+        "headline": "❌ 不合格·直接放弃（主力暗盘出逃）",
+        "ruler": {
+          "mode": "t0_plan",
+          "title": "📋 自选即时参考尺（现价 17.89）",
+          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
+          "cur_px": 17.89,
+          "stop_line": 17.08,
+          "buy_lo": 17.75,
+          "buy_hi": 17.8,
+          "sell_lo": 18.43,
+          "sell_hi": 19.14,
+          "items": [
+            {
+              "key": "stop",
+              "label": "🔴 参考硬损(-4.5%)",
+              "price": 17.08,
+              "copy": "17.08",
+              "tone": "bad"
+            },
+            {
+              "key": "dip_lo",
+              "label": "🟢 温和绿吸(-0.8%)",
+              "price": 17.75,
+              "copy": "17.75",
+              "tone": "good"
+            },
+            {
+              "key": "dip_hi",
+              "label": "🟢 标准浅绿(-0.5%)",
+              "price": 17.8,
+              "copy": "17.80",
+              "tone": "good"
+            },
+            {
+              "key": "split",
+              "label": "🎯 参考卖半(+3%)",
+              "price": 18.43,
+              "copy": "18.43",
+              "tone": "hi"
+            }
+          ]
+        },
+        "plain_diag": {
+          "status_line": "已秒加入自选！实时现价 17.89（-5.14%）。分时图与 10日连续曲线已可直接查看。",
+          "money_line": "🔴 启动日老王净流出-1481万（占成交-6.9%），主力并未真金进场。临盘：⚪ 待间隔5分钟复验。",
+          "action_line": "直接放弃，绝不买进！否决原因：启动日老王净流出-1481万（占成交-6.9%），主力并未真金进场。"
+        }
+      },
+      "sys2_card": {
+        "strategy_id": "sys2_v193",
+        "tier_icon": "🩺",
+        "tier_cn": "自选体检(待算图)",
+        "priority": 9,
+        "matched": false,
+        "score": 0,
+        "status": "NO_MATCH",
+        "tone": "wait",
+        "allow_buy": false,
+        "show_position": false,
+        "suggested_pos_pct": 0,
+        "headline": "⚡ 已加入自选 · 点「☁️ 云端算图」出首板/起爆体检",
+        "ruler": {
+          "mode": "t0_plan",
+          "title": "📋 自选即时参考尺（现价 17.89）",
+          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
+          "cur_px": 17.89,
+          "stop_line": 17.08,
+          "buy_lo": 17.75,
+          "buy_hi": 17.8,
+          "sell_lo": 18.43,
+          "sell_hi": 19.14,
+          "items": [
+            {
+              "key": "stop",
+              "label": "🔴 参考硬损(-4.5%)",
+              "price": 17.08,
+              "copy": "17.08",
+              "tone": "bad"
+            },
+            {
+              "key": "dip_lo",
+              "label": "🟢 温和绿吸(-0.8%)",
+              "price": 17.75,
+              "copy": "17.75",
+              "tone": "good"
+            },
+            {
+              "key": "dip_hi",
+              "label": "🟢 标准浅绿(-0.5%)",
+              "price": 17.8,
+              "copy": "17.80",
+              "tone": "good"
+            },
+            {
+              "key": "split",
+              "label": "🎯 参考卖半(+3%)",
+              "price": 18.43,
+              "copy": "18.43",
+              "tone": "hi"
+            }
+          ]
+        },
+        "plain_diag": {
+          "status_line": "已秒加入自选！实时现价 17.89。",
+          "money_line": "尚未查老王明暗盘。",
+          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
+        }
+      },
+      "lw_mingpan": "-230.68",
+      "lw_anpan": "-1250.77",
+      "lw_ts": "2026-12-05 16:43:13",
+      "lw_total": -1481.45
+    },
+    {
       "code": "603619",
       "name": "中曼石油",
       "group": "手动自选",
