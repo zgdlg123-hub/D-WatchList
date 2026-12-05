@@ -163,26 +163,29 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 缓存量化依赖包（告别每次重复下载）
+      - name: 极速缓存预装虚拟环境 .venv（命中即跳过 pip 安装，每次立省20~25秒！）
+        id: cache-venv
         uses: actions/cache@v4
         with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-v195-requests-pandas-numpy
+          path: .venv
+          key: ${{ runner.os }}-py311-venv-v200-requests-pandas-numpy
 
-      - name: 极速安装基础量化依赖
+      - name: 首次构建 .venv 基础量化依赖（缓存命中时 0 秒直接跳过）
+        if: steps.cache-venv.outputs.cache-hit != 'true'
         run: |
-          pip install --disable-pip-version-check requests pandas numpy
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check --no-cache-dir requests pandas numpy
 
       - name: 按需安装极速识图依赖（仅识图模式）
         if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
         run: |
-          pip install --disable-pip-version-check pillow rapidocr-onnxruntime
+          .venv/bin/pip install --disable-pip-version-check --no-cache-dir pillow rapidocr-onnxruntime
 
       - name: 执行手机截图极速识图入池
         if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
         run: |
           if [ -f "ocr_ingest.py" ]; then
-            python ocr_ingest.py
+            .venv/bin/python ocr_ingest.py
           else
             echo "未找到 ocr_ingest.py，跳过识图步骤"
           fi
@@ -203,12 +206,12 @@ jobs:
           USE_PREP: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_prep }}
           CLEAR_OLD_AUTO: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.clear_old_auto }}
         run: |
-          python watch_dashboard.py
+          .venv/bin/python watch_dashboard.py
 
       - name: 更新多轨道独立前向分账与老王校准台
         if: ${{ env.EFF_DO_FORWARD == 'true' }}
         run: |
-          python forward_tracker.py
+          .venv/bin/python forward_tracker.py
 
       - name: 安全同步账本与网页至 GitHub（含防冲突自动重试）
         run: |
