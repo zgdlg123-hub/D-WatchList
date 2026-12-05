@@ -1,10 +1,10 @@
 {
-  "version": "V19.6_AUTOFRESH_DUAL",
-  "update_time": "12-05 15:32",
+  "version": "V19.9_CN_ULTRAFAST",
+  "update_time": "12-05 15:46",
   "recent_consec_losses": 0,
   "trade_date": "2026-12-04",
   "tech_date": "2026-12-04",
-  "tech_ts": "2026-12-05 15:32:44",
+  "tech_ts": "2026-12-05 15:46:58",
   "scan_ts": "2026-12-05 13:57:13",
   "lw_date": "2026-12-04",
   "lw_last_ts": "2026-12-05 15:31:20",
@@ -193,7 +193,7 @@
     "is_freeze": true,
     "is_diverge": false,
     "label": "冰点",
-    "ts": "2026-12-05 15:32:51",
+    "ts": "2026-12-05 15:47:02",
     "ma3_up_ratio": 44.8,
     "ma3_ok": false
   },
@@ -228,7 +228,7 @@
     "2026-12-03",
     "2026-12-04"
   ],
-  "data_src": "东财全真+精准宽基",
+  "data_src": "腾讯全真+精准宽基",
   "hy_cover": "8/8",
   "lw_status": "老王 8/8",
   "sys1_count": 1,
