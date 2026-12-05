@@ -1,10 +1,10 @@
 {
   "version": "V19.5_PLUGIN_FAST",
-  "update_time": "12-05 13:23",
+  "update_time": "12-05 13:29",
   "recent_consec_losses": 0,
   "trade_date": "2026-12-04",
   "tech_date": "2026-12-04",
-  "tech_ts": "2026-12-05 13:23:15",
+  "tech_ts": "2026-12-05 13:29:03",
   "scan_ts": "2026-12-05 09:58:20",
   "lw_date": "2026-12-04",
   "lw_last_ts": "2026-12-05 11:20:43",
@@ -193,7 +193,7 @@
     "is_freeze": true,
     "is_diverge": false,
     "label": "冰点",
-    "ts": "2026-12-05 13:23:23",
+    "ts": "2026-12-05 13:29:13",
     "ma3_up_ratio": 44.8,
     "ma3_ok": false
   },
@@ -228,7 +228,7 @@
     "2026-12-03",
     "2026-12-04"
   ],
-  "data_src": "共享K线(双系统零重复拉取)",
+  "data_src": "腾讯全真+精准宽基",
   "hy_cover": "12/12",
   "lw_status": "老王 9/12",
   "sys1_count": 1,
