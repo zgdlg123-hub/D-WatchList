@@ -325,6 +325,7 @@
       <button class="pill-btn memo" onclick="openDailyMemoModal()">📋 今日操作清单</button>
       <a class="pill-btn" href="./forward.html">📊 前向分账</a>
       <button class="pill-btn shot" id="btnHomeShot" onclick="captureHomeScreenshot()">📸 整页截图</button>
+      <button class="pill-btn memo" id="btnAlarmTest" onclick="openAlarmHealthModal()">🔔 闹钟体检</button>
       <button class="pill-btn del" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
       <button class="pill-btn" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
       <button class="pill-btn" onclick="toggleMoreTools()">🛠️ 更多 ▾</button>
@@ -540,6 +541,23 @@
     </div>
   </div>
 
+  <div class="modal-bg" id="alarmModal" onclick="if(event.target===this) closeModal('alarmModal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-hd">
+        <h3>🔔 手机实时闹钟体检与一键测铃</h3>
+        <button class="modal-x" onclick="closeModal('alarmModal')">✕</button>
+      </div>
+      <div id="alarmHealthBody" style="font-size:12.4px;line-height:1.65;color:#1e293b;margin-bottom:10px;">⏳ 正在读取手机闹钟状态...</div>
+      <div class="modal-acts" style="justify-content:space-between;">
+        <button class="btn btn-amber" id="btnBatteryOpt" onclick="openAppBatterySettings()">🔋 去开防杀后台</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-green" onclick="runAppTestNotification()">🔔 立即测铃(含3秒锁屏)</button>
+          <button class="btn btn-gray" onclick="closeModal('alarmModal')">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-bg" id="patModal">
     <div class="modal">
       <div class="modal-hd">
@@ -736,6 +754,63 @@ function updateBindBtn() {
   const b = document.getElementById("btnBind");
   if (b) b.textContent = getPat() ? "🔑 遥控已绑定" : "⚙️ 绑定遥控器";
 }
+function openAlarmHealthModal() {
+  const body = document.getElementById("alarmHealthBody");
+  const batBtn = document.getElementById("btnBatteryOpt");
+  if (!body) return;
+  if (window.AndroidBridge && typeof window.AndroidBridge.getAlarmHealthJson === "function") {
+    try {
+      const st = JSON.parse(window.AndroidBridge.getAlarmHealthJson() || "{}");
+      if (batBtn) batBtn.style.display = "inline-block";
+      body.innerHTML = `
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:8px;">
+          <div><b>1. 通知权限：</b>${st.notif_ok ? '<span style="color:#15803d;font-weight:800;">🟢 已开启（支持横幅/响铃/震动）</span>' : '<span style="color:#dc2626;font-weight:800;">🔴 未开启（请点下方开启）</span>'}</div>
+          <div><b>2. 后台防杀白名单：</b>${st.battery_ok ? '<span style="color:#15803d;font-weight:800;">🟢 已设为电池无限制（熄屏稳跑）</span>' : '<span style="color:#d97706;font-weight:800;">⚠️ 尚未加入白名单（点左下角一键开启）</span>'}</div>
+          <div><b>3. 每日自动唤醒：</b><b>${esc(st.next_wake || "下个交易日 09:25")}</b> 自动启动，15:05 自动休眠省电</div>
+          <div><b>4. 当前闹钟状态：</b>${st.service_running ? '<span style="color:#15803d;font-weight:800;">🟢 盘中15秒实时守护运行中</span>' : (st.is_trading_now ? '🟡 盘中待命中' : '😴 非交易时段休眠中（零耗电）')}</div>
+          <div><b>5. 当前监控范围：</b>持仓 <b>${st.hold_cnt || 0}</b> 只 ＋ 待买/蓄势 <b>${st.buy_cnt || 0}</b> 只 ＋ 7×24黑天鹅新闻雷达</div>
+        </div>
+        <div style="font-size:11.6px;color:#475569;">
+          已全面覆盖：<b>硬止损(-4.5%/-5.2%/-6.5%)、次日-2%压均价速砍、+3%卖半、回踩保本、破10日均线、满2/5/20天到期、四核浅绿低吸、锁筹首板水下低吸/砸穿作废、底部起爆尾盘确认、蓄势点火及黑天鹅新闻</b>。
+        </div>
+      `;
+    } catch (e) {
+      body.innerHTML = `读取闹钟状态异常：${esc(e.message)}`;
+    }
+  } else {
+    if (batBtn) batBtn.style.display = "none";
+    body.innerHTML = `
+      <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px;color:#92400e;">
+        <b>ℹ️ 当前在普通浏览器中打开（或 APP 版本低于 v1.1.0）</b><br>
+        原生 15 秒实时买卖点/破位闹钟与每日 09:25 自动唤醒需在最新版 <b>「双核驾驶舱 v1.1.0」安卓 APP</b> 内运行。<br>
+        升级安装 v1.1.0 后点此按钮即可查看权限体检并当场测铃！
+      </div>
+    `;
+  }
+  openModal("alarmModal");
+}
+
+function runAppTestNotification() {
+  if (window.AndroidBridge && typeof window.AndroidBridge.testAlarmNotification === "function") {
+    const res = window.AndroidBridge.testAlarmNotification();
+    if (res === "OK") {
+      showToast("🔔 第1条测试通知已发出！请立刻熄屏锁屏，3秒后将收到第2条模拟实盘买卖点强提醒！", "done", 5500);
+    } else if (window.AndroidBridge.openNotificationSettings) {
+      window.AndroidBridge.openNotificationSettings();
+    }
+  } else {
+    showToast("ℹ️ 请在「双核驾驶舱 v1.1.0」安卓 APP 内点击测铃", "warn", 3500);
+  }
+}
+
+function openAppBatterySettings() {
+  if (window.AndroidBridge && typeof window.AndroidBridge.openBatteryOptimizationSettings === "function") {
+    window.AndroidBridge.openBatteryOptimizationSettings();
+  } else {
+    showToast("ℹ️ 请在「双核驾驶舱 v1.1.0」安卓 APP 内使用此按钮", "warn", 3000);
+  }
+}
+
 function openPatModal() {
   document.getElementById("patInput").value = getPat();
   openModal("patModal");
