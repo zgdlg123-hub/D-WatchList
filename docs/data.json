@@ -1,10 +1,10 @@
 {
   "version": "V19.6_AUTOFRESH_DUAL",
-  "update_time": "12-05 14:49",
+  "update_time": "12-05 15:02",
   "recent_consec_losses": 0,
   "trade_date": "2026-12-04",
   "tech_date": "2026-12-04",
-  "tech_ts": "2026-12-05 14:49:45",
+  "tech_ts": "2026-12-05 15:02:57",
   "scan_ts": "2026-12-05 13:57:13",
   "lw_date": "2026-12-04",
   "lw_last_ts": "2026-12-05 13:57:53",
@@ -193,7 +193,7 @@
     "is_freeze": true,
     "is_diverge": false,
     "label": "冰点",
-    "ts": "2026-12-05 14:49:51",
+    "ts": "2026-12-05 15:03:02",
     "ma3_up_ratio": 44.8,
     "ma3_ok": false
   },
