@@ -37,7 +37,7 @@ TEMPLATE_FILE = "dashboard_template.html"
 
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
 EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual").strip()
-RUN_MODE = os.environ.get("RUN_MODE", "watch_only").strip()
+RUN_MODE = os.environ.get("RUN_MODE", "watch_only").strip() or "watch_only"
 SINGLE_CODE_RAW = os.environ.get("SINGLE_CODE", "").strip()
 FORCE_FULL_RECALC = v98.env_flag("FORCE_FULL_RECALC", False)
 CLEAR_OLD_AUTO = v98.env_flag("CLEAR_OLD_AUTO", False)
@@ -487,13 +487,15 @@ def load_prev_rows_and_charts():
     return prev_rows_map, prev_charts_map
 
 
-def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, has_fast_targets: bool) -> bool:
+def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, has_fast_targets: bool, is_scheduled: bool = False) -> bool:
     """盘后同日或盘中15分钟内直接复用广度缓存，避免每次 watch_only 傻扫 3000 只主板股"""
     if not isinstance(mb, dict) or int(mb.get("total") or 0) < 300:
         return False
     ts_str = str(mb.get("ts") or "").strip()
     if has_fast_targets:
         return True
+    if is_scheduled:
+        return False
     if not is_live_intraday:
         return bool(ts_str.startswith(trade_date)) if ts_str else True
     if not ts_str:
@@ -1137,7 +1139,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已静默生成 V19.5 插件式极速双引擎看板 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+    print(f"✅ 已静默生成 V19.6 后台全天候自动保鲜双引擎看板 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
 
 
 def main():
@@ -1244,8 +1246,9 @@ def main():
     precomputed = {}
     precomputed_df = {}
     precomputed_s2 = {}
-    do_screen = (RUN_MODE == "screen_and_watch") or (EVENT_NAME == "schedule")
-    stock_to_hy = v98.fetch_em_industry_maps() if (do_screen or (not diag_req_codes and not ocr_info)) else {}
+    do_screen = (RUN_MODE == "screen_and_watch")
+    # 非选股模式下跳过全市场5000股行业大表拉取（池内缺失行业由下方精准批量补齐），盘中保鲜省时提速
+    stock_to_hy = v98.fetch_em_industry_maps() if do_screen else {}
     recent_trade_dates = sorted(idx_map.keys())[-15:]
 
     if do_screen:
@@ -1270,7 +1273,7 @@ def main():
                 precomputed_s2[c] = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in hits_s2]
             pool = merge_dual_screener_into_pool(pool, s1_picked, s2_picked_pairs, trade_date, idx_map, clear_old_auto=CLEAR_OLD_AUTO)
     elif (not diag_req_codes) and (not ocr_info):
-        if is_breadth_cache_fresh(market_breadth, trade_date, now_bj, is_live_intraday, bool(fast_target_set)):
+        if is_breadth_cache_fresh(market_breadth, trade_date, now_bj, is_live_intraday, bool(fast_target_set), is_scheduled=(EVENT_NAME == "schedule")):
             print(f"⚡ 复用缓存市场广度：{market_breadth.get('label')}(涨{market_breadth.get('up_ratio')}%)，跳过3000股全盘扫描！", flush=True)
         else:
             try:
@@ -1324,7 +1327,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V19.5_PLUGIN_FAST", "update_time": now_str, "trade_date": trade_date,
+            "version": "V19.6_AUTOFRESH_DUAL", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1834,7 +1837,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V19.5_PLUGIN_FAST",
+        "version": "V19.6_AUTOFRESH_DUAL",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
