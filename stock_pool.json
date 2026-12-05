@@ -15,7 +15,8 @@
     "signal_score": 63,
     "signal_stop": 25.1,
     "signal_word": "6灯强突",
-    "signal_reason": "主图+资金"
+    "signal_reason": "主图+资金",
+    "real_industry": "中药Ⅱ"
   },
   {
     "code": "603919",
@@ -30,18 +31,49 @@
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
-        "cond_name": "条件1·锁筹真龙首板(极纯筹码)",
-        "score": 85.5,
-        "gate_ok": true,
+        "cond_name": "条件1·锁筹真龙首板(超短核心)",
+        "code": "603919",
+        "name": "金徽酒",
         "date": "2026-12-04",
         "close": 17.2,
         "pct": 9.97,
-        "buy_range": "16.6~17.46 踩 16.94 绿吸",
-        "stop_px": 16.18,
-        "tp_hint": "+3%(17.45)卖半 · 保本冲+7%或T+5清",
+        "amt_wan": 36825.0,
+        "float_mv": 87.2,
+        "priority_tier": 1,
+        "score": 85.52,
+        "slot_weight": 0.25,
+        "max_slots": 2,
+        "gate_ok": false,
+        "report_mine_blocked": false,
+        "mv_tier": "中盘优先段(50~150亿)",
+        "turnover_pct": 4.28,
+        "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 95.9,
         "ov_ratio": 2.0,
-        "udv10": 1.77
+        "udv10": 1.77,
+        "ma10": 15.31,
+        "buy_window": [
+          "09:30",
+          "10:00"
+        ],
+        "dip_zone_px": [
+          16.65,
+          16.94
+        ],
+        "hard_break_px": 16.6,
+        "exit_mode": "T2_FAST",
+        "stop_soft_px": 16.18,
+        "stop_hard_px": 16.06,
+        "hist_dark_audit": {
+          "zone": "NA",
+          "pass_audit": true,
+          "score_bonus": 0.0,
+          "dr_t0": null,
+          "dr_3d_w": null,
+          "inflection": false,
+          "reason": "L2_HIST_NA(历史暗盘未返回，保留原日K分并排后)"
+        },
+        "final_score": 85.52
       }
     ],
     "sys2_cond_ids": [
@@ -49,7 +81,8 @@
     ],
     "sys2_signal_date": "2026-12-04",
     "sys2_signal_close": 17.2,
-    "sys2_score": 85.5
+    "sys2_score": 85.5,
+    "real_industry": "白酒Ⅱ"
   },
   {
     "code": "600872",
