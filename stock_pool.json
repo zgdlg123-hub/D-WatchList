@@ -1,21 +1,5 @@
 [
   {
-    "code": "002042",
-    "name": "华孚时尚",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04",
-    "real_industry": "纺织制造"
-  },
-  {
-    "code": "000066",
-    "name": "中国长城",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04",
-    "real_industry": "计算机设备"
-  },
-  {
     "code": "000999",
     "name": "华润三九",
     "group": "四核·火箭放量强突",
@@ -99,38 +83,5 @@
     "sys2_signal_close": 17.2,
     "sys2_score": 93.52,
     "real_industry": "白酒Ⅱ"
-  },
-  {
-    "code": "600872",
-    "name": "中炬高新",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破20.47点火",
-    "def_price": 18.31,
-    "res_price": 20.08
-  },
-  {
-    "code": "600132",
-    "name": "重庆啤酒",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破41.36点火",
-    "def_price": 37.07,
-    "res_price": 43.31
-  },
-  {
-    "code": "000417",
-    "name": "合百集团",
-    "group": "V15.7低位龙头",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 1,
-    "v98_tag": "🐉龙头[逆势龙]｜3图·6灯",
-    "def_price": 5.82,
-    "res_price": 6.48
   }
 ]
