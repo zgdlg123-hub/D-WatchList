@@ -1178,6 +1178,8 @@ def main():
             env_txt = "冰点" if market_breadth.get("is_freeze") else ("分化" if market_breadth.get("is_diverge") else "暖盘")
 
     g3_gate = v98.check_g3_macro_gate(idx_info=idx_info, market_breadth=market_breadth, now_bj=now_bj)
+    if isinstance(g3_gate, dict) and isinstance(g3_gate.get("lock_reasons"), list):
+        g3_gate["lock_reasons"] = [str(x).replace("MA3 ", "3日均").replace("MA3", "3日均") for x in g3_gate["lock_reasons"]]
     sh_macro = calc_sh_macro_lines(idx_map, idx_info["close"], market_breadth=market_breadth, now_bj=now_bj)
 
     last_ocr_codes = []
@@ -1319,6 +1321,7 @@ def main():
     rows = []
     charts_map = {}
     lw_kept = peer_ok_cnt = 0
+    lw_last_ts = ""
     sys1_cnt = sys2_cnt = both_cnt = 0
     pool_dirty = False
     data_src_label = idx_info["src"]
@@ -1379,6 +1382,8 @@ def main():
         lw_mp, lw_ap, lw_ts = prev_lw.get(code, (None, None, ""))
         if lw_mp is not None or lw_ap is not None:
             lw_kept += 1
+            if lw_ts and str(lw_ts) > lw_last_ts:
+                lw_last_ts = str(lw_ts)
         mp_w, ap_w = lw_eng.parse_wan(lw_mp), lw_eng.parse_wan(lw_ap)
         cur_px_now = float((rt or {}).get("close") or (res or {}).get("close") or 0.0)
         raw_amt_wan = float((res or {}).get("raw_amt_wan") or (res or {}).get("amt_wan") or ((rt or {}).get("amount", 0.0) / 10000.0) or 0.0)
@@ -1428,6 +1433,14 @@ def main():
         is_lone_wolf = bool(is_valid_industry_py(real_ind) and any(_match_sector_name(real_ind, s.get("n", "")) for s in bot_sec_list) and ind_sys1_cnt.get(real_ind, 0) <= 1)
         sec_info = {"is_lone_wolf": is_lone_wolf, "peer_sig_cnt": ind_sys1_cnt.get(real_ind, 0)}
 
+        # 先计算连续健康体检分并写入 res["focus_score"]，彻底杜绝自选股底座分=0/验老王仅35分 Bug！
+        health_sc = calc_continuous_health_score_py(res)
+        focus_sc = int(res.get("focus_score") or 0) if pt == "COIL_PREP" else (
+            min(int(res.get("focus_score") or 0) or health_sc, 25) if res.get("has_fatal_risk")
+            else max(int(res.get("focus_score") or 0), health_sc)
+        )
+        res["focus_score"] = focus_sc
+
         # 1) 插件一：🏆 四核波段独立自描述卡片（严格四级串行一票否决）
         sys1_card = v98.evaluate_sys1_plugin_card(
             res=res, g3_gate=g3_gate, lw_eval=lw_3layer,
@@ -1438,6 +1451,13 @@ def main():
             is_holding=is_holding and (hold_info["strategy_id"] != "sys2_v193"),
             hold_info=hold_info,
         )
+        # 自选体检股（非四核且无硬伤/无老王出逃）：语气改为温和“自选体检·暂未命中四核”，不误标刺眼红牌
+        if (not is_holding) and pt == "DIAG" and sys1_card.get("status") == "REJECT":
+            if (not res.get("is_loss")) and (not res.get("has_fatal_risk")) and (not res.get("bad_red_tags")) and lw_3layer.get("tier") != "red":
+                sys1_card["status"] = "WATCH_DIAG"
+                sys1_card["tone"] = "wait"
+                sys1_card["headline"] = "🔎 自选体检 · 暂未命中四核（可切首板视角看）"
+                sys1_card["plain_diag"]["action_line"] = "当前走势暂未触发四核波段开仓信号（不占主战仓位），可点顶部「🔷 用首板与起爆看」做另一套独立5图体检。"
 
         # 2) 插件二：🔷 首板与起爆 V19.3 独立自描述卡片（一字不改核心参数，独立 5 图与标尺）
         recent_dark_3d = lw_eng.get_recent_daily_for_sys2(lw_hist, code, max_days=3)
@@ -1489,13 +1509,12 @@ def main():
         if not systems:
             systems = ["MANUAL" if is_manual else "WATCH"]
 
-        health_sc = calc_continuous_health_score_py(res)
-        focus_sc = int(res.get("focus_score") or 0) if pt == "COIL_PREP" else (min(int(res.get("focus_score") or 0) or health_sc, 25) if res.get("has_fatal_risk") else max(int(res.get("focus_score") or 0), health_sc))
         hub_delta, is_hot_nuke = calc_hub_delta_py(
             code, real_ind if is_valid_industry_py(real_ind) else "", prev_lw_hub,
             gain60=res.get("gain60"), pos_250=res.get("pos_250"), pct=res.get("pct"),
         )
-        rank_sc = 0 if pt == "COIL_PREP" else int(min(max(int(sys1_card.get("rank_score") or 0) + hub_delta, 0), 100))
+        rank_sc = int(min(max(int(sys1_card.get("rank_score") or focus_sc) + hub_delta, 0), 100))
+        sys1_card["rank_score"] = rank_sc
 
         # 兼容顶层 signal/signal_tip（始终以严格四级漏斗后的卡片结论为准，绝不出现天正电气式误导）
         primary_card = sys2_card if (sys2_active and (not sys1_active) and (not is_holding)) else sys1_card
@@ -1649,6 +1668,7 @@ def main():
         "tech_ts": now_full_ts,
         "scan_ts": scan_ts,
         "lw_date": trade_date,
+        "lw_last_ts": lw_last_ts,
         "lw_hub": prev_lw_hub,
         "time_phase": time_phase,
         "vol_ratio": round(float(vol_ratio), 4),
