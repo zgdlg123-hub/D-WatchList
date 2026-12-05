@@ -37,7 +37,7 @@
         "date": "2026-12-04",
         "close": 17.2,
         "pct": 9.97,
-        "amt_wan": 36825.0,
+        "amt_wan": 36825,
         "float_mv": 87.2,
         "priority_tier": 1,
         "score": 85.52,
@@ -49,7 +49,7 @@
         "turnover_pct": 4.28,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 95.9,
-        "ov_ratio": 2.0,
+        "ov_ratio": 2,
         "udv10": 1.77,
         "ma10": 15.31,
         "buy_window": [
@@ -67,7 +67,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8.0,
+          "score_bonus": 8,
           "dr_t0": 22.25,
           "dr_3d_w": 22.25,
           "inflection": false,
@@ -118,28 +118,6 @@
     "res_price": 43.31
   },
   {
-    "code": "002958",
-    "name": "青农商行",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破3.10点火",
-    "def_price": 2.89,
-    "res_price": 3.09
-  },
-  {
-    "code": "000039",
-    "name": "中集集团",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破9.72点火",
-    "def_price": 8.58,
-    "res_price": 9.84
-  },
-  {
     "code": "000417",
     "name": "合百集团",
     "group": "V15.7低位龙头",
@@ -149,69 +127,6 @@
     "v98_tag": "🐉龙头[逆势龙]｜3图·6灯",
     "def_price": 5.82,
     "res_price": 6.48
-  },
-  {
-    "code": "002967",
-    "name": "广电计量",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-03"
-  },
-  {
-    "code": "300619",
-    "name": "金银河",
-    "group": "截图导入",
-    "source": "manual",
-    "added_date": "2026-12-04",
-    "real_industry": "电池"
-  },
-  {
-    "code": "000059",
-    "name": "华锦股份",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "002455",
-    "name": "百川股份",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "600230",
-    "name": "沧州大化",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "300785",
-    "name": "值得买",
-    "group": "截图导入",
-    "source": "manual",
-    "added_date": "2026-12-04",
-    "real_industry": "数字媒体"
-  },
-  {
-    "code": "600301",
-    "name": "华锡有色",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-04",
-    "hit_times": 2,
-    "v98_tag": "🔭 蓄势预备｜破46.37点火",
-    "def_price": 42.48,
-    "res_price": 46.54,
-    "real_industry": "小金属"
-  },
-  {
-    "code": "002345",
-    "name": "潮宏基",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-03"
   },
   {
     "code": "605066",
@@ -236,18 +151,6 @@
     "signal_lw_ts": "2026-12-04 09:35:06"
   },
   {
-    "code": "601678",
-    "name": "滨化股份",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🚀二梯队龙头[逆势龙]｜3图·5灯",
-    "def_price": 4.41,
-    "res_price": 4.86,
-    "real_industry": "化学原料"
-  },
-  {
     "code": "601058",
     "name": "赛轮轮胎",
     "group": "V15.7蓄势预备",
@@ -257,27 +160,5 @@
     "v98_tag": "🔭 蓄势预备｜破12.91点火",
     "def_price": 11.62,
     "res_price": 12.77
-  },
-  {
-    "code": "603871",
-    "name": "嘉友国际",
-    "group": "一键智选",
-    "source": "smart",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破12.44点火",
-    "def_price": 11.21,
-    "res_price": 12.68
-  },
-  {
-    "code": "600710",
-    "name": "苏美达",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破11.87点火",
-    "def_price": 10.77,
-    "res_price": 11.99
   }
 ]
