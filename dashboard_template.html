@@ -17,103 +17,262 @@
       "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
     ], 0);
   </script>
-  <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
-    body { margin: 0; background: #eef2f7; color: #0f172a; padding: 8px; }
-    .wrap { max-width: 1480px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 2px 14px rgba(15,23,42,0.07); }
-    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
-    h1 { font-size: 17px; margin: 0; font-weight: 900; color: #0f172a; letter-spacing: -0.2px; }
-    .meta { font-size: 11.5px; color: #64748b; line-height: 1.45; }
-    .live-pill { cursor: pointer; padding: 4px 10px; background: #ecfdf5; color: #059669; border: 1px solid #86efac; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-    .live-pill.off { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+    <style>
+    :root {
+      --bg-canvas: #eef2f6;
+      --bg-card: #ffffff;
+      --bg-dark: #0b1120;
+      --bg-dark-2: #111827;
+      --line: #e2e8f0;
+      --line-dark: #1e293b;
+      --txt-1: #0f172a;
+      --txt-2: #475569;
+      --txt-3: #64748b;
+      --red: #dc2626;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg-canvas); color: var(--txt-1); padding: 8px 8px 86px 8px; }
+    .wrap { max-width: 1360px; margin: 0 auto; }
 
-    .toast-bar { display: none; position: sticky; top: 0; z-index: 260; margin: -8px -8px 8px -8px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: #fff; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 14px rgba(15,23,42,0.2); }
+    /* ===== 全局最顶层悬浮提示条（永不被详情页/弹窗遮挡） ===== */
+    .toast-bar {
+      display: none; position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 20px); max-width: 680px; z-index: 9999;
+      padding: 10px 13px; border-radius: 13px; font-size: 12.6px; font-weight: 700; color: #fff;
+      align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 12px 32px rgba(2,6,23,0.38); border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(10px);
+    }
     .toast-bar.show { display: flex; }
-    .toast-bar.busy { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
-    .toast-bar.done { background: linear-gradient(90deg, #15803d, #059669); }
-    .toast-bar.warn { background: linear-gradient(90deg, #b45309, #d97706); }
-    .toast-bar.err { background: linear-gradient(90deg, #b91c1c, #dc2626); }
-    .toast-x { border: 1px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.16); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .toast-bar.busy { background: rgba(29,78,216,0.96); }
+    .toast-bar.done { background: rgba(5,150,105,0.96); }
+    .toast-bar.warn { background: rgba(180,83,9,0.96); }
+    .toast-bar.err { background: rgba(185,28,28,0.96); }
+    .toast-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .toast-retry { border: 1px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.22); color: #fff; border-radius: 7px; padding: 3px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer; display: none; }
+    .toast-retry.show { display: inline-block; }
+    .toast-x { border: 1px solid rgba(255,255,255,0.38); background: rgba(255,255,255,0.14); color: #fff; border-radius: 7px; padding: 3px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
 
-    .core-4bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 7px; }
-    @media (max-width: 520px) { .core-4bar { grid-template-columns: repeat(2, 1fr); } }
-    .core-btn { border: none; border-radius: 10px; padding: 8px 6px; font-size: 13px; font-weight: 800; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 2px 6px rgba(15,23,42,0.12); line-height: 1.2; }
-    .btn-ts { font-size: 10px; font-weight: 600; opacity: 0.92; background: rgba(0,0,0,0.20); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
-    .lw-ts-pill { display: inline-block; font-size: 9.8px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-top: 2px; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
-    .lw-ts-pill.stale { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-    .lw-ts-pill.miss { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
-    .core-btn:active { transform: scale(0.98); }
-    .core-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .core-btn.b-screen { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
-    .core-btn.b-lw { background: linear-gradient(135deg, #0d9488, #0f766e); }
-    .core-btn.b-diag { background: linear-gradient(135deg, #2563eb, #4f46e5); }
-    .core-btn.b-ref { background: linear-gradient(135deg, #059669, #10b981); }
+    /* 云端实时进度胶囊（挂在顶部状态区，实时报排队/计算秒数/成功/失败） */
+    .cloud-prog-pill {
+      display: none; position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      z-index: 9990; background: rgba(15,23,42,0.94); color: #f8fafc;
+      border: 1.5px solid #38bdf8; border-radius: 999px; padding: 6px 14px;
+      font-size: 11.8px; font-weight: 800; align-items: center; gap: 8px;
+      box-shadow: 0 8px 24px rgba(2,6,23,0.34); max-width: calc(100% - 24px);
+    }
+    .cloud-prog-pill.show { display: flex; }
+    .cloud-prog-pill.ok { border-color: #22c55e; color: #86efac; }
+    .cloud-prog-pill.fail { border-color: #ef4444; color: #fca5a5; }
 
-    .sec-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
-    .pill-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
-    .pill-btn.cap { background: #fefce8; border-color: #eab308; color: #854d0e; }
-    .pill-btn.mode { background: #ecfdf5; border-color: #22c55e; color: #166534; }
-    .pill-btn.memo { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
-    .pill-btn.del { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    /* ===== 第1层：极简单行顶栏 ===== */
+    .top-header {
+      background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .th-left { min-width: 0; flex: 1; }
+    .th-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .th-title { font-size: 16.5px; font-weight: 900; color: var(--txt-1); letter-spacing: -0.3px; margin: 0; }
+    .stale-badge { display: none; font-size: 10.2px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; cursor: pointer; }
+    .stale-badge.show { display: inline-flex; align-items: center; gap: 3px; }
+    .th-meta { font-size: 11.3px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .th-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-chip {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; position: relative; white-space: nowrap;
+    }
+    .top-chip.live-on { background: #ecfdf5; border-color: #86efac; color: #059669; }
+    .top-chip.live-off { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
+    .top-chip.news-hot { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .top-chip.more-btn { background: #0f172a; border-color: #0f172a; color: #f8fafc; }
+    .news-dot {
+      display: none; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+      background: #dc2626; color: #fff; font-size: 10px; font-weight: 900;
+      align-items: center; justify-content: center; line-height: 1;
+    }
+    .news-dot.show { display: inline-flex; }
 
-    .room-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; background: #0f172a; padding: 5px; border-radius: 12px; }
-    .room-tab { border: none; background: transparent; color: #94a3b8; border-radius: 9px; padding: 9px 6px; font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; transition: all .15s; line-height: 1.25; }
-    .room-tab .rcnt { display: inline-block; margin-left: 3px; padding: 1px 6px; border-radius: 999px; font-size: 10.8px; background: rgba(148,163,184,0.2); color: #e2e8f0; }
-    .room-tab.active.r-hold { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.4); }
-    .room-tab.active.r-s1 { background: linear-gradient(135deg, #d97706, #eab308); color: #0f172a; box-shadow: 0 2px 8px rgba(234,179,8,0.4); }
-    .room-tab.active.r-s1 .rcnt { background: rgba(15,23,42,0.18); color: #0f172a; }
-    .room-tab.active.r-s2 { background: linear-gradient(135deg, #0d9488, #06b6d4); color: #fff; box-shadow: 0 2px 8px rgba(6,182,212,0.4); }
+    /* 右上角「⚙️ 更多」精致2列网格抽屉 */
+    .more-drawer-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(2px); z-index: 240; }
+    .more-drawer-bg.show { display: block; }
+    .more-drawer {
+      position: fixed; top: 56px; right: 12px; width: min(330px, calc(100vw - 24px));
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 12px;
+      box-shadow: 0 18px 46px rgba(15,23,42,0.24); z-index: 245;
+    }
+    .md-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid #f1f5f9; }
+    .md-hd span { font-size: 13px; font-weight: 900; color: #0f172a; }
+    .more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mg-item {
+      border: 1px solid #e2e8f0; background: #f8fafc; color: #1e293b; border-radius: 11px;
+      padding: 10px 8px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none;
+      display: flex; align-items: center; gap: 6px; transition: background .12s;
+    }
+    .mg-item:active { background: #e2e8f0; }
+    .mg-item.hi { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .mg-item.ok { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
 
-    .room-banner { border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; font-size: 12px; font-weight: 700; line-height: 1.55; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #1e293b; }
-    .room-banner.ok { background: #f0fdf4; border-color: #22c55e; color: #166534; }
-    .room-banner.lock { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
-    .room-banner.warn { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
-    .room-banner.info { background: #eff6ff; border-color: #60a5fa; color: #1e3a8a; }
+    /* ===== 第2层：高级深炭黑三房间导航 ===== */
+    .room-nav {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: #0f172a; padding: 4px; border-radius: 13px; margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.10);
+    }
+    .room-tab {
+      border: none; background: transparent; color: #94a3b8; border-radius: 9px;
+      padding: 8px 6px; font-size: 12.8px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      transition: all .15s; white-space: nowrap;
+    }
+    .room-tab .rcnt {
+      padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: rgba(148,163,184,0.18); color: #cbd5e1;
+    }
+    .room-tab.active.r-hold { background: #ffffff; color: #0f172a; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .room-tab.active.r-hold .rcnt { background: #dbeafe; color: #1d4ed8; }
+    .room-tab.active.r-s1 { background: linear-gradient(135deg, #f59e0b, #eab308); color: #0f172a; }
+    .room-tab.active.r-s1 .rcnt { background: rgba(15,23,42,0.16); color: #0f172a; }
+    .room-tab.active.r-s2 { background: linear-gradient(135deg, #0d9488, #06b6d4); color: #fff; }
+    .room-tab.active.r-s2 .rcnt { background: rgba(255,255,255,0.22); color: #fff; }
 
-    .cap-bar-box { background: #0f172a; color: #f8fafc; border-radius: 11px; padding: 10px 12px; margin-bottom: 9px; }
-    .cap-bar-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
-    .cap-track { height: 9px; border-radius: 999px; background: #1e293b; overflow: hidden; }
-    .cap-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #38bdf8); transition: width .25s; }
-    .cap-fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    /* ===== 第3层：资产 + 模式 + 双总闸 精致合体卡 ===== */
+    .cockpit-card {
+      background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+    .cc-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; margin-bottom: 7px; }
+    .cc-left-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .cap-trigger {
+      border: 1.2px solid #eab308; background: #fefce8; color: #854d0e;
+      border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mode-trigger {
+      border: 1.2px solid #16a34a; background: #f0fdf4; color: #166534;
+      border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .mode-trigger .tri { font-size: 10px; opacity: 0.78; margin-left: 1px; }
+    .cc-stats { font-size: 11.6px; font-weight: 700; color: #334155; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .cc-track { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-bottom: 8px; }
+    .cc-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #0ea5e9); transition: width .25s; }
+    .cc-fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .cc-gates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    @media (max-width: 679px) { .cc-gates { grid-template-columns: 1fr; gap: 5px; } }
+    .gate-pill {
+      border-radius: 9px; padding: 6px 10px; font-size: 11.4px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    }
+    .gate-pill.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .gate-pill.lock { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
-    .guide-fold { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 9px; overflow: hidden; }
-    .guide-fold summary { list-style: none; padding: 8px 11px; font-size: 12px; font-weight: 800; color: #334155; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    /* ===== 第4层：重点异动置顶雷达 & 题材相关新闻提醒条 ===== */
+    .radar-strip {
+      display: none; background: linear-gradient(135deg, #fff7ed, #fef2f2);
+      border: 1.5px solid #f97316; border-radius: 12px; padding: 8px 11px; margin-bottom: 8px;
+    }
+    .radar-strip.show { display: block; }
+    .radar-hd { font-size: 11.8px; font-weight: 900; color: #9a3412; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .radar-items { display: flex; flex-wrap: wrap; gap: 6px; }
+    .radar-chip {
+      border: 1px solid #fb923c; background: #fff; color: #9a3412; border-radius: 8px;
+      padding: 5px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .radar-chip.stop { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+    .radar-chip.buy { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+
+    .news-bar {
+      display: none; border-radius: 11px; padding: 8px 11px; margin-bottom: 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1.2px solid #fca5a5; background: #fef2f2; color: #991b1b;
+      align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .news-bar.show { display: flex; }
+    .news-bar.good { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .news-bar.mix { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
+    .news-bar-x { border: none; background: rgba(0,0,0,0.08); color: inherit; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+
+    /* ===== 策略专研房 Banner & 折叠口诀 & 筛选条 ===== */
+    .room-banner { border-radius: 11px; padding: 8px 11px; margin-bottom: 7px; font-size: 11.8px; font-weight: 700; line-height: 1.5; border: 1.2px solid #cbd5e1; background: #fff; color: #1e293b; }
+    .room-banner.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .room-banner.lock { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .guide-fold { background: #fff; border: 1px solid var(--line); border-radius: 11px; margin-bottom: 7px; overflow: hidden; }
+    .guide-fold summary { list-style: none; padding: 7px 11px; font-size: 11.8px; font-weight: 800; color: #334155; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .guide-fold summary::-webkit-details-marker { display: none; }
-    .guide-body { padding: 8px 11px; border-top: 1px dashed #cbd5e1; font-size: 11.8px; line-height: 1.65; color: #334155; background: #fff; }
-    .guide-body div { margin-bottom: 4px; }
+    .guide-body { padding: 8px 11px; border-top: 1px dashed #cbd5e1; font-size: 11.6px; line-height: 1.62; color: #334155; background: #f8fafc; }
 
-    .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .stab { border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 999px; padding: 5px 11px; font-size: 11.8px; font-weight: 700; cursor: pointer; }
+    /* 筛选条 + 「一键全选不合格」紧跟「删选中」 */
+    .sub-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .stab {
+      border: 1px solid #cbd5e1; background: #fff; color: #475569;
+      border-radius: 999px; padding: 5px 11px; font-size: 11.6px; font-weight: 700; cursor: pointer;
+    }
     .stab.active { background: #0f172a; color: #facc15; border-color: #0f172a; }
+    .stab.sel-rj { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+    .batch-del-inline {
+      border: 1px solid #cbd5e1; background: #f1f5f9; color: #64748b;
+      border-radius: 999px; padding: 5px 11px; font-size: 11.6px; font-weight: 800; cursor: pointer;
+      transition: all .15s;
+    }
+    .batch-del-inline.has-sel { background: #dc2626; border-color: #dc2626; color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,0.32); }
 
-    .news-bar { display: none; border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; font-size: 12px; font-weight: 700; border: 1.5px solid #ef4444; background: #fef2f2; color: #991b1b; }
-    .news-bar.show { display: block; }
-    .news-bar.good { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+    /* ===== 分块标题与 0 持仓单行瘦身条 ===== */
+    .hub-sec-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 8px 12px; background: #0f172a; color: #f8fafc;
+      border-radius: 12px 12px 0 0; font-size: 12.6px; font-weight: 900; margin-top: 9px;
+    }
+    .hub-sec-bar.hold { background: linear-gradient(90deg, #0c4a6e, #1d4ed8); color: #fff; }
+    .hub-sec-bar.gold { background: linear-gradient(90deg, #1e293b, #312e81); color: #fde68a; }
+    .hub-sec-bar.watch { background: #334155; color: #e2e8f0; cursor: pointer; }
+    .hub-sec-bar.watch.folded { border-radius: 12px; margin-bottom: 6px; }
+    .hub-sec-sub { font-size: 10.6px; font-weight: 600; opacity: 0.86; }
+    .hold-empty-slim {
+      background: #fff; border: 1px solid var(--line); border-left: 3.5px solid #2563eb;
+      border-radius: 11px; padding: 9px 12px; margin: 6px 0 8px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12px; color: #334155;
+    }
 
-    .table-box { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; min-width: 630px; font-size: 12px; }
-    th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
-    th { background: #f1f5f9; font-weight: 800; color: #334155; white-space: nowrap; }
-    td:first-child, th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; width: 158px; min-width: 146px; max-width: 175px; background: #fff; box-shadow: 3px 0 6px rgba(15,23,42,0.05); }
-    th:first-child { background: #f1f5f9; z-index: 3; }
+    /* ===== 三星 Fold8 Ultra 展开态（宽屏 >= 680px）：机构级宽表，操作按钮横排绝不折字 ===== */
+    .hub-table-wrap, .table-box {
+      border: 1px solid var(--line); border-radius: 0 0 12px 12px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 6px; background: #fff;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.03);
+    }
+    .table-box { border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; font-size: 12px; }
+    th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 800; color: #475569; white-space: nowrap; font-size: 11.4px; }
+    td:first-child, th:first-child { text-align: left; min-width: 158px; max-width: 210px; background: #fff; }
+    th:first-child { background: #f8fafc; }
     tr.row-buy td { background: #f0fdf4; }
     tr.row-hold td { background: #eff6ff; }
     tr.row-warn td { background: #fffbeb; }
     tr.row-stop td { background: #fef2f2; }
     tr.row-wait td { background: #ffffff; }
-    .stk-cell { display: flex; align-items: flex-start; gap: 6px; }
-    .stk-chk { width: 15px; height: 15px; margin-top: 3px; accent-color: #dc2626; flex-shrink: 0; }
+    .stk-cell { display: flex; align-items: flex-start; gap: 7px; }
+    .stk-chk { width: 16px; height: 16px; margin-top: 2px; accent-color: #dc2626; flex-shrink: 0; }
     .stk-info { cursor: pointer; min-width: 0; flex: 1; }
-    .stk-r1 { display: flex; align-items: center; gap: 4px; }
-    .sc-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; padding: 1px 5px; border-radius: 5px; font-size: 10.8px; font-weight: 900; background: #0f172a; color: #facc15; flex-shrink: 0; }
+    .stk-r1 { display: flex; align-items: center; gap: 5px; }
+    .sc-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; padding: 1.5px 5px; border-radius: 6px; font-size: 11px; font-weight: 900; background: #0f172a; color: #facc15; flex-shrink: 0; }
     .sc-badge.hi { background: #15803d; color: #fef08a; }
     .sc-badge.bad { background: #e2e8f0; color: #64748b; }
+    .sc-badge.diag { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+    .sc-badge.obs { background: #1e293b; color: #93c5fd; }
     .sc-badge.pnl-up { background: #dc2626; color: #fff; }
     .sc-badge.pnl-dn { background: #16a34a; color: #fff; }
-    .stk-name { font-size: 13.2px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stk-name { font-size: 13.5px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-sub { font-size: 10.6px; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
-    .chip { display: inline-block; padding: 1.5px 5px; border-radius: 4px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .chip { display: inline-block; padding: 1.5px 5.5px; border-radius: 5px; font-size: 10px; font-weight: 800; white-space: nowrap; }
     .chip.gold { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
     .chip.dual { background: linear-gradient(135deg, #b45309, #dc2626); color: #fef08a; }
     .chip.blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
@@ -121,41 +280,106 @@
     .chip.green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .chip.red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
     .chip.gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .up { color: #dc2626; font-weight: 800; }
-    .down { color: #16a34a; font-weight: 800; }
-    .verdict-pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11.4px; font-weight: 800; margin-bottom: 3px; }
+    .up { color: var(--red); font-weight: 800; }
+    .down { color: var(--green); font-weight: 800; }
+    .verdict-pill { display: inline-block; padding: 3.5px 8px; border-radius: 7px; font-size: 11.4px; font-weight: 800; margin-bottom: 3px; line-height: 1.35; }
     .verdict-pill.buy { background: #16a34a; color: #fff; }
     .verdict-pill.wait { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
     .verdict-pill.warn { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
     .verdict-pill.stop { background: #dc2626; color: #fff; }
     .verdict-pill.hold { background: #dbeafe; color: #1e40af; border: 1px solid #60a5fa; }
-    .pos-calc-line { font-size: 10.8px; color: #166534; font-weight: 700; margin-top: 2px; }
+    .pos-calc-line { font-size: 10.8px; color: #166534; font-weight: 800; margin-top: 2px; }
     .lw-col { font-size: 11px; line-height: 1.45; text-align: left; display: inline-block; white-space: nowrap; }
-    .btn-mini { border: none; border-radius: 6px; padding: 5px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .lw-ts-pill { display: inline-block; font-size: 9.8px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-top: 2px; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+    .lw-ts-pill.stale { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .lw-ts-pill.miss { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    /* 彻底修好操作栏竖排挤字：强制固定宽度与不换行 */
+    .act-td { width: 132px; min-width: 128px; }
+    .act-grid { display: grid; grid-template-columns: repeat(2, minmax(56px, 1fr)); gap: 5px; justify-content: center; }
+    .btn-mini {
+      border: none; border-radius: 7px; padding: 5.5px 6px; font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; text-align: center; line-height: 1.1;
+    }
     .bm-chart { background: #0f172a; color: #facc15; }
+    .bm-calc { background: #4f46e5; color: #fff; }
     .bm-hold { background: #0284c7; color: #fff; }
     .bm-hold.on { background: #b45309; color: #fef08a; }
     .bm-lw { background: #ccfbf1; color: #0f766e; }
     .bm-del { background: #fee2e2; color: #b91c1c; }
-    .act-grid { display: grid; grid-template-columns: repeat(2, auto); gap: 4px; justify-content: center; }
 
+    /* ===== 三星 Fold8 Ultra 外屏闭合态（窄屏 < 680px）：苹果金融级紧凑卡片流（零左右滚动！） ===== */
+    .card-flow-wrap {
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 8px; background: #f8fafc; border: 1px solid var(--line); border-top: none;
+      border-radius: 0 0 12px 12px; margin-bottom: 6px;
+    }
+    .card-flow-wrap.standalone { border-top: 1px solid var(--line); border-radius: 12px; }
+    .stk-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 11px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .stk-card.row-buy { border-left: 3.5px solid #16a34a; background: #f0fdf4; }
+    .stk-card.row-hold { border-left: 3.5px solid #2563eb; background: #eff6ff; }
+    .stk-card.row-warn { border-left: 3.5px solid #f59e0b; background: #fffbeb; }
+    .stk-card.row-stop { border-left: 3.5px solid #dc2626; background: #fef2f2; }
+    .sc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .sc-px-box { text-align: right; flex-shrink: 0; }
+    .sc-px { font-size: 16px; font-weight: 900; color: #0f172a; line-height: 1.15; }
+    .sc-chg { font-size: 12px; margin-top: 2px; }
+    .sc-mid { margin-top: 7px; padding-top: 6px; border-top: 1px dashed #e2e8f0; cursor: pointer; }
+    .sc-lw-row {
+      margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 4px; font-size: 11px; color: #475569; background: rgba(241,245,249,0.75);
+      padding: 5px 8px; border-radius: 7px;
+    }
+    .sc-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .sc-acts .btn-mini { padding: 7px 4px; font-size: 11.4px; }
+
+    /* ===== 底部常驻「磨砂拇指操作坞」（高频 5 键，单手直达） ===== */
+    .bottom-dock {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 120;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(14px);
+      border-top: 1px solid #cbd5e1; box-shadow: 0 -4px 18px rgba(15,23,42,0.08);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px;
+    }
+    .dock-inner { max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .dock-btn {
+      border: none; background: transparent; color: #1e293b; border-radius: 10px;
+      padding: 4px 2px; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1px; transition: background .12s;
+    }
+    .dock-btn:active { background: #e2e8f0; transform: scale(0.97); }
+    .dock-btn:disabled { opacity: 0.5; }
+    .dock-ico { font-size: 17px; line-height: 1.15; }
+    .dock-lbl { font-size: 11.2px; font-weight: 800; color: #0f172a; line-height: 1.15; }
+    .dock-sub { font-size: 9.4px; font-weight: 700; color: #64748b; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dock-btn.primary { background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; }
+    .dock-btn.primary .dock-lbl { color: #fff; }
+    .dock-btn.primary .dock-sub { color: #ccfbf1; }
+
+    /* ===== 详情页与图表 ===== */
     .detail-bg { display: none; position: fixed; inset: 0; background: rgba(3,7,14,0.92); backdrop-filter: blur(4px); z-index: 150; overflow-y: auto; padding: 8px; }
     .detail-bg.show { display: block; }
     .detail-sheet { max-width: 980px; margin: 0 auto; background: #090d16; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 16px; padding: 13px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
-    .ds-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid #1e293b; }
+    .ds-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #1e293b; }
     .ds-title { font-size: 17px; font-weight: 900; color: #f8fafc; }
     .ds-sub { font-size: 11.4px; color: #94a3b8; margin-top: 3px; }
+    .ds-fresh-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .ds-fpill { font-size: 10.4px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #141d2e; color: #94a3b8; border: 1px solid #26344d; }
+    .ds-fpill.ok { color: #86efac; border-color: rgba(34,197,94,0.45); background: rgba(22,163,74,0.16); }
+    .ds-fpill.warn { color: #fde68a; border-color: rgba(245,158,11,0.5); background: rgba(217,119,6,0.18); }
     .ds-close { background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 9px; padding: 6px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
 
     .view-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0f1624; padding: 4px; border-radius: 11px; border: 1px solid #1e293b; margin-bottom: 10px; }
-    .vs-btn { border: none; background: transparent; color: #94a3b8; padding: 8px 6px; border-radius: 8px; font-size: 12.6px; font-weight: 800; cursor: pointer; }
+    .vs-btn { border: none; background: transparent; color: #94a3b8; padding: 8px 6px; border-radius: 8px; font-size: 12.4px; font-weight: 800; cursor: pointer; }
     .vs-btn.active.s1 { background: linear-gradient(135deg, #d97706, #eab308); color: #0f172a; }
     .vs-btn.active.s2 { background: linear-gradient(135deg, #0d9488, #06b6d4); color: #fff; }
-
-
-    .ds-btn { border: 1px solid #2b3b55; background: #141d2e; color: #e2e8f0; border-radius: 9px; padding: 7px 6px; font-size: 11.8px; font-weight: 800; cursor: pointer; text-align: center; }
+    .ds-act-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+    @media (max-width: 540px) { .ds-act-bar { grid-template-columns: repeat(3, 1fr); } }
+    .ds-btn { border: 1px solid #2b3b55; background: #141d2e; color: #e2e8f0; border-radius: 9px; padding: 7px 6px; font-size: 11.6px; font-weight: 800; cursor: pointer; text-align: center; white-space: nowrap; }
     .ds-btn.lw { background: rgba(13,148,136,0.24); border-color: #14b8a6; color: #5eead4; }
     .ds-btn.hold { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #60a5fa; color: #fff; }
+    .ds-btn.shot { background: linear-gradient(135deg, #059669, #0d9488); border-color: #34d399; color: #fff; }
     .ds-btn.del { background: rgba(185,28,28,0.25); border-color: #ef4444; color: #fecaca; }
 
     .ruler-card { background: #0f1624; border: 1.5px solid #26344d; border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
@@ -197,18 +421,6 @@
     .top-ch-tabs { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
     .tch-tab { border: 1px solid #334155; background: #141d2e; color: #94a3b8; border-radius: 7px; padding: 4px 10px; font-size: 11.4px; font-weight: 800; cursor: pointer; }
     .tch-tab.active { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; border-color: #60a5fa; }
-    .ds-act-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
-    @media (max-width: 540px) { .ds-act-bar { grid-template-columns: repeat(3, 1fr); } }
-    .ds-btn.shot { background: linear-gradient(135deg, #059669, #0d9488); border-color: #34d399; color: #fff; }
-    .pill-btn.shot { background: #ecfdf5; border-color: #34d399; color: #065f46; }
-    .shot-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.94); backdrop-filter: blur(5px); z-index: 280; align-items: center; justify-content: center; padding: 12px; }
-    .shot-bg.show { display: flex; }
-    .shot-sheet { width: 100%; max-width: 540px; max-height: 90vh; display: flex; flex-direction: column; background: #0d1424; border: 1.5px solid #34d399; border-radius: 14px; padding: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.8); }
-    .shot-tip { font-size: 12px; color: #86efac; font-weight: 800; margin-bottom: 8px; line-height: 1.45; }
-    .shot-img-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid #1e293b; border-radius: 10px; background: #090d16; padding: 4px; text-align: center; }
-    .shot-img-wrap img { width: 100%; height: auto; border-radius: 8px; display: block; -webkit-touch-callout: default; user-select: auto; }
-    .shot-wm { display: none; text-align: center; font-size: 10.5px; color: #64748b; padding-top: 8px; margin-top: 6px; border-top: 1px dashed #1e293b; }
-    .capturing-shot .shot-wm { display: block; }
     .charts-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
     @media (max-width: 650px) { .charts-2x2 { grid-template-columns: 1fr; } }
     .pane-box { background: #0e131d; border: 1px solid #1f2937; border-radius: 10px; padding: 6px 8px; cursor: pointer; min-width: 0; }
@@ -218,22 +430,8 @@
     .pane-z { font-size: 10px; color: #93c5fd; background: rgba(30,58,138,0.45); border: 1px solid rgba(56,189,248,0.35); border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
     .pane-bot { font-size: 10.6px; color: #94a3b8; margin-top: 3px; padding-top: 3px; border-top: 1px dashed #24324a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .c-k { height: 188px; width: 100%; pointer-events: none; }
-    .sc-badge.diag { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
-    .sc-badge.obs { background: #1e293b; color: #93c5fd; }
-    .hub-macro-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
-    @media (max-width: 600px) { .hub-macro-strip { grid-template-columns: 1fr; } }
-    .hm-pill { border-radius: 9px; padding: 7px 10px; font-size: 11.6px; font-weight: 800; line-height: 1.4; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #1e293b; cursor: pointer; }
-    .hm-pill.ok { background: #f0fdf4; border-color: #22c55e; color: #166534; }
-    .hm-pill.lock { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
-    .hub-sec-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 10px; background: #0f172a; color: #f8fafc; border-radius: 9px 9px 0 0; font-size: 12.6px; font-weight: 900; margin-top: 10px; }
-    .hub-sec-bar.gold { background: linear-gradient(90deg, #1e293b, #312e81); color: #fde68a; }
-    .hub-sec-bar.hold { background: linear-gradient(90deg, #0c4a6e, #1d4ed8); color: #fff; }
-    .hub-sec-bar.watch { background: #334155; color: #e2e8f0; cursor: pointer; }
-    .hub-sec-sub { font-size: 10.8px; font-weight: 600; opacity: 0.88; }
-    .hub-table-wrap { border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 10px 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 6px; background: #fff; }
-    .stab.sel-rj { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    .c-sub { height: 138px; width: 100%; pointer-events: none; }
 
-    /* 第2层：筹码峰图 + 4段证据链合体卡（折叠屏/平板左右并排，竖屏上下紧凑） */
     .chip-audit-card { background: #0f1624; border: 1.5px solid #26344d; border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
     .chip-audit-card.good { border-color: rgba(34,197,94,0.65); }
     .chip-audit-card.warn { border-color: rgba(245,158,11,0.65); }
@@ -253,11 +451,8 @@
     .ca-text-list { display: flex; flex-direction: column; gap: 6px; justify-content: space-between; }
     .ca-row { background: #141d2e; border: 1px solid rgba(148,163,184,0.14); border-radius: 8px; padding: 7px 9px; font-size: 11.8px; line-height: 1.56; color: #e2e8f0; }
     .ca-row b.lbl { display: inline-block; font-size: 10.6px; padding: 1px 6px; border-radius: 4px; margin-right: 6px; background: #1e293b; color: #38bdf8; }
-    .ca-row b.lbl.p { color: #facc15; }
-    .ca-row b.lbl.e { color: #4ade80; }
-    .ca-row b.lbl.z { color: #fb923c; }
+    .ca-row b.lbl.p { color: #facc15; } .ca-row b.lbl.e { color: #4ade80; } .ca-row b.lbl.z { color: #fb923c; }
     .layer-sec-lbl { font-size: 11.2px; font-weight: 800; color: #94a3b8; margin: 2px 0 6px 2px; display: flex; justify-content: space-between; align-items: center; }
-    .c-sub { height: 138px; width: 100%; pointer-events: none; }
 
     .float-close { display: none; position: fixed; top: 50%; transform: translateY(-50%); z-index: 195; width: 28px; padding: 11px 3px; background: rgba(15,23,42,0.85); color: #f8fafc; border: 1px solid rgba(148,163,184,0.45); font-size: 12px; font-weight: 900; cursor: pointer; flex-direction: column; align-items: center; gap: 3px; }
     .float-close span { font-size: 10px; writing-mode: vertical-rl; letter-spacing: 1px; }
@@ -270,23 +465,69 @@
     .zoom-sheet { width: 100%; max-width: 1060px; background: #0b101b; border: 1.5px solid #38bdf8; border-radius: 14px; padding: 10px 12px; }
     .c-zoom { width: 100%; height: min(64vh, 480px); min-height: 280px; }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 300; align-items: flex-start; justify-content: center; padding: 16px 12px; overflow-y: auto; }
+    .shot-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.94); backdrop-filter: blur(5px); z-index: 280; align-items: center; justify-content: center; padding: 12px; }
+    .shot-bg.show { display: flex; }
+    .shot-sheet { width: 100%; max-width: 540px; max-height: 90vh; display: flex; flex-direction: column; background: #0d1424; border: 1.5px solid #34d399; border-radius: 14px; padding: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.8); }
+    .shot-tip { font-size: 12px; color: #86efac; font-weight: 800; margin-bottom: 8px; line-height: 1.45; }
+    .shot-img-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid #1e293b; border-radius: 10px; background: #090d16; padding: 4px; text-align: center; }
+    .shot-img-wrap img { width: 100%; height: auto; border-radius: 8px; display: block; -webkit-touch-callout: default; user-select: auto; }
+    .shot-wm { display: none; text-align: center; font-size: 10.5px; color: #64748b; padding-top: 8px; margin-top: 6px; border-top: 1px dashed #1e293b; }
+    .capturing-shot .shot-wm { display: block; }
+
+    /* ===== 通用弹窗 + 动态模式卡 + 题材关联电报中心 ===== */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.70); backdrop-filter: blur(3px); z-index: 300; align-items: flex-start; justify-content: center; padding: 18px 12px; overflow-y: auto; }
     .modal-bg.show { display: flex; }
-    .modal { background: #fff; border-radius: 14px; padding: 15px 16px; width: 100%; max-width: 470px; box-shadow: 0 12px 32px rgba(0,0,0,0.34); }
-    .modal-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .modal-hd h3 { margin: 0; font-size: 16px; }
+    .modal { background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 500px; box-shadow: 0 18px 46px rgba(15,23,42,0.34); }
+    .modal.wide { max-width: 620px; }
+    .modal-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .modal-hd h3 { margin: 0; font-size: 16px; font-weight: 900; color: #0f172a; }
     .modal-x { border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .modal p { margin: 0 0 9px 0; font-size: 12px; color: #64748b; line-height: 1.5; }
+    .modal p { margin: 0 0 9px 0; font-size: 12px; color: #64748b; line-height: 1.55; }
     .fld-lbl { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 4px; }
-    .modal input[type="text"], .modal input[type="number"], .modal input[type="password"], .modal textarea, .modal select { width: 100%; padding: 10px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; margin-bottom: 10px; color: #0f172a; background: #fff; -webkit-user-select: text !important; user-select: text !important; pointer-events: auto !important; touch-action: manipulation; -webkit-appearance: none; }
+    .modal input[type="text"], .modal input[type="number"], .modal input[type="password"], .modal textarea, .modal select {
+      width: 100%; padding: 10px 11px; border: 1.5px solid #cbd5e1; border-radius: 9px;
+      font-size: 16px; margin-bottom: 10px; color: #0f172a; background: #fff;
+      -webkit-user-select: text !important; user-select: text !important; pointer-events: auto !important; touch-action: manipulation; -webkit-appearance: none;
+    }
     .modal input:focus, .modal textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.16); }
+    .pill-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .mode-card-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 10px 0; }
+    .mode-card {
+      border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 10px 12px;
+      cursor: pointer; transition: all .15s;
+    }
+    .mode-card.active { border-color: #16a34a; background: #f0fdf4; box-shadow: 0 2px 10px rgba(22,163,74,0.14); }
+    .mc-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .mc-title { font-size: 13.4px; font-weight: 900; color: #0f172a; }
+    .mc-tag { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #475569; }
+    .mode-card.active .mc-tag { background: #16a34a; color: #fff; }
+    .mc-money { font-size: 12px; font-weight: 800; color: #166534; margin-bottom: 3px; }
+    .mc-desc { font-size: 11.4px; color: #475569; line-height: 1.52; }
+
+    /* 题材关联新闻电报卡（阅后即删） */
+    .news-list { display: flex; flex-direction: column; gap: 8px; max-height: 58vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+    .news-item { border: 1.2px solid #e2e8f0; border-radius: 11px; padding: 10px 11px; background: #fff; }
+    .news-item.good { border-left: 4px solid #16a34a; background: #f0fdf4; }
+    .news-item.bad { border-left: 4px solid #dc2626; background: #fef2f2; }
+    .news-item.mid { border-left: 4px solid #2563eb; background: #eff6ff; }
+    .ni-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+    .ni-badge { font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
+    .ni-badge.good { background: #dcfce7; color: #166534; }
+    .ni-badge.bad { background: #fee2e2; color: #b91c1c; }
+    .ni-badge.mid { background: #dbeafe; color: #1d4ed8; }
+    .ni-time { font-size: 10.6px; color: #64748b; font-weight: 700; }
+    .ni-del { border: 1px solid #cbd5e1; background: #fff; color: #475569; border-radius: 6px; padding: 2px 8px; font-size: 10.8px; font-weight: 800; cursor: pointer; }
+    .ni-del:active { background: #0f172a; color: #fff; }
+    .ni-title { font-size: 12.6px; font-weight: 800; color: #0f172a; line-height: 1.48; margin-bottom: 4px; }
+    .ni-rel { font-size: 11.4px; color: #334155; line-height: 1.48; }
+    .ni-stk-link { display: inline-block; margin-top: 5px; margin-right: 5px; padding: 2px 8px; border-radius: 6px; background: #0f172a; color: #facc15; font-size: 11px; font-weight: 800; cursor: pointer; border: none; }
+
     .pending-calc-box { background: linear-gradient(145deg, #10192b, #0b111e); border: 1.5px dashed #38bdf8; border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center; }
     .pending-calc-box .pc-t { font-size: 13px; font-weight: 800; color: #facc15; margin-bottom: 5px; }
     .pending-calc-box .pc-s { font-size: 11.6px; color: #cbd5e1; line-height: 1.55; margin-bottom: 9px; }
     .pending-calc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .bm-calc { background: #4f46e5; color: #fff; }
     .modal-acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .btn { border: none; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn { border: none; border-radius: 9px; padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
@@ -294,95 +535,125 @@
     .btn-gray { background: #e2e8f0; color: #334155; }
     .sell-box { margin-top: 10px; padding: 10px; border-radius: 10px; background: #fff7ed; border: 1.5px solid #fdba74; }
     .memo-pre { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 11px; font-size: 12px; line-height: 1.65; white-space: pre-wrap; max-height: 55vh; overflow-y: auto; }
-    .foot { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: right; line-height: 1.5; }
+    .foot { margin-top: 10px; font-size: 10.8px; color: #94a3b8; text-align: center; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div id="toastBar" class="toast-bar">
     <span id="toastMsg">⏳ 处理中...</span>
-    <button class="toast-x" onclick="hideToast()">✕</button>
+    <div class="toast-acts">
+      <button class="toast-retry" id="toastRetryBtn" onclick="execToastRetry()">🔄 重试</button>
+      <button class="toast-x" onclick="hideToast()">✕</button>
+    </div>
+  </div>
+
+  <div id="cloudProgPill" class="cloud-prog-pill">
+    <span id="cloudProgTxt">☁️ 云端运行中...</span>
+    <button class="toast-x" style="padding:1px 6px;font-size:10.5px;" onclick="hideCloudTracker()">✕</button>
   </div>
 
   <div class="wrap" id="mainHomeWrap">
-    <div class="top">
-      <div>
-        <h1>🧭 双系统实战驾驶舱 · 四核波段 × 首板起爆</h1>
-        <div class="meta" id="metaLine">更新：-- ｜ 现价刷新：--</div>
+    <!-- 第1层：极简单行顶栏 -->
+    <div class="top-header">
+      <div class="th-left">
+        <div class="th-title-row">
+          <h1 class="th-title">🧭 双核驾驶舱</h1>
+          <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 数据非今日·点刷新</span>
+        </div>
+        <div class="th-meta" id="metaLine">上证 -- ｜ 云端 -- ｜ 现价 --</div>
       </div>
-      <div class="live-pill" id="livePill" onclick="toggleAutoLive()">🟢 现价15秒自动刷新</div>
-    </div>
-
-    <div class="core-4bar" data-html2canvas-ignore="true">
-      <button class="core-btn b-screen" id="btnScreen" onclick="openScreenModal()"><span>🎯 双系统选股</span><span class="btn-ts" id="tsBtnScreen">上次 --</span></button>
-      <button class="core-btn b-lw" id="btnSmartLw" onclick="goFetchSmartLaowang()"><span>⚡ 验老王(全盘)</span><span class="btn-ts" id="tsBtnLw">未验 --</span></button>
-      <button class="core-btn b-diag" onclick="openModal('addModal')"><span>🩺 诊股/加自选</span><span class="btn-ts">支持名称或代码</span></button>
-      <button class="core-btn b-ref" id="btnSyncRefresh" onclick="syncRefreshAll()"><span>🔄 同步刷新</span><span class="btn-ts" id="tsBtnSync">现价 --</span></button>
-    </div>
-
-    <div class="sec-strip" data-html2canvas-ignore="true">
-      <button class="pill-btn cap" id="btnCapCfg" onclick="openCapitalModal()">💰 本金: 10万 ▾</button>
-      <button class="pill-btn mode" id="btnRiskMode" onclick="cycleRiskMode()">🛡️ 稳健3仓·卖7速砍</button>
-      <button class="pill-btn memo" onclick="openDailyMemoModal()">📋 今日操作清单</button>
-      <a class="pill-btn" href="./forward.html">📊 前向分账</a>
-      <button class="pill-btn shot" id="btnHomeShot" onclick="captureHomeScreenshot()">📸 整页截图</button>
-      <button class="pill-btn memo" id="btnAlarmTest" onclick="openAlarmHealthModal()">🔔 闹钟体检</button>
-      <button class="pill-btn del" id="btnBatchDel" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
-      <button class="pill-btn" id="btnBind" onclick="openPatModal()">⚙️ 绑定遥控器</button>
-      <button class="pill-btn" onclick="toggleMoreTools()">🛠️ 更多 ▾</button>
-    </div>
-
-    <div id="moreToolsWrap" style="display:none;margin-bottom:9px;padding:7px 9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;">
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button class="pill-btn" onclick="triggerCloudWatch('watch_only')">☁️ 云端完整重算</button>
-        <button class="pill-btn" onclick="goFetchLaowang()">⚡ 全池强制验老王</button>
-        <button class="pill-btn" onclick="openModal('importModal')">📋 手动粘贴老王</button>
-        <button class="pill-btn" onclick="location.reload()">🔄 强刷整页</button>
+      <div class="th-right" data-html2canvas-ignore="true">
+        <button class="top-chip" id="btnTopNews" onclick="openNewsModal()">
+          <span>📰 题材新闻</span><span class="news-dot" id="newsUnreadDot">0</span>
+        </button>
+        <button class="top-chip live-on" id="livePill" onclick="toggleAutoLive()">🟢 15秒</button>
+        <button class="top-chip more-btn" onclick="openMoreDrawer()">⚙️ 更多 ▾</button>
       </div>
     </div>
 
-    <div id="newsBar" class="news-bar"></div>
-
+    <!-- 第2层：高级三房间主导航 -->
     <div class="room-nav">
       <button class="room-tab r-hold" id="roomHoldBtn" onclick="switchRoom('hold')">🧭 实战总台<span class="rcnt" id="cntRoomHold">0</span></button>
       <button class="room-tab r-s1" id="roomS1Btn" onclick="switchRoom('sys1')">🏆 四核波段<span class="rcnt" id="cntRoomS1">0</span></button>
       <button class="room-tab r-s2" id="roomS2Btn" onclick="switchRoom('sys2')">🔷 首板与起爆<span class="rcnt" id="cntRoomS2">0</span></button>
     </div>
 
+    <!-- 第3层：资产 + 动态本金模式 + 双总闸合体紧凑卡（或专研房头） -->
     <div id="roomHeaderWrap"></div>
 
+    <!-- 第4层：重点异动置顶雷达（持仓破位/卖点/可买触发时亮出） & 题材关联新闻速报条 -->
+    <div id="radarStrip" class="radar-strip"></div>
+    <div id="newsBar" class="news-bar" onclick="openNewsModal()"></div>
+
+    <!-- 第5层：股票展示区（Fold8 Ultra 展开态宽表 / 闭合外屏紧凑卡片流） -->
     <div id="hubSectionsWrap"></div>
 
-    <div class="table-box" id="singleTableWrap">
-      <table>
-        <thead>
-          <tr>
-            <th>
-              <div class="stk-cell">
-                <input type="checkbox" class="stk-chk" id="chkAll" onchange="toggleSelectAll(this.checked)">
-                <span>分数 · 股票与级别</span>
-              </div>
-            </th>
-            <th id="thCol2">命中信号 / 现价</th>
-            <th id="thCol3">本房间裁决 / 建议仓位</th>
-            <th>老王明暗盘 / 三层态</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
+    <div id="singleTableWrap"></div>
 
     <div class="foot">
-      双系统插件化独立运行：🏆四核波段（6年实测胜率75.8%~77.2% · 卖7+次日破位速砍）与 🔷首板与起爆（锁筹首板主仓25% + 底部蓄势起爆轻仓12.5%）100% 物理隔离；自动选股严禁自动删除，卖出平仓自动彻底移出。
+      双系统插件化独立运行：🏆四核波段 与 🔷首板与起爆 100% 物理隔离；自动选股严禁自动删票，确认卖出平仓自动彻底移出。
     </div>
   </div>
 
+  <!-- 底部常驻「磨砂拇指操作坞」（高频 5 键，单手直达） -->
+  <nav class="bottom-dock" data-html2canvas-ignore="true">
+    <div class="dock-inner">
+      <button class="dock-btn primary" id="btnSmartLw" onclick="openQuickUpdateModal()">
+        <span class="dock-ico">⚡</span>
+        <span class="dock-lbl">一键更新</span>
+        <span class="dock-sub" id="tsBtnLw">未验 --</span>
+      </button>
+      <button class="dock-btn" onclick="openModal('addModal')">
+        <span class="dock-ico">🩺</span>
+        <span class="dock-lbl">加自选</span>
+        <span class="dock-sub">名称/代码</span>
+      </button>
+      <button class="dock-btn" id="btnSyncRefresh" onclick="syncRefreshAll()">
+        <span class="dock-ico">🔄</span>
+        <span class="dock-lbl">同步刷新</span>
+        <span class="dock-sub" id="tsBtnSync">现价 --</span>
+      </button>
+      <button class="dock-btn" onclick="openDailyMemoModal()">
+        <span class="dock-ico">📋</span>
+        <span class="dock-lbl">操作清单</span>
+        <span class="dock-sub">今日计划</span>
+      </button>
+      <button class="dock-btn" id="btnScreen" onclick="openScreenModal()">
+        <span class="dock-ico">🎯</span>
+        <span class="dock-lbl">选股</span>
+        <span class="dock-sub" id="tsBtnScreen">上次 --</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 右上角「⚙️ 更多」2列网格工具抽屉 -->
+  <div class="more-drawer-bg" id="moreDrawerBg" onclick="closeMoreDrawer()">
+    <div class="more-drawer" onclick="event.stopPropagation()">
+      <div class="md-hd">
+        <span>🛠️ 驾驶舱工具与设置</span>
+        <button class="modal-x" onclick="closeMoreDrawer()">✕</button>
+      </div>
+      <div class="more-grid">
+        <a class="mg-item hi" href="./forward.html" onclick="closeMoreDrawer()">📊 前向分账</a>
+        <button class="mg-item ok" onclick="closeMoreDrawer();openAlarmHealthModal()">🔔 闹钟体检</button>
+        <button class="mg-item" id="btnHomeShot" onclick="closeMoreDrawer();captureHomeScreenshot()">📸 整页截图</button>
+        <button class="mg-item" id="btnBind" onclick="closeMoreDrawer();openPatModal()">⚙️ 绑定遥控器</button>
+        <button class="mg-item" onclick="closeMoreDrawer();triggerCloudWatch('watch_only')">☁️ 云端重算</button>
+        <button class="mg-item" onclick="closeMoreDrawer();openModal('importModal')">📋 手贴老王</button>
+        <button class="mg-item" onclick="closeMoreDrawer();goFetchLaowang()">⚡ 强制全验老王</button>
+        <button class="mg-item" onclick="closeMoreDrawer();location.reload()">🔄 强刷整页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 详情页 -->
   <div class="detail-bg" id="detailModal" onclick="if(event.target===this) closeDetailModal()">
     <button class="float-close left" data-html2canvas-ignore="true" onclick="event.stopPropagation();closeDetailModal()">✕<span>关闭</span></button>
     <button class="float-close right" data-html2canvas-ignore="true" onclick="event.stopPropagation();closeDetailModal()">✕<span>关闭</span></button>
     <div class="detail-sheet" id="detailSheet"></div>
   </div>
 
+  <!-- 全屏放大图 -->
   <div class="zoom-bg" id="zoomModal" onclick="if(event.target===this) closeZoomModal()">
     <button class="float-close left" data-html2canvas-ignore="true" onclick="event.stopPropagation();closeZoomModal()">✕<span>退出</span></button>
     <button class="float-close right" data-html2canvas-ignore="true" onclick="event.stopPropagation();closeZoomModal()">✕<span>退出</span></button>
@@ -400,8 +671,56 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="holdModal">
-    <div class="modal">
+  <!-- 一键更新弹窗（既跑暗盘，也可勾选一条龙顺带跑云端） -->
+  <div class="modal-bg" id="quickUpdateModal" onclick="if(event.target===this) closeModal('quickUpdateModal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-hd">
+        <h3>⚡ 一键更新（老王暗盘 ＋ 云端按需联动）</h3>
+        <button class="modal-x" onclick="closeModal('quickUpdateModal')">✕</button>
+      </div>
+      <p id="quStatusDesc">平时选股时云端已算好全部指标图，只需 3 秒抓一次老王明暗盘即可同步重算分数与风控结论。</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin:10px 0;">
+        <button class="btn btn-green" style="padding:11px;text-align:left;" onclick="runOneTapComboUpdate(false)">
+          ⚡ 极速验老王（全盘 · 约3~5秒）<br>
+          <span style="font-size:11px;font-weight:600;opacity:0.92;">抓回全池明暗盘自动重算分数；若有未算图新票则自动顺带补算云端</span>
+        </button>
+        <button class="btn btn-blue" style="padding:11px;text-align:left;" onclick="runOneTapComboUpdate(true)">
+          🚀 一条龙全跑：验老王 → 自动触发云端全池重算<br>
+          <span style="font-size:11px;font-weight:600;opacity:0.92;">先抓完老王带回，回驾驶舱后自动启动云端重算并实时追踪进度条</span>
+        </button>
+      </div>
+      <div class="modal-acts">
+        <button class="btn btn-gray" onclick="closeModal('quickUpdateModal')">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 题材关联新闻电报中心（精准过滤无关 + 利好/利空研判 + 阅后即删） -->
+  <div class="modal-bg" id="newsModal" onclick="if(event.target===this) closeModal('newsModal')">
+    <div class="modal wide" onclick="event.stopPropagation()">
+      <div class="modal-hd">
+        <h3>📰 题材关联电报中心（自动滤噪 · 阅后即删）</h3>
+        <button class="modal-x" onclick="closeModal('newsModal')">✕</button>
+      </div>
+      <p>仅展示与你当前<b>持仓/精选/自选股票及所属题材</b>直接关联，或影响全盘的<b>重大宏观利好/黑天鹅</b>；无关杂讯已自动过滤，超过24小时自动过期清理。</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;" id="newsFilterTabs">
+          <button class="stab active" id="nfAll" onclick="setNewsFilter('all')">全部相关</button>
+          <button class="stab" id="nfBad" onclick="setNewsFilter('bad')">🔴 利空/避险</button>
+          <button class="stab" id="nfGood" onclick="setNewsFilter('good')">🟢 利好/催化</button>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="pill-btn" onclick="loadNewsRadar(true)">🔄 刷最新</button>
+          <button class="pill-btn" style="color:#b91c1c;border-color:#fca5a5;background:#fef2f2;" onclick="clearAllReadNews()">🧹 全部阅毕清空</button>
+        </div>
+      </div>
+      <div id="newsListWrap" class="news-list"></div>
+    </div>
+  </div>
+
+  <!-- 持仓买入/卖出平仓 -->
+  <div class="modal-bg" id="holdModal" onclick="if(event.target===this) closeModal('holdModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
         <h3 id="holdModalTitle">💼 买入持仓 / 卖出平仓</h3>
         <button class="modal-x" onclick="closeModal('holdModal')">✕</button>
@@ -438,41 +757,39 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="capModal">
-    <div class="modal">
+  <!-- 动态本金 + 3张智能模式说明卡 -->
+  <div class="modal-bg" id="capModal" onclick="if(event.target===this) closeModal('capModal')">
+    <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>💰 总本金与仓位模式设置</h3>
+        <h3>💰 总本金与买卖仓位模式（按本金实时算操作）</h3>
         <button class="modal-x" onclick="closeModal('capModal')">✕</button>
       </div>
-      <p>输入总可用本金，系统自动计算每个房间每只票的建议金额与 100 股整数股数，并在持仓房间实时显示总仓位防超配条。</p>
-      <label class="fld-lbl">总可用本金（元）</label>
-      <input id="capInput" type="number" step="1000" min="5000" placeholder="例如：100000">
+      <label class="fld-lbl">1. 你的总可用本金（元）— 修改数字下方操作金额立刻联动更新</label>
+      <input id="capInput" type="number" step="1000" min="5000" placeholder="例如：100000" oninput="renderModeCardsLive()">
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px 0;">
-        <button class="pill-btn" onclick="document.getElementById('capInput').value=50000">5万</button>
-        <button class="pill-btn" onclick="document.getElementById('capInput').value=100000">10万</button>
-        <button class="pill-btn" onclick="document.getElementById('capInput').value=200000">20万</button>
-        <button class="pill-btn" onclick="document.getElementById('capInput').value=500000">50万</button>
+        <button class="pill-btn" onclick="setCapQuick(50000)">5万</button>
+        <button class="pill-btn" onclick="setCapQuick(100000)">10万</button>
+        <button class="pill-btn" onclick="setCapQuick(200000)">20万</button>
+        <button class="pill-btn" onclick="setCapQuick(500000)">50万</button>
+        <button class="pill-btn" onclick="setCapQuick(1000000)">100万</button>
       </div>
-      <label class="fld-lbl">四核波段仓位模式</label>
-      <select id="riskModeSelect">
-        <option value="conservative">🛡️ 稳健3仓·卖7速砍（皇冠50% / 火焰火箭35% / 水滴20%）</option>
-        <option value="balanced_pair">🎯 稳健3仓·分引擎配卖（启动走卖7速砍 / 强突吸走卖10锁利）</option>
-        <option value="aggressive">🚀 激进2仓·集中火力（皇冠60% / 火焰火箭45% / 水滴30%）</option>
-      </select>
+      <label class="fld-lbl">2. 点击选择四核波段买卖模式（实时查看每种模式怎么买、怎么卖）</label>
+      <div id="modeCardsWrap" class="mode-card-list"></div>
       <div class="modal-acts">
         <button class="btn btn-gray" onclick="closeModal('capModal')">取消</button>
-        <button class="btn btn-blue" onclick="saveCapitalModal()">💾 保存生效</button>
+        <button class="btn btn-blue" onclick="saveCapitalModal()">💾 保存并重算全盘股数</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-bg" id="screenModal">
-    <div class="modal">
+  <!-- 启动双系统云端选股 -->
+  <div class="modal-bg" id="screenModal" onclick="if(event.target===this) closeModal('screenModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
         <h3>🎯 启动双系统云端同步选股</h3>
         <button class="modal-x" onclick="closeModal('screenModal')">✕</button>
       </div>
-      <p>一次拉取全主板免费数据，后台同步独立运行两套策略（互不改参数、绝不自动删旧票）。</p>
+      <p>一次拉取全主板免费数据，后台同步独立运行两套策略（选出即带全套4联图与筹码峰，绝不自动删旧票）。</p>
       <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS1" checked> <b>🏆 运行四核波段选股</b>（皇冠/火焰/火箭/水滴）</label>
       <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS2" checked> <b>🔷 运行首板与起爆选股</b>（锁筹真龙首板 + 底部蓄势起爆）</label>
       <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;color:#b45309;"><input type="checkbox" id="chkClearOld"> 选股前清空旧自动选股（默认不勾，严禁自动删票）</label>
@@ -483,13 +800,14 @@
     </div>
   </div>
 
+  <!-- 诊股/秒加自选 -->
   <div class="modal-bg" id="addModal" onclick="if(event.target===this) closeModal('addModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
         <h3>🩺 诊股 / 秒加自选</h3>
         <button class="modal-x" onclick="closeModal('addModal')">✕</button>
       </div>
-      <p>输入沪深主板股票<b>名称或 6 位代码</b>（空格或逗号隔开）。点确认后<b>立刻进入自选并秒开详情页</b>（实时价、分时与10日曲线即刻可见），云端深度体检与4联图可随时一键触发计算。</p>
+      <p>输入沪深主板股票<b>名称或 6 位代码</b>（空格或逗号隔开）。点确认后<b>立刻进入自选并秒开详情页</b>，手机本地 1 秒直出分时、10日曲线、300日筹码峰与压撑结论。</p>
       <textarea id="addInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="例如：华润三九 600519 兔宝宝 002345"></textarea>
       <div class="modal-acts">
         <button class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
@@ -498,8 +816,9 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="importModal">
-    <div class="modal">
+  <!-- 手动粘贴老王 -->
+  <div class="modal-bg" id="importModal" onclick="if(event.target===this) closeModal('importModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
         <h3>📋 手动粘贴老王明暗盘数据</h3>
         <button class="modal-x" onclick="closeModal('importModal')">✕</button>
@@ -513,8 +832,9 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="memoModal">
-    <div class="modal">
+  <!-- 今日操作备忘单 -->
+  <div class="modal-bg" id="memoModal" onclick="if(event.target===this) closeModal('memoModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
         <h3>📋 今日操作备忘单</h3>
         <button class="modal-x" onclick="closeModal('memoModal')">✕</button>
@@ -527,8 +847,9 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="deleteModal">
-    <div class="modal">
+  <!-- 删除确认 -->
+  <div class="modal-bg" id="deleteModal" onclick="if(event.target===this) closeModal('deleteModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
         <h3>🗑️ 确认移出清单</h3>
         <button class="modal-x" onclick="closeModal('deleteModal')">✕</button>
@@ -541,6 +862,7 @@
     </div>
   </div>
 
+  <!-- 闹钟体检 -->
   <div class="modal-bg" id="alarmModal" onclick="if(event.target===this) closeModal('alarmModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
@@ -558,13 +880,14 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="patModal">
-    <div class="modal">
+  <!-- 绑定 GitHub 遥控钥匙 -->
+  <div class="modal-bg" id="patModal" onclick="if(event.target===this) closeModal('patModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
         <h3>⚙️ 绑定 GitHub 遥控钥匙</h3>
         <button class="modal-x" onclick="closeModal('patModal')">✕</button>
       </div>
-      <p>粘贴你的个人钥匙（<code>ghp_</code> 开头，勾选 repo 与 workflow），仅保存在本机浏览器，用于手机一键记持仓、确认卖出移出、删票和远程启动选股。</p>
+      <p>粘贴你的个人钥匙（<code>ghp_</code> 开头，勾选 repo 与 workflow），仅保存在本机浏览器，用于手机一键记持仓、确认卖出移出、删票、实时追踪云端计算进度和远程启动选股。</p>
       <input id="patInput" type="password" placeholder="粘贴 ghp_ 开头的钥匙...">
       <div class="modal-acts">
         <button class="btn btn-gray" onclick="clearPat()">清除</button>
@@ -573,6 +896,7 @@
     </div>
   </div>
 
+  <!-- 截长图预览 -->
   <div class="shot-bg" id="shotModal" onclick="if(event.target===this) closeShotModal()">
     <div class="shot-sheet" onclick="event.stopPropagation()">
       <div class="shot-tip">✅ 高清长图已生成！已尝试自动下载，也可<b>长按下方图片 → 保存到相册 / 转发</b></div>
@@ -583,7 +907,6 @@
       </div>
     </div>
   </div>
-
 <script>
 let REPO = "__REPO_FULL_NAME__";
 if (!REPO || REPO.indexOf("/") === -1) {
@@ -595,8 +918,8 @@ let STATE = __INITIAL_DATA_JSON__;
 let CHARTS_MAP = {};
 let CHARTS_LOADED = false;
 let INTRADAY_CACHE = {};
-let MULTIDAY_CACHE = {}; // key: `${code}_${days}` -> { ts, data }
-let OPEN_TOP_TAB = "fs"; // "fs" | "d10" | "dk"
+let MULTIDAY_CACHE = {};
+let OPEN_TOP_TAB = "fs";
 let H2C_PROMISE = null;
 
 const KEY_PAT = "DWL_GH_PAT";
@@ -609,11 +932,14 @@ const KEY_SOLD_TOMBSTONE = "DWL_V193_SOLD_TOMB";
 const KEY_RETURN_CODE = "DWL_RETURN_MODAL_V1";
 const KEY_LOCAL_WATCH = "DWL_V194_LOCAL_WATCH";
 const KEY_KLINE_CACHE = "DWL_V195_KLINE_HIST";
+const KEY_DISMISSED_NEWS = "DWL_V196_NEWS_DISMISSED";
+const KEY_CHAIN_CLOUD = "DWL_V196_CHAIN_CLOUD";
 let KLINE_MEM = {};
 let LAST_CLOUD_TECH_TS = String((STATE && (STATE.tech_ts || STATE.update_time)) || "");
 
 let USER_CAPITAL = Math.max(5000, Number(localStorage.getItem(KEY_CAP) || 100000));
 let RISK_MODE = localStorage.getItem(KEY_RISK) || (STATE && STATE.default_risk_mode) || "conservative";
+let DRAFT_RISK_MODE = RISK_MODE;
 let ACTIVE_ROOM = "hold";
 let SUB_FILTER = { hold: "all", sys1: "all", sys2: "all" };
 let HUB_WATCH_OPEN = true;
@@ -631,7 +957,13 @@ let AUTO_LIVE = true;
 let LIVE_TIMER = null;
 let LAST_LIVE_STR = "等待刷新";
 let LAST_SYNC_STR = "";
+let LAST_WAKE_SYNC_MS = Date.now();
 let TOAST_TIMER = null;
+let TOAST_RETRY_FN = null;
+let CLOUD_TRACK_TIMER = null;
+let NEWS_ITEMS = [];
+let NEWS_FILTER = "all";
+let IS_COMPACT_VIEW = window.innerWidth < 680;
 let GH_QUEUE = Promise.resolve();
 
 function esc(s) {
@@ -663,6 +995,7 @@ function getBjNow() {
     time: `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`,
     full: `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`,
     mins: d.getUTCHours() * 60 + d.getUTCMinutes(),
+    dow: d.getUTCDay(),
   };
 }
 function parseWan(v) {
@@ -683,22 +1016,47 @@ function fmtRmb(v) {
   const n = Math.round(Number(v || 0));
   return `¥${n.toLocaleString()}`;
 }
+function fmtWanMoney(v) {
+  const w = Number(v || 0) / 10000;
+  return w >= 1 ? `${w.toFixed(w % 1 === 0 ? 0 : 1)}万` : `${Math.round(Number(v || 0))}元`;
+}
 function getPrefix(code) {
   const c = String(code || "").trim();
   return (c.startsWith("6") || c.startsWith("9")) ? "sh" : "sz";
 }
-function showToast(msg, mode = "busy", autoMs = 0) {
+function showToast(msg, mode = "busy", autoMs = 0, retryFn = null) {
   const bar = document.getElementById("toastBar");
   const el = document.getElementById("toastMsg");
+  const rBtn = document.getElementById("toastRetryBtn");
   if (!bar || !el) return;
   if (TOAST_TIMER) { clearTimeout(TOAST_TIMER); TOAST_TIMER = null; }
+  TOAST_RETRY_FN = typeof retryFn === "function" ? retryFn : null;
+  if (rBtn) rBtn.className = TOAST_RETRY_FN ? "toast-retry show" : "toast-retry";
   el.innerHTML = msg;
   bar.className = `toast-bar show ${mode}`;
-  if (autoMs > 0) TOAST_TIMER = setTimeout(() => { bar.className = "toast-bar"; }, autoMs);
+  if (autoMs > 0) TOAST_TIMER = setTimeout(() => { bar.className = "toast-bar"; TOAST_RETRY_FN = null; }, autoMs);
+}
+function execToastRetry() {
+  const fn = TOAST_RETRY_FN;
+  hideToast();
+  if (typeof fn === "function") fn();
 }
 function hideToast() {
   const bar = document.getElementById("toastBar");
   if (bar) bar.className = "toast-bar";
+  TOAST_RETRY_FN = null;
+}
+function showCloudTracker(txt, cls = "") {
+  const pill = document.getElementById("cloudProgPill");
+  const el = document.getElementById("cloudProgTxt");
+  if (!pill || !el) return;
+  el.textContent = txt;
+  pill.className = `cloud-prog-pill show ${cls}`;
+}
+function hideCloudTracker() {
+  const pill = document.getElementById("cloudProgPill");
+  if (pill) pill.className = "cloud-prog-pill";
+  if (CLOUD_TRACK_TIMER) { clearInterval(CLOUD_TRACK_TIMER); CLOUD_TRACK_TIMER = null; }
 }
 function copyText(txt, label) {
   const val = String(txt || "").trim();
@@ -739,10 +1097,15 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.remove("show");
 }
-function toggleMoreTools() {
-  const el = document.getElementById("moreToolsWrap");
-  if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+function openMoreDrawer() {
+  const el = document.getElementById("moreDrawerBg");
+  if (el) el.classList.add("show");
 }
+function closeMoreDrawer() {
+  const el = document.getElementById("moreDrawerBg");
+  if (el) el.classList.remove("show");
+}
+function toggleMoreTools() { openMoreDrawer(); }
 
 function sanitizePat(raw) {
   const s = String(raw || "").trim();
@@ -1257,6 +1620,7 @@ function mergeLocalCachesIntoState() {
   });
 }
 
+
 function isHolding(r) { return Number(r && r.hold_cost || 0) > 0; }
 function isSys1Featured(r) {
   if (!r || !r.sys1_active || isHolding(r)) return false;
@@ -1333,19 +1697,43 @@ function selectAllRejectedInRoom(room) {
   showToast(`☑️ 已勾选 <b>${rj.length}</b> 只不合格废票，核对后点上方「🗑️ 删选中」即可一键清理！`, "done", 3800);
 }
 
-function updateTopControls() {
-  const capW = (USER_CAPITAL / 10000).toFixed(USER_CAPITAL % 10000 === 0 ? 0 : 1);
-  const bCap = document.getElementById("btnCapCfg");
-  if (bCap) bCap.textContent = `💰 本金: ${capW}万 ▾`;
-  const mMap = { conservative: "🛡️ 稳健3仓·卖7速砍", balanced_pair: "🎯 稳健3仓·配卖", aggressive: "🚀 激进2仓·集中" };
-  const bMode = document.getElementById("btnRiskMode");
-  if (bMode) bMode.textContent = mMap[RISK_MODE] || mMap.conservative;
 
+function getRiskModeLabel(m) {
+  const mp = {
+    conservative: "🛡️ 稳健3仓·卖7速砍",
+    balanced_pair: "🎯 稳健3仓·分引擎配卖",
+    aggressive: "🚀 激进2仓·集中火力",
+  };
+  return mp[m] || mp.conservative;
+}
+
+function isTsStaleMinutes(tsStr, limitMin = 60) {
+  const s = String(tsStr || "").trim();
+  if (!s) return true;
+  const now = getBjNow();
+  const isTradeTime = (now.dow >= 1 && now.dow <= 5 && now.mins >= 9 * 60 + 30 && now.mins <= 15 * 60 + 5);
+  if (!isTradeTime) return false;
+  if (s.slice(0, 10) < now.date) return true;
+  const m = s.match(/(\d{1,2}):(\d{2})/);
+  if (!m) return false;
+  const tMins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  return (now.mins - tMins) > limitMin;
+}
+
+function updateTopControls() {
+  const now = getBjNow();
   const meta = document.getElementById("metaLine");
   if (meta) {
-    const shTxt = STATE.sh_close ? `上证 ${STATE.sh_close}(${STATE.sh_pct || "0"}%)` : "";
-    meta.textContent = `${shTxt} ｜ 云端更新：${STATE.update_time || "--"} ｜ 现价刷新：${LAST_LIVE_STR}`;
+    const shTxt = STATE.sh_close ? `上证 ${STATE.sh_close}(${STATE.sh_pct || "0"}%)` : "上证 --";
+    meta.textContent = `${shTxt} · 云端 ${fmtShortTs(STATE.tech_ts || STATE.update_time) || "--"} · 现价 ${LAST_LIVE_STR}`;
   }
+  const staleEl = document.getElementById("staleBadge");
+  if (staleEl) {
+    const cloudStale = isTsStaleMinutes(STATE.tech_ts || STATE.trade_date, 65);
+    staleEl.className = cloudStale ? "stale-badge show" : "stale-badge";
+    if (cloudStale) staleEl.textContent = "🟡 云端数据偏旧·点刷新";
+  }
+
   const rows = STATE.rows || [];
   const cHold = rows.filter(isHolding).length;
   const cFeat = rows.filter(isHubFeatured).length;
@@ -1370,18 +1758,59 @@ function updateTopControls() {
     let maxLwTs = String(STATE.lw_last_ts || "");
     rows.forEach(r => { if (r.lw_ts && String(r.lw_ts) > maxLwTs) maxLwTs = String(r.lw_ts); });
     const lTs = fmtShortTs(maxLwTs);
-    tsLw.textContent = verCnt > 0 ? `${lTs ? lTs + " · " : ""}已验${verCnt}/${rows.length}` : `未验 0/${rows.length}`;
+    tsLw.textContent = verCnt > 0 ? `${lTs ? lTs + " " : ""}${verCnt}/${rows.length}` : `未验 0/${rows.length}`;
   }
   const tsSync = document.getElementById("tsBtnSync");
   if (tsSync) {
-    tsSync.textContent = LAST_SYNC_STR ? `同步 ${LAST_SYNC_STR}` : (LAST_LIVE_STR !== "等待刷新" ? `现价 ${LAST_LIVE_STR}` : "点此同步");
+    tsSync.textContent = LAST_SYNC_STR ? LAST_SYNC_STR.slice(0, 5) : (LAST_LIVE_STR !== "等待刷新" ? LAST_LIVE_STR.slice(0, 5) : "点此同步");
   }
+}
+
+function renderAlertRadarStrip() {
+  const el = document.getElementById("radarStrip");
+  if (!el) return;
+  const rows = STATE.rows || [];
+  const alerts = [];
+  rows.forEach(r => {
+    const c = String(r.code || "").trim();
+    const px = Number(r.price || 0);
+    if (isHolding(r) && px > 0) {
+      const hc = Number(r.hold_cost || 0);
+      const pnl = (px - hc) / hc * 100.0;
+      const half = Number(r.hold_half_sell_px || 0);
+      const isS2 = r.hold_strategy_id === "sys2_v193";
+      const cid = (r.exit_profile && r.exit_profile.cond_id) || "";
+      const hardLine = (isS2 && cid === "COND_F05_LOCK") ? -5.2 : ((isS2 && cid === "COND_F01_VCP") ? -6.5 : -4.5);
+      if (pnl <= hardLine) alerts.push({ cls: "stop", code: c, sys: isS2 ? "sys2" : "sys1", txt: `🔴 ${r.name} 触硬损(${pnl.toFixed(1)}%)` });
+      else if (!isS2 && half <= 0 && pnl >= 3.0) alerts.push({ cls: "buy", code: c, sys: "sys1", txt: `🎯 ${r.name} 达+3%卖半(${pnl.toFixed(1)}%)` });
+      else if (half > 0 && pnl <= 0.3) alerts.push({ cls: "stop", code: c, sys: "sys1", txt: `🛡️ ${r.name} 回踩保本线` });
+      else if (isS2 && cid === "COND_F05_LOCK" && pnl >= 4.5) alerts.push({ cls: "buy", code: c, sys: "sys2", txt: `🎯 ${r.name} 冲+4.5%锁垫` });
+      else if (r.lw_3layer && r.lw_3layer.tier === "red") alerts.push({ cls: "stop", code: c, sys: isS2 ? "sys2" : "sys1", txt: `⚠️ ${r.name} 老王暗盘出逃` });
+    } else if (!isHolding(r)) {
+      if (r.sys1_active && r.sys1_card && r.sys1_card.status === "BUY_TRIGGER") {
+        alerts.push({ cls: "buy", code: c, sys: "sys1", txt: `🟢 ${r.name} 四核买点触发` });
+      } else if (r.sys2_active && r.sys2_card && r.sys2_card.status === "BUY_TRIGGER") {
+        alerts.push({ cls: "buy", code: c, sys: "sys2", txt: `🐉 ${r.name} 首板/起爆买点触发` });
+      }
+    }
+  });
+  if (!alerts.length) {
+    el.className = "radar-strip";
+    el.innerHTML = "";
+    return;
+  }
+  el.className = "radar-strip show";
+  el.innerHTML = `
+    <div class="radar-hd"><span>🚨 重点交易异动提醒（${alerts.length}项 · 点卡片直达处理）</span></div>
+    <div class="radar-items">${alerts.slice(0, 6).map(a => `<button type="button" class="radar-chip ${a.cls}" onclick="openStockDetail('${esc(a.code)}','${a.sys}')">${esc(a.txt)}</button>`).join("")}</div>
+  `;
 }
 
 function renderRoomHeader() {
   const wrap = document.getElementById("roomHeaderWrap");
   if (!wrap) return;
   const rows = STATE.rows || [];
+  const capW = (USER_CAPITAL / 10000).toFixed(USER_CAPITAL % 10000 === 0 ? 0 : 1);
 
   if (ACTIVE_ROOM === "hold") {
     const holds = rows.filter(isHolding);
@@ -1410,27 +1839,36 @@ function renderRoomHeader() {
     const f05Ok = Boolean(g2.f05_gate_ok), f01Ok = Boolean(g2.f01_gate_ok);
 
     wrap.innerHTML = `
-      <div class="cap-bar-box">
-        <div class="cap-bar-top">
-          <span>💰 总本金 ${fmtRmb(USER_CAPITAL)} ｜ 持仓 ${holds.length} 只（约占 ${usedPct}% · ${fmtRmb(usedRmb)}）</span>
-          <span style="color:${usedPct >= 80 ? '#f87171' : '#4ade80'};">剩余可用 ${fmtRmb(availRmb)} ｜ 建议还可开 ${leftSlots} 仓</span>
+      <div class="cockpit-card">
+        <div class="cc-top">
+          <div class="cc-left-btns">
+            <button type="button" class="cap-trigger" onclick="openCapitalModal()">💰 本金 ${capW}万 <span class="tri">▾</span></button>
+            <button type="button" class="mode-trigger" onclick="openCapitalModal()">${esc(getRiskModeLabel(RISK_MODE))} <span class="tri">▾</span></button>
+          </div>
+          <div class="cc-stats">
+            <span>持仓 <b>${holds.length}</b> 只(${usedPct}%)</span>
+            <span style="color:${usedPct >= 80 ? '#dc2626' : '#16a34a'};">余 <b>${fmtRmb(availRmb)}</b> · 可开 <b>${leftSlots}</b> 仓</span>
+          </div>
         </div>
-        <div class="cap-track"><div class="cap-fill ${usedPct >= 80 ? 'warn' : ''}" style="width:${usedPct}%;"></div></div>
-      </div>
-      <div class="hub-macro-strip">
-        <div class="hm-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')">
-          🏆 四核波段总闸：${allow1 ? '🟢 允许开新仓' : '🚫 暂锁(' + esc(lock1Short) + ')'}
-        </div>
-        <div class="hm-pill ${(f05Ok || f01Ok) ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">
-          🔷 首板与起爆总闸：🐉首板 ${f05Ok ? '🟢开' : '🚫锁'} ｜ 🌋起爆 ${f01Ok ? '🟢开' : '🚫锁'}
+        <div class="cc-track"><div class="cc-fill ${usedPct >= 80 ? 'warn' : ''}" style="width:${usedPct}%;"></div></div>
+        <div class="cc-gates">
+          <div class="gate-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')">
+            <span>🏆 四核波段总闸</span>
+            <span>${allow1 ? '🟢 允许开新仓' : '🚫 暂锁(' + esc(lock1Short) + ')'}</span>
+          </div>
+          <div class="gate-pill ${(f05Ok || f01Ok) ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">
+            <span>🔷 首板与起爆总闸</span>
+            <span>🐉首板${f05Ok ? '🟢' : '🚫'} ｜ 🌋起爆${f01Ok ? '🟢' : '🚫'}</span>
+          </div>
         </div>
       </div>
       <div class="sub-tabs" data-html2canvas-ignore="true">
-        <button class="stab ${SUB_FILTER.hold === 'all' ? 'active' : ''}" onclick="setSubFilter('hold','all')">🧭 总台全景 (${holds.length + feats.length + watches.length})</button>
-        <button class="stab ${SUB_FILTER.hold === 'holding' ? 'active' : ''}" onclick="setSubFilter('hold','holding')">💼 仅持仓 (${holds.length})</button>
-        <button class="stab ${SUB_FILTER.hold === 'featured' ? 'active' : ''}" onclick="setSubFilter('hold','featured')">⭐ 仅精选好股 (${feats.length})</button>
-        <button class="stab ${SUB_FILTER.hold === 'watch' ? 'active' : ''}" onclick="setSubFilter('hold','watch')">🩺 仅自选 (${watches.length})</button>
-        <button class="stab sel-rj" onclick="selectAllRejectedInRoom('hold')">☑️ 一键全选不合格</button>
+        <button class="stab ${SUB_FILTER.hold === 'all' ? 'active' : ''}" onclick="setSubFilter('hold','all')">全景 (${holds.length + feats.length + watches.length})</button>
+        <button class="stab ${SUB_FILTER.hold === 'holding' ? 'active' : ''}" onclick="setSubFilter('hold','holding')">💼 持仓 (${holds.length})</button>
+        <button class="stab ${SUB_FILTER.hold === 'featured' ? 'active' : ''}" onclick="setSubFilter('hold','featured')">⭐ 精选 (${feats.length})</button>
+        <button class="stab ${SUB_FILTER.hold === 'watch' ? 'active' : ''}" onclick="setSubFilter('hold','watch')">🩺 自选 (${watches.length})</button>
+        <button class="stab sel-rj" onclick="selectAllRejectedInRoom('hold')">☑️ 全选不合格</button>
+        <button class="batch-del-inline js-batch-del-btn" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
       </div>
     `;
     return;
@@ -1454,29 +1892,31 @@ function renderRoomHeader() {
 
     wrap.innerHTML = `
       <div class="room-banner ${allow ? 'ok' : 'lock'}">
-        ${allow
-          ? `🟢 <b>四核波段总闸开启（允许开仓）：</b>上证与中证1000均线达标 ＋ 全主板暖盘（涨 ${mb.up_ratio ?? '-'}% / 3日均 ${mb.ma3_up_ratio ?? '-'}%）＋ 周一至周四合规。`
-          : `🚫 <b>四核波段红锁拦截（今日不开新仓）：</b>${esc(lockTxt)}。（注：仅影响四核波段新开仓，已持仓照常按卖7速砍守护）`}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <span>${allow ? '🟢 <b>四核波段总闸开启</b>' : '🚫 <b>四核波段红锁拦截</b>'}</span>
+          <button type="button" class="mode-trigger" style="padding:2px 8px;font-size:11px;" onclick="openCapitalModal()">${esc(getRiskModeLabel(RISK_MODE))} · ${capW}万 ▾</button>
+        </div>
+        <div>${allow ? `上证与中证1000达标 ＋ 全主板暖盘（涨 ${mb.up_ratio ?? '-'}% / 3日均 ${mb.ma3_up_ratio ?? '-'}%）＋ 周一至周四合规。` : `${esc(lockTxt)}（已持仓照常按卖7速砍守护）。`}</div>
       </div>
       <details class="guide-fold">
-        <summary><span>📖 四核波段怎么看？点此展开 30 秒大白话口诀</span><span>展开 ▾</span></summary>
+        <summary><span>📖 四核波段 30 秒大白话口诀</span><span>展开 ▾</span></summary>
         <div class="guide-body">${guideArr.map(x => `<div>• ${esc(x)}</div>`).join("")}</div>
       </details>
       <div class="sub-tabs" data-html2canvas-ignore="true">
-        <button class="stab ${SUB_FILTER.sys1 === 'all' ? 'active' : ''}" onclick="setSubFilter('sys1','all')">全部四核 (${s1Rows.length})</button>
-        <button class="stab ${SUB_FILTER.sys1 === 't1' ? 'active' : ''}" onclick="setSubFilter('sys1','t1')">🎯 今日可买 (${cT1})</button>
-        <button class="stab ${SUB_FILTER.sys1 === 't0' ? 'active' : ''}" onclick="setSubFilter('sys1','t0')">📋 今日新选 (${cT0})</button>
-        <button class="stab ${SUB_FILTER.sys1 === 'wait_lw' ? 'active' : ''}" onclick="setSubFilter('sys1','wait_lw')">⏳ 待验老王 (${cWL})</button>
-        <button class="stab ${SUB_FILTER.sys1 === 'reject' ? 'active' : ''}" onclick="setSubFilter('sys1','reject')">❌ 不合格待清 (${cRj})</button>
-        ${cRj > 0 ? `<button class="stab sel-rj" onclick="selectAllRejectedInRoom('sys1')">☑️ 一键全选不合格(${cRj})</button>` : ""}
+        <button class="stab ${SUB_FILTER.sys1 === 'all' ? 'active' : ''}" onclick="setSubFilter('sys1','all')">全部 (${s1Rows.length})</button>
+        <button class="stab ${SUB_FILTER.sys1 === 't1' ? 'active' : ''}" onclick="setSubFilter('sys1','t1')">🎯 可买 (${cT1})</button>
+        <button class="stab ${SUB_FILTER.sys1 === 't0' ? 'active' : ''}" onclick="setSubFilter('sys1','t0')">📋 新选 (${cT0})</button>
+        <button class="stab ${SUB_FILTER.sys1 === 'wait_lw' ? 'active' : ''}" onclick="setSubFilter('sys1','wait_lw')">⏳ 待验 (${cWL})</button>
+        <button class="stab ${SUB_FILTER.sys1 === 'reject' ? 'active' : ''}" onclick="setSubFilter('sys1','reject')">❌ 废票 (${cRj})</button>
+        <button class="stab sel-rj" onclick="selectAllRejectedInRoom('sys1')">☑️ 全选不合格${cRj > 0 ? '(' + cRj + ')' : ''}</button>
+        <button class="batch-del-inline js-batch-del-btn" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
       </div>
     `;
     return;
   }
 
   const g2 = STATE.sys2_gate || {};
-  const f05Ok = Boolean(g2.f05_gate_ok);
-  const f01Ok = Boolean(g2.f01_gate_ok);
+  const f05Ok = Boolean(g2.f05_gate_ok), f01Ok = Boolean(g2.f01_gate_ok);
   const guide2 = (STATE.plugins && STATE.plugins.sys2 && STATE.plugins.sys2.quick_guide) || [
     "【定位与仓位】🐉游龙·锁筹真龙首板为主仓(2槽×25%，≥50亿优先)；🌋火山·底部蓄势起爆为轻仓波段(2槽×12.5%)。",
     "【买法】🐉锁筹首板次日09:30~10:00水下-1.5%~-3.2%企稳低吸(砸穿-3.5%作废)；🌋底部起爆当日尾盘14:35~14:55稳均价买。",
@@ -1489,41 +1929,30 @@ function renderRoomHeader() {
 
   wrap.innerHTML = `
     <div class="room-banner ${(f05Ok || f01Ok) ? 'ok' : 'lock'}">
-      🔷 <b>首板与起爆专属大盘开关（独立运行）：</b>
-      上证20日线 <b>${g2.sh_bull20 ? '🟢开' : '🔴关'}</b> ｜
-      上证60日季线安全 <b>${g2.sh_ma60_safe ? '🟢开' : '🔴关'}</b> ｜
-      暖盘非周五 <b>${g2.mkt_up_ok ? '🟢开' : '🔴关'}</b> ｜
-      情绪安全(跌停&lt;25) <b>${g2.nuke_safe ? '🟢开' : '🔴关'}</b>
-      → 🐉锁筹首板：<b>${f05Ok ? '🟢允许' : '🚫暂锁'}</b> ｜ 🌋底部起爆：<b>${f01Ok ? '🟢允许' : '🚫暂锁'}</b>
+      🔷 <b>首板与起爆专属总闸：</b>
+      20日线<b>${g2.sh_bull20 ? '🟢' : '🔴'}</b> · 60日季线<b>${g2.sh_ma60_safe ? '🟢' : '🔴'}</b> · 暖盘非周五<b>${g2.mkt_up_ok ? '🟢' : '🔴'}</b> · 跌停安全<b>${g2.nuke_safe ? '🟢' : '🔴'}</b>
+      → 🐉首板 <b>${f05Ok ? '🟢开' : '🚫锁'}</b> ｜ 🌋起爆 <b>${f01Ok ? '🟢开' : '🚫锁'}</b>
     </div>
     <details class="guide-fold">
-      <summary><span>📖 首板与起爆怎么看？点此展开 30 秒大白话口诀</span><span>展开 ▾</span></summary>
+      <summary><span>📖 首板与起爆 30 秒大白话口诀</span><span>展开 ▾</span></summary>
       <div class="guide-body">${guide2.map(x => `<div>• ${esc(x)}</div>`).join("")}</div>
     </details>
     <div class="sub-tabs" data-html2canvas-ignore="true">
       <button class="stab ${SUB_FILTER.sys2 === 'all' ? 'active' : ''}" onclick="setSubFilter('sys2','all')">全部 (${s2Rows.length})</button>
-      <button class="stab ${SUB_FILTER.sys2 === 'f05' ? 'active' : ''}" onclick="setSubFilter('sys2','f05')">🐉 锁筹首板·25%主仓 (${cF05})</button>
-      <button class="stab ${SUB_FILTER.sys2 === 'f01' ? 'active' : ''}" onclick="setSubFilter('sys2','f01')">🌋 底部起爆·12.5%轻仓 (${cF01})</button>
-      <button class="stab ${SUB_FILTER.sys2 === 'reject' ? 'active' : ''}" onclick="setSubFilter('sys2','reject')">❌ 暗盘否决待清 (${cR2})</button>
-      ${cR2 > 0 ? `<button class="stab sel-rj" onclick="selectAllRejectedInRoom('sys2')">☑️ 一键全选不合格(${cR2})</button>` : ""}
+      <button class="stab ${SUB_FILTER.sys2 === 'f05' ? 'active' : ''}" onclick="setSubFilter('sys2','f05')">🐉 锁筹首板 (${cF05})</button>
+      <button class="stab ${SUB_FILTER.sys2 === 'f01' ? 'active' : ''}" onclick="setSubFilter('sys2','f01')">🌋 底部起爆 (${cF01})</button>
+      <button class="stab ${SUB_FILTER.sys2 === 'reject' ? 'active' : ''}" onclick="setSubFilter('sys2','reject')">❌ 否决 (${cR2})</button>
+      <button class="stab sel-rj" onclick="selectAllRejectedInRoom('sys2')">☑️ 全选不合格${cR2 > 0 ? '(' + cR2 + ')' : ''}</button>
+      <button class="batch-del-inline js-batch-del-btn" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
     </div>
   `;
 }
 
-function switchRoom(rm) {
-  ACTIVE_ROOM = rm;
-  renderAll();
-}
-function setSubFilter(rm, sub) {
-  SUB_FILTER[rm] = sub;
-  renderAll();
-}
-function toggleHubWatchFold() {
-  HUB_WATCH_OPEN = !HUB_WATCH_OPEN;
-  renderTable();
-}
+function switchRoom(rm) { ACTIVE_ROOM = rm; renderAll(); }
+function setSubFilter(rm, sub) { SUB_FILTER[rm] = sub; renderAll(); }
+function toggleHubWatchFold() { HUB_WATCH_OPEN = !HUB_WATCH_OPEN; renderTable(); }
 
-function buildStockRowHtml(r, forcedSys) {
+function _extractRowMeta(r, forcedSys) {
   const c = String(r.code || "").trim();
   const viewSys = forcedSys || ((ACTIVE_ROOM === "sys2") ? "sys2" : ((ACTIVE_ROOM === "hold" && (r.hold_strategy_id === "sys2_v193" || (isSys2Featured(r) && !isSys1Featured(r)))) ? "sys2" : "sys1"));
   const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
@@ -1544,13 +1973,12 @@ function buildStockRowHtml(r, forcedSys) {
     scBadge = `<span class="sc-badge ${s2sc >= 85 && card.status !== 'REJECT' ? 'hi' : (card.status === 'REJECT' ? 'bad' : 'obs')}">${s2sc || '-'}</span>`;
   } else {
     const rk = Number(card.rank_score ?? r.rank_score ?? 0);
-    // 严格三档视觉区分：只有真正四核主战且>=78分才亮深绿牌；自选体检(<=59)一律用浅灰蓝牌，绝不误导！
     const bCls = card.status === "REJECT" ? "bad" : (isCore1 ? (rk >= 78 ? "hi" : "") : (r.pool_type === "DIAG" ? "diag" : "obs"));
     scBadge = `<span class="sc-badge ${bCls}">${rk}</span>`;
   }
 
   const tags = [];
-  if (r.dual_resonance) tags.push(`<span class="chip dual">🔥双系统同时看中</span>`);
+  if (r.dual_resonance) tags.push(`<span class="chip dual">🔥双系统共振</span>`);
   if (isH) {
     const ruleShort = (r.exit_profile && r.exit_profile.rule_cn)
       ? r.exit_profile.rule_cn.split("·")[0]
@@ -1561,7 +1989,6 @@ function buildStockRowHtml(r, forcedSys) {
     const tCn = card.tier_cn || (viewSys === "sys2" ? "首板与起爆" : "自选体检");
     const sysPrefix = (ACTIVE_ROOM === "hold" && isHubFeatured(r)) ? (viewSys === "sys2" ? "🔷" : "🏆") : "";
     tags.push(`<span class="chip ${viewSys === 'sys2' ? 'teal' : (isCore1 ? 'gold' : 'gray')}">${esc(sysPrefix + tIcon + tCn)}</span>`);
-    // 在自选体检视角下，如果刚好命中了首板/起爆，自动亮双视角命中灯！
     if (viewSys === "sys1" && r.sys2_active && r.sys2_card && r.sys2_card.status !== "REJECT") {
       tags.push(`<span class="chip teal">🔷命中${esc(r.sys2_card.tier_cn || "首板/起爆")}</span>`);
     }
@@ -1574,85 +2001,140 @@ function buildStockRowHtml(r, forcedSys) {
   const sigDesc = viewSys === "sys2"
     ? (card.style_cn || (card.matched ? "独立双条件命中" : "自选双视角体检"))
     : (r.hit_summary || `${r.lights || 0}灯亮`);
-
   const tone = card.tone || "wait";
   const rowCls = isH ? "row-hold" : (tone === "buy" ? "row-buy" : (tone === "stop" ? "row-stop" : (tone === "warn" ? "row-warn" : "row-wait")));
   const posLine = (!isH && card.show_position) ? `<div class="pos-calc-line">${esc(calcSharesLine(r, viewSys))}</div>` : "";
   const daMini = da
-    ? `<div style="font-size:10.3px;color:#475569;margin-top:2px;">${esc(da.pull_grade.split("·")[0])} · 压顶<b>${da.ov_2_12_pct}%</b> · 盈亏比<b>${da.rr_space}:1</b></div>`
+    ? `<div style="font-size:10.4px;color:#475569;margin-top:2px;">${esc(da.pull_grade.split("·")[0])} · 压顶<b>${da.ov_2_12_pct}%</b> · 盈亏比<b>${da.rr_space}:1</b></div>`
     : (card.ruler ? `<div style="font-size:10.5px;color:#64748b;margin-top:2px;">止损 <b style="color:#dc2626;">${Number(card.ruler.stop_line || 0).toFixed(2)}</b> ｜ 目标 <b style="color:#16a34a;">${Number(card.ruler.sell_lo || 0).toFixed(2)}</b></div>` : "");
 
   const lwTsFmt = fmtShortTs(r.lw_ts);
-  const lwIsToday = Boolean(r.lw_ts && String(r.lw_ts).slice(0, 10) >= String(STATE.trade_date || ""));
+  const lwStale = lw3.has_lw && isTsStaleMinutes(r.lw_ts, 60);
   const lwTsTag = lw3.has_lw
-    ? `<span class="lw-ts-pill ${lwIsToday ? '' : 'stale'}">🕒 ${esc(lwTsFmt || "已验")}验</span>`
+    ? `<span class="lw-ts-pill ${lwStale ? 'stale' : ''}">🕒 ${esc(lwTsFmt || "已验")}${lwStale ? "·待复验" : "验"}</span>`
     : `<span class="lw-ts-pill miss">⏳ 未验老王</span>`;
-  const lwHtml = lw3.has_lw
-    ? `<div class="lw-col">明 ${esc(fmtWan(lw3.mp_wan))}<br>暗 <b>${esc(fmtWan(lw3.ap_wan))}</b><br>${lwTsTag}<br><span style="font-size:10px;color:#475569;">${esc(lw3.short_badge || lw3.day_badge || "")}</span></div>`
-    : `<div class="lw-col">${lwTsTag}<br><span style="font-size:10px;color:#94a3b8;">点⚡验老王或右侧查</span></div>`;
 
+  return { c, viewSys, card, lw3, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, lwTsTag };
+}
+
+// 三星 Fold8 Ultra 展开态（宽屏 >= 680px）：金融宽表行（操作栏固定宽度，永不竖排折字）
+function buildStockRowHtml(r, forcedSys) {
+  const m = _extractRowMeta(r, forcedSys);
+  const lwHtml = m.lw3.has_lw
+    ? `<div class="lw-col">明 ${esc(fmtWan(m.lw3.mp_wan))}<br>暗 <b>${esc(fmtWan(m.lw3.ap_wan))}</b><br>${m.lwTsTag}<br><span style="font-size:10px;color:#475569;">${esc(m.lw3.short_badge || m.lw3.day_badge || "")}</span></div>`
+    : `<div class="lw-col">${m.lwTsTag}<br><span style="font-size:10px;color:#94a3b8;">点底栏⚡一键更新</span></div>`;
   return `
-    <tr class="${rowCls}">
+    <tr class="${m.rowCls}">
       <td>
         <div class="stk-cell">
-          <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(c)}',this.checked)">
-          <div class="stk-info" onclick="openStockDetail('${esc(c)}','${viewSys}')">
-            <div class="stk-r1">${scBadge}<span class="stk-name">${esc(r.name)}</span></div>
-            <div class="stk-sub">${esc(c)} · ${r.mv ? Math.round(r.mv) + '亿' : ''} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}</div>
-            <div class="stk-tags">${tags.join("")}</div>
+          <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
+          <div class="stk-info" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
+            <div class="stk-r1">${m.scBadge}<span class="stk-name">${esc(r.name)}</span></div>
+            <div class="stk-sub">${esc(m.c)} · ${r.mv ? Math.round(r.mv) + '亿' : ''} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}</div>
+            <div class="stk-tags">${m.tags.join("")}</div>
           </div>
         </div>
       </td>
-      <td style="cursor:pointer;" onclick="openStockDetail('${esc(c)}','${viewSys}')">
-        <div style="font-size:11px;color:#475569;font-weight:700;margin-bottom:2px;">${esc(sigDesc)}</div>
-        <span style="font-size:13.5px;font-weight:900;" data-live-px="${esc(c)}">${px.toFixed(2)}</span>
-        <span class="${chg >= 0 ? 'up' : 'down'}" style="margin-left:3px;font-size:11.5px;" data-live-chg="${esc(c)}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span>
+      <td style="cursor:pointer;" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
+        <div style="font-size:11px;color:#475569;font-weight:700;margin-bottom:2px;">${esc(m.sigDesc)}</div>
+        <span style="font-size:14px;font-weight:900;" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</span>
+        <span class="${m.chg >= 0 ? 'up' : 'down'}" style="margin-left:3px;font-size:11.6px;" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</span>
       </td>
-      <td style="cursor:pointer;white-space:normal;min-width:195px;" onclick="openStockDetail('${esc(c)}','${viewSys}')">
-        <div class="verdict-pill ${esc(tone)}">${esc(card.headline || "查看深度体检")}</div>
-        ${posLine}
-        ${daMini}
+      <td style="cursor:pointer;white-space:normal;min-width:190px;text-align:left;" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
+        <div class="verdict-pill ${esc(m.tone)}">${esc(m.card.headline || "查看深度体检")}</div>
+        ${m.posLine}
+        ${m.daMini}
       </td>
       <td>${lwHtml}</td>
-      <td>
+      <td class="act-td">
         <div class="act-grid">
-          <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openStockDetail('${esc(c)}','${viewSys}')">${r.need_calc ? '☁️ 算图' : '📊 体检'}</button>
-          <button class="btn-mini bm-hold ${isH ? 'on' : ''}" onclick="openHoldModal('${esc(c)}','${viewSys}')">${isH ? '💼 卖出' : '+ 买入'}</button>
-          <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 验资</button>
-          <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')">🗑️ 删</button>
+          <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">${r.need_calc ? '☁️ 算图' : '📊 体检'}</button>
+          <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼 卖出' : '+ 买入'}</button>
+          <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">⚡ 验资</button>
+          <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')">🗑️ 删</button>
         </div>
       </td>
     </tr>
   `;
 }
 
-function _wrapHubSectionTable(rowsHtml, emptyMsg) {
+// 三星 Fold8 Ultra 外屏闭合态（窄屏 < 680px）：苹果金融级单手卡片（零横向滚动！）
+function buildStockCardHtml(r, forcedSys) {
+  const m = _extractRowMeta(r, forcedSys);
+  const lwLine = m.lw3.has_lw
+    ? `<span>明 ${esc(fmtWan(m.lw3.mp_wan))} · 暗 <b>${esc(fmtWan(m.lw3.ap_wan))}</b></span><span>${m.lwTsTag}</span>`
+    : `<span>${m.lwTsTag}</span><span style="color:#94a3b8;">${esc(m.sigDesc)}</span>`;
   return `
-    <div class="hub-table-wrap">
+    <div class="stk-card ${m.rowCls}">
+      <div class="sc-top">
+        <div class="stk-cell" style="flex:1;min-width:0;">
+          <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
+          <div class="stk-info" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
+            <div class="stk-r1">${m.scBadge}<span class="stk-name">${esc(r.name)}</span></div>
+            <div class="stk-sub">${esc(m.c)} · ${r.mv ? Math.round(r.mv) + '亿' : ''} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}</div>
+            <div class="stk-tags">${m.tags.join("")}</div>
+          </div>
+        </div>
+        <div class="sc-px-box" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
+          <div class="sc-px" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
+          <div class="sc-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
+        </div>
+      </div>
+      <div class="sc-mid" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
+        <div class="verdict-pill ${esc(m.tone)}">${esc(m.card.headline || "查看深度体检")}</div>
+        ${m.posLine}
+        ${m.daMini}
+      </div>
+      <div class="sc-lw-row">${lwLine}</div>
+      <div class="sc-acts">
+        <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">${r.need_calc ? '☁️ 算图' : '📊 体检'}</button>
+        <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼 卖出' : '+ 买入'}</button>
+        <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">⚡ 验资</button>
+        <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')">🗑️ 删</button>
+      </div>
+    </div>
+  `;
+}
+
+function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = false) {
+  if (!list.length) {
+    return `<div class="${isStandalone ? 'table-box' : 'hub-table-wrap'}" style="padding:18px;text-align:center;color:#64748b;font-size:12.4px;">${emptyMsg}</div>`;
+  }
+  if (IS_COMPACT_VIEW) {
+    const cards = list.map(r => buildStockCardHtml(r, typeof forcedSysFn === "function" ? forcedSysFn(r) : forcedSysFn)).join("");
+    return `<div class="card-flow-wrap ${isStandalone ? 'standalone' : ''}">${cards}</div>`;
+  }
+  const rowsHtml = list.map(r => buildStockRowHtml(r, typeof forcedSysFn === "function" ? forcedSysFn(r) : forcedSysFn)).join("");
+  return `
+    <div class="${isStandalone ? 'table-box' : 'hub-table-wrap'}">
       <table>
         <thead>
           <tr>
-            <th><span>分数 · 股票与所属系统</span></th>
-            <th>命中信号 / 现价</th>
-            <th>独立裁决 / 筹码压撑</th>
-            <th>老王明暗盘 / 时间</th>
-            <th>操作</th>
+            <th>
+              <div class="stk-cell">
+                ${isStandalone ? '<input type="checkbox" class="stk-chk" id="chkAll" onchange="toggleSelectAll(this.checked)">' : ''}
+                <span>分数 · 股票与级别</span>
+              </div>
+            </th>
+            <th>信号 / 现价</th>
+            <th style="text-align:left;">独立裁决 / 筹码压撑</th>
+            <th>老王明暗盘</th>
+            <th class="act-td">操作</th>
           </tr>
         </thead>
-        <tbody>${rowsHtml || `<tr><td colspan="5" style="padding:18px;color:#64748b;font-size:12.4px;">${emptyMsg}</td></tr>`}</tbody>
+        <tbody>${rowsHtml}</tbody>
       </table>
     </div>
   `;
 }
 
 function renderTable() {
+  IS_COMPACT_VIEW = window.innerWidth < 680;
   const hubWrap = document.getElementById("hubSectionsWrap");
   const singleWrap = document.getElementById("singleTableWrap");
-  const tbody = document.getElementById("tbody");
 
-  // 🧭 实战总台：采用清晰的三段分块（我的持仓 / 今日双系统精选好股 / 我的自选与诊股）
   if (ACTIVE_ROOM === "hold" && SUB_FILTER.hold === "all") {
-    if (singleWrap) singleWrap.style.display = "none";
+    if (singleWrap) { singleWrap.style.display = "none"; singleWrap.innerHTML = ""; }
     if (hubWrap) {
       hubWrap.style.display = "block";
       const rows = STATE.rows || [];
@@ -1660,58 +2142,48 @@ function renderTable() {
       const feats = rows.filter(isHubFeatured);
       const watches = rows.filter(isWatchlistOnly);
 
-      const holdHtml = holds.map(r => buildStockRowHtml(r, r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1")).join("");
-      const featHtml = feats.map(r => buildStockRowHtml(r, (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1")).join("");
-      const watchHtml = watches.map(r => buildStockRowHtml(r, "sys1")).join("");
+      const holdBlock = holds.length
+        ? `<div class="hub-sec-bar hold"><span>💼 一、我的实盘持仓 (${holds.length})</span><span class="hub-sec-sub">独立规则守护 · 卖出彻底移出</span></div>${_renderStockCollection(holds, r => r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1", "")}`
+        : `<div class="hold-empty-slim"><span>💼 <b>我的实盘持仓 (0)</b> · 在下方精选或策略房点「+买入」即可记入并开启15秒实时闹钟</span></div>`;
 
       hubWrap.innerHTML = `
-        <div class="hub-sec-bar hold">
-          <span>💼 一、我的实盘持仓 (${holds.length})</span>
-          <span class="hub-sec-sub">每只锁定买入规则独立盯卖 · 卖出后彻底移出</span>
-        </div>
-        ${_wrapHubSectionTable(holdHtml, "暂无持仓（在下方精选或策略房间点「+买入」即可记入持仓并开启闹钟守护）")}
-
+        ${holdBlock}
         <div class="hub-sec-bar gold">
           <span>⭐ 二、今日双系统精选好股 (${feats.length})</span>
-          <span class="hub-sec-sub">仅展示通过各自风控的好股 · 各用各的分、各走各的图</span>
+          <span class="hub-sec-sub">各用各的分 · 各走各的图</span>
         </div>
-        ${_wrapHubSectionTable(featHtml, "今日双系统暂无通过终审的精选好股（可点「🎯 双系统选股」或先点「⚡ 验老王(全盘)」完成验资）")}
+        ${_renderStockCollection(feats, r => (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1", "今日双系统暂无通过终审的精选好股（可点底栏「🎯 选股」或「⚡ 一键更新」完成验资）")}
 
-        <div class="hub-sec-bar watch" onclick="toggleHubWatchFold()">
-          <span>🩺 三、我的自选与诊股 (${watches.length}) · 无策略信号封顶≤59分</span>
+        <div class="hub-sec-bar watch ${HUB_WATCH_OPEN ? '' : 'folded'}" onclick="toggleHubWatchFold()">
+          <span>🩺 三、我的自选与诊股 (${watches.length}) · 无策略信号≤59分</span>
           <span class="hub-sec-sub">${HUB_WATCH_OPEN ? "点击折叠 ▲" : "点击展开 ▼"}</span>
         </div>
-        ${HUB_WATCH_OPEN ? _wrapHubSectionTable(watchHtml, "暂无手动自选股（点顶部「🩺 诊股/加自选」输入名称或代码即可添加）") : ""}
+        ${HUB_WATCH_OPEN ? _renderStockCollection(watches, "sys1", "暂无手动自选股（点底栏「🩺 加自选」输入名称或代码即刻秒出图）") : ""}
       `;
     }
     updateSelectUI();
     return;
   }
 
-  // 独立专研房或单区块筛选
   if (hubWrap) { hubWrap.style.display = "none"; hubWrap.innerHTML = ""; }
-  if (singleWrap) singleWrap.style.display = "block";
-  if (!tbody) return;
-
-  const rows = getRoomRows(ACTIVE_ROOM);
-  if (!rows.length) {
+  if (singleWrap) {
+    singleWrap.style.display = "block";
+    const rows = getRoomRows(ACTIVE_ROOM);
     const emptyHint = ACTIVE_ROOM === "hold"
-      ? "当前筛选下暂无股票。可切换「🧭 总台全景」查看全部板块，或点顶部「🩺 诊股/加自选」添加。"
+      ? "当前筛选下暂无股票，可点「全景」查看全部或点底栏「🩺 加自选」添加。"
       : (ACTIVE_ROOM === "sys1"
-        ? "当前筛选下暂无四核波段股票。可点「🎯 双系统选股」扫描全主板，或切换上方子筛选。"
-        : "当前筛选下暂无首板与起爆股票。可点「🎯 双系统选股」扫描全主板。");
-    tbody.innerHTML = `<tr><td colspan="5" style="padding:26px;color:#64748b;font-size:13px;">${emptyHint}</td></tr>`;
-    updateSelectUI();
-    return;
+        ? "当前筛选下暂无四核波段股票，可点底栏「🎯 选股」扫描全主板。"
+        : "当前筛选下暂无首板与起爆股票，可点底栏「🎯 选股」扫描全主板。");
+    const sysFn = ACTIVE_ROOM === "sys2" ? "sys2" : (ACTIVE_ROOM === "sys1" ? "sys1" : null);
+    singleWrap.innerHTML = _renderStockCollection(rows, sysFn, emptyHint, true);
   }
-
-  tbody.innerHTML = rows.map(r => buildStockRowHtml(r, ACTIVE_ROOM === "sys2" ? "sys2" : (ACTIVE_ROOM === "sys1" ? "sys1" : null))).join("");
   updateSelectUI();
 }
 
 function renderAll() {
   updateTopControls();
   renderRoomHeader();
+  renderAlertRadarStrip();
   renderTable();
 }
 function disposeAllCharts() {
@@ -2256,14 +2728,24 @@ async function hydrateStockLocalFast(code, forceHist = false) {
 async function fastRefreshCurrentStock() {
   if (!OPEN_CODE) return;
   const c = OPEN_CODE;
-  showToast(`⚡ 正在秒刷 ${esc(c)} 今日行情、分时、10日曲线与筹码峰（历史K线已缓存）...`, "busy");
+  showToast(`⚡ 正在原地秒刷 ${esc(c)} 今日行情、分时、10日曲线与筹码峰…`, "busy");
   const t0 = Date.now();
-  await hydrateStockLocalFast(c, false);
-  INTRADAY_CACHE[c] = null;
-  MULTIDAY_CACHE[`${c}_10`] = null;
-  const ms = Date.now() - t0;
-  if (OPEN_CODE === c) openStockDetail(c, OPEN_VIEW_SYS);
-  showToast(`✅ 秒刷完成（耗时 ${(ms / 1000).toFixed(1)} 秒，仅更新今日数据，历史K线零重拉）！`, "done", 3200);
+  try {
+    const bundle = await hydrateStockLocalFast(c, false);
+    INTRADAY_CACHE[c] = null;
+    MULTIDAY_CACHE[`${c}_10`] = null;
+    const sec = ((Date.now() - t0) / 1000).toFixed(1);
+    if (OPEN_CODE === c) {
+      await openStockDetail(c, OPEN_VIEW_SYS, { preserveScroll: true, forceTopFetch: true });
+    }
+    if (bundle) {
+      showToast(`✅ 原地秒刷成功（${sec}秒 · 仅更新今日数据，位置未跳动）`, "done", 3200);
+    } else {
+      showToast(`⚠️ 今日行情刷新偏慢（${sec}秒），已保留原有视图，可点重试`, "warn", 4200, () => fastRefreshCurrentStock());
+    }
+  } catch (e) {
+    showToast(`❌ 秒刷失败：${esc((e && e.message) || e)}`, "err", 5000, () => fastRefreshCurrentStock());
+  }
 }
 
 async function ensureChartsLoaded(force = false) {
@@ -3106,10 +3588,15 @@ async function renderTopChartTab(tabKey, forceFetch = false) {
   }
 }
 
-async function openStockDetail(code, viewSys) {
+
+async function openStockDetail(code, viewSys, opts = {}) {
   const c = String(code || "").trim();
   const r = (STATE.rows || []).find(x => String(x.code).trim() === c);
   if (!r) return;
+  const dm = document.getElementById("detailModal");
+  const keepScroll = Boolean(opts && opts.preserveScroll && dm && dm.classList.contains("show") && OPEN_CODE === c);
+  const savedScrollTop = keepScroll ? dm.scrollTop : 0;
+
   MODAL_OPEN_SEQ++;
   const mySeq = MODAL_OPEN_SEQ;
   OPEN_CODE = c;
@@ -3122,27 +3609,40 @@ async function openStockDetail(code, viewSys) {
   const chg = Number(r.change_pct || 0);
   const isH = isHolding(r);
   const posLine = (!isH && card.show_position) ? `<div style="margin-top:6px;font-size:12px;color:#4ade80;font-weight:800;">💰 建议仓位：${esc(calcSharesLine(r, OPEN_VIEW_SYS))}</div>` : "";
+  const lwStale = lw3.has_lw && isTsStaleMinutes(r.lw_ts, 60);
+  const lwPillHtml = lw3.has_lw
+    ? `<span class="ds-fpill ${lwStale ? 'warn' : 'ok'}">⚡ 老王 ${esc(fmtShortTs(r.lw_ts) || "已验")}${lwStale ? "·已超60分建议复验" : "·鲜活"}</span>`
+    : `<span class="ds-fpill warn">⏳ 尚未验老王</span>`;
+  const chNow = CHARTS_MAP[c];
+  const chartSrcPill = (chNow && !chNow.is_local_only && Array.isArray(chNow.l_rows) && chNow.l_rows.length === 6)
+    ? `<span class="ds-fpill ok">☁️ 云端四核精标就绪</span>`
+    : `<span class="ds-fpill">⚡ 手机本地1秒算图</span>`;
 
   const sheet = document.getElementById("detailSheet");
   sheet.innerHTML = `
     <div class="ds-head">
-      <div>
+      <div style="min-width:0;flex:1;">
         <div class="ds-title">${esc(r.name)} (${esc(c)}) <span id="modalLivePx" class="${chg >= 0 ? 'up' : 'down'}" style="margin-left:6px;">${px.toFixed(2)} (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)</span></div>
         <div class="ds-sub">${esc(r.real_industry || "沪深主板")} ｜ 流通 ${r.mv ? Math.round(r.mv) + '亿' : '-'} ｜ 换手 ${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}${r.dual_resonance ? ' ｜ 🔥双系统同时看中' : ''}</div>
+        <div class="ds-fresh-bar">
+          <span class="ds-fpill ok">🕒 现价 ${esc(LAST_LIVE_STR)}</span>
+          ${lwPillHtml}
+          ${chartSrcPill}
+        </div>
       </div>
       <button class="ds-close" onclick="closeDetailModal()">关闭 ✕</button>
     </div>
 
     <div class="view-switch">
-      <button class="vs-btn ${OPEN_VIEW_SYS === 'sys1' ? 'active s1' : ''}" onclick="openStockDetail('${esc(c)}','sys1')">🏆 用四核波段看${r.sys1_active ? '（已命中）' : '（体检）'}</button>
-      <button class="vs-btn ${OPEN_VIEW_SYS === 'sys2' ? 'active s2' : ''}" onclick="openStockDetail('${esc(c)}','sys2')">🔷 用首板与起爆看${r.sys2_active ? '（已命中）' : '（体检）'}</button>
+      <button class="vs-btn ${OPEN_VIEW_SYS === 'sys1' ? 'active s1' : ''}" onclick="openStockDetail('${esc(c)}','sys1',{preserveScroll:true})">🏆 用四核波段看${r.sys1_active ? '（已命中）' : '（体检）'}</button>
+      <button class="vs-btn ${OPEN_VIEW_SYS === 'sys2' ? 'active s2' : ''}" onclick="openStockDetail('${esc(c)}','sys2',{preserveScroll:true})">🔷 用首板与起爆看${r.sys2_active ? '（已命中）' : '（体检）'}</button>
     </div>
 
     <div class="ds-act-bar" data-html2canvas-ignore="true">
-      <button class="ds-btn lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 复验老王${r.lw_ts ? ' (' + esc(fmtShortTs(r.lw_ts)) + ')' : '(未验)'}</button>
+      <button class="ds-btn lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 复验老王</button>
       <button class="ds-btn hold" onclick="openHoldModal('${esc(c)}','${OPEN_VIEW_SYS}')">${isH ? '💼 卖出/持仓' : '+ 记入持仓'}</button>
       <button class="ds-btn shot" id="btnDetailShot" onclick="captureDetailScreenshot()">📸 截长图</button>
-      <button class="ds-btn" onclick="fastRefreshCurrentStock()">⚡ 秒刷今日</button>
+      <button class="ds-btn" onclick="fastRefreshCurrentStock()">⚡ 原地秒刷</button>
       <button class="ds-btn del" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')">🗑️ 移出</button>
     </div>
 
@@ -3150,7 +3650,7 @@ async function openStockDetail(code, viewSys) {
 
     <div class="split-3-card">
       <div class="s3-row"><span class="s3-lbl">① 价格位置</span><span>${esc((card.ruler && card.ruler.stage) || "查看上方价格标尺")}（现价 <b>${px.toFixed(2)}</b>）</span></div>
-      <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未查老王明暗盘（动手前先点上方「单票复验老王」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
+      <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未查老王明暗盘（动手前先点上方「复验老王」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
       <div class="s3-row"><span class="s3-lbl s">③ 临盘动向</span><span>${esc(lw3.short_text || "隔5~10分钟复验老王即可查看即时承接强弱")}</span></div>
     </div>
 
@@ -3178,25 +3678,26 @@ async function openStockDetail(code, viewSys) {
     ${r.deep_audit ? buildDeepAuditSectionHtml(r.deep_audit) : buildPendingCalcCardHtml(c, r.name)}
 
     <div class="layer-sec-lbl"><span>③ ${OPEN_VIEW_SYS === 'sys2' ? '🔷 首板与起爆专属四联图' : '🏆 四核波段专属四联图'}（轻点任意图全屏放大）</span><span>双系统独立指标</span></div>
-    <div id="quadChartsBox" style="color:#94a3b8;text-align:center;padding:18px;font-size:12px;">⏳ 正在加载后端真实图表数据...</div>
+    <div id="quadChartsBox" style="color:#94a3b8;text-align:center;padding:18px;font-size:12px;">⏳ 正在加载图表数据...</div>
     <div class="shot-wm">双系统实战驾驶舱 · ${OPEN_VIEW_SYS === 'sys2' ? '🔷首板与起爆视角' : '🏆四核波段视角'} · 截屏时间 ${esc(getBjNow().full)}</div>
   `;
 
-  document.getElementById("detailModal").classList.add("show");
+  dm.classList.add("show");
+  if (keepScroll) dm.scrollTop = savedScrollTop;
+  else dm.scrollTop = 0;
+
   disposeAllCharts();
-  renderTopChartTab(OPEN_TOP_TAB || "fs", OPEN_TOP_TAB === "fs");
+  renderTopChartTab(OPEN_TOP_TAB || "fs", Boolean(opts && opts.forceTopFetch) || OPEN_TOP_TAB === "fs");
 
   if (!CHARTS_MAP[c]) {
     await ensureChartsLoaded(false);
     if (mySeq !== MODAL_OPEN_SEQ || OPEN_CODE !== c) return;
   }
 
-  // 若尚无云端图或筹码体检（如刚秒加的自选股），0.5秒手机本地直接算出筹码峰+压撑+首板4联图+日K！
   if ((!CHARTS_MAP[c] || !r.deep_audit) && typeof echarts !== "undefined") {
     const localOk = await hydrateStockLocalFast(c, false);
     if (mySeq !== MODAL_OPEN_SEQ || OPEN_CODE !== c) return;
     if (localOk) {
-      // 无闪烁局部注入第2层筹码深度体检卡，避免重绘顶部已渲染好的分时/10日图！
       const pendEl = document.querySelector("#detailSheet .pending-calc-box");
       if (pendEl && r.deep_audit) {
         const tmp = document.createElement("div");
@@ -3220,11 +3721,11 @@ async function openStockDetail(code, viewSys) {
     }
   }
   if (!ch || typeof echarts === "undefined") {
-    box.innerHTML = `<div class="pane-box" style="padding:14px;text-align:center;color:#94a3b8;">暂未拉取到行情数据，请点上方「⚡ 秒刷今日」或「☁️ 单票云端补算」。</div>`;
+    box.innerHTML = `<div class="pane-box" style="padding:14px;text-align:center;color:#94a3b8;">暂未拉取到行情数据，请点上方「⚡ 原地秒刷」或「☁️ 单票云端补算」。</div>`;
+    if (keepScroll) dm.scrollTop = savedScrollTop;
     return;
   }
 
-  // 若该股为本地秒算模式且用户正在看四核波段视角：展示真实日K+筹码压顶+吸筹量比+成交量，同时保留「☁️ 补算云端四核汉字标志(启/底/突/吸)」入口（绝不伪造六灯！）
   if (OPEN_VIEW_SYS === "sys1" && ch.is_local_only && ch.sys2_chart) {
     const s2c = ch.sys2_chart;
     box.innerHTML = `
@@ -3251,6 +3752,7 @@ async function openStockDetail(code, viewSys) {
     document.getElementById("pLocChip").onclick = () => openZoomChart("s2_chip", "近60日获利盘 vs 套牢压顶", "红线=获利盘(%) / 绿线=上方套牢(%)", "压顶越低越容易拉升");
     document.getElementById("pLocUdv").onclick = () => openZoomChart("s2_udv", "近10日吸筹量比", "上涨日均量 ÷ 下跌日均量", "≥1.20 代表买盘明显强于抛压");
     document.getElementById("pLocVol").onclick = () => openZoomChart("s2_vol", "成交量与均量", "万手", "黄线=5日均量 / 紫线=20日均量");
+    if (keepScroll) dm.scrollTop = savedScrollTop;
     return;
   }
 
@@ -3258,6 +3760,7 @@ async function openStockDetail(code, viewSys) {
     const s2c = ch.sys2_chart;
     if (!s2c) {
       box.innerHTML = `<div class="pane-box" style="padding:18px;text-align:center;color:#94a3b8;">该股尚未生成首板起爆专属四图，请运行一次同步刷新。</div>`;
+      if (keepScroll) dm.scrollTop = savedScrollTop;
       return;
     }
     box.innerHTML = `
@@ -3296,6 +3799,7 @@ async function openStockDetail(code, viewSys) {
     document.getElementById("pQ2").onclick = () => openZoomChart("c2", "日线估算资金流", r.c2_top, r.c2_bot);
     document.getElementById("pQ3").onclick = () => openZoomChart("c3", "六灯排座体检矩阵", r.c3_top, r.c3_bot);
   }
+  if (keepScroll) dm.scrollTop = savedScrollTop;
 }
 
 function openHoldModal(code, fromSys) {
@@ -3363,7 +3867,7 @@ async function saveHolding() {
   }
   closeModal("holdModal");
   renderAll();
-  if (OPEN_CODE === c) openStockDetail(c, OPEN_VIEW_SYS);
+  if (OPEN_CODE === c) openStockDetail(c, OPEN_VIEW_SYS, { preserveScroll: true });
 
   if (!getPat()) return showToast(`✅ ${name} 持仓已存本机（绑定遥控钥匙后可同步云端闹钟）`, "warn", 4000);
   showToast(`⏳ 正在将 ${name} 持仓写入独立保险箱...`, "busy");
@@ -3444,29 +3948,66 @@ async function clearHoldingMistake() {
   showToast(`✅ 已清除 ${c} 持仓误录，股票保留在自选池中。`, "done", 3200);
 }
 
+
 function openCapitalModal() {
+  DRAFT_RISK_MODE = RISK_MODE;
   document.getElementById("capInput").value = USER_CAPITAL;
-  document.getElementById("riskModeSelect").value = RISK_MODE;
+  renderModeCardsLive();
   openModal("capModal");
+}
+function setCapQuick(v) {
+  document.getElementById("capInput").value = v;
+  renderModeCardsLive();
+}
+function selectRiskModeCard(modeKey) {
+  DRAFT_RISK_MODE = modeKey;
+  renderModeCardsLive();
+}
+function renderModeCardsLive() {
+  const wrap = document.getElementById("modeCardsWrap");
+  if (!wrap) return;
+  const cap = Math.max(5000, parseFloat(document.getElementById("capInput").value) || USER_CAPITAL);
+  const cards = [
+    {
+      key: "conservative", title: "🛡️ 稳健3仓 · 卖7速砍", tag: "默认推荐 · 低回撤",
+      money: `按 ${fmtWanMoney(cap)} 本金：最多拿3只 ｜ 👑皇冠买 ${fmtWanMoney(cap * 0.50)}(50%) ｜ 🔥火焰/🚀火箭买 ${fmtWanMoney(cap * 0.35)}(35%) ｜ 💧水滴买 ${fmtWanMoney(cap * 0.20)}(20%)`,
+      desc: "怎么操作：买后死守 -4.5% 硬止损；若买入次日尾盘跌超 -2% 且压在均价线下 14:50 直接速砍换现金；涨到 +3% 先卖一半落袋，余半守成本保本冲 +7% 或满 5 天清仓（6年回撤压在 -4.8%）。",
+    },
+    {
+      key: "balanced_pair", title: "🎯 稳健3仓 · 分引擎配卖", tag: "强突吃主升",
+      money: `按 ${fmtWanMoney(cap)} 本金：最多拿3只 ｜ 👑皇冠 ${fmtWanMoney(cap * 0.50)} ｜ 🔥火焰/🚀火箭 ${fmtWanMoney(cap * 0.35)} ｜ 💧水滴 ${fmtWanMoney(cap * 0.20)}`,
+      desc: "怎么操作：👑皇冠/🔥火焰走「卖7速砍」稳健落袋；🚀火箭放量强突/💧水滴走「卖10锁利」（涨 +2.5% 抬保本、冲 +6% 锁死 +5% 利润垫防卖飞），适合博强突连涨。",
+    },
+    {
+      key: "aggressive", title: "🚀 激进2仓 · 集中火力", tag: "高弹性 · 重拳出击",
+      money: `按 ${fmtWanMoney(cap)} 本金：最多集中拿2只 ｜ 👑皇冠买 ${fmtWanMoney(cap * 0.60)}(60%) ｜ 🔥火焰/🚀火箭买 ${fmtWanMoney(cap * 0.45)}(45%) ｜ 💧水滴买 ${fmtWanMoney(cap * 0.30)}(30%)`,
+      desc: "怎么操作：单票仓位更集中，卖出纪律同「卖7速砍」（-4.5%硬损 / 次日-2%压均价速砍 / +3%卖半 / +7%全清），收益弹性更大但单票波动更高（6年最大回撤约 -7.1%）。",
+    },
+  ];
+  wrap.innerHTML = cards.map(it => `
+    <div class="mode-card ${DRAFT_RISK_MODE === it.key ? 'active' : ''}" onclick="selectRiskModeCard('${it.key}')">
+      <div class="mc-hd">
+        <span class="mc-title">${esc(it.title)}</span>
+        <span class="mc-tag">${DRAFT_RISK_MODE === it.key ? '✓ 当前选中' : esc(it.tag)}</span>
+      </div>
+      <div class="mc-money">${esc(it.money)}</div>
+      <div class="mc-desc">${esc(it.desc)}</div>
+    </div>
+  `).join("");
 }
 function saveCapitalModal() {
   const v = parseFloat(document.getElementById("capInput").value);
-  if (!(v >= 5000)) return alert("请输入不少于 5000 元的本金");
+  if (!(v >= 5000)) return showToast("⚠️ 请输入不少于 5000 元的本金", "warn", 3000);
   USER_CAPITAL = Math.round(v);
-  RISK_MODE = document.getElementById("riskModeSelect").value || "conservative";
+  RISK_MODE = DRAFT_RISK_MODE || "conservative";
   localStorage.setItem(KEY_CAP, String(USER_CAPITAL));
   localStorage.setItem(KEY_RISK, RISK_MODE);
   closeModal("capModal");
   renderAll();
-  showToast(`✅ 已保存本金 ${fmtRmb(USER_CAPITAL)}，所有仓位与股数已同步更新！`, "done", 3200);
+  if (OPEN_CODE) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true });
+  showToast(`✅ 已切换为「${esc(getRiskModeLabel(RISK_MODE))}」· 本金 ${fmtRmb(USER_CAPITAL)}，全盘建议股数已同步更新！`, "done", 3400);
 }
-function cycleRiskMode() {
-  const order = ["conservative", "balanced_pair", "aggressive"];
-  RISK_MODE = order[(order.indexOf(RISK_MODE) + 1) % order.length];
-  localStorage.setItem(KEY_RISK, RISK_MODE);
-  renderAll();
-  showToast("✅ 已切换四核波段仓位模式，股数已实时重算！", "done", 2400);
-}
+function cycleRiskMode() { openCapitalModal(); }
 
 function openDailyMemoModal() {
   const rows = STATE.rows || [];
@@ -3507,14 +4048,243 @@ async function submitDualScreen() {
   closeModal("screenModal");
   await triggerCloudWatch("screen_and_watch", { use_sys1: String(u1), use_sys2: String(u2), v19_risk_mode: RISK_MODE, clear_old_auto: String(clr) });
 }
+
+function startCloudRunTracker(label = "云端任务") {
+  if (!getPat() || !REPO) return;
+  hideCloudTracker();
+  const startedAt = Date.now();
+  showCloudTracker(`☁️ ${label}已提交，正在排队…`, "");
+  let seenRunning = false;
+  let polls = 0;
+
+  CLOUD_TRACK_TIMER = setInterval(async () => {
+    polls++;
+    const sec = Math.round((Date.now() - startedAt) / 1000);
+    if (polls > 40) {
+      hideCloudTracker();
+      showToast(`⚠️ ${label}耗时较长，可稍后点底栏「🔄 同步刷新」查看结果`, "warn", 4500);
+      return;
+    }
+    try {
+      const res = await ghReq("actions/runs?per_page=3");
+      const runs = (res && Array.isArray(res.workflow_runs)) ? res.workflow_runs : [];
+      const hit = runs.find(w => {
+        const nm = String(w.name || "");
+        const cr = Date.parse(w.created_at || "");
+        return !nm.includes("APK") && !nm.includes("安卓") && (!isNaN(cr) && cr >= startedAt - 25000);
+      });
+      if (!hit) {
+        showCloudTracker(`☁️ ${label}等待云端接单（${sec}秒）…`, "");
+        return;
+      }
+      if (hit.status === "queued" || hit.status === "waiting") {
+        showCloudTracker(`☁️ ${label}排队中（${sec}秒）…`, "");
+      } else if (hit.status === "in_progress") {
+        seenRunning = true;
+        showCloudTracker(`⚙️ ${label}计算中（已用 ${sec}秒）…`, "");
+      } else if (hit.status === "completed") {
+        hideCloudTracker();
+        if (hit.conclusion === "success") {
+          showCloudTracker(`✅ ${label}已算完，正在拉取最新结果…`, "ok");
+          await syncRefreshAll(true);
+          setTimeout(hideCloudTracker, 2600);
+          showToast(`✅ ${label}全部完成（共耗时 ${sec} 秒），页面已自动原地刷新至最新！`, "done", 5000);
+        } else {
+          showCloudTracker(`❌ ${label}运行异常(${hit.conclusion || "失败"})`, "fail");
+          showToast(`❌ ${label}云端执行失败（${esc(hit.conclusion || "error")}），请到仓库 Actions 查看日志`, "err", 6500);
+        }
+      }
+    } catch (_) {
+      if (seenRunning) showCloudTracker(`⚙️ ${label}计算中（${sec}秒）…`, "");
+    }
+  }, 6000);
+}
+
 async function triggerCloudWatch(mode, extraInputs = {}) {
   if (!requirePat()) return;
-  showToast(`🚀 正在远程启动云端任务（${mode === "screen_and_watch" ? "双系统同步选股" : "云端完整重算"}）...`, "busy");
+  const label = mode === "screen_and_watch" ? "双系统同步选股" : (extraInputs.single_code ? `单票(${extraInputs.single_code})补算` : "云端重算");
+  showToast(`🚀 正在远程启动「${label}」…`, "busy");
   try {
     const wfId = await resolveWorkflowId();
     await ghReq(`actions/workflows/${wfId}/dispatches`, "POST", { ref: "main", inputs: Object.assign({ run_mode: mode }, extraInputs) });
-    showToast("✅ 已触发云端执行！约 1~2 分钟后点「🔄 同步刷新」即可看到最新结果。", "done", 6500);
-  } catch (e) { showToast(`❌ 远程启动失败：${esc(e.message)}`, "err", 5500); }
+    showToast(`✅ 已成功启动「${label}」，顶部进度胶囊将实时追踪并在算完后自动刷新！`, "done", 4200);
+    startCloudRunTracker(label);
+  } catch (e) {
+    showToast(`❌ 远程启动失败：${esc(e.message)}`, "err", 6500, () => triggerCloudWatch(mode, extraInputs));
+  }
+}
+
+function openQuickUpdateModal() {
+  const rows = STATE.rows || [];
+  if (!rows.length) return showToast("⚠️ 当前股票池为空，请先选股或添加自选", "warn", 3000);
+  const needCnt = rows.filter(r => r.need_calc).length;
+  const el = document.getElementById("quStatusDesc");
+  if (el) {
+    el.innerHTML = needCnt > 0
+      ? `检测到池内有 <b>${needCnt}</b> 只新加自选股尚未补算云端四核精标；点下方第一个按钮抓完老王暗盘后，将<b>自动顺带触发云端补算</b>！`
+      : `当前全池 <b>${rows.length}</b> 只股票均已具备云端指标图；点下方极速验老王 3~5 秒即可刷完暗盘并实时重算分数与风控。`;
+  }
+  openModal("quickUpdateModal");
+}
+
+function runOneTapComboUpdate(forceChainCloud) {
+  closeModal("quickUpdateModal");
+  const rows = STATE.rows || [];
+  const needCalcCodes = rows.filter(r => r.need_calc).map(r => String(r.code).trim()).filter(Boolean);
+  if (forceChainCloud || needCalcCodes.length > 0) {
+    try {
+      localStorage.setItem(KEY_CHAIN_CLOUD, JSON.stringify({
+        mode: "watch_only",
+        single_code: (!forceChainCloud && needCalcCodes.length === 1) ? needCalcCodes[0] : "",
+        ts: Date.now(),
+      }));
+    } catch (_) {}
+  } else {
+    localStorage.removeItem(KEY_CHAIN_CLOUD);
+  }
+  goFetchSmartLaowang();
+}
+
+function goFetchSmartLaowang() {
+  const rows = STATE.rows || [];
+  if (!rows.length) return showToast("⚠️ 当前全盘股票池为空，请先选股或添加自选", "warn", 3000);
+  const ordered = rows.slice().sort((a, b) => {
+    const ua = (a.lw_3layer && a.lw_3layer.has_lw) ? 1 : 0;
+    const ub = (b.lw_3layer && b.lw_3layer.has_lw) ? 1 : 0;
+    if (ua !== ub) return ua - ub;
+    const pa = (isHolding(a) ? 3 : (a.sys1_active || a.sys2_active ? 2 : 1));
+    const pb = (isHolding(b) ? 3 : (b.sys1_active || b.sys2_active ? 2 : 1));
+    return pb - pa;
+  });
+  const codes = Array.from(new Set(ordered.map(r => String(r.code || "").trim()).filter(Boolean)));
+  goFetchLaowang(codes, "");
+}
+function goFetchLaowang(customCodes, retCode = "") {
+  const codes = Array.from(new Set(((Array.isArray(customCodes) && customCodes.length) ? customCodes : (STATE.rows || []).map(r => String(r.code || "").trim())).filter(Boolean)));
+  if (!codes.length) return showToast("⚠️ 当前没有可查询的股票", "warn", 3000);
+  showToast(`🚀 正在携带 <b>${codes.length}</b> 只股票前往老王验资（验完自动带回并重算分数）…`, "busy");
+  try {
+    if (retCode) localStorage.setItem(KEY_RETURN_CODE, JSON.stringify({ code: retCode, sys: OPEN_VIEW_SYS, ts: Date.now() }));
+    else localStorage.removeItem(KEY_RETURN_CODE);
+  } catch (_) {}
+  const backUrl = location.origin + location.pathname;
+  const targetUrl = `https://stock.ossec.cn/tools#dwl_codes=${encodeURIComponent(codes.join(","))}&dwl_back=${encodeURIComponent(backUrl)}`;
+  setTimeout(() => { location.href = targetUrl; }, 120);
+}
+
+async function importLaowangLines(rawText, silent = false) {
+  const byCode = {};
+  (STATE.rows || []).forEach(r => { byCode[String(r.code).trim()] = r; });
+  const lwMap = getLocalLwMap();
+  const nowFull = getBjNow().full;
+  let cnt = 0;
+  String(rawText || "").split(/[\r\n;]+/).forEach(line => {
+    const clean = line.trim(); if (!clean) return;
+    const p = clean.split(/[\s,，\t]+/);
+    const c = (p[0] || "").trim(), r = byCode[c];
+    if (!r) return;
+    const mp = (p[1] || "").trim(), ap = (p[2] || "").trim();
+    if (mp && mp !== "ERR") r.lw_mingpan = mp;
+    if (ap && ap !== "ERR") r.lw_anpan = ap;
+    r.lw_ts = nowFull;
+    lwMap[c] = { mp: r.lw_mingpan, ap: r.lw_anpan, ts: nowFull };
+    appendLocalLwPt(c, parseWan(r.lw_mingpan), parseWan(r.lw_anpan), r.price, r.raw_amt_wan || r.amt_wan, nowFull);
+    recalcRowAfterLaowangJs(r);
+    cnt++;
+  });
+  if (cnt > 0) {
+    STATE.lw_last_ts = nowFull;
+    saveLocalLwMap(lwMap);
+    renderAll();
+    if (OPEN_CODE && byCode[OPEN_CODE]) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true });
+    if (getPat() && REPO) {
+      const td = String(STATE.trade_date || getBjNow().date);
+      const updatedRows = Object.values(byCode).filter(x => x.lw_ts === nowFull);
+      ghUpdateJson("laowang_history.json", obj => {
+        const root = (obj && typeof obj === "object" && obj.stocks) ? obj : { version: "V19.3", stocks: {} };
+        updatedRows.forEach(ur => {
+          const uc = String(ur.code).trim();
+          const mpV = parseWan(ur.lw_mingpan), apV = parseWan(ur.lw_anpan);
+          if (isNaN(mpV) && isNaN(apV)) return;
+          const node = root.stocks[uc] || { daily: {}, intraday_date: "", intraday: [] };
+          node.daily = node.daily || {};
+          node.daily[td] = { date: td, dark_net: isNaN(apV) ? 0 : apV, bright_net: isNaN(mpV) ? 0 : mpV, amt: Number(ur.raw_amt_wan || ur.amt_wan || 0), price: Number(ur.price || 0), ts: nowFull };
+          const dKeys = Object.keys(node.daily).sort();
+          if (dKeys.length > 7) dKeys.slice(0, dKeys.length - 7).forEach(dk => delete node.daily[dk]);
+          if (node.intraday_date !== td) { node.intraday_date = td; node.intraday = []; }
+          node.intraday.push({ ts: nowFull, px: Number(ur.price || 0), vwap: Number(ur.live_vwap || ur.price || 0), amt: Number(ur.raw_amt_wan || ur.amt_wan || 0), mp: isNaN(mpV) ? 0 : mpV, ap: isNaN(apV) ? 0 : apV, hi: Number(ur.day_high || ur.price || 0), lo: Number(ur.day_low || ur.price || 0), zt: Boolean(ur.is_zt) });
+          if (node.intraday.length > 260) node.intraday = node.intraday.slice(-260);
+          root.stocks[uc] = node;
+        });
+        return root;
+      }, `同步老王盘中轨迹(${cnt}只)`, { version: "V19.3", stocks: {} }).catch(() => {});
+    }
+    await persistStateToGitHub();
+    if (!silent) showToast(`✅ 已更新 <b>${cnt}</b> 只股票老王明暗盘（${nowFull.slice(11, 16)}），分数与风控结论已刷新！`, "done", 4500);
+  }
+  return cnt;
+}
+async function applyManualLaowang() {
+  const raw = document.getElementById("importText").value.trim();
+  if (!raw) return showToast("⚠️ 请先粘贴老王数据", "warn", 2600);
+  if ((await importLaowangLines(raw)) > 0) closeModal("importModal");
+  else showToast("⚠️ 未匹配到清单中的股票代码", "warn", 3200);
+}
+async function checkLaowangHashReturn() {
+  const h = location.hash || "";
+  if (!h.includes("dwl_lw=") && !h.includes("dwl_hub=")) return;
+  const params = new URLSearchParams(h.replace(/^#/, ""));
+  const lwRaw = params.get("dwl_lw") || "";
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+  if (lwRaw) await importLaowangLines(lwRaw);
+
+  // 若用户触发了「一条龙全跑（验老王→自动跑云端）」，回传后立刻无缝续跑云端并开启实时进度条！
+  try {
+    const chain = JSON.parse(localStorage.getItem(KEY_CHAIN_CLOUD) || "null");
+    localStorage.removeItem(KEY_CHAIN_CLOUD);
+    if (chain && (Date.now() - Number(chain.ts || 0)) < 10 * 60 * 1000 && getPat()) {
+      const extra = chain.single_code ? { single_code: chain.single_code } : {};
+      setTimeout(() => triggerCloudWatch(chain.mode || "watch_only", extra), 600);
+    }
+  } catch (_) {}
+
+  try {
+    const ret = JSON.parse(localStorage.getItem(KEY_RETURN_CODE) || "null");
+    localStorage.removeItem(KEY_RETURN_CODE);
+    if (ret && ret.code && (Date.now() - Number(ret.ts || 0)) < 15 * 60 * 1000) {
+      openStockDetail(ret.code, ret.sys || "sys1", { preserveScroll: true });
+    }
+  } catch (_) {}
+}
+
+// 预埋对接安卓 APP v1.2.0 后台自动抓老王（一旦 APP 后台刚抓好新数据，打开页面瞬间自动吃进！）
+function pullNativeAutoLaowangIfAny() {
+  try {
+    if (!window.AndroidBridge || typeof window.AndroidBridge.getAutoLaowangJson !== "function") return;
+    const raw = window.AndroidBridge.getAutoLaowangJson();
+    if (!raw || raw.length < 6) return;
+    const obj = JSON.parse(raw);
+    if (!obj || !obj.map) return;
+    const byCode = {};
+    (STATE.rows || []).forEach(r => { byCode[String(r.code).trim()] = r; });
+    const lwMap = getLocalLwMap();
+    let changed = 0;
+    Object.entries(obj.map).forEach(([c, v]) => {
+      const r = byCode[c];
+      if (!r || !v || !v.ts) return;
+      if (!r.lw_ts || String(v.ts) > String(r.lw_ts)) {
+        r.lw_mingpan = v.mp; r.lw_anpan = v.ap; r.lw_ts = v.ts;
+        lwMap[c] = { mp: v.mp, ap: v.ap, ts: v.ts };
+        recalcRowAfterLaowangJs(r);
+        changed++;
+      }
+    });
+    if (changed > 0) {
+      saveLocalLwMap(lwMap);
+      renderAll();
+      if (OPEN_CODE && byCode[OPEN_CODE]) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true });
+    }
+  } catch (_) {}
 }
 
 function resolveNameToMainboardCode(token) {
@@ -3621,7 +4391,7 @@ async function triggerSingleStockCloudCalc(code) {
               if (g2 && g2.data) { CHARTS_MAP = g2.data; CHARTS_LOADED = true; }
               mergeLocalCachesIntoState();
               renderAll();
-              if (OPEN_CODE === c) openStockDetail(c, OPEN_VIEW_SYS);
+              if (OPEN_CODE === c) openStockDetail(c, OPEN_VIEW_SYS, { preserveScroll: true });
               showToast(`✅ <b>${esc(hit.name)}(${esc(c)})</b> 云端评分、筹码峰与4联图已全部刷新到位！`, "done", 4500);
             }
           }
@@ -3690,111 +4460,13 @@ async function submitAddWatchlist() {
   }
 }
 
-function goFetchSmartLaowang() {
-  const rows = STATE.rows || [];
-  if (!rows.length) return showToast("⚠️ 当前全盘股票池为空，请先选股或添加自选", "warn", 3000);
-  // 全盘一键验老王：未验票排最前，一次性携带全盘所有股票（持仓+自选+四核+首板起爆全部打通！）
-  const ordered = rows.slice().sort((a, b) => {
-    const ua = (a.lw_3layer && a.lw_3layer.has_lw) ? 1 : 0;
-    const ub = (b.lw_3layer && b.lw_3layer.has_lw) ? 1 : 0;
-    if (ua !== ub) return ua - ub;
-    const pa = (isHolding(a) ? 3 : (a.sys1_active || a.sys2_active ? 2 : 1));
-    const pb = (isHolding(b) ? 3 : (b.sys1_active || b.sys2_active ? 2 : 1));
-    return pb - pa;
-  });
-  const codes = Array.from(new Set(ordered.map(r => String(r.code || "").trim()).filter(Boolean)));
-  goFetchLaowang(codes, "");
-}
-function goFetchLaowang(customCodes, retCode = "") {
-  const codes = Array.from(new Set(((Array.isArray(customCodes) && customCodes.length) ? customCodes : (STATE.rows || []).map(r => String(r.code || "").trim())).filter(Boolean)));
-  if (!codes.length) return showToast("⚠️ 当前没有可查询的股票", "warn", 3000);
-  showToast(`🚀 正在携带全盘 <b>${codes.length}</b> 只股票前往老王验资（验完自动带回并重算分数）...`, "busy");
-  try {
-    if (retCode) localStorage.setItem(KEY_RETURN_CODE, JSON.stringify({ code: retCode, sys: OPEN_VIEW_SYS, ts: Date.now() }));
-    else localStorage.removeItem(KEY_RETURN_CODE);
-  } catch (_) {}
-  const backUrl = location.origin + location.pathname;
-  const targetUrl = `https://stock.ossec.cn/tools#dwl_codes=${encodeURIComponent(codes.join(","))}&dwl_back=${encodeURIComponent(backUrl)}`;
-  setTimeout(() => { location.href = targetUrl; }, 120);
-}
-
-async function importLaowangLines(rawText) {
-  const byCode = {};
-  (STATE.rows || []).forEach(r => { byCode[String(r.code).trim()] = r; });
-  const lwMap = getLocalLwMap();
-  const nowFull = getBjNow().full;
-  let cnt = 0;
-  String(rawText || "").split(/[\r\n;]+/).forEach(line => {
-    const clean = line.trim(); if (!clean) return;
-    const p = clean.split(/[\s,，\t]+/);
-    const c = (p[0] || "").trim(), r = byCode[c];
-    if (!r) return;
-    const mp = (p[1] || "").trim(), ap = (p[2] || "").trim();
-    if (mp && mp !== "ERR") r.lw_mingpan = mp;
-    if (ap && ap !== "ERR") r.lw_anpan = ap;
-    r.lw_ts = nowFull;
-    lwMap[c] = { mp: r.lw_mingpan, ap: r.lw_anpan, ts: nowFull };
-    appendLocalLwPt(c, parseWan(r.lw_mingpan), parseWan(r.lw_anpan), r.price, r.raw_amt_wan || r.amt_wan, nowFull);
-    recalcRowAfterLaowangJs(r);
-    cnt++;
-  });
-  if (cnt > 0) {
-    STATE.lw_last_ts = nowFull;
-    saveLocalLwMap(lwMap);
-    renderAll();
-    if (OPEN_CODE && byCode[OPEN_CODE]) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS);
-    if (getPat() && REPO) {
-      const td = String(STATE.trade_date || getBjNow().date);
-      const updatedRows = Object.values(byCode).filter(x => x.lw_ts === nowFull);
-      ghUpdateJson("laowang_history.json", obj => {
-        const root = (obj && typeof obj === "object" && obj.stocks) ? obj : { version: "V19.3", stocks: {} };
-        updatedRows.forEach(ur => {
-          const uc = String(ur.code).trim();
-          const mpV = parseWan(ur.lw_mingpan), apV = parseWan(ur.lw_anpan);
-          if (isNaN(mpV) && isNaN(apV)) return;
-          const node = root.stocks[uc] || { daily: {}, intraday_date: "", intraday: [] };
-          node.daily = node.daily || {};
-          node.daily[td] = { date: td, dark_net: isNaN(apV) ? 0 : apV, bright_net: isNaN(mpV) ? 0 : mpV, amt: Number(ur.raw_amt_wan || ur.amt_wan || 0), price: Number(ur.price || 0), ts: nowFull };
-          const dKeys = Object.keys(node.daily).sort();
-          if (dKeys.length > 7) dKeys.slice(0, dKeys.length - 7).forEach(dk => delete node.daily[dk]);
-          if (node.intraday_date !== td) { node.intraday_date = td; node.intraday = []; }
-          node.intraday.push({ ts: nowFull, px: Number(ur.price || 0), vwap: Number(ur.live_vwap || ur.price || 0), amt: Number(ur.raw_amt_wan || ur.amt_wan || 0), mp: isNaN(mpV) ? 0 : mpV, ap: isNaN(apV) ? 0 : apV, hi: Number(ur.day_high || ur.price || 0), lo: Number(ur.day_low || ur.price || 0), zt: Boolean(ur.is_zt) });
-          if (node.intraday.length > 260) node.intraday = node.intraday.slice(-260);
-          root.stocks[uc] = node;
-        });
-        return root;
-      }, `同步老王盘中轨迹(${cnt}只)`, { version: "V19.3", stocks: {} }).catch(() => {});
-    }
-    await persistStateToGitHub();
-    showToast(`✅ 已更新 <b>${cnt}</b> 只股票老王明暗盘（${nowFull.slice(11, 16)}），分数、三层透视与云端轨迹已同步！`, "done", 5000);
-  }
-  return cnt;
-}
-async function applyManualLaowang() {
-  const raw = document.getElementById("importText").value.trim();
-  if (!raw) return alert("请先粘贴老王数据");
-  if ((await importLaowangLines(raw)) > 0) closeModal("importModal");
-  else alert("未匹配到清单中的股票代码");
-}
-async function checkLaowangHashReturn() {
-  const h = location.hash || "";
-  if (!h.includes("dwl_lw=") && !h.includes("dwl_hub=")) return;
-  const params = new URLSearchParams(h.replace(/^#/, ""));
-  const lwRaw = params.get("dwl_lw") || "";
-  try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
-  if (lwRaw) await importLaowangLines(lwRaw);
-  try {
-    const ret = JSON.parse(localStorage.getItem(KEY_RETURN_CODE) || "null");
-    localStorage.removeItem(KEY_RETURN_CODE);
-    if (ret && ret.code && (Date.now() - Number(ret.ts || 0)) < 15 * 60 * 1000) {
-      openStockDetail(ret.code, ret.sys || "sys1");
-    }
-  } catch (_) {}
-}
 
 function updateSelectUI() {
-  const btn = document.getElementById("btnBatchDel");
-  if (btn) btn.textContent = SELECTED_CODES.size > 0 ? `🗑️ 删选中(${SELECTED_CODES.size})` : "🗑️ 删选中";
+  const cnt = SELECTED_CODES.size;
+  document.querySelectorAll(".js-batch-del-btn").forEach(btn => {
+    btn.textContent = cnt > 0 ? `🗑️ 删选中(${cnt})` : "🗑️ 删选中";
+    btn.classList.toggle("has-sel", cnt > 0);
+  });
   const vis = getRoomRows(ACTIVE_ROOM);
   const ca = document.getElementById("chkAll");
   if (ca) ca.checked = vis.length > 0 && vis.every(r => SELECTED_CODES.has(String(r.code).trim()));
@@ -3841,6 +4513,273 @@ async function executeDelete() {
   PENDING_DEL_CODES = [];
 }
 
+
+const SECTOR_KEYWORDS_JS = [
+  ["白酒", "酿酒", "茅台", "五粮液", "消费"],
+  ["半导体", "芯片", "光刻", "存储", "封测", "集成电路", "晶圆", "元件", "电子", "PCB", "算力", "AI", "人工智能"],
+  ["煤炭", "焦煤", "焦炭", "电力", "电网", "特高压", "核电", "水电", "能源"],
+  ["医药", "中药", "创新药", "生物制药", "医疗器械", "集采", "医保", "CXO"],
+  ["汽车", "新能源车", "智能驾驶", "自动驾驶", "锂电池", "固态电池", "储能", "光伏", "风电"],
+  ["房地产", "地产", "楼市", "房贷", "城中村", "建材", "水泥"],
+  ["银行", "券商", "证券", "保险", "降准", "降息", "流动性", "金融"],
+  ["有色", "黄金", "铜", "铝", "稀土", "小金属", "锂矿", "金属"],
+  ["石油", "油气", "石化", "化工", "化学制品", "涨价", "天然气", "燃气"],
+  ["军工", "航天", "航空", "低空经济", "商业航天", "船舶", "国防"],
+  ["通信", "5G", "光模块", "CPO", "算力网络", "卫星互联网"],
+  ["计算机", "软件", "信创", "鸿蒙", "大模型", "数据要素", "机器人", "人形机器人"],
+  ["传媒", "游戏", "影视", "短剧", "广告"],
+  ["机械", "自动化", "工程机械", "工业母机", "装备"],
+];
+const NEWS_BAD_RE = /立案|调查|证监会处罚|退市|ST|业绩预亏|业绩下滑|亏损|暴雷|大额减持|拟减持|清仓减持|质押爆仓|停产|事故|问询函|警示函|违约|被执行|反倾销|加征关税|制裁|实体清单|降价|需求疲软|解禁|跌停|暴跌|下调评级/;
+const NEWS_GOOD_RE = /业绩预增|净利润.*增|翻倍|大涨|涨停|回购|增持|重大合同|中标|订单|获批|突破|新药|量产|供不应求|提价|涨价|降准|降息|万亿|政策支持|政策扶持|重磅利好|算力大单|战略合作|分红/;
+const NEWS_MACRO_RE = /央行|国务院|证监会|财政部|降准|降息|政治局|美联储|关税|停牌|印花税|平准基金|特别国债|社融|CPI|PMI|重磅利好|黑天鹅/;
+
+function getDismissedNewsMap() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(KEY_DISMISSED_NEWS) || "{}");
+    const now = Date.now(), clean = {};
+    Object.entries(obj || {}).forEach(([k, ts]) => { if ((now - Number(ts || 0)) < 3 * 86400 * 1000) clean[k] = ts; });
+    return clean;
+  } catch (_) { return {}; }
+}
+function saveDismissedNewsMap(mp) {
+  try { localStorage.setItem(KEY_DISMISSED_NEWS, JSON.stringify(mp || {})); } catch (_) {}
+}
+function buildUserThemeIndex() {
+  const rows = STATE.rows || [];
+  const stocks = [];
+  const themes = new Map(); // kw -> Set(stockName)
+  const addKw = (kw, stkName) => {
+    const k = String(kw || "").replace(/[ⅠⅡ\s]|行业$/g, "").trim();
+    if (k.length < 2) return;
+    if (!themes.has(k)) themes.set(k, new Set());
+    themes.get(k).add(stkName);
+  };
+  rows.forEach(r => {
+    const code = String(r.code || "").trim();
+    const name = String(r.name || "").trim();
+    if (!code) return;
+    stocks.push({ code, name, isHold: isHolding(r), ind: String(r.real_industry || "").trim() });
+    if (r.real_industry) {
+      addKw(r.real_industry, name);
+      SECTOR_KEYWORDS_JS.forEach(grp => {
+        if (grp.some(g => r.real_industry.includes(g) || g.includes(r.real_industry.replace(/[ⅠⅡ]/g, "")))) {
+          grp.forEach(g => addKw(g, name));
+        }
+      });
+    }
+    const concepts = (r.profile && Array.isArray(r.profile.concepts)) ? r.profile.concepts : [];
+    concepts.slice(0, 8).forEach(cp => addKw(cp, name));
+  });
+  return { stocks, themes };
+}
+
+function classifyRelevantNews(rawList) {
+  const dismissed = getDismissedNewsMap();
+  const idx = buildUserThemeIndex();
+  const nowMs = Date.now();
+  const seen = new Set();
+  const out = [];
+
+  (rawList || []).forEach(it => {
+    if (!it || typeof it !== "object") return;
+    const title = String(it.title || it.text || it.content || "").replace(/<[^>]+>/g, "").trim();
+    if (title.length < 8) return;
+    const tsMs = Number(it.ts_ms || 0);
+    // 自动过滤超过 24 小时的陈旧过期新闻
+    if (tsMs > 0 && (nowMs - tsMs) > 24 * 3600 * 1000) return;
+    const key = String(it.id || `${it.time_hm || ""}|${title.slice(0, 32)}`);
+    if (dismissed[key] || seen.has(key)) return;
+    seen.add(key);
+
+    // 1) 精确匹配池内股票（名称/代码）
+    const matchedStocks = [];
+    idx.stocks.forEach(st => {
+      if (it.code === st.code || title.includes(st.code) || (st.name.length >= 2 && title.includes(st.name))) {
+        matchedStocks.push(st);
+      }
+    });
+    // 2) 精确匹配池内题材/行业
+    const matchedThemes = [];
+    const relStockSet = new Set(matchedStocks.map(s => s.name));
+    idx.themes.forEach((stkSet, kw) => {
+      if (title.includes(kw)) {
+        matchedThemes.push(kw);
+        stkSet.forEach(sn => relStockSet.add(sn));
+      }
+    });
+    const isMacro = (it.kind === "black_swan" && !it.code) || (NEWS_MACRO_RE.test(title) && (NEWS_BAD_RE.test(title) || NEWS_GOOD_RE.test(title)));
+
+    // 核心铁律：与我题材、股票、重大宏观完全无关的废新闻直接过滤掉！
+    if (!matchedStocks.length && !matchedThemes.length && !isMacro) return;
+
+    // 3) 判定利好 / 利空 / 中性催化
+    let sentiment = "mid";
+    if (it.kind === "black_swan" || NEWS_BAD_RE.test(title)) sentiment = "bad";
+    else if (it.kind === "super_good" || NEWS_GOOD_RE.test(title)) sentiment = "good";
+
+    const hasHold = matchedStocks.some(s => s.isHold);
+    let badge = "";
+    let advice = "";
+    const targetTag = matchedStocks.length
+      ? `个股【${matchedStocks.slice(0, 3).map(s => s.name).join("、")}】`
+      : (matchedThemes.length ? `题材【${matchedThemes.slice(0, 2).join("·")}】→ 涉及 ${Array.from(relStockSet).slice(0, 3).join("、")}` : "全盘宏观");
+
+    if (sentiment === "bad") {
+      badge = hasHold ? "🦢 持仓利空警报" : (matchedStocks.length ? "🔴 个股利空" : (matchedThemes.length ? "🔴 题材利空" : "⛈️ 宏观黑天鹅"));
+      advice = hasHold
+        ? `对 ${targetTag} 构成明显利空！持仓请紧盯分时均价与硬止损，优先反抽避险。`
+        : `对 ${targetTag} 构成利空扰动，相关备选股暂缓低吸、严防补跌。`;
+    } else if (sentiment === "good") {
+      badge = hasHold ? "🔥 持仓重磅利好" : (matchedStocks.length ? "🟢 个股利好" : (matchedThemes.length ? "🟢 题材利好" : "☀️ 宏观重磅利好"));
+      advice = hasHold
+        ? `对 ${targetTag} 构成直接利好催化！持仓开启防卖飞格局，不破支撑不轻易下车。`
+        : `对 ${targetTag} 构成利好催化！若走势和老王暗盘同步配合，重点留意低吸拐点（勿盲追脉冲）。`;
+    } else {
+      badge = matchedStocks.length ? "🔵 个股动态" : "🔵 题材催化";
+      advice = `关联 ${targetTag}，留意盘口资金承接变化，看完可直接点击右上角删除。`;
+    }
+
+    out.push({
+      key, title, sentiment, badge, advice,
+      time_hm: String(it.time_hm || it.time || getBjNow().hm).slice(-8),
+      source: String(it.source || "实时电报"),
+      stocks: matchedStocks.slice(0, 3),
+      prio: (hasHold && sentiment === "bad" ? 100 : (hasHold ? 85 : (matchedStocks.length ? 75 : (sentiment !== "mid" ? 65 : 50)))),
+    });
+  });
+
+  out.sort((a, b) => b.prio - a.prio);
+  return out.slice(0, 40);
+}
+
+function renderNewsUI() {
+  const dot = document.getElementById("newsUnreadDot");
+  const topBtn = document.getElementById("btnTopNews");
+  const bar = document.getElementById("newsBar");
+  const cnt = NEWS_ITEMS.length;
+  const hasBad = NEWS_ITEMS.some(x => x.sentiment === "bad");
+
+  if (dot) {
+    dot.textContent = String(cnt);
+    dot.className = cnt > 0 ? "news-dot show" : "news-dot";
+  }
+  if (topBtn) {
+    topBtn.className = cnt > 0 && hasBad ? "top-chip news-hot" : "top-chip";
+  }
+  if (bar) {
+    if (!cnt) {
+      bar.className = "news-bar";
+      bar.innerHTML = "";
+    } else {
+      const top = NEWS_ITEMS[0];
+      bar.className = `news-bar show ${top.sentiment === "good" ? "good" : (top.sentiment === "mid" ? "mix" : "")}`;
+      bar.innerHTML = `
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(top.badge)}：${esc(top.title)}${cnt > 1 ? ` （共${cnt}条相关，点此查看）` : ""}</span>
+        <button type="button" class="news-bar-x" onclick="event.stopPropagation();dismissNewsItem('${esc(top.key)}')">✓ 已读删</button>
+      `;
+    }
+  }
+
+  const listEl = document.getElementById("newsListWrap");
+  if (!listEl) return;
+  const vis = NEWS_FILTER === "all" ? NEWS_ITEMS : NEWS_ITEMS.filter(x => x.sentiment === NEWS_FILTER);
+  if (!vis.length) {
+    listEl.innerHTML = `<div style="text-align:center;padding:28px 12px;color:#64748b;font-size:12.6px;">🎉 暂无未读的题材/个股相关新闻（与你无关的杂讯已自动过滤，已看过的已自动清理）。</div>`;
+    return;
+  }
+  listEl.innerHTML = vis.map(it => `
+    <div class="news-item ${it.sentiment}">
+      <div class="ni-top">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="ni-badge ${it.sentiment}">${esc(it.badge)}</span>
+          <span class="ni-time">${esc(it.source)} · ${esc(it.time_hm)}</span>
+        </div>
+        <button type="button" class="ni-del" onclick="dismissNewsItem('${esc(it.key)}')">✓ 看完删除</button>
+      </div>
+      <div class="ni-title">${esc(it.title)}</div>
+      <div class="ni-rel">${esc(it.advice)}</div>
+      ${it.stocks.length ? `<div>${it.stocks.map(s => `<button type="button" class="ni-stk-link" onclick="closeModal('newsModal');openStockDetail('${esc(s.code)}','sys1')">直达 ${esc(s.name)}(${esc(s.code)}) →</button>`).join("")}</div>` : ""}
+    </div>
+  `).join("");
+}
+
+function setNewsFilter(f) {
+  NEWS_FILTER = f || "all";
+  ["all", "bad", "good"].forEach(k => {
+    const b = document.getElementById(`nf${k[0].toUpperCase() + k.slice(1)}`);
+    if (b) b.classList.toggle("active", NEWS_FILTER === k);
+  });
+  renderNewsUI();
+}
+function openNewsModal() {
+  renderNewsUI();
+  openModal("newsModal");
+  loadNewsRadar(false);
+}
+function dismissNewsItem(key) {
+  const mp = getDismissedNewsMap();
+  mp[key] = Date.now();
+  saveDismissedNewsMap(mp);
+  NEWS_ITEMS = NEWS_ITEMS.filter(x => x.key !== key);
+  renderNewsUI();
+  showToast("✅ 已标记已读并从列表移除", "done", 1800);
+}
+function clearAllReadNews() {
+  if (!NEWS_ITEMS.length) return showToast("ℹ️ 当前没有待清理新闻", "warn", 2000);
+  const mp = getDismissedNewsMap();
+  const now = Date.now();
+  NEWS_ITEMS.forEach(x => { mp[x.key] = now; });
+  saveDismissedNewsMap(mp);
+  NEWS_ITEMS = [];
+  renderNewsUI();
+  showToast("🧹 已清空全部已看题材新闻！", "done", 2400);
+}
+
+async function loadNewsRadar(manual = false) {
+  if (manual) showToast("📰 正在拉取最新财联社/市场实时电报并按题材过滤…", "busy");
+  const rawAll = [];
+  // 1) 优先读取安卓 APP v1.2.0 后台 60 秒直连缓存的财联社 7×24 实时电报
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.getClsNewsJson === "function") {
+      const arr = JSON.parse(window.AndroidBridge.getClsNewsJson() || "[]");
+      if (Array.isArray(arr)) arr.forEach(x => rawAll.push(x));
+    }
+  } catch (_) {}
+  // 2) 合并云端 news_radar.json
+  try {
+    const resp = await fetch("./news_radar.json?_=" + Date.now(), { cache: "no-store" });
+    if (resp.ok) {
+      const d = await resp.json();
+      if (d && Array.isArray(d.items)) d.items.forEach(x => rawAll.push(x));
+    }
+  } catch (_) {}
+  // 3) 浏览器/v1.1.0 兜底：轻量 JSONP 拉取免费 7×24 实时快讯（4秒超时静默容灾）
+  if (rawAll.length < 5) {
+    try {
+      const em = await jsonpReq("https://np-listapi.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize=25&req_trace=1", "callback", 4000);
+      const list = (em && em.data && Array.isArray(em.data.fastNewsList)) ? em.data.fastNewsList : [];
+      list.forEach(it => {
+        const tStr = String(it.showTime || "");
+        const tsMs = tStr ? Date.parse(tStr.replace(" ", "T") + "+08:00") : Date.now();
+        rawAll.push({
+          id: "EM_" + String(it.code || it.id || tStr),
+          title: String(it.title || it.summary || "").trim(),
+          time_hm: tStr.slice(11, 16) || getBjNow().hm,
+          ts_ms: isNaN(tsMs) ? Date.now() : tsMs,
+          source: "7×24实时电报",
+        });
+      });
+    } catch (_) {}
+  }
+
+  NEWS_ITEMS = classifyRelevantNews(rawAll);
+  renderNewsUI();
+  if (manual) {
+    showToast(NEWS_ITEMS.length ? `✅ 已刷新！筛出 <b>${NEWS_ITEMS.length}</b> 条与你题材/个股相关的有效电报` : "✅ 已刷新！当前暂无与你题材相关的未读电报", "done", 3200);
+  }
+}
+
 function refreshLiveQuotes() {
   const rows = STATE.rows || [];
   const syms = ["sh000001"].concat(rows.map(r => getPrefix(r.code) + r.code));
@@ -3874,14 +4813,14 @@ function refreshLiveQuotes() {
         }
       });
       LAST_LIVE_STR = getBjNow().time;
-      // 极速原地刷新DOM数字：零闪烁、零滚动回弹、绝不抢输入框焦点！
       updateTopControls();
+      renderAlertRadarStrip();
       rows.forEach(r => {
         const c = String(r.code || "").trim();
         const pxNow = Number(r.price || 0), chgNow = Number(r.change_pct || 0);
         document.querySelectorAll(`[data-live-px="${c}"]`).forEach(el => { el.textContent = pxNow.toFixed(2); });
         document.querySelectorAll(`[data-live-chg="${c}"]`).forEach(el => {
-          el.className = chgNow >= 0 ? "up" : "down";
+          el.className = (el.classList.contains("sc-chg") ? "sc-chg " : "") + (chgNow >= 0 ? "up" : "down");
           el.textContent = `${chgNow >= 0 ? "+" : ""}${chgNow.toFixed(2)}%`;
         });
         if (Number(r.hold_cost || 0) > 0 && pxNow > 0) {
@@ -3908,13 +4847,14 @@ function refreshLiveQuotes() {
   document.head.appendChild(sc);
 }
 
-async function syncRefreshAll() {
+async function syncRefreshAll(silent = false) {
   const btn = document.getElementById("btnSyncRefresh");
   if (btn) btn.disabled = true;
   const t0 = Date.now();
-  showToast("⚡ 正在极速同步实时行情与云端增量变更...", "busy");
+  if (!silent) showToast("⚡ 正在极速同步实时行情与云端最新成果…", "busy");
   try {
     refreshLiveQuotes();
+    pullNativeAutoLaowangIfAny();
     let newState = null;
     if (getPat() && REPO) {
       try {
@@ -3946,52 +4886,81 @@ async function syncRefreshAll() {
       }
     }
     LAST_SYNC_STR = getBjNow().time;
+    LAST_WAKE_SYNC_MS = Date.now();
     mergeLocalCachesIntoState();
-    loadNewsRadar();
+    pullNativeAutoLaowangIfAny();
+    loadNewsRadar(false);
     renderAll();
-    if (OPEN_CODE) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS);
-    const sec = ((Date.now() - t0) / 1000).toFixed(1);
-    showToast(chartsReloaded ? `✅ 已同步最新云端数据与全部图表（${sec}秒）！` : `⚡ 极速同步完成（${sec}秒 · 图表未变已跳过大包下载）！`, "done", 3200);
-  } catch (e) { showToast(`⚠️ 同步异常：${esc(e.message)}`, "err", 4000); }
-  finally { if (btn) btn.disabled = false; updateTopControls(); }
-}
-
-async function loadNewsRadar() {
-  try {
-    const resp = await fetch("./news_radar.json?_=" + Date.now(), { cache: "no-store" });
-    if (!resp.ok) return;
-    const d = await resp.json();
-    const items = (d && Array.isArray(d.items)) ? d.items : [];
-    const bar = document.getElementById("newsBar");
-    if (!bar) return;
-    if (!items.length) { bar.className = "news-bar"; return; }
-    const top = items[0];
-    bar.className = `news-bar show ${top.kind === "black_swan" ? "" : "good"}`;
-    bar.innerHTML = `${esc(top.badge || "⚡ 突发快讯")}：${esc(top.title || top.text)} — ${esc(top.action || "")}`;
-  } catch (_) {}
+    if (OPEN_CODE) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true });
+    if (!silent) {
+      const sec = ((Date.now() - t0) / 1000).toFixed(1);
+      showToast(chartsReloaded ? `✅ 已同步最新云端数据与全部图表（${sec}秒）` : `⚡ 极速同步成功（${sec}秒 · 图表已是最新已跳过大包）`, "done", 3200);
+    }
+  } catch (e) {
+    if (!silent) showToast(`❌ 同步失败：${esc((e && e.message) || e)}`, "err", 5000, () => syncRefreshAll(false));
+  } finally {
+    if (btn) btn.disabled = false;
+    updateTopControls();
+  }
 }
 
 function toggleAutoLive() {
   AUTO_LIVE = !AUTO_LIVE;
   const el = document.getElementById("livePill");
   if (el) {
-    el.className = `live-pill ${AUTO_LIVE ? "" : "off"}`;
-    el.textContent = AUTO_LIVE ? "🟢 现价15秒自动刷新" : "⏸️ 自动刷新已暂停";
+    el.className = `top-chip ${AUTO_LIVE ? "live-on" : "live-off"}`;
+    el.textContent = AUTO_LIVE ? "🟢 15秒" : "⏸️ 暂停";
   }
+  showToast(AUTO_LIVE ? "🟢 已开启 15 秒实时现价自动刷新" : "⏸️ 已暂停 15 秒自动刷新", AUTO_LIVE ? "done" : "warn", 2200);
 }
+
+// 三星 Fold8 Ultra 折叠屏展开/闭合实时无感重排（不重载、不丢状态、ECharts自动适配新宽）
+let RESIZE_DEBOUNCE = null;
+function handleFoldResize() {
+  if (RESIZE_DEBOUNCE) clearTimeout(RESIZE_DEBOUNCE);
+  RESIZE_DEBOUNCE = setTimeout(() => {
+    const nowCompact = window.innerWidth < 680;
+    if (nowCompact !== IS_COMPACT_VIEW) {
+      IS_COMPACT_VIEW = nowCompact;
+      renderTable();
+    }
+    try { if (INTRADAY_INST) INTRADAY_INST.resize(); } catch (_) {}
+    try { if (CHIP_INST) CHIP_INST.resize(); } catch (_) {}
+    try { if (ZOOM_INST) ZOOM_INST.resize(); } catch (_) {}
+    ACTIVE_CHARTS.forEach(ch => { try { ch.resize(); } catch (_) {} });
+  }, 160);
+}
+window.addEventListener("resize", handleFoldResize);
+window.addEventListener("orientationchange", handleFoldResize);
+
+// 每次切回前台自动保鲜：若离开超过 45 秒，静默拉取最新云端与实时价，一打开永远最新！
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    pullNativeAutoLaowangIfAny();
+    if (Date.now() - LAST_WAKE_SYNC_MS > 45000) {
+      syncRefreshAll(true);
+    } else if (AUTO_LIVE) {
+      refreshLiveQuotes();
+    }
+  }
+});
 
 (function init() {
   updateBindBtn();
   mergeLocalCachesIntoState();
+  pullNativeAutoLaowangIfAny();
   ACTIVE_ROOM = "hold";
 
   renderAll();
   refreshLiveQuotes();
-  setTimeout(() => ensureChartsLoaded(false), 1500);
-  loadNewsRadar();
+  // 打开页面 800ms 后自动后台静默比对云端最新 data.json，一推门就是最新数据！
+  setTimeout(() => syncRefreshAll(true), 800);
+  setTimeout(() => ensureChartsLoaded(false), 1600);
+  loadNewsRadar(false);
   checkLaowangHashReturn();
   LIVE_TIMER = setInterval(() => { if (AUTO_LIVE) refreshLiveQuotes(); }, 15000);
 })();
+
 </script>
 </body>
 </html>
