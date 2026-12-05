@@ -1,4 +1,5 @@
 import datetime
+import time
 import json
 import os
 import re
@@ -307,16 +308,21 @@ def fetch_em_industry_batch(codes) -> dict:
     if not clean:
         return {}
     out = {}
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = {ex.submit(fetch_em_industry_one, c): c for c in clean}
-        for fut in as_completed(futs):
+    ex = ThreadPoolExecutor(max_workers=8)
+    try:
+        futs = {ex.submit(fetch_em_industry_one, c): c for c in clean[:12]}
+        for fut in as_completed(futs, timeout=2.5):
             c = futs[fut]
             try:
-                ind = fut.result()
+                ind = fut.result(timeout=0.1)
                 if is_valid_industry_py(ind):
                     out[c] = ind
             except Exception:
                 pass
+    except Exception:
+        pass
+    finally:
+        ex.shutdown(wait=False)
     return out
 
 
@@ -346,6 +352,157 @@ def fetch_em_sector_flow_top_bot():
         return top8, bot5
     except Exception:
         return [], []
+
+
+
+def calc_six_dim_diag_score_py(df_ohlcv, res: dict, deep_audit: dict, lw_3layer: dict, sec_info: dict = None) -> dict:
+    """
+    独立自选/诊股「六维全息诊股评分（满分100分，云端与手机本地100%同一公式）」：
+    ① 低位安全垫(20) ② 筹码与盈亏比(25) ③ 周日双周期趋势(15)
+    ④ 量价吸筹结构(15) ⑤ 老王主力真伪(15) ⑥ 基本面与主线(10)
+    老王明拉暗砸/大流出红灯一票否决：总分硬锁 <= 39 分！
+    """
+    da = deep_audit if isinstance(deep_audit, dict) else {}
+    lw = lw_3layer if isinstance(lw_3layer, dict) else {}
+    r = res if isinstance(res, dict) else {}
+    si = sec_info if isinstance(sec_info, dict) else {}
+
+    # 1) 低位安全垫 (20分)
+    pos_250 = v98.to_float(r.get("pos_250"), 50.0)
+    dev_pk = v98.to_float(da.get("dev_peak_pct"), 0.0)
+    gain60 = v98.to_float(r.get("gain60"), 0.0)
+    s1 = 0
+    if pos_250 <= 35.0:
+        s1 += 9
+    elif pos_250 <= 55.0:
+        s1 += 7
+    elif pos_250 <= 72.0:
+        s1 += 4
+    else:
+        s1 += 1
+    if -4.0 <= dev_pk <= 8.0:
+        s1 += 7
+    elif -10.0 <= dev_pk <= 13.0:
+        s1 += 4
+    elif dev_pk >= 16.0:
+        s1 -= 3
+    else:
+        s1 += 2
+    if -15.0 <= gain60 <= 18.0:
+        s1 += 4
+    elif gain60 <= 35.0:
+        s1 += 2
+    elif gain60 >= 55.0:
+        s1 -= 3
+    s1 = max(0, min(20, int(round(s1))))
+    t1 = f"年线位{round(pos_250)}% · 距主峰{dev_pk:+.1f}%"
+
+    # 2) 筹码与盈亏比 (25分)
+    scr = v98.to_float(da.get("scr"), v98.to_float(r.get("scr"), 18.0))
+    ov = v98.to_float(da.get("ov_2_12_pct"), 18.0)
+    sup = v98.to_float(da.get("sup_0_10_pct"), 30.0)
+    rr = v98.to_float(da.get("rr_space"), 1.2)
+    s2 = 0
+    s2 += 8 if ov <= 8.0 else (6 if ov <= 15.0 else (3 if ov <= 22.0 else 0))
+    s2 += 7 if rr >= 2.0 else (5 if rr >= 1.4 else (3 if rr >= 1.0 else 0))
+    s2 += 5 if scr <= 11.5 else (4 if scr <= 15.5 else (2 if scr <= 20.0 else 1))
+    s2 += 5 if sup >= 50.0 else (3 if sup >= 28.0 else 1)
+    if ov >= 25.0 or rr < 0.85:
+        s2 = min(s2, 6)
+    s2 = max(0, min(25, int(round(s2))))
+    t2 = f"压顶{ov:.1f}% · 盈亏比{rr:.1f}:1"
+
+    # 3) 周日双周期趋势 (15分：零成本由日K合成周K MA5/MA10)
+    wk_bull = False
+    wk_flat = True
+    try:
+        if df_ohlcv is not None and len(df_ohlcv) >= 35:
+            closes_d = [float(x) for x in df_ohlcv["close"].tolist() if float(x or 0) > 0]
+            wk_c = [closes_d[k] for k in range(len(closes_d) - 1, -1, -5)][::-1]
+            if len(wk_c) >= 10:
+                w5 = sum(wk_c[-5:]) / 5.0
+                w10 = sum(wk_c[-10:]) / 10.0
+                w_now = wk_c[-1]
+                wk_bull = bool(w_now >= w5 and w5 >= w10 * 0.992)
+                wk_flat = bool(w_now >= w10 * 0.97)
+    except Exception:
+        pass
+    lights = int(r.get("lights") or 0)
+    s3 = (7 if wk_bull else (4 if wk_flat else 1)) + min(max(lights, 0), 6)
+    if lights >= 5 and wk_bull:
+        s3 += 2
+    elif lights >= 3 and wk_flat:
+        s3 += 1
+    s3 = max(0, min(15, int(round(s3))))
+    t3 = f"周线{'多头' if wk_bull else ('走平' if wk_flat else '空头')} · {lights}灯亮"
+
+    # 4) 量价吸筹结构 (15分)
+    udv10 = v98.to_float(da.get("udv10"), 1.0)
+    vwap_hold = bool(r.get("vwap_hold", True))
+    s4 = 0
+    s4 += 9 if udv10 >= 1.35 else (7 if udv10 >= 1.15 else (4 if udv10 >= 0.92 else 1))
+    s4 += 4 if vwap_hold else 1
+    if lights >= 4 and udv10 >= 1.15:
+        s4 += 2
+    s4 = max(0, min(15, int(round(s4))))
+    t4 = f"十日量比{udv10:.2f}倍 · {'稳均价' if vwap_hold else '压均价'}"
+
+    # 5) 老王主力真伪 (15分)
+    lw_tier = str(lw.get("tier") or "none")
+    has_lw = bool(lw.get("has_lw"))
+    if has_lw:
+        if lw_tier == "green":
+            tot_pct = v98.to_float(lw.get("tot_pct"), 1.0)
+            s5 = 15 if tot_pct >= 3.0 else (13 if tot_pct >= 1.0 else 11)
+            t5 = "明暗盘真流入"
+        elif lw_tier == "yellow":
+            s5 = 6
+            t5 = "分歧警戒带"
+        else:
+            s5 = 0
+            t5 = "暗盘出逃红牌"
+    else:
+        s5 = 7
+        t5 = "待验老王"
+
+    # 6) 基本面与主线 (10分)
+    is_loss = bool(r.get("is_loss", False))
+    has_risk = bool(r.get("has_fatal_risk", False))
+    is_lone = bool(si.get("is_lone_wolf", False))
+    peer_cnt = int(si.get("peer_sig_cnt") or 0)
+    s6 = 0 if (is_loss or has_risk) else (10 if peer_cnt >= 2 else (4 if is_lone else 7))
+    t6 = "排雷/亏损硬伤" if (is_loss or has_risk) else ("主线同业共振" if peer_cnt >= 2 else ("弱势板块孤狼" if is_lone else "基本面安全"))
+
+    total = s1 + s2 + s3 + s4 + s5 + s6
+    if has_lw and lw_tier == "red":
+        total = min(total, 39)
+    if has_risk or is_loss:
+        total = min(total, 35)
+    total = max(5, min(100, int(round(total))))
+
+    if total >= 78 and lw_tier != "red":
+        grade, tone = "极佳·低位轻压重点盯", "good"
+    elif total >= 62 and lw_tier != "red":
+        grade, tone = "良好·可跟踪等拐点", "wait"
+    elif total >= 46 and lw_tier != "red":
+        grade, tone = "一般·观察勿盲追", "warn"
+    else:
+        grade, tone = "较弱/否决·暂不介入", "bad"
+
+    return {
+        "total": total,
+        "grade": grade,
+        "tone": tone,
+        "summary": f"诊{total}分 · {grade}",
+        "dims": [
+            {"k": "pos", "name": "低位安全垫", "sc": s1, "max": 20, "tip": t1},
+            {"k": "chip", "name": "筹码与盈亏比", "sc": s2, "max": 25, "tip": t2},
+            {"k": "trend", "name": "周日双周期", "sc": s3, "max": 15, "tip": t3},
+            {"k": "vol", "name": "量价吸筹", "sc": s4, "max": 15, "tip": t4},
+            {"k": "lw", "name": "老王主力", "sc": s5, "max": 15, "tip": t5},
+            {"k": "fund", "name": "基本面主线", "sc": s6, "max": 10, "tip": t6},
+        ],
+    }
 
 
 def calc_continuous_health_score_py(res: dict) -> int:
@@ -506,7 +663,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool) -> bool:
+def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
@@ -514,7 +671,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
         return False
     if prev_row.get("need_calc"):
         return False
-    if not isinstance(prev_row.get("deep_audit"), dict):
+    if not isinstance(prev_row.get("deep_audit"), dict) or not isinstance(prev_row.get("diag_6d"), dict):
         return False
     if not isinstance(prev_chart.get("chip_profile"), dict):
         return False
@@ -522,8 +679,16 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
         return False
     if not isinstance(prev_chart.get("l_rows"), list) or len(prev_chart.get("l_rows") or []) != 6:
         return False
-    if (not is_live_intraday) and str(prev_row.get("tech_date") or "") >= str(trade_date):
+    if str(prev_row.get("tech_date") or "") < str(trade_date):
+        return False
+    if not is_live_intraday:
         return True
+    # 盘中10分钟内已算过的老票直接复用，避免连续手动刷新重复拉280日K线
+    ts_s = str(prev_row.get("tech_ts") or "").strip()
+    if ts_s and now_bj is not None:
+        dt_p = v98.parse_bj_datetime(ts_s)
+        if dt_p is not None and abs((now_bj - dt_p).total_seconds()) <= 600.0:
+            return True
     return False
 
 
@@ -1143,6 +1308,7 @@ def render_outputs(state_obj, charts_map):
 
 
 def main():
+    _t0_all = time.time()
     now_bj = v98.get_bj_now()
     today_str = now_bj.strftime("%Y-%m-%d")
     now_str = now_bj.strftime("%m-%d %H:%M")
@@ -1327,7 +1493,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V19.9_CN_ULTRAFAST", "update_time": now_str, "trade_date": trade_date,
+            "version": "V20.0_6D_ULTRAFAST", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1379,7 +1545,7 @@ def main():
         if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and (not p_row.get("need_calc")):
             reusable_codes.add(code)
             continue
-        if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt):
+        if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
             reusable_codes.add(code)
             continue
         q = qt_map.get(v98.code_to_symbol(code))
@@ -1653,6 +1819,7 @@ def main():
             df_ohlcv=df_stock, res=res, lw_eval=lw_3layer,
             sector_info=sec_info, ruler=primary_ruler, is_holding=is_holding,
         )
+        diag_6d_obj = calc_six_dim_diag_score_py(df_stock, res, deep_audit_full, lw_3layer, sec_info=sec_info)
         chip_prof_obj = deep_audit_full.pop("chip_profile", None) if isinstance(deep_audit_full, dict) else None
 
         # 物理分离写入 charts.json：主节点为四核原版四联图，sys2_chart 为首板起爆专属四图，chip_profile 为24档横向筹码峰图
@@ -1707,6 +1874,7 @@ def main():
             "sys2_card": sys2_card,
             "lw_3layer": lw_3layer,
             "deep_audit": deep_audit_full,
+            "diag_6d": diag_6d_obj,
             "sys2_hits": (sys2_card.get("sys2_hits") or []) if sys2_card else [],
             "sys2_t1_watch": s2_t1_watch, "sys2_signal_date": s2_sig_date,
             "sys2_signal_close": item.get("sys2_signal_close"),
@@ -1807,16 +1975,21 @@ def main():
             miss_prof_codes.append((c, str(r.get("real_industry") or "")))
     if miss_prof_codes and (not v98.is_em_disabled()):
         fetched_profs = {}
-        with ThreadPoolExecutor(max_workers=6) as ex:
-            futs = {ex.submit(fetch_stock_profile_em, c, ind): c for c, ind in miss_prof_codes[:20]}
-            for fut in as_completed(futs):
+        ex_p = ThreadPoolExecutor(max_workers=6)
+        try:
+            futs = {ex_p.submit(fetch_stock_profile_em, c, ind): c for c, ind in miss_prof_codes[:10]}
+            for fut in as_completed(futs, timeout=2.5):
                 c = futs[fut]
                 try:
-                    p_res = fut.result()
+                    p_res = fut.result(timeout=0.1)
                     if p_res:
                         fetched_profs[c] = p_res
                 except Exception:
                     pass
+        except Exception:
+            pass
+        finally:
+            ex_p.shutdown(wait=False)
         for r in rows:
             c = str(r.get("code") or "").strip()
             if c in fetched_profs:
@@ -1837,7 +2010,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V19.9_CN_ULTRAFAST",
+        "version": "V20.0_6D_ULTRAFAST",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
@@ -1872,6 +2045,7 @@ def main():
         "rows": rows,
     }
     render_outputs(state_obj, charts_map)
+    print(f"⚡ [耗时统计] 本次云端计算总耗时 {time.time() - _t0_all:.1f} 秒（复用缓存 {len(reusable_codes)} 只 / 精算 {len(need_calc)} 只）", flush=True)
 
 
 if __name__ == "__main__":
