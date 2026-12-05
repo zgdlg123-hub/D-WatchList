@@ -237,6 +237,171 @@
   "last_ocr_codes": [],
   "rows": [
     {
+      "code": "002042",
+      "name": "华孚时尚",
+      "group": "手动自选",
+      "source": "manual",
+      "real_industry": "沪深主板",
+      "systems": [
+        "MANUAL"
+      ],
+      "sys1_active": false,
+      "sys2_active": false,
+      "dual_resonance": false,
+      "pool_type": "DIAG",
+      "need_calc": true,
+      "price": 4.3,
+      "change_pct": 9.97,
+      "mv": 73.13,
+      "hsl": 7.4,
+      "raw_amt_wan": 51477,
+      "amt_wan": 51477,
+      "lights": 0,
+      "focus_score": 0,
+      "health_score": 0,
+      "rank_score": 14,
+      "hit_summary": "待云端算图 · 分时/10日已就绪",
+      "lw_3layer": {
+        "has_lw": true,
+        "tier": "green",
+        "veto_reason": "",
+        "mp_wan": 21042.73,
+        "ap_wan": 8126.91,
+        "tot_wan": 29169.64,
+        "tot_pct": 56.67,
+        "day_badge": "🟢 全天主力承接（占全天成交+56.7%）",
+        "day_text": "🟢 明盘+2.10亿 / 暗盘+8127万，合计+2.92亿（占全天成交+56.7%），资金健康",
+        "multi_badge": "⚪ 当日首验",
+        "short_badge": "⚪ 近124分成交偏小(0万)",
+        "short_text": "近124分钟新增成交仅0万（低于200万防抖线），暂不判比率",
+        "summary": "🟢 明盘+2.10亿 / 暗盘+8127万，合计+2.92亿（占全天成交+56.7%），资金健康。临盘：⚪ 近124分成交偏小(0万)。"
+      },
+      "deep_audit": null,
+      "sys1_card": {
+        "strategy_id": "sys1_quad",
+        "tier_icon": "🩺",
+        "tier_cn": "自选体检(待算图)",
+        "priority": 8,
+        "status": "WATCH_DIAG",
+        "tone": "wait",
+        "allow_buy": false,
+        "show_position": false,
+        "suggested_pos_pct": 0,
+        "rank_score": 14,
+        "headline": "⚡ 已加入自选 · 点「☁️ 云端算图」出评分与筹码",
+        "ruler": {
+          "mode": "t0_plan",
+          "title": "📋 自选即时参考尺（现价 4.30）",
+          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
+          "cur_px": 4.3,
+          "stop_line": 4.11,
+          "buy_lo": 4.27,
+          "buy_hi": 4.28,
+          "sell_lo": 4.43,
+          "sell_hi": 4.6,
+          "items": [
+            {
+              "key": "stop",
+              "label": "🔴 参考硬损(-4.5%)",
+              "price": 4.11,
+              "copy": "4.11",
+              "tone": "bad"
+            },
+            {
+              "key": "dip_lo",
+              "label": "🟢 温和绿吸(-0.8%)",
+              "price": 4.27,
+              "copy": "4.27",
+              "tone": "good"
+            },
+            {
+              "key": "dip_hi",
+              "label": "🟢 标准浅绿(-0.5%)",
+              "price": 4.28,
+              "copy": "4.28",
+              "tone": "good"
+            },
+            {
+              "key": "split",
+              "label": "🎯 参考卖半(+3%)",
+              "price": 4.43,
+              "copy": "4.43",
+              "tone": "hi"
+            }
+          ]
+        },
+        "plain_diag": {
+          "status_line": "已秒加入自选！实时现价 4.30（+9.97%）。分时图与 10日连续曲线已可直接查看。",
+          "money_line": "🟢 明盘+2.10亿 / 暗盘+8127万，合计+2.92亿（占全天成交+56.7%），资金健康。临盘：⚪ 近124分成交偏小(0万)。",
+          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮，即可为该股生成四核/首板双视角评分、300日筹码峰图与完整4联指标图。"
+        }
+      },
+      "sys2_card": {
+        "strategy_id": "sys2_v193",
+        "tier_icon": "🩺",
+        "tier_cn": "自选体检(待算图)",
+        "priority": 9,
+        "matched": false,
+        "score": 0,
+        "status": "NO_MATCH",
+        "tone": "wait",
+        "allow_buy": false,
+        "show_position": false,
+        "suggested_pos_pct": 0,
+        "headline": "⚡ 已加入自选 · 点「☁️ 云端算图」出首板/起爆体检",
+        "ruler": {
+          "mode": "t0_plan",
+          "title": "📋 自选即时参考尺（现价 4.30）",
+          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
+          "cur_px": 4.3,
+          "stop_line": 4.11,
+          "buy_lo": 4.27,
+          "buy_hi": 4.28,
+          "sell_lo": 4.43,
+          "sell_hi": 4.6,
+          "items": [
+            {
+              "key": "stop",
+              "label": "🔴 参考硬损(-4.5%)",
+              "price": 4.11,
+              "copy": "4.11",
+              "tone": "bad"
+            },
+            {
+              "key": "dip_lo",
+              "label": "🟢 温和绿吸(-0.8%)",
+              "price": 4.27,
+              "copy": "4.27",
+              "tone": "good"
+            },
+            {
+              "key": "dip_hi",
+              "label": "🟢 标准浅绿(-0.5%)",
+              "price": 4.28,
+              "copy": "4.28",
+              "tone": "good"
+            },
+            {
+              "key": "split",
+              "label": "🎯 参考卖半(+3%)",
+              "price": 4.43,
+              "copy": "4.43",
+              "tone": "hi"
+            }
+          ]
+        },
+        "plain_diag": {
+          "status_line": "已秒加入自选！实时现价 4.30。",
+          "money_line": "尚未查老王明暗盘。",
+          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
+        }
+      },
+      "lw_mingpan": "21042.73",
+      "lw_anpan": "8126.91",
+      "lw_ts": "2026-12-05 17:36:18",
+      "lw_total": 29169.64
+    },
+    {
       "code": "003040",
       "name": "楚天龙",
       "group": "手动自选",
