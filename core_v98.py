@@ -2434,3 +2434,575 @@ def analyze_stock_v98(
         "c4_top": c4_top_txt, "c4_bot": c4_bot_txt, "chart": chart_data,
     }
     return (res_obj, s) if return_series else res_obj
+
+
+
+# ==============================================================================
+# V19.2 插件式自描述内核层（四核波段系统 · 20人投研委员会专家锁定版）
+# 设计铁律：
+# 1) 全系统自动化执行：所有经6年1921主板股验证的最优参数全部集中锁定在 SYS1_PLUGIN_CONFIG 中，
+#    日后微调任何参数只需改此表，网页标尺、盘中闹钟、前向追踪自动同步生效，绝不牵一发而动全身。
+# 2) 四级串行一票否决漏斗：个股硬伤/老王出逃 -> 老王验资 -> 大盘/周五锁 -> 精准买点与仓位，
+#    彻底杜绝“暗盘大流出还喊好票暂锁、还算买多少股”的两张皮误导！
+# 3) 融合6年超短实验室唯一全指标胜出升级：卖7·T+1破位速砍·T+5闭环 + 孤狼预警 / 同业共振徽章。
+# 4) 全界面纯中文大白话输出（严禁向前端泄漏英文代码缩写）。
+# ==============================================================================
+
+SYS1_PLUGIN_CONFIG = {
+    "strategy_id": "sys1_quad",
+    "room_name": "🏆 四核波段",
+    "room_short": "四核波段",
+    "room_desc": "6年1921只主板股实测胜率75.8%~77.2% · 低位启动与放量强突 · 次日浅绿低吸 · 卖7+次日破位速砍",
+    "quick_guide": [
+        "【优先级排座】👑皇冠·低位启动(首选/胜率86.5%) ＞ 🔥火焰·底部接力(77.3%) ≈ 🚀火箭·放量强突(76.6%) ＞ 💧水滴·缩量回踩(轻仓替补/64.3%)。",
+        "【开仓三道总闸】上证与中证1000双站20日线且至少其一站60日季线 ＋ 全主板暖盘(涨超45%且3日均超45%) ＋ 仅周一至周四开仓(周五禁买)。",
+        "【怎么买进】今日选出不追尾盘；次日开盘在-3.0%~+1.0%之间，09:45后回踩昨收-0.5%~-0.8%浅绿区，配合老王资金无出逃、近10分钟承接企稳时低吸。",
+        "【怎么卖出】买后死守-4.5%硬止损；若次日(T+1)尾盘没冲到+3%且跌超-2.0%压在分时均价下，14:50直接速砍换现金；涨到+3%先卖一半落袋，余半保本冲+7%或第5天尾盘清仓。",
+    ],
+    "tier_meta": {
+        "LOW_QI": {"priority": 1, "tier": "SS", "icon": "👑", "cn_name": "皇冠·低位启动", "hist_win": 86.5, "short_why": "底部刚亮3~4盏灯、温和放量拐头、筹码锁仓且上方无半年/年线压制"},
+        "DI_TO_QI": {"priority": 2, "tier": "S", "icon": "🔥", "cn_name": "火焰·底部接力", "hist_win": 77.3, "short_why": "前5日探明底部信号后接力启动，位置低、筹码干净"},
+        "TU_6L": {"priority": 2, "tier": "S", "icon": "🚀", "cn_name": "火箭·放量强突", "hist_win": 76.6, "short_why": "6盏灯全亮放量突破整理箱体，已避开假突破量能陷阱"},
+        "XI_4L": {"priority": 3, "tier": "A", "icon": "💧", "cn_name": "水滴·缩量回踩", "hist_win": 64.3, "short_why": "4盏灯健康缩量回踩洗盘，仅作仓位空余时的轻仓补充"},
+        "KW_RES": {"priority": 4, "tier": "WEAK", "icon": "⚡", "cn_name": "普通共振(观察)", "hist_win": 55.0, "short_why": "非核心四核形态，仅作观察对照、不占主战仓位"},
+        "BOX_BREAK": {"priority": 4, "tier": "WEAK", "icon": "📦", "cn_name": "箱体倍阳(观察)", "hist_win": 54.0, "short_why": "普通箱体突破观察池，不占主战仓位"},
+        "DRAGON": {"priority": 4, "tier": "SUB_ZT2", "icon": "🐉", "cn_name": "低位强板(观察)", "hist_win": 53.2, "short_why": "涨停高波动观察池，严禁红盘追高"},
+        "COIL_PREP": {"priority": 5, "tier": "PREP", "icon": "🔭", "cn_name": "蓄势预备(未点火)", "hist_win": 0.0, "short_why": "箱体压紧蓄势中，未放量站上箱顶前不提前买"},
+        "DIAG": {"priority": 9, "tier": "NONE", "icon": "🩺", "cn_name": "自选体检", "hist_win": 0.0, "short_why": "当前未触发四核波段开仓信号，仅作持仓或自选体检"},
+    },
+    "entry": {
+        "dip_ratio": 0.995,          # -0.5% 浅绿主吸位
+        "dip_deep_ratio": 0.992,     # -0.8% 浅绿深吸位
+        "open_min_pct": -3.0,        # 次日开盘下限
+        "open_max_pct": 1.0,         # 次日开盘上限
+        "buy_start_hm": "09:45",     # 09:30~09:45 假摔保护窗禁买
+    },
+    "exit": {
+        "stop_ratio": 0.955,         # -4.5% 防针硬止损
+        "stop_pct": -4.5,
+        "t1_early_cut_pct": -2.0,    # 6年超短实验室唯一全胜升级：T+1 14:50 未卖半且跌超-2%压在均价下直接速砍
+        "t1_cut_hm": "14:50",
+        "split_half_pct": 3.0,       # +3.0% 卖半落袋
+        "be_pct": 0.2,               # 余半保本底线 +0.2%
+        "tp_full_pct": 7.0,          # +7.0% 余半全清
+        "sell10_arm_be_pct": 2.5,    # 卖10冲+2.5%收+0.5%抬保本
+        "sell10_arm_lock_pct": 6.0,  # 卖10冲+6%锁+5%
+        "sell10_lock_pct": 5.0,
+        "max_hold_days": 5,          # 对称 T+5 闭环
+    },
+    "laowang": {
+        "t0_outflow_veto_pct": -1.8,   # 启动日全天净流出占比 <= -1.8% 否决
+        "t1_yellow_pct": -1.5,         # 低吸日缓冲带起点
+        "t1_red_veto_pct": -3.0,       # 低吸日全天净流出占比 <= -3.0% 否决
+        "raw_outflow_veto_wan": -500.0,# 无成交额兜底时，暗盘或总计流出 <= -500万 否决
+        "min_rank_score": 60,          # 验资后综合分低于 60 直接淘汰
+    },
+    "risk_modes": {
+        "conservative": {
+            "key": "conservative",
+            "cn_name": "🛡️ 稳健3仓·卖7速砍",
+            "max_pos": 3,
+            "weights": {"SS": 50, "S": 35, "A": 20},
+            "sell_mode": "SELL7_T1CUT_T5",
+            "desc": "最多3仓(皇冠50%/火焰火箭35%/水滴20%) · 6年实测年化+16.6%(含逆回购+18.6%) · 最大回撤仅-4.8%",
+        },
+        "balanced_pair": {
+            "key": "balanced_pair",
+            "cn_name": "🎯 稳健3仓·分引擎配卖",
+            "max_pos": 3,
+            "weights": {"SS": 50, "S": 35, "A": 20},
+            "sell_mode": "PAIR_T1CUT_T5",
+            "desc": "最多3仓 · 低位启动/底部接力走卖7速砍，放量强突/缩量吸走卖10锁利",
+        },
+        "aggressive": {
+            "key": "aggressive",
+            "cn_name": "🚀 激进2仓·集中火力",
+            "max_pos": 2,
+            "weights": {"SS": 60, "S": 45, "A": 30},
+            "sell_mode": "SELL7_T1CUT_T5",
+            "desc": "最多2仓集中高分票(皇冠60%/火焰火箭45%/水滴30%) · 6年实测年化+18.3%(含逆回购+20.2%) · 最大回撤-7.1%",
+        },
+    },
+}
+
+
+def get_sys1_plugin_manifest():
+    """插件自描述清单：供调度层与手机界面自动生成房间、图例与规则小抄"""
+    return {
+        "strategy_id": SYS1_PLUGIN_CONFIG["strategy_id"],
+        "room_name": SYS1_PLUGIN_CONFIG["room_name"],
+        "room_short": SYS1_PLUGIN_CONFIG["room_short"],
+        "room_desc": SYS1_PLUGIN_CONFIG["room_desc"],
+        "quick_guide": list(SYS1_PLUGIN_CONFIG["quick_guide"]),
+        "risk_modes": SYS1_PLUGIN_CONFIG["risk_modes"],
+        "chart_kind": "quad_5charts",
+    }
+
+
+def build_sys1_exit_profile(pool, risk_mode="conservative"):
+    """生成写入持仓保险箱的专属退出规则（买入即锁定，日后改策略不误伤老持仓）"""
+    ex = SYS1_PLUGIN_CONFIG["exit"]
+    rm = SYS1_PLUGIN_CONFIG["risk_modes"].get(risk_mode, SYS1_PLUGIN_CONFIG["risk_modes"]["conservative"])
+    sm = rm["sell_mode"]
+    if sm == "PAIR_T1CUT_T5":
+        use_s10 = pool in ("TU_6L", "XI_4L")
+        rule_id = "sys1_s10_t1cut_t5" if use_s10 else "sys1_s7_t1cut_t5"
+        rule_cn = "四核·卖10锁利+次日速砍(5天)" if use_s10 else "四核·卖7卖半+次日速砍(5天)"
+    else:
+        rule_id = "sys1_s7_t1cut_t5"
+        rule_cn = "四核·卖7卖半+次日速砍(5天)"
+    return {
+        "strategy_id": SYS1_PLUGIN_CONFIG["strategy_id"],
+        "rule_id": rule_id,
+        "rule_cn": rule_cn,
+        "stop_pct": ex["stop_pct"],
+        "t1_early_cut_pct": ex["t1_early_cut_pct"],
+        "t1_cut_hm": ex["t1_cut_hm"],
+        "split_half_pct": ex["split_half_pct"],
+        "be_pct": ex["be_pct"],
+        "tp_full_pct": ex["tp_full_pct"],
+        "sell10_arm_be_pct": ex["sell10_arm_be_pct"],
+        "sell10_arm_lock_pct": ex["sell10_arm_lock_pct"],
+        "sell10_lock_pct": ex["sell10_lock_pct"],
+        "max_hold_days": ex["max_hold_days"],
+    }
+
+
+def _fmt_wan_cn(v):
+    if v is None:
+        return "未查"
+    f = float(v)
+    sign = "+" if f > 0 else ("-" if f < 0 else "")
+    af = abs(f)
+    return f"{sign}{af / 10000.0:.2f}亿" if af >= 10000.0 else f"{sign}{af:.0f}万"
+
+
+def build_sys1_price_ruler(cur_px, ref_close, is_holding=False, hold_cost=0.0, half_sold=False, hold_half_px=0.0, is_t1_watch=False, is_prep=False, trig_px=0.0, box_floor=0.0):
+    """生成四核波段专属横向价格标尺数据（所有价位均带一键复制标签，全大白话中文）"""
+    en = SYS1_PLUGIN_CONFIG["entry"]
+    ex = SYS1_PLUGIN_CONFIG["exit"]
+    px = round(float(cur_px or 0.0), 2)
+    rc = round(float(ref_close or px or 0.0), 2)
+
+    if is_holding and hold_cost > 0:
+        hc = round(float(hold_cost), 3)
+        stop_px = round(hc * ex["stop_ratio"], 2)
+        t1_cut_px = round(hc * (1.0 + ex["t1_early_cut_pct"] / 100.0), 2)
+        be_px = round(max(0.01, 2.0 * hc - hold_half_px * 0.998 + hc * 0.002), 2) if (half_sold and hold_half_px > 0) else round(hc * (1.0 + ex["be_pct"] / 100.0), 2)
+        split_px = round(hc * (1.0 + ex["split_half_pct"] / 100.0), 2)
+        tp_px = round(hc * (1.0 + ex["tp_full_pct"] / 100.0), 2)
+        stage = "🚨 已破硬止损" if (px > 0 and px < stop_px) else ("🔥 冲破+7%全清线" if px >= tp_px else ("🎯 到达+3%卖半区" if px >= split_px else ("🛡️ 保本线之上" if px >= be_px else "🔵 成本防守区")))
+        return {
+            "mode": "holding",
+            "title": f"💼 持仓防守价格尺（成本 {hc:.2f} · 现价 {px:.2f}）",
+            "stage": stage,
+            "cur_px": px,
+            "stop_line": stop_px,
+            "buy_lo": t1_cut_px,
+            "buy_hi": be_px,
+            "sell_lo": split_px,
+            "sell_hi": tp_px,
+            "items": [
+                {"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": stop_px, "copy": f"{stop_px:.2f}", "tone": "bad"},
+                {"key": "t1cut", "label": "⚡ 次日速砍(-2%)", "price": t1_cut_px, "copy": f"{t1_cut_px:.2f}", "tone": "warn"},
+                {"key": "split", "label": "🎯 先卖半(+3%)", "price": split_px, "copy": f"{split_px:.2f}", "tone": "good"},
+                {"key": "tp", "label": "🔥 全清线(+7%)", "price": tp_px, "copy": f"{tp_px:.2f}", "tone": "hi"},
+            ],
+        }
+
+    if is_prep and trig_px > 0:
+        tp_v = round(float(trig_px), 2)
+        fl_v = round(float(box_floor or tp_v * 0.94), 2)
+        return {
+            "mode": "prep",
+            "title": f"🔭 箱体蓄势价格尺（现价 {px:.2f} · 未点火前暂不买）",
+            "stage": "⚡ 触箱顶点火价" if px >= tp_v else ("🚨 破箱底淘汰" if (px > 0 and px < fl_v) else "🔭 箱内蓄势观望"),
+            "cur_px": px,
+            "stop_line": fl_v,
+            "buy_lo": round(tp_v * 0.996, 2),
+            "buy_hi": tp_v,
+            "sell_lo": round(tp_v * 1.035, 2),
+            "sell_hi": round(tp_v * 1.060, 2),
+            "items": [
+                {"key": "floor", "label": "🔴 箱底淘汰线", "price": fl_v, "copy": f"{fl_v:.2f}", "tone": "bad"},
+                {"key": "trig", "label": "⚡ 箱顶点火价", "price": tp_v, "copy": f"{tp_v:.2f}", "tone": "good"},
+                {"key": "t1", "label": "🎯 突破初目标", "price": round(tp_v * 1.035, 2), "copy": f"{round(tp_v * 1.035, 2):.2f}", "tone": "hi"},
+                {"key": "t2", "label": "🔥 突破高目标", "price": round(tp_v * 1.060, 2), "copy": f"{round(tp_v * 1.060, 2):.2f}", "tone": "warn"},
+            ],
+        }
+
+    dip_hi = round(rc * en["dip_ratio"], 2) if rc > 0 else 0.0
+    dip_lo = round(rc * en["dip_deep_ratio"], 2) if rc > 0 else 0.0
+    stop_px = round(dip_hi * ex["stop_ratio"], 2) if dip_hi > 0 else 0.0
+    split_px = round(dip_hi * (1.0 + ex["split_half_pct"] / 100.0), 2) if dip_hi > 0 else 0.0
+    tp_px = round(dip_hi * (1.0 + ex["tp_full_pct"] / 100.0), 2) if dip_hi > 0 else 0.0
+    stage = (
+        "📅 今日出信号·明日生效" if (not is_t1_watch)
+        else ("🚨 跌破硬止损" if (px > 0 and px < stop_px)
+              else ("🟢 已踩进浅绿低吸区" if (px > 0 and px <= dip_hi * 1.003)
+                    else ("🟠 高于低吸区·不追高" if px > dip_hi * 1.003 else "🎯 等回踩浅绿区")))
+    )
+    return {
+        "mode": "t1_buy" if is_t1_watch else "t0_plan",
+        "title": f"{'🎯 今日低吸执行尺' if is_t1_watch else '📋 明日低吸预案尺'}（基准收 {rc:.2f} · 现价 {px:.2f}）",
+        "stage": stage,
+        "cur_px": px,
+        "stop_line": stop_px,
+        "buy_lo": dip_lo,
+        "buy_hi": dip_hi,
+        "sell_lo": split_px,
+        "sell_hi": tp_px,
+        "items": [
+            {"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": stop_px, "copy": f"{stop_px:.2f}", "tone": "bad"},
+            {"key": "dip_lo", "label": "🟢 温和绿吸(-0.8%)", "price": dip_lo, "copy": f"{dip_lo:.2f}", "tone": "good"},
+            {"key": "dip_hi", "label": "🟢 标准浅绿(-0.5%)", "price": dip_hi, "copy": f"{dip_hi:.2f}", "tone": "good"},
+            {"key": "split", "label": "🎯 卖半位(+3%)", "price": split_px, "copy": f"{split_px:.2f}", "tone": "hi"},
+        ],
+    }
+
+
+def evaluate_sys1_plugin_card(
+    res,
+    g3_gate=None,
+    lw_eval=None,
+    lw_mp_wan=None,
+    lw_ap_wan=None,
+    is_t1_watch=False,
+    sig_close=0.0,
+    sector_info=None,
+    risk_mode="conservative",
+    is_holding=False,
+    hold_info=None,
+):
+    """
+    四核波段系统「四级串行一票否决漏斗」+ 纯中文大白话诊断卡片生成器：
+    - 严格按顺序裁决：第1关(个股硬伤与老王出逃) -> 第2关(老王待验) -> 第3关(大盘/周五锁) -> 第4关(精准买卖与仓位)
+    - 只要第1关触发（如天正电气暗盘流出-824万、综合分47分），直接判“不合格·直接放弃”，仓位强制清零，绝不误报“好票暂锁”！
+    """
+    cfg = SYS1_PLUGIN_CONFIG
+    en = cfg["entry"]
+    ex = cfg["exit"]
+    lw_cfg = cfg["laowang"]
+
+    pt = str((res or {}).get("pool_type") or (res or {}).get("pool") or "DIAG")
+    tmeta = cfg["tier_meta"].get(pt, cfg["tier_meta"]["DIAG"])
+    is_core = pt in V19_CORE_POOLS
+    cur_px = float((res or {}).get("close") or (res or {}).get("price") or 0.0)
+    ref_c = float(sig_close) if (is_t1_watch and float(sig_close or 0.0) > 0) else cur_px
+    lights = int((res or {}).get("lights") or 0)
+    raw_amt_wan = float((res or {}).get("raw_amt_wan") or (res or {}).get("amt_wan") or 0.0)
+    rank_score = calc_final_rank_score(
+        (res or {}).get("focus_score") or 0,
+        lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type=pt
+    )
+
+    # 板块孤狼 / 同业共振（仅作防雷提醒与轻微提示，绝不追高潮板块）
+    sec = sector_info or {}
+    is_lone_wolf = bool(sec.get("is_lone_wolf", False))
+    peer_res_cnt = int(sec.get("peer_sig_cnt") or 0)
+    sec_badge = ""
+    if peer_res_cnt >= 2:
+        sec_badge = f"🤝 同业共振({peer_res_cnt}只)"
+    elif is_lone_wolf:
+        sec_badge = "⚠️ 弱势孤狼板块(谨防一日游)"
+
+    # 解析老王三层透视（若外部传入 laowang_engine 结论则优先采用，否则按内置严格规则兜底）
+    has_lw = (lw_mp_wan is not None) or (lw_ap_wan is not None)
+    mp = float(lw_mp_wan or 0.0) if has_lw else 0.0
+    ap = float(lw_ap_wan or 0.0) if has_lw else 0.0
+    tot = mp + ap
+    tot_pct = (tot / raw_amt_wan * 100.0) if (has_lw and raw_amt_wan > 0) else None
+
+    lw_red = False
+    lw_yellow = False
+    lw_red_reason = ""
+    lw_summary_cn = "尚未查老王明暗盘（准备动手前先点「验老王」确认主力真假）"
+
+    if isinstance(lw_eval, dict) and lw_eval.get("tier"):
+        lw_red = (lw_eval["tier"] == "red")
+        lw_yellow = (lw_eval["tier"] == "yellow")
+        lw_red_reason = str(lw_eval.get("veto_reason") or lw_eval.get("summary") or "")
+        lw_summary_cn = str(lw_eval.get("summary") or lw_summary_cn)
+    elif has_lw:
+        if mp > 0 and ap < 0:
+            lw_red = True
+            lw_red_reason = f"老王明盘拉升{_fmt_wan_cn(mp)}、暗盘偷跑{_fmt_wan_cn(ap)}，典型明拉暗砸诱多出货"
+        elif is_t1_watch:
+            if (tot_pct is not None and tot_pct <= lw_cfg["t1_red_veto_pct"]) or (tot_pct is None and tot <= lw_cfg["raw_outflow_veto_wan"]):
+                lw_red = True
+                lw_red_reason = f"老王全天净流出{_fmt_wan_cn(tot)}" + (f"（占成交{tot_pct:.1f}%，已超-3%撤退红线）" if tot_pct is not None else "（主力暗盘大幅撤退）")
+            elif tot_pct is not None and tot_pct <= lw_cfg["t1_yellow_pct"]:
+                lw_yellow = True
+        else:
+            if (tot_pct is not None and tot_pct <= lw_cfg["t0_outflow_veto_pct"]) or (tot_pct is None and tot <= lw_cfg["raw_outflow_veto_wan"]):
+                lw_red = True
+                lw_red_reason = f"启动日老王净流出{_fmt_wan_cn(tot)}" + (f"（占成交{tot_pct:.1f}%）" if tot_pct is not None else "") + "，主力并未真金进场"
+            elif not (ap > 0 and (mp > 0 or tot >= 0 or ap >= abs(mp) * 0.55)):
+                lw_red = True
+                lw_red_reason = f"启动日老王暗盘{_fmt_wan_cn(ap)}、明盘{_fmt_wan_cn(mp)}，未达到主力真流入标准"
+
+        if lw_red:
+            lw_summary_cn = f"🔴 {lw_red_reason}"
+        elif lw_yellow:
+            lw_summary_cn = f"🟡 今日全天净流出{_fmt_wan_cn(tot)}（占成交{tot_pct:.1f}%，处于分歧警戒区，未触-3%红线）"
+        else:
+            lw_summary_cn = f"🟢 明盘{_fmt_wan_cn(mp)} / 暗盘{_fmt_wan_cn(ap)}（合计{_fmt_wan_cn(tot)}，主力资金健康承接）"
+
+    # 构建横向价格标尺
+    hinfo = hold_info or {}
+    ruler = build_sys1_price_ruler(
+        cur_px=cur_px,
+        ref_close=ref_c,
+        is_holding=is_holding,
+        hold_cost=float(hinfo.get("hold_cost") or 0.0),
+        half_sold=float(hinfo.get("hold_half_sell_px") or 0.0) > 0,
+        hold_half_px=float(hinfo.get("hold_half_sell_px") or 0.0),
+        is_t1_watch=is_t1_watch,
+        is_prep=(pt == "COIL_PREP"),
+        trig_px=float((res or {}).get("trigger_price") or 0.0),
+        box_floor=float((res or {}).get("box_floor") or 0.0),
+    )
+
+    exit_profile = build_sys1_exit_profile(pt, risk_mode=risk_mode)
+    base_pos_cons = get_v19_position_pct(pt, mode="conservative")
+    base_pos_aggr = get_v19_position_pct(pt, mode="aggressive")
+    base_pos_cur = base_pos_aggr if risk_mode == "aggressive" else base_pos_cons
+    # 若命中黄灯缓冲或孤狼预警，自动提示半仓谨慎
+    eff_pos_cur = int(round(base_pos_cur * 0.5)) if (lw_yellow or is_lone_wolf) else base_pos_cur
+
+    # 1) 现状大白话
+    scr_v = (res or {}).get("scr")
+    win_v = (res or {}).get("winner")
+    status_line = (
+        f"现价 {cur_px:.2f}（{float((res or {}).get('pct') or 0.0):+.2f}%），"
+        f"6项强弱灯亮 {lights} 盏，形态归属「{tmeta['icon']} {tmeta['cn_name']}」——{tmeta['short_why']}。"
+    )
+    if scr_v is not None and win_v is not None:
+        status_line += f"当前筹码集中度 {scr_v:.1f}、获利盘 {win_v:.0f}%。"
+    if sec_badge:
+        status_line += f" {sec_badge}。"
+
+    # 2) 如果是持仓，直接走持仓大白话守护
+    if is_holding and float(hinfo.get("hold_cost") or 0.0) > 0:
+        hc = float(hinfo["hold_cost"])
+        pnl = (cur_px - hc) / hc * 100.0 if (hc > 0 and cur_px > 0) else 0.0
+        hd = int(hinfo.get("hold_trade_days") or 0)
+        stop_px = ruler["stop_line"]
+        split_px = ruler["sell_lo"]
+        t1_cut_px = ruler["buy_lo"]
+        if pnl <= ex["stop_pct"]:
+            st_code, tone, headline = "HOLD_STOP", "stop", f"🔴 触及-4.5%硬止损({pnl:+.1f}%) · 立刻砍仓"
+            action_line = f"现价 {cur_px:.2f} 已跌破硬止损线 {stop_px:.2f}，严格执行止损纪律立刻市价卖出，保住本金！"
+        elif hd == 1 and pnl <= ex["t1_early_cut_pct"] and (not bool((res or {}).get("vwap_hold", True))):
+            st_code, tone, headline = "HOLD_T1_CUT", "stop", f"⚡ 触发次日破位速砍({pnl:+.1f}%) · 尾盘清仓"
+            action_line = f"买入第1天跌超-2%(破{t1_cut_px:.2f})且压在分时均价下方，说明点火失败；6年实测14:50提前速砍可显著降低回撤，果断换现金！"
+        elif pnl >= ex["split_half_pct"] and not (float(hinfo.get("hold_half_sell_px") or 0.0) > 0):
+            st_code, tone, headline = "HOLD_SPLIT", "warn", f"🎯 达到+3%卖半线({pnl:+.1f}%) · 先卖一半落袋"
+            action_line = f"现价已冲上 {split_px:.2f}，果断先卖一半锁定利润；剩余一半守保本线冲+7%或拿到第5天尾盘清仓。"
+        elif hd >= ex["max_hold_days"]:
+            st_code, tone, headline = "HOLD_T5", "warn", f"⏰ 已满第{hd}/5天 · 14:50前闭环清仓"
+            action_line = f"已持有满5个交易日（当前{pnl:+.1f}%），若未封涨停则在14:50前清仓闭环，不恋战。"
+        else:
+            st_code, tone, headline = "HOLD_SAFE", "hold", f"💼 持仓守护中（第{hd}/5天 · {pnl:+.1f}%）"
+            action_line = f"下守硬止损 {stop_px:.2f}（若第1天尾盘跌超-2%压均价下14:50速砍）；上冲 {split_px:.2f}(+3%) 先卖一半，最晚第5天尾盘清。"
+        return {
+            "strategy_id": cfg["strategy_id"],
+            "room_name": cfg["room_name"],
+            "tier_icon": tmeta["icon"],
+            "tier_cn": tmeta["cn_name"],
+            "priority": tmeta["priority"],
+            "hist_win": tmeta["hist_win"],
+            "status": st_code,
+            "tone": tone,
+            "allow_buy": False,
+            "show_position": False,
+            "suggested_pos_pct": 0,
+            "pos_cons_pct": base_pos_cons,
+            "pos_aggr_pct": base_pos_aggr,
+            "rank_score": rank_score,
+            "headline": headline,
+            "sec_badge": sec_badge,
+            "ruler": ruler,
+            "exit_profile": exit_profile,
+            "plain_diag": {
+                "status_line": status_line,
+                "money_line": lw_summary_cn,
+                "action_line": action_line,
+            },
+        }
+
+    # ==================== 四级串行一票否决漏斗（非持仓） ====================
+    # 第 1 关：非四核 / 个股硬伤 / 老王出逃 -> 直接一票否决，强制不显示股数！
+    hard_reasons = []
+    if not is_core:
+        hard_reasons.append(f"当前形态为「{tmeta['cn_name']}」，未命中四核主战形态")
+    if bool((res or {}).get("is_loss")):
+        hard_reasons.append("业绩亏损股，系统硬铁律一票否决")
+    red_tags = list((res or {}).get("bad_red_tags") or [])
+    if bool((res or {}).get("has_fatal_risk")) or red_tags:
+        hard_reasons.append(f"盘面触发排雷红牌【{'/'.join(red_tags) if red_tags else '风险'}】")
+    if lw_red:
+        hard_reasons.append(lw_red_reason)
+    if has_lw and rank_score < lw_cfg["min_rank_score"]:
+        hard_reasons.append(f"验资后综合得分仅 {rank_score} 分（低于 {lw_cfg['min_rank_score']} 分及格线）")
+
+    if hard_reasons:
+        first_why = hard_reasons[0]
+        return {
+            "strategy_id": cfg["strategy_id"],
+            "room_name": cfg["room_name"],
+            "tier_icon": tmeta["icon"],
+            "tier_cn": tmeta["cn_name"],
+            "priority": tmeta["priority"],
+            "hist_win": tmeta["hist_win"],
+            "status": "REJECT",
+            "tone": "stop",
+            "allow_buy": False,
+            "show_position": False,
+            "suggested_pos_pct": 0,
+            "pos_cons_pct": 0,
+            "pos_aggr_pct": 0,
+            "rank_score": rank_score,
+            "headline": f"❌ 不合格·直接放弃（{'主力暗盘出逃' if lw_red else ('亏损/红牌' if (res or {}).get('is_loss') or red_tags else '未达主战标准')}）",
+            "sec_badge": sec_badge,
+            "ruler": ruler,
+            "exit_profile": exit_profile,
+            "plain_diag": {
+                "status_line": status_line,
+                "money_line": lw_summary_cn,
+                "action_line": f"直接放弃，绝不买进！否决原因：{'；'.join(hard_reasons)}。",
+            },
+        }
+
+    # 第 2 关：老王尚未验资 -> 暂存待验区，不进今日可买
+    if not has_lw:
+        return {
+            "strategy_id": cfg["strategy_id"],
+            "room_name": cfg["room_name"],
+            "tier_icon": tmeta["icon"],
+            "tier_cn": tmeta["cn_name"],
+            "priority": tmeta["priority"],
+            "hist_win": tmeta["hist_win"],
+            "status": "WAIT_LW",
+            "tone": "warn",
+            "allow_buy": False,
+            "show_position": False,
+            "suggested_pos_pct": 0,
+            "pos_cons_pct": base_pos_cons,
+            "pos_aggr_pct": base_pos_aggr,
+            "rank_score": rank_score,
+            "headline": f"⏳ 形态达标({tmeta['icon']}{tmeta['cn_name']}) · 待点「验老王」终审",
+            "sec_badge": sec_badge,
+            "ruler": ruler,
+            "exit_profile": exit_profile,
+            "plain_diag": {
+                "status_line": status_line,
+                "money_line": lw_summary_cn,
+                "action_line": "形态已过四核门槛，但还没查老王明暗盘。请先点「验老王」，确认主力不是明拉暗砸、大额出逃后再放行买点。",
+            },
+        }
+
+    # 第 3 关：股票和老王都过关，再查大盘季线/满血绿灯/周五锁
+    gate = g3_gate or {}
+    if not bool(gate.get("allow_open", True)):
+        lock_list = list(gate.get("lock_reasons") or ["当前大盘或周五禁开新仓"])
+        lock_cn = " ＋ ".join(lock_list)
+        return {
+            "strategy_id": cfg["strategy_id"],
+            "room_name": cfg["room_name"],
+            "tier_icon": tmeta["icon"],
+            "tier_cn": tmeta["cn_name"],
+            "priority": tmeta["priority"],
+            "hist_win": tmeta["hist_win"],
+            "status": "MACRO_LOCK",
+            "tone": "warn",
+            "allow_buy": False,
+            "show_position": False,
+            "suggested_pos_pct": 0,
+            "pos_cons_pct": base_pos_cons,
+            "pos_aggr_pct": base_pos_aggr,
+            "rank_score": rank_score,
+            "headline": f"🚫 股票与资金合格 · 遇今日大盘/时间红锁暂不开仓",
+            "sec_badge": sec_badge,
+            "ruler": ruler,
+            "exit_profile": exit_profile,
+            "plain_diag": {
+                "status_line": status_line,
+                "money_line": lw_summary_cn,
+                "action_line": f"个股与老王资金均已合格，但今日触发总闸拦截（{lock_cn}），严守纪律今日管住手不开新仓，等下个暖盘周一至周四再做。",
+            },
+        }
+
+    # 第 4 关：全关通过 -> 精准区分 今日新选(明日吸) vs 次日T+1低吸执行
+    dip_lo, dip_hi, stop_px, split_px = ruler["buy_lo"], ruler["buy_hi"], ruler["stop_line"], ruler["sell_lo"]
+    caution_note = ""
+    if lw_yellow:
+        caution_note = "（今日资金处于黄灯分歧带，仓位已自动减半谨慎试吸）"
+    elif is_lone_wolf:
+        caution_note = "（所在板块偏弱无涨停助攻，仓位已自动减半防一日游）"
+
+    if not is_t1_watch:
+        return {
+            "strategy_id": cfg["strategy_id"],
+            "room_name": cfg["room_name"],
+            "tier_icon": tmeta["icon"],
+            "tier_cn": tmeta["cn_name"],
+            "priority": tmeta["priority"],
+            "hist_win": tmeta["hist_win"],
+            "status": "T0_READY",
+            "tone": "wait",
+            "allow_buy": False,
+            "show_position": True,
+            "suggested_pos_pct": eff_pos_cur,
+            "pos_cons_pct": base_pos_cons,
+            "pos_aggr_pct": base_pos_aggr,
+            "rank_score": rank_score,
+            "headline": f"📋 今日新选过关 · 不追尾盘，明早低吸 {dip_lo:.2f}~{dip_hi:.2f}",
+            "sec_badge": sec_badge,
+            "ruler": ruler,
+            "exit_profile": exit_profile,
+            "plain_diag": {
+                "status_line": status_line,
+                "money_line": lw_summary_cn,
+                "action_line": f"今日收盘价 {ref_c:.2f}，严禁尾盘抢买！明早开盘落在 -3.0%~+1.0% 内、09:45后回踩 {dip_lo:.2f}~{dip_hi:.2f}（-0.5%~-0.8%）缩量拐头低吸，建议 {eff_pos_cur}% 仓位{caution_note}；买后立刻挂 {stop_px:.2f} 硬止损。",
+            },
+        }
+
+    # T+1 低吸日执行判定
+    hit_dip = (cur_px > 0 and stop_px < cur_px <= dip_hi * 1.003)
+    st_code = "BUY_TRIGGER" if hit_dip else "T1_WAIT_DIP"
+    tone = "buy" if hit_dip else "wait"
+    headline = (
+        f"🟢 已踩浅绿买区({dip_lo:.2f}~{dip_hi:.2f}) · 建议 {eff_pos_cur}% 仓" if hit_dip
+        else f"🎯 今日可买 · 等09:45后回踩 {dip_lo:.2f}~{dip_hi:.2f}({eff_pos_cur}%仓)"
+    )
+    action_line = (
+        f"现价 {cur_px:.2f} 已落入浅绿低吸区（{dip_lo:.2f}~{dip_hi:.2f}）！请隔5~10分钟复验老王确认承接不转弱、分时不再创新低后买入 {eff_pos_cur}% 仓位{caution_note}；买后挂硬止损 {stop_px:.2f}、+3%卖半 {split_px:.2f}。"
+        if hit_dip
+        else f"今日开盘合规，现价 {cur_px:.2f} 还在低吸区上方，绝不追红盘！耐心等09:45后回踩 {dip_lo:.2f}~{dip_hi:.2f} 再低吸 {eff_pos_cur}% 仓位{caution_note}。"
+    )
+    return {
+        "strategy_id": cfg["strategy_id"],
+        "room_name": cfg["room_name"],
+        "tier_icon": tmeta["icon"],
+        "tier_cn": tmeta["cn_name"],
+        "priority": tmeta["priority"],
+        "hist_win": tmeta["hist_win"],
+        "status": st_code,
+        "tone": tone,
+        "allow_buy": True,
+        "show_position": True,
+        "suggested_pos_pct": eff_pos_cur,
+        "pos_cons_pct": base_pos_cons,
+        "pos_aggr_pct": base_pos_aggr,
+        "rank_score": rank_score,
+        "headline": headline,
+        "sec_badge": sec_badge,
+        "ruler": ruler,
+        "exit_profile": exit_profile,
+        "plain_diag": {
+            "status_line": status_line,
+            "money_line": lw_summary_cn,
+            "action_line": action_line,
+        },
+    }
