@@ -553,6 +553,22 @@
     .d6-fill.hi { background: linear-gradient(90deg, #22e58b, #10b981); }
     .d6-fill.lo { background: linear-gradient(90deg, #ff4d5a, #dc2626); }
     .d6-tip { font-size: 10.4px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .diag-hero-card {
+      background: linear-gradient(150deg, rgba(255,212,102,0.16), var(--detail-card) 55%);
+      border: 1.6px solid var(--border-strong); border-radius: 14px; padding: 12px 13px; margin-bottom: 10px;
+      box-shadow: inset 0 1px 0 var(--bevel-top), 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .dh-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .dh-tag { font-size: 11px; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: var(--gold-grad); color: var(--gold-text-on); }
+    .dh-score { font-size: 17px; font-weight: 900; color: #ffe082; font-variant-numeric: tabular-nums; }
+    .dh-verdict { font-size: 14px; font-weight: 900; color: #ffffff; line-height: 1.45; margin-bottom: 6px; }
+    .dh-summary { font-size: 12px; color: #e2e8f0; line-height: 1.58; }
+    .dh-switch-note {
+      margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border-subtle);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 11.2px; color: #cbd5e1;
+    }
+    .detail-sheet.is-diag-mode .view-switch { display: none; }
     .stk-name { font-size: 13.6px; font-weight: 800; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-sub { font-size: 10.6px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
@@ -1395,16 +1411,11 @@ let PENDING_BG_REDRAW = false;
 function openModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.classList.add("show");
   if (id === "addModal") {
     const inp = document.getElementById("addInput");
-    if (inp) {
-      inp.disabled = false;
-      inp.readOnly = false;
-      // 必须在用户点击手势内同步聚焦，绝不在延迟定时器里与用户手指抢焦点！
-      try { inp.focus({ preventScroll: true }); } catch (_) { try { inp.focus(); } catch (__) {} }
-    }
+    if (inp) { inp.disabled = false; inp.readOnly = false; }
   }
+  el.classList.add("show");
 }
 function closeModal(id) {
   const el = document.getElementById(id);
@@ -4323,6 +4334,56 @@ async function renderTopChartTab(tabKey, forceFetch = false) {
 
 
 
+function isDiagStandaloneStock(r) {
+  if (!r) return false;
+  if (isHolding(r)) return false;
+  if (r.sys1_active || r.sys2_active) return false;
+  return r.source === "manual" || r.source === "smart" || r.group === "一键智选" || r.pool_type === "DIAG";
+}
+
+function buildDiagStandaloneTopCardHtml(r, d6, px) {
+  const tot = d6 ? Number(d6.total || 0) : 0;
+  const grade = (d6 && d6.grade) || "综合体检中";
+  const da = r.deep_audit || {};
+  const lw3 = r.lw_3layer || {};
+  const hasLw = Boolean(lw3.has_lw);
+  const lwRed = hasLw && lw3.tier === "red";
+  const mainAction = lwRed
+    ? `⛔ 暂不建议介入：${esc(lw3.veto_reason || "老王明暗盘资金亮红灯")}`
+    : (tot >= 75
+      ? `🟢 质地较优（诊${tot}分）：低位/筹码结构健康，可等盘中低吸区与老王承接确认后轻仓试探，严守止损。`
+      : (tot >= 55
+        ? `🟡 中性观望（诊${tot}分）：${esc(da.zone_text || "重点看支撑位与量能配合，不盲目追高。")}`
+        : `🔴 偏弱谨慎（诊${tot}分）：${esc(da.zone_text || "当前压顶或趋势偏弱，建议观望为主。")}`));
+
+  return `
+    <div class="diag-hero-card">
+      <div class="dh-top">
+        <span class="dh-tag">🩺 一键诊股 · 独立综合评价页（与双选股系统物理隔离）</span>
+        <span class="dh-score">综合得分：诊 ${tot} / 100 分</span>
+      </div>
+      <div class="dh-verdict">${grade}（现价 ${px.toFixed(2)}）</div>
+      <div class="dh-summary">${mainAction}</div>
+      <div class="dh-switch-note">
+        <span>${hasLw ? `老王资金：${esc(lw3.day_badge || "已核验")}` : "提示：点上方「⚡ 一键更新老王」可把主力明暗盘计入第五维得分"}</span>
+        <button type="button" class="pill-btn" onclick="openStockDetail('${esc(r.code)}','sys1',{preserveScroll:true,forceStrategyView:true})">看原双策略四图 →</button>
+      </div>
+    </div>
+  `;
+}
+
+function buildDiagStandaloneChartsHtml(r, ch) {
+  const s2c = ch && ch.sys2_chart;
+  return `
+    <div class="charts-2x2">
+      <div class="pane-box" id="pQ1"><div class="pane-hd"><div class="pane-t" style="color:#ffe082;">二图 · 日线趋势与信号：${esc(r.c1_cmd || "-")}</div><span class="pane-z" data-html2canvas-ignore="true">🔍放大</span></div><div id="chQ1" class="c-k"></div><div class="pane-bot">黄线生命线 · 虚线六十日线 · 纯汉字信号标注</div></div>
+      <div class="pane-box" id="pS2Chip"><div class="pane-hd"><div class="pane-t" style="color:#ff6b7a;">三图 · 六十日获利盘对比套牢压顶</div><span class="pane-z" data-html2canvas-ignore="true">🔍放大</span></div><div id="chS2Chip" class="c-k"></div><div class="pane-bot">最新获利盘 ${s2c && s2c.last_win_chip != null ? s2c.last_win_chip + "%" : "-"} ｜ 上方二至十二区间套牢压顶 ${s2c && s2c.last_ov_ratio != null ? s2c.last_ov_ratio + "%" : "-"}</div></div>
+      <div class="pane-box" id="pS2Udv"><div class="pane-hd"><div class="pane-t" style="color:#7dd3fc;">四图 · 十日涨跌吸筹量比</div><span class="pane-z" data-html2canvas-ignore="true">🔍放大</span></div><div id="chS2Udv" class="c-sub"></div><div class="pane-bot">当前吸筹量比 ${s2c && s2c.last_udv10 != null ? s2c.last_udv10 + "倍" : "-"}（蓝柱≥一点二代表吸筹强于抛压）</div></div>
+      <div class="pane-box" id="pQ3"><div class="pane-hd"><div class="pane-t" style="color:#ff6b7a;">五图 · 六灯排座矩阵：${esc(r.c3_top || "-")}</div><span class="pane-z" data-html2canvas-ignore="true">🔍放大</span></div><div id="chQ3" class="c-sub"></div><div class="pane-bot">${esc(r.c3_bot || "一大势 · 二多空 · 三量能 · 四承接 · 五动能 · 六拐点")}</div></div>
+    </div>
+  `;
+}
+
 async function openStockDetail(code, viewSys, opts = {}) {
   const c = String(code || "").trim();
   const r = (STATE.rows || []).find(x => String(x.code).trim() === c);
@@ -4330,6 +4391,8 @@ async function openStockDetail(code, viewSys, opts = {}) {
   const dm = document.getElementById("detailModal");
   const keepScroll = Boolean(opts && opts.preserveScroll && dm && dm.classList.contains("show") && OPEN_CODE === c);
   const savedScrollTop = keepScroll ? dm.scrollTop : 0;
+
+  const isStandaloneDiag = isDiagStandaloneStock(r) && !(opts && opts.forceStrategyView);
 
   MODAL_OPEN_SEQ++;
   const mySeq = MODAL_OPEN_SEQ;
@@ -4354,6 +4417,24 @@ async function openStockDetail(code, viewSys, opts = {}) {
     : `<span class="ds-fpill ok">⚡ 本地0.5秒独立双系统算图</span>`;
 
   const sheet = document.getElementById("detailSheet");
+  sheet.className = isStandaloneDiag ? "detail-sheet is-diag-mode" : "detail-sheet";
+
+  const topEvalBlock = isStandaloneDiag
+    ? buildDiagStandaloneTopCardHtml(r, r.diag_6d, px)
+    : `
+      <div class="split-3-card">
+        <div class="s3-row"><span class="s3-lbl">① 价格位置</span><span>${esc((card.ruler && card.ruler.stage) || "查看上方价格标尺")}（现价 <b>${px.toFixed(2)}</b>）</span></div>
+        <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未查老王明暗盘（动手前先点上方「⚡ 一键更新老王」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
+        <div class="s3-row"><span class="s3-lbl s">③ 临盘动向</span><span>${esc(lw3.short_text || "隔5~10分钟复验老王即可查看即时承接强弱")}</span></div>
+      </div>
+      <div class="diag-card ${esc(card.tone || 'wait')}">
+        <div class="dc-hd">${esc(card.headline || "个股独立体检")}</div>
+        <div class="dc-line"><span class="dc-tag">现状</span>${esc(pd.status_line || "-")}</div>
+        <div class="dc-line"><span class="dc-tag m">资金</span>${esc(pd.money_line || "-")}</div>
+        <div class="dc-line"><span class="dc-tag a">怎么办</span>${esc(String(pd.action_line || "-").replace(/MA3\s*/g, "3日均"))}${posLine}</div>
+      </div>
+    `;
+
   sheet.innerHTML = `
     <div class="ds-head">
       <div style="min-width:0;flex:1;">
@@ -4381,22 +4462,9 @@ async function openStockDetail(code, viewSys, opts = {}) {
       <button class="ds-btn del" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')">🗑️ 移出</button>
     </div>
 
-    ${buildPriceRulerHtml(card.ruler, px)}
-
-    <div class="split-3-card">
-      <div class="s3-row"><span class="s3-lbl">① 价格位置</span><span>${esc((card.ruler && card.ruler.stage) || "查看上方价格标尺")}（现价 <b>${px.toFixed(2)}</b>）</span></div>
-      <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未查老王明暗盘（动手前先点上方「⚡ 一键更新老王」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
-      <div class="s3-row"><span class="s3-lbl s">③ 临盘动向</span><span>${esc(lw3.short_text || "隔5~10分钟复验老王即可查看即时承接强弱")}</span></div>
-    </div>
-
-    <div class="diag-card ${esc(card.tone || 'wait')}">
-      <div class="dc-hd">${esc(card.headline || "个股独立体检")}</div>
-      <div class="dc-line"><span class="dc-tag">现状</span>${esc(pd.status_line || "-")}</div>
-      <div class="dc-line"><span class="dc-tag m">资金</span>${esc(pd.money_line || "-")}</div>
-      <div class="dc-line"><span class="dc-tag a">怎么办</span>${esc(String(pd.action_line || "-").replace(/MA3\s*/g, "3日均"))}${posLine}</div>
-    </div>
-
+    ${topEvalBlock}
     ${r.diag_6d ? buildDiag6dCardHtml(r.diag_6d) : ""}
+    ${!isStandaloneDiag ? buildPriceRulerHtml(card.ruler, px) : ""}
 
     <div class="layer-sec-lbl"><span>一、主走势图（三周期秒切 · 轻点放大）</span><span>分时 · 十日曲线 · 日线</span></div>
     <div class="intraday-box" id="fsPaneBox">
@@ -4414,9 +4482,9 @@ async function openStockDetail(code, viewSys, opts = {}) {
 
     ${r.deep_audit ? buildDeepAuditSectionHtml(r.deep_audit) : buildPendingCalcCardHtml(c, r.name)}
 
-    <div class="layer-sec-lbl"><span>三、${OPEN_VIEW_SYS === 'sys2' ? '🔷 首板与起爆专属四联图（独立指标）' : '🏆 四核波段专属四联图（纯汉字标注＋共振雷达＋资金流＋六灯）'}</span><span>轻点放大</span></div>
+    <div class="layer-sec-lbl"><span>三、${isStandaloneDiag ? '🩺 一键诊股综合体检四图（趋势·获利盘压顶·吸筹量比·六灯）' : (OPEN_VIEW_SYS === 'sys2' ? '🔷 首板与起爆专属四联图（独立指标）' : '🏆 四核波段专属四联图（纯汉字标注＋共振雷达＋资金流＋六灯）')}</span><span>轻点放大</span></div>
     <div id="quadChartsBox" style="color:#cbd5e1;text-align:center;padding:18px;font-size:12px;">⏳ 正在极速加载专属四联图...</div>
-    <div class="shot-wm">双系统实战驾驶舱 · ${OPEN_VIEW_SYS === 'sys2' ? '🔷首板与起爆视角' : '🏆四核波段视角'} · 截屏时间 ${esc(getBjNow().full)}</div>
+    <div class="shot-wm">双系统实战驾驶舱 · ${isStandaloneDiag ? '🩺一键诊股独立评价页' : (OPEN_VIEW_SYS === 'sys2' ? '🔷首板与起爆视角' : '🏆四核波段视角')} · 截屏时间 ${esc(getBjNow().full)}</div>
   `;
 
   dm.classList.add("show");
@@ -4426,7 +4494,6 @@ async function openStockDetail(code, viewSys, opts = {}) {
   disposeAllCharts();
   renderTopChartTab(OPEN_TOP_TAB || "fs", Boolean(opts && opts.forceTopFetch) || OPEN_TOP_TAB === "fs");
 
-  // 提速关键：对于刚加的新自选（need_calc=true），跳过等待大文件 charts.json，直接 0.5 秒本地算出全套双系统独立图！
   if (!CHARTS_MAP[c] && !r.need_calc) {
     await ensureChartsLoaded(false);
     if (mySeq !== MODAL_OPEN_SEQ || OPEN_CODE !== c) return;
@@ -4436,7 +4503,6 @@ async function openStockDetail(code, viewSys, opts = {}) {
     const localOk = await hydrateStockLocalFast(c, false);
     if (mySeq !== MODAL_OPEN_SEQ || OPEN_CODE !== c) return;
     if (localOk) {
-      // 原地刷新诊断卡文案与300日筹码体检卡（不跳动滚动条！）
       const cardNew = (OPEN_VIEW_SYS === "sys2" ? r.sys2_card : r.sys1_card) || {};
       const pdNew = cardNew.plain_diag || {};
       const diagHd = sheet.querySelector(".diag-card .dc-hd");
@@ -4475,8 +4541,18 @@ async function openStockDetail(code, viewSys, opts = {}) {
     return;
   }
 
-  // 铁律：双策略四联图 100% 物理隔离！绝不允许四核波段复用首板起爆图表！
-  if (OPEN_VIEW_SYS === "sys2") {
+  if (isStandaloneDiag && ch.sys2_chart) {
+    box.innerHTML = buildDiagStandaloneChartsHtml(r, ch);
+    const i1 = echarts.init(document.getElementById("chQ1")); i1.setOption(buildQuadChartOpt("c1", ch, false));
+    const i2 = echarts.init(document.getElementById("chS2Chip")); i2.setOption(buildSys2ChartOpt("s2_chip", ch.sys2_chart, false));
+    const i3 = echarts.init(document.getElementById("chS2Udv")); i3.setOption(buildSys2ChartOpt("s2_udv", ch.sys2_chart, false));
+    const i4 = echarts.init(document.getElementById("chQ3")); i4.setOption(buildQuadChartOpt("c3", ch, false));
+    ACTIVE_CHARTS = [i1, i2, i3, i4];
+    document.getElementById("pQ1").onclick = () => openZoomChart("c1", "日线趋势与纯汉字信号", r.c1_cmd, "黄线生命线 · 虚线六十日线");
+    document.getElementById("pS2Chip").onclick = () => openZoomChart("s2_chip", "六十日获利盘对比套牢压顶", "红线获利盘 · 绿线套牢压顶", "压顶越低越容易拉升");
+    document.getElementById("pS2Udv").onclick = () => openZoomChart("s2_udv", "十日涨跌吸筹量比", "上涨日均量 ÷ 下跌日均量", "≥1.20 代表吸筹强于抛压");
+    document.getElementById("pQ3").onclick = () => openZoomChart("c3", "六灯排座体检矩阵", r.c3_top, r.c3_bot);
+  } else if (OPEN_VIEW_SYS === "sys2") {
     const s2c = ch.sys2_chart;
     if (!s2c) {
       box.innerHTML = `<div class="pane-box" style="padding:18px;text-align:center;color:#cbd5e1;">该股尚未生成首板起爆专属四图，请点上方「🔄 原地秒刷」。</div>`;
