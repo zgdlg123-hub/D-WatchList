@@ -278,7 +278,13 @@
     .modal-x { border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
     .modal p { margin: 0 0 9px 0; font-size: 12px; color: #64748b; line-height: 1.5; }
     .fld-lbl { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 4px; }
-    .modal input[type="text"], .modal input[type="number"], .modal input[type="password"], .modal textarea, .modal select { width: 100%; padding: 9px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 10px; color: #0f172a; background: #fff; }
+    .modal input[type="text"], .modal input[type="number"], .modal input[type="password"], .modal textarea, .modal select { width: 100%; padding: 10px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; margin-bottom: 10px; color: #0f172a; background: #fff; -webkit-user-select: text !important; user-select: text !important; pointer-events: auto !important; touch-action: manipulation; -webkit-appearance: none; }
+    .modal input:focus, .modal textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.16); }
+    .pending-calc-box { background: linear-gradient(145deg, #10192b, #0b111e); border: 1.5px dashed #38bdf8; border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center; }
+    .pending-calc-box .pc-t { font-size: 13px; font-weight: 800; color: #facc15; margin-bottom: 5px; }
+    .pending-calc-box .pc-s { font-size: 11.6px; color: #cbd5e1; line-height: 1.55; margin-bottom: 9px; }
+    .pending-calc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .bm-calc { background: #4f46e5; color: #fff; }
     .modal-acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .btn { border: none; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .btn-blue { background: #2563eb; color: #fff; }
@@ -476,17 +482,17 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="addModal">
-    <div class="modal">
+  <div class="modal-bg" id="addModal" onclick="if(event.target===this) closeModal('addModal')">
+    <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>🩺 诊股 / 添加自选（双视角独立体检）</h3>
+        <h3>🩺 诊股 / 秒加自选</h3>
         <button class="modal-x" onclick="closeModal('addModal')">✕</button>
       </div>
-      <p>输入沪深主板股票<b>名称或 6 位代码</b>（空格或逗号隔开，自动过滤非主板）。加入后可在「💼 持仓与自选」一键切换「四核波段」与「首板起爆」两套独立 5 图体检。</p>
-      <textarea id="addInput" rows="3" placeholder="例如：华润三九 600519 兔宝宝 002345"></textarea>
+      <p>输入沪深主板股票<b>名称或 6 位代码</b>（空格或逗号隔开）。点确认后<b>立刻进入自选并秒开详情页</b>（实时价、分时与10日曲线即刻可见），云端深度体检与4联图可随时一键触发计算。</p>
+      <textarea id="addInput" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="例如：华润三九 600519 兔宝宝 002345"></textarea>
       <div class="modal-acts">
         <button class="btn btn-gray" onclick="closeModal('addModal')">取消</button>
-        <button class="btn btn-blue" onclick="submitAddWatchlist()">➕ 加入自选并云端出图</button>
+        <button class="btn btn-blue" id="btnSubmitAdd" onclick="submitAddWatchlist()">➕ 确认加入并立即查看</button>
       </div>
     </div>
   </div>
@@ -583,6 +589,7 @@ const KEY_LW_PTS = "DWL_V193_LW_INTRADAY";
 const KEY_HOLD = "DWL_V193_HOLD_CACHE";
 const KEY_SOLD_TOMBSTONE = "DWL_V193_SOLD_TOMB";
 const KEY_RETURN_CODE = "DWL_RETURN_MODAL_V1";
+const KEY_LOCAL_WATCH = "DWL_V194_LOCAL_WATCH";
 
 let USER_CAPITAL = Math.max(5000, Number(localStorage.getItem(KEY_CAP) || 100000));
 let RISK_MODE = localStorage.getItem(KEY_RISK) || (STATE && STATE.default_risk_mode) || "conservative";
@@ -688,9 +695,24 @@ function _fallbackCopy(val, label) {
   try { document.execCommand("copy"); showToast(`✅ 已复制 ${label || "价格"}：<b>${esc(val)}</b>`, "done", 2400); } catch (_) { alert("请手动复制：" + val); }
   ta.remove();
 }
+function isModalOrInputBusy() {
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) return true;
+  if (document.querySelector(".modal-bg.show")) return true;
+  return false;
+}
 function openModal(id) {
   const el = document.getElementById(id);
-  if (el) el.classList.add("show");
+  if (!el) return;
+  el.classList.add("show");
+  if (id === "addModal") {
+    const inp = document.getElementById("addInput");
+    if (inp) {
+      inp.disabled = false;
+      inp.readOnly = false;
+      setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
+    }
+  }
 }
 function closeModal(id) {
   const el = document.getElementById(id);
@@ -817,6 +839,12 @@ function getLocalHoldMap() {
 }
 function saveLocalHoldMap(mp) {
   try { localStorage.setItem(KEY_HOLD, JSON.stringify(mp || {})); } catch (_) {}
+}
+function getLocalWatchMap() {
+  try { return JSON.parse(localStorage.getItem(KEY_LOCAL_WATCH) || "{}"); } catch (_) { return {}; }
+}
+function saveLocalWatchMap(mp) {
+  try { localStorage.setItem(KEY_LOCAL_WATCH, JSON.stringify(mp || {})); } catch (_) {}
 }
 function getLocalLwMap() {
   try {
@@ -1050,12 +1078,86 @@ function recalcRowAfterLaowangJs(r) {
   }
 }
 
+function buildInstantWatchRow(code, name, qtInfo) {
+  const c = String(code || "").trim();
+  const nm = (qtInfo && qtInfo.name) || name || c;
+  const px = Number((qtInfo && qtInfo.price) || 0);
+  const chg = Number((qtInfo && qtInfo.change_pct) || 0);
+  const mv = Number((qtInfo && qtInfo.mv) || 0);
+  const hsl = (qtInfo && qtInfo.hsl != null) ? Number(qtInfo.hsl) : null;
+  const amtW = Number((qtInfo && qtInfo.amt_wan) || 0);
+  const stopP = px > 0 ? Math.round(px * 0.955 * 100) / 100 : 0;
+  const dipLo = px > 0 ? Math.round(px * 0.992 * 100) / 100 : 0;
+  const dipHi = px > 0 ? Math.round(px * 0.995 * 100) / 100 : 0;
+  const sellLo = px > 0 ? Math.round(px * 1.030 * 100) / 100 : 0;
+  const sellHi = px > 0 ? Math.round(px * 1.070 * 100) / 100 : 0;
+  const ruler = {
+    mode: "t0_plan",
+    title: `📋 自选即时参考尺（现价 ${px > 0 ? px.toFixed(2) : "--"}）`,
+    stage: "⚡ 已秒加自选 · 分时/10日实时就绪",
+    cur_px: px, stop_line: stopP, buy_lo: dipLo, buy_hi: dipHi, sell_lo: sellLo, sell_hi: sellHi,
+    items: [
+      { key: "stop", label: "🔴 参考硬损(-4.5%)", price: stopP, copy: stopP > 0 ? stopP.toFixed(2) : "", tone: "bad" },
+      { key: "dip_lo", label: "🟢 温和绿吸(-0.8%)", price: dipLo, copy: dipLo > 0 ? dipLo.toFixed(2) : "", tone: "good" },
+      { key: "dip_hi", label: "🟢 标准浅绿(-0.5%)", price: dipHi, copy: dipHi > 0 ? dipHi.toFixed(2) : "", tone: "good" },
+      { key: "split", label: "🎯 参考卖半(+3%)", price: sellLo, copy: sellLo > 0 ? sellLo.toFixed(2) : "", tone: "hi" },
+    ],
+  };
+  return {
+    code: c, name: nm, group: "手动自选", source: "manual", real_industry: "沪深主板",
+    systems: ["MANUAL"], sys1_active: false, sys2_active: false, dual_resonance: false,
+    pool_type: "DIAG", need_calc: true,
+    price: px, change_pct: chg, mv: mv || null, hsl: hsl, raw_amt_wan: amtW, amt_wan: amtW,
+    lights: 0, focus_score: 0, health_score: 0, rank_score: 0,
+    hit_summary: "待云端算图 · 分时/10日已就绪",
+    lw_3layer: { has_lw: false, tier: "none" },
+    deep_audit: null,
+    sys1_card: {
+      strategy_id: "sys1_quad", tier_icon: "🩺", tier_cn: "自选体检(待算图)", priority: 8,
+      status: "WATCH_DIAG", tone: "wait", allow_buy: false, show_position: false, suggested_pos_pct: 0,
+      rank_score: 0, headline: "⚡ 已加入自选 · 点「☁️ 云端算图」出评分与筹码",
+      ruler: ruler,
+      plain_diag: {
+        status_line: `已秒加入自选！实时现价 ${px > 0 ? px.toFixed(2) : "--"}（${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%）。分时图与 10日连续曲线已可直接查看。`,
+        money_line: "尚未查老王明暗盘（可随时点上方「⚡ 复验老王」一键抓取）。",
+        action_line: "点击下方「☁️ 立即云端算图与深度体检」按钮，即可为该股生成四核/首板双视角评分、300日筹码峰图与完整4联指标图。",
+      },
+    },
+    sys2_card: {
+      strategy_id: "sys2_v193", tier_icon: "🩺", tier_cn: "自选体检(待算图)", priority: 9,
+      matched: false, score: 0, status: "NO_MATCH", tone: "wait", allow_buy: false, show_position: false, suggested_pos_pct: 0,
+      headline: "⚡ 已加入自选 · 点「☁️ 云端算图」出首板/起爆体检",
+      ruler: ruler,
+      plain_diag: {
+        status_line: `已秒加入自选！实时现价 ${px > 0 ? px.toFixed(2) : "--"}。`,
+        money_line: "尚未查老王明暗盘。",
+        action_line: "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。",
+      },
+    },
+  };
+}
+
 function mergeLocalCachesIntoState() {
   const tombs = getSoldTombstones();
   const hMap = getLocalHoldMap();
   const lwMap = getLocalLwMap();
+  const wMap = getLocalWatchMap();
   const rows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
   STATE.rows = rows.filter(r => !tombs[String(r.code || "").trim()]);
+  const existSet = new Set(STATE.rows.map(r => String(r.code || "").trim()));
+  let wDirty = false;
+  Object.entries(wMap || {}).forEach(([wc, wObj]) => {
+    if (tombs[wc]) { delete wMap[wc]; wDirty = true; return; }
+    if (existSet.has(wc)) {
+      // 云端已经算好了该股，自动清理本地临时占位
+      const cloudR = STATE.rows.find(x => String(x.code || "").trim() === wc);
+      if (cloudR && !cloudR.need_calc) { delete wMap[wc]; wDirty = true; }
+    } else if (wObj && wObj.code) {
+      STATE.rows.unshift(buildInstantWatchRow(wObj.code, wObj.name, wObj));
+      existSet.add(wc);
+    }
+  });
+  if (wDirty) saveLocalWatchMap(wMap);
   STATE.rows.forEach(r => {
     const c = String(r.code || "").trim();
     const hc = hMap[c];
@@ -1436,7 +1538,7 @@ function buildStockRowHtml(r, forcedSys) {
       <td>${lwHtml}</td>
       <td>
         <div class="act-grid">
-          <button class="btn-mini bm-chart" onclick="openStockDetail('${esc(c)}','${viewSys}')">📊 体检</button>
+          <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openStockDetail('${esc(c)}','${viewSys}')">${r.need_calc ? '☁️ 算图' : '📊 体检'}</button>
           <button class="btn-mini bm-hold ${isH ? 'on' : ''}" onclick="openHoldModal('${esc(c)}','${viewSys}')">${isH ? '💼 卖出' : '+ 买入'}</button>
           <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 验资</button>
           <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')">🗑️ 删</button>
@@ -2511,7 +2613,7 @@ async function openStockDetail(code, viewSys) {
       <div id="chFs" class="c-intraday"></div>
     </div>
 
-    ${buildDeepAuditSectionHtml(r.deep_audit)}
+    ${r.deep_audit ? buildDeepAuditSectionHtml(r.deep_audit) : buildPendingCalcCardHtml(c, r.name)}
 
     <div class="layer-sec-lbl"><span>③ ${OPEN_VIEW_SYS === 'sys2' ? '🔷 首板与起爆专属四联图' : '🏆 四核波段专属四联图'}（轻点任意图全屏放大）</span><span>双系统独立指标</span></div>
     <div id="quadChartsBox" style="color:#94a3b8;text-align:center;padding:18px;font-size:12px;">⏳ 正在加载后端真实图表数据...</div>
@@ -2537,7 +2639,7 @@ async function openStockDetail(code, viewSys) {
     }
   }
   if (!ch || typeof echarts === "undefined") {
-    box.innerHTML = `<div class="pane-box" style="padding:18px;text-align:center;color:#94a3b8;">暂未拉取到该股后端图表，请点顶部「🔄 同步刷新」或「☁️ 云端完整重算」获取最新 5 图。</div>`;
+    box.innerHTML = `<div class="pane-box" style="padding:14px;text-align:center;color:#94a3b8;">该股4联指标图尚未生成，可点上方「☁️ 立即云端算图与深度体检」或「🔄 刷新云端结果」获取。</div>`;
     return;
   }
 
@@ -2834,34 +2936,145 @@ function resolveNameToMainboardCode(token) {
   });
 }
 
-async function submitAddWatchlist() {
+function buildPendingCalcCardHtml(code, name) {
+  return `
+    <div class="pending-calc-box" data-html2canvas-ignore="true">
+      <div class="pc-t">☁️ ${esc(name || code)} 尚未生成云端评分、筹码峰图与4联指标图</div>
+      <div class="pc-s">当前实时现价、⚡分时图与 🌊10日曲线已可直接查看。点下方按钮可随时让云端为它计算四核/首板评分、300日筹码峰图与完整4联图（约45~90秒自动刷出）。</div>
+      <div class="pending-calc-acts">
+        <button type="button" class="btn btn-blue" id="btnCloudCalcOne" onclick="triggerSingleStockCloudCalc('${esc(code)}')">☁️ 立即云端算图与深度体检</button>
+        <button type="button" class="btn btn-green" onclick="syncRefreshAll()">🔄 刷新云端结果</button>
+      </div>
+    </div>
+  `;
+}
+
+function fetchSingleQtLive(code) {
+  return new Promise(resolve => {
+    const c = String(code || "").trim();
+    const sym = getPrefix(c) + c;
+    const sc = document.createElement("script");
+    let done = false;
+    const fin = v => { if (done) return; done = true; clearTimeout(tm); try { sc.remove(); } catch (_) {} resolve(v); };
+    const tm = setTimeout(() => fin(null), 3500);
+    sc.charset = "gbk";
+    sc.onload = () => {
+      try {
+        const raw = window["v_" + sym];
+        if (raw) {
+          const p = raw.split("~");
+          if (p.length >= 45) {
+            const px = parseFloat(p[3]) || 0, prevC = parseFloat(p[4]) || 0;
+            const chg = (px > 0 && prevC > 0) ? Math.round(((px - prevC) / prevC * 100) * 100) / 100 : 0;
+            return fin({
+              code: c, name: (p[1] || c).trim(), price: px, change_pct: chg,
+              amt_wan: parseFloat(p[37]) || 0, hsl: isNaN(parseFloat(p[38])) ? null : parseFloat(p[38]),
+              mv: parseFloat(p[44]) || 0,
+            });
+          }
+        }
+      } catch (_) {}
+      fin(null);
+    };
+    sc.onerror = () => fin(null);
+    sc.src = `https://qt.gtimg.cn/q=${sym}&_=${Date.now()}`;
+    document.head.appendChild(sc);
+  });
+}
+
+let CLOUD_POLL_TIMER = null;
+async function triggerSingleStockCloudCalc(code) {
   if (!requirePat()) return;
-  const raw = String(document.getElementById("addInput").value || "").trim();
+  const c = String(code || "").trim();
+  const btn = document.getElementById("btnCloudCalcOne");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 已通知云端计算中..."; }
+  try {
+    await triggerCloudWatch("watch_only");
+    showToast(`🚀 云端正在为 <b>${esc(c)}</b> 计算评分、筹码峰与双视角4联图，约 1 分钟后自动刷出！`, "busy", 0);
+    if (CLOUD_POLL_TIMER) { clearInterval(CLOUD_POLL_TIMER); CLOUD_POLL_TIMER = null; }
+    let tries = 0;
+    CLOUD_POLL_TIMER = setInterval(async () => {
+      tries++;
+      if (tries > 12) { clearInterval(CLOUD_POLL_TIMER); CLOUD_POLL_TIMER = null; return; }
+      try {
+        if (getPat() && REPO) {
+          const g1 = await ghGetJson("docs/data.json");
+          if (g1 && g1.data && Array.isArray(g1.data.rows)) {
+            const hit = g1.data.rows.find(x => String(x.code || "").trim() === c && !x.need_calc);
+            if (hit) {
+              clearInterval(CLOUD_POLL_TIMER); CLOUD_POLL_TIMER = null;
+              STATE = g1.data;
+              const g2 = await ghGetJson("docs/charts.json").catch(() => null);
+              if (g2 && g2.data) { CHARTS_MAP = g2.data; CHARTS_LOADED = true; }
+              mergeLocalCachesIntoState();
+              renderAll();
+              if (OPEN_CODE === c) openStockDetail(c, OPEN_VIEW_SYS);
+              showToast(`✅ <b>${esc(hit.name)}(${esc(c)})</b> 云端评分、筹码峰与4联图已全部刷新到位！`, "done", 4500);
+            }
+          }
+        }
+      } catch (_) {}
+    }, 12000);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = "☁️ 立即云端算图与深度体检"; }
+  }
+}
+
+async function submitAddWatchlist() {
+  const inp = document.getElementById("addInput");
+  const raw = String((inp && inp.value) || "").trim();
   const tokens = raw.split(/[\s,，、;；\r\n]+/).map(x => x.trim()).filter(Boolean);
   if (!tokens.length) return alert("请输入沪深主板股票名称或 6 位代码（60xxxx / 00xxxx）");
-  closeModal("addModal");
-  showToast(`🔍 正在识别 ${tokens.length} 个股票名称/代码...`, "busy");
+
+  const btn = document.getElementById("btnSubmitAdd");
+  if (btn) { btn.disabled = true; btn.textContent = "🔍 识别中..."; }
   const resolved = [];
   const seen = new Set();
   for (let i = 0; i < tokens.length; i++) {
     const hit = await resolveNameToMainboardCode(tokens[i]);
     if (hit && !seen.has(hit.code)) { seen.add(hit.code); resolved.push(hit); }
   }
+  if (btn) { btn.disabled = false; btn.textContent = "➕ 确认加入并立即查看"; }
   if (!resolved.length) return showToast("⚠️ 未识别到合规沪深主板股（仅支持 60xxxx / 00xxxx）", "warn", 4000);
-  showToast(`⏳ 正在将 ${resolved.map(x => x.name).join("、")} 加入自选并通知云端生成双视角5图...`, "busy");
-  try {
+
+  // 1) 秒级拉取实时行情，立刻插入自选列表并持久化本地，不等云端！
+  const liveInfos = await Promise.all(resolved.map(it => fetchSingleQtLive(it.code)));
+  const wMap = getLocalWatchMap();
+  const existSet = new Set((STATE.rows || []).map(x => String(x.code || "").trim()));
+  resolved.forEach((it, idx) => {
+    const qt = liveInfos[idx] || {};
+    const finalName = qt.name || it.name || it.code;
+    clearSoldTombstone(it.code);
+    wMap[it.code] = { code: it.code, name: finalName, price: qt.price || 0, change_pct: qt.change_pct || 0, mv: qt.mv || 0, hsl: qt.hsl, amt_wan: qt.amt_wan || 0 };
+    if (!existSet.has(it.code)) {
+      STATE.rows.unshift(buildInstantWatchRow(it.code, finalName, wMap[it.code]));
+      existSet.add(it.code);
+    }
+  });
+  saveLocalWatchMap(wMap);
+  if (inp) inp.value = "";
+  closeModal("addModal");
+  HUB_WATCH_OPEN = true;
+  renderAll();
+
+  // 2) 立刻弹出第一只新加股票的详情界面（实时现价、分时与10日曲线即刻可见！）
+  const firstCode = resolved[0].code;
+  openStockDetail(firstCode, "sys1");
+  showToast(`✅ 已秒加入自选并打开详情！如需云端评分与筹码峰图，点下方「☁️ 立即云端算图」即可。`, "done", 4500);
+
+  // 3) 若已绑定遥控钥匙，后台静默写入云端 stock_pool.json（不阻塞界面、不强跑重算）
+  if (getPat() && REPO) {
     const today = String(STATE.trade_date || getBjNow().date);
-    await ghUpdateJson("stock_pool.json", pool => {
+    ghUpdateJson("stock_pool.json", pool => {
       const list = Array.isArray(pool) ? pool : [];
-      const exist = new Set(list.map(x => String(x.code).trim()));
-      resolved.forEach(it => {
-        clearSoldTombstone(it.code);
-        if (!exist.has(it.code)) list.unshift({ code: it.code, name: it.name, group: "手动自选", source: "manual", added_date: today });
+      const ex = new Set(list.map(x => String(x.code).trim()));
+      resolved.forEach((it, idx) => {
+        const qt = liveInfos[idx] || {};
+        if (!ex.has(it.code)) list.unshift({ code: it.code, name: qt.name || it.name || it.code, group: "手动自选", source: "manual", added_date: today });
       });
       return list;
-    }, `手动添加自选 ${resolved.map(x => x.code).join(",")}`, []);
-    await triggerCloudWatch("watch_only");
-  } catch (e) { showToast(`❌ 添加自选失败：${esc(e.message)}`, "err", 5000); }
+    }, `秒加自选 ${resolved.map(x => x.code).join(",")}`, []).catch(() => {});
+  }
 }
 
 function goFetchSmartLaowang() {
@@ -3001,7 +3214,7 @@ async function executeDelete() {
   if (!PENDING_DEL_CODES.length) return closeModal("deleteModal");
   const delSet = new Set(PENDING_DEL_CODES);
   closeModal("deleteModal");
-  delSet.forEach(c => { markSoldTombstone(c); SELECTED_CODES.delete(c); });
+  const _wmDel = getLocalWatchMap(); delSet.forEach(c => { markSoldTombstone(c); SELECTED_CODES.delete(c); delete _wmDel[c]; }); saveLocalWatchMap(_wmDel);
   STATE.rows = (STATE.rows || []).filter(r => !delSet.has(String(r.code).trim()));
   if (OPEN_CODE && delSet.has(OPEN_CODE)) closeDetailModal();
   renderAll();
@@ -3048,7 +3261,11 @@ function refreshLiveQuotes() {
         }
       });
       LAST_LIVE_STR = getBjNow().time;
-      renderAll();
+      if (!isModalOrInputBusy()) {
+        renderAll();
+      } else {
+        updateTopControls();
+      }
       if (OPEN_CODE) {
         const curR = rows.find(x => String(x.code).trim() === OPEN_CODE);
         const mpEl = document.getElementById("modalLivePx");
