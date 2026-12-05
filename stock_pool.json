@@ -1,41 +1,5 @@
 [
   {
-    "code": "605179",
-    "name": "一鸣食品",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "603619",
-    "name": "中曼石油",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "603848",
-    "name": "好太太",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "000716",
-    "name": "黑芝麻",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "003040",
-    "name": "楚天龙",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04",
-    "real_industry": "通信设备"
-  },
-  {
     "code": "000999",
     "name": "华润三九",
     "group": "四核·火箭放量强突",
