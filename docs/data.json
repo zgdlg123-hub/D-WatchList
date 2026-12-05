@@ -237,6 +237,171 @@
   "last_ocr_codes": [],
   "rows": [
     {
+      "code": "603848",
+      "name": "好太太",
+      "group": "手动自选",
+      "source": "manual",
+      "real_industry": "沪深主板",
+      "systems": [
+        "MANUAL"
+      ],
+      "sys1_active": false,
+      "sys2_active": false,
+      "dual_resonance": false,
+      "pool_type": "DIAG",
+      "need_calc": true,
+      "price": 11.4,
+      "change_pct": -5.24,
+      "mv": 45.87,
+      "hsl": 0.94,
+      "raw_amt_wan": 4420,
+      "amt_wan": 4420,
+      "lights": 0,
+      "focus_score": 0,
+      "health_score": 0,
+      "rank_score": 0,
+      "hit_summary": "待云端算图 · 分时/10日已就绪",
+      "lw_3layer": {
+        "has_lw": true,
+        "tier": "red",
+        "veto_reason": "启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场",
+        "mp_wan": -395.19,
+        "ap_wan": -761.11,
+        "tot_wan": -1156.3,
+        "tot_pct": -26.16,
+        "day_badge": "🔴 全天主力出逃（占全天成交-26.2%）",
+        "day_text": "🔴 启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场",
+        "multi_badge": "⚪ 当日首验",
+        "short_badge": "⚪ 待间隔5分钟复验",
+        "short_text": "仅1次快照，隔5~10分钟再验一次即可看清短线强弱",
+        "summary": "🔴 启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场。临盘：⚪ 待间隔5分钟复验。"
+      },
+      "deep_audit": null,
+      "sys1_card": {
+        "strategy_id": "sys1_quad",
+        "tier_icon": "🩺",
+        "tier_cn": "自选体检(待算图)",
+        "priority": 8,
+        "status": "REJECT",
+        "tone": "stop",
+        "allow_buy": false,
+        "show_position": false,
+        "suggested_pos_pct": 0,
+        "rank_score": 0,
+        "headline": "❌ 不合格·直接放弃（主力暗盘出逃）",
+        "ruler": {
+          "mode": "t0_plan",
+          "title": "📋 自选即时参考尺（现价 11.40）",
+          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
+          "cur_px": 11.4,
+          "stop_line": 10.89,
+          "buy_lo": 11.31,
+          "buy_hi": 11.34,
+          "sell_lo": 11.74,
+          "sell_hi": 12.2,
+          "items": [
+            {
+              "key": "stop",
+              "label": "🔴 参考硬损(-4.5%)",
+              "price": 10.89,
+              "copy": "10.89",
+              "tone": "bad"
+            },
+            {
+              "key": "dip_lo",
+              "label": "🟢 温和绿吸(-0.8%)",
+              "price": 11.31,
+              "copy": "11.31",
+              "tone": "good"
+            },
+            {
+              "key": "dip_hi",
+              "label": "🟢 标准浅绿(-0.5%)",
+              "price": 11.34,
+              "copy": "11.34",
+              "tone": "good"
+            },
+            {
+              "key": "split",
+              "label": "🎯 参考卖半(+3%)",
+              "price": 11.74,
+              "copy": "11.74",
+              "tone": "hi"
+            }
+          ]
+        },
+        "plain_diag": {
+          "status_line": "已秒加入自选！实时现价 11.40（-5.24%）。分时图与 10日连续曲线已可直接查看。",
+          "money_line": "🔴 启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场。临盘：⚪ 待间隔5分钟复验。",
+          "action_line": "直接放弃，绝不买进！否决原因：启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场。"
+        }
+      },
+      "sys2_card": {
+        "strategy_id": "sys2_v193",
+        "tier_icon": "🩺",
+        "tier_cn": "自选体检(待算图)",
+        "priority": 9,
+        "matched": false,
+        "score": 0,
+        "status": "NO_MATCH",
+        "tone": "wait",
+        "allow_buy": false,
+        "show_position": false,
+        "suggested_pos_pct": 0,
+        "headline": "⚡ 已加入自选 · 点「☁️ 云端算图」出首板/起爆体检",
+        "ruler": {
+          "mode": "t0_plan",
+          "title": "📋 自选即时参考尺（现价 11.40）",
+          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
+          "cur_px": 11.4,
+          "stop_line": 10.89,
+          "buy_lo": 11.31,
+          "buy_hi": 11.34,
+          "sell_lo": 11.74,
+          "sell_hi": 12.2,
+          "items": [
+            {
+              "key": "stop",
+              "label": "🔴 参考硬损(-4.5%)",
+              "price": 10.89,
+              "copy": "10.89",
+              "tone": "bad"
+            },
+            {
+              "key": "dip_lo",
+              "label": "🟢 温和绿吸(-0.8%)",
+              "price": 11.31,
+              "copy": "11.31",
+              "tone": "good"
+            },
+            {
+              "key": "dip_hi",
+              "label": "🟢 标准浅绿(-0.5%)",
+              "price": 11.34,
+              "copy": "11.34",
+              "tone": "good"
+            },
+            {
+              "key": "split",
+              "label": "🎯 参考卖半(+3%)",
+              "price": 11.74,
+              "copy": "11.74",
+              "tone": "hi"
+            }
+          ]
+        },
+        "plain_diag": {
+          "status_line": "已秒加入自选！实时现价 11.40。",
+          "money_line": "尚未查老王明暗盘。",
+          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
+        }
+      },
+      "lw_mingpan": "-395.19",
+      "lw_anpan": "-761.11",
+      "lw_ts": "2026-12-05 16:25:46",
+      "lw_total": -1156.3
+    },
+    {
       "code": "000716",
       "name": "黑芝麻",
       "group": "手动自选",
