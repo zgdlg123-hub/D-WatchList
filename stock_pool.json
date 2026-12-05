@@ -129,28 +129,6 @@
     "res_price": 6.48
   },
   {
-    "code": "605066",
-    "name": "天正电气",
-    "group": "V15.7底→启",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔥主力[底→启]｜3图·5灯·评80",
-    "def_price": 6.35,
-    "res_price": 7,
-    "signal_pool": "DI_TO_QI",
-    "signal_date": "2026-12-03",
-    "signal_close": 6.68,
-    "signal_score": 61,
-    "signal_stop": 6.35,
-    "signal_word": "底→启",
-    "signal_reason": "主图+资金+雷达",
-    "signal_rank_score": 73,
-    "signal_lw_mp": "41.19",
-    "signal_lw_ap": "3.65",
-    "signal_lw_ts": "2026-12-04 09:35:06"
-  },
-  {
     "code": "601058",
     "name": "赛轮轮胎",
     "group": "V15.7蓄势预备",
