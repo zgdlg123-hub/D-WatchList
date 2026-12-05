@@ -205,7 +205,7 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
     try:
         r1 = requests.get(
             f"https://emweb.securities.eastmoney.com/PC_HSF10/CoreConception/PageAjax?code={mkt}{c}",
-            headers=hdr, timeout=4.5
+            headers=hdr, timeout=2.5
         )
         if r1.ok:
             j1 = r1.json()
@@ -223,7 +223,7 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
     try:
         r2 = requests.get(
             f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}",
-            headers=hdr, timeout=4.5
+            headers=hdr, timeout=2.5
         )
         if r2.ok:
             j2 = r2.json()
@@ -294,7 +294,7 @@ def fetch_em_industry_one(code: str) -> str:
     url = f"https://push2.eastmoney.com/api/qt/stock/get?secid={secid}&fields=f57,f58,f127"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://quote.eastmoney.com/"})
-        with urllib.request.urlopen(req, timeout=3.5) as resp:
+        with urllib.request.urlopen(req, timeout=2.2) as resp:
             obj = json.loads(resp.read().decode("utf-8", errors="ignore"))
         ind = str((obj.get("data") or {}).get("f127") or "").strip()
         return ind if is_valid_industry_py(ind) else ""
@@ -324,7 +324,7 @@ def fetch_em_sector_flow_top_bot():
     url = "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=95&po=1&np=1&fltt=2&invt=2&fid=f62&fs=m:90+t:2&fields=f12,f14,f3,f62"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"})
-        with urllib.request.urlopen(req, timeout=4.5) as resp:
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
             obj = json.loads(resp.read().decode("utf-8", errors="ignore"))
         diff = (obj.get("data") or {}).get("diff") or []
         items = []
@@ -1327,7 +1327,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V19.6_AUTOFRESH_DUAL", "update_time": now_str, "trade_date": trade_date,
+            "version": "V19.9_CN_ULTRAFAST", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1354,7 +1354,7 @@ def main():
                 c_i = str(x.get("code") or "").strip()
                 if c_i in fetched_inds:
                     x["real_industry"] = fetched_inds[c_i]
-    if (not v98.is_em_disabled()) and not (isinstance(prev_lw_hub, dict) and prev_lw_hub.get("top") and prev_lw_hub.get("bot")):
+    if (not fast_target_set) and (not v98.is_em_disabled()) and not (isinstance(prev_lw_hub, dict) and prev_lw_hub.get("top") and prev_lw_hub.get("bot")):
         em_top8, em_bot5 = fetch_em_sector_flow_top_bot()
         if em_top8 or em_bot5:
             prev_lw_hub = dict(prev_lw_hub) if isinstance(prev_lw_hub, dict) else {"d": trade_date, "ts": now_full_ts}
@@ -1837,7 +1837,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V19.6_AUTOFRESH_DUAL",
+        "version": "V19.9_CN_ULTRAFAST",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
