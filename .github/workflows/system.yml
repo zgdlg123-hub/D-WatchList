@@ -2,9 +2,17 @@ name: V19.3 双系统插件化盯盘与选股（四核波段 + 首板起爆）
 
 on:
   schedule:
+    # 北京时间 09:35（UTC 01:35）：开盘定调极速保鲜（刷新今日广度、大盘总闸与池内实时指标）
+    - cron: '35 1 * * 1-5'
+    # 北京时间 10:30（UTC 02:30）：早盘主升极速保鲜
+    - cron: '30 2 * * 1-5'
+    # 北京时间 11:30（UTC 03:30）：午间收盘极速保鲜
+    - cron: '30 3 * * 1-5'
+    # 北京时间 13:30（UTC 05:30）：午后变盘极速保鲜
+    - cron: '30 5 * * 1-5'
     # 北京时间 14:25（UTC 06:25）：尾盘双系统同步选股（赶在底部起爆14:35~14:55尾盘确认窗前10分钟出票）
     - cron: '25 6 * * 1-5'
-    # 北京时间 15:15（UTC 07:15）：盘后定格多轨道前向分账与老王校准账本
+    # 北京时间 15:15（UTC 07:15）：盘后收盘定格全池收盘K线/筹码 + 多轨道前向分账结算
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
@@ -85,11 +93,66 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: dwl-system-main
+  cancel-in-progress: false
+
 jobs:
   run-system:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: 解析本次定时/手动调度档位
+        env:
+          EV_NAME: ${{ github.event_name }}
+          EV_CRON: ${{ github.event.schedule }}
+          IN_MODE: ${{ github.event.inputs.run_mode }}
+          IN_FORCE: ${{ github.event.inputs.force_full_recalc }}
+        run: |
+          EFF_RUN_MODE="${IN_MODE:-watch_only}"
+          EFF_FORCE_RECALC="${IN_FORCE:-false}"
+          EFF_DO_WATCH="false"
+          EFF_DO_FORWARD="false"
+          EFF_STAGE_LABEL="手动运行(${EFF_RUN_MODE})"
+
+          if [ "${EV_NAME}" = "schedule" ]; then
+            if [ "${EV_CRON}" = "25 6 * * 1-5" ]; then
+              EFF_RUN_MODE="screen_and_watch"
+              EFF_FORCE_RECALC="false"
+              EFF_DO_WATCH="true"
+              EFF_DO_FORWARD="true"
+              EFF_STAGE_LABEL="14:25尾盘双系统同步选股"
+            elif [ "${EV_CRON}" = "15 7 * * 1-5" ]; then
+              EFF_RUN_MODE="watch_only"
+              EFF_FORCE_RECALC="true"
+              EFF_DO_WATCH="true"
+              EFF_DO_FORWARD="true"
+              EFF_STAGE_LABEL="15:15盘后收盘定格与前向结算"
+            else
+              EFF_RUN_MODE="watch_only"
+              EFF_FORCE_RECALC="false"
+              EFF_DO_WATCH="true"
+              EFF_DO_FORWARD="false"
+              EFF_STAGE_LABEL="盘中极速保鲜(${EV_CRON})"
+            fi
+          else
+            if [ "${EFF_RUN_MODE}" = "watch_only" ] || [ "${EFF_RUN_MODE}" = "screen_and_watch" ] || [ "${EFF_RUN_MODE}" = "ocr_and_watch" ]; then
+              EFF_DO_WATCH="true"
+            fi
+            if [ "${EFF_RUN_MODE}" = "forward_track" ] || [ "${EFF_RUN_MODE}" = "screen_and_watch" ]; then
+              EFF_DO_FORWARD="true"
+            fi
+          fi
+
+          {
+            echo "EFF_RUN_MODE=${EFF_RUN_MODE}"
+            echo "EFF_FORCE_RECALC=${EFF_FORCE_RECALC}"
+            echo "EFF_DO_WATCH=${EFF_DO_WATCH}"
+            echo "EFF_DO_FORWARD=${EFF_DO_FORWARD}"
+            echo "EFF_STAGE_LABEL=${EFF_STAGE_LABEL}"
+          } >> "$GITHUB_ENV"
+          echo "✅ 本次调度档位：${EFF_STAGE_LABEL} | RUN_MODE=${EFF_RUN_MODE} | WATCH=${EFF_DO_WATCH} | FORWARD=${EFF_DO_FORWARD} | FORCE=${EFF_FORCE_RECALC}"
+
       - name: 极速浅克隆仓库最新代码（fetch-depth 1 提速）
         uses: actions/checkout@v4
         with:
@@ -124,12 +187,12 @@ jobs:
             echo "未找到 ocr_ingest.py，跳过识图步骤"
           fi
 
-      - name: 执行双系统插件同步选股与极速增量盯盘
-        if: ${{ (github.event_name == 'schedule' && github.event.schedule == '25 6 * * 1-5') || github.event.inputs.run_mode == 'watch_only' || github.event.inputs.run_mode == 'screen_and_watch' || github.event.inputs.run_mode == 'ocr_and_watch' }}
+      - name: 执行双系统插件同步选股与后台极速保鲜
+        if: ${{ env.EFF_DO_WATCH == 'true' }}
         env:
-          RUN_MODE: ${{ github.event_name == 'schedule' && 'screen_and_watch' || github.event.inputs.run_mode }}
+          RUN_MODE: ${{ env.EFF_RUN_MODE }}
           SINGLE_CODE: ${{ github.event_name == 'schedule' && '' || github.event.inputs.single_code }}
-          FORCE_FULL_RECALC: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.force_full_recalc }}
+          FORCE_FULL_RECALC: ${{ env.EFF_FORCE_RECALC }}
           USE_SYS1: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys1 }}
           USE_SYS2: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys2 }}
           V19_RISK_MODE: ${{ github.event_name == 'schedule' && 'conservative' || github.event.inputs.v19_risk_mode }}
@@ -143,7 +206,7 @@ jobs:
           python watch_dashboard.py
 
       - name: 更新多轨道独立前向分账与老王校准台
-        if: ${{ github.event_name == 'schedule' || github.event.inputs.run_mode == 'forward_track' || github.event.inputs.run_mode == 'screen_and_watch' }}
+        if: ${{ env.EFF_DO_FORWARD == 'true' }}
         run: |
           python forward_tracker.py
 
@@ -161,7 +224,7 @@ jobs:
             echo "无文件变更，跳过提交"
             exit 0
           fi
-          git commit -m "极速更新：V19.5双系统驾驶舱、老王轨迹与前向分账"
+          git commit -m "自动保鲜：${EFF_STAGE_LABEL}"
           for i in 1 2 3; do
             git pull --rebase --autostash origin main || true
             if git push origin main; then
