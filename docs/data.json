@@ -7,7 +7,7 @@
   "tech_ts": "2026-12-05 11:17:11",
   "scan_ts": "2026-12-05 09:58:20",
   "lw_date": "2026-12-04",
-  "lw_last_ts": "2026-12-05 11:19:12",
+  "lw_last_ts": "2026-12-05 11:20:43",
   "lw_hub": {
     "d": "2026-12-04",
     "ts": "2026-12-04 17:02:26",
@@ -236,6 +236,171 @@
   "both_count": 0,
   "last_ocr_codes": [],
   "rows": [
+    {
+      "code": "002298",
+      "name": "中电鑫龙",
+      "group": "手动自选",
+      "source": "manual",
+      "real_industry": "沪深主板",
+      "systems": [
+        "MANUAL"
+      ],
+      "sys1_active": false,
+      "sys2_active": false,
+      "dual_resonance": false,
+      "pool_type": "DIAG",
+      "need_calc": true,
+      "price": 8.69,
+      "change_pct": 10,
+      "mv": 57.82,
+      "hsl": 8.66,
+      "raw_amt_wan": 49222,
+      "amt_wan": 49222,
+      "lights": 0,
+      "focus_score": 0,
+      "health_score": 0,
+      "rank_score": 14,
+      "hit_summary": "待云端算图 · 分时/10日已就绪",
+      "lw_3layer": {
+        "has_lw": true,
+        "tier": "green",
+        "veto_reason": "",
+        "mp_wan": 27836.34,
+        "ap_wan": 12819.5,
+        "tot_wan": 40655.84,
+        "tot_pct": 82.6,
+        "day_badge": "🟢 全天主力承接（占全天成交+82.6%）",
+        "day_text": "🟢 明盘+2.78亿 / 暗盘+1.28亿，合计+4.07亿（占全天成交+82.6%），资金健康",
+        "multi_badge": "⚪ 当日首验",
+        "short_badge": "⚪ 待间隔5分钟复验",
+        "short_text": "仅1次快照，隔5~10分钟再验一次即可看清短线强弱",
+        "summary": "🟢 明盘+2.78亿 / 暗盘+1.28亿，合计+4.07亿（占全天成交+82.6%），资金健康。临盘：⚪ 待间隔5分钟复验。"
+      },
+      "deep_audit": null,
+      "sys1_card": {
+        "strategy_id": "sys1_quad",
+        "tier_icon": "🩺",
+        "tier_cn": "自选体检(待算图)",
+        "priority": 8,
+        "status": "WATCH_DIAG",
+        "tone": "wait",
+        "allow_buy": false,
+        "show_position": false,
+        "suggested_pos_pct": 0,
+        "rank_score": 14,
+        "headline": "⚡ 已加入自选 · 点「☁️ 云端算图」出评分与筹码",
+        "ruler": {
+          "mode": "t0_plan",
+          "title": "📋 自选即时参考尺（现价 8.69）",
+          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
+          "cur_px": 8.69,
+          "stop_line": 8.3,
+          "buy_lo": 8.62,
+          "buy_hi": 8.65,
+          "sell_lo": 8.95,
+          "sell_hi": 9.3,
+          "items": [
+            {
+              "key": "stop",
+              "label": "🔴 参考硬损(-4.5%)",
+              "price": 8.3,
+              "copy": "8.30",
+              "tone": "bad"
+            },
+            {
+              "key": "dip_lo",
+              "label": "🟢 温和绿吸(-0.8%)",
+              "price": 8.62,
+              "copy": "8.62",
+              "tone": "good"
+            },
+            {
+              "key": "dip_hi",
+              "label": "🟢 标准浅绿(-0.5%)",
+              "price": 8.65,
+              "copy": "8.65",
+              "tone": "good"
+            },
+            {
+              "key": "split",
+              "label": "🎯 参考卖半(+3%)",
+              "price": 8.95,
+              "copy": "8.95",
+              "tone": "hi"
+            }
+          ]
+        },
+        "plain_diag": {
+          "status_line": "已秒加入自选！实时现价 8.69（+10.00%）。分时图与 10日连续曲线已可直接查看。",
+          "money_line": "🟢 明盘+2.78亿 / 暗盘+1.28亿，合计+4.07亿（占全天成交+82.6%），资金健康。临盘：⚪ 待间隔5分钟复验。",
+          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮，即可为该股生成四核/首板双视角评分、300日筹码峰图与完整4联指标图。"
+        }
+      },
+      "sys2_card": {
+        "strategy_id": "sys2_v193",
+        "tier_icon": "🩺",
+        "tier_cn": "自选体检(待算图)",
+        "priority": 9,
+        "matched": false,
+        "score": 0,
+        "status": "NO_MATCH",
+        "tone": "wait",
+        "allow_buy": false,
+        "show_position": false,
+        "suggested_pos_pct": 0,
+        "headline": "⚡ 已加入自选 · 点「☁️ 云端算图」出首板/起爆体检",
+        "ruler": {
+          "mode": "t0_plan",
+          "title": "📋 自选即时参考尺（现价 8.69）",
+          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
+          "cur_px": 8.69,
+          "stop_line": 8.3,
+          "buy_lo": 8.62,
+          "buy_hi": 8.65,
+          "sell_lo": 8.95,
+          "sell_hi": 9.3,
+          "items": [
+            {
+              "key": "stop",
+              "label": "🔴 参考硬损(-4.5%)",
+              "price": 8.3,
+              "copy": "8.30",
+              "tone": "bad"
+            },
+            {
+              "key": "dip_lo",
+              "label": "🟢 温和绿吸(-0.8%)",
+              "price": 8.62,
+              "copy": "8.62",
+              "tone": "good"
+            },
+            {
+              "key": "dip_hi",
+              "label": "🟢 标准浅绿(-0.5%)",
+              "price": 8.65,
+              "copy": "8.65",
+              "tone": "good"
+            },
+            {
+              "key": "split",
+              "label": "🎯 参考卖半(+3%)",
+              "price": 8.95,
+              "copy": "8.95",
+              "tone": "hi"
+            }
+          ]
+        },
+        "plain_diag": {
+          "status_line": "已秒加入自选！实时现价 8.69。",
+          "money_line": "尚未查老王明暗盘。",
+          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
+        }
+      },
+      "lw_mingpan": "27836.34",
+      "lw_anpan": "12819.50",
+      "lw_ts": "2026-12-05 11:20:43",
+      "lw_total": 40655.84
+    },
     {
       "code": "603919",
       "name": "金徽酒",
