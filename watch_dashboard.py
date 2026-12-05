@@ -347,6 +347,12 @@ def fetch_em_sector_flow_top_bot():
 
 
 def calc_continuous_health_score_py(res: dict) -> int:
+    """
+    V19.4 自选体检基础分（严格硬封顶 <= 45 分，绝不冒充四核主战 65 分底座）：
+    - 6灯权重降至最高 12 分（单靠6灯绝不会打出高分）
+    - 综合筹码集中度 + 脚下底峰 + 生命线结构 + 超额强弱
+    - 加上老王明暗盘(最多+14分)后，无信号自选股总分死守 <= 59 分
+    """
     if not isinstance(res, dict):
         return 0
     lights = int(res.get("lights") or 0)
@@ -358,7 +364,8 @@ def calc_continuous_health_score_py(res: dict) -> int:
     is_loss = bool(res.get("is_loss", False))
     has_risk = bool(res.get("has_fatal_risk", False))
     cur_px = v98.to_float(res.get("close"), 0.0)
-    sc = min(max(lights, 0), 6) * 3.0
+
+    sc = min(max(lights, 0), 6) * 2.0  # 6灯最多12分
     ch = res.get("chart") if isinstance(res.get("chart"), dict) else {}
     life_arr = ch.get("life") if isinstance(ch.get("life"), list) else []
     brk_arr = ch.get("brk_line") if isinstance(ch.get("brk_line"), list) else []
@@ -367,32 +374,27 @@ def calc_continuous_health_score_py(res: dict) -> int:
     bbi = last_life if last_life > 0 else last_brk
     if bbi > 0 and cur_px > 0:
         if cur_px >= bbi * 0.998:
-            sc += 10.0
+            sc += 7.0
         elif cur_px >= bbi * 0.975:
-            sc += 5.0
-    elif lights >= 4:
-        sc += 6.0
+            sc += 3.5
     if scr is not None:
         sv = v98.to_float(scr, 25.0)
-        sc += 11.0 if sv <= 12.0 else (8.0 if sv <= 15.0 else (4.0 if sv <= 20.0 else 0.0))
-    else:
-        sc += 4.0
+        sc += 9.0 if sv <= 11.5 else (6.0 if sv <= 15.0 else (3.0 if sv <= 20.0 else 0.0))
     if bs is not None:
         bv = v98.to_float(bs, 0.0)
-        sc += 8.0 if bv >= 30.0 else (5.0 if bv >= 15.0 else (2.0 if bv >= 8.0 else 0.0))
+        sc += 7.0 if bv >= 35.0 else (4.0 if bv >= 18.0 else (2.0 if bv >= 8.0 else 0.0))
     if vwap_hold:
-        sc += 4.0
+        sc += 3.0
     if alpha_id > 0:
-        sc += min(alpha_id * 1.2, 5.0)
+        sc += min(alpha_id * 1.0, 4.0)
     if winner is not None:
         wv = v98.to_float(winner, 50.0)
-        if 35.0 <= wv <= 88.0:
-            sc += 4.0
+        if 35.0 <= wv <= 80.0:
+            sc += 3.0
     if is_loss:
-        sc -= 6.0
-    out = int(min(max(round(sc), 5), 62))
-    return min(out, 22) if has_risk else out
-
+        sc -= 10.0
+    out = int(min(max(round(sc), 5), 45))
+    return min(out, 20) if has_risk else out
 
 def load_prev_state(trade_date: str):
     if not os.path.exists(DATA_OUT):
@@ -1206,7 +1208,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V19.3_PLUGIN_DUAL", "update_time": now_str, "trade_date": trade_date,
+            "version": "V19.4_PLUGIN_DUAL", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1484,10 +1486,20 @@ def main():
             s2_sig_date = trade_date
             pool_dirty = True
 
-        # 物理分离写入 charts.json：主节点为四核原版四联图，sys2_chart 为首板起爆专属四图
+        # 3) V19.4 全维度筹码与盘口深度体检（两套策略 + 自选通用，24档筹码峰图写入 charts.json）
+        primary_ruler = (sys2_card.get("ruler") if (sys2_card and sys2_card.get("matched") and (pt not in v98.V19_CORE_POOLS)) else sys1_card.get("ruler"))
+        deep_audit_full = v98.build_chip_deep_audit(
+            df_ohlcv=df_stock, res=res, lw_eval=lw_3layer,
+            sector_info=sec_info, ruler=primary_ruler, is_holding=is_holding,
+        )
+        chip_prof_obj = deep_audit_full.pop("chip_profile", None) if isinstance(deep_audit_full, dict) else None
+
+        # 物理分离写入 charts.json：主节点为四核原版四联图，sys2_chart 为首板起爆专属四图，chip_profile 为24档横向筹码峰图
         ch_entry = dict(res.get("chart") or {})
         if sys2_card and sys2_card.get("sys2_chart"):
             ch_entry["sys2_chart"] = sys2_card.pop("sys2_chart")
+        if chip_prof_obj:
+            ch_entry["chip_profile"] = chip_prof_obj
         charts_map[code] = ch_entry
 
         sys1_active = bool(pt in v98.V19_CORE_POOLS)
@@ -1513,7 +1525,10 @@ def main():
             code, real_ind if is_valid_industry_py(real_ind) else "", prev_lw_hub,
             gain60=res.get("gain60"), pos_250=res.get("pos_250"), pct=res.get("pct"),
         )
-        rank_sc = int(min(max(int(sys1_card.get("rank_score") or focus_sc) + hub_delta, 0), 100))
+        s1_cap = 100 if (pt in v98.V19_CORE_POOLS) else (65 if pt in ("KW_RES", "BOX_BREAK", "GAP_BREAK", "DRAGON", "COIL_PREP") else 59)
+        if sys1_card.get("status") == "REJECT":
+            s1_cap = min(s1_cap, 40 if (pt in v98.V19_CORE_POOLS) else 35)
+        rank_sc = int(min(max(int(sys1_card.get("rank_score") or focus_sc) + hub_delta, 0), s1_cap))
         sys1_card["rank_score"] = rank_sc
 
         # 兼容顶层 signal/signal_tip（始终以严格四级漏斗后的卡片结论为准，绝不出现天正电气式误导）
@@ -1530,6 +1545,7 @@ def main():
             "sys1_card": sys1_card,
             "sys2_card": sys2_card,
             "lw_3layer": lw_3layer,
+            "deep_audit": deep_audit_full,
             "sys2_hits": (sys2_card.get("sys2_hits") or []) if sys2_card else [],
             "sys2_t1_watch": s2_t1_watch, "sys2_signal_date": s2_sig_date,
             "sys2_signal_close": item.get("sys2_signal_close"),
@@ -1660,7 +1676,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V19.3_PLUGIN_DUAL",
+        "version": "V19.4_PLUGIN_DUAL",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
