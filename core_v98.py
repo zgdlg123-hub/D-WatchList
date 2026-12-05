@@ -799,7 +799,7 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
     """
     V19.0 核心宏观总闸（6年牛熊实证通过）：
     1) G3 季线总闸：上证 >= MA20 且 中证1000 >= MA20，且至少其一 >= MA60
-    2) 满血绿灯广度：当日主板上涨比例 >= 45% 且 MA3 广度 >= 45% 且非分化/非冰点
+    2) 满血绿灯广度：当日主板上涨比例 >= 45% 且 3日均广度 >= 45% 且非分化/非冰点
     3) 时间红锁：周一~周四允许开新仓，周五严禁新开仓
     """
     if now_bj is None:
@@ -846,7 +846,7 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
     if sh_above20 and z_above20 and not (sh_above60 or z_above60):
         reasons.append("双指数均在60日季线下方(防熊市死猫跳)")
     if not breadth_ok:
-        reasons.append(f"广度未达满血绿灯(涨{up_ratio:.1f}%/MA3 {ma3_up:.1f}%)")
+        reasons.append(f"广度未达满血绿灯(涨{up_ratio:.1f}%/3日均{ma3_up:.1f}%)")
     if is_friday:
         reasons.append("周五禁开新仓(6年实测胜率降18.6%)")
 
@@ -2047,10 +2047,29 @@ def _build_why_and_risk(s, i, pool, zones, is_loss, is_quasi_dragon, tom_res_nam
 
 
 def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type="KW_RES"):
-    """V19.0 统一100分制计分（技术65 + 老王35，与前端JS 100%对齐）"""
-    base = float(focus_score or 0.0)
+    """
+    V19.4 四核波段「三档硬隔离」100分制计分（与前端JS 100%对齐）：
+    - 第1档(四核主战 LOW_QI/TU_6L/DI_TO_QI/XI_4L)：技术底座36~65 + 老王-25~+35 = 最高100分（仅此档可拿70~100深绿牌）
+    - 第2档(观察/蓄势池 KW_RES/BOX_BREAK/DRAGON/COIL_PREP)：硬封顶 <= 65分（补齐蓄势股双流出扣分）
+    - 第3档(无四核信号的自选体检 DIAG)：技术体检底座 <= 45 + 老王最多+14，总分硬封顶 <= 59分（绝不与主战高分混淆）
+    """
+    pt = str(pool_type or "DIAG")
+    is_core = pt in ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L")
+    is_obs = pt in ("KW_RES", "BOX_BREAK", "GAP_BREAK", "DRAGON", "COIL_PREP")
+    raw_base = float(focus_score or 0.0)
+    if is_core:
+        base = min(max(raw_base, 0.0), 65.0)
+        cap_max = 100
+    elif is_obs:
+        base = min(max(raw_base, 0.0), 54.0)
+        cap_max = 65
+    else:
+        base = min(max(raw_base, 0.0), 45.0)
+        cap_max = 59
+
     if lw_mp_wan is None and lw_ap_wan is None:
-        return int(min(max(round(base), 0), 100))
+        return int(min(max(round(base), 0), cap_max))
+
     mp = float(lw_mp_wan or 0.0)
     ap = float(lw_ap_wan or 0.0)
     tot = mp + ap
@@ -2059,44 +2078,55 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
     ap_pct = (ap / amt * 100.0) if has_amt else 0.0
     tot_pct = (tot / amt * 100.0) if has_amt else 0.0
     lw_score = 0.0
-    if pool_type in ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L", "BOX_BREAK", "GAP_BREAK"):
+
+    if is_core or pt in ("BOX_BREAK", "GAP_BREAK"):
         if mp > 0 and ap < 0:
-            lw_score = -22.0
+            lw_score = -25.0
         elif mp > 0 and ap > 0:
             lw_score = 18.0 + (min(tot_pct * 3.0, 17.0) if has_amt else min(tot / 180.0, 17.0))
         elif ap > 0 and mp <= 0:
             lw_score = (14.0 + (min(ap_pct * 2.8, 16.0) if has_amt else min(ap / 200.0, 16.0))) if (tot >= 0 or ap >= abs(mp) * 0.55) else 2.0
         else:
-            lw_score = -14.0 if (has_amt and abs(tot_pct) >= 1.5) else 4.0
-    elif pool_type == "COIL_PREP":
-        lw_score = 12.0 if (mp > 0 and ap > 0) else (10.0 if ap > 0 else (-12.0 if (mp > 0 and ap < 0) else 0.0))
-    elif pool_type == "DRAGON":
+            lw_score = -22.0 if ((has_amt and tot_pct <= -1.5) or tot <= -500.0) else -6.0
+    elif pt == "COIL_PREP":
+        if mp > 0 and ap > 0:
+            lw_score = 11.0
+        elif ap > 0 and mp <= 0:
+            lw_score = 8.0 if tot >= 0 else 2.0
+        elif mp > 0 and ap < 0:
+            lw_score = -18.0
+        elif mp < 0 and ap < 0:
+            lw_score = -18.0
+        else:
+            lw_score = -8.0 if tot < 0 else 0.0
+    elif pt == "DRAGON":
         if mp > 0 and ap < 0:
             lw_score = -25.0
         elif mp > 0 and ap > 0:
-            lw_score = (16.0 + (min(tot_pct * 3.0, 19.0) if has_amt else min(tot / 200.0, 19.0))) if (not has_amt or tot_pct >= 1.2) else 4.0
+            lw_score = (12.0 + (min(tot_pct * 2.0, 8.0) if has_amt else min(tot / 250.0, 8.0))) if (not has_amt or tot_pct >= 1.2) else 4.0
         elif ap > 0 and mp <= 0:
-            lw_score = (14.0 + (min(ap_pct * 2.5, 18.0) if has_amt else min(ap / 200.0, 18.0))) if ((tot >= 0 or ap >= abs(mp) * 0.70) and (not has_amt or ap_pct >= 1.2)) else -12.0
+            lw_score = (10.0 + (min(ap_pct * 1.8, 7.0) if has_amt else min(ap / 250.0, 7.0))) if ((tot >= 0 or ap >= abs(mp) * 0.70) and (not has_amt or ap_pct >= 1.2)) else -12.0
         else:
             lw_score = -20.0
     else:
-        if mp > 0 and ap > 0:
-            lw_score = min(tot_pct * 4.0, 5.0) if (has_amt and tot_pct < 1.2) else (15.0 + (min(tot_pct * 3.0, 20.0) if has_amt else min(tot / 200.0, 20.0)))
+        # 第3档自选体检：老王只做加减分修正（+14封顶），总分绝不超过59，流出压低
+        if mp > 0 and ap < 0:
+            lw_score = -18.0
+        elif mp > 0 and ap > 0:
+            lw_score = min(tot_pct * 3.0, 5.0) if (has_amt and tot_pct < 1.2) else (8.0 + (min(tot_pct * 1.5, 6.0) if has_amt else min(tot / 300.0, 6.0)))
         elif ap > 0 and mp <= 0:
             if has_amt and ap_pct < 1.2:
-                lw_score = min(ap_pct * 3.0, 4.0)
+                lw_score = min(ap_pct * 2.5, 4.0)
             elif tot >= 0:
-                lw_score = 12.0 + (min(ap_pct * 2.5, 18.0) if has_amt else min(ap / 200.0, 18.0))
+                lw_score = 7.0 + (min(ap_pct * 1.5, 5.0) if has_amt else min(ap / 300.0, 5.0))
             elif ap >= abs(mp) * 0.65:
-                lw_score = min(4.0 + (ap_pct * 1.2 if has_amt else ap / 400.0), 12.0)
+                lw_score = min(3.0 + (ap_pct * 0.8 if has_amt else ap / 500.0), 6.0)
             else:
                 lw_score = -10.0
-        elif mp > 0 and ap < 0:
-            lw_score = -20.0
         else:
-            lw_score = -15.0
-    return int(min(max(round(base + lw_score), 0), 100))
+            lw_score = -18.0
 
+    return int(min(max(round(base + lw_score), 0), cap_max))
 
 def analyze_stock_v98(
     q,
@@ -2848,6 +2878,9 @@ def evaluate_sys1_plugin_card(
 
     if hard_reasons:
         first_why = hard_reasons[0]
+        has_red_kill = bool(lw_red or (res or {}).get("is_loss") or (res or {}).get("has_fatal_risk") or red_tags)
+        if has_red_kill:
+            rank_score = min(rank_score, 40 if is_core else 35)
         return {
             "strategy_id": cfg["strategy_id"],
             "room_name": cfg["room_name"],
@@ -3004,5 +3037,386 @@ def evaluate_sys1_plugin_card(
             "status_line": status_line,
             "money_line": lw_summary_cn,
             "action_line": action_line,
+        },
+    }
+
+
+# ==================== V19.4 全维度筹码与盘口深度体检引擎（两套策略 + 自选通用） ====================
+def build_chip_deep_audit(
+    df_ohlcv,
+    res,
+    lw_eval=None,
+    sector_info=None,
+    ruler=None,
+    is_holding=False,
+):
+    """
+    基于免费 300 日 K 线 160 档严格因果三角衰减筹码分布 + 量价结构 + 老王明暗盘 + 板块共振，
+    输出有凭有据的大白话实战解剖单与 24 档横向筹码峰图数据（零未来函数、零编造）。
+    """
+    res = res or {}
+    cur_px = float(res.get("close") or res.get("price") or 0.0)
+    pct_v = float(res.get("pct") or 0.0)
+    turn_v = float(res.get("turn") or 0.0)
+    mv_yi = float(res.get("mv") or 0.0)
+    amt_wan = float(res.get("raw_amt_wan") or res.get("amt_wan") or 0.0)
+    lw = lw_eval if isinstance(lw_eval, dict) else {}
+    sec = sector_info if isinstance(sector_info, dict) else {}
+    ru = ruler if isinstance(ruler, dict) else {}
+
+    if df_ohlcv is None or df_ohlcv.empty or len(df_ohlcv) < 25 or cur_px <= 0:
+        return None
+
+    O = df_ohlcv["open"].to_numpy(dtype=float)
+    H = df_ohlcv["high"].to_numpy(dtype=float)
+    L = df_ohlcv["low"].to_numpy(dtype=float)
+    C = df_ohlcv["close"].to_numpy(dtype=float)
+    V = df_ohlcv["vol"].to_numpy(dtype=float)
+    n = len(C)
+    cur_px = cur_px if cur_px > 0 else float(C[-1])
+
+    # 1) 严格因果 300 日 160 档三角衰减筹码分布（与 calc_chip_metrics 完全同源）
+    bins = 160
+    start = max(0, n - 300)
+    lo = float(np.min(L[start:])) - 0.01
+    hi = float(np.max(H[start:])) + 0.01
+    if hi <= lo + 1e-6:
+        return None
+
+    grid = np.linspace(lo, hi, bins)
+    chips = np.zeros(bins, dtype=float)
+    turn_hist = df_ohlcv["turn_hist"].to_numpy(dtype=float) if "turn_hist" in df_ohlcv.columns else np.full(n, np.nan)
+    cap_est = (mv_yi * 1e8 / max(cur_px, 0.01) / 100.0) if mv_yi > 0 else max(float(np.mean(V[-20:])) * 35.0, 1.0)
+    fallback_t = V / max(cap_est, 1.0)
+    raw_t = np.where((~np.isnan(turn_hist)) & (turn_hist > 0), turn_hist / 100.0, fallback_t)
+    t_arr = np.clip(raw_t, 0.001, 0.95)
+
+    for i in range(start, n):
+        t = float(t_arr[i])
+        chips *= (1.0 - t)
+        li, hi_i, ci = float(L[i]), float(H[i]), float(C[i])
+        if hi_i <= li + 1e-6:
+            idx = int(np.clip(np.searchsorted(grid, ci), 0, bins - 1))
+            chips[idx] += t
+        else:
+            mid = (float(O[i]) + hi_i + li + ci) / 4.0
+            mask = (grid >= li) & (grid <= hi_i)
+            if np.any(mask):
+                g = grid[mask]
+                w = np.where(
+                    g <= mid,
+                    (g - li) / max(mid - li, 1e-6),
+                    (hi_i - g) / max(hi_i - mid, 1e-6),
+                )
+                w = np.maximum(w, 0.1)
+                chips[mask] += t * (w / np.sum(w))
+            else:
+                idx = int(np.clip(np.searchsorted(grid, mid), 0, bins - 1))
+                chips[idx] += t
+
+    tot = float(np.sum(chips))
+    if tot <= 0:
+        return None
+    probs = chips / tot
+    cdf = np.cumsum(probs)
+
+    win_pct = round(float(np.sum(probs[grid <= cur_px])) * 100.0, 1)
+    c15 = round(float(grid[int(np.clip(np.searchsorted(cdf, 0.15), 0, bins - 1))]), 2)
+    c85 = round(float(grid[int(np.clip(np.searchsorted(cdf, 0.85), 0, bins - 1))]), 2)
+    scr_val = round((c85 - c15) / max(c85 + c15, 0.01) * 100.0, 1)
+
+    # 平滑寻峰：精准找到主力主峰成本价，以及是否存在“双峰对峙”
+    kernel = np.array([0.15, 0.2, 0.3, 0.2, 0.15])
+    smooth = np.convolve(probs, kernel, mode="same")
+    peak_idx = int(np.argmax(smooth))
+    main_peak_px = round(float(grid[peak_idx]), 2)
+    dev_peak_pct = round((cur_px - main_peak_px) / max(main_peak_px, 0.01) * 100.0, 1)
+
+    # 上方 +2% ~ +12% 近区套牢盘、上方全部套牢盘、脚下 -10% ~ 0% 支撑筹码厚度
+    m_ov212 = (grid > cur_px * 1.02) & (grid <= cur_px * 1.12)
+    ov_2_12_pct = round(float(np.sum(probs[m_ov212])) * 100.0, 1)
+    ov_all_pct = round(float(np.sum(probs[grid > cur_px * 1.015])) * 100.0, 1)
+    m_sup010 = (grid >= cur_px * 0.90) & (grid <= cur_px * 1.01)
+    sup_0_10_pct = round(float(np.sum(probs[m_sup010])) * 100.0, 1)
+
+    # 识别上方套牢主峰（若上方套牢占比 >= 8%）
+    up_mask = grid > cur_px * 1.02
+    up_peak_px = 0.0
+    if np.any(up_mask) and float(np.sum(probs[up_mask])) >= 0.08:
+        up_idxs = np.where(up_mask)[0]
+        up_best = up_idxs[int(np.argmax(smooth[up_idxs]))]
+        up_peak_px = round(float(grid[up_best]), 2)
+
+    # 识别脚下底峰
+    dn_mask = (grid >= cur_px * 0.85) & (grid <= cur_px * 1.01)
+    dn_peak_px = main_peak_px
+    if np.any(dn_mask) and float(np.sum(probs[dn_mask])) >= 0.10:
+        dn_idxs = np.where(dn_mask)[0]
+        dn_best = dn_idxs[int(np.argmax(smooth[dn_idxs]))]
+        dn_peak_px = round(float(grid[dn_best]), 2)
+
+    # 2) 精准计算第一强压位与第一硬支撑位（综合筹码峰 + 60日前高 + 60日均线 + 生命线/10日线）
+    ma10_v = float(np.mean(C[-10:])) if n >= 10 else cur_px
+    ma20_v = float(np.mean(C[-20:])) if n >= 20 else cur_px
+    ma60_v = float(np.mean(C[-60:])) if n >= 60 else cur_px
+    high60_v = round(float(np.max(H[max(0, n - 60):n - 1])), 2) if n >= 5 else round(cur_px * 1.08, 2)
+    high20_v = round(float(np.max(H[max(0, n - 20):n - 1])), 2) if n >= 5 else round(cur_px * 1.05, 2)
+
+    # 找近40日内爆量长阴高点作为套牢反压参考
+    v20_avg = float(np.mean(V[max(0, n - 25):n])) if n >= 5 else 1.0
+    bear_hi_px = 0.0
+    for k in range(max(0, n - 40), n - 1):
+        if C[k] < O[k] * 0.97 and V[k] >= v20_avg * 1.6 and H[k] > cur_px * 1.02:
+            if bear_hi_px == 0.0 or H[k] < bear_hi_px:
+                bear_hi_px = round(float(H[k]), 2)
+
+    res_cands = []
+    if up_peak_px > cur_px * 1.015:
+        res_cands.append((up_peak_px, "头顶套牢重峰"))
+    if bear_hi_px > cur_px * 1.015:
+        res_cands.append((bear_hi_px, "前期放量阴线高点"))
+    if ma60_v > cur_px * 1.015:
+        res_cands.append((round(ma60_v, 2), "60日季线压制"))
+    if high20_v > cur_px * 1.02:
+        res_cands.append((high20_v, "近20日箱体前高"))
+    if high60_v > cur_px * 1.025:
+        res_cands.append((high60_v, "近60日波段前高"))
+
+    if res_cands:
+        res_cands.sort(key=lambda x: x[0])
+        first_res_px, first_res_src = res_cands[0]
+    else:
+        first_res_px, first_res_src = round(cur_px * 1.12, 2), "创近期新高(头顶无历史套牢)"
+
+    up_space_pct = round((first_res_px - cur_px) / cur_px * 100.0, 1)
+
+    # 第一硬支撑位
+    stop_line_v = float(ru.get("stop_line") or round(cur_px * 0.955, 2))
+    sup_cands = []
+    if dn_peak_px <= cur_px * 1.005 and dn_peak_px >= cur_px * 0.88:
+        sup_cands.append((dn_peak_px, "筹码底峰成本"))
+    if ma10_v <= cur_px * 1.005 and ma10_v >= cur_px * 0.90:
+        sup_cands.append((round(ma10_v, 2), "10日均线"))
+    if ma20_v <= cur_px * 1.005 and ma20_v >= cur_px * 0.88:
+        sup_cands.append((round(ma20_v, 2), "20日生命线"))
+    if sup_cands:
+        sup_cands.sort(key=lambda x: x[0], reverse=True)
+        first_sup_px, first_sup_src = sup_cands[0]
+    else:
+        first_sup_px, first_sup_src = round(stop_line_v, 2), "风控硬止损线"
+
+    dn_risk_pct = round(max((cur_px - stop_line_v) / cur_px * 100.0, 2.5), 1)
+    rr_space = round(up_space_pct / max(dn_risk_pct, 1.0), 2)
+
+    # 3) 近 10 日涨跌吸筹量比（UDV10）
+    udv10 = 1.0
+    if n >= 12:
+        up_vs, dn_vs = [], []
+        for k in range(n - 10, n):
+            if C[k] >= C[k - 1]:
+                up_vs.append(float(V[k]))
+            else:
+                dn_vs.append(float(V[k]))
+        avg_u = float(np.mean(up_vs)) if up_vs else 0.0
+        avg_d = float(np.mean(dn_vs)) if dn_vs else max(avg_u * 0.5, 1.0)
+        udv10 = round(avg_u / max(avg_d, 1.0), 2) if avg_u > 0 else 0.6
+
+    # 4) 筹码形态判定
+    has_dual_peak = bool(up_peak_px > cur_px * 1.04 and ov_2_12_pct >= 18.0 and sup_0_10_pct >= 25.0)
+    if scr_val <= 11.5 and ov_2_12_pct <= 12.0 and dev_peak_pct <= 12.0:
+        chip_shape = "低位单峰高度密集"
+    elif scr_val <= 16.0 and ov_2_12_pct <= 16.0 and dev_peak_pct <= 15.0:
+        chip_shape = "主力筹码较集中"
+    elif has_dual_peak:
+        chip_shape = "上下双峰夹击(上方压顶)"
+    elif dev_peak_pct >= 16.0:
+        chip_shape = "偏离主峰高位获利发散"
+    elif ov_2_12_pct >= 22.0:
+        chip_shape = "上方套牢筹码压顶"
+    else:
+        chip_shape = "筹码中等分散"
+
+    # 5) 拉升轻重度综合评分（0~100，4维真实数据证据链）
+    ease_sc = 50
+    ev_good, ev_bad = [], []
+
+    # 维度①：头顶近压套牢盘
+    if ov_2_12_pct <= 8.0:
+        ease_sc += 20
+        ev_good.append(f"头顶+2%~+12%套牢仅{ov_2_12_pct}%（近乎真空无抛压）")
+    elif ov_2_12_pct <= 15.0:
+        ease_sc += 10
+        ev_good.append(f"头顶+2%~+12%套牢{ov_2_12_pct}%（抛压较轻）")
+    elif ov_2_12_pct >= 25.0:
+        ease_sc -= 22
+        ev_bad.append(f"头顶+2%~+12%压了{ov_2_12_pct}%重套牢盘（一拉就遇解套砸盘）")
+    else:
+        ease_sc -= 8
+        ev_bad.append(f"头顶+2%~+12%存在{ov_2_12_pct}%套牢阻力")
+
+    # 维度②：脚下锁仓 + 10日吸筹量比
+    if sup_0_10_pct >= 55.0 and scr_val <= 14.0:
+        ease_sc += 12
+        ev_good.append(f"脚下-10%~0%堆了{sup_0_10_pct}%锁仓筹码(集中度{scr_val})")
+    elif sup_0_10_pct < 25.0:
+        ease_sc -= 10
+        ev_bad.append(f"脚下筹码支撑偏薄(仅{sup_0_10_pct}%)，跌下来承接弱")
+
+    if udv10 >= 1.25:
+        ease_sc += 10
+        ev_good.append(f"近10日阳线吸筹量比{udv10}倍（涨放量跌缩量）")
+    elif udv10 < 0.85:
+        ease_sc -= 10
+        ev_bad.append(f"近10日吸筹量比仅{udv10}倍（下跌放量反弹无量）")
+
+    # 维度③：盈亏空间比与主峰偏离度
+    if rr_space >= 1.8:
+        ease_sc += 8
+        ev_good.append(f"距第一压力位({first_res_px:.2f})还有+{up_space_pct}%空间(盈亏比{rr_space}:1)")
+    elif rr_space < 1.0:
+        ease_sc -= 14
+        ev_bad.append(f"距第一压力位({first_res_px:.2f})仅+{up_space_pct}%，盈亏比仅{rr_space}:1（空间太窄）")
+
+    if dev_peak_pct >= 15.0:
+        ease_sc -= 12
+        ev_bad.append(f"现价已高于主峰成本+{dev_peak_pct}%，获利盘厚易随时兑现")
+
+    # 维度④：老王明暗盘交叉虚实印证 + 板块活跃度
+    lw_tier = str(lw.get("tier") or "none")
+    has_lw = bool(lw.get("has_lw"))
+    if has_lw:
+        mp_w = float(lw.get("mp_wan") or 0.0)
+        ap_w = float(lw.get("ap_wan") or 0.0)
+        tp_v = lw.get("tot_pct")
+        tp_s = f"(占成交{tp_v:+.1f}%)" if tp_v is not None else ""
+        if lw_tier == "red":
+            ease_sc -= 25
+            ev_bad.append(f"老王明盘{_fmt_wan_cn(mp_w)}/暗盘{_fmt_wan_cn(ap_w)}{tp_s}主力撤退或明拉暗砸，严防诱多")
+        elif lw_tier == "green":
+            ease_sc += 14
+            ev_good.append(f"老王明盘{_fmt_wan_cn(mp_w)}/暗盘{_fmt_wan_cn(ap_w)}{tp_s}真金进场锁筹")
+        elif lw_tier == "yellow":
+            ease_sc -= 4
+            ev_bad.append(f"老王资金轻度分歧{tp_s}，需防盘中洗盘")
+    else:
+        ev_bad.append("尚未查老王明暗盘，主力临盘真假待确认")
+
+    if sec.get("is_lone_wolf"):
+        ease_sc -= 8
+        ev_bad.append("所属行业今日偏弱孤狼，缺板块资金助攻易冲高回落")
+    elif int(sec.get("peer_sig_cnt") or 0) >= 2:
+        ease_sc += 6
+        ev_good.append(f"同行业有{int(sec['peer_sig_cnt'])}只共振走强，有板块效应助攻")
+    if 0 < amt_wan < 5000.0:
+        ease_sc -= 6
+        ev_bad.append(f"当日成交额仅{amt_wan/10000:.2f}亿偏冷清，谨防横盘磨人")
+
+    ease_sc = int(min(max(ease_sc, 5), 98))
+    if ease_sc >= 72 and lw_tier != "red":
+        pull_grade, pull_tone = "🟢 阻力轻·容易拉升", "good"
+    elif ease_sc >= 48 and lw_tier != "red":
+        pull_grade, pull_tone = "🟡 阻力适中·看承接", "warn"
+    else:
+        pull_grade, pull_tone = "🔴 压顶/出逃·拉升困难", "bad"
+
+    # 6) 拼接 4 段有凭有据的大白话体检正文
+    dev_desc = (
+        f"仅高于主峰+{dev_peak_pct}%（紧贴主力成本安全垫）" if 0 <= dev_peak_pct <= 8.0
+        else (f"低于主峰{dev_peak_pct}%（处于成本下方，上攻需先过主峰）" if dev_peak_pct < 0
+              else (f"已高于主峰+{dev_peak_pct}%（获利盘偏厚，追高性价比下降）" if dev_peak_pct >= 14.0
+                    else f"高于主峰+{dev_peak_pct}%（处于温和脱离成本区）"))
+    )
+    chip_text = (
+        f"【{chip_shape}】集中度 {scr_val}，获利盘 {win_pct:.0f}%。70% 核心筹码集中在 "
+        f"{c15:.2f}~{c85:.2f}，主力主峰成本 {main_peak_px:.2f}；现价 {cur_px:.2f} {dev_desc}。"
+    )
+    pressure_text = (
+        f"上方+2%~+12%套牢盘 {ov_2_12_pct}%（全上方套牢 {ov_all_pct}%），第一强压在 "
+        f"{first_res_px:.2f}（{first_res_src}，距现价 +{up_space_pct}%）；"
+        f"脚下-10%~0%筹码厚度 {sup_0_10_pct}%，第一硬支撑 {first_sup_px:.2f}（{first_sup_src}），"
+        f"实测盈亏空间比 {rr_space}:1。"
+    )
+    reasons_join = []
+    if ev_good:
+        reasons_join.append("有利依据：" + "；".join(ev_good[:3]))
+    if ev_bad:
+        reasons_join.append("阻力/风险：" + "；".join(ev_bad[:3]))
+    ease_text = f"【{pull_grade} · 轻重度{ease_sc}分】" + " ｜ ".join(reasons_join) + "。"
+
+    # 价位红绿禁区（明确告诉哪里适合买、哪里绝不适合追、破哪必走）
+    b_lo = float(ru.get("buy_lo") or round(max(first_sup_px, cur_px * 0.985), 2))
+    b_hi = float(ru.get("buy_hi") or round(cur_px * 0.995, 2))
+    chase_ban_px = round(min(first_res_px * 0.985, main_peak_px * 1.12), 2)
+    if chase_ban_px <= cur_px * 1.01:
+        chase_ban_px = round(cur_px * 1.03, 2)
+    if lw_tier == "red" or ov_2_12_pct >= 25.0 or rr_space < 1.0:
+        zone_text = (
+            f"当前不适合买！{'老王资金亮红灯出逃' if lw_tier == 'red' else '上方套牢重压且空间不足'}，"
+            f"强买上涨概率偏低；只有等彻底消化 {first_res_px:.2f} 压力且老王暗盘翻正后再看，破 {stop_line_v:.2f} 严禁抄底。"
+        )
+    else:
+        zone_text = (
+            f"🟢 适合低吸区：{b_lo:.2f}~{b_hi:.2f}（贴近支撑垫且盈亏比最优）；"
+            f"🔴 不适合追高：{chase_ban_px:.2f} 以上（逼近 {first_res_px:.2f} 压力带，追进上涨空间变窄易回落）；"
+            f"破 {stop_line_v:.2f} 说明筹码底峰失守必须离场。"
+        )
+
+    # 7) 压缩为 24 档横向筹码峰图数据（专供前端「📊 筹码峰分布图」直出）
+    n_bars = 24
+    # 聚焦现价上下合理视窗（包含 95% 筹码区间，避免远古极值把柱子压扁）
+    c03 = float(grid[int(np.clip(np.searchsorted(cdf, 0.03), 0, bins - 1))])
+    c97 = float(grid[int(np.clip(np.searchsorted(cdf, 0.97), 0, bins - 1))])
+    v_lo = min(c03, cur_px * 0.92, stop_line_v * 0.98)
+    v_hi = max(c97, cur_px * 1.10, first_res_px * 1.02)
+    edges = np.linspace(v_lo, v_hi, n_bars + 1)
+    chip_bars = []
+    for bi in range(n_bars):
+        e0, e1 = float(edges[bi]), float(edges[bi + 1])
+        bm = (grid >= e0) & (grid < e1 if bi < n_bars - 1 else grid <= e1)
+        w_pct = round(float(np.sum(probs[bm])) * 100.0, 2)
+        mid_p = round((e0 + e1) / 2.0, 2)
+        chip_bars.append({
+            "px": mid_p,
+            "pct": w_pct,
+            "kind": "win" if mid_p <= cur_px else "trap",
+        })
+
+    return {
+        "chip_shape": chip_shape,
+        "scr": scr_val,
+        "winner": win_pct,
+        "main_peak_px": main_peak_px,
+        "chip70_lo": c15,
+        "chip70_hi": c85,
+        "dev_peak_pct": dev_peak_pct,
+        "ov_2_12_pct": ov_2_12_pct,
+        "ov_all_pct": ov_all_pct,
+        "sup_0_10_pct": sup_0_10_pct,
+        "first_res_px": first_res_px,
+        "first_res_src": first_res_src,
+        "up_space_pct": up_space_pct,
+        "first_sup_px": first_sup_px,
+        "first_sup_src": first_sup_src,
+        "dn_risk_pct": dn_risk_pct,
+        "rr_space": rr_space,
+        "udv10": udv10,
+        "ease_score": ease_sc,
+        "pull_grade": pull_grade,
+        "pull_tone": pull_tone,
+        "chase_ban_px": chase_ban_px,
+        "chip_text": chip_text,
+        "pressure_text": pressure_text,
+        "ease_text": ease_text,
+        "zone_text": zone_text,
+        "chip_profile": {
+            "cur_px": round(cur_px, 2),
+            "main_peak_px": main_peak_px,
+            "first_res_px": first_res_px,
+            "first_sup_px": first_sup_px,
+            "chip70_lo": c15,
+            "chip70_hi": c85,
+            "ov_2_12_pct": ov_2_12_pct,
+            "sup_0_10_pct": sup_0_10_pct,
+            "bars": chip_bars,
         },
     }
