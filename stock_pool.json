@@ -4,7 +4,8 @@
     "name": "黑芝麻",
     "group": "手动自选",
     "source": "manual",
-    "added_date": "2026-12-04"
+    "added_date": "2026-12-04",
+    "real_industry": "休闲食品"
   },
   {
     "code": "002298",
@@ -68,7 +69,7 @@
         "date": "2026-12-04",
         "close": 17.2,
         "pct": 9.97,
-        "amt_wan": 36825,
+        "amt_wan": 36825.0,
         "float_mv": 87.2,
         "priority_tier": 1,
         "score": 85.52,
@@ -80,7 +81,7 @@
         "turnover_pct": 4.28,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 95.9,
-        "ov_ratio": 2,
+        "ov_ratio": 2.0,
         "udv10": 1.77,
         "ma10": 15.31,
         "buy_window": [
@@ -98,7 +99,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8,
+          "score_bonus": 8.0,
           "dr_t0": 22.25,
           "dr_3d_w": 22.25,
           "inflection": false,
