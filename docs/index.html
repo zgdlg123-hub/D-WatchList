@@ -569,6 +569,79 @@
       font-size: 11.2px; color: #cbd5e1;
     }
     .detail-sheet.is-diag-mode .view-switch { display: none; }
+    .pdec-card {
+      background: linear-gradient(155deg, rgba(255,212,102,0.14), var(--detail-card) 58%);
+      border: 1.6px solid var(--border-strong); border-radius: 14px; padding: 12px 13px; margin-bottom: 10px;
+      box-shadow: inset 0 1px 0 var(--bevel-top), 0 8px 26px rgba(0,0,0,0.40);
+    }
+    .pdec-card.buy { border-color: #22e58b; background: linear-gradient(150deg, rgba(16,185,129,0.22), var(--detail-card) 60%); }
+    .pdec-card.warn { border-color: #f5c242; background: linear-gradient(150deg, rgba(217,119,6,0.20), var(--detail-card) 60%); }
+    .pdec-card.stop { border-color: #ff4d5a; background: linear-gradient(150deg, rgba(220,38,38,0.25), var(--detail-card) 60%); }
+    .pdec-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+    .pdec-badge { font-size: 11px; font-weight: 900; padding: 2.5px 9px; border-radius: 999px; background: var(--gold-grad); color: var(--gold-text-on); }
+    .pdec-hd-r { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pdec-sc { font-size: 13px; font-weight: 900; color: #ffe082; font-variant-numeric: tabular-nums; }
+    .pdec-acts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+    @media (max-width: 580px) { .pdec-acts-grid { grid-template-columns: 1fr; gap: 6px; } }
+    .pdec-act-box {
+      background: rgba(6,9,16,0.72); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px;
+    }
+    .pdec-act-box.good { border-color: rgba(34,229,139,0.52); }
+    .pdec-act-box.warn { border-color: rgba(245,194,66,0.52); }
+    .pdec-act-box.stop { border-color: rgba(255,77,90,0.58); }
+    .pdec-act-k { font-size: 10.6px; font-weight: 900; color: #94a3b8; margin-bottom: 3px; letter-spacing: 0.3px; }
+    .pdec-act-v { font-size: 13px; font-weight: 900; color: #ffffff; line-height: 1.42; }
+    .pdec-human {
+      background: rgba(6,9,16,0.56); border: 1px solid var(--border-subtle); border-radius: 9px;
+      padding: 8px 10px; font-size: 12.4px; line-height: 1.58; color: #f8fafc; margin-bottom: 7px;
+    }
+    .pdec-human b { color: #ffe082; }
+    .pdec-red {
+      background: rgba(220,38,38,0.22); border: 1px solid rgba(255,77,90,0.62); border-radius: 9px;
+      padding: 7px 10px; font-size: 12px; font-weight: 800; color: #fecdd3; line-height: 1.5; margin-bottom: 7px;
+    }
+    .pdec-prices {
+      font-size: 11.6px; font-weight: 800; color: #e2e8f0; background: var(--detail-card-2);
+      border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6.5px 9.5px; line-height: 1.5;
+    }
+    .pdec-prices b.bad { color: #ff6b7a; }
+    .pdec-prices b.good { color: #34f59f; }
+    .pdec-prices b.hi { color: #ffe082; }
+
+    .brief-fold {
+      background: var(--detail-card); border: 1px solid var(--border); border-radius: 11px;
+      margin-bottom: 10px; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .brief-fold summary {
+      list-style: none; padding: 9px 11px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12.2px; font-weight: 800; color: #f8fafc; line-height: 1.48;
+    }
+    .brief-fold summary::-webkit-details-marker { display: none; }
+    .bf-toggle {
+      font-size: 10.8px; font-weight: 800; color: #ffe082; background: rgba(255,224,130,0.14);
+      border: 1px solid rgba(255,224,130,0.40); border-radius: 999px; padding: 2px 9px; white-space: nowrap; flex-shrink: 0;
+    }
+    .bf-body { padding: 9px 10px 4px 10px; border-top: 1px dashed var(--border-subtle); }
+
+    .ca-plain-list { display: flex; flex-direction: column; gap: 7px; justify-content: center; }
+    .ca-plain-row {
+      background: var(--detail-card-2); border: 1px solid var(--border-subtle); border-radius: 9px;
+      padding: 8.5px 10px; font-size: 12.3px; line-height: 1.58; color: #f8fafc;
+    }
+    .ca-plain-row b.pl {
+      display: inline-block; font-size: 11px; font-weight: 900; padding: 1px 7px; border-radius: 5px;
+      margin-right: 6px; background: rgba(0,0,0,0.38); color: #ffe082;
+    }
+    .ca-plain-row b.pl.g { color: #34f59f; }
+    .ca-plain-row b.pl.r { color: #ff6b7a; }
+    .ca-raw-fold { margin-top: 6px; border: 1px dashed var(--border-subtle); border-radius: 8px; overflow: hidden; }
+    .ca-raw-fold summary {
+      list-style: none; padding: 6px 9px; font-size: 11px; font-weight: 800; color: #94a3b8; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .ca-raw-fold summary::-webkit-details-marker { display: none; }
+    .ca-raw-body { padding: 6px 8px 8px 8px; border-top: 1px dashed var(--border-subtle); display: flex; flex-direction: column; gap: 5px; }
     .stk-name { font-size: 13.6px; font-weight: 800; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-sub { font-size: 10.6px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
@@ -1228,7 +1301,7 @@ if (!REPO || REPO.indexOf("/") === -1) {
   const pp = location.pathname.split("/").filter(Boolean);
   if (hp.length >= 3 && hp[1] === "github" && pp.length >= 1) REPO = hp[0] + "/" + pp[0];
 }
-let STATE = {"version": "V20.0_6D_ULTRAFAST", "update_time": "12-05 16:37", "recent_consec_losses": 0, "trade_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 16:37:37", "scan_ts": "2026-12-05 13:57:13", "lw_date": "2026-12-04", "lw_last_ts": "2026-12-05 16:25:46", "lw_hub": {"d": "2026-12-04", "ts": "2026-12-04 17:02:26", "m": null, "z": {"zt": 5, "zb": 0, "max": 1, "lb": {"1": [5, 5]}, "rate": 0, "r1": 100}, "us": [], "top": [], "bot": [], "hot": []}, "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "sh_close": "3618.69", "sh_pct": "-1.24", "sh_ma20": 3605.35, "sh_bull20": true, "g3_gate": {"allow_open": false, "g3_ok": false, "breadth_ok": false, "weekday_ok": true, "sh_above20": true, "sh_above60": false, "z1000_close": 6070.0, "z1000_ma20": 6116.83, "z1000_ma60": 6747.57, "z1000_above20": false, "z1000_above60": false, "lock_reasons": ["中证1000跌破20日线", "广度未达满血绿灯(涨10.3%/3日均44.8%)"]}, "sys2_gate": {"sh_ma20": 3605.35, "sh_bull20": true, "sh_ma60": 3730.47, "sh_above60": false, "sh_ma20_slope_pct": 0.01, "sh_ma60_safe": false, "mkt_up_ok": false, "nuke_safe": false, "f05_gate_ok": false, "f01_gate_ok": false}, "plugins": {"sys1": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "room_short": "四核波段", "room_desc": "6年1921只主板股实测胜率75.8%~77.2% · 低位启动与放量强突 · 次日浅绿低吸 · 卖7+次日破位速砍", "quick_guide": ["【优先级排座】👑皇冠·低位启动(首选/胜率86.5%) ＞ 🔥火焰·底部接力(77.3%) ≈ 🚀火箭·放量强突(76.6%) ＞ 💧水滴·缩量回踩(轻仓替补/64.3%)。", "【开仓三道总闸】上证与中证1000双站20日线且至少其一站60日季线 ＋ 全主板暖盘(涨超45%且3日均超45%) ＋ 仅周一至周四开仓(周五禁买)。", "【怎么买进】今日选出不追尾盘；次日开盘在-3.0%~+1.0%之间，09:45后回踩昨收-0.5%~-0.8%浅绿区，配合老王资金无出逃、近10分钟承接企稳时低吸。", "【怎么卖出】买后死守-4.5%硬止损；若次日(T+1)尾盘没冲到+3%且跌超-2.0%压在分时均价下，14:50直接速砍换现金；涨到+3%先卖一半落袋，余半保本冲+7%或第5天尾盘清仓。"], "risk_modes": {"conservative": {"key": "conservative", "cn_name": "🛡️ 稳健3仓·卖7速砍", "max_pos": 3, "weights": {"SS": 50, "S": 35, "A": 20}, "sell_mode": "SELL7_T1CUT_T5", "desc": "最多3仓(皇冠50%/火焰火箭35%/水滴20%) · 6年实测年化+16.6%(含逆回购+18.6%) · 最大回撤仅-4.8%"}, "balanced_pair": {"key": "balanced_pair", "cn_name": "🎯 稳健3仓·分引擎配卖", "max_pos": 3, "weights": {"SS": 50, "S": 35, "A": 20}, "sell_mode": "PAIR_T1CUT_T5", "desc": "最多3仓 · 低位启动/底部接力走卖7速砍，放量强突/缩量吸走卖10锁利"}, "aggressive": {"key": "aggressive", "cn_name": "🚀 激进2仓·集中火力", "max_pos": 2, "weights": {"SS": 60, "S": 45, "A": 30}, "sell_mode": "SELL7_T1CUT_T5", "desc": "最多2仓集中高分票(皇冠60%/火焰火箭45%/水滴30%) · 6年实测年化+18.3%(含逆回购+20.2%) · 最大回撤-7.1%"}}, "chart_kind": "quad_5charts"}, "sys2": {"strategy_id": "sys2_v193", "version": "V19.3-SEALED", "room_name": "🔷 首板与起爆", "room_short": "首板与起爆", "room_desc": "双条件独立封板 · 🐉锁筹真龙首板(主仓25%×2槽·2天快周转) ＋ 🌋底部蓄势起爆(轻仓12.5%×2槽·尾盘确认买)", "quick_guide": ["【优先级与仓位】🐉游龙·锁筹真龙首板为主战超短（2槽×25%仓，市值≥50亿优先于30~50亿，自动避开1月下旬/4月下旬财报雷窗）；🌋火山·底部蓄势起爆为风险平价轻仓波段（2槽×12.5%仓）。", "【独立大盘开关】🐉锁筹首板要求：上证站稳20日线 ＋ 全主板暖盘非周五 ＋ 跌停<25家情绪安全；🌋底部起爆额外要求：上证60日季线安全（不套用财报窗禁买）。", "【怎么买进】🐉锁筹首板在次日09:30~10:00开盘-3.5%~+1.5%内，回踩-1.5%~-3.2%水下企稳（3分钟不创新低+拐头回升≥0.6%）且老王大小段承接时低吸，砸穿-3.5%当日作废；🌋底部起爆在当日尾盘14:35~14:55稳于分时均价线且老王不派发时轻仓买。", "【怎么卖出与防卖飞】🐉锁筹首板硬止损-5.2%（软损-4.5%缩量可缓冲3分钟），涨超+4.5%立刻锁死+3.0%保底利润垫，最晚第2天尾盘清（浮盈≥2%且大小段全红可延1天格局）；🌋底部起爆硬止损-6.5%，盈超+5%后收盘跌破10日线离场（最长20天）。"], "chart_kind": "sys2_5charts", "slots": {"COND_F05_LOCK": {"max_slots": 2, "slot_pct": 25}, "COND_F01_VCP": {"max_slots": 2, "slot_pct": 12}}}}, "v19_modes": {"conservative": {"key": "conservative", "cn_name": "🛡️ 稳健3仓·卖7速砍", "max_pos": 3, "weights": {"SS": 50, "S": 35, "A": 20}, "sell_mode": "SELL7_T1CUT_T5", "desc": "最多3仓(皇冠50%/火焰火箭35%/水滴20%) · 6年实测年化+16.6%(含逆回购+18.6%) · 最大回撤仅-4.8%"}, "balanced_pair": {"key": "balanced_pair", "cn_name": "🎯 稳健3仓·分引擎配卖", "max_pos": 3, "weights": {"SS": 50, "S": 35, "A": 20}, "sell_mode": "PAIR_T1CUT_T5", "desc": "最多3仓 · 低位启动/底部接力走卖7速砍，放量强突/缩量吸走卖10锁利"}, "aggressive": {"key": "aggressive", "cn_name": "🚀 激进2仓·集中火力", "max_pos": 2, "weights": {"SS": 60, "S": 45, "A": 30}, "sell_mode": "SELL7_T1CUT_T5", "desc": "最多2仓集中高分票(皇冠60%/火焰火箭45%/水滴30%) · 6年实测年化+18.3%(含逆回购+20.2%) · 最大回撤-7.1%"}}, "default_risk_mode": "conservative", "env": "冰点", "market_breadth": {"total": 3052, "up_cnt": 314, "down_cnt": 2715, "flat_cnt": 23, "up_ratio": 10.3, "zt_cnt": 32, "dt_cnt": 69, "is_freeze": true, "is_diverge": false, "label": "冰点", "ts": "2026-12-05 16:37:44", "ma3_up_ratio": 44.8, "ma3_ok": false}, "breadth_history": [{"date": "2026-12-02", "up_ratio": 58.8}, {"date": "2026-12-03", "up_ratio": 65.3}, {"date": "2026-12-04", "up_ratio": 10.3}], "recent_trade_dates": ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], "data_src": "共享K线(双系统零重复拉取)", "hy_cover": "5/5", "lw_status": "老王 5/5", "sys1_count": 1, "sys2_count": 1, "both_count": 0, "last_ocr_codes": [], "rows": [{"code": "603919", "name": "金徽酒", "group": "SYS2·锁筹首板", "source": "auto_sys2", "real_industry": "白酒Ⅱ", "systems": ["SYS2"], "sys1_active": false, "sys2_active": true, "dual_resonance": false, "sys1_card": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "tier_icon": "🩺", "tier_cn": "自选体检", "priority": 9, "hist_win": 0, "status": "WATCH_DIAG", "tone": "wait", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": 56, "headline": "🔎 自选体检 · 暂未命中四核（可切首板视角看）", "sec_badge": "", "ruler": {"mode": "t0_plan", "title": "📋 明日低吸预案尺（基准收 17.20 · 现价 17.20）", "stage": "📅 今日出信号·明日生效", "cur_px": 17.2, "stop_line": 16.34, "buy_lo": 17.06, "buy_hi": 17.11, "sell_lo": 17.62, "sell_hi": 18.31, "items": [{"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": 16.34, "copy": "16.34", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 温和绿吸(-0.8%)", "price": 17.06, "copy": "17.06", "tone": "good"}, {"key": "dip_hi", "label": "🟢 标准浅绿(-0.5%)", "price": 17.11, "copy": "17.11", "tone": "good"}, {"key": "split", "label": "🎯 卖半位(+3%)", "price": 17.62, "copy": "17.62", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys1_quad", "rule_id": "sys1_s7_t1cut_t5", "rule_cn": "四核·卖7卖半+次日速砍(5天)", "stop_pct": -4.5, "t1_early_cut_pct": -2, "t1_cut_hm": "14:50", "split_half_pct": 3, "be_pct": 0.2, "tp_full_pct": 7, "sell10_arm_be_pct": 2.5, "sell10_arm_lock_pct": 6, "sell10_lock_pct": 5, "max_hold_days": 5}, "plain_diag": {"status_line": "现价 17.20（+9.97%），6项强弱灯亮 6 盏，形态归属「🩺 自选体检」——当前未触发四核波段开仓信号，仅作持仓或自选体检。当前筹码集中度 5.2、获利盘 86%。", "money_line": "🟢 明盘+1.10亿 / 暗盘+8192万，合计+1.92亿（占全天成交+52.2%），资金健康。临盘：⚪ 近38分成交偏小(0万)。", "action_line": "当前走势暂未触发四核波段开仓信号（不占主战仓位），可点顶部「🔷 用首板与起爆看」做另一套独立5图体检。"}}, "sys2_card": {"strategy_id": "sys2_v193", "room_name": "🔷 首板与起爆", "matched": true, "cond_id": "COND_F05_LOCK", "tier_icon": "🐉", "tier_cn": "游龙·锁筹真龙首板", "style_cn": "超短主仓(25%·2天快周转)", "priority": 1, "priority_tier": 1, "score": 93.5, "status": "MACRO_LOCK", "tone": "warn", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "headline": "🚫 形态合格 · 本系统开关暂锁（全主板未达暖盘或今日周五禁买 ＋ 市场跌停过多情绪安全带关闭）", "ruler": {"mode": "f05_t0", "title": "🐉 锁筹首板水下低吸尺（首板收 17.20 · 现价 17.20）", "stage": "📅 今日首板·明早09:30~10:00盯绿吸", "cur_px": 17.2, "stop_line": 16.6, "buy_lo": 16.65, "buy_hi": 16.94, "sell_lo": 17.7, "sell_hi": 18.13, "items": [{"key": "brk", "label": "🔴 破位作废(-3.5%)", "price": 16.6, "copy": "16.60", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 深吸下沿(-3.2%)", "price": 16.65, "copy": "16.65", "tone": "good"}, {"key": "dip_hi", "label": "🟢 警戒上沿(-1.5%)", "price": 16.94, "copy": "16.94", "tone": "good"}, {"key": "tp45", "label": "🎯 次日目标(+4.5%)", "price": 17.7, "copy": "17.70", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys2_v193", "cond_id": "COND_F05_LOCK", "rule_id": "sys2_f05_t2fast", "rule_cn": "锁筹首板·2天快周转(+4.5%锁+3%垫/硬损-5.2%)", "soft_stop_pct": -4.5, "hard_stop_pct": -5.2, "profit_alert_pct": 3.5, "profit_target_pct": 4.5, "profit_floor_lock_pct": 3, "max_hold_days": 2, "f05_exit_mode": "T2_FAST"}, "plain_diag": {"status_line": "命中「🐉 游龙·锁筹真龙首板」（超短主仓(25%·2天快周转) · 中盘优先段(50~150亿)），现价 17.20。近60日获利盘 95.9%、上方套牢压顶 2.0%、近10日吸筹量比 1.77倍。", "money_line": "🟢 明盘+1.10亿 / 暗盘+8192万，合计+1.92亿（占全天成交+52.2%），资金健康。临盘：⚪ 近38分成交偏小(0万)。", "action_line": "个股形态合格，但触发本系统大盘/风控总闸（全主板未达暖盘或今日周五禁买 ＋ 市场跌停过多情绪安全带关闭），今日管住手不开新仓。"}, "sys2_hits": [{"cond_id": "COND_F05_LOCK", "cond_name": "条件1·锁筹真龙首板(超短核心)", "code": "603919", "name": "金徽酒", "date": "2026-12-04", "close": 17.2, "pct": 9.97, "amt_wan": 36825, "float_mv": 87.2, "priority_tier": 1, "score": 85.52, "slot_weight": 0.25, "max_slots": 2, "gate_ok": false, "report_mine_blocked": false, "mv_tier": "中盘优先段(50~150亿)", "turnover_pct": 4.28, "turnover_zone": "GREEN_HEALTHY", "win_chip": 95.9, "ov_ratio": 2, "udv10": 1.77, "ma10": 15.31, "buy_window": ["09:30", "10:00"], "dip_zone_px": [16.65, 16.94], "hard_break_px": 16.6, "exit_mode": "T2_FAST", "stop_soft_px": 16.18, "stop_hard_px": 16.06, "hist_dark_audit": {"zone": "GREEN", "pass_audit": true, "score_bonus": 8, "dr_t0": 22.25, "dr_3d_w": 22.25, "inflection": false, "reason": "T0强点火/边际拐点加速，优先生效(+8分)"}, "final_score": 93.52}], "l2_wave": null}, "lw_3layer": {"has_lw": true, "tier": "green", "veto_reason": "", "mp_wan": 11036.96, "ap_wan": 8191.75, "tot_wan": 19228.71, "tot_pct": 52.22, "day_badge": "🟢 全天主力承接（占全天成交+52.2%）", "day_text": "🟢 明盘+1.10亿 / 暗盘+8192万，合计+1.92亿（占全天成交+52.2%），资金健康", "multi_state": "single", "multi_badge": "⚪ 当日首验", "multi_text": "仅当日记录，重点看全天占比与临盘动向", "short_valid": false, "short_dir": "thin", "short_badge": "⚪ 近39分成交偏小(0万)", "short_text": "近39分钟新增成交仅0万（低于200万防抖线），盘口清淡不判比率", "summary": "🟢 明盘+1.10亿 / 暗盘+8192万，合计+1.92亿（占全天成交+52.2%），资金健康。多日：⚪ 当日首验；临盘：⚪ 近39分成交偏小(0万)。"}, "deep_audit": {"chip_shape": "低位单峰高度密集", "scr": 5.2, "winner": 85.5, "main_peak_px": 16.85, "chip70_lo": 15.46, "chip70_hi": 17.15, "dev_peak_pct": 2.1, "ov_2_12_pct": 5, "ov_all_pct": 10.2, "sup_0_10_pct": 73.7, "first_res_px": 17.59, "first_res_src": "头顶套牢重峰", "up_space_pct": 2.3, "first_sup_px": 16.85, "first_sup_src": "筹码底峰成本", "dn_risk_pct": 3.5, "rr_space": 0.66, "udv10": 1.77, "ease_score": 92, "pull_grade": "🟢 阻力轻·容易拉升", "pull_tone": "good", "chase_ban_px": 17.72, "chip_text": "【低位单峰高度密集】集中度 5.2，获利盘 86%。70% 核心筹码集中在 15.46~17.15，主力主峰成本 16.85；现价 17.20 仅高于主峰+2.1%（紧贴主力成本安全垫）。", "pressure_text": "上方+2%~+12%套牢盘 5.0%（全上方套牢 10.2%），第一强压在 17.59（头顶套牢重峰，距现价 +2.3%）；脚下-10%~0%筹码厚度 73.7%，第一硬支撑 16.85（筹码底峰成本），实测盈亏空间比 0.66:1。", "ease_text": "【🟢 阻力轻·容易拉升 · 轻重度92分】有利依据：头顶+2%~+12%套牢仅5.0%（近乎真空无抛压）；脚下-10%~0%堆了73.7%锁仓筹码(集中度5.2)；近10日阳线吸筹量比1.77倍（涨放量跌缩量） ｜ 阻力/风险：距第一压力位(17.59)仅+2.3%，盈亏比仅0.66:1（空间太窄）。", "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；只有等彻底消化 17.59 压力且老王暗盘翻正后再看，破 16.60 严禁抄底。"}, "diag_6d": {"total": 72, "grade": "良好·可跟踪等拐点", "tone": "wait", "summary": "诊72分 · 良好·可跟踪等拐点", "dims": [{"k": "pos", "name": "低位安全垫", "sc": 18, "max": 20, "tip": "年线位30% · 距主峰+2.1%"}, {"k": "chip", "name": "筹码与盈亏比", "sc": 6, "max": 25, "tip": "压顶5.0% · 盈亏比0.7:1"}, {"k": "trend", "name": "周日双周期", "sc": 11, "max": 15, "tip": "周线走平 · 6灯亮"}, {"k": "vol", "name": "量价吸筹", "sc": 15, "max": 15, "tip": "十日量比1.77倍 · 稳均价"}, {"k": "lw", "name": "老王主力", "sc": 15, "max": 15, "tip": "明暗盘真流入"}, {"k": "fund", "name": "基本面主线", "sc": 7, "max": 10, "tip": "基本面安全"}]}, "sys2_hits": [{"cond_id": "COND_F05_LOCK", "cond_name": "条件1·锁筹真龙首板(超短核心)", "code": "603919", "name": "金徽酒", "date": "2026-12-04", "close": 17.2, "pct": 9.97, "amt_wan": 36825, "float_mv": 87.2, "priority_tier": 1, "score": 85.52, "slot_weight": 0.25, "max_slots": 2, "gate_ok": false, "report_mine_blocked": false, "mv_tier": "中盘优先段(50~150亿)", "turnover_pct": 4.28, "turnover_zone": "GREEN_HEALTHY", "win_chip": 95.9, "ov_ratio": 2, "udv10": 1.77, "ma10": 15.31, "buy_window": ["09:30", "10:00"], "dip_zone_px": [16.65, 16.94], "hard_break_px": 16.6, "exit_mode": "T2_FAST", "stop_soft_px": 16.18, "stop_hard_px": 16.06, "hist_dark_audit": {"zone": "GREEN", "pass_audit": true, "score_bonus": 8, "dr_t0": 22.25, "dr_3d_w": 22.25, "inflection": false, "reason": "T0强点火/边际拐点加速，优先生效(+8分)"}, "final_score": 93.52}], "sys2_t1_watch": false, "sys2_signal_date": "2026-12-04", "sys2_signal_close": 17.2, "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_half_sell_px": null, "hold_date": null, "hold_time": "", "hold_trade_days": 0, "hold_strategy_id": "sys1_quad", "exit_profile": null, "board_cnt": 1, "vol_ratio5": 2.65, "added_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 16:22:25", "tech_close": 17.2, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "signal_lw_mp": null, "signal_lw_ap": null, "health_score": 42, "trigger_price": null, "box_floor": null, "day_open": 15.67, "day_high": 17.2, "day_low": 15.63, "hit_times": 1, "pool_type": "DIAG", "v17_tier": "NONE", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜6灯·厚安全垫", "hit_cnt": 0, "hit_word": "", "hit_summary": "无四核信号 · 6灯亮", "hit_charts": "未达门槛", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "is_zt": true, "is_quasi_dragon": false, "is_loss": false, "is_low_val": false, "pe_ttm": 41.7, "pb": 2.66, "safety_grade": "厚安全垫", "lifecycle_stage": "高潮", "data_src": "共享K线(双系统零重复拉取)", "time_phase": "AFTER_HOURS", "vol_ratio": 1, "vwap": 16.98, "live_vwap": 16.98, "vwap_hold": true, "need_calc": false, "focus_score": 42, "v156_score": 0, "rank_score": 56, "hub_nuke": false, "mv": 87, "price": 17.2, "change_pct": 9.97, "hsl": 4.3, "raw_amt_wan": 36825.0, "amt_wan": 36825.0, "winner": 85.5, "scr": 5.2, "bot_support": 85.4, "lights": 6, "rr": 0.24, "alpha_id": 11.55, "pos_250": 30, "cost_ratio": 1.05, "gain60": 20.3, "status_code": 10, "pos_pct": 0, "pos_pct_conservative": 0, "pos_pct_aggressive": 0, "final_pos": 0, "zones": {"dip_px": 17.11, "dip20_px": 17.06, "dip_deep_px": 17.06, "stop_line": 16.34, "buy_lo": 17.06, "buy_hi": 17.16, "split30_px": 17.62, "split25_px": 17.62, "tp70_px": 18.31, "be_px": 17.14, "lock5_px": 17.97, "sell_lo": 17.64, "sell_hi": 18.14, "bo_lo": null, "bo_hi": null, "hard_res": 17.52, "res_is_hard": true, "hard_dist_pct": 1.84, "zone_squeezed": true, "buy_timing": "V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(17.06~17.11)缩量拐头低吸", "sell_timing": "🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(16.34)/+3%(17.62)卖半/余半保本(17.14)冲+7%(18.31)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(18.14)锁+5%(17.97)/T+5清"}, "why_pick": "手动自选/持仓体检：250日分位30%、下行Beta=0.25、底峰85%，按V19.0对称T+5规则盯防", "core_risk": "当前未触发V19.0四核开仓信号，空仓管住手；持仓死守-4.5%红线(16.34)与逃顶红牌(雷/落/破)", "price_xi": 17.11, "price_xi_deep": 17.06, "price_stop": 16.34, "price_sell": 17.62, "c1_cmd": "指令:【涨停】持仓格局守均价，空仓绝不追高", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.05", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "6亮0灭｜🚀6灯强突允许区", "c4_top": "浅绿低吸17.06~17.11｜防针损(-4.5%)16.34｜卖7半17.62/卖10锁18.14(筹码主峰)", "c4_bot": "买：V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(17.06~17.11)缩量拐头低吸 ｜ 卖：🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(16.34)/+3%(17.62)卖半/余半保本(17.14)冲+7%(18.31)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(18.14)锁+5%(17.97)/T+5清", "has_fatal_risk": false, "bad_red_tags": [], "bad_red_reasons": [], "bad_yellow_tags": [], "blocked_reason": "触发排雷或涨停不可低吸", "lw_mingpan": "11036.96", "lw_anpan": "8191.75", "lw_total": 19228.71, "lw_ts": "2026-12-05 16:10:45", "signal": "🚫 形态合格 · 本系统开关暂锁（全主板未达暖盘或今日周五禁买 ＋ 市场跌停过多情绪安全带关闭）", "signal_tip": "个股形态合格，但触发本系统大盘/风控总闸（全主板未达暖盘或今日周五禁买 ＋ 市场跌停过多情绪安全带关闭），今日管住手不开新仓。", "lw_keep": true, "profile": {"ind": "白酒Ⅱ", "org_name": "", "province": "", "concepts": ["食品饮料", "白酒Ⅱ", "白酒Ⅲ", "基金减仓", "酿酒概念", "白酒", "西部大开发"], "main_biz": "", "brief": "", "highlights": [{"t": "经营范围", "c": "许可项目:食品销售;酒制品生产;食品生产;酒类经营(依法须经批准的项目,经相关部门批准后方可开展经营活动)。一般项目:食品销售(仅销售预包装食品);专业设计服务;纸制品制造;平面设计;再生资源销售(除许可业务外,可自主依法经营法律法规非禁止或限制的项目)。"}, {"t": "白酒生产及销售", "c": "公司主营业务为白酒生产及销售，许可项目：食品销售；酒制品生产；食品生产；酒类经营（依法须经批准的项目，经相关部门批准后方可开展经营活动）。一般项目：食品销售（仅销售预包装食品）；专业设计服务；纸制品制造；平面设计；再生资源销售（除许可业务外，可自主依法经营法律法规非禁止或限制的项目）。"}, {"t": "白酒行业", "c": "2026年1-6月，酒、饮料和精制茶制造业实现营收6,954.90亿元，同比下降7.00%；实现利润总额1,113.30亿元，同比下降17.70%；全国规模以上企业累计白酒（折65度，商品量）产量167.90万千升，同比下降4.70%。白酒行业进入存量博弈阶段，产业分化态势加剧，渠道博弈增强、人口流动结构性变化等竞争态势日趋复杂。面对行业调整与竞争加剧的双重挑战，国家积极引导产业转型升级，工信部将酿酒业从“限制性产业”调整为“历史经典产业”。在此背景下，白酒行业正从规模扩张转向价值深耕，进入新旧动能转换的关键窗口期。只有具备合理的产品结构、忠实的消费群体、稳固的根据地市场、健康的渠道库存与稳定价盘、合理渠道利润以及营销转型先行布局等核心竞争力的企业，才能在逆势中保持稳健经营，穿越周期。"}, {"t": "生态环境优势", "c": "生态资源是孕育优质白酒的摇篮。公司地处北纬33°、东经105°附近，位于秦岭南麓、嘉陵江畔、徽成盆地的森林河谷之中，这里是“世界物种的基因库”。该地区是中国地理格局的中心腹地，地接南北，承东启西，具有显著的南北过渡带多样性特征；融南北风物之美，无酷暑严寒之虞，更是中华文明发源的关键区域、秦巴陇蜀往来的历史通道和中华酒脉传承的关键地带，是水土气生组合最佳的地带。天赋“黄金六度”的酿造环境——平均海拔890米，年均15.8℃的温和温度，年均1088mm的丰沛降水，厂区相对湿度78%的适宜湿度，年均1200小时的充足日照，以及年均风速1.1米/秒的柔和风速，加之PH值7.28、富含锌、锶、硒等有益微量元素的弱碱性土壤等，为优质酒酿造提供得天独厚的酿造环境。"}, {"t": "历史文化优势", "c": "徽县因其独特、良好的地理、气候及水域环境，农业种植发达，粮食资源丰富，较早开始发展酿酒业，逐步形成别具特色的烧酒文化。同时，徽县地处甘陕川交界要地，为入蜀必经之路，驿站客栈集聚，使当地大小酿酒作坊渐渐增多，形成大型酿酒产业。根据相关考古论证及史书记载，徽县酿酒的历史可追溯至西汉。据徽县《县志》记载，1134年，南宋抗金名将吴玠在徽县仙人关大胜金兵，众将士以头盔为盏，畅饮抒怀，得名“金盔酒”，吴玠以“何不称之金徽酒，徽者，美也”，遂称“金徽酒”。至明清时期，徽县已出现“永盛源”“宽裕成”“缙绅坊”“恭信福”等规模较大、较为知名的白酒（烧酒）作坊。1951年，在“永盛源”等白酒（烧酒）作坊的基础上组建“甘肃省徽县酒厂”，1977年开发出闻名遐迩的“陇南春”牌白酒，企业更名为甘肃陇南春酒厂，即金徽酒前身。徽县悠久的酿酒历史与丰厚的白酒文化积淀，使“金徽”和“陇南春”牌白酒在西北地区获得了较高的认同和赞誉。"}, {"t": "产品品质优势", "c": "公司依靠天然生态环境，采用秦岭南麓森林河谷山泉水、泥池古窖和国槐酒海柜藏等原生态酿造条件，在继承传统固态酿酒工艺基础上，通过低温入窖、低温发酵、缓火蒸馏、低温馏酒、国槐陈酿等工艺，从原料入厂到成品酒出厂全生产环节严格执行质量管理体系和HACCP体系，严格保证产品质量。秦岭是中国地理的南北分界线，也是南北文化的融合点，独特的地理位置和酿造工艺使金徽酒既具南方酒的丰满醇厚又有北方酒的芬芳净爽，形成金徽酒低温甜润的独特风格，不仅继承发扬金徽酒传统特点，而且适应多元消费群体需求。"}]}}, {"code": "000999", "name": "华润三九", "group": "四核·火箭放量强突", "source": "auto", "real_industry": "中药Ⅱ", "systems": ["SYS1"], "sys1_active": true, "sys2_active": false, "dual_resonance": false, "sys1_card": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "tier_icon": "🚀", "tier_cn": "火箭·放量强突", "priority": 2, "hist_win": 76.6, "status": "MACRO_LOCK", "tone": "warn", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "pos_cons_pct": 35, "pos_aggr_pct": 45, "rank_score": 98, "headline": "🚫 股票与资金合格 · 遇今日大盘/时间红锁暂不开仓", "sec_badge": "", "ruler": {"mode": "t0_plan", "title": "📋 明日低吸预案尺（基准收 26.41 · 现价 26.41）", "stage": "📅 今日出信号·明日生效", "cur_px": 26.41, "stop_line": 25.1, "buy_lo": 26.2, "buy_hi": 26.28, "sell_lo": 27.07, "sell_hi": 28.12, "items": [{"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": 25.1, "copy": "25.10", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 温和绿吸(-0.8%)", "price": 26.2, "copy": "26.20", "tone": "good"}, {"key": "dip_hi", "label": "🟢 标准浅绿(-0.5%)", "price": 26.28, "copy": "26.28", "tone": "good"}, {"key": "split", "label": "🎯 卖半位(+3%)", "price": 27.07, "copy": "27.07", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys1_quad", "rule_id": "sys1_s7_t1cut_t5", "rule_cn": "四核·卖7卖半+次日速砍(5天)", "stop_pct": -4.5, "t1_early_cut_pct": -2, "t1_cut_hm": "14:50", "split_half_pct": 3, "be_pct": 0.2, "tp_full_pct": 7, "sell10_arm_be_pct": 2.5, "sell10_arm_lock_pct": 6, "sell10_lock_pct": 5, "max_hold_days": 5}, "plain_diag": {"status_line": "现价 26.41（+3.89%），6项强弱灯亮 6 盏，形态归属「🚀 火箭·放量强突」——6盏灯全亮放量突破整理箱体，已避开假突破量能陷阱。当前筹码集中度 7.2、获利盘 76%。", "money_line": "🟢 明盘+484万 / 暗盘+1.16亿，合计+1.20亿（占全天成交+23.1%），资金健康。临盘：⚪ 近38分成交偏小(0万)。", "action_line": "个股与老王资金均已合格，但今日触发总闸拦截（中证1000跌破20日线 ＋ 广度未达满血绿灯(涨10.3%/3日均44.8%)），严守纪律今日管住手不开新仓，等下个暖盘周一至周四再做。"}}, "sys2_card": {"strategy_id": "sys2_v193", "room_name": "🔷 首板与起爆", "matched": false, "cond_id": "", "tier_icon": "🩺", "tier_cn": "未命中首板或底部起爆", "priority": 9, "priority_tier": 0, "score": 0, "status": "NO_MATCH", "tone": "wait", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "headline": "⚪ 当前未命中「锁筹真龙首板」或「底部蓄势起爆」", "ruler": {"mode": "f01_tail", "title": "🌋 底部起爆尾盘确认尺（现价 26.41 · 14:35~14:55买）", "stage": "🎯 尾盘14:35~14:55稳于均价线轻仓买", "cur_px": 26.41, "stop_line": 24.69, "buy_lo": 26.28, "buy_hi": 26.54, "sell_lo": 27.73, "sell_hi": 30.37, "items": [{"key": "hard_stop", "label": "🔴 绝对硬线(-6.5%)", "price": 24.69, "copy": "24.69", "tone": "bad"}, {"key": "soft_stop", "label": "🟠 软止损(-6.0%)", "price": 24.83, "copy": "24.83", "tone": "warn"}, {"key": "ma10", "label": "📐 当前10日线", "price": 25.74, "copy": "25.74", "tone": "hi"}, {"key": "arm5", "label": "🎯 盈利+5%守10日线", "price": 27.73, "copy": "27.73", "tone": "good"}]}, "exit_profile": {"strategy_id": "sys2_v193", "cond_id": "COND_F01_VCP", "rule_id": "sys2_f01_ma10_t20", "rule_cn": "底部起爆·轻仓波段(硬损-6.5%/盈超+5%破10日线走/20天)", "soft_stop_pct": -6, "hard_stop_pct": -6.5, "swing_profit_arm_pct": 5, "trail_ma": 10, "max_hold_days": 20}, "plain_diag": {"status_line": "现价 26.41，近60日获利盘 100.0%、上方2~12%套牢压顶 0.0%、近10日吸筹量比 1.39倍。", "money_line": "🟢 明盘+484万 / 暗盘+1.16亿，合计+1.20亿（占全天成交+23.1%），资金健康。多日：⚪ 当日首验；临盘：⚪ 近39分成交偏小(0万)。", "action_line": "当前不满足本系统的锁筹首板（需≥30亿、获利75~96.5%、压顶<15%、非一字首板）或底部极窄缩量起爆门槛，继续观察或切回四核波段查看。"}, "sys2_hits": [], "l2_wave": null}, "lw_3layer": {"has_lw": true, "tier": "green", "veto_reason": "", "mp_wan": 483.88, "ap_wan": 11555.26, "tot_wan": 12039.14, "tot_pct": 23.05, "day_badge": "🟢 全天主力承接（占全天成交+23.1%）", "day_text": "🟢 明盘+484万 / 暗盘+1.16亿，合计+1.20亿（占全天成交+23.1%），资金健康", "multi_state": "single", "multi_badge": "⚪ 当日首验", "multi_text": "仅当日记录，重点看全天占比与临盘动向", "short_valid": false, "short_dir": "thin", "short_badge": "⚪ 近39分成交偏小(0万)", "short_text": "近39分钟新增成交仅0万（低于200万防抖线），盘口清淡不判比率", "summary": "🟢 明盘+484万 / 暗盘+1.16亿，合计+1.20亿（占全天成交+23.1%），资金健康。多日：⚪ 当日首验；临盘：⚪ 近39分成交偏小(0万)。"}, "deep_audit": {"chip_shape": "上下双峰夹击(上方压顶)", "scr": 7.2, "winner": 75.6, "main_peak_px": 24.81, "chip70_lo": 23.79, "chip70_hi": 27.47, "dev_peak_pct": 6.4, "ov_2_12_pct": 21.3, "ov_all_pct": 22.1, "sup_0_10_pct": 62.9, "first_res_px": 27.74, "first_res_src": "头顶套牢重峰", "up_space_pct": 5, "first_sup_px": 25.77, "first_sup_src": "20日生命线", "dn_risk_pct": 5, "rr_space": 1, "udv10": 1.39, "ease_score": 78, "pull_grade": "🟢 阻力轻·容易拉升", "pull_tone": "good", "chase_ban_px": 27.32, "chip_text": "【上下双峰夹击(上方压顶)】集中度 7.2，获利盘 76%。70% 核心筹码集中在 23.79~27.47，主力主峰成本 24.81；现价 26.41 仅高于主峰+6.4%（紧贴主力成本安全垫）。", "pressure_text": "上方+2%~+12%套牢盘 21.3%（全上方套牢 22.1%），第一强压在 27.74（头顶套牢重峰，距现价 +5.0%）；脚下-10%~0%筹码厚度 62.9%，第一硬支撑 25.77（20日生命线），实测盈亏空间比 1.0:1。", "ease_text": "【🟢 阻力轻·容易拉升 · 轻重度78分】有利依据：脚下-10%~0%堆了62.9%锁仓筹码(集中度7.2)；近10日阳线吸筹量比1.39倍（涨放量跌缩量）；老王明盘+484万/暗盘+1.16亿(占成交+23.1%)真金进场锁筹 ｜ 阻力/风险：头顶+2%~+12%存在21.3%套牢阻力。", "zone_text": "🟢 适合低吸区：26.20~26.28（贴近支撑垫且盈亏比最优）；🔴 不适合追高：27.32 以上（逼近 27.74 压力带，追进上涨空间变窄易回落）；破 25.10 说明筹码底峰失守必须离场。"}, "diag_6d": {"total": 83, "grade": "极佳·低位轻压重点盯", "tone": "good", "summary": "诊83分 · 极佳·低位轻压重点盯", "dims": [{"k": "pos", "name": "低位安全垫", "sc": 15, "max": 20, "tip": "年线位63% · 距主峰+6.4%"}, {"k": "chip", "name": "筹码与盈亏比", "sc": 16, "max": 25, "tip": "压顶21.3% · 盈亏比1.0:1"}, {"k": "trend", "name": "周日双周期", "sc": 15, "max": 15, "tip": "周线多头 · 6灯亮"}, {"k": "vol", "name": "量价吸筹", "sc": 15, "max": 15, "tip": "十日量比1.39倍 · 稳均价"}, {"k": "lw", "name": "老王主力", "sc": 15, "max": 15, "tip": "明暗盘真流入"}, {"k": "fund", "name": "基本面主线", "sc": 7, "max": 10, "tip": "基本面安全"}]}, "sys2_hits": [], "sys2_t1_watch": false, "sys2_signal_date": "", "sys2_signal_close": null, "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_half_sell_px": null, "hold_date": null, "hold_time": "", "hold_trade_days": 0, "hold_strategy_id": "sys1_quad", "exit_profile": null, "board_cnt": 0, "vol_ratio5": 1.86, "added_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 16:22:25", "tech_close": 26.41, "is_t1_dip_watch": false, "signal_date": "2026-12-04", "signal_close": 26.41, "signal_stop": 25.1, "signal_lw_mp": null, "signal_lw_ap": null, "health_score": 45, "trigger_price": null, "box_floor": null, "day_open": 25.41, "day_high": 26.58, "day_low": 25.27, "hit_times": 1, "pool_type": "TU_6L", "v17_tier": "S", "matched_engines": ["TU_6L"], "engine_scores": {"TU_6L": 63}, "v98_tag": "🚀S级[6灯强突]｜2图·6灯·评83", "hit_cnt": 2, "hit_word": "6灯强突", "hit_summary": "2图放量强突 · 6灯亮", "hit_charts": "主图+资金", "hy_name": "沪深300(精准)", "peer_name": "沪深300(精准)", "hy_ok": true, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 13.6, "pb": 1.94, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "共享K线(双系统零重复拉取)", "time_phase": "AFTER_HOURS", "vol_ratio": 1, "vwap": 26.11, "live_vwap": 26.11, "vwap_hold": true, "need_calc": false, "focus_score": 63, "v156_score": 83.1, "rank_score": 98, "hub_nuke": false, "mv": 439, "price": 26.41, "change_pct": 3.89, "hsl": 1.2, "raw_amt_wan": 52223.0, "amt_wan": 52223.0, "winner": 75.6, "scr": 7.2, "bot_support": 76.2, "lights": 6, "rr": 2, "alpha_id": 4.36, "pos_250": 62.9, "cost_ratio": 1.06, "gain60": 15.1, "status_code": 31, "pos_pct": 0, "pos_pct_conservative": 35, "pos_pct_aggressive": 45, "final_pos": 0, "zones": {"dip_px": 26.28, "dip20_px": 26.2, "dip_deep_px": 26.2, "stop_line": 25.1, "buy_lo": 26.2, "buy_hi": 26.36, "split30_px": 27.07, "split25_px": 27.07, "tp70_px": 28.12, "be_px": 26.33, "lock5_px": 27.59, "sell_lo": 27.1, "sell_hi": 27.86, "bo_lo": null, "bo_hi": null, "hard_res": 26.63, "res_is_hard": true, "hard_dist_pct": 0.83, "zone_squeezed": true, "buy_timing": "V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(26.20~26.28)缩量拐头低吸", "sell_timing": "👑推荐卖10·T+5 ｜ 🎯卖7·T+5：-4.5%损(25.10)/+3%(27.07)卖半/余半保本(26.33)冲+7%(28.12)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(27.86)锁+5%(27.59)/T+5清"}, "why_pick": "[V19.0 S级主力·6灯强突] 6灯全亮真突破+避开2~3x假突破坑(量比1.9x/筹峰7.2)，6年实测卖7胜率76.6%/卖10 PF 3.53，须老王验资通过", "core_risk": "仅限G3季线+满血绿灯+周一~周四开仓！09:45后踩26.20~26.28拐头低吸(稳健35%/激进45%仓)，配卖模式推荐走卖10·T+5，死守25.10", "price_xi": 26.28, "price_xi_deep": 26.2, "price_stop": 25.1, "price_sell": 27.07, "c1_cmd": "指令:【S级·6灯强突】V19.0放量真突破", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.06", "c2_bot": "日线估算资金:V19.0四核多头共振，待老王明暗盘终审确认", "c3_top": "1大势亮 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "6亮0灭｜🚀6灯强突允许区", "c4_top": "浅绿低吸26.20~26.28｜防针损(-4.5%)25.10｜卖7半27.07/卖10锁27.86(筹码主峰)", "c4_bot": "买：V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(26.20~26.28)缩量拐头低吸 ｜ 卖：👑推荐卖10·T+5 ｜ 🎯卖7·T+5：-4.5%损(25.10)/+3%(27.07)卖半/余半保本(26.33)冲+7%(28.12)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(27.86)锁+5%(27.59)/T+5清", "has_fatal_risk": false, "bad_red_tags": [], "bad_red_reasons": [], "bad_yellow_tags": [], "blocked_reason": "", "lw_mingpan": "483.88", "lw_anpan": "11555.26", "lw_total": 12039.14, "lw_ts": "2026-12-05 16:10:45", "signal": "🚫 股票与资金合格 · 遇今日大盘/时间红锁暂不开仓", "signal_tip": "个股与老王资金均已合格，但今日触发总闸拦截（中证1000跌破20日线 ＋ 广度未达满血绿灯(涨10.3%/3日均44.8%)），严守纪律今日管住手不开新仓，等下个暖盘周一至周四再做。", "lw_keep": true, "profile": {"ind": "中药Ⅱ", "org_name": "", "province": "", "concepts": ["医药生物", "中药Ⅱ", "中药Ⅲ", "基金减仓", "医药医疗风格", "中盘股", "价值股", "中特估", "深证100R", "深成500", "HS300_", "医药电商", "特色药", "病原体防治", "创新药", "化妆品概念", "流感", "维生素"], "main_biz": "", "brief": "", "highlights": [{"t": "经营范围", "c": "药品的开发、生产、销售;中药材种植;相关技术开发、转让、服务;生产所需的机械设备和原材料的进口业务;自产产品的出口(国家限定公司经营或禁止进出口的商品及技术除外);预包装食品(不含复热)的批发;化妆品及一类医疗器械的开发、销售;自有物业租赁、机动车停放服务(最终表述以工商核准登记为准)。"}, {"t": "CHC健康消费产品", "c": "公司CHC健康消费产品主要覆盖感冒、胃肠、皮肤、肝胆、儿科、骨科、妇科等品类，并持续丰富品种。基于“999”主品牌构建横跨全生命周期、纵贯全健康管理场景的“1+N”的品牌矩阵。结合行业发展机会，以良好体验的产品和优质的服务，满足每一个家庭成员全周期、多层次的健康需求。"}, {"t": "处方药产品", "c": "公司处方药产品覆盖心血管及代谢、肿瘤、呼吸、神经/精神、消化、骨科、抗感染等治疗领域，天士力、昆药集团、华润三九三大品牌旗下拥有复方丹参滴丸、血塞通三七系列产品、养血清脑颗粒、参附注射液、华蟾素片剂及注射剂、注射用重组人尿激酶原、示踪用盐酸米托蒽醌注射液、注射用头孢比罗酯钠等药品，在医院端享有较高声誉。公司中药配方颗粒及中药饮片致力于打造“原质原味”的999中药配方颗粒和“三九本草悟”中药饮片。"}, {"t": "医药行业", "c": "2026年上半年，国内宏观经济韧性彰显、稳步复苏，医药行业处在产业结构深度调整周期。医保控费、药品集采常态化持续重塑行业竞争生态，行业短期阶段性压力仍客观存在。受多重因素影响，艾昆纬调低中国药品市场整体增速预期，预计2026—2030年复合增长率约为1.7%。米内网数据库显示，2026年一季度中国药品市场规模同比下滑1.3%。放眼长远，在政策与需求双重驱动下，医药行业正迈向高质量发展新阶段，结构调整过程中蕴藏着新的发展机遇。叠加人口老龄化程度加深的时代背景，医药行业的长期成长逻辑依旧坚实。"}, {"t": "聚力创新的高质量研发能力", "c": "自我诊疗领域以消费者需求为核心，聚焦优势品类，构建多元化产品矩阵；处方药领域以临床价值为导向，深耕重点领域研发，围绕公司战略方向，构筑研发管线梯队。打造系统化的研发体系：公司设立涵盖创新药物研究院、中医中药研究院、健康药物研究院、先进递送研究院、中药资源研究院、工艺技术研究院、AI研究院、深蓝实验室、伏羲实验室、水滴实验室的“七院三室”研发体系，捕捉战略发展机遇，挖掘创新潜力。加强科技人才梯队建设，通过“培养+引进”，加强科技人才队伍建设，建立产学研合作基地，通过联合培养、项目合作等方式，为研发战略目标落地提供了人才支撑和资源保障。构建优质的创新平台矩阵，公司先后建有国家中成药工程技术研究中心、国家企业技术中心、经典名方现代中药创制全国重点实验室等国家级、省级创新平台，加强关键共性技术攻关，整合行业资源，实现技术与成果孵化；2026年7月召开国家科学技术奖励大会，华润三九再次荣获国家科学技术进步奖二等奖，目前公司已获得10项国家科技进步二等奖。"}, {"t": "深耕品牌的多品牌矩阵", "c": "公司采用“1+N”品牌策略，凭借较强的品牌运作能力和资源整合能力构建多品牌矩阵。CHC领域，公司以家庭常见疾病治疗及健康管理为出发点，积极向健康管理、康复慢病管理方向延伸，在“999”家庭常备主品牌的基础上，持续强化“天和”骨科、“顺峰”皮肤、“澳诺”钙等受消费者认可的药品品牌；公司“777”品牌致力于构建“三七就是777”品牌认知，做大做强三七口服制剂品类；同时拥有至今646年历史、中国五大中药老字号之一的“昆中药1381”品牌，并持续推动品牌升级，书写精品国药时代新篇；在处方药领域，拥有“天士力”等以创新驱动为核心的医药品牌，通过研发创新与院内外相结合的学术推广持续强化学术品牌建设。"}]}}, {"code": "003040", "name": "楚天龙", "group": "手动自选", "source": "manual", "real_industry": "通信设备", "systems": ["MANUAL"], "sys1_active": false, "sys2_active": false, "dual_resonance": false, "sys1_card": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "tier_icon": "🩺", "tier_cn": "自选体检", "priority": 9, "hist_win": 0, "status": "REJECT", "tone": "stop", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": 32, "headline": "❌ 不合格·直接放弃（亏损/红牌）", "sec_badge": "", "ruler": {"mode": "t0_plan", "title": "📋 明日低吸预案尺（基准收 14.35 · 现价 14.35）", "stage": "📅 今日出信号·明日生效", "cur_px": 14.35, "stop_line": 13.64, "buy_lo": 14.24, "buy_hi": 14.28, "sell_lo": 14.71, "sell_hi": 15.28, "items": [{"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": 13.64, "copy": "13.64", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 温和绿吸(-0.8%)", "price": 14.24, "copy": "14.24", "tone": "good"}, {"key": "dip_hi", "label": "🟢 标准浅绿(-0.5%)", "price": 14.28, "copy": "14.28", "tone": "good"}, {"key": "split", "label": "🎯 卖半位(+3%)", "price": 14.71, "copy": "14.71", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys1_quad", "rule_id": "sys1_s7_t1cut_t5", "rule_cn": "四核·卖7卖半+次日速砍(5天)", "stop_pct": -4.5, "t1_early_cut_pct": -2, "t1_cut_hm": "14:50", "split_half_pct": 3, "be_pct": 0.2, "tp_full_pct": 7, "sell10_arm_be_pct": 2.5, "sell10_arm_lock_pct": 6, "sell10_lock_pct": 5, "max_hold_days": 5}, "plain_diag": {"status_line": "现价 14.35（+5.05%），6项强弱灯亮 4 盏，形态归属「🩺 自选体检」——当前未触发四核波段开仓信号，仅作持仓或自选体检。当前筹码集中度 8.6、获利盘 70%。", "money_line": "🟢 明盘-7792万 / 暗盘+1.98亿，合计+1.20亿（占全天成交+6.5%），资金健康。临盘：⚪ 近38分成交偏小(0万)。", "action_line": "直接放弃，绝不买进！否决原因：当前形态为「自选体检」，未命中四核主战形态；业绩亏损股，系统硬铁律一票否决；盘面触发排雷红牌【风险】；验资后综合得分仅 32 分（低于 60 分及格线）。"}}, "sys2_card": {"strategy_id": "sys2_v193", "room_name": "🔷 首板与起爆", "matched": false, "cond_id": "", "tier_icon": "🩺", "tier_cn": "未命中首板或底部起爆", "priority": 9, "priority_tier": 0, "score": 0, "status": "NO_MATCH", "tone": "wait", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "headline": "⚪ 当前未命中「锁筹真龙首板」或「底部蓄势起爆」", "ruler": {"mode": "f01_tail", "title": "🌋 底部起爆尾盘确认尺（现价 14.35 · 14:35~14:55买）", "stage": "🎯 尾盘14:35~14:55稳于均价线轻仓买", "cur_px": 14.35, "stop_line": 13.42, "buy_lo": 14.28, "buy_hi": 14.42, "sell_lo": 15.07, "sell_hi": 16.5, "items": [{"key": "hard_stop", "label": "🔴 绝对硬线(-6.5%)", "price": 13.42, "copy": "13.42", "tone": "bad"}, {"key": "soft_stop", "label": "🟠 软止损(-6.0%)", "price": 13.49, "copy": "13.49", "tone": "warn"}, {"key": "ma10", "label": "📐 当前10日线", "price": 11.99, "copy": "11.99", "tone": "hi"}, {"key": "arm5", "label": "🎯 盈利+5%守10日线", "price": 15.07, "copy": "15.07", "tone": "good"}]}, "exit_profile": {"strategy_id": "sys2_v193", "cond_id": "COND_F01_VCP", "rule_id": "sys2_f01_ma10_t20", "rule_cn": "底部起爆·轻仓波段(硬损-6.5%/盈超+5%破10日线走/20天)", "soft_stop_pct": -6, "hard_stop_pct": -6.5, "swing_profit_arm_pct": 5, "trail_ma": 10, "max_hold_days": 20}, "plain_diag": {"status_line": "现价 14.35，近60日获利盘 42.1%、上方2~12%套牢压顶 12.2%、近10日吸筹量比 1.44倍。", "money_line": "🟢 明盘-7792万 / 暗盘+1.98亿，合计+1.20亿（占全天成交+6.5%），资金健康。多日：⚪ 当日首验；临盘：⚪ 近38分成交偏小(0万)。", "action_line": "当前不满足本系统的锁筹首板（需≥30亿、获利75~96.5%、压顶<15%、非一字首板）或底部极窄缩量起爆门槛，继续观察或切回四核波段查看。"}, "sys2_hits": [], "l2_wave": null}, "lw_3layer": {"has_lw": true, "tier": "green", "veto_reason": "", "mp_wan": -7791.93, "ap_wan": 19797.02, "tot_wan": 12005.09, "tot_pct": 6.49, "day_badge": "🟢 全天主力承接（占全天成交+6.5%）", "day_text": "🟢 明盘-7792万 / 暗盘+1.98亿，合计+1.20亿（占全天成交+6.5%），资金健康", "multi_state": "single", "multi_badge": "⚪ 当日首验", "multi_text": "仅当日记录，重点看全天占比与临盘动向", "short_valid": false, "short_dir": "thin", "short_badge": "⚪ 近38分成交偏小(0万)", "short_text": "近38分钟新增成交仅0万（低于200万防抖线），盘口清淡不判比率", "summary": "🟢 明盘-7792万 / 暗盘+1.98亿，合计+1.20亿（占全天成交+6.5%），资金健康。多日：⚪ 当日首验；临盘：⚪ 近38分成交偏小(0万)。"}, "deep_audit": {"chip_shape": "低位单峰高度密集", "scr": 8.6, "winner": 70.4, "main_peak_px": 14.45, "chip70_lo": 12.31, "chip70_hi": 14.63, "dev_peak_pct": -0.7, "ov_2_12_pct": 8.3, "ov_all_pct": 15.3, "sup_0_10_pct": 34.7, "first_res_px": 14.71, "first_res_src": "头顶套牢重峰", "up_space_pct": 2.5, "first_sup_px": 13.64, "first_sup_src": "风控硬止损线", "dn_risk_pct": 4.9, "rr_space": 0.51, "udv10": 1.44, "ease_score": 70, "pull_grade": "🟡 阻力适中·看承接", "pull_tone": "warn", "chase_ban_px": 14.78, "chip_text": "【低位单峰高度密集】集中度 8.6，获利盘 70%。70% 核心筹码集中在 12.31~14.63，主力主峰成本 14.45；现价 14.35 低于主峰-0.7%（处于成本下方，上攻需先过主峰）。", "pressure_text": "上方+2%~+12%套牢盘 8.3%（全上方套牢 15.3%），第一强压在 14.71（头顶套牢重峰，距现价 +2.5%）；脚下-10%~0%筹码厚度 34.7%，第一硬支撑 13.64（风控硬止损线），实测盈亏空间比 0.51:1。", "ease_text": "【🟡 阻力适中·看承接 · 轻重度70分】有利依据：头顶+2%~+12%套牢8.3%（抛压较轻）；近10日阳线吸筹量比1.44倍（涨放量跌缩量）；老王明盘-7792万/暗盘+1.98亿(占成交+6.5%)真金进场锁筹 ｜ 阻力/风险：距第一压力位(14.71)仅+2.5%，盈亏比仅0.51:1（空间太窄）。", "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；只有等彻底消化 14.71 压力且老王暗盘翻正后再看，破 13.64 严禁抄底。"}, "diag_6d": {"total": 35, "grade": "较弱/否决·暂不介入", "tone": "bad", "summary": "诊35分 · 较弱/否决·暂不介入", "dims": [{"k": "pos", "name": "低位安全垫", "sc": 16, "max": 20, "tip": "年线位34% · 距主峰-0.7%"}, {"k": "chip", "name": "筹码与盈亏比", "sc": 6, "max": 25, "tip": "压顶8.3% · 盈亏比0.5:1"}, {"k": "trend", "name": "周日双周期", "sc": 9, "max": 15, "tip": "周线走平 · 4灯亮"}, {"k": "vol", "name": "量价吸筹", "sc": 12, "max": 15, "tip": "十日量比1.44倍 · 压均价"}, {"k": "lw", "name": "老王主力", "sc": 15, "max": 15, "tip": "明暗盘真流入"}, {"k": "fund", "name": "基本面主线", "sc": 0, "max": 10, "tip": "排雷/亏损硬伤"}]}, "sys2_hits": [], "sys2_t1_watch": false, "sys2_signal_date": "", "sys2_signal_close": null, "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_half_sell_px": null, "hold_date": null, "hold_time": "", "hold_trade_days": 0, "hold_strategy_id": "sys1_quad", "exit_profile": null, "board_cnt": 0, "vol_ratio5": 1.89, "added_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 16:22:25", "tech_close": 14.35, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "signal_lw_mp": null, "signal_lw_ap": null, "health_score": 20, "trigger_price": null, "box_floor": null, "day_open": 14.27, "day_high": 15.03, "day_low": 14.03, "hit_times": 1, "pool_type": "DIAG", "v17_tier": "NONE", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜4灯·亏损慎碰", "hit_cnt": 0, "hit_word": "", "hit_summary": "无四核信号 · 4灯亮", "hit_charts": "未达门槛", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "is_zt": false, "is_quasi_dragon": false, "is_loss": true, "is_low_val": false, "pe_ttm": -165.8, "pb": 4.88, "safety_grade": "亏损慎碰", "lifecycle_stage": "", "data_src": "共享K线(双系统零重复拉取)", "time_phase": "AFTER_HOURS", "vol_ratio": 1, "vwap": 14.53, "live_vwap": 14.53, "vwap_hold": false, "need_calc": false, "focus_score": 20, "v156_score": 0, "rank_score": 32, "hub_nuke": false, "mv": 66, "price": 14.35, "change_pct": 5.05, "hsl": 27.9, "raw_amt_wan": 185011.0, "amt_wan": 185011.0, "winner": 70.4, "scr": 8.6, "bot_support": 72.2, "lights": 4, "rr": 0.18, "alpha_id": 10.39, "pos_250": 33.8, "cost_ratio": 1, "gain60": 47.2, "status_code": 3, "pos_pct": 0, "pos_pct_conservative": 0, "pos_pct_aggressive": 0, "final_pos": 0, "zones": {"dip_px": 14.28, "dip20_px": 14.24, "dip_deep_px": 14.24, "stop_line": 13.64, "buy_lo": 14.24, "buy_hi": 14.32, "split30_px": 14.71, "split25_px": 14.71, "tp70_px": 15.28, "be_px": 14.31, "lock5_px": 14.99, "sell_lo": 14.72, "sell_hi": 15.14, "bo_lo": null, "bo_hi": null, "hard_res": 14.63, "res_is_hard": true, "hard_dist_pct": 1.92, "zone_squeezed": true, "buy_timing": "V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(14.24~14.28)缩量拐头低吸", "sell_timing": "🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(13.64)/+3%(14.71)卖半/余半保本(14.31)冲+7%(15.28)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(15.14)锁+5%(14.99)/T+5清"}, "why_pick": "手动自选/持仓体检：250日分位34%、下行Beta=1.23、底峰72%，按V19.0对称T+5规则盯防", "core_risk": "当前未触发V19.0四核开仓信号，空仓管住手；持仓死守-4.5%红线(13.64)与逃顶红牌(雷/落/破)", "price_xi": 14.28, "price_xi_deep": 14.24, "price_stop": 13.64, "price_sell": 14.71, "c1_cmd": "指令:【避险/排雷】触发七大风控红线", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.00", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能热 4承接灭 5动能亮 6拐点亮", "c3_bot": "4亮2灭｜👑3~4灯黄金启区", "c4_top": "浅绿低吸14.24~14.28｜防针损(-4.5%)13.64｜卖7半14.71/卖10锁15.14(筹码主峰)", "c4_bot": "买：V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(14.24~14.28)缩量拐头低吸 ｜ 卖：🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(13.64)/+3%(14.71)卖半/余半保本(14.31)冲+7%(15.28)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(15.14)锁+5%(14.99)/T+5清", "has_fatal_risk": true, "bad_red_tags": [], "bad_red_reasons": [], "bad_yellow_tags": [], "blocked_reason": "V19铁律：亏损股源头拦截", "lw_mingpan": "-7791.93", "lw_anpan": "19797.02", "lw_total": 12005.09, "lw_ts": "2026-12-05 16:10:45", "signal": "❌ 不合格·直接放弃（亏损/红牌）", "signal_tip": "直接放弃，绝不买进！否决原因：当前形态为「自选体检」，未命中四核主战形态；业绩亏损股，系统硬铁律一票否决；盘面触发排雷红牌【风险】；验资后综合得分仅 32 分（低于 60 分及格线）。", "lw_keep": false, "profile": {"ind": "通信设备", "org_name": "", "province": "", "concepts": ["通信", "通信设备", "通信终端及配件", "股东户数增加", "减持计划", "题材股", "反转股", "最近多板", "东方财富热股", "QFII重仓", "AI应用", "电子身份证", "跨境支付", "智慧政务", "数字货币", "ETC", "华为概念", "量子科技"], "main_biz": "", "brief": "", "highlights": [{"t": "经营范围", "c": "一般项目:集成电路芯片及产品制造;集成电路芯片及产品销售;集成电路销售;集成电路制造;集成电路设计;信息安全设备制造;信息安全设备销售;商用密码产品销售;单用途商业预付卡代理销售;其他电子器件制造;电子元器件批发;电子元器件零售;社会经济咨询服务;信息咨询服务(不含许可类信息咨询服务);数据处理服务;信息系统运行维护服务;信息技术咨询服务;软件开发;技术服务、技术开发、技术咨询、技术交流、技术转让、技术推广;计算机软硬件及辅助设备批发;机械设备销售;机械设备研发;第一类医疗器械销售;第二类医疗器械销售;机械设备租赁;计算机及通讯设备租赁;通讯设备销售;采购代理服务;承接档案服务外包;货物进出口;技术进出口;进出口代理;市场营销策划;项目策划与公关服务;咨询策划服务;企业形象策划;专业设计服务;服务消费机器人销售;智能机器人销售;人工智能理论与算法软件开发;人工智能应用软件开发;人工智能通用应用系统;人工智能硬件销售;人工智能基础资源与技术平台;人工智能公共服务平台技术咨询服务;信息系统集成服务;电子产品销售;机械零件、零部件销售;玩具、动漫及游艺用品销售;工艺美术品及收藏品零售(象牙及其制品除外)。(除依法须经批准的项目外,凭营业执照依法自主开展经营活动)许可项目:出版物印刷;包装装潢印刷品印刷;文件、资料等其他印刷品印刷;食品销售;在线数据处理与交易处理业务(经营类电子商务)。(依法须经批准的项目,经相关部门批准后方可开展经营活动,具体经营项目以相关部门批准文件或许可证件为准)"}, {"t": "嵌入式安全产品", "c": "2026年上半年，国内嵌入式安全行业处在存量传统智能卡业务承压、新兴嵌入式安全产品高速扩张的结构性分化阶段。传统金融、社保、通信智能卡进入存量替换周期，价格竞争加剧；而数字人民币硬钱包、eSIM、物联网安全模组等嵌入式安全产品成为行业增长引擎，自主可控、硬件根信任、抗量子安全等技术路线加速迭代。"}, {"t": "智能硬件", "c": "伴随国内数字政府建设持续深化与政务服务改革落地，2026年上半年政务服务类智能硬件行业呈现存量升级、国产化深化、智能化稳步渗透的发展格局，功能集成、安全可控、效能优先成为赢得客户青睐的重要因素。与此同时，国产芯片、操作系统、国密安全模块成为终端标配，行业自主可控水平持续提升。2026年上半年，存量设备迭代更新需求提升，新增设备重点下沉社区、银行、园区等基层场景，持续完善15分钟政务服务圈，产品结构持续优化，多功能一体化综合终端成为市场主流，轻量化便民终端、行业智能审批终端需求稳步提升；行业智能化转型有序推进，轻量化政务垂类模型实现端侧规模化落地，通过智能填表、材料校验、智能导办、本地核验等场景赋能政务服务，依托端云协同模式兼顾服务效率与数据安全，目前AI仍以辅助服务功能为主，智能化应用深度有待进一步挖掘。行业持续受益于数字政府建设与信创政策红利，随着行业标准全面落地、软硬件生态持续完善、AI政务场景深度深耕，行业有望继续保持稳健高质量发展态势。"}, {"t": "软件及服务", "c": "2026年上半年，软件与服务行业持续沿着数字政府建设总体方向推进，行业步入数智化升级、重运营服务、强安全信创的高质量发展新阶段。在“十五五”数字政府规划、“高效办成一件事”、社会保障卡居民服务一卡通、AI+政务服务等系列政策指引下，政务软件及服务市场需求保持稳健释放，采购重心逐步从硬件建设向软件平台、业务应用、数据治理、系统运维、智能化改造倾斜。同时行业竞争加剧、财政预算约束、项目交付周期拉长、信创合规门槛提升等因素，也对行业内企业的技术能力、项目实施与综合服务能力提出更高要求。"}, {"t": "数字人民币", "c": "2026年是我国数字人民币由规模化试点转向体系化落地的关键一年。在人民银行“稳步发展数字人民币”总体工作指引下，数字人民币完成2.0版本制度与底层体系升级，实现从M0流通现金向M1数字存款货币的重要转型，计息功能落地，运营机构队伍大幅扩容至30家，交易规模持续走高，国内民生政务、对公产业、绿色金融、跨境支付等领域多点突破，智能合约技术快速落地，双层运营体系进一步成熟。"}, {"t": "嵌入式安全产品行业", "c": "智能卡、eSIM、eSE等多形态嵌入式安全产品，凭借出色的安全保障能力、丰富的场景适配性及对数字化发展趋势的高度契合，已成为数字安全与数字化服务的重要底座，在赋能数字经济发展、提升社会治理效能、改善民生服务体验等方面提供了坚实支撑。\n通信领域，2025年，我国通信业实现平稳增长，5G、千兆等新型信息基础设施建设加快部署，高质量发展纵深推进。根据工业和信息化部《2025通信业统计公报》及相关解读，2025年我国通信业呈现如下特点：（1）用户规模与质态同步跃升，移动电话用户规模稳步扩大，截至2025年底，全国电话用户总数达到19.87亿户，全年净增3091万户。移动电话用户快速向5G迁移，5G移动电话用户数达12.04亿户，本年净增达1.9亿户，在移动电话用户中占比65.9%，达全球平均水平2.1倍，占比较上年末提高9.2个百分点。（2）移动物联网终端占移动终端连接数比重超六成。截至2025年底，中国电信、中国移动和中国联通三家基础电信企业发展移动物联网终端用户28.88亿户，全年净增2.32亿户，超过移动电话用户数10.61亿户，占移动网终端连接数的比重达61.3%，“物超人”结构性特征持续巩固。（3）科技创新不断取得新成效。人工智能与通信技术融合创新进程不断加快，量子通信技术从前沿研究走向应用落地。此外，随着5G、物联网和人工智能等新兴技术的兴起，eSIM凭借无卡化设计、便利的远程配置管理以及支持多场景应用等优势，逐渐发展成为万物智联时代的一项重要技术，2025下半年，三大运营商相继获得工信部关于开展eSIM手机运营服务商用试验的批复。"}]}}, {"code": "603848", "name": "好太太", "group": "手动自选", "source": "manual", "real_industry": "沪深主板", "systems": ["MANUAL"], "sys1_active": false, "sys2_active": false, "dual_resonance": false, "sys1_card": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "tier_icon": "🩺", "tier_cn": "自选体检", "priority": 9, "hist_win": 0.0, "status": "REJECT", "tone": "stop", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": 5, "headline": "❌ 不合格·直接放弃（主力暗盘出逃）", "sec_badge": "", "ruler": {"mode": "t0_plan", "title": "📋 明日低吸预案尺（基准收 11.40 · 现价 11.40）", "stage": "📅 今日出信号·明日生效", "cur_px": 11.4, "stop_line": 10.83, "buy_lo": 11.31, "buy_hi": 11.34, "sell_lo": 11.68, "sell_hi": 12.13, "items": [{"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": 10.83, "copy": "10.83", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 温和绿吸(-0.8%)", "price": 11.31, "copy": "11.31", "tone": "good"}, {"key": "dip_hi", "label": "🟢 标准浅绿(-0.5%)", "price": 11.34, "copy": "11.34", "tone": "good"}, {"key": "split", "label": "🎯 卖半位(+3%)", "price": 11.68, "copy": "11.68", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys1_quad", "rule_id": "sys1_s7_t1cut_t5", "rule_cn": "四核·卖7卖半+次日速砍(5天)", "stop_pct": -4.5, "t1_early_cut_pct": -2.0, "t1_cut_hm": "14:50", "split_half_pct": 3.0, "be_pct": 0.2, "tp_full_pct": 7.0, "sell10_arm_be_pct": 2.5, "sell10_arm_lock_pct": 6.0, "sell10_lock_pct": 5.0, "max_hold_days": 5}, "plain_diag": {"status_line": "现价 11.40（-5.24%），6项强弱灯亮 0 盏，形态归属「🩺 自选体检」——当前未触发四核波段开仓信号，仅作持仓或自选体检。当前筹码集中度 20.0、获利盘 1%。", "money_line": "🔴 启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场。多日：⚪ 当日首验；临盘：⚪ 待间隔5分钟复验。", "action_line": "直接放弃，绝不买进！否决原因：当前形态为「自选体检」，未命中四核主战形态；启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场；验资后综合得分仅 0 分（低于 60 分及格线）。"}}, "sys2_card": {"strategy_id": "sys2_v193", "room_name": "🔷 首板与起爆", "matched": false, "cond_id": "", "tier_icon": "🩺", "tier_cn": "未命中首板或底部起爆", "priority": 9, "priority_tier": 0, "score": 0.0, "status": "NO_MATCH", "tone": "wait", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "headline": "⚪ 当前未命中「锁筹真龙首板」或「底部蓄势起爆」", "ruler": {"mode": "f01_tail", "title": "🌋 底部起爆尾盘确认尺（现价 11.40 · 14:35~14:55买）", "stage": "🎯 尾盘14:35~14:55稳于均价线轻仓买", "cur_px": 11.4, "stop_line": 10.66, "buy_lo": 11.34, "buy_hi": 11.46, "sell_lo": 11.97, "sell_hi": 13.11, "items": [{"key": "hard_stop", "label": "🔴 绝对硬线(-6.5%)", "price": 10.66, "copy": "10.66", "tone": "bad"}, {"key": "soft_stop", "label": "🟠 软止损(-6.0%)", "price": 10.72, "copy": "10.72", "tone": "warn"}, {"key": "ma10", "label": "📐 当前10日线", "price": 11.9, "copy": "11.90", "tone": "hi"}, {"key": "arm5", "label": "🎯 盈利+5%守10日线", "price": 11.97, "copy": "11.97", "tone": "good"}]}, "exit_profile": {"strategy_id": "sys2_v193", "cond_id": "COND_F01_VCP", "rule_id": "sys2_f01_ma10_t20", "rule_cn": "底部起爆·轻仓波段(硬损-6.5%/盈超+5%破10日线走/20天)", "soft_stop_pct": -6.0, "hard_stop_pct": -6.5, "swing_profit_arm_pct": 5.0, "trail_ma": 10, "max_hold_days": 20}, "plain_diag": {"status_line": "现价 11.40，近60日获利盘 3.7%、上方2~12%套牢压顶 48.2%、近10日吸筹量比 1.71倍。", "money_line": "🔴 启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场。多日：⚪ 当日首验；临盘：⚪ 待间隔5分钟复验。", "action_line": "当前不满足本系统的锁筹首板（需≥30亿、获利75~96.5%、压顶<15%、非一字首板）或底部极窄缩量起爆门槛，继续观察或切回四核波段查看。"}, "sys2_hits": [], "l2_wave": null}, "lw_3layer": {"has_lw": true, "tier": "red", "veto_reason": "启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场", "mp_wan": -395.19, "ap_wan": -761.11, "tot_wan": -1156.3, "tot_pct": -26.16, "day_badge": "🔴 全天主力出逃（占全天成交-26.2%）", "day_text": "🔴 启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场", "multi_state": "single", "multi_badge": "⚪ 当日首验", "multi_text": "仅当日记录，重点看全天占比与临盘动向", "short_valid": false, "short_dir": "na", "short_badge": "⚪ 待间隔5分钟复验", "short_text": "仅1次快照，准备买进或卖出前隔5~10分钟再点一次「验老王」即可看清即时强弱", "summary": "🔴 启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场。多日：⚪ 当日首验；临盘：⚪ 待间隔5分钟复验。"}, "deep_audit": {"chip_shape": "筹码中等分散", "scr": 20.0, "winner": 1.2, "main_peak_px": 13.53, "chip70_lo": 12.24, "chip70_hi": 18.36, "dev_peak_pct": -15.7, "ov_2_12_pct": 21.4, "ov_all_pct": 97.7, "sup_0_10_pct": 1.7, "first_res_px": 12.66, "first_res_src": "前期放量阴线高点", "up_space_pct": 11.1, "first_sup_px": 10.83, "first_sup_src": "风控硬止损线", "dn_risk_pct": 5.0, "rr_space": 2.22, "udv10": 1.71, "ease_score": 19, "pull_grade": "🔴 压顶/出逃·拉升困难", "pull_tone": "bad", "chase_ban_px": 12.47, "chip_text": "【筹码中等分散】集中度 20.0，获利盘 1%。70% 核心筹码集中在 12.24~18.36，主力主峰成本 13.53；现价 11.40 低于主峰-15.7%（处于成本下方，上攻需先过主峰）。", "pressure_text": "上方+2%~+12%套牢盘 21.4%（全上方套牢 97.7%），第一强压在 12.66（前期放量阴线高点，距现价 +11.1%）；脚下-10%~0%筹码厚度 1.7%，第一硬支撑 10.83（风控硬止损线），实测盈亏空间比 2.22:1。", "ease_text": "【🔴 压顶/出逃·拉升困难 · 轻重度19分】有利依据：近10日阳线吸筹量比1.71倍（涨放量跌缩量）；距第一压力位(12.66)还有+11.1%空间(盈亏比2.22:1) ｜ 阻力/风险：头顶+2%~+12%存在21.4%套牢阻力；脚下筹码支撑偏薄(仅1.7%)，跌下来承接弱；老王明盘-395万/暗盘-761万(占成交-26.2%)主力撤退或明拉暗砸，严防诱多。", "zone_text": "当前不适合买！老王资金亮红灯出逃，强买上涨概率偏低；只有等彻底消化 12.66 压力且老王暗盘翻正后再看，破 10.83 严禁抄底。"}, "diag_6d": {"total": 39, "grade": "较弱/否决·暂不介入", "tone": "bad", "summary": "诊39分 · 较弱/否决·暂不介入", "dims": [{"k": "pos", "name": "低位安全垫", "sc": 15, "max": 20, "tip": "年线位5% · 距主峰-15.7%"}, {"k": "chip", "name": "筹码与盈亏比", "sc": 13, "max": 25, "tip": "压顶21.4% · 盈亏比2.2:1"}, {"k": "trend", "name": "周日双周期", "sc": 1, "max": 15, "tip": "周线空头 · 0灯亮"}, {"k": "vol", "name": "量价吸筹", "sc": 10, "max": 15, "tip": "十日量比1.71倍 · 压均价"}, {"k": "lw", "name": "老王主力", "sc": 0, "max": 15, "tip": "暗盘出逃红牌"}, {"k": "fund", "name": "基本面主线", "sc": 7, "max": 10, "tip": "基本面安全"}]}, "sys2_hits": [], "sys2_t1_watch": false, "sys2_signal_date": "", "sys2_signal_close": null, "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_half_sell_px": null, "hold_date": null, "hold_time": "", "hold_trade_days": 0, "hold_strategy_id": "sys1_quad", "exit_profile": null, "board_cnt": 0, "vol_ratio5": 0.64, "added_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 16:37:46", "tech_close": 11.4, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "signal_lw_mp": null, "signal_lw_ap": null, "health_score": 5, "trigger_price": null, "box_floor": null, "day_open": 12.03, "day_high": 12.1, "day_low": 11.38, "hit_times": 1, "pool_type": "DIAG", "v17_tier": "NONE", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜0灯·中安全垫", "hit_cnt": 0, "hit_word": "", "hit_summary": "无四核信号 · 0灯亮", "hit_charts": "未达门槛", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 21.1, "pb": 1.74, "safety_grade": "中安全垫", "lifecycle_stage": "", "data_src": "共享K线(双系统零重复拉取)", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 11.7, "live_vwap": 11.7, "vwap_hold": false, "need_calc": false, "focus_score": 5, "v156_score": 0.0, "rank_score": 5, "hub_nuke": false, "mv": 46.0, "price": 11.4, "change_pct": -5.24, "hsl": 0.9, "raw_amt_wan": 4420.0, "amt_wan": 4420.0, "winner": 1.2, "scr": 20.0, "bot_support": 2.3, "lights": 0, "rr": 2.19, "alpha_id": -3.87, "pos_250": 5.0, "cost_ratio": 0.91, "gain60": 4.8, "status_code": 31, "pos_pct": 0, "pos_pct_conservative": 0, "pos_pct_aggressive": 0, "final_pos": 0, "zones": {"dip_px": 11.34, "dip20_px": 11.31, "dip_deep_px": 11.31, "stop_line": 10.83, "buy_lo": 11.31, "buy_hi": 11.37, "split30_px": 11.68, "split25_px": 11.68, "tp70_px": 12.13, "be_px": 11.36, "lock5_px": 11.91, "sell_lo": 11.69, "sell_hi": 12.02, "bo_lo": null, "bo_hi": null, "hard_res": 13.12, "res_is_hard": false, "hard_dist_pct": 15.05, "zone_squeezed": false, "buy_timing": "V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(11.31~11.34)缩量拐头低吸", "sell_timing": "🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(10.83)/+3%(11.68)卖半/余半保本(11.36)冲+7%(12.13)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(12.02)锁+5%(11.91)/T+5清"}, "why_pick": "手动自选/持仓体检：250日分位5%、下行Beta=0.25、底峰2%，按V19.0对称T+5规则盯防", "core_risk": "当前未触发V19.0四核开仓信号，空仓管住手；持仓死守-4.5%红线(10.83)与逃顶红牌(雷/落/破)", "price_xi": 11.34, "price_xi_deep": 11.31, "price_stop": 10.83, "price_sell": 11.68, "c1_cmd": "指令:【弱势观望】生命线下方管住手", "c2_top": "黄柱流入减速｜筹码较集中｜成本比0.91", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势灭 2多空灭 3量能冷 4承接灭 5动能灭 6拐点灭", "c3_bot": "0亮6灭｜🚫0~2灯极弱禁买区", "c4_top": "浅绿低吸11.31~11.34｜防针损(-4.5%)10.83｜卖7半11.68/卖10锁12.02(60日成本)", "c4_bot": "买：V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(11.31~11.34)缩量拐头低吸 ｜ 卖：🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(10.83)/+3%(11.68)卖半/余半保本(11.36)冲+7%(12.13)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(12.02)锁+5%(11.91)/T+5清", "has_fatal_risk": false, "bad_red_tags": [], "bad_red_reasons": [], "bad_yellow_tags": [], "blocked_reason": "流动性低于动态市值门槛", "lw_mingpan": "-395.19", "lw_anpan": "-761.11", "lw_total": -1156.3, "lw_ts": "2026-12-05 16:25:46", "signal": "❌ 不合格·直接放弃（主力暗盘出逃）", "signal_tip": "直接放弃，绝不买进！否决原因：当前形态为「自选体检」，未命中四核主战形态；启动日老王净流出-1156万（占成交-26.2%），主力并未真金进场；验资后综合得分仅 0 分（低于 60 分及格线）。", "lw_keep": false}, {"code": "000716", "name": "黑芝麻", "group": "手动自选", "source": "manual", "real_industry": "沪深主板", "systems": ["MANUAL"], "sys1_active": false, "sys2_active": false, "dual_resonance": false, "sys1_card": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "tier_icon": "🩺", "tier_cn": "自选体检", "priority": 9, "hist_win": 0.0, "status": "REJECT", "tone": "stop", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": 2, "headline": "❌ 不合格·直接放弃（主力暗盘出逃）", "sec_badge": "", "ruler": {"mode": "t0_plan", "title": "📋 明日低吸预案尺（基准收 6.09 · 现价 6.09）", "stage": "📅 今日出信号·明日生效", "cur_px": 6.09, "stop_line": 5.79, "buy_lo": 6.04, "buy_hi": 6.06, "sell_lo": 6.24, "sell_hi": 6.48, "items": [{"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": 5.79, "copy": "5.79", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 温和绿吸(-0.8%)", "price": 6.04, "copy": "6.04", "tone": "good"}, {"key": "dip_hi", "label": "🟢 标准浅绿(-0.5%)", "price": 6.06, "copy": "6.06", "tone": "good"}, {"key": "split", "label": "🎯 卖半位(+3%)", "price": 6.24, "copy": "6.24", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys1_quad", "rule_id": "sys1_s7_t1cut_t5", "rule_cn": "四核·卖7卖半+次日速砍(5天)", "stop_pct": -4.5, "t1_early_cut_pct": -2.0, "t1_cut_hm": "14:50", "split_half_pct": 3.0, "be_pct": 0.2, "tp_full_pct": 7.0, "sell10_arm_be_pct": 2.5, "sell10_arm_lock_pct": 6.0, "sell10_lock_pct": 5.0, "max_hold_days": 5}, "plain_diag": {"status_line": "现价 6.09（-10.04%），6项强弱灯亮 4 盏，形态归属「🩺 自选体检」——当前未触发四核波段开仓信号，仅作持仓或自选体检。当前筹码集中度 13.7、获利盘 36%。", "money_line": "🔴 老王明盘拉升+5040万、暗盘偷跑-4347万，典型明拉暗砸诱多出货。多日：⚪ 当日首验；临盘：⚪ 近146分成交偏小(0万)。", "action_line": "直接放弃，绝不买进！否决原因：当前形态为「自选体检」，未命中四核主战形态；盘面触发排雷红牌【雷/破】；老王明盘拉升+5040万、暗盘偷跑-4347万，典型明拉暗砸诱多出货；验资后综合得分仅 2 分（低于 60 分及格线）。"}}, "sys2_card": {"strategy_id": "sys2_v193", "room_name": "🔷 首板与起爆", "matched": false, "cond_id": "", "tier_icon": "🩺", "tier_cn": "未命中首板或底部起爆", "priority": 9, "priority_tier": 0, "score": 0.0, "status": "NO_MATCH", "tone": "wait", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "headline": "⚪ 当前未命中「锁筹真龙首板」或「底部蓄势起爆」", "ruler": {"mode": "f01_tail", "title": "🌋 底部起爆尾盘确认尺（现价 6.09 · 14:35~14:55买）", "stage": "🎯 尾盘14:35~14:55稳于均价线轻仓买", "cur_px": 6.09, "stop_line": 5.69, "buy_lo": 6.06, "buy_hi": 6.12, "sell_lo": 6.39, "sell_hi": 7.0, "items": [{"key": "hard_stop", "label": "🔴 绝对硬线(-6.5%)", "price": 5.69, "copy": "5.69", "tone": "bad"}, {"key": "soft_stop", "label": "🟠 软止损(-6.0%)", "price": 5.72, "copy": "5.72", "tone": "warn"}, {"key": "ma10", "label": "📐 当前10日线", "price": 5.49, "copy": "5.49", "tone": "hi"}, {"key": "arm5", "label": "🎯 盈利+5%守10日线", "price": 6.39, "copy": "6.39", "tone": "good"}]}, "exit_profile": {"strategy_id": "sys2_v193", "cond_id": "COND_F01_VCP", "rule_id": "sys2_f01_ma10_t20", "rule_cn": "底部起爆·轻仓波段(硬损-6.5%/盈超+5%破10日线走/20天)", "soft_stop_pct": -6.0, "hard_stop_pct": -6.5, "swing_profit_arm_pct": 5.0, "trail_ma": 10, "max_hold_days": 20}, "plain_diag": {"status_line": "现价 6.09，近60日获利盘 75.3%、上方2~12%套牢压顶 15.6%、近10日吸筹量比 1.21倍。", "money_line": "🔴 老王明盘拉升+5040万、暗盘偷跑-4347万，典型明拉暗砸诱多出货。多日：⚪ 当日首验；临盘：⚪ 近146分成交偏小(0万)。", "action_line": "当前不满足本系统的锁筹首板（需≥30亿、获利75~96.5%、压顶<15%、非一字首板）或底部极窄缩量起爆门槛，继续观察或切回四核波段查看。"}, "sys2_hits": [], "l2_wave": null}, "lw_3layer": {"has_lw": true, "tier": "red", "veto_reason": "老王明盘拉升+5040万、暗盘偷跑-4347万，典型明拉暗砸诱多出货", "mp_wan": 5039.72, "ap_wan": -4347.06, "tot_wan": 692.66, "tot_pct": 0.52, "day_badge": "🔴 全天主力出逃（占全天成交+0.5%）", "day_text": "🔴 老王明盘拉升+5040万、暗盘偷跑-4347万，典型明拉暗砸诱多出货", "multi_state": "single", "multi_badge": "⚪ 当日首验", "multi_text": "仅当日记录，重点看全天占比与临盘动向", "short_valid": false, "short_dir": "thin", "short_badge": "⚪ 近146分成交偏小(0万)", "short_text": "近146分钟新增成交仅0万（低于200万防抖线），盘口清淡不判比率", "summary": "🔴 老王明盘拉升+5040万、暗盘偷跑-4347万，典型明拉暗砸诱多出货。多日：⚪ 当日首验；临盘：⚪ 近146分成交偏小(0万)。"}, "deep_audit": {"chip_shape": "上方套牢筹码压顶", "scr": 13.7, "winner": 35.5, "main_peak_px": 6.43, "chip70_lo": 5.2, "chip70_hi": 6.85, "dev_peak_pct": -5.3, "ov_2_12_pct": 43.1, "ov_all_pct": 61.8, "sup_0_10_pct": 12.3, "first_res_px": 6.43, "first_res_src": "头顶套牢重峰", "up_space_pct": 5.6, "first_sup_px": 5.49, "first_sup_src": "10日均线", "dn_risk_pct": 4.9, "rr_space": 1.14, "udv10": 1.21, "ease_score": 5, "pull_grade": "🔴 压顶/出逃·拉升困难", "pull_tone": "bad", "chase_ban_px": 6.33, "chip_text": "【上方套牢筹码压顶】集中度 13.7，获利盘 36%。70% 核心筹码集中在 5.20~6.85，主力主峰成本 6.43；现价 6.09 低于主峰-5.3%（处于成本下方，上攻需先过主峰）。", "pressure_text": "上方+2%~+12%套牢盘 43.1%（全上方套牢 61.8%），第一强压在 6.43（头顶套牢重峰，距现价 +5.6%）；脚下-10%~0%筹码厚度 12.3%，第一硬支撑 5.49（10日均线），实测盈亏空间比 1.14:1。", "ease_text": "【🔴 压顶/出逃·拉升困难 · 轻重度5分】阻力/风险：头顶+2%~+12%压了43.1%重套牢盘（一拉就遇解套砸盘）；脚下筹码支撑偏薄(仅12.3%)，跌下来承接弱；老王明盘+5040万/暗盘-4347万(占成交+0.5%)主力撤退或明拉暗砸，严防诱多。", "zone_text": "当前不适合买！老王资金亮红灯出逃，强买上涨概率偏低；只有等彻底消化 6.43 压力且老王暗盘翻正后再看，破 5.79 严禁抄底。"}, "diag_6d": {"total": 35, "grade": "较弱/否决·暂不介入", "tone": "bad", "summary": "诊35分 · 较弱/否决·暂不介入", "dims": [{"k": "pos", "name": "低位安全垫", "sc": 8, "max": 20, "tip": "年线位64% · 距主峰-5.3%"}, {"k": "chip", "name": "筹码与盈亏比", "sc": 6, "max": 25, "tip": "压顶43.1% · 盈亏比1.1:1"}, {"k": "trend", "name": "周日双周期", "sc": 12, "max": 15, "tip": "周线多头 · 4灯亮"}, {"k": "vol", "name": "量价吸筹", "sc": 10, "max": 15, "tip": "十日量比1.21倍 · 压均价"}, {"k": "lw", "name": "老王主力", "sc": 0, "max": 15, "tip": "暗盘出逃红牌"}, {"k": "fund", "name": "基本面主线", "sc": 0, "max": 10, "tip": "排雷/亏损硬伤"}]}, "sys2_hits": [], "sys2_t1_watch": false, "sys2_signal_date": "", "sys2_signal_close": null, "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_half_sell_px": null, "hold_date": null, "hold_time": "", "hold_trade_days": 0, "hold_strategy_id": "sys1_quad", "exit_profile": null, "board_cnt": 0, "vol_ratio5": 1.56, "added_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 16:37:46", "tech_close": 6.09, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "signal_lw_mp": null, "signal_lw_ap": null, "health_score": 20, "trigger_price": null, "box_floor": null, "day_open": 6.41, "day_high": 7.0, "day_low": 6.09, "hit_times": 1, "pool_type": "DIAG", "v17_tier": "NONE", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜4灯·偏薄防回撤", "hit_cnt": 0, "hit_word": "", "hit_summary": "⚠️红牌[雷/破] · 4灯", "hit_charts": "未达门槛", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": false, "pe_ttm": 344.1, "pb": 1.79, "safety_grade": "偏薄防回撤", "lifecycle_stage": "", "data_src": "共享K线(双系统零重复拉取)", "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "vwap": 6.5, "live_vwap": 6.5, "vwap_hold": false, "need_calc": false, "focus_score": 20, "v156_score": 0.0, "rank_score": 2, "hub_nuke": false, "mv": 45.0, "price": 6.09, "change_pct": -10.04, "hsl": 27.8, "raw_amt_wan": 133589.0, "amt_wan": 133589.0, "winner": 35.5, "scr": 13.7, "bot_support": 25.0, "lights": 4, "rr": 1.06, "alpha_id": -6.34, "pos_250": 64.2, "cost_ratio": 1.12, "gain60": 36.5, "status_code": 1, "pos_pct": 0, "pos_pct_conservative": 0, "pos_pct_aggressive": 0, "final_pos": 0, "zones": {"dip_px": 6.06, "dip20_px": 6.04, "dip_deep_px": 6.04, "stop_line": 5.79, "buy_lo": 6.04, "buy_hi": 6.08, "split30_px": 6.24, "split25_px": 6.24, "tp70_px": 6.48, "be_px": 6.07, "lock5_px": 6.36, "sell_lo": 6.25, "sell_hi": 6.42, "bo_lo": null, "bo_hi": null, "hard_res": 6.41, "res_is_hard": true, "hard_dist_pct": 5.25, "zone_squeezed": false, "buy_timing": "V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(6.04~6.06)缩量拐头低吸", "sell_timing": "🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(5.79)/+3%(6.24)卖半/余半保本(6.07)冲+7%(6.48)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(6.42)锁+5%(6.36)/T+5清"}, "why_pick": "手动自选/持仓体检：250日分位64%、下行Beta=0.14、底峰25%，按V19.0对称T+5规则盯防", "core_risk": "当前未触发V19.0四核开仓信号，空仓管住手；持仓死守-4.5%红线(5.79)与逃顶红牌(雷/落/破)", "price_xi": 6.06, "price_xi_deep": 6.04, "price_stop": 5.79, "price_sell": 6.24, "c1_cmd": "指令:【避险/排雷】触发七大风控红线", "c2_top": "黄柱流入减速｜筹码高度锁仓｜成本比1.12", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能热 4承接灭 5动能亮 6拐点亮", "c3_bot": "4亮2灭｜👑3~4灯黄金启区", "c4_top": "浅绿低吸6.04~6.06｜防针损(-4.5%)5.79｜卖7半6.24/卖10锁6.42(筹码主峰)", "c4_bot": "买：V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(6.04~6.06)缩量拐头低吸 ｜ 卖：🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(5.79)/+3%(6.24)卖半/余半保本(6.07)冲+7%(6.48)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(6.42)锁+5%(6.36)/T+5清", "has_fatal_risk": true, "bad_red_tags": ["雷", "破"], "bad_red_reasons": ["【雷】3日爆量换手滞涨 + 放量(1.6x)长上影回落压均价下", "【破】放量收阴有效跌破生命线/资金破零轴"], "bad_yellow_tags": [], "blocked_reason": "触发排雷或涨停不可低吸", "lw_mingpan": "5039.72", "lw_anpan": "-4347.06", "lw_total": 692.66, "lw_ts": "2026-12-05 16:23:42", "signal": "❌ 不合格·直接放弃（主力暗盘出逃）", "signal_tip": "直接放弃，绝不买进！否决原因：当前形态为「自选体检」，未命中四核主战形态；盘面触发排雷红牌【雷/破】；老王明盘拉升+5040万、暗盘偷跑-4347万，典型明拉暗砸诱多出货；验资后综合得分仅 2 分（低于 60 分及格线）。", "lw_keep": false}]};
+let STATE = {"version": "V20.0_6D_ULTRAFAST", "update_time": "12-05 17:22", "recent_consec_losses": 0, "trade_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 17:22:48", "scan_ts": "2026-12-05 13:57:13", "lw_date": "2026-12-04", "lw_last_ts": "2026-12-05 16:10:45", "lw_hub": {"d": "2026-12-04", "ts": "2026-12-04 17:02:26", "m": null, "z": {"zt": 5, "zb": 0, "max": 1, "lb": {"1": [5, 5]}, "rate": 0, "r1": 100}, "us": [], "top": [], "bot": [], "hot": []}, "time_phase": "AFTER_HOURS", "vol_ratio": 1.0, "sh_close": "3618.69", "sh_pct": "-1.24", "sh_ma20": 3605.35, "sh_bull20": true, "g3_gate": {"allow_open": false, "g3_ok": false, "breadth_ok": false, "weekday_ok": true, "sh_above20": true, "sh_above60": false, "z1000_close": 6070.0, "z1000_ma20": 6116.83, "z1000_ma60": 6747.57, "z1000_above20": false, "z1000_above60": false, "lock_reasons": ["中证1000跌破20日线", "广度未达满血绿灯(涨10.3%/3日均44.8%)"]}, "sys2_gate": {"sh_ma20": 3605.35, "sh_bull20": true, "sh_ma60": 3730.47, "sh_above60": false, "sh_ma20_slope_pct": 0.01, "sh_ma60_safe": false, "mkt_up_ok": false, "nuke_safe": false, "f05_gate_ok": false, "f01_gate_ok": false}, "plugins": {"sys1": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "room_short": "四核波段", "room_desc": "6年1921只主板股实测胜率75.8%~77.2% · 低位启动与放量强突 · 次日浅绿低吸 · 卖7+次日破位速砍", "quick_guide": ["【优先级排座】👑皇冠·低位启动(首选/胜率86.5%) ＞ 🔥火焰·底部接力(77.3%) ≈ 🚀火箭·放量强突(76.6%) ＞ 💧水滴·缩量回踩(轻仓替补/64.3%)。", "【开仓三道总闸】上证与中证1000双站20日线且至少其一站60日季线 ＋ 全主板暖盘(涨超45%且3日均超45%) ＋ 仅周一至周四开仓(周五禁买)。", "【怎么买进】今日选出不追尾盘；次日开盘在-3.0%~+1.0%之间，09:45后回踩昨收-0.5%~-0.8%浅绿区，配合老王资金无出逃、近10分钟承接企稳时低吸。", "【怎么卖出】买后死守-4.5%硬止损；若次日(T+1)尾盘没冲到+3%且跌超-2.0%压在分时均价下，14:50直接速砍换现金；涨到+3%先卖一半落袋，余半保本冲+7%或第5天尾盘清仓。"], "risk_modes": {"conservative": {"key": "conservative", "cn_name": "🛡️ 稳健3仓·卖7速砍", "max_pos": 3, "weights": {"SS": 50, "S": 35, "A": 20}, "sell_mode": "SELL7_T1CUT_T5", "desc": "最多3仓(皇冠50%/火焰火箭35%/水滴20%) · 6年实测年化+16.6%(含逆回购+18.6%) · 最大回撤仅-4.8%"}, "balanced_pair": {"key": "balanced_pair", "cn_name": "🎯 稳健3仓·分引擎配卖", "max_pos": 3, "weights": {"SS": 50, "S": 35, "A": 20}, "sell_mode": "PAIR_T1CUT_T5", "desc": "最多3仓 · 低位启动/底部接力走卖7速砍，放量强突/缩量吸走卖10锁利"}, "aggressive": {"key": "aggressive", "cn_name": "🚀 激进2仓·集中火力", "max_pos": 2, "weights": {"SS": 60, "S": 45, "A": 30}, "sell_mode": "SELL7_T1CUT_T5", "desc": "最多2仓集中高分票(皇冠60%/火焰火箭45%/水滴30%) · 6年实测年化+18.3%(含逆回购+20.2%) · 最大回撤-7.1%"}}, "chart_kind": "quad_5charts"}, "sys2": {"strategy_id": "sys2_v193", "version": "V19.3-SEALED", "room_name": "🔷 首板与起爆", "room_short": "首板与起爆", "room_desc": "双条件独立封板 · 🐉锁筹真龙首板(主仓25%×2槽·2天快周转) ＋ 🌋底部蓄势起爆(轻仓12.5%×2槽·尾盘确认买)", "quick_guide": ["【优先级与仓位】🐉游龙·锁筹真龙首板为主战超短（2槽×25%仓，市值≥50亿优先于30~50亿，自动避开1月下旬/4月下旬财报雷窗）；🌋火山·底部蓄势起爆为风险平价轻仓波段（2槽×12.5%仓）。", "【独立大盘开关】🐉锁筹首板要求：上证站稳20日线 ＋ 全主板暖盘非周五 ＋ 跌停<25家情绪安全；🌋底部起爆额外要求：上证60日季线安全（不套用财报窗禁买）。", "【怎么买进】🐉锁筹首板在次日09:30~10:00开盘-3.5%~+1.5%内，回踩-1.5%~-3.2%水下企稳（3分钟不创新低+拐头回升≥0.6%）且老王大小段承接时低吸，砸穿-3.5%当日作废；🌋底部起爆在当日尾盘14:35~14:55稳于分时均价线且老王不派发时轻仓买。", "【怎么卖出与防卖飞】🐉锁筹首板硬止损-5.2%（软损-4.5%缩量可缓冲3分钟），涨超+4.5%立刻锁死+3.0%保底利润垫，最晚第2天尾盘清（浮盈≥2%且大小段全红可延1天格局）；🌋底部起爆硬止损-6.5%，盈超+5%后收盘跌破10日线离场（最长20天）。"], "chart_kind": "sys2_5charts", "slots": {"COND_F05_LOCK": {"max_slots": 2, "slot_pct": 25}, "COND_F01_VCP": {"max_slots": 2, "slot_pct": 12}}}}, "v19_modes": {"conservative": {"key": "conservative", "cn_name": "🛡️ 稳健3仓·卖7速砍", "max_pos": 3, "weights": {"SS": 50, "S": 35, "A": 20}, "sell_mode": "SELL7_T1CUT_T5", "desc": "最多3仓(皇冠50%/火焰火箭35%/水滴20%) · 6年实测年化+16.6%(含逆回购+18.6%) · 最大回撤仅-4.8%"}, "balanced_pair": {"key": "balanced_pair", "cn_name": "🎯 稳健3仓·分引擎配卖", "max_pos": 3, "weights": {"SS": 50, "S": 35, "A": 20}, "sell_mode": "PAIR_T1CUT_T5", "desc": "最多3仓 · 低位启动/底部接力走卖7速砍，放量强突/缩量吸走卖10锁利"}, "aggressive": {"key": "aggressive", "cn_name": "🚀 激进2仓·集中火力", "max_pos": 2, "weights": {"SS": 60, "S": 45, "A": 30}, "sell_mode": "SELL7_T1CUT_T5", "desc": "最多2仓集中高分票(皇冠60%/火焰火箭45%/水滴30%) · 6年实测年化+18.3%(含逆回购+20.2%) · 最大回撤-7.1%"}}, "default_risk_mode": "conservative", "env": "冰点", "market_breadth": {"total": 3052, "up_cnt": 314, "down_cnt": 2715, "flat_cnt": 23, "up_ratio": 10.3, "zt_cnt": 32, "dt_cnt": 69, "is_freeze": true, "is_diverge": false, "label": "冰点", "ts": "2026-12-05 17:22:54", "ma3_up_ratio": 44.8, "ma3_ok": false}, "breadth_history": [{"date": "2026-12-02", "up_ratio": 58.8}, {"date": "2026-12-03", "up_ratio": 65.3}, {"date": "2026-12-04", "up_ratio": 10.3}], "recent_trade_dates": ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], "data_src": "东财全真+精准宽基", "hy_cover": "2/2", "lw_status": "老王 2/2", "sys1_count": 1, "sys2_count": 1, "both_count": 0, "last_ocr_codes": [], "rows": [{"code": "603919", "name": "金徽酒", "group": "SYS2·锁筹首板", "source": "auto_sys2", "real_industry": "白酒Ⅱ", "systems": ["SYS2"], "sys1_active": false, "sys2_active": true, "dual_resonance": false, "sys1_card": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "tier_icon": "🩺", "tier_cn": "自选体检", "priority": 9, "hist_win": 0, "status": "WATCH_DIAG", "tone": "wait", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": 56, "headline": "🔎 自选体检 · 暂未命中四核（可切首板视角看）", "sec_badge": "", "ruler": {"mode": "t0_plan", "title": "📋 明日低吸预案尺（基准收 17.20 · 现价 17.20）", "stage": "📅 今日出信号·明日生效", "cur_px": 17.2, "stop_line": 16.34, "buy_lo": 17.06, "buy_hi": 17.11, "sell_lo": 17.62, "sell_hi": 18.31, "items": [{"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": 16.34, "copy": "16.34", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 温和绿吸(-0.8%)", "price": 17.06, "copy": "17.06", "tone": "good"}, {"key": "dip_hi", "label": "🟢 标准浅绿(-0.5%)", "price": 17.11, "copy": "17.11", "tone": "good"}, {"key": "split", "label": "🎯 卖半位(+3%)", "price": 17.62, "copy": "17.62", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys1_quad", "rule_id": "sys1_s7_t1cut_t5", "rule_cn": "四核·卖7卖半+次日速砍(5天)", "stop_pct": -4.5, "t1_early_cut_pct": -2, "t1_cut_hm": "14:50", "split_half_pct": 3, "be_pct": 0.2, "tp_full_pct": 7, "sell10_arm_be_pct": 2.5, "sell10_arm_lock_pct": 6, "sell10_lock_pct": 5, "max_hold_days": 5}, "plain_diag": {"status_line": "现价 17.20（+9.97%），6项强弱灯亮 6 盏，形态归属「🩺 自选体检」——当前未触发四核波段开仓信号，仅作持仓或自选体检。当前筹码集中度 5.2、获利盘 86%。", "money_line": "🟢 明盘+1.10亿 / 暗盘+8192万，合计+1.92亿（占全天成交+52.2%），资金健康。临盘：⚪ 近38分成交偏小(0万)。", "action_line": "当前走势暂未触发四核波段开仓信号（不占主战仓位），可点顶部「🔷 用首板与起爆看」做另一套独立5图体检。"}}, "sys2_card": {"strategy_id": "sys2_v193", "room_name": "🔷 首板与起爆", "matched": true, "cond_id": "COND_F05_LOCK", "tier_icon": "🐉", "tier_cn": "游龙·锁筹真龙首板", "style_cn": "超短主仓(25%·2天快周转)", "priority": 1, "priority_tier": 1, "score": 93.5, "status": "MACRO_LOCK", "tone": "warn", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "headline": "🚫 形态合格 · 本系统开关暂锁（全主板未达暖盘或今日周五禁买 ＋ 市场跌停过多情绪安全带关闭）", "ruler": {"mode": "f05_t0", "title": "🐉 锁筹首板水下低吸尺（首板收 17.20 · 现价 17.20）", "stage": "📅 今日首板·明早09:30~10:00盯绿吸", "cur_px": 17.2, "stop_line": 16.6, "buy_lo": 16.65, "buy_hi": 16.94, "sell_lo": 17.7, "sell_hi": 18.13, "items": [{"key": "brk", "label": "🔴 破位作废(-3.5%)", "price": 16.6, "copy": "16.60", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 深吸下沿(-3.2%)", "price": 16.65, "copy": "16.65", "tone": "good"}, {"key": "dip_hi", "label": "🟢 警戒上沿(-1.5%)", "price": 16.94, "copy": "16.94", "tone": "good"}, {"key": "tp45", "label": "🎯 次日目标(+4.5%)", "price": 17.7, "copy": "17.70", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys2_v193", "cond_id": "COND_F05_LOCK", "rule_id": "sys2_f05_t2fast", "rule_cn": "锁筹首板·2天快周转(+4.5%锁+3%垫/硬损-5.2%)", "soft_stop_pct": -4.5, "hard_stop_pct": -5.2, "profit_alert_pct": 3.5, "profit_target_pct": 4.5, "profit_floor_lock_pct": 3, "max_hold_days": 2, "f05_exit_mode": "T2_FAST"}, "plain_diag": {"status_line": "命中「🐉 游龙·锁筹真龙首板」（超短主仓(25%·2天快周转) · 中盘优先段(50~150亿)），现价 17.20。近60日获利盘 95.9%、上方套牢压顶 2.0%、近10日吸筹量比 1.77倍。", "money_line": "🟢 明盘+1.10亿 / 暗盘+8192万，合计+1.92亿（占全天成交+52.2%），资金健康。临盘：⚪ 近38分成交偏小(0万)。", "action_line": "个股形态合格，但触发本系统大盘/风控总闸（全主板未达暖盘或今日周五禁买 ＋ 市场跌停过多情绪安全带关闭），今日管住手不开新仓。"}, "sys2_hits": [{"cond_id": "COND_F05_LOCK", "cond_name": "条件1·锁筹真龙首板(超短核心)", "code": "603919", "name": "金徽酒", "date": "2026-12-04", "close": 17.2, "pct": 9.97, "amt_wan": 36825, "float_mv": 87.2, "priority_tier": 1, "score": 85.52, "slot_weight": 0.25, "max_slots": 2, "gate_ok": false, "report_mine_blocked": false, "mv_tier": "中盘优先段(50~150亿)", "turnover_pct": 4.28, "turnover_zone": "GREEN_HEALTHY", "win_chip": 95.9, "ov_ratio": 2, "udv10": 1.77, "ma10": 15.31, "buy_window": ["09:30", "10:00"], "dip_zone_px": [16.65, 16.94], "hard_break_px": 16.6, "exit_mode": "T2_FAST", "stop_soft_px": 16.18, "stop_hard_px": 16.06, "hist_dark_audit": {"zone": "GREEN", "pass_audit": true, "score_bonus": 8, "dr_t0": 22.25, "dr_3d_w": 22.25, "inflection": false, "reason": "T0强点火/边际拐点加速，优先生效(+8分)"}, "final_score": 93.52}], "l2_wave": null}, "lw_3layer": {"has_lw": true, "tier": "green", "veto_reason": "", "mp_wan": 11036.96, "ap_wan": 8191.75, "tot_wan": 19228.71, "tot_pct": 52.22, "day_badge": "🟢 全天主力承接（占全天成交+52.2%）", "day_text": "🟢 明盘+1.10亿 / 暗盘+8192万，合计+1.92亿（占全天成交+52.2%），资金健康", "multi_state": "single", "multi_badge": "⚪ 当日首验", "multi_text": "仅当日记录，重点看全天占比与临盘动向", "short_valid": false, "short_dir": "thin", "short_badge": "⚪ 近39分成交偏小(0万)", "short_text": "近39分钟新增成交仅0万（低于200万防抖线），盘口清淡不判比率", "summary": "🟢 明盘+1.10亿 / 暗盘+8192万，合计+1.92亿（占全天成交+52.2%），资金健康。多日：⚪ 当日首验；临盘：⚪ 近39分成交偏小(0万)。"}, "deep_audit": {"chip_shape": "低位单峰高度密集", "scr": 5.2, "winner": 85.5, "main_peak_px": 16.85, "chip70_lo": 15.46, "chip70_hi": 17.15, "dev_peak_pct": 2.1, "ov_2_12_pct": 5, "ov_all_pct": 10.2, "sup_0_10_pct": 73.7, "first_res_px": 17.59, "first_res_src": "头顶套牢重峰", "up_space_pct": 2.3, "first_sup_px": 16.85, "first_sup_src": "筹码底峰成本", "dn_risk_pct": 3.5, "rr_space": 0.66, "udv10": 1.77, "ease_score": 92, "pull_grade": "🟢 阻力轻·容易拉升", "pull_tone": "good", "chase_ban_px": 17.72, "chip_text": "【低位单峰高度密集】集中度 5.2，获利盘 86%。70% 核心筹码集中在 15.46~17.15，主力主峰成本 16.85；现价 17.20 仅高于主峰+2.1%（紧贴主力成本安全垫）。", "pressure_text": "上方+2%~+12%套牢盘 5.0%（全上方套牢 10.2%），第一强压在 17.59（头顶套牢重峰，距现价 +2.3%）；脚下-10%~0%筹码厚度 73.7%，第一硬支撑 16.85（筹码底峰成本），实测盈亏空间比 0.66:1。", "ease_text": "【🟢 阻力轻·容易拉升 · 轻重度92分】有利依据：头顶+2%~+12%套牢仅5.0%（近乎真空无抛压）；脚下-10%~0%堆了73.7%锁仓筹码(集中度5.2)；近10日阳线吸筹量比1.77倍（涨放量跌缩量） ｜ 阻力/风险：距第一压力位(17.59)仅+2.3%，盈亏比仅0.66:1（空间太窄）。", "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；只有等彻底消化 17.59 压力且老王暗盘翻正后再看，破 16.60 严禁抄底。"}, "diag_6d": {"total": 72, "grade": "良好·可跟踪等拐点", "tone": "wait", "summary": "诊72分 · 良好·可跟踪等拐点", "dims": [{"k": "pos", "name": "低位安全垫", "sc": 18, "max": 20, "tip": "年线位30% · 距主峰+2.1%"}, {"k": "chip", "name": "筹码与盈亏比", "sc": 6, "max": 25, "tip": "压顶5.0% · 盈亏比0.7:1"}, {"k": "trend", "name": "周日双周期", "sc": 11, "max": 15, "tip": "周线走平 · 6灯亮"}, {"k": "vol", "name": "量价吸筹", "sc": 15, "max": 15, "tip": "十日量比1.77倍 · 稳均价"}, {"k": "lw", "name": "老王主力", "sc": 15, "max": 15, "tip": "明暗盘真流入"}, {"k": "fund", "name": "基本面主线", "sc": 7, "max": 10, "tip": "基本面安全"}]}, "sys2_hits": [{"cond_id": "COND_F05_LOCK", "cond_name": "条件1·锁筹真龙首板(超短核心)", "code": "603919", "name": "金徽酒", "date": "2026-12-04", "close": 17.2, "pct": 9.97, "amt_wan": 36825, "float_mv": 87.2, "priority_tier": 1, "score": 85.52, "slot_weight": 0.25, "max_slots": 2, "gate_ok": false, "report_mine_blocked": false, "mv_tier": "中盘优先段(50~150亿)", "turnover_pct": 4.28, "turnover_zone": "GREEN_HEALTHY", "win_chip": 95.9, "ov_ratio": 2, "udv10": 1.77, "ma10": 15.31, "buy_window": ["09:30", "10:00"], "dip_zone_px": [16.65, 16.94], "hard_break_px": 16.6, "exit_mode": "T2_FAST", "stop_soft_px": 16.18, "stop_hard_px": 16.06, "hist_dark_audit": {"zone": "GREEN", "pass_audit": true, "score_bonus": 8, "dr_t0": 22.25, "dr_3d_w": 22.25, "inflection": false, "reason": "T0强点火/边际拐点加速，优先生效(+8分)"}, "final_score": 93.52}], "sys2_t1_watch": false, "sys2_signal_date": "2026-12-04", "sys2_signal_close": 17.2, "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_half_sell_px": null, "hold_date": null, "hold_time": "", "hold_trade_days": 0, "hold_strategy_id": "sys1_quad", "exit_profile": null, "board_cnt": 1, "vol_ratio5": 2.65, "added_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 16:22:25", "tech_close": 17.2, "is_t1_dip_watch": false, "signal_date": "", "signal_close": null, "signal_stop": null, "signal_lw_mp": null, "signal_lw_ap": null, "health_score": 42, "trigger_price": null, "box_floor": null, "day_open": 15.67, "day_high": 17.2, "day_low": 15.63, "hit_times": 1, "pool_type": "DIAG", "v17_tier": "NONE", "matched_engines": [], "engine_scores": {}, "v98_tag": "自选体检｜6灯·厚安全垫", "hit_cnt": 0, "hit_word": "", "hit_summary": "无四核信号 · 6灯亮", "hit_charts": "未达门槛", "hy_name": "中证1000(精准)", "peer_name": "中证1000(精准)", "hy_ok": true, "is_zt": true, "is_quasi_dragon": false, "is_loss": false, "is_low_val": false, "pe_ttm": 41.7, "pb": 2.66, "safety_grade": "厚安全垫", "lifecycle_stage": "高潮", "data_src": "共享K线(双系统零重复拉取)", "time_phase": "AFTER_HOURS", "vol_ratio": 1, "vwap": 16.98, "live_vwap": 16.98, "vwap_hold": true, "need_calc": false, "focus_score": 42, "v156_score": 0, "rank_score": 56, "hub_nuke": false, "mv": 87, "price": 17.2, "change_pct": 9.97, "hsl": 4.3, "raw_amt_wan": 36825.0, "amt_wan": 36825.0, "winner": 85.5, "scr": 5.2, "bot_support": 85.4, "lights": 6, "rr": 0.24, "alpha_id": 11.55, "pos_250": 30, "cost_ratio": 1.05, "gain60": 20.3, "status_code": 10, "pos_pct": 0, "pos_pct_conservative": 0, "pos_pct_aggressive": 0, "final_pos": 0, "zones": {"dip_px": 17.11, "dip20_px": 17.06, "dip_deep_px": 17.06, "stop_line": 16.34, "buy_lo": 17.06, "buy_hi": 17.16, "split30_px": 17.62, "split25_px": 17.62, "tp70_px": 18.31, "be_px": 17.14, "lock5_px": 17.97, "sell_lo": 17.64, "sell_hi": 18.14, "bo_lo": null, "bo_hi": null, "hard_res": 17.52, "res_is_hard": true, "hard_dist_pct": 1.84, "zone_squeezed": true, "buy_timing": "V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(17.06~17.11)缩量拐头低吸", "sell_timing": "🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(16.34)/+3%(17.62)卖半/余半保本(17.14)冲+7%(18.31)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(18.14)锁+5%(17.97)/T+5清"}, "why_pick": "手动自选/持仓体检：250日分位30%、下行Beta=0.25、底峰85%，按V19.0对称T+5规则盯防", "core_risk": "当前未触发V19.0四核开仓信号，空仓管住手；持仓死守-4.5%红线(16.34)与逃顶红牌(雷/落/破)", "price_xi": 17.11, "price_xi_deep": 17.06, "price_stop": 16.34, "price_sell": 17.62, "c1_cmd": "指令:【涨停】持仓格局守均价，空仓绝不追高", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.05", "c2_bot": "日线估算资金:平稳/弱势区，一切资金终审以老王明暗盘为准", "c3_top": "1大势亮 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "6亮0灭｜🚀6灯强突允许区", "c4_top": "浅绿低吸17.06~17.11｜防针损(-4.5%)16.34｜卖7半17.62/卖10锁18.14(筹码主峰)", "c4_bot": "买：V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(17.06~17.11)缩量拐头低吸 ｜ 卖：🎯推荐卖7·T+5 ｜ 🎯卖7·T+5：-4.5%损(16.34)/+3%(17.62)卖半/余半保本(17.14)冲+7%(18.31)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(18.14)锁+5%(17.97)/T+5清", "has_fatal_risk": false, "bad_red_tags": [], "bad_red_reasons": [], "bad_yellow_tags": [], "blocked_reason": "触发排雷或涨停不可低吸", "lw_mingpan": "11036.96", "lw_anpan": "8191.75", "lw_total": 19228.71, "lw_ts": "2026-12-05 16:10:45", "signal": "🚫 形态合格 · 本系统开关暂锁（全主板未达暖盘或今日周五禁买 ＋ 市场跌停过多情绪安全带关闭）", "signal_tip": "个股形态合格，但触发本系统大盘/风控总闸（全主板未达暖盘或今日周五禁买 ＋ 市场跌停过多情绪安全带关闭），今日管住手不开新仓。", "lw_keep": true, "profile": {"ind": "白酒Ⅱ", "org_name": "", "province": "", "concepts": ["食品饮料", "白酒Ⅱ", "白酒Ⅲ", "基金减仓", "酿酒概念", "白酒", "西部大开发"], "main_biz": "", "brief": "", "highlights": [{"t": "经营范围", "c": "许可项目:食品销售;酒制品生产;食品生产;酒类经营(依法须经批准的项目,经相关部门批准后方可开展经营活动)。一般项目:食品销售(仅销售预包装食品);专业设计服务;纸制品制造;平面设计;再生资源销售(除许可业务外,可自主依法经营法律法规非禁止或限制的项目)。"}, {"t": "白酒生产及销售", "c": "公司主营业务为白酒生产及销售，许可项目：食品销售；酒制品生产；食品生产；酒类经营（依法须经批准的项目，经相关部门批准后方可开展经营活动）。一般项目：食品销售（仅销售预包装食品）；专业设计服务；纸制品制造；平面设计；再生资源销售（除许可业务外，可自主依法经营法律法规非禁止或限制的项目）。"}, {"t": "白酒行业", "c": "2026年1-6月，酒、饮料和精制茶制造业实现营收6,954.90亿元，同比下降7.00%；实现利润总额1,113.30亿元，同比下降17.70%；全国规模以上企业累计白酒（折65度，商品量）产量167.90万千升，同比下降4.70%。白酒行业进入存量博弈阶段，产业分化态势加剧，渠道博弈增强、人口流动结构性变化等竞争态势日趋复杂。面对行业调整与竞争加剧的双重挑战，国家积极引导产业转型升级，工信部将酿酒业从“限制性产业”调整为“历史经典产业”。在此背景下，白酒行业正从规模扩张转向价值深耕，进入新旧动能转换的关键窗口期。只有具备合理的产品结构、忠实的消费群体、稳固的根据地市场、健康的渠道库存与稳定价盘、合理渠道利润以及营销转型先行布局等核心竞争力的企业，才能在逆势中保持稳健经营，穿越周期。"}, {"t": "生态环境优势", "c": "生态资源是孕育优质白酒的摇篮。公司地处北纬33°、东经105°附近，位于秦岭南麓、嘉陵江畔、徽成盆地的森林河谷之中，这里是“世界物种的基因库”。该地区是中国地理格局的中心腹地，地接南北，承东启西，具有显著的南北过渡带多样性特征；融南北风物之美，无酷暑严寒之虞，更是中华文明发源的关键区域、秦巴陇蜀往来的历史通道和中华酒脉传承的关键地带，是水土气生组合最佳的地带。天赋“黄金六度”的酿造环境——平均海拔890米，年均15.8℃的温和温度，年均1088mm的丰沛降水，厂区相对湿度78%的适宜湿度，年均1200小时的充足日照，以及年均风速1.1米/秒的柔和风速，加之PH值7.28、富含锌、锶、硒等有益微量元素的弱碱性土壤等，为优质酒酿造提供得天独厚的酿造环境。"}, {"t": "历史文化优势", "c": "徽县因其独特、良好的地理、气候及水域环境，农业种植发达，粮食资源丰富，较早开始发展酿酒业，逐步形成别具特色的烧酒文化。同时，徽县地处甘陕川交界要地，为入蜀必经之路，驿站客栈集聚，使当地大小酿酒作坊渐渐增多，形成大型酿酒产业。根据相关考古论证及史书记载，徽县酿酒的历史可追溯至西汉。据徽县《县志》记载，1134年，南宋抗金名将吴玠在徽县仙人关大胜金兵，众将士以头盔为盏，畅饮抒怀，得名“金盔酒”，吴玠以“何不称之金徽酒，徽者，美也”，遂称“金徽酒”。至明清时期，徽县已出现“永盛源”“宽裕成”“缙绅坊”“恭信福”等规模较大、较为知名的白酒（烧酒）作坊。1951年，在“永盛源”等白酒（烧酒）作坊的基础上组建“甘肃省徽县酒厂”，1977年开发出闻名遐迩的“陇南春”牌白酒，企业更名为甘肃陇南春酒厂，即金徽酒前身。徽县悠久的酿酒历史与丰厚的白酒文化积淀，使“金徽”和“陇南春”牌白酒在西北地区获得了较高的认同和赞誉。"}, {"t": "产品品质优势", "c": "公司依靠天然生态环境，采用秦岭南麓森林河谷山泉水、泥池古窖和国槐酒海柜藏等原生态酿造条件，在继承传统固态酿酒工艺基础上，通过低温入窖、低温发酵、缓火蒸馏、低温馏酒、国槐陈酿等工艺，从原料入厂到成品酒出厂全生产环节严格执行质量管理体系和HACCP体系，严格保证产品质量。秦岭是中国地理的南北分界线，也是南北文化的融合点，独特的地理位置和酿造工艺使金徽酒既具南方酒的丰满醇厚又有北方酒的芬芳净爽，形成金徽酒低温甜润的独特风格，不仅继承发扬金徽酒传统特点，而且适应多元消费群体需求。"}]}}, {"code": "000999", "name": "华润三九", "group": "四核·火箭放量强突", "source": "auto", "real_industry": "中药Ⅱ", "systems": ["SYS1"], "sys1_active": true, "sys2_active": false, "dual_resonance": false, "sys1_card": {"strategy_id": "sys1_quad", "room_name": "🏆 四核波段", "tier_icon": "🚀", "tier_cn": "火箭·放量强突", "priority": 2, "hist_win": 76.6, "status": "MACRO_LOCK", "tone": "warn", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "pos_cons_pct": 35, "pos_aggr_pct": 45, "rank_score": 98, "headline": "🚫 股票与资金合格 · 遇今日大盘/时间红锁暂不开仓", "sec_badge": "", "ruler": {"mode": "t0_plan", "title": "📋 明日低吸预案尺（基准收 26.41 · 现价 26.41）", "stage": "📅 今日出信号·明日生效", "cur_px": 26.41, "stop_line": 25.1, "buy_lo": 26.2, "buy_hi": 26.28, "sell_lo": 27.07, "sell_hi": 28.12, "items": [{"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": 25.1, "copy": "25.10", "tone": "bad"}, {"key": "dip_lo", "label": "🟢 温和绿吸(-0.8%)", "price": 26.2, "copy": "26.20", "tone": "good"}, {"key": "dip_hi", "label": "🟢 标准浅绿(-0.5%)", "price": 26.28, "copy": "26.28", "tone": "good"}, {"key": "split", "label": "🎯 卖半位(+3%)", "price": 27.07, "copy": "27.07", "tone": "hi"}]}, "exit_profile": {"strategy_id": "sys1_quad", "rule_id": "sys1_s7_t1cut_t5", "rule_cn": "四核·卖7卖半+次日速砍(5天)", "stop_pct": -4.5, "t1_early_cut_pct": -2, "t1_cut_hm": "14:50", "split_half_pct": 3, "be_pct": 0.2, "tp_full_pct": 7, "sell10_arm_be_pct": 2.5, "sell10_arm_lock_pct": 6, "sell10_lock_pct": 5, "max_hold_days": 5}, "plain_diag": {"status_line": "现价 26.41（+3.89%），6项强弱灯亮 6 盏，形态归属「🚀 火箭·放量强突」——6盏灯全亮放量突破整理箱体，已避开假突破量能陷阱。当前筹码集中度 7.2、获利盘 76%。", "money_line": "🟢 明盘+484万 / 暗盘+1.16亿，合计+1.20亿（占全天成交+23.1%），资金健康。临盘：⚪ 近38分成交偏小(0万)。", "action_line": "个股与老王资金均已合格，但今日触发总闸拦截（中证1000跌破20日线 ＋ 广度未达满血绿灯(涨10.3%/3日均44.8%)），严守纪律今日管住手不开新仓，等下个暖盘周一至周四再做。"}}, "sys2_card": {"strategy_id": "sys2_v193", "room_name": "🔷 首板与起爆", "matched": false, "cond_id": "", "tier_icon": "🩺", "tier_cn": "未命中首板或底部起爆", "priority": 9, "priority_tier": 0, "score": 0, "status": "NO_MATCH", "tone": "wait", "allow_buy": false, "show_position": false, "suggested_pos_pct": 0, "headline": "⚪ 当前未命中「锁筹真龙首板」或「底部蓄势起爆」", "ruler": {"mode": "f01_tail", "title": "🌋 底部起爆尾盘确认尺（现价 26.41 · 14:35~14:55买）", "stage": "🎯 尾盘14:35~14:55稳于均价线轻仓买", "cur_px": 26.41, "stop_line": 24.69, "buy_lo": 26.28, "buy_hi": 26.54, "sell_lo": 27.73, "sell_hi": 30.37, "items": [{"key": "hard_stop", "label": "🔴 绝对硬线(-6.5%)", "price": 24.69, "copy": "24.69", "tone": "bad"}, {"key": "soft_stop", "label": "🟠 软止损(-6.0%)", "price": 24.83, "copy": "24.83", "tone": "warn"}, {"key": "ma10", "label": "📐 当前10日线", "price": 25.74, "copy": "25.74", "tone": "hi"}, {"key": "arm5", "label": "🎯 盈利+5%守10日线", "price": 27.73, "copy": "27.73", "tone": "good"}]}, "exit_profile": {"strategy_id": "sys2_v193", "cond_id": "COND_F01_VCP", "rule_id": "sys2_f01_ma10_t20", "rule_cn": "底部起爆·轻仓波段(硬损-6.5%/盈超+5%破10日线走/20天)", "soft_stop_pct": -6, "hard_stop_pct": -6.5, "swing_profit_arm_pct": 5, "trail_ma": 10, "max_hold_days": 20}, "plain_diag": {"status_line": "现价 26.41，近60日获利盘 100.0%、上方2~12%套牢压顶 0.0%、近10日吸筹量比 1.39倍。", "money_line": "🟢 明盘+484万 / 暗盘+1.16亿，合计+1.20亿（占全天成交+23.1%），资金健康。多日：⚪ 当日首验；临盘：⚪ 近39分成交偏小(0万)。", "action_line": "当前不满足本系统的锁筹首板（需≥30亿、获利75~96.5%、压顶<15%、非一字首板）或底部极窄缩量起爆门槛，继续观察或切回四核波段查看。"}, "sys2_hits": [], "l2_wave": null}, "lw_3layer": {"has_lw": true, "tier": "green", "veto_reason": "", "mp_wan": 483.88, "ap_wan": 11555.26, "tot_wan": 12039.14, "tot_pct": 23.05, "day_badge": "🟢 全天主力承接（占全天成交+23.1%）", "day_text": "🟢 明盘+484万 / 暗盘+1.16亿，合计+1.20亿（占全天成交+23.1%），资金健康", "multi_state": "single", "multi_badge": "⚪ 当日首验", "multi_text": "仅当日记录，重点看全天占比与临盘动向", "short_valid": false, "short_dir": "thin", "short_badge": "⚪ 近39分成交偏小(0万)", "short_text": "近39分钟新增成交仅0万（低于200万防抖线），盘口清淡不判比率", "summary": "🟢 明盘+484万 / 暗盘+1.16亿，合计+1.20亿（占全天成交+23.1%），资金健康。多日：⚪ 当日首验；临盘：⚪ 近39分成交偏小(0万)。"}, "deep_audit": {"chip_shape": "上下双峰夹击(上方压顶)", "scr": 7.2, "winner": 75.6, "main_peak_px": 24.81, "chip70_lo": 23.79, "chip70_hi": 27.47, "dev_peak_pct": 6.4, "ov_2_12_pct": 21.3, "ov_all_pct": 22.1, "sup_0_10_pct": 62.9, "first_res_px": 27.74, "first_res_src": "头顶套牢重峰", "up_space_pct": 5, "first_sup_px": 25.77, "first_sup_src": "20日生命线", "dn_risk_pct": 5, "rr_space": 1, "udv10": 1.39, "ease_score": 78, "pull_grade": "🟢 阻力轻·容易拉升", "pull_tone": "good", "chase_ban_px": 27.32, "chip_text": "【上下双峰夹击(上方压顶)】集中度 7.2，获利盘 76%。70% 核心筹码集中在 23.79~27.47，主力主峰成本 24.81；现价 26.41 仅高于主峰+6.4%（紧贴主力成本安全垫）。", "pressure_text": "上方+2%~+12%套牢盘 21.3%（全上方套牢 22.1%），第一强压在 27.74（头顶套牢重峰，距现价 +5.0%）；脚下-10%~0%筹码厚度 62.9%，第一硬支撑 25.77（20日生命线），实测盈亏空间比 1.0:1。", "ease_text": "【🟢 阻力轻·容易拉升 · 轻重度78分】有利依据：脚下-10%~0%堆了62.9%锁仓筹码(集中度7.2)；近10日阳线吸筹量比1.39倍（涨放量跌缩量）；老王明盘+484万/暗盘+1.16亿(占成交+23.1%)真金进场锁筹 ｜ 阻力/风险：头顶+2%~+12%存在21.3%套牢阻力。", "zone_text": "🟢 适合低吸区：26.20~26.28（贴近支撑垫且盈亏比最优）；🔴 不适合追高：27.32 以上（逼近 27.74 压力带，追进上涨空间变窄易回落）；破 25.10 说明筹码底峰失守必须离场。"}, "diag_6d": {"total": 83, "grade": "极佳·低位轻压重点盯", "tone": "good", "summary": "诊83分 · 极佳·低位轻压重点盯", "dims": [{"k": "pos", "name": "低位安全垫", "sc": 15, "max": 20, "tip": "年线位63% · 距主峰+6.4%"}, {"k": "chip", "name": "筹码与盈亏比", "sc": 16, "max": 25, "tip": "压顶21.3% · 盈亏比1.0:1"}, {"k": "trend", "name": "周日双周期", "sc": 15, "max": 15, "tip": "周线多头 · 6灯亮"}, {"k": "vol", "name": "量价吸筹", "sc": 15, "max": 15, "tip": "十日量比1.39倍 · 稳均价"}, {"k": "lw", "name": "老王主力", "sc": 15, "max": 15, "tip": "明暗盘真流入"}, {"k": "fund", "name": "基本面主线", "sc": 7, "max": 10, "tip": "基本面安全"}]}, "sys2_hits": [], "sys2_t1_watch": false, "sys2_signal_date": "", "sys2_signal_close": null, "hold_cost": null, "hold_peak": null, "hold_dd_pct": null, "hold_half_sell_px": null, "hold_date": null, "hold_time": "", "hold_trade_days": 0, "hold_strategy_id": "sys1_quad", "exit_profile": null, "board_cnt": 0, "vol_ratio5": 1.86, "added_date": "2026-12-04", "tech_date": "2026-12-04", "tech_ts": "2026-12-05 16:22:25", "tech_close": 26.41, "is_t1_dip_watch": false, "signal_date": "2026-12-04", "signal_close": 26.41, "signal_stop": 25.1, "signal_lw_mp": null, "signal_lw_ap": null, "health_score": 45, "trigger_price": null, "box_floor": null, "day_open": 25.41, "day_high": 26.58, "day_low": 25.27, "hit_times": 1, "pool_type": "TU_6L", "v17_tier": "S", "matched_engines": ["TU_6L"], "engine_scores": {"TU_6L": 63}, "v98_tag": "🚀S级[6灯强突]｜2图·6灯·评83", "hit_cnt": 2, "hit_word": "6灯强突", "hit_summary": "2图放量强突 · 6灯亮", "hit_charts": "主图+资金", "hy_name": "沪深300(精准)", "peer_name": "沪深300(精准)", "hy_ok": true, "is_zt": false, "is_quasi_dragon": false, "is_loss": false, "is_low_val": true, "pe_ttm": 13.6, "pb": 1.94, "safety_grade": "厚安全垫", "lifecycle_stage": "", "data_src": "共享K线(双系统零重复拉取)", "time_phase": "AFTER_HOURS", "vol_ratio": 1, "vwap": 26.11, "live_vwap": 26.11, "vwap_hold": true, "need_calc": false, "focus_score": 63, "v156_score": 83.1, "rank_score": 98, "hub_nuke": false, "mv": 439, "price": 26.41, "change_pct": 3.89, "hsl": 1.2, "raw_amt_wan": 52223.0, "amt_wan": 52223.0, "winner": 75.6, "scr": 7.2, "bot_support": 76.2, "lights": 6, "rr": 2, "alpha_id": 4.36, "pos_250": 62.9, "cost_ratio": 1.06, "gain60": 15.1, "status_code": 31, "pos_pct": 0, "pos_pct_conservative": 35, "pos_pct_aggressive": 45, "final_pos": 0, "zones": {"dip_px": 26.28, "dip20_px": 26.2, "dip_deep_px": 26.2, "stop_line": 25.1, "buy_lo": 26.2, "buy_hi": 26.36, "split30_px": 27.07, "split25_px": 27.07, "tp70_px": 28.12, "be_px": 26.33, "lock5_px": 27.59, "sell_lo": 27.1, "sell_hi": 27.86, "bo_lo": null, "bo_hi": null, "hard_res": 26.63, "res_is_hard": true, "hard_dist_pct": 0.83, "zone_squeezed": true, "buy_timing": "V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(26.20~26.28)缩量拐头低吸", "sell_timing": "👑推荐卖10·T+5 ｜ 🎯卖7·T+5：-4.5%损(25.10)/+3%(27.07)卖半/余半保本(26.33)冲+7%(28.12)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(27.86)锁+5%(27.59)/T+5清"}, "why_pick": "[V19.0 S级主力·6灯强突] 6灯全亮真突破+避开2~3x假突破坑(量比1.9x/筹峰7.2)，6年实测卖7胜率76.6%/卖10 PF 3.53，须老王验资通过", "core_risk": "仅限G3季线+满血绿灯+周一~周四开仓！09:45后踩26.20~26.28拐头低吸(稳健35%/激进45%仓)，配卖模式推荐走卖10·T+5，死守25.10", "price_xi": 26.28, "price_xi_deep": 26.2, "price_stop": 25.1, "price_sell": 27.07, "c1_cmd": "指令:【S级·6灯强突】V19.0放量真突破", "c2_top": "红柱加速流入｜底峰厚锁仓｜成本比1.06", "c2_bot": "日线估算资金:V19.0四核多头共振，待老王明暗盘终审确认", "c3_top": "1大势亮 2多空亮 3量能亮 4承接亮 5动能亮 6拐点亮", "c3_bot": "6亮0灭｜🚀6灯强突允许区", "c4_top": "浅绿低吸26.20~26.28｜防针损(-4.5%)25.10｜卖7半27.07/卖10锁27.86(筹码主峰)", "c4_bot": "买：V19.0买法：仅G3季线+满血绿灯+周一~周四开仓！次日开盘须在-3.0%~+1.0%(09:30~09:45禁买)，09:45后回踩-0.5%~-0.8%(26.20~26.28)缩量拐头低吸 ｜ 卖：👑推荐卖10·T+5 ｜ 🎯卖7·T+5：-4.5%损(25.10)/+3%(27.07)卖半/余半保本(26.33)冲+7%(28.12)或T+5清 ｜ 👑卖10·T+5：+2.5%抬保本/+6%(27.86)锁+5%(27.59)/T+5清", "has_fatal_risk": false, "bad_red_tags": [], "bad_red_reasons": [], "bad_yellow_tags": [], "blocked_reason": "", "lw_mingpan": "483.88", "lw_anpan": "11555.26", "lw_total": 12039.14, "lw_ts": "2026-12-05 16:10:45", "signal": "🚫 股票与资金合格 · 遇今日大盘/时间红锁暂不开仓", "signal_tip": "个股与老王资金均已合格，但今日触发总闸拦截（中证1000跌破20日线 ＋ 广度未达满血绿灯(涨10.3%/3日均44.8%)），严守纪律今日管住手不开新仓，等下个暖盘周一至周四再做。", "lw_keep": true, "profile": {"ind": "中药Ⅱ", "org_name": "", "province": "", "concepts": ["医药生物", "中药Ⅱ", "中药Ⅲ", "基金减仓", "医药医疗风格", "中盘股", "价值股", "中特估", "深证100R", "深成500", "HS300_", "医药电商", "特色药", "病原体防治", "创新药", "化妆品概念", "流感", "维生素"], "main_biz": "", "brief": "", "highlights": [{"t": "经营范围", "c": "药品的开发、生产、销售;中药材种植;相关技术开发、转让、服务;生产所需的机械设备和原材料的进口业务;自产产品的出口(国家限定公司经营或禁止进出口的商品及技术除外);预包装食品(不含复热)的批发;化妆品及一类医疗器械的开发、销售;自有物业租赁、机动车停放服务(最终表述以工商核准登记为准)。"}, {"t": "CHC健康消费产品", "c": "公司CHC健康消费产品主要覆盖感冒、胃肠、皮肤、肝胆、儿科、骨科、妇科等品类，并持续丰富品种。基于“999”主品牌构建横跨全生命周期、纵贯全健康管理场景的“1+N”的品牌矩阵。结合行业发展机会，以良好体验的产品和优质的服务，满足每一个家庭成员全周期、多层次的健康需求。"}, {"t": "处方药产品", "c": "公司处方药产品覆盖心血管及代谢、肿瘤、呼吸、神经/精神、消化、骨科、抗感染等治疗领域，天士力、昆药集团、华润三九三大品牌旗下拥有复方丹参滴丸、血塞通三七系列产品、养血清脑颗粒、参附注射液、华蟾素片剂及注射剂、注射用重组人尿激酶原、示踪用盐酸米托蒽醌注射液、注射用头孢比罗酯钠等药品，在医院端享有较高声誉。公司中药配方颗粒及中药饮片致力于打造“原质原味”的999中药配方颗粒和“三九本草悟”中药饮片。"}, {"t": "医药行业", "c": "2026年上半年，国内宏观经济韧性彰显、稳步复苏，医药行业处在产业结构深度调整周期。医保控费、药品集采常态化持续重塑行业竞争生态，行业短期阶段性压力仍客观存在。受多重因素影响，艾昆纬调低中国药品市场整体增速预期，预计2026—2030年复合增长率约为1.7%。米内网数据库显示，2026年一季度中国药品市场规模同比下滑1.3%。放眼长远，在政策与需求双重驱动下，医药行业正迈向高质量发展新阶段，结构调整过程中蕴藏着新的发展机遇。叠加人口老龄化程度加深的时代背景，医药行业的长期成长逻辑依旧坚实。"}, {"t": "聚力创新的高质量研发能力", "c": "自我诊疗领域以消费者需求为核心，聚焦优势品类，构建多元化产品矩阵；处方药领域以临床价值为导向，深耕重点领域研发，围绕公司战略方向，构筑研发管线梯队。打造系统化的研发体系：公司设立涵盖创新药物研究院、中医中药研究院、健康药物研究院、先进递送研究院、中药资源研究院、工艺技术研究院、AI研究院、深蓝实验室、伏羲实验室、水滴实验室的“七院三室”研发体系，捕捉战略发展机遇，挖掘创新潜力。加强科技人才梯队建设，通过“培养+引进”，加强科技人才队伍建设，建立产学研合作基地，通过联合培养、项目合作等方式，为研发战略目标落地提供了人才支撑和资源保障。构建优质的创新平台矩阵，公司先后建有国家中成药工程技术研究中心、国家企业技术中心、经典名方现代中药创制全国重点实验室等国家级、省级创新平台，加强关键共性技术攻关，整合行业资源，实现技术与成果孵化；2026年7月召开国家科学技术奖励大会，华润三九再次荣获国家科学技术进步奖二等奖，目前公司已获得10项国家科技进步二等奖。"}, {"t": "深耕品牌的多品牌矩阵", "c": "公司采用“1+N”品牌策略，凭借较强的品牌运作能力和资源整合能力构建多品牌矩阵。CHC领域，公司以家庭常见疾病治疗及健康管理为出发点，积极向健康管理、康复慢病管理方向延伸，在“999”家庭常备主品牌的基础上，持续强化“天和”骨科、“顺峰”皮肤、“澳诺”钙等受消费者认可的药品品牌；公司“777”品牌致力于构建“三七就是777”品牌认知，做大做强三七口服制剂品类；同时拥有至今646年历史、中国五大中药老字号之一的“昆中药1381”品牌，并持续推动品牌升级，书写精品国药时代新篇；在处方药领域，拥有“天士力”等以创新驱动为核心的医药品牌，通过研发创新与院内外相结合的学术推广持续强化学术品牌建设。"}]}}]};
 let CHARTS_MAP = {};
 let CHARTS_LOADED = false;
 let INTRADAY_CACHE = {};
@@ -2810,7 +2883,59 @@ async function submitDualScreen() {
   await triggerCloudWatch("screen_and_watch", { use_sys1: String(u1), use_sys2: String(u2), v19_risk_mode: RISK_MODE, clear_old_auto: String(clr) });
 }
 
-function buildPriceRulerHtml(ruler, livePx) {
+function humanizeRulerLabel(rawLabel, key) {
+  const s = String(rawLabel || "").trim();
+  const k = String(key || "").toLowerCase();
+  if (k === "stop" || /损|废|防线/.test(s)) return /砸穿|作废/.test(s) ? "🔴 砸穿作废" : "🔴 跌破认错";
+  if (k === "dip_lo" || /温和|水下|深/.test(s)) return /水下/.test(s) ? "🟢 水下低吸" : "🟢 舒服低吸";
+  if (k === "dip_hi" || /标准|浅绿|企稳|买/.test(s)) return "🟢 企稳接回";
+  if (/强压|压力/.test(s)) return "🧱 头顶强压";
+  if (/卖半/.test(s)) return "🎯 冲高卖半";
+  if (/锁/.test(s)) return "🎯 冲高锁利";
+  if (/止盈|目标/.test(s)) return "🎯 冲高留神";
+  return s.replace(/\([^)]*\)/g, "").trim() || "关键价位";
+}
+
+function getEffectiveRulerForStock(r, viewSys, isStandaloneDiag) {
+  const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
+  const base = card.ruler ? JSON.parse(JSON.stringify(card.ruler)) : null;
+  const px = Number(r.price || 0);
+  const da = r.deep_audit || null;
+  if (!base && !(px > 0)) return null;
+  const ru = base || {
+    title: "实时动态价格条",
+    stage: "",
+    cur_px: px,
+    stop_line: Math.round(px * 0.955 * 100) / 100,
+    buy_lo: Math.round(px * 0.985 * 100) / 100,
+    buy_hi: Math.round(px * 0.995 * 100) / 100,
+    sell_lo: Math.round(px * 1.035 * 100) / 100,
+    sell_hi: Math.round(px * 1.07 * 100) / 100,
+    items: [],
+  };
+  ru.cur_px = px || Number(ru.cur_px || 0);
+  if (isStandaloneDiag && da && Number(da.first_res_px) > 0) {
+    const supV = Number(da.first_sup_px || ru.buy_lo || px * 0.985);
+    const stopV = Number(ru.stop_line || Math.round(px * 0.955 * 100) / 100);
+    const bLo = Math.round(Math.max(stopV * 1.01, Math.min(supV, px * 0.992)) * 100) / 100;
+    const bHi = Math.round(Math.max(bLo, Math.min(px * 0.996, Number(ru.buy_hi || px * 0.995))) * 100) / 100;
+    const resV = Number(da.first_res_px);
+    ru.stop_line = stopV;
+    ru.buy_lo = bLo;
+    ru.buy_hi = bHi;
+    ru.sell_lo = resV;
+    ru.sell_hi = Math.max(resV, Math.round(px * 1.07 * 100) / 100);
+    ru.items = [
+      { key: "stop", label: "🔴 跌破认错", price: stopV, copy: stopV.toFixed(2), tone: "bad" },
+      { key: "dip_lo", label: "🟢 舒服低吸", price: bLo, copy: bLo.toFixed(2), tone: "good" },
+      { key: "dip_hi", label: "🟢 企稳接回", price: bHi, copy: bHi.toFixed(2), tone: "good" },
+      { key: "res", label: "🧱 头顶强压", price: resV, copy: resV.toFixed(2), tone: "warn" },
+    ];
+  }
+  return ru;
+}
+
+function buildPriceRulerHtml(ruler, livePx, rCtx) {
   if (!ruler || !Array.isArray(ruler.items) || !ruler.items.length) return "";
   const px = Number(livePx || ruler.cur_px || 0);
   const stopV = Number(ruler.stop_line || 0);
@@ -2826,14 +2951,24 @@ function buildPriceRulerHtml(ruler, livePx) {
   const toPct = v => Math.max(2, Math.min(98, ((v - minP) / (maxP - minP)) * 100));
   const xStop = toPct(stopV), xBL = toPct(bLo), xBH = toPct(bHi), xSL = toPct(sLo), xSH = toPct(sHi), xCur = toPct(px);
 
+  const isZt = Boolean(rCtx && (rCtx.is_zt || Number(rCtx.change_pct || 0) >= 9.5));
+  let plainStage = "";
+  if (isZt) plainStage = "🔥 已封涨停 · 今天别追，等明天回踩";
+  else if (stopV > 0 && px <= stopV) plainStage = "🔴 已破防守线 · 注意认错避险";
+  else if (bLo > 0 && bHi >= bLo && px >= bLo && px <= bHi) plainStage = "🟢 正处于舒服低吸区间内";
+  else if (sLo > 0 && px >= sLo) plainStage = "🟠 已到冲高阻力/止盈带，防回落";
+  else if (bHi > 0 && px > bHi) plainStage = "⏳ 高于低吸区，耐心等回踩";
+  else plainStage = "🔵 处于支撑与买区之间，观察企稳";
+
   const itemsHtml = ruler.items.map(it => {
     const pVal = Number(it.price || 0);
     const pStr = pVal > 0 ? pVal.toFixed(2) : "-";
+    const cnLbl = humanizeRulerLabel(it.label, it.key);
     return `
       <div class="ri-box">
-        <div class="ri-k">${esc(it.label)}</div>
+        <div class="ri-k">${esc(cnLbl)}</div>
         <div class="ri-v ${esc(it.tone || 'hi')}">${pStr}</div>
-        <button type="button" class="copy-px-btn" onclick="copyText('${esc(it.copy || pStr)}','${esc(it.label)}')">📋 复制</button>
+        <button type="button" class="copy-px-btn" onclick="copyText('${esc(it.copy || pStr)}','${esc(cnLbl)}')">📋 复制</button>
       </div>
     `;
   }).join("");
@@ -2841,8 +2976,8 @@ function buildPriceRulerHtml(ruler, livePx) {
   return `
     <div class="ruler-card">
       <div class="ruler-hd">
-        <span>📏 ${esc(ruler.title || "可视化价格标尺")}</span>
-        <span class="ruler-stage">${esc(ruler.stage || "")}</span>
+        <span>📏 实时动态盯盘价位条（现价 ${px.toFixed(2)} · 15秒自动滑动）</span>
+        <span class="ruler-stage">${esc(plainStage)}</span>
       </div>
       <div class="ruler-wrap">
         <div class="ruler-dot-lbl" style="left:${xCur}%;">现 ${px.toFixed(2)}</div>
@@ -4178,33 +4313,71 @@ function buildChipProfileOption(cp, isZoomed) {
   };
 }
 
-function buildDeepAuditSectionHtml(da) {
+function buildDeepAuditSectionHtml(da, rCtx) {
   if (!da) return "";
   const tone = da.pull_tone || "warn";
+  const ov = Number(da.ov_2_12_pct != null ? da.ov_2_12_pct : 15);
+  const win = Number(da.winner != null ? da.winner : 50);
+  const sup = Number(da.sup_0_10_pct != null ? da.sup_0_10_pct : 30);
+  const resPx = Number(da.first_res_px || 0);
+  const supPx = Number(da.first_sup_px || 0);
+  const pkPx = Number(da.main_peak_px || 0);
+  const isZt = Boolean(rCtx && (rCtx.is_zt || Number(rCtx.change_pct || 0) >= 9.5));
+  const lwRed = Boolean(rCtx && rCtx.lw_3layer && rCtx.lw_3layer.has_lw && rCtx.lw_3layer.tier === "red");
+
+  const lineTop = ov <= 8
+    ? `上面几乎空了（没多少套牢盘挡路），主力真想拉的话很轻松${resPx > 0 ? `，往上先看 ${resPx.toFixed(2)} 附近` : ""}。`
+    : (ov <= 16
+      ? `上方抛压不算重，拉升阻力可控${resPx > 0 ? `，第一道坎在 ${resPx.toFixed(2)} 附近` : ""}。`
+      : `头顶压了不少套牢筹码，拉到 ${resPx > 0 ? resPx.toFixed(2) : "上方"} 一带容易遇到解套盘砸下来。`);
+
+  const lineBot = win >= 85
+    ? `下面几乎全是赚钱的筹码${pkPx > 0 ? `（主力成本多在 ${pkPx.toFixed(2)} 一带）` : ""}，大家手里都赚着钱，筹码很活跃。`
+    : (sup >= 35
+      ? `脚下承接筹码堆得比较厚实${supPx > 0 ? `（重点支撑看 ${supPx.toFixed(2)} 附近）` : ""}，回调时有人托底。`
+      : `脚下承接筹码偏薄，一旦跌破 ${supPx > 0 ? supPx.toFixed(2) : "下方支撑"} 容易没人接盘。`);
+
+  let lineGuard = "";
+  if (lwRed) {
+    lineGuard = "老王资金已经亮出逃红灯，明天严防主力借冲高出货，绝不盲目接飞刀。";
+  } else if (isZt || win >= 88) {
+    lineGuard = "今天涨得猛、下面赚钱的人太多，明天一旦冲不动，要防着大家一起获利砸盘，不追高、等回踩。";
+  } else if (ov >= 22) {
+    lineGuard = `冲到 ${resPx > 0 ? resPx.toFixed(2) : "前高"} 附近如果放量冲不过，要防冲高回落；跌破止损线果断离场。`;
+  } else {
+    lineGuard = `重点盯住 ${supPx > 0 ? supPx.toFixed(2) : "脚下支撑"} 不能有效跌破，企稳放量才更有把握。`;
+  }
+
   return `
     <div class="chip-audit-card ${esc(tone)}">
       <div class="ca-head">
-        <div class="ca-title">🔍 全维度筹码与拉升深度体检（300日真实筹码 + 量价 + 老王印证）</div>
+        <div class="ca-title">📊 筹码分布图与大白话体检（左图原样看形 · 右字 3 句看懂）</div>
         <div class="ca-badges">
           <span class="ca-pill ${esc(tone)}">${esc(da.pull_grade || "综合评估")}</span>
-          <span class="ca-pill">盈亏比 <b>${da.rr_space ?? "-" }:1</b></span>
-          <span class="ca-pill">近压套牢 <b>${da.ov_2_12_pct ?? "-"}%</b></span>
         </div>
       </div>
       <div class="ca-grid">
         <div class="ca-chart-box" id="chipPaneBox">
           <div class="pane-hd">
-            <div class="pane-t" style="color:#facc15;">📊 筹码峰分布（红=获利 / 灰蓝=套牢）</div>
+            <div class="pane-t" style="color:#facc15;">📊 筹码峰分布（红=赚钱筹码 / 灰蓝=套牢筹码）</div>
             <span class="pane-z" data-html2canvas-ignore="true">🔍放大</span>
           </div>
           <div id="chChip" class="c-chip"></div>
-          <div class="pane-bot">主峰 ${Number(da.main_peak_px || 0).toFixed(2)} ｜ 70%密集 ${Number(da.chip70_lo || 0).toFixed(2)}~${Number(da.chip70_hi || 0).toFixed(2)}</div>
+          <div class="pane-bot">主力成本峰 ${pkPx.toFixed(2)} ｜ 密集区 ${Number(da.chip70_lo || 0).toFixed(2)}~${Number(da.chip70_hi || 0).toFixed(2)}</div>
         </div>
-        <div class="ca-text-list">
-          <div class="ca-row"><b class="lbl">📦 筹码位置</b>${esc(da.chip_text || "-")}</div>
-          <div class="ca-row"><b class="lbl p">🧱 压力支撑</b>${esc(da.pressure_text || "-")}</div>
-          <div class="ca-row"><b class="lbl e">🚀 易拉依据</b>${esc(da.ease_text || "-")}</div>
-          <div class="ca-row"><b class="lbl z">🎯 买卖禁区</b>${esc(da.zone_text || "-")}</div>
+        <div class="ca-plain-list">
+          <div class="ca-plain-row"><b class="pl">🧱 上面有没有拦路虎</b>${esc(lineTop)}</div>
+          <div class="ca-plain-row"><b class="pl g">💰 下面赚钱的多不多</b>${esc(lineBot)}</div>
+          <div class="ca-plain-row"><b class="pl r">🛡️ 明天重点防什么</b>${esc(lineGuard)}</div>
+          <details class="ca-raw-fold" data-html2canvas-ignore="true">
+            <summary><span>查看原始筹码数据与百分比</span><span>展开 ▾</span></summary>
+            <div class="ca-raw-body">
+              <div class="ca-row"><b class="lbl">📦 筹码位置</b>${esc(da.chip_text || "-")}</div>
+              <div class="ca-row"><b class="lbl p">🧱 压力支撑</b>${esc(da.pressure_text || "-")}</div>
+              <div class="ca-row"><b class="lbl e">🚀 易拉依据</b>${esc(da.ease_text || "-")}</div>
+              <div class="ca-row"><b class="lbl z">🎯 买卖禁区</b>${esc(da.zone_text || "-")}</div>
+            </div>
+          </details>
         </div>
       </div>
     </div>
@@ -4341,34 +4514,234 @@ function isDiagStandaloneStock(r) {
   return r.source === "manual" || r.source === "smart" || r.group === "一键智选" || r.pool_type === "DIAG";
 }
 
-function buildDiagStandaloneTopCardHtml(r, d6, px) {
-  const tot = d6 ? Number(d6.total || 0) : 0;
-  const grade = (d6 && d6.grade) || "综合体检中";
-  const da = r.deep_audit || {};
+function humanizeDimRedReason(dim) {
+  if (!dim) return "";
+  const k = String(dim.k || "");
+  if (k === "pos") return "当前位置偏高，追高性价比差";
+  if (k === "chip") return "头顶套牢压顶太近，往上空间偏窄";
+  if (k === "trend") return "周线或短线走势偏弱，还没走稳";
+  if (k === "vol") return "近期量价配合一般，吸筹力度不足";
+  if (k === "lw") return "老王明暗盘主力资金偏弱或出逃";
+  if (k === "fund") return "基本面存在亏损或弱势板块拖累";
+  return `${dim.name}偏弱`;
+}
+
+// 统一三套评价系统的「最顶部 3 秒大白话操作决策卡」（严守：涨停锁死别追 + 红灯一票否决绝不亮绿牌）
+function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
+  const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
   const lw3 = r.lw_3layer || {};
+  const da = r.deep_audit || {};
+  const d6 = r.diag_6d || null;
+  const px = Number(r.price || 0);
+  const chg = Number(r.change_pct || 0);
+  const isH = isHolding(r);
+  const isZt = Boolean(r.is_zt) || chg >= 9.5;
   const hasLw = Boolean(lw3.has_lw);
   const lwRed = hasLw && lw3.tier === "red";
-  const mainAction = lwRed
-    ? `⛔ 暂不建议介入：${esc(lw3.veto_reason || "老王明暗盘资金亮红灯")}`
-    : (tot >= 75
-      ? `🟢 质地较优（诊${tot}分）：低位/筹码结构健康，可等盘中低吸区与老王承接确认后轻仓试探，严守止损。`
-      : (tot >= 55
-        ? `🟡 中性观望（诊${tot}分）：${esc(da.zone_text || "重点看支撑位与量能配合，不盲目追高。")}`
-        : `🔴 偏弱谨慎（诊${tot}分）：${esc(da.zone_text || "当前压顶或趋势偏弱，建议观望为主。")}`));
+  const lwYellow = hasLw && lw3.tier === "yellow";
+  const fatalBad = Boolean(r.has_fatal_risk || r.is_loss);
+  const isReject = card.status === "REJECT";
+  const isMacroLock = (!isStandaloneDiag) && (
+    card.status === "MACRO_LOCK"
+    || (viewSys === "sys1" && STATE.g3_gate && STATE.g3_gate.allow_open === false)
+    || (viewSys === "sys2" && STATE.sys2_gate && (card.cond_id === "COND_F01_VCP" ? !STATE.sys2_gate.f01_gate_ok : !STATE.sys2_gate.f05_gate_ok))
+  );
+  const waitLw = (!isStandaloneDiag) && card.status === "WAIT_LW";
+
+  // 汇总全部红灯项（任何一条亮起都将一票否决顶部“直接买”绿牌）
+  const redAlerts = [];
+  if (fatalBad) redAlerts.push(r.is_loss ? "公司业绩亏损，踩中主板排雷红线" : "触发风控排雷硬伤");
+  if (lwRed) redAlerts.push(lw3.veto_reason || "老王明暗盘显示主力出逃或明拉暗砸");
+  if (isZt) redAlerts.push("今天已经封涨停，买不进也别排板追高");
+  if (isMacroLock) {
+    const lr = (viewSys === "sys1" && STATE.g3_gate && Array.isArray(STATE.g3_gate.lock_reasons) && STATE.g3_gate.lock_reasons.length)
+      ? STATE.g3_gate.lock_reasons.join("、").replace(/MA3\s*/g, "3日均")
+      : "大盘环境或周五安全带关闭";
+    redAlerts.push(`今日大盘总闸暂锁（${lr}）`);
+  }
+  const d6Dims = (d6 && Array.isArray(d6.dims)) ? d6.dims : [];
+  const d6Reds = d6Dims.filter(it => Number(it.max || 1) > 0 && (Number(it.sc || 0) / Number(it.max || 1)) <= 0.35);
+  if (isStandaloneDiag && d6Reds.length) {
+    d6Reds.forEach(rd => {
+      const msg = humanizeDimRedReason(rd);
+      if (msg && !redAlerts.some(x => x.includes(msg.slice(0, 6)))) redAlerts.push(msg);
+    });
+  } else if (Number(da.ov_2_12_pct || 0) >= 25 || (da.rr_space != null && Number(da.rr_space) < 0.9)) {
+    redAlerts.push("头顶套牢压顶太近，眼下追高空间太窄");
+  }
+
+  // 1) 没仓位大白话结论
+  let noPosTxt = "", noPosCls = "warn", cardTone = "warn";
+  const posCalc = (!isH && card.show_position) ? calcSharesLine(r, viewSys) : "";
+  if (fatalBad || lwRed || isReject) {
+    noPosTxt = "🔴 直接放弃，别买（硬伤或主力暗盘出逃）";
+    noPosCls = "stop"; cardTone = "stop";
+  } else if (isZt) {
+    noPosTxt = "🟡 好票，但今天涨停别去追（等明天回踩再看）";
+    noPosCls = "warn"; cardTone = "warn";
+  } else if (isMacroLock) {
+    noPosTxt = "🟡 票不错，但今天大盘亮红灯先忍住（等暖盘再吸）";
+    noPosCls = "warn"; cardTone = "warn";
+  } else if (waitLw) {
+    noPosTxt = "🟡 底子不错，先点「⚡ 一键更新老王」验主力再动手";
+    noPosCls = "warn"; cardTone = "warn";
+  } else if (redAlerts.length > 0) {
+    const d6Tot = d6 ? Number(d6.total || 0) : 60;
+    if (isStandaloneDiag && d6Tot < 50) {
+      noPosTxt = "🔴 综合偏弱，今天先观望别下手";
+      noPosCls = "stop"; cardTone = "stop";
+    } else {
+      noPosTxt = "🟡 好票，但现在有红灯提醒（别追高，等回踩再买）";
+      noPosCls = "warn"; cardTone = "warn";
+    }
+  } else if (isStandaloneDiag) {
+    const d6Tot = d6 ? Number(d6.total || 0) : 60;
+    if (d6Tot >= 72 && hasLw) {
+      noPosTxt = "🟢 质地和主力都不错，回踩下方绿色区间企稳可轻仓试探";
+      noPosCls = "good"; cardTone = "buy";
+    } else if (d6Tot >= 60) {
+      noPosTxt = hasLw ? "🟡 整体尚可，不追高、等回踩支撑附近再找机会" : "🟡 走势还不错，建议先验老王暗盘，回踩绿色区再考虑";
+      noPosCls = "warn"; cardTone = "warn";
+    } else {
+      noPosTxt = "🔴 综合一般偏弱，宁可错过也别勉强下单";
+      noPosCls = "stop"; cardTone = "stop";
+    }
+  } else if (card.status === "BUY_TRIGGER" || card.status === "T1_WAIT_DIP") {
+    noPosTxt = `🟢 合规可低吸：等回踩下方绿色区企稳动手${posCalc ? `（${posCalc}）` : ""}`;
+    noPosCls = "good"; cardTone = "buy";
+  } else if (card.status === "T0_TAIL_WATCH") {
+    noPosTxt = `🟢 尾盘观察：14:35后稳在均价线上可轻仓介入${posCalc ? `（${posCalc}）` : ""}`;
+    noPosCls = "good"; cardTone = "buy";
+  } else if (card.status === "T0_READY") {
+    noPosTxt = `🟡 今日新过关，按纪律等明天早盘回踩绿色区低吸${posCalc ? `（${posCalc}）` : ""}`;
+    noPosCls = "warn"; cardTone = "warn";
+  } else {
+    noPosTxt = "🟡 暂未到标准买点，先放着观察，不追高";
+    noPosCls = "warn"; cardTone = "warn";
+  }
+
+  // 2) 有仓位大白话结论
+  let hasPosTxt = "", hasPosCls = "good";
+  const hc = Number(r.hold_cost || 0);
+  const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
+  const halfPx = Number(r.hold_half_sell_px || 0);
+  if (fatalBad || lwRed) {
+    hasPosTxt = "🔴 主力暗盘出逃或有硬伤，趁反抽抓紧减仓，破止损线立刻走";
+    hasPosCls = "stop";
+  } else if (isZt) {
+    hasPosTxt = "🟢 封板很稳，先安心拿着别卖飞";
+    hasPosCls = "good";
+  } else if (isH && pnl !== null) {
+    const hardLim = (r.hold_strategy_id === "sys2_v193" && r.exit_profile && r.exit_profile.cond_id === "COND_F01_VCP") ? -6.5 : (r.hold_strategy_id === "sys2_v193" ? -5.2 : -4.5);
+    if (pnl <= hardLim) { hasPosTxt = `🔴 已跌破硬止损线（浮亏 ${pnl.toFixed(1)}%），严守纪律立刻认错走`; hasPosCls = "stop"; }
+    else if (halfPx > 0 && pnl <= 0.3) { hasPosTxt = "🟠 已回踩保本成本线，清掉余半绝不把盈利变亏损"; hasPosCls = "warn"; }
+    else if (halfPx <= 0 && pnl >= 3.0) { hasPosTxt = `🎯 已赚 +${pnl.toFixed(1)}%，冲高可先卖一半落袋，余半守成本防卖飞`; hasPosCls = "good"; }
+    else if (pnl < -1.8) { hasPosTxt = `🟡 当前浮亏 ${pnl.toFixed(1)}%，紧盯分时均价与下方认错止损线`; hasPosCls = "warn"; }
+    else { hasPosTxt = `🟢 持仓走势正常（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%），守好止损线先拿着`; hasPosCls = "good"; }
+  } else if (redAlerts.length > 0 && !isMacroLock) {
+    hasPosTxt = "🟡 冲到上方压力区若拉不动留意减仓，跌破防守线果断走";
+    hasPosCls = "warn";
+  } else {
+    hasPosTxt = "🟢 只要不破下方认错止损线就先拿着，冲到阻力区再看要不要落袋";
+    hasPosCls = "good";
+  }
+
+  // 3) 一句话人话
+  const ov = Number(da.ov_2_12_pct != null ? da.ov_2_12_pct : 15);
+  const chipBrief = ov <= 10 ? "上面几乎没套牢盘挡路" : (ov <= 18 ? "上方抛压不算重" : "头顶套牢阻力偏重");
+  const lwBrief = !hasLw ? "还没验老王主力明暗盘" : (lwRed ? "老王显示主力暗盘在偷跑" : (lwYellow ? "老王资金略有分歧" : "老王明暗盘主力真金承接"));
+  let oneSentence = "";
+  if (lwRed) oneSentence = `图形看着再诱人也别信，${lwBrief}，现在冲进去容易接盘吃套。`;
+  else if (isZt) oneSentence = `底子挺硬、${chipBrief}、${lwBrief}；但今天已经涨停拉高了，现在追进去容易帮别人抬轿子。`;
+  else if (isMacroLock) oneSentence = `个股本身底子不错（${chipBrief}、${lwBrief}），纯粹是今天大盘环境不给力，先管住手等暖盘。`;
+  else if (isStandaloneDiag) oneSentence = `这只自选股${chipBrief}、${lwBrief}；${redAlerts.length ? "眼下有红灯短板，别急着追高，等回踩更有性价比。" : "整体比较健康，按下方价格条逢低盯紧就行。"}`;
+  else oneSentence = `本策略信号已到位（${chipBrief}、${lwBrief}）；${noPosCls === "good" ? "按下方绿色低吸价耐心等企稳，破红线认错。" : "先按上方提示把关，切忌情绪化追高。"}`;
+
+  // 4) 记住 3 个价
+  const stopV = Number((ruler && ruler.stop_line) || 0);
+  const buyV = Number((ruler && (ruler.buy_lo || ruler.buy_hi)) || 0);
+  const sellV = Number((ruler && ruler.sell_lo) || 0);
+  const threePricesHtml = (stopV > 0 && buyV > 0 && sellV > 0)
+    ? `<div class="pdec-prices">记住 3 个价：跌破 <b class="bad">${stopV.toFixed(2)}</b> 认错走 ｜ 回踩 <b class="good">${buyV.toFixed(2)}</b> 附近找机会 ｜ 冲到 <b class="hi">${sellV.toFixed(2)}</b> 附近留意${isStandaloneDiag ? "压力" : "止盈"}</div>`
+    : "";
+
+  const sysTag = isStandaloneDiag
+    ? "🩺 一键诊股 · 3 秒操作决策"
+    : (viewSys === "sys2" ? "🔷 首板与起爆 · 3 秒操作决策" : "🏆 四核波段 · 3 秒操作决策");
+  const scoreTxt = isStandaloneDiag
+    ? (d6 ? `诊 ${d6.total} / 100 分` : "体检中")
+    : (viewSys === "sys2" ? `${Math.round(Number(card.score || 0)) || "-"} 分` : `${Number(card.rank_score ?? r.rank_score ?? 0)} 分`);
+  const extraLink = isStandaloneDiag
+    ? `<button type="button" class="pill-btn" style="padding:2px 8px;font-size:10.6px;" onclick="openStockDetail('${esc(r.code)}','sys1',{preserveScroll:true,forceStrategyView:true})">看双策略四图 →</button>`
+    : "";
 
   return `
-    <div class="diag-hero-card">
-      <div class="dh-top">
-        <span class="dh-tag">🩺 一键诊股 · 独立综合评价页（与双选股系统物理隔离）</span>
-        <span class="dh-score">综合得分：诊 ${tot} / 100 分</span>
+    <div class="pdec-card ${cardTone}">
+      <div class="pdec-hd">
+        <span class="pdec-badge">${sysTag}</span>
+        <div class="pdec-hd-r">
+          <span class="pdec-sc">${esc(scoreTxt)}</span>
+          ${extraLink}
+        </div>
       </div>
-      <div class="dh-verdict">${grade}（现价 ${px.toFixed(2)}）</div>
-      <div class="dh-summary">${mainAction}</div>
-      <div class="dh-switch-note">
-        <span>${hasLw ? `老王资金：${esc(lw3.day_badge || "已核验")}` : "提示：点上方「⚡ 一键更新老王」可把主力明暗盘计入第五维得分"}</span>
-        <button type="button" class="pill-btn" onclick="openStockDetail('${esc(r.code)}','sys1',{preserveScroll:true,forceStrategyView:true})">看原双策略四图 →</button>
+      <div class="pdec-acts-grid">
+        <div class="pdec-act-box ${noPosCls}">
+          <div class="pdec-act-k">没仓位的</div>
+          <div class="pdec-act-v">${esc(noPosTxt)}</div>
+        </div>
+        <div class="pdec-act-box ${hasPosCls}">
+          <div class="pdec-act-k">有仓位的</div>
+          <div class="pdec-act-v">${esc(hasPosTxt)}</div>
+        </div>
       </div>
+      <div class="pdec-human"><b>💬 一句话人话：</b>${esc(oneSentence)}</div>
+      ${redAlerts.length ? `<div class="pdec-red">⚠️ <b>红灯提醒：</b>${esc(redAlerts.join("；"))}。</div>` : ""}
+      ${threePricesHtml}
     </div>
+  `;
+}
+
+// 中间极简大白话体检摘要 + 折叠查看原始数据与六维具体分数（彻底告别满屏绕口百分比！）
+function buildPlainBriefFoldHtml(r, viewSys, isStandaloneDiag, posLine) {
+  const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
+  const pd = card.plain_diag || {};
+  const lw3 = r.lw_3layer || {};
+  const d6 = r.diag_6d || null;
+  const px = Number(r.price || 0);
+
+  let sumLine = "";
+  if (d6 && Array.isArray(d6.dims) && d6.dims.length) {
+    const okList = d6.dims.filter(it => (Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) >= 0.6);
+    const badList = d6.dims.filter(it => (Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) <= 0.35);
+    const midCnt = d6.dims.length - okList.length - badList.length;
+    const okNames = okList.slice(0, 3).map(x => x.name).join("、");
+    const badNames = badList.map(x => `${x.name}偏弱`).join("、");
+    sumLine = `📋 体检大白话：6 项里 <b>${okList.length} 项健康</b>${okNames ? `（${okNames}）` : ""}${badList.length ? `，<b>${badList.length} 项亮红灯</b>（${badNames}）` : (midCnt > 0 ? `，${midCnt} 项一般` : "，全部表现稳健")}`;
+  } else {
+    sumLine = `📋 体检大白话：${esc(card.headline || "点击右侧展开查看详细指标与老王资金记录")}`;
+  }
+
+  return `
+    <details class="brief-fold">
+      <summary>
+        <span style="flex:1;min-width:180px;">${sumLine}</span>
+        <span class="bf-toggle" data-html2canvas-ignore="true">查看6项详分与原始数据 ▾</span>
+      </summary>
+      <div class="bf-body">
+        ${d6 ? buildDiag6dCardHtml(d6) : ""}
+        <div class="split-3-card">
+          <div class="s3-row"><span class="s3-lbl">① 价格位置</span><span>${esc((card.ruler && card.ruler.stage) || "查看上方动态价格条")}（现价 <b>${px.toFixed(2)}</b>）</span></div>
+          <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未查老王明暗盘（动手前先点上方「⚡ 一键更新老王」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
+          <div class="s3-row"><span class="s3-lbl s">③ 临盘动向</span><span>${esc(lw3.short_text || "隔5~10分钟复验老王即可查看即时承接强弱")}</span></div>
+        </div>
+        <div class="diag-card ${esc(card.tone || 'wait')}">
+          <div class="dc-hd">${esc(card.headline || "个股独立体检")}</div>
+          <div class="dc-line"><span class="dc-tag">现状</span>${esc(pd.status_line || "-")}</div>
+          <div class="dc-line"><span class="dc-tag m">资金</span>${esc(pd.money_line || "-")}</div>
+          <div class="dc-line"><span class="dc-tag a">怎么办</span>${esc(String(pd.action_line || "-").replace(/MA3\s*/g, "3日均"))}${posLine}</div>
+        </div>
+      </div>
+    </details>
   `;
 }
 
@@ -4384,6 +4757,8 @@ function buildDiagStandaloneChartsHtml(r, ch) {
   `;
 }
 
+let OPEN_IS_STANDALONE_DIAG = false;
+
 async function openStockDetail(code, viewSys, opts = {}) {
   const c = String(code || "").trim();
   const r = (STATE.rows || []).find(x => String(x.code).trim() === c);
@@ -4393,6 +4768,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
   const savedScrollTop = keepScroll ? dm.scrollTop : 0;
 
   const isStandaloneDiag = isDiagStandaloneStock(r) && !(opts && opts.forceStrategyView);
+  OPEN_IS_STANDALONE_DIAG = isStandaloneDiag;
 
   MODAL_OPEN_SEQ++;
   const mySeq = MODAL_OPEN_SEQ;
@@ -4400,7 +4776,6 @@ async function openStockDetail(code, viewSys, opts = {}) {
   OPEN_VIEW_SYS = viewSys || (r.sys2_active && !r.sys1_active ? "sys2" : "sys1");
 
   const card = (OPEN_VIEW_SYS === "sys2" ? r.sys2_card : r.sys1_card) || {};
-  const pd = card.plain_diag || {};
   const lw3 = r.lw_3layer || {};
   const px = Number(r.price || 0);
   const chg = Number(r.change_pct || 0);
@@ -4416,24 +4791,10 @@ async function openStockDetail(code, viewSys, opts = {}) {
     ? `<span class="ds-fpill ok">☁️ 云端双系统精标</span>`
     : `<span class="ds-fpill ok">⚡ 本地0.5秒独立双系统算图</span>`;
 
+  const effRuler = getEffectiveRulerForStock(r, OPEN_VIEW_SYS, isStandaloneDiag);
+
   const sheet = document.getElementById("detailSheet");
   sheet.className = isStandaloneDiag ? "detail-sheet is-diag-mode" : "detail-sheet";
-
-  const topEvalBlock = isStandaloneDiag
-    ? buildDiagStandaloneTopCardHtml(r, r.diag_6d, px)
-    : `
-      <div class="split-3-card">
-        <div class="s3-row"><span class="s3-lbl">① 价格位置</span><span>${esc((card.ruler && card.ruler.stage) || "查看上方价格标尺")}（现价 <b>${px.toFixed(2)}</b>）</span></div>
-        <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未查老王明暗盘（动手前先点上方「⚡ 一键更新老王」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
-        <div class="s3-row"><span class="s3-lbl s">③ 临盘动向</span><span>${esc(lw3.short_text || "隔5~10分钟复验老王即可查看即时承接强弱")}</span></div>
-      </div>
-      <div class="diag-card ${esc(card.tone || 'wait')}">
-        <div class="dc-hd">${esc(card.headline || "个股独立体检")}</div>
-        <div class="dc-line"><span class="dc-tag">现状</span>${esc(pd.status_line || "-")}</div>
-        <div class="dc-line"><span class="dc-tag m">资金</span>${esc(pd.money_line || "-")}</div>
-        <div class="dc-line"><span class="dc-tag a">怎么办</span>${esc(String(pd.action_line || "-").replace(/MA3\s*/g, "3日均"))}${posLine}</div>
-      </div>
-    `;
 
   sheet.innerHTML = `
     <div class="ds-head">
@@ -4462,9 +4823,9 @@ async function openStockDetail(code, viewSys, opts = {}) {
       <button class="ds-btn del" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')">🗑️ 移出</button>
     </div>
 
-    ${topEvalBlock}
-    ${r.diag_6d ? buildDiag6dCardHtml(r.diag_6d) : ""}
-    ${!isStandaloneDiag ? buildPriceRulerHtml(card.ruler, px) : ""}
+    <div id="detailDecisionSlot">${buildPlainDecisionCardHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, effRuler)}</div>
+    <div id="detailRulerSlot">${buildPriceRulerHtml(effRuler, px, r)}</div>
+    <div id="detailBriefSlot">${buildPlainBriefFoldHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, posLine)}</div>
 
     <div class="layer-sec-lbl"><span>一、主走势图（三周期秒切 · 轻点放大）</span><span>分时 · 十日曲线 · 日线</span></div>
     <div class="intraday-box" id="fsPaneBox">
@@ -4480,7 +4841,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
       <div id="chFs" class="c-intraday"></div>
     </div>
 
-    ${r.deep_audit ? buildDeepAuditSectionHtml(r.deep_audit) : buildPendingCalcCardHtml(c, r.name)}
+    <div id="detailChipSlot">${r.deep_audit ? buildDeepAuditSectionHtml(r.deep_audit, r) : buildPendingCalcCardHtml(c, r.name)}</div>
 
     <div class="layer-sec-lbl"><span>三、${isStandaloneDiag ? '🩺 一键诊股综合体检四图（趋势·获利盘压顶·吸筹量比·六灯）' : (OPEN_VIEW_SYS === 'sys2' ? '🔷 首板与起爆专属四联图（独立指标）' : '🏆 四核波段专属四联图（纯汉字标注＋共振雷达＋资金流＋六灯）')}</span><span>轻点放大</span></div>
     <div id="quadChartsBox" style="color:#cbd5e1;text-align:center;padding:18px;font-size:12px;">⏳ 正在极速加载专属四联图...</div>
@@ -4503,22 +4864,15 @@ async function openStockDetail(code, viewSys, opts = {}) {
     const localOk = await hydrateStockLocalFast(c, false);
     if (mySeq !== MODAL_OPEN_SEQ || OPEN_CODE !== c) return;
     if (localOk) {
-      const cardNew = (OPEN_VIEW_SYS === "sys2" ? r.sys2_card : r.sys1_card) || {};
-      const pdNew = cardNew.plain_diag || {};
-      const diagHd = sheet.querySelector(".diag-card .dc-hd");
-      if (diagHd) diagHd.textContent = cardNew.headline || "个股独立体检";
-      const diagLines = sheet.querySelectorAll(".diag-card .dc-line");
-      if (diagLines.length >= 3) {
-        diagLines[0].innerHTML = `<span class="dc-tag">现状</span>${esc(pdNew.status_line || "-")}`;
-        diagLines[1].innerHTML = `<span class="dc-tag m">资金</span>${esc(pdNew.money_line || "-")}`;
-        diagLines[2].innerHTML = `<span class="dc-tag a">怎么办</span>${esc(String(pdNew.action_line || "-").replace(/MA3\s*/g, "3日均"))}${posLine}`;
-      }
-      const pendEl = sheet.querySelector(".pending-calc-box");
-      if (pendEl && r.deep_audit) {
-        const tmp = document.createElement("div");
-        tmp.innerHTML = buildDeepAuditSectionHtml(r.deep_audit);
-        pendEl.replaceWith(tmp.firstElementChild);
-      }
+      const effRulerNew = getEffectiveRulerForStock(r, OPEN_VIEW_SYS, isStandaloneDiag);
+      const decEl = document.getElementById("detailDecisionSlot");
+      if (decEl) decEl.innerHTML = buildPlainDecisionCardHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, effRulerNew);
+      const ruEl = document.getElementById("detailRulerSlot");
+      if (ruEl) ruEl.innerHTML = buildPriceRulerHtml(effRulerNew, Number(r.price || 0), r);
+      const brEl = document.getElementById("detailBriefSlot");
+      if (brEl) brEl.innerHTML = buildPlainBriefFoldHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, posLine);
+      const cpEl = document.getElementById("detailChipSlot");
+      if (cpEl && r.deep_audit) cpEl.innerHTML = buildDeepAuditSectionHtml(r.deep_audit, r);
       if (!isModalOrInputBusy()) renderTable();
     }
   }
@@ -5593,6 +5947,11 @@ function refreshLiveQuotes() {
           const pNow = Number(curR.price || 0), cNow = Number(curR.change_pct || 0);
           mpEl.className = cNow >= 0 ? "up" : "down";
           mpEl.textContent = `${pNow.toFixed(2)} (${cNow >= 0 ? "+" : ""}${cNow.toFixed(2)}%)`;
+          const ruSlot = document.getElementById("detailRulerSlot");
+          if (ruSlot && pNow > 0) {
+            const effRu = getEffectiveRulerForStock(curR, OPEN_VIEW_SYS, OPEN_IS_STANDALONE_DIAG);
+            ruSlot.innerHTML = buildPriceRulerHtml(effRu, pNow, curR);
+          }
         }
       }
     } catch (_) {}
