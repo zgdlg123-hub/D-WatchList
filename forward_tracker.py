@@ -100,6 +100,72 @@ def save_json(path: str, obj: Any) -> None:
         json.dump(obj, f, ensure_ascii=False, indent=2)
 
 
+def normalize_records_store(raw: Any) -> Dict[str, Dict[str, Any]]:
+    """
+    无损兼容迁移历史旧版 forward_records.json 格式：
+    - 兼容旧版 {"updated_at": "...", "records": [...或{...}]} / {"items": [...]} 嵌套结构
+    - 兼容顶层混有 "updated_at"/"version" 等字符串元数据的字典（自动剔除非字典脏键）
+    - 兼容直接保存为列表 [...] 的旧版记录，自动补齐 track/id 字段不丢历史单
+    """
+    out: Dict[str, Dict[str, Any]] = {}
+
+    def _ingest_one(k_hint: Optional[str], obj: Any) -> None:
+        if not isinstance(obj, dict):
+            return
+        code = str(obj.get("code") or "").strip()
+        sig_d = str(obj.get("signal_date") or obj.get("date") or "").strip()
+        if not code and not sig_d:
+            return
+        rec = dict(obj)
+        if not rec.get("signal_date") and sig_d:
+            rec["signal_date"] = sig_d
+        if not rec.get("track"):
+            pt = str(rec.get("pool_type") or rec.get("cond_id") or "")
+            if pt == "COND_F05_LOCK":
+                rec["track"] = "SYS2_F05"
+            elif pt == "COND_F01_VCP":
+                rec["track"] = "SYS2_F01"
+            elif pt in REVIVAL_POOLS:
+                rec["track"] = "DARK_REVIVAL"
+            else:
+                rec["track"] = "SYS1_QUAD"
+        rid = str(rec.get("id") or k_hint or f"{rec['track']}|{sig_d}|{code}").strip()
+        rec["id"] = rid
+        out[rid] = rec
+
+    if isinstance(raw, list):
+        for item in raw:
+            _ingest_one(None, item)
+    elif isinstance(raw, dict):
+        # 若旧版把记录包在 records / items / rows 键下，优先无损拆包
+        for nest_key in ("records", "items", "rows"):
+            nested = raw.get(nest_key)
+            if isinstance(nested, list):
+                for item in nested:
+                    _ingest_one(None, item)
+            elif isinstance(nested, dict):
+                for nk, nv in nested.items():
+                    _ingest_one(str(nk), nv)
+        # 同时兼容平铺在顶层的记录，自动跳过字符串/数字等非字典元数据
+        for k, v in raw.items():
+            if k in ("records", "items", "rows"):
+                continue
+            if isinstance(v, dict):
+                _ingest_one(str(k), v)
+
+    return out
+
+
+def normalize_ledger_store(raw: Any) -> List[Dict[str, Any]]:
+    if isinstance(raw, list):
+        return [x for x in raw if isinstance(x, dict)]
+    if isinstance(raw, dict):
+        for k in ("trades", "records", "items", "rows"):
+            if isinstance(raw.get(k), list):
+                return [x for x in raw[k] if isinstance(x, dict)]
+    return []
+
+
 def _is_zt_bar(o: float, h: float, l: float, c: float, prev_c: float) -> bool:
     if prev_c <= 0 or c <= 0:
         return False
@@ -604,7 +670,7 @@ def _status_cn_badge(st: str) -> str:
 def render_forward_html(records: Dict[str, Dict[str, Any]], ledger: List[Dict[str, Any]], trade_date: str) -> None:
     esc = html.escape
     now_str = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
-    all_recs = sorted(records.values(), key=lambda x: (str(x.get("signal_date") or ""), str(x.get("code") or "")), reverse=True)
+    all_recs = sorted([x for x in records.values() if isinstance(x, dict)], key=lambda x: (str(x.get("signal_date") or ""), str(x.get("code") or "")), reverse=True)
 
     cards_html = []
     for tk in ("SYS1_QUAD", "SYS2_F05", "SYS2_F01", "DARK_REVIVAL"):
@@ -774,12 +840,8 @@ def main() -> None:
     data_obj = load_json(DATA_FILE, {})
     trade_date = str(data_obj.get("trade_date") or v98.get_bj_now().strftime("%Y-%m-%d")).strip()
 
-    records = load_json(FORWARD_RECORDS_FILE, {})
-    if not isinstance(records, dict):
-        records = {}
-    ledger = load_json(LEDGER_FILE, [])
-    if not isinstance(ledger, list):
-        ledger = []
+    records = normalize_records_store(load_json(FORWARD_RECORDS_FILE, {}))
+    ledger = normalize_ledger_store(load_json(LEDGER_FILE, []))
 
     added = archive_signals_from_dashboard(data_obj, records)
     settle_records(records)
