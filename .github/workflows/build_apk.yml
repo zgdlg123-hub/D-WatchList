@@ -1,0 +1,66 @@
+name: 📱 云端免费编译安卓 APP（双核驾驶舱 .apk）
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "APP 桌面名称（默认：双核驾驶舱）"
+        required: false
+        default: "双核驾驶舱"
+      app_version:
+        description: "APP 版本号（例如：1.0.0）"
+        required: false
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 配置 Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: 自动生成安卓原生工程（内置老王 v3.6 + 15秒盯盘闹钟）
+        env:
+          APP_NAME: ${{ github.event.inputs.app_name || '双核驾驶舱' }}
+          APP_VERSION: ${{ github.event.inputs.app_version || '1.0.0' }}
+          DASHBOARD_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+        run: |
+          python3 android_app/build_android_project.py
+
+      - name: 云端编译安卓 .apk 安装包
+        working-directory: android_app/project
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../../DualCockpit_Android.apk
+          ls -lh ../../DualCockpit_Android.apk
+
+      - name: 上传 APK 到本次运行产物（备选下载）
+        uses: actions/upload-artifact@v4
+        with:
+          name: DualCockpit_Android_APK
+          path: DualCockpit_Android.apk
+
+      - name: 自动发布到仓库 Releases（手机浏览器一键直接下载安装）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_VER: ${{ github.event.inputs.app_version || '1.0.0' }}
+        run: |
+          TAG="app-v${APP_VER}"
+          gh release delete "${TAG}" --yes 2>/dev/null || true
+          gh release create "${TAG}" DualCockpit_Android.apk \
+            --title "📱 双核驾驶舱 安卓APP v${APP_VER}" \
+            --notes "内置老王全池极速抓数 v3.6 + 盘中15秒原生实时盯盘闹钟 + 折叠屏自适应 + 截长图直存相册。下载下方 DualCockpit_Android.apk 直接安装即可。"
