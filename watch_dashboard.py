@@ -38,6 +38,8 @@ TEMPLATE_FILE = "dashboard_template.html"
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
 EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual").strip()
 RUN_MODE = os.environ.get("RUN_MODE", "watch_only").strip()
+SINGLE_CODE_RAW = os.environ.get("SINGLE_CODE", "").strip()
+FORCE_FULL_RECALC = v98.env_flag("FORCE_FULL_RECALC", False)
 CLEAR_OLD_AUTO = v98.env_flag("CLEAR_OLD_AUTO", False)
 USE_SYS1 = v98.env_flag("USE_SYS1", True)
 USE_SYS2 = v98.env_flag("USE_SYS2", True)
@@ -459,6 +461,112 @@ def load_prev_state(trade_date: str):
         return prev_lw, prev_scan_ts, prev_breadth, prev_lw_hub, prev_ind_map, prev_br_hist, prev_prof_map, prev_snap_map
     except Exception:
         return {}, "", None, None, {}, [], {}, {}
+
+
+def load_prev_rows_and_charts():
+    """读取上次生成的 docs/data.json 与 docs/charts.json，用于单票/增量秒算复用老票历史数据"""
+    prev_rows_map = {}
+    prev_charts_map = {}
+    if os.path.exists(DATA_OUT):
+        try:
+            with open(DATA_OUT, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            for r in (d.get("rows") or []):
+                if isinstance(r, dict) and r.get("code"):
+                    prev_rows_map[str(r["code"]).strip()] = r
+        except Exception:
+            pass
+    if os.path.exists(CHARTS_OUT):
+        try:
+            with open(CHARTS_OUT, "r", encoding="utf-8") as f:
+                cm = json.load(f)
+            if isinstance(cm, dict):
+                prev_charts_map = cm
+        except Exception:
+            pass
+    return prev_rows_map, prev_charts_map
+
+
+def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, has_fast_targets: bool) -> bool:
+    """盘后同日或盘中15分钟内直接复用广度缓存，避免每次 watch_only 傻扫 3000 只主板股"""
+    if not isinstance(mb, dict) or int(mb.get("total") or 0) < 300:
+        return False
+    ts_str = str(mb.get("ts") or "").strip()
+    if has_fast_targets:
+        return True
+    if not is_live_intraday:
+        return bool(ts_str.startswith(trade_date)) if ts_str else True
+    if not ts_str:
+        return False
+    dt_prev = v98.parse_bj_datetime(ts_str)
+    if dt_prev is None:
+        return False
+    return abs((now_bj - dt_prev).total_seconds()) <= 900.0
+
+
+def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool) -> bool:
+    """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
+    if FORCE_FULL_RECALC or is_target:
+        return False
+    if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
+        return False
+    if prev_row.get("need_calc"):
+        return False
+    if not isinstance(prev_row.get("deep_audit"), dict):
+        return False
+    if not isinstance(prev_chart.get("chip_profile"), dict):
+        return False
+    if not isinstance(prev_chart.get("sys2_chart"), dict):
+        return False
+    if not isinstance(prev_chart.get("l_rows"), list) or len(prev_chart.get("l_rows") or []) != 6:
+        return False
+    if (not is_live_intraday) and str(prev_row.get("tech_date") or "") >= str(trade_date):
+        return True
+    return False
+
+
+def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw_ts, lw_3layer, g3_gate, sh_macro, real_ind):
+    """对复用的老票在 0.001 秒内原地更新实时现价、持仓盈亏、老王数据与最新大盘门控"""
+    row = dict(prev_row)
+    if rt and float(rt.get("close") or 0.0) > 0:
+        px = round(float(rt["close"]), 2)
+        prev_c = float(rt.get("prev_close") or 0.0)
+        chg = round((px - prev_c) / prev_c * 100.0, 2) if prev_c > 0 else row.get("change_pct")
+        row["price"] = px
+        row["change_pct"] = chg
+        if rt.get("open"):
+            row["day_open"] = round(float(rt["open"]), 2)
+        if rt.get("high"):
+            row["day_high"] = round(float(rt["high"]), 2)
+        if rt.get("low"):
+            row["day_low"] = round(float(rt["low"]), 2)
+        if float(rt.get("amount") or 0.0) > 0:
+            amt_w = round(float(rt["amount"]) / 10000.0, 1)
+            row["raw_amt_wan"] = amt_w
+            row["amt_wan"] = amt_w
+        if float(rt.get("turnover") or 0.0) > 0:
+            row["hsl"] = round(float(rt["turnover"]), 1)
+        if isinstance(row.get("sys1_card"), dict) and isinstance(row["sys1_card"].get("ruler"), dict):
+            row["sys1_card"]["ruler"]["cur_px"] = px
+        if isinstance(row.get("sys2_card"), dict) and isinstance(row["sys2_card"].get("ruler"), dict):
+            row["sys2_card"]["ruler"]["cur_px"] = px
+
+    if real_ind:
+        row["real_industry"] = real_ind
+    row["hold_cost"] = hold_info["hold_cost"]
+    row["hold_peak"] = hold_info["hold_peak"]
+    row["hold_dd_pct"] = hold_info["hold_dd_pct"]
+    row["hold_half_sell_px"] = hold_info["hold_half_sell_px"]
+    row["hold_date"] = hold_info["hold_date"]
+    row["hold_trade_days"] = hold_info["hold_trade_days"]
+    row["hold_strategy_id"] = hold_info["strategy_id"]
+    row["exit_profile"] = hold_info["exit_profile"]
+    row["lw_mingpan"] = lw_mp
+    row["lw_anpan"] = lw_ap
+    row["lw_ts"] = lw_ts
+    row["lw_3layer"] = lw_3layer
+    row["need_calc"] = False
+    return row
 
 
 def pop_ocr_summary():
@@ -1029,7 +1137,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已静默生成 V19.3 插件式双引擎看板 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+    print(f"✅ 已静默生成 V19.5 插件式极速双引擎看板 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
 
 
 def main():
@@ -1056,6 +1164,11 @@ def main():
     vol_ratio = v98.expected_vol_ratio(from_open) if is_live_intraday else 1.0
 
     prev_lw, scan_ts, market_breadth, prev_lw_hub, prev_ind_map, prev_br_hist, prev_prof_map, prev_snap_map = load_prev_state(trade_date)
+    prev_rows_map, prev_charts_map = load_prev_rows_and_charts()
+    single_codes = [c for c in re.findall(r"(?:60|00)\d{4}", SINGLE_CODE_RAW)]
+    fast_target_set = set(single_codes) | set(diag_req_codes)
+    if fast_target_set:
+        print(f"⚡ 启用单票定向极速增量模式：定向精算 {sorted(fast_target_set)}，其余老票毫秒级复用缓存！", flush=True)
     lw_hist = lw_eng.load_lw_history(LW_HISTORY_FILE)
     lw_hist_dirty = False
 
@@ -1157,13 +1270,16 @@ def main():
                 precomputed_s2[c] = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in hits_s2]
             pool = merge_dual_screener_into_pool(pool, s1_picked, s2_picked_pairs, trade_date, idx_map, clear_old_auto=CLEAR_OLD_AUTO)
     elif (not diag_req_codes) and (not ocr_info):
-        try:
-            live_mb = v98.fetch_fast_market_breadth()
-            if isinstance(live_mb, dict) and live_mb.get("total", 0) >= 300:
-                market_breadth = live_mb
-                print(f"极速广度同步：{live_mb['label']}(涨{live_mb['up_ratio']}%)", flush=True)
-        except Exception as _mb_err:
-            print(f"极速广度同步跳过：{_mb_err}", flush=True)
+        if is_breadth_cache_fresh(market_breadth, trade_date, now_bj, is_live_intraday, bool(fast_target_set)):
+            print(f"⚡ 复用缓存市场广度：{market_breadth.get('label')}(涨{market_breadth.get('up_ratio')}%)，跳过3000股全盘扫描！", flush=True)
+        else:
+            try:
+                live_mb = v98.fetch_fast_market_breadth()
+                if isinstance(live_mb, dict) and live_mb.get("total", 0) >= 300:
+                    market_breadth = live_mb
+                    print(f"极速广度同步：{live_mb['label']}(涨{live_mb['up_ratio']}%)", flush=True)
+            except Exception as _mb_err:
+                print(f"极速广度同步跳过：{_mb_err}", flush=True)
 
     # 维护 5 日广度历史并刷新两套独立大盘总闸
     br_hist = [x for x in (prev_br_hist or []) if isinstance(x, dict) and x.get("date") and x.get("up_ratio") is not None]
@@ -1208,7 +1324,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V19.4_PLUGIN_DUAL", "update_time": now_str, "trade_date": trade_date,
+            "version": "V19.5_PLUGIN_FAST", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1224,7 +1340,8 @@ def main():
     miss_ind_codes = [
         str(x.get("code") or "").strip()
         for x in pool
-        if not is_valid_industry_py(prev_ind_map.get(str(x.get("code") or "").strip(), "") or str(x.get("real_industry") or ""))
+        if ((not fast_target_set) or str(x.get("code") or "").strip() in fast_target_set)
+        and (not is_valid_industry_py(prev_ind_map.get(str(x.get("code") or "").strip(), "") or str(x.get("real_industry") or "")))
     ]
     if miss_ind_codes and (not v98.is_em_disabled()):
         fetched_inds = fetch_em_industry_batch(miss_ind_codes)
@@ -1246,17 +1363,30 @@ def main():
     symbols = [v98.code_to_symbol(item["code"]) for item in pool]
     qt_map = v98.fetch_qt_batch(symbols)
 
-    # 拉取池内未预计算股票的日K（一次拉取 280 根，同时喂给两套插件）
+    # V19.5 智能增量分流：老票历史K线与图已最新时零重拉，只精算变动/新加/定向股票！
+    reusable_codes = set()
     need_calc = []
     for item in pool:
         code = str(item["code"]).strip()
-        if (code not in precomputed) or (code not in precomputed_df):
-            q = qt_map.get(v98.code_to_symbol(code))
-            if q:
-                need_calc.append((q, item))
+        if (code in precomputed) and (code in precomputed_df):
+            continue
+        p_row = prev_rows_map.get(code)
+        p_ch = prev_charts_map.get(code)
+        is_tgt = (code in fast_target_set)
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and (not p_row.get("need_calc")):
+            reusable_codes.add(code)
+            continue
+        if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt):
+            reusable_codes.add(code)
+            continue
+        q = qt_map.get(v98.code_to_symbol(code))
+        if q:
+            need_calc.append((q, item))
 
+    if reusable_codes:
+        print(f"⚡ 增量缓存命中：复用 {len(reusable_codes)} 只老票的历史280日K线与图（仅刷最新实时价），本次精算 {len(need_calc)} 只！", flush=True)
     if need_calc:
-        print(f"双插件同步刷新池内 {len(need_calc)} 只股票独立5图与裁决...", flush=True)
+        print(f"双插件并发精算 {len(need_calc)} 只股票独立5图与筹码深度体检...", flush=True)
         pick_kw_flags = (True, True, False, False)
 
         def _calc_pool_one(pair):
@@ -1300,7 +1430,7 @@ def main():
             res["hit_summary"] = extract_hit_summary_py(s_obj, res)
             return code, res, df
 
-        with ThreadPoolExecutor(max_workers=8) as ex:
+        with ThreadPoolExecutor(max_workers=12) as ex:
             futs = [ex.submit(_calc_pool_one, pair) for pair in need_calc]
             for fut in as_completed(futs):
                 c_out, r_out, df_out = fut.result()
@@ -1410,6 +1540,34 @@ def main():
             "strategy_id": str(hv_rec.get("strategy_id") or item.get("hold_strategy_id") or "sys1_quad"),
             "exit_profile": hv_rec.get("exit_profile") or item.get("exit_profile"),
         }
+
+        if (not res) and (code in reusable_codes) and (code in prev_rows_map):
+            p_row = prev_rows_map[code]
+            p_ch = prev_charts_map.get(code)
+            lw_stage_r = "holding" if is_holding else ("t1_buy" if bool(p_row.get("is_t1_dip_watch")) else "t0_new")
+            lw_anchor_r = hold_date_val if is_holding else (str(p_row.get("signal_date") or item.get("signal_date") or "") if p_row.get("is_t1_dip_watch") else trade_date)
+            is_swing_r = bool((is_holding and hold_info["strategy_id"] == "sys2_v193") or (is_manual and not is_holding and str(p_row.get("pool_type") or "DIAG") == "DIAG"))
+            lw_3l_r = lw_eng.evaluate_laowang_three_layers(
+                lw_hist, code=code, trade_date=trade_date,
+                mp_wan=mp_w, ap_wan=ap_w, amt_wan=raw_amt_wan,
+                stage=lw_stage_r, anchor_date=(lw_anchor_r or ""), is_swing=is_swing_r,
+                vwap_hold=bool(p_row.get("vwap_hold", True)),
+            )
+            reused = refresh_reused_row_with_live(
+                p_row, rt, item, hold_info, lw_mp, lw_ap, lw_ts, lw_3l_r, g3_gate, sh_macro, real_ind
+            )
+            if isinstance(p_ch, dict):
+                charts_map[code] = p_ch
+            if reused.get("sys1_active"):
+                sys1_cnt += 1
+            if reused.get("sys2_active"):
+                sys2_cnt += 1
+            if reused.get("dual_resonance"):
+                both_cnt += 1
+            if reused.get("hy_ok"):
+                peer_ok_cnt += 1
+            rows.append(reused)
+            continue
 
         if not res:
             continue
@@ -1642,7 +1800,7 @@ def main():
             r["profile"] = prev_prof_map[c]
             if not r.get("real_industry") and prev_prof_map[c].get("ind"):
                 r["real_industry"] = prev_prof_map[c]["ind"]
-        if not r.get("profile"):
+        if (not r.get("profile")) and ((not fast_target_set) or (c in fast_target_set)):
             miss_prof_codes.append((c, str(r.get("real_industry") or "")))
     if miss_prof_codes and (not v98.is_em_disabled()):
         fetched_profs = {}
@@ -1676,7 +1834,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V19.4_PLUGIN_DUAL",
+        "version": "V19.5_PLUGIN_FAST",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
