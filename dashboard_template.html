@@ -17,35 +17,204 @@
       "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
     ], 0);
   </script>
-    <style>
-    :root {
-      --bg-canvas: #eef2f6;
-      --bg-card: #ffffff;
-      --bg-dark: #0b1120;
-      --bg-dark-2: #111827;
-      --line: #e2e8f0;
-      --line-dark: #1e293b;
-      --txt-1: #0f172a;
-      --txt-2: #475569;
-      --txt-3: #64748b;
-      --red: #dc2626;
-      --green: #16a34a;
-      --blue: #2563eb;
-      --teal: #0d9488;
-      --amber: #d97706;
+      <style>
+    /* =========================================================================
+       4 套顶级高定皮肤变量体系（默认：🖤 黑金尊享 Obsidian Gold）
+       全站顶栏、指令条、资产卡、作战专栏、房间导航、宽表/外屏卡、弹窗 100% 变量驱动
+       ========================================================================= */
+    :root, html[data-theme="obsidian_gold"] {
+      --bg-canvas: #06080e;
+      --bg-card: #0e131e;
+      --bg-card-2: #141b2a;
+      --bg-elev: #1a2336;
+      --bg-hover: #1e2940;
+      --border: rgba(214, 178, 94, 0.22);
+      --border-strong: rgba(232, 201, 122, 0.52);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --txt-1: #f7f3e8;
+      --txt-2: #c5bea9;
+      --txt-3: #8a877d;
+      --gold: #e8c97a;
+      --gold-dim: #b88b32;
+      --gold-grad: linear-gradient(135deg, #f3dc9b 0%, #d4a84e 52%, #a67822 100%);
+      --gold-text-on: #110d04;
+      --card-sheen: linear-gradient(180deg, rgba(232,201,122,0.08) 0%, rgba(14,19,30,0) 48%);
+      --nav-bg: #090d16;
+      --nav-active-bg: linear-gradient(135deg, #f0d58c, #c59638);
+      --nav-active-txt: #120d03;
+      --th-bg: #0b101a;
+      --row-bg: #0e131e;
+      --row-buy-bg: rgba(20, 83, 45, 0.24);
+      --row-hold-bg: rgba(30, 58, 138, 0.28);
+      --row-warn-bg: rgba(120, 53, 15, 0.24);
+      --row-stop-bg: rgba(127, 29, 29, 0.28);
+      --up: #ff5a5f;
+      --down: #22c55e;
+      --modal-bg: #101624;
+      --modal-border: rgba(214, 178, 94, 0.34);
+      --input-bg: #090d16;
+      --input-txt: #f8fafc;
+      --pill-bg: #151d2e;
+      --pill-txt: #d6cfbd;
+      --shadow-card: 0 8px 26px rgba(0, 0, 0, 0.42);
+      --sec-hold-bg: linear-gradient(90deg, #16243d, #1f3354);
+      --sec-gold-bg: linear-gradient(90deg, #211a0c, #332610);
+      --sec-watch-bg: #141b2a;
+      --chip-gray-bg: rgba(148,163,184,0.12);
+      --chip-gray-txt: #cbd5e1;
+      --chip-gray-bd: rgba(148,163,184,0.22);
+      --btn-muted-bg: #1b2436;
+      --btn-muted-txt: #d1d5db;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg-canvas); color: var(--txt-1); padding: 8px 8px 86px 8px; }
-    .wrap { max-width: 1360px; margin: 0 auto; }
 
-    /* ===== 全局最顶层悬浮提示条（永不被详情页/弹窗遮挡） ===== */
+    html[data-theme="sapphire_plat"] {
+      --bg-canvas: #050b16;
+      --bg-card: #0b1526;
+      --bg-card-2: #112038;
+      --bg-elev: #172a47;
+      --bg-hover: #1d3559;
+      --border: rgba(96, 165, 250, 0.24);
+      --border-strong: rgba(125, 211, 252, 0.56);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --txt-1: #f1f5f9;
+      --txt-2: #cbd5e1;
+      --txt-3: #8096b5;
+      --gold: #7dd3fc;
+      --gold-dim: #38bdf8;
+      --gold-grad: linear-gradient(135deg, #bae6fd 0%, #38bdf8 52%, #0284c7 100%);
+      --gold-text-on: #041322;
+      --card-sheen: linear-gradient(180deg, rgba(56,189,248,0.09) 0%, rgba(11,21,38,0) 48%);
+      --nav-bg: #07101f;
+      --nav-active-bg: linear-gradient(135deg, #7dd3fc, #2563eb);
+      --nav-active-txt: #031124;
+      --th-bg: #081222;
+      --row-bg: #0b1526;
+      --row-buy-bg: rgba(16, 185, 129, 0.16);
+      --row-hold-bg: rgba(37, 99, 235, 0.24);
+      --row-warn-bg: rgba(217, 119, 6, 0.18);
+      --row-stop-bg: rgba(220, 38, 38, 0.22);
+      --up: #ff5c66;
+      --down: #34d399;
+      --modal-bg: #0d182b;
+      --modal-border: rgba(96, 165, 250, 0.38);
+      --input-bg: #07101f;
+      --input-txt: #f8fafc;
+      --pill-bg: #12213a;
+      --pill-txt: #dbeafe;
+      --shadow-card: 0 8px 28px rgba(2, 8, 23, 0.52);
+      --sec-hold-bg: linear-gradient(90deg, #0f294a, #1d4ed8);
+      --sec-gold-bg: linear-gradient(90deg, #10243f, #1e3a5f);
+      --sec-watch-bg: #112038;
+      --chip-gray-bg: rgba(148,163,184,0.14);
+      --chip-gray-txt: #cbd5e1;
+      --chip-gray-bd: rgba(148,163,184,0.24);
+      --btn-muted-bg: #162844;
+      --btn-muted-txt: #cbd5e1;
+    }
+
+    html[data-theme="emerald_jade"] {
+      --bg-canvas: #040e0b;
+      --bg-card: #091a15;
+      --bg-card-2: #0f261f;
+      --bg-elev: #15332a;
+      --bg-hover: #1b4035;
+      --border: rgba(212, 175, 55, 0.24);
+      --border-strong: rgba(232, 201, 122, 0.52);
+      --border-subtle: rgba(110, 231, 183, 0.14);
+      --txt-1: #f2f7f4;
+      --txt-2: #bdd1c7;
+      --txt-3: #7d9b8e;
+      --gold: #e6c677;
+      --gold-dim: #b48a34;
+      --gold-grad: linear-gradient(135deg, #f1dc9b 0%, #c99e44 52%, #10b981 100%);
+      --gold-text-on: #06140f;
+      --card-sheen: linear-gradient(180deg, rgba(16,185,129,0.10) 0%, rgba(9,26,21,0) 48%);
+      --nav-bg: #061410;
+      --nav-active-bg: linear-gradient(135deg, #ebd089, #b98f35);
+      --nav-active-txt: #081611;
+      --th-bg: #071612;
+      --row-bg: #091a15;
+      --row-buy-bg: rgba(16, 185, 129, 0.20);
+      --row-hold-bg: rgba(14, 116, 144, 0.24);
+      --row-warn-bg: rgba(180, 83, 9, 0.22);
+      --row-stop-bg: rgba(185, 28, 28, 0.26);
+      --up: #ff6266;
+      --down: #34d399;
+      --modal-bg: #0b2019;
+      --modal-border: rgba(212, 175, 55, 0.36);
+      --input-bg: #05120e;
+      --input-txt: #f2f7f4;
+      --pill-bg: #102820;
+      --pill-txt: #d1fae5;
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.48);
+      --sec-hold-bg: linear-gradient(90deg, #0d332a, #115e59);
+      --sec-gold-bg: linear-gradient(90deg, #1b2819, #2f2811);
+      --sec-watch-bg: #0f261f;
+      --chip-gray-bg: rgba(167,243,208,0.10);
+      --chip-gray-txt: #cbd5e1;
+      --chip-gray-bd: rgba(167,243,208,0.20);
+      --btn-muted-bg: #15332a;
+      --btn-muted-txt: #d1fae5;
+    }
+
+    html[data-theme="ivory_gold"] {
+      --bg-canvas: #f3efe6;
+      --bg-card: #fffdf9;
+      --bg-card-2: #f8f4eb;
+      --bg-elev: #efe9dc;
+      --bg-hover: #eae2d1;
+      --border: #e2d8c3;
+      --border-strong: #c59b43;
+      --border-subtle: #ede7d9;
+      --txt-1: #1c1917;
+      --txt-2: #57534e;
+      --txt-3: #78716c;
+      --gold: #a1731b;
+      --gold-dim: #b8892e;
+      --gold-grad: linear-gradient(135deg, #292524 0%, #44403c 60%, #785920 100%);
+      --gold-text-on: #fef3c7;
+      --card-sheen: linear-gradient(180deg, rgba(197,155,67,0.08) 0%, rgba(255,253,249,0) 46%);
+      --nav-bg: #1c1917;
+      --nav-active-bg: linear-gradient(135deg, #f2d894, #c99b3b);
+      --nav-active-txt: #1c1917;
+      --th-bg: #f6f1e6;
+      --row-bg: #fffdf9;
+      --row-buy-bg: #edf9f1;
+      --row-hold-bg: #eef5ff;
+      --row-warn-bg: #fef9eb;
+      --row-stop-bg: #fef1f1;
+      --up: #dc2626;
+      --down: #15803d;
+      --modal-bg: #fffdf9;
+      --modal-border: #d6c5a3;
+      --input-bg: #ffffff;
+      --input-txt: #1c1917;
+      --pill-bg: #f5efe2;
+      --pill-txt: #44403c;
+      --shadow-card: 0 3px 14px rgba(28, 25, 23, 0.06);
+      --sec-hold-bg: linear-gradient(90deg, #1e3a5f, #1d4ed8);
+      --sec-gold-bg: linear-gradient(90deg, #292524, #4b3818);
+      --sec-watch-bg: #44403c;
+      --chip-gray-bg: #f3ede0;
+      --chip-gray-txt: #57534e;
+      --chip-gray-bd: #dfd4be;
+      --btn-muted-bg: #ede7d9;
+      --btn-muted-txt: #44403c;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg-canvas); color: var(--txt-1); padding: 9px 9px 26px 9px; transition: background .2s, color .2s; }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ===== 全局最顶层悬浮提示条（z-index 9999，永不被遮挡） ===== */
     .toast-bar {
       display: none; position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
       width: calc(100% - 20px); max-width: 680px; z-index: 9999;
-      padding: 10px 13px; border-radius: 13px; font-size: 12.6px; font-weight: 700; color: #fff;
+      padding: 10px 13px; border-radius: 13px; font-size: 12.5px; font-weight: 700; color: #fff;
       align-items: center; justify-content: space-between; gap: 8px;
-      box-shadow: 0 12px 32px rgba(2,6,23,0.38); border: 1px solid rgba(255,255,255,0.18);
-      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(12px);
     }
     .toast-bar.show { display: flex; }
     .toast-bar.busy { background: rgba(29,78,216,0.96); }
@@ -57,310 +226,352 @@
     .toast-retry.show { display: inline-block; }
     .toast-x { border: 1px solid rgba(255,255,255,0.38); background: rgba(255,255,255,0.14); color: #fff; border-radius: 7px; padding: 3px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
 
-    /* 云端实时进度胶囊（挂在顶部状态区，实时报排队/计算秒数/成功/失败） */
     .cloud-prog-pill {
       display: none; position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
-      z-index: 9990; background: rgba(15,23,42,0.94); color: #f8fafc;
-      border: 1.5px solid #38bdf8; border-radius: 999px; padding: 6px 14px;
+      z-index: 9990; background: rgba(12,17,28,0.96); color: #f8fafc;
+      border: 1.5px solid var(--gold); border-radius: 999px; padding: 6px 14px;
       font-size: 11.8px; font-weight: 800; align-items: center; gap: 8px;
-      box-shadow: 0 8px 24px rgba(2,6,23,0.34); max-width: calc(100% - 24px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45); max-width: calc(100% - 24px);
     }
     .cloud-prog-pill.show { display: flex; }
     .cloud-prog-pill.ok { border-color: #22c55e; color: #86efac; }
     .cloud-prog-pill.fail { border-color: #ef4444; color: #fca5a5; }
 
-    /* ===== 第1层：极简单行顶栏 ===== */
+    /* ===== 第1层：奢华极简单行顶栏 ===== */
     .top-header {
-      background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+      background: var(--bg-card); background-image: var(--card-sheen);
+      border: 1px solid var(--border); border-radius: 15px;
+      padding: 10px 13px; margin-bottom: 8px; box-shadow: var(--shadow-card);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
     .th-left { min-width: 0; flex: 1; }
     .th-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .th-title { font-size: 16.5px; font-weight: 900; color: var(--txt-1); letter-spacing: -0.3px; margin: 0; }
-    .stale-badge { display: none; font-size: 10.2px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; cursor: pointer; }
+    .th-title { font-size: 16.5px; font-weight: 900; color: var(--gold); letter-spacing: 0.3px; margin: 0; }
+    .stale-badge { display: none; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(217,119,6,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); cursor: pointer; }
     .stale-badge.show { display: inline-flex; align-items: center; gap: 3px; }
-    .th-meta { font-size: 11.3px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .th-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .th-meta { font-size: 11.2px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .th-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; flex-wrap: wrap; }
     .top-chip {
-      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
-      border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 800;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; position: relative; white-space: nowrap;
+      border: 1px solid var(--border); background: var(--pill-bg); color: var(--pill-txt);
+      border-radius: 999px; padding: 5px 9px; font-size: 11.3px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
-    .top-chip.live-on { background: #ecfdf5; border-color: #86efac; color: #059669; }
-    .top-chip.live-off { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
-    .top-chip.news-hot { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
-    .top-chip.more-btn { background: #0f172a; border-color: #0f172a; color: #f8fafc; }
+    .top-chip.skin-btn { border-color: var(--border-strong); color: var(--gold); }
+    .top-chip.live-on { background: rgba(22,163,74,0.16); border-color: rgba(34,197,94,0.45); color: var(--down); }
+    .top-chip.live-off { opacity: 0.72; }
+    .top-chip.news-hot { background: rgba(220,38,38,0.18); border-color: rgba(239,68,68,0.5); color: var(--up); }
+    .top-chip.more-btn { background: var(--gold-grad); border-color: transparent; color: var(--gold-text-on); }
     .news-dot {
-      display: none; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
-      background: #dc2626; color: #fff; font-size: 10px; font-weight: 900;
+      display: none; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px;
+      background: #dc2626; color: #fff; font-size: 9.8px; font-weight: 900;
       align-items: center; justify-content: center; line-height: 1;
     }
     .news-dot.show { display: inline-flex; }
 
-    /* 右上角「⚙️ 更多」精致2列网格抽屉 */
-    .more-drawer-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(2px); z-index: 240; }
-    .more-drawer-bg.show { display: block; }
-    .more-drawer {
-      position: fixed; top: 56px; right: 12px; width: min(330px, calc(100vw - 24px));
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 12px;
-      box-shadow: 0 18px 46px rgba(15,23,42,0.24); z-index: 245;
+    /* ===== 第2层：顶部精密 4 键指令条（选股最前 · 刷新最后 · 统一度高定黑金质感） ===== */
+    .cmd-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 8px;
     }
-    .md-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid #f1f5f9; }
-    .md-hd span { font-size: 13px; font-weight: 900; color: #0f172a; }
-    .more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .mg-item {
-      border: 1px solid #e2e8f0; background: #f8fafc; color: #1e293b; border-radius: 11px;
-      padding: 10px 8px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none;
-      display: flex; align-items: center; gap: 6px; transition: background .12s;
+    @media (max-width: 460px) { .cmd-strip { grid-template-columns: repeat(2, 1fr); gap: 6px; } }
+    .cmd-btn {
+      border: 1px solid var(--border); background: var(--bg-card); background-image: var(--card-sheen);
+      color: var(--txt-1); border-radius: 12px; padding: 8px 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      box-shadow: var(--shadow-card); transition: all .14s; text-align: left;
     }
-    .mg-item:active { background: #e2e8f0; }
-    .mg-item.hi { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
-    .mg-item.ok { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .cmd-btn:active { transform: scale(0.98); border-color: var(--border-strong); }
+    .cmd-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .cmd-btn.accent {
+      background: var(--gold-grad); border-color: transparent; color: var(--gold-text-on);
+    }
+    .cmd-btn.accent .cmd-sub { color: var(--gold-text-on); opacity: 0.82; }
+    .cmd-l { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .cmd-ico { font-size: 16px; line-height: 1; flex-shrink: 0; }
+    .cmd-txt { min-width: 0; }
+    .cmd-lbl { font-size: 12.6px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+    .cmd-sub { font-size: 10px; font-weight: 700; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* ===== 第2层：高级深炭黑三房间导航 ===== */
-    .room-nav {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
-      background: #0f172a; padding: 4px; border-radius: 13px; margin-bottom: 8px;
-      box-shadow: 0 2px 8px rgba(15,23,42,0.10);
-    }
-    .room-tab {
-      border: none; background: transparent; color: #94a3b8; border-radius: 9px;
-      padding: 8px 6px; font-size: 12.8px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      transition: all .15s; white-space: nowrap;
-    }
-    .room-tab .rcnt {
-      padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-      background: rgba(148,163,184,0.18); color: #cbd5e1;
-    }
-    .room-tab.active.r-hold { background: #ffffff; color: #0f172a; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-    .room-tab.active.r-hold .rcnt { background: #dbeafe; color: #1d4ed8; }
-    .room-tab.active.r-s1 { background: linear-gradient(135deg, #f59e0b, #eab308); color: #0f172a; }
-    .room-tab.active.r-s1 .rcnt { background: rgba(15,23,42,0.16); color: #0f172a; }
-    .room-tab.active.r-s2 { background: linear-gradient(135deg, #0d9488, #06b6d4); color: #fff; }
-    .room-tab.active.r-s2 .rcnt { background: rgba(255,255,255,0.22); color: #fff; }
-
-    /* ===== 第3层：资产 + 模式 + 双总闸 精致合体卡 ===== */
+    /* ===== 第3层：资产 + 动态模式 + 双总闸 精致黑金合体卡 ===== */
     .cockpit-card {
-      background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+      background: var(--bg-card); background-image: var(--card-sheen);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 8px; box-shadow: var(--shadow-card);
     }
     .cc-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; margin-bottom: 7px; }
     .cc-left-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .cap-trigger {
-      border: 1.2px solid #eab308; background: #fefce8; color: #854d0e;
-      border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    .cap-trigger, .mode-trigger {
+      border: 1px solid var(--border-strong); background: var(--bg-card-2); color: var(--gold);
+      border-radius: 9px; padding: 5px 10px; font-size: 11.8px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px;
     }
-    .mode-trigger {
-      border: 1.2px solid #16a34a; background: #f0fdf4; color: #166534;
-      border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .mode-trigger .tri { font-size: 10px; opacity: 0.78; margin-left: 1px; }
-    .cc-stats { font-size: 11.6px; font-weight: 700; color: #334155; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .cc-track { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-bottom: 8px; }
-    .cc-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #0ea5e9); transition: width .25s; }
+    .mode-trigger { border-color: var(--border); color: var(--txt-1); }
+    .mode-trigger .tri, .cap-trigger .tri { font-size: 9.5px; opacity: 0.8; }
+    .cc-stats { font-size: 11.5px; font-weight: 700; color: var(--txt-2); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .cc-track { height: 5px; border-radius: 999px; background: var(--bg-elev); overflow: hidden; margin-bottom: 8px; }
+    .cc-fill { height: 100%; border-radius: 999px; background: var(--gold-grad); transition: width .25s; }
     .cc-fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
     .cc-gates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     @media (max-width: 679px) { .cc-gates { grid-template-columns: 1fr; gap: 5px; } }
     .gate-pill {
-      border-radius: 9px; padding: 6px 10px; font-size: 11.4px; font-weight: 800;
+      border-radius: 9px; padding: 6px 10px; font-size: 11.3px; font-weight: 800;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-card-2); color: var(--txt-2);
     }
-    .gate-pill.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
-    .gate-pill.lock { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .gate-pill.ok { background: rgba(22,163,74,0.14); border-color: rgba(34,197,94,0.4); color: var(--down); }
+    .gate-pill.lock { background: rgba(220,38,38,0.13); border-color: rgba(239,68,68,0.38); color: var(--up); }
 
-    /* ===== 第4层：重点异动置顶雷达 & 题材相关新闻提醒条 ===== */
+    /* ===== 第4层：「📋 今日实盘作战清单」屏幕直显专栏（无需弹窗按钮！） ===== */
+    .brief-panel {
+      background: var(--bg-card); background-image: var(--card-sheen);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 9px 12px; margin-bottom: 9px; box-shadow: var(--shadow-card);
+    }
+    .bp-hd {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .bp-title { font-size: 12.6px; font-weight: 900; color: var(--gold); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .bp-sum { font-size: 10.8px; font-weight: 700; color: var(--txt-3); }
+    .bp-acts { display: flex; align-items: center; gap: 5px; }
+    .bp-mini-btn {
+      border: 1px solid var(--border); background: var(--bg-card-2); color: var(--txt-2);
+      border-radius: 7px; padding: 3px 8px; font-size: 10.8px; font-weight: 800; cursor: pointer;
+    }
+    .bp-mini-btn:active { border-color: var(--border-strong); color: var(--gold); }
+    .bp-body { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border-subtle); display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    @media (max-width: 720px) { .bp-body { grid-template-columns: 1fr; gap: 6px; } }
+    .bp-col { background: var(--bg-card-2); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 7px 9px; }
+    .bp-col-t { font-size: 11px; font-weight: 900; color: var(--gold); margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .bp-line {
+      font-size: 11.3px; color: var(--txt-2); line-height: 1.48; padding: 3px 0;
+      border-bottom: 1px dashed var(--border-subtle); cursor: pointer; display: flex; justify-content: space-between; gap: 6px;
+    }
+    .bp-line:last-child { border-bottom: none; padding-bottom: 0; }
+    .bp-line b { color: var(--txt-1); }
+    .bp-empty { font-size: 11.2px; color: var(--txt-3); }
+
+    /* 异动雷达条 & 题材新闻条 */
     .radar-strip {
-      display: none; background: linear-gradient(135deg, #fff7ed, #fef2f2);
-      border: 1.5px solid #f97316; border-radius: 12px; padding: 8px 11px; margin-bottom: 8px;
+      display: none; background: rgba(180,83,9,0.16);
+      border: 1.2px solid rgba(249,115,22,0.52); border-radius: 12px; padding: 8px 11px; margin-bottom: 8px;
     }
     .radar-strip.show { display: block; }
-    .radar-hd { font-size: 11.8px; font-weight: 900; color: #9a3412; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .radar-hd { font-size: 11.6px; font-weight: 900; color: #fb923c; margin-bottom: 5px; }
     .radar-items { display: flex; flex-wrap: wrap; gap: 6px; }
     .radar-chip {
-      border: 1px solid #fb923c; background: #fff; color: #9a3412; border-radius: 8px;
-      padding: 5px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      border: 1px solid rgba(251,146,60,0.45); background: var(--bg-card); color: var(--txt-1); border-radius: 8px;
+      padding: 4px 9px; font-size: 11.4px; font-weight: 800; cursor: pointer;
     }
-    .radar-chip.stop { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
-    .radar-chip.buy { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+    .radar-chip.stop { border-color: rgba(239,68,68,0.6); color: var(--up); }
+    .radar-chip.buy { border-color: rgba(34,197,94,0.6); color: var(--down); }
 
     .news-bar {
-      display: none; border-radius: 11px; padding: 8px 11px; margin-bottom: 8px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-      border: 1.2px solid #fca5a5; background: #fef2f2; color: #991b1b;
+      display: none; border-radius: 11px; padding: 7px 11px; margin-bottom: 8px;
+      font-size: 11.8px; font-weight: 700; cursor: pointer;
+      border: 1px solid rgba(239,68,68,0.45); background: rgba(220,38,38,0.14); color: var(--up);
       align-items: center; justify-content: space-between; gap: 8px;
     }
     .news-bar.show { display: flex; }
-    .news-bar.good { border-color: #86efac; background: #f0fdf4; color: #166534; }
-    .news-bar.mix { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
-    .news-bar-x { border: none; background: rgba(0,0,0,0.08); color: inherit; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+    .news-bar.good { border-color: rgba(34,197,94,0.45); background: rgba(22,163,74,0.14); color: var(--down); }
+    .news-bar.mix { border-color: var(--border-strong); background: var(--bg-card-2); color: var(--gold); }
+    .news-bar-x { border: none; background: rgba(255,255,255,0.12); color: inherit; border-radius: 6px; padding: 2px 7px; font-size: 10.8px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
 
-    /* ===== 策略专研房 Banner & 折叠口诀 & 筛选条 ===== */
-    .room-banner { border-radius: 11px; padding: 8px 11px; margin-bottom: 7px; font-size: 11.8px; font-weight: 700; line-height: 1.5; border: 1.2px solid #cbd5e1; background: #fff; color: #1e293b; }
-    .room-banner.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
-    .room-banner.lock { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
-    .guide-fold { background: #fff; border: 1px solid var(--line); border-radius: 11px; margin-bottom: 7px; overflow: hidden; }
-    .guide-fold summary { list-style: none; padding: 7px 11px; font-size: 11.8px; font-weight: 800; color: #334155; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    /* ===== 第5层：主房切换条「实战总台 | 四核波段 | 首板与起爆」紧贴股票列表正上方！ ===== */
+    .board-shell {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 9px; box-shadow: var(--shadow-card);
+    }
+    .room-nav {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: var(--nav-bg); border: 1px solid var(--border); padding: 4px; border-radius: 12px; margin-bottom: 8px;
+    }
+    .room-tab {
+      border: none; background: transparent; color: #94a3b8; border-radius: 8px;
+      padding: 8px 6px; font-size: 12.8px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      transition: all .15s; white-space: nowrap;
+    }
+    .room-tab .rcnt {
+      padding: 1px 6px; border-radius: 999px; font-size: 10.4px; font-weight: 800;
+      background: rgba(148,163,184,0.18); color: #cbd5e1;
+    }
+    .room-tab.active { background: var(--nav-active-bg); color: var(--nav-active-txt); box-shadow: 0 2px 10px rgba(0,0,0,0.28); }
+    .room-tab.active .rcnt { background: rgba(0,0,0,0.18); color: var(--nav-active-txt); }
+
+    .room-banner { border-radius: 10px; padding: 7px 10px; margin-bottom: 7px; font-size: 11.6px; font-weight: 700; line-height: 1.5; border: 1px solid var(--border-subtle); background: var(--bg-card-2); color: var(--txt-2); }
+    .room-banner.ok { background: rgba(22,163,74,0.12); border-color: rgba(34,197,94,0.4); color: var(--down); }
+    .room-banner.lock { background: rgba(220,38,38,0.12); border-color: rgba(239,68,68,0.4); color: var(--up); }
+    .guide-fold { background: var(--bg-card-2); border: 1px solid var(--border-subtle); border-radius: 10px; margin-bottom: 7px; overflow: hidden; }
+    .guide-fold summary { list-style: none; padding: 6px 10px; font-size: 11.6px; font-weight: 800; color: var(--gold); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .guide-fold summary::-webkit-details-marker { display: none; }
-    .guide-body { padding: 8px 11px; border-top: 1px dashed #cbd5e1; font-size: 11.6px; line-height: 1.62; color: #334155; background: #f8fafc; }
+    .guide-body { padding: 7px 10px; border-top: 1px dashed var(--border-subtle); font-size: 11.4px; line-height: 1.62; color: var(--txt-2); }
 
-    /* 筛选条 + 「一键全选不合格」紧跟「删选中」 */
-    .sub-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    /* 筛选条（紧贴房签与股票列表之间，一键全选不合格紧跟删选中） */
+    .sub-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px; }
     .stab {
-      border: 1px solid #cbd5e1; background: #fff; color: #475569;
-      border-radius: 999px; padding: 5px 11px; font-size: 11.6px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border-subtle); background: var(--bg-card-2); color: var(--txt-2);
+      border-radius: 999px; padding: 4.5px 10px; font-size: 11.4px; font-weight: 800; cursor: pointer;
     }
-    .stab.active { background: #0f172a; color: #facc15; border-color: #0f172a; }
-    .stab.sel-rj { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+    .stab.active { background: var(--gold-grad); color: var(--gold-text-on); border-color: transparent; }
+    .stab.sel-rj { background: rgba(220,38,38,0.14); color: var(--up); border-color: rgba(239,68,68,0.38); }
     .batch-del-inline {
-      border: 1px solid #cbd5e1; background: #f1f5f9; color: #64748b;
-      border-radius: 999px; padding: 5px 11px; font-size: 11.6px; font-weight: 800; cursor: pointer;
-      transition: all .15s;
+      border: 1px solid var(--border-subtle); background: var(--bg-card-2); color: var(--txt-3);
+      border-radius: 999px; padding: 4.5px 10px; font-size: 11.4px; font-weight: 800; cursor: pointer;
     }
-    .batch-del-inline.has-sel { background: #dc2626; border-color: #dc2626; color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,0.32); }
+    .batch-del-inline.has-sel { background: #dc2626; border-color: #dc2626; color: #fff; box-shadow: 0 2px 10px rgba(220,38,38,0.4); }
 
-    /* ===== 分块标题与 0 持仓单行瘦身条 ===== */
+    /* ===== 分块头 & 0持仓单行瘦身 ===== */
     .hub-sec-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
-      padding: 8px 12px; background: #0f172a; color: #f8fafc;
-      border-radius: 12px 12px 0 0; font-size: 12.6px; font-weight: 900; margin-top: 9px;
+      padding: 7px 11px; background: var(--sec-gold-bg); color: var(--gold);
+      border: 1px solid var(--border); border-bottom: none;
+      border-radius: 11px 11px 0 0; font-size: 12.4px; font-weight: 900; margin-top: 7px;
     }
-    .hub-sec-bar.hold { background: linear-gradient(90deg, #0c4a6e, #1d4ed8); color: #fff; }
-    .hub-sec-bar.gold { background: linear-gradient(90deg, #1e293b, #312e81); color: #fde68a; }
-    .hub-sec-bar.watch { background: #334155; color: #e2e8f0; cursor: pointer; }
-    .hub-sec-bar.watch.folded { border-radius: 12px; margin-bottom: 6px; }
-    .hub-sec-sub { font-size: 10.6px; font-weight: 600; opacity: 0.86; }
+    .hub-sec-bar.hold { background: var(--sec-hold-bg); color: #fff; }
+    .hub-sec-bar.watch { background: var(--sec-watch-bg); color: var(--txt-2); cursor: pointer; }
+    .hub-sec-bar.watch.folded { border-bottom: 1px solid var(--border); border-radius: 11px; margin-bottom: 2px; }
+    .hub-sec-sub { font-size: 10.4px; font-weight: 600; opacity: 0.85; }
     .hold-empty-slim {
-      background: #fff; border: 1px solid var(--line); border-left: 3.5px solid #2563eb;
-      border-radius: 11px; padding: 9px 12px; margin: 6px 0 8px 0;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      font-size: 12px; color: #334155;
+      background: var(--bg-card-2); border: 1px solid var(--border-subtle); border-left: 3px solid var(--gold);
+      border-radius: 10px; padding: 7px 11px; margin: 2px 0 7px 0;
+      font-size: 11.6px; color: var(--txt-2);
     }
 
-    /* ===== 三星 Fold8 Ultra 展开态（宽屏 >= 680px）：机构级宽表，操作按钮横排绝不折字 ===== */
+    /* ===== 三星 Fold8 Ultra 展开态（宽屏 >= 680px）：黑金高定宽表 ===== */
     .hub-table-wrap, .table-box {
-      border: 1px solid var(--line); border-radius: 0 0 12px 12px;
-      overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 6px; background: #fff;
-      box-shadow: 0 1px 4px rgba(15,23,42,0.03);
+      border: 1px solid var(--border); border-radius: 0 0 11px 11px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 6px; background: var(--row-bg);
     }
-    .table-box { border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 660px; font-size: 12px; }
-    th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    th { background: #f8fafc; font-weight: 800; color: #475569; white-space: nowrap; font-size: 11.4px; }
-    td:first-child, th:first-child { text-align: left; min-width: 158px; max-width: 210px; background: #fff; }
-    th:first-child { background: #f8fafc; }
-    tr.row-buy td { background: #f0fdf4; }
-    tr.row-hold td { background: #eff6ff; }
-    tr.row-warn td { background: #fffbeb; }
-    tr.row-stop td { background: #fef2f2; }
-    tr.row-wait td { background: #ffffff; }
+    .table-box { border-radius: 11px; }
+    table { width: 100%; border-collapse: collapse; min-width: 660px; font-size: 12px; color: var(--txt-1); }
+    th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+    th { background: var(--th-bg); font-weight: 800; color: var(--txt-3); white-space: nowrap; font-size: 11.2px; }
+    td:first-child, th:first-child { text-align: left; min-width: 158px; max-width: 215px; }
+    tr.row-buy td { background: var(--row-buy-bg); }
+    tr.row-hold td { background: var(--row-hold-bg); }
+    tr.row-warn td { background: var(--row-warn-bg); }
+    tr.row-stop td { background: var(--row-stop-bg); }
+    tr.row-wait td { background: var(--row-bg); }
     .stk-cell { display: flex; align-items: flex-start; gap: 7px; }
-    .stk-chk { width: 16px; height: 16px; margin-top: 2px; accent-color: #dc2626; flex-shrink: 0; }
+    .stk-chk { width: 15px; height: 15px; margin-top: 2px; accent-color: #d4a84e; flex-shrink: 0; }
     .stk-info { cursor: pointer; min-width: 0; flex: 1; }
     .stk-r1 { display: flex; align-items: center; gap: 5px; }
-    .sc-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; padding: 1.5px 5px; border-radius: 6px; font-size: 11px; font-weight: 900; background: #0f172a; color: #facc15; flex-shrink: 0; }
-    .sc-badge.hi { background: #15803d; color: #fef08a; }
-    .sc-badge.bad { background: #e2e8f0; color: #64748b; }
-    .sc-badge.diag { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+    .sc-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; padding: 1.5px 5px; border-radius: 6px; font-size: 11px; font-weight: 900; background: var(--gold-grad); color: var(--gold-text-on); flex-shrink: 0; }
+    .sc-badge.hi { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; }
+    .sc-badge.bad { background: var(--btn-muted-bg); color: var(--txt-3); }
+    .sc-badge.diag { background: var(--bg-elev); color: var(--txt-2); border: 1px solid var(--border-subtle); }
     .sc-badge.obs { background: #1e293b; color: #93c5fd; }
     .sc-badge.pnl-up { background: #dc2626; color: #fff; }
     .sc-badge.pnl-dn { background: #16a34a; color: #fff; }
-    .stk-name { font-size: 13.5px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stk-sub { font-size: 10.6px; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stk-name { font-size: 13.5px; font-weight: 800; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stk-sub { font-size: 10.6px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
     .chip { display: inline-block; padding: 1.5px 5.5px; border-radius: 5px; font-size: 10px; font-weight: 800; white-space: nowrap; }
-    .chip.gold { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .chip.gold { background: rgba(214,178,94,0.16); color: var(--gold); border: 1px solid rgba(214,178,94,0.42); }
     .chip.dual { background: linear-gradient(135deg, #b45309, #dc2626); color: #fef08a; }
-    .chip.blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
-    .chip.teal { background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; }
-    .chip.green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .chip.red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .chip.gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .up { color: var(--red); font-weight: 800; }
-    .down { color: var(--green); font-weight: 800; }
-    .verdict-pill { display: inline-block; padding: 3.5px 8px; border-radius: 7px; font-size: 11.4px; font-weight: 800; margin-bottom: 3px; line-height: 1.35; }
+    .chip.blue { background: rgba(37,99,235,0.2); color: #60a5fa; border: 1px solid rgba(96,165,250,0.4); }
+    .chip.teal { background: rgba(13,148,136,0.2); color: #2dd4bf; border: 1px solid rgba(45,212,191,0.4); }
+    .chip.green { background: rgba(22,163,74,0.18); color: #4ade80; border: 1px solid rgba(74,222,128,0.4); }
+    .chip.red { background: rgba(220,38,38,0.18); color: #f87171; border: 1px solid rgba(248,113,113,0.4); }
+    .chip.gray { background: var(--chip-gray-bg); color: var(--chip-gray-txt); border: 1px solid var(--chip-gray-bd); }
+    html[data-theme="ivory_gold"] .chip.teal { color: #0f766e; }
+    html[data-theme="ivory_gold"] .chip.blue { color: #1d4ed8; }
+    html[data-theme="ivory_gold"] .chip.green { color: #15803d; }
+    html[data-theme="ivory_gold"] .chip.red { color: #b91c1c; }
+    .up { color: var(--up); font-weight: 800; }
+    .down { color: var(--down); font-weight: 800; }
+    .verdict-pill { display: inline-block; padding: 3.5px 8px; border-radius: 7px; font-size: 11.3px; font-weight: 800; margin-bottom: 3px; line-height: 1.35; }
     .verdict-pill.buy { background: #16a34a; color: #fff; }
-    .verdict-pill.wait { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
-    .verdict-pill.warn { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
+    .verdict-pill.wait { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(96,165,250,0.38); }
+    .verdict-pill.warn { background: rgba(217,119,6,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
     .verdict-pill.stop { background: #dc2626; color: #fff; }
-    .verdict-pill.hold { background: #dbeafe; color: #1e40af; border: 1px solid #60a5fa; }
-    .pos-calc-line { font-size: 10.8px; color: #166534; font-weight: 800; margin-top: 2px; }
-    .lw-col { font-size: 11px; line-height: 1.45; text-align: left; display: inline-block; white-space: nowrap; }
-    .lw-ts-pill { display: inline-block; font-size: 9.8px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-top: 2px; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
-    .lw-ts-pill.stale { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-    .lw-ts-pill.miss { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
-    /* 彻底修好操作栏竖排挤字：强制固定宽度与不换行 */
+    .verdict-pill.hold { background: rgba(37,99,235,0.22); color: #93c5fd; border: 1px solid rgba(96,165,250,0.45); }
+    html[data-theme="ivory_gold"] .verdict-pill.wait { color: #1d4ed8; }
+    html[data-theme="ivory_gold"] .verdict-pill.warn { color: #b45309; }
+    html[data-theme="ivory_gold"] .verdict-pill.hold { color: #1e40af; }
+    .pos-calc-line { font-size: 10.8px; color: var(--down); font-weight: 800; margin-top: 2px; }
+    .lw-col { font-size: 11px; line-height: 1.45; text-align: left; display: inline-block; white-space: nowrap; color: var(--txt-2); }
+    .lw-ts-pill { display: inline-block; font-size: 9.8px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-top: 2px; background: rgba(13,148,136,0.16); color: #2dd4bf; border: 1px solid rgba(45,212,191,0.35); }
+    .lw-ts-pill.stale { background: rgba(217,119,6,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+    .lw-ts-pill.miss { background: rgba(234,88,12,0.16); color: #fb923c; border-color: rgba(251,146,60,0.4); }
+    html[data-theme="ivory_gold"] .lw-ts-pill { color: #0f766e; }
+    html[data-theme="ivory_gold"] .lw-ts-pill.stale { color: #b45309; }
+    html[data-theme="ivory_gold"] .lw-ts-pill.miss { color: #c2410c; }
     .act-td { width: 132px; min-width: 128px; }
     .act-grid { display: grid; grid-template-columns: repeat(2, minmax(56px, 1fr)); gap: 5px; justify-content: center; }
     .btn-mini {
-      border: none; border-radius: 7px; padding: 5.5px 6px; font-size: 11px; font-weight: 800;
+      border: 1px solid transparent; border-radius: 7px; padding: 5.5px 6px; font-size: 11px; font-weight: 800;
       cursor: pointer; white-space: nowrap; text-align: center; line-height: 1.1;
     }
-    .bm-chart { background: #0f172a; color: #facc15; }
+    .bm-chart { background: var(--gold-grad); color: var(--gold-text-on); }
     .bm-calc { background: #4f46e5; color: #fff; }
-    .bm-hold { background: #0284c7; color: #fff; }
-    .bm-hold.on { background: #b45309; color: #fef08a; }
-    .bm-lw { background: #ccfbf1; color: #0f766e; }
-    .bm-del { background: #fee2e2; color: #b91c1c; }
+    .bm-hold { background: rgba(37,99,235,0.22); border-color: rgba(96,165,250,0.45); color: #60a5fa; }
+    .bm-hold.on { background: #b45309; color: #fef08a; border-color: #f59e0b; }
+    .bm-lw { background: rgba(13,148,136,0.18); border-color: rgba(45,212,191,0.4); color: #2dd4bf; }
+    .bm-del { background: rgba(220,38,38,0.16); border-color: rgba(248,113,113,0.4); color: #f87171; }
+    html[data-theme="ivory_gold"] .bm-hold { background: #0284c7; color: #fff; border-color: transparent; }
+    html[data-theme="ivory_gold"] .bm-lw { background: #ccfbf1; color: #0f766e; }
+    html[data-theme="ivory_gold"] .bm-del { background: #fee2e2; color: #b91c1c; }
 
-    /* ===== 三星 Fold8 Ultra 外屏闭合态（窄屏 < 680px）：苹果金融级紧凑卡片流（零左右滚动！） ===== */
+    /* ===== 三星 Fold8 Ultra 外屏闭合态（窄屏 < 680px）：黑金高定单手卡片流 ===== */
     .card-flow-wrap {
       display: flex; flex-direction: column; gap: 7px;
-      padding: 8px; background: #f8fafc; border: 1px solid var(--line); border-top: none;
-      border-radius: 0 0 12px 12px; margin-bottom: 6px;
+      padding: 8px; background: var(--bg-card-2); border: 1px solid var(--border); border-top: none;
+      border-radius: 0 0 11px 11px; margin-bottom: 6px;
     }
-    .card-flow-wrap.standalone { border-top: 1px solid var(--line); border-radius: 12px; }
+    .card-flow-wrap.standalone { border-top: 1px solid var(--border); border-radius: 11px; }
     .stk-card {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 11px;
-      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 11px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.16);
     }
-    .stk-card.row-buy { border-left: 3.5px solid #16a34a; background: #f0fdf4; }
-    .stk-card.row-hold { border-left: 3.5px solid #2563eb; background: #eff6ff; }
-    .stk-card.row-warn { border-left: 3.5px solid #f59e0b; background: #fffbeb; }
-    .stk-card.row-stop { border-left: 3.5px solid #dc2626; background: #fef2f2; }
+    .stk-card.row-buy { border-left: 3.5px solid #22c55e; background: var(--row-buy-bg); }
+    .stk-card.row-hold { border-left: 3.5px solid #38bdf8; background: var(--row-hold-bg); }
+    .stk-card.row-warn { border-left: 3.5px solid #f59e0b; background: var(--row-warn-bg); }
+    .stk-card.row-stop { border-left: 3.5px solid #ef4444; background: var(--row-stop-bg); }
     .sc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .sc-px-box { text-align: right; flex-shrink: 0; }
-    .sc-px { font-size: 16px; font-weight: 900; color: #0f172a; line-height: 1.15; }
+    .sc-px { font-size: 16.5px; font-weight: 900; color: var(--txt-1); line-height: 1.15; }
     .sc-chg { font-size: 12px; margin-top: 2px; }
-    .sc-mid { margin-top: 7px; padding-top: 6px; border-top: 1px dashed #e2e8f0; cursor: pointer; }
+    .sc-mid { margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border-subtle); cursor: pointer; }
     .sc-lw-row {
       margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 4px; font-size: 11px; color: #475569; background: rgba(241,245,249,0.75);
-      padding: 5px 8px; border-radius: 7px;
+      gap: 4px; font-size: 11px; color: var(--txt-2); background: var(--bg-card-2);
+      padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border-subtle);
     }
     .sc-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .sc-acts .btn-mini { padding: 7px 4px; font-size: 11.4px; }
+    .sc-acts .btn-mini { padding: 7px 4px; font-size: 11.3px; }
 
-    /* ===== 底部常驻「磨砂拇指操作坞」（高频 5 键，单手直达） ===== */
-    .bottom-dock {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 120;
-      background: rgba(255,255,255,0.94); backdrop-filter: blur(14px);
-      border-top: 1px solid #cbd5e1; box-shadow: 0 -4px 18px rgba(15,23,42,0.08);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px;
+    /* ===== 皮肤选择器 & 更多网格抽屉 ===== */
+    .more-drawer-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58); backdrop-filter: blur(3px); z-index: 240; }
+    .more-drawer-bg.show { display: block; }
+    .more-drawer {
+      position: fixed; top: 56px; right: 12px; width: min(336px, calc(100vw - 24px));
+      background: var(--modal-bg); border: 1px solid var(--modal-border); border-radius: 16px; padding: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55); z-index: 245; color: var(--txt-1);
     }
-    .dock-inner { max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    .dock-btn {
-      border: none; background: transparent; color: #1e293b; border-radius: 10px;
-      padding: 4px 2px; cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 1px; transition: background .12s;
+    .md-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--border-subtle); }
+    .md-hd span { font-size: 13px; font-weight: 900; color: var(--gold); }
+    .more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mg-item {
+      border: 1px solid var(--border-subtle); background: var(--bg-card-2); color: var(--txt-1); border-radius: 11px;
+      padding: 10px 8px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none;
+      display: flex; align-items: center; gap: 6px;
     }
-    .dock-btn:active { background: #e2e8f0; transform: scale(0.97); }
-    .dock-btn:disabled { opacity: 0.5; }
-    .dock-ico { font-size: 17px; line-height: 1.15; }
-    .dock-lbl { font-size: 11.2px; font-weight: 800; color: #0f172a; line-height: 1.15; }
-    .dock-sub { font-size: 9.4px; font-weight: 700; color: #64748b; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dock-btn.primary { background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; }
-    .dock-btn.primary .dock-lbl { color: #fff; }
-    .dock-btn.primary .dock-sub { color: #ccfbf1; }
+    .mg-item:active { border-color: var(--border-strong); color: var(--gold); }
+    .skin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+    .skin-card {
+      border: 1.5px solid var(--border-subtle); border-radius: 12px; padding: 10px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px; background: var(--bg-card-2); color: var(--txt-1);
+    }
+    .skin-card.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232,201,122,0.22); }
+    .skin-swatch { height: 22px; border-radius: 7px; display: flex; overflow: hidden; border: 1px solid rgba(255,255,255,0.16); }
+    .skin-swatch i { flex: 1; display: block; }
+    .skin-nm { font-size: 12.6px; font-weight: 900; }
+    .skin-ds { font-size: 10.6px; color: var(--txt-3); line-height: 1.38; }
 
-    /* ===== 详情页与图表 ===== */
-    .detail-bg { display: none; position: fixed; inset: 0; background: rgba(3,7,14,0.92); backdrop-filter: blur(4px); z-index: 150; overflow-y: auto; padding: 8px; }
+    /* ===== 详情页与 5 图（始终保持顶级深色金融屏） ===== */
+    .detail-bg { display: none; position: fixed; inset: 0; background: rgba(3,7,14,0.92); backdrop-filter: blur(5px); z-index: 150; overflow-y: auto; padding: 8px; }
     .detail-bg.show { display: block; }
-    .detail-sheet { max-width: 980px; margin: 0 auto; background: #090d16; color: #e2e8f0; border: 1px solid #1e293b; border-radius: 16px; padding: 13px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
+    .detail-sheet { max-width: 980px; margin: 0 auto; background: #090d16; color: #e2e8f0; border: 1px solid rgba(214,178,94,0.32); border-radius: 16px; padding: 13px; box-shadow: 0 22px 54px rgba(0,0,0,0.72); }
     .ds-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #1e293b; }
     .ds-title { font-size: 17px; font-weight: 900; color: #f8fafc; }
     .ds-sub { font-size: 11.4px; color: #94a3b8; margin-top: 3px; }
@@ -369,10 +580,9 @@
     .ds-fpill.ok { color: #86efac; border-color: rgba(34,197,94,0.45); background: rgba(22,163,74,0.16); }
     .ds-fpill.warn { color: #fde68a; border-color: rgba(245,158,11,0.5); background: rgba(217,119,6,0.18); }
     .ds-close { background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 9px; padding: 6px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
-
     .view-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0f1624; padding: 4px; border-radius: 11px; border: 1px solid #1e293b; margin-bottom: 10px; }
     .vs-btn { border: none; background: transparent; color: #94a3b8; padding: 8px 6px; border-radius: 8px; font-size: 12.4px; font-weight: 800; cursor: pointer; }
-    .vs-btn.active.s1 { background: linear-gradient(135deg, #d97706, #eab308); color: #0f172a; }
+    .vs-btn.active.s1 { background: linear-gradient(135deg, #f0d58c, #c59638); color: #120d03; }
     .vs-btn.active.s2 { background: linear-gradient(135deg, #0d9488, #06b6d4); color: #fff; }
     .ds-act-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
     @media (max-width: 540px) { .ds-act-bar { grid-template-columns: repeat(3, 1fr); } }
@@ -398,13 +608,11 @@
     .ri-v.bad { color: #f87171; } .ri-v.good { color: #4ade80; } .ri-v.hi { color: #38bdf8; } .ri-v.warn { color: #facc15; }
     .copy-px-btn { border: 1px solid #334155; background: #0b111e; color: #cbd5e1; border-radius: 5px; padding: 2px 7px; font-size: 10.2px; font-weight: 700; cursor: pointer; }
     .copy-px-btn:active { background: #2563eb; color: #fff; }
-
     .split-3-card { background: #0f1624; border: 1px solid #26344d; border-radius: 11px; padding: 9px 11px; margin-bottom: 10px; font-size: 12px; line-height: 1.6; }
     .s3-row { display: flex; align-items: baseline; gap: 6px; padding: 3px 0; border-bottom: 1px dashed rgba(148,163,184,0.14); }
     .s3-row:last-child { border-bottom: none; }
     .s3-lbl { font-size: 10.8px; font-weight: 900; padding: 1px 6px; border-radius: 5px; background: #1e293b; color: #38bdf8; white-space: nowrap; flex-shrink: 0; }
     .s3-lbl.m { color: #facc15; } .s3-lbl.s { color: #4ade80; }
-
     .diag-card { background: linear-gradient(145deg, #10192b, #0b111e); border: 1.8px solid #38bdf8; border-radius: 13px; padding: 11px 12px; margin-bottom: 10px; }
     .diag-card.buy { border-color: #22c55e; background: linear-gradient(145deg, rgba(20,83,45,0.30), #0b111e); }
     .diag-card.warn { border-color: #f59e0b; background: linear-gradient(145deg, rgba(120,53,15,0.28), #0b111e); }
@@ -414,7 +622,6 @@
     .dc-line:last-child { margin-bottom: 0; }
     .dc-tag { display: inline-block; font-size: 10.8px; font-weight: 900; padding: 1px 6px; border-radius: 4px; margin-right: 6px; background: #1e293b; color: #38bdf8; }
     .dc-tag.m { color: #facc15; } .dc-tag.a { color: #fb923c; }
-
     .intraday-box { background: #0e131d; border: 1px solid #26344d; border-radius: 11px; padding: 7px 9px; margin-bottom: 9px; cursor: pointer; }
     .intraday-box:hover { border-color: #38bdf8; }
     .c-intraday { height: 215px; width: 100%; pointer-events: none; }
@@ -431,7 +638,6 @@
     .pane-bot { font-size: 10.6px; color: #94a3b8; margin-top: 3px; padding-top: 3px; border-top: 1px dashed #24324a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .c-k { height: 188px; width: 100%; pointer-events: none; }
     .c-sub { height: 138px; width: 100%; pointer-events: none; }
-
     .chip-audit-card { background: #0f1624; border: 1.5px solid #26344d; border-radius: 12px; padding: 10px 11px; margin-bottom: 10px; }
     .chip-audit-card.good { border-color: rgba(34,197,94,0.65); }
     .chip-audit-card.warn { border-color: rgba(245,158,11,0.65); }
@@ -454,7 +660,7 @@
     .ca-row b.lbl.p { color: #facc15; } .ca-row b.lbl.e { color: #4ade80; } .ca-row b.lbl.z { color: #fb923c; }
     .layer-sec-lbl { font-size: 11.2px; font-weight: 800; color: #94a3b8; margin: 2px 0 6px 2px; display: flex; justify-content: space-between; align-items: center; }
 
-    .float-close { display: none; position: fixed; top: 50%; transform: translateY(-50%); z-index: 195; width: 28px; padding: 11px 3px; background: rgba(15,23,42,0.85); color: #f8fafc; border: 1px solid rgba(148,163,184,0.45); font-size: 12px; font-weight: 900; cursor: pointer; flex-direction: column; align-items: center; gap: 3px; }
+    .float-close { display: none; position: fixed; top: 50%; transform: translateY(-50%); z-index: 195; width: 28px; padding: 11px 3px; background: rgba(15,23,42,0.88); color: #f8fafc; border: 1px solid rgba(214,178,94,0.45); font-size: 12px; font-weight: 900; cursor: pointer; flex-direction: column; align-items: center; gap: 3px; }
     .float-close span { font-size: 10px; writing-mode: vertical-rl; letter-spacing: 1px; }
     .float-close.left { left: 0; border-left: none; border-radius: 0 10px 10px 0; }
     .float-close.right { right: 0; border-right: none; border-radius: 10px 0 0 10px; }
@@ -462,7 +668,7 @@
 
     .zoom-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.96); z-index: 210; align-items: center; justify-content: center; padding: 10px; }
     .zoom-bg.show { display: flex; }
-    .zoom-sheet { width: 100%; max-width: 1060px; background: #0b101b; border: 1.5px solid #38bdf8; border-radius: 14px; padding: 10px 12px; }
+    .zoom-sheet { width: 100%; max-width: 1060px; background: #0b101b; border: 1.5px solid #e8c97a; border-radius: 14px; padding: 10px 12px; }
     .c-zoom { width: 100%; height: min(64vh, 480px); min-height: 280px; }
 
     .shot-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.94); backdrop-filter: blur(5px); z-index: 280; align-items: center; justify-content: center; padding: 12px; }
@@ -474,53 +680,51 @@
     .shot-wm { display: none; text-align: center; font-size: 10.5px; color: #64748b; padding-top: 8px; margin-top: 6px; border-top: 1px dashed #1e293b; }
     .capturing-shot .shot-wm { display: block; }
 
-    /* ===== 通用弹窗 + 动态模式卡 + 题材关联电报中心 ===== */
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.70); backdrop-filter: blur(3px); z-index: 300; align-items: flex-start; justify-content: center; padding: 18px 12px; overflow-y: auto; }
+    /* ===== 全主题自适应高定弹窗 ===== */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,14,0.76); backdrop-filter: blur(4px); z-index: 300; align-items: flex-start; justify-content: center; padding: 18px 12px; overflow-y: auto; }
     .modal-bg.show { display: flex; }
-    .modal { background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 500px; box-shadow: 0 18px 46px rgba(15,23,42,0.34); }
+    .modal { background: var(--modal-bg); color: var(--txt-1); border: 1px solid var(--modal-border); border-radius: 16px; padding: 16px; width: 100%; max-width: 500px; box-shadow: 0 22px 54px rgba(0,0,0,0.52); }
     .modal.wide { max-width: 620px; }
     .modal-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
-    .modal-hd h3 { margin: 0; font-size: 16px; font-weight: 900; color: #0f172a; }
-    .modal-x { border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .modal p { margin: 0 0 9px 0; font-size: 12px; color: #64748b; line-height: 1.55; }
-    .fld-lbl { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 4px; }
+    .modal-hd h3 { margin: 0; font-size: 16px; font-weight: 900; color: var(--gold); }
+    .modal-x { border: 1px solid var(--border); background: var(--bg-card-2); color: var(--txt-2); border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .modal p { margin: 0 0 9px 0; font-size: 12px; color: var(--txt-3); line-height: 1.55; }
+    .fld-lbl { display: block; font-size: 12px; font-weight: 800; color: var(--txt-2); margin-bottom: 4px; }
     .modal input[type="text"], .modal input[type="number"], .modal input[type="password"], .modal textarea, .modal select {
-      width: 100%; padding: 10px 11px; border: 1.5px solid #cbd5e1; border-radius: 9px;
-      font-size: 16px; margin-bottom: 10px; color: #0f172a; background: #fff;
+      width: 100%; padding: 10px 11px; border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 16px; margin-bottom: 10px; color: var(--input-txt); background: var(--input-bg);
       -webkit-user-select: text !important; user-select: text !important; pointer-events: auto !important; touch-action: manipulation; -webkit-appearance: none;
     }
-    .modal input:focus, .modal textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.16); }
-    .pill-btn { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .modal input:focus, .modal textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(214,178,94,0.20); }
+    .pill-btn { border: 1px solid var(--border); background: var(--bg-card-2); color: var(--txt-2); border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .mode-card-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 10px 0; }
     .mode-card {
-      border: 1.5px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 10px 12px;
+      border: 1.5px solid var(--border-subtle); background: var(--bg-card-2); border-radius: 12px; padding: 10px 12px;
       cursor: pointer; transition: all .15s;
     }
-    .mode-card.active { border-color: #16a34a; background: #f0fdf4; box-shadow: 0 2px 10px rgba(22,163,74,0.14); }
+    .mode-card.active { border-color: var(--gold); background: var(--bg-elev); box-shadow: 0 2px 12px rgba(214,178,94,0.18); }
     .mc-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .mc-title { font-size: 13.4px; font-weight: 900; color: #0f172a; }
-    .mc-tag { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #475569; }
-    .mode-card.active .mc-tag { background: #16a34a; color: #fff; }
-    .mc-money { font-size: 12px; font-weight: 800; color: #166534; margin-bottom: 3px; }
-    .mc-desc { font-size: 11.4px; color: #475569; line-height: 1.52; }
+    .mc-title { font-size: 13.4px; font-weight: 900; color: var(--txt-1); }
+    .mc-tag { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--btn-muted-bg); color: var(--txt-3); }
+    .mode-card.active .mc-tag { background: var(--gold-grad); color: var(--gold-text-on); }
+    .mc-money { font-size: 12px; font-weight: 800; color: var(--gold); margin-bottom: 3px; }
+    .mc-desc { font-size: 11.4px; color: var(--txt-2); line-height: 1.52; }
 
-    /* 题材关联新闻电报卡（阅后即删） */
     .news-list { display: flex; flex-direction: column; gap: 8px; max-height: 58vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
-    .news-item { border: 1.2px solid #e2e8f0; border-radius: 11px; padding: 10px 11px; background: #fff; }
-    .news-item.good { border-left: 4px solid #16a34a; background: #f0fdf4; }
-    .news-item.bad { border-left: 4px solid #dc2626; background: #fef2f2; }
-    .news-item.mid { border-left: 4px solid #2563eb; background: #eff6ff; }
+    .news-item { border: 1px solid var(--border-subtle); border-radius: 11px; padding: 10px 11px; background: var(--bg-card-2); }
+    .news-item.good { border-left: 4px solid #22c55e; }
+    .news-item.bad { border-left: 4px solid #ef4444; }
+    .news-item.mid { border-left: 4px solid var(--gold); }
     .ni-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
     .ni-badge { font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
-    .ni-badge.good { background: #dcfce7; color: #166534; }
-    .ni-badge.bad { background: #fee2e2; color: #b91c1c; }
-    .ni-badge.mid { background: #dbeafe; color: #1d4ed8; }
-    .ni-time { font-size: 10.6px; color: #64748b; font-weight: 700; }
-    .ni-del { border: 1px solid #cbd5e1; background: #fff; color: #475569; border-radius: 6px; padding: 2px 8px; font-size: 10.8px; font-weight: 800; cursor: pointer; }
-    .ni-del:active { background: #0f172a; color: #fff; }
-    .ni-title { font-size: 12.6px; font-weight: 800; color: #0f172a; line-height: 1.48; margin-bottom: 4px; }
-    .ni-rel { font-size: 11.4px; color: #334155; line-height: 1.48; }
-    .ni-stk-link { display: inline-block; margin-top: 5px; margin-right: 5px; padding: 2px 8px; border-radius: 6px; background: #0f172a; color: #facc15; font-size: 11px; font-weight: 800; cursor: pointer; border: none; }
+    .ni-badge.good { background: rgba(22,163,74,0.2); color: var(--down); }
+    .ni-badge.bad { background: rgba(220,38,38,0.2); color: var(--up); }
+    .ni-badge.mid { background: rgba(214,178,94,0.18); color: var(--gold); }
+    .ni-time { font-size: 10.6px; color: var(--txt-3); font-weight: 700; }
+    .ni-del { border: 1px solid var(--border); background: var(--bg-card); color: var(--txt-2); border-radius: 6px; padding: 2px 8px; font-size: 10.8px; font-weight: 800; cursor: pointer; }
+    .ni-title { font-size: 12.6px; font-weight: 800; color: var(--txt-1); line-height: 1.48; margin-bottom: 4px; }
+    .ni-rel { font-size: 11.4px; color: var(--txt-2); line-height: 1.48; }
+    .ni-stk-link { display: inline-block; margin-top: 5px; margin-right: 5px; padding: 2px 8px; border-radius: 6px; background: var(--gold-grad); color: var(--gold-text-on); font-size: 11px; font-weight: 900; cursor: pointer; border: none; }
 
     .pending-calc-box { background: linear-gradient(145deg, #10192b, #0b111e); border: 1.5px dashed #38bdf8; border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: center; }
     .pending-calc-box .pc-t { font-size: 13px; font-weight: 800; color: #facc15; margin-bottom: 5px; }
@@ -528,14 +732,13 @@
     .pending-calc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .modal-acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .btn { border: none; border-radius: 9px; padding: 8px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-blue { background: var(--gold-grad); color: var(--gold-text-on); }
     .btn-green { background: #059669; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
     .btn-red { background: #dc2626; color: #fff; }
-    .btn-gray { background: #e2e8f0; color: #334155; }
-    .sell-box { margin-top: 10px; padding: 10px; border-radius: 10px; background: #fff7ed; border: 1.5px solid #fdba74; }
-    .memo-pre { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 11px; font-size: 12px; line-height: 1.65; white-space: pre-wrap; max-height: 55vh; overflow-y: auto; }
-    .foot { margin-top: 10px; font-size: 10.8px; color: #94a3b8; text-align: center; line-height: 1.5; }
+    .btn-gray { background: var(--btn-muted-bg); color: var(--btn-muted-txt); }
+    .sell-box { margin-top: 10px; padding: 10px; border-radius: 10px; background: rgba(217,119,6,0.12); border: 1.2px solid rgba(245,158,11,0.4); }
+    .foot { margin-top: 12px; font-size: 10.8px; color: var(--txt-3); text-align: center; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -553,78 +756,68 @@
   </div>
 
   <div class="wrap" id="mainHomeWrap">
-    <!-- 第1层：极简单行顶栏 -->
+    <!-- 第1层：极简奢华单行顶栏 -->
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
           <h1 class="th-title">🧭 双核驾驶舱</h1>
-          <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 数据非今日·点刷新</span>
+          <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 数据偏旧·点刷新</span>
         </div>
-        <div class="th-meta" id="metaLine">上证 -- ｜ 云端 -- ｜ 现价 --</div>
+        <div class="th-meta num" id="metaLine">上证 -- ｜ 云端 -- ｜ 现价 --</div>
       </div>
       <div class="th-right" data-html2canvas-ignore="true">
+        <button class="top-chip skin-btn" id="btnSkinPick" onclick="openSkinModal()">🎨 黑金 ▾</button>
         <button class="top-chip" id="btnTopNews" onclick="openNewsModal()">
-          <span>📰 题材新闻</span><span class="news-dot" id="newsUnreadDot">0</span>
+          <span>📰 题材</span><span class="news-dot" id="newsUnreadDot">0</span>
         </button>
         <button class="top-chip live-on" id="livePill" onclick="toggleAutoLive()">🟢 15秒</button>
         <button class="top-chip more-btn" onclick="openMoreDrawer()">⚙️ 更多 ▾</button>
       </div>
     </div>
 
-    <!-- 第2层：高级三房间主导航 -->
-    <div class="room-nav">
-      <button class="room-tab r-hold" id="roomHoldBtn" onclick="switchRoom('hold')">🧭 实战总台<span class="rcnt" id="cntRoomHold">0</span></button>
-      <button class="room-tab r-s1" id="roomS1Btn" onclick="switchRoom('sys1')">🏆 四核波段<span class="rcnt" id="cntRoomS1">0</span></button>
-      <button class="room-tab r-s2" id="roomS2Btn" onclick="switchRoom('sys2')">🔷 首板与起爆<span class="rcnt" id="cntRoomS2">0</span></button>
+    <!-- 第2层：顶部精密 4 键指令条（选股最前 · 一键更新 · 加自选 · 同步刷新最后） -->
+    <div class="cmd-strip" data-html2canvas-ignore="true">
+      <button class="cmd-btn accent" id="btnScreen" onclick="openScreenModal()">
+        <div class="cmd-l"><span class="cmd-ico">🎯</span><div class="cmd-txt"><div class="cmd-lbl">双系统选股</div><div class="cmd-sub" id="tsBtnScreen">上次 --</div></div></div>
+      </button>
+      <button class="cmd-btn" id="btnSmartLw" onclick="openQuickUpdateModal()">
+        <div class="cmd-l"><span class="cmd-ico">⚡</span><div class="cmd-txt"><div class="cmd-lbl">一键更新</div><div class="cmd-sub" id="tsBtnLw">未验 --</div></div></div>
+      </button>
+      <button class="cmd-btn" onclick="openModal('addModal')">
+        <div class="cmd-l"><span class="cmd-ico">🩺</span><div class="cmd-txt"><div class="cmd-lbl">诊股/加自选</div><div class="cmd-sub">名称或代码</div></div></div>
+      </button>
+      <button class="cmd-btn" id="btnSyncRefresh" onclick="syncRefreshAll()">
+        <div class="cmd-l"><span class="cmd-ico">🔄</span><div class="cmd-txt"><div class="cmd-lbl">同步刷新</div><div class="cmd-sub" id="tsBtnSync">现价 --</div></div></div>
+      </button>
     </div>
 
-    <!-- 第3层：资产 + 动态本金模式 + 双总闸合体紧凑卡（或专研房头） -->
-    <div id="roomHeaderWrap"></div>
+    <!-- 第3层：资产 + 动态模式 + 双总闸 精致合体卡 -->
+    <div id="topCockpitWrap"></div>
 
-    <!-- 第4层：重点异动置顶雷达（持仓破位/卖点/可买触发时亮出） & 题材关联新闻速报条 -->
+    <!-- 第4层：「📋 今日实盘作战清单」直显专栏（直接上屏，无需按钮） -->
+    <div id="dailyBriefWrap" class="brief-panel"></div>
+
+    <!-- 重点交易异动雷达 & 题材关联新闻速报条 -->
     <div id="radarStrip" class="radar-strip"></div>
     <div id="newsBar" class="news-bar" onclick="openNewsModal()"></div>
 
-    <!-- 第5层：股票展示区（Fold8 Ultra 展开态宽表 / 闭合外屏紧凑卡片流） -->
-    <div id="hubSectionsWrap"></div>
+    <!-- 第5层：实盘选股面板（实战总台/四核波段/首板与起爆 直接紧贴下方股票列表，键程最短！） -->
+    <div class="board-shell">
+      <div class="room-nav">
+        <button class="room-tab r-hold" id="roomHoldBtn" onclick="switchRoom('hold')">🧭 实战总台<span class="rcnt" id="cntRoomHold">0</span></button>
+        <button class="room-tab r-s1" id="roomS1Btn" onclick="switchRoom('sys1')">🏆 四核波段<span class="rcnt" id="cntRoomS1">0</span></button>
+        <button class="room-tab r-s2" id="roomS2Btn" onclick="switchRoom('sys2')">🔷 首板与起爆<span class="rcnt" id="cntRoomS2">0</span></button>
+      </div>
 
-    <div id="singleTableWrap"></div>
+      <div id="roomSubWrap"></div>
+      <div id="hubSectionsWrap"></div>
+      <div id="singleTableWrap"></div>
+    </div>
 
     <div class="foot">
       双系统插件化独立运行：🏆四核波段 与 🔷首板与起爆 100% 物理隔离；自动选股严禁自动删票，确认卖出平仓自动彻底移出。
     </div>
   </div>
-
-  <!-- 底部常驻「磨砂拇指操作坞」（高频 5 键，单手直达） -->
-  <nav class="bottom-dock" data-html2canvas-ignore="true">
-    <div class="dock-inner">
-      <button class="dock-btn primary" id="btnSmartLw" onclick="openQuickUpdateModal()">
-        <span class="dock-ico">⚡</span>
-        <span class="dock-lbl">一键更新</span>
-        <span class="dock-sub" id="tsBtnLw">未验 --</span>
-      </button>
-      <button class="dock-btn" onclick="openModal('addModal')">
-        <span class="dock-ico">🩺</span>
-        <span class="dock-lbl">加自选</span>
-        <span class="dock-sub">名称/代码</span>
-      </button>
-      <button class="dock-btn" id="btnSyncRefresh" onclick="syncRefreshAll()">
-        <span class="dock-ico">🔄</span>
-        <span class="dock-lbl">同步刷新</span>
-        <span class="dock-sub" id="tsBtnSync">现价 --</span>
-      </button>
-      <button class="dock-btn" onclick="openDailyMemoModal()">
-        <span class="dock-ico">📋</span>
-        <span class="dock-lbl">操作清单</span>
-        <span class="dock-sub">今日计划</span>
-      </button>
-      <button class="dock-btn" id="btnScreen" onclick="openScreenModal()">
-        <span class="dock-ico">🎯</span>
-        <span class="dock-lbl">选股</span>
-        <span class="dock-sub" id="tsBtnScreen">上次 --</span>
-      </button>
-    </div>
-  </nav>
 
   <!-- 右上角「⚙️ 更多」2列网格工具抽屉 -->
   <div class="more-drawer-bg" id="moreDrawerBg" onclick="closeMoreDrawer()">
@@ -634,14 +827,29 @@
         <button class="modal-x" onclick="closeMoreDrawer()">✕</button>
       </div>
       <div class="more-grid">
-        <a class="mg-item hi" href="./forward.html" onclick="closeMoreDrawer()">📊 前向分账</a>
-        <button class="mg-item ok" onclick="closeMoreDrawer();openAlarmHealthModal()">🔔 闹钟体检</button>
+        <button class="mg-item" onclick="closeMoreDrawer();openSkinModal()">🎨 切换高定皮肤</button>
+        <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()">🔔 闹钟体检</button>
+        <a class="mg-item" href="./forward.html" onclick="closeMoreDrawer()">📊 前向分账</a>
         <button class="mg-item" id="btnHomeShot" onclick="closeMoreDrawer();captureHomeScreenshot()">📸 整页截图</button>
         <button class="mg-item" id="btnBind" onclick="closeMoreDrawer();openPatModal()">⚙️ 绑定遥控器</button>
         <button class="mg-item" onclick="closeMoreDrawer();triggerCloudWatch('watch_only')">☁️ 云端重算</button>
         <button class="mg-item" onclick="closeMoreDrawer();openModal('importModal')">📋 手贴老王</button>
-        <button class="mg-item" onclick="closeMoreDrawer();goFetchLaowang()">⚡ 强制全验老王</button>
         <button class="mg-item" onclick="closeMoreDrawer();location.reload()">🔄 强刷整页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 高定皮肤切换弹窗（4套奢华主题一键秒切） -->
+  <div class="modal-bg" id="skinModal" onclick="if(event.target===this) closeModal('skinModal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-hd">
+        <h3>🎨 选择驾驶舱高定皮肤</h3>
+        <button class="modal-x" onclick="closeModal('skinModal')">✕</button>
+      </div>
+      <p>实时全站换肤并自动记忆在本机（三星 Fold8 Ultra 外屏与展开内屏同步生效）。</p>
+      <div id="skinGridWrap" class="skin-grid"></div>
+      <div class="modal-acts">
+        <button class="btn btn-gray" onclick="closeModal('skinModal')">完成</button>
       </div>
     </div>
   </div>
@@ -671,7 +879,7 @@
     </div>
   </div>
 
-  <!-- 一键更新弹窗（既跑暗盘，也可勾选一条龙顺带跑云端） -->
+  <!-- 一键更新弹窗 -->
   <div class="modal-bg" id="quickUpdateModal" onclick="if(event.target===this) closeModal('quickUpdateModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
@@ -695,7 +903,7 @@
     </div>
   </div>
 
-  <!-- 题材关联新闻电报中心（精准过滤无关 + 利好/利空研判 + 阅后即删） -->
+  <!-- 题材关联新闻电报中心 -->
   <div class="modal-bg" id="newsModal" onclick="if(event.target===this) closeModal('newsModal')">
     <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
@@ -711,7 +919,7 @@
         </div>
         <div style="display:flex;gap:5px;">
           <button class="pill-btn" onclick="loadNewsRadar(true)">🔄 刷最新</button>
-          <button class="pill-btn" style="color:#b91c1c;border-color:#fca5a5;background:#fef2f2;" onclick="clearAllReadNews()">🧹 全部阅毕清空</button>
+          <button class="pill-btn" style="color:var(--up);border-color:rgba(239,68,68,0.45);" onclick="clearAllReadNews()">🧹 全部阅毕清空</button>
         </div>
       </div>
       <div id="newsListWrap" class="news-list"></div>
@@ -743,14 +951,14 @@
         <button class="btn btn-blue" onclick="saveHolding()">💾 保存买入持仓</button>
       </div>
       <div class="sell-box">
-        <div style="font-size:13px;font-weight:800;color:#9a3412;margin-bottom:6px;">💰 卖出平仓（记入实盘账本 + 从列表彻底移出）</div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:6px;">💰 卖出平仓（记入实盘账本 + 从列表彻底移出）</div>
         <label class="fld-lbl">卖出成交价（元）</label>
         <input id="holdSellPxInput" type="number" step="0.001" placeholder="输入实际卖出价" oninput="updateSellPreview()">
         <label class="fld-lbl">卖出备注（选填）</label>
         <input id="holdSellNoteInput" type="text" placeholder="例如：+3%卖半 / 次日速砍 / 破10日均线止盈">
-        <div id="sellPrevTxt" style="font-size:12px;font-weight:700;color:#334155;margin-bottom:8px;">填入买卖价后自动试算净盈亏（扣0.20%费用）</div>
+        <div id="sellPrevTxt" style="font-size:12px;font-weight:700;color:var(--txt-2);margin-bottom:8px;">填入买卖价后自动试算净盈亏（扣0.20%费用）</div>
         <div class="modal-acts" style="justify-content:space-between;margin-top:4px;">
-          <button class="btn btn-gray" style="font-size:11.5px;color:#b91c1c;" onclick="clearHoldingMistake()">仅清除误录(留自选)</button>
+          <button class="btn btn-gray" style="font-size:11.5px;color:var(--up);" onclick="clearHoldingMistake()">仅清除误录(留自选)</button>
           <button class="btn btn-amber" onclick="confirmSellAndRemove()">✅ 确认卖出并彻底移出</button>
         </div>
       </div>
@@ -792,7 +1000,7 @@
       <p>一次拉取全主板免费数据，后台同步独立运行两套策略（选出即带全套4联图与筹码峰，绝不自动删旧票）。</p>
       <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS1" checked> <b>🏆 运行四核波段选股</b>（皇冠/火焰/火箭/水滴）</label>
       <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS2" checked> <b>🔷 运行首板与起爆选股</b>（锁筹真龙首板 + 底部蓄势起爆）</label>
-      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;color:#b45309;"><input type="checkbox" id="chkClearOld"> 选股前清空旧自动选股（默认不勾，严禁自动删票）</label>
+      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;color:#f59e0b;"><input type="checkbox" id="chkClearOld"> 选股前清空旧自动选股（默认不勾，严禁自动删票）</label>
       <div class="modal-acts">
         <button class="btn btn-gray" onclick="closeModal('screenModal')">取消</button>
         <button class="btn btn-blue" onclick="submitDualScreen()">🚀 立即同步选股</button>
@@ -832,21 +1040,6 @@
     </div>
   </div>
 
-  <!-- 今日操作备忘单 -->
-  <div class="modal-bg" id="memoModal" onclick="if(event.target===this) closeModal('memoModal')">
-    <div class="modal" onclick="event.stopPropagation()">
-      <div class="modal-hd">
-        <h3>📋 今日操作备忘单</h3>
-        <button class="modal-x" onclick="closeModal('memoModal')">✕</button>
-      </div>
-      <div id="memoContent" class="memo-pre"></div>
-      <div class="modal-acts">
-        <button class="btn btn-gray" onclick="closeModal('memoModal')">关闭</button>
-        <button class="btn btn-green" onclick="copyDailyMemo()">📋 一键复制全文</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 删除确认 -->
   <div class="modal-bg" id="deleteModal" onclick="if(event.target===this) closeModal('deleteModal')">
     <div class="modal" onclick="event.stopPropagation()">
@@ -869,7 +1062,7 @@
         <h3>🔔 手机实时闹钟体检与一键测铃</h3>
         <button class="modal-x" onclick="closeModal('alarmModal')">✕</button>
       </div>
-      <div id="alarmHealthBody" style="font-size:12.4px;line-height:1.65;color:#1e293b;margin-bottom:10px;">⏳ 正在读取手机闹钟状态...</div>
+      <div id="alarmHealthBody" style="font-size:12.4px;line-height:1.65;color:var(--txt-2);margin-bottom:10px;">⏳ 正在读取手机闹钟状态...</div>
       <div class="modal-acts" style="justify-content:space-between;">
         <button class="btn btn-amber" id="btnBatteryOpt" onclick="openAppBatterySettings()">🔋 去开防杀后台</button>
         <div style="display:flex;gap:6px;">
@@ -925,6 +1118,7 @@ let H2C_PROMISE = null;
 const KEY_PAT = "DWL_GH_PAT";
 const KEY_CAP = "DWL_V193_CAP";
 const KEY_RISK = "DWL_V193_RISK";
+const KEY_SKIN = "DWL_V197_SKIN";
 const KEY_LW = "DWL_V193_LW_CACHE";
 const KEY_LW_PTS = "DWL_V193_LW_INTRADAY";
 const KEY_HOLD = "DWL_V193_HOLD_CACHE";
@@ -937,12 +1131,23 @@ const KEY_CHAIN_CLOUD = "DWL_V196_CHAIN_CLOUD";
 let KLINE_MEM = {};
 let LAST_CLOUD_TECH_TS = String((STATE && (STATE.tech_ts || STATE.update_time)) || "");
 
+const LUX_SKINS = [
+  { key: "obsidian_gold", shortName: "黑金", title: "🖤 黑金尊享", desc: "曜石黑底 × 24K香槟鎏金，私人银行黑卡终端风（默认）", colors: ["#06080e", "#141b2a", "#e8c97a", "#b88b32"] },
+  { key: "sapphire_plat", shortName: "蓝金", title: "🌌 蓝金私行", desc: "午夜蓝宝石 × 冰蓝铂金，华尔街对冲基金极客风", colors: ["#050b16", "#112038", "#7dd3fc", "#2563eb"] },
+  { key: "emerald_jade", shortName: "墨玉", title: "💚 墨玉鎏金", desc: "深墨玉翡翠 × 古铜鎏金，温润老钱国风奢华质感", colors: ["#040e0b", "#0f261f", "#e6c677", "#10b981"] },
+  { key: "ivory_gold", shortName: "象牙", title: "🤍 象牙鎏金", desc: "温润羊皮纸白 × 鎏金深炭，日间强光护眼高定版", colors: ["#f3efe6", "#fffdf9", "#c59b43", "#1c1917"] },
+];
+let ACTIVE_SKIN = localStorage.getItem(KEY_SKIN) || "obsidian_gold";
+if (!LUX_SKINS.some(s => s.key === ACTIVE_SKIN)) ACTIVE_SKIN = "obsidian_gold";
+document.documentElement.setAttribute("data-theme", ACTIVE_SKIN);
+
 let USER_CAPITAL = Math.max(5000, Number(localStorage.getItem(KEY_CAP) || 100000));
 let RISK_MODE = localStorage.getItem(KEY_RISK) || (STATE && STATE.default_risk_mode) || "conservative";
 let DRAFT_RISK_MODE = RISK_MODE;
 let ACTIVE_ROOM = "hold";
 let SUB_FILTER = { hold: "all", sys1: "all", sys2: "all" };
 let HUB_WATCH_OPEN = true;
+let BRIEF_OPEN = true;
 let CHIP_INST = null;
 let SELECTED_CODES = new Set();
 let PENDING_DEL_CODES = [];
@@ -1062,7 +1267,7 @@ function copyText(txt, label) {
   const val = String(txt || "").trim();
   if (!val) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(val).then(() => showToast(`✅ 已复制 ${label || "价格"}：<b>${esc(val)}</b>，切券商直接粘贴！`, "done", 2400)).catch(() => _fallbackCopy(val, label));
+    navigator.clipboard.writeText(val).then(() => showToast(`✅ 已复制 ${label || "内容"}：<b>${esc(val.slice(0, 26))}${val.length > 26 ? "…" : ""}</b>`, "done", 2400)).catch(() => _fallbackCopy(val, label));
   } else {
     _fallbackCopy(val, label);
   }
@@ -1071,7 +1276,7 @@ function _fallbackCopy(val, label) {
   const ta = document.createElement("textarea");
   ta.value = val; ta.style.position = "fixed"; ta.style.opacity = "0";
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand("copy"); showToast(`✅ 已复制 ${label || "价格"}：<b>${esc(val)}</b>`, "done", 2400); } catch (_) { alert("请手动复制：" + val); }
+  try { document.execCommand("copy"); showToast(`✅ 已复制 ${label || "内容"}`, "done", 2400); } catch (_) { alert("请手动复制：" + val); }
   ta.remove();
 }
 function isModalOrInputBusy() {
@@ -1097,15 +1302,35 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (el) el.classList.remove("show");
 }
-function openMoreDrawer() {
-  const el = document.getElementById("moreDrawerBg");
-  if (el) el.classList.add("show");
-}
-function closeMoreDrawer() {
-  const el = document.getElementById("moreDrawerBg");
-  if (el) el.classList.remove("show");
-}
+function openMoreDrawer() { const el = document.getElementById("moreDrawerBg"); if (el) el.classList.add("show"); }
+function closeMoreDrawer() { const el = document.getElementById("moreDrawerBg"); if (el) el.classList.remove("show"); }
 function toggleMoreTools() { openMoreDrawer(); }
+
+function applySkin(skinKey, silent = false) {
+  const hit = LUX_SKINS.find(s => s.key === skinKey) || LUX_SKINS[0];
+  ACTIVE_SKIN = hit.key;
+  document.documentElement.setAttribute("data-theme", ACTIVE_SKIN);
+  try { localStorage.setItem(KEY_SKIN, ACTIVE_SKIN); } catch (_) {}
+  const btn = document.getElementById("btnSkinPick");
+  if (btn) btn.textContent = `🎨 ${hit.shortName} ▾`;
+  renderSkinGrid();
+  if (!silent) showToast(`✨ 已切换为「${hit.title}」高定皮肤！`, "done", 2200);
+}
+function renderSkinGrid() {
+  const wrap = document.getElementById("skinGridWrap");
+  if (!wrap) return;
+  wrap.innerHTML = LUX_SKINS.map(s => `
+    <div class="skin-card ${ACTIVE_SKIN === s.key ? 'active' : ''}" onclick="applySkin('${s.key}')">
+      <div class="skin-swatch">${s.colors.map(col => `<i style="background:${col};"></i>`).join("")}</div>
+      <div class="skin-nm">${esc(s.title)}${ACTIVE_SKIN === s.key ? ' ✓' : ''}</div>
+      <div class="skin-ds">${esc(s.desc)}</div>
+    </div>
+  `).join("");
+}
+function openSkinModal() {
+  renderSkinGrid();
+  openModal("skinModal");
+}
 
 function sanitizePat(raw) {
   const s = String(raw || "").trim();
@@ -1698,6 +1923,7 @@ function selectAllRejectedInRoom(room) {
 }
 
 
+
 function getRiskModeLabel(m) {
   const mp = {
     conservative: "🛡️ 稳健3仓·卖7速砍",
@@ -1721,7 +1947,6 @@ function isTsStaleMinutes(tsStr, limitMin = 60) {
 }
 
 function updateTopControls() {
-  const now = getBjNow();
   const meta = document.getElementById("metaLine");
   if (meta) {
     const shTxt = STATE.sh_close ? `上证 ${STATE.sh_close}(${STATE.sh_pct || "0"}%)` : "上证 --";
@@ -1750,7 +1975,7 @@ function updateTopControls() {
   const tsScr = document.getElementById("tsBtnScreen");
   if (tsScr) {
     const sTs = fmtShortTs(STATE.scan_ts || STATE.tech_ts || STATE.update_time);
-    tsScr.textContent = sTs ? `上次 ${sTs}` : "待选股";
+    tsScr.textContent = sTs ? `上次 ${sTs}` : "全主板扫描";
   }
   const tsLw = document.getElementById("tsBtnLw");
   if (tsLw) {
@@ -1758,12 +1983,146 @@ function updateTopControls() {
     let maxLwTs = String(STATE.lw_last_ts || "");
     rows.forEach(r => { if (r.lw_ts && String(r.lw_ts) > maxLwTs) maxLwTs = String(r.lw_ts); });
     const lTs = fmtShortTs(maxLwTs);
-    tsLw.textContent = verCnt > 0 ? `${lTs ? lTs + " " : ""}${verCnt}/${rows.length}` : `未验 0/${rows.length}`;
+    tsLw.textContent = verCnt > 0 ? `${lTs ? lTs + " · " : ""}已验${verCnt}/${rows.length}` : `未验 0/${rows.length}`;
   }
   const tsSync = document.getElementById("tsBtnSync");
   if (tsSync) {
-    tsSync.textContent = LAST_SYNC_STR ? LAST_SYNC_STR.slice(0, 5) : (LAST_LIVE_STR !== "等待刷新" ? LAST_LIVE_STR.slice(0, 5) : "点此同步");
+    tsSync.textContent = LAST_SYNC_STR ? `同步 ${LAST_SYNC_STR.slice(0, 5)}` : (LAST_LIVE_STR !== "等待刷新" ? `现价 ${LAST_LIVE_STR.slice(0, 5)}` : "点此同步");
   }
+}
+
+function renderTopCockpitCard() {
+  const wrap = document.getElementById("topCockpitWrap");
+  if (!wrap) return;
+  const rows = STATE.rows || [];
+  const capW = (USER_CAPITAL / 10000).toFixed(USER_CAPITAL % 10000 === 0 ? 0 : 1);
+  const holds = rows.filter(isHolding);
+  let usedPct = 0;
+  holds.forEach(r => {
+    if (r.hold_strategy_id === "sys2_v193") {
+      const cid = (r.exit_profile && r.exit_profile.cond_id) || "";
+      usedPct += (cid === "COND_F01_VCP" ? 12.5 : 25);
+    } else {
+      const bp = RISK_MODE === "aggressive" ? Number(r.pos_pct_aggressive || 45) : Number(r.pos_pct_conservative || 35);
+      usedPct += (bp > 0 ? bp : 35);
+    }
+  });
+  usedPct = Math.min(100, Math.round(usedPct * 10) / 10);
+  const usedRmb = Math.round(USER_CAPITAL * usedPct / 100);
+  const availRmb = Math.max(0, USER_CAPITAL - usedRmb);
+  const maxSlots = RISK_MODE === "aggressive" ? 2 : 3;
+  const leftSlots = Math.max(0, maxSlots - holds.length);
+
+  const g1 = STATE.g3_gate || {};
+  const allow1 = g1.allow_open !== false;
+  const lock1Short = (g1.lock_reasons && g1.lock_reasons.length) ? g1.lock_reasons[0].replace(/MA3\s*/g, "3日均") : "大盘/时间锁";
+  const g2 = STATE.sys2_gate || {};
+  const f05Ok = Boolean(g2.f05_gate_ok), f01Ok = Boolean(g2.f01_gate_ok);
+
+  wrap.innerHTML = `
+    <div class="cockpit-card">
+      <div class="cc-top">
+        <div class="cc-left-btns">
+          <button type="button" class="cap-trigger" onclick="openCapitalModal()">💰 本金 ${capW}万 <span class="tri">▾</span></button>
+          <button type="button" class="mode-trigger" onclick="openCapitalModal()">${esc(getRiskModeLabel(RISK_MODE))} <span class="tri">▾</span></button>
+        </div>
+        <div class="cc-stats num">
+          <span>持仓 <b>${holds.length}</b> 只(${usedPct}%)</span>
+          <span style="color:${usedPct >= 80 ? 'var(--up)' : 'var(--down)'};">余 <b>${fmtRmb(availRmb)}</b> · 可开 <b>${leftSlots}</b> 仓</span>
+        </div>
+      </div>
+      <div class="cc-track"><div class="cc-fill ${usedPct >= 80 ? 'warn' : ''}" style="width:${usedPct}%;"></div></div>
+      <div class="cc-gates">
+        <div class="gate-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')">
+          <span>🏆 四核波段总闸</span>
+          <span>${allow1 ? '🟢 允许开新仓' : '🚫 暂锁(' + esc(lock1Short) + ')'}</span>
+        </div>
+        <div class="gate-pill ${(f05Ok || f01Ok) ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">
+          <span>🔷 首板与起爆总闸</span>
+          <span>🐉首板${f05Ok ? '🟢' : '🚫'} ｜ 🌋起爆${f01Ok ? '🟢' : '🚫'}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// 屏幕直显「📋 今日实盘作战清单」专栏（替代原操作清单按钮，支持一键复制与收起）
+function buildDailyBriefText() {
+  const rows = STATE.rows || [];
+  const holds = rows.filter(isHolding);
+  const s1Buy = rows.filter(r => r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP" || r.sys1_card.status === "T0_READY"));
+  const s2Buy = rows.filter(r => r.sys2_active && r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP" || r.sys2_card.status === "T0_READY" || r.sys2_card.status === "T0_TAIL_WATCH"));
+  const lines = [`📋 今日实盘作战清单（${STATE.trade_date || getBjNow().date} ｜ 本金 ${fmtRmb(USER_CAPITAL)} ｜ ${getRiskModeLabel(RISK_MODE)}）`, ""];
+  lines.push("【一、当前持仓盯卖】");
+  if (!holds.length) lines.push("• 暂无持仓");
+  holds.forEach(r => {
+    const viewS = r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1";
+    const card = (viewS === "sys2" ? r.sys2_card : r.sys1_card) || {};
+    const pnl = Number(r.hold_cost) > 0 ? ((Number(r.price) - Number(r.hold_cost)) / Number(r.hold_cost) * 100).toFixed(1) : "0.0";
+    lines.push(`• ${r.name}(${r.code}) 成本${Number(r.hold_cost).toFixed(2)} 现${Number(r.price).toFixed(2)}(${pnl >= 0 ? '+' : ''}${pnl}%) → ${card.headline || ""}`);
+  });
+  lines.push("", "【二、🏆 四核波段待买预案】");
+  if (!s1Buy.length) lines.push("• 暂无合规买点（受大盘总闸或待验资约束）");
+  s1Buy.forEach(r => lines.push(`• ${r.name}(${r.code}) ${r.sys1_card.headline} ｜ ${calcSharesLine(r, "sys1")}`));
+  lines.push("", "【三、🔷 首板与起爆待买预案】");
+  if (!s2Buy.length) lines.push("• 暂无合规买点");
+  s2Buy.forEach(r => lines.push(`• ${r.name}(${r.code}) ${r.sys2_card.headline} ｜ ${calcSharesLine(r, "sys2")}`));
+  return lines.join("\n");
+}
+function copyDailyBrief() { copyText(buildDailyBriefText(), "今日实盘作战清单"); }
+function toggleBriefOpen() { BRIEF_OPEN = !BRIEF_OPEN; renderDailyBriefPanel(); }
+
+function renderDailyBriefPanel() {
+  const wrap = document.getElementById("dailyBriefWrap");
+  if (!wrap) return;
+  const rows = STATE.rows || [];
+  const holds = rows.filter(isHolding);
+  const s1Buy = rows.filter(r => r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP" || r.sys1_card.status === "T0_READY"));
+  const s2Buy = rows.filter(r => r.sys2_active && r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP" || r.sys2_card.status === "T0_READY" || r.sys2_card.status === "T0_TAIL_WATCH"));
+  const totalPlans = holds.length + s1Buy.length + s2Buy.length;
+
+  const holdLines = holds.length
+    ? holds.map(r => {
+        const vs = r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1";
+        const pnl = Number(r.hold_cost) > 0 ? ((Number(r.price) - Number(r.hold_cost)) / Number(r.hold_cost) * 100) : 0;
+        const ru = ((vs === "sys2" ? r.sys2_card : r.sys1_card) || {}).ruler || {};
+        return `<div class="bp-line" onclick="openStockDetail('${esc(r.code)}','${vs}')"><span><b>${esc(r.name)}</b> <span class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</span></span><span>损 ${Number(ru.stop_line || 0).toFixed(2)}</span></div>`;
+      }).join("")
+    : `<div class="bp-empty">空仓待机 · 严守双总闸不盲目开仓</div>`;
+
+  const s1Lines = s1Buy.length
+    ? s1Buy.map(r => {
+        const ru = (r.sys1_card && r.sys1_card.ruler) || {};
+        return `<div class="bp-line" onclick="openStockDetail('${esc(r.code)}','sys1')"><span><b>${esc(r.name)}</b> 吸 ${Number(ru.buy_lo || 0).toFixed(2)}~${Number(ru.buy_hi || 0).toFixed(2)}</span><span style="color:var(--down);">${esc(calcSharesLine(r, "sys1").split("·")[0] || "")}</span></div>`;
+      }).join("")
+    : `<div class="bp-empty">暂无合规可买（大盘暂锁或待老王过关）</div>`;
+
+  const s2Lines = s2Buy.length
+    ? s2Buy.map(r => {
+        const ru = (r.sys2_card && r.sys2_card.ruler) || {};
+        return `<div class="bp-line" onclick="openStockDetail('${esc(r.code)}','sys2')"><span><b>${esc(r.name)}</b> 吸 ${Number(ru.buy_lo || 0).toFixed(2)}~${Number(ru.buy_hi || 0).toFixed(2)}</span><span style="color:var(--gold);">${esc(calcSharesLine(r, "sys2").split("·")[0] || "")}</span></div>`;
+      }).join("")
+    : `<div class="bp-empty">暂无合规可买（大盘暂锁或待选股）</div>`;
+
+  wrap.innerHTML = `
+    <div class="bp-hd">
+      <div class="bp-title" onclick="toggleBriefOpen()">
+        <span>📋 今日实盘作战清单</span>
+        <span class="bp-sum num">持仓 ${holds.length} · 四核待买 ${s1Buy.length} · 首板待买 ${s2Buy.length}</span>
+      </div>
+      <div class="bp-acts" data-html2canvas-ignore="true">
+        <button type="button" class="bp-mini-btn" onclick="copyDailyBrief()">📋 复制全文</button>
+        <button type="button" class="bp-mini-btn" onclick="toggleBriefOpen()">${BRIEF_OPEN ? "收起 ▲" : "展开 ▼"}</button>
+      </div>
+    </div>
+    ${BRIEF_OPEN ? `
+      <div class="bp-body">
+        <div class="bp-col"><div class="bp-col-t"><span>💼 持仓盯卖</span><span>${holds.length}只</span></div>${holdLines}</div>
+        <div class="bp-col"><div class="bp-col-t"><span>🏆 四核待买</span><span>${s1Buy.length}只</span></div>${s1Lines}</div>
+        <div class="bp-col"><div class="bp-col-t"><span>🔷 首板/起爆待买</span><span>${s2Buy.length}只</span></div>${s2Lines}</div>
+      </div>
+    ` : (totalPlans === 0 ? "" : `<div style="margin-top:5px;font-size:11.2px;color:var(--txt-3);cursor:pointer;" onclick="toggleBriefOpen()">今日共有 ${totalPlans} 条待执行作战项，点击展开查看明细 ▾</div>`)}
+  `;
 }
 
 function renderAlertRadarStrip() {
@@ -1794,74 +2153,25 @@ function renderAlertRadarStrip() {
       }
     }
   });
-  if (!alerts.length) {
-    el.className = "radar-strip";
-    el.innerHTML = "";
-    return;
-  }
+  if (!alerts.length) { el.className = "radar-strip"; el.innerHTML = ""; return; }
   el.className = "radar-strip show";
   el.innerHTML = `
-    <div class="radar-hd"><span>🚨 重点交易异动提醒（${alerts.length}项 · 点卡片直达处理）</span></div>
+    <div class="radar-hd">🚨 重点交易异动提醒（${alerts.length}项 · 点卡片直达处理）</div>
     <div class="radar-items">${alerts.slice(0, 6).map(a => `<button type="button" class="radar-chip ${a.cls}" onclick="openStockDetail('${esc(a.code)}','${a.sys}')">${esc(a.txt)}</button>`).join("")}</div>
   `;
 }
 
-function renderRoomHeader() {
-  const wrap = document.getElementById("roomHeaderWrap");
+// 仅渲染紧贴在「实战总台 | 四核波段 | 首板与起爆」下方的极简筛选条（总台零隔层直接贴近好股！）
+function renderRoomSubHeader() {
+  const wrap = document.getElementById("roomSubWrap");
   if (!wrap) return;
   const rows = STATE.rows || [];
-  const capW = (USER_CAPITAL / 10000).toFixed(USER_CAPITAL % 10000 === 0 ? 0 : 1);
 
   if (ACTIVE_ROOM === "hold") {
     const holds = rows.filter(isHolding);
     const feats = rows.filter(isHubFeatured);
     const watches = rows.filter(isWatchlistOnly);
-    let usedPct = 0;
-    holds.forEach(r => {
-      if (r.hold_strategy_id === "sys2_v193") {
-        const cid = (r.exit_profile && r.exit_profile.cond_id) || "";
-        usedPct += (cid === "COND_F01_VCP" ? 12.5 : 25);
-      } else {
-        const bp = RISK_MODE === "aggressive" ? Number(r.pos_pct_aggressive || 45) : Number(r.pos_pct_conservative || 35);
-        usedPct += (bp > 0 ? bp : 35);
-      }
-    });
-    usedPct = Math.min(100, Math.round(usedPct * 10) / 10);
-    const usedRmb = Math.round(USER_CAPITAL * usedPct / 100);
-    const availRmb = Math.max(0, USER_CAPITAL - usedRmb);
-    const maxSlots = RISK_MODE === "aggressive" ? 2 : 3;
-    const leftSlots = Math.max(0, maxSlots - holds.length);
-
-    const g1 = STATE.g3_gate || {};
-    const allow1 = g1.allow_open !== false;
-    const lock1Short = (g1.lock_reasons && g1.lock_reasons.length) ? g1.lock_reasons[0].replace(/MA3\s*/g, "3日均") : "大盘/时间锁";
-    const g2 = STATE.sys2_gate || {};
-    const f05Ok = Boolean(g2.f05_gate_ok), f01Ok = Boolean(g2.f01_gate_ok);
-
     wrap.innerHTML = `
-      <div class="cockpit-card">
-        <div class="cc-top">
-          <div class="cc-left-btns">
-            <button type="button" class="cap-trigger" onclick="openCapitalModal()">💰 本金 ${capW}万 <span class="tri">▾</span></button>
-            <button type="button" class="mode-trigger" onclick="openCapitalModal()">${esc(getRiskModeLabel(RISK_MODE))} <span class="tri">▾</span></button>
-          </div>
-          <div class="cc-stats">
-            <span>持仓 <b>${holds.length}</b> 只(${usedPct}%)</span>
-            <span style="color:${usedPct >= 80 ? '#dc2626' : '#16a34a'};">余 <b>${fmtRmb(availRmb)}</b> · 可开 <b>${leftSlots}</b> 仓</span>
-          </div>
-        </div>
-        <div class="cc-track"><div class="cc-fill ${usedPct >= 80 ? 'warn' : ''}" style="width:${usedPct}%;"></div></div>
-        <div class="cc-gates">
-          <div class="gate-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')">
-            <span>🏆 四核波段总闸</span>
-            <span>${allow1 ? '🟢 允许开新仓' : '🚫 暂锁(' + esc(lock1Short) + ')'}</span>
-          </div>
-          <div class="gate-pill ${(f05Ok || f01Ok) ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">
-            <span>🔷 首板与起爆总闸</span>
-            <span>🐉首板${f05Ok ? '🟢' : '🚫'} ｜ 🌋起爆${f01Ok ? '🟢' : '🚫'}</span>
-          </div>
-        </div>
-      </div>
       <div class="sub-tabs" data-html2canvas-ignore="true">
         <button class="stab ${SUB_FILTER.hold === 'all' ? 'active' : ''}" onclick="setSubFilter('hold','all')">全景 (${holds.length + feats.length + watches.length})</button>
         <button class="stab ${SUB_FILTER.hold === 'holding' ? 'active' : ''}" onclick="setSubFilter('hold','holding')">💼 持仓 (${holds.length})</button>
@@ -1875,10 +2185,6 @@ function renderRoomHeader() {
   }
 
   if (ACTIVE_ROOM === "sys1") {
-    const g = STATE.g3_gate || {};
-    const mb = STATE.market_breadth || {};
-    const allow = g.allow_open !== false;
-    const lockTxt = (g.lock_reasons && g.lock_reasons.length) ? g.lock_reasons.join(" ＋ ").replace(/MA3\s*/g, "3日均") : "大盘或时间红锁";
     const guideArr = (STATE.plugins && STATE.plugins.sys1 && STATE.plugins.sys1.quick_guide) || [
       "【优先级】👑皇冠·低位启动(首选) ＞ 🔥火焰·底部接力 ≈ 🚀火箭·放量强突 ＞ 💧水滴·缩量回踩。",
       "【买法】仅暖盘+周一~周四+老王真流入；次日09:45后踩-0.5%~-0.8%浅绿区拐头低吸。",
@@ -1891,13 +2197,6 @@ function renderRoomHeader() {
     const cRj = s1Rows.filter(r => r.sys1_card && r.sys1_card.status === "REJECT").length;
 
     wrap.innerHTML = `
-      <div class="room-banner ${allow ? 'ok' : 'lock'}">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-          <span>${allow ? '🟢 <b>四核波段总闸开启</b>' : '🚫 <b>四核波段红锁拦截</b>'}</span>
-          <button type="button" class="mode-trigger" style="padding:2px 8px;font-size:11px;" onclick="openCapitalModal()">${esc(getRiskModeLabel(RISK_MODE))} · ${capW}万 ▾</button>
-        </div>
-        <div>${allow ? `上证与中证1000达标 ＋ 全主板暖盘（涨 ${mb.up_ratio ?? '-'}% / 3日均 ${mb.ma3_up_ratio ?? '-'}%）＋ 周一至周四合规。` : `${esc(lockTxt)}（已持仓照常按卖7速砍守护）。`}</div>
-      </div>
       <details class="guide-fold">
         <summary><span>📖 四核波段 30 秒大白话口诀</span><span>展开 ▾</span></summary>
         <div class="guide-body">${guideArr.map(x => `<div>• ${esc(x)}</div>`).join("")}</div>
@@ -1915,8 +2214,6 @@ function renderRoomHeader() {
     return;
   }
 
-  const g2 = STATE.sys2_gate || {};
-  const f05Ok = Boolean(g2.f05_gate_ok), f01Ok = Boolean(g2.f01_gate_ok);
   const guide2 = (STATE.plugins && STATE.plugins.sys2 && STATE.plugins.sys2.quick_guide) || [
     "【定位与仓位】🐉游龙·锁筹真龙首板为主仓(2槽×25%，≥50亿优先)；🌋火山·底部蓄势起爆为轻仓波段(2槽×12.5%)。",
     "【买法】🐉锁筹首板次日09:30~10:00水下-1.5%~-3.2%企稳低吸(砸穿-3.5%作废)；🌋底部起爆当日尾盘14:35~14:55稳均价买。",
@@ -1928,11 +2225,6 @@ function renderRoomHeader() {
   const cR2 = s2Rows.filter(r => r.sys2_card && r.sys2_card.status === "REJECT").length;
 
   wrap.innerHTML = `
-    <div class="room-banner ${(f05Ok || f01Ok) ? 'ok' : 'lock'}">
-      🔷 <b>首板与起爆专属总闸：</b>
-      20日线<b>${g2.sh_bull20 ? '🟢' : '🔴'}</b> · 60日季线<b>${g2.sh_ma60_safe ? '🟢' : '🔴'}</b> · 暖盘非周五<b>${g2.mkt_up_ok ? '🟢' : '🔴'}</b> · 跌停安全<b>${g2.nuke_safe ? '🟢' : '🔴'}</b>
-      → 🐉首板 <b>${f05Ok ? '🟢开' : '🚫锁'}</b> ｜ 🌋起爆 <b>${f01Ok ? '🟢开' : '🚫锁'}</b>
-    </div>
     <details class="guide-fold">
       <summary><span>📖 首板与起爆 30 秒大白话口诀</span><span>展开 ▾</span></summary>
       <div class="guide-body">${guide2.map(x => `<div>• ${esc(x)}</div>`).join("")}</div>
@@ -1967,14 +2259,14 @@ function _extractRowMeta(r, forcedSys) {
 
   let scBadge = "";
   if (isH && pnl !== null) {
-    scBadge = `<span class="sc-badge ${pnl >= 0 ? 'pnl-up' : 'pnl-dn'}" data-live-pnl="${esc(c)}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</span>`;
+    scBadge = `<span class="sc-badge num ${pnl >= 0 ? 'pnl-up' : 'pnl-dn'}" data-live-pnl="${esc(c)}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</span>`;
   } else if (viewSys === "sys2") {
     const s2sc = Math.round(Number(card.score || 0));
-    scBadge = `<span class="sc-badge ${s2sc >= 85 && card.status !== 'REJECT' ? 'hi' : (card.status === 'REJECT' ? 'bad' : 'obs')}">${s2sc || '-'}</span>`;
+    scBadge = `<span class="sc-badge num ${s2sc >= 85 && card.status !== 'REJECT' ? 'hi' : (card.status === 'REJECT' ? 'bad' : 'obs')}">${s2sc || '-'}</span>`;
   } else {
     const rk = Number(card.rank_score ?? r.rank_score ?? 0);
     const bCls = card.status === "REJECT" ? "bad" : (isCore1 ? (rk >= 78 ? "hi" : "") : (r.pool_type === "DIAG" ? "diag" : "obs"));
-    scBadge = `<span class="sc-badge ${bCls}">${rk}</span>`;
+    scBadge = `<span class="sc-badge num ${bCls}">${rk}</span>`;
   }
 
   const tags = [];
@@ -2005,8 +2297,8 @@ function _extractRowMeta(r, forcedSys) {
   const rowCls = isH ? "row-hold" : (tone === "buy" ? "row-buy" : (tone === "stop" ? "row-stop" : (tone === "warn" ? "row-warn" : "row-wait")));
   const posLine = (!isH && card.show_position) ? `<div class="pos-calc-line">${esc(calcSharesLine(r, viewSys))}</div>` : "";
   const daMini = da
-    ? `<div style="font-size:10.4px;color:#475569;margin-top:2px;">${esc(da.pull_grade.split("·")[0])} · 压顶<b>${da.ov_2_12_pct}%</b> · 盈亏比<b>${da.rr_space}:1</b></div>`
-    : (card.ruler ? `<div style="font-size:10.5px;color:#64748b;margin-top:2px;">止损 <b style="color:#dc2626;">${Number(card.ruler.stop_line || 0).toFixed(2)}</b> ｜ 目标 <b style="color:#16a34a;">${Number(card.ruler.sell_lo || 0).toFixed(2)}</b></div>` : "");
+    ? `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">${esc(da.pull_grade.split("·")[0])} · 压顶<b style="color:var(--txt-2);">${da.ov_2_12_pct}%</b> · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b></div>`
+    : (card.ruler ? `<div style="font-size:10.5px;color:var(--txt-3);margin-top:2px;">止损 <b class="up">${Number(card.ruler.stop_line || 0).toFixed(2)}</b> ｜ 目标 <b class="down">${Number(card.ruler.sell_lo || 0).toFixed(2)}</b></div>` : "");
 
   const lwTsFmt = fmtShortTs(r.lw_ts);
   const lwStale = lw3.has_lw && isTsStaleMinutes(r.lw_ts, 60);
@@ -2017,12 +2309,11 @@ function _extractRowMeta(r, forcedSys) {
   return { c, viewSys, card, lw3, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, lwTsTag };
 }
 
-// 三星 Fold8 Ultra 展开态（宽屏 >= 680px）：金融宽表行（操作栏固定宽度，永不竖排折字）
 function buildStockRowHtml(r, forcedSys) {
   const m = _extractRowMeta(r, forcedSys);
   const lwHtml = m.lw3.has_lw
-    ? `<div class="lw-col">明 ${esc(fmtWan(m.lw3.mp_wan))}<br>暗 <b>${esc(fmtWan(m.lw3.ap_wan))}</b><br>${m.lwTsTag}<br><span style="font-size:10px;color:#475569;">${esc(m.lw3.short_badge || m.lw3.day_badge || "")}</span></div>`
-    : `<div class="lw-col">${m.lwTsTag}<br><span style="font-size:10px;color:#94a3b8;">点底栏⚡一键更新</span></div>`;
+    ? `<div class="lw-col num">明 ${esc(fmtWan(m.lw3.mp_wan))}<br>暗 <b style="color:var(--txt-1);">${esc(fmtWan(m.lw3.ap_wan))}</b><br>${m.lwTsTag}<br><span style="font-size:10px;color:var(--txt-3);">${esc(m.lw3.short_badge || m.lw3.day_badge || "")}</span></div>`
+    : `<div class="lw-col">${m.lwTsTag}<br><span style="font-size:10px;color:var(--txt-3);">点顶栏⚡一键更新</span></div>`;
   return `
     <tr class="${m.rowCls}">
       <td>
@@ -2030,14 +2321,14 @@ function buildStockRowHtml(r, forcedSys) {
           <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
           <div class="stk-info" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
             <div class="stk-r1">${m.scBadge}<span class="stk-name">${esc(r.name)}</span></div>
-            <div class="stk-sub">${esc(m.c)} · ${r.mv ? Math.round(r.mv) + '亿' : ''} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}</div>
+            <div class="stk-sub num">${esc(m.c)} · ${r.mv ? Math.round(r.mv) + '亿' : ''} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}</div>
             <div class="stk-tags">${m.tags.join("")}</div>
           </div>
         </div>
       </td>
-      <td style="cursor:pointer;" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
-        <div style="font-size:11px;color:#475569;font-weight:700;margin-bottom:2px;">${esc(m.sigDesc)}</div>
-        <span style="font-size:14px;font-weight:900;" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</span>
+      <td class="num" style="cursor:pointer;" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
+        <div style="font-size:10.8px;color:var(--txt-3);font-weight:700;margin-bottom:2px;">${esc(m.sigDesc)}</div>
+        <span style="font-size:14.2px;font-weight:900;color:var(--txt-1);" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</span>
         <span class="${m.chg >= 0 ? 'up' : 'down'}" style="margin-left:3px;font-size:11.6px;" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</span>
       </td>
       <td style="cursor:pointer;white-space:normal;min-width:190px;text-align:left;" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
@@ -2058,12 +2349,11 @@ function buildStockRowHtml(r, forcedSys) {
   `;
 }
 
-// 三星 Fold8 Ultra 外屏闭合态（窄屏 < 680px）：苹果金融级单手卡片（零横向滚动！）
 function buildStockCardHtml(r, forcedSys) {
   const m = _extractRowMeta(r, forcedSys);
   const lwLine = m.lw3.has_lw
-    ? `<span>明 ${esc(fmtWan(m.lw3.mp_wan))} · 暗 <b>${esc(fmtWan(m.lw3.ap_wan))}</b></span><span>${m.lwTsTag}</span>`
-    : `<span>${m.lwTsTag}</span><span style="color:#94a3b8;">${esc(m.sigDesc)}</span>`;
+    ? `<span class="num">明 ${esc(fmtWan(m.lw3.mp_wan))} · 暗 <b style="color:var(--txt-1);">${esc(fmtWan(m.lw3.ap_wan))}</b></span><span>${m.lwTsTag}</span>`
+    : `<span>${m.lwTsTag}</span><span style="color:var(--txt-3);">${esc(m.sigDesc)}</span>`;
   return `
     <div class="stk-card ${m.rowCls}">
       <div class="sc-top">
@@ -2071,11 +2361,11 @@ function buildStockCardHtml(r, forcedSys) {
           <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
           <div class="stk-info" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
             <div class="stk-r1">${m.scBadge}<span class="stk-name">${esc(r.name)}</span></div>
-            <div class="stk-sub">${esc(m.c)} · ${r.mv ? Math.round(r.mv) + '亿' : ''} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}</div>
+            <div class="stk-sub num">${esc(m.c)} · ${r.mv ? Math.round(r.mv) + '亿' : ''} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}</div>
             <div class="stk-tags">${m.tags.join("")}</div>
           </div>
         </div>
-        <div class="sc-px-box" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
+        <div class="sc-px-box num" onclick="openStockDetail('${esc(m.c)}','${m.viewSys}')">
           <div class="sc-px" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
           <div class="sc-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
         </div>
@@ -2098,7 +2388,7 @@ function buildStockCardHtml(r, forcedSys) {
 
 function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = false) {
   if (!list.length) {
-    return `<div class="${isStandalone ? 'table-box' : 'hub-table-wrap'}" style="padding:18px;text-align:center;color:#64748b;font-size:12.4px;">${emptyMsg}</div>`;
+    return `<div class="${isStandalone ? 'table-box' : 'hub-table-wrap'}" style="padding:18px;text-align:center;color:var(--txt-3);font-size:12.2px;">${emptyMsg}</div>`;
   }
   if (IS_COMPACT_VIEW) {
     const cards = list.map(r => buildStockCardHtml(r, typeof forcedSysFn === "function" ? forcedSysFn(r) : forcedSysFn)).join("");
@@ -2144,21 +2434,21 @@ function renderTable() {
 
       const holdBlock = holds.length
         ? `<div class="hub-sec-bar hold"><span>💼 一、我的实盘持仓 (${holds.length})</span><span class="hub-sec-sub">独立规则守护 · 卖出彻底移出</span></div>${_renderStockCollection(holds, r => r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1", "")}`
-        : `<div class="hold-empty-slim"><span>💼 <b>我的实盘持仓 (0)</b> · 在下方精选或策略房点「+买入」即可记入并开启15秒实时闹钟</span></div>`;
+        : `<div class="hold-empty-slim">💼 <b>实盘持仓 (0)</b> · 在下方精选或策略房点「+买入」即可记入并开启15秒实时闹钟</div>`;
 
       hubWrap.innerHTML = `
         ${holdBlock}
-        <div class="hub-sec-bar gold">
-          <span>⭐ 二、今日双系统精选好股 (${feats.length})</span>
+        <div class="hub-sec-bar">
+          <span>⭐ 今日双系统精选好股 (${feats.length})</span>
           <span class="hub-sec-sub">各用各的分 · 各走各的图</span>
         </div>
-        ${_renderStockCollection(feats, r => (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1", "今日双系统暂无通过终审的精选好股（可点底栏「🎯 选股」或「⚡ 一键更新」完成验资）")}
+        ${_renderStockCollection(feats, r => (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1", "今日双系统暂无通过终审的精选好股（可点顶部「🎯 双系统选股」或「⚡ 一键更新」完成验资）")}
 
         <div class="hub-sec-bar watch ${HUB_WATCH_OPEN ? '' : 'folded'}" onclick="toggleHubWatchFold()">
-          <span>🩺 三、我的自选与诊股 (${watches.length}) · 无策略信号≤59分</span>
+          <span>🩺 我的自选与诊股 (${watches.length}) · 无策略信号≤59分</span>
           <span class="hub-sec-sub">${HUB_WATCH_OPEN ? "点击折叠 ▲" : "点击展开 ▼"}</span>
         </div>
-        ${HUB_WATCH_OPEN ? _renderStockCollection(watches, "sys1", "暂无手动自选股（点底栏「🩺 加自选」输入名称或代码即刻秒出图）") : ""}
+        ${HUB_WATCH_OPEN ? _renderStockCollection(watches, "sys1", "暂无手动自选股（点顶部「🩺 诊股/加自选」输入名称或代码即刻秒出图）") : ""}
       `;
     }
     updateSelectUI();
@@ -2170,10 +2460,10 @@ function renderTable() {
     singleWrap.style.display = "block";
     const rows = getRoomRows(ACTIVE_ROOM);
     const emptyHint = ACTIVE_ROOM === "hold"
-      ? "当前筛选下暂无股票，可点「全景」查看全部或点底栏「🩺 加自选」添加。"
+      ? "当前筛选下暂无股票，可点「全景」查看全部或点顶部「🩺 诊股/加自选」添加。"
       : (ACTIVE_ROOM === "sys1"
-        ? "当前筛选下暂无四核波段股票，可点底栏「🎯 选股」扫描全主板。"
-        : "当前筛选下暂无首板与起爆股票，可点底栏「🎯 选股」扫描全主板。");
+        ? "当前筛选下暂无四核波段股票，可点顶部「🎯 双系统选股」扫描全主板。"
+        : "当前筛选下暂无首板与起爆股票，可点顶部「🎯 双系统选股」扫描全主板。");
     const sysFn = ACTIVE_ROOM === "sys2" ? "sys2" : (ACTIVE_ROOM === "sys1" ? "sys1" : null);
     singleWrap.innerHTML = _renderStockCollection(rows, sysFn, emptyHint, true);
   }
@@ -2182,8 +2472,10 @@ function renderTable() {
 
 function renderAll() {
   updateTopControls();
-  renderRoomHeader();
+  renderTopCockpitCard();
+  renderDailyBriefPanel();
   renderAlertRadarStrip();
+  renderRoomSubHeader();
   renderTable();
 }
 function disposeAllCharts() {
@@ -2201,6 +2493,18 @@ function closeDetailModal() {
 function closeZoomModal() {
   if (ZOOM_INST) { try { ZOOM_INST.dispose(); } catch (_) {} ZOOM_INST = null; }
   document.getElementById("zoomModal").classList.remove("show");
+}
+function openScreenModal() {
+  if (!requirePat()) return;
+  openModal("screenModal");
+}
+async function submitDualScreen() {
+  if (!requirePat()) return;
+  const u1 = document.getElementById("chkRunS1").checked;
+  const u2 = document.getElementById("chkRunS2").checked;
+  const clr = document.getElementById("chkClearOld").checked;
+  closeModal("screenModal");
+  await triggerCloudWatch("screen_and_watch", { use_sys1: String(u1), use_sys2: String(u2), v19_risk_mode: RISK_MODE, clear_old_auto: String(clr) });
 }
 
 function buildPriceRulerHtml(ruler, livePx) {
@@ -3196,7 +3500,7 @@ async function captureDomScreenshot(targetEl, opts = {}) {
 function captureHomeScreenshot() {
   const rmName = ACTIVE_ROOM === "hold" ? "实战总台" : (ACTIVE_ROOM === "sys1" ? "四核波段" : "首板起爆");
   captureDomScreenshot(document.getElementById("mainHomeWrap"), {
-    btnId: "btnHomeShot", bgColor: "#eef2f7", expandTable: true, resetWindowScroll: true,
+    btnId: "btnHomeShot", bgColor: getComputedStyle(document.documentElement).getPropertyValue("--bg-canvas").trim() || "#07090f", expandTable: true, resetWindowScroll: true,
     loadingMsg: `📸 正在生成「${rmName}」整页高清长图...`,
     fname: `双系统驾驶舱_${rmName}_${getBjNow().date}.png`,
   });
@@ -3589,6 +3893,7 @@ async function renderTopChartTab(tabKey, forceFetch = false) {
 }
 
 
+
 async function openStockDetail(code, viewSys, opts = {}) {
   const c = String(code || "").trim();
   const r = (STATE.rows || []).find(x => String(x.code).trim() === c);
@@ -3802,6 +4107,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
   if (keepScroll) dm.scrollTop = savedScrollTop;
 }
 
+
 function openHoldModal(code, fromSys) {
   const c = String(code || "").trim();
   const r = (STATE.rows || []).find(x => String(x.code).trim() === c);
@@ -3949,6 +4255,7 @@ async function clearHoldingMistake() {
 }
 
 
+
 function openCapitalModal() {
   DRAFT_RISK_MODE = RISK_MODE;
   document.getElementById("capInput").value = USER_CAPITAL;
@@ -4009,45 +4316,6 @@ function saveCapitalModal() {
 }
 function cycleRiskMode() { openCapitalModal(); }
 
-function openDailyMemoModal() {
-  const rows = STATE.rows || [];
-  const holds = rows.filter(isHolding);
-  const s1Buy = rows.filter(r => r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP" || r.sys1_card.status === "T0_READY"));
-  const s2Buy = rows.filter(r => r.sys2_active && r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP" || r.sys2_card.status === "T0_READY" || r.sys2_card.status === "T0_TAIL_WATCH"));
-  const lines = [`📋 今日操作备忘单（${STATE.trade_date || getBjNow().date} ｜ 本金 ${fmtRmb(USER_CAPITAL)}）`, ""];
-  lines.push("【一、当前持仓盯卖】");
-  if (!holds.length) lines.push("• 暂无持仓");
-  holds.forEach(r => {
-    const viewS = r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1";
-    const card = (viewS === "sys2" ? r.sys2_card : r.sys1_card) || {};
-    const pnl = Number(r.hold_cost) > 0 ? ((Number(r.price) - Number(r.hold_cost)) / Number(r.hold_cost) * 100).toFixed(1) : "0.0";
-    lines.push(`• ${r.name}(${r.code}) 成本${Number(r.hold_cost).toFixed(2)} 现${Number(r.price).toFixed(2)}(${pnl >= 0 ? '+' : ''}${pnl}%) → ${card.headline || ""}`);
-  });
-  lines.push("", "【二、🏆 四核波段待买预案】");
-  if (!s1Buy.length) lines.push("• 暂无合规买点");
-  s1Buy.forEach(r => lines.push(`• ${r.name}(${r.code}) ${r.sys1_card.headline} ｜ ${calcSharesLine(r, "sys1")}`));
-  lines.push("", "【三、🔷 首板与起爆待买预案】");
-  if (!s2Buy.length) lines.push("• 暂无合规买点");
-  s2Buy.forEach(r => lines.push(`• ${r.name}(${r.code}) ${r.sys2_card.headline} ｜ ${calcSharesLine(r, "sys2")}`));
-  document.getElementById("memoContent").textContent = lines.join("\n");
-  openModal("memoModal");
-}
-function copyDailyMemo() {
-  copyText(document.getElementById("memoContent").textContent, "今日操作备忘单");
-}
-
-function openScreenModal() {
-  if (!requirePat()) return;
-  openModal("screenModal");
-}
-async function submitDualScreen() {
-  if (!requirePat()) return;
-  const u1 = document.getElementById("chkRunS1").checked;
-  const u2 = document.getElementById("chkRunS2").checked;
-  const clr = document.getElementById("chkClearOld").checked;
-  closeModal("screenModal");
-  await triggerCloudWatch("screen_and_watch", { use_sys1: String(u1), use_sys2: String(u2), v19_risk_mode: RISK_MODE, clear_old_auto: String(clr) });
-}
 
 function startCloudRunTracker(label = "云端任务") {
   if (!getPat() || !REPO) return;
@@ -4780,6 +5048,7 @@ async function loadNewsRadar(manual = false) {
   }
 }
 
+
 function refreshLiveQuotes() {
   const rows = STATE.rows || [];
   const syms = ["sh000001"].concat(rows.map(r => getPrefix(r.code) + r.code));
@@ -4815,6 +5084,7 @@ function refreshLiveQuotes() {
       LAST_LIVE_STR = getBjNow().time;
       updateTopControls();
       renderAlertRadarStrip();
+      renderDailyBriefPanel();
       rows.forEach(r => {
         const c = String(r.code || "").trim();
         const pxNow = Number(r.price || 0), chgNow = Number(r.change_pct || 0);
@@ -4946,6 +5216,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 (function init() {
+  applySkin(ACTIVE_SKIN, true);
   updateBindBtn();
   mergeLocalCachesIntoState();
   pullNativeAutoLaowangIfAny();
@@ -4953,7 +5224,6 @@ document.addEventListener("visibilitychange", () => {
 
   renderAll();
   refreshLiveQuotes();
-  // 打开页面 800ms 后自动后台静默比对云端最新 data.json，一推门就是最新数据！
   setTimeout(() => syncRefreshAll(true), 800);
   setTimeout(() => ensureChartsLoaded(false), 1600);
   loadNewsRadar(false);
