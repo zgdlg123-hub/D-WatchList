@@ -1,28 +1,5 @@
 [
   {
-    "code": "003040",
-    "name": "楚天龙",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "000716",
-    "name": "黑芝麻",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04",
-    "real_industry": "休闲食品"
-  },
-  {
-    "code": "002298",
-    "name": "中电鑫龙",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04",
-    "real_industry": "电网设备"
-  },
-  {
     "code": "002042",
     "name": "华孚时尚",
     "group": "手动自选",
@@ -76,7 +53,7 @@
         "date": "2026-12-04",
         "close": 17.2,
         "pct": 9.97,
-        "amt_wan": 36825.0,
+        "amt_wan": 36825,
         "float_mv": 87.2,
         "priority_tier": 1,
         "score": 85.52,
@@ -88,7 +65,7 @@
         "turnover_pct": 4.28,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 95.9,
-        "ov_ratio": 2.0,
+        "ov_ratio": 2,
         "udv10": 1.77,
         "ma10": 15.31,
         "buy_window": [
@@ -106,7 +83,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8.0,
+          "score_bonus": 8,
           "dr_t0": 22.25,
           "dr_3d_w": 22.25,
           "inflection": false,
@@ -166,16 +143,5 @@
     "v98_tag": "🐉龙头[逆势龙]｜3图·6灯",
     "def_price": 5.82,
     "res_price": 6.48
-  },
-  {
-    "code": "601058",
-    "name": "赛轮轮胎",
-    "group": "V15.7蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-03",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破12.91点火",
-    "def_price": 11.62,
-    "res_price": 12.77
   }
 ]
