@@ -37,7 +37,7 @@
         "date": "2026-12-04",
         "close": 17.2,
         "pct": 9.97,
-        "amt_wan": 36825,
+        "amt_wan": 36825.0,
         "float_mv": 87.2,
         "priority_tier": 1,
         "score": 85.52,
@@ -49,7 +49,7 @@
         "turnover_pct": 4.28,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 95.9,
-        "ov_ratio": 2,
+        "ov_ratio": 2.0,
         "udv10": 1.77,
         "ma10": 15.31,
         "buy_window": [
@@ -65,15 +65,15 @@
         "stop_soft_px": 16.18,
         "stop_hard_px": 16.06,
         "hist_dark_audit": {
-          "zone": "NA",
+          "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 0,
-          "dr_t0": null,
-          "dr_3d_w": null,
+          "score_bonus": 8.0,
+          "dr_t0": 22.25,
+          "dr_3d_w": 22.25,
           "inflection": false,
-          "reason": "L2_HIST_NA(历史暗盘未返回，保留原日K分并排后)"
+          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 85.52
+        "final_score": 93.52
       }
     ],
     "sys2_cond_ids": [
