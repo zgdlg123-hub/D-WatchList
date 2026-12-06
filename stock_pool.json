@@ -79,7 +79,11 @@
     "signal_stop": 25.1,
     "signal_word": "6灯强突",
     "signal_reason": "主图+资金",
-    "real_industry": "中药Ⅱ"
+    "real_industry": "中药Ⅱ",
+    "signal_prime5": false,
+    "signal_pct": 3.89,
+    "signal_win": 75.5,
+    "signal_turn": 1.2
   },
   {
     "code": "603919",
