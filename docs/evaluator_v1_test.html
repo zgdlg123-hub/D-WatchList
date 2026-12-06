@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>天平 V1.0 · 位置中立全景股票评价与盲测报告</title>
+<style>
+  :root {
+    --bg:#0b0f17; --card:#131a26; --border:#232f45; --txt:#e6edf7; --mut:#8fa0bc;
+    --pos:#ff5d6c; --neg:#26c281; --accent:#4ea1ff; --warn:#f5a623;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:14px; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; line-height:1.5; }
+  .wrap { max-width:980px; margin:0 auto; }
+  .hero { background:linear-gradient(135deg,#162238,#0f1624); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .hero h1 { margin:0 0 6px; font-size:20px; }
+  .hero p { margin:0; font-size:13px; color:var(--mut); }
+  .copy-panel { background:#111d30; border:1px solid #2d4d7a; border-radius:12px; padding:12px; margin-bottom:14px; }
+  .copy-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .copy-title { font-size:14px; font-weight:700; color:#8cc5ff; }
+  .copy-btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn-copy { background:linear-gradient(135deg,#2563eb,#3b82f6); color:#fff; border:none; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:700; cursor:pointer; }
+  .btn-copy:active { transform:scale(0.98); }
+  .btn-sec { background:#1b263b; color:#cbd8ee; border:1px solid #334666; border-radius:8px; padding:9px 12px; font-size:12px; cursor:pointer; text-decoration:none; }
+  .copy-status { font-size:12px; color:#26c281; font-weight:600; }
+  textarea.ai-box { width:100%; height:170px; background:#090d14; color:#cfe1ff; border:1px solid #25344d; border-radius:8px; padding:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; line-height:1.45; resize:vertical; }
+  .sec-title { font-size:16px; margin:20px 0 10px; padding-left:10px; border-left:4px solid var(--accent); }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .kpi-l { font-size:12px; color:var(--mut); }
+  .kpi-v { font-size:20px; font-weight:700; margin:4px 0; }
+  .kpi-s { font-size:11px; color:var(--mut); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .card-h { font-size:14px; font-weight:600; margin-bottom:10px; color:#cfe1ff; }
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; white-space:nowrap; }
+  th, td { padding:8px; border-bottom:1px solid #1e283b; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--mut); font-weight:600; }
+  .pos { color:var(--pos); font-weight:600; }
+  .neg { color:var(--neg); font-weight:600; }
+  .sc-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
+  .sc-title { font-size:16px; font-weight:700; }
+  .mono { font-family:ui-monospace,monospace; font-size:12px; color:var(--mut); margin-left:4px; }
+  .px { font-size:14px; color:#ffd166; margin-left:6px; }
+  .sc-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .tag { font-size:11px; padding:2px 7px; border-radius:999px; background:#1b263b; color:#cbd8ee; border:1px solid #2b3a55; }
+  .sc-score-box { text-align:right; min-width:74px; }
+  .sc-score { font-size:26px; font-weight:800; line-height:1.1; color:#fff; }
+  .badge { display:inline-block; font-size:11px; padding:2px 8px; border-radius:6px; font-weight:700; margin-top:4px; }
+  .b-s { background:#4a1625; color:#ff7b89; border:1px solid #ff5d6c; }
+  .b-a { background:#16354d; color:#69c0ff; border:1px solid #4ea1ff; }
+  .b-b { background:#3d2f12; color:#ffd166; border:1px solid #f5a623; }
+  .b-d { background:#262c38; color:#9aa7bd; border:1px solid #485469; }
+  .dim-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:6px 16px; margin-bottom:10px; }
+  .dim-row { display:flex; align-items:center; gap:8px; font-size:12px; }
+  .dim-lbl { width:68px; color:var(--mut); flex-shrink:0; }
+  .bar-bg { flex:1; height:8px; background:#1d2739; border-radius:999px; overflow:hidden; }
+  .bar-fg { height:100%; border-radius:999px; }
+  .bar-hi { background:linear-gradient(90deg,#3b82f6,#ff5d6c); }
+  .bar-mid { background:linear-gradient(90deg,#3b82f6,#22c55e); }
+  .bar-lo { background:#64748b; }
+  .dim-val { width:48px; text-align:right; font-variant-numeric:tabular-nums; color:#cbd8ee; }
+  .metrics-strip { display:flex; flex-wrap:wrap; gap:10px; padding:8px 10px; background:#0e141f; border-radius:8px; font-size:12px; color:var(--mut); margin-bottom:10px; }
+  .metrics-strip b { color:var(--txt); }
+  .notes-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+  .note-box { padding:10px; border-radius:8px; font-size:12px; }
+  .bull-box { background:#10221d; border:1px solid #1d4d3e; }
+  .devil-box { background:#26161b; border:1px solid #592532; }
+  .note-title { font-weight:700; margin-bottom:5px; }
+  .note-box ul { margin:0; padding-left:16px; }
+  .note-box li { margin-bottom:3px; }
+  .foot { text-align:center; font-size:11px; color:var(--mut); margin:20px 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>⚖️ 天平 V1.0 · 位置中立全景股票评价与 6 年盲测报告</h1>
+    <p>运行模式：<b>fast_sample</b> ｜ 最新数据日：<b>2026-12-04</b> ｜ 生成时间：2026-12-06 03:28 ｜ 范围：沪深主板</p>
+  </div>
+
+  <div class="copy-panel">
+    <div class="copy-bar">
+      <div class="copy-title">🤖 AI 直读复盘数据包（含六维独立 IC + 分年度牛熊 + 最新 Top10）</div>
+      <div class="copy-btns">
+        <button class="btn-copy" onclick="copyAiReport()">📋 一键复制发给 AI 复盘</button>
+        <button class="btn-sec" onclick="toggleBox()">展开/收起文本</button>
+        <a class="btn-sec" href="evaluator_v1_ai_report.txt" target="_blank">打开纯文本</a>
+      </div>
+    </div>
+    <div id="copyStatus" class="copy-status"></div>
+    <textarea id="aiReportText" class="ai-box" readonly>=== 天平V1.0_AI直读复盘数据包 ===
+[META] 模式=fast_sample | 最新数据日=2026-12-04 | 生成=2026-12-06 03:28 | 摩擦=0.25%(T+1开盘进,剔除一字板/停牌)
+[CORE] 区间=2021-06-22~2026-11-03 | 截面=66期 | 股票=294只 | 有效样本=18477 | 20日IC=-0.0652(正胜率39.4%) | 40日IC=-0.0660(正胜率30.8%) | 高分(&gt;=75)减低分(&lt;50)20日差=-2.33%
+
+[TIERS 五档评分单调性] 档位 | 样本 | 10日均 | 20日均(中位) | 20日胜率 | 40日均 | 60日均 | 20日均回撤
+- S档(85-100) | n=49 | 10d=-0.59% | 20d=-0.23%(med=+0.31%) | win20=51.0% | 40d=-0.10% | 60d=+2.47% | mdd20=-5.99%
+- A档(75-85) | n=1131 | 10d=-0.22% | 20d=-0.21%(med=-1.55%) | win20=41.7% | 40d=+0.04% | 60d=+0.25% | mdd20=-8.06%
+- B档(65-75) | n=3114 | 10d=-0.94% | 20d=-0.49%(med=-1.75%) | win20=43.1% | 40d=-0.30% | 60d=+0.40% | mdd20=-9.18%
+- C档(50-65) | n=7504 | 10d=-0.72% | 20d=+0.35%(med=-0.91%) | win20=46.1% | 40d=+0.72% | 60d=+1.37% | mdd20=-8.39%
+- D档(&lt;50) | n=6679 | 10d=+0.03% | 20d=+2.11%(med=+0.42%) | win20=51.9% | 40d=+3.47% | 60d=+4.53% | mdd20=-8.60%
+
+[STAGES 生命周期6阶段] 阶段 | 样本 | 均分 | 20日均 | 20日胜率 | 40日均 | 20日均回撤
+- 第一步启动 | n=999 | score=74.5 | 20d=-0.19% | win20=44.3% | 40d=+0.89% | mdd20=-8.12%
+- 新高主升无压 | n=1205 | score=73.1 | 20d=-0.76% | win20=41.2% | 40d=-1.10% | mdd20=-10.50%
+- 上升中继回踩 | n=1883 | score=64.1 | 20d=-0.71% | win20=41.7% | 40d=-0.10% | mdd20=-8.69%
+- 底部横盘蓄势 | n=2139 | score=55.5 | 20d=-0.22% | win20=42.9% | 40d=+0.42% | mdd20=-6.52%
+- 震荡整理 | n=9308 | score=53.8 | 20d=+1.30% | win20=49.7% | 40d=+1.76% | mdd20=-8.62%
+- 下降通道压制 | n=2853 | score=41.1 | 20d=+2.14% | win20=51.4% | 40d=+3.86% | mdd20=-9.00%
+- 高位派发警示 | n=90 | score=53.6 | 20d=-3.54% | win20=40.0% | 40d=-0.31% | mdd20=-16.07%
+
+[FACTORS 各维度与子因子独立IC] 因子 | 20日IC(正胜率) | 40日IC(正胜率)
+- 总分(100) | IC20=-0.0652(39%) | IC40=-0.0660(31%)
+- 维1-筹码阻力(22) | IC20=-0.0524(38%) | IC40=-0.0564(32%)
+- 维2-趋势阶段(20) | IC20=-0.0411(42%) | IC40=-0.0335(48%)
+- 维3-量价微结构(18) | IC20=+0.0010(53%) | IC40=+0.0129(60%)
+- 维4-PIT基本面(18) | IC20=+0.0225(59%) | IC40=+0.0282(57%)
+- 维5-板块RPS(12) | IC20=-0.0863(36%) | IC40=-0.1008(29%)
+- 维6-稳健风控(10) | IC20=-0.0304(41%) | IC40=-0.0308(37%)
+- 子项-上方套牢%(期望负IC) | IC20=+0.0365(64%) | IC40=+0.0491(63%)
+- 子项-下方支撑% | IC20=-0.0523(36%) | IC40=-0.0588(31%)
+- 子项-量化上影次(期望负IC) | IC20=-0.0658(33%) | IC40=-0.0908(28%)
+- 子项-1年价格水位% | IC20=-0.0600(39%) | IC40=-0.0775(35%)
+- 子项-阳阴量能比 | IC20=-0.0340(36%) | IC40=-0.0380(34%)
+- 子项-PIT_ROE | IC20=-0.0365(38%) | IC40=-0.0454(40%)
+- 子项-ROE60日边际变化 | IC20=+0.0120(56%) | IC40=+0.0131(52%)
+
+[YEARLY 分年度牛熊检验] 年份 | 样本 | 20日IC | 高分(&gt;=75)20日 | 低分(&lt;50)20日 | 高低差
+- 2021 | n=1846 | IC20=-0.0214(57%) | 高=+1.28% | 低=+3.11% | 差=-1.83%
+- 2022 | n=3251 | IC20=-0.1093(17%) | 高=-2.40% | 低=+1.00% | 差=-3.40%
+- 2023 | n=3353 | IC20=-0.0385(42%) | 高=-0.03% | 低=+0.68% | 差=-0.71%
+- 2024 | n=3409 | IC20=-0.0595(50%) | 高=-0.36% | 低=+4.17% | 差=-4.53%
+- 2025 | n=3700 | IC20=-0.0773(46%) | 高=+1.90% | 低=+5.00% | 差=-3.10%
+- 2026 | n=2918 | IC20=-0.0661(30%) | 高=-3.17% | 低=-0.76% | 差=-2.41%
+
+[LATEST 最新日 Top10 (2026-12-04)]
+- sh.600987 航民股份 现价=6.88 | 总分=80.9(A级) | 阶段=第一步启动 | 画像=稳健核心资产 | 体温=舒适区间 | 六维=[筹16.5/趋18.6/量14.2/基12.1/强9.4/风10.0] | 水位=36% 套牢=25.6% 支撑=74.4% 距支撑=2.4% 上影=0次 均额=0.45亿 ROE=10.3% | 挑刺:上方套牢压力：上方3%~30%仍压着约25.6%套牢筹码。
+- sz.002293 罗莱生活 现价=12.79 | 总分=79.2(A级) | 阶段=第一步启动 | 画像=稳健核心资产 | 体温=舒适区间 | 六维=[筹19.1/趋19.5/量10.7/基9.5/强10.3/风10.0] | 水位=86% 套牢=2.0% 支撑=50.0% 距支撑=2.0% 上影=1次 均额=1.47亿 ROE=15.2% | 挑刺:量能配合瑕疵：近20日阳阴量能比仅0.87。
+- sh.600258 首旅酒店 现价=13.37 | 总分=78.7(A级) | 阶段=新高主升无压 | 画像=均衡/博弈标的 | 体温=舒适区间 | 六维=[筹19.7/趋16.6/量12.0/基11.0/强9.4/风10.0] | 水位=40% 套牢=10.0% 支撑=76.1% 距支撑=1.4% 上影=0次 均额=2.37亿 ROE=7.1% | 挑刺:相对短板：基本面维度11.0/18，人工复核需查最新公告/解禁。
+- sz.000429 粤高速A 现价=13.95 | 总分=78.0(A级) | 阶段=上升中继回踩 | 画像=稳健核心资产 | 体温=舒适区间 | 六维=[筹21.3/趋17.0/量12.3/基8.2/强9.2/风10.0] | 水位=81% 套牢=2.9% 支撑=77.9% 距支撑=0.2% 上影=0次 均额=1.37亿 ROE=14.1% | 挑刺:量能配合瑕疵：近20日阳阴量能比仅0.98。
+- sh.601000 唐山港 现价=5.23 | 总分=77.6(A级) | 阶段=新高主升无压 | 画像=均衡/博弈标的 | 体温=温和震荡 | 六维=[筹20.6/趋16.9/量12.0/基7.2/强10.8/风10.0] | 水位=94% 套牢=0.3% 支撑=60.9% 距支撑=11.5% 上影=0次 均额=2.40亿 ROE=9.7% | 挑刺:止损距离偏远：偏离20日线+2.9%，距下方支撑峰约11.5%。
+- sz.000598 兴蓉环境 现价=7.27 | 总分=76.1(A级) | 阶段=震荡整理 | 画像=均衡/博弈标的 | 体温=舒适区间 | 六维=[筹21.6/趋11.0/量14.5/基10.9/强8.1/风10.0] | 水位=80% 套牢=4.1% 支撑=94.7% 距支撑=1.0% 上影=0次 均额=1.38亿 ROE=9.8% | 挑刺:相对短板：基本面维度10.9/18，人工复核需查最新公告/解禁。
+- sh.603097 江苏华辰 现价=22.26 | 总分=74.3(B级) | 阶段=新高主升无压 | 画像=均衡/博弈标的 | 体温=温热(偏离支撑) | 六维=[筹18.9/趋16.1/量12.2/基5.4/强11.8/风10.0] | 水位=53% 套牢=10.0% 支撑=56.6% 距支撑=12.6% 上影=4次 均额=1.06亿 ROE=1.8% | 挑刺:量化砸盘指纹：近40日出现4次放量长上影冲高回落。
+- sh.603288 海天味业 现价=35.64 | 总分=74.2(B级) | 阶段=上升中继回踩 | 画像=均衡/博弈标的 | 体温=舒适区间 | 六维=[筹10.6/趋17.0/量15.3/基12.5/强8.7/风10.0] | 水位=41% 套牢=45.1% 支撑=46.7% 距支撑=0.4% 上影=0次 均额=5.60亿 ROE=18.0% | 挑刺:上方套牢压力：上方3%~30%仍压着约45.1%套牢筹码。
+- sh.600419 天润乳业 现价=9.63 | 总分=73.9(B级) | 阶段=震荡整理 | 画像=均衡/博弈标的 | 体温=舒适区间 | 六维=[筹20.5/趋13.0/量11.0/基10.6/强8.9/风10.0] | 水位=75% 套牢=9.3% 支撑=86.1% 距支撑=3.4% 上影=1次 均额=0.66亿 ROE=5.3% | 挑刺:资金容量偏小：近20日均额仅0.66亿元。
+- sz.002270 华明装备 现价=19.37 | 总分=73.3(B级) | 阶段=底部横盘蓄势 | 画像=均衡/博弈标的 | 体温=舒适区间 | 六维=[筹16.4/趋13.3/量12.4/基13.1/强8.1/风10.0] | 水位=14% 套牢=28.8% 支撑=65.9% 距支撑=2.1% 上影=2次 均额=2.19亿 ROE=21.9% | 挑刺:量化砸盘指纹：近40日出现2次放量长上影冲高回落。
+=== END OF REPORT ===</textarea>
+  </div>
+
+  
+  
+        <h2 class="sec-title">🔬 6年跨截面盲测验真（T+1开盘进场 · 扣0.25%双边摩擦）</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-l">覆盖区间 / 截面</div><div class="kpi-v">2021-06 ~ 2026-11</div><div class="kpi-s">66 期 · 294 只主板 · 18,477 样本</div></div>
+          <div class="kpi"><div class="kpi-l">20日 Rank IC</div><div class="kpi-v neg">-0.0652</div><div class="kpi-s">正IC胜率 39.4% · 40日IC -0.0660</div></div>
+          <div class="kpi"><div class="kpi-l">高分(≥75) vs 低分(&lt;50) 20日差</div><div class="kpi-v neg">-2.33%</div><div class="kpi-s">提示：部分维度区分度偏弱，复制上方文本给AI直接做因子消融调参</div></div>
+        </div>
+        <div class="card"><div class="card-h">一、五档评分单调性验真表</div><div class="tbl-wrap"><table><thead><tr><th>评分档位</th><th>样本数</th><th>10日均收</th><th>20日均收</th><th>20日胜率</th><th>40日均收</th><th>60日均收</th><th>20日均回撤</th></tr></thead><tbody><tr><td><b>S档(85-100)</b></td><td>49</td>
+                <td><span class="neg">-0.59%</span></td><td><span class="neg">-0.23%</span></td>
+                <td>51.0%</td><td><span class="neg">-0.10%</span></td>
+                <td><span class="pos">+2.47%</span></td><td class="neg">-5.99%</td></tr><tr><td><b>A档(75-85)</b></td><td>1,131</td>
+                <td><span class="neg">-0.22%</span></td><td><span class="neg">-0.21%</span></td>
+                <td>41.7%</td><td><span class="pos">+0.04%</span></td>
+                <td><span class="pos">+0.25%</span></td><td class="neg">-8.06%</td></tr><tr><td><b>B档(65-75)</b></td><td>3,114</td>
+                <td><span class="neg">-0.94%</span></td><td><span class="neg">-0.49%</span></td>
+                <td>43.1%</td><td><span class="neg">-0.30%</span></td>
+                <td><span class="pos">+0.40%</span></td><td class="neg">-9.18%</td></tr><tr><td><b>C档(50-65)</b></td><td>7,504</td>
+                <td><span class="neg">-0.72%</span></td><td><span class="pos">+0.35%</span></td>
+                <td>46.1%</td><td><span class="pos">+0.72%</span></td>
+                <td><span class="pos">+1.37%</span></td><td class="neg">-8.39%</td></tr><tr><td><b>D档(&lt;50)</b></td><td>6,679</td>
+                <td><span class="pos">+0.03%</span></td><td><span class="pos">+2.11%</span></td>
+                <td>51.9%</td><td><span class="pos">+3.47%</span></td>
+                <td><span class="pos">+4.53%</span></td><td class="neg">-8.60%</td></tr></tbody></table></div></div>
+        <div class="card"><div class="card-h">二、生命周期 6 阶段客观对比</div><div class="tbl-wrap"><table><thead><tr><th>生命周期阶段</th><th>样本数</th><th>平均总分</th><th>20日均收</th><th>20日胜率</th><th>40日均收</th><th>20日均回撤</th></tr></thead><tbody><tr><td><b>第一步启动</b></td><td>999</td>
+                <td>74.5</td><td><span class="neg">-0.19%</span></td>
+                <td>44.3%</td><td><span class="pos">+0.89%</span></td>
+                <td class="neg">-8.12%</td></tr><tr><td><b>新高主升无压</b></td><td>1,205</td>
+                <td>73.1</td><td><span class="neg">-0.76%</span></td>
+                <td>41.2%</td><td><span class="neg">-1.10%</span></td>
+                <td class="neg">-10.50%</td></tr><tr><td><b>上升中继回踩</b></td><td>1,883</td>
+                <td>64.1</td><td><span class="neg">-0.71%</span></td>
+                <td>41.7%</td><td><span class="neg">-0.10%</span></td>
+                <td class="neg">-8.69%</td></tr><tr><td><b>底部横盘蓄势</b></td><td>2,139</td>
+                <td>55.5</td><td><span class="neg">-0.22%</span></td>
+                <td>42.9%</td><td><span class="pos">+0.42%</span></td>
+                <td class="neg">-6.52%</td></tr><tr><td><b>震荡整理</b></td><td>9,308</td>
+                <td>53.8</td><td><span class="pos">+1.30%</span></td>
+                <td>49.7%</td><td><span class="pos">+1.76%</span></td>
+                <td class="neg">-8.62%</td></tr><tr><td><b>下降通道压制</b></td><td>2,853</td>
+                <td>41.1</td><td><span class="pos">+2.14%</span></td>
+                <td>51.4%</td><td><span class="pos">+3.86%</span></td>
+                <td class="neg">-9.00%</td></tr><tr><td><b>高位派发警示</b></td><td>90</td>
+                <td>53.6</td><td><span class="neg">-3.54%</span></td>
+                <td>40.0%</td><td><span class="neg">-0.31%</span></td>
+                <td class="neg">-16.07%</td></tr></tbody></table></div></div>
+        <div class="card"><div class="card-h">三、各维度与核心子因子独立预测力（外科手术调参依据）</div><div class="tbl-wrap"><table><thead><tr><th>维度 / 子因子</th><th>20日 Rank IC</th><th>20日正胜率</th><th>40日 Rank IC</th><th>40日正胜率</th></tr></thead><tbody><tr><td><b>总分(100)</b></td><td><span class="neg">-0.0652</span></td>
+                <td>39%</td><td><span class="neg">-0.0660</span></td><td>31%</td></tr><tr><td><b>维1-筹码阻力(22)</b></td><td><span class="neg">-0.0524</span></td>
+                <td>38%</td><td><span class="neg">-0.0564</span></td><td>32%</td></tr><tr><td><b>维2-趋势阶段(20)</b></td><td><span class="neg">-0.0411</span></td>
+                <td>42%</td><td><span class="neg">-0.0335</span></td><td>48%</td></tr><tr><td><b>维3-量价微结构(18)</b></td><td><span class="">+0.0010</span></td>
+                <td>53%</td><td><span class="">+0.0129</span></td><td>60%</td></tr><tr><td><b>维4-PIT基本面(18)</b></td><td><span class="pos">+0.0225</span></td>
+                <td>59%</td><td><span class="pos">+0.0282</span></td><td>57%</td></tr><tr><td><b>维5-板块RPS(12)</b></td><td><span class="neg">-0.0863</span></td>
+                <td>36%</td><td><span class="neg">-0.1008</span></td><td>29%</td></tr><tr><td><b>维6-稳健风控(10)</b></td><td><span class="neg">-0.0304</span></td>
+                <td>41%</td><td><span class="neg">-0.0308</span></td><td>37%</td></tr><tr><td><b>子项-上方套牢%(期望负IC)</b></td><td><span class="pos">+0.0365</span></td>
+                <td>64%</td><td><span class="pos">+0.0491</span></td><td>63%</td></tr><tr><td><b>子项-下方支撑%</b></td><td><span class="neg">-0.0523</span></td>
+                <td>36%</td><td><span class="neg">-0.0588</span></td><td>31%</td></tr><tr><td><b>子项-量化上影次(期望负IC)</b></td><td><span class="neg">-0.0658</span></td>
+                <td>33%</td><td><span class="neg">-0.0908</span></td><td>28%</td></tr><tr><td><b>子项-1年价格水位%</b></td><td><span class="neg">-0.0600</span></td>
+                <td>39%</td><td><span class="neg">-0.0775</span></td><td>35%</td></tr><tr><td><b>子项-阳阴量能比</b></td><td><span class="neg">-0.0340</span></td>
+                <td>36%</td><td><span class="neg">-0.0380</span></td><td>34%</td></tr><tr><td><b>子项-PIT_ROE</b></td><td><span class="neg">-0.0365</span></td>
+                <td>38%</td><td><span class="neg">-0.0454</span></td><td>40%</td></tr><tr><td><b>子项-ROE60日边际变化</b></td><td><span class="">+0.0120</span></td>
+                <td>56%</td><td><span class="">+0.0131</span></td><td>52%</td></tr></tbody></table></div></div>
+        <div class="card"><div class="card-h">四、分年度全牛熊稳定性检验</div><div class="tbl-wrap"><table><thead><tr><th>年份</th><th>样本数</th><th>20日 IC</th><th>高分(≥75)20日</th><th>低分(&lt;50)20日</th><th>高低差</th></tr></thead><tbody><tr><td><b>2021</b></td><td>1,846</td>
+                <td><span class="neg">-0.0214</span></td><td><span class="pos">+1.28%</span></td>
+                <td><span class="pos">+3.11%</span></td><td><span class="neg">-1.83%</span></td></tr><tr><td><b>2022</b></td><td>3,251</td>
+                <td><span class="neg">-0.1093</span></td><td><span class="neg">-2.40%</span></td>
+                <td><span class="pos">+1.00%</span></td><td><span class="neg">-3.40%</span></td></tr><tr><td><b>2023</b></td><td>3,353</td>
+                <td><span class="neg">-0.0385</span></td><td><span class="neg">-0.03%</span></td>
+                <td><span class="pos">+0.68%</span></td><td><span class="neg">-0.71%</span></td></tr><tr><td><b>2024</b></td><td>3,409</td>
+                <td><span class="neg">-0.0595</span></td><td><span class="neg">-0.36%</span></td>
+                <td><span class="pos">+4.17%</span></td><td><span class="neg">-4.53%</span></td></tr><tr><td><b>2025</b></td><td>3,700</td>
+                <td><span class="neg">-0.0773</span></td><td><span class="pos">+1.90%</span></td>
+                <td><span class="pos">+5.00%</span></td><td><span class="neg">-3.10%</span></td></tr><tr><td><b>2026</b></td><td>2,918</td>
+                <td><span class="neg">-0.0661</span></td><td><span class="neg">-3.17%</span></td>
+                <td><span class="neg">-0.76%</span></td><td><span class="neg">-2.41%</span></td></tr></tbody></table></div></div>
+  <h2 class="sec-title">🏆 最新交易日客观高分榜 Top 15（位置中立 · 含魔鬼代言人挑刺）</h2>
+  
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">航民股份 <span class="mono">sh.600987</span> <span class="px">¥6.88</span></div>
+              <div class="sc-tags">
+                <span class="tag">第一步启动</span>
+                <span class="tag">稳健核心资产</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 36%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">80.9</div>
+              <div><span class="badge b-a">A级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:75%"></div></div>
+              <span class="dim-val">16.5/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:93%"></div></div>
+              <span class="dim-val">18.6/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:79%"></div></div>
+              <span class="dim-val">14.2/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:67%"></div></div>
+              <span class="dim-val">12.1/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:78%"></div></div>
+              <span class="dim-val">9.4/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>25.6%</b></span>
+            <span>下方支撑 <b>74.4%</b></span>
+            <span>距支撑 <b>2.4%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>0.45亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>脚下支撑扎实：下方15%区间沉淀74.4%筹码支撑垫。</li><li>黄金生命周期：判定为【第一步启动】，平台刚完成收敛放量，赔率甜点。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>上方套牢压力：上方3%~30%仍压着约25.6%套牢筹码。</li><li>资金容量偏小：近20日均额仅0.45亿元。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">罗莱生活 <span class="mono">sz.002293</span> <span class="px">¥12.79</span></div>
+              <div class="sc-tags">
+                <span class="tag">第一步启动</span>
+                <span class="tag">稳健核心资产</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 86%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">79.2</div>
+              <div><span class="badge b-a">A级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:87%"></div></div>
+              <span class="dim-val">19.1/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:97%"></div></div>
+              <span class="dim-val">19.5/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:60%"></div></div>
+              <span class="dim-val">10.7/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:53%"></div></div>
+              <span class="dim-val">9.5/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:86%"></div></div>
+              <span class="dim-val">10.3/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>2.0%</b></span>
+            <span>下方支撑 <b>50.0%</b></span>
+            <span>距支撑 <b>2.0%</b></span>
+            <span>量化上影 <b>1次</b></span>
+            <span>20日均额 <b>1.47亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅2.0%，拉升阻力极轻。</li><li>黄金生命周期：判定为【第一步启动】，平台刚完成收敛放量，赔率甜点。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>量能配合瑕疵：近20日阳阴量能比仅0.87。</li><li>相对短板：基本面维度9.5/18，人工复核需查最新公告/解禁。</li><li>相对短板：量价维度10.7/18，关注量能持续性。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">首旅酒店 <span class="mono">sh.600258</span> <span class="px">¥13.37</span></div>
+              <div class="sc-tags">
+                <span class="tag">新高主升无压</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 40%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">78.7</div>
+              <div><span class="badge b-a">A级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:90%"></div></div>
+              <span class="dim-val">19.7/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:83%"></div></div>
+              <span class="dim-val">16.6/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:67%"></div></div>
+              <span class="dim-val">12.0/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:61%"></div></div>
+              <span class="dim-val">11.0/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:78%"></div></div>
+              <span class="dim-val">9.4/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>10.0%</b></span>
+            <span>下方支撑 <b>76.1%</b></span>
+            <span>距支撑 <b>1.4%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>2.37亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅10.0%，拉升阻力极轻。</li><li>强势主升结构：判定为【新高主升无压】，多周期趋势顺畅且无显著套牢盘。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>相对短板：基本面维度11.0/18，人工复核需查最新公告/解禁。</li><li>相对短板：量价维度12.0/18，关注量能持续性。</li><li>相对短板：筹码维度19.7/22，留意密集成交区换手。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">粤高速A <span class="mono">sz.000429</span> <span class="px">¥13.95</span></div>
+              <div class="sc-tags">
+                <span class="tag">上升中继回踩</span>
+                <span class="tag">稳健核心资产</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 81%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">78.0</div>
+              <div><span class="badge b-a">A级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:97%"></div></div>
+              <span class="dim-val">21.3/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:85%"></div></div>
+              <span class="dim-val">17.0/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:68%"></div></div>
+              <span class="dim-val">12.3/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:46%"></div></div>
+              <span class="dim-val">8.2/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:77%"></div></div>
+              <span class="dim-val">9.2/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>2.9%</b></span>
+            <span>下方支撑 <b>77.9%</b></span>
+            <span>距支撑 <b>0.2%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>1.37亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅2.9%，拉升阻力极轻。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>量能配合瑕疵：近20日阳阴量能比仅0.98。</li><li>相对短板：基本面维度8.2/18，人工复核需查最新公告/解禁。</li><li>相对短板：量价维度12.3/18，关注量能持续性。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">唐山港 <span class="mono">sh.601000</span> <span class="px">¥5.23</span></div>
+              <div class="sc-tags">
+                <span class="tag">新高主升无压</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">温和震荡</span>
+                <span class="tag">1年水位 94%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">77.6</div>
+              <div><span class="badge b-a">A级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:94%"></div></div>
+              <span class="dim-val">20.6/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:85%"></div></div>
+              <span class="dim-val">16.9/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:67%"></div></div>
+              <span class="dim-val">12.0/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-lo" style="width:40%"></div></div>
+              <span class="dim-val">7.2/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:90%"></div></div>
+              <span class="dim-val">10.8/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>0.3%</b></span>
+            <span>下方支撑 <b>60.9%</b></span>
+            <span>距支撑 <b>11.5%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>2.40亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅0.3%，拉升阻力极轻。</li><li>强势主升结构：判定为【新高主升无压】，多周期趋势顺畅且无显著套牢盘。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>止损距离偏远：偏离20日线+2.9%，距下方支撑峰约11.5%。</li><li>量能配合瑕疵：近20日阳阴量能比仅0.94。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">兴蓉环境 <span class="mono">sz.000598</span> <span class="px">¥7.27</span></div>
+              <div class="sc-tags">
+                <span class="tag">震荡整理</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 80%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">76.1</div>
+              <div><span class="badge b-a">A级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:98%"></div></div>
+              <span class="dim-val">21.6/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:55%"></div></div>
+              <span class="dim-val">11.0/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:80%"></div></div>
+              <span class="dim-val">14.5/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:61%"></div></div>
+              <span class="dim-val">10.9/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:68%"></div></div>
+              <span class="dim-val">8.1/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>4.1%</b></span>
+            <span>下方支撑 <b>94.7%</b></span>
+            <span>距支撑 <b>1.0%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>1.38亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅4.1%，拉升阻力极轻。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li><li>量价健康：近20日阳阴量能比1.50（涨放跌缩），量化砸盘上影极少。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>相对短板：基本面维度10.9/18，人工复核需查最新公告/解禁。</li><li>相对短板：量价维度14.5/18，关注量能持续性。</li><li>相对短板：筹码维度21.6/22，留意密集成交区换手。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">江苏华辰 <span class="mono">sh.603097</span> <span class="px">¥22.26</span></div>
+              <div class="sc-tags">
+                <span class="tag">新高主升无压</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">温热(偏离支撑)</span>
+                <span class="tag">1年水位 53%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">74.3</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:86%"></div></div>
+              <span class="dim-val">18.9/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:80%"></div></div>
+              <span class="dim-val">16.1/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:68%"></div></div>
+              <span class="dim-val">12.2/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-lo" style="width:30%"></div></div>
+              <span class="dim-val">5.4/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:98%"></div></div>
+              <span class="dim-val">11.8/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>10.0%</b></span>
+            <span>下方支撑 <b>56.6%</b></span>
+            <span>距支撑 <b>12.6%</b></span>
+            <span>量化上影 <b>4次</b></span>
+            <span>20日均额 <b>1.06亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅10.0%，拉升阻力极轻。</li><li>强势主升结构：判定为【新高主升无压】，多周期趋势顺畅且无显著套牢盘。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>量化砸盘指纹：近40日出现4次放量长上影冲高回落。</li><li>止损距离偏远：偏离20日线+10.3%，距下方支撑峰约12.6%。</li><li>基本面安全垫偏薄：PIT滚动ROE仅1.8%。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">海天味业 <span class="mono">sh.603288</span> <span class="px">¥35.64</span></div>
+              <div class="sc-tags">
+                <span class="tag">上升中继回踩</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 41%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">74.2</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:48%"></div></div>
+              <span class="dim-val">10.6/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:85%"></div></div>
+              <span class="dim-val">17.0/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:85%"></div></div>
+              <span class="dim-val">15.3/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:69%"></div></div>
+              <span class="dim-val">12.5/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:73%"></div></div>
+              <span class="dim-val">8.7/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>45.1%</b></span>
+            <span>下方支撑 <b>46.7%</b></span>
+            <span>距支撑 <b>0.4%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>5.60亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>脚下支撑扎实：下方15%区间沉淀46.7%筹码支撑垫。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>上方套牢压力：上方3%~30%仍压着约45.1%套牢筹码。</li><li>相对短板：筹码维度10.6/22，留意密集成交区换手。</li><li>相对短板：基本面维度12.5/18，人工复核需查最新公告/解禁。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">天润乳业 <span class="mono">sh.600419</span> <span class="px">¥9.63</span></div>
+              <div class="sc-tags">
+                <span class="tag">震荡整理</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 75%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">73.9</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:93%"></div></div>
+              <span class="dim-val">20.5/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:65%"></div></div>
+              <span class="dim-val">13.0/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:61%"></div></div>
+              <span class="dim-val">11.0/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:59%"></div></div>
+              <span class="dim-val">10.6/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:74%"></div></div>
+              <span class="dim-val">8.9/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>9.3%</b></span>
+            <span>下方支撑 <b>86.1%</b></span>
+            <span>距支撑 <b>3.4%</b></span>
+            <span>量化上影 <b>1次</b></span>
+            <span>20日均额 <b>0.66亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅9.3%，拉升阻力极轻。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li><li>量价健康：近20日阳阴量能比1.38（涨放跌缩），量化砸盘上影极少。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>资金容量偏小：近20日均额仅0.66亿元。</li><li>相对短板：基本面维度10.6/18，人工复核需查最新公告/解禁。</li><li>相对短板：量价维度11.0/18，关注量能持续性。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">华明装备 <span class="mono">sz.002270</span> <span class="px">¥19.37</span></div>
+              <div class="sc-tags">
+                <span class="tag">底部横盘蓄势</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 14%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">73.3</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:74%"></div></div>
+              <span class="dim-val">16.4/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:66%"></div></div>
+              <span class="dim-val">13.3/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:69%"></div></div>
+              <span class="dim-val">12.4/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:73%"></div></div>
+              <span class="dim-val">13.1/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:68%"></div></div>
+              <span class="dim-val">8.1/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>28.8%</b></span>
+            <span>下方支撑 <b>65.9%</b></span>
+            <span>距支撑 <b>2.1%</b></span>
+            <span>量化上影 <b>2次</b></span>
+            <span>20日均额 <b>2.19亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>脚下支撑扎实：下方15%区间沉淀65.9%筹码支撑垫。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>量化砸盘指纹：近40日出现2次放量长上影冲高回落。</li><li>上方套牢压力：上方3%~30%仍压着约28.8%套牢筹码。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">中国广核 <span class="mono">sz.003816</span> <span class="px">¥4.71</span></div>
+              <div class="sc-tags">
+                <span class="tag">震荡整理</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">温热(偏离支撑)</span>
+                <span class="tag">1年水位 85%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">72.6</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:90%"></div></div>
+              <span class="dim-val">19.8/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:55%"></div></div>
+              <span class="dim-val">11.0/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:82%"></div></div>
+              <span class="dim-val">14.8/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-lo" style="width:45%"></div></div>
+              <span class="dim-val">8.1/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:74%"></div></div>
+              <span class="dim-val">8.9/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>0.4%</b></span>
+            <span>下方支撑 <b>50.9%</b></span>
+            <span>距支撑 <b>18.6%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>9.29亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅0.4%，拉升阻力极轻。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li><li>盈利边际改善：PIT滚动ROE(8.5%)较60日前提升+0.50pct。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>止损距离偏远：偏离20日线+0.7%，距下方支撑峰约18.6%。</li><li>相对短板：基本面维度8.1/18，人工复核需查最新公告/解禁。</li><li>相对短板：量价维度14.8/18，关注量能持续性。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">光大银行 <span class="mono">sh.601818</span> <span class="px">¥3.19</span></div>
+              <div class="sc-tags">
+                <span class="tag">上升中继回踩</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 56%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">72.3</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:81%"></div></div>
+              <span class="dim-val">17.8/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:72%"></div></div>
+              <span class="dim-val">14.5/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:74%"></div></div>
+              <span class="dim-val">13.3/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-lo" style="width:43%"></div></div>
+              <span class="dim-val">7.7/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:74%"></div></div>
+              <span class="dim-val">8.9/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>22.1%</b></span>
+            <span>下方支撑 <b>73.0%</b></span>
+            <span>距支撑 <b>3.7%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>7.41亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>脚下支撑扎实：下方15%区间沉淀73.0%筹码支撑垫。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>上方套牢压力：上方3%~30%仍压着约22.1%套牢筹码。</li><li>相对短板：基本面维度7.7/18，人工复核需查最新公告/解禁。</li><li>相对短板：量价维度13.3/18，关注量能持续性。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">恒生电子 <span class="mono">sh.600570</span> <span class="px">¥21.48</span></div>
+              <div class="sc-tags">
+                <span class="tag">震荡整理</span>
+                <span class="tag">盈利边际拐点</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 19%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">72.3</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:68%"></div></div>
+              <span class="dim-val">15.0/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-lo" style="width:40%"></div></div>
+              <span class="dim-val">8.0/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:89%"></div></div>
+              <span class="dim-val">16.0/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:83%"></div></div>
+              <span class="dim-val">14.9/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:70%"></div></div>
+              <span class="dim-val">8.4/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>27.5%</b></span>
+            <span>下方支撑 <b>65.7%</b></span>
+            <span>距支撑 <b>5.5%</b></span>
+            <span>量化上影 <b>1次</b></span>
+            <span>20日均额 <b>5.38亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>脚下支撑扎实：下方15%区间沉淀65.7%筹码支撑垫。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li><li>量价健康：近20日阳阴量能比1.93（涨放跌缩），量化砸盘上影极少。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>上方套牢压力：上方3%~30%仍压着约27.5%套牢筹码。</li><li>相对短板：筹码维度15.0/22，留意密集成交区换手。</li><li>相对短板：基本面维度14.9/18，人工复核需查最新公告/解禁。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">莱克电气 <span class="mono">sh.603355</span> <span class="px">¥33.55</span></div>
+              <div class="sc-tags">
+                <span class="tag">震荡整理</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">舒适区间</span>
+                <span class="tag">1年水位 66%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">71.2</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:86%"></div></div>
+              <span class="dim-val">18.8/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:58%"></div></div>
+              <span class="dim-val">11.7/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:89%"></div></div>
+              <span class="dim-val">16.0/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-lo" style="width:25%"></div></div>
+              <span class="dim-val">4.5/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:84%"></div></div>
+              <span class="dim-val">10.1/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>5.6%</b></span>
+            <span>下方支撑 <b>58.4%</b></span>
+            <span>距支撑 <b>2.8%</b></span>
+            <span>量化上影 <b>2次</b></span>
+            <span>20日均额 <b>1.01亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>头顶阻力真空：上方3%~30%套牢筹码仅5.6%，拉升阻力极轻。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>量化砸盘指纹：近40日出现2次放量长上影冲高回落。</li><li>相对短板：基本面维度4.5/18，人工复核需查最新公告/解禁。</li><li>相对短板：筹码维度18.8/22，留意密集成交区换手。</li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="card stock-card">
+          <div class="sc-head">
+            <div>
+              <div class="sc-title">广深铁路 <span class="mono">sh.601333</span> <span class="px">¥3.15</span></div>
+              <div class="sc-tags">
+                <span class="tag">上升中继回踩</span>
+                <span class="tag">均衡/博弈标的</span>
+                <span class="tag">温和震荡</span>
+                <span class="tag">1年水位 66%</span>
+              </div>
+            </div>
+            <div class="sc-score-box">
+              <div class="sc-score">71.0</div>
+              <div><span class="badge b-b">B级</span></div>
+            </div>
+          </div>
+          <div class="dim-grid">
+            <div class="dim-row">
+              <span class="dim-lbl">筹码阻力</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:90%"></div></div>
+              <span class="dim-val">19.7/22</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">趋势阶段</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:65%"></div></div>
+              <span class="dim-val">13.0/20</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">量价微结构</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:64%"></div></div>
+              <span class="dim-val">11.4/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">PIT基本面</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:50%"></div></div>
+              <span class="dim-val">9.0/18</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">板块/RPS</span>
+              <div class="bar-bg"><div class="bar-fg bar-mid" style="width:65%"></div></div>
+              <span class="dim-val">7.8/12</span>
+            </div>
+            <div class="dim-row">
+              <span class="dim-lbl">稳健风控</span>
+              <div class="bar-bg"><div class="bar-fg bar-hi" style="width:100%"></div></div>
+              <span class="dim-val">10.0/10</span>
+            </div></div>
+          <div class="metrics-strip">
+            <span>上方套牢 <b>12.9%</b></span>
+            <span>下方支撑 <b>87.0%</b></span>
+            <span>距支撑 <b>0.9%</b></span>
+            <span>量化上影 <b>0次</b></span>
+            <span>20日均额 <b>2.39亿</b></span>
+          </div>
+          <div class="notes-grid">
+            <div class="note-box bull-box">
+              <div class="note-title">✅ 硬核亮点（数据证据）</div>
+              <ul><li>脚下支撑扎实：下方15%区间沉淀87.0%筹码支撑垫。</li><li>全市场强共振：20/60日跨截面 RPS 排位突出，相对强度位于主板前列。</li></ul>
+            </div>
+            <div class="note-box devil-box">
+              <div class="note-title">⚠️ 魔鬼代言人（反向挑刺）</div>
+              <ul><li>基本面安全垫偏薄：PIT滚动ROE仅4.6%。</li><li>相对短板：基本面维度9.0/18，人工复核需查最新公告/解禁。</li><li>相对短板：量价维度11.4/18，关注量能持续性。</li></ul>
+            </div>
+          </div>
+        </div>
+  <div class="foot">天平 V1.0 第1批交付版 · 纯免费 PIT 数据源 · 零侵入并行 · 仅供投研体检，买卖人工终审</div>
+</div>
+<script>
+function copyAiReport() {
+  const box = document.getElementById('aiReportText');
+  const st = document.getElementById('copyStatus');
+  const txt = box.value;
+  function ok() {
+    st.textContent = '✅ 已复制全部复盘数据（共 ' + txt.length + ' 字），直接粘贴发给 AI 即可！';
+  }
+  function fallback() {
+    box.style.display = 'block';
+    box.focus();
+    box.select();
+    box.setSelectionRange(0, txt.length);
+    try {
+      document.execCommand('copy');
+      ok();
+    } catch (e) {
+      st.textContent = '⚠️ 浏览器限制自动复制，已为你全选下方文本框，长按点击复制即可。';
+    }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(ok).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+function toggleBox() {
+  const box = document.getElementById('aiReportText');
+  box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+}
+</script>
+</body>
+</html>
