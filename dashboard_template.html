@@ -2663,6 +2663,16 @@ function getDiagScoreNum(r) {
   return Number((r && (r.rank_score || r.health_score)) || 0);
 }
 
+function sortWatchlistByScoreDesc(a, b) {
+  const sa = getDiagScoreNum(a);
+  const sb = getDiagScoreNum(b);
+  if (sb !== sa) return sb - sa;
+  const la = Boolean(a && a.lw_3layer && a.lw_3layer.has_lw) ? 1 : 0;
+  const lb = Boolean(b && b.lw_3layer && b.lw_3layer.has_lw) ? 1 : 0;
+  if (lb !== la) return lb - la;
+  return String((a && a.code) || "").localeCompare(String((b && b.code) || ""));
+}
+
 function getRoomRows(room) {
   const rows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
   if (room === "hold") {
@@ -2693,12 +2703,7 @@ function getRoomRows(room) {
   else if (subD === "mid") baseD = baseD.filter(r => { const s = getDiagScoreNum(r); return Boolean(r.lw_3layer && r.lw_3layer.has_lw) && s >= 50 && s < 70 && r.lw_3layer.tier !== "red"; });
   else if (subD === "bad") baseD = baseD.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && (getDiagScoreNum(r) < 50 || r.lw_3layer.tier === "red"));
   else if (subD === "wait_lw") baseD = baseD.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw));
-  return baseD.slice().sort((a, b) => {
-    const fa = DIAG_RECENT_SET.has(String(a.code).trim()) ? 1 : 0;
-    const fb = DIAG_RECENT_SET.has(String(b.code).trim()) ? 1 : 0;
-    if (fa !== fb) return fb - fa;
-    return getDiagScoreNum(b) - getDiagScoreNum(a);
-  });
+  return baseD.slice().sort(sortWatchlistByScoreDesc);
 }
 
 function getEffectivePosPct(r, sys) {
@@ -3364,7 +3369,7 @@ function renderTable() {
       const rows = STATE.rows || [];
       const holds = rows.filter(isHolding);
       const feats = rows.filter(isHubFeatured);
-      const watches = rows.filter(isWatchlistOnly);
+      const watches = rows.filter(isWatchlistOnly).slice().sort(sortWatchlistByScoreDesc);
 
       const holdBlock = holds.length
         ? `<div class="hub-sec-bar hold"><span>💼 一、我的实盘持仓 (${holds.length})</span><span class="hub-sec-sub">独立规则守护 · 卖出彻底移出</span></div>${_renderStockCollection(holds, r => r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1", "")}`
@@ -6492,7 +6497,7 @@ async function submitDiagStudio(overrideRaw = "") {
     openStockDetail(validResolved[0].code, "sys1", { forceDiagMode: true });
     showToast(`⚡ ${esc(validResolved[0].name)} 已在 ${sec} 秒内算完诊股分、筹码峰与全套走势图${skipHint}！`, "done", 3600);
   } else {
-    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `✅ ${validResolved.length} 只主板股已在 ${sec} 秒内全部并发算完${skipHint}！下方已按「诊 XX」排好红黑榜，点任意一只可顶部连翻。`; }
+    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `✅ ${validResolved.length} 只主板股已在 ${sec} 秒内全部并发算完${skipHint}！下方已按自选诊股评分从高到低排好序，点任意一只可顶部连翻。`; }
     showToast(`🏆 ${sec} 秒并发诊完 <b>${validResolved.length}</b> 只股${skipHint}！已按诊分从高到低排榜！`, "done", 4800);
   }
 
