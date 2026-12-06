@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-05 13:57:28",
+  "updated_at": "2026-12-06 17:30:36",
   "trade_date": "2026-12-04",
   "tracks": {
     "SYS1_QUAD": {
       "total": 12,
       "closed": 0,
-      "open": 7,
-      "missed": 4,
+      "open": 5,
+      "missed": 6,
       "pending": 1,
       "wr": 0.0,
       "avg": 0.0,
