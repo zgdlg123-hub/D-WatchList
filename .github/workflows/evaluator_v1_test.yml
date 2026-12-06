@@ -1,24 +1,10 @@
-name: "⚖️ 天平 V1.4 · 全主板3100+股6年极速盲测 (纯TXT终局版)"
+name: "💰 天平 V1.5 · 10万元6年实盘资金曲线五方案PK (纯TXT)"
 
 on:
   workflow_dispatch:
     inputs:
-      mode:
-        description: "默认直接跑全沪深主板 3100+ 只（首次补抓约3分钟，之后复跑约40秒）"
-        required: true
-        default: "full_mainboard"
-        type: choice
-        options:
-          - full_mainboard
-          - fast_sample
-          - single_stock
-      stock_code:
-        description: "单票体检代码（仅 single_stock 模式必填，如 600519 或 000001）"
-        required: false
-        default: ""
-        type: string
       years:
-        description: "历史盲测年数"
+        description: "仿真年数（默认6年全牛熊，0秒复用已有3190只主板缓存）"
         required: true
         default: "6"
         type: string
@@ -27,9 +13,9 @@ permissions:
   contents: write
 
 jobs:
-  run-evaluator-v14:
+  run-100k-sim:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     env:
       PYTHONUNBUFFERED: "1"
 
@@ -45,14 +31,14 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: 极速安装精简依赖
+      - name: 极速安装依赖
         run: pip install --no-cache-dir numpy pandas pyarrow requests
 
       - name: 生成本周缓存键
         id: week_key
         run: echo "key=$(date +%Y-W%V)" >> "$GITHUB_OUTPUT"
 
-      - name: 挂载全主板6年HTTP共享缓存池 (复用已有数据，自动补齐3100+只)
+      - name: 挂载全主板3190只6年缓存池 (0秒复用V1.4数据包)
         uses: actions/cache@v4
         with:
           path: .cache_evaluator_v11
@@ -61,28 +47,24 @@ jobs:
             evaluator-v11-pool-${{ github.event.inputs.years }}y-${{ steps.week_key.outputs.key }}-
             evaluator-v11-pool-${{ github.event.inputs.years }}y-
 
-      - name: 运行天平 V1.4 全主板6年极速盲测引擎
+      - name: 运行 10 万元 6 年实盘资金曲线五方案 PK
         run: |
-          python -u evaluator_v1_engine.py \
-            --mode "${{ github.event.inputs.mode }}" \
-            --stock "${{ github.event.inputs.stock_code }}" \
+          python -u evaluator_v15_sim.py \
             --years "${{ github.event.inputs.years }}" \
-            --sample-size 300 \
             --http-workers 32 \
-            --max-fetch-sec 360 \
             --cache-dir .cache_evaluator_v11 \
-            --text-output docs/evaluator_v1_ai_report.txt
+            --text-output docs/evaluator_v15_100k_sim.txt
 
-      - name: 仅推送纯文本复盘报告 (docs/evaluator_v1_ai_report.txt)
+      - name: 仅推送 10 万元仿真纯文本报告
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/evaluator_v1_ai_report.txt
+          git add docs/evaluator_v15_100k_sim.txt
           if git diff --cached --quiet; then
-            echo "文本无变化，跳过提交"
+            echo "报告无变化，跳过提交"
             exit 0
           fi
-          git commit -m "📊 更新天平 V1.4 全主板6年盲测TXT (${{ github.event.inputs.mode }})"
+          git commit -m "💰 更新天平 V1.5 10万元6年实盘资金曲线PK报告"
           for i in 1 2 3; do
             git pull --rebase origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}" && break
             sleep 2
