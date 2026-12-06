@@ -778,6 +778,14 @@
     .chip { display: inline-block; padding: 1.5px 5.5px; border-radius: 5px; font-size: 10px; font-weight: 800; white-space: nowrap; }
     .chip.gold { background: rgba(255,212,102,0.18); color: var(--gold); border: 1px solid rgba(255,212,102,0.48); }
     .chip.dual { background: linear-gradient(135deg, #f59e0b, #ef233c); color: #fff; }
+    .chip.prime5 { background: linear-gradient(135deg, #fff3b0 0%, #f59e0b 52%, #e11d48 100%); color: #160900; border: 1px solid #fef08a; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.42); font-weight: 900; }
+    .prime5-banner {
+      background: linear-gradient(135deg, rgba(250,204,21,0.22), rgba(234,88,12,0.24));
+      border: 1.5px solid #facc15; border-radius: 10px; padding: 8px 10.5px; margin-bottom: 8px;
+      color: #fef9c3; font-size: 11.8px; font-weight: 800; line-height: 1.48;
+      box-shadow: 0 4px 14px rgba(245,158,11,0.22);
+    }
+    .prime5-banner b { color: #ffffff; }
     .chip.blue { background: rgba(56,189,248,0.20); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.45); }
     .chip.teal { background: rgba(20,184,166,0.22); color: #5eead4; border: 1px solid rgba(94,234,212,0.45); }
     .chip.green { background: rgba(34,229,139,0.18); color: #4ade80; border: 1px solid rgba(74,222,128,0.45); }
@@ -2543,6 +2551,15 @@ function isSys2Featured(r) {
   return st !== "REJECT" && st !== "NO_MATCH";
 }
 function isHubFeatured(r) { return isSys1Featured(r) || isSys2Featured(r); }
+function isPrime5Stock(r) {
+  if (!r || (r.black_swan && r.black_swan.hit)) return false;
+  if (r.is_prime5 === true) return true;
+  if (r.is_prime5 === false) return false;
+  const pt = String(r.pool_type || "");
+  if (!["LOW_QI", "DI_TO_QI"].includes(pt) || r.is_t1_dip_watch) return false;
+  const p0 = Number(r.change_pct), w0 = Number(r.winner), t0 = Number(r.hsl);
+  return (!isNaN(p0) && p0 >= 3.6 && p0 <= 5.0 && !isNaN(w0) && w0 <= 65.0 && !isNaN(t0) && t0 > 0 && t0 <= 5.0);
+}
 function isWatchlistOnly(r) {
   if (!r || isHolding(r) || isHubFeatured(r)) return false;
   return r.source === "manual" || r.source === "smart" || r.group === "一键智选" || (!r.sys1_active && !r.sys2_active);
@@ -2809,7 +2826,8 @@ function renderDailyBriefPanel() {
   const s1Lines = s1Buy.length
     ? s1Buy.map(r => {
         const ru = (r.sys1_card && r.sys1_card.ruler) || {};
-        return `<div class="bp-line" onclick="openStockDetail('${esc(r.code)}','sys1')"><span><b>${esc(r.name)}</b> 吸 ${Number(ru.buy_lo || 0).toFixed(2)}~${Number(ru.buy_hi || 0).toFixed(2)}</span><span style="color:var(--down);">${esc(calcSharesLine(r, "sys1").split("·")[0] || "")}</span></div>`;
+        const p5Tag = isPrime5Stock(r) ? `<span style="color:#facc15;font-weight:900;">👑极品5条·</span>` : "";
+        return `<div class="bp-line" onclick="openStockDetail('${esc(r.code)}','sys1')"><span>${p5Tag}<b>${esc(r.name)}</b> 吸 ${Number(ru.buy_lo || 0).toFixed(2)}~${Number(ru.buy_hi || 0).toFixed(2)}</span><span style="color:var(--down);">${esc(calcSharesLine(r, "sys1").split("·")[0] || "")}</span></div>`;
       }).join("")
     : `<div class="bp-empty">暂无合规可买（大盘暂锁或待老王过关）</div>`;
 
@@ -3044,8 +3062,10 @@ function _extractRowMeta(r, forcedSys) {
   }
 
   const bsInfo = (r.black_swan && r.black_swan.hit) ? r.black_swan : null;
+  const isP5 = !bsInfo && isPrime5Stock(r);
   const tags = [];
   if (bsInfo) tags.push(`<span class="chip red">🦢黑天鹅·${esc(bsInfo.kw || "硬雷")}</span>`);
+  if (isP5) tags.push(`<span class="chip prime5">👑极品5条·次日首选</span>`);
   if (r.dual_resonance) tags.push(`<span class="chip dual">🔥双系统共振</span>`);
   if (isH) {
     const ruleShort = (r.exit_profile && r.exit_profile.rule_cn)
@@ -5158,6 +5178,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     const hc = Number(r.hold_cost || 0);
     const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
     const extraFacts = [];
+    if (isPrime5Stock(r) && !fatalBad) extraFacts.push("形态亮点：命中【👑极品5条】（低灯启/底→启·涨3.6~5%·获利≤65%·换手≤5%），验老王过关后可列为次日头号优先标");
     if (fatalBad) extraFacts.push(r.is_loss ? "基本面提示：该公司存在业绩亏损" : "风控提示：触发排雷项");
     if (isZt) extraFacts.push("盘面提示：今日已封涨停，验完老王也别追高");
     if (isMacroLock) extraFacts.push("大盘提示：今日大盘总闸暂锁");
@@ -5310,6 +5331,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
         <span class="pdec-sc">${bsObj ? "🦢 黑天鹅硬否决" : "✅ 已验老王 · 最终结论"}</span>
       </div>
       ${bsBannerHtml}
+      ${(!bsObj && !fatalBad && !lwRed && !isReject && isPrime5Stock(r)) ? `<div class="prime5-banner">👑 <b>命中【极品5条 · 头号重仓优先标】</b>（3~4灯启/底→启 · 涨3.6~5% · 获利≤65% · 换手≤5% · 老王健康）<br>📌 6年全主板实测：次日落入 -1%~+1% 买带胜率 <b>80.6%</b> · 盈亏比 <b>4.99</b> · 大亏仅 <b>2.6%</b>，多票同入买带时优先重仓！</div>` : ""}
       ${waveStripHtml}
       <div class="pdec-acts-grid">
         <div class="pdec-act-box ${noPosCls}">
@@ -5432,7 +5454,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
     <div class="ds-head">
       <div style="min-width:0;flex:1;">
         <div class="ds-title">${esc(r.name)} (${esc(c)}) <span id="modalLivePx" class="${chg >= 0 ? 'up' : 'down'}" style="margin-left:6px;">${px.toFixed(2)} (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)</span></div>
-        <div class="ds-sub">${esc(r.real_industry || "沪深主板")} ｜ 流通 ${r.mv ? Math.round(r.mv) + '亿' : '-'} ｜ 换手 ${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}${r.dual_resonance ? ' ｜ 🔥双系统同时看中' : ''}</div>
+        <div class="ds-sub">${esc(r.real_industry || "沪深主板")} ｜ 流通 ${r.mv ? Math.round(r.mv) + '亿' : '-'} ｜ 换手 ${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}${isPrime5Stock(r) ? ' ｜ 👑极品5条·次日首选' : ''}${r.dual_resonance ? ' ｜ 🔥双系统同时看中' : ''}</div>
         <div class="ds-fresh-bar">
           <span class="ds-fpill ok">🕒 现价 ${esc(LAST_LIVE_STR)}</span>
           ${lwPillHtml}
