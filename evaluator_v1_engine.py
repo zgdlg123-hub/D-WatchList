@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-天平 V1.0 (EquityEvaluator V1.0) · 位置中立全景股票评价与 6 年盲测验真引擎 (含 AI 直读复盘包)
-- 零侵入独立运行，100% 免费公开数据 (BaoStock)，严格仅限沪深主板
-- 无未来函数：内部全链路采用后复权 (adjustflag=1) + PIT 每日估值恒等式
-- 六维正交评分：筹码阻力真空(22) + 趋势与生命周期(20) + 量价与量化指纹(18)
-                + PIT基本面与拐点(18) + 全市场RPS强度(12) + 稳健性扣分(10)
-- 三通道 AI 复盘文本输出：HTML顶部一键复制 + docs/evaluator_v1_ai_report.txt + GitHub Actions Summary
+天平 V1.0 (EquityEvaluator V1.0) · 极速防卡死版
+- 强制 socket.setdefaulttimeout(10) + spawn 进程隔离 + 20只微批实时进度日志
+- 7分钟软熔断 + 共享断点续传缓存池 (mainboard_pool_{years}y.parquet)，永不白跑
+- 位置中立六维正交评分 + 6年盲测验真 + 分维度独立IC + 三通道一键复制 AI 复盘包
 """
 
 import argparse
 import concurrent.futures
 import datetime as dt
 import html
+import multiprocessing as mp
 import os
+import socket
 import time
 import warnings
 from typing import Dict, List, Optional, Tuple
@@ -24,14 +24,22 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 
-# ============================================================
-# 全局配置（沪深主板硬约束 + 实盘摩擦参数）
-# ============================================================
+# 全局默认 Socket 超时（彻底消灭 BaoStock 静默死等）
+SOCKET_TIMEOUT_SEC = 10.0
+socket.setdefaulttimeout(SOCKET_TIMEOUT_SEC)
+
 MAINBOARD_SH_PREFIXES = ("sh.600", "sh.601", "sh.603", "sh.605")
 MAINBOARD_SZ_PREFIXES = ("sz.000", "sz.001", "sz.002", "sz.003")
-FRICTION_ROUNDTRIP = 0.0025  # 双边滑点 + 佣金 + 印花税 = 0.25%
-EVAL_STEP_DAYS = 20          # 历史盲测每 20 个交易日做一次全截面快照
-HORIZONS = (10, 20, 40, 60)  # 未来检验窗口（交易日）
+FRICTION_ROUNDTRIP = 0.0025
+EVAL_STEP_DAYS = 20
+HORIZONS = (10, 20, 40, 60)
+
+# 每个 spawn 子进程内部常驻的 BaoStock 登录状态
+_WORKER_BS_LOGGED_IN = False
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
 
 
 def is_mainboard_code(code: str) -> bool:
@@ -52,6 +60,22 @@ def normalize_stock_code(raw: str) -> str:
     raise ValueError(f"代码 {digits} 不属于沪深主板（已按硬红线屏蔽科创/创业/北交所）")
 
 
+def _bs_safe_relogin() -> bool:
+    global _WORKER_BS_LOGGED_IN
+    socket.setdefaulttimeout(SOCKET_TIMEOUT_SEC)
+    try:
+        bs.logout()
+    except Exception:
+        pass
+    try:
+        lg = bs.login()
+        _WORKER_BS_LOGGED_IN = (lg.error_code == "0")
+        return _WORKER_BS_LOGGED_IN
+    except Exception:
+        _WORKER_BS_LOGGED_IN = False
+        return False
+
+
 def get_latest_trade_date(today: Optional[dt.date] = None) -> str:
     if today is None:
         today = dt.date.today()
@@ -67,7 +91,7 @@ def get_latest_trade_date(today: Optional[dt.date] = None) -> str:
 
 
 def fetch_mainboard_universe() -> pd.DataFrame:
-    """拉取最新有效交易日的沪深主板股票列表"""
+    socket.setdefaulttimeout(SOCKET_TIMEOUT_SEC)
     lg = bs.login()
     if lg.error_code != "0":
         raise RuntimeError(f"BaoStock 登录失败: {lg.error_msg}")
@@ -91,64 +115,14 @@ def fetch_mainboard_universe() -> pd.DataFrame:
         df = df.drop_duplicates(subset=["code"]).sort_values("code").reset_index(drop=True)
         return df[["code", "code_name"]]
     finally:
-        bs.logout()
-
-
-def _fetch_chunk_worker(args: Tuple[List[str], str, str, str]) -> List[pd.DataFrame]:
-    """独立子进程拉取一组股票的后复权日线 + PIT 估值指标"""
-    codes, start_date, end_date, adjustflag = args
-    lg = bs.login()
-    if lg.error_code != "0":
-        return []
-    fields = (
-        "date,code,open,high,low,close,preclose,volume,amount,"
-        "turn,tradestatus,pctChg,peTTM,pbMRQ,psTTM,pcfNcfTTM,isST"
-    )
-    out = []
-    try:
-        for code in codes:
-            df_one = None
-            for attempt in range(2):
-                rs = bs.query_history_k_data_plus(
-                    code,
-                    fields,
-                    start_date=start_date,
-                    end_date=end_date,
-                    frequency="d",
-                    adjustflag=adjustflag,
-                )
-                if rs.error_code == "0":
-                    rows = []
-                    while rs.next():
-                        rows.append(rs.get_row_data())
-                    if rows:
-                        df_one = pd.DataFrame(rows, columns=rs.fields)
-                        break
-                time.sleep(0.15 * (attempt + 1))
-            if df_one is not None and len(df_one) >= 60:
-                out.append(df_one)
-    finally:
-        bs.logout()
-    return out
-
-
-def clean_kline_df(df: pd.DataFrame) -> pd.DataFrame:
-    num_cols = [
-        "open", "high", "low", "close", "preclose", "volume", "amount",
-        "turn", "tradestatus", "pctChg", "peTTM", "pbMRQ", "psTTM", "pcfNcfTTM", "isST"
-    ]
-    for col in num_cols:
-        if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce")
-    df["date"] = df["date"].astype(str)
-    df["code"] = df["code"].astype(str)
-    df = df.dropna(subset=["open", "high", "low", "close"])
-    df = df[df["close"] > 0].copy()
-    return df
+        try:
+            bs.logout()
+        except Exception:
+            pass
 
 
 def fetch_benchmark(start_date: str, end_date: str) -> pd.DataFrame:
-    """拉取上证指数作为主板大盘相对强度基准"""
+    socket.setdefaulttimeout(SOCKET_TIMEOUT_SEC)
     lg = bs.login()
     try:
         rs = bs.query_history_k_data_plus(
@@ -170,33 +144,112 @@ def fetch_benchmark(start_date: str, end_date: str) -> pd.DataFrame:
         df["bm_ret_60"] = df["close"].pct_change(60)
         return df
     finally:
-        bs.logout()
+        try:
+            bs.logout()
+        except Exception:
+            pass
+
+
+def _fetch_batch_worker(args: Tuple[List[str], str, str, str, float]) -> Tuple[List[pd.DataFrame], int, int]:
+    """
+    微批抓取 worker（每批约 20 只，常驻连接 + 10 秒硬超时 + 超时自动重连 + 软截止时间）
+    """
+    global _WORKER_BS_LOGGED_IN
+    codes, start_date, end_date, adjustflag, deadline_ts = args
+    socket.setdefaulttimeout(SOCKET_TIMEOUT_SEC)
+
+    if not _WORKER_BS_LOGGED_IN:
+        if not _bs_safe_relogin():
+            return [], 0, len(codes)
+
+    fields = (
+        "date,code,open,high,low,close,preclose,volume,amount,"
+        "turn,tradestatus,pctChg,peTTM,pbMRQ,psTTM,pcfNcfTTM,isST"
+    )
+    out: List[pd.DataFrame] = []
+    ok_cnt = 0
+    fail_cnt = 0
+
+    for code in codes:
+        if time.time() >= deadline_ts:
+            break
+        df_one = None
+        for attempt in range(2):
+            try:
+                rs = bs.query_history_k_data_plus(
+                    code,
+                    fields,
+                    start_date=start_date,
+                    end_date=end_date,
+                    frequency="d",
+                    adjustflag=adjustflag,
+                )
+                if rs.error_code == "0":
+                    rows = []
+                    while rs.next():
+                        rows.append(rs.get_row_data())
+                    if rows:
+                        df_one = pd.DataFrame(rows, columns=rs.fields)
+                    break
+                else:
+                    _bs_safe_relogin()
+            except Exception:
+                _bs_safe_relogin()
+                time.sleep(0.2 * (attempt + 1))
+
+        if df_one is not None and len(df_one) >= 60:
+            out.append(df_one)
+            ok_cnt += 1
+        else:
+            fail_cnt += 1
+
+    return out, ok_cnt, fail_cnt
+
+
+def clean_kline_df(df: pd.DataFrame) -> pd.DataFrame:
+    num_cols = [
+        "open", "high", "low", "close", "preclose", "volume", "amount",
+        "turn", "tradestatus", "pctChg", "peTTM", "pbMRQ", "psTTM", "pcfNcfTTM", "isST"
+    ]
+    for col in num_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    df["date"] = df["date"].astype(str)
+    df["code"] = df["code"].astype(str)
+    df = df.dropna(subset=["open", "high", "low", "close"])
+    df = df[df["close"] > 0].copy()
+    return df
 
 
 def fetch_latest_raw_prices(codes: List[str]) -> Dict[str, float]:
-    """仅针对展示用的少量高分/单票拉取最新不复权真实股价，供手机盘面核对"""
     if not codes:
         return {}
-    lg = bs.login()
+    socket.setdefaulttimeout(SOCKET_TIMEOUT_SEC)
     prices: Dict[str, float] = {}
     try:
+        lg = bs.login()
+        if lg.error_code != "0":
+            return prices
         end_date = dt.date.today().strftime("%Y-%m-%d")
         start_date = (dt.date.today() - dt.timedelta(days=20)).strftime("%Y-%m-%d")
         for code in codes:
-            rs = bs.query_history_k_data_plus(
-                code, "date,close", start_date=start_date, end_date=end_date,
-                frequency="d", adjustflag="3"
-            )
-            rows = []
-            while rs.error_code == "0" and rs.next():
-                rows.append(rs.get_row_data())
-            if rows:
-                try:
+            try:
+                rs = bs.query_history_k_data_plus(
+                    code, "date,close", start_date=start_date, end_date=end_date,
+                    frequency="d", adjustflag="3"
+                )
+                rows = []
+                while rs.error_code == "0" and rs.next():
+                    rows.append(rs.get_row_data())
+                if rows:
                     prices[code] = float(rows[-1][1])
-                except Exception:
-                    pass
+            except Exception:
+                continue
     finally:
-        bs.logout()
+        try:
+            bs.logout()
+        except Exception:
+            pass
     return prices
 
 
@@ -206,86 +259,144 @@ def load_or_fetch_market_data(
     sample_size: int,
     years: int,
     workers: int,
+    max_fetch_sec: int,
     single_code: Optional[str] = None,
-) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, str]]:
-    """冷热缓存加载或拉取沪深主板 6 年后复权行情"""
+) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, str], str]:
+    """
+    共享断点续传缓存池：fast_sample / full_mainboard / single_stock 共用同一个 Parquet 池，
+    缺失的股票才去拉，到软时间上限立刻落盘保存，绝不白跑。
+    """
     os.makedirs(cache_dir, exist_ok=True)
     end_date = dt.date.today().strftime("%Y-%m-%d")
     start_date = (dt.date.today() - dt.timedelta(days=int(years * 365.25))).strftime("%Y-%m-%d")
 
     universe_path = os.path.join(cache_dir, "mainboard_universe.parquet")
     bm_path = os.path.join(cache_dir, "benchmark_sh000001.parquet")
+    pool_path = os.path.join(cache_dir, f"mainboard_pool_{years}y.parquet")
 
     if os.path.exists(universe_path):
         uni_df = pd.read_parquet(universe_path)
+        log(f"[Cache] 复用主板名单 ({len(uni_df)} 只)")
     else:
+        log("[Fetch] 拉取沪深主板股票名单...")
         uni_df = fetch_mainboard_universe()
         uni_df.to_parquet(universe_path, index=False)
+        log(f"[Fetch] 获取沪深主板名单完成: {len(uni_df)} 只")
     name_map = dict(zip(uni_df["code"], uni_df["code_name"]))
 
     if os.path.exists(bm_path):
         bm_df = pd.read_parquet(bm_path)
     else:
+        log("[Fetch] 拉取上证指数基准...")
         bm_df = fetch_benchmark(start_date, end_date)
         bm_df.to_parquet(bm_path, index=False)
 
-    cache_file = os.path.join(cache_dir, f"mainboard_{scan_mode}_{years}y.parquet")
-    if scan_mode == "single_stock" and single_code:
-        norm_code = normalize_stock_code(single_code)
-        base_df = None
-        for cand in [
-            os.path.join(cache_dir, f"mainboard_full_mainboard_{years}y.parquet"),
-            os.path.join(cache_dir, f"mainboard_fast_sample_{years}y.parquet"),
-        ]:
-            if os.path.exists(cand):
-                base_df = pd.read_parquet(cand)
-                break
-        if base_df is not None and norm_code in set(base_df["code"].unique()):
-            return base_df, bm_df, name_map
-        chunks = _fetch_chunk_worker(([norm_code], start_date, end_date, "1"))
-        if not chunks:
-            raise RuntimeError(f"未能获取到 {norm_code} 的历史行情数据，请检查代码是否有效或退市。")
-        one_df = clean_kline_df(chunks[0])
-        if base_df is not None:
-            return pd.concat([base_df, one_df], ignore_index=True), bm_df, name_map
-        return one_df, bm_df, name_map
-
-    if os.path.exists(cache_file):
-        print(f"[Cache Hit] 直接复用本周行情缓存: {cache_file}")
-        return pd.read_parquet(cache_file), bm_df, name_map
+    # 读取已有共享缓存池
+    pool_df = pd.read_parquet(pool_path) if os.path.exists(pool_path) else pd.DataFrame()
+    cached_codes = set(pool_df["code"].unique()) if not pool_df.empty else set()
+    log(f"[Cache] 当前缓存池已有 {len(cached_codes)} 只主板股票")
 
     all_codes = uni_df["code"].tolist()
-    if scan_mode == "fast_sample" and len(all_codes) > sample_size:
-        idx = np.linspace(0, len(all_codes) - 1, sample_size, dtype=int)
-        target_codes = [all_codes[i] for i in idx]
+    if scan_mode == "single_stock" and single_code:
+        norm_code = normalize_stock_code(single_code)
+        target_codes = [norm_code]
+    elif scan_mode == "fast_sample":
+        if len(all_codes) > sample_size:
+            idx = np.linspace(0, len(all_codes) - 1, sample_size, dtype=int)
+            target_codes = [all_codes[i] for i in idx]
+        else:
+            target_codes = all_codes
     else:
         target_codes = all_codes
 
-    print(f"[Fetch] 模式={scan_mode}，准备拉取 {len(target_codes)} 只沪深主板 ({start_date} ~ {end_date})，进程数={workers}...")
-    t0 = time.time()
-    n_workers = max(1, min(workers, len(target_codes)))
-    chunks = [target_codes[i::n_workers] for i in range(n_workers)]
-    tasks = [(c, start_date, end_date, "1") for c in chunks if c]
+    missing_codes = [c for c in target_codes if c not in cached_codes]
+    fetch_note = "100%命中缓存"
 
-    frames: List[pd.DataFrame] = []
-    if n_workers == 1:
-        frames.extend(_fetch_chunk_worker(tasks[0]))
-    else:
-        with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers) as ex:
-            for part in ex.map(_fetch_chunk_worker, tasks):
-                frames.extend(part)
+    if missing_codes:
+        t0 = time.time()
+        deadline_ts = t0 + max_fetch_sec
+        batch_size = 20
+        batches = [missing_codes[i:i + batch_size] for i in range(0, len(missing_codes), batch_size)]
+        n_workers = max(1, min(workers, len(batches)))
+        log(
+            f"[Fetch] 需补抓 {len(missing_codes)} 只股票 (共 {len(batches)} 批, 并发={n_workers}, "
+            f"单连接超时={int(SOCKET_TIMEOUT_SEC)}s, 软熔断={max_fetch_sec}s)..."
+        )
 
-    if not frames:
-        raise RuntimeError("行情拉取全部失败，请检查网络或 BaoStock 服务状态")
+        new_frames: List[pd.DataFrame] = []
+        done_batches = 0
+        ok_total = 0
+        fail_total = 0
+        hit_deadline = False
 
-    data_df = clean_kline_df(pd.concat(frames, ignore_index=True))
-    data_df.to_parquet(cache_file, index=False)
-    print(f"[Fetch Done] 成功入库 {data_df['code'].nunique()} 只主板股，共 {len(data_df)} 行，耗时 {time.time()-t0:.1f}s")
-    return data_df, bm_df, name_map
+        ctx = mp.get_context("spawn")
+        ex = concurrent.futures.ProcessPoolExecutor(max_workers=n_workers, mp_context=ctx)
+        try:
+            future_map = {
+                ex.submit(_fetch_batch_worker, (b, start_date, end_date, "1", deadline_ts)): b
+                for b in batches
+            }
+            for fut in concurrent.futures.as_completed(future_map):
+                done_batches += 1
+                try:
+                    part_frames, ok_c, fail_c = fut.result(timeout=60)
+                    new_frames.extend(part_frames)
+                    ok_total += ok_c
+                    fail_total += fail_c
+                except Exception as exc:
+                    fail_total += len(future_map[fut])
+                    log(f"[Fetch Warn] 某批次异常跳过: {exc}")
+
+                elapsed = time.time() - t0
+                if done_batches % 2 == 0 or done_batches == len(batches):
+                    pct = done_batches / len(batches) * 100.0
+                    speed = max(ok_total + fail_total, 1) / max(elapsed, 0.1)
+                    rem_stocks = max(len(missing_codes) - (ok_total + fail_total), 0)
+                    eta = rem_stocks / max(speed, 0.1)
+                    log(
+                        f"[Fetch 进度] {done_batches}/{len(batches)} 批 ({pct:.0f}%) | "
+                        f"成功={ok_total} 跳过={fail_total} | 耗时={elapsed:.0f}s | 预计剩余={eta:.0f}s"
+                    )
+
+                if time.time() >= deadline_ts:
+                    hit_deadline = True
+                    log(f"[Fetch 软熔断] 达到 {max_fetch_sec}s 安全上限，立即落盘当前已拉取数据并进入评估...")
+                    for f_rem in future_map:
+                        f_rem.cancel()
+                    break
+        finally:
+            ex.shutdown(wait=False, cancel_futures=True)
+
+        if new_frames:
+            added_df = clean_kline_df(pd.concat(new_frames, ignore_index=True))
+            if not pool_df.empty:
+                pool_df = pd.concat([pool_df, added_df], ignore_index=True)
+                pool_df = pool_df.drop_duplicates(subset=["code", "date"], keep="last")
+            else:
+                pool_df = added_df
+            pool_df.to_parquet(pool_path, index=False)
+            log(f"[Cache Saved] 缓存池已更新至 {pool_df['code'].nunique()} 只主板股，写入耗时 {time.time()-t0:.1f}s")
+
+        if hit_deadline:
+            fetch_note = f"触达{max_fetch_sec}s软熔断(已缓存{pool_df['code'].nunique()}只，再跑1次自动续传补齐)"
+        else:
+            fetch_note = f"补抓完成(新增{ok_total}只，跳过{fail_total}只，耗时{time.time()-t0:.0f}s)"
+
+    if pool_df.empty:
+        raise RuntimeError("未能获取到任何有效行情数据，请检查 BaoStock 网络状态")
+
+    if scan_mode == "single_stock" and single_code:
+        return pool_df, bm_df, name_map, fetch_note
+
+    target_set = set(target_codes)
+    work_df = pool_df[pool_df["code"].isin(target_set)].copy()
+    if work_df.empty:
+        work_df = pool_df.copy()
+    return work_df, bm_df, name_map, fetch_note
 
 
 # ============================================================
-# 单股核心特征 + 筹码衰减 + 六维打分（严格无未来函数）
+# 极速单股特征 + 筹码衰减 + 六维打分（严格无未来函数）
 # ============================================================
 def _clamp(val: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, float(val)))
@@ -345,7 +456,7 @@ def evaluate_single_stock_history(
     low_250 = pd.Series(lows).rolling(250, min_periods=120).min().values
     high_250 = pd.Series(highs).rolling(250, min_periods=120).max().values
 
-    # 量化长上影收割日判定
+    # 量化长上影收割日
     body_top = np.maximum(opens, closes)
     safe_pre = np.where(precloses > 0, precloses, closes)
     upper_shadow_pct = (highs - body_top) / safe_pre
@@ -355,10 +466,8 @@ def evaluate_single_stock_history(
         & (closes < highs * 0.975)
     ).astype(np.float64)
     quant_spike_40 = pd.Series(quant_spike).rolling(40).sum().values
-
     crash_20 = pd.Series((pct_chg <= -8.5).astype(np.float64)).rolling(20).sum().values
 
-    # 阳阴量能健康比 & 推升效率
     up_mask = (pct_chg > 0.2).astype(np.float64)
     dn_mask = (pct_chg < -0.2).astype(np.float64)
     up_avg_amt = pd.Series(amounts * up_mask).rolling(20).sum().values / np.maximum(
@@ -373,7 +482,7 @@ def evaluate_single_stock_history(
     up_turn_20 = pd.Series(turns * (pct_chg > 0).astype(np.float64)).rolling(20).sum().values
     push_efficiency = up_gain_20 / np.maximum(up_turn_20, 0.5)
 
-    # PIT 财务恒等式
+    # PIT 财务恒等式（去掉慢速全量 rolling.rank，改为仅在评估截面日瞬算）
     valid_pe = np.where((pe > 0) & (pe < 500), pe, np.nan)
     valid_pb = np.where((pb > 0) & (pb < 50), pb, np.nan)
     valid_ps = np.where((ps > 0) & (ps < 100), ps, np.nan)
@@ -385,20 +494,18 @@ def evaluate_single_stock_history(
     roe_delta_60 = (s_roe - s_roe.shift(60)).values
     roe_delta_120 = (s_roe - s_roe.shift(120)).values
     nm_delta_60 = (s_nm - s_nm.shift(60)).values
-    pb_pct_3y = pd.Series(valid_pb).rolling(750, min_periods=120).rank(pct=True).values
-    pe_pct_3y = pd.Series(valid_pe).rolling(750, min_periods=120).rank(pct=True).values
 
-    # 80 档对数网格换手衰减筹码模型
+    # 80 档对数网格筹码模型（预分配 grid_idx 消除内存分配抖动）
     n_bins = 80
     p_min = max(float(np.nanmin(lows)) * 0.95, 1e-4)
     p_max = float(np.nanmax(highs)) * 1.05
     if p_max <= p_min * 1.01:
         p_max = p_min * 1.5
     bins = np.geomspace(p_min, p_max, n_bins)
+    grid_idx = np.arange(n_bins, dtype=np.float64)
     idx_l = np.clip(np.searchsorted(bins, lows), 0, n_bins - 1)
     idx_h = np.clip(np.searchsorted(bins, highs), 0, n_bins - 1)
-    typ_p = (highs + lows + 2.0 * closes) / 4.0
-    idx_m = np.clip(np.searchsorted(bins, typ_p), 0, n_bins - 1)
+    idx_m = np.clip(np.searchsorted(bins, (highs + lows + 2.0 * closes) * 0.25), 0, n_bins - 1)
 
     chips = np.zeros(n_bins, dtype=np.float64)
     latest_idx = n - 1
@@ -406,19 +513,21 @@ def evaluate_single_stock_history(
 
     for i in range(n):
         if tradestatus[i] == 1:
-            t_rate = turns[i] / 100.0
+            t_rate = turns[i] * 0.01
             if np.isnan(t_rate) or t_rate <= 0.0:
                 t_rate = 0.005
-            t_rate = min(t_rate, 0.92)
+            elif t_rate > 0.92:
+                t_rate = 0.92
             chips *= (1.0 - t_rate)
-            lo_b, hi_b, mid_b = idx_l[i], idx_h[i], idx_m[i]
+            lo_b = idx_l[i]
+            hi_b = idx_h[i]
             if lo_b >= hi_b:
                 chips[lo_b] += t_rate
             else:
-                span = hi_b - lo_b + 1
-                grid = np.arange(lo_b, hi_b + 1)
-                w = np.maximum(1.0 - np.abs(grid - mid_b) / max(span, 1), 0.15)
-                chips[lo_b:hi_b + 1] += (w / w.sum()) * t_rate
+                inv_span = 1.0 / (hi_b - lo_b + 1)
+                w = 1.0 - np.abs(grid_idx[lo_b:hi_b + 1] - idx_m[i]) * inv_span
+                np.maximum(w, 0.15, out=w)
+                chips[lo_b:hi_b + 1] += w * (t_rate / w.sum())
 
         if i < 125:
             continue
@@ -447,16 +556,17 @@ def evaluate_single_stock_history(
         below_mask = bins <= px * 1.01
         if np.any(below_mask) and c_dist[below_mask].sum() > 0.05:
             below_bins = bins[below_mask]
-            below_chips = c_dist[below_mask]
-            support_peak_px = float(below_bins[int(np.argmax(below_chips))])
+            support_peak_px = float(below_bins[int(np.argmax(c_dist[below_mask]))])
             dist_to_support = (px - support_peak_px) / px
         else:
             dist_to_support = 0.15
 
-        s_overhead = _lin_score(0.45 - overhead_ratio, 0.0, 0.43, 9.0)
-        s_support = _lin_score(support_ratio, 0.08, 0.55, 7.0)
-        s_conc = _lin_score(0.32 - chip_conc, 0.0, 0.24, 6.0)
-        dim1_chip = round(s_overhead + s_support + s_conc, 2)
+        dim1_chip = round(
+            _lin_score(0.45 - overhead_ratio, 0.0, 0.43, 9.0)
+            + _lin_score(support_ratio, 0.08, 0.55, 7.0)
+            + _lin_score(0.32 - chip_conc, 0.0, 0.24, 6.0),
+            2,
+        )
 
         # 维度 2：趋势结构与生命周期 6 阶段 (20)
         m5, m10, m20, m60, m120 = ma5[i], ma10[i], ma20[i], ma60[i], ma120[i]
@@ -470,8 +580,9 @@ def evaluate_single_stock_history(
             + (1.5 if m20_slope > 0.005 else 0.0)
         )
 
-        ma_arr = np.array([m5, m10, m20, m60])
-        ma_spread = float((np.max(ma_arr) - np.min(ma_arr)) / (m20 + 1e-9))
+        ma_max = max(m5, m10, m20, m60)
+        ma_min = min(m5, m10, m20, m60)
+        ma_spread = (ma_max - ma_min) / (m20 + 1e-9)
         s_ma_tight = _lin_score(0.18 - ma_spread, 0.0, 0.14, 3.0)
         if px > m5 and m5 >= m10 and m20_slope >= 0:
             s_ma_tight += 2.0
@@ -545,15 +656,24 @@ def evaluate_single_stock_history(
         s_liq = 0.0 if amt_yi < 0.30 else (1.5 if amt_yi < 0.80 else 3.0)
         dim3_micro = round(s_vol_health + s_push_eff + s_quant + s_liq, 2)
 
-        # 维度 4：PIT 基本面含金量与边际拐点 (18)
+        # 维度 4：PIT 基本面含金量与边际拐点 (18) — 仅在截面日瞬算 3 年历史分位
         cur_pe, cur_pb, cur_pcf = pe[i], pb[i], pcf[i]
         cur_roe, cur_nm = roe_ttm[i], net_margin_ttm[i]
         d_roe = roe_delta_60[i] if not np.isnan(roe_delta_60[i]) else roe_delta_120[i]
         d_nm = nm_delta_60[i]
 
+        w_start = max(0, i - 749)
+        w_pb = valid_pb[w_start:i + 1]
+        w_pb_ok = w_pb[~np.isnan(w_pb)]
+        cur_pb_pct = float(np.mean(w_pb_ok <= cur_pb)) if (not np.isnan(cur_pb) and cur_pb > 0 and len(w_pb_ok) >= 60) else 0.5
+
+        w_pe = valid_pe[w_start:i + 1]
+        w_pe_ok = w_pe[~np.isnan(w_pe)]
+        cur_pe_pct = float(np.mean(w_pe_ok <= cur_pe)) if (not np.isnan(cur_pe) and cur_pe > 0 and len(w_pe_ok) >= 60) else cur_pb_pct
+
         if not np.isnan(cur_roe) and cur_roe >= 10.0 and not np.isnan(cur_pe) and 0 < cur_pe <= 20:
             profile = "稳健核心资产"
-        elif not np.isnan(pb_pct_3y[i]) and pb_pct_3y[i] <= 0.30 and (np.isnan(cur_pe) or cur_pe <= 0 or cur_pe > 35):
+        elif cur_pb_pct <= 0.30 and (np.isnan(cur_pe) or cur_pe <= 0 or cur_pe > 35):
             profile = "周期/低PB资产"
         elif (not np.isnan(d_roe) and d_roe > 0.8) or (not np.isnan(d_nm) and d_nm > 1.0):
             profile = "盈利边际拐点"
@@ -574,11 +694,9 @@ def evaluate_single_stock_history(
         s_inflect = _clamp(s_inflect, 0.0, 7.0)
 
         if profile == "周期/低PB资产":
-            s_val = _lin_score(1.0 - (pb_pct_3y[i] if not np.isnan(pb_pct_3y[i]) else 0.5), 0.1, 0.9, 5.0)
+            s_val = _lin_score(1.0 - cur_pb_pct, 0.1, 0.9, 5.0)
         else:
-            p_pb = pb_pct_3y[i] if not np.isnan(pb_pct_3y[i]) else 0.5
-            p_pe = pe_pct_3y[i] if not np.isnan(pe_pct_3y[i]) else p_pb
-            s_val = _lin_score(1.0 - (0.5 * p_pb + 0.5 * p_pe), 0.1, 0.9, 5.0)
+            s_val = _lin_score(1.0 - (0.5 * cur_pb_pct + 0.5 * cur_pe_pct), 0.1, 0.9, 5.0)
         dim4_fund = round(s_quality + s_inflect + s_val, 2)
 
         # 维度 5：相对大盘超额 (5) + 跨截面 RPS (7)
@@ -605,7 +723,6 @@ def evaluate_single_stock_history(
             red_flags.append("当前滚动亏损且未见盈利拐点")
         dim6_risk = round(_clamp(dim6_risk, 0.0, 10.0), 2)
 
-        # 独立风险体温计
         if is_distributing or bias_20 > 0.15 or r20 > 0.30:
             temp_tag = "过热/高乖离"
         elif bias_20 > 0.08 or dist_to_support > 0.12:
@@ -617,7 +734,6 @@ def evaluate_single_stock_history(
         else:
             temp_tag = "温和震荡"
 
-        # 未来实盘可交易收益（T+1 开盘买入，剔除停牌与一字涨停，扣 0.25% 双边摩擦）
         fwd_data: Dict[str, float] = {}
         tradable_next = 0
         if not is_latest and i + 1 < n and tradestatus[i + 1] == 1:
@@ -769,9 +885,6 @@ def finalize_cross_section_scores(panel: pd.DataFrame) -> pd.DataFrame:
     return panel
 
 
-# ============================================================
-# 6 年跨截面单调性 + 分维度独立 IC + 分年度牛熊验真
-# ============================================================
 def _calc_factor_ic(hist: pd.DataFrame, col: str, target: str) -> Tuple[float, float]:
     ics = []
     for _, grp in hist.groupby("date"):
@@ -793,7 +906,6 @@ def run_backtest_audit(panel: pd.DataFrame) -> Dict:
     ic_20, ic20_win = _calc_factor_ic(hist, "total_score", "fwd_20d")
     ic_40, ic40_win = _calc_factor_ic(hist, "total_score", "fwd_40d")
 
-    # 1. 五档评分单调性
     bins_edges = [-1, 50, 65, 75, 85, 101]
     labels = ["D档(<50)", "C档(50-65)", "B档(65-75)", "A档(75-85)", "S档(85-100)"]
     hist["score_bucket"] = pd.cut(hist["total_score"], bins=bins_edges, labels=labels, right=False)
@@ -814,7 +926,6 @@ def run_backtest_audit(panel: pd.DataFrame) -> Dict:
             row[f"mdd_{h}d"] = round(float(mv.mean()) * 100.0, 2) if len(mv) else np.nan
         tier_rows.append(row)
 
-    # 2. 生命周期 6 阶段验真
     stage_order = ["第一步启动", "新高主升无压", "上升中继回踩", "底部横盘蓄势", "震荡整理", "下降通道压制", "高位派发警示"]
     stage_rows = []
     for st in stage_order:
@@ -832,7 +943,6 @@ def run_backtest_audit(panel: pd.DataFrame) -> Dict:
             "mdd_20d": round(float(m20.mean()) * 100.0, 2) if len(m20) else np.nan,
         })
 
-    # 3. 六大维度 + 核心子因子独立 IC 体检（供专家外科手术调参）
     diag_factors = [
         ("total_score", "总分(100)"),
         ("dim1_chip", "维1-筹码阻力(22)"),
@@ -861,7 +971,6 @@ def run_backtest_audit(panel: pd.DataFrame) -> Dict:
             "ic40": f_ic40, "win40": f_w40,
         })
 
-    # 4. 分年度牛熊稳定性验真
     hist["year"] = hist["date"].str.slice(0, 4)
     yearly_rows = []
     for yr, grp in hist.groupby("year"):
@@ -904,22 +1013,20 @@ def run_backtest_audit(panel: pd.DataFrame) -> Dict:
     }
 
 
-# ============================================================
-# AI 直读标准化复盘文本生成器（一键复制发给委员会）
-# ============================================================
 def build_ai_readable_text(
     audit: Dict,
     latest_df: pd.DataFrame,
     name_map: Dict[str, str],
     raw_prices: Dict[str, float],
     scan_mode: str,
+    fetch_note: str,
     focus_code: Optional[str],
 ) -> str:
     now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     latest_date = str(latest_df["date"].max()) if not latest_df.empty else "-"
     lines: List[str] = [
         "=== 天平V1.0_AI直读复盘数据包 ===",
-        f"[META] 模式={scan_mode} | 最新数据日={latest_date} | 生成={now_str} | 摩擦=0.25%(T+1开盘进,剔除一字板/停牌)",
+        f"[META] 模式={scan_mode} | 数据状态={fetch_note} | 最新数据日={latest_date} | 生成={now_str} | 摩擦=0.25%(T+1开盘进,剔除一字板/停牌)",
     ]
 
     if audit.get("has_backtest"):
@@ -999,9 +1106,6 @@ def build_ai_readable_text(
     return "\n".join(lines)
 
 
-# ============================================================
-# 手机/折叠屏自适应 HTML 报告生成器（含顶部一键复制给 AI）
-# ============================================================
 def render_html_report(
     audit: Dict,
     latest_df: pd.DataFrame,
@@ -1009,6 +1113,7 @@ def render_html_report(
     raw_prices: Dict[str, float],
     ai_text: str,
     scan_mode: str,
+    fetch_note: str,
     focus_code: Optional[str],
     output_path: str,
 ) -> None:
@@ -1235,7 +1340,7 @@ def render_html_report(
 <div class="wrap">
   <div class="hero">
     <h1>⚖️ 天平 V1.0 · 位置中立全景股票评价与 6 年盲测报告</h1>
-    <p>运行模式：<b>{html.escape(scan_mode)}</b> ｜ 最新数据日：<b>{html.escape(latest_date)}</b> ｜ 生成时间：{now_str} ｜ 范围：沪深主板</p>
+    <p>模式：<b>{html.escape(scan_mode)}</b> ｜ 数据：<b>{html.escape(fetch_note)}</b> ｜ 最新日：<b>{html.escape(latest_date)}</b> ｜ 生成：{now_str}</p>
   </div>
 
   <div class="copy-panel">
@@ -1255,7 +1360,7 @@ def render_html_report(
   {audit_html}
   <h2 class="sec-title">🏆 最新交易日客观高分榜 Top 15（位置中立 · 含魔鬼代言人挑刺）</h2>
   {top_cards_html}
-  <div class="foot">天平 V1.0 第1批交付版 · 纯免费 PIT 数据源 · 零侵入并行 · 仅供投研体检，买卖人工终审</div>
+  <div class="foot">天平 V1.0 极速防卡死版 · 纯免费 PIT 数据源 · 零侵入并行 · 仅供投研体检，买卖人工终审</div>
 </div>
 <script>
 function copyAiReport() {{
@@ -1293,16 +1398,17 @@ function toggleBox() {{
 
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"[Report] 手机端报告已生成: {output_path}")
+    log(f"[Report] 手机端报告已生成: {output_path}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="天平 V1.0 位置中立股票评价与 6 年盲测引擎")
+    parser = argparse.ArgumentParser(description="天平 V1.0 极速防卡死版")
     parser.add_argument("--mode", choices=["fast_sample", "full_mainboard", "single_stock"], default="fast_sample")
     parser.add_argument("--sample-size", type=int, default=300)
     parser.add_argument("--years", type=int, default=6)
-    parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--stock", type=str, default="", help="single_stock 模式下输入的 6 位沪深主板代码")
+    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--max-fetch-sec", type=int, default=420, help="抓取阶段软熔断秒数(默认420秒=7分钟)")
+    parser.add_argument("--stock", type=str, default="")
     parser.add_argument("--cache-dir", type=str, default=".cache_evaluator_v1")
     parser.add_argument("--output", type=str, default="docs/evaluator_v1_test.html")
     parser.add_argument("--text-output", type=str, default="docs/evaluator_v1_ai_report.txt")
@@ -1313,12 +1419,13 @@ def main():
     if args.mode == "single_stock" and not single_code:
         raise ValueError("single_stock 模式下必须传入 --stock 股票代码（如 600519）")
 
-    data_df, bm_df, name_map = load_or_fetch_market_data(
+    data_df, bm_df, name_map, fetch_note = load_or_fetch_market_data(
         cache_dir=args.cache_dir,
         scan_mode=args.mode,
         sample_size=args.sample_size,
         years=args.years,
         workers=args.workers,
+        max_fetch_sec=args.max_fetch_sec,
         single_code=single_code,
     )
 
@@ -1333,21 +1440,24 @@ def main():
     all_bm_dates = bm_df["date"].tolist()
     eval_dates = all_bm_dates[130:-15:EVAL_STEP_DAYS] if len(all_bm_dates) > 160 else []
 
-    print(f"[Eval] 开始计算筹码阻力、生命周期、量化指纹与 PIT 基本面（截面数={len(eval_dates)}）...")
+    t_eval = time.time()
     grouped = [(code, grp.copy(), bm_map, eval_dates) for code, grp in data_df.groupby("code")]
+    log(f"[Eval] 开始极速计算 {len(grouped)} 只主板股 (截面={len(eval_dates)}期)...")
 
     all_records: List[Dict] = []
-    n_workers = max(1, min(args.workers, len(grouped)))
-    if n_workers == 1 or len(grouped) < 20:
+    cpu_workers = max(1, min(os.cpu_count() or 2, 4, len(grouped)))
+    if cpu_workers == 1 or len(grouped) < 20:
         for item in grouped:
             all_records.extend(evaluate_single_stock_history(item))
     else:
-        with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers) as ex:
-            for recs in ex.map(evaluate_single_stock_history, grouped, chunksize=8):
+        ctx = mp.get_context("spawn")
+        with concurrent.futures.ProcessPoolExecutor(max_workers=cpu_workers, mp_context=ctx) as ex:
+            for recs in ex.map(evaluate_single_stock_history, grouped, chunksize=12):
                 all_records.extend(recs)
 
     if not all_records:
         raise RuntimeError("未能产出有效评估记录，请检查数据长度或日期范围")
+    log(f"[Eval Done] 评估计算完成: {len(all_records):,} 条截面记录，耗时 {time.time() - t_eval:.1f}s")
 
     panel = finalize_cross_section_scores(pd.DataFrame(all_records))
     audit = run_backtest_audit(panel)
@@ -1366,16 +1476,14 @@ def main():
         name_map=name_map,
         raw_prices=raw_prices,
         scan_mode=args.mode,
+        fetch_note=fetch_note,
         focus_code=single_code,
     )
 
-    # 通道 1：纯文本文件归档
     os.makedirs(os.path.dirname(args.text_output), exist_ok=True)
     with open(args.text_output, "w", encoding="utf-8") as f:
         f.write(ai_text)
-    print(f"[AI Text] 纯文本复盘包已保存: {args.text_output}")
 
-    # 通道 2：写入 GitHub Actions Summary（手机 GitHub App 里直接可见可复制）
     gh_summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if gh_summary:
         try:
@@ -1384,11 +1492,9 @@ def main():
                 sf.write("```text\n")
                 sf.write(ai_text)
                 sf.write("\n```\n")
-            print("[Summary] 已同步写入 GitHub Actions Summary")
         except Exception as exc:
-            print(f"[Summary Warn] 写入摘要失败: {exc}")
+            log(f"[Summary Warn] 写入摘要失败: {exc}")
 
-    # 通道 3：手机端 HTML 报告（顶部带一键复制按钮）
     render_html_report(
         audit=audit,
         latest_df=latest_df,
@@ -1396,11 +1502,11 @@ def main():
         raw_prices=raw_prices,
         ai_text=ai_text,
         scan_mode=args.mode,
+        fetch_note=fetch_note,
         focus_code=single_code,
         output_path=args.output,
     )
-
-    print(f"[Done] 全部流程完成，总耗时 {time.time() - t_start:.1f}s")
+    log(f"[Done] 全部流程完成，总耗时 {time.time() - t_start:.1f}s")
 
 
 if __name__ == "__main__":
