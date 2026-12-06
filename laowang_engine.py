@@ -1,17 +1,16 @@
 """
-laowang_engine.py — 老王明暗盘全周期统筹引擎（双策略共用独立服务 · V19.3）
+laowang_engine.py — 老王明暗盘全周期统筹 ＋ 15分×3分波段差分 ＋ 黑天鹅联防引擎（V21.4）
 ================================================================================
-20人顶级实战投研委员会工程定案：
-1) 自动沉淀「当日盘中分钟轨迹」与「近7日历史日账本」到 laowang_history.json，零手动维护；
-2) 为「🏆 四核波段系统」提供事件锚定三层无干扰透视：
-   - 多日锚定层：超短买前仅看「启动日 + 今日」2天，持仓看「买入日至今」(最多2~3天)，仅长波段/长期自选看3~5天，只认资金拐点不做傻瓜累加；
-   - 当日底线层(唯一一票否决权)：区分启动日(-1.8%红线)与低吸日(-1.5%~-3.0%黄灯缓冲带、≤-3.0%红线)；
-   - 临盘扳机层(近5~15分钟动向)：强制防抖(间隔≥5分钟且新增成交≥200万)才亮承接方向灯；
-   - 明确拆分为「①价格位置 / ②全天主力态度 / ③近10分钟动向」三行大白话，彻底根治临界点闪跳纠结。
-3) 为「🔷 首板与起爆系统(V19.3)」原生对接：
-   - T0 历史3日时间衰减暗盘前验：直接喂入 v19_3_core_strategy.eval_hist_dark_pool_3d；
-   - 盘中 15分钟大段 × 3分钟小段波段差分：直接构建 L2Snapshot 喂入 L2WaveDiffEngine。
-4) 所有参数集中放在 LAOWANG_CONFIG，日后微调只改这一处，全局自动生效。
+24人顶级实战投研与终端工程委员会定案：
+1) 100% 向下兼容原有全部函数签名与数据结构，绝不破坏极速流畅底盘；
+2) 新增【15分钟大段 × 3分钟小段归一化波段差分引擎 (eval_intraday_wave_diff)】：
+   - 适配实盘不规则 3~5 分钟采集间隔（按真实交易分钟回溯匹配最近 >=3分 / >=15分 快照）；
+   - 09:45 前冷启动自动以开盘至今累计兜底大段；
+   - 强制防抖（缩量/新增成交额<200万豁免比率噪音）＋「明拉暗出照妖镜」强告警；
+   - 输出统一 wave_diff 对象供「🏆三核波段」「🔷首板狙击」「🩺一键诊股」三系统共用展示！
+3) 新增【黑天鹅硬预警匹配服务 (load_black_swan_map / match_stock_black_swan)】：
+   - 统一读取 news_radar.json（24小时自动过期），精准匹配立案/处罚/退市/暴雷/清仓减持/质押爆仓等硬黑天鹅，
+     供云端调度器与两套插件卡片执行“黑天鹅一票否决”。
 """
 
 from __future__ import annotations
@@ -23,6 +22,14 @@ import re
 from typing import Any, Dict, List, Optional
 
 HISTORY_FILE = "laowang_history.json"
+
+# 硬黑天鹅关键词（仅触发不可逆基本面/监管/大额抛压硬雷，避免普通波动误杀）
+HARD_BLACK_SWAN_RE = re.compile(
+    r"立案调查|证监会立案|涉嫌违法违规|行政处罚|退市风险|终止上市|实施ST|\*ST|"
+    r"业绩预亏|业绩首亏|净利润亏损|业绩暴雷|商誉减值|财务造假|无法表示意见|"
+    r"清仓式减持|清仓减持|大额减持|控股股东减持|实控人被留置|实控人被捕|实控人失联|"
+    r"质押爆仓|强制平仓|债务违约|破产重整|重大安全事故|责令停产|被列入实体清单"
+)
 
 LAOWANG_CONFIG: Dict[str, Any] = {
     "ultrashort_prebuy_days": 2,    # 超短买前：仅看 启动日 + 今日 (2天)
@@ -38,8 +45,20 @@ LAOWANG_CONFIG: Dict[str, Any] = {
     "hold_red_veto_pct": -2.5,      # 持仓日破均价且 <= -2.5% 警示出逃
     "raw_outflow_veto_wan": -500.0, # 无成交额兜底时，流出 <= -500万 否决
 
-    "min_interval_min": 5,          # 两次快照至少间隔 5 分钟
-    "min_delta_amt_wan": 200.0,     # 期间新增成交额至少 200 万元
+    # 临盘防抖 & 15分大段 × 3分小段波段差分参数（与 v19_3_core_strategy.l2_diff 1:1 对齐）
+    "min_interval_min": 5,          # 传统短线动向至少间隔 5 分钟
+    "small_wave_min": 3,            # 小段灵敏窗：>= 3 分钟
+    "big_wave_min": 15,             # 大段基调窗：>= 15 分钟（不足则冷启动用开盘累计）
+    "min_delta_amt_wan": 200.0,     # 期间新增成交额至少 200 万元（防缩量失真）
+    "thin_vol_ratio": 0.30,         # 小段成交速率低于均速30%时标记缩量防误杀
+    "small_red_min": 1.5,           # 小段 >= +1.5% 偏强(红)
+    "small_green_max": -3.5,        # 小段 <= -3.5% 翻脸(绿)
+    "big_red_min": 1.0,             # 大段 >= +1.0% 健康(红)
+    "big_green_max": -4.5,          # 大段 <= -4.5% 出逃(绿)
+    "bright_up_min": 5.0,           # 明拉暗出照妖镜：明盘占比 >= +5%
+    "dark_out_max": -3.0,           # 明拉暗出照妖镜：暗盘占比 <= -3%
+    "div_trap_max": -8.0,           # 明拉暗出照妖镜：暗-明差值 <= -8%
+
     "short_strong_ratio_pct": 8.0,  # 区间暗盘吸筹率 >= +8% 强承接
     "short_weak_ratio_pct": -5.0,   # 区间暗盘吸筹率 <= -5% 承接转弱
     "wash_offset_min_pct": 60.0,    # 明盘砸、暗盘接抵消率 >= 60% 良性洗盘
@@ -98,7 +117,7 @@ def _trade_min_gap(ts_old: str, ts_new: str) -> int:
 
 def load_lw_history(path: str = HISTORY_FILE) -> Dict[str, Any]:
     if not os.path.exists(path):
-        return {"version": "V19.3", "stocks": {}}
+        return {"version": "V21.4", "stocks": {}}
     try:
         with open(path, "r", encoding="utf-8") as f:
             obj = json.load(f)
@@ -106,7 +125,7 @@ def load_lw_history(path: str = HISTORY_FILE) -> Dict[str, Any]:
             return obj
     except Exception:
         pass
-    return {"version": "V19.3", "stocks": {}}
+    return {"version": "V21.4", "stocks": {}}
 
 
 def save_lw_history(hist_obj: Dict[str, Any], path: str = HISTORY_FILE) -> None:
@@ -214,6 +233,228 @@ def get_intraday_points(hist_obj: Dict[str, Any], code: str, trade_date: str) ->
     return pts if isinstance(pts, list) else []
 
 
+def eval_intraday_wave_diff(pts: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    V21.4 统一「15分钟大段 × 3分钟小段」老王盘中波段差分引擎（三系统共用）：
+    - 自动兼容不规则 3~15 分钟抓取间隔；09:45前或大段不足15分钟自动用当日开盘至今累计兜底；
+    - 内置缩量失真保护 + 「明拉暗出照妖镜」实时拦截。
+    """
+    if not pts:
+        return {
+            "ready": False,
+            "quadrant": "WAIT",
+            "quadrant_cn": "⚪ 待盘中采样",
+            "dr_big": None,
+            "dr_small": None,
+            "br_small": None,
+            "div_small": None,
+            "big_mins": 0,
+            "small_mins": 0,
+            "bright_up_dark_out": False,
+            "thin_vol": False,
+            "badge": "⚪ 待隔3~5分复验出波段差分",
+            "text": "暂无盘中连续快照，隔3~5分钟再点一次「验老王」即可展开15分大段×3分小段主力差分。",
+        }
+
+    cfg = LAOWANG_CONFIG
+    cur = pts[-1]
+    cur_amt = float(cur.get("amt") or 0.0)
+    cur_ap = float(cur.get("ap") or 0.0)
+    cur_mp = float(cur.get("mp") or 0.0)
+    cur_ts = str(cur.get("ts") or "")
+
+    # 仅 1 条快照时：用当日开盘至今累计做大段基调预览，小段待第二次快照
+    if len(pts) < 2:
+        dr_b = round(cur_ap / cur_amt * 100.0, 2) if cur_amt > 0 else 0.0
+        br_b = round(cur_mp / cur_amt * 100.0, 2) if cur_amt > 0 else 0.0
+        trap0 = (br_b >= cfg["bright_up_min"] and dr_b <= cfg["dark_out_max"] and (dr_b - br_b) <= cfg["div_trap_max"])
+        b_zone = "RED" if dr_b >= cfg["big_red_min"] else ("GREEN" if dr_b <= cfg["big_green_max"] else "YELLOW")
+        return {
+            "ready": False,
+            "quadrant": "TRAP_SINGLE" if trap0 else ("BIG_RED_WAIT" if b_zone == "RED" else ("BIG_GREEN_CAUTION" if b_zone == "GREEN" else "NEUTRAL_WAIT")),
+            "quadrant_cn": "🚨 明拉暗出预警(单次快照)" if trap0 else ("🟢 累计暗盘偏强·待小段复验" if b_zone == "RED" else ("🔴 累计暗盘出逃" if b_zone == "GREEN" else "⚪ 累计平稳·待复验")),
+            "dr_big": dr_b,
+            "dr_small": None,
+            "br_small": br_b,
+            "div_small": round(dr_b - br_b, 2),
+            "big_mins": 0,
+            "small_mins": 0,
+            "bright_up_dark_out": trap0,
+            "thin_vol": False,
+            "badge": f"累计暗盘{dr_b:+.1f}% · 待3分钟后复验出小段",
+            "text": f"当前仅1次快照（累计暗盘占比{dr_b:+.1f}% / 明盘{br_b:+.1f}%）；隔3~5分钟再验一次即可激活15分大段×3分小段双窗差分。",
+        }
+
+    # 查找小段基准点（最近一条间隔 >= small_wave_min 的点，若都不足3分钟则取上一条）
+    s_base = None
+    s_gap = 0
+    for cand in reversed(pts[:-1]):
+        gm = _trade_min_gap(cand.get("ts", ""), cur_ts)
+        if gm >= cfg["small_wave_min"]:
+            s_base = cand
+            s_gap = gm
+            break
+    if s_base is None:
+        s_base = pts[-2]
+        s_gap = max(1, _trade_min_gap(s_base.get("ts", ""), cur_ts))
+
+    # 查找大段基准点（最近一条间隔 >= big_wave_min 的点；09:45前或跨度不足15分则冷启动用当日累计）
+    b_base = None
+    b_gap = 0
+    for cand in reversed(pts[:-1]):
+        gm = _trade_min_gap(cand.get("ts", ""), cur_ts)
+        if gm >= cfg["big_wave_min"]:
+            b_base = cand
+            b_gap = gm
+            break
+
+    d_amt_s = cur_amt - float(s_base.get("amt") or 0.0)
+    d_ap_s = cur_ap - float(s_base.get("ap") or 0.0)
+    d_mp_s = cur_mp - float(s_base.get("mp") or 0.0)
+
+    if b_base is not None:
+        d_amt_b = cur_amt - float(b_base.get("amt") or 0.0)
+        d_ap_b = cur_ap - float(b_base.get("ap") or 0.0)
+        big_lbl = f"近{b_gap}分大段"
+    else:
+        d_amt_b = cur_amt
+        d_ap_b = cur_ap
+        big_lbl = "开盘至今大段"
+
+    # 缩量失真保护：小段成交额 < 200万 或低于当日均速30%时豁免比率噪音误杀
+    m_cur = _parse_hm_minutes(cur_ts) or (9 * 60 + 45)
+    elapsed_trade_m = max(1, _trade_min_gap("09:30", cur_ts) or 15)
+    avg_per_min_amt = cur_amt / float(elapsed_trade_m) if cur_amt > 0 else 0.0
+    thin_vol = (d_amt_s < cfg["min_delta_amt_wan"]) or (avg_per_min_amt > 0 and d_amt_s < avg_per_min_amt * max(1, s_gap) * cfg["thin_vol_ratio"])
+
+    dr_small = round((d_ap_s / d_amt_s * 100.0), 2) if d_amt_s > 0 else 0.0
+    br_small = round((d_mp_s / d_amt_s * 100.0), 2) if d_amt_s > 0 else 0.0
+    div_small = round(dr_small - br_small, 2)
+    dr_big = round((d_ap_b / d_amt_b * 100.0), 2) if d_amt_b > 0 else 0.0
+
+    s_state = "YELLOW" if thin_vol else ("RED" if dr_small >= cfg["small_red_min"] else ("GREEN" if dr_small <= cfg["small_green_max"] else "YELLOW"))
+    b_state = "RED" if dr_big >= cfg["big_red_min"] else ("GREEN" if dr_big <= cfg["big_green_max"] else "YELLOW")
+
+    if b_state == "RED" and s_state == "RED":
+        quad, quad_cn = "BIG_RED_SMALL_RED", "🟢 双红共振(主力持续强吸)"
+    elif b_state == "RED" and s_state == "GREEN":
+        quad, quad_cn = "BIG_RED_SMALL_GREEN", "🟡 大红小绿(短线回吐·收紧防守)"
+    elif b_state == "YELLOW" and s_state == "RED":
+        quad, quad_cn = "BIG_WEAK_SMALL_RED", "🟢 大稳小红(短线转强吸筹)"
+    elif b_state == "GREEN" and s_state == "GREEN":
+        quad, quad_cn = "BIG_GREEN_SMALL_GREEN", "🔴 双绿出逃(主力共振派发)"
+    elif b_state == "GREEN":
+        quad, quad_cn = "BIG_GREEN_CAUTION", "🟠 大段流出(承接不足警惕)"
+    else:
+        quad, quad_cn = "NEUTRAL_WAIT", "⚪ 大小段多空均衡"
+
+    bright_up_dark_out = (
+        (not thin_vol)
+        and (br_small >= cfg["bright_up_min"])
+        and (dr_small <= cfg["dark_out_max"])
+        and (div_small <= cfg["div_trap_max"])
+    )
+    if bright_up_dark_out:
+        quad_cn = "🚨 明拉暗出照妖镜(诱多出货)"
+
+    thin_note = "（小段缩量豁免噪音）" if thin_vol else ""
+    badge = f"{quad_cn} · 大段{dr_big:+.1f}% / 小段{dr_small:+.1f}%"
+    text = (
+        f"{big_lbl}暗盘占比 {dr_big:+.1f}%，近{s_gap}分小段暗盘占比 {dr_small:+.1f}%（明盘 {br_small:+.1f}%）{thin_note}；"
+        f"判定：{quad_cn}。"
+    )
+    return {
+        "ready": True,
+        "quadrant": quad,
+        "quadrant_cn": quad_cn,
+        "dr_big": dr_big,
+        "dr_small": dr_small,
+        "br_small": br_small,
+        "div_small": div_small,
+        "big_mins": b_gap,
+        "small_mins": s_gap,
+        "bright_up_dark_out": bright_up_dark_out,
+        "thin_vol": thin_vol,
+        "badge": badge,
+        "text": text,
+    }
+
+
+def load_black_swan_map(
+    pool_rows: List[Dict[str, Any]],
+    news_paths: Optional[List[str]] = None,
+    max_age_hours: float = 24.0,
+) -> Dict[str, Dict[str, Any]]:
+    """
+    V21.4 黑天鹅硬预警匹配器（零外部网络开销，毫秒级读取本地 news_radar.json）：
+    仅匹配近 24 小时内命中 HARD_BLACK_SWAN_RE 且明确提及池内个股代码或名称的硬黑天鹅快讯。
+    返回 { "600519": {"hit": True, "level": "hard", "title": ..., "time_hm": ..., "source": ..., "kw": ...} }
+    """
+    paths = news_paths or ["docs/news_radar.json", "news_radar.json"]
+    items: List[Dict[str, Any]] = []
+    for p in paths:
+        if os.path.exists(p):
+            try:
+                with open(p, "r", encoding="utf-8") as f:
+                    d = json.load(f)
+                arr = d.get("items") if isinstance(d, dict) else (d if isinstance(d, list) else [])
+                if isinstance(arr, list) and arr:
+                    items = arr
+                    break
+            except Exception:
+                continue
+    if not items or not pool_rows:
+        return {}
+
+    now_ms = int(datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000)
+    max_age_ms = int(max_age_hours * 3600 * 1000)
+
+    stock_idx = []
+    for r in pool_rows:
+        if not isinstance(r, dict):
+            continue
+        c = str(r.get("code") or "").strip()
+        nm = str(r.get("name") or "").strip()
+        if c:
+            stock_idx.append((c, nm))
+
+    out: Dict[str, Dict[str, Any]] = {}
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        ts_ms = int(it.get("ts_ms") or 0)
+        if ts_ms > 0 and (now_ms - ts_ms) > max_age_ms:
+            continue
+        raw_title = str(it.get("title") or it.get("text") or it.get("content") or "")
+        title = re.sub(r"<[^>]+>", "", raw_title).strip()
+        if len(title) < 6:
+            continue
+        m_kw = HARD_BLACK_SWAN_RE.search(title)
+        is_explicit_bs = (str(it.get("kind") or "") == "black_swan") and bool(m_kw or it.get("code"))
+        if not (m_kw or is_explicit_bs):
+            continue
+        hit_kw = m_kw.group(0) if m_kw else "黑天鹅警报"
+        it_code = str(it.get("code") or "").strip()
+        time_hm = str(it.get("time_hm") or it.get("time") or "")[-8:]
+        src = str(it.get("source") or "实时电报")
+
+        for c, nm in stock_idx:
+            if c in out:
+                continue
+            if (it_code == c) or (c in title) or (len(nm) >= 2 and nm in title):
+                out[c] = {
+                    "hit": True,
+                    "level": "hard",
+                    "code": c,
+                    "kw": hit_kw,
+                    "title": title[:140],
+                    "time_hm": time_hm,
+                    "source": src,
+                    "reason": f"触发黑天鹅硬预警【{hit_kw}】：{title[:70]}",
+                }
+    return out
+
+
 def _eval_anchored_multiday(
     daily_map: Dict[str, Dict[str, Any]],
     trade_date: str,
@@ -235,7 +476,7 @@ def _eval_anchored_multiday(
     dates = dates[-max_d:]
 
     if len(dates) <= 1:
-        return {"state": "single", "badge": "⚪ 当日首验", "text": "仅当日记录，重点看全天占比与临盘动向", "days": len(dates)}
+        return {"state": "single", "badge": "⚪ 当日首验", "text": "仅当日记录，重点看全天占比与临盘差分", "days": len(dates)}
 
     aps = [float(daily_map[d].get("dark_net") or 0.0) for d in dates]
     mps = [float(daily_map[d].get("bright_net") or 0.0) for d in dates]
@@ -386,7 +627,7 @@ def evaluate_laowang_three_layers(
     is_swing: bool = False,
     vwap_hold: bool = True,
 ) -> Dict[str, Any]:
-    """全自动输出「老王三层无干扰透视」统一裁决对象（纯中文大白话）"""
+    """全自动输出「老王三层无干扰透视 ＋ 15分×3分波段差分」统一裁决对象（纯中文大白话）"""
     has_lw = (mp_wan is not None) or (ap_wan is not None)
     if not has_lw:
         return {
@@ -402,6 +643,7 @@ def evaluate_laowang_three_layers(
             "short_dir": "na",
             "short_badge": "⚪ 待验",
             "short_text": "",
+            "wave_diff": eval_intraday_wave_diff([]),
             "summary": "尚未查老王明暗盘（准备动手前先点「验老王」确认主力真假）",
         }
 
@@ -414,11 +656,18 @@ def evaluate_laowang_three_layers(
     tot_pct = round(tot / amt * 100.0, 2) if has_amt else None
     ap_pct = round(ap / amt * 100.0, 2) if has_amt else None
 
+    node = (hist_obj.get("stocks") or {}).get(str(code or "").strip()) or {}
+    pts = get_intraday_points(hist_obj, code, trade_date)
+    wave_diff = eval_intraday_wave_diff(pts)
+
     tier = "green"
     veto_reason = ""
     if mp > 0 and ap < 0:
         tier = "red"
         veto_reason = f"老王明盘拉升{fmt_wan_cn(mp)}、暗盘偷跑{fmt_wan_cn(ap)}，典型明拉暗砸诱多出货"
+    elif wave_diff.get("ready") and (wave_diff.get("bright_up_dark_out") or wave_diff.get("quadrant") == "BIG_GREEN_SMALL_GREEN"):
+        tier = "red"
+        veto_reason = f"盘中15分×3分波段差分触发【{wave_diff['quadrant_cn']}】（大段{wave_diff['dr_big']:+.1f}%/小段{wave_diff['dr_small']:+.1f}%）"
     elif stage == "t1_buy":
         if (tot_pct is not None and tot_pct <= cfg["t1_red_veto_pct"]) or (tot_pct is None and tot <= cfg["raw_outflow_veto_wan"]):
             tier = "red"
@@ -452,12 +701,12 @@ def evaluate_laowang_three_layers(
         day_badge = f"🟢 全天主力承接{pct_str}"
         day_text = f"🟢 明盘{fmt_wan_cn(mp)} / 暗盘{fmt_wan_cn(ap)}，合计{fmt_wan_cn(tot)}{pct_str}，资金健康"
 
-    node = (hist_obj.get("stocks") or {}).get(str(code or "").strip()) or {}
     multi = _eval_anchored_multiday(node.get("daily") or {}, trade_date, stage=stage, anchor_date=anchor_date, is_swing=is_swing)
-    pts = get_intraday_points(hist_obj, code, trade_date)
     short = _eval_intraday_momentum(pts)
 
-    summary = f"{day_text}。多日：{multi['badge']}；临盘：{short['badge']}。"
+    short_badge_show = wave_diff["badge"] if wave_diff.get("ready") else short["badge"]
+    short_text_show = wave_diff["text"] if wave_diff.get("ready") else short["text"]
+    summary = f"{day_text}。多日：{multi['badge']}；波段差分：{short_badge_show}。"
     return {
         "has_lw": True,
         "tier": tier,
@@ -471,9 +720,10 @@ def evaluate_laowang_three_layers(
         "multi_state": multi["state"],
         "multi_badge": multi["badge"],
         "multi_text": multi["text"],
-        "short_valid": short["valid"],
+        "short_valid": bool(wave_diff.get("ready") or short["valid"]),
         "short_dir": short["direction"],
-        "short_badge": short["badge"],
-        "short_text": short["text"],
+        "short_badge": short_badge_show,
+        "short_text": short_text_show,
+        "wave_diff": wave_diff,
         "summary": summary,
     }
