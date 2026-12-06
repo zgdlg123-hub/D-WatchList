@@ -550,16 +550,28 @@
       font-size: 11.6px; color: var(--txt-2);
     }
 
-    /* ===== 三星 Fold8 Ultra 展开态宽表 ===== */
+    /* ===== 三星 Fold8 Ultra 展开态 & 桌面全屏免横滑自适配表 ===== */
     .hub-table-wrap, .table-box {
       border: 1px solid var(--border); border-radius: 0 0 11px 11px;
-      overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 6px; background: var(--row-bg);
+      overflow-x: hidden; margin-bottom: 6px; background: var(--row-bg);
     }
     .table-box { border-radius: 11px; }
-    table { width: 100%; border-collapse: collapse; min-width: 660px; font-size: 12px; color: var(--txt-1); }
-    th, td { padding: 9px 7px; text-align: center; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
-    th { background: var(--th-bg); font-weight: 800; color: var(--txt-3); white-space: nowrap; font-size: 11.2px; }
-    td:first-child, th:first-child { text-align: left; min-width: 158px; max-width: 215px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 0; font-size: 11.8px; color: var(--txt-1); }
+    th, td { padding: 8px 5px; text-align: center; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; word-wrap: break-word; overflow-wrap: break-word; }
+    th { background: var(--th-bg); font-weight: 800; color: var(--txt-3); white-space: nowrap; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+    td:first-child, th:first-child { text-align: left; }
+    .col-stk { width: 25%; }
+    .col-px { width: 14%; }
+    .col-dec { width: 25%; }
+    .col-lw { width: 18%; }
+    .col-act { width: 18%; }
+    @media (max-width: 920px) {
+      th, td { padding: 7px 3.5px; font-size: 11.2px; }
+      .stk-cell { gap: 4px; }
+      .stk-name { font-size: 12.6px; }
+      .verdict-pill { font-size: 10.6px; padding: 3px 6px; }
+      .btn-mini { padding: 5px 2px; font-size: 10.3px; }
+    }
     tr.row-buy td { background: var(--row-buy-bg); }
     tr.row-hold td { background: var(--row-hold-bg); }
     tr.row-warn td { background: var(--row-warn-bg); }
@@ -807,18 +819,19 @@
     html[data-theme="ivory_gold"] .verdict-pill.warn { color: #b45309; }
     html[data-theme="ivory_gold"] .verdict-pill.hold { color: #1e40af; }
     .pos-calc-line { font-size: 10.8px; color: var(--down); font-weight: 800; margin-top: 2px; }
-    .lw-col { font-size: 11px; line-height: 1.45; text-align: left; display: inline-block; white-space: nowrap; color: var(--txt-2); }
-    .lw-ts-pill { display: inline-block; font-size: 9.8px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-top: 2px; background: rgba(20,184,166,0.20); color: #5eead4; border: 1px solid rgba(94,234,212,0.40); }
+    .lw-col { font-size: 10.8px; line-height: 1.4; text-align: left; display: block; width: 100%; white-space: normal; word-break: break-word; color: var(--txt-2); }
+    .lw-diff-mini { display: block; font-size: 9.8px; color: var(--txt-3); line-height: 1.32; margin-top: 2px; white-space: normal; }
+    .lw-ts-pill { display: inline-block; font-size: 9.6px; font-weight: 700; padding: 1px 4.5px; border-radius: 4px; margin-top: 2px; background: rgba(20,184,166,0.20); color: #5eead4; border: 1px solid rgba(94,234,212,0.40); }
     .lw-ts-pill.stale { background: rgba(245,158,11,0.20); color: #fde68a; border-color: rgba(253,230,138,0.45); }
     .lw-ts-pill.miss { background: rgba(249,115,22,0.20); color: #fdba74; border-color: rgba(253,186,116,0.45); }
     html[data-theme="ivory_gold"] .lw-ts-pill { color: #0f766e; }
     html[data-theme="ivory_gold"] .lw-ts-pill.stale { color: #b45309; }
     html[data-theme="ivory_gold"] .lw-ts-pill.miss { color: #c2410c; }
-    .act-td { width: 132px; min-width: 128px; }
-    .act-grid { display: grid; grid-template-columns: repeat(2, minmax(56px, 1fr)); gap: 5px; justify-content: center; }
+    .act-td { width: 18%; }
+    .act-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: 100%; }
     .btn-mini {
-      border: 1px solid transparent; border-radius: 7px; padding: 5.5px 6px; font-size: 11px; font-weight: 800;
-      cursor: pointer; white-space: nowrap; text-align: center; line-height: 1.1;
+      border: 1px solid transparent; border-radius: 7px; padding: 5.5px 3px; font-size: 10.8px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; text-align: center; line-height: 1.1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
     }
     .bm-chart { background: var(--gold-grad); color: var(--gold-text-on); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5); }
     .bm-calc { background: #4f46e5; color: #fff; }
@@ -2005,11 +2018,15 @@ function calcSys1RankScoreJs(r, mp, ap, amtW) {
 }
 
 
-// 1:1 对齐后端 watch_dashboard.py「六维全息诊股评分（满分100分，手机本地与云端同一公式）」
+// 1:1 对齐后端 watch_dashboard.py V21.5「六维全息诊股评分（融合RS/防滞涨/僵尸股拦截/防踩踏，云端与手机同一公式）」
 function calcSixDimDiagJs(bars, r, da, lw) {
   const d = da || {};
   const l = lw || (r && r.lw_3layer) || {};
-  const C = Array.isArray(bars) ? bars.map(b => b[2]) : [];
+  const hasBars = Array.isArray(bars) && bars.length >= 21;
+  const O = hasBars ? bars.map(b => Number(b[1] || 0)) : [];
+  const C = hasBars ? bars.map(b => Number(b[2] || 0)) : [];
+  const H = hasBars ? bars.map(b => Number(b[3] || 0)) : [];
+  const V = hasBars ? bars.map(b => Number(b[5] || 0)) : [];
   const n = C.length;
 
   // 1) 低位安全垫 (20分)
@@ -2050,36 +2067,79 @@ function calcSixDimDiagJs(bars, r, da, lw) {
   s2 = Math.max(0, Math.min(25, Math.round(s2)));
   const t2 = `压顶${ov.toFixed(1)}% · 盈亏比${rr.toFixed(1)}:1`;
 
-  // 3) 周日双周期趋势 (15分：零成本由日K合成周K MA5/MA10)
+  // 提取周线、RS超额、K线防诱多、20日流动性与防踩踏
   let wkBull = false, wkFlat = true;
-  if (n >= 35) {
-    const wkC = [];
-    for (let k = n - 1; k >= 0; k -= 5) wkC.push(C[k]);
-    wkC.reverse();
-    if (wkC.length >= 10) {
-      const w5 = wkC.slice(-5).reduce((a, b) => a + b, 0) / 5.0;
-      const w10 = wkC.slice(-10).reduce((a, b) => a + b, 0) / 10.0;
-      const wNow = wkC[wkC.length - 1];
-      wkBull = (wNow >= w5 && w5 >= w10 * 0.992);
-      wkFlat = (wNow >= w10 * 0.97);
-    }
-  }
-  const lights = Number((r && r.lights) || 0);
-  let s3 = (wkBull ? 7 : (wkFlat ? 4 : 1)) + Math.min(Math.max(lights, 0), 6);
-  if (lights >= 5 && wkBull) s3 += 2;
-  else if (lights >= 3 && wkFlat) s3 += 1;
-  s3 = Math.max(0, Math.min(15, Math.round(s3)));
-  const t3 = `周线${wkBull ? "多头" : (wkFlat ? "走平" : "空头")} · ${lights}灯亮`;
+  let rsExcess = (r && r.diag_6d && r.diag_6d.rs_excess != null) ? Number(r.diag_6d.rs_excess) : 0.0;
+  let hasRs = Boolean(r && r.diag_6d && r.diag_6d.rs_excess != null);
+  let volRatio520 = 1.0, volToday20 = 1.0, ret5d = 0.0, upperShadow = 0.0;
+  let avgAmt20Wan = (r && r.diag_6d && r.diag_6d.avg_amt20_wan != null) ? Number(r.diag_6d.avg_amt20_wan) : 0.0;
+  let minRet20 = (r && r.diag_6d && r.diag_6d.min_ret20 != null) ? Number(r.diag_6d.min_ret20) : 0.0;
 
-  // 4) 量价吸筹结构 (15分)
+  if (n >= 21) {
+    if (n >= 35) {
+      const wkC = [];
+      for (let k = n - 1; k >= 0; k -= 5) if (C[k] > 0) wkC.push(C[k]);
+      wkC.reverse();
+      if (wkC.length >= 10) {
+        const w5 = wkC.slice(-5).reduce((a, b) => a + b, 0) / 5.0;
+        const w10 = wkC.slice(-10).reduce((a, b) => a + b, 0) / 10.0;
+        const wNow = wkC[wkC.length - 1];
+        wkBull = (wNow >= w5 && w5 >= w10 * 0.992);
+        wkFlat = (wNow >= w10 * 0.97);
+      }
+    }
+    const shR20 = Number((STATE && STATE.sh_ret20) || 0);
+    const shR60 = Number((STATE && STATE.sh_ret60) || 0);
+    if (C[n - 21] > 0 && C[n - 1] > 0) {
+      const ret20S = (C[n - 1] / C[n - 21] - 1.0) * 100.0;
+      const ex20 = ret20S - shR20;
+      if (n >= 61 && C[n - 61] > 0) {
+        const ret60S = (C[n - 1] / C[n - 61] - 1.0) * 100.0;
+        rsExcess = Math.round((0.65 * ex20 + 0.35 * (ret60S - shR60)) * 10) / 10;
+      } else {
+        rsExcess = Math.round(ex20 * 10) / 10;
+      }
+      hasRs = true;
+    }
+    if (n >= 6 && C[n - 6] > 0) ret5d = (C[n - 1] / C[n - 6] - 1.0) * 100.0;
+    if (C[n - 1] > 0) upperShadow = Math.max(0, (H[n - 1] - Math.max(O[n - 1], C[n - 1])) / C[n - 1] * 100.0);
+    const v5 = V.slice(-5).reduce((a, b) => a + b, 0) / 5.0;
+    const v20 = V.slice(-20).reduce((a, b) => a + b, 0) / 20.0;
+    if (v20 > 0) { volRatio520 = v5 / v20; volToday20 = V[n - 1] / v20; }
+
+    let amtSumW = 0;
+    for (let k = n - 20; k < n; k++) amtSumW += (C[k] * V[k] / 100.0);
+    avgAmt20Wan = Math.round((amtSumW / 20.0) * 10) / 10;
+
+    let worstD = 0;
+    for (let k = n - 20; k < n; k++) {
+      if (C[k - 1] > 0) {
+        const dr = (C[k] / C[k - 1] - 1.0) * 100.0;
+        if (dr < worstD) worstD = dr;
+      }
+    }
+    minRet20 = Math.round(worstD * 10) / 10;
+  }
+
+  // 3) 周日趋势与相对大盘RS (15分：周线5 + 六灯6 + RS超额4)
+  const lights = Number((r && r.lights) || 0);
+  const rsSc = hasRs ? (rsExcess >= 5.0 ? 4 : (rsExcess >= 0.0 ? 3 : (rsExcess >= -5.0 ? 2 : (rsExcess >= -10.0 ? 1 : 0)))) : 2;
+  let s3 = (wkBull ? 5 : (wkFlat ? 3 : 1)) + Math.min(Math.max(lights, 0), 6) + rsSc;
+  s3 = Math.max(0, Math.min(15, Math.round(s3)));
+  const t3 = `周线${wkBull ? "多头" : (wkFlat ? "走平" : "空头")} · ${lights}灯${hasRs ? ` · RS${rsExcess >= 0 ? "+" : ""}${rsExcess.toFixed(1)}%` : ""}`;
+
+  // 4) 量价吸筹与K线防诱多 (15分：融入放量长上影滞涨扣分 + 缩量抗跌加分)
   const udv10 = Number(d.udv10 != null ? d.udv10 : 1.0);
   const vwapHold = (r && r.vwap_hold === false) ? false : true;
   let s4 = 0;
-  s4 += udv10 >= 1.35 ? 9 : (udv10 >= 1.15 ? 7 : (udv10 >= 0.92 ? 4 : 1));
+  s4 += udv10 >= 1.35 ? 8 : (udv10 >= 1.15 ? 6 : (udv10 >= 0.92 ? 4 : 1));
   s4 += vwapHold ? 4 : 1;
   if (lights >= 4 && udv10 >= 1.15) s4 += 2;
+  let kWarn = "";
+  if (ret5d >= 0 && Math.max(volRatio520, volToday20) >= 2.0 && upperShadow > 3.0) { s4 -= 4; kWarn = " · 放量长上影滞涨"; }
+  else if (ret5d >= -3.0 && ret5d < 0 && volRatio520 < 0.90) { s4 += 2; kWarn = " · 缩量抗跌"; }
   s4 = Math.max(0, Math.min(15, Math.round(s4)));
-  const t4 = `十日量比${udv10.toFixed(2)}倍 · ${vwapHold ? "稳均价" : "压均价"}`;
+  const t4 = `十日量比${udv10.toFixed(2)}倍 · ${vwapHold ? "稳均价" : "压均价"}${kWarn}`;
 
   // 5) 老王主力真伪 (15分 — 未验前绝不凭空给分、绝不出好坏结论！)
   const hasLw = Boolean(l.has_lw);
@@ -2097,43 +2157,62 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     }
   }
 
-  // 6) 基本面与主线 (10分)
+  // 6) 基本面·流动性·防踩踏 (10分 + 20日均额<3000万僵尸股硬锁<=45分 + 近20日单日<=-8%踩踏扣分)
   const isLoss = Boolean(r && r.is_loss);
   const hasRisk = Boolean(r && r.has_fatal_risk);
   const secBadge = String((r && r.sys1_card && r.sys1_card.sec_badge) || "");
   const isLone = secBadge.includes("孤狼");
   const isRes = secBadge.includes("共振");
-  const s6 = (isLoss || hasRisk) ? 0 : (isRes ? 10 : (isLone ? 4 : 7));
-  const t6 = (isLoss || hasRisk) ? "排雷/亏损硬伤" : (isRes ? "主线同业共振" : (isLone ? "弱势板块孤狼" : "基本面安全"));
+  const isZombie = (avgAmt20Wan > 0 && avgAmt20Wan < 3000.0);
+  const hasCrash20 = (minRet20 <= -8.0);
+  let s6 = 0;
+  const t6Parts = [];
+  if (isLoss || hasRisk) {
+    s6 = 0; t6Parts.push("排雷/亏损硬伤");
+  } else {
+    s6 = isRes ? 9 : (isLone ? 4 : 7);
+    t6Parts.push(isRes ? "主线同业共振" : (isLone ? "弱势板块孤狼" : "基本面安全"));
+    if (isZombie) { s6 = Math.min(s6, 1); t6Parts.push(`僵尸股(日均${Math.round(avgAmt20Wan)}万)`); }
+    else if (avgAmt20Wan >= 30000.0) { s6 += 2; t6Parts.push(`日均${(avgAmt20Wan / 10000.0).toFixed(1)}亿`); }
+    else if (avgAmt20Wan >= 10000.0) { s6 += 1; }
+    if (hasCrash20) { s6 -= 3; t6Parts.push(`20日踩踏(${minRet20.toFixed(1)}%)`); }
+  }
+  s6 = Math.max(0, Math.min(10, Math.round(s6)));
+  const t6 = t6Parts.join(" · ");
 
-  const preTotal = Math.max(5, Math.min(85, Math.round(s1 + s2 + s3 + s4 + s6)));
+  let preTotal = Math.max(5, Math.min(85, Math.round(s1 + s2 + s3 + s4 + s6)));
+  if (isZombie) preTotal = Math.min(preTotal, 45);
   let total = hasLw ? (s1 + s2 + s3 + s4 + s5 + s6) : preTotal;
+  if (isZombie) total = Math.min(total, 45);
   if (hasLw && lwTier === "red") total = Math.min(total, 39);
   if (hasLw && (hasRisk || isLoss)) total = Math.min(total, 35);
   total = Math.max(5, Math.min(hasLw ? 100 : 85, Math.round(total)));
 
   let grade = "⏳ 待验老王 · 暂不定好坏", tone = "wait";
   if (hasLw) {
-    grade = "较弱/否决·暂不介入"; tone = "bad";
-    if (total >= 78 && lwTier !== "red") { grade = "极佳·低位轻压重点盯"; tone = "good"; }
-    else if (total >= 62 && lwTier !== "red") { grade = "良好·可跟踪等拐点"; tone = "wait"; }
-    else if (total >= 46 && lwTier !== "red") { grade = "一般·观察勿盲追"; tone = "warn"; }
+    if (isZombie) { grade = "流动性不足·僵尸股暂避"; tone = "bad"; }
+    else {
+      grade = "较弱/否决·暂不介入"; tone = "bad";
+      if (total >= 78 && lwTier !== "red") { grade = "极佳·低位轻压重点盯"; tone = "good"; }
+      else if (total >= 62 && lwTier !== "red") { grade = "良好·可跟踪等拐点"; tone = "wait"; }
+      else if (total >= 46 && lwTier !== "red") { grade = "一般·观察勿盲追"; tone = "warn"; }
+    }
   }
 
   return {
     total, pre_total: preTotal, max_total: hasLw ? 100 : 85, has_lw: hasLw,
+    is_zombie: isZombie, avg_amt20_wan: avgAmt20Wan, has_crash20: hasCrash20, min_ret20: minRet20, rs_excess: rsExcess,
     grade, tone, summary: hasLw ? `诊${total}分 · ${grade}` : `验前底分${total}/85 · 待验老王`,
     dims: [
       { k: "pos", name: "低位安全垫", sc: s1, max: 20, tip: t1 },
       { k: "chip", name: "筹码与盈亏比", sc: s2, max: 25, tip: t2 },
-      { k: "trend", name: "周日双周期", sc: s3, max: 15, tip: t3 },
-      { k: "vol", name: "量价吸筹", sc: s4, max: 15, tip: t4 },
+      { k: "trend", name: "周日趋势与RS", sc: s3, max: 15, tip: t3 },
+      { k: "vol", name: "量价与防滞涨", sc: s4, max: 15, tip: t4 },
       { k: "lw", name: "老王主力", sc: hasLw ? s5 : null, max: 15, tip: t5 },
-      { k: "fund", name: "基本面主线", sc: s6, max: 10, tip: t6 },
+      { k: "fund", name: "基本面与流动性", sc: s6, max: 10, tip: t6 },
     ],
   };
 }
-
 // 统一规范化三套独立评价体系的实时分数快照（严守：三体系 100% 独立算分 + 未验老王暂不定好坏）
 function getNormalizedDiag6d(r) {
   if (!r) return null;
@@ -2155,10 +2234,13 @@ function getNormalizedDiag6d(r) {
       }
     });
     const preTot = Math.max(5, Math.min(85, Math.round(preSum)));
+    const preCapped = d6.is_zombie ? Math.min(preTot, 45) : preTot;
     return {
-      total: preTot, pre_total: preTot, max_total: 85, has_lw: false,
+      total: preCapped, pre_total: preCapped, max_total: 85, has_lw: false,
+      is_zombie: Boolean(d6.is_zombie), avg_amt20_wan: d6.avg_amt20_wan,
+      has_crash20: Boolean(d6.has_crash20), min_ret20: d6.min_ret20, rs_excess: d6.rs_excess,
       grade: "⏳ 待验老王 · 暂不定好坏", tone: "wait",
-      summary: `验前底分 ${preTot}/85 · 待验老王`,
+      summary: `验前底分 ${preCapped}/85 · 待验老王`,
       dims,
     };
   }
@@ -2173,6 +2255,8 @@ function getNormalizedDiag6d(r) {
   }
   return {
     total: tot, pre_total: Number(d6.pre_total || tot), max_total: 100, has_lw: true,
+    is_zombie: Boolean(d6.is_zombie), avg_amt20_wan: d6.avg_amt20_wan,
+    has_crash20: Boolean(d6.has_crash20), min_ret20: d6.min_ret20, rs_excess: d6.rs_excess,
     grade, tone, summary: `诊${tot}分 · ${grade}`,
     dims,
   };
@@ -3143,11 +3227,21 @@ function _extractRowMeta(r, forcedSys) {
   return { c, viewSys, card, headlineShow, lw3, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, lwTsTag };
 }
 
+function _fmtCompactLwSub(lw3) {
+  const wd = lw3 && lw3.wave_diff;
+  if (wd && wd.ready) {
+    const qShort = String(wd.quadrant_cn || "").replace(/\([^)]*\)/g, "").trim();
+    const bV = Number(wd.dr_big || 0), sV = Number(wd.dr_small || 0);
+    return `${qShort} · 大${bV >= 0 ? "+" : ""}${bV.toFixed(1)}% 小${sV >= 0 ? "+" : ""}${sV.toFixed(1)}%`;
+  }
+  return String((lw3 && (lw3.short_badge || lw3.day_badge)) || "").replace(/（[^）]*）/g, "");
+}
+
 function buildStockRowHtml(r, forcedSys) {
   const m = _extractRowMeta(r, forcedSys);
   const lwHtml = m.lw3.has_lw
-    ? `<div class="lw-col num">明 ${esc(fmtWan(m.lw3.mp_wan))}<br>暗 <b style="color:var(--txt-1);">${esc(fmtWan(m.lw3.ap_wan))}</b><br>${m.lwTsTag}<br><span style="font-size:10px;color:var(--txt-3);">${esc(m.lw3.short_badge || m.lw3.day_badge || "")}</span></div>`
-    : `<div class="lw-col">${m.lwTsTag}<br><span style="font-size:10px;color:var(--txt-3);">点顶栏⚡一键更新</span></div>`;
+    ? `<div class="lw-col num">明 ${esc(fmtWan(m.lw3.mp_wan))}<br>暗 <b style="color:var(--txt-1);">${esc(fmtWan(m.lw3.ap_wan))}</b><br>${m.lwTsTag}<span class="lw-diff-mini">${esc(_fmtCompactLwSub(m.lw3))}</span></div>`
+    : `<div class="lw-col">${m.lwTsTag}<span class="lw-diff-mini">点顶栏⚡一键更新</span></div>`;
   return `
     <tr class="${m.rowCls}">
       <td>
@@ -3161,11 +3255,11 @@ function buildStockRowHtml(r, forcedSys) {
         </div>
       </td>
       <td class="num" style="cursor:pointer;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-        <div style="font-size:10.8px;color:var(--txt-3);font-weight:700;margin-bottom:2px;">${esc(m.sigDesc)}</div>
-        <span style="font-size:14.2px;font-weight:900;color:var(--txt-1);" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</span>
-        <span class="${m.chg >= 0 ? 'up' : 'down'}" style="margin-left:3px;font-size:11.6px;" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</span>
+        <div style="font-size:10.3px;color:var(--txt-3);font-weight:700;margin-bottom:2px;line-height:1.25;">${esc(m.sigDesc)}</div>
+        <div style="font-size:13.8px;font-weight:900;color:var(--txt-1);line-height:1.15;" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
+        <div class="${m.chg >= 0 ? 'up' : 'down'}" style="font-size:11.2px;margin-top:1px;" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
       </td>
-      <td style="cursor:pointer;white-space:normal;min-width:190px;text-align:left;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+      <td style="cursor:pointer;white-space:normal;text-align:left;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
         <div class="verdict-pill ${esc(m.tone)}">${esc(m.headlineShow)}</div>
         ${m.posLine}
         ${m.daMini}
@@ -3173,10 +3267,10 @@ function buildStockRowHtml(r, forcedSys) {
       <td>${lwHtml}</td>
       <td class="act-td">
         <div class="act-grid">
-          <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${r.need_calc ? '☁️ 算图' : '📊 体检'}</button>
-          <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼 卖出' : '+ 买入'}</button>
-          <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">⚡ 验资</button>
-          <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')">🗑️ 删</button>
+          <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${r.need_calc ? '☁️算图' : '📊体检'}</button>
+          <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼卖出' : '+买入'}</button>
+          <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">⚡验资</button>
+          <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')">🗑️删</button>
         </div>
       </td>
     </tr>
@@ -3232,6 +3326,9 @@ function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = fals
   return `
     <div class="${isStandalone ? 'table-box' : 'hub-table-wrap'}">
       <table>
+        <colgroup>
+          <col class="col-stk"><col class="col-px"><col class="col-dec"><col class="col-lw"><col class="col-act">
+        </colgroup>
         <thead>
           <tr>
             <th>
@@ -5179,6 +5276,8 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
     const extraFacts = [];
     if (isPrime5Stock(r) && !fatalBad) extraFacts.push("形态亮点：命中【👑极品5条】（低灯启/底→启·涨3.6~5%·获利≤65%·换手≤5%），验老王过关后可列为次日头号优先标");
+    if (d6 && d6.is_zombie) extraFacts.push(`流动性提示：近20日均成交额仅${Math.round(Number(d6.avg_amt20_wan || 0))}万（低于3000万僵尸股底线）`);
+    if (d6 && d6.has_crash20) extraFacts.push(`波动提示：近20日出现单日暴跌踩踏（${Number(d6.min_ret20 || -8).toFixed(1)}%）`);
     if (fatalBad) extraFacts.push(r.is_loss ? "基本面提示：该公司存在业绩亏损" : "风控提示：触发排雷项");
     if (isZt) extraFacts.push("盘面提示：今日已封涨停，验完老王也别追高");
     if (isMacroLock) extraFacts.push("大盘提示：今日大盘总闸暂锁");
@@ -5221,6 +5320,8 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   const redAlerts = [];
   if (bsObj) redAlerts.push(bsObj.reason || `触发黑天鹅硬预警【${bsObj.kw || "重大利空"}】`);
   if (r.is_loss || r.has_fatal_risk) redAlerts.push(r.is_loss ? "公司业绩亏损，踩中主板排雷红线" : "触发风控排雷硬伤");
+  if (d6 && d6.is_zombie) redAlerts.push(`流动性不足（20日均成交额仅${Math.round(Number(d6.avg_amt20_wan || 0))}万，低于3000万僵尸股红线）`);
+  if (d6 && d6.has_crash20) redAlerts.push(`近20日出现单日大跌踩踏（${Number(d6.min_ret20 || -8).toFixed(1)}%），警惕资金暗伤`);
   if (lwRed) redAlerts.push(lw3.veto_reason || "老王明暗盘显示主力出逃或明拉暗砸");
   if (isZt) redAlerts.push("今天已经封涨停，买不进也别排板追高");
   if (isMacroLock) {
