@@ -1269,14 +1269,14 @@
       <p>买入即锁定所属策略的专属退出规则（绝不互相误杀）；点下方「确认卖出并移出」会记入实盘交割账本，并<b>同步从关注池彻底删除，刷新永不再出现</b>。</p>
       <label class="fld-lbl">1. 买入所属规则轨道（决定闹钟怎么守护它）</label>
       <select id="holdTrackSelect">
-        <option value="sys1_quad">🏆 四核波段（-4.5%硬损 / 次日跌超-2%压均价速砍 / +3%卖半 / 5天）</option>
-        <option value="sys2_f05">🐉 游龙·锁筹真龙首板（-5.2%硬线 / +4.5%锁+3%利润垫 / 2天快周转）</option>
-        <option value="sys2_f01">🌋 火山·底部蓄势起爆（-6.5%硬线 / 盈超+5%破10日均线离场 / 20天）</option>
+        <option value="sys1_quad">🏆 精简三核·D2动态（破-4.5%/次日-2%速砍/破5日线/红牌秒走 · +3.5%卖半余半顺5日线一直拿）</option>
+        <option value="sys2_f05">🎯 狙击枪·高换手分歧首板（-5.2%硬线 / +3.5%卖半或阶梯锁利 / 走好顺5日线拿）</option>
+        <option value="sys2_f01">🌋 旧持仓兼容·底部起爆（-6.5%硬线 / 破10日均线离场）</option>
       </select>
       <label class="fld-lbl">2. 买入成本价（元）*</label>
       <input id="holdCostInput" type="number" step="0.001" placeholder="例如：10.25" oninput="updateSellPreview()">
       <label class="fld-lbl">3. 已先卖半价（选填，留空表示满仓未卖半）</label>
-      <input id="holdHalfInput" type="number" step="0.001" placeholder="若冲+3%已先卖一半，填入成交价">
+      <input id="holdHalfInput" type="number" step="0.001" placeholder="若冲+3.5%已先卖一半，填入成交价">
       <label class="fld-lbl">4. 买入后最高价（选填，留空自动按成本和现价较大值）</label>
       <input id="holdPeakInput" type="number" step="0.001" placeholder="留空自动计算">
       <div class="modal-acts" style="margin-top:4px;">
@@ -1693,7 +1693,7 @@ function openAlarmHealthModal() {
           <div><b>5. 当前监控范围：</b>持仓 <b>${st.hold_cnt || 0}</b> 只 ＋ 待买/蓄势 <b>${st.buy_cnt || 0}</b> 只 ＋ 7×24黑天鹅新闻雷达</div>
         </div>
         <div style="font-size:11.6px;color:#475569;">
-          已全面覆盖：<b>硬止损(-4.5%/-5.2%/-6.5%)、次日-2%压均价速砍、+3%卖半、回踩保本、破10日均线、满2/5/20天到期、四核浅绿低吸、锁筹首板水下低吸/砸穿作废、底部起爆尾盘确认、蓄势点火及黑天鹅新闻</b>。
+          已全面覆盖：<b>硬止损(-4.5%/-5.2%)、次日-2%压均价速砍、亮红牌/破5日线走坏秒清、+3.5%卖半余半顺5日线一直拿、三核-1%~+1%动态买带、高换手分歧首板狙击及黑天鹅新闻</b>。
         </div>
       `;
     } catch (e) {
@@ -1939,7 +1939,7 @@ function fmtShortTs(ts) {
 // 1:1 对齐 core_v98 V19.4「三档硬隔离」计分：四核主战<=100 / 观察蓄势<=65 / 无信号自选<=59
 function calcSys1RankScoreJs(r, mp, ap, amtW) {
   const pt = String(r.pool_type || "DIAG");
-  const isCore = ["LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L"].includes(pt);
+  const isCore = ["LOW_QI", "TU_6L", "DI_TO_QI"].includes(pt);
   const isObs = ["KW_RES", "BOX_BREAK", "GAP_BREAK", "DRAGON", "COIL_PREP"].includes(pt);
   const rawBase = Number(r.focus_score || r.health_score || 0);
   const base = isCore ? Math.min(Math.max(rawBase, 0), 65) : (isObs ? Math.min(Math.max(rawBase, 0), 54) : Math.min(Math.max(rawBase, 0), 45));
@@ -1951,7 +1951,7 @@ function calcSys1RankScoreJs(r, mp, ap, amtW) {
   const totPct = hasAmt ? (tot / amt * 100.0) : 0.0;
   let lwSc = 0.0;
 
-  if (isCore || pt === "BOX_BREAK" || pt === "GAP_BREAK") {
+  if (isCore) {
     if (mp > 0 && ap < 0) lwSc = -25.0;
     else if (mp > 0 && ap > 0) lwSc = 18.0 + (hasAmt ? Math.min(totPct * 3.0, 17.0) : Math.min(tot / 180.0, 17.0));
     else if (ap > 0 && mp <= 0) lwSc = (tot >= 0 || ap >= Math.abs(mp) * 0.55) ? (14.0 + (hasAmt ? Math.min(apPct * 2.8, 16.0) : Math.min(ap / 200.0, 16.0))) : 2.0;
@@ -2160,7 +2160,7 @@ function getSystemScoresSnapshot(r) {
   const s1Card = (r && r.sys1_card) || {};
   const s2Card = (r && r.sys2_card) || {};
   const pt = String((r && r.pool_type) || "DIAG");
-  const isCore1 = ["LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L"].includes(pt);
+  const isCore1 = ["LOW_QI", "TU_6L", "DI_TO_QI"].includes(pt);
   const isObs1 = ["KW_RES", "BOX_BREAK", "GAP_BREAK", "DRAGON", "COIL_PREP"].includes(pt);
 
   // 1) 🏆 四核波段独立得分
@@ -2300,7 +2300,7 @@ function recalcRowAfterLaowangJs(r) {
     r.sys1_card.plain_diag = r.sys1_card.plain_diag || {};
     r.sys1_card.plain_diag.money_line = r.lw_3layer.summary;
     if (tier === "red") {
-      const isCorePt = ["LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L"].includes(String(r.pool_type || ""));
+      const isCorePt = ["LOW_QI", "TU_6L", "DI_TO_QI"].includes(String(r.pool_type || ""));
       const cappedRed = Math.min(newRankSc, isCorePt ? 40 : 35);
       r.rank_score = cappedRed; r.sys1_card.rank_score = cappedRed;
       r.sys1_card.status = "REJECT"; r.sys1_card.tone = "stop";
@@ -2325,8 +2325,11 @@ function recalcRowAfterLaowangJs(r) {
         r.sys1_card.status = isT1 ? "T1_WAIT_DIP" : "T0_READY";
         r.sys1_card.tone = "wait"; r.sys1_card.allow_buy = isT1; r.sys1_card.show_position = true; r.sys1_card.suggested_pos_pct = effP;
         const ru = r.sys1_card.ruler || {};
-        r.sys1_card.headline = isT1 ? `🎯 今日可买 · 等09:45后回踩 ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : `📋 今日新选过关 · 明早低吸 ${ru.buy_lo}~${ru.buy_hi}`;
-        r.sys1_card.plain_diag.action_line = `老王验资已通过！按 ${effP}% 仓位耐心等回踩 ${ru.buy_lo}~${ru.buy_hi} 浅绿区企稳低吸，严守止损线 ${ru.stop_line}。`;
+        const curPNow = Number(r.price || 0);
+        const inBand = isT1 && curPNow > 0 && Number(ru.buy_lo || 0) > 0 && Number(ru.buy_hi || 0) > 0 && curPNow >= Number(ru.buy_lo) && curPNow <= Number(ru.buy_hi) * 1.001;
+        if (inBand) { r.sys1_card.status = "BUY_TRIGGER"; r.sys1_card.tone = "buy"; }
+        r.sys1_card.headline = inBand ? `🟢 已入动态买带 ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : (isT1 ? `🎯 今日全天动态买带 ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : `📋 今日新选过关 · 明日动态买带 ${ru.buy_lo}~${ru.buy_hi}`);
+        r.sys1_card.plain_diag.action_line = `老王验资已通过！全天落在 -1.0%~+1.0% 动态买带(${ru.buy_lo}~${ru.buy_hi})均可按 ${effP}% 仓介入（踩浅绿重仓，微红防踏空，超+1%或低于-1%绝不碰）；走坏破 ${ru.stop_line} 一秒不留，走好冲+3.5%卖半顺5日线一直拿。`;
       }
     }
   }
@@ -2368,20 +2371,21 @@ function buildInstantWatchRow(code, name, qtInfo) {
   const hsl = (qtInfo && qtInfo.hsl != null) ? Number(qtInfo.hsl) : null;
   const amtW = Number((qtInfo && qtInfo.amt_wan) || 0);
   const stopP = px > 0 ? Math.round(px * 0.955 * 100) / 100 : 0;
-  const dipLo = px > 0 ? Math.round(px * 0.992 * 100) / 100 : 0;
-  const dipHi = px > 0 ? Math.round(px * 0.995 * 100) / 100 : 0;
-  const sellLo = px > 0 ? Math.round(px * 1.030 * 100) / 100 : 0;
+  const dipLo = px > 0 ? Math.round(px * 0.990 * 100) / 100 : 0;
+  const dipOpt = px > 0 ? Math.round(px * 0.995 * 100) / 100 : 0;
+  const chaseHi = px > 0 ? Math.round(px * 1.010 * 100) / 100 : 0;
+  const sellLo = px > 0 ? Math.round(px * 1.035 * 100) / 100 : 0;
   const sellHi = px > 0 ? Math.round(px * 1.070 * 100) / 100 : 0;
   const ruler = {
     mode: "t0_plan",
-    title: `📋 自选即时参考尺（现价 ${px > 0 ? px.toFixed(2) : "--"}）`,
+    title: `📋 自选即时动态参考尺（现价 ${px > 0 ? px.toFixed(2) : "--"}）`,
     stage: "⚡ 已秒加自选 · 分时/10日实时就绪",
-    cur_px: px, stop_line: stopP, buy_lo: dipLo, buy_hi: dipHi, sell_lo: sellLo, sell_hi: sellHi,
+    cur_px: px, stop_line: stopP, buy_lo: dipLo, buy_hi: chaseHi, sell_lo: sellLo, sell_hi: sellHi,
     items: [
       { key: "stop", label: "🔴 参考硬损(-4.5%)", price: stopP, copy: stopP > 0 ? stopP.toFixed(2) : "", tone: "bad" },
-      { key: "dip_lo", label: "🟢 温和绿吸(-0.8%)", price: dipLo, copy: dipLo > 0 ? dipLo.toFixed(2) : "", tone: "good" },
-      { key: "dip_hi", label: "🟢 标准浅绿(-0.5%)", price: dipHi, copy: dipHi > 0 ? dipHi.toFixed(2) : "", tone: "good" },
-      { key: "split", label: "🎯 参考卖半(+3%)", price: sellLo, copy: sellLo > 0 ? sellLo.toFixed(2) : "", tone: "hi" },
+      { key: "dip_lo", label: "🟢 浅绿最香(-0.5%)", price: dipOpt, copy: dipOpt > 0 ? dipOpt.toFixed(2) : "", tone: "good" },
+      { key: "dip_hi", label: "🟢 防踏空上限(+1%)", price: chaseHi, copy: chaseHi > 0 ? chaseHi.toFixed(2) : "", tone: "good" },
+      { key: "split", label: "🎯 先卖半(+3.5%)", price: sellLo, copy: sellLo > 0 ? sellLo.toFixed(2) : "", tone: "hi" },
     ],
   };
   return {
@@ -2786,16 +2790,20 @@ function renderAlertRadarStrip() {
       const isS2 = r.hold_strategy_id === "sys2_v193";
       const cid = (r.exit_profile && r.exit_profile.cond_id) || "";
       const hardLine = (isS2 && cid === "COND_F05_LOCK") ? -5.2 : ((isS2 && cid === "COND_F01_VCP") ? -6.5 : -4.5);
-      if (pnl <= hardLine) alerts.push({ cls: "stop", code: c, sys: isS2 ? "sys2" : "sys1", txt: `🔴 ${r.name} 触硬损(${pnl.toFixed(1)}%)` });
-      else if (!isS2 && half <= 0 && pnl >= 3.0) alerts.push({ cls: "buy", code: c, sys: "sys1", txt: `🎯 ${r.name} 达+3%卖半(${pnl.toFixed(1)}%)` });
-      else if (half > 0 && pnl <= 0.3) alerts.push({ cls: "stop", code: c, sys: "sys1", txt: `🛡️ ${r.name} 回踩保本线` });
-      else if (isS2 && cid === "COND_F05_LOCK" && pnl >= 4.5) alerts.push({ cls: "buy", code: c, sys: "sys2", txt: `🎯 ${r.name} 冲+4.5%锁垫` });
+      const hasBadRed = Array.isArray(r.bad_red_tags) && r.bad_red_tags.length > 0 && !r.is_zt;
+      if (pnl <= hardLine) alerts.push({ cls: "stop", code: c, sys: isS2 ? "sys2" : "sys1", txt: `🔴 ${r.name} 触硬损(${pnl.toFixed(1)}%)秒砍` });
+      else if (hasBadRed) alerts.push({ cls: "stop", code: c, sys: isS2 ? "sys2" : "sys1", txt: `🔴 ${r.name} 亮[${r.bad_red_tags.join("/")}]走坏速清` });
+      else if (!isS2 && half <= 0 && pnl >= 3.5) alerts.push({ cls: "buy", code: c, sys: "sys1", txt: `🎯 ${r.name} 达+3.5%卖半(${pnl.toFixed(1)}%)` });
+      else if (half > 0 && pnl <= 0.3) alerts.push({ cls: "stop", code: c, sys: "sys1", txt: `🛡️ ${r.name} 余半回踩保本线` });
+      else if (isS2 && cid === "COND_F05_LOCK" && pnl >= 3.5) alerts.push({ cls: "buy", code: c, sys: "sys2", txt: `🎯 ${r.name} 分歧首板达+3.5%锁利` });
       else if (r.lw_3layer && r.lw_3layer.tier === "red") alerts.push({ cls: "stop", code: c, sys: isS2 ? "sys2" : "sys1", txt: `⚠️ ${r.name} 老王暗盘出逃` });
     } else if (!isHolding(r)) {
-      if (r.sys1_active && r.sys1_card && r.sys1_card.status === "BUY_TRIGGER") {
-        alerts.push({ cls: "buy", code: c, sys: "sys1", txt: `🟢 ${r.name} 四核买点触发` });
+      const ru1 = r.sys1_card && r.sys1_card.ruler;
+      const liveInBand = Boolean(r.sys1_active && r.sys1_card && r.sys1_card.allow_buy && ru1 && px > 0 && px >= Number(ru1.buy_lo || 0) && px <= Number(ru1.buy_hi || 0) * 1.001);
+      if (r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || liveInBand)) {
+        alerts.push({ cls: "buy", code: c, sys: "sys1", txt: `🟢 ${r.name} 入动态买带(${px.toFixed(2)})` });
       } else if (r.sys2_active && r.sys2_card && r.sys2_card.status === "BUY_TRIGGER") {
-        alerts.push({ cls: "buy", code: c, sys: "sys2", txt: `🐉 ${r.name} 首板/起爆买点触发` });
+        alerts.push({ cls: "buy", code: c, sys: "sys2", txt: `🎯 ${r.name} 分歧首板狙击触发` });
       }
     }
   });
@@ -2852,9 +2860,9 @@ function renderRoomSubHeader() {
 
   if (ACTIVE_ROOM === "sys1") {
     const guideArr = (STATE.plugins && STATE.plugins.sys1 && STATE.plugins.sys1.quick_guide) || [
-      "【优先级】👑皇冠·低位启动(首选) ＞ 🔥火焰·底部接力 ≈ 🚀火箭·放量强突 ＞ 💧水滴·缩量回踩。",
-      "【买法】仅暖盘+周一~周四+老王真流入；次日09:45后踩-0.5%~-0.8%浅绿区拐头低吸。",
-      "【卖法】死守-4.5%硬止损；若买入次日14:50跌超-2%压均价下直接速砍；涨+3%卖半、余半保本冲+7%或第5天清。",
+      "【三大王牌】👑皇冠·低位启动(首选) ＞ 🔥火焰·底部接力 ≈ 🚀火箭·放量强突（已砍掉弱势水滴吸与箱体倍阳）。",
+      "【动态买带】G3季线+暖盘+买日≠周五(周五选股周一买放行)+老王真流入；全天落在 -1.0%~+1.0% 即有效，超+1%或低于-1%绝不碰。",
+      "【D2动态卖法】走坏(破-4.5%/次日跌超-2%压均价/破5日线/亮红牌)一秒不留；走好+3.5%先卖半，余半保本顺5日线一直拿。",
     ];
     const s1Rows = rows.filter(r => r.sys1_active);
     const cT1 = s1Rows.filter(r => r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP")).length;
@@ -2881,9 +2889,9 @@ function renderRoomSubHeader() {
   }
 
   const guide2 = (STATE.plugins && STATE.plugins.sys2 && STATE.plugins.sys2.quick_guide) || [
-    "【定位与仓位】🐉游龙·锁筹真龙首板为主仓(2槽×25%，≥50亿优先)；🌋火山·底部蓄势起爆为轻仓波段(2槽×12.5%)。",
-    "【买法】🐉锁筹首板次日09:30~10:00水下-1.5%~-3.2%企稳低吸(砸穿-3.5%作废)；🌋底部起爆当日尾盘14:35~14:55稳均价买。",
-    "【卖法】🐉首板硬线-5.2%、达+4.5%锁+3%利润垫、2天快周转；🌋底部起爆硬线-6.5%、盈超+5%破10日均线走(最长20天)。",
+    "【精锐狙击枪】6年零水分双盲定版：已砍掉缩量≤6%首板与旧底部起爆，只留高换手分歧首板（👑换手>10%王牌 / 🎯换手>6%+压顶≤5%真空板）。",
+    "【动态买法】次日微低开 -1.5%~0.5% 企稳低吸最优，砸穿 -3.5% 作废，高开过大不追。",
+    "【动态卖法】硬红线 -5.2% 秒砍；走好 +3.5% 卖半或阶梯锁利顺 5 日线一直拿（封涨停无条件豁免）。",
   ];
   const s2Rows = rows.filter(r => r.sys2_active);
   const cF05 = s2Rows.filter(r => r.sys2_card && r.sys2_card.cond_id === "COND_F05_LOCK").length;
@@ -2945,7 +2953,7 @@ function _extractRowMeta(r, forcedSys) {
   const isH = isHolding(r);
   const hc = Number(r.hold_cost || 0);
   const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
-  const isCore1 = ["LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L"].includes(String(r.pool_type || ""));
+  const isCore1 = ["LOW_QI", "TU_6L", "DI_TO_QI"].includes(String(r.pool_type || ""));
   const snap = getSystemScoresSnapshot(r);
   const d6Obj = snap.diag.d6;
 
@@ -3366,53 +3374,72 @@ function _saveKlineStore(st) {
   } catch (_) {}
 }
 
+const _QQ_KL_HOSTS = [
+  "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+  "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/fqkline/get",
+  "https://ifzq.gtimg.cn/appstock/app/fqkline/get",
+];
+const _EM_KL_HOSTS = [
+  "https://push2his.eastmoney.com",
+  "https://82.push2his.eastmoney.com",
+  "https://91.push2his.eastmoney.com",
+];
+const _QT_LIVE_HOSTS = ["https://qt.gtimg.cn", "https://sqt.gtimg.cn"];
+let _QQ_KL_IDX = 0, _QT_LIVE_IDX = 0;
+
 async function _fetchRawDailyKlineFree(code, limit = 240) {
   const c = String(code).trim();
   const sym = getPrefix(c) + c;
-  // 1) 优先腾讯前复权日K JSONP（海外与国内手机均极快，约0.3秒）
-  const qqBars = await new Promise(resolve => {
-    const vName = `_dwlDk_${sym}_${Math.floor(Math.random() * 100000)}`;
-    const sc = document.createElement("script");
-    let done = false;
-    const fin = v => { if (done) return; done = true; clearTimeout(tm); try { delete window[vName]; } catch (_) {} try { sc.remove(); } catch (_) {} resolve(v); };
-    const tm = setTimeout(() => fin(null), 4500);
-    sc.onload = () => {
-      try {
-        const node = window[vName] && window[vName].data && window[vName].data[sym];
-        const rows = (node && (node.qfqday || node.day)) || [];
-        if (rows.length >= 25) {
-          const out = rows.map(row => {
-            if (!Array.isArray(row) || row.length < 6) return null;
-            const d = String(row[0] || "").slice(0, 10);
-            const o = parseFloat(row[1]), cl = parseFloat(row[2]), h = parseFloat(row[3]), l = parseFloat(row[4]), v = parseFloat(row[5]);
-            return (d && cl > 0) ? [d, o, cl, h, l, v, 0] : null;
-          }).filter(Boolean);
-          return fin(out);
-        }
-      } catch (_) {}
-      fin(null);
-    };
-    sc.onerror = () => fin(null);
-    sc.src = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?_var=${vName}&param=${sym},day,,,${limit},qfq&_=${Date.now()}`;
-    document.head.appendChild(sc);
-  });
-  if (qqBars && qqBars.length >= 25) return qqBars;
+  // 1) V21.3 腾讯 3 路边缘 CDN 极速轮询故障转移（单链超时2.8秒立刻自动切备用节点）
+  const stQ = (_QQ_KL_IDX++) % _QQ_KL_HOSTS.length;
+  const qPool = _QQ_KL_HOSTS.slice(stQ).concat(_QQ_KL_HOSTS.slice(0, stQ));
+  for (const base of qPool) {
+    const qqBars = await new Promise(resolve => {
+      const vName = `_dwlDk_${sym}_${Math.floor(Math.random() * 100000)}`;
+      const sc = document.createElement("script");
+      let done = false;
+      const fin = v => { if (done) return; done = true; clearTimeout(tm); try { delete window[vName]; } catch (_) {} try { sc.remove(); } catch (_) {} resolve(v); };
+      const tm = setTimeout(() => fin(null), 2800);
+      sc.onload = () => {
+        try {
+          const node = window[vName] && window[vName].data && window[vName].data[sym];
+          const rows = (node && (node.qfqday || node.day)) || [];
+          if (rows.length >= 25) {
+            const out = rows.map(row => {
+              if (!Array.isArray(row) || row.length < 6) return null;
+              const d = String(row[0] || "").slice(0, 10);
+              const o = parseFloat(row[1]), cl = parseFloat(row[2]), h = parseFloat(row[3]), l = parseFloat(row[4]), v = parseFloat(row[5]);
+              return (d && cl > 0) ? [d, o, cl, h, l, v, 0] : null;
+            }).filter(Boolean);
+            return fin(out);
+          }
+        } catch (_) {}
+        fin(null);
+      };
+      sc.onerror = () => fin(null);
+      sc.src = `${base}?_var=${vName}&param=${sym},day,,,${limit},qfq&_=${Date.now()}`;
+      document.head.appendChild(sc);
+    });
+    if (qqBars && qqBars.length >= 25) return qqBars;
+  }
 
-  // 2) 备用：东财前复权日K JSONP（附带真实历史换手率）
+  // 2) 备用：东财 3 路节点前复权日K JSONP 故障转移（附带真实历史换手率）
   const secid = `${getPrefix(c) === "sh" ? "1" : "0"}.${c}`;
-  const em = await jsonpReq(
-    `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&klt=101&fqt=1&lmt=${limit}&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f61`,
-    "cb", 4500
-  );
-  if (em && em.data && Array.isArray(em.data.klines) && em.data.klines.length >= 25) {
-    const out = em.data.klines.map(ln => {
-      const p = String(ln || "").split(",");
-      if (p.length < 7) return null;
-      const d = p[0].slice(0, 10);
-      const o = parseFloat(p[1]), cl = parseFloat(p[2]), h = parseFloat(p[3]), l = parseFloat(p[4]), v = parseFloat(p[5]), tr = parseFloat(p[6]) || 0;
-      return (d && cl > 0) ? [d, o, cl, h, l, v, tr] : null;
-    }).filter(Boolean);
-    if (out.length >= 25) return out;
+  for (const host of _EM_KL_HOSTS) {
+    const em = await jsonpReq(
+      `${host}/api/qt/stock/kline/get?secid=${secid}&klt=101&fqt=1&lmt=${limit}&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f61`,
+      "cb", 3000
+    );
+    if (em && em.data && Array.isArray(em.data.klines) && em.data.klines.length >= 25) {
+      const out = em.data.klines.map(ln => {
+        const p = String(ln || "").split(",");
+        if (p.length < 7) return null;
+        const d = p[0].slice(0, 10);
+        const o = parseFloat(p[1]), cl = parseFloat(p[2]), h = parseFloat(p[3]), l = parseFloat(p[4]), v = parseFloat(p[5]), tr = parseFloat(p[6]) || 0;
+        return (d && cl > 0) ? [d, o, cl, h, l, v, tr] : null;
+      }).filter(Boolean);
+      if (out.length >= 25) return out;
+    }
   }
   return null;
 }
@@ -5157,9 +5184,9 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     const hardLim = (r.hold_strategy_id === "sys2_v193" && r.exit_profile && r.exit_profile.cond_id === "COND_F01_VCP") ? -6.5 : (r.hold_strategy_id === "sys2_v193" ? -5.2 : -4.5);
     if (pnl <= hardLim) { hasPosTxt = `🔴 已跌破硬止损线（浮亏 ${pnl.toFixed(1)}%），严守纪律立刻认错走`; hasPosCls = "stop"; }
     else if (halfPx > 0 && pnl <= 0.3) { hasPosTxt = "🟠 已回踩保本成本线，清掉余半绝不把盈利变亏损"; hasPosCls = "warn"; }
-    else if (halfPx <= 0 && pnl >= 3.0) { hasPosTxt = `🎯 已赚 +${pnl.toFixed(1)}%，冲高可先卖一半落袋，余半守成本防卖飞`; hasPosCls = "good"; }
-    else if (pnl < -1.8) { hasPosTxt = `🟡 当前浮亏 ${pnl.toFixed(1)}%，紧盯分时均价与下方认错止损线`; hasPosCls = "warn"; }
-    else { hasPosTxt = `🟢 持仓走势正常（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%），守好止损线先拿着`; hasPosCls = "good"; }
+    else if (halfPx <= 0 && pnl >= 3.5) { hasPosTxt = `🎯 已赚 +${pnl.toFixed(1)}%，先卖一半落袋，余半抬保本顺5日线一直拿`; hasPosCls = "good"; }
+    else if (pnl < -1.8) { hasPosTxt = `🟡 当前浮亏 ${pnl.toFixed(1)}%，次日跌超-2%压均价14:50速砍，破硬损一秒不留`; hasPosCls = "warn"; }
+    else { hasPosTxt = `🟢 趋势走好持有中（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%），不破5日线与红线就一直拿着`; hasPosCls = "good"; }
   } else if (redAlerts.length > 0 && !isMacroLock) {
     hasPosTxt = "🟡 冲到上方压力区若拉不动留意减仓，跌破防守线果断走";
     hasPosCls = "warn";
@@ -5496,12 +5523,12 @@ function updateSellPreview() {
 
 function _buildExitProfileByTrack(trackVal) {
   if (trackVal === "sys2_f05") {
-    return { strategy_id: "sys2_v193", cond_id: "COND_F05_LOCK", rule_id: "sys2_f05_t2fast", rule_cn: "锁筹首板·2天快周转(+4.5%锁+3%垫/硬损-5.2%)" };
+    return { strategy_id: "sys2_v193", cond_id: "COND_F05_LOCK", rule_id: "sys2_f05_d2", rule_cn: "分歧首板·D2动态(+3.5%卖半顺5日线/硬损-5.2%)" };
   }
   if (trackVal === "sys2_f01") {
-    return { strategy_id: "sys2_v193", cond_id: "COND_F01_VCP", rule_id: "sys2_f01_ma10_t20", rule_cn: "底部起爆·轻仓波段(硬损-6.5%/破10日均线/20天)" };
+    return { strategy_id: "sys2_v193", cond_id: "COND_F01_VCP", rule_id: "sys2_f01_ma10_t20", rule_cn: "旧起爆兼容(硬损-6.5%/破10日均线)" };
   }
-  return { strategy_id: "sys1_quad", rule_id: "sys1_s7_t1cut_t5", rule_cn: "四核波段·卖7卖半+次日破位速砍(5天)" };
+  return { strategy_id: "sys1_quad", rule_id: "sys1_d2_split_ma5", rule_cn: "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍" };
 }
 
 async function saveHolding() {
@@ -6011,40 +6038,46 @@ function buildPendingCalcCardHtml(code, name) {
   `;
 }
 
-function fetchSingleQtLive(code) {
-  return new Promise(resolve => {
-    const c = String(code || "").trim();
-    const sym = getPrefix(c) + c;
-    const sc = document.createElement("script");
-    let done = false;
-    const fin = v => { if (done) return; done = true; clearTimeout(tm); try { sc.remove(); } catch (_) {} resolve(v); };
-    const tm = setTimeout(() => fin(null), 3500);
-    sc.charset = "gbk";
-    sc.onload = () => {
-      try {
-        const raw = window["v_" + sym];
-        if (raw) {
-          const p = raw.split("~");
-          if (p.length >= 45) {
-            const px = parseFloat(p[3]) || 0, prevC = parseFloat(p[4]) || 0;
-            const chg = (px > 0 && prevC > 0) ? Math.round(((px - prevC) / prevC * 100) * 100) / 100 : 0;
-            const tsStr = String(p[30] || "");
-            const dStr = (tsStr.length >= 8 && /^\d{8}/.test(tsStr)) ? `${tsStr.slice(0, 4)}-${tsStr.slice(4, 6)}-${tsStr.slice(6, 8)}` : "";
-            return fin({
-              code: c, name: (p[1] || c).trim(), price: px, change_pct: chg,
-              open: parseFloat(p[5]) || px, high: parseFloat(p[33]) || px, low: parseFloat(p[34]) || px, vol: parseFloat(p[6]) || 0, date: dStr,
-              amt_wan: parseFloat(p[37]) || 0, hsl: isNaN(parseFloat(p[38])) ? null : parseFloat(p[38]),
-              mv: parseFloat(p[44]) || 0,
-            });
+async function fetchSingleQtLive(code) {
+  const c = String(code || "").trim();
+  const sym = getPrefix(c) + c;
+  const stH = (_QT_LIVE_IDX++) % _QT_LIVE_HOSTS.length;
+  const hosts = _QT_LIVE_HOSTS.slice(stH).concat(_QT_LIVE_HOSTS.slice(0, stH));
+  for (const host of hosts) {
+    const res = await new Promise(resolve => {
+      const sc = document.createElement("script");
+      let done = false;
+      const fin = v => { if (done) return; done = true; clearTimeout(tm); try { sc.remove(); } catch (_) {} resolve(v); };
+      const tm = setTimeout(() => fin(null), 2600);
+      sc.charset = "gbk";
+      sc.onload = () => {
+        try {
+          const raw = window["v_" + sym];
+          if (raw) {
+            const p = raw.split("~");
+            if (p.length >= 45) {
+              const px = parseFloat(p[3]) || 0, prevC = parseFloat(p[4]) || 0;
+              const chg = (px > 0 && prevC > 0) ? Math.round(((px - prevC) / prevC * 100) * 100) / 100 : 0;
+              const tsStr = String(p[30] || "");
+              const dStr = (tsStr.length >= 8 && /^\d{8}/.test(tsStr)) ? `${tsStr.slice(0, 4)}-${tsStr.slice(4, 6)}-${tsStr.slice(6, 8)}` : "";
+              return fin({
+                code: c, name: (p[1] || c).trim(), price: px, change_pct: chg,
+                open: parseFloat(p[5]) || px, high: parseFloat(p[33]) || px, low: parseFloat(p[34]) || px, vol: parseFloat(p[6]) || 0, date: dStr,
+                amt_wan: parseFloat(p[37]) || 0, hsl: isNaN(parseFloat(p[38])) ? null : parseFloat(p[38]),
+                mv: parseFloat(p[44]) || 0,
+              });
+            }
           }
-        }
-      } catch (_) {}
-      fin(null);
-    };
-    sc.onerror = () => fin(null);
-    sc.src = `https://qt.gtimg.cn/q=${sym}&_=${Date.now()}`;
-    document.head.appendChild(sc);
-  });
+        } catch (_) {}
+        fin(null);
+      };
+      sc.onerror = () => fin(null);
+      sc.src = `${host}/q=${sym}&_=${Date.now()}`;
+      document.head.appendChild(sc);
+    });
+    if (res && res.price > 0) return res;
+  }
+  return null;
 }
 
 let CLOUD_POLL_TIMER = null;
@@ -6726,12 +6759,17 @@ async function loadNewsRadar(manual = false) {
 }
 
 
-function refreshLiveQuotes() {
+function refreshLiveQuotes(retryIdx = 0) {
   const rows = STATE.rows || [];
   const syms = ["sh000001"].concat(rows.map(r => getPrefix(r.code) + r.code));
+  const host = _QT_LIVE_HOSTS[retryIdx % _QT_LIVE_HOSTS.length];
   const sc = document.createElement("script");
   sc.charset = "gbk";
-  sc.src = `https://qt.gtimg.cn/q=${syms.join(",")}&_=${Date.now()}`;
+  sc.onerror = () => {
+    try { sc.remove(); } catch (_) {}
+    if (retryIdx + 1 < _QT_LIVE_HOSTS.length) refreshLiveQuotes(retryIdx + 1);
+  };
+  sc.src = `${host}/q=${syms.join(",")}&_=${Date.now()}`;
   sc.onload = () => {
     try {
       const shRaw = window["v_sh000001"];
