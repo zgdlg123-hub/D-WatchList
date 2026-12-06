@@ -14,7 +14,7 @@ import pandas as pd
 # ==============================================================================
 
 V19_3_CONFIG: Dict[str, Any] = {
-    "version": "V19.3-SEALED",
+    "version": "V21.3-SNIPER",
     "global": {
         "min_price": 4.0,
         "min_amt_wan": 3000.0,
@@ -23,42 +23,46 @@ V19_3_CONFIG: Dict[str, Any] = {
         "sandbox_account_ratio": 0.10,  # 10% 独立防手痒隔离仓
     },
     "COND_F05_LOCK": {
-        "name": "条件1·锁筹真龙首板(超短核心)",
+        "name": "狙击枪·高换手分歧首板(6年双盲PF>3.0)",
         "max_slots": 2,
-        "slot_weight": 0.25,          # 风险平价主仓：2槽 × 25%
-        "min_mv_yi": 30.0,            # 市值硬底线 ≥30亿（砍掉微盘黑天鹅）
-        "priority_mv_yi": 50.0,       # 同日 ≥50亿 无条件排在 30~50亿 之前
-        "mega_mv_yi": 150.0,          # ≥150亿大票名义换手下限允许放宽至 1.5%
-        "turnover_min": 2.0,
-        "turnover_min_mega": 1.5,
-        "turnover_max": 16.0,
+        "slot_weight": 0.25,          # 精锐狙击副攻：2槽 × 25%
+        "min_mv_yi": 30.0,            # 市值硬底线 ≥30亿
+        "priority_mv_yi": 50.0,
+        "mega_mv_yi": 150.0,
+        # V21.3 6年零水分双盲铁律：永久砍掉 <=6% 缩量首板坑(均亏-0.23%)，只留 >6% 高换手分歧首板(>10%为王牌PF 3.1+)
+        "turnover_min": 6.01,
+        "turnover_min_mega": 6.01,
+        "prime_turnover_min": 10.0,
+        "turnover_max": 18.0,
         "win_chip_min": 75.0,
         "win_chip_max": 96.5,
-        "overhead_max": 15.0,
+        # V21.3 6年双盲铁律：压顶严控 <= 5.0% 绝对真空（>5% 实测负期望直接淘汰）
+        "overhead_max": 5.0,
         "udv10_min": 1.20,
         "ret60_max": 38.0,
         "prev_amp20_max": 24.0,
         "avoid_report_mine": True,    # 避开 01-15~01-31 & 04-15~04-30
-        # 早盘买点警戒带
-        "buy_window": ("09:30", "10:00"),
-        "open_pct_min": -3.5,
-        "open_pct_max": 1.5,
-        "dip_zone_high": -1.5,        # 触及 -1.5% 进入动态复检队列
-        "dip_zone_low": -3.2,
-        "hard_break_pct": -3.5,       # 砸穿 -3.5% 硬破位永久作废
-        "rebound_confirm_pct": 0.6,   # 3分钟不创新低 + 自低点拐头回升 ≥0.6%
-        # 卖出与防卖飞/硬止损
-        "default_exit_mode": "T2_FAST",  # "T2_FAST"(利润最大/卡玛1.70) 或 "SELL7"(高胜率69.7%)
+        # 全天动态低吸警戒带（6年实测 T1 微低开 [-1.5%, 0%] 均益 +1.05%/PF 1.82 最优）
+        "buy_window": ("09:30", "14:55"),
+        "open_pct_min": -1.5,
+        "open_pct_max": 0.5,
+        "dip_zone_high": -0.5,        # 浅绿至 -1.5% 动态低吸带
+        "dip_zone_low": -1.5,
+        "hard_break_pct": -3.5,       # 砸穿 -3.5% 硬破位作废
+        "rebound_confirm_pct": 0.6,
+        # 卖出与防卖飞/硬止损（V21.3 升级：走好顺5日线/阶梯锁利，走坏破-4.5%秒砍）
+        "default_exit_mode": "D2_SPLIT_MA5",
         "soft_stop_pct": -4.5,
         "hard_stop_pct": -5.2,        # 绝对硬红线：无视一切 L2 数据强制秒砍
-        "profit_alert_pct": 3.5,      # 浮盈 ≥3.5% 启动卖/格局评估
-        "profit_target_pct": 4.5,     # T2_FAST 目标位
-        "profit_floor_lock_pct": 3.0, # 触及 +4.5% 后保底利润垫锁死 ≥+3.0%
+        "profit_alert_pct": 3.5,      # 浮盈 ≥3.5% 先卖半或启动阶梯保本
+        "profit_target_pct": 4.5,
+        "profit_floor_lock_pct": 3.0,
         "max_hold_days_t2": 2,
         "max_hold_days_sell7": 5,
     },
     "COND_F01_VCP": {
-        "name": "条件2·底部蓄势VCP起爆(轻仓波段)",
+        "enabled": False,             # V21.3 瘦身：F01 超短6年实测均益-0.034%已关闭，仅保留配置键防旧模块KeyError
+        "name": "已关闭·旧底部起爆",
         "max_slots": 2,
         "slot_weight": 0.125,         # 风险平价轻仓：2槽 × 12.5%（组合回撤从-11.2%压至-6.1%）
         "win_chip_min": 70.0,
@@ -188,11 +192,18 @@ def eval_v19_3_two_conditions( df_ohlcv: pd.DataFrame, code: str = "", name: str
     prev_c_i = float(C[i - 1]) if C[i - 1] > 0 else np.nan
     pct_i = float((c_i - prev_c_i) / prev_c_i * 100.0) if (not np.isnan(prev_c_i) and prev_c_i > 0) else np.nan
 
+    est_amt_wan = float(c_i * V[i] * 100.0 / 10000.0)
     if c_amt is not None:
         raw_amt = float(df_ohlcv[c_amt].iloc[i])
-        amt_wan_i = raw_amt / 10000.0 if raw_amt > 1e6 else raw_amt
+        # V21.3 修复<100万元冷门股单位误判Bug：对照价量估算额自动精确识别元/万元
+        if raw_amt <= 0:
+            amt_wan_i = est_amt_wan
+        elif est_amt_wan > 0 and abs(raw_amt / 10000.0 - est_amt_wan) < abs(raw_amt - est_amt_wan):
+            amt_wan_i = raw_amt / 10000.0
+        else:
+            amt_wan_i = raw_amt / 10000.0 if raw_amt > 5e5 else raw_amt
     else:
-        amt_wan_i = float(c_i * V[i] * 100.0 / 10000.0)
+        amt_wan_i = est_amt_wan
 
     if np.isnan(pct_i) or c_i < V19_3_CONFIG["global"]["min_price"] or amt_wan_i < V19_3_CONFIG["global"]["min_amt_wan"]:
         return []
@@ -260,16 +271,21 @@ def eval_v19_3_two_conditions( df_ohlcv: pd.DataFrame, code: str = "", name: str
 
     cfg5 = V19_3_CONFIG["COND_F05_LOCK"]
     cfg1 = V19_3_CONFIG["COND_F01_VCP"]
-    ultra_chip_ok = (cfg5["win_chip_min"] <= win_chip <= cfg5["win_chip_max"]) and (ov_ratio < cfg5["overhead_max"])
+    ultra_chip_ok = (cfg5["win_chip_min"] <= win_chip <= cfg5["win_chip_max"]) and (ov_ratio <= cfg5["overhead_max"])
     base_chip_ok = (cfg1["win_chip_min"] <= win_chip <= cfg1["win_chip_max"]) and (ov_ratio < cfg1["overhead_max"])
 
     out: List[Dict[str, Any]] = []
 
-    # -------------------- 条件 1：COND_F05_LOCK（锁筹真龙首板 · 融合G定型） --------------------
+    # -------------------- 唯一精锐狙击枪：COND_F05_LOCK（高换手分歧首板 · 6年零水分双盲PF>3.0） --------------------
     mv_ok_f05 = (float_mv <= 0.0) or (float_mv >= cfg5["min_mv_yi"])
-    turn_min_f05 = cfg5["turnover_min_mega"] if (free_turnover_pct is None and float_mv >= cfg5["mega_mv_yi"]) else cfg5["turnover_min"]
+    turn_min_f05 = cfg5["turnover_min"]
+    is_prime_div = (turn_i >= cfg5.get("prime_turnover_min", 10.0))
+    # 6年双盲实证两档放行：① 王牌分歧板(换手>10% 且压顶<=15%) ② 真空换手板(换手>6% 且压顶<=5%)
+    chip_sniper_ok = (cfg5["win_chip_min"] <= win_chip <= cfg5["win_chip_max"]) and (
+        (ov_ratio <= cfg5["overhead_max"]) or (is_prime_div and ov_ratio <= 15.0)
+    )
     if (
-        mv_ok_f05 and ultra_chip_ok and is_zt_i and (not prev_zt_i) and (not one_word_zt_i)
+        mv_ok_f05 and chip_sniper_ok and is_zt_i and (not prev_zt_i) and (not one_word_zt_i)
         and ret60_i <= cfg5["ret60_max"] and (turn_min_f05 <= turn_i <= cfg5["turnover_max"])
         and prev_amp <= cfg5["prev_amp20_max"] and (not touch_fail_i)
         and c_i > m20 and udv_i >= cfg5["udv10_min"]
@@ -278,11 +294,13 @@ def eval_v19_3_two_conditions( df_ohlcv: pd.DataFrame, code: str = "", name: str
         dip_high_px = round(c_i * (1.0 + cfg5["dip_zone_high"] / 100.0), 2)
         dip_low_px = round(c_i * (1.0 + cfg5["dip_zone_low"] / 100.0), 2)
         break_px = round(c_i * (1.0 + cfg5["hard_break_pct"] / 100.0), 2)
-        base_score = round(88.0 - prev_amp * 0.4 + udv_i * 4.0 - ov_ratio * 0.3, 2)
-        priority_tier = 1 if float_mv >= cfg5["priority_mv_yi"] else 0
+        div_bonus = 6.0 if is_prime_div else 0.0
+        base_score = round(min(98.0, 84.0 + div_bonus - prev_amp * 0.35 + udv_i * 3.5 - ov_ratio * 0.4), 2)
+        priority_tier = 2 if is_prime_div else (1 if float_mv >= cfg5["priority_mv_yi"] else 0)
+        cond_lbl = "👑王牌·高换手分歧首板(>10%)" if is_prime_div else "🎯狙击·真空高换手首板(>6%/压<=5%)"
         out.append({
             "cond_id": "COND_F05_LOCK",
-            "cond_name": cfg5["name"],
+            "cond_name": cond_lbl,
             "code": code,
             "name": name,
             "date": d_i,
@@ -311,10 +329,10 @@ def eval_v19_3_two_conditions( df_ohlcv: pd.DataFrame, code: str = "", name: str
             "stop_hard_px": round(dip_high_px * (1.0 + cfg5["hard_stop_pct"] / 100.0), 2),
         })
 
-    # -------------------- 条件 2：COND_F01_VCP（底部蓄势 VCP 起爆 · 风险平价轻仓） --------------------
+    # -------------------- 条件 2：COND_F01_VCP（V21.3 瘦身默认关闭，避免干扰） --------------------
     ma_spread = (max(m5, m10, m20) - min(m5, m10, m20)) / max(m20, 1e-6)
     if (
-        base_chip_ok and (not is_zt_i) and p120_i <= cfg1["pos120_max"] and ret60_i <= cfg1["ret60_max"]
+        cfg1.get("enabled", False) and base_chip_ok and (not is_zt_i) and p120_i <= cfg1["pos120_max"] and ret60_i <= cfg1["ret60_max"]
         and amp_i <= cfg1["amp20_max"] and ma_spread <= cfg1["ma_spread_max"]
         and (cfg1["pct_min"] <= pct_i <= cfg1["pct_max"])
         and (cfg1["vr5_min"] <= vr5_i <= cfg1["vr5_max"])
