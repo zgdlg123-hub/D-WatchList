@@ -28,13 +28,6 @@
     "added_date": "2026-12-04"
   },
   {
-    "code": "000716",
-    "name": "黑芝麻",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04"
-  },
-  {
     "code": "000066",
     "name": "中国长城",
     "group": "手动自选",
@@ -42,22 +35,8 @@
     "added_date": "2026-12-04"
   },
   {
-    "code": "600156",
-    "name": "华升股份",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04"
-  },
-  {
     "code": "002042",
     "name": "华孚时尚",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-04"
-  },
-  {
-    "code": "003040",
-    "name": "楚天龙",
     "group": "手动自选",
     "source": "manual",
     "added_date": "2026-12-04"
