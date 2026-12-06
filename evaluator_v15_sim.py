@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-闪电 T+1/T+2 终极引擎 (覆盖原 evaluator_v15_sim.py)
-专为 A 股沪深主板 T+1 / T+2 超短线实战打造：
-  - 路线 A（当天尾盘买 -> 第二天卖）：T日 14:55 买 -> T+1 早盘开盘卖 或 T+1 收盘卖（扣 0.30% 重摩擦）
-  - 路线 B（盘后选次日买 -> 第三天卖）：T日盘后选 -> T+1 早盘开盘买 -> T+2 收盘卖（扣 0.25% 摩擦）
-核心硬核功能（0秒复用全主板 3,190 只 × 6 年缓存，总耗时约 20 秒）：
-  1) 全主板 12 大超短因子「三口径」独立 Rank IC 体检：
-       - 隔夜口径 (C0 -> O1, T尾盘买/T+1开盘卖)
-       - 尾盘隔日 (C0 -> C1, T尾盘买/T+1收盘卖)
-       - 次日T+2  (O1 -> C2, T+1开盘买/T+2收盘卖)
-     一针见血看清：到底该在早盘9:30卖，还是尾盘14:55卖？到底该尾盘潜伏，还是次日早盘买？
-  2) 10 万元 × 6 年「6大 T+1/T+2 超短流派」严格实盘资金曲线 PK（逐年盈亏精确到元）：
-       - M1 [尾盘急跌金针 · T+1早盘开盘卖] (C0买 -> O1卖，1天1轮，极致防跳水)
-       - M2 [尾盘急跌金针 · T+1收盘卖]     (C0买 -> C1卖，涨停顺延，对比M1看早盘卖还是尾盘卖更赚)
-       - M3 [尾盘趋势首阴 · T+2两日快打]   (C0买 -> C2卖，趋势未坏首阴低吸拿2天)
-       - M4 [尾盘强势抢筹 · T+1隔日溢价]   (C0买低位放量光头阳 -> C1卖，测动量抢筹 vs 反转低吸)
-       - M5 [盘后选次日买 · T+2隔日反包]   (T晚选 -> T+1开盘买 -> T+2收盘卖，适合白天上班没空盯盘)
-       - M6 [情绪冰点狙击 · 平时空仓躲刀]  (仅全主板情绪冰点日14:55出手 -> T+1/T+2兑现，冲击极致胜率与极低回撤)
-  3) 最新交易日全主板情绪温度计 + 当日尾盘/明日早盘 T+1/T+2 实战观察池（自动发至 GitHub「发行版」直下 TXT）
+闪电 T+1/T+2 V2.0 · 反向真因子 + 摩擦成本拆解 + 6方案10万实战PK引擎 (覆盖 evaluator_v15_sim.py)
+基于 V1.0 全主板 6 年实证 (t1_t2_report.txt) 180度反转重构：
+  - V1.0 震撼发现：传统游资“长下影金针(-0.0992) / 高换手(-0.1359) / 高振幅(-0.1307) /
+    量化长上影(-0.1018) / 放量(-0.0746) / 尾盘拉升CLV(-0.0493)”在隔夜与T+1/T+2全部呈强烈负IC！
+  - V2.0 反向核武器评分 (ultra_score, 0~100, 每日截面无未来排名)：
+      1) 极低换手锁仓 (-turn, 22%)       [V1.0 C0->O1 IC = -0.1359, 84%稳定]
+      2) 极窄振幅稳盘 (-amp1, 20%)       [V1.0 C0->O1 IC = -0.1307, 84%稳定]
+      3) 零上下影洁净 (-qsp15/-lsh/-ush, 22%) [V1.0 IC = -0.1018 / -0.0992, 87-88%稳定]
+      4) 温和静默超跌 (-ret5/-bias5/-ret3, 20%) [V1.0 IC = -0.0647 / -0.0540]
+      5) 缩量不抢筹   (-vol_r/-clv, 16%) [V1.0 IC = -0.0746 / -0.0493]
+  - 两大深度验真模块：
+      1) [QUANTILE_GROSS_VS_NET] 五分位(Q1-Q5)在「扣费前毛收益」vs「扣0.25%/0.30%后净收益」对账，
+         一次性算清 T+1隔夜 / T+1收盘 / T+2收盘 / 次日买T+2 / 次日买T+4 哪个周期真能打赢摩擦税！
+      2) [PK_100K] 10 万元 × 6 年 6 套 V2.0 实战方案同台 PK（含累计摩擦手续费元数透视）：
+         - V1_尾盘买T+1开盘卖 (反向真因子Top3 · 1天1轮 · 扣0.30%)
+         - V2_尾盘买T+1收盘卖 (反向真因子Top3 · 涨停顺延 · 扣0.30%)
+         - V3_尾盘买T+2收盘卖 (反向真因子Top3 · 持2日摊薄摩擦 · 扣0.30%)
+         - V4_盘后选次日买T+2 (T晚选->T+1开盘买->T+2收盘卖 · 扣0.25%)
+         - V5_盘后选次日买T+4 (T晚选->T+1开盘买->T+4收盘卖 · 3日短线摊薄摩擦)
+         - V6_狙击降频T+2     (仅在极品信号>=94分+非退潮日出手 · 大幅砍掉无效摩擦)
 """
 
 import argparse
@@ -45,9 +47,9 @@ MAINBOARD_SH_PREFIXES = ("sh.600", "sh.601", "sh.603", "sh.605")
 MAINBOARD_SZ_PREFIXES = ("sz.000", "sz.001", "sz.002", "sz.003")
 
 BUY_FEE_OPEN = 0.0010    # 次日早盘开盘买：佣金+滑点 0.10%
-BUY_FEE_TAIL = 0.0015    # 当日14:55尾盘买：加重滑点+佣金 0.15%（严控尾盘5分钟漂移）
+BUY_FEE_TAIL = 0.0015    # 当日14:55尾盘买：加重滑点+佣金 0.15%
 SELL_FEE = 0.0015        # 卖出：印花税+佣金+滑点 0.15%
-LOT_UTIL = 0.97          # 10万本金100股整手下单碎股资金留存损耗
+LOT_UTIL = 0.97          # 100股整手碎股资金留存
 
 HEADERS = {
     "User-Agent": (
@@ -126,8 +128,23 @@ def _pct_change(arr: np.ndarray, k: int) -> np.ndarray:
     return out
 
 
+def _rank_pct_1d(vals: np.ndarray) -> np.ndarray:
+    """快速计算 1D 数组升序百分位 (0~1)，NaN 保持 NaN"""
+    out = np.full(len(vals), np.nan, dtype=np.float32)
+    ok = np.isfinite(vals)
+    m = int(ok.sum())
+    if m < 5:
+        return out
+    v = vals[ok]
+    order = np.argsort(v, kind="mergesort")
+    ranks = np.empty(m, dtype=np.float32)
+    ranks[order] = (np.arange(m, dtype=np.float32) + 0.5) / float(m)
+    out[ok] = ranks
+    return out
+
+
 # ============================================================
-# 二、0 秒复用全主板缓存 + 实时快照
+# 二、0 秒复用全主板缓存 + 缺缓存自愈兜底
 # ============================================================
 def fetch_tencent_quotes_bulk(sess: requests.Session, codes: List[str]) -> Dict[str, Dict]:
     if not codes:
@@ -296,9 +313,9 @@ def load_cached_or_fetch(cache_dir: str, years: int, http_workers: int) -> Tuple
 
 
 # ============================================================
-# 三、全主板 T+1/T+2 微结构矩阵 + 情绪周期引擎
+# 三、V2.0 反向真因子矩阵与每日截面 ultra_score (0~100, 零未来)
 # ============================================================
-def build_t1t2_matrices(
+def build_v2_matrices(
     pool_df: pd.DataFrame, bm_df: pd.DataFrame, quotes_map: Dict[str, Dict]
 ) -> Tuple[np.ndarray, List[str], Dict[str, np.ndarray], Dict[str, np.ndarray], np.ndarray]:
     t0 = time.time()
@@ -319,13 +336,12 @@ def build_t1t2_matrices(
 
     m_open = _f32(); m_high = _f32(); m_low = _f32(); m_close = _f32()
     m_pct = _f32(); m_turn = _f32(); m_amt_yi = _f32()
-    m_ma5 = _f32(); m_ma20 = _f32(); m_ma60 = _f32()
+    m_ma20 = _f32(); m_ma60 = _f32()
     m_ret3 = _f32(); m_ret5 = _f32(); m_bias5 = _f32()
     m_clv = _f32(); m_lsh = _f32(); m_ush = _f32(); m_vol_r = _f32(); m_amp1 = _f32(); m_pos250 = _f32()
     m_zt = np.zeros((T, N), dtype=np.int8)
     m_dt = np.zeros((T, N), dtype=np.int8)
     m_blown = np.zeros((T, N), dtype=np.int8)
-    m_zt15 = np.zeros((T, N), dtype=np.int8)
     m_qsp15 = np.zeros((T, N), dtype=np.int8)
     m_live_bad = np.zeros((T, N), dtype=np.int8)
 
@@ -347,21 +363,16 @@ def build_t1t2_matrices(
         pre_c = np.roll(cl, 1); pre_c[0] = op[0]
         safe_pre = np.where(pre_c > 0, pre_c, cl)
 
-        ma5 = _roll_mean(cl, 5)
-        ma20 = _roll_mean(cl, 20)
-        ma60 = _roll_mean(cl, 60)
-        tr10 = _roll_mean(tr, 10)
-        tr20 = _roll_mean(tr, 20)
+        ma5 = _roll_mean(cl, 5); ma20 = _roll_mean(cl, 20); ma60 = _roll_mean(cl, 60)
+        tr10 = _roll_mean(tr, 10); tr20 = _roll_mean(tr, 20)
         am20_yi = _roll_mean(am, 20) / 1e8
 
-        ret3 = _pct_change(cl, 3)
-        ret5 = _pct_change(cl, 5)
+        ret3 = _pct_change(cl, 3); ret5 = _pct_change(cl, 5)
         bias5 = np.where(ma5 > 0, cl / ma5 - 1.0, np.nan)
 
         hl_span = np.maximum(hi - lo, 1e-6)
         clv = (cl - lo) / hl_span
-        body_top = np.maximum(op, cl)
-        body_bot = np.minimum(op, cl)
+        body_top = np.maximum(op, cl); body_bot = np.minimum(op, cl)
         ush = (hi - body_top) / safe_pre
         lsh = (body_bot - lo) / safe_pre
         amp1 = (hi - lo) / safe_pre
@@ -374,50 +385,88 @@ def build_t1t2_matrices(
         is_zt = (pc >= 9.6) & (cl >= hi * 0.998)
         is_dt = (pc <= -9.6) & (cl <= lo * 1.002)
         is_blown = ((hi / safe_pre - 1.0) >= 0.096) & (~is_zt)
-        zt15 = np.nan_to_num(_roll_sum(is_zt.astype(np.float64), 15), nan=0.0)
         q_sp = ((ush > 0.025) & (tr > np.nan_to_num(tr20, nan=999.0) * 1.25) & (cl < hi * 0.975)).astype(np.float64)
         qsp15 = np.nan_to_num(_roll_sum(q_sp, 15), nan=0.0)
 
         m_open[ti, j] = op; m_high[ti, j] = hi; m_low[ti, j] = lo; m_close[ti, j] = cl
         m_pct[ti, j] = pc; m_turn[ti, j] = tr; m_amt_yi[ti, j] = am20_yi
-        m_ma5[ti, j] = ma5; m_ma20[ti, j] = ma20; m_ma60[ti, j] = ma60
+        m_ma20[ti, j] = ma20; m_ma60[ti, j] = ma60
         m_ret3[ti, j] = ret3; m_ret5[ti, j] = ret5; m_bias5[ti, j] = bias5
         m_clv[ti, j] = clv; m_lsh[ti, j] = lsh; m_ush[ti, j] = ush
         m_vol_r[ti, j] = vol_r; m_amp1[ti, j] = amp1; m_pos250[ti, j] = pos250 * 100.0
         m_zt[ti, j] = is_zt.astype(np.int8)
         m_dt[ti, j] = is_dt.astype(np.int8)
         m_blown[ti, j] = is_blown.astype(np.int8)
-        m_zt15[ti, j] = np.clip(zt15, 0, 15).astype(np.int8)
         m_qsp15[ti, j] = np.clip(qsp15, 0, 15).astype(np.int8)
 
         q = quotes_map.get(code) or {}
         if q.get("is_st", 0) == 1 or (pd.notna(q.get("raw_price")) and q["raw_price"] < 1.80):
             m_live_bad[ti[-1], j] = 1
 
+    # 逐日计算 V2.0 反向真因子横截面综合分 (0~100，严格零未来函数)
+    # 全部按 V1.0 全主板 6 年实证强负 IC 反向构建：
+    # 极低换手(22) + 极窄振幅(20) + 零影线洁净(22) + 温和静默超跌(20) + 缩量低CLV(16)
+    m_uscore = np.full((T, N), np.nan, dtype=np.float32)
+    for t in range(125, T):
+        valid = np.isfinite(m_close[t]) & (m_amt_yi[t] >= 0.5) & (m_zt[t] == 0) & (m_dt[t] == 0)
+        if valid.sum() < 50:
+            continue
+        idx = np.where(valid)[0]
+
+        r_turn = 1.0 - _rank_pct_1d(m_turn[t, idx])      # 换手越低分越高 (IC -0.1359)
+        r_amp = 1.0 - _rank_pct_1d(m_amp1[t, idx])       # 振幅越窄分越高 (IC -0.1307)
+        # 影线洁净组合：0量化上影 + 极短下影 + 极短上影 (IC -0.1018 / -0.0992 / -0.0785)
+        sh_pen = (m_qsp15[t, idx].astype(np.float32) * 0.03) + m_lsh[t, idx] + m_ush[t, idx]
+        r_clean = 1.0 - _rank_pct_1d(sh_pen)
+        # 静默超跌组合：5日跌幅 + 乖离5日线 + 3日跌幅 (IC -0.0647 / -0.0540 / -0.0524)
+        dip_raw = (
+            np.nan_to_num(m_ret5[t, idx], nan=0.0) * 0.45
+            + np.nan_to_num(m_bias5[t, idx], nan=0.0) * 0.35
+            + np.nan_to_num(m_ret3[t, idx], nan=0.0) * 0.20
+        )
+        r_dip = 1.0 - _rank_pct_1d(dip_raw)
+        # 缩量不抢筹：低量比 + 低CLV (IC -0.0746 / -0.0493)
+        r_vol = 1.0 - _rank_pct_1d(m_vol_r[t, idx])
+        r_clv = 1.0 - _rank_pct_1d(m_clv[t, idx])
+
+        sc = (
+            22.0 * np.nan_to_num(r_turn, nan=0.5)
+            + 20.0 * np.nan_to_num(r_amp, nan=0.5)
+            + 22.0 * np.nan_to_num(r_clean, nan=0.5)
+            + 20.0 * np.nan_to_num(r_dip, nan=0.5)
+            + 9.0 * np.nan_to_num(r_vol, nan=0.5)
+            + 7.0 * np.nan_to_num(r_clv, nan=0.5)
+        )
+        # 把综合分再映射到当日横截面 0~100 精确百分位，方便统一设定 95+ 极品狙击门槛
+        sc_pct = _rank_pct_1d(sc) * 100.0
+        # 仅最新日对 ST / <1.80 元面值退市强制压到 0 分
+        sc_pct = np.where(m_live_bad[t, idx] == 1, 0.0, sc_pct)
+        m_uscore[t, idx] = np.round(sc_pct, 1)
+
+    # 情绪温度计
     zt_cnt = np.sum(m_zt == 1, axis=1).astype(np.float64)
     dt_cnt = np.sum(m_dt == 1, axis=1).astype(np.float64)
     blown_cnt = np.sum(m_blown == 1, axis=1).astype(np.float64)
     valid_cnt = np.sum(np.isfinite(m_pct), axis=1).astype(np.float64)
     up_ratio = np.sum(m_pct > 0, axis=1) / np.maximum(valid_cnt, 1.0)
     blown_rate = blown_cnt / np.maximum(zt_cnt + blown_cnt, 1.0)
-
     yest_zt_prem = np.zeros(T, dtype=np.float64)
     for t in range(1, T):
-        mask_yz = (m_zt[t - 1] == 1) & np.isfinite(m_pct[t])
-        if np.any(mask_yz):
-            yest_zt_prem[t] = float(np.mean(m_pct[t, mask_yz]))
-
+        m_yz = (m_zt[t - 1] == 1) & np.isfinite(m_pct[t])
+        if np.any(m_yz):
+            yest_zt_prem[t] = float(np.mean(m_pct[t, m_yz]))
     up_ma3 = _roll_mean(up_ratio, 3)
+
     sent_state = np.full(T, 2, dtype=np.int8)
     for t in range(10, T):
         if (dt_cnt[t] >= 35) or (yest_zt_prem[t] <= -1.2 and blown_rate[t] >= 0.38):
-            sent_state[t] = 0  # 退潮核按钮期
+            sent_state[t] = 0
         elif (up_ratio[t] <= 0.25) or (up_ma3[t] <= 0.34 and dt_cnt[t] < 35):
-            sent_state[t] = 1  # 情绪冰点期
+            sent_state[t] = 1
         elif (zt_cnt[t] >= 45 and yest_zt_prem[t] >= 1.5 and blown_rate[t] <= 0.32):
-            sent_state[t] = 3  # 情绪主升期
+            sent_state[t] = 3
         else:
-            sent_state[t] = 2  # 正常轮动期
+            sent_state[t] = 2
 
     sent = {
         "zt_cnt": zt_cnt, "dt_cnt": dt_cnt, "blown_rate": blown_rate,
@@ -425,97 +474,93 @@ def build_t1t2_matrices(
     }
     mats = {
         "open": m_open, "high": m_high, "low": m_low, "close": m_close,
-        "pct": m_pct, "turn": m_turn, "amt_yi": m_amt_yi,
-        "ma5": m_ma5, "ma20": m_ma20, "ma60": m_ma60,
-        "ret3": m_ret3, "ret5": m_ret5, "bias5": m_bias5,
-        "clv": m_clv, "lsh": m_lsh, "ush": m_ush, "vol_r": m_vol_r, "amp1": m_amp1, "pos250": m_pos250,
-        "zt": m_zt, "dt": m_dt, "blown": m_blown, "zt15": m_zt15, "qsp15": m_qsp15, "live_bad": m_live_bad,
+        "pct": m_pct, "turn": m_turn, "amt_yi": m_amt_yi, "ma20": m_ma20, "ma60": m_ma60,
+        "ret3": m_ret3, "ret5": m_ret5, "bias5": m_bias5, "clv": m_clv,
+        "lsh": m_lsh, "ush": m_ush, "vol_r": m_vol_r, "amp1": m_amp1, "pos250": m_pos250,
+        "zt": m_zt, "dt": m_dt, "qsp15": m_qsp15, "live_bad": m_live_bad, "uscore": m_uscore,
     }
-    log(f"[Matrix Done] 全主板 T+1/T+2 微结构矩阵就绪 ({T}日×{N}股, {time.time()-t0:.1f}s)")
+    log(f"[Matrix Done] V2.0 反向真因子评分矩阵就绪 ({T}日×{N}股, {time.time()-t0:.1f}s)")
     return bm_dates, codes, mats, sent, bm_df["close"].values.astype(np.float64)
 
 
 # ============================================================
-# 四、12 大超短因子「三口径」独立 IC 体检
-#    1) 隔夜 (C0 -> O1): 当天14:55买 -> 第二天9:30开盘卖
-#    2) 尾盘隔日 (C0 -> C1): 当天14:55买 -> 第二天收盘卖
-#    3) 次日T+2 (O1 -> C2): 第二天开盘买 -> 第三天收盘卖
+# 四、毛收益 vs 净收益五口径穿透验真（一眼看透能否打赢摩擦税）
 # ============================================================
-def run_t1t2_factor_audit(mats: Dict[str, np.ndarray]) -> List[Dict]:
-    t0 = time.time()
-    op = mats["open"]; hi = mats["high"]; cl = mats["close"]; am = mats["amt_yi"]
-    zt = mats["zt"]; dt_m = mats["dt"]
+def run_gross_vs_net_audit(mats: Dict[str, np.ndarray]) -> List[Dict]:
+    op = mats["open"]; hi = mats["high"]; cl = mats["close"]; us = mats["uscore"]
     T, N = cl.shape
-    sample_ts = list(range(130, T - 5, 5))
+    sample_ts = list(range(130, T - 7, 5))
 
-    factor_defs = [
-        ("pct", "当日涨跌幅(负=反转/正=动量)"),
-        ("ret3", "3日涨跌幅(负=急跌反抽)"),
-        ("ret5", "5日涨跌幅(负=短期错杀)"),
-        ("bias5", "乖离5日线(负=远离MA5超跌)"),
-        ("clv", "收盘位置CLV(0低~1高,看尾盘抢筹)"),
-        ("lsh", "当日长下影(金针探底承接)"),
-        ("ush", "当日长上影(抛压/量化砸盘)"),
-        ("qsp15", "近15日量化长上影次(负=避收割)"),
-        ("vol_r", "当日量比(换手/10日均)"),
-        ("turn", "当日换手率%"),
-        ("amp1", "当日振幅%"),
-        ("zt15", "近15日涨停次数(游资股性)"),
+    specs = [
+        ("C0->O1 (尾盘买->次日开盘卖 · 隔夜)", "tail", "o1", 0.0030),
+        ("C0->C1 (尾盘买->次日收盘卖 · T+1)", "tail", "c1", 0.0030),
+        ("C0->C2 (尾盘买->第三日收盘 · T+2)", "tail", "c2", 0.0030),
+        ("O1->C2 (盘后选->次日买->第三日卖)", "open", "c2", 0.0025),
+        ("O1->C4 (盘后选->次日买->第五日卖)", "open", "c4", 0.0025),
     ]
 
-    ic_store = {k: {"c0_o1": [], "c0_c1": [], "o1_c2": []} for k, _ in factor_defs}
+    out_rows = []
+    for label, entry_t, exit_k, fee in specs:
+        ics = []
+        top5_gross, top5_net, q1_gross, q5_gross = [], [], [], []
+        for t in sample_ts:
+            sc = us[t]
+            c0 = cl[t]; op1 = op[t + 1]; hi1 = hi[t + 1]
+            if entry_t == "tail":
+                ent = c0
+                ok = np.isfinite(sc) & np.isfinite(ent) & (ent > 0)
+            else:
+                ent = op1
+                gap1 = np.where(c0 > 0, op1 / c0 - 1.0, np.nan)
+                ow_up = (op1 >= hi1 * 0.999) & (gap1 >= 0.095)
+                ok = np.isfinite(sc) & np.isfinite(ent) & (ent > 0) & (~ow_up)
 
-    for t in sample_ts:
-        c0 = cl[t]; op1 = op[t + 1]; hi1 = hi[t + 1]; c1 = cl[t + 1]; c2 = cl[t + 2]
-        # 口径1&2(尾盘可买): T日非涨跌停 + 流动性>=0.8亿
-        tail_ok = np.isfinite(c0) & (c0 > 0) & (am[t] >= 0.8) & (zt[t] == 0) & (dt_m[t] == 0)
-        # 口径3(次日开盘可买): T+1非一字涨停
-        gap1 = np.where(c0 > 0, op1 / c0 - 1.0, np.nan)
-        ow_up = (op1 >= hi1 * 0.999) & (gap1 >= 0.095)
-        open_ok = np.isfinite(op1) & (op1 > 0) & (am[t] >= 0.8) & (~ow_up)
+            ex = {"o1": op[t + 1], "c1": cl[t + 1], "c2": cl[t + 2], "c4": cl[t + 4]}[exit_k]
+            m = ok & np.isfinite(ex) & (ex > 0)
+            if m.sum() < 100:
+                continue
+            s_v = sc[m].astype(np.float64)
+            g_r = (ex[m] / ent[m] - 1.0).astype(np.float64)
+            # Spearman IC
+            rx = pd.Series(s_v).rank().values; ry = pd.Series(g_r).rank().values
+            sx = rx - rx.mean(); sy = ry - ry.mean()
+            den = np.sqrt(np.dot(sx, sx) * np.dot(sy, sy))
+            if den > 1e-12:
+                ics.append(float(np.dot(sx, sy) / den))
 
-        r_c0_o1 = np.where(tail_ok & np.isfinite(op1), (op1 / c0 - 1.0) - 0.0030, np.nan)
-        r_c0_c1 = np.where(tail_ok & np.isfinite(c1), (c1 / c0 - 1.0) - 0.0030, np.nan)
-        r_o1_c2 = np.where(open_ok & np.isfinite(c2), (c2 / op1 - 1.0) - 0.0025, np.nan)
+            # Top 5% (>=95分) vs Q1 (>=80分) vs Q5 (<20分)
+            m_top5 = s_v >= 95.0
+            m_q1 = s_v >= 80.0
+            m_q5 = s_v < 20.0
+            if m_top5.any():
+                tg = float(np.mean(g_r[m_top5]))
+                top5_gross.append(tg)
+                top5_net.append(tg - fee)
+            if m_q1.any():
+                q1_gross.append(float(np.mean(g_r[m_q1])))
+            if m_q5.any():
+                q5_gross.append(float(np.mean(g_r[m_q5])))
 
-        targets = {"c0_o1": r_c0_o1, "c0_c1": r_c0_c1, "o1_c2": r_o1_c2}
-        for fk, _ in factor_defs:
-            fv = mats[fk][t].astype(np.float64)
-            for tk, y_arr in targets.items():
-                m = np.isfinite(fv) & np.isfinite(y_arr)
-                if m.sum() >= 100:
-                    rx = pd.Series(fv[m]).rank().values
-                    ry = pd.Series(y_arr[m]).rank().values
-                    sx = rx - rx.mean(); sy = ry - ry.mean()
-                    den = np.sqrt(np.dot(sx, sx) * np.dot(sy, sy))
-                    if den > 1e-12:
-                        ic_store[fk][tk].append(float(np.dot(sx, sy) / den))
+        ic_m = float(np.mean(ics)) if ics else 0.0
+        ic_w = float(np.mean([x > 0 for x in ics])) * 100.0 if ics else 0.0
+        t5g = float(np.mean(top5_gross)) * 100.0 if top5_gross else 0.0
+        t5n = float(np.mean(top5_net)) * 100.0 if top5_net else 0.0
+        t5w = float(np.mean([x > 0 for x in top5_net])) * 100.0 if top5_net else 0.0
+        q_sp = (float(np.mean(q1_gross)) - float(np.mean(q5_gross))) * 100.0 if (q1_gross and q5_gross) else 0.0
 
-    rows = []
-    for fk, lbl in factor_defs:
-        def _st(lst):
-            if not lst:
-                return 0.0, 0.0
-            a = np.array(lst)
-            return round(float(a.mean()), 4), round(float((a > 0).mean()) * 100.0, 1)
-
-        c_o1, w_o1 = _st(ic_store[fk]["c0_o1"])
-        c_c1, w_c1 = _st(ic_store[fk]["c0_c1"])
-        c_o2, w_o2 = _st(ic_store[fk]["o1_c2"])
-        rows.append({
-            "label": lbl,
-            "ic_o1": c_o1, "w_o1": w_o1,
-            "ic_c1": c_c1, "w_c1": w_c1,
-            "ic_o2": c_o2, "w_o2": w_o2,
+        out_rows.append({
+            "label": label, "fee_pct": fee * 100.0,
+            "ic": round(ic_m, 4), "ic_win": round(ic_w, 1),
+            "top5_gross": round(t5g, 3), "top5_net": round(t5n, 3), "top5_net_win": round(t5w, 1),
+            "q1_q5": round(q_sp, 3),
         })
-    log(f"[Factor Audit] 12大因子三口径(隔夜/尾盘T+1/次日T+2)IC验真完成 ({len(sample_ts)}期, {time.time()-t0:.1f}s)")
-    return rows
+    return out_rows
 
 
 # ============================================================
-# 五、10 万元 × 6 年「6大 T+1/T+2 实战流派」严格仿真器
+# 五、10 万元 × 6 年「6大 V2.0 反向真因子实盘方案」PK（含累计手续费透视）
 # ============================================================
-def simulate_t1t2_100k(
+def simulate_v2_100k(
     name: str,
     bm_dates: np.ndarray,
     mats: Dict[str, np.ndarray],
@@ -525,24 +570,21 @@ def simulate_t1t2_100k(
 ) -> Dict:
     T, N = mats["close"].shape
     op = mats["open"]; hi = mats["high"]; lo = mats["low"]; cl = mats["close"]
-    pct = mats["pct"]; tr = mats["turn"]; am = mats["amt_yi"]
-    ma20 = mats["ma20"]; ma60 = mats["ma60"]
-    ret3 = mats["ret3"]; ret5 = mats["ret5"]; bias5 = mats["bias5"]
-    clv = mats["clv"]; lsh = mats["lsh"]; ush = mats["ush"]; vol_r = mats["vol_r"]
-    pos250 = mats["pos250"]; zt = mats["zt"]; dt_m = mats["dt"]; zt15 = mats["zt15"]; qsp15 = mats["qsp15"]
+    am = mats["amt_yi"]; tr = mats["turn"]; ret5 = mats["ret5"]; ma60 = mats["ma60"]
+    zt = mats["zt"]; dt_m = mats["dt"]; qsp15 = mats["qsp15"]; us = mats["uscore"]
     s_state = sent["state"]
 
     start_t = 130
     cash = float(init_cash)
     holdings: List[Dict] = []
-    pending_sells: Dict[int, str] = {}
-    pending_buys: List[Tuple[int, float, float]] = []
+    pending_buys: List[int] = []
 
     equity_curve = np.full(T - start_t, np.nan, dtype=np.float64)
     pos_ratio_curve = np.zeros(T - start_t, dtype=np.float64)
     trade_returns: List[float] = []
     hold_days_list: List[int] = []
     exit_reasons: Dict[str, int] = {}
+    total_fees_rmb = 0.0
 
     def _vpx(mat: np.ndarray, ti: int, ji: int) -> float:
         v = float(mat[ti, ji])
@@ -574,40 +616,31 @@ def simulate_t1t2_100k(
     max_slots = 3
 
     for t in range(start_t, T):
-        # ============================================================
-        # 类型 1：M1 (T日14:55尾盘买 -> T+1日早盘9:30开盘卖，同日下午可用回笼资金再买！)
-        # ============================================================
-        if mode == "M1":
-            # 1) 早盘 9:30 开盘卖出昨日尾盘持仓（遇停牌/一字跌停卖不出顺延）
+        # ------------------------------------------------------------
+        # V1: T尾盘14:55买 -> T+1早盘9:30开盘卖
+        # ------------------------------------------------------------
+        if mode == "V1":
             if holdings:
                 still = []
                 for pos in holdings:
                     j = pos["j"]
                     op_t = _vpx(op, t, j); lo_t = _vpx(lo, t, j)
                     prev_c = _last_c(t - 1, j, pos["entry_px"])
-                    if np.isnan(op_t):
+                    if np.isnan(op_t) or ((op_t <= lo_t * 1.001) and (op_t / prev_c - 1.0 <= -0.095)):
                         still.append(pos); continue
-                    if (op_t <= lo_t * 1.001) and (op_t / prev_c - 1.0 <= -0.095):
-                        still.append(pos); continue
-                    cash += pos["shares"] * op_t * (1.0 - SELL_FEE)
+                    gross_val = pos["shares"] * op_t
+                    fee_s = gross_val * SELL_FEE
+                    total_fees_rmb += fee_s
+                    cash += (gross_val - fee_s)
                     trade_returns.append((op_t * (1.0 - SELL_FEE)) / (pos["entry_px"] * (1.0 + BUY_FEE_TAIL)) - 1.0)
                     hold_days_list.append(t - pos["entry_t"])
-                    exit_reasons["T+1早盘开盘兑现"] = exit_reasons.get("T+1早盘开盘兑现", 0) + 1
+                    exit_reasons["T+1早盘开盘卖"] = exit_reasons.get("T+1早盘开盘卖", 0) + 1
                 holdings = still
 
-            # 2) 当日 14:55 尾盘买入（退潮期空仓避险）
             if s_state[t] != 0 and len(holdings) < max_slots and cash > 5000.0:
                 held_set = {p["j"] for p in holdings}
-                m1 = (
-                    np.isfinite(cl[t]) & (am[t] >= 0.8) & (zt[t] == 0) & (dt_m[t] == 0)
-                    & (pct[t] >= -6.5) & (pct[t] <= 2.5)
-                    & (ret3[t] <= -0.045) & (ret3[t] >= -0.16)
-                    & (cl[t] >= ma60[t] * 0.94)
-                    & (lsh[t] >= 0.015) & (clv[t] >= 0.50)
-                    & (qsp15[t] == 0) & (ush[t] <= 0.02)
-                )
-                rk = (-np.nan_to_num(ret3[t], nan=0.0) * 100.0) + (np.nan_to_num(lsh[t], nan=0.0) * 150.0) + (np.nan_to_num(clv[t], nan=0.0) * 5.0)
-                cands = _pick_top(m1, rk, max_slots - len(holdings), held_set)
+                m = np.isfinite(us[t]) & (us[t] >= 92.0) & (am[t] >= 0.6) & (qsp15[t] == 0)
+                cands = _pick_top(m, us[t], max_slots - len(holdings), held_set)
                 if cands:
                     est_eq = cash + sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
                     slot_b = (est_eq / float(max_slots)) * LOT_UTIL
@@ -618,8 +651,10 @@ def simulate_t1t2_100k(
                         if np.isnan(c_b):
                             continue
                         alloc = min(cash, slot_b)
+                        fee_b = alloc * BUY_FEE_TAIL
+                        total_fees_rmb += fee_b
                         cash -= alloc
-                        holdings.append({"j": j, "shares": (alloc / (1.0 + BUY_FEE_TAIL)) / c_b, "entry_px": c_b, "entry_t": t})
+                        holdings.append({"j": j, "shares": (alloc - fee_b) / c_b, "entry_px": c_b, "entry_t": t})
 
             pos_val = sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
             eq_now = cash + pos_val
@@ -627,12 +662,11 @@ def simulate_t1t2_100k(
             pos_ratio_curve[t - start_t] = pos_val / max(eq_now, 1.0)
             continue
 
-        # ============================================================
-        # 类型 2：M2 / M3 / M4 / M6 (T日14:55尾盘买 -> T+1或T+2收盘卖，涨停延续)
-        # ============================================================
-        if mode in ("M2", "M3", "M4", "M6"):
-            target_hold = 2 if mode == "M3" else 1
-            # 1) T 日收盘卖出到期持仓（遵守 A 股 T+1：必须 t > entry_t；跌停卖不出顺延；涨停格局顺延）
+        # ------------------------------------------------------------
+        # V2(T+1收盘), V3(T+2收盘), V6(狙击降频T+2): 当日14:55买 -> 隔1/2日收盘卖
+        # ------------------------------------------------------------
+        if mode in ("V2", "V3", "V6"):
+            target_h = 1 if mode == "V2" else 2
             if holdings:
                 still = []
                 for pos in holdings:
@@ -643,81 +677,34 @@ def simulate_t1t2_100k(
                     c_now = _vpx(cl, t, j)
                     if np.isnan(c_now) or dt_m[t, j] == 1:
                         still.append(pos); continue
-                    cur_r = c_now / pos["entry_px"] - 1.0
-                    # 今日涨停不卖（次日继续享溢价，最多顺延至3天）
-                    if zt[t, j] == 1 and hd < 3:
+                    if zt[t, j] == 1 and hd < 4:
                         still.append(pos); continue
-                    # M3(拿2天): 第1天若大跌<=-5%提前止损或大涨>=+7%提前止盈
-                    should_sell = (hd >= target_hold)
-                    rsn = f"满T+{target_hold}收盘兑现"
-                    if hd < target_hold:
-                        if cur_r <= -0.05:
-                            should_sell = True; rsn = "T+1硬止损(-5%)"
-                        elif cur_r >= 0.07:
-                            should_sell = True; rsn = "T+1冲高止盈(+7%)"
-                    elif hd > target_hold:
-                        rsn = "涨停/顺延止盈"
-                    if should_sell:
-                        cash += pos["shares"] * c_now * (1.0 - SELL_FEE)
+                    if hd >= target_h:
+                        gross_val = pos["shares"] * c_now
+                        fee_s = gross_val * SELL_FEE
+                        total_fees_rmb += fee_s
+                        cash += (gross_val - fee_s)
                         trade_returns.append((c_now * (1.0 - SELL_FEE)) / (pos["entry_px"] * (1.0 + BUY_FEE_TAIL)) - 1.0)
                         hold_days_list.append(hd)
+                        rsn = "涨停顺延兑现" if hd > target_h else f"满T+{target_h}收盘兑现"
                         exit_reasons[rsn] = exit_reasons.get(rsn, 0) + 1
                     else:
                         still.append(pos)
                 holdings = still
 
-            # 2) T 日 14:55 尾盘买入（严格防涨跌停不可买）
-            allow_buy = (s_state[t] == 1) if mode == "M6" else (s_state[t] != 0)
+            allow_buy = (s_state[t] != 0) if mode != "V6" else (s_state[t] in (1, 3))
             if allow_buy and len(holdings) < max_slots and cash > 5000.0:
                 held_set = {p["j"] for p in holdings}
-                base_t = np.isfinite(cl[t]) & (am[t] >= 0.8) & (zt[t] == 0) & (dt_m[t] == 0)
-                cands: List[int] = []
-
-                if mode == "M2":
+                if mode == "V6":
+                    # 狙击降频：只在情绪冰点或主升期，精选95分+且近5日静默回调(-3%~-12%)、极低换手(<1.5%)
                     m = (
-                        base_t & (pct[t] >= -6.5) & (pct[t] <= 2.5)
-                        & (ret3[t] <= -0.045) & (ret3[t] >= -0.16)
-                        & (cl[t] >= ma60[t] * 0.94)
-                        & (lsh[t] >= 0.015) & (clv[t] >= 0.50)
-                        & (qsp15[t] == 0) & (ush[t] <= 0.02)
+                        np.isfinite(us[t]) & (us[t] >= 95.0)
+                        & (am[t] >= 0.6) & (tr[t] <= 1.5) & (qsp15[t] == 0)
+                        & (ret5[t] <= -0.025) & (ret5[t] >= -0.14)
                     )
-                    rk = (-np.nan_to_num(ret3[t], nan=0.0) * 100.0) + (np.nan_to_num(lsh[t], nan=0.0) * 150.0) + (np.nan_to_num(clv[t], nan=0.0) * 5.0)
-                    cands = _pick_top(m, rk, max_slots - len(holdings), held_set)
-
-                elif mode == "M3":
-                    # 尾盘趋势首阴低吸拿 2 天：站稳 MA20/MA60 多头 + 当日缩量回踩首阴 + 0量化上影
-                    m = (
-                        base_t & (cl[t] >= ma60[t]) & (ma20[t] >= ma60[t] * 0.98)
-                        & (pct[t] <= -1.8) & (pct[t] >= -6.5)
-                        & (ret3[t] <= -0.03) & (ret3[t] >= -0.12)
-                        & (vol_r[t] <= 1.05) & (qsp15[t] == 0) & (ush[t] <= 0.02)
-                    )
-                    rk = (-np.nan_to_num(ret3[t], nan=0.0) * 80.0) + (np.nan_to_num(lsh[t], nan=0.0) * 120.0) - np.nan_to_num(vol_r[t], nan=1.0) * 3.0
-                    cands = _pick_top(m, rk, max_slots - len(holdings), held_set)
-
-                elif mode == "M4":
-                    # 尾盘强势抢筹（动量对照）：低中水位(<65%) + 温和放量 + 涨幅+3%~+7.5% + 光头实体阳(CLV>=0.85) + 0量化上影
-                    m = (
-                        base_t & (pos250[t] <= 65.0)
-                        & (pct[t] >= 3.0) & (pct[t] <= 7.5)
-                        & (clv[t] >= 0.85) & (ush[t] <= 0.01)
-                        & (vol_r[t] >= 1.3) & (vol_r[t] <= 3.5)
-                        & (tr[t] <= 7.0) & (qsp15[t] == 0)
-                    )
-                    rk = (np.nan_to_num(clv[t], nan=0.5) * 20.0) + (100.0 - np.nan_to_num(pos250[t], nan=50.0)) * 0.3 + np.nan_to_num(pct[t], nan=0.0)
-                    cands = _pick_top(m, rk, max_slots - len(holdings), held_set)
-
-                elif mode == "M6":
-                    # 情绪冰点狙击（平时空仓，仅冰点日 14:55 抄错杀金针 -> T+1 收盘走）
-                    m = (
-                        base_t & (pct[t] >= -7.0) & (pct[t] <= 1.5)
-                        & (ret5[t] <= -0.08) & (ret5[t] >= -0.22)
-                        & (bias5[t] <= -0.03)
-                        & (lsh[t] >= 0.015) & (ush[t] <= 0.02) & (qsp15[t] == 0)
-                    )
-                    rk = (-np.nan_to_num(ret5[t], nan=0.0) * 100.0) + (np.nan_to_num(lsh[t], nan=0.0) * 160.0)
-                    cands = _pick_top(m, rk, max_slots - len(holdings), held_set)
-
+                else:
+                    m = np.isfinite(us[t]) & (us[t] >= 92.0) & (am[t] >= 0.6) & (qsp15[t] == 0)
+                cands = _pick_top(m, us[t], max_slots - len(holdings), held_set)
                 if cands:
                     est_eq = cash + sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
                     slot_b = (est_eq / float(max_slots)) * LOT_UTIL
@@ -728,8 +715,10 @@ def simulate_t1t2_100k(
                         if np.isnan(c_b):
                             continue
                         alloc = min(cash, slot_b)
+                        fee_b = alloc * BUY_FEE_TAIL
+                        total_fees_rmb += fee_b
                         cash -= alloc
-                        holdings.append({"j": j, "shares": (alloc / (1.0 + BUY_FEE_TAIL)) / c_b, "entry_px": c_b, "entry_t": t})
+                        holdings.append({"j": j, "shares": (alloc - fee_b) / c_b, "entry_px": c_b, "entry_t": t})
 
             pos_val = sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
             eq_now = cash + pos_val
@@ -737,16 +726,16 @@ def simulate_t1t2_100k(
             pos_ratio_curve[t - start_t] = pos_val / max(eq_now, 1.0)
             continue
 
-        # ============================================================
-        # 类型 3：M5 (T日盘后推荐 -> T+1早盘开盘买 -> T+2收盘卖，上班族专用)
-        # ============================================================
-        if mode == "M5":
-            # 1) 早盘执行昨日盘后推荐的买入（T+1 开盘买，严禁追高开或一字涨停）
+        # ------------------------------------------------------------
+        # V4(T+1开盘买->T+2收盘卖), V5(T+1开盘买->T+4收盘卖): 盘后选次日买
+        # ------------------------------------------------------------
+        if mode in ("V4", "V5"):
+            target_h = 1 if mode == "V4" else 3  # 从买入日算：V4持1晚(推荐日算T+2), V5持3晚(推荐日算T+4)
             if pending_buys and len(holdings) < max_slots and cash > 5000.0:
                 est_eq = cash + sum(p["shares"] * _last_c(t - 1, p["j"], p["entry_px"]) for p in holdings)
                 slot_b = (est_eq / float(max_slots)) * LOT_UTIL
                 held_set = {p["j"] for p in holdings}
-                for j, g_lo, g_hi in pending_buys:
+                for j in pending_buys:
                     if len(holdings) >= max_slots or cash < 5000.0:
                         break
                     if j in held_set:
@@ -756,15 +745,16 @@ def simulate_t1t2_100k(
                     if np.isnan(op_t) or np.isnan(prev_c):
                         continue
                     gap = op_t / prev_c - 1.0
-                    if ((op_t >= hi_t * 0.999) and (gap >= 0.095)) or gap < g_lo or gap > g_hi:
-                        continue
+                    if ((op_t >= hi_t * 0.999) and (gap >= 0.095)) or gap > 0.03 or gap < -0.05:
+                        continue  # 不追高开 >+3%
                     alloc = min(cash, slot_b)
+                    fee_b = alloc * BUY_FEE_OPEN
+                    total_fees_rmb += fee_b
                     cash -= alloc
-                    holdings.append({"j": j, "shares": (alloc / (1.0 + BUY_FEE_OPEN)) / op_t, "entry_px": op_t, "entry_t": t})
+                    holdings.append({"j": j, "shares": (alloc - fee_b) / op_t, "entry_px": op_t, "entry_t": t})
                     held_set.add(j)
             pending_buys = []
 
-            # 2) 收盘卖出 T+2 到期持仓（昨日早盘买的今日收盘正好隔日 T+1，即从推荐日算 T+2 收盘兑现！）
             if holdings:
                 still = []
                 for pos in holdings:
@@ -775,13 +765,19 @@ def simulate_t1t2_100k(
                     c_now = _vpx(cl, t, j)
                     if np.isnan(c_now) or dt_m[t, j] == 1:
                         still.append(pos); continue
-                    if zt[t, j] == 1 and hd < 3:
+                    if zt[t, j] == 1 and hd < target_h + 2:
                         still.append(pos); continue
-                    cash += pos["shares"] * c_now * (1.0 - SELL_FEE)
-                    trade_returns.append((c_now * (1.0 - SELL_FEE)) / (pos["entry_px"] * (1.0 + BUY_FEE_OPEN)) - 1.0)
-                    hold_days_list.append(hd)
-                    rsn = "涨停延续兑现" if hd > 1 else "次日买->第三日收盘卖"
-                    exit_reasons[rsn] = exit_reasons.get(rsn, 0) + 1
+                    if hd >= target_h:
+                        gross_val = pos["shares"] * c_now
+                        fee_s = gross_val * SELL_FEE
+                        total_fees_rmb += fee_s
+                        cash += (gross_val - fee_s)
+                        trade_returns.append((c_now * (1.0 - SELL_FEE)) / (pos["entry_px"] * (1.0 + BUY_FEE_OPEN)) - 1.0)
+                        hold_days_list.append(hd)
+                        rsn = "涨停顺延兑现" if hd > target_h else f"次日买->T+{target_h+1}收盘卖"
+                        exit_reasons[rsn] = exit_reasons.get(rsn, 0) + 1
+                    else:
+                        still.append(pos)
                 holdings = still
 
             pos_val = sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
@@ -789,22 +785,12 @@ def simulate_t1t2_100k(
             equity_curve[t - start_t] = eq_now
             pos_ratio_curve[t - start_t] = pos_val / max(eq_now, 1.0)
 
-            # 3) T 日盘后生成明日早盘买入推荐池
             if t + 1 < T and s_state[t] != 0 and len(holdings) < max_slots:
                 held_set = {p["j"] for p in holdings}
-                m5 = (
-                    np.isfinite(cl[t]) & (am[t] >= 0.8) & (zt[t] == 0) & (dt_m[t] == 0)
-                    & ((cl[t] >= ma60[t] * 0.95) | (zt15[t] >= 1))
-                    & (ret3[t] <= -0.05) & (ret3[t] >= -0.16)
-                    & (bias5[t] <= -0.025)
-                    & ((lsh[t] >= 0.015) | (vol_r[t] <= 0.85))
-                    & (qsp15[t] == 0) & (ush[t] <= 0.02)
-                )
-                rk = (-np.nan_to_num(ret3[t], nan=0.0) * 100.0) + (zt15[t] * 3.0) + (np.nan_to_num(lsh[t], nan=0.0) * 130.0)
-                top_j = _pick_top(m5, rk, (max_slots - len(holdings)) + 5, held_set)
-                pending_buys = [(j, -0.045, 0.015) for j in top_j]
+                m = np.isfinite(us[t]) & (us[t] >= 92.0) & (am[t] >= 0.6) & (qsp15[t] == 0)
+                pending_buys = _pick_top(m, us[t], (max_slots - len(holdings)) + 5, held_set)
 
-    # 汇总 6 年实盘账单
+    # 统计各项真实收益与摩擦透视
     sim_dates = bm_dates[start_t:]
     eq = equity_curve
     peak_eq = np.maximum.accumulate(eq)
@@ -862,63 +848,45 @@ def simulate_t1t2_100k(
         "calmar": round(calmar, 2), "avg_pos_pct": round(avg_pos, 1),
         "n_trades": len(trade_returns), "avg_hold": round(avg_hold, 1),
         "win_rate": round(win_r, 1), "pl_ratio": round(pl_ratio, 2),
+        "fees_rmb": round(total_fees_rmb, 0),
         "exit_reasons": exit_reasons, "yearly": yearly_stats,
     }
 
 
-def build_live_t1t2_lists(
+def build_live_v2_list(
     bm_dates: np.ndarray, codes: List[str], mats: Dict[str, np.ndarray],
     sent: Dict[str, np.ndarray], name_map: Dict[str, str], quotes_map: Dict[str, Dict]
-) -> Tuple[str, List[str], List[str]]:
+) -> Tuple[str, List[str]]:
     t = len(bm_dates) - 1
     d_str = str(bm_dates[t])
-    s_map = {0: "🔴 退潮核按钮期(建议空仓避险)", 1: "🔵 情绪冰点期(M6冰点金针最佳狙击窗)", 2: "🟡 正常轮动期(可打T+1/T+2)", 3: "🟢 情绪主升期(积极快打)"}
+    s_map = {0: "🔴 退潮核按钮期(建议空仓避险)", 1: "🔵 情绪冰点期(狙击窗口开启)", 2: "🟡 正常轮动期", 3: "🟢 情绪主升期"}
     hdr = (
         f"{d_str} | 情绪={s_map[int(sent['state'][t])]} | 涨停={int(sent['zt_cnt'][t])}家 | "
         f"跌停={int(sent['dt_cnt'][t])}家 | 炸板率={sent['blown_rate'][t]*100:.1f}% | "
         f"全主板上涨占比={sent['up_ratio'][t]*100:.1f}% | 昨涨停今溢价={sent['yest_zt_prem'][t]:+.2f}%"
     )
+    us = mats["uscore"][t]; am = mats["amt_yi"][t]; tr = mats["turn"][t]; amp = mats["amp1"][t]
+    pct = mats["pct"][t]; ret5 = mats["ret5"][t]; lsh = mats["lsh"][t]; ush = mats["ush"][t]
+    qsp = mats["qsp15"][t]; bad = mats["live_bad"][t]
 
-    cl = mats["close"][t]; pct = mats["pct"][t]; am = mats["amt_yi"][t]; tr = mats["turn"][t]
-    ret3 = mats["ret3"][t]; ret5 = mats["ret5"][t]; bias5 = mats["bias5"][t]
-    lsh = mats["lsh"][t]; ush = mats["ush"][t]; clv = mats["clv"][t]; vol_r = mats["vol_r"][t]
-    ma60 = mats["ma60"][t]; zt = mats["zt"][t]; dt_m = mats["dt"][t]
-    zt15 = mats["zt15"][t]; qsp15 = mats["qsp15"][t]; pos250 = mats["pos250"][t]; bad = mats["live_bad"][t]
-    base = np.isfinite(cl) & (am >= 0.8) & (zt == 0) & (dt_m == 0) & (bad == 0)
-
-    def _fmt(j: int) -> str:
-        c = codes[j]
-        q = quotes_map.get(c) or {}
-        px = q.get("raw_price", np.nan)
+    m = np.isfinite(us) & (us >= 92.0) & (am >= 0.6) & (qsp == 0) & (bad == 0)
+    idxs = np.where(m)[0]
+    idxs = idxs[np.argsort(-us[idxs])][:12]
+    lines = []
+    for j in idxs:
+        c = codes[int(j)]
+        px = (quotes_map.get(c) or {}).get("raw_price", np.nan)
         px_s = f"{px:.2f}" if pd.notna(px) else "-"
-        return (
-            f"- {c} {name_map.get(c, c)} 现价={px_s} | 当日={pct[j]:+.2f}% 3日={ret3[j]*100:+.1f}% 5日={ret5[j]*100:+.1f}% | "
-            f"下影={lsh[j]*100:.1f}% CLV={clv[j]:.2f} 量比={vol_r[j]:.2f} 换手={tr[j]:.2f}% 均额={am[j]:.2f}亿 水位={pos250[j]:.0f}%"
+        lines.append(
+            f"- {c} {name_map.get(c, c)} 现价={px_s} | V2反收割分={us[j]:.1f} | "
+            f"当日={pct[j]:+.2f}% 5日={ret5[j]*100:+.1f}% | 换手={tr[j]:.2f}% 振幅={amp[j]*100:.1f}% "
+            f"上影={ush[j]*100:.1f}% 下影={lsh[j]*100:.1f}% 均额={am[j]:.2f}亿"
         )
-
-    # 池 1：尾盘急跌金针 (M1/M2)
-    m_tail = (
-        base & (pct >= -6.5) & (pct <= 2.5)
-        & (ret3 <= -0.045) & (ret3 >= -0.16) & (cl >= ma60 * 0.94)
-        & (lsh >= 0.015) & (clv >= 0.50) & (qsp15 == 0) & (ush <= 0.02)
-    )
-    rk1 = (-np.nan_to_num(ret3, nan=0.0) * 100.0) + (np.nan_to_num(lsh, nan=0.0) * 150.0) + (np.nan_to_num(clv, nan=0.0) * 5.0)
-    i1 = np.where(m_tail)[0]; i1 = i1[np.argsort(-rk1[i1])][:8]
-
-    # 池 2：明日早盘平/低开接力 (M5)
-    m_open = (
-        base & ((cl >= ma60 * 0.95) | (zt15 >= 1))
-        & (ret3 <= -0.05) & (ret3 >= -0.16) & (bias5 <= -0.025)
-        & ((lsh >= 0.015) | (vol_r <= 0.85)) & (qsp15 == 0) & (ush <= 0.02)
-    )
-    rk2 = (-np.nan_to_num(ret3, nan=0.0) * 100.0) + (zt15 * 3.0) + (np.nan_to_num(lsh, nan=0.0) * 130.0)
-    i2 = np.where(m_open)[0]; i2 = i2[np.argsort(-rk2[i2])][:8]
-
-    return hdr, [_fmt(int(j)) for j in i1], [_fmt(int(j)) for j in i2]
+    return hdr, lines
 
 
 def main():
-    parser = argparse.ArgumentParser(description="闪电 T+1/T+2 全主板6年盲测与10万实盘六流派PK引擎")
+    parser = argparse.ArgumentParser(description="闪电 T+1/T+2 V2.0 · 反向真因子与摩擦穿透验真引擎")
     parser.add_argument("--years", type=int, default=6)
     parser.add_argument("--http-workers", type=int, default=32)
     parser.add_argument("--cache-dir", type=str, default=".cache_evaluator_v11")
@@ -927,9 +895,9 @@ def main():
 
     t_start = time.time()
     pool_df, bm_df, name_map, quotes_map, fetch_note = load_cached_or_fetch(args.cache_dir, args.years, args.http_workers)
-    bm_dates, codes, mats, sent, bm_close = build_t1t2_matrices(pool_df, bm_df, quotes_map)
+    bm_dates, codes, mats, sent, bm_close = build_v2_matrices(pool_df, bm_df, quotes_map)
 
-    factor_rows = run_t1t2_factor_audit(mats)
+    gvn_rows = run_gross_vs_net_audit(mats)
 
     bm_sub = bm_close[130:]
     bm_final = 100000.0 * (bm_sub[-1] / bm_sub[0])
@@ -937,42 +905,36 @@ def main():
     bm_mdd = float(np.min(bm_sub / np.maximum.accumulate(bm_sub) - 1.0)) * 100.0
 
     strategies = [
-        ("M1_尾盘金针隔夜(T尾盘买->T+1开盘卖·扣0.30%)", "M1"),
-        ("M2_尾盘金针隔日(T尾盘买->T+1收盘卖·涨停顺延)", "M2"),
-        ("M3_尾盘趋势首阴(T尾盘买->T+2收盘卖·拿2天)", "M3"),
-        ("M4_尾盘强势抢筹(T尾盘买光头阳->T+1收盘卖)", "M4"),
-        ("M5_盘后选次日买(T晚选->T+1开盘买->T+2收盘卖)", "M5"),
-        ("M6_情绪冰点狙击(仅冰点日T尾盘买->T+1卖·平时空仓)", "M6"),
+        ("V1_尾盘买T+1开盘卖(反向真因子92+·1日轮动·扣0.30%)", "V1"),
+        ("V2_尾盘买T+1收盘卖(反向真因子92+·涨停顺延·扣0.30%)", "V2"),
+        ("V3_尾盘买T+2收盘卖(反向真因子92+·持2日摊薄摩擦)", "V3"),
+        ("V4_盘后选次日买T+2(T晚选->T+1开盘买->T+2收盘卖)", "V4"),
+        ("V5_盘后选次日买T+4(T晚选->T+1开盘买->T+4收盘卖)", "V5"),
+        ("V6_极品狙击降频T+2(仅冰点/主升+95分+低换手超跌)", "V6"),
     ]
 
     t_sim = time.time()
-    res_list = [simulate_t1t2_100k(nm, bm_dates, mats, sent, m_id, 100000.0) for nm, m_id in strategies]
-    log(f"[Sim Done] 6套 T+1/T+2 10万元实盘仿真完成 ({time.time()-t_sim:.2f}s)")
+    res_list = [simulate_v2_100k(nm, bm_dates, mats, sent, m_id, 100000.0) for nm, m_id in strategies]
+    log(f"[Sim Done] 6套 V2.0 反向真因子 10 万实盘仿真完成 ({time.time()-t_sim:.2f}s)")
 
-    st_sub = sent["state"][130:]
-    s_dist = (
-        f"退潮空仓={np.mean(st_sub==0)*100:.1f}% | 冰点抄底={np.mean(st_sub==1)*100:.1f}% | "
-        f"正常轮动={np.mean(st_sub==2)*100:.1f}% | 情绪主升={np.mean(st_sub==3)*100:.1f}%"
-    )
-    sent_hdr, l_tail, l_open = build_live_t1t2_lists(bm_dates, codes, mats, sent, name_map, quotes_map)
-
+    sent_hdr, live_lines = build_live_v2_list(bm_dates, codes, mats, sent, name_map, quotes_map)
     elapsed = time.time() - t_start
     now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
 
     lines = [
-        "=== 闪电T+1_T+2_全主板6年盲测与10万实盘PK数据包 ===",
-        f"[META] 本金=100,000元 | 范围=全沪深主板{len(codes)}只 | 区间={bm_dates[130]}~{bm_dates[-1]} | T+1铁律+涨跌停+碎股+0.25%/0.30%摩擦 | 数据={fetch_note} | 耗时={elapsed:.0f}秒 | 生成={now_str}",
+        "=== 闪电V2.0_反向真因子T+1_T+2全主板6年与10万PK数据包 ===",
+        f"[META] 本金=100,000元 | 范围=全沪深主板{len(codes)}只 | 区间={bm_dates[130]}~{bm_dates[-1]} | 数据={fetch_note} | 耗时={elapsed:.0f}秒 | 生成={now_str}",
         f"[BENCHMARK] 同期10万买上证指数: 期末={bm_final:,.0f}元 | 年化={bm_cagr:+.2f}% | 最大回撤={bm_mdd:.2f}%",
-        f"[SENTIMENT_6Y] 全主板6年短线情绪分布: {s_dist}",
-        "\n[FACTORS_3HORIZON 12大超短因子三口径独立IC(看清早盘卖还是尾盘卖、当天买还是次日买)] 因子 | 隔夜(C0->O1) | 尾盘T+1(C0->C1) | 次日T+2(O1->C2)",
+        "\n[GROSS_VS_NET 反向真因子五口径毛收益vs扣费后净收益验真(Top5%即>=95分)] 口径 | Rank_IC(胜率) | Top5%单次毛收益 | 双边摩擦 | Top5%扣费净收益(正期率) | Q1减Q5毛超额",
     ]
-    for r in factor_rows:
+    for r in gvn_rows:
         lines.append(
-            f"- {r['label']} | C0->O1={r['ic_o1']:+.4f}({r['w_o1']:.0f}%) | "
-            f"C0->C1={r['ic_c1']:+.4f}({r['w_c1']:.0f}%) | O1->C2={r['ic_o2']:+.4f}({r['w_o2']:.0f}%)"
+            f"- {r['label']} | IC={r['ic']:+.4f}({r['ic_win']:.0f}%) | "
+            f"毛={r['top5_gross']:+.3f}% | 费=-{r['fee_pct']:.2f}% | "
+            f"净={r['top5_net']:+.3f}%(胜{r['top5_net_win']:.0f}%) | Q1-Q5={r['q1_q5']:+.3f}%"
         )
 
-    lines.append("\n[PK_100K 六大T+1/T+2流派10万元6年实盘对决] 流派 | 期末资金 | 总收益 | 年化(年均盈亏) | 最大回撤(浮亏元) | Calmar | 均仓位 | 笔数(均持天/胜率/盈亏比) | 滚动1年(中位/最好/最差/赚钱率)")
+    lines.append("\n[PK_100K 六大V2.0反向真因子方案10万元6年实盘对决] 方案 | 期末资金 | 总收益 | 年化(年均盈亏) | 最大回撤(浮亏元) | Calmar | 均仓位 | 笔数(均持天/胜率/盈亏比) | 6年累计摩擦税费 | 滚动1年(中位/最好/最差/赚钱率)")
     for r in res_list:
         lines.append(
             f"- {r['name']} | 期末={r['final_eq']:,.0f}元 | 总={r['total_ret_pct']:+.1f}% | "
@@ -980,38 +942,32 @@ def main():
             f"最大回撤={r['max_dd_pct']:.2f}%({r['max_dd_rmb']:+,.0f}元@{r['max_dd_date']}) | "
             f"Calmar={r['calmar']:.2f} | 仓位={r['avg_pos_pct']:.0f}% | "
             f"交易={r['n_trades']}笔(均{r['avg_hold']:.1f}天/胜{r['win_rate']:.1f}%/盈亏比{r['pl_ratio']:.2f}) | "
+            f"累计摩擦={r['fees_rmb']:,.0f}元 | "
             f"滚动1年:[中位{r['med_1y_ret']:+.1f}% / 最好{r['best_1y_ret']:+.1f}% / 最差{r['worst_1y_ret']:+.1f}% / 赚钱率{r['pos_1y_win']:.0f}%]"
         )
 
     lines.append("\n[YEARLY_100K 逐年10万元实盘盈亏账单(每年按10万起点计)]")
     for r in res_list:
         yp = [f"{y['year']}:{y['ret_pct']:+.1f}%({y['pnl_100k']:+,.0f}元,撤{y['mdd_pct']:.1f}%,仓{y['avg_pos']:.0f}%)" for y in r["yearly"]]
-        lines.append(f"- {r['name'][:12]} | " + " | ".join(yp))
-
-    lines.append("\n[EXIT_BREAKDOWN 真实成交离场分布]")
-    for r in res_list:
-        ex_s = " ".join(f"{k}:{v}" for k, v in sorted(r["exit_reasons"].items(), key=lambda kv: -kv[1]))
-        lines.append(f"- {r['name'][:12]} | {ex_s}")
+        lines.append(f"- {r['name'][:14]} | " + " | ".join(yp))
 
     lines.append(f"\n[LIVE_SENTIMENT 最新交易日情绪温度计] {sent_hdr}")
-    lines.append("[LIVE_TAIL 当日尾盘14:55低吸参考池 (M1/M2: 急跌金针+0量化上影)]")
-    lines.extend(l_tail if l_tail else ["- 当日无符合严苛条件的尾盘金针标的"])
-    lines.append("\n[LIVE_NEXT_OPEN 明日早盘平/低开买入参考池 (M5: 盘后选->次日买->第三日卖)]")
-    lines.extend(l_open if l_open else ["- 当日无符合严苛条件的次日早盘低吸标的"])
-    lines.append("=== END OF T+1 T+2 REPORT ===")
+    lines.append("[LIVE_V2_TOP12 反向真因子92+精选观察池 (极低换手+极窄振幅+零上下影+静默超跌)]")
+    lines.extend(live_lines if live_lines else ["- 当日无符合条件标的"])
+    lines.append("=== END OF V2.0 REPORT ===")
 
     ai_text = "\n".join(lines)
     if os.path.dirname(args.text_output):
         os.makedirs(os.path.dirname(args.text_output), exist_ok=True)
     with open(args.text_output, "w", encoding="utf-8") as f:
         f.write(ai_text)
-    log(f"[TXT] 报告已保存: {args.text_output}")
+    log(f"[TXT] V2.0 报告已保存: {args.text_output}")
 
     gh_summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if gh_summary:
         try:
             with open(gh_summary, "a", encoding="utf-8") as sf:
-                sf.write("### ⚡ 闪电 T+1/T+2 · 全主板 6 年盲测与 10 万 PK 报告（已发布至「发行版」可直下 TXT）\n\n```text\n")
+                sf.write("### ⚡ 闪电 V2.0 · 反向真因子 T+1/T+2 6年盲测与10万PK（已发至「发行版」直下TXT）\n\n```text\n")
                 sf.write(ai_text)
                 sf.write("\n```\n")
         except Exception as exc:
