@@ -275,7 +275,7 @@
     }
 
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background-color: var(--bg-canvas); background-image: var(--bg-canvas-glow); background-attachment: fixed; color: var(--txt-1); padding: 9px 9px 26px 9px; transition: background-color .2s, color .2s; }
+    body { margin: 0; background-color: var(--bg-canvas); background-image: var(--bg-canvas-glow); background-repeat: no-repeat; color: var(--txt-1); padding: 9px 9px 26px 9px; }
     .wrap { max-width: 1380px; margin: 0 auto; }
     .num { font-variant-numeric: tabular-nums; }
 
@@ -1055,7 +1055,9 @@
           <div class="dsb-title">🩺 一键诊股独立工作台 · 汉字/代码/截图 1 秒出红黑榜</div>
           <div class="dsb-tip">单股直开详情 · 多股同屏按诊分排榜</div>
         </div>
-        <input type="text" id="diagSearchInput" class="dsb-input" enterkeyhint="search" placeholder="直接输主板中文名或6位代码，多只用空格隔开（如：黑芝麻 600519 华润三九）">
+        <form id="diagSearchForm" onsubmit="event.preventDefault();submitDiagStudio();" style="margin:0;padding:0;">
+          <input type="text" id="diagSearchInput" class="dsb-input" placeholder="直接输主板中文名或6位代码，多只用空格隔开（如：黑芝麻 600519 华润三九）">
+        </form>
         <input type="file" id="diagOcrFileInput" accept="image/*" style="display:none" onchange="handleDiagOcrFile(this)">
         <div class="dsb-acts">
           <div class="dsb-acts-l">
@@ -1532,9 +1534,11 @@ function _fallbackCopy(val, label) {
 }
 let IS_DIAG_COMPOSING = false;
 let IS_DIAG_OCR_BUSY = false;
+let DIAG_INPUT_TOUCH_TS = 0;
 let TESS_PROMISE = null;
 function isModalOrInputBusy() {
   if (IS_DIAG_COMPOSING || IS_DIAG_OCR_BUSY) return true;
+  if (Date.now() - DIAG_INPUT_TOUCH_TS < 2500) return true;
   const ae = document.activeElement;
   if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) return true;
   if (document.querySelector(".modal-bg.show")) return true;
@@ -1558,37 +1562,12 @@ function bindDiagSearchInputOnce() {
   const dInp = document.getElementById("diagSearchInput");
   if (!dInp || dInp.dataset.boundOnce === "1") return;
   dInp.dataset.boundOnce = "1";
-  dInp.addEventListener("compositionstart", () => { IS_DIAG_COMPOSING = true; });
-  dInp.addEventListener("compositionend", () => { IS_DIAG_COMPOSING = false; });
-  dInp.addEventListener("paste", e => {
-    try {
-      const txt = (e.clipboardData || window.clipboardData).getData("text");
-      if (txt && /[\r\n\t]/.test(txt)) {
-        e.preventDefault();
-        const flat = txt.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
-        const start = dInp.selectionStart ?? dInp.value.length;
-        const end = dInp.selectionEnd ?? dInp.value.length;
-        dInp.value = dInp.value.slice(0, start) + flat + dInp.value.slice(end);
-        const pos = start + flat.length;
-        try { dInp.setSelectionRange(pos, pos); } catch (_) {}
-      }
-    } catch (_) {}
-  });
-  dInp.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !IS_DIAG_COMPOSING && e.keyCode !== 229) {
-      e.preventDefault();
-      submitDiagStudio();
-    }
-  });
-  dInp.addEventListener("blur", () => {
-    IS_DIAG_COMPOSING = false;
-    setTimeout(() => {
-      if (PENDING_BG_REDRAW && !isModalOrInputBusy()) {
-        PENDING_BG_REDRAW = false;
-        renderAll();
-      }
-    }, 180);
-  });
+  // 零拦截原则：绝不绑 keydown / paste / blur重绘，只做只读防抖护盾，彻底保持原生输入法通道纯净
+  dInp.addEventListener("touchstart", () => { DIAG_INPUT_TOUCH_TS = Date.now(); }, { passive: true });
+  dInp.addEventListener("focus", () => { DIAG_INPUT_TOUCH_TS = Date.now(); });
+  dInp.addEventListener("compositionstart", () => { IS_DIAG_COMPOSING = true; DIAG_INPUT_TOUCH_TS = Date.now(); });
+  dInp.addEventListener("compositionend", () => { IS_DIAG_COMPOSING = false; DIAG_INPUT_TOUCH_TS = Date.now(); });
+  dInp.addEventListener("blur", () => { IS_DIAG_COMPOSING = false; });
 }
 function openMoreDrawer() { const el = document.getElementById("moreDrawerBg"); if (el) el.classList.add("show"); }
 function closeMoreDrawer() { const el = document.getElementById("moreDrawerBg"); if (el) el.classList.remove("show"); }
@@ -1726,13 +1705,21 @@ async function ghReq(path, method = "GET", body = null) {
   if (!resp.ok) { const e = new Error(data.message || ("HTTP " + resp.status)); e.status = resp.status; throw e; }
   return data;
 }
+async function ghGetJsonRaw(filePath) {
+  const pat = getPat();
+  if (!pat || !REPO || REPO.indexOf("/") === -1) throw new Error("未绑定遥控钥匙");
+  const rawResp = await fetch(`https://api.github.com/repos/${REPO}/contents/${filePath}?ref=main&_=${Date.now()}`, {
+    headers: { "Authorization": "Bearer " + pat, "Accept": "application/vnd.github.raw" },
+    cache: "no-store",
+  });
+  if (!rawResp.ok) throw new Error("HTTP " + rawResp.status);
+  return await rawResp.json();
+}
 async function ghGetJson(filePath) {
   const res = await ghReq(`contents/${filePath}?ref=main`);
   if (res && res.content) return { sha: res.sha, data: JSON.parse(b64ToUtf8(res.content)) };
-  const rawResp = await fetch(`https://api.github.com/repos/${REPO}/contents/${filePath}?ref=main&_=${Date.now()}`, {
-    headers: { "Authorization": "Bearer " + getPat(), "Accept": "application/vnd.github.raw" }
-  });
-  return { sha: res ? res.sha : null, data: await rawResp.json() };
+  const data = await ghGetJsonRaw(filePath);
+  return { sha: res ? res.sha : null, data };
 }
 function ghUpdateJson(filePath, modifierFn, msg, defaultVal = []) {
   const run = GH_QUEUE.then(async () => {
@@ -2759,13 +2746,18 @@ function goToDiagStudio() {
   ACTIVE_ROOM = "diag";
   renderAll();
   const box = document.getElementById("diagStudioBox");
-  if (box) { try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {} }
-  hydrateMissingDiagRowsSilent();
+  if (box) {
+    try {
+      const rect = box.getBoundingClientRect();
+      if (rect.top < 0 || rect.top > window.innerHeight * 0.65) {
+        window.scrollTo(0, Math.max(0, window.scrollY + rect.top - 12));
+      }
+    } catch (_) {}
+  }
 }
 function switchRoom(rm) {
   ACTIVE_ROOM = rm;
   renderAll();
-  if (rm === "diag") hydrateMissingDiagRowsSilent();
 }
 function setSubFilter(rm, sub) { SUB_FILTER[rm] = sub; renderAll(); }
 function toggleHubWatchFold() { HUB_WATCH_OPEN = !HUB_WATCH_OPEN; renderTable(); }
@@ -5773,14 +5765,14 @@ async function triggerSingleStockCloudCalc(code) {
       if (tries > 12) { clearInterval(CLOUD_POLL_TIMER); CLOUD_POLL_TIMER = null; return; }
       try {
         if (getPat() && REPO) {
-          const g1 = await ghGetJson("docs/data.json");
-          if (g1 && g1.data && Array.isArray(g1.data.rows)) {
-            const hit = g1.data.rows.find(x => String(x.code || "").trim() === c && !x.need_calc);
+          const d1 = await ghGetJsonRaw("docs/data.json");
+          if (d1 && Array.isArray(d1.rows)) {
+            const hit = d1.rows.find(x => String(x.code || "").trim() === c && !x.need_calc);
             if (hit) {
               clearInterval(CLOUD_POLL_TIMER); CLOUD_POLL_TIMER = null;
-              STATE = g1.data;
-              const g2 = await ghGetJson("docs/charts.json").catch(() => null);
-              if (g2 && g2.data) { CHARTS_MAP = g2.data; CHARTS_LOADED = true; }
+              STATE = d1;
+              const c2 = await ghGetJsonRaw("docs/charts.json").catch(() => null);
+              if (c2 && typeof c2 === "object") { CHARTS_MAP = c2; CHARTS_LOADED = true; }
               mergeLocalCachesIntoState();
               renderAll();
               if (OPEN_CODE === c) openStockDetail(c, OPEN_VIEW_SYS, { preserveScroll: true });
@@ -6428,7 +6420,8 @@ async function loadNewsRadar(manual = false) {
   }
 
   NEWS_ITEMS = classifyRelevantNews(rawAll);
-  if (!isModalOrInputBusy() || document.getElementById('newsModal').classList.contains('show')) renderNewsUI();
+  const newsOpen = document.getElementById('newsModal').classList.contains('show');
+  if (newsOpen || (!isModalOrInputBusy() && ACTIVE_ROOM !== "diag")) renderNewsUI();
   if (manual) {
     showToast(NEWS_ITEMS.length ? `✅ 已刷新！筛出 <b>${NEWS_ITEMS.length}</b> 条与你题材/个股相关的有效电报` : "✅ 已刷新！当前暂无与你题材相关的未读电报", "done", 3200);
   }
@@ -6523,8 +6516,8 @@ async function syncRefreshAll(silent = false) {
     let newState = null;
     if (getPat() && REPO) {
       try {
-        const g1 = await ghGetJson("docs/data.json");
-        if (g1 && g1.data && Array.isArray(g1.data.rows)) newState = g1.data;
+        const d1 = await ghGetJsonRaw("docs/data.json");
+        if (d1 && Array.isArray(d1.rows)) newState = d1;
       } catch (_) {}
     }
     if (!newState) {
@@ -6543,8 +6536,8 @@ async function syncRefreshAll(silent = false) {
       if (needCharts) {
         if (getPat() && REPO) {
           try {
-            const g2 = await ghGetJson("docs/charts.json");
-            if (g2 && g2.data && typeof g2.data === "object") { CHARTS_MAP = g2.data; CHARTS_LOADED = true; chartsReloaded = true; }
+            const c2 = await ghGetJsonRaw("docs/charts.json");
+            if (c2 && typeof c2 === "object") { CHARTS_MAP = c2; CHARTS_LOADED = true; chartsReloaded = true; }
           } catch (_) {}
         }
         if (!chartsReloaded) { await ensureChartsLoaded(true); chartsReloaded = true; }
@@ -6583,11 +6576,17 @@ function toggleAutoLive() {
   showToast(AUTO_LIVE ? "🟢 已开启 15 秒实时现价自动刷新" : "⏸️ 已暂停 15 秒自动刷新", AUTO_LIVE ? "done" : "warn", 2200);
 }
 
-// 三星 Fold8 Ultra 折叠屏展开/闭合实时无感重排（不重载、不丢状态、ECharts自动适配新宽）
+// 三星 Fold8 Ultra 折叠屏展开/闭合实时无感重排（严格忽略软键盘弹出引起的纯高度变化，绝不干扰输入法！）
 let RESIZE_DEBOUNCE = null;
+let LAST_WIN_W = window.innerWidth;
 function handleFoldResize() {
+  const curW = window.innerWidth;
+  if (Math.abs(curW - LAST_WIN_W) <= 20) return;
+  LAST_WIN_W = curW;
+  if (isModalOrInputBusy()) return;
   if (RESIZE_DEBOUNCE) clearTimeout(RESIZE_DEBOUNCE);
   RESIZE_DEBOUNCE = setTimeout(() => {
+    if (isModalOrInputBusy()) return;
     const nowCompact = window.innerWidth < 680;
     if (nowCompact !== IS_COMPACT_VIEW) {
       IS_COMPACT_VIEW = nowCompact;
@@ -6597,16 +6596,17 @@ function handleFoldResize() {
     try { if (CHIP_INST) CHIP_INST.resize(); } catch (_) {}
     try { if (ZOOM_INST) ZOOM_INST.resize(); } catch (_) {}
     ACTIVE_CHARTS.forEach(ch => { try { ch.resize(); } catch (_) {} });
-  }, 160);
+  }, 180);
 }
 window.addEventListener("resize", handleFoldResize);
 window.addEventListener("orientationchange", handleFoldResize);
 
-// 每次切回前台自动保鲜：若离开超过 45 秒，静默拉取最新云端与实时价，一打开永远最新！
+// 切回前台自动保鲜：若正在诊股区或输入中则严禁打断，离开超 60 秒且空闲时才静默同步
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
     pullNativeAutoLaowangIfAny();
-    if (Date.now() - LAST_WAKE_SYNC_MS > 45000) {
+    if (isModalOrInputBusy()) return;
+    if (ACTIVE_ROOM !== "diag" && Date.now() - LAST_WAKE_SYNC_MS > 60000) {
       syncRefreshAll(true);
     } else if (AUTO_LIVE) {
       refreshLiveQuotes();
@@ -6623,12 +6623,11 @@ document.addEventListener("visibilitychange", () => {
   ACTIVE_ROOM = "hold";
 
   renderAll();
-  refreshLiveQuotes();
-  setTimeout(() => syncRefreshAll(true), 800);
-  setTimeout(() => ensureChartsLoaded(false), 1600);
-  loadNewsRadar(false);
   checkLaowangHashReturn();
-  LIVE_TIMER = setInterval(() => { if (AUTO_LIVE) refreshLiveQuotes(); }, 15000);
+  // 彻底消灭启动前 5 秒主线程风暴：不再启动时重拉 data.json / charts.json（网页已自带最新快照，charts.json 点详情按需懒加载）
+  setTimeout(() => { if (AUTO_LIVE && !isModalOrInputBusy()) refreshLiveQuotes(); }, 1200);
+  setTimeout(() => { if (!isModalOrInputBusy() && ACTIVE_ROOM !== "diag") loadNewsRadar(false); }, 3500);
+  LIVE_TIMER = setInterval(() => { if (AUTO_LIVE && !isModalOrInputBusy()) refreshLiveQuotes(); }, 15000);
 })();
 
 
