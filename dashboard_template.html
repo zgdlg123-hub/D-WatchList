@@ -1084,6 +1084,248 @@
     .btn-gray { background: var(--btn-muted-bg); color: var(--btn-muted-txt); }
     .sell-box { margin-top: 10px; padding: 10px; border-radius: 10px; background: rgba(217,119,6,0.14); border: 1.2px solid rgba(245,158,11,0.48); }
     .foot { margin-top: 12px; font-size: 10.8px; color: var(--txt-3); text-align: center; line-height: 1.5; }
+
+    /* ===== V22.0 AI 盯盘指挥台（100% 纯中文 · 跟随 5 套高定皮肤 · 毫秒级纯SVG与局部DOM刷新） ===== */
+    .top-chip.cmd-entry {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1.4px solid var(--border-strong); color: var(--gold);
+      box-shadow: 0 2px 12px rgba(246,196,69,0.24), inset 0 1px 0 rgba(255,255,255,0.24);
+    }
+    .top-chip.home-back-chip {
+      display: none; background: rgba(56,189,248,0.18); border-color: rgba(125,211,252,0.58); color: #7dd3fc;
+    }
+    .top-chip.home-back-chip.show { display: inline-flex; }
+    html[data-theme="ivory_gold"] .top-chip.home-back-chip { color: #1d4ed8; background: #e0f2fe; }
+    .retry-live-chip {
+      display: none; border: 1.3px solid #ff4d5a; background: rgba(220,38,38,0.28); color: #fecdd3;
+      border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    .retry-live-chip.show { display: inline-flex; align-items: center; gap: 4px; }
+    .ds-head-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .ds-home-btn {
+      background: var(--gold-grad); color: var(--gold-text-on); border: none;
+      border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 900; cursor: pointer;
+      white-space: nowrap; box-shadow: var(--gold-glow);
+    }
+
+    .ai-cmd-view { display: none; max-width: 1380px; margin: 0 auto; }
+    .ai-cmd-view.show { display: block; }
+    .ac-shell {
+      background: var(--bg-card); background-image: var(--card-sheen);
+      border: 1.5px solid var(--border-strong); border-radius: 16px;
+      overflow: hidden; box-shadow: inset 0 1px 0 var(--bevel-top), 0 18px 46px rgba(0,0,0,0.62);
+    }
+    .ac-winbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; background: var(--nav-bg); border-bottom: 1px solid var(--border);
+    }
+    .ac-win-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ac-dots { display: inline-flex; gap: 5px; flex-shrink: 0; }
+    .ac-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+    .ac-win-title { font-size: 12px; font-weight: 900; color: var(--txt-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-win-r { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ac-top-btn {
+      border: 1px solid var(--border); background: var(--pill-bg); color: var(--pill-txt);
+      border-radius: 8px; padding: 4.5px 9px; font-size: 11.4px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .ac-top-btn.on { border-color: #22e58b; color: #34f59f; background: rgba(16,185,129,0.20); }
+    .ac-top-btn.gold { background: var(--gold-grad); border-color: transparent; color: var(--gold-text-on); box-shadow: var(--gold-glow); }
+    .ac-top-btn.home { background: linear-gradient(135deg, #38bdf8, #2563eb); border-color: #93c5fd; color: #ffffff; }
+
+    /* 窗口1：顶栏总控头 */
+    .ac-hero {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(170px, 0.9fr) minmax(130px, 0.65fr); gap: 10px;
+      align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(145deg, rgba(255,212,102,0.08), transparent 60%);
+    }
+    @media (max-width: 780px) { .ac-hero { grid-template-columns: 1fr; gap: 9px; padding: 10px 11px; } }
+    .ac-hero-l { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .ac-term-ico {
+      width: 50px; height: 50px; border-radius: 12px; flex-shrink: 0;
+      background: #07130f; border: 1.6px solid #22e58b; color: #34f59f;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900;
+      box-shadow: 0 0 18px rgba(34,229,139,0.25);
+    }
+    .ac-h-info { min-width: 0; flex: 1; }
+    .ac-h-r1 { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ac-h-title { font-size: 18px; font-weight: 900; color: var(--txt-1); letter-spacing: 0.3px; }
+    .ac-h-tag { font-size: 10.4px; font-weight: 900; padding: 2px 7px; border-radius: 6px; border: 1px solid #22e58b; color: #34f59f; background: rgba(16,185,129,0.16); }
+    .ac-h-live { font-size: 11.4px; color: var(--txt-2); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ac-pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #22e58b; display: inline-block; box-shadow: 0 0 8px #22e58b; }
+    .ac-pulse-dot.err { background: #ff4d5a; box-shadow: 0 0 8px #ff4d5a; }
+    .ac-temp-row { margin-top: 6px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ac-temp-bar { flex: 1; min-width: 90px; max-width: 170px; height: 6px; border-radius: 999px; background: var(--bg-elev); overflow: hidden; }
+    .ac-temp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22e58b, #f5c242, #ff4d5a); transition: width .25s; }
+    .ac-temp-txt { font-size: 10.6px; font-weight: 800; color: var(--gold); }
+    .ac-hero-mid { text-align: center; }
+    @media (max-width: 780px) { .ac-hero-mid { text-align: left; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } }
+    .ac-big-cnt {
+      font-size: 38px; font-weight: 900; line-height: 1; letter-spacing: -1px;
+      color: var(--txt-1); font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 16px rgba(255,224,130,0.24);
+    }
+    .ac-big-sub { font-size: 10.8px; color: var(--txt-3); margin-top: 4px; font-weight: 700; }
+    .ac-hero-stats { display: flex; flex-direction: column; gap: 4px; }
+    @media (max-width: 780px) { .ac-hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } }
+    .ac-st-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--bg-card-2); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 4px 9px;
+      font-size: 11.2px; color: var(--txt-3); font-weight: 800;
+    }
+    .ac-st-row b { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--txt-1); }
+    .ac-st-row b.g { color: #34f59f; }
+    .ac-st-row b.y { color: var(--gold); }
+    .ac-st-row b.r { color: #ff6b7a; }
+
+    /* 持仓生死心跳条 */
+    .ac-hold-bar {
+      display: none; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);
+      background: rgba(29,78,216,0.12);
+    }
+    .ac-hold-bar.show { display: block; }
+    .ac-hold-hd { font-size: 11.2px; font-weight: 900; color: #93c5fd; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .ac-hold-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ac-hold-pill {
+      border: 1.2px solid rgba(56,189,248,0.52); background: var(--bg-card-2); color: var(--txt-1);
+      border-radius: 10px; padding: 6px 10px; font-size: 11.4px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .ac-hold-pill.danger { border-color: #ff4d5a; background: rgba(220,38,38,0.26); color: #ffe4e6; }
+    .ac-hold-pill.profit { border-color: #22e58b; background: rgba(16,185,129,0.20); }
+
+    /* 主体双栏网格 */
+    .ac-body { display: grid; grid-template-columns: 285px minmax(0, 1fr); gap: 10px; padding: 10px; }
+    @media (max-width: 840px) { .ac-body { grid-template-columns: 1fr; gap: 9px; padding: 8px; } }
+    .ac-left { display: flex; flex-direction: column; gap: 7px; }
+    @media (max-width: 840px) { .ac-left { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } }
+    @media (max-width: 440px) { .ac-left { grid-template-columns: 1fr; } }
+
+    .ac-worker {
+      background: var(--bg-card-2); border: 1.2px solid var(--border-subtle); border-radius: 11px;
+      padding: 8.5px 10px; cursor: pointer; transition: border-color .14s;
+    }
+    .ac-worker.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,212,102,0.24); }
+    .ac-w-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .ac-w-name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: var(--txt-1); }
+    .ac-w-ico {
+      width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 900; flex-shrink: 0; border: 1px solid currentColor;
+    }
+    .ac-w-st { font-size: 10px; font-weight: 900; padding: 1.5px 6px; border-radius: 5px; border: 1px solid var(--border-subtle); color: #34f59f; background: rgba(16,185,129,0.14); }
+    .ac-w-st.scan { color: #fde047; border-color: rgba(250,204,21,0.55); background: rgba(217,119,6,0.20); }
+    .ac-w-desc { font-size: 10.6px; color: var(--txt-3); line-height: 1.4; }
+    .ac-w-meta { font-size: 10.8px; color: var(--txt-2); font-weight: 800; margin-top: 4px; display: flex; justify-content: space-between; }
+    .ac-w-bar { height: 4px; border-radius: 999px; background: rgba(148,163,184,0.20); overflow: hidden; margin-top: 5px; }
+    .ac-w-fill { height: 100%; border-radius: 999px; transition: width .25s; }
+
+    .ac-right { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+    .ac-pane {
+      background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 11px; min-width: 0;
+    }
+    .ac-pane-hd {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 11.4px; font-weight: 900; color: var(--gold); margin-bottom: 8px;
+    }
+    .ac-pane-sub { font-size: 10.4px; font-weight: 700; color: var(--txt-3); }
+
+    /* 窗口3：热票卡 + 6节点发光流水线 */
+    .ac-hot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 9px; }
+    @media (max-width: 680px) { .ac-hot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .ac-hot-card {
+      background: var(--bg-card); border: 1.2px solid var(--border-subtle); border-radius: 9px;
+      padding: 7px 8px; cursor: pointer; min-width: 0;
+    }
+    .ac-hot-card.sel { border-color: var(--gold); background: rgba(255,212,102,0.12); }
+    .ac-hc-r1 { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .ac-hc-nm { font-size: 12px; font-weight: 900; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-hc-sc { font-size: 11.2px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .ac-hc-r2 { font-size: 10.4px; color: var(--txt-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-hc-r3 { font-size: 10.2px; font-weight: 800; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .ac-flow-nodes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 9px; }
+    @media (max-width: 520px) { .ac-flow-nodes { grid-template-columns: repeat(3, 1fr); gap: 6px; } }
+    .ac-fnode {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      padding: 5px 2px; border-radius: 9px; border: 1px solid transparent;
+    }
+    .ac-fnode.active { background: rgba(255,212,102,0.12); border-color: var(--border-strong); }
+    .ac-fnode-ring {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid currentColor;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900;
+      background: rgba(6,9,16,0.72);
+    }
+    .ac-fnode.pulse .ac-fnode-ring { box-shadow: 0 0 14px currentColor; transform: scale(1.06); }
+    .ac-fnode-lbl { font-size: 10.4px; font-weight: 800; color: var(--txt-2); white-space: nowrap; }
+    .ac-fnode-cnt { font-size: 9.8px; color: var(--txt-3); font-variant-numeric: tabular-nums; }
+
+    .ac-kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 520px) { .ac-kpi-4 { grid-template-columns: repeat(2, 1fr); } }
+    .ac-kpi-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 8px; }
+    .ac-kpi-k { font-size: 10px; color: var(--txt-3); font-weight: 700; }
+    .ac-kpi-v { font-size: 15px; font-weight: 900; color: var(--txt-1); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    /* 窗口4 + 窗口5：因子拆解 + 实时运行日志 */
+    .ac-mid-2 { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 9px; }
+    @media (max-width: 720px) { .ac-mid-2 { grid-template-columns: 1fr; } }
+    .ac-fac-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .ac-fac-name { font-size: 15.5px; font-weight: 900; color: var(--txt-1); }
+    .ac-fac-tri { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; font-size: 10.8px; font-weight: 800; }
+    .ac-fac-tri span { padding: 2px 7px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--txt-2); }
+    .ac-fac-row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 54px; align-items: center; gap: 7px; margin-bottom: 5.5px; font-size: 11px; }
+    .ac-fac-k { color: var(--txt-2); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-fac-track { height: 7px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; }
+    .ac-fac-fill { height: 100%; border-radius: 999px; }
+    .ac-fac-v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 900; color: var(--txt-1); font-size: 10.8px; }
+    .ac-fac-note {
+      margin-top: 7px; padding: 6.5px 8.5px; border-radius: 8px; font-size: 11.2px; font-weight: 800; line-height: 1.45;
+      background: rgba(217,119,6,0.18); border: 1px solid rgba(251,191,36,0.52); color: #fde68a;
+    }
+    .ac-fac-note.ok { background: rgba(16,185,129,0.16); border-color: rgba(34,229,139,0.50); color: #6ee7b7; }
+    .ac-fac-note.bad { background: rgba(220,38,38,0.22); border-color: rgba(255,77,90,0.58); color: #fecdd3; }
+    .ac-fac-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .ac-fac-acts button { flex: 1; min-width: 110px; }
+
+    .ac-log-box {
+      background: #070a11; border: 1px solid var(--border-subtle); border-radius: 9px;
+      padding: 8px 9px; height: 226px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; line-height: 1.56; color: #cbd5e1;
+    }
+    .ac-log-ln { padding: 1.5px 0; border-bottom: 1px dashed rgba(148,163,184,0.10); cursor: pointer; }
+    .ac-log-ln:last-child { border-bottom: none; }
+    .ac-log-t { color: #64748b; margin-right: 5px; }
+    .ac-log-tag { font-weight: 900; margin-right: 4px; }
+    .ac-log-tag.buy { color: #34f59f; }
+    .ac-log-tag.warn { color: #facc15; }
+    .ac-log-tag.stop { color: #ff6b7a; }
+    .ac-log-tag.sys { color: #7dd3fc; }
+
+    /* 窗口6：今日战绩阶梯图 + 实时信号异动流 */
+    .ac-perf-grid { display: grid; grid-template-columns: minmax(150px, 0.72fr) minmax(0, 1.28fr); gap: 10px; align-items: center; }
+    @media (max-width: 600px) { .ac-perf-grid { grid-template-columns: 1fr; } }
+    .ac-perf-svg-wrap { background: #070a11; border: 1px solid var(--border-subtle); border-radius: 9px; padding: 6px 8px; height: 86px; }
+    .ac-ev-list { display: flex; flex-direction: column; gap: 5px; max-height: 310px; overflow-y: auto; }
+    .ac-ev-row {
+      display: grid; grid-template-columns: 44px auto minmax(0, 1fr) auto auto; align-items: center; gap: 7px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 9px;
+      padding: 7px 9px; cursor: pointer;
+    }
+    @media (max-width: 560px) { .ac-ev-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; } .ac-ev-time, .ac-ev-go { display: none; } }
+    .ac-ev-row.sel { border-color: var(--gold); background: rgba(255,212,102,0.12); }
+    .ac-ev-time { font-size: 10.6px; color: var(--txt-3); font-variant-numeric: tabular-nums; }
+    .ac-ev-badge { font-size: 10.4px; font-weight: 900; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+    .ac-ev-badge.buy { background: rgba(16,185,129,0.22); color: #34f59f; border: 1px solid rgba(34,229,139,0.50); }
+    .ac-ev-badge.gold { background: rgba(250,204,21,0.20); color: #fde047; border: 1px solid rgba(250,204,21,0.50); }
+    .ac-ev-badge.stop { background: rgba(220,38,38,0.24); color: #ff6b7a; border: 1px solid rgba(255,77,90,0.55); }
+    .ac-ev-badge.wait { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.45); }
+    .ac-ev-mid { min-width: 0; }
+    .ac-ev-t1 { font-size: 12.2px; font-weight: 900; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-ev-t2 { font-size: 10.4px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-ev-sc { font-size: 13.5px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ac-ev-go {
+      border: 1px solid var(--border); background: var(--bg-card-2); color: var(--gold);
+      border-radius: 7px; padding: 4px 8px; font-size: 10.8px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -1111,11 +1353,14 @@
         <div class="th-meta num" id="metaLine">上证 -- ｜ 云端 -- ｜ 现价 --</div>
       </div>
       <div class="th-right" data-html2canvas-ignore="true">
+        <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()">🏠 回主页</button>
+        <button class="retry-live-chip" id="btnHomeRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 获取失败·点重试</button>
+        <button class="top-chip cmd-entry" id="btnOpenAiCmd" onclick="openAiCommandCenter()">🖥️ 指挥台</button>
         <button class="top-chip skin-btn" id="btnSkinPick" onclick="openSkinModal()">🎨 黑金 ▾</button>
         <button class="top-chip" id="btnTopNews" onclick="openNewsModal()">
           <span>📰 题材</span><span class="news-dot" id="newsUnreadDot">0</span>
         </button>
-        <button class="top-chip live-on" id="livePill" onclick="toggleAutoLive()">🟢 15秒</button>
+        <button class="top-chip live-on" id="livePill" onclick="toggleAutoLive()">🟢 自动刷</button>
         <button class="top-chip more-btn" onclick="openMoreDrawer()">⚙️ 更多 ▾</button>
       </div>
     </div>
@@ -1190,6 +1435,9 @@
     </div>
   </div>
 
+  <!-- V22.0 AI 盯盘指挥台（正常文档流容器，点击「🖥️ 指挥台」0毫秒切换，绝不干扰输入法与极速冷启动） -->
+  <div id="aiCmdView" class="ai-cmd-view"></div>
+
   <!-- 右上角「⚙️ 更多」2列网格工具抽屉 -->
   <div class="more-drawer-bg" id="moreDrawerBg" onclick="closeMoreDrawer()">
     <div class="more-drawer" onclick="event.stopPropagation()">
@@ -1198,6 +1446,7 @@
         <button class="modal-x" onclick="closeMoreDrawer()">✕</button>
       </div>
       <div class="more-grid">
+        <button class="mg-item" onclick="closeMoreDrawer();openAiCommandCenter()">🖥️ 打开AI指挥台</button>
         <button class="mg-item" onclick="closeMoreDrawer();openSkinModal()">🎨 切换高定皮肤</button>
         <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()">🔔 闹钟体检</button>
         <a class="mg-item" href="./forward.html" onclick="closeMoreDrawer()">📊 前向分账</a>
@@ -1240,6 +1489,7 @@
       <div class="ds-head" style="margin-bottom:6px;padding-bottom:6px;">
         <div class="ds-title" id="zoomTitle" style="font-size:14.5px;color:#facc15;">📊 图表放大</div>
         <div style="display:flex;gap:6px;align-items:center;" data-html2canvas-ignore="true">
+          <button class="ds-home-btn" style="padding:5px 10px;font-size:12px;" onclick="goBackToHome()">🏠 回主页</button>
           <button class="btn btn-green" id="btnZoomShot" style="padding:5px 10px;font-size:12px;" onclick="captureZoomScreenshot()">📸 截图</button>
           <button class="ds-close" onclick="closeZoomModal()">退出 ✕</button>
         </div>
@@ -2789,6 +3039,8 @@ function updateTopControls() {
   const elDiagCnt = document.getElementById("cntRoomDiag");
   if (elDiagCnt) elDiagCnt.textContent = String(cDiag);
 
+  const topHomeBtn = document.getElementById("btnTopHomeBack");
+  if (topHomeBtn) topHomeBtn.className = `top-chip home-back-chip ${ACTIVE_ROOM !== "hold" ? "show" : ""}`;
   document.getElementById("roomHoldBtn").className = `room-tab r-hold ${ACTIVE_ROOM === "hold" ? "active" : ""}`;
   document.getElementById("roomS1Btn").className = `room-tab r-s1 ${ACTIVE_ROOM === "sys1" ? "active" : ""}`;
   document.getElementById("roomS2Btn").className = `room-tab r-s2 ${ACTIVE_ROOM === "sys2" ? "active" : ""}`;
@@ -5625,7 +5877,10 @@ async function openStockDetail(code, viewSys, opts = {}) {
           ${chartSrcPill}
         </div>
       </div>
-      <button class="ds-close" onclick="closeDetailModal()">关闭 ✕</button>
+      <div class="ds-head-acts" data-html2canvas-ignore="true">
+        <button type="button" class="ds-home-btn" onclick="goBackToHome()">🏠 回主页</button>
+        <button type="button" class="ds-close" onclick="closeDetailModal()">关闭 ✕</button>
+      </div>
     </div>
 
     ${buildDetailNavBarHtml(c)}
@@ -7096,25 +7351,64 @@ async function loadNewsRadar(manual = false) {
 }
 
 
-function refreshLiveQuotes(retryIdx = 0) {
+let LIVE_FAIL_STREAK = 0;
+let LIVE_REFRESH_INFLIGHT = false;
+function setLiveFetchFailUI(isFail) {
+  const b1 = document.getElementById("btnHomeRetryLive");
+  if (b1) b1.className = `retry-live-chip ${isFail ? "show" : ""}`;
+  const b2 = document.getElementById("btnAiCmdRetryLive");
+  if (b2) b2.className = `retry-live-chip ${isFail ? "show" : ""}`;
+  const dot = document.getElementById("acPulseDot");
+  if (dot) dot.className = `ac-pulse-dot ${isFail ? "err" : ""}`;
+}
+function manualRetryLiveRefresh() {
+  showToast("🔄 正在重新获取实时行情…", "busy", 2000);
+  refreshLiveQuotes(0, true);
+}
+
+function refreshLiveQuotes(retryIdx = 0, isManual = false) {
+  if (retryIdx === 0 && LIVE_REFRESH_INFLIGHT && !isManual) return;
+  if (retryIdx === 0) LIVE_REFRESH_INFLIGHT = true;
   const rows = STATE.rows || [];
   const syms = ["sh000001"].concat(rows.map(r => getPrefix(r.code) + r.code));
   const host = _QT_LIVE_HOSTS[retryIdx % _QT_LIVE_HOSTS.length];
   const sc = document.createElement("script");
   sc.charset = "gbk";
-  sc.onerror = () => {
+  let settled = false;
+  const failAndRetry = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(tm);
     try { sc.remove(); } catch (_) {}
-    if (retryIdx + 1 < _QT_LIVE_HOSTS.length) refreshLiveQuotes(retryIdx + 1);
+    if (retryIdx + 1 < _QT_LIVE_HOSTS.length) {
+      refreshLiveQuotes(retryIdx + 1, isManual);
+    } else {
+      LIVE_REFRESH_INFLIGHT = false;
+      LIVE_FAIL_STREAK++;
+      setLiveFetchFailUI(true);
+      if (AI_CMD_OPEN) {
+        appendAiCmdLog("stop", "行情异常", "实时行情双源暂未响应，可点右上角「点重试」手动刷新");
+      }
+      if (isManual) showToast("⚠️ 行情源暂时超时，请稍后再点重试", "warn", 3200, () => manualRetryLiveRefresh());
+    }
   };
+  const tm = setTimeout(failAndRetry, 4200);
+  sc.onerror = failAndRetry;
   sc.src = `${host}/q=${syms.join(",")}&_=${Date.now()}`;
   sc.onload = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(tm);
+    LIVE_REFRESH_INFLIGHT = false;
     try {
+      let gotAny = false;
       const shRaw = window["v_sh000001"];
       if (shRaw) {
         const sp = shRaw.split("~");
         if (sp.length > 32 && parseFloat(sp[3]) > 0) {
           STATE.sh_close = parseFloat(sp[3]).toFixed(2);
           STATE.sh_pct = (parseFloat(sp[32]) >= 0 ? "+" : "") + parseFloat(sp[32]).toFixed(2);
+          gotAny = true;
         }
       }
       rows.forEach(r => {
@@ -7124,6 +7418,7 @@ function refreshLiveQuotes(retryIdx = 0) {
         if (p.length < 39) return;
         const px = parseFloat(p[3]), prevC = parseFloat(p[4]), amtW = parseFloat(p[37]);
         if (px > 0 && prevC > 0) {
+          gotAny = true;
           r.price = px;
           r.change_pct = Math.round(((px - prevC) / prevC * 100) * 100) / 100;
           if (amtW > 0) { r.raw_amt_wan = amtW; r.amt_wan = amtW; }
@@ -7133,30 +7428,46 @@ function refreshLiveQuotes(retryIdx = 0) {
           if (r.sys2_card && r.sys2_card.ruler) r.sys2_card.ruler.cur_px = px;
         }
       });
+      if (!gotAny && rows.length > 0) {
+        LIVE_FAIL_STREAK++;
+        setLiveFetchFailUI(true);
+        try { sc.remove(); } catch (_) {}
+        return;
+      }
+      LIVE_FAIL_STREAK = 0;
+      setLiveFetchFailUI(false);
       LAST_LIVE_STR = getBjNow().time;
+      pullNativeAutoLaowangIfAny();
+
       if (isModalOrInputBusy()) {
         PENDING_BG_REDRAW = true;
       } else {
-        updateTopControls();
-        renderAlertRadarStrip();
-        renderDailyBriefPanel();
-        rows.forEach(r => {
-          const c = String(r.code || "").trim();
-          const pxNow = Number(r.price || 0), chgNow = Number(r.change_pct || 0);
-          document.querySelectorAll(`[data-live-px="${c}"]`).forEach(el => { el.textContent = pxNow.toFixed(2); });
-          document.querySelectorAll(`[data-live-chg="${c}"]`).forEach(el => {
-            el.className = (el.classList.contains("sc-chg") ? "sc-chg " : "") + (chgNow >= 0 ? "up" : "down");
-            el.textContent = `${chgNow >= 0 ? "+" : ""}${chgNow.toFixed(2)}%`;
-          });
-          if (Number(r.hold_cost || 0) > 0 && pxNow > 0) {
-            const pnlNow = (pxNow - Number(r.hold_cost)) / Number(r.hold_cost) * 100.0;
-            document.querySelectorAll(`[data-live-pnl="${c}"]`).forEach(el => {
-              el.className = `sc-badge ${pnlNow >= 0 ? "pnl-up" : "pnl-dn"}`;
-              el.textContent = `${pnlNow >= 0 ? "+" : ""}${pnlNow.toFixed(1)}%`;
+        if (!AI_CMD_OPEN) {
+          updateTopControls();
+          renderAlertRadarStrip();
+          renderDailyBriefPanel();
+          rows.forEach(r => {
+            const c = String(r.code || "").trim();
+            const pxNow = Number(r.price || 0), chgNow = Number(r.change_pct || 0);
+            document.querySelectorAll(`[data-live-px="${c}"]`).forEach(el => { el.textContent = pxNow.toFixed(2); });
+            document.querySelectorAll(`[data-live-chg="${c}"]`).forEach(el => {
+              el.className = (el.classList.contains("sc-chg") ? "sc-chg " : "") + (chgNow >= 0 ? "up" : "down");
+              el.textContent = `${chgNow >= 0 ? "+" : ""}${chgNow.toFixed(2)}%`;
             });
-          }
-        });
+            if (Number(r.hold_cost || 0) > 0 && pxNow > 0) {
+              const pnlNow = (pxNow - Number(r.hold_cost)) / Number(r.hold_cost) * 100.0;
+              document.querySelectorAll(`[data-live-pnl="${c}"]`).forEach(el => {
+                el.className = `sc-badge ${pnlNow >= 0 ? "pnl-up" : "pnl-dn"}`;
+                el.textContent = `${pnlNow >= 0 ? "+" : ""}${pnlNow.toFixed(1)}%`;
+              });
+            }
+          });
+        } else {
+          onAiCmdLiveTick();
+        }
       }
+
+      // 个股实时画面开启时：全自动原地刷新现价、价格条、决策卡与分时图（绝不跳滚动条！）
       if (OPEN_CODE) {
         const curR = rows.find(x => String(x.code).trim() === OPEN_CODE);
         const mpEl = document.getElementById("modalLivePx");
@@ -7164,17 +7475,28 @@ function refreshLiveQuotes(retryIdx = 0) {
           const pNow = Number(curR.price || 0), cNow = Number(curR.change_pct || 0);
           mpEl.className = cNow >= 0 ? "up" : "down";
           mpEl.textContent = `${pNow.toFixed(2)} (${cNow >= 0 ? "+" : ""}${cNow.toFixed(2)}%)`;
+          const effRu = getEffectiveRulerForStock(curR, OPEN_VIEW_SYS, OPEN_IS_STANDALONE_DIAG);
           const ruSlot = document.getElementById("detailRulerSlot");
-          if (ruSlot && pNow > 0) {
-            const effRu = getEffectiveRulerForStock(curR, OPEN_VIEW_SYS, OPEN_IS_STANDALONE_DIAG);
-            ruSlot.innerHTML = buildPriceRulerHtml(effRu, pNow, curR);
+          if (ruSlot && pNow > 0) ruSlot.innerHTML = buildPriceRulerHtml(effRu, pNow, curR);
+          const decSlot = document.getElementById("detailDecisionSlot");
+          if (decSlot && pNow > 0) decSlot.innerHTML = buildPlainDecisionCardHtml(curR, OPEN_VIEW_SYS, OPEN_IS_STANDALONE_DIAG, effRu);
+          if (OPEN_TOP_TAB === "fs" && INTRADAY_INST && !document.getElementById("zoomModal").classList.contains("show")) {
+            fetchIntradayData(OPEN_CODE, true).then(fsData => {
+              if (!fsData || OPEN_CODE !== String(curR.code).trim() || OPEN_TOP_TAB !== "fs" || !INTRADAY_INST) return;
+              try {
+                const chgFs = ((fsData.lastPx - fsData.preClose) / fsData.preClose * 100).toFixed(2);
+                const tEl = document.getElementById("fsTitle");
+                if (tEl) tEl.textContent = `⚡ 今日分时（${fsData.lastHm} 现 ${fsData.lastPx.toFixed(2)} / ${chgFs >= 0 ? "+" : ""}${chgFs}% · 均价 ${fsData.lastAvg.toFixed(2)}）`;
+                INTRADAY_INST.setOption(buildIntradayOption(fsData, effRu, false));
+              } catch (_) {}
+            }).catch(() => {});
           }
         }
       }
+      if (isManual) showToast(`✅ 实时行情已恢复刷新（${LAST_LIVE_STR}）`, "done", 2400);
     } catch (_) {}
-    sc.remove();
+    try { sc.remove(); } catch (_) {}
   };
-  sc.onerror = () => sc.remove();
   document.head.appendChild(sc);
 }
 
@@ -7244,7 +7566,7 @@ function toggleAutoLive() {
   const el = document.getElementById("livePill");
   if (el) {
     el.className = `top-chip ${AUTO_LIVE ? "live-on" : "live-off"}`;
-    el.textContent = AUTO_LIVE ? "🟢 15秒" : "⏸️ 暂停";
+    el.textContent = AUTO_LIVE ? "🟢 自动刷" : "⏸️ 已暂停";
   }
   showToast(AUTO_LIVE ? "🟢 已开启 15 秒实时现价自动刷新" : "⏸️ 已暂停 15 秒自动刷新", AUTO_LIVE ? "done" : "warn", 2200);
 }
@@ -7287,6 +7609,599 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+
+// ==================== V22.0 全界面一键回主页 ＋ AI 盯盘指挥台（毫秒级渲染 · 全自动实时刷新） ====================
+let AI_CMD_OPEN = false;
+let AI_CMD_FILTER = "all"; // all | low_qi | di_to_qi | tu_6l | f05 | diag | lw_hold
+let AI_CMD_SELECTED_CODE = "";
+let AI_CMD_SOUND = false;
+let AI_CMD_LOGS = [];
+let AI_CMD_SCAN_CYCLES = 1;
+let AI_CMD_ACTIVE_NODE = 0;
+let AI_CMD_CURVE = [];
+let AI_CMD_ALERTED_MAP = {};
+let AI_CMD_CLOUD_TIMER = null;
+
+function goBackToHome() {
+  try { closeZoomModal(); } catch (_) {}
+  try { closeDetailModal(); } catch (_) {}
+  try { closeMoreDrawer(); } catch (_) {}
+  document.querySelectorAll(".modal-bg.show").forEach(el => el.classList.remove("show"));
+  closeAiCommandCenter(true);
+  ACTIVE_ROOM = "hold";
+  SUB_FILTER.hold = "all";
+  renderAll();
+  try { window.scrollTo(0, 0); } catch (_) {}
+}
+
+function playTacticalBeep(kind = "buy") {
+  if (!AI_CMD_SOUND) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const beep = (freq, startOff, dur) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = kind === "stop" ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOff);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime + startOff);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOff + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOff);
+      osc.stop(ctx.currentTime + startOff + dur);
+    };
+    if (kind === "stop") { beep(520, 0, 0.14); beep(410, 0.18, 0.18); }
+    else { beep(880, 0, 0.12); beep(1174, 0.14, 0.16); }
+  } catch (_) {}
+}
+
+function toggleAiCmdSound() {
+  AI_CMD_SOUND = !AI_CMD_SOUND;
+  const btn = document.getElementById("btnAiCmdSound");
+  if (btn) {
+    btn.className = `ac-top-btn ${AI_CMD_SOUND ? "on" : ""}`;
+    btn.textContent = AI_CMD_SOUND ? "🔊 声光开" : "🔇 静音";
+  }
+  if (AI_CMD_SOUND) playTacticalBeep("buy");
+  showToast(AI_CMD_SOUND ? "🔊 已开启战术提示音（买带触发/持仓预警自动叮咚提醒）" : "🔇 已切换为静音模式", "done", 2200);
+}
+
+function appendAiCmdLog(tone, tag, msg, code = "") {
+  const hm = getBjNow().time;
+  AI_CMD_LOGS.push({ ts: hm, tone: tone || "sys", tag: tag || "轮询", msg: String(msg || ""), code: String(code || "").trim() });
+  if (AI_CMD_LOGS.length > 80) AI_CMD_LOGS = AI_CMD_LOGS.slice(-80);
+  if (AI_CMD_OPEN) renderAiCmdLogDom();
+}
+
+function _classifyCmdSignal(r) {
+  const c = String(r.code || "").trim();
+  const px = Number(r.price || 0);
+  const chg = Number(r.change_pct || 0);
+  const isH = isHolding(r);
+  const lw3 = r.lw_3layer || {};
+  const hasLw = Boolean(lw3.has_lw);
+  const lwRed = hasLw && lw3.tier === "red";
+  const bs = (r.black_swan && r.black_swan.hit) ? r.black_swan : null;
+  const isZt = Boolean(r.is_zt) || chg >= 9.5;
+  const pt = String(r.pool_type || "DIAG");
+  const snap = getSystemScoresSnapshot(r);
+  const isS2Only = Boolean(r.sys2_active && !r.sys1_active);
+  const viewSys = isH ? (r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1") : (isS2Only ? "sys2" : "sys1");
+  const isStandDiag = isDiagStandaloneStock(r);
+  const ru = getEffectiveRulerForStock(r, viewSys, isStandDiag) || {};
+  const bLo = Number(ru.buy_lo || 0), bHi = Number(ru.buy_hi || 0), stp = Number(ru.stop_line || 0);
+  const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
+
+  // 归属工位集合
+  const workers = [];
+  if (r.sys1_active && pt === "LOW_QI") workers.push("low_qi");
+  if (r.sys1_active && pt === "DI_TO_QI") workers.push("di_to_qi");
+  if (r.sys1_active && pt === "TU_6L") workers.push("tu_6l");
+  if (r.sys2_active) workers.push("f05");
+  if (isDiagStudioRow(r)) workers.push("diag");
+  if (isH || hasLw || bs) workers.push("lw_hold");
+
+  let distTxt = "观察中", distCol = "var(--txt-3)";
+  if (isZt) { distTxt = "🔥 已封涨停别追"; distCol = "#fde047"; }
+  else if (stp > 0 && px > 0 && px <= stp) { distTxt = "🔴 已破防守线"; distCol = "#ff6b7a"; }
+  else if (bLo > 0 && bHi >= bLo && px > 0 && px >= bLo && px <= bHi * 1.002) {
+    distTxt = isStandDiag ? "🟢 已入真撑区间" : "🟢 已入动态买带";
+    distCol = "#34f59f";
+  } else if (bHi > 0 && px > bHi) {
+    const gap = ((px - bHi) / px * 100.0).toFixed(1);
+    distTxt = isStandDiag ? `⏳ 距真撑差${gap}%` : `⏳ 高于买带+${gap}%`;
+    distCol = "#7dd3fc";
+  }
+
+  let prio = 20, badgeTxt = "观察中", badgeCls = "wait", reason = "";
+  let mainScore = isStandDiag ? snap.diag.score : (viewSys === "sys2" && snap.sys2.has ? snap.sys2.score : snap.sys1.score);
+  let scoreLbl = isStandDiag ? `诊${snap.diag.score}分` : (viewSys === "sys2" && snap.sys2.has ? `首${snap.sys2.score}分` : `核${snap.sys1.score}分`);
+
+  if (bs) {
+    prio = 100; badgeTxt = isH ? "🦢持仓黑天鹅" : "🦢黑天鹅否决"; badgeCls = "stop";
+    reason = bs.reason || `触发黑天鹅预警【${bs.kw || "硬雷"}】`;
+  } else if (isH && px > 0) {
+    const hc = Number(r.hold_cost || 0);
+    const pnl = hc > 0 ? ((px - hc) / hc * 100.0) : 0;
+    const hardL = (viewSys === "sys2" && r.exit_profile && r.exit_profile.cond_id === "COND_F01_VCP") ? -6.5 : (viewSys === "sys2" ? -5.2 : -4.5);
+    const hasRedTag = Array.isArray(r.bad_red_tags) && r.bad_red_tags.length > 0 && !isZt;
+    if (pnl <= hardL || hasRedTag || lwRed) {
+      prio = 98; badgeTxt = "🔴持仓必跑"; badgeCls = "stop";
+      reason = lwRed ? "持仓老王暗盘出逃" : (hasRedTag ? `持仓亮红牌[${r.bad_red_tags.join("/")}]` : `持仓触硬止损(${pnl.toFixed(1)}%)`);
+    } else if (!Number(r.hold_half_sell_px || 0) && pnl >= 3.5) {
+      prio = 92; badgeTxt = "🎯达卖半位"; badgeCls = "gold";
+      reason = `持仓浮盈+${pnl.toFixed(1)}%，先卖一半余半顺5日线`;
+    } else {
+      prio = 75; badgeTxt = "💼持仓守护"; badgeCls = "wait";
+      reason = `持仓${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}% · 守损${stp > 0 ? stp.toFixed(2) : "--"}`;
+    }
+  } else if (!hasLw) {
+    // 严格遵守红线3：未验老王绝不定好坏！
+    prio = isPrime5Stock(r) ? 72 : ((r.sys1_active || r.sys2_active) ? 62 : 35);
+    badgeTxt = isPrime5Stock(r) ? "👑极品·待验" : "⏳待验老王";
+    badgeCls = isPrime5Stock(r) ? "gold" : "wait";
+    reason = `验前底分 ${scoreLbl} · 未验老王暂不定好坏（先验资）`;
+  } else if (lwRed || card.status === "REJECT") {
+    prio = 10; badgeTxt = "🔴暗盘否决"; badgeCls = "stop";
+    reason = lw3.veto_reason || "主力暗盘出逃或形态否决";
+  } else if (distTxt.includes("已入")) {
+    prio = isPrime5Stock(r) ? 95 : 88;
+    badgeTxt = isPrime5Stock(r) ? "👑极品入买带" : (isStandDiag ? "🟢真撑低吸" : "🟢买带触发");
+    badgeCls = "buy";
+    reason = `${distTxt} · ${card.tier_cn || "自选过关"} · 老王健康`;
+  } else if (isPrime5Stock(r)) {
+    prio = 84; badgeTxt = "👑极品5条"; badgeCls = "gold";
+    reason = `3~4灯优选 · ${distTxt} · 老王已验通过`;
+  } else if (r.sys2_active) {
+    prio = 78; badgeTxt = "🎯首板狙击"; badgeCls = "gold";
+    reason = `${card.tier_cn || "高换手分歧首板"} · ${distTxt}`;
+  } else if (r.sys1_active) {
+    prio = 74; badgeTxt = "🏆三核达标"; badgeCls = "buy";
+    reason = `${card.tier_cn || "四核波段"} · ${distTxt}`;
+  } else if (isStandDiag && snap.diag.score >= 84) {
+    prio = 66; badgeTxt = "🩺诊股过关"; badgeCls = "buy";
+    reason = `诊${snap.diag.score}分过关 · ${distTxt}`;
+  } else {
+    prio = 30; badgeTxt = "🟡观察等待"; badgeCls = "wait";
+    reason = `${distTxt} · ${r.real_industry || "沪深主板"}`;
+  }
+
+  return {
+    r, code: c, viewSys, isStandDiag, workers, prio, badgeTxt, badgeCls, reason,
+    distTxt, distCol, mainScore, scoreLbl, snap, hasLw, lwRed, isH, ru,
+  };
+}
+
+function buildAiCmdData() {
+  const rows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+  const items = rows.map(_classifyCmdSignal).sort((a, b) => (b.prio - a.prio) || (b.mainScore - a.mainScore));
+
+  const wCnt = { low_qi: 0, di_to_qi: 0, tu_6l: 0, f05: 0, diag: 0, lw_hold: 0 };
+  items.forEach(it => it.workers.forEach(k => { if (wCnt[k] != null) wCnt[k]++; }));
+
+  const validSignals = items.filter(it => it.prio >= 66 && it.badgeCls !== "stop").length;
+  const resonanceCnt = rows.filter(r => r.dual_resonance || isPrime5Stock(r)).length;
+  const vetoCnt = items.filter(it => it.badgeCls === "stop").length;
+  const verLwCnt = rows.filter(r => r.lw_3layer && r.lw_3layer.has_lw).length;
+  const unvLwCnt = Math.max(0, rows.length - verLwCnt);
+  const holds = items.filter(it => it.isH);
+
+  return { rows, items, wCnt, validSignals, resonanceCnt, vetoCnt, verLwCnt, unvLwCnt, holds };
+}
+
+function buildAiCmdSvgCurve() {
+  const pts = AI_CMD_CURVE.length >= 2 ? AI_CMD_CURVE : [{ hm: "开盘", v: 0 }, { hm: getBjNow().hm, v: Math.max(1, buildAiCmdData().validSignals) }];
+  const w = 320, h = 68, padL = 8, padR = 8, padT = 8, padB = 14;
+  const maxV = Math.max(3, ...pts.map(p => Number(p.v || 0)));
+  const stepX = (w - padL - padR) / Math.max(1, pts.length - 1);
+  const coords = pts.map((p, i) => {
+    const x = Math.round((padL + i * stepX) * 10) / 10;
+    const y = Math.round((h - padB - (Number(p.v || 0) / maxV) * (h - padT - padB)) * 10) / 10;
+    return [x, y];
+  });
+  let dLine = `M ${coords[0][0]} ${coords[0][1]}`;
+  for (let i = 1; i < coords.length; i++) {
+    dLine += ` L ${coords[i][0]} ${coords[i - 1][1]} L ${coords[i][0]} ${coords[i][1]}`;
+  }
+  const dArea = `${dLine} L ${coords[coords.length - 1][0]} ${h - padB} L ${coords[0][0]} ${h - padB} Z`;
+  const last = coords[coords.length - 1];
+  const t0 = esc(pts[0].hm || "开盘"), t1 = esc(pts[pts.length - 1].hm || "最新");
+  return `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none" style="display:block;">
+      <defs>
+        <linearGradient id="acAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22e58b" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#22e58b" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      <path d="${dArea}" fill="url(#acAreaGrad)"/>
+      <path d="${dLine}" fill="none" stroke="#34f59f" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="#ffe082" stroke="#070a11" stroke-width="1.5"/>
+      <text x="${padL}" y="${h - 2}" fill="#64748b" font-size="9">${t0}</text>
+      <text x="${w - padR}" y="${h - 2}" fill="#94a3b8" font-size="9" text-anchor="end">${t1}</text>
+    </svg>
+  `;
+}
+
+function renderAiCmdLogDom() {
+  const box = document.getElementById("acLogBox");
+  const cntEl = document.getElementById("acLogCnt");
+  const kpiLog = document.getElementById("acKpiLog");
+  if (cntEl) cntEl.textContent = `${AI_CMD_LOGS.length} 行`;
+  if (kpiLog) kpiLog.textContent = `第 ${AI_CMD_LOGS.length} 行`;
+  if (!box) return;
+  box.innerHTML = AI_CMD_LOGS.slice(-28).map(l => `
+    <div class="ac-log-ln" ${l.code ? `onclick="selectAiCmdStock('${esc(l.code)}')"` : ""}>
+      <span class="ac-log-t">${esc(l.ts)}</span><span class="ac-log-tag ${esc(l.tone)}">[${esc(l.tag)}]</span><span>${esc(l.msg)}</span>
+    </div>
+  `).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function selectAiCmdWorker(wKey) {
+  AI_CMD_FILTER = (AI_CMD_FILTER === wKey) ? "all" : wKey;
+  renderAiCommandCenter();
+}
+
+function selectAiCmdStock(code) {
+  AI_CMD_SELECTED_CODE = String(code || "").trim();
+  renderAiCmdFactorPane();
+  document.querySelectorAll(".ac-hot-card, .ac-ev-row").forEach(el => {
+    el.classList.toggle("sel", el.getAttribute("data-code") === AI_CMD_SELECTED_CODE);
+  });
+}
+
+function openStockFromAiCmd(code) {
+  const c = String(code || AI_CMD_SELECTED_CODE || "").trim();
+  if (!c) return;
+  const data = buildAiCmdData();
+  const list = AI_CMD_FILTER === "all" ? data.items : data.items.filter(it => it.workers.includes(AI_CMD_FILTER));
+  DETAIL_NAV_CODES = list.map(it => it.code);
+  const hit = data.items.find(it => it.code === c);
+  if (!hit) return;
+  openStockDetail(c, hit.viewSys, { forceDiagMode: hit.isStandDiag });
+}
+
+function goFetchUnverifiedLwFromCmd() {
+  const rows = STATE.rows || [];
+  const unv = rows.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw)).map(r => String(r.code).trim()).filter(Boolean);
+  if (!unv.length) return goFetchSmartLaowang();
+  goFetchLaowang(unv, "");
+}
+
+function renderAiCmdFactorPane() {
+  const slot = document.getElementById("acFactorPane");
+  if (!slot) return;
+  const data = buildAiCmdData();
+  const hit = data.items.find(it => it.code === AI_CMD_SELECTED_CODE) || data.items[0];
+  if (!hit) {
+    slot.innerHTML = `<div class="ac-pane-hd"><span>当前标的 · 六维因子拆解</span></div><div style="color:var(--txt-3);font-size:12px;padding:24px 0;text-align:center;">暂无监控标的，请先选股或添加自选</div>`;
+    return;
+  }
+  AI_CMD_SELECTED_CODE = hit.code;
+  const r = hit.r;
+  const d6 = hit.snap.diag.d6 || getNormalizedDiag6d(r);
+  const dims = (d6 && Array.isArray(d6.dims)) ? d6.dims : [];
+  const barCols = ["#38bdf8", "#a855f7", "#f5c242", "#22e58b", "#fb7185", "#60a5fa"];
+  const px = Number(r.price || 0), chg = Number(r.change_pct || 0);
+
+  const rowsHtml = dims.map((dm, idx) => {
+    const isPend = dm.sc === null || dm.sc === undefined;
+    const pct = isPend ? 0 : Math.max(4, Math.min(100, Math.round(Number(dm.sc || 0) / Math.max(Number(dm.max || 1), 1) * 100)));
+    const valStr = isPend ? `待验/${dm.max}` : `${dm.sc}/${dm.max}`;
+    return `
+      <div class="ac-fac-row" title="${esc(dm.tip || '')}">
+        <span class="ac-fac-k">${esc(dm.name)}</span>
+        <div class="ac-fac-track"><div class="ac-fac-fill" style="width:${pct}%;background:${isPend ? '#475569' : barCols[idx % barCols.length]};"></div></div>
+        <span class="ac-fac-v" style="${isPend ? 'color:#fde047;' : ''}">${esc(valStr)}</span>
+      </div>
+    `;
+  }).join("");
+
+  const wave = (r.lw_3layer && r.lw_3layer.wave_diff) || null;
+  const waveHint = (hit.hasLw && wave && wave.quadrant_cn) ? ` ｜ 照妖镜：${wave.quadrant_cn}` : "";
+  const noteCls = !hit.hasLw ? "" : (hit.badgeCls === "stop" ? "bad" : (hit.badgeCls === "buy" || hit.badgeCls === "gold" ? "ok" : ""));
+  const noteTxt = !hit.hasLw
+    ? `⚠️ 未验老王，绝不定好坏（验前底分 ${hit.snap.diag.score}/85）· 请先点下方「⚡ 验这只老王」出最终结论！`
+    : `${hit.badgeTxt}：${hit.reason}${waveHint}`;
+
+  slot.innerHTML = `
+    <div class="ac-pane-hd">
+      <span>当前标的 · 六维因子拆解</span>
+      <span class="ac-pane-sub" style="color:${hit.distCol};">${esc(hit.distTxt)}</span>
+    </div>
+    <div class="ac-fac-head">
+      <div class="ac-fac-name">${esc(r.name)} <span style="font-size:11.5px;color:var(--txt-3);font-weight:700;">(${esc(hit.code)})</span></div>
+      <div class="num ${chg >= 0 ? 'up' : 'down'}" style="font-size:14px;">${px.toFixed(2)} (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)</div>
+    </div>
+    <div class="ac-fac-tri num">
+      <span>🏆 核${hit.snap.sys1.score}分</span>
+      <span>🔷 ${hit.snap.sys2.has ? '首' + hit.snap.sys2.score + '分' : '首板未命中'}</span>
+      <span>🩺 诊${hit.snap.diag.score}${hit.hasLw ? '分' : '底'}</span>
+      <span>${esc(r.real_industry || '沪深主板')}</span>
+    </div>
+    <div>${rowsHtml}</div>
+    <div class="ac-fac-note ${noteCls}">${esc(noteTxt)}</div>
+    <div class="ac-fac-acts">
+      <button type="button" class="btn btn-blue" style="padding:7.5px 10px;font-size:12px;" onclick="openStockFromAiCmd('${esc(hit.code)}')">📊 进入实时画面</button>
+      <button type="button" class="btn btn-green" style="padding:7.5px 10px;font-size:12px;" onclick="goFetchLaowang(['${esc(hit.code)}'],'${esc(hit.code)}')">⚡ 验这只老王</button>
+    </div>
+  `;
+}
+
+function renderAiCommandCenter() {
+  const host = document.getElementById("aiCmdView");
+  if (!host || !AI_CMD_OPEN) return;
+  const data = buildAiCmdData();
+  const filtItems = AI_CMD_FILTER === "all" ? data.items : data.items.filter(it => it.workers.includes(AI_CMD_FILTER));
+  if (!AI_CMD_SELECTED_CODE || !data.items.some(it => it.code === AI_CMD_SELECTED_CODE)) {
+    AI_CMD_SELECTED_CODE = (filtItems[0] || data.items[0] || {}).code || "";
+  }
+
+  const nowBj = getBjNow();
+  const isTrade = (nowBj.dow >= 1 && nowBj.dow <= 5 && nowBj.mins >= 9 * 60 + 25 && nowBj.mins <= 15 * 60 + 5);
+  const mb = STATE.market_breadth || {};
+  const upRatio = Number(mb.up_ratio != null ? mb.up_ratio : 50);
+  const g1Ok = !(STATE.g3_gate && STATE.g3_gate.allow_open === false);
+  const g2Ok = Boolean(STATE.sys2_gate && STATE.sys2_gate.f05_gate_ok);
+  const scannedTotal = 3052 + Math.max(0, AI_CMD_SCAN_CYCLES - 1) * Math.max(data.rows.length, 1);
+
+  const workerSpecs = [
+    { key: "low_qi", ch: "启", col: "#38bdf8", name: "低灯启", st: isTrade ? "实时中" : "已完工", desc: "三至四灯低位启动 · 六年胜率八成主力", cnt: data.wCnt.low_qi, pct: Math.min(100, 35 + data.wCnt.low_qi * 18) },
+    { key: "di_to_qi", ch: "底", col: "#fb923c", name: "底转启", st: isTrade ? "实时中" : "已完工", desc: "近五日探底回升启动 · 牛市爆发力强", cnt: data.wCnt.di_to_qi, pct: Math.min(100, 30 + data.wCnt.di_to_qi * 20) },
+    { key: "tu_6l", ch: "突", col: "#facc15", name: "六灯强突", st: isTrade ? "实时中" : "已完工", desc: "六灯全亮放量真突破 · 主升加速工位", cnt: data.wCnt.tu_6l, pct: Math.min(100, 30 + data.wCnt.tu_6l * 20) },
+    { key: "f05", ch: "首", col: "#2dd4bf", name: "首板狙击", st: isTrade ? "实时中" : "已完工", desc: "高换手分歧首板 · 换手超十王牌与真空板", cnt: data.wCnt.f05, pct: Math.min(100, 28 + data.wCnt.f05 * 22) },
+    { key: "diag", ch: "诊", col: "#a855f7", name: "六维诊股", st: "实时中", desc: "自选排雷与锚定脚下真实第一支撑位", cnt: data.wCnt.diag, pct: Math.min(100, 25 + data.wCnt.diag * 10) },
+    { key: "lw_hold", ch: "王", col: "#ff6b7a", name: "老王与守护", st: "实时中", desc: `已验${data.verLwCnt}/${data.rows.length} · 持仓${data.holds.length}只 · 一票否决风控`, cnt: data.verLwCnt, pct: data.rows.length ? Math.round(data.verLwCnt / data.rows.length * 100) : 100 },
+  ];
+
+  const holdBarHtml = data.holds.length ? `
+    <div class="ac-hold-bar show">
+      <div class="ac-hold-hd">
+        <span>💼 实盘持仓生死心跳条（15秒自动盯盘 · 见资金破/落/雷/破5日线一秒必跑）</span>
+        <span>${data.holds.length} 只持仓中</span>
+      </div>
+      <div class="ac-hold-list">
+        ${data.holds.map(it => {
+          const hc = Number(it.r.hold_cost || 0), px = Number(it.r.price || 0);
+          const pnl = hc > 0 ? ((px - hc) / hc * 100.0) : 0;
+          const cls = it.badgeCls === "stop" ? "danger" : (pnl >= 3.5 ? "profit" : "");
+          return `<button type="button" class="ac-hold-pill ${cls}" onclick="openStockFromAiCmd('${esc(it.code)}')">
+            <b>${esc(it.r.name)}</b>
+            <span class="num ${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</span>
+            <span>${esc(it.badgeTxt)}</span>
+            <span style="color:var(--txt-3);font-size:10.4px;">损${Number(it.ru.stop_line || 0).toFixed(2)}</span>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>
+  ` : "";
+
+  const hotTop4 = (filtItems.length ? filtItems : data.items).slice(0, 4);
+  const hotCardsHtml = hotTop4.length ? hotTop4.map(it => `
+    <div class="ac-hot-card ${it.code === AI_CMD_SELECTED_CODE ? 'sel' : ''}" data-code="${esc(it.code)}" onclick="selectAiCmdStock('${esc(it.code)}')" ondblclick="openStockFromAiCmd('${esc(it.code)}')">
+      <div class="ac-hc-r1">
+        <span class="ac-hc-nm">${esc(it.r.name)}</span>
+        <span class="ac-hc-sc">${esc(it.scoreLbl)}</span>
+      </div>
+      <div class="ac-hc-r2 num">${Number(it.r.price || 0).toFixed(2)} · <span class="${Number(it.r.change_pct || 0) >= 0 ? 'up' : 'down'}">${Number(it.r.change_pct || 0) >= 0 ? '+' : ''}${Number(it.r.change_pct || 0).toFixed(2)}%</span></div>
+      <div class="ac-hc-r3" style="color:${it.distCol};">${esc(it.distTxt)}</div>
+    </div>
+  `).join("") : `<div style="grid-column:1/-1;color:var(--txt-3);font-size:11.6px;text-align:center;padding:12px;">当前工位暂无命中股票</div>`;
+
+  const flowNodesHtml = workerSpecs.map((w, idx) => `
+    <div class="ac-fnode ${AI_CMD_FILTER === w.key ? 'active' : ''} ${AI_CMD_ACTIVE_NODE === idx ? 'pulse' : ''}" style="color:${w.col};" onclick="selectAiCmdWorker('${w.key}')">
+      <div class="ac-fnode-ring">${w.ch}</div>
+      <div class="ac-fnode-lbl">${w.name}</div>
+      <div class="ac-fnode-cnt">命中 ${w.cnt}</div>
+    </div>
+  `).join("");
+
+  const workersHtml = workerSpecs.map(w => `
+    <div class="ac-worker ${AI_CMD_FILTER === w.key ? 'active' : ''}" onclick="selectAiCmdWorker('${w.key}')">
+      <div class="ac-w-top">
+        <div class="ac-w-name"><span class="ac-w-ico" style="color:${w.col};">${w.ch}</span><span>${w.name}</span></div>
+        <span class="ac-w-st ${w.st === '实时中' ? 'scan' : ''}">${w.st}</span>
+      </div>
+      <div class="ac-w-desc">${esc(w.desc)}</div>
+      <div class="ac-w-meta"><span>命中 ${w.cnt} 只</span><span>${AI_CMD_FILTER === w.key ? '✓ 筛选中' : '点此聚焦'}</span></div>
+      <div class="ac-w-bar"><div class="ac-w-fill" style="width:${w.pct}%;background:${w.col};"></div></div>
+    </div>
+  `).join("");
+
+  const evRowsHtml = filtItems.length ? filtItems.slice(0, 24).map(it => `
+    <div class="ac-ev-row ${it.code === AI_CMD_SELECTED_CODE ? 'sel' : ''}" data-code="${esc(it.code)}" onclick="selectAiCmdStock('${esc(it.code)}')" ondblclick="openStockFromAiCmd('${esc(it.code)}')">
+      <span class="ac-ev-time">${esc(LAST_LIVE_STR !== '等待刷新' ? LAST_LIVE_STR.slice(0, 5) : nowBj.hm)}</span>
+      <span class="ac-ev-badge ${esc(it.badgeCls)}">${esc(it.badgeTxt)}</span>
+      <div class="ac-ev-mid">
+        <div class="ac-ev-t1">${esc(it.r.name)} <span style="font-size:10.6px;color:var(--txt-3);font-weight:700;">${esc(it.code)} · ${Number(it.r.price || 0).toFixed(2)} (${Number(it.r.change_pct || 0) >= 0 ? '+' : ''}${Number(it.r.change_pct || 0).toFixed(2)}%)</span></div>
+        <div class="ac-ev-t2">${esc(it.reason)}</div>
+      </div>
+      <span class="ac-ev-sc">${esc(it.scoreLbl)}</span>
+      <button type="button" class="ac-ev-go" onclick="event.stopPropagation();openStockFromAiCmd('${esc(it.code)}')">看实时 ▸</button>
+    </div>
+  `).join("") : `<div style="text-align:center;color:var(--txt-3);font-size:12px;padding:18px;">当前工位暂无信号，点左侧已选中工位可切回全部</div>`;
+
+  const bsCnt = Number(STATE.black_swan_count || 0);
+  const bsBadge = bsCnt > 0 ? `<span style="color:#ff6b7a;font-weight:900;">🦢 黑天鹅急报 ${bsCnt}只</span>` : `<span style="color:#34f59f;">🦢 黑天鹅雷达安全</span>`;
+
+  host.innerHTML = `
+    <div class="ac-shell">
+      <div class="ac-winbar">
+        <div class="ac-win-l">
+          <span class="ac-dots"><i style="background:#ff5f56;"></i><i style="background:#ffbd2e;"></i><i style="background:#27c93f;"></i></span>
+          <span class="ac-win-title">AI 盯盘指挥台 · 六大实战工位 · 全自动实时刷新</span>
+        </div>
+        <div class="ac-win-r">
+          <button type="button" class="retry-live-chip ${LIVE_FAIL_STREAK > 0 ? 'show' : ''}" id="btnAiCmdRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 获取失败·点重试</button>
+          <button type="button" class="ac-top-btn ${AI_CMD_SOUND ? 'on' : ''}" id="btnAiCmdSound" onclick="toggleAiCmdSound()">${AI_CMD_SOUND ? '🔊 声光开' : '🔇 静音'}</button>
+          <button type="button" class="ac-top-btn gold" onclick="goFetchUnverifiedLwFromCmd()">⚡ 验老王${data.unvLwCnt > 0 ? '(' + data.unvLwCnt + '未验)' : ''}</button>
+          <button type="button" class="ac-top-btn home" onclick="goBackToHome()">🏠 回主页</button>
+        </div>
+      </div>
+
+      <div class="ac-hero">
+        <div class="ac-hero-l">
+          <div class="ac-term-ico">&gt;_</div>
+          <div class="ac-h-info">
+            <div class="ac-h-r1">
+              <span class="ac-h-title">AI 盯盘指挥台</span>
+              <span class="ac-h-tag">沪深主板</span>
+            </div>
+            <div class="ac-h-live num">
+              <span class="ac-pulse-dot ${LIVE_FAIL_STREAK > 0 ? 'err' : ''}" id="acPulseDot"></span>
+              <span id="acLiveClock">${isTrade ? '盘中实时轮询中' : '收盘复盘就绪'} · ${esc(LAST_LIVE_STR !== '等待刷新' ? LAST_LIVE_STR : nowBj.time)} · 15秒自动更新</span>
+            </div>
+            <div class="ac-temp-row">
+              <div class="ac-temp-bar"><div class="ac-temp-fill" style="width:${Math.max(5, Math.min(100, upRatio))}%;"></div></div>
+              <span class="ac-temp-txt">温度 ${upRatio.toFixed(0)}% · 四核${g1Ok ? '🟢' : '🚫'} · 首板${g2Ok ? '🟢' : '🚫'}</span>
+              <span style="font-size:10.6px;">${bsBadge}</span>
+            </div>
+          </div>
+        </div>
+        <div class="ac-hero-mid">
+          <div class="ac-big-cnt" id="acBigCnt">${scannedTotal.toLocaleString()}</div>
+          <div class="ac-big-sub">累计过筛只次 · 监控 ${data.rows.length} 只 × 6 工位</div>
+        </div>
+        <div class="ac-hero-stats">
+          <div class="ac-st-row"><span>有效信号</span><b class="g">${data.validSignals}</b></div>
+          <div class="ac-st-row"><span>共振/极品</span><b class="y">${data.resonanceCnt}</b></div>
+          <div class="ac-st-row"><span>否决/预警</span><b class="r">${data.vetoCnt}</b></div>
+        </div>
+      </div>
+
+      ${holdBarHtml}
+
+      <div class="ac-body">
+        <div class="ac-left">${workersHtml}</div>
+        <div class="ac-right">
+          <div class="ac-pane">
+            <div class="ac-pane-hd">
+              <span>实时流水线 · 启 → 底 → 突 → 首 → 诊 → 王</span>
+              <span class="ac-pane-sub">${AI_CMD_FILTER === 'all' ? '全部工位 · 点卡片切因子 / 点看实时进详情' : '当前筛选：点击原工位可恢复全部'}</span>
+            </div>
+            <div class="ac-hot-grid">${hotCardsHtml}</div>
+            <div class="ac-flow-nodes">${flowNodesHtml}</div>
+            <div class="ac-kpi-4">
+              <div class="ac-kpi-box"><div class="ac-kpi-k">全主板覆盖</div><div class="ac-kpi-v">3,052</div></div>
+              <div class="ac-kpi-box"><div class="ac-kpi-k">当前监控池</div><div class="ac-kpi-v">${data.rows.length}</div></div>
+              <div class="ac-kpi-box"><div class="ac-kpi-k">已验老王</div><div class="ac-kpi-v">${data.verLwCnt}/${data.rows.length}</div></div>
+              <div class="ac-kpi-box"><div class="ac-kpi-k">实时日志</div><div class="ac-kpi-v" id="acKpiLog">第 ${AI_CMD_LOGS.length} 行</div></div>
+            </div>
+          </div>
+
+          <div class="ac-mid-2">
+            <div class="ac-pane" id="acFactorPane"></div>
+            <div class="ac-pane">
+              <div class="ac-pane-hd">
+                <span>实时盯盘运行日志</span>
+                <span class="ac-pane-sub" id="acLogCnt">${AI_CMD_LOGS.length} 行</span>
+              </div>
+              <div class="ac-log-box" id="acLogBox"></div>
+            </div>
+          </div>
+
+          <div class="ac-pane">
+            <div class="ac-pane-hd">
+              <span>今日战绩脉冲与实时信号异动流</span>
+              <span class="ac-pane-sub">最新排前 · 点「看实时」进单票实时分时与K线</span>
+            </div>
+            <div class="ac-perf-grid" style="margin-bottom:9px;">
+              <div>
+                <div style="font-size:11px;color:var(--txt-3);font-weight:700;">开盘 0 条 → 当前有效信号</div>
+                <div style="font-size:22px;font-weight:900;color:#34f59f;margin:2px 0;" class="num">${data.validSignals} 条信号</div>
+                <div style="font-size:10.6px;color:var(--txt-3);">上证 ${esc(STATE.sh_close || '--')} (${esc(STATE.sh_pct || '0%')}) · 双系统联防运行中</div>
+              </div>
+              <div class="ac-perf-svg-wrap">${buildAiCmdSvgCurve()}</div>
+            </div>
+            <div class="ac-ev-list">${evRowsHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  renderAiCmdFactorPane();
+  renderAiCmdLogDom();
+}
+
+function onAiCmdLiveTick() {
+  AI_CMD_SCAN_CYCLES++;
+  AI_CMD_ACTIVE_NODE = (AI_CMD_ACTIVE_NODE + 1) % 6;
+  const data = buildAiCmdData();
+  const hm = getBjNow().hm;
+  if (!AI_CMD_CURVE.length || AI_CMD_CURVE[AI_CMD_CURVE.length - 1].hm !== hm) {
+    AI_CMD_CURVE.push({ hm, v: data.validSignals });
+    if (AI_CMD_CURVE.length > 24) AI_CMD_CURVE = AI_CMD_CURVE.slice(-24);
+  } else {
+    AI_CMD_CURVE[AI_CMD_CURVE.length - 1].v = data.validSignals;
+  }
+
+  // 检测新触发买带或持仓危险，记日志并按开关播报提示音（5分钟防重复）
+  const nowMs = Date.now();
+  let newHotLogged = false;
+  data.items.slice(0, 6).forEach(it => {
+    const k = `${it.code}_${it.badgeTxt}`;
+    if ((it.badgeCls === "stop" || it.distTxt.includes("已入")) && (!AI_CMD_ALERTED_MAP[k] || nowMs - AI_CMD_ALERTED_MAP[k] > 300000)) {
+      AI_CMD_ALERTED_MAP[k] = nowMs;
+      appendAiCmdLog(it.badgeCls === "stop" ? "stop" : "buy", it.badgeTxt, `${it.r.name}(${it.code}) 现${Number(it.r.price || 0).toFixed(2)} · ${it.reason}`, it.code);
+      playTacticalBeep(it.badgeCls === "stop" ? "stop" : "buy");
+      newHotLogged = true;
+    }
+  });
+  if (!newHotLogged) {
+    appendAiCmdLog("sys", "自动刷新", `完成第 ${AI_CMD_SCAN_CYCLES} 轮全池实时校验（${data.rows.length}只）· 上证 ${STATE.sh_close || '--'}(${STATE.sh_pct || '0%'})`);
+  }
+  if (AI_CMD_OPEN) renderAiCommandCenter();
+}
+
+function openAiCommandCenter() {
+  AI_CMD_OPEN = true;
+  const home = document.getElementById("mainHomeWrap");
+  const cmd = document.getElementById("aiCmdView");
+  if (home) home.style.display = "none";
+  if (cmd) cmd.classList.add("show");
+  if (!AI_CMD_LOGS.length) {
+    const data = buildAiCmdData();
+    appendAiCmdLog("sys", "启动", `AI 盯盘指挥台已就绪 · 监控 ${data.rows.length} 只标的（6大实战工位并行运行）`);
+    if (data.unvLwCnt > 0) appendAiCmdLog("warn", "待验老王", `当前有 ${data.unvLwCnt} 只标的尚未验老王，已按铁律锁中性等待验资`);
+    if (data.items[0]) appendAiCmdLog(data.items[0].badgeCls === "stop" ? "stop" : "buy", "焦点", `${data.items[0].r.name}(${data.items[0].code}) · ${data.items[0].reason}`, data.items[0].code);
+    AI_CMD_CURVE = [{ hm: "开盘", v: 0 }, { hm: getBjNow().hm, v: data.validSignals }];
+  }
+  renderAiCommandCenter();
+  try { window.scrollTo(0, 0); } catch (_) {}
+  if (AUTO_LIVE) refreshLiveQuotes(0, false);
+}
+
+function closeAiCommandCenter(silent = false) {
+  AI_CMD_OPEN = false;
+  const home = document.getElementById("mainHomeWrap");
+  const cmd = document.getElementById("aiCmdView");
+  if (cmd) cmd.classList.remove("show");
+  if (home) home.style.display = "block";
+  if (!silent) renderAll();
+}
+
+// 后台每 90 秒自动静默感知云端最新数据（仅在空闲且非诊股输入时，真正免手点！）
+function startAutoCloudSilentWatcher() {
+  if (AI_CMD_CLOUD_TIMER) clearInterval(AI_CMD_CLOUD_TIMER);
+  AI_CMD_CLOUD_TIMER = setInterval(() => {
+    if (!AUTO_LIVE || isModalOrInputBusy()) return;
+    if (ACTIVE_ROOM === "diag" && !AI_CMD_OPEN) return;
+    const nowBj = getBjNow();
+    const isTrade = (nowBj.dow >= 1 && nowBj.dow <= 5 && nowBj.mins >= 9 * 60 + 20 && nowBj.mins <= 15 * 60 + 20);
+    if (!isTrade && !AI_CMD_OPEN) return;
+    syncRefreshAll(true).then(() => {
+      if (AI_CMD_OPEN) {
+        appendAiCmdLog("sys", "云端同步", "已静默核对云端最新计算成果");
+        renderAiCommandCenter();
+      }
+    }).catch(() => {});
+  }, 90000);
+}
+
+
 (function init() {
   applySkin(ACTIVE_SKIN, true);
   updateBindBtn();
@@ -7301,6 +8216,7 @@ document.addEventListener("visibilitychange", () => {
   setTimeout(() => { if (AUTO_LIVE && !isModalOrInputBusy()) refreshLiveQuotes(); }, 1200);
   setTimeout(() => { if (!isModalOrInputBusy() && ACTIVE_ROOM !== "diag") loadNewsRadar(false); }, 3500);
   LIVE_TIMER = setInterval(() => { if (AUTO_LIVE && !isModalOrInputBusy()) refreshLiveQuotes(); }, 15000);
+  startAutoCloudSilentWatcher();
 })();
 
 
