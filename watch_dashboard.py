@@ -699,9 +699,53 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     return False
 
 
-def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw_ts, lw_3layer, g3_gate, sh_macro, real_ind):
-    """对复用的老票在 0.001 秒内原地更新实时现价、持仓盈亏、老王数据与最新大盘门控"""
+def apply_black_swan_veto_to_cards(sys1_card, sys2_card, diag_6d_obj, bs_info, is_holding=False, hold_cost=0.0, cur_px=0.0):
+    """V21.4 黑天鹅硬预警一票否决联动器：非持仓强制锁死 REJECT 严禁接飞刀，持仓立刻拉响一级避险红警"""
+    if not (isinstance(bs_info, dict) and bs_info.get("hit")):
+        return
+    kw = str(bs_info.get("kw") or "硬雷")
+    reason = str(bs_info.get("reason") or f"触发黑天鹅硬预警【{kw}】")
+    pnl = ((float(cur_px) - float(hold_cost)) / float(hold_cost) * 100.0) if (is_holding and float(hold_cost or 0) > 0 and float(cur_px or 0) > 0) else 0.0
+
+    for card_obj in (sys1_card, sys2_card):
+        if not isinstance(card_obj, dict):
+            continue
+        card_obj["black_swan"] = bs_info
+        pd_obj = dict(card_obj.get("plain_diag") or {})
+        if is_holding:
+            card_obj["status"] = "HOLD_BLACK_SWAN"
+            card_obj["tone"] = "stop"
+            card_obj["allow_buy"] = False
+            card_obj["show_position"] = False
+            card_obj["suggested_pos_pct"] = 0
+            card_obj["headline"] = f"🦢 持仓黑天鹅警报({kw} · {pnl:+.1f}%) · 优先反抽避险"
+            pd_obj["action_line"] = f"🦢 {reason}！持仓立刻拉响一级风控，优先趁反抽清仓或破分时均价秒走！"
+        else:
+            card_obj["status"] = "REJECT"
+            card_obj["tone"] = "stop"
+            card_obj["allow_buy"] = False
+            card_obj["show_position"] = False
+            card_obj["suggested_pos_pct"] = 0
+            if card_obj.get("rank_score") is not None:
+                card_obj["rank_score"] = min(int(card_obj.get("rank_score") or 35), 35)
+            if card_obj.get("score") is not None and float(card_obj.get("score") or 0) > 0:
+                card_obj["score"] = min(float(card_obj.get("score") or 35.0), 35.0)
+            card_obj["headline"] = f"🦢 黑天鹅硬否决({kw}) · 严禁低吸"
+            pd_obj["action_line"] = f"直接放弃，绝不接飞刀！{reason}。"
+        card_obj["plain_diag"] = pd_obj
+
+    if isinstance(diag_6d_obj, dict):
+        capped_d = min(int(diag_6d_obj.get("total") or 35), 35)
+        diag_6d_obj["total"] = capped_d
+        diag_6d_obj["tone"] = "bad"
+        diag_6d_obj["grade"] = f"🦢 黑天鹅硬预警({kw})·严禁介入"
+        diag_6d_obj["summary"] = f"诊{capped_d}分 · 黑天鹅硬否决"
+
+
+def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw_ts, lw_3layer, g3_gate, sh_macro, real_ind, bs_info=None):
+    """对复用的老票在 0.001 秒内原地更新实时现价、持仓盈亏、老王差分、黑天鹅联防与最新大盘门控"""
     row = dict(prev_row)
+    px = float(row.get("price") or 0.0)
     if rt and float(rt.get("close") or 0.0) > 0:
         px = round(float(rt["close"]), 2)
         prev_c = float(rt.get("prev_close") or 0.0)
@@ -720,10 +764,16 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
             row["amt_wan"] = amt_w
         if float(rt.get("turnover") or 0.0) > 0:
             row["hsl"] = round(float(rt["turnover"]), 1)
-        if isinstance(row.get("sys1_card"), dict) and isinstance(row["sys1_card"].get("ruler"), dict):
-            row["sys1_card"]["ruler"]["cur_px"] = px
-        if isinstance(row.get("sys2_card"), dict) and isinstance(row["sys2_card"].get("ruler"), dict):
-            row["sys2_card"]["ruler"]["cur_px"] = px
+        if isinstance(row.get("sys1_card"), dict):
+            row["sys1_card"] = dict(row["sys1_card"])
+            if isinstance(row["sys1_card"].get("ruler"), dict):
+                row["sys1_card"]["ruler"] = dict(row["sys1_card"]["ruler"])
+                row["sys1_card"]["ruler"]["cur_px"] = px
+        if isinstance(row.get("sys2_card"), dict):
+            row["sys2_card"] = dict(row["sys2_card"])
+            if isinstance(row["sys2_card"].get("ruler"), dict):
+                row["sys2_card"]["ruler"] = dict(row["sys2_card"]["ruler"])
+                row["sys2_card"]["ruler"]["cur_px"] = px
 
     if real_ind:
         row["real_industry"] = real_ind
@@ -739,6 +789,22 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
     row["lw_anpan"] = lw_ap
     row["lw_ts"] = lw_ts
     row["lw_3layer"] = lw_3layer
+    row["black_swan"] = bs_info if (isinstance(bs_info, dict) and bs_info.get("hit")) else None
+    if row["black_swan"]:
+        is_h_r = bool(hold_info.get("hold_cost"))
+        if isinstance(row.get("diag_6d"), dict):
+            row["diag_6d"] = dict(row["diag_6d"])
+        apply_black_swan_veto_to_cards(
+            row.get("sys1_card"), row.get("sys2_card"), row.get("diag_6d"),
+            row["black_swan"], is_holding=is_h_r, hold_cost=float(hold_info.get("hold_cost") or 0.0), cur_px=px,
+        )
+        if not is_h_r:
+            row["rank_score"] = min(int(row.get("rank_score") or 35), 35)
+            row["pos_pct"] = 0
+            row["final_pos"] = 0
+            row["lw_keep"] = False
+        row["signal"] = (row.get("sys1_card") or {}).get("headline") or f"🦢 黑天鹅警报({row['black_swan'].get('kw', '硬雷')})"
+        row["signal_tip"] = row["black_swan"].get("reason", "")
     row["need_calc"] = False
     return row
 
@@ -1515,7 +1581,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V21.3_3CORE_ULTRAFAST", "update_time": now_str, "trade_date": trade_date,
+            "version": "V21.4_BS_L2_ULTRAFAST", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1643,9 +1709,14 @@ def main():
 
     bot_sec_list = (prev_lw_hub.get("bot") if isinstance(prev_lw_hub, dict) else []) or []
 
+    bs_loader = getattr(lw_eng, "load_black_swan_map", None)
+    bs_map = bs_loader(pool) if callable(bs_loader) else {}
+    if bs_map:
+        print(f"🦢 黑天鹅硬预警雷达命中 {len(bs_map)} 只股票：{list(bs_map.keys())}", flush=True)
+
     rows = []
     charts_map = {}
-    lw_kept = peer_ok_cnt = 0
+    lw_kept = peer_ok_cnt = bs_cnt = 0
     lw_last_ts = ""
     sys1_cnt = sys2_cnt = both_cnt = 0
     pool_dirty = False
@@ -1746,9 +1817,12 @@ def main():
                 stage=lw_stage_r, anchor_date=(lw_anchor_r or ""), is_swing=is_swing_r,
                 vwap_hold=bool(p_row.get("vwap_hold", True)),
             )
+            bs_info_r = bs_map.get(code)
             reused = refresh_reused_row_with_live(
-                p_row, rt, item, hold_info, lw_mp, lw_ap, lw_ts, lw_3l_r, g3_gate, sh_macro, real_ind
+                p_row, rt, item, hold_info, lw_mp, lw_ap, lw_ts, lw_3l_r, g3_gate, sh_macro, real_ind, bs_info=bs_info_r
             )
+            if reused.get("black_swan"):
+                bs_cnt += 1
             if isinstance(p_ch, dict):
                 charts_map[code] = p_ch
             if reused.get("sys1_active"):
@@ -1815,6 +1889,7 @@ def main():
         # 2) 插件二：🔷 首板与起爆 V19.3 独立自描述卡片（一字不改核心参数，独立 5 图与标尺）
         recent_dark_3d = lw_eng.get_recent_daily_for_sys2(lw_hist, code, max_days=3)
         intraday_pts = lw_eng.get_intraday_points(lw_hist, code, trade_date)
+        bs_info = bs_map.get(code)
         sys2_card = s2_plug.analyze_stock_sys2_v193(
             df_ohlcv=df_stock, q=rt or res,
             sh_bull20=sh_macro["sh_bull20"], sh_ma60_safe=sh_macro["sh_ma60_safe"],
@@ -1825,6 +1900,7 @@ def main():
             is_holding=is_holding and (hold_info["strategy_id"] == "sys2_v193"),
             hold_info=hold_info, f05_exit_mode=F05_EXIT_MODE,
             force_chart=True,  # 为池内所有股票（含自选/持仓）都产出独立首板起爆5图，切换视角零卡顿！
+            black_swan_info=bs_info,
         )
 
         # 更新 pool 中 SYS2 实时命中记录（不覆盖 SYS1 字段）
@@ -1844,6 +1920,16 @@ def main():
             sector_info=sec_info, ruler=primary_ruler, is_holding=is_holding,
         )
         diag_6d_obj = calc_six_dim_diag_score_py(df_stock, res, deep_audit_full, lw_3layer, sec_info=sec_info)
+        if isinstance(bs_info, dict) and bs_info.get("hit"):
+            bs_cnt += 1
+            apply_black_swan_veto_to_cards(
+                sys1_card, sys2_card, diag_6d_obj, bs_info,
+                is_holding=is_holding, hold_cost=float(hold_cost_val or 0.0), cur_px=cur_px_now,
+            )
+            if isinstance(deep_audit_full, dict):
+                deep_audit_full["pull_grade"] = f"🦢 黑天鹅警报({bs_info.get('kw', '硬雷')})"
+                deep_audit_full["pull_tone"] = "bad"
+                deep_audit_full["zone_text"] = f"🦢 {bs_info.get('reason', '触发黑天鹅硬预警')}！非持仓严禁低吸抄底，持仓优先反抽避险。"
         chip_prof_obj = deep_audit_full.pop("chip_profile", None) if isinstance(deep_audit_full, dict) else None
 
         # 物理分离写入 charts.json：主节点为四核原版四联图，sys2_chart 为首板起爆专属四图，chip_profile 为24档横向筹码峰图
@@ -1897,6 +1983,7 @@ def main():
             "sys1_card": sys1_card,
             "sys2_card": sys2_card,
             "lw_3layer": lw_3layer,
+            "black_swan": bs_info if (isinstance(bs_info, dict) and bs_info.get("hit")) else None,
             "deep_audit": deep_audit_full,
             "diag_6d": diag_6d_obj,
             "sys2_hits": (sys2_card.get("sys2_hits") or []) if sys2_card else [],
@@ -2034,7 +2121,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V21.3_3CORE_ULTRAFAST",
+        "version": "V21.4_BS_L2_ULTRAFAST",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
@@ -2065,6 +2152,7 @@ def main():
         "sys1_count": sys1_cnt,
         "sys2_count": sys2_cnt,
         "both_count": both_cnt,
+        "black_swan_count": bs_cnt,
         "last_ocr_codes": last_ocr_codes,
         "rows": rows,
     }
