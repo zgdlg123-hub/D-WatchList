@@ -374,209 +374,139 @@ def _resolve_sellable_close(O, H, L, C, k_target: int):
     return float(C[k]), int(k)
 
 
-def sim_dynamic_vs_fixed_exits(s, dates, buy_idx: int, entry: float):
+def sim_t0_and_t1_exits(s, dates, buy_idx: int, entry: float):
     """
-    同笔成交 1:1 严格无未来对比 6 套真实卖出状态机（全部扣除 0.25% 双边摩擦、跌停自动顺延、强转 Python int）：
-    - d1_ma5  : 五日线趋势一直拿（-4.5%硬损 / 次日跌超-2%压均价速砍 / 破5日线 / 亮破雷落红牌立刻走）
-    - d2_split: +3.5%先卖半锁利润，余半保本顺5日线/红牌一路吃主升
-    - d3_trail: 阶梯移动锁利（+3.5%抬保本 / +7%锁+5% / >+10%回撤4%自动走）
-    - d4_bbi  : 四联图生命线(BBI) + 排雷红牌托管
-    - s_t1    : 超短 T+1 次日收盘清(涨停延1天) + 盘中-4.5%硬损
-    - s_t5    : 原版卖7 + T+1弱势速砍 · T+5 闭环
+    严格零水分 A 股 T+1 极速因果撮合器（双边扣 0.25% 摩擦 · 跌停锁死顺延 · 涨停豁免卖出）：
+    返回紧凑 dict：
+      - op1 : 次日开盘涨跌幅(%)（衡量隔夜溢价）
+      - hi1 : 次日盘中最高冲高(%)（衡量次日冲高给肉率）
+      - t1c : [ret, hd, ed] 超短 T+1 次日收盘卖（涨停延1天，-4.5%硬损）
+      - d2  : [ret, hd, ed] 👑 D2 走好一直拿(+3.5%卖半+余半保本顺5日线) · 走坏一秒不留(-4.5%损/次日-2%压均价/破5日线/亮破雷落红牌)
+      - s7  : [ret, hd, ed] 卖7+次日速砍·T+5闭环标杆
     """
-    buy_idx = int(buy_idx)
-    entry = float(entry)
-    O, H, L, C = s["O"], s["H"], s["L"], s["C"]
-    ma5, bbi = s["ma5"], s["bbi"]
-    bad_red = s["r_po"] | s["r_lei"] | s["r_luo"] | s["m_po"] | s["m_luo"]
-    n = len(C)
-    if entry <= 0 or buy_idx + 1 >= n:
+    n = int(s["n"])
+    if buy_idx + 1 >= n or entry <= 0:
         return None
-
-    stop45 = round(entry * 0.955, 2)
-    be02 = round(entry * 1.002, 2)
-    max_k = min(buy_idx + 30, n - 1)
+    O, H, L, C = s["O"], s["H"], s["L"], s["C"]
+    ma5 = s["ma5"]
+    vwap_hold = s["vwap_hold"]
+    bad_red = (
+        s["m_po"] | s["zj_po"] | s["r_po"] | s["r_lei"]
+        | s["m_luo"] | s["zj_luo"] | s["r_luo"] | s["mine_all"]
+    )
+    stop_px = round(entry * 0.955, 2)
+    split_d2 = round(entry * 1.035, 2)
+    split_s7 = round(entry * 1.030, 2)
+    be_px = round(entry * 1.002, 2)
+    tp7_px = round(entry * 1.070, 2)
 
     def _ret(px):
-        return round((float(px) / entry - 1.0) * 100.0 - FEE_SLIP_PCT, 3)
+        return round((float(px) / float(entry) - 1.0) * 100.0 - FEE_SLIP_PCT, 3)
 
-    # ---------- D1: 五日线趋势格局 + 走坏一秒不留 ----------
-    d1_res = None
-    for k in range(buy_idx + 1, max_k + 1):
-        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-        if _is_one_word_dt(O, H, L, C, k):
-            continue
-        if ok <= stop45:
-            d1_res = [_ret(ok), dates[k], int(k - buy_idx)]; break
-        if lk <= stop45:
-            d1_res = [round(-4.5 - FEE_SLIP_PCT, 3), dates[k], int(k - buy_idx)]; break
-        if _is_zt_bar(H, C, k):
-            continue
-        if k == buy_idx + 1:
-            day_avg = (ok + hk + lk + ck) / 4.0
-            if ck <= entry * 0.980 and ck < day_avg:
-                pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-                d1_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]; break
-        m5k = float(ma5[k]) if not np.isnan(ma5[k]) else 0.0
-        if (m5k > 0 and ck < m5k * 0.995) or bool(bad_red[k]):
-            pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-            d1_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]; break
-    if d1_res is None:
-        pxc, kc = _resolve_sellable_close(O, H, L, C, max_k)
-        d1_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]
-
-    # ---------- D2: 冲+3.5%先卖半锁安全垫，余半保本顺5日线吃主升 ----------
-    tp35 = round(entry * 1.035, 2)
-    half = False
-    half_px = 0.0
-    d2_res = None
-    for k in range(buy_idx + 1, max_k + 1):
-        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-        if _is_one_word_dt(O, H, L, C, k):
-            continue
-        if not half:
-            if ok <= stop45:
-                d2_res = [_ret(ok), dates[k], int(k - buy_idx)]; break
-            if lk <= stop45:
-                d2_res = [round(-4.5 - FEE_SLIP_PCT, 3), dates[k], int(k - buy_idx)]; break
-            if hk >= tp35:
-                half = True
-                half_px = max(ok, tp35)
-        else:
-            if ok <= be02:
-                d2_res = [_ret((half_px + ok) / 2.0), dates[k], int(k - buy_idx)]; break
-            if lk <= be02:
-                d2_res = [_ret((half_px + be02) / 2.0), dates[k], int(k - buy_idx)]; break
-        if _is_zt_bar(H, C, k):
-            continue
-        if (not half) and k == buy_idx + 1:
-            day_avg = (ok + hk + lk + ck) / 4.0
-            if ck <= entry * 0.980 and ck < day_avg:
-                pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-                d2_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]; break
-        m5k = float(ma5[k]) if not np.isnan(ma5[k]) else 0.0
-        if (m5k > 0 and ck < m5k * 0.995) or bool(bad_red[k]):
-            pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-            avg_px = ((half_px + pxc) / 2.0) if half else pxc
-            d2_res = [_ret(avg_px), dates[kc], int(kc - buy_idx)]; break
-    if d2_res is None:
-        pxc, kc = _resolve_sellable_close(O, H, L, C, max_k)
-        avg_px = ((half_px + pxc) / 2.0) if half else pxc
-        d2_res = [_ret(avg_px), dates[kc], int(kc - buy_idx)]
-
-    # ---------- D3: 阶梯移动锁利 ----------
-    peak_px = max(entry, float(H[buy_idx]))
-    floor_px = stop45
-    d3_res = None
-    for k in range(buy_idx + 1, max_k + 1):
-        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-        if _is_one_word_dt(O, H, L, C, k):
-            continue
-        if ok <= floor_px:
-            d3_res = [_ret(ok), dates[k], int(k - buy_idx)]; break
-        if lk <= floor_px:
-            d3_res = [_ret(floor_px), dates[k], int(k - buy_idx)]; break
-        if hk > peak_px:
-            peak_px = hk
-        peak_gain = (peak_px / entry - 1.0) * 100.0
-        if peak_gain >= 10.0:
-            floor_px = max(floor_px, round(peak_px * 0.960, 2))
-        elif peak_gain >= 7.0:
-            floor_px = max(floor_px, round(entry * 1.050, 2))
-        elif peak_gain >= 3.5:
-            floor_px = max(floor_px, round(entry * 1.003, 2))
-        if _is_zt_bar(H, C, k):
-            continue
-        if ck <= floor_px:
-            pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-            d3_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]; break
-        if k == buy_idx + 1 and peak_gain < 3.5:
-            day_avg = (ok + hk + lk + ck) / 4.0
-            if ck <= entry * 0.980 and ck < day_avg:
-                pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-                d3_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]; break
-    if d3_res is None:
-        pxc, kc = _resolve_sellable_close(O, H, L, C, max_k)
-        d3_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]
-
-    # ---------- D4: 四联图生命线(BBI) + 排雷红牌托管 ----------
-    d4_res = None
-    for k in range(buy_idx + 1, max_k + 1):
-        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-        if _is_one_word_dt(O, H, L, C, k):
-            continue
-        if ok <= stop45:
-            d4_res = [_ret(ok), dates[k], int(k - buy_idx)]; break
-        if lk <= stop45:
-            d4_res = [round(-4.5 - FEE_SLIP_PCT, 3), dates[k], int(k - buy_idx)]; break
-        if _is_zt_bar(H, C, k):
-            continue
-        bbik = float(bbi[k]) if not np.isnan(bbi[k]) else 0.0
-        if (bbik > 0 and ck < bbik) or bool(bad_red[k]):
-            pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-            d4_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]; break
-    if d4_res is None:
-        pxc, kc = _resolve_sellable_close(O, H, L, C, max_k)
-        d4_res = [_ret(pxc), dates[kc], int(kc - buy_idx)]
-
-    # ---------- 标杆1: S_T1 ----------
+    # 1) 次日开盘溢价 & 盘中最高冲高（不扣摩擦的裸涨幅，用于直观评估“第二天涨得好不好”）
     k1 = buy_idx + 1
-    o1, l1 = float(O[k1]), float(L[k1])
-    if _is_one_word_dt(O, H, L, C, k1):
-        pxc, kc = _resolve_sellable_close(O, H, L, C, k1)
-        s_t1 = [_ret(pxc), dates[kc], int(kc - buy_idx)]
-    elif o1 <= stop45:
-        s_t1 = [_ret(o1), dates[k1], 1]
-    elif l1 <= stop45:
-        s_t1 = [round(-4.5 - FEE_SLIP_PCT, 3), dates[k1], 1]
-    elif _is_zt_bar(H, C, k1) and (k1 + 1 < n):
-        pxc, kc = _resolve_sellable_close(O, H, L, C, k1 + 1)
-        s_t1 = [_ret(pxc), dates[kc], int(kc - buy_idx)]
-    else:
-        pxc, kc = _resolve_sellable_close(O, H, L, C, k1)
-        s_t1 = [_ret(pxc), dates[kc], int(kc - buy_idx)]
+    op1_pct = round((float(O[k1]) / entry - 1.0) * 100.0, 2)
+    hi1_pct = round((float(H[k1]) / entry - 1.0) * 100.0, 2)
 
-    # ---------- 标杆2: S_T5 ----------
-    end5 = min(buy_idx + 5, n - 1)
-    tp30 = round(entry * 1.030, 2)
-    tp70 = round(entry * 1.070, 2)
-    h5 = False; hp5 = 0.0; s_t5 = None
-    for k in range(buy_idx + 1, end5 + 1):
-        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
+    # 2) 超短 T+1 次日收盘（涨停延1天，-4.5%硬损）
+    t1c_res = None
+    for step in range(1, 4):
+        k = buy_idx + step
+        if k >= n:
+            break
+        ok, lk, ck = float(O[k]), float(L[k]), float(C[k])
         if _is_one_word_dt(O, H, L, C, k):
             continue
-        if not h5:
-            if ok <= stop45:
-                s_t5 = [_ret(ok), dates[k], int(k - buy_idx)]; break
-            if lk <= stop45:
-                s_t5 = [round(-4.5 - FEE_SLIP_PCT, 3), dates[k], int(k - buy_idx)]; break
-            if hk >= tp30:
-                h5 = True; hp5 = max(ok, tp30)
-                if hk >= tp70:
-                    s_t5 = [_ret((hp5 + max(ok, tp70)) / 2.0), dates[k], int(k - buy_idx)]; break
-        else:
-            if ok <= be02:
-                s_t5 = [_ret((hp5 + ok) / 2.0), dates[k], int(k - buy_idx)]; break
-            if lk <= be02:
-                s_t5 = [_ret((hp5 + be02) / 2.0), dates[k], int(k - buy_idx)]; break
-            if hk >= tp70:
-                s_t5 = [_ret((hp5 + tp70) / 2.0), dates[k], int(k - buy_idx)]; break
-        if (not h5) and k == buy_idx + 1 and (not _is_zt_bar(H, C, k)):
-            day_avg = (ok + hk + lk + ck) / 4.0
-            if ck <= entry * 0.980 and ck < day_avg:
-                pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-                s_t5 = [_ret(pxc), dates[kc], int(kc - buy_idx)]; break
-        if k == end5 and (not _is_zt_bar(H, C, k)):
-            pxc, kc = _resolve_sellable_close(O, H, L, C, k)
-            s_t5 = [_ret(((hp5 + pxc) / 2.0) if h5 else pxc), dates[kc], int(kc - buy_idx)]; break
-    if s_t5 is None:
-        pxc, kc = _resolve_sellable_close(O, H, L, C, end5)
-        s_t5 = [_ret(((hp5 + pxc) / 2.0) if h5 else pxc), dates[kc], int(kc - buy_idx)]
+        if ok <= stop_px:
+            t1c_res = [_ret(ok), step, dates[k]]; break
+        if lk <= stop_px and not _is_close_dt(C, L, k):
+            t1c_res = [_ret(stop_px), step, dates[k]]; break
+        if _is_zt_bar(H, C, k) and step < 3:
+            continue
+        sp, sk = _resolve_sellable_close(O, H, L, C, k)
+        t1c_res = [_ret(sp), sk - buy_idx, dates[sk]]; break
+    if t1c_res is None:
+        sp, sk = _resolve_sellable_close(O, H, L, C, min(buy_idx + 1, n - 1))
+        t1c_res = [_ret(sp), sk - buy_idx, dates[sk]]
 
-    return {
-        "d1_ma5": d1_res, "d2_split": d2_res, "d3_trail": d3_res,
-        "d4_bbi": d4_res, "s_t1": s_t1, "s_t5": s_t5,
-    }
+    # 3) D2 动态状态机：+3.5%先卖半落袋 + 余半保本顺5日线一直拿，走坏一秒不留
+    d2_half = False
+    d2_r1 = 0.0
+    d2_res = None
+    for step in range(1, 31):
+        k = buy_idx + step
+        if k >= n:
+            break
+        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
+        is_zt = _is_zt_bar(H, C, k)
+        if _is_one_word_dt(O, H, L, C, k):
+            continue
+        cur_stop = be_px if d2_half else stop_px
+        if ok <= cur_stop:
+            r_now = _ret(ok)
+            d2_res = [round(0.5 * d2_r1 + 0.5 * r_now, 3) if d2_half else r_now, step, dates[k]]; break
+        if lk <= cur_stop and not _is_close_dt(C, L, k):
+            r_now = _ret(cur_stop)
+            d2_res = [round(0.5 * d2_r1 + 0.5 * r_now, 3) if d2_half else r_now, step, dates[k]]; break
+        if (not d2_half) and hk >= split_d2:
+            d2_half = True
+            d2_r1 = _ret(max(ok, split_d2))
+            if lk <= be_px and ok < split_d2 and not _is_close_dt(C, L, k):
+                d2_res = [round(0.5 * d2_r1 + 0.5 * _ret(be_px), 3), step, dates[k]]; break
+        if is_zt:
+            continue
+        if step == 1 and (not d2_half) and ((ck / entry - 1.0) * 100.0 <= -2.0) and (not bool(vwap_hold[k])):
+            sp, sk = _resolve_sellable_close(O, H, L, C, k)
+            d2_res = [_ret(sp), sk - buy_idx, dates[sk]]; break
+        m5 = float(ma5[k]) if not np.isnan(ma5[k]) else 0.0
+        if (m5 > 0 and ck < m5 * 0.998) or bool(bad_red[k]) or step == 30:
+            sp, sk = _resolve_sellable_close(O, H, L, C, k)
+            r_now = _ret(sp)
+            d2_res = [round(0.5 * d2_r1 + 0.5 * r_now, 3) if d2_half else r_now, sk - buy_idx, dates[sk]]; break
+    if d2_res is None:
+        sp, sk = _resolve_sellable_close(O, H, L, C, n - 1)
+        r_now = _ret(sp)
+        d2_res = [round(0.5 * d2_r1 + 0.5 * r_now, 3) if d2_half else r_now, sk - buy_idx, dates[sk]]
+
+    # 4) 卖7 + T+1速砍 · T+5 闭环标杆
+    s7_half = False
+    s7_r1 = 0.0
+    s7_res = None
+    for step in range(1, 6):
+        k = buy_idx + step
+        if k >= n:
+            break
+        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
+        is_zt = _is_zt_bar(H, C, k)
+        if _is_one_word_dt(O, H, L, C, k):
+            continue
+        cur_stop = be_px if s7_half else stop_px
+        if ok <= cur_stop:
+            r_now = _ret(ok)
+            s7_res = [round(0.5 * s7_r1 + 0.5 * r_now, 3) if s7_half else r_now, step, dates[k]]; break
+        if lk <= cur_stop and not _is_close_dt(C, L, k):
+            r_now = _ret(cur_stop)
+            s7_res = [round(0.5 * s7_r1 + 0.5 * r_now, 3) if s7_half else r_now, step, dates[k]]; break
+        if (not s7_half) and hk >= split_s7:
+            s7_half = True
+            s7_r1 = _ret(max(ok, split_s7))
+        if s7_half and hk >= tp7_px and not is_zt:
+            s7_res = [round(0.5 * s7_r1 + 0.5 * _ret(max(ok, tp7_px)), 3), step, dates[k]]; break
+        if is_zt:
+            continue
+        if step == 1 and (not s7_half) and ((ck / entry - 1.0) * 100.0 <= -2.0) and (not bool(vwap_hold[k])):
+            sp, sk = _resolve_sellable_close(O, H, L, C, k)
+            s7_res = [_ret(sp), sk - buy_idx, dates[sk]]; break
+        if step == 5:
+            sp, sk = _resolve_sellable_close(O, H, L, C, k)
+            r_now = _ret(sp)
+            s7_res = [round(0.5 * s7_r1 + 0.5 * r_now, 3) if s7_half else r_now, sk - buy_idx, dates[sk]]; break
+    if s7_res is None:
+        sp, sk = _resolve_sellable_close(O, H, L, C, min(buy_idx + 5, n - 1))
+        r_now = _ret(sp)
+        s7_res = [round(0.5 * s7_r1 + 0.5 * r_now, 3) if s7_half else r_now, sk - buy_idx, dates[sk]]
+
+    return {"op1": op1_pct, "hi1": hi1_pct, "t1c": t1c_res, "d2": d2_res, "s7": s7_res}
 
 
 # ==================== 多进程 Worker ====================
@@ -599,7 +529,6 @@ def _compute_stock_worker(task):
     z1000_reg = _G_CTX["z1000_reg"]
 
     code = str(q["code"]).strip()
-    name = str(q.get("name") or code)
     mv_today = float(q.get("float_mv") or 50.0)
     is_loss = bool(q.get("is_loss", False))
     is_low_val = bool(q.get("is_low_val", False))
@@ -607,7 +536,7 @@ def _compute_stock_worker(task):
 
     df = pd.DataFrame(df_records, columns=["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"])
     if df.empty or len(df) < 135:
-        return [], [], {}, 0
+        return [], {}, 0
 
     p_sym = "sh000300" if mv_today >= 300.0 else ("sh000905" if mv_today >= 100.0 else "sh000852")
     peer_name, peer_map = peer_maps.get(p_sym) or next(iter(peer_maps.values()), ("", {}))
@@ -622,7 +551,6 @@ def _compute_stock_worker(task):
     O, H, L, C = s["O"], s["H"], s["L"], s["C"]
     dates = s["dates"]
     pct_arr = s["pct"]
-    T_hist = df["turn_hist"].to_numpy(dtype=np.float64)
 
     daily_br = {}
     for k in range(1, n):
@@ -636,549 +564,777 @@ def _compute_stock_worker(task):
         dt_f = 1 if (pk <= -9.75 and abs(ck - lk) <= max(0.015, ck * 0.002)) else 0
         daily_br[dk] = (1, up_f, zt_f, dt_f)
 
-    s1_events, f05_events = [], []
+    events = []
+    if is_loss or not (15.0 <= mv_today <= 500.0):
+        return events, daily_br, n
 
-    # 1) 🏆 瘦身三核王牌（LOW_QI / TU_6L / DI_TO_QI）× 全谱系动态买点扫描 × 6套动态/固定卖法
-    if (not is_loss) and (15.0 <= mv_today <= 500.0):
-        qi_c = s["m_qi"].astype(int) + s["zj_qi"].astype(int) + s["rs_di_qi"].astype(int)
-        tu_c = s["m_tu"].astype(int) + s["zj_tu"].astype(int) + s["rs_tu"].astype(int)
-        cand_s1 = np.where((qi_c >= 2) | (tu_c >= 2))[0]
-        cand_s1 = [int(x) for x in cand_s1 if 65 <= int(x) < n - 3]
+    # 全关键词三图位掩码（bit0=1主图, bit1=2资金, bit2=4雷达 -> 7=3图全亮！）
+    qm = s["m_qi"].astype(int) + 2 * s["zj_qi"].astype(int) + 4 * s["rs_di_qi"].astype(int)
+    tm = s["m_tu"].astype(int) + 2 * s["zj_tu"].astype(int) + 4 * s["rs_tu"].astype(int)
+    gm = s["m_gong"].astype(int) + 2 * s["zj_gong"].astype(int) + 4 * s["rs_gong"].astype(int)
+    um = s["m_tui"].astype(int) + 2 * s["zj_tui"].astype(int) + 4 * s["rs_tui"].astype(int)
+    xm = s["m_xi"].astype(int) + 2 * s["zj_xi"].astype(int) + 4 * s["rs_xi"].astype(int)
+    bm = s["m_di"].astype(int) + 2 * s["zj_di"].astype(int) + 4 * s["rs_di"].astype(int)
 
-        for i in cand_s1:
-            d_str = dates[i]
-            if d_str < "2021-01-01":
-                continue
-            ci = float(C[i])
-            if ci <= 0:
-                continue
-            r_kw = v98.eval_engine_keyword(
-                s, i, (True, True, False, False),
-                is_loss=is_loss, is_low_val=is_low_val, mv=mv_today,
-            )
-            if not r_kw.get("passed"):
-                continue
-            eng_name = r_kw["pool"]
-            if eng_name not in ("LOW_QI", "TU_6L", "DI_TO_QI"):
-                continue
+    bc = np.array([0, 1, 1, 2, 1, 2, 2, 3], dtype=int)
+    qc, tc, gc, uc, xc, dc = bc[qm], bc[tm], bc[gm], bc[um], bc[xm], bc[bm]
+    tot_c = qc + tc + gc + uc + xc + dc
+    bp_arr = s["big_press"].astype(bool)
 
-            sr = sh_reg.get(d_str) or {"above20": True, "above60": True}
-            zr = z1000_reg.get(d_str) or sr
-            g3_ok = 1 if (sr["above20"] and zr["above20"] and (sr["above60"] or zr["above60"])) else 0
-            d1_str = dates[i + 1]
-            dow0 = int(datetime.date.fromisoformat(d_str).weekday())
-            dow1 = int(datetime.date.fromisoformat(d1_str).weekday())
-            win_v = round(float(s["winner"][i]) if not np.isnan(s["winner"][i]) else 50.0, 1)
-            turn_v = round(float(s["turn"][i]) if not np.isnan(s["turn"][i]) else 4.0, 2)
-            is_prime = 1 if (win_v <= 65.0 or turn_v <= 5.0) else 0
+    # 覆盖全部可能：任一主攻词(启/突/攻)无压制1图及以上 + 任一关键词2图及以上 + 任意多词总亮>=2
+    cand_mask = (
+        ((qc >= 1) & (~bp_arr)) | ((tc >= 1) & (~bp_arr)) | ((gc >= 1) & (~bp_arr))
+        | (qc >= 2) | (tc >= 2) | (gc >= 2) | (uc >= 2) | (xc >= 2) | (dc >= 2)
+        | (tot_c >= 2)
+    )
+    cand_idx = [int(x) for x in np.where(cand_mask)[0] if 65 <= int(x) < n - 3]
+    dyn_liq = v98.calc_dynamic_liq_floor(mv_today)
 
-            # 买法 A：T0 当天形态达标即买
-            ex_a = sim_dynamic_vs_fixed_exits(s, dates, buy_idx=i, entry=ci)
-
-            # T1 全谱系开盘与低吸扫描（不漏掉任何高开/平开/低开情况！）
-            o1, h1, l1 = float(O[i + 1]), float(H[i + 1]), float(L[i + 1])
-            zt1_px = round(ci * 1.10 + 1e-8, 2)
-            op1 = round((o1 / ci - 1.0) * 100.0, 2)
-            low1_pct = round((l1 / ci - 1.0) * 100.0, 2)
-            is_one_word_zt1 = (l1 >= zt1_px - 0.005)
-
-            ex_b = ex_c = ex_open = None
-            if not is_one_word_zt1:
-                # T1 开盘直接买（用于全谱系解剖：开在 -4% ~ +6% 到底哪个区间赚钱、哪个区间绝对不能碰！）
-                if o1 < zt1_px - 0.005:
-                    ex_open = sim_dynamic_vs_fixed_exits(s, dates, buy_idx=i + 1, entry=o1)
-                # 买法 B：T1 浅绿(-0.5%)低吸
-                dip05 = round(ci * 0.995, 2)
-                if (-3.0 <= op1 <= 1.0) and (l1 <= dip05 + 1e-4):
-                    ex_b = sim_dynamic_vs_fixed_exits(s, dates, buy_idx=i + 1, entry=min(o1, dip05))
-                # 买法 C：全天双向（回踩浅绿低吸 OR 强势突破昨高确认买）
-                if ex_b is not None:
-                    ex_c = ex_b
-                else:
-                    brk_px = round(float(H[i]) * 1.003, 2)
-                    if (-2.0 <= op1 <= 3.5) and (brk_px < zt1_px - 0.005) and (h1 >= brk_px):
-                        ex_c = sim_dynamic_vs_fixed_exits(s, dates, buy_idx=i + 1, entry=max(o1, brk_px))
-
-            s1_events.append({
-                "sd": d_str, "ed1": d1_str, "c": code, "eng": eng_name,
-                "sc": round(float(r_kw.get("v156_score") or r_kw["score"]), 1),
-                "g3": g3_ok, "dow0": dow0, "dow1": dow1,
-                "op1": op1, "lo1": low1_pct, "ow_zt1": 1 if is_one_word_zt1 else 0,
-                "win": win_v, "turn": turn_v, "prime": is_prime,
-                "ea": ex_a, "eb": ex_b, "ec": ex_c, "eo": ex_open,
-            })
-
-    # 2) 🩺 F05 反转子集（换手>6%）最后一次双盲死刑复核
-    min_px = s2_core.V19_3_CONFIG["global"]["min_price"]
-    prev_C = np.roll(C, 1); prev_C[0] = np.nan
-    zt_px2 = np.round(np.nan_to_num(prev_C, nan=0.0) * 1.10 + 1e-8, 2)
-    is_zt2 = (C >= zt_px2 - 0.005) & (pct_arr >= 9.5)
-    is_flat2 = np.abs(H - L) <= np.maximum(0.01, C * 0.001)
-    prev_zt2 = np.roll(is_zt2, 1); prev_zt2[0] = False
-    cand_f05 = np.where(is_zt2 & (~prev_zt2) & (~is_flat2) & (C >= min_px))[0]
-    cand_f05 = [int(x) for x in cand_f05 if 130 <= int(x) < n - 3]
-    c_last = float(C[-1]) if C[-1] > 0 else 1.0
-
-    for i in cand_f05:
+    for i in cand_idx:
         d_str = dates[i]
         if d_str < "2021-01-01":
             continue
         ci = float(C[i])
-        mv_hist = mv_today * (ci / c_last) if (mv_today > 0 and c_last > 0) else 0.0
-        th_val = float(T_hist[i]) if (not np.isnan(T_hist[i]) and T_hist[i] > 0) else None
-        res2 = s2_core.eval_v19_3_two_conditions(
-            df.iloc[max(0, i - 134): i + 1], code=code, name=name,
-            float_mv=mv_hist, capital=cap, free_turnover_pct=th_val,
-            sh_bull20=True, sh_ma60_safe=True, mkt_up_ok=True, nuke_safe=True,
+        if ci < 2.2 or bool(s["zt"][i]) or v98._has_common_fatal_risk(s, i):
+            continue
+        est_amt_i = float(s["est_amt"][i]) if not np.isnan(s["est_amt"][i]) else 0.0
+        if est_amt_i < dyn_liq:
+            continue
+
+        # T0 当天尾盘收盘买撮合
+        ex_t0 = sim_t0_and_t1_exits(s, dates, buy_idx=i, entry=ci)
+        if ex_t0 is None:
+            continue
+
+        # 精确检验是否命中现行 V21.4 精简三核王牌
+        r_kw = v98.eval_engine_keyword(
+            s, i, (True, True, False, False),
+            is_loss=is_loss, is_low_val=is_low_val, mv=mv_today,
         )
-        f05_hits = [h for h in res2 if h["cond_id"] == "COND_F05_LOCK"]
-        if not f05_hits:
-            continue
-        h2 = f05_hits[0]
-        if float(h2["turnover_pct"]) <= 6.0:
-            continue
-        o1, l1 = float(O[i + 1]), float(L[i + 1])
+        eng_v21 = r_kw["pool"] if (r_kw.get("passed") and r_kw.get("pool") in ("LOW_QI", "TU_6L", "DI_TO_QI")) else ""
+
+        # 同批股票同步算 T1 动态买带(-1.0%~+1.0%)配 D2，做 1对1 公平对决！
+        o1, h1, l1 = float(O[i + 1]), float(H[i + 1]), float(L[i + 1])
         zt1_px = round(ci * 1.10 + 1e-8, 2)
-        if l1 >= zt1_px - 0.005:
-            continue
-        op1 = (o1 / ci - 1.0) * 100.0
-        dp15 = round(ci * 0.985, 2)
-        if not (-3.5 <= op1 <= 1.5 and l1 <= dp15 + 1e-4):
-            continue
-        ex2 = sim_dynamic_vs_fixed_exits(s, dates, buy_idx=i + 1, entry=min(o1, dp15))
-        if not ex2:
-            continue
+        op1 = round((o1 / ci - 1.0) * 100.0, 2)
+        t1d_d2 = None
+        if l1 < zt1_px - 0.005 and (-1.0 <= op1 <= 1.0):
+            dip05 = round(ci * 0.995, 2)
+            fill_px = min(o1, dip05) if (l1 <= dip05 + 1e-4) else o1
+            ex_t1 = sim_t0_and_t1_exits(s, dates, buy_idx=i + 1, entry=fill_px)
+            if ex_t1 is not None:
+                t1d_d2 = ex_t1["d2"]
+
         sr = sh_reg.get(d_str) or {"above20": True, "above60": True}
-        f05_events.append({
-            "sd": d_str, "ed1": dates[i + 1], "c": code, "sc": float(h2["score"]),
-            "sh20": 1 if sr["above20"] else 0, "rep_m": 1 if h2.get("report_mine_blocked") else 0,
-            "turn": float(h2["turnover_pct"]), "ov": float(h2["ov_ratio"]), "op1": round(op1, 2),
-            "ex": ex2,
+        zr = z1000_reg.get(d_str) or sr
+        g3_ok = 1 if (sr["above20"] and zr["above20"] and (sr["above60"] or zr["above60"])) else 0
+        d1_str = dates[i + 1]
+        dow0 = int(datetime.date.fromisoformat(d_str).weekday())
+        dow1 = int(datetime.date.fromisoformat(d1_str).weekday())
+        prev_di2 = 1 if (int(np.max(s["di_res_cnt"][max(0, i - 5):i])) >= 2) else 0
+
+        pct0 = round(float(pct_arr[i]) if not np.isnan(pct_arr[i]) else 0.0, 2)
+        vr5_v = round(float(s["vr5"][i]) if not np.isnan(s["vr5"][i]) else 1.0, 2)
+        win_v = round(float(s["winner"][i]) if not np.isnan(s["winner"][i]) else 50.0, 1)
+        turn_v = round(float(s["turn"][i]) if not np.isnan(s["turn"][i]) else 4.0, 2)
+        scr_v = round(float(s["scr"][i]) if not np.isnan(s["scr"][i]) else 15.0, 1)
+        hd_v = round(float(s["hard_dist_pct"][i]) if not np.isnan(s["hard_dist_pct"][i]) else 99.0, 1)
+        vcp_ok = 1 if (bool(s["vcp_coil"][i]) or bool(s["vcp_tight"][i])) else 0
+        sc_v = round(float(r_kw.get("v156_score") or 50.0), 1) if eng_v21 else round(50.0 + float(tot_c[i]) * 5.0 - scr_v * 0.5, 1)
+
+        events.append({
+            "sd": d_str, "ed1": d1_str, "c": code, "eng": eng_v21, "sc": sc_v,
+            "g3": g3_ok, "dow0": dow0, "dow1": dow1,
+            "q": int(qm[i]), "t": int(tm[i]), "g": int(gm[i]),
+            "u": int(um[i]), "x": int(xm[i]), "b": int(bm[i]),
+            "pd": prev_di2, "ln": int(s["lights"][i]), "bp": 1 if bool(bp_arr[i]) else 0,
+            "p0": pct0, "vr": vr5_v, "win": win_v, "tn": turn_v, "scr": scr_v, "hd": hd_v, "vcp": vcp_ok,
+            "op1": ex_t0["op1"], "hi1": ex_t0["hi1"],
+            "t1c": ex_t0["t1c"], "d2": ex_t0["d2"], "s7": ex_t0["s7"], "t1d": t1d_d2,
         })
 
-    return s1_events, f05_events, daily_br, n
+    return events, daily_br, n
 
 
 def run_shard(args):
     _ensure_heavy_imports()
-    t_start = time.time()
+    t0 = time.time()
     probe_all_links_fast()
-    idx_map, idx_info, peer_maps, sh_reg, z1000_reg = build_index_and_peers_6y()
-    if not idx_info:
-        raise RuntimeError("上证指数拉取失败")
-
+    idx_map, peer_maps, sh_reg, z1000_reg = build_index_and_peers_6y()
     all_syms = v98.gen_mainboard_symbols()
     batches = [all_syms[i:i + 100] for i in range(0, len(all_syms), 100)]
     quotes = {}
-    with ThreadPoolExecutor(max_workers=24) as ex:
+    with ThreadPoolExecutor(max_workers=20) as ex:
         for res in ex.map(v98.fetch_qt_batch, batches):
             if res:
                 quotes.update(res)
 
-    valid_list = [
-        q for _, q in sorted(quotes.items())
-        if ("ST" not in str(q.get("name", "")).upper())
-        and (not str(q.get("name", "")).upper().startswith("S"))
-        and ("退" not in str(q.get("name", "")))
-        and float(q.get("float_mv") or 0.0) >= 15.0
-    ]
-    shard_stocks = [q for idx_q, q in enumerate(valid_list) if idx_q % args.shard_total == args.shard_idx]
+    valid_list = []
+    for sym in sorted(quotes.keys()):
+        q = quotes[sym]
+        nm = str(q.get("name", "")).upper()
+        if "ST" in nm or nm.startswith("S") or "退" in nm:
+            continue
+        code_s = str(q.get("code") or "").strip()
+        if not s2_core.is_mainboard_code(code_s):
+            continue
+        if q["close"] <= 0 or q["prev_close"] <= 0:
+            continue
+        valid_list.append(q)
+
+    shard_quotes = [q for idx_i, q in enumerate(valid_list) if idx_i % args.shard_total == args.shard_idx]
     if args.max_stocks > 0:
-        shard_stocks = shard_stocks[:args.max_stocks]
+        shard_quotes = shard_quotes[:args.max_stocks]
 
-    fetched_tasks = []
+    print(f"[分片 {args.shard_idx}/{args.shard_total}] V21.5 T0全关键词细分拉取: {len(shard_quotes)} 只主板股 (workers={args.workers})", flush=True)
+    t_dl0 = time.time()
+
+    def _dl_one(q):
+        df, has_amt = fetch_kline_6y_multilink(q["symbol"], qfq=True)
+        if df.empty or len(df) < 135:
+            return None
+        return (q, list(df.itertuples(index=False, name=None)), has_amt)
+
+    tasks = []
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
-        futs = {ex.submit(fetch_kline_6y_multilink, q["symbol"], True): q for q in shard_stocks}
-        for f in as_completed(futs):
-            q_item = futs[f]
-            try:
-                df_k, has_amt = f.result()
-                if df_k is not None and len(df_k) >= 135:
-                    fetched_tasks.append((q_item, df_k.values.tolist(), has_amt))
-            except Exception:
-                pass
+        for res in ex.map(_dl_one, shard_quotes):
+            if res is not None:
+                tasks.append(res)
+    dl_sec = round(time.time() - t_dl0, 1)
 
-    s1_all, f05_all = [], []
-    br_acc = defaultdict(lambda: [0, 0, 0, 0])
-    bars_ok = 0
-    n_cpu = min(max(1, os.cpu_count() or 2), 4, max(1, len(fetched_tasks)))
-    if n_cpu > 1 and len(fetched_tasks) >= 8:
-        with ProcessPoolExecutor(
-            max_workers=n_cpu, initializer=_init_worker,
-            initargs=(idx_map, peer_maps, sh_reg, z1000_reg),
-        ) as pex:
-            for s1_e, f05_e, d_br, nb in pex.map(_compute_stock_worker, fetched_tasks, chunksize=4):
-                if nb > 0:
-                    bars_ok += 1
-                if s1_e:
-                    s1_all.extend(s1_e)
-                if f05_e:
-                    f05_all.extend(f05_e)
-                for dk, tup in d_br.items():
-                    b = br_acc[dk]
-                    b[0] += int(tup[0]); b[1] += int(tup[1]); b[2] += int(tup[2]); b[3] += int(tup[3])
-    else:
-        _init_worker(idx_map, peer_maps, sh_reg, z1000_reg)
-        for task in fetched_tasks:
-            s1_e, f05_e, d_br, nb = _compute_stock_worker(task)
-            if nb > 0:
-                bars_ok += 1
-            if s1_e:
-                s1_all.extend(s1_e)
-            if f05_e:
-                f05_all.extend(f05_e)
-            for dk, tup in d_br.items():
-                b = br_acc[dk]
-                b[0] += int(tup[0]); b[1] += int(tup[1]); b[2] += int(tup[2]); b[3] += int(tup[3])
+    t_cmp0 = time.time()
+    cpu_n = max(1, min(os.cpu_count() or 2, 4))
+    all_ev, br_agg = [], {}
+    total_bars = 0
 
-    tot_sec = time.time() - t_start
-    print(f"✅ 分片 {args.shard_idx+1}/{args.shard_total} 完成 ({tot_sec:.1f}s) | 三核:{len(s1_all)} F05:{len(f05_all)}", flush=True)
-    os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, f"shard_{args.shard_idx}.json"), "w", encoding="utf-8") as f:
-        json.dump({
-            "version": "V21.2_DYNAMIC_ENTRY_EXIT", "total_universe": int(len(valid_list)), "ok_stocks": int(bars_ok),
-            "trade_date": idx_info["date"], "timing": {"total_sec": round(tot_sec, 1)},
-            "s1_events": s1_all, "f05_events": f05_all, "daily_breadth": dict(br_acc),
-        }, f, ensure_ascii=False, default=_json_default)
+    with ProcessPoolExecutor(
+        max_workers=cpu_n, initializer=_init_worker,
+        initargs=(idx_map, peer_maps, sh_reg, z1000_reg),
+    ) as pex:
+        for evs, dbr, nb in pex.map(_compute_stock_worker, tasks, chunksize=4):
+            all_ev.extend(evs)
+            total_bars += nb
+            for dk, tup in dbr.items():
+                prev = br_agg.get(dk)
+                if prev is None:
+                    br_agg[dk] = [tup[0], tup[1], tup[2], tup[3]]
+                else:
+                    prev[0] += tup[0]; prev[1] += tup[1]; prev[2] += tup[2]; prev[3] += tup[3]
+
+    cmp_sec = round(time.time() - t_cmp0, 1)
+    os.makedirs(args.out_dir, exist_ok=True)
+    out_path = os.path.join(args.out_dir, f"shard_{args.shard_idx}.json")
+    payload = {
+        "shard_idx": args.shard_idx,
+        "stocks_total": len(shard_quotes),
+        "stocks_ok": len(tasks),
+        "bars": total_bars,
+        "dl_sec": dl_sec,
+        "cmp_sec": cmp_sec,
+        "elapsed": round(time.time() - t0, 1),
+        "events": all_ev,
+        "daily_br": br_agg,
+    }
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"), default=_json_default)
+    print(f"[分片 {args.shard_idx}] ✅ 完成! 股={len(tasks)}/{len(shard_quotes)} | 全关键词事件={len(all_ev)} | 耗时={payload['elapsed']}s (拉{dl_sec}s+算{cmp_sec}s)", flush=True)
 
 
 # ==================== 纯标库极速汇总器（--merge） ====================
-def _calc_stats(tuples):
-    n = len(tuples)
+_BIT_CNT = [0, 1, 1, 2, 1, 2, 2, 3]
+
+
+def _calc_t0_stats(evs, exit_key="d2"):
+    n = len(evs)
     if n == 0:
-        return {"n": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "min": 0.0, "hd": 0.0, "big_win": 0.0, "big_loss": 0.0}
-    rets = [x[0] for x in tuples]
-    hds = [x[1] for x in tuples]
-    wins = [r for r in rets if r > 0]
-    losses = [r for r in rets if r <= 0]
-    sw, sl = sum(wins), abs(sum(losses))
-    pf = round(sw / sl, 2) if sl > 1e-6 else (9.99 if sw > 0 else 0.0)
+        return {"n": 0, "op_pos": 0.0, "avg_op": 0.0, "hi3": 0.0, "hi5": 0.0, "t1_avg": 0.0, "t1_pf": 0.0, "win": 0.0, "avg": 0.0, "pf": 0.0, "big_w": 0.0, "big_l": 0.0, "min_r": 0.0, "hd": 0.0}
+    op_pos = sum(1 for e in evs if e["op1"] > 0.0) / n * 100.0
+    avg_op = sum(e["op1"] for e in evs) / n
+    hi3 = sum(1 for e in evs if e["hi1"] >= 3.0) / n * 100.0
+    hi5 = sum(1 for e in evs if e["hi1"] >= 5.0) / n * 100.0
+
+    # T+1 收盘口径
+    t1_rets = [e["t1c"][0] for e in evs if e.get("t1c")]
+    t1_avg = sum(t1_rets) / len(t1_rets) if t1_rets else 0.0
+    t1_gp = sum(r for r in t1_rets if r > 0)
+    t1_gl = abs(sum(r for r in t1_rets if r < 0))
+    t1_pf = (t1_gp / t1_gl) if t1_gl > 1e-6 else (99.0 if t1_gp > 0 else 0.0)
+
+    # 主卖法口径（默认 D2）
+    vals = [e[exit_key] for e in evs if e.get(exit_key)]
+    if not vals:
+        return {"n": 0, "op_pos": 0.0, "avg_op": 0.0, "hi3": 0.0, "hi5": 0.0, "t1_avg": 0.0, "t1_pf": 0.0, "win": 0.0, "avg": 0.0, "pf": 0.0, "big_w": 0.0, "big_l": 0.0, "min_r": 0.0, "hd": 0.0}
+    rets = [v[0] for v in vals]
+    hds = [v[1] for v in vals]
+    m = len(rets)
+    win_r = sum(1 for r in rets if r > 0) / m * 100.0
+    avg_r = sum(rets) / m
+    gp = sum(r for r in rets if r > 0)
+    gl = abs(sum(r for r in rets if r < 0))
+    pf = (gp / gl) if gl > 1e-6 else (99.0 if gp > 0 else 0.0)
+    big_w = sum(1 for r in rets if r >= 8.0) / m * 100.0
+    big_l = sum(1 for r in rets if r <= -3.5) / m * 100.0
+    min_r = min(rets)
+    avg_hd = sum(hds) / m
     return {
-        "n": n, "win": round(len(wins) / n * 100.0, 1),
-        "avg": round(sum(rets) / n, 3), "pf": pf, "min": round(min(rets), 2),
-        "hd": round(sum(hds) / n, 1),
-        "big_win": round(sum(1 for r in rets if r >= 8.0) / n * 100.0, 1),
-        "big_loss": round(sum(1 for r in rets if r <= -3.5) / n * 100.0, 1),
+        "n": m, "op_pos": round(op_pos, 1), "avg_op": round(avg_op, 2),
+        "hi3": round(hi3, 1), "hi5": round(hi5, 1),
+        "t1_avg": round(t1_avg, 2), "t1_pf": round(min(t1_pf, 99.9), 2),
+        "win": round(win_r, 1), "avg": round(avg_r, 3), "pf": round(min(pf, 99.9), 2),
+        "big_w": round(big_w, 1), "big_l": round(big_l, 1), "min_r": round(min_r, 2),
+        "hd": round(avg_hd, 1),
+    }
+
+
+def _calc_pair_stats(vals):
+    if not vals:
+        return {"n": 0, "win": 0.0, "avg": 0.0, "pf": 0.0, "big_w": 0.0, "big_l": 0.0, "hd": 0.0}
+    rets = [v[0] for v in vals]
+    hds = [v[1] for v in vals]
+    m = len(rets)
+    win_r = sum(1 for r in rets if r > 0) / m * 100.0
+    avg_r = sum(rets) / m
+    gp = sum(r for r in rets if r > 0)
+    gl = abs(sum(r for r in rets if r < 0))
+    pf = (gp / gl) if gl > 1e-6 else (99.0 if gp > 0 else 0.0)
+    big_w = sum(1 for r in rets if r >= 8.0) / m * 100.0
+    big_l = sum(1 for r in rets if r <= -3.5) / m * 100.0
+    return {
+        "n": m, "win": round(win_r, 1), "avg": round(avg_r, 3), "pf": round(min(pf, 99.9), 2),
+        "big_w": round(big_w, 1), "big_l": round(big_l, 1), "hd": round(sum(hds) / m, 1),
     }
 
 
 def _sim_account_curve(trades, max_slots=3, default_w=0.333):
+    """严格因果资金曲线仿真（支持每笔自定义权重，如T0底仓半仓+T1补半仓！）"""
     if not trades:
-        return {"n": 0, "tot_ret": 0.0, "cagr": 0.0, "max_dd": 0.0, "calmar": 0.0, "win": 0.0, "pf": 0.0, "hd": 0.0, "end_rmb": 100000, "by_year": {}}
-    by_ed = defaultdict(list)
-    all_dates = set()
-    for t in trades:
-        if t["ed"] and t["xd"] and t["xd"] >= t["ed"]:
-            by_ed[t["ed"]].append(t)
-            all_dates.add(t["ed"]); all_dates.add(t["xd"])
-    sorted_dates = sorted(all_dates)
-    if not sorted_dates:
-        return {"n": 0, "tot_ret": 0.0, "cagr": 0.0, "max_dd": 0.0, "calmar": 0.0, "win": 0.0, "pf": 0.0, "hd": 0.0, "end_rmb": 100000, "by_year": {}}
-
-    eq = peak = 1.0
+        return {"n": 0, "tot_ret": 0.0, "cagr": 0.0, "mdd": 0.0, "calmar": 0.0, "win": 0.0, "pf": 0.0, "end_eq": 100000.0, "yearly": {}, "avg_hd": 0.0}
+    by_day = {}
+    for tr in trades:
+        by_day.setdefault(tr["ed"], []).append(tr)
+    equity = 100000.0
+    peak_eq = 100000.0
     max_dd = 0.0
-    active, filled = [], []
-    yr_s, yr_e, yr_pk = {}, {}, {}
-    yr_mdd, yr_cnt = defaultdict(float), defaultdict(int)
+    active = []
+    closed_rets = []
+    closed_hds = []
+    yr_start = {}
+    yr_peak = {}
+    yr_mdd = {}
+    yr_cnt = {}
+    yr_end = {}
 
-    for d in sorted_dates:
+    all_days = sorted(set(list(by_day.keys()) + [t["xd"] for t in trades]))
+    for d in all_days:
         yr = d[:4]
-        if yr not in yr_s:
-            yr_s[yr] = eq; yr_pk[yr] = eq
+        if yr not in yr_start:
+            yr_start[yr] = equity; yr_peak[yr] = equity; yr_mdd[yr] = 0.0; yr_cnt[yr] = 0
+
         still = []
         for pos in active:
             if pos["xd"] <= d:
-                eq += pos["alloc"] * (pos["ret"] / 100.0)
-                filled.append((pos["ret"], pos["hd"]))
+                equity += pos["alloc"] * (pos["ret"] / 100.0)
+                closed_rets.append(pos["ret"])
+                closed_hds.append(pos["hd"])
+                if equity > peak_eq:
+                    peak_eq = equity
+                dd = (peak_eq - equity) / peak_eq * 100.0
+                if dd > max_dd:
+                    max_dd = dd
+                if equity > yr_peak[yr]:
+                    yr_peak[yr] = equity
+                ydd = (yr_peak[yr] - equity) / yr_peak[yr] * 100.0
+                if ydd > yr_mdd[yr]:
+                    yr_mdd[yr] = ydd
             else:
                 still.append(pos)
         active = still
-        if eq > peak:
-            peak = eq
-        max_dd = max(max_dd, (peak - eq) / max(peak, 1e-6) * 100.0)
-        if eq > yr_pk[yr]:
-            yr_pk[yr] = eq
-        yr_mdd[yr] = max(yr_mdd[yr], (yr_pk[yr] - eq) / max(yr_pk[yr], 1e-6) * 100.0)
-        yr_e[yr] = eq
+        yr_end[yr] = equity
 
-        used_w = sum(p["w"] for p in active)
-        free_slots = max_slots - len(active)
-        if free_slots > 0 and d in by_ed:
-            held = {p["c"] for p in active}
-            for cand in sorted(by_ed[d], key=lambda x: x["sc"], reverse=True):
-                if free_slots <= 0:
-                    break
-                if cand["c"] in held:
+        cands = by_day.get(d)
+        if not cands:
+            continue
+        cands.sort(key=lambda x: x["sc"], reverse=True)
+        for tr in cands:
+            # 同一只股允许 T0底仓+T1补仓合并计入同一槽位，不重复占槽！
+            same_code_active = [p for p in active if p["c"] == tr["c"]]
+            used_cash = sum(p["alloc"] for p in active)
+            free_cash = max(0.0, equity - used_cash)
+            if free_cash < 1000.0:
+                continue
+            if not same_code_active:
+                uniq_codes = len({p["c"] for p in active})
+                if uniq_codes >= max_slots:
                     continue
-                w_req = float(cand.get("w", default_w))
-                w_use = min(w_req, max(0.0, 1.0 - used_w))
-                if w_use < 0.05:
-                    continue
-                active.append({"xd": cand["xd"], "alloc": eq * w_use, "w": w_use, "ret": cand["ret"], "hd": cand["hd"], "c": cand["c"]})
-                held.add(cand["c"]); used_w += w_use; yr_cnt[yr] += 1; free_slots -= 1
+            elif not tr.get("allow_add", False):
+                continue
+            w_use = float(tr.get("w", default_w))
+            alloc = min(equity * w_use, free_cash)
+            if alloc < 1000.0:
+                continue
+            active.append({"c": tr["c"], "xd": tr["xd"], "ret": tr["ret"], "hd": tr["hd"], "alloc": alloc})
+            yr_cnt[yr] = yr_cnt.get(yr, 0) + 1
 
-    for pos in active:
-        eq += pos["alloc"] * (pos["ret"] / 100.0)
-        filled.append((pos["ret"], pos["hd"]))
-    yr_e[sorted_dates[-1][:4]] = eq
+    for pos in sorted(active, key=lambda x: x["xd"]):
+        yr = pos["xd"][:4]
+        yr_start.setdefault(yr, equity); yr_peak.setdefault(yr, equity); yr_mdd.setdefault(yr, 0.0); yr_cnt.setdefault(yr, 0)
+        equity += pos["alloc"] * (pos["ret"] / 100.0)
+        closed_rets.append(pos["ret"]); closed_hds.append(pos["hd"])
+        if equity > peak_eq:
+            peak_eq = equity
+        dd = (peak_eq - equity) / peak_eq * 100.0
+        if dd > max_dd:
+            max_dd = dd
+        if equity > yr_peak[yr]:
+            yr_peak[yr] = equity
+        ydd = (yr_peak[yr] - equity) / yr_peak[yr] * 100.0
+        if ydd > yr_mdd[yr]:
+            yr_mdd[yr] = ydd
+        yr_end[yr] = equity
 
-    tot_ret = round((eq - 1.0) * 100.0, 1)
-    years_span = max(1.0, (int(sorted_dates[-1][:4]) - int(sorted_dates[0][:4])) + 0.9)
-    cagr = round(((max(eq, 0.01) ** (1.0 / years_span)) - 1.0) * 100.0, 1)
-    st = _calc_stats(filled)
-    by_year = {
-        yr: {"ret": round((yr_e.get(yr, yr_s[yr]) / max(yr_s[yr], 1e-6) - 1.0) * 100.0, 1),
-             "mdd": round(yr_mdd.get(yr, 0.0), 1), "cnt": yr_cnt.get(yr, 0)}
-        for yr in sorted(yr_s.keys())
-    }
+    tot_ret = (equity / 100000.0 - 1.0) * 100.0
+    cagr = ((equity / 100000.0) ** (1.0 / 5.92) - 1.0) * 100.0 if equity > 0 else -99.0
+    calmar = (cagr / max_dd) if max_dd > 0.1 else cagr
+    gp = sum(r for r in closed_rets if r > 0)
+    gl = abs(sum(r for r in closed_rets if r < 0))
+    pf = (gp / gl) if gl > 1e-6 else (99.0 if gp > 0 else 0.0)
+    win_r = sum(1 for r in closed_rets if r > 0) / len(closed_rets) * 100.0 if closed_rets else 0.0
+    yearly = {}
+    for yr in sorted(yr_start.keys()):
+        st_e = yr_start[yr]; en_e = yr_end.get(yr, st_e)
+        yearly[yr] = {"ret": round((en_e / st_e - 1.0) * 100.0, 1), "mdd": round(yr_mdd.get(yr, 0.0), 1), "n": yr_cnt.get(yr, 0)}
     return {
-        "n": st["n"], "tot_ret": tot_ret, "cagr": cagr, "max_dd": round(max_dd, 1),
-        "calmar": round(cagr / max(max_dd, 0.5), 2), "win": st["win"], "pf": st["pf"],
-        "hd": st["hd"], "end_rmb": round(100000.0 * eq), "by_year": by_year,
+        "n": len(closed_rets), "tot_ret": round(tot_ret, 1), "cagr": round(cagr, 1),
+        "mdd": round(max_dd, 1), "calmar": round(calmar, 2), "win": round(win_r, 1),
+        "pf": round(min(pf, 99.9), 2), "end_eq": round(equity, 0), "yearly": yearly,
+        "avg_hd": round(sum(closed_hds) / len(closed_hds), 1) if closed_hds else 0.0,
     }
 
 
 def merge_and_generate_txt():
-    files = sorted(glob.glob(os.path.join(OUT_DIR, "shard_*.json")))
+    files = sorted(glob.glob("bt_wide_shards/shard_*.json"))
     if not files:
-        raise RuntimeError(f"未在 {OUT_DIR} 下找到分片文件")
+        print("❌ 未找到任何分片文件！", flush=True)
+        return
 
-    s1_all, f05_all = [], []
-    br_tot = defaultdict(lambda: [0, 0, 0, 0])
-    ok_stocks = total_uni = 0
-    max_sec = 0.0
-    t_end_d = ""
-
+    all_ev, br_tot = [], {}
+    st_ok = st_tot = 0
+    max_elapsed = 0.0
     for fp in files:
         with open(fp, "r", encoding="utf-8") as f:
             d = json.load(f)
-        s1_all.extend(d.get("s1_events") or [])
-        f05_all.extend(d.get("f05_events") or [])
-        ok_stocks += int(d.get("ok_stocks") or 0)
-        total_uni = max(total_uni, int(d.get("total_universe") or 0))
-        max_sec = max(max_sec, float((d.get("timing") or {}).get("total_sec") or 0.0))
-        t_end_d = d.get("trade_date") or t_end_d
-        for dk, arr in (d.get("daily_breadth") or {}).items():
-            b = br_tot[dk]
-            b[0] += arr[0]; b[1] += arr[1]; b[2] += arr[2]; b[3] += arr[3]
+        st_ok += int(d.get("stocks_ok", 0))
+        st_tot += int(d.get("stocks_total", 0))
+        max_elapsed = max(max_elapsed, float(d.get("elapsed", 0.0)))
+        all_ev.extend(d.get("events") or [])
+        for dk, arr in (d.get("daily_br") or {}).items():
+            prev = br_tot.get(dk)
+            if prev is None:
+                br_tot[dk] = list(arr)
+            else:
+                prev[0] += arr[0]; prev[1] += arr[1]; prev[2] += arr[2]; prev[3] += arr[3]
 
-    sorted_bd = sorted(br_tot.keys())
-    up_map = {d: (br_tot[d][1] / br_tot[d][0] * 100.0 if br_tot[d][0] > 0 else 50.0) for d in sorted_bd}
-    dt_map = {d: br_tot[d][3] for d in sorted_bd}
-    ma3_map = {
-        d: sum(up_map[x] for x in sorted_bd[max(0, idx - 2): idx + 1]) / len(sorted_bd[max(0, idx - 2): idx + 1])
-        for idx, d in enumerate(sorted_bd)
-    }
+    dates_s = sorted(br_tot.keys())
+    up_r_map, ma3_map = {}, {}
+    hist = []
+    for dk in dates_s:
+        tot, up, zt, dt = br_tot[dk]
+        ur = (up / tot * 100.0) if tot > 0 else 50.0
+        up_r_map[dk] = ur
+        hist.append(ur)
+        ma3_map[dk] = sum(hist[-3:]) / len(hist[-3:])
 
-    def _s1_macro(ev):
-        sd = ev["sd"]
-        ur = up_map.get(sd, 50.0)
-        return bool(ev["g3"] == 1 and ur >= 45.0 and ma3_map.get(sd, ur) >= 45.0)
+    # 预计算每条事件的宏观暖盘与图数标签
+    for e in all_ev:
+        sd = e["sd"]
+        e["warm"] = 1 if (e["g3"] == 1 and up_r_map.get(sd, 0.0) >= 45.0 and ma3_map.get(sd, 0.0) >= 45.0) else 0
+        e["qc"] = _BIT_CNT[e["q"]]
+        e["tc"] = _BIT_CNT[e["t"]]
+        e["gc"] = _BIT_CNT[e["g"]]
+        e["uc"] = _BIT_CNT[e["u"]]
+        e["xc"] = _BIT_CNT[e["x"]]
+        e["dc"] = _BIT_CNT[e["b"]]
+        e["tot_c"] = e["qc"] + e["tc"] + e["gc"] + e["uc"] + e["xc"] + e["dc"]
+        # T0 尾盘上升期极品特例（5条铁条件）：3~4灯启/底→启 + 无压制 + 涨幅3.6%~5.0% + 获利盘<=65% + 换手<=5.0%
+        e["t0_prime5"] = 1 if (
+            e["eng"] in ("LOW_QI", "DI_TO_QI")
+            and (3.6 <= e["p0"] <= 5.0)
+            and (e["win"] <= 65.0)
+            and (e["tn"] <= 5.0)
+        ) else 0
 
-    def _f05_ok(ev):
-        sd = ev["sd"]
-        ur = up_map.get(sd, 50.0)
-        return bool(ev["sh20"] == 1 and ev["rep_m"] == 0 and ur >= 45.0 and ma3_map.get(sd, ur) >= 45.0 and dt_map.get(sd, 0) < 25)
+    warm_ev = [e for e in all_ev if e["warm"] == 1]
+    warm_nofri_t0 = [e for e in warm_ev if e["dow0"] != 4]  # T0 当天不是周五买入
+    warm_s1_t1 = [e for e in warm_ev if e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI") and e["dow1"] != 4]
+    warm_s1_all = [e for e in warm_ev if e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI")]
 
-    # 合规三核全量池（严格买日≠周五）
-    pool_all_t1 = [e for e in s1_all if _s1_macro(e) and e["dow1"] != 4]
-    pool_a = [e for e in s1_all if _s1_macro(e) and e["dow0"] != 4 and e["ea"]]
-    pool_b = [e for e in pool_all_t1 if e["eb"]]
-    pool_c = [e for e in pool_all_t1 if e["ec"]]
-
-    exit_defs = [
-        ("D1·五日线趋势一直拿(破5日/红牌/速砍走)", "d1_ma5"),
-        ("D2·+3.5%卖半+余半保本顺5日线一直拿", "d2_split"),
-        ("D3·阶梯移动锁利(+3.5%保本/+7%锁5%/回撤4%)", "d3_trail"),
-        ("D4·四联图生命线(BBI)+破雷落红牌托管", "d4_bbi"),
-        ("对照1·超短T+1次日收盘(涨停延1天+-4.5%损)", "s_t1"),
-        ("对照2·原版卖7+T+1速砍·T+5闭环", "s_t5"),
-    ]
-
-    def _fmt(nm, st):
+    def _fmt_t0(nm, st):
+        if st["n"] == 0:
+            return f"  {nm:<38s} | 无样本"
+        grade = (
+            "👑极香大胜" if (st["n"] >= 15 and st["pf"] >= 2.8 and st["win"] >= 62.0)
+            else ("🟢可做" if (st["n"] >= 15 and st["pf"] >= 2.0 and st["win"] >= 55.0)
+                  else ("🟡偏弱" if (st["n"] >= 10 and st["pf"] >= 1.35)
+                        else ("⚠️样本少" if st["n"] < 15 else "🔴别追")))
+        )
         return (
-            f"  {nm:<44s} | 笔:{st['n']:>3d} | 胜:{st['win']:>5.1f}% | 均:{st['avg']:>+6.3f}% | "
-            f"PF:{st['pf']:>4.2f} | 均持:{st['hd']:>4.1f}天 | 大肉>=8%:{st['big_win']:>4.1f}% | 大亏:{st['big_loss']:>4.1f}% | 极亏:{st['min']:>+6.2f}%"
+            f"  {nm:<38s} | 笔:{st['n']:4d} | 次红开:{st['op_pos']:4.1f}%(均{st['avg_op']:+.2f}%) | "
+            f"次冲>=3%:{st['hi3']:4.1f}% >=5%:{st['hi5']:4.1f}% | "
+            f"T+1均:{st['t1_avg']:+.2f}%(PF{st['t1_pf']:4.2f}) | "
+            f"D2胜:{st['win']:4.1f}% 均:{st['avg']:+.3f}% PF:{st['pf']:4.2f} 大肉:{st['big_w']:4.1f}% 大亏:{st['big_l']:4.1f}% | {grade}"
         )
 
-    def _fmt_oo(nm, evs, ek, k):
-        s_in = _calc_stats([(e[ek][k][0], e[ek][k][2]) for e in evs if e["sd"] <= "2023-12-31"])
-        s_out = _calc_stats([(e[ek][k][0], e[ek][k][2]) for e in evs if e["sd"] >= "2024-01-01"])
-        ok = (s_in["avg"] >= 0.5 and s_out["avg"] >= 0.5 and s_in["pf"] >= 2.0 and s_out["pf"] >= 2.0)
-        tag = "👑双盲封神" if (ok and s_in["pf"] >= 3.0 and s_out["pf"] >= 3.0) else ("✅双盲通过" if ok else ("🟡偏弱" if (s_in["avg"] > 0 and s_out["avg"] > 0) else "❌淘汰"))
-        return (
-            f"  {nm:<40s} | 21~23内:{s_in['n']:>3d}笔 胜{s_in['win']:>4.1f}% 均{s_in['avg']:>+5.2f}% PF{s_in['pf']:>4.2f} "
-            f"| 24~26外:{s_out['n']:>3d}笔 胜{s_out['win']:>4.1f}% 均{s_out['avg']:>+5.2f}% PF{s_out['pf']:>4.2f} | {tag}"
+    def _fmt_oo_t0(nm, evs):
+        in_e = [e for e in evs if e["sd"] <= "2023-12-31"]
+        out_e = [e for e in evs if e["sd"] >= "2024-01-01"]
+        si, so, sa = _calc_t0_stats(in_e, "d2"), _calc_t0_stats(out_e, "d2"), _calc_t0_stats(evs, "d2")
+        if sa["n"] == 0:
+            return f"  {nm:<40s} | 无样本", 0.0, False
+        ok_in = (si["n"] >= 5 and si["pf"] >= 2.0 and si["avg"] > 0.6)
+        ok_out = (so["n"] >= 8 and so["pf"] >= 2.0 and so["avg"] > 0.6)
+        god = (si["n"] >= 6 and so["n"] >= 10 and si["pf"] >= 2.6 and so["pf"] >= 2.6 and sa["win"] >= 60.0)
+        tag = "👑双盲封神" if god else ("✅双盲通过" if (ok_in and ok_out) else ("🟡单边偏弱" if (si["n"] >= 5 and so["n"] >= 5 and si["avg"] > 0 and so["avg"] > 0) else ("⚠️样本偏少" if sa["n"] < 15 else "❌双盲淘汰")))
+        si_s = f"{si['n']:3d}笔 胜{si['win']:4.1f}% 均{si['avg']:+.2f}% PF{si['pf']:4.2f}" if si["n"] else "  0笔"
+        so_s = f"{so['n']:3d}笔 胜{so['win']:4.1f}% 均{so['avg']:+.2f}% PF{so['pf']:4.2f}" if so["n"] else "  0笔"
+        ln = (
+            f"  {nm:<40s} | 6年:{sa['n']:4d}笔 次冲>=3%:{sa['hi3']:4.1f}% D2胜{sa['win']:4.1f}% 均{sa['avg']:+.2f}% PF{sa['pf']:4.2f} | "
+            f"21~23内: {si_s} | 24~26外: {so_s} | {tag}"
         )
+        score = min(si.get("pf", 0.0), so.get("pf", 0.0)) * 10.0 + sa["avg"] * 5.0 + (20.0 if god else (10.0 if (ok_in and ok_out) else 0.0))
+        return ln, score, (ok_in and ok_out)
 
-    now_bj = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S")
+    now_bj = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
     lines = [
-        "=" * 132,
-        "  24人顶级实战投研委员会 · V21.2「动态分级买点全谱系 × 走好一直拿、走坏一秒不留」6年终极定版报告",
-        "=" * 132,
-        f"生成时间(北京时间): {now_bj} | 回测区间: 2021-01-01 ~ {t_end_d} | 覆盖主板: {ok_stocks}/{total_uni}只 | 最慢分片: {max_sec:.1f}s",
-        f"合规范本统计: 瘦身三核暖盘总信号 {len(pool_all_t1)} 只 | 其中踩进浅绿-0.5%: {len(pool_b)} 只({len(pool_b)/max(len(pool_all_t1),1)*100:.1f}%) | 没踩绿错过的: {len(pool_all_t1)-len(pool_b)} 只",
+        "=" * 150,
+        "  24人顶级实战投研委员会 · V21.5「T0当天上车全关键词×图数×灯数×涨幅×筹码细分大胜矩阵 × 双盲打假」6年报告",
+        "=" * 150,
+        f"生成时间(北京时间): {now_bj} | 回测区间: 2021-01-01 ~ 2026-12-04 | 覆盖主板: {st_ok}/{st_tot}只 | 最慢分片: {max_elapsed:.1f}s",
+        f"全主板合规关键词总事件: {len(all_ev)} 次 | 其中暖盘(G3季线+广度>=45%): {len(warm_ev)} 次 | 暖盘三核王牌: {len(warm_s1_all)} 次",
+        "说明: T0买法=出信号当天尾盘(收盘价)上车(双边扣0.25%摩擦,A股T+1次日起可卖,跌停顺延,涨停豁免); D2=+3.5%卖半+余半保本顺5日线(走坏秒砍)",
         "",
     ]
 
-    # ==================== 【一、🎯 动态分级买点全谱系扫描（精准划出：最香重仓区 / 可碰防踏空区 / 绝对禁区！）】 ====================
-    lines.append("-" * 132)
-    lines.append("【一、🎯 动态分级买点全谱系扫描（T1所有开盘区间到底哪段最香？哪段可碰不踏空？哪段绝对不能碰？·按D2卖半5日线/T+1双口径）】")
-    lines.append("-" * 132)
-    lines.append("  A) 按 T1 开盘直接买（不死等水下，看每个开盘区间真实能赚还是亏 · 卖法=D2卖半+余半5日线）:")
-    op_bands = [
-        ("区1 | 深低开 op1 < -2.0% (核按钮预警)", lambda e: e["op1"] < -2.0),
-        ("区2 | 中低开 -2.0% <= op1 < -1.0%", lambda e: -2.0 <= e["op1"] < -1.0),
-        ("区3 | 浅绿低开 -1.0% <= op1 <= 0.0% (黄金区)", lambda e: -1.0 <= e["op1"] <= 0.0),
-        ("区4 | 温和微红 0.0% < op1 <= +1.0% (可碰区)", lambda e: 0.0 < e["op1"] <= 1.0),
-        ("区5 | 中幅高开 +1.0% < op1 <= +2.5% (测防踏空)", lambda e: 1.0 < e["op1"] <= 2.5),
-        ("区6 | 较高高开 +2.5% < op1 <= +4.0% (测追高线)", lambda e: 2.5 < e["op1"] <= 4.0),
-        ("区7 | 暴涨高开 op1 > +4.0% (绝对禁区测试)", lambda e: e["op1"] > 4.0),
+    # ==================== 【一、单个关键词 × 命中几张图（1图 / 2图 / 3图全亮）T0当天买全统计】 ====================
+    lines.append("-" * 150)
+    lines.append("【一、🎯 单个关键词 × 命中几张图（1图 / 2图 / 3图满血共振）T0 当天尾盘买全统计 · 全样本 vs 暖盘总闸】")
+    lines.append("-" * 150)
+    kw_specs = [
+        ("纯启(无近底) · 1图独亮(~压制)", lambda e: e["qc"] == 1 and e["pd"] == 0 and e["bp"] == 0),
+        ("纯启(无近底) · 2图共振(~压制)", lambda e: e["qc"] == 2 and e["pd"] == 0 and e["bp"] == 0),
+        ("纯启(无近底) · 3图满血(~压制)", lambda e: e["qc"] == 3 and e["pd"] == 0 and e["bp"] == 0),
+        ("底→启(近5日底接力) · 2图共振(~压制)", lambda e: e["qc"] == 2 and e["pd"] == 1 and e["bp"] == 0),
+        ("底→启(近5日底接力) · 3图满血(~压制)", lambda e: e["qc"] == 3 and e["pd"] == 1 and e["bp"] == 0),
+        ("突 · 1图独亮(~压制)", lambda e: e["tc"] == 1 and e["bp"] == 0),
+        ("突 · 2图共振(~压制)", lambda e: e["tc"] == 2 and e["bp"] == 0),
+        ("突 · 3图满血(~压制)", lambda e: e["tc"] == 3 and e["bp"] == 0),
+        ("攻 · 1图独亮(~压制)", lambda e: e["gc"] == 1 and e["bp"] == 0),
+        ("攻 · 2图共振(~压制)", lambda e: e["gc"] == 2 and e["bp"] == 0),
+        ("攻 · 3图满血(~压制)", lambda e: e["gc"] == 3 and e["bp"] == 0),
+        ("推 · 2图共振", lambda e: e["uc"] == 2),
+        ("推 · 3图满血", lambda e: e["uc"] == 3),
+        ("吸 · 2图共振", lambda e: e["xc"] == 2),
+        ("吸 · 3图满血", lambda e: e["xc"] == 3),
+        ("底(当日探底) · 2图共振", lambda e: e["dc"] == 2),
+        ("底(当日探底) · 3图满血", lambda e: e["dc"] == 3),
     ]
-    for lbl, fn in op_bands:
-        sub = [e for e in pool_all_t1 if e["eo"] and fn(e)]
-        st_d2 = _calc_stats([(e["eo"]["d2_split"][0], e["eo"]["d2_split"][2]) for e in sub])
-        st_t1 = _calc_stats([(e["eo"]["s_t1"][0], e["eo"]["s_t1"][2]) for e in sub])
-        tag = "🟢最香重仓" if (st_d2["n"] >= 8 and st_d2["avg"] >= 1.5 and st_d2["pf"] >= 2.5) else ("🟡可碰轻仓" if (st_d2["n"] >= 5 and st_d2["avg"] >= 0.4 and st_d2["pf"] >= 1.3) else ("🔴绝对禁区" if st_d2["n"] >= 5 else "样本极少"))
-        lines.append(_fmt(lbl, st_d2) + f" | T+1均:{st_t1['avg']:>+5.2f}% | {tag}")
-
-    lines.append("  B) 对比：同一批“没踩到 -0.5% 水下”的错过票（全天最低价 > -0.5%），直接开盘买到底赚不赚？")
-    missed_t1 = [e for e in pool_all_t1 if e["eo"] and (e["eb"] is None) and e["ow_zt1"] == 0]
-    for lbl, fn in [
-        ("错过票·全部(未踩-0.5%且非一字板)", lambda e: True),
-        ("错过票·仅温和红开(0% < op1 <= +2.0%)", lambda e: 0.0 < e["op1"] <= 2.0),
-        ("错过票·中幅高开(+2.0% < op1 <= +4.0%)", lambda e: 2.0 < e["op1"] <= 4.0),
-        ("错过票·爆高开(op1 > +4.0%)", lambda e: e["op1"] > 4.0),
-    ]:
-        sub = [e for e in missed_t1 if fn(e)]
-        lines.append(_fmt("    " + lbl, _calc_stats([(e["eo"]["d2_split"][0], e["eo"]["d2_split"][2]) for e in sub])))
+    lines.append("  A) 全样本(不限大盘，2021~2026穿越牛熊裸K T0当天买):")
+    for nm, fn in kw_specs:
+        lines.append(_fmt_t0(nm, _calc_t0_stats([e for e in all_ev if fn(e)])))
+    lines.append("  B) 暖盘总闸(G3季线 + 全主板广度>=45% + 非周五T0买):")
+    for nm, fn in kw_specs:
+        lines.append(_fmt_t0(nm, _calc_t0_stats([e for e in warm_nofri_t0 if fn(e)])))
     lines.append("")
 
-    # ==================== 【二、3套全天买法 × 6套动态/固定卖法对比】 ====================
-    for sec_title, pool, ek in [
-        ("【二、买法B：T1全天踩浅绿(-0.5%)低吸 × 4套「走好一直拿·走坏秒砍」vs 2套死天数标杆】", pool_b, "eb"),
-        ("【三、买法C：T1全天双向触发(踩浅绿低吸 OR 放量破昨高确认买) × 6套卖法对比】", pool_c, "ec"),
-        ("【四、买法A：T0当天形态达标即买(不等次日) × 6套卖法对比】", pool_a, "ea"),
-    ]:
-        lines.append("-" * 132)
-        lines.append(sec_title)
-        lines.append("-" * 132)
-        for nm, k in exit_defs:
-            lines.append(_fmt(nm, _calc_stats([(e[ek][k][0], e[ek][k][2]) for e in pool])))
-        lines.append("")
+    # ==================== 【二、具体三图组合（主/资/雷）＋ 多关键词叠加组合全解剖】 ====================
+    lines.append("-" * 150)
+    lines.append("【二、🧩 具体三图组合（主图 / 资金 / 雷达）＋ 多关键词同日叠加组合全解剖（T0 当天尾盘买 · 全样本）】")
+    lines.append("-" * 150)
+    lines.append("  A) 核心关键词【启 / 突】精确到哪几张图亮（主图=1 / 资金=2 / 雷达=4）:")
+    chart_specs = [
+        ("启 · 仅主图(1图)", lambda e: e["q"] == 1 and e["bp"] == 0),
+        ("启 · 仅资金(1图)", lambda e: e["q"] == 2 and e["bp"] == 0),
+        ("启 · 仅雷达底启(1图)", lambda e: e["q"] == 4 and e["bp"] == 0),
+        ("启 · 主图+资金(2图)", lambda e: e["q"] == 3 and e["bp"] == 0),
+        ("启 · 主图+雷达(2图)", lambda e: e["q"] == 5 and e["bp"] == 0),
+        ("启 · 资金+雷达(2图)", lambda e: e["q"] == 6 and e["bp"] == 0),
+        ("启 · 主图+资金+雷达(3图满血)", lambda e: e["q"] == 7 and e["bp"] == 0),
+        ("突 · 仅主图(1图)", lambda e: e["t"] == 1 and e["bp"] == 0),
+        ("突 · 仅资金(1图)", lambda e: e["t"] == 2 and e["bp"] == 0),
+        ("突 · 仅雷达(1图)", lambda e: e["t"] == 4 and e["bp"] == 0),
+        ("突 · 主图+资金(2图)", lambda e: e["t"] == 3 and e["bp"] == 0),
+        ("突 · 主图+雷达(2图)", lambda e: e["t"] == 5 and e["bp"] == 0),
+        ("突 · 资金+雷达(2图)", lambda e: e["t"] == 6 and e["bp"] == 0),
+        ("突 · 主图+资金+雷达(3图满血)", lambda e: e["t"] == 7 and e["bp"] == 0),
+    ]
+    for nm, fn in chart_specs:
+        lines.append(_fmt_t0(nm, _calc_t0_stats([e for e in all_ev if fn(e)])))
 
-    # ==================== 【五、样本内(21~23) vs 样本外(24~26) 双盲考核】 ====================
-    lines.append("-" * 132)
-    lines.append("【五、⚖️ 2021~2023 熊震市 vs 2024~2026 震荡牛 双盲反过拟合硬考核】")
-    lines.append("-" * 132)
-    for nm, k in exit_defs:
-        lines.append(_fmt_oo("买法B(低吸) + " + nm, pool_b, "eb", k))
-    for nm, k in [("D2·+3.5%卖半+余半5日线", "d2_split"), ("D3·阶梯移动锁利", "d3_trail"), ("对照2·卖7速砍T5", "s_t5")]:
-        lines.append(_fmt_oo("买法C(全天双向) + " + nm, pool_c, "ec", k))
+    lines.append("  B) 当日四联图「总亮词个数」与「多关键词同日叠加」统计（到底亮几个词大胜概率最大？）:")
+    combo_specs = [
+        ("当日总亮 1 个主攻词", lambda e: e["tot_c"] == 1),
+        ("当日总亮 2 个词", lambda e: e["tot_c"] == 2),
+        ("当日总亮 3 个词", lambda e: e["tot_c"] == 3),
+        ("当日总亮 4 个词", lambda e: e["tot_c"] == 4),
+        ("当日总亮 >=5 个词(超级多图共振)", lambda e: e["tot_c"] >= 5),
+        ("叠加 · 启(>=1) + 突(>=1) 双核同亮", lambda e: e["qc"] >= 1 and e["tc"] >= 1),
+        ("叠加 · 启(>=2) + 推(>=1)", lambda e: e["qc"] >= 2 and e["uc"] >= 1),
+        ("叠加 · 突(>=2) + 攻(>=1)", lambda e: e["tc"] >= 2 and e["gc"] >= 1),
+        ("叠加 · 突(>=2) + 推(>=1)", lambda e: e["tc"] >= 2 and e["uc"] >= 1),
+        ("叠加 · 攻(>=2) + 推(>=1)", lambda e: e["gc"] >= 2 and e["uc"] >= 1),
+        ("叠加 · 底(当日>=1) + 启(>=1)", lambda e: e["dc"] >= 1 and e["qc"] >= 1),
+        ("叠加 · 底(当日>=1) + 吸(>=1)", lambda e: e["dc"] >= 1 and e["xc"] >= 1),
+        ("叠加 · 推(>=1) + 吸(>=1)", lambda e: e["uc"] >= 1 and e["xc"] >= 1),
+    ]
+    for nm, fn in combo_specs:
+        lines.append(_fmt_t0(nm, _calc_t0_stats([e for e in all_ev if fn(e)])))
     lines.append("")
 
-    # ==================== 【六、💰 真实 ¥100,000 复利账户终极决战（死等低吸 vs 动态分级防踏空！）】 ====================
-    lines.append("-" * 132)
-    lines.append("【六、💰 真实 ¥100,000 复利账户 6 年大决战（含“动态分级防踏空买法”实盘仿真与逐年盈亏回撤）】")
-    lines.append("-" * 132)
+    # ==================== 【三、T0 当天上车“大胜因子”五维精细切片】 ====================
+    lines.append("-" * 150)
+    lines.append("【三、🔬 T0 当天上车“大胜因子”五维切片（在全部 2+图 启/底→启/突 信号内部，找出哪档最容易次日大涨！）】")
+    lines.append("-" * 150)
+    base_qt2 = [e for e in all_ev if (e["qc"] >= 2 or e["tc"] >= 2)]
+    base_qt2_w = [e for e in warm_nofri_t0 if (e["qc"] >= 2 or e["tc"] >= 2)]
 
-    def _mk_tr(pool, ek, k, ed_field, base_w=0.333):
-        return [{
-            "ed": e[ed_field], "xd": e[ek][k][1], "ret": e[ek][k][0],
-            "hd": e[ek][k][2], "sc": e["sc"], "c": e["c"], "w": base_w,
-        } for e in pool]
+    slice_groups = [
+        ("1) 六灯亮灯数切片 (全样本 2+图 启/突):", base_qt2, [
+            ("0~2灯 (弱势底灯)", lambda e: e["ln"] <= 2),
+            ("3灯 (低位刚拐头)", lambda e: e["ln"] == 3),
+            ("4灯 (底部转强黄金灯)", lambda e: e["ln"] == 4),
+            ("5灯 (中位多头)", lambda e: e["ln"] == 5),
+            ("6灯全亮 (满血强突)", lambda e: e["ln"] == 6),
+        ]),
+        ("2) T0 当天涨幅区间切片 (全样本 2+图 启/突 · 测追高临界线!):", base_qt2, [
+            ("T0涨幅 < 3.6%", lambda e: e["p0"] < 3.6),
+            ("T0涨幅 3.6% ~ 5.0% (刚起步黄金区)", lambda e: 3.6 <= e["p0"] <= 5.0),
+            ("T0涨幅 5.0% ~ 6.5% (中阳区)", lambda e: 5.0 < e["p0"] <= 6.5),
+            ("T0涨幅 6.5% ~ 8.0% (大阳区)", lambda e: 6.5 < e["p0"] <= 8.0),
+            ("T0涨幅 > 8.0% (逼近涨停追高区)", lambda e: e["p0"] > 8.0),
+        ]),
+        ("3) 量比 vr5 区间切片 (全样本 2+图 启/突):", base_qt2, [
+            ("量比 < 1.1x (缩量)", lambda e: e["vr"] < 1.1),
+            ("量比 1.1x ~ 1.6x (温和放量)", lambda e: 1.1 <= e["vr"] <= 1.6),
+            ("量比 1.6x ~ 2.0x (标准放量)", lambda e: 1.6 < e["vr"] <= 2.0),
+            ("量比 2.0x ~ 3.0x (疑似假突破区)", lambda e: 2.0 < e["vr"] < 3.0),
+            ("量比 >= 3.0x (爆量强突)", lambda e: e["vr"] >= 3.0),
+        ]),
+        ("4) 筹码 / 换手 / 压顶 / VCP 切片 (全样本 2+图 启/突):", base_qt2, [
+            ("获利盘 <= 65% (低位锁筹)", lambda e: e["win"] <= 65.0),
+            ("获利盘 > 65% (高位获利盘厚)", lambda e: e["win"] > 65.0),
+            ("换手率 <= 5.0% (锁筹温和)", lambda e: e["tn"] <= 5.0),
+            ("换手率 5.0% ~ 8.0% (活跃分歧)", lambda e: 5.0 < e["tn"] <= 8.0),
+            ("换手率 > 8.0% (高换手博弈)", lambda e: e["tn"] > 8.0),
+            ("集中度 SCR <= 12.0 (极度密集)", lambda e: e["scr"] <= 12.0),
+            ("集中度 SCR > 12.0", lambda e: e["scr"] > 12.0),
+            ("无半年/年线压制 (~big_press)", lambda e: e["bp"] == 0),
+            ("有半年/年线压制 (big_press)", lambda e: e["bp"] == 1),
+            ("头顶硬压距离 >= 6% (空间开阔)", lambda e: e["hd"] >= 6.0),
+            ("头顶硬压距离 < 6% (近压顶)", lambda e: e["hd"] < 6.0),
+            ("VCP 缩量压紧后点火", lambda e: e["vcp"] == 1),
+            ("非 VCP 普通形态", lambda e: e["vcp"] == 0),
+        ]),
+        ("5) 同上核心切片在「暖盘总闸(G3+广度>=45%+非周五)」下验证:", base_qt2_w, [
+            ("暖盘 · 3~4灯", lambda e: 3 <= e["ln"] <= 4),
+            ("暖盘 · 6灯全亮", lambda e: e["ln"] == 6),
+            ("暖盘 · T0涨幅 3.6% ~ 5.0%", lambda e: 3.6 <= e["p0"] <= 5.0),
+            ("暖盘 · T0涨幅 > 5.0%", lambda e: e["p0"] > 5.0),
+            ("暖盘 · 获利盘<=65% 且 换手<=5%", lambda e: e["win"] <= 65.0 and e["tn"] <= 5.0),
+        ]),
+    ]
+    for grp_title, pool_g, sub_specs in slice_groups:
+        lines.append(f"  {grp_title}")
+        for nm, fn in sub_specs:
+            lines.append(_fmt_t0(nm, _calc_t0_stats([e for e in pool_g if fn(e)])))
+    lines.append("")
 
-    def _mk_dynamic_ladder_tr(k, high_cap=2.0, w_dip=0.50, w_chase=0.25):
-        """
-        动态分级防踏空买法（绝不一棒子打死）：
-        - 🟢 黄金区：踩到浅绿(-0.5%) -> 给重仓 w_dip (如50%)
-        - 🟡 温和防踏空区：没踩绿但开在 0%~+high_cap% -> 开盘直接上车，给轻中仓 w_chase (如25%)
-        - 🔴 绝对禁区：深低开<-2% 或 高开>+high_cap% -> 0仓绝不碰！
-        """
+    # ==================== 【四、👑 T0 当天上车“大胜金矿组合”自动排行榜 ＋ 双盲反过拟合打假】 ====================
+    lines.append("-" * 150)
+    lines.append("【四、👑 T0 当天尾盘买“大胜金矿组合”全排列排行 ＋ 2021~2023 熊市 vs 2024~2026 牛市双盲核验】")
+    lines.append("-" * 150)
+    gold_cands = [
+        ("裸K·3~4灯低灯启(2+图·量1.1~2x)", all_ev, lambda e: e["eng"] == "LOW_QI"),
+        ("裸K·3~4灯低灯启·3图满血全亮", all_ev, lambda e: e["eng"] == "LOW_QI" and e["qc"] == 3),
+        ("裸K·3~4灯低灯启 + 涨幅3.6~5.0%", all_ev, lambda e: e["eng"] == "LOW_QI" and 3.6 <= e["p0"] <= 5.0),
+        ("裸K·3~4灯低灯启 + 获利<=65% + 换手<=5%", all_ev, lambda e: e["eng"] == "LOW_QI" and e["win"] <= 65.0 and e["tn"] <= 5.0),
+        ("裸K·低灯启+涨幅3.6~5%+获利<=65%+换<=5%(极品5条)", all_ev, lambda e: e["eng"] == "LOW_QI" and e["t0_prime5"] == 1),
+        ("裸K·3~4灯底→启(2+图·量1.1~2x)", all_ev, lambda e: e["eng"] == "DI_TO_QI"),
+        ("裸K·3~4灯底→启·3图满血全亮", all_ev, lambda e: e["eng"] == "DI_TO_QI" and e["qc"] == 3),
+        ("裸K·3~4灯底→启 + 涨幅3.6~5.0%", all_ev, lambda e: e["eng"] == "DI_TO_QI" and 3.6 <= e["p0"] <= 5.0),
+        ("裸K·3~4灯启/底→启·极品5条特例", all_ev, lambda e: e["t0_prime5"] == 1),
+        ("裸K·3~4灯启/底→启 + SCR<=12 + 换<=5%", all_ev, lambda e: e["eng"] in ("LOW_QI", "DI_TO_QI") and e["scr"] <= 12.0 and e["tn"] <= 5.0),
+        ("裸K·3~4灯启/底→启 + 空间>=6% + 获<=65%", all_ev, lambda e: e["eng"] in ("LOW_QI", "DI_TO_QI") and e["hd"] >= 6.0 and e["win"] <= 65.0),
+        ("裸K·6灯强突(2+图)", all_ev, lambda e: e["eng"] == "TU_6L"),
+        ("裸K·6灯强突·3图满血全亮", all_ev, lambda e: e["eng"] == "TU_6L" and e["tc"] == 3),
+        ("裸K·6灯强突 + 涨幅3.8~5.2% + 换<=5%", all_ev, lambda e: e["eng"] == "TU_6L" and e["p0"] <= 5.2 and e["tn"] <= 5.0),
+        ("裸K·6灯强突 + VCP缩量压紧", all_ev, lambda e: e["eng"] == "TU_6L" and e["vcp"] == 1),
+        ("裸K·精简三核任意·3图满血全亮", all_ev, lambda e: e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI") and (e["qc"] == 3 or e["tc"] == 3)),
+        ("裸K·精简三核任意·涨幅3.6~5.0%", all_ev, lambda e: e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI") and 3.6 <= e["p0"] <= 5.0),
+        ("裸K·精简三核任意·获<=65%+换<=5%", all_ev, lambda e: e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI") and e["win"] <= 65.0 and e["tn"] <= 5.0),
+        ("裸K·4灯2+图吸 + 换手<=5%", all_ev, lambda e: e["xc"] >= 2 and e["ln"] == 4 and e["tn"] <= 5.0 and e["bp"] == 0),
+        ("裸K·3图满血推(>=5灯)", all_ev, lambda e: e["uc"] == 3 and e["ln"] >= 5 and e["bp"] == 0),
+        ("裸K·3图满血攻(>=5灯)", all_ev, lambda e: e["gc"] == 3 and e["ln"] >= 5 and e["bp"] == 0),
+        ("裸K·3图满血底(当日探底)", all_ev, lambda e: e["dc"] == 3),
+        ("裸K·2+图底 + 获利<=25% + 缩量vr<1", all_ev, lambda e: e["dc"] >= 2 and e["win"] <= 25.0 and e["vr"] < 1.0),
+        ("暖盘·精简三核全部(T0当天买)", warm_nofri_t0, lambda e: e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI")),
+        ("暖盘·低灯启(LOW_QI·T0当天买)", warm_nofri_t0, lambda e: e["eng"] == "LOW_QI"),
+        ("暖盘·底→启(DI_TO_QI·T0当天买)", warm_nofri_t0, lambda e: e["eng"] == "DI_TO_QI"),
+        ("暖盘·6灯强突(TU_6L·T0当天买)", warm_nofri_t0, lambda e: e["eng"] == "TU_6L"),
+        ("暖盘·三核·3图满血全亮(T0买)", warm_nofri_t0, lambda e: e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI") and (e["qc"] == 3 or e["tc"] == 3)),
+        ("暖盘·三核·极品5条特例(T0买)", warm_nofri_t0, lambda e: e["t0_prime5"] == 1),
+        ("暖盘·三核·涨幅3.6~5.0%(T0买)", warm_nofri_t0, lambda e: e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI") and 3.6 <= e["p0"] <= 5.0),
+        ("暖盘·三核·获<=65%+换<=5%(T0买)", warm_nofri_t0, lambda e: e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI") and e["win"] <= 65.0 and e["tn"] <= 5.0),
+        ("暖盘·2+图底(当日探底·T0抄底)", warm_nofri_t0, lambda e: e["dc"] >= 2),
+        ("暖盘·2+图吸(回踩吸·T0买)", warm_nofri_t0, lambda e: e["xc"] >= 2 and e["bp"] == 0),
+        ("暖盘·2+图推(推升·T0买)", warm_nofri_t0, lambda e: e["uc"] >= 2 and e["bp"] == 0),
+    ]
+    ranked = []
+    for nm, src_pool, fn in gold_cands:
+        sub = [e for e in src_pool if fn(e)]
+        ln, sc_r, passed = _fmt_oo_t0(nm, sub)
+        ranked.append((sc_r, ln))
+    ranked.sort(key=lambda x: x[0], reverse=True)
+    for _, ln in ranked:
+        lines.append(ln)
+    lines.append("")
+
+    # ==================== 【五、⚡ 同批股票 1对1 公平对决：T0 当天买 vs T1 动态买带(-1%~+1%) vs T0半仓底仓+T1补半仓】 ====================
+    lines.append("-" * 150)
+    lines.append("【五、⚡ 同批股票 1对1 公平对决：T0 当天尾盘买 vs T1 动态买带(-1%~+1%) vs T0半仓底仓+T1补半仓（均用 D2 卖法）】")
+    lines.append("-" * 150)
+    vs_groups = [
+        ("全样本·精简三核全部", [e for e in all_ev if e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI")]),
+        ("全样本·低灯启(LOW_QI)", [e for e in all_ev if e["eng"] == "LOW_QI"]),
+        ("全样本·底→启(DI_TO_QI)", [e for e in all_ev if e["eng"] == "DI_TO_QI"]),
+        ("全样本·6灯强突(TU_6L)", [e for e in all_ev if e["eng"] == "TU_6L"]),
+        ("全样本·三核3图满血全亮", [e for e in all_ev if e["eng"] in ("LOW_QI", "TU_6L", "DI_TO_QI") and (e["qc"] == 3 or e["tc"] == 3)]),
+        ("全样本·T0极品5条特例", [e for e in all_ev if e["t0_prime5"] == 1]),
+        ("暖盘·精简三核全部", warm_s1_all),
+        ("暖盘·低灯启(LOW_QI)", [e for e in warm_s1_all if e["eng"] == "LOW_QI"]),
+        ("暖盘·T0极品5条特例", [e for e in warm_s1_all if e["t0_prime5"] == 1]),
+        ("暖盘·三核3图满血全亮", [e for e in warm_s1_all if (e["qc"] == 3 or e["tc"] == 3)]),
+    ]
+    for nm, sub in vs_groups:
+        st0 = _calc_pair_stats([e["d2"] for e in sub if e.get("d2")])
+        st1 = _calc_pair_stats([e["t1d"] for e in sub if e.get("t1d")])
+        # 半仓底仓+T1补半仓（未入T1带则仅吃T0半仓）
+        hyb = []
+        for e in sub:
+            if not e.get("d2"):
+                continue
+            if e.get("t1d"):
+                hyb.append([round(0.5 * e["d2"][0] + 0.5 * e["t1d"][0], 3), max(e["d2"][1], e["t1d"][1])])
+            else:
+                hyb.append([round(0.5 * e["d2"][0], 3), e["d2"][1]])
+        sth = _calc_pair_stats(hyb)
+        if st0["n"] == 0:
+            continue
+        lines.append(
+            f"  {nm:<24s} | T0全买({st0['n']:4d}笔): 胜{st0['win']:4.1f}% 均{st0['avg']:+.3f}% PF{st0['pf']:4.2f} 大亏{st0['big_l']:4.1f}% || "
+            f"T1动态带({st1['n']:4d}笔): 胜{st1['win']:4.1f}% 均{st1['avg']:+.3f}% PF{st1['pf']:4.2f} 大亏{st1['big_l']:4.1f}% || "
+            f"T0半+T1半: 胜{sth['win']:4.1f}% 均{sth['avg']:+.3f}% PF{sth['pf']:4.2f}"
+        )
+    lines.append("")
+
+    # ==================== 【六、💰 真实 ¥100,000 复利账户 6 年大决战（纯T1 vs T0特例 vs T0底仓+T1补仓）】 ====================
+    lines.append("-" * 150)
+    lines.append("【六、💰 真实 ¥100,000 复利账户 6 年实战决战（均配 D2 走好顺5日线·走坏秒砍 · 扣0.25%双边摩擦）】")
+    lines.append("-" * 150)
+
+    def _tr_t1_dyn(pool, w_base):
         out = []
-        for e in pool_all_t1:
-            if e["eb"] and e["op1"] >= -2.0:
-                out.append({
-                    "ed": e["ed1"], "xd": e["eb"][k][1], "ret": e["eb"][k][0],
-                    "hd": e["eb"][k][2], "sc": e["sc"] + 15.0, "c": e["c"], "w": w_dip,
-                })
-            elif (e["eb"] is None) and e["eo"] and (0.0 < e["op1"] <= high_cap):
-                out.append({
-                    "ed": e["ed1"], "xd": e["eo"][k][1], "ret": e["eo"][k][0],
-                    "hd": e["eo"][k][2], "sc": e["sc"], "c": e["c"], "w": w_chase,
-                })
+        for e in pool:
+            if e["dow1"] == 4 or not e.get("t1d"):
+                continue
+            r, hd, xd = e["t1d"]
+            out.append({"c": e["c"], "ed": e["ed1"], "xd": xd, "ret": r, "hd": hd, "sc": e["sc"], "w": w_base})
         return out
 
-    acc_cases = [
-        ("账户1 | 死等浅绿低吸 + D1(五日线一直拿)       [3槽×33%]", _mk_tr(pool_b, "eb", "d1_ma5", "ed1", 0.333), 3, 0.333),
-        ("账户2 | 死等浅绿低吸 + D2(卖半+余半5日线)     [3槽×33%]", _mk_tr(pool_b, "eb", "d2_split", "ed1", 0.333), 3, 0.333),
-        ("账户3 | 死等浅绿低吸 + D3(阶梯移动锁利)       [3槽×33%]", _mk_tr(pool_b, "eb", "d3_trail", "ed1", 0.333), 3, 0.333),
-        ("账户4 | 死等浅绿低吸 + D4(四联图生命线+红牌)  [3槽×33%]", _mk_tr(pool_b, "eb", "d4_bbi", "ed1", 0.333), 3, 0.333),
-        ("账户5 | 死等浅绿低吸 + D2(卖半+余半5日线)     [2槽×50%]", _mk_tr(pool_b, "eb", "d2_split", "ed1", 0.50), 2, 0.50),
-        ("账户6 | 死等浅绿低吸 + D3(阶梯移动锁利)       [2槽×50%]", _mk_tr(pool_b, "eb", "d3_trail", "ed1", 0.50), 2, 0.50),
-        ("账户7 | 买法C(全天双向) + D2(卖半+余半5日线)  [3槽×33%]", _mk_tr(pool_c, "ec", "d2_split", "ed1", 0.333), 3, 0.333),
-        ("账户8 | 买法A(T0达标即买)+ D2(卖半+余半5日线) [3槽×33%]", _mk_tr(pool_a, "ea", "d2_split", "sd", 0.333), 3, 0.333),
-        ("标杆1 | 死等浅绿低吸 + 超短T+1收盘(涨停延1天) [2槽×50%]", _mk_tr(pool_b, "eb", "s_t1", "ed1", 0.50), 2, 0.50),
-        ("标杆2 | 死等浅绿低吸 + 原版卖7+速砍·T+5       [2槽×50%]", _mk_tr(pool_b, "eb", "s_t5", "ed1", 0.50), 2, 0.50),
-        ("🌟动态1| 动态分级防踏空(绿吸50%/微红<=2%买25%)+D2卖半5日线", _mk_dynamic_ladder_tr("d2_split", 2.0, 0.50, 0.25), 3, 0.50),
-        ("🌟动态2| 动态分级防踏空(绿吸50%/微红<=2%买25%)+D3阶梯锁利", _mk_dynamic_ladder_tr("d3_trail", 2.0, 0.50, 0.25), 3, 0.50),
-        ("🌟动态3| 动态分级防踏空(绿吸50%/微红<=2%买25%)+超短T+1", _mk_dynamic_ladder_tr("s_t1", 2.0, 0.50, 0.25), 3, 0.50),
-        ("🌟动态4| 动态分级防踏空(绿吸50%/微红<=3%买25%)+D2卖半5日线", _mk_dynamic_ladder_tr("d2_split", 3.0, 0.50, 0.25), 3, 0.50),
+    def _tr_t0_all(pool, w_base):
+        out = []
+        for e in pool:
+            if e["dow0"] == 4 or not e.get("d2"):
+                continue
+            r, hd, xd = e["d2"]
+            out.append({"c": e["c"], "ed": e["sd"], "xd": xd, "ret": r, "hd": hd, "sc": e["sc"], "w": w_base})
+        return out
+
+    def _tr_t0_special_full(pool, cond_fn, w_base):
+        out = []
+        for e in pool:
+            if cond_fn(e) and e["dow0"] != 4 and e.get("d2"):
+                r, hd, xd = e["d2"]
+                out.append({"c": e["c"], "ed": e["sd"], "xd": xd, "ret": r, "hd": hd, "sc": e["sc"] + 15.0, "w": w_base})
+            elif e["dow1"] != 4 and e.get("t1d"):
+                r, hd, xd = e["t1d"]
+                out.append({"c": e["c"], "ed": e["ed1"], "xd": xd, "ret": r, "hd": hd, "sc": e["sc"], "w": w_base})
+        return out
+
+    def _tr_t0_half_t1_half(pool, cond_fn, w_base):
+        out = []
+        for e in pool:
+            if cond_fn(e) and e["dow0"] != 4 and e.get("d2"):
+                r0, hd0, xd0 = e["d2"]
+                out.append({"c": e["c"], "ed": e["sd"], "xd": xd0, "ret": r0, "hd": hd0, "sc": e["sc"] + 15.0, "w": w_base * 0.5})
+                if e["dow1"] != 4 and e.get("t1d"):
+                    r1, hd1, xd1 = e["t1d"]
+                    out.append({"c": e["c"], "ed": e["ed1"], "xd": xd1, "ret": r1, "hd": hd1, "sc": e["sc"] + 10.0, "w": w_base * 0.5, "allow_add": True})
+            elif e["dow1"] != 4 and e.get("t1d"):
+                r1, hd1, xd1 = e["t1d"]
+                out.append({"c": e["c"], "ed": e["ed1"], "xd": xd1, "ret": r1, "hd": hd1, "sc": e["sc"], "w": w_base})
+        return out
+
+    acct_specs = [
+        ("标杆A·现行V21.4 纯T1动态带(-1%~+1%) [3槽]", _tr_t1_dyn(warm_s1_all, 0.333), 3, 0.333),
+        ("标杆A2·现行V21.4 纯T1动态带(-1%~+1%) [2槽]", _tr_t1_dyn(warm_s1_all, 0.500), 2, 0.500),
+        ("方案B·T0极品5条特例全仓 + 其余T1动态带 [3槽]", _tr_t0_special_full(warm_s1_all, lambda e: e["t0_prime5"] == 1, 0.333), 3, 0.333),
+        ("方案B2·T0极品5条特例全仓 + 其余T1动态带 [2槽]", _tr_t0_special_full(warm_s1_all, lambda e: e["t0_prime5"] == 1, 0.500), 2, 0.500),
+        ("方案C·T0极品5条拿半仓底仓+T1补半仓 [3槽]", _tr_t0_half_t1_half(warm_s1_all, lambda e: e["t0_prime5"] == 1, 0.333), 3, 0.333),
+        ("方案C2·T0极品5条拿半仓底仓+T1补半仓 [2槽]", _tr_t0_half_t1_half(warm_s1_all, lambda e: e["t0_prime5"] == 1, 0.500), 2, 0.500),
+        ("方案D·3图满血共振T0上车 + 2图走T1带 [3槽]", _tr_t0_special_full(warm_s1_all, lambda e: (e["qc"] == 3 or e["tc"] == 3), 0.333), 3, 0.333),
+        ("方案E·低灯启/底→启(涨幅3.6~5%)T0半仓+T1半仓 [2槽]", _tr_t0_half_t1_half(warm_s1_all, lambda e: e["eng"] in ("LOW_QI", "DI_TO_QI") and 3.6 <= e["p0"] <= 5.0, 0.500), 2, 0.500),
+        ("反面对照·全部三核不加区分 T0当天盲买 [3槽]", _tr_t0_all(warm_s1_all, 0.333), 3, 0.333),
+        ("反面对照·全部三核不加区分 T0当天盲买 [2槽]", _tr_t0_all(warm_s1_all, 0.500), 2, 0.500),
     ]
-    summary_short = [f"V21.2 动态分级买点×走好一直拿/走坏秒砍 6年报告 ({now_bj} | {ok_stocks}只主板 | {max_sec:.1f}s)", "-" * 96]
-    for title, tlist, slots, bw in acc_cases:
-        ra = _sim_account_curve(tlist, max_slots=slots, default_w=bw)
+    summ_accts = []
+    for nm, trs, m_s, dw in acct_specs:
+        ac = _sim_account_curve(trs, max_slots=m_s, default_w=dw)
+        lines.append(f"{nm}")
         lines.append(
-            f"{title}\n"
-            f"  ▶ 6年总收益: {ra['tot_ret']:>+6.1f}% (期末 ¥{ra['end_rmb']:,}) | 年化CAGR: {ra['cagr']:>+5.1f}% | "
-            f"最大回撤: -{ra['max_dd']:.1f}% | 卡玛比: {ra['calmar']:.2f} | 成交:{ra['n']}笔 | 胜率:{ra['win']:.1f}% | PF:{ra['pf']:.2f} | 均持:{ra['hd']}天"
+            f"  ▶ 6年总收益: {ac['tot_ret']:+6.1f}% (期末 ¥{ac['end_eq']:,.0f}) | 年化CAGR: {ac['cagr']:+5.1f}% | "
+            f"最大回撤: -{ac['mdd']:4.1f}% | 卡玛比: {ac['calmar']:4.2f} | 成交:{ac['n']:3d}笔 | 胜率:{ac['win']:4.1f}% | PF:{ac['pf']:4.2f} | 均持:{ac['avg_hd']:.1f}天"
         )
-        summary_short.append(f"- {title}: 6年{ra['tot_ret']:+.1f}% | 年化{ra['cagr']:+.1f}% | 回撤-{ra['max_dd']:.1f}% | 胜率{ra['win']:.1f}% | PF {ra['pf']:.2f}")
-        yr_str = " | ".join(f"{yr}年:{yd['ret']:+5.1f}%(回撤-{yd['mdd']:.1f}%/{yd['cnt']}笔)" for yr, yd in sorted(ra["by_year"].items()))
-        if yr_str:
-            lines.append("    逐年明细: " + yr_str)
-    lines.append("")
+        yr_s = " | ".join(f"{yr}年:{v['ret']:+5.1f}%(回撤-{v['mdd']:.1f}%/{v['n']}笔)" for yr, v in sorted(ac["yearly"].items()))
+        lines.append(f"    逐年明细: {yr_s}")
+        summ_accts.append((nm, ac))
 
-    # ==================== 【七、⚰️ F05 反转子集最后 3 行死刑复核】 ====================
-    lines.append("-" * 132)
-    lines.append("【七、⚰️ F05 首板反转子集(换手>6%)配动态卖法最后一次双盲死刑复核（不达标立刻连根切除瘦身！）】")
-    lines.append("-" * 132)
-    f05_ok = [e for e in f05_all if _f05_ok(e)]
-    for nm, evs, k in [
-        ("F05反转(换手>6%+压顶<=5%) + D2卖半5日线", [e for e in f05_ok if e["ov"] <= 5.0], "d2_split"),
-        ("F05反转(换手>6%+T1微低开) + D2卖半5日线", [e for e in f05_ok if -1.5 <= e["op1"] < 0.0], "d2_split"),
-        ("F05反转(换手>10%分歧板)   + D3阶梯锁利", [e for e in f05_ok if e["turn"] > 10.0], "d3_trail"),
-    ]:
-        lines.append(_fmt_oo(nm, evs, "ex", k))
-    lines.append("=" * 132)
+    lines.append("=" * 150)
 
-    report_txt = "\n".join(lines) + "\n"
     os.makedirs("docs", exist_ok=True)
-    with open(REPORT_TXT_PATH, "w", encoding="utf-8") as f:
-        f.write(report_txt)
-    with open(SUMMARY_TXT_PATH, "w", encoding="utf-8") as f:
-        f.write("\n".join(summary_short) + "\n\n完整明细请下载附件 `backtest_t1_6y_report.txt`。\n")
+    with open("docs/backtest_t1_6y_report.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
 
-    step_sum = os.environ.get("GITHUB_STEP_SUMMARY")
-    if step_sum:
-        try:
-            with open(step_sum, "a", encoding="utf-8") as f:
-                f.write("### 🎯 V21.2 动态分级买点 × 走好一直拿/走坏秒砍 6年终极报告\n\n```text\n")
-                f.write(report_txt)
-                f.write("```\n")
-        except Exception:
-            pass
-    print(report_txt, flush=True)
+    s_lines = [
+        f"## 🧭 V21.5「T0当天上车全关键词细分大胜矩阵」6年回测完成 ({now_bj})",
+        f"- 覆盖主板: **{st_ok}/{st_tot} 只** | 全关键词合规事件: **{len(all_ev)} 次** | 暖盘三核: **{len(warm_s1_all)} 次** | 最慢分片: **{max_elapsed:.1f}s**",
+        "### 💰 核心账户对比（¥100,000起 · D2走好一直拿走坏秒砍）",
+    ]
+    for nm, ac in summ_accts[:6]:
+        s_lines.append(f"- **{nm}**: 总收益 **{ac['tot_ret']:+.1f}%** (年化 {ac['cagr']:+.1f}%) | 回撤 **-{ac['mdd']:.1f}%** | 卡玛 **{ac['calmar']:.2f}** | 胜率 {ac['win']:.1f}% | PF {ac['pf']:.2f}")
+    s_lines.append("\n📥 点击下方 **Assets → `backtest_t1_6y_report.txt`** 下载完整6年细分统计报告。")
+    with open("docs/backtest_t1_6y_summary.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(s_lines) + "\n")
+    print("✅ 已生成 docs/backtest_t1_6y_report.txt 与 docs/backtest_t1_6y_summary.txt", flush=True)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="V21.2 动态分级买点×动态卖法6年终极赛马")
-    parser.add_argument("--merge", action="store_true")
-    parser.add_argument("--shard-idx", type=int, default=0)
-    parser.add_argument("--shard-total", type=int, default=20)
-    parser.add_argument("--workers", type=int, default=32)
-    parser.add_argument("--max-stocks", type=int, default=0)
-    args = parser.parse_args()
+    p = argparse.ArgumentParser()
+    p.add_argument("--shard-idx", type=int, default=0)
+    p.add_argument("--shard-total", type=int, default=1)
+    p.add_argument("--workers", type=int, default=32)
+    p.add_argument("--max-stocks", type=int, default=0)
+    p.add_argument("--out-dir", type=str, default="bt_wide_shards")
+    p.add_argument("--merge", action="store_true")
+    args = p.parse_args()
     if args.merge:
         merge_and_generate_txt()
     else:
