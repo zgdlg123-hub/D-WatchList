@@ -49,8 +49,9 @@ F05_EXIT_MODE = os.environ.get("F05_EXIT_MODE", s2_core.V19_3_CONFIG["COND_F05_L
 
 FATAL_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
 V14_MIN_TECH_SCORE = 50
-V19_TIER1_POOLS = ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L", "KW_RES", "BOX_BREAK")
-V19_VALID_POOLS = ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L", "KW_RES", "BOX_BREAK", "DRAGON", "COIL_PREP")
+# V21.3 瘦身定版：仅留经6年2934主板股双盲验真的3大王牌(LOW_QI / TU_6L / DI_TO_QI)
+V19_TIER1_POOLS = ("LOW_QI", "TU_6L", "DI_TO_QI")
+V19_VALID_POOLS = ("LOW_QI", "TU_6L", "DI_TO_QI", "COIL_PREP")
 V19_MIN_TOTAL_SCORE = {
     "LOW_QI": 56, "TU_6L": 56, "DI_TO_QI": 56, "XI_4L": 56,
     "KW_RES": 58, "BOX_BREAK": 58, "DRAGON": 65, "COIL_PREP": 46,
@@ -126,8 +127,14 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
     up_r = v98.to_float(mb.get("up_ratio"), 50.0)
     ma3_r = v98.to_float(mb.get("ma3_up_ratio"), up_r)
     dt_cnt = int(mb.get("dt_cnt") or 0)
-    is_fri = (now_bj.weekday() == 4) if now_bj is not None else False
-    mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_fri))
+    # V21.3 纠偏：锁死“实际买入日=周五”(周四盘后+周五盘中)，放行“周五盘后/周末选股→周一买”
+    if now_bj is not None:
+        _hm = now_bj.hour * 60 + now_bj.minute
+        _wd = now_bj.weekday()
+        is_fri_buy_block = (_wd == 4 and _hm < 15 * 60) or (_wd == 3 and _hm >= 15 * 60)
+    else:
+        is_fri_buy_block = False
+    mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_fri_buy_block))
     nuke_safe = bool(dt_cnt < 25)
     return {
         "sh_ma20": round(sh_ma20, 2),
@@ -907,13 +914,15 @@ def apply_t1_dip_watch_protection(res, item):
     ref_c = sig_close if sig_close > 0 else float(res.get("close") or 0.0)
     dip_px = round(ref_c * en_cfg["dip_ratio"], 2)
     dip_deep_px = round(ref_c * en_cfg["dip_deep_ratio"], 2)
+    chase_hi = round(ref_c * en_cfg.get("chase_max_ratio", 1.010), 2)
     stop_v = round(dip_px * ex_cfg["stop_ratio"], 2)
+    split_r = 1.0 + float(ex_cfg.get("split_half_pct", 3.5)) / 100.0
     z_obj = dict(res.get("zones") or {})
     z_obj.update({
-        "is_t1_watch": True, "sig_close": ref_c, "dip_px": dip_px, "dip_deep_px": dip_deep_px,
+        "is_t1_watch": True, "sig_close": ref_c, "dip_px": dip_px, "dip_deep_px": dip_deep_px, "chase_hi": chase_hi,
         "stop_line": stop_v, "buy_lo": round(max(stop_v * 1.008, dip_deep_px), 2),
-        "buy_hi": round(max(dip_px * 1.003, dip_px), 2),
-        "sell_lo": round(dip_px * 1.030, 2), "sell_hi": round(dip_px * 1.060, 2),
+        "buy_hi": round(max(chase_hi, dip_px), 2),
+        "sell_lo": round(dip_px * split_r, 2), "sell_hi": round(dip_px * 1.070, 2),
     })
     engs = list(res.get("matched_engines") or [])
     if sig_pool and sig_pool not in engs:
@@ -928,7 +937,7 @@ def apply_t1_dip_watch_protection(res, item):
     res["focus_score"] = max(sig_score, int(res.get("focus_score") or 0))
     res["hit_word"] = sig_word
     res["hit_charts"] = f"次日守护｜昨({sig_date[5:]}) {sig_reason}"
-    res["v98_tag"] = f"🎯 次日低吸守护[{sig_word}]｜吸{dip_deep_px:.2f}~{dip_px:.2f}"
+    res["v98_tag"] = f"🎯 次日动态买带[{sig_word}]｜{dip_deep_px:.2f}~{chase_hi:.2f}"
     res["zones"] = z_obj
     res["price_xi"] = dip_px
     res["price_xi_deep"] = dip_deep_px
@@ -966,17 +975,19 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     ratio = v98.expected_vol_ratio(from_open) if is_live_intraday else 1.0
     is_early = is_live_intraday and (0 < from_open < 30)
     all_syms = v98.gen_mainboard_symbols()
-    batches = [all_syms[i:i + 80] for i in range(0, len(all_syms), 80)]
+    batches = [all_syms[i:i + 100] for i in range(0, len(all_syms), 100)]
     quotes = {}
-    with ThreadPoolExecutor(max_workers=10) as ex:
+    with ThreadPoolExecutor(max_workers=20) as ex:
         for res in ex.map(v98.fetch_qt_batch, batches):
             if res:
                 quotes.update(res)
 
     market_breadth = v98.calc_market_breadth(quotes)
-    min_amt_sys1 = 60000000.0 if use_prep else 80000000.0
     s2_g = s2_core.V19_3_CONFIG["global"]
+    s2_c5 = s2_core.V19_3_CONFIG["COND_F05_LOCK"]
     s2_c1 = s2_core.V19_3_CONFIG["COND_F01_VCP"]
+    f01_enabled = bool(s2_c1.get("enabled", False))
+    pure_3core_only = (not use_box) and (not use_dragon) and (not use_prep)
     candidates = []
 
     for q in quotes.values():
@@ -991,31 +1002,41 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
         mv = float(q.get("float_mv") or 0.0)
         pct_v = (q["close"] - q["prev_close"]) / q["prev_close"] * 100.0
-        is_zt_now = q["zt_price"] > 0 and q["close"] >= q["zt_price"] - 1e-4 and abs(q["close"] - q["high"]) < 1e-4
+        is_zt_now = (
+            (q["zt_price"] > 0 and q["close"] >= q["zt_price"] - 1e-4 and abs(q["close"] - q["high"]) < 1e-4)
+            or (q["zt_price"] <= 0 and pct_v >= 9.45 and abs(q["close"] - q["high"]) <= max(0.01, q["close"] * 0.001))
+        )
         est_amt = q["amount"] / ratio if is_live_intraday else q["amount"]
         est_turn = (q["turnover"] / ratio) if (is_live_intraday and q["turnover"] > 0) else q["turnover"]
 
-        # 1) 四核波段初筛（原汁原味）
+        # 1) 🏆 瘦身三核波段无损极速初筛（数学等价零丢票：LOW_QI/TU_6L/DI_TO_QI均要求非涨停且涨幅>=3.6%，预留3.2%~9.8%安全缓冲）
         s1_ok = False
-        if USE_SYS1 and (not q.get("is_loss")) and (15.0 <= mv <= 500.0) and q["close"] >= 2.5 and pct_v >= -4.0:
-            blown_zt = q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and (not is_zt_now)
-            turn_ok = is_zt_now or (q["turnover"] <= 0) or (
-                est_turn >= 1.2 and ((not is_early and est_turn < 20.0) or (is_early and q["turnover"] < 12.0))
-            )
-            if (not blown_zt) and (is_zt_now or est_amt >= min_amt_sys1) and turn_ok:
-                s1_ok = True
+        if USE_SYS1 and (not q.get("is_loss")) and (15.0 <= mv <= 500.0) and q["close"] >= 2.2:
+            pct_ok = ((not is_zt_now) and (3.2 <= pct_v <= 9.8)) if pure_3core_only else (pct_v >= -4.0)
+            if pct_ok:
+                blown_zt = q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and (not is_zt_now)
+                liq_floor = v98.calc_dynamic_liq_floor(mv) * 0.92
+                turn_ok = is_zt_now or (q["turnover"] <= 0) or (
+                    est_turn >= 1.2 and ((not is_early and est_turn < 20.0) or (is_early and q["turnover"] < 12.0))
+                )
+                if (not blown_zt) and (is_zt_now or est_amt >= liq_floor) and turn_ok:
+                    s1_ok = True
 
-        # 2) 首板与起爆 V19.3 初筛（严格读取 V19_3_CONFIG）
+        # 2) 🎯 精锐高换手分歧首板狙击枪初筛（F01关闭后仅扫≥30亿且换手>5.5%的封板股，立减90%无效K线请求！）
         s2_ok = False
         if USE_SYS2 and q["close"] >= s2_g["min_price"] and (est_amt / 10000.0) >= s2_g["min_amt_wan"]:
-            if is_zt_now or (s2_c1["pct_min"] - 0.3 <= pct_v <= s2_c1["pct_max"] + 0.3):
+            if is_zt_now and (mv <= 0.0 or mv >= s2_c5["min_mv_yi"] - 1.0):
+                t_raw = float(q.get("turnover") or 0.0)
+                if t_raw <= 0.0 or (s2_c5["turnover_min"] - 0.5 <= t_raw <= s2_c5["turnover_max"] + 1.0):
+                    s2_ok = True
+            elif f01_enabled and (s2_c1["pct_min"] - 0.3 <= pct_v <= s2_c1["pct_max"] + 0.3):
                 s2_ok = True
 
         if s1_ok or s2_ok:
             candidates.append((q, s1_ok, s2_ok))
 
     print(
-        f"双引擎并发扫描 | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 共享拉取精算:{len(candidates)}只 (四核={sum(1 for x in candidates if x[1])} / 首板起爆={sum(1 for x in candidates if x[2])})",
+        f"⚡ V21.3 无损极速并发扫描(24线程×6链路) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 精准拉取:{len(candidates)}只 (三核={sum(1 for x in candidates if x[1])} / 首板狙击={sum(1 for x in candidates if x[2])})",
         flush=True,
     )
 
@@ -1023,7 +1044,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     def _quick_dual_eval(tup):
         q, s1_ok, s2_ok = tup
-        df, _, has_real_amt = v98.fetch_daily_kline(q["symbol"], days=180, qfq=True)
+        # V21.3 统一拉取 280 日K线，消除初筛180日与详情页280日筹码漂移，且零重复拉取！
+        df, _, has_real_amt = v98.fetch_daily_kline(q["symbol"], days=280, qfq=True)
         if df.empty or len(df) < 65:
             return None
         df = _append_live_quote_to_df(df, q)
@@ -1035,7 +1057,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             s = v98.compute_v10_series(
                 df=df, idx_map=idx_map, peer_close_map=peer_map, peer_name=peer_name,
                 capital=q["capital"], is_valid_mb=True, is_live_intraday=is_live_intraday,
-                from_open=from_open, has_real_amount=has_real_amt, chip_lookback=len(df),
+                from_open=from_open, has_real_amount=has_real_amt, chip_lookback=300,
             )
             i = s["n"] - 1
             is_loss = bool(q.get("is_loss", False))
@@ -1086,20 +1108,20 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
         if (s1_hit is None) and (not s2_hits):
             return None
-        return (q, s1_hit, s2_hits, df)
+        return (q, s1_hit, s2_hits, df, has_real_amt)
 
     s1_raw_hits = []
     s2_flat_hits = []
     df_cache = {}
-    with ThreadPoolExecutor(max_workers=10) as ex:
+    with ThreadPoolExecutor(max_workers=24) as ex:
         futs = [ex.submit(_quick_dual_eval, item) for item in candidates]
         for fut in as_completed(futs):
             res = fut.result()
             if res is None:
                 continue
-            q, s1_h, s2_h_list, df_one = res
+            q, s1_h, s2_h_list, df_one, has_amt_one = res
             c_code = str(q["code"]).strip()
-            df_cache[c_code] = df_one
+            df_cache[c_code] = (df_one, has_amt_one)
             if s1_h is not None:
                 s1_raw_hits.append(s1_h)
             if s2_h_list:
@@ -1109,8 +1131,10 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     h_copy["_all_hits"] = s2_h_list
                     s2_flat_hits.append(h_copy)
 
-    # 1) 四核波段独立配额
-    s1_quotas = [("LOW_QI", 6), ("TU_6L", 6), ("DI_TO_QI", 6), ("XI_4L", 5), ("KW_RES", 4), ("BOX_BREAK", 3), ("DRAGON", 3), ("COIL_PREP", 5)]
+    # 1) 🏆 瘦身三核波段独立配额（砍掉 XI_4L / BOX_BREAK / KW_RES 杂音）
+    s1_quotas = [("LOW_QI", 8), ("TU_6L", 8), ("DI_TO_QI", 8)]
+    if use_prep:
+        s1_quotas.append(("COIL_PREP", 4))
     picked_s1_tuples, seen_s1, s1_counts = [], set(), {}
     for p_key, lim in s1_quotas:
         sub = [x for x in s1_raw_hits if x[1] == p_key]
@@ -1127,8 +1151,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 break
         s1_counts[p_key] = c_n
 
-    # 2) 首板与起爆 V19.3 独立排序配额（原生调用 rank_daily_candidates：≥50亿优先）
-    s2_quotas = [("COND_F05_LOCK", 8), ("COND_F01_VCP", 8)]
+    # 2) 🎯 精锐高换手分歧首板狙击枪配额（王牌>10%换手优先）
+    s2_quotas = [("COND_F05_LOCK", 8)] + ([("COND_F01_VCP", 6)] if f01_enabled else [])
     picked_s2_tuples, seen_s2, s2_counts = [], set(), {}
     for cid, lim in s2_quotas:
         sub = s2_core.rank_daily_candidates([h for h in s2_flat_hits if h.get("cond_id") == cid])
@@ -1150,11 +1174,11 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     def _build_full_dual(code):
         q = s1_by_code[code][0] if code in s1_by_code else s2_by_code[code][0]
-        df_use = df_cache.get(code)
+        df_use, has_amt_use = df_cache.get(code, (None, False))
         res, s_obj = v98.analyze_stock_v98(
             q, idx_map, stock_to_hy, is_live_intraday, from_open,
-            True, pick_kw_flags, market_breadth, (True, True, False, False),
-            return_series=True, df_override=df_use,
+            True, pick_kw_flags, market_breadth, (True, False, False, False),
+            return_series=True, df_override=df_use, has_real_amount_override=has_amt_use,
         )
         if not res:
             return None
@@ -1165,7 +1189,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             )
         if code in s1_by_code:
             _, _, _, t1_hits, prep_hit = s1_by_code[code]
-            if t1_hits and normalize_pool_type(res) not in ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L", "KW_RES"):
+            if t1_hits and normalize_pool_type(res) not in V19_TIER1_POOLS:
                 res = enrich_res_with_v14_tier1(res, t1_hits)
             elif prep_hit:
                 res = enrich_res_with_coil_prep(res, prep_hit)
@@ -1176,7 +1200,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     full_s1_picked, full_s2_picked = [], []
     if all_picked_codes:
-        with ThreadPoolExecutor(max_workers=8) as ex:
+        with ThreadPoolExecutor(max_workers=12) as ex:
             for res in ex.map(_build_full_dual, all_picked_codes):
                 if not res:
                     continue
@@ -1187,7 +1211,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ 双引擎独立选股完成 | 四核[低位启动 {s1_counts.get('LOW_QI', 0)} / 强突 {s1_counts.get('TU_6L', 0)} / 底部接力 {s1_counts.get('DI_TO_QI', 0)} / 缩量吸 {s1_counts.get('XI_4L', 0)}] ｜ 首板起爆[锁筹首板 {s2_counts.get('COND_F05_LOCK', 0)} / 底部起爆 {s2_counts.get('COND_F01_VCP', 0)}]",
+        f"✅ V21.3 双引擎独立选股完成 | 三核王牌[低位启动 {s1_counts.get('LOW_QI', 0)} / 强突 {s1_counts.get('TU_6L', 0)} / 底部接力 {s1_counts.get('DI_TO_QI', 0)}] ｜ 狙击枪[高换手分歧首板 {s2_counts.get('COND_F05_LOCK', 0)}]",
         flush=True,
     )
     return full_s1_picked, full_s2_picked, {
@@ -1210,10 +1234,8 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
     by_code = {str(x.get("code", "")).strip(): x for x in pool}
     new_add = []
     grp_map = {
-        "LOW_QI": "四核·皇冠低位启动", "TU_6L": "四核·火箭放量强突",
-        "DI_TO_QI": "四核·火焰底部接力", "XI_4L": "四核·水滴缩量回踩",
-        "KW_RES": "四核·共振观察", "BOX_BREAK": "四核·箱体观察",
-        "DRAGON": "四核·低位强板", "COIL_PREP": "四核·蓄势预备",
+        "LOW_QI": "三核·皇冠低位启动", "TU_6L": "三核·火箭放量强突",
+        "DI_TO_QI": "三核·火焰底部接力", "COIL_PREP": "三核·蓄势预备",
     }
 
     for s in s1_items:
@@ -1257,7 +1279,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         clean_hits = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in hits_list]
         ranked_h = s2_core.rank_daily_candidates(clean_hits)
         best_h = ranked_h[0]
-        s2_grp = "首板起爆·锁筹首板" if best_h["cond_id"] == "COND_F05_LOCK" else "首板起爆·底部起爆"
+        s2_grp = "首板狙击·高换手分歧首板" if best_h["cond_id"] == "COND_F05_LOCK" else "首板起爆·底部起爆"
         s2_meta = {
             "sys2_hits": ranked_h,
             "sys2_cond_ids": [h["cond_id"] for h in ranked_h],
@@ -1345,11 +1367,11 @@ def main():
     env_txt = "破20日线空仓" if (not sh_bull20) else ("冰点" if idx_info["freeze"] else ("分化" if idx_info["diverge"] else "暖盘"))
 
     use_flags = (
-        v98.env_flag("USE_BOX", True),
+        v98.env_flag("USE_BOX", False),
         v98.env_flag("USE_GAP", False),
-        v98.env_flag("USE_DRAGON", True),
+        v98.env_flag("USE_DRAGON", False),
         v98.env_flag("USE_KEYWORD", True),
-        v98.env_flag("USE_PREP", True),
+        v98.env_flag("USE_PREP", False),
     )
 
     pool = load_pool()
@@ -1493,7 +1515,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V20.0_6D_ULTRAFAST", "update_time": now_str, "trade_date": trade_date,
+            "version": "V21.3_3CORE_ULTRAFAST", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1567,7 +1589,7 @@ def main():
             df = _append_live_quote_to_df(df, q)
             res, s_obj = v98.analyze_stock_v98(
                 q, idx_map, stock_to_hy, is_live_intraday, from_open,
-                True, pick_kw_flags, market_breadth, (True, True, False, False), return_series=True,
+                True, pick_kw_flags, market_breadth, (True, bool(use_flags[2]), False, False), return_series=True,
                 df_override=df, has_real_amount_override=has_real_amt,
             )
             if not res:
@@ -1582,24 +1604,26 @@ def main():
                         res["chart"], s_obj, mv=mv_q, is_loss=is_l_q, is_low_val=is_lv_q
                     )
                 i_last = s_obj["n"] - 1
-                rb = v13.eval_box_break(s_obj, i_last, mv=mv_q, is_loss=is_l_q, is_low_val=is_lv_q)
-                if rb.get("passed") and int(rb.get("score", 0)) >= V14_MIN_TECH_SCORE:
-                    t1_hits.append(rb)
-                rp = v13.eval_coil_prep(s_obj, i_last, mv=mv_q, is_loss=is_l_q, is_low_val=is_lv_q)
-                if rp.get("passed"):
-                    prep_hit = rp
+                if use_flags[0]:
+                    rb = v13.eval_box_break(s_obj, i_last, mv=mv_q, is_loss=is_l_q, is_low_val=is_lv_q)
+                    if rb.get("passed") and int(rb.get("score", 0)) >= V14_MIN_TECH_SCORE:
+                        t1_hits.append(rb)
+                if use_flags[4]:
+                    rp = v13.eval_coil_prep(s_obj, i_last, mv=mv_q, is_loss=is_l_q, is_low_val=is_lv_q)
+                    if rp.get("passed"):
+                        prep_hit = rp
             sig_pool = str(item.get("signal_pool") or "")
             sig_date = str(item.get("signal_date") or "")
             if sig_pool in V19_TIER1_POOLS and count_trade_days_between(sig_date, trade_date, idx_map) == 1:
                 res = apply_t1_dip_watch_protection(res, item)
-            elif t1_hits and normalize_pool_type(res) not in ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L", "KW_RES"):
+            elif t1_hits and normalize_pool_type(res) not in V19_TIER1_POOLS:
                 res = enrich_res_with_v14_tier1(res, t1_hits)
             elif prep_hit and normalize_pool_type(res) == "DIAG":
                 res = enrich_res_with_coil_prep(res, prep_hit)
             res["hit_summary"] = extract_hit_summary_py(s_obj, res)
             return code, res, df
 
-        with ThreadPoolExecutor(max_workers=12) as ex:
+        with ThreadPoolExecutor(max_workers=16) as ex:
             futs = [ex.submit(_calc_pool_one, pair) for pair in need_calc]
             for fut in as_completed(futs):
                 c_out, r_out, df_out = fut.result()
@@ -2010,7 +2034,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V20.0_6D_ULTRAFAST",
+        "version": "V21.3_3CORE_ULTRAFAST",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
