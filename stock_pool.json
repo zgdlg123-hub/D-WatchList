@@ -1,5 +1,19 @@
 [
   {
+    "code": "002889",
+    "name": "东方嘉盛",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-04"
+  },
+  {
+    "code": "002959",
+    "name": "小熊电器",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-04"
+  },
+  {
     "code": "000716",
     "name": "黑芝麻",
     "group": "手动自选",
