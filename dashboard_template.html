@@ -4729,6 +4729,60 @@ function sliceQuadChart(d, keepN) {
   };
 }
 
+function _cleanZoomTextCn(raw) {
+  return String(raw == null ? "" : raw)
+    .replace(/V\d+(?:\.\d+)?/gi, "")
+    .replace(/S级/g, "特级")
+    .replace(/A级/g, "优级")
+    .replace(/B级/g, "良级")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function buildKlineCnTooltip(ohlcArr) {
+  return {
+    trigger: "axis",
+    confine: true,
+    backgroundColor: "rgba(13,18,30,0.95)",
+    borderColor: "rgba(248,206,104,0.55)",
+    borderWidth: 1,
+    textStyle: { color: "#f8fafc", fontSize: 12 },
+    formatter: function(params) {
+      if (!Array.isArray(params) || !params.length) return "";
+      const axisLbl = esc(params[0].axisValueLabel || params[0].name || "");
+      const idx = Number(params[0].dataIndex);
+      const rows = [`<div style="font-weight:900;color:#ffe082;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:3px;">日期 ${axisLbl}</div>`];
+      const rowHtml = (dot, k, v, col) =>
+        `<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;line-height:1.55;"><span>${dot}${k}</span><b style="font-variant-numeric:tabular-nums;${col ? 'color:' + col + ';' : ''}">${v}</b></div>`;
+
+      params.forEach(p => {
+        if (!p) return;
+        if (p.seriesType === "candlestick") {
+          const arr = Array.isArray(p.data) ? p.data : (Array.isArray(p.value) ? p.value.slice(1) : []);
+          if (arr.length >= 4) {
+            const o = Number(arr[0]), c = Number(arr[1]), l = Number(arr[2]), h = Number(arr[3]);
+            const prevBar = (Array.isArray(ohlcArr) && idx > 0) ? ohlcArr[idx - 1] : null;
+            const prevC = (prevBar && Number(prevBar[1]) > 0) ? Number(prevBar[1]) : 0;
+            const chgPct = (prevC > 0 && c > 0) ? ((c - prevC) / prevC * 100.0) : null;
+            const chgCol = chgPct == null ? "#cbd5e1" : (chgPct >= 0 ? "#ff4d5a" : "#22e58b");
+            const chgTxt = chgPct == null ? "--" : `${chgPct >= 0 ? "+" : ""}${chgPct.toFixed(2)}%`;
+            rows.push(rowHtml(p.marker || "", "当日涨幅", chgTxt, chgCol));
+            rows.push(rowHtml('<span style="display:inline-block;width:10px;margin-right:4px;color:#94a3b8;">·</span>', "开盘", isNaN(o) ? "-" : o.toFixed(2), ""));
+            rows.push(rowHtml('<span style="display:inline-block;width:10px;margin-right:4px;color:#94a3b8;">·</span>', "收盘", isNaN(c) ? "-" : c.toFixed(2), chgCol));
+            rows.push(rowHtml('<span style="display:inline-block;width:10px;margin-right:4px;color:#94a3b8;">·</span>', "最高", isNaN(h) ? "-" : h.toFixed(2), "#ff8a93"));
+            rows.push(rowHtml('<span style="display:inline-block;width:10px;margin-right:4px;color:#94a3b8;">·</span>', "最低", isNaN(l) ? "-" : l.toFixed(2), "#6ee7b7"));
+          }
+          return;
+        }
+        const vNum = (p.value === null || p.value === undefined || p.value === "" || p.value === "-") ? NaN : Number(p.value);
+        if (isNaN(vNum)) return;
+        rows.push(rowHtml(p.marker || "", esc(p.seriesName || ""), vNum.toFixed(2), ""));
+      });
+      return rows.join("");
+    },
+  };
+}
+
 function buildQuadChartOpt(key, dRaw, isZoomed) {
   const d = isZoomed ? dRaw : sliceQuadChart(dRaw, 42);
   const fs = isZoomed ? 11 : 9.5, mfs = isZoomed ? 12 : 10;
@@ -4749,7 +4803,7 @@ function buildQuadChartOpt(key, dRaw, isZoomed) {
       ser.push({ name: "上轨", type: "line", data: d.up_rail, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "#fb923c" } });
       ser.push({ name: "下轨", type: "line", data: d.dn_rail, showSymbol: false, lineStyle: { width: 1, type: "dotted", color: "#38bdf8" } });
     }
-    return { backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false }, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } }, yAxis: { scale: true, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } }, series: ser };
+    return { backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? buildKlineCnTooltip(d.ohlc) : { show: false }, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } }, yAxis: { scale: true, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } }, series: ser };
   }
   if (key === "c4") {
     const ser = [
@@ -4806,7 +4860,7 @@ function buildSys2ChartOpt(key, dRaw, isZoomed) {
     if (Number(d.buy_line) > 0) ml.push({ yAxis: d.buy_line, lineStyle: { color: "#22c55e", type: "dashed", width: 1.2 }, label: { show: isZoomed, formatter: `买/警戒 ${Number(d.buy_line).toFixed(2)}`, color: "#4ade80", fontSize: 10 } });
     if (Number(d.stop_line) > 0) ml.push({ yAxis: d.stop_line, lineStyle: { color: "#ef4444", type: "dashed", width: 1.2 }, label: { show: isZoomed, formatter: `硬止损 ${Number(d.stop_line).toFixed(2)}`, color: "#f87171", fontSize: 10 } });
     return {
-      backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
+      backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? buildKlineCnTooltip(d.ohlc) : { show: false },
       xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
       yAxis: { scale: true, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } },
       series: [
@@ -5002,9 +5056,9 @@ function openZoomChart(chartKey, title, sub, bot) {
     if (!ch) return;
     opt = buildQuadChartOpt(chartKey, ch, true);
   }
-  document.getElementById("zoomTitle").textContent = `${r.name}(${OPEN_CODE}) · ${title}`;
-  document.getElementById("zoomSub").textContent = sub || "";
-  document.getElementById("zoomBot").textContent = bot || "";
+  document.getElementById("zoomTitle").textContent = _cleanZoomTextCn(`${r.name}(${OPEN_CODE}) · ${title}`);
+  document.getElementById("zoomSub").textContent = _cleanZoomTextCn(sub || "");
+  document.getElementById("zoomBot").textContent = _cleanZoomTextCn(bot || "");
   document.getElementById("zoomModal").classList.add("show");
   if (ZOOM_INST) { try { ZOOM_INST.dispose(); } catch (_) {} }
   ZOOM_INST = echarts.init(document.getElementById("chZoom"));
