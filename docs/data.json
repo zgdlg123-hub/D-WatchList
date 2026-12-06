@@ -1,11 +1,11 @@
 {
   "version": "V21.4_BS_L2_ULTRAFAST",
-  "update_time": "12-06 19:42",
+  "update_time": "12-06 20:05",
   "recent_consec_losses": 0,
   "trade_date": "2026-12-04",
   "tech_date": "2026-12-04",
-  "tech_ts": "2026-12-06 19:42:32",
-  "scan_ts": "2026-12-06 19:42:59",
+  "tech_ts": "2026-12-06 20:05:24",
+  "scan_ts": "2026-12-06 20:05:54",
   "lw_date": "2026-12-04",
   "lw_last_ts": "2026-12-06 19:30:48",
   "lw_hub": {
@@ -36,6 +36,8 @@
   "sh_pct": "-1.24",
   "sh_ma20": 3605.35,
   "sh_bull20": true,
+  "sh_ret20": -0.84,
+  "sh_ret60": -8.2,
   "g3_gate": {
     "allow_open": false,
     "g3_ok": false,
@@ -60,6 +62,8 @@
     "sh_above60": false,
     "sh_ma20_slope_pct": 0.01,
     "sh_ma60_safe": false,
+    "sh_ret20": -0.84,
+    "sh_ret60": -8.2,
     "mkt_up_ok": false,
     "nuke_safe": false,
     "f05_gate_ok": false,
@@ -193,7 +197,7 @@
     "is_freeze": true,
     "is_diverge": false,
     "label": "冰点",
-    "ts": "2026-12-06 19:42:42",
+    "ts": "2026-12-06 20:05:33",
     "ma3_up_ratio": 44.8,
     "ma3_ok": false
   },
@@ -488,6 +492,14 @@
       },
       "diag_6d": {
         "total": 83,
+        "pre_total": 68,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 27011.4,
+        "has_crash20": false,
+        "min_ret20": -2.0,
+        "rs_excess": 7.4,
         "grade": "极佳·低位轻压重点盯",
         "tone": "good",
         "summary": "诊83分 · 极佳·低位轻压重点盯",
@@ -508,15 +520,15 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
+            "name": "周日趋势与RS",
             "sc": 15,
             "max": 15,
-            "tip": "周线多头 · 6灯亮"
+            "tip": "周线多头 · 6灯 · RS+7.4%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 15,
+            "name": "量价与防滞涨",
+            "sc": 14,
             "max": 15,
             "tip": "十日量比1.39倍 · 稳均价"
           },
@@ -529,8 +541,8 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
-            "sc": 7,
+            "name": "基本面与流动性",
+            "sc": 8,
             "max": 10,
             "tip": "基本面安全"
           }
@@ -553,7 +565,7 @@
       "vol_ratio5": 1.86,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:42:59",
+      "tech_ts": "2026-12-06 20:05:54",
       "tech_close": 26.41,
       "is_t1_dip_watch": false,
       "signal_date": "2026-12-04",
@@ -976,10 +988,18 @@
         "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；只有等彻底消化 6.39 压力且老王暗盘翻正后再看，破 5.87 严禁抄底。"
       },
       "diag_6d": {
-        "total": 73,
+        "total": 70,
+        "pre_total": 55,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 28214.9,
+        "has_crash20": true,
+        "min_ret20": -10.0,
+        "rs_excess": 8.8,
         "grade": "良好·可跟踪等拐点",
         "tone": "wait",
-        "summary": "诊73分 · 良好·可跟踪等拐点",
+        "summary": "诊70分 · 良好·可跟踪等拐点",
         "dims": [
           {
             "k": "pos",
@@ -997,15 +1017,15 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
+            "name": "周日趋势与RS",
             "sc": 15,
             "max": 15,
-            "tip": "周线多头 · 6灯亮"
+            "tip": "周线多头 · 6灯 · RS+8.8%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 15,
+            "name": "量价与防滞涨",
+            "sc": 14,
             "max": 15,
             "tip": "十日量比1.41倍 · 稳均价"
           },
@@ -1018,10 +1038,10 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
-            "sc": 7,
+            "name": "基本面与流动性",
+            "sc": 5,
             "max": 10,
-            "tip": "基本面安全"
+            "tip": "基本面安全 · 20日踩踏(-10.0%)"
           }
         ]
       },
@@ -1042,7 +1062,7 @@
       "vol_ratio5": 1.85,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:43:00",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 6.18,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -1408,10 +1428,18 @@
         "zone_text": "🟢 适合低吸区：15.18~15.48（贴近支撑垫且盈亏比最优）；🔴 不适合追高：15.93 以上（逼近 17.31 压力带，追进上涨空间变窄易回落）；破 14.56 说明筹码底峰失守必须离场。"
       },
       "diag_6d": {
-        "total": 88,
+        "total": 86,
+        "pre_total": 71,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 50533.1,
+        "has_crash20": true,
+        "min_ret20": -10.0,
+        "rs_excess": 14.3,
         "grade": "极佳·低位轻压重点盯",
         "tone": "good",
-        "summary": "诊88分 · 极佳·低位轻压重点盯",
+        "summary": "诊86分 · 极佳·低位轻压重点盯",
         "dims": [
           {
             "k": "pos",
@@ -1429,15 +1457,15 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
+            "name": "周日趋势与RS",
             "sc": 15,
             "max": 15,
-            "tip": "周线多头 · 6灯亮"
+            "tip": "周线多头 · 6灯 · RS+14.3%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 13,
+            "name": "量价与防滞涨",
+            "sc": 12,
             "max": 15,
             "tip": "十日量比1.30倍 · 稳均价"
           },
@@ -1450,10 +1478,10 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
-            "sc": 7,
+            "name": "基本面与流动性",
+            "sc": 6,
             "max": 10,
-            "tip": "基本面安全"
+            "tip": "基本面安全 · 日均5.1亿 · 20日踩踏(-10.0%)"
           }
         ]
       },
@@ -1474,7 +1502,7 @@
       "vol_ratio5": 1.53,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:42:59",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 15.33,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -1840,10 +1868,18 @@
         "zone_text": "🟢 适合低吸区：38.07~38.83（贴近支撑垫且盈亏比最优）；🔴 不适合追高：40.22 以上（逼近 41.44 压力带，追进上涨空间变窄易回落）；破 36.54 说明筹码底峰失守必须离场。"
       },
       "diag_6d": {
-        "total": 87,
+        "total": 84,
+        "pre_total": 69,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 29649.6,
+        "has_crash20": true,
+        "min_ret20": -10.0,
+        "rs_excess": 18.4,
         "grade": "极佳·低位轻压重点盯",
         "tone": "good",
-        "summary": "诊87分 · 极佳·低位轻压重点盯",
+        "summary": "诊84分 · 极佳·低位轻压重点盯",
         "dims": [
           {
             "k": "pos",
@@ -1861,15 +1897,15 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
+            "name": "周日趋势与RS",
             "sc": 15,
             "max": 15,
-            "tip": "周线多头 · 6灯亮"
+            "tip": "周线多头 · 6灯 · RS+18.4%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 13,
+            "name": "量价与防滞涨",
+            "sc": 12,
             "max": 15,
             "tip": "十日量比1.22倍 · 稳均价"
           },
@@ -1882,10 +1918,10 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
-            "sc": 7,
+            "name": "基本面与流动性",
+            "sc": 5,
             "max": 10,
-            "tip": "基本面安全"
+            "tip": "基本面安全 · 20日踩踏(-10.0%)"
           }
         ]
       },
@@ -1906,7 +1942,7 @@
       "vol_ratio5": 1.57,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:42:59",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 38.45,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -2272,10 +2308,18 @@
         "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；只有等彻底消化 14.54 压力且老王暗盘翻正后再看，破 13.47 严禁抄底。"
       },
       "diag_6d": {
-        "total": 60,
-        "grade": "一般·观察勿盲追",
-        "tone": "warn",
-        "summary": "诊60分 · 一般·观察勿盲追",
+        "total": 63,
+        "pre_total": 48,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 121020.7,
+        "has_crash20": false,
+        "min_ret20": -5.5,
+        "rs_excess": 18.1,
+        "grade": "良好·可跟踪等拐点",
+        "tone": "wait",
+        "summary": "诊63分 · 良好·可跟踪等拐点",
         "dims": [
           {
             "k": "pos",
@@ -2293,15 +2337,15 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
-            "sc": 11,
+            "name": "周日趋势与RS",
+            "sc": 13,
             "max": 15,
-            "tip": "周线走平 · 6灯亮"
+            "tip": "周线走平 · 6灯 · RS+18.1%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 15,
+            "name": "量价与防滞涨",
+            "sc": 14,
             "max": 15,
             "tip": "十日量比1.52倍 · 稳均价"
           },
@@ -2314,10 +2358,10 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
-            "sc": 7,
+            "name": "基本面与流动性",
+            "sc": 9,
             "max": 10,
-            "tip": "基本面安全"
+            "tip": "基本面安全 · 日均12.1亿"
           }
         ]
       },
@@ -2338,7 +2382,7 @@
       "vol_ratio5": 1.71,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:42:59",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 14.17,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -2757,10 +2801,18 @@
         "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；只有等彻底消化 17.59 压力且老王暗盘翻正后再看，破 16.34 严禁抄底。"
       },
       "diag_6d": {
-        "total": 72,
+        "total": 74,
+        "pre_total": 59,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 13222.5,
+        "has_crash20": false,
+        "min_ret20": -5.6,
+        "rs_excess": 5.8,
         "grade": "良好·可跟踪等拐点",
         "tone": "wait",
-        "summary": "诊72分 · 良好·可跟踪等拐点",
+        "summary": "诊74分 · 良好·可跟踪等拐点",
         "dims": [
           {
             "k": "pos",
@@ -2778,15 +2830,15 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
-            "sc": 11,
+            "name": "周日趋势与RS",
+            "sc": 13,
             "max": 15,
-            "tip": "周线走平 · 6灯亮"
+            "tip": "周线走平 · 6灯 · RS+5.8%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 15,
+            "name": "量价与防滞涨",
+            "sc": 14,
             "max": 15,
             "tip": "十日量比1.77倍 · 稳均价"
           },
@@ -2799,8 +2851,8 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
-            "sc": 7,
+            "name": "基本面与流动性",
+            "sc": 8,
             "max": 10,
             "tip": "基本面安全"
           }
@@ -2823,7 +2875,7 @@
       "vol_ratio5": 2.65,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:43:00",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 17.2,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -3231,10 +3283,18 @@
         "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；只有等彻底消化 13.38 压力且老王暗盘翻正后再看，破 12.41 严禁抄底。"
       },
       "diag_6d": {
-        "total": 59,
+        "total": 58,
+        "pre_total": 43,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 25050.6,
+        "has_crash20": true,
+        "min_ret20": -10.0,
+        "rs_excess": 25.9,
         "grade": "一般·观察勿盲追",
         "tone": "warn",
-        "summary": "诊59分 · 一般·观察勿盲追",
+        "summary": "诊58分 · 一般·观察勿盲追",
         "dims": [
           {
             "k": "pos",
@@ -3252,14 +3312,14 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
-            "sc": 12,
+            "name": "周日趋势与RS",
+            "sc": 13,
             "max": 15,
-            "tip": "周线多头 · 4灯亮"
+            "tip": "周线多头 · 4灯 · RS+25.9%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
+            "name": "量价与防滞涨",
             "sc": 5,
             "max": 15,
             "tip": "十日量比0.81倍 · 稳均价"
@@ -3273,10 +3333,10 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
-            "sc": 7,
+            "name": "基本面与流动性",
+            "sc": 5,
             "max": 10,
-            "tip": "基本面安全"
+            "tip": "基本面安全 · 20日踩踏(-10.0%)"
           }
         ]
       },
@@ -3297,7 +3357,7 @@
       "vol_ratio5": 1.05,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:42:59",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 13.06,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -3663,10 +3723,18 @@
         "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；只有等彻底消化 4.47 压力且老王暗盘翻正后再看，破 4.09 严禁抄底。"
       },
       "diag_6d": {
-        "total": 62,
+        "total": 65,
+        "pre_total": 50,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 43906.3,
+        "has_crash20": false,
+        "min_ret20": -6.0,
+        "rs_excess": 25.5,
         "grade": "良好·可跟踪等拐点",
         "tone": "wait",
-        "summary": "诊62分 · 良好·可跟踪等拐点",
+        "summary": "诊65分 · 良好·可跟踪等拐点",
         "dims": [
           {
             "k": "pos",
@@ -3684,14 +3752,14 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
-            "sc": 12,
+            "name": "周日趋势与RS",
+            "sc": 13,
             "max": 15,
-            "tip": "周线多头 · 4灯亮"
+            "tip": "周线多头 · 4灯 · RS+25.5%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
+            "name": "量价与防滞涨",
             "sc": 8,
             "max": 15,
             "tip": "十日量比1.12倍 · 稳均价"
@@ -3705,10 +3773,10 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
-            "sc": 7,
+            "name": "基本面与流动性",
+            "sc": 9,
             "max": 10,
-            "tip": "基本面安全"
+            "tip": "基本面安全 · 日均4.4亿"
           }
         ]
       },
@@ -3729,7 +3797,7 @@
       "vol_ratio5": 0.84,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:43:00",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 4.3,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -4149,6 +4217,14 @@
       },
       "diag_6d": {
         "total": 35,
+        "pre_total": 49,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 57749.9,
+        "has_crash20": true,
+        "min_ret20": -10.0,
+        "rs_excess": 20.2,
         "grade": "较弱/否决·暂不介入",
         "tone": "bad",
         "summary": "诊35分 · 较弱/否决·暂不介入",
@@ -4169,15 +4245,15 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
-            "sc": 12,
+            "name": "周日趋势与RS",
+            "sc": 13,
             "max": 15,
-            "tip": "周线多头 · 4灯亮"
+            "tip": "周线多头 · 4灯 · RS+20.2%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 15,
+            "name": "量价与防滞涨",
+            "sc": 14,
             "max": 15,
             "tip": "十日量比1.35倍 · 稳均价"
           },
@@ -4190,7 +4266,7 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
+            "name": "基本面与流动性",
             "sc": 0,
             "max": 10,
             "tip": "排雷/亏损硬伤"
@@ -4214,7 +4290,7 @@
       "vol_ratio5": 1.07,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:42:59",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 8.91,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -4633,6 +4709,14 @@
       },
       "diag_6d": {
         "total": 35,
+        "pre_total": 39,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 40827.6,
+        "has_crash20": false,
+        "min_ret20": -7.4,
+        "rs_excess": 3.8,
         "grade": "较弱/否决·暂不介入",
         "tone": "bad",
         "summary": "诊35分 · 较弱/否决·暂不介入",
@@ -4653,17 +4737,17 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
-            "sc": 9,
+            "name": "周日趋势与RS",
+            "sc": 10,
             "max": 15,
-            "tip": "周线走平 · 4灯亮"
+            "tip": "周线走平 · 4灯 · RS+3.8%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 12,
+            "name": "量价与防滞涨",
+            "sc": 7,
             "max": 15,
-            "tip": "十日量比1.44倍 · 压均价"
+            "tip": "十日量比1.44倍 · 压均价 · 放量长上影滞涨"
           },
           {
             "k": "lw",
@@ -4674,7 +4758,7 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
+            "name": "基本面与流动性",
             "sc": 0,
             "max": 10,
             "tip": "排雷/亏损硬伤"
@@ -4698,7 +4782,7 @@
       "vol_ratio5": 1.89,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:42:59",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 14.35,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -5117,10 +5201,18 @@
         "zone_text": "当前不适合买！老王资金亮红灯出逃，强买上涨概率偏低；只有等彻底消化 6.43 压力且老王暗盘翻正后再看，破 5.79 严禁抄底。"
       },
       "diag_6d": {
-        "total": 35,
+        "total": 32,
+        "pre_total": 32,
+        "max_total": 100,
+        "has_lw": true,
+        "is_zombie": false,
+        "avg_amt20_wan": 37589.2,
+        "has_crash20": true,
+        "min_ret20": -10.0,
+        "rs_excess": 19.0,
         "grade": "较弱/否决·暂不介入",
         "tone": "bad",
-        "summary": "诊35分 · 较弱/否决·暂不介入",
+        "summary": "诊32分 · 较弱/否决·暂不介入",
         "dims": [
           {
             "k": "pos",
@@ -5138,17 +5230,17 @@
           },
           {
             "k": "trend",
-            "name": "周日双周期",
-            "sc": 12,
+            "name": "周日趋势与RS",
+            "sc": 13,
             "max": 15,
-            "tip": "周线多头 · 4灯亮"
+            "tip": "周线多头 · 4灯 · RS+19.0%"
           },
           {
             "k": "vol",
-            "name": "量价吸筹",
-            "sc": 10,
+            "name": "量价与防滞涨",
+            "sc": 5,
             "max": 15,
-            "tip": "十日量比1.21倍 · 压均价"
+            "tip": "十日量比1.21倍 · 压均价 · 放量长上影滞涨"
           },
           {
             "k": "lw",
@@ -5159,7 +5251,7 @@
           },
           {
             "k": "fund",
-            "name": "基本面主线",
+            "name": "基本面与流动性",
             "sc": 0,
             "max": 10,
             "tip": "排雷/亏损硬伤"
@@ -5183,7 +5275,7 @@
       "vol_ratio5": 1.56,
       "added_date": "2026-12-04",
       "tech_date": "2026-12-04",
-      "tech_ts": "2026-12-06 19:43:00",
+      "tech_ts": "2026-12-06 20:05:55",
       "tech_close": 6.09,
       "is_t1_dip_watch": false,
       "signal_date": "",
