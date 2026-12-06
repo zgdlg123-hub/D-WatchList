@@ -1,5 +1,19 @@
 [
   {
+    "code": "605018",
+    "name": "长华集团",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-04"
+  },
+  {
+    "code": "000417",
+    "name": "合百集团",
+    "group": "手动自选",
+    "source": "manual",
+    "added_date": "2026-12-04"
+  },
+  {
     "code": "002889",
     "name": "东方嘉盛",
     "group": "手动自选",
