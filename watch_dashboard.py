@@ -436,6 +436,8 @@ def calc_six_dim_diag_score_py(
     upper_shadow = 0.0
     avg_amt20_wan = 0.0
     min_ret20 = 0.0
+    ma20_last = 0.0
+    c_last_d = 0.0
     try:
         if df_ohlcv is not None and len(df_ohlcv) >= 21:
             closes_d = [float(x) for x in df_ohlcv["close"].tolist()]
@@ -492,15 +494,19 @@ def calc_six_dim_diag_score_py(
                 ]
                 if day_rets:
                     min_ret20 = round(min(day_rets), 1)
+            ma20_last = sum(closes_d[-20:]) / 20.0 if n_d >= 20 else closes_d[-1]
+            c_last_d = closes_d[-1]
     except Exception:
-        pass
+        ma20_last = 0.0
+        c_last_d = 0.0
 
-    # 3) 周日趋势与相对大盘RS (15分：周线5 + 六灯6 + RS超额4)
+    # 3) 周日趋势与温和RS (15分 · V21.9实测纠偏：奖励0~+5%温和跑赢+稳20日线，撤销RS>=5%追高误加分)
     lights = int(r.get("lights") or 0)
-    rs_sc = (4 if rs_excess >= 5.0 else (3 if rs_excess >= 0.0 else (2 if rs_excess >= -5.0 else (1 if rs_excess >= -10.0 else 0)))) if has_rs else 2
-    s3 = (5 if wk_bull else (3 if wk_flat else 1)) + min(max(lights, 0), 6) + rs_sc
+    rs_sc = (4 if (0.0 <= rs_excess <= 5.0) else (3 if (-5.0 <= rs_excess < 0.0) else (2 if (5.0 < rs_excess < 8.0) else 1))) if has_rs else 2
+    on_m20 = 2 if (ma20_last > 0 and ma20_last * 0.985 <= c_last_d <= ma20_last * 1.06) else (1 if (ma20_last > 0 and c_last_d >= ma20_last * 0.96) else 0)
+    s3 = (3 if (wk_bull or wk_flat) else 1) + min(max(lights, 0), 6) + rs_sc + on_m20
     s3 = max(0, min(15, int(round(s3))))
-    rs_txt = f" · RS{rs_excess:+.1f}%" if has_rs else ""
+    rs_txt = f" · RS{rs_excess:+.1f}%{'(防追高)' if rs_excess >= 8.0 else ''}" if has_rs else ""
     t3 = f"周线{'多头' if wk_bull else ('走平' if wk_flat else '空头')} · {lights}灯{rs_txt}"
 
     # 4) 量价吸筹与K线防诱多 (15分：融入放量长上影滞涨扣分 + 缩量抗跌加分)
@@ -551,41 +557,32 @@ def calc_six_dim_diag_score_py(
         s6 = 0
         t6_parts = ["排雷/亏损硬伤"]
     else:
-        s6 = 9 if peer_cnt >= 2 else (4 if is_lone else 7)
+        s6 = 9 if peer_cnt >= 2 else (5 if is_lone else (9 if avg_amt20_wan >= 10000.0 else (8 if avg_amt20_wan >= 3000.0 else 7)))
         t6_parts = ["主线同业共振" if peer_cnt >= 2 else ("弱势板块孤狼" if is_lone else "基本面安全")]
         if is_zombie:
-            s6 = min(s6, 1)
-            t6_parts.append(f"僵尸股(日均{avg_amt20_wan:.0f}万)")
+            t6_parts.append(f"⚠️流动性偏小(日均{avg_amt20_wan:.0f}万·控仓)")
         elif avg_amt20_wan >= 30000.0:
-            s6 += 2
             t6_parts.append(f"日均{avg_amt20_wan / 10000.0:.1f}亿")
-        elif avg_amt20_wan >= 10000.0:
-            s6 += 1
         if has_crash20:
-            s6 -= 3
-            t6_parts.append(f"20日踩踏({min_ret20:.1f}%)")
+            t6_parts.append(f"⚠️高波动(20日最大跌{min_ret20:.1f}%)")
     s6 = max(0, min(10, int(round(s6))))
     t6 = " · ".join(t6_parts)
 
     pre_total = max(5, min(85, int(round(s1 + s2 + s3 + s4 + s6))))
-    if is_zombie:
-        pre_total = min(pre_total, 45)
+    if has_risk or is_loss:
+        pre_total = min(pre_total, 35)
     if has_lw:
         total = s1 + s2 + s3 + s4 + int(s5 or 0) + s6
-        if is_zombie:
-            total = min(total, 45)
         if lw_tier == "red":
             total = min(total, 39)
         if has_risk or is_loss:
             total = min(total, 35)
         total = max(5, min(100, int(round(total))))
-        if is_zombie:
-            grade, tone = "流动性不足·僵尸股暂避", "bad"
-        elif total >= 78 and lw_tier != "red":
-            grade, tone = "极佳·低位轻压重点盯", "good"
-        elif total >= 62 and lw_tier != "red":
-            grade, tone = "良好·可跟踪等拐点", "wait"
-        elif total >= 46 and lw_tier != "red":
+        if total >= 84 and lw_tier != "red":
+            grade, tone = "过关·按真实支撑盯低吸", "good"
+        elif total >= 68 and lw_tier != "red":
+            grade, tone = "观察·等回踩真支撑勿急", "wait"
+        elif total >= 52 and lw_tier != "red":
             grade, tone = "一般·观察勿盲追", "warn"
         else:
             grade, tone = "较弱/否决·暂不介入", "bad"
@@ -1706,7 +1703,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V21.4_BS_L2_ULTRAFAST", "update_time": now_str, "trade_date": trade_date,
+            "version": "V21.9_SEALED_6Y", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2258,7 +2255,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V21.4_BS_L2_ULTRAFAST",
+        "version": "V21.9_SEALED_6Y",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
