@@ -1,0 +1,90 @@
+name: "⚖️ 天平 V1.0 · 位置中立评价与6年全主板盲测 (零侵入并行)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式（建议先选 fast_sample 1分钟验通，再跑 full_mainboard 全主板）"
+        required: true
+        default: "fast_sample"
+        type: choice
+        options:
+          - fast_sample
+          - full_mainboard
+          - single_stock
+      stock_code:
+        description: "单票体检代码（仅 single_stock 模式必填，如 600519 或 000001）"
+        required: false
+        default: ""
+        type: string
+      years:
+        description: "历史盲测年数"
+        required: true
+        default: "6"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  run-evaluator-v1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 拉取仓库最新代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 安装核心依赖 (纯免费无冗余)
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas pyarrow baostock
+
+      - name: 生成本周6年行情缓存键 (同周复跑秒级加载)
+        id: week_key
+        run: echo "key=$(date +%Y-W%V)" >> "$GITHUB_OUTPUT"
+
+      - name: 缓存主板6年行情数据包
+        uses: actions/cache@v4
+        with:
+          path: .cache_evaluator_v1
+          key: evaluator-v1-data-${{ github.event.inputs.mode }}-${{ github.event.inputs.years }}y-${{ steps.week_key.outputs.key }}
+          restore-keys: |
+            evaluator-v1-data-full_mainboard-6y-${{ steps.week_key.outputs.key }}
+            evaluator-v1-data-${{ github.event.inputs.mode }}-${{ github.event.inputs.years }}y-
+
+      - name: 运行天平 V1.0 评价与盲测引擎
+        run: |
+          python evaluator_v1_engine.py \
+            --mode "${{ github.event.inputs.mode }}" \
+            --stock "${{ github.event.inputs.stock_code }}" \
+            --years "${{ github.event.inputs.years }}" \
+            --sample-size 300 \
+            --workers 4 \
+            --cache-dir .cache_evaluator_v1 \
+            --output docs/evaluator_v1_test.html \
+            --text-output docs/evaluator_v1_ai_report.txt
+
+      - name: 安全推送手机端报告与 AI 复盘文本
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/evaluator_v1_test.html docs/evaluator_v1_ai_report.txt
+          if git diff --cached --quiet; then
+            echo "报告无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "📊 更新天平 V1.0 评价报告与AI复盘文本 (${{ github.event.inputs.mode }})"
+          for i in 1 2 3; do
+            git pull --rebase origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}" && break
+            echo "推送遇到并发冲突，3秒后重试 ($i/3)..."
+            sleep 3
+          done
