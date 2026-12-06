@@ -1,10 +1,10 @@
 {
   "version": "V20.0_6D_ULTRAFAST",
-  "update_time": "12-06 08:21",
+  "update_time": "12-06 08:52",
   "recent_consec_losses": 0,
   "trade_date": "2026-12-04",
   "tech_date": "2026-12-04",
-  "tech_ts": "2026-12-06 08:21:11",
+  "tech_ts": "2026-12-06 08:52:22",
   "scan_ts": "2026-12-05 13:57:13",
   "lw_date": "2026-12-04",
   "lw_last_ts": "2026-12-06 07:11:34",
@@ -193,7 +193,7 @@
     "is_freeze": true,
     "is_diverge": false,
     "label": "冰点",
-    "ts": "2026-12-06 08:21:16",
+    "ts": "2026-12-06 08:52:26",
     "ma3_up_ratio": 44.8,
     "ma3_ok": false
   },
