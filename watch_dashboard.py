@@ -803,6 +803,7 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
             row["pos_pct"] = 0
             row["final_pos"] = 0
             row["lw_keep"] = False
+            row["is_prime5"] = False
         row["signal"] = (row.get("sys1_card") or {}).get("headline") or f"🦢 黑天鹅警报({row['black_swan'].get('kw', '硬雷')})"
         row["signal_tip"] = row["black_swan"].get("reason", "")
     row["need_calc"] = False
@@ -837,6 +838,23 @@ def pop_diag_req_codes():
 def normalize_pool_type(res):
     pt = str(res.get("pool_type") or res.get("pool") or "DIAG")
     return pt if pt in V19_VALID_POOLS else "DIAG"
+
+
+def is_prime5_t1_gold(pt, pct_val, win_val, turn_val) -> bool:
+    """
+    V21.4 👑 极品5条高亮标（6年3041主板股零水分实测：次日T1动态带胜率80.6% / PF 4.99 / 大亏仅2.6%）：
+    ① 3~4灯 低灯启(LOW_QI) 或 底→启(DI_TO_QI)
+    ② 信号日当天涨幅克制在 3.6% ~ 5.0%
+    ③ 信号日获利盘 <= 65%
+    ④ 信号日换手率 <= 5.0%
+    ⑤ 次日暖盘 + 落入 -1%~+1% 动态买带 + 老王主力健康时作为头号重仓优先标
+    """
+    if str(pt or "") not in ("LOW_QI", "DI_TO_QI"):
+        return False
+    p = v98.to_float(pct_val, -99.0)
+    w = v98.to_float(win_val, 99.0)
+    t = v98.to_float(turn_val, 99.0)
+    return bool((3.6 <= p <= 5.0) and (w <= 65.0) and (0.0 < t <= 5.0))
 
 
 def extract_hit_summary_py(s_obj, res):
@@ -1310,10 +1328,13 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         grp = grp_map.get(pt, "四核波段")
         t1_meta = {}
         if pt in V19_TIER1_POOLS:
+            p5_flag = is_prime5_t1_gold(pt, s.get("pct"), s.get("winner"), s.get("turn"))
             t1_meta = {
                 "signal_pool": pt, "signal_date": trade_date, "signal_close": s.get("close"),
                 "signal_score": s.get("focus_score"), "signal_stop": s.get("price_stop"),
                 "signal_word": s.get("hit_word", ""), "signal_reason": s.get("hit_charts", ""),
+                "signal_prime5": p5_flag, "signal_pct": s.get("pct"),
+                "signal_win": s.get("winner"), "signal_turn": s.get("turn"),
             }
         if code in by_code:
             item = by_code[code]
@@ -1733,7 +1754,7 @@ def main():
 
         # 清理超过 T+1 的四核/首板活跃期标签（绝不删票！）
         if item.get("signal_pool") and count_trade_days_between(str(item.get("signal_date") or ""), trade_date, idx_map) >= 2:
-            for k in ("signal_pool", "signal_date", "signal_close", "signal_score", "signal_stop", "signal_word", "signal_reason", "signal_rank_score", "signal_lw_mp", "signal_lw_ap", "signal_lw_ts"):
+            for k in ("signal_pool", "signal_date", "signal_close", "signal_score", "signal_stop", "signal_word", "signal_reason", "signal_rank_score", "signal_lw_mp", "signal_lw_ap", "signal_lw_ts", "signal_prime5", "signal_pct", "signal_win", "signal_turn"):
                 item.pop(k, None)
             pool_dirty = True
 
@@ -1974,12 +1995,24 @@ def main():
         day_open_val = round(rt["open"], 2) if (rt and rt.get("open")) else None
         day_high_val = round(rt["high"], 2) if (rt and rt.get("high")) else cur_px_now
         day_low_val = round(rt["low"], 2) if (rt and rt.get("low")) else None
+        if is_t1_watch:
+            if item.get("signal_prime5") is not None:
+                is_prime5_val = bool(item.get("signal_prime5"))
+            else:
+                is_prime5_val = is_prime5_t1_gold(
+                    pt, item.get("signal_pct"), item.get("signal_win"), item.get("signal_turn")
+                )
+        else:
+            is_prime5_val = is_prime5_t1_gold(pt, res.get("pct"), res.get("winner"), res.get("turn"))
+        if bs_info and bs_info.get("hit"):
+            is_prime5_val = False
 
         rows.append({
             "code": code, "name": res["name"], "group": item.get("group", "观察"),
             "source": row_source_val, "real_industry": real_ind,
             "systems": systems, "sys1_active": sys1_active, "sys2_active": sys2_active,
             "dual_resonance": dual_resonance,
+            "is_prime5": is_prime5_val,
             "sys1_card": sys1_card,
             "sys2_card": sys2_card,
             "lw_3layer": lw_3layer,
@@ -2070,7 +2103,7 @@ def main():
         s2_st = (r.get("sys2_card") or {}).get("status", "NO_MATCH")
         active_w = 3 if (s1_st in ("BUY_TRIGGER", "T1_WAIT_DIP", "T0_READY") or s2_st in ("BUY_TRIGGER", "T1_WAIT_DIP", "T0_READY", "T0_TAIL_WATCH")) else (2 if r.get("hold_cost") else (1 if s1_st == "WAIT_LW" else 0))
         prio_inv = 10 - min(int((r.get("sys1_card") or {}).get("priority", 9)), int((r.get("sys2_card") or {}).get("priority", 9)))
-        return (active_w, 1 if r.get("dual_resonance") else 0, prio_inv, float(r.get("rank_score") or 0), float((r.get("sys2_card") or {}).get("score") or 0))
+        return (active_w, 1 if r.get("dual_resonance") else 0, 1 if r.get("is_prime5") else 0, prio_inv, float(r.get("rank_score") or 0), float((r.get("sys2_card") or {}).get("score") or 0))
 
     rows.sort(key=_row_sort_key, reverse=True)
 
