@@ -12,13 +12,8 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
 # ==============================================================================
-# V21.2 24人投研委员会 · 「动态分级买点全谱系 × 走好一直拿、走坏一秒不留」6年终极赛马
-# 修复与升级：
-# 1) 彻底修复 V21.1 中 numpy.int64 无法 JSON 序列化报错（所有索引强转 Python int + 兜底编码器）
-# 2) 新增【动态分级买点全谱系打假表】：把次日 T1 从深低开(<-3%)到高开(>5%)切成 7 个精细价位带，
-#    用 6 年零水分数据精准划出：🟢最香重仓区 / 🟡可碰防踏空区 / 🔴绝对不能碰禁区！
-# 3) 完整保留 V21.1 全部「走好一直拿、走坏一秒不留」4套动态状态机 vs 2套死天数标杆 + 双盲校验
-# 4) 实测「动态分级防踏空账户」（踩绿重仓50% + 温和红开中仓30% + 红线禁区0%）vs「死等低吸账户」
+# V21.5 24人投研委员会 · 「T0当天上车全关键词×图数×灯数×涨幅×筹码细分大胜矩阵 × 双盲打假」6年回测器
+# 修复：修正 build_index_and_peers_6y() 5元组解包（idx_map, idx_info, peer_maps, sh_reg, z1000_reg）
 # ==============================================================================
 
 FEE_SLIP_PCT = 0.25  # 严苛双边费税 + 滑点
@@ -660,7 +655,9 @@ def run_shard(args):
     _ensure_heavy_imports()
     t0 = time.time()
     probe_all_links_fast()
-    idx_map, peer_maps, sh_reg, z1000_reg = build_index_and_peers_6y()
+    idx_map, idx_info, peer_maps, sh_reg, z1000_reg = build_index_and_peers_6y()
+    if not idx_map:
+        raise RuntimeError("大盘指数6年K线拉取失败，请重试")
     all_syms = v98.gen_mainboard_symbols()
     batches = [all_syms[i:i + 100] for i in range(0, len(all_syms), 100)]
     quotes = {}
