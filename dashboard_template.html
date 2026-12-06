@@ -2121,12 +2121,20 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     minRet20 = Math.round(worstD * 10) / 10;
   }
 
-  // 3) 周日趋势与相对大盘RS (15分：周线5 + 六灯6 + RS超额4)
+  // 3) 周日趋势与温和RS (15分 · V21.9实测纠偏：奖励0~+5%温和跑赢+稳20日线，撤销RS>=5%追高误加分)
   const lights = Number((r && r.lights) || 0);
-  const rsSc = hasRs ? (rsExcess >= 5.0 ? 4 : (rsExcess >= 0.0 ? 3 : (rsExcess >= -5.0 ? 2 : (rsExcess >= -10.0 ? 1 : 0)))) : 2;
-  let s3 = (wkBull ? 5 : (wkFlat ? 3 : 1)) + Math.min(Math.max(lights, 0), 6) + rsSc;
+  const rsSc = hasRs ? ((rsExcess >= 0.0 && rsExcess <= 5.0) ? 4 : ((rsExcess >= -5.0 && rsExcess < 0.0) ? 3 : ((rsExcess > 5.0 && rsExcess < 8.0) ? 2 : 1))) : 2;
+  let onM20 = 0;
+  if (n >= 20 && C[n - 1] > 0) {
+    const m20Now = C.slice(-20).reduce((a, b) => a + b, 0) / 20.0;
+    if (m20Now > 0) {
+      if (C[n - 1] >= m20Now * 0.985 && C[n - 1] <= m20Now * 1.06) onM20 = 2;
+      else if (C[n - 1] >= m20Now * 0.96) onM20 = 1;
+    }
+  }
+  let s3 = ((wkBull || wkFlat) ? 3 : 1) + Math.min(Math.max(lights, 0), 6) + rsSc + onM20;
   s3 = Math.max(0, Math.min(15, Math.round(s3)));
-  const t3 = `周线${wkBull ? "多头" : (wkFlat ? "走平" : "空头")} · ${lights}灯${hasRs ? ` · RS${rsExcess >= 0 ? "+" : ""}${rsExcess.toFixed(1)}%` : ""}`;
+  const t3 = `周线${wkBull ? "多头" : (wkFlat ? "走平" : "空头")} · ${lights}灯${hasRs ? ` · RS${rsExcess >= 0 ? "+" : ""}${rsExcess.toFixed(1)}%${rsExcess >= 8.0 ? "(防追高)" : ""}` : ""}`;
 
   // 4) 量价吸筹与K线防诱多 (15分：融入放量长上影滞涨扣分 + 缩量抗跌加分)
   const udv10 = Number(d.udv10 != null ? d.udv10 : 1.0);
@@ -2157,7 +2165,7 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     }
   }
 
-  // 6) 基本面·流动性·防踩踏 (10分 + 20日均额<3000万僵尸股硬锁<=45分 + 近20日单日<=-8%踩踏扣分)
+  // 6) 基本面与流动性提醒 (10分 · V21.9实测纠偏：撤销僵尸股/20日暴跌误扣分，改为黄牌控仓提醒)
   const isLoss = Boolean(r && r.is_loss);
   const hasRisk = Boolean(r && r.has_fatal_risk);
   const secBadge = String((r && r.sys1_card && r.sys1_card.sec_badge) || "");
@@ -2170,33 +2178,28 @@ function calcSixDimDiagJs(bars, r, da, lw) {
   if (isLoss || hasRisk) {
     s6 = 0; t6Parts.push("排雷/亏损硬伤");
   } else {
-    s6 = isRes ? 9 : (isLone ? 4 : 7);
+    s6 = isRes ? 9 : (isLone ? 5 : (avgAmt20Wan >= 10000.0 ? 9 : (avgAmt20Wan >= 3000.0 ? 8 : 7)));
     t6Parts.push(isRes ? "主线同业共振" : (isLone ? "弱势板块孤狼" : "基本面安全"));
-    if (isZombie) { s6 = Math.min(s6, 1); t6Parts.push(`僵尸股(日均${Math.round(avgAmt20Wan)}万)`); }
-    else if (avgAmt20Wan >= 30000.0) { s6 += 2; t6Parts.push(`日均${(avgAmt20Wan / 10000.0).toFixed(1)}亿`); }
-    else if (avgAmt20Wan >= 10000.0) { s6 += 1; }
-    if (hasCrash20) { s6 -= 3; t6Parts.push(`20日踩踏(${minRet20.toFixed(1)}%)`); }
+    if (isZombie) { t6Parts.push(`⚠️流动性偏小(日均${Math.round(avgAmt20Wan)}万·控仓)`); }
+    else if (avgAmt20Wan >= 30000.0) { t6Parts.push(`日均${(avgAmt20Wan / 10000.0).toFixed(1)}亿`); }
+    if (hasCrash20) { t6Parts.push(`⚠️高波动(20日最大跌${minRet20.toFixed(1)}%)`); }
   }
   s6 = Math.max(0, Math.min(10, Math.round(s6)));
   const t6 = t6Parts.join(" · ");
 
   let preTotal = Math.max(5, Math.min(85, Math.round(s1 + s2 + s3 + s4 + s6)));
-  if (isZombie) preTotal = Math.min(preTotal, 45);
+  if (hasRisk || isLoss) preTotal = Math.min(preTotal, 35);
   let total = hasLw ? (s1 + s2 + s3 + s4 + s5 + s6) : preTotal;
-  if (isZombie) total = Math.min(total, 45);
   if (hasLw && lwTier === "red") total = Math.min(total, 39);
   if (hasLw && (hasRisk || isLoss)) total = Math.min(total, 35);
   total = Math.max(5, Math.min(hasLw ? 100 : 85, Math.round(total)));
 
   let grade = "⏳ 待验老王 · 暂不定好坏", tone = "wait";
   if (hasLw) {
-    if (isZombie) { grade = "流动性不足·僵尸股暂避"; tone = "bad"; }
-    else {
-      grade = "较弱/否决·暂不介入"; tone = "bad";
-      if (total >= 78 && lwTier !== "red") { grade = "极佳·低位轻压重点盯"; tone = "good"; }
-      else if (total >= 62 && lwTier !== "red") { grade = "良好·可跟踪等拐点"; tone = "wait"; }
-      else if (total >= 46 && lwTier !== "red") { grade = "一般·观察勿盲追"; tone = "warn"; }
-    }
+    grade = "较弱/否决·暂不介入"; tone = "bad";
+    if (total >= 84 && lwTier !== "red") { grade = "过关·按真实支撑盯低吸"; tone = "good"; }
+    else if (total >= 68 && lwTier !== "red") { grade = "观察·等回踩真支撑勿急"; tone = "wait"; }
+    else if (total >= 52 && lwTier !== "red") { grade = "一般·观察勿盲追"; tone = "warn"; }
   }
 
   return {
@@ -2234,7 +2237,7 @@ function getNormalizedDiag6d(r) {
       }
     });
     const preTot = Math.max(5, Math.min(85, Math.round(preSum)));
-    const preCapped = d6.is_zombie ? Math.min(preTot, 45) : preTot;
+    const preCapped = preTot;
     return {
       total: preCapped, pre_total: preCapped, max_total: 85, has_lw: false,
       is_zombie: Boolean(d6.is_zombie), avg_amt20_wan: d6.avg_amt20_wan,
@@ -3204,9 +3207,9 @@ function _extractRowMeta(r, forcedSys) {
     const isZtD = Boolean(r.is_zt) || chg >= 9.5;
     if (lw3.tier === "red") { headlineShow = "🔴 主力暗盘出逃 · 暂别接盘"; tone = "stop"; }
     else if (isZtD) { headlineShow = `🟡 诊${d6Obj.total}分 · 已涨停别追，等明回踩`; tone = "warn"; }
-    else if (d6Obj.total >= 72) { headlineShow = `🟢 诊${d6Obj.total}分 · 质地与主力过关，回踩盯吸`; tone = "buy"; }
-    else if (d6Obj.total >= 60) { headlineShow = `🟡 诊${d6Obj.total}分 · 走势尚可，等回踩不追高`; tone = "wait"; }
-    else if (d6Obj.total >= 46) { headlineShow = `🟠 诊${d6Obj.total}分 · 综合一般，先观察别盲追`; tone = "warn"; }
+    else if (d6Obj.total >= 84) { headlineShow = `🟢 诊${d6Obj.total}分 · 过关，按真支撑位盯低吸`; tone = "buy"; }
+    else if (d6Obj.total >= 68) { headlineShow = `🟡 诊${d6Obj.total}分 · 走势尚可，等回踩真支撑`; tone = "wait"; }
+    else if (d6Obj.total >= 52) { headlineShow = `🟠 诊${d6Obj.total}分 · 综合一般，先观察别盲追`; tone = "warn"; }
     else { headlineShow = `🔴 诊${d6Obj.total}分 · 偏弱/压顶，暂不介入`; tone = "stop"; }
   }
   const freshCls = (isDiagRoom && DIAG_RECENT_SET.has(c)) ? " row-fresh" : "";
@@ -3472,20 +3475,21 @@ function getEffectiveRulerForStock(r, viewSys, isStandaloneDiag) {
   };
   ru.cur_px = px || Number(ru.cur_px || 0);
   if (isStandaloneDiag && da && Number(da.first_res_px) > 0) {
-    const supV = Number(da.first_sup_px || ru.buy_lo || px * 0.985);
-    const stopV = Number(ru.stop_line || Math.round(px * 0.955 * 100) / 100);
-    const bLo = Math.round(Math.max(stopV * 1.01, Math.min(supV, px * 0.992)) * 100) / 100;
-    const bHi = Math.round(Math.max(bLo, Math.min(px * 0.996, Number(ru.buy_hi || px * 0.995))) * 100) / 100;
+    // V21.9 6年实测扭亏为盈定案：自选股低吸严格锚定脚下真实第一支撑位(±0.8%)，彻底告别半山腰窄幅假低吸！
+    const supV = Number(da.first_sup_px || px * 0.975);
+    const bLo = Math.round(supV * 0.992 * 100) / 100;
+    const bHi = Math.round(Math.min(supV * 1.008, px * 0.996) * 100) / 100;
+    const stopV = Math.round(Math.max(supV * 0.975, Math.min(bLo * 0.955, px * 0.955)) * 100) / 100;
     const resV = Number(da.first_res_px);
     ru.stop_line = stopV;
-    ru.buy_lo = bLo;
-    ru.buy_hi = bHi;
+    ru.buy_lo = Math.min(bLo, bHi);
+    ru.buy_hi = Math.max(bLo, bHi);
     ru.sell_lo = resV;
     ru.sell_hi = Math.max(resV, Math.round(px * 1.07 * 100) / 100);
     ru.items = [
-      { key: "stop", label: "🔴 跌破认错", price: stopV, copy: stopV.toFixed(2), tone: "bad" },
-      { key: "dip_lo", label: "🟢 舒服低吸", price: bLo, copy: bLo.toFixed(2), tone: "good" },
-      { key: "dip_hi", label: "🟢 企稳接回", price: bHi, copy: bHi.toFixed(2), tone: "good" },
+      { key: "stop", label: "🔴 破撑认错", price: stopV, copy: stopV.toFixed(2), tone: "bad" },
+      { key: "dip_lo", label: "🟢 真撑下沿", price: ru.buy_lo, copy: ru.buy_lo.toFixed(2), tone: "good" },
+      { key: "dip_hi", label: "🟢 真撑上沿", price: ru.buy_hi, copy: ru.buy_hi.toFixed(2), tone: "good" },
       { key: "res", label: "🧱 头顶强压", price: resV, copy: resV.toFixed(2), tone: "warn" },
     ];
   }
@@ -3514,7 +3518,7 @@ function buildPriceRulerHtml(ruler, livePx, rCtx) {
   else if (stopV > 0 && px <= stopV) plainStage = "🔴 已破防守线 · 注意认错避险";
   else if (bLo > 0 && bHi >= bLo && px >= bLo && px <= bHi) plainStage = "🟢 正处于舒服低吸区间内";
   else if (sLo > 0 && px >= sLo) plainStage = "🟠 已到冲高阻力/止盈带，防回落";
-  else if (bHi > 0 && px > bHi) plainStage = "⏳ 高于低吸区，耐心等回踩";
+  else if (bHi > 0 && px > bHi) plainStage = `⏳ 距下方真实支撑低吸区还差 ${((px - bHi) / px * 100).toFixed(1)}%，耐心等回踩`;
   else plainStage = "🔵 处于支撑与买区之间，观察企稳";
 
   const itemsHtml = ruler.items.map(it => {
@@ -5320,8 +5324,8 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   const redAlerts = [];
   if (bsObj) redAlerts.push(bsObj.reason || `触发黑天鹅硬预警【${bsObj.kw || "重大利空"}】`);
   if (r.is_loss || r.has_fatal_risk) redAlerts.push(r.is_loss ? "公司业绩亏损，踩中主板排雷红线" : "触发风控排雷硬伤");
-  if (d6 && d6.is_zombie) redAlerts.push(`流动性不足（20日均成交额仅${Math.round(Number(d6.avg_amt20_wan || 0))}万，低于3000万僵尸股红线）`);
-  if (d6 && d6.has_crash20) redAlerts.push(`近20日出现单日大跌踩踏（${Number(d6.min_ret20 || -8).toFixed(1)}%），警惕资金暗伤`);
+  if (d6 && d6.is_zombie) redAlerts.push(`流动性提示：20日均成交额仅${Math.round(Number(d6.avg_amt20_wan || 0))}万，进出不便需严控仓位`);
+  if (d6 && d6.has_crash20) redAlerts.push(`波动提示：近20日出现单日大跌（${Number(d6.min_ret20 || -8).toFixed(1)}%），注意控制节奏`);
   if (lwRed) redAlerts.push(lw3.veto_reason || "老王明暗盘显示主力出逃或明拉暗砸");
   if (isZt) redAlerts.push("今天已经封涨停，买不进也别排板追高");
   if (isMacroLock) {
@@ -5364,14 +5368,14 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     }
   } else if (isStandaloneDiag) {
     const d6Tot = d6 ? Number(d6.total || 0) : 60;
-    if (d6Tot >= 72) {
-      noPosTxt = "🟢 质地和老王主力都过关，回踩下方绿色区间企稳可轻仓试探";
+    if (d6Tot >= 84) {
+      noPosTxt = "🟢 质地与老王主力双过关，可按下方「真撑区间」逢低轻仓试探（主动出击仍首选四核/分歧首板）";
       noPosCls = "good"; cardTone = "buy";
-    } else if (d6Tot >= 60) {
-      noPosTxt = "🟡 整体尚可，不追高、等回踩支撑附近再找机会";
+    } else if (d6Tot >= 68) {
+      noPosTxt = "🟡 整体尚可，不追高、耐心等回踩下方真实支撑位附近再看";
       noPosCls = "warn"; cardTone = "warn";
     } else {
-      noPosTxt = "🔴 综合一般偏弱，宁可错过也别勉强下单";
+      noPosTxt = "🔴 综合偏弱未达标，宁可错过也别勉强下单";
       noPosCls = "stop"; cardTone = "stop";
     }
   } else if (card.status === "BUY_TRIGGER" || card.status === "T1_WAIT_DIP") {
@@ -5405,7 +5409,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     else if (halfPx > 0 && pnl <= 0.3) { hasPosTxt = "🟠 已回踩保本成本线，清掉余半绝不把盈利变亏损"; hasPosCls = "warn"; }
     else if (halfPx <= 0 && pnl >= 3.5) { hasPosTxt = `🎯 已赚 +${pnl.toFixed(1)}%，先卖一半落袋，余半抬保本顺5日线一直拿`; hasPosCls = "good"; }
     else if (pnl < -1.8) { hasPosTxt = `🟡 当前浮亏 ${pnl.toFixed(1)}%，次日跌超-2%压均价14:50速砍，破硬损一秒不留`; hasPosCls = "warn"; }
-    else { hasPosTxt = `🟢 趋势走好持有中（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%），不破5日线与红线就一直拿着`; hasPosCls = "good"; }
+    else { hasPosTxt = `🟢 趋势走好持有中（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%）：见「资金破/落/雷/破5日线」一秒必跑；无红牌仅熄灯别被洗盘卖飞`; hasPosCls = "good"; }
   } else if (redAlerts.length > 0 && !isMacroLock) {
     hasPosTxt = "🟡 冲到上方压力区若拉不动留意减仓，跌破防守线果断走";
     hasPosCls = "warn";
