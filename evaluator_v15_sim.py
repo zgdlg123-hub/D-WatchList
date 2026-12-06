@@ -1,26 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-闪电 T+1/T+2 V2.0 · 反向真因子 + 摩擦成本拆解 + 6方案10万实战PK引擎 (覆盖 evaluator_v15_sim.py)
-基于 V1.0 全主板 6 年实证 (t1_t2_report.txt) 180度反转重构：
-  - V1.0 震撼发现：传统游资“长下影金针(-0.0992) / 高换手(-0.1359) / 高振幅(-0.1307) /
-    量化长上影(-0.1018) / 放量(-0.0746) / 尾盘拉升CLV(-0.0493)”在隔夜与T+1/T+2全部呈强烈负IC！
-  - V2.0 反向核武器评分 (ultra_score, 0~100, 每日截面无未来排名)：
-      1) 极低换手锁仓 (-turn, 22%)       [V1.0 C0->O1 IC = -0.1359, 84%稳定]
-      2) 极窄振幅稳盘 (-amp1, 20%)       [V1.0 C0->O1 IC = -0.1307, 84%稳定]
-      3) 零上下影洁净 (-qsp15/-lsh/-ush, 22%) [V1.0 IC = -0.1018 / -0.0992, 87-88%稳定]
-      4) 温和静默超跌 (-ret5/-bias5/-ret3, 20%) [V1.0 IC = -0.0647 / -0.0540]
-      5) 缩量不抢筹   (-vol_r/-clv, 16%) [V1.0 IC = -0.0746 / -0.0493]
-  - 两大深度验真模块：
-      1) [QUANTILE_GROSS_VS_NET] 五分位(Q1-Q5)在「扣费前毛收益」vs「扣0.25%/0.30%后净收益」对账，
-         一次性算清 T+1隔夜 / T+1收盘 / T+2收盘 / 次日买T+2 / 次日买T+4 哪个周期真能打赢摩擦税！
-      2) [PK_100K] 10 万元 × 6 年 6 套 V2.0 实战方案同台 PK（含累计摩擦手续费元数透视）：
-         - V1_尾盘买T+1开盘卖 (反向真因子Top3 · 1天1轮 · 扣0.30%)
-         - V2_尾盘买T+1收盘卖 (反向真因子Top3 · 涨停顺延 · 扣0.30%)
-         - V3_尾盘买T+2收盘卖 (反向真因子Top3 · 持2日摊薄摩擦 · 扣0.30%)
-         - V4_盘后选次日买T+2 (T晚选->T+1开盘买->T+2收盘卖 · 扣0.25%)
-         - V5_盘后选次日买T+4 (T晚选->T+1开盘买->T+4收盘卖 · 3日短线摊薄摩擦)
-         - V6_狙击降频T+2     (仅在极品信号>=94分+非退潮日出手 · 大幅砍掉无效摩擦)
+天平×闪电 V3.0 · 路线1(5-15天快波段+急拉止盈) + 路线2(V1.6中盘波段+慢刹车) 10万元6年寻盈PK引擎
+(直接覆盖仓库根目录 evaluator_v15_sim.py)
+- 0秒复用全主板 3,190 只 × 6 年缓存 (.cache_evaluator_v11)，总耗时约 20 秒
+- 全程使用北京时间 (UTC+8) 精确打标，一眼分辨最新报告
+- 严格遵循 A 股实盘约束（零未来函数）：
+    * T 日收盘算分与离场判决 -> T+1 日开盘严格撮合（绝不用盘中最高价幻想高抛）
+    * 强制模拟 T+1 限制、一字涨停买不进、一字跌停卖不出、停牌锁定、100股碎股损耗(97%)、0.25%双边摩擦
+- 6 套「寻盈路线」同台 PK (10 万元 × 6 年)：
+  【路线 1：快波段狙击 + 急拉T+1/T+2落袋】
+    R1_快波段5日  : V1.4中盘90+启动/回踩，5日快波段，期间急拉>=+7%次日直接落袋，破-6%硬止损
+    R2_快波段10日 : V1.4中盘90+启动/回踩，10日短波段，期间急拉>=+10%次日落袋，破-7%硬止损
+    R3_快波段15日 : V1.4中盘90+启动/回踩，15日短波段，期间急拉>=+12%次日落袋，+深熊慢刹车
+  【路线 2：V1.6 极盈极稳中盘波段 (吃透 40日 IC=+0.1187)】
+    R4_收割IC40   : 全主板满仓5只(2万/只)，40日轮动 + 仅派发/-10%/+22%防卖飞提前离场
+    R5_中盘慢刹车 : 5只中盘洁净(均额0.45~3.5亿+换手<=2%+0上影)，40日轮动 + 深熊滞回慢刹车(降2仓)
+    R6_双区防卖飞 : 3核心90+ + 2中盘零上影VCP黑马 + 深熊慢刹车 + 分数>=60一直拿不设死期(+22%防卖飞)
 """
 
 import argparse
@@ -46,10 +42,22 @@ socket.setdefaulttimeout(SOCKET_TIMEOUT_SEC)
 MAINBOARD_SH_PREFIXES = ("sh.600", "sh.601", "sh.603", "sh.605")
 MAINBOARD_SZ_PREFIXES = ("sz.000", "sz.001", "sz.002", "sz.003")
 
-BUY_FEE_OPEN = 0.0010    # 次日早盘开盘买：佣金+滑点 0.10%
-BUY_FEE_TAIL = 0.0015    # 当日14:55尾盘买：加重滑点+佣金 0.15%
-SELL_FEE = 0.0015        # 卖出：印花税+佣金+滑点 0.15%
-LOT_UTIL = 0.97          # 100股整手碎股资金留存
+BUY_FEE = 0.0010     # 买入佣金 + 滑点 0.10%
+SELL_FEE = 0.0015    # 卖出印花税 + 佣金 + 滑点 0.15%
+LOT_UTIL = 0.97      # 10万本金100股整手下单碎股留存
+
+ST_DIST = 0
+ST_FIRST = 1
+ST_PULLBACK = 2
+ST_STEADY = 3
+ST_BASE = 4
+ST_DOWN = 5
+ST_CHOP = 6
+
+STAGE_NAMES = {
+    ST_DIST: "高位派发警示", ST_FIRST: "第一步启动", ST_PULLBACK: "中继缩量回踩",
+    ST_STEADY: "低波稳步主升", ST_BASE: "低位缩量蓄势", ST_DOWN: "超跌/下降通道", ST_CHOP: "震荡整理",
+}
 
 HEADERS = {
     "User-Agent": (
@@ -59,6 +67,11 @@ HEADERS = {
     "Accept": "*/*",
     "Connection": "keep-alive",
 }
+
+
+def bj_now_str() -> str:
+    tz_bj = dt.timezone(dt.timedelta(hours=8))
+    return dt.datetime.now(tz_bj).strftime("%Y-%m-%d %H:%M:%S (北京时间)")
 
 
 def log(msg: str) -> None:
@@ -101,6 +114,19 @@ def _roll_mean(arr: np.ndarray, w: int) -> np.ndarray:
     return _roll_sum(arr, w) / float(w)
 
 
+def _roll_std(arr: np.ndarray, w: int) -> np.ndarray:
+    n = len(arr)
+    out = np.full(n, np.nan, dtype=np.float64)
+    if n < w:
+        return out
+    x = np.nan_to_num(arr, nan=0.0)
+    s1 = _roll_sum(x, w)
+    s2 = _roll_sum(x * x, w)
+    var = np.maximum((s2 - (s1 * s1) / float(w)) / float(max(w - 1, 1)), 0.0)
+    out[w - 1:] = np.sqrt(var[w - 1:])
+    return out
+
+
 def _roll_max_min(arr: np.ndarray, w: int, is_max: bool = True, min_periods: Optional[int] = None) -> np.ndarray:
     n = len(arr)
     out = np.full(n, np.nan, dtype=np.float64)
@@ -128,23 +154,36 @@ def _pct_change(arr: np.ndarray, k: int) -> np.ndarray:
     return out
 
 
-def _rank_pct_1d(vals: np.ndarray) -> np.ndarray:
-    """快速计算 1D 数组升序百分位 (0~1)，NaN 保持 NaN"""
-    out = np.full(len(vals), np.nan, dtype=np.float32)
-    ok = np.isfinite(vals)
-    m = int(ok.sum())
-    if m < 5:
-        return out
-    v = vals[ok]
-    order = np.argsort(v, kind="mergesort")
-    ranks = np.empty(m, dtype=np.float32)
-    ranks[order] = (np.arange(m, dtype=np.float32) + 0.5) / float(m)
-    out[ok] = ranks
+def _lin_vec(val: np.ndarray, low_v: float, high_v: float, max_pts: float) -> np.ndarray:
+    ratio = np.clip((val - low_v) / (high_v - low_v), 0.0, 1.0)
+    return np.where(np.isnan(val), max_pts * 0.5, ratio * max_pts)
+
+
+def _shelf_vec(
+    val: np.ndarray, sweet_lo: float, sweet_hi: float,
+    deep_lo: float, deep_floor_ratio: float, high_zero: float, max_pts: float,
+) -> np.ndarray:
+    out = np.full_like(val, max_pts * 0.5, dtype=np.float64)
+    valid = ~np.isnan(val)
+    in_sweet = valid & (val >= sweet_lo) & (val <= sweet_hi)
+    low_m = valid & (val < sweet_lo)
+    hi_m = valid & (val > sweet_hi)
+    out[in_sweet] = max_pts
+    if sweet_lo > deep_lo:
+        r_lo = np.clip((val[low_m] - deep_lo) / (sweet_lo - deep_lo), 0.0, 1.0)
+        out[low_m] = max_pts * (deep_floor_ratio + (1.0 - deep_floor_ratio) * r_lo)
+    else:
+        out[low_m] = max_pts * deep_floor_ratio
+    if high_zero > sweet_hi:
+        r_hi = np.clip((high_zero - val[hi_m]) / (high_zero - sweet_hi), 0.0, 1.0)
+        out[hi_m] = max_pts * r_hi
+    else:
+        out[hi_m] = 0.0
     return out
 
 
 # ============================================================
-# 二、0 秒复用全主板缓存 + 缺缓存自愈兜底
+# 二、0 秒复用全主板缓存 + 滞回慢刹车
 # ============================================================
 def fetch_tencent_quotes_bulk(sess: requests.Session, codes: List[str]) -> Dict[str, Dict]:
     if not codes:
@@ -256,6 +295,35 @@ def _fetch_one_tencent(sess: requests.Session, code: str, start_date: str, end_d
     return df[["date", "code", "open", "high", "low", "close", "volume", "amount", "pctChg", "turn"]]
 
 
+def compute_hysteresis_regime(bm_close: np.ndarray) -> np.ndarray:
+    """防打脸滞回慢刹车：连续3日破MA60与MA120双线且MA20向下才降仓，连续2日站回MA20恢复"""
+    n = len(bm_close)
+    ma20 = _roll_mean(bm_close, 20)
+    ma60 = _roll_mean(bm_close, 60)
+    ma120 = _roll_mean(bm_close, 120)
+    ma20_slope = np.zeros(n, dtype=np.float64)
+    ma20_slope[5:] = np.where(ma20[:-5] > 0, ma20[5:] / ma20[:-5] - 1.0, 0.0)
+
+    state = np.ones(n, dtype=np.int8)
+    cur = 1
+    bear_streak = 0
+    rec_streak = 0
+    for i in range(120, n):
+        c, m20, m60, m120 = bm_close[i], ma20[i], ma60[i], ma120[i]
+        is_deep_bear = (c < m60 * 0.985) and (c < m120 * 0.995) and (ma20_slope[i] < -0.002)
+        is_recover = (c > m20 * 1.005) and ((c > m60) or (ma20_slope[i] > 0.002))
+        if cur == 1:
+            bear_streak = bear_streak + 1 if is_deep_bear else 0
+            if bear_streak >= 3:
+                cur = 0; bear_streak = 0
+        else:
+            rec_streak = rec_streak + 1 if is_recover else 0
+            if rec_streak >= 2:
+                cur = 1; rec_streak = 0
+        state[i] = cur
+    return state
+
+
 def load_cached_or_fetch(cache_dir: str, years: int, http_workers: int) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, str], Dict[str, Dict], str]:
     os.makedirs(cache_dir, exist_ok=True)
     end_date = dt.date.today().strftime("%Y-%m-%d")
@@ -278,6 +346,7 @@ def load_cached_or_fetch(cache_dir: str, years: int, http_workers: int) -> Tuple
         bm_df = bm_raw[["date", "close"]].drop_duplicates("date").sort_values("date").reset_index(drop=True)
         bm_df.to_parquet(bm_path, index=False)
     bm_df = bm_df.sort_values("date").drop_duplicates("date").reset_index(drop=True)
+    bm_df["slow_regime"] = compute_hysteresis_regime(bm_df["close"].astype(np.float64).values)
 
     all_codes = uni_df["code"].tolist()
     t_q = time.time()
@@ -313,278 +382,231 @@ def load_cached_or_fetch(cache_dir: str, years: int, http_workers: int) -> Tuple
 
 
 # ============================================================
-# 三、V2.0 反向真因子矩阵与每日截面 ultra_score (0~100, 零未来)
+# 三、全主板 V1.4 核心特征矩阵构建
 # ============================================================
-def build_v2_matrices(
+def build_daily_matrices(
     pool_df: pd.DataFrame, bm_df: pd.DataFrame, quotes_map: Dict[str, Dict]
-) -> Tuple[np.ndarray, List[str], Dict[str, np.ndarray], Dict[str, np.ndarray], np.ndarray]:
+) -> Tuple[np.ndarray, np.ndarray, List[str], Dict[str, np.ndarray], np.ndarray]:
     t0 = time.time()
     bm_dates = bm_df["date"].values
+    bm_slow_reg = bm_df["slow_regime"].values.astype(np.int8)
     date_to_idx = {d: i for i, d in enumerate(bm_dates)}
     T = len(bm_dates)
 
     pool_df = pool_df.sort_values(["code", "date"])
-    codes, groups = [], []
+    codes, valid_groups = [], []
     for code, grp in pool_df.groupby("code", sort=False):
         if len(grp) >= 130:
             codes.append(code)
-            groups.append(grp)
+            valid_groups.append(grp)
     N = len(codes)
 
     def _f32():
         return np.full((T, N), np.nan, dtype=np.float32)
 
-    m_open = _f32(); m_high = _f32(); m_low = _f32(); m_close = _f32()
-    m_pct = _f32(); m_turn = _f32(); m_amt_yi = _f32()
-    m_ma20 = _f32(); m_ma60 = _f32()
-    m_ret3 = _f32(); m_ret5 = _f32(); m_bias5 = _f32()
-    m_clv = _f32(); m_lsh = _f32(); m_ush = _f32(); m_vol_r = _f32(); m_amp1 = _f32(); m_pos250 = _f32()
-    m_zt = np.zeros((T, N), dtype=np.int8)
-    m_dt = np.zeros((T, N), dtype=np.int8)
-    m_blown = np.zeros((T, N), dtype=np.int8)
-    m_qsp15 = np.zeros((T, N), dtype=np.int8)
-    m_live_bad = np.zeros((T, N), dtype=np.int8)
+    mat_open = _f32(); mat_high = _f32(); mat_low = _f32(); mat_close = _f32()
+    mat_raw_score = _f32(); mat_turn20 = _f32(); mat_amt_yi = _f32()
+    mat_shadow_bal = _f32(); mat_vcp = _f32(); mat_pos250 = _f32(); mat_costdev = _f32()
+    mat_stage = np.full((T, N), -1, dtype=np.int8)
+    mat_hardcap = np.zeros((T, N), dtype=np.int8)
+    mat_qspikes = np.zeros((T, N), dtype=np.int8)
+    mat_zt = np.zeros((T, N), dtype=np.int8)
 
-    for j, (code, grp) in enumerate(zip(codes, groups)):
+    for j, (code, grp) in enumerate(zip(codes, valid_groups)):
         idx_map = np.array([date_to_idx.get(d, -1) for d in grp["date"].values], dtype=np.int32)
-        ok = idx_map >= 0
-        if ok.sum() < 130:
+        ok_m = idx_map >= 0
+        if ok_m.sum() < 130:
             continue
-        ti = idx_map[ok]
+        t_idx = idx_map[ok_m]
 
-        op = grp["open"].values[ok].astype(np.float64)
-        hi = grp["high"].values[ok].astype(np.float64)
-        lo = grp["low"].values[ok].astype(np.float64)
-        cl = grp["close"].values[ok].astype(np.float64)
-        am = grp["amount"].fillna(0.0).values[ok].astype(np.float64)
-        tr = grp["turn"].fillna(0.0).values[ok].astype(np.float64)
-        pc = grp["pctChg"].fillna(0.0).values[ok].astype(np.float64)
+        opens = grp["open"].values[ok_m].astype(np.float64)
+        highs = grp["high"].values[ok_m].astype(np.float64)
+        lows = grp["low"].values[ok_m].astype(np.float64)
+        closes = grp["close"].values[ok_m].astype(np.float64)
+        amounts = grp["amount"].fillna(0.0).values[ok_m].astype(np.float64)
+        turns = grp["turn"].fillna(0.0).values[ok_m].astype(np.float64)
+        pct_chg = grp["pctChg"].fillna(0.0).values[ok_m].astype(np.float64)
+        n = len(closes)
 
-        pre_c = np.roll(cl, 1); pre_c[0] = op[0]
-        safe_pre = np.where(pre_c > 0, pre_c, cl)
+        precloses = np.roll(closes, 1); precloses[0] = opens[0]
+        safe_pre = np.where(precloses > 0, precloses, closes)
 
-        ma5 = _roll_mean(cl, 5); ma20 = _roll_mean(cl, 20); ma60 = _roll_mean(cl, 60)
-        tr10 = _roll_mean(tr, 10); tr20 = _roll_mean(tr, 20)
-        am20_yi = _roll_mean(am, 20) / 1e8
+        ma5 = _roll_mean(closes, 5); ma10 = _roll_mean(closes, 10)
+        ma20 = _roll_mean(closes, 20); ma60 = _roll_mean(closes, 60)
 
-        ret3 = _pct_change(cl, 3); ret5 = _pct_change(cl, 5)
-        bias5 = np.where(ma5 > 0, cl / ma5 - 1.0, np.nan)
+        amt_ma20 = _roll_mean(amounts, 20) / 1e8
+        turn_ma5 = _roll_mean(turns, 5); turn_ma20 = _roll_mean(turns, 20); turn_ma60 = _roll_mean(turns, 60)
 
-        hl_span = np.maximum(hi - lo, 1e-6)
-        clv = (cl - lo) / hl_span
-        body_top = np.maximum(op, cl); body_bot = np.minimum(op, cl)
-        ush = (hi - body_top) / safe_pre
-        lsh = (body_bot - lo) / safe_pre
-        amp1 = (hi - lo) / safe_pre
-        vol_r = tr / np.maximum(tr10, 0.05)
+        ret_5 = _pct_change(closes, 5); ret_20 = _pct_change(closes, 20); ret_60 = _pct_change(closes, 60)
+        h40 = _roll_max_min(highs, 40, True); h40_prev = np.roll(h40, 1); h40_prev[0] = np.nan
+        l40 = _roll_max_min(lows, 40, False); l40_prev = np.roll(l40, 1); l40_prev[0] = np.nan
+        low_250 = _roll_max_min(lows, 250, False, 120); high_250 = _roll_max_min(highs, 250, True, 120)
 
-        lo250 = _roll_max_min(lo, 250, False, 120)
-        hi250 = _roll_max_min(hi, 250, True, 120)
-        pos250 = (cl - lo250) / np.maximum(hi250 - lo250, 1e-6)
+        typ = (highs + lows + 2.0 * closes) * 0.25
+        tr = np.clip(np.where(np.isnan(turns) | (turns <= 0), 0.005, turns * 0.01), 0.001, 0.90)
+        avg_cost = np.empty(n, dtype=np.float64)
+        c_cur = typ[0]; avg_cost[0] = c_cur
+        for k in range(1, n):
+            rk = tr[k]
+            c_cur = (1.0 - rk) * c_cur + rk * typ[k]
+            avg_cost[k] = c_cur
+        cost_dev = closes / np.maximum(avg_cost, 1e-6) - 1.0
 
-        is_zt = (pc >= 9.6) & (cl >= hi * 0.998)
-        is_dt = (pc <= -9.6) & (cl <= lo * 1.002)
-        is_blown = ((hi / safe_pre - 1.0) >= 0.096) & (~is_zt)
-        q_sp = ((ush > 0.025) & (tr > np.nan_to_num(tr20, nan=999.0) * 1.25) & (cl < hi * 0.975)).astype(np.float64)
-        qsp15 = np.nan_to_num(_roll_sum(q_sp, 15), nan=0.0)
+        body_top = np.maximum(opens, closes); body_bot = np.minimum(opens, closes)
+        u_sh = (highs - body_top) / safe_pre; l_sh = (body_bot - lows) / safe_pre
+        q_sp = ((u_sh > 0.025) & (turns > np.nan_to_num(turn_ma20, nan=999.0) * 1.25) & (closes < highs * 0.975)).astype(np.float64)
+        q_cnt = np.nan_to_num(_roll_sum(q_sp, 40), nan=0.0)
+        sb = np.nan_to_num(_roll_mean(l_sh - u_sh, 20) * 100.0, nan=0.0)
 
-        m_open[ti, j] = op; m_high[ti, j] = hi; m_low[ti, j] = lo; m_close[ti, j] = cl
-        m_pct[ti, j] = pc; m_turn[ti, j] = tr; m_amt_yi[ti, j] = am20_yi
-        m_ma20[ti, j] = ma20; m_ma60[ti, j] = ma60
-        m_ret3[ti, j] = ret3; m_ret5[ti, j] = ret5; m_bias5[ti, j] = bias5
-        m_clv[ti, j] = clv; m_lsh[ti, j] = lsh; m_ush[ti, j] = ush
-        m_vol_r[ti, j] = vol_r; m_amp1[ti, j] = amp1; m_pos250[ti, j] = pos250 * 100.0
-        m_zt[ti, j] = is_zt.astype(np.int8)
-        m_dt[ti, j] = is_dt.astype(np.int8)
-        m_blown[ti, j] = is_blown.astype(np.int8)
-        m_qsp15[ti, j] = np.clip(qsp15, 0, 15).astype(np.int8)
+        max_up_20 = _roll_max_min(np.maximum(pct_chg, 0.0), 20, True)
+        sum_abs_20 = _roll_sum(np.abs(pct_chg), 20)
+        sc_val = max_up_20 / np.maximum(sum_abs_20, 1.0)
+        dim1 = np.clip(10.5 - q_cnt * 2.6, 0.0, 10.5) + _lin_vec(sb, -0.9, 0.7, 8.5) + _lin_vec(0.36 - sc_val, 0.0, 0.24, 6.0)
+
+        daily_amp = (highs - lows) / safe_pre
+        vcp_ratio = _roll_mean(daily_amp, 20) / np.maximum(_roll_mean(daily_amp, 60), 1e-4)
+        vol_std_20 = _roll_std(pct_chg, 20)
+        turn_anom = turn_ma5 / np.maximum(turn_ma60, 0.05)
+        dim2 = _lin_vec(4.6 - vol_std_20, 0.0, 3.5, 11.5) + _lin_vec(1.15 - vcp_ratio, 0.0, 0.48, 5.0) + _lin_vec(2.3 - turn_anom, 0.0, 1.5, 4.5)
+
+        dn_f = (pct_chg < -0.5).astype(np.float64)
+        dsr = (_roll_sum(turns * dn_f, 20) / np.maximum(_roll_sum(dn_f, 20), 1.0)) / np.maximum(turn_ma20, 0.05)
+        dim3 = _shelf_vec(cost_dev, -0.08, 0.04, -0.26, 0.60, 0.22, 12.0) + _lin_vec(dsr, 0.60, 1.20, 4.0) + _lin_vec(5.5 - turn_ma20, 0.0, 4.8, 3.0)
+
+        bias_20 = np.where(ma20 > 0, closes / ma20 - 1.0, 0.0)
+        dim4 = (
+            _shelf_vec(ret_20, -0.04, 0.08, -0.22, 0.55, 0.24, 6.5)
+            + _shelf_vec(ret_60, -0.08, 0.18, -0.32, 0.60, 0.44, 4.5)
+            + _shelf_vec(bias_20, -0.02, 0.045, -0.10, 0.45, 0.12, 4.0)
+        )
+
+        m20_s = np.zeros(n, dtype=np.float64); m20_s[10:] = np.where(ma20[:-10] > 0, ma20[10:] / ma20[:-10] - 1.0, 0.0)
+        m60_s = np.zeros(n, dtype=np.float64); m60_s[20:] = np.where(ma60[:-20] > 0, ma60[20:] / ma60[:-20] - 1.0, 0.0)
+        ma_max = np.maximum(np.maximum(ma5, ma10), np.maximum(ma20, ma60))
+        ma_min = np.minimum(np.minimum(ma5, ma10), np.minimum(ma20, ma60))
+        ma_spread = (ma_max - ma_min) / (ma20 + 1e-9)
+        box_amp = np.where(l40_prev > 0, (h40_prev - l40_prev) / l40_prev, 0.3)
+        pos_250 = (closes - low_250) / np.maximum(high_250 - low_250, 1e-6)
+        vr5_20 = turn_ma5 / np.maximum(turn_ma20, 1e-4)
+
+        is_dist = (
+            ((pos_250 > 0.72) & (q_cnt >= 3))
+            | ((ret_60 > 0.38) & (turn_anom > 1.8) & ((closes < ma10) | (q_cnt >= 2)))
+            | ((turn_anom > 2.6) & (bias_20 > 0.11))
+        )
+        is_first = (
+            ((box_amp <= 0.22) | (ma_spread <= 0.08) | (vcp_ratio <= 0.90))
+            & (closes >= ma20) & (m20_s >= -0.002)
+            & (bias_20 >= 0.0) & (bias_20 <= 0.045)
+            & (ret_20 >= -0.02) & (ret_20 <= 0.08)
+            & (ret_5 <= 0.05) & (q_cnt == 0) & (~is_dist)
+        )
+        is_pull = (
+            (ma20 >= ma60 * 0.98) & (m60_s >= -0.01)
+            & (bias_20 >= -0.035) & (bias_20 <= 0.025)
+            & (vr5_20 <= 0.95) & (q_cnt <= 1) & (~is_dist)
+        )
+        is_steady = (
+            (closes > ma20) & (ma20 > ma60) & (m20_s > 0.002)
+            & (q_cnt <= 1) & (bias_20 <= 0.065) & (vol_std_20 <= 2.7) & (cost_dev <= 0.11) & (~is_dist)
+        )
+        is_base = (pos_250 <= 0.45) & ((box_amp <= 0.22) | (vol_std_20 <= 2.4)) & (q_cnt <= 1) & (~is_dist)
+        is_down = (closes < ma20) & (ma20 < ma60) & (m60_s < -0.015)
+
+        stage = np.full(n, ST_CHOP, dtype=np.int8)
+        dim5 = np.full(n, 6.5, dtype=np.float64)
+        stage[is_down] = ST_DOWN; dim5[is_down] = 5.5
+        stage[is_base] = ST_BASE; dim5[is_base] = 8.0
+        stage[is_steady] = ST_STEADY; dim5[is_steady] = 12.5
+        stage[is_pull] = ST_PULLBACK; dim5[is_pull] = 13.0
+        stage[is_first] = ST_FIRST; dim5[is_first] = 14.0
+        stage[is_dist] = ST_DIST; dim5[is_dist] = 0.0
+
+        crash_20 = np.nan_to_num(_roll_sum((pct_chg <= -8.5).astype(np.float64), 20), nan=0.0)
+        dim6 = np.full(n, 6.0, dtype=np.float64)
+        hard_cap = np.zeros(n, dtype=np.int8)
+        dim6 -= np.where(q_cnt >= 4, 4.5, 0.0)
+        dim6 -= np.where(is_dist, 4.5, 0.0)
+        dim6 -= np.minimum(crash_20 * 2.0, 4.0)
+        dim6 -= np.where(amt_ma20 < 0.30, 2.0, 0.0)
+        dim6 = np.clip(dim6, 0.0, 6.0)
+        hard_cap[(q_cnt >= 4) | is_dist] = 1
+
+        raw_sc = dim1 + dim2 + dim3 + dim4 + dim5 + dim6
+        raw_sc = np.where(hard_cap == 1, np.minimum(raw_sc, 50.0), raw_sc)
+        raw_sc[:125] = np.nan
 
         q = quotes_map.get(code) or {}
         if q.get("is_st", 0) == 1 or (pd.notna(q.get("raw_price")) and q["raw_price"] < 1.80):
-            m_live_bad[ti[-1], j] = 1
+            hard_cap[-1] = 1
+            raw_sc[-1] = min(raw_sc[-1], 50.0) if not np.isnan(raw_sc[-1]) else 50.0
+        elif pd.notna(q.get("pe_ttm")) and q["pe_ttm"] < 0 and not np.isnan(raw_sc[-1]):
+            raw_sc[-1] -= 4.0
 
-    # 逐日计算 V2.0 反向真因子横截面综合分 (0~100，严格零未来函数)
-    # 全部按 V1.0 全主板 6 年实证强负 IC 反向构建：
-    # 极低换手(22) + 极窄振幅(20) + 零影线洁净(22) + 温和静默超跌(20) + 缩量低CLV(16)
-    m_uscore = np.full((T, N), np.nan, dtype=np.float32)
+        is_zt = (pct_chg >= 9.6) & (closes >= highs * 0.998)
+
+        mat_open[t_idx, j] = opens; mat_high[t_idx, j] = highs; mat_low[t_idx, j] = lows; mat_close[t_idx, j] = closes
+        mat_raw_score[t_idx, j] = raw_sc; mat_stage[t_idx, j] = stage
+        mat_turn20[t_idx, j] = turn_ma20; mat_amt_yi[t_idx, j] = amt_ma20
+        mat_hardcap[t_idx, j] = hard_cap; mat_qspikes[t_idx, j] = np.clip(q_cnt, 0, 127).astype(np.int8)
+        mat_shadow_bal[t_idx, j] = sb; mat_vcp[t_idx, j] = vcp_ratio
+        mat_pos250[t_idx, j] = pos_250 * 100.0; mat_costdev[t_idx, j] = cost_dev * 100.0
+        mat_zt[t_idx, j] = is_zt.astype(np.int8)
+
+    mat_score = np.full((T, N), np.nan, dtype=np.float32)
     for t in range(125, T):
-        valid = np.isfinite(m_close[t]) & (m_amt_yi[t] >= 0.5) & (m_zt[t] == 0) & (m_dt[t] == 0)
-        if valid.sum() < 50:
+        row = mat_raw_score[t]
+        valid_idx = np.where(~np.isnan(row))[0]
+        m = len(valid_idx)
+        if m < 20:
             continue
-        idx = np.where(valid)[0]
+        vals = row[valid_idx]
+        order = np.argsort(vals, kind="mergesort")
+        ranks = np.empty(m, dtype=np.float32)
+        ranks[order] = (np.arange(m, dtype=np.float32) + 1.0) / float(m) * 100.0
+        blended = 0.75 * vals + 0.25 * ranks
+        hc = mat_hardcap[t, valid_idx] == 1
+        blended[hc] = np.minimum(blended[hc], 50.0)
+        mat_score[t, valid_idx] = np.round(blended, 1)
 
-        r_turn = 1.0 - _rank_pct_1d(m_turn[t, idx])      # 换手越低分越高 (IC -0.1359)
-        r_amp = 1.0 - _rank_pct_1d(m_amp1[t, idx])       # 振幅越窄分越高 (IC -0.1307)
-        # 影线洁净组合：0量化上影 + 极短下影 + 极短上影 (IC -0.1018 / -0.0992 / -0.0785)
-        sh_pen = (m_qsp15[t, idx].astype(np.float32) * 0.03) + m_lsh[t, idx] + m_ush[t, idx]
-        r_clean = 1.0 - _rank_pct_1d(sh_pen)
-        # 静默超跌组合：5日跌幅 + 乖离5日线 + 3日跌幅 (IC -0.0647 / -0.0540 / -0.0524)
-        dip_raw = (
-            np.nan_to_num(m_ret5[t, idx], nan=0.0) * 0.45
-            + np.nan_to_num(m_bias5[t, idx], nan=0.0) * 0.35
-            + np.nan_to_num(m_ret3[t, idx], nan=0.0) * 0.20
-        )
-        r_dip = 1.0 - _rank_pct_1d(dip_raw)
-        # 缩量不抢筹：低量比 + 低CLV (IC -0.0746 / -0.0493)
-        r_vol = 1.0 - _rank_pct_1d(m_vol_r[t, idx])
-        r_clv = 1.0 - _rank_pct_1d(m_clv[t, idx])
-
-        sc = (
-            22.0 * np.nan_to_num(r_turn, nan=0.5)
-            + 20.0 * np.nan_to_num(r_amp, nan=0.5)
-            + 22.0 * np.nan_to_num(r_clean, nan=0.5)
-            + 20.0 * np.nan_to_num(r_dip, nan=0.5)
-            + 9.0 * np.nan_to_num(r_vol, nan=0.5)
-            + 7.0 * np.nan_to_num(r_clv, nan=0.5)
-        )
-        # 把综合分再映射到当日横截面 0~100 精确百分位，方便统一设定 95+ 极品狙击门槛
-        sc_pct = _rank_pct_1d(sc) * 100.0
-        # 仅最新日对 ST / <1.80 元面值退市强制压到 0 分
-        sc_pct = np.where(m_live_bad[t, idx] == 1, 0.0, sc_pct)
-        m_uscore[t, idx] = np.round(sc_pct, 1)
-
-    # 情绪温度计
-    zt_cnt = np.sum(m_zt == 1, axis=1).astype(np.float64)
-    dt_cnt = np.sum(m_dt == 1, axis=1).astype(np.float64)
-    blown_cnt = np.sum(m_blown == 1, axis=1).astype(np.float64)
-    valid_cnt = np.sum(np.isfinite(m_pct), axis=1).astype(np.float64)
-    up_ratio = np.sum(m_pct > 0, axis=1) / np.maximum(valid_cnt, 1.0)
-    blown_rate = blown_cnt / np.maximum(zt_cnt + blown_cnt, 1.0)
-    yest_zt_prem = np.zeros(T, dtype=np.float64)
-    for t in range(1, T):
-        m_yz = (m_zt[t - 1] == 1) & np.isfinite(m_pct[t])
-        if np.any(m_yz):
-            yest_zt_prem[t] = float(np.mean(m_pct[t, m_yz]))
-    up_ma3 = _roll_mean(up_ratio, 3)
-
-    sent_state = np.full(T, 2, dtype=np.int8)
-    for t in range(10, T):
-        if (dt_cnt[t] >= 35) or (yest_zt_prem[t] <= -1.2 and blown_rate[t] >= 0.38):
-            sent_state[t] = 0
-        elif (up_ratio[t] <= 0.25) or (up_ma3[t] <= 0.34 and dt_cnt[t] < 35):
-            sent_state[t] = 1
-        elif (zt_cnt[t] >= 45 and yest_zt_prem[t] >= 1.5 and blown_rate[t] <= 0.32):
-            sent_state[t] = 3
-        else:
-            sent_state[t] = 2
-
-    sent = {
-        "zt_cnt": zt_cnt, "dt_cnt": dt_cnt, "blown_rate": blown_rate,
-        "up_ratio": up_ratio, "yest_zt_prem": yest_zt_prem, "state": sent_state,
-    }
     mats = {
-        "open": m_open, "high": m_high, "low": m_low, "close": m_close,
-        "pct": m_pct, "turn": m_turn, "amt_yi": m_amt_yi, "ma20": m_ma20, "ma60": m_ma60,
-        "ret3": m_ret3, "ret5": m_ret5, "bias5": m_bias5, "clv": m_clv,
-        "lsh": m_lsh, "ush": m_ush, "vol_r": m_vol_r, "amp1": m_amp1, "pos250": m_pos250,
-        "zt": m_zt, "dt": m_dt, "qsp15": m_qsp15, "live_bad": m_live_bad, "uscore": m_uscore,
+        "open": mat_open, "high": mat_high, "low": mat_low, "close": mat_close,
+        "score": mat_score, "stage": mat_stage, "turn20": mat_turn20, "amt_yi": mat_amt_yi,
+        "hardcap": mat_hardcap, "qspikes": mat_qspikes, "shadow_bal": mat_shadow_bal,
+        "vcp": mat_vcp, "pos250": mat_pos250, "costdev": mat_costdev, "zt": mat_zt,
     }
-    log(f"[Matrix Done] V2.0 反向真因子评分矩阵就绪 ({T}日×{N}股, {time.time()-t0:.1f}s)")
-    return bm_dates, codes, mats, sent, bm_df["close"].values.astype(np.float64)
+    log(f"[Matrix Done] {T}日 × {N}股 矩阵就绪 ({time.time()-t0:.1f}s)")
+    return bm_dates, bm_slow_reg, codes, mats, bm_df["close"].values.astype(np.float64)
 
 
 # ============================================================
-# 四、毛收益 vs 净收益五口径穿透验真（一眼看透能否打赢摩擦税）
+# 四、路线 1 + 路线 2 统一 10 万元实盘仿真引擎
 # ============================================================
-def run_gross_vs_net_audit(mats: Dict[str, np.ndarray]) -> List[Dict]:
-    op = mats["open"]; hi = mats["high"]; cl = mats["close"]; us = mats["uscore"]
-    T, N = cl.shape
-    sample_ts = list(range(130, T - 7, 5))
-
-    specs = [
-        ("C0->O1 (尾盘买->次日开盘卖 · 隔夜)", "tail", "o1", 0.0030),
-        ("C0->C1 (尾盘买->次日收盘卖 · T+1)", "tail", "c1", 0.0030),
-        ("C0->C2 (尾盘买->第三日收盘 · T+2)", "tail", "c2", 0.0030),
-        ("O1->C2 (盘后选->次日买->第三日卖)", "open", "c2", 0.0025),
-        ("O1->C4 (盘后选->次日买->第五日卖)", "open", "c4", 0.0025),
-    ]
-
-    out_rows = []
-    for label, entry_t, exit_k, fee in specs:
-        ics = []
-        top5_gross, top5_net, q1_gross, q5_gross = [], [], [], []
-        for t in sample_ts:
-            sc = us[t]
-            c0 = cl[t]; op1 = op[t + 1]; hi1 = hi[t + 1]
-            if entry_t == "tail":
-                ent = c0
-                ok = np.isfinite(sc) & np.isfinite(ent) & (ent > 0)
-            else:
-                ent = op1
-                gap1 = np.where(c0 > 0, op1 / c0 - 1.0, np.nan)
-                ow_up = (op1 >= hi1 * 0.999) & (gap1 >= 0.095)
-                ok = np.isfinite(sc) & np.isfinite(ent) & (ent > 0) & (~ow_up)
-
-            ex = {"o1": op[t + 1], "c1": cl[t + 1], "c2": cl[t + 2], "c4": cl[t + 4]}[exit_k]
-            m = ok & np.isfinite(ex) & (ex > 0)
-            if m.sum() < 100:
-                continue
-            s_v = sc[m].astype(np.float64)
-            g_r = (ex[m] / ent[m] - 1.0).astype(np.float64)
-            # Spearman IC
-            rx = pd.Series(s_v).rank().values; ry = pd.Series(g_r).rank().values
-            sx = rx - rx.mean(); sy = ry - ry.mean()
-            den = np.sqrt(np.dot(sx, sx) * np.dot(sy, sy))
-            if den > 1e-12:
-                ics.append(float(np.dot(sx, sy) / den))
-
-            # Top 5% (>=95分) vs Q1 (>=80分) vs Q5 (<20分)
-            m_top5 = s_v >= 95.0
-            m_q1 = s_v >= 80.0
-            m_q5 = s_v < 20.0
-            if m_top5.any():
-                tg = float(np.mean(g_r[m_top5]))
-                top5_gross.append(tg)
-                top5_net.append(tg - fee)
-            if m_q1.any():
-                q1_gross.append(float(np.mean(g_r[m_q1])))
-            if m_q5.any():
-                q5_gross.append(float(np.mean(g_r[m_q5])))
-
-        ic_m = float(np.mean(ics)) if ics else 0.0
-        ic_w = float(np.mean([x > 0 for x in ics])) * 100.0 if ics else 0.0
-        t5g = float(np.mean(top5_gross)) * 100.0 if top5_gross else 0.0
-        t5n = float(np.mean(top5_net)) * 100.0 if top5_net else 0.0
-        t5w = float(np.mean([x > 0 for x in top5_net])) * 100.0 if top5_net else 0.0
-        q_sp = (float(np.mean(q1_gross)) - float(np.mean(q5_gross))) * 100.0 if (q1_gross and q5_gross) else 0.0
-
-        out_rows.append({
-            "label": label, "fee_pct": fee * 100.0,
-            "ic": round(ic_m, 4), "ic_win": round(ic_w, 1),
-            "top5_gross": round(t5g, 3), "top5_net": round(t5n, 3), "top5_net_win": round(t5w, 1),
-            "q1_q5": round(q_sp, 3),
-        })
-    return out_rows
-
-
-# ============================================================
-# 五、10 万元 × 6 年「6大 V2.0 反向真因子实盘方案」PK（含累计手续费透视）
-# ============================================================
-def simulate_v2_100k(
+def simulate_100k_combined(
     name: str,
     bm_dates: np.ndarray,
+    bm_slow_reg: np.ndarray,
     mats: Dict[str, np.ndarray],
-    sent: Dict[str, np.ndarray],
-    mode: str,
+    cfg: Dict,
     init_cash: float = 100000.0,
 ) -> Dict:
     T, N = mats["close"].shape
-    op = mats["open"]; hi = mats["high"]; lo = mats["low"]; cl = mats["close"]
-    am = mats["amt_yi"]; tr = mats["turn"]; ret5 = mats["ret5"]; ma60 = mats["ma60"]
-    zt = mats["zt"]; dt_m = mats["dt"]; qsp15 = mats["qsp15"]; us = mats["uscore"]
-    s_state = sent["state"]
+    opens = mats["open"]; highs = mats["high"]; lows = mats["low"]; closes = mats["close"]
+    scores = mats["score"]; stages = mats["stage"]; turn20 = mats["turn20"]
+    amt_yi = mats["amt_yi"]; qspikes = mats["qspikes"]; sbal = mats["shadow_bal"]; vcp = mats["vcp"]; zt = mats["zt"]
 
     start_t = 130
     cash = float(init_cash)
     holdings: List[Dict] = []
-    pending_buys: List[int] = []
+    pending_sells: Dict[int, str] = {}
+    pending_buys: List[Tuple[int, str]] = []
 
     equity_curve = np.full(T - start_t, np.nan, dtype=np.float64)
     pos_ratio_curve = np.zeros(T - start_t, dtype=np.float64)
     trade_returns: List[float] = []
     hold_days_list: List[int] = []
     exit_reasons: Dict[str, int] = {}
-    total_fees_rmb = 0.0
+    total_fees = 0.0
 
     def _vpx(mat: np.ndarray, ti: int, ji: int) -> float:
         v = float(mat[ti, ji])
@@ -592,205 +614,194 @@ def simulate_v2_100k(
 
     def _last_c(ti: int, ji: int, fb: float) -> float:
         for k in range(ti, max(ti - 10, -1), -1):
-            v = float(cl[k, ji])
+            v = float(closes[k, ji])
             if np.isfinite(v) and v > 0:
                 return v
         return fb
 
-    def _pick_top(mask: np.ndarray, rk: np.ndarray, limit: int, exclude: set) -> List[int]:
-        idxs = np.where(mask)[0]
-        if len(idxs) == 0:
-            return []
-        order = np.argsort(-rk[idxs])
-        out = []
-        for o_i in order:
-            jc = int(idxs[o_i])
-            if jc in exclude:
-                continue
-            out.append(jc)
-            exclude.add(jc)
-            if len(out) >= limit:
-                break
-        return out
-
-    max_slots = 3
-
     for t in range(start_t, T):
-        # ------------------------------------------------------------
-        # V1: T尾盘14:55买 -> T+1早盘9:30开盘卖
-        # ------------------------------------------------------------
-        if mode == "V1":
-            if holdings:
-                still = []
-                for pos in holdings:
-                    j = pos["j"]
-                    op_t = _vpx(op, t, j); lo_t = _vpx(lo, t, j)
-                    prev_c = _last_c(t - 1, j, pos["entry_px"])
-                    if np.isnan(op_t) or ((op_t <= lo_t * 1.001) and (op_t / prev_c - 1.0 <= -0.095)):
-                        still.append(pos); continue
-                    gross_val = pos["shares"] * op_t
-                    fee_s = gross_val * SELL_FEE
-                    total_fees_rmb += fee_s
-                    cash += (gross_val - fee_s)
-                    trade_returns.append((op_t * (1.0 - SELL_FEE)) / (pos["entry_px"] * (1.0 + BUY_FEE_TAIL)) - 1.0)
-                    hold_days_list.append(t - pos["entry_t"])
-                    exit_reasons["T+1早盘开盘卖"] = exit_reasons.get("T+1早盘开盘卖", 0) + 1
-                holdings = still
+        # 1) T 日开盘执行昨日排队的卖出
+        if pending_sells and holdings:
+            still = []
+            for pos in holdings:
+                j = pos["j"]
+                if j not in pending_sells:
+                    still.append(pos); continue
+                op = _vpx(opens, t, j); lo = _vpx(lows, t, j)
+                prev_c = _last_c(t - 1, j, pos["entry_px"])
+                if np.isnan(op) or ((op <= lo * 1.001) and (op / prev_c - 1.0 <= -0.095)):
+                    still.append(pos); continue
+                gval = pos["shares"] * op
+                fee_s = gval * SELL_FEE
+                total_fees += fee_s
+                cash += (gval - fee_s)
+                trade_returns.append((op * (1.0 - SELL_FEE)) / (pos["entry_px"] * (1.0 + BUY_FEE)) - 1.0)
+                hold_days_list.append(t - pos["entry_t"])
+                rsn = pending_sells.pop(j)
+                exit_reasons[rsn] = exit_reasons.get(rsn, 0) + 1
+            holdings = still
 
-            if s_state[t] != 0 and len(holdings) < max_slots and cash > 5000.0:
-                held_set = {p["j"] for p in holdings}
-                m = np.isfinite(us[t]) & (us[t] >= 92.0) & (am[t] >= 0.6) & (qsp15[t] == 0)
-                cands = _pick_top(m, us[t], max_slots - len(holdings), held_set)
-                if cands:
-                    est_eq = cash + sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
-                    slot_b = (est_eq / float(max_slots)) * LOT_UTIL
-                    for j in cands:
-                        if cash < 5000.0:
-                            break
-                        c_b = _vpx(cl, t, j)
-                        if np.isnan(c_b):
-                            continue
-                        alloc = min(cash, slot_b)
-                        fee_b = alloc * BUY_FEE_TAIL
-                        total_fees_rmb += fee_b
-                        cash -= alloc
-                        holdings.append({"j": j, "shares": (alloc - fee_b) / c_b, "entry_px": c_b, "entry_t": t})
+        # 2) T 日开盘执行昨日排队的买入
+        reg_prev = int(bm_slow_reg[t - 1]) if cfg["use_slow_brake"] else 1
+        target_slots = int(cfg["slots_normal"] if reg_prev == 1 else cfg["slots_bear"])
+        target_cap = float(cfg["cap_normal"] if reg_prev == 1 else cfg["cap_bear"])
 
-            pos_val = sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
-            eq_now = cash + pos_val
-            equity_curve[t - start_t] = eq_now
-            pos_ratio_curve[t - start_t] = pos_val / max(eq_now, 1.0)
-            continue
+        if pending_buys and len(holdings) < target_slots and cash > 4000.0:
+            est_eq = cash + sum(p["shares"] * _last_c(t - 1, p["j"], p["entry_px"]) for p in holdings)
+            held_set = {p["j"] for p in holdings}
+            max_inv = est_eq * target_cap
+            slot_budget = max_inv / float(max(target_slots, 1))
+            for j, z_lbl in pending_buys:
+                if len(holdings) >= target_slots:
+                    break
+                if j in held_set:
+                    continue
+                cur_val = sum(p["shares"] * _last_c(t - 1, p["j"], p["entry_px"]) for p in holdings)
+                rem = min(cash, max(0.0, max_inv - cur_val))
+                if rem < 4000.0:
+                    break
+                alloc = min(rem, slot_budget) * LOT_UTIL
+                if alloc < 4000.0:
+                    continue
+                op = _vpx(opens, t, j); hi = _vpx(highs, t, j)
+                prev_c = _last_c(t - 1, j, np.nan)
+                if np.isnan(op) or np.isnan(prev_c):
+                    continue
+                gap = op / prev_c - 1.0
+                if ((op >= hi * 0.999) and (gap >= 0.095)) or gap > 0.065 or gap < -0.07:
+                    continue
+                fee_b = alloc * BUY_FEE
+                total_fees += fee_b
+                cash -= alloc
+                holdings.append({
+                    "j": j, "shares": (alloc - fee_b) / op, "entry_px": op, "entry_t": t,
+                    "peak_px": max(op, float(highs[t, j]) if np.isfinite(highs[t, j]) else op),
+                    "zone": z_lbl,
+                })
+                held_set.add(j)
+        pending_buys = []
 
-        # ------------------------------------------------------------
-        # V2(T+1收盘), V3(T+2收盘), V6(狙击降频T+2): 当日14:55买 -> 隔1/2日收盘卖
-        # ------------------------------------------------------------
-        if mode in ("V2", "V3", "V6"):
-            target_h = 1 if mode == "V2" else 2
-            if holdings:
-                still = []
-                for pos in holdings:
-                    j = pos["j"]
-                    hd = t - pos["entry_t"]
-                    if hd < 1:
-                        still.append(pos); continue
-                    c_now = _vpx(cl, t, j)
-                    if np.isnan(c_now) or dt_m[t, j] == 1:
-                        still.append(pos); continue
-                    if zt[t, j] == 1 and hd < 4:
-                        still.append(pos); continue
-                    if hd >= target_h:
-                        gross_val = pos["shares"] * c_now
-                        fee_s = gross_val * SELL_FEE
-                        total_fees_rmb += fee_s
-                        cash += (gross_val - fee_s)
-                        trade_returns.append((c_now * (1.0 - SELL_FEE)) / (pos["entry_px"] * (1.0 + BUY_FEE_TAIL)) - 1.0)
-                        hold_days_list.append(hd)
-                        rsn = "涨停顺延兑现" if hd > target_h else f"满T+{target_h}收盘兑现"
-                        exit_reasons[rsn] = exit_reasons.get(rsn, 0) + 1
-                    else:
-                        still.append(pos)
-                holdings = still
+        # 3) T 日收盘估值与离场评估
+        reg_now = int(bm_slow_reg[t]) if cfg["use_slow_brake"] else 1
+        max_slots_next = int(cfg["slots_normal"] if reg_now == 1 else cfg["slots_bear"])
+        pos_val = 0.0
 
-            allow_buy = (s_state[t] != 0) if mode != "V6" else (s_state[t] in (1, 3))
-            if allow_buy and len(holdings) < max_slots and cash > 5000.0:
-                held_set = {p["j"] for p in holdings}
-                if mode == "V6":
-                    # 狙击降频：只在情绪冰点或主升期，精选95分+且近5日静默回调(-3%~-12%)、极低换手(<1.5%)
-                    m = (
-                        np.isfinite(us[t]) & (us[t] >= 95.0)
-                        & (am[t] >= 0.6) & (tr[t] <= 1.5) & (qsp15[t] == 0)
-                        & (ret5[t] <= -0.025) & (ret5[t] >= -0.14)
-                    )
-                else:
-                    m = np.isfinite(us[t]) & (us[t] >= 92.0) & (am[t] >= 0.6) & (qsp15[t] == 0)
-                cands = _pick_top(m, us[t], max_slots - len(holdings), held_set)
-                if cands:
-                    est_eq = cash + sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
-                    slot_b = (est_eq / float(max_slots)) * LOT_UTIL
-                    for j in cands:
-                        if cash < 5000.0:
-                            break
-                        c_b = _vpx(cl, t, j)
-                        if np.isnan(c_b):
-                            continue
-                        alloc = min(cash, slot_b)
-                        fee_b = alloc * BUY_FEE_TAIL
-                        total_fees_rmb += fee_b
-                        cash -= alloc
-                        holdings.append({"j": j, "shares": (alloc - fee_b) / c_b, "entry_px": c_b, "entry_t": t})
+        for pos in holdings:
+            j = pos["j"]
+            cl = _last_c(t, j, pos["entry_px"])
+            hi_t = _vpx(highs, t, j)
+            if not np.isnan(hi_t) and hi_t > pos["peak_px"]:
+                pos["peak_px"] = hi_t
+            pos_val += pos["shares"] * cl
+            if j in pending_sells:
+                continue
 
-            pos_val = sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
-            eq_now = cash + pos_val
-            equity_curve[t - start_t] = eq_now
-            pos_ratio_curve[t - start_t] = pos_val / max(eq_now, 1.0)
-            continue
+            hold_d = t - pos["entry_t"]
+            cur_ret = cl / pos["entry_px"] - 1.0
+            peak_ret = pos["peak_px"] / pos["entry_px"] - 1.0
+            dd_peak = cl / pos["peak_px"] - 1.0
+            sc_now = float(scores[t, j]) if np.isfinite(scores[t, j]) else 70.0
+            st_now = int(stages[t, j])
 
-        # ------------------------------------------------------------
-        # V4(T+1开盘买->T+2收盘卖), V5(T+1开盘买->T+4收盘卖): 盘后选次日买
-        # ------------------------------------------------------------
-        if mode in ("V4", "V5"):
-            target_h = 1 if mode == "V4" else 3  # 从买入日算：V4持1晚(推荐日算T+2), V5持3晚(推荐日算T+4)
-            if pending_buys and len(holdings) < max_slots and cash > 5000.0:
-                est_eq = cash + sum(p["shares"] * _last_c(t - 1, p["j"], p["entry_px"]) for p in holdings)
-                slot_b = (est_eq / float(max_slots)) * LOT_UTIL
-                held_set = {p["j"] for p in holdings}
-                for j in pending_buys:
-                    if len(holdings) >= max_slots or cash < 5000.0:
+            rsn = None
+            ex_m = cfg["exit_mode"]
+            if ex_m == "fast_swing":
+                # 路线 1：快波段 + 急拉T+1/T+2落袋（涨停当天不卖，吃次日溢价）
+                if zt[t, j] == 1 and hold_d < cfg["max_hold"] + 3:
+                    continue
+                if cur_ret <= cfg["hard_sl"]:
+                    rsn = f"快波硬止损({int(cfg['hard_sl']*100)}%)"
+                elif st_now == ST_DIST or sc_now < 52.0:
+                    rsn = "派发/熔断离场"
+                elif cur_ret >= cfg["quick_tp"]:
+                    rsn = f"急拉落袋(+{int(cfg['quick_tp']*100)}%)"
+                elif hold_d >= cfg["max_hold"] - 1:
+                    rsn = f"满{cfg['max_hold']}日轮动"
+            elif ex_m == "fixed_40d_safe":
+                if st_now == ST_DIST or sc_now < 52.0:
+                    rsn = "派发/熔断离场"
+                elif cur_ret <= -0.10:
+                    rsn = "极端硬止损(-10%)"
+                elif peak_ret >= 0.22 and dd_peak <= -0.08:
+                    rsn = "防卖飞移动止盈"
+                elif hold_d >= 39:
+                    rsn = "满40日收割轮动"
+            elif ex_m == "score_persist":
+                if st_now == ST_DIST or sc_now < cfg["exit_score"]:
+                    rsn = "评分跌破离场"
+                elif cur_ret <= -0.10:
+                    rsn = "极端硬止损(-10%)"
+                elif peak_ret >= 0.22 and dd_peak <= -0.08:
+                    rsn = "防卖飞移动止盈"
+                elif hold_d >= 75 and sc_now < 82.0:
+                    rsn = "长周期优胜劣汰"
+
+            if rsn:
+                pending_sells[j] = rsn
+
+        active_rem = [p for p in holdings if p["j"] not in pending_sells]
+        if len(active_rem) > max_slots_next:
+            active_rem.sort(key=lambda p: float(scores[t, p["j"]]) if np.isfinite(scores[t, p["j"]]) else 0.0)
+            for p in active_rem[:len(active_rem) - max_slots_next]:
+                pending_sells[p["j"]] = "深熊慢刹车降仓"
+
+        eq_now = cash + pos_val
+        equity_curve[t - start_t] = eq_now
+        pos_ratio_curve[t - start_t] = pos_val / max(eq_now, 1.0)
+
+        # 4) T 日收盘挑选明日建仓候选
+        exp_held = len(holdings) - len([p for p in holdings if p["j"] in pending_sells])
+        if t + 1 < T and exp_held < max_slots_next:
+            held_set = {p["j"] for p in holdings}
+            sc_row = scores[t]; st_row = stages[t]; tr_row = turn20[t]
+            am_row = amt_yi[t]; qs_row = qspikes[t]; sb_row = sbal[t]; vc_row = vcp[t]
+            base_ok = np.isfinite(sc_row) & (st_row != ST_DIST)
+            picked: List[Tuple[int, str]] = []
+            picked_set = set(held_set)
+
+            def _pick(mask: np.ndarray, rank_arr: np.ndarray, limit: int, z_lbl: str):
+                idxs = np.where(mask)[0]
+                if len(idxs) == 0:
+                    return
+                order = np.argsort(-rank_arr[idxs])
+                cnt = 0
+                for o_i in order:
+                    jc = int(idxs[o_i])
+                    if jc in picked_set:
+                        continue
+                    picked.append((jc, z_lbl))
+                    picked_set.add(jc)
+                    cnt += 1
+                    if cnt >= limit:
                         break
-                    if j in held_set:
-                        continue
-                    op_t = _vpx(op, t, j); hi_t = _vpx(hi, t, j)
-                    prev_c = _last_c(t - 1, j, np.nan)
-                    if np.isnan(op_t) or np.isnan(prev_c):
-                        continue
-                    gap = op_t / prev_c - 1.0
-                    if ((op_t >= hi_t * 0.999) and (gap >= 0.095)) or gap > 0.03 or gap < -0.05:
-                        continue  # 不追高开 >+3%
-                    alloc = min(cash, slot_b)
-                    fee_b = alloc * BUY_FEE_OPEN
-                    total_fees_rmb += fee_b
-                    cash -= alloc
-                    holdings.append({"j": j, "shares": (alloc - fee_b) / op_t, "entry_px": op_t, "entry_t": t})
-                    held_set.add(j)
-            pending_buys = []
 
-            if holdings:
-                still = []
-                for pos in holdings:
-                    j = pos["j"]
-                    hd = t - pos["entry_t"]
-                    if hd < 1:
-                        still.append(pos); continue
-                    c_now = _vpx(cl, t, j)
-                    if np.isnan(c_now) or dt_m[t, j] == 1:
-                        still.append(pos); continue
-                    if zt[t, j] == 1 and hd < target_h + 2:
-                        still.append(pos); continue
-                    if hd >= target_h:
-                        gross_val = pos["shares"] * c_now
-                        fee_s = gross_val * SELL_FEE
-                        total_fees_rmb += fee_s
-                        cash += (gross_val - fee_s)
-                        trade_returns.append((c_now * (1.0 - SELL_FEE)) / (pos["entry_px"] * (1.0 + BUY_FEE_OPEN)) - 1.0)
-                        hold_days_list.append(hd)
-                        rsn = "涨停顺延兑现" if hd > target_h else f"次日买->T+{target_h+1}收盘卖"
-                        exit_reasons[rsn] = exit_reasons.get(rsn, 0) + 1
-                    else:
-                        still.append(pos)
-                holdings = still
+            need = (max_slots_next - exp_held) + 5
+            pm = cfg["pool_mode"]
+            rk_clean = sc_row.astype(np.float64) + np.clip(np.nan_to_num(sb_row, nan=0.0), -1.0, 1.5) * 1.5
 
-            pos_val = sum(p["shares"] * _last_c(t, p["j"], p["entry_px"]) for p in holdings)
-            eq_now = cash + pos_val
-            equity_curve[t - start_t] = eq_now
-            pos_ratio_curve[t - start_t] = pos_val / max(eq_now, 1.0)
+            if pm == "all_top":
+                _pick(base_ok & (am_row >= 0.5) & (sc_row >= 85.0), sc_row.astype(np.float64), need, "全主板高分")
+            elif pm == "midcap_clean":
+                m = base_ok & (sc_row >= 88.0) & (am_row >= 0.45) & (am_row <= 3.5) & (tr_row <= 2.0) & (qs_row == 0)
+                _pick(m, rk_clean, need, "中盘洁净区")
+            elif pm == "fast_midcap":
+                m = (
+                    base_ok & (sc_row >= 89.0) & (am_row >= 0.5) & (am_row <= 4.0)
+                    & (tr_row <= 2.2) & (qs_row == 0)
+                    & ((st_row == ST_FIRST) | (st_row == ST_PULLBACK) | (st_row == ST_STEADY))
+                )
+                _pick(m, rk_clean, need, "快波启动区")
+            elif pm == "dual_pyramid":
+                z2_held = sum(1 for p in holdings if p["j"] not in pending_sells and p["zone"] == "中盘黑马区")
+                z2_target = 2 if reg_now == 1 else 0
+                if z2_held < z2_target:
+                    m2 = base_ok & (sc_row >= 87.0) & (am_row >= 0.40) & (am_row <= 2.5) & (tr_row <= 1.8) & (qs_row == 0) & (vc_row <= 0.95)
+                    _pick(m2, rk_clean, z2_target - z2_held + 2, "中盘黑马区")
+                m1 = base_ok & (sc_row >= 90.0) & (am_row >= 0.50) & (am_row <= 5.0) & ((st_row == ST_FIRST) | (st_row == ST_PULLBACK) | (st_row == ST_STEADY)) & (qs_row == 0)
+                _pick(m1, rk_clean, need, "核心90+区")
 
-            if t + 1 < T and s_state[t] != 0 and len(holdings) < max_slots:
-                held_set = {p["j"] for p in holdings}
-                m = np.isfinite(us[t]) & (us[t] >= 92.0) & (am[t] >= 0.6) & (qsp15[t] == 0)
-                pending_buys = _pick_top(m, us[t], (max_slots - len(holdings)) + 5, held_set)
+            pending_buys = picked
 
-    # 统计各项真实收益与摩擦透视
     sim_dates = bm_dates[start_t:]
     eq = equity_curve
     peak_eq = np.maximum.accumulate(eq)
@@ -848,45 +859,44 @@ def simulate_v2_100k(
         "calmar": round(calmar, 2), "avg_pos_pct": round(avg_pos, 1),
         "n_trades": len(trade_returns), "avg_hold": round(avg_hold, 1),
         "win_rate": round(win_r, 1), "pl_ratio": round(pl_ratio, 2),
-        "fees_rmb": round(total_fees_rmb, 0),
+        "fees_rmb": round(total_fees, 0),
         "exit_reasons": exit_reasons, "yearly": yearly_stats,
     }
 
 
-def build_live_v2_list(
-    bm_dates: np.ndarray, codes: List[str], mats: Dict[str, np.ndarray],
-    sent: Dict[str, np.ndarray], name_map: Dict[str, str], quotes_map: Dict[str, Dict]
-) -> Tuple[str, List[str]]:
+def build_latest_dual_pool(
+    bm_dates: np.ndarray, bm_slow_reg: np.ndarray, codes: List[str],
+    mats: Dict[str, np.ndarray], name_map: Dict[str, str], quotes_map: Dict[str, Dict]
+) -> Tuple[str, List[str], List[str]]:
     t = len(bm_dates) - 1
     d_str = str(bm_dates[t])
-    s_map = {0: "🔴 退潮核按钮期(建议空仓避险)", 1: "🔵 情绪冰点期(狙击窗口开启)", 2: "🟡 正常轮动期", 3: "🟢 情绪主升期"}
-    hdr = (
-        f"{d_str} | 情绪={s_map[int(sent['state'][t])]} | 涨停={int(sent['zt_cnt'][t])}家 | "
-        f"跌停={int(sent['dt_cnt'][t])}家 | 炸板率={sent['blown_rate'][t]*100:.1f}% | "
-        f"全主板上涨占比={sent['up_ratio'][t]*100:.1f}% | 昨涨停今溢价={sent['yest_zt_prem'][t]:+.2f}%"
-    )
-    us = mats["uscore"][t]; am = mats["amt_yi"][t]; tr = mats["turn"][t]; amp = mats["amp1"][t]
-    pct = mats["pct"][t]; ret5 = mats["ret5"][t]; lsh = mats["lsh"][t]; ush = mats["ush"][t]
-    qsp = mats["qsp15"][t]; bad = mats["live_bad"][t]
+    reg_txt = "🟢 正常进攻期(满编)" if int(bm_slow_reg[t]) == 1 else "🔴 深熊慢刹车期(防守2仓/40%)"
+    sc = mats["score"][t]; st = mats["stage"][t]; tr = mats["turn20"][t]; am = mats["amt_yi"][t]
+    hc = mats["hardcap"][t]; qs = mats["qspikes"][t]; sb = mats["shadow_bal"][t]; vc = mats["vcp"][t]
+    pos = mats["pos250"][t]; cd = mats["costdev"][t]
 
-    m = np.isfinite(us) & (us >= 92.0) & (am >= 0.6) & (qsp == 0) & (bad == 0)
-    idxs = np.where(m)[0]
-    idxs = idxs[np.argsort(-us[idxs])][:12]
-    lines = []
-    for j in idxs:
-        c = codes[int(j)]
-        px = (quotes_map.get(c) or {}).get("raw_price", np.nan)
+    def _fmt(j: int) -> str:
+        c = codes[j]
+        q = quotes_map.get(c) or {}
+        px = q.get("raw_price", np.nan); pe = q.get("pe_ttm", np.nan)
         px_s = f"{px:.2f}" if pd.notna(px) else "-"
-        lines.append(
-            f"- {c} {name_map.get(c, c)} 现价={px_s} | V2反收割分={us[j]:.1f} | "
-            f"当日={pct[j]:+.2f}% 5日={ret5[j]*100:+.1f}% | 换手={tr[j]:.2f}% 振幅={amp[j]*100:.1f}% "
-            f"上影={ush[j]*100:.1f}% 下影={lsh[j]*100:.1f}% 均额={am[j]:.2f}亿"
+        pe_s = f"{pe:.1f}" if pd.notna(pe) else "-"
+        return (
+            f"- {c} {name_map.get(c, c)} 现价={px_s} PE={pe_s} | 分={sc[j]:.1f} | {STAGE_NAMES.get(int(st[j]), '-')} | "
+            f"水位={pos[j]:.0f}% 偏成本={cd[j]:+.1f}% 换手={tr[j]:.2f}% 均额={am[j]:.2f}亿 VCP={vc[j]:.2f} 影线={sb[j]:+.2f}%"
         )
-    return hdr, lines
+
+    valid = np.isfinite(sc) & (hc == 0) & (st != ST_DIST) & (qs == 0)
+    rk = sc.astype(np.float64) + np.clip(np.nan_to_num(sb, nan=0.0), -1.0, 1.5) * 1.5
+    m_z1 = valid & (sc >= 89.0) & (am >= 0.5) & (am <= 4.0) & (tr <= 2.2) & ((st == ST_FIRST) | (st == ST_PULLBACK) | (st == ST_STEADY))
+    m_z2 = valid & (sc >= 87.0) & (am >= 0.4) & (am <= 2.5) & (tr <= 1.8) & (vc <= 0.95)
+    i1 = np.where(m_z1)[0]; i1 = i1[np.argsort(-rk[i1])][:10]
+    i2 = np.where(m_z2)[0]; i2 = i2[np.argsort(-rk[i2])][:10]
+    return f"{d_str} | 慢刹车状态: {reg_txt}", [_fmt(int(j)) for j in i1], [_fmt(int(j)) for j in i2]
 
 
 def main():
-    parser = argparse.ArgumentParser(description="闪电 T+1/T+2 V2.0 · 反向真因子与摩擦穿透验真引擎")
+    parser = argparse.ArgumentParser(description="天平×闪电 V3.0 · 路线1+2合测 10万元6年寻盈PK引擎")
     parser.add_argument("--years", type=int, default=6)
     parser.add_argument("--http-workers", type=int, default=32)
     parser.add_argument("--cache-dir", type=str, default=".cache_evaluator_v11")
@@ -895,9 +905,7 @@ def main():
 
     t_start = time.time()
     pool_df, bm_df, name_map, quotes_map, fetch_note = load_cached_or_fetch(args.cache_dir, args.years, args.http_workers)
-    bm_dates, codes, mats, sent, bm_close = build_v2_matrices(pool_df, bm_df, quotes_map)
-
-    gvn_rows = run_gross_vs_net_audit(mats)
+    bm_dates, bm_slow_reg, codes, mats, bm_close = build_daily_matrices(pool_df, bm_df, quotes_map)
 
     bm_sub = bm_close[130:]
     bm_final = 100000.0 * (bm_sub[-1] / bm_sub[0])
@@ -905,44 +913,60 @@ def main():
     bm_mdd = float(np.min(bm_sub / np.maximum.accumulate(bm_sub) - 1.0)) * 100.0
 
     strategies = [
-        ("V1_尾盘买T+1开盘卖(反向真因子92+·1日轮动·扣0.30%)", "V1"),
-        ("V2_尾盘买T+1收盘卖(反向真因子92+·涨停顺延·扣0.30%)", "V2"),
-        ("V3_尾盘买T+2收盘卖(反向真因子92+·持2日摊薄摩擦)", "V3"),
-        ("V4_盘后选次日买T+2(T晚选->T+1开盘买->T+2收盘卖)", "V4"),
-        ("V5_盘后选次日买T+4(T晚选->T+1开盘买->T+4收盘卖)", "V5"),
-        ("V6_极品狙击降频T+2(仅冰点/主升+95分+低换手超跌)", "V6"),
+        # 【路线 1：5-15天快波段 + 急拉T+1/T+2落袋】
+        ("R1_路线1_快波段5日(中盘启动·急拉+7%落袋·-6%止损)", {
+            "pool_mode": "fast_midcap", "exit_mode": "fast_swing", "use_slow_brake": False,
+            "slots_normal": 4, "slots_bear": 4, "cap_normal": 1.0, "cap_bear": 1.0,
+            "max_hold": 5, "quick_tp": 0.07, "hard_sl": -0.06, "exit_score": 52,
+        }),
+        ("R2_路线1_快波段10日(中盘启动·急拉+10%落袋·-7%止损)", {
+            "pool_mode": "fast_midcap", "exit_mode": "fast_swing", "use_slow_brake": False,
+            "slots_normal": 4, "slots_bear": 4, "cap_normal": 1.0, "cap_bear": 1.0,
+            "max_hold": 10, "quick_tp": 0.10, "hard_sl": -0.07, "exit_score": 52,
+        }),
+        ("R3_路线1_快波段15日(中盘启动·急拉+12%落袋+慢刹车)", {
+            "pool_mode": "fast_midcap", "exit_mode": "fast_swing", "use_slow_brake": True,
+            "slots_normal": 4, "slots_bear": 2, "cap_normal": 1.0, "cap_bear": 0.40,
+            "max_hold": 15, "quick_tp": 0.12, "hard_sl": -0.07, "exit_score": 52,
+        }),
+        # 【路线 2：V1.6 极盈极稳中盘波段 (吃透 40日 IC=+0.1187)】
+        ("R4_路线2_收割IC40(全主板5只·40日轮动·仅派发早跑)", {
+            "pool_mode": "all_top", "exit_mode": "fixed_40d_safe", "use_slow_brake": False,
+            "slots_normal": 5, "slots_bear": 5, "cap_normal": 1.0, "cap_bear": 1.0, "exit_score": 52,
+        }),
+        ("R5_路线2_中盘慢刹车(5只中盘洁净·40日+深熊降2仓)", {
+            "pool_mode": "midcap_clean", "exit_mode": "fixed_40d_safe", "use_slow_brake": True,
+            "slots_normal": 5, "slots_bear": 2, "cap_normal": 1.0, "cap_bear": 0.40, "exit_score": 52,
+        }),
+        ("R6_路线2_双区防卖飞(3核心+2中盘黑马+慢刹车+不设死期)", {
+            "pool_mode": "dual_pyramid", "exit_mode": "score_persist", "use_slow_brake": True,
+            "slots_normal": 5, "slots_bear": 2, "cap_normal": 1.0, "cap_bear": 0.40, "exit_score": 60,
+        }),
     ]
 
     t_sim = time.time()
-    res_list = [simulate_v2_100k(nm, bm_dates, mats, sent, m_id, 100000.0) for nm, m_id in strategies]
-    log(f"[Sim Done] 6套 V2.0 反向真因子 10 万实盘仿真完成 ({time.time()-t_sim:.2f}s)")
+    res_list = [simulate_100k_combined(nm, bm_dates, bm_slow_reg, mats, cfg, 100000.0) for nm, cfg in strategies]
+    log(f"[Sim Done] 路线1+2 共 6 套方案 6 年实盘仿真完成 ({time.time()-t_sim:.2f}s)")
 
-    sent_hdr, live_lines = build_live_v2_list(bm_dates, codes, mats, sent, name_map, quotes_map)
+    hdr_info, z1_lines, z2_lines = build_latest_dual_pool(bm_dates, bm_slow_reg, codes, mats, name_map, quotes_map)
     elapsed = time.time() - t_start
-    now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    now_bj = bj_now_str()
 
     lines = [
-        "=== 闪电V2.0_反向真因子T+1_T+2全主板6年与10万PK数据包 ===",
-        f"[META] 本金=100,000元 | 范围=全沪深主板{len(codes)}只 | 区间={bm_dates[130]}~{bm_dates[-1]} | 数据={fetch_note} | 耗时={elapsed:.0f}秒 | 生成={now_str}",
+        f"=== 天平×闪电V3.0_路线1+2合测_10万元6年寻盈PK数据包 ===",
+        f"[生成时间] {now_bj} | 总耗时={elapsed:.0f}秒",
+        f"[META] 本金=100,000元 | 范围=全沪深主板{len(codes)}只 | 区间={bm_dates[130]}~{bm_dates[-1]} | 摩擦=0.25%+碎股+T+1+涨跌停 | 数据={fetch_note}",
         f"[BENCHMARK] 同期10万买上证指数: 期末={bm_final:,.0f}元 | 年化={bm_cagr:+.2f}% | 最大回撤={bm_mdd:.2f}%",
-        "\n[GROSS_VS_NET 反向真因子五口径毛收益vs扣费后净收益验真(Top5%即>=95分)] 口径 | Rank_IC(胜率) | Top5%单次毛收益 | 双边摩擦 | Top5%扣费净收益(正期率) | Q1减Q5毛超额",
+        "\n[PK_100K 路线1(快波段) vs 路线2(中盘波段) 6年终极对决] 方案 | 期末资金 | 总收益 | 年化(年均盈亏) | 最大回撤(浮亏元) | Calmar | 仓位 | 笔数(均持天/胜率/盈亏比) | 6年摩擦 | 滚动1年(中位/最好/最差/赚钱率)",
     ]
-    for r in gvn_rows:
-        lines.append(
-            f"- {r['label']} | IC={r['ic']:+.4f}({r['ic_win']:.0f}%) | "
-            f"毛={r['top5_gross']:+.3f}% | 费=-{r['fee_pct']:.2f}% | "
-            f"净={r['top5_net']:+.3f}%(胜{r['top5_net_win']:.0f}%) | Q1-Q5={r['q1_q5']:+.3f}%"
-        )
-
-    lines.append("\n[PK_100K 六大V2.0反向真因子方案10万元6年实盘对决] 方案 | 期末资金 | 总收益 | 年化(年均盈亏) | 最大回撤(浮亏元) | Calmar | 均仓位 | 笔数(均持天/胜率/盈亏比) | 6年累计摩擦税费 | 滚动1年(中位/最好/最差/赚钱率)")
     for r in res_list:
         lines.append(
             f"- {r['name']} | 期末={r['final_eq']:,.0f}元 | 总={r['total_ret_pct']:+.1f}% | "
             f"年化={r['cagr_pct']:+.2f}%(约{r['avg_1y_pnl']:+,.0f}元/年) | "
             f"最大回撤={r['max_dd_pct']:.2f}%({r['max_dd_rmb']:+,.0f}元@{r['max_dd_date']}) | "
             f"Calmar={r['calmar']:.2f} | 仓位={r['avg_pos_pct']:.0f}% | "
-            f"交易={r['n_trades']}笔(均{r['avg_hold']:.1f}天/胜{r['win_rate']:.1f}%/盈亏比{r['pl_ratio']:.2f}) | "
-            f"累计摩擦={r['fees_rmb']:,.0f}元 | "
+            f"交易={r['n_trades']}笔(均{r['avg_hold']:.0f}天/胜{r['win_rate']:.1f}%/盈亏比{r['pl_ratio']:.2f}) | "
+            f"摩擦={r['fees_rmb']:,.0f}元 | "
             f"滚动1年:[中位{r['med_1y_ret']:+.1f}% / 最好{r['best_1y_ret']:+.1f}% / 最差{r['worst_1y_ret']:+.1f}% / 赚钱率{r['pos_1y_win']:.0f}%]"
         )
 
@@ -951,23 +975,30 @@ def main():
         yp = [f"{y['year']}:{y['ret_pct']:+.1f}%({y['pnl_100k']:+,.0f}元,撤{y['mdd_pct']:.1f}%,仓{y['avg_pos']:.0f}%)" for y in r["yearly"]]
         lines.append(f"- {r['name'][:14]} | " + " | ".join(yp))
 
-    lines.append(f"\n[LIVE_SENTIMENT 最新交易日情绪温度计] {sent_hdr}")
-    lines.append("[LIVE_V2_TOP12 反向真因子92+精选观察池 (极低换手+极窄振幅+零上下影+静默超跌)]")
-    lines.extend(live_lines if live_lines else ["- 当日无符合条件标的"])
-    lines.append("=== END OF V2.0 REPORT ===")
+    lines.append("\n[EXIT_BREAKDOWN 真实成交离场分布]")
+    for r in res_list:
+        ex_s = " ".join(f"{k}:{v}" for k, v in sorted(r["exit_reasons"].items(), key=lambda kv: -kv[1]))
+        lines.append(f"- {r['name'][:14]} | {ex_s}")
+
+    lines.append(f"\n[LIVE_DUAL_ZONE 最新实盘双区候选池 ({hdr_info})]")
+    lines.append("[一区 · 89+中盘核心启动/回踩区 (均额0.5~4亿 · 换手<=2.2% · 0量化上影)]")
+    lines.extend(z1_lines if z1_lines else ["- 当日无符合条件标的"])
+    lines.append("\n[二区 · 87+中盘零上影VCP黑马区 (均额0.4~2.5亿 · 换手<=1.8% · VCP<=0.95)]")
+    lines.extend(z2_lines if z2_lines else ["- 当日无符合条件标的"])
+    lines.append("=== END OF V3.0 COMBINED REPORT ===")
 
     ai_text = "\n".join(lines)
     if os.path.dirname(args.text_output):
         os.makedirs(os.path.dirname(args.text_output), exist_ok=True)
     with open(args.text_output, "w", encoding="utf-8") as f:
         f.write(ai_text)
-    log(f"[TXT] V2.0 报告已保存: {args.text_output}")
+    log(f"[TXT] 报告已写入: {args.text_output}")
 
     gh_summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if gh_summary:
         try:
             with open(gh_summary, "a", encoding="utf-8") as sf:
-                sf.write("### ⚡ 闪电 V2.0 · 反向真因子 T+1/T+2 6年盲测与10万PK（已发至「发行版」直下TXT）\n\n```text\n")
+                sf.write(f"### 💰 天平×闪电 V3.0 路线1+2合测报告（{now_bj}）\n\n```text\n")
                 sf.write(ai_text)
                 sf.write("\n```\n")
         except Exception as exc:
