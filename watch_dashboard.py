@@ -136,6 +136,8 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
         is_fri_buy_block = False
     mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_fri_buy_block))
     nuke_safe = bool(dt_cnt < 25)
+    sh_ret20 = round((cur_c / closes[-21] - 1.0) * 100.0, 2) if len(closes) >= 21 and closes[-21] > 0 else 0.0
+    sh_ret60 = round((cur_c / closes[-61] - 1.0) * 100.0, 2) if len(closes) >= 61 and closes[-61] > 0 else 0.0
     return {
         "sh_ma20": round(sh_ma20, 2),
         "sh_bull20": sh_bull20,
@@ -143,6 +145,8 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
         "sh_above60": sh_above60,
         "sh_ma20_slope_pct": round(ma20_slope, 2),
         "sh_ma60_safe": sh_ma60_safe,
+        "sh_ret20": sh_ret20,
+        "sh_ret60": sh_ret60,
         "mkt_up_ok": mkt_up_ok,
         "nuke_safe": nuke_safe,
         "f05_gate_ok": bool(sh_bull20 and mkt_up_ok and nuke_safe),
@@ -362,12 +366,15 @@ def fetch_em_sector_flow_top_bot():
 
 
 
-def calc_six_dim_diag_score_py(df_ohlcv, res: dict, deep_audit: dict, lw_3layer: dict, sec_info: dict = None) -> dict:
+def calc_six_dim_diag_score_py(
+    df_ohlcv, res: dict, deep_audit: dict, lw_3layer: dict,
+    sec_info: dict = None, sh_ret20: float = 0.0, sh_ret60: float = 0.0
+) -> dict:
     """
-    独立自选/诊股「六维全息诊股评分（满分100分，云端与手机本地100%同一公式）」：
-    ① 低位安全垫(20) ② 筹码与盈亏比(25) ③ 周日双周期趋势(15)
-    ④ 量价吸筹结构(15) ⑤ 老王主力真伪(15) ⑥ 基本面与主线(10)
-    老王明拉暗砸/大流出红灯一票否决：总分硬锁 <= 39 分！
+    V21.5 独立自选/诊股「六维全息诊股评分（云端与手机本地100%同一公式 · 融合RS/防滞涨/僵尸股拦截/防踩踏）」：
+    ① 低位安全垫(20) ② 筹码与盈亏比(25) ③ 周日趋势与相对大盘RS(15)
+    ④ 量价吸筹与K线防诱多(15) ⑤ 老王主力真伪(15·未验记待验绝不定好坏) ⑥ 基本面·流动性·防踩踏(10)
+    硬约束：未验老王满85底分不给好坏结论；20日均成交额<3000万僵尸股硬锁<=45分；老王红灯硬锁<=39分；亏损/排雷硬锁<=35分。
     """
     da = deep_audit if isinstance(deep_audit, dict) else {}
     lw = lw_3layer if isinstance(lw_3layer, dict) else {}
@@ -419,42 +426,102 @@ def calc_six_dim_diag_score_py(df_ohlcv, res: dict, deep_audit: dict, lw_3layer:
     s2 = max(0, min(25, int(round(s2))))
     t2 = f"压顶{ov:.1f}% · 盈亏比{rr:.1f}:1"
 
-    # 3) 周日双周期趋势 (15分：零成本由日K合成周K MA5/MA10)
-    wk_bull = False
-    wk_flat = True
+    # 从日线提取周线、RS、K线防诱多、流动性与防踩踏微结构指标
+    wk_bull, wk_flat = False, True
+    rs_excess = 0.0
+    has_rs = False
+    vol_ratio5_20 = 1.0
+    vol_today_20 = 1.0
+    ret5d = 0.0
+    upper_shadow = 0.0
+    avg_amt20_wan = 0.0
+    min_ret20 = 0.0
     try:
-        if df_ohlcv is not None and len(df_ohlcv) >= 35:
-            closes_d = [float(x) for x in df_ohlcv["close"].tolist() if float(x or 0) > 0]
-            wk_c = [closes_d[k] for k in range(len(closes_d) - 1, -1, -5)][::-1]
-            if len(wk_c) >= 10:
-                w5 = sum(wk_c[-5:]) / 5.0
-                w10 = sum(wk_c[-10:]) / 10.0
-                w_now = wk_c[-1]
-                wk_bull = bool(w_now >= w5 and w5 >= w10 * 0.992)
-                wk_flat = bool(w_now >= w10 * 0.97)
+        if df_ohlcv is not None and len(df_ohlcv) >= 21:
+            closes_d = [float(x) for x in df_ohlcv["close"].tolist()]
+            opens_d = [float(x) for x in df_ohlcv["open"].tolist()] if "open" in df_ohlcv.columns else closes_d
+            highs_d = [float(x) for x in df_ohlcv["high"].tolist()] if "high" in df_ohlcv.columns else closes_d
+            vols_d = [float(x) for x in df_ohlcv["vol"].tolist()] if "vol" in df_ohlcv.columns else (
+                [float(x) for x in df_ohlcv["volume"].tolist()] if "volume" in df_ohlcv.columns else []
+            )
+            amts_d = [float(x) for x in df_ohlcv["amount"].tolist()] if "amount" in df_ohlcv.columns else []
+            n_d = len(closes_d)
+
+            if n_d >= 35:
+                wk_c = [closes_d[k] for k in range(n_d - 1, -1, -5) if closes_d[k] > 0][::-1]
+                if len(wk_c) >= 10:
+                    w5 = sum(wk_c[-5:]) / 5.0
+                    w10 = sum(wk_c[-10:]) / 10.0
+                    w_now = wk_c[-1]
+                    wk_bull = bool(w_now >= w5 and w5 >= w10 * 0.992)
+                    wk_flat = bool(w_now >= w10 * 0.97)
+
+            if n_d >= 21 and closes_d[-21] > 0 and closes_d[-1] > 0:
+                ret20_s = (closes_d[-1] / closes_d[-21] - 1.0) * 100.0
+                ex20 = ret20_s - float(sh_ret20 or 0.0)
+                if n_d >= 61 and closes_d[-61] > 0:
+                    ret60_s = (closes_d[-1] / closes_d[-61] - 1.0) * 100.0
+                    ex60 = ret60_s - float(sh_ret60 or 0.0)
+                    rs_excess = round(0.65 * ex20 + 0.35 * ex60, 1)
+                else:
+                    rs_excess = round(ex20, 1)
+                has_rs = True
+
+            if n_d >= 6 and closes_d[-6] > 0:
+                ret5d = (closes_d[-1] / closes_d[-6] - 1.0) * 100.0
+            if closes_d[-1] > 0:
+                upper_shadow = max(0.0, (highs_d[-1] - max(opens_d[-1], closes_d[-1])) / closes_d[-1] * 100.0)
+            vol_today_20 = 1.0
+            if len(vols_d) >= 20:
+                v5 = sum(vols_d[-5:]) / 5.0
+                v20 = sum(vols_d[-20:]) / 20.0
+                if v20 > 0:
+                    vol_ratio5_20 = v5 / v20
+                    vol_today_20 = vols_d[-1] / v20
+
+            if len(amts_d) >= 20:
+                avg_amt20_wan = round(sum(amts_d[-20:]) / 20.0 / 10000.0, 1)
+            elif len(vols_d) >= 20:
+                avg_amt20_wan = round(sum(closes_d[k] * vols_d[k] / 100.0 for k in range(n_d - 20, n_d)) / 20.0, 1)
+
+            if n_d >= 21:
+                day_rets = [
+                    (closes_d[k] / closes_d[k - 1] - 1.0) * 100.0
+                    for k in range(n_d - 20, n_d)
+                    if closes_d[k - 1] > 0
+                ]
+                if day_rets:
+                    min_ret20 = round(min(day_rets), 1)
     except Exception:
         pass
-    lights = int(r.get("lights") or 0)
-    s3 = (7 if wk_bull else (4 if wk_flat else 1)) + min(max(lights, 0), 6)
-    if lights >= 5 and wk_bull:
-        s3 += 2
-    elif lights >= 3 and wk_flat:
-        s3 += 1
-    s3 = max(0, min(15, int(round(s3))))
-    t3 = f"周线{'多头' if wk_bull else ('走平' if wk_flat else '空头')} · {lights}灯亮"
 
-    # 4) 量价吸筹结构 (15分)
+    # 3) 周日趋势与相对大盘RS (15分：周线5 + 六灯6 + RS超额4)
+    lights = int(r.get("lights") or 0)
+    rs_sc = (4 if rs_excess >= 5.0 else (3 if rs_excess >= 0.0 else (2 if rs_excess >= -5.0 else (1 if rs_excess >= -10.0 else 0)))) if has_rs else 2
+    s3 = (5 if wk_bull else (3 if wk_flat else 1)) + min(max(lights, 0), 6) + rs_sc
+    s3 = max(0, min(15, int(round(s3))))
+    rs_txt = f" · RS{rs_excess:+.1f}%" if has_rs else ""
+    t3 = f"周线{'多头' if wk_bull else ('走平' if wk_flat else '空头')} · {lights}灯{rs_txt}"
+
+    # 4) 量价吸筹与K线防诱多 (15分：融入放量长上影滞涨扣分 + 缩量抗跌加分)
     udv10 = v98.to_float(da.get("udv10"), 1.0)
     vwap_hold = bool(r.get("vwap_hold", True))
     s4 = 0
-    s4 += 9 if udv10 >= 1.35 else (7 if udv10 >= 1.15 else (4 if udv10 >= 0.92 else 1))
+    s4 += 8 if udv10 >= 1.35 else (6 if udv10 >= 1.15 else (4 if udv10 >= 0.92 else 1))
     s4 += 4 if vwap_hold else 1
     if lights >= 4 and udv10 >= 1.15:
         s4 += 2
+    k_warn = ""
+    if ret5d >= 0.0 and max(vol_ratio5_20, vol_today_20) >= 2.0 and upper_shadow > 3.0:
+        s4 -= 4
+        k_warn = " · 放量长上影滞涨"
+    elif -3.0 <= ret5d < 0.0 and vol_ratio5_20 < 0.90:
+        s4 += 2
+        k_warn = " · 缩量抗跌"
     s4 = max(0, min(15, int(round(s4))))
-    t4 = f"十日量比{udv10:.2f}倍 · {'稳均价' if vwap_hold else '压均价'}"
+    t4 = f"十日量比{udv10:.2f}倍 · {'稳均价' if vwap_hold else '压均价'}{k_warn}"
 
-    # 5) 老王主力真伪 (15分)
+    # 5) 老王主力真伪 (15分 · 铁律：未验绝不塞占位分、绝不定好坏！)
     lw_tier = str(lw.get("tier") or "none")
     has_lw = bool(lw.get("has_lw"))
     if has_lw:
@@ -469,48 +536,85 @@ def calc_six_dim_diag_score_py(df_ohlcv, res: dict, deep_audit: dict, lw_3layer:
             s5 = 0
             t5 = "暗盘出逃红牌"
     else:
-        s5 = 7
-        t5 = "待验老王"
+        s5 = None
+        t5 = "尚未验老王（验完出好坏结论）"
 
-    # 6) 基本面与主线 (10分)
+    # 6) 基本面·流动性·防踩踏 (10分 + 20日均额<3000万僵尸股硬锁<=45分 + 近20日单日<=-8%踩踏扣分)
     is_loss = bool(r.get("is_loss", False))
     has_risk = bool(r.get("has_fatal_risk", False))
     is_lone = bool(si.get("is_lone_wolf", False))
     peer_cnt = int(si.get("peer_sig_cnt") or 0)
-    s6 = 0 if (is_loss or has_risk) else (10 if peer_cnt >= 2 else (4 if is_lone else 7))
-    t6 = "排雷/亏损硬伤" if (is_loss or has_risk) else ("主线同业共振" if peer_cnt >= 2 else ("弱势板块孤狼" if is_lone else "基本面安全"))
+    is_zombie = bool(0.0 < avg_amt20_wan < 3000.0)
+    has_crash20 = bool(min_ret20 <= -8.0)
 
-    total = s1 + s2 + s3 + s4 + s5 + s6
-    if has_lw and lw_tier == "red":
-        total = min(total, 39)
-    if has_risk or is_loss:
-        total = min(total, 35)
-    total = max(5, min(100, int(round(total))))
-
-    if total >= 78 and lw_tier != "red":
-        grade, tone = "极佳·低位轻压重点盯", "good"
-    elif total >= 62 and lw_tier != "red":
-        grade, tone = "良好·可跟踪等拐点", "wait"
-    elif total >= 46 and lw_tier != "red":
-        grade, tone = "一般·观察勿盲追", "warn"
+    if is_loss or has_risk:
+        s6 = 0
+        t6_parts = ["排雷/亏损硬伤"]
     else:
-        grade, tone = "较弱/否决·暂不介入", "bad"
+        s6 = 9 if peer_cnt >= 2 else (4 if is_lone else 7)
+        t6_parts = ["主线同业共振" if peer_cnt >= 2 else ("弱势板块孤狼" if is_lone else "基本面安全")]
+        if is_zombie:
+            s6 = min(s6, 1)
+            t6_parts.append(f"僵尸股(日均{avg_amt20_wan:.0f}万)")
+        elif avg_amt20_wan >= 30000.0:
+            s6 += 2
+            t6_parts.append(f"日均{avg_amt20_wan / 10000.0:.1f}亿")
+        elif avg_amt20_wan >= 10000.0:
+            s6 += 1
+        if has_crash20:
+            s6 -= 3
+            t6_parts.append(f"20日踩踏({min_ret20:.1f}%)")
+    s6 = max(0, min(10, int(round(s6))))
+    t6 = " · ".join(t6_parts)
+
+    pre_total = max(5, min(85, int(round(s1 + s2 + s3 + s4 + s6))))
+    if is_zombie:
+        pre_total = min(pre_total, 45)
+    if has_lw:
+        total = s1 + s2 + s3 + s4 + int(s5 or 0) + s6
+        if is_zombie:
+            total = min(total, 45)
+        if lw_tier == "red":
+            total = min(total, 39)
+        if has_risk or is_loss:
+            total = min(total, 35)
+        total = max(5, min(100, int(round(total))))
+        if is_zombie:
+            grade, tone = "流动性不足·僵尸股暂避", "bad"
+        elif total >= 78 and lw_tier != "red":
+            grade, tone = "极佳·低位轻压重点盯", "good"
+        elif total >= 62 and lw_tier != "red":
+            grade, tone = "良好·可跟踪等拐点", "wait"
+        elif total >= 46 and lw_tier != "red":
+            grade, tone = "一般·观察勿盲追", "warn"
+        else:
+            grade, tone = "较弱/否决·暂不介入", "bad"
+    else:
+        total = pre_total
+        grade, tone = "⏳ 待验老王 · 暂不定好坏", "wait"
 
     return {
         "total": total,
+        "pre_total": pre_total,
+        "max_total": 100 if has_lw else 85,
+        "has_lw": has_lw,
+        "is_zombie": is_zombie,
+        "avg_amt20_wan": avg_amt20_wan,
+        "has_crash20": has_crash20,
+        "min_ret20": min_ret20,
+        "rs_excess": rs_excess,
         "grade": grade,
         "tone": tone,
-        "summary": f"诊{total}分 · {grade}",
+        "summary": (f"诊{total}分 · {grade}" if has_lw else f"验前底分{total}/85 · 待验老王"),
         "dims": [
             {"k": "pos", "name": "低位安全垫", "sc": s1, "max": 20, "tip": t1},
             {"k": "chip", "name": "筹码与盈亏比", "sc": s2, "max": 25, "tip": t2},
-            {"k": "trend", "name": "周日双周期", "sc": s3, "max": 15, "tip": t3},
-            {"k": "vol", "name": "量价吸筹", "sc": s4, "max": 15, "tip": t4},
+            {"k": "trend", "name": "周日趋势与RS", "sc": s3, "max": 15, "tip": t3},
+            {"k": "vol", "name": "量价与防滞涨", "sc": s4, "max": 15, "tip": t4},
             {"k": "lw", "name": "老王主力", "sc": s5, "max": 15, "tip": t5},
-            {"k": "fund", "name": "基本面主线", "sc": s6, "max": 10, "tip": t6},
+            {"k": "fund", "name": "基本面与流动性", "sc": s6, "max": 10, "tip": t6},
         ],
     }
-
 
 def calc_continuous_health_score_py(res: dict) -> int:
     """
@@ -1606,7 +1710,7 @@ def main():
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
-            "sh_pct": f"{idx_info['pct']:+.2f}", "sh_ma20": sh_ma20, "sh_bull20": sh_bull20,
+            "sh_pct": f"{idx_info['pct']:+.2f}", "sh_ma20": sh_ma20, "sh_bull20": sh_bull20, "sh_ret20": sh_macro.get("sh_ret20", 0.0), "sh_ret60": sh_macro.get("sh_ret60", 0.0),
             "g3_gate": g3_gate, "sys2_gate": sh_macro, "plugins": plugins_manifest,
             "v19_modes": v98.SYS1_PLUGIN_CONFIG["risk_modes"], "default_risk_mode": V19_RISK_MODE,
             "env": env_txt, "market_breadth": market_breadth, "breadth_history": br_hist,
@@ -1940,7 +2044,7 @@ def main():
             df_ohlcv=df_stock, res=res, lw_eval=lw_3layer,
             sector_info=sec_info, ruler=primary_ruler, is_holding=is_holding,
         )
-        diag_6d_obj = calc_six_dim_diag_score_py(df_stock, res, deep_audit_full, lw_3layer, sec_info=sec_info)
+        diag_6d_obj = calc_six_dim_diag_score_py(df_stock, res, deep_audit_full, lw_3layer, sec_info=sec_info, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
         if isinstance(bs_info, dict) and bs_info.get("hit"):
             bs_cnt += 1
             apply_black_swan_veto_to_cards(
@@ -2170,6 +2274,8 @@ def main():
         "sh_pct": f"{idx_info['pct']:+.2f}",
         "sh_ma20": sh_ma20,
         "sh_bull20": sh_bull20,
+        "sh_ret20": sh_macro.get("sh_ret20", 0.0),
+        "sh_ret60": sh_macro.get("sh_ret60", 0.0),
         "g3_gate": g3_gate,
         "sys2_gate": sh_macro,
         "plugins": plugins_manifest,
