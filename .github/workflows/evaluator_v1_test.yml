@@ -1,10 +1,10 @@
-name: "⚖️ 天平 V1.2 · 极速纯TXT盲测与全景评价"
+name: "⚖️ 天平 V1.3 · 极速纯TXT去悖论盲测"
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "运行模式（fast_sample 300只约40秒；full_mainboard 全主板约2分钟）"
+        description: "运行模式（fast_sample 300只约10秒；full_mainboard 全主板约2分钟）"
         required: true
         default: "fast_sample"
         type: choice
@@ -27,7 +27,7 @@ permissions:
   contents: write
 
 jobs:
-  run-evaluator-v12:
+  run-evaluator-v13:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -45,14 +45,14 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: 极速安装精简依赖 (已移除多余包)
+      - name: 极速安装精简依赖
         run: pip install --no-cache-dir numpy pandas pyarrow requests
 
       - name: 生成本周缓存键
         id: week_key
         run: echo "key=$(date +%Y-W%V)" >> "$GITHUB_OUTPUT"
 
-      - name: 挂载主板6年HTTP共享缓存池 (直接复用V1.1已缓存数据)
+      - name: 挂载主板6年HTTP共享缓存池 (直接秒级复用已有数据)
         uses: actions/cache@v4
         with:
           path: .cache_evaluator_v11
@@ -61,14 +61,14 @@ jobs:
             evaluator-v11-pool-${{ github.event.inputs.years }}y-${{ steps.week_key.outputs.key }}-
             evaluator-v11-pool-${{ github.event.inputs.years }}y-
 
-      - name: 运行天平 V1.2 极速引擎
+      - name: 运行天平 V1.3 极速引擎
         run: |
           python -u evaluator_v1_engine.py \
             --mode "${{ github.event.inputs.mode }}" \
             --stock "${{ github.event.inputs.stock_code }}" \
             --years "${{ github.event.inputs.years }}" \
             --sample-size 300 \
-            --http-workers 28 \
+            --http-workers 30 \
             --max-fetch-sec 150 \
             --cache-dir .cache_evaluator_v11 \
             --text-output docs/evaluator_v1_ai_report.txt
@@ -82,7 +82,7 @@ jobs:
             echo "文本无变化，跳过提交"
             exit 0
           fi
-          git commit -m "📊 更新天平 V1.2 极速复盘TXT (${{ github.event.inputs.mode }})"
+          git commit -m "📊 更新天平 V1.3 极速复盘TXT (${{ github.event.inputs.mode }})"
           for i in 1 2 3; do
             git pull --rebase origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}" && break
             sleep 2
