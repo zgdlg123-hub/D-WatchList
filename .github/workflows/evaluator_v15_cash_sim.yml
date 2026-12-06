@@ -1,4 +1,4 @@
-name: "⚡ 闪电 T+1/T+2 · 超短线全主板6年盲测与10万PK (发行版直下TXT)"
+name: "💰 天平×闪电 V3.0 · 路线1+2合测 10万6年寻盈PK (发行版带时间戳直下TXT)"
 
 on:
   workflow_dispatch:
@@ -13,11 +13,12 @@ permissions:
   contents: write
 
 jobs:
-  run-t1-t2-pk:
+  run-v3-combined-pk:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       PYTHONUNBUFFERED: "1"
+      TZ: "Asia/Shanghai"
 
     steps:
       - name: 拉取仓库代码
@@ -34,42 +35,46 @@ jobs:
       - name: 极速安装精简依赖
         run: pip install --no-cache-dir numpy pandas pyarrow requests
 
-      - name: 生成本周缓存键
-        id: week_key
-        run: echo "key=$(date +%Y-W%V)" >> "$GITHUB_OUTPUT"
+      - name: 生成北京时间标识与本周缓存键
+        id: ts
+        run: |
+          echo "week=$(date +%Y-W%V)" >> "$GITHUB_OUTPUT"
+          echo "tag=pk-$(date +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
+          echo "title_ts=$(date +%m-%d_%H:%M)" >> "$GITHUB_OUTPUT"
+          echo "file_ts=$(date +%Y%m%d_%H%M)" >> "$GITHUB_OUTPUT"
+          echo "bj_full=$(date '+%Y-%m-%d %H:%M:%S 北京时间')" >> "$GITHUB_OUTPUT"
 
       - name: 挂载全主板3190只6年缓存池 (0秒复用已有数据包)
         uses: actions/cache@v4
         with:
           path: .cache_evaluator_v11
-          key: evaluator-v11-pool-${{ github.event.inputs.years }}y-${{ steps.week_key.outputs.key }}-${{ github.run_id }}
+          key: evaluator-v11-pool-${{ github.event.inputs.years }}y-${{ steps.ts.outputs.week }}-${{ github.run_id }}
           restore-keys: |
-            evaluator-v11-pool-${{ github.event.inputs.years }}y-${{ steps.week_key.outputs.key }}-
+            evaluator-v11-pool-${{ github.event.inputs.years }}y-${{ steps.ts.outputs.week }}-
             evaluator-v11-pool-${{ github.event.inputs.years }}y-
 
-      - name: 运行闪电 T+1/T+2 全主板6年盲测与10万PK引擎
+      - name: 运行路线1+2合测 10万元6年寻盈PK引擎
         run: |
           python -u evaluator_v15_sim.py \
             --years "${{ github.event.inputs.years }}" \
             --http-workers 32 \
             --cache-dir .cache_evaluator_v11 \
-            --text-output docs/t1_t2_report.txt
+            --text-output "docs/pk_v3_${{ steps.ts.outputs.file_ts }}.txt"
+          cp "docs/pk_v3_${{ steps.ts.outputs.file_ts }}.txt" docs/t1_t2_report.txt
 
-      - name: 发布到 GitHub 发行版 (手机APP主页点「发行版」直接下载TXT)
+      - name: 发布全新带时间戳发行版 (手机APP主页「发行版」置顶直下TXT)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="latest-t1-t2-report"
-          TITLE="⚡ 闪电 T+1/T+2 · 超短线6年盲测与10万PK报告 (直下TXT)"
-          NOTES="自动更新于 $(date -u '+%Y-%m-%d %H:%M UTC')。直接点击下方 t1_t2_report.txt 即可下载发送给 AI 复盘。"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
-            gh release upload "$TAG" docs/t1_t2_report.txt --clobber
-          else
-            gh release create "$TAG" docs/t1_t2_report.txt --title "$TITLE" --notes "$NOTES" --latest
-          fi
+          TAG="${{ steps.ts.outputs.tag }}"
+          TITLE="💰 [${{ steps.ts.outputs.title_ts }}] 路线1+2合测 · 10万6年寻盈PK报告"
+          NOTES="生成时间：${{ steps.ts.outputs.bj_full }}。直接点击下方带时间戳的 .txt 附件即可下载，绝不与旧版混淆！"
+          gh release create "$TAG" "docs/pk_v3_${{ steps.ts.outputs.file_ts }}.txt" \
+            --title "$TITLE" \
+            --notes "$NOTES" \
+            --latest
 
-      - name: 同步备份纯文本到仓库 docs 目录
+      - name: 同步备份最新纯文本到仓库 docs 目录
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -78,7 +83,7 @@ jobs:
             echo "文本无变化，跳过提交"
             exit 0
           fi
-          git commit -m "⚡ 更新闪电 T+1/T+2 6年盲测与10万PK报告"
+          git commit -m "💰 更新V3.0路线1+2合测报告 (${{ steps.ts.outputs.title_ts }})"
           for i in 1 2 3; do
             git pull --rebase origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}" && break
             sleep 2
