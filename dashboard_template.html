@@ -615,6 +615,73 @@
       font-size: 11.2px; color: #cbd5e1;
     }
     .detail-sheet.is-diag-mode .view-switch { display: none; }
+    /* ===== V20.6 第一眼超大号评分看板 ＋ 三套评价体系得分总览条 ===== */
+    .score-hero-card {
+      background: linear-gradient(155deg, rgba(255,212,102,0.18), var(--detail-card) 56%);
+      border: 1.8px solid var(--border-strong); border-radius: 15px; padding: 13px 14px; margin-bottom: 10px;
+      box-shadow: inset 0 1px 0 var(--bevel-top), 0 10px 30px rgba(0,0,0,0.46);
+    }
+    .score-hero-card.good { border-color: #22e58b; background: linear-gradient(150deg, rgba(16,185,129,0.24), var(--detail-card) 60%); }
+    .score-hero-card.bad { border-color: #ff4d5a; background: linear-gradient(150deg, rgba(220,38,38,0.26), var(--detail-card) 60%); }
+    .score-hero-card.pending { border-color: #f5c242; background: linear-gradient(150deg, rgba(245,158,11,0.22), var(--detail-card) 60%); }
+    .sh-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .sh-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .sh-eyebrow { font-size: 11.4px; font-weight: 900; color: #ffe082; letter-spacing: 0.3px; }
+    .sh-num-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .sh-big-num {
+      font-size: 46px; font-weight: 900; line-height: 1; letter-spacing: -1px;
+      font-variant-numeric: tabular-nums; color: #ffe082;
+      text-shadow: 0 3px 18px rgba(255,224,130,0.38);
+    }
+    @media (max-width: 520px) { .sh-big-num { font-size: 40px; } }
+    .sh-big-num.good { color: #34f59f; text-shadow: 0 3px 18px rgba(52,245,159,0.36); }
+    .sh-big-num.bad { color: #ff6b7a; text-shadow: 0 3px 18px rgba(255,107,122,0.36); }
+    .sh-big-num.pending { color: #fde047; text-shadow: 0 3px 18px rgba(253,224,71,0.34); }
+    .sh-big-num.muted { font-size: 28px; color: #94a3b8; text-shadow: none; }
+    .sh-big-den { font-size: 13px; font-weight: 800; color: #cbd5e1; }
+    .sh-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    @media (max-width: 520px) { .sh-right { align-items: flex-start; width: 100%; } }
+    .sh-status {
+      font-size: 11.8px; font-weight: 900; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(6,9,16,0.68); color: #ffe082;
+    }
+    .sh-status.good { border-color: #22e58b; color: #6ee7b7; background: rgba(16,185,129,0.22); }
+    .sh-status.bad { border-color: #ff4d5a; color: #fecdd3; background: rgba(220,38,38,0.28); }
+    .sh-status.pending { border-color: #f5c242; color: #fef08a; background: rgba(217,119,6,0.28); }
+    .sh-lw-cta {
+      border: none; border-radius: 10px; padding: 8px 13px; font-size: 12.6px; font-weight: 900;
+      cursor: pointer; background: var(--gold-grad); color: var(--gold-text-on);
+      box-shadow: var(--gold-glow); white-space: nowrap;
+    }
+    .sh-tri-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+      margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--border-subtle);
+    }
+    @media (max-width: 460px) { .sh-tri-strip { gap: 5px; } }
+    .sh-tri-box {
+      border: 1.4px solid var(--border-subtle); background: rgba(6,9,16,0.62);
+      border-radius: 10px; padding: 7.5px 6px; text-align: center; cursor: pointer;
+      transition: all .14s; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .sh-tri-box:active { transform: scale(0.98); }
+    .sh-tri-box.active { border-color: var(--gold); background: rgba(255,212,102,0.16); box-shadow: 0 0 0 2px rgba(255,212,102,0.22); }
+    .sh-tri-box.active.s2 { border-color: #2dd4bf; background: rgba(20,184,166,0.20); box-shadow: 0 0 0 2px rgba(45,212,191,0.22); }
+    .sh-tri-k { font-size: 10.6px; font-weight: 900; color: #cbd5e1; white-space: nowrap; }
+    .sh-tri-v { font-size: 19px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; color: #ffe082; }
+    .sh-tri-v.good { color: #34f59f; }
+    .sh-tri-v.bad { color: #ff6b7a; }
+    .sh-tri-v.muted { font-size: 13.5px; color: #94a3b8; line-height: 1.5; }
+    .sh-tri-sub { font-size: 9.8px; font-weight: 700; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .lw-gate-banner {
+      background: rgba(217,119,6,0.22); border: 1.4px solid rgba(251,191,36,0.72);
+      border-radius: 11px; padding: 10px 11px; margin-bottom: 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .lw-gate-txt { font-size: 12.4px; font-weight: 800; color: #fef08a; line-height: 1.5; flex: 1; min-width: 190px; }
+    .lw-gate-txt b { color: #ffffff; }
+    .sc-badge.pending-lw { background: rgba(245,158,11,0.24); color: #fde68a; border: 1px solid rgba(251,191,36,0.62); }
+    .chip.score-mini { background: rgba(255,212,102,0.14); color: #ffe082; border: 1px solid rgba(255,212,102,0.38); font-variant-numeric: tabular-nums; }
+    html[data-theme="ivory_gold"] .chip.score-mini { background: #fdf3d7; color: #9a6708; border-color: #dfc075; }
     .pdec-card {
       background: linear-gradient(155deg, rgba(255,212,102,0.14), var(--detail-card) 58%);
       border: 1.6px solid var(--border-strong); border-radius: 14px; padding: 12px 13px; margin-bottom: 10px;
@@ -1989,10 +2056,10 @@ function calcSixDimDiagJs(bars, r, da, lw) {
   s4 = Math.max(0, Math.min(15, Math.round(s4)));
   const t4 = `十日量比${udv10.toFixed(2)}倍 · ${vwapHold ? "稳均价" : "压均价"}`;
 
-  // 5) 老王主力真伪 (15分)
+  // 5) 老王主力真伪 (15分 — 未验前绝不凭空给分、绝不出好坏结论！)
   const hasLw = Boolean(l.has_lw);
   const lwTier = String(l.tier || "none");
-  let s5 = 7, t5 = "待验老王";
+  let s5 = 0, t5 = "尚未验老王（验完出好坏结论）";
   if (hasLw) {
     if (lwTier === "green") {
       const tp = Number(l.tot_pct != null ? l.tot_pct : 1.0);
@@ -2014,47 +2081,143 @@ function calcSixDimDiagJs(bars, r, da, lw) {
   const s6 = (isLoss || hasRisk) ? 0 : (isRes ? 10 : (isLone ? 4 : 7));
   const t6 = (isLoss || hasRisk) ? "排雷/亏损硬伤" : (isRes ? "主线同业共振" : (isLone ? "弱势板块孤狼" : "基本面安全"));
 
-  let total = s1 + s2 + s3 + s4 + s5 + s6;
+  const preTotal = Math.max(5, Math.min(85, Math.round(s1 + s2 + s3 + s4 + s6)));
+  let total = hasLw ? (s1 + s2 + s3 + s4 + s5 + s6) : preTotal;
   if (hasLw && lwTier === "red") total = Math.min(total, 39);
-  if (hasRisk || isLoss) total = Math.min(total, 35);
-  total = Math.max(5, Math.min(100, Math.round(total)));
+  if (hasLw && (hasRisk || isLoss)) total = Math.min(total, 35);
+  total = Math.max(5, Math.min(hasLw ? 100 : 85, Math.round(total)));
 
-  let grade = "较弱/否决·暂不介入", tone = "bad";
-  if (total >= 78 && lwTier !== "red") { grade = "极佳·低位轻压重点盯"; tone = "good"; }
-  else if (total >= 62 && lwTier !== "red") { grade = "良好·可跟踪等拐点"; tone = "wait"; }
-  else if (total >= 46 && lwTier !== "red") { grade = "一般·观察勿盲追"; tone = "warn"; }
+  let grade = "⏳ 待验老王 · 暂不定好坏", tone = "wait";
+  if (hasLw) {
+    grade = "较弱/否决·暂不介入"; tone = "bad";
+    if (total >= 78 && lwTier !== "red") { grade = "极佳·低位轻压重点盯"; tone = "good"; }
+    else if (total >= 62 && lwTier !== "red") { grade = "良好·可跟踪等拐点"; tone = "wait"; }
+    else if (total >= 46 && lwTier !== "red") { grade = "一般·观察勿盲追"; tone = "warn"; }
+  }
 
   return {
-    total, grade, tone, summary: `诊${total}分 · ${grade}`,
+    total, pre_total: preTotal, max_total: hasLw ? 100 : 85, has_lw: hasLw,
+    grade, tone, summary: hasLw ? `诊${total}分 · ${grade}` : `验前底分${total}/85 · 待验老王`,
     dims: [
       { k: "pos", name: "低位安全垫", sc: s1, max: 20, tip: t1 },
       { k: "chip", name: "筹码与盈亏比", sc: s2, max: 25, tip: t2 },
       { k: "trend", name: "周日双周期", sc: s3, max: 15, tip: t3 },
       { k: "vol", name: "量价吸筹", sc: s4, max: 15, tip: t4 },
-      { k: "lw", name: "老王主力", sc: s5, max: 15, tip: t5 },
+      { k: "lw", name: "老王主力", sc: hasLw ? s5 : null, max: 15, tip: t5 },
       { k: "fund", name: "基本面主线", sc: s6, max: 10, tip: t6 },
     ],
   };
 }
 
+// 统一规范化三套独立评价体系的实时分数快照（严守：三体系 100% 独立算分 + 未验老王暂不定好坏）
+function getNormalizedDiag6d(r) {
+  if (!r) return null;
+  const hasLw = Boolean(r.lw_3layer && r.lw_3layer.has_lw);
+  const lwTier = String((r.lw_3layer && r.lw_3layer.tier) || "none");
+  let d6 = (r.diag_6d && Array.isArray(r.diag_6d.dims) && r.diag_6d.dims.length)
+    ? r.diag_6d
+    : calcSixDimDiagJs(null, r, r.deep_audit, r.lw_3layer);
+  if (!d6 || !Array.isArray(d6.dims)) return null;
+  const dims = d6.dims.map(it => Object.assign({}, it));
+  if (!hasLw) {
+    let preSum = 0;
+    dims.forEach(it => {
+      if (it.k === "lw") {
+        it.sc = null;
+        it.tip = "尚未验老王（验完补齐总分并出好坏结论）";
+      } else {
+        preSum += Number(it.sc || 0);
+      }
+    });
+    const preTot = Math.max(5, Math.min(85, Math.round(preSum)));
+    return {
+      total: preTot, pre_total: preTot, max_total: 85, has_lw: false,
+      grade: "⏳ 待验老王 · 暂不定好坏", tone: "wait",
+      summary: `验前底分 ${preTot}/85 · 待验老王`,
+      dims,
+    };
+  }
+  const tot = Number(d6.total || 0);
+  let grade = d6.grade || "较弱/否决·暂不介入";
+  let tone = d6.tone || "bad";
+  if (grade.includes("待验老王")) {
+    grade = "较弱/否决·暂不介入"; tone = "bad";
+    if (tot >= 78 && lwTier !== "red") { grade = "极佳·低位轻压重点盯"; tone = "good"; }
+    else if (tot >= 62 && lwTier !== "red") { grade = "良好·可跟踪等拐点"; tone = "wait"; }
+    else if (tot >= 46 && lwTier !== "red") { grade = "一般·观察勿盲追"; tone = "warn"; }
+  }
+  return {
+    total: tot, pre_total: Number(d6.pre_total || tot), max_total: 100, has_lw: true,
+    grade, tone, summary: `诊${tot}分 · ${grade}`,
+    dims,
+  };
+}
+
+function getSystemScoresSnapshot(r) {
+  const lw3 = (r && r.lw_3layer) || {};
+  const hasLw = Boolean(lw3.has_lw);
+  const lwRed = hasLw && lw3.tier === "red";
+  const s1Card = (r && r.sys1_card) || {};
+  const s2Card = (r && r.sys2_card) || {};
+  const pt = String((r && r.pool_type) || "DIAG");
+  const isCore1 = ["LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L"].includes(pt);
+  const isObs1 = ["KW_RES", "BOX_BREAK", "GAP_BREAK", "DRAGON", "COIL_PREP"].includes(pt);
+
+  // 1) 🏆 四核波段独立得分
+  const s1Active = Boolean(r && r.sys1_active);
+  const s1Raw = Number(s1Card.rank_score ?? (r && r.rank_score) ?? (r && r.focus_score) ?? (r && r.health_score) ?? 0);
+  const s1Score = Math.max(0, Math.round(s1Raw));
+  const s1Max = hasLw ? (isCore1 ? 100 : (isObs1 ? 65 : 59)) : (isCore1 ? 65 : (isObs1 ? 54 : 45));
+  const s1Tone = !hasLw ? "pending" : (s1Card.status === "REJECT" || lwRed ? "bad" : (s1Score >= 75 ? "good" : (s1Score >= 55 ? "warn" : "bad")));
+  const s1Sub = !hasLw ? (s1Active ? `已入选·验前/${s1Max}` : `体检底分/${s1Max}`) : (s1Card.status === "REJECT" ? "终评·已否决" : (s1Active ? "已验·四核终评" : "已验·四核体检"));
+
+  // 2) 🔷 首板与起爆独立得分
+  const s2Active = Boolean((r && r.sys2_active) || s2Card.matched);
+  const s2Raw = Number(s2Card.score || 0);
+  const s2Has = s2Active || s2Raw > 0;
+  const s2Score = s2Has ? Math.round(s2Raw) : null;
+  const s2Tone = !s2Has ? "muted" : (!hasLw ? "pending" : (s2Card.status === "REJECT" || lwRed ? "bad" : (s2Score >= 85 ? "good" : "warn")));
+  const s2Sub = !s2Has ? "未触发该体系" : (!hasLw ? "已入选·待验老王" : (s2Card.status === "REJECT" ? "终评·老王否决" : "已验·首板/起爆"));
+
+  // 3) 🩺 一键诊股独立得分
+  const d6 = getNormalizedDiag6d(r);
+  const dScore = d6 ? d6.total : 0;
+  const dMax = d6 ? d6.max_total : (hasLw ? 100 : 85);
+  const dTone = !hasLw ? "pending" : ((d6 && d6.tone === "good") ? "good" : ((d6 && d6.tone === "bad") || lwRed ? "bad" : "warn"));
+  const dSub = !hasLw ? `验前/${dMax}·待验` : `已验·诊股终评`;
+
+  return {
+    hasLw, lwRed,
+    sys1: { score: s1Score, max: s1Max, active: s1Active, tone: s1Tone, sub: s1Sub },
+    sys2: { score: s2Score, has: s2Has, active: s2Active, tone: s2Tone, sub: s2Sub },
+    diag: { score: dScore, max: dMax, d6, tone: dTone, sub: dSub },
+  };
+}
+
 function buildDiag6dCardHtml(d6) {
   if (!d6 || !Array.isArray(d6.dims) || !d6.dims.length) return "";
+  const isVerified = d6.has_lw !== false;
   const rowsHtml = d6.dims.map(it => {
-    const pct = Math.max(0, Math.min(100, Math.round((Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) * 100)));
-    const fCls = pct >= 72 ? "hi" : (pct <= 35 ? "lo" : "");
+    const isPendingDim = it.sc === null || it.sc === undefined;
+    const pct = isPendingDim ? 0 : Math.max(0, Math.min(100, Math.round((Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) * 100)));
+    const fCls = isPendingDim ? "" : (pct >= 72 ? "hi" : (pct <= 35 ? "lo" : ""));
+    const scLabel = isPendingDim ? `待验/${it.max}` : `${it.sc}/${it.max}`;
     return `
       <div class="d6-row">
-        <div class="d6-top"><span>${esc(it.name)}</span><span class="d6-sc">${it.sc}/${it.max}</span></div>
+        <div class="d6-top"><span>${esc(it.name)}</span><span class="d6-sc">${esc(scLabel)}</span></div>
         <div class="d6-bar"><div class="d6-fill ${fCls}" style="width:${pct}%;"></div></div>
         <div class="d6-tip">${esc(it.tip || "")}</div>
       </div>
     `;
   }).join("");
+  const badgeTxt = isVerified
+    ? `终评 诊 ${d6.total}/100分 · ${d6.grade || ''}`
+    : `验前底分 ${d6.total}/${d6.max_total || 85}分 · 待验老王后出好坏`;
   return `
     <div class="d6-card">
       <div class="d6-hd">
-        <div class="d6-title">🎯 六维全息诊股雷达（独立自选百分制）</div>
-        <span class="d6-tot ${esc(d6.tone || '')}">诊 ${d6.total}分 · ${esc(d6.grade || '')}</span>
+        <div class="d6-title">🎯 六维全息诊股明细（老王占15分＋红灯一票否决）</div>
+        <span class="d6-tot ${isVerified ? esc(d6.tone || '') : ''}">${esc(badgeTxt)}</span>
       </div>
       <div class="d6-grid">${rowsHtml}</div>
     </div>
@@ -2321,7 +2484,8 @@ function isDiagStudioRow(r) {
   return isWatchlistOnly(r) || r.source === "manual" || r.source === "smart" || r.group === "一键智选";
 }
 function getDiagScoreNum(r) {
-  if (r && r.diag_6d && r.diag_6d.total != null) return Number(r.diag_6d.total);
+  const d6 = getNormalizedDiag6d(r);
+  if (d6 && d6.total != null) return Number(d6.total);
   return Number((r && (r.rank_score || r.health_score)) || 0);
 }
 
@@ -2351,9 +2515,9 @@ function getRoomRows(room) {
   if (room === "sys2") return base2;
   let baseD = rows.filter(isDiagStudioRow);
   const subD = SUB_FILTER.diag || "all";
-  if (subD === "good") baseD = baseD.filter(r => getDiagScoreNum(r) >= 70 && !(r.lw_3layer && r.lw_3layer.tier === "red"));
-  else if (subD === "mid") baseD = baseD.filter(r => { const s = getDiagScoreNum(r); return s >= 50 && s < 70 && !(r.lw_3layer && r.lw_3layer.tier === "red"); });
-  else if (subD === "bad") baseD = baseD.filter(r => getDiagScoreNum(r) < 50 || (r.lw_3layer && r.lw_3layer.tier === "red"));
+  if (subD === "good") baseD = baseD.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && getDiagScoreNum(r) >= 70 && r.lw_3layer.tier !== "red");
+  else if (subD === "mid") baseD = baseD.filter(r => { const s = getDiagScoreNum(r); return Boolean(r.lw_3layer && r.lw_3layer.has_lw) && s >= 50 && s < 70 && r.lw_3layer.tier !== "red"; });
+  else if (subD === "bad") baseD = baseD.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && (getDiagScoreNum(r) < 50 || r.lw_3layer.tier === "red"));
   else if (subD === "wait_lw") baseD = baseD.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw));
   return baseD.slice().sort((a, b) => {
     const fa = DIAG_RECENT_SET.has(String(a.code).trim()) ? 1 : 0;
@@ -2668,9 +2832,9 @@ function renderRoomSubHeader() {
 
   if (ACTIVE_ROOM === "diag") {
     const dRows = rows.filter(isDiagStudioRow);
-    const cGood = dRows.filter(r => getDiagScoreNum(r) >= 70 && !(r.lw_3layer && r.lw_3layer.tier === "red")).length;
-    const cMid = dRows.filter(r => { const s = getDiagScoreNum(r); return s >= 50 && s < 70 && !(r.lw_3layer && r.lw_3layer.tier === "red"); }).length;
-    const cBad = dRows.filter(r => getDiagScoreNum(r) < 50 || (r.lw_3layer && r.lw_3layer.tier === "red")).length;
+    const cGood = dRows.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && getDiagScoreNum(r) >= 70 && r.lw_3layer.tier !== "red").length;
+    const cMid = dRows.filter(r => { const s = getDiagScoreNum(r); return Boolean(r.lw_3layer && r.lw_3layer.has_lw) && s >= 50 && s < 70 && r.lw_3layer.tier !== "red"; }).length;
+    const cBad = dRows.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && (getDiagScoreNum(r) < 50 || r.lw_3layer.tier === "red")).length;
     const cWL = dRows.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw)).length;
     wrap.innerHTML = `
       <div class="sub-tabs" data-html2canvas-ignore="true">
@@ -2774,6 +2938,7 @@ function _extractRowMeta(r, forcedSys) {
   const viewSys = forcedSys || ((ACTIVE_ROOM === "sys2") ? "sys2" : ((ACTIVE_ROOM === "hold" && (r.hold_strategy_id === "sys2_v193" || (isSys2Featured(r) && !isSys1Featured(r)))) ? "sys2" : "sys1"));
   const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
   const lw3 = r.lw_3layer || {};
+  const hasLw = Boolean(lw3.has_lw);
   const da = r.deep_audit || null;
   const px = Number(r.price || 0);
   const chg = Number(r.change_pct || 0);
@@ -2781,23 +2946,23 @@ function _extractRowMeta(r, forcedSys) {
   const hc = Number(r.hold_cost || 0);
   const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
   const isCore1 = ["LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L"].includes(String(r.pool_type || ""));
+  const snap = getSystemScoresSnapshot(r);
+  const d6Obj = snap.diag.d6;
 
+  // 主徽章始终展示当前体系的真实分数（持仓则同时保留分数＋盈亏徽章，绝不遮挡评分）
   let scBadge = "";
-  if (isDiagRoom && r.diag_6d && r.diag_6d.total != null) {
-    const d6 = r.diag_6d;
-    scBadge = `<span class="sc-badge num diag6-${esc(d6.tone || 'wait')}">诊${d6.total}</span>`;
-  } else if (isH && pnl !== null) {
-    scBadge = `<span class="sc-badge num ${pnl >= 0 ? 'pnl-up' : 'pnl-dn'}" data-live-pnl="${esc(c)}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</span>`;
+  if (isDiagRoom || (!isH && isWatchlistOnly(r) && !r.sys1_active && !r.sys2_active)) {
+    const dCls = !hasLw ? "pending-lw" : `diag6-${esc((d6Obj && d6Obj.tone) || 'wait')}`;
+    scBadge = `<span class="sc-badge num ${dCls}">诊${snap.diag.score}</span>`;
   } else if (viewSys === "sys2") {
-    const s2sc = Math.round(Number(card.score || 0));
-    scBadge = `<span class="sc-badge num ${s2sc >= 85 && card.status !== 'REJECT' ? 'hi' : (card.status === 'REJECT' ? 'bad' : 'obs')}">${s2sc || '-'}</span>`;
-  } else if (isWatchlistOnly(r) && r.diag_6d && r.diag_6d.total != null) {
-    const d6 = r.diag_6d;
-    scBadge = `<span class="sc-badge num diag6-${esc(d6.tone || 'wait')}">诊${d6.total}</span>`;
+    const s2Cls = !hasLw ? "pending-lw" : (snap.sys2.score >= 85 && card.status !== "REJECT" ? "hi" : (card.status === "REJECT" ? "bad" : "obs"));
+    scBadge = `<span class="sc-badge num ${s2Cls}">首${snap.sys2.score != null ? snap.sys2.score : '-'}</span>`;
   } else {
-    const rk = Number(card.rank_score ?? r.rank_score ?? 0);
-    const bCls = card.status === "REJECT" ? "bad" : (isCore1 ? (rk >= 78 ? "hi" : "") : (r.pool_type === "DIAG" ? "diag" : "obs"));
-    scBadge = `<span class="sc-badge num ${bCls}">${rk}</span>`;
+    const bCls = !hasLw ? "pending-lw" : (card.status === "REJECT" ? "bad" : (isCore1 ? (snap.sys1.score >= 78 ? "hi" : "") : (r.pool_type === "DIAG" ? "diag" : "obs")));
+    scBadge = `<span class="sc-badge num ${bCls}">核${snap.sys1.score}</span>`;
+  }
+  if (isH && pnl !== null) {
+    scBadge += `<span class="sc-badge num ${pnl >= 0 ? 'pnl-up' : 'pnl-dn'}" data-live-pnl="${esc(c)}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</span>`;
   }
 
   const tags = [];
@@ -2812,42 +2977,61 @@ function _extractRowMeta(r, forcedSys) {
     const tCn = card.tier_cn || (viewSys === "sys2" ? "首板与起爆" : "自选体检");
     const sysPrefix = (ACTIVE_ROOM === "hold" && isHubFeatured(r)) ? (viewSys === "sys2" ? "🔷" : "🏆") : "";
     tags.push(`<span class="chip ${viewSys === 'sys2' ? 'teal' : (isCore1 ? 'gold' : 'gray')}">${esc(sysPrefix + tIcon + tCn)}</span>`);
-    if (viewSys === "sys1" && r.sys2_active && r.sys2_card && r.sys2_card.status !== "REJECT") {
-      tags.push(`<span class="chip teal">🔷命中${esc(r.sys2_card.tier_cn || "首板/起爆")}</span>`);
-    }
+  }
+  // 跨体系分数透明回显：在列表里也能一眼看见其他两套独立体系的评分
+  if (!isDiagRoom && d6Obj) {
+    tags.push(`<span class="chip score-mini">🩺诊${snap.diag.score}${hasLw ? '分' : '底'}</span>`);
+  }
+  if (viewSys !== "sys2" && snap.sys2.has) {
+    tags.push(`<span class="chip teal">🔷首${snap.sys2.score}分</span>`);
+  }
+  if ((isDiagRoom || viewSys === "sys2") && snap.sys1.score > 0) {
+    tags.push(`<span class="chip gold">🏆核${snap.sys1.score}分</span>`);
   }
   if (viewSys === "sys1" && card.sec_badge) {
     tags.push(`<span class="chip ${card.sec_badge.includes('共振') ? 'green' : 'red'}">${esc(card.sec_badge)}</span>`);
   }
   if (r.real_industry) tags.push(`<span class="chip gray">${esc(r.real_industry)}</span>`);
 
-  const d6Obj = r.diag_6d || null;
-  const sigDesc = isDiagRoom
-    ? (d6Obj ? `${d6Obj.grade || "独立诊股体检"}` : (r.hit_summary || `${r.lights || 0}灯亮`))
-    : (viewSys === "sys2"
-      ? (card.style_cn || (card.matched ? "独立双条件命中" : "自选双视角体检"))
-      : (r.hit_summary || `${r.lights || 0}灯亮`));
+  const sigDesc = !hasLw
+    ? (isDiagRoom ? `验前底分 ${snap.diag.score}/${snap.diag.max}` : (viewSys === "sys2" ? "已入选·待验老王" : `验前底分 ${snap.sys1.score}/${snap.sys1.max} · ${r.lights || 0}灯`))
+    : (isDiagRoom
+      ? (d6Obj ? `${d6Obj.grade || "独立诊股体检"}` : (r.hit_summary || `${r.lights || 0}灯亮`))
+      : (viewSys === "sys2"
+        ? (card.style_cn || (card.matched ? "独立双条件命中" : "自选双视角体检"))
+        : (r.hit_summary || `${r.lights || 0}灯亮`)));
+
   let headlineShow = card.headline || "查看深度体检";
   let tone = card.tone || "wait";
-  if (isDiagRoom && d6Obj) {
+  if (!hasLw) {
+    // 铁律：未验老王之前，绝不下好坏结论，统一提示先验老王！
+    headlineShow = isH
+      ? "💼 持仓中 · ⏳ 先验老王确认主力动向"
+      : ((r.sys1_active || r.sys2_active)
+        ? "⏳ 尚未验老王 · 暂不定好坏（先点⚡验资出结果）"
+        : "⏳ 尚未验老王 · 暂不定好坏（先验老王再看结论）");
+    tone = "wait";
+  } else if (isDiagRoom && d6Obj) {
     const isZtD = Boolean(r.is_zt) || chg >= 9.5;
-    if (lw3.has_lw && lw3.tier === "red") { headlineShow = "🔴 主力暗盘出逃 · 暂别接盘"; tone = "stop"; }
+    if (lw3.tier === "red") { headlineShow = "🔴 主力暗盘出逃 · 暂别接盘"; tone = "stop"; }
     else if (isZtD) { headlineShow = `🟡 诊${d6Obj.total}分 · 已涨停别追，等明回踩`; tone = "warn"; }
-    else if (d6Obj.total >= 72 && lw3.has_lw) { headlineShow = `🟢 诊${d6Obj.total}分 · 质地与主力过关，回踩盯吸`; tone = "buy"; }
-    else if (d6Obj.total >= 60) { headlineShow = `🟡 诊${d6Obj.total}分 · ${lw3.has_lw ? "走势尚可，等回踩不追高" : "走势尚可，先验老王再定"}`; tone = "wait"; }
+    else if (d6Obj.total >= 72) { headlineShow = `🟢 诊${d6Obj.total}分 · 质地与主力过关，回踩盯吸`; tone = "buy"; }
+    else if (d6Obj.total >= 60) { headlineShow = `🟡 诊${d6Obj.total}分 · 走势尚可，等回踩不追高`; tone = "wait"; }
     else if (d6Obj.total >= 46) { headlineShow = `🟠 诊${d6Obj.total}分 · 综合一般，先观察别盲追`; tone = "warn"; }
     else { headlineShow = `🔴 诊${d6Obj.total}分 · 偏弱/压顶，暂不介入`; tone = "stop"; }
   }
   const freshCls = (isDiagRoom && DIAG_RECENT_SET.has(c)) ? " row-fresh" : "";
   const rowCls = (isH ? "row-hold" : (tone === "buy" ? "row-buy" : (tone === "stop" ? "row-stop" : (tone === "warn" ? "row-warn" : "row-wait")))) + freshCls;
-  const posLine = (!isH && !isDiagRoom && card.show_position) ? `<div class="pos-calc-line">${esc(calcSharesLine(r, viewSys))}</div>` : "";
+  const posLine = (hasLw && !isH && !isDiagRoom && card.show_position) ? `<div class="pos-calc-line">${esc(calcSharesLine(r, viewSys))}</div>` : "";
   const daMini = da
-    ? `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">${esc(da.pull_grade.split("·")[0])} · 压顶<b style="color:var(--txt-2);">${da.ov_2_12_pct}%</b> · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b></div>`
-    : (card.ruler ? `<div style="font-size:10.5px;color:var(--txt-3);margin-top:2px;">止损 <b class="up">${Number(card.ruler.stop_line || 0).toFixed(2)}</b> ｜ 目标 <b class="down">${Number(card.ruler.sell_lo || 0).toFixed(2)}</b></div>` : "");
+    ? (hasLw
+      ? `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">${esc(da.pull_grade.split("·")[0])} · 压顶<b style="color:var(--txt-2);">${da.ov_2_12_pct}%</b> · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b></div>`
+      : `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">压顶<b style="color:var(--txt-2);">${da.ov_2_12_pct}%</b> · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b> · 验老王后出好坏结论</div>`)
+    : (card.ruler ? `<div style="font-size:10.5px;color:var(--txt-3);margin-top:2px;">参考防守 <b class="up">${Number(card.ruler.stop_line || 0).toFixed(2)}</b> ｜ 压力/目标 <b class="down">${Number(card.ruler.sell_lo || 0).toFixed(2)}</b></div>` : "");
 
   const lwTsFmt = fmtShortTs(r.lw_ts);
-  const lwStale = lw3.has_lw && isTsStaleMinutes(r.lw_ts, 60);
-  const lwTsTag = lw3.has_lw
+  const lwStale = hasLw && isTsStaleMinutes(r.lw_ts, 60);
+  const lwTsTag = hasLw
     ? `<span class="lw-ts-pill ${lwStale ? 'stale' : ''}">🕒 ${esc(lwTsFmt || "已验")}${lwStale ? "·待复验" : "验"}</span>`
     : `<span class="lw-ts-pill miss">⏳ 未验老王</span>`;
 
@@ -4519,12 +4703,17 @@ function buildDeepAuditSectionHtml(da, rCtx) {
     lineGuard = `重点盯住 ${supPx > 0 ? supPx.toFixed(2) : "脚下支撑"} 不能有效跌破，企稳放量才更有把握。`;
   }
 
+  const hasLwChip = Boolean(rCtx && rCtx.lw_3layer && rCtx.lw_3layer.has_lw);
+  const chipBadgeTone = hasLwChip ? tone : "warn";
+  const chipBadgeText = hasLwChip ? (da.pull_grade || "综合评估") : "⏳ 待验老王 · 仅看筹码形态";
+  const lineGuardFinal = hasLwChip ? lineGuard : `尚未验老王明暗盘，单看筹码暂不定好坏；先验老王确认主力未偷跑，再盯住 ${supPx > 0 ? supPx.toFixed(2) : "脚下支撑"}。`;
+
   return `
-    <div class="chip-audit-card ${esc(tone)}">
+    <div class="chip-audit-card ${esc(chipBadgeTone)}">
       <div class="ca-head">
         <div class="ca-title">📊 筹码分布图与大白话体检（左图原样看形 · 右字 3 句看懂）</div>
         <div class="ca-badges">
-          <span class="ca-pill ${esc(tone)}">${esc(da.pull_grade || "综合评估")}</span>
+          <span class="ca-pill ${esc(chipBadgeTone)}">${esc(chipBadgeText)}</span>
         </div>
       </div>
       <div class="ca-grid">
@@ -4539,7 +4728,7 @@ function buildDeepAuditSectionHtml(da, rCtx) {
         <div class="ca-plain-list">
           <div class="ca-plain-row"><b class="pl">🧱 上面有没有拦路虎</b>${esc(lineTop)}</div>
           <div class="ca-plain-row"><b class="pl g">💰 下面赚钱的多不多</b>${esc(lineBot)}</div>
-          <div class="ca-plain-row"><b class="pl r">🛡️ 明天重点防什么</b>${esc(lineGuard)}</div>
+          <div class="ca-plain-row"><b class="pl r">🛡️ 明天重点防什么</b>${esc(lineGuardFinal)}</div>
           <details class="ca-raw-fold" data-html2canvas-ignore="true">
             <summary><span>查看原始筹码数据与百分比</span><span>展开 ▾</span></summary>
             <div class="ca-raw-body">
@@ -4733,12 +4922,89 @@ function humanizeDimRedReason(dim) {
   return `${dim.name}偏弱`;
 }
 
-// 统一三套评价系统的「最顶部 3 秒大白话操作决策卡」（严守：涨停锁死别追 + 红灯一票否决绝不亮绿牌）
+// V20.6 第一眼超大号评分看板 ＋ 三套独立评价体系评分总览（点进去第一个就是超大号分数，三体系全可见、可秒切）
+function buildTopScoreHeroHtml(r, viewSys, isStandaloneDiag) {
+  const c = String((r && r.code) || "").trim();
+  const snap = getSystemScoresSnapshot(r);
+  const hasLw = snap.hasLw;
+  const activeMode = isStandaloneDiag ? "diag" : (viewSys === "sys2" ? "sys2" : "sys1");
+
+  let eyebrow = "", bigNum = "", bigDen = "", heroTone = "pending", statusText = "";
+  if (activeMode === "diag") {
+    eyebrow = "🩺 一键诊股体系 · 独立综合评分";
+    bigNum = String(snap.diag.score);
+    bigDen = hasLw ? `/ 100 分（已验终评）` : `/ ${snap.diag.max} 验前底分（老王15分待验）`;
+    heroTone = snap.diag.tone;
+    statusText = hasLw ? `✅ 已验老王 · ${(snap.diag.d6 && snap.diag.d6.grade) || "终评生效"}` : "⏳ 未验老王 · 暂不定好坏";
+  } else if (activeMode === "sys2") {
+    eyebrow = "🔷 首板与起爆体系 · 独立策略评分";
+    if (snap.sys2.has) {
+      bigNum = String(snap.sys2.score);
+      bigDen = hasLw ? "分（已验终评）" : "分（验前底分 · 待验老王）";
+      heroTone = snap.sys2.tone;
+      statusText = hasLw ? (snap.sys2.tone === "bad" ? "🔴 老王否决 · 暗盘出逃" : "✅ 已验老王 · 终评生效") : "⏳ 未验老王 · 暂不定好坏";
+    } else {
+      bigNum = "未命中";
+      bigDen = "本股未触发首板/起爆条件（可点右侧看另两套分）";
+      heroTone = "pending";
+      statusText = hasLw ? "ℹ️ 该体系未触发" : "⏳ 未验老王 · 暂不定好坏";
+    }
+  } else {
+    eyebrow = "🏆 四核波段体系 · 独立策略评分";
+    bigNum = String(snap.sys1.score);
+    bigDen = hasLw ? `/ ${snap.sys1.max} 分（已验终评）` : `/ ${snap.sys1.max} 验前底分（老王加减分待验）`;
+    heroTone = snap.sys1.tone;
+    statusText = hasLw ? (snap.sys1.tone === "bad" ? "🔴 终评否决 · 不合格" : "✅ 已验老王 · 终评生效") : "⏳ 未验老王 · 暂不定好坏";
+  }
+
+  const bigNumCls = (activeMode === "sys2" && !snap.sys2.has) ? "muted" : heroTone;
+  const lwBtnHtml = !hasLw
+    ? `<button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 先验老王出好坏结论</button>`
+    : `<div style="font-size:10.8px;color:#94a3b8;">🕒 ${esc(fmtShortTs(r.lw_ts) || "已验")} 验资 · 三体系各算各分</div>`;
+
+  return `
+    <div class="score-hero-card ${esc(heroTone)}">
+      <div class="sh-top">
+        <div class="sh-main">
+          <div class="sh-eyebrow">${esc(eyebrow)}</div>
+          <div class="sh-num-row">
+            <span class="sh-big-num ${esc(bigNumCls)}">${esc(bigNum)}</span>
+            <span class="sh-big-den">${esc(bigDen)}</span>
+          </div>
+        </div>
+        <div class="sh-right">
+          <span class="sh-status ${esc(heroTone)}">${esc(statusText)}</span>
+          ${lwBtnHtml}
+        </div>
+      </div>
+      <div class="sh-tri-strip">
+        <div class="sh-tri-box ${activeMode === 'sys1' ? 'active' : ''}" onclick="openStockDetail('${esc(c)}','sys1',{preserveScroll:true,forceStrategyView:true})">
+          <div class="sh-tri-k">🏆 四核波段</div>
+          <div class="sh-tri-v ${esc(snap.sys1.tone)}">${snap.sys1.score}分</div>
+          <div class="sh-tri-sub">${esc(snap.sys1.sub)}</div>
+        </div>
+        <div class="sh-tri-box ${activeMode === 'sys2' ? 'active s2' : ''}" onclick="openStockDetail('${esc(c)}','sys2',{preserveScroll:true,forceStrategyView:true})">
+          <div class="sh-tri-k">🔷 首板与起爆</div>
+          <div class="sh-tri-v ${esc(snap.sys2.tone)}">${snap.sys2.has ? snap.sys2.score + '分' : '未命中'}</div>
+          <div class="sh-tri-sub">${esc(snap.sys2.sub)}</div>
+        </div>
+        <div class="sh-tri-box ${activeMode === 'diag' ? 'active' : ''}" onclick="openStockDetail('${esc(c)}','sys1',{preserveScroll:true,forceDiagMode:true})">
+          <div class="sh-tri-k">🩺 一键诊股</div>
+          <div class="sh-tri-v ${esc(snap.diag.tone)}">诊${snap.diag.score}分</div>
+          <div class="sh-tri-sub">${esc(snap.diag.sub)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// 统一三套评价系统的「3 秒大白话操作决策卡」（严守：未验老王绝不定好坏 + 验后涨停别追 + 红灯一票否决）
 function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
+  const c = String((r && r.code) || "").trim();
   const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
   const lw3 = r.lw_3layer || {};
   const da = r.deep_audit || {};
-  const d6 = r.diag_6d || null;
+  const d6 = getNormalizedDiag6d(r);
   const px = Number(r.price || 0);
   const chg = Number(r.change_pct || 0);
   const isH = isHolding(r);
@@ -4753,9 +5019,61 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     || (viewSys === "sys1" && STATE.g3_gate && STATE.g3_gate.allow_open === false)
     || (viewSys === "sys2" && STATE.sys2_gate && (card.cond_id === "COND_F01_VCP" ? !STATE.sys2_gate.f01_gate_ok : !STATE.sys2_gate.f05_gate_ok))
   );
-  const waitLw = (!isStandaloneDiag) && card.status === "WAIT_LW";
 
-  // 汇总全部红灯项（任何一条亮起都将一票否决顶部“直接买”绿牌）
+  const stopV = Number((ruler && ruler.stop_line) || 0);
+  const buyV = Number((ruler && (ruler.buy_lo || ruler.buy_hi)) || 0);
+  const sellV = Number((ruler && ruler.sell_lo) || 0);
+  const threePricesHtml = (stopV > 0 && buyV > 0 && sellV > 0)
+    ? `<div class="pdec-prices">记住 3 个参考价：跌破 <b class="bad">${stopV.toFixed(2)}</b> 认错走 ｜ 回踩 <b class="good">${buyV.toFixed(2)}</b> 附近找机会 ｜ 冲到 <b class="hi">${sellV.toFixed(2)}</b> 附近留意${isStandaloneDiag ? "压力" : "止盈"}</div>`
+    : "";
+
+  const sysTag = isStandaloneDiag
+    ? "🩺 一键诊股 · 3 秒操作决策"
+    : (viewSys === "sys2" ? "🔷 首板与起爆 · 3 秒操作决策" : "🏆 四核波段 · 3 秒操作决策");
+
+  // ========== 最高铁律：未验证老王之前，绝不下“好/坏”结论，强制提醒先验老王！ ==========
+  if (!hasLw) {
+    const hc = Number(r.hold_cost || 0);
+    const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
+    const extraFacts = [];
+    if (fatalBad) extraFacts.push(r.is_loss ? "基本面提示：该公司存在业绩亏损" : "风控提示：触发排雷项");
+    if (isZt) extraFacts.push("盘面提示：今日已封涨停，验完老王也别追高");
+    if (isMacroLock) extraFacts.push("大盘提示：今日大盘总闸暂锁");
+
+    const noPosWait = "⏳ 暂不判定好坏，请先点上方「⚡ 立即验老王」—— 验完主力明暗盘再决定买不买";
+    const hasPosWait = (isH && pnl !== null)
+      ? `💼 当前持仓（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%），先守住止损线 ${stopV > 0 ? stopV.toFixed(2) : "--"}，并立即验老王确认主力有没有出逃`
+      : "⏳ 先验老王明暗盘确认主力真伪，再结合下方实时价格条决定去留";
+    const neutralHuman = `目前仅算出上方「验前底分」，还没查老王明暗盘主力资金，所以现在绝不提前说它是好是坏；请先点按钮验老王，验完 0.05 秒自动弹出最终好坏结论和完整得分。`;
+
+    return `
+      <div class="pdec-card warn">
+        <div class="pdec-hd">
+          <span class="pdec-badge">${sysTag}</span>
+          <span class="pdec-sc">⏳ 待验老王 · 暂不定好坏</span>
+        </div>
+        <div class="lw-gate-banner">
+          <div class="lw-gate-txt">⚠️ <b>未验老王，绝不定好坏！</b>主力是在真买还是明拉暗砸，必须先验老王明暗盘才能出最终结果。</div>
+          <button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 立即去验老王</button>
+        </div>
+        <div class="pdec-acts-grid">
+          <div class="pdec-act-box warn">
+            <div class="pdec-act-k">没仓位的</div>
+            <div class="pdec-act-v">${esc(noPosWait)}</div>
+          </div>
+          <div class="pdec-act-box warn">
+            <div class="pdec-act-k">有仓位的</div>
+            <div class="pdec-act-v">${esc(hasPosWait)}</div>
+          </div>
+        </div>
+        <div class="pdec-human"><b>💬 大白话提醒：</b>${esc(neutralHuman)}</div>
+        ${extraFacts.length ? `<div class="pdec-red">📌 <b>验前客观提醒：</b>${esc(extraFacts.join("；"))}。</div>` : ""}
+        ${threePricesHtml}
+      </div>
+    `;
+  }
+
+  // ========== 已验证老王：完整解锁最终好坏结论与一票否决 ==========
   const redAlerts = [];
   if (fatalBad) redAlerts.push(r.is_loss ? "公司业绩亏损，踩中主板排雷红线" : "触发风控排雷硬伤");
   if (lwRed) redAlerts.push(lw3.veto_reason || "老王明暗盘显示主力出逃或明拉暗砸");
@@ -4767,7 +5085,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     redAlerts.push(`今日大盘总闸暂锁（${lr}）`);
   }
   const d6Dims = (d6 && Array.isArray(d6.dims)) ? d6.dims : [];
-  const d6Reds = d6Dims.filter(it => Number(it.max || 1) > 0 && (Number(it.sc || 0) / Number(it.max || 1)) <= 0.35);
+  const d6Reds = d6Dims.filter(it => it.sc != null && Number(it.max || 1) > 0 && (Number(it.sc || 0) / Number(it.max || 1)) <= 0.35);
   if (isStandaloneDiag && d6Reds.length) {
     d6Reds.forEach(rd => {
       const msg = humanizeDimRedReason(rd);
@@ -4789,9 +5107,6 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   } else if (isMacroLock) {
     noPosTxt = "🟡 票不错，但今天大盘亮红灯先忍住（等暖盘再吸）";
     noPosCls = "warn"; cardTone = "warn";
-  } else if (waitLw) {
-    noPosTxt = "🟡 底子不错，先点「⚡ 一键更新老王」验主力再动手";
-    noPosCls = "warn"; cardTone = "warn";
   } else if (redAlerts.length > 0) {
     const d6Tot = d6 ? Number(d6.total || 0) : 60;
     if (isStandaloneDiag && d6Tot < 50) {
@@ -4803,11 +5118,11 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     }
   } else if (isStandaloneDiag) {
     const d6Tot = d6 ? Number(d6.total || 0) : 60;
-    if (d6Tot >= 72 && hasLw) {
-      noPosTxt = "🟢 质地和主力都不错，回踩下方绿色区间企稳可轻仓试探";
+    if (d6Tot >= 72) {
+      noPosTxt = "🟢 质地和老王主力都过关，回踩下方绿色区间企稳可轻仓试探";
       noPosCls = "good"; cardTone = "buy";
     } else if (d6Tot >= 60) {
-      noPosTxt = hasLw ? "🟡 整体尚可，不追高、等回踩支撑附近再找机会" : "🟡 走势还不错，建议先验老王暗盘，回踩绿色区再考虑";
+      noPosTxt = "🟡 整体尚可，不追高、等回踩支撑附近再找机会";
       noPosCls = "warn"; cardTone = "warn";
     } else {
       noPosTxt = "🔴 综合一般偏弱，宁可错过也别勉强下单";
@@ -4856,7 +5171,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   // 3) 一句话人话
   const ov = Number(da.ov_2_12_pct != null ? da.ov_2_12_pct : 15);
   const chipBrief = ov <= 10 ? "上面几乎没套牢盘挡路" : (ov <= 18 ? "上方抛压不算重" : "头顶套牢阻力偏重");
-  const lwBrief = !hasLw ? "还没验老王主力明暗盘" : (lwRed ? "老王显示主力暗盘在偷跑" : (lwYellow ? "老王资金略有分歧" : "老王明暗盘主力真金承接"));
+  const lwBrief = lwRed ? "老王显示主力暗盘在偷跑" : (lwYellow ? "老王资金略有分歧" : "老王明暗盘主力真金承接");
   let oneSentence = "";
   if (lwRed) oneSentence = `图形看着再诱人也别信，${lwBrief}，现在冲进去容易接盘吃套。`;
   else if (isZt) oneSentence = `底子挺硬、${chipBrief}、${lwBrief}；但今天已经涨停拉高了，现在追进去容易帮别人抬轿子。`;
@@ -4864,32 +5179,11 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   else if (isStandaloneDiag) oneSentence = `这只自选股${chipBrief}、${lwBrief}；${redAlerts.length ? "眼下有红灯短板，别急着追高，等回踩更有性价比。" : "整体比较健康，按下方价格条逢低盯紧就行。"}`;
   else oneSentence = `本策略信号已到位（${chipBrief}、${lwBrief}）；${noPosCls === "good" ? "按下方绿色低吸价耐心等企稳，破红线认错。" : "先按上方提示把关，切忌情绪化追高。"}`;
 
-  // 4) 记住 3 个价
-  const stopV = Number((ruler && ruler.stop_line) || 0);
-  const buyV = Number((ruler && (ruler.buy_lo || ruler.buy_hi)) || 0);
-  const sellV = Number((ruler && ruler.sell_lo) || 0);
-  const threePricesHtml = (stopV > 0 && buyV > 0 && sellV > 0)
-    ? `<div class="pdec-prices">记住 3 个价：跌破 <b class="bad">${stopV.toFixed(2)}</b> 认错走 ｜ 回踩 <b class="good">${buyV.toFixed(2)}</b> 附近找机会 ｜ 冲到 <b class="hi">${sellV.toFixed(2)}</b> 附近留意${isStandaloneDiag ? "压力" : "止盈"}</div>`
-    : "";
-
-  const sysTag = isStandaloneDiag
-    ? "🩺 一键诊股 · 3 秒操作决策"
-    : (viewSys === "sys2" ? "🔷 首板与起爆 · 3 秒操作决策" : "🏆 四核波段 · 3 秒操作决策");
-  const scoreTxt = isStandaloneDiag
-    ? (d6 ? `诊 ${d6.total} / 100 分` : "体检中")
-    : (viewSys === "sys2" ? `${Math.round(Number(card.score || 0)) || "-"} 分` : `${Number(card.rank_score ?? r.rank_score ?? 0)} 分`);
-  const extraLink = isStandaloneDiag
-    ? `<button type="button" class="pill-btn" style="padding:2px 8px;font-size:10.6px;" onclick="openStockDetail('${esc(r.code)}','sys1',{preserveScroll:true,forceStrategyView:true})">看双策略四图 →</button>`
-    : "";
-
   return `
     <div class="pdec-card ${cardTone}">
       <div class="pdec-hd">
         <span class="pdec-badge">${sysTag}</span>
-        <div class="pdec-hd-r">
-          <span class="pdec-sc">${esc(scoreTxt)}</span>
-          ${extraLink}
-        </div>
+        <span class="pdec-sc">✅ 已验老王 · 最终结论</span>
       </div>
       <div class="pdec-acts-grid">
         <div class="pdec-act-box ${noPosCls}">
@@ -4913,13 +5207,16 @@ function buildPlainBriefFoldHtml(r, viewSys, isStandaloneDiag, posLine) {
   const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
   const pd = card.plain_diag || {};
   const lw3 = r.lw_3layer || {};
-  const d6 = r.diag_6d || null;
+  const hasLw = Boolean(lw3.has_lw);
+  const d6 = getNormalizedDiag6d(r);
   const px = Number(r.price || 0);
 
   let sumLine = "";
-  if (d6 && Array.isArray(d6.dims) && d6.dims.length) {
-    const okList = d6.dims.filter(it => (Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) >= 0.6);
-    const badList = d6.dims.filter(it => (Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) <= 0.35);
+  if (!hasLw) {
+    sumLine = `📋 体检大白话：已算出 5 项验前盘面指标（底分 <b>${d6 ? d6.total : "--"}/85</b>），<b>老王主力尚未验证</b>，验完后立即解锁最终好坏结论`;
+  } else if (d6 && Array.isArray(d6.dims) && d6.dims.length) {
+    const okList = d6.dims.filter(it => it.sc != null && (Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) >= 0.6);
+    const badList = d6.dims.filter(it => it.sc != null && (Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) <= 0.35);
     const midCnt = d6.dims.length - okList.length - badList.length;
     const okNames = okList.slice(0, 3).map(x => x.name).join("、");
     const badNames = badList.map(x => `${x.name}偏弱`).join("、");
@@ -4941,12 +5238,14 @@ function buildPlainBriefFoldHtml(r, viewSys, isStandaloneDiag, posLine) {
           <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未查老王明暗盘（动手前先点上方「⚡ 一键更新老王」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
           <div class="s3-row"><span class="s3-lbl s">③ 临盘动向</span><span>${esc(lw3.short_text || "隔5~10分钟复验老王即可查看即时承接强弱")}</span></div>
         </div>
-        <div class="diag-card ${esc(card.tone || 'wait')}">
-          <div class="dc-hd">${esc(card.headline || "个股独立体检")}</div>
-          <div class="dc-line"><span class="dc-tag">现状</span>${esc(pd.status_line || "-")}</div>
-          <div class="dc-line"><span class="dc-tag m">资金</span>${esc(pd.money_line || "-")}</div>
-          <div class="dc-line"><span class="dc-tag a">怎么办</span>${esc(String(pd.action_line || "-").replace(/MA3\s*/g, "3日均"))}${posLine}</div>
-        </div>
+        ${hasLw ? `
+          <div class="diag-card ${esc(card.tone || 'wait')}">
+            <div class="dc-hd">${esc(card.headline || "个股独立体检")}</div>
+            <div class="dc-line"><span class="dc-tag">现状</span>${esc(pd.status_line || "-")}</div>
+            <div class="dc-line"><span class="dc-tag m">资金</span>${esc(pd.money_line || "-")}</div>
+            <div class="dc-line"><span class="dc-tag a">怎么办</span>${esc(String(pd.action_line || "-").replace(/MA3\s*/g, "3日均"))}${posLine}</div>
+          </div>
+        ` : ""}
       </div>
     </details>
   `;
@@ -5019,10 +5318,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
 
     ${buildDetailNavBarHtml(c)}
 
-    <div class="view-switch">
-      <button class="vs-btn ${OPEN_VIEW_SYS === 'sys1' ? 'active s1' : ''}" onclick="openStockDetail('${esc(c)}','sys1',{preserveScroll:true})">🏆 用四核波段看${r.sys1_active ? '（已命中）' : '（体检）'}</button>
-      <button class="vs-btn ${OPEN_VIEW_SYS === 'sys2' ? 'active s2' : ''}" onclick="openStockDetail('${esc(c)}','sys2',{preserveScroll:true})">🔷 用首板与起爆看${r.sys2_active ? '（已命中）' : '（体检）'}</button>
-    </div>
+    <div id="detailScoreHeroSlot">${buildTopScoreHeroHtml(r, OPEN_VIEW_SYS, isStandaloneDiag)}</div>
 
     <div class="ds-act-bar" data-html2canvas-ignore="true">
       <button class="ds-btn lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 一键更新老王</button>
@@ -5074,6 +5370,8 @@ async function openStockDetail(code, viewSys, opts = {}) {
     if (mySeq !== MODAL_OPEN_SEQ || OPEN_CODE !== c) return;
     if (localOk) {
       const effRulerNew = getEffectiveRulerForStock(r, OPEN_VIEW_SYS, isStandaloneDiag);
+      const heroEl = document.getElementById("detailScoreHeroSlot");
+      if (heroEl) heroEl.innerHTML = buildTopScoreHeroHtml(r, OPEN_VIEW_SYS, isStandaloneDiag);
       const decEl = document.getElementById("detailDecisionSlot");
       if (decEl) decEl.innerHTML = buildPlainDecisionCardHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, effRulerNew);
       const ruEl = document.getElementById("detailRulerSlot");
