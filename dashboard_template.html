@@ -477,17 +477,22 @@
     .dsb-title { font-size: 13.6px; font-weight: 900; color: var(--gold); }
     .dsb-tip { font-size: 11px; color: var(--txt-3); }
     .dsb-input {
-      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border-strong); border-radius: 10px;
-      font-size: 16px; line-height: 1.45; color: var(--input-txt); background: var(--input-bg);
-      resize: none; margin-bottom: 8px;
+      display: block; width: 100%; min-height: 46px; padding: 11px 13px;
+      border: 1.5px solid var(--border-strong); border-radius: 10px;
+      font-size: 16px; line-height: 1.4; color: var(--input-txt); background: var(--input-bg);
+      margin-bottom: 8px;
       -webkit-user-select: text !important; user-select: text !important;
-      pointer-events: auto !important; touch-action: manipulation; -webkit-appearance: none;
+      pointer-events: auto !important;
     }
     .dsb-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,212,102,0.28); }
     .dsb-acts { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between; }
     .dsb-acts-l, .dsb-acts-r { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .dsb-status { margin-top: 7px; font-size: 11.4px; font-weight: 800; color: var(--down); display: none; }
+    .dsb-status { margin-top: 7px; font-size: 11.4px; font-weight: 800; color: var(--down); display: none; line-height: 1.48; }
     .dsb-status.show { display: block; }
+    .dsb-refresh-hint {
+      margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border-subtle);
+      font-size: 10.8px; color: var(--txt-3); line-height: 1.48;
+    }
     .detail-nav-bar {
       display: none; grid-template-columns: 1fr auto 1fr; gap: 7px; align-items: center;
       background: var(--detail-card-2); border: 1px solid var(--border); border-radius: 10px;
@@ -1047,21 +1052,25 @@
 
       <div id="diagStudioBox" class="diag-studio-box" data-html2canvas-ignore="true">
         <div class="dsb-hd">
-          <div class="dsb-title">🩺 一键诊股独立工作台 · 多股并发 1 秒出红黑榜</div>
+          <div class="dsb-title">🩺 一键诊股独立工作台 · 汉字/代码/截图 1 秒出红黑榜</div>
           <div class="dsb-tip">单股直开详情 · 多股同屏按诊分排榜</div>
         </div>
-        <textarea id="diagSearchInput" class="dsb-input" rows="2" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="点此直接输沪深主板股票名称或6位代码（空格或逗号隔开，例如：华润三九 600519 中国长城 003040）"></textarea>
+        <input type="text" id="diagSearchInput" class="dsb-input" enterkeyhint="search" placeholder="直接输主板中文名或6位代码，多只用空格隔开（如：黑芝麻 600519 华润三九）">
+        <input type="file" id="diagOcrFileInput" accept="image/*" style="display:none" onchange="handleDiagOcrFile(this)">
         <div class="dsb-acts">
           <div class="dsb-acts-l">
             <button type="button" class="btn btn-blue" id="btnRunDiagStudio" onclick="submitDiagStudio()">🚀 立即诊股</button>
-            <button type="button" class="btn btn-gray" onclick="clearDiagSearchInput()">🧹 清空输入</button>
+            <button type="button" class="btn btn-green" id="btnDiagOcr" onclick="triggerDiagOcrPick()">📷 截图识股</button>
+            <button type="button" class="btn btn-gray" onclick="clearDiagSearchInput()">🧹 清空</button>
           </div>
           <div class="dsb-acts-r">
+            <button type="button" class="btn btn-gray" id="btnRefreshDiagCharts" onclick="refreshDiagStudioCharts()">🔄 刷新诊股图</button>
             <button type="button" class="btn btn-green" onclick="goFetchDiagLaowang()">⚡ 仅验诊股区老王</button>
-            <button type="button" class="btn btn-amber" onclick="openClearAllDiagModal()">🗑️ 清空已看诊股</button>
+            <button type="button" class="btn btn-amber" onclick="openClearAllDiagModal()">🗑️ 清空已看</button>
           </div>
         </div>
         <div id="diagStudioStatus" class="dsb-status"></div>
+        <div class="dsb-refresh-hint">💡 刷新分工：盘中现价每 15 秒四房同刷；点「🔄 刷新诊股图」1~2 秒本地独立重算本区日线、筹码与诊分（不惊动四核与首板）；点顶部「🔄 同步刷新」拉取云端全盘成果。</div>
       </div>
 
       <div id="roomSubWrap"></div>
@@ -1521,7 +1530,11 @@ function _fallbackCopy(val, label) {
   try { document.execCommand("copy"); showToast(`✅ 已复制 ${label || "内容"}`, "done", 2400); } catch (_) { alert("请手动复制：" + val); }
   ta.remove();
 }
+let IS_DIAG_COMPOSING = false;
+let IS_DIAG_OCR_BUSY = false;
+let TESS_PROMISE = null;
 function isModalOrInputBusy() {
+  if (IS_DIAG_COMPOSING || IS_DIAG_OCR_BUSY) return true;
   const ae = document.activeElement;
   if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) return true;
   if (document.querySelector(".modal-bg.show")) return true;
@@ -1531,10 +1544,6 @@ let PENDING_BG_REDRAW = false;
 function openModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
-  if (id === "addModal") {
-    const inp = document.getElementById("addInput");
-    if (inp) { inp.disabled = false; inp.readOnly = false; }
-  }
   el.classList.add("show");
 }
 function closeModal(id) {
@@ -1542,17 +1551,44 @@ function closeModal(id) {
   if (el) el.classList.remove("show");
   if (PENDING_BG_REDRAW && !isModalOrInputBusy()) {
     PENDING_BG_REDRAW = false;
-    const dInp = document.getElementById("diagSearchInput");
-  if (dInp) {
-    dInp.addEventListener("keydown", e => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitDiagStudio(); }
-    });
-    dInp.addEventListener("blur", () => {
-      if (PENDING_BG_REDRAW && !isModalOrInputBusy()) { PENDING_BG_REDRAW = false; renderAll(); }
-    });
+    renderAll();
   }
-  renderAll();
-  }
+}
+function bindDiagSearchInputOnce() {
+  const dInp = document.getElementById("diagSearchInput");
+  if (!dInp || dInp.dataset.boundOnce === "1") return;
+  dInp.dataset.boundOnce = "1";
+  dInp.addEventListener("compositionstart", () => { IS_DIAG_COMPOSING = true; });
+  dInp.addEventListener("compositionend", () => { IS_DIAG_COMPOSING = false; });
+  dInp.addEventListener("paste", e => {
+    try {
+      const txt = (e.clipboardData || window.clipboardData).getData("text");
+      if (txt && /[\r\n\t]/.test(txt)) {
+        e.preventDefault();
+        const flat = txt.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
+        const start = dInp.selectionStart ?? dInp.value.length;
+        const end = dInp.selectionEnd ?? dInp.value.length;
+        dInp.value = dInp.value.slice(0, start) + flat + dInp.value.slice(end);
+        const pos = start + flat.length;
+        try { dInp.setSelectionRange(pos, pos); } catch (_) {}
+      }
+    } catch (_) {}
+  });
+  dInp.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !IS_DIAG_COMPOSING && e.keyCode !== 229) {
+      e.preventDefault();
+      submitDiagStudio();
+    }
+  });
+  dInp.addEventListener("blur", () => {
+    IS_DIAG_COMPOSING = false;
+    setTimeout(() => {
+      if (PENDING_BG_REDRAW && !isModalOrInputBusy()) {
+        PENDING_BG_REDRAW = false;
+        renderAll();
+      }
+    }, 180);
+  });
 }
 function openMoreDrawer() { const el = document.getElementById("moreDrawerBg"); if (el) el.classList.add("show"); }
 function closeMoreDrawer() { const el = document.getElementById("moreDrawerBg"); if (el) el.classList.remove("show"); }
@@ -2364,7 +2400,8 @@ function calcSharesLine(r, sys) {
 function selectAllRejectedInRoom(room) {
   const rows = STATE.rows || [];
   let rj = [];
-  if (room === "sys1") rj = rows.filter(r => r.sys1_active && r.sys1_card && r.sys1_card.status === "REJECT");
+  if (room === "diag") rj = rows.filter(r => isDiagStudioRow(r) && !isHolding(r) && (getDiagScoreNum(r) < 50 || (r.lw_3layer && r.lw_3layer.tier === "red")));
+  else if (room === "sys1") rj = rows.filter(r => r.sys1_active && r.sys1_card && r.sys1_card.status === "REJECT");
   else if (room === "sys2") rj = rows.filter(r => r.sys2_active && r.sys2_card && r.sys2_card.status === "REJECT");
   else rj = rows.filter(r => !isHolding(r) && ((r.sys1_card && r.sys1_card.status === "REJECT") || (r.sys2_active && r.sys2_card && r.sys2_card.status === "REJECT")));
   if (!rj.length) return showToast("ℹ️ 当前房间没有不合格废票需要勾选", "warn", 2400);
@@ -2754,7 +2791,10 @@ function _extractRowMeta(r, forcedSys) {
   const isCore1 = ["LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L"].includes(String(r.pool_type || ""));
 
   let scBadge = "";
-  if (isH && pnl !== null) {
+  if (isDiagRoom && r.diag_6d && r.diag_6d.total != null) {
+    const d6 = r.diag_6d;
+    scBadge = `<span class="sc-badge num diag6-${esc(d6.tone || 'wait')}">诊${d6.total}</span>`;
+  } else if (isH && pnl !== null) {
     scBadge = `<span class="sc-badge num ${pnl >= 0 ? 'pnl-up' : 'pnl-dn'}" data-live-pnl="${esc(c)}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(1)}%</span>`;
   } else if (viewSys === "sys2") {
     const s2sc = Math.round(Number(card.score || 0));
@@ -2789,12 +2829,26 @@ function _extractRowMeta(r, forcedSys) {
   }
   if (r.real_industry) tags.push(`<span class="chip gray">${esc(r.real_industry)}</span>`);
 
-  const sigDesc = viewSys === "sys2"
-    ? (card.style_cn || (card.matched ? "独立双条件命中" : "自选双视角体检"))
-    : (r.hit_summary || `${r.lights || 0}灯亮`);
-  const tone = card.tone || "wait";
-  const rowCls = isH ? "row-hold" : (tone === "buy" ? "row-buy" : (tone === "stop" ? "row-stop" : (tone === "warn" ? "row-warn" : "row-wait")));
-  const posLine = (!isH && card.show_position) ? `<div class="pos-calc-line">${esc(calcSharesLine(r, viewSys))}</div>` : "";
+  const d6Obj = r.diag_6d || null;
+  const sigDesc = isDiagRoom
+    ? (d6Obj ? `${d6Obj.grade || "独立诊股体检"}` : (r.hit_summary || `${r.lights || 0}灯亮`))
+    : (viewSys === "sys2"
+      ? (card.style_cn || (card.matched ? "独立双条件命中" : "自选双视角体检"))
+      : (r.hit_summary || `${r.lights || 0}灯亮`));
+  let headlineShow = card.headline || "查看深度体检";
+  let tone = card.tone || "wait";
+  if (isDiagRoom && d6Obj) {
+    const isZtD = Boolean(r.is_zt) || chg >= 9.5;
+    if (lw3.has_lw && lw3.tier === "red") { headlineShow = "🔴 主力暗盘出逃 · 暂别接盘"; tone = "stop"; }
+    else if (isZtD) { headlineShow = `🟡 诊${d6Obj.total}分 · 已涨停别追，等明回踩`; tone = "warn"; }
+    else if (d6Obj.total >= 72 && lw3.has_lw) { headlineShow = `🟢 诊${d6Obj.total}分 · 质地与主力过关，回踩盯吸`; tone = "buy"; }
+    else if (d6Obj.total >= 60) { headlineShow = `🟡 诊${d6Obj.total}分 · ${lw3.has_lw ? "走势尚可，等回踩不追高" : "走势尚可，先验老王再定"}`; tone = "wait"; }
+    else if (d6Obj.total >= 46) { headlineShow = `🟠 诊${d6Obj.total}分 · 综合一般，先观察别盲追`; tone = "warn"; }
+    else { headlineShow = `🔴 诊${d6Obj.total}分 · 偏弱/压顶，暂不介入`; tone = "stop"; }
+  }
+  const freshCls = (isDiagRoom && DIAG_RECENT_SET.has(c)) ? " row-fresh" : "";
+  const rowCls = (isH ? "row-hold" : (tone === "buy" ? "row-buy" : (tone === "stop" ? "row-stop" : (tone === "warn" ? "row-warn" : "row-wait")))) + freshCls;
+  const posLine = (!isH && !isDiagRoom && card.show_position) ? `<div class="pos-calc-line">${esc(calcSharesLine(r, viewSys))}</div>` : "";
   const daMini = da
     ? `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">${esc(da.pull_grade.split("·")[0])} · 压顶<b style="color:var(--txt-2);">${da.ov_2_12_pct}%</b> · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b></div>`
     : (card.ruler ? `<div style="font-size:10.5px;color:var(--txt-3);margin-top:2px;">止损 <b class="up">${Number(card.ruler.stop_line || 0).toFixed(2)}</b> ｜ 目标 <b class="down">${Number(card.ruler.sell_lo || 0).toFixed(2)}</b></div>` : "");
@@ -2805,7 +2859,7 @@ function _extractRowMeta(r, forcedSys) {
     ? `<span class="lw-ts-pill ${lwStale ? 'stale' : ''}">🕒 ${esc(lwTsFmt || "已验")}${lwStale ? "·待复验" : "验"}</span>`
     : `<span class="lw-ts-pill miss">⏳ 未验老王</span>`;
 
-  return { c, viewSys, card, lw3, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, lwTsTag };
+  return { c, viewSys, card, headlineShow, lw3, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, lwTsTag };
 }
 
 function buildStockRowHtml(r, forcedSys) {
@@ -2831,7 +2885,7 @@ function buildStockRowHtml(r, forcedSys) {
         <span class="${m.chg >= 0 ? 'up' : 'down'}" style="margin-left:3px;font-size:11.6px;" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</span>
       </td>
       <td style="cursor:pointer;white-space:normal;min-width:190px;text-align:left;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-        <div class="verdict-pill ${esc(m.tone)}">${esc(m.card.headline || "查看深度体检")}</div>
+        <div class="verdict-pill ${esc(m.tone)}">${esc(m.headlineShow)}</div>
         ${m.posLine}
         ${m.daMini}
       </td>
@@ -2870,7 +2924,7 @@ function buildStockCardHtml(r, forcedSys) {
         </div>
       </div>
       <div class="sc-mid" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-        <div class="verdict-pill ${esc(m.tone)}">${esc(m.card.headline || "查看深度体检")}</div>
+        <div class="verdict-pill ${esc(m.tone)}">${esc(m.headlineShow)}</div>
         ${m.posLine}
         ${m.daMini}
       </div>
@@ -2958,11 +3012,13 @@ function renderTable() {
   if (singleWrap) {
     singleWrap.style.display = "block";
     const rows = getRoomRows(ACTIVE_ROOM);
-    const emptyHint = ACTIVE_ROOM === "hold"
-      ? "当前筛选下暂无股票，可点「全景」查看全部或点顶部「🩺 诊股/加自选」添加。"
-      : (ACTIVE_ROOM === "sys1"
-        ? "当前筛选下暂无四核波段股票，可点顶部「🎯 双系统选股」扫描全主板。"
-        : "当前筛选下暂无首板与起爆股票，可点顶部「🎯 双系统选股」扫描全主板。");
+    const emptyHint = ACTIVE_ROOM === "diag"
+      ? "诊股工作台暂无股票：直接在上方输入主板名称/代码，或点「📷 截图识股」上传股票截图即可 1 秒排红黑榜。"
+      : (ACTIVE_ROOM === "hold"
+        ? "当前筛选下暂无股票，可点「全景」查看全部或切到「🩺 一键诊股」工作台输入股票秒诊。"
+        : (ACTIVE_ROOM === "sys1"
+          ? "当前筛选下暂无四核波段股票，可点顶部「🎯 双系统选股」扫描全主板。"
+          : "当前筛选下暂无首板与起爆股票，可点顶部「🎯 双系统选股」扫描全主板。"));
     const sysFn = ACTIVE_ROOM === "sys2" ? "sys2" : (ACTIVE_ROOM === "sys1" ? "sys1" : null);
     singleWrap.innerHTML = _renderStockCollection(rows, sysFn, emptyHint, true);
   }
@@ -4196,7 +4252,7 @@ async function captureDomScreenshot(targetEl, opts = {}) {
   }
 }
 function captureHomeScreenshot() {
-  const rmName = ACTIVE_ROOM === "hold" ? "实战总台" : (ACTIVE_ROOM === "sys1" ? "四核波段" : "首板起爆");
+  const rmName = ACTIVE_ROOM === "hold" ? "实战总台" : (ACTIVE_ROOM === "sys1" ? "四核波段" : (ACTIVE_ROOM === "diag" ? "一键诊股" : "首板起爆"));
   captureDomScreenshot(document.getElementById("mainHomeWrap"), {
     btnId: "btnHomeShot", bgColor: getComputedStyle(document.documentElement).getPropertyValue("--bg-canvas").trim() || "#07090f", expandTable: true, resetWindowScroll: true,
     loadingMsg: `📸 正在生成「${rmName}」整页高清长图...`,
@@ -4618,13 +4674,13 @@ async function renderTopChartTab(tabKey, forceFetch = false) {
     if (tEl) tEl.textContent = titleStr;
     INTRADAY_INST = echarts.init(dom);
     INTRADAY_INST.setOption(buildSys2ChartOpt("s2_k", s2c, false));
-    if (pane) pane.onclick = () => openZoomChart("dk", "首板与起爆全宽日K", titleStr, "黄线十日均线 · 绿虚线警戒买位 · 红虚线硬止损");
+    if (pane) pane.onclick = () => openZoomChart("dk", "首板与起爆全宽日线", titleStr, "黄线十日均线 · 绿虚线警戒买位 · 红虚线硬止损");
   } else {
     const titleStr = `🕯️ 全宽日线 · 四核波段（${r.c1_cmd || "完整汉字标志：启/底/突/攻/推/吸/落/破"}）`;
     if (tEl) tEl.textContent = titleStr;
     INTRADAY_INST = echarts.init(dom);
     INTRADAY_INST.setOption(buildQuadChartOpt("c1", ch, false));
-    if (pane) pane.onclick = () => openZoomChart("dk", "四核波段全宽日K", titleStr, "黄线生命线 · 虚线六十日线 · 纯汉字信号标注");
+    if (pane) pane.onclick = () => openZoomChart("dk", "四核波段全宽日线", titleStr, "黄线生命线 · 虚线六十日线 · 纯汉字信号标注");
   }
 }
 
@@ -5087,7 +5143,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
     const i3 = echarts.init(document.getElementById("chS2Udv")); i3.setOption(buildSys2ChartOpt("s2_udv", s2c, false));
     const i4 = echarts.init(document.getElementById("chS2Vol")); i4.setOption(buildSys2ChartOpt("s2_vol", s2c, false));
     ACTIVE_CHARTS = [i1, i2, i3, i4];
-    document.getElementById("pS2K").onclick = () => openZoomChart("s2_k", "首板与起爆日K主图", s2c.cond_cn, "黄线十日均线 · 绿虚线警戒买位 · 红虚线硬止损");
+    document.getElementById("pS2K").onclick = () => openZoomChart("s2_k", "首板与起爆日线主图", s2c.cond_cn, "黄线十日均线 · 绿虚线警戒买位 · 红虚线硬止损");
     document.getElementById("pS2Chip").onclick = () => openZoomChart("s2_chip", "近60日获利盘 vs 套牢压顶", "红线=获利盘(%) / 绿线=上方套牢压顶(%)", "压顶越低、获利盘越稳，拉升阻力越小");
     document.getElementById("pS2Udv").onclick = () => openZoomChart("s2_udv", "近10日吸筹量比", "上涨日均量 ÷ 下跌日均量", "≥1.20 代表近期阳线放量吸筹、阴线缩量洗盘");
     document.getElementById("pS2Vol").onclick = () => openZoomChart("s2_vol", "成交量与均量", "万手", "黄线=5日均量 / 紫线=20日均量");
@@ -5109,7 +5165,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
     const i2 = echarts.init(document.getElementById("chQ2")); i2.setOption(buildQuadChartOpt("c2", ch, false));
     const i3 = echarts.init(document.getElementById("chQ3")); i3.setOption(buildQuadChartOpt("c3", ch, false));
     ACTIVE_CHARTS = [i1, i4, i2, i3];
-    document.getElementById("pQ1").onclick = () => openZoomChart("c1", "四核波段日K主图", r.c1_cmd, "黄线生命线 · 虚线六十日线 · 纯汉字信号标注");
+    document.getElementById("pQ1").onclick = () => openZoomChart("c1", "四核波段日线主图", r.c1_cmd, "黄线生命线 · 虚线六十日线 · 纯汉字信号标注");
     document.getElementById("pQ4").onclick = () => openZoomChart("c4", "右侧共振与排雷雷达", r.c4_top, r.c4_bot);
     document.getElementById("pQ2").onclick = () => openZoomChart("c2", "日线估算资金流", r.c2_top, r.c2_bot);
     document.getElementById("pQ3").onclick = () => openZoomChart("c3", "六灯排座体检矩阵", r.c3_top, r.c3_bot);
@@ -5574,34 +5630,83 @@ function pullNativeAutoLaowangIfAny() {
   } catch (_) {}
 }
 
-function resolveNameToMainboardCode(token) {
-  return new Promise(resolve => {
+let SMARTBOX_QUEUE = Promise.resolve();
+function _isBadMainboardName(nm) {
+  const u = String(nm || "").toUpperCase();
+  return u.includes("ST") || u.includes("退");
+}
+function _queryTencentSmartboxSerial(token) {
+  const run = SMARTBOX_QUEUE.then(() => new Promise(resolve => {
     const t = String(token || "").trim();
-    if (/^(?:60|00)\d{4}$/.test(t)) return resolve({ code: t, name: t });
     const sc = document.createElement("script");
     let done = false;
     const fin = v => { if (done) return; done = true; clearTimeout(tm); try { sc.remove(); } catch (_) {} resolve(v); };
-    const tm = setTimeout(() => fin(null), 3500);
+    const tm = setTimeout(() => fin(null), 3200);
     sc.onload = () => {
       try {
         const raw = String(window.v_hint || "");
         const items = raw.split("^");
+        let firstHit = null;
         for (let i = 0; i < items.length; i++) {
           const p = items[i].split("~");
           if (p.length >= 3) {
             const mkt = String(p[0] || "").toLowerCase();
             const c = String(p[1] || "").trim();
-            const nm = decodeURIComponent(p[2].replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))));
-            if ((mkt === "sh" || mkt === "sz") && /^(?:60|00)\d{4}$/.test(c)) return fin({ code: c, name: nm || c });
+            const nm = decodeURIComponent(p[2].replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))).replace(/\s+/g, "");
+            if ((mkt === "sh" || mkt === "sz") && /^(?:60|00)\d{4}$/.test(c)) {
+              if (_isBadMainboardName(nm)) continue;
+              if (nm === t) return fin({ code: c, name: nm });
+              if (!firstHit) firstHit = { code: c, name: nm || c };
+            }
           }
         }
+        return fin(firstHit);
       } catch (_) {}
       fin(null);
     };
     sc.onerror = () => fin(null);
     sc.src = `https://smartbox.gtimg.cn/s3/?v=2&q=${encodeURIComponent(t)}&t=gp&_=${Date.now()}`;
     document.head.appendChild(sc);
-  });
+  }));
+  SMARTBOX_QUEUE = run.catch(() => null);
+  return run;
+}
+
+async function resolveNameToMainboardCode(token, exactOnly = false) {
+  const t = String(token || "").replace(/\s+/g, "").trim();
+  if (!t) return null;
+  if (/^(?:60|00)\d{4}$/.test(t)) return { code: t, name: t };
+  if (/^(?:300|301|688|689|8\d{2}|4\d{2}|920)\d{3}$/.test(t)) return { skipped: true, raw: t, reason: "非沪深主板" };
+  try {
+    const em = await jsonpReq(
+      `https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(t)}&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=8`,
+      "cb", 3200
+    );
+    const list = em && em.QuotationCodeTable && Array.isArray(em.QuotationCodeTable.Data) ? em.QuotationCodeTable.Data : [];
+    let firstValid = null;
+    let sawNonMain = false;
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i] || {};
+      const c = String(it.Code || "").trim();
+      const nm = String(it.Name || "").replace(/\s+/g, "").trim();
+      const secType = String(it.SecurityTypeName || "");
+      if (!/^\d{6}$/.test(c)) continue;
+      if (!/^(?:60|00)\d{4}$/.test(c) || _isBadMainboardName(nm) || (secType && !secType.includes("A"))) {
+        if (nm === t) sawNonMain = true;
+        continue;
+      }
+      if (nm === t) return { code: c, name: nm };
+      if (!firstValid && !exactOnly) firstValid = { code: c, name: nm || c };
+    }
+    if (firstValid) return firstValid;
+    if (sawNonMain) return { skipped: true, raw: t, reason: "非主板或ST股" };
+  } catch (_) {}
+  const qq = await _queryTencentSmartboxSerial(t);
+  if (qq) {
+    if (exactOnly && qq.name !== t) return null;
+    return qq;
+  }
+  return null;
 }
 
 function buildPendingCalcCardHtml(code, name) {
@@ -5697,10 +5802,10 @@ function clearDiagSearchInput() {
   if (st) { st.className = "dsb-status"; st.textContent = ""; }
 }
 
-async function submitDiagStudio() {
+async function submitDiagStudio(overrideRaw = "") {
   const inp = document.getElementById("diagSearchInput");
-  const raw = String((inp && inp.value) || "").trim();
-  const tokens = raw.split(/[\s,，、;；\r\n]+/).map(x => x.trim()).filter(Boolean);
+  const raw = String(overrideRaw || (inp && inp.value) || "").trim();
+  const tokens = raw.split(/[\s,，、;；\r\n|/]+/).map(x => x.trim()).filter(Boolean);
   if (!tokens.length) {
     showToast("ℹ️ 请先在上方输入框里填入沪深主板股票名称或 6 位代码（60xxxx / 00xxxx）", "warn", 3200);
     return;
@@ -5710,25 +5815,49 @@ async function submitDiagStudio() {
   const stEl = document.getElementById("diagStudioStatus");
   const t0 = Date.now();
   if (btn) { btn.disabled = true; btn.textContent = "⏳ 并发秒诊中..."; }
-  if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `⏳ 正在并发识别并全维计算 ${tokens.length} 只股票（行情 + 240日K线 + 300日筹码 + 六维诊分）…`; }
+  if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `⏳ 正在并发识别并全维计算 ${tokens.length} 只股票（行情 + 历史日线 + 筹码峰 + 六维诊分）…`; }
 
-  const rawHits = await Promise.all(tokens.map(tk => resolveNameToMainboardCode(tk)));
+  const rawHits = await Promise.all(tokens.map(tk => resolveNameToMainboardCode(tk, false)));
   const resolved = [], seen = new Set();
-  rawHits.forEach(hit => { if (hit && !seen.has(hit.code)) { seen.add(hit.code); resolved.push(hit); } });
+  let skippedCnt = 0;
+  rawHits.forEach(hit => {
+    if (hit && hit.skipped) { skippedCnt++; return; }
+    if (hit && hit.code && !seen.has(hit.code)) { seen.add(hit.code); resolved.push(hit); }
+  });
 
   if (!resolved.length) {
     if (btn) { btn.disabled = false; btn.textContent = "🚀 立即诊股"; }
-    if (stEl) { stEl.className = "dsb-status"; stEl.textContent = ""; }
-    return showToast("⚠️ 未识别到合规沪深主板股（仅支持 60xxxx / 00xxxx）", "warn", 4000);
+    if (stEl) {
+      stEl.className = "dsb-status show";
+      stEl.textContent = skippedCnt > 0
+        ? `⚠️ 已过滤 ${skippedCnt} 只非沪深主板/ST 标的（本系统仅支持 60xxxx / 00xxxx 沪深主板）`
+        : "⚠️ 未识别到合规沪深主板股，请检查名称或6位代码（仅支持 60xxxx / 00xxxx）";
+    }
+    return showToast(skippedCnt > 0 ? `⚠️ 已拦截 ${skippedCnt} 只非主板/ST 股（仅支持沪深主板 60/00）` : "⚠️ 未识别到合规沪深主板股（仅支持 60xxxx / 00xxxx）", "warn", 4200);
   }
 
   const liveInfos = await Promise.all(resolved.map(it => fetchSingleQtLive(it.code)));
+  const validResolved = [], validLives = [];
+  resolved.forEach((it, idx) => {
+    const qt = liveInfos[idx] || {};
+    const nmChk = qt.name || it.name || it.code;
+    if (_isBadMainboardName(nmChk)) { skippedCnt++; return; }
+    validResolved.push({ code: it.code, name: nmChk });
+    validLives.push(qt);
+  });
+
+  if (!validResolved.length) {
+    if (btn) { btn.disabled = false; btn.textContent = "🚀 立即诊股"; }
+    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `⚠️ 已拦截 ${skippedCnt} 只 ST/退市股（红线禁止）`; }
+    return showToast("⚠️ 所选股票均为 ST/退市股，已自动拦截", "warn", 3800);
+  }
+
   const wMap = getLocalWatchMap();
   const existSet = new Set((STATE.rows || []).map(x => String(x.code || "").trim()));
   DIAG_RECENT_SET = new Set();
 
-  resolved.forEach((it, idx) => {
-    const qt = liveInfos[idx] || {};
+  validResolved.forEach((it, idx) => {
+    const qt = validLives[idx] || {};
     const finalName = qt.name || it.name || it.code;
     clearSoldTombstone(it.code);
     DIAG_RECENT_SET.add(it.code);
@@ -5740,11 +5869,12 @@ async function submitDiagStudio() {
   });
   saveLocalWatchMap(wMap);
 
-  await Promise.all(resolved.map((it, idx) => hydrateStockLocalFast(it.code, false, liveInfos[idx]).catch(() => null)));
+  await Promise.all(validResolved.map((it, idx) => hydrateStockLocalFast(it.code, false, validLives[idx]).catch(() => null)));
 
   if (btn) { btn.disabled = false; btn.textContent = "🚀 立即诊股"; }
   if (inp) { inp.value = ""; try { inp.blur(); } catch (_) {} }
   const sec = ((Date.now() - t0) / 1000).toFixed(1);
+  const skipHint = skippedCnt > 0 ? `（已自动过滤 ${skippedCnt} 只非主板/ST股）` : "";
 
   ACTIVE_ROOM = "diag";
   SUB_FILTER.diag = "all";
@@ -5754,13 +5884,13 @@ async function submitDiagStudio() {
   const sortedCodes = getRoomRows("diag").map(x => String(x.code || "").trim()).filter(Boolean);
   DETAIL_NAV_CODES = sortedCodes;
 
-  if (resolved.length === 1) {
-    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `✅ ${resolved[0].name}(${resolved[0].code}) ${sec}秒诊完，已直开独立评价页！`; }
-    openStockDetail(resolved[0].code, "sys1", { forceDiagMode: true });
-    showToast(`⚡ ${esc(resolved[0].name)} 已在 ${sec} 秒内算完诊股分、筹码峰与全套走势图！`, "done", 3400);
+  if (validResolved.length === 1) {
+    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `✅ ${validResolved[0].name}(${validResolved[0].code}) ${sec}秒诊完${skipHint}，已直开独立评价页！`; }
+    openStockDetail(validResolved[0].code, "sys1", { forceDiagMode: true });
+    showToast(`⚡ ${esc(validResolved[0].name)} 已在 ${sec} 秒内算完诊股分、筹码峰与全套走势图${skipHint}！`, "done", 3600);
   } else {
-    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `✅ ${resolved.length} 只股票已在 ${sec} 秒内全部并发算完！下方已按「诊 XX」从高到低排好红黑榜，点任意一只可顶部连翻查看。`; }
-    showToast(`🏆 一次性 ${sec} 秒诊完 <b>${resolved.length}</b> 只股！已按诊分从高到低排榜，点任一只可「下一只 ➡」连翻！`, "done", 4800);
+    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `✅ ${validResolved.length} 只主板股已在 ${sec} 秒内全部并发算完${skipHint}！下方已按「诊 XX」排好红黑榜，点任意一只可顶部连翻。`; }
+    showToast(`🏆 ${sec} 秒并发诊完 <b>${validResolved.length}</b> 只股${skipHint}！已按诊分从高到低排榜！`, "done", 4800);
   }
 
   if (getPat() && REPO) {
@@ -5768,12 +5898,212 @@ async function submitDiagStudio() {
     ghUpdateJson("stock_pool.json", pool => {
       const list = Array.isArray(pool) ? pool : [];
       const ex = new Set(list.map(x => String(x.code).trim()));
-      resolved.forEach((it, idx) => {
-        const qt = liveInfos[idx] || {};
+      validResolved.forEach((it, idx) => {
+        const qt = validLives[idx] || {};
         if (!ex.has(it.code)) list.unshift({ code: it.code, name: qt.name || it.name || it.code, group: "手动自选", source: "manual", added_date: today });
       });
       return list;
-    }, `诊股工作台批量加入 ${resolved.map(x => x.code).join(",")}`, []).catch(() => {});
+    }, `诊股工作台批量加入 ${validResolved.map(x => x.code).join(",")}`, []).catch(() => {});
+  }
+}
+
+async function refreshDiagStudioCharts(silent = false) {
+  const dRows = (STATE.rows || []).filter(isDiagStudioRow);
+  if (!dRows.length) {
+    if (!silent) showToast("ℹ️ 诊股工作台暂无股票可刷新", "warn", 2600);
+    return;
+  }
+  const btn = document.getElementById("btnRefreshDiagCharts");
+  const stEl = document.getElementById("diagStudioStatus");
+  const t0 = Date.now();
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 刷图中..."; }
+  if (!silent) {
+    showToast(`🔄 正在本地并发强刷诊股区 ${dRows.length} 只股票的实时价、日线与筹码峰…`, "busy");
+    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `⏳ 正在独立重算诊股区 ${dRows.length} 只股票的日线、筹码峰与六维诊分（不影响四核与首板）…`; }
+  }
+  try {
+    dRows.forEach(r => {
+      const c = String(r.code || "").trim();
+      INTRADAY_CACHE[c] = null;
+      MULTIDAY_CACHE[`${c}_10`] = null;
+    });
+    await Promise.all(dRows.map(r => hydrateStockLocalFast(r.code, false).catch(() => null)));
+    LAST_LIVE_STR = getBjNow().time;
+    const sec = ((Date.now() - t0) / 1000).toFixed(1);
+    if (!isModalOrInputBusy()) renderAll();
+    else PENDING_BG_REDRAW = true;
+    if (OPEN_CODE && dRows.some(r => String(r.code).trim() === OPEN_CODE)) {
+      openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true, forceTopFetch: true, forceDiagMode: OPEN_IS_STANDALONE_DIAG });
+    }
+    if (!silent) {
+      if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `✅ 诊股区 ${dRows.length} 只股票图表与诊分已局部刷新完毕（${sec}秒 · ${LAST_LIVE_STR}）`; }
+      showToast(`✅ 诊股区 <b>${dRows.length}</b> 只股票日线、筹码与诊分已刷新到位（${sec}秒）！`, "done", 3400);
+    }
+  } catch (e) {
+    if (!silent) showToast(`❌ 诊股区刷图失败：${esc((e && e.message) || e)}`, "err", 4500);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 刷新诊股图"; }
+  }
+}
+
+// ==================== 「📷 截图识股」直嵌诊股工作台（前端零配置 OCR + 主板精确校验） ====================
+const OCR_NOISE_WORDS = new Set([
+  "自选", "自选股", "全部", "沪深", "主板", "股票", "名称", "代码", "最新", "最新价", "现价",
+  "涨跌幅", "涨幅", "跌幅", "涨跌", "成交", "成交额", "成交量", "换手", "换手率", "市值",
+  "流通", "总市值", "市盈率", "量比", "振幅", "委比", "今开", "昨收", "最高", "最低", "均价",
+  "涨停", "跌停", "主力", "资金", "净流入", "净流出", "明盘", "暗盘", "持仓", "成本", "盈亏",
+  "买入", "卖出", "删除", "刷新", "编辑", "添加", "排序", "分时", "日线", "周线", "月线",
+  "行业", "板块", "概念", "指数", "上证", "深证", "创业板", "科创板", "北交所", "诊股", "体检",
+  "综合", "评分", "观察", "精选", "首板", "起爆", "波段", "今日", "昨日", "历史", "更多", "设置"
+]);
+
+function loadTesseractLib() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (TESS_PROMISE) return TESS_PROMISE;
+  const urls = [
+    "https://registry.npmmirror.com/tesseract.js/5.1.1/files/dist/tesseract.min.js",
+    "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+    "https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js",
+  ];
+  TESS_PROMISE = new Promise((resolve, reject) => {
+    let idx = 0;
+    const next = () => {
+      if (window.Tesseract) return resolve(window.Tesseract);
+      if (idx >= urls.length) { TESS_PROMISE = null; return reject(new Error("识图引擎加载失败，请检查网络后重试")); }
+      const sc = document.createElement("script");
+      sc.src = urls[idx++];
+      sc.onload = () => window.Tesseract ? resolve(window.Tesseract) : next();
+      sc.onerror = next;
+      document.head.appendChild(sc);
+    };
+    next();
+  });
+  return TESS_PROMISE;
+}
+
+function preprocessOcrImageToCanvas(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("图片读取失败"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("图片格式不支持"));
+      img.onload = () => {
+        const scale = img.width < 1100 ? Math.min(2.0, 1400 / Math.max(img.width, 1)) : (img.width > 1800 ? 1800 / img.width : 1.0);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const cvs = document.createElement("canvas");
+        cvs.width = w; cvs.height = h;
+        const ctx = cvs.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          const idata = ctx.getImageData(0, 0, w, h);
+          const d = idata.data;
+          let sumLum = 0;
+          for (let i = 0; i < d.length; i += 16) sumLum += (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114);
+          const avgLum = sumLum / Math.max(1, d.length / 16);
+          const invert = avgLum < 105;
+          for (let i = 0; i < d.length; i += 4) {
+            let g = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+            if (invert) g = 255 - g;
+            g = Math.max(0, Math.min(255, (g - 128) * 1.45 + 128));
+            d[i] = d[i + 1] = d[i + 2] = g;
+          }
+          ctx.putImageData(idata, 0, 0);
+        } catch (_) {}
+        resolve(cvs);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function triggerDiagOcrPick() {
+  const fInp = document.getElementById("diagOcrFileInput");
+  if (!fInp) return;
+  fInp.value = "";
+  fInp.click();
+}
+
+async function handleDiagOcrFile(inputEl) {
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const btn = document.getElementById("btnDiagOcr");
+  const stEl = document.getElementById("diagStudioStatus");
+  const dInp = document.getElementById("diagSearchInput");
+  IS_DIAG_OCR_BUSY = true;
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 识图中..."; }
+  if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = "📷 正在增强截图清晰度并启动文字识股（首次加载中文词库需几秒，后续秒开）…"; }
+  showToast("📷 正在识别截图中的沪深主板股票代码与名称…", "busy");
+
+  try {
+    const [Tesseract, canvas] = await Promise.all([loadTesseractLib(), preprocessOcrImageToCanvas(file)]);
+    const res = await Tesseract.recognize(canvas, "chi_sim+eng", {
+      logger: m => {
+        if (!stEl || !m) return;
+        const pct = Math.round(Number(m.progress || 0) * 100);
+        if (m.status === "loading language traineddata") stEl.textContent = `📷 正在下载中文识股字库（首次缓存 ${pct}%）…`;
+        else if (m.status === "recognizing text") stEl.textContent = `📷 正在逐行识别截图中的股票代码与简称（${pct}%）…`;
+      },
+    });
+    const rawText = String((res && res.data && res.data.text) || "");
+    const foundCodes = [];
+    const seenC = new Set();
+    let nonMainCnt = 0;
+
+    const codeMatches = rawText.match(/(?<!\d)\d{6}(?!\d)/g) || [];
+    codeMatches.forEach(c => {
+      if (/^(?:60|00)\d{4}$/.test(c)) {
+        if (!seenC.has(c)) { seenC.add(c); foundCodes.push(c); }
+      } else if (/^(?:300|301|688|689|8\d{2}|4\d{2}|920)\d{3}$/.test(c)) {
+        nonMainCnt++;
+      }
+    });
+
+    const cnRaw = rawText.replace(/[\s\u3000]+/g, " ").match(/[\u4e00-\u9fa5]{2,4}/g) || [];
+    const cnCands = [];
+    const seenCn = new Set();
+    cnRaw.forEach(w => {
+      if (OCR_NOISE_WORDS.has(w) || seenCn.has(w)) return;
+      if (/[省市区县年月日时分秒万亿元股手倍线图灯仓压顶峰红绿黄蓝黑金]/.test(w)) return;
+      seenCn.add(w);
+      cnCands.push(w);
+    });
+
+    if (cnCands.length && foundCodes.length < 18) {
+      if (stEl) stEl.textContent = `📷 已提取 ${foundCodes.length} 个代码，正在核验 ${Math.min(cnCands.length, 16)} 个中文名称候选…`;
+      const cnHits = await Promise.all(cnCands.slice(0, 16).map(w => resolveNameToMainboardCode(w, true).catch(() => null)));
+      cnHits.forEach(h => {
+        if (h && h.skipped) { nonMainCnt++; return; }
+        if (h && h.code && !seenC.has(h.code)) { seenC.add(h.code); foundCodes.push(h.code); }
+      });
+    }
+
+    IS_DIAG_OCR_BUSY = false;
+    if (btn) { btn.disabled = false; btn.textContent = "📷 截图识股"; }
+
+    if (!foundCodes.length) {
+      const tip = nonMainCnt > 0
+        ? `⚠️ 截图里仅检测到 ${nonMainCnt} 只非主板股票（本系统仅支持 60xxxx/00xxxx 沪深主板）`
+        : "⚠️ 未从截图中识别出沪深主板代码或名称，建议截清晰一点的股票列表图，或直接在上方输入";
+      if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = tip; }
+      return showToast(tip, "warn", 5000);
+    }
+
+    const joined = foundCodes.slice(0, 20).join(" ");
+    if (dInp) dInp.value = joined;
+    const skipStr = nonMainCnt > 0 ? `（已自动过滤 ${nonMainCnt} 只非主板）` : "";
+    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `📷 识图成功！识别到 ${foundCodes.length} 只主板股${skipStr}，正在自动并发秒诊…`; }
+    showToast(`📷 截图识别出 <b>${foundCodes.length}</b> 只沪深主板股${skipStr}，立即自动诊股排榜！`, "done", 3600);
+    await submitDiagStudio(joined);
+  } catch (e) {
+    IS_DIAG_OCR_BUSY = false;
+    if (btn) { btn.disabled = false; btn.textContent = "📷 截图识股"; }
+    if (stEl) { stEl.className = "dsb-status show"; stEl.textContent = `❌ 识图失败：${(e && e.message) || e}`; }
+    showToast(`❌ 截图识股失败：${esc((e && e.message) || e)}`, "err", 4800);
+  } finally {
+    if (inputEl) inputEl.value = "";
   }
 }
 
@@ -6138,24 +6468,29 @@ function refreshLiveQuotes() {
         }
       });
       LAST_LIVE_STR = getBjNow().time;
-      if (isModalOrInputBusy()) { PENDING_BG_REDRAW = true; }
-      else { updateTopControls(); renderAlertRadarStrip(); renderDailyBriefPanel(); }
-      rows.forEach(r => {
-        const c = String(r.code || "").trim();
-        const pxNow = Number(r.price || 0), chgNow = Number(r.change_pct || 0);
-        document.querySelectorAll(`[data-live-px="${c}"]`).forEach(el => { el.textContent = pxNow.toFixed(2); });
-        document.querySelectorAll(`[data-live-chg="${c}"]`).forEach(el => {
-          el.className = (el.classList.contains("sc-chg") ? "sc-chg " : "") + (chgNow >= 0 ? "up" : "down");
-          el.textContent = `${chgNow >= 0 ? "+" : ""}${chgNow.toFixed(2)}%`;
-        });
-        if (Number(r.hold_cost || 0) > 0 && pxNow > 0) {
-          const pnlNow = (pxNow - Number(r.hold_cost)) / Number(r.hold_cost) * 100.0;
-          document.querySelectorAll(`[data-live-pnl="${c}"]`).forEach(el => {
-            el.className = `sc-badge ${pnlNow >= 0 ? "pnl-up" : "pnl-dn"}`;
-            el.textContent = `${pnlNow >= 0 ? "+" : ""}${pnlNow.toFixed(1)}%`;
+      if (isModalOrInputBusy()) {
+        PENDING_BG_REDRAW = true;
+      } else {
+        updateTopControls();
+        renderAlertRadarStrip();
+        renderDailyBriefPanel();
+        rows.forEach(r => {
+          const c = String(r.code || "").trim();
+          const pxNow = Number(r.price || 0), chgNow = Number(r.change_pct || 0);
+          document.querySelectorAll(`[data-live-px="${c}"]`).forEach(el => { el.textContent = pxNow.toFixed(2); });
+          document.querySelectorAll(`[data-live-chg="${c}"]`).forEach(el => {
+            el.className = (el.classList.contains("sc-chg") ? "sc-chg " : "") + (chgNow >= 0 ? "up" : "down");
+            el.textContent = `${chgNow >= 0 ? "+" : ""}${chgNow.toFixed(2)}%`;
           });
-        }
-      });
+          if (Number(r.hold_cost || 0) > 0 && pxNow > 0) {
+            const pnlNow = (pxNow - Number(r.hold_cost)) / Number(r.hold_cost) * 100.0;
+            document.querySelectorAll(`[data-live-pnl="${c}"]`).forEach(el => {
+              el.className = `sc-badge ${pnlNow >= 0 ? "pnl-up" : "pnl-dn"}`;
+              el.textContent = `${pnlNow >= 0 ? "+" : ""}${pnlNow.toFixed(1)}%`;
+            });
+          }
+        });
+      }
       if (OPEN_CODE) {
         const curR = rows.find(x => String(x.code).trim() === OPEN_CODE);
         const mpEl = document.getElementById("modalLivePx");
@@ -6223,7 +6558,8 @@ async function syncRefreshAll(silent = false) {
     if (isModalOrInputBusy()) { PENDING_BG_REDRAW = true; }
     else {
       renderAll();
-      if (OPEN_CODE) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true });
+      if (OPEN_CODE) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true, forceDiagMode: OPEN_IS_STANDALONE_DIAG });
+      if (!silent && ACTIVE_ROOM === "diag") refreshDiagStudioCharts(true);
     }
     if (!silent) {
       const sec = ((Date.now() - t0) / 1000).toFixed(1);
@@ -6281,6 +6617,7 @@ document.addEventListener("visibilitychange", () => {
 (function init() {
   applySkin(ACTIVE_SKIN, true);
   updateBindBtn();
+  bindDiagSearchInputOnce();
   mergeLocalCachesIntoState();
   pullNativeAutoLaowangIfAny();
   ACTIVE_ROOM = "hold";
