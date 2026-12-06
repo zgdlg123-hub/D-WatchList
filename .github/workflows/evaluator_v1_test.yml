@@ -1,10 +1,10 @@
-name: "⚖️ 天平 V1.1 · 极速HTTP多源评价与6年盲测 (多渠道下载版)"
+name: "⚖️ 天平 V1.2 · 极速纯TXT盲测与全景评价"
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "运行模式（fast_sample 300只约1分钟；full_mainboard 全主板约2-3分钟）"
+        description: "运行模式（fast_sample 300只约40秒；full_mainboard 全主板约2分钟）"
         required: true
         default: "fast_sample"
         type: choice
@@ -27,14 +27,14 @@ permissions:
   contents: write
 
 jobs:
-  run-evaluator-v11:
+  run-evaluator-v12:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     env:
       PYTHONUNBUFFERED: "1"
 
     steps:
-      - name: 拉取仓库最新代码
+      - name: 拉取仓库代码
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
@@ -45,15 +45,14 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: 极速安装核心依赖
-        run: |
-          pip install --no-cache-dir numpy pandas pyarrow requests baostock
+      - name: 极速安装精简依赖 (已移除多余包)
+        run: pip install --no-cache-dir numpy pandas pyarrow requests
 
-      - name: 生成本周缓存前缀
+      - name: 生成本周缓存键
         id: week_key
         run: echo "key=$(date +%Y-W%V)" >> "$GITHUB_OUTPUT"
 
-      - name: 挂载主板6年HTTP共享缓存池
+      - name: 挂载主板6年HTTP共享缓存池 (直接复用V1.1已缓存数据)
         uses: actions/cache@v4
         with:
           path: .cache_evaluator_v11
@@ -62,55 +61,29 @@ jobs:
             evaluator-v11-pool-${{ github.event.inputs.years }}y-${{ steps.week_key.outputs.key }}-
             evaluator-v11-pool-${{ github.event.inputs.years }}y-
 
-      - name: 运行天平 V1.1 极速评价与6年盲测引擎
+      - name: 运行天平 V1.2 极速引擎
         run: |
           python -u evaluator_v1_engine.py \
             --mode "${{ github.event.inputs.mode }}" \
             --stock "${{ github.event.inputs.stock_code }}" \
             --years "${{ github.event.inputs.years }}" \
             --sample-size 300 \
-            --http-workers 20 \
-            --max-fetch-sec 180 \
+            --http-workers 28 \
+            --max-fetch-sec 150 \
             --cache-dir .cache_evaluator_v11 \
-            --output docs/evaluator_v1_test.html \
             --text-output docs/evaluator_v1_ai_report.txt
 
-      - name: 下载途径1：上传 Actions 官方报告压缩包 (Artifacts)
-        uses: actions/upload-artifact@v4
-        with:
-          name: evaluator-v1-1-report-${{ github.event.inputs.mode }}
-          path: |
-            docs/evaluator_v1_test.html
-            docs/evaluator_v1_ai_report.txt
-          retention-days: 14
-
-      - name: 下载途径2：发布到 GitHub Release 单文件直下 (免解压)
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="latest-evaluator-v1"
-          TITLE="⚖️ 天平 V1.1 最新盲测与体检报告（单文件直下）"
-          NOTES="自动更新于 $(date '+%Y-%m-%d %H:%M UTC') | 模式: ${{ github.event.inputs.mode }}。点击下方附件可直接下载离线 HTML 或 AI 复盘纯文本 TXT。"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
-            gh release upload "$TAG" docs/evaluator_v1_test.html docs/evaluator_v1_ai_report.txt --clobber
-          else
-            gh release create "$TAG" docs/evaluator_v1_test.html docs/evaluator_v1_ai_report.txt --title "$TITLE" --notes "$NOTES"
-          fi
-
-      - name: 下载途径3/4：推送到仓库 docs 目录并触发 Pages
+      - name: 仅推送纯文本复盘报告 (docs/evaluator_v1_ai_report.txt)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/evaluator_v1_test.html docs/evaluator_v1_ai_report.txt
+          git add docs/evaluator_v1_ai_report.txt
           if git diff --cached --quiet; then
-            echo "报告无变化，跳过提交"
+            echo "文本无变化，跳过提交"
             exit 0
           fi
-          git commit -m "📊 更新天平 V1.1 极速盲测报告 (${{ github.event.inputs.mode }})"
+          git commit -m "📊 更新天平 V1.2 极速复盘TXT (${{ github.event.inputs.mode }})"
           for i in 1 2 3; do
             git pull --rebase origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}" && break
-            echo "推送遇到并发冲突，3秒后重试 ($i/3)..."
-            sleep 3
+            sleep 2
           done
