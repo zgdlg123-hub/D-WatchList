@@ -1310,7 +1310,11 @@
       background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 9px;
       padding: 7px 9px; cursor: pointer;
     }
-    @media (max-width: 560px) { .ac-ev-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; } .ac-ev-time, .ac-ev-go { display: none; } }
+    @media (max-width: 560px) { .ac-ev-row { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 5px; padding: 7px 7px; } .ac-ev-time { display: none; } .ac-ev-go { padding: 4px 6px; font-size: 10.4px; } }
+    .ds-home-sub {
+      background: var(--detail-card-2); color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
     .ac-ev-row.sel { border-color: var(--gold); background: rgba(255,212,102,0.12); }
     .ac-ev-time { font-size: 10.6px; color: var(--txt-3); font-variant-numeric: tabular-nums; }
     .ac-ev-badge { font-size: 10.4px; font-weight: 900; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
@@ -1476,8 +1480,8 @@
 
   <!-- 详情页 -->
   <div class="detail-bg" id="detailModal" onclick="if(event.target===this) closeDetailModal()">
-    <button class="float-close left" data-html2canvas-ignore="true" onclick="event.stopPropagation();closeDetailModal()">✕<span>关闭</span></button>
-    <button class="float-close right" data-html2canvas-ignore="true" onclick="event.stopPropagation();closeDetailModal()">✕<span>关闭</span></button>
+    <button class="float-close left" id="detailFloatL" data-html2canvas-ignore="true" onclick="event.stopPropagation();closeDetailModal()">✕<span>关闭</span></button>
+    <button class="float-close right" id="detailFloatR" data-html2canvas-ignore="true" onclick="event.stopPropagation();closeDetailModal()">✕<span>关闭</span></button>
     <div class="detail-sheet" id="detailSheet"></div>
   </div>
 
@@ -1489,7 +1493,7 @@
       <div class="ds-head" style="margin-bottom:6px;padding-bottom:6px;">
         <div class="ds-title" id="zoomTitle" style="font-size:14.5px;color:#facc15;">📊 图表放大</div>
         <div style="display:flex;gap:6px;align-items:center;" data-html2canvas-ignore="true">
-          <button class="ds-home-btn" style="padding:5px 10px;font-size:12px;" onclick="goBackToHome()">🏠 回主页</button>
+          <button class="ds-home-btn" id="btnZoomQuickBack" style="padding:5px 10px;font-size:12px;" onclick="handleZoomQuickBack()">🏠 回主页</button>
           <button class="btn btn-green" id="btnZoomShot" style="padding:5px 10px;font-size:12px;" onclick="captureZoomScreenshot()">📸 截图</button>
           <button class="ds-close" onclick="closeZoomModal()">退出 ✕</button>
         </div>
@@ -3682,6 +3686,18 @@ function closeDetailModal() {
   OPEN_CODE = "";
   disposeAllCharts();
   document.getElementById("detailModal").classList.remove("show");
+  if (AI_CMD_OPEN) {
+    renderAiCommandCenter();
+    setTimeout(() => { try { window.scrollTo(0, AI_CMD_SCROLL_Y || 0); } catch (_) {} }, 0);
+  }
+}
+function handleZoomQuickBack() {
+  closeZoomModal();
+  if (AI_CMD_OPEN) {
+    closeDetailModal();
+  } else {
+    goBackToHome();
+  }
 }
 function closeZoomModal() {
   if (ZOOM_INST) { try { ZOOM_INST.dispose(); } catch (_) {} ZOOM_INST = null; }
@@ -5316,6 +5332,11 @@ function openZoomChart(chartKey, title, sub, bot) {
   document.getElementById("zoomTitle").textContent = _cleanZoomTextCn(`${r.name}(${OPEN_CODE}) · ${title}`);
   document.getElementById("zoomSub").textContent = _cleanZoomTextCn(sub || "");
   document.getElementById("zoomBot").textContent = _cleanZoomTextCn(bot || "");
+  const zqb = document.getElementById("btnZoomQuickBack");
+  if (zqb) zqb.textContent = AI_CMD_OPEN ? "↩ 回指挥台" : "🏠 回主页";
+  if (!document.getElementById("zoomModal").classList.contains("show")) {
+    try { history.pushState({ dwlLayer: "zoom" }, ""); } catch (_) {}
+  }
   document.getElementById("zoomModal").classList.add("show");
   if (ZOOM_INST) { try { ZOOM_INST.dispose(); } catch (_) {} }
   ZOOM_INST = echarts.init(document.getElementById("chZoom"));
@@ -5878,8 +5899,9 @@ async function openStockDetail(code, viewSys, opts = {}) {
         </div>
       </div>
       <div class="ds-head-acts" data-html2canvas-ignore="true">
-        <button type="button" class="ds-home-btn" onclick="goBackToHome()">🏠 回主页</button>
-        <button type="button" class="ds-close" onclick="closeDetailModal()">关闭 ✕</button>
+        ${AI_CMD_OPEN
+          ? '<button type="button" class="ds-home-btn" onclick="closeDetailModal()">↩ 回指挥台</button><button type="button" class="ds-home-sub" onclick="goBackToHome()">🏠 主页</button>'
+          : '<button type="button" class="ds-home-btn" onclick="goBackToHome()">🏠 回主页</button><button type="button" class="ds-close" onclick="closeDetailModal()">关闭 ✕</button>'}
       </div>
     </div>
 
@@ -5920,6 +5942,14 @@ async function openStockDetail(code, viewSys, opts = {}) {
     <div class="shot-wm">双系统实战驾驶舱 · ${isStandaloneDiag ? '🩺一键诊股独立评价页' : (OPEN_VIEW_SYS === 'sys2' ? '🔷首板与起爆视角' : '🏆四核波段视角')} · 截屏时间 ${esc(getBjNow().full)}</div>
   `;
 
+  const wasOpen = dm.classList.contains("show");
+  const fl = document.getElementById("detailFloatL"), fr = document.getElementById("detailFloatR");
+  const fHtml = AI_CMD_OPEN ? "↩<span>指挥台</span>" : "✕<span>关闭</span>";
+  if (fl) fl.innerHTML = fHtml;
+  if (fr) fr.innerHTML = fHtml;
+  if (!wasOpen) {
+    try { history.pushState({ dwlLayer: "detail" }, ""); } catch (_) {}
+  }
   dm.classList.add("show");
   if (keepScroll) dm.scrollTop = savedScrollTop;
   else dm.scrollTop = 0;
@@ -6345,7 +6375,10 @@ function goFetchLaowang(customCodes, retCode = "") {
   if (!codes.length) return showToast("⚠️ 当前没有可查询的股票", "warn", 3000);
   showToast(`🚀 正在携带 <b>${codes.length}</b> 只股票前往老王验资（验完自动带回并重算分数）…`, "busy");
   try {
-    localStorage.setItem(KEY_RETURN_CODE, JSON.stringify({ code: retCode || "", sys: OPEN_VIEW_SYS, room: ACTIVE_ROOM, diagMode: OPEN_IS_STANDALONE_DIAG, ts: Date.now() }));
+    localStorage.setItem(KEY_RETURN_CODE, JSON.stringify({
+      code: retCode || "", sys: OPEN_VIEW_SYS, room: ACTIVE_ROOM, diagMode: OPEN_IS_STANDALONE_DIAG,
+      aiCmd: AI_CMD_OPEN, aiFilter: AI_CMD_FILTER, aiSel: AI_CMD_SELECTED_CODE, ts: Date.now()
+    }));
   } catch (_) {}
   const backUrl = location.origin + location.pathname;
   const targetUrl = `https://stock.ossec.cn/tools#dwl_codes=${encodeURIComponent(codes.join(","))}&dwl_back=${encodeURIComponent(backUrl)}`;
@@ -6444,7 +6477,13 @@ function checkLaowangHashReturn() {
 
   if (lwRaw) importLaowangLines(lwRaw);
 
-  if (ret && ret.code && (Date.now() - Number(ret.ts || 0)) < 15 * 60 * 1000) {
+  const retFresh = Boolean(ret && (Date.now() - Number(ret.ts || 0)) < 15 * 60 * 1000);
+  if (retFresh && ret.aiCmd) {
+    if (ret.aiFilter) AI_CMD_FILTER = ret.aiFilter;
+    if (ret.aiSel) AI_CMD_SELECTED_CODE = ret.aiSel;
+    openAiCommandCenter(true);
+  }
+  if (retFresh && ret.code) {
     openStockDetail(ret.code, ret.sys || "sys1", { preserveScroll: true, forceDiagMode: Boolean(ret.diagMode) });
   }
 
@@ -7621,6 +7660,7 @@ let AI_CMD_ACTIVE_NODE = 0;
 let AI_CMD_CURVE = [];
 let AI_CMD_ALERTED_MAP = {};
 let AI_CMD_CLOUD_TIMER = null;
+let AI_CMD_SCROLL_Y = 0;
 
 function goBackToHome() {
   try { closeZoomModal(); } catch (_) {}
@@ -7855,6 +7895,8 @@ function selectAiCmdStock(code) {
 function openStockFromAiCmd(code) {
   const c = String(code || AI_CMD_SELECTED_CODE || "").trim();
   if (!c) return;
+  AI_CMD_SCROLL_Y = window.scrollY || 0;
+  AI_CMD_SELECTED_CODE = c;
   const data = buildAiCmdData();
   const list = AI_CMD_FILTER === "all" ? data.items : data.items.filter(it => it.workers.includes(AI_CMD_FILTER));
   DETAIL_NAV_CODES = list.map(it => it.code);
@@ -8011,7 +8053,7 @@ function renderAiCommandCenter() {
   `).join("");
 
   const evRowsHtml = filtItems.length ? filtItems.slice(0, 24).map(it => `
-    <div class="ac-ev-row ${it.code === AI_CMD_SELECTED_CODE ? 'sel' : ''}" data-code="${esc(it.code)}" onclick="selectAiCmdStock('${esc(it.code)}')" ondblclick="openStockFromAiCmd('${esc(it.code)}')">
+    <div class="ac-ev-row ${it.code === AI_CMD_SELECTED_CODE ? 'sel' : ''}" data-code="${esc(it.code)}" onclick="openStockFromAiCmd('${esc(it.code)}')">
       <span class="ac-ev-time">${esc(LAST_LIVE_STR !== '等待刷新' ? LAST_LIVE_STR.slice(0, 5) : nowBj.hm)}</span>
       <span class="ac-ev-badge ${esc(it.badgeCls)}">${esc(it.badgeTxt)}</span>
       <div class="ac-ev-mid">
@@ -8156,12 +8198,16 @@ function onAiCmdLiveTick() {
   if (AI_CMD_OPEN) renderAiCommandCenter();
 }
 
-function openAiCommandCenter() {
+function openAiCommandCenter(fromReturn = false) {
+  const wasOpen = AI_CMD_OPEN;
   AI_CMD_OPEN = true;
   const home = document.getElementById("mainHomeWrap");
   const cmd = document.getElementById("aiCmdView");
   if (home) home.style.display = "none";
   if (cmd) cmd.classList.add("show");
+  if (!wasOpen) {
+    try { history.pushState({ dwlLayer: "aicmd" }, ""); } catch (_) {}
+  }
   if (!AI_CMD_LOGS.length) {
     const data = buildAiCmdData();
     appendAiCmdLog("sys", "启动", `AI 盯盘指挥台已就绪 · 监控 ${data.rows.length} 只标的（6大实战工位并行运行）`);
@@ -8170,9 +8216,18 @@ function openAiCommandCenter() {
     AI_CMD_CURVE = [{ hm: "开盘", v: 0 }, { hm: getBjNow().hm, v: data.validSignals }];
   }
   renderAiCommandCenter();
-  try { window.scrollTo(0, 0); } catch (_) {}
+  if (!fromReturn) { try { window.scrollTo(0, 0); } catch (_) {} }
   if (AUTO_LIVE) refreshLiveQuotes(0, false);
 }
+
+// 手机侧滑返回 / 物理返回键层级接管：放大图 → 单票实时画面 → AI指挥台 → 主页（绝不跳错层！）
+window.addEventListener("popstate", () => {
+  const zm = document.getElementById("zoomModal");
+  if (zm && zm.classList.contains("show")) { closeZoomModal(); return; }
+  const dm = document.getElementById("detailModal");
+  if (dm && dm.classList.contains("show")) { closeDetailModal(); return; }
+  if (AI_CMD_OPEN) { closeAiCommandCenter(false); return; }
+});
 
 function closeAiCommandCenter(silent = false) {
   AI_CMD_OPEN = false;
