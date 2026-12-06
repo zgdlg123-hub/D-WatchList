@@ -1,10 +1,10 @@
-name: V18.0 全主板5年关键词精准度回测（6分片并行）
+name: V20.7 6年穿越牛熊双系统T+1极速回测与指标打假（20路并发·发行TXT下载）
 
 on:
   workflow_dispatch:
     inputs:
       max_stocks:
-        description: '调试用：每片最多跑几只股（0 = 全主板3000+只全量跑）'
+        description: '每片股票上限（0 = 全主板3000+只全量跑；填20可15秒极速联调）'
         required: false
         default: '0'
         type: string
@@ -15,21 +15,24 @@ permissions:
 jobs:
   run-shards:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 8
     strategy:
       fail-fast: false
+      max-parallel: 20
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
-      - name: 拉取仓库最新代码
+      - name: 极速拉取最新源码
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
 
-      - name: 配置 Python 3.11
+      - name: 复用 Python 3.11 缓存环境
         uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
-      - name: 缓存 Python 基础环境
+      - name: 恢复极速依赖缓存
         uses: actions/cache@v5
         with:
           path: ~/.dwl_venv
@@ -43,58 +46,56 @@ jobs:
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
-      - name: 运行分片 ${{ matrix.shard }}（5年全主板审计）
+      - name: 跑分片 ${{ matrix.shard }}/20（6链路热备 × 多核全主板6年回测）
         run: |
           python backtest_v18_wide.py \
             --shard-idx ${{ matrix.shard }} \
-            --shard-total 6 \
-            --workers 8 \
+            --shard-total 20 \
+            --workers 32 \
             --max-stocks ${{ github.event.inputs.max_stocks || '0' }}
 
-      - name: 上传分片结果
+      - name: 上传分片数据
         uses: actions/upload-artifact@v4
         with:
           name: bt-shard-${{ matrix.shard }}
           path: bt_wide_shards/shard_${{ matrix.shard }}.json
-          retention-days: 3
+          retention-days: 1
 
-  merge-report:
+  merge-and-release:
     needs: run-shards
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
-      - name: 拉取仓库最新代码
+      - name: 极速拉取源码（纯标库汇总，免装依赖）
         uses: actions/checkout@v5
-
-      - name: 配置 Python 3.11
-        uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          fetch-depth: 1
 
-      - name: 下载全部6个分片数据
+      - name: 下载全部20个分片
         uses: actions/download-artifact@v4
         with:
           pattern: bt-shard-*
           path: bt_wide_shards
           merge-multiple: true
 
-      - name: 合并分片并生成手机端5年审计报告
-        run: python merge_backtest_wide.py
+      - name: 合并20分片并生成6年T+1与指标打假TXT战报
+        run: python3 backtest_v18_wide.py --merge
 
-      - name: 提交5年审计报告到仓库与网页
+      - name: 在 GitHub 发行版 (Releases) 一键发布可下载 TXT
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/backtest_wide.html docs/backtest_wide_summary.json
-          if ! git diff --staged --quiet; then
-            git commit -m "Update V18.0 5-year full mainboard keyword audit report"
-            for attempt in 1 2 3; do
-              if git pull --rebase origin main && git push origin main; then
-                exit 0
-              fi
-              git rebase --abort 2>/dev/null || true
-              sleep 2
-            done
-            exit 1
-          fi
+          TAG="bt-t1-6y-$(TZ=Asia/Shanghai date +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" \
+            docs/backtest_t1_6y_report.txt \
+            --title "6年穿越牛熊双系统T+1回测与指标打假报告 ($TAG)" \
+            --notes-file docs/backtest_t1_6y_summary.txt \
+            --latest
+
+      - name: 备份上传 TXT 为工作流产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-t1-6y-report-txt
+          path: docs/backtest_t1_6y_report.txt
+          retention-days: 7
