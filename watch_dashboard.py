@@ -49,14 +49,109 @@ V19_RISK_MODE = os.environ.get("V19_RISK_MODE", "conservative").strip().lower()
 F05_EXIT_MODE = os.environ.get("F05_EXIT_MODE", s2_core.V19_3_CONFIG["COND_F05_LOCK"]["default_exit_mode"]).strip().upper()
 
 FATAL_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
-V14_MIN_TECH_SCORE = 50
-# V25.14 终极瘦身提纯：保留3大印钞主战线(LOW_QI/DI_TO_QI · TU_DEEP · PRIME_QI)，彻底砍掉6年0期望的GONG_6L(真龙6灯攻)
-V19_TIER1_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L")
-V19_VALID_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "COIL_PREP")
+V14_MIN_TECH_SCORE = 30
+# V26.2 6年453万根日线实测定版：全量纳入四核1~4级(低灯/底转启 · 正交高频启 · 强突深水 · 封神纯启)，永久淘汰0期望GONG_6L
+V19_TIER1_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI")
+V19_VALID_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI", "COIL_PREP")
 V19_MIN_TOTAL_SCORE = {
-    "PRIME_QI": 58, "LOW_QI": 56, "DI_TO_QI": 56, "GONG_6L": 56, "TU_DEEP": 56, "TU_6L": 56,
-    "KW_RES": 60, "BOX_BREAK": 60, "DRAGON": 65, "COIL_PREP": 46,
+    "LOW_QI": 48, "DI_TO_QI": 48, "ORTHO_QI": 50, "TU_DEEP": 48, "TU_6L": 48, "PRIME_QI": 48,
+    "GONG_6L": 99, "KW_RES": 60, "BOX_BREAK": 60, "DRAGON": 65, "COIL_PREP": 46,
 }
+
+# V26.2 UI 全面去“老王”净化器（仅净化展示文案字符串，绝不改字典键名与内部接口名）
+_UI_LW_REPL_PAIRS = [
+    ("尚未验证老王明暗盘", "尚未刷新明暗盘资金"),
+    ("尚未验老王明暗盘", "尚未刷新明暗盘资金"),
+    ("未验老王，绝不定好坏", "未刷明暗盘，绝不定好坏"),
+    ("未验老王", "未刷明暗盘"),
+    ("尚未验老王", "尚未刷明暗盘"),
+    ("待验老王", "待刷明暗盘"),
+    ("先点⚡验老王", "先点⚡一键刷新暗盘"),
+    ("点⚡验老王", "点⚡刷新暗盘"),
+    ("一键更新老王", "一键刷新暗盘"),
+    ("复验老王", "复刷暗盘"),
+    ("验老王", "刷暗盘"),
+    ("查老王明暗盘", "刷新明暗盘"),
+    ("老王明暗盘", "明暗盘资金"),
+    ("老王暗盘", "暗盘资金"),
+    ("老王定量诊断", "明暗盘定量诊断"),
+    ("老王资金", "明暗盘资金"),
+    ("老王主力", "明暗盘主力"),
+    ("老王异常出逃", "暗盘异常出逃"),
+    ("老王出逃", "暗盘出逃"),
+    ("老王暂弱", "明暗盘暂弱"),
+    ("老王偏弱", "明暗盘偏弱"),
+    ("老王健康", "明暗盘健康"),
+    ("老王翻红", "暗盘翻红"),
+    ("老王正常洗盘", "明暗盘正常洗盘"),
+    ("老王净流入", "明暗盘净流入"),
+    ("老王已验", "明暗盘已刷"),
+    ("老王验资", "明暗盘验资"),
+    ("待查老王", "待刷暗盘"),
+    ("以老王为准", "以明暗盘为准"),
+    ("老王", "明暗盘"),
+]
+
+def scrub_ui_laowang_text_py(s: str) -> str:
+    if not isinstance(s, str) or "老王" not in s:
+        return s
+    out = s
+    for a, b in _UI_LW_REPL_PAIRS:
+        if a in out:
+            out = out.replace(a, b)
+    return out
+
+def scrub_ui_laowang_deep_py(obj):
+    if isinstance(obj, str):
+        return scrub_ui_laowang_text_py(obj)
+    if isinstance(obj, list):
+        return [scrub_ui_laowang_deep_py(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: scrub_ui_laowang_deep_py(v) for k, v in obj.items()}
+    return obj
+
+
+def build_three_system_priority_meta_py(res: dict, sys1_card: dict, sys2_card: dict, diag_6d: dict, turn_val=None) -> dict:
+    """V26.2 三大选股体系统一优先级分级 + 6年实测胜率与回撤率标签"""
+    pt = str((res or {}).get("pool_type") or (res or {}).get("pool") or "DIAG")
+    # 1) 四核波段 1~4 级
+    s1_map = {
+        "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·最强", "win": "62.5%", "dd": "回撤-5.8% · 深亏3.4%", "pf": "2.27"},
+        "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·最强", "win": "62.5%", "dd": "回撤-5.8% · 深亏3.4%", "pf": "2.27"},
+        "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·次强", "win": "54.8%", "dd": "回撤-8.8% · 深亏3.0%", "pf": "1.84"},
+        "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·次次强", "win": "45.9%", "dd": "回撤-6.0% · 赔率2.17", "pf": "1.83"},
+        "TU_6L":    {"rank": 3, "badge": "🥉四核3级·次次强", "win": "45.9%", "dd": "回撤-6.0% · 赔率2.17", "pf": "1.83"},
+        "PRIME_QI": {"rank": 4, "badge": "🏅四核4级·补位", "win": "52.9%", "dd": "回撤-5.8%", "pf": "1.25"},
+    }
+    s1_p = s1_map.get(pt)
+
+    # 2) 超短圣杯 1~3 级
+    d6 = diag_6d or {}
+    pre3 = int(d6.get("pre_total") or 0)
+    is_zmb = bool(d6.get("is_zombie", False))
+    is_loss = bool((res or {}).get("is_loss", False))
+    s3_p = None
+    if (not is_zmb) and (not is_loss) and pre3 >= 80:
+        if pre3 >= 84:
+            s3_p = {"rank": 3, "badge": "⚠️圣杯3级·死水警戒", "win": "48.8%", "dd": "期望-0.16% · 禁重仓", "pf": "0.87"}
+        elif bool(d6.get("is_stable")):
+            s3_p = {"rank": 1, "badge": "🥇圣杯1级·最强", "win": "61.9%~67.5%", "dd": "回撤-5.7% · 卡玛3.88", "pf": "3.29"}
+        else:
+            s3_p = {"rank": 2, "badge": "🥈圣杯2级·次强", "win": "55.7%~67.3%", "dd": "回撤-11.2% · 轻仓弹性", "pf": "1.81"}
+
+    # 3) 首板纯锁 1~3 级
+    s2_p = None
+    if isinstance(sys2_card, dict) and sys2_card.get("matched"):
+        sc2 = float(sys2_card.get("score") or 0.0)
+        tn = v98.to_float(turn_val, v98.to_float((res or {}).get("turn"), 5.0))
+        if sc2 >= 93.0 or (0.0 < tn < 3.0):
+            s2_p = {"rank": 3, "badge": "⚠️首板3级·避坑慎碰", "win": "32.4%~46.0%", "dd": "过热/缩量板慎碰", "pf": "0.98"}
+        elif 3.0 <= tn <= 6.0 and sc2 >= 85.0:
+            s2_p = {"rank": 1, "badge": "🥇首板1级·最强", "win": "48.1%~51.8%", "dd": "回撤-4.2%~-7.2% · 深亏4.1%", "pf": "2.16"}
+        else:
+            s2_p = {"rank": 2, "badge": "🥈首板2级·次强", "win": "45.7%~46.5%", "dd": "回撤-8.9% · 轻仓20%", "pf": "1.95"}
+
+    return {"s1": s1_p, "s2": s2_p, "s3": s3_p}
 
 SECTOR_ALIAS_GROUPS = [
     ("房地产", "房地产开发", "房地产服务"),
@@ -128,14 +223,15 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
     up_r = v98.to_float(mb.get("up_ratio"), 50.0)
     ma3_r = v98.to_float(mb.get("ma3_up_ratio"), up_r)
     dt_cnt = int(mb.get("dt_cnt") or 0)
-    # V21.3 纠偏：锁死“实际买入日=周五”(周四盘后+周五盘中)，放行“周五盘后/周末选股→周一买”
+    # V26.2 分策略独立星期闸：首板避周一买(-0.68%)，四核避周五买(42.1%)，超短圣杯不禁周五(周四PF4.08/周五PF4.16)！
     if now_bj is not None:
         _hm = now_bj.hour * 60 + now_bj.minute
         _wd = now_bj.weekday()
-        is_fri_buy_block = (_wd == 4 and _hm < 15 * 60) or (_wd == 3 and _hm >= 15 * 60)
+        is_mon_buy_block = (_wd == 0 and _hm < 15 * 60) or (_wd == 4 and _hm >= 15 * 60) or (_wd in (5, 6))
     else:
-        is_fri_buy_block = False
-    mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_fri_buy_block))
+        is_mon_buy_block = False
+    mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_mon_buy_block))
+    s3_mkt_up_ok = bool(up_r >= 40.0)
     nuke_safe = bool(dt_cnt < 25)
     sh_ret20 = round((cur_c / closes[-21] - 1.0) * 100.0, 2) if len(closes) >= 21 and closes[-21] > 0 else 0.0
     sh_ret60 = round((cur_c / closes[-61] - 1.0) * 100.0, 2) if len(closes) >= 61 and closes[-61] > 0 else 0.0
@@ -149,8 +245,10 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
         "sh_ret20": sh_ret20,
         "sh_ret60": sh_ret60,
         "mkt_up_ok": mkt_up_ok,
+        "s3_mkt_up_ok": s3_mkt_up_ok,
+        "is_mon_buy_block": is_mon_buy_block,
         "nuke_safe": nuke_safe,
-        "f05_gate_ok": bool(sh_bull20 and mkt_up_ok and nuke_safe),
+        "f05_gate_ok": bool(sh_bull20 and sh_above60 and mkt_up_ok and nuke_safe),
         "f01_gate_ok": bool(sh_bull20 and sh_ma60_safe and mkt_up_ok and nuke_safe),
     }
 
@@ -550,7 +648,7 @@ def calc_six_dim_diag_score_py(
     div_pct = round(ap_pct - mp_pct, 2)
 
     lw_sci_level = "pending"
-    lw_diag_cn = "尚未验老王明暗盘，请先验资后再定好坏"
+    lw_diag_cn = "尚未刷新明暗盘资金，请先一键刷新暗盘后再定好坏"
     if has_lw:
         is_trap = bool(amt_now > 0 and mp_pct >= 3.5 and ap_pct <= -3.0 and div_pct <= -6.5)
         is_heavy_dump = bool((amt_now > 0 and (tot_pct <= -4.5 or ap_pct <= -4.0)) or (amt_now <= 0 and tot_w <= -1500.0))
@@ -580,7 +678,7 @@ def calc_six_dim_diag_score_py(
             t5 = lw_diag_cn
     else:
         s5 = None
-        t5 = "尚未验老王（验完出好坏结论）"
+        t5 = "尚未刷新暗盘（刷完出好坏结论）"
 
     # 明确列出超短圣杯 4 大硬选股条件明细（点进详情页一目了然）
     s3_criteria = [
@@ -610,7 +708,7 @@ def calc_six_dim_diag_score_py(
         elif pre_total >= 80 and lw_sci_level in ("strong", "good"):
             power_tier, grade, tone = "🔥 极强(S+)", "圣杯达标+主力吸筹·次日挂-1%~-1.2%低吸(首选)", "good"
         elif pre_total >= 80 and lw_sci_level == "wash":
-            power_tier, grade, tone = "🟢 强(A级·洗盘不误杀)", "圣杯形态硬+老王正常洗盘·次日挂-1%轻仓低吸", "good"
+            power_tier, grade, tone = "🟢 强(A级·洗盘不误杀)", "圣杯形态硬+明暗盘正常洗盘·次日挂-1.5%轻仓低吸", "good"
         elif total >= 72:
             power_tier, grade, tone = "🟢 强(A级)", "优质达标·次日挂-1%低吸(绝不追开盘)", "good"
         else:
@@ -618,7 +716,7 @@ def calc_six_dim_diag_score_py(
     else:
         total = pre_total
         power_tier = "⏳ 待验"
-        grade, tone = "⏳ 待验老王 · 暂不定好坏", "wait"
+        grade, tone = "⏳ 待刷明暗盘 · 暂不定好坏", "wait"
 
     return {
         "total": total,
@@ -639,17 +737,17 @@ def calc_six_dim_diag_score_py(
         "lw_sci_level": lw_sci_level,
         "lw_diag_cn": lw_diag_cn,
         "lw_metrics": {"amt_wan": round(amt_now, 1), "mp_pct": mp_pct, "ap_pct": ap_pct, "tot_pct": tot_pct, "div_pct": div_pct},
-        "buy_guide": "🥇主力买法：次日挂-1.0%~-1.2%低吸(未触即弃·绝不追开盘)；🥈备用买法：仅当尾盘老王净流入承接时可尾盘买",
-        "sell_guide": "次日低吸买进→买后次日收盘隔夜落袋(破-3.5%硬砍·涨停豁免)或4日撑压闭环；若当天尾盘买→必须拿3~5天走5日撑压保本闭环(严禁隔夜卖)",
+        "buy_guide": "🥇V26.2最优买法：次日09:25开-3.5%~-0.5%直买，否则挂-1.5%低吸，高开>+0.5%或低开<-3.5%直接弃(次选挂-1.2%禁>+1.5%)；严禁T0尾盘抢买",
+        "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-3.5%硬砍·卡玛3.88)；②单笔暴利：4日撑压闭环(破撑/-3.0%砍·+3%抬保本·触压高抛·PF3.31)",
         "grade": grade,
         "tone": tone,
-        "summary": (f"{power_tier} 杯{total}分 · {grade}" if has_lw else f"验前底分{total}/85 · 待验老王"),
+        "summary": (f"{power_tier} 杯{total}分 · {grade}" if has_lw else f"验前底分{total}/85 · 待刷暗盘"),
         "dims": [
             {"k": "pos", "name": "低位防追高", "sc": d1, "max": 21, "tip": t1},
             {"k": "chip", "name": "真空去死水", "sc": d2, "max": 28, "tip": t2},
             {"k": "trend", "name": "核心共振", "sc": d3, "max": 24, "tip": t3},
             {"k": "vol", "name": "排毒与基本面", "sc": d4, "max": 12, "tip": t4},
-            {"k": "lw", "name": "老王定量诊断", "sc": s5, "max": 15, "tip": t5},
+            {"k": "lw", "name": "明暗盘定量诊断", "sc": s5, "max": 15, "tip": t5},
         ],
     }
 
@@ -1048,60 +1146,27 @@ def extract_hit_summary_py(s_obj, res):
     pt = normalize_pool_type(res or {})
     red_tags = list((res or {}).get("bad_red_tags") or [])
     if s_obj is not None and s_obj.get("n", 0) >= 2:
-        i = s_obj["n"] - 1
-        ln = int(s_obj["lights"][i])
-        qi_n = int(s_obj["qi_res_cnt"][i])
-        di_n = int(s_obj["di_res_cnt"][i])
-        prev_di_n = int(s_obj["di_res_cnt"][max(0, i - 5):i].max()) if i >= 1 else 0
-        tu_n = int(s_obj["m_tu"][i]) + int(s_obj["zj_tu"][i]) + int(s_obj["rs_tu"][i])
-        xi_n = int(s_obj["m_xi"][i]) + int(s_obj["zj_xi"][i]) + int(s_obj["rs_xi"][i])
-        gong_n = int(s_obj["m_gong"][i]) + int(s_obj["zj_gong"][i]) + int(s_obj["rs_gong"][i])
-        tui_n = int(s_obj["m_tui"][i]) + int(s_obj["zj_tui"][i]) + int(s_obj["rs_tui"][i])
-        parts = []
-        if pt == "PRIME_QI":
-            parts.append("👑三图满血封神纯启")
-        elif pt == "GONG_6L":
-            parts.append("⚡六灯升灯真龙攻")
-        elif pt in ("TU_DEEP", "TU_6L"):
-            parts.append(f"{tu_n}图强突深水")
-        elif pt == "BOX_BREAK":
-            parts.append("箱体倍阳")
-        elif pt == "DRAGON":
-            parts.append(f"{int((res or {}).get('hit_cnt') or 2)}图强板")
-        elif pt == "COIL_PREP":
-            parts.append("蓄势待点火")
-        if qi_n >= 1:
-            parts.append(f"{qi_n}个启动")
-        if tu_n >= 1 and pt != "TU_6L":
-            parts.append(f"{tu_n}个突破")
-        if xi_n >= 1 and pt != "XI_4L":
-            parts.append(f"{xi_n}个低吸")
-        if gong_n >= 1:
-            parts.append(f"{gong_n}个加速")
-        if di_n >= 1:
-            parts.append(f"{di_n}个底部")
-        elif prev_di_n >= 2 and qi_n >= 1:
-            parts.append("近5日底")
-        if (not parts) and tui_n >= 1:
-            parts.append(f"{tui_n}个推升")
-        if red_tags and not parts:
-            return f"⚠️红牌[{'/'.join(red_tags)}] · {ln}灯"
-        if parts:
-            txt = "+".join(parts[:2])
-            if red_tags:
-                txt += f"(⚠️{'/'.join(red_tags)})"
-            return f"{txt} · {ln}灯亮"
+        ln = int(s_obj["lights"][s_obj["n"] - 1])
+    prio_lbl = {
+        "LOW_QI": "🥇四核1级·低灯启",
+        "DI_TO_QI": "🥇四核1级·底转启",
+        "ORTHO_QI": "🥈四核2级·正交启",
+        "TU_DEEP": "🥉四核3级·强突深水",
+        "TU_6L": "🥉四核3级·强突深水",
+        "PRIME_QI": "🏅四核4级·封神纯启",
+    }.get(pt)
+    if prio_lbl:
+        warn_s = f"(⚠️{'/'.join(red_tags)})" if red_tags else ""
+        return f"{prio_lbl}{warn_s} · {ln}灯亮"
     if red_tags:
         return f"⚠️红牌[{'/'.join(red_tags)}] · {ln}灯"
-    if pt in ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L", "KW_RES", "DRAGON"):
-        hw = str((res or {}).get("hit_word") or "")
-        hc = int((res or {}).get("hit_cnt") or 2)
-        return f"{hc}图[{hw}] · {ln}灯亮"
-    if pt == "BOX_BREAK":
-        return f"箱体倍阳 · {ln}灯亮"
-    if pt == "COIL_PREP":
-        return f"蓄势待点火 · {ln}灯亮"
-    return f"无四核信号 · {ln}灯亮"
+    if s_obj is not None and s_obj.get("n", 0) >= 2 and "ortho_qi_mask" in s_obj:
+        i = s_obj["n"] - 1
+        qm = int(s_obj["ortho_qi_mask"][i])
+        if qm in (3, 5, 6, 7):
+            cnt_q = 3 if qm == 7 else 2
+            return f"{cnt_q}图共振[启] · {ln}灯亮"
+    return f"独立四图体检 · {ln}灯亮"
 
 
 def enrich_res_with_v14_tier1(res, tier1_hits):
@@ -1281,10 +1346,10 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         est_amt = q["amount"] / ratio if is_live_intraday else q["amount"]
         est_turn = (q["turnover"] / ratio) if (is_live_intraday and q["turnover"] > 0) else q["turnover"]
 
-        # 1) 🏆 瘦身三核波段无损极速初筛（数学等价零丢票：LOW_QI/TU_6L/DI_TO_QI均要求非涨停且涨幅>=3.6%，预留3.2%~9.8%安全缓冲）
+        # 1) 🏆 V26.2 四核1~4级无损极速初筛（覆盖LOW_QI/DI_TO_QI/ORTHO_QI/TU_DEEP/PRIME_QI；正交启要求>=2.5%，预留2.3%~9.8%安全缓冲）
         s1_ok = False
         if USE_SYS1 and (not q.get("is_loss")) and (15.0 <= mv <= 500.0) and q["close"] >= 2.2:
-            pct_ok = ((not is_zt_now) and (3.2 <= pct_v <= 9.8)) if pure_3core_only else (pct_v >= -4.0)
+            pct_ok = ((not is_zt_now) and (2.3 <= pct_v <= 9.8)) if pure_3core_only else (pct_v >= -4.0)
             if pct_ok:
                 blown_zt = q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and (not is_zt_now)
                 liq_floor = v98.calc_dynamic_liq_floor(mv) * 0.92
@@ -1440,8 +1505,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     h_copy["_all_hits"] = s2_h_list
                     s2_flat_hits.append(h_copy)
 
-    # 1) 🏆 V25.14 精锐波段独立配额（已砍掉6年0期望的GONG_6L，聚焦低灯启/底转启/强突深水/封神纯启）
-    s1_quotas = [("LOW_QI", 8), ("DI_TO_QI", 8), ("TU_DEEP", 8), ("PRIME_QI", 8)]
+    # 1) 🏆 V26.2 四核1~4级全量配额（四核1级低灯/底转启 · 四核2级正交高频启 · 四核3级强突深水 · 四核4级封神纯启）
+    s1_quotas = [("LOW_QI", 8), ("DI_TO_QI", 8), ("ORTHO_QI", 10), ("TU_DEEP", 6), ("PRIME_QI", 6)]
     if use_prep:
         s1_quotas.append(("COIL_PREP", 4))
     picked_s1_tuples, seen_s1, s1_counts = [], set(), {}
@@ -1533,7 +1598,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                         full_s1_picked.append(res)
 
     print(
-        f"✅ V25.14 精锐提纯选股完成(已砍6灯攻) | 四核精锐[低灯启 {s1_counts.get('LOW_QI', 0)} / 底→启 {s1_counts.get('DI_TO_QI', 0)} / 强突深水 {s1_counts.get('TU_DEEP', 0)} / 封神纯启 {s1_counts.get('PRIME_QI', 0)}] ｜ 首板纯锁[{s2_counts.get('COND_F05_LOCK', 0)}]",
+        f"✅ V26.2 三系统全景选股完成 | 四核[1级低灯/底转 {s1_counts.get('LOW_QI', 0)+s1_counts.get('DI_TO_QI', 0)} / 2级正交启 {s1_counts.get('ORTHO_QI', 0)} / 3级强突 {s1_counts.get('TU_DEEP', 0)} / 4级纯启 {s1_counts.get('PRIME_QI', 0)}] ｜ 首板[{s2_counts.get('COND_F05_LOCK', 0)}] ｜ 圣杯[{len(picked_s3_tuples)}]",
         flush=True,
     )
     return full_s1_picked, full_s2_picked, {
@@ -1556,9 +1621,9 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
     by_code = {str(x.get("code", "")).strip(): x for x in pool}
     new_add = []
     grp_map = {
-        "PRIME_QI": "稳健四核·🔥极强纯启", "LOW_QI": "稳健四核·🟢低灯启",
-        "DI_TO_QI": "稳健四核·🟢底转启", "GONG_6L": "猛攻四核·🔥真龙6灯",
-        "TU_DEEP": "低吸四核·🟡强突深水", "TU_6L": "低吸四核·🟡强突深水", "COIL_PREP": "四核·蓄势预备",
+        "LOW_QI": "🥇四核1级·最强(低灯启)", "DI_TO_QI": "🥇四核1级·最强(底转启)",
+        "ORTHO_QI": "🥈四核2级·次强(正交启)", "TU_DEEP": "🥉四核3级·次次强(强突)",
+        "TU_6L": "🥉四核3级·次次强(强突)", "PRIME_QI": "🏅四核4级·补位(纯启)", "COIL_PREP": "四核·观察",
     }
 
     for s in s1_items:
@@ -1644,6 +1709,8 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
 
 
 def render_outputs(state_obj, charts_map):
+    # V26.2 全站界面文案彻底去“老王”净化（含第三方模块返回的提示文案，确保界面0出现“老王”）
+    state_obj = scrub_ui_laowang_deep_py(state_obj)
     os.makedirs(os.path.dirname(HTML_OUT), exist_ok=True)
     with open(DATA_OUT, "w", encoding="utf-8") as f:
         json.dump(state_obj, f, ensure_ascii=False, indent=2)
@@ -1851,7 +1918,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V25.10_TRI_PRO", "update_time": now_str, "trade_date": trade_date,
+            "version": "V26.2_TRI_PRO", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2179,28 +2246,28 @@ def main():
             black_swan_info=bs_info,
         )
 
-        # V23.0 首板 B2 动态带 [-1.5%, +0.5%] + S5 死守5日线吃连板 强制校准（统一前后端口径）
+        # V26.2 首板纯锁最优低吸校准：挂 -2.0%(禁>+1.0%或<-3.5%) · 4~5日撑压闭环(硬损-3.5%·+3.5%保本·触压高抛)
         if isinstance(sys2_card, dict) and sys2_card.get("matched"):
             _s2_ref = v98.to_float(item.get("sys2_signal_close"), 0.0) if s2_t1_watch else cur_px_now
             if _s2_ref > 0 and isinstance(sys2_card.get("ruler"), dict) and not (is_holding and hold_info["strategy_id"] == "sys2_v193"):
-                _b2_lo = round(_s2_ref * 0.985, 2)
-                _b2_hi = round(_s2_ref * 1.005, 2)
-                _stp2 = round(_b2_lo * 0.948, 2)
-                _chase2 = round(_s2_ref * 1.010, 2)
+                _b2_flr = round(_s2_ref * 0.965, 2)
+                _b2_lim = round(_s2_ref * 0.980, 2)
+                _b2_hi = round(_s2_ref * 1.010, 2)
+                _stp2 = round(_b2_lim * 0.965, 2)
                 _s2_ru = sys2_card["ruler"]
                 _s2_ru["stop_line"] = _stp2
-                _s2_ru["buy_lo"] = _b2_lo
+                _s2_ru["buy_lo"] = _b2_lim
                 _s2_ru["buy_hi"] = _b2_hi
-                _s2_ru["sell_lo"] = round(_b2_lo * 1.050, 2)
-                _s2_ru["sell_hi"] = round(_b2_lo * 1.080, 2)
+                _s2_ru["sell_lo"] = round(_b2_lim * 1.035, 2)
+                _s2_ru["sell_hi"] = round(_b2_lim * 1.060, 2)
                 _s2_ru["items"] = [
-                    {"key": "stop", "label": "🔴 硬止损(-5.2%)", "price": _stp2, "copy": f"{_stp2:.2f}", "tone": "bad"},
-                    {"key": "dip_lo", "label": "🟢 B2下沿(-1.5%)", "price": _b2_lo, "copy": f"{_b2_lo:.2f}", "tone": "good"},
-                    {"key": "dip_hi", "label": "🟢 B2上沿(+0.5%)", "price": _b2_hi, "copy": f"{_b2_hi:.2f}", "tone": "good"},
-                    {"key": "tp", "label": "🔥 S5锁保本(+8%)", "price": round(_b2_lo * 1.080, 2), "copy": f"{round(_b2_lo * 1.080, 2):.2f}", "tone": "hi"},
+                    {"key": "stop", "label": "🔴 硬止损(-3.5%)", "price": _stp2, "copy": f"{_stp2:.2f}", "tone": "bad"},
+                    {"key": "dip_lo", "label": "🟢 挂单低吸(-2.0%)", "price": _b2_lim, "copy": f"{_b2_lim:.2f}", "tone": "good"},
+                    {"key": "dip_hi", "label": "🚫 高开弃买(+1.0%)", "price": _b2_hi, "copy": f"{_b2_hi:.2f}", "tone": "warn"},
+                    {"key": "tp", "label": "🎯 保本/高抛(+3.5%)", "price": round(_b2_lim * 1.035, 2), "copy": f"{round(_b2_lim * 1.035, 2):.2f}", "tone": "hi"},
                 ]
-                sys2_card["chase_ban_px"] = _chase2
-                sys2_card["v23_track_cn"] = "B2动态带[-1.5%,+0.5%] · S5死守5日线吃连板(PF7.53 · 禁高开>+1%追)"
+                sys2_card["chase_ban_px"] = _b2_hi
+                sys2_card["v23_track_cn"] = "V26.2首板轻仓20%：挂-2.0%低吸(>+1.0%或<-3.5%弃) · 4~5日撑压闭环(硬损-3.5%·深亏仅4.1%)"
 
         # 更新 pool 中 SYS2 实时命中记录（不覆盖 SYS1 字段）
         if sys2_card and sys2_card.get("matched") and sys2_card.get("sys2_hits") and (not s2_t1_watch):
@@ -2309,6 +2376,7 @@ def main():
             ),
             "dual_resonance": dual_resonance,
             "is_prime5": is_prime5_val,
+            "priority_meta": build_three_system_priority_meta_py(res, sys1_card, sys2_card, diag_6d_obj, turn_val=res.get("turn")),
             "gene_card": res.get("gene_card"),
             "rec_sell_mode": res.get("rec_sell_mode_pair", "E1_HALF35_MA5"),
             "sys1_card": sys1_card,
@@ -2406,12 +2474,32 @@ def main():
         if _is_h or _is_user_added or (not _has_real_dp):
             kept_rows.append(_r)
             continue
-        _sc_s1 = int(_r.get("rank_score") or 0) if _r.get("sys1_active") else 0
-        _sc_s2 = int(round(float((_r.get("sys2_card") or {}).get("score") or 0))) if _r.get("sys2_active") else 0
+        # V26.2 分体系验前裸分最低合格线（彻底废除一刀切<80误杀四核好票！）
+        _pt_p = str(_r.get("pool_type") or "DIAG")
+        _lw_tier_p = str((_r.get("lw_3layer") or {}).get("tier") or "none")
+        _s1_st_p = str((_r.get("sys1_card") or {}).get("status") or "")
+        _s2_st_p = str((_r.get("sys2_card") or {}).get("status") or "")
         _d6_obj = _r.get("diag_6d") or {}
-        _sc_d6 = int(_d6_obj.get("total") or 0) if (_r.get("sys3_active") and _d6_obj.get("has_lw")) else 0
-        _best_post_dp = max(_sc_s1, _sc_s2, _sc_d6)
-        if _best_post_dp < 80:
+        _s1_pass = bool(
+            _r.get("sys1_active")
+            and (_pt_p in V19_TIER1_POOLS)
+            and (_pt_p != "ORTHO_QI" or int(_r.get("focus_score") or 0) >= 46)
+            and _s1_st_p != "REJECT"
+            and (_lw_tier_p != "red" or _s1_st_p == "LW_STANDBY")
+        )
+        _s2_pass = bool(
+            _r.get("sys2_active")
+            and float((_r.get("sys2_card") or {}).get("score") or 0.0) >= 85.0
+            and _s2_st_p != "REJECT"
+            and (_lw_tier_p != "red" or _s2_st_p == "LW_STANDBY")
+        )
+        _s3_pass = bool(
+            _r.get("sys3_active")
+            and int(_d6_obj.get("pre_total") or 0) >= 80
+            and str(_d6_obj.get("lw_sci_level") or "") != "red"
+            and _lw_tier_p != "red"
+        )
+        if not (_s1_pass or _s2_pass or _s3_pass):
             purged_b80.add(_c)
             charts_map.pop(_c, None)
         else:
@@ -2424,7 +2512,7 @@ def main():
         sys2_cnt = sum(1 for _r in rows if _r.get("sys2_active"))
         both_cnt = sum(1 for _r in rows if _r.get("dual_resonance"))
         bs_cnt = sum(1 for _r in rows if _r.get("black_swan"))
-        print(f"🧹 [V25.8 加暗盘<80分自动淘汰] 已移出 {len(purged_b80)} 只系统选股（持仓与自己添加的股票已100%保留）：{sorted(purged_b80)}", flush=True)
+        print(f"🧹 [V26.2 分体系裸分合格线自动淘汰] 已移出 {len(purged_b80)} 只未达合格线或暗盘出逃的系统股（持仓与手动自选100%保留）：{sorted(purged_b80)}", flush=True)
 
     if pool_dirty:
         save_pool(pool)
@@ -2499,7 +2587,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V25.10_TRI_PRO",
+        "version": "V26.2_TRI_PRO",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
@@ -2528,7 +2616,7 @@ def main():
         "recent_trade_dates": recent_trade_dates,
         "data_src": data_src_label,
         "hy_cover": f"{peer_ok_cnt}/{len(rows)}",
-        "lw_status": f"老王 {lw_kept}/{len(rows)}" if lw_kept > 0 else "待查老王",
+        "lw_status": f"明暗盘 {lw_kept}/{len(rows)}" if lw_kept > 0 else "待刷暗盘",
         "sys1_count": sys1_cnt,
         "sys2_count": sys2_cnt,
         "sys3_count": sum(1 for _r in rows if _r.get("sys3_active")),
@@ -2545,7 +2633,7 @@ def main():
         "tiers": [
             {"id": "T1_OVN", "name": "👑 次日-1%~-1.2%隔夜卖", "ret": "+251%~+346%", "dd": "-8.5%~-10.2%", "desc": "6/6年全正 · 企稳排榜 · 卡玛2.92~2.98 · 破-3.5%硬砍"},
             {"id": "T1_4D", "name": "🛡️ 次日-1%低吸·4日闭环", "ret": "+181%", "dd": "-8.2%", "desc": "6/6年全正 · 均持2.5天 · 卡玛2.45"},
-            {"id": "T0_5D", "name": "⚡ 尾盘承接·3~5日闭环", "ret": "+185%", "dd": "-8.1%", "desc": "6/6年全正 · 须老王净流入承接 · 严禁隔夜卖"},
+            {"id": "T0_5D", "name": "⚡ 尾盘承接·3~5日闭环", "ret": "+185%", "dd": "-8.1%", "desc": "6/6年全正 · 须明暗盘净流入承接 · 严禁隔夜卖"},
         ],
     }
     render_outputs(state_obj, charts_map)
