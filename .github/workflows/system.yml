@@ -1,8 +1,8 @@
-name: V25.3 三核实战选股与盯盘（四核波段 × 首板纯锁 × 超短圣杯）
+name: V26.2 三核实战选股与盯盘（超短圣杯 × 四核波段 × 首板纯锁）
 
 on:
   schedule:
-    # 北京时间 09:35（UTC 01:35）：开盘定调极速保鲜（刷新今日广度、大盘总闸与池内实时指标）
+    # 北京时间 09:35（UTC 01:35）：开盘定调极速保鲜
     - cron: '35 1 * * 1-5'
     # 北京时间 10:30（UTC 02:30）：早盘主升极速保鲜
     - cron: '30 2 * * 1-5'
@@ -10,25 +10,23 @@ on:
     - cron: '30 3 * * 1-5'
     # 北京时间 13:30（UTC 05:30）：午后变盘极速保鲜
     - cron: '30 5 * * 1-5'
-    # 北京时间 14:25（UTC 06:25）：尾盘三核同步选股（赶在超短圣杯14:45~14:55尾盘确认窗前20分钟出票）
+    # 北京时间 14:25（UTC 06:25）：尾盘三核同步选股
     - cron: '25 6 * * 1-5'
     # 北京时间 15:15（UTC 07:15）：盘后收盘定格全池收盘K线/筹码 + 三核前向分账结算
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
       run_mode:
-        description: '运行模式（盯盘刷新 / 三核同步选股 / 极速识图 / 前向分账）'
+        description: '运行模式（盯盘刷新 / 三核同步选股 / 前向分账）'
         required: true
         default: 'watch_only'
         type: choice
         options:
           - watch_only
           - screen_and_watch
-          - ocr_only
-          - ocr_and_watch
           - forward_track
       single_code:
-        description: '⚡ 单票定向极速补算代码（可选，例如 000999，填后仅算该股其余秒复用）'
+        description: '⚡ 单票定向极速补算代码（可选，如 000999，填后仅算该股其余秒复用）'
         required: false
         default: ''
         type: string
@@ -38,17 +36,22 @@ on:
         default: false
         type: boolean
       use_sys1:
-        description: '🏆 开启四核波段系统（封神纯启 / 排毒低灯启·底→启 / 真龙6灯攻 / 强突深水）'
+        description: '🏆 四核波段（1级低灯/底转启 · 2级正交启 · 3级强突 · 4级纯启）'
         required: false
         default: true
         type: boolean
       use_sys2:
-        description: '🔷 开启首板纯锁系统（纯净F05锁筹真龙 · B2动态带×S5吃连板）'
+        description: '🔷 首板纯锁（1~2级换手3~6% · 挂-2.0% · 4~5日撑压 · 避周一）'
         required: false
         default: true
         type: boolean
-      v19_risk_mode:
-        description: '🛡️ 四核波段仓位模式（conservative稳健3仓 / balanced_pair分轨3仓 / aggressive激进2仓）'
+      use_sys3:
+        description: '🔥 超短圣杯（1~2级80~83分 · 挂-1.5% · 隔夜/4日撑压）'
+        required: false
+        default: true
+        type: boolean
+      risk_mode:
+        description: '🛡️ 仓位模式（conservative稳健3仓 / balanced_pair分轨3仓 / aggressive激进2仓）'
         required: false
         default: 'conservative'
         type: choice
@@ -56,36 +59,8 @@ on:
           - conservative
           - balanced_pair
           - aggressive
-      f05_exit_mode:
-        description: '🔷 首板纯锁退出模式（S5_MA5 死守5日线吃连板[推荐] / M3_TRAIL 阶梯锁利）'
-        required: false
-        default: 'S5_MA5'
-        type: choice
-        options:
-          - S5_MA5
-          - M3_TRAIL
-      v17_pure_scan:
-        description: '⚡ 四核纯净模式（默认开启=只扫四大精锐战线，过滤杂音）'
-        required: false
-        default: true
-        type: boolean
-      use_box:
-        description: '📦 附加四核箱体倍阳观察池（默认关闭）'
-        required: false
-        default: false
-        type: boolean
-      use_dragon:
-        description: '🐉 附加四核低位强板观察池（默认关闭）'
-        required: false
-        default: false
-        type: boolean
-      use_prep:
-        description: '🔭 附加四核蓄势预备池（默认关闭）'
-        required: false
-        default: false
-        type: boolean
       clear_old_auto:
-        description: '选股前清空旧自动选股（默认关闭 · 严禁自动删票，必须手动清理）'
+        description: '🧹 选股前清空旧自动选股（默认关闭·绝不删持仓与自选）'
         required: false
         default: false
         type: boolean
@@ -136,7 +111,7 @@ jobs:
               EFF_STAGE_LABEL="盘中极速保鲜(${EV_CRON})"
             fi
           else
-            if [ "${EFF_RUN_MODE}" = "watch_only" ] || [ "${EFF_RUN_MODE}" = "screen_and_watch" ] || [ "${EFF_RUN_MODE}" = "ocr_and_watch" ]; then
+            if [ "${EFF_RUN_MODE}" = "watch_only" ] || [ "${EFF_RUN_MODE}" = "screen_and_watch" ]; then
               EFF_DO_WATCH="true"
             fi
             if [ "${EFF_RUN_MODE}" = "forward_track" ] || [ "${EFF_RUN_MODE}" = "screen_and_watch" ]; then
@@ -151,9 +126,9 @@ jobs:
             echo "EFF_DO_FORWARD=${EFF_DO_FORWARD}"
             echo "EFF_STAGE_LABEL=${EFF_STAGE_LABEL}"
           } >> "$GITHUB_ENV"
-          echo "✅ V25.3 调度档位：${EFF_STAGE_LABEL} | RUN_MODE=${EFF_RUN_MODE} | WATCH=${EFF_DO_WATCH} | FORWARD=${EFF_DO_FORWARD} | FORCE=${EFF_FORCE_RECALC}"
+          echo "✅ V26.2 调度档位：${EFF_STAGE_LABEL} | RUN_MODE=${EFF_RUN_MODE} | WATCH=${EFF_DO_WATCH} | FORWARD=${EFF_DO_FORWARD} | FORCE=${EFF_FORCE_RECALC}"
 
-      - name: 极速浅克隆仓库最新代码（fetch-depth 1 提速）
+      - name: 极速浅克隆仓库最新代码
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
@@ -163,34 +138,20 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 极速缓存预装虚拟环境 .venv（命中即跳过 pip 安装，每次立省20~25秒！）
+      - name: 极速缓存预装虚拟环境 .venv
         id: cache-venv
         uses: actions/cache@v4
         with:
           path: .venv
-          key: ${{ runner.os }}-py311-venv-v200-requests-pandas-numpy
+          key: ${{ runner.os }}-py311-venv-v262-requests-pandas-numpy
 
-      - name: 首次构建 .venv 基础量化依赖（缓存命中时 0 秒直接跳过）
+      - name: 首次构建 .venv 基础量化依赖
         if: steps.cache-venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
           .venv/bin/pip install --disable-pip-version-check --no-cache-dir requests pandas numpy
 
-      - name: 按需安装极速识图依赖（仅识图模式）
-        if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
-        run: |
-          .venv/bin/pip install --disable-pip-version-check --no-cache-dir pillow rapidocr-onnxruntime
-
-      - name: 执行手机截图极速识图入池
-        if: ${{ github.event.inputs.run_mode == 'ocr_only' || github.event.inputs.run_mode == 'ocr_and_watch' }}
-        run: |
-          if [ -f "ocr_ingest.py" ]; then
-            .venv/bin/python ocr_ingest.py
-          else
-            echo "未找到 ocr_ingest.py，跳过识图步骤"
-          fi
-
-      - name: 执行 V25.3 三核同步选股与后台极速保鲜
+      - name: 执行 V26.2 三核同步选股与后台极速保鲜
         if: ${{ env.EFF_DO_WATCH == 'true' }}
         env:
           RUN_MODE: ${{ env.EFF_RUN_MODE }}
@@ -198,18 +159,13 @@ jobs:
           FORCE_FULL_RECALC: ${{ env.EFF_FORCE_RECALC }}
           USE_SYS1: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys1 }}
           USE_SYS2: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys2 }}
-          V25_RISK_MODE: ${{ github.event_name == 'schedule' && 'conservative' || github.event.inputs.v19_risk_mode }}
-          V19_RISK_MODE: ${{ github.event_name == 'schedule' && 'conservative' || github.event.inputs.v19_risk_mode }}
-          F05_EXIT_MODE: ${{ github.event_name == 'schedule' && 'S5_MA5' || github.event.inputs.f05_exit_mode }}
-          V17_PURE_SCAN: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.v17_pure_scan }}
-          USE_BOX: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.use_box }}
-          USE_DRAGON: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.use_dragon }}
-          USE_PREP: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.use_prep }}
+          USE_SYS3: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys3 }}
+          RISK_MODE: ${{ github.event_name == 'schedule' && 'conservative' || github.event.inputs.risk_mode }}
           CLEAR_OLD_AUTO: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.clear_old_auto }}
         run: |
           .venv/bin/python watch_dashboard.py
 
-      - name: 更新 V25.3 三核独立前向分账与老王校准台
+      - name: 更新 V26.2 三核独立前向分账与明暗盘校准台
         if: ${{ env.EFF_DO_FORWARD == 'true' }}
         run: |
           .venv/bin/python forward_tracker.py
@@ -218,7 +174,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in stock_pool.json holdings.json trade_ledger.json laowang_history.json forward_pool.json forward_records.json ocr_last_result.json diag_req.json docs; do
+          for f in stock_pool.json holdings.json trade_ledger.json laowang_history.json forward_pool.json forward_records.json diag_req.json docs; do
             if [ -e "$f" ]; then
               git add "$f"
             fi
@@ -228,7 +184,7 @@ jobs:
             echo "无文件变更，跳过提交"
             exit 0
           fi
-          git commit -m "V25.3 自动保鲜：${EFF_STAGE_LABEL}"
+          git commit -m "V26.2 自动保鲜：${EFF_STAGE_LABEL}"
           for i in 1 2 3; do
             git pull --rebase --autostash origin main || true
             if git push origin main; then
