@@ -1,5 +1,118 @@
 [
   {
+    "code": "000701",
+    "name": "厦门信达",
+    "group": "四核·排毒低灯启",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🏆S排毒低灯启｜3图·4灯",
+    "def_price": 4.31,
+    "res_price": 4.83,
+    "signal_pool": "LOW_QI",
+    "signal_date": "2026-12-07",
+    "signal_close": 4.53,
+    "signal_score": 61,
+    "signal_stop": 4.31,
+    "signal_word": "低灯启",
+    "signal_reason": "主图+资金+雷达",
+    "signal_prime5": false,
+    "signal_pct": 5.1,
+    "signal_win": 20.1,
+    "signal_turn": 5.1
+  },
+  {
+    "code": "002511",
+    "name": "中顺洁柔",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破7.84点火",
+    "def_price": 6.94,
+    "res_price": 7.76
+  },
+  {
+    "code": "600301",
+    "name": "华锡有色",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破46.37点火",
+    "def_price": 42.48,
+    "res_price": 47.47
+  },
+  {
+    "code": "603112",
+    "name": "华翔股份",
+    "group": "首板狙击·低位缩量真空板",
+    "source": "auto_sys2",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "首板狙击·低位缩量真空板",
+    "def_price": 16.29,
+    "res_price": 17.85,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "sub_tag": "F05_LOW_VAC",
+        "cond_name": "首板精锐·低位缩量真空板(q=0.001)",
+        "code": "603112",
+        "name": "华翔股份",
+        "date": "2026-12-07",
+        "close": 17.44,
+        "pct": 10.03,
+        "amt_wan": 32378.0,
+        "float_mv": 92.3,
+        "priority_tier": 0,
+        "score": 82.36,
+        "slot_weight": 0.25,
+        "max_slots": 2,
+        "gate_ok": true,
+        "report_mine_blocked": false,
+        "mv_tier": "中盘段(50~150亿)",
+        "turnover_pct": 3.68,
+        "turnover_zone": "GREEN_HEALTHY",
+        "win_chip": 100.0,
+        "ov_ratio": 0.0,
+        "udv10": 1.32,
+        "pos250": 42.8,
+        "ma10": 15.21,
+        "buy_window": [
+          "09:30",
+          "10:15"
+        ],
+        "dip_zone_px": [
+          17.18,
+          17.53
+        ],
+        "hard_break_px": 16.83,
+        "chase_ban_px": 17.61,
+        "exit_mode": "E1_HALF35_MA5",
+        "stop_soft_px": 16.41,
+        "stop_hard_px": 16.29,
+        "hist_edge_cn": "低位缩量真空(q=0.001): 胜率69.1% · PF2.80",
+        "hist_dark_audit": {
+          "zone": "NA",
+          "pass_audit": true,
+          "score_bonus": 0.0,
+          "dr_t0": null,
+          "dr_3d_w": null,
+          "inflection": false,
+          "reason": "L2_HIST_NA(历史暗盘未返回，保留原日K分并排后)"
+        },
+        "final_score": 82.36
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-07",
+    "sys2_signal_close": 17.44,
+    "sys2_score": 82.36
+  },
+  {
     "code": "002033",
     "name": "丽江股份",
     "group": "四核·蓄势预备",
@@ -8,7 +121,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破8.47点火",
     "def_price": 7.86,
-    "res_price": 8.75
+    "res_price": 8.76
   },
   {
     "code": "002078",
@@ -19,7 +132,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.11点火",
     "def_price": 13.0,
-    "res_price": 14.46
+    "res_price": 14.53
   },
   {
     "code": "002507",
@@ -157,9 +270,9 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 22.25,
-          "dr_3d_w": 22.25,
+          "score_bonus": 8.0,
+          "dr_t0": 4.12,
+          "dr_3d_w": 4.12,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07 09:51:52",
+  "updated_at": "2026-12-07 10:02:53",
   "trade_date": "2026-12-07",
   "tracks": {
     "SYS1_QUAD": {
@@ -15,11 +15,11 @@
       "avg_hd": 0.0
     },
     "SYS2_F05": {
-      "total": 1,
+      "total": 2,
       "closed": 0,
       "open": 1,
       "missed": 0,
-      "pending": 0,
+      "pending": 1,
       "wr": 0.0,
       "avg": 0.0,
       "sum": 0.0,
