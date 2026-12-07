@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>📊 三核实战系统独立前向分账与实盘交割中心 (V26.2)</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    body { margin: 0; background: #090d16; color: #e2e8f0; padding: 12px; }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    h1 { font-size: 18px; margin: 0; color: #facc15; }
+    .back-btn { background: #1e293b; color: #bae6fd; border: 1px solid #38bdf8; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .meta { font-size: 11.8px; color: #94a3b8; margin-top: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 760px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card { background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 11px; }
+    .kpi-t { font-size: 12.5px; font-weight: 800; color: #38bdf8; margin-bottom: 5px; }
+    .kpi-big { font-size: 14px; font-weight: 800; color: #f8fafc; }
+    .kpi-sub { font-size: 11px; color: #94a3b8; margin-top: 4px; line-height: 1.45; }
+    .sec { background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .sec h2 { font-size: 14.5px; margin: 0 0 6px 0; color: #facc15; }
+    .rule-bar { font-size: 11.5px; color: #cbd5e1; background: #141d2e; border-radius: 7px; padding: 6px 9px; margin-bottom: 8px; }
+    .tbox { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 12px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }
+    th { background: #141d2e; color: #94a3b8; font-weight: 700; }
+    .sub { font-size: 10.5px; color: #94a3b8; }
+    .up { color: #f87171; font-weight: 800; }
+    .dn { color: #4ade80; font-weight: 800; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.8px; font-weight: 800; }
+    .tag.done { background: rgba(22,163,74,0.22); color: #86efac; border: 1px solid #22c55e; }
+    .tag.live { background: rgba(37,99,235,0.25); color: #93c5fd; border: 1px solid #3b82f6; }
+    .tag.miss { background: rgba(148,163,184,0.18); color: #cbd5e1; border: 1px solid #64748b; }
+    .tag.wait { background: rgba(217,119,6,0.22); color: #fde68a; border: 1px solid #f59e0b; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>📊 三核实战系统独立前向分账与实盘交割中心 (V26.2)</h1>
+        <div class="meta">最近交易日：2026-12-07 ｜ 双边费率：0.2% ｜ 更新时间：2026-12-08 07:47:36 ｜ 超短圣杯 × 四核波段 × 首板纯锁 物理独立分账</div>
+      </div>
+      <a class="back-btn" href="./index.html">← 返回主驾驶舱</a>
+    </div>
+
+    <div class="kpi-grid"><div class='kpi-card'><div class='kpi-t'>🔥 超短圣杯主账本（1~3级）</div><div class='kpi-big'>胜率 <b>0.0%</b> ｜ 均盈 <span class=''>+0.00%</span></div><div class='kpi-sub'>已结 0笔 · 跟踪中 0 · 未成交 0 · 盈亏比 0.0 · 均持 0.0天</div></div><div class='kpi-card'><div class='kpi-t'>🏆 四核波段主账本（1~4级）</div><div class='kpi-big'>胜率 <b>0.0%</b> ｜ 均盈 <span class='dn'>-1.72%</span></div><div class='kpi-sub'>已结 5笔 · 跟踪中 0 · 未成交 7 · 盈亏比 0.0 · 均持 1.0天</div></div><div class='kpi-card'><div class='kpi-t'>🔷 首板纯锁主账本（1~3级·轻仓20%）</div><div class='kpi-big'>胜率 <b>0.0%</b> ｜ 均盈 <span class=''>+0.00%</span></div><div class='kpi-sub'>已结 0笔 · 跟踪中 0 · 未成交 1 · 盈亏比 0.0 · 均持 0.0天</div></div></div>
+
+    <div class="sec">
+      <h2>💰 我的真实实盘交割账本（共 5 笔 · 胜率 60.0% · 均盈 +1.69%）</h2>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>股票</th><th>买卖日期</th><th>买入 → 卖出价</th><th>扣费净盈亏</th><th style="text-align:left;">卖出备注</th></tr></thead>
+          <tbody><tr><td><b>新 大 陆</b><br><span class='sub'>000997</span></td><td>2026-12-03 → 2026-12-04</td><td>17.24 → 18.09</td><td><span class='up'>+4.75%</span></td><td style='text-align:left;'>实盘止盈平仓</td></tr><tr><td><b>广电计量</b><br><span class='sub'>002967</span></td><td>2026-12-03 → 2026-12-04</td><td>17.69 → 18.16</td><td><span class='up'>+2.46%</span></td><td style='text-align:left;'>实盘止盈平仓</td></tr><tr><td><b>潮宏基</b><br><span class='sub'>002345</span></td><td>2026-12-03 → 2026-12-04</td><td>8.05 → 7.79</td><td><span class='dn'>-3.45%</span></td><td style='text-align:left;'>实盘止损平仓</td></tr><tr><td><b>广电计量</b><br><span class='sub'>002967</span></td><td>2026-12-03 → 2026-12-04</td><td>17.69 → 17.70</td><td><span class='dn'>-0.14%</span></td><td style='text-align:left;'>实盘止损平仓</td></tr><tr><td><b>新 大 陆</b><br><span class='sub'>000997</span></td><td>2026-12-03 → 2026-12-04</td><td>17.24 → 18.10</td><td><span class='up'>+4.81%</span></td><td style='text-align:left;'>实盘止盈平仓</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>🧪 明暗盘资金占比实盘校准台（按占成交额%分档统计真实胜率）</h2>
+      <div class="tbox">
+        <table>
+          <thead><tr><th style="text-align:left;">入库时明暗盘全天占比分档</th><th>已结笔数</th><th>真实胜率</th><th>单笔均盈</th><th>盈亏比</th></tr></thead>
+          <tbody><tr><td style='text-align:left;'>🔥 暗盘强吸筹（全天占比 ≥ +2.0%）</td><td>0</td><td>-</td><td>-</td><td>-</td></tr><tr><td style='text-align:left;'>🟢 明暗盘温和承接（0% ~ +2.0%）</td><td>0</td><td>-</td><td>-</td><td>-</td></tr><tr><td style='text-align:left;'>🟡 正常洗盘分歧（-3.0% ~ 0%）</td><td>0</td><td>-</td><td>-</td><td>-</td></tr><tr><td style='text-align:left;'>🔴 异常重度出逃（&lt; -3.0%）</td><td>0</td><td>-</td><td>-</td><td>-</td></tr><tr><td style='text-align:left;font-weight:700;'>⚪ 未刷明暗盘（纯形态入库）</td><td>5</td><td><b>0.0%</b></td><td><span class='dn'>-1.72%</span></td><td>0.00</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class='sec'><h2>🔥 超短圣杯主账本（1~3级）（已结 0 笔 · 胜率 0.0% · 均盈 +0.00%）</h2><div class='rule-bar'>规则：09:25开-3.5%~-0.5%直买/否则挂-1.5%(&gt;+0.5%弃·周四五最赚) · 隔夜落袋(破-3.5%硬砍) / 4日撑压</div><div class='tbox'><table><thead><tr><th>股票</th><th>信号日 / 级别</th><th>成交价 / 买日</th><th>状态</th><th>主卖法(隔夜落袋)</th><th>对照(4日撑压)</th><th>入库明暗盘资金</th><th style='text-align:left;'>结算明细</th></tr></thead><tbody><tr><td><b>海南矿业</b><br><span class='sub'>601969</span></td><td>2026-12-07<br><span class='sub'>🛡️C档稳健圣杯</span></td><td>7.02<br><span class='sub'>2026-12-07</span></td><td><span class='tag wait'>待次日09:25</span></td><td><span class='dn'>-0.20%</span></td><td><span class=''>+0.00%</span></td><td>+207万 (+3.6%)</td><td style='text-align:left;white-space:normal;min-width:160px;'>等待次日09:25挂-1.5%低吸验证</td></tr><tr><td><b>长城汽车</b><br><span class='sub'>601633</span></td><td>2026-12-07<br><span class='sub'>🛡️C档稳健圣杯</span></td><td>12.25<br><span class='sub'>2026-12-07</span></td><td><span class='tag wait'>待次日09:25</span></td><td><span class='dn'>-0.20%</span></td><td><span class=''>+0.00%</span></td><td>+6621万 (+30.3%)</td><td style='text-align:left;white-space:normal;min-width:160px;'>等待次日09:25挂-1.5%低吸验证</td></tr></tbody></table></div></div><div class='sec'><h2>🏆 四核波段主账本（1~4级）（已结 5 笔 · 胜率 0.0% · 均盈 -1.72%）</h2><div class='rule-bar'>规则：09:25开-3.5%~-0.8%直买/否则挂-1.2%(&gt;+1.5%弃·避周五) · 硬损-3.5% · +5.0%高抛 · 4日闭环</div><div class='tbox'><table><thead><tr><th>股票</th><th>信号日 / 级别</th><th>成交价 / 买日</th><th>状态</th><th>主卖法(+5%高抛·4日)</th><th>对照(4日撑压)</th><th>入库明暗盘资金</th><th style='text-align:left;'>结算明细</th></tr></thead><tbody><tr><td><b>合百集团</b><br><span class='sub'>000417</span></td><td>2026-12-04<br><span class='sub'>-</span></td><td>-<br><span class='sub'>2026-12-07</span></td><td><span class='tag miss'>未成交/作废</span></td><td><span class='sub'>-</span></td><td><span class='sub'>-</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日开盘+5.2%超出安全窗，放弃</td></tr><tr><td><b>天正电气</b><br><span class='sub'>605066</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>6.65<br><span class='sub'>2026-12-04</span></td><td><span class='tag done'>已结算</span></td><td><span class='dn'>-2.15%</span></td><td><span class='dn'>-2.15%</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日破位速砍(-2%)</td></tr><tr><td><b>上海亚虹</b><br><span class='sub'>603159</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>20.58<br><span class='sub'>2026-12-04</span></td><td><span class='tag done'>已结算</span></td><td><span class='dn'>-3.55%</span></td><td><span class='dn'>-3.55%</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日破位速砍(-2%)</td></tr><tr><td><b>渤海化学</b><br><span class='sub'>600800</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>2.72<br><span class='sub'>2026-12-04</span></td><td><span class='tag miss'>未成交/作废</span></td><td><span class='dn'>-6.82%</span></td><td><span class='dn'>-6.82%</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日开盘-1.1%超出安全窗，放弃</td></tr><tr><td><b>广电计量</b><br><span class='sub'>002967</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>-<br><span class='sub'>2026-12-04</span></td><td><span class='tag miss'>未成交/作废</span></td><td><span class='sub'>-</span></td><td><span class='sub'>-</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日开盘+1.9%超出安全窗，放弃</td></tr><tr><td><b>金奥博</b><br><span class='sub'>002917</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>-<br><span class='sub'>2026-12-04</span></td><td><span class='tag miss'>未成交/作废</span></td><td><span class='sub'>-</span></td><td><span class='sub'>-</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日开盘-4.5%超出安全窗，放弃</td></tr><tr><td><b>广东宏大</b><br><span class='sub'>002683</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>28.3<br><span class='sub'>2026-12-04</span></td><td><span class='tag miss'>未成交/作废</span></td><td><span class='dn'>-5.61%</span></td><td><span class='dn'>-5.61%</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日开盘-2.9%超出安全窗，放弃</td></tr><tr><td><b>潮宏基</b><br><span class='sub'>002345</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>7.92<br><span class='sub'>2026-12-04</span></td><td><span class='tag done'>已结算</span></td><td><span class='dn'>-0.07%</span></td><td><span class='dn'>-0.07%</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>低开回踩保本垫清仓</td></tr><tr><td><b>潮宏基</b><br><span class='sub'>002345</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>7.92<br><span class='sub'>2026-12-04</span></td><td><span class='tag done'>已结算</span></td><td><span class='dn'>-0.07%</span></td><td><span class='dn'>-0.07%</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>低开回踩保本垫清仓</td></tr><tr><td><b>古麒绒材</b><br><span class='sub'>001390</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>14.5<br><span class='sub'>2026-12-04</span></td><td><span class='tag done'>已结算</span></td><td><span class='dn'>-2.75%</span></td><td><span class='dn'>-2.75%</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日破位速砍(-2%)</td></tr><tr><td><b>新 大 陆</b><br><span class='sub'>000997</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>-<br><span class='sub'>2026-12-04</span></td><td><span class='tag miss'>未成交/作废</span></td><td><span class='sub'>-</span></td><td><span class='sub'>-</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日开盘+6.8%超出安全窗，放弃</td></tr><tr><td><b>新 大 陆</b><br><span class='sub'>000997</span></td><td>2026-12-03<br><span class='sub'>-</span></td><td>-<br><span class='sub'>2026-12-04</span></td><td><span class='tag miss'>未成交/作废</span></td><td><span class='sub'>-</span></td><td><span class='sub'>-</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日开盘+6.8%超出安全窗，放弃</td></tr></tbody></table></div></div><div class='sec'><h2>🔷 首板纯锁主账本（1~3级·轻仓20%）（已结 0 笔 · 胜率 0.0% · 均盈 +0.00%）</h2><div class='rule-bar'>规则：09:25挂-2.0%(&gt;+1.0%或&lt;-3.5%弃·避周一) · 硬损-3.5% · +3.5%抬保本 · 5日闭环</div><div class='tbox'><table><thead><tr><th>股票</th><th>信号日 / 级别</th><th>成交价 / 买日</th><th>状态</th><th>主卖法(4~5日撑压)</th><th>对照(5日均线)</th><th>入库明暗盘资金</th><th style='text-align:left;'>结算明细</th></tr></thead><tbody><tr><td><b>华翔股份</b><br><span class='sub'>603112</span></td><td>2026-12-07<br><span class='sub'>🐉游龙·锁筹首板</span></td><td>-<br><span class='sub'>-</span></td><td><span class='tag wait'>待次日09:25</span></td><td><span class='sub'>-</span></td><td><span class='sub'>-</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>等待次日09:25挂-2.0%低吸验证</td></tr><tr><td><b>若羽臣</b><br><span class='sub'>003010</span></td><td>2026-12-07<br><span class='sub'>🐉游龙·锁筹首板</span></td><td>-<br><span class='sub'>-</span></td><td><span class='tag wait'>待次日09:25</span></td><td><span class='sub'>-</span></td><td><span class='sub'>-</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>等待次日09:25挂-2.0%低吸验证</td></tr><tr><td><b>百润股份</b><br><span class='sub'>002568</span></td><td>2026-12-07<br><span class='sub'>🐉游龙·锁筹首板</span></td><td>-<br><span class='sub'>-</span></td><td><span class='tag wait'>待次日09:25</span></td><td><span class='sub'>-</span></td><td><span class='sub'>-</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>等待次日09:25挂-2.0%低吸验证</td></tr><tr><td><b>金徽酒</b><br><span class='sub'>603919</span></td><td>2026-12-04<br><span class='sub'>-</span></td><td>17.22<br><span class='sub'>2026-12-07</span></td><td><span class='tag miss'>未成交/作废</span></td><td><span class='up'>+9.67%</span></td><td><span class='up'>+9.67%</span></td><td>未刷</td><td style='text-align:left;white-space:normal;min-width:160px;'>次日未触及-2.0%挂单位(16.86)</td></tr></tbody></table></div></div>
+  </div>
+</body>
+</html>
