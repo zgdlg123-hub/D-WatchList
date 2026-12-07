@@ -13,7 +13,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 # ==============================================================================
 # 25人顶级实战投研、组合数学与终端工程委员会
-# V24.6 「🛡️ 双指数暖盘降回撤手术 × 动态共振仓位 × S2首板排毒重审 × S1+S3双剑/三剑终极合体 6年零水分总决赛」
+# V25.9 「🔥 超短圣杯 (V25.8现行实盘口径) 6年全主板零水分专项盈亏复测 × 4买×5卖全矩阵 × 亏损股打假 × 2026逐月解剖」
 #   Part 1: 手术刀⑤ 病灶根治 —— S3(M6超短) 接入中证1000(sh000852)双指数暖盘闸 + 拒当日大阴杀跌(pct0>-4%) + U_SUP4_TIGHT(-3%/4日)
 #           彻底解决 2026 年「权重护沪指、小盘杀跌」导致的单闸回撤，冲击回撤 < 8% & 6年全正！
 #   Part 2: 手术刀⑥ 动态群体共振仓位(K自适应：K=1~4轻仓防孤雷 / K=5~7中仓 / K>=8大共振满火力) vs 固定K 全面决战
@@ -644,11 +644,18 @@ def _fast_first_sup_res(H, L, C, ma10, ma20, ma60, cost60, i: int):
     return first_sup, first_res, rr_space
 
 
-def _calc_m6_score(
+
+def _calc_m6_v258_triple(
     pos250, dev_pk, gain60, win_v, ov_v, rr_space, scr_v,
     wk_bull, wk_flat, lcnt, rs_excess, m20_dev, udv10, vr5_v,
-    stall_flag, is_loss, has_risk, bad_red_now, ignore_fin: bool = False
-) -> int:
+    stall_flag, is_loss, has_risk, bad_red_now
+):
+    """
+    同帧返回三套完全对齐的 M6 验前底分 (满分85):
+      - sc_v258  : V25.8 现行实盘口径（普通亏损仅扣4分、给2/6分、不硬锁35；仅has_risk锁35）
+      - sc_strict: V24.6 严格排亏口径（普通亏损与排雷均给0/6分且硬锁<=35）
+      - sc_nofin : 完全剔除今日财务字段 is_loss 的纯量价打假基准（防未来函数）
+    """
     is_hi_hot = (pos250 > 75.0 or gain60 > 50.0)
     is_far_pk = (dev_pk >= 16.0)
     is_win_dump = (win_v >= 88.0)
@@ -690,33 +697,47 @@ def _calc_m6_score(
     else:
         syn = 0
 
-    fin_bad = has_risk if ignore_fin else (is_loss or has_risk)
-    sh = (0 if stall_flag == 1 else 6) + (0 if fin_bad else 6)
-    sc = max(5, min(85, d1 + d2 + syn + sh))
-    if has_double_toxic:
-        sc = min(sc, 40)
-    elif is_far_pk or is_win_dump or stall_flag == 1:
-        sc = min(sc, 50)
-    if fin_bad:
-        sc = min(sc, 35)
-    return sc
+    base3 = d1 + d2 + syn + (0 if stall_flag == 1 else 6)
+
+    def _cap(raw_sc, hard_cap_35: bool):
+        sc = max(5, min(85, int(raw_sc)))
+        if has_double_toxic:
+            sc = min(sc, 40)
+        elif is_far_pk or is_win_dump or stall_flag == 1:
+            sc = min(sc, 50)
+        if hard_cap_35:
+            sc = min(sc, 35)
+        return sc
+
+    # 1) V25.8 现行：普通亏损给 2/6 分且不硬锁35；仅 has_risk 锁35
+    d4_v258 = 0 if has_risk else (2 if is_loss else 6)
+    sc_v258 = _cap(base3 + d4_v258, has_risk)
+    # 2) V24.6 严格排亏：亏损或排雷均 0/6 且硬锁<=35
+    fin_bad = bool(is_loss or has_risk)
+    sc_strict = _cap(base3 + (0 if fin_bad else 6), fin_bad)
+    # 3) 无今财纯量价打假：忽略 is_loss，仅看 has_risk
+    sc_nofin = _cap(base3 + (0 if has_risk else 6), has_risk)
+    return sc_v258, sc_strict, sc_nofin
 
 
-def _sim_m6_sup_exits(O, H, L, C, dates, bad_e1, buy_idx: int, entry: float, first_sup: float, first_res: float):
+def _sim_m6_5exits(O, H, L, C, ma5, dates, bad_e1, buy_idx: int, entry: float, first_sup: float, first_res: float):
     """
-    2 套 V24.5 胜出冠军超短退出（均严格扣 0.25% 双边费滑 · 跌停顺延 · 涨停豁免）:
-      0: U_SUP5       (-3.5%或真撑*0.98硬砍 / +3.5%抬保本+0.4% / 触强压止盈 / 最长5日)
-      1: U_SUP4_TIGHT (-3.0%或真撑*0.985硬砍 / +3.0%抬保本+0.3% / 触强压止盈 / 最长4日)
+    5 套零水分超短卖出规则同场打擂（严格T+1 · 扣0.25%双边费滑 · 跌停顺延 · 涨停豁免）:
+      0: U_SUP5       (V25.8现行: -3.5%或真撑*0.98硬砍 / +3.5%抬保本+0.4% / 触第一强压止盈 / 红牌走 / 最长5日)
+      1: U_HARD35_5D  (去窄真撑版: 纯-3.5%硬砍 / +3.5%抬保本+0.4% / 触第一强压止盈 / 红牌走 / 最长5日)
+      2: U_HALF35_MA5 (防卖飞波段: -3.5%硬砍 / 达+3.5%先卖半 / 余半顺5日线+保本+0.4%拿主升 / 红牌走 / 最长15日)
+      3: U_SUP4_TIGHT (极紧4日版: -3.0%或真撑*0.985硬砍 / +3.0%抬保本+0.3% / 触第一强压止盈 / 红牌走 / 最长4日)
+      4: U_HOLD5_PURE (极简5日基准: 纯-3.5%硬砍 + 满5日收盘平仓，不含提前止盈/红牌)
     """
     n = len(C)
     if buy_idx + 1 >= n or entry <= 0:
-        return (None, None)
+        return [None, None, None, None, None]
 
     def _ret(px):
         return round((float(px) / float(entry) - 1.0) * 100.0 - FEE_SLIP_PCT, 3)
 
-    def _run(hard_r, sup_m, be_tr, be_lv, max_d):
-        cur_stop = max(first_sup * sup_m, entry * hard_r)
+    def _run_std(hard_r, sup_m, be_tr, be_lv, max_d, use_sup=True, use_tp=True, use_bad=True):
+        cur_stop = max(first_sup * sup_m, entry * hard_r) if use_sup else (entry * hard_r)
         tp_px = max(first_res * 0.99, entry * be_tr)
         end_k = min(n - 1, buy_idx + max_d)
         for k in range(buy_idx + 1, end_k + 1):
@@ -730,12 +751,12 @@ def _sim_m6_sup_exits(O, H, L, C, dates, bad_e1, buy_idx: int, entry: float, fir
                 if not _is_close_dt(C, L, k):
                     return [_ret(cur_stop), k - buy_idx, dates[k]]
                 continue
-            if hk >= tp_px and not is_zt:
+            if use_tp and hk >= tp_px and not is_zt:
                 sp = ok if ok >= tp_px else tp_px
                 return [_ret(sp), k - buy_idx, dates[k]]
-            if hk >= entry * be_tr:
+            if be_tr > 0 and hk >= entry * be_tr:
                 cur_stop = max(cur_stop, entry * be_lv)
-            if bad_e1[k] and not is_zt:
+            if use_bad and bad_e1[k] and not is_zt:
                 sp, sk = _resolve_sellable_close(O, H, L, C, k)
                 return [_ret(sp), sk - buy_idx, dates[sk]]
         ek = end_k
@@ -744,10 +765,59 @@ def _sim_m6_sup_exits(O, H, L, C, dates, bad_e1, buy_idx: int, entry: float, fir
         sp, sk = _resolve_sellable_close(O, H, L, C, ek)
         return [_ret(sp), sk - buy_idx, dates[sk]]
 
-    return (_run(0.965, 0.980, 1.035, 1.004, 5), _run(0.970, 0.985, 1.030, 1.003, 4))
+    def _run_half35_ma5():
+        cur_stop = entry * 0.965
+        half_px = entry * 1.035
+        half_sold = False
+        half_ret = 0.0
+        end_k = min(n - 1, buy_idx + 15)
+        for k in range(buy_idx + 1, end_k + 1):
+            ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
+            is_zt = _is_zt_bar(H, C, k)
+            if _is_one_word_dt(O, H, L, C, k):
+                continue
+            if ok <= cur_stop:
+                r2 = _ret(ok)
+                tot = round(0.5 * half_ret + 0.5 * r2, 3) if half_sold else r2
+                return [tot, k - buy_idx, dates[k]]
+            if lk <= cur_stop and not is_zt:
+                if not _is_close_dt(C, L, k):
+                    r2 = _ret(cur_stop)
+                    tot = round(0.5 * half_ret + 0.5 * r2, 3) if half_sold else r2
+                    return [tot, k - buy_idx, dates[k]]
+                continue
+            if (not half_sold) and hk >= half_px:
+                sp1 = ok if ok >= half_px else half_px
+                half_ret = _ret(sp1)
+                half_sold = True
+                cur_stop = max(cur_stop, entry * 1.004)
+            if bad_e1[k] and not is_zt:
+                sp, sk = _resolve_sellable_close(O, H, L, C, k)
+                r2 = _ret(sp)
+                tot = round(0.5 * half_ret + 0.5 * r2, 3) if half_sold else r2
+                return [tot, sk - buy_idx, dates[sk]]
+            if half_sold and (not is_zt) and ma5[k] > 0 and ck < ma5[k]:
+                sp, sk = _resolve_sellable_close(O, H, L, C, k)
+                r2 = _ret(sp)
+                return [round(0.5 * half_ret + 0.5 * r2, 3), sk - buy_idx, dates[sk]]
+        ek = end_k
+        while ek < n - 1 and _is_zt_bar(H, C, ek):
+            ek += 1
+        sp, sk = _resolve_sellable_close(O, H, L, C, ek)
+        r2 = _ret(sp)
+        tot = round(0.5 * half_ret + 0.5 * r2, 3) if half_sold else r2
+        return [tot, sk - buy_idx, dates[sk]]
+
+    return [
+        _run_std(0.965, 0.980, 1.035, 1.004, 5, True, True, True),    # 0: U_SUP5 (V25.8现行)
+        _run_std(0.965, 0.980, 1.035, 1.004, 5, False, True, True),   # 1: U_HARD35_5D (去窄真撑)
+        _run_half35_ma5(),                                             # 2: U_HALF35_MA5 (+3.5%卖半顺5日线)
+        _run_std(0.970, 0.985, 1.030, 1.003, 4, True, True, True),    # 3: U_SUP4_TIGHT (极紧4日)
+        _run_std(0.965, 0.980, 0.0, 1.0, 5, False, False, False),     # 4: U_HOLD5_PURE (纯-3.5%+满5日)
+    ]
 
 
-# ==================== 多进程 Worker：S1 + S2(多变体排毒) + S3(带中证1000双指数标签) ====================
+# ==================== 多进程 Worker：S1四核基准 + S3超短圣杯(V25.8全量4买×5卖) ====================
 _G_CTX = {}
 
 
@@ -775,7 +845,7 @@ def _compute_stock_worker(task):
 
     df = pd.DataFrame(df_records, columns=["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"])
     if df.empty or len(df) < 135:
-        return [], [], [], {}, 0
+        return [], [], {}, 0
 
     p_sym = "sh000300" if mv_today >= 300.0 else ("sh000905" if mv_today >= 100.0 else "sh000852")
     peer_name, peer_map = peer_maps.get(p_sym) or next(iter(peer_maps.values()), ("", {}))
@@ -787,7 +857,7 @@ def _compute_stock_worker(task):
     )
     n = int(s["n"])
     if n < 100:
-        return [], [], [], {}, 0
+        return [], [], {}, 0
 
     O = np.asarray(s["O"], dtype=np.float64)
     H = np.asarray(s["H"], dtype=np.float64)
@@ -797,8 +867,7 @@ def _compute_stock_worker(task):
     A = np.asarray(s["A"], dtype=np.float64)
     dates = s["dates"]
     pct_arr = np.nan_to_num(np.asarray(s["pct"], dtype=np.float64), nan=0.0)
-    T_hist = df["turn_hist"].to_numpy(dtype=np.float64)
-    c_last = float(C[-1]) if C[-1] > 0 else 1.0
+    ma5_a = np.nan_to_num(np.asarray(s["ma5"], dtype=np.float64), nan=0.0)
 
     daily_br = {}
     for k in range(1, n):
@@ -842,7 +911,7 @@ def _compute_stock_worker(task):
     cost60_a = np.asarray(s["cost60"], dtype=np.float64)
     lights_a = np.asarray(s["lights"], dtype=int)
 
-    # ==================== SYSTEM 1: 🏆 第一套 V23.0 四核波段（绝对零水分） ====================
+    # ==================== SYSTEM 1: 🏆 四核波段（供 C/G 双剑合璧对照） ====================
     s1_events = []
     if (not is_loss) and (15.0 <= mv_today <= 500.0):
         cand_s1 = [int(x) for x in np.where((~bp_arr) & (~zt_arr) & ((qc >= 2) | (tc >= 2) | (gc >= 1)))[0] if 65 <= int(x) < n - 3]
@@ -851,126 +920,62 @@ def _compute_stock_worker(task):
             d_str = dates[i]
             if d_str < "2021-01-01":
                 continue
-            ci = float(C[i])
-            if ci < 2.2 or v98._has_common_fatal_risk(s, i):
+            d1_str = dates[i + 1]
+            sh60, sh20 = _reg_flags(sh_reg.get(d1_str))
+            z60, z20 = _reg_flags(z1000_reg.get(d1_str))
+            if not (sh20 and z20 and (sh60 or z60)):
                 continue
-            est_amt_i = float(est_amt_a[i]) if not np.isnan(est_amt_a[i]) else 0.0
-            if est_amt_i < dyn_liq:
+            ci = float(C[i])
+            if ci < 2.2 or float(est_amt_a[i]) < dyn_liq:
                 continue
             o1, l1 = float(O[i + 1]), float(L[i + 1])
             zt1_px = round(ci * 1.10 + 1e-8, 2)
             if o1 <= 0 or l1 >= zt1_px - 0.005:
                 continue
-
-            r_kw = v98.eval_engine_keyword(s, i, (True, True, False, False), is_loss=is_loss, is_low_val=is_low_val, mv=mv_today)
-            eng_old = r_kw["pool"] if (r_kw.get("passed") and r_kw.get("pool") in ("LOW_QI", "TU_6L", "DI_TO_QI")) else ""
-            lm = int(lmask_arr[i]); plm = int(lmask_arr[i - 1])
-            lcnt = POP6[lm]; plcnt = POP6[plm]
-            is_up_l = 1 if lcnt > plcnt else 0
-            prev_di2 = 1 if (int(np.max(di_res_a[max(0, i - 5):i])) >= 2) else 0
-            oi, hi_i = float(O[i]), float(H[i])
-            clean_k = 1 if (ci > oi and max(hi_i - max(oi, ci), 0.0) <= max(ci - oi, 0.0) * 0.45) else 0
-            vr5_v = float(vr5_a[i]); win_v = float(win_a[i]); tn_v = float(tn_a[i])
-
-            is_splus = (int(qc[i]) == 3 and prev_di2 == 0 and (3 <= lcnt <= 4) and is_up_l == 1 and vr5_v < 2.0 and tn_v <= 5.0 and clean_k == 1 and win_v <= 65.0)
-            is_gong6 = (int(gc[i]) >= 1 and lcnt == 6 and is_up_l == 1)
-            is_tu_deep = (int(tc[i]) >= 2 and is_up_l == 1 and not (plcnt == 3 and lcnt == 6) and not (2.0 <= vr5_v <= 3.2))
-            if (int(qm[i]) > 0 and int(tm[i]) > 0) or (2.0 <= vr5_v <= 3.2) or win_v > 85.0:
-                eng_old = ""
-
-            d1_str = dates[i + 1]
-            dow1 = int(datetime.date.fromisoformat(d1_str).weekday())
-            sh60, sh20 = _reg_flags(sh_reg.get(d_str))
-            z60, z20 = _reg_flags(z1000_reg.get(d_str))
-            if (not (sh20 and z20 and (sh60 or z60))) or dow1 == 4:
+            pct0 = float(pct_arr[i])
+            turn0 = float(tn_a[i])
+            if turn0 <= 0 or turn0 < 1.2 or turn0 >= 20.0:
+                continue
+            if v98._has_common_fatal_risk(s, i):
                 continue
 
-            op1 = (o1 / ci - 1.0) * 100.0
-            ex_strict = None
-            prio_s1 = 0.0
-            if (is_splus or eng_old in ("LOW_QI", "DI_TO_QI")) and (-1.0 <= op1 <= 1.0):
-                ex_strict = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, i + 1, o1, "E1")
-                prio_s1 = 100.0 if is_splus else 92.0
-            elif is_gong6 and (-1.0 <= op1 <= 1.0):
-                ex_strict = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, i + 1, o1, "M3")
-                prio_s1 = 88.0
-            elif is_tu_deep:
-                if -3.5 <= op1 < -1.0:
-                    ex_strict = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, i + 1, o1, "M2")
-                    prio_s1 = 84.0
-                elif op1 >= -1.0:
-                    dp15 = round(ci * 0.985, 2)
-                    if l1 <= dp15 + 1e-4:
-                        ex_strict = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, i + 1, dp15, "M2")
-                        prio_s1 = 84.0
-            if ex_strict is not None:
-                s1_events.append([d1_str, ex_strict[2], ex_strict[0], ex_strict[1], code, prio_s1, "S1"])
+            lcnt = int(POP6[int(lmask_arr[i])])
+            lprev = int(POP6[int(lmask_arr[i - 1])]) if i >= 1 else lcnt
+            win0 = float(win_a[i])
+            vr5_0 = float(vr5_a[i])
+            prev_di = int(di_res_a[max(0, i - 5):i].max()) if i >= 1 else 0
+            q_cnt, t_cnt, g_cnt = int(qc[i]), int(tc[i]), int(gc[i])
+            op1_pct = (o1 / ci - 1.0) * 100.0
 
-    # ==================== SYSTEM 2: 🔷 第二套首板零水分排毒全解剖 ====================
-    # 同时记录 F05锁筹 与 低位缩量真空板 的多种严格零水分买法×卖法（开盘E1 / 严限-1.5%E1 / 开盘S5）+ 双指数暖盘标签
-    s2_raw = []
-    min_px = s2_core.V19_3_CONFIG["global"]["min_price"]
-    for i in range(65, n - 3):
-        d_str = dates[i]
-        if d_str < "2021-01-01":
-            continue
-        ci = float(C[i]); pc = float(C[i - 1])
-        if ci < min_px or pc <= 0:
-            continue
-        if (ci - pc) / pc < 0.095 or abs(ci - float(H[i])) > max(0.015, ci * 0.002):
-            continue
-        if i >= 2 and float(C[i - 2]) > 0 and (pc - float(C[i - 2])) / float(C[i - 2]) >= 0.095:
-            continue
-        if abs(float(H[i]) - float(L[i])) <= max(0.015, ci * 0.002):
-            continue
-        if is_loss or v98._has_common_fatal_risk(s, i):
-            continue
-        sh60, sh20 = _reg_flags(sh_reg.get(d_str))
-        z60, z20 = _reg_flags(z1000_reg.get(d_str))
-        if not sh20:
-            continue
-        d1_str = dates[i + 1]
-        if int(datetime.date.fromisoformat(d1_str).weekday()) == 4:
-            continue
-        o1, l1 = float(O[i + 1]), float(L[i + 1])
-        zt1_px = round(ci * 1.10 + 1e-8, 2)
-        if o1 <= 0 or l1 >= zt1_px - 0.005:
-            continue
+            pool_t = None
+            exit_m = "E1"
+            entry_px = None
+            sc_s1 = 60.0
 
-        mv_hist = round(mv_today * (ci / c_last), 1) if (mv_today > 0 and c_last > 0) else round(mv_today, 1)
-        th_val = float(T_hist[i]) if (not np.isnan(T_hist[i]) and T_hist[i] > 0) else None
-        res2 = s2_core.eval_v19_3_two_conditions(
-            df.iloc[max(0, i - 134): i + 1], code=code, name=name,
-            float_mv=mv_hist, capital=cap, free_turnover_pct=th_val,
-            sh_bull20=True, sh_ma60_safe=True, mkt_up_ok=True, nuke_safe=True,
-        )
-        f05_hits = [h for h in res2 if h["cond_id"] == "COND_F05_LOCK"]
-        is_f05 = 1 if f05_hits else 0
-        turn_v = float(f05_hits[0]["turnover_pct"]) if is_f05 else (float(th_val) if th_val else float(tn_a[i]))
-        ov_v = float(f05_hits[0]["ov_ratio"]) if is_f05 else _fast_ov_2_12_60d(H, L, C, V, i)
-        p250_v = float(pos250_a[i])
-        is_low_vac = 1 if (turn_v <= 6.0 and ov_v <= 5.0 and p250_v <= 45.0) else 0
-        if not (is_f05 or is_low_vac):
-            continue
+            if (q_cnt == 3) and (t_cnt == 0) and (3 <= lcnt <= 4) and (3.6 <= pct0 <= 5.0) and (win0 <= 65.0) and (turn0 <= 5.0):
+                pool_t = "PRIME_QI"; exit_m = "E1"; sc_s1 = 98.0
+                if -1.5 <= op1_pct <= 1.0: entry_px = o1
+            elif (q_cnt >= 2) and (3 <= lcnt <= 4) and (3.6 <= pct0 <= 5.5) and (win0 <= 85.0) and (turn0 <= 8.0):
+                pool_t = "DI_TO_QI" if prev_di >= 2 else "LOW_QI"
+                exit_m = "E1"; sc_s1 = 84.0 if prev_di >= 2 else 82.0
+                if -1.5 <= op1_pct <= 1.0: entry_px = o1
+            elif (g_cnt >= 1) and (lcnt == 6) and (lprev <= 4) and (4.0 <= pct0 <= 8.5) and (win0 <= 88.0) and (vr5_0 <= 2.5):
+                pool_t = "GONG_6L"; exit_m = "E5_LOCK"; sc_s1 = 80.0
+                if -1.5 <= op1_pct <= 1.5: entry_px = o1
+            elif (t_cnt >= 2) and (3.6 <= pct0 <= 8.5) and (win0 <= 80.0) and (vr5_0 <= 2.2):
+                pool_t = "TU_DEEP"; exit_m = "E1_50"; sc_s1 = 76.0
+                dp_px = round(ci * 0.985, 2)
+                if -3.5 <= op1_pct <= 1.5 and l1 <= dp_px + 1e-4:
+                    entry_px = min(o1, dp_px)
 
-        op1 = (o1 / ci - 1.0) * 100.0
-        g3_ok = 1 if (sh20 and z20 and (sh60 or z60)) else 0
-        # 严格零水分 3 组买卖:
-        #   op_e1 : [-1.5%, +0.5%] 开盘直买 o1 × E1
-        #   op_s5 : [-1.5%, +0.5%] 开盘直买 o1 × S5_MA5
-        #   lm_e1 : [-3.5%, +1.5%] 严格-1.5%限价单(未触即弃) × E1
-        op_e1 = op_s5 = lm_e1 = None
-        if -1.5 <= op1 <= 0.5:
-            op_e1 = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, i + 1, o1, "E1", stop_ratio=0.948)
-            op_s5 = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, i + 1, o1, "S5_MA5", stop_ratio=0.948)
-        dp15 = round(ci * 0.985, 2)
-        if -3.5 <= op1 <= 1.5 and l1 <= dp15 + 1e-4:
-            lm_e1 = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, i + 1, min(o1, dp15), "E1", stop_ratio=0.948)
-        if op_e1 or lm_e1:
-            # 0:d1, 1:code, 2:is_f05, 3:is_low_vac, 4:g3_ok, 5:z20, 6:op_e1, 7:op_s5, 8:lm_e1
-            s2_raw.append([d1_str, code, is_f05, is_low_vac, g3_ok, 1 if z20 else 0, op_e1, op_s5, lm_e1])
+            if pool_t is None or entry_px is None or entry_px <= 0:
+                continue
+            ex_res = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, i + 1, entry_px, exit_m, stop_ratio=0.955)
+            if ex_res is None:
+                continue
+            s1_events.append([d1_str, code, pool_t, sc_s1, ex_res[0], ex_res[1], ex_res[2]])
 
-    # ==================== SYSTEM 3: ⚡ 第三套 M6_ELITE 超短池（补齐中证1000双指数标签！） ====================
+    # ==================== SYSTEM 3: 🔥 超短圣杯 (V25.8全量口径 · 4买×5卖) ====================
     amt_wan_arr = np.where(A > 0, A / 10000.0, C * V / 100.0)
     csum_amt = np.concatenate([[0.0], np.cumsum(amt_wan_arr)])
     avg_amt20_arr = np.zeros(n, dtype=np.float64)
@@ -1072,17 +1077,12 @@ def _compute_stock_worker(task):
         has_risk = bool(v98._has_common_fatal_risk(s, i))
         bad_red_now = bool(bad_e1[i])
 
-        m6 = _calc_m6_score(
+        sc_v258, sc_strict, sc_nofin = _calc_m6_v258_triple(
             pos250, dev_pk, gain60, win_v, ov_v, rr_space, scr_v,
             wk_bull, wk_flat, lcnt, rs_excess, m20_dev, udv10, vr5_v,
-            stall_flag, is_loss, has_risk, bad_red_now, ignore_fin=False,
+            stall_flag, is_loss, has_risk, bad_red_now,
         )
-        m6_nf = _calc_m6_score(
-            pos250, dev_pk, gain60, win_v, ov_v, rr_space, scr_v,
-            wk_bull, wk_flat, lcnt, rs_excess, m20_dev, udv10, vr5_v,
-            stall_flag, is_loss, has_risk, bad_red_now, ignore_fin=True,
-        )
-        if m6 < 78 and m6_nf < 80:
+        if max(sc_v258, sc_strict, sc_nofin) < 78:
             continue
 
         pct0 = float(pct_arr[i])
@@ -1090,23 +1090,33 @@ def _compute_stock_worker(task):
         is_knife = 1 if (ret5d <= -6.0 or ret10d <= -10.0) else 0
         is_stable = 1 if ((not is_knife) and (-5.0 <= ret5d <= 6.0) and neg_3d <= 2) else 0
         is_bounce = 1 if ((ci >= float(O[i]) and pct0 >= -0.5) or lo_shd_pct >= 1.5) else 0
+        # 无未来函数量价重心资金代理 (当日14:55可知, >0 代表偏强承接, <-0.35 代表尾盘放量砸盘)
+        rng0 = max(float(H[i]) - float(L[i]), ci * 0.005)
+        flow_proxy = round((((ci - float(O[i])) * 0.65 + ((ci - float(L[i])) - (float(H[i]) - ci)) * 0.35) / rng0) * min(vr5_v, 2.5), 2)
 
-        # T0 尾盘直买 (2套胜出退出: U_SUP5 / U_SUP4_TIGHT) & T1 严格-1%限价单 (2套退出)
-        t0_ex = _sim_m6_sup_exits(O, H, L, C, dates, bad_e1, i, ci, first_sup, first_res) if (not _is_close_dt(C, L, i)) else (None, None)
+        # 4 种绝对零水分真实买点 × 5 种真实卖点
         op1 = (o1 / ci - 1.0) * 100.0
+        t0_ex = _sim_m6_5exits(O, H, L, C, ma5_a, dates, bad_e1, i, ci, first_sup, first_res) if (not _is_close_dt(C, L, i)) else [None] * 5
+        t1_op_ex = _sim_m6_5exits(O, H, L, C, ma5_a, dates, bad_e1, i + 1, o1, first_sup, first_res) if (-2.0 <= op1 <= 1.0) else [None] * 5
         lim1_px = round(ci * 0.990, 2)
-        m1_ex = _sim_m6_sup_exits(O, H, L, C, dates, bad_e1, i + 1, min(o1, lim1_px), first_sup, first_res) if (op1 <= 2.5 and l1 <= lim1_px + 1e-4) else (None, None)
+        t1_m1_ex = _sim_m6_5exits(O, H, L, C, ma5_a, dates, bad_e1, i + 1, min(o1, lim1_px), first_sup, first_res) if (op1 <= 1.5 and l1 <= lim1_px + 1e-4) else [None] * 5
+        lim2_px = round(ci * 0.980, 2)
+        t1_m2_ex = _sim_m6_5exits(O, H, L, C, ma5_a, dates, bad_e1, i + 1, min(o1, lim2_px), first_sup, first_res) if (op1 <= 1.5 and l1 <= lim2_px + 1e-4) else [None] * 5
 
-        # m6_events layout (18 fields):
-        # 0:sd, 1:d1, 2:code, 3:m6, 4:m6_nf, 5:rr, 6:ov, 7:ret5d, 8:pct0, 9:is_stable, 10:is_bounce,
-        # 11:sh20, 12:sh60, 13:z20, 14:z60, 15:dow0, 16:t0_ex(2), 17:m1_ex(2)
         dow0 = int(datetime.date.fromisoformat(d_str).weekday())
+        # m6_events layout (22 fields):
+        # 0:sd, 1:d1, 2:code, 3:name, 4:sc_v258, 5:sc_strict, 6:sc_nofin, 7:is_loss_i,
+        # 8:rr, 9:ov, 10:ret5d, 11:pct0, 12:is_stable, 13:is_bounce, 14:flow_proxy,
+        # 15:sh20, 16:sh60, 17:z20, 18:z60, 19:dow0,
+        # 20:[t0_ex, t1_op_ex, t1_m1_ex, t1_m2_ex]  (4 buy modes × 5 exit modes)
         m6_events.append([
-            d_str, dates[i + 1], code, m6, m6_nf, rr_space, ov_v, round(ret5d, 1), round(pct0, 2), is_stable, is_bounce,
-            sh_a20, sh_a60, z_a20, z_a60, dow0, list(t0_ex), list(m1_ex),
+            d_str, dates[i + 1], code, name, sc_v258, sc_strict, sc_nofin, (1 if is_loss else 0),
+            round(rr_space, 2), round(ov_v, 1), round(ret5d, 1), round(pct0, 2), is_stable, is_bounce, flow_proxy,
+            sh_a20, sh_a60, z_a20, z_a60, dow0,
+            [t0_ex, t1_op_ex, t1_m1_ex, t1_m2_ex],
         ])
 
-    return s1_events, s2_raw, m6_events, daily_br, n
+    return s1_events, m6_events, daily_br, n
 
 
 def run_shard(args):
@@ -1145,7 +1155,7 @@ def run_shard(args):
     if args.max_stocks > 0:
         shard_quotes = shard_quotes[:args.max_stocks]
 
-    print(f"[分片 {args.shard_idx}/{args.shard_total}] V24.6 双指数降回撤+S2排毒+三剑合体拉取: {len(shard_quotes)} 只主板股 (workers={args.workers})", flush=True)
+    print(f"[分片 {args.shard_idx}/{args.shard_total}] V25.9 超短圣杯(V25.8现行口径) 6年全主板复测拉取: {len(shard_quotes)} 只 (workers={args.workers})", flush=True)
     t_dl0 = time.time()
 
     def _dl_one(q):
@@ -1163,22 +1173,23 @@ def run_shard(args):
 
     t_cmp0 = time.time()
     cpu_n = max(1, min(os.cpu_count() or 2, 4))
-    all_s1, all_s2, all_m6, br_agg = [], [], [], {}
+    all_s1, all_m6, br_agg = [], [], {}
     total_bars = 0
 
     with ProcessPoolExecutor(
         max_workers=cpu_n, initializer=_init_worker,
         initargs=(idx_map, peer_maps, sh_reg, z1000_reg),
     ) as pex:
-        for s1e, s2r, m6e, dbr, nb in pex.map(_compute_stock_worker, tasks, chunksize=4):
+        for s1e, m6e, dbr, nb in pex.map(_compute_stock_worker, tasks, chunksize=4):
             all_s1.extend(s1e)
-            all_s2.extend(s2r)
             all_m6.extend(m6e)
             total_bars += nb
             for dk, tup in dbr.items():
                 prev = br_agg.get(dk)
-                if prev is None: br_agg[dk] = [tup[0], tup[1], tup[2], tup[3]]
-                else: prev[0] += tup[0]; prev[1] += tup[1]; prev[2] += tup[2]; prev[3] += tup[3]
+                if prev is None:
+                    br_agg[dk] = [tup[0], tup[1], tup[2], tup[3]]
+                else:
+                    prev[0] += tup[0]; prev[1] += tup[1]; prev[2] += tup[2]; prev[3] += tup[3]
 
     cmp_sec = round(time.time() - t_cmp0, 1)
     os.makedirs(args.out_dir, exist_ok=True)
@@ -1186,520 +1197,579 @@ def run_shard(args):
     payload = {
         "shard_idx": args.shard_idx, "stocks_total": len(shard_quotes), "stocks_ok": len(tasks),
         "bars": total_bars, "dl_sec": dl_sec, "cmp_sec": cmp_sec, "elapsed": round(time.time() - t0, 1),
-        "s1_events": all_s1, "s2_raw": all_s2, "m6_events": all_m6, "daily_br": br_agg,
+        "s1_events": all_s1, "m6_events": all_m6, "daily_br": br_agg,
     }
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"), default=_json_default)
-    print(f"[分片 {args.shard_idx}] ✅ 完成! 股={len(tasks)}/{len(shard_quotes)} | S1={len(all_s1)} S2raw={len(all_s2)} M6={len(all_m6)} | 耗时={payload['elapsed']}s", flush=True)
+    print(f"[分片 {args.shard_idx}] ✅ 完成! 股={len(tasks)}/{len(shard_quotes)} | S1={len(all_s1)} S3圣杯={len(all_m6)} | 耗时={payload['elapsed']}s", flush=True)
 
 
-# ==================== V24.6 精准风控仿真引擎 ====================
-def _rank_m6(e, rmode: str):
-    # 3:m6, 5:rr, 6:ov, 7:ret5d, 8:pct0, 9:is_stable, 10:is_bounce
-    m6, rr, ov, r5, p0, st, bn = e[3], e[5], e[6], e[7], e[8], e[9], e[10]
-    if rmode == "R_STABLE":
-        return (st * 20.0 + bn * 8.0 + m6 - max(0.0, -r5 - 4.0) * 1.5 - max(0.0, -p0 - 2.0) * 2.0, -ov)
-    return (m6 + min(rr, 4.0) * 0.05 + max(0.0, 20.0 - ov) * 0.01, -ov)
-
-
-def _sim_m6_v246(
-    m6_events, br_map: dict,
-    min_sc: int = 80, use_nofin: bool = False,
-    buy_slot: int = 16, exit_idx: int = 0, use_t0: bool = True,
-    cluster_min: int = 1, dyn_k_mode: str = "fixed",
-    rank_mode: str = "R_SCORE", no_big_drop: bool = False, no_fri: bool = False,
-    max_slots: int = 3, slot_w: float = 0.333,
-    macro_gate: str = "sh20", brake: str = "none",
-    extra_slip: float = 0.0, date_lo: str = "", date_hi: str = "", years_span: float = 5.9,
-):
-    """
-    macro_gate:
-      "sh20"     : 上证20日线 (V24.5基线)
-      "z20"      : 中证1000 20日线
-      "dual20"   : 上证20日线 AND 中证1000 20日线（双指数暖盘，专杀2026权重护盘小盘杀跌！）
-      "g3"       : sh20 AND z20 AND (sh60 OR z60)（与S1四核100%同款G3双指数暖盘闸！）
-      "dual_soft": sh20&z20满仓；仅sh20(小盘弱)降至1仓
-    dyn_k_mode:
-      "fixed"    : 固定满 max_slots，需当日全主板达标家数 >= cluster_min
-      "k_tier"   : K=1~4 限1仓且单仓20%；K=5~7 限2仓单仓25%；K>=8 满3仓单仓33%（兼得高收益与防孤雷！）
-      "k_tier25" : K=1~4 限1仓单仓15%；K=5~7 限2仓单仓22%；K>=8 满3仓单仓28%（极致低回撤动态仓）
-    """
-    by_sig_day = defaultdict(list)
-    for e in m6_events:
-        sd = e[0]
-        if date_lo and sd < date_lo: continue
-        if date_hi and sd >= date_hi: continue
-        sc = e[4] if use_nofin else e[3]
-        if sc < min_sc: continue
-        by_sig_day[sd].append(e)
-
-    by_buy_day = defaultdict(list)
-    sell_days = set()
-    for sd, evs in by_sig_day.items():
-        k_cnt = len(evs)
-        if dyn_k_mode == "fixed" and k_cnt < cluster_min:
+# ==================== V25.9 统计与实盘复利仿真引擎 ====================
+def _bare_stats(ev_list, buy_idx: int, exit_idx: int):
+    rets, b_rets, u_rets = [], [], []
+    for e in ev_list:
+        ex_m = e[20][buy_idx][exit_idx]
+        if ex_m is None:
             continue
-        for e in evs:
-            if no_big_drop and e[8] <= -4.0:
-                continue
-            if no_fri and e[15] == 4:
-                continue
-            ex = e[buy_slot][exit_idx]
-            if ex is None:
-                continue
-            bd = sd if use_t0 else e[1]
-            by_buy_day[bd].append((e, ex, k_cnt))
-            sell_days.add(ex[2])
-
-    if not by_buy_day:
-        return {"n": 0, "tot_ret": 0.0, "end_eq": 100000.0, "cagr": 0.0, "mdd": 0.0, "calmar": 0.0, "win": 0.0, "pf": 0.0, "avg_hd": 0.0, "yearly": {}, "trades_out": []}
-
-    eq = 100000.0
-    peak = eq
-    mdd = 0.0
-    open_pos = []
-    closed = []
-    trades_out = []  # [buy_d, sell_d, ret_pct, hd, code, prio, "S3", suggested_w]
-    yr_eq_start, yr_eq_end, yr_peak = {}, {}, {}
-    yr_mdd = defaultdict(float)
-    yr_n = defaultdict(int)
-    braked = False
-
-    all_days = sorted(set(by_buy_day.keys()) | sell_days)
-    for d in all_days:
-        yr = d[:4]
-        if yr not in yr_eq_start:
-            yr_eq_start[yr] = eq
-            yr_peak[yr] = eq
-        still_open = []
-        for pos in open_pos:
-            if pos[0] <= d:
-                eq += pos[1] * (pos[2] / 100.0)
-                closed.append((pos[2], pos[3]))
-                yr_n[yr] += 1
-            else:
-                still_open.append(pos)
-        open_pos = still_open
-
-        if eq > peak: peak = eq
-        dd = (peak - eq) / peak * 100.0 if peak > 0 else 0.0
-        if dd > mdd: mdd = dd
-        if brake == "dd4_half":
-            if dd >= 4.0: braked = True
-            elif dd <= 1.5: braked = False
-        elif brake == "dd5_half":
-            if dd >= 5.0: braked = True
-            elif dd <= 2.0: braked = False
-
-        if eq > yr_peak[yr]: yr_peak[yr] = eq
-        ydd = (yr_peak[yr] - eq) / yr_peak[yr] * 100.0 if yr_peak[yr] > 0 else 0.0
-        if ydd > yr_mdd[yr]: yr_mdd[yr] = ydd
-        yr_eq_end[yr] = eq
-
-        day_items = by_buy_day.get(d)
-        if not day_items:
-            continue
-        e0 = day_items[0][0]
-        k_today = day_items[0][2]
-        sh20, sh60, z20, z60 = e0[11], e0[12], e0[13], e0[14]
-
-        # 确定当日允许的槽位与单仓权重
-        cur_slots, cur_w = max_slots, slot_w
-        if dyn_k_mode == "k_tier":
-            if k_today >= 8: cur_slots, cur_w = 3, 0.333
-            elif k_today >= 5: cur_slots, cur_w = 2, 0.250
-            else: cur_slots, cur_w = 1, 0.200
-        elif dyn_k_mode == "k_tier25":
-            if k_today >= 8: cur_slots, cur_w = 3, 0.280
-            elif k_today >= 5: cur_slots, cur_w = 2, 0.220
-            else: cur_slots, cur_w = 1, 0.150
-
-        if macro_gate == "sh20":
-            if sh20 != 1: continue
-        elif macro_gate == "z20":
-            if z20 != 1: continue
-        elif macro_gate == "dual20":
-            if not (sh20 == 1 and z20 == 1): continue
-        elif macro_gate == "g3":
-            if not (sh20 == 1 and z20 == 1 and (sh60 == 1 or z60 == 1)): continue
-        elif macro_gate == "dual_soft":
-            if sh20 != 1: continue
-            if z20 != 1:
-                cur_slots = min(cur_slots, 1)
-                cur_w = min(cur_w, 0.200)
-
-        ranked = sorted(day_items, key=lambda x: (-_rank_m6(x[0], rank_mode)[0], -_rank_m6(x[0], rank_mode)[1], x[0][2]))
-        held_codes = {p[4] for p in open_pos}
-        w_eff = cur_w * (0.5 if braked else 1.0)
-        for e, ex, _ in ranked:
-            if len(open_pos) >= cur_slots:
-                break
-            if e[2] in held_codes:
-                continue
-            alloc = eq * w_eff
-            open_pos.append((ex[2], alloc, float(ex[0]) - extra_slip, int(ex[1]), e[2]))
-            held_codes.add(e[2])
-            trades_out.append([d, ex[2], float(ex[0]), int(ex[1]), e[2], 60.0 + e[3] * 0.1 + (5.0 if k_today >= 8 else 0.0), "S3"])
-
-    for pos in open_pos:
-        eq += pos[1] * (pos[2] / 100.0)
-        closed.append((pos[2], pos[3]))
-    if all_days:
-        yr_eq_end[all_days[-1][:4]] = eq
-
-    yearly = {}
-    for yr in sorted(yr_eq_start.keys()):
-        st_e = yr_eq_start[yr]
-        en_e = yr_eq_end.get(yr, st_e)
-        yearly[yr] = {"ret": round((en_e / max(st_e, 1.0) - 1.0) * 100.0, 1), "mdd": round(yr_mdd[yr], 1), "n": yr_n[yr]}
-
-    n_tr = len(closed)
-    tot_ret = (eq / 100000.0 - 1.0) * 100.0
-    cagr = ((eq / 100000.0) ** (1.0 / max(years_span, 0.5)) - 1.0) * 100.0 if eq > 0 else -100.0
-    wins = sum(1 for r, _ in closed if r > 0)
-    gp = sum(r for r, _ in closed if r > 0)
-    gl = abs(sum(r for r, _ in closed if r <= 0))
-    pf = (gp / gl) if gl > 1e-6 else (9.99 if gp > 0 else 0.0)
+        r = float(ex_m[0])
+        rets.append(r)
+        if e[0][:4] in ("2021", "2022", "2023"):
+            b_rets.append(r)
+        else:
+            u_rets.append(r)
+    cnt = len(rets)
+    if cnt == 0:
+        return {"n": 0, "avg": 0.0, "win": 0.0, "pf": 0.0, "avg_w": 0.0, "avg_l": 0.0, "wl": 0.0, "big_l": 0.0, "bear": 0.0, "bull": 0.0}
+    wins = [r for r in rets if r > 0]
+    losses = [r for r in rets if r <= 0]
+    gp = sum(wins)
+    gl = abs(sum(losses))
+    avg_w = (gp / len(wins)) if wins else 0.0
+    avg_l = (gl / len(losses)) if losses else 0.0
     return {
-        "n": n_tr, "tot_ret": round(tot_ret, 1), "end_eq": round(eq, 0),
-        "cagr": round(cagr, 1), "mdd": round(mdd, 1),
-        "calmar": round((cagr / max(mdd, 0.5)) if cagr > 0 else 0.0, 2),
-        "win": round(wins / max(n_tr, 1) * 100.0, 1), "pf": round(min(pf, 9.99), 2),
-        "avg_hd": round(sum(h for _, h in closed) / max(n_tr, 1), 1),
-        "yearly": yearly, "trades_out": trades_out,
+        "n": cnt,
+        "avg": round(sum(rets) / cnt, 2),
+        "win": round(len(wins) / cnt * 100.0, 1),
+        "pf": round(gp / gl, 2) if gl > 1e-6 else 99.0,
+        "avg_w": round(avg_w, 2),
+        "avg_l": round(avg_l, 2),
+        "wl": round(avg_w / avg_l, 2) if avg_l > 1e-6 else 99.0,
+        "big_l": round(sum(1 for r in rets if r <= -5.0) / cnt * 100.0, 1),
+        "bear": round(sum(b_rets) / len(b_rets), 2) if b_rets else 0.0,
+        "bull": round(sum(u_rets) / len(u_rets), 2) if u_rets else 0.0,
     }
 
 
-def _build_s2_pool(s2_raw, mode: str):
-    """
-    从 s2_raw 构建不同排毒版本的零水分 S2 首板交易池:
-      0:d1, 1:code, 2:is_f05, 3:is_low_vac, 4:g3_ok, 5:z20, 6:op_e1, 7:op_s5, 8:lm_e1
-    """
-    out = []
-    for r in s2_raw:
-        d1, code, f05, lv, g3, z20, op_e1, op_s5, lm_e1 = r
-        ex = None
-        prio = 85.0
-        if mode == "OLD_MIX_S5":
-            ex = op_s5; prio = 90.0 if (f05 and lv) else 84.0
-        elif mode == "F05_LIM15_E1":
-            if f05 == 1 and lm_e1 is not None: ex = lm_e1; prio = 88.0
-        elif mode == "F05_OPEN_E1_G3":
-            if f05 == 1 and g3 == 1 and op_e1 is not None: ex = op_e1; prio = 88.0
-        elif mode == "LV_OPEN_E1_G3":
-            if lv == 1 and g3 == 1 and op_e1 is not None: ex = op_e1; prio = 87.0
-        elif mode == "LV_LIM15_E1_G3":
-            if lv == 1 and g3 == 1 and lm_e1 is not None: ex = lm_e1; prio = 87.0
-        elif mode == "PURE_BOTH_E1_G3":
-            if (f05 == 1 or lv == 1) and g3 == 1 and op_e1 is not None:
-                ex = op_e1; prio = 90.0 if (f05 and lv) else 86.0
-        elif mode == "PURE_F05_LV_LIM_G3":
-            if (f05 == 1 or lv == 1) and g3 == 1 and lm_e1 is not None:
-                ex = lm_e1; prio = 90.0 if (f05 and lv) else 86.0
-        if ex is not None:
-            out.append([d1, ex[2], ex[0], ex[1], code, prio, "S2"])
-    return out
+def _rank_s3(e, sc_col: int, rmode: str):
+    sc, rr, ov, r5, p0, st, bn = e[sc_col], e[8], e[9], e[10], e[11], e[12], e[13]
+    if rmode == "R_STABLE":
+        return (st * 20.0 + bn * 8.0 + sc - max(0.0, -r5 - 4.0) * 1.5 - max(0.0, -p0 - 2.0) * 2.0, -ov)
+    return (sc + min(rr, 4.0) * 0.05 + max(0.0, 20.0 - ov) * 0.01, -ov)
 
 
-def _sim_portfolio(
-    s1_evs, s2_evs, s3_evs,
-    max_slots: int = 4, w_s1: float = 0.45, w_s2: float = 0.30, w_s3: float = 0.25,
-    s3_max_slots: int = 2, extra_slip: float = 0.0, years_span: float = 5.9,
-    dd_brake_pct: float = 0.0,
+def _sim_s3_portfolio(
+    m6_events, br_map: dict,
+    sc_col: int = 4, min_sc: int = 80,
+    buy_idx: int = 0, exit_idx: int = 0,
+    cluster_min: int = 1, dyn_k_mode: str = "fixed",
+    rank_mode: str = "R_SCORE",
+    only_stable: bool = False, only_underwater: bool = False, only_above: bool = False,
+    flow_min: float = -99.0,
+    gate_mode: str = "SH20_Z20",
+    max_slots: int = 3, base_w: float = 0.33,
+    dd_brake: float = 0.0, extra_fee: float = 0.0,
+    yr_filter=None,
 ):
-    all_evs = list(s1_evs) + list(s2_evs) + list(s3_evs)
-    if not all_evs:
-        return {"n": 0, "n1": 0, "n2": 0, "n3": 0, "tot_ret": 0.0, "end_eq": 100000.0, "cagr": 0.0, "mdd": 0.0, "calmar": 0.0, "win": 0.0, "pf": 0.0, "avg_hd": 0.0, "yearly": {}}
-
+    """独立仿真超短圣杯 ¥100,000 实盘复利资金曲线（严格无未来函数）"""
+    use_t0 = (buy_idx == 0)
     by_day = defaultdict(list)
-    sell_days = set()
-    for t in all_evs:
-        by_day[t[0]].append(t)
-        sell_days.add(t[1])
+    for e in m6_events:
+        if e[sc_col] < min_sc:
+            continue
+        if only_stable and e[12] != 1:
+            continue
+        if only_underwater and e[11] >= 0.0:
+            continue
+        if only_above and e[11] < 0.0:
+            continue
+        if e[14] < flow_min:
+            continue
+        ex_m = e[20][buy_idx][exit_idx]
+        if ex_m is None:
+            continue
+        bd = e[0] if use_t0 else e[1]
+        if yr_filter and bd[:4] not in yr_filter:
+            continue
+        by_day[bd].append(e)
 
-    eq = 100000.0
-    peak = eq
+    # 同时统计当日原始群体家数 K（不因 only_stable 改变市场共振度判断）
+    raw_k_by_day = defaultdict(int)
+    for e in m6_events:
+        if e[sc_col] >= min_sc:
+            bd = e[0] if use_t0 else e[1]
+            raw_k_by_day[bd] += 1
+
+    all_days = sorted(by_day.keys())
+    cap = 100000.0
+    peak = 100000.0
     mdd = 0.0
-    open_pos = []
-    closed = []
-    cnt_sys = {"S1": 0, "S2": 0, "S3": 0}
-    yr_eq_start, yr_eq_end, yr_peak = {}, {}, {}
-    yr_mdd = defaultdict(float)
-    yr_n = defaultdict(int)
-    braked = False
+    active = []
+    trades = []
+    yr_eq, yr_pk, yr_mdd, yr_n = {}, {}, defaultdict(float), defaultdict(int)
+    mo_eq, mo_n, mo_w = {}, defaultdict(int), defaultdict(int)
 
-    all_days = sorted(set(by_day.keys()) | sell_days)
     for d in all_days:
-        yr = d[:4]
-        if yr not in yr_eq_start:
-            yr_eq_start[yr] = eq
-            yr_peak[yr] = eq
-        still_open = []
-        for pos in open_pos:
-            if pos[0] <= d:
-                eq += pos[1] * (pos[2] / 100.0)
-                closed.append((pos[2], pos[3]))
-                cnt_sys[pos[5]] += 1
+        still = []
+        for pos in active:
+            if pos["exit_d"] <= d:
+                r_net = pos["ret"] - extra_fee
+                cap += pos["alloc"] * (r_net / 100.0)
+                trades.append((pos["buy_d"], pos["exit_d"], pos["code"], pos["name"], r_net, pos["hold"], pos["sc"], pos["pct0"], pos["is_loss"]))
+                yr = pos["buy_d"][:4]
+                mo = pos["buy_d"][:7]
                 yr_n[yr] += 1
+                mo_n[mo] += 1
+                if r_net > 0:
+                    mo_w[mo] += 1
             else:
-                still_open.append(pos)
-        open_pos = still_open
+                still.append(pos)
+        active = still
+        if cap > peak:
+            peak = cap
+        dd = (peak - cap) / peak * 100.0 if peak > 0 else 0.0
+        if dd > mdd:
+            mdd = dd
 
-        if eq > peak: peak = eq
-        dd = (peak - eq) / peak * 100.0 if peak > 0 else 0.0
-        if dd > mdd: mdd = dd
-        if dd_brake_pct > 0:
-            if dd >= dd_brake_pct: braked = True
-            elif dd <= dd_brake_pct * 0.35: braked = False
+        yr = d[:4]
+        mo = d[:7]
+        if yr not in yr_eq:
+            yr_eq[yr] = [cap, cap]
+            yr_pk[yr] = cap
+        yr_eq[yr][1] = cap
+        if cap > yr_pk[yr]:
+            yr_pk[yr] = cap
+        ydd = (yr_pk[yr] - cap) / yr_pk[yr] * 100.0 if yr_pk[yr] > 0 else 0.0
+        if ydd > yr_mdd[yr]:
+            yr_mdd[yr] = ydd
+        if mo not in mo_eq:
+            mo_eq[mo] = [cap, cap]
+        mo_eq[mo][1] = cap
 
-        if eq > yr_peak[yr]: yr_peak[yr] = eq
-        ydd = (yr_peak[yr] - eq) / yr_peak[yr] * 100.0 if yr_peak[yr] > 0 else 0.0
-        if ydd > yr_mdd[yr]: yr_mdd[yr] = ydd
-        yr_eq_end[yr] = eq
+        cands = by_day[d]
+        k_cnt = max(len(cands), raw_k_by_day[d])
+        if k_cnt < cluster_min:
+            continue
+        sh20, sh60, z20, z60 = cands[0][15], cands[0][16], cands[0][17], cands[0][18]
+        br = br_map.get(d)
+        dt_cnt = br[2] if br else 0
+        ma3_up = br[1] if br else 50.0
+        if dt_cnt >= 45:
+            continue
+        if gate_mode == "SH20_ONLY" and not sh20:
+            continue
+        elif gate_mode == "SH20_Z20" and not (sh20 and z20):
+            continue
+        elif gate_mode == "G3_DUAL" and not (sh20 and z20 and (sh60 or z60) and ma3_up >= 45.0):
+            continue
 
-        cands = sorted(by_day.get(d, []), key=lambda x: (-float(x[5]), x[4]))
-        held_codes = {p[4] for p in open_pos}
-        used_w = sum(p[6] for p in open_pos)
-        cur_s3 = sum(1 for p in open_pos if p[5] == "S3")
+        eff_slots, eff_w = max_slots, base_w
+        if dyn_k_mode == "dyn_std":
+            if k_cnt >= 8:
+                eff_slots, eff_w = 3, 0.33
+            elif k_cnt >= 5:
+                eff_slots, eff_w = 2, 0.30
+            else:
+                eff_slots, eff_w = 1, 0.22
+        elif dyn_k_mode == "dyn_light":
+            if k_cnt >= 8:
+                eff_slots, eff_w = 3, 0.28
+            elif k_cnt >= 5:
+                eff_slots, eff_w = 2, 0.22
+            else:
+                eff_slots, eff_w = 1, 0.15
 
-        for t in cands:
-            if len(open_pos) >= max_slots: break
-            sys_t = t[6]
-            if t[4] in held_codes: continue
-            if sys_t == "S3" and cur_s3 >= s3_max_slots: continue
-            base_w = w_s1 if sys_t == "S1" else (w_s2 if sys_t == "S2" else w_s3)
-            w_req = base_w * (0.5 if (braked and sys_t != "S1") else 1.0)
-            w_avail = max(0.0, 1.0 - used_w)
-            if w_avail < 0.10: continue
-            w_act = min(w_req, w_avail)
-            open_pos.append((t[1], eq * w_act, float(t[2]) - extra_slip, int(t[3]), t[4], sys_t, w_act))
-            held_codes.add(t[4])
-            used_w += w_act
-            if sys_t == "S3": cur_s3 += 1
+        if dd_brake > 0 and dd >= dd_brake:
+            eff_w *= 0.5
 
-    for pos in open_pos:
-        eq += pos[1] * (pos[2] / 100.0)
-        closed.append((pos[2], pos[3]))
-        cnt_sys[pos[5]] += 1
-    if all_days:
-        yr_eq_end[all_days[-1][:4]] = eq
+        free = eff_slots - len(active)
+        if free <= 0:
+            continue
+        used_c = {p["code"] for p in active}
+        ranked = sorted(cands, key=lambda x: _rank_s3(x, sc_col, rank_mode), reverse=True)
+        for e in ranked:
+            if free <= 0:
+                break
+            if e[2] in used_c:
+                continue
+            ex_m = e[20][buy_idx][exit_idx]
+            used_alloc = sum(p["alloc"] for p in active)
+            alloc = min(cap * eff_w, max(0.0, cap - used_alloc))
+            if alloc < cap * 0.05:
+                break
+            active.append({
+                "buy_d": d, "exit_d": ex_m[2], "code": e[2], "name": e[3],
+                "ret": float(ex_m[0]), "hold": int(ex_m[1]), "alloc": alloc,
+                "sc": int(e[sc_col]), "pct0": float(e[11]), "is_loss": int(e[7]),
+            })
+            used_c.add(e[2])
+            free -= 1
 
-    yearly = {}
-    for yr in sorted(yr_eq_start.keys()):
-        st_e = yr_eq_start[yr]
-        en_e = yr_eq_end.get(yr, st_e)
-        yearly[yr] = {"ret": round((en_e / max(st_e, 1.0) - 1.0) * 100.0, 1), "mdd": round(yr_mdd[yr], 1), "n": yr_n[yr]}
+    for pos in active:
+        r_net = pos["ret"] - extra_fee
+        cap += pos["alloc"] * (r_net / 100.0)
+        trades.append((pos["buy_d"], pos["exit_d"], pos["code"], pos["name"], r_net, pos["hold"], pos["sc"], pos["pct0"], pos["is_loss"]))
+        yr = pos["buy_d"][:4]
+        mo = pos["buy_d"][:7]
+        yr_n[yr] += 1
+        mo_n[mo] += 1
+        if r_net > 0:
+            mo_w[mo] += 1
+        if yr in yr_eq:
+            yr_eq[yr][1] = cap
+        if mo in mo_eq:
+            mo_eq[mo][1] = cap
+    if cap > peak:
+        peak = cap
+    dd = (peak - cap) / peak * 100.0 if peak > 0 else 0.0
+    if dd > mdd:
+        mdd = dd
 
-    n_tr = len(closed)
-    tot_ret = (eq / 100000.0 - 1.0) * 100.0
-    cagr = ((eq / 100000.0) ** (1.0 / max(years_span, 0.5)) - 1.0) * 100.0 if eq > 0 else -100.0
-    wins = sum(1 for r, _ in closed if r > 0)
-    gp = sum(r for r, _ in closed if r > 0)
-    gl = abs(sum(r for r, _ in closed if r <= 0))
-    pf = (gp / gl) if gl > 1e-6 else (9.99 if gp > 0 else 0.0)
+    yrs = max(1, len(yr_eq))
+    span_y = 5.65 if yr_filter is None else (3.0 if "2021" in yr_filter else 2.65)
+    tot_ret = (cap / 100000.0 - 1.0) * 100.0
+    cagr = ((cap / 100000.0) ** (1.0 / span_y) - 1.0) * 100.0 if cap > 0 else -100.0
+    calmar = (cagr / mdd) if mdd > 0.1 else (99.0 if cagr > 0 else 0.0)
+    rets = [t[4] for t in trades]
+    wins = [r for r in rets if r > 0]
+    losses = [r for r in rets if r <= 0]
+    gp, gl = sum(wins), abs(sum(losses))
+    pf = (gp / gl) if gl > 1e-6 else 99.0
+    yr_detail = {}
+    for y in sorted(yr_eq.keys()):
+        s0, s1 = yr_eq[y]
+        yr_detail[y] = (round((s1 / s0 - 1.0) * 100.0, 1) if s0 > 0 else 0.0, round(yr_mdd[y], 1), yr_n[y])
+    mo_detail = {}
+    for m in sorted(mo_eq.keys()):
+        s0, s1 = mo_eq[m]
+        mo_detail[m] = (round((s1 / s0 - 1.0) * 100.0, 1) if s0 > 0 else 0.0, mo_n[m], round(mo_w[m] / mo_n[m] * 100.0, 1) if mo_n[m] else 0.0)
+    pos_yrs = sum(1 for v in yr_detail.values() if v[0] > 0)
     return {
-        "n": n_tr, "n1": cnt_sys["S1"], "n2": cnt_sys["S2"], "n3": cnt_sys["S3"],
-        "tot_ret": round(tot_ret, 1), "end_eq": round(eq, 0),
-        "cagr": round(cagr, 1), "mdd": round(mdd, 1),
-        "calmar": round((cagr / max(mdd, 0.5)) if cagr > 0 else 0.0, 2),
-        "win": round(wins / max(n_tr, 1) * 100.0, 1), "pf": round(min(pf, 9.99), 2),
-        "avg_hd": round(sum(h for _, h in closed) / max(n_tr, 1), 1),
-        "yearly": yearly,
+        "final": round(cap, 0), "tot_ret": round(tot_ret, 1), "cagr": round(cagr, 1),
+        "mdd": round(mdd, 1), "calmar": round(calmar, 2), "n": len(trades),
+        "win": round(len(wins) / len(trades) * 100.0, 1) if trades else 0.0,
+        "pf": round(pf, 2), "avg_hold": round(sum(t[5] for t in trades) / len(trades), 1) if trades else 0.0,
+        "pos_yrs": pos_yrs, "tot_yrs": len(yr_detail), "yr": yr_detail, "mo": mo_detail, "trades": trades,
+    }
+
+
+def _sim_s1_s3_combo(s1_events, s3_trades_src, s1_w=0.45, s3_w=0.25, s3_max=3, dd_brake=4.0, extra_fee=0.0):
+    """S1四核 + S3超短圣杯 双剑合璧 ¥100,000 真实账户联合仿真"""
+    by_day = defaultdict(list)
+    for e in s1_events:
+        # [d1_str, code, pool_t, sc_s1, ret, hold, exit_d]
+        by_day[e[0]].append({"sys": "S1", "buy_d": e[0], "code": e[1], "sc": float(e[3]), "ret": float(e[4]), "hold": int(e[5]), "exit_d": e[6]})
+    for t in s3_trades_src:
+        # (buy_d, exit_d, code, name, r_net, hold, sc, pct0, is_loss)
+        by_day[t[0]].append({"sys": "S3", "buy_d": t[0], "code": t[2], "sc": float(t[6]), "ret": float(t[4]), "hold": int(t[5]), "exit_d": t[1]})
+
+    all_days = sorted(by_day.keys())
+    cap = peak = 100000.0
+    mdd = 0.0
+    active, trades = [], []
+    yr_eq, yr_pk, yr_mdd, yr_n = {}, {}, defaultdict(float), defaultdict(int)
+    cnt_by = defaultdict(int)
+
+    for d in all_days:
+        still = []
+        for pos in active:
+            if pos["exit_d"] <= d:
+                r_net = pos["ret"] - extra_fee
+                cap += pos["alloc"] * (r_net / 100.0)
+                trades.append((pos["buy_d"], pos["sys"], r_net))
+                yr_n[pos["buy_d"][:4]] += 1
+                cnt_by[pos["sys"]] += 1
+            else:
+                still.append(pos)
+        active = still
+        if cap > peak: peak = cap
+        dd = (peak - cap) / peak * 100.0 if peak > 0 else 0.0
+        if dd > mdd: mdd = dd
+        yr = d[:4]
+        if yr not in yr_eq: yr_eq[yr] = [cap, cap]; yr_pk[yr] = cap
+        yr_eq[yr][1] = cap
+        if cap > yr_pk[yr]: yr_pk[yr] = cap
+        ydd = (yr_pk[yr] - cap) / yr_pk[yr] * 100.0 if yr_pk[yr] > 0 else 0.0
+        if ydd > yr_mdd[yr]: yr_mdd[yr] = ydd
+
+        used_c = {p["code"] for p in active}
+        s1_c = sorted([x for x in by_day[d] if x["sys"] == "S1"], key=lambda x: x["sc"], reverse=True)
+        s3_c = sorted([x for x in by_day[d] if x["sys"] == "S3"], key=lambda x: x["sc"], reverse=True)
+        brake_mult = 0.5 if (dd_brake > 0 and dd >= dd_brake) else 1.0
+
+        for ev in s1_c + s3_c:
+            if ev["code"] in used_c:
+                continue
+            cur_s1 = sum(1 for p in active if p["sys"] == "S1")
+            cur_s3 = sum(1 for p in active if p["sys"] == "S3")
+            if ev["sys"] == "S1":
+                if cur_s1 >= 2: continue
+                w = s1_w * brake_mult
+            else:
+                if cur_s3 >= s3_max: continue
+                w = s3_w * brake_mult
+            used_alloc = sum(p["alloc"] for p in active)
+            alloc = min(cap * w, max(0.0, cap - used_alloc))
+            if alloc < cap * 0.05:
+                continue
+            active.append({"buy_d": d, "exit_d": ev["exit_d"], "code": ev["code"], "sys": ev["sys"], "ret": ev["ret"], "alloc": alloc})
+            used_c.add(ev["code"])
+
+    for pos in active:
+        r_net = pos["ret"] - extra_fee
+        cap += pos["alloc"] * (r_net / 100.0)
+        trades.append((pos["buy_d"], pos["sys"], r_net))
+        yr_n[pos["buy_d"][:4]] += 1
+        cnt_by[pos["sys"]] += 1
+        if pos["buy_d"][:4] in yr_eq:
+            yr_eq[pos["buy_d"][:4]][1] = cap
+    if cap > peak: peak = cap
+    dd = (peak - cap) / peak * 100.0 if peak > 0 else 0.0
+    if dd > mdd: mdd = dd
+
+    tot_ret = (cap / 100000.0 - 1.0) * 100.0
+    cagr = ((cap / 100000.0) ** (1.0 / 5.65) - 1.0) * 100.0 if cap > 0 else -100.0
+    calmar = (cagr / mdd) if mdd > 0.1 else (99.0 if cagr > 0 else 0.0)
+    rets = [t[2] for t in trades]
+    wins = [r for r in rets if r > 0]
+    losses = [r for r in rets if r <= 0]
+    pf = (sum(wins) / abs(sum(losses))) if sum(losses) < -1e-6 else 99.0
+    yr_detail = {y: (round((yr_eq[y][1] / yr_eq[y][0] - 1.0) * 100.0, 1), round(yr_mdd[y], 1), yr_n[y]) for y in sorted(yr_eq.keys())}
+    return {
+        "final": round(cap, 0), "tot_ret": round(tot_ret, 1), "cagr": round(cagr, 1),
+        "mdd": round(mdd, 1), "calmar": round(calmar, 2), "n": len(trades),
+        "n_s1": cnt_by["S1"], "n_s3": cnt_by["S3"],
+        "win": round(len(wins) / len(trades) * 100.0, 1) if trades else 0.0,
+        "pf": round(pf, 2), "pos_yrs": sum(1 for v in yr_detail.values() if v[0] > 0),
+        "tot_yrs": len(yr_detail), "yr": yr_detail,
     }
 
 
 def merge_and_generate_txt(out_dir: str = OUT_DIR):
     files = sorted(glob.glob(os.path.join(out_dir, "shard_*.json")))
     if not files:
-        raise RuntimeError(f"未找到任何分片文件: {out_dir}/shard_*.json")
+        raise RuntimeError(f"未找到任何分片结果：{out_dir}/shard_*.json")
 
-    all_s1, all_s2_raw, all_m6, br_tot = [], [], [], {}
-    st_tot = st_ok = total_bars = 0
+    st_tot = st_ok = tot_bars = 0
     max_elapsed = 0.0
+    all_s1, all_m6 = [], []
+    br_raw = {}
     for fp in files:
         with open(fp, "r", encoding="utf-8") as f:
             d = json.load(f)
         st_tot += int(d.get("stocks_total") or 0)
         st_ok += int(d.get("stocks_ok") or 0)
-        total_bars += int(d.get("bars") or 0)
+        tot_bars += int(d.get("bars") or 0)
         max_elapsed = max(max_elapsed, float(d.get("elapsed") or 0.0))
         all_s1.extend(d.get("s1_events") or [])
-        all_s2_raw.extend(d.get("s2_raw") or [])
         all_m6.extend(d.get("m6_events") or [])
-        for dk, tv in (d.get("daily_br") or {}).items():
-            prev = br_tot.get(dk)
-            if prev is None: br_tot[dk] = [tv[0], tv[1], tv[2], tv[3]]
-            else: prev[0] += tv[0]; prev[1] += tv[1]; prev[2] += tv[2]; prev[3] += tv[3]
+        for dk, arr in (d.get("daily_br") or {}).items():
+            prev = br_raw.get(dk)
+            if prev is None:
+                br_raw[dk] = [arr[0], arr[1], arr[2], arr[3]]
+            else:
+                prev[0] += arr[0]; prev[1] += arr[1]; prev[2] += arr[2]; prev[3] += arr[3]
 
-    br_map = {dk: (tv[1] / tv[0], tv[3]) for dk, tv in br_tot.items() if tv[0] > 0}
+    # 构建广度字典 {date: (up_pct, ma3_up_pct, dt_cnt)}
+    br_days = sorted(br_raw.keys())
+    up_hist = []
+    br_map = {}
+    for dk in br_days:
+        tot_d, up_d, zt_d, dt_d = br_raw[dk]
+        up_p = (up_d / tot_d * 100.0) if tot_d > 0 else 50.0
+        up_hist.append(up_p)
+        ma3 = sum(up_hist[-3:]) / min(3, len(up_hist))
+        br_map[dk] = (round(up_p, 1), round(ma3, 1), int(dt_d))
+
+    # 预统计每日 K 共振家数 (按 V25.8 >= 80 口径)
+    k_map_v258 = defaultdict(int)
+    for e in all_m6:
+        if e[4] >= 80:
+            k_map_v258[e[0]] += 1
+
     now_bj = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")
-
-    lines = []
-    lines.append("=" * 166)
-    lines.append(f"🛡️ V24.6 「双指数暖盘降回撤 × 动态共振仓 × S2首板排毒 × S1+S3双剑/三剑终极合体 6年零水分总决赛」({now_bj})")
-    lines.append("=" * 166)
-    lines.append(f"覆盖主板: {st_ok}/{st_tot} 只 | 历史K线: {total_bars:,} 根 | S1四核: {len(all_s1):,} | S2首板原始池: {len(all_s2_raw):,} | M6超短池: {len(all_m6):,} | 最慢分片: {max_elapsed:.1f}s")
-    lines.append(f"绝对零水分铁律: 全三套系统均100%零事后补买偏差 · 双边扣{FEE_SLIP_PCT:.2f}%费滑 · 限价单未触即弃 · 流动性>=3000万 · 涨跌停真实成交")
-    lines.append("")
-
-    # ==================== 【表1】手术刀⑤+⑥：S3(M6超短) 双指数暖盘闸(中证1000) × 动态共振仓 × 拒大阴 20路决战 ====================
-    lines.append("【表1】手术刀⑤+⑥：S3(M6超短) 接入中证1000双指数暖盘闸 + 拒当日大阴 + 动态共振仓(K自适应) 20路极限降回撤总决战")
-    lines.append("-" * 166)
-    # (label, min_sc, nofin, buy_slot, exit_idx, use_t0, k_min, dyn_k, rmode, no_drop, no_fri, slots, sw, gate, brake)
-    s3_specs = [
-        ("01·V24.5基线: K>=1 原排榜 T0×SUP5 [3仓33%·仅沪20]",             80, False, 16, 0, True,  1, "fixed",    "R_SCORE",  False, False, 3, 0.333, "sh20",      "none"),
-        ("02·双指数闸: K>=1 原排榜 T0×SUP5 [3仓33%·沪20+中1000]",        80, False, 16, 0, True,  1, "fixed",    "R_SCORE",  False, False, 3, 0.333, "dual20",    "none"),
-        ("03·G3同款闸: K>=1 原排榜 T0×SUP5 [3仓33%·G3双指数]",           80, False, 16, 0, True,  1, "fixed",    "R_SCORE",  False, False, 3, 0.333, "g3",        "none"),
-        ("04·双指软闸: K>=1 原排榜 T0×SUP5 [3仓33%·中1000弱降1仓]",      80, False, 16, 0, True,  1, "fixed",    "R_SCORE",  False, False, 3, 0.333, "dual_soft", "none"),
-        ("05·双指数闸+拒大阴(-4%): K>=1 原排榜 T0×SUP5 [3仓33%]",        80, False, 16, 0, True,  1, "fixed",    "R_SCORE",  True,  False, 3, 0.333, "dual20",    "none"),
-        ("06·双指数闸+极紧4日: K>=1 原排榜 T0×SUP4(-3%/4d) [3仓33%]",    80, False, 16, 1, True,  1, "fixed",    "R_SCORE",  False, False, 3, 0.333, "dual20",    "none"),
-        ("07·双指数闸+K>=5 企稳排榜 T0×SUP5 [3仓33%·沪20+中1000]",       80, False, 16, 0, True,  5, "fixed",    "R_STABLE", False, False, 3, 0.333, "dual20",    "none"),
-        ("08·G3同款闸+K>=5 企稳排榜 T0×SUP5 [3仓33%·G3双指数]",          80, False, 16, 0, True,  5, "fixed",    "R_STABLE", False, False, 3, 0.333, "g3",        "none"),
-        ("09·双指数闸+K>=5 企稳排榜 T0×SUP4(-3%/4d) [3仓33%]",           80, False, 16, 1, True,  5, "fixed",    "R_STABLE", False, False, 3, 0.333, "dual20",    "none"),
-        ("10·双指数闸+K>=5 企稳+拒大阴 T0×SUP5 [3仓33%]",                80, False, 16, 0, True,  5, "fixed",    "R_STABLE", True,  False, 3, 0.333, "dual20",    "none"),
-        ("11·双指数闸+K>=8 原排榜 T0×SUP5 [3仓33%·沪20+中1000]",         80, False, 16, 0, True,  8, "fixed",    "R_SCORE",  False, False, 3, 0.333, "dual20",    "none"),
-        ("12·G3同款闸+K>=8 原排榜 T0×SUP5 [3仓33%·G3双指数]",            80, False, 16, 0, True,  8, "fixed",    "R_SCORE",  False, False, 3, 0.333, "g3",        "none"),
-        ("13·双指数闸+K>=8 原排榜 T0×SUP4(-3%/4d) [3仓33%]",             80, False, 16, 1, True,  8, "fixed",    "R_SCORE",  False, False, 3, 0.333, "dual20",    "none"),
-        ("14·动态共振仓(K自适应) 原排榜 T0×SUP5 [沪20单闸]",             80, False, 16, 0, True,  1, "k_tier",   "R_SCORE",  False, False, 3, 0.333, "sh20",      "none"),
-        ("15·动态共振仓(K自适应) 原排榜 T0×SUP5 [沪20+中1000双闸]",      80, False, 16, 0, True,  1, "k_tier",   "R_SCORE",  False, False, 3, 0.333, "dual20",    "none"),
-        ("16·动态共振仓(K自适应) 企稳排榜 T0×SUP5 [沪20+中1000双闸]",    80, False, 16, 0, True,  1, "k_tier",   "R_STABLE", False, False, 3, 0.333, "dual20",    "none"),
-        ("17·动态共振仓(轻仓版15/22/28%) 原排榜 T0×SUP5 [双闸+回撤4%刹]", 80, False, 16, 0, True,  1, "k_tier25", "R_SCORE",  False, False, 3, 0.280, "dual20",    "dd4_half"),
-        ("18·动态共振仓(轻仓版15/22/28%) 企稳排榜 T0×SUP5 [双闸+回撤4%]", 80, False, 16, 0, True,  1, "k_tier25", "R_STABLE", False, False, 3, 0.280, "dual20",    "dd4_half"),
-        ("19·双指数闸+K>=5 企稳排榜 T0×SUP5 [3仓25%轻仓+回撤4%刹]",      80, False, 16, 0, True,  5, "fixed",    "R_STABLE", False, False, 3, 0.250, "dual20",    "dd4_half"),
-        ("20·无今财打假对照!: 动态共振仓 原排榜 T0×SUP5 [双指数闸]",     80, True,  16, 0, True,  1, "k_tier",   "R_SCORE",  False, False, 3, 0.333, "dual20",    "none"),
+    lines = [
+        "=" * 166,
+        f"🔥 V25.9 「超短圣杯 (V25.8现行实盘口径) 6年全主板零水分专项盈亏复测总报告」({now_bj})",
+        "=" * 166,
+        f"覆盖主板: {st_ok}/{st_tot} 只 | 历史K线: {tot_bars:,} 根 | S1四核事件: {len(all_s1):,} | 超短圣杯(>=78)原始事件: {len(all_m6):,} | 最慢分片: {max_elapsed:.1f}s",
+        "绝对零水分铁律: 100% 剔除事后补买偏差 · 双边扣 0.25% 费滑(+0.40%压测) · 限价单未触即弃 · 流动性>=3000万 · 一字涨停严剔 · 跌停顺延 · 涨停豁免",
+        "",
+        "【表1】单笔裸期望 X 光解剖（零资金曲线掩盖 · 统一采用现行 T0尾盘买 × U_SUP5卖出 · 直接看每一笔真赚还是真亏）",
+        "-" * 166,
+        f"  {'细分池 / 口径切片':<42} | {'笔数':>6} | {'单笔均盈':>8} | {'胜率%':>6} | {'盈亏比':>6} | {'PF':>5} | {'大亏<-5%':>7} | {'熊(21~23)':>9} | {'牛(24~26)':>9}",
     ]
 
-    s3_res = []
-    for sp in s3_specs:
-        lbl, msc, nf, bsl, eix, t0f, kcl, dk, rk, ndr, nfr, sl, sw, mg, brk = sp
-        ac = _sim_m6_v246(all_m6, br_map, msc, nf, bsl, eix, t0f, kcl, dk, rk, ndr, nfr, sl, sw, mg, brk, 0.0)
-        ac_st = _sim_m6_v246(all_m6, br_map, msc, nf, bsl, eix, t0f, kcl, dk, rk, ndr, nfr, sl, sw, mg, brk, 0.15)
-        ac_b = _sim_m6_v246(all_m6, br_map, msc, nf, bsl, eix, t0f, kcl, dk, rk, ndr, nfr, sl, sw, mg, brk, 0.0, "", "2024-01-01", 3.0)
-        ac_u = _sim_m6_v246(all_m6, br_map, msc, nf, bsl, eix, t0f, kcl, dk, rk, ndr, nfr, sl, sw, mg, brk, 0.0, "2024-01-01", "", 2.9)
-        lines.append(f"  {lbl}")
-        lines.append(
-            f"    ▶ [0.25%标准] 6年:{ac['tot_ret']:+6.1f}% (期末¥{ac['end_eq']:,.0f}) | 年化:{ac['cagr']:+5.1f}% | 回撤:-{ac['mdd']:4.1f}% | 卡玛:{ac['calmar']:4.2f} | {ac['n']:3d}笔 胜:{ac['win']:4.1f}% PF:{ac['pf']:4.2f} 均持:{ac['avg_hd']:.1f}d"
-        )
-        lines.append(
-            f"    ▶ [熊牛+压测] 熊(21~23):{ac_b['tot_ret']:+6.1f}%(回撤-{ac_b['mdd']:4.1f}%/PF{ac_b['pf']:.2f}) | 牛(24~26):{ac_u['tot_ret']:+6.1f}%(回撤-{ac_u['mdd']:4.1f}%/PF{ac_u['pf']:.2f}) | 0.40%压测:{ac_st['tot_ret']:+6.1f}%(PF{ac_st['pf']:.2f})"
-        )
-        yr_s = " | ".join(f"{yr}:{v['ret']:+5.1f}%(回撤-{v['mdd']:.1f}%/{v['n']}笔)" for yr, v in sorted(ac["yearly"].items()))
-        lines.append(f"      逐年明细: {yr_s}")
-        s3_res.append((sp, ac, ac_st, ac_b, ac_u))
-    lines.append("")
+    v258_80 = [e for e in all_m6 if e[4] >= 80]
+    v258_78 = [e for e in all_m6 if e[4] >= 78]
+    v258_82 = [e for e in all_m6 if e[4] >= 82]
+    strict_80 = [e for e in all_m6 if e[5] >= 80]
+    strict_78 = [e for e in all_m6 if e[5] >= 78]
+    nofin_80 = [e for e in all_m6 if e[6] >= 80]
+    loss_only_78 = [e for e in all_m6 if e[4] >= 78 and e[7] == 1]
 
-    # ==================== 【表2】S2(第二套首板) 零水分排毒重审（根治 V24.5 -35.3% 回撤） ====================
-    lines.append("【表2】S2(第二套首板) 零水分排毒专项重审（拆解 V24.5 为何回撤 -35.3%，找出真正低回撤的纯净首板子池）")
-    lines.append("-" * 166)
-    s2_modes = [
-        ("OLD_MIX_S5",        "V24.5旧混池(F05+低位板 · 开盘×S5_MA5 · 仅沪20)"),
-        ("F05_LIM15_E1",      "纯F05锁筹 · 严限-1.5%(未触即弃) × E1标杆"),
-        ("F05_OPEN_E1_G3",    "纯F05锁筹 · 开盘[-1.5,+0.5] × E1标杆 + G3双指数闸"),
-        ("LV_OPEN_E1_G3",     "纯低位缩量真空板 · 开盘[-1.5,+0.5] × E1 + G3双指数闸"),
-        ("LV_LIM15_E1_G3",    "纯低位缩量真空板 · 严限-1.5% × E1 + G3双指数闸"),
-        ("PURE_BOTH_E1_G3",   "净双精锐(F05+低位真空) · 开盘 × E1 + G3双指数闸"),
-        ("PURE_F05_LV_LIM_G3","净双精锐(F05+低位真空) · 严限-1.5% × E1 + G3双指数闸"),
+    slices = [
+        ("① V25.8现行口径 · 验前>=78 (含普通亏损扣4分)", v258_78),
+        ("② V25.8现行口径 · 验前>=80 (核心圣杯池)", v258_80),
+        ("③ V25.8现行口径 · 验前>=82 (极纯高分池)", v258_82),
+        ("④ V24.6严格排亏 · 验前>=78 (一刀切禁亏损)", strict_78),
+        ("⑤ V24.6严格排亏 · 验前>=80 (一刀切禁亏损)", strict_80),
+        ("⑥ 打假基准·无今财纯量价 >=80 (零财务未来函数)", nofin_80),
+        ("⑦ 纯亏损股X光 · V25.8放进来的亏损股(>=78)", loss_only_78),
+        ("⑧ 🌊 水下错杀型 (V25.8>=80 · 信号日涨幅<0%)", [e for e in v258_80 if e[11] < 0.0]),
+        ("⑨ 📈 水上企稳型 (V25.8>=80 · 信号日涨幅>=0%)", [e for e in v258_80 if e[11] >= 0.0]),
+        ("⑩ 🛡️ C档企稳型 (V25.8>=80 · 非飞刀企稳)", [e for e in v258_80 if e[12] == 1]),
+        ("⑪ ⚡ 暴跌飞刀型 (V25.8>=80 · 5日<=-6%或10日<=-10%)", [e for e in v258_80 if e[12] == 0]),
+        ("⑫ 🧱 轻压真空组 (V25.8>=80 · 压顶<=10%)", [e for e in v258_80 if e[9] <= 10.0]),
+        ("⑬ 🧱 中压正常组 (V25.8>=80 · 压顶10~16%)", [e for e in v258_80 if e[9] > 10.0]),
+        ("⑭ 🟡 孤立零星共振 (V25.8>=80 · 当日K=1~4)", [e for e in v258_80 if k_map_v258[e[0]] < 5]),
+        ("⑮ 🟢 中度群体共振 (V25.8>=80 · 当日K=5~7)", [e for e in v258_80 if 5 <= k_map_v258[e[0]] < 8]),
+        ("⑯ 🔥 群体大共振 (V25.8>=80 · 当日K>=8)", [e for e in v258_80 if k_map_v258[e[0]] >= 8]),
+        ("⑰ 💧 模拟资金承接过滤 (V25.8>=80 · 量价流>=0)", [e for e in v258_80 if e[14] >= 0.0]),
+        ("⑱ 💧 模拟资金砸盘对照 (V25.8>=80 · 量价流<-0.35)", [e for e in v258_80 if e[14] < -0.35]),
     ]
-    s2_pools = {}
-    s2_best_key = "F05_LIM15_E1"
-    s2_best_cal = -1.0
-    for mk, mcn in s2_modes:
-        pool = _build_s2_pool(all_s2_raw, mk)
-        s2_pools[mk] = pool
-        ac = _sim_portfolio([], pool, [], max_slots=2, w_s1=0.0, w_s2=0.45, w_s3=0.0, s3_max_slots=0)
-        ac_st = _sim_portfolio([], pool, [], max_slots=2, w_s1=0.0, w_s2=0.45, w_s3=0.0, s3_max_slots=0, extra_slip=0.15)
-        yr_s = " | ".join(f"{yr}:{v['ret']:+5.1f}%" for yr, v in sorted(ac["yearly"].items()))
+    for lbl, evs in slices:
+        st = _bare_stats(evs, 0, 0)
         lines.append(
-            f"  {mcn:<54s} | 6年:{ac['tot_ret']:+6.1f}% 回撤:-{ac['mdd']:4.1f}% 卡玛:{ac['calmar']:4.2f} | {ac['n']:3d}笔 胜:{ac['win']:4.1f}% PF:{ac['pf']:4.2f} | 压测:{ac_st['tot_ret']:+6.1f}% | {yr_s}"
+            f"  {lbl:<42} | {st['n']:>6} | {st['avg']:>+7.2f}% | {st['win']:>5.1f}% | {st['wl']:>5.2f}x | {st['pf']:>5.2f} | {st['big_l']:>6.1f}% | {st['bear']:>+8.2f}% | {st['bull']:>+8.2f}%"
         )
-        if mk != "OLD_MIX_S5" and ac["n"] >= 15 and ac["calmar"] > s2_best_cal:
-            s2_best_cal = ac["calmar"]
-            s2_best_key = mk
-    lines.append("")
 
-    # ==================== 【表3】严格 Walk-Forward 样本外盲测（21~23训练选S3 Top3卡玛 → 冻结 → 24~26牛市盲测） ====================
-    lines.append("【表3】S3(M6超短) 严格 Walk-Forward 样本外盲测（仅用 2021~2023 熊市卡玛排 Top 3 → 冻结 → 2024~2026 牛市盲测）")
-    lines.append("-" * 166)
-    wf_cands = [x for x in s3_res if (not x[0][2]) and x[3]["n"] >= 25]
-    wf_cands.sort(key=lambda x: -x[3]["calmar"])
-    for r_i, (sp, ac, ac_st, ac_b, ac_u) in enumerate(wf_cands[:4], 1):
-        lines.append(
-            f"  WF#{r_i} {sp[0]:<54s} | 21~23训练:{ac_b['tot_ret']:+6.1f}%(回撤-{ac_b['mdd']:4.1f}% 卡玛{ac_b['calmar']:4.2f}) → 24~26盲测:{ac_u['tot_ret']:+6.1f}%(回撤-{ac_u['mdd']:4.1f}% 卡玛{ac_u['calmar']:4.2f} PF{ac_u['pf']:.2f}) | 6年:{ac['tot_ret']:+6.1f}%(-{ac['mdd']:.1f}%)"
-        )
-    lines.append("")
+    lines += [
+        "",
+        "【表2】4 种真实买点 × 5 种真实卖点 = 20 组单笔盈亏矩阵（V25.8 现行 >=80 池 · 严格零事后补买）",
+        "-" * 166,
+    ]
+    buy_names = [
+        "B0·T0尾盘直买(14:55收盘价)",
+        "B1·T1开盘直买(-2%~+1%禁高追)",
+        "B2·T1严限-1%低吸(未触即弃)",
+        "B3·T1严限-2%深吸(未触即弃)",
+    ]
+    exit_names = [
+        "E0·U_SUP5(现行-3.5%/真撑/强压/5日)",
+        "E1·U_HARD35(去窄真撑·纯-3.5%/5日)",
+        "E2·U_HALF35_MA5(+3.5%卖半顺5日线)",
+        "E3·U_SUP4_TIGHT(极紧-3%/4日)",
+        "E4·U_HOLD5_PURE(纯-3.5%+满5日)",
+    ]
+    lines.append(f"  {'买点 × 卖点组合':<58} | {'笔数':>6} | {'单笔均盈':>8} | {'胜率%':>6} | {'盈亏比':>6} | {'PF':>5} | {'大亏<-5%':>7} | {'熊/牛均盈':>15}")
+    best_cell = None
+    for bi, bn in enumerate(buy_names):
+        for ei, en in enumerate(exit_names):
+            st = _bare_stats(v258_80, bi, ei)
+            tag = f"{bn} × {en}"
+            lines.append(
+                f"  {tag:<58} | {st['n']:>6} | {st['avg']:>+7.2f}% | {st['win']:>5.1f}% | {st['wl']:>5.2f}x | {st['pf']:>5.2f} | {st['big_l']:>6.1f}% | {st['bear']:>+6.2f}%/{st['bull']:>+6.2f}%"
+            )
+            if best_cell is None or (st["n"] >= 500 and st["pf"] > best_cell[1]["pf"]):
+                best_cell = (tag, st)
 
-    # 选出 S3 最强低回撤卡玛王 与 最强动态/高收益王（排除无财务对照）
-    valid_s3 = [x for x in s3_res if (not x[0][2]) and x[3]["tot_ret"] > 0 and x[4]["tot_ret"] > 0]
-    if not valid_s3:
-        valid_s3 = [x for x in s3_res if not x[0][2]]
-    s3_cal_w = max(valid_s3, key=lambda x: x[1]["calmar"])
-    s3_ret_w = max(valid_s3, key=lambda x: x[1]["tot_ret"])
-    s3_dyn_cands = [x for x in valid_s3 if x[0][7] != "fixed"]
-    s3_dyn_w = max(s3_dyn_cands, key=lambda x: x[1]["calmar"]) if s3_dyn_cands else s3_cal_w
-
-    s2_clean = s2_pools[s2_best_key]
-
-    # ==================== 【表4】🏆 终极合体总决赛：S1+S3双剑合璧 vs S1+净S2+S3三剑合璧（彻底踢除毒S2！） ====================
-    lines.append("【表4】🏆 终极合体总决赛 ¥100,000 6 年绝对零水分决战（S1四核 × S3终极M6双剑合璧 vs S1+净S2+S3三剑合璧）")
-    lines.append("-" * 166)
-    lines.append(f"  * 净S2(排毒最优): {s2_best_key} ({len(s2_clean)}笔)")
-    lines.append(f"  * S3(卡玛王):    {s3_cal_w[0][0]} (独立6年 {s3_cal_w[1]['tot_ret']:+.1f}%, 回撤 -{s3_cal_w[1]['mdd']:.1f}%, 卡玛 {s3_cal_w[1]['calmar']:.2f})")
-    lines.append(f"  * S3(动态仓王):  {s3_dyn_w[0][0]} (独立6年 {s3_dyn_w[1]['tot_ret']:+.1f}%, 回撤 -{s3_dyn_w[1]['mdd']:.1f}%, 卡玛 {s3_dyn_w[1]['calmar']:.2f})")
-    lines.append(f"  * S3(收益王):    {s3_ret_w[0][0]} (独立6年 {s3_ret_w[1]['tot_ret']:+.1f}%, 回撤 -{s3_ret_w[1]['mdd']:.1f}%, 卡玛 {s3_ret_w[1]['calmar']:.2f})")
-    lines.append("")
-
-    t3_cal = s3_cal_w[1]["trades_out"]
-    t3_dyn = s3_dyn_w[1]["trades_out"]
-    t3_ret = s3_ret_w[1]["trades_out"]
-
-    port_specs = [
-        ("01·基线·纯S1四核(零水分) [2槽·单45%]",                         all_s1, [],       [],     2, 0.45, 0.00, 0.00, 0, 0.0),
-        ("02·基线·纯S3卡玛王(独立) [3槽·单25%]",                         [],     [],       t3_cal, 3, 0.00, 0.00, 0.25, 3, 0.0),
-        ("03·基线·S1 + 净S2双系统 [2槽·S1:45%/S2:35%]",                  all_s1, s2_clean, [],     2, 0.45, 0.35, 0.00, 0, 0.0),
-        ("04·⚔️双剑合璧A(极致低回撤): S1(40%) + S3卡玛王(20%×2)",         all_s1, [],       t3_cal, 4, 0.40, 0.00, 0.20, 2, 0.0),
-        ("05·⚔️双剑合璧B(黄金稳健):   S1(45%) + S3卡玛王(25%×2)",         all_s1, [],       t3_cal, 4, 0.45, 0.00, 0.25, 2, 0.0),
-        ("06·⚔️双剑合璧C(黄金+4%刹):  S1(45%) + S3卡玛王(25%×3·DD4%刹)",  all_s1, [],       t3_cal, 4, 0.45, 0.00, 0.25, 3, 4.0),
-        ("07·⚔️双剑合璧D(动态仓组合): S1(45%) + S3动态王(25%×2)",         all_s1, [],       t3_dyn, 4, 0.45, 0.00, 0.25, 2, 0.0),
-        ("08·⚔️双剑合璧E(动态+4%刹):  S1(45%) + S3动态王(25%×3·DD4%刹)",  all_s1, [],       t3_dyn, 4, 0.45, 0.00, 0.25, 3, 4.0),
-        ("09·⚔️双剑合璧F(高收益双剑): S1(45%) + S3收益王(25%×3)",         all_s1, [],       t3_ret, 4, 0.45, 0.00, 0.25, 3, 0.0),
-        ("10·⚔️双剑合璧G(高收益+5%刹):S1(45%) + S3收益王(25%×3·DD5%刹)",  all_s1, [],       t3_ret, 4, 0.45, 0.00, 0.25, 3, 5.0),
-        ("11·👑三剑合璧A(稳健圣杯):   S1(40%)+净S2(30%)+S3卡玛王(20%×2)", all_s1, s2_clean, t3_cal, 4, 0.40, 0.30, 0.20, 2, 0.0),
-        ("12·👑三剑合璧B(均衡圣杯):   S1(45%)+净S2(30%)+S3卡玛王(25%×2)", all_s1, s2_clean, t3_cal, 4, 0.45, 0.30, 0.25, 2, 0.0),
-        ("13·👑三剑合璧C(动态三剑):   S1(45%)+净S2(30%)+S3动态王(25%×2)", all_s1, s2_clean, t3_dyn, 4, 0.45, 0.30, 0.25, 2, 4.0),
-        ("14·👑三剑合璧D(全火力三剑): S1(45%)+净S2(35%)+S3收益王(25%×3)", all_s1, s2_clean, t3_ret, 4, 0.45, 0.35, 0.25, 3, 5.0),
+    # ==================== 【表3】¥100,000 实盘复利资金曲线总决战 ====================
+    lines += [
+        "",
+        "【表3】¥100,000 实盘复利资金曲线总决战（逐年 2021~2026 明细 ＋ 0.40% 恶化费滑压测 ＋ 熊/牛分拆）",
+        "-" * 166,
+    ]
+    cfgs = [
+        # (name, kwargs)
+        ("01·V25.8现行 >=80 猛攻全池 · T0×SUP5 [3仓33%·仅沪20]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=0, gate_mode="SH20_ONLY", max_slots=3, base_w=0.33)),
+        ("02·V25.8现行 >=78 猛攻全池 · T0×SUP5 [3仓33%·仅沪20]", dict(sc_col=4, min_sc=78, buy_idx=0, exit_idx=0, gate_mode="SH20_ONLY", max_slots=3, base_w=0.33)),
+        ("03·V24.6严禁亏损 >=80 全池 · T0×SUP5 [3仓33%·仅沪20]", dict(sc_col=5, min_sc=80, buy_idx=0, exit_idx=0, gate_mode="SH20_ONLY", max_slots=3, base_w=0.33)),
+        ("04·打假·无今财纯量价 >=80 · T0×SUP5 [3仓33%·仅沪20]", dict(sc_col=6, min_sc=80, buy_idx=0, exit_idx=0, gate_mode="SH20_ONLY", max_slots=3, base_w=0.33)),
+        ("05·V25.8现行 >=80 企稳C档 · 动态共振仓 T0×SUP5 [沪20+中1000]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=0, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("06·V24.6严禁亏损 >=80 企稳C档 · 动态共振仓 T0×SUP5 [沪20+中1000]", dict(sc_col=5, min_sc=80, buy_idx=0, exit_idx=0, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("07·V25.8现行 >=80 企稳C档 · 去窄撑HARD35 [动态仓·双闸]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=1, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("08·V25.8现行 >=80 企稳C档 · +3.5%卖半顺5日线 [动态仓·双闸]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=2, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("09·V25.8现行 >=80 企稳C档 · 极紧4日SUP4 [动态仓·双闸]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=3, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("10·V25.8现行 >=80 次日开盘直买(-2%~+1%) × SUP5 [动态仓·双闸]", dict(sc_col=4, min_sc=80, buy_idx=1, exit_idx=0, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("11·V25.8现行 >=80 次日严限-1%低吸 × SUP5 [动态仓·双闸]", dict(sc_col=4, min_sc=80, buy_idx=2, exit_idx=0, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("12·V25.8现行 >=80 🌊纯水下错杀(<0%) · T0×SUP5 [动态仓·双闸]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=0, only_underwater=True, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("13·V25.8现行 >=80 📈纯水上企稳(>=0%) · T0×SUP5 [动态仓·双闸]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=0, only_above=True, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("14·V25.8现行 >=80 + 模拟资金承接(>=0) · T0×SUP5 [动态仓·双闸]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=0, flow_min=0.0, dyn_k_mode="dyn_std", rank_mode="R_STABLE", gate_mode="SH20_Z20")),
+        ("15·V25.8现行 >=80 K>=5企稳 · T0×SUP5 [3仓33%·双闸]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=0, cluster_min=5, rank_mode="R_STABLE", gate_mode="SH20_Z20", max_slots=3, base_w=0.33)),
+        ("16·V25.8现行 >=80 轻仓稳控(15/22/28%+4%刹) · 企稳 [双闸]", dict(sc_col=4, min_sc=80, buy_idx=0, exit_idx=0, dyn_k_mode="dyn_light", rank_mode="R_STABLE", gate_mode="SH20_Z20", dd_brake=4.0)),
     ]
 
-    p_summ = []
-    for lbl, e1, e2, e3, msl, w1, w2, w3, s3m, ddb in port_specs:
-        ac = _sim_portfolio(e1, e2, e3, msl, w1, w2, w3, s3m, 0.0, 5.9, ddb)
-        ac_st = _sim_portfolio(e1, e2, e3, msl, w1, w2, w3, s3m, 0.15, 5.9, ddb)
-        all_pos_yrs = sum(1 for v in ac["yearly"].values() if v["ret"] > 0)
-        tot_yrs = max(len(ac["yearly"]), 1)
-        lines.append(f"  {lbl}")
+    sim_results = []
+    for cname, kw in cfgs:
+        r0 = _sim_s3_portfolio(all_m6, br_map, **kw, extra_fee=0.0)
+        r40 = _sim_s3_portfolio(all_m6, br_map, **kw, extra_fee=0.15)
+        r_bear = _sim_s3_portfolio(all_m6, br_map, **kw, extra_fee=0.0, yr_filter={"2021", "2022", "2023"})
+        r_bull = _sim_s3_portfolio(all_m6, br_map, **kw, extra_fee=0.0, yr_filter={"2024", "2025", "2026"})
+        sim_results.append((cname, r0, r40, r_bear, r_bull, kw))
+        yr_str = " | ".join(f"{y}:{v[0]:+5.1f}%(回撤-{v[1]:.1f}%/{v[2]}笔)" for y, v in r0["yr"].items())
+        lines.append(f"  {cname}")
         lines.append(
-            f"    ▶ [0.25%标准] 6年:{ac['tot_ret']:+6.1f}% (期末¥{ac['end_eq']:,.0f}) | 年化:{ac['cagr']:+5.1f}% | 回撤:-{ac['mdd']:4.1f}% | 卡玛:{ac['calmar']:4.2f} | {all_pos_yrs}/{tot_yrs}年正 | 共{ac['n']:3d}笔(S1:{ac['n1']}/S2:{ac['n2']}/S3:{ac['n3']}) 胜:{ac['win']:4.1f}% PF:{ac['pf']:4.2f}"
+            f"    ▶ [0.25%标准] 6年:{r0['tot_ret']:>+6.1f}% (期末¥{r0['final']:,.0f}) | 年化:{r0['cagr']:>+5.1f}% | 回撤:-{r0['mdd']:>4.1f}% | 卡玛:{r0['calmar']:>4.2f} | {r0['pos_yrs']}/{r0['tot_yrs']}年正 | {r0['n']}笔 胜:{r0['win']:.1f}% PF:{r0['pf']:.2f} 均持:{r0['avg_hold']:.1f}d"
         )
         lines.append(
-            f"    ▶ [0.40%压测] 6年:{ac_st['tot_ret']:+6.1f}% (年化{ac_st['cagr']:+5.1f}% / 回撤-{ac_st['mdd']:4.1f}% / 卡玛{ac_st['calmar']:4.2f} / PF{ac_st['pf']:.2f})"
+            f"    ▶ [熊牛+压测] 熊(21~23):{r_bear['tot_ret']:>+6.1f}%(回撤-{r_bear['mdd']:>4.1f}%/PF{r_bear['pf']:.2f}) | 牛(24~26):{r_bull['tot_ret']:>+6.1f}%(回撤-{r_bull['mdd']:>4.1f}%/PF{r_bull['pf']:.2f}) | 0.40%压测:{r40['tot_ret']:>+6.1f}%(PF{r40['pf']:.2f})"
         )
-        yr_s = " | ".join(f"{yr}:{v['ret']:+5.1f}%(回撤-{v['mdd']:.1f}%/{v['n']}笔)" for yr, v in sorted(ac["yearly"].items()))
-        lines.append(f"      逐年明细: {yr_s}")
-        p_summ.append((lbl, ac, ac_st))
+        lines.append(f"      逐年明细: {yr_str}")
+
+    # 双剑合璧 (S1四核 + V25.8超短圣杯 C档稳健 & G档猛攻复测)
+    r_c_src = sim_results[4][1]   # 05·V25.8企稳C档
+    r_g_src = sim_results[0][1]   # 01·V25.8猛攻G档
+    r_c_strict = sim_results[5][1]  # 06·V24.6严禁亏损企稳C档
+    combos = [
+        ("⚔️ C档复测(V25.8允许亏损): S1四核(45%) + V25.8企稳S3(25%×3·4%刹)", _sim_s1_s3_combo(all_s1, r_c_src["trades"], 0.45, 0.25, 3, 4.0, 0.0), _sim_s1_s3_combo(all_s1, r_c_src["trades"], 0.45, 0.25, 3, 4.0, 0.15)),
+        ("⚔️ C档对照(V24.6严禁亏损): S1四核(45%) + 严禁亏损S3(25%×3·4%刹)", _sim_s1_s3_combo(all_s1, r_c_strict["trades"], 0.45, 0.25, 3, 4.0, 0.0), _sim_s1_s3_combo(all_s1, r_c_strict["trades"], 0.45, 0.25, 3, 4.0, 0.15)),
+        ("⚔️ G档复测(V25.8猛攻全池): S1四核(45%) + V25.8猛攻S3(25%×3·5%刹)", _sim_s1_s3_combo(all_s1, r_g_src["trades"], 0.45, 0.25, 3, 5.0, 0.0), _sim_s1_s3_combo(all_s1, r_g_src["trades"], 0.45, 0.25, 3, 5.0, 0.15)),
+    ]
+    lines += [
+        "",
+        "【表3B】⚔️ 「四核波段 + 超短圣杯(V25.8现行)」双剑合璧复测（验证 V25.8 改亏损规则后是否仍 6/6 年全正！）",
+        "-" * 166,
+    ]
+    for cname, c0, c40 in combos:
+        yr_str = " | ".join(f"{y}:{v[0]:+5.1f}%(回撤-{v[1]:.1f}%/{v[2]}笔)" for y, v in c0["yr"].items())
+        lines.append(f"  {cname}")
+        lines.append(
+            f"    ▶ [0.25%标准] 6年:{c0['tot_ret']:>+6.1f}% (期末¥{c0['final']:,.0f}) | 年化:{c0['cagr']:>+5.1f}% | 回撤:-{c0['mdd']:>4.1f}% | 卡玛:{c0['calmar']:>4.2f} | {c0['pos_yrs']}/{c0['tot_yrs']}年正 | 共{c0['n']}笔(S1:{c0['n_s1']}/S3:{c0['n_s3']}) 胜:{c0['win']:.1f}% PF:{c0['pf']:.2f}"
+        )
+        lines.append(f"    ▶ [0.40%压测] 6年:{c40['tot_ret']:>+6.1f}% (年化{c40['cagr']:+.1f}% / 回撤-{c40['mdd']:.1f}% / 卡玛{c40['calmar']:.2f} / PF{c40['pf']:.2f})")
+        lines.append(f"      逐年明细: {yr_str}")
+
+    # ==================== 【表4】2026 逐月 X 光解剖 ＋ 最赚/最亏 Top 10 交易 ====================
+    lines += [
+        "",
+        "【表4】🔬 2026 年逐月盈亏 X 光解剖（聚焦 V25.8 现行 05·企稳C档 vs 01·猛攻G档）＋ 6年最亏/最赚 Top 10 明细",
+        "-" * 166,
+    ]
+    mo26_c = {m: v for m, v in r_c_src["mo"].items() if m.startswith("2026-")}
+    mo26_g = {m: v for m, v in r_g_src["mo"].items() if m.startswith("2026-")}
+    all_m26 = sorted(set(mo26_c.keys()) | set(mo26_g.keys()))
+    lines.append(f"  {'月份':<10} | {'05·企稳C档 月收益(笔/胜率)':<30} | {'01·猛攻G档 月收益(笔/胜率)':<30}")
+    for m in all_m26:
+        vc = mo26_c.get(m, (0.0, 0, 0.0))
+        vg = mo26_g.get(m, (0.0, 0, 0.0))
+        sc_t = f"{vc[0]:+6.1f}% ({vc[1]:2d}笔 / 胜{vc[2]:4.1f}%)"
+        sg_t = f"{vg[0]:+6.1f}% ({vg[1]:2d}笔 / 胜{vg[2]:4.1f}%)"
+        lines.append(f"  {m:<10} | {sc_t:<30} | {sg_t:<30}")
+
+    t_sorted = sorted(r_c_src["trades"], key=lambda x: x[4])
+    lines.append("  ▶ 05·V25.8企稳C档 6年单笔最亏 Top 10:")
+    for t in t_sorted[:10]:
+        lines.append(f"    {t[0]}→{t[1]} | {t[2]} {t[3]:<8} | 净盈亏:{t[4]:>+6.2f}% | 持{t[5]}日 | 验前{t[6]}分 | T0涨{t[7]:>+5.1f}% | {'⚠️亏损股' if t[8] else '盈利股'}")
+    lines.append("  ▶ 05·V25.8企稳C档 6年单笔最赚 Top 10:")
+    for t in t_sorted[-10:][::-1]:
+        lines.append(f"    {t[0]}→{t[1]} | {t[2]} {t[3]:<8} | 净盈亏:{t[4]:>+6.2f}% | 持{t[5]}日 | 验前{t[6]}分 | T0涨{t[7]:>+5.1f}% | {'⚠️亏损股' if t[8] else '盈利股'}")
+
+    # ==================== 【表5】严格 Walk-Forward 样本外盲测 ====================
+    lines += [
+        "",
+        "【表5】严格 Walk-Forward 样本外盲测（仅用 2021~2023 熊市卡玛排 Top 4 → 冻结 → 2024~2026 牛市样本外盲测）",
+        "-" * 166,
+    ]
+    wf_rank = sorted(sim_results, key=lambda x: x[3]["calmar"], reverse=True)[:4]
+    for idx_w, (cname, r0, r40, rb, ru, _) in enumerate(wf_rank, 1):
+        lines.append(
+            f"  WF#{idx_w} {cname:<54} | 21~23训练:{rb['tot_ret']:>+6.1f}%(回撤-{rb['mdd']:>4.1f}% 卡玛{rb['calmar']:>4.2f}) → 24~26盲测:{ru['tot_ret']:>+6.1f}%(回撤-{ru['mdd']:>4.1f}% 卡玛{ru['calmar']:>4.2f} PF{ru['pf']:.2f}) | 6年:{r0['tot_ret']:>+6.1f}%(-{r0['mdd']:.1f}%)"
+        )
     lines.append("=" * 166)
 
-    os.makedirs("docs", exist_ok=True)
+    os.makedirs(os.path.dirname(REPORT_TXT_PATH), exist_ok=True)
     with open(REPORT_TXT_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-    best_p_cal = max(p_summ[3:], key=lambda x: x[1]["calmar"])
-    best_p_ret = max(p_summ[3:], key=lambda x: x[1]["tot_ret"])
+    best_s3_cal = max(sim_results, key=lambda x: x[1]["calmar"])
+    best_s3_ret = max(sim_results, key=lambda x: x[1]["tot_ret"])
     s_lines = [
-        f"## 🛡️ V24.6 双指数降回撤 × 动态共振仓 × S2排毒 × 终极合体总决赛完成 ({now_bj})",
-        f"- 覆盖主板: **{st_ok}/{st_tot} 只** | S1四核: **{len(all_s1)}** | 净S2({s2_best_key}): **{len(s2_clean)}** | M6池: **{len(all_m6)}** | 最慢分片: **{max_elapsed:.1f}s**",
-        f"- ⚡ S3独立卡玛王: **{s3_cal_w[0][0]}** -> 6年 **{s3_cal_w[1]['tot_ret']:+.1f}%** (回撤 **-{s3_cal_w[1]['mdd']:.1f}%**, 卡玛 **{s3_cal_w[1]['calmar']:.2f}**, 0.40%压测 **{s3_cal_w[2]['tot_ret']:+.1f}%**)",
-        f"- 🏆 终极合体卡玛王: **{best_p_cal[0]}** -> 6年 **{best_p_cal[1]['tot_ret']:+.1f}%** (年化 {best_p_cal[1]['cagr']:+.1f}%, 回撤 **-{best_p_cal[1]['mdd']:.1f}%**, 卡玛 **{best_p_cal[1]['calmar']:.2f}**, 0.40%压测 **{best_p_cal[2]['tot_ret']:+.1f}%**)",
-        f"- 💰 终极合体收益王: **{best_p_ret[0]}** -> 6年 **{best_p_ret[1]['tot_ret']:+.1f}%** (回撤 -{best_p_ret[1]['mdd']:.1f}%, 卡玛 {best_p_ret[1]['calmar']:.2f}, 0.40%压测 **{best_p_ret[2]['tot_ret']:+.1f}%**)",
-        "\n📥 下载 **Assets → `backtest_t1_6y_report.txt`** 发回即可终审定版！",
+        f"## 🔥 V25.9 超短圣杯 (V25.8现行口径) 6年零水分复测完成 ({now_bj})",
+        f"- 覆盖主板: **{st_ok}/{st_tot} 只** | 超短圣杯(>=78)原始事件: **{len(all_m6):,}** | 最慢分片: **{max_elapsed:.1f}s**",
+        f"- 🛡️ 独立卡玛王: **{best_s3_cal[0]}** -> 6年 **{best_s3_cal[1]['tot_ret']:+.1f}%** (回撤 **-{best_s3_cal[1]['mdd']:.1f}%**, 卡玛 **{best_s3_cal[1]['calmar']:.2f}**, 0.40%压测 **{best_s3_cal[2]['tot_ret']:+.1f}%**)",
+        f"- 🚀 独立收益王: **{best_s3_ret[0]}** -> 6年 **{best_s3_ret[1]['tot_ret']:+.1f}%** (回撤 -{best_s3_ret[1]['mdd']:.1f}%, 卡玛 {best_s3_ret[1]['calmar']:.2f}, 0.40%压测 **{best_s3_ret[2]['tot_ret']:+.1f}%**)",
+        f"- ⚔️ C档双剑复测(V25.8): 6年 **{combos[0][1]['tot_ret']:+.1f}%** / 回撤 **-{combos[0][1]['mdd']:.1f}%** / 卡玛 **{combos[0][1]['calmar']:.2f}** / **{combos[0][1]['pos_yrs']}/{combos[0][1]['tot_yrs']}年正**",
+        "\n📥 下载 **Assets → `backtest_t1_6y_report.txt`** 发回即可终审定案！",
     ]
     with open(SUMMARY_TXT_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(s_lines) + "\n")
