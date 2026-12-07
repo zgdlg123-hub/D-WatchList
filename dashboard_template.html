@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧭 双系统实战驾驶舱 · 四核波段 × 首板起爆 × 一键诊股</title>
+  <title>🧭 三核实战驾驶舱 V25.1 · 稳健主升 × 首板纯锁 × 超短圣杯(CDG)</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -1480,7 +1480,7 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
 #mainHomeWrap.in-diag-focus #newsBar{display:none !important;}
 
 /* 宽屏顶部 5 键导航 */
-.room-nav{grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:7px;}
+.room-nav{grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:7px;}
 .room-tab.r-cmd{color:var(--gold);border:1px solid rgba(255,212,102,.25);background:rgba(255,212,102,.06);}
 
 /* 手机端（<680px）吸底 5 键大拇指导航栏 + 软键盘自动隐藏零干扰 */
@@ -1489,7 +1489,7 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
   body{padding:7px 7px 76px 7px;}
   .board-shell .room-nav{display:none;}
   .mob-bnav{
-    display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+    display:grid;grid-template-columns:repeat(6,1fr);gap:1px;
     position:fixed;left:0;right:0;bottom:0;z-index:120;
     background:var(--nav-bg);border-top:1.2px solid var(--border-strong);
     padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px)) 4px;
@@ -1605,7 +1605,7 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title">🧭 双核驾驶舱</h1>
+          <h1 class="th-title">🧭 三核驾驶舱 V25.1</h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 偏旧·刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
@@ -1633,8 +1633,9 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
     <div class="board-shell">
       <div class="room-nav" data-html2canvas-ignore="true">
         <button class="room-tab r-hold" id="roomHoldBtn" onclick="switchRoom('hold')">🧭 实战总台<span class="rcnt" id="cntRoomHold">0</span></button>
-        <button class="room-tab r-s1" id="roomS1Btn" onclick="switchRoom('sys1')">🏆 四核波段<span class="rcnt" id="cntRoomS1">0</span></button>
-        <button class="room-tab r-s2" id="roomS2Btn" onclick="switchRoom('sys2')">🔷 首板狙击<span class="rcnt" id="cntRoomS2">0</span></button>
+        <button class="room-tab r-s1" id="roomS1Btn" onclick="switchRoom('sys1')">🛡️ 稳健主升<span class="rcnt" id="cntRoomS1">0</span></button>
+        <button class="room-tab r-s2" id="roomS2Btn" onclick="switchRoom('sys2')">🔷 首板纯锁<span class="rcnt" id="cntRoomS2">0</span></button>
+        <button class="room-tab r-s3" id="roomS3Btn" onclick="switchRoom('sys3')">🔥 超短圣杯<span class="rcnt" id="cntRoomS3">0</span></button>
         <button class="room-tab r-diag" id="roomDiagBtn" onclick="switchRoom('diag')">🩺 一键诊股<span class="rcnt" id="cntRoomDiag">0</span></button>
         <button class="room-tab r-cmd" id="btnOpenAiCmd" onclick="openAiCommandCenter()">🖥️ AI指挥台</button>
       </div>
@@ -1677,10 +1678,11 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
   <!-- V24.0 手机端吸底 5 键大拇指导航栏（软键盘弹起自动隐藏，绝不干扰输入法） -->
   <nav class="mob-bnav" id="mobileBottomNav" data-html2canvas-ignore="true">
     <button type="button" class="mb-item active" id="mbHoldBtn" onclick="switchRoom('hold')"><span class="mb-ico">🧭</span><span class="mb-lbl">总台</span><span class="mb-cnt" id="mbCntHold">0</span></button>
-    <button type="button" class="mb-item" id="mbS1Btn" onclick="switchRoom('sys1')"><span class="mb-ico">🏆</span><span class="mb-lbl">四核</span><span class="mb-cnt" id="mbCntS1">0</span></button>
+    <button type="button" class="mb-item" id="mbS1Btn" onclick="switchRoom('sys1')"><span class="mb-ico">🛡️</span><span class="mb-lbl">稳健</span><span class="mb-cnt" id="mbCntS1">0</span></button>
     <button type="button" class="mb-item" id="mbS2Btn" onclick="switchRoom('sys2')"><span class="mb-ico">🔷</span><span class="mb-lbl">首板</span><span class="mb-cnt" id="mbCntS2">0</span></button>
+    <button type="button" class="mb-item" id="mbS3Btn" onclick="switchRoom('sys3')"><span class="mb-ico">🔥</span><span class="mb-lbl">圣杯</span><span class="mb-cnt" id="mbCntS3">0</span></button>
     <button type="button" class="mb-item" id="mbDiagBtn" onclick="switchRoom('diag')"><span class="mb-ico">🩺</span><span class="mb-lbl">诊股</span><span class="mb-cnt" id="mbCntDiag">0</span></button>
-    <button type="button" class="mb-item" id="mbCmdBtn" onclick="openAiCommandCenter()"><span class="mb-ico">🖥️</span><span class="mb-lbl">指挥台</span></button>
+    <button type="button" class="mb-item" id="mbCmdBtn" onclick="openAiCommandCenter()"><span class="mb-ico">🖥️</span><span class="mb-lbl">指挥</span></button>
   </nav>
 
   <!-- V22.0 AI 盯盘指挥台（正常文档流容器，点击「🖥️ 指挥台」0毫秒切换，绝不干扰输入法与极速冷启动） -->
@@ -1868,12 +1870,12 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
   <div class="modal-bg" id="screenModal" onclick="if(event.target===this) closeModal('screenModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>🎯 启动双系统云端同步选股</h3>
+        <h3>🎯 启动 V25.1 三系统云端同步选股</h3>
         <button class="modal-x" onclick="closeModal('screenModal')">✕</button>
       </div>
       <p>一次拉取全主板免费数据，后台同步独立运行两套策略（选出即带全套4联图与筹码峰，绝不自动删旧票）。</p>
-      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS1" checked> <b>🏆 运行四核波段选股</b>（S+封神纯启 / S低灯底启 / A真龙6灯攻 / B强突深水）</label>
-      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS2" checked> <b>🔷 运行首板狙击选股</b>（锁筹真龙首板 + 低位缩量真空板）</label>
+      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS1" checked> <b>🛡️ 运行稳健主升选股（原四核波段）</b>（S+封神纯启 / S低灯底启 / A真龙6灯攻 / B强突深水）</label>
+      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS2" checked> <b>🔷 运行首板纯锁选股</b>（纯净F05锁筹） + <b>🔥 自动同步捞取超短圣杯(CDG)</b></label>
       <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;color:#f59e0b;"><input type="checkbox" id="chkClearOld"> 选股前清空旧自动选股（默认不勾，严禁自动删票）</label>
       <div class="modal-acts">
         <button class="btn btn-gray" onclick="closeModal('screenModal')">取消</button>
@@ -2004,7 +2006,8 @@ let USER_CAPITAL = Math.max(5000, Number(localStorage.getItem(KEY_CAP) || 100000
 let RISK_MODE = localStorage.getItem(KEY_RISK) || (STATE && STATE.default_risk_mode) || "conservative";
 let DRAFT_RISK_MODE = RISK_MODE;
 let ACTIVE_ROOM = "hold";
-let SUB_FILTER = { hold: "all", sys1: "all", sys2: "all", diag: "all" };
+let SUB_FILTER = { hold: "all", sys1: "all", sys2: "all", sys3: "all", diag: "all" };
+function isSys3Row(r) { if (!r) return false; const d6 = r.diag_6d || {}; return Boolean(r.sys3_active || r.source === "auto_sys3" || (Number(d6.pre_total || 0) >= 78 && !d6.is_zombie)); }
 let DIAG_RECENT_SET = new Set();
 let DETAIL_NAV_CODES = [];
 let HUB_WATCH_OPEN = true;
@@ -3379,6 +3382,15 @@ function getRoomRows(room) {
   if (sub2 === "standby") return base2.filter(isSys2Standby);
   if (sub2 === "reject") return base2.filter(isSys2HardReject);
   if (room === "sys2") return base2;
+  if (room === "sys3") {
+    let base3 = rows.filter(isSys3Row);
+    const sub3 = SUB_FILTER.sys3 || "all";
+    if (sub3 === "c") base3 = base3.filter(r => r.diag_6d && r.diag_6d.is_stable && Number(r.diag_6d.pre_total || 0) >= 80);
+    else if (sub3 === "g") base3 = base3.filter(r => r.diag_6d && Number(r.diag_6d.pre_total || 0) >= 80);
+    else if (sub3 === "d") base3 = base3.filter(r => (r.diag_6d && Number(r.diag_6d.pre_total || 0) >= 78) || r.sys1_active || r.sys2_active);
+    else if (sub3 === "wait_lw") base3 = base3.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw));
+    return base3.slice().sort(sortWatchlistByScoreDesc);
+  }
   let baseD = rows.filter(isDiagStudioRow);
   const subD = SUB_FILTER.diag || "all";
   if (subD === "good") baseD = baseD.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && getDiagScoreNum(r) >= 70 && r.lw_3layer.tier !== "red");
@@ -3466,11 +3478,12 @@ function updateTopControls() {
   const cSb = rows.filter(isHubStandby).length;
   const c1 = rows.filter(r => r.sys1_active).length;
   const c2 = rows.filter(r => r.sys2_active).length;
+  const c3 = rows.filter(isSys3Row).length;
   const cDiag = rows.filter(isDiagStudioRow).length;
   const totHold = cHold + cFeat + cSb;
   const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
-  setTxt("cntRoomHold", totHold); setTxt("cntRoomS1", c1); setTxt("cntRoomS2", c2); setTxt("cntRoomDiag", cDiag);
-  setTxt("mbCntHold", totHold); setTxt("mbCntS1", c1); setTxt("mbCntS2", c2); setTxt("mbCntDiag", cDiag);
+  setTxt("cntRoomHold", totHold); setTxt("cntRoomS1", c1); setTxt("cntRoomS2", c2); setTxt("cntRoomS3", c3); setTxt("cntRoomDiag", cDiag);
+  setTxt("mbCntHold", totHold); setTxt("mbCntS1", c1); setTxt("mbCntS2", c2); setTxt("mbCntS3", c3); setTxt("mbCntDiag", cDiag);
 
   const homeWrap = document.getElementById("mainHomeWrap");
   if (homeWrap) homeWrap.classList.toggle("in-diag-focus", ACTIVE_ROOM === "diag");
@@ -3481,10 +3494,12 @@ function updateTopControls() {
   setAct("roomHoldBtn", "room-tab r-hold", ACTIVE_ROOM === "hold");
   setAct("roomS1Btn", "room-tab r-s1", ACTIVE_ROOM === "sys1");
   setAct("roomS2Btn", "room-tab r-s2", ACTIVE_ROOM === "sys2");
+  setAct("roomS3Btn", "room-tab r-s3", ACTIVE_ROOM === "sys3");
   setAct("roomDiagBtn", "room-tab r-diag", ACTIVE_ROOM === "diag");
   setAct("mbHoldBtn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "hold");
   setAct("mbS1Btn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "sys1");
   setAct("mbS2Btn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "sys2");
+  setAct("mbS3Btn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "sys3");
   setAct("mbDiagBtn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "diag");
   setAct("mbCmdBtn", "mb-item", AI_CMD_OPEN);
 
@@ -3544,8 +3559,9 @@ function renderTopCockpitCard() {
       <div class="cs-row">
         <div class="cs-group">
           <button type="button" class="cs-pill gold" onclick="openCapitalModal()">💰 ${capW}万·${modeShort} ▾</button>
-          <button type="button" class="cs-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')" title="${allow1 ? '允许开新仓' : esc(lock1Short)}">🏆四核${allow1 ? '🟢' : '🚫'}</button>
-          <button type="button" class="cs-pill ${f05Ok ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">🔷首板${f05Ok ? '🟢' : '🚫'}</button>
+          <button type="button" class="cs-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')" title="${allow1 ? '允许开新仓' : esc(lock1Short)}">🛡️稳健主升${allow1 ? '🟢' : '🚫'}</button>
+          <button type="button" class="cs-pill ${f05Ok ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">🔷首板纯锁${f05Ok ? '🟢' : '🚫'}</button>
+          <button type="button" class="cs-pill gold" onclick="switchRoom('sys3')">🔥超短圣杯</button>
         </div>
         <div class="cs-group" data-html2canvas-ignore="true">
           <button type="button" class="cs-pill accent" id="btnScreen" onclick="openScreenModal()">🎯 选股</button>
@@ -3795,6 +3811,33 @@ function renderRoomSubHeader() {
         <button class="stab ${SUB_FILTER.diag === 'bad' ? 'active' : ''}" onclick="setSubFilter('diag','bad')">🔴 偏弱 (${cBad})</button>
         <button class="stab ${SUB_FILTER.diag === 'wait_lw' ? 'active' : ''}" onclick="setSubFilter('diag','wait_lw')">⏳ 待验 (${cWL})</button>
         <button class="stab sel-rj" onclick="selectAllRejectedInRoom('diag')">☑️ 全选偏弱</button>
+        <button class="batch-del-inline js-batch-del-btn" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (ACTIVE_ROOM === "sys3") {
+    const s3Rows = rows.filter(isSys3Row);
+    const cC = s3Rows.filter(r => r.diag_6d && r.diag_6d.is_stable && Number(r.diag_6d.pre_total || 0) >= 80).length;
+    const cG = s3Rows.filter(r => r.diag_6d && Number(r.diag_6d.pre_total || 0) >= 80).length;
+    const cWL3 = s3Rows.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw)).length;
+    wrap.innerHTML = `
+      <details class="guide-fold">
+        <summary><span>📖 超短圣杯(C/G/D三档) 30 秒实盘口诀</span><span>展开 ▾</span></summary>
+        <div class="guide-body">
+          <div>• <b>🛡️ C档·稳健圣杯</b>（6年+261% / 回撤-10.9% / 6年全正）：只做低位企稳+M6≥80分，沪20+中证1000双闸，回撤4%自动半仓刹。</div>
+          <div>• <b>⚔️ G档·猛攻圣杯</b>（6年+405% / 回撤-14.7% / 6年全正）：放开全池M6≥80分含急跌高弹性反抽，回撤5%自动半仓刹。</div>
+          <div>• <b>👑 D档·最猛三剑</b>（6年+555% / 回撤-16.6% / 卡玛2.26）：稳健主升 + 首板纯锁 + 超短圣杯全火力联合作战。</div>
+          <div>• <b>⚡ 专属买卖与老王防坑</b>：T0尾盘14:45~14:55或次日-2%~+1%低吸；破真支撑/-3.5%硬砍，浮盈+3.5%抬保本；左侧黄灯不误杀、只防极端红灯！</div>
+        </div>
+      </details>
+      <div class="sub-tabs" data-html2canvas-ignore="true">
+        <button class="stab ${SUB_FILTER.sys3 === 'all' ? 'active' : ''}" onclick="setSubFilter('sys3','all')">全部圣杯 (${s3Rows.length})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'c' ? 'active' : ''}" onclick="setSubFilter('sys3','c')">🛡️ C档稳健 (${cC})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'g' ? 'active' : ''}" onclick="setSubFilter('sys3','g')">⚔️ G档猛攻 (${cG})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'd' ? 'active' : ''}" onclick="setSubFilter('sys3','d')">👑 D档三剑 (${s3Rows.length})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'wait_lw' ? 'active' : ''}" onclick="setSubFilter('sys3','wait_lw')">⏳ 待验 (${cWL3})</button>
         <button class="batch-del-inline js-batch-del-btn" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
       </div>
     `;
@@ -4204,9 +4247,11 @@ function renderTable() {
       ? "诊股工作台暂无股票：直接在上方输入主板名称/代码，或点「📷 截图识股」上传股票截图即可 1 秒排红黑榜。"
       : (ACTIVE_ROOM === "hold"
         ? "当前筛选下暂无股票，可点「全景」查看全部或切到「🩺 一键诊股」工作台输入股票秒诊。"
-        : (ACTIVE_ROOM === "sys1"
-          ? "当前筛选下暂无四核波段股票，可点顶部「🎯 双系统选股」扫描全主板。"
-          : "当前筛选下暂无首板与起爆股票，可点顶部「🎯 双系统选股」扫描全主板。"));
+        : (ACTIVE_ROOM === "sys3"
+          ? "当前暂无超短圣杯(M6≥78)达标股，点顶部「🎯 选股」全主板扫描即可捞出最新 C/G/D 档超短王牌。"
+          : (ACTIVE_ROOM === "sys1"
+            ? "当前筛选下暂无稳健主升(四核)股票，可点顶部「🎯 选股」扫描全主板。"
+            : "当前筛选下暂无首板纯锁股票，可点顶部「🎯 选股」扫描全主板。")));
     const sysFn = ACTIVE_ROOM === "sys2" ? "sys2" : (ACTIVE_ROOM === "sys1" ? "sys1" : null);
     singleWrap.innerHTML = _renderStockCollection(rows, sysFn, emptyHint, true);
   }
