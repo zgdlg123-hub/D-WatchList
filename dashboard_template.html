@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧭 三核实战驾驶舱 V25.4 · 四核波段 × 首板纯锁 × 超短圣杯</title>
+  <title>🧭 三核实战驾驶舱 V25.5 · 四核波段 × 首板纯锁 × 超短圣杯</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -1654,7 +1654,7 @@ body.kb-open .mob-bnav{display:none !important;}
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title">🧭 三核驾驶舱 V25.4</h1>
+          <h1 class="th-title">🧭 三核驾驶舱 V25.5</h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 偏旧·刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
@@ -2576,9 +2576,31 @@ function calcSys1RankScoreJs(r, mp, ap, amtW) {
     else lwSc = 4.0;
   }
   let finalSc = Math.max(0, Math.min(capMax, Math.round(base + lwSc)));
-  // V25.4 消除「高分奖杯却头顶重套牢」矛盾：上方+2%~+12%压顶 >= 25% 自动扣18分并封顶 <= 74分（降入绿档观察）
-  const ovPen = Number((r && r.deep_audit && r.deep_audit.ov_2_12_pct) || 0);
-  if (isCore && ovPen >= 25.0) finalSc = Math.min(Math.max(finalSc - 18, 0), 74);
+  // V25.5 四核波段「筹码三因子阶梯加减分」（1:1 对齐 core_v98.py：低压顶+4 / 宽盈亏+2 / 厚底撑+2 / 中压-6 / 窄盈亏-6 / 薄底撑-4 / 重压>=25%扣18封顶<=74）
+  if (isCore && r && r.deep_audit) {
+    const da = r.deep_audit;
+    const isZtR = Boolean(r.is_zt) || Number(r.change_pct || 0) >= 9.5;
+    let delta = 0, capOv = null;
+    if (da.ov_2_12_pct != null) {
+      const ov = Number(da.ov_2_12_pct);
+      if (ov >= 25.0) { delta -= 18; capOv = 74; }
+      else if (ov >= 16.0) delta -= 6;
+      else if (ov <= 10.0) delta += 4;
+    }
+    if (da.rr_space != null) {
+      const rr = Number(da.rr_space);
+      if (rr >= 1.8) delta += 2;
+      else if (!isZtR && rr < 0.9) delta -= 6;
+    }
+    if (da.sup_0_10_pct != null) {
+      const sup = Number(da.sup_0_10_pct);
+      if (sup >= 50.0) delta += 2;
+      else if (sup < 25.0) delta -= 4;
+    }
+    if (capOv === null) delta = Math.max(-14, Math.min(6, delta));
+    const effCap = capOv !== null ? Math.min(capMax, capOv) : capMax;
+    finalSc = Math.min(effCap, Math.max(0, Math.round(finalSc + delta)));
+  }
   return finalSc;
 }
 
@@ -3682,7 +3704,7 @@ function buildV25CdgStripHtml() {
     : rows.filter(x => x && x.diag_6d && Number(x.diag_6d.pre_total || 0) >= 80 && !x.diag_6d.is_zombie).length;
   const kTxt = k >= 8 ? `🔥 群体大共振(K=${k}·满火力)` : (k >= 5 ? `🟢 中度共振(K=${k}·标准仓)` : `🟡 孤立零星(K=${k}·轻仓防雷)`);
   return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);font-size:11.5px;line-height:1.55;">
-    <div style="font-weight:700;color:#fbbf24;">⚡ V25.4 红黄绿三档强弱标尺（🔥红=极强首选 · ⭐黄=次好强股 · 🌿绿=一般观察） ｜ 今日超短共振：${kTxt}</div>
+    <div style="font-weight:700;color:#fbbf24;">⚡ V25.5 红黄绿三档强弱标尺（🔥红=极强首选 · ⭐黄=次好强股 · 🌿绿=一般观察） ｜ 今日超短共振：${kTxt}</div>
     <div style="opacity:.92;">🛡️ <b>稳健圣杯(C档)</b> 6年+261% / 回撤-10.9%(6年全正) ｜ ⚔️ <b>猛攻圣杯(G档)</b> +405% / -14.7%(6年全正) ｜ 👑 <b>最猛三剑(D档)</b> +555% / -16.6%</div>
   </div>`;
 }
@@ -4283,16 +4305,23 @@ function _extractRowMeta(r, forcedSys) {
   const tierRowCls = (!isH && hasLw && (rankTierCls === "tier-top" || rankTierCls === "tier-mid" || rankTierCls === "tier-ok")) ? ` row-${rankTierCls}` : "";
   const rowCls = (isH ? "row-hold" : (tone === "stop" ? "row-stop" : (tone === "warn" ? "row-warn" : "row-wait"))) + tierRowCls + freshCls;
   const posLine = (!bsInfo && hasLw && !isH && !isDiagRoom && card.show_position) ? `<div class="pos-calc-line">${esc(calcSharesLine(r, viewSys))}</div>` : "";
+  const _s2Ov60 = (viewSys === "sys2" && Array.isArray(r.sys2_hits) && r.sys2_hits[0] && r.sys2_hits[0].ov_ratio != null)
+    ? Number(r.sys2_hits[0].ov_ratio) : null;
+  const _ovDispNum = (_s2Ov60 !== null) ? _s2Ov60 : Number((da && da.ov_2_12_pct) || 0);
+  const _ovDiff300 = (_s2Ov60 !== null && da && da.ov_2_12_pct != null && Math.abs(Number(da.ov_2_12_pct) - _s2Ov60) >= 3.0)
+    ? `(300日${da.ov_2_12_pct}%)` : "";
+  const _ovKeyLbl = (_s2Ov60 !== null) ? "近60日压顶" : "压顶";
   const _ovLblClean = da
     ? (lw3.tier === "red"
       ? "⛔ 主力出逃"
-      : (Number(da.ov_2_12_pct || 0) >= 25 ? "🧱 重压慎追" : (Number(da.ov_2_12_pct || 0) <= 10 ? "🧱 轻压易拉" : "🧱 中压看承接")))
+      : (_ovDispNum >= 25 ? "🧱 重压慎追" : (_ovDispNum <= 10 ? "🧱 轻压易拉" : "🧱 中压看承接")))
     : "";
   const _rrNote = (da && (Boolean(r.is_zt) || chg >= 9.5) && Number(da.rr_space || 0) < 1.0) ? "(涨停近前高)" : "";
+  const _supThinNote = (da && da.sup_0_10_pct != null && Number(da.sup_0_10_pct) < 25.0) ? ` · <span style="color:#fbbf24;">脚撑偏薄${da.sup_0_10_pct}%</span>` : "";
   const daMini = da
     ? (hasLw
-      ? `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">${_ovLblClean} · 压顶<b style="color:${Number(da.ov_2_12_pct || 0) >= 25 ? '#fbbf24' : 'var(--txt-2)'};">${da.ov_2_12_pct}%</b> · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b>${_rrNote}</div>`
-      : `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">压顶<b style="color:var(--txt-2);">${da.ov_2_12_pct}%</b> · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b> · 验老王后出好坏结论</div>`)
+      ? `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">${_ovLblClean} · ${_ovKeyLbl}<b style="color:${_ovDispNum >= 25 ? '#fbbf24' : (_ovDispNum <= 10 ? '#4ade80' : 'var(--txt-2)')};">${_ovDispNum}%</b>${_ovDiff300} · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b>${_rrNote}${_supThinNote}</div>`
+      : `<div style="font-size:10.4px;color:var(--txt-3);margin-top:2px;">${_ovKeyLbl}<b style="color:var(--txt-2);">${_ovDispNum}%</b>${_ovDiff300} · 盈亏比<b style="color:var(--txt-2);">${da.rr_space}:1</b> · 验老王后出好坏结论</div>`)
     : (card.ruler ? `<div style="font-size:10.5px;color:var(--txt-3);margin-top:2px;">参考防守 <b class="up">${Number(card.ruler.stop_line || 0).toFixed(2)}</b> ｜ 压力/目标 <b class="down">${Number(card.ruler.sell_lo || 0).toFixed(2)}</b></div>` : "");
 
   if (hasLw && !bsInfo && !isH && !isDiagRoom && isSbRow) {
