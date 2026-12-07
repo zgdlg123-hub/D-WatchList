@@ -394,8 +394,10 @@ def build_index_and_peers_6y():
     for i_sh, d_sh in enumerate(sh_dates_list):
         r20_sh = (c[i_sh] / c[i_sh - 20] - 1.0) * 100.0 if (i_sh >= 20 and c[i_sh - 20] > 0) else 0.0
         r60_sh = (c[i_sh] / c[i_sh - 60] - 1.0) * 100.0 if (i_sh >= 60 and c[i_sh - 60] > 0) else 0.0
-        base_r = sh_reg.get(d_sh) or (True, True, 0.0)
-        sh_reg[d_sh] = (base_r[0], base_r[1], base_r[2], round(float(r20_sh), 2), round(float(r60_sh), 2), int(i_sh))
+        base_r = sh_reg.get(d_sh)
+        above60 = bool(base_r.get("above60", True)) if isinstance(base_r, dict) else True
+        above20 = bool(base_r.get("above20", True)) if isinstance(base_r, dict) else True
+        sh_reg[d_sh] = (above60, above20, round(float(pct[i_sh]), 2), round(float(r20_sh), 2), round(float(r60_sh), 2), int(i_sh))
     info = {"date": sh_df["date"].iloc[-1], "bars": len(sh_df), "start": sh_df["date"].iloc[0]}
     peer_maps, z1000_reg = {}, {}
     for sym, nm in v98.PEER_BENCHMARKS:
@@ -1300,7 +1302,8 @@ def _compute_stock_worker(task):
             if clean_hard:
                 hit_groups.append("PUR_6BIT_CLEAN")
         # 基准抽样（每5只1个）
-        if (i + int(code[-2:])) % 5 == 0:
+        c_mod = int(code[-2:]) if (len(code) >= 2 and code[-2:].isdigit()) else 0
+        if (i + c_mod) % 5 == 0:
             hit_groups.append("ALL_BASE")
 
         if hit_groups:
@@ -1332,7 +1335,8 @@ def _compute_stock_worker(task):
                 e1_out = _sim_exit_unified(s, dates, bad_e1, bad_e2, bad_kill, b_idx_day, b_px, "E1")
                 r_sr, h_sr = _sim_sup_res_exit(O, H, L, C, dates, bad_e1, b_idx_day, b_px, first_sup, first_res)
                 res_cache[f"{bm}_S_FIX5"] = (r_f5, h_f5, dates[min(n - 1, b_idx_day + h_f5)])
-                res_cache[f"{bm}_S_D2"] = (e1_out[0], e1_out[1], e1_out[2])
+                if e1_out is not None:
+                    res_cache[f"{bm}_S_D2"] = (e1_out[0], e1_out[1], e1_out[2])
                 res_cache[f"{bm}_S_SUP_RES"] = (r_sr, h_sr, dates[min(n - 1, b_idx_day + h_sr)])
 
             for g in hit_groups:
