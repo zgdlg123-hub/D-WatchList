@@ -1,5 +1,49 @@
 [
   {
+    "code": "002033",
+    "name": "丽江股份",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破8.47点火",
+    "def_price": 7.86,
+    "res_price": 8.75
+  },
+  {
+    "code": "002078",
+    "name": "太阳纸业",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破14.11点火",
+    "def_price": 13.0,
+    "res_price": 14.46
+  },
+  {
+    "code": "002507",
+    "name": "涪陵榨菜",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破11.90点火",
+    "def_price": 11.21,
+    "res_price": 12.41
+  },
+  {
+    "code": "603187",
+    "name": "海容冷链",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破10.67点火",
+    "def_price": 9.61,
+    "res_price": 11.16
+  },
+  {
     "code": "605018",
     "name": "长华集团",
     "group": "手动自选",
