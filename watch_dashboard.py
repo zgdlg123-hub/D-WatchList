@@ -49,12 +49,12 @@ F05_EXIT_MODE = os.environ.get("F05_EXIT_MODE", s2_core.V19_3_CONFIG["COND_F05_L
 
 FATAL_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
 V14_MIN_TECH_SCORE = 50
-# V21.3 瘦身定版：仅留经6年2934主板股双盲验真的3大王牌(LOW_QI / TU_6L / DI_TO_QI)
-V19_TIER1_POOLS = ("LOW_QI", "TU_6L", "DI_TO_QI")
-V19_VALID_POOLS = ("LOW_QI", "TU_6L", "DI_TO_QI", "COIL_PREP")
+# V23.0 史诗提纯定版：4大精锐主战战线(PRIME_QI / LOW_QI / DI_TO_QI / GONG_6L / TU_DEEP)，彻底砍掉旧XI_4L与F01
+V19_TIER1_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L")
+V19_VALID_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L", "COIL_PREP")
 V19_MIN_TOTAL_SCORE = {
-    "LOW_QI": 56, "TU_6L": 56, "DI_TO_QI": 56, "XI_4L": 56,
-    "KW_RES": 58, "BOX_BREAK": 58, "DRAGON": 65, "COIL_PREP": 46,
+    "PRIME_QI": 58, "LOW_QI": 56, "DI_TO_QI": 56, "GONG_6L": 56, "TU_DEEP": 56, "TU_6L": 56,
+    "KW_RES": 60, "BOX_BREAK": 60, "DRAGON": 65, "COIL_PREP": 46,
 }
 
 SECTOR_ALIAS_GROUPS = [
@@ -950,6 +950,8 @@ def is_prime5_t1_gold(pt, pct_val, win_val, turn_val) -> bool:
     ④ 信号日换手率 <= 5.0%
     ⑤ 次日暖盘 + 落入 -1%~+1% 动态买带 + 老王主力健康时作为头号重仓优先标
     """
+    if str(pt or "") == "PRIME_QI":
+        return True
     if str(pt or "") not in ("LOW_QI", "DI_TO_QI"):
         return False
     p = v98.to_float(pct_val, -99.0)
@@ -973,10 +975,12 @@ def extract_hit_summary_py(s_obj, res):
         gong_n = int(s_obj["m_gong"][i]) + int(s_obj["zj_gong"][i]) + int(s_obj["rs_gong"][i])
         tui_n = int(s_obj["m_tui"][i]) + int(s_obj["zj_tui"][i]) + int(s_obj["rs_tui"][i])
         parts = []
-        if pt == "TU_6L":
-            parts.append(f"{tu_n}图放量强突")
-        elif pt == "XI_4L":
-            parts.append("缩量回踩")
+        if pt == "PRIME_QI":
+            parts.append("👑三图满血封神纯启")
+        elif pt == "GONG_6L":
+            parts.append("⚡六灯升灯真龙攻")
+        elif pt in ("TU_DEEP", "TU_6L"):
+            parts.append(f"{tu_n}图强突深水")
         elif pt == "BOX_BREAK":
             parts.append("箱体倍阳")
         elif pt == "DRAGON":
@@ -1006,7 +1010,7 @@ def extract_hit_summary_py(s_obj, res):
             return f"{txt} · {ln}灯亮"
     if red_tags:
         return f"⚠️红牌[{'/'.join(red_tags)}] · {ln}灯"
-    if pt in ("LOW_QI", "TU_6L", "DI_TO_QI", "XI_4L", "KW_RES", "DRAGON"):
+    if pt in ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L", "KW_RES", "DRAGON"):
         hw = str((res or {}).get("hit_word") or "")
         hc = int((res or {}).get("hit_cnt") or 2)
         return f"{hc}图[{hw}] · {ln}灯亮"
@@ -1207,15 +1211,13 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if (not blown_zt) and (is_zt_now or est_amt >= liq_floor) and turn_ok:
                     s1_ok = True
 
-        # 2) 🎯 精锐高换手分歧首板狙击枪初筛（F01关闭后仅扫≥30亿且换手>5.5%的封板股，立减90%无效K线请求！）
+        # 2) 🎯 V23.0 首板狙击枪双线初筛（锁筹真龙F05 + 低位缩量真空板F05_LOW_VAC，F01已永久封棺）
         s2_ok = False
         if USE_SYS2 and q["close"] >= s2_g["min_price"] and (est_amt / 10000.0) >= s2_g["min_amt_wan"]:
-            if is_zt_now and (mv <= 0.0 or mv >= s2_c5["min_mv_yi"] - 1.0):
+            if is_zt_now and (mv <= 0.0 or mv >= 19.0):
                 t_raw = float(q.get("turnover") or 0.0)
-                if t_raw <= 0.0 or (s2_c5["turnover_min"] - 0.5 <= t_raw <= s2_c5["turnover_max"] + 1.0):
+                if t_raw <= 0.0 or (1.2 <= t_raw <= s2_c5["turnover_max"] + 1.0):
                     s2_ok = True
-            elif f01_enabled and (s2_c1["pct_min"] - 0.3 <= pct_v <= s2_c1["pct_max"] + 0.3):
-                s2_ok = True
 
         if s1_ok or s2_ok:
             candidates.append((q, s1_ok, s2_ok))
@@ -1316,8 +1318,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     h_copy["_all_hits"] = s2_h_list
                     s2_flat_hits.append(h_copy)
 
-    # 1) 🏆 瘦身三核波段独立配额（砍掉 XI_4L / BOX_BREAK / KW_RES 杂音）
-    s1_quotas = [("LOW_QI", 8), ("TU_6L", 8), ("DI_TO_QI", 8)]
+    # 1) 🏆 V23.0 四大精锐波段独立配额（S+封神纯启 / 排毒低灯启 / 排毒底→启 / 真龙6灯攻 / 强突深水）
+    s1_quotas = [("PRIME_QI", 8), ("LOW_QI", 8), ("DI_TO_QI", 8), ("GONG_6L", 8), ("TU_DEEP", 8)]
     if use_prep:
         s1_quotas.append(("COIL_PREP", 4))
     picked_s1_tuples, seen_s1, s1_counts = [], set(), {}
@@ -1396,7 +1398,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ V21.3 双引擎独立选股完成 | 三核王牌[低位启动 {s1_counts.get('LOW_QI', 0)} / 强突 {s1_counts.get('TU_6L', 0)} / 底部接力 {s1_counts.get('DI_TO_QI', 0)}] ｜ 狙击枪[高换手分歧首板 {s2_counts.get('COND_F05_LOCK', 0)}]",
+        f"✅ V23.0 双引擎提纯选股完成 | 四核精锐[封神纯启 {s1_counts.get('PRIME_QI', 0)} / 低灯启 {s1_counts.get('LOW_QI', 0)} / 底→启 {s1_counts.get('DI_TO_QI', 0)} / 6灯攻 {s1_counts.get('GONG_6L', 0)} / 强突深水 {s1_counts.get('TU_DEEP', 0)}] ｜ 首板狙击枪[锁筹/低位真空首板 {s2_counts.get('COND_F05_LOCK', 0)}]",
         flush=True,
     )
     return full_s1_picked, full_s2_picked, {
@@ -1419,8 +1421,9 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
     by_code = {str(x.get("code", "")).strip(): x for x in pool}
     new_add = []
     grp_map = {
-        "LOW_QI": "三核·皇冠低位启动", "TU_6L": "三核·火箭放量强突",
-        "DI_TO_QI": "三核·火焰底部接力", "COIL_PREP": "三核·蓄势预备",
+        "PRIME_QI": "四核·S+封神纯启", "LOW_QI": "四核·排毒低灯启",
+        "DI_TO_QI": "四核·排毒底→启", "GONG_6L": "四核·真龙6灯攻",
+        "TU_DEEP": "四核·强突深水", "TU_6L": "四核·强突深水", "COIL_PREP": "四核·蓄势预备",
     }
 
     for s in s1_items:
@@ -1467,7 +1470,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         clean_hits = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in hits_list]
         ranked_h = s2_core.rank_daily_candidates(clean_hits)
         best_h = ranked_h[0]
-        s2_grp = "首板狙击·高换手分歧首板" if best_h["cond_id"] == "COND_F05_LOCK" else "首板起爆·底部起爆"
+        s2_grp = "首板狙击·低位缩量真空板" if best_h.get("sub_tag") == "F05_LOW_VAC" else ("首板狙击·锁筹真空双冠" if best_h.get("sub_tag") == "F05_LOCK_VAC_DUAL" else "首板狙击·锁筹真龙B2")
         s2_meta = {
             "sys2_hits": ranked_h,
             "sys2_cond_ids": [h["cond_id"] for h in ranked_h],
@@ -1703,7 +1706,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V21.9_SEALED_6Y", "update_time": now_str, "trade_date": trade_date,
+            "version": "V23.0_SEALED_6Y", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2025,6 +2028,29 @@ def main():
             black_swan_info=bs_info,
         )
 
+        # V23.0 首板 B2 动态带 [-1.5%, +0.5%] + S5 死守5日线吃连板 强制校准（统一前后端口径）
+        if isinstance(sys2_card, dict) and sys2_card.get("matched"):
+            _s2_ref = v98.to_float(item.get("sys2_signal_close"), 0.0) if s2_t1_watch else cur_px_now
+            if _s2_ref > 0 and isinstance(sys2_card.get("ruler"), dict) and not (is_holding and hold_info["strategy_id"] == "sys2_v193"):
+                _b2_lo = round(_s2_ref * 0.985, 2)
+                _b2_hi = round(_s2_ref * 1.005, 2)
+                _stp2 = round(_b2_lo * 0.948, 2)
+                _chase2 = round(_s2_ref * 1.010, 2)
+                _s2_ru = sys2_card["ruler"]
+                _s2_ru["stop_line"] = _stp2
+                _s2_ru["buy_lo"] = _b2_lo
+                _s2_ru["buy_hi"] = _b2_hi
+                _s2_ru["sell_lo"] = round(_b2_lo * 1.050, 2)
+                _s2_ru["sell_hi"] = round(_b2_lo * 1.080, 2)
+                _s2_ru["items"] = [
+                    {"key": "stop", "label": "🔴 硬止损(-5.2%)", "price": _stp2, "copy": f"{_stp2:.2f}", "tone": "bad"},
+                    {"key": "dip_lo", "label": "🟢 B2下沿(-1.5%)", "price": _b2_lo, "copy": f"{_b2_lo:.2f}", "tone": "good"},
+                    {"key": "dip_hi", "label": "🟢 B2上沿(+0.5%)", "price": _b2_hi, "copy": f"{_b2_hi:.2f}", "tone": "good"},
+                    {"key": "tp", "label": "🔥 S5锁保本(+8%)", "price": round(_b2_lo * 1.080, 2), "copy": f"{round(_b2_lo * 1.080, 2):.2f}", "tone": "hi"},
+                ]
+                sys2_card["chase_ban_px"] = _chase2
+                sys2_card["v23_track_cn"] = "B2动态带[-1.5%,+0.5%] · S5死守5日线吃连板(PF7.53 · 禁高开>+1%追)"
+
         # 更新 pool 中 SYS2 实时命中记录（不覆盖 SYS1 字段）
         if sys2_card and sys2_card.get("matched") and sys2_card.get("sys2_hits") and (not s2_t1_watch):
             clean_h2 = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in sys2_card["sys2_hits"]]
@@ -2114,6 +2140,8 @@ def main():
             "systems": systems, "sys1_active": sys1_active, "sys2_active": sys2_active,
             "dual_resonance": dual_resonance,
             "is_prime5": is_prime5_val,
+            "gene_card": res.get("gene_card"),
+            "rec_sell_mode": res.get("rec_sell_mode_pair", "E1_HALF35_MA5"),
             "sys1_card": sys1_card,
             "sys2_card": sys2_card,
             "lw_3layer": lw_3layer,
@@ -2255,7 +2283,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V21.9_SEALED_6Y",
+        "version": "V23.0_SEALED_6Y",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
