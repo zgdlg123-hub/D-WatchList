@@ -1678,6 +1678,8 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
 .cs-pill.accent{background:var(--gold-grad);border-color:transparent;color:var(--gold-text-on);box-shadow:var(--gold-glow);}
 .cs-pill.ok{background:rgba(22,163,74,.16);border-color:rgba(34,229,139,.46);color:var(--down);}
 .cs-pill.lock{background:rgba(220,38,38,.16);border-color:rgba(255,77,90,.46);color:var(--up);}
+.cs-pill.caut{background:rgba(245,158,11,.18);border-color:rgba(251,191,36,.58);color:#fde047;}
+html[data-theme="ivory_gold"] .cs-pill.caut{background:#fef3c7;border-color:#f59e0b;color:#b45309;}
 .cs-pill.hot{background:rgba(220,38,38,.22);border-color:rgba(255,77,90,.62);color:var(--up);}
 .cs-mini-bar{display:flex;align-items:center;gap:8px;font-size:10.6px;color:var(--txt-3);font-weight:700;}
 .cs-track{flex:1;height:4.5px;border-radius:999px;background:var(--bg-elev);overflow:hidden;min-width:60px;}
@@ -3602,25 +3604,29 @@ function recalcRowAfterLaowangJs(r) {
         r.deep_audit.zone_text = r._orig_deep_audit.zone_text;
       }
       if (r.sys1_active && isCorePt) {
-        const gate = STATE.g3_gate || {};
-        if (gate.allow_open === false) {
-          r.sys1_card.status = "MACRO_LOCK"; r.sys1_card.tone = "warn";
+        const gs1 = getMacroGateState("sys1");
+        if (gs1.level === "RED") {
+          r.sys1_card.status = "MACRO_LOCK"; r.sys1_card.tone = "stop"; r.sys1_card.macro_level = "RED";
           r.sys1_card.allow_buy = false; r.sys1_card.show_position = false; r.sys1_card.suggested_pos_pct = 0;
-          r.sys1_card.headline = "🚫 股票与明暗盘双合格 · 遇今日大盘/时间红锁暂不开仓";
-          r.sys1_card.plain_diag.action_line = `个股与明暗盘资金均已通过，但今日大盘/周五锁拦截（${(gate.lock_reasons || []).join(" ＋ ")}），等下个暖盘交易日再吸。`;
+          r.sys1_card.headline = `🔴 大盘红锁停手（${gs1.hardReasons.join(" ＋ ") || "破20日线/冰点"}）`;
+          r.sys1_card.plain_diag.action_line = `个股与明暗盘双过关，但触发硬红锁（${gs1.hardReasons.join(" ＋ ")}），严格停手不开新仓。`;
         } else {
+          const isYl1 = (gs1.level === "YELLOW");
           const bp = RISK_MODE === "aggressive" ? Number(r.sys1_card.pos_aggr_pct || 45) : Number(r.sys1_card.pos_cons_pct || 35);
-          const effP = tier === "yellow" ? Math.round(bp * 0.5) : bp;
+          let effP = tier === "yellow" ? Math.round(bp * 0.5) : bp;
+          if (isYl1) effP = Math.max(5, Math.round(effP * 0.5));
           const ru = r.sys1_card.ruler || {};
           const curPNow = Number(r.price || 0);
           const inBand = isT1 && curPNow > 0 && Number(ru.buy_lo || 0) > 0 && Number(ru.buy_hi || 0) > 0 && curPNow >= Number(ru.buy_lo) && curPNow <= Number(ru.buy_hi) * 1.001;
           r.sys1_card.status = inBand ? "BUY_TRIGGER" : (isT1 ? "T1_WAIT_DIP" : "T0_READY");
-          r.sys1_card.tone = inBand ? "buy" : "wait";
+          r.sys1_card.tone = isYl1 ? "warn" : (inBand ? "buy" : "wait");
+          r.sys1_card.macro_level = gs1.level; r.sys1_card.macro_warn_cn = gs1.warnReasons.join(" ＋ ");
           r.sys1_card.allow_buy = isT1; r.sys1_card.show_position = true; r.sys1_card.suggested_pos_pct = effP;
           const isTuP = (pt === "TU_DEEP" || pt === "TU_6L");
-          const bandLbl = isTuP ? "深水买带" : "动态买带";
-          r.sys1_card.headline = inBand ? `🟢 已入${bandLbl} ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : (isT1 ? `🎯 今日可买 · 盯${bandLbl} ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : `📋 今日新选过关 · 明日盯${bandLbl} ${ru.buy_lo}~${ru.buy_hi}`);
-          r.sys1_card.plain_diag.action_line = `明暗盘实时验资已通过！${lwPulse.kind === "FADE" ? `⚠️ 注意：${lwPulse.badge}，请减半仓谨慎操作。` : ""}落入专属买带(${ru.buy_lo}~${ru.buy_hi})可按 ${effP}% 仓低吸；破 ${ru.stop_line} 一秒不留，走好按专属轨道拿主升。`;
+          const bandLbl = isTuP ? "深水买带" : "低吸带";
+          const yPre = isYl1 ? "🟡黄灯半仓 · " : "";
+          r.sys1_card.headline = inBand ? `${yPre}🟢 已入${bandLbl} ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : (isT1 ? `${yPre}🎯 今日可买 · 盯${bandLbl} ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : `${yPre}📋 今日新选过关 · 明日盯${bandLbl} ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)`);
+          r.sys1_card.plain_diag.action_line = `明暗盘实时验资已通过！${isYl1 ? `🟡大盘黄灯(${gs1.warnReasons.join("、")})已自动减半仓至${effP}%；` : ""}${lwPulse.kind === "FADE" ? `⚠️注意：${lwPulse.badge}。` : ""}落入专属买带(${ru.buy_lo}~${ru.buy_hi})可低吸；破 ${ru.stop_line} (-3.5%) 立刻止损。`;
         }
         if (wasStandby && (prevS1St === "LW_STANDBY" || prevS1St === "REJECT")) {
           revived = true;
@@ -3684,20 +3690,24 @@ function recalcRowAfterLaowangJs(r) {
       r.sys2_card.plain_diag.action_line = `首板形态已过关，仅此刻明暗盘偏弱（${veto}）；已暂存备选池，后续复验翻红自动复活回B2买带！`;
       if (wasActive) demoted = true;
     } else {
-      const s2Gate = STATE.sys2_gate || {};
+      const gs2 = getMacroGateState("sys2");
       const ru2 = r.sys2_card.ruler || {};
       const curP2 = Number(r.price || 0);
       const inB2 = isT1 && curP2 > 0 && Number(ru2.buy_lo || 0) > 0 && Number(ru2.buy_hi || 0) > 0 && curP2 >= Number(ru2.buy_lo) && curP2 <= Number(ru2.buy_hi) * 1.001;
-      if (s2Gate.f05_gate_ok === false) {
-        r.sys2_card.status = "MACRO_LOCK"; r.sys2_card.tone = "warn";
+      if (gs2.level === "RED") {
+        r.sys2_card.status = "MACRO_LOCK"; r.sys2_card.tone = "stop"; r.sys2_card.macro_level = "RED";
         r.sys2_card.allow_buy = false; r.sys2_card.show_position = false; r.sys2_card.suggested_pos_pct = 0;
-        r.sys2_card.headline = "🚫 首板与明暗盘双合格 · 遇大盘总闸暂锁";
+        r.sys2_card.headline = `🔴 首板大盘红锁停手（${gs2.hardReasons.join(" ＋ ") || "破20日线/冰点"}）`;
       } else {
+        const isYl2 = (gs2.level === "YELLOW");
+        const effP2 = isYl2 ? 10 : 20;
+        const y2Pre = isYl2 ? "🟡黄灯半仓 · " : "";
         r.sys2_card.status = inB2 ? "BUY_TRIGGER" : (isT1 ? "T1_WAIT_DIP" : "T0_READY");
-        r.sys2_card.tone = inB2 ? "buy" : "wait";
-        r.sys2_card.allow_buy = isT1; r.sys2_card.show_position = true; r.sys2_card.suggested_pos_pct = Number(r.sys2_card.suggested_pos_pct || 25);
-        r.sys2_card.headline = inB2 ? `🟢 首板已入B2买带 ${ru2.buy_lo}~${ru2.buy_hi}` : (isT1 ? `🎯 首板盯B2动态带 ${ru2.buy_lo}~${ru2.buy_hi}` : `📋 今日新选首板过关 · 明早盯B2带 ${ru2.buy_lo}~${ru2.buy_hi}`);
-        r.sys2_card.plain_diag.action_line = `明暗盘验资已通过！次日回踩 B2 动态带(${ru2.buy_lo}~${ru2.buy_hi})低吸，严禁高开>+1%追击；买后走 S5 死守5日线吃连板，硬损 -5.2%。`;
+        r.sys2_card.tone = isYl2 ? "warn" : (inB2 ? "buy" : "wait");
+        r.sys2_card.macro_level = gs2.level; r.sys2_card.macro_warn_cn = gs2.warnReasons.join(" ＋ ");
+        r.sys2_card.allow_buy = isT1; r.sys2_card.show_position = true; r.sys2_card.suggested_pos_pct = effP2;
+        r.sys2_card.headline = inB2 ? `${y2Pre}🟢 首板已触-2.0%低吸(${ru2.buy_lo})·${effP2}%仓` : (isT1 ? `${y2Pre}🎯 首板挂-2.0%低吸(${ru2.buy_lo})·${effP2}%仓` : `${y2Pre}📋 今日首板过关 · 明09:25挂-2.0%低吸(${effP2}%仓)`);
+        r.sys2_card.plain_diag.action_line = `明暗盘验资已通过！${isYl2 ? `🟡黄灯提示(${gs2.warnReasons.join("、")})已减半仓至${effP2}%；` : ""}次日09:25挂-2.0%(${ru2.buy_lo})低吸，高开>+1.0%或低开<-3.5%弃；买后走4~5日撑压闭环，硬损-3.5%。`;
       }
       if (wasStandby && (prevS2St === "LW_STANDBY" || prevS2St === "REJECT")) {
         revived = true;
@@ -4154,14 +4164,16 @@ function getRowOpenBucket(r) {
   // 圣杯3级(死水警戒) / 首板3级(过热缩量避坑) / 否决(rank>=7) 沉到底部
   if (prio.cls === "warn-p" || prio.rank >= 7) return 2;
 
-  // 判断当前展示体系是否被大盘红锁 / 备选 / 否决 / 重压拦住
+  // 判断当前展示体系是否触发🔴硬红锁 / 备选 / 否决 / 重压（🟡黄灯半仓仍属可做，留在上方！）
   const vs = pref || (prio.sys === "sys2" ? "sys2" : (prio.sys === "sys3" ? "sys3" : "sys1"));
+  const gSt = getMacroGateState(vs);
+  if (gSt.level === "RED") return 2;
   if (vs === "sys1") {
     const st1 = (r.sys1_card && r.sys1_card.status) || "";
-    if (st1 === "MACRO_LOCK" || st1 === "REJECT" || st1 === "LW_STANDBY" || ov >= 25.0) return 2;
+    if ((st1 === "MACRO_LOCK" && (r.sys1_card.macro_level === "RED" || gSt.level === "RED")) || st1 === "REJECT" || st1 === "LW_STANDBY" || ov >= 25.0) return 2;
   } else if (vs === "sys2") {
     const st2 = (r.sys2_card && r.sys2_card.status) || "";
-    if (st2 === "MACRO_LOCK" || st2 === "REJECT" || st2 === "LW_STANDBY" || st2 === "NO_MATCH") return 2;
+    if ((st2 === "MACRO_LOCK" && (r.sys2_card.macro_level === "RED" || gSt.level === "RED")) || st2 === "REJECT" || st2 === "LW_STANDBY" || st2 === "NO_MATCH") return 2;
   } else if (vs === "sys3") {
     if (ov >= 25.0 || Number(d6.pre_total || 0) >= 84) return 2;
   }
@@ -4274,12 +4286,18 @@ function getRoomRows(room) {
 function getEffectivePosPct(r, sys) {
   const card = sys === "sys2" ? (r.sys2_card || {}) : (r.sys1_card || {});
   if (!card.show_position) return 0;
+  const gSt = getMacroGateState(sys);
+  if (gSt.level === "RED") return 0;
   if (sys === "sys1") {
     const baseP = RISK_MODE === "aggressive" ? Number(card.pos_aggr_pct || card.suggested_pos_pct || 0) : Number(card.pos_cons_pct || card.suggested_pos_pct || 0);
     const lwTier = (r.lw_3layer || {}).tier;
-    return (lwTier === "yellow" || String(card.sec_badge || "").includes("孤狼")) ? Math.round(baseP * 0.5) : baseP;
+    let p = (lwTier === "yellow" || String(card.sec_badge || "").includes("孤狼")) ? Math.round(baseP * 0.5) : baseP;
+    if (gSt.level === "YELLOW") p = Math.max(5, Math.round(p * 0.5));
+    return p;
   }
-  return Number(card.suggested_pos_pct || 0);
+  let p2 = Number(card.suggested_pos_pct || 20);
+  if (gSt.level === "YELLOW" && card.macro_level !== "YELLOW") p2 = Math.max(5, Math.round(p2 * 0.5));
+  return p2;
 }
 
 function calcSharesLine(r, sys) {
@@ -4449,6 +4467,56 @@ function buildV25CdgStripHtml() {
     </details>
   </div>`;
 }
+function getMacroGateState(sys) {
+  const g1 = (STATE && STATE.g3_gate) || {};
+  const g2 = (STATE && STATE.sys2_gate) || {};
+  const mb = (STATE && STATE.market_breadth) || {};
+  const upR = Number(mb.up_ratio != null ? mb.up_ratio : 50);
+  const dtCnt = Number(mb.dt_cnt || 0);
+  const hardFreeze = Boolean((mb.is_freeze && upR < 35) || upR < 30 || dtCnt >= 25);
+
+  if (sys === "sys2") {
+    let lvl = String(g2.f05_gate_level || g1.s2_gate_level || "").toUpperCase();
+    let hard = Array.isArray(g2.f05_hard_reasons) ? g2.f05_hard_reasons.slice() : [];
+    let warn = Array.isArray(g2.f05_warn_reasons) ? g2.f05_warn_reasons.slice() : [];
+    if (!lvl) {
+      if (g2.sh_bull20 === false) hard.push("上证跌破20日线");
+      if (hardFreeze) hard.push(`市场冰点/跌停多(涨${upR.toFixed(1)}%)`);
+      if (g2.sh_bull20 !== false && g2.sh_above60 === false) warn.push("上证未站稳60日线");
+      if (g2.mkt_up_ok === false && !hardFreeze) warn.push(g2.is_mon_buy_block ? "周一首板偏弱(建议半仓)" : `广度略低(涨${upR.toFixed(1)}%·建议半仓)`);
+      lvl = hard.length ? "RED" : (warn.length ? "YELLOW" : (g2.f05_gate_ok === false ? "YELLOW" : "GREEN"));
+    }
+    return { level: lvl, hardReasons: hard, warnReasons: warn };
+  }
+  if (sys === "sys3") {
+    let lvl = String(g1.s3_gate_level || "").toUpperCase();
+    let hard = Array.isArray(g1.hard_reasons) ? g1.hard_reasons.slice() : [];
+    let warn = Array.isArray(g1.s3_warn_reasons) ? g1.s3_warn_reasons.slice() : [];
+    if (!lvl) {
+      if (g1.sh_above20 === false) hard.push("上证跌破20日线");
+      if (g1.z1000_above20 === false) hard.push("中证1000跌破20日线");
+      if (hardFreeze) hard.push(`市场冰点(涨${upR.toFixed(1)}%)`);
+      if (!hardFreeze && upR < 40) warn.push(`广度${upR.toFixed(1)}%偏弱(圣杯建议轻仓)`);
+      lvl = hard.length ? "RED" : (warn.length ? "YELLOW" : "GREEN");
+    }
+    return { level: lvl, hardReasons: hard, warnReasons: warn };
+  }
+  // sys1
+  let lvl = String(g1.s1_gate_level || g1.gate_level || "").toUpperCase();
+  let hard = Array.isArray(g1.hard_reasons) ? g1.hard_reasons.slice() : [];
+  let warn = Array.isArray(g1.warn_reasons) ? g1.warn_reasons.slice() : [];
+  if (!lvl) {
+    if (g1.sh_above20 === false) hard.push("上证跌破20日线");
+    if (g1.z1000_above20 === false) hard.push("中证1000跌破20日线");
+    if (hardFreeze) hard.push(`市场冰点(涨${upR.toFixed(1)}%)`);
+    if (g1.sh_above20 !== false && g1.z1000_above20 !== false && g1.sh_above60 === false && g1.z1000_above60 === false) warn.push("双指数在60日线下方(建议半仓)");
+    if (g1.breadth_ok === false && !hardFreeze) warn.push(`广度略低于45%(涨${upR.toFixed(1)}%·建议半仓)`);
+    if (g1.is_friday) warn.push("周五四核胜率偏低(建议半仓)");
+    lvl = hard.length ? "RED" : (warn.length ? "YELLOW" : (g1.allow_open === false ? "YELLOW" : "GREEN"));
+  }
+  return { level: lvl, hardReasons: hard, warnReasons: warn };
+}
+
 function renderTopCockpitCard() {
   const wrap = document.getElementById("topCockpitWrap");
   if (!wrap) return;
@@ -4471,11 +4539,12 @@ function renderTopCockpitCard() {
   const maxSlots = RISK_MODE === "aggressive" ? 2 : 3;
   const leftSlots = Math.max(0, maxSlots - holds.length);
 
-  const g1 = STATE.g3_gate || {};
-  const allow1 = g1.allow_open !== false;
-  const lock1Short = (g1.lock_reasons && g1.lock_reasons.length) ? g1.lock_reasons[0].replace(/MA3\s*/g, "3日均") : "大盘/时间锁";
-  const g2 = STATE.sys2_gate || {};
-  const f05Ok = Boolean(g2.f05_gate_ok), f01Ok = Boolean(g2.f01_gate_ok);
+  const gs1 = getMacroGateState("sys1");
+  const gs2 = getMacroGateState("sys2");
+  const gs3 = getMacroGateState("sys3");
+  const _gCls = g => (g.level === "RED" ? "lock" : (g.level === "YELLOW" ? "caut" : "ok"));
+  const _gTxt = (g, yTxt) => (g.level === "RED" ? "🔴停手" : (g.level === "YELLOW" ? yTxt : "🟢"));
+  const _gTip = g => (g.level === "RED" ? ("🔴红锁停手：" + (g.hardReasons.join(" ＋ ") || "大盘破20日线/冰点")) : (g.level === "YELLOW" ? ("🟡黄灯减半仓可做：" + (g.warnReasons.join(" ＋ ") || "广度略低/星期限行")) : "🟢绿灯全仓可做"));
 
   const modeShort = RISK_MODE === "aggressive" ? "激进2仓" : (RISK_MODE === "balanced_pair" ? "分轨3仓" : "稳健3仓");
   const unReadNews = (NEWS_ITEMS || []).length;
@@ -4484,9 +4553,9 @@ function renderTopCockpitCard() {
       <div class="cs-row">
         <div class="cs-group">
           <button type="button" class="cs-pill gold" onclick="openCapitalModal()">💰 ${capW}万·${modeShort} ▾</button>
-          <button type="button" class="cs-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')" title="${allow1 ? '允许开新仓' : esc(lock1Short)}">🏆四核波段${allow1 ? '🟢' : '🚫'}</button>
-          <button type="button" class="cs-pill ${f05Ok ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">🔷首板纯锁${f05Ok ? '🟢' : '🚫'}</button>
-          <button type="button" class="cs-pill gold" onclick="switchRoom('sys3')">🔥超短圣杯</button>
+          <button type="button" class="cs-pill ${_gCls(gs1)}" onclick="switchRoom('sys1')" title="${esc(_gTip(gs1))}">🏆四核${_gTxt(gs1, '🟡半仓')}</button>
+          <button type="button" class="cs-pill ${_gCls(gs2)}" onclick="switchRoom('sys2')" title="${esc(_gTip(gs2))}">🔷首板${_gTxt(gs2, '🟡半仓')}</button>
+          <button type="button" class="cs-pill ${_gCls(gs3)}" onclick="switchRoom('sys3')" title="${esc(_gTip(gs3))}">🔥圣杯${_gTxt(gs3, '🟡轻仓')}</button>
         </div>
         <div class="cs-group" data-html2canvas-ignore="true">
           <button type="button" class="cs-pill accent" id="btnScreen" onclick="openScreenModal()">🎯 选股</button>
@@ -5238,14 +5307,17 @@ function _buildCompactStrategyLines(m, r) {
   const bucket = getRowOpenBucket(r);
   const isHold = m.isH;
   const statTag = (m.medalInfo && m.medalInfo.statLine) ? m.medalInfo.statLine : "";
-  const cls = isHold ? "hold" : (bucket === 2 ? "blocked" : (bucket === 1 ? "wait" : "open"));
+  const mSys = (m.medalInfo && m.medalInfo.sys) || m.viewSys || "sys1";
+  const mGate = getMacroGateState(mSys);
+  const isMacroYellow = (!isHold && bucket === 0 && mGate.level === "YELLOW");
+  const cls = isHold ? "hold" : (bucket === 2 ? "blocked" : (bucket === 1 || isMacroYellow ? "wait" : "open"));
   const badgeHtml = (m.medalInfo && m.medalInfo.cls)
     ? `<span class="medal-pill ${m.medalInfo.cls}">${esc(m.medalInfo.label)}</span>`
     : "";
   const statusChip = isHold
     ? `<span class="st-dot hold">持仓中</span>`
     : (bucket === 0
-      ? `<span class="st-dot open">可低吸</span>`
+      ? (isMacroYellow ? `<span class="st-dot wait">🟡黄灯半仓</span>` : `<span class="st-dot open">可低吸</span>`)
       : (bucket === 1 ? `<span class="st-dot wait">待刷暗盘</span>` : `<span class="st-dot blocked">暂不宜开仓</span>`));
 
   // 把原先连成一长行的 planBody 按 " ｜ " 拆成干净的 买 / 卖 两行
@@ -7796,11 +7868,9 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   }
   const fatalBad = Boolean(r.has_fatal_risk || bsObj);
   const isReject = card.status === "REJECT";
-  const isMacroLock = (!isStandaloneDiag) && (
-    card.status === "MACRO_LOCK"
-    || (viewSys === "sys1" && STATE.g3_gate && STATE.g3_gate.allow_open === false)
-    || (viewSys === "sys2" && STATE.sys2_gate && (card.cond_id === "COND_F01_VCP" ? !STATE.sys2_gate.f01_gate_ok : !STATE.sys2_gate.f05_gate_ok))
-  );
+  const curGateSt = getMacroGateState(isStandaloneDiag ? "sys3" : viewSys);
+  const isMacroLock = (!isStandaloneDiag) && (curGateSt.level === "RED" || (card.status === "MACRO_LOCK" && card.macro_level === "RED"));
+  const isMacroYellow = (!isStandaloneDiag) && (!isMacroLock) && (curGateSt.level === "YELLOW");
 
   const stopV = Number((ruler && ruler.stop_line) || 0);
   const buyV = Number((ruler && (ruler.buy_lo || ruler.buy_hi)) || 0);
@@ -7869,10 +7939,11 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   if (lwRed) redAlerts.push(lw3.veto_reason || "明暗盘资金显示主力出逃或明拉暗砸");
   if (isZt) redAlerts.push("今天已经封涨停，买不进也别排板追高");
   if (isMacroLock) {
-    const lr = (viewSys === "sys1" && STATE.g3_gate && Array.isArray(STATE.g3_gate.lock_reasons) && STATE.g3_gate.lock_reasons.length)
-      ? STATE.g3_gate.lock_reasons.join("、").replace(/MA3\s*/g, "3日均")
-      : "大盘环境或周五安全带关闭";
-    redAlerts.push(`今日大盘总闸暂锁（${lr}）`);
+    const lr = curGateSt.hardReasons.join("、") || "大盘跌破20日线或市场冰点";
+    redAlerts.push(`🔴 大盘硬红锁停手（${lr}）`);
+  } else if (isMacroYellow) {
+    const wr = curGateSt.warnReasons.join("、") || "广度略低或星期限行";
+    redAlerts.push(`🟡 大盘黄灯提示（${wr}）：已自动减半仓可做，严守-3.5%硬损`);
   }
   const d6Dims = (d6 && Array.isArray(d6.dims)) ? d6.dims : [];
   const d6Reds = d6Dims.filter(it => it.sc != null && Number(it.max || 1) > 0 && (Number(it.sc || 0) / Number(it.max || 1)) <= 0.35);
@@ -7907,7 +7978,10 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     noPosTxt = "🟡 好票，但今天涨停别去追（等明天回踩再看）";
     noPosCls = "warn"; cardTone = "warn";
   } else if (isMacroLock) {
-    noPosTxt = "🟡 票不错，但今天大盘亮红灯先忍住（等暖盘再吸）";
+    noPosTxt = "🔴 票不错，但大盘破20日线/冰点亮硬红锁，严格停手防闷杀";
+    noPosCls = "stop"; cardTone = "stop";
+  } else if (isMacroYellow && redAlerts.length === 1) {
+    noPosTxt = `🟡 大盘黄灯减半仓可做（${posCalc || "半仓"}）：按09:25挂单低吸，破-3.5%硬损一秒不留`;
     noPosCls = "warn"; cardTone = "warn";
   } else if (redAlerts.length > 0) {
     const d6Tot = d6 ? Number(d6.total || 0) : 60;
@@ -10329,9 +10403,7 @@ function _classifyCmdSignal(r) {
   let suitTxt = "", suitCol = "#94a3b8";
   const mainScore = (viewSys === "sys2" && snap.sys2.has) ? snap.sys2.score : snap.sys1.score;
   const scoreLbl = (viewSys === "sys2" && snap.sys2.has) ? `首${snap.sys2.score}分` : `核${snap.sys1.score}分`;
-  const isMacroLock = Boolean(card.status === "MACRO_LOCK"
-    || (viewSys === "sys1" && STATE.g3_gate && STATE.g3_gate.allow_open === false)
-    || (viewSys === "sys2" && STATE.sys2_gate && !STATE.sys2_gate.f05_gate_ok));
+  const isMacroLock = Boolean(getMacroGateState(viewSys).level === "RED" || (card.status === "MACRO_LOCK" && card.macro_level === "RED"));
 
   if (bs) {
     tier = isH ? "qualified" : "veto"; isDanger = true;
