@@ -1,5 +1,85 @@
 [
   {
+    "code": "002223",
+    "name": "鱼跃医疗",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破29.36点火",
+    "def_price": 26.51,
+    "res_price": 30.53
+  },
+  {
+    "code": "003010",
+    "name": "若羽臣",
+    "group": "首板狙击·锁筹真龙B2",
+    "source": "auto_sys2",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "首板狙击·锁筹真龙B2",
+    "def_price": 27.38,
+    "res_price": 29.87,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "sub_tag": "F05_LOCK",
+        "cond_name": "首板王牌·锁筹真龙首板(B2+S5)",
+        "code": "003010",
+        "name": "若羽臣",
+        "date": "2026-12-07",
+        "close": 29.32,
+        "pct": 10.02,
+        "amt_wan": 23875.0,
+        "float_mv": 66.3,
+        "priority_tier": 2,
+        "score": 87.46,
+        "slot_weight": 0.25,
+        "max_slots": 2,
+        "gate_ok": true,
+        "report_mine_blocked": false,
+        "mv_tier": "中盘优先段(50~150亿)",
+        "turnover_pct": 3.72,
+        "turnover_zone": "GREEN_HEALTHY",
+        "win_chip": 87.3,
+        "ov_ratio": 8.8,
+        "udv10": 1.31,
+        "pos250": 41.5,
+        "ma10": 27.24,
+        "buy_window": [
+          "09:30",
+          "10:15"
+        ],
+        "dip_zone_px": [
+          28.88,
+          29.47
+        ],
+        "hard_break_px": 28.29,
+        "chase_ban_px": 29.61,
+        "exit_mode": "T2_FAST",
+        "stop_soft_px": 27.58,
+        "stop_hard_px": 27.38,
+        "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
+        "hist_dark_audit": {
+          "zone": "NA",
+          "pass_audit": true,
+          "score_bonus": 0.0,
+          "dr_t0": null,
+          "dr_3d_w": null,
+          "inflection": false,
+          "reason": "L2_HIST_NA(历史暗盘未返回，保留原日K分并排后)"
+        },
+        "final_score": 87.46
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-07",
+    "sys2_signal_close": 29.32,
+    "sys2_score": 87.46
+  },
+  {
     "code": "002216",
     "name": "三全食品",
     "group": "四核·蓄势预备",
@@ -8,7 +88,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.20点火",
     "def_price": 11.16,
-    "res_price": 12.9
+    "res_price": 12.89
   },
   {
     "code": "000701",
@@ -132,7 +212,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破8.47点火",
     "def_price": 7.86,
-    "res_price": 8.8
+    "res_price": 8.81
   },
   {
     "code": "002078",
@@ -143,7 +223,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.11点火",
     "def_price": 13.0,
-    "res_price": 14.58
+    "res_price": 14.63
   },
   {
     "code": "002507",
@@ -282,9 +362,9 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 4.12,
-          "dr_3d_w": 4.12,
-          "inflection": false,
+          "dr_t0": 7.17,
+          "dr_3d_w": 6.27,
+          "inflection": true,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
         "final_score": 93.52

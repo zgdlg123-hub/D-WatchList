@@ -1,25 +1,25 @@
 {
-  "updated_at": "2026-12-07 10:09:16",
+  "updated_at": "2026-12-07 10:36:57",
   "trade_date": "2026-12-07",
   "tracks": {
     "SYS1_QUAD": {
       "total": 12,
-      "closed": 0,
-      "open": 5,
+      "closed": 1,
+      "open": 4,
       "missed": 7,
       "pending": 0,
       "wr": 0.0,
-      "avg": 0.0,
-      "sum": 0.0,
+      "avg": -2.75,
+      "sum": -2.75,
       "pf": 0.0,
-      "avg_hd": 0.0
+      "avg_hd": 1.0
     },
     "SYS2_F05": {
-      "total": 2,
+      "total": 3,
       "closed": 0,
       "open": 1,
       "missed": 0,
-      "pending": 1,
+      "pending": 2,
       "wr": 0.0,
       "avg": 0.0,
       "sum": 0.0,
