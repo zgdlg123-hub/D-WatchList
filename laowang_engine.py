@@ -1,7 +1,7 @@
 """
-laowang_engine.py — 老王明暗盘全周期统筹 ＋ 15分×3分波段差分 ＋ 黑天鹅联防引擎（V21.4）
+laowang_engine.py — 老王明暗盘全周期统筹 ＋ 占比归一化定量定标 ＋ 15分×3分波段差分 ＋ 黑天鹅联防引擎（V25.3）
 ================================================================================
-24人顶级实战投研与终端工程委员会定案：
+25人顶级实战投研、组合数学与终端工程委员会 V25.3 定案：
 1) 100% 向下兼容原有全部函数签名与数据结构，绝不破坏极速流畅底盘；
 2) 新增【15分钟大段 × 3分钟小段归一化波段差分引擎 (eval_intraday_wave_diff)】：
    - 适配实盘不规则 3~5 分钟采集间隔（按真实交易分钟回溯匹配最近 >=3分 / >=15分 快照）；
@@ -38,12 +38,20 @@ LAOWANG_CONFIG: Dict[str, Any] = {
     "keep_history_days": 7,         # 账本保留近7个交易日
     "max_intraday_points": 260,     # 单票单日最多保留260个分钟快照
 
-    "t0_green_min_pct": 1.5,        # 启动日暗盘/合计 >= +1.5% 绿灯真流入
-    "t0_red_veto_pct": -1.8,        # 启动日合计 <= -1.8% 红灯一票否决
-    "t1_yellow_pct": -1.5,          # 低吸日 -1.5% ~ -3.0% 黄灯缓冲带
+    # V25.3 老王占实时成交额百分比定量标准（1:1 对齐 core_v98.py 与前端驾驶舱，彻底告别绝对金额一刀切误杀）
+    "trap_mp_min_pct": 3.5,         # 异常明拉暗砸：明盘 >= +3.5%
+    "trap_ap_max_pct": -3.0,        # 异常明拉暗砸：暗盘 <= -3.0%
+    "trap_div_max_pct": -6.5,       # 异常明拉暗砸：暗-明背离 <= -6.5%
+    "right_red_tot_pct": -3.0,      # 右侧(四核/首板)重度出逃红线：净合计 <= -3.0%
+    "right_red_ap_pct": -3.5,       # 右侧(四核/首板)暗盘重度出逃红线：暗盘 <= -3.5%
+    "left_red_tot_pct": -4.5,       # 左侧(超短圣杯/诊股)重度出逃红线：净合计 <= -4.5%
+    "left_red_ap_pct": -4.0,        # 左侧(超短圣杯/诊股)暗盘重度出逃红线：暗盘 <= -4.0%
+    "t0_green_min_pct": 0.5,        # 右侧健康承接净流入 >= +0.5%
+    "t0_red_veto_pct": -3.0,        # 向下兼容旧键：同步升级为 -3.0%
+    "t1_yellow_pct": -1.5,          # 低吸日缓冲带参考
     "t1_red_veto_pct": -3.0,        # 低吸日 <= -3.0% 红灯一票否决
-    "hold_red_veto_pct": -2.5,      # 持仓日破均价且 <= -2.5% 警示出逃
-    "raw_outflow_veto_wan": -500.0, # 无成交额兜底时，流出 <= -500万 否决
+    "hold_red_veto_pct": -3.0,      # 持仓日破均价且 <= -3.0% 警示出逃
+    "raw_outflow_veto_wan": -1200.0,# 无成交额兜底时，流出 <= -1200万 否决
 
     # 临盘防抖 & 15分大段 × 3分小段波段差分参数（与 v19_3_core_strategy.l2_diff 1:1 对齐）
     "min_interval_min": 5,          # 传统短线动向至少间隔 5 分钟
@@ -117,7 +125,7 @@ def _trade_min_gap(ts_old: str, ts_new: str) -> int:
 
 def load_lw_history(path: str = HISTORY_FILE) -> Dict[str, Any]:
     if not os.path.exists(path):
-        return {"version": "V21.4", "stocks": {}}
+        return {"version": "V25.3", "stocks": {}}
     try:
         with open(path, "r", encoding="utf-8") as f:
             obj = json.load(f)
@@ -125,7 +133,7 @@ def load_lw_history(path: str = HISTORY_FILE) -> Dict[str, Any]:
             return obj
     except Exception:
         pass
-    return {"version": "V21.4", "stocks": {}}
+    return {"version": "V25.3", "stocks": {}}
 
 
 def save_lw_history(hist_obj: Dict[str, Any], path: str = HISTORY_FILE) -> None:
@@ -235,7 +243,7 @@ def get_intraday_points(hist_obj: Dict[str, Any], code: str, trade_date: str) ->
 
 def eval_intraday_wave_diff(pts: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
-    V21.4 统一「15分钟大段 × 3分钟小段」老王盘中波段差分引擎（三系统共用）：
+    V25.3 统一「15分钟大段 × 3分钟小段」老王盘中波段差分引擎（三系统共用）：
     - 自动兼容不规则 3~15 分钟抓取间隔；09:45前或大段不足15分钟自动用当日开盘至今累计兜底；
     - 内置缩量失真保护 + 「明拉暗出照妖镜」实时拦截。
     """
@@ -386,7 +394,7 @@ def load_black_swan_map(
     max_age_hours: float = 24.0,
 ) -> Dict[str, Dict[str, Any]]:
     """
-    V21.4 黑天鹅硬预警匹配器（零外部网络开销，毫秒级读取本地 news_radar.json）：
+    V25.3 黑天鹅硬预警匹配器（零外部网络开销，毫秒级读取本地 news_radar.json）：
     仅匹配近 24 小时内命中 HARD_BLACK_SWAN_RE 且明确提及池内个股代码或名称的硬黑天鹅快讯。
     返回 { "600519": {"hit": True, "level": "hard", "title": ..., "time_hm": ..., "source": ..., "kw": ...} }
     """
@@ -485,7 +493,12 @@ def _eval_anchored_multiday(
     pos_days = sum(1 for x in aps if x > 0)
     d_cnt = len(dates)
 
-    if (today_mp > 0 and today_ap < 0) or (prev_ap > 0 and today_ap <= -300.0):
+    today_amt = float(daily_map[dates[-1]].get("amt") or 0.0)
+    today_mp_p = (today_mp / today_amt * 100.0) if today_amt > 0 else 0.0
+    today_ap_p = (today_ap / today_amt * 100.0) if today_amt > 0 else 0.0
+    is_md_trap = (today_amt > 0 and today_mp_p >= 3.5 and today_ap_p <= -3.0 and (today_ap_p - today_mp_p) <= -6.5)
+    is_md_flip = (prev_ap > 0 and ((today_amt > 0 and today_ap_p <= -3.0) or (today_amt <= 0 and today_ap <= -1000.0)))
+    if is_md_trap or is_md_flip:
         return {
             "state": "turn_bad",
             "badge": f"🔴 近{d_cnt}日翻脸拐点",
@@ -626,6 +639,7 @@ def evaluate_laowang_three_layers(
     anchor_date: str = "",
     is_swing: bool = False,
     vwap_hold: bool = True,
+    is_right_side: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """全自动输出「老王三层无干扰透视 ＋ 15分×3分波段差分」统一裁决对象（纯中文大白话）"""
     has_lw = (mp_wan is not None) or (ap_wan is not None)
@@ -654,51 +668,80 @@ def evaluate_laowang_three_layers(
     amt = float(amt_wan or 0.0)
     has_amt = amt > 0.0
     tot_pct = round(tot / amt * 100.0, 2) if has_amt else None
+    mp_pct = round(mp / amt * 100.0, 2) if has_amt else None
     ap_pct = round(ap / amt * 100.0, 2) if has_amt else None
+    div_pct = round(ap_pct - mp_pct, 2) if (mp_pct is not None and ap_pct is not None) else None
 
     node = (hist_obj.get("stocks") or {}).get(str(code or "").strip()) or {}
     pts = get_intraday_points(hist_obj, code, trade_date)
     wave_diff = eval_intraday_wave_diff(pts)
 
+    # V25.3 老王占实时成交额百分比科学定标（彻底告别旧版 mp>0&ap<0 或 55% 绝对金额一刀切误杀！）
+    eff_right = (stage not in ("diag", "watchlist", "left_side")) if is_right_side is None else bool(is_right_side)
+    is_trap_sci = bool(
+        has_amt
+        and mp_pct is not None and ap_pct is not None and div_pct is not None
+        and mp_pct >= cfg["trap_mp_min_pct"]
+        and ap_pct <= cfg["trap_ap_max_pct"]
+        and div_pct <= cfg["trap_div_max_pct"]
+    )
+
     tier = "green"
     veto_reason = ""
-    if mp > 0 and ap < 0:
+    if is_trap_sci:
         tier = "red"
-        veto_reason = f"老王明盘拉升{fmt_wan_cn(mp)}、暗盘偷跑{fmt_wan_cn(ap)}，典型明拉暗砸诱多出货"
+        veto_reason = f"异常明拉暗砸（明盘{mp_pct:+.1f}% / 暗盘{ap_pct:+.1f}%，背离{div_pct:+.1f}%），触及防崩红线"
     elif wave_diff.get("ready") and (wave_diff.get("bright_up_dark_out") or wave_diff.get("quadrant") == "BIG_GREEN_SMALL_GREEN"):
         tier = "red"
         veto_reason = f"盘中15分×3分波段差分触发【{wave_diff['quadrant_cn']}】（大段{wave_diff['dr_big']:+.1f}%/小段{wave_diff['dr_small']:+.1f}%）"
-    elif stage == "t1_buy":
-        if (tot_pct is not None and tot_pct <= cfg["t1_red_veto_pct"]) or (tot_pct is None and tot <= cfg["raw_outflow_veto_wan"]):
-            tier = "red"
-            veto_reason = f"低吸日老王全天净流出{fmt_wan_cn(tot)}" + (f"（占成交{tot_pct:.1f}%，已超-3%撤退红线）" if tot_pct is not None else "（主力大额撤退）")
-        elif tot_pct is not None and tot_pct <= cfg["t1_yellow_pct"]:
-            tier = "yellow"
     elif stage == "holding":
-        if (not vwap_hold) and ((tot_pct is not None and tot_pct <= cfg["hold_red_veto_pct"]) or (tot_pct is None and tot <= cfg["raw_outflow_veto_wan"])):
+        if (not vwap_hold) and (
+            (tot_pct is not None and tot_pct <= cfg["hold_red_veto_pct"])
+            or (ap_pct is not None and ap_pct <= cfg["right_red_ap_pct"])
+            or (tot_pct is None and tot <= cfg["raw_outflow_veto_wan"])
+        ):
             tier = "red"
-            veto_reason = f"跌破均价且主力全天净流出{fmt_wan_cn(tot)}" + (f"（占成交{tot_pct:.1f}%）" if tot_pct is not None else "")
-        elif tot < 0 and (tot_pct is not None and tot_pct <= cfg["t1_yellow_pct"]):
+            veto_reason = f"跌破均价且主力重度出逃{fmt_wan_cn(tot)}" + (f"（暗{ap_pct:+.1f}% / 净{tot_pct:+.1f}%）" if tot_pct is not None else "")
+        elif (tot_pct is not None and tot_pct <= cfg["t1_yellow_pct"]) or (ap < 0 and tot < 0):
+            tier = "yellow"
+    elif eff_right:
+        # 右侧（四核波段 / 首板纯锁）：仅净<=-3.0%或暗盘<=-3.5%才触发异常红灯，正常洗盘归入黄灯不误杀！
+        if (
+            (tot_pct is not None and tot_pct <= cfg["right_red_tot_pct"])
+            or (ap_pct is not None and ap_pct <= cfg["right_red_ap_pct"])
+            or (tot_pct is None and tot <= cfg["raw_outflow_veto_wan"])
+        ):
+            tier = "red"
+            veto_reason = (
+                f"右侧异常重度出逃（暗盘{ap_pct:+.1f}% / 净合计{tot_pct:+.1f}%，破-3%红线）"
+                if tot_pct is not None else f"主力大额净流出{fmt_wan_cn(tot)}"
+            )
+        elif (tot_pct is not None and tot_pct < cfg["t0_green_min_pct"]) or ap < 0:
             tier = "yellow"
     else:
-        if (tot_pct is not None and tot_pct <= cfg["t0_red_veto_pct"]) or (tot_pct is None and tot <= cfg["raw_outflow_veto_wan"]):
+        # 左侧（超短圣杯 / 自选诊股）：宽容洗盘！仅净<=-4.5%或暗盘<=-4.0%才红灯否决
+        if (
+            (tot_pct is not None and tot_pct <= cfg["left_red_tot_pct"])
+            or (ap_pct is not None and ap_pct <= cfg["left_red_ap_pct"])
+            or (tot_pct is None and tot <= -1500.0)
+        ):
             tier = "red"
-            veto_reason = f"启动日老王净流出{fmt_wan_cn(tot)}" + (f"（占成交{tot_pct:.1f}%）" if tot_pct is not None else "") + "，主力并未真金进场"
-        elif not (ap > 0 and (mp > 0 or tot >= 0 or ap >= abs(mp) * 0.55)):
-            tier = "red"
-            veto_reason = f"启动日暗盘{fmt_wan_cn(ap)}、明盘{fmt_wan_cn(mp)}，未达主力真流入标准"
-        elif ap_pct is not None and ap_pct < cfg["t0_green_min_pct"] and mp <= 0:
+            veto_reason = (
+                f"左侧异常重度出逃（暗盘{ap_pct:+.1f}% / 净合计{tot_pct:+.1f}%，破-4%红线）"
+                if tot_pct is not None else f"主力重度净流出{fmt_wan_cn(tot)}"
+            )
+        elif (ap_pct is not None and ap_pct < 0.3) and (tot_pct is not None and tot_pct < 0.0):
             tier = "yellow"
 
-    pct_str = f"（占全天成交{tot_pct:+.1f}%）" if tot_pct is not None else ""
+    pct_str = f"（明{mp_pct:+.1f}% / 暗{ap_pct:+.1f}% / 净{tot_pct:+.1f}%）" if tot_pct is not None else ""
     if tier == "red":
-        day_badge = f"🔴 全天主力出逃{pct_str}"
+        day_badge = f"🔴 异常主力出逃{pct_str}"
         day_text = f"🔴 {veto_reason}"
     elif tier == "yellow":
-        day_badge = f"🟡 全天分歧警戒{pct_str}"
-        day_text = f"🟡 明盘{fmt_wan_cn(mp)} / 暗盘{fmt_wan_cn(ap)}，合计{fmt_wan_cn(tot)}{pct_str}（处缓冲警戒带，未触红线，宜轻仓或等拐头）"
+        day_badge = f"🟡 正常洗盘分歧{pct_str}"
+        day_text = f"🟡 明盘{fmt_wan_cn(mp)} / 暗盘{fmt_wan_cn(ap)}，合计{fmt_wan_cn(tot)}{pct_str}（正常洗盘缓冲带，未破异常红线，不误杀好形态）"
     else:
-        day_badge = f"🟢 全天主力承接{pct_str}"
+        day_badge = f"🟢 主力健康承接{pct_str}"
         day_text = f"🟢 明盘{fmt_wan_cn(mp)} / 暗盘{fmt_wan_cn(ap)}，合计{fmt_wan_cn(tot)}{pct_str}，资金健康"
 
     multi = _eval_anchored_multiday(node.get("daily") or {}, trade_date, stage=stage, anchor_date=anchor_date, is_swing=is_swing)
@@ -715,6 +758,9 @@ def evaluate_laowang_three_layers(
         "ap_wan": round(ap, 2),
         "tot_wan": round(tot, 2),
         "tot_pct": tot_pct,
+        "mp_pct": mp_pct,
+        "ap_pct": ap_pct,
+        "div_pct": div_pct,
         "day_badge": day_badge,
         "day_text": day_text,
         "multi_state": multi["state"],
