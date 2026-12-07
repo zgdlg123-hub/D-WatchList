@@ -2045,11 +2045,10 @@ body.kb-open .mob-bnav{display:none !important;}
       <div id="holdPaneBuy">
         <label class="fld-lbl">1. 买入所属规则轨道（锁定专属守护闹钟）</label>
         <select id="holdTrackSelect">
-          <option value="sys3_overnight">⚡ 超短圣杯·次日-1%低吸隔夜卖（破-3.5%硬砍 / 买后次日收盘落袋 / 涨停豁免）</option>
-          <option value="sys3_ultra">🔥 超短圣杯·3~5日撑压保本闭环（破真撑/-3.5%硬砍 / +3.5%抬保本 / 满5日清）</option>
-          <option value="sys1_quad">🏆 四核波段·V25一词一策（破-4.5%/红牌/破5日线秒走 · 走好顺5日线吃主升）</option>
-          <option value="sys2_f05">🔷 首板纯锁·S5连板轨道（硬损-5.2% / 冲+8%保本+1% / 死守5日线）</option>
-          <option value="sys2_f01">🌋 旧持仓兼容·底部起爆（-6.5%硬线 / 破10日均线离场）</option>
+          <option value="sys3_overnight">⚡ 超短圣杯·隔夜落袋（破-3.5%硬砍 / 次日收盘落袋 / 涨停豁免）</option>
+          <option value="sys3_ultra">🔥 超短圣杯·4日撑压闭环（破真撑/-3.0%~-3.5%硬砍 / +3%抬保本 / 满4日清）</option>
+          <option value="sys1_quad">🏆 四核波段·V26.2（硬损-3.5% / 红牌破5日线秒走 / +5%高抛 / 4日闭环）</option>
+          <option value="sys2_f05">🔷 首板纯锁·4~5日撑压（硬损-3.5% / +3.5%抬保本 / 触压高抛 / 满5日清）</option>
         </select>
         <label class="fld-lbl">2. 买入成本价（元）*</label>
         <input id="holdCostInput" type="number" step="0.001" placeholder="例如：10.25" oninput="updateSellPreview()">
@@ -2102,17 +2101,18 @@ body.kb-open .mob-bnav{display:none !important;}
     </div>
   </div>
 
-  <!-- 启动双系统云端选股 -->
+  <!-- 启动三系统云端选股 -->
   <div class="modal-bg" id="screenModal" onclick="if(event.target===this) closeModal('screenModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>🎯 启动 V25.1 三系统云端同步选股</h3>
+        <h3>🎯 启动 V26.2 三系统云端同步选股</h3>
         <button class="modal-x" onclick="closeModal('screenModal')">✕</button>
       </div>
-      <p>一次拉取全主板免费数据，后台同步独立运行两套策略（选出即带全套4联图与筹码峰，绝不自动删旧票）。</p>
-      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS1" checked> <b>🏆 运行四核波段选股</b>（S+封神纯启 / S低灯底启 / A真龙6灯攻 / B强突深水）</label>
-      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS2" checked> <b>🔷 运行首板纯锁选股</b>（纯净F05锁筹） + <b>🔥 自动同步捞取超短圣杯(CDG)</b></label>
-      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;color:#f59e0b;"><input type="checkbox" id="chkClearOld"> 选股前清空旧自动选股（默认不勾，严禁自动删票）</label>
+      <p>一次拉取全主板免费数据，后台同步独立运行三大体系（选出即带独立正交四图与筹码峰，绝不自动删持仓与自选）。</p>
+      <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;"><input type="checkbox" id="chkRunS1" checked> <b>🏆 四核波段</b>（1级低灯/底转启 · 2级正交启 · 3级强突 · 4级纯启）</label>
+      <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;"><input type="checkbox" id="chkRunS2" checked> <b>🔷 首板纯锁</b>（1~2级换手3~6% · 挂-2.0% · 4~5日撑压）</label>
+      <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;"><input type="checkbox" id="chkRunS3" checked> <b>🔥 超短圣杯</b>（1~2级80~83分 · 挂-1.5% · 隔夜/4日撑压）</label>
+      <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;color:#f59e0b;"><input type="checkbox" id="chkClearOld"> 选股前清空旧自动选股（默认不勾·严禁删持仓与自选）</label>
       <div class="modal-acts">
         <button class="btn btn-gray" onclick="closeModal('screenModal')">取消</button>
         <button class="btn btn-blue" onclick="submitDualScreen()">🚀 立即同步选股</button>
@@ -5291,9 +5291,11 @@ async function submitDualScreen() {
   if (!requirePat()) return;
   const u1 = document.getElementById("chkRunS1").checked;
   const u2 = document.getElementById("chkRunS2").checked;
+  const u3El = document.getElementById("chkRunS3");
+  const u3 = u3El ? u3El.checked : true;
   const clr = document.getElementById("chkClearOld").checked;
   closeModal("screenModal");
-  await triggerCloudWatch("screen_and_watch", { use_sys1: String(u1), use_sys2: String(u2), v19_risk_mode: RISK_MODE, clear_old_auto: String(clr) });
+  await triggerCloudWatch("screen_and_watch", { use_sys1: String(u1), use_sys2: String(u2), use_sys3: String(u3), risk_mode: RISK_MODE, clear_old_auto: String(clr) });
 }
 
 function humanizeRulerLabel(rawLabel, key) {
