@@ -560,10 +560,10 @@
     th, td { padding: 8px 5px; text-align: center; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; word-wrap: break-word; overflow-wrap: break-word; }
     th { background: var(--th-bg); font-weight: 800; color: var(--txt-3); white-space: nowrap; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
     td:first-child, th:first-child { text-align: left; }
-    .col-stk { width: 25%; }
-    .col-px { width: 14%; }
-    .col-dec { width: 25%; }
-    .col-lw { width: 18%; }
+    .col-stk { width: 24%; }
+    .col-px { width: 18%; }
+    .col-dec { width: 23%; }
+    .col-lw { width: 17%; }
     .col-act { width: 18%; }
     @media (max-width: 920px) {
       th, td { padding: 7px 3.5px; font-size: 11.2px; }
@@ -910,7 +910,7 @@
     .px-unified-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       padding: 7px 6px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.035); border: 1.5px solid var(--border);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
       min-height: 76px;
     }
@@ -920,23 +920,40 @@
     .px-u-chg { font-size: 11.4px; font-weight: 800; line-height: 1.15; }
     .lw-unified-box {
       padding: 7px 8px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03); border: 1.5px solid var(--border);
       min-height: 76px; display: flex; flex-direction: column; justify-content: center;
     }
     html[data-theme="ivory_gold"] .lw-unified-box { background: #fbf6ea; border-color: #e6d6b3; }
     .dec-unified-box {
       border-radius: 10px; padding: 7px 9px;
-      border: 1.2px solid var(--border); border-left: 3.5px solid var(--gold);
+      border: 1.5px solid var(--border);
       background: rgba(15, 23, 42, 0.56);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: flex; flex-direction: column; gap: 5px; text-align: left;
     }
-    .dec-unified-box.hold { border-color: rgba(56, 189, 248, 0.48); border-left-color: #38bdf8; background: rgba(30, 58, 138, 0.24); }
-    .dec-unified-box.tier-top, .dec-unified-box.buy { border-color: rgba(255, 77, 90, 0.56); border-left-color: #ff4d5a; background: rgba(185, 28, 28, 0.16); }
-    .dec-unified-box.tier-mid, .dec-unified-box.warn { border-color: rgba(250, 204, 21, 0.54); border-left-color: #facc15; background: rgba(180, 83, 9, 0.16); }
-    .dec-unified-box.tier-ok { border-color: rgba(34, 229, 139, 0.50); border-left-color: #22e58b; background: rgba(6, 95, 70, 0.18); }
-    .dec-unified-box.standby, .dec-unified-box.wait { border-color: rgba(125, 211, 252, 0.44); border-left-color: #60a5fa; background: rgba(30, 41, 59, 0.45); }
-    .dec-unified-box.stop { border-color: rgba(255, 77, 90, 0.65); border-left-color: #ef4444; background: rgba(127, 29, 29, 0.28); }
+    .dec-unified-box.hold { border-color: rgba(56, 189, 248, 0.68); background: rgba(30, 58, 138, 0.24); }
+    .dec-unified-box.tier-top, .dec-unified-box.buy { border-color: rgba(255, 77, 90, 0.72); background: rgba(185, 28, 28, 0.16); }
+    .dec-unified-box.tier-mid, .dec-unified-box.warn { border-color: rgba(250, 204, 21, 0.70); background: rgba(180, 83, 9, 0.16); }
+    .dec-unified-box.tier-ok { border-color: rgba(34, 229, 139, 0.65); background: rgba(6, 95, 70, 0.18); }
+    .dec-unified-box.standby, .dec-unified-box.wait { border-color: rgba(125, 211, 252, 0.58); background: rgba(30, 41, 59, 0.45); }
+    .dec-unified-box.stop { border-color: rgba(255, 77, 90, 0.78); background: rgba(127, 29, 29, 0.28); }
+    .px-u-da {
+      margin-top: 4px; padding-top: 4px; border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 9.8px; color: var(--txt-2); line-height: 1.38; text-align: center; width: 100%;
+    }
+    html[data-theme="ivory_gold"] .px-u-da { border-top-color: rgba(154, 103, 8, 0.22); }
+    .medal-legend-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 5px 0 4px 0;
+    }
+    @media (max-width: 640px) { .medal-legend-grid { grid-template-columns: 1fr; gap: 4px; } }
+    .ml-card {
+      padding: 4.5px 7px; border-radius: 7px; font-size: 10.6px; line-height: 1.42;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(0, 0, 0, 0.22); color: var(--txt-2);
+    }
+    .ml-card.g { border-color: rgba(250, 204, 21, 0.55); background: rgba(245, 194, 66, 0.10); }
+    .ml-card.s { border-color: rgba(203, 213, 225, 0.48); background: rgba(148, 163, 184, 0.10); }
+    .ml-card.b { border-color: rgba(251, 146, 60, 0.50); background: rgba(217, 119, 6, 0.10); }
+    html[data-theme="ivory_gold"] .ml-card { background: #fbf4e2; color: #3a3226; }
     html[data-theme="ivory_gold"] .dec-unified-box { background: #fbf6ea; border-color: #d8c08d; }
     html[data-theme="ivory_gold"] .dec-unified-box.hold { background: #edf4ff; border-color: #93c5fd; }
     html[data-theme="ivory_gold"] .dec-unified-box.tier-top, html[data-theme="ivory_gold"] .dec-unified-box.buy { background: #fef2f2; border-color: #fca5a5; }
@@ -3781,7 +3798,7 @@ function autoPurgeBelow80Stocks(opts = {}) {
 }
 // V25.14 两层联合优先级引擎：先按6年胜率/赔率+老王成色发【🥇金牌 / 🥈银牌 / 🥉铜牌】，同牌内严格按「含老王终评总分」从高到低排！
 function getMedalPriority(r) {
-  if (!r || isHolding(r)) return { rank: 9, cls: "", label: "", short: "", score: 0, lwPct: -999 };
+  if (!r) return { rank: 9, cls: "", label: "", short: "", score: 0, lwPct: -999 };
   const lw3 = r.lw_3layer || {};
   const hasLw = Boolean(lw3.has_lw);
   const lwTier = String(lw3.tier || "none");
@@ -3803,11 +3820,12 @@ function getMedalPriority(r) {
   if (!hasLw) return { rank: 4, cls: "", label: "", short: "", score: mainSc, lwPct };
 
   const lwStrongOrGreen = (lwTier === "green") || Boolean(d6 && (d6.lw_sci_level === "strong" || d6.lw_sci_level === "good"));
-  const isLowQi = Boolean(r.sys1_active && (pt === "LOW_QI" || pt === "DI_TO_QI") && isSys1Featured(r));
+  const isH = isHolding(r);
+  const isLowQi = Boolean(r.sys1_active && (pt === "LOW_QI" || pt === "DI_TO_QI") && (isH || isSys1Featured(r)));
   const isS3Stable = Boolean(isSys3Row(r) && d6 && d6.is_stable);
-  const isTuOrPrime = Boolean(r.sys1_active && (pt === "TU_DEEP" || pt === "TU_6L" || pt === "PRIME_QI") && isSys1Featured(r));
+  const isTuOrPrime = Boolean(r.sys1_active && (pt === "TU_DEEP" || pt === "TU_6L" || pt === "PRIME_QI") && (isH || isSys1Featured(r)));
   const isS3Flex = Boolean(isSys3Row(r) && (!d6 || !d6.is_stable));
-  const isS2Lock = Boolean(r.sys2_active && isSys2Featured(r));
+  const isS2Lock = Boolean((r.sys2_active || (isH && r.hold_strategy_id === "sys2_v193")) && (isH || isSys2Featured(r)));
 
   // 🥇 金牌·第1顺位：6年最稳王牌基因（低灯启/底转启 62.5%胜率 或 圣杯企稳优先）+ 老王健康绿灯吸筹 + 非重压
   if ((isLowQi || isS3Stable) && lwStrongOrGreen && !isHeavyOv) {
@@ -4096,7 +4114,11 @@ function buildV25CdgStripHtml() {
   return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);font-size:11.5px;line-height:1.55;">
     <div style="font-weight:700;color:#fbbf24;">⚡ V25.14 🥇金→🥈银→🥉铜顺位定版（已砍6灯攻 · 同牌按含老王总分从高到低买） ｜ 今日圣杯共振：${kTxt}</div>
     <div id="livePhaseTip" class="phase-clock-bar ${ph.cls}">${esc(ph.txt)}</div>
-    <div style="opacity:.92;">🔥 <b>圣杯</b> -3.5%~-0.8%直买/否则挂-1.2%(+306%~+360%·6/6年正) ｜ 🏆 <b>四核</b> 同挂-1.2%(禁≤-1.5%) ｜ 🔷 <b>首板</b> -3.5%~-0.5%直买/否则挂-1.5%(6/6年正)</div>
+    <div class="medal-legend-grid">
+      <div class="ml-card g"><b>🥇 金牌·主战重仓</b>：圣杯企稳(<b>+193%~+360%</b>·回撤-8.5%) / 低灯启(胜率<b>62.5%</b>·最长连亏3笔) · 有钱优先全上</div>
+      <div class="ml-card s"><b>🥈 银牌·进攻补位</b>：强突深水(赔率<b>2.17</b>·利润高) / 封神纯启(胜率<b>56.2%</b>) · 金牌买完还有仓位再补</div>
+      <div class="ml-card b"><b>🥉 铜牌·首板轻仓</b>：首板纯锁(<b>能赚·6/6年全正</b>·6年+31%·回撤仅<b>-3.9%</b>) · 15%~20%轻仓增强，严守≤+0.5%挂-1.5%</div>
+    </div>
     <details class="clock-guide-fold">
       <summary><span>📌 怕忘必看：早盘 4 步实盘操盘纪律（何时验老王 · 何时挂单 · 何时撤单）</span><span>展开 ▾</span></summary>
       <div class="clock-guide-body">
@@ -4763,7 +4785,7 @@ function _extractRowMeta(r, forcedSys) {
   }
 
   // V25.14 金/银/铜牌顺位徽章（先看奖牌顺位，同牌内按含老王总分从高到低买）
-  const medalInfo = (!isH && !isDiagRoom && hasLw && !isSbRow && !isVetoNow) ? getMedalPriority(r) : { rank: 9, cls: "", label: "", short: "" };
+  const medalInfo = (!isDiagRoom && hasLw && !isSbRow && !isVetoNow) ? getMedalPriority(r) : { rank: 9, cls: "", label: "", short: "" };
   const medalHtml = medalInfo.cls ? `<span class="medal-pill ${medalInfo.cls}">${esc(medalInfo.label)}</span>` : "";
 
   // V25.14 全价格同步附带百分数 `(±X.X%)`（低吸、弃买、硬损、卖半、压顶一眼全懂！）
@@ -4862,13 +4884,10 @@ function _extractRowMeta(r, forcedSys) {
       planBody = `<span class="pl-k">🩺次日策略</span>暂观望勿盲追 · 仅回踩真撑 <span class="pl-b">${_fpPct(loD, px)}~${_fpPct(hiD, px)}</span> 企稳再看 ｜ 破<span class="pl-s">${_fpPct(stpD, px)}</span>放弃`;
     }
   }
-  const midParts = [];
-  if (posLine) midParts.push(posLine);
-  if (daMini) midParts.push(`<div>${daMini}</div>`);
   const decBoxHtml = `
     <div class="dec-unified-box ${esc(tone)}">
       <div class="dec-u-hd">${medalHtml}<span>${esc(headlineShow)}</span></div>
-      ${midParts.length ? `<div class="dec-u-mid">${midParts.join("")}</div>` : ""}
+      ${posLine ? `<div class="dec-u-mid">${posLine}</div>` : ""}
       ${planBody ? `<div class="dec-u-plan">${planBody}</div>` : ""}
     </div>
   `;
@@ -4912,6 +4931,7 @@ function buildStockRowHtml(r, forcedSys) {
           <div class="px-u-sig">${esc(m.sigDesc)}</div>
           <div class="px-u-val" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
           <div class="px-u-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
+          ${m.daMini ? `<div class="px-u-da">${m.daMini}</div>` : ""}
         </div>
       </td>
       <td style="cursor:pointer;white-space:normal;text-align:left;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
@@ -4946,10 +4966,11 @@ function buildStockCardHtml(r, forcedSys) {
             <div class="stk-tags">${m.tags.join("")}</div>
           </div>
         </div>
-        <div class="px-unified-box num" style="min-height:auto;padding:5px 8px;flex-shrink:0;cursor:pointer;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+        <div class="px-unified-box num" style="min-height:auto;padding:5px 8px;flex-shrink:0;max-width:46%;cursor:pointer;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
           <div class="px-u-sig" style="font-size:9.6px;">${esc(m.sigDesc)}</div>
           <div class="px-u-val" style="font-size:15.5px;" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
           <div class="px-u-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
+          ${m.daMini ? `<div class="px-u-da" style="font-size:9.2px;">${m.daMini}</div>` : ""}
         </div>
       </div>
       <div class="sc-mid" style="border-top:none;padding-top:2px;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
@@ -4988,8 +5009,8 @@ function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = fals
                 <span>分数 · 股票与级别</span>
               </div>
             </th>
-            <th>信号 / 现价</th>
-            <th style="text-align:left;">独立裁决 / 压撑与次日策略</th>
+            <th>现价 / 压撑与盈亏比</th>
+            <th style="text-align:left;">奖牌裁决与次日策略</th>
             <th>老王明暗盘</th>
             <th class="act-td">操作</th>
           </tr>
