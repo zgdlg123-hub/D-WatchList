@@ -829,10 +829,10 @@ def build_index_map(sh_quote, days=280):
 
 def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None, now_bj=None):
     """
-    V19.0 核心宏观总闸（6年牛熊实证通过）：
-    1) G3 季线总闸：上证 >= MA20 且 中证1000 >= MA20，且至少其一 >= MA60
-    2) 满血绿灯广度：当日主板上涨比例 >= 45% 且 3日均广度 >= 45% 且非分化/非冰点
-    3) 时间红锁：周一~周四允许开新仓，周五严禁新开仓
+    V26.4 两档分色宏观总闸（红锁停手 vs 黄灯减半仓可做 vs 绿灯满仓）：
+    - 🔴 红锁停手（真正硬伤）：上证或中证1000跌破20日线 / 市场普跌冰点(涨<30%) / 跌停>=25家情绪崩盘
+    - 🟡 黄灯减半仓可做（软提示）：双指数均在60日线下方 / 广度略低于45%暖盘线(30%~45%) / 星期限行(四核周五/首板周一)
+    - 🟢 绿灯满仓：无红锁、无黄灯，全部达标正常仓位执行
     """
     if now_bj is None:
         now_bj = get_bj_now()
@@ -858,47 +858,85 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
             z_ma60 = round(sum(z_closes[-60:]) / 60.0, 2)
             z_above60 = bool(z_close >= z_ma60)
 
-    g3_ok = bool(sh_above20 and z_above20 and (sh_above60 or z_above60))
+    dual_ma20_ok = bool(sh_above20 and z_above20)
+    above60_any = bool(sh_above60 or z_above60)
+    g3_ok = bool(dual_ma20_ok and above60_any)
 
     mb = market_breadth or {}
     up_ratio = to_float(mb.get("up_ratio"), 50.0)
     ma3_up = to_float(mb.get("ma3_up_ratio"), up_ratio)
-    is_freeze = bool(mb.get("is_freeze", False)) and (up_ratio < 45.0)
+    dt_cnt = int(mb.get("dt_cnt") or 0)
+    is_hard_freeze = bool((bool(mb.get("is_freeze", False)) and up_ratio < 35.0) or (up_ratio < 30.0))
+    nuke_crash = bool(dt_cnt >= 25)
     is_diverge = bool(mb.get("is_diverge", False))
-    breadth_ok = bool((not is_freeze) and (not is_diverge) and (up_ratio >= 45.0) and (ma3_up >= 45.0))
+    breadth_full_ok = bool((not is_hard_freeze) and (not is_diverge) and (up_ratio >= 45.0) and (ma3_up >= 45.0))
 
     wd = now_bj.weekday()
     is_monday = (wd == 0)
     is_friday = (wd == 4)
-    weekday_ok = not is_friday  # 四核波段避周五(6年实测周五胜率仅42.1%)
-    dual_ma20_ok = bool(sh_above20 and z_above20)
-    s3_breadth_ok = bool((not is_freeze) and up_ratio >= 40.0)
-    # V26.2 分策略独立总闸：严禁全系统一刀切禁周五！圣杯周四/周五最赚(PF 4.08/4.16)，首板避周一(-0.68%)
-    s1_allow_open = bool(g3_ok and breadth_ok and weekday_ok)
-    s2_allow_open = bool(g3_ok and breadth_ok and (not is_monday))
-    s3_allow_open = bool(dual_ma20_ok and s3_breadth_ok)
+    weekday_ok = not is_friday
 
-    reasons = []
+    # 1) 🔴 硬红锁原因（真停手）
+    hard_reasons = []
     if not sh_above20:
-        reasons.append("上证跌破20日线")
+        hard_reasons.append("上证跌破20日线")
     if not z_above20:
-        reasons.append("中证1000跌破20日线")
-    if sh_above20 and z_above20 and not (sh_above60 or z_above60):
-        reasons.append("双指数均在60日季线下方(防熊市死猫跳)")
-    if not breadth_ok:
-        reasons.append(f"广度未达45%暖盘线(当前涨{up_ratio:.1f}%)")
+        hard_reasons.append("中证1000跌破20日线")
+    if is_hard_freeze:
+        hard_reasons.append(f"市场冰点普跌(仅涨{up_ratio:.1f}%)")
+    if nuke_crash:
+        hard_reasons.append(f"跌停达{dt_cnt}家情绪崩盘")
+
+    # 2) 🟡 软黄灯原因（减半仓可做）
+    s1_warn_reasons = []
+    if dual_ma20_ok and (not above60_any):
+        s1_warn_reasons.append("双指数在60日线下方(建议半仓)")
+    if (not is_hard_freeze) and (not breadth_full_ok):
+        s1_warn_reasons.append(f"广度略低于45%暖盘线(当前涨{up_ratio:.1f}%·建议半仓)")
     if is_friday:
-        reasons.append("周五四核不开新仓(圣杯周四/周五照常可做)")
+        s1_warn_reasons.append("周五四核胜率偏低(建议半仓快进快出)")
+
+    s3_warn_reasons = []
+    if (not is_hard_freeze) and (up_ratio < 40.0):
+        s3_warn_reasons.append(f"广度{up_ratio:.1f}%偏弱(圣杯建议轻仓)")
+
+    s1_level = "RED" if hard_reasons else ("YELLOW" if s1_warn_reasons else "GREEN")
+    s3_level = "RED" if (not dual_ma20_ok or is_hard_freeze or nuke_crash) else ("YELLOW" if s3_warn_reasons else "GREEN")
+
+    s2_hard = []
+    if not sh_above20:
+        s2_hard.append("上证跌破20日线")
+    if is_hard_freeze:
+        s2_hard.append(f"市场冰点普跌(仅涨{up_ratio:.1f}%)")
+    if nuke_crash:
+        s2_hard.append(f"跌停达{dt_cnt}家情绪崩盘")
+    s2_warn = []
+    if sh_above20 and (not sh_above60):
+        s2_warn.append("上证未站稳60日线(首板建议半仓)")
+    if (not is_hard_freeze) and (not breadth_full_ok):
+        s2_warn.append(f"广度略低(涨{up_ratio:.1f}%·建议半仓)")
+    if is_monday:
+        s2_warn.append("周一首板接力偏弱(建议半仓)")
+    s2_level = "RED" if s2_hard else ("YELLOW" if s2_warn else "GREEN")
+
+    s1_allow_open = (s1_level != "RED")
+    s2_allow_open = (s2_level != "RED")
+    s3_allow_open = (s3_level != "RED")
 
     return {
         "allow_open": s1_allow_open,
+        "gate_level": s1_level,
+        "s1_gate_level": s1_level,
+        "s2_gate_level": s2_level,
+        "s3_gate_level": s3_level,
+        "pos_scale": 1.0 if s1_level == "GREEN" else (0.5 if s1_level == "YELLOW" else 0.0),
         "s1_allow_open": s1_allow_open,
         "s2_allow_open": s2_allow_open,
         "s3_allow_open": s3_allow_open,
         "g3_ok": g3_ok,
         "dual_ma20_ok": dual_ma20_ok,
-        "breadth_ok": breadth_ok,
-        "s3_breadth_ok": s3_breadth_ok,
+        "breadth_ok": breadth_full_ok,
+        "s3_breadth_ok": (not is_hard_freeze and up_ratio >= 40.0),
         "weekday_ok": weekday_ok,
         "is_monday": is_monday,
         "is_friday": is_friday,
@@ -909,7 +947,10 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
         "z1000_ma60": z_ma60,
         "z1000_above20": z_above20,
         "z1000_above60": z_above60,
-        "lock_reasons": reasons,
+        "hard_reasons": hard_reasons,
+        "warn_reasons": s1_warn_reasons,
+        "s3_warn_reasons": s3_warn_reasons,
+        "lock_reasons": hard_reasons + s1_warn_reasons,
     }
 
 
@@ -3388,55 +3429,65 @@ def evaluate_sys1_plugin_card(
             },
         }
 
-    # 第 2 关：大盘与时间总闸
+    # 第 2 关：V26.4 两档大盘与时间总闸（🔴红锁停手 / 🟡黄灯减半仓可做 / 🟢绿灯满仓）
     gate = g3_gate or {}
-    if not bool(gate.get("allow_open", True)):
-        lock_cn = " ＋ ".join(list(gate.get("lock_reasons") or ["当前大盘或周五禁开新仓"]))
+    gate_lvl = str(gate.get("s1_gate_level") or gate.get("gate_level") or ("GREEN" if gate.get("allow_open", True) else "RED")).upper()
+    if gate_lvl == "RED":
+        hard_cn = " ＋ ".join(list(gate.get("hard_reasons") or gate.get("lock_reasons") or ["大盘跌破20日线或市场冰点"]))
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
             "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
-            "hist_win": tmeta["hist_win"], "status": "MACRO_LOCK", "tone": "warn",
+            "hist_win": tmeta["hist_win"], "status": "MACRO_LOCK", "tone": "stop", "macro_level": "RED",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
             "pos_cons_pct": base_pos_cons, "pos_aggr_pct": base_pos_aggr, "rank_score": rank_score,
-            "headline": "🚫 股票与资金合格 · 遇今日大盘/时间红锁暂不开仓",
+            "headline": f"🔴 大盘红锁停手（{hard_cn}）",
             "sec_badge": sec_badge, "ruler": ruler, "exit_profile": exit_profile, "gene_card": gene_card,
             "plain_diag": {
                 "status_line": status_line, "money_line": lw_summary_cn,
-                "action_line": f"个股与老王资金双过关，但今日总闸拦截（{lock_cn}），忍住不开新仓，等暖盘非周五再按专属买带下手。",
+                "action_line": f"个股与明暗盘双过关，但触发硬红锁（{hard_cn}），大盘弱势极易闷杀，严格停手不开新仓。",
             },
         }
 
-    # 第 3 关：全关通过 -> 按专属轨道输出今日新选(禁T0追尾盘) / 次日买带触发
+    # 第 3 关：绿灯全仓 / 黄灯减半仓可做
+    is_macro_yellow = (gate_lvl == "YELLOW")
+    macro_warn_cn = " ＋ ".join(list(gate.get("warn_reasons") or [])) if is_macro_yellow else ""
+    if is_macro_yellow:
+        eff_pos_cur = max(5, int(round(eff_pos_cur * 0.5)))
+
     b_lo, b_hi, stop_px, split_px = ruler["buy_lo"], ruler["buy_hi"], ruler["stop_line"], ruler["sell_lo"]
     _caut_parts = []
+    if is_macro_yellow:
+        _caut_parts.append(f"🟡大盘黄灯({macro_warn_cn})已自动减半仓")
     if lw_yellow or is_lone_wolf:
-        _caut_parts.append("黄灯洗盘/孤狼板块已自动减半仓")
+        _caut_parts.append("黄灯洗盘/孤狼板块已减半仓")
     if bool((res or {}).get("is_loss")):
         _caut_parts.append("⚠️财报亏损股建议轻仓快打")
     caution_note = ("（" + " · ".join(_caut_parts) + "）") if _caut_parts else ""
-    band_name = "深水低吸带(-3.5%~-1.0%)" if is_tu_deep else "动态买带(-1.0%~+1.0%)"
+    band_name = "深水低吸带(-3.5%~-1.0%)" if is_tu_deep else "低吸带(-1.2%)"
+    yl_prefix = "🟡黄灯半仓 · " if is_macro_yellow else ""
 
     if not is_t1_watch:
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
             "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
-            "hist_win": tmeta["hist_win"], "status": "T0_READY", "tone": "wait",
+            "hist_win": tmeta["hist_win"], "status": "T0_READY", "tone": "warn" if is_macro_yellow else "wait",
+            "macro_level": gate_lvl, "macro_warn_cn": macro_warn_cn,
             "allow_buy": False, "show_position": True, "suggested_pos_pct": eff_pos_cur,
             "pos_cons_pct": base_pos_cons, "pos_aggr_pct": base_pos_aggr, "rank_score": rank_score,
-            "headline": f"📋 今日新选过关 · 禁追尾盘，明日盯{band_name} {b_lo:.2f}~{b_hi:.2f}",
+            "headline": f"{yl_prefix}📋 今日新选过关 · 明日盯{band_name} {b_lo:.2f}~{b_hi:.2f}({eff_pos_cur}%仓)",
             "sec_badge": sec_badge, "ruler": ruler, "exit_profile": exit_profile, "gene_card": gene_card,
             "plain_diag": {
                 "status_line": status_line, "money_line": lw_summary_cn,
-                "action_line": f"6年实测T0尾盘抢买收益腰斩！今日绝不追尾盘，等明日落入{band_name}({b_lo:.2f}~{b_hi:.2f})再买 {eff_pos_cur}% 仓位{caution_note}；买后立刻挂 {stop_px:.2f} 硬损。",
+                "action_line": f"今日绝不追尾盘，明早09:25按{band_name}({b_lo:.2f}~{b_hi:.2f})低吸 {eff_pos_cur}% 仓位{caution_note}；买后立刻挂 {stop_px:.2f} (-3.5%) 硬损。",
             },
         }
 
     hit_band = (cur_px > 0 and b_lo <= cur_px <= b_hi * 1.001)
     st_code = "BUY_TRIGGER" if hit_band else "T1_WAIT_DIP"
-    tone = "buy" if hit_band else "wait"
+    tone = ("warn" if is_macro_yellow else "buy") if hit_band else "wait"
     headline = (
-        f"🟢 已入{band_name}({b_lo:.2f}~{b_hi:.2f}) · 建议 {eff_pos_cur}% 仓" if hit_band
-        else f"🎯 今日可买 · 等回踩{band_name} {b_lo:.2f}~{b_hi:.2f}({eff_pos_cur}%仓)"
+        f"{yl_prefix}🟢 已入{band_name}({b_lo:.2f}~{b_hi:.2f}) · 建议 {eff_pos_cur}% 仓" if hit_band
+        else f"{yl_prefix}🎯 今日可买 · 等回踩{band_name} {b_lo:.2f}~{b_hi:.2f}({eff_pos_cur}%仓)"
     )
     action_line = (
         f"现价 {cur_px:.2f} 已精准落入{band_name}（{b_lo:.2f}~{b_hi:.2f}）！复验老王确认主力未偷跑即可介入 {eff_pos_cur}% 仓位{caution_note}；买后死守 {stop_px:.2f} 硬损，走好按 {exit_profile['rule_cn']} 执行。"
@@ -3447,6 +3498,7 @@ def evaluate_sys1_plugin_card(
         "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
         "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
         "hist_win": tmeta["hist_win"], "status": st_code, "tone": tone,
+        "macro_level": gate_lvl, "macro_warn_cn": macro_warn_cn,
         "allow_buy": True, "show_position": True, "suggested_pos_pct": eff_pos_cur,
         "pos_cons_pct": base_pos_cons, "pos_aggr_pct": base_pos_aggr, "rank_score": rank_score,
         "headline": headline, "sec_badge": sec_badge, "ruler": ruler, "exit_profile": exit_profile,
