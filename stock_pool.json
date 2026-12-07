@@ -1,5 +1,107 @@
 [
   {
+    "code": "002216",
+    "name": "三全食品",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破12.20点火",
+    "def_price": 11.16,
+    "res_price": 12.96
+  },
+  {
+    "code": "600301",
+    "name": "华锡有色",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破46.37点火",
+    "def_price": 42.48,
+    "res_price": 47.69
+  },
+  {
+    "code": "600320",
+    "name": "振华重工",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破4.34点火",
+    "def_price": 3.97,
+    "res_price": 4.43
+  },
+  {
+    "code": "603112",
+    "name": "华翔股份",
+    "group": "首板狙击·低位缩量真空板",
+    "source": "auto_sys2",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "首板狙击·低位缩量真空板",
+    "def_price": 16.29,
+    "res_price": 17.85,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "sub_tag": "F05_LOW_VAC",
+        "cond_name": "首板精锐·低位缩量真空板(q=0.001)",
+        "code": "603112",
+        "name": "华翔股份",
+        "date": "2026-12-07",
+        "close": 17.44,
+        "pct": 10.03,
+        "amt_wan": 48319.0,
+        "float_mv": 93.2,
+        "priority_tier": 0,
+        "score": 82.66,
+        "slot_weight": 0.25,
+        "max_slots": 2,
+        "gate_ok": true,
+        "report_mine_blocked": false,
+        "mv_tier": "中盘段(50~150亿)",
+        "turnover_pct": 5.28,
+        "turnover_zone": "GREEN_HEALTHY",
+        "win_chip": 100.0,
+        "ov_ratio": 0.0,
+        "udv10": 1.47,
+        "pos250": 42.8,
+        "ma10": 15.21,
+        "buy_window": [
+          "09:30",
+          "10:15"
+        ],
+        "dip_zone_px": [
+          17.18,
+          17.53
+        ],
+        "hard_break_px": 16.83,
+        "chase_ban_px": 17.61,
+        "exit_mode": "E1_HALF35_MA5",
+        "stop_soft_px": 16.41,
+        "stop_hard_px": 16.29,
+        "hist_edge_cn": "低位缩量真空(q=0.001): 胜率69.1% · PF2.80",
+        "hist_dark_audit": {
+          "zone": "GREEN",
+          "pass_audit": true,
+          "score_bonus": 8.0,
+          "dr_t0": 9.04,
+          "dr_3d_w": 9.04,
+          "inflection": false,
+          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+        },
+        "final_score": 90.66
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-07",
+    "sys2_signal_close": 17.44,
+    "sys2_score": 90.66
+  },
+  {
     "code": "000683",
     "name": "博源化工",
     "group": "四核·蓄势预备",
@@ -8,7 +110,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破6.38点火",
     "def_price": 5.79,
-    "res_price": 6.57
+    "res_price": 6.56
   },
   {
     "code": "002568",
@@ -29,21 +131,21 @@
         "name": "百润股份",
         "date": "2026-12-07",
         "close": 18.92,
-        "pct": 10,
-        "amt_wan": 43256,
+        "pct": 10.0,
+        "amt_wan": 45009.0,
         "float_mv": 143.6,
         "priority_tier": 2,
-        "score": 89.41,
+        "score": 89.5,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": true,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 3.12,
+        "turnover_pct": 3.24,
         "turnover_zone": "GREEN_HEALTHY",
-        "win_chip": 83.2,
-        "ov_ratio": 9,
-        "udv10": 1.93,
+        "win_chip": 83.3,
+        "ov_ratio": 9.0,
+        "udv10": 1.95,
         "pos250": 50.5,
         "ma10": 16.65,
         "buy_window": [
@@ -63,13 +165,13 @@
         "hist_dark_audit": {
           "zone": "NA",
           "pass_audit": true,
-          "score_bonus": 0,
+          "score_bonus": 0.0,
           "dr_t0": null,
           "dr_3d_w": null,
           "inflection": false,
           "reason": "L2_HIST_NA(历史暗盘未返回，保留原日K分并排后)"
         },
-        "final_score": 89.41
+        "final_score": 89.5
       }
     ],
     "sys2_cond_ids": [
@@ -77,7 +179,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 18.92,
-    "sys2_score": 89.41
+    "sys2_score": 89.5
   },
   {
     "code": "003010",
@@ -99,20 +201,20 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 24609,
+        "amt_wan": 25576.0,
         "float_mv": 66.3,
         "priority_tier": 2,
-        "score": 87.5,
+        "score": 87.54,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": true,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 3.83,
+        "turnover_pct": 4.0,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 87.3,
         "ov_ratio": 8.8,
-        "udv10": 1.31,
+        "udv10": 1.32,
         "pos250": 41.5,
         "ma10": 27.24,
         "buy_window": [
@@ -130,15 +232,15 @@
         "stop_hard_px": 27.38,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 7.35,
-          "dr_3d_w": 7.35,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 95.5
+        "final_score": 87.54
       }
     ],
     "sys2_cond_ids": [
@@ -146,7 +248,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 29.32,
-    "sys2_score": 95.5
+    "sys2_score": 95.54
   },
   {
     "code": "603919",
@@ -195,15 +297,15 @@
         "stop_soft_px": 16.18,
         "stop_hard_px": 16.06,
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 9.16,
-          "dr_3d_w": 7.67,
-          "inflection": true,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 1.21,
+          "inflection": false,
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 93.52
+        "final_score": 85.52
       }
     ],
     "sys2_cond_ids": [

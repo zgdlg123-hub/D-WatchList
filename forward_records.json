@@ -17,15 +17,15 @@
     "lw_mode": "未验老王",
     "status": "OPEN",
     "created_at": "2026-12-04 22:21:10",
-    "note": "持有第0/2天（浮盈+3.87%）",
+    "note": "持有第0/2天（浮盈+3.05%）",
     "updated_at": "2026-12-04 22:21:11",
     "track": "SYS2_F05",
     "entry_date": "2026-12-07",
     "entry_price": 17.22,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 3.87,
-    "alt_ret": 3.87
+    "primary_ret": 3.05,
+    "alt_ret": 3.05
   },
   "TOP90_2026-12-04_000417": {
     "id": "TOP90_2026-12-04_000417",
@@ -585,9 +585,9 @@
     "entry_price": 7.98,
     "exit_date": "",
     "hold_days": 1,
-    "primary_ret": 5.06,
-    "alt_ret": 5.06,
-    "note": "持有第1/35天（浮盈+5.06%）"
+    "primary_ret": 4.69,
+    "alt_ret": 4.69,
+    "note": "持有第1/35天（浮盈+4.69%）"
   },
   "HOLD_2026-12-03_002967": {
     "id": "HOLD_2026-12-03_002967",
@@ -3765,9 +3765,9 @@
     "entry_price": 7.98,
     "exit_date": "",
     "hold_days": 1,
-    "primary_ret": 5.06,
-    "alt_ret": 5.06,
-    "note": "持有第1/35天（浮盈+5.06%）"
+    "primary_ret": 4.69,
+    "alt_ret": 4.69,
+    "note": "持有第1/35天（浮盈+4.69%）"
   },
   "TOP90_2026-12-03_600800": {
     "id": "TOP90_2026-12-03_600800",
@@ -4281,9 +4281,9 @@
     "entry_price": 20.58,
     "exit_date": "",
     "hold_days": 1,
-    "primary_ret": -2.92,
-    "alt_ret": -2.92,
-    "note": "持有第1/35天（浮盈-2.92%）"
+    "primary_ret": -2.78,
+    "alt_ret": -2.78,
+    "note": "持有第1/35天（浮盈-2.78%）"
   },
   "SYS2_F05|2026-12-07|603112": {
     "id": "SYS2_F05|2026-12-07|603112",
