@@ -371,6 +371,7 @@ def analyze_stock_sys2_v193(
     f05_exit_mode: str = "S4_SUPRES",
     force_chart: bool = False,
     black_swan_info: Optional[Dict[str, Any]] = None,
+    sys2_gate: Optional[Dict[str, Any]] = None,
 ) -> Optional[Dict[str, Any]]:
     q = q or {}
     code = str(q.get("code") or "").strip()
@@ -585,38 +586,49 @@ def analyze_stock_sys2_v193(
             "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
         }
 
-    # 5) 大盘/财报雷窗/避周一总闸
-    if not bool(best_h.get("gate_ok", True)):
-        gate_reasons = []
-        if best_h.get("report_mine_blocked"):
-            gate_reasons.append("处于1月下旬/4月下旬财报暴雷回避窗")
+    # 5) V26.4 两档大盘与星期总闸（🔴红锁停手 / 🟡黄灯减半仓可做 / 🟢绿灯正常轻仓）
+    sg = sys2_gate if isinstance(sys2_gate, dict) else {}
+    hard_reasons = list(sg.get("f05_hard_reasons") or [])
+    warn_reasons = list(sg.get("f05_warn_reasons") or [])
+    if best_h.get("report_mine_blocked") and "财报暴雷回避窗" not in " ".join(hard_reasons):
+        hard_reasons.append("处于1月下旬/4月下旬财报暴雷回避窗")
+    if not sg:
         if not sh_bull20:
-            gate_reasons.append("上证跌破20日线")
-        if not sh_ma60_safe:
-            gate_reasons.append("上证未站稳60日线")
-        if not mkt_up_ok:
-            gate_reasons.append("未达暖盘或实际买入日为周一避坑日")
+            hard_reasons.append("上证跌破20日线")
         if not nuke_safe:
-            gate_reasons.append("市场跌停过多情绪安全带关闭")
-        gate_cn = " ＋ ".join(gate_reasons) if gate_reasons else "本系统大盘开关关闭"
+            hard_reasons.append("跌停过多情绪崩盘")
+        if sh_bull20 and (not sh_ma60_safe):
+            warn_reasons.append("上证未站稳60日线")
+        if not mkt_up_ok:
+            warn_reasons.append("广度略低或周一首板偏弱(建议半仓)")
+
+    s2_lvl = "RED" if hard_reasons else ("YELLOW" if warn_reasons else "GREEN")
+    if s2_lvl == "RED":
+        gate_cn = " ＋ ".join(hard_reasons)
         return {
             "strategy_id": SYS2_UI_META["strategy_id"], "room_name": SYS2_UI_META["room_name"],
             "matched": True, "cond_id": "COND_F05_LOCK",
             "tier_icon": t_icon, "tier_cn": t_cn, "style_cn": style_cn,
             "priority": prio["rank"], "priority_tier": 4 - prio["rank"],
             "score": score_val, "chase_ban_px": chase_ban_px,
-            "status": "MACRO_LOCK", "tone": "warn",
+            "status": "MACRO_LOCK", "tone": "stop", "macro_level": "RED",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
-            "headline": f"🚫 首板与明暗盘双合格 · 遇大盘总闸暂锁（{gate_cn}）",
+            "headline": f"🔴 首板大盘红锁停手（{gate_cn}）",
             "ruler": ruler, "exit_profile": exit_profile,
             "plain_diag": {
                 "status_line": status_line, "money_line": money_line,
-                "action_line": f"个股与明暗盘双过关，但触发首板大盘/周一总闸（{gate_cn}），今日管住手不开新仓。",
+                "action_line": f"个股与明暗盘双过关，但触发首板硬红锁（{gate_cn}），严格停手不开新仓。",
             },
             "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
         }
 
-    # 6) 首板纯锁 V26.2 低吸执行卡（挂 -2.0%，禁 >+1.0% 或 <-3.5%，4~5日撑压闭环硬损 -3.5%）
+    # 6) 绿灯正常20%轻仓 / 黄灯自动减半至10%仓可做
+    is_s2_yellow = (s2_lvl == "YELLOW")
+    s2_warn_cn = " ＋ ".join(warn_reasons) if is_s2_yellow else ""
+    eff_slot_pct = round(slot_pct * 0.5, 1) if is_s2_yellow else slot_pct
+    yl2_prefix = "🟡黄灯半仓 · " if is_s2_yellow else ""
+    yl2_note = f"（🟡黄灯提示：{s2_warn_cn}，已自动减半仓至 {eff_slot_pct:g}%）" if is_s2_yellow else ""
+
     dip_lim, hard_stop = ruler["buy_lo"], ruler["stop_line"]
     brk_px = round(ref_c * (1.0 + s2core.SYS2_CONFIG["COND_F05_LOCK"]["hard_break_pct"] / 100.0), 2)
     warn3_prefix = "⚠️3级过热/缩量慎碰 · " if prio["rank"] == 3 else ""
@@ -628,13 +640,14 @@ def analyze_stock_sys2_v193(
             "tier_icon": t_icon, "tier_cn": t_cn, "style_cn": style_cn,
             "priority": prio["rank"], "priority_tier": 4 - prio["rank"],
             "score": score_val, "chase_ban_px": chase_ban_px,
-            "status": "T0_READY", "tone": "warn" if prio["rank"] == 3 else "wait",
-            "allow_buy": False, "show_position": prio["rank"] < 3, "suggested_pos_pct": (slot_pct if prio["rank"] < 3 else 0),
-            "headline": f"{warn3_prefix}📋 今日首板过关 · 明09:25挂 {dip_lim:.2f}(-2.0%)低吸",
+            "status": "T0_READY", "tone": "warn" if (prio["rank"] == 3 or is_s2_yellow) else "wait",
+            "macro_level": s2_lvl, "macro_warn_cn": s2_warn_cn,
+            "allow_buy": False, "show_position": prio["rank"] < 3, "suggested_pos_pct": (eff_slot_pct if prio["rank"] < 3 else 0),
+            "headline": f"{warn3_prefix}{yl2_prefix}📋 今日首板过关 · 明09:25挂 {dip_lim:.2f}(-2.0%)低吸({eff_slot_pct:g}%仓)",
             "ruler": ruler, "exit_profile": exit_profile,
             "plain_diag": {
                 "status_line": status_line, "money_line": money_line,
-                "action_line": f"明日 09:25 挂 {dip_lim:.2f}(-2.0%) 低吸 {slot_pct:g}% 轻仓（严避周一）；高开超 {chase_ban_px:.2f}(+1.0%) 或低开破 {brk_px:.2f}(-3.5%) 直接作废。买后走 4~5 日撑压闭环（硬损 {hard_stop:.2f}/-3.5%，冲+3.5%抬保本+0.3%）。",
+                "action_line": f"明日 09:25 挂 {dip_lim:.2f}(-2.0%) 低吸 {eff_slot_pct:g}% 仓{yl2_note}；高开超 {chase_ban_px:.2f}(+1.0%) 或低开破 {brk_px:.2f}(-3.5%) 直接作废。买后走 4~5 日撑压闭环（硬损 {hard_stop:.2f}/-3.5%，冲+3.5%抬保本+0.3%）。",
             },
             "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
         }
@@ -644,15 +657,15 @@ def analyze_stock_sys2_v193(
     if cur_px > chase_ban_px:
         st_c, tone = "T1_WAIT_DIP", "warn"
         hl = f"⛔ 高开超+1.0%禁追({cur_px:.2f}>{chase_ban_px:.2f}) · 直接放弃"
-        act_l = f"严禁高开追击！只有回踩至 {dip_lim:.2f}(-2.0%) 附近且明暗盘健康才轻仓低吸，未触即弃。"
+        act_l = f"严禁高开追击！只有回踩至 {dip_lim:.2f}(-2.0%) 附近且明暗盘健康才低吸，未触即弃。"
     elif is_confirm or in_zone:
-        st_c, tone = "BUY_TRIGGER", ("warn" if prio["rank"] == 3 else "buy")
-        hl = f"{warn3_prefix}🟢 已触-2.0%低吸位({dip_lim:.2f}) · 轻仓{slot_pct:g}%"
-        act_l = f"现价 {cur_px:.2f} 已触及 -2.0% 低吸位（{dip_lim:.2f}），复刷暗盘健康即可轻仓 {slot_pct:g}% 买入；买后走 4~5 日撑压闭环，硬损 {hard_stop:.2f}(-3.5%)！"
+        st_c, tone = "BUY_TRIGGER", ("warn" if (prio["rank"] == 3 or is_s2_yellow) else "buy")
+        hl = f"{warn3_prefix}{yl2_prefix}🟢 已触-2.0%低吸位({dip_lim:.2f}) · 建议{eff_slot_pct:g}%仓"
+        act_l = f"现价 {cur_px:.2f} 已触及 -2.0% 低吸位（{dip_lim:.2f}），复刷暗盘健康即可按 {eff_slot_pct:g}% 仓买入{yl2_note}；买后走 4~5 日撑压闭环，硬损 {hard_stop:.2f}(-3.5%)！"
     else:
-        st_c, tone = "T1_WAIT_DIP", "wait"
-        hl = f"{warn3_prefix}🎯 今日首板可买 · 挂 {dip_lim:.2f}(-2.0%)低吸({slot_pct:g}%仓)"
-        act_l = f"绝不追高！挂单 {dip_lim:.2f}(-2.0%) 低吸 {slot_pct:g}% 轻仓，高开超 {chase_ban_px:.2f}(+1.0%) 或砸穿 {brk_px:.2f}(-3.5%) 作废。"
+        st_c, tone = "T1_WAIT_DIP", ("warn" if is_s2_yellow else "wait")
+        hl = f"{warn3_prefix}{yl2_prefix}🎯 今日首板可买 · 挂 {dip_lim:.2f}(-2.0%)低吸({eff_slot_pct:g}%仓)"
+        act_l = f"绝不追高！挂单 {dip_lim:.2f}(-2.0%) 低吸 {eff_slot_pct:g}% 仓{yl2_note}，高开超 {chase_ban_px:.2f}(+1.0%) 或砸穿 {brk_px:.2f}(-3.5%) 作废。"
 
     return {
         "strategy_id": SYS2_UI_META["strategy_id"], "room_name": SYS2_UI_META["room_name"],
@@ -660,8 +673,8 @@ def analyze_stock_sys2_v193(
         "tier_icon": t_icon, "tier_cn": t_cn, "style_cn": style_cn,
         "priority": prio["rank"], "priority_tier": 4 - prio["rank"],
         "score": score_val, "chase_ban_px": chase_ban_px,
-        "status": st_c, "tone": tone,
-        "allow_buy": prio["rank"] < 3, "show_position": prio["rank"] < 3, "suggested_pos_pct": (slot_pct if prio["rank"] < 3 else 0),
+        "status": st_c, "tone": tone, "macro_level": s2_lvl, "macro_warn_cn": s2_warn_cn,
+        "allow_buy": prio["rank"] < 3, "show_position": prio["rank"] < 3, "suggested_pos_pct": (eff_slot_pct if prio["rank"] < 3 else 0),
         "headline": hl, "ruler": ruler, "exit_profile": exit_profile,
         "plain_diag": {"status_line": status_line, "money_line": money_line, "action_line": act_l},
         "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
