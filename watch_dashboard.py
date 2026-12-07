@@ -2221,6 +2221,13 @@ def main():
         if sys1_card.get("status") == "REJECT":
             s1_cap = min(s1_cap, 40 if (pt in v98.V19_CORE_POOLS) else 35)
         rank_sc = int(min(max(int(sys1_card.get("rank_score") or focus_sc) + hub_delta, 0), s1_cap))
+        # V25.5 补齐时序闭环：在 deep_audit_full 算完后，统一把筹码三因子(压顶/盈亏比/脚下承接)阶梯加减分落盘到四核得分！
+        if isinstance(deep_audit_full, dict) and (pt in v98.V19_CORE_POOLS) and sys1_card.get("status") not in ("REJECT", "LW_STANDBY"):
+            rank_sc = v98.apply_sys1_chip_adjustment(
+                rank_sc, pool_type=pt, deep_audit=deep_audit_full,
+                is_zt=bool(res.get("is_zt")), has_lw=bool(lw_3layer.get("has_lw")),
+            )
+            rank_sc = int(min(max(rank_sc, 0), s1_cap))
         sys1_card["rank_score"] = rank_sc
 
         # 兼容顶层 signal/signal_tip（始终以严格四级漏斗后的卡片结论为准，绝不出现天正电气式误导）
