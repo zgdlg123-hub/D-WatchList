@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧭 三核实战驾驶舱 V25.2 · 四核波段 × 首板纯锁 × 超短圣杯</title>
+  <title>🧭 三核实战驾驶舱 V25.3 · 四核波段 × 首板纯锁 × 超短圣杯</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -787,7 +787,8 @@
     .stk-name { font-size: 13.6px; font-weight: 800; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-sub { font-size: 10.6px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stk-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
-    .chip { display: inline-block; padding: 1.5px 5.5px; border-radius: 5px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .stk-info { min-width: 0; overflow: hidden; }
+    .chip { display: inline-block; padding: 1.5px 5.5px; border-radius: 5px; font-size: 10px; font-weight: 800; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
     .chip.gold { background: rgba(255,212,102,0.18); color: var(--gold); border: 1px solid rgba(255,212,102,0.48); }
     .chip.dual { background: linear-gradient(135deg, #f59e0b, #ef233c); color: #fff; }
     .chip.prime5 { background: linear-gradient(135deg, #fff3b0 0%, #f59e0b 52%, #e11d48 100%); color: #160900; border: 1px solid #fef08a; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.42); font-weight: 900; }
@@ -838,6 +839,13 @@
     .bm-hold { background: rgba(56,189,248,0.22); border-color: rgba(125,211,252,0.50); color: #bae6fd; }
     .bm-hold.on { background: #b45309; color: #fef08a; border-color: #f59e0b; }
     .bm-lw { background: rgba(20,184,166,0.22); border-color: rgba(94,234,212,0.48); color: #5eead4; }
+    .bm-lw.need { background: linear-gradient(135deg, rgba(250,204,21,0.28), rgba(245,158,11,0.28)); border-color: rgba(250,204,21,0.68); color: #fde047; }
+    .bm-lw.stale { background: rgba(245,158,11,0.20); border-color: rgba(251,191,36,0.55); color: #fcd34d; }
+    .bm-lw.done { background: rgba(34,197,94,0.10); border-color: rgba(74,222,128,0.30); color: #86efac; opacity: 0.86; }
+    .top-chip.lw-fast-btn.all-fresh { background: rgba(20,184,166,0.16); border: 1px solid rgba(94,234,212,0.45); color: #5eead4; box-shadow: none; }
+    html[data-theme="ivory_gold"] .top-chip.lw-fast-btn.all-fresh { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    html[data-theme="ivory_gold"] .bm-lw.done { background: #ecfdf5; border-color: #86efac; color: #15803d; }
+    html[data-theme="ivory_gold"] .bm-lw.need { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
     .bm-del { background: rgba(239,68,68,0.20); border-color: rgba(255,107,129,0.48); color: #ff8a98; }
     html[data-theme="ivory_gold"] .bm-hold { background: #0284c7; color: #fff; border-color: transparent; }
     html[data-theme="ivory_gold"] .bm-lw { background: #ccfbf1; color: #0f766e; }
@@ -1625,7 +1633,7 @@ body.kb-open .mob-bnav{display:none !important;}
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title">🧭 三核驾驶舱 V25.2</h1>
+          <h1 class="th-title">🧭 三核驾驶舱 V25.3</h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 偏旧·刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
@@ -2516,30 +2524,34 @@ function calcSys1RankScoreJs(r, mp, ap, amtW) {
   const totPct = hasAmt ? (tot / amt * 100.0) : 0.0;
   let lwSc = 0.0;
 
+  const mpPct = hasAmt ? (mp / amt * 100.0) : 0.0;
+  const divPct = hasAmt ? (apPct - mpPct) : 0.0;
+  const isTrapSci = hasAmt && mpPct >= 3.5 && apPct <= -3.0 && divPct <= -6.5;
+
   if (isCore) {
-    if (mp > 0 && ap < 0) lwSc = -25.0;
-    else if (mp > 0 && ap > 0) lwSc = 18.0 + (hasAmt ? Math.min(totPct * 3.0, 17.0) : Math.min(tot / 180.0, 17.0));
-    else if (ap > 0 && mp <= 0) lwSc = (tot >= 0 || ap >= Math.abs(mp) * 0.55) ? (14.0 + (hasAmt ? Math.min(apPct * 2.8, 16.0) : Math.min(ap / 200.0, 16.0))) : 2.0;
-    else lwSc = ((hasAmt && totPct <= -1.5) || tot <= -500.0) ? -22.0 : -6.0;
+    // V25.3 占实时成交额百分比定量标准（1:1 对齐 core_v98.py，告别绝对金额一刀切）
+    if (isTrapSci) lwSc = -25.0;
+    else if ((hasAmt && (totPct <= -3.0 || apPct <= -3.5)) || (!hasAmt && tot <= -1200.0)) lwSc = -22.0;
+    else if ((hasAmt && (apPct >= 2.0 || totPct >= 2.0)) || (!hasAmt && ap >= 300.0)) lwSc = 22.0 + (hasAmt ? Math.min(Math.max(totPct, apPct) * 2.6, 13.0) : Math.min(Math.max(tot, ap) / 200.0, 13.0));
+    else if ((hasAmt && (apPct >= 0.3 || totPct >= 0.0)) || (!hasAmt && (ap > 0 || tot >= 0))) lwSc = 14.0 + (hasAmt ? Math.min(Math.max(apPct, totPct, 0.0) * 2.4, 12.0) : Math.min(Math.max(ap, tot, 0.0) / 220.0, 12.0));
+    else lwSc = 6.0;
   } else if (pt === "COIL_PREP") {
-    if (mp > 0 && ap > 0) lwSc = 11.0;
-    else if (ap > 0 && mp <= 0) lwSc = tot >= 0 ? 8.0 : 2.0;
-    else if ((mp > 0 && ap < 0) || (mp < 0 && ap < 0)) lwSc = -18.0;
-    else lwSc = tot < 0 ? -8.0 : 0.0;
+    if (isTrapSci || (hasAmt && totPct <= -3.5)) lwSc = -18.0;
+    else if (ap > 0 && tot >= 0) lwSc = 11.0;
+    else if (ap > 0) lwSc = 6.0;
+    else lwSc = 0.0;
   } else if (pt === "DRAGON") {
-    if (mp > 0 && ap < 0) lwSc = -25.0;
-    else if (mp > 0 && ap > 0) lwSc = (!hasAmt || totPct >= 1.2) ? (12.0 + (hasAmt ? Math.min(totPct * 2.0, 8.0) : Math.min(tot / 250.0, 8.0))) : 4.0;
-    else if (ap > 0 && mp <= 0) lwSc = ((tot >= 0 || ap >= Math.abs(mp) * 0.70) && (!hasAmt || apPct >= 1.2)) ? (10.0 + (hasAmt ? Math.min(apPct * 1.8, 7.0) : Math.min(ap / 250.0, 7.0))) : -12.0;
-    else lwSc = -20.0;
+    if (isTrapSci || (hasAmt && (totPct <= -3.0 || apPct <= -3.5))) lwSc = -22.0;
+    else if (apPct >= 1.5 || totPct >= 1.5) lwSc = 12.0 + (hasAmt ? Math.min(Math.max(totPct, apPct) * 2.0, 8.0) : Math.min(tot / 250.0, 8.0));
+    else if (ap > 0 || tot >= 0) lwSc = 8.0;
+    else lwSc = 2.0;
   } else {
-    if (mp > 0 && ap < 0) lwSc = -18.0;
-    else if (mp > 0 && ap > 0) lwSc = (hasAmt && totPct < 1.2) ? Math.min(totPct * 3.0, 5.0) : (8.0 + (hasAmt ? Math.min(totPct * 1.5, 6.0) : Math.min(tot / 300.0, 6.0)));
-    else if (ap > 0 && mp <= 0) {
-      if (hasAmt && apPct < 1.2) lwSc = Math.min(apPct * 2.5, 4.0);
-      else if (tot >= 0) lwSc = 7.0 + (hasAmt ? Math.min(apPct * 1.5, 5.0) : Math.min(ap / 300.0, 5.0));
-      else if (ap >= Math.abs(mp) * 0.65) lwSc = Math.min(3.0 + (hasAmt ? apPct * 0.8 : ap / 500.0), 6.0);
-      else lwSc = -10.0;
-    } else lwSc = -18.0;
+    // 自选/诊股非核心态：占比定量计算，正常洗盘不误杀
+    if (isTrapSci) lwSc = -18.0;
+    else if ((hasAmt && (totPct <= -4.5 || apPct <= -4.0)) || (!hasAmt && tot <= -1500.0)) lwSc = -16.0;
+    else if ((hasAmt && (apPct >= 2.0 || totPct >= 2.0)) || (!hasAmt && ap >= 300.0)) lwSc = 14.0;
+    else if ((hasAmt && (apPct >= 0.3 || totPct >= 0.0)) || (!hasAmt && (ap > 0 || tot >= 0))) lwSc = 10.0;
+    else lwSc = 4.0;
   }
   return Math.max(0, Math.min(capMax, Math.round(base + lwSc)));
 }
@@ -3106,6 +3118,12 @@ function recalcRowAfterLaowangJs(r) {
     summary: `${dayText}。波段差分：${shortBadge}。`,
   });
 
+  // 先同步更新六维全息诊股/超短圣杯分（供下方全类型卡片立即复用最新结论）
+  if (r.deep_audit || r.diag_6d) {
+    const kEntry = KLINE_MEM[String(r.code || "").trim()];
+    r.diag_6d = calcSixDimDiagJs(kEntry ? kEntry.bars : null, r, r.deep_audit, r.lw_3layer);
+  }
+
   // 静态基因底分永久保真，实时总分按最新老王动态计算
   const newRankSc = calcSys1RankScoreJs(r, mp, ap, amtW);
   r.rank_score = newRankSc;
@@ -3113,7 +3131,20 @@ function recalcRowAfterLaowangJs(r) {
 
   let revived = false, demoted = false;
 
-  // === 四核波段双向状态机 ===
+  // 持仓行同步刷新老王文案并清除任何残留 WAIT_LW 冻结状态
+  if (r.sys1_card && isHold) {
+    r.sys1_card.plain_diag = r.sys1_card.plain_diag || {};
+    r.sys1_card.plain_diag.money_line = r.lw_3layer.summary;
+    if (r.sys1_card.status === "WAIT_LW" || /尚未验老王|待验老王/.test(String(r.sys1_card.headline || ""))) {
+      r.sys1_card.status = "HOLD_SAFE";
+      r.sys1_card.tone = tier === "red" ? "warn" : "hold";
+      r.sys1_card.headline = tier === "red"
+        ? "⚠️ 持仓老王偏弱 · 盯紧止损与分时均价"
+        : "💼 持仓守护中 · 老王主力资金已验";
+    }
+  }
+
+  // === 四核波段 & 自选诊股全量双向状态机（V25.3 彻底根治自选股冻结「尚未验老王 / 旧红牌」） ===
   if (r.sys1_card && !isHold) {
     r.sys1_card.plain_diag = r.sys1_card.plain_diag || {};
     r.sys1_card.plain_diag.money_line = r.lw_3layer.summary;
@@ -3121,7 +3152,7 @@ function recalcRowAfterLaowangJs(r) {
       r.rank_score = Math.min(newRankSc, 35); r.sys1_card.rank_score = r.rank_score;
       r.sys1_card.status = "REJECT"; r.sys1_card.tone = "stop";
       r.sys1_card.allow_buy = false; r.sys1_card.show_position = false; r.sys1_card.suggested_pos_pct = 0;
-      r.sys1_card.headline = "❌ 硬伤否决·建议清理（亏损/黑天鹅/红牌）";
+      r.sys1_card.headline = "❌ 硬伤否决·建议清理（黑天鹅/排雷红牌）";
       r.sys1_card.plain_diag.action_line = "触发静态不可逆硬伤，直接放弃！";
     } else if (tier === "red") {
       // 无静态硬伤的策略好票：绝不判死刑，软降级入「🧊 策略备选池(LW_STANDBY)」等待盘中翻红复活！
@@ -3138,7 +3169,7 @@ function recalcRowAfterLaowangJs(r) {
       } else {
         r.sys1_card.status = "REJECT"; r.sys1_card.tone = "stop";
         r.sys1_card.allow_buy = false; r.sys1_card.show_position = false; r.sys1_card.suggested_pos_pct = 0;
-        r.sys1_card.headline = "❌ 非主战形态且老王出逃 · 暂不关注";
+        r.sys1_card.headline = "🔴 老王异常出逃 · 暂不介入";
         r.sys1_card.plain_diag.action_line = `否决原因：${veto}。`;
       }
       if (r.deep_audit) {
@@ -3178,14 +3209,34 @@ function recalcRowAfterLaowangJs(r) {
           revived = true;
           r._lw_revived_ts = r.lw_ts || getBjNow().full;
         }
+      } else {
+        // V25.3 非四核自选/诊股/超短圣杯：验完老王立刻刷新卡片状态，彻底清除「尚未验老王」与过期红牌！
+        const d6Now = r.diag_6d || getNormalizedDiag6d(r);
+        const dTot = d6Now ? Number(d6Now.total || 0) : Math.max(0, newRankSc);
+        const dLbl = isSys3Row(r) ? "杯" : "诊";
+        const isZtNow = Boolean(r.is_zt) || Number(r.change_pct || 0) >= 9.5;
+        r.sys1_card.status = "WATCH_DIAG";
+        r.sys1_card.allow_buy = false;
+        r.sys1_card.show_position = false;
+        r.sys1_card.suggested_pos_pct = 0;
+        if (isZtNow) {
+          r.sys1_card.tone = "warn";
+          r.sys1_card.headline = `🟡 ${dLbl}${dTot}分 · 已涨停别追，等明回踩`;
+        } else if (dTot >= 82) {
+          r.sys1_card.tone = "buy";
+          r.sys1_card.headline = `🟢 ${(d6Now && d6Now.power_tier) || "极强"} ${dLbl}${dTot}分 · T0尾盘/次日低吸`;
+        } else if (dTot >= 70) {
+          r.sys1_card.tone = "wait";
+          r.sys1_card.headline = `🟡 ${(d6Now && d6Now.power_tier) || "良好"} ${dLbl}${dTot}分 · 等回踩真支撑低吸`;
+        } else {
+          r.sys1_card.tone = "warn";
+          r.sys1_card.headline = `🟠 ${dLbl}${dTot}分 · 观察蓄势勿盲追`;
+        }
+        r.sys1_card.plain_diag.action_line = (d6Now && d6Now.grade)
+          ? `老王验资已完成（${d6Now.summary || d6Now.grade}）；未命中四核波段主战，按诊股/圣杯真支撑位执行。`
+          : "老王验资已完成，请结合真支撑位与筹码压力决策。";
       }
     }
-  }
-
-  // 同步更新六维全息诊股分
-  if (r.deep_audit || r.diag_6d) {
-    const kEntry = KLINE_MEM[String(r.code || "").trim()];
-    r.diag_6d = calcSixDimDiagJs(kEntry ? kEntry.bars : null, r, r.deep_audit, r.lw_3layer);
   }
 
   // === 首板与起爆双向状态机（同步支持从备选池无损复活！） ===
@@ -3337,6 +3388,9 @@ function mergeLocalCachesIntoState() {
     const lc = lwMap[c];
     if (lc && (!r.lw_ts || String(lc.ts || "") >= String(r.lw_ts || ""))) {
       r.lw_mingpan = lc.mp; r.lw_anpan = lc.ap; r.lw_ts = lc.ts || r.lw_ts;
+      recalcRowAfterLaowangJs(r);
+    } else if ((r.lw_3layer && r.lw_3layer.has_lw) || !isNaN(parseWan(r.lw_mingpan)) || !isNaN(parseWan(r.lw_anpan))) {
+      // V25.3 启动自愈：云端已有老王数据时立刻按最新占比标准重算卡片，绝不残留「尚未验老王」或旧红牌
       recalcRowAfterLaowangJs(r);
     }
   });
@@ -3574,10 +3628,23 @@ function updateTopControls() {
   const dBox = document.getElementById("diagStudioBox");
   if (dBox) dBox.classList.toggle("show", ACTIVE_ROOM === "diag");
 
-  const tsLw = document.getElementById("tsBtnLw");
-  if (tsLw) {
+  const btnLw = document.getElementById("btnSmartLw");
+  if (btnLw) {
     const unvCnt = rows.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw)).length;
-    tsLw.textContent = unvCnt > 0 ? `(${unvCnt}未验)` : "";
+    const staleCnt = rows.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && getLwAgeMinutesJs(r.lw_ts) >= 20).length;
+    if (unvCnt > 0) {
+      btnLw.className = "top-chip lw-fast-btn";
+      btnLw.innerHTML = `⚡ 验老王<span id="tsBtnLw">(${unvCnt}未验)</span>`;
+    } else if (staleCnt > 0) {
+      btnLw.className = "top-chip lw-fast-btn";
+      btnLw.innerHTML = `🔄 复验老王<span id="tsBtnLw">(${staleCnt}过期)</span>`;
+    } else if (rows.length > 0) {
+      btnLw.className = "top-chip lw-fast-btn all-fresh";
+      btnLw.innerHTML = `✅ 老王已全验<span id="tsBtnLw"></span>`;
+    } else {
+      btnLw.className = "top-chip lw-fast-btn";
+      btnLw.innerHTML = `⚡ 验老王<span id="tsBtnLw"></span>`;
+    }
   }
 }
 
@@ -3588,7 +3655,7 @@ function buildV25CdgStripHtml() {
     : rows.filter(x => x && x.diag_6d && Number(x.diag_6d.pre_total || 0) >= 80 && !x.diag_6d.is_zombie).length;
   const kTxt = k >= 8 ? `🔥 群体大共振(K=${k}·满火力)` : (k >= 5 ? `🟢 中度共振(K=${k}·标准仓)` : `🟡 孤立零星(K=${k}·轻仓防雷)`);
   return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);font-size:11.5px;line-height:1.55;">
-    <div style="font-weight:700;color:#fbbf24;">⚡ V25.0 三档零水分战术标尺 ｜ 今日超短共振：${kTxt}</div>
+    <div style="font-weight:700;color:#fbbf24;">⚡ V25.3 三档零水分战术标尺 ｜ 今日超短共振：${kTxt}</div>
     <div style="opacity:.92;">🛡️ <b>稳健圣杯(C档)</b> 6年+261% / 回撤-10.9%(6年全正) ｜ ⚔️ <b>猛攻圣杯(G档)</b> +405% / -14.7%(6年全正) ｜ 👑 <b>最猛三剑(D档)</b> +555% / -16.6%</div>
   </div>`;
 }
@@ -4106,13 +4173,14 @@ function _extractRowMeta(r, forcedSys) {
         ? "⏳ 尚未验老王 · 暂不定好坏（先点⚡验资出结果）"
         : "⏳ 尚未验老王 · 暂不定好坏（先验老王再看结论）");
     tone = "wait";
-  } else if ((isDiagRoom || isSys3Room) && d6Obj) {
+  } else if ((isDiagRoom || isSys3Room || (!isH && isWatchlistOnly(r) && !r.sys1_active && !r.sys2_active)) && d6Obj) {
     const isZtD = Boolean(r.is_zt) || chg >= 9.5;
-    if (d6Obj.lw_sci_level === "red") { headlineShow = `🔴 ${d6Obj.power_tier || "避雷"} · 老王异常出逃否决`; tone = "stop"; }
-    else if (isZtD) { headlineShow = `🟡 杯${d6Obj.total}分 · 已涨停别追，等明回踩`; tone = "warn"; }
-    else if (d6Obj.total >= 82) { headlineShow = `🟢 ${d6Obj.power_tier || "极强"} 杯${d6Obj.total}分 · T0尾盘/次日-2%~+1%低吸`; tone = "buy"; }
-    else if (d6Obj.total >= 70) { headlineShow = `🟡 ${d6Obj.power_tier || "强"} 杯${d6Obj.total}分 · 等回踩真支撑低吸`; tone = "wait"; }
-    else { headlineShow = `🟠 杯${d6Obj.total}分 · 观察蓄势勿盲追`; tone = "warn"; }
+    const dLblV = (isSys3Room || isSys3Row(r)) ? "杯" : "诊";
+    if (d6Obj.lw_sci_level === "red" || lw3.tier === "red") { headlineShow = `🔴 ${d6Obj.power_tier || "避雷"} · 老王异常出逃否决`; tone = "stop"; }
+    else if (isZtD) { headlineShow = `🟡 ${dLblV}${d6Obj.total}分 · 已涨停别追，等明回踩`; tone = "warn"; }
+    else if (d6Obj.total >= 82) { headlineShow = `🟢 ${d6Obj.power_tier || "极强"} ${dLblV}${d6Obj.total}分 · T0尾盘/次日-2%~+1%低吸`; tone = "buy"; }
+    else if (d6Obj.total >= 70) { headlineShow = `🟡 ${d6Obj.power_tier || "良好"} ${dLblV}${d6Obj.total}分 · 等回踩真支撑低吸`; tone = "wait"; }
+    else { headlineShow = `🟠 ${dLblV}${d6Obj.total}分 · 观察蓄势勿盲追`; tone = "warn"; }
   } else if (false && isDiagRoom && d6Obj) {
     const isZtD = Boolean(r.is_zt) || chg >= 9.5;
     if (lw3.tier === "red") { headlineShow = "🔴 主力暗盘出逃 · 暂别接盘"; tone = "stop"; }
@@ -4147,7 +4215,15 @@ function _extractRowMeta(r, forcedSys) {
     ? `<span class="lw-ts-pill ${lwStale ? 'stale' : ''}">🕒 ${esc(lwTsFmt || "已验")}${lwStale ? `·已过${Math.min(lwAgeM, 99)}分请复验` : "·鲜活"}</span>${lwPulseHtml}`
     : `<span class="lw-ts-pill miss">⏳ 未验老王</span>`;
 
-  return { c, viewSys, card, headlineShow, lw3, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, lwTsTag };
+  // V25.3 终极保险锁：已验老王绝不允许出现「尚未验老王 / 待验老王」冻结文案！
+  if (hasLw && /尚未验老王|待验老王/.test(String(headlineShow || ""))) {
+    const dTotFb = d6Obj ? Number(d6Obj.total || 0) : Math.round(Number(r.rank_score || 0));
+    headlineShow = isH
+      ? `💼 持仓守护中 · 老王已验(${lw3.tier === "red" ? "注意出逃" : "资金健康"})`
+      : (lw3.tier === "red" ? "🔴 老王异常出逃 · 暂不介入" : `🟢 老王已验 · 综合${dTotFb}分，按价格条执行`);
+    tone = lw3.tier === "red" ? "stop" : (isH ? "hold" : "wait");
+  }
+  return { c, viewSys, card, headlineShow, lw3, lwStale, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, lwTsTag };
 }
 
 function _fmtCompactLwSub(lw3) {
@@ -4192,7 +4268,7 @@ function buildStockRowHtml(r, forcedSys) {
         <div class="act-grid">
           <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${r.need_calc ? '⚡秒算' : '📊体检'}</button>
           <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼卖出' : '+买入'}</button>
-          <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">⚡验资</button>
+          <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '⚡去验资' : (m.lwStale ? '🔄复验' : '✓已验')}</button>
           <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')">🗑️删</button>
         </div>
       </td>
@@ -4228,7 +4304,7 @@ function buildStockCardHtml(r, forcedSys) {
       </div>
       <div class="sc-lw-row">${lwLine}</div>
       <div class="sc-acts v24">
-        <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">⚡ 验老王</button>
+        <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '⚡ 去验老王' : (m.lwStale ? '🔄 复验老王' : '✓ 老王已验')}</button>
         <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼 卖出/调仓' : '+ 记入持仓'}</button>
         <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')" title="移出清单">🗑️</button>
       </div>
@@ -6430,7 +6506,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
       </div>
     `;
   }
-  const fatalBad = Boolean(r.has_fatal_risk || r.is_loss || bsObj);
+  const fatalBad = Boolean(r.has_fatal_risk || bsObj);
   const isReject = card.status === "REJECT";
   const isMacroLock = (!isStandaloneDiag) && (
     card.status === "MACRO_LOCK"
@@ -6498,7 +6574,8 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   // ========== 已验证老王：完整解锁最终好坏结论与一票否决 ==========
   const redAlerts = [];
   if (bsObj) redAlerts.push(bsObj.reason || `触发黑天鹅硬预警【${bsObj.kw || "重大利空"}】`);
-  if (r.is_loss || r.has_fatal_risk) redAlerts.push(r.is_loss ? "公司业绩亏损，踩中主板排雷红线" : "触发风控排雷硬伤");
+  if (r.has_fatal_risk) redAlerts.push("触发风控排雷硬伤");
+  if (r.is_loss) redAlerts.push("⚠️ 财报亏损股提示：建议控仓快打、严守硬止损");
   if (d6 && d6.is_zombie) redAlerts.push(`流动性提示：20日均成交额仅${Math.round(Number(d6.avg_amt20_wan || 0))}万，进出不便需严控仓位`);
   if (d6 && d6.has_crash20) redAlerts.push(`波动提示：近20日出现单日大跌（${Number(d6.min_ret20 || -8).toFixed(1)}%），注意控制节奏`);
   if (lwRed) redAlerts.push(lw3.veto_reason || "老王明暗盘显示主力出逃或明拉暗砸");
@@ -6530,7 +6607,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   let noPosTxt = "", noPosCls = "warn", cardTone = "warn";
   const posCalc = (!isH && card.show_position) ? calcSharesLine(r, viewSys) : "";
   if (fatalBad) {
-    noPosTxt = "🔴 静态硬伤（亏损/黑天鹅/破位），直接放弃别买";
+    noPosTxt = "🔴 静态硬伤（黑天鹅/排雷红牌），直接放弃别买";
     noPosCls = "stop"; cardTone = "stop";
   } else if (isStandbyCur) {
     noPosTxt = "🧊 已入备选池保活：形态好但此刻老王偏弱，暂别下单——后续再刷老王翻红立刻自动复活！";
@@ -7302,10 +7379,27 @@ function runOneTapComboUpdate(forceChainCloud) {
   goFetchSmartLaowang();
 }
 
-function goFetchSmartLaowang() {
+let LAST_LW_FORCE_TAP_TS = 0;
+function isLwNeedFetchJs(r) {
+  if (!r) return false;
+  if (!(r.lw_3layer && r.lw_3layer.has_lw)) return true;
+  return getLwAgeMinutesJs(r.lw_ts) >= 20;
+}
+function goFetchSmartLaowang(forceAll = false) {
   const rows = STATE.rows || [];
   if (!rows.length) return showToast("⚠️ 当前全盘股票池为空，请先选股或添加自选", "warn", 3000);
-  const ordered = rows.slice().sort((a, b) => {
+  const needRows = forceAll ? rows : rows.filter(isLwNeedFetchJs);
+  if (!needRows.length) {
+    const nowMs = Date.now();
+    if (nowMs - LAST_LW_FORCE_TAP_TS <= 5500) {
+      LAST_LW_FORCE_TAP_TS = 0;
+      return goFetchSmartLaowang(true);
+    }
+    LAST_LW_FORCE_TAP_TS = nowMs;
+    return showToast(`✅ 全池 <b>${rows.length}</b> 只老王均已是鲜活状态，无需重复验！<br>如需强制全量复刷，请在 <b>5秒内再点一次</b>。`, "done", 4500);
+  }
+  const skipped = rows.length - needRows.length;
+  const ordered = needRows.slice().sort((a, b) => {
     const ua = (a.lw_3layer && a.lw_3layer.has_lw) ? 1 : 0;
     const ub = (b.lw_3layer && b.lw_3layer.has_lw) ? 1 : 0;
     if (ua !== ub) return ua - ub;
@@ -7314,6 +7408,9 @@ function goFetchSmartLaowang() {
     return pb - pa;
   });
   const codes = Array.from(new Set(ordered.map(r => String(r.code || "").trim()).filter(Boolean)));
+  if (skipped > 0) {
+    showToast(`🚀 精准仅验 <b>${codes.length}</b> 只待验/过期股（已自动跳过 ${skipped} 只鲜活股）…`, "busy", 3000);
+  }
   goFetchLaowang(codes, "");
 }
 function goFetchLaowang(customCodes, retCode = "") {
@@ -7384,7 +7481,7 @@ function importLaowangLines(rawText, silent = false) {
       const updatedRows = Object.values(byCode).filter(x => x.lw_ts === nowFull);
       setTimeout(() => {
         ghUpdateJson("laowang_history.json", obj => {
-          const root = (obj && typeof obj === "object" && obj.stocks) ? obj : { version: "V19.3", stocks: {} };
+          const root = (obj && typeof obj === "object" && obj.stocks) ? obj : { version: "V25.3", stocks: {} };
           updatedRows.forEach(ur => {
             const uc = String(ur.code).trim();
             const mpV = parseWan(ur.lw_mingpan), apV = parseWan(ur.lw_anpan);
@@ -7400,7 +7497,7 @@ function importLaowangLines(rawText, silent = false) {
             root.stocks[uc] = node;
           });
           return root;
-        }, `同步老王盘中轨迹(${cnt}只)`, { version: "V19.3", stocks: {} })
+        }, `同步老王盘中轨迹(${cnt}只)`, { version: "V25.3", stocks: {} })
           .then(() => persistStateToGitHub())
           .catch(() => {});
       }, 80);
