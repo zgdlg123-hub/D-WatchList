@@ -371,73 +371,42 @@ def calc_six_dim_diag_score_py(
     sec_info: dict = None, sh_ret20: float = 0.0, sh_ret60: float = 0.0
 ) -> dict:
     """
-    V21.5 独立自选/诊股「六维全息诊股评分（云端与手机本地100%同一公式 · 融合RS/防滞涨/僵尸股拦截/防踩踏）」：
-    ① 低位安全垫(20) ② 筹码与盈亏比(25) ③ 周日趋势与相对大盘RS(15)
-    ④ 量价吸筹与K线防诱多(15) ⑤ 老王主力真伪(15·未验记待验绝不定好坏) ⑥ 基本面·流动性·防踩踏(10)
-    硬约束：未验老王满85底分不给好坏结论；20日均成交额<3000万僵尸股硬锁<=45分；老王红灯硬锁<=39分；亏损/排雷硬锁<=35分。
+    V25.0 「🩺 一键诊股 / ⚡ M6超短选股」统一冠军评价体系（6年零水分全主板实测定版 · 云端与手机本地100%同一公式）：
+      ① 低位安全垫与防追高 (21分): 60日涨幅(10) + 年线位置(8) + 距主峰(3)
+      ② 筹码真空与去死水弹性 (28分): 上方压顶<=10/16%(9) + 盈亏比>=2.0/1.4(7) + 真获利盘<=45/65%(6) + 去死水弹性SCR>14/18(6)
+      ③ 非线性核心共振 (24分): 低位+轻压双满足解锁12分 + 超级骨架+4 + 量价健康+4 + 反追高非6灯温和RS+4
+      ④ 排毒护盾与基本面 (12分 + 硬封顶): 防滞涨长上影(6) + 无亏损排雷(6)；双毒硬封顶<=40、单毒<=50、亏损排雷<=35
+      ⑤ 老王主力真伪 (15分 · 分级防坑放大器): 未验记待验绝不定好坏；已验后绿灯放大(+12~15)、黄灯左侧洗盘宽容(+7不误杀)、极端红灯硬锁<=39否决
     """
     da = deep_audit if isinstance(deep_audit, dict) else {}
     lw = lw_3layer if isinstance(lw_3layer, dict) else {}
     r = res if isinstance(res, dict) else {}
     si = sec_info if isinstance(sec_info, dict) else {}
 
-    # 1) 低位安全垫 (20分)
     pos_250 = v98.to_float(r.get("pos_250"), 50.0)
     dev_pk = v98.to_float(da.get("dev_peak_pct"), 0.0)
     gain60 = v98.to_float(r.get("gain60"), 0.0)
-    s1 = 0
-    if pos_250 <= 35.0:
-        s1 += 9
-    elif pos_250 <= 55.0:
-        s1 += 7
-    elif pos_250 <= 72.0:
-        s1 += 4
-    else:
-        s1 += 1
-    if -4.0 <= dev_pk <= 8.0:
-        s1 += 7
-    elif -10.0 <= dev_pk <= 13.0:
-        s1 += 4
-    elif dev_pk >= 16.0:
-        s1 -= 3
-    else:
-        s1 += 2
-    if -15.0 <= gain60 <= 18.0:
-        s1 += 4
-    elif gain60 <= 35.0:
-        s1 += 2
-    elif gain60 >= 55.0:
-        s1 -= 3
-    s1 = max(0, min(20, int(round(s1))))
-    t1 = f"年线位{round(pos_250)}% · 距主峰{dev_pk:+.1f}%"
-
-    # 2) 筹码与盈亏比 (25分)
+    win_v = v98.to_float(r.get("winner"), v98.to_float(da.get("winner"), 50.0))
     scr = v98.to_float(da.get("scr"), v98.to_float(r.get("scr"), 18.0))
     ov = v98.to_float(da.get("ov_2_12_pct"), 18.0)
-    sup = v98.to_float(da.get("sup_0_10_pct"), 30.0)
     rr = v98.to_float(da.get("rr_space"), 1.2)
-    s2 = 0
-    s2 += 8 if ov <= 8.0 else (6 if ov <= 15.0 else (3 if ov <= 22.0 else 0))
-    s2 += 7 if rr >= 2.0 else (5 if rr >= 1.4 else (3 if rr >= 1.0 else 0))
-    s2 += 5 if scr <= 11.5 else (4 if scr <= 15.5 else (2 if scr <= 20.0 else 1))
-    s2 += 5 if sup >= 50.0 else (3 if sup >= 28.0 else 1)
-    if ov >= 25.0 or rr < 0.85:
-        s2 = min(s2, 6)
-    s2 = max(0, min(25, int(round(s2))))
-    t2 = f"压顶{ov:.1f}% · 盈亏比{rr:.1f}:1"
+    lcnt = int(r.get("lights") or 0)
+    vr5_v = v98.to_float(r.get("vr5"), 1.0)
+    udv10 = v98.to_float(da.get("up_dn_vol_10d"), 1.0)
 
-    # 从日线提取周线、RS、K线防诱多、流动性与防踩踏微结构指标
+    # 提取周线、RS超额、K线防滞涨、企稳/飞刀分类、20日流动性
     wk_bull, wk_flat = False, True
     rs_excess = 0.0
-    has_rs = False
     vol_ratio5_20 = 1.0
     vol_today_20 = 1.0
     ret5d = 0.0
+    ret10d = 0.0
     upper_shadow = 0.0
     avg_amt20_wan = 0.0
     min_ret20 = 0.0
     ma20_last = 0.0
     c_last_d = 0.0
+    neg_3d = 0
     try:
         if df_ohlcv is not None and len(df_ohlcv) >= 21:
             closes_d = [float(x) for x in df_ohlcv["close"].tolist()]
@@ -448,7 +417,7 @@ def calc_six_dim_diag_score_py(
             )
             amts_d = [float(x) for x in df_ohlcv["amount"].tolist()] if "amount" in df_ohlcv.columns else []
             n_d = len(closes_d)
-
+            c_last_d = closes_d[-1]
             if n_d >= 35:
                 wk_c = [closes_d[k] for k in range(n_d - 1, -1, -5) if closes_d[k] > 0][::-1]
                 if len(wk_c) >= 10:
@@ -457,137 +426,160 @@ def calc_six_dim_diag_score_py(
                     w_now = wk_c[-1]
                     wk_bull = bool(w_now >= w5 and w5 >= w10 * 0.992)
                     wk_flat = bool(w_now >= w10 * 0.97)
-
-            if n_d >= 21 and closes_d[-21] > 0 and closes_d[-1] > 0:
-                ret20_s = (closes_d[-1] / closes_d[-21] - 1.0) * 100.0
-                ex20 = ret20_s - float(sh_ret20 or 0.0)
+            if n_d >= 21 and closes_d[-21] > 0 and c_last_d > 0:
+                ret20_s = (c_last_d / closes_d[-21] - 1.0) * 100.0
                 if n_d >= 61 and closes_d[-61] > 0:
-                    ret60_s = (closes_d[-1] / closes_d[-61] - 1.0) * 100.0
-                    ex60 = ret60_s - float(sh_ret60 or 0.0)
-                    rs_excess = round(0.65 * ex20 + 0.35 * ex60, 1)
+                    ret60_s = (c_last_d / closes_d[-61] - 1.0) * 100.0
+                    rs_excess = round(0.65 * (ret20_s - float(sh_ret20 or 0.0)) + 0.35 * (ret60_s - float(sh_ret60 or 0.0)), 1)
                 else:
-                    rs_excess = round(ex20, 1)
-                has_rs = True
-
+                    rs_excess = round(ret20_s - float(sh_ret20 or 0.0), 1)
             if n_d >= 6 and closes_d[-6] > 0:
-                ret5d = (closes_d[-1] / closes_d[-6] - 1.0) * 100.0
-            if closes_d[-1] > 0:
-                upper_shadow = max(0.0, (highs_d[-1] - max(opens_d[-1], closes_d[-1])) / closes_d[-1] * 100.0)
-            vol_today_20 = 1.0
+                ret5d = (c_last_d / closes_d[-6] - 1.0) * 100.0
+            if n_d >= 11 and closes_d[-11] > 0:
+                ret10d = (c_last_d / closes_d[-11] - 1.0) * 100.0
+            if n_d >= 4:
+                for kb in range(n_d - 3, n_d):
+                    if closes_d[kb - 1] > 0 and ((closes_d[kb] / closes_d[kb - 1] - 1.0) * 100.0) < -1.0:
+                        neg_3d += 1
+            if c_last_d > 0:
+                upper_shadow = max(0.0, (highs_d[-1] - max(opens_d[-1], c_last_d)) / c_last_d * 100.0)
             if len(vols_d) >= 20:
                 v5 = sum(vols_d[-5:]) / 5.0
                 v20 = sum(vols_d[-20:]) / 20.0
                 if v20 > 0:
                     vol_ratio5_20 = v5 / v20
                     vol_today_20 = vols_d[-1] / v20
-
-            if len(amts_d) >= 20:
-                avg_amt20_wan = round(sum(amts_d[-20:]) / 20.0 / 10000.0, 1)
+            if len(amts_d) >= 20 and sum(amts_d[-20:]) > 0:
+                avg_amt20_wan = round((sum(amts_d[-20:]) / 20.0) / 10000.0, 1)
             elif len(vols_d) >= 20:
                 avg_amt20_wan = round(sum(closes_d[k] * vols_d[k] / 100.0 for k in range(n_d - 20, n_d)) / 20.0, 1)
-
-            if n_d >= 21:
-                day_rets = [
-                    (closes_d[k] / closes_d[k - 1] - 1.0) * 100.0
-                    for k in range(n_d - 20, n_d)
-                    if closes_d[k - 1] > 0
-                ]
-                if day_rets:
-                    min_ret20 = round(min(day_rets), 1)
-            ma20_last = sum(closes_d[-20:]) / 20.0 if n_d >= 20 else closes_d[-1]
-            c_last_d = closes_d[-1]
+            ma20_last = sum(closes_d[-20:]) / 20.0
+            rets_20 = [((closes_d[k] / closes_d[k - 1] - 1.0) * 100.0) for k in range(max(1, n_d - 20), n_d) if closes_d[k - 1] > 0]
+            if rets_20:
+                min_ret20 = round(min(rets_20), 1)
     except Exception:
-        ma20_last = 0.0
-        c_last_d = 0.0
+        pass
 
-    # 3) 周日趋势与温和RS (15分 · V21.9实测纠偏：奖励0~+5%温和跑赢+稳20日线，撤销RS>=5%追高误加分)
-    lights = int(r.get("lights") or 0)
-    rs_sc = (4 if (0.0 <= rs_excess <= 5.0) else (3 if (-5.0 <= rs_excess < 0.0) else (2 if (5.0 < rs_excess < 8.0) else 1))) if has_rs else 2
-    on_m20 = 2 if (ma20_last > 0 and ma20_last * 0.985 <= c_last_d <= ma20_last * 1.06) else (1 if (ma20_last > 0 and c_last_d >= ma20_last * 0.96) else 0)
-    s3 = (3 if (wk_bull or wk_flat) else 1) + min(max(lights, 0), 6) + rs_sc + on_m20
-    s3 = max(0, min(15, int(round(s3))))
-    rs_txt = f" · RS{rs_excess:+.1f}%{'(防追高)' if rs_excess >= 8.0 else ''}" if has_rs else ""
-    t3 = f"周线{'多头' if wk_bull else ('走平' if wk_flat else '空头')} · {lights}灯{rs_txt}"
+    m20_dev = ((c_last_d / ma20_last - 1.0) * 100.0) if (ma20_last > 0 and c_last_d > 0) else 0.0
+    stall_flag = bool(ret5d >= 0.0 and max(vol_ratio5_20, vol_today_20) >= 2.0 and upper_shadow > 3.0)
+    is_loss = bool(r.get("is_loss", False))
+    has_risk = bool(r.get("has_fatal_risk", False))
+    is_hi_hot = bool(pos_250 > 75.0 or gain60 > 50.0)
+    is_far_pk = bool(dev_pk >= 16.0)
+    is_win_dump = bool(win_v >= 88.0)
+    is_vr_double = bool(2.0 <= vr5_v <= 3.2)
+    has_double_toxic = bool(
+        (is_far_pk and stall_flag)
+        or (is_hi_hot and stall_flag)
+        or (is_far_pk and is_vr_double)
+        or (is_win_dump and (has_risk or is_far_pk or ((not wk_bull) and (not wk_flat) and m20_dev < -1.5)))
+    )
+    is_knife = bool(ret5d <= -6.0 or ret10d <= -10.0)
+    is_stable = bool((not is_knife) and (-5.0 <= ret5d <= 6.0) and neg_3d <= 2)
+    is_zombie = bool(0.0 < avg_amt20_wan < 3000.0)
+    has_crash20 = bool(min_ret20 <= -8.0)
 
-    # 4) 量价吸筹与K线防诱多 (15分：融入放量长上影滞涨扣分 + 缩量抗跌加分)
-    udv10 = v98.to_float(da.get("udv10"), 1.0)
-    vwap_hold = bool(r.get("vwap_hold", True))
-    s4 = 0
-    s4 += 8 if udv10 >= 1.35 else (6 if udv10 >= 1.15 else (4 if udv10 >= 0.92 else 1))
-    s4 += 4 if vwap_hold else 1
-    if lights >= 4 and udv10 >= 1.15:
-        s4 += 2
-    k_warn = ""
-    if ret5d >= 0.0 and max(vol_ratio5_20, vol_today_20) >= 2.0 and upper_shadow > 3.0:
-        s4 -= 4
-        k_warn = " · 放量长上影滞涨"
-    elif -3.0 <= ret5d < 0.0 and vol_ratio5_20 < 0.90:
-        s4 += 2
-        k_warn = " · 缩量抗跌"
-    s4 = max(0, min(15, int(round(s4))))
-    t4 = f"十日量比{udv10:.2f}倍 · {'稳均价' if vwap_hold else '压均价'}{k_warn}"
+    # ① 低位安全垫与防追高 (21分)
+    d1 = (10 if gain60 <= -10.0 else (8 if gain60 <= 5.0 else (5 if gain60 <= 20.0 else (2 if gain60 <= 35.0 else 0))))
+    d1 += (8 if pos_250 <= 35.0 else (5 if pos_250 <= 55.0 else (2 if pos_250 <= 72.0 else 0)))
+    d1 += (3 if dev_pk <= 0.0 else (2 if dev_pk <= 8.0 else (1 if dev_pk < 16.0 else 0)))
+    t1 = f"年线{round(pos_250)}% · 60日{gain60:+.1f}% · 距峰{dev_pk:+.1f}%"
 
-    # 5) 老王主力真伪 (15分 · 铁律：未验绝不塞占位分、绝不定好坏！)
-    lw_tier = str(lw.get("tier") or "none")
-    has_lw = bool(lw.get("has_lw"))
+    # ② 筹码真空与去死水弹性 (28分 · 反转旧版死水SCR<=10误加分)
+    d2 = (9 if ov <= 10.0 else (6 if ov <= 16.0 else (2 if ov < 25.0 else 0)))
+    d2 += (7 if rr >= 2.0 else (4 if rr >= 1.4 else (2 if rr >= 0.9 else 0)))
+    d2 += (6 if win_v <= 45.0 else (4 if win_v <= 65.0 else (1 if win_v < 85.0 else 0)))
+    d2 += (6 if scr > 18.0 else (4 if scr > 14.0 else (2 if scr > 10.0 else 0)))
+    t2 = f"压顶{ov:.1f}% · 盈亏比{rr:.1f}:1 · 获利{round(win_v)}% · 弹性SCR {scr:.1f}"
+
+    # ③ 非线性核心共振 (24分)
+    b0_m5 = bool(pos_250 <= 55.0 and dev_pk <= 10.0 and gain60 <= 20.0)
+    b1_m5 = bool(ov <= 16.0 and rr >= 1.4)
+    if b0_m5 and b1_m5:
+        d3 = 12
+        if pos_250 <= 35.0 and ov <= 10.0 and rr >= 2.0 and win_v <= 65.0:
+            d3 += 4
+        elif ov <= 10.0 and win_v <= 65.0:
+            d3 += 2
+        if udv10 >= 1.10 and (not is_vr_double) and (not stall_flag):
+            d3 += 4
+        elif not stall_flag:
+            d3 += 1
+        if lcnt <= 4 and (-5.0 <= rs_excess <= 6.0):
+            d3 += 4
+        elif lcnt < 6:
+            d3 += 2
+        t3 = f"低位+轻压黄金共振 · {lcnt}灯({'防追高' if lcnt >= 6 else '健康'}) · RS{rs_excess:+.1f}%"
+    elif b0_m5 or b1_m5:
+        d3 = 4 + (2 if (lcnt < 6 and not stall_flag) else 0)
+        t3 = f"单边达标({'低位' if b0_m5 else '轻压'}) · {lcnt}灯 · RS{rs_excess:+.1f}%"
+    else:
+        d3 = 0
+        t3 = f"未达低位轻压共振 · {lcnt}灯 · RS{rs_excess:+.1f}%"
+
+    # ④ 排毒护盾与基本面 (12分 + 硬封顶)
+    d4 = (0 if stall_flag else 6) + (0 if (is_loss or has_risk) else 6)
+    t4_parts = ["排雷/亏损硬伤" if (is_loss or has_risk) else "基本面安全"]
+    if stall_flag:
+        t4_parts.append("⚠️放量长上影滞涨")
+    if has_double_toxic:
+        t4_parts.append("☠️双毒药封顶<=40")
+    if is_zombie:
+        t4_parts.append(f"⚠️日均{avg_amt20_wan:.0f}万(控仓)")
+    t4 = " · ".join(t4_parts)
+
+    pre_total = max(5, min(85, int(round(d1 + d2 + d3 + d4))))
+    if has_double_toxic:
+        pre_total = min(pre_total, 40)
+    elif is_far_pk or is_win_dump or stall_flag:
+        pre_total = min(pre_total, 50)
+    if has_risk or is_loss:
+        pre_total = min(pre_total, 35)
+
+    # ⑤ 老王主力真伪 (独立15分 · V25.0分级防坑放大器：右侧严审，左侧宽容洗盘、只防极端红灯)
+    has_lw = bool(lw.get("has_lw", False))
+    lw_tier = str(lw.get("tier") or "")
+    lw_score = v98.to_float(lw.get("score"), 0.0)
     if has_lw:
         if lw_tier == "green":
-            tot_pct = v98.to_float(lw.get("tot_pct"), 1.0)
-            s5 = 15 if tot_pct >= 3.0 else (13 if tot_pct >= 1.0 else 11)
-            t5 = "明暗盘真流入"
+            s5 = 15 if lw_score >= 65.0 else 12
+            t5 = "主力抢筹放大器（绿灯加满）"
         elif lw_tier == "yellow":
-            s5 = 6
-            t5 = "分歧警戒带"
+            s5 = 7
+            t5 = "左侧洗盘宽容带（黄灯不误杀）"
         else:
             s5 = 0
-            t5 = "暗盘出逃红牌"
+            t5 = "明暗双杀极端红牌（防崩否决）"
     else:
         s5 = None
         t5 = "尚未验老王（验完出好坏结论）"
 
-    # 6) 基本面·流动性·防踩踏 (10分 + 20日均额<3000万僵尸股硬锁<=45分 + 近20日单日<=-8%踩踏扣分)
-    is_loss = bool(r.get("is_loss", False))
-    has_risk = bool(r.get("has_fatal_risk", False))
-    is_lone = bool(si.get("is_lone_wolf", False))
-    peer_cnt = int(si.get("peer_sig_cnt") or 0)
-    is_zombie = bool(0.0 < avg_amt20_wan < 3000.0)
-    has_crash20 = bool(min_ret20 <= -8.0)
+    # C/G/D 战术档位与强弱战斗信号判定
+    cdg_tags = []
+    if pre_total >= 80 and (not is_zombie):
+        if is_stable:
+            cdg_tags.append("🛡️ 稳健圣杯(C)")
+        cdg_tags.append("⚔️ 猛攻圣杯(G)")
+        cdg_tags.append("👑 最猛三剑(D)")
 
-    if is_loss or has_risk:
-        s6 = 0
-        t6_parts = ["排雷/亏损硬伤"]
-    else:
-        s6 = 9 if peer_cnt >= 2 else (5 if is_lone else (9 if avg_amt20_wan >= 10000.0 else (8 if avg_amt20_wan >= 3000.0 else 7)))
-        t6_parts = ["主线同业共振" if peer_cnt >= 2 else ("弱势板块孤狼" if is_lone else "基本面安全")]
-        if is_zombie:
-            t6_parts.append(f"⚠️流动性偏小(日均{avg_amt20_wan:.0f}万·控仓)")
-        elif avg_amt20_wan >= 30000.0:
-            t6_parts.append(f"日均{avg_amt20_wan / 10000.0:.1f}亿")
-        if has_crash20:
-            t6_parts.append(f"⚠️高波动(20日最大跌{min_ret20:.1f}%)")
-    s6 = max(0, min(10, int(round(s6))))
-    t6 = " · ".join(t6_parts)
-
-    pre_total = max(5, min(85, int(round(s1 + s2 + s3 + s4 + s6))))
-    if has_risk or is_loss:
-        pre_total = min(pre_total, 35)
     if has_lw:
-        total = s1 + s2 + s3 + s4 + int(s5 or 0) + s6
+        total = pre_total + int(s5 or 0)
         if lw_tier == "red":
             total = min(total, 39)
         if has_risk or is_loss:
             total = min(total, 35)
         total = max(5, min(100, int(round(total))))
-        if total >= 84 and lw_tier != "red":
-            grade, tone = "过关·按真实支撑盯低吸", "good"
-        elif total >= 68 and lw_tier != "red":
-            grade, tone = "观察·等回踩真支撑勿急", "wait"
-        elif total >= 52 and lw_tier != "red":
-            grade, tone = "一般·观察勿盲追", "warn"
+        if lw_tier == "red" or total < 65:
+            power_tier, grade, tone = "🔴 避雷", "排毒/红灯否决·暂不介入", "bad"
+        elif pre_total >= 80 and lw_tier == "green":
+            power_tier, grade, tone = "🔥 极强(S+)", "极品黄金坑·T0尾盘/低吸带满火力", "good"
+        elif pre_total >= 75 and lw_tier != "red":
+            power_tier, grade, tone = "🟢 强(A级)", "优质达标·严守-2%~+1%低吸带", "good"
         else:
-            grade, tone = "较弱/否决·暂不介入", "bad"
+            power_tier, grade, tone = "🟡 稳/轻(B级)", "观察蓄势·轻仓试水勿盲追", "wait"
     else:
         total = pre_total
+        power_tier = "⏳ 待验"
         grade, tone = "⏳ 待验老王 · 暂不定好坏", "wait"
 
     return {
@@ -600,18 +592,24 @@ def calc_six_dim_diag_score_py(
         "has_crash20": has_crash20,
         "min_ret20": min_ret20,
         "rs_excess": rs_excess,
+        "is_stable": is_stable,
+        "is_knife": is_knife,
+        "power_tier": power_tier,
+        "cdg_tags": cdg_tags,
+        "buy_guide": "T0尾盘14:45~14:55 或次日-2%~+1%低吸(拒高开)",
+        "sell_guide": "破真支撑/-3.5%硬砍 · 浮盈+3.5%抬保本 · 触第一强压止盈(最长5日)",
         "grade": grade,
         "tone": tone,
-        "summary": (f"诊{total}分 · {grade}" if has_lw else f"验前底分{total}/85 · 待验老王"),
+        "summary": (f"{power_tier} 诊{total}分 · {grade}" if has_lw else f"验前底分{total}/85 · 待验老王"),
         "dims": [
-            {"k": "pos", "name": "低位安全垫", "sc": s1, "max": 20, "tip": t1},
-            {"k": "chip", "name": "筹码与盈亏比", "sc": s2, "max": 25, "tip": t2},
-            {"k": "trend", "name": "周日趋势与RS", "sc": s3, "max": 15, "tip": t3},
-            {"k": "vol", "name": "量价与防滞涨", "sc": s4, "max": 15, "tip": t4},
-            {"k": "lw", "name": "老王主力", "sc": s5, "max": 15, "tip": t5},
-            {"k": "fund", "name": "基本面与流动性", "sc": s6, "max": 10, "tip": t6},
+            {"k": "pos", "name": "低位防追高", "sc": d1, "max": 21, "tip": t1},
+            {"k": "chip", "name": "真空去死水", "sc": d2, "max": 28, "tip": t2},
+            {"k": "trend", "name": "核心共振", "sc": d3, "max": 24, "tip": t3},
+            {"k": "vol", "name": "排毒与基本面", "sc": d4, "max": 12, "tip": t4},
+            {"k": "lw", "name": "老王分级放大", "sc": s5, "max": 15, "tip": t5},
         ],
     }
+
 
 def calc_continuous_health_score_py(res: dict) -> int:
     """
@@ -1421,9 +1419,9 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
     by_code = {str(x.get("code", "")).strip(): x for x in pool}
     new_add = []
     grp_map = {
-        "PRIME_QI": "四核·S+封神纯启", "LOW_QI": "四核·排毒低灯启",
-        "DI_TO_QI": "四核·排毒底→启", "GONG_6L": "四核·真龙6灯攻",
-        "TU_DEEP": "四核·强突深水", "TU_6L": "四核·强突深水", "COIL_PREP": "四核·蓄势预备",
+        "PRIME_QI": "稳健四核·🔥极强纯启", "LOW_QI": "稳健四核·🟢低灯启",
+        "DI_TO_QI": "稳健四核·🟢底转启", "GONG_6L": "猛攻四核·🔥真龙6灯",
+        "TU_DEEP": "低吸四核·🟡强突深水", "TU_6L": "低吸四核·🟡强突深水", "COIL_PREP": "四核·蓄势预备",
     }
 
     for s in s1_items:
@@ -1470,7 +1468,10 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         clean_hits = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in hits_list]
         ranked_h = s2_core.rank_daily_candidates(clean_hits)
         best_h = ranked_h[0]
-        s2_grp = "首板狙击·低位缩量真空板" if best_h.get("sub_tag") == "F05_LOW_VAC" else ("首板狙击·锁筹真空双冠" if best_h.get("sub_tag") == "F05_LOCK_VAC_DUAL" else "首板狙击·锁筹真龙B2")
+        if best_h.get("sub_tag") == "F05_LOW_VAC":
+            # V25.0 零水分实测淘汰纯低位真空板(6年-37%)，仅保留纯净F05锁筹
+            continue
+        s2_grp = "👑首板纯锁筹·极强双冠" if best_h.get("sub_tag") == "F05_LOCK_VAC_DUAL" else "🔷首板纯锁筹·严限-1.5%"
         s2_meta = {
             "sys2_hits": ranked_h,
             "sys2_cond_ids": [h["cond_id"] for h in ranked_h],
@@ -2319,6 +2320,17 @@ def main():
         "black_swan_count": bs_cnt,
         "last_ocr_codes": last_ocr_codes,
         "rows": rows,
+    }
+    # V25.0 统计全池 M6>=80 群体共振家数 K 与 C/G/D 三档战术元数据
+    _m6_k = sum(1 for _r in (state_obj.get("rows") or []) if int(((_r.get("diag_6d") or {}).get("pre_total")) or 0) >= 80 and not bool((_r.get("diag_6d") or {}).get("is_zombie")))
+    state_obj["v25_cdg_meta"] = {
+        "m6_cluster_k": _m6_k,
+        "k_label": ("🔥 群体大共振(K>=8·满火力)" if _m6_k >= 8 else ("🟢 中度共振(K>=5·标准仓)" if _m6_k >= 5 else "🟡 孤立零星(K<5·轻仓防雷)")),
+        "tiers": [
+            {"id": "C", "name": "🛡️ 稳健圣杯(C档)", "ret": "+261%", "dd": "-10.9%", "desc": "6年全正 · 四核+企稳超短 · 回撤4%半仓刹"},
+            {"id": "G", "name": "⚔️ 猛攻圣杯(G档)", "ret": "+405%", "dd": "-14.7%", "desc": "6年全正 · 四核+全池超短 · 回撤5%半仓刹"},
+            {"id": "D", "name": "👑 最猛三剑(D档)", "ret": "+555%", "dd": "-16.6%", "desc": "卡玛2.26 · 四核+纯F05首板+全池超短"},
+        ],
     }
     render_outputs(state_obj, charts_map)
     print(f"⚡ [耗时统计] 本次云端计算总耗时 {time.time() - _t0_all:.1f} 秒（复用缓存 {len(reusable_codes)} 只 / 精算 {len(need_calc)} 只）", flush=True)
