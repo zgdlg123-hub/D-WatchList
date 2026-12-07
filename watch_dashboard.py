@@ -701,7 +701,49 @@ def calc_continuous_health_score_py(res: dict) -> int:
     out = int(min(max(round(sc), 5), 45))
     return min(out, 20) if has_risk else out
 
-def load_prev_state(trade_date: str):
+def _is_zero_lw_pair_py(mp_val, ap_val) -> bool:
+    mp_w = lw_eng.parse_wan(mp_val)
+    ap_w = lw_eng.parse_wan(ap_val)
+    if mp_w is None and ap_w is None:
+        return False
+    return abs(float(mp_w or 0.0)) < 0.01 and abs(float(ap_w or 0.0)) < 0.01
+
+
+def _fmt_lw_wan_py(v: float) -> str:
+    f = float(v or 0.0)
+    sg = "+" if f > 0 else ("-" if f < 0 else "")
+    af = abs(f)
+    return f"{sg}{af / 10000.0:.2f}亿" if af >= 10000.0 else f"{sg}{af:.0f}万"
+
+
+def _get_last_nonzero_lw_from_hist(lw_hist: dict, code: str):
+    """V25.7 非开盘时段防清零兜底：从 laowang_history.json 取该股最后一笔非零明暗盘，绝不返回 0万/0万"""
+    if not isinstance(lw_hist, dict):
+        return None, None, ""
+    node = (lw_hist.get("stocks") or {}).get(str(code or "").strip())
+    if not isinstance(node, dict):
+        return None, None, ""
+    pts = node.get("intraday") or []
+    for pt in reversed(pts):
+        if not isinstance(pt, dict):
+            continue
+        mp = v98.to_float(pt.get("mp"), 0.0)
+        ap = v98.to_float(pt.get("ap"), 0.0)
+        if abs(mp) >= 0.01 or abs(ap) >= 0.01:
+            return _fmt_lw_wan_py(mp), _fmt_lw_wan_py(ap), str(pt.get("ts") or "")
+    daily = node.get("daily") or {}
+    for dk in sorted(daily.keys(), reverse=True):
+        rec = daily.get(dk) or {}
+        if not isinstance(rec, dict):
+            continue
+        mp = v98.to_float(rec.get("bright_net"), 0.0)
+        ap = v98.to_float(rec.get("dark_net"), 0.0)
+        if abs(mp) >= 0.01 or abs(ap) >= 0.01:
+            return _fmt_lw_wan_py(mp), _fmt_lw_wan_py(ap), str(rec.get("ts") or dk)
+    return None, None, ""
+
+
+def load_prev_state(trade_date: str, allow_prev_day_lw: bool = True):
     if not os.path.exists(DATA_OUT):
         return {}, "", None, None, {}, [], {}, {}
     try:
@@ -720,13 +762,13 @@ def load_prev_state(trade_date: str):
                 prev_prof_map[code] = prof
         prev_lw = {}
         lw_d = str(prev.get("lw_date") or prev.get("trade_date") or "").strip()
-        if lw_d and lw_d >= trade_date:
+        if lw_d and (lw_d >= trade_date or allow_prev_day_lw):
             for r in prev.get("rows", []):
                 code = str(r.get("code", "")).strip()
                 mp = r.get("lw_mingpan")
                 ap = r.get("lw_anpan")
                 lw_ts = str(r.get("lw_ts") or "").strip()
-                if code and (mp not in (None, "") or ap not in (None, "")):
+                if code and (mp not in (None, "") or ap not in (None, "")) and (not _is_zero_lw_pair_py(mp, ap)):
                     prev_lw[code] = (mp, ap, lw_ts)
         prev_scan_ts = ""
         prev_breadth = None
@@ -1644,7 +1686,7 @@ def main():
     time_phase = v98.get_time_phase(is_live_intraday, from_open)
     vol_ratio = v98.expected_vol_ratio(from_open) if is_live_intraday else 1.0
 
-    prev_lw, scan_ts, market_breadth, prev_lw_hub, prev_ind_map, prev_br_hist, prev_prof_map, prev_snap_map = load_prev_state(trade_date)
+    prev_lw, scan_ts, market_breadth, prev_lw_hub, prev_ind_map, prev_br_hist, prev_prof_map, prev_snap_map = load_prev_state(trade_date, allow_prev_day_lw=(not is_live_intraday))
     prev_rows_map, prev_charts_map = load_prev_rows_and_charts()
     single_codes = [c for c in re.findall(r"(?:60|00)\d{4}", SINGLE_CODE_RAW)]
     fast_target_set = set(single_codes) | set(diag_req_codes)
@@ -1806,7 +1848,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V25.2_TRI_PRO", "update_time": now_str, "trade_date": trade_date,
+            "version": "V25.8_TRI_PRO", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1999,8 +2041,14 @@ def main():
         is_manual = (item.get("source") == "manual") or is_smart or is_holding
         row_source_val = "smart" if is_smart else ("manual" if is_manual else str(item.get("source") or "auto"))
 
-        # 同步并沉淀老王全周期轨迹
+        # V25.7 同步并沉淀老王全周期轨迹：非开盘时段/遇 0万/0万 空包一律自动回退历史最后一笔有效非零暗盘，严禁出现 0！
         lw_mp, lw_ap, lw_ts = prev_lw.get(code, (None, None, ""))
+        if (lw_mp is None and lw_ap is None) or _is_zero_lw_pair_py(lw_mp, lw_ap):
+            h_mp, h_ap, h_ts = _get_last_nonzero_lw_from_hist(lw_hist, code)
+            if h_mp is not None or h_ap is not None:
+                lw_mp, lw_ap, lw_ts = h_mp, h_ap, h_ts
+            elif _is_zero_lw_pair_py(lw_mp, lw_ap):
+                lw_mp, lw_ap, lw_ts = None, None, ""
         if lw_mp is not None or lw_ap is not None:
             lw_kept += 1
             if lw_ts and str(lw_ts) > lw_last_ts:
@@ -2009,7 +2057,7 @@ def main():
         cur_px_now = float((rt or {}).get("close") or (res or {}).get("close") or 0.0)
         raw_amt_wan = float((res or {}).get("raw_amt_wan") or (res or {}).get("amt_wan") or ((rt or {}).get("amount", 0.0) / 10000.0) or 0.0)
         vwap_now = float((res or {}).get("vwap") or cur_px_now or 0.0)
-        if mp_w is not None or ap_w is not None:
+        if (mp_w is not None or ap_w is not None) and (not _is_zero_lw_pair_py(mp_w, ap_w)):
             lw_eng.record_lw_snapshot(
                 lw_hist, code=code, trade_date=trade_date, ts_str=(lw_ts or now_full_ts),
                 price=cur_px_now, avg_price=vwap_now, amt_wan=raw_amt_wan,
@@ -2249,7 +2297,7 @@ def main():
 
         rows.append({
             "code": code, "name": res["name"], "group": item.get("group", "观察"),
-            "source": row_source_val, "real_industry": real_ind,
+            "source": row_source_val, "user_added": bool(item.get("user_added") or is_manual), "real_industry": real_ind,
             "systems": systems, "sys1_active": sys1_active, "sys2_active": sys2_active, "sys3_active": sys3_active,
             "pick_origin": (
                 "🏆 四核波段" if sys1_active else
@@ -2328,6 +2376,53 @@ def main():
             "lw_keep": primary_card.get("status") != "REJECT",
         })
 
+    # V25.8 80分硬线自动淘汰（严格按「加了暗盘后的终评分数」裁决；实盘持仓 + 自己手动添加的股票永久豁免不删！）
+    _pool_map_now = {str(x.get("code") or "").strip(): x for x in pool if isinstance(x, dict) and x.get("code")}
+    purged_b80 = set()
+    kept_rows = []
+    for _r in rows:
+        _c = str(_r.get("code") or "").strip()
+        _p_it = _pool_map_now.get(_c) or {}
+        _is_h = bool(v98.to_float(_r.get("hold_cost"), 0.0) > 0)
+        _is_user_added = bool(
+            _r.get("user_added")
+            or _p_it.get("user_added")
+            or str(_r.get("source") or "") in ("manual", "smart")
+            or str(_p_it.get("source") or "") in ("manual", "smart")
+            or str(_r.get("group") or "") in ("手动自选", "一键智选")
+            or str(_p_it.get("group") or "") in ("手动自选", "一键智选")
+            or ("MANUAL" in (_r.get("systems") or []))
+        )
+        _mp_raw, _ap_raw = _r.get("lw_mingpan"), _r.get("lw_anpan")
+        _has_real_dp = bool(
+            (_r.get("lw_3layer") or {}).get("has_lw")
+            and ((_mp_raw not in (None, "")) or (_ap_raw not in (None, "")))
+            and (not _is_zero_lw_pair_py(_mp_raw, _ap_raw))
+        )
+        # 实盘持仓 / 自己添加的股票 / 尚未加上老王暗盘的新股 -> 一律保留绝不自动删除！
+        if _is_h or _is_user_added or (not _has_real_dp):
+            kept_rows.append(_r)
+            continue
+        _sc_s1 = int(_r.get("rank_score") or 0) if _r.get("sys1_active") else 0
+        _sc_s2 = int(round(float((_r.get("sys2_card") or {}).get("score") or 0))) if _r.get("sys2_active") else 0
+        _d6_obj = _r.get("diag_6d") or {}
+        _sc_d6 = int(_d6_obj.get("total") or 0) if (_r.get("sys3_active") and _d6_obj.get("has_lw")) else 0
+        _best_post_dp = max(_sc_s1, _sc_s2, _sc_d6)
+        if _best_post_dp < 80:
+            purged_b80.add(_c)
+            charts_map.pop(_c, None)
+        else:
+            kept_rows.append(_r)
+    if purged_b80:
+        rows = kept_rows
+        pool = [x for x in pool if str(x.get("code") or "").strip() not in purged_b80]
+        pool_dirty = True
+        sys1_cnt = sum(1 for _r in rows if _r.get("sys1_active"))
+        sys2_cnt = sum(1 for _r in rows if _r.get("sys2_active"))
+        both_cnt = sum(1 for _r in rows if _r.get("dual_resonance"))
+        bs_cnt = sum(1 for _r in rows if _r.get("black_swan"))
+        print(f"🧹 [V25.8 加暗盘<80分自动淘汰] 已移出 {len(purged_b80)} 只系统选股（持仓与自己添加的股票已100%保留）：{sorted(purged_b80)}", flush=True)
+
     if pool_dirty:
         save_pool(pool)
     if lw_hist_dirty:
@@ -2401,7 +2496,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V25.2_TRI_PRO",
+        "version": "V25.8_TRI_PRO",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
