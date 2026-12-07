@@ -1,5 +1,96 @@
 [
   {
+    "code": "002078",
+    "name": "太阳纸业",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破14.11点火",
+    "def_price": 13.0,
+    "res_price": 14.62
+  },
+  {
+    "code": "002223",
+    "name": "鱼跃医疗",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破29.36点火",
+    "def_price": 26.51,
+    "res_price": 30.59
+  },
+  {
+    "code": "600983",
+    "name": "惠而浦",
+    "group": "首板狙击·低位缩量真空板",
+    "source": "auto_sys2",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "首板狙击·低位缩量真空板",
+    "def_price": 8.53,
+    "res_price": 9.67,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "sub_tag": "F05_LOW_VAC",
+        "cond_name": "首板精锐·低位缩量真空板(q=0.001)",
+        "code": "600983",
+        "name": "惠而浦",
+        "date": "2026-12-07",
+        "close": 9.14,
+        "pct": 9.99,
+        "amt_wan": 10827.0,
+        "float_mv": 70.0,
+        "priority_tier": 0,
+        "score": 83.35,
+        "slot_weight": 0.25,
+        "max_slots": 2,
+        "gate_ok": false,
+        "report_mine_blocked": false,
+        "mv_tier": "中盘段(50~150亿)",
+        "turnover_pct": 1.58,
+        "turnover_zone": "YELLOW_LOW",
+        "win_chip": 100.0,
+        "ov_ratio": 0.0,
+        "udv10": 1.89,
+        "pos250": 44.4,
+        "ma10": 8.42,
+        "buy_window": [
+          "09:30",
+          "10:15"
+        ],
+        "dip_zone_px": [
+          9.0,
+          9.19
+        ],
+        "hard_break_px": 8.82,
+        "chase_ban_px": 9.23,
+        "exit_mode": "E1_HALF35_MA5",
+        "stop_soft_px": 8.59,
+        "stop_hard_px": 8.53,
+        "hist_edge_cn": "低位缩量真空(q=0.001): 胜率69.1% · PF2.80",
+        "hist_dark_audit": {
+          "zone": "NA",
+          "pass_audit": true,
+          "score_bonus": 0.0,
+          "dr_t0": null,
+          "dr_3d_w": null,
+          "inflection": false,
+          "reason": "L2_HIST_NA(历史暗盘未返回，保留原日K分并排后)"
+        },
+        "final_score": 83.35
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-07",
+    "sys2_signal_close": 9.14,
+    "sys2_score": 83.35
+  },
+  {
     "code": "002216",
     "name": "三全食品",
     "group": "四核·蓄势预备",
@@ -8,7 +99,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.20点火",
     "def_price": 11.16,
-    "res_price": 12.96
+    "res_price": 12.9
   },
   {
     "code": "600301",
@@ -19,7 +110,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 47.69
+    "res_price": 47.71
   },
   {
     "code": "600320",
@@ -99,7 +190,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 17.44,
-    "sys2_score": 90.66
+    "sys2_score": 90.67
   },
   {
     "code": "000683",
@@ -179,7 +270,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 18.92,
-    "sys2_score": 89.5
+    "sys2_score": 97.65
   },
   {
     "code": "003010",
@@ -248,7 +339,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 29.32,
-    "sys2_score": 95.54
+    "sys2_score": 95.56
   },
   {
     "code": "603919",
