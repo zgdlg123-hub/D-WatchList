@@ -9,37 +9,35 @@ import requests
 from requests.adapters import HTTPAdapter
 
 # ==============================================================================
-# V23.0 唯一真源核心底座（25人顶级实战投研、组合数学与终端工程委员会 · 6年3041只主板股万级穷举定型）
-# 核心史诗级升级（6年全主板实测双系统合体 +229.7% / 回撤 -5.6% / 卡玛 4.00）：
-# 1) V23.0 四大精锐主战战线（彻底砍掉 XI_4L 旧水滴吸，并硬拦截 2.0~3.2x 毒药倍量 / 并发[启+突]打架 / 稳灯突 / 昨3↗今6突 / 获利>85%）：
-#    - 👑 S+级 PRIME_QI : 纯启(无近底) + 3图满血 + 3~4灯升灯 + 温和量<2.0x + 换手<=5% + 光头阳 + 获利<=65% (胜率93.8% / PF 12.25 / q=0.000)
-#    - 🏆 S级  LOW_QI   : 排毒低灯启（3~4灯 + 2~3图启 + 量比1.1~2.0x，剔倍量/打架/高获利，胜率76.8% / PF 4.94）
-#    - 🔥 S级  DI_TO_QI : 排毒底→启（近5日底接力3~4灯启 + 量比1.1~2.0x，剔倍量/打架/高获利）
-#    - ⚡ A级  GONG_6L  : 强势真龙攻（新增核心：攻 + 6灯全亮升灯，配M3阶梯锁利，均+3.03% / PF 4.93 / q=0.011）
-#    - 🎯 B级  TU_DEEP  : 强突深水狙击（2~3图突 + 升灯 + 避2~3.2x倍量，仅做次日深水-3.5%~-1.0%，胜率70.6% / PF 6.06）
-# 2) 一词一策买卖标准：启/底→启走 [-1%,+1%] + E1(+3.5%卖半顺5日线)；攻走 [-1%,+1%] + M3(全仓阶梯锁利)；强突走 [-3.5%,-1%]深水 + M2(+5%卖半)
-# 3) 铁律永久焊死：未验老王绝不定好坏；G3季线+暖盘>=45%+买日!=周五；严禁T0尾盘先手买
+# V25.2 三核实战系统唯一真源核心底座（25人投研、组合数学与终端工程委员会定版）
+# 统一对齐 V25.2 全站口径（向下 100% 兼容旧模块导入，零报错）：
+# 1) 🏆 四核波段精锐战线（PRIME_QI / LOW_QI / DI_TO_QI / GONG_6L / TU_DEEP，已剔除旧水滴吸/毒药倍量/启突打架）
+# 2) ⚡ 老王明暗盘占比归一化定量诊断（按占当日成交额 % 定标，告别绝对金额一刀切，正常洗盘入黄灯不误杀）
+# 3) 🛡️ 基本面科学分层：ST/退市/排雷红牌一票否决；普通主板财报亏损不再一刀切毙掉，改为扣分+警示控仓快打
+# 4) 🧊 策略备选池双向状态机：形态过关但老王暂弱转入 LW_STANDBY 保活，盘中翻红自动复活
 # ==============================================================================
 
-SYSTEM_VERSION = "V23.0"
+SYSTEM_VERSION = "V25.2"
 ACTIVE_KEYS = ("启", "攻", "突")
-V23_CORE_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP")
-V19_CORE_POOLS = V23_CORE_POOLS  # 向下兼容 watch_dashboard.py 与旧回测调用
-V17_CORE_POOLS = V23_CORE_POOLS
+V25_CORE_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP")
+V23_CORE_POOLS = V25_CORE_POOLS  # 向下兼容别名
+V19_CORE_POOLS = V25_CORE_POOLS  # 向下兼容 watch_dashboard.py 与回测调用
+V17_CORE_POOLS = V25_CORE_POOLS
 V156_ELITE_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L", "KW_RES", "BOX_BREAK", "GAP_BREAK")
 V17_PURE_SCAN = os.environ.get("V17_PURE_SCAN", "true").strip().lower() in ("true", "1", "yes", "on")
-V19_RISK_MODE = os.environ.get("V19_RISK_MODE", "conservative").strip().lower()
+V25_RISK_MODE = (os.environ.get("V25_RISK_MODE") or os.environ.get("V19_RISK_MODE") or "conservative").strip().lower()
+V19_RISK_MODE = V25_RISK_MODE
 
 LIGHT_SHORT_CN = ("势", "空", "量", "承", "动", "拐")
 
 # 稳健 / 激进 双版本配置（供前后端及双系统融合层一键切换）
-V19_MODE_PROFILES = {
+V25_MODE_PROFILES = {
     "conservative": {
         "key": "conservative",
-        "name": "🛡️ V23.0 稳健3仓·一词一策",
+        "name": "🛡️ V25.2 稳健3仓·一词一策",
         "max_pos": 3,
         "weights": {"SS": 50, "S": 35, "A": 30, "B": 25},
-        "sell_mode": "V23_SMART_TRACK",
+        "sell_mode": "V25_SMART_TRACK",
         "dip_ratio": 0.995,       # -0.5% 浅绿标准吸
         "dip_deep_ratio": 0.990,  # -1.0% 动态买带下沿
         "stop_ratio": 0.955,      # -4.5% 防针硬止损
@@ -48,10 +46,10 @@ V19_MODE_PROFILES = {
     },
     "balanced_pair": {
         "key": "balanced_pair",
-        "name": "🎯 V23.0 稳健3仓·分引擎配卖",
+        "name": "🎯 V25.2 稳健3仓·分引擎配卖",
         "max_pos": 3,
         "weights": {"SS": 50, "S": 35, "A": 30, "B": 25},
-        "sell_mode": "V23_SMART_TRACK",
+        "sell_mode": "V25_SMART_TRACK",
         "dip_ratio": 0.995,
         "dip_deep_ratio": 0.990,
         "stop_ratio": 0.955,
@@ -60,10 +58,10 @@ V19_MODE_PROFILES = {
     },
     "aggressive": {
         "key": "aggressive",
-        "name": "🚀 V23.0 激进2仓·集中火力",
+        "name": "🚀 V25.2 激进2仓·集中火力",
         "max_pos": 2,
         "weights": {"SS": 60, "S": 45, "A": 40, "B": 30},
-        "sell_mode": "V23_SMART_TRACK",
+        "sell_mode": "V25_SMART_TRACK",
         "dip_ratio": 0.995,
         "dip_deep_ratio": 0.990,
         "stop_ratio": 0.955,
@@ -132,6 +130,7 @@ ENGINE_CN = {
     "DIAG": "自选体检",
 }
 
+V19_MODE_PROFILES = V25_MODE_PROFILES  # 向下兼容旧模块
 FEATURED_MIN_SCORE = 66
 LW_WARN_TRADE_MINS = 60
 LW_EXPIRE_TRADE_MINS = 90
@@ -530,7 +529,7 @@ def preload_peer_benchmarks(days=280):
                 ok_cnt += 1
     with _PEER_LOCK:
         _PEER_LOADED = True
-    print(f"V19.0 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
+    print(f"V25.2 精准市值对标指数就绪：{ok_cnt}/3（days={days}）", flush=True)
 
 
 def get_peer_benchmark(float_mv, days=280):
@@ -1723,7 +1722,7 @@ def build_v23_gene_card(s, i: int, pool: str, hit_cnt: int = 0, is_loss: bool = 
         "TU_DEEP": ("深水 -3.5%~-1.0% · +5.0%卖半", "深水胜率70.6% · PF6.06"),
         "TU_6L": ("深水 -3.5%~-1.0% · +5.0%卖半", "深水胜率70.6% · PF6.06"),
     }
-    trade_track_cn, hist_edge_cn = track_map.get(pool, ("非V23主战轨道 · 观察为主", "按独立诊股分与老王把关"))
+    trade_track_cn, hist_edge_cn = track_map.get(pool, ("非V25.2主战轨道 · 观察为主", "按独立诊股分与老王把关"))
 
     return {
         "lmask": lm,
@@ -1934,13 +1933,12 @@ def eval_engine_keyword(
     pick_3_active = bool(pick_flags[0]) if len(pick_flags) > 0 else True
     pick_2_active = bool(pick_flags[1]) if len(pick_flags) > 1 else True
     if not (pick_3_active or pick_2_active):
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未开启V23.0四核引擎"}
-    if is_loss:
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V23铁律：亏损股源头拦截"}
+        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未开启V25.2四核引擎"}
+    # V25.2 基本面科学分层：ST/退市/排雷红牌仍一票否决；普通主板财报亏损不再一刀切毙掉，改为扣分+警示控仓快打
     if _has_common_fatal_risk(s, i) or bool(s["zt"][i]) or _sf(s["C"][i]) < 2.2:
         return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "触发排雷或涨停不可低吸"}
     if bool(s["big_press"][i]):
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V23硬闸：上方半年/年线向下压制拦截"}
+        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V25.2硬闸：上方半年/年线向下压制拦截"}
     dyn_liq_floor = calc_dynamic_liq_floor(mv)
     if _sf(s["est_amt"][i], 0.0) < dyn_liq_floor:
         return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "流动性低于动态市值门槛"}
@@ -1968,9 +1966,9 @@ def eval_engine_keyword(
 
     # 排毒硬拦截：获利盘>85% 高位兑现雷 + 并发[启+突]互相打架(胜率26.7%)
     if win_v > 85.0:
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V23排毒拦截：获利盘{win_v:.0f}%超85%红线防兑现"}
+        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V25.2排毒拦截：获利盘{win_v:.0f}%超85%红线防兑现"}
     if is_qi_tu_clash:
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V23排毒拦截：并发[启+突]打架(6年胜率仅26.7%)"}
+        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V25.2排毒拦截：并发[启+突]打架(6年胜率仅26.7%)"}
 
     def _hcnt_ok(cnt):
         return (cnt >= 3 and pick_3_active) or (cnt == 2 and pick_2_active)
@@ -2028,17 +2026,17 @@ def eval_engine_keyword(
     if not cands:
         if qi_cnt >= 2:
             if ln <= 2 or ln >= 5:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V23排毒拦截：{ln}灯启(仅准3~4灯低位起势)"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V25.2排毒拦截：{ln}灯启(仅准3~4灯低位起势)"}
             if is_toxic_vr:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V23排毒拦截：量比{vr5_v:.2f}x落入2.0~3.2x毒药倍量带"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V25.2排毒拦截：量比{vr5_v:.2f}x落入2.0~3.2x毒药倍量带"}
         if tu_cnt >= 2:
             if not is_up_l:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V23排毒拦截：稳灯突(6年胜率36.2%/PF0.67)"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V25.2排毒拦截：稳灯突(6年胜率36.2%/PF0.67)"}
             if pln == 3 and ln == 6:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V23排毒拦截：昨3灯↗今6灯突(6年PF仅0.49)"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V25.2排毒拦截：昨3灯↗今6灯突(6年PF仅0.49)"}
             if is_toxic_vr:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V23排毒拦截：突字量比{vr5_v:.2f}x落入2.0~3.2x毒药倍量带"}
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未命中V23.0四大精锐战线(封神纯启/低灯启·底→启/真龙6灯攻/强突深水)"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V25.2排毒拦截：突字量比{vr5_v:.2f}x落入2.0~3.2x毒药倍量带"}
+        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未命中V25.2四核精锐战线(封神纯启/低灯启·底→启/真龙6灯攻/强突深水)"}
 
     tier_prio = {"SS": 5, "S": 4, "A": 3, "B": 2, "WEAK": 1}
     cands.sort(key=lambda x: (tier_prio.get(x.get("v17_tier", "WEAK"), 0), x["v156_score"]), reverse=True)
@@ -2047,7 +2045,7 @@ def eval_engine_keyword(
     if best["score"] < min_req:
         return {
             "passed": False, "score": best["score"], "v156_score": best["v156_score"],
-            "reason": f"{best['hit_word']}技术分{best['score']}低于V23门槛({min_req}分)",
+            "reason": f"{best['hit_word']}技术分{best['score']}低于V25.2门槛({min_req}分)",
         }
     best["all_hits"] = cands
     return best
@@ -2133,7 +2131,7 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
         stop_line = round(max(dip_px * 0.955, 0.01), 2)
         split_px = round(dip_px * 1.050, 2)  # M2: +5.0% 卖半
         tp_px = round(dip_px * 1.090, 2)
-        buy_timing = f"V23强突深水买法：严禁红盘/平盘追高！仅次日回踩深水 -3.5%~-1.0%({buy_lo:.2f}~{buy_hi:.2f})企稳低吸"
+        buy_timing = f"V25.2强突深水买法：严禁红盘/平盘追高！仅次日回踩深水 -3.5%~-1.0%({buy_lo:.2f}~{buy_hi:.2f})企稳低吸"
         sell_timing = f"M2高抛卖半轨道：硬损-4.5%({stop_line:.2f}) / 破5日线或亮红牌秒清 / 走好冲+5.0%({split_px:.2f})卖半，余半保本顺5日线拿主升"
     elif pool == "GONG_6L":
         buy_lo = round(c_v * 0.990, 2)       # -1.0%
@@ -2143,7 +2141,7 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
         stop_line = round(max(dip_px * 0.955, 0.01), 2)
         split_px = round(dip_px * 1.035, 2)  # +3.5% 抬保本
         tp_px = round(dip_px * 1.070, 2)     # +7.0% 锁+4.5%
-        buy_timing = f"V23真龙攻买法：次日落在动态买带 -1.0%~+1.0%({buy_lo:.2f}~{buy_hi:.2f})回踩分时均价企稳低吸，高开超+1%绝不追"
+        buy_timing = f"V25.2真龙攻买法：次日落在动态买带 -1.0%~+1.0%({buy_lo:.2f}~{buy_hi:.2f})回踩分时均价企稳低吸，高开超+1%绝不追"
         sell_timing = f"M3全仓阶梯锁利：硬损-4.5%({stop_line:.2f}) / 冲+3.5%({split_px:.2f})抬保本 / 冲+7%({tp_px:.2f})锁+4.5% / 冲+12%回撤5%止盈"
     else:
         buy_lo = round(c_v * 0.990, 2)       # -1.0% 动态买带下沿
@@ -2155,7 +2153,7 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
             stop_line = round(min(stop_line, t_def), 2)
         split_px = round(dip_px * 1.035, 2)  # E1: +3.5% 卖半
         tp_px = round(dip_px * 1.070, 2)
-        buy_timing = f"V23动态买带：严禁T0追尾盘！次日全天落入 -1.0%~+1.0%({buy_lo:.2f}~{buy_hi:.2f})均可吸(踩浅绿{dip_px:.2f}优先)，超+1%或破-1%绝不碰"
+        buy_timing = f"V25.2动态买带：严禁T0追尾盘！次日全天落入 -1.0%~+1.0%({buy_lo:.2f}~{buy_hi:.2f})均可吸(踩浅绿{dip_px:.2f}优先)，超+1%或破-1%绝不碰"
         sell_timing = f"E1走好一直拿·走坏秒砍：破-4.5%({stop_line:.2f})/次日-2%压均价/破5日线/亮红牌秒清；走好+3.5%({split_px:.2f})卖半，余半保本顺5日线拿"
 
     be_px = round(dip_px * 1.002, 2)
@@ -2187,19 +2185,19 @@ def _build_why_and_risk(s, i, pool, zones, is_loss, is_quasi_dragon, tom_res_nam
     ln = int(s["lights"][i])
     b_lo, b_hi, stop_v = zones["buy_lo"], zones["buy_hi"], zones["stop_line"]
     if pool == "PRIME_QI":
-        why = f"[V23.0 S+封神纯启·头号重仓标] 3图满血纯启 + {ln}灯升灯 + 温和量{vr5_v:.1f}x + 低换锁筹光头阳，6年全主板胜率93.8%/PF 12.25(q=0.000)"
+        why = f"[V25.2 S+封神纯启·头号重仓标] 3图满血纯启 + {ln}灯升灯 + 温和量{vr5_v:.1f}x + 低换锁筹光头阳，6年全主板胜率93.8%/PF 12.25(q=0.000)"
         risk = f"须G3暖盘+买日≠周五+老王验资过关！次日动态买带{b_lo:.2f}~{b_hi:.2f}优先重仓，破{stop_v:.2f}一秒不留"
     elif pool == "LOW_QI":
-        why = f"[V23.0 S级·排毒低灯启] {ln}灯低位拐点+温和量{vr5_v:.1f}x+筹峰{scr_v:.1f}(已剔倍量/打架/高获利)，6年胜率76.8%/PF 4.94"
+        why = f"[V25.2 S级·排毒低灯启] {ln}灯低位拐点+温和量{vr5_v:.1f}x+筹峰{scr_v:.1f}(已剔倍量/打架/高获利)，6年胜率76.8%/PF 4.94"
         risk = f"次日落入动态买带{b_lo:.2f}~{b_hi:.2f}介入，超+1%绝不追；冲+3.5%卖半余半顺5日线，破{stop_v:.2f}秒走"
     elif pool == "DI_TO_QI":
-        why = f"[V23.0 S级·排毒底→启] 近5日多图[底]接力[启]({ln}灯/量比{vr5_v:.1f}x/筹峰{scr_v:.1f})，须老王验资通过"
+        why = f"[V25.2 S级·排毒底→启] 近5日多图[底]接力[启]({ln}灯/量比{vr5_v:.1f}x/筹峰{scr_v:.1f})，须老王验资通过"
         risk = f"次日动态买带{b_lo:.2f}~{b_hi:.2f}低吸；走坏破{stop_v:.2f}/破5日线一秒不留，走好+3.5%卖半顺5日线一直拿"
     elif pool == "GONG_6L":
-        why = f"[V23.0 A级·真龙6灯攻] 6灯全亮升灯强势主升(量比{vr5_v:.1f}x/筹峰{scr_v:.1f})，6年配M3阶梯均+3.03%/PF 4.93"
+        why = f"[V25.2 A级·真龙6灯攻] 6灯全亮升灯强势主升(量比{vr5_v:.1f}x/筹峰{scr_v:.1f})，6年配M3阶梯均+3.03%/PF 4.93"
         risk = f"次日动态买带{b_lo:.2f}~{b_hi:.2f}回踩均价吸；走M3全仓阶梯(+3.5%保本/+7%锁+4.5%/+12%回撤5%)，破{stop_v:.2f}秒砍"
     elif pool in ("TU_DEEP", "TU_6L"):
-        why = f"[V23.0 B级·强突深水狙击] 2~3图升灯真突破(已避2~3.2x倍量坑)，6年次日深水低吸胜率70.6%/PF 6.06"
+        why = f"[V25.2 B级·强突深水狙击] 2~3图升灯真突破(已避2~3.2x倍量坑)，6年次日深水低吸胜率70.6%/PF 6.06"
         risk = f"红盘/平盘绝对禁追！只接次日深水回踩{b_lo:.2f}~{b_hi:.2f}，走M2(+5.0%卖半顺5日线)，破{stop_v:.2f}秒走"
     else:
         why = f"手动自选/持仓体检：250日分位{p250:.0f}%、下行Beta={db:.2f}、底峰{bs:.0f}%"
@@ -2240,15 +2238,23 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
     tot_pct = (tot / amt * 100.0) if has_amt else 0.0
     lw_score = 0.0
 
+    mp_pct = (mp / amt * 100.0) if has_amt else 0.0
+    div_pct = (ap_pct - mp_pct) if has_amt else 0.0
+    is_trap_sci = bool(has_amt and mp_pct >= 3.5 and ap_pct <= -3.0 and div_pct <= -6.5)
+
     if is_core or pt in ("BOX_BREAK", "GAP_BREAK"):
-        if mp > 0 and ap < 0:
+        # V25.2 老王占成交额百分比定量标准：告别绝对金额一刀切，正常洗盘轻扣分不误杀！
+        if is_trap_sci:
             lw_score = -25.0
-        elif mp > 0 and ap > 0:
-            lw_score = 18.0 + (min(tot_pct * 3.0, 17.0) if has_amt else min(tot / 180.0, 17.0))
-        elif ap > 0 and mp <= 0:
-            lw_score = (14.0 + (min(ap_pct * 2.8, 16.0) if has_amt else min(ap / 200.0, 16.0))) if (tot >= 0 or ap >= abs(mp) * 0.55) else 2.0
+        elif (has_amt and (tot_pct <= -3.0 or ap_pct <= -3.5)) or ((not has_amt) and tot <= -1200.0):
+            lw_score = -22.0
+        elif (has_amt and (ap_pct >= 2.0 or tot_pct >= 2.0)) or ((not has_amt) and ap >= 300.0):
+            lw_score = 22.0 + (min(max(tot_pct, ap_pct) * 2.6, 13.0) if has_amt else min(max(tot, ap) / 200.0, 13.0))
+        elif (has_amt and (ap_pct >= 0.3 or tot_pct >= 0.0)) or ((not has_amt) and (ap > 0 or tot >= 0)):
+            lw_score = 14.0 + (min(max(ap_pct, tot_pct, 0.0) * 2.4, 12.0) if has_amt else min(max(ap, tot, 0.0) / 220.0, 12.0))
         else:
-            lw_score = -22.0 if ((has_amt and tot_pct <= -1.5) or tot <= -500.0) else -6.0
+            # 正常洗盘分歧带（未破 -3.0% 异常红线）：给 +6 分保底（对应超短/诊股黄灯+8），不把过关好形态误打入备选！
+            lw_score = 6.0
     elif pt == "COIL_PREP":
         if mp > 0 and ap > 0:
             lw_score = 11.0
@@ -2566,7 +2572,7 @@ def analyze_stock_v98(
     now_ts_str = get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
 
     res_obj = {
-        "sys_id": "SYS1_V230",
+        "sys_id": "SYS1_V252",
         "version": SYSTEM_VERSION,
         "pool": pool, "pool_type": pool, "v17_tier": cls.get("v17_tier", "NONE"),
         "is_prime5": bool(pool == "PRIME_QI"),
@@ -2616,7 +2622,7 @@ def analyze_stock_v98(
         "zones": zones, "why_pick": why_pick, "core_risk": core_risk,
         "price_xi": zones["dip_px"], "price_xi_deep": zones["dip_deep_px"],
         "price_bo": zones["sell_lo"], "price_sell": zones["sell_hi"], "price_stop": zones["stop_line"],
-        "today_res": clean_num(s["today_res"][i], 2), "tom_def": zones["stop_line"], "def_label": "V23硬损(-4.5%)",
+        "today_res": clean_num(s["today_res"][i], 2), "tom_def": zones["stop_line"], "def_label": "V25.2硬损(-4.5%)",
         "tom_res": clean_num(s["tom_res"][i], 2), "tom_res_name": tom_res_name,
         "c1_cmd": c1_cmd, "c2_top": c2_top, "c2_bot": c2_bot, "c3_top": c3_top, "c3_bot": c3_bot,
         "c4_top": c4_top_txt, "c4_bot": c4_bot_txt, "chart": chart_data,
@@ -2632,9 +2638,9 @@ SYS1_PLUGIN_CONFIG = {
     "strategy_id": "sys1_quad",
     "room_name": "🏆 四核波段",
     "room_short": "四核波段",
-    "room_desc": "V23.0四大精锐(封神纯启/排毒低灯启·底→启/真龙6灯攻/强突深水) · 一词一策精准买卖 · 6年合体+229.7%/回撤-5.6%",
+    "room_desc": "V25.2 四核波段精锐(封神纯启/低灯启·底→启/真龙6灯攻/强突深水) · 老王占比定量把关 · 一词一策",
     "quick_guide": [
-        "【V23.0四大精锐】👑S+封神纯启(93.8%胜率/PF12.25) ＞ 🏆S排毒低灯启/🔥底→启(76.8%胜率) ＞ ⚡A真龙6灯攻(M3阶梯均+3.03%) ＞ 🎯B强突深水(70.6%胜率)。",
+        "【V25.2 四核波段精锐】👑S+封神纯启(93.8%胜率/PF12.25) ＞ 🏆S排毒低灯启/🔥底→启(76.8%胜率) ＞ ⚡A真龙6灯攻(M3阶梯均+3.03%) ＞ 🎯B强突深水(70.6%胜率)。",
         "【硬排毒红线】已永久砍掉旧水滴吸，并硬拦截 2.0~3.2x 毒药倍量、并发[启+突]打架、稳灯突、昨3↗今6突、获利>85%与T0尾盘抢买。",
         "【一词一策怎么买】开仓须满足G3季线+暖盘≥45%+买日≠周五+老王验资过关；启/攻走次日动态买带[-1.0%,+1.0%](浅绿-0.5%优先)；强突只接次日深水[-3.5%,-1.0%]，红盘绝不追。",
         "【一词一策怎么卖】破-4.5%/次日-2%压均价/破5日线/亮红牌一秒不留；走好一直拿：启+3.5%卖半顺5日线、攻走全仓阶梯(+3.5%保本/+7%锁4.5%/+12%回撤5%)、强突+5.0%卖半顺5日线。",
@@ -2695,7 +2701,7 @@ SYS1_PLUGIN_CONFIG = {
             "cn_name": "🛡️ 稳健3仓·一词一策",
             "max_pos": 3,
             "weights": {"SS": 50, "S": 35, "A": 30, "B": 25},
-            "sell_mode": "V23_SMART_TRACK",
+            "sell_mode": "V25_SMART_TRACK",
             "desc": "最多3仓(S+50%/S35%/A30%/B25%) · 6年双系统合体+150.2% · 最大回撤仅-3.7% · 卡玛4.48",
         },
         "balanced_pair": {
@@ -2703,7 +2709,7 @@ SYS1_PLUGIN_CONFIG = {
             "cn_name": "🎯 稳健3仓·分引擎配卖",
             "max_pos": 3,
             "weights": {"SS": 50, "S": 35, "A": 30, "B": 25},
-            "sell_mode": "V23_SMART_TRACK",
+            "sell_mode": "V25_SMART_TRACK",
             "desc": "启走+3.5%卖半顺5日线 · 攻走全仓阶梯锁利 · 强突走深水+5%卖半",
         },
         "aggressive": {
@@ -2711,7 +2717,7 @@ SYS1_PLUGIN_CONFIG = {
             "cn_name": "🚀 激进2仓·集中火力",
             "max_pos": 2,
             "weights": {"SS": 60, "S": 45, "A": 40, "B": 30},
-            "sell_mode": "V23_SMART_TRACK",
+            "sell_mode": "V25_SMART_TRACK",
             "desc": "最多2仓集中高分票(S+60%/S45%/A40%/B30%) · 6年双系统合体+229.7% · 最大回撤-5.6% · 卡玛4.00",
         },
     },
@@ -2957,35 +2963,34 @@ def evaluate_sys1_plugin_card(
     lw_red_reason = ""
     lw_summary_cn = "尚未验证老王明暗盘（未验老王，绝不定好坏，请先点⚡验老王）"
 
-    if isinstance(lw_eval, dict) and lw_eval.get("tier"):
+    mp_pct = (mp / raw_amt_wan * 100.0) if (has_lw and raw_amt_wan > 0) else None
+    ap_pct = (ap / raw_amt_wan * 100.0) if (has_lw and raw_amt_wan > 0) else None
+    div_pct = (ap_pct - mp_pct) if (mp_pct is not None and ap_pct is not None) else None
+
+    if has_lw:
+        # V25.2 老王按占实时成交额百分比科学定标（彻底告别绝对金额一刀切）
+        is_trap_ev = bool(mp_pct is not None and ap_pct is not None and mp_pct >= 3.5 and ap_pct <= -3.0 and div_pct <= -6.5)
+        is_heavy_out = bool((tot_pct is not None and tot_pct <= -3.0) or (ap_pct is not None and ap_pct <= -3.5) or (tot_pct is None and tot <= -1200.0))
+        if is_trap_ev:
+            lw_red = True
+            lw_red_reason = f"异常明拉暗砸（明盘{mp_pct:+.1f}% / 暗盘{ap_pct:+.1f}%，背离{div_pct:+.1f}%）"
+        elif is_heavy_out:
+            lw_red = True
+            lw_red_reason = f"右侧异常重度出逃（暗盘{ap_pct:+.1f}% / 净合计{tot_pct:+.1f}%）" if tot_pct is not None else f"主力重度净流出{_fmt_wan_cn(tot)}"
+        elif (tot_pct is not None and tot_pct < 0.5) or ap < 0:
+            lw_yellow = True
+        pct_cn = f"（明{mp_pct:+.1f}% / 暗{ap_pct:+.1f}% / 净{tot_pct:+.1f}%）" if tot_pct is not None else ""
+        if lw_red:
+            lw_summary_cn = f"🔴 {lw_red_reason}"
+        elif lw_yellow:
+            lw_summary_cn = f"🟡 正常洗盘分歧：明盘{_fmt_wan_cn(mp)} / 暗盘{_fmt_wan_cn(ap)}{pct_cn}，未破-3%异常红线，不误杀好形态"
+        else:
+            lw_summary_cn = f"🟢 主力健康承接：明盘{_fmt_wan_cn(mp)} / 暗盘{_fmt_wan_cn(ap)}{pct_cn}"
+    elif isinstance(lw_eval, dict) and lw_eval.get("tier"):
         lw_red = (lw_eval["tier"] == "red")
         lw_yellow = (lw_eval["tier"] == "yellow")
         lw_red_reason = str(lw_eval.get("veto_reason") or lw_eval.get("summary") or "")
         lw_summary_cn = str(lw_eval.get("summary") or lw_summary_cn)
-    elif has_lw:
-        if mp > 0 and ap < 0:
-            lw_red = True
-            lw_red_reason = f"老王明盘拉升{_fmt_wan_cn(mp)}、暗盘偷跑{_fmt_wan_cn(ap)}，典型明拉暗砸诱多出货"
-        elif is_t1_watch:
-            if (tot_pct is not None and tot_pct <= lw_cfg["t1_red_veto_pct"]) or (tot_pct is None and tot <= lw_cfg["raw_outflow_veto_wan"]):
-                lw_red = True
-                lw_red_reason = f"老王全天净流出{_fmt_wan_cn(tot)}" + (f"（占成交{tot_pct:.1f}%，超-3%红线）" if tot_pct is not None else "（主力暗盘大幅撤退）")
-            elif tot_pct is not None and tot_pct <= lw_cfg["t1_yellow_pct"]:
-                lw_yellow = True
-        else:
-            if (tot_pct is not None and tot_pct <= lw_cfg["t0_outflow_veto_pct"]) or (tot_pct is None and tot <= lw_cfg["raw_outflow_veto_wan"]):
-                lw_red = True
-                lw_red_reason = f"启动日老王净流出{_fmt_wan_cn(tot)}" + (f"（占成交{tot_pct:.1f}%）" if tot_pct is not None else "") + "，主力并未真金进场"
-            elif not (ap > 0 and (mp > 0 or tot >= 0 or ap >= abs(mp) * 0.55)):
-                lw_red = True
-                lw_red_reason = f"启动日老王暗盘{_fmt_wan_cn(ap)}、明盘{_fmt_wan_cn(mp)}，未达到主力真流入标准"
-
-        if lw_red:
-            lw_summary_cn = f"🔴 {lw_red_reason}"
-        elif lw_yellow:
-            lw_summary_cn = f"🟡 今日全天净流出{_fmt_wan_cn(tot)}（占成交{tot_pct:.1f}%，处分歧警戒区）"
-        else:
-            lw_summary_cn = f"🟢 明盘{_fmt_wan_cn(mp)} / 暗盘{_fmt_wan_cn(ap)}（合计{_fmt_wan_cn(tot)}，主力健康承接）"
 
     hinfo = hold_info or {}
     ruler = build_sys1_price_ruler(
@@ -3035,7 +3040,7 @@ def evaluate_sys1_plugin_card(
             action_line = f"现价 {cur_px:.2f} 已破硬止损 {stop_px:.2f}，无条件立刻清仓保本金！"
         elif red_tags and not bool((res or {}).get("is_zt")):
             st_code, tone, headline = "HOLD_RED_KILL", "stop", f"🔴 亮红牌[{'/'.join(red_tags)}]走坏 · 立刻清仓"
-            action_line = f"盘面触发必跑红牌[{'/'.join(red_tags)}]，按V23死命令走坏一秒不留立刻离场！"
+            action_line = f"盘面触发必跑红牌[{'/'.join(red_tags)}]，按V25.2死命令走坏一秒不留立刻离场！"
         elif hd == 1 and pnl <= ex["t1_early_cut_pct"] and (not bool((res or {}).get("vwap_hold", True))):
             st_code, tone, headline = "HOLD_T1_CUT", "stop", f"⚡ 次日跌超-2%压均价({pnl:+.1f}%) · 14:50速砍"
             action_line = f"买入次日跌破 {t1_cut_px:.2f} 且压在分时均价线下，14:50 果断速砍换现金！"
@@ -3078,35 +3083,46 @@ def evaluate_sys1_plugin_card(
             },
         }
 
-    # 已验老王 -> 第 1 关：硬伤 / 老王出逃 / 非四核 一票否决
-    hard_reasons = []
-    if not is_core:
-        hard_reasons.append(f"当前形态为「{tmeta['cn_name']}」，未命中V23四大精锐主战战线")
-    if bool((res or {}).get("is_loss")):
-        hard_reasons.append("业绩亏损股，硬铁律一票否决")
+    # 已验老王 -> 第 1 关：区分「不可逆静态硬伤(REJECT)」与「形态过关仅老王暂弱(LW_STANDBY备选保活)」
     red_tags = list((res or {}).get("bad_red_tags") or [])
+    static_reasons = []
+    if not is_core:
+        static_reasons.append(f"当前形态为「{tmeta['cn_name']}」，未命中V25.2四核主战战线")
     if bool((res or {}).get("has_fatal_risk")) or red_tags:
-        hard_reasons.append(f"盘面触发排雷红牌【{'/'.join(red_tags) if red_tags else '风险'}】")
-    if lw_red:
-        hard_reasons.append(lw_red_reason)
-    if rank_score < lw_cfg["min_rank_score"]:
-        hard_reasons.append(f"验资后综合得分仅 {rank_score} 分（低于 {lw_cfg['min_rank_score']} 分及格线）")
+        static_reasons.append(f"盘面触发排雷红牌【{'/'.join(red_tags) if red_tags else '风险'}】")
 
-    if hard_reasons:
-        has_red_kill = bool(lw_red or (res or {}).get("is_loss") or (res or {}).get("has_fatal_risk") or red_tags)
-        if has_red_kill:
-            rank_score = min(rank_score, 40 if is_core else 35)
+    if static_reasons:
+        if bool((res or {}).get("has_fatal_risk")) or red_tags:
+            rank_score = min(rank_score, 35)
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
             "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
             "hist_win": tmeta["hist_win"], "status": "REJECT", "tone": "stop",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
             "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": rank_score,
-            "headline": f"❌ 不合格·直接放弃（{'主力暗盘出逃' if lw_red else ('亏损/红牌' if (res or {}).get('is_loss') or red_tags else '未达主战标准')}）",
+            "headline": f"❌ 硬伤否决·建议清理（{'排雷红牌' if red_tags or (res or {}).get('has_fatal_risk') else '未达四核主战标准'}）",
             "sec_badge": sec_badge, "ruler": ruler, "exit_profile": exit_profile, "gene_card": gene_card,
             "plain_diag": {
                 "status_line": status_line, "money_line": lw_summary_cn,
-                "action_line": f"直接放弃，绝不买进！否决原因：{'；'.join(hard_reasons)}。",
+                "action_line": f"直接放弃，绝不买进！原因：{'；'.join(static_reasons)}。",
+            },
+        }
+
+    # 形态过关但此刻老王触红线或分数暂低 -> 收入「🧊 策略备选池(LW_STANDBY)」永不误杀，后续老王翻红自动复活！
+    if lw_red or rank_score < lw_cfg["min_rank_score"]:
+        sb_reason = lw_red_reason if lw_red else f"验资后综合得分暂为 {rank_score} 分（低于 {lw_cfg['min_rank_score']} 分主战线）"
+        rank_score = min(rank_score, 52) if lw_red else rank_score
+        return {
+            "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
+            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
+            "hist_win": tmeta["hist_win"], "status": "LW_STANDBY", "tone": "warn",
+            "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
+            "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": rank_score,
+            "headline": "🧊 入策略备选池（形态好·老王暂弱·永不删·翻红自动复活）",
+            "sec_badge": sec_badge, "ruler": ruler, "exit_profile": exit_profile, "gene_card": gene_card,
+            "plain_diag": {
+                "status_line": status_line, "money_line": lw_summary_cn,
+                "action_line": f"形态达标仅此刻老王偏弱（{sb_reason}）；已暂存「🧊 策略备选池」防误杀，盘中复验老王翻红即自动复活！",
             },
         }
 
@@ -3130,7 +3146,12 @@ def evaluate_sys1_plugin_card(
 
     # 第 3 关：全关通过 -> 按专属轨道输出今日新选(禁T0追尾盘) / 次日买带触发
     b_lo, b_hi, stop_px, split_px = ruler["buy_lo"], ruler["buy_hi"], ruler["stop_line"], ruler["sell_lo"]
-    caution_note = "（黄灯分歧/孤狼板块已自动减半仓）" if (lw_yellow or is_lone_wolf) else ""
+    _caut_parts = []
+    if lw_yellow or is_lone_wolf:
+        _caut_parts.append("黄灯洗盘/孤狼板块已自动减半仓")
+    if bool((res or {}).get("is_loss")):
+        _caut_parts.append("⚠️财报亏损股建议轻仓快打")
+    caution_note = ("（" + " · ".join(_caut_parts) + "）") if _caut_parts else ""
     band_name = "深水低吸带(-3.5%~-1.0%)" if is_tu_deep else "动态买带(-1.0%~+1.0%)"
 
     if not is_t1_watch:
