@@ -22,39 +22,6 @@
     "signal_turn": 2.1
   },
   {
-    "code": "000902",
-    "name": "新洋丰",
-    "group": "四核·蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破15.19点火",
-    "def_price": 14.22,
-    "res_price": 15.99
-  },
-  {
-    "code": "600572",
-    "name": "康恩贝",
-    "group": "四核·蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破4.29点火",
-    "def_price": 3.93,
-    "res_price": 4.32
-  },
-  {
-    "code": "601058",
-    "name": "赛轮轮胎",
-    "group": "四核·蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破12.88点火",
-    "def_price": 11.62,
-    "res_price": 13.14
-  },
-  {
     "code": "601611",
     "name": "中国核建",
     "group": "🔥超短圣杯·🛡️C档稳健",
@@ -247,13 +214,6 @@
     "sys2_score": 100.64
   },
   {
-    "code": "600815",
-    "name": "厦工股份",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-07"
-  },
-  {
     "code": "002033",
     "name": "丽江股份",
     "group": "四核·蓄势预备",
@@ -307,17 +267,6 @@
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
     "res_price": 47.97
-  },
-  {
-    "code": "600320",
-    "name": "振华重工",
-    "group": "四核·蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破4.34点火",
-    "def_price": 3.97,
-    "res_price": 4.43
   },
   {
     "code": "603112",
