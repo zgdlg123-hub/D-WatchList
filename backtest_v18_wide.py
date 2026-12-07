@@ -1367,40 +1367,28 @@ def _sim_v2511_port(
 
 
 def _sim_s1_s3_dual(s1_events, s3_trades, s1_w=0.45, s3_w=0.25, s3_max=3, dd_brake=4.0, extra_fee=0.0):
-    s1_by_d = defaultdict(list)
+    by_day = defaultdict(list)
     for e in s1_events:
-        if e[5] and e[9]:
-            s1_by_d[e[1]].append(e)
-    s3_by_d = defaultdict(list)
+        by_day[e[0]].append({"sys": "S1", "buy_d": e[0], "code": e[1], "sc": float(e[3]), "ret": float(e[4]), "exit_d": e[6]})
     for t in s3_trades:
-        s3_by_d[t[0]].append(t)
-
-    all_days = sorted(set(s1_by_d.keys()) | set(s3_by_d.keys()))
+        by_day[t[0]].append({"sys": "S3", "buy_d": t[0], "code": t[2], "sc": float(t[5]), "ret": float(t[3]), "exit_d": t[1]})
+    all_days = sorted(by_day.keys())
     cap = peak = 100000.0
     mdd = 0.0
-    act_s1, act_s3 = [], []
-    n_s1 = n_s3 = 0
-    rets = []
+    active, trades = [], []
     yr_eq, yr_pk, yr_mdd, yr_n = {}, {}, defaultdict(float), defaultdict(int)
-
+    c_by = defaultdict(int)
     for d in all_days:
-        ns1 = []
-        for p in act_s1:
-            if p["exit_d"] <= d:
-                rn = p["ret"] - extra_fee
-                cap += p["alloc"] * (rn / 100.0)
-                rets.append(rn); n_s1 += 1; yr_n[p["buy_d"][:4]] += 1
-            else: ns1.append(p)
-        act_s1 = ns1
-        ns3 = []
-        for p in act_s3:
-            if p["exit_d"] <= d:
-                rn = p["ret"] - extra_fee
-                cap += p["alloc"] * (rn / 100.0)
-                rets.append(rn); n_s3 += 1; yr_n[p["buy_d"][:4]] += 1
-            else: ns3.append(p)
-        act_s3 = ns3
-
+        still = []
+        for pos in active:
+            if pos["exit_d"] <= d:
+                rn = pos["ret"] - extra_fee
+                cap += pos["alloc"] * (rn / 100.0)
+                trades.append((pos["buy_d"], pos["sys"], rn))
+                yr_n[pos["buy_d"][:4]] += 1; c_by[pos["sys"]] += 1
+            else:
+                still.append(pos)
+        active = still
         if cap > peak: peak = cap
         dd = (peak - cap) / peak * 100.0 if peak > 0 else 0.0
         if dd > mdd: mdd = dd
@@ -1411,45 +1399,42 @@ def _sim_s1_s3_dual(s1_events, s3_trades, s1_w=0.45, s3_w=0.25, s3_max=3, dd_bra
         ydd = (yr_pk[yr] - cap) / yr_pk[yr] * 100.0 if yr_pk[yr] > 0 else 0.0
         if ydd > yr_mdd[yr]: yr_mdd[yr] = ydd
 
-        used_c = {p["code"] for p in act_s1} | {p["code"] for p in act_s3}
-        used_a = sum(p["alloc"] for p in act_s1) + sum(p["alloc"] for p in act_s3)
-        if len(act_s1) < 2 and d in s1_by_d:
-            for e in sorted(s1_by_d[d], key=lambda x: x[4], reverse=True):
-                if len(act_s1) >= 2: break
-                if e[2] in used_c: continue
-                alloc = min(cap * s1_w, max(0.0, cap - used_a))
-                if alloc < cap * 0.05: break
-                act_s1.append({"buy_d": d, "exit_d": e[8], "code": e[2], "ret": float(e[6]), "alloc": alloc})
-                used_c.add(e[2]); used_a += alloc
-        if len(act_s3) < s3_max and d in s3_by_d:
-            eff_w3 = s3_w * (0.5 if (dd_brake > 0 and dd >= dd_brake) else 1.0)
-            for t in s3_by_d[d]:
-                if len(act_s3) >= s3_max: break
-                if t[2] in used_c: continue
-                alloc = min(cap * eff_w3, max(0.0, cap - used_a))
-                if alloc < cap * 0.05: break
-                act_s3.append({"buy_d": d, "exit_d": t[1], "code": t[2], "ret": float(t[3]), "alloc": alloc})
-                used_c.add(t[2]); used_a += alloc
-
-    for p in act_s1 + act_s3:
-        rn = p["ret"] - extra_fee
-        cap += p["alloc"] * (rn / 100.0)
-        rets.append(rn); yr_n[p["buy_d"][:4]] += 1
-        if p["buy_d"][:4] in yr_eq: yr_eq[p["buy_d"][:4]][1] = cap
+        used_c = {p["code"] for p in active}
+        s1_c = sorted([x for x in by_day[d] if x["sys"] == "S1"], key=lambda x: x["sc"], reverse=True)
+        s3_c = sorted([x for x in by_day[d] if x["sys"] == "S3"], key=lambda x: x["sc"], reverse=True)
+        bm = 0.5 if (dd_brake > 0 and dd >= dd_brake) else 1.0
+        for ev in s1_c + s3_c:
+            if ev["code"] in used_c: continue
+            if ev["sys"] == "S1":
+                if sum(1 for p in active if p["sys"] == "S1") >= 2: continue
+                w = s1_w * bm
+            else:
+                if sum(1 for p in active if p["sys"] == "S3") >= s3_max: continue
+                w = s3_w * bm
+            alloc = min(cap * w, max(0.0, cap - sum(p["alloc"] for p in active)))
+            if alloc < cap * 0.05: continue
+            active.append({"buy_d": d, "exit_d": ev["exit_d"], "code": ev["code"], "sys": ev["sys"], "ret": ev["ret"], "alloc": alloc})
+            used_c.add(ev["code"])
+    for pos in active:
+        rn = pos["ret"] - extra_fee
+        cap += pos["alloc"] * (rn / 100.0)
+        trades.append((pos["buy_d"], pos["sys"], rn))
+        yr_n[pos["buy_d"][:4]] += 1; c_by[pos["sys"]] += 1
+        if pos["buy_d"][:4] in yr_eq: yr_eq[pos["buy_d"][:4]][1] = cap
     if cap > peak: peak = cap
     dd = (peak - cap) / peak * 100.0 if peak > 0 else 0.0
     if dd > mdd: mdd = dd
-
     tot_ret = (cap / 100000.0 - 1.0) * 100.0
     cagr = ((cap / 100000.0) ** (1.0 / 5.65) - 1.0) * 100.0 if cap > 0 else -100.0
-    calmar = (cagr / mdd) if mdd > 0.1 else 0.0
+    calmar = (cagr / mdd) if mdd > 0.1 else (99.0 if cagr > 0 else 0.0)
+    rets = [t[2] for t in trades]
     wins = [r for r in rets if r > 0]; losses = [r for r in rets if r <= 0]
     pf = (sum(wins) / abs(sum(losses))) if sum(losses) < -1e-6 else 99.0
     yr_detail = {y: (round((yr_eq[y][1] / yr_eq[y][0] - 1.0) * 100.0, 1), round(yr_mdd[y], 1), yr_n[y]) for y in sorted(yr_eq.keys())}
     return {
-        "final": round(cap, 0), "tot_ret": round(tot_ret, 1), "cagr": round(cagr, 1),
-        "mdd": round(mdd, 1), "calmar": round(calmar, 2), "n": len(rets), "n_s1": n_s1, "n_s3": n_s3,
-        "win": round(len(wins) / len(rets) * 100.0, 1) if rets else 0.0, "pf": round(pf, 2),
+        "final": round(cap, 0), "tot_ret": round(tot_ret, 1), "cagr": round(cagr, 1), "mdd": round(mdd, 1),
+        "calmar": round(calmar, 2), "n": len(trades), "n_s1": c_by["S1"], "n_s3": c_by["S3"],
+        "win": round(len(wins) / len(trades) * 100.0, 1) if trades else 0.0, "pf": round(pf, 2),
         "pos_yrs": sum(1 for v in yr_detail.values() if v[0] > 0), "tot_yrs": len(yr_detail), "yr": yr_detail,
     }
 
