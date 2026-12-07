@@ -1,55 +1,43 @@
 {
-  "version": "V25.3",
-  "updated_at": "2026-12-08 06:45:26",
+  "version": "V26.2",
+  "updated_at": "2026-12-08 07:31:06",
   "trade_date": "2026-12-07",
   "tracks": {
+    "SYS3_ULTRA": {
+      "total": 2,
+      "closed": 0,
+      "open": 0,
+      "missed": 0,
+      "pending": 2,
+      "wr": 0.0,
+      "avg": 0.0,
+      "sum": 0.0,
+      "pf": 0.0,
+      "avg_hd": 0.0
+    },
     "SYS1_QUAD": {
       "total": 12,
-      "closed": 3,
-      "open": 2,
+      "closed": 5,
+      "open": 0,
       "missed": 7,
       "pending": 0,
       "wr": 0.0,
-      "avg": -2.82,
-      "sum": -8.45,
+      "avg": -1.72,
+      "sum": -8.59,
       "pf": 0.0,
       "avg_hd": 1.0
     },
     "SYS2_F05": {
       "total": 4,
       "closed": 0,
-      "open": 1,
-      "missed": 0,
+      "open": 0,
+      "missed": 1,
       "pending": 3,
       "wr": 0.0,
       "avg": 0.0,
       "sum": 0.0,
       "pf": 0.0,
       "avg_hd": 0.0
-    },
-    "SYS3_ULTRA": {
-      "total": 2,
-      "closed": 0,
-      "open": 2,
-      "missed": 0,
-      "pending": 0,
-      "wr": 0.0,
-      "avg": 0.0,
-      "sum": 0.0,
-      "pf": 0.0,
-      "avg_hd": 0.0
-    },
-    "DARK_REVIVAL": {
-      "total": 5,
-      "closed": 3,
-      "open": 0,
-      "missed": 2,
-      "pending": 0,
-      "wr": 0.0,
-      "avg": -8.09,
-      "sum": -24.26,
-      "pf": 0.0,
-      "avg_hd": 1.0
     }
   }
 }
