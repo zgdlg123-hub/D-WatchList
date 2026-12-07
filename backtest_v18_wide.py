@@ -204,13 +204,26 @@ def _fetch_em_6y_once(symbol: str, qfq: bool = True):
     return pd.DataFrame()
 
 
-def _fetch_qq_chunk_fast(symbol: str, start_d: str, end_d: str, qfq: bool = True):
+def _fetch_qq_chunk_fast(symbol: str, start_d: str, end_d: str, qfq: bool = True, timeout_s: float = 4.5, is_index: bool = False):
     fq = "qfq" if qfq else ""
     sess = _get_fast_session()
-    for nm, base in _next_rr_list(_ACTIVE_QQ):
+    pool = list(QQ_HOSTS) if is_index else _next_rr_list(_ACTIVE_QQ or QQ_HOSTS)
+    for nm, base in pool:
         try:
-            r = sess.get(f"{base}?param={symbol},day,{start_d},{end_d},640,{fq}", timeout=4.2).json()
-            node = (r.get("data") or {}).get(symbol) or {}
+            resp = sess.get(f"{base}?param={symbol},day,{start_d},{end_d},640,{fq}", timeout=timeout_s)
+            if resp.status_code != 200:
+                _mark_link_err(nm, trip_limit=16)
+                continue
+            r = resp.json()
+            if not isinstance(r, dict) or (r.get("code") not in (0, "0", None)):
+                _mark_link_err(nm, trip_limit=16)
+                continue
+            data_root = r.get("data")
+            if not isinstance(data_root, dict) or symbol not in data_root:
+                # 并发限流时腾讯常返回空 data={}，必须切备用节点重试，严禁误判为无数据！
+                _mark_link_err(nm, trip_limit=16)
+                continue
+            node = data_root.get(symbol) or {}
             rows = node.get("qfqday") or node.get("day") or []
             if rows:
                 data = []
@@ -225,6 +238,9 @@ def _fetch_qq_chunk_fast(symbol: str, start_d: str, end_d: str, qfq: bool = True
                 if data:
                     _mark_link_ok(nm)
                     return pd.DataFrame(data, columns=["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"])
+            elif is_index:
+                # 大盘指数不可能无历史K线，继续尝试下一个备用节点
+                continue
             else:
                 _mark_link_ok(nm)
                 return pd.DataFrame()
@@ -260,19 +276,56 @@ def stitch_qfq_chunks(dfs: list):
     return merged.sort_values("date").drop_duplicates("date").reset_index(drop=True)
 
 
-def fetch_kline_6y_multilink(symbol: str, qfq: bool = True):
+def _fetch_em_6y_all_hosts(symbol: str, qfq: bool = True, timeout_s: float = 5.0):
+    secid = v98.symbol_to_secid(symbol)
+    params = {
+        "secid": secid, "klt": 101, "fqt": 1 if qfq else 0, "lmt": 1550, "end": "20500101",
+        "fields1": "f1,f2,f3,f4,f5,f6",
+        "fields2": "f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61",
+    }
+    sess = _get_fast_session()
+    for nm, host in EM_HOSTS:
+        try:
+            r = sess.get(f"{host}/api/qt/stock/kline/get", params=params, timeout=timeout_s).json()
+            klines = (r.get("data") or {}).get("klines") or []
+            if not klines:
+                continue
+            rows = []
+            for line in klines:
+                p = line.split(",")
+                if len(p) < 11:
+                    continue
+                o, c, h, l = v98.to_float(p[1]), v98.to_float(p[2]), v98.to_float(p[3]), v98.to_float(p[4])
+                if c <= 0:
+                    continue
+                rows.append((p[0][:10], o, h, l, c, v98.to_float(p[5]), v98.to_float(p[6]), v98.to_float(p[10])))
+            if len(rows) >= 120:
+                _mark_link_ok(nm)
+                return pd.DataFrame(rows, columns=["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"])
+        except Exception:
+            pass
+    return pd.DataFrame()
+
+
+def fetch_kline_6y_multilink(symbol: str, qfq: bool = True, is_index: bool = False):
     if _ACTIVE_EM:
         df_em = _fetch_em_6y_once(symbol, qfq=qfq)
         if not df_em.empty and len(df_em) >= 120:
             return df_em, True
     dfs = []
     for sd, ed in QQ_DATE_CHUNKS:
-        dc = _fetch_qq_chunk_fast(symbol, sd, ed, qfq=qfq)
+        dc = _fetch_qq_chunk_fast(symbol, sd, ed, qfq=qfq, timeout_s=(6.5 if is_index else 4.5), is_index=is_index)
         if not dc.empty:
             dfs.append(dc)
-    if not dfs:
-        return pd.DataFrame(), False
-    return stitch_qfq_chunks(dfs), False
+    if dfs:
+        stitched = stitch_qfq_chunks(dfs)
+        if not is_index or len(stitched) >= 120:
+            return stitched, False
+    if is_index:
+        df_em_all = _fetch_em_6y_all_hosts(symbol, qfq=qfq, timeout_s=6.0)
+        if not df_em_all.empty:
+            return df_em_all, True
+    return pd.DataFrame(), False
 
 
 def _calc_index_regime_map(df) -> dict:
@@ -290,16 +343,26 @@ def _calc_index_regime_map(df) -> dict:
     return out
 
 
+def _fetch_index_resilient(sym: str, max_retries: int = 4):
+    """大盘/基准指数专用高可靠拉取：20路并发防限流退避重试 + 东财/腾讯全6链路强制轮询"""
+    for attempt in range(max_retries):
+        df_x, _ = fetch_kline_6y_multilink(sym, qfq=False, is_index=True)
+        if not df_x.empty and len(df_x) >= 120:
+            return df_x
+        # 若遭遇 20 路瞬时限流，指数退避后换全链路重拉
+        time.sleep(1.2 * (attempt + 1))
+    return pd.DataFrame()
+
+
 def build_index_and_peers_6y():
     syms = ["sh000001"] + [s for s, _ in v98.PEER_BENCHMARKS]
     loaded = {}
     with ThreadPoolExecutor(max_workers=4) as ex:
-        futs = {ex.submit(fetch_kline_6y_multilink, sym, False): sym for sym in syms}
+        futs = {ex.submit(_fetch_index_resilient, sym, 4 if sym == "sh000001" else 2): sym for sym in syms}
         for f in futs:
             sym = futs[f]
             try:
-                df_x, _ = f.result()
-                loaded[sym] = df_x
+                loaded[sym] = f.result()
             except Exception:
                 loaded[sym] = pd.DataFrame()
     sh_df = loaded.get("sh000001", pd.DataFrame())
@@ -888,6 +951,10 @@ def _compute_stock_worker(task):
 def run_shard(args):
     _ensure_heavy_imports()
     t0 = time.time()
+    # 20路并发错峰抖动（0~3.8秒），彻底避免20台机器同一毫秒撞击 sh000001 触发瞬时限流
+    stagger = (int(args.shard_idx) % 10) * 0.35 + (int(args.shard_idx) // 10) * 0.18
+    if stagger > 0:
+        time.sleep(stagger)
     probe_all_links_fast()
     idx_map, idx_info, peer_maps, sh_reg, z1000_reg = build_index_and_peers_6y()
     if not idx_map:
