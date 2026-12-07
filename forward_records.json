@@ -585,9 +585,9 @@
     "entry_price": 8.1,
     "exit_date": "",
     "hold_days": 1,
-    "primary_ret": 4.12,
-    "alt_ret": 4.12,
-    "note": "走好守护第1天（浮盈+4.12%）"
+    "primary_ret": 4.0,
+    "alt_ret": 4.0,
+    "note": "走好守护第1天（浮盈+4.00%）"
   },
   "HOLD_2026-12-03_002967": {
     "id": "HOLD_2026-12-03_002967",
@@ -3765,9 +3765,9 @@
     "entry_price": 8.1,
     "exit_date": "",
     "hold_days": 1,
-    "primary_ret": 4.12,
-    "alt_ret": 4.12,
-    "note": "走好守护第1天（浮盈+4.12%）"
+    "primary_ret": 4.0,
+    "alt_ret": 4.0,
+    "note": "走好守护第1天（浮盈+4.00%）"
   },
   "TOP90_2026-12-03_600800": {
     "id": "TOP90_2026-12-03_600800",
@@ -4368,7 +4368,7 @@
     "status": "OPEN",
     "archived_at": "2026-12-07 14:56:03",
     "entry_date": "2026-12-07",
-    "entry_price": 12.23,
+    "entry_price": 12.25,
     "exit_date": "",
     "hold_days": 0,
     "primary_ret": -0.2,
