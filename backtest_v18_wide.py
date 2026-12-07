@@ -1660,9 +1660,11 @@ def main():
     parser = argparse.ArgumentParser(description="V25.11 超短圣杯动态低吸全谱边界与低开弃买红线实测引擎")
     parser.add_argument("--shard-idx", type=int, default=0)
     parser.add_argument("--shard-total", type=int, default=1)
+    parser.add_argument("--workers", type=int, default=32)
+    parser.add_argument("--max-stocks", type=int, default=0)
     parser.add_argument("--out-dir", type=str, default=OUT_DIR)
     parser.add_argument("--merge", action="store_true")
-    args = parser.parse_args()
+    args, _ = parser.parse_known_args()
     if args.merge:
         merge_and_generate_txt(args.out_dir)
     else:
