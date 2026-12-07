@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧭 三核实战驾驶舱 V25.10 · 四核波段 × 首板纯锁 × 超短圣杯</title>
+  <title>🧭 三核实战驾驶舱 V25.11 · 四核波段 × 首板纯锁 × 超短圣杯</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -841,6 +841,26 @@
     html[data-theme="ivory_gold"] .verdict-pill.warn { color: #b45309; }
     html[data-theme="ivory_gold"] .verdict-pill.hold { color: #1e40af; }
     .pos-calc-line { font-size: 10.8px; color: var(--down); font-weight: 800; margin-top: 2px; }
+    .row-plan-line {
+      margin-top: 4px; padding: 3.5px 6.5px; border-radius: 6px;
+      background: rgba(255, 224, 130, 0.08); border-left: 2.5px solid var(--gold);
+      font-size: 10.4px; line-height: 1.44; color: var(--txt-2); font-variant-numeric: tabular-nums;
+    }
+    .row-plan-line.hold { background: rgba(56, 189, 248, 0.11); border-left-color: #38bdf8; }
+    .row-plan-line.buy  { background: rgba(16, 185, 129, 0.12); border-left-color: #22e58b; }
+    .row-plan-line.stop { background: rgba(220, 38, 38, 0.14); border-left-color: #ff4d5a; }
+    .row-plan-line.wait { background: rgba(245, 158, 11, 0.10); border-left-color: #facc15; }
+    .row-plan-line .pl-k { font-weight: 900; color: var(--gold); margin-right: 3px; }
+    .row-plan-line .pl-b { font-weight: 900; color: #4ade80; }
+    .row-plan-line .pl-s { font-weight: 900; color: #ff7b86; }
+    .row-plan-line .pl-t { font-weight: 900; color: #ffe082; }
+    html[data-theme="ivory_gold"] .row-plan-line { background: #fbf4e2; color: #3a3226; }
+    html[data-theme="ivory_gold"] .row-plan-line.hold { background: #eaf3ff; }
+    html[data-theme="ivory_gold"] .row-plan-line.buy  { background: #e8f8ef; }
+    html[data-theme="ivory_gold"] .row-plan-line.stop { background: #fdecec; }
+    html[data-theme="ivory_gold"] .row-plan-line .pl-b { color: #15803d; }
+    html[data-theme="ivory_gold"] .row-plan-line .pl-s { color: #b91c1c; }
+    html[data-theme="ivory_gold"] .row-plan-line .pl-t { color: #9a6708; }
     .lw-col { font-size: 10.8px; line-height: 1.4; text-align: left; display: block; width: 100%; white-space: normal; word-break: break-word; color: var(--txt-2); }
     .lw-diff-mini { display: block; font-size: 9.8px; color: var(--txt-3); line-height: 1.32; margin-top: 2px; white-space: normal; }
     .lw-ts-pill { display: inline-block; font-size: 9.6px; font-weight: 700; padding: 1px 4.5px; border-radius: 4px; margin-top: 2px; background: rgba(20,184,166,0.20); color: #5eead4; border: 1px solid rgba(94,234,212,0.40); }
@@ -1666,7 +1686,7 @@ body.kb-open .mob-bnav{display:none !important;}
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title">🧭 三核驾驶舱 V25.10</h1>
+          <h1 class="th-title">🧭 三核驾驶舱 V25.11</h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 偏旧·刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
@@ -4545,7 +4565,101 @@ function _extractRowMeta(r, forcedSys) {
       : (lw3.tier === "red" ? "🔴 老王异常出逃 · 暂不介入" : `🟢 老王已验 · 综合${dTotFb}分，按价格条执行`);
     tone = lw3.tier === "red" ? "stop" : (isH ? "hold" : "wait");
   }
-  return { c, viewSys, card, headlineShow, lw3, lwStale, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, lwTsTag };
+  // V25.11 列表行内「买入 / 卖出 / 次日策略」极简作战条（零跳转直看具体挂单价与次日动作）
+  const _fp = v => (Number(v) > 0 ? Number(v).toFixed(2) : "--");
+  let planCls = "wait", planBody = "";
+  const ruNow = card.ruler || {};
+  const resPxP = (da && Number(da.first_res_px) > 0) ? Number(da.first_res_px) : (px > 0 ? px * 1.05 : 0);
+  const supPxP = (da && Number(da.first_sup_px) > 0) ? Number(da.first_sup_px) : (px > 0 ? px * 0.975 : 0);
+
+  if (bsInfo) {
+    planCls = "stop";
+    planBody = isH
+      ? `<span class="pl-k">🦢次日避险</span><span class="pl-s">优先逢反抽清仓</span> · 破分时均价秒走`
+      : `<span class="pl-k">🦢次日策略</span><span class="pl-s">黑天鹅硬否决 · 严禁低吸抄底</span>`;
+  } else if (isH && hc > 0) {
+    planCls = (lw3.tier === "red" || (Array.isArray(r.bad_red_tags) && r.bad_red_tags.length && !r.is_zt)) ? "stop" : "hold";
+    if (!hasLw) {
+      const stp0 = hc * (isHoldUltra ? 0.965 : (r.hold_strategy_id === "sys2_v193" ? 0.948 : 0.955));
+      planBody = `<span class="pl-k">💼次日守护</span>先点⚡验老王 ｜ 硬损 <span class="pl-s">${_fp(stp0)}</span>`;
+    } else if (isHoldUltraOvn) {
+      const stp35 = hc * 0.965;
+      planBody = `<span class="pl-k">⚡隔夜策略</span>破 <span class="pl-s">${_fp(stp35)}</span>(-3.5%)硬砍 ｜ 买后<span class="pl-t">次日收盘落袋</span>(涨停豁免)`;
+    } else if (isHoldUltra) {
+      const stp35 = hc * 0.965, arm35 = hc * 1.035, bePx = hc * 1.004;
+      const hiTxt = (pnl != null && pnl >= 3.5)
+        ? `保本已抬 <span class="pl-t">${_fp(bePx)}</span> · 触强压 <span class="pl-b">${_fp(resPxP)}</span> 止盈(满5日清)`
+        : `破 <span class="pl-s">${_fp(stp35)}</span>(-3.5%)砍 ｜ 冲 <span class="pl-b">${_fp(arm35)}</span>(+3.5%)抬保本 · 压${_fp(resPxP)}止盈(3~5日)`;
+      planBody = `<span class="pl-k">💼卖出策略</span>${hiTxt}`;
+    } else if (r.hold_strategy_id === "sys2_v193") {
+      const stp52 = hc * 0.948, be8 = hc * 1.08;
+      planBody = `<span class="pl-k">🔷首板卖出</span>破 <span class="pl-s">${_fp(stp52)}</span>(-5.2%)砍 ｜ 冲 <span class="pl-b">${_fp(be8)}</span>(+8%)保本+1% · 破5日线/红牌清`;
+    } else {
+      const ptH = String(r.pool_type || "");
+      const stp45 = hc * 0.955;
+      if (ptH === "GONG_6L") {
+        planBody = `<span class="pl-k">🏆6灯卖出</span>破 <span class="pl-s">${_fp(stp45)}</span>(-4.5%)/红牌秒走 ｜ 冲 <span class="pl-b">${_fp(hc * 1.035)}</span>保本 · <span class="pl-t">${_fp(hc * 1.07)}</span>锁4.5%`;
+      } else {
+        const spR = (ptH === "TU_DEEP" || ptH === "TU_6L") ? 1.05 : 1.035;
+        const spLbl = spR === 1.05 ? "+5%" : "+3.5%";
+        const hasHalf = Number(r.hold_half_sell_px || 0) > 0;
+        planBody = hasHalf
+          ? `<span class="pl-k">🏆余半卖出</span>破保本 <span class="pl-s">${_fp(hc * 1.002)}</span>/5日线/红牌清 ｜ 走好顺5日线拿主升`
+          : `<span class="pl-k">🏆四核卖出</span>破 <span class="pl-s">${_fp(stp45)}</span>(-4.5%)/5日线/红牌秒走 ｜ 冲 <span class="pl-b">${_fp(hc * spR)}</span>(${spLbl})卖半`;
+      }
+    }
+  } else if (!hasLw) {
+    planCls = "wait";
+    planBody = `<span class="pl-k">⏳次日策略</span>先点「⚡去验资」确认老王主力，验完解锁精准买卖点`;
+  } else if (isVetoNow) {
+    planCls = "stop";
+    planBody = `<span class="pl-k">⛔次日策略</span><span class="pl-s">老王出逃/硬伤否决 · 严禁买入，直接观望或清理</span>`;
+  } else if (isSbRow) {
+    planCls = "wait";
+    const bLoS = Number(ruNow.buy_lo || px * 0.988), bHiS = Number(ruNow.buy_hi || px * 1.005);
+    planBody = `<span class="pl-k">🧊次日策略</span>老王暂弱先观望 · 盘中翻红复活再盯买带 <span class="pl-b">${_fp(bLoS)}~${_fp(bHiS)}</span>`;
+  } else if (viewSys === "sys2" || (r.sys2_active && !r.sys1_active)) {
+    const ref2 = Number(r.is_t1_dip_watch ? (r.sys2_signal_close || px) : px);
+    const b2Lo = Number(ruNow.buy_lo || ref2 * 0.985), b2Hi = Number(ruNow.buy_hi || ref2 * 1.005);
+    const stp2 = Number(ruNow.stop_line || b2Lo * 0.948), chase2 = ref2 * 1.01;
+    const isLock2 = (card.status === "MACRO_LOCK");
+    planCls = isLock2 ? "wait" : "buy";
+    const buyPre2 = isLock2 ? "大盘锁暂观望 · 解封明吸" : (r.is_t1_dip_watch ? "今日B2吸" : "明(T+1)挂吸");
+    planBody = `<span class="pl-k">🔷${buyPre2}</span><span class="pl-b">${_fp(b2Lo)}~${_fp(b2Hi)}</span>(高开>${_fp(chase2)}禁追) ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp2)}</span> · 守5日线`;
+  } else if (r.sys1_active && viewSys === "sys1") {
+    const pt1 = String(r.pool_type || "");
+    const b1Lo = Number(ruNow.buy_lo || px * 0.99), b1Hi = Number(ruNow.buy_hi || px * 1.01);
+    const stp1 = Number(ruNow.stop_line || b1Lo * 0.955);
+    const isLock1 = (card.status === "MACRO_LOCK");
+    planCls = (isLock1 || isHeavyOv) ? "wait" : "buy";
+    const pre1 = isLock1 ? "大盘锁暂观望 · 解封吸" : (isHeavyOv ? "压顶重先观望 · 消化后吸" : (r.is_t1_dip_watch ? "今日买带" : "明(T+1)吸"));
+    if (pt1 === "GONG_6L") {
+      planBody = `<span class="pl-k">🏆${pre1}</span><span class="pl-b">${_fp(b1Lo)}~${_fp(b1Hi)}</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp1)}</span> · 冲+3.5%保本/+7%锁利`;
+    } else if (pt1 === "TU_DEEP" || pt1 === "TU_6L") {
+      planBody = `<span class="pl-k">🏆${pre1}</span>深水<span class="pl-b">${_fp(b1Lo)}~${_fp(b1Hi)}</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp1)}</span> · +5%卖半顺5日线`;
+    } else {
+      planBody = `<span class="pl-k">🏆${pre1}</span><span class="pl-b">${_fp(b1Lo)}~${_fp(b1Hi)}</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp1)}</span> · +3.5%卖半顺5日线`;
+    }
+  } else if (isSys3Row(r) && px > 0) {
+    const b12 = px * 0.988, b10 = px * 0.990, stp35 = b10 * 0.965;
+    planCls = "buy";
+    planBody = `<span class="pl-k">🔥明(T+1)挂</span><span class="pl-b">${_fp(b12)}~${_fp(b10)}</span>(-1.2%~-1%·禁追开盘) ｜ <span class="pl-k">卖</span>破<span class="pl-s">${_fp(stp35)}</span>砍 · 买后次日收盘落袋(涨停豁免)`;
+  } else if (px > 0) {
+    const bLoD = supPxP * 0.992, bHiD = Math.min(supPxP * 1.008, px * 0.996);
+    const stpD = Math.max(supPxP * 0.975, Math.min(bLoD * 0.955, px * 0.955));
+    const isZtD2 = Boolean(r.is_zt) || chg >= 9.5;
+    const scD2 = d6Obj ? Number(d6Obj.total || 0) : 0;
+    planCls = (scD2 >= 75 && !isZtD2 && !isHeavyOv) ? "buy" : "wait";
+    if (isZtD2) {
+      planBody = `<span class="pl-k">🩺次日策略</span>已涨停别追 · 等回踩真撑 <span class="pl-b">${_fp(Math.min(bLoD, bHiD))}~${_fp(Math.max(bLoD, bHiD))}</span> 低吸 ｜ 破<span class="pl-s">${_fp(stpD)}</span>认错`;
+    } else if (scD2 >= 70 && !isHeavyOv) {
+      planBody = `<span class="pl-k">🩺次日低吸</span>回踩真撑 <span class="pl-b">${_fp(Math.min(bLoD, bHiD))}~${_fp(Math.max(bLoD, bHiD))}</span> ｜ <span class="pl-k">卖</span>破<span class="pl-s">${_fp(stpD)}</span>认错 · 压<span class="pl-t">${_fp(resPxP)}</span>留神`;
+    } else {
+      planBody = `<span class="pl-k">🩺次日策略</span>暂观望勿盲追 · 仅回踩真撑 <span class="pl-b">${_fp(Math.min(bLoD, bHiD))}~${_fp(Math.max(bLoD, bHiD))}</span> 企稳再看 ｜ 破<span class="pl-s">${_fp(stpD)}</span>放弃`;
+    }
+  }
+  const planLine = planBody ? `<div class="row-plan-line ${planCls}">${planBody}</div>` : "";
+  return { c, viewSys, card, headlineShow, lw3, lwStale, px, chg, isH, scBadge, tags, sigDesc, tone, rowCls, posLine, daMini, planLine, lwTsTag };
 }
 
 function _fmtCompactLwSub(lw3) {
@@ -4589,6 +4703,7 @@ function buildStockRowHtml(r, forcedSys) {
         <div class="verdict-pill ${esc(m.tone)}">${esc(m.headlineShow)}</div>
         ${m.posLine}
         ${m.daMini}
+        ${m.planLine}
       </td>
       <td>${lwHtml}</td>
       <td class="act-td">
@@ -4628,6 +4743,7 @@ function buildStockCardHtml(r, forcedSys) {
         <div class="verdict-pill ${esc(m.tone)}">${esc(m.headlineShow)}</div>
         ${m.posLine}
         ${m.daMini}
+        ${m.planLine}
       </div>
       <div class="sc-lw-row">${lwLine}</div>
       <div class="sc-acts v24">
@@ -4663,7 +4779,7 @@ function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = fals
               </div>
             </th>
             <th>信号 / 现价</th>
-            <th style="text-align:left;">独立裁决 / 筹码压撑</th>
+            <th style="text-align:left;">独立裁决 / 压撑与次日策略</th>
             <th>老王明暗盘</th>
             <th class="act-td">操作</th>
           </tr>
