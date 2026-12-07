@@ -1,5 +1,16 @@
 [
   {
+    "code": "600717",
+    "name": "天津港",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破4.42点火",
+    "def_price": 4.18,
+    "res_price": 4.69
+  },
+  {
     "code": "600815",
     "name": "厦工股份",
     "group": "手动自选",
@@ -34,7 +45,7 @@
     "added_date": "2026-12-07",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.11点火",
-    "def_price": 13,
+    "def_price": 13.0,
     "res_price": 14.61
   },
   {
@@ -68,20 +79,20 @@
         "date": "2026-12-07",
         "close": 9.14,
         "pct": 9.99,
-        "amt_wan": 12059,
-        "float_mv": 70,
+        "amt_wan": 12203.0,
+        "float_mv": 70.0,
         "priority_tier": 0,
-        "score": 83.51,
+        "score": 83.53,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘段(50~150亿)",
-        "turnover_pct": 1.75,
+        "turnover_pct": 1.77,
         "turnover_zone": "YELLOW_LOW",
-        "win_chip": 100,
-        "ov_ratio": 0,
-        "udv10": 1.98,
+        "win_chip": 100.0,
+        "ov_ratio": 0.0,
+        "udv10": 1.99,
         "pos250": 44.4,
         "ma10": 8.42,
         "buy_window": [
@@ -89,7 +100,7 @@
           "10:15"
         ],
         "dip_zone_px": [
-          9,
+          9.0,
           9.19
         ],
         "hard_break_px": 8.82,
@@ -99,15 +110,15 @@
         "stop_hard_px": 8.53,
         "hist_edge_cn": "低位缩量真空(q=0.001): 胜率69.1% · PF2.80",
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 43.31,
-          "dr_3d_w": 43.31,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 91.51
+        "final_score": 83.53
       }
     ],
     "sys2_cond_ids": [
@@ -126,7 +137,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.20点火",
     "def_price": 11.16,
-    "res_price": 12.93
+    "res_price": 12.96
   },
   {
     "code": "600301",
@@ -137,7 +148,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 47.65
+    "res_price": 47.72
   },
   {
     "code": "600320",
@@ -249,21 +260,21 @@
         "name": "百润股份",
         "date": "2026-12-07",
         "close": 18.92,
-        "pct": 10,
-        "amt_wan": 50446,
+        "pct": 10.0,
+        "amt_wan": 51027.0,
         "float_mv": 143.6,
         "priority_tier": 2,
-        "score": 89.77,
+        "score": 89.79,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 3.61,
+        "turnover_pct": 3.65,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 83.3,
-        "ov_ratio": 9,
-        "udv10": 2.01,
+        "ov_ratio": 9.0,
+        "udv10": 2.02,
         "pos250": 50.5,
         "ma10": 16.65,
         "buy_window": [
@@ -281,15 +292,15 @@
         "stop_hard_px": 17.67,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 28.69,
-          "dr_3d_w": 28.69,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 97.77
+        "final_score": 89.79
       }
     ],
     "sys2_cond_ids": [
@@ -297,7 +308,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 18.92,
-    "sys2_score": 97.77
+    "sys2_score": 97.79
   },
   {
     "code": "003010",
@@ -319,16 +330,16 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 27272,
+        "amt_wan": 27508.0,
         "float_mv": 66.3,
         "priority_tier": 2,
-        "score": 87.62,
+        "score": 87.63,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 4.23,
+        "turnover_pct": 4.26,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 87.3,
         "ov_ratio": 8.8,
@@ -350,15 +361,15 @@
         "stop_hard_px": 27.38,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 8.37,
-          "dr_3d_w": 8.37,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 95.62
+        "final_score": 87.63
       }
     ],
     "sys2_cond_ids": [
@@ -366,7 +377,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 29.32,
-    "sys2_score": 95.62
+    "sys2_score": 95.63
   },
   {
     "code": "603919",
@@ -415,15 +426,15 @@
         "stop_soft_px": 16.18,
         "stop_hard_px": 16.06,
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 6.7,
-          "dr_3d_w": 5.94,
-          "inflection": true,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 1.21,
+          "inflection": false,
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 93.52
+        "final_score": 85.52
       }
     ],
     "sys2_cond_ids": [
