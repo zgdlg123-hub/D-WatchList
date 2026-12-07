@@ -126,7 +126,16 @@
     "source": "auto_sys3",
     "added_date": "2026-12-07",
     "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
+    "v98_tag": "🔥超短圣杯·🛡️C档稳健",
+    "hold_cost": 7.022,
+    "hold_peak": 7.022,
+    "hold_date": "2026-12-07",
+    "hold_strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_d2_split_ma5",
+      "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
+    }
   },
   {
     "code": "603057",
