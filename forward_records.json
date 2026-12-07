@@ -17,7 +17,7 @@
     "lw_mode": "未验老王",
     "status": "OPEN",
     "created_at": "2026-12-04 22:21:10",
-    "note": "持有第0/2天（浮盈+9.67%）",
+    "note": "S5吃连板第0天（浮盈+9.67%）",
     "updated_at": "2026-12-04 22:21:11",
     "track": "SYS2_F05",
     "entry_date": "2026-12-07",
@@ -582,12 +582,12 @@
     "signal_date": "2026-12-03",
     "track": "SYS1_QUAD",
     "entry_date": "2026-12-04",
-    "entry_price": 7.98,
+    "entry_price": 8.1,
     "exit_date": "",
     "hold_days": 1,
-    "primary_ret": 5.94,
-    "alt_ret": 5.94,
-    "note": "持有第1/35天（浮盈+5.94%）"
+    "primary_ret": 4.12,
+    "alt_ret": 4.12,
+    "note": "走好守护第1天（浮盈+4.12%）"
   },
   "HOLD_2026-12-03_002967": {
     "id": "HOLD_2026-12-03_002967",
@@ -3762,12 +3762,12 @@
     "signal_date": "2026-12-03",
     "track": "SYS1_QUAD",
     "entry_date": "2026-12-04",
-    "entry_price": 7.98,
+    "entry_price": 8.1,
     "exit_date": "",
     "hold_days": 1,
-    "primary_ret": 5.94,
-    "alt_ret": 5.94,
-    "note": "持有第1/35天（浮盈+5.94%）"
+    "primary_ret": 4.12,
+    "alt_ret": 4.12,
+    "note": "走好守护第1天（浮盈+4.12%）"
   },
   "TOP90_2026-12-03_600800": {
     "id": "TOP90_2026-12-03_600800",
@@ -4304,7 +4304,7 @@
     "lw_short": "⚪ 待验",
     "status": "PENDING",
     "archived_at": "2026-12-07 10:02:48",
-    "note": "等待次日早盘水下低吸验证"
+    "note": "等待次日早盘B2动态带验证"
   },
   "SYS2_F05|2026-12-07|003010": {
     "id": "SYS2_F05|2026-12-07|003010",
@@ -4325,7 +4325,7 @@
     "lw_short": "⚪ 待验",
     "status": "PENDING",
     "archived_at": "2026-12-07 10:36:53",
-    "note": "等待次日早盘水下低吸验证"
+    "note": "等待次日早盘B2动态带验证"
   },
   "SYS2_F05|2026-12-07|002568": {
     "id": "SYS2_F05|2026-12-07|002568",
@@ -4346,6 +4346,60 @@
     "lw_short": "⚪ 待验",
     "status": "PENDING",
     "archived_at": "2026-12-07 11:01:50",
-    "note": "等待次日早盘水下低吸验证"
+    "note": "等待次日早盘B2动态带验证"
+  },
+  "SYS3_ULTRA|2026-12-07|601633": {
+    "id": "SYS3_ULTRA|2026-12-07|601633",
+    "track": "SYS3_ULTRA",
+    "code": "601633",
+    "name": "长城汽车",
+    "signal_date": "2026-12-07",
+    "signal_close": 12.24,
+    "sub_tag": "🛡️C档稳健圣杯",
+    "pool_type": "SYS3_ULTRA",
+    "score": 96,
+    "lw_mp_wan": 982.76,
+    "lw_ap_wan": 5638.4,
+    "lw_tot_wan": 6621.16,
+    "lw_tot_pct": 30.33,
+    "lw_tier": "green",
+    "lw_multi": "⚪ 当日首验",
+    "lw_short": "🟢 双红共振(主力持续强吸) · 大段+81.7% / 小段+81.7%",
+    "status": "OPEN",
+    "archived_at": "2026-12-07 14:56:03",
+    "entry_date": "2026-12-07",
+    "entry_price": 12.23,
+    "exit_date": "",
+    "hold_days": 0,
+    "primary_ret": -0.2,
+    "alt_ret": 0.0,
+    "note": "T0尾盘入场，等待次日表现"
+  },
+  "SYS3_ULTRA|2026-12-07|601969": {
+    "id": "SYS3_ULTRA|2026-12-07|601969",
+    "track": "SYS3_ULTRA",
+    "code": "601969",
+    "name": "海南矿业",
+    "signal_date": "2026-12-07",
+    "signal_close": 7.01,
+    "sub_tag": "🛡️C档稳健圣杯",
+    "pool_type": "SYS3_ULTRA",
+    "score": 96,
+    "lw_mp_wan": -66.31,
+    "lw_ap_wan": 273.7,
+    "lw_tot_wan": 207.39,
+    "lw_tot_pct": 3.56,
+    "lw_tier": "green",
+    "lw_multi": "⚪ 当日首验",
+    "lw_short": "⚪ 大小段多空均衡 · 大段+45.1% / 小段+45.1%",
+    "status": "OPEN",
+    "archived_at": "2026-12-07 14:56:03",
+    "entry_date": "2026-12-07",
+    "entry_price": 7.02,
+    "exit_date": "",
+    "hold_days": 0,
+    "primary_ret": -0.2,
+    "alt_ret": 0.0,
+    "note": "T0尾盘入场，等待次日表现"
   }
 }
