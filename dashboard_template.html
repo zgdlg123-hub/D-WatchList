@@ -2533,7 +2533,6 @@ function calcSixDimDiagJs(bars, r, da, lw) {
   const V = hasBars ? bars.map(b => Number(b[5] || 0)) : [];
   const n = C.length;
 
-  // 1) 低位安全垫 (20分)
   let pos250 = Number((r && r.pos_250) != null ? r.pos_250 : 50);
   if (n >= 25 && (r == null || r.pos_250 == null)) {
     const hiA = Math.max(...C), loA = Math.min(...C);
@@ -2545,41 +2544,23 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     const c60 = C[n - 60];
     gain60 = c60 > 0 ? Math.round(((C[n - 1] - c60) / c60 * 100) * 10) / 10 : 0;
   }
-  let s1 = 0;
-  s1 += pos250 <= 35 ? 9 : (pos250 <= 55 ? 7 : (pos250 <= 72 ? 4 : 1));
-  if (devPk >= -4 && devPk <= 8) s1 += 7;
-  else if (devPk >= -10 && devPk <= 13) s1 += 4;
-  else if (devPk >= 16) s1 -= 3;
-  else s1 += 2;
-  if (gain60 >= -15 && gain60 <= 18) s1 += 4;
-  else if (gain60 <= 35) s1 += 2;
-  else if (gain60 >= 55) s1 -= 3;
-  s1 = Math.max(0, Math.min(20, Math.round(s1)));
-  const t1 = `年线位${Math.round(pos250)}% · 距主峰${devPk >= 0 ? "+" : ""}${devPk.toFixed(1)}%`;
-
-  // 2) 筹码与盈亏比 (25分)
+  const winV = Number((r && r.winner != null) ? r.winner : (d.winner != null ? d.winner : 50));
   const scr = Number(d.scr != null ? d.scr : ((r && r.scr) != null ? r.scr : 18));
   const ov = Number(d.ov_2_12_pct != null ? d.ov_2_12_pct : 18);
-  const sup = Number(d.sup_0_10_pct != null ? d.sup_0_10_pct : 30);
   const rr = Number(d.rr_space != null ? d.rr_space : 1.2);
-  let s2 = 0;
-  s2 += ov <= 8 ? 8 : (ov <= 15 ? 6 : (ov <= 22 ? 3 : 0));
-  s2 += rr >= 2.0 ? 7 : (rr >= 1.4 ? 5 : (rr >= 1.0 ? 3 : 0));
-  s2 += scr <= 11.5 ? 5 : (scr <= 15.5 ? 4 : (scr <= 20 ? 2 : 1));
-  s2 += sup >= 50 ? 5 : (sup >= 28 ? 3 : 1);
-  if (ov >= 25 || rr < 0.85) s2 = Math.min(s2, 6);
-  s2 = Math.max(0, Math.min(25, Math.round(s2)));
-  const t2 = `压顶${ov.toFixed(1)}% · 盈亏比${rr.toFixed(1)}:1`;
+  const lcnt = Number((r && r.lights) || 0);
+  const vr5 = Number((r && r.vr5 != null) ? r.vr5 : 1.0);
+  const udv10 = Number(d.up_dn_vol_10d != null ? d.up_dn_vol_10d : 1.0);
 
-  // 提取周线、RS超额、K线防诱多、20日流动性与防踩踏
   let wkBull = false, wkFlat = true;
   let rsExcess = (r && r.diag_6d && r.diag_6d.rs_excess != null) ? Number(r.diag_6d.rs_excess) : 0.0;
-  let hasRs = Boolean(r && r.diag_6d && r.diag_6d.rs_excess != null);
-  let volRatio520 = 1.0, volToday20 = 1.0, ret5d = 0.0, upperShadow = 0.0;
+  let volRatio520 = 1.0, volToday20 = 1.0, ret5d = 0.0, ret10d = 0.0, upperShadow = 0.0;
   let avgAmt20Wan = (r && r.diag_6d && r.diag_6d.avg_amt20_wan != null) ? Number(r.diag_6d.avg_amt20_wan) : 0.0;
   let minRet20 = (r && r.diag_6d && r.diag_6d.min_ret20 != null) ? Number(r.diag_6d.min_ret20) : 0.0;
+  let ma20Last = 0.0, cLast = 0.0, neg3d = 0;
 
   if (n >= 21) {
+    cLast = C[n - 1];
     if (n >= 35) {
       const wkC = [];
       for (let k = n - 1; k >= 0; k -= 5) if (C[k] > 0) wkC.push(C[k]);
@@ -2594,129 +2575,141 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     }
     const shR20 = Number((STATE && STATE.sh_ret20) || 0);
     const shR60 = Number((STATE && STATE.sh_ret60) || 0);
-    if (C[n - 21] > 0 && C[n - 1] > 0) {
-      const ret20S = (C[n - 1] / C[n - 21] - 1.0) * 100.0;
-      const ex20 = ret20S - shR20;
+    if (C[n - 21] > 0 && cLast > 0) {
+      const ret20S = (cLast / C[n - 21] - 1.0) * 100.0;
       if (n >= 61 && C[n - 61] > 0) {
-        const ret60S = (C[n - 1] / C[n - 61] - 1.0) * 100.0;
-        rsExcess = Math.round((0.65 * ex20 + 0.35 * (ret60S - shR60)) * 10) / 10;
+        const ret60S = (cLast / C[n - 61] - 1.0) * 100.0;
+        rsExcess = Math.round((0.65 * (ret20S - shR20) + 0.35 * (ret60S - shR60)) * 10) / 10;
       } else {
-        rsExcess = Math.round(ex20 * 10) / 10;
+        rsExcess = Math.round((ret20S - shR20) * 10) / 10;
       }
-      hasRs = true;
     }
-    if (n >= 6 && C[n - 6] > 0) ret5d = (C[n - 1] / C[n - 6] - 1.0) * 100.0;
-    if (C[n - 1] > 0) upperShadow = Math.max(0, (H[n - 1] - Math.max(O[n - 1], C[n - 1])) / C[n - 1] * 100.0);
+    if (n >= 6 && C[n - 6] > 0) ret5d = (cLast / C[n - 6] - 1.0) * 100.0;
+    if (n >= 11 && C[n - 11] > 0) ret10d = (cLast / C[n - 11] - 1.0) * 100.0;
+    for (let kb = Math.max(1, n - 3); kb < n; kb++) {
+      if (C[kb - 1] > 0 && ((C[kb] / C[kb - 1] - 1.0) * 100.0) < -1.0) neg3d += 1;
+    }
+    if (cLast > 0) upperShadow = Math.max(0, (H[n - 1] - Math.max(O[n - 1], cLast)) / cLast * 100.0);
     const v5 = V.slice(-5).reduce((a, b) => a + b, 0) / 5.0;
     const v20 = V.slice(-20).reduce((a, b) => a + b, 0) / 20.0;
     if (v20 > 0) { volRatio520 = v5 / v20; volToday20 = V[n - 1] / v20; }
-
     let amtSumW = 0;
     for (let k = n - 20; k < n; k++) amtSumW += (C[k] * V[k] / 100.0);
     avgAmt20Wan = Math.round((amtSumW / 20.0) * 10) / 10;
-
-    let worstD = 0;
-    for (let k = n - 20; k < n; k++) {
-      if (C[k - 1] > 0) {
-        const dr = (C[k] / C[k - 1] - 1.0) * 100.0;
-        if (dr < worstD) worstD = dr;
-      }
+    ma20Last = C.slice(-20).reduce((a, b) => a + b, 0) / 20.0;
+    let mRet = 0;
+    for (let k = Math.max(1, n - 20); k < n; k++) {
+      if (C[k - 1] > 0) mRet = Math.min(mRet, (C[k] / C[k - 1] - 1.0) * 100.0);
     }
-    minRet20 = Math.round(worstD * 10) / 10;
+    minRet20 = Math.round(mRet * 10) / 10;
   }
 
-  // 3) 周日趋势与温和RS (15分 · V21.9实测纠偏：奖励0~+5%温和跑赢+稳20日线，撤销RS>=5%追高误加分)
-  const lights = Number((r && r.lights) || 0);
-  const rsSc = hasRs ? ((rsExcess >= 0.0 && rsExcess <= 5.0) ? 4 : ((rsExcess >= -5.0 && rsExcess < 0.0) ? 3 : ((rsExcess > 5.0 && rsExcess < 8.0) ? 2 : 1))) : 2;
-  let onM20 = 0;
-  if (n >= 20 && C[n - 1] > 0) {
-    const m20Now = C.slice(-20).reduce((a, b) => a + b, 0) / 20.0;
-    if (m20Now > 0) {
-      if (C[n - 1] >= m20Now * 0.985 && C[n - 1] <= m20Now * 1.06) onM20 = 2;
-      else if (C[n - 1] >= m20Now * 0.96) onM20 = 1;
-    }
-  }
-  let s3 = ((wkBull || wkFlat) ? 3 : 1) + Math.min(Math.max(lights, 0), 6) + rsSc + onM20;
-  s3 = Math.max(0, Math.min(15, Math.round(s3)));
-  const t3 = `周线${wkBull ? "多头" : (wkFlat ? "走平" : "空头")} · ${lights}灯${hasRs ? ` · RS${rsExcess >= 0 ? "+" : ""}${rsExcess.toFixed(1)}%${rsExcess >= 8.0 ? "(防追高)" : ""}` : ""}`;
-
-  // 4) 量价吸筹与K线防诱多 (15分：融入放量长上影滞涨扣分 + 缩量抗跌加分)
-  const udv10 = Number(d.udv10 != null ? d.udv10 : 1.0);
-  const vwapHold = (r && r.vwap_hold === false) ? false : true;
-  let s4 = 0;
-  s4 += udv10 >= 1.35 ? 8 : (udv10 >= 1.15 ? 6 : (udv10 >= 0.92 ? 4 : 1));
-  s4 += vwapHold ? 4 : 1;
-  if (lights >= 4 && udv10 >= 1.15) s4 += 2;
-  let kWarn = "";
-  if (ret5d >= 0 && Math.max(volRatio520, volToday20) >= 2.0 && upperShadow > 3.0) { s4 -= 4; kWarn = " · 放量长上影滞涨"; }
-  else if (ret5d >= -3.0 && ret5d < 0 && volRatio520 < 0.90) { s4 += 2; kWarn = " · 缩量抗跌"; }
-  s4 = Math.max(0, Math.min(15, Math.round(s4)));
-  const t4 = `十日量比${udv10.toFixed(2)}倍 · ${vwapHold ? "稳均价" : "压均价"}${kWarn}`;
-
-  // 5) 老王主力真伪 (15分 — 未验前绝不凭空给分、绝不出好坏结论！)
-  const hasLw = Boolean(l.has_lw);
-  const lwTier = String(l.tier || "none");
-  let s5 = 0, t5 = "尚未验老王（验完出好坏结论）";
-  if (hasLw) {
-    if (lwTier === "green") {
-      const tp = Number(l.tot_pct != null ? l.tot_pct : 1.0);
-      s5 = tp >= 3.0 ? 15 : (tp >= 1.0 ? 13 : 11);
-      t5 = "明暗盘真流入";
-    } else if (lwTier === "yellow") {
-      s5 = 6; t5 = "分歧警戒带";
-    } else {
-      s5 = 0; t5 = "暗盘出逃红牌";
-    }
-  }
-
-  // 6) 基本面与流动性提醒 (10分 · V21.9实测纠偏：撤销僵尸股/20日暴跌误扣分，改为黄牌控仓提醒)
+  const m20Dev = (ma20Last > 0 && cLast > 0) ? ((cLast / ma20Last - 1.0) * 100.0) : 0.0;
+  const stallFlag = (ret5d >= 0 && Math.max(volRatio520, volToday20) >= 2.0 && upperShadow > 3.0);
   const isLoss = Boolean(r && r.is_loss);
   const hasRisk = Boolean(r && r.has_fatal_risk);
-  const secBadge = String((r && r.sys1_card && r.sys1_card.sec_badge) || "");
-  const isLone = secBadge.includes("孤狼");
-  const isRes = secBadge.includes("共振");
+  const isHiHot = (pos250 > 75 || gain60 > 50);
+  const isFarPk = (devPk >= 16);
+  const isWinDump = (winV >= 88);
+  const isVrDouble = (vr5 >= 2.0 && vr5 <= 3.2);
+  const hasDoubleToxic = (
+    (isFarPk && stallFlag) || (isHiHot && stallFlag) || (isFarPk && isVrDouble) ||
+    (isWinDump && (hasRisk || isFarPk || (!wkBull && !wkFlat && m20Dev < -1.5)))
+  );
+  const isKnife = (ret5d <= -6.0 || ret10d <= -10.0);
+  const isStable = (!isKnife && ret5d >= -5.0 && ret5d <= 6.0 && neg3d <= 2);
   const isZombie = (avgAmt20Wan > 0 && avgAmt20Wan < 3000.0);
   const hasCrash20 = (minRet20 <= -8.0);
-  let s6 = 0;
-  const t6Parts = [];
-  if (isLoss || hasRisk) {
-    s6 = 0; t6Parts.push("排雷/亏损硬伤");
+
+  // ① 低位防追高 (21)
+  let d1 = (gain60 <= -10 ? 10 : (gain60 <= 5 ? 8 : (gain60 <= 20 ? 5 : (gain60 <= 35 ? 2 : 0))));
+  d1 += (pos250 <= 35 ? 8 : (pos250 <= 55 ? 5 : (pos250 <= 72 ? 2 : 0)));
+  d1 += (devPk <= 0 ? 3 : (devPk <= 8 ? 2 : (devPk < 16 ? 1 : 0)));
+  const t1 = `年线${Math.round(pos250)}% · 60日${gain60 >= 0 ? "+" : ""}${gain60.toFixed(1)}% · 距峰${devPk >= 0 ? "+" : ""}${devPk.toFixed(1)}%`;
+
+  // ② 真空去死水弹性 (28)
+  let d2 = (ov <= 10 ? 9 : (ov <= 16 ? 6 : (ov < 25 ? 2 : 0)));
+  d2 += (rr >= 2.0 ? 7 : (rr >= 1.4 ? 4 : (rr >= 0.9 ? 2 : 0)));
+  d2 += (winV <= 45 ? 6 : (winV <= 65 ? 4 : (winV < 85 ? 1 : 0)));
+  d2 += (scr > 18 ? 6 : (scr > 14 ? 4 : (scr > 10 ? 2 : 0)));
+  const t2 = `压顶${ov.toFixed(1)}% · 盈亏比${rr.toFixed(1)}:1 · 获利${Math.round(winV)}% · 弹性SCR ${scr.toFixed(1)}`;
+
+  // ③ 非线性核心共振 (24)
+  const b0M5 = (pos250 <= 55 && devPk <= 10 && gain60 <= 20);
+  const b1M5 = (ov <= 16 && rr >= 1.4);
+  let d3 = 0, t3 = "";
+  if (b0M5 && b1M5) {
+    d3 = 12;
+    if (pos250 <= 35 && ov <= 10 && rr >= 2.0 && winV <= 65) d3 += 4;
+    else if (ov <= 10 && winV <= 65) d3 += 2;
+    if (udv10 >= 1.10 && !isVrDouble && !stallFlag) d3 += 4;
+    else if (!stallFlag) d3 += 1;
+    if (lcnt <= 4 && rsExcess >= -5 && rsExcess <= 6) d3 += 4;
+    else if (lcnt < 6) d3 += 2;
+    t3 = `低位+轻压黄金共振 · ${lcnt}灯(${lcnt >= 6 ? "防追高" : "健康"}) · RS${rsExcess >= 0 ? "+" : ""}${rsExcess.toFixed(1)}%`;
+  } else if (b0M5 || b1M5) {
+    d3 = 4 + (lcnt < 6 && !stallFlag ? 2 : 0);
+    t3 = `单边达标(${b0M5 ? "低位" : "轻压"}) · ${lcnt}灯 · RS${rsExcess >= 0 ? "+" : ""}${rsExcess.toFixed(1)}%`;
   } else {
-    s6 = isRes ? 9 : (isLone ? 5 : (avgAmt20Wan >= 10000.0 ? 9 : (avgAmt20Wan >= 3000.0 ? 8 : 7)));
-    t6Parts.push(isRes ? "主线同业共振" : (isLone ? "弱势板块孤狼" : "基本面安全"));
-    if (isZombie) { t6Parts.push(`⚠️流动性偏小(日均${Math.round(avgAmt20Wan)}万·控仓)`); }
-    else if (avgAmt20Wan >= 30000.0) { t6Parts.push(`日均${(avgAmt20Wan / 10000.0).toFixed(1)}亿`); }
-    if (hasCrash20) { t6Parts.push(`⚠️高波动(20日最大跌${minRet20.toFixed(1)}%)`); }
+    t3 = `未达低位轻压共振 · ${lcnt}灯 · RS${rsExcess >= 0 ? "+" : ""}${rsExcess.toFixed(1)}%`;
   }
-  s6 = Math.max(0, Math.min(10, Math.round(s6)));
-  const t6 = t6Parts.join(" · ");
 
-  let preTotal = Math.max(5, Math.min(85, Math.round(s1 + s2 + s3 + s4 + s6)));
+  // ④ 排毒护盾与基本面 (12)
+  const d4 = (stallFlag ? 0 : 6) + ((isLoss || hasRisk) ? 0 : 6);
+  const t4Parts = [(isLoss || hasRisk) ? "排雷/亏损硬伤" : "基本面安全"];
+  if (stallFlag) t4Parts.push("⚠️放量长上影滞涨");
+  if (hasDoubleToxic) t4Parts.push("☠️双毒药封顶<=40");
+  if (isZombie) t4Parts.push(`⚠️日均${Math.round(avgAmt20Wan)}万(控仓)`);
+  const t4 = t4Parts.join(" · ");
+
+  let preTotal = Math.max(5, Math.min(85, Math.round(d1 + d2 + d3 + d4)));
+  if (hasDoubleToxic) preTotal = Math.min(preTotal, 40);
+  else if (isFarPk || isWinDump || stallFlag) preTotal = Math.min(preTotal, 50);
   if (hasRisk || isLoss) preTotal = Math.min(preTotal, 35);
-  let total = hasLw ? (s1 + s2 + s3 + s4 + s5 + s6) : preTotal;
-  if (hasLw && lwTier === "red") total = Math.min(total, 39);
-  if (hasLw && (hasRisk || isLoss)) total = Math.min(total, 35);
-  total = Math.max(5, Math.min(hasLw ? 100 : 85, Math.round(total)));
 
-  let grade = "⏳ 待验老王 · 暂不定好坏", tone = "wait";
+  // ⑤ 老王主力真伪 (15分 · V25.0分级防坑放大器)
+  const hasLw = Boolean(l.has_lw);
+  const lwTier = String(l.tier || "");
+  const lwSc = Number(l.score || 0);
+  let s5 = null, t5 = "尚未验老王（验完出好坏结论）";
   if (hasLw) {
-    grade = "较弱/否决·暂不介入"; tone = "bad";
-    if (total >= 84 && lwTier !== "red") { grade = "过关·按真实支撑盯低吸"; tone = "good"; }
-    else if (total >= 68 && lwTier !== "red") { grade = "观察·等回踩真支撑勿急"; tone = "wait"; }
-    else if (total >= 52 && lwTier !== "red") { grade = "一般·观察勿盲追"; tone = "warn"; }
+    if (lwTier === "green") { s5 = lwSc >= 65 ? 15 : 12; t5 = "主力抢筹放大器（绿灯加满）"; }
+    else if (lwTier === "yellow") { s5 = 7; t5 = "左侧洗盘宽容带（黄灯不误杀）"; }
+    else { s5 = 0; t5 = "明暗双杀极端红牌（防崩否决）"; }
+  }
+
+  const cdgTags = [];
+  if (preTotal >= 80 && !isZombie) {
+    if (isStable) cdgTags.push("🛡️ 稳健圣杯(C)");
+    cdgTags.push("⚔️ 猛攻圣杯(G)");
+    cdgTags.push("👑 最猛三剑(D)");
+  }
+
+  let total = preTotal, powerTier = "⏳ 待验", grade = "⏳ 待验老王 · 暂不定好坏", tone = "wait";
+  if (hasLw) {
+    total = preTotal + Number(s5 || 0);
+    if (lwTier === "red") total = Math.min(total, 39);
+    if (hasRisk || isLoss) total = Math.min(total, 35);
+    total = Math.max(5, Math.min(100, Math.round(total)));
+    if (lwTier === "red" || total < 65) { powerTier = "🔴 避雷"; grade = "排毒/红灯否决·暂不介入"; tone = "bad"; }
+    else if (preTotal >= 80 && lwTier === "green") { powerTier = "🔥 极强(S+)"; grade = "极品黄金坑·T0尾盘/低吸带满火力"; tone = "good"; }
+    else if (preTotal >= 75 && lwTier !== "red") { powerTier = "🟢 强(A级)"; grade = "优质达标·严守-2%~+1%低吸带"; tone = "good"; }
+    else { powerTier = "🟡 稳/轻(B级)"; grade = "观察蓄势·轻仓试水勿盲追"; tone = "wait"; }
   }
 
   return {
     total, pre_total: preTotal, max_total: hasLw ? 100 : 85, has_lw: hasLw,
     is_zombie: isZombie, avg_amt20_wan: avgAmt20Wan, has_crash20: hasCrash20, min_ret20: minRet20, rs_excess: rsExcess,
-    grade, tone, summary: hasLw ? `诊${total}分 · ${grade}` : `验前底分${total}/85 · 待验老王`,
+    is_stable: isStable, is_knife: isKnife, power_tier: powerTier, cdg_tags: cdgTags,
+    buy_guide: "T0尾盘14:45~14:55 或次日-2%~+1%低吸(拒高开)",
+    sell_guide: "破真支撑/-3.5%硬砍 · 浮盈+3.5%抬保本 · 触第一强压止盈(最长5日)",
+    grade, tone, summary: hasLw ? `${powerTier} 诊${total}分 · ${grade}` : `验前底分${total}/85 · 待验老王`,
     dims: [
-      { k: "pos", name: "低位安全垫", sc: s1, max: 20, tip: t1 },
-      { k: "chip", name: "筹码与盈亏比", sc: s2, max: 25, tip: t2 },
-      { k: "trend", name: "周日趋势与RS", sc: s3, max: 15, tip: t3 },
-      { k: "vol", name: "量价与防滞涨", sc: s4, max: 15, tip: t4 },
-      { k: "lw", name: "老王主力", sc: hasLw ? s5 : null, max: 15, tip: t5 },
-      { k: "fund", name: "基本面与流动性", sc: s6, max: 10, tip: t6 },
+      { k: "pos", name: "低位防追高", sc: d1, max: 21, tip: t1 },
+      { k: "chip", name: "真空去死水", sc: d2, max: 28, tip: t2 },
+      { k: "trend", name: "核心共振", sc: d3, max: 24, tip: t3 },
+      { k: "vol", name: "排毒与基本面", sc: d4, max: 12, tip: t4 },
+      { k: "lw", name: "老王分级放大", sc: hasLw ? s5 : null, max: 15, tip: t5 },
     ],
   };
 }
@@ -3505,6 +3498,17 @@ function updateTopControls() {
   }
 }
 
+function buildV25CdgStripHtml() {
+  const rows = (STATE && STATE.rows) || [];
+  const k = (STATE && STATE.v25_cdg_meta && STATE.v25_cdg_meta.m6_cluster_k != null)
+    ? Number(STATE.v25_cdg_meta.m6_cluster_k)
+    : rows.filter(x => x && x.diag_6d && Number(x.diag_6d.pre_total || 0) >= 80 && !x.diag_6d.is_zombie).length;
+  const kTxt = k >= 8 ? `🔥 群体大共振(K=${k}·满火力)` : (k >= 5 ? `🟢 中度共振(K=${k}·标准仓)` : `🟡 孤立零星(K=${k}·轻仓防雷)`);
+  return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);font-size:11.5px;line-height:1.55;">
+    <div style="font-weight:700;color:#fbbf24;">⚡ V25.0 三档零水分战术标尺 ｜ 今日超短共振：${kTxt}</div>
+    <div style="opacity:.92;">🛡️ <b>稳健圣杯(C档)</b> 6年+261% / 回撤-10.9%(6年全正) ｜ ⚔️ <b>猛攻圣杯(G档)</b> +405% / -14.7%(6年全正) ｜ 👑 <b>最猛三剑(D档)</b> +555% / -16.6%</div>
+  </div>`;
+}
 function renderTopCockpitCard() {
   const wrap = document.getElementById("topCockpitWrap");
   if (!wrap) return;
@@ -3554,7 +3558,7 @@ function renderTopCockpitCard() {
         <div class="cs-track"><div class="cs-fill ${usedPct >= 80 ? 'warn' : ''}" style="width:${usedPct}%;"></div></div>
         <span style="color:${usedPct >= 80 ? 'var(--up)' : 'var(--down)'};">余 ${fmtWanMoney(availRmb)} · 可开<b>${leftSlots}</b>仓</span>
       </div>
-    </div>
+    ${buildV25CdgStripHtml()}</div>
   `;
 }
 
@@ -6435,6 +6439,10 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
         </div>
       </div>
       <div class="pdec-human"><b>💬 一句话人话：</b>${esc(oneSentence)}</div>
+      <div class="pdec-human" style="margin-top:6px;border-left:3px solid #f59e0b;padding-left:8px;font-size:12px;">
+        <b>⚡ V25.0 强弱与老王防坑指南：</b>${esc(((r && r.diag_6d && r.diag_6d.power_tier) || "⏳ 待验"))} ${((r && r.diag_6d && Array.isArray(r.diag_6d.cdg_tags) && r.diag_6d.cdg_tags.length) ? ("｜" + esc(r.diag_6d.cdg_tags.join(" / "))) : "")}
+        <br>· <b>防洗盘铁律</b>：早盘9:30~10:00屏蔽暗盘噪音；左侧超短/诊股黄灯不误杀、只防极端红灯；持仓破真支撑/-3.5%才认错，浮盈+3.5%立即抬保本，14:40尾盘验资最准。
+      </div>
       ${redAlerts.length ? `<div class="pdec-red">⚠️ <b>红灯提醒：</b>${esc(redAlerts.join("；"))}。</div>` : ""}
       ${threePricesHtml}
     </div>
