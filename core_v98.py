@@ -17,13 +17,24 @@ from requests.adapters import HTTPAdapter
 # 4) 🧊 策略备选池双向状态机：形态过关但老王暂弱转入 LW_STANDBY 保活，盘中翻红自动复活
 # ==============================================================================
 
-SYSTEM_VERSION = "V25.5"
-ACTIVE_KEYS = ("启", "攻", "突")
-V25_CORE_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP")
+SYSTEM_VERSION = "V26.2"
+ACTIVE_KEYS = ("启", "突")
+# V26.2 6年453万根日线实测定版：彻底淘汰0期望的GONG_6L，全量纳入四核1~4级(低灯/底转启 · 正交高频启 · 强突深水 · 封神纯启)
+V25_CORE_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "PRIME_QI")
 V23_CORE_POOLS = V25_CORE_POOLS  # 向下兼容别名
 V19_CORE_POOLS = V25_CORE_POOLS  # 向下兼容 watch_dashboard.py 与回测调用
 V17_CORE_POOLS = V25_CORE_POOLS
-V156_ELITE_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L", "KW_RES", "BOX_BREAK", "GAP_BREAK")
+V156_ELITE_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI", "KW_RES", "BOX_BREAK", "GAP_BREAK")
+
+# V26.2 三大系统直白优先级名牌 + 6年实测胜率与回撤率（全站统一真源）
+S1_PRIORITY_META = {
+    "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·最强", "short": "四核1级", "win": "62.5%", "dd": "回撤-5.8% · 深亏3.4%", "pf": "2.27", "note": "低灯启(低换<3%达66.7%)"},
+    "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·最强", "short": "四核1级", "win": "62.5%", "dd": "回撤-5.8% · 深亏3.4%", "pf": "2.27", "note": "底转启(低换<3%达66.7%)"},
+    "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·次强", "short": "四核2级", "win": "54.8%", "dd": "回撤-8.8% · 深亏3.0%", "pf": "1.84", "note": "正交高频【启】(6年+208~234% · 6/6年正)"},
+    "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·次次强", "short": "四核3级", "win": "45.9%", "dd": "回撤-6.0% · 赔率2.17", "pf": "1.83", "note": "强突深水(高赔率补位)"},
+    "TU_6L":    {"rank": 3, "badge": "🥉四核3级·次次强", "short": "四核3级", "win": "45.9%", "dd": "回撤-6.0% · 赔率2.17", "pf": "1.83", "note": "强突深水(高赔率补位)"},
+    "PRIME_QI": {"rank": 4, "badge": "🏅四核4级·补位", "short": "四核4级", "win": "52.9%", "dd": "回撤-5.8%", "pf": "1.25", "note": "封神纯启(前3级买完补位)"},
+}
 V17_PURE_SCAN = os.environ.get("V17_PURE_SCAN", "true").strip().lower() in ("true", "1", "yes", "on")
 V25_RISK_MODE = (os.environ.get("V25_RISK_MODE") or os.environ.get("V19_RISK_MODE") or "conservative").strip().lower()
 V19_RISK_MODE = V25_RISK_MODE
@@ -71,12 +82,13 @@ V25_MODE_PROFILES = {
 }
 
 POOL_TO_TIER = {
-    "PRIME_QI": "SS",
-    "LOW_QI": "S",
-    "DI_TO_QI": "S",
-    "GONG_6L": "A",
-    "TU_DEEP": "B",
-    "TU_6L": "B",
+    "LOW_QI": "SS",
+    "DI_TO_QI": "SS",
+    "ORTHO_QI": "S",
+    "TU_DEEP": "A",
+    "TU_6L": "A",
+    "PRIME_QI": "B",
+    "GONG_6L": "WEAK",
     "XI_4L": "WEAK",
     "DRAGON": "SUB_ZT2",
     "KW_RES": "WEAK",
@@ -86,14 +98,16 @@ POOL_TO_TIER = {
     "DIAG": "NONE",
 }
 
+# V26.2 各自验前裸分最低合格线（S1精锐形态命中即留，绝不误杀<50或<80；正交高频启>=46）
 POOL_MIN_TECH_SCORE = {
-    "PRIME_QI": 52,
-    "LOW_QI": 50,
-    "DI_TO_QI": 50,
-    "GONG_6L": 50,
-    "TU_DEEP": 48,
-    "TU_6L": 48,
-    "XI_4L": 54,
+    "LOW_QI": 30,
+    "DI_TO_QI": 30,
+    "ORTHO_QI": 46,
+    "TU_DEEP": 30,
+    "TU_6L": 30,
+    "PRIME_QI": 30,
+    "GONG_6L": 99,
+    "XI_4L": 99,
     "KW_RES": 54,
     "BOX_BREAK": 54,
     "GAP_BREAK": 54,
@@ -101,13 +115,14 @@ POOL_MIN_TECH_SCORE = {
     "COIL_PREP": 46,
 }
 POOL_MIN_TOTAL_SCORE = {
-    "PRIME_QI": 58,
-    "LOW_QI": 56,
-    "DI_TO_QI": 56,
-    "GONG_6L": 56,
-    "TU_DEEP": 56,
-    "TU_6L": 56,
-    "XI_4L": 60,
+    "LOW_QI": 48,
+    "DI_TO_QI": 48,
+    "ORTHO_QI": 50,
+    "TU_DEEP": 48,
+    "TU_6L": 48,
+    "PRIME_QI": 48,
+    "GONG_6L": 99,
+    "XI_4L": 99,
     "KW_RES": 62,
     "BOX_BREAK": 62,
     "GAP_BREAK": 62,
@@ -115,18 +130,19 @@ POOL_MIN_TOTAL_SCORE = {
     "COIL_PREP": 46,
 }
 ENGINE_CN = {
-    "PRIME_QI": "👑S+级·封神纯启",
-    "LOW_QI": "🏆S级·排毒低灯启",
-    "DI_TO_QI": "🔥S级·排毒底→启",
-    "GONG_6L": "⚡A级·真龙6灯攻",
-    "TU_DEEP": "🎯B级·强突深水",
-    "TU_6L": "🎯B级·强突深水",
-    "XI_4L": "💧已下线·旧水滴吸(历史兼容)",
-    "KW_RES": "普通共振(观察)",
-    "BOX_BREAK": "箱体倍阳(观察)",
+    "LOW_QI": "🥇四核1级·最强(低灯启)",
+    "DI_TO_QI": "🥇四核1级·最强(底转启)",
+    "ORTHO_QI": "🥈四核2级·次强(正交高频启)",
+    "TU_DEEP": "🥉四核3级·次次强(强突深水)",
+    "TU_6L": "🥉四核3级·次次强(强突深水)",
+    "PRIME_QI": "🏅四核4级·补位(封神纯启)",
+    "GONG_6L": "已下线·真龙6灯攻(历史兼容)",
+    "XI_4L": "已下线·旧水滴吸(历史兼容)",
+    "KW_RES": "普通共振(仅观察)",
+    "BOX_BREAK": "箱体倍阳(已下线)",
     "GAP_BREAK": "突破缺口",
-    "DRAGON": "🐉低位龙头(观察)",
-    "COIL_PREP": "🔭蓄势预备",
+    "DRAGON": "低位龙头(仅观察)",
+    "COIL_PREP": "蓄势预备(已下线)",
     "DIAG": "自选体检",
 }
 
@@ -851,8 +867,16 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
     is_diverge = bool(mb.get("is_diverge", False))
     breadth_ok = bool((not is_freeze) and (not is_diverge) and (up_ratio >= 45.0) and (ma3_up >= 45.0))
 
-    is_friday = (now_bj.weekday() == 4)
-    weekday_ok = not is_friday
+    wd = now_bj.weekday()
+    is_monday = (wd == 0)
+    is_friday = (wd == 4)
+    weekday_ok = not is_friday  # 四核波段避周五(6年实测周五胜率仅42.1%)
+    dual_ma20_ok = bool(sh_above20 and z_above20)
+    s3_breadth_ok = bool((not is_freeze) and up_ratio >= 40.0)
+    # V26.2 分策略独立总闸：严禁全系统一刀切禁周五！圣杯周四/周五最赚(PF 4.08/4.16)，首板避周一(-0.68%)
+    s1_allow_open = bool(g3_ok and breadth_ok and weekday_ok)
+    s2_allow_open = bool(g3_ok and breadth_ok and (not is_monday))
+    s3_allow_open = bool(dual_ma20_ok and s3_breadth_ok)
 
     reasons = []
     if not sh_above20:
@@ -862,15 +886,22 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
     if sh_above20 and z_above20 and not (sh_above60 or z_above60):
         reasons.append("双指数均在60日季线下方(防熊市死猫跳)")
     if not breadth_ok:
-        reasons.append(f"广度未达满血绿灯(涨{up_ratio:.1f}%/3日均{ma3_up:.1f}%)")
+        reasons.append(f"广度未达45%暖盘线(当前涨{up_ratio:.1f}%)")
     if is_friday:
-        reasons.append("周五禁开新仓(6年实测胜率降18.6%)")
+        reasons.append("周五四核不开新仓(圣杯周四/周五照常可做)")
 
     return {
-        "allow_open": bool(g3_ok and breadth_ok and weekday_ok),
+        "allow_open": s1_allow_open,
+        "s1_allow_open": s1_allow_open,
+        "s2_allow_open": s2_allow_open,
+        "s3_allow_open": s3_allow_open,
         "g3_ok": g3_ok,
+        "dual_ma20_ok": dual_ma20_ok,
         "breadth_ok": breadth_ok,
+        "s3_breadth_ok": s3_breadth_ok,
         "weekday_ok": weekday_ok,
+        "is_monday": is_monday,
+        "is_friday": is_friday,
         "sh_above20": sh_above20,
         "sh_above60": sh_above60,
         "z1000_close": z_close,
@@ -1487,8 +1518,150 @@ def compute_v10_series(
     r_ya = tdx_filter((touch_sell | good_bomb) & (~r_po) & (~r_zha) & (~r_lei) & (~r_luo) & (~r_yin), 2)
     r_che = tdx_filter(rs_che_raw & (~rs_xi) & (~r_po) & (~r_zha) & (~r_lei) & (~r_luo) & (~r_yin) & (~r_ya), 3)
 
+    # ================= V26.2 严格物理隔离独立四图 × 12单字(6正+6负) · 零跨图抄作业 =================
+    # 预计算严格因果近60日套牢压顶(ov60_fast)、脚下承接(sup60_fast) 与 10日吸筹量比(udv10_fast)
+    _up_d = np.zeros(n, dtype=float)
+    _up_d[1:] = (C[1:] >= C[:-1]).astype(float)
+    _cs_uv = np.concatenate([[0.0], np.cumsum(V * _up_d)])
+    _cs_uc = np.concatenate([[0.0], np.cumsum(_up_d)])
+    _cs_dv = np.concatenate([[0.0], np.cumsum(V * (1.0 - _up_d))])
+    _cs_dc = np.concatenate([[0.0], np.cumsum(1.0 - _up_d)])
+    udv10_fast = np.ones(n, dtype=float)
+    for _k in range(11, n):
+        _uc = _cs_uc[_k + 1] - _cs_uc[_k - 9]
+        _dc = _cs_dc[_k + 1] - _cs_dc[_k - 9]
+        _au = (_cs_uv[_k + 1] - _cs_uv[_k - 9]) / _uc if _uc > 0 else 0.0
+        _ad = (_cs_dv[_k + 1] - _cs_dv[_k - 9]) / _dc if _dc > 0 else max(_au * 0.5, 1.0)
+        udv10_fast[_k] = round(_au / max(_ad, 1.0), 2) if _au > 0 else 0.6
+
+    ov60_fast = np.full(n, 15.0, dtype=float)
+    sup60_fast = np.full(n, 35.0, dtype=float)
+    _ov_st_k = max(15, n - 100)  # 仅对最近100根图面区间+末端算60日量价压顶/承接，毫秒级完成
+    for _k in range(_ov_st_k, n):
+        _ci = float(C[_k])
+        if _ci <= 0:
+            continue
+        _s0 = max(0, _k - 59)
+        _lo_ov, _hi_ov = _ci * 1.02, _ci * 1.12
+        _lo_sp, _hi_sp = _ci * 0.90, _ci * 1.01
+        _tot_v = _ov_v = _sp_v = 0.0
+        _span = max(_k - _s0 + 1, 1)
+        for _j in range(_s0, _k + 1):
+            _vj = float(V[_j])
+            if _vj <= 0:
+                continue
+            _wv = _vj * (0.5 + 0.5 * ((_j - _s0 + 1) / _span))
+            _tot_v += _wv
+            _hj, _lj = float(H[_j]), float(L[_j])
+            if _hj <= _lj + 1e-6:
+                if _lo_ov <= _hj <= _hi_ov:
+                    _ov_v += _wv
+                if _lo_sp <= _hj <= _hi_sp:
+                    _sp_v += _wv
+            else:
+                _rng = _hj - _lj
+                if not (_hj < _lo_ov or _lj > _hi_ov):
+                    _ov_v += _wv * (max(0.0, min(_hj, _hi_ov) - max(_lj, _lo_ov)) / _rng)
+                if not (_hj < _lo_sp or _lj > _hi_sp):
+                    _sp_v += _wv * (max(0.0, min(_hj, _hi_sp) - max(_lj, _lo_sp)) / _rng)
+        if _tot_v > 0:
+            ov60_fast[_k] = round(_ov_v / _tot_v * 100.0, 1)
+            sup60_fast[_k] = round(_sp_v / _tot_v * 100.0, 1)
+
+    _ref_o1 = ref(O, 1)
+    _ref_l1 = ref(L, 1)
+    _ref_bbi1 = ref(bbi, 1)
+    _ref_ma5_1 = ref(ma5, 1)
+    _ref_ma20_5 = ref(ma20, 5)
+    _l60_o = llv(L, 60)
+    _pos60_o = np.clip(np.nan_to_num((C - _l60_o) / np.maximum(h60 - _l60_o, 0.001) * 100.0, nan=50.0), 0.0, 100.0)
+    _ref_amp10_o = np.nan_to_num(ref(box_amp10, 1), nan=25.0)
+    _ref_amp20_o = np.nan_to_num(ref(box_amp20, 1), nan=30.0)
+    _ref_l20_o = np.nan_to_num(ref(l20, 1), nan=L * 0.9)
+    _ref_hhv_c5_o = np.nan_to_num(ref(hhv(C, 5), 1), nan=C * 1.1)
+    _wave_10_20_o = np.nan_to_num(ref_h10 / np.maximum(np.nan_to_num(l20, nan=C), 0.01) - 1.0, nan=0.0) * 100.0
+    _pb_h10_o = np.nan_to_num((1.0 - C / np.maximum(np.nan_to_num(ref_h10, nan=C), 0.01)) * 100.0, nan=0.0)
+    _hi_drop_o = np.nan_to_num((H - C) / np.maximum(H, 0.01) * 100.0, nan=0.0)
+    _base_o = normal_mb & (C >= 2.2) & (H > L)
+
+    # 【图1 · 主图纯价格结构】(严禁碰量/筹/资金/RS/六灯)
+    _o1_di = tdx_filter(_base_o & (~zt) & ((_pos60_o <= 32.0) | (L <= dn_rail * 1.02) | (C < ma20 * 0.96)) & (((lower_shd >= 0.42) & (hold_rate >= 0.55) & (pct >= -1.5)) | ((C > O) & (C >= np.nan_to_num(_ref_o1, nan=C)) & (L >= np.nan_to_num(_ref_l1, nan=0.0) * 0.992) & (pct >= 1.5))), 4)
+    _o1_qi = tdx_filter(_base_o & (~zt) & (np.nan_to_num(ref_c1, nan=C) <= np.nan_to_num(_ref_bbi1, nan=C) * 1.015) & (C > bbi) & (C >= ma5) & (C >= ma10) & (C > O) & (pct >= 2.5) & (pct <= 7.5) & (upper_shd < 0.28) & (dev5 <= 1.65) & (gain60 < 40.0), 4)
+    _o1_xi = tdx_filter(_base_o & (~zt) & (_wave_10_20_o >= 10.0) & (_pb_h10_o >= 3.0) & (_pb_h10_o <= 11.0) & (gain60 <= 42.0) & (C >= bbi * 0.985) & (ma10 >= ma20 * 0.995) & (ma20 >= np.nan_to_num(_ref_ma20_5, nan=ma20) * 0.995) & (L <= np.maximum(ma10, bbi) * 1.018) & (C >= ma20 * 0.985) & (pct >= -2.2) & (pct <= 2.2) & ((lower_shd >= 0.35) | ((C > O) & (hold_rate >= 0.60))), 4)
+    _o1_tui = tdx_filter(_base_o & (~zt) & (gain60 <= 32.0) & (C >= ma5) & (ma5 > ma10) & (ma10 >= ma20) & (ma5 > np.nan_to_num(_ref_ma5_1, nan=ma5)) & (C > O) & (pct >= 0.8) & (pct <= 3.5) & (upper_shd < 0.25) & (dev5 >= 0.05) & (dev5 <= 1.15) & (gain3 <= 6.5) & (L >= np.nan_to_num(_ref_l1, nan=0.0) * 0.992), 3)
+    _o1_tu = tdx_filter(_base_o & (~zt) & (gain60 <= 32.0) & (_pos60_o <= 78.0) & ((_ref_amp10_o <= 14.0) | (_ref_amp20_o <= 20.0) | vcp_tight) & ((C > ref_h20) | ((C > ref_h10) & (C >= ma60))) & (C > O) & (pct >= 2.5) & (pct <= 6.8) & (upper_shd < 0.25) & (H < up_rail * 1.03), 5)
+    _o1_gong = tdx_filter(_base_o & (~zt) & (C > ma5) & (ma5 >= ma10) & (ma10 >= ma20) & (C >= ma60 * 0.99) & (C > O) & (pct >= 4.5) & (pct <= 9.5) & (upper_shd < 0.22) & (hold_rate >= 0.72) & (C > _ref_hhv_c5_o) & (gain60 < 55.0), 3)
+    _o1_any_p = _o1_di | _o1_qi | _o1_xi | _o1_tui | _o1_tu | _o1_gong
+    _hi_z1 = (gain60 >= 22.0) | (_pos60_o >= 75.0) | (dev5 >= 1.5)
+    _o1_ya = tdx_filter(_base_o & (~zt) & (~touch_fail) & _hi_z1 & (H >= today_res * 0.992) & (upper_shd >= 0.48) & (_hi_drop_o >= 3.2) & (C <= O * 1.005) & (~_o1_any_p), 3)
+    _o1_che = tdx_filter(_base_o & (~zt) & _hi_z1 & cross(ma5, C) & (C < O) & (pct <= -2.8) & (~_o1_any_p), 3)
+    _o1_luo = tdx_filter(_base_o & (~zt) & ((gain60 >= 25.0) | (dev5 >= 1.5)) & (((C < O) & (pct <= -2.5)) | ((upper_shd >= 0.48) & (pct <= 1.0))) & (~_o1_any_p), 3)
+    _o1_lei = tdx_filter(_base_o & (~zt) & (~touch_fail) & (((open_pct >= 3.5) & (C < O) & (pct <= 0.5)) | ((H > ref_h20) & (C < ref_h20 * 0.99) & (C < O))) & (~_o1_any_p), 2)
+    _o1_zha = tdx_filter(_base_o & ((touch_fail & (_hi_drop_o >= 3.0)) | ((open_pct <= -3.5) & (C < O))), 2)
+    _o1_po = tdx_filter(_base_o & (~zt) & (((gain60 >= 18.0) & cross(bbi, C) & (C < O) & (pct <= -3.5)) | ((C < _ref_l20_o * 0.99) & (C < O) & (pct <= -4.0) & (gain60 >= 15.0))), 3)
+
+    # 【图2 · 纯量能+资金流+300日筹码穿透】(严禁碰均线/箱体/RS/六灯)
+    _ref_zj1_o = np.nan_to_num(ref(zj_flow, 1), nan=0.0)
+    _ref_v1_o = np.nan_to_num(ref(V, 1), nan=1.0)
+    _ref_hhv_zj10_o = np.nan_to_num(ref(hhv(zj_flow, 10), 1), nan=999.0)
+    _toxic_vr_o = (vr5 >= 2.0) & (vr5 <= 3.2)
+    _o2_di = tdx_filter(_base_o & (~zt) & (winner <= 35.0) & (zj_flow < 0.0) & ((zj_flow > _ref_zj1_o) | (net_flow >= 0.05)) & ((vr20 <= 0.90) | (net_flow >= 0.25)), 4)
+    _o2_qi = tdx_filter(_base_o & (~zt) & (winner <= 75.0) & (scr <= 20.0) & (ov60_fast <= 20.0) & (zj_flow > _ref_zj1_o) & (cross(zj_flow, zj_ma) | cross(zj_flow, np.zeros(n)) | ((zj_flow >= 0.0) & (net_flow >= 0.20))) & (vr5 >= 1.05) & (vr5 < 2.0) & (est_amt >= 3.5e7), 4)
+    _o2_xi = tdx_filter(_base_o & (~zt) & ((est_vol < _ref_v1_o * 0.78) | (vr5 <= 0.85)) & (vr5 <= 1.10) & (turn <= 7.0) & (zj_flow > 0.0) & (net_flow >= -0.10) & (udv10_fast >= 1.20) & (winner >= 25.0) & (winner <= 75.0) & (sup60_fast >= 35.0) & (ov60_fast <= 16.0), 4)
+    _o2_tui = tdx_filter(_base_o & (~zt) & (zj_flow > 0.0) & (count_cond(zj_flow >= _ref_zj1_o, 3) >= 2) & (net_flow >= 0.15) & (vr5 >= 0.85) & (vr5 <= 1.85) & (udv10_fast >= 1.18) & (scr <= 18.0) & (winner <= 78.0) & (ov60_fast <= 16.0), 3)
+    _o2_tu = tdx_filter(_base_o & (~zt) & (win_chg >= 6.0) & (ov60_fast <= 16.0) & (winner <= 80.0) & (scr <= 18.0) & (zj_flow > 0.0) & (zj_flow >= _ref_hhv_zj10_o * 0.95) & (net_flow >= 0.30) & (vr5 >= 1.20) & (~_toxic_vr_o) & (est_amt >= 4.0e7), 5)
+    _o2_gong = tdx_filter(_base_o & (~zt) & (zj_flow >= 5.0) & (zj_flow > zj_ma) & (zj_flow > _ref_zj1_o) & (net_flow >= 0.35) & (vr5 >= 1.40) & (turn < 15.0) & (winner <= 85.0) & (est_amt >= 5.0e7), 3)
+    _o2_any_p = _o2_di | _o2_qi | _o2_xi | _o2_tui | _o2_tu | _o2_gong
+    _zj_td_o = (hhv(H, 3) >= hhv(H, 20) * 0.99) & (hhv(zj_flow, 20) >= 16.0) & (zj_flow < hhv(zj_flow, 20) * 0.65) & (net_flow < 0.0)
+    # 图2【压】已采用 V26.2 实测大胜修复版（winner>=60 & ov>=18 & vr5>=1.6 & net_flow<=-0.35）
+    _o2_ya = tdx_filter(_base_o & (~zt) & (winner >= 60.0) & (ov60_fast >= 18.0) & (vr5 >= 1.60) & (net_flow <= -0.35) & (~_o2_any_p), 3)
+    _o2_che = tdx_filter(_base_o & (~zt) & (winner >= 72.0) & (_ref_hhv_zj10_o >= 12.0) & cross(zj_ma, zj_flow) & (net_flow <= -0.30) & (vr5 >= 1.25) & (~_o2_any_p), 3)
+    _o2_luo = tdx_filter(_base_o & (~zt) & (winner >= 82.0) & (_zj_td_o | ((vr5 >= 1.40) & (net_flow <= -0.20))) & (~_o2_any_p), 3)
+    _o2_lei = tdx_filter(_base_o & (~zt) & (stag3 | ((turn >= 16.0) & (net_flow < 0.0))) & (~_o2_any_p), 2)
+    _o2_zha = tdx_filter(_base_o & (((vr5 >= 1.80) & (net_flow <= -0.35) & (turn >= 6.0)) | (touch_fail & (net_flow <= -0.20))), 2)
+    _o2_po = tdx_filter(_base_o & (~zt) & (winner >= 55.0) & cross(np.zeros(n), zj_flow) & (net_flow <= -0.40) & (vr5 >= 1.45), 3)
+
+    # 【图4 · 纯相对强弱Alpha+抗跌韧性+ER10效率】(严禁碰绝对均线/箱体/筹码/资金/六灯)
+    _ref_rs1_o = np.nan_to_num(ref(rs_peer, 1), nan=0.0)
+    _rs_hi20_o = np.nan_to_num(ref(hhv(rs_peer, 20), 1), nan=999.0)
+    _p4_ok_o = _base_o & peer_valid
+    _o4_di = tdx_filter(_p4_ok_o & (~zt) & (rs_peer < 0.0) & (rs_peer > _ref_rs1_o) & ((down_res15 >= 0.25) | ((peer_pct <= -0.30) & (alpha_id >= 0.80))), 4)
+    # 完整复原 V26.0/V26.2 大胜(+234.7%)图4【启】口径
+    _o4_qi = tdx_filter(_p4_ok_o & (~zt) & (rs_peer > _ref_rs1_o) & (cross(rs_peer, np.zeros(n)) | (_ref_rs1_o <= 1.5)) & (alpha_id >= 1.20) & (er10 >= 0.0), 4)
+    _o4_xi = tdx_filter(_p4_ok_o & (~zt) & (rs_peer > 0.0) & (rs_peer <= 8.0) & (rs_peer5 >= 0.5) & (down_res15 >= 0.45) & (down_beta20 <= 0.90) & (alpha_id >= -1.5) & (alpha_id <= 1.5), 4)
+    _o4_tui = tdx_filter(_p4_ok_o & (~zt) & (rs_peer > 0.0) & (rs_peer <= 8.0) & (count_cond(rs_peer > _ref_rs1_o, 3) == 3) & (er10 >= 0.35) & (alpha_id >= 0.20) & (alpha_id <= 3.0), 3)
+    _o4_tu = tdx_filter(_p4_ok_o & (~zt) & (rs_peer > _rs_hi20_o) & (rs_peer > 0.0) & (rs_peer <= 10.0) & (alpha_id >= 1.20) & (alpha_id <= 4.80) & (er10 >= 0.25), 5)
+    _o4_gong = tdx_filter(_p4_ok_o & (~zt) & (rs_peer >= _rs_hi20_o * 0.98) & (rs_peer5 >= 4.0) & (alpha_id >= 2.50) & (er10 >= 0.40), 3)
+    _o4_any_p = _o4_di | _o4_qi | _o4_xi | _o4_tui | _o4_tu | _o4_gong
+    _rs_td_o = (hhv(H, 3) >= hhv(H, 20) * 0.99) & (hhv(rs_peer, 20) >= 5.0) & (rs_peer < hhv(rs_peer, 20) * 0.65) & (alpha_id <= -1.2)
+    _o4_ya = tdx_filter(_p4_ok_o & (~zt) & (rs_peer >= 4.0) & (rs_peer < _ref_rs1_o) & (alpha_id <= -1.8) & (~_o4_any_p), 3)
+    _o4_che = tdx_filter(_p4_ok_o & (~zt) & (rs_peer5 >= 3.0) & (rs_peer < _ref_rs1_o) & (alpha_id <= -2.2) & (~_o4_any_p), 3)
+    _o4_luo = tdx_filter(_p4_ok_o & (~zt) & _rs_td_o & (~_o4_any_p), 3)
+    _o4_lei = tdx_filter(_p4_ok_o & (~zt) & (alpha_id <= -3.5) & (peer_pct >= -0.5) & (~_o4_any_p), 2)
+    _o4_zha = tdx_filter(_p4_ok_o & (rs_peer5 >= 3.0) & (alpha_id <= -3.5), 2)
+    _o4_po = tdx_filter(_p4_ok_o & (~zt) & (_ref_rs1_o >= 2.0) & (rs_peer < _ref_rs1_o - 2.5) & (alpha_id <= -3.0), 3)
+
+    ortho_qi_mask = _o1_qi.astype(int) + 2 * _o2_qi.astype(int) + 4 * _o4_qi.astype(int)
+    ortho_neg_luo = _o1_luo.astype(int) + 2 * _o2_luo.astype(int) + 4 * _o4_luo.astype(int)
+    ortho_neg_lei = _o1_lei.astype(int) + 2 * _o2_lei.astype(int) + 4 * _o4_lei.astype(int)
+    ortho_neg_zha = _o1_zha.astype(int) + 2 * _o2_zha.astype(int) + 4 * _o4_zha.astype(int)
+    ortho_neg_po = _o1_po.astype(int) + 2 * _o2_po.astype(int) + 4 * _o4_po.astype(int)
+    ortho_neg_ya = _o1_ya.astype(int) + 2 * _o2_ya.astype(int) + 4 * _o4_ya.astype(int)
+    ortho_neg_che = _o1_che.astype(int) + 2 * _o2_che.astype(int) + 4 * _o4_che.astype(int)
+    ortho_neg_hard_any = (ortho_neg_luo | ortho_neg_lei | ortho_neg_zha) > 0
+
     return {
         "n": n, "dates": dates, "peer_name": peer_name,
+        "ov60_fast": ov60_fast, "sup60_fast": sup60_fast, "udv10_fast": udv10_fast,
+        "o1_di": _o1_di, "o1_qi": _o1_qi, "o1_xi": _o1_xi, "o1_tui": _o1_tui, "o1_tu": _o1_tu, "o1_gong": _o1_gong,
+        "o1_ya": _o1_ya, "o1_che": _o1_che, "o1_luo": _o1_luo, "o1_lei": _o1_lei, "o1_zha": _o1_zha, "o1_po": _o1_po,
+        "o2_di": _o2_di, "o2_qi": _o2_qi, "o2_xi": _o2_xi, "o2_tui": _o2_tui, "o2_tu": _o2_tu, "o2_gong": _o2_gong,
+        "o2_ya": _o2_ya, "o2_che": _o2_che, "o2_luo": _o2_luo, "o2_lei": _o2_lei, "o2_zha": _o2_zha, "o2_po": _o2_po,
+        "o4_di": _o4_di, "o4_qi": _o4_qi, "o4_xi": _o4_xi, "o4_tui": _o4_tui, "o4_tu": _o4_tu, "o4_gong": _o4_gong,
+        "o4_ya": _o4_ya, "o4_che": _o4_che, "o4_luo": _o4_luo, "o4_lei": _o4_lei, "o4_zha": _o4_zha, "o4_po": _o4_po,
+        "ortho_qi_mask": ortho_qi_mask, "ortho_neg_hard_any": ortho_neg_hard_any,
+        "ortho_neg_luo": ortho_neg_luo, "ortho_neg_lei": ortho_neg_lei, "ortho_neg_zha": ortho_neg_zha,
+        "ortho_neg_po": ortho_neg_po, "ortho_neg_ya": ortho_neg_ya, "ortho_neg_che": ortho_neg_che,
         "is_live_intraday": bool(is_live_intraday), "from_open": int(from_open),
         "O": O, "H": H, "L": L, "C": C, "V": V, "A": A,
         "normal_mb": normal_mb, "zt": zt, "zt_price": zt_price, "zt_cnt5": zt_cnt5, "board_cnt": board_cnt,
@@ -1614,14 +1787,20 @@ def _has_common_fatal_risk(s, i):
 
 def calc_bad_tags(s, i):
     red_tags = []
-    if bool(s["r_lei"][i]) or bool(s["mine_all"][i]):
+    def _m2(k):
+        return (k in s) and (int(s[k][i]) in (3, 5, 6, 7))
+    if bool(s["r_lei"][i]) or bool(s["mine_all"][i]) or _m2("ortho_neg_lei"):
         red_tags.append("雷")
-    if bool(s["m_luo"][i]) or bool(s["zj_luo"][i]) or bool(s["r_luo"][i]):
+    if bool(s["r_zha"][i]) or _m2("ortho_neg_zha"):
+        red_tags.append("炸")
+    if bool(s["m_luo"][i]) or bool(s["zj_luo"][i]) or bool(s["r_luo"][i]) or _m2("ortho_neg_luo"):
         red_tags.append("落")
-    if bool(s["m_po"][i]) or bool(s["zj_po"][i]) or bool(s["r_po"][i]):
+    if bool(s["m_po"][i]) or bool(s["zj_po"][i]) or bool(s["r_po"][i]) or _m2("ortho_neg_po"):
         red_tags.append("破")
     yellow_tags = []
-    if bool(s["zj_che"][i]) or bool(s["r_che"][i]):
+    if _m2("ortho_neg_ya"):
+        yellow_tags.append("压")
+    if bool(s["zj_che"][i]) or bool(s["r_che"][i]) or _m2("ortho_neg_che"):
         yellow_tags.append("撤")
     return red_tags, yellow_tags
 
@@ -1974,8 +2153,60 @@ def eval_engine_keyword(
         return (cnt >= 3 and pick_3_active) or (cnt == 2 and pick_2_active)
 
     cands = []
+    ov60_v = _sf(s["ov60_fast"][i], 15.0) if "ov60_fast" in s else 15.0
+    sup60_v = _sf(s["sup60_fast"][i], 35.0) if "sup60_fast" in s else 35.0
+    rr_v_now = _sf(s["rr"][i], 1.5)
 
-    # 1) 👑 S+级·封神纯启 (5D#01: 3图满血 + 3~4灯升灯 + 温和量<2x + 低换<=5% + 光头阳 + 获利<=65%)
+    # 1) 🥇 四核1级·最强 · 低灯启（胜率62.5% · 回撤-5.8% · PF 2.27，低换<3%达66.7%）
+    if qi_cnt >= 2 and (not prev_di2) and (3 <= ln <= 4) and vr_11_20 and _hcnt_ok(qi_cnt):
+        sc100 = calc_v156_pick_score(s, i, "LOW_QI", qi_cnt, is_loss=is_loss, is_low_val=is_low_val)
+        cands.append({
+            "passed": True, "pool": "LOW_QI", "score": _v156_to_tech65(sc100), "v156_score": sc100,
+            "hit_cnt": qi_cnt, "hit_word": "四核1级·低灯启", "hit_charts": qi_charts,
+            "lamp_exempt": True, "v17_tier": "P1", "reason": "",
+        })
+
+    # 2) 🥇 四核1级·最强 · 底转启（胜率62.5% · 回撤-5.8%）
+    if qi_cnt >= 2 and prev_di2 and (3 <= ln <= 4) and vr_11_20 and _hcnt_ok(qi_cnt):
+        sc100 = calc_v156_pick_score(s, i, "DI_TO_QI", qi_cnt, is_loss=is_loss, is_low_val=is_low_val)
+        cands.append({
+            "passed": True, "pool": "DI_TO_QI", "score": _v156_to_tech65(sc100), "v156_score": sc100,
+            "hit_cnt": qi_cnt, "hit_word": "四核1级·底转启", "hit_charts": qi_charts,
+            "lamp_exempt": True, "v17_tier": "P1", "reason": "",
+        })
+
+    # 3) 🥈 四核2级·次强 · 正交高频【启】（V26.2 6年实测 +208%~+234.7% · 6/6年正 · 胜率54.8% · 回撤-8.8%）
+    o_qi_m = int(s["ortho_qi_mask"][i]) if "ortho_qi_mask" in s else 0
+    o_neg_hard = bool(s["ortho_neg_hard_any"][i]) if "ortho_neg_hard_any" in s else False
+    # 剔除拖后腿的资+雷(6)，保留主+资(3)/主+雷(5)/三图满血(7)，且要求1~4灯低中位或三图满血 + 轻压ov<=16%
+    if (o_qi_m in (3, 5, 7)) and (not o_neg_hard) and (1.2 <= tn_v < 20.0) and ((1 <= ln <= 4) or o_qi_m == 7) and (ov60_v <= 16.0 or o_qi_m in (3, 7)):
+        o_charts = [nm for bit, nm in ((1, "主图"), (2, "量资筹"), (4, "强弱雷达")) if (o_qi_m & bit)]
+        sc_o = 46.0 + (6.0 if o_qi_m == 7 else (3.0 if o_qi_m == 3 else 0.0))
+        sc_o += (6.0 if ov60_v <= 10.0 else (2.0 if ov60_v <= 16.0 else -2.0))
+        sc_o += (4.0 if rr_v_now >= 1.8 else (1.0 if rr_v_now >= 1.2 else -2.0))
+        sc_o += (3.0 if sup60_v >= 45.0 else (0.0 if sup60_v >= 25.0 else -2.0))
+        sc_o += (3.0 if (1 <= ln <= 4 and is_up_l) else 0.0)
+        if is_low_val:
+            sc_o += 2.0
+        if is_loss:
+            sc_o -= 20.0
+        sc_o_65 = int(min(max(round(sc_o), 0), 65))
+        cands.append({
+            "passed": True, "pool": "ORTHO_QI", "score": sc_o_65, "v156_score": round(min(100.0, sc_o * 1.45), 1),
+            "hit_cnt": len(o_charts), "hit_word": "四核2级·正交启", "hit_charts": o_charts,
+            "lamp_exempt": True, "v17_tier": "P2", "reason": "",
+        })
+
+    # 4) 🥉 四核3级·次次强 · 强突深水（胜率45.9% · 赔率2.17 · 大赚率29.7%）
+    if tu_cnt >= 2 and is_up_l and not (pln == 3 and ln == 6) and (not is_toxic_vr) and _hcnt_ok(tu_cnt):
+        sc100 = calc_v156_pick_score(s, i, "TU_DEEP", tu_cnt, is_loss=is_loss, is_low_val=is_low_val)
+        cands.append({
+            "passed": True, "pool": "TU_DEEP", "score": _v156_to_tech65(sc100), "v156_score": sc100,
+            "hit_cnt": tu_cnt, "hit_word": "四核3级·强突深水", "hit_charts": tu_charts,
+            "lamp_exempt": False, "v17_tier": "P3", "reason": "",
+        })
+
+    # 5) 🏅 四核4级·补位 · 封神纯启（胜率52.9% · 前3级买完补位）
     if (
         qi_cnt == 3 and (not prev_di2) and (3 <= ln <= 4) and is_up_l
         and (vr5_v < 2.0) and (tn_v <= 5.0) and clean_k and (win_v <= 65.0) and pick_3_active
@@ -1983,69 +2214,33 @@ def eval_engine_keyword(
         sc100 = calc_v156_pick_score(s, i, "PRIME_QI", qi_cnt, is_loss=is_loss, is_low_val=is_low_val)
         cands.append({
             "passed": True, "pool": "PRIME_QI", "score": _v156_to_tech65(sc100), "v156_score": sc100,
-            "hit_cnt": qi_cnt, "hit_word": "封神纯启", "hit_charts": qi_charts,
-            "lamp_exempt": True, "v17_tier": "SS", "reason": "",
-        })
-
-    # 2) 🏆 S级·排毒低灯启（3~4灯 + 2~3图启 + 量比1.1~2.0x + 无近底）
-    if qi_cnt >= 2 and (not prev_di2) and (3 <= ln <= 4) and vr_11_20 and _hcnt_ok(qi_cnt):
-        sc100 = calc_v156_pick_score(s, i, "LOW_QI", qi_cnt, is_loss=is_loss, is_low_val=is_low_val)
-        cands.append({
-            "passed": True, "pool": "LOW_QI", "score": _v156_to_tech65(sc100), "v156_score": sc100,
-            "hit_cnt": qi_cnt, "hit_word": "低灯启", "hit_charts": qi_charts,
-            "lamp_exempt": True, "v17_tier": "S", "reason": "",
-        })
-
-    # 3) 🔥 S级·排毒底→启（3~4灯 + 近5日底接力启 + 量比1.1~2.0x）
-    if qi_cnt >= 2 and prev_di2 and (3 <= ln <= 4) and vr_11_20 and _hcnt_ok(qi_cnt):
-        sc100 = calc_v156_pick_score(s, i, "DI_TO_QI", qi_cnt, is_loss=is_loss, is_low_val=is_low_val)
-        cands.append({
-            "passed": True, "pool": "DI_TO_QI", "score": _v156_to_tech65(sc100), "v156_score": sc100,
-            "hit_cnt": qi_cnt, "hit_word": "底→启", "hit_charts": qi_charts,
-            "lamp_exempt": True, "v17_tier": "S", "reason": "",
-        })
-
-    # 4) ⚡ A级·强势真龙攻（新增第4核：1~3图攻 + 6灯全亮升灯，排除稳灯）
-    if gong_cnt >= 1 and ln == 6 and is_up_l:
-        sc100 = calc_v156_pick_score(s, i, "GONG_6L", gong_cnt, is_loss=is_loss, is_low_val=is_low_val)
-        cands.append({
-            "passed": True, "pool": "GONG_6L", "score": _v156_to_tech65(sc100), "v156_score": sc100,
-            "hit_cnt": gong_cnt, "hit_word": "真龙6灯攻", "hit_charts": gong_charts,
-            "lamp_exempt": False, "v17_tier": "A", "reason": "",
-        })
-
-    # 5) 🎯 B级·强突深水狙击（2~3图突 + 升灯 + 剔昨3↗今6 + 避2.0~3.2x毒药倍量）
-    if tu_cnt >= 2 and is_up_l and not (pln == 3 and ln == 6) and (not is_toxic_vr) and _hcnt_ok(tu_cnt):
-        sc100 = calc_v156_pick_score(s, i, "TU_DEEP", tu_cnt, is_loss=is_loss, is_low_val=is_low_val)
-        cands.append({
-            "passed": True, "pool": "TU_DEEP", "score": _v156_to_tech65(sc100), "v156_score": sc100,
-            "hit_cnt": tu_cnt, "hit_word": "强突深水", "hit_charts": tu_charts,
-            "lamp_exempt": False, "v17_tier": "B", "reason": "",
+            "hit_cnt": qi_cnt, "hit_word": "四核4级·封神纯启", "hit_charts": qi_charts,
+            "lamp_exempt": True, "v17_tier": "P4", "reason": "",
         })
 
     if not cands:
         if qi_cnt >= 2:
             if ln <= 2 or ln >= 5:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V25.2排毒拦截：{ln}灯启(仅准3~4灯低位起势)"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V26.2排毒拦截：{ln}灯启(仅准3~4灯低位起势)"}
             if is_toxic_vr:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V25.2排毒拦截：量比{vr5_v:.2f}x落入2.0~3.2x毒药倍量带"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V26.2排毒拦截：量比{vr5_v:.2f}x落入2.0~3.2x毒药倍量带"}
         if tu_cnt >= 2:
             if not is_up_l:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V25.2排毒拦截：稳灯突(6年胜率36.2%/PF0.67)"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V26.2排毒拦截：稳灯突(6年胜率36.2%/PF0.67)"}
             if pln == 3 and ln == 6:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V25.2排毒拦截：昨3灯↗今6灯突(6年PF仅0.49)"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "V26.2排毒拦截：昨3灯↗今6灯突(6年PF仅0.49)"}
             if is_toxic_vr:
-                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V25.2排毒拦截：突字量比{vr5_v:.2f}x落入2.0~3.2x毒药倍量带"}
-        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未命中V25.2四核精锐战线(封神纯启/低灯启·底→启/真龙6灯攻/强突深水)"}
+                return {"passed": False, "score": 0, "v156_score": 0.0, "reason": f"V26.2排毒拦截：突字量比{vr5_v:.2f}x落入2.0~3.2x毒药倍量带"}
+        return {"passed": False, "score": 0, "v156_score": 0.0, "reason": "未命中V26.2四核1~4级战线(低灯/底转启 · 正交高频启 · 强突深水 · 封神纯启)"}
 
-    tier_prio = {"SS": 5, "S": 4, "A": 3, "B": 2, "WEAK": 1}
+    tier_prio = {"P1": 5, "P2": 4, "P3": 3, "P4": 2, "WEAK": 1}
     cands.sort(key=lambda x: (tier_prio.get(x.get("v17_tier", "WEAK"), 0), x["v156_score"]), reverse=True)
     best = cands[0]
-    min_req = POOL_MIN_TECH_SCORE.get(best["pool"], 48)
+    min_req = POOL_MIN_TECH_SCORE.get(best["pool"], 30)
     if best["score"] < min_req:
         return {
             "passed": False, "score": best["score"], "v156_score": best["v156_score"],
-            "reason": f"{best['hit_word']}技术分{best['score']}低于V25.2门槛({min_req}分)",
+            "reason": f"{best['hit_word']}裸分{best['score']}低于V26.2合格线({min_req}分)",
         }
     best["all_hits"] = cands
     return best
@@ -2123,38 +2318,24 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
     t_def = _sf(s["today_def_final"][i] if is_live_intraday else s["tom_def"][i], bbi_v)
     is_tu_deep = pool in ("TU_DEEP", "TU_6L")
 
-    if is_tu_deep:
-        buy_lo = round(c_v * 0.965, 2)       # -3.5% 深水下沿
-        buy_hi = round(c_v * 0.990, 2)       # -1.0% 深水上沿（红盘绝不追！）
-        dip_px = round(c_v * 0.985, 2)       # -1.5% 深水标准吸
-        dip_deep_px = buy_lo
-        stop_line = round(max(dip_px * 0.955, 0.01), 2)
-        split_px = round(dip_px * 1.050, 2)  # M2: +5.0% 卖半
-        tp_px = round(dip_px * 1.090, 2)
-        buy_timing = f"V25.2强突深水买法：严禁红盘/平盘追高！仅次日回踩深水 -3.5%~-1.0%({buy_lo:.2f}~{buy_hi:.2f})企稳低吸"
-        sell_timing = f"M2高抛卖半轨道：硬损-4.5%({stop_line:.2f}) / 破5日线或亮红牌秒清 / 走好冲+5.0%({split_px:.2f})卖半，余半保本顺5日线拿主升"
-    elif pool == "GONG_6L":
-        buy_lo = round(c_v * 0.990, 2)       # -1.0%
-        buy_hi = round(c_v * 1.010, 2)       # +1.0%
-        dip_px = round(c_v * 0.995, 2)
-        dip_deep_px = buy_lo
-        stop_line = round(max(dip_px * 0.955, 0.01), 2)
-        split_px = round(dip_px * 1.035, 2)  # +3.5% 抬保本
-        tp_px = round(dip_px * 1.070, 2)     # +7.0% 锁+4.5%
-        buy_timing = f"V25.2真龙攻买法：次日落在动态买带 -1.0%~+1.0%({buy_lo:.2f}~{buy_hi:.2f})回踩分时均价企稳低吸，高开超+1%绝不追"
-        sell_timing = f"M3全仓阶梯锁利：硬损-4.5%({stop_line:.2f}) / 冲+3.5%({split_px:.2f})抬保本 / 冲+7%({tp_px:.2f})锁+4.5% / 冲+12%回撤5%止盈"
-    else:
-        buy_lo = round(c_v * 0.990, 2)       # -1.0% 动态买带下沿
-        buy_hi = round(c_v * 1.010, 2)       # +1.0% 动态买带上沿（防踏空）
-        dip_px = round(c_v * 0.995, 2)       # -0.5% 浅绿最香
-        dip_deep_px = buy_lo
-        stop_line = round(max(dip_px * 0.955, 0.01), 2)
-        if t_def > 0 and dip_px * 0.945 <= t_def < dip_px * 0.960:
-            stop_line = round(min(stop_line, t_def), 2)
-        split_px = round(dip_px * 1.035, 2)  # E1: +3.5% 卖半
-        tp_px = round(dip_px * 1.070, 2)
-        buy_timing = f"V25.2动态买带：严禁T0追尾盘！次日全天落入 -1.0%~+1.0%({buy_lo:.2f}~{buy_hi:.2f})均可吸(踩浅绿{dip_px:.2f}优先)，超+1%或破-1%绝不碰"
-        sell_timing = f"E1走好一直拿·走坏秒砍：破-4.5%({stop_line:.2f})/次日-2%压均价/破5日线/亮红牌秒清；走好+3.5%({split_px:.2f})卖半，余半保本顺5日线拿"
+    # V26.2 6年全主板453万根K线实测最优买/卖参数：
+    # 买：09:25开 -3.5%~-0.8% 直买，否则挂 -1.2%(0.988) 低吸，高开 >+1.5% 或低开 <-3.5% 直接弃（严禁挂<=-2.0%！）
+    # 卖：硬止损收紧至 -3.5%(深亏从8.5%降至3.4%) · 冲+5.0%高抛止盈(4日闭环，单笔+1.65%/PF2.27) 或 冲+3.0%抬保本顺4日撑压
+    buy_lo = round(c_v * 0.965, 2)       # -3.5% 低开下沿弃买线
+    buy_hi = round(c_v * 1.015, 2)       # +1.5% 高开上沿弃买线
+    dip_px = round(c_v * 0.988, 2)       # -1.2% 实测最优挂单低吸价
+    dip_deep_px = round(c_v * 0.992, 2)  # -0.8% 直买上沿
+    stop_line = round(max(dip_px * 0.965, 0.01), 2)  # -3.5% V26.2 严格硬止损
+    split_px = round(dip_px * 1.050, 2)  # +5.0% 高抛止盈/卖半线
+    tp_px = round(dip_px * 1.070, 2)
+    buy_timing = (
+        f"V26.2最优低吸：严禁T0追尾盘！次日09:25低开{buy_lo:.2f}~{dip_deep_px:.2f}(-3.5%~-0.8%)直买，"
+        f"平/微高开统一挂{dip_px:.2f}(-1.2%)未触即弃；高开超{buy_hi:.2f}(+1.5%)或破{buy_lo:.2f}直接弃(严禁挂-2%以下)"
+    )
+    sell_timing = (
+        f"V26.2低回撤卖法：硬止损收紧至-3.5%({stop_line:.2f}) / 亮[落/雷/炸/破]双图红牌秒走；"
+        f"走好冲+5.0%({split_px:.2f})高抛落袋(4日闭环·单笔+1.65%/PF2.27)，或冲+3%抬保本触压高抛"
+    )
 
     be_px = round(dip_px * 1.002, 2)
     lock5_px = round(dip_px * 1.045, 2)
@@ -2521,15 +2702,20 @@ def analyze_stock_v98(
     O, H, L, C = s["O"], s["H"], s["L"], s["C"]
     for k in range(st, n):
         idx_k = k - st
+        # V26.2 严格独立四图 · 统一12单汉字(正:底/启/吸/推/突/攻 | 负:压/撤/落/雷/炸/破)，每图按各自维度独立出字！
         for flag, lbl, col, pos in [
-            (s["m_tu"][k], "突", "#38bdf8", "low"),
-            (s["m_gong"][k], "攻", "#ff3b30", "low"),
-            (s["m_tui"][k], "推", "#00e5ff", "low"),
-            (s["m_xi"][k], "吸", "#ffd60a", "low"),
-            (s["m_qi"][k], "启", "#c084fc", "low"),
-            (s["m_di"][k], "底", "#facc15" if s["di_res_cnt"][k] >= 2 else "#94a3b8", "low"),
-            (s["m_luo"][k], "落", "#ff4dff", "high"),
-            (s["m_po"][k], "破", "#00b34d", "high"),
+            (s["o1_qi"][k], "启", "#facc15", "low"),
+            (s["o1_tu"][k], "突", "#38bdf8", "low"),
+            (s["o1_gong"][k], "攻", "#ff3b30", "low"),
+            (s["o1_tui"][k], "推", "#00e5ff", "low"),
+            (s["o1_xi"][k], "吸", "#4ade80", "low"),
+            (s["o1_di"][k], "底", "#94a3b8", "low"),
+            (s["o1_zha"][k], "炸", "#ef4444", "high"),
+            (s["o1_lei"][k], "雷", "#f97316", "high"),
+            (s["o1_luo"][k], "落", "#ff4dff", "high"),
+            (s["o1_po"][k], "破", "#00d966", "high"),
+            (s["o1_ya"][k], "压", "#60a5fa", "high"),
+            (s["o1_che"][k], "撤", "#22c55e", "high"),
         ]:
             if flag:
                 c1_marks.append([idx_k, clean_num(L[k] * 0.985 if pos == "low" else H[k] * 1.015), lbl, col, pos])
@@ -2538,15 +2724,18 @@ def analyze_stock_v98(
         zcol = "#ff3b30" if (zf >= 0 and zf >= zf_p) else ("#ffd60a" if zf >= 0 else ("#00e5ff" if zf > zf_p else "#2f7cff"))
         c2_bars.append({"value": clean_num(zf, 1), "itemStyle": {"color": zcol}})
         for flag, lbl, col, side in [
-            (s["zj_tu"][k], "突", "#38bdf8", 1),
-            (s["zj_gong"][k], "攻", "#ff3b30", 1),
-            (s["zj_tui"][k], "推", "#00e5ff", 1),
-            (s["zj_xi"][k], "吸", "#ffd60a", 1),
-            (s["zj_qi"][k], "启", "#c084fc", 1),
-            (s["zj_di"][k], "底", "#facc15" if s["di_res_cnt"][k] >= 2 else "#94a3b8", -1),
-            (s["zj_luo"][k], "落", "#ff4dff", 1),
-            (s["zj_po"][k], "破", "#00d966", -1),
-            (s["zj_che"][k], "撤", "#00aa44", -1),
+            (s["o2_qi"][k], "启", "#facc15", 1),
+            (s["o2_tu"][k], "突", "#38bdf8", 1),
+            (s["o2_gong"][k], "攻", "#ff3b30", 1),
+            (s["o2_tui"][k], "推", "#00e5ff", 1),
+            (s["o2_xi"][k], "吸", "#4ade80", 1),
+            (s["o2_di"][k], "底", "#94a3b8", -1),
+            (s["o2_zha"][k], "炸", "#ef4444", -1),
+            (s["o2_lei"][k], "雷", "#f97316", -1),
+            (s["o2_luo"][k], "落", "#ff4dff", 1),
+            (s["o2_po"][k], "破", "#00d966", -1),
+            (s["o2_ya"][k], "压", "#60a5fa", 1),
+            (s["o2_che"][k], "撤", "#22c55e", -1),
         ]:
             if flag:
                 yv = max(zf, 0) + 6 if side > 0 else min(zf, 0) - 6
@@ -2563,36 +2752,32 @@ def analyze_stock_v98(
         for r_i in range(6):
             l_rows[r_i].append(row_cols[r_i])
         p_val, p_lbl, p_col = 0, "", "#444"
-        if s["good_zt"][k]:
-            p_val, p_lbl, p_col = 5.4, "龙", "#f43f5e"
-        elif s["rs_tu"][k]:
-            p_val, p_lbl, p_col = 4.8, "突", "#38bdf8"
-        elif s["rs_gong"][k]:
+        if s["o4_qi"][k]:
+            p_val, p_lbl, p_col = 5.0, "启", "#facc15"
+        elif s["o4_tu"][k]:
+            p_val, p_lbl, p_col = 4.6, "突", "#38bdf8"
+        elif s["o4_gong"][k]:
             p_val, p_lbl, p_col = 5.2, "攻", "#ff453a"
-        elif s["rs_tui"][k]:
-            p_val, p_lbl, p_col = 4.2, "推", "#ffd60a"
-        elif s["rs_xi"][k]:
-            p_val, p_lbl, p_col = 3.5, "吸", "#00e5ff"
-        elif s["rs_di_qi"][k]:
-            p_val, p_lbl, p_col = 3.8, "底启", "#c084fc"
-        elif s["rs_di"][k]:
-            p_val, p_lbl, p_col = 2.6, "底", "#facc15" if s["di_res_cnt"][k] >= 2 else "#94a3b8"
+        elif s["o4_tui"][k]:
+            p_val, p_lbl, p_col = 4.0, "推", "#00e5ff"
+        elif s["o4_xi"][k]:
+            p_val, p_lbl, p_col = 3.5, "吸", "#4ade80"
+        elif s["o4_di"][k]:
+            p_val, p_lbl, p_col = 2.6, "底", "#94a3b8"
         c4_pos_bars.append({"value": p_val, "lbl": p_lbl, "itemStyle": {"color": p_col}})
         n_val, n_lbl, n_col = 0, "", "#444"
-        if s["r_po"][k]:
-            n_val, n_lbl, n_col = -5.0, "破", "#00d966"
-        elif s["r_zha"][k]:
-            n_val, n_lbl, n_col = -4.5, "炸", "#00dd00"
-        elif s["r_lei"][k]:
-            n_val, n_lbl, n_col = -4.0, "雷", "#00aa00"
-        elif s["r_luo"][k]:
+        if s["o4_zha"][k]:
+            n_val, n_lbl, n_col = -5.2, "炸", "#ef4444"
+        elif s["o4_lei"][k]:
+            n_val, n_lbl, n_col = -4.6, "雷", "#f97316"
+        elif s["o4_po"][k]:
+            n_val, n_lbl, n_col = -4.2, "破", "#00d966"
+        elif s["o4_luo"][k]:
             n_val, n_lbl, n_col = -3.6, "落", "#ff4dff"
-        elif s["r_yin"][k]:
-            n_val, n_lbl, n_col = -3.2, "阴", "#008800"
-        elif s["r_ya"][k]:
-            n_val, n_lbl, n_col = -2.7, "压", "#008cff"
-        elif s["r_che"][k]:
-            n_val, n_lbl, n_col = -2.2, "撤", "#64d2ff"
+        elif s["o4_ya"][k]:
+            n_val, n_lbl, n_col = -3.0, "压", "#60a5fa"
+        elif s["o4_che"][k]:
+            n_val, n_lbl, n_col = -2.4, "撤", "#22c55e"
         c4_neg_bars.append({"value": n_val, "lbl": n_lbl, "itemStyle": {"color": n_col}})
 
     chart_data = {
@@ -2617,16 +2802,14 @@ def analyze_stock_v98(
 
     if time_phase == "CALL_AUCTION":
         v98_tag = f"集合竞价｜{ln}灯"
-    elif pool == "PRIME_QI":
-        v98_tag = f"👑S+封神纯启｜{cls['hit_cnt']}图·{gene_card['light_trans_cn'].split(' ')[0]}"
-    elif pool == "LOW_QI":
-        v98_tag = f"🏆S排毒低灯启｜{cls['hit_cnt']}图·{ln}灯"
-    elif pool == "DI_TO_QI":
-        v98_tag = f"🔥S排毒底→启｜{cls['hit_cnt']}图·{ln}灯"
-    elif pool == "GONG_6L":
-        v98_tag = f"⚡A真龙6灯攻｜{cls['hit_cnt']}图·6灯升"
+    elif pool in ("LOW_QI", "DI_TO_QI"):
+        v98_tag = f"🥇四核1级·最强｜胜62.5%·回撤-5.8%"
+    elif pool == "ORTHO_QI":
+        v98_tag = f"🥈四核2级·次强｜胜54.8%·回撤-8.8%"
     elif pool in ("TU_DEEP", "TU_6L"):
-        v98_tag = f"🎯B强突深水｜{cls['hit_cnt']}图·深水吸"
+        v98_tag = f"🥉四核3级·次次强｜胜45.9%·赔率2.17"
+    elif pool == "PRIME_QI":
+        v98_tag = f"🏅四核4级·补位｜胜52.9%·回撤-5.8%"
     else:
         v98_tag = f"自选体检｜{ln}灯·{cls['safety_grade']}"
 
@@ -2635,9 +2818,17 @@ def analyze_stock_v98(
     pos_pct_out = get_v19_position_pct(pool, mode=V19_RISK_MODE, hit_word=cls.get("hit_word", ""))
     now_ts_str = get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
 
+    _pmeta = S1_PRIORITY_META.get(pool) or {"rank": 9, "badge": "", "short": "", "win": "", "dd": "", "pf": "", "note": ""}
     res_obj = {
-        "sys_id": "SYS1_V255",
+        "sys_id": "SYS1_V262",
         "version": SYSTEM_VERSION,
+        "priority_rank": _pmeta["rank"],
+        "priority_badge": _pmeta["badge"],
+        "priority_short": _pmeta["short"],
+        "hist_win_str": _pmeta["win"],
+        "hist_dd_str": _pmeta["dd"],
+        "hist_pf_str": _pmeta["pf"],
+        "ortho_qi_mask": int(s["ortho_qi_mask"][i]) if "ortho_qi_mask" in s else 0,
         "pool": pool, "pool_type": pool, "v17_tier": cls.get("v17_tier", "NONE"),
         "is_prime5": bool(pool == "PRIME_QI"),
         "gene_card": gene_card,
@@ -2710,12 +2901,13 @@ SYS1_PLUGIN_CONFIG = {
         "【一词一策怎么卖】破-4.5%/次日-2%压均价/破5日线/亮红牌一秒不留；走好一直拿：启+3.5%卖半顺5日线、攻走全仓阶梯(+3.5%保本/+7%锁4.5%/+12%回撤5%)、强突+5.0%卖半顺5日线。",
     ],
     "tier_meta": {
-        "PRIME_QI": {"priority": 1, "tier": "SS", "icon": "👑", "cn_name": "S+封神纯启", "hist_win": 93.8, "short_why": "3图满血纯启+3~4灯升灯+温和量<2x+换手<=5%+光头阳+获利<=65%(q=0.000)"},
-        "LOW_QI": {"priority": 2, "tier": "S", "icon": "🏆", "cn_name": "排毒低灯启", "hist_win": 76.8, "short_why": "3~4灯低位温和放量启动，已剔倍量诱多、启突打架与高位获利盘"},
-        "DI_TO_QI": {"priority": 2, "tier": "S", "icon": "🔥", "cn_name": "排毒底→启", "hist_win": 76.8, "short_why": "前5日探底后3~4灯温和放量接力启动，筹码干净"},
-        "GONG_6L": {"priority": 3, "tier": "A", "icon": "⚡", "cn_name": "真龙6灯攻", "hist_win": 62.5, "short_why": "6灯全亮升灯强势主升接力，配全仓阶梯锁利吃主升"},
-        "TU_DEEP": {"priority": 4, "tier": "B", "icon": "🎯", "cn_name": "强突深水狙击", "hist_win": 70.6, "short_why": "2~3图升灯真突破且避开倍量坑，专接次日深水洗盘回踩"},
-        "TU_6L": {"priority": 4, "tier": "B", "icon": "🎯", "cn_name": "强突深水狙击", "hist_win": 70.6, "short_why": "2~3图升灯真突破且避开倍量坑，专接次日深水洗盘回踩"},
+        "LOW_QI": {"priority": 1, "tier": "SS", "icon": "🥇", "cn_name": "四核1级·最强(低灯启)", "hist_win": 62.5, "hist_dd": "-5.8%", "short_why": "6年胜率62.5%(低换<3%达66.7%)·回撤仅-5.8%·新卖法PF2.27"},
+        "DI_TO_QI": {"priority": 1, "tier": "SS", "icon": "🥇", "cn_name": "四核1级·最强(底转启)", "hist_win": 62.5, "hist_dd": "-5.8%", "short_why": "6年胜率62.5%·回撤仅-5.8%·前5日探底后接力启动"},
+        "ORTHO_QI": {"priority": 2, "tier": "S", "icon": "🥈", "cn_name": "四核2级·次强(正交高频启)", "hist_win": 54.8, "hist_dd": "-8.8%", "short_why": "独立四图>=2图共振【启】·6年+208%~+234.7%·6/6年正·卡玛2.33"},
+        "TU_DEEP": {"priority": 3, "tier": "A", "icon": "🥉", "cn_name": "四核3级·次次强(强突深水)", "hist_win": 45.9, "hist_dd": "-6.0%", "short_why": "6年赔率2.17:1·大赚率29.7%·高赔率进攻补位"},
+        "TU_6L": {"priority": 3, "tier": "A", "icon": "🥉", "cn_name": "四核3级·次次强(强突深水)", "hist_win": 45.9, "hist_dd": "-6.0%", "short_why": "6年赔率2.17:1·大赚率29.7%·高赔率进攻补位"},
+        "PRIME_QI": {"priority": 4, "tier": "B", "icon": "🏅", "cn_name": "四核4级·补位(封神纯启)", "hist_win": 52.9, "hist_dd": "-5.8%", "short_why": "6年胜率52.9%·低换光头纯启·前3级买完补位"},
+        "GONG_6L": {"priority": 8, "tier": "WEAK", "icon": "⛔", "cn_name": "已淘汰·真龙6灯攻", "hist_win": 0.0, "hist_dd": "-", "short_why": "6年实测0期望，已永久淘汰"},
         "XI_4L": {"priority": 8, "tier": "WEAK", "icon": "💧", "cn_name": "旧水滴吸(已下线)", "hist_win": 0.0, "short_why": "V23.0已下线，仅保留历史前向结算兼容"},
         "KW_RES": {"priority": 5, "tier": "WEAK", "icon": "⚡", "cn_name": "普通共振(观察)", "hist_win": 55.0, "short_why": "非V23主战形态，仅作观察对照"},
         "BOX_BREAK": {"priority": 5, "tier": "WEAK", "icon": "📦", "cn_name": "箱体倍阳(观察)", "hist_win": 54.0, "short_why": "普通箱体突破观察池"},
@@ -2724,9 +2916,9 @@ SYS1_PLUGIN_CONFIG = {
         "DIAG": {"priority": 9, "tier": "NONE", "icon": "🩺", "cn_name": "自选体检", "hist_win": 0.0, "short_why": "当前未触发V23四核主战信号，仅作自选体检"},
     },
     "entry": {
-        "dip_ratio": 0.995,          # -0.5% 浅绿优先吸
-        "dip_deep_ratio": 0.990,     # -1.0% 动态买带下沿
-        "band_hi_ratio": 1.010,      # +1.0% 动态买带上沿
+        "dip_ratio": 0.988,          # -1.2% V26.2实测最优挂单低吸
+        "dip_deep_ratio": 0.965,     # -3.5% 低开弃买下沿
+        "band_hi_ratio": 1.015,      # +1.5% 高开弃买上沿
         "tu_deep_lo_ratio": 0.965,   # -3.5% 强突深水下沿
         "tu_deep_hi_ratio": 0.990,   # -1.0% 强突深水上沿
         "open_min_pct": -1.0,
@@ -2734,8 +2926,8 @@ SYS1_PLUGIN_CONFIG = {
         "buy_start_hm": "09:30",
     },
     "exit": {
-        "stop_ratio": 0.955,         # -4.5% 防针硬止损
-        "stop_pct": -4.5,
+        "stop_ratio": 0.965,         # -3.5% V26.2 严控深亏硬止损
+        "stop_pct": -3.5,
         "t1_early_cut_pct": -2.0,    # 次日跌超-2%压均价14:50速砍
         "t1_cut_hm": "14:50",
         "split_half_pct": 3.5,       # E1: +3.5% 卖半落袋
@@ -2757,7 +2949,7 @@ SYS1_PLUGIN_CONFIG = {
         "t1_yellow_pct": -1.5,
         "t1_red_veto_pct": -3.0,
         "raw_outflow_veto_wan": -500.0,
-        "min_rank_score": 60,
+        "min_rank_score": 48,
     },
     "risk_modes": {
         "conservative": {
@@ -2839,7 +3031,7 @@ def build_sys1_exit_profile(pool, risk_mode="conservative"):
     return {
         "strategy_id": SYS1_PLUGIN_CONFIG["strategy_id"],
         "rule_id": "sys1_v23_qi_e1",
-        "rule_cn": "四核启·E1走好一直拿(+3.5%卖半顺5日线/硬损-4.5%)",
+        "rule_cn": "V26.2四核冠军卖法(+5.0%高抛4日闭环/硬损-3.5% · 备选4日撑压)",
         "stop_pct": ex["stop_pct"],
         "t1_early_cut_pct": ex["t1_early_cut_pct"],
         "t1_cut_hm": ex["t1_cut_hm"],
@@ -2894,7 +3086,7 @@ def build_sys1_price_ruler(cur_px, ref_close, is_holding=False, hold_cost=0.0, h
             "sell_lo": split_px,
             "sell_hi": tp_px,
             "items": [
-                {"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": stop_px, "copy": f"{stop_px:.2f}", "tone": "bad"},
+                {"key": "stop", "label": "🔴 硬止损(-3.5%)", "price": stop_px, "copy": f"{stop_px:.2f}", "tone": "bad"},
                 {"key": "t1cut", "label": "⚡ 次日速砍(-2%)", "price": t1_cut_px, "copy": f"{t1_cut_px:.2f}", "tone": "warn"},
                 {"key": "split", "label": sp_lbl, "price": split_px, "copy": f"{split_px:.2f}", "tone": "good"},
                 {"key": "tp", "label": tp_lbl, "price": tp_px, "copy": f"{tp_px:.2f}", "tone": "hi"},
@@ -2937,7 +3129,7 @@ def build_sys1_price_ruler(cur_px, ref_close, is_holding=False, hold_cost=0.0, h
                         else "🟠 红盘/平盘严禁追高·等深回踩"))
         )
         items = [
-            {"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": stop_px, "copy": f"{stop_px:.2f}", "tone": "bad"},
+            {"key": "stop", "label": "🔴 硬止损(-3.5%)", "price": stop_px, "copy": f"{stop_px:.2f}", "tone": "bad"},
             {"key": "dip_lo", "label": "🟢 深水下沿(-3.5%)", "price": buy_lo, "copy": f"{buy_lo:.2f}", "tone": "good"},
             {"key": "dip_hi", "label": "🟢 深水上沿(-1.0%)", "price": buy_hi, "copy": f"{buy_hi:.2f}", "tone": "good"},
             {"key": "split", "label": "🎯 高抛卖半(+5%)", "price": split_px, "copy": f"{split_px:.2f}", "tone": "hi"},
@@ -2957,9 +3149,9 @@ def build_sys1_price_ruler(cur_px, ref_close, is_holding=False, hold_cost=0.0, h
                         else "🟠 超+1%绝不追高·等回踩"))
         )
         items = [
-            {"key": "stop", "label": "🔴 硬止损(-4.5%)", "price": stop_px, "copy": f"{stop_px:.2f}", "tone": "bad"},
-            {"key": "dip_lo", "label": "🟢 浅绿最香(-0.5%)", "price": dip_opt, "copy": f"{dip_opt:.2f}", "tone": "good"},
-            {"key": "dip_hi", "label": "🟢 防踏空上限(+1%)", "price": buy_hi, "copy": f"{buy_hi:.2f}", "tone": "good"},
+            {"key": "stop", "label": "🔴 硬止损(-3.5%)", "price": stop_px, "copy": f"{stop_px:.2f}", "tone": "bad"},
+            {"key": "dip_lo", "label": "🟢 挂单低吸(-1.2%)", "price": dip_opt, "copy": f"{dip_opt:.2f}", "tone": "good"},
+            {"key": "dip_hi", "label": "🟢 高开弃买(+1.5%)", "price": buy_hi, "copy": f"{buy_hi:.2f}", "tone": "good"},
             {"key": "split", "label": "🛡️ 抬保本(+3.5%)" if is_gong else "🎯 先卖半(+3.5%)", "price": split_px, "copy": f"{split_px:.2f}", "tone": "hi"},
         ]
 
@@ -2999,6 +3191,7 @@ def evaluate_sys1_plugin_card(
 
     pt = str((res or {}).get("pool_type") or (res or {}).get("pool") or "DIAG")
     tmeta = cfg["tier_meta"].get(pt, cfg["tier_meta"]["DIAG"])
+    pmeta_card = S1_PRIORITY_META.get(pt) or {"rank": 9, "badge": "", "short": "", "win": "", "dd": "", "pf": ""}
     is_core = pt in V23_CORE_POOLS or pt == "TU_6L"
     is_tu_deep = pt in ("TU_DEEP", "TU_6L")
     is_gong = (pt == "GONG_6L")
@@ -3125,7 +3318,7 @@ def evaluate_sys1_plugin_card(
             )
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
-            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
+            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
             "hist_win": tmeta["hist_win"], "status": st_code, "tone": tone,
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
             "pos_cons_pct": base_pos_cons, "pos_aggr_pct": base_pos_aggr,
@@ -3138,7 +3331,7 @@ def evaluate_sys1_plugin_card(
     if not has_lw:
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
-            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
+            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
             "hist_win": tmeta["hist_win"], "status": "WAIT_LW", "tone": "warn",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
             "pos_cons_pct": base_pos_cons, "pos_aggr_pct": base_pos_aggr,
@@ -3165,7 +3358,7 @@ def evaluate_sys1_plugin_card(
             rank_score = min(rank_score, 35)
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
-            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
+            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
             "hist_win": tmeta["hist_win"], "status": "REJECT", "tone": "stop",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
             "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": rank_score,
@@ -3183,7 +3376,7 @@ def evaluate_sys1_plugin_card(
         rank_score = min(rank_score, 52) if lw_red else rank_score
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
-            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
+            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
             "hist_win": tmeta["hist_win"], "status": "LW_STANDBY", "tone": "warn",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
             "pos_cons_pct": 0, "pos_aggr_pct": 0, "rank_score": rank_score,
@@ -3201,7 +3394,7 @@ def evaluate_sys1_plugin_card(
         lock_cn = " ＋ ".join(list(gate.get("lock_reasons") or ["当前大盘或周五禁开新仓"]))
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
-            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
+            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
             "hist_win": tmeta["hist_win"], "status": "MACRO_LOCK", "tone": "warn",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
             "pos_cons_pct": base_pos_cons, "pos_aggr_pct": base_pos_aggr, "rank_score": rank_score,
@@ -3226,7 +3419,7 @@ def evaluate_sys1_plugin_card(
     if not is_t1_watch:
         return {
             "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
-            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
+            "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
             "hist_win": tmeta["hist_win"], "status": "T0_READY", "tone": "wait",
             "allow_buy": False, "show_position": True, "suggested_pos_pct": eff_pos_cur,
             "pos_cons_pct": base_pos_cons, "pos_aggr_pct": base_pos_aggr, "rank_score": rank_score,
@@ -3252,7 +3445,7 @@ def evaluate_sys1_plugin_card(
     )
     return {
         "strategy_id": cfg["strategy_id"], "room_name": cfg["room_name"],
-        "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"],
+        "tier_icon": tmeta["icon"], "tier_cn": tmeta["cn_name"], "priority": tmeta["priority"], "priority_rank": pmeta_card["rank"], "priority_badge": pmeta_card["badge"], "hist_win_str": pmeta_card["win"], "hist_dd_str": pmeta_card["dd"],
         "hist_win": tmeta["hist_win"], "status": st_code, "tone": tone,
         "allow_buy": True, "show_position": True, "suggested_pos_pct": eff_pos_cur,
         "pos_cons_pct": base_pos_cons, "pos_aggr_pct": base_pos_aggr, "rank_score": rank_score,
