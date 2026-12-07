@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧭 三核实战驾驶舱 V25.11 · 四核波段 × 首板纯锁 × 超短圣杯</title>
+  <title>🧭 三核实战驾驶舱 V25.13 · 四核波段 × 首板纯锁 × 超短圣杯</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -861,6 +861,34 @@
     html[data-theme="ivory_gold"] .row-plan-line .pl-b { color: #15803d; }
     html[data-theme="ivory_gold"] .row-plan-line .pl-s { color: #b91c1c; }
     html[data-theme="ivory_gold"] .row-plan-line .pl-t { color: #9a6708; }
+    .phase-clock-bar {
+      margin: 5px 0 4px 0; padding: 5.5px 9px; border-radius: 8px;
+      font-size: 11.2px; font-weight: 900; line-height: 1.45;
+      border: 1.2px solid rgba(251,191,36,0.48); background: rgba(245,158,11,0.14); color: #fef08a;
+    }
+    .phase-clock-bar.p-gold { border-color: #22e58b; background: rgba(16,185,129,0.22); color: #6ee7b7; box-shadow: 0 0 12px rgba(34,229,139,0.20); }
+    .phase-clock-bar.p-warn { border-color: #fbbf24; background: rgba(217,119,6,0.22); color: #fef08a; }
+    .phase-clock-bar.p-cyan { border-color: #38bdf8; background: rgba(14,165,233,0.18); color: #bae6fd; }
+    .phase-clock-bar.p-calm { border-color: var(--border); background: rgba(255,255,255,0.05); color: var(--txt-2); }
+    html[data-theme="ivory_gold"] .phase-clock-bar.p-gold { background: #dcfce7; color: #15803d; border-color: #22c55e; }
+    html[data-theme="ivory_gold"] .phase-clock-bar.p-warn { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    html[data-theme="ivory_gold"] .phase-clock-bar.p-cyan { background: #e0f2fe; color: #0369a1; border-color: #38bdf8; }
+    .clock-guide-fold {
+      margin-top: 6px; border: 1px dashed rgba(248,206,104,0.38); border-radius: 8px;
+      background: rgba(0,0,0,0.20); overflow: hidden;
+    }
+    html[data-theme="ivory_gold"] .clock-guide-fold { background: #faf2df; border-color: #d4b46c; }
+    .clock-guide-fold summary {
+      list-style: none; padding: 5px 9px; cursor: pointer; font-size: 11.2px; font-weight: 900;
+      color: var(--gold); display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .clock-guide-fold summary::-webkit-details-marker { display: none; }
+    .clock-guide-body {
+      padding: 6px 9px 7px 9px; border-top: 1px dashed var(--border-subtle);
+      font-size: 11.1px; line-height: 1.58; color: var(--txt-2);
+    }
+    .clock-guide-body div { margin-bottom: 3px; }
+    .clock-guide-body div:last-child { margin-bottom: 0; }
     .lw-col { font-size: 10.8px; line-height: 1.4; text-align: left; display: block; width: 100%; white-space: normal; word-break: break-word; color: var(--txt-2); }
     .lw-diff-mini { display: block; font-size: 9.8px; color: var(--txt-3); line-height: 1.32; margin-top: 2px; white-space: normal; }
     .lw-ts-pill { display: inline-block; font-size: 9.6px; font-weight: 700; padding: 1px 4.5px; border-radius: 4px; margin-top: 2px; background: rgba(20,184,166,0.20); color: #5eead4; border: 1px solid rgba(94,234,212,0.40); }
@@ -1686,7 +1714,7 @@ body.kb-open .mob-bnav{display:none !important;}
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title">🧭 三核驾驶舱 V25.11</h1>
+          <h1 class="th-title">🧭 三核驾驶舱 V25.13</h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 偏旧·刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
@@ -2872,9 +2900,9 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     if (finBad) total = Math.min(total, 35);
     total = Math.max(5, Math.min(100, Math.round(total)));
     if (lwSciLevel === "red" || finBad || total < 62) { powerTier = "🔴 避雷"; grade = "异常出逃/排亏排毒否决·暂不介入"; tone = "bad"; }
-    else if (preTotal >= 80 && (lwSciLevel === "strong" || lwSciLevel === "good")) { powerTier = "🔥 极强(S+)"; grade = "圣杯达标+主力吸筹·次日挂-1%~-1.2%低吸(首选)"; tone = "good"; }
-    else if (preTotal >= 80 && lwSciLevel === "wash") { powerTier = "🟢 强(A级·洗盘不误杀)"; grade = "圣杯形态硬+老王正常洗盘·次日挂-1%轻仓低吸"; tone = "good"; }
-    else if (total >= 72) { powerTier = "🟢 强(A级)"; grade = "优质达标·次日挂-1%低吸(绝不追开盘)"; tone = "good"; }
+    else if (preTotal >= 80 && (lwSciLevel === "strong" || lwSciLevel === "good")) { powerTier = "🔥 极强(S+)"; grade = "圣杯达标+主力吸筹·09:25开-3.5%~-0.8%直买/否则挂-1.2%"; tone = "good"; }
+    else if (preTotal >= 80 && lwSciLevel === "wash") { powerTier = "🟢 强(A级·洗盘不误杀)"; grade = "圣杯形态硬+老王正常洗盘·开-3.5%~-0.8%直买/否则挂-1.2%轻仓"; tone = "good"; }
+    else if (total >= 72) { powerTier = "🟢 强(A级)"; grade = "优质达标·09:25开-3.5%~-0.8%直买/否则挂-1.2%(<-3.5%或>+1.5%弃)"; tone = "good"; }
     else { powerTier = "🟡 稳/观察(B级)"; grade = "观察蓄势·等回踩真支撑勿追高"; tone = "wait"; }
   }
 
@@ -2885,7 +2913,7 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     power_tier: powerTier, cdg_tags: cdgTags,
     s3_criteria: s3Criteria, lw_sci_level: lwSciLevel, lw_diag_cn: lwDiagCn,
     lw_metrics: { amt_wan: Math.round(amtNow * 10) / 10, mp_pct: mpPct, ap_pct: apPct, tot_pct: totPct, div_pct: divPct },
-    buy_guide: "🥇主力买法：次日挂-1.0%~-1.2%低吸(未触即弃·绝不追开盘)；🥈备用买法：仅当尾盘老王净流入承接时可尾盘买",
+    buy_guide: "🥇主力买法(09:25定型)：<-3.5%或>+1.5%直接弃；开在-3.5%~-0.8%直接买；开在-0.8%~+1.5%挂-1.2%低吸(未触即弃·禁压至-2%以下)",
     sell_guide: "次日低吸买进→买后次日收盘隔夜落袋(破-3.5%硬砍·涨停豁免)或4日撑压闭环；若当天尾盘买→必须拿3~5天走5日撑压保本闭环(严禁隔夜卖)",
     grade, tone, summary: hasLw ? `${powerTier} 杯${total}分 · ${grade}` : `验前底分${total}/85 · 待验老王`,
     dims: [
@@ -3899,17 +3927,54 @@ function updateTopControls() {
       btnLw.innerHTML = `⚡ 验老王<span id="tsBtnLw"></span>`;
     }
   }
+  syncLivePhaseBanner();
 }
 
+function getLivePhaseBannerState() {
+  const now = getBjNow();
+  const isWk = (now.dow >= 1 && now.dow <= 5);
+  const m = now.mins;
+  if (isWk && m >= 555 && m < 565) {
+    return { cls: "p-warn", txt: "⏰ 【09:15~09:25 集合竞价】虚拟撮合无真实成交·别验老王！静等 09:25 开盘价定型后再下单" };
+  }
+  if (isWk && m >= 565 && m < 570) {
+    return { cls: "p-gold", txt: "🔥 【09:25~09:30 黄金挂单窗】开盘价已定！超弃买线直接弃 ｜ 低开直买带直接买 ｜ 平/微高开挂 -1.2%(首板 -1.5%)" };
+  }
+  if (isWk && m >= 570 && m <= 585) {
+    return { cls: "p-cyan", txt: "⚡ 【09:30~09:45 二次防雷窗】09:33~09:40 刷一次老王：未成交挂单亮红灯立刻撤单 ｜ 09:30~09:52 早盘洗盘缓冲勿慌" };
+  }
+  if (isWk && m > 585 && m < 885) {
+    return { cls: "p-calm", txt: "🛡️ 【盘中纪律】盘中深砸 -2% 以下绝不手痒抄底 · 挂单未触即弃 · 持仓破硬损一秒清 · 14:45 尾盘必验老王" };
+  }
+  return { cls: "p-calm", txt: "✅ 【尾盘/盘后把关】先验透老王锁住有效暗盘（淘汰<80分/出逃票） · 明早 09:15~09:25 别验老王，09:25 定型直接下单" };
+}
+function syncLivePhaseBanner() {
+  const el = document.getElementById("livePhaseTip");
+  if (!el) return;
+  const st = getLivePhaseBannerState();
+  el.className = `phase-clock-bar ${st.cls}`;
+  el.textContent = st.txt;
+}
 function buildV25CdgStripHtml() {
   const rows = (STATE && STATE.rows) || [];
   const k = (STATE && STATE.v25_cdg_meta && STATE.v25_cdg_meta.m6_cluster_k != null)
     ? Number(STATE.v25_cdg_meta.m6_cluster_k)
     : rows.filter(x => x && x.diag_6d && Number(x.diag_6d.pre_total || 0) >= 80 && !x.diag_6d.is_zombie).length;
   const kTxt = k >= 8 ? `🔥 群体大共振(K=${k}·满火力)` : (k >= 5 ? `🟢 中度共振(K=${k}·标准仓)` : `🟡 孤立零星(K=${k}·建议观望/极轻仓)`);
+  const ph = getLivePhaseBannerState();
   return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);font-size:11.5px;line-height:1.55;">
-    <div style="font-weight:700;color:#fbbf24;">⚡ V25.10 终极提纯标尺（🔥红=极强首选 · ⭐黄=次好强股 · 🌿绿=一般观察） ｜ 今日圣杯共振：${kTxt}</div>
-    <div style="opacity:.92;">👑 <b>次日-1%~-1.2%隔夜卖</b> +251%~+346%/回撤-8.5%(6/6年正) ｜ 🛡️ <b>次日-1%·4日闭环</b> +181%/-8.2% ｜ ⚡ <b>尾盘承接·3~5日闭环</b> +185%/-8.1%</div>
+    <div style="font-weight:700;color:#fbbf24;">⚡ V25.13 三系统次日低吸定版（🔥红=极强首选 · ⭐黄=次好强股 · 🌿绿=一般观察） ｜ 今日圣杯共振：${kTxt}</div>
+    <div id="livePhaseTip" class="phase-clock-bar ${ph.cls}">${esc(ph.txt)}</div>
+    <div style="opacity:.92;">🔥 <b>圣杯</b> -3.5%~-0.8%直买/否则挂-1.2%(+306%~+360%·6/6年正) ｜ 🏆 <b>四核</b> 同挂-1.2%(禁≤-1.5%) ｜ 🔷 <b>首板</b> -3.5%~-0.5%直买/否则挂-1.5%(6/6年正)</div>
+    <details class="clock-guide-fold">
+      <summary><span>📌 怕忘必看：早盘 4 步实盘操盘纪律（何时验老王 · 何时挂单 · 何时撤单）</span><span>展开 ▾</span></summary>
+      <div class="clock-guide-body">
+        <div><b>① 前一天 14:45~15:00（第一道把关）</b>：必验老王，淘汰 &lt;80 分和暗盘出逃票；系统自动锁住有效暗盘，次日开盘前绝不清零。</div>
+        <div><b>② 次日 09:15~09:25（集合竞价·别白点老王）</b>：虚拟撮合无真实成交，验不到当天流入流出；静等 <b>09:25</b> 最终开盘价定型即可。</div>
+        <div><b>③ 次日 09:25~09:30（开盘定型·照表下单）</b>：直接看每只股底部的 <b>明09:25</b> 策略条——超弃买红线（&lt;-3.5% 或高开超 +1.5%，首板 &gt;+0.5%）<b>直接放弃</b>；低开直买带直接买；平开/微高开统一挂 <b>-1.2%</b>（首板 <b>-1.5%</b>），未触即弃。<b>绝不贪便宜往 -2% 以下挂，也绝不盘中手痒抄深砸飞刀！</b></div>
+        <div><b>④ 次日 09:33~09:40（连续竞价·二次防雷）</b>：开盘 3 分钟成交稳定后再刷一次老王——<b>未成交挂单若亮红灯出逃直接撤单</b>；已成交/持仓注意 <b>09:30~09:52</b> 属洗盘缓冲勿慌，但破硬止损（圣杯 -3.5% / 四核 -4.5% / 首板 -5.2%）一秒不留。</div>
+      </div>
+    </details>
   </div>`;
 }
 function renderTopCockpitCard() {
@@ -4216,15 +4281,15 @@ function renderRoomSubHeader() {
     const kBanner = kNow < 5
       ? `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1.2px solid rgba(251,191,36,0.68);color:#fef08a;font-size:11.5px;font-weight:800;line-height:1.48;">🟡 <b>孤立零星共振预警（当前 K=${kNow} &lt; 5）</b>：6年实测孤立信号单笔仅 +0.02%，建议<b>观望或极轻仓</b>，等群体共振 K≥5 再重手！</div>`
       : (kNow >= 8
-        ? `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,0.16);border:1.2px solid rgba(34,229,139,0.62);color:#6ee7b7;font-size:11.5px;font-weight:800;line-height:1.48;">🔥 <b>群体大共振达标（当前 K=${kNow} ≥ 8）</b>：优先挑排在前面的<b>🛡️企稳非飞刀</b>股，次日挂 <b>-1.0%~-1.2%</b> 低吸满火力执行！</div>`
+        ? `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,0.16);border:1.2px solid rgba(34,229,139,0.62);color:#6ee7b7;font-size:11.5px;font-weight:800;line-height:1.48;">🔥 <b>群体大共振达标（当前 K=${kNow} ≥ 8）</b>：优先挑排在前面的<b>🛡️企稳非飞刀</b>股，次日09:25开 <b>-3.5%~-0.8%</b> 直买，否则挂 <b>-1.2%</b> 低吸满火力执行！</div>`
         : `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(56,189,248,0.14);border:1.2px solid rgba(125,211,252,0.52);color:#bae6fd;font-size:11.5px;font-weight:800;line-height:1.48;">🟢 <b>中度群体共振（当前 K=${kNow}，5~7只）</b>：按标准仓执行，优先选排在前面的<b>🛡️企稳非飞刀</b>股。</div>`);
     wrap.innerHTML = `
       ${kBanner}
       <details class="guide-fold">
-        <summary><span>📖 V25.10 终极超短圣杯纪律（严排亏 · ≥80分 · 企稳优先 · 次日挂-1%~-1.2%低吸）</span><span>展开 ▾</span></summary>
+        <summary><span>📖 V25.12 终极超短圣杯纪律（09:25开-3.5%~-0.8%直买 / 否则挂-1.2% / 隔夜落袋）</span><span>展开 ▾</span></summary>
         <div class="guide-body">
           <div>• <b>选股硬线（验前≥80分 · 严排亏损股 · 🛡️企稳自动排最前）</b>：①低位安全垫(年线≤55%且60日≤+20%) ②上方套牢≤16%且盈亏比≥1.4 ③非6灯追高且无毒药倍量/滞涨 ④日均成交≥3000万且<b>严格屏蔽ST/亏损股</b>。</div>
-          <div>• <b>🥇 主力买法（6年+251%~+346% · 回撤-8.5%~-10.2% · 6/6年全正）</b>：<b>第二天(T+1)盘中挂 -1.0%~-1.2% 低吸</b>（-0.8%~-1.2%均有效，未触即弃、绝不追开盘）→ <b>买后次日收盘隔夜落袋</b>（盘中破-3.5%硬砍、涨停豁免）或拿2~4天走4日撑压保本闭环。</div>
+          <div>• <b>🥇 主力买法（6年+306%~+360% · 回撤-7.8%~-10.2% · 卡玛3.05~3.60 · 6/6年全正）</b>：次日 <b>09:25</b> 看集合竞价——<b>低开&lt;-3.5%或高开&gt;+1.5%直接弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b> 限价低吸（未触即弃、绝不往-2%以下挂）→ <b>买后次日收盘隔夜落袋</b>（盘中破 <b>-3.5%</b> 硬砍、涨停豁免）。</div>
           <div>• <b>🥈 备用买法（6年+185% · 6/6年全正）</b>：仅当<b>当天14:45~14:55老王明确净流入承接</b>时可尾盘买，但<b>严禁隔夜卖</b>，必须拿<b>3~5天走5日撑压保本闭环</b>（破真撑/-3.5%砍、+3.5%抬保本、触强压止盈、满5日清）。</div>
         </div>
       </details>
@@ -4252,12 +4317,11 @@ function renderRoomSubHeader() {
     const cRj = s1Rows.filter(isSys1HardReject).length;
     wrap.innerHTML = `
       <details class="guide-fold">
-        <summary><span>📖 🏆 四核波段 4 大风格小窗口与买卖纪律</span><span>展开 ▾</span></summary>
+        <summary><span>📖 🏆 V25.12 四核波段买卖纪律（09:25开-3.5%~-0.8%直买 / 否则挂-1.2% / 禁压≤-1.5%）</span><span>展开 ▾</span></summary>
         <div class="guide-body">
-          <div>• <b>👑 封神纯启(极强首选)</b>：胜率93.8%/PF12.25，次日-1%~+1%动态带首选重仓，+3.5%卖半余半顺5日线。</div>
-          <div>• <b>🛡️ 稳健低灯启</b>：低位3~4灯启/底转启，次日-1%~+1%低吸，破-4.5%/破5日线/红牌秒走。</div>
-          <div>• <b>⚔️ 猛攻真龙6灯</b>：6灯强加速主升，全仓阶梯锁利(+3.5%保本/+7%锁4.5%)不卖半。</div>
-          <div>• <b>🌊 强突深水</b>：专做次日回踩 -3.5%~-1.0% 深水低吸，+5%卖半余半顺5日线。</div>
+          <div>• <b>🎯 统一最优次日买法（6年卡玛冠军 · 严禁挂≤-1.5%）</b>：次日 <b>09:25</b> 只要<b>低开&lt;-3.5%或高开&gt;+1.5%直接弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 统一挂 <b>-1.2%</b>（稳健可挂-1.0%）低吸，未触即弃（实测挂到-1.5%以下收益断崖崩塌）。</div>
+          <div>• <b>👑 封神纯启 / 🛡️ 低灯启</b>：买后破 -4.5% / 破5日线 / 亮红牌秒走，走好冲 <b>+3.5%</b> 卖半、余半顺5日线吃主升。</div>
+          <div>• <b>⚔️ 真龙6灯攻</b>：全仓阶梯锁利（+3.5%保本 / +7%锁4.5%）不卖半；<b>🌊 强突深水</b>：冲 <b>+5%</b> 卖半、余半顺5日线。</div>
         </div>
       </details>
       <div class="sub-tabs" data-html2canvas-ignore="true">
@@ -4284,10 +4348,10 @@ function renderRoomSubHeader() {
 
   wrap.innerHTML = `
     <details class="guide-fold">
-      <summary><span>📖 🔷 首板纯锁风格小窗口与 B2×S5 纪律（已剔除假低位真空板）</span><span>展开 ▾</span></summary>
+      <summary><span>📖 🔷 V25.12 首板纯锁纪律（09:25开-3.5%~-0.5%直买 / 否则挂-1.5% · 6/6年全正）</span><span>展开 ▾</span></summary>
       <div class="guide-body">
-        <div>• <b>👑 极强双冠首板</b>：纯F05锁筹+轻压双冠，次日回踩B2带(-1.5%~+0.5%)低吸最优，高开>+1%禁追。</div>
-        <div>• <b>🛡️ 稳健纯锁首板</b>：6年零水分唯一存活纯锁筹首板，买后走 S5 死守5日线吃连板，硬损 -5.2%。</div>
+        <div>• <b>🎯 最优次日低吸（6年收益较开盘买翻3倍 · 回撤-5.2% · 6/6年全正）</b>：次日 <b>09:25</b> 只要<b>低开&lt;-3.5%或高开&gt;+0.5%(最宽+1.0%)直接弃</b>（微高开大亏率高达39.2%）；开在 <b>-3.5%~-0.5%</b> 直接买；开在 <b>-0.5%~+0.5%</b> 统一挂 <b>-1.5%</b> 低吸，未触即弃。</div>
+        <div>• <b>🛡️ 卖出铁律（S5连板轨道）</b>：买进后<b>绝不+3.5%卖半</b>，冲高 <b>+8%</b> 抬保本+1%，其余全程死守 <b>5日线</b> 吃连板主升，硬止损 <b>-5.2%</b>。</div>
       </div>
     </details>
     <div class="sub-tabs" data-html2canvas-ignore="true">
@@ -4501,7 +4565,7 @@ function _extractRowMeta(r, forcedSys) {
     const isZtD = Boolean(r.is_zt) || chg >= 9.5;
     const dLblV = (isSys3Room || isSys3Row(r)) ? "杯" : "诊";
     const scTot = Math.min(100, Number(d6Obj.total || 0));
-    const buyHintS3 = isSys3Row(r) ? "次日挂-1%~-1.2%低吸" : "等回踩真支撑低吸";
+    const buyHintS3 = isSys3Row(r) ? "明开-3.5%~-0.8%直买/否则挂-1.2%" : "等回踩真支撑低吸";
     if (d6Obj.lw_sci_level === "red" || lw3.tier === "red") { headlineShow = `⛔ 避雷 · 老王异常出逃否决`; tone = "stop"; }
     else if (isZtD) { headlineShow = `⭐ ${dLblV}${scTot}分 · 已涨停别追，等明回踩`; tone = "tier-mid"; }
     else if (scTot >= 88 && !isHeavyOv) { headlineShow = `🔥 极强(红档) ${dLblV}${scTot}分 · ${buyHintS3}`; tone = "tier-top"; }
@@ -4620,30 +4684,31 @@ function _extractRowMeta(r, forcedSys) {
     planBody = `<span class="pl-k">🧊次日策略</span>老王暂弱先观望 · 盘中翻红复活再盯买带 <span class="pl-b">${_fp(bLoS)}~${_fp(bHiS)}</span>`;
   } else if (viewSys === "sys2" || (r.sys2_active && !r.sys1_active)) {
     const ref2 = Number(r.is_t1_dip_watch ? (r.sys2_signal_close || px) : px);
-    const b2Lo = Number(ruNow.buy_lo || ref2 * 0.985), b2Hi = Number(ruNow.buy_hi || ref2 * 1.005);
-    const stp2 = Number(ruNow.stop_line || b2Lo * 0.948), chase2 = ref2 * 1.01;
+    const flr2 = ref2 * 0.965, opHi2 = ref2 * 0.995, lim2 = ref2 * 0.985, ban2 = ref2 * 1.005;
+    const stp2 = lim2 * 0.948;
     const isLock2 = (card.status === "MACRO_LOCK");
     planCls = isLock2 ? "wait" : "buy";
-    const buyPre2 = isLock2 ? "大盘锁暂观望 · 解封明吸" : (r.is_t1_dip_watch ? "今日B2吸" : "明(T+1)挂吸");
-    planBody = `<span class="pl-k">🔷${buyPre2}</span><span class="pl-b">${_fp(b2Lo)}~${_fp(b2Hi)}</span>(高开>${_fp(chase2)}禁追) ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp2)}</span> · 守5日线`;
+    const buyPre2 = isLock2 ? "大盘锁观望·解封" : (r.is_t1_dip_watch ? "今09:25" : "明09:25");
+    planBody = `<span class="pl-k">🔷${buyPre2}</span>开<span class="pl-b">${_fp(flr2)}~${_fp(opHi2)}</span>直买 / 否则挂<span class="pl-b">${_fp(lim2)}</span>(-1.5%) · <span class="pl-s">&lt;${_fp(flr2)}或&gt;${_fp(ban2)}弃</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp2)}</span>守5日线`;
   } else if (r.sys1_active && viewSys === "sys1") {
     const pt1 = String(r.pool_type || "");
-    const b1Lo = Number(ruNow.buy_lo || px * 0.99), b1Hi = Number(ruNow.buy_hi || px * 1.01);
-    const stp1 = Number(ruNow.stop_line || b1Lo * 0.955);
+    const ref1 = Number(r.is_t1_dip_watch ? (r.signal_close || px) : px);
+    const flr1 = ref1 * 0.965, opHi1 = ref1 * 0.992, lim1 = ref1 * 0.988, ban1 = ref1 * 1.015;
+    const stp1 = lim1 * 0.955;
     const isLock1 = (card.status === "MACRO_LOCK");
     planCls = (isLock1 || isHeavyOv) ? "wait" : "buy";
-    const pre1 = isLock1 ? "大盘锁暂观望 · 解封吸" : (isHeavyOv ? "压顶重先观望 · 消化后吸" : (r.is_t1_dip_watch ? "今日买带" : "明(T+1)吸"));
-    if (pt1 === "GONG_6L") {
-      planBody = `<span class="pl-k">🏆${pre1}</span><span class="pl-b">${_fp(b1Lo)}~${_fp(b1Hi)}</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp1)}</span> · 冲+3.5%保本/+7%锁利`;
-    } else if (pt1 === "TU_DEEP" || pt1 === "TU_6L") {
-      planBody = `<span class="pl-k">🏆${pre1}</span>深水<span class="pl-b">${_fp(b1Lo)}~${_fp(b1Hi)}</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp1)}</span> · +5%卖半顺5日线`;
-    } else {
-      planBody = `<span class="pl-k">🏆${pre1}</span><span class="pl-b">${_fp(b1Lo)}~${_fp(b1Hi)}</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp1)}</span> · +3.5%卖半顺5日线`;
-    }
+    const pre1 = isLock1 ? "大盘锁观望·解封" : (isHeavyOv ? "压顶重观望·消化后" : (r.is_t1_dip_watch ? "今09:25" : "明09:25"));
+    const sellS1 = pt1 === "GONG_6L"
+      ? `损<span class="pl-s">${_fp(stp1)}</span> · +3.5%保本/+7%锁利`
+      : ((pt1 === "TU_DEEP" || pt1 === "TU_6L")
+        ? `损<span class="pl-s">${_fp(stp1)}</span> · +5%卖半顺5日线`
+        : `损<span class="pl-s">${_fp(stp1)}</span> · +3.5%卖半顺5日线`);
+    planBody = `<span class="pl-k">🏆${pre1}</span>开<span class="pl-b">${_fp(flr1)}~${_fp(opHi1)}</span>直买 / 否则挂<span class="pl-b">${_fp(lim1)}</span>(-1.2%) · <span class="pl-s">&lt;${_fp(flr1)}或&gt;${_fp(ban1)}弃</span> ｜ <span class="pl-k">卖</span>${sellS1}`;
   } else if (isSys3Row(r) && px > 0) {
-    const b12 = px * 0.988, b10 = px * 0.990, stp35 = b10 * 0.965;
+    const flr3 = px * 0.965, opHi3 = px * 0.992, lim3 = px * 0.988, ban3 = px * 1.015;
+    const stp35 = lim3 * 0.965;
     planCls = "buy";
-    planBody = `<span class="pl-k">🔥明(T+1)挂</span><span class="pl-b">${_fp(b12)}~${_fp(b10)}</span>(-1.2%~-1%·禁追开盘) ｜ <span class="pl-k">卖</span>破<span class="pl-s">${_fp(stp35)}</span>砍 · 买后次日收盘落袋(涨停豁免)`;
+    planBody = `<span class="pl-k">🔥明09:25</span>开<span class="pl-b">${_fp(flr3)}~${_fp(opHi3)}</span>直买 / 否则挂<span class="pl-b">${_fp(lim3)}</span>(-1.2%) · <span class="pl-s">&lt;${_fp(flr3)}或&gt;${_fp(ban3)}弃</span> ｜ <span class="pl-k">卖</span>破<span class="pl-s">${_fp(stp35)}</span>砍 · 次日收盘落袋(涨停豁免)`;
   } else if (px > 0) {
     const bLoD = supPxP * 0.992, bHiD = Math.min(supPxP * 1.008, px * 0.996);
     const stpD = Math.max(supPxP * 0.975, Math.min(bLoD * 0.955, px * 0.955));
@@ -4913,7 +4978,7 @@ function humanizeRulerLabel(rawLabel, key) {
   const s = String(rawLabel || "").trim();
   const k = String(key || "").toLowerCase();
   if (k === "stop" || /损|废|防线/.test(s)) return /砸穿|作废/.test(s) ? "🔴 砸穿作废" : "🔴 跌破认错";
-  if (/次日挂/.test(s)) return s;
+  if (/次日挂|挂单吸|直买上限|高开弃|低开弃/.test(s)) return s;
   if (k === "dip_lo" || /温和|水下|深/.test(s)) return /水下/.test(s) ? "🟢 水下低吸" : "🟢 舒服低吸";
   if (k === "dip_hi" || /标准|浅绿|企稳|买/.test(s)) return "🟢 企稳接回";
   if (/强压|压力/.test(s)) return "🧱 头顶强压";
@@ -4942,21 +5007,57 @@ function getEffectiveRulerForStock(r, viewSys, isStandaloneDiag) {
   };
   ru.cur_px = px || Number(ru.cur_px || 0);
   if (isStandaloneDiag && isSys3Row(r) && !isHolding(r) && px > 0) {
-    // V25.10 超短圣杯专属标尺：直接给出次日 -1.2%~-1.0% 一键可复制挂单低吸价 + -3.5% 硬损 + 头顶第一强压
-    const b12 = Math.round(px * 0.988 * 100) / 100;
-    const b10 = Math.round(px * 0.990 * 100) / 100;
-    const stopV = Math.round(b10 * 0.965 * 100) / 100;
-    const resV = (da && Number(da.first_res_px) > 0) ? Number(da.first_res_px) : Math.round(px * 1.045 * 100) / 100;
-    ru.stop_line = stopV;
-    ru.buy_lo = b12;
-    ru.buy_hi = b10;
-    ru.sell_lo = resV;
-    ru.sell_hi = Math.max(resV, Math.round(px * 1.06 * 100) / 100);
+    // V25.12 超短圣杯专属标尺：09:25 开 -3.5%~-0.8% 直买 / 否则挂 -1.2% 低吸 / <-3.5% 或 >+1.5% 弃
+    const flr3 = Math.round(px * 0.965 * 100) / 100;
+    const lim12 = Math.round(px * 0.988 * 100) / 100;
+    const opHi08 = Math.round(px * 0.992 * 100) / 100;
+    const ban15 = Math.round(px * 1.015 * 100) / 100;
+    ru.stop_line = flr3;
+    ru.buy_lo = lim12;
+    ru.buy_hi = opHi08;
+    ru.sell_lo = ban15;
+    ru.sell_hi = Math.max(ban15, (da && Number(da.first_res_px) > 0) ? Number(da.first_res_px) : Math.round(px * 1.05 * 100) / 100);
     ru.items = [
-      { key: "stop", label: "🔴 硬损(-3.5%)", price: stopV, copy: stopV.toFixed(2), tone: "bad" },
-      { key: "dip_lo", label: "🟢 次日挂-1.2%", price: b12, copy: b12.toFixed(2), tone: "good" },
-      { key: "dip_hi", label: "🟢 次日挂-1.0%", price: b10, copy: b10.toFixed(2), tone: "good" },
-      { key: "res", label: "🧱 头顶强压", price: resV, copy: resV.toFixed(2), tone: "warn" },
+      { key: "stop", label: "🔴 低开弃(-3.5%)", price: flr3, copy: flr3.toFixed(2), tone: "bad" },
+      { key: "dip_lo", label: "🟢 挂单吸(-1.2%)", price: lim12, copy: lim12.toFixed(2), tone: "good" },
+      { key: "dip_hi", label: "🟢 直买上限(-0.8%)", price: opHi08, copy: opHi08.toFixed(2), tone: "good" },
+      { key: "res", label: "🚫 高开弃(+1.5%)", price: ban15, copy: ban15.toFixed(2), tone: "warn" },
+    ];
+  } else if (!isStandaloneDiag && !isHolding(r) && viewSys === "sys1" && r.sys1_active && px > 0) {
+    // V25.12 四核波段专属标尺：09:25 开 -3.5%~-0.8% 直买 / 否则挂 -1.2% 低吸 / <-3.5% 或 >+1.5% 弃
+    const ref1 = Number(r.is_t1_dip_watch ? (r.signal_close || px) : px);
+    const flr1 = Math.round(ref1 * 0.965 * 100) / 100;
+    const lim12 = Math.round(ref1 * 0.988 * 100) / 100;
+    const opHi08 = Math.round(ref1 * 0.992 * 100) / 100;
+    const ban15 = Math.round(ref1 * 1.015 * 100) / 100;
+    ru.stop_line = flr1;
+    ru.buy_lo = lim12;
+    ru.buy_hi = opHi08;
+    ru.sell_lo = Math.round(lim12 * 1.035 * 100) / 100;
+    ru.sell_hi = Math.round(lim12 * 1.07 * 100) / 100;
+    ru.items = [
+      { key: "stop", label: "🔴 低开弃(-3.5%)", price: flr1, copy: flr1.toFixed(2), tone: "bad" },
+      { key: "dip_lo", label: "🟢 挂单吸(-1.2%)", price: lim12, copy: lim12.toFixed(2), tone: "good" },
+      { key: "dip_hi", label: "🟢 直买上限(-0.8%)", price: opHi08, copy: opHi08.toFixed(2), tone: "good" },
+      { key: "res", label: "🚫 高开弃(+1.5%)", price: ban15, copy: ban15.toFixed(2), tone: "warn" },
+    ];
+  } else if (!isStandaloneDiag && !isHolding(r) && viewSys === "sys2" && r.sys2_active && px > 0) {
+    // V25.12 首板纯锁专属标尺：09:25 开 -3.5%~-0.5% 直买 / 否则挂 -1.5% 低吸 / <-3.5% 或 >+0.5% 弃
+    const ref2 = Number(r.is_t1_dip_watch ? (r.sys2_signal_close || px) : px);
+    const flr2 = Math.round(ref2 * 0.965 * 100) / 100;
+    const lim15 = Math.round(ref2 * 0.985 * 100) / 100;
+    const opHi05 = Math.round(ref2 * 0.995 * 100) / 100;
+    const ban05 = Math.round(ref2 * 1.005 * 100) / 100;
+    ru.stop_line = flr2;
+    ru.buy_lo = lim15;
+    ru.buy_hi = opHi05;
+    ru.sell_lo = Math.round(lim15 * 1.05 * 100) / 100;
+    ru.sell_hi = Math.round(lim15 * 1.08 * 100) / 100;
+    ru.items = [
+      { key: "stop", label: "🔴 低开弃(-3.5%)", price: flr2, copy: flr2.toFixed(2), tone: "bad" },
+      { key: "dip_lo", label: "🟢 挂单吸(-1.5%)", price: lim15, copy: lim15.toFixed(2), tone: "good" },
+      { key: "dip_hi", label: "🟢 直买上限(-0.5%)", price: opHi05, copy: opHi05.toFixed(2), tone: "good" },
+      { key: "res", label: "🚫 高开弃(+0.5%)", price: ban05, copy: ban05.toFixed(2), tone: "warn" },
     ];
   } else if (isStandaloneDiag && da && Number(da.first_res_px) > 0) {
     // V21.9 6年实测扭亏为盈定案：普通自选股低吸严格锚定脚下真实第一支撑位(±0.8%)
@@ -6799,8 +6900,8 @@ function buildTopScoreHeroHtml(r, viewSys, isStandaloneDiag) {
 
   const originText = (r && r.pick_origin) || (r.sys1_active ? "🏆 四核波段选出" : (r.sys2_active ? "🔷 首板纯锁选出" : (isSys3Row(r) ? "🔥 超短圣杯选出" : "🩺 手动一键诊股")));
   const originSub = isSys3Row(r)
-    ? ((r.diag_6d && r.diag_6d.is_stable ? "🛡️ 企稳首选" : "⚡ 弹性错杀") + " · 次日挂-1%~-1.2%低吸隔夜卖(或尾盘承接拿3~5日)")
-    : (r.sys1_active ? `战线：${r.group || r.pool_type || "四核主升"}` : (r.sys2_active ? "纯F05锁筹首板 · 次日B2低吸" : "独立六维全息体检"));
+    ? ((r.diag_6d && r.diag_6d.is_stable ? "🛡️ 企稳首选" : "⚡ 弹性错杀") + " · 09:25开-3.5%~-0.8%直买/否则挂-1.2%隔夜卖")
+    : (r.sys1_active ? `战线：${r.group || r.pool_type || "四核主升"} · 09:25挂-1.2%低吸` : (r.sys2_active ? "纯F05锁筹首板 · 09:25开-3.5%~-0.5%直买/否则挂-1.5%" : "独立六维全息体检"));
   return `
     <div class="origin-pill-bar">
       <span>🎯 选股来源：${esc(originText)}</span>
@@ -6996,7 +7097,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
       },
     ];
     const stableTag = d6.is_stable ? "🛡️ 企稳首选(实测最稳)" : "⚡ 弹性错杀(排在企稳之后)";
-    timingNote = `⏰ V25.10 买卖纪律（${stableTag}）：<b>🥇主力买法</b>：明天(T+1)直接挂 <b>-1.0%~-1.2%</b> 低吸（上方标尺已算好价格可直接点复制，未触即弃、绝不追开盘）→ 买后次日收盘隔夜落袋（盘中破 <b>-3.5%</b> 硬砍、涨停豁免）或拿2~4天走4日撑压闭环；<b>🥈备用买法</b>：仅当今天14:45~14:55老王净流入承接时可尾盘买，但<b>严禁隔夜卖</b>，必须拿 <b>3~5天</b> 走5日撑压保本闭环（破真撑/-3.5%砍、+3.5%抬保本、触强压止盈、满5日清）。`;
+    timingNote = `⏰ V25.12 买卖纪律（${stableTag}）：<b>🥇主力买法(09:25定型)</b>：低开跌破 <b>-3.5%</b> 或高开超过 <b>+1.5%</b> 直接放弃；开在 <b>-3.5%~-0.8%</b> 直接买进；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b> 低吸（上方标尺可直接复制价位，未触即弃、绝不往-2%以下挂）→ <b>买后次日收盘隔夜落袋</b>（盘中破 <b>-3.5%</b> 硬砍、涨停豁免）；<b>🥈备用买法</b>：仅当今天14:45~14:55老王净流入承接时可尾盘买，且必须拿 <b>3~5天</b> 走5日撑压保本闭环（严禁隔夜卖）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别验老王 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷老王二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   } else if (viewSys === "sys2") {
     const h0 = (Array.isArray(r.sys2_hits) && r.sys2_hits[0]) || {};
     const ov60 = h0.ov_ratio != null ? Number(h0.ov_ratio) : ov;
@@ -7032,7 +7133,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
         nowTxt: hsl2Tone === "good" ? `现在刚刚好：换手 ${hslV.toFixed(1)}%，分歧充分又不过热` : (hslV < 6 ? `现在偏低：换手仅 ${hslV.toFixed(1)}%，筹码较惜售，次日注意承接` : `现在偏高：换手 ${hslV.toFixed(1)}% 偏热，严禁高开追买`),
       },
     ];
-    timingNote = `⏰ 买卖时机：<b>T1次日回踩 B2 动态带（-1.5%~+0.5%）低吸</b>，高开超过 +1%（越低越安全、大了成本高）绝不追；买后走 S5 死守 5 日线吃连板，硬止损 -5.2%。`;
+    timingNote = `⏰ V25.12 买卖纪律（6年收益翻3倍·6/6年全正）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +0.5%（最宽 +1.0%）直接放弃</b>（首板微高开大亏率近40%）；开在 <b>-3.5%~-0.5%</b> 直接买；开在 <b>-0.5%~+0.5%</b> 挂 <b>-1.5%</b> 低吸（上方标尺一键复制，未触即弃）；买后走 <b>S5 死守 5 日线</b> 吃连板（冲+8%抬保本+1%），硬止损 <b>-5.2%</b>。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别验老王 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷老王二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   } else {
     const pt = String(r.pool_type || "DIAG");
     const isCore = ["PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L"].includes(pt);
@@ -7075,7 +7176,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
         nowTxt: supV >= 50 ? `现在很厚实：脚下有 ${supV.toFixed(1)}% 筹码锁仓托底，抗跌性强` : (supV >= 25 ? `现在适中：脚下有 ${supV.toFixed(1)}% 筹码承接，守好止损即可` : `现在偏薄：脚下仅 ${supV.toFixed(1)}% 筹码，跌破支撑容易滑下去，务必严守硬止损`),
       },
     ];
-    timingNote = `⏰ 买卖时机：<b>T1次日回踩绿色买带低吸</b>（强突深水盯 -3.5%~-1%，其余盯 -1%~+1%，越靠近下沿成本越低越安全）；走坏破 -4.5% / 5日线 / 亮红牌一秒清，走好冲 +3.5% 卖半、余半顺 5 日线一直拿。`;
+    timingNote = `⏰ V25.12 买卖纪律（与圣杯统一口诀）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +1.5% 直接放弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b>（稳健可挂-1.0%）低吸，未触即弃且<b>严禁挂到 -1.5% 以下</b>；走坏破 <b>-4.5%</b> / 5日线 / 红牌秒走，走好冲 +3.5%(强突+5%) 卖半、余半顺5日线吃主升（6灯攻走阶梯锁利）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别验老王 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷老王二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   }
 
   return `
