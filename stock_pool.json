@@ -2,23 +2,23 @@
   {
     "code": "000951",
     "name": "中国重汽",
-    "group": "稳健四核·🔥极强纯启",
+    "group": "稳健四核·🟢低灯启",
     "source": "auto",
     "added_date": "2026-12-07",
     "hit_times": 1,
-    "v98_tag": "👑S+封神纯启｜3图·昨1灯↗升灯今3灯",
+    "v98_tag": "🏆S排毒低灯启｜2图·3灯",
     "def_price": 17.57,
-    "res_price": 19.86,
-    "signal_pool": "PRIME_QI",
+    "res_price": 19.89,
+    "signal_pool": "LOW_QI",
     "signal_date": "2026-12-07",
-    "signal_close": 18.65,
-    "signal_score": 65,
+    "signal_close": 18.68,
+    "signal_score": 58,
     "signal_stop": 17.57,
-    "signal_word": "封神纯启",
-    "signal_reason": "主图+资金+雷达",
-    "signal_prime5": true,
-    "signal_pct": 5.79,
-    "signal_win": 18.3,
+    "signal_word": "低灯启",
+    "signal_reason": "主图+雷达",
+    "signal_prime5": false,
+    "signal_pct": 5.96,
+    "signal_win": 18.4,
     "signal_turn": 2.1
   },
   {
@@ -41,7 +41,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破15.19点火",
     "def_price": 14.22,
-    "res_price": 15.94
+    "res_price": 15.99
   },
   {
     "code": "600375",
@@ -90,7 +90,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.88点火",
     "def_price": 11.62,
-    "res_price": 13.15
+    "res_price": 13.14
   },
   {
     "code": "601226",
@@ -175,16 +175,16 @@
         "date": "2026-12-07",
         "close": 8.65,
         "pct": 10.05,
-        "amt_wan": 26798.0,
+        "amt_wan": 26963.0,
         "float_mv": 127.2,
         "priority_tier": 2,
-        "score": 87.5,
+        "score": 87.52,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 2.18,
+        "turnover_pct": 2.19,
         "turnover_zone": "YELLOW_LOW",
         "win_chip": 79.9,
         "ov_ratio": 11.5,
@@ -209,12 +209,12 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 41.58,
-          "dr_3d_w": 41.58,
+          "dr_t0": 41.33,
+          "dr_3d_w": 41.33,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 95.5
+        "final_score": 95.52
       }
     ],
     "sys2_cond_ids": [
@@ -222,7 +222,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 8.65,
-    "sys2_score": 95.5
+    "sys2_score": 95.52
   },
   {
     "code": "605338",
@@ -244,20 +244,20 @@
         "date": "2026-12-07",
         "close": 22.79,
         "pct": 9.99,
-        "amt_wan": 23192.0,
+        "amt_wan": 23646.0,
         "float_mv": 54.6,
         "priority_tier": 2,
-        "score": 92.57,
+        "score": 92.6,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 4.38,
+        "turnover_pct": 4.46,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 96.0,
         "ov_ratio": 0.0,
-        "udv10": 1.27,
+        "udv10": 1.28,
         "pos250": 39.7,
         "ma10": 21.62,
         "buy_window": [
@@ -278,12 +278,12 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 13.17,
-          "dr_3d_w": 13.17,
+          "dr_t0": 12.92,
+          "dr_3d_w": 12.92,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 100.57
+        "final_score": 100.6
       }
     ],
     "sys2_cond_ids": [
@@ -291,7 +291,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 22.79,
-    "sys2_score": 100.57
+    "sys2_score": 100.6
   },
   {
     "code": "600717",
@@ -442,7 +442,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 47.96
+    "res_price": 47.97
   },
   {
     "code": "600320",
@@ -555,20 +555,20 @@
         "date": "2026-12-07",
         "close": 18.92,
         "pct": 10.0,
-        "amt_wan": 52934.0,
+        "amt_wan": 53130.0,
         "float_mv": 143.6,
         "priority_tier": 2,
-        "score": 89.89,
+        "score": 89.9,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 3.78,
+        "turnover_pct": 3.8,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 83.4,
         "ov_ratio": 9.0,
-        "udv10": 2.04,
+        "udv10": 2.05,
         "pos250": 50.5,
         "ma10": 16.65,
         "buy_window": [
@@ -589,12 +589,12 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 31.24,
-          "dr_3d_w": 31.24,
+          "dr_t0": 31.13,
+          "dr_3d_w": 31.13,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 97.89
+        "final_score": 97.9
       }
     ],
     "sys2_cond_ids": [
@@ -602,7 +602,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 18.92,
-    "sys2_score": 97.89
+    "sys2_score": 97.9
   },
   {
     "code": "003010",
@@ -624,18 +624,18 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 28451.0,
+        "amt_wan": 28509.0,
         "float_mv": 66.3,
         "priority_tier": 2,
-        "score": 87.67,
+        "score": 87.68,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 4.41,
+        "turnover_pct": 4.42,
         "turnover_zone": "GREEN_HEALTHY",
-        "win_chip": 87.3,
+        "win_chip": 87.4,
         "ov_ratio": 8.8,
         "udv10": 1.36,
         "pos250": 41.5,
@@ -658,12 +658,12 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 11.97,
-          "dr_3d_w": 11.97,
+          "dr_t0": 11.95,
+          "dr_3d_w": 11.95,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 95.67
+        "final_score": 95.68
       }
     ],
     "sys2_cond_ids": [
@@ -671,7 +671,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 29.32,
-    "sys2_score": 95.67
+    "sys2_score": 95.68
   },
   {
     "code": "603919",
@@ -723,8 +723,8 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 10.9,
-          "dr_3d_w": 8.9,
+          "dr_t0": 10.88,
+          "dr_3d_w": 8.89,
           "inflection": true,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
