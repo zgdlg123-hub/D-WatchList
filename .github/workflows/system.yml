@@ -1,4 +1,4 @@
-name: V25.1 三系统全主板选股与盯盘（稳健主升 + 首板纯锁 + 超短圣杯CDG）
+name: V25.3 三核实战选股与盯盘（四核波段 × 首板纯锁 × 超短圣杯）
 
 on:
   schedule:
@@ -10,14 +10,14 @@ on:
     - cron: '30 3 * * 1-5'
     # 北京时间 13:30（UTC 05:30）：午后变盘极速保鲜
     - cron: '30 5 * * 1-5'
-    # 北京时间 14:25（UTC 06:25）：尾盘双系统同步选股（赶在底部起爆14:35~14:55尾盘确认窗前10分钟出票）
+    # 北京时间 14:25（UTC 06:25）：尾盘三核同步选股（赶在超短圣杯14:45~14:55尾盘确认窗前20分钟出票）
     - cron: '25 6 * * 1-5'
-    # 北京时间 15:15（UTC 07:15）：盘后收盘定格全池收盘K线/筹码 + 多轨道前向分账结算
+    # 北京时间 15:15（UTC 07:15）：盘后收盘定格全池收盘K线/筹码 + 三核前向分账结算
     - cron: '15 7 * * 1-5'
   workflow_dispatch:
     inputs:
       run_mode:
-        description: '运行模式（盯盘刷新 / 双系统同步选股 / 极速识图 / 前向分账）'
+        description: '运行模式（盯盘刷新 / 三核同步选股 / 极速识图 / 前向分账）'
         required: true
         default: 'watch_only'
         type: choice
@@ -38,17 +38,17 @@ on:
         default: false
         type: boolean
       use_sys1:
-        description: '🏆 开启四核波段系统（低位启动/放量强突/底部接力/缩量回踩）'
+        description: '🏆 开启四核波段系统（封神纯启 / 排毒低灯启·底→启 / 真龙6灯攻 / 强突深水）'
         required: false
         default: true
         type: boolean
       use_sys2:
-        description: '🔷 开启首板与起爆系统（锁筹真龙首板 + 底部蓄势起爆 · 原版零改动）'
+        description: '🔷 开启首板纯锁系统（纯净F05锁筹真龙 · B2动态带×S5吃连板）'
         required: false
         default: true
         type: boolean
       v19_risk_mode:
-        description: '🛡️ 四核波段仓位模式（conservative稳健3仓 / balanced_pair稳健配卖 / aggressive激进2仓）'
+        description: '🛡️ 四核波段仓位模式（conservative稳健3仓 / balanced_pair分轨3仓 / aggressive激进2仓）'
         required: false
         default: 'conservative'
         type: choice
@@ -57,32 +57,32 @@ on:
           - balanced_pair
           - aggressive
       f05_exit_mode:
-        description: '🐉 锁筹首板退出模式（T2_FAST 2天快周转[推荐] / SELL7 5天稳健卖半）'
+        description: '🔷 首板纯锁退出模式（S5_MA5 死守5日线吃连板[推荐] / M3_TRAIL 阶梯锁利）'
         required: false
-        default: 'T2_FAST'
+        default: 'S5_MA5'
         type: choice
         options:
-          - T2_FAST
-          - SELL7
+          - S5_MA5
+          - M3_TRAIL
       v17_pure_scan:
-        description: '⚡ 四核纯净模式（勾选=只扫四核主战；不勾=保留观察池）'
+        description: '⚡ 四核纯净模式（默认开启=只扫四大精锐战线，过滤杂音）'
+        required: false
+        default: true
+        type: boolean
+      use_box:
+        description: '📦 附加四核箱体倍阳观察池（默认关闭）'
         required: false
         default: false
         type: boolean
-      use_box:
-        description: '📦 保留四核箱体倍阳观察池'
-        required: false
-        default: true
-        type: boolean
       use_dragon:
-        description: '🐉 保留四核低位强板观察池'
+        description: '🐉 附加四核低位强板观察池（默认关闭）'
         required: false
-        default: true
+        default: false
         type: boolean
       use_prep:
-        description: '🔭 保留四核蓄势预备池'
+        description: '🔭 附加四核蓄势预备池（默认关闭）'
         required: false
-        default: true
+        default: false
         type: boolean
       clear_old_auto:
         description: '选股前清空旧自动选股（默认关闭 · 严禁自动删票，必须手动清理）'
@@ -121,13 +121,13 @@ jobs:
               EFF_FORCE_RECALC="false"
               EFF_DO_WATCH="true"
               EFF_DO_FORWARD="true"
-              EFF_STAGE_LABEL="14:25尾盘双系统同步选股"
+              EFF_STAGE_LABEL="14:25尾盘三核同步选股"
             elif [ "${EV_CRON}" = "15 7 * * 1-5" ]; then
               EFF_RUN_MODE="watch_only"
               EFF_FORCE_RECALC="true"
               EFF_DO_WATCH="true"
               EFF_DO_FORWARD="true"
-              EFF_STAGE_LABEL="15:15盘后收盘定格与前向结算"
+              EFF_STAGE_LABEL="15:15盘后收盘定格与三核分账结算"
             else
               EFF_RUN_MODE="watch_only"
               EFF_FORCE_RECALC="false"
@@ -151,7 +151,7 @@ jobs:
             echo "EFF_DO_FORWARD=${EFF_DO_FORWARD}"
             echo "EFF_STAGE_LABEL=${EFF_STAGE_LABEL}"
           } >> "$GITHUB_ENV"
-          echo "✅ 本次调度档位：${EFF_STAGE_LABEL} | RUN_MODE=${EFF_RUN_MODE} | WATCH=${EFF_DO_WATCH} | FORWARD=${EFF_DO_FORWARD} | FORCE=${EFF_FORCE_RECALC}"
+          echo "✅ V25.3 调度档位：${EFF_STAGE_LABEL} | RUN_MODE=${EFF_RUN_MODE} | WATCH=${EFF_DO_WATCH} | FORWARD=${EFF_DO_FORWARD} | FORCE=${EFF_FORCE_RECALC}"
 
       - name: 极速浅克隆仓库最新代码（fetch-depth 1 提速）
         uses: actions/checkout@v4
@@ -190,7 +190,7 @@ jobs:
             echo "未找到 ocr_ingest.py，跳过识图步骤"
           fi
 
-      - name: 执行双系统插件同步选股与后台极速保鲜
+      - name: 执行 V25.3 三核同步选股与后台极速保鲜
         if: ${{ env.EFF_DO_WATCH == 'true' }}
         env:
           RUN_MODE: ${{ env.EFF_RUN_MODE }}
@@ -198,17 +198,18 @@ jobs:
           FORCE_FULL_RECALC: ${{ env.EFF_FORCE_RECALC }}
           USE_SYS1: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys1 }}
           USE_SYS2: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_sys2 }}
+          V25_RISK_MODE: ${{ github.event_name == 'schedule' && 'conservative' || github.event.inputs.v19_risk_mode }}
           V19_RISK_MODE: ${{ github.event_name == 'schedule' && 'conservative' || github.event.inputs.v19_risk_mode }}
-          F05_EXIT_MODE: ${{ github.event_name == 'schedule' && 'T2_FAST' || github.event.inputs.f05_exit_mode }}
-          V17_PURE_SCAN: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.v17_pure_scan }}
-          USE_BOX: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_box }}
-          USE_DRAGON: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_dragon }}
-          USE_PREP: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.use_prep }}
+          F05_EXIT_MODE: ${{ github.event_name == 'schedule' && 'S5_MA5' || github.event.inputs.f05_exit_mode }}
+          V17_PURE_SCAN: ${{ github.event_name == 'schedule' && 'true' || github.event.inputs.v17_pure_scan }}
+          USE_BOX: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.use_box }}
+          USE_DRAGON: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.use_dragon }}
+          USE_PREP: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.use_prep }}
           CLEAR_OLD_AUTO: ${{ github.event_name == 'schedule' && 'false' || github.event.inputs.clear_old_auto }}
         run: |
           .venv/bin/python watch_dashboard.py
 
-      - name: 更新多轨道独立前向分账与老王校准台
+      - name: 更新 V25.3 三核独立前向分账与老王校准台
         if: ${{ env.EFF_DO_FORWARD == 'true' }}
         run: |
           .venv/bin/python forward_tracker.py
@@ -227,7 +228,7 @@ jobs:
             echo "无文件变更，跳过提交"
             exit 0
           fi
-          git commit -m "自动保鲜：${EFF_STAGE_LABEL}"
+          git commit -m "V25.3 自动保鲜：${EFF_STAGE_LABEL}"
           for i in 1 2 3; do
             git pull --rebase --autostash origin main || true
             if git push origin main; then
