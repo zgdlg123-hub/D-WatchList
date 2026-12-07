@@ -593,7 +593,7 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
         eng_cn = f"{tmeta.get('icon', '🏆')}{tmeta.get('cn_name', pt)}"
         return {
             "code": f"SYS1_BUY_{pt}", "prio": 93,
-            "headline": f"🟢 [四核波段·{eng_cn}] 触发低吸买点！",
+            "headline": f"{'🟡[黄灯半仓]' if str((g3_gate or {}).get('s1_gate_level')) == 'YELLOW' else '🟢'} [四核波段·{eng_cn}] 触发低吸买点！",
             "body": (
                 f"- 现价 **{price:.2f}**（开盘 {open_pct:+.1f}% · 挂单位 {lim_px:.2f}/-1.2% · 弃买下沿 {flr_px:.2f}/-3.5%）\n"
                 f"- 买后纪律：硬止损 **{stop_px:.2f}**(-3.5%) ｜ 冲 **{round(lim_px * 1.05, 2):.2f}**(+5.0%) 高抛 ｜ 4日闭环"
@@ -629,7 +629,7 @@ def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, 
     if flr_px <= price <= lim_px * 1.003:
         return {
             "code": "SYS2_F05_DIP20", "prio": 91,
-            "headline": "🔷 [首板纯锁·1~2级] 触及-2.0%低吸位（轻仓20%）！",
+            "headline": "🟡 [黄灯半仓10%] 首板纯锁触及-2.0%低吸位！" if sh_macro.get("f05_gate_level") == "YELLOW" else "🔷 [首板纯锁·1~2级] 触及-2.0%低吸位（轻仓20%）！",
             "body": (
                 f"- 现价 **{price:.2f}** 触及挂单位 **{lim_px:.2f}**(-2.0%)（开盘 {open_pct:+.1f}% 合格）\n"
                 f"- 买后纪律：轻仓 **20%** ｜ 硬止损 **{stop_px:.2f}**(-3.5%) ｜ 冲+3.5%抬保本 ｜ 4~5日撑压闭环"
@@ -708,13 +708,16 @@ def main():
     up_r = v98.to_float(mb.get("up_ratio"), 50.0)
     ma3_r = v98.to_float(mb.get("ma3_up_ratio"), up_r)
     dt_cnt = int(mb.get("dt_cnt") or 0)
-    # V26.2 首板避周一买（weekday == 0）
+    # V26.4 两档大盘开关：破20日线/冰点/跌停>=25 亮🔴红锁停手；广度略低或周一/周五亮🟡黄灯减半仓可做
+    is_hard_freeze = bool((bool(mb.get("is_freeze", False)) and up_r < 35.0) or (up_r < 30.0))
     is_mon_block = (now_bj.weekday() == 0)
-    mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_mon_block))
     nuke_safe = bool(dt_cnt < 25)
-    sh_macro["mkt_up_ok"] = mkt_up_ok
+    f05_hard = (not sh_macro["sh_bull20"]) or is_hard_freeze or (not nuke_safe)
+    f05_warn = (not sh_macro["sh_above60"]) or (up_r < 45.0) or (ma3_r < 45.0) or is_mon_block
+    sh_macro["mkt_up_ok"] = bool((not is_hard_freeze) and (up_r >= 45.0) and (ma3_r >= 45.0) and (not is_mon_block))
     sh_macro["nuke_safe"] = nuke_safe
-    sh_macro["f05_gate_ok"] = bool(sh_macro["sh_bull20"] and sh_macro["sh_above60"] and mkt_up_ok and nuke_safe)
+    sh_macro["f05_gate_level"] = "RED" if f05_hard else ("YELLOW" if f05_warn else "GREEN")
+    sh_macro["f05_gate_ok"] = (sh_macro["f05_gate_level"] != "RED")
 
     target_stocks = []
     for c in watch_codes:
@@ -817,8 +820,10 @@ def main():
     if pending_msgs:
         pending_msgs.sort(key=lambda x: x[0], reverse=True)
         top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V26.2 盘中三核守护提醒（{len(pending_msgs)}条）"
-        s1_st = "绿灯可开仓" if g3_gate.get("allow_open") else "红锁管住手"
-        s2_st = "开(避周一)" if sh_macro["f05_gate_ok"] else "关"
+        _g1_lvl = str(g3_gate.get("s1_gate_level") or ("GREEN" if g3_gate.get("allow_open") else "RED"))
+        _g2_lvl = str(sh_macro.get("f05_gate_level") or ("GREEN" if sh_macro.get("f05_gate_ok") else "RED"))
+        s1_st = "🟢绿灯全仓" if _g1_lvl == "GREEN" else ("🟡黄灯减半仓" if _g1_lvl == "YELLOW" else "🔴红锁停手")
+        s2_st = "🟢绿灯20%" if _g2_lvl == "GREEN" else ("🟡黄灯10%" if _g2_lvl == "YELLOW" else "🔴红锁停手")
         md_lines = [f"### {top_title}", f"> 时间：{now_ts} ｜ 四核波段开关：{s1_st} ｜ 首板纯锁开关：{s2_st}", ""]
         for _, hd, bd in pending_msgs:
             md_lines.append(f"#### {hd}\n{bd}\n")
