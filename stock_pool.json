@@ -1,5 +1,16 @@
 [
   {
+    "code": "002216",
+    "name": "三全食品",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破12.20点火",
+    "def_price": 11.16,
+    "res_price": 12.9
+  },
+  {
     "code": "000701",
     "name": "厦门信达",
     "group": "四核·排毒低灯启",
@@ -41,7 +52,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破46.37点火",
     "def_price": 42.48,
-    "res_price": 47.47
+    "res_price": 47.54
   },
   {
     "code": "603112",
@@ -121,7 +132,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破8.47点火",
     "def_price": 7.86,
-    "res_price": 8.76
+    "res_price": 8.8
   },
   {
     "code": "002078",
@@ -132,7 +143,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.11点火",
     "def_price": 13.0,
-    "res_price": 14.53
+    "res_price": 14.58
   },
   {
     "code": "002507",
