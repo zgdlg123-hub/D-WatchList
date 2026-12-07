@@ -1,4 +1,4 @@
-name: V20.7 6年穿越牛熊双系统T+1极速回测与指标打假（20路并发·发行TXT下载）
+name: V26.2 6年穿越牛熊三系统全矩阵回测（20路并发·发行TXT下载）
 
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.dwl_venv
-          key: dwl-venv-py311-${{ runner.os }}-v156-base
+          key: dwl-venv-py311-${{ runner.os }}-v262-base
 
       - name: 启用基础依赖
         run: |
@@ -46,9 +46,13 @@ jobs:
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
-      - name: 跑分片 ${{ matrix.shard }}/20（6链路热备 × 多核全主板6年回测）
+      - name: 跑分片 ${{ matrix.shard }}/20（全主板6年三系统回测）
         run: |
-          python backtest_v18_wide.py \
+          BT_SCRIPT="backtest_6y.py"
+          if [ ! -f "$BT_SCRIPT" ]; then
+            BT_SCRIPT="backtest_v18_wide.py"
+          fi
+          python "$BT_SCRIPT" \
             --shard-idx ${{ matrix.shard }} \
             --shard-total 20 \
             --workers 32 \
@@ -79,23 +83,28 @@ jobs:
           path: bt_wide_shards
           merge-multiple: true
 
-      - name: 合并20分片并生成6年T+1与指标打假TXT战报
-        run: python3 backtest_v18_wide.py --merge
+      - name: 合并20分片并生成V26.2 6年全矩阵TXT战报
+        run: |
+          BT_SCRIPT="backtest_6y.py"
+          if [ ! -f "$BT_SCRIPT" ]; then
+            BT_SCRIPT="backtest_v18_wide.py"
+          fi
+          python3 "$BT_SCRIPT" --merge
 
       - name: 在 GitHub 发行版 (Releases) 一键发布可下载 TXT
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="bt-t1-6y-$(TZ=Asia/Shanghai date +%Y%m%d-%H%M%S)"
+          TAG="bt-v262-6y-$(TZ=Asia/Shanghai date +%Y%m%d-%H%M%S)"
           gh release create "$TAG" \
             docs/backtest_t1_6y_report.txt \
-            --title "6年穿越牛熊双系统T+1回测与指标打假报告 ($TAG)" \
+            --title "V26.2 6年穿越牛熊三系统全矩阵回测报告 ($TAG)" \
             --notes-file docs/backtest_t1_6y_summary.txt \
             --latest
 
       - name: 备份上传 TXT 为工作流产物
         uses: actions/upload-artifact@v4
         with:
-          name: backtest-t1-6y-report-txt
+          name: backtest-v262-6y-report-txt
           path: docs/backtest_t1_6y_report.txt
           retention-days: 7
