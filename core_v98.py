@@ -17,7 +17,7 @@ from requests.adapters import HTTPAdapter
 # 4) 🧊 策略备选池双向状态机：形态过关但老王暂弱转入 LW_STANDBY 保活，盘中翻红自动复活
 # ==============================================================================
 
-SYSTEM_VERSION = "V25.2"
+SYSTEM_VERSION = "V25.4"
 ACTIVE_KEYS = ("启", "攻", "突")
 V25_CORE_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP")
 V23_CORE_POOLS = V25_CORE_POOLS  # 向下兼容别名
@@ -2205,7 +2205,7 @@ def _build_why_and_risk(s, i, pool, zones, is_loss, is_quasi_dragon, tom_res_nam
     return why, risk
 
 
-def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type="KW_RES"):
+def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type="KW_RES", ov_2_12_pct=None):
     """
     V23.0 四核波段「三档硬隔离」100分制计分（未验老王仅返验前底分 0~65，验完解锁 100 分）：
     - 第1档(V23四核主战 PRIME_QI/LOW_QI/DI_TO_QI/GONG_6L/TU_DEEP)：技术底座36~65 + 老王-25~+35 = 最高100分
@@ -2290,7 +2290,11 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
         else:
             lw_score = -18.0
 
-    return int(min(max(round(base + lw_score), 0), cap_max))
+    final_sc = int(min(max(round(base + lw_score), 0), cap_max))
+    # V25.4 消除「高分奖杯却头顶重套牢」矛盾：上方+2%~+12%套牢压顶 >= 25% 自动扣18分并封顶 <= 74分（降入观察绿档）
+    if is_core and ov_2_12_pct is not None and float(ov_2_12_pct) >= 25.0:
+        final_sc = min(max(final_sc - 18, 0), 74)
+    return final_sc
 
 
 def analyze_stock_v98(
@@ -2572,7 +2576,7 @@ def analyze_stock_v98(
     now_ts_str = get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
 
     res_obj = {
-        "sys_id": "SYS1_V252",
+        "sys_id": "SYS1_V254",
         "version": SYSTEM_VERSION,
         "pool": pool, "pool_type": pool, "v17_tier": cls.get("v17_tier", "NONE"),
         "is_prime5": bool(pool == "PRIME_QI"),
@@ -2942,9 +2946,10 @@ def evaluate_sys1_plugin_card(
     ref_c = float(sig_close) if (is_t1_watch and float(sig_close or 0.0) > 0) else cur_px
     lights = int((res or {}).get("lights") or 0)
     raw_amt_wan = float((res or {}).get("raw_amt_wan") or (res or {}).get("amt_wan") or 0.0)
+    _ov_val = ((res or {}).get("deep_audit") or {}).get("ov_2_12_pct") if isinstance((res or {}).get("deep_audit"), dict) else None
     rank_score = calc_final_rank_score(
         (res or {}).get("focus_score") or 0,
-        lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type=pt
+        lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type=pt, ov_2_12_pct=_ov_val
     )
 
     sec = sector_info or {}
@@ -3464,12 +3469,16 @@ def build_chip_deep_audit(
         ev_bad.append(f"当日成交额仅{amt_wan/10000:.2f}亿偏冷清，谨防横盘磨人")
 
     ease_sc = int(min(max(ease_sc, 5), 98))
-    if ease_sc >= 72 and lw_tier != "red":
-        pull_grade, pull_tone = "🟢 阻力轻·容易拉升", "good"
-    elif ease_sc >= 48 and lw_tier != "red":
-        pull_grade, pull_tone = "🟡 阻力适中·看承接", "warn"
+    if lw_tier == "red":
+        pull_grade, pull_tone = "⛔ 主力出逃·拉升受阻", "bad"
+    elif ov_2_12_pct >= 25.0:
+        pull_grade, pull_tone = "🧱 上方重压·需消化套牢", "bad"
+    elif ease_sc >= 72:
+        pull_grade, pull_tone = "🧱 轻压易拉·阻力小", "good"
+    elif ease_sc >= 48:
+        pull_grade, pull_tone = "🧱 中压看承接·阻力适中", "warn"
     else:
-        pull_grade, pull_tone = "🔴 压顶/出逃·拉升困难", "bad"
+        pull_grade, pull_tone = "🧱 压顶偏重·防冲高回落", "bad"
 
     # 6) 拼接 4 段有凭有据的大白话体检正文
     dev_desc = (
