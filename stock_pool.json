@@ -52,20 +52,20 @@
         "date": "2026-12-07",
         "close": 17.44,
         "pct": 10.03,
-        "amt_wan": 48319.0,
+        "amt_wan": 49010.0,
         "float_mv": 93.2,
         "priority_tier": 0,
-        "score": 82.66,
+        "score": 82.67,
         "slot_weight": 0.25,
         "max_slots": 2,
-        "gate_ok": true,
+        "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘段(50~150亿)",
-        "turnover_pct": 5.28,
+        "turnover_pct": 5.35,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 100.0,
         "ov_ratio": 0.0,
-        "udv10": 1.47,
+        "udv10": 1.48,
         "pos250": 42.8,
         "ma10": 15.21,
         "buy_window": [
@@ -86,12 +86,12 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 9.04,
-          "dr_3d_w": 9.04,
+          "dr_t0": 14.25,
+          "dr_3d_w": 14.25,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 90.66
+        "final_score": 90.67
       }
     ],
     "sys2_cond_ids": [
@@ -132,20 +132,20 @@
         "date": "2026-12-07",
         "close": 18.92,
         "pct": 10.0,
-        "amt_wan": 45009.0,
+        "amt_wan": 48177.0,
         "float_mv": 143.6,
         "priority_tier": 2,
-        "score": 89.5,
+        "score": 89.65,
         "slot_weight": 0.25,
         "max_slots": 2,
-        "gate_ok": true,
+        "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 3.24,
+        "turnover_pct": 3.45,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 83.3,
         "ov_ratio": 9.0,
-        "udv10": 1.95,
+        "udv10": 1.99,
         "pos250": 50.5,
         "ma10": 16.65,
         "buy_window": [
@@ -163,15 +163,15 @@
         "stop_hard_px": 17.67,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "NA",
+          "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": null,
-          "dr_3d_w": null,
+          "score_bonus": 8.0,
+          "dr_t0": 30.04,
+          "dr_3d_w": 30.04,
           "inflection": false,
-          "reason": "L2_HIST_NA(历史暗盘未返回，保留原日K分并排后)"
+          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 89.5
+        "final_score": 97.65
       }
     ],
     "sys2_cond_ids": [
@@ -201,20 +201,20 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 25576.0,
+        "amt_wan": 26095.0,
         "float_mv": 66.3,
         "priority_tier": 2,
-        "score": 87.54,
+        "score": 87.56,
         "slot_weight": 0.25,
         "max_slots": 2,
-        "gate_ok": true,
+        "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 4.0,
+        "turnover_pct": 4.05,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 87.3,
         "ov_ratio": 8.8,
-        "udv10": 1.32,
+        "udv10": 1.33,
         "pos250": 41.5,
         "ma10": 27.24,
         "buy_window": [
@@ -232,15 +232,15 @@
         "stop_hard_px": 27.38,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "YELLOW",
+          "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": 0.0,
-          "dr_3d_w": 0.0,
+          "score_bonus": 8.0,
+          "dr_t0": 8.74,
+          "dr_3d_w": 8.74,
           "inflection": false,
-          "reason": "突发一日点火/正常换手，放行不误杀"
+          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 87.54
+        "final_score": 95.56
       }
     ],
     "sys2_cond_ids": [
@@ -297,15 +297,15 @@
         "stop_soft_px": 16.18,
         "stop_hard_px": 16.06,
         "hist_dark_audit": {
-          "zone": "YELLOW",
+          "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": 0.0,
-          "dr_3d_w": 1.21,
-          "inflection": false,
-          "reason": "突发一日点火/正常换手，放行不误杀"
+          "score_bonus": 8.0,
+          "dr_t0": 8.15,
+          "dr_3d_w": 6.96,
+          "inflection": true,
+          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 85.52
+        "final_score": 93.52
       }
     ],
     "sys2_cond_ids": [
