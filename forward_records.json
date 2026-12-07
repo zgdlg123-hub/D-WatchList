@@ -17,15 +17,15 @@
     "lw_mode": "未验老王",
     "status": "OPEN",
     "created_at": "2026-12-04 22:21:10",
-    "note": "持有第0/2天（浮盈+5.55%）",
+    "note": "持有第0/2天（浮盈+4.45%）",
     "updated_at": "2026-12-04 22:21:11",
     "track": "SYS2_F05",
     "entry_date": "2026-12-07",
     "entry_price": 17.22,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 5.55,
-    "alt_ret": 5.55
+    "primary_ret": 4.45,
+    "alt_ret": 4.45
   },
   "TOP90_2026-12-04_000417": {
     "id": "TOP90_2026-12-04_000417",

@@ -1,5 +1,16 @@
 [
   {
+    "code": "002033",
+    "name": "丽江股份",
+    "group": "四核·蓄势预备",
+    "source": "auto",
+    "added_date": "2026-12-07",
+    "hit_times": 1,
+    "v98_tag": "🔭 蓄势预备｜破8.47点火",
+    "def_price": 7.86,
+    "res_price": 8.83
+  },
+  {
     "code": "002078",
     "name": "太阳纸业",
     "group": "四核·蓄势预备",
@@ -41,20 +52,20 @@
         "date": "2026-12-07",
         "close": 9.14,
         "pct": 9.99,
-        "amt_wan": 11633.0,
+        "amt_wan": 11888.0,
         "float_mv": 70.0,
         "priority_tier": 0,
-        "score": 83.46,
+        "score": 83.49,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘段(50~150亿)",
-        "turnover_pct": 1.69,
+        "turnover_pct": 1.74,
         "turnover_zone": "YELLOW_LOW",
         "win_chip": 100.0,
         "ov_ratio": 0.0,
-        "udv10": 1.95,
+        "udv10": 1.97,
         "pos250": 44.4,
         "ma10": 8.42,
         "buy_window": [
@@ -75,12 +86,12 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 44.9,
-          "dr_3d_w": 44.9,
+          "dr_t0": 43.94,
+          "dr_3d_w": 43.94,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 91.46
+        "final_score": 91.49
       }
     ],
     "sys2_cond_ids": [
@@ -99,7 +110,7 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破12.20点火",
     "def_price": 11.16,
-    "res_price": 12.93
+    "res_price": 12.91
   },
   {
     "code": "600301",
@@ -223,20 +234,20 @@
         "date": "2026-12-07",
         "close": 18.92,
         "pct": 10.0,
-        "amt_wan": 48753.0,
+        "amt_wan": 49551.0,
         "float_mv": 143.6,
         "priority_tier": 2,
-        "score": 89.68,
+        "score": 89.72,
         "slot_weight": 0.25,
         "max_slots": 2,
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 3.49,
+        "turnover_pct": 3.55,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 83.3,
         "ov_ratio": 9.0,
-        "udv10": 1.99,
+        "udv10": 2.0,
         "pos250": 50.5,
         "ma10": 16.65,
         "buy_window": [
@@ -257,12 +268,12 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 29.68,
-          "dr_3d_w": 29.68,
+          "dr_t0": 29.21,
+          "dr_3d_w": 29.21,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 97.68
+        "final_score": 97.72
       }
     ],
     "sys2_cond_ids": [
@@ -270,7 +281,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 18.92,
-    "sys2_score": 97.68
+    "sys2_score": 97.72
   },
   {
     "code": "003010",
@@ -292,7 +303,7 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 26691.0,
+        "amt_wan": 26747.0,
         "float_mv": 66.3,
         "priority_tier": 2,
         "score": 87.59,
@@ -301,7 +312,7 @@
         "gate_ok": false,
         "report_mine_blocked": false,
         "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 4.14,
+        "turnover_pct": 4.15,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 87.3,
         "ov_ratio": 8.8,
@@ -326,8 +337,8 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 8.55,
-          "dr_3d_w": 8.55,
+          "dr_t0": 8.53,
+          "dr_3d_w": 8.53,
           "inflection": false,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
@@ -391,8 +402,8 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 8.0,
-          "dr_t0": 8.03,
-          "dr_3d_w": 6.88,
+          "dr_t0": 7.96,
+          "dr_3d_w": 6.83,
           "inflection": true,
           "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
