@@ -231,9 +231,29 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
         is_mon_buy_block = (_wd == 0 and _hm < 15 * 60) or (_wd == 4 and _hm >= 15 * 60) or (_wd in (5, 6))
     else:
         is_mon_buy_block = False
-    mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_mon_buy_block))
-    s3_mkt_up_ok = bool(up_r >= 40.0)
+    is_hard_freeze = bool((bool(mb.get("is_freeze", False)) and up_r < 35.0) or (up_r < 30.0))
     nuke_safe = bool(dt_cnt < 25)
+    mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_mon_buy_block))
+    s3_mkt_up_ok = bool((not is_hard_freeze) and (up_r >= 40.0))
+
+    # V26.4 两档分色首板总闸：🔴红锁(破20日线/冰点/跌停>=25) vs 🟡黄灯(未站60日线/广度30~45%/周一限行，减半仓可做)
+    f05_hard = []
+    if not sh_bull20:
+        f05_hard.append("上证跌破20日线")
+    if is_hard_freeze:
+        f05_hard.append(f"市场冰点普跌(仅涨{up_r:.1f}%)")
+    if not nuke_safe:
+        f05_hard.append(f"跌停达{dt_cnt}家情绪崩盘")
+    f05_warn = []
+    if sh_bull20 and (not sh_above60):
+        f05_warn.append("上证未站稳60日线")
+    if (not is_hard_freeze) and (up_r < 45.0 or ma3_r < 45.0):
+        f05_warn.append(f"广度略低于45%(当前涨{up_r:.1f}%)")
+    if is_mon_buy_block:
+        f05_warn.append("周一首板接力偏弱(建议半仓)")
+    f05_level = "RED" if f05_hard else ("YELLOW" if f05_warn else "GREEN")
+    f05_allow = (f05_level != "RED")
+
     sh_ret20 = round((cur_c / closes[-21] - 1.0) * 100.0, 2) if len(closes) >= 21 and closes[-21] > 0 else 0.0
     sh_ret60 = round((cur_c / closes[-61] - 1.0) * 100.0, 2) if len(closes) >= 61 and closes[-61] > 0 else 0.0
     return {
@@ -249,8 +269,12 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
         "s3_mkt_up_ok": s3_mkt_up_ok,
         "is_mon_buy_block": is_mon_buy_block,
         "nuke_safe": nuke_safe,
-        "f05_gate_ok": bool(sh_bull20 and sh_above60 and mkt_up_ok and nuke_safe),
-        "f01_gate_ok": bool(sh_bull20 and sh_ma60_safe and mkt_up_ok and nuke_safe),
+        "f05_gate_level": f05_level,
+        "f05_hard_reasons": f05_hard,
+        "f05_warn_reasons": f05_warn,
+        "f05_caution": (f05_level == "YELLOW"),
+        "f05_gate_ok": f05_allow,
+        "f01_gate_ok": False,
     }
 
 
@@ -2115,6 +2139,7 @@ def main():
             hold_info=hold_info, f05_exit_mode=F05_EXIT_MODE,
             force_chart=True,  # 为池内所有股票（含自选/持仓）都产出独立首板起爆5图，切换视角零卡顿！
             black_swan_info=bs_info,
+            sys2_gate=sh_macro,
         )
 
         # V26.2 首板纯锁最优低吸校准：挂 -2.0%(禁>+1.0%或<-3.5%) · 4~5日撑压闭环(硬损-3.5%·+3.5%保本·触压高抛)
