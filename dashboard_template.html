@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧭 三核实战驾驶舱 V25.14 · 四核波段 × 首板纯锁 × 超短圣杯</title>
+  <title>🧭 三核实战驾驶舱 V26.2 · 四核波段 × 首板纯锁 × 超短圣杯</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -922,6 +922,20 @@
       background: linear-gradient(135deg, #fed7aa 0%, #d97706 58%, #9a3412 100%);
       color: #fff7ed; border: 1px solid #fdba74; box-shadow: 0 2px 7px rgba(217, 119, 6, 0.30);
     }
+    .medal-pill.p4 {
+      background: linear-gradient(135deg, #dbeafe 0%, #3b82f6 65%, #1d4ed8 100%);
+      color: #ffffff; border: 1px solid #93c5fd;
+    }
+    .medal-pill.warn-p {
+      background: rgba(245, 158, 11, 0.24); color: #fde68a; border: 1px dashed rgba(251, 191, 36, 0.72);
+    }
+    .prio-stat-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1.5px 6px; border-radius: 5px; font-size: 10px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.62); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.36);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    html[data-theme="ivory_gold"] .prio-stat-pill { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
     .px-unified-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       padding: 7px 6px; border-radius: 10px;
@@ -1609,7 +1623,7 @@
 .radar-chip.lvl3{background:rgba(245,158,11,.20)!important;border-color:#fbbf24!important;color:#fef3c7!important;font-weight:700;}
 .radar-chip.lw-miss{background:rgba(250,204,21,.15)!important;border-color:rgba(250,204,21,.55)!important;color:#fde047!important;font-weight:700;}
 
-/* === V23.2 策略备选池（永不误杀·自动双向复活）+ 老王动态脉搏 === */
+/* === V23.2 策略备选池（永不误杀·自动双向复活）+ 明暗盘动态脉搏 === */
 .hub-sec-bar.standby{background:linear-gradient(90deg,rgba(30,58,138,.62),rgba(14,116,144,.52) 60%,rgba(15,23,42,.75));color:#bae6fd;cursor:pointer;border-color:rgba(56,189,248,.48);}
 .hub-sec-bar.standby.folded{border-bottom:1px solid rgba(56,189,248,.48);border-radius:11px;margin-bottom:2px;}
 .standby-lw-btn{border:1px solid rgba(125,211,252,.65);background:rgba(14,165,233,.24);color:#e0f2fe;border-radius:999px;padding:2.5px 9px;font-size:10.5px;font-weight:900;cursor:pointer;}
@@ -1710,7 +1724,7 @@ body.kb-open .mob-bnav{display:none !important;}
 }
 .mb-item.active .mb-cnt{background:rgba(0,0,0,0.24);color:var(--nav-active-txt);}
 
-/* V25.2 来源徽章 + 命中条件清单 + 老王定量透明条 */
+/* V25.2 来源徽章 + 命中条件清单 + 明暗盘定量透明条 */
 .origin-pill-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:rgba(245,194,66,0.13);border:1.2px solid rgba(255,224,130,0.52);font-size:12px;font-weight:900;color:#ffe082;}
 .crit-card{background:var(--detail-card);border:1.2px solid var(--border);border-radius:12px;padding:10px 11px;margin-bottom:10px;}
 .crit-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:900;color:#ffe082;margin-bottom:7px;}
@@ -1817,11 +1831,11 @@ body.kb-open .mob-bnav{display:none !important;}
   </div>
 
   <div class="wrap" id="mainHomeWrap">
-    <!-- 第1层：V24.0 极简吸顶顶栏（3颗高频键 · 0弹窗直飞验老王） -->
+    <!-- 第1层：V24.0 极简吸顶顶栏（3颗高频键 · 0弹窗直飞刷暗盘） -->
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title">🧭 三核驾驶舱 V25.14</h1>
+          <h1 class="th-title">🧭 三核驾驶舱 V26.2</h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 偏旧·刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
@@ -1829,7 +1843,7 @@ body.kb-open .mob-bnav{display:none !important;}
       <div class="th-right" data-html2canvas-ignore="true">
         <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()">🏠 主页</button>
         <button class="retry-live-chip" id="btnHomeRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 重试</button>
-        <button class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()">⚡ 验老王<span id="tsBtnLw"></span></button>
+        <button class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()">⚡ 一键刷新暗盘<span id="tsBtnLw"></span></button>
         <button class="top-chip shot-btn" id="btnTopHomeShot" onclick="captureHomeScreenshot()" title="一键截长图">📸 截图</button>
         <button class="top-chip ico-btn" id="btnSyncRefresh" onclick="syncRefreshAll()" title="同步刷新">🔄</button>
         <button class="top-chip more-btn ico-btn" onclick="openMoreDrawer()" title="更多工具">⚙️ ▾</button>
@@ -1874,7 +1888,7 @@ body.kb-open .mob-bnav{display:none !important;}
           </div>
           <div class="dsb-acts-r">
             <button type="button" class="btn btn-gray" id="btnRefreshDiagCharts" onclick="refreshDiagStudioCharts()">🔄 刷新诊股图</button>
-            <button type="button" class="btn btn-green" onclick="goFetchDiagLaowang()">⚡ 仅验诊股区老王</button>
+            <button type="button" class="btn btn-green" onclick="goFetchDiagLaowang()">⚡ 仅刷诊股区暗盘</button>
             <button type="button" class="btn btn-amber" onclick="openClearAllDiagModal()">🗑️ 清空已看</button>
           </div>
         </div>
@@ -1915,12 +1929,12 @@ body.kb-open .mob-bnav{display:none !important;}
       <div class="more-grid">
         <button class="mg-item" id="btnSkinPick" onclick="closeMoreDrawer();openSkinModal()">🎨 黑金皮肤 ▾</button>
         <button class="mg-item" id="livePill" onclick="toggleAutoLive()">🟢 15秒自动刷</button>
-        <button class="mg-item" onclick="closeMoreDrawer();openQuickUpdateModal()">🚀 老王+云重算</button>
+        <button class="mg-item" onclick="closeMoreDrawer();openQuickUpdateModal()">🚀 暗盘+云重算</button>
         <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()">🔔 闹钟体检</button>
         <a class="mg-item" href="./forward.html" onclick="closeMoreDrawer()">📊 前向分账</a>
         <button class="mg-item" id="btnHomeShot" onclick="closeMoreDrawer();captureHomeScreenshot()">📸 整页截图</button>
         <button class="mg-item" id="btnBind" onclick="closeMoreDrawer();openPatModal()">⚙️ 绑定遥控器</button>
-        <button class="mg-item" onclick="closeMoreDrawer();openModal('importModal')">📋 手贴老王</button>
+        <button class="mg-item" onclick="closeMoreDrawer();openModal('importModal')">📋 手贴明暗盘</button>
         <button class="mg-item" onclick="closeMoreDrawer();triggerCloudWatch('watch_only')">☁️ 仅云端重算</button>
         <button class="mg-item" onclick="closeMoreDrawer();location.reload()">🔄 强刷整页</button>
       </div>
@@ -1972,18 +1986,18 @@ body.kb-open .mob-bnav{display:none !important;}
   <div class="modal-bg" id="quickUpdateModal" onclick="if(event.target===this) closeModal('quickUpdateModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>⚡ 一键更新（老王暗盘 ＋ 云端按需联动）</h3>
+        <h3>⚡ 一键刷新暗盘（明暗盘资金 ＋ 云端按需联动）</h3>
         <button class="modal-x" onclick="closeModal('quickUpdateModal')">✕</button>
       </div>
-      <p id="quStatusDesc">平时选股时云端已算好全部指标图，只需 3 秒抓一次老王明暗盘即可同步重算分数与风控结论。</p>
+      <p id="quStatusDesc">平时选股时云端已算好全部指标图，只需 3 秒抓一次明暗盘资金即可同步重算分数与风控结论。</p>
       <div style="display:flex;flex-direction:column;gap:8px;margin:10px 0;">
         <button class="btn btn-green" style="padding:11px;text-align:left;" onclick="runOneTapComboUpdate(false)">
-          ⚡ 极速验老王（全盘 · 约3~5秒）<br>
+          ⚡ 一键刷新暗盘（全盘 · 约3~5秒）<br>
           <span style="font-size:11px;font-weight:600;opacity:0.92;">3~5秒抓回全池明暗盘立刻重算分数与风控，绝不触发慢速云端等待</span>
         </button>
         <button class="btn btn-blue" style="padding:11px;text-align:left;" onclick="runOneTapComboUpdate(true)">
-          🚀 一条龙全跑：验老王 → 自动触发云端全池重算<br>
-          <span style="font-size:11px;font-weight:600;opacity:0.92;">先抓完老王带回，回驾驶舱后自动启动云端重算并实时追踪进度条</span>
+          🚀 一条龙全跑：刷新暗盘 → 自动触发云端全池重算<br>
+          <span style="font-size:11px;font-weight:600;opacity:0.92;">先抓完明暗盘带回，回驾驶舱后自动启动云端重算并实时追踪进度条</span>
         </button>
       </div>
       <div class="modal-acts">
@@ -2106,11 +2120,11 @@ body.kb-open .mob-bnav{display:none !important;}
     </div>
   </div>
 
-  <!-- 手动粘贴老王 -->
+  <!-- 手动粘贴明暗盘 -->
   <div class="modal-bg" id="importModal" onclick="if(event.target===this) closeModal('importModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>📋 手动粘贴老王明暗盘数据</h3>
+        <h3>📋 手动粘贴明暗盘数据</h3>
         <button class="modal-x" onclick="closeModal('importModal')">✕</button>
       </div>
       <p>每行格式：<code>代码,明盘,暗盘</code>（例如 <code>605066,-175.06万,-824.19万</code>），填入后自动追加到当日分钟轨迹并实时重算三层透视与一票否决结论。</p>
@@ -2645,7 +2659,7 @@ function getLocalLwMap() {
   try {
     const obj = JSON.parse(localStorage.getItem(KEY_LW) || "{}");
     const td = String((STATE && STATE.trade_date) || getBjNow().date);
-    // V25.10 非开盘时段绝不清空上次最后有效老王数据（避免盘前/收盘后/周末回零或消失）
+    // V25.10 非开盘时段绝不清空上次最后有效明暗盘数据（避免盘前/收盘后/周末回零或消失）
     if (obj && obj.date && obj.date < td && _isMarketOpenNowJs()) return {};
     return (obj && obj.map) ? obj.map : {};
   } catch (_) { return {}; }
@@ -2699,7 +2713,7 @@ function _tradeMinGapJs(tsOld, tsNew) {
 const CN_MARK_MAP = {
   "1": "一", "2": "二", "3": "三", "4": "四", "5": "五", "6": "六",
   "B": "买", "BUY": "买", "S": "卖", "SELL": "卖",
-  "QI": "启", "PRIME_QI": "启", "LOW_QI": "启", "DI": "底", "DI_TO_QI": "底",
+  "QI": "启", "PRIME_QI": "启", "LOW_QI": "启", "ORTHO_QI": "启", "DI": "底", "DI_TO_QI": "底", "YA": "压", "CHE": "撤",
   "TU": "突", "TU_DEEP": "突", "TU_6L": "突", "GONG_6L": "攻", "XI": "吸", "XI_4L": "吸",
   "GONG": "攻", "TUI": "推", "PO": "破", "LUO": "落",
   "ZHA": "炸", "LEI": "雷", "LONG": "龙", "DRAGON": "龙",
@@ -2734,7 +2748,7 @@ function fmtShortTs(ts) {
 // 1:1 对齐 core_v98 V19.4「三档硬隔离」计分：四核主战<=100 / 观察蓄势<=65 / 无信号自选<=59
 function calcSys1RankScoreJs(r, mp, ap, amtW) {
   const pt = String(r.pool_type || "DIAG");
-  const isCore = ["PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L"].includes(pt);
+  const isCore = ["LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"].includes(pt);
   const isObs = ["KW_RES", "BOX_BREAK", "GAP_BREAK", "DRAGON", "COIL_PREP"].includes(pt);
   const rawBase = Number(r.focus_score || r.health_score || 0);
   const base = isCore ? Math.min(Math.max(rawBase, 0), 65) : (isObs ? Math.min(Math.max(rawBase, 0), 54) : Math.min(Math.max(rawBase, 0), 45));
@@ -2951,7 +2965,7 @@ function calcSixDimDiagJs(bars, r, da, lw) {
   else if (isFarPk || isWinDump || stallFlag) preTotal = Math.min(preTotal, 50);
   if (finBad) preTotal = Math.min(preTotal, 35);
 
-  // ⑤ 老王明暗盘定量诊断 (15分 · 按实时成交额占比归一化科学定标)
+  // ⑤ 明暗盘资金定量诊断 (15分 · 按实时成交额占比归一化科学定标)
   const hasLw = Boolean(l.has_lw);
   const amtNow = Number((r && (r.raw_amt_wan || r.amt_wan)) || avgAmt20Wan || 0);
   const mpW = Number(l.mp_wan || 0), apW = Number(l.ap_wan || 0), totW = mpW + apW;
@@ -2960,7 +2974,7 @@ function calcSixDimDiagJs(bars, r, da, lw) {
   const totPct = amtNow > 0 ? Math.round((totW / amtNow * 100.0) * 100) / 100 : 0;
   const divPct = Math.round((apPct - mpPct) * 100) / 100;
 
-  let s5 = null, lwSciLevel = "pending", lwDiagCn = "尚未验老王明暗盘，请先验资后再定好坏", t5 = "尚未验老王（验完出好坏结论）";
+  let s5 = null, lwSciLevel = "pending", lwDiagCn = "尚未刷新明暗盘资金，请先验资后再定好坏", t5 = "尚未刷明暗盘（验完出好坏结论）";
   if (hasLw) {
     const isTrap = (amtNow > 0 && mpPct >= 3.5 && apPct <= -3.0 && divPct <= -6.5);
     const isHeavyDump = ((amtNow > 0 && (totPct <= -4.5 || apPct <= -4.0)) || (amtNow <= 0 && totW <= -1500));
@@ -3000,7 +3014,7 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     cdgTags.push("⚡ 次日-1%隔夜/4日");
   }
 
-  let total = preTotal, powerTier = "⏳ 待验", grade = "⏳ 待验老王 · 暂不定好坏", tone = "wait";
+  let total = preTotal, powerTier = "⏳ 待验", grade = "⏳ 待刷明暗盘 · 暂不定好坏", tone = "wait";
   if (hasLw) {
     total = preTotal + Number(s5 || 0);
     if (lwSciLevel === "red") total = Math.min(total, 39);
@@ -3008,7 +3022,7 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     total = Math.max(5, Math.min(100, Math.round(total)));
     if (lwSciLevel === "red" || finBad || total < 62) { powerTier = "🔴 避雷"; grade = "异常出逃/排亏排毒否决·暂不介入"; tone = "bad"; }
     else if (preTotal >= 80 && (lwSciLevel === "strong" || lwSciLevel === "good")) { powerTier = "🔥 极强(S+)"; grade = "圣杯达标+主力吸筹·09:25开-3.5%~-0.8%直买/否则挂-1.2%"; tone = "good"; }
-    else if (preTotal >= 80 && lwSciLevel === "wash") { powerTier = "🟢 强(A级·洗盘不误杀)"; grade = "圣杯形态硬+老王正常洗盘·开-3.5%~-0.8%直买/否则挂-1.2%轻仓"; tone = "good"; }
+    else if (preTotal >= 80 && lwSciLevel === "wash") { powerTier = "🟢 强(A级·洗盘不误杀)"; grade = "圣杯形态硬+明暗盘正常洗盘·开-3.5%~-0.8%直买/否则挂-1.2%轻仓"; tone = "good"; }
     else if (total >= 72) { powerTier = "🟢 强(A级)"; grade = "优质达标·09:25开-3.5%~-0.8%直买/否则挂-1.2%(<-3.5%或>+1.5%弃)"; tone = "good"; }
     else { powerTier = "🟡 稳/观察(B级)"; grade = "观察蓄势·等回踩真支撑勿追高"; tone = "wait"; }
   }
@@ -3022,17 +3036,17 @@ function calcSixDimDiagJs(bars, r, da, lw) {
     lw_metrics: { amt_wan: Math.round(amtNow * 10) / 10, mp_pct: mpPct, ap_pct: apPct, tot_pct: totPct, div_pct: divPct },
     buy_guide: "🥇主力买法(09:25定型)：<-3.5%或>+1.5%直接弃；开在-3.5%~-0.8%直接买；开在-0.8%~+1.5%挂-1.2%低吸(未触即弃·禁压至-2%以下)",
     sell_guide: "次日低吸买进→买后次日收盘隔夜落袋(破-3.5%硬砍·涨停豁免)或4日撑压闭环；若当天尾盘买→必须拿3~5天走5日撑压保本闭环(严禁隔夜卖)",
-    grade, tone, summary: hasLw ? `${powerTier} 杯${total}分 · ${grade}` : `验前底分${total}/85 · 待验老王`,
+    grade, tone, summary: hasLw ? `${powerTier} 杯${total}分 · ${grade}` : `验前底分${total}/85 · 待刷明暗盘`,
     dims: [
       { k: "pos", name: "低位防追高", sc: d1, max: 21, tip: t1 },
       { k: "chip", name: "真空去死水", sc: d2, max: 28, tip: t2 },
       { k: "trend", name: "核心共振", sc: d3, max: 24, tip: t3 },
       { k: "vol", name: "排毒与基本面", sc: d4, max: 12, tip: t4 },
-      { k: "lw", name: "老王定量诊断", sc: hasLw ? s5 : null, max: 15, tip: t5 },
+      { k: "lw", name: "明暗盘定量诊断", sc: hasLw ? s5 : null, max: 15, tip: t5 },
     ],
   };
 }
-// 统一规范化三套独立评价体系的实时分数快照（严守：三体系 100% 独立算分 + 未验老王暂不定好坏）
+// 统一规范化三套独立评价体系的实时分数快照（严守：三体系 100% 独立算分 + 未刷明暗盘暂不定好坏）
 function getNormalizedDiag6d(r) {
   if (!r) return null;
   const hasLw = Boolean(r.lw_3layer && r.lw_3layer.has_lw);
@@ -3047,7 +3061,7 @@ function getNormalizedDiag6d(r) {
     dims.forEach(it => {
       if (it.k === "lw") {
         it.sc = null;
-        it.tip = "尚未验老王（验完补齐总分并出好坏结论）";
+        it.tip = "尚未刷明暗盘（验完补齐总分并出好坏结论）";
       } else {
         preSum += Number(it.sc || 0);
       }
@@ -3058,15 +3072,15 @@ function getNormalizedDiag6d(r) {
       total: preCapped, pre_total: preCapped, max_total: 85, has_lw: false,
       is_zombie: Boolean(d6.is_zombie), avg_amt20_wan: d6.avg_amt20_wan,
       has_crash20: Boolean(d6.has_crash20), min_ret20: d6.min_ret20, rs_excess: d6.rs_excess,
-      grade: "⏳ 待验老王 · 暂不定好坏", tone: "wait",
-      summary: `验前底分 ${preCapped}/85 · 待验老王`,
+      grade: "⏳ 待刷明暗盘 · 暂不定好坏", tone: "wait",
+      summary: `验前底分 ${preCapped}/85 · 待刷明暗盘`,
       dims,
     };
   }
   const tot = Number(d6.total || 0);
   let grade = d6.grade || "较弱/否决·暂不介入";
   let tone = d6.tone || "bad";
-  if (grade.includes("待验老王")) {
+  if (/待验|待刷|未刷|未验/.test(String(grade || ""))) {
     grade = "较弱/否决·暂不介入"; tone = "bad";
     if (tot >= 78 && lwTier !== "red") { grade = "极佳·低位轻压重点盯"; tone = "good"; }
     else if (tot >= 62 && lwTier !== "red") { grade = "良好·可跟踪等拐点"; tone = "wait"; }
@@ -3088,7 +3102,7 @@ function getSystemScoresSnapshot(r) {
   const s1Card = (r && r.sys1_card) || {};
   const s2Card = (r && r.sys2_card) || {};
   const pt = String((r && r.pool_type) || "DIAG");
-  const isCore1 = ["PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L"].includes(pt);
+  const isCore1 = ["LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"].includes(pt);
   const isObs1 = ["KW_RES", "BOX_BREAK", "GAP_BREAK", "DRAGON", "COIL_PREP"].includes(pt);
 
   // 1) 🏆 四核波段独立得分
@@ -3105,7 +3119,7 @@ function getSystemScoresSnapshot(r) {
   const s2Has = s2Active || s2Raw > 0;
   const s2Score = s2Has ? Math.max(0, Math.min(100, Math.round(s2Raw))) : null;
   const s2Tone = !s2Has ? "muted" : (!hasLw ? "pending" : (s2Card.status === "REJECT" || lwRed ? "bad" : (s2Score >= 85 ? "good" : "warn")));
-  const s2Sub = !s2Has ? "未触发该体系" : (!hasLw ? "已入选·待验老王" : (s2Card.status === "REJECT" ? "终评·老王否决" : "已验·首板/起爆"));
+  const s2Sub = !s2Has ? "未触发该体系" : (!hasLw ? "已入选·待刷明暗盘" : (s2Card.status === "REJECT" ? "终评·明暗盘否决" : "已验·首板/起爆"));
 
   // 3) 🩺 一键诊股独立得分
   const d6 = getNormalizedDiag6d(r);
@@ -3138,7 +3152,7 @@ function buildDiag6dCardHtml(d6) {
     const fCls = isPendingDim ? "" : (pct >= 72 ? "hi" : (pct <= 35 ? "lo" : ""));
     const scLabel = isPendingDim ? `待验/${it.max}` : `${it.sc}/${it.max}`;
     const dirTxt = dimDirMap[it.k] || "得分【越高越好】";
-    const nowLbl = isPendingDim ? "待验老王后出结论" : (pct >= 80 ? "现在优秀" : (pct >= 55 ? "现在达标" : "现在偏弱"));
+    const nowLbl = isPendingDim ? "待刷明暗盘后出结论" : (pct >= 80 ? "现在优秀" : (pct >= 55 ? "现在达标" : "现在偏弱"));
     const nowCls = isPendingDim ? "warn" : (pct >= 80 ? "" : (pct >= 55 ? "warn" : "bad"));
     return `
       <div class="d6-row">
@@ -3151,11 +3165,11 @@ function buildDiag6dCardHtml(d6) {
   }).join("");
   const badgeTxt = isVerified
     ? `终评 诊 ${d6.total}/100分 · ${d6.grade || ''}`
-    : `验前底分 ${d6.total}/${d6.max_total || 85}分 · 待验老王后出好坏`;
+    : `验前底分 ${d6.total}/${d6.max_total || 85}分 · 待刷明暗盘后出好坏`;
   return `
     <div class="d6-card">
       <div class="d6-hd">
-        <div class="d6-title">🎯 六维全息诊股明细（老王占15分＋红灯一票否决）</div>
+        <div class="d6-title">🎯 六维全息诊股明细（明暗盘占15分＋红灯一票否决）</div>
         <span class="d6-tot ${isVerified ? esc(d6.tone || '') : ''}">${esc(badgeTxt)}</span>
       </div>
       <div class="d6-grid">${rowsHtml}</div>
@@ -3180,7 +3194,7 @@ function calcIntradayWaveDiffJs(pts, curAmtW, curMpW, curApW) {
       quadrant_cn: qCn, dr_big: drB, dr_small: null, br_small: brB, div_small: Math.round((drB - brB) * 100) / 100,
       big_mins: 0, small_mins: 0, bright_up_dark_out: trap0, thin_vol: false,
       badge: `累计暗盘${drB >= 0 ? "+" : ""}${drB.toFixed(1)}% · 待3分后复验出小段`,
-      text: `当前仅1次快照（累计暗盘占比${drB >= 0 ? "+" : ""}${drB.toFixed(1)}% / 明盘${brB >= 0 ? "+" : ""}${brB.toFixed(1)}%）；隔3~5分钟再点一次「⚡验老王」即可激活15分大段×3分小段双窗差分。`,
+      text: `当前仅1次快照（累计暗盘占比${drB >= 0 ? "+" : ""}${drB.toFixed(1)}% / 明盘${brB >= 0 ? "+" : ""}${brB.toFixed(1)}%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。`,
     };
   }
   const cur = arr[arr.length - 1];
@@ -3230,7 +3244,7 @@ function calcIntradayWaveDiffJs(pts, curAmtW, curMpW, curApW) {
   };
 }
 
-// V23.2 静态不可逆硬伤判定器（区别于「老王盘中动态暂弱」：静态硬伤才算废票，无硬伤策略好票绝不判死刑！）
+// V23.2 静态不可逆硬伤判定器（区别于「明暗盘盘中动态暂弱」：静态硬伤才算废票，无硬伤策略好票绝不判死刑！）
 function hasStaticFatalDefect(r) {
   if (!r) return false;
   if (r.has_fatal_risk) return true;
@@ -3239,7 +3253,7 @@ function hasStaticFatalDefect(r) {
   return false;
 }
 
-// V23.2 老王动态轨迹脉搏分析器：识别「🔥弱转强回流」「⚠️冲高暗撤衰减」「🌊早盘洗盘缓冲」
+// V23.2 明暗盘动态轨迹脉搏分析器：识别「🔥弱转强回流」「⚠️冲高暗撤衰减」「🌊早盘洗盘缓冲」
 function evalLaowangDynamicPulseJs(pts, curTot, amtW, curTs) {
   // V25.10 自动过滤 0/0 清零假点；若当前本身为双零空包，直接跳过衰减误警！
   const arr = (Array.isArray(pts) ? pts : []).filter(p => p && !_isZeroLwPairJs(p.mp, p.ap));
@@ -3270,7 +3284,7 @@ function evalLaowangDynamicPulseJs(pts, curTot, amtW, curTs) {
     return {
       kind: "FADE",
       badge: `⚠️ 较峰值回吐${Math.round(dropRatio * 100)}%(-${Math.round(dropFromPeak)}万)`,
-      text: `当日老王曾达峰值${fmtWan(peakTot)}，现回落至${fmtWan(curTot)}（缩水${Math.round(dropRatio * 100)}%），严防主力借冲高暗中撤退！`,
+      text: `当日明暗盘曾达峰值${fmtWan(peakTot)}，现回落至${fmtWan(curTot)}（缩水${Math.round(dropRatio * 100)}%），严防主力借冲高暗中撤退！`,
       isEarlyWash, peakTot, deltaFromPrev,
     };
   }
@@ -3288,7 +3302,7 @@ function evalLaowangDynamicPulseJs(pts, curTot, amtW, curTs) {
     return {
       kind: "EARLY_WASH",
       badge: "🌊 早盘洗盘缓冲(09:55后再复验)",
-      text: "当前处开盘前20分钟洗盘窗口，老王暂弱已软保留在备选池，09:55后复验翻红即自动复活。",
+      text: "当前处开盘前20分钟洗盘窗口，明暗盘暂弱已软保留在备选池，09:55后复验翻红即自动复活。",
       isEarlyWash: true, peakTot, deltaFromPrev,
     };
   }
@@ -3305,13 +3319,13 @@ function getLwAgeMinutesJs(tsStr) {
   return _tradeMinGapJs(s, now.hm);
 }
 
-// V23.2 双向可逆状态机：任何无静态硬伤的策略好票，老王暂弱仅软降级入「🧊 策略备选池」(LW_STANDBY)，绝不判死刑；后续翻红自动 0.05 秒复活！
+// V23.2 双向可逆状态机：任何无静态硬伤的策略好票，明暗盘暂弱仅软降级入「🧊 策略备选池」(LW_STANDBY)，绝不判死刑；后续翻红自动 0.05 秒复活！
 function recalcRowAfterLaowangJs(r) {
   const mpW = parseWan(r.lw_mingpan), apW = parseWan(r.lw_anpan);
   const hasLw = !isNaN(mpW) || !isNaN(apW);
   if (!hasLw) return { revived: false, demoted: false };
 
-  // 备份原始未污染的筹码底稿，确保老王翻红复活时 100% 无损复原！
+  // 备份原始未污染的筹码底稿，确保暗盘翻红复活时 100% 无损复原！
   if (r.deep_audit && !r._orig_deep_audit) {
     r._orig_deep_audit = {
       pull_grade: r.deep_audit.pull_grade,
@@ -3332,7 +3346,7 @@ function recalcRowAfterLaowangJs(r) {
   const isT1 = Boolean(r.is_t1_dip_watch);
   const hasStaticBad = hasStaticFatalDefect(r);
   const pt = String(r.pool_type || "DIAG");
-  const isCorePt = ["PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L"].includes(pt);
+  const isCorePt = ["LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"].includes(pt);
 
   const mpPctR = amtW > 0 ? Math.round((mp / amtW * 100) * 100) / 100 : null;
   const apPctR = amtW > 0 ? Math.round((ap / amtW * 100) * 100) / 100 : null;
@@ -3371,7 +3385,7 @@ function recalcRowAfterLaowangJs(r) {
   const shortBadge = waveDiff.ready ? waveDiff.badge : (waveDiff.badge || "⚪ 待间隔3~5分钟复验");
   const shortText = waveDiff.text || "仅1次快照，隔3~5分钟再验一次即可激活15分大段×3分小段主力差分";
   const pctStr = totPct !== null ? `（占全天成交${totPct >= 0 ? "+" : ""}${totPct.toFixed(1)}%）` : "";
-  const dayBadge = tier === "red" ? `🔴 此刻老王偏弱/出逃${pctStr}` : (tier === "yellow" ? `🟡 老王分歧警戒${pctStr}` : `🟢 老王主力承接${pctStr}`);
+  const dayBadge = tier === "red" ? `🔴 此刻明暗盘偏弱/出逃${pctStr}` : (tier === "yellow" ? `🟡 明暗盘分歧警戒${pctStr}` : `🟢 明暗盘主力承接${pctStr}`);
   const dayText = tier === "red" ? `🔴 ${veto}` : (tier === "yellow" ? `🟡 明盘${fmtWan(mp)} / 暗盘${fmtWan(ap)}，合计${fmtWan(tot)}${pctStr}${lwPulse.kind === "FADE" ? `（${lwPulse.badge}）` : "（处缓冲警戒带）"}` : `🟢 明盘${fmtWan(mp)} / 暗盘${fmtWan(ap)}，合计${fmtWan(tot)}${pctStr}，资金健康`);
 
   const prevLw3 = r.lw_3layer || {};
@@ -3390,27 +3404,27 @@ function recalcRowAfterLaowangJs(r) {
     r.diag_6d = calcSixDimDiagJs(kEntry ? kEntry.bars : null, r, r.deep_audit, r.lw_3layer);
   }
 
-  // 静态基因底分永久保真，实时总分按最新老王动态计算
+  // 静态基因底分永久保真，实时总分按最新明暗盘动态计算
   const newRankSc = calcSys1RankScoreJs(r, mp, ap, amtW);
   r.rank_score = newRankSc;
   if (r.sys1_card) r.sys1_card.rank_score = newRankSc;
 
   let revived = false, demoted = false;
 
-  // 持仓行同步刷新老王文案并清除任何残留 WAIT_LW 冻结状态
+  // 持仓行同步刷新明暗盘文案并清除任何残留 WAIT_LW 冻结状态
   if (r.sys1_card && isHold) {
     r.sys1_card.plain_diag = r.sys1_card.plain_diag || {};
     r.sys1_card.plain_diag.money_line = r.lw_3layer.summary;
-    if (r.sys1_card.status === "WAIT_LW" || /尚未验老王|待验老王/.test(String(r.sys1_card.headline || ""))) {
+    if (r.sys1_card.status === "WAIT_LW" || /尚未刷明暗盘|待刷明暗盘|尚未刷明暗盘|待刷明暗盘|未刷明暗盘|待刷暗盘/.test(String(r.sys1_card.headline || ""))) {
       r.sys1_card.status = "HOLD_SAFE";
       r.sys1_card.tone = tier === "red" ? "warn" : "hold";
       r.sys1_card.headline = tier === "red"
-        ? "⚠️ 持仓老王偏弱 · 盯紧止损与分时均价"
-        : "💼 持仓守护中 · 老王主力资金已验";
+        ? "⚠️ 持仓明暗盘偏弱 · 盯紧止损与分时均价"
+        : "💼 持仓守护中 · 明暗盘主力资金已验";
     }
   }
 
-  // === 四核波段 & 自选诊股全量双向状态机（V25.3 彻底根治自选股冻结「尚未验老王 / 旧红牌」） ===
+  // === 四核波段 & 自选诊股全量双向状态机（V25.3 彻底根治自选股冻结「尚未刷明暗盘 / 旧红牌」） ===
   if (r.sys1_card && !isHold) {
     r.sys1_card.plain_diag = r.sys1_card.plain_diag || {};
     r.sys1_card.plain_diag.money_line = r.lw_3layer.summary;
@@ -3429,22 +3443,22 @@ function recalcRowAfterLaowangJs(r) {
         r.sys1_card.allow_buy = false; r.sys1_card.show_position = false; r.sys1_card.suggested_pos_pct = 0;
         r.sys1_card.headline = lwPulse.isEarlyWash
           ? "🧊 入备选池(早盘洗盘缓冲) · 09:55后复验翻红即复活"
-          : "🧊 入策略备选池(老王暂弱 · 永不删 · 翻红自动复活)";
-        r.sys1_card.plain_diag.action_line = `形态与基因达标（基因底分 ${Math.round(Number(r.focus_score || 0))}/65），仅此刻老王暂弱（${veto}）；已保留在「🧊 策略备选池」严防误杀，后续自动/手动复验老王翻红立刻复活！`;
+          : "🧊 入策略备选池(明暗盘暂弱 · 永不删 · 翻红自动复活)";
+        r.sys1_card.plain_diag.action_line = `形态与基因达标（基因底分 ${Math.round(Number(r.focus_score || 0))}/65），仅此刻明暗盘暂弱（${veto}）；已保留在「🧊 策略备选池」严防误杀，后续自动/手动复刷暗盘翻红立刻复活！`;
         if (wasActive) demoted = true;
       } else {
         r.sys1_card.status = "REJECT"; r.sys1_card.tone = "stop";
         r.sys1_card.allow_buy = false; r.sys1_card.show_position = false; r.sys1_card.suggested_pos_pct = 0;
-        r.sys1_card.headline = "🔴 老王异常出逃 · 暂不介入";
+        r.sys1_card.headline = "🔴 暗盘异常出逃 · 暂不介入";
         r.sys1_card.plain_diag.action_line = `否决原因：${veto}。`;
       }
       if (r.deep_audit) {
-        r.deep_audit.pull_grade = "🟡 形态好·此刻老王暂弱(入备选)";
+        r.deep_audit.pull_grade = "🟡 形态好·此刻明暗盘暂弱(入备选)";
         r.deep_audit.pull_tone = "warn";
-        r.deep_audit.zone_text = `当前先观望别急买！实时老王暂弱（${veto}），已收入备选池保活，待复验老王翻红再按下方买带下手。`;
+        r.deep_audit.zone_text = `当前先观望别急买！实时明暗盘暂弱（${veto}），已收入备选池保活，待复刷暗盘翻红再按下方买带下手。`;
       }
     } else {
-      // 老王健康或黄灯：无损恢复原始筹码底稿，并支持从 WAIT_LW / LW_STANDBY / REJECT 双向瞬时复活！
+      // 明暗盘健康或黄灯：无损恢复原始筹码底稿，并支持从 WAIT_LW / LW_STANDBY / REJECT 双向瞬时复活！
       if (r.deep_audit && r._orig_deep_audit) {
         r.deep_audit.pull_grade = r._orig_deep_audit.pull_grade;
         r.deep_audit.pull_tone = r._orig_deep_audit.pull_tone;
@@ -3455,8 +3469,8 @@ function recalcRowAfterLaowangJs(r) {
         if (gate.allow_open === false) {
           r.sys1_card.status = "MACRO_LOCK"; r.sys1_card.tone = "warn";
           r.sys1_card.allow_buy = false; r.sys1_card.show_position = false; r.sys1_card.suggested_pos_pct = 0;
-          r.sys1_card.headline = "🚫 股票与老王双合格 · 遇今日大盘/时间红锁暂不开仓";
-          r.sys1_card.plain_diag.action_line = `个股与老王资金均已通过，但今日大盘/周五锁拦截（${(gate.lock_reasons || []).join(" ＋ ")}），等下个暖盘交易日再吸。`;
+          r.sys1_card.headline = "🚫 股票与明暗盘双合格 · 遇今日大盘/时间红锁暂不开仓";
+          r.sys1_card.plain_diag.action_line = `个股与明暗盘资金均已通过，但今日大盘/周五锁拦截（${(gate.lock_reasons || []).join(" ＋ ")}），等下个暖盘交易日再吸。`;
         } else {
           const bp = RISK_MODE === "aggressive" ? Number(r.sys1_card.pos_aggr_pct || 45) : Number(r.sys1_card.pos_cons_pct || 35);
           const effP = tier === "yellow" ? Math.round(bp * 0.5) : bp;
@@ -3469,14 +3483,14 @@ function recalcRowAfterLaowangJs(r) {
           const isTuP = (pt === "TU_DEEP" || pt === "TU_6L");
           const bandLbl = isTuP ? "深水买带" : "动态买带";
           r.sys1_card.headline = inBand ? `🟢 已入${bandLbl} ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : (isT1 ? `🎯 今日可买 · 盯${bandLbl} ${ru.buy_lo}~${ru.buy_hi}(${effP}%仓)` : `📋 今日新选过关 · 明日盯${bandLbl} ${ru.buy_lo}~${ru.buy_hi}`);
-          r.sys1_card.plain_diag.action_line = `老王实时验资已通过！${lwPulse.kind === "FADE" ? `⚠️ 注意：${lwPulse.badge}，请减半仓谨慎操作。` : ""}落入专属买带(${ru.buy_lo}~${ru.buy_hi})可按 ${effP}% 仓低吸；破 ${ru.stop_line} 一秒不留，走好按专属轨道拿主升。`;
+          r.sys1_card.plain_diag.action_line = `明暗盘实时验资已通过！${lwPulse.kind === "FADE" ? `⚠️ 注意：${lwPulse.badge}，请减半仓谨慎操作。` : ""}落入专属买带(${ru.buy_lo}~${ru.buy_hi})可按 ${effP}% 仓低吸；破 ${ru.stop_line} 一秒不留，走好按专属轨道拿主升。`;
         }
         if (wasStandby && (prevS1St === "LW_STANDBY" || prevS1St === "REJECT")) {
           revived = true;
           r._lw_revived_ts = r.lw_ts || getBjNow().full;
         }
       } else {
-        // V25.3 非四核自选/诊股/超短圣杯：验完老王立刻刷新卡片状态，彻底清除「尚未验老王」与过期红牌！
+        // V25.3 非四核自选/诊股/超短圣杯：验完明暗盘立刻刷新卡片状态，彻底清除「尚未刷明暗盘」与过期红牌！
         const d6Now = r.diag_6d || getNormalizedDiag6d(r);
         const dTot = d6Now ? Number(d6Now.total || 0) : Math.max(0, newRankSc);
         const dLbl = isSys3Row(r) ? "杯" : "诊";
@@ -3499,8 +3513,8 @@ function recalcRowAfterLaowangJs(r) {
           r.sys1_card.headline = `🟠 ${dLbl}${dTot}分 · 观察蓄势勿盲追`;
         }
         r.sys1_card.plain_diag.action_line = (d6Now && d6Now.grade)
-          ? `老王验资已完成（${d6Now.summary || d6Now.grade}）；未命中四核波段主战，按诊股/圣杯真支撑位执行。`
-          : "老王验资已完成，请结合真支撑位与筹码压力决策。";
+          ? `明暗盘验资已完成（${d6Now.summary || d6Now.grade}）；未命中四核波段主战，按诊股/圣杯真支撑位执行。`
+          : "明暗盘验资已完成，请结合真支撑位与筹码压力决策。";
       }
     }
   }
@@ -3529,8 +3543,8 @@ function recalcRowAfterLaowangJs(r) {
     } else if (tier === "red") {
       r.sys2_card.status = "LW_STANDBY"; r.sys2_card.tone = "warn";
       r.sys2_card.allow_buy = false; r.sys2_card.show_position = false; r.sys2_card.suggested_pos_pct = 0;
-      r.sys2_card.headline = "🧊 首板备选池(老王暂弱 · 永不删 · 翻红自动复活)";
-      r.sys2_card.plain_diag.action_line = `首板形态已过关，仅此刻老王偏弱（${veto}）；已暂存备选池，后续复验翻红自动复活回B2买带！`;
+      r.sys2_card.headline = "🧊 首板备选池(明暗盘暂弱 · 永不删 · 翻红自动复活)";
+      r.sys2_card.plain_diag.action_line = `首板形态已过关，仅此刻明暗盘偏弱（${veto}）；已暂存备选池，后续复验翻红自动复活回B2买带！`;
       if (wasActive) demoted = true;
     } else {
       const s2Gate = STATE.sys2_gate || {};
@@ -3540,13 +3554,13 @@ function recalcRowAfterLaowangJs(r) {
       if (s2Gate.f05_gate_ok === false) {
         r.sys2_card.status = "MACRO_LOCK"; r.sys2_card.tone = "warn";
         r.sys2_card.allow_buy = false; r.sys2_card.show_position = false; r.sys2_card.suggested_pos_pct = 0;
-        r.sys2_card.headline = "🚫 首板与老王双合格 · 遇大盘总闸暂锁";
+        r.sys2_card.headline = "🚫 首板与明暗盘双合格 · 遇大盘总闸暂锁";
       } else {
         r.sys2_card.status = inB2 ? "BUY_TRIGGER" : (isT1 ? "T1_WAIT_DIP" : "T0_READY");
         r.sys2_card.tone = inB2 ? "buy" : "wait";
         r.sys2_card.allow_buy = isT1; r.sys2_card.show_position = true; r.sys2_card.suggested_pos_pct = Number(r.sys2_card.suggested_pos_pct || 25);
         r.sys2_card.headline = inB2 ? `🟢 首板已入B2买带 ${ru2.buy_lo}~${ru2.buy_hi}` : (isT1 ? `🎯 首板盯B2动态带 ${ru2.buy_lo}~${ru2.buy_hi}` : `📋 今日新选首板过关 · 明早盯B2带 ${ru2.buy_lo}~${ru2.buy_hi}`);
-        r.sys2_card.plain_diag.action_line = `老王验资已通过！次日回踩 B2 动态带(${ru2.buy_lo}~${ru2.buy_hi})低吸，严禁高开>+1%追击；买后走 S5 死守5日线吃连板，硬损 -5.2%。`;
+        r.sys2_card.plain_diag.action_line = `明暗盘验资已通过！次日回踩 B2 动态带(${ru2.buy_lo}~${ru2.buy_hi})低吸，严禁高开>+1%追击；买后走 S5 死守5日线吃连板，硬损 -5.2%。`;
       }
       if (wasStandby && (prevS2St === "LW_STANDBY" || prevS2St === "REJECT")) {
         revived = true;
@@ -3599,7 +3613,7 @@ function buildInstantWatchRow(code, name, qtInfo) {
       ruler: ruler,
       plain_diag: {
         status_line: `已秒加入自选！实时现价 ${px > 0 ? px.toFixed(2) : "--"}（${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%）。分时图与 10日连续曲线已可直接查看。`,
-        money_line: "尚未查老王明暗盘（可随时点上方「⚡ 复验老王」一键抓取）。",
+        money_line: "尚未刷新明暗盘（可随时点上方「⚡ 复刷暗盘」一键抓取）。",
         action_line: "点击下方「☁️ 立即云端算图与深度体检」按钮，即可为该股生成四核/首板双视角评分、300日筹码峰图与完整4联指标图。",
       },
     },
@@ -3610,14 +3624,68 @@ function buildInstantWatchRow(code, name, qtInfo) {
       ruler: ruler,
       plain_diag: {
         status_line: `已秒加入自选！实时现价 ${px > 0 ? px.toFixed(2) : "--"}。`,
-        money_line: "尚未查老王明暗盘。",
+        money_line: "尚未刷新明暗盘。",
         action_line: "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。",
       },
     },
   };
 }
 
+const _UI_LW_REPL_JS = [
+  ["尚未验证老王明暗盘", "尚未刷新明暗盘资金"],
+  ["尚未验老王明暗盘", "尚未刷新明暗盘资金"],
+  ["未验老王，绝不定好坏", "未刷明暗盘，绝不定好坏"],
+  ["未验老王", "未刷明暗盘"],
+  ["尚未验老王", "尚未刷明暗盘"],
+  ["待验老王", "待刷明暗盘"],
+  ["先点⚡验老王", "先点⚡一键刷新暗盘"],
+  ["点⚡验老王", "点⚡刷新暗盘"],
+  ["一键更新老王", "一键刷新暗盘"],
+  ["复验老王", "复刷暗盘"],
+  ["验老王", "刷暗盘"],
+  ["查老王明暗盘", "刷新明暗盘"],
+  ["老王明暗盘", "明暗盘资金"],
+  ["老王暗盘", "暗盘资金"],
+  ["老王定量诊断", "明暗盘定量诊断"],
+  ["老王资金", "明暗盘资金"],
+  ["老王主力", "明暗盘主力"],
+  ["老王异常出逃", "暗盘异常出逃"],
+  ["老王出逃", "暗盘出逃"],
+  ["老王暂弱", "明暗盘暂弱"],
+  ["老王偏弱", "明暗盘偏弱"],
+  ["老王健康", "明暗盘健康"],
+  ["老王翻红", "暗盘翻红"],
+  ["老王正常洗盘", "明暗盘正常洗盘"],
+  ["老王净流入", "明暗盘净流入"],
+  ["老王已验", "明暗盘已刷"],
+  ["老王验资", "明暗盘验资"],
+  ["待查老王", "待刷暗盘"],
+  ["以老王为准", "以明暗盘为准"],
+  ["老王", "明暗盘"],
+];
+function scrubUiLwStrJs(s) {
+  if (typeof s !== "string" || s.indexOf("老王") === -1) return s;
+  let out = s;
+  for (let i = 0; i < _UI_LW_REPL_JS.length; i++) {
+    if (out.indexOf(_UI_LW_REPL_JS[i][0]) !== -1) out = out.split(_UI_LW_REPL_JS[i][0]).join(_UI_LW_REPL_JS[i][1]);
+  }
+  return out;
+}
+function scrubUiLwDeepJs(obj) {
+  if (typeof obj === "string") return scrubUiLwStrJs(obj);
+  if (Array.isArray(obj)) {
+    for (let i = 0; i < obj.length; i++) obj[i] = scrubUiLwDeepJs(obj[i]);
+    return obj;
+  }
+  if (obj && typeof obj === "object") {
+    const ks = Object.keys(obj);
+    for (let i = 0; i < ks.length; i++) obj[ks[i]] = scrubUiLwDeepJs(obj[ks[i]]);
+  }
+  return obj;
+}
+
 function mergeLocalCachesIntoState() {
+  try { if (STATE) scrubUiLwDeepJs(STATE); } catch (_) {}
   const tombs = getSoldTombstones();
   const hMap = getLocalHoldMap();
   const lwMap = getLocalLwMap();
@@ -3706,9 +3774,9 @@ function isSys1Standby(r) {
   if (!r || !r.sys1_active || isHolding(r)) return false;
   const st = (r.sys1_card && r.sys1_card.status) || "";
   if (st === "LW_STANDBY") return true;
-  // 后端历史或盘中若因老王暂弱标为 REJECT，只要形态属于 V23 主战核心且无静态硬伤，前端自动保活归入备选池！
+  // 后端历史或盘中若因明暗盘暂弱标为 REJECT，只要形态属于 V23 主战核心且无静态硬伤，前端自动保活归入备选池！
   const pt = String(r.pool_type || "");
-  const isCore = ["PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L"].includes(pt);
+  const isCore = ["LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"].includes(pt);
   return st === "REJECT" && isCore && !hasStaticFatalDefect(r);
 }
 function isSys2Standby(r) {
@@ -3753,7 +3821,7 @@ function hasRealDarkPoolJs(r) {
   return hasVal && !_isZeroLwPairJs(r.lw_mingpan, r.lw_anpan);
 }
 function getBestVerifiedScoreJs(r) {
-  // 严格按「加了老王暗盘后的 100 分制终评分数」判定；未加暗盘返回 null（绝不误杀！）
+  // 严格按「加了暗盘资金后的 100 分制终评分数」判定；未加暗盘返回 null（绝不误杀！）
   if (!hasRealDarkPoolJs(r)) return null;
   const snap = getSystemScoresSnapshot(r);
   const s1 = r.sys1_active ? Number(snap.sys1.score || 0) : 0;
@@ -3762,6 +3830,35 @@ function getBestVerifiedScoreJs(r) {
   const bestStrat = Math.max(s1, s2, s3);
   return bestStrat > 0 ? bestStrat : Number(snap.diag.score || 0);
 }
+function isRowPassingV262FloorJs(r) {
+  if (!r) return false;
+  const pt = String(r.pool_type || "DIAG");
+  const lw3 = r.lw_3layer || {};
+  const lwTier = String(lw3.tier || "none");
+  const snap = getSystemScoresSnapshot(r);
+  const d6 = snap.diag.d6 || r.diag_6d || {};
+  const s1St = (r.sys1_card && r.sys1_card.status) || "";
+  const s2St = (r.sys2_card && r.sys2_card.status) || "";
+  const isS1Core = ["LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"].includes(pt);
+  const s1Pass = Boolean(
+    r.sys1_active && isS1Core
+    && (pt !== "ORTHO_QI" || Number(r.focus_score || 0) >= 46)
+    && s1St !== "REJECT"
+    && (lwTier !== "red" || s1St === "LW_STANDBY")
+  );
+  const s2Pass = Boolean(
+    r.sys2_active && Number(snap.sys2.score || 0) >= 85
+    && s2St !== "REJECT"
+    && (lwTier !== "red" || s2St === "LW_STANDBY")
+  );
+  const s3Pass = Boolean(
+    isSys3Row(r) && Number(d6.pre_total || 0) >= 80
+    && String(d6.lw_sci_level || "") !== "red"
+    && lwTier !== "red"
+  );
+  return s1Pass || s2Pass || s3Pass;
+}
+
 function autoPurgeBelow80Stocks(opts = {}) {
   const rows = Array.isArray(STATE && STATE.rows) ? STATE.rows : [];
   const purgeCodes = [];
@@ -3770,11 +3867,10 @@ function autoPurgeBelow80Stocks(opts = {}) {
   rows.forEach(r => {
     const c = String((r && r.code) || "").trim();
     if (!c) return;
-    // V25.10 铁律：实盘持仓 + 自己手动添加的股票，永久保留绝不自动删除！
-    if (isHolding(r) || isManualAddedStockJs(r)) { kept.push(r); return; }
-    // 严格按「加了暗盘后的终评分数」裁决：未加暗盘(null)暂留待验，加完暗盘 < 80 分自动淘汰删除！
-    const postDpSc = getBestVerifiedScoreJs(r);
-    if (postDpSc !== null && postDpSc < 80) {
+    // V26.2 铁律：实盘持仓 + 自己手动添加的股票 + 尚未刷明暗盘的新股，永久保留绝不自动删除！
+    if (isHolding(r) || isManualAddedStockJs(r) || !hasRealDarkPoolJs(r)) { kept.push(r); return; }
+    // 按 V26.2 各体系验前裸分最低合格线裁决（绝不再一刀切<80误杀四核好股！）
+    if (!isRowPassingV262FloorJs(r)) {
       purgeCodes.push(c);
       purgeNames.push(r.name || c);
     } else {
@@ -3791,7 +3887,7 @@ function autoPurgeBelow80Stocks(opts = {}) {
   if (OPEN_CODE && delSet.has(OPEN_CODE)) closeDetailModal();
   if (opts.showNotice) {
     const preview = purgeNames.slice(0, 4).join("、") + (purgeNames.length > 4 ? ` 等${purgeNames.length}只` : "");
-    showToast(`🧹 已淘汰 <b>${purgeCodes.length}</b> 只加暗盘后低于80分的系统选股：<b>${esc(preview)}</b>（持仓与自己添加的股永久保留）`, "done", 4800);
+    showToast(`🧹 已按分体系裸分合格线移出 <b>${purgeCodes.length}</b> 只不达标/暗盘出逃系统股：<b>${esc(preview)}</b>（持仓与手动自选永久保留）`, "done", 4800);
   }
   if (opts.syncCloud !== false && getPat() && REPO) {
     setTimeout(() => {
@@ -3800,64 +3896,105 @@ function autoPurgeBelow80Stocks(opts = {}) {
         pool => (Array.isArray(pool) ? pool.filter(x => {
           const xc = String((x && x.code) || "").trim();
           if (!delSet.has(xc)) return true;
-          // 云端双重防线：再次确认不删任何自己手动添加或持仓的股票
           if (x && (x.user_added || x.source === "manual" || x.source === "smart" || x.group === "手动自选" || x.group === "一键智选" || Number(x.hold_cost || 0) > 0)) return true;
           return false;
         }) : []),
-        `V25.10 自动淘汰加暗盘低于80分系统股(${purgeCodes.length}只)`,
+        `V26.2 分体系裸分合格线自动清理(${purgeCodes.length}只)`,
         []
       ).then(() => persistStateToGitHub()).catch(() => {});
     }, 180);
   }
   return purgeCodes;
 }
-// V25.14 两层联合优先级引擎：先按6年胜率/赔率+老王成色发【🥇金牌 / 🥈银牌 / 🥉铜牌】，同牌内严格按「含老王终评总分」从高到低排！
-function getMedalPriority(r) {
-  if (!r) return { rank: 9, cls: "", label: "", short: "", score: 0, lwPct: -999 };
+
+// V26.2 三大选股系统直白优先级引擎（四核1~4级 / 圣杯1~3级 / 首板1~3级 + 6年实测胜率与回撤率）
+function getSystemPriorityInfo(r, prefSys) {
+  if (!r) return { rank: 9, sys: "", cls: "", label: "", win: "", dd: "", statLine: "", score: 0, lwPct: -999 };
   const lw3 = r.lw_3layer || {};
   const hasLw = Boolean(lw3.has_lw);
   const lwTier = String(lw3.tier || "none");
   const isVeto = Boolean((r.black_swan && r.black_swan.hit) || (hasLw && lwTier === "red"));
   const pt = String(r.pool_type || "DIAG");
   const snap = getSystemScoresSnapshot(r);
-  const d6 = snap.diag.d6;
-  const da = r.deep_audit || null;
-  const isHeavyOv = Number((da && da.ov_2_12_pct) != null ? da.ov_2_12_pct : 0) >= 25.0;
+  const d6 = snap.diag.d6 || r.diag_6d || {};
   const lwPct = (lw3.tot_pct != null && !isNaN(Number(lw3.tot_pct))) ? Number(lw3.tot_pct) : 0;
+  const isH = isHolding(r);
 
-  // 归属主分（已验老王后的对应体系总分）
   const s1Sc = (r.sys1_active && pt !== "GONG_6L") ? Number(snap.sys1.score || 0) : 0;
   const s2Sc = snap.sys2.has ? Number(snap.sys2.score || 0) : 0;
   const s3Sc = isSys3Row(r) ? Number(snap.diag.score || 0) : 0;
-  const mainSc = Math.max(s1Sc, s3Sc, s2Sc, Number(snap.diag.score || 0));
+  const pre3 = Number(d6.pre_total || 0);
+  const tn = Number(r.hsl || 0);
 
-  if (isVeto) return { rank: 6, cls: "", label: "", short: "", score: mainSc, lwPct };
-  if (!hasLw) return { rank: 4, cls: "", label: "", short: "", score: mainSc, lwPct };
+  const buildS1 = () => {
+    if (!r.sys1_active || pt === "GONG_6L") return null;
+    if (pt === "LOW_QI" || pt === "DI_TO_QI") {
+      return { rank: 1, globalRank: 1.2, sys: "sys1", cls: "gold", label: "🥇 四核1级·最强", win: "胜62.5%", dd: "回撤-5.8%", statLine: "胜62.5% · 回撤-5.8% · 深亏3.4%", score: s1Sc, lwPct };
+    }
+    if (pt === "ORTHO_QI") {
+      return { rank: 2, globalRank: 2.1, sys: "sys1", cls: "silver", label: "🥈 四核2级·次强", win: "胜54.8%", dd: "回撤-8.8%", statLine: "胜54.8% · 回撤-8.8% · 6/6年正", score: s1Sc, lwPct };
+    }
+    if (pt === "TU_DEEP" || pt === "TU_6L") {
+      return { rank: 3, globalRank: 3.1, sys: "sys1", cls: "bronze", label: "🥉 四核3级·次次强", win: "胜45.9%", dd: "回撤-6.0%", statLine: "胜45.9% · 赔率2.17 · 回撤-6.0%", score: s1Sc, lwPct };
+    }
+    if (pt === "PRIME_QI") {
+      return { rank: 4, globalRank: 3.6, sys: "sys1", cls: "p4", label: "🏅 四核4级·补位", win: "胜52.9%", dd: "回撤-5.8%", statLine: "胜52.9% · 回撤-5.8% · 补位", score: s1Sc, lwPct };
+    }
+    return null;
+  };
+  const buildS3 = () => {
+    if (!isSys3Row(r)) return null;
+    if (pre3 >= 84) {
+      return { rank: 3, globalRank: 4.5, sys: "sys3", cls: "warn-p", label: "⚠️ 圣杯3级·死水警戒", win: "胜48.8%", dd: "期望-0.16%", statLine: "84~85极值死水 · 禁重仓", score: s3Sc, lwPct };
+    }
+    if (d6.is_stable) {
+      return { rank: 1, globalRank: 1.0, sys: "sys3", cls: "gold", label: "🥇 圣杯1级·最强", win: "胜61.9~67.5%", dd: "回撤-5.7%", statLine: "胜61.9~67.5% · 回撤-5.7% · 卡玛3.88", score: s3Sc, lwPct };
+    }
+    return { rank: 2, globalRank: 2.2, sys: "sys3", cls: "silver", label: "🥈 圣杯2级·次强", win: "胜55.7~67.3%", dd: "回撤-11.2%", statLine: "胜55.7~67.3% · 回撤-11.2% · 弹性", score: s3Sc, lwPct };
+  };
+  const buildS2 = () => {
+    if (!(r.sys2_active || (isH && r.hold_strategy_id === "sys2_v193"))) return null;
+    if (s2Sc >= 93 || (tn > 0 && tn < 3.0)) {
+      return { rank: 3, globalRank: 4.6, sys: "sys2", cls: "warn-p", label: "⚠️ 首板3级·避坑慎碰", win: "胜32.4~46%", dd: "过热/缩量", statLine: ">=93过热或<3%缩量板 · 慎碰", score: s2Sc, lwPct };
+    }
+    if (tn >= 3.0 && tn <= 6.0 && s2Sc >= 85) {
+      return { rank: 1, globalRank: 2.6, sys: "sys2", cls: "bronze", label: "🥇 首板1级·最强(轻仓)", win: "胜48.1~51.8%", dd: "回撤-4.2~-7.2%", statLine: "胜48.1~51.8% · 回撤-4.2~-7.2% · 轻仓20%", score: s2Sc, lwPct };
+    }
+    return { rank: 2, globalRank: 3.4, sys: "sys2", cls: "bronze", label: "🥈 首板2级·次强(轻仓)", win: "胜45.7~46.5%", dd: "回撤-8.9%", statLine: "胜45.7~46.5% · 回撤-8.9% · 轻仓20%", score: s2Sc, lwPct };
+  };
 
-  const lwStrongOrGreen = (lwTier === "green") || Boolean(d6 && (d6.lw_sci_level === "strong" || d6.lw_sci_level === "good"));
-  const isH = isHolding(r);
-  const isLowQi = Boolean(r.sys1_active && (pt === "LOW_QI" || pt === "DI_TO_QI") && (isH || isSys1Featured(r)));
-  const isS3Stable = Boolean(isSys3Row(r) && d6 && d6.is_stable);
-  const isTuOrPrime = Boolean(r.sys1_active && (pt === "TU_DEEP" || pt === "TU_6L" || pt === "PRIME_QI") && (isH || isSys1Featured(r)));
-  const isS3Flex = Boolean(isSys3Row(r) && (!d6 || !d6.is_stable));
-  const isS2Lock = Boolean((r.sys2_active || (isH && r.hold_strategy_id === "sys2_v193")) && (isH || isSys2Featured(r)));
+  let picked = null;
+  if (prefSys === "sys1") picked = buildS1();
+  else if (prefSys === "sys2") picked = buildS2();
+  else if (prefSys === "sys3") picked = buildS3();
+  if (!picked) {
+    const cands = [buildS3(), buildS1(), buildS2()].filter(Boolean);
+    cands.sort((a, b) => a.globalRank - b.globalRank);
+    picked = cands[0] || null;
+  }
+  if (!picked) {
+    return { rank: 9, globalRank: 9, sys: "", cls: "", label: "", win: "", dd: "", statLine: "", score: Math.max(s1Sc, s3Sc, s2Sc, Number(snap.diag.score || 0)), lwPct };
+  }
+  if (isVeto) return Object.assign({}, picked, { rank: 7, globalRank: 7, cls: "warn-p" });
+  if (!hasLw) return Object.assign({}, picked, { globalRank: picked.globalRank + 0.5 });
+  return picked;
+}
 
-  // 🥇 金牌·第1顺位：6年最稳王牌基因（低灯启/底转启 62.5%胜率 或 圣杯企稳优先）+ 老王健康绿灯吸筹 + 非重压
-  if ((isLowQi || isS3Stable) && lwStrongOrGreen && !isHeavyOv) {
-    const why = isLowQi ? "低灯启·胜率62.5%" : "圣杯企稳·6/6年正";
-    return { rank: 1, cls: "gold", label: "🥇 金牌·第1顺位", short: `🥇金牌(${why})`, score: isLowQi ? s1Sc : s3Sc, lwPct };
-  }
-  // 🥈 银牌·第2顺位：强突深水(赔率2.17)/封神纯启(胜率56.2%) + 老王健康，或金牌基因但老王黄灯洗盘/圣杯弹性票
-  if (((isTuOrPrime || isS3Flex) && lwStrongOrGreen && !isHeavyOv) || ((isLowQi || isS3Stable) && !isHeavyOv)) {
-    const why = isTuOrPrime ? (pt === "PRIME_QI" ? "封神纯启" : "强突·赔率2.17") : (isS3Flex ? "圣杯弹性" : "洗盘降档");
-    return { rank: 2, cls: "silver", label: "🥈 银牌·第2顺位", short: `🥈银牌(${why})`, score: isTuOrPrime ? s1Sc : Math.max(s3Sc, s1Sc), lwPct };
-  }
-  // 🥉 铜牌·第3顺位：首板纯锁(轻仓增强15%~20%·严格≤+0.5%挂-1.5%) 或 次级重压/洗盘补位
-  if (isS2Lock || isTuOrPrime || isS3Flex || isLowQi || isS3Stable) {
-    const why = isS2Lock ? "首板轻仓·6/6年正" : "观察补位";
-    return { rank: 3, cls: "bronze", label: "🥉 铜牌·第3顺位", short: `🥉铜牌(${why})`, score: isS2Lock ? s2Sc : mainSc, lwPct };
-  }
-  return { rank: 5, cls: "", label: "", short: "", score: mainSc, lwPct };
+function getMedalPriority(r) {
+  const pref = ACTIVE_ROOM === "sys1" ? "sys1" : (ACTIVE_ROOM === "sys2" ? "sys2" : (ACTIVE_ROOM === "sys3" ? "sys3" : ""));
+  const p = getSystemPriorityInfo(r, pref);
+  return {
+    rank: p.globalRank != null ? p.globalRank : p.rank,
+    subRank: p.rank,
+    cls: p.cls,
+    label: p.label,
+    short: p.label,
+    win: p.win,
+    dd: p.dd,
+    statLine: p.statLine,
+    score: p.score,
+    lwPct: p.lwPct,
+  };
 }
 
 function sortByMedalThenScore(a, b) {
@@ -3871,8 +4008,7 @@ function sortByMedalThenScore(a, b) {
 function isHubFeatured(r) {
   if (!r || isHolding(r) || isManualAddedStockJs(r)) return false;
   if (String(r.pool_type || "") === "GONG_6L" && !r.sys2_active && !isSys3Row(r)) return false;
-  const bSc = getBestVerifiedScoreJs(r);
-  if (bSc !== null && bSc < 80) return false;
+  if (hasRealDarkPoolJs(r) && !isRowPassingV262FloorJs(r)) return false;
   return isSys1Featured(r) || isSys2Featured(r) || isSys3Row(r);
 }
 function isHubStandby(r) { return !isHolding(r) && !isHubFeatured(r) && (isSys1Standby(r) || isSys2Standby(r)); }
@@ -3925,19 +4061,21 @@ function getRoomRows(room) {
   if (room === "sys1") {
     const base = rows.filter(r => r.sys1_active && (String(r.pool_type || "") !== "GONG_6L" || isHolding(r))).slice().sort(sortByMedalThenScore);
     const sub = SUB_FILTER.sys1;
-    if (sub === "prime") return base.filter(r => String(r.pool_type || "") === "PRIME_QI" || isPrime5Stock(r));
     if (sub === "steady") return base.filter(r => ["LOW_QI", "DI_TO_QI"].includes(String(r.pool_type || "")));
+    if (sub === "ortho") return base.filter(r => String(r.pool_type || "") === "ORTHO_QI");
     if (sub === "deep") return base.filter(r => ["TU_DEEP", "TU_6L"].includes(String(r.pool_type || "")));
+    if (sub === "prime") return base.filter(r => String(r.pool_type || "") === "PRIME_QI");
     if (sub === "t1") return base.filter(r => r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP"));
     if (sub === "wait_lw") return base.filter(r => r.sys1_card && r.sys1_card.status === "WAIT_LW");
     if (sub === "standby") return base.filter(isSys1Standby);
     if (sub === "reject") return base.filter(isSys1HardReject);
     return base;
   }
-  const base2 = rows.filter(r => r.sys2_active);
+  const base2 = rows.filter(r => r.sys2_active).slice().sort(sortByMedalThenScore);
   const sub2 = SUB_FILTER.sys2;
-  if (sub2 === "dual") return base2.filter(r => Array.isArray(r.sys2_hits) && r.sys2_hits[0] && r.sys2_hits[0].sub_tag === "F05_LOCK_VAC_DUAL");
-  if (sub2 === "f05") return base2.filter(r => r.sys2_card && r.sys2_card.cond_id === "COND_F05_LOCK");
+  if (sub2 === "p1") return base2.filter(r => getSystemPriorityInfo(r, "sys2").rank === 1);
+  if (sub2 === "p2") return base2.filter(r => getSystemPriorityInfo(r, "sys2").rank === 2);
+  if (sub2 === "p3") return base2.filter(r => getSystemPriorityInfo(r, "sys2").rank === 3);
   if (sub2 === "t1") return base2.filter(r => r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP"));
   if (sub2 === "standby") return base2.filter(isSys2Standby);
   if (sub2 === "reject") return base2.filter(isSys2HardReject);
@@ -3945,18 +4083,11 @@ function getRoomRows(room) {
   if (room === "sys3") {
     let base3 = rows.filter(isSys3Row);
     const sub3 = SUB_FILTER.sys3 || "all";
-    if (sub3 === "c") base3 = base3.filter(r => r.diag_6d && r.diag_6d.is_stable && Number(r.diag_6d.pre_total || 0) >= 80);
-    else if (sub3 === "e82") base3 = base3.filter(r => r.diag_6d && Number(r.diag_6d.pre_total || 0) >= 82);
-    else if (sub3 === "above") base3 = base3.filter(r => Number(r.change_pct || 0) >= 0);
-    else if (sub3 === "under") base3 = base3.filter(r => Number(r.change_pct || 0) < 0);
+    if (sub3 === "p1") base3 = base3.filter(r => getSystemPriorityInfo(r, "sys3").rank === 1);
+    else if (sub3 === "p2") base3 = base3.filter(r => getSystemPriorityInfo(r, "sys3").rank === 2);
+    else if (sub3 === "p3") base3 = base3.filter(r => getSystemPriorityInfo(r, "sys3").rank === 3);
     else if (sub3 === "wait_lw") base3 = base3.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw));
-    // V25.10 铁律：企稳非飞刀永远排最前（6年实测企稳排榜胜过原高分+100%收益、卡玛翻倍！）
-    return base3.slice().sort((a, b) => {
-      const sa = (a.diag_6d && a.diag_6d.is_stable) ? 1 : 0;
-      const sb = (b.diag_6d && b.diag_6d.is_stable) ? 1 : 0;
-      if (sb !== sa) return sb - sa;
-      return sortWatchlistByScoreDesc(a, b);
-    });
+    return base3.slice().sort(sortByMedalThenScore);
   }
   let baseD = rows.filter(isDiagStudioRow);
   const subD = SUB_FILTER.diag || "all";
@@ -4079,16 +4210,16 @@ function updateTopControls() {
     const staleCnt = rows.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && getLwAgeMinutesJs(r.lw_ts) >= 20).length;
     if (unvCnt > 0) {
       btnLw.className = "top-chip lw-fast-btn";
-      btnLw.innerHTML = `⚡ 验老王<span id="tsBtnLw">(${unvCnt}未验)</span>`;
+      btnLw.innerHTML = `⚡ 一键刷新暗盘<span id="tsBtnLw">(${unvCnt}待刷)</span>`;
     } else if (staleCnt > 0) {
       btnLw.className = "top-chip lw-fast-btn";
-      btnLw.innerHTML = `🔄 复验老王<span id="tsBtnLw">(${staleCnt}过期)</span>`;
+      btnLw.innerHTML = `🔄 复刷暗盘<span id="tsBtnLw">(${staleCnt}过期)</span>`;
     } else if (rows.length > 0) {
       btnLw.className = "top-chip lw-fast-btn all-fresh";
-      btnLw.innerHTML = `✅ 老王已全验<span id="tsBtnLw"></span>`;
+      btnLw.innerHTML = `✅ 暗盘已全刷<span id="tsBtnLw"></span>`;
     } else {
       btnLw.className = "top-chip lw-fast-btn";
-      btnLw.innerHTML = `⚡ 验老王<span id="tsBtnLw"></span>`;
+      btnLw.innerHTML = `⚡ 一键刷新暗盘<span id="tsBtnLw"></span>`;
     }
   }
   syncLivePhaseBanner();
@@ -4099,18 +4230,18 @@ function getLivePhaseBannerState() {
   const isWk = (now.dow >= 1 && now.dow <= 5);
   const m = now.mins;
   if (isWk && m >= 555 && m < 565) {
-    return { cls: "p-warn", txt: "⏰ 【09:15~09:25 集合竞价】虚拟撮合无真实成交·别验老王！静等 09:25 开盘价定型后再下单" };
+    return { cls: "p-warn", txt: "⏰ 【09:15~09:25 集合竞价】虚拟撮合无真实成交·别刷暗盘！静等 09:25 开盘价定型后再下单" };
   }
   if (isWk && m >= 565 && m < 570) {
     return { cls: "p-gold", txt: "🔥 【09:25~09:30 黄金挂单窗】开盘价已定！超弃买线直接弃 ｜ 低开直买带直接买 ｜ 平/微高开挂 -1.2%(首板 -1.5%)" };
   }
   if (isWk && m >= 570 && m <= 585) {
-    return { cls: "p-cyan", txt: "⚡ 【09:30~09:45 二次防雷窗】09:33~09:40 刷一次老王：未成交挂单亮红灯立刻撤单 ｜ 09:30~09:52 早盘洗盘缓冲勿慌" };
+    return { cls: "p-cyan", txt: "⚡ 【09:30~09:45 二次防雷窗】09:33~09:40 刷一次明暗盘：未成交挂单亮红灯立刻撤单 ｜ 09:30~09:52 早盘洗盘缓冲勿慌" };
   }
   if (isWk && m > 585 && m < 885) {
-    return { cls: "p-calm", txt: "🛡️ 【盘中纪律】盘中深砸 -2% 以下绝不手痒抄底 · 挂单未触即弃 · 持仓破硬损一秒清 · 14:45 尾盘必验老王" };
+    return { cls: "p-calm", txt: "🛡️ 【盘中纪律】盘中深砸 -2% 以下绝不手痒抄底 · 挂单未触即弃 · 持仓破硬损一秒清 · 14:45 尾盘必刷暗盘" };
   }
-  return { cls: "p-calm", txt: "✅ 【尾盘/盘后把关】先验透老王锁住有效暗盘（淘汰<80分/出逃票） · 明早 09:15~09:25 别验老王，09:25 定型直接下单" };
+  return { cls: "p-calm", txt: "✅ 【尾盘/盘后把关】先验透明暗盘锁住有效暗盘（淘汰<80分/出逃票） · 明早 09:15~09:25 别刷暗盘，09:25 定型直接下单" };
 }
 function syncLivePhaseBanner() {
   const el = document.getElementById("livePhaseTip");
@@ -4124,23 +4255,23 @@ function buildV25CdgStripHtml() {
   const k = (STATE && STATE.v25_cdg_meta && STATE.v25_cdg_meta.m6_cluster_k != null)
     ? Number(STATE.v25_cdg_meta.m6_cluster_k)
     : rows.filter(x => x && x.diag_6d && Number(x.diag_6d.pre_total || 0) >= 80 && !x.diag_6d.is_zombie).length;
-  const kTxt = k >= 8 ? `🔥 群体大共振(K=${k}·满火力)` : (k >= 5 ? `🟢 中度共振(K=${k}·标准仓)` : `🟡 孤立零星(K=${k}·建议观望/极轻仓)`);
+  const kTxt = k >= 8 ? `🔥 群体大共振(K=${k}·满火力)` : (k >= 5 ? `🟢 中度共振(K=${k}·标准仓)` : `🟡 孤立零星(K=${k}·轻仓防震)`);
   const ph = getLivePhaseBannerState();
   return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);font-size:11.5px;line-height:1.55;">
-    <div style="font-weight:700;color:#fbbf24;">⚡ V25.14 🥇金→🥈银→🥉铜顺位定版（已砍6灯攻 · 同牌按含老王总分从高到低买） ｜ 今日圣杯共振：${kTxt}</div>
+    <div style="font-weight:700;color:#fbbf24;">⚡ V26.2 三系统1~4级优先级定版（独立正交四图 · 止损-3.5% · 各自裸分合格线） ｜ 今日圣杯共振：${kTxt}</div>
     <div id="livePhaseTip" class="phase-clock-bar ${ph.cls}">${esc(ph.txt)}</div>
     <div class="medal-legend-grid">
-      <div class="ml-card g"><b>🥇 金牌·主战重仓</b>：圣杯企稳(<b>+193%~+360%</b>·回撤-8.5%) / 低灯启(胜率<b>62.5%</b>·最长连亏3笔) · 有钱优先全上</div>
-      <div class="ml-card s"><b>🥈 银牌·进攻补位</b>：强突深水(赔率<b>2.17</b>·利润高) / 封神纯启(胜率<b>56.2%</b>) · 金牌买完还有仓位再补</div>
-      <div class="ml-card b"><b>🥉 铜牌·首板轻仓</b>：首板纯锁(<b>能赚·6/6年全正</b>·6年+31%·回撤仅<b>-3.9%</b>) · 15%~20%轻仓增强，严守≤+0.5%挂-1.5%</div>
+      <div class="ml-card g"><b>🥇 1级·最强</b>：圣杯1级(80~83企稳·胜<b>61.9~67.5%</b>·回撤<b>-5.7%</b>·卡玛3.88) / 四核1级(低灯启·胜<b>62.5%</b>·回撤<b>-5.8%</b>)</div>
+      <div class="ml-card s"><b>🥈 2级·次强</b>：四核2级正交启(6年<b>+208~234%</b>·胜<b>54.8%</b>·回撤<b>-8.8%</b>·6/6年正) / 圣杯2级弹性(胜<b>55.7%</b>)</div>
+      <div class="ml-card b"><b>🥉 3~4级·补位/轻仓</b>：四核3级强突(赔率<b>2.17</b>) / 四核4级纯启 / 首板1级(换3~6%·胜<b>48.1~51.8%</b>·回撤<b>-4.2%</b>·轻仓20%)</div>
     </div>
     <details class="clock-guide-fold">
-      <summary><span>📌 怕忘必看：早盘 4 步实盘操盘纪律（何时验老王 · 何时挂单 · 何时撤单）</span><span>展开 ▾</span></summary>
+      <summary><span>📌 怕忘必看：V26.2 实测最优早盘买卖与止损纪律（含周五/周一分系统规则）</span><span>展开 ▾</span></summary>
       <div class="clock-guide-body">
-        <div><b>① 前一天 14:45~15:00（第一道把关）</b>：必验老王，淘汰 &lt;80 分和暗盘出逃票；系统自动锁住有效暗盘，次日开盘前绝不清零。</div>
-        <div><b>② 次日 09:15~09:25（集合竞价·别白点老王）</b>：虚拟撮合无真实成交，验不到当天流入流出；静等 <b>09:25</b> 最终开盘价定型即可。</div>
-        <div><b>③ 次日 09:25~09:30（开盘定型·照表下单）</b>：直接看每只股底部的 <b>明09:25</b> 策略条——超弃买红线（&lt;-3.5% 或高开超 +1.5%，首板 &gt;+0.5%）<b>直接放弃</b>；低开直买带直接买；平开/微高开统一挂 <b>-1.2%</b>（首板 <b>-1.5%</b>），未触即弃。<b>绝不贪便宜往 -2% 以下挂，也绝不盘中手痒抄深砸飞刀！</b></div>
-        <div><b>④ 次日 09:33~09:40（连续竞价·二次防雷）</b>：开盘 3 分钟成交稳定后再刷一次老王——<b>未成交挂单若亮红灯出逃直接撤单</b>；已成交/持仓注意 <b>09:30~09:52</b> 属洗盘缓冲勿慌，但破硬止损（圣杯 -3.5% / 四核 -4.5% / 首板 -5.2%）一秒不留。</div>
+        <div><b>① 严禁 T0 尾盘抢买</b>：前一天 14:45~15:00 先点「⚡一键刷新暗盘」把关，系统自动锁住有效明暗盘，绝不清零。</div>
+        <div><b>② 次日 09:25 定型挂低吸（未触即弃）</b>：🔥<b>超短圣杯</b>开-3.5%~-0.5%直买/挂<b>-1.5%</b>(>+0.5%弃，<b>周四/周五最赚不禁周五</b>)；🏆<b>四核波段</b>开-3.5%~-0.8%直买/挂<b>-1.2%</b>(>+1.5%弃，<b>避周五买</b>)；🔷<b>首板纯锁</b>挂<b>-2.0%</b>(>+1.0%弃，<b>避周一买</b>·20%轻仓)。</div>
+        <div><b>③ 全线统一严控止损 -3.0% ~ -3.5%</b>：深亏从12%~23%骤降至2.5%~6.4%！圣杯走<b>隔夜落袋</b>或<b>4日撑压(-3%砍/+3%保/触压高抛)</b>；四核走<b>+5%高抛(4日闭环)</b>；首板走<b>4~5日撑压闭环</b>。</div>
+        <div><b>④ 09:33~09:40 复刷暗盘防雷</b>：未成交挂单若暗盘亮红灯出逃直接撤单；持仓亮独立四图双图负面红牌[落/雷/炸/破]立刻离场。</div>
       </div>
     </details>
   </div>`;
@@ -4251,7 +4382,7 @@ function renderDailyBriefPanel() {
         const p5Tag = isPrime5Stock(r) ? `<span style="color:#facc15;font-weight:900;">👑极品5条·</span>` : "";
         return `<div class="bp-line" onclick="openStockDetail('${esc(r.code)}','sys1')"><span>${p5Tag}<b>${esc(r.name)}</b> 吸 ${Number(ru.buy_lo || 0).toFixed(2)}~${Number(ru.buy_hi || 0).toFixed(2)}</span><span style="color:var(--down);">${esc(calcSharesLine(r, "sys1").split("·")[0] || "")}</span></div>`;
       }).join("")
-    : `<div class="bp-empty">暂无合规可买（大盘暂锁或待老王过关）</div>`;
+    : `<div class="bp-empty">暂无合规可买（大盘暂锁或待明暗盘过关）</div>`;
 
   const s2Lines = s2Buy.length
     ? s2Buy.map(r => {
@@ -4282,7 +4413,7 @@ function renderDailyBriefPanel() {
 }
 
 // V23.0 四级极准提醒分类器：
-// lvl=1(🔴急促双响·持仓走坏死命令/黑天鹅) | lvl=2(🟢强响·S+/S/A/F05黄金买带) | lvl=3(🟡温和单响·强突深水或持仓卖半位) | lvl=4(⚪绝对静默·未验老王/自选/否决)
+// lvl=1(🔴急促双响·持仓走坏死命令/黑天鹅) | lvl=2(🟢强响·S+/S/A/F05黄金买带) | lvl=3(🟡温和单响·强突深水或持仓卖半位) | lvl=4(⚪绝对静默·未刷明暗盘/自选/否决)
 function evalV23FourLevelAlerts() {
   const rows = STATE.rows || [];
   const alerts = [];
@@ -4315,7 +4446,7 @@ function evalV23FourLevelAlerts() {
       const isS2 = r.hold_strategy_id === "sys2_v193";
       const isTu = (pt === "TU_DEEP" || pt === "TU_6L");
       const isGong = (pt === "GONG_6L");
-      const hardLine = isS2 ? -5.2 : -4.5;
+      const hardLine = -3.5;
       const splitLine = isTu ? 5.0 : 3.5;
       const hasBadRed = Array.isArray(r.bad_red_tags) && r.bad_red_tags.length > 0 && !isZt;
       const isT1Weak = Number(r.hold_trade_days || 0) === 1 && pnl <= -2.0 && r.vwap_hold === false;
@@ -4325,7 +4456,7 @@ function evalV23FourLevelAlerts() {
       } else if (hasBadRed) {
         alerts.push({ lvl: 1, cls: "stop lvl1", code: c, sys: isS2 ? "sys2" : "sys1", txt: `🔴一级·${r.name} 亮[${r.bad_red_tags.join("/")}]走坏秒走` });
       } else if (lwRed) {
-        alerts.push({ lvl: 1, cls: "stop lvl1", code: c, sys: isS2 ? "sys2" : "sys1", txt: `🔴一级·${r.name} 老王暗盘出逃快撤` });
+        alerts.push({ lvl: 1, cls: "stop lvl1", code: c, sys: isS2 ? "sys2" : "sys1", txt: `🔴一级·${r.name} 暗盘资金出逃快撤` });
       } else if (isT1Weak) {
         alerts.push({ lvl: 1, cls: "stop lvl1", code: c, sys: isS2 ? "sys2" : "sys1", txt: `🔴一级·${r.name} 次日-2%压均价14:50速砍` });
       } else if (half > 0 && pnl <= 0.3) {
@@ -4338,7 +4469,7 @@ function evalV23FourLevelAlerts() {
       return;
     }
 
-    // 非持仓：严格执行「未验老王绝对静默 + 否决/涨停/黑天鹅静默」
+    // 非持仓：严格执行「未刷明暗盘绝对静默 + 否决/涨停/黑天鹅静默」
     if (!hasLw || lwRed || bs || isZt) return;
 
     const ru1 = r.sys1_card && r.sys1_card.ruler;
@@ -4380,13 +4511,13 @@ function renderAlertRadarStrip() {
   const chips = alerts.slice(0, 6).map(a => `<button type="button" class="radar-chip ${a.cls}" onclick="openStockDetail('${esc(a.code)}','${a.sys}')">${esc(a.txt)}</button>`);
   if (unverifiedStratCodes.length > 0) {
     const codeArrStr = JSON.stringify(unverifiedStratCodes.slice(0, 12)).replace(/"/g, "'");
-    chips.push(`<button type="button" class="radar-chip lw-miss" onclick="goFetchLaowang(${codeArrStr},'')">⚡ 有 ${unverifiedStratCodes.length} 只策略/持仓股未刷老王 · 点此一键验资</button>`);
+    chips.push(`<button type="button" class="radar-chip lw-miss" onclick="goFetchLaowang(${codeArrStr},'')">⚡ 有 ${unverifiedStratCodes.length} 只策略/持仓股未刷明暗盘 · 点此一键验资</button>`);
   }
   const lvl1Cnt = alerts.filter(x => x.lvl === 1).length;
   const lvl2Cnt = alerts.filter(x => x.lvl === 2).length;
   const hdTxt = lvl1Cnt > 0
     ? `🚨 一级持仓生死警报（${lvl1Cnt}项必看 · 共${alerts.length}项）`
-    : (lvl2Cnt > 0 ? `🟢 二级黄金买带触发（${lvl2Cnt}项 · 已过老王验资）` : `⏳ 盘中实时状态提醒（点卡片直达）`);
+    : (lvl2Cnt > 0 ? `🟢 二级黄金买带触发（${lvl2Cnt}项 · 已过明暗盘验资）` : `⏳ 盘中实时状态提醒（点卡片直达）`);
   el.innerHTML = `
     <div class="radar-hd">${hdTxt}</div>
     <div class="radar-items">${chips.join("")}</div>
@@ -4440,34 +4571,32 @@ function renderRoomSubHeader() {
 
   if (ACTIVE_ROOM === "sys3") {
     const s3Rows = rows.filter(isSys3Row);
-    const cC = s3Rows.filter(r => r.diag_6d && r.diag_6d.is_stable && Number(r.diag_6d.pre_total || 0) >= 80).length;
-    const c82 = s3Rows.filter(r => r.diag_6d && Number(r.diag_6d.pre_total || 0) >= 82).length;
-    const cAbv = s3Rows.filter(r => Number(r.change_pct || 0) >= 0).length;
-    const cUnd = s3Rows.filter(r => Number(r.change_pct || 0) < 0).length;
+    const cP1 = s3Rows.filter(r => getSystemPriorityInfo(r, "sys3").rank === 1).length;
+    const cP2 = s3Rows.filter(r => getSystemPriorityInfo(r, "sys3").rank === 2).length;
+    const cP3 = s3Rows.filter(r => getSystemPriorityInfo(r, "sys3").rank === 3).length;
     const cWL3 = s3Rows.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw)).length;
     const kNow = (STATE && STATE.v25_cdg_meta && STATE.v25_cdg_meta.m6_cluster_k != null) ? Number(STATE.v25_cdg_meta.m6_cluster_k) : s3Rows.length;
     const kBanner = kNow < 5
-      ? `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1.2px solid rgba(251,191,36,0.68);color:#fef08a;font-size:11.5px;font-weight:800;line-height:1.48;">🟡 <b>孤立零星共振预警（当前 K=${kNow} &lt; 5）</b>：6年实测孤立信号单笔仅 +0.02%，建议<b>观望或极轻仓</b>，等群体共振 K≥5 再重手！</div>`
+      ? `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1.2px solid rgba(251,191,36,0.68);color:#fef08a;font-size:11.5px;font-weight:800;line-height:1.48;">🟡 <b>孤立零星共振（当前 K=${kNow} &lt; 5）</b>：按动态K仓位降为 <b>35% 轻仓</b>，优先挑 <b>🥇圣杯1级(80~83分企稳)</b>！</div>`
       : (kNow >= 8
-        ? `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,0.16);border:1.2px solid rgba(34,229,139,0.62);color:#6ee7b7;font-size:11.5px;font-weight:800;line-height:1.48;">🔥 <b>群体大共振达标（当前 K=${kNow} ≥ 8）</b>：优先挑排在前面的<b>🛡️企稳非飞刀</b>股，次日09:25开 <b>-3.5%~-0.8%</b> 直买，否则挂 <b>-1.2%</b> 低吸满火力执行！</div>`
-        : `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(56,189,248,0.14);border:1.2px solid rgba(125,211,252,0.52);color:#bae6fd;font-size:11.5px;font-weight:800;line-height:1.48;">🟢 <b>中度群体共振（当前 K=${kNow}，5~7只）</b>：按标准仓执行，优先选排在前面的<b>🛡️企稳非飞刀</b>股。</div>`);
+        ? `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(16,185,129,0.16);border:1.2px solid rgba(34,229,139,0.62);color:#6ee7b7;font-size:11.5px;font-weight:800;line-height:1.48;">🔥 <b>群体大共振达标（当前 K=${kNow} ≥ 8 · 满火力）</b>：优先 <b>🥇圣杯1级(胜61.9~67.5%·回撤-5.7%)</b>，09:25开 -3.5%~-0.5% 直买，否则挂 <b>-1.5%</b>(>+0.5%弃)！</div>`
+        : `<div style="margin-bottom:7px;padding:7px 10px;border-radius:10px;background:rgba(56,189,248,0.14);border:1.2px solid rgba(125,211,252,0.52);color:#bae6fd;font-size:11.5px;font-weight:800;line-height:1.48;">🟢 <b>中度群体共振（当前 K=${kNow}，5~7只）</b>：按 <b>70% 标准仓</b>执行，优先 <b>🥇圣杯1级(80~83分企稳)</b>。</div>`);
     wrap.innerHTML = `
       ${kBanner}
       <details class="guide-fold">
-        <summary><span>📖 V25.12 终极超短圣杯纪律（09:25开-3.5%~-0.8%直买 / 否则挂-1.2% / 隔夜落袋）</span><span>展开 ▾</span></summary>
+        <summary><span>📖 🔥 V26.2 超短圣杯1~3级（甜蜜80~83分 · 挂-1.5%禁>+0.5% · 隔夜/4日撑压 · 周四五最赚）</span><span>展开 ▾</span></summary>
         <div class="guide-body">
-          <div>• <b>选股硬线（验前≥80分 · 严排亏损股 · 🛡️企稳自动排最前）</b>：①低位安全垫(年线≤55%且60日≤+20%) ②上方套牢≤16%且盈亏比≥1.4 ③非6灯追高且无毒药倍量/滞涨 ④日均成交≥3000万且<b>严格屏蔽ST/亏损股</b>。</div>
-          <div>• <b>🥇 主力买法（6年+306%~+360% · 回撤-7.8%~-10.2% · 卡玛3.05~3.60 · 6/6年全正）</b>：次日 <b>09:25</b> 看集合竞价——<b>低开&lt;-3.5%或高开&gt;+1.5%直接弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b> 限价低吸（未触即弃、绝不往-2%以下挂）→ <b>买后次日收盘隔夜落袋</b>（盘中破 <b>-3.5%</b> 硬砍、涨停豁免）。</div>
-          <div>• <b>🥈 备用买法（6年+185% · 6/6年全正）</b>：仅当<b>当天14:45~14:55老王明确净流入承接</b>时可尾盘买，但<b>严禁隔夜卖</b>，必须拿<b>3~5天走5日撑压保本闭环</b>（破真撑/-3.5%砍、+3.5%抬保本、触强压止盈、满5日清）。</div>
+          <div>• <b>🥇 圣杯1级·最强（80~83分企稳 · 胜61.9~67.5% · 回撤-5.7% · 卡玛3.88 · 6/6年正）</b>：广度≥40% + 动态K仓位，全场第一印钞机。</div>
+          <div>• <b>🥈 圣杯2级·次强（80~83分弹性 · 胜55.7~67.3% · 回撤-11.2%）</b> ｜ <b>⚠️ 圣杯3级·死水警戒（84~85分反亏-0.16%，严禁重仓）</b>。</div>
+          <div>• <b>🎯 V26.2最优买卖</b>：09:25开 <b>-3.5%~-0.5%</b> 直买，否则挂 <b>-1.5%</b>(>+0.5%弃，次选挂-1.2%禁>+1.5%)；卖法选<b>隔夜破-3.5%硬砍</b>(极低回撤)或<b>4日撑压(-3%砍/+3%保/触压高抛·PF3.31)</b>；<b>周四/周五最赚绝不禁周五</b>！</div>
         </div>
       </details>
       <div class="sub-tabs" data-html2canvas-ignore="true">
-        <button class="stab ${SUB_FILTER.sys3 === 'all' ? 'active' : ''}" onclick="setSubFilter('sys3','all')">全部圣杯·企稳优先 (${s3Rows.length})</button>
-        <button class="stab ${SUB_FILTER.sys3 === 'c' ? 'active' : ''}" onclick="setSubFilter('sys3','c')">🛡️ 仅看企稳 (${cC})</button>
-        <button class="stab ${SUB_FILTER.sys3 === 'e82' ? 'active' : ''}" onclick="setSubFilter('sys3','e82')">👑 82+参考 (${c82})</button>
-        <button class="stab ${SUB_FILTER.sys3 === 'above' ? 'active' : ''}" onclick="setSubFilter('sys3','above')">📈 水上企稳 (${cAbv})</button>
-        <button class="stab ${SUB_FILTER.sys3 === 'under' ? 'active' : ''}" onclick="setSubFilter('sys3','under')">🌊 水下错杀 (${cUnd})</button>
-        <button class="stab ${SUB_FILTER.sys3 === 'wait_lw' ? 'active' : ''}" onclick="setSubFilter('sys3','wait_lw')">⏳ 待验 (${cWL3})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'all' ? 'active' : ''}" onclick="setSubFilter('sys3','all')">全部圣杯 (${s3Rows.length})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'p1' ? 'active' : ''}" onclick="setSubFilter('sys3','p1')">🥇 圣杯1级·最强 (${cP1})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'p2' ? 'active' : ''}" onclick="setSubFilter('sys3','p2')">🥈 圣杯2级·次强 (${cP2})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'p3' ? 'active' : ''}" onclick="setSubFilter('sys3','p3')">⚠️ 3级死水警戒 (${cP3})</button>
+        <button class="stab ${SUB_FILTER.sys3 === 'wait_lw' ? 'active' : ''}" onclick="setSubFilter('sys3','wait_lw')">⏳ 待刷暗盘 (${cWL3})</button>
         <button class="batch-del-inline js-batch-del-btn" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
       </div>
     `;
@@ -4476,26 +4605,29 @@ function renderRoomSubHeader() {
 
   if (ACTIVE_ROOM === "sys1") {
     const s1Rows = rows.filter(r => r.sys1_active && (String(r.pool_type || "") !== "GONG_6L" || isHolding(r)));
-    const cPrime = s1Rows.filter(r => String(r.pool_type || "") === "PRIME_QI" || isPrime5Stock(r)).length;
-    const cSteady = s1Rows.filter(r => ["LOW_QI", "DI_TO_QI"].includes(String(r.pool_type || ""))).length;
-    const cDeep = s1Rows.filter(r => ["TU_DEEP", "TU_6L"].includes(String(r.pool_type || ""))).length;
+    const cL1 = s1Rows.filter(r => ["LOW_QI", "DI_TO_QI"].includes(String(r.pool_type || ""))).length;
+    const cL2 = s1Rows.filter(r => String(r.pool_type || "") === "ORTHO_QI").length;
+    const cL3 = s1Rows.filter(r => ["TU_DEEP", "TU_6L"].includes(String(r.pool_type || ""))).length;
+    const cL4 = s1Rows.filter(r => String(r.pool_type || "") === "PRIME_QI").length;
     const cT1 = s1Rows.filter(r => r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP")).length;
     const cSb = s1Rows.filter(isSys1Standby).length;
     const cRj = s1Rows.filter(isSys1HardReject).length;
     wrap.innerHTML = `
       <details class="guide-fold">
-        <summary><span>📖 🏆 V25.14 四核精锐纪律（已砍6灯攻 · 🥇低灯启 → 🥈强突/纯启 · 09:25挂-1.2%）</span><span>展开 ▾</span></summary>
+        <summary><span>📖 🏆 V26.2 四核波段1~4级（已纳入正交高频启 · 挂-1.2% · 硬损-3.5% · +5%高抛4日闭环 · 避周五）</span><span>展开 ▾</span></summary>
         <div class="guide-body">
-          <div>• <b>🎯 统一最优次日买法（6年卡玛冠军 · 严禁挂≤-1.5%）</b>：次日 <b>09:25</b> 只要<b>低开&lt;-3.5%或高开&gt;+1.5%直接弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 统一挂 <b>-1.2%</b>（稳健可挂-1.0%）低吸，未触即弃。</div>
-          <div>• <b>🥇 金牌·低灯启/底转启（胜率62.5%·PF1.95·最长连亏3笔）</b>：破 -4.5% / 5日线 / 红牌秒走，冲 <b>+3.5%</b> 卖半、余半保本顺5日线。</div>
-          <div>• <b>🥈 银牌·强突深水（赔率2.17·利润第一） &amp; 封神纯启</b>：强突冲 <b>+5%</b> 卖半、封神纯启冲 <b>+3.5%</b> 卖半（已永久淘汰6年0期望的真龙6灯攻）。</div>
+          <div>• <b>🥇 四核1级·最强（低灯/底转启 · 胜62.5% · 回撤-5.8% · PF2.27）</b>：遇低换手&lt;3%胜率66.7%/PF3.24，有钱第一顺位买。</div>
+          <div>• <b>🥈 四核2级·次强（正交高频【启】· 6年+208~234% · 胜54.8% · 回撤-8.8% · 6/6年正）</b>：独立四图≥2图共振 + 1~4灯优先 + 轻压ov≤16%。</div>
+          <div>• <b>🥉 四核3级·次次强（强突深水 · 胜45.9% · 赔率2.17 · 回撤-6.0%）</b> ｜ <b>🏅 四核4级·补位（封神纯启 · 胜52.9%）</b>。</div>
+          <div>• <b>🎯 V26.2买卖铁律</b>：09:25开 <b>-3.5%~-0.8%</b> 直买，否则挂 <b>-1.2%</b>(>+1.5%或<-3.5%弃，严禁挂-2%以下)；硬损收紧至 <b>-3.5%</b>，走 <b>+5.0%高抛(4日闭环)</b> 或 <b>4日撑压(-3%)</b>；<b>避开周五买</b>。</div>
         </div>
       </details>
       <div class="sub-tabs" data-html2canvas-ignore="true">
         <button class="stab ${SUB_FILTER.sys1 === 'all' ? 'active' : ''}" onclick="setSubFilter('sys1','all')">全部四核 (${s1Rows.length})</button>
-        <button class="stab ${SUB_FILTER.sys1 === 'steady' ? 'active' : ''}" onclick="setSubFilter('sys1','steady')">🥇 稳健低灯 (${cSteady})</button>
-        <button class="stab ${SUB_FILTER.sys1 === 'deep' ? 'active' : ''}" onclick="setSubFilter('sys1','deep')">🥈 强突深水 (${cDeep})</button>
-        <button class="stab ${SUB_FILTER.sys1 === 'prime' ? 'active' : ''}" onclick="setSubFilter('sys1','prime')">🥈 封神纯启 (${cPrime})</button>
+        <button class="stab ${SUB_FILTER.sys1 === 'steady' ? 'active' : ''}" onclick="setSubFilter('sys1','steady')">🥇 1级·最强 (${cL1})</button>
+        <button class="stab ${SUB_FILTER.sys1 === 'ortho' ? 'active' : ''}" onclick="setSubFilter('sys1','ortho')">🥈 2级·正交启 (${cL2})</button>
+        <button class="stab ${SUB_FILTER.sys1 === 'deep' ? 'active' : ''}" onclick="setSubFilter('sys1','deep')">🥉 3级·强突 (${cL3})</button>
+        <button class="stab ${SUB_FILTER.sys1 === 'prime' ? 'active' : ''}" onclick="setSubFilter('sys1','prime')">🏅 4级·纯启 (${cL4})</button>
         <button class="stab ${SUB_FILTER.sys1 === 't1' ? 'active' : ''}" onclick="setSubFilter('sys1','t1')">🎯 可买 (${cT1})</button>
         <button class="stab ${SUB_FILTER.sys1 === 'standby' ? 'active' : ''}" onclick="setSubFilter('sys1','standby')">🧊 备选 (${cSb})</button>
         <button class="stab sel-rj" onclick="selectAllRejectedInRoom('sys1')">☑️ 硬伤${cRj > 0 ? '(' + cRj + ')' : ''}</button>
@@ -4506,25 +4638,28 @@ function renderRoomSubHeader() {
   }
 
   const s2Rows = rows.filter(r => r.sys2_active);
-  const cDual = s2Rows.filter(r => Array.isArray(r.sys2_hits) && r.sys2_hits[0] && r.sys2_hits[0].sub_tag === "F05_LOCK_VAC_DUAL").length;
-  const cF05 = s2Rows.filter(r => r.sys2_card && r.sys2_card.cond_id === "COND_F05_LOCK").length;
+  const c2P1 = s2Rows.filter(r => getSystemPriorityInfo(r, "sys2").rank === 1).length;
+  const c2P2 = s2Rows.filter(r => getSystemPriorityInfo(r, "sys2").rank === 2).length;
+  const c2P3 = s2Rows.filter(r => getSystemPriorityInfo(r, "sys2").rank === 3).length;
   const cT12 = s2Rows.filter(r => r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP")).length;
   const cSb2 = s2Rows.filter(isSys2Standby).length;
   const cR2 = s2Rows.filter(isSys2HardReject).length;
 
   wrap.innerHTML = `
     <details class="guide-fold">
-      <summary><span>📖 🔷 V25.12 首板纯锁纪律（09:25开-3.5%~-0.5%直买 / 否则挂-1.5% · 6/6年全正）</span><span>展开 ▾</span></summary>
+      <summary><span>📖 🔷 V26.2 首板纯锁1~3级（轻仓20% · 挂-2.0%禁>+1% · 4~5日撑压硬损-3.5% · 避周一）</span><span>展开 ▾</span></summary>
       <div class="guide-body">
-        <div>• <b>🎯 最优次日低吸（6年收益较开盘买翻3倍 · 回撤-5.2% · 6/6年全正）</b>：次日 <b>09:25</b> 只要<b>低开&lt;-3.5%或高开&gt;+0.5%(最宽+1.0%)直接弃</b>（微高开大亏率高达39.2%）；开在 <b>-3.5%~-0.5%</b> 直接买；开在 <b>-0.5%~+0.5%</b> 统一挂 <b>-1.5%</b> 低吸，未触即弃。</div>
-        <div>• <b>🛡️ 卖出铁律（S5连板轨道）</b>：买进后<b>绝不+3.5%卖半</b>，冲高 <b>+8%</b> 抬保本+1%，其余全程死守 <b>5日线</b> 吃连板主升，硬止损 <b>-5.2%</b>。</div>
+        <div>• <b>🥇 首板1级·最强（85~93分 · 换手3~6% · 胜48.1~51.8% · 回撤-4.2~-7.2% · 深亏仅4.1%）</b>：双指数G3强暖 + 非周一，20%轻仓增强。</div>
+        <div>• <b>🥈 首板2级·次强（85~93分 · 胜45.7~46.5% · 回撤-8.9%）</b> ｜ <b>⚠️ 首板3级·避坑慎碰（≥93分过热-0.04% 或 &lt;3%缩量板-1.04%）</b>。</div>
+        <div>• <b>🎯 V26.2最优买卖</b>：09:25挂 <b>-2.0%</b>(>+1.0%或<-3.5%弃，激进可挂-2.5%禁>+0.5%)；卖法升级为 <b>4~5日撑压闭环（硬损-3.5% · +3.5%抬保本 · 触压高抛）</b>；<b>严避周一买</b>。</div>
       </div>
     </details>
     <div class="sub-tabs" data-html2canvas-ignore="true">
       <button class="stab ${SUB_FILTER.sys2 === 'all' ? 'active' : ''}" onclick="setSubFilter('sys2','all')">全部首板 (${s2Rows.length})</button>
-      <button class="stab ${SUB_FILTER.sys2 === 'dual' ? 'active' : ''}" onclick="setSubFilter('sys2','dual')">👑 极强双冠 (${cDual})</button>
-      <button class="stab ${SUB_FILTER.sys2 === 'f05' ? 'active' : ''}" onclick="setSubFilter('sys2','f05')">🛡️ 稳健纯锁 (${cF05})</button>
-      <button class="stab ${SUB_FILTER.sys2 === 't1' ? 'active' : ''}" onclick="setSubFilter('sys2','t1')">🎯 今日B2可买 (${cT12})</button>
+      <button class="stab ${SUB_FILTER.sys2 === 'p1' ? 'active' : ''}" onclick="setSubFilter('sys2','p1')">🥇 首板1级·最强 (${c2P1})</button>
+      <button class="stab ${SUB_FILTER.sys2 === 'p2' ? 'active' : ''}" onclick="setSubFilter('sys2','p2')">🥈 首板2级·次强 (${c2P2})</button>
+      <button class="stab ${SUB_FILTER.sys2 === 'p3' ? 'active' : ''}" onclick="setSubFilter('sys2','p3')">⚠️ 3级避坑 (${c2P3})</button>
+      <button class="stab ${SUB_FILTER.sys2 === 't1' ? 'active' : ''}" onclick="setSubFilter('sys2','t1')">🎯 可买 (${cT12})</button>
       <button class="stab ${SUB_FILTER.sys2 === 'standby' ? 'active' : ''}" onclick="setSubFilter('sys2','standby')">🧊 备选 (${cSb2})</button>
       <button class="stab sel-rj" onclick="selectAllRejectedInRoom('sys2')">☑️ 硬伤${cR2 > 0 ? '(' + cR2 + ')' : ''}</button>
       <button class="batch-del-inline js-batch-del-btn" onclick="openBatchDeleteModal()">🗑️ 删选中</button>
@@ -4581,7 +4716,7 @@ function _extractRowMeta(r, forcedSys) {
   const isH = isHolding(r);
   const hc = Number(r.hold_cost || 0);
   const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
-  const isCore1 = ["PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L"].includes(String(r.pool_type || ""));
+  const isCore1 = ["LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"].includes(String(r.pool_type || ""));
   const snap = getSystemScoresSnapshot(r);
   const d6Obj = snap.diag.d6;
 
@@ -4639,7 +4774,7 @@ function _extractRowMeta(r, forcedSys) {
   const tags = [];
   if (bsInfo) tags.push(`<span class="chip red">🦢黑天鹅·${esc(bsInfo.kw || "硬雷")}</span>`);
   if (isSbRow) tags.push(`<span class="chip standby">🧊备选·翻红复活</span>`);
-  if (!isSbRow && r._lw_revived_ts) tags.push(`<span class="chip revived">🌱老王翻红复活</span>`);
+  if (!isSbRow && r._lw_revived_ts) tags.push(`<span class="chip revived">🌱暗盘翻红复活</span>`);
   if (lwPulse && lwPulse.kind === "FADE") tags.push(`<span class="chip fading">⚠️资金衰减</span>`);
   if (lwPulse && lwPulse.kind === "REVIVE") tags.push(`<span class="chip green">🔥弱转强回流</span>`);
   if (isP5) tags.push(`<span class="chip prime5">👑极品5条·次日首选</span>`);
@@ -4678,7 +4813,7 @@ function _extractRowMeta(r, forcedSys) {
   if (r.real_industry) tags.push(`<span class="chip gray">${esc(r.real_industry)}</span>`);
 
   const sigDesc = !hasLw
-    ? (isDiagRoom ? `验前底分 ${snap.diag.score}/${snap.diag.max}` : (viewSys === "sys2" ? "已入选·待验老王" : `验前底分 ${snap.sys1.score}/${snap.sys1.max} · ${r.lights || 0}灯`))
+    ? (isDiagRoom ? `验前底分 ${snap.diag.score}/${snap.diag.max}` : (viewSys === "sys2" ? "已入选·待刷明暗盘" : `验前底分 ${snap.sys1.score}/${snap.sys1.max} · ${r.lights || 0}灯`))
     : (isDiagRoom
       ? (d6Obj ? `${d6Obj.grade || "独立诊股体检"}` : (r.hit_summary || `${r.lights || 0}灯亮`))
       : (viewSys === "sys2"
@@ -4693,17 +4828,17 @@ function _extractRowMeta(r, forcedSys) {
       : `🦢 黑天鹅硬否决(${bsInfo.kw || "硬雷"}) · 严禁低吸`;
     tone = "stop";
   } else if (!hasLw) {
-    // 铁律：未验老王之前，绝不下好坏结论，统一提示先验老王！
+    // 铁律：未刷明暗盘之前，绝不下好坏结论，统一提示先刷暗盘！
     headlineShow = isH
-      ? "💼 持仓中 · ⏳ 先验老王确认主力动向"
+      ? "💼 持仓中 · ⏳ 先刷暗盘确认主力动向"
       : ((r.sys1_active || r.sys2_active)
-        ? "⏳ 尚未验老王 · 暂不定好坏（先点⚡验资出结果）"
-        : "⏳ 尚未验老王 · 暂不定好坏（先验老王再看结论）");
+        ? "⏳ 尚未刷明暗盘 · 暂不定好坏（先点⚡验资出结果）"
+        : "⏳ 尚未刷明暗盘 · 暂不定好坏（先刷暗盘再看结论）");
     tone = "wait";
   } else if (isH && hc > 0) {
     // V25.4 实盘持仓实时守护指令（彻底消灭买完还显示「T0尾盘/次日低吸」！）
-    const stopRatioH = isHoldUltra ? 0.965 : (r.hold_strategy_id === "sys2_v193" ? 0.948 : 0.955);
-    const stopPctH = isHoldUltra ? -3.5 : (r.hold_strategy_id === "sys2_v193" ? -5.2 : -4.5);
+    const stopRatioH = 0.965;
+    const stopPctH = -3.5;
     const stopPxH = (hc * stopRatioH).toFixed(2);
     const armBePxH = (hc * 1.035).toFixed(2);
     const pnlH = pnl != null ? pnl : 0;
@@ -4712,12 +4847,12 @@ function _extractRowMeta(r, forcedSys) {
     if (pnlH <= stopPctH) {
       headlineShow = `🚨 破硬止损 ${stopPxH}(${stopPctH}%) · 现${pnlSignH}立刻清仓`; tone = "stop";
     } else if (lw3.tier === "red") {
-      headlineShow = `⛔ 持仓老王异常出逃 · 盯紧${stopPxH}(${stopPctH}%)逢反抽减仓`; tone = "stop";
+      headlineShow = `⛔ 持仓暗盘异常出逃 · 盯紧${stopPxH}(${stopPctH}%)逢反抽减仓`; tone = "stop";
     } else if (redTagsH.length && !r.is_zt) {
       headlineShow = `⛔ 亮[${redTagsH.join("/")}]走坏红牌 · 立刻离场`; tone = "stop";
     } else if (pnlH >= 3.5) {
       headlineShow = isHoldUltra
-        ? `🔥 圣杯浮盈${pnlSignH} · 已达保本线，老王双红留半吃主升`
+        ? `🔥 圣杯浮盈${pnlSignH} · 已达保本线，双盘同红留半吃主升`
         : `🔥 达目标浮盈${pnlSignH} · 先卖半落袋，余半保本顺5日线`;
       tone = "tier-top";
     } else {
@@ -4735,7 +4870,7 @@ function _extractRowMeta(r, forcedSys) {
     const dLblV = (isSys3Room || isSys3Row(r)) ? "杯" : "诊";
     const scTot = Math.min(100, Number(d6Obj.total || 0));
     const buyHintS3 = isSys3Row(r) ? "明开-3.5%~-0.8%直买/否则挂-1.2%" : "等回踩真支撑低吸";
-    if (d6Obj.lw_sci_level === "red" || lw3.tier === "red") { headlineShow = `⛔ 避雷 · 老王异常出逃否决`; tone = "stop"; }
+    if (d6Obj.lw_sci_level === "red" || lw3.tier === "red") { headlineShow = `⛔ 避雷 · 暗盘异常出逃否决`; tone = "stop"; }
     else if (isZtD) { headlineShow = `⭐ ${dLblV}${scTot}分 · 已涨停别追，等明回踩`; tone = "tier-mid"; }
     else if (scTot >= 88 && !isHeavyOv) { headlineShow = `🔥 极强(红档) ${dLblV}${scTot}分 · ${buyHintS3}`; tone = "tier-top"; }
     else if (scTot >= 75 && !isHeavyOv) { headlineShow = `⭐ 强(黄档) ${dLblV}${scTot}分 · ${buyHintS3}`; tone = "tier-mid"; }
@@ -4771,13 +4906,13 @@ function _extractRowMeta(r, forcedSys) {
   const daMini = da
     ? (hasLw
       ? `${_ovLblClean} · ${_ovKeyLbl}<b style="color:${_ovDispNum >= 25 ? '#fbbf24' : (_ovDispNum <= 10 ? '#4ade80' : 'var(--txt-1)')};">${_ovDispNum}%</b>${_ovDiff300} · 盈亏比<b style="color:var(--txt-1);">${da.rr_space}:1</b>${_rrNote}${_supThinNote}`
-      : `${_ovKeyLbl}<b style="color:var(--txt-1);">${_ovDispNum}%</b>${_ovDiff300} · 盈亏比<b style="color:var(--txt-1);">${da.rr_space}:1</b> · 验老王后出好坏结论`)
+      : `${_ovKeyLbl}<b style="color:var(--txt-1);">${_ovDispNum}%</b>${_ovDiff300} · 盈亏比<b style="color:var(--txt-1);">${da.rr_space}:1</b> · 刷暗盘后出好坏结论`)
     : (card.ruler ? `参考防守 <b class="up">${Number(card.ruler.stop_line || 0).toFixed(2)}</b> ｜ 压力/目标 <b class="down">${Number(card.ruler.sell_lo || 0).toFixed(2)}</b>` : "");
 
   if (hasLw && !bsInfo && !isH && !isDiagRoom && isSbRow) {
     headlineShow = (lwPulse && lwPulse.isEarlyWash)
       ? "🧊 备选池(早盘洗盘缓冲) · 09:55后复验翻红即复活"
-      : `🧊 备选保活(基因${Math.round(Number(r.focus_score || 0))}/65 · 老王暂弱 · 翻红自动复活)`;
+      : `🧊 备选保活(基因${Math.round(Number(r.focus_score || 0))}/65 · 明暗盘暂弱 · 翻红自动复活)`;
     tone = "standby";
   }
   const lwTsFmt = fmtShortTs(r.lw_ts);
@@ -4788,22 +4923,23 @@ function _extractRowMeta(r, forcedSys) {
     : "";
   const lwTsTag = hasLw
     ? `<span class="lw-ts-pill ${lwStale ? 'stale' : ''}">🕒 ${esc(lwTsFmt || "已验")}${lwStale ? `·已过${Math.min(lwAgeM, 99)}分请复验` : "·鲜活"}</span>${lwPulseHtml}`
-    : `<span class="lw-ts-pill miss">⏳ 未验老王</span>`;
+    : `<span class="lw-ts-pill miss">⏳ 未刷明暗盘</span>`;
 
-  // V25.3 终极保险锁：已验老王绝不允许出现「尚未验老王 / 待验老王」冻结文案！
-  if (hasLw && /尚未验老王|待验老王/.test(String(headlineShow || ""))) {
+  // V25.3 终极保险锁：已刷暗盘绝不允许出现「尚未刷明暗盘 / 待刷明暗盘」冻结文案！
+  if (hasLw && /尚未刷明暗盘|待刷明暗盘|尚未刷明暗盘|待刷明暗盘|未刷明暗盘|待刷暗盘/.test(String(headlineShow || ""))) {
     const dTotFb = d6Obj ? Number(d6Obj.total || 0) : Math.round(Number(r.rank_score || 0));
     headlineShow = isH
-      ? `💼 持仓守护中 · 老王已验(${lw3.tier === "red" ? "注意出逃" : "资金健康"})`
-      : (lw3.tier === "red" ? "🔴 老王异常出逃 · 暂不介入" : `🟢 老王已验 · 综合${dTotFb}分，按价格条执行`);
+      ? `💼 持仓守护中 · 明暗盘已刷(${lw3.tier === "red" ? "注意出逃" : "资金健康"})`
+      : (lw3.tier === "red" ? "🔴 暗盘异常出逃 · 暂不介入" : `🟢 明暗盘已刷 · 综合${dTotFb}分，按价格条执行`);
     tone = lw3.tier === "red" ? "stop" : (isH ? "hold" : "wait");
   }
 
-  // V25.14 金/银/铜牌顺位徽章（先看奖牌顺位，同牌内按含老王总分从高到低买）
-  const medalInfo = (!isDiagRoom && hasLw && !isSbRow && !isVetoNow) ? getMedalPriority(r) : { rank: 9, cls: "", label: "", short: "" };
+  // V26.2 三系统1~4级优先级名牌 + 6年实测胜率与回撤率（一眼看清先买谁、有多稳）
+  const medalInfo = (!isDiagRoom && !isVetoNow) ? getMedalPriority(r) : { rank: 9, cls: "", label: "", short: "", statLine: "" };
   const preScDiag = d6Obj ? Number(d6Obj.pre_total || 0) : 0;
+  const statPillHtml = medalInfo.statLine ? `<span class="prio-stat-pill">${esc(medalInfo.statLine)}</span>` : "";
   const medalHtml = medalInfo.cls
-    ? `<span class="medal-pill ${medalInfo.cls}">${esc(medalInfo.label)}</span>`
+    ? `<span class="medal-pill ${medalInfo.cls}">${esc(medalInfo.label)}</span>${statPillHtml}`
     : ((isH && hasLw && !isVetoNow) ? `<span class="medal-pill diag-none">🩺 诊股持仓(裸分${preScDiag}&lt;80未入圣杯)</span>` : "");
 
   // V25.14 全价格同步附带百分数 `(±X.X%)`（低吸、弃买、硬损、卖半、压顶一眼全懂！）
@@ -4829,13 +4965,13 @@ function _extractRowMeta(r, forcedSys) {
     planCls = (lw3.tier === "red" || (Array.isArray(r.bad_red_tags) && r.bad_red_tags.length && !r.is_zt)) ? "stop" : "hold";
     if (!hasLw) {
       const stpR0 = isHoldUltra ? 0.965 : (r.hold_strategy_id === "sys2_v193" ? 0.948 : 0.955);
-      planBody = `<span class="pl-k">💼次日守护</span>先点⚡验老王 ｜ 硬损 <span class="pl-s">${_fpPct(hc * stpR0, hc)}</span>`;
+      planBody = `<span class="pl-k">💼次日守护</span>先点⚡一键刷新暗盘 ｜ 硬损 <span class="pl-s">${_fpPct(hc * stpR0, hc)}</span>`;
     } else if (isHoldUltraOvn) {
-      planBody = `<span class="pl-k">⚡隔夜卖出</span>破 <span class="pl-s">${_fpPct(hc * 0.965, hc)}</span>硬砍 ｜ 次日收盘落袋 · 压 <span class="pl-t">${_fpPct(resPxP, hc)}</span>（老王双红走强可卖半留半顺5日线·暗撤提前清）`;
+      planBody = `<span class="pl-k">⚡隔夜卖出</span>破 <span class="pl-s">${_fpPct(hc * 0.965, hc)}</span>硬砍 ｜ 次日收盘落袋 · 压 <span class="pl-t">${_fpPct(resPxP, hc)}</span>（双盘同红走强可卖半留半顺5日线·暗撤提前清）`;
     } else if (isHoldUltra) {
       const stp35 = hc * 0.965, arm35 = hc * 1.035, bePx = hc * 1.004;
       const hiTxt = (pnl != null && pnl >= 3.5)
-        ? `保本已抬 <span class="pl-t">${_fpPct(bePx, hc)}</span> ｜ 压 <span class="pl-b">${_fpPct(resPxP, hc)}</span>止盈 · 老王暗撤提前落袋(满5日清)`
+        ? `保本已抬 <span class="pl-t">${_fpPct(bePx, hc)}</span> ｜ 压 <span class="pl-b">${_fpPct(resPxP, hc)}</span>止盈 · 明暗盘暗撤提前落袋(满5日清)`
         : `破 <span class="pl-s">${_fpPct(stp35, hc)}</span>砍 ｜ 冲 <span class="pl-b">${_fpPct(arm35, hc)}</span>抬保本<span class="pl-t">${_fpPct(bePx, hc)}</span> · 压 <span class="pl-t">${_fpPct(resPxP, hc)}</span>止盈(3~5日)`;
       planBody = `<span class="pl-k">💼卖出策略</span>${hiTxt}`;
     } else if (r.hold_strategy_id === "sys2_v193") {
@@ -4855,38 +4991,35 @@ function _extractRowMeta(r, forcedSys) {
     }
   } else if (!hasLw) {
     planCls = "wait";
-    planBody = `<span class="pl-k">⏳次日策略</span>先点「⚡去验资」确认老王主力，验完解锁奖牌顺位与精准买卖点`;
+    planBody = `<span class="pl-k">⏳次日策略</span>先点「⚡去验资」确认明暗盘主力，验完解锁奖牌顺位与精准买卖点`;
   } else if (isVetoNow) {
     planCls = "stop";
-    planBody = `<span class="pl-k">⛔次日策略</span><span class="pl-s">老王出逃/硬伤否决 · 严禁买入，直接观望或清理</span>`;
+    planBody = `<span class="pl-k">⛔次日策略</span><span class="pl-s">暗盘出逃/硬伤否决 · 严禁买入，直接观望或清理</span>`;
   } else if (isSbRow) {
     planCls = "wait";
     const bLoS = Number(ruNow.buy_lo || px * 0.988), bHiS = Number(ruNow.buy_hi || px * 1.005);
-    planBody = `<span class="pl-k">🧊次日策略</span>老王暂弱先观望 · 盘中翻红复活再盯买带 <span class="pl-b">${_fpPct(bLoS, px)}~${_fpPct(bHiS, px)}</span>`;
+    planBody = `<span class="pl-k">🧊次日策略</span>明暗盘暂弱先观望 · 盘中翻红复活再盯买带 <span class="pl-b">${_fpPct(bLoS, px)}~${_fpPct(bHiS, px)}</span>`;
   } else if (viewSys === "sys2" || (r.sys2_active && !r.sys1_active)) {
     const ref2 = Number(r.is_t1_dip_watch ? (r.sys2_signal_close || px) : px);
-    const flr2 = ref2 * 0.965, opHi2 = ref2 * 0.995, lim2 = ref2 * 0.985, ban2 = ref2 * 1.005;
-    const stp2 = lim2 * 0.948, be2 = lim2 * 1.08;
+    const flr2 = ref2 * 0.965, lim2 = ref2 * 0.980, ban2 = ref2 * 1.010;
+    const stp2 = lim2 * 0.965, be2 = lim2 * 1.035;
     const isLock2 = (card.status === "MACRO_LOCK");
     planCls = isLock2 ? "wait" : "buy";
     const buyPre2 = isLock2 ? "大盘锁观望·解封" : (r.is_t1_dip_watch ? "今09:25" : "明09:25");
-    planBody = `<span class="pl-k">🔷${buyPre2}</span>开<span class="pl-b">${_fp(flr2)}(-3.5%)~${_fp(opHi2)}(-0.5%)</span>直买 / 挂<span class="pl-b">${_fp(lim2)}(-1.5%)</span> · <span class="pl-s">&lt;${_fp(flr2)}(-3.5%)或&gt;${_fp(ban2)}(+0.5%)弃</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp2)}(-5.2%)</span> · 冲<span class="pl-t">${_fp(be2)}(+8%)</span>保本守5日线`;
+    planBody = `<span class="pl-k">🔷${buyPre2}(避周一·轻仓20%)</span>挂<span class="pl-b">${_fp(lim2)}(-2.0%)</span>低吸 · <span class="pl-s">&lt;${_fp(flr2)}(-3.5%)或&gt;${_fp(ban2)}(+1.0%)弃</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp2)}(-3.5%)</span> · 冲<span class="pl-t">${_fp(be2)}(+3.5%)</span>保本4~5日撑压高抛`;
   } else if (r.sys1_active && viewSys === "sys1") {
-    const pt1 = String(r.pool_type || "");
     const ref1 = Number(r.is_t1_dip_watch ? (r.signal_close || px) : px);
     const flr1 = ref1 * 0.965, opHi1 = ref1 * 0.992, lim1 = ref1 * 0.988, ban1 = ref1 * 1.015;
-    const stp1 = lim1 * 0.955;
-    const spR1 = (pt1 === "TU_DEEP" || pt1 === "TU_6L") ? 1.05 : 1.035;
-    const spLbl1 = spR1 === 1.05 ? "+5%" : "+3.5%";
+    const stp1 = lim1 * 0.965, tp5 = lim1 * 1.050;
     const isLock1 = (card.status === "MACRO_LOCK");
     planCls = (isLock1 || isHeavyOv) ? "wait" : "buy";
     const pre1 = isLock1 ? "大盘锁观望·解封" : (isHeavyOv ? "压顶重观望·消化后" : (r.is_t1_dip_watch ? "今09:25" : "明09:25"));
-    planBody = `<span class="pl-k">🏆${pre1}</span>开<span class="pl-b">${_fp(flr1)}(-3.5%)~${_fp(opHi1)}(-0.8%)</span>直买 / 挂<span class="pl-b">${_fp(lim1)}(-1.2%)</span> · <span class="pl-s">&lt;${_fp(flr1)}(-3.5%)或&gt;${_fp(ban1)}(+1.5%)弃</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp1)}(-4.5%)</span> · 冲<span class="pl-t">${_fp(lim1 * spR1)}(${spLbl1})</span>卖半顺5日线`;
+    planBody = `<span class="pl-k">🏆${pre1}(避周五)</span>开<span class="pl-b">${_fp(flr1)}(-3.5%)~${_fp(opHi1)}(-0.8%)</span>直买 / 挂<span class="pl-b">${_fp(lim1)}(-1.2%)</span> · <span class="pl-s">&lt;${_fp(flr1)}或&gt;${_fp(ban1)}(+1.5%)弃</span> ｜ <span class="pl-k">卖</span>损<span class="pl-s">${_fp(stp1)}(-3.5%)</span> · 冲<span class="pl-t">${_fp(tp5)}(+5.0%)</span>高抛(4日闭环)`;
   } else if (isSys3Row(r) && px > 0) {
-    const flr3 = px * 0.965, opHi3 = px * 0.992, lim3 = px * 0.988, ban3 = px * 1.015;
+    const flr3 = px * 0.965, opHi3 = px * 0.995, lim3 = px * 0.985, ban3 = px * 1.005;
     const stp35 = lim3 * 0.965;
     planCls = "buy";
-    planBody = `<span class="pl-k">🔥明09:25</span>开<span class="pl-b">${_fp(flr3)}(-3.5%)~${_fp(opHi3)}(-0.8%)</span>直买 / 挂<span class="pl-b">${_fp(lim3)}(-1.2%)</span> · <span class="pl-s">&lt;${_fp(flr3)}(-3.5%)或&gt;${_fp(ban3)}(+1.5%)弃</span> ｜ <span class="pl-k">卖</span>破<span class="pl-s">${_fp(stp35)}(-3.5%)</span>砍 · 压<span class="pl-t">${_fpPct(resPxP, lim3)}</span> · 次日落袋(走强留半)`;
+    planBody = `<span class="pl-k">🔥明09:25(周四五最赚)</span>开<span class="pl-b">${_fp(flr3)}(-3.5%)~${_fp(opHi3)}(-0.5%)</span>直买 / 挂<span class="pl-b">${_fp(lim3)}(-1.5%)</span> · <span class="pl-s">&lt;${_fp(flr3)}或&gt;${_fp(ban3)}(+0.5%)弃</span> ｜ <span class="pl-k">卖</span>破<span class="pl-s">${_fp(stp35)}(-3.5%)</span>砍 · 压<span class="pl-t">${_fpPct(resPxP, lim3)}</span> · 隔夜落袋/4日撑压`;
   } else if (px > 0) {
     const bLoD = supPxP * 0.992, bHiD = Math.min(supPxP * 1.008, px * 0.996);
     const loD = Math.min(bLoD, bHiD), hiD = Math.max(bLoD, bHiD);
@@ -4998,7 +5131,7 @@ function buildStockCardHtml(r, forcedSys) {
       </div>
       <div class="sc-lw-row">${lwLine}</div>
       <div class="sc-acts v24">
-        <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '⚡ 去验老王' : (m.lwStale ? '🔄 复验老王' : '✓ 老王已验')}</button>
+        <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '⚡ 刷暗盘' : (m.lwStale ? '🔄 复刷暗盘' : '✓ 暗盘已刷')}</button>
         <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼 卖出/调仓' : '+ 记入持仓'}</button>
         <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')" title="移出清单">🗑️</button>
       </div>
@@ -5031,7 +5164,7 @@ function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = fals
             </th>
             <th style="text-align:left;">
               <div class="dual-eq-grid" style="text-align:center;">
-                <span>现价 · 压撑 · 老王明暗盘</span>
+                <span>现价 · 压撑 · 明暗盘资金</span>
                 <span style="text-align:left;padding-left:4px;">奖牌裁决与次日策略</span>
               </div>
             </th>
@@ -5065,7 +5198,7 @@ function renderTable() {
 
       const standbyBlock = standbys.length
         ? `<div class="hub-sec-bar standby ${HUB_STANDBY_OPEN ? '' : 'folded'}" onclick="toggleHubStandbyFold()">
-            <span>🧊 策略备选池 (${standbys.length}) · 形态好·老王暂弱·永不删·翻红自动复活</span>
+            <span>🧊 策略备选池 (${standbys.length}) · 形态好·明暗盘暂弱·永不删·翻红自动复活</span>
             <span class="hub-sec-sub" style="display:inline-flex;align-items:center;gap:6px;">
               <button type="button" class="standby-lw-btn" data-html2canvas-ignore="true" onclick="goFetchStandbyLaowang(event)">⚡ 一键复验备选</button>
               <span>${HUB_STANDBY_OPEN ? "折叠 ▲" : "展开 ▼"}</span>
@@ -5077,10 +5210,10 @@ function renderTable() {
       hubWrap.innerHTML = `
         ${holdBlock}
         <div class="hub-sec-bar">
-          <span>⭐ 今日三系统精选 · 🥇金牌→🥈银牌→🥉铜牌 (${feats.length})</span>
-          <span class="hub-sec-sub">先看奖牌顺位 · 同牌按含老王总分从高到低买</span>
+          <span>⭐ 今日三系统精选 · 按1~4级优先级排序 (${feats.length})</span>
+          <span class="hub-sec-sub">先看1~4级顺位与胜率/回撤 · 同级按总分从高到低买</span>
         </div>
-        ${_renderStockCollection(feats, r => (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1", "当前暂无老王已过关的主战好股（可点「⚡ 一键更新」或下方「🧊 策略备选池」复验老王）")}
+        ${_renderStockCollection(feats, r => (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1", "当前暂无明暗盘已过关的主战好股（可点「⚡ 一键更新」或下方「🧊 策略备选池」复刷暗盘）")}
 
         ${standbyBlock}
 
@@ -5702,10 +5835,10 @@ function computeLocalFastBundleJs(bars, r) {
   const lw = (r && r.lw_3layer) || {};
   const lwTier = String(lw.tier || "none");
   if (lw.has_lw) {
-    if (lwTier === "red") { easeSc -= 25; evBad.push("老王明暗盘主力出逃或明拉暗砸，严防诱多"); }
-    else if (lwTier === "green") { easeSc += 14; evGood.push(`老王明盘${fmtWan(lw.mp_wan)}/暗盘${fmtWan(lw.ap_wan)}真金承接`); }
+    if (lwTier === "red") { easeSc -= 25; evBad.push("明暗盘资金主力出逃或明拉暗砸，严防诱多"); }
+    else if (lwTier === "green") { easeSc += 14; evGood.push(`明暗盘明盘${fmtWan(lw.mp_wan)}/暗盘${fmtWan(lw.ap_wan)}真金承接`); }
   } else {
-    evBad.push("尚未查老王明暗盘，主力临盘真假待确认");
+    evBad.push("尚未刷新明暗盘，主力临盘真假待确认");
   }
 
   easeSc = Math.max(5, Math.min(98, Math.round(easeSc)));
@@ -5727,7 +5860,7 @@ function computeLocalFastBundleJs(bars, r) {
   let chaseBanPx = Math.round(Math.min(firstResPx * 0.985, mainPeakPx * 1.12) * 100) / 100;
   if (chaseBanPx <= curPx * 1.01) chaseBanPx = Math.round(curPx * 1.03 * 100) / 100;
   const zoneText = (lwTier === "red" || ov212Pct >= 25.0 || rrSpace < 1.0)
-    ? `当前不适合买！${lwTier === "red" ? "老王资金亮红灯出逃" : "上方套牢重压且空间不足"}，强买上涨概率偏低；等消化 ${firstResPx.toFixed(2)} 压力且暗盘翻正后再看，破 ${stopLineV.toFixed(2)} 严禁抄底。`
+    ? `当前不适合买！${lwTier === "red" ? "明暗盘资金亮红灯出逃" : "上方套牢重压且空间不足"}，强买上涨概率偏低；等消化 ${firstResPx.toFixed(2)} 压力且暗盘翻正后再看，破 ${stopLineV.toFixed(2)} 严禁抄底。`
     : `🟢 适合低吸区：${bLo.toFixed(2)}~${bHi.toFixed(2)}（贴近支撑垫且盈亏比最优）；🔴 不适合追高：${chaseBanPx.toFixed(2)} 以上（逼近 ${firstResPx.toFixed(2)} 压力带，追进空间变窄易回落）；破 ${stopLineV.toFixed(2)} 说明底峰失守必须离场。`;
 
   // 2) 压缩为 24 档横向筹码峰图
@@ -5971,7 +6104,7 @@ async function hydrateStockLocalFast(code, forceHist = false, qtOverride = null)
     r.c2_bot = "红柱净流入 ｜ 绿柱净流出 ｜ 虚线五日资金均线";
     r.c3_top = bundle.local_c3_top;
     r.c3_bot = "一大势 · 二多空 · 三量能 · 四承接 · 五动能 · 六拐点（红亮达标）";
-    r.c4_top = "积极信号(启/底/突/攻/推/吸) vs 风控排雷(破/落) · 黄点=缩量压紧 · 紫线=趋势效率";
+    r.c4_top = "正面6字(底/启/吸/推/突/攻) vs 负面6字(压/撤/落/雷/炸/破) · 独立四图 · 紫线=趋势效率";
     r.c4_bot = "手机本地实时精算完成";
     if (r.need_calc) {
       r.health_score = bundle.local_health;
@@ -5984,7 +6117,7 @@ async function hydrateStockLocalFast(code, forceHist = false, qtOverride = null)
         r.sys1_card.tier_cn = "自选秒检(四核)";
         r.sys1_card.headline = `🔎 四核秒检完成 · ${bundle.deep_audit.pull_grade.split("·")[0]} · ${bundle.local_lights}灯亮`;
         r.sys1_card.plain_diag.status_line = `手机本地 0.5 秒完成四核全套体检（含汉字标志与六灯排座）：${bundle.deep_audit.chip_shape}，获利盘 ${Math.round(bundle.deep_audit.winner)}%，近压套牢 ${bundle.deep_audit.ov_2_12_pct}%，盈亏比 ${bundle.deep_audit.rr_space}:1。`;
-        r.sys1_card.plain_diag.action_line = `${bundle.deep_audit.zone_text}（动手前点上方「⚡ 一键更新」查老王明暗盘即可自动算入主力加减分）`;
+        r.sys1_card.plain_diag.action_line = `${bundle.deep_audit.zone_text}（动手前点上方「⚡ 一键更新」刷新明暗盘即可自动算入主力加减分）`;
       }
       if (r.sys2_card) {
         r.sys2_card.tier_cn = "自选秒检(首板起爆)";
@@ -6817,7 +6950,7 @@ function buildDeepAuditSectionHtml(da, rCtx) {
 
   let lineGuard = "";
   if (lwRed) {
-    lineGuard = "老王资金已经亮出逃红灯，明天严防主力借冲高出货，绝不盲目接飞刀。";
+    lineGuard = "明暗盘资金已经亮出逃红灯，明天严防主力借冲高出货，绝不盲目接飞刀。";
   } else if (isZt || win >= 88) {
     lineGuard = "今天涨得猛、下面赚钱的人太多，明天一旦冲不动，要防着大家一起获利砸盘，不追高、等回踩。";
   } else if (ov >= 22) {
@@ -6828,8 +6961,8 @@ function buildDeepAuditSectionHtml(da, rCtx) {
 
   const hasLwChip = Boolean(rCtx && rCtx.lw_3layer && rCtx.lw_3layer.has_lw);
   const chipBadgeTone = hasLwChip ? tone : "warn";
-  const chipBadgeText = hasLwChip ? (da.pull_grade || "综合评估") : "⏳ 待验老王 · 仅看筹码形态";
-  const lineGuardFinal = hasLwChip ? lineGuard : `尚未验老王明暗盘，单看筹码暂不定好坏；先验老王确认主力未偷跑，再盯住 ${supPx > 0 ? supPx.toFixed(2) : "脚下支撑"}。`;
+  const chipBadgeText = hasLwChip ? (da.pull_grade || "综合评估") : "⏳ 待刷明暗盘 · 仅看筹码形态";
+  const lineGuardFinal = hasLwChip ? lineGuard : `尚未刷新明暗盘资金，单看筹码暂不定好坏；先刷暗盘确认主力未偷跑，再盯住 ${supPx > 0 ? supPx.toFixed(2) : "脚下支撑"}。`;
 
   return `
     <div class="chip-audit-card ${esc(chipBadgeTone)}">
@@ -7045,7 +7178,7 @@ function humanizeDimRedReason(dim) {
   if (k === "chip") return "头顶套牢压顶太近，往上空间偏窄";
   if (k === "trend") return "周线或短线走势偏弱，还没走稳";
   if (k === "vol") return "近期量价配合一般，吸筹力度不足";
-  if (k === "lw") return "老王明暗盘主力资金偏弱或出逃";
+  if (k === "lw") return "明暗盘资金主力资金偏弱或出逃";
   if (k === "fund") return "基本面存在亏损或弱势板块拖累";
   return `${dim.name}偏弱`;
 }
@@ -7061,33 +7194,33 @@ function buildTopScoreHeroHtml(r, viewSys, isStandaloneDiag) {
   if (activeMode === "diag") {
     eyebrow = "🔥 超短圣杯 · 一键诊股评价";
     bigNum = String(snap.diag.score);
-    bigDen = hasLw ? `/ 100 分（已验终评）` : `/ ${snap.diag.max} 验前底分（老王15分待验）`;
+    bigDen = hasLw ? `/ 100 分（已验终评）` : `/ ${snap.diag.max} 验前底分（明暗盘15分待验）`;
     heroTone = snap.diag.tone;
-    statusText = hasLw ? `✅ 已验老王 · ${(snap.diag.d6 && snap.diag.d6.grade) || "终评生效"}` : "⏳ 未验老王 · 暂不定好坏";
+    statusText = hasLw ? `✅ 已刷暗盘 · ${(snap.diag.d6 && snap.diag.d6.grade) || "终评生效"}` : "⏳ 未刷明暗盘 · 暂不定好坏";
   } else if (activeMode === "sys2") {
     eyebrow = "🔷 首板与起爆体系 · 独立策略评分";
     if (snap.sys2.has) {
       bigNum = String(snap.sys2.score);
-      bigDen = hasLw ? "分（已验终评）" : "分（验前底分 · 待验老王）";
+      bigDen = hasLw ? "分（已验终评）" : "分（验前底分 · 待刷明暗盘）";
       heroTone = snap.sys2.tone;
-      statusText = hasLw ? (isSys2Standby(r) ? "🧊 首板备选 · 翻红自动复活" : (snap.sys2.tone === "bad" ? "🔴 硬伤否决" : "✅ 已验老王 · 主战生效")) : "⏳ 未验老王 · 暂不定好坏";
+      statusText = hasLw ? (isSys2Standby(r) ? "🧊 首板备选 · 翻红自动复活" : (snap.sys2.tone === "bad" ? "🔴 硬伤否决" : "✅ 已刷暗盘 · 主战生效")) : "⏳ 未刷明暗盘 · 暂不定好坏";
     } else {
       bigNum = "未命中";
       bigDen = "本股未触发首板/起爆条件（可点右侧看另两套分）";
       heroTone = "pending";
-      statusText = hasLw ? "ℹ️ 该体系未触发" : "⏳ 未验老王 · 暂不定好坏";
+      statusText = hasLw ? "ℹ️ 该体系未触发" : "⏳ 未刷明暗盘 · 暂不定好坏";
     }
   } else {
     eyebrow = "🏆 四核波段体系 · 独立策略评分";
     bigNum = String(snap.sys1.score);
-    bigDen = hasLw ? `/ ${snap.sys1.max} 分（已验终评）` : `/ ${snap.sys1.max} 验前底分（老王加减分待验）`;
+    bigDen = hasLw ? `/ ${snap.sys1.max} 分（已验终评）` : `/ ${snap.sys1.max} 验前底分（明暗盘加减分待验）`;
     heroTone = snap.sys1.tone;
-    statusText = hasLw ? (isSys1Standby(r) ? `🧊 备选保活 · 基因${Math.round(Number(r.focus_score || 0))}/65` : (snap.sys1.tone === "bad" ? "🔴 硬伤否决" : "✅ 已验老王 · 主战生效")) : "⏳ 未验老王 · 暂不定好坏";
+    statusText = hasLw ? (isSys1Standby(r) ? `🧊 备选保活 · 基因${Math.round(Number(r.focus_score || 0))}/65` : (snap.sys1.tone === "bad" ? "🔴 硬伤否决" : "✅ 已刷暗盘 · 主战生效")) : "⏳ 未刷明暗盘 · 暂不定好坏";
   }
 
   const bigNumCls = (activeMode === "sys2" && !snap.sys2.has) ? "muted" : heroTone;
   const lwBtnHtml = !hasLw
-    ? `<button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 先验老王出好坏结论</button>`
+    ? `<button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 先刷暗盘出好坏结论</button>`
     : `<div style="font-size:10.8px;color:#94a3b8;">🕒 ${esc(fmtShortTs(r.lw_ts) || "已验")} 验资 · 三体系各算各分</div>`;
 
   const originText = (r && r.pick_origin) || (r.sys1_active ? "🏆 四核波段选出" : (r.sys2_active ? "🔷 首板纯锁选出" : (isSys3Row(r) ? "🔥 超短圣杯选出" : "🩺 手动一键诊股")));
@@ -7170,7 +7303,7 @@ function buildV23GeneStripHtml(r, activeMode) {
   </div>`;
 }
 
-// 统一三套评价系统的「3 秒大白话操作决策卡」（严守：未验老王绝不定好坏 + 验后涨停别追 + 红灯一票否决）
+// 统一三套评价系统的「3 秒大白话操作决策卡」（严守：未刷明暗盘绝不定好坏 + 验后涨停别追 + 红灯一票否决）
 function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
   const d6 = getNormalizedDiag6d(r) || {};
   const lw3 = (r && r.lw_3layer) || {};
@@ -7183,7 +7316,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
   const totP = amtW > 0 ? (totW / amtW * 100) : 0;
   const fmtP = v => `${v >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
 
-  // 1) 老王明暗盘科学定量透明条（明确解释大了好还是小了好 + 现在怎么样）
+  // 1) 明暗盘资金科学定量透明条（明确解释大了好还是小了好 + 现在怎么样）
   let lwBoxHtml = "";
   if (hasLw) {
     const lvl = d6.lw_sci_level || (lw3.tier === "red" ? "red" : (lw3.tier === "green" ? "good" : "wash"));
@@ -7197,7 +7330,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
     const amtStr = amtW >= 10000 ? `${(amtW / 10000).toFixed(2)}亿` : `${Math.round(amtW)}万`;
     lwBoxHtml = `
       <div class="lw-quant-box ${esc(lvl)}">
-        <div style="font-weight:900;color:#ffe082;margin-bottom:3px;">⚡ 老王明暗盘定量透明诊断（实时成交 ${amtStr}）</div>
+        <div style="font-weight:900;color:#ffe082;margin-bottom:3px;">⚡ 明暗盘资金定量透明诊断（实时成交 ${amtStr}）</div>
         <div class="num">明盘 <b>${esc(fmtWan(mpW))}</b>(${fmtP(mpP)}) ｜ 暗盘 <b>${esc(fmtWan(apW))}</b>(${fmtP(apP)}) ｜ 净合计 <b>${esc(fmtWan(totW))}</b>(${fmtP(totP)})</div>
         <div class="crit-dir">📐 怎么看：明暗盘净流入占比【越大越好】（≥+2%强吸、≥0%健康、-4%~0%正常洗盘、≤-4%一票否决）</div>
         <div class="crit-now ${lvl === 'red' ? 'bad' : (lvl === 'wash' ? 'warn' : 'good')}">👉 ${esc(nowLwExplain)}</div>
@@ -7231,7 +7364,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
   const chipNowTxt = chipNowTone === "good"
     ? `现在很通畅：上方压顶仅 ${ov.toFixed(1)}%（套牢盘很少、易拉升）、盈亏比 ${rr.toFixed(1)}:1（上涨空间远大于止损风险）、获利盘 ${Math.round(winV)}%（抛压轻）`
     : (chipNowTone === "warn"
-      ? `现在中等可控：上方压顶 ${ov.toFixed(1)}%、盈亏比 ${rr.toFixed(1)}:1，有一定阻力但可做，重点看老王承接`
+      ? `现在中等可控：上方压顶 ${ov.toFixed(1)}%、盈亏比 ${rr.toFixed(1)}:1，有一定阻力但可做，重点看明暗盘承接`
       : `现在阻力偏大：上方压顶 ${ov.toFixed(1)}% 或盈亏比仅 ${rr.toFixed(1)}:1（一拉易遇解套砸盘或空间太窄）`);
 
   const isVrBad = (vr5 >= 2.0 && vr5 <= 3.2);
@@ -7289,7 +7422,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
       },
     ];
     const stableTag = d6.is_stable ? "🛡️ 企稳首选(实测最稳)" : "⚡ 弹性错杀(排在企稳之后)";
-    timingNote = `⏰ V25.12 买卖纪律（${stableTag}）：<b>🥇主力买法(09:25定型)</b>：低开跌破 <b>-3.5%</b> 或高开超过 <b>+1.5%</b> 直接放弃；开在 <b>-3.5%~-0.8%</b> 直接买进；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b> 低吸（上方标尺可直接复制价位，未触即弃、绝不往-2%以下挂）→ <b>买后次日收盘隔夜落袋</b>（盘中破 <b>-3.5%</b> 硬砍、涨停豁免）；<b>🥈备用买法</b>：仅当今天14:45~14:55老王净流入承接时可尾盘买，且必须拿 <b>3~5天</b> 走5日撑压保本闭环（严禁隔夜卖）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别验老王 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷老王二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
+    timingNote = `⏰ V25.12 买卖纪律（${stableTag}）：<b>🥇主力买法(09:25定型)</b>：低开跌破 <b>-3.5%</b> 或高开超过 <b>+1.5%</b> 直接放弃；开在 <b>-3.5%~-0.8%</b> 直接买进；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b> 低吸（上方标尺可直接复制价位，未触即弃、绝不往-2%以下挂）→ <b>买后次日收盘隔夜落袋</b>（盘中破 <b>-3.5%</b> 硬砍、涨停豁免）；<b>🥈备用买法</b>：仅当今天14:45~14:55明暗盘净流入承接时可尾盘买，且必须拿 <b>3~5天</b> 走5日撑压保本闭环（严禁隔夜卖）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   } else if (viewSys === "sys2") {
     const h0 = (Array.isArray(r.sys2_hits) && r.sys2_hits[0]) || {};
     const ov60 = h0.ov_ratio != null ? Number(h0.ov_ratio) : ov;
@@ -7325,10 +7458,10 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
         nowTxt: hsl2Tone === "good" ? `现在刚刚好：换手 ${hslV.toFixed(1)}%，分歧充分又不过热` : (hslV < 6 ? `现在偏低：换手仅 ${hslV.toFixed(1)}%，筹码较惜售，次日注意承接` : `现在偏高：换手 ${hslV.toFixed(1)}% 偏热，严禁高开追买`),
       },
     ];
-    timingNote = `⏰ V25.12 买卖纪律（6年收益翻3倍·6/6年全正）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +0.5%（最宽 +1.0%）直接放弃</b>（首板微高开大亏率近40%）；开在 <b>-3.5%~-0.5%</b> 直接买；开在 <b>-0.5%~+0.5%</b> 挂 <b>-1.5%</b> 低吸（上方标尺一键复制，未触即弃）；买后走 <b>S5 死守 5 日线</b> 吃连板（冲+8%抬保本+1%），硬止损 <b>-5.2%</b>。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别验老王 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷老王二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
+    timingNote = `⏰ V25.12 买卖纪律（6年收益翻3倍·6/6年全正）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +0.5%（最宽 +1.0%）直接放弃</b>（首板微高开大亏率近40%）；开在 <b>-3.5%~-0.5%</b> 直接买；开在 <b>-0.5%~+0.5%</b> 挂 <b>-1.5%</b> 低吸（上方标尺一键复制，未触即弃）；买后走 <b>S5 死守 5 日线</b> 吃连板（冲+8%抬保本+1%），硬止损 <b>-5.2%</b>。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   } else {
     const pt = String(r.pool_type || "DIAG");
-    const isCore = ["PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L"].includes(pt);
+    const isCore = ["LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"].includes(pt);
     const supTone = supV >= 50 ? "good" : (supV >= 25 ? "warn" : "bad");
     title = "🏆 四核波段 · 选股条件逐项大白话拆解";
     items = [
@@ -7368,7 +7501,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
         nowTxt: supV >= 50 ? `现在很厚实：脚下有 ${supV.toFixed(1)}% 筹码锁仓托底，抗跌性强` : (supV >= 25 ? `现在适中：脚下有 ${supV.toFixed(1)}% 筹码承接，守好止损即可` : `现在偏薄：脚下仅 ${supV.toFixed(1)}% 筹码，跌破支撑容易滑下去，务必严守硬止损`),
       },
     ];
-    timingNote = `⏰ V25.12 买卖纪律（与圣杯统一口诀）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +1.5% 直接放弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b>（稳健可挂-1.0%）低吸，未触即弃且<b>严禁挂到 -1.5% 以下</b>；走坏破 <b>-4.5%</b> / 5日线 / 红牌秒走，走好冲 +3.5%(强突+5%) 卖半、余半顺5日线吃主升（6灯攻走阶梯锁利）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别验老王 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷老王二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
+    timingNote = `⏰ V25.12 买卖纪律（与圣杯统一口诀）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +1.5% 直接放弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b>（稳健可挂-1.0%）低吸，未触即弃且<b>严禁挂到 -1.5% 以下</b>；走坏破 <b>-4.5%</b> / 5日线 / 红牌秒走，走好冲 +3.5%(强突+5%) 卖半、余半顺5日线吃主升（6灯攻走阶梯锁利）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   }
 
   return `
@@ -7419,7 +7552,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     const fmtW = v => (v == null || isNaN(Number(v))) ? "待复验" : `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
     waveStripHtml = `
       <div class="wave-diff-bar ${wTone}">
-        <span class="wd-k">⚡ 老王15分×3分差分：${esc(waveObj.quadrant_cn || "待采样")}</span>
+        <span class="wd-k">⚡ 明暗盘15分×3分差分：${esc(waveObj.quadrant_cn || "待采样")}</span>
         <span class="wd-metrics">大段暗盘 ${fmtW(waveObj.dr_big)} ｜ 小段暗盘 ${fmtW(waveObj.dr_small)}${waveObj.ready ? ` (明盘 ${fmtW(waveObj.br_small)})` : ""}</span>
       </div>
     `;
@@ -7443,34 +7576,34 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     ? "🩺 一键诊股 · 3 秒操作决策"
     : (viewSys === "sys2" ? "🔷 首板与起爆 · 3 秒操作决策" : "🏆 四核波段 · 3 秒操作决策");
 
-  // ========== 最高铁律：未验证老王之前，绝不下“好/坏”结论，强制提醒先验老王！ ==========
+  // ========== 最高铁律：未验证明暗盘之前，绝不下“好/坏”结论，强制提醒先刷暗盘！ ==========
   if (!hasLw) {
     const hc = Number(r.hold_cost || 0);
     const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
     const extraFacts = [];
-    if (isPrime5Stock(r) && !fatalBad) extraFacts.push("形态亮点：命中【👑极品5条】（低灯启/底→启·涨3.6~5%·获利≤65%·换手≤5%），验老王过关后可列为次日头号优先标");
+    if (isPrime5Stock(r) && !fatalBad) extraFacts.push("形态亮点：命中【👑极品5条】（低灯启/底→启·涨3.6~5%·获利≤65%·换手≤5%），刷暗盘过关后可列为次日头号优先标");
     if (d6 && d6.is_zombie) extraFacts.push(`流动性提示：近20日均成交额仅${Math.round(Number(d6.avg_amt20_wan || 0))}万（低于3000万僵尸股底线）`);
     if (d6 && d6.has_crash20) extraFacts.push(`波动提示：近20日出现单日暴跌踩踏（${Number(d6.min_ret20 || -8).toFixed(1)}%）`);
     if (fatalBad) extraFacts.push(r.is_loss ? "基本面提示：该公司存在业绩亏损" : "风控提示：触发排雷项");
-    if (isZt) extraFacts.push("盘面提示：今日已封涨停，验完老王也别追高");
+    if (isZt) extraFacts.push("盘面提示：今日已封涨停，验完明暗盘也别追高");
     if (isMacroLock) extraFacts.push("大盘提示：今日大盘总闸暂锁");
 
-    const noPosWait = "⏳ 暂不判定好坏，请先点上方「⚡ 立即验老王」—— 验完主力明暗盘再决定买不买";
+    const noPosWait = "⏳ 暂不判定好坏，请先点上方「⚡ 立即刷暗盘」—— 验完主力明暗盘再决定买不买";
     const hasPosWait = (isH && pnl !== null)
-      ? `💼 当前持仓（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%），先守住止损线 ${stopV > 0 ? stopV.toFixed(2) : "--"}，并立即验老王确认主力有没有出逃`
-      : "⏳ 先验老王明暗盘确认主力真伪，再结合下方实时价格条决定去留";
-    const neutralHuman = `目前仅算出上方「验前底分」，还没查老王明暗盘主力资金，所以现在绝不提前说它是好是坏；请先点按钮验老王，验完 0.05 秒自动弹出最终好坏结论和完整得分。`;
+      ? `💼 当前持仓（${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%），先守住止损线 ${stopV > 0 ? stopV.toFixed(2) : "--"}，并立即刷暗盘确认主力有没有出逃`
+      : "⏳ 先刷暗盘明暗盘确认主力真伪，再结合下方实时价格条决定去留";
+    const neutralHuman = `目前仅算出上方「验前底分」，还没刷新明暗盘主力资金，所以现在绝不提前说它是好是坏；请先点按钮刷暗盘，验完 0.05 秒自动弹出最终好坏结论和完整得分。`;
 
     return `
       <div class="pdec-card warn">
         <div class="pdec-hd">
           <span class="pdec-badge">${sysTag}</span>
-          <span class="pdec-sc">⏳ 待验老王 · 暂不定好坏</span>
+          <span class="pdec-sc">⏳ 待刷明暗盘 · 暂不定好坏</span>
         </div>
         ${bsBannerHtml}
         <div class="lw-gate-banner">
-          <div class="lw-gate-txt">⚠️ <b>未验老王，绝不定好坏！</b>主力是在真买还是明拉暗砸，必须先验老王明暗盘才能出最终结果。</div>
-          <button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 立即去验老王</button>
+          <div class="lw-gate-txt">⚠️ <b>未刷明暗盘，绝不定好坏！</b>主力是在真买还是明拉暗砸，必须先刷暗盘明暗盘才能出最终结果。</div>
+          <button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 立即去刷暗盘</button>
         </div>
         <div class="pdec-acts-grid">
           <div class="pdec-act-box warn">
@@ -7489,14 +7622,14 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     `;
   }
 
-  // ========== 已验证老王：完整解锁最终好坏结论与一票否决 ==========
+  // ========== 已验证明暗盘：完整解锁最终好坏结论与一票否决 ==========
   const redAlerts = [];
   if (bsObj) redAlerts.push(bsObj.reason || `触发黑天鹅硬预警【${bsObj.kw || "重大利空"}】`);
   if (r.has_fatal_risk) redAlerts.push("触发风控排雷硬伤");
   if (r.is_loss) redAlerts.push("⚠️ 财报亏损股提示：建议控仓快打、严守硬止损");
   if (d6 && d6.is_zombie) redAlerts.push(`流动性提示：20日均成交额仅${Math.round(Number(d6.avg_amt20_wan || 0))}万，进出不便需严控仓位`);
   if (d6 && d6.has_crash20) redAlerts.push(`波动提示：近20日出现单日大跌（${Number(d6.min_ret20 || -8).toFixed(1)}%），注意控制节奏`);
-  if (lwRed) redAlerts.push(lw3.veto_reason || "老王明暗盘显示主力出逃或明拉暗砸");
+  if (lwRed) redAlerts.push(lw3.veto_reason || "明暗盘资金显示主力出逃或明拉暗砸");
   if (isZt) redAlerts.push("今天已经封涨停，买不进也别排板追高");
   if (isMacroLock) {
     const lr = (viewSys === "sys1" && STATE.g3_gate && Array.isArray(STATE.g3_gate.lock_reasons) && STATE.g3_gate.lock_reasons.length)
@@ -7519,7 +7652,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   const lwPulseCur = (lw3 && lw3.pulse) || null;
   const lwAgeCur = hasLw ? getLwAgeMinutesJs(r.lw_ts) : 0;
   if (lwPulseCur && lwPulseCur.kind === "FADE") redAlerts.push(lwPulseCur.text);
-  if (lwAgeCur >= 20) redAlerts.push(`当前老王快照已过 ${Math.min(lwAgeCur, 99)} 分钟，盘中资金动态变化，下单前请先点「⚡ 一键更新老王」复验`);
+  if (lwAgeCur >= 20) redAlerts.push(`当前明暗盘快照已过 ${Math.min(lwAgeCur, 99)} 分钟，盘中资金动态变化，下单前请先点「⚡ 一键刷新暗盘」复验`);
 
   // 1) 没仓位大白话结论
   let noPosTxt = "", noPosCls = "warn", cardTone = "warn";
@@ -7528,7 +7661,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     noPosTxt = "🔴 静态硬伤（黑天鹅/排雷红牌），直接放弃别买";
     noPosCls = "stop"; cardTone = "stop";
   } else if (isStandbyCur) {
-    noPosTxt = "🧊 已入备选池保活：形态好但此刻老王偏弱，暂别下单——后续再刷老王翻红立刻自动复活！";
+    noPosTxt = "🧊 已入备选池保活：形态好但此刻明暗盘偏弱，暂别下单——后续再刷暗盘翻红立刻自动复活！";
     noPosCls = "warn"; cardTone = "warn";
   } else if (lwRed || isReject) {
     noPosTxt = "🔴 此刻主力暗盘偏弱/出逃，暂不介入";
@@ -7551,7 +7684,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   } else if (isStandaloneDiag) {
     const d6Tot = d6 ? Number(d6.total || 0) : 60;
     if (d6Tot >= 84) {
-      noPosTxt = "🟢 质地与老王主力双过关，可按下方「真撑区间」逢低轻仓试探（主动出击仍首选四核/分歧首板）";
+      noPosTxt = "🟢 质地与明暗盘主力双过关，可按下方「真撑区间」逢低轻仓试探（主动出击仍首选四核/分歧首板）";
       noPosCls = "good"; cardTone = "buy";
     } else if (d6Tot >= 68) {
       noPosTxt = "🟡 整体尚可，不追高、耐心等回踩下方真实支撑位附近再看";
@@ -7616,7 +7749,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   // 3) 一句话人话
   const ov = Number(da.ov_2_12_pct != null ? da.ov_2_12_pct : 15);
   const chipBrief = ov <= 10 ? "上面几乎没套牢盘挡路" : (ov <= 18 ? "上方抛压不算重" : "头顶套牢阻力偏重");
-  const lwBrief = lwRed ? "老王显示主力暗盘在偷跑" : (lwYellow ? "老王资金略有分歧" : "老王明暗盘主力真金承接");
+  const lwBrief = lwRed ? "明暗盘显示主力暗盘在偷跑" : (lwYellow ? "明暗盘资金略有分歧" : "明暗盘资金主力真金承接");
   let oneSentence = "";
   if (lwRed) oneSentence = `图形看着再诱人也别信，${lwBrief}，现在冲进去容易接盘吃套。`;
   else if (isZt) oneSentence = `底子挺硬、${chipBrief}、${lwBrief}；但今天已经涨停拉高了，现在追进去容易帮别人抬轿子。`;
@@ -7628,11 +7761,11 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
     <div class="pdec-card ${cardTone}">
       <div class="pdec-hd">
         <span class="pdec-badge">${sysTag}</span>
-        <span class="pdec-sc">${bsObj ? "🦢 黑天鹅硬否决" : "✅ 已验老王 · 最终结论"}</span>
+        <span class="pdec-sc">${bsObj ? "🦢 黑天鹅硬否决" : "✅ 已刷暗盘 · 最终结论"}</span>
       </div>
       ${bsBannerHtml}
-      ${(!bsObj && isStandbyCur) ? `<div class="standby-banner"><span>🧊 <b>策略备选池保活中（绝不删除 · 双向自动复活）</b>：该票形态基因（<b>${Math.round(Number(r.focus_score || 0))}/65</b>）已通过策略严选，仅因最新一次老王资金暂弱暂缓开仓；盘中/尾盘复验老王一旦翻红立刻自动复活回精选！</span><button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 立刻复验老王</button></div>` : ""}
-      ${(!bsObj && !fatalBad && !lwRed && !isReject && isPrime5Stock(r)) ? `<div class="prime5-banner">👑 <b>命中【V23.0 S+ 封神纯启 / 极品5条 · 头号重仓优先标】</b>（3~4灯升灯 · 温和量<2x · 获利≤65% · 换手≤5% · 老王健康）<br>📌 6年3041只主板实测：胜率 <b>93.8%</b> · 盈亏比 <b>12.25</b>（q=0.000），次日落入 -1%~+1% 动态买带优先重仓，严禁T0尾盘抢买！</div>` : ""}
+      ${(!bsObj && isStandbyCur) ? `<div class="standby-banner"><span>🧊 <b>策略备选池保活中（绝不删除 · 双向自动复活）</b>：该票形态基因（<b>${Math.round(Number(r.focus_score || 0))}/65</b>）已通过策略严选，仅因最新一次明暗盘资金暂弱暂缓开仓；盘中/尾盘复刷暗盘一旦翻红立刻自动复活回精选！</span><button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 立刻复刷暗盘</button></div>` : ""}
+      ${(!bsObj && !fatalBad && !lwRed && !isReject && isPrime5Stock(r)) ? `<div class="prime5-banner">👑 <b>命中【V23.0 S+ 封神纯启 / 极品5条 · 头号重仓优先标】</b>（3~4灯升灯 · 温和量<2x · 获利≤65% · 换手≤5% · 明暗盘健康）<br>📌 6年3041只主板实测：胜率 <b>93.8%</b> · 盈亏比 <b>12.25</b>（q=0.000），次日落入 -1%~+1% 动态买带优先重仓，严禁T0尾盘抢买！</div>` : ""}
       ${waveStripHtml}
       <div class="pdec-acts-grid">
         <div class="pdec-act-box ${noPosCls}">
@@ -7646,7 +7779,7 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
       </div>
       <div class="pdec-human"><b>💬 一句话人话：</b>${esc(oneSentence)}</div>
       <div class="pdec-human" style="margin-top:6px;border-left:3px solid #f59e0b;padding-left:8px;font-size:12px;">
-        <b>⚡ V25.0 强弱与老王防坑指南：</b>${esc(((r && r.diag_6d && r.diag_6d.power_tier) || "⏳ 待验"))} ${((r && r.diag_6d && Array.isArray(r.diag_6d.cdg_tags) && r.diag_6d.cdg_tags.length) ? ("｜" + esc(r.diag_6d.cdg_tags.join(" / "))) : "")}
+        <b>⚡ V25.0 强弱与明暗盘防坑指南：</b>${esc(((r && r.diag_6d && r.diag_6d.power_tier) || "⏳ 待验"))} ${((r && r.diag_6d && Array.isArray(r.diag_6d.cdg_tags) && r.diag_6d.cdg_tags.length) ? ("｜" + esc(r.diag_6d.cdg_tags.join(" / "))) : "")}
         <br>· <b>防洗盘铁律</b>：早盘9:30~10:00屏蔽暗盘噪音；左侧超短/诊股黄灯不误杀、只防极端红灯；持仓破真支撑/-3.5%才认错，浮盈+3.5%立即抬保本，14:40尾盘验资最准。
       </div>
       ${redAlerts.length ? `<div class="pdec-red">⚠️ <b>红灯提醒：</b>${esc(redAlerts.join("；"))}。</div>` : ""}
@@ -7666,7 +7799,7 @@ function buildPlainBriefFoldHtml(r, viewSys, isStandaloneDiag, posLine) {
 
   let sumLine = "";
   if (!hasLw) {
-    sumLine = `📋 体检大白话：已算出 5 项验前盘面指标（底分 <b>${d6 ? d6.total : "--"}/85</b>），<b>老王主力尚未验证</b>，验完后立即解锁最终好坏结论`;
+    sumLine = `📋 体检大白话：已算出 5 项验前盘面指标（底分 <b>${d6 ? d6.total : "--"}/85</b>），<b>明暗盘主力尚未验证</b>，验完后立即解锁最终好坏结论`;
   } else if (d6 && Array.isArray(d6.dims) && d6.dims.length) {
     const okList = d6.dims.filter(it => it.sc != null && (Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) >= 0.6);
     const badList = d6.dims.filter(it => it.sc != null && (Number(it.sc || 0) / Math.max(Number(it.max || 1), 1)) <= 0.35);
@@ -7675,7 +7808,7 @@ function buildPlainBriefFoldHtml(r, viewSys, isStandaloneDiag, posLine) {
     const badNames = badList.map(x => `${x.name}偏弱`).join("、");
     sumLine = `📋 体检大白话：6 项里 <b>${okList.length} 项健康</b>${okNames ? `（${okNames}）` : ""}${badList.length ? `，<b>${badList.length} 项亮红灯</b>（${badNames}）` : (midCnt > 0 ? `，${midCnt} 项一般` : "，全部表现稳健")}`;
   } else {
-    sumLine = `📋 体检大白话：${esc(card.headline || "点击右侧展开查看详细指标与老王资金记录")}`;
+    sumLine = `📋 体检大白话：${esc(card.headline || "点击右侧展开查看详细指标与明暗盘资金记录")}`;
   }
 
   return `
@@ -7688,8 +7821,8 @@ function buildPlainBriefFoldHtml(r, viewSys, isStandaloneDiag, posLine) {
         ${d6 ? buildDiag6dCardHtml(d6) : ""}
         <div class="split-3-card">
           <div class="s3-row"><span class="s3-lbl">① 价格位置</span><span>${esc((card.ruler && card.ruler.stage) || "查看上方动态价格条")}（现价 <b>${px.toFixed(2)}</b>）</span></div>
-          <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未查老王明暗盘（动手前先点上方「⚡ 一键更新老王」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
-          <div class="s3-row"><span class="s3-lbl s">③ 临盘动向</span><span>${esc(lw3.short_text || "隔5~10分钟复验老王即可查看即时承接强弱")}</span></div>
+          <div class="s3-row"><span class="s3-lbl m">② 主力全天</span><span>${esc(lw3.day_text || "尚未刷新明暗盘（动手前先点上方「⚡ 一键刷新暗盘」）")}${lw3.multi_badge ? ` ｜ 多日：<b>${esc(lw3.multi_badge)}</b>` : ""}</span></div>
+          <div class="s3-row"><span class="s3-lbl s">③ 临盘动向</span><span>${esc(lw3.short_text || "隔5~10分钟复刷暗盘即可查看即时承接强弱")}</span></div>
         </div>
         ${hasLw ? `
           <div class="diag-card ${esc(card.tone || 'wait')}">
@@ -7753,8 +7886,8 @@ async function openStockDetail(code, viewSys, opts = {}) {
   const lwAgeD = lw3.has_lw ? getLwAgeMinutesJs(r.lw_ts) : 0;
   const lwStale = lw3.has_lw && lwAgeD >= 20;
   const lwPillHtml = lw3.has_lw
-    ? `<span class="ds-fpill ${lwStale ? 'warn' : 'ok'}">⚡ 老王 ${esc(fmtShortTs(r.lw_ts) || "已验")}${lwStale ? `·已过${Math.min(lwAgeD, 99)}分(买前请复验)` : "·鲜活"}</span>`
-    : `<span class="ds-fpill warn">⏳ 尚未验老王</span>`;
+    ? `<span class="ds-fpill ${lwStale ? 'warn' : 'ok'}">⚡ 明暗盘 ${esc(fmtShortTs(r.lw_ts) || "已验")}${lwStale ? `·已过${Math.min(lwAgeD, 99)}分(买前请复验)` : "·鲜活"}</span>`
+    : `<span class="ds-fpill warn">⏳ 尚未刷明暗盘</span>`;
   const chNow = CHARTS_MAP[c];
   const isCloudChart = Boolean(chNow && !chNow.is_local_only && Array.isArray(chNow.l_rows) && chNow.l_rows.length === 6);
   const chartSrcPill = isCloudChart
@@ -7817,7 +7950,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
     <div class="shot-wm">双系统实战驾驶舱 · ${isStandaloneDiag ? '🩺一键诊股独立评价页' : (OPEN_VIEW_SYS === 'sys2' ? '🔷首板与起爆视角' : '🏆四核波段视角')} · 截屏时间 ${esc(getBjNow().full)}</div>
 
     <div class="ds-bottom-dock" data-html2canvas-ignore="true">
-      <button class="ds-btn lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 验老王</button>
+      <button class="ds-btn lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 刷暗盘</button>
       <button class="ds-btn hold" onclick="openHoldModal('${esc(c)}','${OPEN_VIEW_SYS}')">${isH ? '💼 卖出/调仓' : '+ 记入持仓'}</button>
       <button class="ds-btn" onclick="fastRefreshCurrentStock()">🔄 毫秒刷</button>
       <button class="ds-btn shot" id="btnDetailShot" onclick="captureDetailScreenshot()">📸 长图</button>
@@ -8291,7 +8424,7 @@ function openQuickUpdateModal() {
   if (!rows.length) return showToast("⚠️ 当前股票池为空，请先选股或添加自选", "warn", 3000);
   const el = document.getElementById("quStatusDesc");
   if (el) {
-    el.innerHTML = `当前全池 <b>${rows.length}</b> 只股票均已具备本地/云端完整双系统指标图；点下方第一个按钮 <b>3~5 秒</b>抓完老王明暗盘立刻重算分数与风控（绝不触发慢速云端等待）。`;
+    el.innerHTML = `当前全池 <b>${rows.length}</b> 只股票均已具备本地/云端完整双系统指标图；点下方第一个按钮 <b>3~5 秒</b>抓完明暗盘资金立刻重算分数与风控（绝不触发慢速云端等待）。`;
   }
   openModal("quickUpdateModal");
 }
@@ -8325,7 +8458,7 @@ function goFetchSmartLaowang(forceAll = false) {
       return goFetchSmartLaowang(true);
     }
     LAST_LW_FORCE_TAP_TS = nowMs;
-    return showToast(`✅ 全池 <b>${rows.length}</b> 只老王均已是鲜活状态，无需重复验！<br>如需强制全量复刷，请在 <b>5秒内再点一次</b>。`, "done", 4500);
+    return showToast(`✅ 全池 <b>${rows.length}</b> 只明暗盘均已是鲜活状态，无需重复验！<br>如需强制全量复刷，请在 <b>5秒内再点一次</b>。`, "done", 4500);
   }
   const skipped = rows.length - needRows.length;
   const ordered = needRows.slice().sort((a, b) => {
@@ -8345,7 +8478,7 @@ function goFetchSmartLaowang(forceAll = false) {
 function goFetchLaowang(customCodes, retCode = "") {
   const codes = Array.from(new Set(((Array.isArray(customCodes) && customCodes.length) ? customCodes : (STATE.rows || []).map(r => String(r.code || "").trim())).filter(Boolean)));
   if (!codes.length) return showToast("⚠️ 当前没有可查询的股票", "warn", 3000);
-  showToast(`🚀 正在携带 <b>${codes.length}</b> 只股票前往老王验资（验完自动带回并重算分数）…`, "busy");
+  showToast(`🚀 正在携带 <b>${codes.length}</b> 只股票前往明暗盘验资（验完自动带回并重算分数）…`, "busy");
   try {
     localStorage.setItem(KEY_RETURN_CODE, JSON.stringify({
       code: retCode || "", sys: OPEN_VIEW_SYS, room: ACTIVE_ROOM, diagMode: OPEN_IS_STANDALONE_DIAG,
@@ -8380,7 +8513,7 @@ function importLaowangLines(rawText, silent = false) {
     const mp = (p[1] || "").trim(), ap = (p[2] || "").trim();
     const prevRec = lwMap[c] || {};
     const r = byCode[c];
-    // V25.10 防清零硬闸：15:00收盘后或数据源异常回传 0万/0万 时，绝不覆盖当日已验的真实老王明暗盘！
+    // V25.10 防清零硬闸：15:00收盘后或数据源异常回传 0万/0万 时，绝不覆盖当日已验的真实明暗盘资金！
     if (_isZeroLwPairJs(mp, ap)) {
       const hasPrevValid = (
         (!_isZeroLwPairJs(prevRec.mp, prevRec.ap) && (prevRec.mp || prevRec.ap))
@@ -8405,7 +8538,7 @@ function importLaowangLines(rawText, silent = false) {
     cnt++;
   });
   if (cnt === 0 && skippedZeroCnt > 0 && !silent) {
-    showToast(`🛡️ 已拦截 <b>${skippedZeroCnt}</b> 只老王盘后清零空包(0万/0万)，已自动保留原有效资金数据！`, "warn", 5200);
+    showToast(`🛡️ 已拦截 <b>${skippedZeroCnt}</b> 只明暗盘盘后清零空包(0万/0万)，已自动保留原有效资金数据！`, "warn", 5200);
   }
   if (cnt > 0) {
     STATE.lw_last_ts = nowFull;
@@ -8418,7 +8551,7 @@ function importLaowangLines(rawText, silent = false) {
     if (!silent) {
       const rvTxt = revivedNames.length ? ` · 🌱 <b>${revivedNames.slice(0, 3).join("/")}</b> 翻红复活` : "";
       const pgTxt = purgedArr.length ? ` · 🧹 已自动淘汰 <b>${purgedArr.length}</b> 只加暗盘<80分系统股` : "";
-      showToast(`⚡ 已瞬时更新 <b>${cnt}</b> 只老王（${nowFull.slice(11, 16)}）${rvTxt}${pgTxt}`, "done", 5200);
+      showToast(`⚡ 已瞬时更新 <b>${cnt}</b> 只明暗盘（${nowFull.slice(11, 16)}）${rvTxt}${pgTxt}`, "done", 5200);
     }
     if (getPat() && REPO) {
       const td = String(STATE.trade_date || getBjNow().date);
@@ -8441,7 +8574,7 @@ function importLaowangLines(rawText, silent = false) {
             root.stocks[uc] = node;
           });
           return root;
-        }, `同步老王盘中轨迹(${cnt}只)`, { version: "V25.3", stocks: {} })
+        }, `同步明暗盘盘中轨迹(${cnt}只)`, { version: "V25.3", stocks: {} })
           .then(() => persistStateToGitHub())
           .catch(() => {});
       }, 80);
@@ -8452,7 +8585,7 @@ function importLaowangLines(rawText, silent = false) {
 
 function applyManualLaowang() {
   const raw = document.getElementById("importText").value.trim();
-  if (!raw) return showToast("⚠️ 请先粘贴老王数据", "warn", 2600);
+  if (!raw) return showToast("⚠️ 请先粘贴明暗盘数据", "warn", 2600);
   if (importLaowangLines(raw) > 0) closeModal("importModal");
   else showToast("⚠️ 未匹配到清单中的股票代码", "warn", 3200);
 }
@@ -9198,7 +9331,7 @@ function classifyRelevantNews(rawList) {
       badge = hasHold ? "🔥 持仓重磅利好" : (matchedStocks.length ? "🟢 个股利好" : (matchedThemes.length ? "🟢 题材利好" : "☀️ 宏观重磅利好"));
       advice = hasHold
         ? `对 ${targetTag} 构成直接利好催化！持仓开启防卖飞格局，不破支撑不轻易下车。`
-        : `对 ${targetTag} 构成利好催化！若走势和老王暗盘同步配合，重点留意低吸拐点（勿盲追脉冲）。`;
+        : `对 ${targetTag} 构成利好催化！若走势和暗盘资金同步配合，重点留意低吸拐点（勿盲追脉冲）。`;
     } else {
       badge = matchedStocks.length ? "🔵 个股动态" : "🔵 题材催化";
       advice = `关联 ${targetTag}，留意盘口资金承接变化，看完可直接点击右上角删除。`;
@@ -9567,7 +9700,7 @@ function triggerV23FourLevelAudioOnce() {
 }
 
 // V23.0 毫秒级 SWR 双轨刷新引擎：
-// 轨1（150~300ms 瞬时完成）：并发直刷全池实时现价、盈亏%、动态价格条、四级警报与老王本地缓存，零卡顿立刻解锁按钮；
+// 轨1（150~300ms 瞬时完成）：并发直刷全池实时现价、盈亏%、动态价格条、四级警报与明暗盘本地缓存，零卡顿立刻解锁按钮；
 // 轨2（纯后台异步无感）：静默核对云端 docs/data.json 时间戳，仅在云端确有新结果时原地热合入！
 async function syncRefreshAll(silent = false) {
   const btn = document.getElementById("btnSyncRefresh");
@@ -9588,7 +9721,7 @@ async function syncRefreshAll(silent = false) {
   if (!silent) {
     const ms = Math.max(12, Date.now() - t0);
     const { unverifiedStratCodes } = evalV23FourLevelAlerts();
-    const lwHint = unverifiedStratCodes.length > 0 ? ` · ⏳${unverifiedStratCodes.length}只待验老王` : "";
+    const lwHint = unverifiedStratCodes.length > 0 ? ` · ⏳${unverifiedStratCodes.length}只待刷明暗盘` : "";
     showToast(liveOk ? `⚡ 毫秒级刷新完成（${ms}ms${lwHint}）` : `⚠️ 行情源偏慢，已切后台继续核对云端`, liveOk ? "done" : "warn", 2600);
   }
   // 轨2：后台静默核对云端增量（绝不阻塞界面交互与毫秒响应！）
@@ -9702,7 +9835,7 @@ const AI_CMD_WORKER_META = [
   { key: "s3_holy", ch: "杯", col: "#fb923c", name: "超短圣杯企稳", desc: "🥇金牌企稳≥80分 · 09:25挂-1.2% · 6年+300%" },
   { key: "tu_6l", ch: "突", col: "#facc15", name: "强突深水", desc: "B级升灯强突 · 专接深水-3.5%~-1.0%(PF6.06)" },
   { key: "f05", ch: "首", col: "#2dd4bf", name: "首板狙击", desc: "锁筹真龙B2+S5连板(PF7.53)与低位缩量真空板" },
-  { key: "lw_hold", ch: "守", col: "#ff6b7a", name: "老王与守护", desc: "老王明暗盘终审 · 四级死命令持仓实时守护" },
+  { key: "lw_hold", ch: "守", col: "#ff6b7a", name: "明暗盘与守护", desc: "明暗盘资金终审 · 四级死命令持仓实时守护" },
 ];
 
 // 指挥台严禁混入纯手动自选/诊股池：仅展示策略选出（四核/首板起爆）与实盘持仓！
@@ -9993,7 +10126,7 @@ function _classifyCmdSignal(r) {
     const hasRedTag = Array.isArray(r.bad_red_tags) && r.bad_red_tags.length > 0 && !isZt;
     if (pnl <= hardL || hasRedTag || lwRed) {
       tier = "qualified"; isDanger = true; prio = 102; badgeTxt = "🔴持仓必跑"; badgeCls = "stop";
-      reason = lwRed ? "持仓老王暗盘出逃" : (hasRedTag ? `持仓亮红牌[${r.bad_red_tags.join("/")}]` : `持仓触硬止损(${pnl.toFixed(1)}%)`);
+      reason = lwRed ? "持仓暗盘资金出逃" : (hasRedTag ? `持仓亮红牌[${r.bad_red_tags.join("/")}]` : `持仓触硬止损(${pnl.toFixed(1)}%)`);
       suitTxt = `🔴 持仓走坏(${pnl.toFixed(1)}%) · 立刻离场`; suitCol = "#ff6b7a";
     } else if (!Number(r.hold_half_sell_px || 0) && pnl >= 3.5) {
       tier = "qualified"; prio = 96; badgeTxt = "🎯达卖半位"; badgeCls = "buy";
@@ -10005,32 +10138,32 @@ function _classifyCmdSignal(r) {
       suitTxt = `💼 持有中(${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%) · 未破防线`; suitCol = "#7dd3fc";
     }
   } else if (!hasLw) {
-    // 红线三：未验老王绝不能进入「符合交易条件」梯队，必须停留在第二梯队并强提醒先验老王！
+    // 红线三：未刷明暗盘绝不能进入「符合交易条件」梯队，必须停留在第二梯队并强提醒先刷暗盘！
     tier = "hit";
     prio = isP5 ? 72 : 58;
-    badgeTxt = isP5 ? "👑极品·待验老王" : "⏳待验老王";
+    badgeTxt = isP5 ? "👑极品·待刷明暗盘" : "⏳待刷明暗盘";
     badgeCls = isP5 ? "gold" : "wait";
-    reason = `策略命中(${card.tier_cn || "主力形态"}) · 未验老王暂不定好坏`;
-    suitTxt = "⏳ 未验老王 · 先验资再定是否可买"; suitCol = "#fde047";
+    reason = `策略命中(${card.tier_cn || "主力形态"}) · 未刷明暗盘暂不定好坏`;
+    suitTxt = "⏳ 未刷明暗盘 · 先验资再定是否可买"; suitCol = "#fde047";
   } else if (lwRed || card.status === "REJECT") {
     tier = "veto"; isDanger = true;
     prio = 10; badgeTxt = "🔴暗盘否决"; badgeCls = "stop";
-    reason = lw3.veto_reason || "老王暗盘出逃或形态否决";
-    suitTxt = "🚫 老王暗盘出逃/否决 · 严禁买入"; suitCol = "#ff6b7a";
+    reason = lw3.veto_reason || "暗盘资金出逃或形态否决";
+    suitTxt = "🚫 暗盘资金出逃/否决 · 严禁买入"; suitCol = "#ff6b7a";
   } else if (isZt) {
     tier = "hit"; prio = 64; badgeTxt = "🔥涨停跟踪"; badgeCls = "gold";
-    reason = `老王已验过关 · 今日已封涨停，等明日回踩低吸`;
+    reason = `明暗盘已刷过关 · 今日已封涨停，等明日回踩低吸`;
     suitTxt = "🔥 已封涨停 · 当下别追等明天"; suitCol = "#fde047";
   } else if (isMacroLock) {
     tier = "hit"; prio = 62; badgeTxt = "🚫大盘锁暂等"; badgeCls = "gold";
-    reason = `个股与老王均过关 · 遇大盘总闸红锁先忍住`;
+    reason = `个股与明暗盘均过关 · 遇大盘总闸红锁先忍住`;
     suitTxt = "🚫 大盘红锁 · 当下暂不开新仓"; suitCol = "#fde047";
   } else if (card.status === "BUY_TRIGGER" || inBuyBand || (card.status === "T1_WAIT_DIP" && card.allow_buy)) {
     tier = "qualified";
     prio = isP5 ? 95 : 90;
     badgeTxt = isP5 ? "👑符合·极品买带" : (inBuyBand ? "🟢符合·已入买带" : "🟢符合·今日可吸");
     badgeCls = "buy";
-    reason = `${card.tier_cn || "策略过关"} · 老王健康 · ${distTxt}`;
+    reason = `${card.tier_cn || "策略过关"} · 明暗盘健康 · ${distTxt}`;
     suitTxt = inBuyBand ? "🟢 适合当下低吸 · 正处动态买带内" : `🟢 今日合规标的 · ${distTxt}`; suitCol = "#34f59f";
   } else if (card.status === "T0_TAIL_WATCH") {
     tier = "qualified"; prio = 86; badgeTxt = "🎯符合·尾盘狙击"; badgeCls = "buy";
@@ -10038,7 +10171,7 @@ function _classifyCmdSignal(r) {
     suitTxt = "🟢 适合尾盘观察 · 稳均价线可吸"; suitCol = "#34f59f";
   } else if (isP5) {
     tier = "qualified"; prio = 84; badgeTxt = "👑符合·极品5条"; badgeCls = "gold";
-    reason = `极品5条次日首选 · 老王已验健康 · ${distTxt}`;
+    reason = `极品5条次日首选 · 明暗盘已刷健康 · ${distTxt}`;
     suitTxt = `👑 极品优选 · ${distTxt}`; suitCol = "#fde047";
   } else if (card.status === "T0_READY") {
     tier = "hit"; prio = 68; badgeTxt = "📋新选过关"; badgeCls = "wait";
@@ -10293,7 +10426,7 @@ function renderAiCmdFactorPane() {
   const waveHint = (hit.hasLw && wave && wave.quadrant_cn) ? ` ｜ 照妖镜：${wave.quadrant_cn}` : "";
   const noteCls = !hit.hasLw ? "" : (hit.isDanger || hit.tier === "veto" ? "bad" : (hit.tier === "qualified" ? "ok" : ""));
   const noteTxt = !hit.hasLw
-    ? `⚠️ 未验老王，绝不定好坏（验前底分 ${hit.snap.diag.score}/85）· 请先点下方「⚡ 验这只老王」出最终结论！`
+    ? `⚠️ 未刷明暗盘，绝不定好坏（验前底分 ${hit.snap.diag.score}/85）· 请先点下方「⚡ 刷这只暗盘」出最终结论！`
     : `${hit.badgeTxt}：${hit.reason}${waveHint}`;
 
   slot.innerHTML = `
@@ -10315,7 +10448,7 @@ function renderAiCmdFactorPane() {
     <div class="ac-fac-note ${noteCls}">${esc(noteTxt)}</div>
     <div class="ac-fac-acts">
       <button type="button" class="btn btn-blue" style="padding:7.5px 10px;font-size:12px;" onclick="openStockFromAiCmd('${esc(hit.code)}')">📊 进入实时画面</button>
-      <button type="button" class="btn btn-green" style="padding:7.5px 10px;font-size:12px;" onclick="goFetchLaowang(['${esc(hit.code)}'],'${esc(hit.code)}')">⚡ 验这只老王</button>
+      <button type="button" class="btn btn-green" style="padding:7.5px 10px;font-size:12px;" onclick="goFetchLaowang(['${esc(hit.code)}'],'${esc(hit.code)}')">⚡ 刷这只暗盘</button>
     </div>
   `;
 }
@@ -10326,7 +10459,7 @@ function buildAiCmdEventRowHtml(it) {
   const tierCls = it.tier === "qualified" ? `tier-qual ${it.isDanger ? "is-danger" : ""}` : (it.tier === "veto" ? "tier-veto" : "");
   const lwMini = it.hasLw
     ? `暗盘${fmtWan(r.lw_3layer.ap_wan)}`
-    : `⏳待验老王`;
+    : `⏳待刷明暗盘`;
   const hslStr = r.hsl != null ? `换${Number(r.hsl).toFixed(1)}%` : "";
   const amtStr = _fmtAmtShort(r.raw_amt_wan || r.amt_wan);
 
@@ -10465,11 +10598,11 @@ function renderAiCommandCenter() {
     evSectionsHtml += qualList.map(buildAiCmdEventRowHtml).join("");
   }
   if (hitList.length) {
-    evSectionsHtml += `<div class="ac-tier-hdr hit"><span>🎯 策略命中 · 跟踪等待 / 待验老王</span><span>${hitList.length} 只</span></div>`;
+    evSectionsHtml += `<div class="ac-tier-hdr hit"><span>🎯 策略命中 · 跟踪等待 / 待刷明暗盘</span><span>${hitList.length} 只</span></div>`;
     evSectionsHtml += hitList.map(buildAiCmdEventRowHtml).join("");
   }
   if (vetoList.length) {
-    evSectionsHtml += `<div class="ac-tier-hdr veto"><span>🔴 老王暗盘 / 黑天鹅否决（沉底拦截）</span><span>${vetoList.length} 只</span></div>`;
+    evSectionsHtml += `<div class="ac-tier-hdr veto"><span>🔴 暗盘资金 / 黑天鹅否决（沉底拦截）</span><span>${vetoList.length} 只</span></div>`;
     evSectionsHtml += vetoList.map(buildAiCmdEventRowHtml).join("");
   }
   if (!evSectionsHtml) {
@@ -10501,7 +10634,7 @@ function renderAiCommandCenter() {
           <button type="button" class="retry-live-chip ${LIVE_FAIL_STREAK > 0 ? 'show' : ''}" id="btnAiCmdRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 重试</button>
           <button type="button" class="ac-top-btn ${AI_CMD_AUTO_PLAY ? 'on' : ''}" onclick="toggleAiCmdAutoPlay()">${AI_CMD_AUTO_PLAY ? '▶ 轮播开' : '⏸️ 轮播关'}</button>
           <button type="button" class="ac-top-btn ${AI_CMD_SOUND ? 'on' : ''}" id="btnAiCmdSound" onclick="toggleAiCmdSound()">${AI_CMD_SOUND ? '🔊' : '🔇'}</button>
-          <button type="button" class="ac-top-btn gold" onclick="goFetchUnverifiedLwFromCmd()">⚡ 验老王${data.unvLwCnt > 0 ? '(' + data.unvLwCnt + ')' : ''}</button>
+          <button type="button" class="ac-top-btn gold" onclick="goFetchUnverifiedLwFromCmd()">⚡ 刷暗盘${data.unvLwCnt > 0 ? '(' + data.unvLwCnt + ')' : ''}</button>
           <button type="button" class="ac-top-btn on" id="btnAiCmdShot" onclick="captureAiCmdScreenshot()">📸 截图</button>
           <button type="button" class="ac-top-btn home" onclick="goBackToHome()">🏠 主页</button>
         </div>
@@ -10590,7 +10723,7 @@ function openAiCommandCenter(fromReturn = false) {
     const data = buildAiCmdData();
     appendAiCmdLog("sys", "启动", `AI 盯盘指挥台已就绪 · 纯策略监控 ${data.rows.length} 只（已自动屏蔽自选股）`);
     if (data.qualCnt > 0) appendAiCmdLog("buy", "符合条件", `当前有 ${data.qualCnt} 只标的符合交易条件，已在下方加深高亮置顶`);
-    if (data.unvLwCnt > 0) appendAiCmdLog("warn", "待验老王", `当前有 ${data.unvLwCnt} 只策略标的尚未验老王，已按铁律锁中性等待验资`);
+    if (data.unvLwCnt > 0) appendAiCmdLog("warn", "待刷明暗盘", `当前有 ${data.unvLwCnt} 只策略标的尚未刷明暗盘，已按铁律锁中性等待验资`);
     AI_CMD_CURVE = [{ hm: "开盘", v: 0 }, { hm: getBjNow().hm, v: data.qualCnt }];
   }
   renderAiCommandCenter();
