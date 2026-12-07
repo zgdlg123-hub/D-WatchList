@@ -72,15 +72,15 @@
         "stop_hard_px": 8.53,
         "hist_edge_cn": "低位缩量真空(q=0.001): 胜率69.1% · PF2.80",
         "hist_dark_audit": {
-          "zone": "NA",
+          "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": null,
-          "dr_3d_w": null,
+          "score_bonus": 8.0,
+          "dr_t0": 48.24,
+          "dr_3d_w": 48.24,
           "inflection": false,
-          "reason": "L2_HIST_NA(历史暗盘未返回，保留原日K分并排后)"
+          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
         },
-        "final_score": 83.35
+        "final_score": 91.35
       }
     ],
     "sys2_cond_ids": [
