@@ -153,7 +153,16 @@
     "source": "auto_sys3",
     "added_date": "2026-12-07",
     "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
+    "v98_tag": "🔥超短圣杯·🛡️C档稳健",
+    "hold_cost": 9.163,
+    "hold_peak": 9.163,
+    "hold_date": "2026-12-07",
+    "hold_strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_d2_split_ma5",
+      "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
+    }
   },
   {
     "code": "002372",
@@ -175,7 +184,7 @@
         "date": "2026-12-07",
         "close": 8.65,
         "pct": 10.05,
-        "amt_wan": 27105.0,
+        "amt_wan": 27105,
         "float_mv": 127.2,
         "priority_tier": 2,
         "score": 87.54,
@@ -208,7 +217,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8.0,
+          "score_bonus": 8,
           "dr_t0": 42.23,
           "dr_3d_w": 42.23,
           "inflection": false,
@@ -244,7 +253,7 @@
         "date": "2026-12-07",
         "close": 22.79,
         "pct": 9.99,
-        "amt_wan": 24316.0,
+        "amt_wan": 24316,
         "float_mv": 54.6,
         "priority_tier": 2,
         "score": 92.63,
@@ -255,8 +264,8 @@
         "mv_tier": "中盘优先段(50~150亿)",
         "turnover_pct": 4.58,
         "turnover_zone": "GREEN_HEALTHY",
-        "win_chip": 96.0,
-        "ov_ratio": 0.0,
+        "win_chip": 96,
+        "ov_ratio": 0,
         "udv10": 1.29,
         "pos250": 39.7,
         "ma10": 21.62,
@@ -277,7 +286,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8.0,
+          "score_bonus": 8,
           "dr_t0": 13.69,
           "dr_3d_w": 13.69,
           "inflection": false,
@@ -339,7 +348,7 @@
     "added_date": "2026-12-07",
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破14.11点火",
-    "def_price": 13.0,
+    "def_price": 13,
     "res_price": 14.64
   },
   {
@@ -373,8 +382,8 @@
         "date": "2026-12-07",
         "close": 9.14,
         "pct": 9.99,
-        "amt_wan": 12416.0,
-        "float_mv": 70.0,
+        "amt_wan": 12416,
+        "float_mv": 70,
         "priority_tier": 0,
         "score": 83.56,
         "slot_weight": 0.25,
@@ -384,9 +393,9 @@
         "mv_tier": "中盘段(50~150亿)",
         "turnover_pct": 1.8,
         "turnover_zone": "YELLOW_LOW",
-        "win_chip": 100.0,
-        "ov_ratio": 0.0,
-        "udv10": 2.0,
+        "win_chip": 100,
+        "ov_ratio": 0,
+        "udv10": 2,
         "pos250": 44.4,
         "ma10": 8.42,
         "buy_window": [
@@ -394,7 +403,7 @@
           "10:15"
         ],
         "dip_zone_px": [
-          9.0,
+          9,
           9.19
         ],
         "hard_break_px": 8.82,
@@ -406,9 +415,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": 0.0,
-          "dr_3d_w": 0.0,
+          "score_bonus": 0,
+          "dr_t0": 0,
+          "dr_3d_w": 0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -554,8 +563,8 @@
         "name": "百润股份",
         "date": "2026-12-07",
         "close": 18.92,
-        "pct": 10.0,
-        "amt_wan": 53306.0,
+        "pct": 10,
+        "amt_wan": 53306,
         "float_mv": 143.6,
         "priority_tier": 2,
         "score": 89.91,
@@ -567,7 +576,7 @@
         "turnover_pct": 3.81,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 83.4,
-        "ov_ratio": 9.0,
+        "ov_ratio": 9,
         "udv10": 2.05,
         "pos250": 50.5,
         "ma10": 16.65,
@@ -588,7 +597,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8.0,
+          "score_bonus": 8,
           "dr_t0": 31.56,
           "dr_3d_w": 31.56,
           "inflection": false,
@@ -624,7 +633,7 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 28622.0,
+        "amt_wan": 28622,
         "float_mv": 66.3,
         "priority_tier": 2,
         "score": 87.68,
@@ -657,7 +666,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8.0,
+          "score_bonus": 8,
           "dr_t0": 12.25,
           "dr_3d_w": 12.25,
           "inflection": false,
@@ -722,7 +731,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 8.0,
+          "score_bonus": 8,
           "dr_t0": 11.27,
           "dr_3d_w": 9.17,
           "inflection": true,
