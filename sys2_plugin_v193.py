@@ -1,15 +1,16 @@
 """
-sys2_plugin_v193.py — 「🔷 首板与起爆」V21.4 高换手分歧首板狙击枪 ＋ L2波段差分 ＋ 黑天鹅硬否决插件
+sys2_plugin_v193.py — 「🔷 首板纯锁」V25.3 纯净F05锁筹真龙 ＋ B2动态带×S5连板 ＋ 老王硬锁与备选保活插件
 ================================================================================
-24人顶级实战投研与终端工程委员会定案（100% 原生对接 v19_3_core_strategy.py V21.3）：
-1) 全面对齐 6 年 2934 只主板零水分双盲结论：
-   - 永久聚焦精锐副攻狙击枪：👑王牌高换手分歧首板(换手>10%·双盲PF 3.1+) ＋ 🎯真空高换手首板(换手>6%+压顶≤5%·双盲PF 2.1+)；
-   - 已关闭亏钱的 <=6% 缩量首板与旧底部起爆选股，仅保留旧 F01 持仓退出兼容不误伤老单；
-   - 买点升级为微低开(-1.5%~+0.5%)全天动态低吸带(-1.5%~-0.5%)，砸穿-3.5%作废；
-   - 卖点默认升级为 D2 动态状态机(-5.2%绝对硬红线 / +3.5%先卖半或阶梯锁利 / 余半顺5日线一直拿 / 封涨停豁免)。
-2) 深化老王盘中 15分钟大段 × 3分钟小段波段差分联动，直接透出 l2_wave_ui 供前端展示；
-3) 接入黑天鹅硬预警一票否决（black_swan_info）：非持仓强制锁死 REJECT 严禁接飞刀，持仓立刻切顶格红警避险；
-4) 图表标注 100% 纯汉字（红线一：首 / 起），零英文缩写泄漏。
+25人顶级实战投研、组合数学与终端工程委员会 V25.3 定案（100% 对接 v19_3_core_strategy.py V25.2-PURE-LOCK）：
+1) 全面对齐 6 年 3041 只主板零水分双盲实测结论：
+   - 永久聚焦纯净主战线：👑首板纯锁·极强双冠（F05_LOCK_VAC_DUAL）＋ 🔷首板纯锁·F05真龙（F05_LOCK）；
+   - 源头已关闭亏钱的纯低位缩量真空板(6年-37%)与旧底部起爆(F01)，仅保留旧 F01 持仓守护兼容不误伤老单；
+   - 买带升级为 B2 动态买带 [-1.5%, +0.5%]（严禁高开 > +1.0% 追击，砸穿 -3.5% 硬破位作废）；
+   - 卖法默认升级为 S5_MA5（全仓死守 5 日线吃连板大妖，冲+8%抬保本+1%，绝对硬损 -5.2%，封涨停豁免），可选 M3_TRAIL 阶梯锁利。
+2) 焊死两大实盘铁律：
+   - 【未验老王绝不定好坏（WAIT_LW）】：未查老王明暗盘前绝不提前下好坏/买弃结论，强制提示先点⚡验资；
+   - 【策略备选池保活（LW_STANDBY）】：形态达标且无黑天鹅硬伤，仅老王暂弱时软降级入备选池，翻红自动复活。
+3) 图表标注 100% 纯汉字（红线一：首 / 起），零英文缩写泄漏。
 """
 
 from __future__ import annotations
@@ -22,29 +23,29 @@ import v19_3_core_strategy as s2core
 
 SYS2_UI_META: Dict[str, Any] = {
     "strategy_id": "sys2_v193",
-    "room_name": "🔷 首板与起爆",
-    "room_short": "首板与起爆",
-    "room_desc": "V21.4 精锐狙击枪 · 👑高换手分歧首板(>10%换手·双盲PF>3.0) ＋ 🎯真空高换手首板(>6%换手/压顶≤5%) · D2走好顺5日线一直拿",
+    "room_name": "🔷 首板纯锁",
+    "room_short": "首板纯锁",
+    "room_desc": "V25.3 首板纯锁 · 👑极强双冠 / 🔷纯净F05锁筹真龙 · B2动态带[-1.5%,+0.5%] × S5死守5日线吃连板",
     "quick_guide": [
-        "【精锐狙击枪定位】6年2934只主板零水分双盲定版：已砍掉亏钱的缩量(≤6%)首板与旧底部起爆，只留高换手分歧首板（👑换手>10%王牌 / 🎯换手>6%+压顶≤5%真空板，副攻2槽×25%仓）。",
-        "【大盘与时间总闸】上证站稳20日线 ＋ 全主板暖盘(涨超45%且3日均超45%) ＋ 实际买入日≠周五(周五盘后选股周一买放行) ＋ 跌停<25家 ＋ 自动避开1月下旬/4月下旬财报雷窗。",
-        "【动态低吸买法】次日开盘落在 -1.5% ~ +0.5% 微低开/平开带最优，全天回踩 -0.5% ~ -1.5% 企稳且老王大小段无出逃时低吸；砸穿 -3.5% 硬破位作废，高开过大绝不追。",
-        "【D2动态卖法与黑天鹅防线】绝对硬红线 -5.2% 无视一切资金数据秒砍；命中黑天鹅警报一票否决；走好冲 +3.5% 先卖半或阶梯锁利，余半抬保本顺5日线一直拿（封涨停无条件豁免）。",
+        "【首板纯锁定位】6年3041只主板零水分实测：已永久关闭亏钱的纯低位真空板与旧底部起爆，只留纯净 F05 锁筹真龙与锁筹双冠（2槽×25%仓）。",
+        "【大盘与时间总闸】上证站稳20日线 ＋ 全主板暖盘(涨超45%且3日均超45%) ＋ 实际买入日≠周五 ＋ 跌停<25家 ＋ 自动避开1月下旬/4月下旬财报雷窗。",
+        "【B2 动态买带】次日落入 -1.5% ~ +0.5% 动态买带企稳且老王大小段无出逃时低吸；高开超 +1.0% 一票作废严禁追高，砸穿 -3.5% 硬破位作废。",
+        "【S5 吃连板与硬防线】绝对硬红线 -5.2% 无视一切资金数据秒砍；冲高 +8% 抬保本 +1%，其余死守 5 日线与必跑红牌吃连板（封涨停无条件豁免）。",
     ],
     "cond_cn": {
         "COND_F05_LOCK": {
             "priority": 1,
-            "icon": "🎯",
-            "cn_name": "狙击·高换手分歧首板",
-            "style_cn": "精锐副攻(25%·走好顺5日线)",
-            "buy_hint": "次日微低开(-1.5%~+0.5%)回踩-0.5%~-1.5%企稳低吸",
+            "icon": "🔷",
+            "cn_name": "首板纯锁·F05真龙",
+            "style_cn": "纯净F05(B2买×S5连板)",
+            "buy_hint": "次日B2动态带[-1.5%,+0.5%]低吸(高开>+1%禁追)",
         },
         "COND_F01_VCP": {
             "priority": 2,
             "icon": "🌋",
             "cn_name": "旧持仓兼容·底部起爆",
             "style_cn": "旧持仓兼容(破10日线走)",
-            "buy_hint": "已关闭新选，仅守护历史持仓",
+            "buy_hint": "已永久关闭新选，仅守护历史持仓",
         },
     },
 }
@@ -149,16 +150,16 @@ def build_sys2_chart_series(df_ohlcv: pd.DataFrame, cond_id: str = "", sig_close
 
     if is_f05:
         buy_line = round(rc * (1.0 + cfg5["dip_zone_high"] / 100.0), 2)
-        stop_line = round(buy_line * (1.0 + cfg5["hard_stop_pct"] / 100.0), 2)
-        cond_cn = "高换手分歧首板狙击"
+        stop_line = round(rc * (1.0 + cfg5["dip_zone_low"] / 100.0) * (1.0 + cfg5["hard_stop_pct"] / 100.0), 2)
+        cond_cn = "首板纯锁真龙"
     elif is_f01:
         buy_line = round(rc, 2)
         stop_line = round(rc * (1.0 + cfg1["hard_stop_pct"] / 100.0), 2)
-        cond_cn = "底部蓄势起爆"
+        cond_cn = "旧持仓起爆"
     else:
         buy_line = round(rc, 2)
         stop_line = round(rc * 0.948, 2)
-        cond_cn = "首板狙击体检"
+        cond_cn = "首板纯锁体检"
 
     # 红线一：图表内部 100% 纯汉字单字标注（首 / 起）
     marks = []
@@ -200,39 +201,41 @@ def build_sys2_chart_series(df_ohlcv: pd.DataFrame, cond_id: str = "", sig_close
     }
 
 
-def build_sys2_exit_profile(cond_id: str, f05_exit_mode: str = "D2_SPLIT_MA5") -> Dict[str, Any]:
+def build_sys2_exit_profile(cond_id: str, f05_exit_mode: str = "S5_MA5") -> Dict[str, Any]:
     if cond_id == "COND_F05_LOCK":
         c5 = s2core.V19_3_CONFIG["COND_F05_LOCK"]
-        mode_u = str(f05_exit_mode or c5.get("default_exit_mode") or "D2_SPLIT_MA5").upper()
-        if mode_u == "D2_SPLIT_MA5":
+        mode_u = str(f05_exit_mode or c5.get("default_exit_mode") or "S5_MA5").upper()
+        if mode_u == "M3_TRAIL":
             return {
                 "strategy_id": SYS2_UI_META["strategy_id"],
                 "cond_id": "COND_F05_LOCK",
-                "rule_id": "sys2_f05_d2",
-                "rule_cn": "分歧首板·D2动态(+3.5%卖半顺5日线/硬损-5.2%)",
+                "rule_id": "sys2_f05_m3",
+                "rule_cn": "首板纯锁·M3阶梯(+3.5%保本/+7%锁4.5%/硬损-5.2%)",
                 "soft_stop_pct": c5["soft_stop_pct"],
                 "hard_stop_pct": c5["hard_stop_pct"],
-                "profit_alert_pct": c5["profit_alert_pct"],
-                "profit_target_pct": c5["profit_target_pct"],
-                "profit_floor_lock_pct": c5["profit_floor_lock_pct"],
+                "profit_alert_pct": 3.5,
+                "profit_target_pct": 7.0,
+                "profit_floor_lock_pct": 4.5,
                 "trend_ma": 5,
-                "max_hold_days": 30,
+                "max_hold_days": int(c5.get("max_hold_days_s5", 35)),
                 "f05_exit_mode": mode_u,
             }
-        is_t2 = (mode_u == "T2_FAST")
-        max_d = c5["max_hold_days_t2"] if is_t2 else c5["max_hold_days_sell7"]
+        # 默认与最优卖法：S5_MA5（全仓死守5日线吃连板，冲+8%锁+1%保本，硬损-5.2%）
         return {
             "strategy_id": SYS2_UI_META["strategy_id"],
             "cond_id": "COND_F05_LOCK",
-            "rule_id": "sys2_f05_t2fast" if is_t2 else "sys2_f05_sell7",
-            "rule_cn": "分歧首板·2天快周转(+4.5%锁+3%垫/硬损-5.2%)" if is_t2 else "分歧首板·卖7稳健(5天/硬损-5.2%)",
+            "rule_id": "sys2_f05_s5_ma5",
+            "rule_cn": "首板纯锁·S5连板(冲+8%保本+1%/死守5日线/硬损-5.2%)",
             "soft_stop_pct": c5["soft_stop_pct"],
             "hard_stop_pct": c5["hard_stop_pct"],
-            "profit_alert_pct": c5["profit_alert_pct"],
-            "profit_target_pct": c5["profit_target_pct"],
-            "profit_floor_lock_pct": c5["profit_floor_lock_pct"],
-            "max_hold_days": max_d,
-            "f05_exit_mode": mode_u,
+            "s5_be_arm_pct": float(c5.get("s5_be_arm_pct", 8.0)),
+            "s5_be_lock_pct": float(c5.get("s5_be_lock_pct", 1.0)),
+            "profit_alert_pct": float(c5.get("s5_be_arm_pct", 8.0)),
+            "profit_target_pct": float(c5.get("s5_be_arm_pct", 8.0)),
+            "profit_floor_lock_pct": float(c5.get("s5_be_lock_pct", 1.0)),
+            "trend_ma": 5,
+            "max_hold_days": int(c5.get("max_hold_days_s5", 35)),
+            "f05_exit_mode": "S5_MA5",
         }
     c1 = s2core.V19_3_CONFIG["COND_F01_VCP"]
     return {
@@ -268,20 +271,23 @@ def build_sys2_price_ruler(
         hc = round(float(hold_cost), 3)
         if is_f05:
             hard_s = round(hc * (1.0 + c5["hard_stop_pct"] / 100.0), 2)
-            soft_s = round(hc * (1.0 + c5["soft_stop_pct"] / 100.0), 2)
-            split35 = round(hc * (1.0 + c5["profit_alert_pct"] / 100.0), 2)
+            be_lock = round(hc * (1.0 + float(c5.get("s5_be_lock_pct", 1.0)) / 100.0), 2)
+            arm8 = round(hc * (1.0 + float(c5.get("s5_be_arm_pct", 8.0)) / 100.0), 2)
             ma5_v = round(float(last_ma5 or hc), 2)
-            stage = "🚨 破-5.2%绝对硬红线" if (px > 0 and px <= hard_s) else ("🔥 达+3.5%先卖半·余半顺5日线拿" if px >= split35 else "🎯 D2动态趋势守护中")
+            stage = (
+                "🚨 破-5.2%绝对硬红线" if (px > 0 and px <= hard_s)
+                else ("🔥 冲+8%已抬+1%保本垫 · 守5日线吃连板" if px >= arm8 else "🔷 S5连板守护中（守5日线与-5.2%硬损）")
+            )
             return {
                 "mode": "holding_f05",
-                "title": f"🎯 分歧首板防守尺（成本 {hc:.2f} · 现价 {px:.2f}）",
+                "title": f"🔷 首板纯锁防守尺（成本 {hc:.2f} · 现价 {px:.2f}）",
                 "stage": stage, "cur_px": px,
-                "stop_line": hard_s, "buy_lo": soft_s, "buy_hi": ma5_v, "sell_lo": split35, "sell_hi": round(hc * 1.08, 2),
+                "stop_line": hard_s, "buy_lo": be_lock, "buy_hi": ma5_v, "sell_lo": arm8, "sell_hi": round(hc * 1.15, 2),
                 "items": [
                     {"key": "hard_stop", "label": "🔴 绝对硬线(-5.2%)", "price": hard_s, "copy": f"{hard_s:.2f}", "tone": "bad"},
-                    {"key": "soft_stop", "label": "🟠 软止损(-4.5%)", "price": soft_s, "copy": f"{soft_s:.2f}", "tone": "warn"},
                     {"key": "ma5", "label": "📐 5日顺势线", "price": ma5_v, "copy": f"{ma5_v:.2f}", "tone": "hi"},
-                    {"key": "split35", "label": "🎯 先卖半(+3.5%)", "price": split35, "copy": f"{split35:.2f}", "tone": "good"},
+                    {"key": "be_lock", "label": "🛡️ 保本垫(+1%)", "price": be_lock, "copy": f"{be_lock:.2f}", "tone": "warn"},
+                    {"key": "arm8", "label": "🔥 锁保本(+8%)", "price": arm8, "copy": f"{arm8:.2f}", "tone": "good"},
                 ],
             }
         hard_s = round(hc * (1.0 + c1["hard_stop_pct"] / 100.0), 2)
@@ -306,38 +312,39 @@ def build_sys2_price_ruler(
         brk = round(rc * (1.0 + c5["hard_break_pct"] / 100.0), 2)
         dip_lo = round(rc * (1.0 + c5["dip_zone_low"] / 100.0), 2)
         dip_hi = round(rc * (1.0 + c5["dip_zone_high"] / 100.0), 2)
-        split35 = round(dip_hi * (1.0 + c5["profit_alert_pct"] / 100.0), 2)
+        chase_ban = round(rc * (1.0 + float(c5.get("chase_ban_pct", 1.0)) / 100.0), 2)
+        arm8_est = round(dip_hi * (1.0 + float(c5.get("s5_be_arm_pct", 8.0)) / 100.0), 2)
         stage = (
-            "📅 今日高换手首板·明日全天盯绿低吸" if not is_t1_watch
+            "📅 今日首板纯锁·明早盯B2动态买带[-1.5%,+0.5%]" if not is_t1_watch
             else ("🚨 砸穿-3.5%硬破位作废" if (px > 0 and px < brk)
-                  else ("🟢 已入-0.5%~-1.5%黄金低吸带" if (px > 0 and dip_lo <= px <= dip_hi * 1.003)
-                        else ("🔴 偏高不追·等回踩微绿" if px > dip_hi * 1.005 else "🎯 等待回踩企稳")))
+                  else ("⛔ 高开超+1.0%禁追区·严禁追高" if (px > 0 and px > chase_ban)
+                        else ("🟢 已入B2动态买带[-1.5%,+0.5%]" if (px > 0 and dip_lo <= px <= dip_hi * 1.001)
+                              else "🎯 等回踩B2动态买带企稳")))
         )
         return {
             "mode": "f05_t1" if is_t1_watch else "f05_t0",
-            "title": f"🎯 分歧首板动态低吸尺（首板收 {rc:.2f} · 现价 {px:.2f}）",
+            "title": f"🔷 首板纯锁B2动态买带尺（首板收 {rc:.2f} · 现价 {px:.2f}）",
             "stage": stage, "cur_px": px,
-            "stop_line": brk, "buy_lo": dip_lo, "buy_hi": dip_hi, "sell_lo": split35, "sell_hi": round(dip_hi * 1.07, 2),
+            "stop_line": brk, "buy_lo": dip_lo, "buy_hi": dip_hi, "sell_lo": chase_ban, "sell_hi": arm8_est,
             "items": [
                 {"key": "brk", "label": "🔴 破位作废(-3.5%)", "price": brk, "copy": f"{brk:.2f}", "tone": "bad"},
-                {"key": "dip_lo", "label": "🟢 深吸下沿(-1.5%)", "price": dip_lo, "copy": f"{dip_lo:.2f}", "tone": "good"},
-                {"key": "dip_hi", "label": "🟢 浅绿吸点(-0.5%)", "price": dip_hi, "copy": f"{dip_hi:.2f}", "tone": "good"},
-                {"key": "split35", "label": "🎯 先卖半(+3.5%)", "price": split35, "copy": f"{split35:.2f}", "tone": "hi"},
+                {"key": "dip_lo", "label": "🟢 B2下沿(-1.5%)", "price": dip_lo, "copy": f"{dip_lo:.2f}", "tone": "good"},
+                {"key": "dip_hi", "label": "🟢 B2上沿(+0.5%)", "price": dip_hi, "copy": f"{dip_hi:.2f}", "tone": "good"},
+                {"key": "chase_ban", "label": "⛔ 高开禁追(+1.0%)", "price": chase_ban, "copy": f"{chase_ban:.2f}", "tone": "warn"},
             ],
         }
 
-    hard_s = round(rc * (1.0 + c1["hard_stop_pct"] / 100.0), 2)
-    soft_s = round(rc * (1.0 + c1["soft_stop_pct"] / 100.0), 2)
-    arm5 = round(rc * (1.0 + c1["swing_profit_arm_pct"] / 100.0), 2)
+    hard_s = round(rc * 0.948, 2)
+    arm5 = round(rc * 1.05, 2)
     ma10_v = round(float(last_ma10 or rc), 2)
     return {
         "mode": "f01_diag",
-        "title": f"🩺 首板狙击参考尺（现价 {px:.2f}）",
-        "stage": "⚪ 当前未命中高换手分歧首板狙击枪",
+        "title": f"🩺 首板纯锁参考尺（现价 {px:.2f}）",
+        "stage": "⚪ 当前未命中首板纯锁(F05)选股条件",
         "cur_px": px,
-        "stop_line": hard_s, "buy_lo": round(rc * 0.985, 2), "buy_hi": round(rc * 0.995, 2), "sell_lo": arm5, "sell_hi": round(rc * 1.12, 2),
+        "stop_line": hard_s, "buy_lo": round(rc * 0.985, 2), "buy_hi": round(rc * 1.005, 2), "sell_lo": arm5, "sell_hi": round(rc * 1.12, 2),
         "items": [
-            {"key": "hard_stop", "label": "🔴 绝对硬线(-5.2%)", "price": round(rc * 0.948, 2), "copy": f"{round(rc * 0.948, 2):.2f}", "tone": "bad"},
+            {"key": "hard_stop", "label": "🔴 绝对硬线(-5.2%)", "price": hard_s, "copy": f"{hard_s:.2f}", "tone": "bad"},
             {"key": "dip_lo", "label": "🟢 参考低吸(-1.5%)", "price": round(rc * 0.985, 2), "copy": f"{round(rc * 0.985, 2):.2f}", "tone": "good"},
             {"key": "ma10", "label": "📐 当前10日线", "price": ma10_v, "copy": f"{ma10_v:.2f}", "tone": "hi"},
             {"key": "arm5", "label": "🎯 参考目标(+5%)", "price": arm5, "copy": f"{arm5:.2f}", "tone": "good"},
@@ -354,8 +361,9 @@ def _run_l2_wave_decision(
     is_t1_watch: bool,
     is_holding: bool,
     hold_info: Optional[Dict[str, Any]],
+    last_ma5: Optional[float],
     last_ma10: Optional[float],
-    f05_exit_mode: str = "D2_SPLIT_MA5",
+    f05_exit_mode: str = "S5_MA5",
 ) -> Optional[Dict[str, Any]]:
     if not intraday_pts:
         return None
@@ -382,6 +390,7 @@ def _run_l2_wave_decision(
                 hold_days=int(hinfo.get("hold_trade_days") or 0),
                 peak_px_since_entry=float(hinfo.get("hold_peak") or hinfo["hold_cost"]),
                 snap=snap,
+                ma5=last_ma5,
                 ma10=last_ma10,
                 f05_exit_mode=f05_exit_mode,
             )
@@ -415,8 +424,8 @@ def _sanitize_cn_reason(raw_reason: str) -> str:
         ("NEUTRAL_WAIT", "多空均衡"),
         ("OFFLINE", "外挂断流"),
         ("L2_HIST_NA", "暂无前日暗盘记录"),
-        ("F05", "高换手分歧首板"),
-        ("F01", "底部起爆"),
+        ("F05", "首板纯锁"),
+        ("F01", "旧底部起爆"),
         ("MA10", "10日均线"),
         ("MA5", "5日均线"),
         ("L2", "老王实时资金"),
@@ -466,7 +475,7 @@ def analyze_stock_sys2_v193(
     sig_close: float = 0.0,
     is_holding: bool = False,
     hold_info: Optional[Dict[str, Any]] = None,
-    f05_exit_mode: str = "D2_SPLIT_MA5",
+    f05_exit_mode: str = "S5_MA5",
     force_chart: bool = False,
     black_swan_info: Optional[Dict[str, Any]] = None,
 ) -> Optional[Dict[str, Any]]:
@@ -493,6 +502,12 @@ def analyze_stock_sys2_v193(
         f05_exit_mode=f05_exit_mode,
     )
     active_hits = live_hits if live_hits else (list(saved_hits) if (is_t1_watch and isinstance(saved_hits, list) and saved_hits) else [])
+    # V25.3 彻底拦截历史遗留的 F05_LOW_VAC 与 F01（仅放行纯净 F05_LOCK / F05_LOCK_VAC_DUAL 或旧持仓）
+    if not is_holding:
+        active_hits = [
+            h for h in active_hits
+            if isinstance(h, dict) and h.get("cond_id") == "COND_F05_LOCK" and h.get("sub_tag") != "F05_LOW_VAC"
+        ]
 
     if (not active_hits) and (not force_chart) and (not is_holding):
         return None
@@ -518,25 +533,25 @@ def analyze_stock_sys2_v193(
         ov_r = (s2_chart or {}).get("last_ov_ratio")
         udv_v = (s2_chart or {}).get("last_udv10")
         ruler = build_sys2_price_ruler(
-            cur_px, ref_c, "COND_F01_VCP", last_ma10=last_ma10, last_ma5=last_ma5,
+            cur_px, ref_c, "DIAG", last_ma10=last_ma10, last_ma5=last_ma5,
             is_holding=is_holding, hold_cost=float((hold_info or {}).get("hold_cost") or 0.0),
         )
         return {
             "strategy_id": SYS2_UI_META["strategy_id"],
             "room_name": SYS2_UI_META["room_name"],
             "matched": False, "cond_id": "",
-            "tier_icon": "🩺", "tier_cn": "未命中高换手分歧首板",
+            "tier_icon": "🩺", "tier_cn": "未命中首板纯锁",
             "priority": 9, "priority_tier": 0, "score": 0.0,
             "status": "REJECT" if bs_hit else "NO_MATCH",
             "tone": "stop" if bs_hit else "wait",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
-            "headline": f"🦢 黑天鹅警报 · {black_swan_info.get('kw', '硬雷')}严禁介入" if bs_hit else "⚪ 当前未命中「高换手分歧首板狙击枪」",
+            "headline": f"🦢 黑天鹅警报 · {black_swan_info.get('kw', '硬雷')}严禁介入" if bs_hit else "⚪ 当前未命中「🔷 首板纯锁(F05)」",
             "ruler": ruler,
             "exit_profile": build_sys2_exit_profile("COND_F05_LOCK", f05_exit_mode=f05_exit_mode),
             "plain_diag": {
                 "status_line": f"现价 {cur_px:.2f}，近60日获利盘 {win_c if win_c is not None else '-'}%、上方2~12%套牢压顶 {ov_r if ov_r is not None else '-'}%、近10日吸筹量比 {udv_v if udv_v is not None else '-'}倍。",
                 "money_line": str((lw_eval or {}).get("summary") or "未查今日老王明暗盘。"),
-                "action_line": (f"🦢 {bs_reason}，严禁低吸或抄底！" if bs_hit else "当前不满足V21.4高换手分歧首板狙击门槛（需≥30亿非一字首板、换手>10%王牌或换手>6%+压顶≤5%真空板），请切回三核波段查看。"),
+                "action_line": (f"🦢 {bs_reason}，严禁低吸或抄底！" if bs_hit else "当前不满足V25.3首板纯锁门槛（需≥30亿非一字自然首板、高获利锁筹、压顶<15%、换手健康），可切回四核波段或超短圣杯查看。"),
             },
             "black_swan": black_swan_info if bs_hit else None,
             "sys2_hits": [], "sys2_chart": s2_chart, "l2_wave": None,
@@ -544,29 +559,31 @@ def analyze_stock_sys2_v193(
         }
 
     is_f05 = (cond_id == "COND_F05_LOCK")
-    cmeta = dict(SYS2_UI_META["cond_cn"][cond_id])
-    if is_f05 and float(best_h.get("turnover_pct") or 0.0) >= 10.0:
+    cmeta = dict(SYS2_UI_META["cond_cn"].get(cond_id, SYS2_UI_META["cond_cn"]["COND_F05_LOCK"]))
+    if is_f05 and best_h.get("sub_tag") == "F05_LOCK_VAC_DUAL":
         cmeta["icon"] = "👑"
-        cmeta["cn_name"] = "王牌·高换手分歧首板(>10%)"
+        cmeta["cn_name"] = "首板纯锁·极强双冠"
     elif is_f05:
-        cmeta["icon"] = "🎯"
-        cmeta["cn_name"] = "狙击·真空高换手首板(>6%/压≤5%)"
+        cmeta["icon"] = "🔷"
+        cmeta["cn_name"] = "首板纯锁·F05真龙"
 
     hist_audit = best_h.get("hist_dark_audit") or {"zone": "NA", "pass_audit": True, "score_bonus": 0.0, "reason": "待验老王暗盘"}
-    slot_pct = round(float(best_h.get("slot_weight") or (0.25 if is_f05 else 0.125)) * 100.0, 1)
+    slot_pct = round(float(best_h.get("slot_weight") or 0.25) * 100.0, 1)
     ruler = build_sys2_price_ruler(
         cur_px=cur_px, ref_close=ref_c, cond_id=cond_id, last_ma10=last_ma10, last_ma5=last_ma5,
         is_t1_watch=is_t1_watch, is_holding=is_holding,
         hold_cost=float((hold_info or {}).get("hold_cost") or 0.0),
     )
+    chase_ban_px = float(best_h.get("chase_ban_px") or ruler.get("sell_lo") or round(ref_c * 1.01, 2))
     exit_profile = build_sys2_exit_profile(cond_id, f05_exit_mode=f05_exit_mode)
     l2_res = _run_l2_wave_decision(
         cond_id=cond_id, code=code, prev_close=ref_c, open_px=open_px,
         intraday_pts=intraday_pts or [], is_t1_watch=is_t1_watch,
-        is_holding=is_holding, hold_info=hold_info, last_ma10=last_ma10,
+        is_holding=is_holding, hold_info=hold_info, last_ma5=last_ma5, last_ma10=last_ma10,
         f05_exit_mode=f05_exit_mode,
     )
     wave_ui = _extract_wave_ui(lw_eval, l2_res)
+    score_val = float(best_h.get("final_score") or best_h.get("score") or 0.0)
 
     mv_cn = best_h.get("mv_tier") or f"流通{float_mv:.0f}亿"
     turn_str = f"换手 {best_h.get('turnover_pct', 0):.1f}%、" if best_h.get("turnover_pct") is not None else ""
@@ -575,20 +592,21 @@ def analyze_stock_sys2_v193(
         f"{turn_str}近60日获利盘 {best_h['win_chip']:.1f}%、上方套牢压顶 {best_h['ov_ratio']:.1f}%、近10日吸筹量比 {best_h['udv10']:.2f}倍。"
     )
 
+    has_lw = bool(isinstance(lw_eval, dict) and lw_eval.get("has_lw"))
     money_parts = []
     if hist_audit.get("zone") != "NA":
         z_ic = {"GREEN": "🟢", "YELLOW": "🟡", "RED": "🔴"}.get(hist_audit["zone"], "⚪")
         money_parts.append(f"{z_ic} 近3日暗盘前验：{_sanitize_cn_reason(hist_audit['reason'])}（当日占比{hist_audit.get('dr_t0', 0):+.1f}% / 3日加权{hist_audit.get('dr_3d_w', 0):+.1f}%）")
-    elif isinstance(lw_eval, dict) and lw_eval.get("has_lw"):
+    elif has_lw:
         money_parts.append(str(lw_eval.get("day_text") or lw_eval.get("summary") or ""))
     else:
-        money_parts.append("尚未查老王明暗盘（未验老王绝不定好坏，请先点「验老王」确认主力真假）")
+        money_parts.append("尚未查老王明暗盘（未验老王绝不定好坏，请先点⚡验老王确认主力真假）")
 
     if wave_ui and wave_ui.get("badge"):
         money_parts.append(f"盘中15分×3分差分：{wave_ui['badge']}")
     money_line = "；".join(p for p in money_parts if p)
 
-    # 1) 持仓守护（最高优先级：黑天鹅警报 > 绝对硬止损 > 5日线/D2动态止盈）
+    # 1) 持仓守护（黑天鹅警报 > -5.2%绝对硬损 > S5死守5日线/M3阶梯锁利）
     if is_holding and float((hold_info or {}).get("hold_cost") or 0.0) > 0:
         hc = float(hold_info["hold_cost"])
         pnl = (cur_px - hc) / hc * 100.0 if (hc > 0 and cur_px > 0) else 0.0
@@ -599,7 +617,7 @@ def analyze_stock_sys2_v193(
                 "matched": True, "cond_id": cond_id,
                 "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
                 "priority": cmeta["priority"], "priority_tier": int(best_h.get("priority_tier") or 0),
-                "score": float(best_h.get("final_score") or best_h.get("score") or 0.0),
+                "score": score_val, "chase_ban_px": chase_ban_px,
                 "status": "HOLD_BLACK_SWAN", "tone": "stop",
                 "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
                 "headline": f"🦢 持仓黑天鹅警报({pnl:+.1f}%) · 优先反抽避险",
@@ -616,18 +634,18 @@ def analyze_stock_sys2_v193(
             act = l2_res["action"]
             is_sell = act.startswith(("FORCE_SELL", "SELL_"))
             tone = "stop" if "STOP" in act else ("warn" if is_sell else "hold")
-            headline = f"{'🔴 触发卖出信号' if is_sell else '💼 持仓D2动态守护'}（第{hd}天 · {pnl:+.1f}%）"
+            headline = f"{'🔴 触发卖出信号' if is_sell else '💼 首板S5连板守护'}（第{hd}天 · {pnl:+.1f}%）"
             action_line = f"{_sanitize_cn_reason(l2_res['reason'])}。当前规则：{exit_profile['rule_cn']}。"
         else:
-            tone = "warn" if (pnl >= 3.5 and is_f05) else "hold"
-            headline = f"🎯 达+3.5%卖半/锁利区({pnl:+.1f}%)" if (pnl >= 3.5 and is_f05) else f"💼 持仓D2守护中（第{hd}天 · {pnl:+.1f}%）"
-            action_line = f"执行「{exit_profile['rule_cn']}」：下守绝对硬线 {hard_s:.2f}；走好冲+3.5%先卖半落袋，余半抬保本顺5日线一直拿（封涨停豁免）。"
+            tone = "warn" if (pnl >= 8.0 and is_f05) else "hold"
+            headline = f"🔥 冲+8%已抬+1%保本垫({pnl:+.1f}%)" if (pnl >= 8.0 and is_f05) else f"💼 首板S5守护中（第{hd}天 · {pnl:+.1f}%）"
+            action_line = f"执行「{exit_profile['rule_cn']}」：下守绝对硬线 {hard_s:.2f} 与 5 日线，冲高+8%抬+1%保本垫防坐过山车（封涨停无条件豁免）。"
         return {
             "strategy_id": SYS2_UI_META["strategy_id"], "room_name": SYS2_UI_META["room_name"],
             "matched": True, "cond_id": cond_id,
             "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
             "priority": cmeta["priority"], "priority_tier": int(best_h.get("priority_tier") or 0),
-            "score": float(best_h.get("final_score") or best_h.get("score") or 0.0),
+            "score": score_val, "chase_ban_px": chase_ban_px,
             "status": "HOLD_ACTIVE", "tone": tone,
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
             "headline": headline, "ruler": ruler, "exit_profile": exit_profile,
@@ -635,46 +653,76 @@ def analyze_stock_sys2_v193(
             "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
         }
 
-    # 2) 非持仓第一关：黑天鹅硬预警 / 老王暗盘出逃 / 盘中大小段共振出逃 -> 一票否决！
-    lw_red = bool(isinstance(lw_eval, dict) and lw_eval.get("tier") == "red")
-    l2_killed = bool(l2_res and l2_res.get("action") == "KILL_TODAY")
-    if bs_hit or (not hist_audit.get("pass_audit", True)) or lw_red or l2_killed:
-        if bs_hit:
-            why = bs_reason
-            hl_rej = f"🦢 黑天鹅硬否决({black_swan_info.get('kw', '硬雷')}) · 严禁低吸"
-        else:
-            why = _sanitize_cn_reason(
-                l2_res["reason"] if l2_killed
-                else (hist_audit["reason"] if (not hist_audit.get("pass_audit", True)) else str((lw_eval or {}).get("veto_reason") or "主力暗盘大额出逃"))
-            )
-            hl_rej = "❌ 暗盘/盘口否决 · 本次直接放弃"
+    # 2) 非持仓最高红线：黑天鹅硬否决 -> REJECT
+    if bs_hit:
         return {
             "strategy_id": SYS2_UI_META["strategy_id"], "room_name": SYS2_UI_META["room_name"],
             "matched": True, "cond_id": cond_id,
             "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
             "priority": cmeta["priority"], "priority_tier": int(best_h.get("priority_tier") or 0),
-            "score": min(float(best_h.get("final_score") or best_h.get("score") or 0.0), 35.0) if bs_hit else float(best_h.get("final_score") or best_h.get("score") or 0.0),
+            "score": min(score_val, 35.0), "chase_ban_px": chase_ban_px,
             "status": "REJECT", "tone": "stop",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
-            "headline": hl_rej, "ruler": ruler, "exit_profile": exit_profile,
+            "headline": f"🦢 黑天鹅硬否决({black_swan_info.get('kw', '硬雷')}) · 严禁低吸",
+            "ruler": ruler, "exit_profile": exit_profile,
             "plain_diag": {
-                "status_line": status_line,
-                "money_line": money_line,
-                "action_line": f"直接放弃，绝不接飞刀！否决原因：{why}。",
+                "status_line": status_line, "money_line": money_line,
+                "action_line": f"直接放弃，绝不接飞刀！否决原因：{bs_reason}。",
             },
-            "black_swan": black_swan_info if bs_hit else None,
-            "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
+            "black_swan": black_swan_info, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
         }
 
-    # 3) 大盘/财报雷窗/买入日≠周五总闸
+    # 3) 最高铁律：未验老王绝不定好坏（WAIT_LW）
+    if (not has_lw) and hist_audit.get("zone") == "NA":
+        return {
+            "strategy_id": SYS2_UI_META["strategy_id"], "room_name": SYS2_UI_META["room_name"],
+            "matched": True, "cond_id": cond_id,
+            "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
+            "priority": cmeta["priority"], "priority_tier": int(best_h.get("priority_tier") or 0),
+            "score": score_val, "chase_ban_px": chase_ban_px,
+            "status": "WAIT_LW", "tone": "warn",
+            "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
+            "headline": f"⏳ 尚未验老王 · 暂不定好坏（{cmeta['icon']}{cmeta['cn_name']} · 先点⚡验资）",
+            "ruler": ruler, "exit_profile": exit_profile,
+            "plain_diag": {
+                "status_line": status_line, "money_line": money_line,
+                "action_line": "未验老王明暗盘之前绝不下好坏结论！请先点上方「⚡ 验老王」，验完 0.05 秒自动解锁 B2 动态买带与最终结论。",
+            },
+            "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
+        }
+
+    # 4) 形态达标仅此刻老王偏弱/出逃 -> 收入「🧊 首板备选池(LW_STANDBY)」永不误杀，盘中翻红自动复活！
+    lw_red = bool(isinstance(lw_eval, dict) and lw_eval.get("tier") == "red")
+    l2_killed = bool(l2_res and l2_res.get("action") == "KILL_TODAY")
+    if (not hist_audit.get("pass_audit", True)) or lw_red or l2_killed:
+        why = _sanitize_cn_reason(
+            l2_res["reason"] if l2_killed
+            else (hist_audit["reason"] if (not hist_audit.get("pass_audit", True)) else str((lw_eval or {}).get("veto_reason") or "主力暗盘大额出逃"))
+        )
+        return {
+            "strategy_id": SYS2_UI_META["strategy_id"], "room_name": SYS2_UI_META["room_name"],
+            "matched": True, "cond_id": cond_id,
+            "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
+            "priority": cmeta["priority"], "priority_tier": int(best_h.get("priority_tier") or 0),
+            "score": score_val, "chase_ban_px": chase_ban_px,
+            "status": "LW_STANDBY", "tone": "warn",
+            "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
+            "headline": "🧊 首板备选池（形态好·老王暂弱·永不删·翻红自动复活）",
+            "ruler": ruler, "exit_profile": exit_profile,
+            "plain_diag": {
+                "status_line": status_line, "money_line": money_line,
+                "action_line": f"首板锁筹形态已过关，仅此刻老王偏弱（{why}）；已暂存「🧊 策略备选池」严防误杀，复验老王翻红立刻自动复活回 B2 买带！",
+            },
+            "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
+        }
+
+    # 5) 大盘/财报雷窗/买入日≠周五总闸
     if not bool(best_h.get("gate_ok", True)):
         gate_reasons = []
         if best_h.get("report_mine_blocked"):
             gate_reasons.append("处于1月下旬/4月下旬财报暴雷回避窗")
         if not sh_bull20:
             gate_reasons.append("上证跌破20日线")
-        if (not is_f05) and (not sh_ma60_safe):
-            gate_reasons.append("上证未站稳60日季线安全区")
         if not mkt_up_ok:
             gate_reasons.append("全主板未达暖盘或实际买入日为周五禁买")
         if not nuke_safe:
@@ -685,19 +733,19 @@ def analyze_stock_sys2_v193(
             "matched": True, "cond_id": cond_id,
             "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
             "priority": cmeta["priority"], "priority_tier": int(best_h.get("priority_tier") or 0),
-            "score": float(best_h.get("final_score") or best_h.get("score") or 0.0),
+            "score": score_val, "chase_ban_px": chase_ban_px,
             "status": "MACRO_LOCK", "tone": "warn",
             "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
-            "headline": f"🚫 形态合格 · 本系统开关暂锁（{gate_cn}）",
+            "headline": f"🚫 首板与老王双合格 · 遇大盘总闸暂锁（{gate_cn}）",
             "ruler": ruler, "exit_profile": exit_profile,
             "plain_diag": {
                 "status_line": status_line, "money_line": money_line,
-                "action_line": f"个股形态合格，但触发本系统大盘/风控总闸（{gate_cn}），今日管住手不开新仓。",
+                "action_line": f"个股与老王双过关，但触发本系统大盘/风控总闸（{gate_cn}），今日管住手不开新仓。",
             },
             "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
         }
 
-    # 4) 高换手分歧首板狙击枪执行卡
+    # 6) 首板纯锁 B2 动态带 [-1.5%, +0.5%] 执行卡
     if is_f05:
         dip_lo, dip_hi, brk_px = ruler["buy_lo"], ruler["buy_hi"], ruler["stop_line"]
         if not is_t1_watch:
@@ -706,34 +754,38 @@ def analyze_stock_sys2_v193(
                 "matched": True, "cond_id": cond_id,
                 "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
                 "priority": cmeta["priority"], "priority_tier": int(best_h.get("priority_tier") or 0),
-                "score": float(best_h.get("final_score") or best_h.get("score") or 0.0),
+                "score": score_val, "chase_ban_px": chase_ban_px,
                 "status": "T0_READY", "tone": "wait",
                 "allow_buy": False, "show_position": True, "suggested_pos_pct": slot_pct,
-                "headline": f"📋 今日狙击首板 · 明日微低开盯 {dip_lo:.2f}~{dip_hi:.2f}",
+                "headline": f"📋 今日首板过关 · 明早盯B2带 {dip_lo:.2f}~{dip_hi:.2f}",
                 "ruler": ruler, "exit_profile": exit_profile,
                 "plain_diag": {
                     "status_line": status_line, "money_line": money_line,
-                    "action_line": f"明日开盘落在 -1.5%~+0.5% 最优，全天回踩 {dip_lo:.2f}~{dip_hi:.2f}（-0.5%~-1.5%）企稳且老王大小段不翻绿时低吸 {slot_pct:g}% 仓；砸穿 {brk_px:.2f}(-3.5%) 作废。买后走好+3.5%卖半顺5日线一直拿，破-5.2%秒砍。",
+                    "action_line": f"明日落入 B2 动态带 {dip_lo:.2f}~{dip_hi:.2f}（-1.5%~+0.5%）企稳且老王健康时低吸 {slot_pct:g}% 仓；高开超 {chase_ban_px:.2f}(+1%) 一票作废严禁追击，砸穿 {brk_px:.2f}(-3.5%) 作废。买后走 S5 死守5日线吃连板，破-5.2%秒砍。",
                 },
                 "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
             }
 
         is_confirm = bool(l2_res and l2_res.get("action") == "BUY_CONFIRM")
-        in_zone = (cur_px > 0 and dip_lo <= cur_px <= dip_hi * 1.003)
-        if is_confirm or in_zone:
+        in_zone = (cur_px > 0 and dip_lo <= cur_px <= dip_hi * 1.001)
+        if cur_px > chase_ban_px:
+            st_c, tone = "T1_WAIT_DIP", "warn"
+            hl = f"⛔ 高开超+1%禁追({cur_px:.2f}>{chase_ban_px:.2f}) · 等回踩B2带"
+            act_l = f"6年实测高开>+1%追击大亏40.7%！严禁追高，只有回踩落入 B2 动态带 {dip_lo:.2f}~{dip_hi:.2f} 且老王承接健康才动手。"
+        elif is_confirm or in_zone:
             st_c, tone = "BUY_TRIGGER", "buy"
-            hl = f"🟢 已入狙击低吸带({dip_lo:.2f}~{dip_hi:.2f}) · {slot_pct:g}%仓"
-            act_l = f"现价 {cur_px:.2f} 已落入分歧首板黄金低吸带（{dip_lo:.2f}~{dip_hi:.2f}），老王15分×3分波段差分健康即可低吸 {slot_pct:g}% 仓；买后死守-5.2%硬线，走好冲+3.5%先卖半余半顺5日线一直拿！"
+            hl = f"🟢 已入B2动态买带({dip_lo:.2f}~{dip_hi:.2f}) · {slot_pct:g}%仓"
+            act_l = f"现价 {cur_px:.2f} 已精准落入 B2 动态买带（{dip_lo:.2f}~{dip_hi:.2f}），复验老王健康即可低吸 {slot_pct:g}% 仓；买后走 S5 死守5日线吃连板，绝对硬损 -5.2%！"
         else:
             st_c, tone = "T1_WAIT_DIP", "wait"
-            hl = f"🎯 今日可狙击 · 等回踩 {dip_lo:.2f}~{dip_hi:.2f}({slot_pct:g}%仓)"
-            act_l = f"绝不追高！全天耐心等回踩 {dip_lo:.2f}~{dip_hi:.2f}（-0.5%~-1.5%）企稳并复验老王后低吸 {slot_pct:g}% 仓，砸穿 {brk_px:.2f} 作废。"
+            hl = f"🎯 今日首板可买 · 等回踩B2带 {dip_lo:.2f}~{dip_hi:.2f}({slot_pct:g}%仓)"
+            act_l = f"绝不追高！全天耐心等回踩 B2 动态带 {dip_lo:.2f}~{dip_hi:.2f}（-1.5%~+0.5%）企稳低吸 {slot_pct:g}% 仓，高开超 {chase_ban_px:.2f} 禁追，砸穿 {brk_px:.2f} 作废。"
         return {
             "strategy_id": SYS2_UI_META["strategy_id"], "room_name": SYS2_UI_META["room_name"],
             "matched": True, "cond_id": cond_id,
             "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
             "priority": cmeta["priority"], "priority_tier": int(best_h.get("priority_tier") or 0),
-            "score": float(best_h.get("final_score") or best_h.get("score") or 0.0),
+            "score": score_val, "chase_ban_px": chase_ban_px,
             "status": st_c, "tone": tone,
             "allow_buy": True, "show_position": True, "suggested_pos_pct": slot_pct,
             "headline": hl, "ruler": ruler, "exit_profile": exit_profile,
@@ -741,15 +793,14 @@ def analyze_stock_sys2_v193(
             "black_swan": None, "sys2_hits": active_hits, "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
         }
 
-    # 旧 F01 兼容兜底
     return {
         "strategy_id": SYS2_UI_META["strategy_id"], "room_name": SYS2_UI_META["room_name"],
         "matched": False, "cond_id": cond_id,
         "tier_icon": cmeta["icon"], "tier_cn": cmeta["cn_name"], "style_cn": cmeta["style_cn"],
-        "priority": 8, "priority_tier": 0, "score": 0.0,
+        "priority": 8, "priority_tier": 0, "score": 0.0, "chase_ban_px": chase_ban_px,
         "status": "NO_MATCH", "tone": "wait",
         "allow_buy": False, "show_position": False, "suggested_pos_pct": 0,
-        "headline": "⚪ 旧底部起爆已关闭新选", "ruler": ruler, "exit_profile": exit_profile,
-        "plain_diag": {"status_line": status_line, "money_line": money_line, "action_line": "旧底部起爆已按6年实测关闭新选，仅守护已有持仓。"},
+        "headline": "⚪ 旧底部起爆已永久关闭新选", "ruler": ruler, "exit_profile": exit_profile,
+        "plain_diag": {"status_line": status_line, "money_line": money_line, "action_line": "旧底部起爆已按6年零水分实测永久关闭，仅守护历史持仓。"},
         "black_swan": None, "sys2_hits": [], "sys2_chart": s2_chart, "l2_wave": l2_res, "l2_wave_ui": wave_ui,
     }
