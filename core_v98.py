@@ -79,6 +79,7 @@ POOL_TO_TIER = {
     "GONG_6L": "A",
     "TU_DEEP": "B",
     "TU_6L": "B",
+    "XI_4L": "WEAK",
     "DRAGON": "SUB_ZT2",
     "KW_RES": "WEAK",
     "BOX_BREAK": "WEAK",
@@ -94,6 +95,7 @@ POOL_MIN_TECH_SCORE = {
     "GONG_6L": 50,
     "TU_DEEP": 48,
     "TU_6L": 48,
+    "XI_4L": 54,
     "KW_RES": 54,
     "BOX_BREAK": 54,
     "GAP_BREAK": 54,
@@ -107,6 +109,7 @@ POOL_MIN_TOTAL_SCORE = {
     "GONG_6L": 56,
     "TU_DEEP": 56,
     "TU_6L": 56,
+    "XI_4L": 60,
     "KW_RES": 62,
     "BOX_BREAK": 62,
     "GAP_BREAK": 62,
@@ -120,6 +123,7 @@ ENGINE_CN = {
     "GONG_6L": "⚡A级·真龙6灯攻",
     "TU_DEEP": "🎯B级·强突深水",
     "TU_6L": "🎯B级·强突深水",
+    "XI_4L": "💧已下线·旧水滴吸(历史兼容)",
     "KW_RES": "普通共振(观察)",
     "BOX_BREAK": "箱体倍阳(观察)",
     "GAP_BREAK": "突破缺口",
@@ -2642,6 +2646,7 @@ SYS1_PLUGIN_CONFIG = {
         "GONG_6L": {"priority": 3, "tier": "A", "icon": "⚡", "cn_name": "真龙6灯攻", "hist_win": 62.5, "short_why": "6灯全亮升灯强势主升接力，配全仓阶梯锁利吃主升"},
         "TU_DEEP": {"priority": 4, "tier": "B", "icon": "🎯", "cn_name": "强突深水狙击", "hist_win": 70.6, "short_why": "2~3图升灯真突破且避开倍量坑，专接次日深水洗盘回踩"},
         "TU_6L": {"priority": 4, "tier": "B", "icon": "🎯", "cn_name": "强突深水狙击", "hist_win": 70.6, "short_why": "2~3图升灯真突破且避开倍量坑，专接次日深水洗盘回踩"},
+        "XI_4L": {"priority": 8, "tier": "WEAK", "icon": "💧", "cn_name": "旧水滴吸(已下线)", "hist_win": 0.0, "short_why": "V23.0已下线，仅保留历史前向结算兼容"},
         "KW_RES": {"priority": 5, "tier": "WEAK", "icon": "⚡", "cn_name": "普通共振(观察)", "hist_win": 55.0, "short_why": "非V23主战形态，仅作观察对照"},
         "BOX_BREAK": {"priority": 5, "tier": "WEAK", "icon": "📦", "cn_name": "箱体倍阳(观察)", "hist_win": 54.0, "short_why": "普通箱体突破观察池"},
         "DRAGON": {"priority": 5, "tier": "SUB_ZT2", "icon": "🐉", "cn_name": "低位强板(观察)", "hist_win": 53.2, "short_why": "涨停观察池，严禁追高"},
@@ -2671,6 +2676,10 @@ SYS1_PLUGIN_CONFIG = {
         "m3_arm_lock_pct": 7.0,      # M3: +7.0% 锁+4.5%
         "m3_lock_pct": 4.5,
         "m3_arm_trail_pct": 12.0,    # M3: +12% 回撤5%止盈
+        # 向下兼容 forward_tracker.py 前向分账结算字段（直接映射到 V23.0 M3 最优阈值）
+        "sell10_arm_be_pct": 3.5,
+        "sell10_arm_lock_pct": 7.0,
+        "sell10_lock_pct": 4.5,
         "max_hold_days": 35,
     },
     "laowang": {
@@ -2752,6 +2761,9 @@ def build_sys1_exit_profile(pool, risk_mode="conservative"):
             "split_half_pct": ex["split_half_m2_pct"],
             "be_pct": ex["be_pct"],
             "tp_full_pct": 10.0,
+            "sell10_arm_be_pct": ex["sell10_arm_be_pct"],
+            "sell10_arm_lock_pct": ex["sell10_arm_lock_pct"],
+            "sell10_lock_pct": ex["sell10_lock_pct"],
             "max_hold_days": ex["max_hold_days"],
         }
     return {
@@ -2764,6 +2776,9 @@ def build_sys1_exit_profile(pool, risk_mode="conservative"):
         "split_half_pct": ex["split_half_pct"],
         "be_pct": ex["be_pct"],
         "tp_full_pct": ex["tp_full_pct"],
+        "sell10_arm_be_pct": ex["sell10_arm_be_pct"],
+        "sell10_arm_lock_pct": ex["sell10_arm_lock_pct"],
+        "sell10_lock_pct": ex["sell10_lock_pct"],
         "max_hold_days": ex["max_hold_days"],
     }
 
