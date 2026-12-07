@@ -1441,6 +1441,149 @@
 .standby-banner b{color:#ffffff;}
 html[data-theme="ivory_gold"] .chip.standby{color:#0369a1;background:#e0f2fe;}
 html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0f2fe;border-color:#7dd3fc;}
+
+/* === V24.0 全站 5 大界面现代布局大修整（首屏瘦身55% · 单手吸底导航 · 详情吸顶/吸底 · 指挥台首屏战情室） === */
+.top-header{position:sticky;top:0;z-index:85;padding:7px 11px;margin-bottom:6px;border-radius:13px;background:var(--bg-card);}
+.th-title{font-size:15.5px;}
+.th-meta{font-size:10.6px;margin-top:1px;}
+.top-chip.lw-fast-btn{background:var(--gold-grad);border-color:transparent;color:var(--gold-text-on);box-shadow:var(--gold-glow);padding:5.5px 10.5px;font-weight:900;}
+.top-chip.ico-btn{padding:5.5px 9px;}
+
+/* 单行总控状态胶囊条（取代厚重的 cmd-strip + cockpit-card） */
+.cockpit-strip{
+  background:var(--bg-card);background-image:var(--card-sheen);
+  border:1px solid var(--border);border-radius:12px;
+  padding:7px 9px;margin-bottom:7px;
+  box-shadow:inset 0 1px 0 var(--bevel-top),0 4px 14px rgba(0,0,0,0.28);
+  display:flex;flex-direction:column;gap:6px;
+}
+.cs-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;justify-content:space-between;}
+.cs-group{display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+.cs-pill{
+  border:1px solid var(--border);background:var(--bg-card-2);color:var(--txt-1);
+  border-radius:8px;padding:4.5px 8.5px;font-size:11.2px;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+}
+.cs-pill.gold{border-color:var(--border-strong);color:var(--gold);}
+.cs-pill.accent{background:var(--gold-grad);border-color:transparent;color:var(--gold-text-on);box-shadow:var(--gold-glow);}
+.cs-pill.ok{background:rgba(22,163,74,.16);border-color:rgba(34,229,139,.46);color:var(--down);}
+.cs-pill.lock{background:rgba(220,38,38,.16);border-color:rgba(255,77,90,.46);color:var(--up);}
+.cs-pill.hot{background:rgba(220,38,38,.22);border-color:rgba(255,77,90,.62);color:var(--up);}
+.cs-mini-bar{display:flex;align-items:center;gap:8px;font-size:10.6px;color:var(--txt-3);font-weight:700;}
+.cs-track{flex:1;height:4.5px;border-radius:999px;background:var(--bg-elev);overflow:hidden;min-width:60px;}
+.cs-fill{height:100%;border-radius:999px;background:var(--gold-grad);transition:width .25s;}
+.cs-fill.warn{background:linear-gradient(90deg,#f59e0b,#ef4444);}
+
+/* 诊股专注模式：切入一键诊股自动隐藏总控条/作战清单/新闻条，输入框直接顶在最上方！ */
+#mainHomeWrap.in-diag-focus #topCockpitWrap,
+#mainHomeWrap.in-diag-focus #dailyBriefWrap,
+#mainHomeWrap.in-diag-focus #newsBar{display:none !important;}
+
+/* 宽屏顶部 5 键导航 */
+.room-nav{grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:7px;}
+.room-tab.r-cmd{color:var(--gold);border:1px solid rgba(255,212,102,.25);background:rgba(255,212,102,.06);}
+
+/* 手机端（<680px）吸底 5 键大拇指导航栏 + 软键盘自动隐藏零干扰 */
+.mob-bnav{display:none;}
+@media (max-width:679px){
+  body{padding:7px 7px 76px 7px;}
+  .board-shell .room-nav{display:none;}
+  .mob-bnav{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+    position:fixed;left:0;right:0;bottom:0;z-index:120;
+    background:var(--nav-bg);border-top:1.2px solid var(--border-strong);
+    padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px)) 4px;
+    box-shadow:0 -8px 26px rgba(0,0,0,0.58);
+  }
+  body.kb-open .mob-bnav{display:none !important;}
+  .mb-item{
+    border:none;background:transparent;color:#94a3b8;border-radius:9px;
+    padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;
+    position:relative;font-weight:800;transition:all .14s;
+  }
+  .mb-item.active{background:var(--nav-active-bg);color:var(--nav-active-txt);box-shadow:var(--gold-glow);}
+  .mb-ico{font-size:16px;line-height:1.05;}
+  .mb-lbl{font-size:10px;line-height:1.1;white-space:nowrap;}
+  .mb-cnt{
+    position:absolute;top:2px;right:8px;min-width:15px;height:14px;padding:0 4px;border-radius:999px;
+    background:rgba(255,255,255,0.16);color:#e2e8f0;font-size:9px;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .mb-item.active .mb-cnt{background:rgba(0,0,0,0.24);color:var(--nav-active-txt);}
+}
+
+/* 手机个股卡片 3 键防误触操作条 */
+.sc-acts.v24{grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px;}
+.sc-acts.v24 .btn-mini{padding:7.5px 8px;font-size:11.6px;}
+.sc-acts.v24 .bm-del{padding:7.5px 10px;opacity:0.78;}
+
+/* 详情页吸顶顶栏 + 3锚点快跳 + 底部大拇指操作栏（彻底移除挡图左右浮条） */
+.float-close{display:none !important;}
+.detail-bg{padding:0;}
+.detail-sheet{border-radius:0;border-left:none;border-right:none;padding:0 11px 76px 11px;min-height:100vh;}
+@media (min-width:760px){
+  .detail-bg{padding:10px;}
+  .detail-sheet{border-radius:16px;border:1.5px solid var(--border-strong);padding:0 14px 72px 14px;min-height:auto;}
+}
+.ds-sticky-top{
+  position:sticky;top:0;z-index:40;margin:0 -11px 9px -11px;padding:10px 11px 7px 11px;
+  background:var(--detail-bg-solid);border-bottom:1px solid var(--border);
+  box-shadow:0 6px 20px rgba(0,0,0,0.48);
+}
+@media (min-width:760px){
+  .ds-sticky-top{margin:0 -14px 10px -14px;padding:11px 14px 8px 14px;border-radius:14px 14px 0 0;}
+}
+.ds-sticky-top .ds-head{margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--border-subtle);}
+.ds-anchor-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.ds-anc-btn{
+  border:1px solid var(--border-subtle);background:var(--detail-card-2);color:#cbd5e1;
+  border-radius:8px;padding:5px 4px;font-size:11.2px;font-weight:800;cursor:pointer;text-align:center;
+}
+.ds-anc-btn:active{border-color:var(--gold);color:#ffe082;}
+.ds-bottom-dock{
+  position:sticky;bottom:0;z-index:45;margin:12px -11px -76px -11px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)) 10px;
+  background:rgba(8,11,19,0.96);border-top:1.2px solid var(--border-strong);
+  display:grid;grid-template-columns:1.2fr 1.05fr 0.95fr 0.85fr;gap:6px;
+  box-shadow:0 -8px 24px rgba(0,0,0,0.62);
+}
+@media (min-width:760px){
+  .ds-bottom-dock{margin:14px -14px -72px -14px;border-radius:0 0 14px 14px;padding:9px 14px;}
+}
+.ds-bottom-dock .ds-btn{padding:9px 4px;font-size:11.8px;}
+.ds-del-ico{
+  background:rgba(220,38,38,0.20);border:1px solid rgba(255,92,108,0.55);color:#fda4af;
+  border-radius:9px;padding:6px 8px;font-size:12px;font-weight:800;cursor:pointer;
+}
+
+/* AI 指挥台 V24.0 3段式战情室：1行横向工位胶囊条 + 首屏信号流 + 底部因子/日志双Tab */
+.ac-worker-strip{
+  display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  padding:9px 11px;border-bottom:1px solid var(--border-subtle);background:rgba(8,12,22,0.55);
+  scrollbar-width:none;
+}
+.ac-worker-strip::-webkit-scrollbar{display:none;}
+.ac-wpill{
+  flex-shrink:0;border:1.2px solid var(--border-subtle);background:var(--bg-card-2);color:var(--txt-2);
+  border-radius:999px;padding:5.5px 11px;font-size:11.6px;font-weight:900;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.ac-wpill.active{background:var(--gold-grad);color:var(--gold-text-on);border-color:transparent;box-shadow:var(--gold-glow);}
+.ac-wpill.carousel{border-color:#38bdf8;color:#7dd3fc;box-shadow:0 0 10px rgba(56,189,248,0.28);}
+.ac-wpill .wp-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.ac-v24-main{padding:9px 10px;display:flex;flex-direction:column;gap:9px;}
+.ac-btab-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;background:#080b13;padding:3.5px;border-radius:10px;border:1px solid var(--border-subtle);}
+.ac-btab{border:none;background:transparent;color:#94a3b8;border-radius:7px;padding:6.5px 6px;font-size:11.8px;font-weight:900;cursor:pointer;}
+.ac-btab.active{background:var(--gold-grad);color:var(--gold-text-on);box-shadow:var(--gold-glow);}
+
+/* 持仓/卖出弹窗双 Tab */
+.hold-tab-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg-card-2);border:1px solid var(--border);border-radius:10px;padding:3.5px;margin-bottom:10px;}
+.hold-tab{border:none;background:transparent;color:var(--txt-3);border-radius:7px;padding:7px 6px;font-size:12.4px;font-weight:900;cursor:pointer;}
+.hold-tab.active{background:var(--gold-grad);color:var(--gold-text-on);box-shadow:var(--gold-glow);}
+.hold-tab.active.sell{background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fff;}
+
+/* 放大图视口扩大至 74vh */
+.c-zoom{height:min(74vh,560px);min-height:300px;}
 </style>
 </head>
 <body>
@@ -1458,61 +1601,42 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
   </div>
 
   <div class="wrap" id="mainHomeWrap">
-    <!-- 第1层：极简奢华单行顶栏 -->
+    <!-- 第1层：V24.0 极简吸顶顶栏（3颗高频键 · 0弹窗直飞验老王） -->
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
           <h1 class="th-title">🧭 双核驾驶舱</h1>
-          <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 数据偏旧·点刷新</span>
+          <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 偏旧·刷</span>
         </div>
-        <div class="th-meta num" id="metaLine">上证 -- ｜ 云端 -- ｜ 现价 --</div>
+        <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
       </div>
       <div class="th-right" data-html2canvas-ignore="true">
-        <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()">🏠 回主页</button>
-        <button class="retry-live-chip" id="btnHomeRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 获取失败·点重试</button>
-        <button class="top-chip cmd-entry" id="btnOpenAiCmd" onclick="openAiCommandCenter()">🖥️ 指挥台</button>
-        <button class="top-chip skin-btn" id="btnSkinPick" onclick="openSkinModal()">🎨 黑金 ▾</button>
-        <button class="top-chip" id="btnTopNews" onclick="openNewsModal()">
-          <span>📰 题材</span><span class="news-dot" id="newsUnreadDot">0</span>
-        </button>
-        <button class="top-chip live-on" id="livePill" onclick="toggleAutoLive()">🟢 自动刷</button>
-        <button class="top-chip more-btn" onclick="openMoreDrawer()">⚙️ 更多 ▾</button>
+        <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()">🏠 主页</button>
+        <button class="retry-live-chip" id="btnHomeRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 重试</button>
+        <button class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()">⚡ 验老王<span id="tsBtnLw"></span></button>
+        <button class="top-chip ico-btn" id="btnSyncRefresh" onclick="syncRefreshAll()" title="同步刷新">🔄</button>
+        <button class="top-chip more-btn ico-btn" onclick="openMoreDrawer()" title="更多工具">⚙️ ▾</button>
       </div>
     </div>
 
-    <!-- 第2层：顶部精密 4 键指令条（选股最前 · 一键更新 · 加自选 · 同步刷新最后） -->
-    <div class="cmd-strip" data-html2canvas-ignore="true">
-      <button class="cmd-btn accent" id="btnScreen" onclick="openScreenModal()">
-        <div class="cmd-l"><span class="cmd-ico">🎯</span><div class="cmd-txt"><div class="cmd-lbl">双系统选股</div><div class="cmd-sub" id="tsBtnScreen">上次 --</div></div></div>
-      </button>
-      <button class="cmd-btn" id="btnSmartLw" onclick="openQuickUpdateModal()">
-        <div class="cmd-l"><span class="cmd-ico">⚡</span><div class="cmd-txt"><div class="cmd-lbl">一键更新</div><div class="cmd-sub" id="tsBtnLw">未验 --</div></div></div>
-      </button>
-      <button class="cmd-btn" onclick="goToDiagStudio()">
-        <div class="cmd-l"><span class="cmd-ico">🩺</span><div class="cmd-txt"><div class="cmd-lbl">一键诊股</div><div class="cmd-sub">独立工作台</div></div></div>
-      </button>
-      <button class="cmd-btn" id="btnSyncRefresh" onclick="syncRefreshAll()">
-        <div class="cmd-l"><span class="cmd-ico">🔄</span><div class="cmd-txt"><div class="cmd-lbl">同步刷新</div><div class="cmd-sub" id="tsBtnSync">现价 --</div></div></div>
-      </button>
-    </div>
-
-    <!-- 第3层：资产 + 动态模式 + 双总闸 精致合体卡 -->
+    <!-- 第2层：V24.0 单行总控状态胶囊条（本金/仓位 + 双总闸 + 选股 + 题材 + 清单，诊股房自动隐藏） -->
     <div id="topCockpitWrap"></div>
 
-    <!-- 第4层：「📋 今日实盘作战清单」直显专栏（直接上屏，无需按钮） -->
-    <div id="dailyBriefWrap" class="brief-panel"></div>
+    <!-- 按需展开的「📋 今日实盘作战清单」（默认折叠 0 占屏） -->
+    <div id="dailyBriefWrap" class="brief-panel" style="display:none;"></div>
 
-    <!-- 重点交易异动雷达 & 题材关联新闻速报条 -->
+    <!-- 重点交易异动雷达 & 题材关联新闻速报条（仅命中时显示） -->
     <div id="radarStrip" class="radar-strip"></div>
     <div id="newsBar" class="news-bar" onclick="openNewsModal()"></div>
 
-    <!-- 第5层：实盘选股面板（实战总台/四核波段/首板与起爆 直接紧贴下方股票列表，键程最短！） -->
+    <!-- 第3层：实盘选股主战场（宽屏顶部5键，手机自动切为底部5键大拇指导航） -->
     <div class="board-shell">
-      <div class="room-nav">
+      <div class="room-nav" data-html2canvas-ignore="true">
         <button class="room-tab r-hold" id="roomHoldBtn" onclick="switchRoom('hold')">🧭 实战总台<span class="rcnt" id="cntRoomHold">0</span></button>
         <button class="room-tab r-s1" id="roomS1Btn" onclick="switchRoom('sys1')">🏆 四核波段<span class="rcnt" id="cntRoomS1">0</span></button>
-        <button class="room-tab r-s2" id="roomS2Btn" onclick="switchRoom('sys2')">🔷 首板与起爆<span class="rcnt" id="cntRoomS2">0</span></button>
+        <button class="room-tab r-s2" id="roomS2Btn" onclick="switchRoom('sys2')">🔷 首板狙击<span class="rcnt" id="cntRoomS2">0</span></button>
         <button class="room-tab r-diag" id="roomDiagBtn" onclick="switchRoom('diag')">🩺 一键诊股<span class="rcnt" id="cntRoomDiag">0</span></button>
+        <button class="room-tab r-cmd" id="btnOpenAiCmd" onclick="openAiCommandCenter()">🖥️ AI指挥台</button>
       </div>
 
       <div id="diagStudioBox" class="diag-studio-box" data-html2canvas-ignore="true">
@@ -1550,6 +1674,15 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
     </div>
   </div>
 
+  <!-- V24.0 手机端吸底 5 键大拇指导航栏（软键盘弹起自动隐藏，绝不干扰输入法） -->
+  <nav class="mob-bnav" id="mobileBottomNav" data-html2canvas-ignore="true">
+    <button type="button" class="mb-item active" id="mbHoldBtn" onclick="switchRoom('hold')"><span class="mb-ico">🧭</span><span class="mb-lbl">总台</span><span class="mb-cnt" id="mbCntHold">0</span></button>
+    <button type="button" class="mb-item" id="mbS1Btn" onclick="switchRoom('sys1')"><span class="mb-ico">🏆</span><span class="mb-lbl">四核</span><span class="mb-cnt" id="mbCntS1">0</span></button>
+    <button type="button" class="mb-item" id="mbS2Btn" onclick="switchRoom('sys2')"><span class="mb-ico">🔷</span><span class="mb-lbl">首板</span><span class="mb-cnt" id="mbCntS2">0</span></button>
+    <button type="button" class="mb-item" id="mbDiagBtn" onclick="switchRoom('diag')"><span class="mb-ico">🩺</span><span class="mb-lbl">诊股</span><span class="mb-cnt" id="mbCntDiag">0</span></button>
+    <button type="button" class="mb-item" id="mbCmdBtn" onclick="openAiCommandCenter()"><span class="mb-ico">🖥️</span><span class="mb-lbl">指挥台</span></button>
+  </nav>
+
   <!-- V22.0 AI 盯盘指挥台（正常文档流容器，点击「🖥️ 指挥台」0毫秒切换，绝不干扰输入法与极速冷启动） -->
   <div id="aiCmdView" class="ai-cmd-view"></div>
 
@@ -1561,14 +1694,15 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
         <button class="modal-x" onclick="closeMoreDrawer()">✕</button>
       </div>
       <div class="more-grid">
-        <button class="mg-item" onclick="closeMoreDrawer();openAiCommandCenter()">🖥️ 打开AI指挥台</button>
-        <button class="mg-item" onclick="closeMoreDrawer();openSkinModal()">🎨 切换高定皮肤</button>
+        <button class="mg-item" id="btnSkinPick" onclick="closeMoreDrawer();openSkinModal()">🎨 黑金皮肤 ▾</button>
+        <button class="mg-item" id="livePill" onclick="toggleAutoLive()">🟢 15秒自动刷</button>
+        <button class="mg-item" onclick="closeMoreDrawer();openQuickUpdateModal()">🚀 老王+云重算</button>
         <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()">🔔 闹钟体检</button>
         <a class="mg-item" href="./forward.html" onclick="closeMoreDrawer()">📊 前向分账</a>
         <button class="mg-item" id="btnHomeShot" onclick="closeMoreDrawer();captureHomeScreenshot()">📸 整页截图</button>
         <button class="mg-item" id="btnBind" onclick="closeMoreDrawer();openPatModal()">⚙️ 绑定遥控器</button>
-        <button class="mg-item" onclick="closeMoreDrawer();triggerCloudWatch('watch_only')">☁️ 云端重算</button>
         <button class="mg-item" onclick="closeMoreDrawer();openModal('importModal')">📋 手贴老王</button>
+        <button class="mg-item" onclick="closeMoreDrawer();triggerCloudWatch('watch_only')">☁️ 仅云端重算</button>
         <button class="mg-item" onclick="closeMoreDrawer();location.reload()">🔄 强刷整页</button>
       </div>
     </div>
@@ -1643,10 +1777,9 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
   <div class="modal-bg" id="newsModal" onclick="if(event.target===this) closeModal('newsModal')">
     <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>📰 题材关联电报中心（自动滤噪 · 阅后即删）</h3>
+        <h3>📰 题材与黑天鹅电报（自动滤噪）</h3>
         <button class="modal-x" onclick="closeModal('newsModal')">✕</button>
       </div>
-      <p>仅展示与你当前<b>持仓/精选/自选股票及所属题材</b>直接关联，或影响全盘的<b>重大宏观利好/黑天鹅</b>；无关杂讯已自动过滤，超过24小时自动过期清理。</p>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px;">
         <div style="display:flex;gap:5px;flex-wrap:wrap;" id="newsFilterTabs">
           <button class="stab active" id="nfAll" onclick="setNewsFilter('all')">全部相关</button>
@@ -1662,39 +1795,44 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
     </div>
   </div>
 
-  <!-- 持仓买入/卖出平仓 -->
+  <!-- V24.0 持仓买入 / 卖出平仓 双 Tab 分页弹窗（零误点、短一半） -->
   <div class="modal-bg" id="holdModal" onclick="if(event.target===this) closeModal('holdModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3 id="holdModalTitle">💼 买入持仓 / 卖出平仓</h3>
+        <h3 id="holdModalTitle">💼 持仓管理</h3>
         <button class="modal-x" onclick="closeModal('holdModal')">✕</button>
       </div>
-      <p>买入即锁定所属策略的专属退出规则（绝不互相误杀）；点下方「确认卖出并移出」会记入实盘交割账本，并<b>同步从关注池彻底删除，刷新永不再出现</b>。</p>
-      <label class="fld-lbl">1. 买入所属规则轨道（决定闹钟怎么守护它）</label>
-      <select id="holdTrackSelect">
-        <option value="sys1_quad">🏆 精简三核·D2动态（破-4.5%/次日-2%速砍/破5日线/红牌秒走 · +3.5%卖半余半顺5日线一直拿）</option>
-        <option value="sys2_f05">🎯 狙击枪·高换手分歧首板（-5.2%硬线 / +3.5%卖半或阶梯锁利 / 走好顺5日线拿）</option>
-        <option value="sys2_f01">🌋 旧持仓兼容·底部起爆（-6.5%硬线 / 破10日均线离场）</option>
-      </select>
-      <label class="fld-lbl">2. 买入成本价（元）*</label>
-      <input id="holdCostInput" type="number" step="0.001" placeholder="例如：10.25" oninput="updateSellPreview()">
-      <label class="fld-lbl">3. 已先卖半价（选填，留空表示满仓未卖半）</label>
-      <input id="holdHalfInput" type="number" step="0.001" placeholder="若冲+3.5%已先卖一半，填入成交价">
-      <label class="fld-lbl">4. 买入后最高价（选填，留空自动按成本和现价较大值）</label>
-      <input id="holdPeakInput" type="number" step="0.001" placeholder="留空自动计算">
-      <div class="modal-acts" style="margin-top:4px;">
-        <button class="btn btn-gray" onclick="closeModal('holdModal')">取消</button>
-        <button class="btn btn-blue" onclick="saveHolding()">💾 保存买入持仓</button>
+      <div class="hold-tab-bar">
+        <button type="button" class="hold-tab active" id="holdTabBuy" onclick="switchHoldTab('buy')">+ 买入 / 调仓</button>
+        <button type="button" class="hold-tab sell" id="holdTabSell" onclick="switchHoldTab('sell')">💰 卖出平仓</button>
       </div>
-      <div class="sell-box">
-        <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:6px;">💰 卖出平仓（记入实盘账本 + 从列表彻底移出）</div>
-        <label class="fld-lbl">卖出成交价（元）</label>
+      <div id="holdPaneBuy">
+        <label class="fld-lbl">1. 买入所属规则轨道（锁定专属守护闹钟）</label>
+        <select id="holdTrackSelect">
+          <option value="sys1_quad">🏆 四核波段·V23一词一策（破-4.5%/红牌/破5日线秒走 · 走好顺5日线吃主升）</option>
+          <option value="sys2_f05">🔷 首板狙击·S5连板轨道（硬损-5.2% / 冲+8%保本+1% / 死守5日线）</option>
+          <option value="sys2_f01">🌋 旧持仓兼容·底部起爆（-6.5%硬线 / 破10日均线离场）</option>
+        </select>
+        <label class="fld-lbl">2. 买入成本价（元）*</label>
+        <input id="holdCostInput" type="number" step="0.001" placeholder="例如：10.25" oninput="updateSellPreview()">
+        <label class="fld-lbl">3. 已先卖半价（选填，留空表示满仓未卖半）</label>
+        <input id="holdHalfInput" type="number" step="0.001" placeholder="若已先卖一半，填入成交价">
+        <label class="fld-lbl">4. 买入后最高价（选填，留空自动按成本和现价较大值）</label>
+        <input id="holdPeakInput" type="number" step="0.001" placeholder="留空自动计算">
+        <div class="modal-acts" style="margin-top:4px;">
+          <button class="btn btn-gray" onclick="closeModal('holdModal')">取消</button>
+          <button class="btn btn-blue" onclick="saveHolding()">💾 保存持仓</button>
+        </div>
+      </div>
+      <div id="holdPaneSell" style="display:none;">
+        <p style="margin-bottom:8px;">确认卖出后自动记入实盘交割账本，并<b>从列表彻底移出（刷新永不再出现）</b>。</p>
+        <label class="fld-lbl">1. 卖出成交价（元）*</label>
         <input id="holdSellPxInput" type="number" step="0.001" placeholder="输入实际卖出价" oninput="updateSellPreview()">
-        <label class="fld-lbl">卖出备注（选填）</label>
-        <input id="holdSellNoteInput" type="text" placeholder="例如：+3%卖半 / 次日速砍 / 破10日均线止盈">
-        <div id="sellPrevTxt" style="font-size:12px;font-weight:700;color:var(--txt-2);margin-bottom:8px;">填入买卖价后自动试算净盈亏（扣0.20%费用）</div>
+        <label class="fld-lbl">2. 卖出备注（选填）</label>
+        <input id="holdSellNoteInput" type="text" placeholder="例如：+3.5%卖半 / 破5日线止盈 / 次日速砍">
+        <div id="sellPrevTxt" style="font-size:12.4px;font-weight:800;color:var(--txt-2);margin-bottom:10px;">填入卖出价后自动试算净盈亏（扣0.20%费用）</div>
         <div class="modal-acts" style="justify-content:space-between;margin-top:4px;">
-          <button class="btn btn-gray" style="font-size:11.5px;color:var(--up);" onclick="clearHoldingMistake()">仅清除误录(留自选)</button>
+          <button class="btn btn-gray" style="font-size:11.5px;color:var(--up);" onclick="clearHoldingMistake()">仅清除误录</button>
           <button class="btn btn-amber" onclick="confirmSellAndRemove()">✅ 确认卖出并彻底移出</button>
         </div>
       </div>
@@ -1734,8 +1872,8 @@ html[data-theme="ivory_gold"] .verdict-pill.standby{color:#0369a1;background:#e0
         <button class="modal-x" onclick="closeModal('screenModal')">✕</button>
       </div>
       <p>一次拉取全主板免费数据，后台同步独立运行两套策略（选出即带全套4联图与筹码峰，绝不自动删旧票）。</p>
-      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS1" checked> <b>🏆 运行四核波段选股</b>（皇冠/火焰/火箭/水滴）</label>
-      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS2" checked> <b>🔷 运行首板与起爆选股</b>（锁筹真龙首板 + 底部蓄势起爆）</label>
+      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS1" checked> <b>🏆 运行四核波段选股</b>（S+封神纯启 / S低灯底启 / A真龙6灯攻 / B强突深水）</label>
+      <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;"><input type="checkbox" id="chkRunS2" checked> <b>🔷 运行首板狙击选股</b>（锁筹真龙首板 + 低位缩量真空板）</label>
       <label style="display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;color:#f59e0b;"><input type="checkbox" id="chkClearOld"> 选股前清空旧自动选股（默认不勾，严禁自动删票）</label>
       <div class="modal-acts">
         <button class="btn btn-gray" onclick="closeModal('screenModal')">取消</button>
@@ -1871,7 +2009,7 @@ let DIAG_RECENT_SET = new Set();
 let DETAIL_NAV_CODES = [];
 let HUB_WATCH_OPEN = true;
 let HUB_STANDBY_OPEN = true;
-let BRIEF_OPEN = true;
+let BRIEF_OPEN = false;
 let CHIP_INST = null;
 let SELECTED_CODES = new Set();
 let PENDING_DEL_CODES = [];
@@ -2050,7 +2188,7 @@ function applySkin(skinKey, silent = false) {
   document.documentElement.setAttribute("data-theme", ACTIVE_SKIN);
   try { localStorage.setItem(KEY_SKIN, ACTIVE_SKIN); } catch (_) {}
   const btn = document.getElementById("btnSkinPick");
-  if (btn) btn.textContent = `🎨 ${hit.shortName} ▾`;
+  if (btn) btn.textContent = `🎨 ${hit.shortName}皮肤 ▾`;
   renderSkinGrid();
   if (!silent) showToast(`✨ 已切换为「${hit.title}」高定皮肤！`, "done", 2200);
 }
@@ -3320,13 +3458,13 @@ function updateTopControls() {
   const meta = document.getElementById("metaLine");
   if (meta) {
     const shTxt = STATE.sh_close ? `上证 ${STATE.sh_close}(${STATE.sh_pct || "0"}%)` : "上证 --";
-    meta.textContent = `${shTxt} · 云端 ${fmtShortTs(STATE.tech_ts || STATE.update_time) || "--"} · 现价 ${LAST_LIVE_STR}`;
+    meta.textContent = `${shTxt} · 现价 ${LAST_LIVE_STR}`;
   }
   const staleEl = document.getElementById("staleBadge");
   if (staleEl) {
     const cloudStale = isTsStaleMinutes(STATE.tech_ts || STATE.trade_date, 65);
     staleEl.className = cloudStale ? "stale-badge show" : "stale-badge";
-    if (cloudStale) staleEl.textContent = "🟡 云端数据偏旧·点刷新";
+    if (cloudStale) staleEl.textContent = "🟡 偏旧·刷";
   }
 
   const rows = STATE.rows || [];
@@ -3336,38 +3474,34 @@ function updateTopControls() {
   const c1 = rows.filter(r => r.sys1_active).length;
   const c2 = rows.filter(r => r.sys2_active).length;
   const cDiag = rows.filter(isDiagStudioRow).length;
-  document.getElementById("cntRoomHold").textContent = `${cHold + cFeat + cSb}`;
-  document.getElementById("cntRoomS1").textContent = String(c1);
-  document.getElementById("cntRoomS2").textContent = String(c2);
-  const elDiagCnt = document.getElementById("cntRoomDiag");
-  if (elDiagCnt) elDiagCnt.textContent = String(cDiag);
+  const totHold = cHold + cFeat + cSb;
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
+  setTxt("cntRoomHold", totHold); setTxt("cntRoomS1", c1); setTxt("cntRoomS2", c2); setTxt("cntRoomDiag", cDiag);
+  setTxt("mbCntHold", totHold); setTxt("mbCntS1", c1); setTxt("mbCntS2", c2); setTxt("mbCntDiag", cDiag);
+
+  const homeWrap = document.getElementById("mainHomeWrap");
+  if (homeWrap) homeWrap.classList.toggle("in-diag-focus", ACTIVE_ROOM === "diag");
 
   const topHomeBtn = document.getElementById("btnTopHomeBack");
   if (topHomeBtn) topHomeBtn.className = `top-chip home-back-chip ${ACTIVE_ROOM !== "hold" ? "show" : ""}`;
-  document.getElementById("roomHoldBtn").className = `room-tab r-hold ${ACTIVE_ROOM === "hold" ? "active" : ""}`;
-  document.getElementById("roomS1Btn").className = `room-tab r-s1 ${ACTIVE_ROOM === "sys1" ? "active" : ""}`;
-  document.getElementById("roomS2Btn").className = `room-tab r-s2 ${ACTIVE_ROOM === "sys2" ? "active" : ""}`;
-  const dBtn = document.getElementById("roomDiagBtn");
-  if (dBtn) dBtn.className = `room-tab r-diag ${ACTIVE_ROOM === "diag" ? "active" : ""}`;
+  const setAct = (id, cls, on) => { const e = document.getElementById(id); if (e) e.className = `${cls} ${on ? "active" : ""}`; };
+  setAct("roomHoldBtn", "room-tab r-hold", ACTIVE_ROOM === "hold");
+  setAct("roomS1Btn", "room-tab r-s1", ACTIVE_ROOM === "sys1");
+  setAct("roomS2Btn", "room-tab r-s2", ACTIVE_ROOM === "sys2");
+  setAct("roomDiagBtn", "room-tab r-diag", ACTIVE_ROOM === "diag");
+  setAct("mbHoldBtn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "hold");
+  setAct("mbS1Btn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "sys1");
+  setAct("mbS2Btn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "sys2");
+  setAct("mbDiagBtn", "mb-item", !AI_CMD_OPEN && ACTIVE_ROOM === "diag");
+  setAct("mbCmdBtn", "mb-item", AI_CMD_OPEN);
+
   const dBox = document.getElementById("diagStudioBox");
   if (dBox) dBox.classList.toggle("show", ACTIVE_ROOM === "diag");
 
-  const tsScr = document.getElementById("tsBtnScreen");
-  if (tsScr) {
-    const sTs = fmtShortTs(STATE.scan_ts || STATE.tech_ts || STATE.update_time);
-    tsScr.textContent = sTs ? `上次 ${sTs}` : "全主板扫描";
-  }
   const tsLw = document.getElementById("tsBtnLw");
   if (tsLw) {
-    const verCnt = rows.filter(r => r.lw_3layer && r.lw_3layer.has_lw).length;
-    let maxLwTs = String(STATE.lw_last_ts || "");
-    rows.forEach(r => { if (r.lw_ts && String(r.lw_ts) > maxLwTs) maxLwTs = String(r.lw_ts); });
-    const lTs = fmtShortTs(maxLwTs);
-    tsLw.textContent = verCnt > 0 ? `${lTs ? lTs + " · " : ""}已验${verCnt}/${rows.length}` : `未验 0/${rows.length}`;
-  }
-  const tsSync = document.getElementById("tsBtnSync");
-  if (tsSync) {
-    tsSync.textContent = LAST_SYNC_STR ? `同步 ${LAST_SYNC_STR.slice(0, 5)}` : (LAST_LIVE_STR !== "等待刷新" ? `现价 ${LAST_LIVE_STR.slice(0, 5)}` : "点此同步");
+    const unvCnt = rows.filter(r => !(r.lw_3layer && r.lw_3layer.has_lw)).length;
+    tsLw.textContent = unvCnt > 0 ? `(${unvCnt}未验)` : "";
   }
 }
 
@@ -3399,28 +3533,26 @@ function renderTopCockpitCard() {
   const g2 = STATE.sys2_gate || {};
   const f05Ok = Boolean(g2.f05_gate_ok), f01Ok = Boolean(g2.f01_gate_ok);
 
+  const modeShort = RISK_MODE === "aggressive" ? "激进2仓" : (RISK_MODE === "balanced_pair" ? "分轨3仓" : "稳健3仓");
+  const unReadNews = (NEWS_ITEMS || []).length;
   wrap.innerHTML = `
-    <div class="cockpit-card">
-      <div class="cc-top">
-        <div class="cc-left-btns">
-          <button type="button" class="cap-trigger" onclick="openCapitalModal()">💰 本金 ${capW}万 <span class="tri">▾</span></button>
-          <button type="button" class="mode-trigger" onclick="openCapitalModal()">${esc(getRiskModeLabel(RISK_MODE))} <span class="tri">▾</span></button>
+    <div class="cockpit-strip">
+      <div class="cs-row">
+        <div class="cs-group">
+          <button type="button" class="cs-pill gold" onclick="openCapitalModal()">💰 ${capW}万·${modeShort} ▾</button>
+          <button type="button" class="cs-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')" title="${allow1 ? '允许开新仓' : esc(lock1Short)}">🏆四核${allow1 ? '🟢' : '🚫'}</button>
+          <button type="button" class="cs-pill ${f05Ok ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">🔷首板${f05Ok ? '🟢' : '🚫'}</button>
         </div>
-        <div class="cc-stats num">
-          <span>持仓 <b>${holds.length}</b> 只(${usedPct}%)</span>
-          <span style="color:${usedPct >= 80 ? 'var(--up)' : 'var(--down)'};">余 <b>${fmtRmb(availRmb)}</b> · 可开 <b>${leftSlots}</b> 仓</span>
+        <div class="cs-group" data-html2canvas-ignore="true">
+          <button type="button" class="cs-pill accent" id="btnScreen" onclick="openScreenModal()">🎯 选股</button>
+          <button type="button" class="cs-pill ${unReadNews > 0 ? 'hot' : ''}" id="btnTopNews" onclick="openNewsModal()">📰 题材<span class="news-dot ${unReadNews > 0 ? 'show' : ''}" id="newsUnreadDot">${unReadNews}</span></button>
+          <button type="button" class="cs-pill" onclick="toggleBriefOpen()">${BRIEF_OPEN ? '📋 收起清单' : '📋 清单'}</button>
         </div>
       </div>
-      <div class="cc-track"><div class="cc-fill ${usedPct >= 80 ? 'warn' : ''}" style="width:${usedPct}%;"></div></div>
-      <div class="cc-gates">
-        <div class="gate-pill ${allow1 ? 'ok' : 'lock'}" onclick="switchRoom('sys1')">
-          <span>🏆 四核波段总闸</span>
-          <span>${allow1 ? '🟢 允许开新仓' : '🚫 暂锁(' + esc(lock1Short) + ')'}</span>
-        </div>
-        <div class="gate-pill ${(f05Ok || f01Ok) ? 'ok' : 'lock'}" onclick="switchRoom('sys2')">
-          <span>🔷 首板与起爆总闸</span>
-          <span>🐉首板${f05Ok ? '🟢' : '🚫'} ｜ 🌋起爆${f01Ok ? '🟢' : '🚫'}</span>
-        </div>
+      <div class="cs-mini-bar num">
+        <span>持仓 <b>${holds.length}</b>(${usedPct}%)</span>
+        <div class="cs-track"><div class="cs-fill ${usedPct >= 80 ? 'warn' : ''}" style="width:${usedPct}%;"></div></div>
+        <span style="color:${usedPct >= 80 ? 'var(--up)' : 'var(--down)'};">余 ${fmtWanMoney(availRmb)} · 可开<b>${leftSlots}</b>仓</span>
       </div>
     </div>
   `;
@@ -3450,11 +3582,13 @@ function buildDailyBriefText() {
   return lines.join("\n");
 }
 function copyDailyBrief() { copyText(buildDailyBriefText(), "今日实盘作战清单"); }
-function toggleBriefOpen() { BRIEF_OPEN = !BRIEF_OPEN; renderDailyBriefPanel(); }
+function toggleBriefOpen() { BRIEF_OPEN = !BRIEF_OPEN; renderTopCockpitCard(); renderDailyBriefPanel(); }
 
 function renderDailyBriefPanel() {
   const wrap = document.getElementById("dailyBriefWrap");
   if (!wrap) return;
+  if (!BRIEF_OPEN) { wrap.style.display = "none"; wrap.innerHTML = ""; return; }
+  wrap.style.display = "block";
   const rows = STATE.rows || [];
   const holds = rows.filter(isHolding);
   const s1Buy = rows.filter(r => r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP" || r.sys1_card.status === "T0_READY"));
@@ -3963,11 +4097,10 @@ function buildStockCardHtml(r, forcedSys) {
         ${m.daMini}
       </div>
       <div class="sc-lw-row">${lwLine}</div>
-      <div class="sc-acts">
-        <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${r.need_calc ? '⚡ 秒算' : '📊 体检'}</button>
-        <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼 卖出' : '+ 买入'}</button>
-        <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">⚡ 验资</button>
-        <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')">🗑️ 删</button>
+      <div class="sc-acts v24">
+        <button class="btn-mini bm-lw" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">⚡ 验老王</button>
+        <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '💼 卖出/调仓' : '+ 记入持仓'}</button>
+        <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')" title="移出清单">🗑️</button>
       </div>
     </div>
   `;
@@ -6410,40 +6543,34 @@ async function openStockDetail(code, viewSys, opts = {}) {
   sheet.className = isStandaloneDiag ? "detail-sheet is-diag-mode" : "detail-sheet";
 
   sheet.innerHTML = `
-    <div class="ds-head">
-      <div style="min-width:0;flex:1;">
-        <div class="ds-title">${esc(r.name)} (${esc(c)}) <span id="modalLivePx" class="${chg >= 0 ? 'up' : 'down'}" style="margin-left:6px;">${px.toFixed(2)} (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)</span></div>
-        <div class="ds-sub">${esc(r.real_industry || "沪深主板")} ｜ 流通 ${r.mv ? Math.round(r.mv) + '亿' : '-'} ｜ 换手 ${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}${isPrime5Stock(r) ? ' ｜ 👑极品5条·次日首选' : ''}${r.dual_resonance ? ' ｜ 🔥双系统同时看中' : ''}</div>
-        <div class="ds-fresh-bar">
-          <span class="ds-fpill ok">🕒 现价 ${esc(LAST_LIVE_STR)}</span>
-          ${lwPillHtml}
-          ${chartSrcPill}
+    <div class="ds-sticky-top">
+      <div class="ds-head">
+        <div style="min-width:0;flex:1;">
+          <div class="ds-title">${esc(r.name)} <span style="font-size:12px;color:#94a3b8;font-weight:700;">${esc(c)}</span> <span id="modalLivePx" class="${chg >= 0 ? 'up' : 'down'}" style="margin-left:5px;">${px.toFixed(2)} (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)</span></div>
+          <div class="ds-sub">${esc(r.real_industry || "沪深主板")} · ${r.mv ? Math.round(r.mv) + '亿' : '-'} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'} · ${lwPillHtml}</div>
+        </div>
+        <div class="ds-head-acts" data-html2canvas-ignore="true">
+          <button type="button" class="ds-del-ico" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')" title="移出清单">🗑️</button>
+          ${AI_CMD_OPEN
+            ? '<button type="button" class="ds-home-btn" onclick="closeDetailModal()">↩ 指挥台</button>'
+            : '<button type="button" class="ds-close" onclick="closeDetailModal()">← 返回</button>'}
         </div>
       </div>
-      <div class="ds-head-acts" data-html2canvas-ignore="true">
-        ${AI_CMD_OPEN
-          ? '<button type="button" class="ds-home-btn" onclick="closeDetailModal()">↩ 回指挥台</button><button type="button" class="ds-home-sub" onclick="goBackToHome()">🏠 主页</button>'
-          : '<button type="button" class="ds-home-btn" onclick="goBackToHome()">🏠 回主页</button><button type="button" class="ds-close" onclick="closeDetailModal()">关闭 ✕</button>'}
+      <div class="ds-anchor-bar" data-html2canvas-ignore="true">
+        <button type="button" class="ds-anc-btn" onclick="scrollDetailTo('detailScoreHeroSlot')">🎯 评分与结论</button>
+        <button type="button" class="ds-anc-btn" onclick="scrollDetailTo('dsAnchorMainChart')">📈 走势与筹码</button>
+        <button type="button" class="ds-anc-btn" onclick="scrollDetailTo('dsAnchorQuad')">📊 专属四联图</button>
       </div>
     </div>
 
     ${buildDetailNavBarHtml(c)}
 
     <div id="detailScoreHeroSlot">${buildTopScoreHeroHtml(r, OPEN_VIEW_SYS, isStandaloneDiag)}</div>
-
-    <div class="ds-act-bar" data-html2canvas-ignore="true">
-      <button class="ds-btn lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 一键更新老王</button>
-      <button class="ds-btn hold" onclick="openHoldModal('${esc(c)}','${OPEN_VIEW_SYS}')">${isH ? '💼 卖出/持仓' : '+ 记入持仓'}</button>
-      <button class="ds-btn" onclick="fastRefreshCurrentStock()">🔄 原地秒刷</button>
-      <button class="ds-btn shot" id="btnDetailShot" onclick="captureDetailScreenshot()">📸 截长图</button>
-      <button class="ds-btn del" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')">🗑️ 移出</button>
-    </div>
-
     <div id="detailDecisionSlot">${buildPlainDecisionCardHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, effRuler)}</div>
     <div id="detailRulerSlot">${buildPriceRulerHtml(effRuler, px, r)}</div>
     <div id="detailBriefSlot">${buildPlainBriefFoldHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, posLine)}</div>
 
-    <div class="layer-sec-lbl"><span>一、主走势图（三周期秒切 · 轻点放大）</span><span>分时 · 十日曲线 · 日线</span></div>
+    <div class="layer-sec-lbl" id="dsAnchorMainChart"><span>一、主走势图（三周期秒切 · 轻点放大）</span><span>${chartSrcPill}</span></div>
     <div class="intraday-box" id="fsPaneBox">
       <div class="top-ch-tabs" onclick="event.stopPropagation()">
         <button type="button" class="tch-tab ${OPEN_TOP_TAB === 'fs' ? 'active' : ''}" id="tchTab_fs" onclick="renderTopChartTab('fs', true)">⚡ 分时</button>
@@ -6459,9 +6586,16 @@ async function openStockDetail(code, viewSys, opts = {}) {
 
     <div id="detailChipSlot">${r.deep_audit ? buildDeepAuditSectionHtml(r.deep_audit, r) : buildPendingCalcCardHtml(c, r.name)}</div>
 
-    <div class="layer-sec-lbl"><span>三、${isStandaloneDiag ? '🩺 一键诊股综合体检四图（趋势·获利盘压顶·吸筹量比·六灯）' : (OPEN_VIEW_SYS === 'sys2' ? '🔷 首板与起爆专属四联图（独立指标）' : '🏆 四核波段专属四联图（纯汉字标注＋共振雷达＋资金流＋六灯）')}</span><span>轻点放大</span></div>
+    <div class="layer-sec-lbl" id="dsAnchorQuad"><span>三、${isStandaloneDiag ? '🩺 一键诊股综合体检四图（趋势·获利盘压顶·吸筹量比·六灯）' : (OPEN_VIEW_SYS === 'sys2' ? '🔷 首板与起爆专属四联图（独立指标）' : '🏆 四核波段专属四联图（纯汉字标注＋共振雷达＋资金流＋六灯）')}</span><span>轻点放大</span></div>
     <div id="quadChartsBox" style="color:#cbd5e1;text-align:center;padding:18px;font-size:12px;">⏳ 正在极速加载专属四联图...</div>
     <div class="shot-wm">双系统实战驾驶舱 · ${isStandaloneDiag ? '🩺一键诊股独立评价页' : (OPEN_VIEW_SYS === 'sys2' ? '🔷首板与起爆视角' : '🏆四核波段视角')} · 截屏时间 ${esc(getBjNow().full)}</div>
+
+    <div class="ds-bottom-dock" data-html2canvas-ignore="true">
+      <button class="ds-btn lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 验老王</button>
+      <button class="ds-btn hold" onclick="openHoldModal('${esc(c)}','${OPEN_VIEW_SYS}')">${isH ? '💼 卖出/调仓' : '+ 记入持仓'}</button>
+      <button class="ds-btn" onclick="fastRefreshCurrentStock()">🔄 毫秒刷</button>
+      <button class="ds-btn shot" id="btnDetailShot" onclick="captureDetailScreenshot()">📸 长图</button>
+    </div>
   `;
 
   const wasOpen = dm.classList.contains("show");
@@ -6596,6 +6730,24 @@ async function openStockDetail(code, viewSys, opts = {}) {
   if (keepScroll) dm.scrollTop = savedScrollTop;
 }
 
+function scrollDetailTo(elId) {
+  const dm = document.getElementById("detailModal");
+  const el = document.getElementById(elId);
+  if (!dm || !el) return;
+  const topOff = Math.max(0, el.offsetTop - 98);
+  dm.scrollTop = topOff;
+}
+
+function switchHoldTab(tab) {
+  const isSell = (tab === "sell");
+  const b1 = document.getElementById("holdTabBuy"), b2 = document.getElementById("holdTabSell");
+  const p1 = document.getElementById("holdPaneBuy"), p2 = document.getElementById("holdPaneSell");
+  if (b1) b1.classList.toggle("active", !isSell);
+  if (b2) b2.classList.toggle("active", isSell);
+  if (p1) p1.style.display = isSell ? "none" : "block";
+  if (p2) p2.style.display = isSell ? "block" : "none";
+}
+
 function openHoldModal(code, fromSys) {
   const c = String(code || "").trim();
   const r = (STATE.rows || []).find(x => String(x.code).trim() === c);
@@ -6614,6 +6766,7 @@ function openHoldModal(code, fromSys) {
   document.getElementById("holdSellPxInput").value = Number(r.price || 0) > 0 ? Number(r.price).toFixed(2) : "";
   document.getElementById("holdSellNoteInput").value = "";
   updateSellPreview();
+  switchHoldTab(isHolding(r) ? "sell" : "buy");
   openModal("holdModal");
 }
 
@@ -6764,19 +6917,19 @@ function renderModeCardsLive() {
   const cap = Math.max(5000, parseFloat(document.getElementById("capInput").value) || USER_CAPITAL);
   const cards = [
     {
-      key: "conservative", title: "🛡️ 稳健3仓 · 卖7速砍", tag: "默认推荐 · 低回撤",
-      money: `按 ${fmtWanMoney(cap)} 本金：最多拿3只 ｜ 👑皇冠买 ${fmtWanMoney(cap * 0.50)}(50%) ｜ 🔥火焰/🚀火箭买 ${fmtWanMoney(cap * 0.35)}(35%) ｜ 💧水滴买 ${fmtWanMoney(cap * 0.20)}(20%)`,
-      desc: "怎么操作：买后死守 -4.5% 硬止损；若买入次日尾盘跌超 -2% 且压在均价线下 14:50 直接速砍换现金；涨到 +3% 先卖一半落袋，余半守成本保本冲 +7% 或满 5 天清仓（6年回撤压在 -4.8%）。",
+      key: "conservative", title: "🛡️ 稳健3仓 · V23一词一策", tag: "默认推荐 · 平衡稳健",
+      money: `按 ${fmtWanMoney(cap)} 本金：最多拿3只 ｜ 👑S+纯启 ${fmtWanMoney(cap * 0.50)}(50%) ｜ S低灯/A攻 ${fmtWanMoney(cap * 0.35)}(35%) ｜ B强突 ${fmtWanMoney(cap * 0.25)}(25%)`,
+      desc: "操作纪律：破-4.5%/次日-2%压均价/破5日线/亮红牌一秒走；低灯启+3.5%卖半余半顺5日线拿，真龙攻全仓阶梯锁利，强突只接深水-3.5%~-1%。",
     },
     {
-      key: "balanced_pair", title: "🎯 稳健3仓 · 分引擎配卖", tag: "强突吃主升",
-      money: `按 ${fmtWanMoney(cap)} 本金：最多拿3只 ｜ 👑皇冠 ${fmtWanMoney(cap * 0.50)} ｜ 🔥火焰/🚀火箭 ${fmtWanMoney(cap * 0.35)} ｜ 💧水滴 ${fmtWanMoney(cap * 0.20)}`,
-      desc: "怎么操作：👑皇冠/🔥火焰走「卖7速砍」稳健落袋；🚀火箭放量强突/💧水滴走「卖10锁利」（涨 +2.5% 抬保本、冲 +6% 锁死 +5% 利润垫防卖飞），适合博强突连涨。",
+      key: "balanced_pair", title: "🎯 分轨3仓 · 龙头主升加码", tag: "真龙吃大波段",
+      money: `按 ${fmtWanMoney(cap)} 本金：最多拿3只 ｜ 👑S+纯启 ${fmtWanMoney(cap * 0.50)} ｜ A真龙6灯攻 ${fmtWanMoney(cap * 0.40)} ｜ 首板狙击 ${fmtWanMoney(cap * 0.25)}`,
+      desc: "操作纪律：严格区分四核波段与首板S5连板轨道，真龙6灯攻不卖半按 M3 阶梯（+3.5%保本/+7%锁+4.5%/+12%回撤5%）博连涨。",
     },
     {
       key: "aggressive", title: "🚀 激进2仓 · 集中火力", tag: "高弹性 · 重拳出击",
-      money: `按 ${fmtWanMoney(cap)} 本金：最多集中拿2只 ｜ 👑皇冠买 ${fmtWanMoney(cap * 0.60)}(60%) ｜ 🔥火焰/🚀火箭买 ${fmtWanMoney(cap * 0.45)}(45%) ｜ 💧水滴买 ${fmtWanMoney(cap * 0.30)}(30%)`,
-      desc: "怎么操作：单票仓位更集中，卖出纪律同「卖7速砍」（-4.5%硬损 / 次日-2%压均价速砍 / +3%卖半 / +7%全清），收益弹性更大但单票波动更高（6年最大回撤约 -7.1%）。",
+      money: `按 ${fmtWanMoney(cap)} 本金：最多集中拿2只 ｜ 👑S+纯启 ${fmtWanMoney(cap * 0.60)}(60%) ｜ S低灯/A攻 ${fmtWanMoney(cap * 0.45)}(45%) ｜ B强突 ${fmtWanMoney(cap * 0.30)}(30%)`,
+      desc: "操作纪律：单票仓位集中出击，走坏死命令一秒不留、走好顺5日线不轻易卖飞，收益弹性更高但单票波动略大。",
     },
   ];
   wrap.innerHTML = cards.map(it => `
@@ -8218,6 +8371,8 @@ let AI_CMD_OPEN = false;
 let AI_CMD_LOCKED_WORKER = ""; // "" = 自动轮播全策略模式；非空 = 锁定停留在该工位（low_qi | di_to_qi | tu_6l | f05 | prime_dual | lw_hold）
 let AI_CMD_CAROUSEL_IDX = 0;
 let AI_CMD_CAROUSEL_TIMER = null;
+let AI_CMD_AUTO_PLAY = false;
+let AI_CMD_BOT_TAB = 'factor';
 let AI_CMD_SELECTED_CODE = "";
 let AI_CMD_USER_PICKED_STOCK = false;
 let AI_CMD_SOUND = false;
@@ -8692,10 +8847,32 @@ function stopAiCmdCarouselTimer() {
 }
 
 // 轻量 3.5 秒动态轮播：仅在指挥台打开且未锁定、未弹详情页时原地切换高亮状态（<2ms，零滚动条跳动！）
+function toggleAiCmdAutoPlay() {
+  AI_CMD_AUTO_PLAY = !AI_CMD_AUTO_PLAY;
+  if (AI_CMD_AUTO_PLAY) {
+    AI_CMD_LOCKED_WORKER = "";
+    startAiCmdCarouselTimer();
+    showToast("▶ 已开启自动轮播巡检（大屏挂机推荐）", "done", 2000);
+  } else {
+    stopAiCmdCarouselTimer();
+    showToast("⏸️ 已暂停自动轮播，页面安静定格不乱跳", "done", 2000);
+  }
+  renderAiCommandCenter();
+}
+function switchAiCmdBotTab(t) {
+  AI_CMD_BOT_TAB = (t === "log") ? "log" : "factor";
+  const b1 = document.getElementById("acBTabFactor"), b2 = document.getElementById("acBTabLog");
+  const p1 = document.getElementById("acFactorPane"), p2 = document.getElementById("acLogWrapPane");
+  if (b1) b1.classList.toggle("active", AI_CMD_BOT_TAB === "factor");
+  if (b2) b2.classList.toggle("active", AI_CMD_BOT_TAB === "log");
+  if (p1) p1.style.display = (AI_CMD_BOT_TAB === "factor") ? "block" : "none";
+  if (p2) p2.style.display = (AI_CMD_BOT_TAB === "log") ? "block" : "none";
+}
 function startAiCmdCarouselTimer() {
   stopAiCmdCarouselTimer();
+  if (!AI_CMD_AUTO_PLAY) return;
   AI_CMD_CAROUSEL_TIMER = setInterval(() => {
-    if (!AI_CMD_OPEN || AI_CMD_LOCKED_WORKER || OPEN_CODE || isModalOrInputBusy()) return;
+    if (!AI_CMD_OPEN || !AI_CMD_AUTO_PLAY || AI_CMD_LOCKED_WORKER || OPEN_CODE || isModalOrInputBusy()) return;
     AI_CMD_CAROUSEL_IDX = (AI_CMD_CAROUSEL_IDX + 1) % AI_CMD_WORKER_META.length;
     applyAiCmdCarouselFrame();
   }, 3500);
@@ -8714,7 +8891,7 @@ function applyAiCmdCarouselFrame() {
       stEl.textContent = isHit ? "▶ 轮播中" : "已就绪";
     }
   });
-  document.querySelectorAll(".ac-fnode[data-wkey]").forEach(el => {
+  document.querySelectorAll(".ac-fnode[data-wkey], .ac-wpill[data-wkey]").forEach(el => {
     el.classList.toggle("carousel", el.getAttribute("data-wkey") === wk.key);
   });
   const flowLbl = document.getElementById("acFlowStatusTxt");
@@ -8989,104 +9166,60 @@ function renderAiCommandCenter() {
   const bsCnt = Number(STATE.black_swan_count || 0);
   const bsBadge = bsCnt > 0 ? `<span style="color:#ff6b7a;font-weight:900;">🦢 黑天鹅急报 ${bsCnt}只</span>` : `<span style="color:#34f59f;">🦢 黑天鹅雷达安全</span>`;
 
+  const workerPillsHtml = `
+    <button type="button" class="ac-wpill ${!isLocked ? 'active' : ''}" onclick="AI_CMD_LOCKED_WORKER='';renderAiCommandCenter();">全部策略 (${data.items.length})</button>
+    ${workerSpecs.map(w => `
+      <button type="button" class="ac-wpill ${w.isCardLocked ? 'active' : (AI_CMD_AUTO_PLAY && w.isCardCar ? 'carousel' : '')}" data-wkey="${w.key}" onclick="selectAiCmdWorker('${w.key}')">
+        <i class="wp-dot" style="background:${w.col};"></i>
+        <span>${w.ch}·${w.name}</span>
+        <span style="opacity:0.82;">(${w.cnt})</span>
+      </button>
+    `).join("")}
+  `;
+
   host.innerHTML = `
     <div class="ac-shell">
       <div class="ac-winbar">
         <div class="ac-win-l">
-          <span class="ac-dots"><i style="background:#ff5f56;"></i><i style="background:#ffbd2e;"></i><i style="background:#27c93f;"></i></span>
-          <span class="ac-win-title">AI 盯盘指挥台 · 纯策略六工位（已屏蔽自选）· 15秒自动刷新</span>
+          <span class="ac-pulse-dot ${LIVE_FAIL_STREAK > 0 ? 'err' : ''}" id="acPulseDot"></span>
+          <span class="ac-win-title">🖥️ AI 指挥台 · 纯策略(${data.rows.length}只) · 符合 <b style="color:#34f59f;">${data.qualCnt}</b> · ${esc(LAST_LIVE_STR !== '等待刷新' ? LAST_LIVE_STR : nowBj.time)}</span>
         </div>
         <div class="ac-win-r">
-          <button type="button" class="retry-live-chip ${LIVE_FAIL_STREAK > 0 ? 'show' : ''}" id="btnAiCmdRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 获取失败·点重试</button>
-          ${isLocked
-            ? `<button type="button" class="ac-top-btn resume" onclick="resumeAiCmdAutoPlay()">▶ 恢复自动轮播</button>`
-            : `<span class="ac-top-btn on" style="cursor:default;">▶ 自动轮播中</span>`}
-          <button type="button" class="ac-top-btn ${AI_CMD_SOUND ? 'on' : ''}" id="btnAiCmdSound" onclick="toggleAiCmdSound()">${AI_CMD_SOUND ? '🔊 声光开' : '🔇 静音'}</button>
-          <button type="button" class="ac-top-btn gold" onclick="goFetchUnverifiedLwFromCmd()">⚡ 验老王${data.unvLwCnt > 0 ? '(' + data.unvLwCnt + '未验)' : ''}</button>
-          <button type="button" class="ac-top-btn home" onclick="goBackToHome()">🏠 回主页</button>
+          <button type="button" class="retry-live-chip ${LIVE_FAIL_STREAK > 0 ? 'show' : ''}" id="btnAiCmdRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 重试</button>
+          <button type="button" class="ac-top-btn ${AI_CMD_AUTO_PLAY ? 'on' : ''}" onclick="toggleAiCmdAutoPlay()">${AI_CMD_AUTO_PLAY ? '▶ 轮播开' : '⏸️ 轮播关'}</button>
+          <button type="button" class="ac-top-btn ${AI_CMD_SOUND ? 'on' : ''}" id="btnAiCmdSound" onclick="toggleAiCmdSound()">${AI_CMD_SOUND ? '🔊' : '🔇'}</button>
+          <button type="button" class="ac-top-btn gold" onclick="goFetchUnverifiedLwFromCmd()">⚡ 验老王${data.unvLwCnt > 0 ? '(' + data.unvLwCnt + ')' : ''}</button>
+          <button type="button" class="ac-top-btn home" onclick="goBackToHome()">🏠 主页</button>
         </div>
       </div>
 
-      <div class="ac-hero">
-        <div class="ac-hero-l">
-          <div class="ac-term-ico">&gt;_</div>
-          <div class="ac-h-info">
-            <div class="ac-h-r1">
-              <span class="ac-h-title">AI 盯盘指挥台</span>
-              <span class="ac-h-tag">纯策略 · 零自选干扰</span>
-            </div>
-            <div class="ac-h-live num">
-              <span class="ac-pulse-dot ${LIVE_FAIL_STREAK > 0 ? 'err' : ''}" id="acPulseDot"></span>
-              <span id="acLiveClock">${isTrade ? '盘中实时轮询中' : '收盘复盘就绪'} · ${esc(LAST_LIVE_STR !== '等待刷新' ? LAST_LIVE_STR : nowBj.time)} · 15秒自动更新</span>
-            </div>
-            <div class="ac-temp-row">
-              <div class="ac-temp-bar"><div class="ac-temp-fill" style="width:${Math.max(5, Math.min(100, upRatio))}%;"></div></div>
-              <span class="ac-temp-txt">温度 ${upRatio.toFixed(0)}% · 四核${g1Ok ? '🟢' : '🚫'} · 首板${g2Ok ? '🟢' : '🚫'}</span>
-              <span style="font-size:10.6px;">${bsBadge}</span>
-            </div>
-          </div>
-        </div>
-        <div class="ac-hero-mid">
-          <div class="ac-big-cnt" id="acBigCnt">${scannedTotal.toLocaleString()}</div>
-          <div class="ac-big-sub">累计过筛只次 · 策略池 ${data.rows.length} 只 × 6 工位</div>
-        </div>
-        <div class="ac-hero-stats">
-          <div class="ac-st-row"><span>符合条件</span><b class="g">${data.qualCnt}</b></div>
-          <div class="ac-st-row"><span>共振/极品</span><b class="y">${data.resonanceCnt}</b></div>
-          <div class="ac-st-row"><span>否决/预警</span><b class="r">${data.vetoCnt}</b></div>
-        </div>
-      </div>
+      <!-- 第1段：1行横向可滑 6 工位胶囊筛选条（省掉2整屏工位大卡！） -->
+      <div class="ac-worker-strip">${workerPillsHtml}</div>
 
+      <!-- 持仓生死心跳条（有持仓才显示） -->
       ${holdBarHtml}
 
-      <div class="ac-body">
-        <div class="ac-left">${workersHtml}</div>
-        <div class="ac-right">
-          <div class="ac-pane">
-            <div class="ac-pane-hd">
-              <span>实时流水线 · 启 → 底 → 突 → 首 → 极 → 王</span>
-              <span class="ac-pane-sub">
-                <span id="acFlowStatusTxt">${isLocked ? `🔒 已锁定【${esc(lockedMeta.name)}】· 命中 ${filtItems.length} 只` : `▶ 自动轮播巡检：【${esc(activeMeta.name)}】 · 点任意工位可锁定只看该指标`}</span>
-                ${isLocked ? '<button type="button" class="ac-inline-resume" onclick="resumeAiCmdAutoPlay()">▶ 恢复轮播</button>' : ''}
-              </span>
-            </div>
-            <div class="ac-hot-grid">${hotCardsHtml}</div>
-            <div class="ac-flow-nodes">${flowNodesHtml}</div>
-            <div class="ac-kpi-4">
-              <div class="ac-kpi-box"><div class="ac-kpi-k">全主板覆盖</div><div class="ac-kpi-v">3,052</div></div>
-              <div class="ac-kpi-box"><div class="ac-kpi-k">纯策略池</div><div class="ac-kpi-v">${data.rows.length}</div></div>
-              <div class="ac-kpi-box"><div class="ac-kpi-k">已验老王</div><div class="ac-kpi-v">${data.verLwCnt}/${data.rows.length}</div></div>
-              <div class="ac-kpi-box"><div class="ac-kpi-k">实时日志</div><div class="ac-kpi-v" id="acKpiLog">第 ${AI_CMD_LOGS.length} 行</div></div>
-            </div>
+      <!-- 第2段：首屏直接展示「分层高亮实时信号流」（含现价 + 迷你分时 + 动态买卖带） -->
+      <div class="ac-v24-main">
+        <div class="ac-pane">
+          <div class="ac-pane-hd">
+            <span>⚡ 实时信号战情流${isLocked ? ` · 🔒 ${esc(lockedMeta.name)}(${filtItems.length})` : ` · 全部策略(${filtItems.length})`}</span>
+            <span class="ac-pane-sub">
+              <span>温度 ${upRatio.toFixed(0)}% · 四核${g1Ok ? '🟢' : '🚫'} · 首板${g2Ok ? '🟢' : '🚫'} · ${bsBadge}</span>
+            </span>
           </div>
+          <div class="ac-ev-list">${evSectionsHtml}</div>
+        </div>
 
-          <div class="ac-mid-2">
-            <div class="ac-pane" id="acFactorPane"></div>
-            <div class="ac-pane">
-              <div class="ac-pane-hd">
-                <span>实时盯盘运行日志</span>
-                <span class="ac-pane-sub" id="acLogCnt">${AI_CMD_LOGS.length} 行</span>
-              </div>
-              <div class="ac-log-box" id="acLogBox"></div>
-            </div>
+        <!-- 第3段：底部双 Tab 切换区（选中股因子拆解 ｜ 盘中运行日志，零占首屏） -->
+        <div class="ac-pane">
+          <div class="ac-btab-bar">
+            <button type="button" class="ac-btab ${AI_CMD_BOT_TAB === 'factor' ? 'active' : ''}" id="acBTabFactor" onclick="switchAiCmdBotTab('factor')">🔍 选中股因子拆解</button>
+            <button type="button" class="ac-btab ${AI_CMD_BOT_TAB === 'log' ? 'active' : ''}" id="acBTabLog" onclick="switchAiCmdBotTab('log')">📜 实时运行日志 (${AI_CMD_LOGS.length})</button>
           </div>
-
-          <div class="ac-pane">
-            <div class="ac-pane-hd">
-              <span>今日战绩脉冲与实时信号异动流${isLocked ? ` · 🔒 仅看【${esc(lockedMeta.name)}】(${filtItems.length}只)` : ` · 全策略(${filtItems.length}只)`}</span>
-              <span class="ac-pane-sub">
-                ${isLocked ? '<button type="button" class="ac-inline-resume" onclick="resumeAiCmdAutoPlay()">▶ 恢复自动轮播(看全部)</button>' : '符合条件置顶加深 · 含实时分时图与交易条 · 点行进实时画面'}
-              </span>
-            </div>
-            <div class="ac-perf-grid" style="margin-bottom:9px;">
-              <div>
-                <div style="font-size:11px;color:var(--txt-3);font-weight:700;">符合条件 ${data.qualCnt} 只 ｜ 策略命中 ${hitList.length} 只</div>
-                <div style="font-size:22px;font-weight:900;color:#34f59f;margin:2px 0;" class="num">${data.qualCnt} 只符合交易</div>
-                <div style="font-size:10.6px;color:var(--txt-3);">上证 ${esc(STATE.sh_close || '--')} (${esc(STATE.sh_pct || '0%')}) · 15秒自动更新价格与交易条</div>
-              </div>
-              <div class="ac-perf-svg-wrap">${buildAiCmdSvgCurve()}</div>
-            </div>
-            <div class="ac-ev-list">${evSectionsHtml}</div>
+          <div id="acFactorPane" style="display:${AI_CMD_BOT_TAB === 'factor' ? 'block' : 'none'};"></div>
+          <div id="acLogWrapPane" style="display:${AI_CMD_BOT_TAB === 'log' ? 'block' : 'none'};">
+            <div class="ac-log-box" id="acLogBox"></div>
           </div>
         </div>
       </div>
@@ -9135,6 +9268,7 @@ function openAiCommandCenter(fromReturn = false) {
   const cmd = document.getElementById("aiCmdView");
   if (home) home.style.display = "none";
   if (cmd) cmd.classList.add("show");
+  const mbn = document.getElementById("mobileBottomNav"); if (mbn) mbn.style.display = "none";
   if (!wasOpen) {
     try { history.pushState({ dwlLayer: "aicmd" }, ""); } catch (_) {}
   }
@@ -9160,6 +9294,7 @@ function closeAiCommandCenter(silent = false) {
   const cmd = document.getElementById("aiCmdView");
   if (cmd) cmd.classList.remove("show");
   if (home) home.style.display = "block";
+  const mbn = document.getElementById("mobileBottomNav"); if (mbn) mbn.style.display = "";
   if (!silent) renderAll();
 }
 
@@ -9195,6 +9330,16 @@ function startAutoCloudSilentWatcher() {
   applySkin(ACTIVE_SKIN, true);
   updateBindBtn();
   bindDiagSearchInputOnce();
+  document.addEventListener("focusin", e => {
+    const t = e && e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) document.body.classList.add("kb-open");
+  });
+  document.addEventListener("focusout", () => {
+    setTimeout(() => {
+      const ae = document.activeElement;
+      if (!ae || (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA")) document.body.classList.remove("kb-open");
+    }, 120);
+  });
   mergeLocalCachesIntoState();
   pullNativeAutoLaowangIfAny();
   ACTIVE_ROOM = "hold";
