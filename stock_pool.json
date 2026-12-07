@@ -1,12 +1,5 @@
 [
   {
-    "code": "000999",
-    "name": "华润三九",
-    "group": "手动自选",
-    "source": "manual",
-    "added_date": "2026-12-07"
-  },
-  {
     "code": "000951",
     "name": "中国重汽",
     "group": "稳健四核·🟢低灯启",
@@ -29,17 +22,6 @@
     "signal_turn": 2.1
   },
   {
-    "code": "600750",
-    "name": "华润江中",
-    "group": "四核·蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破25.03点火",
-    "def_price": 22.13,
-    "res_price": 25.09
-  },
-  {
     "code": "000902",
     "name": "新洋丰",
     "group": "四核·蓄势预备",
@@ -49,15 +31,6 @@
     "v98_tag": "🔭 蓄势预备｜破15.19点火",
     "def_price": 14.22,
     "res_price": 15.99
-  },
-  {
-    "code": "600375",
-    "name": "汉马科技",
-    "group": "🔥超短圣杯·🛡️C档稳健",
-    "source": "auto_sys3",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
   },
   {
     "code": "600572",
@@ -71,24 +44,6 @@
     "res_price": 4.32
   },
   {
-    "code": "600835",
-    "name": "上海机电",
-    "group": "🔥超短圣杯·🛡️C档稳健",
-    "source": "auto_sys3",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
-  },
-  {
-    "code": "600841",
-    "name": "动力新科",
-    "group": "🔥超短圣杯·🛡️C档稳健",
-    "source": "auto_sys3",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
-  },
-  {
     "code": "601058",
     "name": "赛轮轮胎",
     "group": "四核·蓄势预备",
@@ -98,15 +53,6 @@
     "v98_tag": "🔭 蓄势预备｜破12.88点火",
     "def_price": 11.62,
     "res_price": 13.14
-  },
-  {
-    "code": "601226",
-    "name": "华电科工",
-    "group": "🔥超短圣杯·🛡️C档稳健",
-    "source": "auto_sys3",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
   },
   {
     "code": "601611",
@@ -143,24 +89,6 @@
       "rule_id": "sys1_d2_split_ma5",
       "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
     }
-  },
-  {
-    "code": "603057",
-    "name": "紫燕食品",
-    "group": "🔥超短圣杯·🛡️C档稳健",
-    "source": "auto_sys3",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
-  },
-  {
-    "code": "603196",
-    "name": "璞源材料",
-    "group": "🔥超短圣杯·🛡️C档稳健",
-    "source": "auto_sys3",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
   },
   {
     "code": "603499",
@@ -200,7 +128,7 @@
         "date": "2026-12-07",
         "close": 8.65,
         "pct": 10.05,
-        "amt_wan": 27166.0,
+        "amt_wan": 27166,
         "float_mv": 127.2,
         "priority_tier": 2,
         "score": 87.55,
@@ -233,9 +161,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": 0.0,
-          "dr_3d_w": 0.0,
+          "score_bonus": 0,
+          "dr_t0": 0,
+          "dr_3d_w": 0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -269,7 +197,7 @@
         "date": "2026-12-07",
         "close": 22.79,
         "pct": 9.99,
-        "amt_wan": 24456.0,
+        "amt_wan": 24456,
         "float_mv": 54.6,
         "priority_tier": 2,
         "score": 92.64,
@@ -280,8 +208,8 @@
         "mv_tier": "中盘优先段(50~150亿)",
         "turnover_pct": 4.61,
         "turnover_zone": "GREEN_HEALTHY",
-        "win_chip": 96.0,
-        "ov_ratio": 0.0,
+        "win_chip": 96,
+        "ov_ratio": 0,
         "udv10": 1.29,
         "pos250": 39.7,
         "ma10": 21.62,
@@ -302,9 +230,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": 0.0,
-          "dr_3d_w": 0.0,
+          "score_bonus": 0,
+          "dr_t0": 0,
+          "dr_3d_w": 0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -319,31 +247,11 @@
     "sys2_score": 100.64
   },
   {
-    "code": "600717",
-    "name": "天津港",
-    "group": "四核·蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破4.42点火",
-    "def_price": 4.18,
-    "res_price": 4.69
-  },
-  {
     "code": "600815",
     "name": "厦工股份",
     "group": "手动自选",
     "source": "manual",
     "added_date": "2026-12-07"
-  },
-  {
-    "code": "603067",
-    "name": "振华股份",
-    "group": "🔥超短圣杯·🛡️C档稳健",
-    "source": "auto_sys3",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健"
   },
   {
     "code": "002033",
@@ -377,75 +285,6 @@
     "v98_tag": "🔭 蓄势预备｜破29.36点火",
     "def_price": 26.51,
     "res_price": 30.6
-  },
-  {
-    "code": "600983",
-    "name": "惠而浦",
-    "group": "首板狙击·低位缩量真空板",
-    "source": "auto_sys2",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "首板狙击·低位缩量真空板",
-    "def_price": 8.53,
-    "res_price": 9.67,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "sub_tag": "F05_LOW_VAC",
-        "cond_name": "首板精锐·低位缩量真空板(q=0.001)",
-        "code": "600983",
-        "name": "惠而浦",
-        "date": "2026-12-07",
-        "close": 9.14,
-        "pct": 9.99,
-        "amt_wan": 12416,
-        "float_mv": 70,
-        "priority_tier": 0,
-        "score": 83.56,
-        "slot_weight": 0.25,
-        "max_slots": 2,
-        "gate_ok": false,
-        "report_mine_blocked": false,
-        "mv_tier": "中盘段(50~150亿)",
-        "turnover_pct": 1.8,
-        "turnover_zone": "YELLOW_LOW",
-        "win_chip": 100,
-        "ov_ratio": 0,
-        "udv10": 2,
-        "pos250": 44.4,
-        "ma10": 8.42,
-        "buy_window": [
-          "09:30",
-          "10:15"
-        ],
-        "dip_zone_px": [
-          9,
-          9.19
-        ],
-        "hard_break_px": 8.82,
-        "chase_ban_px": 9.23,
-        "exit_mode": "E1_HALF35_MA5",
-        "stop_soft_px": 8.59,
-        "stop_hard_px": 8.53,
-        "hist_edge_cn": "低位缩量真空(q=0.001): 胜率69.1% · PF2.80",
-        "hist_dark_audit": {
-          "zone": "YELLOW",
-          "pass_audit": true,
-          "score_bonus": 0,
-          "dr_t0": 0,
-          "dr_3d_w": 0,
-          "inflection": false,
-          "reason": "突发一日点火/正常换手，放行不误杀"
-        },
-        "final_score": 83.56
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-07",
-    "sys2_signal_close": 9.14,
-    "sys2_score": 83.35
   },
   {
     "code": "002216",
@@ -550,18 +389,6 @@
     "sys2_score": 90.67
   },
   {
-    "code": "000683",
-    "name": "博源化工",
-    "group": "四核·蓄势预备",
-    "source": "auto",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔭 蓄势预备｜破6.38点火",
-    "def_price": 5.79,
-    "res_price": 6.59,
-    "real_industry": "化学原料"
-  },
-  {
     "code": "002568",
     "name": "百润股份",
     "group": "首板狙击·锁筹真龙B2",
@@ -580,8 +407,8 @@
         "name": "百润股份",
         "date": "2026-12-07",
         "close": 18.92,
-        "pct": 10.0,
-        "amt_wan": 53447.0,
+        "pct": 10,
+        "amt_wan": 53447,
         "float_mv": 143.6,
         "priority_tier": 2,
         "score": 89.91,
@@ -593,7 +420,7 @@
         "turnover_pct": 3.82,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 83.4,
-        "ov_ratio": 9.0,
+        "ov_ratio": 9,
         "udv10": 2.05,
         "pos250": 50.5,
         "ma10": 16.65,
@@ -614,9 +441,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": 0.0,
-          "dr_3d_w": 0.0,
+          "score_bonus": 0,
+          "dr_t0": 0,
+          "dr_3d_w": 0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -650,7 +477,7 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 28681.0,
+        "amt_wan": 28681,
         "float_mv": 66.3,
         "priority_tier": 2,
         "score": 87.68,
@@ -683,9 +510,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": 0.0,
-          "dr_3d_w": 0.0,
+          "score_bonus": 0,
+          "dr_t0": 0,
+          "dr_3d_w": 0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -748,8 +575,8 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0.0,
-          "dr_t0": 0.0,
+          "score_bonus": 0,
+          "dr_t0": 0,
           "dr_3d_w": 1.21,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
