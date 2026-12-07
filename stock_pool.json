@@ -200,7 +200,7 @@
         "date": "2026-12-07",
         "close": 8.65,
         "pct": 10.05,
-        "amt_wan": 27166,
+        "amt_wan": 27166.0,
         "float_mv": 127.2,
         "priority_tier": 2,
         "score": 87.55,
@@ -231,15 +231,15 @@
         "stop_hard_px": 8.08,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 42.14,
-          "dr_3d_w": 42.14,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 95.55
+        "final_score": 87.55
       }
     ],
     "sys2_cond_ids": [
@@ -269,7 +269,7 @@
         "date": "2026-12-07",
         "close": 22.79,
         "pct": 9.99,
-        "amt_wan": 24456,
+        "amt_wan": 24456.0,
         "float_mv": 54.6,
         "priority_tier": 2,
         "score": 92.64,
@@ -280,8 +280,8 @@
         "mv_tier": "中盘优先段(50~150亿)",
         "turnover_pct": 4.61,
         "turnover_zone": "GREEN_HEALTHY",
-        "win_chip": 96,
-        "ov_ratio": 0,
+        "win_chip": 96.0,
+        "ov_ratio": 0.0,
         "udv10": 1.29,
         "pos250": 39.7,
         "ma10": 21.62,
@@ -300,15 +300,15 @@
         "stop_hard_px": 21.28,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 13.61,
-          "dr_3d_w": 13.61,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 100.64
+        "final_score": 92.64
       }
     ],
     "sys2_cond_ids": [
@@ -558,7 +558,8 @@
     "hit_times": 1,
     "v98_tag": "🔭 蓄势预备｜破6.38点火",
     "def_price": 5.79,
-    "res_price": 6.59
+    "res_price": 6.59,
+    "real_industry": "化学原料"
   },
   {
     "code": "002568",
@@ -579,8 +580,8 @@
         "name": "百润股份",
         "date": "2026-12-07",
         "close": 18.92,
-        "pct": 10,
-        "amt_wan": 53447,
+        "pct": 10.0,
+        "amt_wan": 53447.0,
         "float_mv": 143.6,
         "priority_tier": 2,
         "score": 89.91,
@@ -592,7 +593,7 @@
         "turnover_pct": 3.82,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 83.4,
-        "ov_ratio": 9,
+        "ov_ratio": 9.0,
         "udv10": 2.05,
         "pos250": 50.5,
         "ma10": 16.65,
@@ -611,15 +612,15 @@
         "stop_hard_px": 17.67,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 31.48,
-          "dr_3d_w": 31.48,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 97.91
+        "final_score": 89.91
       }
     ],
     "sys2_cond_ids": [
@@ -649,7 +650,7 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 28681,
+        "amt_wan": 28681.0,
         "float_mv": 66.3,
         "priority_tier": 2,
         "score": 87.68,
@@ -680,15 +681,15 @@
         "stop_hard_px": 27.38,
         "hist_edge_cn": "B2动态带×S5连板: 胜率74.1% · 均+4.30% · PF7.53",
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 12.22,
-          "dr_3d_w": 12.22,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 95.68
+        "final_score": 87.68
       }
     ],
     "sys2_cond_ids": [
@@ -745,15 +746,15 @@
         "stop_soft_px": 16.18,
         "stop_hard_px": 16.06,
         "hist_dark_audit": {
-          "zone": "GREEN",
+          "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 8,
-          "dr_t0": 11.25,
-          "dr_3d_w": 9.16,
-          "inflection": true,
-          "reason": "T0强点火/边际拐点加速，优先生效(+8分)"
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 1.21,
+          "inflection": false,
+          "reason": "突发一日点火/正常换手，放行不误杀"
         },
-        "final_score": 93.52
+        "final_score": 85.52
       }
     ],
     "sys2_cond_ids": [
