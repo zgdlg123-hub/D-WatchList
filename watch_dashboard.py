@@ -518,9 +518,10 @@ def calc_six_dim_diag_score_py(
         d3 = 0
         t3 = f"未达低位轻压共振 · {lcnt}灯 · RS{rs_excess:+.1f}%"
 
-    # ④ 排毒护盾与基本面 (12分；普通业绩亏损仅扣6分+警示，不再一刀切硬锁35分！)
-    d4 = (0 if stall_flag else 6) + (0 if has_risk else (2 if is_loss else 6))
-    t4_parts = ["重大排雷硬伤" if has_risk else ("⚠️财报亏损(控仓快打·不硬否决)" if is_loss else "基本面安全")]
+    # ④ V25.10 严格排毒护盾与排亏红线 (12分；6年复测严禁亏损全面胜出，恢复一刀切屏蔽亏损股，命中硬封顶<=35)
+    fin_bad = bool(is_loss or has_risk)
+    d4 = (0 if stall_flag else 6) + (0 if fin_bad else 6)
+    t4_parts = ["重大排雷硬伤" if has_risk else ("🔴财报亏损(V25.10严排亏封顶<=35)" if is_loss else "基本面安全")]
     if stall_flag:
         t4_parts.append("⚠️放量长上影滞涨")
     if has_double_toxic:
@@ -534,7 +535,7 @@ def calc_six_dim_diag_score_py(
         pre_total = min(pre_total, 40)
     elif is_far_pk or is_win_dump or stall_flag:
         pre_total = min(pre_total, 50)
-    if has_risk:
+    if fin_bad:
         pre_total = min(pre_total, 35)
 
     # ⑤ 老王明暗盘定量诊断 (15分 · 按实时成交额占比归一化科学定标，告别绝对金额一刀切！)
@@ -586,31 +587,32 @@ def calc_six_dim_diag_score_py(
         {"ok": b0_m5, "name": "低位安全垫", "rule": "年线位≤55% 且 60日涨幅≤+20% 且 距主峰≤+10%", "val": f"年线{round(pos_250)}% · 60日{gain60:+.1f}% · 距峰{dev_pk:+.1f}%"},
         {"ok": b1_m5, "name": "筹码轻压真空", "rule": "上方套牢压顶≤16% 且 真实盈亏比≥1.4:1", "val": f"压顶{ov:.1f}% · 盈亏比{rr:.1f}:1 · 获利{round(win_v)}%"},
         {"ok": bool((not is_vr_double) and (not stall_flag) and lcnt < 6), "name": "反追高与量价排毒", "rule": "非6灯高位追涨 · 避开2~3.2倍毒药量 · 无长上影滞涨", "val": f"{lcnt}灯 · 量比{vr5_v:.1f}x · 吸筹比{udv10:.2f}"},
-        {"ok": bool((not is_zombie) and (not has_double_toxic) and (not has_risk)), "name": "流动性与安全底线", "rule": "日均成交≥3000万 · 无双毒药封顶 · 非ST排雷", "val": f"日均{avg_amt20_wan:.0f}万" + (" · ⚠️亏损控仓" if is_loss else " · 安全")},
+        {"ok": bool((not is_zombie) and (not has_double_toxic) and (not fin_bad)), "name": "流动性与严排亏底线", "rule": "日均成交≥3000万 · 严禁ST/亏损股/双毒药封顶", "val": f"日均{avg_amt20_wan:.0f}万" + (" · 🔴亏损屏蔽" if is_loss else " · 盈利无雷")},
     ]
 
     cdg_tags = []
-    if pre_total >= 80 and (not is_zombie):
+    if pre_total >= 80 and (not is_zombie) and (not fin_bad):
         if is_stable:
-            cdg_tags.append("🛡️ C档·稳健圣杯")
-        cdg_tags.append("⚔️ G档·猛攻圣杯")
-        cdg_tags.append("👑 D档·最猛三剑")
+            cdg_tags.append("🛡️ 企稳优先(首选)")
+        if pre_total >= 82:
+            cdg_tags.append("👑 82+高分参考")
+        cdg_tags.append("⚡ 次日-1%隔夜/4日")
 
     if has_lw:
         total = pre_total + int(s5 or 0)
         if lw_sci_level == "red":
             total = min(total, 39)
-        if has_risk:
+        if fin_bad:
             total = min(total, 35)
         total = max(5, min(100, int(round(total))))
-        if lw_sci_level == "red" or total < 62:
-            power_tier, grade, tone = "🔴 避雷", "异常出逃/排毒否决·暂不介入", "bad"
+        if lw_sci_level == "red" or fin_bad or total < 62:
+            power_tier, grade, tone = "🔴 避雷", "异常出逃/排亏排毒否决·暂不介入", "bad"
         elif pre_total >= 80 and lw_sci_level in ("strong", "good"):
-            power_tier, grade, tone = "🔥 极强(S+)", "圣杯达标+主力吸筹·T0尾盘/次日低吸", "good"
-        elif pre_total >= 78 and lw_sci_level == "wash":
-            power_tier, grade, tone = "🟢 强(A级·洗盘不误杀)", "圣杯形态硬+老王正常洗盘·按标准/轻仓低吸", "good"
+            power_tier, grade, tone = "🔥 极强(S+)", "圣杯达标+主力吸筹·次日挂-1%~-1.2%低吸(首选)", "good"
+        elif pre_total >= 80 and lw_sci_level == "wash":
+            power_tier, grade, tone = "🟢 强(A级·洗盘不误杀)", "圣杯形态硬+老王正常洗盘·次日挂-1%轻仓低吸", "good"
         elif total >= 72:
-            power_tier, grade, tone = "🟢 强(A级)", "优质达标·严守-2%~+1%低吸带", "good"
+            power_tier, grade, tone = "🟢 强(A级)", "优质达标·次日挂-1%低吸(绝不追开盘)", "good"
         else:
             power_tier, grade, tone = "🟡 稳/观察(B级)", "观察蓄势·等回踩真支撑勿追高", "wait"
     else:
@@ -630,14 +632,15 @@ def calc_six_dim_diag_score_py(
         "rs_excess": rs_excess,
         "is_stable": is_stable,
         "is_knife": is_knife,
+        "is_elite82": bool(pre_total >= 82 and (not is_zombie) and (not fin_bad)),
         "power_tier": power_tier,
         "cdg_tags": cdg_tags,
         "s3_criteria": s3_criteria,
         "lw_sci_level": lw_sci_level,
         "lw_diag_cn": lw_diag_cn,
         "lw_metrics": {"amt_wan": round(amt_now, 1), "mp_pct": mp_pct, "ap_pct": ap_pct, "tot_pct": tot_pct, "div_pct": div_pct},
-        "buy_guide": "T0当天14:45~14:55尾盘优先买；错过则T1次日-2%~+1%低吸(高开>+1.5%禁追)",
-        "sell_guide": "破真支撑/-3.5%硬砍 · 浮盈+3.5%立即抬保本 · 触第一强压止盈(最长5日)",
+        "buy_guide": "🥇主力买法：次日挂-1.0%~-1.2%低吸(未触即弃·绝不追开盘)；🥈备用买法：仅当尾盘老王净流入承接时可尾盘买",
+        "sell_guide": "次日低吸买进→买后次日收盘隔夜落袋(破-3.5%硬砍·涨停豁免)或4日撑压闭环；若当天尾盘买→必须拿3~5天走5日撑压保本闭环(严禁隔夜卖)",
         "grade": grade,
         "tone": tone,
         "summary": (f"{power_tier} 杯{total}分 · {grade}" if has_lw else f"验前底分{total}/85 · 待验老王"),
@@ -1299,9 +1302,9 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if t_raw <= 0.0 or (1.2 <= t_raw <= s2_c5["turnover_max"] + 1.0):
                     s2_ok = True
 
-        # 3) 🔥 V25.2 第三套「超短圣杯(CDG)」极速精准初筛（不硬毙普通亏损股；控制并发拉取上限让选股回归35秒级！）
+        # 3) 🔥 V25.10 第三套「超短圣杯」终极提纯初筛（严排亏损股 + 放开低位首启大涨大肉至+9.5% + 不加硬涨幅带，排序死守企稳优先！）
         s3_ok = False
-        if USE_SYS3 and (not is_zt_now) and q["close"] >= 2.5 and (20.0 <= mv <= 500.0) and (est_amt / 10000.0) >= 4000.0 and (-7.5 <= pct_v <= 5.5):
+        if USE_SYS3 and (not q.get("is_loss")) and (not is_zt_now) and q["close"] >= 2.5 and (20.0 <= mv <= 500.0) and (est_amt / 10000.0) >= 4000.0 and (-7.5 <= pct_v <= 9.5):
             t_s3 = float(q.get("turnover") or 0.0)
             if t_s3 <= 0.0 or (1.2 <= t_s3 <= 12.0):
                 s3_ok = True
@@ -1405,7 +1408,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     _is_l_q = bool(q.get("is_loss", False))
                     _da_q = v98.build_chip_deep_audit(df_ohlcv=df, res={"close": _ci, "pos_250": _p250, "gain60": _g60, "is_loss": _is_l_q}, lw_eval={}, sector_info={}, ruler=None, is_holding=False)
                     _d6_q = calc_six_dim_diag_score_py(df, {"close": _ci, "pos_250": _p250, "gain60": _g60, "is_loss": _is_l_q, "lights": 3, "vr5": _vr5_q}, _da_q, {}, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
-                    if int(_d6_q.get("pre_total") or 0) >= 80 and not bool(_d6_q.get("is_zombie")):
+                    if (not _is_l_q) and int(_d6_q.get("pre_total") or 0) >= 80 and not bool(_d6_q.get("is_zombie")):
                         s3_hit = (q, int(_d6_q.get("pre_total") or 80), bool(_d6_q.get("is_stable")))
             except Exception:
                 pass
@@ -1520,11 +1523,11 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if c in s2_by_code:
                     full_s2_picked.append((res, s2_by_code[c][1]))
                 if c in s3_by_code and c not in s1_by_code and c not in s2_by_code:
-                    # V25.2 二次严审：用完整 analyze_stock_v98 的真实灯数/量比复算 M6_ELITE，严禁<78分混入超短圣杯！
+                    # V25.10 二次严审：严格锁定验前>=80 + 非亏损 + 非僵尸（6年复测78~79分与亏损股明确拖后腿）
                     _df_chk = res.get("_df_ref")
                     _da_chk = v98.build_chip_deep_audit(df_ohlcv=_df_chk, res=res, lw_eval={}, sector_info={}, ruler=None, is_holding=False)
                     _d6_chk = calc_six_dim_diag_score_py(_df_chk, res, _da_chk, {}, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
-                    if int(_d6_chk.get("pre_total") or 0) >= 78 and not bool(_d6_chk.get("is_zombie")):
+                    if (not bool(res.get("is_loss"))) and int(_d6_chk.get("pre_total") or 0) >= 80 and not bool(_d6_chk.get("is_zombie")):
                         res["_is_s3_cdg"] = True
                         res["_s3_stable"] = bool(_d6_chk.get("is_stable"))
                         full_s1_picked.append(res)
@@ -1848,7 +1851,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V25.8_TRI_PRO", "update_time": now_str, "trade_date": trade_date,
+            "version": "V25.10_TRI_PRO", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2240,8 +2243,8 @@ def main():
         sys2_active = bool(sys2_card and sys2_card.get("matched"))
         _d6_pre = int((diag_6d_obj or {}).get("pre_total") or 0)
         _d6_zmb = bool((diag_6d_obj or {}).get("is_zombie", False))
-        # V25.2 严禁30几分漏网：必须真实验前底分>=78且非僵尸股才属于「🔥 超短圣杯」
-        sys3_active = bool(_d6_pre >= 78 and not _d6_zmb)
+        # V25.10 终极提纯硬线：验前底分>=80 + 非亏损 + 非僵尸股（砍掉78~79分与亏损杂票）
+        sys3_active = bool(_d6_pre >= 80 and (not _d6_zmb) and (not bool(res.get("is_loss"))))
         dual_resonance = bool(
             sys1_active and sys2_active
             and sys1_card.get("status") not in ("REJECT",)
@@ -2496,7 +2499,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V25.8_TRI_PRO",
+        "version": "V25.10_TRI_PRO",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
@@ -2535,14 +2538,14 @@ def main():
         "rows": rows,
     }
     # V25.0 统计全池 M6>=80 群体共振家数 K 与 C/G/D 三档战术元数据
-    _m6_k = sum(1 for _r in (state_obj.get("rows") or []) if int(((_r.get("diag_6d") or {}).get("pre_total")) or 0) >= 80 and not bool((_r.get("diag_6d") or {}).get("is_zombie")))
+    _m6_k = sum(1 for _r in (state_obj.get("rows") or []) if int(((_r.get("diag_6d") or {}).get("pre_total")) or 0) >= 80 and (not bool((_r.get("diag_6d") or {}).get("is_zombie"))) and (not bool(_r.get("is_loss"))))
     state_obj["v25_cdg_meta"] = {
         "m6_cluster_k": _m6_k,
-        "k_label": ("🔥 群体大共振(K>=8·满火力)" if _m6_k >= 8 else ("🟢 中度共振(K>=5·标准仓)" if _m6_k >= 5 else "🟡 孤立零星(K<5·轻仓防雷)")),
+        "k_label": ("🔥 群体大共振(K>=8·PF2.41满火力)" if _m6_k >= 8 else ("🟢 中度共振(K>=5·标准仓)" if _m6_k >= 5 else "🟡 孤立零星(K<5·PF1.01观望/极轻仓)")),
         "tiers": [
-            {"id": "C", "name": "🛡️ 稳健圣杯(C档)", "ret": "+261%", "dd": "-10.9%", "desc": "6年全正 · 四核+企稳超短 · 回撤4%半仓刹"},
-            {"id": "G", "name": "⚔️ 猛攻圣杯(G档)", "ret": "+405%", "dd": "-14.7%", "desc": "6年全正 · 四核+全池超短 · 回撤5%半仓刹"},
-            {"id": "D", "name": "👑 最猛三剑(D档)", "ret": "+555%", "dd": "-16.6%", "desc": "卡玛2.26 · 四核+纯F05首板+全池超短"},
+            {"id": "T1_OVN", "name": "👑 次日-1%~-1.2%隔夜卖", "ret": "+251%~+346%", "dd": "-8.5%~-10.2%", "desc": "6/6年全正 · 企稳排榜 · 卡玛2.92~2.98 · 破-3.5%硬砍"},
+            {"id": "T1_4D", "name": "🛡️ 次日-1%低吸·4日闭环", "ret": "+181%", "dd": "-8.2%", "desc": "6/6年全正 · 均持2.5天 · 卡玛2.45"},
+            {"id": "T0_5D", "name": "⚡ 尾盘承接·3~5日闭环", "ret": "+185%", "dd": "-8.1%", "desc": "6/6年全正 · 须老王净流入承接 · 严禁隔夜卖"},
         ],
     }
     render_outputs(state_obj, charts_map)
