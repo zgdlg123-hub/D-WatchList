@@ -50,9 +50,9 @@ F05_EXIT_MODE = os.environ.get("F05_EXIT_MODE", s2_core.V19_3_CONFIG["COND_F05_L
 
 FATAL_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
 V14_MIN_TECH_SCORE = 50
-# V23.0 史诗提纯定版：4大精锐主战战线(PRIME_QI / LOW_QI / DI_TO_QI / GONG_6L / TU_DEEP)，彻底砍掉旧XI_4L与F01
-V19_TIER1_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L")
-V19_VALID_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP", "TU_6L", "COIL_PREP")
+# V25.14 终极瘦身提纯：保留3大印钞主战线(LOW_QI/DI_TO_QI · TU_DEEP · PRIME_QI)，彻底砍掉6年0期望的GONG_6L(真龙6灯攻)
+V19_TIER1_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L")
+V19_VALID_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "COIL_PREP")
 V19_MIN_TOTAL_SCORE = {
     "PRIME_QI": 58, "LOW_QI": 56, "DI_TO_QI": 56, "GONG_6L": 56, "TU_DEEP": 56, "TU_6L": 56,
     "KW_RES": 60, "BOX_BREAK": 60, "DRAGON": 65, "COIL_PREP": 46,
@@ -1440,8 +1440,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     h_copy["_all_hits"] = s2_h_list
                     s2_flat_hits.append(h_copy)
 
-    # 1) 🏆 V23.0 四大精锐波段独立配额（S+封神纯启 / 排毒低灯启 / 排毒底→启 / 真龙6灯攻 / 强突深水）
-    s1_quotas = [("PRIME_QI", 8), ("LOW_QI", 8), ("DI_TO_QI", 8), ("GONG_6L", 8), ("TU_DEEP", 8)]
+    # 1) 🏆 V25.14 精锐波段独立配额（已砍掉6年0期望的GONG_6L，聚焦低灯启/底转启/强突深水/封神纯启）
+    s1_quotas = [("LOW_QI", 8), ("DI_TO_QI", 8), ("TU_DEEP", 8), ("PRIME_QI", 8)]
     if use_prep:
         s1_quotas.append(("COIL_PREP", 4))
     picked_s1_tuples, seen_s1, s1_counts = [], set(), {}
@@ -1533,7 +1533,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                         full_s1_picked.append(res)
 
     print(
-        f"✅ V23.0 双引擎提纯选股完成 | 四核精锐[封神纯启 {s1_counts.get('PRIME_QI', 0)} / 低灯启 {s1_counts.get('LOW_QI', 0)} / 底→启 {s1_counts.get('DI_TO_QI', 0)} / 6灯攻 {s1_counts.get('GONG_6L', 0)} / 强突深水 {s1_counts.get('TU_DEEP', 0)}] ｜ 首板狙击枪[锁筹/低位真空首板 {s2_counts.get('COND_F05_LOCK', 0)}]",
+        f"✅ V25.14 精锐提纯选股完成(已砍6灯攻) | 四核精锐[低灯启 {s1_counts.get('LOW_QI', 0)} / 底→启 {s1_counts.get('DI_TO_QI', 0)} / 强突深水 {s1_counts.get('TU_DEEP', 0)} / 封神纯启 {s1_counts.get('PRIME_QI', 0)}] ｜ 首板纯锁[{s2_counts.get('COND_F05_LOCK', 0)}]",
         flush=True,
     )
     return full_s1_picked, full_s2_picked, {
@@ -2239,7 +2239,7 @@ def main():
             ch_entry["chip_profile"] = chip_prof_obj
         charts_map[code] = ch_entry
 
-        sys1_active = bool(pt in v98.V19_CORE_POOLS)
+        sys1_active = bool(pt in V19_TIER1_POOLS)
         sys2_active = bool(sys2_card and sys2_card.get("matched"))
         _d6_pre = int((diag_6d_obj or {}).get("pre_total") or 0)
         _d6_zmb = bool((diag_6d_obj or {}).get("is_zombie", False))
