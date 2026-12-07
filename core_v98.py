@@ -17,7 +17,7 @@ from requests.adapters import HTTPAdapter
 # 4) 🧊 策略备选池双向状态机：形态过关但老王暂弱转入 LW_STANDBY 保活，盘中翻红自动复活
 # ==============================================================================
 
-SYSTEM_VERSION = "V25.4"
+SYSTEM_VERSION = "V25.5"
 ACTIVE_KEYS = ("启", "攻", "突")
 V25_CORE_POOLS = ("PRIME_QI", "LOW_QI", "DI_TO_QI", "GONG_6L", "TU_DEEP")
 V23_CORE_POOLS = V25_CORE_POOLS  # 向下兼容别名
@@ -2205,7 +2205,60 @@ def _build_why_and_risk(s, i, pool, zones, is_loss, is_quasi_dragon, tom_res_nam
     return why, risk
 
 
-def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type="KW_RES", ov_2_12_pct=None):
+def calc_sys1_chip_score_adj(ov_2_12_pct=None, rr_space=None, sup_0_10_pct=None, is_zt=False):
+    """
+    V25.5 四核波段「筹码三因子阶梯加减分」（与前端 calcSys1ChipAdjJs 1:1 同源）：
+    1) 上方+2%~+12%套牢压顶(ov_2_12_pct)：<=10% 加+4分；16~24.9% 扣-6分；>=25% 扣-18分并硬封顶<=74(降绿档)
+    2) 真实盈亏空间比(rr_space)：>=1.8 加+2分；非涨停且 <0.9 扣-6分
+    3) 脚下-10%~0%筹码承接(sup_0_10_pct)：>=50% 加+2分；<25% 扣-4分
+    """
+    delta = 0
+    cap_override = None
+    if ov_2_12_pct is not None:
+        ov = float(ov_2_12_pct)
+        if ov >= 25.0:
+            delta -= 18
+            cap_override = 74
+        elif ov >= 16.0:
+            delta -= 6
+        elif ov <= 10.0:
+            delta += 4
+    if rr_space is not None:
+        rr = float(rr_space)
+        if rr >= 1.8:
+            delta += 2
+        elif (not is_zt) and rr < 0.9:
+            delta -= 6
+    if sup_0_10_pct is not None:
+        sup = float(sup_0_10_pct)
+        if sup >= 50.0:
+            delta += 2
+        elif sup < 25.0:
+            delta -= 4
+    if cap_override is None:
+        delta = max(-14, min(6, delta))
+    return int(delta), cap_override
+
+
+def apply_sys1_chip_adjustment(score_val, pool_type="KW_RES", deep_audit=None, is_zt=False, has_lw=True):
+    """将 V25.5 筹码三因子阶梯修正应用到四核波段得分（安全遵守验前<=65 / 验后<=100 / 重压<=74 封顶）"""
+    pt = str(pool_type or "DIAG")
+    is_core = pt in V23_CORE_POOLS or pt == "TU_6L"
+    if (not is_core) or (not isinstance(deep_audit, dict)):
+        return int(score_val)
+    delta, cap_ov = calc_sys1_chip_score_adj(
+        ov_2_12_pct=deep_audit.get("ov_2_12_pct"),
+        rr_space=deep_audit.get("rr_space"),
+        sup_0_10_pct=deep_audit.get("sup_0_10_pct"),
+        is_zt=bool(is_zt),
+    )
+    cap_max = 100 if has_lw else 65
+    if cap_ov is not None:
+        cap_max = min(cap_max, cap_ov if has_lw else min(cap_ov, 52))
+    return int(min(max(round(float(score_val) + delta), 0), cap_max))
+
+
+def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type="KW_RES", ov_2_12_pct=None, rr_space=None, sup_0_10_pct=None, is_zt=False):
     """
     V23.0 四核波段「三档硬隔离」100分制计分（未验老王仅返验前底分 0~65，验完解锁 100 分）：
     - 第1档(V23四核主战 PRIME_QI/LOW_QI/DI_TO_QI/GONG_6L/TU_DEEP)：技术底座36~65 + 老王-25~+35 = 最高100分
@@ -2227,7 +2280,12 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
         cap_max = 59
 
     if lw_mp_wan is None and lw_ap_wan is None:
-        return int(min(max(round(base), 0), cap_max))
+        pre_sc = int(min(max(round(base), 0), cap_max))
+        if is_core and any(x is not None for x in (ov_2_12_pct, rr_space, sup_0_10_pct)):
+            dlt, cov = calc_sys1_chip_score_adj(ov_2_12_pct, rr_space, sup_0_10_pct, is_zt=is_zt)
+            pre_cap = min(65, 52 if cov is not None else 65)
+            pre_sc = int(min(max(pre_sc + dlt, 0), pre_cap))
+        return pre_sc
 
     mp = float(lw_mp_wan or 0.0)
     ap = float(lw_ap_wan or 0.0)
@@ -2291,9 +2349,11 @@ def calc_final_rank_score(focus_score, lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_t
             lw_score = -18.0
 
     final_sc = int(min(max(round(base + lw_score), 0), cap_max))
-    # V25.4 消除「高分奖杯却头顶重套牢」矛盾：上方+2%~+12%套牢压顶 >= 25% 自动扣18分并封顶 <= 74分（降入观察绿档）
-    if is_core and ov_2_12_pct is not None and float(ov_2_12_pct) >= 25.0:
-        final_sc = min(max(final_sc - 18, 0), 74)
+    # V25.5 四核波段筹码三因子阶梯加减分（低压顶+4 / 宽盈亏+2 / 厚底撑+2 / 中压-6 / 窄盈亏-6 / 薄底撑-4 / 重压>=25%扣18封顶<=74）
+    if is_core and any(x is not None for x in (ov_2_12_pct, rr_space, sup_0_10_pct)):
+        dlt, cov = calc_sys1_chip_score_adj(ov_2_12_pct, rr_space, sup_0_10_pct, is_zt=is_zt)
+        eff_cap = min(cap_max, cov) if cov is not None else cap_max
+        final_sc = int(min(max(final_sc + dlt, 0), eff_cap))
     return final_sc
 
 
@@ -2576,7 +2636,7 @@ def analyze_stock_v98(
     now_ts_str = get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
 
     res_obj = {
-        "sys_id": "SYS1_V254",
+        "sys_id": "SYS1_V255",
         "version": SYSTEM_VERSION,
         "pool": pool, "pool_type": pool, "v17_tier": cls.get("v17_tier", "NONE"),
         "is_prime5": bool(pool == "PRIME_QI"),
@@ -2946,10 +3006,14 @@ def evaluate_sys1_plugin_card(
     ref_c = float(sig_close) if (is_t1_watch and float(sig_close or 0.0) > 0) else cur_px
     lights = int((res or {}).get("lights") or 0)
     raw_amt_wan = float((res or {}).get("raw_amt_wan") or (res or {}).get("amt_wan") or 0.0)
-    _ov_val = ((res or {}).get("deep_audit") or {}).get("ov_2_12_pct") if isinstance((res or {}).get("deep_audit"), dict) else None
+    _da_in = (res or {}).get("deep_audit") if isinstance((res or {}).get("deep_audit"), dict) else {}
     rank_score = calc_final_rank_score(
         (res or {}).get("focus_score") or 0,
-        lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type=pt, ov_2_12_pct=_ov_val
+        lw_mp_wan, lw_ap_wan, raw_amt_wan, pool_type=pt,
+        ov_2_12_pct=_da_in.get("ov_2_12_pct"),
+        rr_space=_da_in.get("rr_space"),
+        sup_0_10_pct=_da_in.get("sup_0_10_pct"),
+        is_zt=bool((res or {}).get("is_zt")),
     )
 
     sec = sector_info or {}
