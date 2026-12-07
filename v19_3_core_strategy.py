@@ -1,5 +1,5 @@
 """
-V23.0 首板狙击枪终极提纯核心模块（25人投研与组合数学委员会 · 6年3041只主板股全排列穷举定型）
+V25.2 首板纯锁核心模块（25人投研与组合数学委员会 · 6年零水分实测仅保留纯净F05锁筹）
 ============================================================================================
 核心升级（100% 源自 V23.0 6年全主板 48,517 次自然首板双盲复测）：
 1. 永久封棺删除 COND_F01_VCP（底部起爆），保留配置占位 enabled=False 确保旧调度脚本零报错；
@@ -7,7 +7,7 @@ V23.0 首板狙击枪终极提纯核心模块（25人投研与组合数学委员
    - 买带由旧版深水[-3.5%,-1.5%] 升级为 B2 动态带 [-1.5%, +0.5%]（6年胜率 74.1% / 均 +4.30% / PF 7.53）；
    - 严禁次日高开 > +1.0% 追击（6年高开追击胜率仅 40.7% / 均亏 -1.18% / 大亏 40.7%）；
    - 默认卖法升级为 S5_MA5（全仓不卖半死守 5 日线吃连板大妖，冲+8%抬保本+1%，封涨停豁免），并兼容 M3_TRAIL 阶梯锁利，绝对硬损 -5.2%；
-3. 新增 COND_F05_LOW_VAC（低位缩量真空首板 · q=0.001 双盲封神支线）：
+3. V25.2 零水分实测永久关闭纯低位缩量真空板（6年-37%），仅保留「F05纯锁筹」与「锁筹+真空双冠」：
    - 换手<=6% + 上方2~12%套牢压顶<=5% + 250日年线位<=45% + 获利盘<=85% + 板前20日涨幅<=10%（小盘<50亿优先，胜率83.3% / PF 8.65）；
    - 专属买带同样走 B2 动态带 [-1.5%, +0.5%]，卖法走 E1(+3.5%卖半顺5日线) 或 S5_MA5；
 4. 硬拦截首板四大绞肉机黑名单：高位>75%首板、获利>85%非锁筹板、次日高开>+1.0%追击、财报雷窗。
@@ -27,7 +27,7 @@ import pandas as pd
 # ==============================================================================
 
 V19_3_CONFIG: Dict[str, Any] = {
-    "version": "V23.0-SEALED",
+    "version": "V25.2-PURE-LOCK",
     "global": {
         "min_price": 4.0,
         "min_amt_wan": 3000.0,
@@ -37,7 +37,7 @@ V19_3_CONFIG: Dict[str, Any] = {
     },
     "COND_F05_LOCK": {
         "enabled": True,
-        "name": "首板王牌·锁筹真龙首板(B2+S5)",
+        "name": "🔷 首板纯锁·F05锁筹真龙(B2+S5)",
         "max_slots": 2,
         "slot_weight": 0.25,
         "min_mv_yi": 30.0,
@@ -75,9 +75,10 @@ V19_3_CONFIG: Dict[str, Any] = {
         "max_hold_days_sell7": 5,
         "max_hold_days_s5": 35,
     },
+    # V25.2 零水分实测已淘汰纯低位真空板(6年-37%)，源头关闭仅保留字典占位兼容旧脚本
     "COND_F05_LOW_VAC": {
-        "enabled": True,
-        "name": "首板精锐·低位缩量真空板(q=0.001)",
+        "enabled": False,
+        "name": "已下线·纯低位缩量真空板(V25.2停用)",
         "max_slots": 2,
         "slot_weight": 0.25,
         "min_mv_yi": 20.0,
@@ -349,22 +350,23 @@ def eval_v19_3_two_conditions(
 
     # -------------------- 战线 2：💎 低位缩量真空首板（换<=6% · 压<=5% · 年线<=45% · q=0.001 双盲封神） --------------------
     mv_ok_vac = (float_mv <= 0.0) or (float_mv >= cfg_vac["min_mv_yi"])
-    is_low_vac = bool(
-        cfg_vac.get("enabled", True) and mv_ok_vac
+    is_low_vac_feat = bool(
+        mv_ok_vac
         and (cfg_vac["turnover_min"] <= turn_i <= cfg_vac["turnover_max"])
         and (ov_ratio <= cfg_vac["overhead_max"])
         and (pos250_i <= cfg_vac["pos250_max"])
         and (win_chip <= cfg_vac["win_chip_max"])
         and (ret20_pre <= cfg_vac["ret20_pre_max"])
     )
+    is_low_vac = bool(cfg_vac.get("enabled", False) and is_low_vac_feat)
 
     if is_f05_lock:
-        base_score = round(90.0 - prev_amp * 0.35 + udv_i * 4.0 - ov_ratio * 0.35 + (4.0 if is_low_vac else 0.0), 2)
-        priority_tier = 2 if (is_low_vac or float_mv >= cfg5["priority_mv_yi"]) else 1
+        base_score = round(90.0 - prev_amp * 0.35 + udv_i * 4.0 - ov_ratio * 0.35 + (4.0 if is_low_vac_feat else 0.0), 2)
+        priority_tier = 2 if (is_low_vac_feat or float_mv >= cfg5["priority_mv_yi"]) else 1
         out.append({
             "cond_id": "COND_F05_LOCK",
-            "sub_tag": "F05_LOCK_VAC_DUAL" if is_low_vac else "F05_LOCK",
-            "cond_name": "👑锁筹真空双冠首板" if is_low_vac else cfg5["name"],
+            "sub_tag": "F05_LOCK_VAC_DUAL" if is_low_vac_feat else "F05_LOCK",
+            "cond_name": "👑首板纯锁·极强双冠" if is_low_vac_feat else cfg5["name"],
             "code": code, "name": name, "date": d_i,
             "close": round(c_i, 2), "pct": round(pct_i, 2), "amt_wan": round(amt_wan_i, 1),
             "float_mv": round(float_mv, 1), "priority_tier": priority_tier,
@@ -755,3 +757,9 @@ class V19_3DecisionEngine:
         if peak_pnl_pct < 3.5 and ma5 is not None and ma5 > 0 and snap.price < ma5 * 0.998 and hm >= "14:45":
             return {"action": "SELL_MA5_BREAK", "pnl_pct": round(pnl_pct, 2), "reason": f"未脱离成本区且尾盘破5日线({ma5:.2f})，走坏离场", "l2": l2}
         return {"action": "HOLD_NORMAL", "pnl_pct": round(pnl_pct, 2), "reason": "M3阶梯锁利持有观察中", "l2": l2}
+
+
+# V25.2 统一命名别名（保留旧名 V19_3_* 零报错向下兼容）
+SYS2_V25_CONFIG = V19_3_CONFIG
+eval_sys2_pure_lock = eval_v19_3_two_conditions
+Sys2DecisionEngine = V19_3DecisionEngine
