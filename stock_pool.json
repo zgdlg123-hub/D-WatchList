@@ -95,7 +95,7 @@
         "date": "2026-12-07",
         "close": 8.65,
         "pct": 10.05,
-        "amt_wan": 27166,
+        "amt_wan": 27166.0,
         "float_mv": 127.2,
         "priority_tier": 2,
         "score": 87.55,
@@ -128,9 +128,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0,
-          "dr_t0": 0,
-          "dr_3d_w": 0,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -142,7 +142,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 8.65,
-    "sys2_score": 95.55
+    "sys2_score": 87.55
   },
   {
     "code": "605338",
@@ -164,7 +164,7 @@
         "date": "2026-12-07",
         "close": 22.79,
         "pct": 9.99,
-        "amt_wan": 24456,
+        "amt_wan": 24456.0,
         "float_mv": 54.6,
         "priority_tier": 2,
         "score": 92.64,
@@ -175,8 +175,8 @@
         "mv_tier": "中盘优先段(50~150亿)",
         "turnover_pct": 4.61,
         "turnover_zone": "GREEN_HEALTHY",
-        "win_chip": 96,
-        "ov_ratio": 0,
+        "win_chip": 96.0,
+        "ov_ratio": 0.0,
         "udv10": 1.29,
         "pos250": 39.7,
         "ma10": 21.62,
@@ -197,9 +197,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0,
-          "dr_t0": 0,
-          "dr_3d_w": 0,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -211,7 +211,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 22.79,
-    "sys2_score": 100.64
+    "sys2_score": 92.64
   },
   {
     "code": "002033",
@@ -356,8 +356,8 @@
         "name": "百润股份",
         "date": "2026-12-07",
         "close": 18.92,
-        "pct": 10,
-        "amt_wan": 53447,
+        "pct": 10.0,
+        "amt_wan": 53447.0,
         "float_mv": 143.6,
         "priority_tier": 2,
         "score": 89.91,
@@ -369,7 +369,7 @@
         "turnover_pct": 3.82,
         "turnover_zone": "GREEN_HEALTHY",
         "win_chip": 83.4,
-        "ov_ratio": 9,
+        "ov_ratio": 9.0,
         "udv10": 2.05,
         "pos250": 50.5,
         "ma10": 16.65,
@@ -390,9 +390,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0,
-          "dr_t0": 0,
-          "dr_3d_w": 0,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -404,7 +404,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 18.92,
-    "sys2_score": 97.91
+    "sys2_score": 89.91
   },
   {
     "code": "003010",
@@ -426,7 +426,7 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 28681,
+        "amt_wan": 28681.0,
         "float_mv": 66.3,
         "priority_tier": 2,
         "score": 87.68,
@@ -459,9 +459,9 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0,
-          "dr_t0": 0,
-          "dr_3d_w": 0,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
+          "dr_3d_w": 0.0,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
         },
@@ -473,7 +473,7 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 29.32,
-    "sys2_score": 95.68
+    "sys2_score": 87.68
   },
   {
     "code": "603919",
@@ -524,8 +524,8 @@
         "hist_dark_audit": {
           "zone": "YELLOW",
           "pass_audit": true,
-          "score_bonus": 0,
-          "dr_t0": 0,
+          "score_bonus": 0.0,
+          "dr_t0": 0.0,
           "dr_3d_w": 1.21,
           "inflection": false,
           "reason": "突发一日点火/正常换手，放行不误杀"
