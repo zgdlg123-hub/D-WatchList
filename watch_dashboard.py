@@ -512,6 +512,8 @@ def calc_six_dim_diag_score_py(
     win_v = v98.to_float(r.get("winner"), v98.to_float(da.get("winner"), 50.0))
     scr = v98.to_float(da.get("scr"), v98.to_float(r.get("scr"), 18.0))
     ov = v98.to_float(da.get("ov_2_12_pct"), 18.0)
+    ov05 = da.get("ov_0_5_pct")
+    ov512 = da.get("ov_5_12_pct")
     rr = v98.to_float(da.get("rr_space"), 1.2)
     lcnt = int(r.get("lights") or 0)
     vr5_v = v98.to_float(r.get("vr5"), v98.to_float(r.get("vol_ratio5"), 1.0))
@@ -614,7 +616,8 @@ def calc_six_dim_diag_score_py(
     d2 += (7 if rr >= 2.0 else (4 if rr >= 1.4 else (2 if rr >= 0.9 else 0)))
     d2 += (6 if win_v <= 45.0 else (4 if win_v <= 65.0 else (1 if win_v < 85.0 else 0)))
     d2 += (6 if scr > 18.0 else (4 if scr > 14.0 else (2 if scr > 10.0 else 0)))
-    t2 = f"压顶{ov:.1f}% · 盈亏比{rr:.1f}:1 · 获利{round(win_v)}% · 弹性SCR {scr:.1f}"
+    _ov_s_t2 = f"近0~5%套{float(ov05):.1f}%/远5~12%套{float(ov512):.1f}%" if (ov05 is not None and ov512 is not None) else f"上套{ov:.1f}%"
+    t2 = f"{_ov_s_t2} · 盈亏比{rr:.1f}:1 · 获利{round(win_v)}% · 弹性SCR {scr:.1f}"
 
     # ③ 非线性核心共振 (24分)
     b0_m5 = bool(pos_250 <= 55.0 and dev_pk <= 10.0 and gain60 <= 20.0)
@@ -708,7 +711,7 @@ def calc_six_dim_diag_score_py(
     # 明确列出超短圣杯 4 大硬选股条件明细（点进详情页一目了然）
     s3_criteria = [
         {"ok": b0_m5, "name": "低位安全垫", "rule": "年线位≤55% 且 60日涨幅≤+20% 且 距主峰≤+10%", "val": f"年线{round(pos_250)}% · 60日{gain60:+.1f}% · 距峰{dev_pk:+.1f}%"},
-        {"ok": b1_m5, "name": "筹码轻压真空", "rule": "上方套牢压顶≤16% 且 真实盈亏比≥1.4:1", "val": f"压顶{ov:.1f}% · 盈亏比{rr:.1f}:1 · 获利{round(win_v)}%"},
+        {"ok": b1_m5, "name": "筹码轻压真空", "rule": "上方套牢≤16%(近0~5%吃肉路越低越好) 且 盈亏比≥1.4:1", "val": f"{_ov_s_t2} · 盈亏比{rr:.1f}:1 · 获利{round(win_v)}%"},
         {"ok": bool((not is_vr_double) and (not stall_flag) and lcnt < 6), "name": "反追高与量价排毒", "rule": "非6灯高位追涨 · 避开2~3.2倍毒药量 · 无长上影滞涨", "val": f"{lcnt}灯 · 量比{vr5_v:.1f}x · 吸筹比{udv10:.2f}"},
         {"ok": bool((not is_zombie) and (not has_double_toxic) and (not fin_bad)), "name": "流动性与严排亏底线", "rule": "日均成交≥3000万 · 严禁ST/亏损股/双毒药封顶", "val": f"日均{avg_amt20_wan:.0f}万" + (" · 🔴亏损屏蔽" if is_loss else " · 盈利无雷")},
     ]
@@ -986,6 +989,8 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     if prev_row.get("need_calc"):
         return False
     if not isinstance(prev_row.get("deep_audit"), dict) or not isinstance(prev_row.get("diag_6d"), dict):
+        return False
+    if prev_row["deep_audit"].get("ov_0_5_pct") is None or prev_row["deep_audit"].get("ov_5_12_pct") is None:
         return False
     if not isinstance(prev_chart.get("chip_profile"), dict):
         return False
@@ -1652,7 +1657,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已静默生成 V26.2 三核实战看板 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+    print(f"✅ 已静默生成 V27.2 三核实战看板 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
 
 
 def main():
@@ -1835,7 +1840,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V26.2_TRI_PRO", "update_time": now_str, "trade_date": trade_date,
+            "version": "V27.2_OV_SPLIT", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2483,7 +2488,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V26.2_TRI_PRO",
+        "version": "V27.2_OV_SPLIT",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
