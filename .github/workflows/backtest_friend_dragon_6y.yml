@@ -1,0 +1,64 @@
+name: 🐉 朋友龙头量化模型 · 6年全主板穿越牛熊实测
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "回测开始日期 (默认 2020-01-01)"
+        required: false
+        default: "2020-01-01"
+      end_date:
+        description: "回测结束日期 (默认 2025-12-31，也可填 2026-12-31)"
+        required: false
+        default: "2025-12-31"
+      max_stocks:
+        description: "测试股数 (0=全主板3199只完整6年；填300可做15秒快速冒烟测试)"
+        required: false
+        default: "0"
+
+jobs:
+  backtest-friend-dragon-6y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: 1. 检出仓库代码
+        uses: actions/checkout@v4
+
+      - name: 2. 安装 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 3. 安装依赖包
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas requests
+
+      - name: 4. 恢复 6 年主板日线缓存（命中后仅需 15 秒跑完）
+        uses: actions/cache@v4
+        with:
+          path: bt_cache_dragon6y
+          key: dragon6y-kline-v1-${{ github.event.inputs.end_date || '2025-12-31' }}
+          restore-keys: |
+            dragon6y-kline-v1-
+
+      - name: 5. 运行 6 年穿越牛熊 A/B/C 三组实测
+        run: |
+          python backtest_friend_dragon_6y.py \
+            --start-date "${{ github.event.inputs.start_date || '2020-01-01' }}" \
+            --end-date "${{ github.event.inputs.end_date || '2025-12-31' }}" \
+            --max-stocks "${{ github.event.inputs.max_stocks || '0' }}" \
+            --workers 20 \
+            --cache-dir bt_cache_dragon6y \
+            --out-md dragon6y_report.md \
+            --out-csv dragon6y_summary.csv
+
+      - name: 6. 上传战报文件（Markdown + CSV）
+        uses: actions/upload-artifact@v4
+        with:
+          name: friend-dragon-6y-report
+          path: |
+            dragon6y_report.md
+            dragon6y_summary.csv
+          retention-days: 30
