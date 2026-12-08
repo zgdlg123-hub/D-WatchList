@@ -90,8 +90,8 @@
     "signal_reason": "主图+资金+雷达",
     "signal_prime5": false,
     "signal_pct": 6.97,
-    "signal_win": 28,
-    "signal_turn": 2
+    "signal_win": 28.0,
+    "signal_turn": 2.0
   },
   {
     "code": "601086",
@@ -135,7 +135,7 @@
     "signal_prime5": true,
     "signal_pct": 4.29,
     "signal_win": 30.6,
-    "signal_turn": 2
+    "signal_turn": 2.0
   },
   {
     "code": "000036",
@@ -157,7 +157,7 @@
     "signal_prime5": true,
     "signal_pct": 4.67,
     "signal_win": 14.8,
-    "signal_turn": 2
+    "signal_turn": 2.0
   },
   {
     "code": "002695",
@@ -289,7 +289,7 @@
     "signal_prime5": true,
     "signal_pct": 4.53,
     "signal_win": 33.1,
-    "signal_turn": 5
+    "signal_turn": 5.0
   },
   {
     "code": "002615",
@@ -354,7 +354,7 @@
     "signal_reason": "主图+量资筹+强弱雷达",
     "signal_prime5": false,
     "signal_pct": 4.91,
-    "signal_win": 19,
+    "signal_win": 19.0,
     "signal_turn": 2.6
   },
   {
@@ -490,7 +490,7 @@
     "signal_prime5": false,
     "signal_pct": 4.24,
     "signal_win": 50.7,
-    "signal_turn": 4
+    "signal_turn": 4.0
   },
   {
     "code": "600613",
@@ -790,9 +790,9 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 6,
-          "dr_t0": 10.88,
-          "dr_3d_w": 11.36,
+          "score_bonus": 6.0,
+          "dr_t0": 11.08,
+          "dr_3d_w": 11.5,
           "inflection": false,
           "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
         },
