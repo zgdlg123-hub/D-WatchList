@@ -5414,8 +5414,12 @@ function renderTopCockpitCard() {
 function buildDailyBriefText() {
   const rows = STATE.rows || [];
   const holds = rows.filter(isHolding);
-  const s1Buy = rows.filter(r => r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP" || r.sys1_card.status === "T0_READY"));
-  const s2Buy = rows.filter(r => r.sys2_active && r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP" || r.sys2_card.status === "T0_READY" || r.sys2_card.status === "T0_TAIL_WATCH"));
+  const _isCleanBuy = (r, sys) => {
+    const od = getOpenDecisionBreakdown(r, sys, false);
+    return od.stockOk && od.code !== "STOCK_DEFECT" && od.code !== "WAIT_LW" && od.code !== "MARKET_ONLY_HARD";
+  };
+  const s1Buy = rows.filter(r => !isHolding(r) && r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP" || r.sys1_card.status === "T0_READY") && _isCleanBuy(r, "sys1"));
+  const s2Buy = rows.filter(r => !isHolding(r) && r.sys2_active && r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP" || r.sys2_card.status === "T0_READY" || r.sys2_card.status === "T0_TAIL_WATCH") && _isCleanBuy(r, "sys2"));
   const lines = [`📋 今日实盘作战清单（${STATE.trade_date || getBjNow().date} ｜ 本金 ${fmtRmb(USER_CAPITAL)} ｜ ${getRiskModeLabel(RISK_MODE)}）`, ""];
   lines.push("【一、当前持仓盯卖】");
   if (!holds.length) lines.push("• 暂无持仓");
@@ -5443,8 +5447,12 @@ function renderDailyBriefPanel() {
   wrap.style.display = "block";
   const rows = STATE.rows || [];
   const holds = rows.filter(isHolding);
-  const s1Buy = rows.filter(r => r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP" || r.sys1_card.status === "T0_READY"));
-  const s2Buy = rows.filter(r => r.sys2_active && r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP" || r.sys2_card.status === "T0_READY" || r.sys2_card.status === "T0_TAIL_WATCH"));
+  const _isCleanBuy = (r, sys) => {
+    const od = getOpenDecisionBreakdown(r, sys, false);
+    return od.stockOk && od.code !== "STOCK_DEFECT" && od.code !== "WAIT_LW" && od.code !== "MARKET_ONLY_HARD";
+  };
+  const s1Buy = rows.filter(r => !isHolding(r) && r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || r.sys1_card.status === "T1_WAIT_DIP" || r.sys1_card.status === "T0_READY") && _isCleanBuy(r, "sys1"));
+  const s2Buy = rows.filter(r => !isHolding(r) && r.sys2_active && r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || r.sys2_card.status === "T1_WAIT_DIP" || r.sys2_card.status === "T0_READY" || r.sys2_card.status === "T0_TAIL_WATCH") && _isCleanBuy(r, "sys2"));
   const totalPlans = holds.length + s1Buy.length + s2Buy.length;
 
   const holdLines = holds.length
@@ -5510,7 +5518,7 @@ function evalV23FourLevelAlerts() {
     const lwRed = hasLw && lw3.tier === "red";
     const bs = (r.black_swan && r.black_swan.hit) ? r.black_swan : null;
 
-    if ((isH || r.sys1_active || r.sys2_active) && !hasLw) {
+    if ((isH || r.sys1_active || r.sys2_active || isSys3Row(r)) && !hasLw) {
       unverifiedStratCodes.push(c);
     }
 
@@ -5549,33 +5557,48 @@ function evalV23FourLevelAlerts() {
       return;
     }
 
-    // 非持仓：严格执行「未刷明暗盘绝对静默 + 否决/涨停/黑天鹅静默」
+    // 非持仓硬门禁：未刷明暗盘 / 股票自身有毛病(重压≥25%、亏损、黑天鹅、红牌、暗盘出逃、涨停、3级避坑等) 100% 绝对静默，绝不发低吸提醒！
     if (!hasLw || lwRed || bs || isZt) return;
 
+    const od1 = r.sys1_active ? getOpenDecisionBreakdown(r, "sys1", false) : null;
+    const s1Clean = Boolean(od1 && od1.stockOk && od1.code !== "STOCK_DEFECT" && od1.code !== "MARKET_ONLY_HARD" && od1.code !== "WAIT_LW");
     const ru1 = r.sys1_card && r.sys1_card.ruler;
-    const g3Ok = !(STATE.g3_gate && STATE.g3_gate.allow_open === false);
+    const g3Ok = getMacroGateState("sys1").level !== "RED";
     const liveInBand1 = Boolean(
-      r.sys1_active && r.sys1_card && r.sys1_card.status !== "REJECT" && r.sys1_card.status !== "T0_READY"
+      s1Clean && r.sys1_active && r.sys1_card && r.sys1_card.status !== "REJECT" && r.sys1_card.status !== "T0_READY" && r.sys1_card.status !== "LW_STANDBY"
       && g3Ok && ru1 && px > 0 && px >= Number(ru1.buy_lo || 0) && px <= Number(ru1.buy_hi || 0) * 1.001
     );
-    if (r.sys1_active && r.sys1_card && (r.sys1_card.status === "BUY_TRIGGER" || liveInBand1)) {
+    if (s1Clean && r.sys1_active && r.sys1_card && g3Ok && (r.sys1_card.status === "BUY_TRIGGER" || liveInBand1)) {
       if (pt === "TU_DEEP" || pt === "TU_6L") {
         alerts.push({ lvl: 3, cls: "buy lvl3", code: c, sys: "sys1", txt: `🟡三级·${r.name} 强突入深水带(${px.toFixed(2)})` });
       } else {
-        const tag1 = pt === "PRIME_QI" ? "👑S+封神纯启" : (pt === "GONG_6L" ? "⚡真龙6灯攻" : "🏆低灯启");
+        const tag1 = pt === "PRIME_QI" ? "👑封神纯启" : (pt === "ORTHO_QI" ? "🥈正交启" : (pt === "GONG_6L" ? "⚡真龙6灯攻" : "🥇低灯启"));
         alerts.push({ lvl: 2, cls: "buy lvl2", code: c, sys: "sys1", txt: `🟢二级·${r.name} ${tag1}入买带(${px.toFixed(2)})` });
       }
       return;
     }
 
+    const od2 = r.sys2_active ? getOpenDecisionBreakdown(r, "sys2", false) : null;
+    const s2Clean = Boolean(od2 && od2.stockOk && od2.code !== "STOCK_DEFECT" && od2.code !== "MARKET_ONLY_HARD" && od2.code !== "WAIT_LW");
     const ru2 = r.sys2_card && r.sys2_card.ruler;
-    const s2Ok = !(STATE.sys2_gate && STATE.sys2_gate.f05_gate_ok === false);
+    const s2Ok = getMacroGateState("sys2").level !== "RED";
     const liveInB2 = Boolean(
-      r.sys2_active && r.sys2_card && r.sys2_card.status !== "REJECT" && r.sys2_card.status !== "T0_READY"
+      s2Clean && r.sys2_active && r.sys2_card && r.sys2_card.status !== "REJECT" && r.sys2_card.status !== "T0_READY" && r.sys2_card.status !== "LW_STANDBY"
       && s2Ok && ru2 && px > 0 && px >= Number(ru2.buy_lo || 0) && px <= Number(ru2.buy_hi || 0) * 1.001
     );
-    if (r.sys2_active && r.sys2_card && (r.sys2_card.status === "BUY_TRIGGER" || liveInB2)) {
+    if (s2Clean && r.sys2_active && r.sys2_card && s2Ok && (r.sys2_card.status === "BUY_TRIGGER" || liveInB2)) {
       alerts.push({ lvl: 2, cls: "buy lvl2", code: c, sys: "sys2", txt: `🟢二级·${r.name} 首板入B2买带(${px.toFixed(2)})` });
+      return;
+    }
+
+    if (isSys3Row(r) && px > 0) {
+      const od3 = getOpenDecisionBreakdown(r, "sys3", false);
+      const s3Clean = Boolean(od3 && od3.stockOk && od3.code !== "STOCK_DEFECT" && od3.code !== "MARKET_ONLY_HARD" && od3.code !== "WAIT_LW");
+      const ref3 = Number(r.is_t1_dip_watch ? (r.signal_close || px) : 0);
+      const inB3 = Boolean(s3Clean && ref3 > 0 && px >= ref3 * 0.965 && px <= ref3 * 0.995 * 1.001);
+      if (inB3) {
+        alerts.push({ lvl: 2, cls: "buy lvl2", code: c, sys: "sys1", txt: `🟢二级·${r.name} 🔥圣杯入买带(${px.toFixed(2)})` });
+      }
     }
   });
   alerts.sort((a, b) => a.lvl - b.lvl);
@@ -11209,7 +11232,15 @@ const AI_CMD_WORKER_META = [
 
 // 指挥台严禁混入纯手动自选/诊股池：仅展示策略选出（四核/首板起爆）与实盘持仓！
 function isAiCmdEligible(r) {
-  return Boolean(r && (isHolding(r) || r.sys1_active || r.sys2_active));
+  if (!r) return false;
+  // 实盘持仓永久保留在指挥台生死心跳条与警报监控中
+  if (isHolding(r)) return true;
+  // 仅纳入策略选出的标的（屏蔽纯自选/诊股）
+  if (!(r.sys1_active || r.sys2_active || isSys3Row(r))) return false;
+  // V26.10 硬铁律：凡股票自身有毛病（重压≥25%、黑天鹅、暗盘出逃、负面红牌、财报亏损、僵尸股、3级死水/避坑、形态不达标/备选暂弱等）彻底踢出指挥台，绝不放进去！
+  const od = getOpenDecisionBreakdown(r, "", false);
+  if (!od.stockOk || od.code === "STOCK_DEFECT") return false;
+  return true;
 }
 
 function goBackToHome() {
@@ -11445,15 +11476,17 @@ function _classifyCmdSignal(r) {
   const pt = String(r.pool_type || "DIAG");
   const snap = getSystemScoresSnapshot(r);
   const isS2Only = Boolean(r.sys2_active && !r.sys1_active);
+  const isS3Only = Boolean(isSys3Row(r) && !r.sys1_active && !r.sys2_active);
   const viewSys = isH ? (r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1") : (isS2Only ? "sys2" : "sys1");
   const ru = getEffectiveRulerForStock(r, viewSys, false) || {};
   const bLo = Number(ru.buy_lo || 0), bHi = Number(ru.buy_hi || 0), stp = Number(ru.stop_line || 0);
   const card = (viewSys === "sys2" ? r.sys2_card : r.sys1_card) || {};
   const isP5 = isPrime5Stock(r);
+  const od = getOpenDecisionBreakdown(r, isS3Only ? "sys3" : viewSys, false);
 
-  // 归属 6 大纯策略实战工位（绝不包含自选股）
+  // 归属 6 大纯策略实战工位（绝不包含自选股与问题股）
   const workers = [];
-  if (r.sys1_active && (pt === "LOW_QI" || pt === "DI_TO_QI")) workers.push("low_qi");
+  if (r.sys1_active && (pt === "LOW_QI" || pt === "DI_TO_QI" || pt === "ORTHO_QI")) workers.push("low_qi");
   if (isSys3Row(r)) workers.push("s3_holy");
   if (r.sys1_active && (pt === "TU_DEEP" || pt === "TU_6L")) workers.push("tu_6l");
   if (r.sys2_active) workers.push("f05");
@@ -11477,9 +11510,9 @@ function _classifyCmdSignal(r) {
   let isDanger = false;
   let prio = 40, badgeTxt = "🎯策略命中", badgeCls = "wait", reason = "";
   let suitTxt = "", suitCol = "#94a3b8";
-  const mainScore = (viewSys === "sys2" && snap.sys2.has) ? snap.sys2.score : snap.sys1.score;
-  const scoreLbl = (viewSys === "sys2" && snap.sys2.has) ? `首${snap.sys2.score}分` : `核${snap.sys1.score}分`;
-  const isMacroLock = Boolean(getMacroGateState(viewSys).level === "RED" || (card.status === "MACRO_LOCK" && card.macro_level === "RED"));
+  const mainScore = isS3Only ? snap.diag.score : ((viewSys === "sys2" && snap.sys2.has) ? snap.sys2.score : snap.sys1.score);
+  const scoreLbl = isS3Only ? `杯${snap.diag.score}分` : ((viewSys === "sys2" && snap.sys2.has) ? `首${snap.sys2.score}分` : `核${snap.sys1.score}分`);
+  const isMacroLock = Boolean(od.code === "MARKET_ONLY_HARD" || getMacroGateState(isS3Only ? "sys3" : viewSys).level === "RED");
 
   if (bs) {
     tier = isH ? "qualified" : "veto"; isDanger = true;
@@ -11489,7 +11522,7 @@ function _classifyCmdSignal(r) {
   } else if (isH && px > 0) {
     const hc = Number(r.hold_cost || 0);
     const pnl = hc > 0 ? ((px - hc) / hc * 100.0) : 0;
-    const hardL = (viewSys === "sys2" && r.exit_profile && r.exit_profile.cond_id === "COND_F01_VCP") ? -6.5 : (viewSys === "sys2" ? -5.2 : -4.5);
+    const hardL = -3.5;
     const hasRedTag = Array.isArray(r.bad_red_tags) && r.bad_red_tags.length > 0 && !isZt;
     if (pnl <= hardL || hasRedTag || lwRed) {
       tier = "qualified"; isDanger = true; prio = 102; badgeTxt = "🔴持仓必跑"; badgeCls = "stop";
@@ -11505,30 +11538,30 @@ function _classifyCmdSignal(r) {
       suitTxt = `💼 持有中(${pnl >= 0 ? "+" : ""}${pnl.toFixed(1)}%) · 未破防线`; suitCol = "#7dd3fc";
     }
   } else if (!hasLw) {
-    // 红线三：未刷明暗盘绝不能进入「符合交易条件」梯队，必须停留在第二梯队并强提醒先刷暗盘！
     tier = "hit";
     prio = isP5 ? 72 : 58;
     badgeTxt = isP5 ? "👑极品·待刷明暗盘" : "⏳待刷明暗盘";
     badgeCls = isP5 ? "gold" : "wait";
     reason = `策略命中(${card.tier_cn || "主力形态"}) · 未刷明暗盘暂不定好坏`;
     suitTxt = "⏳ 未刷明暗盘 · 先验资再定是否可买"; suitCol = "#fde047";
-  } else if (lwRed || card.status === "REJECT") {
+  } else if (!od.stockOk || od.code === "STOCK_DEFECT" || lwRed || card.status === "REJECT") {
+    // 双重保险兜底：任何股票自身有问题，绝不允许进 qualified！
     tier = "veto"; isDanger = true;
-    prio = 10; badgeTxt = "🔴暗盘否决"; badgeCls = "stop";
-    reason = lw3.veto_reason || "暗盘资金出逃或形态否决";
-    suitTxt = "🚫 暗盘资金出逃/否决 · 严禁买入"; suitCol = "#ff6b7a";
+    prio = 10; badgeTxt = "🔴股票有问题·不动"; badgeCls = "stop";
+    reason = od.shortReason || lw3.veto_reason || "个股硬伤/重压/暗盘否决";
+    suitTxt = `🚫 ${od.stockDefects && od.stockDefects[0] ? od.stockDefects[0] : "股票自身有问题"} · 严禁买入`; suitCol = "#ff6b7a";
   } else if (isZt) {
     tier = "hit"; prio = 64; badgeTxt = "🔥涨停跟踪"; badgeCls = "gold";
     reason = `明暗盘已刷过关 · 今日已封涨停，等明日回踩低吸`;
     suitTxt = "🔥 已封涨停 · 当下别追等明天"; suitCol = "#fde047";
   } else if (isMacroLock) {
-    tier = "hit"; prio = 62; badgeTxt = "🚫大盘锁暂等"; badgeCls = "gold";
-    reason = `个股与明暗盘均过关 · 遇大盘总闸红锁先忍住`;
-    suitTxt = "🚫 大盘红锁 · 当下暂不开新仓"; suitCol = "#fde047";
-  } else if (card.status === "BUY_TRIGGER" || inBuyBand || (card.status === "T1_WAIT_DIP" && card.allow_buy)) {
+    tier = "hit"; prio = 62; badgeTxt = "🟡好股·仅大盘弱"; badgeCls = "gold";
+    reason = `个股与明暗盘均无硬伤 · 遇大盘红锁先观望或极轻仓试水`;
+    suitTxt = "🟡 好股仅大盘弱 · 稳健观望/轻仓边界"; suitCol = "#fde047";
+  } else if (card.status === "BUY_TRIGGER" || inBuyBand || (card.status === "T1_WAIT_DIP" && card.allow_buy) || isS3Only) {
     tier = "qualified";
     prio = isP5 ? 95 : 90;
-    badgeTxt = isP5 ? "👑符合·极品买带" : (inBuyBand ? "🟢符合·已入买带" : "🟢符合·今日可吸");
+    badgeTxt = isP5 ? "👑符合·极品买带" : (inBuyBand ? "🟢符合·已入买带" : (isS3Only ? "🔥符合·圣杯可吸" : "🟢符合·今日可吸"));
     badgeCls = "buy";
     reason = `${card.tier_cn || "策略过关"} · 明暗盘健康 · ${distTxt}`;
     suitTxt = inBuyBand ? "🟢 适合当下低吸 · 正处动态买带内" : `🟢 今日合规标的 · ${distTxt}`; suitCol = "#34f59f";
@@ -11558,7 +11591,7 @@ function _classifyCmdSignal(r) {
 
 function buildAiCmdData() {
   const allRows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
-  // 严格过滤掉纯手动自选/诊股池，只留策略选出和实盘持仓！
+  // 严格过滤掉纯手动自选/诊股池，以及所有「股票自身有问题」的非持仓股，只留健康策略股和实盘持仓！
   const rows = allRows.filter(isAiCmdEligible);
   const items = rows.map(_classifyCmdSignal).sort((a, b) => {
     const tRank = x => x.tier === "qualified" ? 3 : (x.tier === "hit" ? 2 : 1);
@@ -11568,7 +11601,7 @@ function buildAiCmdData() {
     return b.mainScore - a.mainScore;
   });
 
-  const wCnt = { low_qi: 0, di_to_qi: 0, tu_6l: 0, f05: 0, prime_dual: 0, lw_hold: 0 };
+  const wCnt = { low_qi: 0, s3_holy: 0, tu_6l: 0, f05: 0, prime_dual: 0, lw_hold: 0 };
   items.forEach(it => it.workers.forEach(k => { if (wCnt[k] != null) wCnt[k]++; }));
 
   const qualCnt = items.filter(it => it.tier === "qualified" && !it.isDanger).length;
@@ -11881,8 +11914,10 @@ function renderAiCommandCenter() {
   const isTrade = (nowBj.dow >= 1 && nowBj.dow <= 5 && nowBj.mins >= 9 * 60 + 25 && nowBj.mins <= 15 * 60 + 5);
   const mb = STATE.market_breadth || {};
   const upRatio = Number(mb.up_ratio != null ? mb.up_ratio : 50);
-  const g1Ok = !(STATE.g3_gate && STATE.g3_gate.allow_open === false);
-  const g2Ok = Boolean(STATE.sys2_gate && STATE.sys2_gate.f05_gate_ok);
+  const gs1Cmd = getMacroGateState("sys1");
+  const gs2Cmd = getMacroGateState("sys2");
+  const g1Ico = gs1Cmd.level === "RED" ? "🔴" : (gs1Cmd.level === "YELLOW" ? "🟡" : "🟢");
+  const g2Ico = gs2Cmd.level === "RED" ? "🔴" : (gs2Cmd.level === "YELLOW" ? "🟡" : "🟢");
   const scannedTotal = 3052 + Math.max(0, AI_CMD_SCAN_CYCLES - 1) * Math.max(data.rows.length, 1);
 
   const workerSpecs = AI_CMD_WORKER_META.map((w, idx) => {
@@ -12019,7 +12054,7 @@ function renderAiCommandCenter() {
           <div class="ac-pane-hd">
             <span>⚡ 实时信号战情流${isLocked ? ` · 🔒 ${esc(lockedMeta.name)}(${filtItems.length})` : ` · 全部策略(${filtItems.length})`}</span>
             <span class="ac-pane-sub">
-              <span>温度 ${upRatio.toFixed(0)}% · 四核${g1Ok ? '🟢' : '🚫'} · 首板${g2Ok ? '🟢' : '🚫'} · ${bsBadge}</span>
+              <span>温度 ${upRatio.toFixed(0)}% · 四核${g1Ico} · 首板${g2Ico} · ${bsBadge}</span>
             </span>
           </div>
           <div class="ac-ev-list">${evSectionsHtml}</div>
@@ -12059,7 +12094,7 @@ function onAiCmdLiveTick() {
   let newHotLogged = false;
   data.items.slice(0, 6).forEach(it => {
     const k = `${it.code}_${it.badgeTxt}`;
-    if ((it.tier === "qualified" || it.isDanger) && (!AI_CMD_ALERTED_MAP[k] || nowMs - AI_CMD_ALERTED_MAP[k] > 300000)) {
+    if ((it.tier === "qualified" || (it.isH && it.isDanger)) && (!AI_CMD_ALERTED_MAP[k] || nowMs - AI_CMD_ALERTED_MAP[k] > 300000)) {
       AI_CMD_ALERTED_MAP[k] = nowMs;
       appendAiCmdLog(it.isDanger ? "stop" : "buy", it.badgeTxt, `${it.r.name}(${it.code}) 现${Number(it.r.price || 0).toFixed(2)} · ${it.suitTxt}`, it.code);
       playTacticalBeep(it.isDanger ? "stop" : "buy");
