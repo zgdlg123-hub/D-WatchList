@@ -1,4 +1,4 @@
-name: 🐉 朋友龙头量化模型 · 2020至今全主板穿越牛熊实测
+name: 🐉 朋友龙头量化模型 · 2020至今全主板实测(自动发发行版)
 
 on:
   workflow_dispatch:
@@ -15,6 +15,9 @@ on:
         description: "测试股数 (0=全主板3199只完整回测；填300可做15秒快速冒烟测试)"
         required: false
         default: "0"
+
+permissions:
+  contents: write
 
 jobs:
   backtest-friend-dragon-6y:
@@ -35,12 +38,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy pandas requests
 
-      - name: 4. 计算今日北京时间日期（用于缓存自动保鲜）
+      - name: 4. 计算北京时间日期与发行版标签
         id: bj
         run: |
           BJ_DATE=$(TZ='Asia/Shanghai' date +'%Y-%m-%d')
+          BJ_TAG=$(TZ='Asia/Shanghai' date +'%Y%m%d-%H%M%S')
           echo "today=${BJ_DATE}" >> "$GITHUB_OUTPUT"
-          echo "当前北京时间日期: ${BJ_DATE}"
+          echo "tag=dragon-report-${BJ_TAG}" >> "$GITHUB_OUTPUT"
+          echo "当前北京时间: ${BJ_DATE} (发行版标签: dragon-report-${BJ_TAG})"
 
       - name: 5. 恢复主板历史日线缓存（跨日自动补拉最新交易日）
         uses: actions/cache@v4
@@ -60,12 +65,29 @@ jobs:
             --cache-dir bt_cache_dragon6y \
             --out-md dragon6y_report.md \
             --out-csv dragon6y_summary.csv
+          cp dragon6y_report.md dragon6y_report.txt
 
-      - name: 7. 上传战报文件（Markdown + CSV）
+      - name: 7. 自动打包发布到 GitHub 发行版 (Releases)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.bj.outputs.tag }}"
+          TITLE="🐉 朋友龙头模型2020至今实测战报 (${{ steps.bj.outputs.today }})"
+          gh release create "$TAG" \
+            dragon6y_report.txt \
+            dragon6y_summary.csv \
+            dragon6y_report.md \
+            --title "$TITLE" \
+            --notes-file dragon6y_report.md \
+            --latest
+          echo "✅ 已发布至仓库「发行版 (Releases)」: $TAG"
+
+      - name: 8. 同步保留 Actions 附件备份
         uses: actions/upload-artifact@v4
         with:
           name: friend-dragon-today-report
           path: |
+            dragon6y_report.txt
             dragon6y_report.md
             dragon6y_summary.csv
           retention-days: 30
