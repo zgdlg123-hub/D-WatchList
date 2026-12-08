@@ -2307,161 +2307,307 @@ html[data-theme="ivory_gold"] .bm-del { background: #fef2f2; color: #b91c1c; bor
 
 
 /* =========================================================================
-   V26.6 29人委员会 · 零截断「双层通栏机构卡片行」＋ 截图防重叠彻底修复
-   彻底解决：1) <details>截图穿模重叠  2) 5列挤窄导致股名/原因/买卖价截断
+   V26.7 29人委员会 · 首页极简快扫表(仅2行/股) ＋ 评价页一屏机构大改版
+   目标：1) 首页极快滑动、只留6大核心信息、零截断  2) 评价页美观大气、第一眼看全
    ========================================================================= */
 details:not([open]) > :not(summary) { display: none !important; }
 
-/* 顶部折叠规则条：改纯 JS 显隐，彻底杜绝 html2canvas 截图重叠穿模 */
+/* 顶部折叠规则条：纯 JS 显隐，截图永不穿模重叠 */
 .v266-guide-btn {
   width: 100%; border: none; background: transparent; cursor: pointer;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 4px 2px 1px 2px; font-size: 11px; font-weight: 700; color: var(--txt-3); text-align: left;
+  padding: 3px 2px 0 2px; font-size: 11px; font-weight: 700; color: var(--txt-3); text-align: left;
 }
 .v266-guide-btn:hover { color: var(--txt-1); }
 .v266-guide-body {
   display: none; margin-top: 6px; padding: 9px 11px; border-radius: 9px;
   background: var(--bg-card-2); border: 1px solid var(--border);
-  font-size: 11.4px; line-height: 1.62; color: var(--txt-2);
-  flex-direction: column; gap: 6px;
+  font-size: 11.3px; line-height: 1.6; color: var(--txt-2);
+  flex-direction: column; gap: 5px;
 }
 .v266-guide-body.open { display: flex; }
 
-/* ===== V26.6 零截断双层通栏机构行（桌面 / Fold展开 / 手机外屏 100% 完整全显） ===== */
-.srp-list-wrap {
-  display: flex; flex-direction: column; gap: 8px;
-  padding: 8px; background: var(--bg-canvas);
-  border: 1px solid var(--border); border-top: none;
-  border-radius: 0 0 10px 10px; margin-bottom: 10px;
+/* ===== 首页 V26.7 极简高密度 5 列快扫表（每行仅 2 行，约 56px 高，零截断） ===== */
+.slim-tbl-wrap {
+  border: 1px solid var(--border); border-radius: 0 0 10px 10px;
+  margin-bottom: 8px; background: var(--row-bg); overflow: hidden;
 }
-.srp-list-wrap.standalone { border-top: 1px solid var(--border); border-radius: 10px; }
-html[data-theme="ivory_gold"] .srp-list-wrap { background: #f3ece0; }
+.slim-tbl-wrap.standalone { border-radius: 10px; }
+.slim-5tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.slim-5tbl thead th {
+  padding: 7px 8px; font-size: 10.8px; font-weight: 700; color: var(--txt-3);
+  background: var(--th-bg); border-bottom: 1px solid var(--border); letter-spacing: 0.2px;
+}
+.slim-5tbl tbody td {
+  padding: 7.5px 8px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle;
+}
+.slim-5tbl tbody tr:last-child td { border-bottom: none; }
+.slim-5tbl tbody tr:hover td { background: rgba(255, 255, 255, 0.026); }
+.slim-5tbl tr.st-hold td { background: rgba(37, 99, 235, 0.09); }
+.slim-5tbl tr.st-mkt-warn td { background: rgba(245, 158, 11, 0.032); }
+.slim-5tbl tr.st-defect td { background: rgba(15, 23, 42, 0.34); }
+.slim-5tbl tr.st-open td:first-child { box-shadow: inset 3px 0 0 #22c55e; }
+.slim-5tbl tr.st-hold td:first-child { box-shadow: inset 3px 0 0 #38bdf8; }
+.slim-5tbl tr.st-mkt-warn td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+.slim-5tbl tr.st-wait td:first-child { box-shadow: inset 3px 0 0 #94a3b8; }
+.slim-5tbl tr.st-defect td:first-child { box-shadow: inset 3px 0 0 #ef4444; }
+html[data-theme="ivory_gold"] .slim-5tbl tr.st-hold td { background: #edf4ff; }
+html[data-theme="ivory_gold"] .slim-5tbl tr.st-defect td { background: #faf6f0; }
 
-.srp-toolbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  padding: 5px 8px; border-radius: 7px; background: var(--bg-card); border: 1px solid var(--border-subtle);
-  font-size: 11.2px; color: var(--txt-3); font-weight: 700;
+/* Col 1: 完整股名绝不截断 + 评分 + 短级别 */
+.st-id-cell { display: flex; align-items: center; gap: 7px; }
+.st-id-main { min-width: 0; flex: 1; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.st-id-r1 { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+.st-nm {
+  font-size: 14px; font-weight: 800; color: var(--txt-1); white-space: nowrap; flex-shrink: 0;
+  letter-spacing: 0.15px;
 }
-.srp-toolbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--txt-2); }
+.st-id-r2 { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--txt-3); line-height: 1.2; }
+.st-lvl-tag {
+  font-size: 9.8px; font-weight: 800; padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+}
+.st-lvl-tag.gold { background: rgba(229, 184, 105, 0.18); color: #f6d38b; border: 1px solid rgba(229, 184, 105, 0.40); }
+.st-lvl-tag.silver { background: rgba(148, 163, 184, 0.15); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.34); }
+.st-lvl-tag.bronze { background: rgba(217, 119, 6, 0.18); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.36); }
+.st-lvl-tag.p4 { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.36); }
+.st-lvl-tag.warn-p { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.34); }
+.st-lvl-tag.hold { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.34); }
 
-.srp-card {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-left: 3.5px solid var(--border-strong); border-radius: 10px;
-  padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
-  transition: border-color .14s, background .14s;
-}
-.srp-card:hover { border-color: var(--border-strong); }
-.srp-card.st-open { border-left-color: #22c55e; }
-.srp-card.st-hold { border-left-color: #38bdf8; background: rgba(30, 58, 138, 0.14); }
-.srp-card.st-mkt-warn { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.035); }
-.srp-card.st-wait { border-left-color: #94a3b8; }
-.srp-card.st-defect { border-left-color: #ef4444; background: rgba(15, 23, 42, 0.42); }
-.srp-card.row-fresh { box-shadow: 0 0 0 1.5px rgba(229, 184, 105, 0.55); }
-html[data-theme="ivory_gold"] .srp-card.st-hold { background: #edf4ff; }
-html[data-theme="ivory_gold"] .srp-card.st-defect { background: #faf6f0; }
+/* Col 2: 股价 & 涨幅（2行利落） */
+.st-px-cell { text-align: right; cursor: pointer; padding-right: 10px !important; }
+.st-px { font-size: 15px; font-weight: 800; color: var(--txt-1); line-height: 1.2; }
+.st-chg { font-size: 11.4px; font-weight: 800; margin-top: 2px; line-height: 1.2; }
 
-/* 上层：身份 + 实时三数据块 + 操作键（完全不挤压、绝不截断股名） */
-.srp-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+/* Col 3: 明暗盘（2行利落） */
+.st-lw-cell { text-align: left; cursor: pointer; }
+.st-lw-r { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; color: var(--txt-3); line-height: 1.38; }
+.st-lw-r b { font-size: 11.4px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.st-lw-dot {
+  display: inline-block; font-size: 9.4px; color: #6ee7b7; background: rgba(16, 185, 129, 0.12);
+  border-radius: 3px; padding: 0 4px; margin-left: 3px; font-weight: 700;
 }
-.srp-id {
-  display: flex; align-items: flex-start; gap: 8px; flex: 1 1 250px; min-width: 0; cursor: pointer;
+.st-lw-dot.stale, .st-lw-dot.miss { color: #fcd34d; background: rgba(245, 158, 11, 0.14); }
+
+/* Col 4: 是否开仓 + 极简3价位（仅2行，彻底告别文字墙！） */
+.st-op-cell { text-align: left; cursor: pointer; }
+.st-op-r1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.st-op-l { display: flex; align-items: center; gap: 5px; min-width: 0; flex-wrap: nowrap; }
+.st-short-tag {
+  font-size: 10.6px; font-weight: 700; color: var(--txt-3); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
-.srp-id-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
-.srp-id-r1 {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.25;
-}
-.srp-name {
-  font-size: 15.5px; font-weight: 800; color: var(--txt-1); letter-spacing: 0.2px;
+.st-detail-pill {
+  font-size: 10px; font-weight: 800; color: var(--gold); background: rgba(229, 184, 105, 0.12);
+  border: 1px solid rgba(229, 184, 105, 0.28); border-radius: 4px; padding: 1px 5.5px;
   white-space: nowrap; flex-shrink: 0;
 }
-.srp-code { font-size: 11.4px; font-weight: 700; color: var(--txt-3); font-variant-numeric: tabular-nums; }
-.srp-id-r2 {
-  display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
-  font-size: 11.2px; color: var(--txt-3); line-height: 1.4;
+.st-op-r2 {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 11px; font-weight: 700; color: var(--txt-2); font-variant-numeric: tabular-nums; line-height: 1.25;
 }
-.srp-stat-txt { color: #7dd3fc; font-weight: 700; }
-html[data-theme="ivory_gold"] .srp-stat-txt { color: #0369a1; }
+.st-op-r2 .k-b { color: #4ade80; font-weight: 800; }
+.st-op-r2 .k-s { color: #f87171; font-weight: 800; }
+.st-op-r2 .k-p { color: #fcd34d; font-weight: 800; }
+.st-op-r2 .k-c { color: #7dd3fc; font-weight: 800; }
+html[data-theme="ivory_gold"] .st-op-r2 .k-b { color: #15803d; }
+html[data-theme="ivory_gold"] .st-op-r2 .k-s { color: #b91c1c; }
+html[data-theme="ivory_gold"] .st-op-r2 .k-p { color: #9a6708; }
+html[data-theme="ivory_gold"] .st-op-r2 .k-c { color: #0369a1; }
 
-/* 中右：3枚等高实时量化块（现价 / 压撑 / 明暗盘） */
-.srp-metrics {
-  display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; cursor: pointer;
-}
-.srp-mbox {
-  background: var(--bg-card-2); border: 1px solid var(--border-subtle); border-radius: 8px;
-  padding: 5px 9px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
-  min-width: 82px;
-}
-.srp-mbox.lw { min-width: 148px; }
-.srp-m-px { font-size: 15px; font-weight: 800; color: var(--txt-1); line-height: 1.15; }
-.srp-m-chg { font-size: 11.4px; font-weight: 800; line-height: 1.15; }
-.srp-m-kv {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  font-size: 11px; color: var(--txt-3); line-height: 1.3; white-space: nowrap;
-}
-.srp-m-kv b { color: var(--txt-1); font-weight: 800; font-variant-numeric: tabular-nums; }
-.srp-m-ts { margin-top: 1px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+/* Col 5: 紧凑 2x2 操作按钮 */
+.slim-5tbl .act-grid { gap: 4px; }
+.slim-5tbl .btn-mini { padding: 4.5px 3px; font-size: 10.4px; }
 
-/* 右侧：紧凑 2x2 操作键 */
-.srp-acts {
-  display: grid; grid-template-columns: repeat(2, 54px); gap: 5px; flex-shrink: 0;
+/* 窄屏手机 (<600px) 超薄 2 行快扫条（高度仅 ~74px，比 V26.6 缩减 65%！） */
+.mob-slim-list {
+  display: flex; flex-direction: column; gap: 6px; padding: 6px;
+  background: var(--bg-canvas); border: 1px solid var(--border); border-top: none;
+  border-radius: 0 0 10px 10px; margin-bottom: 8px;
 }
-@media (max-width: 640px) {
-  .srp-metrics { width: 100%; display: grid; grid-template-columns: 0.9fr 1fr 1.35fr; }
-  .srp-mbox, .srp-mbox.lw { min-width: 0; }
-  .srp-acts { width: 100%; grid-template-columns: repeat(4, 1fr); }
+.mob-slim-list.standalone { border-top: 1px solid var(--border); border-radius: 10px; }
+.mob-slim-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong); border-radius: 9px;
+  padding: 7.5px 9px; display: flex; flex-direction: column; gap: 5px;
+}
+.mob-slim-card.st-open { border-left-color: #22c55e; }
+.mob-slim-card.st-hold { border-left-color: #38bdf8; background: rgba(37, 99, 235, 0.09); }
+.mob-slim-card.st-mkt-warn { border-left-color: #f59e0b; }
+.mob-slim-card.st-wait { border-left-color: #94a3b8; }
+.mob-slim-card.st-defect { border-left-color: #ef4444; background: rgba(15, 23, 42, 0.34); }
+.ms-r1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ms-id { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; cursor: pointer; }
+.ms-px { text-align: right; flex-shrink: 0; cursor: pointer; }
+.ms-r2 {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding-top: 4px; border-top: 1px solid var(--border-subtle); font-size: 10.6px;
+}
+.ms-lw { color: var(--txt-3); white-space: nowrap; }
+.ms-r3 { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.ms-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.ms-acts .btn-mini { padding: 3.5px 7px; font-size: 10.4px; }
+
+/* =========================================================================
+   评价详情页 V26.7 旗舰大改版 · 机构 Bento 一屏驾驶舱（美观 · 省事 · 全览）
+   ========================================================================= */
+.detail-sheet {
+  max-width: 1020px !important;
+  background: #080c13 !important; border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  padding: 0 14px 80px 14px !important;
+}
+.ds-sticky-top {
+  background: rgba(8, 12, 19, 0.97) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+  padding: 10px 14px 8px 14px !important;
+}
+.ds-title { font-size: 18px !important; font-weight: 800 !important; letter-spacing: 0.2px; }
+.ds-sub { font-size: 11.2px !important; color: #8b9bb0 !important; margin-top: 3px !important; }
+.ds-anchor-bar {
+  display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px;
+  background: #0d131f; padding: 3px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ds-anc-btn {
+  border: none !important; background: transparent !important; color: #94a3b8 !important;
+  border-radius: 6px !important; padding: 6px 4px !important; font-size: 11.4px !important; font-weight: 800 !important;
+}
+.ds-anc-btn:hover, .ds-anc-btn.on {
+  background: #1b2538 !important; color: #f8fafc !important;
 }
 
-/* 下层：100% 通栏开仓归因 + 等高双列买卖执行框（全显零截断！） */
-.srp-bot {
-  display: flex; flex-direction: column; gap: 6px;
-  padding-top: 8px; border-top: 1px solid var(--border-subtle); cursor: pointer;
+/* 1. 置顶价位条：精致机构级标尺 + 点击即复制 4 格卡 */
+.v267-ruler {
+  background: #0f1623; border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px; padding: 11px 13px; margin-bottom: 10px;
 }
-.srp-reason-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  padding: 5.5px 9px; border-radius: 7px; background: rgba(255, 255, 255, 0.028);
-  border: 1px solid var(--border-subtle);
+.v267-r-hd {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 4px;
 }
-html[data-theme="ivory_gold"] .srp-reason-bar { background: #f8f2e4; }
-.srp-reason-l {
-  display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex: 1; min-width: 200px;
+.v267-r-t { font-size: 12.2px; font-weight: 800; color: #f1f5f9; display: flex; align-items: center; gap: 6px; }
+.v267-r-st {
+  font-size: 10.8px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.28);
 }
-.srp-reason-txt {
-  font-size: 11.8px; font-weight: 700; color: var(--txt-1); line-height: 1.45;
-  white-space: normal; word-break: break-word;
+.v267-r-items {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 8px;
 }
-.srp-pos-pill {
-  font-size: 10.8px; font-weight: 800; color: #4ade80; background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(52, 211, 153, 0.30); border-radius: 5px; padding: 2px 7px; white-space: nowrap;
+@media (max-width: 560px) { .v267-r-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } }
+.v267-ri {
+  background: #090e17; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 9px;
+  padding: 7px 8px; text-align: center; cursor: pointer; transition: border-color .14s, background .14s;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
-html[data-theme="ivory_gold"] .srp-pos-pill { color: #15803d; background: #dcfce7; }
+.v267-ri:hover { border-color: rgba(229, 184, 105, 0.45); background: #121a29; }
+.v267-ri.bad { border-top: 2px solid #ef4444; }
+.v267-ri.good { border-top: 2px solid #22c55e; }
+.v267-ri.warn { border-top: 2px solid #f59e0b; }
+.v267-ri.hi { border-top: 2px solid #38bdf8; }
+.v267-ri-k { font-size: 10.4px; font-weight: 700; color: #8b9bb0; }
+.v267-ri-v { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.v267-ri-v.bad { color: #f87171; }
+.v267-ri-v.good { color: #4ade80; }
+.v267-ri-v.warn { color: #fcd34d; }
+.v267-ri-v.hi { color: #7dd3fc; }
+.v267-ri-p { font-size: 10.2px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; }
 
-.srp-plan-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; align-items: stretch;
+/* 2. 统一 Bento 评分×三体系×决策总览大卡（一屏看透全部核心决策） */
+.v267-hero-bento {
+  background: #0f1623; border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+  display: flex; flex-direction: column; gap: 10px;
 }
-@media (max-width: 640px) { .srp-plan-grid { grid-template-columns: 1fr; gap: 5px; } }
-.srp-plan-box {
-  background: var(--bg-card-2); border: 1px solid var(--border-subtle); border-radius: 7px;
-  padding: 6.5px 9px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
-}
-.srp-plan-box.buy { border-left: 2.5px solid #22c55e; }
-.srp-plan-box.sell { border-left: 2.5px solid #f87171; }
-.srp-plan-box.hold { border-left: 2.5px solid #38bdf8; }
-.srp-plan-box.warn { border-left: 2.5px solid #f59e0b; }
-.srp-pk { font-size: 10.4px; font-weight: 800; color: var(--txt-3); letter-spacing: 0.2px; }
-.srp-pv {
-  font-size: 11.5px; color: var(--txt-2); line-height: 1.48; font-variant-numeric: tabular-nums;
-  white-space: normal; word-break: break-word;
-}
-.srp-pv .pl-k { font-weight: 800; color: var(--gold); margin-right: 4px; }
-.srp-pv .pl-b { font-weight: 800; color: #4ade80; }
-.srp-pv .pl-s { font-weight: 800; color: #f87171; }
-.srp-pv .pl-t { font-weight: 800; color: #fcd34d; }
-html[data-theme="ivory_gold"] .srp-pv .pl-b { color: #15803d; }
-html[data-theme="ivory_gold"] .srp-pv .pl-s { color: #b91c1c; }
-html[data-theme="ivory_gold"] .srp-pv .pl-t { color: #9a6708; }
+.v267-hero-bento.good { border-left: 3.5px solid #22c55e; }
+.v267-hero-bento.bad { border-left: 3.5px solid #ef4444; }
+.v267-hero-bento.warn, .v267-hero-bento.pending { border-left: 3.5px solid #f59e0b; }
 
-/* 评价页防截断修复：所有指标数值与说明 100% 完整展示 */
+.v267-hb-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.v267-score-blk { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v267-big {
+  font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -1px;
+  font-variant-numeric: tabular-nums; color: #e5b869;
+}
+.v267-big.good { color: #4ade80; }
+.v267-big.bad { color: #f87171; }
+.v267-big.pending { color: #fcd34d; }
+.v267-big.muted { font-size: 22px; color: #64748b; }
+.v267-den { font-size: 12px; font-weight: 700; color: #64748b; align-self: flex-end; padding-bottom: 4px; margin-left: -6px; }
+.v267-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.v267-meta-r1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.v267-meta-eye { font-size: 12.6px; font-weight: 800; color: #f8fafc; }
+.v267-meta-r2 { font-size: 11px; color: #7dd3fc; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.v267-tri {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+}
+.v267-tri-btn {
+  border: 1px solid rgba(255, 255, 255, 0.08); background: #090e17; color: #94a3b8;
+  border-radius: 8px; padding: 6.5px 9px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  font-size: 11.4px; font-weight: 800; transition: border-color .14s, background .14s;
+}
+.v267-tri-btn b { font-size: 14px; font-variant-numeric: tabular-nums; color: #e5b869; }
+.v267-tri-btn b.good { color: #4ade80; }
+.v267-tri-btn b.bad { color: #f87171; }
+.v267-tri-btn b.muted { color: #64748b; font-size: 12px; }
+.v267-tri-btn.active { border-color: #e5b869; background: rgba(229, 184, 105, 0.13); color: #ffffff; }
+.v267-tri-btn.active.s2 { border-color: #2dd4bf; background: rgba(20, 184, 166, 0.14); color: #ffffff; }
+
+/* 3. 决策卡：等高双栏归因 + 等高双栏买卖 + 一行总结 */
+.v267-dec-card {
+  background: #0f1623; border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.v267-dec-hd {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.v267-dec-title { font-size: 12.6px; font-weight: 800; color: #f1f5f9; display: flex; align-items: center; gap: 6px; }
+.v267-bento-2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch;
+}
+@media (max-width: 580px) { .v267-bento-2 { grid-template-columns: 1fr; } }
+.v267-box {
+  background: #090e17; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 9px;
+  padding: 9px 11px; display: flex; flex-direction: column; gap: 4px;
+}
+.v267-box.ok { border-color: rgba(34, 197, 94, 0.34); background: rgba(16, 185, 129, 0.055); }
+.v267-box.warn { border-color: rgba(245, 158, 11, 0.38); background: rgba(245, 158, 11, 0.065); }
+.v267-box.bad { border-color: rgba(239, 68, 68, 0.42); background: rgba(239, 68, 68, 0.075); }
+.v267-b-hd {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 10.8px; font-weight: 800; color: #8b9bb0;
+}
+.v267-b-st { font-size: 10.8px; font-weight: 800; }
+.v267-b-st.ok { color: #4ade80; }
+.v267-b-st.warn { color: #fcd34d; }
+.v267-b-st.bad { color: #f87171; }
+.v267-b-val { font-size: 12.2px; font-weight: 700; color: #f1f5f9; line-height: 1.5; }
+.v267-b-sub { font-size: 10.8px; color: #94a3b8; line-height: 1.45; margin-top: 2px; }
+.v267-summary-line {
+  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px; padding: 7.5px 10px; font-size: 11.8px; color: #cbd5e1; line-height: 1.55;
+}
+.v267-summary-line b { color: #e5b869; }
+
+/* 4. 明暗盘一行定量条 & 精简 2x2 指标体检 */
+.v267-lw-strip {
+  background: #0f1623; border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 11px;
+  padding: 9px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px;
+}
+.v267-lw-strip.strong, .v267-lw-strip.good { border-left: 3.5px solid #22c55e; }
+.v267-lw-strip.wash { border-left: 3.5px solid #f59e0b; }
+.v267-lw-strip.red { border-left: 3.5px solid #ef4444; }
+.v267-lw-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 11.8px; font-weight: 800; color: #f1f5f9;
+}
+.v267-lw-nums {
+  display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.8px; color: #cbd5e1; font-variant-numeric: tabular-nums;
+}
+.v267-lw-sub { font-size: 11px; color: #94a3b8; line-height: 1.45; }
+
 .cg-val, .d6-tip {
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.42 !important;
 }
@@ -5918,182 +6064,222 @@ function _fmtCompactLwSub(lw3) {
   return String((lw3 && (lw3.short_badge || lw3.day_badge)) || "").replace(/（[^）]*）/g, "");
 }
 
-function _splitBuySellPlans(m, r, od) {
-  // 把每只股票的买卖策略拆成结构化「左：买点/持仓防线 ｜ 右：卖点/止损纪律」，100% 全显绝不截断！
-  const raw = String(m.planBodyHtml || "").trim();
-  const isH = m.isH;
-  const hc = Number(r.hold_cost || 0);
+function _getShortLevelBadge(r, m) {
+  if (m.isH) return `<span class="st-lvl-tag hold">持仓</span>`;
+  const mi = m.medalInfo || {};
+  if (!mi.cls || !mi.label) return "";
+  const lbl = String(mi.label);
+  let shortTxt = "";
+  if (lbl.includes("1级")) shortTxt = "🥇1级";
+  else if (lbl.includes("2级")) shortTxt = "🥈2级";
+  else if (lbl.includes("3级")) shortTxt = "🥉3级";
+  else if (lbl.includes("4级")) shortTxt = "🏅4级";
+  else if (lbl.includes("警戒") || lbl.includes("避坑")) shortTxt = "⚠️避坑";
+  else shortTxt = lbl.replace(/[🥇🥈🥉🏅⚠️]/g, "").slice(0, 4);
+  return `<span class="st-lvl-tag ${mi.cls}">${esc(shortTxt)}</span>`;
+}
+
+function _getShortStatusTag(r, od) {
+  if (od.code === "HOLDING") return od.stockDefects.length ? "⚠️持仓警报" : "正常守护";
+  if (od.code === "WAIT_LW") return "先验明暗盘";
+  if (od.code === "OPEN_GREEN") return "股好盘暖";
+  if (od.code === "MARKET_ONLY_WARN") return "半仓低吸";
+  if (od.code === "MARKET_ONLY_HARD") return "股好·仅盘弱";
+  // STOCK_DEFECT: extract concise 4~6 char core defect keyword
+  const d0 = String((od.stockDefects && od.stockDefects[0]) || "");
+  if (d0.includes("黑天鹅")) return "黑天鹅事件";
+  if (d0.includes("暗盘") || d0.includes("出逃")) return "暗盘出逃";
+  if (d0.includes("涨停")) return "已封涨停";
+  if (d0.includes("压顶")) {
+    const pm = d0.match(/(\d+(?:\.\d+)?)%/);
+    return pm ? `重压${Math.round(Number(pm[1]))}%` : "上方重压";
+  }
+  if (d0.includes("亏损")) return "财报亏损";
+  if (d0.includes("僵尸")) return "成交过低";
+  if (d0.includes("红牌")) return "负面红牌";
+  if (d0.includes("死水") || d0.includes("避坑")) return "3级避坑";
+  return "条件未达";
+}
+
+function _buildKeyThreePricesHtml(r, m, od) {
+  // 首页只留最核心的 3 个数字：买/本 + 止损 + 压力位（零废话、绝不截断！）
   const px = Number(r.price || 0);
-  const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
-  const halfPx = Number(r.hold_half_sell_px || 0);
+  const da = r.deep_audit || {};
+  const resPx = (Number(da.first_res_px) > 0) ? Number(da.first_res_px) : (px > 0 ? px * 1.05 : 0);
+  const f = v => (Number(v) > 0 ? Number(v).toFixed(2) : "--");
 
-  if (isH && hc > 0) {
-    const pnlTxt = pnl !== null ? `<b class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%</b>` : "--";
-    const buyHtml = `成本 <b style="color:var(--txt-1);">${hc.toFixed(2)}</b> · 现价 <b style="color:var(--txt-1);">${px.toFixed(2)}</b> · 实时盈亏 ${pnlTxt}${halfPx > 0 ? ` · 已卖半(${halfPx.toFixed(2)})` : " · 满仓持有中"}`;
-    const sellHtml = raw || "严守 -3.5% 硬止损，破 5 日线或负面红牌一秒离场";
-    return {
-      leftCls: "hold", leftLbl: "💼 持仓成本与状态", leftHtml: buyHtml,
-      rightCls: od.cls === "defect" ? "sell" : "sell", rightLbl: "🛡️ 卖出与止损纪律", rightHtml: sellHtml,
-    };
+  if (m.isH) {
+    const hc = Number(r.hold_cost || 0);
+    const stp = hc > 0 ? hc * 0.965 : 0;
+    return `<span>本<b class="k-c">${f(hc)}</b></span><span>损<b class="k-s">${f(stp)}</b></span><span>压<b class="k-p">${f(resPx)}</b></span>`;
   }
+  const ref = Number(r.is_t1_dip_watch ? (m.viewSys === "sys2" ? (r.sys2_signal_close || px) : (r.signal_close || px)) : px);
+  let buyPx = 0;
+  if (m.viewSys === "sys2" || (r.sys2_active && !r.sys1_active)) buyPx = ref * 0.980;
+  else if (isSys3Row(r) && !r.sys1_active) buyPx = ref * 0.985;
+  else if (r.sys1_active) buyPx = ref * 0.988;
+  else buyPx = (Number(da.first_sup_px) > 0) ? Number(da.first_sup_px) : ref * 0.985;
+  const stpPx = buyPx > 0 ? buyPx * 0.965 : 0;
+  const buyLbl = (od.code === "STOCK_DEFECT") ? "参吸" : "吸";
+  return `<span>${buyLbl}<b class="k-b">${f(buyPx)}</b></span><span>损<b class="k-s">${f(stpPx)}</b></span><span>压<b class="k-p">${f(resPx)}</b></span>`;
+}
 
-  const segs = raw.split(/\s*｜\s*/).filter(Boolean);
-  if (segs.length >= 2) {
-    return {
-      leftCls: od.cls === "defect" ? "warn" : "buy",
-      leftLbl: od.code === "MARKET_ONLY_HARD" ? "🟡 若轻仓试水 · 09:25 买点（≤15%仓）" : "🟢 09:25 买点纪律（未触即弃）",
-      leftHtml: segs[0],
-      rightCls: "sell",
-      rightLbl: "🔴 卖点与 -3.5% 止损纪律",
-      rightHtml: segs.slice(1).join(" ｜ "),
-    };
+function _buildCompactLwCellHtml(m) {
+  if (!m.lw3.has_lw) {
+    return `<div class="st-lw-r"><span>明暗盘</span><span class="st-lw-dot miss">待刷暗盘</span></div>`;
   }
-  return {
-    leftCls: od.cls === "defect" ? "warn" : "buy",
-    leftLbl: "🧭 当前操作建议",
-    leftHtml: raw || esc(od.advice),
-    rightCls: "sell",
-    rightLbl: "🛡️ 风控底线",
-    rightHtml: esc(od.advice),
-  };
+  const tsRaw = fmtShortTs(m.lw3.ts || (STATE && STATE.rows && STATE.rows.find(x => String(x.code).trim() === m.c)?.lw_ts) || "");
+  const hmOnly = String(tsRaw || "").slice(-5) || "已刷";
+  const dotCls = m.lwStale ? "stale" : "";
+  return `
+    <div class="st-lw-r num"><span>明</span><b class="${Number(m.lw3.mp_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.mp_wan))}</b></div>
+    <div class="st-lw-r num"><span>暗<span class="st-lw-dot ${dotCls}">${esc(hmOnly)}</span></span><b class="${Number(m.lw3.ap_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.ap_wan))}</b></div>
+  `;
 }
 
 function buildStockRowHtml(r, forcedSys) {
   const m = _extractRowMeta(r, forcedSys);
   const od = getOpenDecisionBreakdown(r, forcedSys || m.viewSys, ACTIVE_ROOM === "diag");
-  const da = r.deep_audit || null;
-  const ovNum = (da && da.ov_2_12_pct != null) ? Number(da.ov_2_12_pct) : null;
-  const rrNum = (da && da.rr_space != null) ? Number(da.rr_space) : null;
-  const ovCol = ovNum == null ? "var(--txt-3)" : (ovNum >= 25 ? "#fbbf24" : (ovNum <= 10 ? "#4ade80" : "var(--txt-1)"));
+  const lvlTag = _getShortLevelBadge(r, m);
+  const shortTag = _getShortStatusTag(r, od);
+  const pricesHtml = _buildKeyThreePricesHtml(r, m, od);
+  const trCls = `st-${od.cls}` + (ACTIVE_ROOM === "diag" && DIAG_RECENT_SET.has(m.c) ? " row-fresh" : "");
 
-  // 1) 完整奖牌与6年胜率/回撤（绝不省略！）
-  const medalHtml = (m.medalInfo && m.medalInfo.cls)
-    ? `<span class="medal-pill ${m.medalInfo.cls}">${esc(m.medalInfo.label)}</span>`
-    : "";
-  const statHtml = (m.medalInfo && m.medalInfo.statLine)
-    ? `<span class="srp-stat-txt num">📊 ${esc(m.medalInfo.statLine)}</span>`
-    : "";
-  const extraBadges = [];
-  if (r.black_swan && r.black_swan.hit) extraBadges.push(`<span class="chip red">🦢黑天鹅·${esc(r.black_swan.kw || "利空")}</span>`);
-  if (r.dual_resonance) extraBadges.push(`<span class="chip dual">🔥双系统共振</span>`);
-
-  // 2) 明暗盘指标块（数值＋时间状态全显，绝不折断）
-  const lwBoxHtml = m.lw3.has_lw
-    ? `<div class="srp-mbox lw num">
-         <div class="srp-m-kv"><span>明盘</span><b class="${Number(m.lw3.mp_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.mp_wan))}</b></div>
-         <div class="srp-m-kv"><span>暗盘</span><b class="${Number(m.lw3.ap_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.ap_wan))}</b></div>
-         <div class="srp-m-ts">${m.lwTsTag}</div>
-       </div>`
-    : `<div class="srp-mbox lw">
-         <div class="srp-m-kv"><span>明暗盘</span><b style="color:#fcd34d;">待刷暗盘</b></div>
-         <div class="srp-m-ts">${m.lwTsTag}</div>
-       </div>`;
-
-  // 3) 完整双栏买卖纪律（绝不截断！）
-  const plans = _splitBuySellPlans(m, r, od);
-  const posClean = m.posLine ? m.posLine.replace(/<[^>]+>/g, "").trim() : "";
-  const fullReasonText = od.code === "MARKET_ONLY_HARD"
-    ? `股无硬伤无事件，仅大盘行情弱（${(od.marketIssues || []).join(" ＋ ") || "大盘破20日线"}）· 稳健观望，懂风险最多 10%~15% 轻仓挂低吸试水`
-    : (od.code === "STOCK_DEFECT"
-      ? `股票自身原因：${(od.stockDefects || []).join(" ； ")} · 坚决不动`
-      : od.shortReason);
-
-  const cardCls = `srp-card st-${od.cls}` + (ACTIVE_ROOM === "diag" && DIAG_RECENT_SET.has(m.c) ? " row-fresh" : "");
   return `
-    <div class="${cardCls}">
-      <div class="srp-top">
-        <div class="srp-id">
-          <input type="checkbox" class="stk-chk row-chk" style="margin-top:4px;" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
-          <div class="srp-id-main" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-            <div class="srp-id-r1">
-              <span class="srp-name">${esc(r.name)}</span>
-              <span class="srp-code">${esc(m.c)}</span>
-              ${m.scBadge}
-              ${medalHtml}
-              ${extraBadges.join("")}
-            </div>
-            <div class="srp-id-r2 num">
-              <span>${r.mv ? Math.round(r.mv) + '亿' : '-'} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}${r.real_industry ? ' · ' + esc(r.real_industry) : ''}</span>
-              ${statHtml}
-            </div>
+    <tr class="${trCls}">
+      <td>
+        <div class="st-id-cell">
+          <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
+          <div class="st-id-main" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+            <div class="st-id-r1"><span class="st-nm">${esc(r.name)}</span>${m.scBadge}</div>
+            <div class="st-id-r2 num"><span>${esc(m.c)}</span>${lvlTag}</div>
           </div>
         </div>
-
-        <div class="srp-metrics" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-          <div class="srp-mbox num">
-            <div class="srp-m-px" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
-            <div class="srp-m-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
+      </td>
+      <td class="st-px-cell num" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+        <div class="st-px" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
+        <div class="st-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
+      </td>
+      <td class="st-lw-cell" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${_buildCompactLwCellHtml(m)}</td>
+      <td class="st-op-cell" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+        <div class="st-op-r1">
+          <div class="st-op-l">
+            <span class="sv-badge ${od.cls}">${esc(od.badge)}</span>
+            <span class="st-short-tag">${esc(shortTag)}</span>
           </div>
-          <div class="srp-mbox num">
-            <div class="srp-m-kv"><span>压顶</span><b style="color:${ovCol};">${ovNum != null ? ovNum + '%' : '-'}</b></div>
-            <div class="srp-m-kv"><span>盈亏比</span><b>${rrNum != null ? rrNum + ':1' : '-'}</b></div>
-          </div>
-          ${lwBoxHtml}
+          <span class="st-detail-pill">详▸</span>
         </div>
-
-        <div class="srp-acts" data-html2canvas-ignore="true">
+        <div class="st-op-r2">${pricesHtml}</div>
+      </td>
+      <td>
+        <div class="act-grid" data-html2canvas-ignore="true">
           <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${r.need_calc ? '秒算' : '体检'}</button>
           <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '卖出' : '买入'}</button>
-          <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '刷暗盘' : (m.lwStale ? '复刷' : '已刷')}</button>
+          <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '暗盘' : (m.lwStale ? '复刷' : '已刷')}</button>
           <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')">移出</button>
         </div>
-      </div>
+      </td>
+    </tr>
+  `;
+}
 
-      <div class="srp-bot" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-        <div class="srp-reason-bar">
-          <div class="srp-reason-l">
-            <span class="sv-badge ${od.cls}">${esc(od.badge)}</span>
-            <span class="srp-reason-txt">${esc(fullReasonText)}</span>
-          </div>
-          ${posClean ? `<span class="srp-pos-pill num">💰 ${esc(posClean)}</span>` : ""}
+function buildStockCardHtml(r, forcedSys) {
+  const m = _extractRowMeta(r, forcedSys);
+  const od = getOpenDecisionBreakdown(r, forcedSys || m.viewSys, ACTIVE_ROOM === "diag");
+  const lvlTag = _getShortLevelBadge(r, m);
+  const shortTag = _getShortStatusTag(r, od);
+  const pricesHtml = _buildKeyThreePricesHtml(r, m, od);
+  const lwLine = m.lw3.has_lw
+    ? `明<b class="${Number(m.lw3.mp_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.mp_wan))}</b> · 暗<b class="${Number(m.lw3.ap_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.ap_wan))}</b>`
+    : `<span style="color:#fcd34d;">待刷暗盘</span>`;
+  const cardCls = `mob-slim-card st-${od.cls}` + (ACTIVE_ROOM === "diag" && DIAG_RECENT_SET.has(m.c) ? " row-fresh" : "");
+
+  return `
+    <div class="${cardCls}">
+      <div class="ms-r1">
+        <div class="ms-id" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+          <input type="checkbox" class="stk-chk row-chk" onclick="event.stopPropagation()" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
+          <span class="st-nm">${esc(r.name)}</span>
+          ${m.scBadge}
+          ${lvlTag}
         </div>
-        <div class="srp-plan-grid">
-          <div class="srp-plan-box ${plans.leftCls}">
-            <div class="srp-pk">${plans.leftLbl}</div>
-            <div class="srp-pv">${plans.leftHtml}</div>
-          </div>
-          <div class="srp-plan-box ${plans.rightCls}">
-            <div class="srp-pk">${plans.rightLbl}</div>
-            <div class="srp-pv">${plans.rightHtml}</div>
-          </div>
+        <div class="ms-px num" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+          <b style="font-size:14.2px;color:var(--txt-1);" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</b>
+          <span class="${m.chg >= 0 ? 'up' : 'down'}" style="font-size:11.4px;margin-left:3px;" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</span>
+        </div>
+      </div>
+      <div class="ms-r2" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+        <div class="st-op-l"><span class="sv-badge ${od.cls}">${esc(od.badge)}</span><span class="st-short-tag">${esc(shortTag)}</span></div>
+        <div class="ms-lw num">${lwLine}</div>
+      </div>
+      <div class="ms-r3">
+        <div class="st-op-r2" style="cursor:pointer;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${pricesHtml}</div>
+        <div class="ms-acts" data-html2canvas-ignore="true">
+          <button class="btn-mini bm-chart" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">详▸</button>
+          <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '暗盘' : '已刷'}</button>
+          <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '卖' : '买'}</button>
         </div>
       </div>
     </div>
   `;
 }
 
-function buildStockCardHtml(r, forcedSys) {
-  return buildStockRowHtml(r, forcedSys);
-}
-
 function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = false) {
   if (!list.length) {
-    return `<div class="${isStandalone ? 'table-box' : 'hub-table-wrap'}" style="padding:18px;text-align:center;color:var(--txt-3);font-size:12.2px;">${emptyMsg}</div>`;
+    return `<div class="slim-tbl-wrap ${isStandalone ? 'standalone' : ''}" style="padding:16px;text-align:center;color:var(--txt-3);font-size:12px;">${emptyMsg}</div>`;
   }
   const sepText = {
-    1: { cls: "mkt-sep", txt: "🟡 以下为「好股无硬伤 · 仅大盘行情弱」（个股自身健康无事件，稳健观望；懂风险最多 10%~15% 轻仓挂低吸试水）" },
-    2: { cls: "lw-sep",  txt: "⏳ 以下尚未刷新明暗盘资金（刷完暗盘后自动判定好坏与归类）" },
-    3: { cls: "def-sep", txt: "🔴 以下为「股票自身有毛病 / 监控到事件 / 暗盘出逃 / 重压警戒」（坚决不动）" },
+    1: { cls: "mkt-sep", txt: "🟡 仅大盘弱（个股无硬伤 · 点「详▸」看具体行情与轻仓边界）" },
+    2: { cls: "lw-sep",  txt: "⏳ 待刷明暗盘（刷完自动归类）" },
+    3: { cls: "def-sep", txt: "🔴 股票自身有毛病（点「详▸」看具体原因 · 坚决不动）" },
   };
   let seenBuckets = new Set();
-  const cardsHtml = list.map((r, idx) => {
+  if (window.innerWidth < 600) {
+    const cards = list.map((r, idx) => {
+      const b = isHolding(r) ? 0 : getRowOpenBucket(r);
+      let sep = "";
+      if (b >= 1 && !seenBuckets.has(b) && (idx > 0 || b === 1 || b === 3)) {
+        seenBuckets.add(b);
+        sep = `<div class="bucket-sep-bar ${sepText[b].cls}">${sepText[b].txt}</div>`;
+      }
+      return sep + buildStockCardHtml(r, typeof forcedSysFn === "function" ? forcedSysFn(r) : forcedSysFn);
+    }).join("");
+    return `<div class="mob-slim-list ${isStandalone ? 'standalone' : ''}">${cards}</div>`;
+  }
+  const rowsHtml = list.map((r, idx) => {
     const b = isHolding(r) ? 0 : getRowOpenBucket(r);
     let sep = "";
     if (b >= 1 && !seenBuckets.has(b) && (idx > 0 || b === 1 || b === 3)) {
       seenBuckets.add(b);
-      sep = `<div class="bucket-sep-bar ${sepText[b].cls}">${sepText[b].txt}</div>`;
+      sep = `<tr class="bucket-sep-tr ${sepText[b].cls}"><td colspan="5">${sepText[b].txt}</td></tr>`;
     }
     return sep + buildStockRowHtml(r, typeof forcedSysFn === "function" ? forcedSysFn(r) : forcedSysFn);
   }).join("");
 
-  const toolbarHtml = isStandalone
-    ? `<div class="srp-toolbar" data-html2canvas-ignore="true">
-         <label><input type="checkbox" class="stk-chk" id="chkAll" onchange="toggleSelectAll(this.checked)"><span>全选本列表 (${list.length} 只)</span></label>
-         <span>完整双层机构视图 · 零截断全量展示</span>
-       </div>`
-    : "";
-
-  return `<div class="srp-list-wrap ${isStandalone ? 'standalone' : ''}">${toolbarHtml}${cardsHtml}</div>`;
+  return `
+    <div class="slim-tbl-wrap ${isStandalone ? 'standalone' : ''}">
+      <table class="slim-5tbl">
+        <colgroup>
+          <col style="width:23%;"><col style="width:13%;"><col style="width:18%;"><col style="width:32%;"><col style="width:14%;">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>
+              <div class="st-id-cell">
+                ${isStandalone ? '<input type="checkbox" class="stk-chk" id="chkAll" onchange="toggleSelectAll(this.checked)">' : ''}
+                <span>股票 · 评分</span>
+              </div>
+            </th>
+            <th style="text-align:right;padding-right:10px;">股价 · 涨幅</th>
+            <th style="text-align:left;">明暗盘</th>
+            <th style="text-align:left;">开仓 · 买卖与压力位</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
 }
 
 function renderTable() {
@@ -6342,48 +6528,49 @@ function buildPriceRulerHtml(ruler, livePx, rCtx) {
 
   const isZt = Boolean(rCtx && (rCtx.is_zt || Number(rCtx.change_pct || 0) >= 9.5));
   let plainStage = "";
-  if (isZt) plainStage = "🔥 已封涨停 · 今天别追，等明天回踩";
-  else if (stopV > 0 && px <= stopV) plainStage = "🔴 已破防守线 · 注意认错避险";
-  else if (bLo > 0 && bHi >= bLo && px >= bLo && px <= bHi) plainStage = "🟢 正处于舒服低吸区间内";
-  else if (sLo > 0 && px >= sLo) plainStage = "🟠 已到冲高阻力/止盈带，防回落";
-  else if (bHi > 0 && px > bHi) plainStage = `⏳ 距下方真实支撑低吸区还差 ${((px - bHi) / px * 100).toFixed(1)}%，耐心等回踩`;
-  else plainStage = "🔵 处于支撑与买区之间，观察企稳";
+  if (isZt) plainStage = "🔥 已封涨停 · 等明天回踩";
+  else if (stopV > 0 && px <= stopV) plainStage = "🔴 已破防守线 · 注意避险";
+  else if (bLo > 0 && bHi >= bLo && px >= bLo && px <= bHi) plainStage = "🟢 正处低吸区间";
+  else if (sLo > 0 && px >= sLo) plainStage = "🟠 已到压力/止盈带";
+  else if (bHi > 0 && px > bHi) plainStage = `⏳ 距买区差 ${((px - bHi) / px * 100).toFixed(1)}%`;
+  else plainStage = "🔵 支撑与买区之间";
 
   const itemsHtml = ruler.items.map(it => {
     const pVal = Number(it.price || 0);
     const pStr = pVal > 0 ? pVal.toFixed(2) : "-";
     const cnLbl = humanizeRulerLabel(it.label, it.key);
-    const pctHtml = (pVal > 0 && px > 0)
-      ? `<span style="font-size:10.5px;font-weight:800;opacity:0.88;margin-left:2px;">(${(pVal / px - 1) * 100 >= 0 ? "+" : ""}${((pVal / px - 1) * 100).toFixed(1)}%)</span>`
-      : "";
+    const pctStr = (pVal > 0 && px > 0)
+      ? `${(pVal / px - 1) * 100 >= 0 ? "+" : ""}${((pVal / px - 1) * 100).toFixed(1)}%`
+      : "--";
+    const tone = esc(it.tone || "hi");
     return `
-      <div class="ri-box">
-        <div class="ri-k">${esc(cnLbl)}</div>
-        <div class="ri-v ${esc(it.tone || 'hi')}">${pStr}${pctHtml}</div>
-        <button type="button" class="copy-px-btn" onclick="copyText('${esc(it.copy || pStr)}','${esc(cnLbl)}')">📋 复制</button>
+      <div class="v267-ri ${tone}" onclick="copyText('${esc(it.copy || pStr)}','${esc(cnLbl)}')" title="点击复制价位">
+        <div class="v267-ri-k">${esc(cnLbl)}</div>
+        <div class="v267-ri-v ${tone}">${pStr}</div>
+        <div class="v267-ri-p">${pctStr} · 点复制</div>
       </div>
     `;
   }).join("");
 
   return `
-    <div class="ruler-card">
-      <div class="ruler-hd">
-        <span>📏 实时动态盯盘价位条（现价 ${px.toFixed(2)} · 15秒自动滑动）</span>
-        <span class="ruler-stage">${esc(plainStage)}</span>
+    <div class="v267-ruler">
+      <div class="v267-r-hd">
+        <span class="v267-r-t">📏 实时动态盯盘价位条 <span style="font-size:10.6px;font-weight:600;color:#64748b;">15秒滑动 · 轻点卡片复制</span></span>
+        <span class="v267-r-st">${esc(plainStage)}</span>
       </div>
       <div class="ruler-wrap">
         <div class="ruler-dot-lbl" style="left:${xCur}%;">现 ${px.toFixed(2)}</div>
         <div class="ruler-track">
-          <div class="ruler-seg" style="left:0%;width:${xStop}%;background:rgba(239,68,68,0.75);border-radius:999px 0 0 999px;"></div>
-          <div class="ruler-seg" style="left:${xStop}%;width:${Math.max(2, xBL - xStop)}%;background:rgba(59,130,246,0.45);"></div>
-          <div class="ruler-seg" style="left:${xBL}%;width:${Math.max(3, xBH - xBL)}%;background:rgba(34,197,94,0.85);"></div>
-          <div class="ruler-seg" style="left:${xBH}%;width:${Math.max(2, xSL - xBH)}%;background:rgba(59,130,246,0.5);"></div>
-          <div class="ruler-seg" style="left:${xSL}%;width:${Math.max(3, xSH - xSL)}%;background:rgba(249,115,22,0.85);"></div>
-          <div class="ruler-seg" style="left:${xSH}%;width:${Math.max(0, 100 - xSH)}%;background:rgba(56,189,248,0.55);border-radius:0 999px 999px 0;"></div>
+          <div class="ruler-seg" style="left:0%;width:${xStop}%;background:rgba(239,68,68,0.78);border-radius:999px 0 0 999px;"></div>
+          <div class="ruler-seg" style="left:${xStop}%;width:${Math.max(2, xBL - xStop)}%;background:rgba(59,130,246,0.42);"></div>
+          <div class="ruler-seg" style="left:${xBL}%;width:${Math.max(3, xBH - xBL)}%;background:rgba(34,197,94,0.88);"></div>
+          <div class="ruler-seg" style="left:${xBH}%;width:${Math.max(2, xSL - xBH)}%;background:rgba(59,130,246,0.45);"></div>
+          <div class="ruler-seg" style="left:${xSL}%;width:${Math.max(3, xSH - xSL)}%;background:rgba(249,115,22,0.86);"></div>
+          <div class="ruler-seg" style="left:${xSH}%;width:${Math.max(0, 100 - xSH)}%;background:rgba(56,189,248,0.52);border-radius:0 999px 999px 0;"></div>
           <div class="ruler-dot" style="left:${xCur}%;"></div>
         </div>
       </div>
-      <div class="ruler-items">${itemsHtml}</div>
+      <div class="v267-r-items">${itemsHtml}</div>
     </div>
   `;
 }
@@ -8121,14 +8308,14 @@ function buildTopScoreHeroHtml(r, viewSys, isStandaloneDiag) {
   if (activeMode === "diag") {
     eyebrow = isSys3Row(r) ? "🔥 超短圣杯" : "🩺 独立诊股";
     bigNum = String(snap.diag.score);
-    bigDen = hasLw ? "/ 100" : `/ ${snap.diag.max}`;
+    bigDen = hasLw ? "/100" : `/${snap.diag.max}`;
     heroTone = snap.diag.tone;
     statusText = hasLw ? ((snap.diag.d6 && snap.diag.d6.power_tier) || "已刷暗盘") : "待刷暗盘";
   } else if (activeMode === "sys2") {
     eyebrow = "🔷 首板纯锁";
     if (snap.sys2.has) {
       bigNum = String(snap.sys2.score);
-      bigDen = "/ 100";
+      bigDen = "/100";
       heroTone = snap.sys2.tone;
       statusText = hasLw ? (isSys2Standby(r) ? "备选保活" : (snap.sys2.tone === "bad" ? "已否决" : "主战生效")) : "待刷暗盘";
     } else {
@@ -8137,7 +8324,7 @@ function buildTopScoreHeroHtml(r, viewSys, isStandaloneDiag) {
   } else {
     eyebrow = "🏆 四核波段";
     bigNum = String(snap.sys1.score);
-    bigDen = `/ ${snap.sys1.max}`;
+    bigDen = `/${snap.sys1.max}`;
     heroTone = snap.sys1.tone;
     statusText = hasLw ? (isSys1Standby(r) ? "备选保活" : (snap.sys1.tone === "bad" ? "已否决" : "主战生效")) : "待刷暗盘";
   }
@@ -8145,32 +8332,33 @@ function buildTopScoreHeroHtml(r, viewSys, isStandaloneDiag) {
   const bigNumCls = (activeMode === "sys2" && !snap.sys2.has) ? "muted" : heroTone;
   const prio = getSystemPriorityInfo(r, activeMode === "diag" ? "sys3" : activeMode);
   const prioPill = prio.label ? `<span class="medal-pill ${prio.cls}">${esc(prio.label)}</span>` : "";
-  const statMini = prio.statLine ? `<span class="sh-stat-mini">${esc(prio.statLine)}</span>` : "";
-  const lwBtnHtml = !hasLw
+  const statMini = prio.statLine ? `📊 ${prio.statLine}` : (hasLw ? "已结合明暗盘终评" : "验前底分 · 刷完暗盘出好坏");
+  const odHero = getOpenDecisionBreakdown(r, viewSys, isStandaloneDiag);
+  const rightCta = !hasLw
     ? `<button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 先刷暗盘出好坏</button>`
-    : `<span class="sh-status ${esc(heroTone)}">${esc(statusText)}</span>`;
+    : `<span class="sv-badge ${odHero.cls}" style="font-size:11.6px;padding:4px 10px;">${esc(odHero.badge)}</span>`;
 
   return `
-    <div class="score-hero-slim ${esc(heroTone)}">
-      <div class="shs-top">
-        <div class="shs-left">
-          <span class="shs-num ${esc(bigNumCls)}">${esc(bigNum)}</span>
-          ${bigDen ? `<span class="shs-den">${esc(bigDen)}</span>` : ""}
-          <div class="shs-meta">
-            <div class="shs-r1"><span class="shs-eye">${esc(eyebrow)}</span>${prioPill}</div>
-            ${statMini ? `<div class="shs-r2">${statMini}</div>` : ""}
+    <div class="v267-hero-bento ${esc(heroTone)}">
+      <div class="v267-hb-top">
+        <div class="v267-score-blk">
+          <span class="v267-big ${esc(bigNumCls)}">${esc(bigNum)}</span>
+          ${bigDen ? `<span class="v267-den">${esc(bigDen)}</span>` : ""}
+          <div class="v267-meta">
+            <div class="v267-meta-r1"><span class="v267-meta-eye">${esc(eyebrow)}</span>${prioPill}</div>
+            <div class="v267-meta-r2">${esc(statMini)}</div>
           </div>
         </div>
-        <div class="shs-right">${lwBtnHtml}</div>
+        <div>${rightCta}</div>
       </div>
-      <div class="shs-tri">
-        <button type="button" class="shs-tab ${activeMode === 'sys1' ? 'active' : ''}" onclick="openStockDetail('${esc(c)}','sys1',{preserveScroll:true,forceStrategyView:true})">
+      <div class="v267-tri">
+        <button type="button" class="v267-tri-btn ${activeMode === 'sys1' ? 'active' : ''}" onclick="openStockDetail('${esc(c)}','sys1',{preserveScroll:true,forceStrategyView:true})">
           <span>🏆 四核</span><b class="${esc(snap.sys1.tone)}">${snap.sys1.score}</b>
         </button>
-        <button type="button" class="shs-tab ${activeMode === 'sys2' ? 'active s2' : ''}" onclick="openStockDetail('${esc(c)}','sys2',{preserveScroll:true,forceStrategyView:true})">
+        <button type="button" class="v267-tri-btn ${activeMode === 'sys2' ? 'active s2' : ''}" onclick="openStockDetail('${esc(c)}','sys2',{preserveScroll:true,forceStrategyView:true})">
           <span>🔷 首板</span><b class="${esc(snap.sys2.tone)}">${snap.sys2.has ? snap.sys2.score : '-'}</b>
         </button>
-        <button type="button" class="shs-tab ${activeMode === 'diag' ? 'active' : ''}" onclick="openStockDetail('${esc(c)}','sys1',{preserveScroll:true,forceDiagMode:true})">
+        <button type="button" class="v267-tri-btn ${activeMode === 'diag' ? 'active' : ''}" onclick="openStockDetail('${esc(c)}','sys1',{preserveScroll:true,forceDiagMode:true})">
           <span>🔥 圣杯/诊</span><b class="${esc(snap.diag.tone)}">${snap.diag.score}</b>
         </button>
       </div>
@@ -8239,11 +8427,17 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
           : "现在属正常洗盘分歧：小幅流出未跌破 -4% 异常线，形态好就不必盲目恐慌"));
     const amtStr = amtW >= 10000 ? `${(amtW / 10000).toFixed(2)}亿` : `${Math.round(amtW)}万`;
     lwBoxHtml = `
-      <div class="lw-quant-box ${esc(lvl)}">
-        <div style="font-weight:900;color:#ffe082;margin-bottom:3px;">⚡ 明暗盘资金定量透明诊断（实时成交 ${amtStr}）</div>
-        <div class="num">明盘 <b>${esc(fmtWan(mpW))}</b>(${fmtP(mpP)}) ｜ 暗盘 <b>${esc(fmtWan(apW))}</b>(${fmtP(apP)}) ｜ 净合计 <b>${esc(fmtWan(totW))}</b>(${fmtP(totP)})</div>
-        <div class="crit-dir">📐 怎么看：明暗盘净流入占比【越大越好】（≥+2%强吸、≥0%健康、-4%~0%正常洗盘、≤-4%一票否决）</div>
-        <div class="crit-now ${lvl === 'red' ? 'bad' : (lvl === 'wash' ? 'warn' : 'good')}">👉 ${esc(nowLwExplain)}</div>
+      <div class="v267-lw-strip ${esc(lvl)}">
+        <div class="v267-lw-top">
+          <span>⚡ 明暗盘资金定量诊断 <span style="font-size:10.6px;color:#64748b;font-weight:600;">成交 ${amtStr} · 占比越大越好</span></span>
+          <span class="crit-now ${lvl === 'red' ? 'bad' : (lvl === 'wash' ? 'warn' : 'good')}" style="margin:0;">${esc(nowLwExplain.split("：")[0])}</span>
+        </div>
+        <div class="v267-lw-nums">
+          <span>明盘 <b class="${mpW >= 0 ? 'up' : 'down'}">${esc(fmtWan(mpW))}</b> (${fmtP(mpP)})</span>
+          <span>暗盘 <b class="${apW >= 0 ? 'up' : 'down'}">${esc(fmtWan(apW))}</b> (${fmtP(apP)})</span>
+          <span>净合计 <b class="${totW >= 0 ? 'up' : 'down'}">${esc(fmtWan(totW))}</b> (${fmtP(totP)})</span>
+        </div>
+        <div class="v267-lw-sub">👉 ${esc(nowLwExplain)}（≥+2%强吸 · ≥0%健康 · -4%~0%洗盘 · ≤-4%否决）</div>
       </div>
     `;
   }
@@ -8674,57 +8868,57 @@ function buildPlainDecisionCardHtml(r, viewSys, isStandaloneDiag, ruler) {
   else if (isStandaloneDiag) oneSentence = `这只自选股${chipBrief}、${lwBrief}；${redAlerts.length ? "眼下有红灯短板，别急着追高，等回踩更有性价比。" : "整体比较健康，按下方价格条逢低盯紧就行。"}`;
   else oneSentence = `本策略信号已到位（${chipBrief}、${lwBrief}）；${noPosCls === "good" ? "按下方绿色低吸价耐心等企稳，破红线认错。" : "先按上方提示把关，切忌情绪化追高。"}`;
 
-  // V26.5 评价页核心双栏归因盒：彻底讲清「① 股票自身有没有毛病/事件」 vs 「② 外部大盘行情好不好」
+  // V26.7 评价页旗舰 Bento 决策卡：等高双栏「① 股票自身 vs ② 外部行情」＋「空仓怎么买 vs 持仓怎么卖」
   const odCard = getOpenDecisionBreakdown(r, viewSys, isStandaloneDiag);
   const stkBoxCls = odCard.stockOk ? "ok" : "bad";
   const mktBoxCls = odCard.marketLevel === "GREEN" ? "ok" : (odCard.marketLevel === "YELLOW" ? "warn" : "bad");
-  const splitAttributionHtml = `
-    <div class="diag-split-2">
-      <div class="ds2-box ${stkBoxCls}">
-        <div class="ds2-hd">
-          <span>① 股票自身体检（形态 / 暗盘 / 事件）</span>
-          <span class="ds2-st ${stkBoxCls}">${odCard.stockOk ? "✅ 无硬伤 · 无事件" : "🔴 有毛病 · 坚决不动"}</span>
-        </div>
-        <div class="ds2-body">${esc(odCard.stockSummary)}</div>
-      </div>
-      <div class="ds2-box ${mktBoxCls}">
-        <div class="ds2-hd">
-          <span>② 外部行情与时间开关</span>
-          <span class="ds2-st ${mktBoxCls}">${odCard.marketLevel === "GREEN" ? "🟢 行情暖盘放行" : (odCard.marketLevel === "YELLOW" ? "🟡 黄灯半仓可做" : "🟡 仅行情差·轻仓试/观望")}</span>
-        </div>
-        <div class="ds2-body">${esc(odCard.marketSummary)}</div>
-        ${(odCard.stockOk && odCard.marketLevel === "RED") ? `<div class="ds2-sub">💡 股票本身没毛病，若你愿意承担弱市波动，最多 10%~15% 轻仓挂低吸试水、绝不追高，破 -3.5% 一秒不留。</div>` : ""}
-      </div>
-    </div>
-  `;
+  const noPosBoxTone = noPosCls === "good" ? "ok" : (noPosCls === "stop" ? "bad" : "warn");
+  const hasPosBoxTone = hasPosCls === "good" ? "ok" : (hasPosCls === "stop" ? "bad" : "warn");
 
   if (odCard.code === "MARKET_ONLY_HARD" && !isH) {
-    noPosTxt = "🟡 股票本身无硬伤，仅大盘破位：稳健派先忍住；若想试水最多 10%~15% 轻仓挂 09:25 低吸，破 -3.5% 秒走";
+    noPosTxt = "股票本身无硬伤，仅大盘破位：稳健派先管住手；若想试水最多 10%~15% 轻仓挂 09:25 低吸，破 -3.5% 一秒不留";
     noPosCls = "warn"; cardTone = "warn";
   }
 
   return `
-    <div class="pdec-card ${cardTone}">
-      <div class="pdec-hd">
-        <span class="pdec-badge">${sysTag}</span>
+    <div class="v267-dec-card">
+      <div class="v267-dec-hd">
+        <span class="v267-dec-title">🧭 开不开仓双维归因与实操方案</span>
         <span class="sv-badge ${odCard.cls}">${esc(odCard.badge)}</span>
       </div>
       ${bsBannerHtml}
-      ${splitAttributionHtml}
-      ${(!bsObj && isStandbyCur) ? `<div class="standby-banner"><span>🧊 <b>策略备选池保活中（绝不删除 · 双向自动复活）</b>：该票形态基因（<b>${Math.round(Number(r.focus_score || 0))}/65</b>）已通过策略严选，仅因最新一次明暗盘资金暂弱暂缓开仓；盘中/尾盘复刷暗盘一旦翻红立刻自动复活回精选！</span><button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 立刻复刷暗盘</button></div>` : ""}
-      ${waveStripHtml}
-      <div class="pdec-acts-grid">
-        <div class="pdec-act-box ${noPosCls}">
-          <div class="pdec-act-k">空仓怎么办</div>
-          <div class="pdec-act-v">${esc(noPosTxt)}</div>
+      <div class="v267-bento-2">
+        <div class="v267-box ${stkBoxCls}">
+          <div class="v267-b-hd">
+            <span>① 股票自身体检（形态 / 暗盘 / 事件）</span>
+            <span class="v267-b-st ${stkBoxCls}">${odCard.stockOk ? "✅ 无硬伤 · 无事件" : "🔴 有毛病 · 坚决不动"}</span>
+          </div>
+          <div class="v267-b-val">${esc(odCard.stockSummary)}</div>
         </div>
-        <div class="pdec-act-box ${hasPosCls}">
-          <div class="pdec-act-k">持仓怎么办</div>
-          <div class="pdec-act-v">${esc(hasPosTxt)}</div>
+        <div class="v267-box ${mktBoxCls}">
+          <div class="v267-b-hd">
+            <span>② 外部行情与时间开关</span>
+            <span class="v267-b-st ${mktBoxCls}">${odCard.marketLevel === "GREEN" ? "🟢 暖盘放行" : (odCard.marketLevel === "YELLOW" ? "🟡 黄灯半仓" : "🟡 仅行情差·轻仓试/观望")}</span>
+          </div>
+          <div class="v267-b-val">${esc(odCard.marketSummary)}</div>
+          ${(odCard.stockOk && odCard.marketLevel === "RED") ? `<div class="v267-b-sub">💡 个股本身无硬伤无事件，懂风险可 ≤15% 轻仓挂低吸试水、绝不追高，破 -3.5% 秒走。</div>` : ""}
         </div>
       </div>
-      <div class="pdec-human"><b>💬 一句话结论：</b>${esc(oneSentence)}</div>
-      ${threePricesHtml}
+
+      ${(!bsObj && isStandbyCur) ? `<div class="standby-banner" style="margin-bottom:0;"><span>🧊 <b>策略备选池保活（翻红自动复活）</b>：形态底分 <b>${Math.round(Number(r.focus_score || 0))}/65</b> 达标，仅此刻暗盘暂弱；后续复刷翻红立刻自动复活！</span><button type="button" class="sh-lw-cta" data-html2canvas-ignore="true" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 复刷暗盘</button></div>` : ""}
+      ${waveStripHtml}
+
+      <div class="v267-bento-2">
+        <div class="v267-box ${noPosBoxTone}">
+          <div class="v267-b-hd"><span>🟢 空仓怎么买</span><span class="v267-b-st ${noPosBoxTone}">${noPosCls === "good" ? "可执行" : (noPosCls === "stop" ? "禁买" : "慎买/观望")}</span></div>
+          <div class="v267-b-val">${esc(noPosTxt)}</div>
+        </div>
+        <div class="v267-box ${hasPosBoxTone}">
+          <div class="v267-b-hd"><span>💼 持仓怎么卖</span><span class="v267-b-st ${hasPosBoxTone}">${hasPosCls === "stop" ? "速离场" : "按线守"}</span></div>
+          <div class="v267-b-val">${esc(hasPosTxt)}</div>
+        </div>
+      </div>
+      <div class="v267-summary-line"><b>💬 一句话点透：</b>${esc(oneSentence)}</div>
     </div>
   `;
 }
