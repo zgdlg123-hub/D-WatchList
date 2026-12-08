@@ -1,49 +1,5 @@
 [
   {
-    "code": "000969",
-    "name": "安泰科技",
-    "group": "🥈四核2级·次强(正交启)",
-    "source": "auto",
-    "added_date": "2026-12-08",
-    "hit_times": 1,
-    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 14.13,
-    "res_price": 15.66,
-    "signal_pool": "ORTHO_QI",
-    "signal_date": "2026-12-08",
-    "signal_close": 14.82,
-    "signal_score": 57,
-    "signal_stop": 14.13,
-    "signal_word": "四核2级·正交启",
-    "signal_reason": "主图+量资筹+强弱雷达",
-    "signal_prime5": false,
-    "signal_pct": 6.39,
-    "signal_win": 39.7,
-    "signal_turn": 3.7
-  },
-  {
-    "code": "000595",
-    "name": "新能股份",
-    "group": "🥇四核1级·最强(低灯启)",
-    "source": "auto",
-    "added_date": "2026-12-08",
-    "hit_times": 1,
-    "v98_tag": "🥇四核1级·最强｜胜62.5%·回撤-5.8%",
-    "def_price": 4.72,
-    "res_price": 5.23,
-    "signal_pool": "LOW_QI",
-    "signal_date": "2026-12-08",
-    "signal_close": 4.95,
-    "signal_score": 60,
-    "signal_stop": 4.72,
-    "signal_word": "四核1级·低灯启",
-    "signal_reason": "主图+资金+雷达",
-    "signal_prime5": false,
-    "signal_pct": 6.91,
-    "signal_win": 20.3,
-    "signal_turn": 3.2
-  },
-  {
     "code": "002342",
     "name": "巨力索具",
     "group": "🥈四核2级·次强(正交启)",
@@ -63,29 +19,8 @@
     "signal_prime5": false,
     "signal_pct": 5.11,
     "signal_win": 39.3,
-    "signal_turn": 4.6
-  },
-  {
-    "code": "000523",
-    "name": "红棉股份",
-    "group": "🥇四核1级·最强(低灯启)",
-    "source": "auto",
-    "added_date": "2026-12-08",
-    "hit_times": 1,
-    "v98_tag": "🥇四核1级·最强｜胜62.5%·回撤-5.8%",
-    "def_price": 2.67,
-    "res_price": 2.96,
-    "signal_pool": "LOW_QI",
-    "signal_date": "2026-12-08",
-    "signal_close": 2.8,
-    "signal_score": 64,
-    "signal_stop": 2.67,
-    "signal_word": "四核1级·低灯启",
-    "signal_reason": "主图+资金+雷达",
-    "signal_prime5": true,
-    "signal_pct": 4.09,
-    "signal_win": 37.6,
-    "signal_turn": 3.6
+    "signal_turn": 4.6,
+    "real_industry": "通用设备"
   },
   {
     "code": "000880",
@@ -107,7 +42,8 @@
     "signal_prime5": true,
     "signal_pct": 4.67,
     "signal_win": 29.0,
-    "signal_turn": 4.4
+    "signal_turn": 4.4,
+    "real_industry": "通用设备"
   },
   {
     "code": "002155",
@@ -129,7 +65,8 @@
     "signal_prime5": false,
     "signal_pct": 4.87,
     "signal_win": 39.6,
-    "signal_turn": 4.7
+    "signal_turn": 4.7,
+    "real_industry": "贵金属"
   },
   {
     "code": "002264",
@@ -409,7 +346,7 @@
     "signal_turn": 3.5,
     "real_industry": "一般零售",
     "hold_cost": 19.11,
-    "hold_peak": 19.24,
+    "hold_peak": 19.33,
     "hold_date": "2026-12-08",
     "hold_strategy_id": "sys1_quad",
     "exit_profile": {
@@ -474,8 +411,8 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 6.0,
-          "dr_t0": 10.14,
-          "dr_3d_w": 10.84,
+          "dr_t0": 9.99,
+          "dr_3d_w": 10.73,
           "inflection": false,
           "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
         },
