@@ -99,13 +99,13 @@
     "added_date": "2026-12-07",
     "hit_times": 1,
     "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 6.0,
+    "def_price": 6,
     "res_price": 6.66,
     "signal_pool": "ORTHO_QI",
     "signal_date": "2026-12-07",
     "signal_close": 6.3,
     "signal_score": 61,
-    "signal_stop": 6.0,
+    "signal_stop": 6,
     "signal_word": "四核2级·正交启",
     "signal_reason": "主图+量资筹+强弱雷达",
     "signal_prime5": false,
@@ -161,148 +161,6 @@
     "real_industry": "一般零售"
   },
   {
-    "code": "002372",
-    "name": "伟星新材",
-    "group": "🔷首板纯锁筹·严限-1.5%",
-    "source": "auto_sys2",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔷首板纯锁筹·严限-1.5%",
-    "def_price": 8.18,
-    "res_price": 8.81,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "sub_tag": "F05_P3",
-        "cond_name": "⚠️首板3级·避坑慎碰",
-        "priority_rank": 3,
-        "priority_tier": 1,
-        "code": "002372",
-        "name": "伟星新材",
-        "date": "2026-12-07",
-        "close": 8.65,
-        "pct": 10.05,
-        "amt_wan": 27166.0,
-        "float_mv": 127.2,
-        "score": 87.55,
-        "slot_weight": 0.2,
-        "max_slots": 2,
-        "gate_ok": false,
-        "report_mine_blocked": false,
-        "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 2.2,
-        "win_chip": 79.9,
-        "ov_ratio": 11.5,
-        "udv10": 1.9,
-        "pos250": 24.4,
-        "ma5": 8.17,
-        "ma10": 8.09,
-        "buy_window": [
-          "09:25",
-          "10:15"
-        ],
-        "dip_zone_px": [
-          8.48,
-          8.74
-        ],
-        "hard_break_px": 8.35,
-        "chase_ban_px": 8.74,
-        "exit_mode": "S4_SUPRES",
-        "stop_soft_px": 8.18,
-        "stop_hard_px": 8.18,
-        "hist_edge_cn": "≥93分过热(-0.04%)或<3%缩量(-1.04%)·慎碰",
-        "hist_dark_audit": {
-          "zone": "GREEN",
-          "pass_audit": true,
-          "score_bonus": 6.0,
-          "dr_t0": 1808.18,
-          "dr_3d_w": 1288.81,
-          "inflection": true,
-          "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
-        },
-        "final_score": 93.55
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-07",
-    "sys2_signal_close": 8.65,
-    "sys2_score": 93.55,
-    "real_industry": "装修建材"
-  },
-  {
-    "code": "002568",
-    "name": "百润股份",
-    "group": "🔷首板纯锁筹·严限-1.5%",
-    "source": "auto_sys2",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔷首板纯锁筹·严限-1.5%",
-    "def_price": 17.89,
-    "res_price": 19.48,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "sub_tag": "F05_P1",
-        "cond_name": "🥇首板1级·最强",
-        "priority_rank": 1,
-        "priority_tier": 3,
-        "code": "002568",
-        "name": "百润股份",
-        "date": "2026-12-07",
-        "close": 18.92,
-        "pct": 10.0,
-        "amt_wan": 53447.0,
-        "float_mv": 143.6,
-        "score": 89.91,
-        "slot_weight": 0.2,
-        "max_slots": 2,
-        "gate_ok": false,
-        "report_mine_blocked": false,
-        "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 3.82,
-        "win_chip": 83.4,
-        "ov_ratio": 9.0,
-        "udv10": 2.05,
-        "pos250": 50.5,
-        "ma5": 17.24,
-        "ma10": 16.65,
-        "buy_window": [
-          "09:25",
-          "10:15"
-        ],
-        "dip_zone_px": [
-          18.54,
-          19.11
-        ],
-        "hard_break_px": 18.26,
-        "chase_ban_px": 19.11,
-        "exit_mode": "S4_SUPRES",
-        "stop_soft_px": 17.89,
-        "stop_hard_px": 17.89,
-        "hist_edge_cn": "🥇首板1级(换3~6%)：胜48.1~51.8% · 回撤-4.2~-7.2% · 轻仓20%",
-        "hist_dark_audit": {
-          "zone": "GREEN",
-          "pass_audit": true,
-          "score_bonus": 6.0,
-          "dr_t0": 1570.63,
-          "dr_3d_w": 1117.98,
-          "inflection": true,
-          "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
-        },
-        "final_score": 95.91
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-07",
-    "sys2_signal_close": 18.92,
-    "sys2_score": 95.91,
-    "real_industry": "非白酒"
-  },
-  {
     "code": "003010",
     "name": "若羽臣",
     "group": "🔷首板纯锁筹·严限-1.5%",
@@ -324,7 +182,7 @@
         "date": "2026-12-07",
         "close": 29.32,
         "pct": 10.02,
-        "amt_wan": 28681.0,
+        "amt_wan": 28681,
         "float_mv": 66.3,
         "score": 87.68,
         "slot_weight": 0.2,
@@ -356,7 +214,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 6.0,
+          "score_bonus": 6,
           "dr_t0": 366.77,
           "dr_3d_w": 262.57,
           "inflection": true,
@@ -372,77 +230,6 @@
     "sys2_signal_close": 29.32,
     "sys2_score": 93.68,
     "real_industry": "互联网电商"
-  },
-  {
-    "code": "605338",
-    "name": "巴比食品",
-    "group": "🔷首板纯锁筹·严限-1.5%",
-    "source": "auto_sys2",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔷首板纯锁筹·严限-1.5%",
-    "def_price": 21.55,
-    "res_price": 23.9,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "sub_tag": "F05_P1",
-        "cond_name": "🥇首板1级·最强",
-        "priority_rank": 1,
-        "priority_tier": 3,
-        "code": "605338",
-        "name": "巴比食品",
-        "date": "2026-12-07",
-        "close": 22.79,
-        "pct": 9.99,
-        "amt_wan": 24456.0,
-        "float_mv": 54.6,
-        "score": 88.64,
-        "slot_weight": 0.2,
-        "max_slots": 2,
-        "gate_ok": false,
-        "report_mine_blocked": false,
-        "mv_tier": "中盘优先段(50~150亿)",
-        "turnover_pct": 4.61,
-        "win_chip": 96.0,
-        "ov_ratio": 0.0,
-        "udv10": 1.29,
-        "pos250": 39.7,
-        "ma5": 21.55,
-        "ma10": 21.62,
-        "buy_window": [
-          "09:25",
-          "10:15"
-        ],
-        "dip_zone_px": [
-          22.33,
-          23.02
-        ],
-        "hard_break_px": 21.99,
-        "chase_ban_px": 23.02,
-        "exit_mode": "S4_SUPRES",
-        "stop_soft_px": 21.55,
-        "stop_hard_px": 21.55,
-        "hist_edge_cn": "🥇首板1级(换3~6%)：胜48.1~51.8% · 回撤-4.2~-7.2% · 轻仓20%",
-        "hist_dark_audit": {
-          "zone": "GREEN",
-          "pass_audit": true,
-          "score_bonus": 6.0,
-          "dr_t0": 922.13,
-          "dr_3d_w": 654.98,
-          "inflection": true,
-          "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
-        },
-        "final_score": 94.64
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-07",
-    "sys2_signal_close": 22.79,
-    "sys2_score": 94.64,
-    "real_industry": "食品加工"
   },
   {
     "code": "601969",
