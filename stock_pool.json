@@ -134,7 +134,8 @@
     "signal_prime5": false,
     "signal_pct": 4.02,
     "signal_win": 83.9,
-    "signal_turn": 5.8
+    "signal_turn": 5.8,
+    "real_industry": "饮料乳品"
   },
   {
     "code": "600729",
@@ -156,7 +157,8 @@
     "signal_prime5": false,
     "signal_pct": 4.88,
     "signal_win": 53.9,
-    "signal_turn": 3.5
+    "signal_turn": 3.5,
+    "real_industry": "一般零售"
   },
   {
     "code": "002372",
@@ -439,7 +441,8 @@
     ],
     "sys2_signal_date": "2026-12-07",
     "sys2_signal_close": 22.79,
-    "sys2_score": 94.64
+    "sys2_score": 94.64,
+    "real_industry": "食品加工"
   },
   {
     "code": "601969",
@@ -457,7 +460,8 @@
       "strategy_id": "sys1_quad",
       "rule_id": "sys1_d2_split_ma5",
       "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
-    }
+    },
+    "real_industry": "油气开采Ⅱ"
   },
   {
     "code": "603499",
@@ -475,6 +479,7 @@
       "strategy_id": "sys1_quad",
       "rule_id": "sys1_d2_split_ma5",
       "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
-    }
+    },
+    "real_industry": "包装印刷"
   }
 ]
