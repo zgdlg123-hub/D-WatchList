@@ -13,20 +13,5 @@
       "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
     },
     "updated_at": "2026-12-08 10:20:17"
-  },
-  "601969": {
-    "code": "601969",
-    "name": "海南矿业",
-    "hold_cost": 7.022,
-    "hold_peak": 7.34,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-07",
-    "strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_d2_split_ma5",
-      "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
-    },
-    "updated_at": "2026-12-07 14:59:49"
   }
 }
