@@ -3752,5 +3752,43 @@
     "status": "PENDING",
     "archived_at": "2026-12-08 11:31:44",
     "note": "等待次日09:25挂-1.2%低吸验证"
+  },
+  "SYS1_QUAD|2026-12-08|600721": {
+    "id": "SYS1_QUAD|2026-12-08|600721",
+    "track": "SYS1_QUAD",
+    "code": "600721",
+    "name": "百花医药",
+    "signal_date": "2026-12-08",
+    "signal_close": 8.14,
+    "sub_tag": "🥇四核1级·最强",
+    "pool_type": "DI_TO_QI",
+    "score": 61,
+    "lw_mp_wan": null,
+    "lw_ap_wan": null,
+    "lw_tot_wan": null,
+    "lw_tot_pct": null,
+    "lw_tier": "none",
+    "status": "PENDING",
+    "archived_at": "2026-12-08 13:12:10",
+    "note": "等待次日09:25挂-1.2%低吸验证"
+  },
+  "SYS1_QUAD|2026-12-08|600108": {
+    "id": "SYS1_QUAD|2026-12-08|600108",
+    "track": "SYS1_QUAD",
+    "code": "600108",
+    "name": "亚盛集团",
+    "signal_date": "2026-12-08",
+    "signal_close": 3.14,
+    "sub_tag": "🥈四核2级·次强",
+    "pool_type": "ORTHO_QI",
+    "score": 40,
+    "lw_mp_wan": null,
+    "lw_ap_wan": null,
+    "lw_tot_wan": null,
+    "lw_tot_pct": null,
+    "lw_tier": "none",
+    "status": "PENDING",
+    "archived_at": "2026-12-08 13:12:10",
+    "note": "等待次日09:25挂-1.2%低吸验证"
   }
 }
