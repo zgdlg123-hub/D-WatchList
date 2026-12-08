@@ -13,20 +13,5 @@
       "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
     },
     "updated_at": "2026-12-07 14:59:49"
-  },
-  "603499": {
-    "code": "603499",
-    "name": "翔港科技",
-    "hold_cost": 9.163,
-    "hold_peak": 9.37,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-07",
-    "strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_d2_split_ma5",
-      "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
-    },
-    "updated_at": "2026-12-07 14:59:34"
   }
 }
