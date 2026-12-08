@@ -1,4 +1,4 @@
-name: 🐉 朋友龙头量化模型 · 6年全主板穿越牛熊实测
+name: 🐉 朋友龙头量化模型 · 2020至今全主板穿越牛熊实测
 
 on:
   workflow_dispatch:
@@ -8,11 +8,11 @@ on:
         required: false
         default: "2020-01-01"
       end_date:
-        description: "回测结束日期 (默认 2025-12-31，也可填 2026-12-31)"
+        description: "回测结束日期 (默认 today=自动截止到今天最新交易日，也可手填 YYYY-MM-DD)"
         required: false
-        default: "2025-12-31"
+        default: "today"
       max_stocks:
-        description: "测试股数 (0=全主板3199只完整6年；填300可做15秒快速冒烟测试)"
+        description: "测试股数 (0=全主板3199只完整回测；填300可做15秒快速冒烟测试)"
         required: false
         default: "0"
 
@@ -35,29 +35,36 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy pandas requests
 
-      - name: 4. 恢复 6 年主板日线缓存（命中后仅需 15 秒跑完）
+      - name: 4. 计算今日北京时间日期（用于缓存自动保鲜）
+        id: bj
+        run: |
+          BJ_DATE=$(TZ='Asia/Shanghai' date +'%Y-%m-%d')
+          echo "today=${BJ_DATE}" >> "$GITHUB_OUTPUT"
+          echo "当前北京时间日期: ${BJ_DATE}"
+
+      - name: 5. 恢复主板历史日线缓存（跨日自动补拉最新交易日）
         uses: actions/cache@v4
         with:
           path: bt_cache_dragon6y
-          key: dragon6y-kline-v1-${{ github.event.inputs.end_date || '2025-12-31' }}
+          key: dragon6y-kline-v2-${{ steps.bj.outputs.today }}
           restore-keys: |
-            dragon6y-kline-v1-
+            dragon6y-kline-v2-
 
-      - name: 5. 运行 6 年穿越牛熊 A/B/C 三组实测
+      - name: 6. 运行 2020 至今穿越牛熊 A/B/C 三组实测
         run: |
           python backtest_friend_dragon_6y.py \
             --start-date "${{ github.event.inputs.start_date || '2020-01-01' }}" \
-            --end-date "${{ github.event.inputs.end_date || '2025-12-31' }}" \
+            --end-date "${{ github.event.inputs.end_date || 'today' }}" \
             --max-stocks "${{ github.event.inputs.max_stocks || '0' }}" \
             --workers 20 \
             --cache-dir bt_cache_dragon6y \
             --out-md dragon6y_report.md \
             --out-csv dragon6y_summary.csv
 
-      - name: 6. 上传战报文件（Markdown + CSV）
+      - name: 7. 上传战报文件（Markdown + CSV）
         uses: actions/upload-artifact@v4
         with:
-          name: friend-dragon-6y-report
+          name: friend-dragon-today-report
           path: |
             dragon6y_report.md
             dragon6y_summary.csv
