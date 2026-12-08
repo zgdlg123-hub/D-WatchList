@@ -333,7 +333,16 @@
     "signal_pct": 4.88,
     "signal_win": 53.8,
     "signal_turn": 3.5,
-    "real_industry": "一般零售"
+    "real_industry": "一般零售",
+    "hold_cost": 19.11,
+    "hold_peak": 19.11,
+    "hold_date": "2026-12-08",
+    "hold_strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_v25_smart",
+      "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
+    }
   },
   {
     "code": "003010",
@@ -389,7 +398,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 6.0,
+          "score_bonus": 6,
           "dr_t0": 2.9,
           "dr_3d_w": 5.72,
           "inflection": false,
