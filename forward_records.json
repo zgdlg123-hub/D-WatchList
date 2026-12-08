@@ -2966,9 +2966,10 @@
     "lw_tier": "none",
     "lw_multi": "⚪ 待验",
     "lw_short": "⚪ 待验",
-    "status": "PENDING",
+    "status": "MISSED",
     "archived_at": "2026-12-07 10:02:48",
-    "note": "等待次日09:25挂-2.0%低吸验证"
+    "note": "次日开盘+2.1%超出[-3.5%,+1.0%]作废",
+    "entry_date": "2026-12-08"
   },
   "SYS2_F05|2026-12-07|003010": {
     "id": "SYS2_F05|2026-12-07|003010",
@@ -2987,9 +2988,10 @@
     "lw_tier": "none",
     "lw_multi": "⚪ 待验",
     "lw_short": "⚪ 待验",
-    "status": "PENDING",
+    "status": "MISSED",
     "archived_at": "2026-12-07 10:36:53",
-    "note": "等待次日09:25挂-2.0%低吸验证"
+    "note": "次日开盘+2.3%超出[-3.5%,+1.0%]作废",
+    "entry_date": "2026-12-08"
   },
   "SYS2_F05|2026-12-07|002568": {
     "id": "SYS2_F05|2026-12-07|002568",
@@ -3008,9 +3010,10 @@
     "lw_tier": "none",
     "lw_multi": "⚪ 待验",
     "lw_short": "⚪ 待验",
-    "status": "PENDING",
+    "status": "MISSED",
     "archived_at": "2026-12-07 11:01:50",
-    "note": "等待次日09:25挂-2.0%低吸验证"
+    "note": "次日开盘+1.4%超出[-3.5%,+1.0%]作废",
+    "entry_date": "2026-12-08"
   },
   "SYS3_ULTRA|2026-12-07|601633": {
     "id": "SYS3_ULTRA|2026-12-07|601633",
@@ -3029,15 +3032,15 @@
     "lw_tier": "green",
     "lw_multi": "⚪ 当日首验",
     "lw_short": "🟢 双红共振(主力持续强吸) · 大段+81.7% / 小段+81.7%",
-    "status": "PENDING",
+    "status": "MISSED",
     "archived_at": "2026-12-07 14:56:03",
-    "entry_date": "2026-12-07",
+    "entry_date": "2026-12-08",
     "entry_price": 12.25,
     "exit_date": "",
     "hold_days": 0,
     "primary_ret": -0.2,
     "alt_ret": 0.0,
-    "note": "等待次日09:25挂-1.5%低吸验证"
+    "note": "次日未触及-1.5%挂单位(12.06)"
   },
   "SYS3_ULTRA|2026-12-07|601969": {
     "id": "SYS3_ULTRA|2026-12-07|601969",
@@ -3056,14 +3059,52 @@
     "lw_tier": "green",
     "lw_multi": "⚪ 当日首验",
     "lw_short": "⚪ 大小段多空均衡 · 大段+45.1% / 小段+45.1%",
-    "status": "PENDING",
+    "status": "MISSED",
     "archived_at": "2026-12-07 14:56:03",
-    "entry_date": "2026-12-07",
+    "entry_date": "2026-12-08",
     "entry_price": 7.02,
     "exit_date": "",
     "hold_days": 0,
     "primary_ret": -0.2,
     "alt_ret": 0.0,
-    "note": "等待次日09:25挂-1.5%低吸验证"
+    "note": "次日未触及-1.5%挂单位(6.90)"
+  },
+  "SYS1_QUAD|2026-12-08|603042": {
+    "id": "SYS1_QUAD|2026-12-08|603042",
+    "track": "SYS1_QUAD",
+    "code": "603042",
+    "name": "华脉科技",
+    "signal_date": "2026-12-08",
+    "signal_close": 11.86,
+    "sub_tag": "🥇四核1级·最强",
+    "pool_type": "LOW_QI",
+    "score": 42,
+    "lw_mp_wan": null,
+    "lw_ap_wan": null,
+    "lw_tot_wan": null,
+    "lw_tot_pct": null,
+    "lw_tier": "none",
+    "status": "PENDING",
+    "archived_at": "2026-12-08 09:46:20",
+    "note": "等待次日09:25挂-1.2%低吸验证"
+  },
+  "SYS1_QUAD|2026-12-08|001360": {
+    "id": "SYS1_QUAD|2026-12-08|001360",
+    "track": "SYS1_QUAD",
+    "code": "001360",
+    "name": "南矿集团",
+    "signal_date": "2026-12-08",
+    "signal_close": 18.15,
+    "sub_tag": "🥇四核1级·最强",
+    "pool_type": "LOW_QI",
+    "score": 41,
+    "lw_mp_wan": null,
+    "lw_ap_wan": null,
+    "lw_tot_wan": null,
+    "lw_tot_pct": null,
+    "lw_tier": "none",
+    "status": "PENDING",
+    "archived_at": "2026-12-08 09:46:20",
+    "note": "等待次日09:25挂-1.2%低吸验证"
   }
 }
