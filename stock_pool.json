@@ -1,5 +1,13 @@
 [
   {
+    "code": "000062",
+    "name": "深圳华强",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-08"
+  },
+  {
     "code": "001318",
     "name": "阳光乳业",
     "group": "手动自选",
@@ -90,8 +98,8 @@
     "signal_reason": "主图+资金+雷达",
     "signal_prime5": false,
     "signal_pct": 6.97,
-    "signal_win": 28.0,
-    "signal_turn": 2.0
+    "signal_win": 28,
+    "signal_turn": 2
   },
   {
     "code": "601086",
@@ -135,7 +143,7 @@
     "signal_prime5": true,
     "signal_pct": 4.29,
     "signal_win": 30.6,
-    "signal_turn": 2.0
+    "signal_turn": 2
   },
   {
     "code": "000036",
@@ -157,7 +165,7 @@
     "signal_prime5": true,
     "signal_pct": 4.67,
     "signal_win": 14.8,
-    "signal_turn": 2.0
+    "signal_turn": 2
   },
   {
     "code": "002695",
@@ -289,7 +297,7 @@
     "signal_prime5": true,
     "signal_pct": 4.53,
     "signal_win": 33.1,
-    "signal_turn": 5.0
+    "signal_turn": 5
   },
   {
     "code": "002615",
@@ -354,7 +362,7 @@
     "signal_reason": "主图+量资筹+强弱雷达",
     "signal_prime5": false,
     "signal_pct": 4.91,
-    "signal_win": 19.0,
+    "signal_win": 19,
     "signal_turn": 2.6
   },
   {
@@ -490,7 +498,7 @@
     "signal_prime5": false,
     "signal_pct": 4.24,
     "signal_win": 50.7,
-    "signal_turn": 4.0
+    "signal_turn": 4
   },
   {
     "code": "600613",
@@ -790,7 +798,7 @@
         "hist_dark_audit": {
           "zone": "GREEN",
           "pass_audit": true,
-          "score_bonus": 6.0,
+          "score_bonus": 6,
           "dr_t0": 11.08,
           "dr_3d_w": 11.5,
           "inflection": false,
