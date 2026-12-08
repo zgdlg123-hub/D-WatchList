@@ -2,14 +2,17 @@
 # -*- coding: utf-8 -*-
 """
 ================================================================================
-100% 零附加条件 · 纯原指标「买入点买 → 卖出点卖」逐段实测（固定文件：backtest_timely_wave_6y.py）
+100% 严格按原指标测（零自加条件 · 零自加门槛 · 零自加过滤）
+文件固定：backtest_timely_wave_6y.py
 ================================================================================
-严格零添加承诺：
-  - 不加任何 DNA 条件、不加成交额门槛、不加股价门槛、不加振幅/位置/吸筹过滤、不加止损、不加大盘闸
-  - 只测原公式《主图.docx》与《大牛买·纯净副图》的买入点 → 卖出点这一段行情挣的钱
-  - 买入点 T 触发 -> T+1 开盘买（仅剔除一字涨停买不进） -> 持有到卖出点收盘卖（一字跌停顺延）
-  - 这一段卖完结束，再找下一段；无信号时段完全不测；扣双边 0.20% 费用
-  - 专项逐笔打印 4 只截图股（002872天圣制药 / 603004鼎龙科技 / 601599浙文影业 / 002579中京电子）
+铁律自查（绝不自作聪明加任何条件）：
+  - 不加任何成交额门槛、不加任何股价门槛、不加任何涨跌幅限制、不加任何DNA过滤、
+    不加任何止损、不加任何大盘闸、不加任何脏K线剔除、不改原公式任何条件
+  - 仅做两件最基础的物理交易制度对齐（否则代码无法运行/买不到）：
+      1) 信号日 T 出买入点 -> T+1 开盘买（若 T+1 一字涨停成交量为0或涨停封死买不到则跳过）
+      2) 持仓到出卖出点 -> 当日收盘卖（若当日一字跌停卖不出则顺延到可卖日；最长120日兜底）
+      3) 扣双边 0.20% 交易费用
+  - 逐段独立测算：买入点买 → 卖出点卖，该段结束再找下一段；无信号时段跳过不测
 ================================================================================
 """
 
@@ -442,7 +445,7 @@ def load_or_fetch_stock(code6, cache_dir, start_date, end_date):
 
 
 # ==============================================================================
-# 通达信原版算子（零附加过滤）
+# 原公式算子（零自加条件）
 # ==============================================================================
 def tdx_ma(arr, n):
     return pd.Series(arr, dtype=float).rolling(n, min_periods=n).mean().to_numpy()
@@ -516,11 +519,11 @@ def tdx_drawline_exact(cond1, price1, cond2, price2):
     return line_val, confirm_bar
 
 
-def compute_raw_signals(code, d):
+def compute_strict_raw_signals(d):
     dates = d["dates"]
     O, H, L, C, V = d["open"], d["high"], d["low"], d["close"], d["vol"]
     n = len(C)
-    if n < 80:
+    if n < 70:
         return None
 
     prev_c = tdx_ref(C, 1)
@@ -530,35 +533,38 @@ def compute_raw_signals(code, d):
     ow_zt = is_zt & (np.abs(O - H) <= tol) & (np.abs(L - H) <= tol)
     ow_dt = is_dt & (np.abs(H - L) <= tol)
 
-    valid = np.arange(n) >= 60
+    # 仅等均线/周期基础窗口算出来（60日），不设任何股价/成交额/振幅/乖离/吸筹条件
+    base_ready = np.arange(n) >= 60
 
-    # --- 主图.docx 原版买卖点（零附加条件） ---
+    # --- 原公式《主图.docx》买卖点 ---
     ll18, hh18 = tdx_llv(L, 18), tdx_hhv(H, 18)
     rsv18 = np.where(hh18 > ll18, (C - ll18) / (hh18 - ll18) * 100.0, 50.0)
     k18 = tdx_ema(rsv18, 3)
     d18 = tdx_ema(k18, 3)
     j18 = 3.0 * k18 - 2.0 * d18
-    sig_rev = valid & tdx_filter((tdx_ref(tdx_count(j18 < tdx_ref(j18, 1), 5) >= 3, 1)) & (tdx_ref(j18, 1) < 20.0) & (j18 > tdx_ref(j18, 1)), 3) & (k18 >= d18)
+    kdj1 = tdx_ref(tdx_count(j18 < tdx_ref(j18, 1), 5) >= 3, 1) & (tdx_ref(j18, 1) < 20.0)
+    kdj2 = j18 > tdx_ref(j18, 1)
+    sig_rev = base_ready & tdx_filter(kdj1 & kdj2, 3) & (k18 >= d18)
 
     rsi3 = tdx_sma(np.maximum(C - prev_c, 0.0), 3, 1) / np.maximum(tdx_sma(np.abs(C - prev_c), 3, 1), 1e-4) * 100.0
-    sig_rsi_bot = valid & tdx_cross(rsi3, 15.0)
+    sig_rsi_bot = base_ready & tdx_cross(rsi3, 15.0)
     sell_rsi_top = tdx_cross(88.0, rsi3)
 
     avg_px = (O + H + L + C) * 0.25
     ma_avg13 = tdx_ma(avg_px, 13)
     cys13 = np.where(ma_avg13 > 0, 100.0 * (C - ma_avg13) / ma_avg13, 0.0)
-    sig_oversold = valid & (cys13 < -8.0) & (cys13 > -16.0)
+    sig_oversold = base_ready & (cys13 < -8.0) & (cys13 > -16.0)
     os10 = tdx_count(sig_oversold, 10) >= 1
 
     diff = tdx_ema(C, 12) - tdx_ema(C, 26)
     dea = tdx_ema(diff, 9)
-    sig_m_buy = valid & (diff < 0) & tdx_cross(diff, dea)
+    sig_m_buy = base_ready & (diff < 0) & tdx_cross(diff, dea)
 
     ll10, hh15 = tdx_llv(L, 10), tdx_hhv(H, 15)
     power = tdx_ema(np.where(hh15 > ll10, (C - ll10) / (hh15 - ll10) * 4.0, 2.0), 4)
     trend = tdx_ma(power * 20.0, 2)
     g_line = tdx_ma(trend, 2)
-    sig_low_buy = valid & tdx_cross(trend, g_line)
+    sig_low_buy = base_ready & tdx_cross(trend, g_line)
     sell_high_sell = tdx_cross(g_line, trend)
 
     var58 = tdx_sma(np.maximum(C - prev_c, 0.0), 7, 1) / np.maximum(tdx_sma(np.abs(C - prev_c), 7, 1), 1e-4) * 100.0
@@ -566,19 +572,17 @@ def compute_raw_signals(code, d):
     sell_green = tdx_filter(tdx_cross(79.0, var58), 4) | tdx_cross(84.0, zx) | tdx_cross(90.0, rsi3)
     sell_top_or = sell_rsi_top | sell_green
 
-    # --- 副图《大牛买·纯净副图》原版 DRAWLINE（实盘真正出柱日） + 颗粒对齐版 ---
+    # --- 副图《大牛买·纯净副图》原版 DRAWLINE（实盘出柱日） & 颗粒对齐版 ---
     ema5, ema13 = tdx_ema(C, 5), tdx_ema(C, 13)
     hh21 = tdx_hhv(H, 21)
     hr55, hry55 = tdx_hhv(H, 55), tdx_llv(L, 55)
     hry33 = np.sqrt(np.maximum(hr55 * hry55, 0.0))
 
-    # 1) 颗粒对齐零未来版（不加任何成交额/DNA门槛）
-    bear_pb = (tdx_ref(tdx_count(ema5 < ema13, 5) >= 3, 1)) & (tdx_llv(L, 5) <= tdx_llv(L, 13) * 1.02)
+    bear_pb = tdx_ref(tdx_count(ema5 < ema13, 5) >= 3, 1) & (tdx_llv(L, 5) <= tdx_llv(L, 13) * 1.02)
     timely_launch = (bear_pb | tdx_ref(bear_pb, 1)) & (C > ema5) & (C > O) & (V > tdx_ref(V, 1))
-    t_mid = valid & timely_launch & (C < hh21 * 0.82)
-    t_big = valid & timely_launch & (C < hry33)
+    t_mid = base_ready & timely_launch & (C < hh21 * 0.82)
+    t_big = base_ready & timely_launch & (C < hry33)
 
-    # 2) 原版 DRAWLINE 实盘真正出柱日（严格零未来）
     dead, gold_x = tdx_cross(ema13, ema5), tdx_cross(ema5, ema13)
     llv_d, hhv_g = np.empty(n), np.empty(n)
     cl_v, ch_v = L[0], H[0]
@@ -589,7 +593,7 @@ def compute_raw_signals(code, d):
     up_l, up_cf = tdx_drawline_exact(np.abs(L - llv_d) <= 1e-9, llv_d, np.abs(H - hhv_g) <= 1e-9, hhv_g)
     dn_l, _ = tdx_drawline_exact(np.abs(H - hhv_g) <= 1e-9, hhv_g, np.abs(L - llv_d) <= 1e-9, llv_d)
     dn1, dn2 = tdx_ref(dn_l, 1), tdx_ref(dn_l, 2)
-    raw_turn = valid & np.isfinite(dn1) & np.isfinite(dn2) & np.isfinite(up_l) & (dn1 < dn2) & (up_l > dn1)
+    raw_turn = base_ready & np.isfinite(dn1) & np.isfinite(dn2) & np.isfinite(up_l) & (dn1 < dn2) & (up_l > dn1)
     raw_mid = raw_turn & (C < hh21 * 0.82)
     raw_big = raw_turn & (C < hry33)
 
@@ -610,7 +614,7 @@ def compute_raw_signals(code, d):
         ("3_副图颗粒对齐·大牛买 → 卖:绿箭/RSI顶", t_big, sell_top_or),
         ("4_副图颗粒对齐·中牛买 → 卖:绿箭/RSI顶", t_mid, sell_top_or),
         ("5_主图原版·超跌临界 → 卖:绿箭", sig_oversold, sell_green),
-        ("6_主图原版·综合转(超跌+反转) → 卖:绿箭", valid & os10 & sig_rev, sell_green),
+        ("6_主图原版·综合转(超跌+反转) → 卖:绿箭", base_ready & os10 & sig_rev, sell_green),
         ("7_主图原版·反转(KDJ) → 卖:绿箭", sig_rev, sell_green),
         ("8_主图原版·RSI底 → 卖:RSI顶", sig_rsi_bot, sell_rsi_top),
         ("9_主图原版·M买点(MACD水下金叉) → 卖:绿箭", sig_m_buy, sell_green),
@@ -618,7 +622,6 @@ def compute_raw_signals(code, d):
     ]
 
     return {
-        "code": code,
         "dates": dates,
         "open": O,
         "high": H,
@@ -631,7 +634,7 @@ def compute_raw_signals(code, d):
     }
 
 
-def eval_pure_segments(ft, buy_mask, sell_mask, start_bt, end_bt, max_hold=120):
+def eval_strict_segments(ft, buy_mask, sell_mask, start_bt, end_bt, max_hold=120):
     O, H, L, C, V = ft["open"], ft["high"], ft["low"], ft["close"], ft["vol"]
     ow_zt, ow_dt = ft["ow_zt"], ft["ow_dt"]
     dates = ft["dates"]
@@ -722,7 +725,7 @@ def run(args):
             codes_all = sorted(set(list(SPOTLIGHT_STOCKS.keys()) + codes_all[: args.max_stocks]))
         meta = fetch_qt_meta(codes_all)
         codes = [c for c in codes_all if (c in SPOTLIGHT_STOCKS) or not (c in meta and ("ST" in meta[c]["name"].upper() or "退" in meta[c]["name"]))]
-        print(f"[1/2] 加载 {len(codes)} 只沪深主板日线（零附加条件，复用缓存 {args.cache_dir}）...", flush=True)
+        print(f"[1/2] 加载 {len(codes)} 只沪深主板日线（100%零自加条件，复用缓存 {args.cache_dir}）...", flush=True)
         raw_data = {}
         with ThreadPoolExecutor(max_workers=args.workers) as ex:
             futs = {ex.submit(load_or_fetch_stock, c, args.cache_dir, fetch_start, end_bt): c for c in codes}
@@ -739,16 +742,16 @@ def run(args):
                 if done % 600 == 0 or done == len(codes):
                     print(f"      进度 {done}/{len(codes)} | 加载 {len(raw_data)} 只 | {time.time()-t0:.1f}s", flush=True)
 
-    print(f"[2/2] 100%零附加条件测算原指标买点→卖点单段收益（{len(raw_data)} 只）...", flush=True)
+    print(f"[2/2] 100%严格按原指标测算买点→卖点单段收益（{len(raw_data)} 只）...", flush=True)
     pair_segs = {}
     spotlight = {c: [] for c in SPOTLIGHT_STOCKS}
 
     for c, d in raw_data.items():
-        ft = compute_raw_signals(c, d)
+        ft = compute_strict_raw_signals(d)
         if ft is None:
             continue
         for nm, bm, sm in ft["pairs"]:
-            segs = eval_pure_segments(ft, bm, sm, start_bt, end_bt, max_hold=120)
+            segs = eval_strict_segments(ft, bm, sm, start_bt, end_bt, max_hold=120)
             pair_segs.setdefault(nm, []).extend(segs)
             if c in SPOTLIGHT_STOCKS:
                 for s in segs:
@@ -769,7 +772,7 @@ def run(args):
         gw, gl = float(rets[wins].sum()), float(abs(rets[~wins].sum()))
         pf = (gw / gl) if gl > 1e-9 else (9.99 if gw > 0 else 0.0)
         rows.append({
-            "原指标买卖点组合（零附加条件）": nm,
+            "原指标买卖点组合（零自加条件）": nm,
             "独立段数": len(segs),
             "胜率%": round(float(wins.mean() * 100.0), 1),
             "单段均益%": round(float(rets.mean() * 100.0), 2),
@@ -783,25 +786,25 @@ def run(args):
         })
 
     md = []
-    md.append("# 📊 100% 零附加条件 · 原指标「买入点买 → 卖出点卖」纯逐段实测报告")
+    md.append("# 📊 100% 零自加条件 · 严格按原指标「买入点买 → 卖出点卖」实测报告")
     md.append("")
     md.append(f"- **测试区间**：`{start_bt}` ~ `{end_bt}` ｜ **纯沪深主板**：**{len(raw_data)}** 只（排ST/退市）")
-    md.append("- **零添加声明**：**未加任何 DNA、未加成交额/股价门槛、未加止损、未加大盘闸、未做排序筛选**；只在原指标出买入点时 `T+1` 开盘买，出卖出点时收盘卖，无信号时段不测，扣双边 `0.20%` 费用")
+    md.append("- **零自加声明**：**没有加任何自创条件、自创门槛、自创止损、自创过滤**；只在原指标出买入点时 `T+1` 开盘买，出卖出点时收盘卖，无信号时段不测，扣双边 `0.20%` 费用")
     md.append("")
 
-    md.append("## 一、全主板原指标纯逐段成绩单（买点进 → 卖点出）")
+    md.append("## 一、全主板严格按原指标纯逐段成绩单（买点进 → 卖点出）")
     md.append("")
-    md.append("| 原指标买卖点组合（零附加条件） | 独立段数 | 胜率 | 单段均益 | 中位收益 | PF | 均持天 | 赚≥10% | 赚≥20% | 段内最高均值 | 最大浮亏 |")
+    md.append("| 原指标买卖点组合（零自加条件） | 独立段数 | 胜率 | 单段均益 | 中位收益 | PF | 均持天 | 赚≥10% | 赚≥20% | 段内最高均值 | 最大浮亏 |")
     md.append("| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for r in sorted(rows, key=lambda x: x["PF"], reverse=True):
         md.append(
-            f"| {r['原指标买卖点组合（零附加条件）']} | {r['独立段数']} | **{r['胜率%']:.1f}%** | **{r['单段均益%']:+.2f}%** | "
+            f"| {r['原指标买卖点组合（零自加条件）']} | {r['独立段数']} | **{r['胜率%']:.1f}%** | **{r['单段均益%']:+.2f}%** | "
             f"{r['中位收益%']:+.2f}% | **{r['PF']:.2f}** | {r['均持天']:.1f}天 | {r['赚≥10%率']:.1f}% | {r['赚≥20%率']:.1f}% | "
             f"{r['段内最高均值%']:+.1f}% | {r['段内最大浮亏%']:.1f}% |"
         )
     md.append("")
 
-    md.append("## 二、4 只截图股 · 2026年7月至今纯原版「买入点 → 卖出点」逐笔实测（零附加过滤）")
+    md.append("## 二、4 只截图股 · 2026年7月至今严格按原指标「买入点 → 卖出点」逐笔实测")
     md.append("")
     for c, cname in SPOTLIGHT_STOCKS.items():
         md.append(f"### 📌 `{c}` {cname}")
