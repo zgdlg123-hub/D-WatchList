@@ -215,9 +215,9 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 6.0,
-          "dr_t0": 42.33,
-          "dr_3d_w": 42.33,
-          "inflection": false,
+          "dr_t0": 1808.18,
+          "dr_3d_w": 1288.81,
+          "inflection": true,
           "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
         },
         "final_score": 93.55
@@ -286,9 +286,9 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 6.0,
-          "dr_t0": 31.62,
-          "dr_3d_w": 31.62,
-          "inflection": false,
+          "dr_t0": 1570.63,
+          "dr_3d_w": 1117.98,
+          "inflection": true,
           "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
         },
         "final_score": 95.91
@@ -357,9 +357,9 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 6.0,
-          "dr_t0": 12.51,
-          "dr_3d_w": 12.51,
-          "inflection": false,
+          "dr_t0": 366.77,
+          "dr_3d_w": 262.57,
+          "inflection": true,
           "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
         },
         "final_score": 93.68
@@ -428,9 +428,9 @@
           "zone": "GREEN",
           "pass_audit": true,
           "score_bonus": 6.0,
-          "dr_t0": 13.8,
-          "dr_3d_w": 13.8,
-          "inflection": false,
+          "dr_t0": 922.13,
+          "dr_3d_w": 654.98,
+          "inflection": true,
           "reason": "暗盘强点火/边际拐点加速，优先生效(+6分)"
         },
         "final_score": 94.64
@@ -472,7 +472,7 @@
     "hit_times": 1,
     "v98_tag": "🔥超短圣杯·🛡️C档稳健",
     "hold_cost": 9.163,
-    "hold_peak": 9.163,
+    "hold_peak": 9.37,
     "hold_date": "2026-12-07",
     "hold_strategy_id": "sys1_quad",
     "exit_profile": {
@@ -480,6 +480,7 @@
       "rule_id": "sys1_d2_split_ma5",
       "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
     },
-    "real_industry": "包装印刷"
+    "real_industry": "包装印刷",
+    "hold_dd_pct": 3.5
   }
 ]
