@@ -2,12 +2,16 @@
 # -*- coding: utf-8 -*-
 """
 ================================================================================
-颗粒度对齐 · 及时起爆三档牛买 & 波段高点吃肉实测引擎（2020至今全主板）
+单段波段实测引擎 · 《主图.docx + 大牛买纯净副图》逐段买卖闭环 & 启动DNA提取
 ================================================================================
-核心回答用户两个问题：
-  1) 颗粒度对齐后（剔除 DRAWLINE 2~3天未来滞后），信号能否更及时买入、抓住起爆点？
-  2) 从及时买入点到波段最高点（30日/60日）理论能吃多少肉？按「一直涨一直拿、差不多卖掉」
-     的实战波段卖法（骑红线EMA5 / 骑EMA10+RSI逃顶 / 动态回撤锁利），实盘到底能把几成肉装进口袋？
+严格按用户思路设计（逐段独立测算，绝不贯穿死拿）：
+  1) 副图《大牛买·纯净副图》辅助定位起爆区，主图《主图.docx》买入点进场，
+     主图自带文字/图标卖出点（高卖 / ↓←RSI顶 / 卖出）止盈离场；
+  2) 同股一旦买入，在该段未卖出前屏蔽重复信号——「一段行情结束，再找下一段行情」；
+  3) 同时统计：单段胜率、单段均益、PF、平均持仓天数、单段抓到>=10%/>=20%大肉率、
+     单段内最高点理论肉与实际吃肉比例、以及逐段接力 3 仓复利曲线；
+  4) 自动拆解「大肉段(>=+10%) vs 亏损段(<=-3%)」买入当天收盘的零未来特征画像，
+     直接找出能提前把真启动点选出来的核心条件。
 ================================================================================
 """
 
@@ -431,7 +435,7 @@ def load_or_fetch_stock(code6, cache_dir, start_date, end_date):
 
 
 # ==============================================================================
-# 通达信精准算子（100% 因果无未来）
+# 通达信精准算子
 # ==============================================================================
 def tdx_ma(arr, n):
     return pd.Series(arr, dtype=float).rolling(n, min_periods=n).mean().to_numpy()
@@ -487,119 +491,222 @@ def tdx_filter(cond, n):
     return out
 
 
-def compute_timely_features(code, d, date_to_idx):
+def tdx_barslast(cond):
+    out = np.full(len(cond), 9999, dtype=np.int32)
+    last = -1
+    for i in range(len(cond)):
+        if cond[i]:
+            last = i
+        if last >= 0:
+            out[i] = i - last
+    return out
+
+
+def calc_real_weekly_aa(dates, H, L, C):
+    n = len(C)
+    dt_idx = pd.to_datetime(dates)
+    wk_key = (dt_idx - pd.to_timedelta(dt_idx.weekday, unit="D")).to_numpy()
+    is_wk_end = np.zeros(n, dtype=bool)
+    is_wk_end[-1] = True
+    is_wk_end[:-1] = wk_key[:-1] != wk_key[1:]
+
+    aa4 = np.zeros(n, dtype=bool)
+    aa2 = np.zeros(n, dtype=bool)
+    e12_p, e26_p, dif_p, k_p = C[0], C[0], 0.0, 50.0
+    wk_h, wk_l = [], []
+    ch, cl, nw = H[0], L[0], True
+    for i in range(n):
+        if nw:
+            ch, cl, nw = H[i], L[i], False
+        else:
+            if H[i] > ch:
+                ch = H[i]
+            if L[i] < cl:
+                cl = L[i]
+        e12 = e12_p * (11.0 / 13.0) + C[i] * (2.0 / 13.0)
+        e26 = e26_p * (25.0 / 27.0) + C[i] * (2.0 / 27.0)
+        dif = e12 - e26
+        if len(wk_h) >= 2:
+            aa4[i] = dif > dif_p
+        h9 = max([ch] + wk_h[-8:])
+        l9 = min([cl] + wk_l[-8:])
+        rsv = ((C[i] - l9) / (h9 - l9) * 100.0) if h9 > l9 else 50.0
+        k_now = k_p * (2.0 / 3.0) + rsv * (1.0 / 3.0)
+        if len(wk_h) >= 9:
+            aa2[i] = k_now > k_p
+        if is_wk_end[i]:
+            e12_p, e26_p, dif_p, k_p = e12, e26, dif, k_now
+            wk_h.append(ch)
+            wk_l.append(cl)
+            nw = True
+    return aa4, aa2
+
+
+def tdx_drawline_exact(cond1, price1, cond2, price2):
+    n = len(cond1)
+    line_val = np.full(n, np.nan, dtype=float)
+    confirm_bar = np.full(n, -1, dtype=np.int32)
+    s_idx, s_val = -1, np.nan
+    for i in range(n):
+        if cond1[i] and np.isfinite(price1[i]):
+            s_idx, s_val = i, price1[i]
+        elif cond2[i] and s_idx >= 0 and i > s_idx and np.isfinite(price2[i]):
+            e_idx, e_val = i, price2[i]
+            span = float(e_idx - s_idx)
+            for k in range(s_idx, e_idx + 1):
+                line_val[k] = s_val + (e_val - s_val) * ((k - s_idx) / span)
+                confirm_bar[k] = e_idx
+            s_idx = -1
+    return line_val, confirm_bar
+
+
+def compute_segment_features(code, d, date_to_idx):
     dates = d["dates"]
     O, H, L, C, V = d["open"], d["high"], d["low"], d["close"], d["vol"]
     n = len(C)
-    if n < 80:
+    if n < 85:
         return None
 
     prev_c = tdx_ref(C, 1)
+    pct = (C / np.maximum(prev_c, 1e-6) - 1.0) * 100.0
     tol = np.maximum(0.015, np.nan_to_num(prev_c, nan=0.0) * 0.002)
     is_zt = (prev_c > 0) & (C >= prev_c * 1.0995) & (np.abs(C - H) <= tol)
     is_dt = (prev_c > 0) & (C <= prev_c * 0.9005)
-    is_oneword_zt = is_zt & (np.abs(O - H) <= tol) & (np.abs(L - H) <= tol)
-    is_oneword_dt = is_dt & (np.abs(H - L) <= tol)
+    ow_zt = is_zt & (np.abs(O - H) <= tol) & (np.abs(L - H) <= tol)
+    ow_dt = is_dt & (np.abs(H - L) <= tol)
 
     valid = np.arange(n) >= 65
 
-    # --- 基础均线与原公式低位标尺 ---
-    ema3 = tdx_ema(C, 3)
-    ema5 = tdx_ema(C, 5)
-    ema10 = tdx_ema(C, 10)
-    ema13 = tdx_ema(C, 13)
-    ema20 = tdx_ema(C, 20)
-
-    avg_px = (O + H + L + C) * 0.25
-    ma_avg13 = tdx_ma(avg_px, 13)
-    cys13 = np.where(ma_avg13 > 0, 100.0 * (C - ma_avg13) / ma_avg13, 0.0)
-    hh21 = tdx_hhv(H, 21)
-    hr55, hry55 = tdx_hhv(H, 55), tdx_llv(L, 55)
-    hry33 = np.sqrt(np.maximum(hr55 * hry55, 0.0))
-
-    # --- 指标1底部铺垫与逃顶信号 ---
+    # ==================== 主图.docx 全部买点与卖点 1:1 还原 ====================
+    # 1) 反转(KDJ)
     ll18, hh18 = tdx_llv(L, 18), tdx_hhv(H, 18)
     rsv18 = np.where(hh18 > ll18, (C - ll18) / (hh18 - ll18) * 100.0, 50.0)
     k18 = tdx_ema(rsv18, 3)
     d18 = tdx_ema(k18, 3)
     j18 = 3.0 * k18 - 2.0 * d18
-    kdj_rev = tdx_filter((tdx_ref(tdx_count(j18 < tdx_ref(j18, 1), 5) >= 3, 1)) & (tdx_ref(j18, 1) < 20.0) & (j18 > tdx_ref(j18, 1)), 3) & (k18 >= d18)
+    sig_rev = valid & tdx_filter((tdx_ref(tdx_count(j18 < tdx_ref(j18, 1), 5) >= 3, 1)) & (tdx_ref(j18, 1) < 20.0) & (j18 > tdx_ref(j18, 1)), 3) & (k18 >= d18)
 
-    rsi3 = tdx_sma(np.maximum(C - prev_c, 0.0), 3, 1) / np.maximum(tdx_sma(np.abs(C - prev_c), 3, 1), 1e-4) * 100.0
-    rsi_bot = tdx_cross(rsi3, 15.0)
-    oversold = (cys13 < -8.0) & (cys13 > -16.0)
+    # 2) 吸筹柱 AR999
     ar22 = tdx_ref(L, 1)
     ar33 = tdx_sma(np.abs(L - ar22), 3, 1) / np.maximum(tdx_sma(np.maximum(L - ar22, 0.0), 3, 1), 1e-4) * 100.0
     ar44 = tdx_ema(ar33 * 10.0, 3)
     ar888 = tdx_ema(np.where(L <= tdx_llv(L, 13), (ar44 + tdx_hhv(ar44, 13) * 2.0) / 2.0, 0.0), 3) / 618.0
     xichou = np.minimum(ar888, 100.0)
+    max_xichou10 = tdx_hhv(xichou, 10)
 
+    # 3) RSI底 & ↓←RSI顶
+    rsi3 = tdx_sma(np.maximum(C - prev_c, 0.0), 3, 1) / np.maximum(tdx_sma(np.abs(C - prev_c), 3, 1), 1e-4) * 100.0
+    sig_rsi_bot = valid & tdx_cross(rsi3, 15.0)
+    sell_rsi_top = valid & tdx_cross(88.0, rsi3)
+
+    # 4) 超跌临界 (CYS13: -16 ~ -8)
+    avg_px = (O + H + L + C) * 0.25
+    ma_avg13 = tdx_ma(avg_px, 13)
+    cys13 = np.where(ma_avg13 > 0, 100.0 * (C - ma_avg13) / ma_avg13, 0.0)
+    oversold = valid & (cys13 < -8.0) & (cys13 > -16.0)
+    os10 = tdx_count(oversold, 10) >= 1
+
+    # 5) 胜率买 (真实周线MACD/KDJ)
+    aa4, aa2 = calc_real_weekly_aa(dates, H, L, C)
+    ma2, ma6, ma13, ma26, ma29 = tdx_ma(C, 2), tdx_ma(C, 6), tdx_ma(C, 13), tdx_ma(C, 26), tdx_ma(C, 29)
+    yh1 = (((C > ma2) & (prev_c < ma2)) | ((C > ma13) & (prev_c < ma13)) | ((C > ma29) & (prev_c < ma29))) & aa4
+    yh2 = (((C > ma2) & (prev_c < ma2)) | ((C > ma6) & (prev_c < ma6)) | ((C > ma26) & (prev_c < ma26))) & aa2
+    sig_winbuy = valid & yh1 & yh2
+
+    # 6) M建仓 & M买点
     diff = tdx_ema(C, 12) - tdx_ema(C, 26)
     dea = tdx_ema(diff, 9)
-    m_buy = (diff < 0) & tdx_cross(diff, dea)
+    sig_m_build = valid & (diff < 0) & (tdx_ref(diff, 1) < tdx_ref(diff, 2)) & (diff > tdx_ref(diff, 1))
+    sig_m_buy = valid & (diff < 0) & tdx_cross(diff, dea)
 
-    base_pad10 = tdx_count(oversold | (xichou >= 3.0) | rsi_bot | kdj_rev, 10) >= 1
-    oversold10 = tdx_count(oversold, 10) >= 1
+    # 7) 综合图标（去财务后纯技术口径：10日内超跌 + 对应买点）
+    sig_zonghe_win = valid & os10 & sig_winbuy            # 综合胜（黄笑脸 / 向上黄箭头）
+    sig_zonghe_turn = valid & os10 & sig_rev              # 综合转（向上黄手指）
+    sig_zonghe_m = valid & os10 & (sig_m_build | sig_m_buy)  # 综合M（红顶小房子）
+    sig_zonghe_r = valid & os10 & sig_rsi_bot             # 综合R（红十字）
 
-    # 原指标自带高位逃顶 RSI
+    # 8) 黄金买点 (5/13/21)
+    ma5, ma21 = tdx_ma(C, 5), tdx_ma(C, 21)
+    sig_gold = valid & (tdx_barslast(tdx_cross(ma5, ma13)) <= 7) & tdx_cross(ma13, ma21) & (C > ma5) & (ma21 >= tdx_ref(ma21, 1))
+
+    # 9) 趋势「低买」 & 「高卖」
+    ll10, hh15 = tdx_llv(L, 10), tdx_hhv(H, 15)
+    power = tdx_ema(np.where(hh15 > ll10, (C - ll10) / (hh15 - ll10) * 4.0, 2.0), 4)
+    trend = tdx_ma(power * 20.0, 2)
+    g_line = tdx_ma(trend, 2)
+    sig_low_buy = valid & tdx_cross(trend, g_line)
+    sell_high_sell = valid & tdx_cross(g_line, trend)
+
+    # 10) 主图.docx 自带「卖出」（绿圆底向下箭头）
     var58 = tdx_sma(np.maximum(C - prev_c, 0.0), 7, 1) / np.maximum(tdx_sma(np.abs(C - prev_c), 7, 1), 1e-4) * 100.0
     zx = tdx_sma(np.maximum(C - prev_c, 0.0), 6, 1) / np.maximum(tdx_sma(np.abs(C - prev_c), 6, 1), 1e-4) * 100.0
-    rsi_top_sell = tdx_filter(tdx_cross(79.0, var58), 4) | tdx_cross(84.0, zx) | tdx_cross(90.0, rsi3)
+    sell_icon = valid & (tdx_filter(tdx_cross(79.0, var58), 4) | tdx_cross(84.0, zx) | tdx_cross(90.0, rsi3))
+    sell_top_or = sell_rsi_top | sell_icon
 
-    # --- 颗粒度对齐三档及时起爆（100% 零未来函数，与 tdx_timely_bull_v1.txt 完全一致） ---
-    bear_pullback = (tdx_ref(tdx_count(ema5 < ema13, 5) >= 3, 1)) & (tdx_llv(L, 5) <= tdx_llv(L, 13) * 1.02)
+    # ==================== 副图《大牛买·纯净副图》辅助定位 ====================
+    ema5, ema13 = tdx_ema(C, 5), tdx_ema(C, 13)
+    hh21 = tdx_hhv(H, 21)
+    hr55, hry55 = tdx_hhv(H, 55), tdx_llv(L, 55)
+    hry33 = np.sqrt(np.maximum(hr55 * hry55, 0.0))
 
-    # 档A：极速拐点（最早，提前1~3天）
-    fast_turn = (
-        bear_pullback
-        & (L >= tdx_ref(L, 1) * 0.995)
-        & (C > O)
-        & ((C > tdx_ref(np.maximum(O, C), 1)) | (C > ema3))
-        & (j18 > tdx_ref(j18, 1))
-    )
+    # 副图零未来及时定位（颗粒对齐：前期空头回撤 + 站上EMA5放量阳 或 极速止跌拐头 + 中/大牛低位）
+    bear_pb = (tdx_ref(tdx_count(ema5 < ema13, 5) >= 3, 1)) & (tdx_llv(L, 5) <= tdx_llv(L, 13) * 1.02)
+    sub_timely_big = valid & (bear_pb | tdx_ref(bear_pb, 1)) & (C > ema5) & (C > O) & (V > tdx_ref(V, 1)) & (C < hry33)
+    sub_timely_mid = valid & (bear_pb | tdx_ref(bear_pb, 1)) & (C > ema5) & (C > O) & (V > tdx_ref(V, 1)) & (C < hh21 * 0.82)
+    sub_timely_in5 = tdx_count(sub_timely_big | sub_timely_mid, 5) >= 1
 
-    # 档B：颗粒对齐·主升起爆（阳线站上EMA5 + EMA5上拐或突破 + 放量）
-    aligned_launch = (
-        (bear_pullback | tdx_ref(bear_pullback, 1))
-        & (C > ema5)
-        & (C > O)
-        & ((ema5 >= tdx_ref(ema5, 1)) | tdx_cross(C, ema5))
-        & (V > tdx_ref(V, 1))
-    )
+    # 副图原版 DRAWLINE 实盘真正落地日（严格无未来）
+    dead, gold_x = tdx_cross(ema13, ema5), tdx_cross(ema5, ema13)
+    llv_d, hhv_g = np.empty(n), np.empty(n)
+    cl_v, ch_v = L[0], H[0]
+    for i in range(n):
+        cl_v = L[i] if (dead[i] or L[i] < cl_v) else cl_v
+        ch_v = H[i] if (gold_x[i] or H[i] > ch_v) else ch_v
+        llv_d[i], hhv_g[i] = cl_v, ch_v
+    up_l, up_cf = tdx_drawline_exact(np.abs(L - llv_d) <= 1e-9, llv_d, np.abs(H - hhv_g) <= 1e-9, hhv_g)
+    dn_l, _ = tdx_drawline_exact(np.abs(H - hhv_g) <= 1e-9, hhv_g, np.abs(L - llv_d) <= 1e-9, llv_d)
+    dn1, dn2 = tdx_ref(dn_l, 1), tdx_ref(dn_l, 2)
+    raw_turn = valid & np.isfinite(dn1) & np.isfinite(dn2) & np.isfinite(up_l) & (dn1 < dn2) & (up_l > dn1)
+    raw_sub = raw_turn & ((C < hry33) | (C < hh21 * 0.82))
+    rt_sub = np.zeros(n, dtype=bool)
+    for idx in np.flatnonzero(raw_sub):
+        cb = int(up_cf[idx])
+        if idx <= cb < n:
+            rt_sub[cb] = True
+    rt_sub_in5 = tdx_count(rt_sub, 5) >= 1
 
-    # 档C：双线金叉确认（EMA5 上穿 EMA13）
-    gold_cross = tdx_cross(ema5, ema13) & (C > ema5)
-
-    # 三档牛买定义（对应原公式低位标尺）
-    cys_ma2 = tdx_ma(cys13, 2)
-    short_cond = (tdx_llv(cys13, 2) <= tdx_llv(cys13, 7) + 1e-6) & (tdx_count(cys13 < 0, 2) >= 1) & tdx_cross(cys13, cys_ma2)
-    mid_cond = C < (hh21 * 0.82)
-    big_cond = C < hry33
-
-    signals = {
-        "L1a_极速拐点·大牛买(最早提前1~3天)": valid & fast_turn & big_cond,
-        "L1b_极速拐点·中牛买(21日超跌18%)": valid & fast_turn & mid_cond,
-        "L1c_极速拐点·共振强牛(叠10日超跌/吸筹)": valid & fast_turn & (big_cond | mid_cond) & oversold10,
-
-        "L2a_颗粒起爆·短牛买(修CYS13·及时站EMA5)": valid & aligned_launch & short_cond,
-        "L2b_颗粒起爆·中牛买(及时站EMA5+放量)": valid & aligned_launch & mid_cond,
-        "L2c_颗粒起爆·大牛买(及时站EMA5+放量)": valid & aligned_launch & big_cond,
-        "L2d_颗粒起爆·大牛+指标1底部铺垫(双图共振)": valid & aligned_launch & big_cond & base_pad10,
-        "L2e_颗粒起爆·超跌共振强牛(10日超跌+起爆)": valid & aligned_launch & (big_cond | mid_cond) & oversold10,
-
-        "L3a_双线金叉(EMA5穿13)·大牛低位": valid & gold_cross & big_cond,
-        "L3b_双线金叉(EMA5穿13)·中牛超跌": valid & gold_cross & mid_cond,
-        "L3c_双线金叉+10日超跌(主升确认共振)": valid & gold_cross & oversold10,
-        "L3d_超跌临界+5日内颗粒起爆(最纯波段节点)": valid & oversold10 & aligned_launch & (C > ema5) & (k18 >= d18),
-    }
-
-    # 排序分（优先高弹性低位且有放量承接的标的）
+    # ==================== 启动前特征（用于反推如何提前选出大肉段） ====================
+    h60, l60 = tdx_hhv(H, 60), tdx_llv(L, 60)
+    pos60 = np.where(h60 > l60, (C - l60) / (h60 - l60), 0.5)
+    range60 = np.where(l60 > 0, (h60 - l60) / l60 * 100.0, np.nan)
     vr5 = V / np.maximum(tdx_ref(tdx_ma(V, 5), 1), 1.0)
-    score = np.clip(50.0 + np.minimum(vr5, 3.0) * 10.0 + (hry33 - C) / np.maximum(hry33, 0.01) * 100.0, 1.0, 100.0)
+    amt20_wan = tdx_ma(avg_px * V * 100.0 / 1e4, 20)
+    bias20 = (C / np.maximum(tdx_ma(C, 20), 1e-6) - 1.0) * 100.0
+
+    # 主图综合买点合集（文字买点）
+    main_any_buy = sig_zonghe_win | sig_zonghe_turn | sig_zonghe_m | sig_gold | sig_low_buy
+
+    pairs = [
+        # (方案名, 买入信号, 卖出信号)
+        ("S1_主图「综合胜(向上黄箭头)」→ 卖:「卖出(绿箭)」", sig_zonghe_win, sell_icon),
+        ("S2_主图「综合胜(向上黄箭头)」→ 卖:「高卖」", sig_zonghe_win, sell_high_sell),
+        ("S3_主图「综合转(向上黄手指)」→ 卖:「卖出(绿箭)」", sig_zonghe_turn, sell_icon),
+        ("S4_主图「综合转(向上黄手指)」→ 卖:「高卖」", sig_zonghe_turn, sell_high_sell),
+        ("S5_主图「综合M(水下MACD)」→ 卖:「卖出(绿箭)」", sig_zonghe_m, sell_icon),
+        ("S6_主图「综合R(超跌+RSI底)」→ 卖:「↓←RSI顶」", sig_zonghe_r, sell_rsi_top),
+        ("S7_主图「超跌临界」→ 卖:「卖出(绿箭)」", oversold, sell_icon),
+        ("S8_主图「黄金买点」→ 卖:「卖出(绿箭)」", sig_gold, sell_icon),
+        ("S9_主图「低买」→ 卖:「高卖」", sig_low_buy, sell_high_sell),
+        ("S10_副图「大/中牛(零未来实盘)」5日辅 + 主图买点 → 卖:「卖出(绿箭)」", valid & rt_sub_in5 & main_any_buy, sell_icon),
+        ("S11_副图「大/中牛(颗粒对齐)」5日辅 + 主图买点 → 卖:「卖出(绿箭)」", valid & sub_timely_in5 & main_any_buy, sell_icon),
+        ("S12_副图「大/中牛(颗粒对齐)」5日辅 + 主图买点 → 卖:「高卖」", valid & sub_timely_in5 & main_any_buy, sell_high_sell),
+        ("S13_副图「中牛(颗粒对齐)」+ 主图超跌/吸筹 → 卖:「RSI顶或卖出」", valid & sub_timely_mid & os10, sell_top_or),
+        ("S14_副图「大牛(颗粒对齐)」+ 主图超跌/吸筹 → 卖:「RSI顶或卖出」", valid & sub_timely_big & os10, sell_top_or),
+    ]
 
     g_idx = np.array([date_to_idx.get(str(dt)[:10], -1) for dt in dates], dtype=np.int32)
     vm = g_idx >= 0
-    if int(vm.sum()) < 80:
+    if int(vm.sum()) < 85:
         return None
 
     return {
@@ -611,145 +718,102 @@ def compute_timely_features(code, d, date_to_idx):
         "low": L[vm],
         "close": C[vm],
         "vol": V[vm],
-        "ema5": ema5[vm],
-        "ema10": ema10[vm],
-        "ema13": ema13[vm],
-        "rsi_top": rsi_top_sell[vm],
-        "ow_zt": is_oneword_zt[vm],
-        "ow_dt": is_oneword_dt[vm],
-        "score": score[vm],
-        "signals": {k: v[vm] for k, v in signals.items()},
+        "ow_zt": ow_zt[vm],
+        "ow_dt": ow_dt[vm],
+        "feat": {
+            "pos60": pos60[vm],
+            "cys13": cys13[vm],
+            "vr5": vr5[vm],
+            "pct": pct[vm],
+            "amt20_wan": amt20_wan[vm],
+            "range60": range60[vm],
+            "bias20": bias20[vm],
+            "max_xc10": max_xichou10[vm],
+        },
+        "pairs": [(nm, bm[vm], sm[vm]) for nm, bm, sm in pairs],
     }
 
 
-def eval_wave_trades(ft, mask, start_bt, end_bt):
+def run_segments_for_stock(ft, buy_mask, sell_mask, start_bt, end_bt, max_hold=60):
     """
-    从信号日 t -> T+1 开盘买入（也可兼容当日尾盘模拟，主口径严格 T+1 开盘买防未来）：
-      - 理论吃到最高点：30日/60日最高点 MFE30 / MFE60、到达最高点天数、大涨>=15%/30%/50%概率、最大浮亏 MAE30
-      - 实战「一直涨一直拿 · 差不多卖掉」三种波段卖法：
-          W1_骑红线EMA5 : 跌破-7%止损；否则收盘跌破 EMA5 离场（贴着红线吃波段）
-          W2_宽骑EMA10+RSI顶 : 跌破-8%止损；否则收盘跌破 EMA10 或 浮盈>=8%后出RSI高抛 离场
-          W3_动态回撤锁肉 : 跌破-7%止损；浮盈曾>=10%后从最高点回撤6%锁利，曾>=25%后回撤8%锁利（最长60日）
+    严格「逐段实测」：
+      - 找到买入点 t -> T+1 开盘买入（剔除一字涨停买不到）
+      - 一直持有直到主图卖出点 s 出现（收盘卖，遇一字跌停顺延；最长60日兜底）
+      - 该段行情结束于 s；下一次必须等 k > s 之后才能寻找下一段新行情（绝不重叠贯穿）
     """
     O, H, L, C, V = ft["open"], ft["high"], ft["low"], ft["close"], ft["vol"]
-    ema5, ema10, rsi_top = ft["ema5"], ft["ema10"], ft["rsi_top"]
     ow_zt, ow_dt = ft["ow_zt"], ft["ow_dt"]
-    dates, g_idx, sc = ft["dates"], ft["g_idx"], ft["score"]
+    dates, g_idx = ft["dates"], ft["g_idx"]
+    feat = ft["feat"]
     n = len(C)
 
-    idxs = np.flatnonzero(mask)
-    records = []
-    last_t = -999
+    segs = []
+    i = 0
+    while i < n - 3:
+        if not buy_mask[i]:
+            i += 1
+            continue
+        ds = str(dates[i])[:10]
+        if ds < start_bt:
+            i += 1
+            continue
+        if ds > end_bt:
+            break
+        b = i + 1
+        if b >= n - 1 or not (O[b] > 0 and V[b] > 0) or ow_zt[b]:
+            i += 1
+            continue
 
-    def _safe_exit(idx, px_cand):
-        k = idx
-        while k < n - 1 and ow_dt[k]:
-            k += 1
-        return (O[k], k) if k != idx else (px_cand, idx)
-
-    for t in idxs:
-        if t - last_t < 5:
-            continue
-        ds = str(dates[t])[:10]
-        if ds < start_bt or ds > end_bt:
-            continue
-        b = t + 1
-        if b >= n - 5:
-            continue
-        if not (O[b] > 0 and V[b] > 0) or ow_zt[b]:
-            continue
-        last_t = t
         entry = O[b]
-
-        # 理论到最高点的肉（30日 & 60日）
-        e30 = min(n, b + 31)
-        e60 = min(n, b + 61)
-        h_slice30 = H[b + 1 : e30]
-        l_slice30 = L[b + 1 : e30]
-        h_slice60 = H[b + 1 : e60]
-        if len(h_slice30) == 0:
-            continue
-        mfe30 = float(np.max(h_slice30) / entry - 1.0 - ROUND_TRIP_FEE)
-        mae30 = float(np.min(l_slice30) / entry - 1.0)
-        peak_day30 = int(np.argmax(h_slice30)) + 1
-        mfe60 = float(np.max(h_slice60) / entry - 1.0 - ROUND_TRIP_FEE)
-        peak_day60 = int(np.argmax(h_slice60)) + 1
-
-        max_k = min(n - 1, b + 60)
-
-        # --- W1: 骑红线 EMA5（破-7%硬止损，否则收盘跌破EMA5卖） ---
-        w1_ex = max_k
-        w1_px = C[max_k]
-        for k in range(b + 1, max_k + 1):
-            if L[k] <= entry * 0.93:
-                w1_px, w1_ex = _safe_exit(k, min(O[k], entry * 0.93))
+        end_k = min(n - 1, b + max_hold)
+        ex = end_k
+        hit_sell = False
+        for k in range(b + 1, end_k + 1):
+            if sell_mask[k]:
+                ex = k
+                hit_sell = True
                 break
-            if np.isfinite(ema5[k]) and C[k] < ema5[k]:
-                w1_px, w1_ex = _safe_exit(k, C[k])
-                break
-        w1_ret = w1_px / entry - 1.0 - ROUND_TRIP_FEE
-        w1_hd = w1_ex - b
+        while ex < n - 1 and ow_dt[ex]:
+            ex += 1
 
-        # --- W2: 宽骑 EMA10 + RSI高位逃顶（破-8%止损；或收盘破EMA10；或浮盈>=8%遇RSI顶） ---
-        w2_ex = max_k
-        w2_px = C[max_k]
-        for k in range(b + 1, max_k + 1):
-            if L[k] <= entry * 0.92:
-                w2_px, w2_ex = _safe_exit(k, min(O[k], entry * 0.92))
-                break
-            if rsi_top[k] and C[k] >= entry * 1.08:
-                w2_px, w2_ex = _safe_exit(k, C[k])
-                break
-            if np.isfinite(ema10[k]) and C[k] < ema10[k] and k >= b + 2:
-                w2_px, w2_ex = _safe_exit(k, C[k])
-                break
-        w2_ret = w2_px / entry - 1.0 - ROUND_TRIP_FEE
-        w2_hd = w2_ex - b
+        ret = C[ex] / entry - 1.0 - ROUND_TRIP_FEE
+        hd = ex - b
+        seg_mfe = float(np.max(H[b + 1 : ex + 1]) / entry - 1.0 - ROUND_TRIP_FEE) if ex > b else ret
+        seg_mae = float(np.min(L[b + 1 : ex + 1]) / entry - 1.0) if ex > b else 0.0
 
-        # --- W3: 动态回撤移动止盈（破-7%止损；最高浮盈>=10%后从峰值回撤6%锁利，>=25%后回撤8%锁利） ---
-        w3_ex = max_k
-        w3_px = C[max_k]
-        peak_px = H[b]
-        for k in range(b + 1, max_k + 1):
-            # 先按前序峰值确定今日动态止损/锁利线（严格无日内未来）
-            peak_gain = peak_px / entry - 1.0
-            if peak_gain >= 0.25:
-                stop_line = max(entry * 1.08, peak_px * 0.92)
-            elif peak_gain >= 0.10:
-                stop_line = max(entry * 1.02, peak_px * 0.94)
-            else:
-                stop_line = entry * 0.93
-            if L[k] <= stop_line:
-                w3_px, w3_ex = _safe_exit(k, min(O[k], stop_line))
-                break
-            if H[k] > peak_px:
-                peak_px = H[k]
-        w3_ret = w3_px / entry - 1.0 - ROUND_TRIP_FEE
-        w3_hd = w3_ex - b
-
-        records.append({
+        segs.append({
             "entry_g": int(g_idx[b]),
-            "score": float(sc[t]),
-            "mfe30": mfe30,
-            "mae30": mae30,
-            "peak_day30": peak_day30,
-            "mfe60": mfe60,
-            "peak_day60": peak_day60,
-            "w1_ret": w1_ret, "w1_hd": w1_hd, "w1_ex_g": int(g_idx[w1_ex]),
-            "w2_ret": w2_ret, "w2_hd": w2_hd, "w2_ex_g": int(g_idx[w2_ex]),
-            "w3_ret": w3_ret, "w3_hd": w3_hd, "w3_ex_g": int(g_idx[w3_ex]),
+            "exit_g": int(g_idx[ex]),
+            "ret": float(ret),
+            "hd": int(hd),
+            "hit_sell": hit_sell,
+            "mfe": seg_mfe,
+            "mae": seg_mae,
+            "pos60": float(feat["pos60"][i]),
+            "cys13": float(feat["cys13"][i]),
+            "vr5": float(feat["vr5"][i]),
+            "pct": float(feat["pct"][i]),
+            "amt20_wan": float(feat["amt20_wan"][i]),
+            "range60": float(feat["range60"][i]),
+            "bias20": float(feat["bias20"][i]),
+            "max_xc10": float(feat["max_xc10"][i]),
         })
-    return records
+        # 这一段结束，跳到卖出日之后再寻找下一段行情！
+        i = ex + 1
+    return segs
 
 
-def sim_3slot(records, ret_key, ex_key, all_dates, start_bt, end_bt):
-    if not records:
+def sim_3slot_relay(segs, all_dates, start_bt, end_bt):
+    """逐段接力 3 仓实盘仿真：一段卖完立刻空出仓位接力下一段（按温和放量+低位优先排序）"""
+    if not segs:
         return 0.0, 0.0, 0.0, "0/0", {}
     by_e = {}
-    for r in records:
-        by_e.setdefault(r["entry_g"], []).append(r)
+    for s in segs:
+        # 过滤极端放量出货与僵尸股做接力排序：越接近 vr5=1.4 且 pos60 低越靠前
+        sc = 100.0 - abs(min(s["vr5"], 5.0) - 1.4) * 15.0 - s["pos60"] * 30.0
+        by_e.setdefault(s["entry_g"], []).append((sc, s))
     for g in by_e:
-        by_e[g].sort(key=lambda x: x["score"], reverse=True)
+        by_e[g].sort(key=lambda x: x[0], reverse=True)
 
     eq, peak, max_dd = 1.0, 1.0, 0.0
     active = []
@@ -777,10 +841,9 @@ def sim_3slot(records, ret_key, ex_key, all_dates, start_bt, end_bt):
         if cands and len(active) < 3:
             free = 3 - len(active)
             cap = eq / 3.0
-            for tr in cands[:free]:
-                active.append((tr[ex_key], cap, tr[ret_key]))
+            for _, tr in cands[:free]:
+                active.append((tr["exit_g"], cap, tr["ret"]))
         y_en[yr] = eq
-
     for ex_g, cap, ret in active:
         eq += cap * ret
     y_rets = {}
@@ -797,19 +860,8 @@ def sim_3slot(records, ret_key, ex_key, all_dates, start_bt, end_bt):
     return comp, max_dd, calmar, f"{pos_y}/{tot_y}", y_rets
 
 
-def stat_ret(arr):
-    if len(arr) == 0:
-        return 0.0, 0.0, 0.0
-    a = np.asarray(arr, dtype=float)
-    w = a > 0
-    gw = float(a[w].sum())
-    gl = float(abs(a[~w].sum()))
-    pf = (gw / gl) if gl > 1e-9 else (9.99 if gw > 0 else 0.0)
-    return float(a.mean() * 100.0), float(w.mean() * 100.0), pf
-
-
-def build_synthetic(n_stocks=100, n_days=420):
-    rng = np.random.default_rng(19)
+def build_synthetic(n_stocks=90, n_days=420):
+    rng = np.random.default_rng(23)
     codes = get_mainboard_codes()[:n_stocks]
     bdates = pd.bdate_range("2023-01-03", periods=n_days).strftime("%Y-%m-%d").to_numpy()
     raw = {}
@@ -860,115 +912,121 @@ def run(args):
     all_dates = np.array(sorted({str(x)[:10] for d in raw_data.values() for x in d["dates"]}))
     date_to_idx = {str(d): i for i, d in enumerate(all_dates)}
 
-    print(f"[2/2] 测算颗粒度对齐及时起爆 & 波段最高点吃肉闭环（{len(raw_data)} 只）...", flush=True)
-    sig_recs = {}
+    print(f"[2/2] 逐段实测《主图.docx 买点 → 卖点》独立波段 & 启动DNA特征提取（{len(raw_data)} 只）...", flush=True)
+    pair_segs = {}
     for c, d in raw_data.items():
-        ft = compute_timely_features(c, d, date_to_idx)
+        ft = compute_segment_features(c, d, date_to_idx)
         if ft is None:
             continue
-        for sn, mask in ft["signals"].items():
-            recs = eval_wave_trades(ft, mask, start_bt, end_bt)
-            if recs:
-                sig_recs.setdefault(sn, []).extend(recs)
-            else:
-                sig_recs.setdefault(sn, [])
+        for nm, bm, sm in ft["pairs"]:
+            segs = run_segments_for_stock(ft, bm, sm, start_bt, end_bt, max_hold=60)
+            pair_segs.setdefault(nm, []).extend(segs)
 
     actual_ds = [str(d) for d in all_dates if start_bt <= str(d) <= end_bt]
     a_st = actual_ds[0] if actual_ds else start_bt
     a_en = actual_ds[-1] if actual_ds else end_bt
 
-    md = []
-    md.append("# 🎯 颗粒度对齐 · 零未来及时起爆三档牛买 & 波段高点吃肉实测报告")
-    md.append("")
-    md.append(f"- **测试区间**：`{a_st}` ~ `{a_en}`（共 **{len(actual_ds)}** 个交易日） ｜ **纯沪深主板**：**{len(raw_data)}** 只（排ST/退市）")
-    md.append("- **颗粒度对齐说明**：彻底替换原 `DRAWLINE` 2~3天未来滞后，改为**当日收盘即可定型、T+1开盘直买**（剔一字涨停、扣双边 `0.20%` 费用），零大盘闸、零低吸门槛")
-    md.append("- **实测核心**：表一看「从买点到波段最高点理论能吃多少肉」；表二/三看「一直涨一直拿、差不多卖掉」三种波段卖法实盘真正落袋的肉、PF、3仓复利与回撤")
-    md.append("")
-
-    # 表一：理论波段最高点吃肉空间
-    md.append("## 一、及时起爆买点 → 波段最高点理论肉空间（30日 & 60日）")
-    md.append("")
-    md.append("| 及时起爆信号（100%零未来） | 笔数 | 30日最高均值 | 60日最高均值 | 均达峰日(60日) | 大涨≥15% | 大涨≥30% | 大涨≥50% | 30日最大浮亏 |")
-    md.append("| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
-
-    summary_rows = []
-    for sn in sorted(sig_recs.keys()):
-        recs = sig_recs[sn]
-        n = len(recs)
+    rows = []
+    for nm, segs in pair_segs.items():
+        n = len(segs)
         if n == 0:
             continue
-        m30 = np.array([r["mfe30"] for r in recs])
-        m60 = np.array([r["mfe60"] for r in recs])
-        mae30 = np.array([r["mae30"] for r in recs])
-        pk60 = np.array([r["peak_day60"] for r in recs])
-
-        w1_m, w1_w, w1_pf = stat_ret([r["w1_ret"] for r in recs])
-        w1_hd = float(np.mean([r["w1_hd"] for r in recs]))
-        w1_comp, w1_dd, w1_cal, w1_py, w1_yrs = sim_3slot(recs, "w1_ret", "w1_ex_g", all_dates, start_bt, end_bt)
-
-        w2_m, w2_w, w2_pf = stat_ret([r["w2_ret"] for r in recs])
-        w2_hd = float(np.mean([r["w2_hd"] for r in recs]))
-        w2_comp, w2_dd, w2_cal, w2_py, w2_yrs = sim_3slot(recs, "w2_ret", "w2_ex_g", all_dates, start_bt, end_bt)
-
-        w3_m, w3_w, w3_pf = stat_ret([r["w3_ret"] for r in recs])
-        w3_hd = float(np.mean([r["w3_hd"] for r in recs]))
-        w3_comp, w3_dd, w3_cal, w3_py, w3_yrs = sim_3slot(recs, "w3_ret", "w3_ex_g", all_dates, start_bt, end_bt)
-
-        # 大行情(60日内曾涨>=20%)样本里，W3动态回撤能吃回最高点多少比例的肉
-        big_recs = [r for r in recs if r["mfe60"] >= 0.20]
-        if big_recs:
-            cap_w2 = float(np.mean([r["w2_ret"] / max(r["mfe60"], 0.01) for r in big_recs]) * 100.0)
-            cap_w3 = float(np.mean([r["w3_ret"] / max(r["mfe60"], 0.01) for r in big_recs]) * 100.0)
-        else:
-            cap_w2, cap_w3 = 0.0, 0.0
-
-        md.append(
-            f"| {sn} | {n} | **{m30.mean()*100:+.1f}%** | **{m60.mean()*100:+.1f}%** | 第{pk60.mean():.0f}天 | "
-            f"{(m60>=0.15).mean()*100:.1f}% | {(m60>=0.30).mean()*100:.1f}% | {(m60>=0.50).mean()*100:.1f}% | {mae30.mean()*100:.1f}% |"
-        )
-        summary_rows.append({
-            "信号名称": sn, "笔数": n,
-            "30日最高均值%": round(float(m30.mean()*100), 2),
-            "60日最高均值%": round(float(m60.mean()*100), 2),
-            "大涨>=30%率%": round(float((m60>=0.30).mean()*100), 1),
-            "大涨>=50%率%": round(float((m60>=0.50).mean()*100), 1),
-            "30日最大浮亏%": round(float(mae30.mean()*100), 2),
-            "W1骑EMA5均益%": round(w1_m, 2), "W1胜率%": round(w1_w, 1), "W1_PF": round(w1_pf, 2), "W1均持天": round(w1_hd, 1),
-            "W1_3仓复利%": round(w1_comp, 1), "W1回撤%": round(w1_dd, 1), "W1正年": w1_py,
-            "W2骑EMA10+RSI均益%": round(w2_m, 2), "W2胜率%": round(w2_w, 1), "W2_PF": round(w2_pf, 2), "W2均持天": round(w2_hd, 1),
-            "W2_3仓复利%": round(w2_comp, 1), "W2回撤%": round(w2_dd, 1), "W2卡玛": round(w2_cal, 2), "W2正年": w2_py, "W2大肉捕获%": round(cap_w2, 1),
-            "W3动态回撤锁利均益%": round(w3_m, 2), "W3胜率%": round(w3_w, 1), "W3_PF": round(w3_pf, 2), "W3均持天": round(w3_hd, 1),
-            "W3_3仓复利%": round(w3_comp, 1), "W3回撤%": round(w3_dd, 1), "W3卡玛": round(w3_cal, 2), "W3正年": w3_py, "W3大肉捕获%": round(cap_w3, 1),
-            "_w3_yrs": w3_yrs,
+        rets = np.array([s["ret"] for s in segs], dtype=float)
+        hds = np.array([s["hd"] for s in segs], dtype=float)
+        mfes = np.array([s["mfe"] for s in segs], dtype=float)
+        maes = np.array([s["mae"] for s in segs], dtype=float)
+        hit_s = float(np.mean([s["hit_sell"] for s in segs]) * 100.0)
+        wins = rets > 0
+        gw, gl = float(rets[wins].sum()), float(abs(rets[~wins].sum()))
+        pf = (gw / gl) if gl > 1e-9 else (9.99 if gw > 0 else 0.0)
+        big10 = float((rets >= 0.10).mean() * 100.0)
+        big20 = float((rets >= 0.20).mean() * 100.0)
+        cap_ratio = float(np.mean([s["ret"] / max(s["mfe"], 0.01) for s in segs if s["mfe"] >= 0.10]) * 100.0) if any(s["mfe"] >= 0.10 for s in segs) else 0.0
+        comp, dd, cal, py, yrs = sim_3slot_relay(segs, all_dates, start_bt, end_bt)
+        rows.append({
+            "方案": nm, "独立段数": n,
+            "单段胜率%": round(float(wins.mean() * 100.0), 1),
+            "单段均益%": round(float(rets.mean() * 100.0), 2),
+            "单段PF": round(pf, 2),
+            "均持天": round(float(hds.mean()), 1),
+            "触发卖点率%": round(hit_s, 1),
+            "单段赚≥10%": round(big10, 1),
+            "单段赚≥20%": round(big20, 1),
+            "段内最高均值%": round(float(mfes.mean() * 100.0), 1),
+            "大肉吃肉率%": round(cap_ratio, 1),
+            "段内最大浮亏%": round(float(maes.mean() * 100.0), 1),
+            "接力3仓复利%": round(comp, 1),
+            "3仓最大回撤%": round(dd, 1),
+            "卡玛比": round(cal, 2),
+            "正年数": py,
+            "_yrs": yrs,
+            "_segs": segs,
         })
+
+    rows.sort(key=lambda x: (x["单段PF"], x["单段均益%"]), reverse=True)
+
+    md = []
+    md.append("# 🧩 逐段波段实测报告 · 《主图.docx 买点 → 主图卖点》独立段闭环与提前选股DNA")
+    md.append("")
+    md.append(f"- **测试区间**：`{a_st}` ~ `{a_en}`（共 **{len(actual_ds)}** 个交易日） ｜ **纯沪深主板**：**{len(raw_data)}** 只（排ST/退市）")
+    md.append("- **逐段规则**：买入点 `T` → `T+1` 开盘进场 → 持仓至主图文字/图标卖出点离场（最长60日兜底）；**该段未卖前不重复买，卖完立刻找下一段行情**，硬扣双边 `0.20%` 费用")
     md.append("")
 
-    # 表二：三种波段卖法对比
-    md.append("## 二、实战「一直涨一直拿 · 差不多卖掉」三种波段卖法闭环对比")
+    md.append("## 一、独立单段行情成绩单（主图买点 → 主图卖点 · 逐段不重叠）")
     md.append("")
-    md.append("| 及时起爆信号 | W1骑红线EMA5均益(PF·天数) | W2骑EMA10+RSI顶均益(PF·天数) | **W3动态回撤锁利均益(胜率·PF·天数)** | 大行情吃肉率(W3占最高点) |")
-    md.append("| :--- | :---: | :---: | :---: | ---: |")
-    for r in sorted(summary_rows, key=lambda x: x["W3_PF"], reverse=True):
+    md.append("| 买卖段方案 | 独立段数 | 胜率 | 单段均益 | PF | 均持天 | 赚≥10% | 赚≥20% | 段内最高均值 | 大肉吃肉率 | 最大浮亏 | 接力3仓复利(回撤) |")
+    md.append("| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |")
+    for r in rows:
         md.append(
-            f"| {r['信号名称']} | {r['W1骑EMA5均益%']:+.2f}% (PF {r['W1_PF']:.2f} · {r['W1均持天']:.0f}天) | "
-            f"{r['W2骑EMA10+RSI均益%']:+.2f}% (PF {r['W2_PF']:.2f} · {r['W2均持天']:.0f}天) | "
-            f"**{r['W3动态回撤锁利均益%']:+.2f}%** ({r['W3胜率%']:.0f}% · PF **{r['W3_PF']:.2f}** · {r['W3均持天']:.0f}天) | "
-            f"**{r['W3大肉捕获%']:.1f}%** |"
+            f"| {r['方案']} | {r['独立段数']} | {r['单段胜率%']:.1f}% | **{r['单段均益%']:+.2f}%** | **{r['单段PF']:.2f}** | "
+            f"{r['均持天']:.1f}天 | {r['单段赚≥10%']:.1f}% | {r['单段赚≥20%']:.1f}% | {r['段内最高均值%']:+.1f}% | "
+            f"{r['大肉吃肉率%']:.1f}% | {r['段内最大浮亏%']:.1f}% | {r['接力3仓复利%']:+.1f}% ({r['3仓最大回撤%']:.1f}%) |"
         )
     md.append("")
 
-    # 表三：W3动态回撤锁利 · 固定3仓真实账户逐年复利
-    years_all = sorted({yr for r in summary_rows for yr in r["_w3_yrs"].keys()})
-    md.append("## 三、W3 动态回撤锁利 · 固定 3 仓真实账户 2020至今复利与回撤")
-    md.append("")
-    md.append("| 信号名称 | 3仓累计复利 | 最大回撤 | 卡玛比 | 正年数 | " + " | ".join(f"{y}年" for y in years_all) + " |")
-    md.append("| :--- | ---: | ---: | ---: | :---: | " + " | ".join("---:" for _ in years_all) + " |")
-    for r in sorted(summary_rows, key=lambda x: x["W3_3仓复利%"], reverse=True):
-        y_str = " | ".join(f"{r['_w3_yrs'].get(y, 0.0):+.1f}%" for y in years_all)
-        md.append(f"| {r['信号名称']} | **{r['W3_3仓复利%']:+.1f}%** | {r['W3回撤%']:.1f}% | {r['W3卡玛']:.2f} | {r['W3正年']} | {y_str} |")
-    md.append("")
+    years_all = sorted({yr for r in rows for yr in r["_yrs"].keys()})
+    if years_all:
+        md.append("## 二、逐段接力 3 仓 · 逐年牛熊收益拆解（%）")
+        md.append("")
+        md.append("| 买卖段方案 | 正年数 | 卡玛比 | " + " | ".join(f"{y}年" for y in years_all) + " | 累计复利 |")
+        md.append("| :--- | :---: | ---: | " + " | ".join("---:" for _ in years_all) + " | ---: |")
+        for r in rows[:10]:
+            ys = " | ".join(f"{r['_yrs'].get(y, 0.0):+.1f}%" for y in years_all)
+            md.append(f"| {r['方案']} | {r['正年数']} | {r['卡玛比']:.2f} | {ys} | **{r['接力3仓复利%']:+.1f}%** |")
+        md.append("")
 
-    csv_clean = [{k: v for k, v in r.items() if not k.startswith("_")} for r in summary_rows]
+    # 三、提前选出「大肉启动点」的特征DNA反推（取前3强单段方案的合并样本）
+    md.append("## 三、提前选股 DNA 反推：大肉段（单段赚 ≥+10%） vs 亏损段（单段亏 ≤-3%）买入当天特征对比")
+    md.append("")
+    if rows:
+        top_r = rows[0]
+        segs_top = top_r["_segs"]
+        big_s = [s for s in segs_top if s["ret"] >= 0.10]
+        mid_s = [s for s in segs_top if -0.03 < s["ret"] < 0.10]
+        bad_s = [s for s in segs_top if s["ret"] <= -0.03]
+        md.append(f"> 采样自全表最强单段方案：**`{top_r['方案']}`**（共 {len(segs_top)} 段：大肉段 {len(big_s)} ｜ 震荡段 {len(mid_s)} ｜ 亏损段 {len(bad_s)}）")
+        md.append("")
+        md.append("| 买入当天收盘零未来特征（用于提前选股） | 大肉段(≥+10%)中位数 | 震荡段中位数 | 亏损段(≤-3%)中位数 | 提前选股方向提示 |")
+        md.append("| :--- | ---: | ---: | ---: | :--- |")
+        dna_cols = [
+            ("pos60", "60日相对位置 (0=底, 1=顶)", lambda x: f"{x:.2f}"),
+            ("cys13", "13日乖离率 CYS13 (%)", lambda x: f"{x:+.2f}%"),
+            ("vr5", "启动日5日量比 (倍)", lambda x: f"{x:.2f}倍"),
+            ("pct", "启动日涨跌幅 (%)", lambda x: f"{x:+.2f}%"),
+            ("amt20_wan", "20日均成交额 (万元)", lambda x: f"{x:.0f}万"),
+            ("range60", "60日振幅 (%)", lambda x: f"{x:.1f}%"),
+            ("bias20", "距20日均线乖离 (%)", lambda x: f"{x:+.2f}%"),
+            ("max_xc10", "近10日最大吸筹柱", lambda x: f"{x:.1f}"),
+        ]
+        for k, label, fmt in dna_cols:
+            v_big = float(np.nanmedian([s[k] for s in big_s])) if big_s else 0.0
+            v_mid = float(np.nanmedian([s[k] for s in mid_s])) if mid_s else 0.0
+            v_bad = float(np.nanmedian([s[k] for s in bad_s])) if bad_s else 0.0
+            diff_hint = "偏高更易出大肉" if v_big > v_bad * 1.05 else ("偏低更易出大肉" if v_big < v_bad * 0.95 else "差异较小")
+            md.append(f"| {label} | **{fmt(v_big)}** | {fmt(v_mid)} | {fmt(v_bad)} | {diff_hint} |")
+        md.append("")
+
+    csv_clean = [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
     pd.DataFrame(csv_clean).to_csv(args.out_csv, index=False, encoding="utf-8-sig")
 
     report = "\n".join(md) + "\n"
