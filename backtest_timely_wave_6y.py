@@ -3,15 +3,15 @@
 """
 backtest_timely_wave_6y.py
 ====================================================================
-6年全市场「主副图共振 · 买卖点纠偏终局验收版」实测引擎
+6年全市场「三轮定型验收版」：反转健康选股 + 宽止损大肉锁盈 + 市场宽度动态控仓
 - 100% 兼容 GitHub Actions (backtest_timely_wave_6y.yml) 命令行参数
 - 全格式万能缓存解析器：自动兼容 bt_cache_dragon6y 中任意缓存格式
   (.json / .json.gz / .npz / .npy / .csv / .csv.gz / .txt / .pkl / .pkl.gz / .db / .sqlite / .parquet / .feather)
-- 二轮4刀核心手术（零未来函数、全股票通用）：
-  1) 解绑止损 Bug：无条件结构硬止损（破信号前3日低点 OR 浮亏<=-7%），彻底杜绝 -33%~-36% 扛亏爆雷
-  2) 重构移动锁盈：浮盈未达+8%前不轻易洗盘；摸过+8%后启动移动回撤锁盈(4.5%/6%) + 高位高卖(B>=55) + 绿箭兜底
-  3) 补测5大王牌：原版综合转嫁接快吃卖点、纠偏A修复(10日/18日宽窗)、共振E修复、全能共振(兼容低位横盘蓄势突破)
-  4) 新增实盘限仓并发仿真：100万本金、单票上限20%(最多5只)、100股整手、双边0.30%实盘滑点摩擦、逐日盯市净值
+- 三轮3刀终极修正（100% 零未来函数、全股票通用）：
+  1) 反转并发排序 sig_score：剔除“-cys13挑暴雷飞刀”陷阱，改为优先买「黄金超跌区(-13%~-8%) + 实体阳线收盘贴高 + 温和放量承接(1.2~2.8) + 动能拐头」
+  2) 卖出端防洗盘重构：废除紧止损(prev3_low/-7%)，改用「-12%灾害熔断止损 + 浮盈摸过+12%才激活移动锁盈(7%/大牛9%) + 绿箭兜底 + 22日无盈利温和换仓」
+  3) 内置全主板市场宽度温度计（T日收盘站上MA20个股占比 -> 控T+1开仓槽位）：
+     宽度>=40%满5槽(100%仓) | 20%~40%控2槽(40%仓) | <20%强制0槽防守；单票恒定上限20%，严禁集中加码
 - 默认同步输出 TXT 主报告（timely_wave_report.txt）+ MD 报告 + CSV 汇总表
 ====================================================================
 """
@@ -39,7 +39,7 @@ import pandas as pd
 # ========================== 默认配置区 ==========================
 DEFAULT_START_DATE = "2020-01-01"
 DEFAULT_END_DATE = "today"
-DEFAULT_FEE = 0.0020          # 逐段测试双边费用 0.20%（与前两版口径完全对齐）
+DEFAULT_FEE = 0.0020          # 逐段测试双边费用 0.20%（与前版口径一致）
 DEFAULT_SIM_FEE = 0.0030      # 实盘限仓仿真双边含滑点费用 0.30%
 DEFAULT_INIT_CASH = 1_000_000.0
 DEFAULT_MAX_POS = 5
@@ -173,7 +173,7 @@ def calc_calibrated_vwap(
     return vwap
 
 
-# ========================== 指标计算引擎（原版 + 5大王牌共振） ==========================
+# ========================== 指标引擎（三轮反转打分 + 无未来市场宽度标记） ==========================
 def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
     close = df["close"].to_numpy(dtype=np.float64)
     high = df["high"].to_numpy(dtype=np.float64)
@@ -184,6 +184,13 @@ def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
 
     prev_c = tdx_ref(close, 1)
     pct_chg = safe_div(close - prev_c, prev_c, fill=0.0)
+
+    # 市场宽度个股贡献：收盘是否站上 MA20（仅用于T日盘后汇总全市场宽度，零未来）
+    ma20 = tdx_ma(close, 20)
+    # 0 = 无效(预热期), 1 = 在MA20下方, 2 = 站上MA20
+    ma20_state = np.zeros(len(close), dtype=np.uint8)
+    valid_ma20 = np.isfinite(ma20) & (ma20 > 0)
+    ma20_state[valid_ma20] = np.where(close[valid_ma20] > ma20[valid_ma20], 2, 1).astype(np.uint8)
 
     # ---- 1. 主图第一梯队：超跌临界 (CYS13) & KDJ反转 ----
     var1 = calc_calibrated_vwap(high, low, close, vol, amount)
@@ -246,20 +253,17 @@ def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
     vol_ma5 = tdx_ma(vol, 5)
     vol_ratio = safe_div(vol, vol_ma5, fill=1.0)
 
-    # ---- 5. 五大王牌买点（全市场通用、零未来函数） ----
-    # 王牌1：原版综合转（全表买点质量天花板）
-    buy_ace1 = zonghe_zhuan
-
-    # 王牌2：纠偏A修复（10日超跌锁位 + 低位低买，与前版1_纠偏A同买点，纯测卖出修复威力）
-    buy_ace2 = chaodie_10d & dimai_2 & (b2 < 38.0)
-
-    # 王牌3：纠偏A宽窗（18日超跌锁位 + 低位低买 + 阳线拐头，接住鼎龙科技11-20等二波起爆）
-    buy_ace3 = chaodie_18d & dimai_2 & (b2 < 42.0) & (close >= opn) & (close > prev_c)
-
-    # 王牌4：共振E修复（超跌/中牛 + 副图大牛低位 + 主图3日点火，与前版5_共振E同买点）
+    # ---- 5. 定型买点矩阵（零未来函数、全股票通用） ----
+    # 定型A：原版综合转
+    buy_final_a = zonghe_zhuan
+    # 定型B：纠偏A (10日超跌锁位 + 低位低买)
+    buy_final_b = chaodie_10d & dimai_2 & (b2 < 38.0)
+    # 定型C：纠偏A宽窗 (18日超跌锁位 + 阳线低位低买)
+    buy_final_c = chaodie_18d & dimai_2 & (b2 < 42.0) & (close >= opn) & (close > prev_c)
+    # 定型D：共振E (超跌/中牛 + 大牛低位 + 主图点火)
     deep_zone = chaodie_10d | sub_mid_low
     main_fire = dimai_2 | fanzhuan | rsi_bot
-    buy_ace4 = (
+    buy_final_d = (
         deep_zone
         & sub_big_low
         & under_ema_8d
@@ -268,8 +272,7 @@ def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
         & (tdx_hhv(main_fire.astype(np.float64), 3) >= 1.0)
         & (b2 < 45.0)
     )
-
-    # 王牌5：全能共振 = 王牌4 OR 低位横盘蓄势突破（专补浙文影业10-26这类无急跌的低位横盘起爆）
+    # 定型E：全能共振 (定型D OR 低位15日窄幅蓄势放量突破)
     prev15_h = tdx_ref(tdx_hhv(high, 15), 1)
     prev15_l = tdx_ref(tdx_llv(low, 15), 1)
     box_amp_15 = safe_div(prev15_h - prev15_l, prev15_l, fill=9.9)
@@ -285,13 +288,47 @@ def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
         & dimai2_3d
         & (b2 < 50.0)
     )
-    buy_ace5 = buy_ace4 | box_break
+    buy_final_e = buy_final_d | box_break
 
-    # 严格信号日T打分（仅用T日及以前数据，用于5槽实盘并发时的候选排序，零未来）
-    cys_safe = np.where(np.isfinite(cys13), np.clip(-cys13, -20.0, 25.0), 0.0)
-    b2_safe = np.where(np.isfinite(b2), np.clip(50.0 - b2, -30.0, 50.0), 0.0)
-    vol_safe = np.where(np.isfinite(vol_ratio), np.clip(vol_ratio, 0.5, 4.0), 1.0)
-    sig_score = cys_safe * 1.5 + b2_safe * 0.25 + vol_safe * 1.2
+    # ---- 6. 反转后的「右侧健康企稳打分 sig_score」（严格只用T日收盘前数据，零未来） ----
+    # (a) 黄金超跌区打分：CYS13在 -13% ~ -8%（峰值-10.5%）得分最高；跌破-16%加速暴雷重罚
+    cys_score = np.where(
+        np.isfinite(cys13),
+        np.where(
+            cys13 < -16.0,
+            -8.0 + (cys13 + 16.0) * 0.5,
+            np.maximum(-4.0, 8.0 - np.abs(cys13 + 10.5) * 1.1),
+        ),
+        0.0,
+    )
+    # (b) 实体阳线强度 + 收盘贴近当日最高价（拒绝长上影出货与大阴线飞刀）
+    body_pct = np.clip(safe_div(close - opn, opn, fill=0.0), -0.08, 0.08)
+    body_score = body_pct * 65.0  # +3%实体阳线 -> +1.95分，-3%阴线 -> -1.95分
+    ibs = safe_div(close - low, high - low, fill=0.5)
+    ibs_score = (np.clip(ibs, 0.0, 1.0) - 0.5) * 6.0  # 收光头阳线 -> +3分，长上影 -> -3分
+
+    # (c) 温和放量承接打分：量比 1.2~2.8 最优，惩罚无量阴跌(<0.7)与天量派发(>4.5)
+    vol_score = np.where(
+        (vol_ratio >= 1.2) & (vol_ratio <= 2.8),
+        3.5,
+        np.where(
+            (vol_ratio >= 0.85) & (vol_ratio < 1.2),
+            1.2,
+            np.where(vol_ratio > 4.5, -2.5, np.where(vol_ratio < 0.7, -1.5, 0.5)),
+        ),
+    )
+
+    # (d) 右侧动能拐头向上加分
+    b2_prev = tdx_ref(b2, 1)
+    mom_score = np.where(
+        np.isfinite(b2) & np.isfinite(b2_prev) & (b2 > b2_prev),
+        2.5,
+        -1.5,
+    )
+    # 站上EMA5加分（确认止跌起脚）
+    ema5_score = np.where(close > ema5, 2.0, -1.0)
+
+    sig_score = cys_score + body_score + ibs_score + vol_score + mom_score + ema5_score
 
     # 严格A股一字涨跌停判定
     one_word_up = (
@@ -312,33 +349,32 @@ def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
         "high": high,
         "low": low,
         "close": close,
-        "chaodie": chaodie,
+        "ma20_state": ma20_state,
         "zonghe_zhuan": zonghe_zhuan,
         "green_arrow": green_arrow,
         "b2": b2,
         "dimai_2": dimai_2,
         "gaomai_2": gaomai_2,
-        "buy_ace1": buy_ace1,
-        "buy_ace2": buy_ace2,
-        "buy_ace3": buy_ace3,
-        "buy_ace4": buy_ace4,
-        "buy_ace5": buy_ace5,
+        "buy_final_a": buy_final_a,
+        "buy_final_b": buy_final_b,
+        "buy_final_c": buy_final_c,
+        "buy_final_d": buy_final_d,
+        "buy_final_e": buy_final_e,
         "sig_score": sig_score,
         "one_word_up": one_word_up,
         "one_word_dn": one_word_dn,
     }
 
 
-# ========================== 策略注册表（3组原版基准 + 5大王牌手术版） ==========================
+# ========================== 策略注册表（2组原版基准 + 5组三轮定型版） ==========================
 STRATEGIES = [
     ("0_基准_原版·综合转 → 卖:绿箭", "base_zonghe"),
-    ("0_基准_原版·超跌临界 → 卖:绿箭", "base_chaodie"),
     ("0_基准_原版·低买 → 卖:高卖", "base_dimai"),
-    ("1_王牌1_原版综合转 → 卖:硬止损+移动锁盈/绿箭", "ace1"),
-    ("2_王牌2_纠偏A修复(10日超跌+低买) → 卖:硬止损+移动锁盈/绿箭", "ace2"),
-    ("3_王牌3_纠偏A宽窗(18日超跌+低买) → 卖:硬止损+移动锁盈/绿箭", "ace3"),
-    ("4_王牌4_共振E修复(超跌/中牛+大牛+点火) → 卖:硬止损+移动锁盈/绿箭", "ace4"),
-    ("5_王牌5_全能共振(共振E OR 低位蓄势突破) → 卖:硬止损+移动锁盈/绿箭", "ace5"),
+    ("1_定型A_原版综合转 → 卖:宽止损(-12%)+大肉锁盈/绿箭", "final_a"),
+    ("2_定型B_纠偏A(10日超跌+低买) → 卖:宽止损(-12%)+大肉锁盈/绿箭", "final_b"),
+    ("3_定型C_纠偏A宽窗(18日超跌+低买) → 卖:宽止损(-12%)+大肉锁盈/绿箭", "final_c"),
+    ("4_定型D_共振E(超跌/中牛+大牛+点火) → 卖:宽止损(-12%)+大肉锁盈/绿箭", "final_d"),
+    ("5_定型E_全能共振(共振E OR 低位蓄势) → 卖:宽止损(-12%)+大肉锁盈/绿箭", "final_e"),
 ]
 
 
@@ -357,8 +393,8 @@ def simulate_stock_strategy(
     """
     返回:
     - segments: (buy_year, net_ret, hold_days, max_gain, max_dd, is_closed)
-    - sim_events: (buy_date_i4, sell_date_i4, buy_price, sell_price, score, code) 用于实盘并发仿真
-    - detail_trades: 4只样本股明细
+    - sim_events: (sig_date_i4, buy_date_i4, sell_date_i4, buy_price, sell_price, score, code, is_closed)
+    - detail_trades: 4只截图对照股明细
     """
     opn = ind["open"]
     high = ind["high"]
@@ -373,16 +409,15 @@ def simulate_stock_strategy(
 
     buy_map = {
         "base_zonghe": ind["zonghe_zhuan"],
-        "base_chaodie": ind["chaodie"],
         "base_dimai": ind["dimai_2"],
-        "ace1": ind["buy_ace1"],
-        "ace2": ind["buy_ace2"],
-        "ace3": ind["buy_ace3"],
-        "ace4": ind["buy_ace4"],
-        "ace5": ind["buy_ace5"],
+        "final_a": ind["buy_final_a"],
+        "final_b": ind["buy_final_b"],
+        "final_c": ind["buy_final_c"],
+        "final_d": ind["buy_final_d"],
+        "final_e": ind["buy_final_e"],
     }
     buy_sig = buy_map[mode]
-    is_ace = mode.startswith("ace")
+    is_final = mode.startswith("final_")
 
     n = len(dates_i4)
     start_idx = max(int(np.searchsorted(dates_i4, start_i4, side="left")), 60)
@@ -413,7 +448,6 @@ def simulate_stock_strategy(
             i += 1
             continue
 
-        prev3_low = float(np.min(low[max(0, i - 2) : i + 1]))
         max_high = high[buy_idx]
         min_low = low[buy_idx]
 
@@ -435,30 +469,34 @@ def simulate_stock_strategy(
             should_sell = False
             reason = ""
 
-            if mode in ("base_zonghe", "base_chaodie"):
+            if mode == "base_zonghe":
                 if green[j]:
                     should_sell, reason = True, "绿箭"
             elif mode == "base_dimai":
                 if gsell2[j]:
                     should_sell, reason = True, "高卖"
-            elif is_ace:
-                # 二轮统一精准卖出引擎（修复Bug1止损锁死 + 修复Bug2过早洗飞）：
+            elif is_final:
+                # 三轮防洗盘宽容卖出引擎：
                 # 1) 绿箭极端顶：无条件落袋
-                # 2) 移动锁盈：段内浮盈摸过+8%后才启动（小涨不洗）；
-                #    启动后若从最高点回撤>=4.5%（大牛>=20%放宽至6%）或 高位(B>=55)出高卖，立刻锁肉
-                # 3) 无条件结构硬止损：收盘破信号前3日低点 OR 浮亏<=-7%，当天无条件斩断深套
-                # 4) 时间止损：持仓满15个交易日且未摸过+8%且当前盈利<=+2%，主动换仓提效
+                # 2) 大肉移动锁盈：浮盈摸过+12%才启动（小震荡绝不洗出）；
+                #    - 摸过+25%大牛：回撤>=9%锁盈，容忍连板分歧洗盘
+                #    - 摸过+12%~+25%：回撤>=7%锁盈，或B>=60高位出高卖且当前仍盈利>=6%
+                # 3) 灾害熔断硬止损：仅在收盘浮亏<=-12%时断尾求生（放过正常-5%~-8%二次探底）
+                # 4) 温和时间换仓：持仓满22个交易日仍未摸过+12%且当前盈利<=+1%，释放死仓
                 if green[j]:
                     should_sell, reason = True, "绿箭"
-                elif max_float_gain >= 0.08:
-                    trail_pct = 0.060 if max_float_gain >= 0.20 else 0.045
-                    if close[j] <= max_high * (1.0 - trail_pct):
-                        should_sell, reason = True, "移动锁盈"
-                    elif gsell2[j] and np.isfinite(b2[j]) and b2[j] >= 55.0:
-                        should_sell, reason = True, "高位高卖"
-                if (not should_sell) and (close[j] < prev3_low or cur_ret <= -0.07):
-                    should_sell, reason = True, "结构硬止损"
-                elif (not should_sell) and (hold_d >= 15 and cur_ret <= 0.02 and max_float_gain < 0.08):
+                elif max_float_gain >= 0.12:
+                    if max_float_gain >= 0.25:
+                        if close[j] <= max_high * 0.91:
+                            should_sell, reason = True, "大牛锁盈"
+                    else:
+                        if close[j] <= max_high * 0.93:
+                            should_sell, reason = True, "移动锁盈"
+                        elif gsell2[j] and np.isfinite(b2[j]) and b2[j] >= 60.0 and cur_ret >= 0.06:
+                            should_sell, reason = True, "高位高卖"
+                if (not should_sell) and cur_ret <= -0.12:
+                    should_sell, reason = True, "灾害止损"
+                elif (not should_sell) and (hold_d >= 22 and cur_ret <= 0.01 and max_float_gain < 0.12):
                     should_sell, reason = True, "超时换仓"
 
             if should_sell:
@@ -480,9 +518,10 @@ def simulate_stock_strategy(
             (buy_year, float(net_ret), int(hold_days), float(max_gain), float(max_dd), status == "出卖点")
         )
 
-        # 记录用于实盘并发仿真的事件（base_dimai信号近50万条，也同样参与仿真无压力）
+        # 同时记录 sig_date_i4(T) 与 buy_date_i4(T+1)，保证市场宽度严格读取T日收盘值，零未来函数
         sim_events.append(
             (
+                int(dates_i4[i]),
                 int(dates_i4[buy_idx]),
                 int(dates_i4[sell_idx]),
                 float(buy_price),
@@ -514,7 +553,7 @@ def simulate_stock_strategy(
     return segments, sim_events, detail_trades
 
 
-# ========================== 实盘限仓并发资金曲线仿真器（逐日盯市） ==========================
+# ========================== 实盘限仓并发资金曲线仿真器（支持市场宽度动态控槽） ==========================
 def run_portfolio_simulation(
     events: List[Tuple],
     price_store: Dict[str, Tuple[np.ndarray, np.ndarray]],
@@ -522,12 +561,17 @@ def run_portfolio_simulation(
     init_cash: float,
     max_pos: int,
     sim_fee: float,
+    breadth_map: Optional[Dict[int, float]] = None,
+    use_breadth: bool = False,
 ) -> Dict[str, Any]:
     """
     真实账户逐日盯市并发仿真：
-    - 初始本金 init_cash（默认100万），最多同时持 max_pos（默认5）只，等槽位分配（严禁杠杆）
-    - A股100股整手买入，买/卖双边各扣 sim_fee/2（默认总摩擦0.30%）
-    - 同一天候选超过空槽时，严格按信号日T打分(-score, code)排序，零未来函数
+    - 单票恒定目标上限 = 当前总权益 / max_pos（默认20%），限仓时绝不加大单票集中度
+    - 若开启 use_breadth：严格读取信号日T(sig_dt)收盘后的全主板市场宽度(站上MA20占比)：
+        * 宽度 >= 40% -> 允许满仓 max_pos (5槽 = 100%上限)
+        * 20% <= 宽度 < 40% -> 限仓 2槽 (40%上限)
+        * 宽度 < 20% -> 强制 0槽 空仓防守（暂停开新单，老仓按原纪律离场）
+    - A股100股整手，买/卖双边各扣 sim_fee/2（默认总摩擦0.30%）
     """
     if not events or len(all_dates_i4) < 2:
         return {
@@ -542,18 +586,16 @@ def run_portfolio_simulation(
             "annual_rets": {},
         }
 
-    # 按买入日索引候选事件
     buy_buckets: Dict[int, List[Tuple]] = {}
     for ev in events:
-        b_dt = ev[0]
+        b_dt = ev[1]  # buy_date_i4
         buy_buckets.setdefault(b_dt, []).append(ev)
     for b_dt in buy_buckets:
-        # 分数高优先，股票代码作确定性打破平局
-        buy_buckets[b_dt].sort(key=lambda x: (-x[4], x[5]))
+        # 反转后的健康右侧打分：分高优先，代码作确定性打破平局
+        buy_buckets[b_dt].sort(key=lambda x: (-x[5], x[6]))
 
     half_fee = sim_fee / 2.0
     cash = float(init_cash)
-    # held: code -> {shares, buy_cost, sell_dt, sell_price, is_closed, last_close}
     held: Dict[str, Dict[str, Any]] = {}
 
     n_days = len(all_dates_i4)
@@ -573,21 +615,40 @@ def run_portfolio_simulation(
                 return val
         return fallback
 
+    low_cap_slots = max(1, min(2, max_pos // 2))
+
     for idx_d, d_i4 in enumerate(all_dates_i4):
         d_int = int(d_i4)
 
-        # 1) 早盘开盘：按可用槽位买入今日触发的候选票
+        # 早盘开盘前估算当前账户总权益（现金 + 昨收市值），锁定单票恒定上限(20%)
+        pre_mkt = sum(pos["shares"] * pos["last_close"] for pos in held.values())
+        pre_eq = cash + pre_mkt
+        single_slot_cap = pre_eq / float(max_pos)
+
+        # 1) 早盘开盘：按当日允许槽位买入候选票
         cands = buy_buckets.get(d_int)
         if cands and len(held) < max_pos:
             for ev in cands:
-                if len(held) >= max_pos:
+                sig_dt, _, s_dt, b_px, s_px, _, code, is_closed = ev
+
+                if use_breadth and breadth_map is not None:
+                    br = breadth_map.get(sig_dt, 0.50)
+                    if br < 0.20:
+                        allowed_slots = 0
+                    elif br < 0.40:
+                        allowed_slots = low_cap_slots
+                    else:
+                        allowed_slots = max_pos
+                else:
+                    allowed_slots = max_pos
+
+                if len(held) >= allowed_slots:
                     break
-                _, s_dt, b_px, s_px, _, code, is_closed = ev
                 if code in held or b_px <= 0:
                     continue
 
-                empty_slots = max_pos - len(held)
-                alloc = cash / float(empty_slots)
+                # 严格单票上限：不超过总权益/5，且不超过可用现金
+                alloc = min(cash, single_slot_cap)
                 if alloc < b_px * 100.0 * (1.0 + half_fee):
                     continue
 
@@ -610,7 +671,7 @@ def run_portfolio_simulation(
                     "last_close": b_px,
                 }
 
-        # 2) 尾盘收盘：卖出今日到期的持仓，其余持仓按当日收盘价逐日盯市
+        # 2) 尾盘收盘：卖出到期持仓，其余按当日收盘价逐日盯市
         to_sell = [c for c, pos in held.items() if pos["sell_dt"] <= d_int and pos["is_closed"]]
         for code in to_sell:
             pos = held.pop(code)
@@ -631,7 +692,6 @@ def run_portfolio_simulation(
     final_eq = float(equity_curve[-1])
     total_ret = (final_eq / init_cash) - 1.0
 
-    # 年化与风险指标
     days_span = max(1, int(all_dates_i4[-1] - all_dates_i4[0]))
     years_span = max(days_span / 365.25, 0.25)
     cagr = (final_eq / init_cash) ** (1.0 / years_span) - 1.0 if final_eq > 0 else -1.0
@@ -650,7 +710,6 @@ def run_portfolio_simulation(
     calmar = cagr / abs(max_dd) if abs(max_dd) > 1e-6 else 0.0
     win_rate = float(np.mean(np.array(closed_rets) > 0)) if closed_rets else 0.0
 
-    # 分年度真实账户收益率
     dates_dt = all_dates_i4.astype("datetime64[D]")
     years_arr = np.array([int(str(x)[:4]) for x in dates_dt], dtype=np.int32)
     annual_rets: Dict[int, float] = {}
@@ -689,7 +748,6 @@ def is_main_board(code: str) -> bool:
 def detect_ohlc_from_rows(rows: List[List[Any]]) -> Optional[pd.DataFrame]:
     if not rows or len(rows) < 80:
         return None
-
     parsed = []
     for r in rows:
         if isinstance(r, str):
@@ -701,7 +759,6 @@ def detect_ohlc_from_rows(rows: List[List[Any]]) -> Optional[pd.DataFrame]:
         if len(parts) < 5:
             continue
         parsed.append(parts[:7])
-
     if len(parsed) < 80:
         return None
 
@@ -726,7 +783,6 @@ def detect_ohlc_from_rows(rows: List[List[Any]]) -> Optional[pd.DataFrame]:
             & (c3[valid] >= c4[valid] - 1e-6)
         )
     )
-
     if ochl_score > ohlc_score:
         opn, cls, high, low = c1, c2, c3, c4
     else:
@@ -737,7 +793,6 @@ def detect_ohlc_from_rows(rows: List[List[Any]]) -> Optional[pd.DataFrame]:
         data["vol"] = pd.to_numeric([p[5] for p in parsed], errors="coerce")
     if all(len(p) >= 7 for p in parsed):
         data["amount"] = pd.to_numeric([p[6] for p in parsed], errors="coerce")
-
     return normalize_kline_df(pd.DataFrame(data))
 
 
@@ -932,7 +987,7 @@ def run_on_df(
     fee: float,
     strict_ashare: bool,
     sample_i4: int,
-) -> Tuple[str, np.ndarray, np.ndarray, Dict[str, List[Tuple]], Dict[str, List[Tuple]], Dict[str, List[Dict]]]:
+):
     dates_dt = df["date"].to_numpy(dtype="datetime64[D]")
     dates_i4 = dates_dt.astype(np.int32)
     dates_str = dates_dt.astype(str)
@@ -960,9 +1015,17 @@ def run_on_df(
         if rec_from is not None and trades:
             trade_map[label] = trades
 
-    # 仅回传区间内的压缩日线收盘价（用于逐日盯市并发仿真，全市场仅约35MB内存）
-    mask = (dates_i4 >= start_i4) & (dates_i4 <= end_i4)
-    return code, dates_i4[mask], ind["close"][mask].astype(np.float32), seg_map, ev_map, trade_map
+    # 多保留10天前置日期，确保起跑日信号T能查到全市场宽度
+    mask = (dates_i4 >= start_i4 - 15) & (dates_i4 <= end_i4)
+    return (
+        code,
+        dates_i4[mask],
+        ind["close"][mask].astype(np.float32),
+        ind["ma20_state"][mask],
+        seg_map,
+        ev_map,
+        trade_map,
+    )
 
 
 def process_one_file(args_tuple):
@@ -1102,7 +1165,6 @@ def scan_cache_files(cache_dir: str) -> Tuple[Path, List[Path]]:
             ext_stat = Counter("".join(f.suffixes[-2:]).lower() or "(no_ext)" for f in files)
             print(f"[缓存探针] 目录 '{p}' 共发现 {len(files)} 个文件，类型分布: {dict(ext_stat.most_common(6))}")
             return p, files
-
     raise FileNotFoundError(f"未在 --cache-dir '{cache_dir}' 及常见数据目录中找到任何缓存文件。")
 
 
@@ -1157,19 +1219,21 @@ def build_outputs(
     strict_ashare: bool,
     all_market: bool,
     all_segs: Dict[str, List[Tuple]],
-    port_results: Dict[str, Dict[str, Any]],
+    port_bare: Dict[str, Dict[str, Any]],
+    port_gated: Dict[str, Dict[str, Any]],
+    breadth_stats: Dict[int, Tuple[float, float, float]],
     sample_trades: Dict[str, Dict[str, List[Dict]]],
 ) -> Tuple[str, pd.DataFrame]:
     lines: List[str] = []
     scope_txt = "全A股" if all_market else "纯沪深主板"
     ashare_txt = "开启（一字涨停跳过/一字跌停顺延）" if strict_ashare else "关闭"
 
-    lines.append("# 📊 6年实测终局验收报告：二轮4刀手术（无条件硬止损 + 移动锁盈 + 5槽实盘仿真）")
+    lines.append("# 📊 6年实测三轮定型报告：反转健康选股 + 宽止损大肉锁盈 + 市场宽度动态控仓")
     lines.append("")
     lines.append(f"- **测试区间**：`{start_date}` ~ `{end_date}` ｜ **{scope_txt}**：**{stock_count}** 只（排ST/退市）")
     lines.append(f"- **逐段口径**：`T`日收盘确认 → `T+1`开盘买 → 最早`T+2`收盘卖（严格T+1）｜双边费用 `{fee*100:.2f}%`｜涨跌停约束：{ashare_txt}")
-    lines.append(f"- **实盘仿真口径**：初始资金 `{init_cash/10000:.0f}万`｜单票上限 `{100/max_pos:.0f}%`（最多同时持 `{max_pos}` 只）｜100股整手｜双边含滑点摩擦 `{sim_fee*100:.2f}%`｜逐日盯市")
-    lines.append("- **卖出端手术**：1) 解绑死叉止损 → 破信号前3日低点或 `-7%` 无条件硬止损；2) 摸过 `+8%` 后启动移动锁盈（回撤 `4.5%`/大牛 `6%` 或 `B>=55` 高卖）；3) 绿箭兜底；4) 15日不盈利超时换仓")
+    lines.append(f"- **实盘仿真口径**：本金 `{init_cash/10000:.0f}万`｜单票恒定上限 `{100/max_pos:.0f}%`（最多持 `{max_pos}` 只）｜100股整手｜双边含滑点 `{sim_fee*100:.2f}%`｜逐日盯市")
+    lines.append("- **三刀核心修正**：1) 反转排序 `sig_score`（挑黄金超跌区+实体阳线+温和放量承接，拒暴雷飞刀）；2) 宽止损(`-12%`灾害熔断) + 大肉锁盈(摸`+12%`后回撤`7%`/大牛摸`+25%`回撤`9%`) + 绿箭兜底 + 22日换仓；3) T日全主板站上MA20宽度控T+1槽位（`>=40%`满5槽 / `20%~40%`限2槽 / `<20%`停开新单）")
     lines.append("")
 
     # 一、全市场逐段成绩单
@@ -1186,11 +1250,12 @@ def build_outputs(
     ranked = []
     for label, mode in STRATEGIES:
         st = summarize_segments(all_segs[label])
-        pr = port_results[label]
-        ranked.append((label, mode, st, pr))
+        ranked.append((label, mode, st))
     ranked.sort(key=lambda x: x[2]["daily_ret"], reverse=True)
 
-    for label, mode, st, pr in ranked:
+    for label, mode, st in ranked:
+        pb = port_bare[label]
+        pg = port_gated[label]
         lines.append(
             f"| {label} | {st['count']} | **{st['win_rate']*100:.1f}%** | **{st['avg_ret']*100:+.2f}%** | "
             f"{st['med_ret']*100:+.2f}% | **{st['pf']:.2f}** | {st['avg_hold']:.1f}天 | "
@@ -1208,48 +1273,87 @@ def build_outputs(
                 "pf": round(st["pf"], 3),
                 "avg_hold_days": round(st["avg_hold"], 2),
                 "daily_ret_pct": round(st["daily_ret"] * 100, 4),
-                "ge10_pct": round(st["ge10"] * 100, 2),
-                "ge20_pct": round(st["ge20"] * 100, 2),
-                "avg_max_gain_pct": round(st["avg_max_gain"] * 100, 2),
                 "retention_pct": round(st["retention"] * 100, 2),
-                "avg_max_dd_pct": round(st["avg_max_dd"] * 100, 2),
-                "sim_total_ret_pct": round(pr["total_ret"] * 100, 2),
-                "sim_cagr_pct": round(pr["cagr"] * 100, 2),
-                "sim_max_dd_pct": round(pr["max_dd"] * 100, 2),
-                "sim_sharpe": round(pr["sharpe"], 2),
-                "sim_calmar": round(pr["calmar"], 2),
-                "sim_trades": pr["trades"],
-                "sim_avg_util_pct": round(pr["avg_util"] * 100, 1),
+                "bare_total_ret_pct": round(pb["total_ret"] * 100, 2),
+                "bare_cagr_pct": round(pb["cagr"] * 100, 2),
+                "bare_max_dd_pct": round(pb["max_dd"] * 100, 2),
+                "bare_calmar": round(pb["calmar"], 2),
+                "bare_win_rate_pct": round(pb["win_rate"] * 100, 2),
+                "gated_total_ret_pct": round(pg["total_ret"] * 100, 2),
+                "gated_cagr_pct": round(pg["cagr"] * 100, 2),
+                "gated_max_dd_pct": round(pg["max_dd"] * 100, 2),
+                "gated_sharpe": round(pg["sharpe"], 2),
+                "gated_calmar": round(pg["calmar"], 2),
+                "gated_trades": pg["trades"],
+                "gated_win_rate_pct": round(pg["win_rate"] * 100, 2),
+                "gated_avg_util_pct": round(pg["avg_util"] * 100, 1),
             }
         )
 
-    # 二、实盘限仓并发资金曲线成绩单（检验真金白银复利能力）
+    # 二A、实盘5槽仿真（仅反转选股+宽止损，无大盘控仓）
     lines.append("")
-    lines.append(f"## 二、实盘限仓并发仿真成绩单（{init_cash/10000:.0f}万本金 · 最多持{max_pos}只 · 双边{sim_fee*100:.2f}%摩擦 · 按年化排序）")
+    lines.append("## 二A、实盘 5 槽仿真 · 无大盘控仓（纯检验「反转健康选股 + 宽止损大肉锁盈」效果）")
     lines.append("")
-    lines.append("| 策略组合 | **累计总收益** | **年化(CAGR)** | **最大回撤** | 夏普 | 卡玛 | 实盘成交笔数 | 实盘胜率 | 平均仓位 |")
+    lines.append("| 策略组合 | **累计总收益** | **年化(CAGR)** | **最大回撤** | 夏普 | **卡玛** | 成交笔数 | 实盘胜率 | 平均仓位 |")
     lines.append("| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
-    sim_ranked = sorted(STRATEGIES, key=lambda x: port_results[x[0]]["cagr"], reverse=True)
-    for label, _ in sim_ranked:
-        pr = port_results[label]
+    bare_ranked = sorted(STRATEGIES, key=lambda x: port_bare[x[0]]["calmar"], reverse=True)
+    for label, _ in bare_ranked:
+        pr = port_bare[label]
         lines.append(
             f"| {label} | **{pr['total_ret']*100:+.1f}%** | **{pr['cagr']*100:+.2f}%** | "
-            f"**{pr['max_dd']*100:.1f}%** | {pr['sharpe']:.2f} | {pr['calmar']:.2f} | "
+            f"**{pr['max_dd']*100:.1f}%** | {pr['sharpe']:.2f} | **{pr['calmar']:.2f}** | "
             f"{pr['trades']} | {pr['win_rate']*100:.1f}% | {pr['avg_util']*100:.1f}% |"
         )
 
-    # 二(续)、实盘仿真分年度真实账户收益
-    sim_years = sorted({y for pr in port_results.values() for y in pr["annual_rets"].keys()})
+    # 二B、实盘5槽仿真（叠加全主板市场宽度动态控仓）
+    lines.append("")
+    lines.append("## 二B、实盘 5 槽仿真 · 叠加「全主板市场宽度动态控仓」（按卡玛比率排序 · 终局主榜单）")
+    lines.append("")
+    lines.append("| 策略组合 | **累计总收益** | **年化(CAGR)** | **最大回撤** | 夏普 | **卡玛** | 成交笔数 | 实盘胜率 | 平均仓位 |")
+    lines.append("| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    gated_ranked = sorted(STRATEGIES, key=lambda x: port_gated[x[0]]["calmar"], reverse=True)
+    for label, _ in gated_ranked:
+        pr = port_gated[label]
+        lines.append(
+            f"| {label} | **{pr['total_ret']*100:+.1f}%** | **{pr['cagr']*100:+.2f}%** | "
+            f"**{pr['max_dd']*100:.1f}%** | {pr['sharpe']:.2f} | **{pr['calmar']:.2f}** | "
+            f"{pr['trades']} | {pr['win_rate']*100:.1f}% | {pr['avg_util']*100:.1f}% |"
+        )
+
+    # 分年度真实账户收益率（市场宽度控仓版）
+    sim_years = sorted({y for pr in port_gated.values() for y in pr["annual_rets"].keys()})
     if sim_years:
         lines.append("")
-        lines.append("### 实盘仿真 · 2020 ~ 2026 分年度真实账户收益率")
+        lines.append("### 市场宽度控仓版 · 2020 ~ 2026 分年度真实账户收益率")
         lines.append("")
         lines.append("| 策略组合 | " + " | ".join(str(y) for y in sim_years) + " |")
         lines.append("| :--- | " + " | ".join("---:" for _ in sim_years) + " |")
-        for label, _ in sim_ranked:
-            ar = port_results[label]["annual_rets"]
+        for label, _ in gated_ranked:
+            ar = port_gated[label]["annual_rets"]
             cells = [f"**{ar[y]*100:+.1f}%**" if y in ar else "-" for y in sim_years]
             lines.append(f"| {label} | " + " | ".join(cells) + " |")
+
+        lines.append("")
+        lines.append("### 无大盘控仓版 · 2020 ~ 2026 分年度真实账户收益率（对照）")
+        lines.append("")
+        lines.append("| 策略组合 | " + " | ".join(str(y) for y in sim_years) + " |")
+        lines.append("| :--- | " + " | ".join("---:" for _ in sim_years) + " |")
+        for label, _ in bare_ranked:
+            ar = port_bare[label]["annual_rets"]
+            cells = [f"**{ar[y]*100:+.1f}%**" if y in ar else "-" for y in sim_years]
+            lines.append(f"| {label} | " + " | ".join(cells) + " |")
+
+    # 市场宽度温度计年度体检
+    if breadth_stats:
+        lines.append("")
+        lines.append("### 全主板市场宽度温度计 · 年度分布（收盘站上MA20个股占比）")
+        lines.append("")
+        lines.append("| 年份 | 年度均值 | 满仓日占比(≥40%) | 控仓日占比(20%~40%) | 空仓防守日占比(<20%) |")
+        lines.append("| :---: | ---: | ---: | ---: | ---: |")
+        for y in sorted(breadth_stats.keys()):
+            avg_b, p_full, p_zero = breadth_stats[y]
+            p_mid = max(0.0, 1.0 - p_full - p_zero)
+            lines.append(f"| {y} | {avg_b*100:.1f}% | {p_full*100:.1f}% | {p_mid*100:.1f}% | {p_zero*100:.1f}% |")
 
     # 三、全市场逐段分年度牛熊检验
     lines.append("")
@@ -1273,7 +1377,7 @@ def build_outputs(
 
     # 四、4只截图对照股逐笔明细
     lines.append("")
-    lines.append(f"## 四、4 只截图对照股 · {DEFAULT_SAMPLE_START} 至今手术前后逐笔对比")
+    lines.append(f"## 四、4 只截图对照股 · {DEFAULT_SAMPLE_START} 至今定型版逐笔对比")
     for code, name in SAMPLE_STOCKS.items():
         lines.append("")
         lines.append(f"### 📌 `{code}` {name}")
@@ -1308,7 +1412,7 @@ def resolve_end_date(end_str: str) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="6年全市场主副图共振终局验收与实盘并发仿真引擎")
+    parser = argparse.ArgumentParser(description="6年全市场三轮定型与市场宽度控仓仿真引擎")
     parser.add_argument("--start-date", "--start", dest="start_date", type=str, default=DEFAULT_START_DATE)
     parser.add_argument("--end-date", "--end", dest="end_date", type=str, default=DEFAULT_END_DATE)
     parser.add_argument("--max-stocks", dest="max_stocks", type=int, default=0, help="0表示全部股票")
@@ -1354,16 +1458,25 @@ def main():
     all_events: Dict[str, List[Tuple]] = {label: [] for label, _ in STRATEGIES}
     sample_trades: Dict[str, Dict[str, List[Dict]]] = {}
     price_store: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
+    # 聚合全市场宽度计数：date_i4 -> [above_cnt, valid_cnt]
+    breadth_above: Dict[int, int] = {}
+    breadth_total: Dict[int, int] = {}
     date_union_set = set()
     valid_stocks = 0
 
     def absorb_result(res):
         nonlocal valid_stocks
-        code, d_i4, cls_f4, seg_map, ev_map, trade_map = res
+        code, d_i4, cls_f4, ma20_st, seg_map, ev_map, trade_map = res
         valid_stocks += 1
         if len(d_i4) > 0:
             price_store[code] = (d_i4, cls_f4)
-            date_union_set.update(d_i4.tolist())
+            in_win = d_i4 >= start_i4
+            date_union_set.update(d_i4[in_win].tolist())
+            for dt_val, st_val in zip(d_i4.tolist(), ma20_st.tolist()):
+                if st_val > 0:
+                    breadth_total[dt_val] = breadth_total.get(dt_val, 0) + 1
+                    if st_val == 2:
+                        breadth_above[dt_val] = breadth_above.get(dt_val, 0) + 1
         for label, segs in seg_map.items():
             all_segs[label].extend(segs)
         for label, evs in ev_map.items():
@@ -1414,21 +1527,59 @@ def main():
             res = run_on_df(code, df, start_i4, end_i4, args.fee, strict_ashare, sample_i4)
             absorb_result(res)
 
-    t_sim0 = time.time()
-    all_dates_i4 = np.array(sorted(date_union_set), dtype=np.int32)
-    print(f"逐段统计完成（{valid_stocks}只，{len(all_dates_i4)}个交易日），开始执行5槽实盘逐日盯市仿真...")
+    # 构建全主板市场宽度字典（严格T日盘后值）
+    breadth_map: Dict[int, float] = {
+        d: breadth_above.get(d, 0) / float(cnt)
+        for d, cnt in breadth_total.items()
+        if cnt > 0
+    }
 
-    port_results: Dict[str, Dict[str, Any]] = {}
+    all_dates_i4 = np.array(sorted(date_union_set), dtype=np.int32)
+
+    # 统计年度市场宽度分布
+    breadth_stats: Dict[int, Tuple[float, float, float]] = {}
+    if len(all_dates_i4) > 0:
+        dates_dt = all_dates_i4.astype("datetime64[D]")
+        yr_buckets: Dict[int, List[float]] = {}
+        for d_int, d_dt in zip(all_dates_i4.tolist(), dates_dt):
+            if d_int in breadth_map:
+                yr = int(str(d_dt)[:4])
+                yr_buckets.setdefault(yr, []).append(breadth_map[d_int])
+        for y, vals in yr_buckets.items():
+            arr_v = np.array(vals, dtype=np.float64)
+            breadth_stats[y] = (
+                float(np.mean(arr_v)),
+                float(np.mean(arr_v >= 0.40)),
+                float(np.mean(arr_v < 0.20)),
+            )
+
+    t_sim0 = time.time()
+    print(f"逐段统计完成（{valid_stocks}只，{len(all_dates_i4)}个交易日），开始执行双版本 5 槽实盘逐日盯市仿真...")
+
+    port_bare: Dict[str, Dict[str, Any]] = {}
+    port_gated: Dict[str, Dict[str, Any]] = {}
     for label, _ in STRATEGIES:
-        port_results[label] = run_portfolio_simulation(
+        port_bare[label] = run_portfolio_simulation(
             events=all_events[label],
             price_store=price_store,
             all_dates_i4=all_dates_i4,
             init_cash=args.init_cash,
             max_pos=args.max_pos,
             sim_fee=args.sim_fee,
+            breadth_map=None,
+            use_breadth=False,
         )
-    print(f"实盘并发仿真完成，耗时 {time.time() - t_sim0:.1f}s")
+        port_gated[label] = run_portfolio_simulation(
+            events=all_events[label],
+            price_store=price_store,
+            all_dates_i4=all_dates_i4,
+            init_cash=args.init_cash,
+            max_pos=args.max_pos,
+            sim_fee=args.sim_fee,
+            breadth_map=breadth_map,
+            use_breadth=True,
+        )
+    print(f"双版本实盘并发仿真完成，耗时 {time.time() - t_sim0:.1f}s")
 
     report_text, summary_df = build_outputs(
         stock_count=valid_stocks,
@@ -1441,7 +1592,9 @@ def main():
         strict_ashare=strict_ashare,
         all_market=args.all_market,
         all_segs=all_segs,
-        port_results=port_results,
+        port_bare=port_bare,
+        port_gated=port_gated,
+        breadth_stats=breadth_stats,
         sample_trades=sample_trades,
     )
 
@@ -1459,12 +1612,12 @@ def main():
 
     elapsed = time.time() - t0
     print(
-        f"全部验收完成！有效股票 {valid_stocks} 只，总耗时 {elapsed:.1f}s\n"
+        f"三轮定型验收完成！有效股票 {valid_stocks} 只，总耗时 {elapsed:.1f}s\n"
         f"  - TXT 报告: {out_txt_path}\n"
         f"  - MD  报告: {out_md_path}\n"
         f"  - CSV 汇总: {out_csv_path}"
     )
-    print("\n" + "\n".join(report_text.splitlines()[:34]))
+    print("\n" + "\n".join(report_text.splitlines()[:40]))
 
 
 if __name__ == "__main__":
