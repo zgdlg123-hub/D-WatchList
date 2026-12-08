@@ -414,25 +414,5 @@
     "sys2_signal_close": 29.32,
     "sys2_score": 93.68,
     "real_industry": "互联网电商"
-  },
-  {
-    "code": "601969",
-    "name": "海南矿业",
-    "group": "🔥超短圣杯·🛡️C档稳健",
-    "source": "auto_sys3",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🔥超短圣杯·🛡️C档稳健",
-    "hold_cost": 7.022,
-    "hold_peak": 7.34,
-    "hold_date": "2026-12-07",
-    "hold_strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_d2_split_ma5",
-      "rule_cn": "三核波段·D2走好(+3.5%卖半顺5日线)走坏秒砍"
-    },
-    "real_industry": "油气开采Ⅱ",
-    "hold_dd_pct": 3.5
   }
 ]
