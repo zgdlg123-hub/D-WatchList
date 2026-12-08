@@ -7,7 +7,7 @@
   "tech_ts": "2026-12-08 16:37:00",
   "scan_ts": "2026-12-08 15:48:38",
   "lw_date": "2026-12-08",
-  "lw_last_ts": "2026-12-08 17:24:48",
+  "lw_last_ts": "2026-12-08 17:30:48",
   "lw_hub": {
     "d": "2026-12-08",
     "ts": "2026-12-08 09:45:58",
@@ -298,8 +298,8 @@
   "last_ocr_codes": [],
   "rows": [
     {
-      "code": "002855",
-      "name": "捷荣技术",
+      "code": "001318",
+      "name": "阳光乳业",
       "group": "手动自选",
       "source": "manual",
       "user_added": true,
@@ -311,120 +311,147 @@
       "sys2_active": false,
       "dual_resonance": false,
       "pool_type": "DIAG",
-      "need_calc": true,
-      "price": 14.42,
-      "change_pct": 9.99,
-      "mv": 35.51,
-      "hsl": 14.52,
-      "raw_amt_wan": 49688,
-      "amt_wan": 49688,
-      "lights": 0,
-      "focus_score": 0,
-      "health_score": 0,
-      "rank_score": 14,
-      "hit_summary": "待云端算图 · 分时/10日已就绪",
+      "need_calc": false,
+      "price": 13.23,
+      "change_pct": 3.28,
+      "mv": 37.4,
+      "hsl": 13.51,
+      "raw_amt_wan": 50383,
+      "amt_wan": 50383,
+      "lights": 5,
+      "focus_score": 38,
+      "health_score": 38,
+      "rank_score": 52,
+      "hit_summary": "本地秒检 · 5灯亮 · 压顶13.5%",
       "lw_3layer": {
         "has_lw": true,
         "tier": "green",
         "veto_reason": "",
-        "mp_wan": -649.01,
-        "ap_wan": 7234.73,
-        "tot_wan": 6585.719999999999,
-        "tot_pct": 13.25,
-        "day_badge": "🟢 明暗盘主力承接（占全天成交+13.3%）",
-        "day_text": "🟢 明盘-649万 / 暗盘+7235万，合计+6586万（占全天成交+13.3%），资金健康",
+        "mp_wan": -1952.85,
+        "ap_wan": 8029.4,
+        "tot_wan": 6076.549999999999,
+        "tot_pct": 12.06,
+        "day_badge": "🟢 明暗盘主力承接（占全天成交+12.1%）",
+        "day_text": "🟢 明盘-1953万 / 暗盘+8029万，合计+6077万（占全天成交+12.1%），资金健康",
         "multi_badge": "⚪ 当日首验",
-        "short_badge": "累计暗盘+14.6% · 待3分后复验出小段",
-        "short_text": "当前仅1次快照（累计暗盘占比+14.6% / 明盘-1.3%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
+        "short_badge": "累计暗盘+15.9% · 待3分后复验出小段",
+        "short_text": "当前仅1次快照（累计暗盘占比+15.9% / 明盘-3.9%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
         "wave_diff": {
           "ready": false,
           "quadrant": "BIG_RED_WAIT",
           "quadrant_cn": "🟢 累计暗盘偏强·待小段复验",
-          "dr_big": 14.56,
+          "dr_big": 15.94,
           "dr_small": null,
-          "br_small": -1.31,
-          "div_small": 15.87,
+          "br_small": -3.88,
+          "div_small": 19.82,
           "big_mins": 0,
           "small_mins": 0,
           "bright_up_dark_out": false,
           "thin_vol": false,
-          "badge": "累计暗盘+14.6% · 待3分后复验出小段",
-          "text": "当前仅1次快照（累计暗盘占比+14.6% / 明盘-1.3%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
+          "badge": "累计暗盘+15.9% · 待3分后复验出小段",
+          "text": "当前仅1次快照（累计暗盘占比+15.9% / 明盘-3.9%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
         },
         "pulse": {
           "kind": "NORMAL",
           "badge": "",
           "text": "",
           "isEarlyWash": false,
-          "peakTot": 6585.719999999999,
+          "peakTot": 6076.549999999999,
           "deltaFromPrev": 0
         },
-        "summary": "🟢 明盘-649万 / 暗盘+7235万，合计+6586万（占全天成交+13.3%），资金健康。波段差分：累计暗盘+14.6% · 待3分后复验出小段。"
+        "summary": "🟢 明盘-1953万 / 暗盘+8029万，合计+6077万（占全天成交+12.1%），资金健康。波段差分：累计暗盘+15.9% · 待3分后复验出小段。"
       },
-      "deep_audit": null,
+      "deep_audit": {
+        "chip_shape": "主力筹码较集中",
+        "scr": 7.6,
+        "winner": 62,
+        "main_peak_px": 13.24,
+        "chip70_lo": 11.67,
+        "chip70_hi": 13.58,
+        "dev_peak_pct": -0.1,
+        "ov_2_12_pct": 13.5,
+        "ov_all_pct": 17.9,
+        "sup_0_10_pct": 60.2,
+        "first_res_px": 13.52,
+        "first_res_src": "头顶套牢重峰",
+        "up_space_pct": 2.2,
+        "first_sup_px": 13.24,
+        "first_sup_src": "筹码底峰成本",
+        "dn_risk_pct": 4.5,
+        "rr_space": 0.49,
+        "udv10": 1.1,
+        "ease_score": 72,
+        "pull_grade": "🧱 轻压易拉·阻力小",
+        "pull_tone": "good",
+        "chase_ban_px": 13.63,
+        "chip_text": "【主力筹码较集中】集中度 7.6，获利盘 62%。70% 核心筹码集中在 11.67~13.58，主力主峰成本 13.24；现价 13.23 低于主峰-0.1%（处于成本下方，上攻需先过主峰）。",
+        "pressure_text": "上方+2%~+12%套牢盘 13.5%（全上方套牢 17.9%），第一强压在 13.52（头顶套牢重峰，距现价 +2.2%）；脚下-10%~0%筹码厚度 60.2%，第一硬支撑 13.24（筹码底峰成本），实测盈亏空间比 0.49:1。",
+        "ease_text": "【🧱 轻压易拉·阻力小 · 轻重度72分】有利依据：头顶+2%~+12%套牢13.5%（抛压较轻）；脚下-10%~0%堆了60.2%锁仓筹码(集中度7.6)；明暗盘明盘-1953万/暗盘+8029万真金承接 ｜ 阻力/风险：距第一压力位(13.52)仅+2.2%，盈亏比仅0.49:1（空间太窄）。",
+        "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；等消化 13.52 压力且暗盘翻正后再看，破 12.63 严禁抄底。"
+      },
       "sys1_card": {
         "strategy_id": "sys1_quad",
         "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
+        "tier_cn": "自选秒检(四核)",
         "priority": 8,
         "status": "WATCH_DIAG",
         "tone": "warn",
         "allow_buy": false,
         "show_position": false,
         "suggested_pos_pct": 0,
-        "rank_score": 14,
-        "headline": "🟡 诊61分 · 已涨停别追，等明回踩",
+        "rank_score": 52,
+        "headline": "🟠 诊56分 · 观察蓄势勿盲追",
         "ruler": {
           "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 14.42）",
+          "title": "📋 自选即时动态参考尺（现价 13.23）",
           "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 14.42,
-          "stop_line": 13.77,
-          "buy_lo": 14.28,
-          "buy_hi": 14.56,
-          "sell_lo": 14.92,
-          "sell_hi": 15.43,
+          "cur_px": 13.23,
+          "stop_line": 12.63,
+          "buy_lo": 13.1,
+          "buy_hi": 13.36,
+          "sell_lo": 13.69,
+          "sell_hi": 14.16,
           "items": [
             {
               "key": "stop",
               "label": "🔴 参考硬损(-4.5%)",
-              "price": 13.77,
-              "copy": "13.77",
+              "price": 12.63,
+              "copy": "12.63",
               "tone": "bad"
             },
             {
               "key": "dip_lo",
               "label": "🟢 浅绿最香(-0.5%)",
-              "price": 14.35,
-              "copy": "14.35",
+              "price": 13.16,
+              "copy": "13.16",
               "tone": "good"
             },
             {
               "key": "dip_hi",
               "label": "🟢 防踏空上限(+1%)",
-              "price": 14.56,
-              "copy": "14.56",
+              "price": 13.36,
+              "copy": "13.36",
               "tone": "good"
             },
             {
               "key": "split",
               "label": "🎯 先卖半(+3.5%)",
-              "price": 14.92,
-              "copy": "14.92",
+              "price": 13.69,
+              "copy": "13.69",
               "tone": "hi"
             }
           ]
         },
         "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 14.42（+9.99%）。分时图与 10日连续曲线已可直接查看。",
-          "money_line": "🟢 明盘-649万 / 暗盘+7235万，合计+6586万（占全天成交+13.3%），资金健康。波段差分：累计暗盘+14.6% · 待3分后复验出小段。",
-          "action_line": "明暗盘验资已完成（诊61分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
+          "status_line": "手机本地 0.5 秒完成四核全套体检（含汉字标志与六灯排座）：主力筹码较集中，获利盘 62%，近压套牢 13.5%，盈亏比 0.49:1。",
+          "money_line": "🟢 明盘-1953万 / 暗盘+8029万，合计+6077万（占全天成交+12.1%），资金健康。波段差分：累计暗盘+15.9% · 待3分后复验出小段。",
+          "action_line": "明暗盘验资已完成（🔴 避雷 杯56分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
         }
       },
       "sys2_card": {
         "strategy_id": "sys2_v193",
         "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
+        "tier_cn": "自选秒检(首板起爆)",
         "priority": 9,
         "matched": false,
         "score": 0,
@@ -433,1381 +460,166 @@
         "allow_buy": false,
         "show_position": false,
         "suggested_pos_pct": 0,
-        "headline": "⚡ 已加入自选 · 点开即毫秒级本地出图",
+        "headline": "🔎 首板起爆秒检 · 获利62% · 压顶13.5% · 量比1.1倍",
         "ruler": {
           "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 14.42）",
+          "title": "📋 自选即时动态参考尺（现价 13.23）",
           "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 14.42,
-          "stop_line": 13.77,
-          "buy_lo": 14.28,
-          "buy_hi": 14.56,
-          "sell_lo": 14.92,
-          "sell_hi": 15.43,
+          "cur_px": 13.23,
+          "stop_line": 12.63,
+          "buy_lo": 13.1,
+          "buy_hi": 13.36,
+          "sell_lo": 13.69,
+          "sell_hi": 14.16,
           "items": [
             {
               "key": "stop",
               "label": "🔴 参考硬损(-4.5%)",
-              "price": 13.77,
-              "copy": "13.77",
+              "price": 12.63,
+              "copy": "12.63",
               "tone": "bad"
             },
             {
               "key": "dip_lo",
               "label": "🟢 浅绿最香(-0.5%)",
-              "price": 14.35,
-              "copy": "14.35",
+              "price": 13.16,
+              "copy": "13.16",
               "tone": "good"
             },
             {
               "key": "dip_hi",
               "label": "🟢 防踏空上限(+1%)",
-              "price": 14.56,
-              "copy": "14.56",
+              "price": 13.36,
+              "copy": "13.36",
               "tone": "good"
             },
             {
               "key": "split",
               "label": "🎯 先卖半(+3.5%)",
-              "price": 14.92,
-              "copy": "14.92",
+              "price": 13.69,
+              "copy": "13.69",
               "tone": "hi"
             }
           ]
         },
         "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 14.42。",
+          "status_line": "手机本地 0.5 秒完成首板起爆专属体检：当前获利盘 62%，上方2~12%套牢压顶 13.5%（<15%为低套牢门槛），近10日吸筹量比 1.1倍。",
           "money_line": "尚未刷新明暗盘。",
-          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
+          "action_line": "当前筹码或量比暂未达到首板/起爆主升门槛，建议继续观察量能与10日均线位置。"
         }
       },
-      "lw_mingpan": "-649.01",
-      "lw_anpan": "7234.73",
-      "lw_ts": "2026-12-08 17:24:48",
-      "lw_total": 6585.72
-    },
-    {
-      "code": "001306",
-      "name": "夏厦精密",
-      "group": "手动自选",
-      "source": "manual",
-      "user_added": true,
-      "real_industry": "沪深主板",
-      "systems": [
-        "MANUAL"
-      ],
-      "sys1_active": false,
-      "sys2_active": false,
-      "dual_resonance": false,
-      "pool_type": "DIAG",
-      "need_calc": true,
-      "price": 63.07,
-      "change_pct": 9.99,
-      "mv": 39.3,
-      "hsl": 5.88,
-      "raw_amt_wan": 21631,
-      "amt_wan": 21631,
-      "lights": 0,
-      "focus_score": 0,
-      "health_score": 0,
-      "rank_score": 14,
-      "hit_summary": "待云端算图 · 分时/10日已就绪",
-      "lw_3layer": {
+      "lw_mingpan": "-1952.85",
+      "lw_anpan": "8029.40",
+      "lw_ts": "2026-12-08 17:30:48",
+      "lw_total": 6076.55,
+      "scr": 7.6,
+      "winner": 62,
+      "diag_6d": {
+        "total": 56,
+        "pre_total": 41,
+        "max_total": 100,
         "has_lw": true,
-        "tier": "green",
-        "veto_reason": "",
-        "mp_wan": 3194.45,
-        "ap_wan": 3610.17,
-        "tot_wan": 6804.62,
-        "tot_pct": 31.46,
-        "day_badge": "🟢 明暗盘主力承接（占全天成交+31.5%）",
-        "day_text": "🟢 明盘+3194万 / 暗盘+3610万，合计+6805万（占全天成交+31.5%），资金健康",
-        "multi_badge": "⚪ 当日首验",
-        "short_badge": "累计暗盘+16.7% · 待3分后复验出小段",
-        "short_text": "当前仅1次快照（累计暗盘占比+16.7% / 明盘+14.8%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
-        "wave_diff": {
-          "ready": false,
-          "quadrant": "BIG_RED_WAIT",
-          "quadrant_cn": "🟢 累计暗盘偏强·待小段复验",
-          "dr_big": 16.69,
-          "dr_small": null,
-          "br_small": 14.77,
-          "div_small": 1.92,
-          "big_mins": 0,
-          "small_mins": 0,
-          "bright_up_dark_out": false,
-          "thin_vol": false,
-          "badge": "累计暗盘+16.7% · 待3分后复验出小段",
-          "text": "当前仅1次快照（累计暗盘占比+16.7% / 明盘+14.8%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
+        "is_zombie": false,
+        "avg_amt20_wan": 46625.1,
+        "has_crash20": true,
+        "min_ret20": -10,
+        "rs_excess": 0,
+        "is_stable": true,
+        "is_knife": false,
+        "is_elite82": false,
+        "power_tier": "🔴 避雷",
+        "cdg_tags": [],
+        "s3_criteria": [
+          {
+            "ok": true,
+            "name": "低位安全垫",
+            "rule": "年线位≤55% 且 60日涨幅≤+20% 且 距主峰≤+10%",
+            "val": "年线50% · 60日+7.7% · 距峰-0.1%"
+          },
+          {
+            "ok": false,
+            "name": "筹码轻压真空",
+            "rule": "上方套牢压顶≤16% 且 真实盈亏比≥1.4:1",
+            "val": "压顶13.5% · 盈亏比0.5:1 · 获利62%"
+          },
+          {
+            "ok": true,
+            "name": "反追高与量价排毒",
+            "rule": "非6灯高位追涨 · 避开2~3.2倍毒药量 · 无长上影滞涨",
+            "val": "5灯 · 量比1.0x · 吸筹比1.10"
+          },
+          {
+            "ok": true,
+            "name": "流动性与严排亏底线",
+            "rule": "日均成交≥3000万 · 严禁ST/亏损股/双毒药封顶",
+            "val": "日均46625万 · 盈利无雷"
+          }
+        ],
+        "lw_sci_level": "strong",
+        "lw_diag_cn": "🔥 主力强吸筹走强（明盘-3.9% / 暗盘+15.9% / 净流入+12.1%），满血加分",
+        "lw_metrics": {
+          "amt_wan": 50383,
+          "mp_pct": -3.88,
+          "ap_pct": 15.94,
+          "tot_pct": 12.06,
+          "div_pct": 19.82
         },
-        "pulse": {
-          "kind": "NORMAL",
-          "badge": "",
-          "text": "",
-          "isEarlyWash": false,
-          "peakTot": 6804.62,
-          "deltaFromPrev": 0
-        },
-        "summary": "🟢 明盘+3194万 / 暗盘+3610万，合计+6805万（占全天成交+31.5%），资金健康。波段差分：累计暗盘+16.7% · 待3分后复验出小段。"
+        "buy_guide": "🥇主力买法(09:25定型)：<-3.5%或>+1.5%直接弃；开在-3.5%~-0.8%直接买；开在-0.8%~+1.5%挂-1.2%低吸(未触即弃·禁压至-2%以下)",
+        "sell_guide": "次日低吸买进→买后次日收盘隔夜落袋(破-3.5%硬砍·涨停豁免)或4日撑压闭环；若当天尾盘买→必须拿3~5天走5日撑压保本闭环(严禁隔夜卖)",
+        "grade": "异常出逃/排亏排毒否决·暂不介入",
+        "tone": "bad",
+        "summary": "🔴 避雷 杯56分 · 异常出逃/排亏排毒否决·暂不介入",
+        "dims": [
+          {
+            "k": "pos",
+            "name": "低位防追高",
+            "sc": 13,
+            "max": 21,
+            "tip": "年线位50% · 60日+7.7% · 距峰-0.1%"
+          },
+          {
+            "k": "chip",
+            "name": "真空去死水",
+            "sc": 10,
+            "max": 28,
+            "tip": "压顶13.5% · 盈亏比0.5:1 · 获利62% · 弹性SCR 7.6"
+          },
+          {
+            "k": "trend",
+            "name": "核心共振",
+            "sc": 6,
+            "max": 24,
+            "tip": "单边达标(低位) · 5灯 · RS+0.0%"
+          },
+          {
+            "k": "vol",
+            "name": "排毒与基本面",
+            "sc": 12,
+            "max": 12,
+            "tip": "基本面安全"
+          },
+          {
+            "k": "lw",
+            "name": "明暗盘定量诊断",
+            "sc": 15,
+            "max": 15,
+            "tip": "🔥 主力强吸筹走强（明盘-3.9% / 暗盘+15.9% / 净流入+12.1%），满血加分"
+          }
+        ]
       },
-      "deep_audit": null,
-      "sys1_card": {
-        "strategy_id": "sys1_quad",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 8,
-        "status": "WATCH_DIAG",
-        "tone": "warn",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "rank_score": 14,
-        "headline": "🟡 诊61分 · 已涨停别追，等明回踩",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 63.07）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 63.07,
-          "stop_line": 60.23,
-          "buy_lo": 62.44,
-          "buy_hi": 63.7,
-          "sell_lo": 65.28,
-          "sell_hi": 67.48,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 60.23,
-              "copy": "60.23",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 62.75,
-              "copy": "62.75",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 63.7,
-              "copy": "63.70",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 65.28,
-              "copy": "65.28",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 63.07（+9.99%）。分时图与 10日连续曲线已可直接查看。",
-          "money_line": "🟢 明盘+3194万 / 暗盘+3610万，合计+6805万（占全天成交+31.5%），资金健康。波段差分：累计暗盘+16.7% · 待3分后复验出小段。",
-          "action_line": "明暗盘验资已完成（诊61分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
-        }
-      },
-      "sys2_card": {
-        "strategy_id": "sys2_v193",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 9,
-        "matched": false,
-        "score": 0,
-        "status": "NO_MATCH",
-        "tone": "wait",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "headline": "⚡ 已加入自选 · 点开即毫秒级本地出图",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 63.07）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 63.07,
-          "stop_line": 60.23,
-          "buy_lo": 62.44,
-          "buy_hi": 63.7,
-          "sell_lo": 65.28,
-          "sell_hi": 67.48,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 60.23,
-              "copy": "60.23",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 62.75,
-              "copy": "62.75",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 63.7,
-              "copy": "63.70",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 65.28,
-              "copy": "65.28",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 63.07。",
-          "money_line": "尚未刷新明暗盘。",
-          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
-        }
-      },
-      "lw_mingpan": "3194.45",
-      "lw_anpan": "3610.17",
-      "lw_ts": "2026-12-08 17:24:48",
-      "lw_total": 6804.62
-    },
-    {
-      "code": "603273",
-      "name": "天元智能",
-      "group": "手动自选",
-      "source": "manual",
-      "user_added": true,
-      "real_industry": "沪深主板",
-      "systems": [
-        "MANUAL"
-      ],
-      "sys1_active": false,
-      "sys2_active": false,
-      "dual_resonance": false,
-      "pool_type": "DIAG",
-      "need_calc": true,
-      "price": 14.53,
-      "change_pct": 9.99,
-      "mv": 31.14,
-      "hsl": 2.96,
-      "raw_amt_wan": 8799,
-      "amt_wan": 8799,
-      "lights": 0,
-      "focus_score": 0,
-      "health_score": 0,
-      "rank_score": 14,
-      "hit_summary": "待云端算图 · 分时/10日已就绪",
-      "lw_3layer": {
-        "has_lw": true,
-        "tier": "green",
-        "veto_reason": "",
-        "mp_wan": 2741.19,
-        "ap_wan": 1194.95,
-        "tot_wan": 3936.1400000000003,
-        "tot_pct": 44.73,
-        "day_badge": "🟢 明暗盘主力承接（占全天成交+44.7%）",
-        "day_text": "🟢 明盘+2741万 / 暗盘+1195万，合计+3936万（占全天成交+44.7%），资金健康",
-        "multi_badge": "⚪ 当日首验",
-        "short_badge": "累计暗盘+13.6% · 待3分后复验出小段",
-        "short_text": "当前仅1次快照（累计暗盘占比+13.6% / 明盘+31.1%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
-        "wave_diff": {
-          "ready": false,
-          "quadrant": "BIG_RED_WAIT",
-          "quadrant_cn": "🟢 累计暗盘偏强·待小段复验",
-          "dr_big": 13.58,
-          "dr_small": null,
-          "br_small": 31.15,
-          "div_small": -17.57,
-          "big_mins": 0,
-          "small_mins": 0,
-          "bright_up_dark_out": false,
-          "thin_vol": false,
-          "badge": "累计暗盘+13.6% · 待3分后复验出小段",
-          "text": "当前仅1次快照（累计暗盘占比+13.6% / 明盘+31.1%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
-        },
-        "pulse": {
-          "kind": "NORMAL",
-          "badge": "",
-          "text": "",
-          "isEarlyWash": false,
-          "peakTot": 3936.1400000000003,
-          "deltaFromPrev": 0
-        },
-        "summary": "🟢 明盘+2741万 / 暗盘+1195万，合计+3936万（占全天成交+44.7%），资金健康。波段差分：累计暗盘+13.6% · 待3分后复验出小段。"
-      },
-      "deep_audit": null,
-      "sys1_card": {
-        "strategy_id": "sys1_quad",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 8,
-        "status": "WATCH_DIAG",
-        "tone": "warn",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "rank_score": 14,
-        "headline": "🟡 诊61分 · 已涨停别追，等明回踩",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 14.53）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 14.53,
-          "stop_line": 13.88,
-          "buy_lo": 14.38,
-          "buy_hi": 14.68,
-          "sell_lo": 15.04,
-          "sell_hi": 15.55,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 13.88,
-              "copy": "13.88",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 14.46,
-              "copy": "14.46",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 14.68,
-              "copy": "14.68",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 15.04,
-              "copy": "15.04",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 14.53（+9.99%）。分时图与 10日连续曲线已可直接查看。",
-          "money_line": "🟢 明盘+2741万 / 暗盘+1195万，合计+3936万（占全天成交+44.7%），资金健康。波段差分：累计暗盘+13.6% · 待3分后复验出小段。",
-          "action_line": "明暗盘验资已完成（诊61分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
-        }
-      },
-      "sys2_card": {
-        "strategy_id": "sys2_v193",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 9,
-        "matched": false,
-        "score": 0,
-        "status": "NO_MATCH",
-        "tone": "wait",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "headline": "⚡ 已加入自选 · 点开即毫秒级本地出图",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 14.53）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 14.53,
-          "stop_line": 13.88,
-          "buy_lo": 14.38,
-          "buy_hi": 14.68,
-          "sell_lo": 15.04,
-          "sell_hi": 15.55,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 13.88,
-              "copy": "13.88",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 14.46,
-              "copy": "14.46",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 14.68,
-              "copy": "14.68",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 15.04,
-              "copy": "15.04",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 14.53。",
-          "money_line": "尚未刷新明暗盘。",
-          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
-        }
-      },
-      "lw_mingpan": "2741.19",
-      "lw_anpan": "1194.95",
-      "lw_ts": "2026-12-08 17:24:48",
-      "lw_total": 3936.14
-    },
-    {
-      "code": "603112",
-      "name": "华翔股份",
-      "group": "手动自选",
-      "source": "manual",
-      "user_added": true,
-      "real_industry": "沪深主板",
-      "systems": [
-        "MANUAL"
-      ],
-      "sys1_active": false,
-      "sys2_active": false,
-      "dual_resonance": false,
-      "pool_type": "DIAG",
-      "need_calc": true,
-      "price": 19.18,
-      "change_pct": 9.98,
-      "mv": 102.54,
-      "hsl": 7.34,
-      "raw_amt_wan": 72289,
-      "amt_wan": 72289,
-      "lights": 0,
-      "focus_score": 0,
-      "health_score": 0,
-      "rank_score": 14,
-      "hit_summary": "待云端算图 · 分时/10日已就绪",
-      "lw_3layer": {
-        "has_lw": true,
-        "tier": "green",
-        "veto_reason": "",
-        "mp_wan": 4131.25,
-        "ap_wan": 22000.74,
-        "tot_wan": 26131.99,
-        "tot_pct": 36.15,
-        "day_badge": "🟢 明暗盘主力承接（占全天成交+36.1%）",
-        "day_text": "🟢 明盘+4131万 / 暗盘+2.20亿，合计+2.61亿（占全天成交+36.1%），资金健康",
-        "multi_badge": "⚪ 当日首验",
-        "short_badge": "累计暗盘+30.4% · 待3分后复验出小段",
-        "short_text": "当前仅1次快照（累计暗盘占比+30.4% / 明盘+5.7%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
-        "wave_diff": {
-          "ready": false,
-          "quadrant": "BIG_RED_WAIT",
-          "quadrant_cn": "🟢 累计暗盘偏强·待小段复验",
-          "dr_big": 30.43,
-          "dr_small": null,
-          "br_small": 5.71,
-          "div_small": 24.72,
-          "big_mins": 0,
-          "small_mins": 0,
-          "bright_up_dark_out": false,
-          "thin_vol": false,
-          "badge": "累计暗盘+30.4% · 待3分后复验出小段",
-          "text": "当前仅1次快照（累计暗盘占比+30.4% / 明盘+5.7%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
-        },
-        "pulse": {
-          "kind": "NORMAL",
-          "badge": "",
-          "text": "",
-          "isEarlyWash": false,
-          "peakTot": 26131.99,
-          "deltaFromPrev": 0
-        },
-        "summary": "🟢 明盘+4131万 / 暗盘+2.20亿，合计+2.61亿（占全天成交+36.1%），资金健康。波段差分：累计暗盘+30.4% · 待3分后复验出小段。"
-      },
-      "deep_audit": null,
-      "sys1_card": {
-        "strategy_id": "sys1_quad",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 8,
-        "status": "WATCH_DIAG",
-        "tone": "warn",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "rank_score": 14,
-        "headline": "🟡 诊61分 · 已涨停别追，等明回踩",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 19.18）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 19.18,
-          "stop_line": 18.32,
-          "buy_lo": 18.99,
-          "buy_hi": 19.37,
-          "sell_lo": 19.85,
-          "sell_hi": 20.52,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 18.32,
-              "copy": "18.32",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 19.08,
-              "copy": "19.08",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 19.37,
-              "copy": "19.37",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 19.85,
-              "copy": "19.85",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 19.18（+9.98%）。分时图与 10日连续曲线已可直接查看。",
-          "money_line": "🟢 明盘+4131万 / 暗盘+2.20亿，合计+2.61亿（占全天成交+36.1%），资金健康。波段差分：累计暗盘+30.4% · 待3分后复验出小段。",
-          "action_line": "明暗盘验资已完成（诊61分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
-        }
-      },
-      "sys2_card": {
-        "strategy_id": "sys2_v193",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 9,
-        "matched": false,
-        "score": 0,
-        "status": "NO_MATCH",
-        "tone": "wait",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "headline": "⚡ 已加入自选 · 点开即毫秒级本地出图",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 19.18）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 19.18,
-          "stop_line": 18.32,
-          "buy_lo": 18.99,
-          "buy_hi": 19.37,
-          "sell_lo": 19.85,
-          "sell_hi": 20.52,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 18.32,
-              "copy": "18.32",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 19.08,
-              "copy": "19.08",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 19.37,
-              "copy": "19.37",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 19.85,
-              "copy": "19.85",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 19.18。",
-          "money_line": "尚未刷新明暗盘。",
-          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
-        }
-      },
-      "lw_mingpan": "4131.25",
-      "lw_anpan": "22000.74",
-      "lw_ts": "2026-12-08 17:24:48",
-      "lw_total": 26131.99
-    },
-    {
-      "code": "603080",
-      "name": "新疆火炬",
-      "group": "手动自选",
-      "source": "manual",
-      "user_added": true,
-      "real_industry": "沪深主板",
-      "systems": [
-        "MANUAL"
-      ],
-      "sys1_active": false,
-      "sys2_active": false,
-      "dual_resonance": false,
-      "pool_type": "DIAG",
-      "need_calc": true,
-      "price": 23.88,
-      "change_pct": 10,
-      "mv": 33.79,
-      "hsl": 11.39,
-      "raw_amt_wan": 36546,
-      "amt_wan": 36546,
-      "lights": 0,
-      "focus_score": 0,
-      "health_score": 0,
-      "rank_score": 14,
-      "hit_summary": "待云端算图 · 分时/10日已就绪",
-      "lw_3layer": {
-        "has_lw": true,
-        "tier": "green",
-        "veto_reason": "",
-        "mp_wan": 7889.95,
-        "ap_wan": 3367.12,
-        "tot_wan": 11257.07,
-        "tot_pct": 30.8,
-        "day_badge": "🟢 明暗盘主力承接（占全天成交+30.8%）",
-        "day_text": "🟢 明盘+7890万 / 暗盘+3367万，合计+1.13亿（占全天成交+30.8%），资金健康",
-        "multi_badge": "⚪ 当日首验",
-        "short_badge": "累计暗盘+9.2% · 待3分后复验出小段",
-        "short_text": "当前仅1次快照（累计暗盘占比+9.2% / 明盘+21.6%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
-        "wave_diff": {
-          "ready": false,
-          "quadrant": "BIG_RED_WAIT",
-          "quadrant_cn": "🟢 累计暗盘偏强·待小段复验",
-          "dr_big": 9.21,
-          "dr_small": null,
-          "br_small": 21.59,
-          "div_small": -12.38,
-          "big_mins": 0,
-          "small_mins": 0,
-          "bright_up_dark_out": false,
-          "thin_vol": false,
-          "badge": "累计暗盘+9.2% · 待3分后复验出小段",
-          "text": "当前仅1次快照（累计暗盘占比+9.2% / 明盘+21.6%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
-        },
-        "pulse": {
-          "kind": "NORMAL",
-          "badge": "",
-          "text": "",
-          "isEarlyWash": false,
-          "peakTot": 11257.07,
-          "deltaFromPrev": 0
-        },
-        "summary": "🟢 明盘+7890万 / 暗盘+3367万，合计+1.13亿（占全天成交+30.8%），资金健康。波段差分：累计暗盘+9.2% · 待3分后复验出小段。"
-      },
-      "deep_audit": null,
-      "sys1_card": {
-        "strategy_id": "sys1_quad",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 8,
-        "status": "WATCH_DIAG",
-        "tone": "warn",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "rank_score": 14,
-        "headline": "🟡 诊61分 · 已涨停别追，等明回踩",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 23.88）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 23.88,
-          "stop_line": 22.81,
-          "buy_lo": 23.64,
-          "buy_hi": 24.12,
-          "sell_lo": 24.72,
-          "sell_hi": 25.55,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 22.81,
-              "copy": "22.81",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 23.76,
-              "copy": "23.76",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 24.12,
-              "copy": "24.12",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 24.72,
-              "copy": "24.72",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 23.88（+10.00%）。分时图与 10日连续曲线已可直接查看。",
-          "money_line": "🟢 明盘+7890万 / 暗盘+3367万，合计+1.13亿（占全天成交+30.8%），资金健康。波段差分：累计暗盘+9.2% · 待3分后复验出小段。",
-          "action_line": "明暗盘验资已完成（诊61分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
-        }
-      },
-      "sys2_card": {
-        "strategy_id": "sys2_v193",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 9,
-        "matched": false,
-        "score": 0,
-        "status": "NO_MATCH",
-        "tone": "wait",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "headline": "⚡ 已加入自选 · 点开即毫秒级本地出图",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 23.88）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 23.88,
-          "stop_line": 22.81,
-          "buy_lo": 23.64,
-          "buy_hi": 24.12,
-          "sell_lo": 24.72,
-          "sell_hi": 25.55,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 22.81,
-              "copy": "22.81",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 23.76,
-              "copy": "23.76",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 24.12,
-              "copy": "24.12",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 24.72,
-              "copy": "24.72",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 23.88。",
-          "money_line": "尚未刷新明暗盘。",
-          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
-        }
-      },
-      "lw_mingpan": "7889.95",
-      "lw_anpan": "3367.12",
-      "lw_ts": "2026-12-08 17:24:48",
-      "lw_total": 11257.07
-    },
-    {
-      "code": "603040",
-      "name": "新坐标",
-      "group": "手动自选",
-      "source": "manual",
-      "user_added": true,
-      "real_industry": "沪深主板",
-      "systems": [
-        "MANUAL"
-      ],
-      "sys1_active": false,
-      "sys2_active": false,
-      "dual_resonance": false,
-      "pool_type": "DIAG",
-      "need_calc": true,
-      "price": 43.8,
-      "change_pct": 9.99,
-      "mv": 86.44,
-      "hsl": 5.89,
-      "raw_amt_wan": 47976,
-      "amt_wan": 47976,
-      "lights": 0,
-      "focus_score": 0,
-      "health_score": 0,
-      "rank_score": 14,
-      "hit_summary": "待云端算图 · 分时/10日已就绪",
-      "lw_3layer": {
-        "has_lw": true,
-        "tier": "green",
-        "veto_reason": "",
-        "mp_wan": 3870.28,
-        "ap_wan": 7666.27,
-        "tot_wan": 11536.550000000001,
-        "tot_pct": 24.05,
-        "day_badge": "🟢 明暗盘主力承接（占全天成交+24.1%）",
-        "day_text": "🟢 明盘+3870万 / 暗盘+7666万，合计+1.15亿（占全天成交+24.1%），资金健康",
-        "multi_badge": "⚪ 当日首验",
-        "short_badge": "累计暗盘+16.0% · 待3分后复验出小段",
-        "short_text": "当前仅1次快照（累计暗盘占比+16.0% / 明盘+8.1%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
-        "wave_diff": {
-          "ready": false,
-          "quadrant": "BIG_RED_WAIT",
-          "quadrant_cn": "🟢 累计暗盘偏强·待小段复验",
-          "dr_big": 15.98,
-          "dr_small": null,
-          "br_small": 8.07,
-          "div_small": 7.91,
-          "big_mins": 0,
-          "small_mins": 0,
-          "bright_up_dark_out": false,
-          "thin_vol": false,
-          "badge": "累计暗盘+16.0% · 待3分后复验出小段",
-          "text": "当前仅1次快照（累计暗盘占比+16.0% / 明盘+8.1%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
-        },
-        "pulse": {
-          "kind": "NORMAL",
-          "badge": "",
-          "text": "",
-          "isEarlyWash": false,
-          "peakTot": 11536.550000000001,
-          "deltaFromPrev": 0
-        },
-        "summary": "🟢 明盘+3870万 / 暗盘+7666万，合计+1.15亿（占全天成交+24.1%），资金健康。波段差分：累计暗盘+16.0% · 待3分后复验出小段。"
-      },
-      "deep_audit": null,
-      "sys1_card": {
-        "strategy_id": "sys1_quad",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 8,
-        "status": "WATCH_DIAG",
-        "tone": "warn",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "rank_score": 14,
-        "headline": "🟡 诊61分 · 已涨停别追，等明回踩",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 43.80）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 43.8,
-          "stop_line": 41.83,
-          "buy_lo": 43.36,
-          "buy_hi": 44.24,
-          "sell_lo": 45.33,
-          "sell_hi": 46.87,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 41.83,
-              "copy": "41.83",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 43.58,
-              "copy": "43.58",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 44.24,
-              "copy": "44.24",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 45.33,
-              "copy": "45.33",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 43.80（+9.99%）。分时图与 10日连续曲线已可直接查看。",
-          "money_line": "🟢 明盘+3870万 / 暗盘+7666万，合计+1.15亿（占全天成交+24.1%），资金健康。波段差分：累计暗盘+16.0% · 待3分后复验出小段。",
-          "action_line": "明暗盘验资已完成（诊61分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
-        }
-      },
-      "sys2_card": {
-        "strategy_id": "sys2_v193",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 9,
-        "matched": false,
-        "score": 0,
-        "status": "NO_MATCH",
-        "tone": "wait",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "headline": "⚡ 已加入自选 · 点开即毫秒级本地出图",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 43.80）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 43.8,
-          "stop_line": 41.83,
-          "buy_lo": 43.36,
-          "buy_hi": 44.24,
-          "sell_lo": 45.33,
-          "sell_hi": 46.87,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 41.83,
-              "copy": "41.83",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 43.58,
-              "copy": "43.58",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 44.24,
-              "copy": "44.24",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 45.33,
-              "copy": "45.33",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 43.80。",
-          "money_line": "尚未刷新明暗盘。",
-          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
-        }
-      },
-      "lw_mingpan": "3870.28",
-      "lw_anpan": "7666.27",
-      "lw_ts": "2026-12-08 17:24:48",
-      "lw_total": 11536.55
-    },
-    {
-      "code": "603038",
-      "name": "华立股份",
-      "group": "手动自选",
-      "source": "manual",
-      "user_added": true,
-      "real_industry": "沪深主板",
-      "systems": [
-        "MANUAL"
-      ],
-      "sys1_active": false,
-      "sys2_active": false,
-      "dual_resonance": false,
-      "pool_type": "DIAG",
-      "need_calc": true,
-      "price": 15.81,
-      "change_pct": 10.02,
-      "mv": 42.48,
-      "hsl": 14.3,
-      "raw_amt_wan": 60016,
-      "amt_wan": 60016,
-      "lights": 0,
-      "focus_score": 0,
-      "health_score": 0,
-      "rank_score": 14,
-      "hit_summary": "待云端算图 · 分时/10日已就绪",
-      "lw_3layer": {
-        "has_lw": true,
-        "tier": "green",
-        "veto_reason": "",
-        "mp_wan": -7245.98,
-        "ap_wan": 9593.73,
-        "tot_wan": 2347.75,
-        "tot_pct": 3.91,
-        "day_badge": "🟢 明暗盘主力承接（占全天成交+3.9%）",
-        "day_text": "🟢 明盘-7246万 / 暗盘+9594万，合计+2348万（占全天成交+3.9%），资金健康",
-        "multi_badge": "⚪ 当日首验",
-        "short_badge": "累计暗盘+16.0% · 待3分后复验出小段",
-        "short_text": "当前仅1次快照（累计暗盘占比+16.0% / 明盘-12.1%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
-        "wave_diff": {
-          "ready": false,
-          "quadrant": "BIG_RED_WAIT",
-          "quadrant_cn": "🟢 累计暗盘偏强·待小段复验",
-          "dr_big": 15.99,
-          "dr_small": null,
-          "br_small": -12.07,
-          "div_small": 28.06,
-          "big_mins": 0,
-          "small_mins": 0,
-          "bright_up_dark_out": false,
-          "thin_vol": false,
-          "badge": "累计暗盘+16.0% · 待3分后复验出小段",
-          "text": "当前仅1次快照（累计暗盘占比+16.0% / 明盘-12.1%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
-        },
-        "pulse": {
-          "kind": "NORMAL",
-          "badge": "",
-          "text": "",
-          "isEarlyWash": false,
-          "peakTot": 2347.75,
-          "deltaFromPrev": 0
-        },
-        "summary": "🟢 明盘-7246万 / 暗盘+9594万，合计+2348万（占全天成交+3.9%），资金健康。波段差分：累计暗盘+16.0% · 待3分后复验出小段。"
-      },
-      "deep_audit": null,
-      "sys1_card": {
-        "strategy_id": "sys1_quad",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 8,
-        "status": "WATCH_DIAG",
-        "tone": "warn",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "rank_score": 14,
-        "headline": "🟡 诊61分 · 已涨停别追，等明回踩",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 15.81）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 15.81,
-          "stop_line": 15.1,
-          "buy_lo": 15.65,
-          "buy_hi": 15.97,
-          "sell_lo": 16.36,
-          "sell_hi": 16.92,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 15.1,
-              "copy": "15.10",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 15.73,
-              "copy": "15.73",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 15.97,
-              "copy": "15.97",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 16.36,
-              "copy": "16.36",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 15.81（+10.02%）。分时图与 10日连续曲线已可直接查看。",
-          "money_line": "🟢 明盘-7246万 / 暗盘+9594万，合计+2348万（占全天成交+3.9%），资金健康。波段差分：累计暗盘+16.0% · 待3分后复验出小段。",
-          "action_line": "明暗盘验资已完成（诊61分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
-        }
-      },
-      "sys2_card": {
-        "strategy_id": "sys2_v193",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 9,
-        "matched": false,
-        "score": 0,
-        "status": "NO_MATCH",
-        "tone": "wait",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "headline": "⚡ 已加入自选 · 点开即毫秒级本地出图",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 15.81）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 15.81,
-          "stop_line": 15.1,
-          "buy_lo": 15.65,
-          "buy_hi": 15.97,
-          "sell_lo": 16.36,
-          "sell_hi": 16.92,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 15.1,
-              "copy": "15.10",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 15.73,
-              "copy": "15.73",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 15.97,
-              "copy": "15.97",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 16.36,
-              "copy": "16.36",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 15.81。",
-          "money_line": "尚未刷新明暗盘。",
-          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
-        }
-      },
-      "lw_mingpan": "-7245.98",
-      "lw_anpan": "9593.73",
-      "lw_ts": "2026-12-08 17:24:48",
-      "lw_total": 2347.75
-    },
-    {
-      "code": "601579",
-      "name": "会稽山",
-      "group": "手动自选",
-      "source": "manual",
-      "user_added": true,
-      "real_industry": "沪深主板",
-      "systems": [
-        "MANUAL"
-      ],
-      "sys1_active": false,
-      "sys2_active": false,
-      "dual_resonance": false,
-      "pool_type": "DIAG",
-      "need_calc": true,
-      "price": 24.22,
-      "change_pct": 9.99,
-      "mv": 116.13,
-      "hsl": 10.63,
-      "raw_amt_wan": 121379,
-      "amt_wan": 121379,
-      "lights": 0,
-      "focus_score": 0,
-      "health_score": 0,
-      "rank_score": 14,
-      "hit_summary": "待云端算图 · 分时/10日已就绪",
-      "lw_3layer": {
-        "has_lw": true,
-        "tier": "green",
-        "veto_reason": "",
-        "mp_wan": 6827,
-        "ap_wan": 13226.29,
-        "tot_wan": 20053.29,
-        "tot_pct": 16.52,
-        "day_badge": "🟢 明暗盘主力承接（占全天成交+16.5%）",
-        "day_text": "🟢 明盘+6827万 / 暗盘+1.32亿，合计+2.01亿（占全天成交+16.5%），资金健康",
-        "multi_badge": "⚪ 当日首验",
-        "short_badge": "累计暗盘+10.9% · 待3分后复验出小段",
-        "short_text": "当前仅1次快照（累计暗盘占比+10.9% / 明盘+5.6%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。",
-        "wave_diff": {
-          "ready": false,
-          "quadrant": "BIG_RED_WAIT",
-          "quadrant_cn": "🟢 累计暗盘偏强·待小段复验",
-          "dr_big": 10.9,
-          "dr_small": null,
-          "br_small": 5.62,
-          "div_small": 5.28,
-          "big_mins": 0,
-          "small_mins": 0,
-          "bright_up_dark_out": false,
-          "thin_vol": false,
-          "badge": "累计暗盘+10.9% · 待3分后复验出小段",
-          "text": "当前仅1次快照（累计暗盘占比+10.9% / 明盘+5.6%）；隔3~5分钟再点一次「⚡刷暗盘」即可激活15分大段×3分小段双窗差分。"
-        },
-        "pulse": {
-          "kind": "NORMAL",
-          "badge": "",
-          "text": "",
-          "isEarlyWash": false,
-          "peakTot": 20053.29,
-          "deltaFromPrev": 0
-        },
-        "summary": "🟢 明盘+6827万 / 暗盘+1.32亿，合计+2.01亿（占全天成交+16.5%），资金健康。波段差分：累计暗盘+10.9% · 待3分后复验出小段。"
-      },
-      "deep_audit": null,
-      "sys1_card": {
-        "strategy_id": "sys1_quad",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 8,
-        "status": "WATCH_DIAG",
-        "tone": "warn",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "rank_score": 14,
-        "headline": "🟡 诊61分 · 已涨停别追，等明回踩",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 24.22）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 24.22,
-          "stop_line": 23.13,
-          "buy_lo": 23.98,
-          "buy_hi": 24.46,
-          "sell_lo": 25.07,
-          "sell_hi": 25.92,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 23.13,
-              "copy": "23.13",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 24.1,
-              "copy": "24.10",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 24.46,
-              "copy": "24.46",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 25.07,
-              "copy": "25.07",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 24.22（+9.99%）。分时图与 10日连续曲线已可直接查看。",
-          "money_line": "🟢 明盘+6827万 / 暗盘+1.32亿，合计+2.01亿（占全天成交+16.5%），资金健康。波段差分：累计暗盘+10.9% · 待3分后复验出小段。",
-          "action_line": "明暗盘验资已完成（诊61分 · 异常出逃/排亏排毒否决·暂不介入）；未命中四核波段主战，按诊股/圣杯真支撑位执行。"
-        }
-      },
-      "sys2_card": {
-        "strategy_id": "sys2_v193",
-        "tier_icon": "🩺",
-        "tier_cn": "自选体检(待算图)",
-        "priority": 9,
-        "matched": false,
-        "score": 0,
-        "status": "NO_MATCH",
-        "tone": "wait",
-        "allow_buy": false,
-        "show_position": false,
-        "suggested_pos_pct": 0,
-        "headline": "⚡ 已加入自选 · 点开即毫秒级本地出图",
-        "ruler": {
-          "mode": "t0_plan",
-          "title": "📋 自选即时动态参考尺（现价 24.22）",
-          "stage": "⚡ 已秒加自选 · 分时/10日实时就绪",
-          "cur_px": 24.22,
-          "stop_line": 23.13,
-          "buy_lo": 23.98,
-          "buy_hi": 24.46,
-          "sell_lo": 25.07,
-          "sell_hi": 25.92,
-          "items": [
-            {
-              "key": "stop",
-              "label": "🔴 参考硬损(-4.5%)",
-              "price": 23.13,
-              "copy": "23.13",
-              "tone": "bad"
-            },
-            {
-              "key": "dip_lo",
-              "label": "🟢 浅绿最香(-0.5%)",
-              "price": 24.1,
-              "copy": "24.10",
-              "tone": "good"
-            },
-            {
-              "key": "dip_hi",
-              "label": "🟢 防踏空上限(+1%)",
-              "price": 24.46,
-              "copy": "24.46",
-              "tone": "good"
-            },
-            {
-              "key": "split",
-              "label": "🎯 先卖半(+3.5%)",
-              "price": 25.07,
-              "copy": "25.07",
-              "tone": "hi"
-            }
-          ]
-        },
-        "plain_diag": {
-          "status_line": "已秒加入自选！实时现价 24.22。",
-          "money_line": "尚未刷新明暗盘。",
-          "action_line": "点击下方「☁️ 立即云端算图与深度体检」按钮即可产出首板与起爆专属4联图。"
-        }
-      },
-      "lw_mingpan": "6827.00",
-      "lw_anpan": "13226.29",
-      "lw_ts": "2026-12-08 17:24:48",
-      "lw_total": 20053.29
+      "c1_cmd": "本地秒算 · 生命线12.79 · 5灯亮",
+      "c2_top": "估算资金 +0.0万手",
+      "c2_bot": "红柱净流入 ｜ 绿柱净流出 ｜ 虚线五日资金均线",
+      "c3_top": "实时六灯 5/6 亮",
+      "c3_bot": "一大势 · 二多空 · 三量能 · 四承接 · 五动能 · 六拐点（红亮达标）",
+      "c4_top": "正面6字(底/启/吸/推/突/攻) vs 负面6字(压/撤/落/雷/炸/破) · 独立四图 · 紫线=趋势效率",
+      "c4_bot": "手机本地实时精算完成",
+      "local_calc_done": true,
+      "_orig_deep_audit": {
+        "pull_grade": "🧱 轻压易拉·阻力小",
+        "pull_tone": "good",
+        "zone_text": "当前不适合买！上方套牢重压且空间不足，强买上涨概率偏低；等消化 13.52 压力且暗盘翻正后再看，破 12.63 严禁抄底。"
+      }
     },
     {
       "code": "002419",
