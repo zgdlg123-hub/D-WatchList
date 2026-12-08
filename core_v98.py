@@ -3598,8 +3598,14 @@ def build_chip_deep_audit(
     main_peak_px = round(float(grid[peak_idx]), 2)
     dev_peak_pct = round((cur_px - main_peak_px) / max(main_peak_px, 0.01) * 100.0, 1)
 
-    # 上方 +2% ~ +12% 近区套牢盘、上方全部套牢盘、脚下 -10% ~ 0% 支撑筹码厚度
+    # V27.2 超短线套牢近/远段精准拆解（0~5%吃肉必经路 vs 5~12%格局天花板，同时保留原+2%~+12%兼容）
+    m_ov05 = (grid > cur_px * 1.005) & (grid <= cur_px * 1.05)
+    m_ov25 = (grid > cur_px * 1.02) & (grid <= cur_px * 1.05)
+    m_ov512 = (grid > cur_px * 1.05) & (grid <= cur_px * 1.12)
     m_ov212 = (grid > cur_px * 1.02) & (grid <= cur_px * 1.12)
+    ov_0_5_pct = round(float(np.sum(probs[m_ov05])) * 100.0, 1)
+    ov_2_5_pct = round(float(np.sum(probs[m_ov25])) * 100.0, 1)
+    ov_5_12_pct = round(float(np.sum(probs[m_ov512])) * 100.0, 1)
     ov_2_12_pct = round(float(np.sum(probs[m_ov212])) * 100.0, 1)
     ov_all_pct = round(float(np.sum(probs[grid > cur_px * 1.015])) * 100.0, 1)
     m_sup010 = (grid >= cur_px * 0.90) & (grid <= cur_px * 1.01)
@@ -3706,19 +3712,23 @@ def build_chip_deep_audit(
     ease_sc = 50
     ev_good, ev_bad = [], []
 
-    # 维度①：头顶近压套牢盘
+    # 维度①：头顶套牢盘（V27.2 近0~5%超短吃肉路 + 远5~12%格局天花板双段拆解）
+    _ov_split_cn = f"近0~5%套{ov_0_5_pct}% / 远5~12%套{ov_5_12_pct}%"
     if ov_2_12_pct <= 8.0:
         ease_sc += 20
-        ev_good.append(f"头顶+2%~+12%套牢仅{ov_2_12_pct}%（近乎真空无抛压）")
+        ev_good.append(f"头顶套牢极轻（{_ov_split_cn}，合计{ov_2_12_pct}%真空无抛压）")
     elif ov_2_12_pct <= 15.0:
         ease_sc += 10
-        ev_good.append(f"头顶+2%~+12%套牢{ov_2_12_pct}%（抛压较轻）")
+        ev_good.append(f"头顶套牢较轻（{_ov_split_cn}，合计{ov_2_12_pct}%抛压可控）")
     elif ov_2_12_pct >= 25.0:
         ease_sc -= 22
-        ev_bad.append(f"头顶+2%~+12%压了{ov_2_12_pct}%重套牢盘（一拉就遇解套砸盘）")
+        if ov_0_5_pct >= 15.0:
+            ev_bad.append(f"近区吃肉路堵车（{_ov_split_cn}，合计{ov_2_12_pct}%一拉就遇解套砸盘）")
+        else:
+            ev_bad.append(f"近0~5%较轻({ov_0_5_pct}%)但远5~12%重压({ov_5_12_pct}%)，防提前抢跑回落")
     else:
         ease_sc -= 8
-        ev_bad.append(f"头顶+2%~+12%存在{ov_2_12_pct}%套牢阻力")
+        ev_bad.append(f"头顶存在中等套牢阻力（{_ov_split_cn}，合计{ov_2_12_pct}%）")
 
     # 维度②：脚下锁仓 + 10日吸筹量比
     if sup_0_10_pct >= 55.0 and scr_val <= 14.0:
@@ -3801,8 +3811,8 @@ def build_chip_deep_audit(
         f"{c15:.2f}~{c85:.2f}，主力主峰成本 {main_peak_px:.2f}；现价 {cur_px:.2f} {dev_desc}。"
     )
     pressure_text = (
-        f"上方+2%~+12%套牢盘 {ov_2_12_pct}%（全上方套牢 {ov_all_pct}%），第一强压在 "
-        f"{first_res_px:.2f}（{first_res_src}，距现价 +{up_space_pct}%）；"
+        f"近0~5%吃肉路套牢 {ov_0_5_pct}% ｜ 远5~12%天花板套牢 {ov_5_12_pct}%（+2%~+12%合 {ov_2_12_pct}%，全上方 {ov_all_pct}%），"
+        f"第一强压在 {first_res_px:.2f}（{first_res_src}，距现价 +{up_space_pct}%）；"
         f"脚下-10%~0%筹码厚度 {sup_0_10_pct}%，第一硬支撑 {first_sup_px:.2f}（{first_sup_src}），"
         f"实测盈亏空间比 {rr_space}:1。"
     )
@@ -3859,6 +3869,9 @@ def build_chip_deep_audit(
         "chip70_lo": c15,
         "chip70_hi": c85,
         "dev_peak_pct": dev_peak_pct,
+        "ov_0_5_pct": ov_0_5_pct,
+        "ov_2_5_pct": ov_2_5_pct,
+        "ov_5_12_pct": ov_5_12_pct,
         "ov_2_12_pct": ov_2_12_pct,
         "ov_all_pct": ov_all_pct,
         "sup_0_10_pct": sup_0_10_pct,
@@ -3885,6 +3898,9 @@ def build_chip_deep_audit(
             "first_sup_px": first_sup_px,
             "chip70_lo": c15,
             "chip70_hi": c85,
+            "ov_0_5_pct": ov_0_5_pct,
+            "ov_2_5_pct": ov_2_5_pct,
+            "ov_5_12_pct": ov_5_12_pct,
             "ov_2_12_pct": ov_2_12_pct,
             "sup_0_10_pct": sup_0_10_pct,
             "bars": chip_bars,
