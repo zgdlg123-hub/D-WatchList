@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🧭 三核实战驾驶舱 V26.2 · 四核波段 × 首板纯锁 × 超短圣杯</title>
+  <title>三核实战驾驶舱 V27.0 · 机构级五皮肤旗舰终端</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -2721,6 +2721,877 @@ html[data-theme="ivory_gold"] .st-op-ln .k-c { color: #0369a1; }
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.42 !important;
 }
 
+
+/* =========================================================================
+   V27.0 29人设计委员会 · 旗舰五皮肤全站统一设计系统 (Unified Design System)
+   1. 黑金奢华风 (obsidian_gold)   2. 苹果 iOS 经典风 (apple_ios)
+   3. 安卓原生 M3 风 (android_m3)  4. 微软 Windows Fluent 风 (windows_fluent)
+   5. 黑红商务风 (crimson_black)
+   文字 · 字体 · 圆角 · 边框 · 阴影 · 按钮 · 图标 · 表格 · 详情页 · 指挥台 100% 统一风格！
+   ========================================================================= */
+
+/* 统一线性 SVG 图标规范 */
+.ui-ico {
+  width: 14px; height: 14px; display: inline-block; vertical-align: -2px;
+  flex-shrink: 0; stroke: currentColor; fill: none;
+  stroke-width: var(--ico-sw, 1.75); stroke-linecap: round; stroke-linejoin: round;
+}
+.ui-ico.lg { width: 18px; height: 18px; vertical-align: -3px; }
+.ui-ico.sm { width: 12.5px; height: 12.5px; vertical-align: -1.5px; }
+.ui-ico.nav-ico { width: 19px; height: 19px; vertical-align: 0; }
+.ico-btn-in { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.brand-emblem {
+  width: 24px; height: 24px; border-radius: var(--rad-pill, 7px);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent-grad); color: var(--accent-on);
+  box-shadow: var(--accent-glow); flex-shrink: 0;
+}
+.brand-emblem .ui-ico { width: 14px; height: 14px; stroke-width: 2.1; }
+
+/* -------------------------------------------------------------------------
+   SKIN 1: 黑金奢华风 (obsidian_gold) — 私人银行黑卡 × 瑞士高定腕表鎏金
+   ------------------------------------------------------------------------- */
+:root, html[data-theme="obsidian_gold"] {
+  --font-sys: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --ico-sw: 1.65;
+  --rad-card: 14px;
+  --rad-inner: 10px;
+  --rad-btn: 9px;
+  --rad-pill: 8px;
+  --rad-nav: 12px;
+  --rad-input: 10px;
+
+  --bg-canvas: #07080c;
+  --bg-canvas-glow: radial-gradient(ellipse at 18% -5%, rgba(229, 193, 108, 0.13) 0%, transparent 48%), radial-gradient(ellipse at 86% 6%, rgba(180, 131, 36, 0.08) 0%, transparent 42%);
+  --bg-card: #10131c;
+  --bg-card-2: #161b27;
+  --bg-elev: #1d2434;
+  --border: rgba(229, 193, 108, 0.22);
+  --border-strong: rgba(245, 217, 142, 0.50);
+  --border-subtle: rgba(229, 193, 108, 0.10);
+  --bevel-top: rgba(255, 240, 198, 0.24);
+
+  --txt-1: #f7f4ec;
+  --txt-2: #d6ceb9;
+  --txt-3: #8e8673;
+
+  --accent: #e8c36c;
+  --accent-dim: #c59836;
+  --accent-soft: rgba(232, 195, 108, 0.13);
+  --accent-bd: rgba(232, 195, 108, 0.36);
+  --accent-grad: linear-gradient(135deg, #f8e5b0 0%, #dfaf4c 52%, #b5821f 100%);
+  --accent-on: #161004;
+  --accent-glow: 0 4px 16px rgba(223, 175, 76, 0.28), inset 0 1px 0 rgba(255, 250, 230, 0.65);
+
+  --gold: var(--accent);
+  --gold-dim: var(--accent-dim);
+  --gold-grad: var(--accent-grad);
+  --gold-glow: var(--accent-glow);
+  --gold-text-on: var(--accent-on);
+
+  --card-sheen: linear-gradient(160deg, rgba(248, 229, 176, 0.07) 0%, rgba(255, 255, 255, 0.015) 30%, transparent 65%);
+  --nav-bg: rgba(11, 13, 20, 0.96);
+  --nav-active-bg: var(--accent-grad);
+  --nav-active-txt: #161004;
+  --th-bg: #0c0f17;
+  --row-bg: #10131c;
+  --row-hover: rgba(232, 195, 108, 0.04);
+  --row-hold-bg: rgba(56, 189, 248, 0.08);
+  --row-defect-bg: rgba(12, 15, 23, 0.55);
+
+  --up: #ff5263;
+  --down: #2dd48f;
+  --modal-bg: #121621;
+  --modal-border: rgba(232, 195, 108, 0.36);
+  --input-bg: #0a0d14;
+  --input-txt: #f7f4ec;
+  --pill-bg: #171c29;
+  --pill-txt: #ebe3ce;
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--bevel-top);
+  --sec-hold-bg: linear-gradient(90deg, #132036 0%, #172742 100%);
+  --sec-hold-txt: #dbeafe;
+  --sec-gold-bg: linear-gradient(90deg, #1a160c 0%, #241d0f 55%, #15141a 100%);
+  --sec-gold-txt: #f3d78e;
+  --sec-watch-bg: #131824;
+  --sec-watch-txt: #d6ceb9;
+  --btn-muted-bg: #1b2232;
+  --btn-muted-txt: #e5dec9;
+  --detail-bg-solid: #090b11;
+  --detail-card: #111520;
+  --detail-card-2: #171d2c;
+  --detail-inset: #0b0e16;
+  --track-bg: #1e2536;
+  --is-light: 0;
+}
+
+/* -------------------------------------------------------------------------
+   SKIN 2: 苹果 iOS 经典风格 (apple_ios) — Apple iOS 18 / macOS 浅色极简奢华
+   ------------------------------------------------------------------------- */
+html[data-theme="apple_ios"] {
+  --font-sys: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --ico-sw: 1.75;
+  --rad-card: 16px;
+  --rad-inner: 12px;
+  --rad-btn: 10px;
+  --rad-pill: 999px;
+  --rad-nav: 14px;
+  --rad-input: 12px;
+
+  --bg-canvas: #f2f2f7;
+  --bg-canvas-glow: none;
+  --bg-card: #ffffff;
+  --bg-card-2: #f5f5f9;
+  --bg-elev: #ebebf0;
+  --border: rgba(60, 60, 67, 0.12);
+  --border-strong: rgba(0, 122, 255, 0.34);
+  --border-subtle: rgba(60, 60, 67, 0.08);
+  --bevel-top: rgba(255, 255, 255, 0.95);
+
+  --txt-1: #1c1c1e;
+  --txt-2: #3c3c43;
+  --txt-3: #8e8e93;
+
+  --accent: #007aff;
+  --accent-dim: #0062cc;
+  --accent-soft: rgba(0, 122, 255, 0.10);
+  --accent-bd: rgba(0, 122, 255, 0.28);
+  --accent-grad: linear-gradient(180deg, #1a88ff 0%, #007aff 100%);
+  --accent-on: #ffffff;
+  --accent-glow: 0 2px 10px rgba(0, 122, 255, 0.24);
+
+  --gold: var(--accent);
+  --gold-dim: var(--accent-dim);
+  --gold-grad: var(--accent-grad);
+  --gold-glow: var(--accent-glow);
+  --gold-text-on: var(--accent-on);
+
+  --card-sheen: none;
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --nav-active-bg: rgba(0, 122, 255, 0.12);
+  --nav-active-txt: #007aff;
+  --th-bg: #f8f8fb;
+  --row-bg: #ffffff;
+  --row-hover: #f7f8fc;
+  --row-hold-bg: #eff6ff;
+  --row-defect-bg: #f8f8fa;
+
+  --up: #e12d39;
+  --down: #189a4d;
+  --modal-bg: #ffffff;
+  --modal-border: rgba(60, 60, 67, 0.14);
+  --input-bg: #f2f2f7;
+  --input-txt: #1c1c1e;
+  --pill-bg: #f2f2f7;
+  --pill-txt: #1c1c1e;
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.045), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+  --sec-hold-bg: #eef5ff;
+  --sec-hold-txt: #005ecb;
+  --sec-gold-bg: #f8f8fb;
+  --sec-gold-txt: #1c1c1e;
+  --sec-watch-bg: #f5f5f9;
+  --sec-watch-txt: #3c3c43;
+  --btn-muted-bg: #ebebf0;
+  --btn-muted-txt: #1c1c1e;
+  --detail-bg-solid: #f2f2f7;
+  --detail-card: #ffffff;
+  --detail-card-2: #f5f5f9;
+  --detail-inset: #f2f2f7;
+  --track-bg: #e5e5ea;
+  --is-light: 1;
+}
+
+/* -------------------------------------------------------------------------
+   SKIN 3: 安卓原生风格 (android_m3) — Google Pixel Material Design 3 (Material You)
+   ------------------------------------------------------------------------- */
+html[data-theme="android_m3"] {
+  --font-sys: "Roboto", "Noto Sans SC", "MiSans", "PingFang SC", sans-serif;
+  --ico-sw: 1.9;
+  --rad-card: 20px;
+  --rad-inner: 14px;
+  --rad-btn: 999px;
+  --rad-pill: 999px;
+  --rad-nav: 999px;
+  --rad-input: 16px;
+
+  --bg-canvas: #111318;
+  --bg-canvas-glow: radial-gradient(ellipse at 50% -10%, rgba(168, 199, 250, 0.09) 0%, transparent 52%);
+  --bg-card: #1a1d24;
+  --bg-card-2: #222630;
+  --bg-elev: #2b303c;
+  --border: rgba(196, 198, 208, 0.12);
+  --border-strong: rgba(168, 199, 250, 0.42);
+  --border-subtle: rgba(196, 198, 208, 0.07);
+  --bevel-top: rgba(255, 255, 255, 0.04);
+
+  --txt-1: #e3e5ec;
+  --txt-2: #c4c7d0;
+  --txt-3: #8e929e;
+
+  --accent: #a8c7fa;
+  --accent-dim: #7cacf8;
+  --accent-soft: rgba(168, 199, 250, 0.14);
+  --accent-bd: rgba(168, 199, 250, 0.34);
+  --accent-grad: linear-gradient(135deg, #b8d3ff 0%, #8ab4f8 100%);
+  --accent-on: #062e6f;
+  --accent-glow: 0 3px 14px rgba(138, 180, 248, 0.24);
+
+  --gold: var(--accent);
+  --gold-dim: var(--accent-dim);
+  --gold-grad: var(--accent-grad);
+  --gold-glow: var(--accent-glow);
+  --gold-text-on: var(--accent-on);
+
+  --card-sheen: none;
+  --nav-bg: #181b22;
+  --nav-active-bg: #004a77;
+  --nav-active-txt: #c2e7ff;
+  --th-bg: #161920;
+  --row-bg: #1a1d24;
+  --row-hover: rgba(168, 199, 250, 0.05);
+  --row-hold-bg: rgba(0, 74, 119, 0.26);
+  --row-defect-bg: rgba(17, 19, 24, 0.56);
+
+  --up: #ff6b78;
+  --down: #4ce098;
+  --modal-bg: #1d212a;
+  --modal-border: rgba(168, 199, 250, 0.24);
+  --input-bg: #111318;
+  --input-txt: #e3e5ec;
+  --pill-bg: #252a35;
+  --pill-txt: #dce2f0;
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.34);
+  --sec-hold-bg: #14324c;
+  --sec-hold-txt: #c2e7ff;
+  --sec-gold-bg: #202531;
+  --sec-gold-txt: #e3e5ec;
+  --sec-watch-bg: #1d212b;
+  --sec-watch-txt: #c4c7d0;
+  --btn-muted-bg: #282d38;
+  --btn-muted-txt: #dce2f0;
+  --detail-bg-solid: #111318;
+  --detail-card: #1a1d24;
+  --detail-card-2: #232732;
+  --detail-inset: #14171e;
+  --track-bg: #2c3240;
+  --is-light: 0;
+}
+
+/* -------------------------------------------------------------------------
+   SKIN 4: 微软 Windows 风格 (windows_fluent) — Windows 11 Fluent / Mica 桌面工作站
+   ------------------------------------------------------------------------- */
+html[data-theme="windows_fluent"] {
+  --font-sys: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --ico-sw: 1.55;
+  --rad-card: 8px;
+  --rad-inner: 6px;
+  --rad-btn: 5px;
+  --rad-pill: 4px;
+  --rad-nav: 6px;
+  --rad-input: 5px;
+
+  --bg-canvas: #181b21;
+  --bg-canvas-glow: radial-gradient(ellipse at 12% 0%, rgba(96, 205, 255, 0.11) 0%, transparent 45%), radial-gradient(ellipse at 88% 100%, rgba(0, 120, 212, 0.08) 0%, transparent 45%);
+  --bg-card: #21252e;
+  --bg-card-2: #282d38;
+  --bg-elev: #313745;
+  --border: rgba(255, 255, 255, 0.095);
+  --border-strong: rgba(96, 205, 255, 0.48);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --bevel-top: rgba(255, 255, 255, 0.12);
+
+  --txt-1: #ffffff;
+  --txt-2: #d0d5df;
+  --txt-3: #8c95a6;
+
+  --accent: #60cdff;
+  --accent-dim: #0078d4;
+  --accent-soft: rgba(96, 205, 255, 0.13);
+  --accent-bd: rgba(96, 205, 255, 0.36);
+  --accent-grad: linear-gradient(180deg, #6bd2ff 0%, #4cc2ff 100%);
+  --accent-on: #001a2c;
+  --accent-glow: 0 2px 10px rgba(76, 194, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+
+  --gold: var(--accent);
+  --gold-dim: var(--accent-dim);
+  --gold-grad: var(--accent-grad);
+  --gold-glow: var(--accent-glow);
+  --gold-text-on: var(--accent-on);
+
+  --card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 28%);
+  --nav-bg: #1c2028;
+  --nav-active-bg: rgba(96, 205, 255, 0.14);
+  --nav-active-txt: #60cdff;
+  --th-bg: #1c2028;
+  --row-bg: #21252e;
+  --row-hover: rgba(255, 255, 255, 0.04);
+  --row-hold-bg: rgba(0, 120, 212, 0.16);
+  --row-defect-bg: rgba(24, 27, 33, 0.58);
+
+  --up: #ff5c6c;
+  --down: #3dd68c;
+  --modal-bg: #232730;
+  --modal-border: rgba(255, 255, 255, 0.14);
+  --input-bg: #181b21;
+  --input-txt: #ffffff;
+  --pill-bg: #2a2f3b;
+  --pill-txt: #e4e8f0;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.30), inset 0 1px 0 var(--bevel-top);
+  --sec-hold-bg: linear-gradient(90deg, #16334d 0%, #1c3d5c 100%);
+  --sec-hold-txt: #bae6fd;
+  --sec-gold-bg: #262b36;
+  --sec-gold-txt: #ffffff;
+  --sec-watch-bg: #232833;
+  --sec-watch-txt: #d0d5df;
+  --btn-muted-bg: #2e3442;
+  --btn-muted-txt: #e4e8f0;
+  --detail-bg-solid: #181b21;
+  --detail-card: #21252e;
+  --detail-card-2: #292e39;
+  --detail-inset: #1b1f27;
+  --track-bg: #323846;
+  --is-light: 0;
+}
+
+/* -------------------------------------------------------------------------
+   SKIN 5: 黑红商务风格 (crimson_black) — 私募碳黑 × 勃艮第宝石红 × 铂金钛灰
+   ------------------------------------------------------------------------- */
+html[data-theme="crimson_black"] {
+  --font-sys: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+  --ico-sw: 1.75;
+  --rad-card: 10px;
+  --rad-inner: 7px;
+  --rad-btn: 6px;
+  --rad-pill: 6px;
+  --rad-nav: 8px;
+  --rad-input: 7px;
+
+  --bg-canvas: #080708;
+  --bg-canvas-glow: radial-gradient(ellipse at 16% -4%, rgba(225, 29, 72, 0.16) 0%, transparent 48%), radial-gradient(ellipse at 86% 6%, rgba(159, 18, 57, 0.10) 0%, transparent 42%);
+  --bg-card: #120f11;
+  --bg-card-2: #1a1417;
+  --bg-elev: #241b1f;
+  --border: rgba(225, 29, 72, 0.24);
+  --border-strong: rgba(255, 77, 109, 0.56);
+  --border-subtle: rgba(255, 255, 255, 0.065);
+  --bevel-top: rgba(255, 130, 152, 0.18);
+
+  --txt-1: #fafafa;
+  --txt-2: #dcd4d7;
+  --txt-3: #96898e;
+
+  --accent: #ff4769;
+  --accent-dim: #e11d48;
+  --accent-soft: rgba(225, 29, 72, 0.15);
+  --accent-bd: rgba(255, 71, 105, 0.42);
+  --accent-grad: linear-gradient(135deg, #ff5474 0%, #e11d48 58%, #9f1239 100%);
+  --accent-on: #ffffff;
+  --accent-glow: 0 4px 16px rgba(225, 29, 72, 0.34), inset 0 1px 0 rgba(255, 210, 218, 0.35);
+
+  --gold: var(--accent);
+  --gold-dim: var(--accent-dim);
+  --gold-grad: var(--accent-grad);
+  --gold-glow: var(--accent-glow);
+  --gold-text-on: var(--accent-on);
+
+  --card-sheen: linear-gradient(155deg, rgba(225, 29, 72, 0.08) 0%, transparent 55%);
+  --nav-bg: rgba(12, 9, 11, 0.97);
+  --nav-active-bg: var(--accent-grad);
+  --nav-active-txt: #ffffff;
+  --th-bg: #0e0b0d;
+  --row-bg: #120f11;
+  --row-hover: rgba(225, 29, 72, 0.055);
+  --row-hold-bg: rgba(37, 99, 235, 0.10);
+  --row-defect-bg: rgba(14, 11, 13, 0.62);
+
+  --up: #ff4769;
+  --down: #2cd488;
+  --modal-bg: #141013;
+  --modal-border: rgba(255, 71, 105, 0.38);
+  --input-bg: #0a0809;
+  --input-txt: #fafafa;
+  --pill-bg: #1c1519;
+  --pill-txt: #f0e6e9;
+  --shadow-card: 0 8px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--bevel-top);
+  --sec-hold-bg: linear-gradient(90deg, #17233b 0%, #1d2d4d 100%);
+  --sec-hold-txt: #dbeafe;
+  --sec-gold-bg: linear-gradient(90deg, #270c14 0%, #3a111d 55%, #181115 100%);
+  --sec-gold-txt: #ffd5dd;
+  --sec-watch-bg: #171215;
+  --sec-watch-txt: #dcd4d7;
+  --btn-muted-bg: #231a1f;
+  --btn-muted-txt: #eae0e3;
+  --detail-bg-solid: #0a0809;
+  --detail-card: #130f12;
+  --detail-card-2: #1c1519;
+  --detail-inset: #0d0a0c;
+  --track-bg: #2a1e24;
+  --is-light: 0;
+}
+
+/* =========================================================================
+   全局组件 100% 皮肤基因统一约束（字体 · 圆角 · 阴影 · 按钮 · 导航 · 详情页 · 指挥台）
+   ========================================================================= */
+* { font-family: var(--font-sys) !important; }
+body {
+  background-color: var(--bg-canvas) !important;
+  background-image: var(--bg-canvas-glow) !important;
+  color: var(--txt-1) !important;
+}
+
+/* 顶栏 */
+.top-header {
+  background: var(--bg-card) !important;
+  background-image: var(--card-sheen) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--rad-card) !important;
+  box-shadow: var(--shadow-card) !important;
+  padding: 9px 14px !important;
+}
+.th-title {
+  color: var(--txt-1) !important; font-weight: 800 !important;
+  display: inline-flex; align-items: center; gap: 8px; font-size: 15.5px !important;
+  letter-spacing: 0.25px;
+}
+.th-ver-tag {
+  font-size: 9.8px; font-weight: 800; padding: 1.5px 6px; border-radius: var(--rad-pill);
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-bd);
+  letter-spacing: 0.3px;
+}
+.th-meta { color: var(--txt-3) !important; font-size: 10.8px !important; margin-top: 2px !important; }
+
+/* 顶栏按钮统一风格 */
+.top-chip {
+  border-radius: var(--rad-btn) !important;
+  padding: 5.5px 10px !important;
+  font-size: 11.4px !important; font-weight: 700 !important;
+  border: 1px solid var(--border) !important;
+  background: var(--pill-bg) !important;
+  color: var(--pill-txt) !important;
+  display: inline-flex !important; align-items: center; gap: 5px;
+  transition: transform .12s, border-color .14s, background .14s;
+  box-shadow: none !important;
+}
+.top-chip:active { transform: scale(0.97); }
+.top-chip:hover { border-color: var(--border-strong) !important; color: var(--txt-1) !important; }
+.top-chip.skin-top-btn {
+  border-color: var(--accent-bd) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+.top-chip.lw-fast-btn {
+  background: var(--accent-grad) !important;
+  border: none !important;
+  color: var(--accent-on) !important;
+  font-weight: 800 !important;
+  box-shadow: var(--accent-glow) !important;
+}
+.top-chip.lw-fast-btn.all-fresh {
+  background: rgba(16, 185, 129, 0.13) !important;
+  border: 1px solid rgba(16, 185, 129, 0.36) !important;
+  color: var(--down) !important;
+  box-shadow: none !important;
+}
+.top-chip.shot-btn {
+  background: var(--pill-bg) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--txt-1) !important;
+}
+.top-chip.more-btn {
+  background: var(--bg-elev) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--txt-1) !important;
+}
+
+/* 总控条 & 胶囊按钮 */
+.cockpit-strip {
+  background: var(--bg-card) !important;
+  background-image: var(--card-sheen) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--rad-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.cs-pill {
+  border-radius: var(--rad-pill) !important;
+  border: 1px solid var(--border) !important;
+  background: var(--bg-card-2) !important;
+  color: var(--txt-2) !important;
+  padding: 5px 9.5px !important;
+  font-size: 11.2px !important; font-weight: 700 !important;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.cs-pill.gold { color: var(--accent) !important; border-color: var(--accent-bd) !important; background: var(--accent-soft) !important; }
+.cs-pill.accent {
+  background: var(--accent-grad) !important; color: var(--accent-on) !important;
+  border: none !important; font-weight: 800 !important; box-shadow: var(--accent-glow) !important;
+}
+.cs-pill.ok { background: rgba(16, 185, 129, 0.12) !important; border-color: rgba(16, 185, 129, 0.34) !important; color: var(--down) !important; }
+.cs-pill.caut { background: rgba(245, 158, 11, 0.13) !important; border-color: rgba(245, 158, 11, 0.38) !important; color: #f59e0b !important; }
+.cs-pill.lock { background: rgba(239, 68, 68, 0.13) !important; border-color: rgba(239, 68, 68, 0.38) !important; color: var(--up) !important; }
+.cs-dot { width: 6.5px; height: 6.5px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.cs-dot.ok { background: var(--down); }
+.cs-dot.caut { background: #f59e0b; }
+.cs-dot.lock { background: var(--up); }
+.cs-track { background: var(--track-bg) !important; }
+.cs-fill { background: var(--accent-grad) !important; }
+.v265-status-bar {
+  background: var(--bg-card-2) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--rad-inner) !important;
+  color: var(--txt-2) !important;
+}
+.v265-k-pill {
+  border-radius: var(--rad-pill) !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--accent-bd) !important;
+}
+.v266-guide-body {
+  border-radius: var(--rad-inner) !important;
+  background: var(--bg-card-2) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--txt-2) !important;
+}
+
+/* 面板壳、筛选项、分区标题与 7 列机构表 */
+.board-shell {
+  background: var(--bg-card) !important;
+  background-image: var(--card-sheen) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--rad-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.stab, .batch-del-inline {
+  border-radius: var(--rad-pill) !important;
+  border: 1px solid var(--border) !important;
+  background: var(--bg-card-2) !important;
+  color: var(--txt-3) !important;
+  font-weight: 700 !important;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.stab.active {
+  background: var(--accent-grad) !important;
+  color: var(--accent-on) !important;
+  border-color: transparent !important;
+  box-shadow: var(--accent-glow) !important;
+  font-weight: 800 !important;
+}
+.hub-sec-bar {
+  border-radius: var(--rad-inner) var(--rad-inner) 0 0 !important;
+  border: 1px solid var(--border) !important;
+  border-bottom: none !important;
+  background: var(--sec-gold-bg) !important;
+  color: var(--sec-gold-txt) !important;
+}
+.hub-sec-bar.hold { background: var(--sec-hold-bg) !important; color: var(--sec-hold-txt) !important; }
+.hub-sec-bar.watch { background: var(--sec-watch-bg) !important; color: var(--sec-watch-txt) !important; }
+.hub-sec-bar.watch.folded { border-bottom: 1px solid var(--border) !important; border-radius: var(--rad-inner) !important; }
+.slim-tbl-wrap {
+  border: 1px solid var(--border) !important;
+  border-radius: 0 0 var(--rad-inner) var(--rad-inner) !important;
+  background: var(--row-bg) !important;
+}
+.slim-tbl-wrap.standalone { border-radius: var(--rad-inner) !important; }
+.slim-5tbl thead th { background: var(--th-bg) !important; color: var(--txt-3) !important; border-bottom-color: var(--border) !important; }
+.slim-5tbl tbody td { border-bottom-color: var(--border-subtle) !important; }
+.slim-5tbl tbody tr:hover td { background: var(--row-hover) !important; }
+.slim-5tbl tr.st-hold td { background: var(--row-hold-bg) !important; }
+.slim-5tbl tr.st-defect td { background: var(--row-defect-bg) !important; }
+.st-mr-track { background: var(--track-bg) !important; }
+.st-detail-pill {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  border: 1px solid var(--accent-bd) !important;
+  border-radius: var(--rad-pill) !important;
+}
+
+/* 表格 2x2 操作按钮统一皮肤基因 */
+.btn-mini {
+  border-radius: var(--rad-btn) !important;
+  border: 1px solid var(--border) !important;
+  background: var(--bg-card-2) !important;
+  color: var(--txt-2) !important;
+  font-weight: 700 !important;
+}
+.btn-mini:hover { border-color: var(--border-strong) !important; color: var(--txt-1) !important; }
+.bm-chart { background: var(--accent-soft) !important; border-color: var(--accent-bd) !important; color: var(--accent) !important; }
+.bm-hold { background: rgba(56, 189, 248, 0.12) !important; border-color: rgba(56, 189, 248, 0.30) !important; color: #38bdf8 !important; }
+.bm-hold.on { background: rgba(245, 158, 11, 0.16) !important; border-color: rgba(245, 158, 11, 0.42) !important; color: #f59e0b !important; }
+.bm-lw.need, .bm-lw.stale { background: rgba(245, 158, 11, 0.15) !important; border-color: rgba(245, 158, 11, 0.40) !important; color: #f59e0b !important; }
+.bm-lw.done { background: transparent !important; border-color: var(--border-subtle) !important; color: var(--txt-3) !important; }
+.bm-del { background: rgba(239, 68, 68, 0.08) !important; border-color: rgba(239, 68, 68, 0.24) !important; color: var(--up) !important; }
+
+/* 底部 6 键导航栏 — 5 大系统各自纯正交互标志！ */
+.mob-bnav {
+  background: var(--nav-bg) !important;
+  border-top: 1px solid var(--border) !important;
+  box-shadow: 0 -6px 26px rgba(0, 0, 0, 0.28) !important;
+}
+.mb-item {
+  border-radius: var(--rad-nav) !important;
+  color: var(--txt-3) !important;
+  padding: 5.5px 2px !important;
+  position: relative;
+}
+.mb-item .mb-ico { display: inline-flex; align-items: center; justify-content: center; height: 22px; }
+.mb-item.active {
+  background: var(--nav-active-bg) !important;
+  color: var(--nav-active-txt) !important;
+  box-shadow: var(--accent-glow) !important;
+}
+.mb-cnt {
+  background: var(--bg-elev) !important;
+  color: var(--txt-2) !important;
+  border: 1px solid var(--border-subtle);
+}
+.mb-item.active .mb-cnt {
+  background: rgba(0, 0, 0, 0.22) !important;
+  color: var(--nav-active-txt) !important;
+  border-color: transparent;
+}
+/* 苹果 iOS 专属：底栏无阴影纯白 + 经典 iOS 蓝激活态 */
+html[data-theme="apple_ios"] .mob-bnav { box-shadow: 0 -1px 0 rgba(60,60,67,0.12), 0 -6px 20px rgba(0,0,0,0.04) !important; }
+html[data-theme="apple_ios"] .mb-item.active { box-shadow: none !important; }
+html[data-theme="apple_ios"] .mb-item.active .mb-cnt { background: #007aff !important; color: #ffffff !important; }
+/* 安卓原生 M3 专属：图标外加 Material You 药丸指示胶囊 */
+html[data-theme="android_m3"] .mb-item.active { background: transparent !important; box-shadow: none !important; color: #e3e5ec !important; }
+html[data-theme="android_m3"] .mb-item.active .mb-ico {
+  background: #004a77; color: #c2e7ff; padding: 2px 16px; border-radius: 999px;
+}
+/* 微软 Windows 11 Fluent 专属：底部 3px 荧光聚焦条 */
+html[data-theme="windows_fluent"] .mb-item.active { box-shadow: none !important; }
+html[data-theme="windows_fluent"] .mb-item.active::after {
+  content: ""; position: absolute; bottom: 2px; left: 26%; right: 26%; height: 2.5px;
+  border-radius: 999px; background: #60cdff;
+}
+/* 黑红商务风专属：顶缘细红刃聚焦线 */
+html[data-theme="crimson_black"] .hub-sec-bar:not(.hold):not(.watch) { border-left: 3px solid #e11d48 !important; }
+
+/* 弹窗 & 抽屉 & 按钮统一风格 */
+.modal, .more-drawer {
+  background: var(--modal-bg) !important;
+  background-image: var(--card-sheen) !important;
+  border: 1px solid var(--modal-border) !important;
+  border-radius: var(--rad-card) !important;
+  color: var(--txt-1) !important;
+}
+.modal-hd h3, .md-hd span { color: var(--accent) !important; display: inline-flex; align-items: center; gap: 6px; }
+.modal-x { border-radius: var(--rad-btn) !important; border: 1px solid var(--border) !important; background: var(--bg-card-2) !important; color: var(--txt-2) !important; }
+.btn { border-radius: var(--rad-btn) !important; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.btn-blue { background: var(--accent-grad) !important; color: var(--accent-on) !important; box-shadow: var(--accent-glow) !important; }
+.btn-gray { background: var(--btn-muted-bg) !important; color: var(--btn-muted-txt) !important; }
+.mg-item { border-radius: var(--rad-inner) !important; background: var(--bg-card-2) !important; border: 1px solid var(--border) !important; color: var(--txt-1) !important; }
+.modal input, .modal textarea, .modal select, .dsb-input {
+  border-radius: var(--rad-input) !important;
+  background: var(--input-bg) !important;
+  color: var(--input-txt) !important;
+  border: 1.4px solid var(--border-strong) !important;
+}
+.diag-studio-box {
+  background: var(--bg-card-2) !important; border: 1px solid var(--border-strong) !important;
+  border-radius: var(--rad-card) !important;
+}
+.dsb-title { color: var(--accent) !important; display: inline-flex; align-items: center; gap: 6px; }
+
+/* 评价详情页 100% 皮肤变量驱动（苹果 iOS 浅色模式彻底通透纯净！） */
+.detail-sheet {
+  background: var(--detail-bg-solid) !important;
+  color: var(--txt-1) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: var(--rad-card) !important;
+}
+.ds-sticky-top {
+  background: var(--detail-card) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.ds-title { color: var(--txt-1) !important; }
+.ds-sub { color: var(--txt-3) !important; }
+.ds-close, .ds-home-sub {
+  background: var(--bg-card-2) !important; color: var(--txt-1) !important;
+  border: 1px solid var(--border) !important; border-radius: var(--rad-btn) !important;
+}
+.ds-home-btn {
+  background: var(--accent-grad) !important; color: var(--accent-on) !important;
+  border-radius: var(--rad-btn) !important; box-shadow: var(--accent-glow) !important;
+}
+.ds-top-shot {
+  background: var(--accent-soft) !important; border: 1px solid var(--accent-bd) !important;
+  color: var(--accent) !important; border-radius: var(--rad-btn) !important;
+}
+.ds-anchor-bar {
+  background: var(--detail-inset) !important; border: 1px solid var(--border) !important;
+  border-radius: var(--rad-inner) !important;
+}
+.ds-anc-btn { color: var(--txt-3) !important; border-radius: var(--rad-btn) !important; }
+.ds-anc-btn:hover, .ds-anc-btn.on { background: var(--detail-card) !important; color: var(--txt-1) !important; }
+.ds-bottom-dock {
+  background: var(--detail-card) !important;
+  border-top: 1px solid var(--border) !important;
+}
+.ds-btn {
+  border-radius: var(--rad-btn) !important;
+  background: var(--bg-card-2) !important;
+  color: var(--txt-1) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+.ds-btn.lw { background: var(--accent-grad) !important; color: var(--accent-on) !important; border: none !important; box-shadow: var(--accent-glow) !important; }
+.ds-btn.hold { background: rgba(0, 122, 255, 0.14) !important; color: #007aff !important; border-color: rgba(0, 122, 255, 0.34) !important; }
+html:not([data-theme="apple_ios"]) .ds-btn.hold { background: rgba(56, 189, 248, 0.16) !important; color: #7dd3fc !important; border-color: rgba(56, 189, 248, 0.38) !important; }
+.ds-btn.shot { background: rgba(16, 185, 129, 0.14) !important; color: var(--down) !important; border-color: rgba(16, 185, 129, 0.36) !important; }
+
+.v267-ruler, .v267-hero-bento, .v267-dec-card, .v267-lw-strip, .crit-card.compact, .brief-fold, .chip-audit-card, .intraday-box, .pane-box, .d6-card {
+  background: var(--detail-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--rad-card) !important;
+  color: var(--txt-1) !important;
+}
+.v267-ri, .v267-tri-btn, .v267-box, .cg-cell, .ca-plain-row, .d6-row {
+  background: var(--detail-inset) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--rad-inner) !important;
+  color: var(--txt-1) !important;
+}
+.v267-r-t, .v267-meta-eye, .v267-dec-title, .v267-b-val, .v267-lw-top, .cg-top, .d6-top, .brief-fold summary, .ca-title {
+  color: var(--txt-1) !important;
+}
+.v267-ri-k, .v267-b-hd, .v267-b-sub, .v267-lw-sub, .cg-val, .d6-tip, .pane-bot {
+  color: var(--txt-3) !important;
+}
+.v267-summary-line {
+  background: var(--detail-card-2) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--txt-2) !important;
+  border-radius: var(--rad-inner) !important;
+}
+.v267-tri-btn { color: var(--txt-3) !important; }
+.v267-tri-btn.active { border-color: var(--accent) !important; background: var(--accent-soft) !important; color: var(--txt-1) !important; }
+.v267-big { color: var(--accent) !important; }
+.v267-lw-nums { color: var(--txt-2) !important; }
+.ruler-track { background: var(--track-bg) !important; }
+.tch-tab { border-radius: var(--rad-pill) !important; background: var(--detail-card-2) !important; color: var(--txt-2) !important; border: 1px solid var(--border) !important; }
+.tch-tab.active { background: var(--accent-grad) !important; color: var(--accent-on) !important; border-color: transparent !important; }
+
+/* AI 指挥台 100% 皮肤同步 */
+.ac-shell {
+  background: var(--bg-card) !important; border: 1px solid var(--border) !important;
+  border-radius: var(--rad-card) !important; box-shadow: var(--shadow-card) !important;
+}
+.ac-winbar { background: var(--th-bg) !important; border-bottom: 1px solid var(--border) !important; }
+.ac-win-title { color: var(--txt-1) !important; }
+.ac-top-btn {
+  border-radius: var(--rad-btn) !important; border: 1px solid var(--border) !important;
+  background: var(--pill-bg) !important; color: var(--pill-txt) !important;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.ac-top-btn.gold { background: var(--accent-grad) !important; color: var(--accent-on) !important; border: none !important; }
+.ac-top-btn.home { background: var(--accent-soft) !important; color: var(--accent) !important; border-color: var(--accent-bd) !important; }
+.ac-worker-strip { background: var(--bg-card-2) !important; border-bottom-color: var(--border-subtle) !important; }
+.ac-wpill { border-radius: var(--rad-pill) !important; background: var(--bg-card) !important; color: var(--txt-2) !important; border: 1px solid var(--border) !important; }
+.ac-wpill.active { background: var(--accent-grad) !important; color: var(--accent-on) !important; border-color: transparent !important; }
+.ac-pane { background: var(--bg-card-2) !important; border: 1px solid var(--border) !important; border-radius: var(--rad-inner) !important; }
+.ac-pane-hd { color: var(--txt-1) !important; }
+.ac-ev-row { background: var(--bg-card) !important; border-color: var(--border) !important; border-radius: var(--rad-inner) !important; }
+.ac-btab-bar { background: var(--detail-inset) !important; border-color: var(--border) !important; border-radius: var(--rad-inner) !important; }
+.ac-btab.active { background: var(--accent-grad) !important; color: var(--accent-on) !important; border-radius: var(--rad-btn) !important; }
+.ac-log-box { background: var(--detail-inset) !important; color: var(--txt-2) !important; border-color: var(--border) !important; }
+
+/* 苹果 iOS 浅色模式专属细节精修（保证文字对比度、浅色卡片、图表框零刺眼） */
+html[data-theme="apple_ios"] .sc-badge.tier-top { background: #ffe5e7; color: #c81e2b; border-color: #f8b4b9; }
+html[data-theme="apple_ios"] .sc-badge.tier-mid { background: #fff4d6; color: #a16207; border-color: #fcd34d; }
+html[data-theme="apple_ios"] .sc-badge.tier-ok  { background: #e3f9ec; color: #15803d; border-color: #86efac; }
+html[data-theme="apple_ios"] .sc-badge.tier-veto { background: #f2f2f7; color: #636366; border-color: #d1d1d6; }
+html[data-theme="apple_ios"] .sv-badge.open { background: #e3f9ec; color: #15803d; border-color: #86efac; }
+html[data-theme="apple_ios"] .sv-badge.hold { background: #e6f2ff; color: #0062cc; border-color: #99caff; }
+html[data-theme="apple_ios"] .sv-badge.mkt-warn { background: #fff4d6; color: #a16207; border-color: #fcd34d; }
+html[data-theme="apple_ios"] .sv-badge.wait { background: #f2f2f7; color: #636366; border-color: #d1d1d6; }
+html[data-theme="apple_ios"] .sv-badge.defect { background: #ffe5e7; color: #c81e2b; border-color: #f8b4b9; }
+html[data-theme="apple_ios"] .st-model-pill.s1 { background: #fff7e0; color: #9a6708; border-color: #e8cfa0; }
+html[data-theme="apple_ios"] .st-model-pill.s2 { background: #e6f7f5; color: #0f766e; border-color: #99f6e4; }
+html[data-theme="apple_ios"] .st-model-pill.s3 { background: #ffe8ea; color: #c81e2b; border-color: #fca5a5; }
+html[data-theme="apple_ios"] .st-model-pill.dual { background: #fff0d6; color: #b45309; border-color: #fbbf24; }
+html[data-theme="apple_ios"] .st-model-pill.diag { background: #f2f2f7; color: #636366; border-color: #d1d1d6; }
+html[data-theme="apple_ios"] .st-lvl-tag.gold { background: #fff4d6; color: #9a6708; border-color: #f3cc6c; }
+html[data-theme="apple_ios"] .st-lvl-tag.silver { background: #f2f2f7; color: #3c3c43; border-color: #c7c7cc; }
+html[data-theme="apple_ios"] .st-lvl-tag.bronze { background: #ffeedd; color: #9a3412; border-color: #fdba74; }
+html[data-theme="apple_ios"] .st-lvl-tag.hold { background: #e6f2ff; color: #0062cc; border-color: #99caff; }
+html[data-theme="apple_ios"] .st-id-ind { color: #007aff !important; }
+html[data-theme="apple_ios"] .st-op-ln .k-b { color: #15803d !important; }
+html[data-theme="apple_ios"] .st-op-ln .k-s { color: #c81e2b !important; }
+html[data-theme="apple_ios"] .st-op-ln .k-p { color: #b45309 !important; }
+html[data-theme="apple_ios"] .st-op-ln .k-c { color: #0062cc !important; }
+html[data-theme="apple_ios"] .st-lw-ts { color: #0f766e !important; }
+html[data-theme="apple_ios"] .st-lw-ts.stale, html[data-theme="apple_ios"] .st-lw-ts.miss { color: #b45309 !important; }
+html[data-theme="apple_ios"] .st-short-tag { color: #c81e2b !important; }
+html[data-theme="apple_ios"] .radar-strip { background: #fff9eb !important; border-color: #f59e0b !important; }
+html[data-theme="apple_ios"] .radar-hd { color: #b45309 !important; }
+html[data-theme="apple_ios"] .radar-chip.lvl2 { background: #e3f9ec !important; border-color: #189a4d !important; color: #14532d !important; }
+html[data-theme="apple_ios"] .radar-chip.lvl3 { background: #fff4d6 !important; border-color: #d97706 !important; color: #92400e !important; }
+html[data-theme="apple_ios"] .radar-chip.lw-miss { background: #fff4d6 !important; border-color: #d97706 !important; color: #92400e !important; }
+html[data-theme="apple_ios"] .ac-ev-row.tier-qual { background: linear-gradient(95deg, #e8faf0 0%, #f5fdf8 60%, #ffffff 100%) !important; border-color: #189a4d !important; }
+html[data-theme="apple_ios"] .ac-tier-hdr.qual { background: #e3f9ec !important; color: #15803d !important; border-color: #86efac !important; }
+html[data-theme="apple_ios"] .ac-tier-hdr.hit { background: #e6f2ff !important; color: #0062cc !important; border-color: #99caff !important; }
+html[data-theme="apple_ios"] .ac-tier-hdr.veto { background: #ffe5e7 !important; color: #c81e2b !important; border-color: #f8b4b9 !important; }
+html[data-theme="apple_ios"] .bucket-sep-tr.def-sep td, html[data-theme="apple_ios"] .bucket-sep-bar.def-sep { background: #fff1f2 !important; color: #be123c !important; }
+html[data-theme="apple_ios"] .bucket-sep-tr.mkt-sep td, html[data-theme="apple_ios"] .bucket-sep-bar.mkt-sep { background: #fffbeb !important; color: #b45309 !important; }
+html[data-theme="apple_ios"] .bucket-sep-tr.lw-sep td, html[data-theme="apple_ios"] .bucket-sep-bar.lw-sep { background: #f2f2f7 !important; color: #3c3c43 !important; }
+html[data-theme="apple_ios"] .v267-ri-v.good, html[data-theme="apple_ios"] .v267-b-st.ok { color: #15803d !important; }
+html[data-theme="apple_ios"] .v267-ri-v.bad, html[data-theme="apple_ios"] .v267-b-st.bad { color: #c81e2b !important; }
+html[data-theme="apple_ios"] .v267-ri-v.warn, html[data-theme="apple_ios"] .v267-b-st.warn { color: #b45309 !important; }
+html[data-theme="apple_ios"] .v267-ri-v.hi { color: #007aff !important; }
+html[data-theme="apple_ios"] .v267-r-st { background: #e6f2ff !important; color: #0062cc !important; border-color: #99caff !important; }
+html[data-theme="apple_ios"] .v267-meta-r2 { color: #0062cc !important; }
+html[data-theme="apple_ios"] .v267-tri-btn b.good { color: #15803d !important; }
+html[data-theme="apple_ios"] .v267-tri-btn b.bad { color: #c81e2b !important; }
+html[data-theme="apple_ios"] .v267-big.good { color: #15803d !important; }
+html[data-theme="apple_ios"] .v267-big.bad { color: #c81e2b !important; }
+html[data-theme="apple_ios"] .v267-big.pending { color: #b45309 !important; }
+html[data-theme="apple_ios"] .crit-now.good { color: #15803d !important; }
+html[data-theme="apple_ios"] .crit-now.warn { color: #b45309 !important; }
+html[data-theme="apple_ios"] .crit-now.bad { color: #c81e2b !important; }
+html[data-theme="apple_ios"] .ca-chart-box { background: #0d111a !important; }
+html[data-theme="apple_ios"] .ca-chart-box .pane-t { color: #f8fafc !important; }
+html[data-theme="apple_ios"] .ca-chart-box .pane-bot { color: #94a3b8 !important; }
+html[data-theme="apple_ios"] .intraday-box, html[data-theme="apple_ios"] .pane-box { background: #ffffff !important; }
+html[data-theme="apple_ios"] .c-intraday, html[data-theme="apple_ios"] .c-k, html[data-theme="apple_ios"] .c-sub, html[data-theme="apple_ios"] .c-chip { border-radius: 8px; overflow: hidden; }
+html[data-theme="apple_ios"] .ds-fpill { background: #f2f2f7 !important; color: #3c3c43 !important; border-color: #d1d1d6 !important; }
+html[data-theme="apple_ios"] .ds-fpill.ok { background: #e3f9ec !important; color: #15803d !important; border-color: #86efac !important; }
+html[data-theme="apple_ios"] .ds-fpill.warn { background: #fff4d6 !important; color: #b45309 !important; border-color: #fcd34d !important; }
+html[data-theme="apple_ios"] .ds-del-ico { background: #ffe5e7 !important; color: #c81e2b !important; border-color: #f8b4b9 !important; }
+
+/* 高定 5 皮肤可视化画廊弹窗 */
+.skin-grid { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 8px; }
+@media (min-width: 560px) { .skin-grid { grid-template-columns: repeat(2, 1fr); } }
+.skin-card {
+  border: 1.5px solid var(--border) !important;
+  border-radius: var(--rad-inner) !important;
+  padding: 10px 11px !important;
+  background: var(--bg-card-2) !important;
+  color: var(--txt-1) !important;
+  display: flex; flex-direction: column; gap: 7px; cursor: pointer;
+  transition: transform .13s, border-color .15s, box-shadow .15s;
+}
+.skin-card:hover { border-color: var(--border-strong) !important; transform: translateY(-1px); }
+.skin-card.active {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--accent-glow) !important;
+}
+.skin-preview {
+  height: 44px; border-radius: 7px; padding: 6px 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border: 1px solid rgba(128,128,128,0.22); overflow: hidden;
+}
+.sp-left { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.sp-bar1 { height: 6px; width: 62%; border-radius: 99px; }
+.sp-bar2 { height: 4px; width: 85%; border-radius: 99px; opacity: 0.45; }
+.sp-pill { height: 18px; padding: 0 8px; font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; }
+.skin-hd-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.skin-nm { font-size: 13px !important; font-weight: 800 !important; color: var(--txt-1) !important; }
+.skin-tag {
+  font-size: 9.8px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-bd);
+}
+.skin-ds { font-size: 10.8px !important; color: var(--txt-3) !important; line-height: 1.42 !important; }
+
 </style>
 </head>
 <body>
@@ -2738,22 +3609,23 @@ html[data-theme="ivory_gold"] .st-op-ln .k-c { color: #0369a1; }
   </div>
 
   <div class="wrap" id="mainHomeWrap">
-    <!-- 第1层：V24.0 极简吸顶顶栏（3颗高频键 · 0弹窗直飞刷暗盘） -->
+    <!-- 第1层：V27.0 统一高定吸顶顶栏（专属线性SVG图标 · 皮肤1键直达 · 极简秩序） -->
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title">🧭 三核驾驶舱 V26.2</h1>
-          <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">🟡 偏旧·刷</span>
+          <h1 class="th-title"><span class="brand-emblem"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.2 8.8 22 12 15.2 15.2 12 22 8.8 15.2 2 12 8.8 8.8 12 2"/></svg></span><span>三核驾驶舱</span><span class="th-ver-tag">V27</span></h1>
+          <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">数据偏旧 · 点刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
       </div>
       <div class="th-right" data-html2canvas-ignore="true">
-        <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()">🏠 主页</button>
-        <button class="retry-live-chip" id="btnHomeRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 重试</button>
-        <button class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()">⚡ 一键刷新暗盘<span id="tsBtnLw"></span></button>
-        <button class="top-chip shot-btn" id="btnTopHomeShot" onclick="captureHomeScreenshot()" title="一键截长图">📸 截图</button>
-        <button class="top-chip ico-btn" id="btnSyncRefresh" onclick="syncRefreshAll()" title="同步刷新">🔄</button>
-        <button class="top-chip more-btn ico-btn" onclick="openMoreDrawer()" title="更多工具">⚙️ ▾</button>
+        <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>主页</button>
+        <button class="retry-live-chip" id="btnHomeRetryLive" onclick="manualRetryLiveRefresh()">重试</button>
+        <button class="top-chip skin-top-btn" id="btnTopSkin" onclick="openSkinModal()" title="切换5套高定皮肤"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/><path d="M12 21a3 3 0 0 0 3-3c0-1.1-.9-2-2-2h-1"/></svg><span id="topSkinLbl">黑金奢华</span></button>
+        <button class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>刷新暗盘<span id="tsBtnLw"></span></button>
+        <button class="top-chip shot-btn" id="btnTopHomeShot" onclick="captureHomeScreenshot()" title="一键截长图"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>截图</button>
+        <button class="top-chip ico-btn" id="btnSyncRefresh" onclick="syncRefreshAll()" title="同步刷新"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+        <button class="top-chip more-btn ico-btn" onclick="openMoreDrawer()" title="更多工具"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="11" cy="17" r="1.8"/></svg></button>
       </div>
     </div>
 
@@ -2813,14 +3685,14 @@ html[data-theme="ivory_gold"] .st-op-ln .k-c { color: #0369a1; }
     </div>
   </div>
 
-  <!-- V24.0 手机端吸底 5 键大拇指导航栏（软键盘弹起自动隐藏，绝不干扰输入法） -->
+  <!-- V27.0 统一线性SVG吸底 6 键大拇指导航栏（5大皮肤各自纯正OS交互样式） -->
   <nav class="mob-bnav" id="mobileBottomNav" data-html2canvas-ignore="true">
-    <button type="button" class="mb-item active" id="mbHoldBtn" onclick="switchRoom('hold')"><span class="mb-ico">🧭</span><span class="mb-lbl">总台</span><span class="mb-cnt" id="mbCntHold">0</span></button>
-    <button type="button" class="mb-item" id="mbS1Btn" onclick="switchRoom('sys1')"><span class="mb-ico">🏆</span><span class="mb-lbl">四核</span><span class="mb-cnt" id="mbCntS1">0</span></button>
-    <button type="button" class="mb-item" id="mbS2Btn" onclick="switchRoom('sys2')"><span class="mb-ico">🔷</span><span class="mb-lbl">首板</span><span class="mb-cnt" id="mbCntS2">0</span></button>
-    <button type="button" class="mb-item" id="mbS3Btn" onclick="switchRoom('sys3')"><span class="mb-ico">🔥</span><span class="mb-lbl">圣杯</span><span class="mb-cnt" id="mbCntS3">0</span></button>
-    <button type="button" class="mb-item" id="mbDiagBtn" onclick="switchRoom('diag')"><span class="mb-ico">🩺</span><span class="mb-lbl">诊股</span><span class="mb-cnt" id="mbCntDiag">0</span></button>
-    <button type="button" class="mb-item" id="mbCmdBtn" onclick="openAiCommandCenter()"><span class="mb-ico">🖥️</span><span class="mb-lbl">指挥</span></button>
+    <button type="button" class="mb-item active" id="mbHoldBtn" onclick="switchRoom('hold')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5"/></svg></span><span class="mb-lbl">总台</span><span class="mb-cnt" id="mbCntHold">0</span></button>
+    <button type="button" class="mb-item" id="mbS1Btn" onclick="switchRoom('sys1')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></span><span class="mb-lbl">四核</span><span class="mb-cnt" id="mbCntS1">0</span></button>
+    <button type="button" class="mb-item" id="mbS2Btn" onclick="switchRoom('sys2')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="mb-lbl">首板</span><span class="mb-cnt" id="mbCntS2">0</span></button>
+    <button type="button" class="mb-item" id="mbS3Btn" onclick="switchRoom('sys3')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><path d="M12 2c.5 4.2-3 6.5-3 10.2a4.5 4.5 0 0 0 9 0c0-2.6-1.4-4.8-3-6.2-.2 1.6-1 2.7-2 3.2.4-2.4-.1-5-1-7.2z"/><path d="M8.5 14.5A3.5 3.5 0 0 0 12 21"/></svg></span><span class="mb-lbl">圣杯</span><span class="mb-cnt" id="mbCntS3">0</span></button>
+    <button type="button" class="mb-item" id="mbDiagBtn" onclick="switchRoom('diag')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="mb-lbl">诊股</span><span class="mb-cnt" id="mbCntDiag">0</span></button>
+    <button type="button" class="mb-item" id="mbCmdBtn" onclick="openAiCommandCenter()"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><span class="mb-lbl">指挥</span></button>
   </nav>
 
   <!-- V22.0 AI 盯盘指挥台（正常文档流容器，点击「🖥️ 指挥台」0毫秒切换，绝不干扰输入法与极速冷启动） -->
@@ -2830,35 +3702,35 @@ html[data-theme="ivory_gold"] .st-op-ln .k-c { color: #0369a1; }
   <div class="more-drawer-bg" id="moreDrawerBg" onclick="closeMoreDrawer()">
     <div class="more-drawer" onclick="event.stopPropagation()">
       <div class="md-hd">
-        <span>🛠️ 驾驶舱工具与设置</span>
+        <span><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>驾驶舱工具与皮肤</span>
         <button class="modal-x" onclick="closeMoreDrawer()">✕</button>
       </div>
       <div class="more-grid">
-        <button class="mg-item" id="btnSkinPick" onclick="closeMoreDrawer();openSkinModal()">🎨 黑金皮肤 ▾</button>
-        <button class="mg-item" id="livePill" onclick="toggleAutoLive()">🟢 15秒自动刷</button>
-        <button class="mg-item" onclick="closeMoreDrawer();openQuickUpdateModal()">🚀 暗盘+云重算</button>
-        <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()">🔔 闹钟体检</button>
-        <a class="mg-item" href="./forward.html" onclick="closeMoreDrawer()">📊 前向分账</a>
-        <button class="mg-item" id="btnHomeShot" onclick="closeMoreDrawer();captureHomeScreenshot()">📸 整页截图</button>
-        <button class="mg-item" id="btnBind" onclick="closeMoreDrawer();openPatModal()">⚙️ 绑定遥控器</button>
-        <button class="mg-item" onclick="closeMoreDrawer();openModal('importModal')">📋 手贴明暗盘</button>
-        <button class="mg-item" onclick="closeMoreDrawer();triggerCloudWatch('watch_only')">☁️ 仅云端重算</button>
-        <button class="mg-item" onclick="closeMoreDrawer();location.reload()">🔄 强刷整页</button>
+        <button class="mg-item" id="btnSkinPick" onclick="closeMoreDrawer();openSkinModal()"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/></svg><span>黑金奢华 ▾</span></button>
+        <button class="mg-item" id="livePill" onclick="toggleAutoLive()"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>15秒自动刷</span></button>
+        <button class="mg-item" onclick="closeMoreDrawer();openQuickUpdateModal()"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>暗盘+云重算</span></button>
+        <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>闹钟体检</span></button>
+        <a class="mg-item" href="./forward.html" onclick="closeMoreDrawer()"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>前向分账</span></a>
+        <button class="mg-item" id="btnHomeShot" onclick="closeMoreDrawer();captureHomeScreenshot()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>整页截图</span></button>
+        <button class="mg-item" id="btnBind" onclick="closeMoreDrawer();openPatModal()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span>绑定遥控器</span></button>
+        <button class="mg-item" onclick="closeMoreDrawer();openModal('importModal')"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>手贴明暗盘</span></button>
+        <button class="mg-item" onclick="closeMoreDrawer();triggerCloudWatch('watch_only')"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>仅云端重算</span></button>
+        <button class="mg-item" onclick="closeMoreDrawer();location.reload()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>强刷整页</span></button>
       </div>
     </div>
   </div>
 
-  <!-- 高定皮肤切换弹窗（4套奢华主题一键秒切） -->
+  <!-- V27.0 旗舰 5 套全站设计系统皮肤画廊 -->
   <div class="modal-bg" id="skinModal" onclick="if(event.target===this) closeModal('skinModal')">
-    <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>🎨 选择 5 套高定镜面皮肤（首页＋详情页同步换肤）</h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/></svg>高定主题与设计系统（5套全站统一风格）</h3>
         <button class="modal-x" onclick="closeModal('skinModal')">✕</button>
       </div>
-      <p>实时全站换肤并自动记忆在本机（三星 Fold8 Ultra 外屏与展开内屏同步生效）。</p>
+      <p>不只是换颜色——每套皮肤同步重构<b>字体、圆角几何、边框光泽、按钮形态、图标线宽、底栏交互、详情页与 AI 指挥台</b>，实时生效并永久记忆。</p>
       <div id="skinGridWrap" class="skin-grid"></div>
       <div class="modal-acts">
-        <button class="btn btn-gray" onclick="closeModal('skinModal')">完成</button>
+        <button class="btn btn-blue" onclick="closeModal('skinModal')">完成应用</button>
       </div>
     </div>
   </div>
@@ -3138,15 +4010,64 @@ const KEY_CHAIN_CLOUD = "DWL_V196_CHAIN_CLOUD";
 let KLINE_MEM = {};
 let LAST_CLOUD_TECH_TS = String((STATE && (STATE.tech_ts || STATE.update_time)) || "");
 
+const UI_SVG_PATHS = {
+  bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  wallet: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h4"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  news: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9h4"/><line x1="10" y1="8" x2="18" y2="8"/><line x1="10" y1="12" x2="18" y2="12"/><line x1="10" y1="16" x2="14" y2="16"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  palette: '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/>',
+  home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',
+  terminal: '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+  play: '<polygon points="5 3 19 12 5 21 5 3"/>',
+  pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+  volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+  mute: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
+};
+function uiIco(name, cls = "") {
+  const p = UI_SVG_PATHS[name] || UI_SVG_PATHS.star;
+  return `<svg class="ui-ico ${cls}" viewBox="0 0 24 24">${p}</svg>`;
+}
+
 const LUX_SKINS = [
-  { key: "obsidian_gold", shortName: "黑金", title: "🖤 黑金尊享", desc: "曜石黑底 × 24K液态鎏金高光，黑卡私人银行旗舰（默认）", colors: ["#07080d", "#171d2e", "#fff2be", "#f5c242"] },
-  { key: "crimson_black", shortName: "红黑", title: "❤️‍🔥 绯红黑曜", desc: "超跑级红黑高定 × 宝石绯红金属光泽 × 香槟金细边", colors: ["#090507", "#2b1620", "#ff4d63", "#ffd97d"] },
-  { key: "sapphire_plat", shortName: "蓝金", title: "🌌 蓝金私行", desc: "皇室蓝宝石 × 冰钻铂金高光，华尔街量化对冲终端", colors: ["#050b18", "#132340", "#bae6fd", "#38bdf8"] },
-  { key: "emerald_jade", shortName: "墨玉", title: "💚 墨玉鎏金", desc: "帝王祖母绿墨玉 × 24K金箔高光，国风老钱奢华", colors: ["#04100c", "#102e24", "#ffe082", "#10b981"] },
-  { key: "ivory_gold", shortName: "象牙", title: "🤍 象牙鎏金", desc: "丝缎珍珠象牙白 × 镜面拉丝鎏金，白天户外强光护眼", colors: ["#f5f0e4", "#fffefb", "#ebb942", "#1b1711"] },
+  {
+    key: "obsidian_gold", shortName: "黑金奢华", title: "黑金奢华风", tag: "私人银行旗舰",
+    desc: "深邃曜石黑底 × 24K拉丝香槟金边框 × 液态鎏金主按钮，克制高级、一眼尊贵（默认）",
+    preview: { bg: "#090b11", card: "#121621", bar: "#e8c36c", pillBg: "linear-gradient(135deg,#f8e5b0,#c89632)", pillTxt: "#161004", rad: "8px", pillLabel: "黑金高定" }
+  },
+  {
+    key: "apple_ios", shortName: "苹果 iOS", title: "苹果 iOS 经典风", tag: "Apple 浅色极简",
+    desc: "纯正 iOS 18 浅灰白底 × 悬浮大圆角纯白卡 × Apple Blue × SF Pro 轻盈克制，全站白天通透护眼",
+    preview: { bg: "#f2f2f7", card: "#ffffff", bar: "#1c1c1e", pillBg: "#007aff", pillTxt: "#ffffff", rad: "999px", pillLabel: "iOS 经典" }
+  },
+  {
+    key: "android_m3", shortName: "安卓原生", title: "安卓原生风", tag: "Material You M3",
+    desc: "Google Material Design 3 莫奈深蓝灰阶梯色面 × 天青胶囊主色 × 20px大圆角与药丸按钮",
+    preview: { bg: "#111318", card: "#1e222a", bar: "#a8c7fa", pillBg: "#004a77", pillTxt: "#c2e7ff", rad: "999px", pillLabel: "Material 3" }
+  },
+  {
+    key: "windows_fluent", shortName: "微软 Win", title: "微软 Windows 风格", tag: "Win11 Fluent 云母",
+    desc: "Windows 11 云母石板灰 × 利落建筑微圆角 × Fluent 冰蓝聚焦指示条，精密桌面工作站秩序感",
+    preview: { bg: "#181b21", card: "#242832", bar: "#60cdff", pillBg: "#0078d4", pillTxt: "#ffffff", rad: "4px", pillLabel: "Fluent UI" }
+  },
+  {
+    key: "crimson_black", shortName: "黑红商务", title: "黑红商务风", tag: "顶级私募尊享",
+    desc: "深邃碳纤黑底 × 勃艮第宝石红精密边界 × 铂金钛灰字阶，利落凌厉、气场全开",
+    preview: { bg: "#080708", card: "#151013", bar: "#ff4769", pillBg: "linear-gradient(135deg,#ff5474,#b91c3c)", pillTxt: "#ffffff", rad: "5px", pillLabel: "黑红商务" }
+  },
 ];
-let ACTIVE_SKIN = localStorage.getItem(KEY_SKIN) || "obsidian_gold";
-if (!LUX_SKINS.some(s => s.key === ACTIVE_SKIN)) ACTIVE_SKIN = "obsidian_gold";
+const _SKIN_MIGRATE = { ivory_gold: "apple_ios", sapphire_plat: "windows_fluent", emerald_jade: "android_m3" };
+let _savedSkin = localStorage.getItem(KEY_SKIN) || "obsidian_gold";
+if (_SKIN_MIGRATE[_savedSkin]) _savedSkin = _SKIN_MIGRATE[_savedSkin];
+let ACTIVE_SKIN = LUX_SKINS.some(s => s.key === _savedSkin) ? _savedSkin : "obsidian_gold";
 document.documentElement.setAttribute("data-theme", ACTIVE_SKIN);
 
 let USER_CAPITAL = Math.max(5000, Number(localStorage.getItem(KEY_CAP) || 100000));
@@ -3338,20 +4259,35 @@ function applySkin(skinKey, silent = false) {
   document.documentElement.setAttribute("data-theme", ACTIVE_SKIN);
   try { localStorage.setItem(KEY_SKIN, ACTIVE_SKIN); } catch (_) {}
   const btn = document.getElementById("btnSkinPick");
-  if (btn) btn.textContent = `🎨 ${hit.shortName}皮肤 ▾`;
+  if (btn) btn.innerHTML = `${uiIco("palette")}<span>${esc(hit.shortName)} ▾</span>`;
+  const topLbl = document.getElementById("topSkinLbl");
+  if (topLbl) topLbl.textContent = hit.shortName;
   renderSkinGrid();
-  if (!silent) showToast(`✨ 已切换为「${hit.title}」高定皮肤！`, "done", 2200);
+  if (!silent) showToast(`已切换为「${hit.title}」全站设计系统`, "done", 2200);
 }
 function renderSkinGrid() {
   const wrap = document.getElementById("skinGridWrap");
   if (!wrap) return;
-  wrap.innerHTML = LUX_SKINS.map(s => `
-    <div class="skin-card ${ACTIVE_SKIN === s.key ? 'active' : ''}" onclick="applySkin('${s.key}')">
-      <div class="skin-swatch">${s.colors.map(col => `<i style="background:${col};"></i>`).join("")}</div>
-      <div class="skin-nm">${esc(s.title)}${ACTIVE_SKIN === s.key ? ' ✓' : ''}</div>
-      <div class="skin-ds">${esc(s.desc)}</div>
-    </div>
-  `).join("");
+  wrap.innerHTML = LUX_SKINS.map(s => {
+    const pv = s.preview;
+    const isAct = ACTIVE_SKIN === s.key;
+    return `
+      <div class="skin-card ${isAct ? 'active' : ''}" onclick="applySkin('${s.key}')">
+        <div class="skin-preview" style="background:${pv.bg};">
+          <div class="sp-left">
+            <div class="sp-bar1" style="background:${pv.bar};"></div>
+            <div class="sp-bar2" style="background:${pv.bar};"></div>
+          </div>
+          <span class="sp-pill" style="background:${pv.pillBg};color:${pv.pillTxt};border-radius:${pv.rad};">${esc(pv.pillLabel)}</span>
+        </div>
+        <div class="skin-hd-row">
+          <span class="skin-nm">${esc(s.title)}</span>
+          <span class="skin-tag">${isAct ? "当前生效" : esc(s.tag)}</span>
+        </div>
+        <div class="skin-ds">${esc(s.desc)}</div>
+      </div>
+    `;
+  }).join("");
 }
 function openSkinModal() {
   renderSkinGrid();
@@ -3366,7 +4302,7 @@ function sanitizePat(raw) {
 function getPat() { return sanitizePat(localStorage.getItem(KEY_PAT) || ""); }
 function updateBindBtn() {
   const b = document.getElementById("btnBind");
-  if (b) b.textContent = getPat() ? "🔑 遥控已绑定" : "⚙️ 绑定遥控器";
+  if (b) b.innerHTML = `${uiIco("shield")}<span>${getPat() ? "遥控已绑定" : "绑定遥控器"}</span>`;
 }
 function openAlarmHealthModal() {
   const body = document.getElementById("alarmHealthBody");
@@ -5264,16 +6200,16 @@ function updateTopControls() {
     const staleCnt = rows.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && getLwAgeMinutesJs(r.lw_ts) >= 20).length;
     if (unvCnt > 0) {
       btnLw.className = "top-chip lw-fast-btn";
-      btnLw.innerHTML = `⚡ 一键刷新暗盘<span id="tsBtnLw">(${unvCnt}待刷)</span>`;
+      btnLw.innerHTML = `${uiIco("bolt")}刷新暗盘<span id="tsBtnLw">(${unvCnt})</span>`;
     } else if (staleCnt > 0) {
       btnLw.className = "top-chip lw-fast-btn";
-      btnLw.innerHTML = `🔄 复刷暗盘<span id="tsBtnLw">(${staleCnt}过期)</span>`;
+      btnLw.innerHTML = `${uiIco("refresh")}复刷暗盘<span id="tsBtnLw">(${staleCnt})</span>`;
     } else if (rows.length > 0) {
       btnLw.className = "top-chip lw-fast-btn all-fresh";
-      btnLw.innerHTML = `✅ 暗盘已全刷<span id="tsBtnLw"></span>`;
+      btnLw.innerHTML = `${uiIco("check")}暗盘已全刷<span id="tsBtnLw"></span>`;
     } else {
       btnLw.className = "top-chip lw-fast-btn";
-      btnLw.innerHTML = `⚡ 一键刷新暗盘<span id="tsBtnLw"></span>`;
+      btnLw.innerHTML = `${uiIco("bolt")}刷新暗盘<span id="tsBtnLw"></span>`;
     }
   }
   syncLivePhaseBanner();
@@ -5414,8 +6350,9 @@ function renderTopCockpitCard() {
   const gs2 = getMacroGateState("sys2");
   const gs3 = getMacroGateState("sys3");
   const _gCls = g => (g.level === "RED" ? "lock" : (g.level === "YELLOW" ? "caut" : "ok"));
-  const _gTxt = (g, yTxt) => (g.level === "RED" ? "🔴停手" : (g.level === "YELLOW" ? yTxt : "🟢"));
-  const _gTip = g => (g.level === "RED" ? ("🔴红锁停手：" + (g.hardReasons.join(" ＋ ") || "大盘破20日线/冰点")) : (g.level === "YELLOW" ? ("🟡黄灯减半仓可做：" + (g.warnReasons.join(" ＋ ") || "广度略低/星期限行")) : "🟢绿灯全仓可做"));
+  const _gDot = g => `<i class="cs-dot ${_gCls(g)}"></i>`;
+  const _gTxt = (g, yTxt) => (g.level === "RED" ? "停手" : (g.level === "YELLOW" ? yTxt : "放行"));
+  const _gTip = g => (g.level === "RED" ? ("红锁停手：" + (g.hardReasons.join(" ＋ ") || "大盘破20日线/冰点")) : (g.level === "YELLOW" ? ("黄灯减半仓可做：" + (g.warnReasons.join(" ＋ ") || "广度略低/星期限行")) : "绿灯全仓可做"));
 
   const modeShort = RISK_MODE === "aggressive" ? "激进2仓" : (RISK_MODE === "balanced_pair" ? "分轨3仓" : "稳健3仓");
   const unReadNews = (NEWS_ITEMS || []).length;
@@ -5423,15 +6360,15 @@ function renderTopCockpitCard() {
     <div class="cockpit-strip">
       <div class="cs-row">
         <div class="cs-group">
-          <button type="button" class="cs-pill gold" onclick="openCapitalModal()">💰 ${capW}万·${modeShort} ▾</button>
-          <button type="button" class="cs-pill ${_gCls(gs1)}" onclick="switchRoom('sys1')" title="${esc(_gTip(gs1))}">🏆四核${_gTxt(gs1, '🟡半仓')}</button>
-          <button type="button" class="cs-pill ${_gCls(gs2)}" onclick="switchRoom('sys2')" title="${esc(_gTip(gs2))}">🔷首板${_gTxt(gs2, '🟡半仓')}</button>
-          <button type="button" class="cs-pill ${_gCls(gs3)}" onclick="switchRoom('sys3')" title="${esc(_gTip(gs3))}">🔥圣杯${_gTxt(gs3, '🟡轻仓')}</button>
+          <button type="button" class="cs-pill gold" onclick="openCapitalModal()">${uiIco("wallet")}${capW}万 · ${modeShort} ▾</button>
+          <button type="button" class="cs-pill ${_gCls(gs1)}" onclick="switchRoom('sys1')" title="${esc(_gTip(gs1))}">${_gDot(gs1)}四核 · ${_gTxt(gs1, '半仓')}</button>
+          <button type="button" class="cs-pill ${_gCls(gs2)}" onclick="switchRoom('sys2')" title="${esc(_gTip(gs2))}">${_gDot(gs2)}首板 · ${_gTxt(gs2, '半仓')}</button>
+          <button type="button" class="cs-pill ${_gCls(gs3)}" onclick="switchRoom('sys3')" title="${esc(_gTip(gs3))}">${_gDot(gs3)}圣杯 · ${_gTxt(gs3, '轻仓')}</button>
         </div>
         <div class="cs-group" data-html2canvas-ignore="true">
-          <button type="button" class="cs-pill accent" id="btnScreen" onclick="openScreenModal()">🎯 选股</button>
-          <button type="button" class="cs-pill ${unReadNews > 0 ? 'hot' : ''}" id="btnTopNews" onclick="openNewsModal()">📰 题材<span class="news-dot ${unReadNews > 0 ? 'show' : ''}" id="newsUnreadDot">${unReadNews}</span></button>
-          <button type="button" class="cs-pill" onclick="toggleBriefOpen()">${BRIEF_OPEN ? '📋 收起清单' : '📋 清单'}</button>
+          <button type="button" class="cs-pill accent" id="btnScreen" onclick="openScreenModal()">${uiIco("target")}选股</button>
+          <button type="button" class="cs-pill ${unReadNews > 0 ? 'hot' : ''}" id="btnTopNews" onclick="openNewsModal()">${uiIco("news")}题材<span class="news-dot ${unReadNews > 0 ? 'show' : ''}" id="newsUnreadDot">${unReadNews}</span></button>
+          <button type="button" class="cs-pill" onclick="toggleBriefOpen()">${uiIco("list")}${BRIEF_OPEN ? '收起' : '清单'}</button>
         </div>
       </div>
       <div class="cs-mini-bar num">
@@ -6716,8 +7653,8 @@ function renderTable() {
       const watches = rows.filter(isWatchlistOnly).slice().sort(sortWatchlistByScoreDesc);
 
       const holdBlock = holds.length
-        ? `<div class="hub-sec-bar hold"><span>💼 一、我的实盘持仓 (${holds.length})</span><span class="hub-sec-sub">独立规则守护 · 卖出彻底移出</span></div>${_renderStockCollection(holds, r => r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1", "")}`
-        : `<div class="hold-empty-slim">💼 <b>实盘持仓 (0)</b> · 在下方精选或策略房点「+买入」即可记入并开启15秒实时闹钟</div>`;
+        ? `<div class="hub-sec-bar hold"><span class="ico-btn-in">${uiIco("briefcase")}一、我的实盘持仓 (${holds.length})</span><span class="hub-sec-sub">独立规则守护 · 卖出彻底移出</span></div>${_renderStockCollection(holds, r => r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1", "")}`
+        : `<div class="hold-empty-slim"><span class="ico-btn-in">${uiIco("briefcase")}<b>实盘持仓 (0)</b></span> · 在下方精选或策略房点「买入」即可记入并开启15秒实时闹钟</div>`;
 
       const standbyBlock = standbys.length
         ? `<div class="hub-sec-bar standby ${HUB_STANDBY_OPEN ? '' : 'folded'}" onclick="toggleHubStandbyFold()">
@@ -6733,7 +7670,7 @@ function renderTable() {
       hubWrap.innerHTML = `
         ${holdBlock}
         <div class="hub-sec-bar">
-          <span>⭐ 今日三系统精选 · 按1~4级优先级排序 (${feats.length})</span>
+          <span class="ico-btn-in">${uiIco("star")}今日三系统精选 · 按1~4级优先级排序 (${feats.length})</span>
           <span class="hub-sec-sub">先看1~4级顺位与胜率/回撤 · 同级按总分从高到低买</span>
         </div>
         ${_renderStockCollection(feats, r => (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1", "当前暂无明暗盘已过关的主战好股（可点「⚡ 一键更新」或下方「🧊 策略备选池」复刷暗盘）")}
@@ -6741,7 +7678,7 @@ function renderTable() {
         ${standbyBlock}
 
         <div class="hub-sec-bar watch ${HUB_WATCH_OPEN ? '' : 'folded'}" onclick="toggleHubWatchFold()">
-          <span>🩺 我的自选与诊股 (${watches.length}) · 六维全息百分制(诊XX)</span>
+          <span class="ico-btn-in">${uiIco("activity")}我的自选与诊股 (${watches.length}) · 六维全息百分制(诊XX)</span>
           <span class="hub-sec-sub">${HUB_WATCH_OPEN ? "点击折叠 ▲" : "点击展开 ▼"}</span>
         </div>
         ${HUB_WATCH_OPEN ? _renderStockCollection(watches, "sys1", "暂无手动自选股（点顶部「🩺 一键诊股」输入名称或代码即刻秒出图）") : ""}
@@ -8151,7 +9088,7 @@ function captureDetailScreenshot() {
   const nm = r ? `${r.name}_${OPEN_CODE}` : (OPEN_CODE || "个股");
   const modeNm = OPEN_VIEW_SYS === "sys2" ? "首板起爆" : "四核波段";
   captureDomScreenshot(document.getElementById("detailSheet"), {
-    btnId: "btnDetailShot", bgColor: "#090d16", scrollEl: document.getElementById("detailModal"),
+    btnId: "btnDetailShot", bgColor: getComputedStyle(document.documentElement).getPropertyValue("--detail-bg-solid").trim() || "#090d16", scrollEl: document.getElementById("detailModal"),
     loadingMsg: `📸 正在合成 ${nm}（${modeNm}）高清诊断长图...`,
     fname: `${nm}_${modeNm}_${getBjNow().date}.png`,
   });
@@ -9451,8 +10388,8 @@ async function openStockDetail(code, viewSys, opts = {}) {
           <div class="ds-sub">${esc(r.real_industry || "沪深主板")} · ${r.mv ? Math.round(r.mv) + '亿' : '-'} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'} · ${lwPillHtml}</div>
         </div>
         <div class="ds-head-acts" data-html2canvas-ignore="true">
-          <button type="button" class="ds-top-shot" id="btnDetailTopShot" onclick="captureDetailScreenshot()" title="一键截长图">📸 截图</button>
-          <button type="button" class="ds-del-ico" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')" title="移出清单">🗑️</button>
+          <button type="button" class="ds-top-shot ico-btn-in" id="btnDetailTopShot" onclick="captureDetailScreenshot()" title="一键截长图">${uiIco("camera")}截图</button>
+          <button type="button" class="ds-del-ico ico-btn-in" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')" title="移出清单">${uiIco("trash")}</button>
           ${AI_CMD_OPEN
             ? '<button type="button" class="ds-home-btn" onclick="closeDetailModal()">↩ 指挥台</button>'
             : '<button type="button" class="ds-close" onclick="closeDetailModal()">← 返回</button>'}
@@ -9494,10 +10431,10 @@ async function openStockDetail(code, viewSys, opts = {}) {
     <div class="shot-wm">双系统实战驾驶舱 · ${isStandaloneDiag ? '🩺一键诊股独立评价页' : (OPEN_VIEW_SYS === 'sys2' ? '🔷首板与起爆视角' : '🏆四核波段视角')} · 截屏时间 ${esc(getBjNow().full)}</div>
 
     <div class="ds-bottom-dock" data-html2canvas-ignore="true">
-      <button class="ds-btn lw" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">⚡ 刷暗盘</button>
-      <button class="ds-btn hold" onclick="openHoldModal('${esc(c)}','${OPEN_VIEW_SYS}')">${isH ? '💼 卖出/调仓' : '+ 记入持仓'}</button>
-      <button class="ds-btn" onclick="fastRefreshCurrentStock()">🔄 毫秒刷</button>
-      <button class="ds-btn shot" id="btnDetailShot" onclick="captureDetailScreenshot()">📸 长图</button>
+      <button class="ds-btn lw ico-btn-in" onclick="goFetchLaowang(['${esc(c)}'],'${esc(c)}')">${uiIco("bolt")}刷暗盘</button>
+      <button class="ds-btn hold ico-btn-in" onclick="openHoldModal('${esc(c)}','${OPEN_VIEW_SYS}')">${uiIco("briefcase")}${isH ? '卖出/调仓' : '记入持仓'}</button>
+      <button class="ds-btn ico-btn-in" onclick="fastRefreshCurrentStock()">${uiIco("refresh")}毫秒刷</button>
+      <button class="ds-btn shot ico-btn-in" id="btnDetailShot" onclick="captureDetailScreenshot()">${uiIco("camera")}长图</button>
     </div>
   `;
 
@@ -12179,15 +13116,16 @@ function renderAiCommandCenter() {
       <div class="ac-winbar">
         <div class="ac-win-l">
           <span class="ac-pulse-dot ${LIVE_FAIL_STREAK > 0 ? 'err' : ''}" id="acPulseDot"></span>
-          <span class="ac-win-title">🖥️ AI 指挥台 · 纯策略(${data.rows.length}只) · 符合 <b style="color:#34f59f;">${data.qualCnt}</b> · ${esc(LAST_LIVE_STR !== '等待刷新' ? LAST_LIVE_STR : nowBj.time)}</span>
+          <span class="ac-win-title ico-btn-in">${uiIco("terminal")}AI 指挥台 · 纯策略(${data.rows.length}只) · 符合 <b style="color:var(--down);">${data.qualCnt}</b> · ${esc(LAST_LIVE_STR !== '等待刷新' ? LAST_LIVE_STR : nowBj.time)}</span>
         </div>
         <div class="ac-win-r">
-          <button type="button" class="retry-live-chip ${LIVE_FAIL_STREAK > 0 ? 'show' : ''}" id="btnAiCmdRetryLive" onclick="manualRetryLiveRefresh()">⚠️ 重试</button>
-          <button type="button" class="ac-top-btn ${AI_CMD_AUTO_PLAY ? 'on' : ''}" onclick="toggleAiCmdAutoPlay()">${AI_CMD_AUTO_PLAY ? '▶ 轮播开' : '⏸️ 轮播关'}</button>
-          <button type="button" class="ac-top-btn ${AI_CMD_SOUND ? 'on' : ''}" id="btnAiCmdSound" onclick="toggleAiCmdSound()">${AI_CMD_SOUND ? '🔊' : '🔇'}</button>
-          <button type="button" class="ac-top-btn gold" onclick="goFetchUnverifiedLwFromCmd()">⚡ 刷暗盘${data.unvLwCnt > 0 ? '(' + data.unvLwCnt + ')' : ''}</button>
-          <button type="button" class="ac-top-btn on" id="btnAiCmdShot" onclick="captureAiCmdScreenshot()">📸 截图</button>
-          <button type="button" class="ac-top-btn home" onclick="goBackToHome()">🏠 主页</button>
+          <button type="button" class="retry-live-chip ${LIVE_FAIL_STREAK > 0 ? 'show' : ''}" id="btnAiCmdRetryLive" onclick="manualRetryLiveRefresh()">重试</button>
+          <button type="button" class="ac-top-btn" onclick="openSkinModal()">${uiIco("palette")}皮肤</button>
+          <button type="button" class="ac-top-btn ${AI_CMD_AUTO_PLAY ? 'on' : ''}" onclick="toggleAiCmdAutoPlay()">${AI_CMD_AUTO_PLAY ? uiIco("play") + '轮播开' : uiIco("pause") + '轮播关'}</button>
+          <button type="button" class="ac-top-btn ${AI_CMD_SOUND ? 'on' : ''}" id="btnAiCmdSound" onclick="toggleAiCmdSound()">${AI_CMD_SOUND ? uiIco("volume") : uiIco("mute")}</button>
+          <button type="button" class="ac-top-btn gold" onclick="goFetchUnverifiedLwFromCmd()">${uiIco("bolt")}刷暗盘${data.unvLwCnt > 0 ? '(' + data.unvLwCnt + ')' : ''}</button>
+          <button type="button" class="ac-top-btn" id="btnAiCmdShot" onclick="captureAiCmdScreenshot()">${uiIco("camera")}截图</button>
+          <button type="button" class="ac-top-btn home" onclick="goBackToHome()">${uiIco("home")}主页</button>
         </div>
       </div>
 
