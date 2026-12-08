@@ -4,25 +4,30 @@
 backtest_timely_wave_6y.py
 ====================================================================
 6年全市场「主副图共振 · 买卖点时间纠偏」实测引擎
-- 100% 兼容 GitHub Actions (Backtest_timely_wave_6y.yml) 命令行参数
+- 100% 兼容 GitHub Actions (backtest_timely_wave_6y.yml) 命令行参数
+- 全格式万能缓存解析器：自动兼容 bt_cache_dragon6y 中任意缓存格式
+  (.json / .json.gz / .npz / .npy / .csv / .csv.gz / .txt / .pkl / .pkl.gz / .db / .sqlite / .parquet / .feather)
+  自动识别 Eastmoney(O,C,H,L) / Tencent(qfqday) / 标准OHLC / 列字典 / 合包文件
 - 默认同步输出 TXT 主报告（timely_wave_report.txt）+ MD 报告 + CSV 汇总表
-- 核心纠偏逻辑（零未来函数、全市场通用）：
-  1) 彻底剥离副图原版 DRAWLINE 未来函数，还原「55日几何中值低位 + 结束EMA5/13下压 + 阳线站均线」的实时启动内核
-  2) 融合主图第一梯队(超跌临界/KDJ反转)与第四梯队(动力线B/G低买高卖)，捕捉主副图共振后的「中间最肥一小段」
-  3) 严格 T+1（T日收盘确认 -> T+1开盘买 -> 最早T+2收盘卖）+ 一字涨跌停约束 + 复权均价自动校准
+- 严格零未来函数、严格 T+1（T收盘确认 -> T+1开盘买 -> 最早T+2收盘卖）+ 一字涨跌停约束
 ====================================================================
 """
 
 import argparse
 import datetime as dt
+import gzip
+import io
+import json
 import os
 import pickle
 import re
+import sqlite3
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -229,14 +234,10 @@ def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
     hry33 = np.sqrt(np.maximum(hr55 * hry55, 0.0))  # 55日几何中值
     hhv21 = tdx_hhv(high, 21)
 
-    # 副图低位安全区
     sub_big_low = (low <= hry33) | (tdx_ref(close, 1) < hry33) | (close < hry33)
     sub_mid_low = (low <= hhv21 * 0.82) | (tdx_ref(close, 1) < hhv21 * 0.82)
-
-    # 近8日内处于 EMA5 < EMA13 调整压制段（对应原版 DOWN 向下段）
     under_ema_8d = tdx_hhv((ema5 < ema13).astype(np.float64), 8) >= 1.0
 
-    # 无未来实时转强动作（替代原版 DRAWLINE UP 事后连线）
     yang_up = (close > opn) & (close > prev_c)
     stand_ema5 = close > ema5
     ema5_turn = ema5 >= tdx_ref(ema5, 1) * 0.998
@@ -244,15 +245,12 @@ def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
     vol_ok = np.where(np.isfinite(vol_ma5) & (vol_ma5 > 0), vol >= vol_ma5 * 1.10, True)
 
     # ---- 5. 主副图共振买点矩阵（纠偏买卖点时间，专为抓「中间最肥一小段」设计） ----
-    # 共振A：主图超跌锁位(10日内) + 主图低位低买(2/2)
     buy_res_a = chaodie_10d & dimai_2 & (b2 < 38.0)
 
-    # 共振B：副图大牛低位 + 结束EMA5/13下压 + 主图低买(2/2)共振
     dimai2_3d = tdx_hhv(dimai_2.astype(np.float64), 3) >= 1.0
     main_ign_b = (dimai_2 & (b2 < 45.0)) | (dimai2_3d & yang_up & stand_ema5 & (b2 < 48.0))
     buy_res_b = sub_big_low & under_ema_8d & yang_up & stand_ema5 & main_ign_b
 
-    # 共振C：精准抓“黄色起爆柱”——副图大牛低位 + 放量中阳穿/贴EMA13 + 主图低买/动能拐头共振
     break_trend = (close >= ema13 * 0.985) & (tdx_ref(close, 1) <= tdx_ref(ema13, 1) * 1.02)
     main_pwr_up = dimai2_3d | ((b2 > tdx_ref(b2, 1)) & (b2 < 52.0))
     buy_res_c = (
@@ -266,20 +264,17 @@ def compute_indicators(df: pd.DataFrame) -> Dict[str, np.ndarray]:
         & main_pwr_up
     )
 
-    # 共振D：去噪3/3版主副图共振
     dimai3_3d = tdx_hhv(dimai_3.astype(np.float64), 3) >= 1.0
     buy_res_d = sub_big_low & under_ema_8d & yang_up & stand_ema5 & (
         (dimai_3 & (b3 < 45.0)) | (dimai3_3d & ema5_turn & (b3 < 48.0))
     )
 
-    # 共振E：超级共振（主图超跌临界 OR 副图中牛低位）+ 副图大牛低位 + 主图点火
     deep_zone = chaodie_10d | sub_mid_low
     main_fire = dimai_2 | fanzhuan | rsi_bot
     buy_res_e = deep_zone & sub_big_low & under_ema_8d & yang_up & stand_ema5 & (
         tdx_hhv(main_fire.astype(np.float64), 3) >= 1.0
     ) & (b2 < 45.0)
 
-    # 严格A股一字涨跌停判定
     one_word_up = (
         np.isfinite(prev_c)
         & (np.abs(opn - high) < 1e-6)
@@ -407,7 +402,6 @@ def simulate_stock_strategy(
         status = "持仓中"
         exit_reason = "期末"
 
-        # 严格 T+1：最早从 buy_idx + 1 收盘卖
         for j in range(buy_idx + 1, end_idx + 1):
             if high[j] > max_high:
                 max_high = high[j]
@@ -446,11 +440,6 @@ def simulate_stock_strategy(
                 elif gsell3[j] and (b3[j] < 50.0) and (close[j] < sig_low):
                     should_sell, reason = True, "破底止损"
             elif mode in ("res_c", "res_e"):
-                # 「快吃中间最肥一小段」专属卖点：
-                # 1) 绿箭直接清仓
-                # 2) 浮盈曾>=8% 或 动力线进强势区(>=50)后，一旦出高卖或收盘跌破EMA5，立刻锁盈不坐过山车
-                # 3) 错买快撤：收盘跌破信号前3日低点 或 浮亏超-6.5%止损
-                # 4) 磨盘换仓：持仓满10个交易日仍未站稳盈利(<=+1%)主动退出
                 if green[j]:
                     should_sell, reason = True, "绿箭"
                 elif (max_float_gain >= 0.08 or peak_b >= 55.0 or b2[j] >= 50.0) and (
@@ -502,7 +491,7 @@ def simulate_stock_strategy(
     return segments, detail_trades
 
 
-# ========================== 万能缓存读取器（单股文件 + 合包文件全兼容） ==========================
+# ========================== 全格式万能缓存解析器 ==========================
 def extract_stock_code(name_str: str) -> Optional[str]:
     m = re.search(r"(?<!\d)(\d{6})(?!\d)", str(name_str))
     return m.group(1) if m else None
@@ -512,12 +501,85 @@ def is_main_board(code: str) -> bool:
     return code.startswith(("600", "601", "603", "605", "000", "001", "002", "003"))
 
 
+def detect_ohlc_from_rows(rows: List[List[Any]]) -> Optional[pd.DataFrame]:
+    """
+    自动识别无表头二维行序列的列顺序：
+    - 兼容 [date, open, high, low, close, vol, amount, ...]
+    - 兼容 Eastmoney/Tencent [date, open, close, high, low, vol, amount, ...]
+    通过数学不变式 high >= max(open, close) 且 low <= min(open, close) 自动判别，绝不错位
+    """
+    if not rows or len(rows) < 80:
+        return None
+
+    parsed = []
+    for r in rows:
+        if isinstance(r, str):
+            parts = [p.strip() for p in re.split(r"[,\t;\s]+", r.strip()) if p.strip() != ""]
+        elif isinstance(r, (list, tuple, np.ndarray)):
+            parts = list(r)
+        else:
+            continue
+        if len(parts) < 5:
+            continue
+        parsed.append(parts[:7])
+
+    if len(parsed) < 80:
+        return None
+
+    dates = [p[0] for p in parsed]
+    cols = []
+    for c_idx in range(1, 5):
+        vals = pd.to_numeric([p[c_idx] for p in parsed], errors="coerce")
+        cols.append(vals.astype(np.float64))
+
+    c1, c2, c3, c4 = cols
+    valid = np.isfinite(c1) & np.isfinite(c2) & np.isfinite(c3) & np.isfinite(c4)
+    if np.sum(valid) < 80:
+        return None
+
+    # 检验标准 OHLC: c2=high, c3=low
+    ohlc_score = float(
+        np.mean(
+            (c2[valid] >= np.maximum(c1[valid], c4[valid]) - 1e-6)
+            & (c3[valid] <= np.minimum(c1[valid], c4[valid]) + 1e-6)
+            & (c2[valid] >= c3[valid] - 1e-6)
+        )
+    )
+    # 检验东财/腾讯 OCHL: c3=high, c4=low
+    ochl_score = float(
+        np.mean(
+            (c3[valid] >= np.maximum(c1[valid], c2[valid]) - 1e-6)
+            & (c4[valid] <= np.minimum(c1[valid], c2[valid]) + 1e-6)
+            & (c3[valid] >= c4[valid] - 1e-6)
+        )
+    )
+
+    if ochl_score > ohlc_score:
+        opn, cls, high, low = c1, c2, c3, c4
+    else:
+        opn, high, low, cls = c1, c2, c3, c4
+
+    data: Dict[str, Any] = {
+        "date": dates,
+        "open": opn,
+        "high": high,
+        "low": low,
+        "close": cls,
+    }
+    if all(len(p) >= 6 for p in parsed):
+        data["vol"] = pd.to_numeric([p[5] for p in parsed], errors="coerce")
+    if all(len(p) >= 7 for p in parsed):
+        data["amount"] = pd.to_numeric([p[6] for p in parsed], errors="coerce")
+
+    return normalize_kline_df(pd.DataFrame(data))
+
+
 def normalize_kline_df(df: pd.DataFrame) -> Optional[pd.DataFrame]:
     if df is None or len(df) < 80:
         return None
     df = df.copy()
 
-    date_aliases = {"date", "trade_date", "datetime", "日期", "交易日期", "time"}
+    date_aliases = {"date", "dates", "dt", "day", "trade_date", "datetime", "日期", "交易日期", "time", "t"}
     if not any(str(c).strip().lower() in date_aliases for c in df.columns):
         if isinstance(df.index, pd.DatetimeIndex) or str(df.index.name).strip().lower() in date_aliases:
             df = df.reset_index()
@@ -528,19 +590,19 @@ def normalize_kline_df(df: pd.DataFrame) -> Optional[pd.DataFrame]:
         if cl in date_aliases or cl == "index":
             if "date" not in col_map.values():
                 col_map[c] = "date"
-        elif cl in ("open", "开盘", "开盘价"):
+        elif cl in ("open", "o", "opn", "开盘", "开盘价"):
             col_map[c] = "open"
-        elif cl in ("high", "最高", "最高价"):
+        elif cl in ("high", "h", "最高", "最高价"):
             col_map[c] = "high"
-        elif cl in ("low", "最低", "最低价"):
+        elif cl in ("low", "l", "最低", "最低价"):
             col_map[c] = "low"
-        elif cl in ("close", "收盘", "收盘价"):
+        elif cl in ("close", "c", "cls", "收盘", "收盘价"):
             col_map[c] = "close"
-        elif cl in ("vol", "volume", "成交量"):
+        elif cl in ("vol", "volume", "v", "成交量"):
             col_map[c] = "vol"
-        elif cl in ("amount", "turnover", "成交额"):
+        elif cl in ("amount", "amt", "turnover", "成交额"):
             col_map[c] = "amount"
-        elif cl in ("name", "股票名称", "名称"):
+        elif cl in ("name", "stock_name", "股票名称", "名称"):
             col_map[c] = "name"
 
     df = df.rename(columns=col_map)
@@ -556,7 +618,13 @@ def normalize_kline_df(df: pd.DataFrame) -> Optional[pd.DataFrame]:
     df = df[keep_cols].copy()
 
     if pd.api.types.is_integer_dtype(df["date"]) or pd.api.types.is_float_dtype(df["date"]):
-        df["date"] = pd.to_datetime(df["date"].astype("Int64").astype(str), errors="coerce")
+        s_num = df["date"].dropna()
+        if len(s_num) > 0 and float(s_num.median()) > 1e11:
+            # 毫秒/秒时间戳兼容
+            unit = "ms" if float(s_num.median()) > 1e12 else "s"
+            df["date"] = pd.to_datetime(df["date"], unit=unit, errors="coerce")
+        else:
+            df["date"] = pd.to_datetime(df["date"].astype("Int64").astype(str), errors="coerce")
     else:
         df["date"] = pd.to_datetime(df["date"], errors="coerce")
 
@@ -571,31 +639,160 @@ def normalize_kline_df(df: pd.DataFrame) -> Optional[pd.DataFrame]:
     return df
 
 
-def read_single_file(filepath: Path) -> Optional[pd.DataFrame]:
-    suf = filepath.suffix.lower()
-    try:
-        if suf == ".parquet":
-            raw = pd.read_parquet(filepath)
-        elif suf == ".csv":
-            raw = pd.read_csv(filepath)
-        elif suf in (".pkl", ".pickle"):
-            with open(filepath, "rb") as f:
-                raw = pickle.load(f)
-            if isinstance(raw, dict):
-                for v in raw.values():
-                    if isinstance(v, pd.DataFrame):
-                        raw = v
-                        break
-        elif suf == ".feather":
-            raw = pd.read_feather(filepath)
-        else:
-            return None
-    except Exception:
+def parse_json_object(obj: Any) -> Optional[pd.DataFrame]:
+    """解析任意常见A股JSON缓存结构（东财/腾讯/字典列表/列字典/嵌套包裹）"""
+    if obj is None:
         return None
 
-    if not isinstance(raw, pd.DataFrame):
+    if isinstance(obj, pd.DataFrame):
+        return normalize_kline_df(obj)
+
+    if isinstance(obj, list):
+        if len(obj) < 80:
+            return None
+        if isinstance(obj[0], dict):
+            return normalize_kline_df(pd.DataFrame(obj))
+        return detect_ohlc_from_rows(obj)
+
+    if isinstance(obj, dict):
+        # 检查是否带ST/退市名称字段
+        for nk in ("name", "stock_name", "mc"):
+            if nk in obj and isinstance(obj[nk], str):
+                if "ST" in obj[nk].upper() or "退" in obj[nk]:
+                    return None
+
+        # 1) 东财 raw 格式: {"data": {"name": "...", "klines": [...]}}
+        if "data" in obj and isinstance(obj["data"], dict):
+            sub = obj["data"]
+            if isinstance(sub.get("name"), str) and ("ST" in sub["name"].upper() or "退" in sub["name"]):
+                return None
+            if isinstance(sub.get("klines"), list):
+                return detect_ohlc_from_rows(sub["klines"])
+            # 腾讯 raw 格式: {"data": {"sz002872": {"qfqday": [...]}}}
+            for v in sub.values():
+                if isinstance(v, dict):
+                    for tk in ("qfqday", "hfqday", "day", "klines", "bars"):
+                        if isinstance(v.get(tk), list) and len(v[tk]) >= 80:
+                            return detect_ohlc_from_rows(v[tk])
+
+        # 2) 常见包裹键
+        for wk in ("klines", "kline", "bars", "rows", "records", "items", "data", "qfqday", "day", "df"):
+            if wk in obj and isinstance(obj[wk], (list, dict, pd.DataFrame)):
+                res = parse_json_object(obj[wk])
+                if res is not None:
+                    return res
+
+        # 3) 列字典格式: {"date": [...], "open": [...], "high": [...], "low": [...], "close": [...]}
+        list_lens = [len(v) for v in obj.values() if isinstance(v, (list, np.ndarray))]
+        if list_lens and max(list_lens) >= 80:
+            max_len = max(list_lens)
+            col_dict = {k: v for k, v in obj.items() if isinstance(v, (list, np.ndarray)) and len(v) == max_len}
+            if len(col_dict) >= 5:
+                return normalize_kline_df(pd.DataFrame(col_dict))
+
+    return None
+
+
+def read_text_kline(raw_bytes: bytes) -> Optional[pd.DataFrame]:
+    """智能解析 JSON / CSV / TSV / 无表头文本（支持 utf-8 & gbk）"""
+    text = None
+    for enc in ("utf-8-sig", "utf-8", "gb18030", "gbk"):
+        try:
+            text = raw_bytes.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    if not text:
         return None
-    return normalize_kline_df(raw)
+
+    stripped = text.lstrip()
+    if not stripped:
+        return None
+
+    # JSON 优先
+    if stripped[0] in ("{", "["):
+        try:
+            obj = json.loads(stripped)
+            return parse_json_object(obj)
+        except Exception:
+            pass
+
+    # 带表头 CSV / TSV
+    for sep in (",", "\t", ";", r"\s+"):
+        try:
+            df = pd.read_csv(io.StringIO(text), sep=sep, engine="python" if sep == r"\s+" else "c")
+            ndf = normalize_kline_df(df)
+            if ndf is not None:
+                return ndf
+        except Exception:
+            continue
+
+    # 无表头文本逐行解析（兼容东财行/通达信导出TXT）
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if len(lines) >= 80:
+        return detect_ohlc_from_rows(lines)
+    return None
+
+
+def read_single_file(filepath: Path) -> Optional[pd.DataFrame]:
+    name_l = filepath.name.lower()
+    suf = filepath.suffix.lower()
+
+    try:
+        # 1) Gzip 压缩文件 (.json.gz / .csv.gz / .pkl.gz / .txt.gz / .gz)
+        if suf == ".gz":
+            with gzip.open(filepath, "rb") as f:
+                raw_bytes = f.read()
+            if name_l.endswith((".pkl.gz", ".pickle.gz")):
+                obj = pickle.loads(raw_bytes)
+                return parse_json_object(obj)
+            return read_text_kline(raw_bytes)
+
+        # 2) NumPy NPZ / NPY
+        if suf == ".npz":
+            with np.load(filepath, allow_pickle=True) as npz:
+                data = {k: npz[k] for k in npz.files}
+            if len(data) == 1:
+                only_val = next(iter(data.values()))
+                if isinstance(only_val, np.ndarray) and only_val.ndim == 2:
+                    return detect_ohlc_from_rows(only_val.tolist())
+                if isinstance(only_val, np.ndarray) and only_val.dtype.names:
+                    return normalize_kline_df(pd.DataFrame(only_val))
+            return parse_json_object(data)
+
+        if suf == ".npy":
+            arr = np.load(filepath, allow_pickle=True)
+            if arr.ndim == 0:
+                return parse_json_object(arr.item())
+            if arr.dtype.names:
+                return normalize_kline_df(pd.DataFrame(arr))
+            if arr.ndim == 2:
+                return detect_ohlc_from_rows(arr.tolist())
+            return None
+
+        # 3) JSON
+        if suf == ".json":
+            return read_text_kline(filepath.read_bytes())
+
+        # 4) CSV / TXT / TSV / DAT
+        if suf in (".csv", ".txt", ".tsv", ".dat", ""):
+            return read_text_kline(filepath.read_bytes())
+
+        # 5) Pickle
+        if suf in (".pkl", ".pickle"):
+            with open(filepath, "rb") as f:
+                obj = pickle.load(f)
+            return parse_json_object(obj)
+
+        # 6) Parquet / Feather（仅在环境有对应引擎时使用）
+        if suf == ".parquet":
+            return normalize_kline_df(pd.read_parquet(filepath))
+        if suf == ".feather":
+            return normalize_kline_df(pd.read_feather(filepath))
+
+    except Exception:
+        return None
+    return None
 
 
 def run_on_df(
@@ -640,15 +837,53 @@ def process_one_file(args_tuple) -> Optional[Tuple[str, Dict[str, List[Tuple]], 
 
 
 def try_load_bundle_cache(files: List[Path], all_market: bool) -> List[Tuple[str, pd.DataFrame]]:
-    """兼容单个合包缓存文件（如 all_kline.pkl / market_data.parquet）"""
+    """兼容合包缓存（SQLite .db/.sqlite、合包 .json/.json.gz/.pkl/.npz/.csv/.parquet）"""
     loaded: List[Tuple[str, pd.DataFrame]] = []
     seen = set()
+
     for f in files:
         suf = f.suffix.lower()
+        name_l = f.name.lower()
         try:
-            if suf in (".pkl", ".pickle"):
-                with open(f, "rb") as fp:
-                    obj = pickle.load(fp)
+            # 1) SQLite 数据库
+            if suf in (".db", ".sqlite", ".sqlite3"):
+                conn = sqlite3.connect(str(f))
+                try:
+                    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+                    for tb in tables:
+                        cols = [r[1] for r in conn.execute(f"PRAGMA table_info('{tb}')").fetchall()]
+                        code_col = next(
+                            (c for c in cols if str(c).lower() in ("code", "symbol", "ts_code", "stock_code", "股票代码")),
+                            None,
+                        )
+                        if code_col:
+                            df_all = pd.read_sql_query(f"SELECT * FROM '{tb}'", conn)
+                            for raw_code, grp in df_all.groupby(code_col):
+                                code = extract_stock_code(raw_code)
+                                if not code or code in seen:
+                                    continue
+                                if (not all_market) and (not is_main_board(code)):
+                                    continue
+                                ndf = normalize_kline_df(grp)
+                                if ndf is not None:
+                                    seen.add(code)
+                                    loaded.append((code, ndf))
+                            if loaded:
+                                return loaded
+                finally:
+                    conn.close()
+
+            # 2) 合包 JSON / JSON.GZ / PKL / PKL.GZ
+            if suf in (".json", ".pkl", ".pickle") or name_l.endswith((".json.gz", ".pkl.gz", ".pickle.gz")):
+                if suf == ".gz":
+                    with gzip.open(f, "rb") as fp:
+                        obj = pickle.loads(fp.read()) if ".pkl" in name_l or ".pickle" in name_l else json.loads(fp.read().decode("utf-8"))
+                elif suf == ".json":
+                    obj = json.loads(f.read_text(encoding="utf-8"))
+                else:
+                    with open(f, "rb") as fp:
+                        obj = pickle.load(fp)
+
                 if isinstance(obj, dict) and len(obj) > 5:
                     for k, v in obj.items():
                         code = extract_stock_code(k)
@@ -656,17 +891,40 @@ def try_load_bundle_cache(files: List[Path], all_market: bool) -> List[Tuple[str
                             continue
                         if (not all_market) and (not is_main_board(code)):
                             continue
-                        if isinstance(v, pd.DataFrame):
-                            ndf = normalize_kline_df(v)
+                        ndf = parse_json_object(v)
+                        if ndf is not None:
+                            seen.add(code)
+                            loaded.append((code, ndf))
+                    if loaded:
+                        return loaded
+
+            # 3) 合包 NPZ
+            if suf == ".npz":
+                with np.load(f, allow_pickle=True) as npz:
+                    if len(npz.files) > 5:
+                        for k in npz.files:
+                            code = extract_stock_code(k)
+                            if not code or code in seen:
+                                continue
+                            if (not all_market) and (not is_main_board(code)):
+                                continue
+                            arr = npz[k]
+                            ndf = None
+                            if isinstance(arr, np.ndarray) and arr.dtype.names:
+                                ndf = normalize_kline_df(pd.DataFrame(arr))
+                            elif isinstance(arr, np.ndarray) and arr.ndim == 2:
+                                ndf = detect_ohlc_from_rows(arr.tolist())
                             if ndf is not None:
                                 seen.add(code)
                                 loaded.append((code, ndf))
-                    if loaded:
-                        return loaded
-            elif suf in (".parquet", ".csv"):
+                        if loaded:
+                            return loaded
+
+            # 4) 合包 CSV / CSV.GZ / Parquet
+            if suf in (".parquet", ".csv") or name_l.endswith(".csv.gz"):
                 df_all = pd.read_parquet(f) if suf == ".parquet" else pd.read_csv(f)
                 code_col = next(
-                    (c for c in df_all.columns if str(c).strip().lower() in ("code", "symbol", "ts_code", "股票代码")),
+                    (c for c in df_all.columns if str(c).strip().lower() in ("code", "symbol", "ts_code", "stock_code", "股票代码")),
                     None,
                 )
                 if code_col is not None:
@@ -687,22 +945,61 @@ def try_load_bundle_cache(files: List[Path], all_market: bool) -> List[Tuple[str
     return loaded
 
 
+def diagnose_file_sample(f: Path) -> str:
+    """当缓存无法解析时输出首文件结构诊断，避免盲猜"""
+    try:
+        size = f.stat().st_size
+        suf = f.suffix.lower()
+        if suf == ".gz":
+            with gzip.open(f, "rb") as fp:
+                head = fp.read(240)
+            preview = head.decode("utf-8", errors="replace").replace("\n", "\\n")
+        elif suf == ".npz":
+            with np.load(f, allow_pickle=True) as npz:
+                preview = f"npz keys={npz.files[:10]}"
+        elif suf in (".pkl", ".pickle"):
+            with open(f, "rb") as fp:
+                obj = pickle.load(fp)
+            preview = f"pickle type={type(obj).__name__}"
+            if isinstance(obj, dict):
+                preview += f", keys={list(obj.keys())[:8]}"
+            elif isinstance(obj, pd.DataFrame):
+                preview += f", cols={list(obj.columns)}, len={len(obj)}"
+        else:
+            head = f.read_bytes()[:240]
+            preview = head.decode("utf-8", errors="replace").replace("\n", "\\n")
+        return f"{f.name} ({size}B): {preview}"
+    except Exception as e:
+        return f"{f.name}: diagnose failed ({e})"
+
+
 def scan_cache_files(cache_dir: str) -> Tuple[Path, List[Path]]:
     candidates = [cache_dir] + [d for d in FALLBACK_DATA_DIRS if d != cache_dir]
-    exts = {".parquet", ".csv", ".pkl", ".pickle", ".feather"}
+    skip_names = {".ds_store", "thumbs.db", ".gitkeep"}
 
     for cand in candidates:
         p = Path(cand)
         if not p.exists() or not p.is_dir():
             continue
-        files = sorted(f for f in p.rglob("*") if f.is_file() and f.suffix.lower() in exts)
+        files = sorted(
+            f for f in p.rglob("*")
+            if f.is_file() and f.name.lower() not in skip_names and not f.name.startswith(".")
+        )
         if files:
+            ext_stat = Counter("".join(f.suffixes[-2:]).lower() or "(no_ext)" for f in files)
+            print(f"[缓存探针] 目录 '{p}' 共发现 {len(files)} 个文件，类型分布: {dict(ext_stat.most_common(6))}")
             return p, files
 
-    cwd_files = [p.name for p in Path(".").iterdir()]
+    cwd_info = []
+    for p in sorted(Path(".").iterdir()):
+        if p.is_dir() and not p.name.startswith("."):
+            cnt = sum(1 for _ in p.rglob("*") if _.is_file())
+            cwd_info.append(f"{p.name}/({cnt} files)")
+        elif p.is_file():
+            cwd_info.append(p.name)
     raise FileNotFoundError(
-        f"未在 --cache-dir '{cache_dir}' 及常见数据目录中找到日线缓存文件(.parquet/.csv/.pkl/.feather)。"
-        f"当前目录内容: {cwd_files[:20]}"
+        f"未在 --cache-dir '{cache_dir}' 及常见数据目录中找到任何缓存文件。"
+        f"当前目录状态: {cwd_info[:25]}"
     )
 
 
@@ -902,9 +1199,9 @@ def main():
     tasks = []
     seen_codes = set()
     for f in files:
-        if "ST" in f.stem.upper() or "退" in f.stem:
+        if "ST" in f.name.upper() or "退" in f.name:
             continue
-        code = extract_stock_code(f.stem)
+        code = extract_stock_code(f.name)
         if not code or code in seen_codes:
             continue
         if (not args.all_market) and (not is_main_board(code)):
@@ -923,7 +1220,7 @@ def main():
             tasks = (priority + others)[: args.max_stocks]
 
         print(
-            f"扫描完成：{len(tasks)} 只股票（目录: {cache_path}），区间 {args.start_date} ~ {end_date_str}，workers={args.workers}"
+            f"匹配单股缓存：{len(tasks)} 只股票（目录: {cache_path}），区间 {args.start_date} ~ {end_date_str}，workers={args.workers}"
         )
 
         max_workers = max(1, min(args.workers, len(tasks)))
@@ -951,11 +1248,17 @@ def main():
                         all_segs[label].extend(segs)
                     if trade_map:
                         sample_trades[code] = trade_map
-    else:
-        # 兼容单文件合包缓存模式
+
+    if valid_stocks == 0:
+        # 自动回退到合包缓存模式 (.db / .json / .json.gz / .npz / .pkl / .csv)
         bundle = try_load_bundle_cache(files, args.all_market)
         if not bundle:
-            print(f"[错误] 缓存目录 {cache_path} 中未解析到有效股票数据（文件示例: {[f.name for f in files[:10]]}）。", file=sys.stderr)
+            diag = [diagnose_file_sample(f) for f in files[:3]]
+            print(
+                f"[错误] 缓存目录 {cache_path} 中共 {len(files)} 个文件，但未能解析出有效K线！\n"
+                f"前3个文件样本诊断:\n  - " + "\n  - ".join(diag),
+                file=sys.stderr,
+            )
             sys.exit(1)
         if args.max_stocks and args.max_stocks > 0 and len(bundle) > args.max_stocks:
             priority = [b for b in bundle if b[0] in SAMPLE_STOCKS]
