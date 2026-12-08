@@ -458,16 +458,68 @@ def fetch_qq_kline_6y(symbol, start_date="2019-06-01", end_date="2026-12-31", qf
     }
 
 
+def resolve_end_date(end_arg):
+    """支持 today / 空串 自动解析为当前北京时间今日日期 (YYYY-MM-DD)"""
+    s = str(end_arg or "").strip().lower()
+    if s in ("", "today", "now", "auto", "今天"):
+        tz_bj = datetime.timezone(datetime.timedelta(hours=8))
+        return datetime.datetime.now(tz_bj).strftime("%Y-%m-%d")
+    return str(end_arg).strip()[:10]
+
+
+def _is_cache_fresh(dates_arr, end_date, max_lag_days=6):
+    if dates_arr is None or len(dates_arr) == 0:
+        return False
+    try:
+        last_d = datetime.date.fromisoformat(str(dates_arr[-1])[:10])
+        tgt_d = datetime.date.fromisoformat(str(end_date)[:10])
+        return (tgt_d - last_d).days <= max_lag_days
+    except Exception:
+        return False
+
+
+def _merge_kline_dicts(old_d, new_d):
+    if old_d is None:
+        return new_d
+    if new_d is None:
+        return old_d
+    merged = {}
+    for d in (old_d, new_d):
+        ds = d["dates"]
+        for i in range(len(ds)):
+            merged[str(ds[i])[:10]] = (
+                float(d["open"][i]),
+                float(d["high"][i]),
+                float(d["low"][i]),
+                float(d["close"][i]),
+                float(d["vol"][i]),
+            )
+    dates = sorted(merged.keys())
+    mat = np.array([merged[k] for k in dates], dtype=np.float64)
+    return {
+        "dates": np.array(dates),
+        "open": mat[:, 0],
+        "high": mat[:, 1],
+        "low": mat[:, 2],
+        "close": mat[:, 3],
+        "vol": mat[:, 4],
+    }
+
+
 def load_or_fetch_stock(code6, cache_dir, start_date, end_date):
     path = os.path.join(cache_dir, f"{code6}.npz")
+    cached = None
     if os.path.exists(path):
         try:
             z = np.load(path, allow_pickle=False)
             if len(z["dates"]) >= 80:
-                return {k: z[k] for k in z.files}
+                cached = {k: z[k] for k in z.files}
+                if _is_cache_fresh(cached["dates"], end_date):
+                    return cached
         except Exception:
-            pass
+            cached = None
     sym = code_to_symbol(code6)
+    # 若已有老缓存但日期未到今天，只需增量补拉尾部缺失区间（前复权全量拉取以防除权错位）
     data = fetch_qq_kline_6y(sym, start_date=start_date, end_date=end_date, qfq=True)
     if data is not None and len(data["dates"]) >= 80:
         try:
@@ -475,26 +527,34 @@ def load_or_fetch_stock(code6, cache_dir, start_date, end_date):
         except Exception:
             pass
         return data
-    return None
+    return cached
 
 
 def load_or_fetch_index(symbol, tag, cache_dir, start_date, end_date):
     path = os.path.join(cache_dir, f"IDX_{tag}.npz")
+    cached = None
     if os.path.exists(path):
         try:
             z = np.load(path, allow_pickle=False)
             if len(z["dates"]) >= 100:
-                return {k: z[k] for k in z.files}
+                cached = {k: z[k] for k in z.files}
+                if _is_cache_fresh(cached["dates"], end_date):
+                    return cached
         except Exception:
-            pass
-    data = fetch_qq_kline_6y(symbol, start_date=start_date, end_date=end_date, qfq=False)
+            cached = None
+    if cached is not None:
+        tail_start = str(cached["dates"][-1])[:10]
+        tail = fetch_qq_kline_6y(symbol, start_date=tail_start, end_date=end_date, qfq=False)
+        data = _merge_kline_dicts(cached, tail)
+    else:
+        data = fetch_qq_kline_6y(symbol, start_date=start_date, end_date=end_date, qfq=False)
     if data is not None and len(data["dates"]) >= 100:
         try:
             np.savez_compressed(path, **data)
         except Exception:
             pass
         return data
-    return None
+    return cached
 
 
 # ==============================================================================
@@ -1034,8 +1094,8 @@ def run_backtest(args):
         start_bt = "2023-05-01"
         end_bt = "2024-12-31"
     else:
-        start_bt = args.start_date
-        end_bt = args.end_date
+        start_bt = str(args.start_date or "2020-01-01").strip()[:10]
+        end_bt = resolve_end_date(args.end_date)
         fetch_start = f"{int(start_bt[:4]) - 1}-06-01"
         codes_all = sorted(hymap.keys())
         if args.max_stocks > 0:
@@ -1375,9 +1435,12 @@ def run_backtest(args):
     pd.DataFrame(csv_rows).to_csv(args.out_csv, index=False, encoding="utf-8-sig")
 
     md = []
-    md.append("# 🐉 朋友《龙头量化选股平台 V1》6 年全主板穿越牛熊实测报告")
+    bt_actual_dates = [str(d) for d in all_dates if start_bt <= str(d) <= end_bt]
+    actual_start = bt_actual_dates[0] if bt_actual_dates else start_bt
+    actual_end = bt_actual_dates[-1] if bt_actual_dates else end_bt
+    md.append("# 🐉 朋友《龙头量化选股平台 V1》2020 至今全主板穿越牛熊实测报告")
     md.append("")
-    md.append(f"- **测试区间**：`{start_bt}` ~ `{end_bt}`（共 **{bt_days}** 个有效交易日）")
+    md.append(f"- **测试区间**：`{actual_start}` ~ `{actual_end}`（目标截止 `{end_bt}`，共 **{bt_days}** 个有效交易日）")
     md.append(f"- **标的池**：纯沪深主板 `60xxxx / 00xxxx`（实测加载 **{len(feats)}** 只，严排双创/北交所/ST/退市/僵尸股<3000万）")
     md.append("- **硬核风控口径**：严格因果零未来函数 ｜ 剔除 T+1 一字涨停 ｜ 跌停顺延卖出 ｜ 每笔硬扣双边 **0.20%** 费用")
     md.append("")
@@ -1491,7 +1554,7 @@ def run_backtest(args):
 def main():
     ap = argparse.ArgumentParser(description="朋友《龙头量化选股平台 V1》6年全主板回测验证引擎")
     ap.add_argument("--start-date", default="2020-01-01", help="回测起始日 (默认 2020-01-01)")
-    ap.add_argument("--end-date", default="2025-12-31", help="回测结束日 (默认 2025-12-31)")
+    ap.add_argument("--end-date", default="today", help="回测结束日 (默认 today=自动截止到北京时间今天)")
     ap.add_argument("--max-stocks", type=int, default=0, help="限制最大拉取股数（0=全主板3199只，300=快速冒烟）")
     ap.add_argument("--workers", type=int, default=20, help="并发拉取线程数")
     ap.add_argument("--cache-dir", default="bt_cache_dragon6y", help="6年日线本地缓存目录")
