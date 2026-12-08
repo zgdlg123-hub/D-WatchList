@@ -2305,6 +2305,167 @@ html[data-theme="ivory_gold"] .bm-del { background: #fef2f2; color: #b91c1c; bor
 .pane-z { background: var(--bg-elev) !important; color: var(--txt-2) !important; border: 1px solid var(--border) !important; }
 .layer-sec-lbl { color: var(--txt-2) !important; font-size: 12px !important; margin: 12px 0 7px 2px !important; }
 
+
+/* =========================================================================
+   V26.6 29人委员会 · 零截断「双层通栏机构卡片行」＋ 截图防重叠彻底修复
+   彻底解决：1) <details>截图穿模重叠  2) 5列挤窄导致股名/原因/买卖价截断
+   ========================================================================= */
+details:not([open]) > :not(summary) { display: none !important; }
+
+/* 顶部折叠规则条：改纯 JS 显隐，彻底杜绝 html2canvas 截图重叠穿模 */
+.v266-guide-btn {
+  width: 100%; border: none; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 2px 1px 2px; font-size: 11px; font-weight: 700; color: var(--txt-3); text-align: left;
+}
+.v266-guide-btn:hover { color: var(--txt-1); }
+.v266-guide-body {
+  display: none; margin-top: 6px; padding: 9px 11px; border-radius: 9px;
+  background: var(--bg-card-2); border: 1px solid var(--border);
+  font-size: 11.4px; line-height: 1.62; color: var(--txt-2);
+  flex-direction: column; gap: 6px;
+}
+.v266-guide-body.open { display: flex; }
+
+/* ===== V26.6 零截断双层通栏机构行（桌面 / Fold展开 / 手机外屏 100% 完整全显） ===== */
+.srp-list-wrap {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 8px; background: var(--bg-canvas);
+  border: 1px solid var(--border); border-top: none;
+  border-radius: 0 0 10px 10px; margin-bottom: 10px;
+}
+.srp-list-wrap.standalone { border-top: 1px solid var(--border); border-radius: 10px; }
+html[data-theme="ivory_gold"] .srp-list-wrap { background: #f3ece0; }
+
+.srp-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 5px 8px; border-radius: 7px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+  font-size: 11.2px; color: var(--txt-3); font-weight: 700;
+}
+.srp-toolbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--txt-2); }
+
+.srp-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-left: 3.5px solid var(--border-strong); border-radius: 10px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  transition: border-color .14s, background .14s;
+}
+.srp-card:hover { border-color: var(--border-strong); }
+.srp-card.st-open { border-left-color: #22c55e; }
+.srp-card.st-hold { border-left-color: #38bdf8; background: rgba(30, 58, 138, 0.14); }
+.srp-card.st-mkt-warn { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.035); }
+.srp-card.st-wait { border-left-color: #94a3b8; }
+.srp-card.st-defect { border-left-color: #ef4444; background: rgba(15, 23, 42, 0.42); }
+.srp-card.row-fresh { box-shadow: 0 0 0 1.5px rgba(229, 184, 105, 0.55); }
+html[data-theme="ivory_gold"] .srp-card.st-hold { background: #edf4ff; }
+html[data-theme="ivory_gold"] .srp-card.st-defect { background: #faf6f0; }
+
+/* 上层：身份 + 实时三数据块 + 操作键（完全不挤压、绝不截断股名） */
+.srp-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.srp-id {
+  display: flex; align-items: flex-start; gap: 8px; flex: 1 1 250px; min-width: 0; cursor: pointer;
+}
+.srp-id-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.srp-id-r1 {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.25;
+}
+.srp-name {
+  font-size: 15.5px; font-weight: 800; color: var(--txt-1); letter-spacing: 0.2px;
+  white-space: nowrap; flex-shrink: 0;
+}
+.srp-code { font-size: 11.4px; font-weight: 700; color: var(--txt-3); font-variant-numeric: tabular-nums; }
+.srp-id-r2 {
+  display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
+  font-size: 11.2px; color: var(--txt-3); line-height: 1.4;
+}
+.srp-stat-txt { color: #7dd3fc; font-weight: 700; }
+html[data-theme="ivory_gold"] .srp-stat-txt { color: #0369a1; }
+
+/* 中右：3枚等高实时量化块（现价 / 压撑 / 明暗盘） */
+.srp-metrics {
+  display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; cursor: pointer;
+}
+.srp-mbox {
+  background: var(--bg-card-2); border: 1px solid var(--border-subtle); border-radius: 8px;
+  padding: 5px 9px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  min-width: 82px;
+}
+.srp-mbox.lw { min-width: 148px; }
+.srp-m-px { font-size: 15px; font-weight: 800; color: var(--txt-1); line-height: 1.15; }
+.srp-m-chg { font-size: 11.4px; font-weight: 800; line-height: 1.15; }
+.srp-m-kv {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--txt-3); line-height: 1.3; white-space: nowrap;
+}
+.srp-m-kv b { color: var(--txt-1); font-weight: 800; font-variant-numeric: tabular-nums; }
+.srp-m-ts { margin-top: 1px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+/* 右侧：紧凑 2x2 操作键 */
+.srp-acts {
+  display: grid; grid-template-columns: repeat(2, 54px); gap: 5px; flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .srp-metrics { width: 100%; display: grid; grid-template-columns: 0.9fr 1fr 1.35fr; }
+  .srp-mbox, .srp-mbox.lw { min-width: 0; }
+  .srp-acts { width: 100%; grid-template-columns: repeat(4, 1fr); }
+}
+
+/* 下层：100% 通栏开仓归因 + 等高双列买卖执行框（全显零截断！） */
+.srp-bot {
+  display: flex; flex-direction: column; gap: 6px;
+  padding-top: 8px; border-top: 1px solid var(--border-subtle); cursor: pointer;
+}
+.srp-reason-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 5.5px 9px; border-radius: 7px; background: rgba(255, 255, 255, 0.028);
+  border: 1px solid var(--border-subtle);
+}
+html[data-theme="ivory_gold"] .srp-reason-bar { background: #f8f2e4; }
+.srp-reason-l {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex: 1; min-width: 200px;
+}
+.srp-reason-txt {
+  font-size: 11.8px; font-weight: 700; color: var(--txt-1); line-height: 1.45;
+  white-space: normal; word-break: break-word;
+}
+.srp-pos-pill {
+  font-size: 10.8px; font-weight: 800; color: #4ade80; background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.30); border-radius: 5px; padding: 2px 7px; white-space: nowrap;
+}
+html[data-theme="ivory_gold"] .srp-pos-pill { color: #15803d; background: #dcfce7; }
+
+.srp-plan-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; align-items: stretch;
+}
+@media (max-width: 640px) { .srp-plan-grid { grid-template-columns: 1fr; gap: 5px; } }
+.srp-plan-box {
+  background: var(--bg-card-2); border: 1px solid var(--border-subtle); border-radius: 7px;
+  padding: 6.5px 9px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+}
+.srp-plan-box.buy { border-left: 2.5px solid #22c55e; }
+.srp-plan-box.sell { border-left: 2.5px solid #f87171; }
+.srp-plan-box.hold { border-left: 2.5px solid #38bdf8; }
+.srp-plan-box.warn { border-left: 2.5px solid #f59e0b; }
+.srp-pk { font-size: 10.4px; font-weight: 800; color: var(--txt-3); letter-spacing: 0.2px; }
+.srp-pv {
+  font-size: 11.5px; color: var(--txt-2); line-height: 1.48; font-variant-numeric: tabular-nums;
+  white-space: normal; word-break: break-word;
+}
+.srp-pv .pl-k { font-weight: 800; color: var(--gold); margin-right: 4px; }
+.srp-pv .pl-b { font-weight: 800; color: #4ade80; }
+.srp-pv .pl-s { font-weight: 800; color: #f87171; }
+.srp-pv .pl-t { font-weight: 800; color: #fcd34d; }
+html[data-theme="ivory_gold"] .srp-pv .pl-b { color: #15803d; }
+html[data-theme="ivory_gold"] .srp-pv .pl-s { color: #b91c1c; }
+html[data-theme="ivory_gold"] .srp-pv .pl-t { color: #9a6708; }
+
+/* 评价页防截断修复：所有指标数值与说明 100% 完整展示 */
+.cg-val, .d6-tip {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.42 !important;
+}
+
 </style>
 </head>
 <body>
@@ -4904,15 +5065,23 @@ function buildV25CdgStripHtml() {
       </div>
       <span class="v265-k-pill">${esc(kTxt)}</span>
     </div>
-    <details class="v265-guide-fold">
-      <summary><span>📌 优先级图例与 09:25 买卖止损纪律（含「好股遇弱市 vs 股票有毛病」区别）</span><span>展开 ▾</span></summary>
-      <div class="v265-guide-body">
-        <div><b>【怎么看能不能开仓】</b> <b>🟢 股好盘暖</b>＝正常买；<b>🟡 好股·仅大盘弱</b>＝股票本身无硬伤无事件，纯粹大盘破位/限行（懂风险可10%~15%轻仓挂低吸试水，破-3.5%秒走）；<b>🔴 股票有问题·不动</b>＝黑天鹅事件/暗盘出逃/重压/排雷，坚决不动！</div>
-        <div><b>【1~4级优先级】</b> <b>🥇 1级最强</b>：圣杯1级(胜61.9~67.5%/回撤-5.7%) & 四核1级低灯启(胜62.5%/回撤-5.8%) ｜ <b>🥈 2级次强</b>：四核2级正交启(6年+208~234%/胜54.8%) & 圣杯2级 ｜ <b>🥉 3~4级/轻仓</b>：四核强突/纯启 & 首板1级(轻仓20%)。</div>
-        <div><b>【09:25 挂单与 -3.5% 硬止损】</b> 严禁T0尾盘抢买！次日09:25：圣杯挂<b>-1.5%</b>(>+0.5%弃·不禁周五)；四核挂<b>-1.2%</b>(>+1.5%弃·避周五)；首板挂<b>-2.0%</b>(>+1.0%弃·避周一)。全线硬损收紧至 <b>-3.5%</b>。</div>
-      </div>
-    </details>
+    <button type="button" class="v266-guide-btn" onclick="toggleV266Guide()">
+      <span>📌 优先级图例与 09:25 买卖止损纪律（含「好股遇弱市 vs 股票有毛病」区别）</span>
+      <span id="v266GuideArrow">展开 ▾</span>
+    </button>
+    <div id="v266GuideBody" class="v266-guide-body">
+      <div><b>【怎么看能不能开仓】</b> <b>🟢 股好盘暖</b>＝正常买；<b>🟡 好股·仅大盘弱</b>＝股票本身无硬伤无事件，纯粹大盘破位/限行（懂风险可10%~15%轻仓挂低吸试水，破-3.5%秒走）；<b>🔴 股票有问题·不动</b>＝黑天鹅事件/暗盘出逃/重压/排雷，坚决不动！</div>
+      <div><b>【1~4级优先级】</b> <b>🥇 1级最强</b>：圣杯1级(胜61.9~67.5%/回撤-5.7%) & 四核1级低灯启(胜62.5%/回撤-5.8%) ｜ <b>🥈 2级次强</b>：四核2级正交启(6年+208~234%/胜54.8%) & 圣杯2级 ｜ <b>🥉 3~4级/轻仓</b>：四核强突/纯启 & 首板1级(轻仓20%)。</div>
+      <div><b>【09:25 挂单与 -3.5% 硬止损】</b> 严禁T0尾盘抢买！次日09:25：圣杯挂<b>-1.5%</b>(>+0.5%弃·不禁周五)；四核挂<b>-1.2%</b>(>+1.5%弃·避周五)；首板挂<b>-2.0%</b>(>+1.0%弃·避周一)。全线硬损收紧至 <b>-3.5%</b>。</div>
+    </div>
   `;
+}
+function toggleV266Guide() {
+  const b = document.getElementById("v266GuideBody");
+  const a = document.getElementById("v266GuideArrow");
+  if (!b) return;
+  const open = b.classList.toggle("open");
+  if (a) a.textContent = open ? "收起 ▴" : "展开 ▾";
 }
 function getMacroGateState(sys) {
   const g1 = (STATE && STATE.g3_gate) || {};
@@ -5749,24 +5918,44 @@ function _fmtCompactLwSub(lw3) {
   return String((lw3 && (lw3.short_badge || lw3.day_badge)) || "").replace(/（[^）]*）/g, "");
 }
 
-function _buildCompactStrategyLines(m, r, forcedSys) {
-  // V26.5 固定 3 行等高紧凑排版：Row1=清晰归因徽章+精准原因 | Row2=买点价位 | Row3=卖点/止损价位
-  const od = getOpenDecisionBreakdown(r, forcedSys || m.viewSys, ACTIVE_ROOM === "diag");
-  const rawPlan = m.planBodyHtml || "";
-  const segs = rawPlan.split(/\s*｜\s*/).filter(Boolean);
-  const line1 = segs[0] || "";
-  const line2 = segs.slice(1).join(" · ");
+function _splitBuySellPlans(m, r, od) {
+  // 把每只股票的买卖策略拆成结构化「左：买点/持仓防线 ｜ 右：卖点/止损纪律」，100% 全显绝不截断！
+  const raw = String(m.planBodyHtml || "").trim();
+  const isH = m.isH;
+  const hc = Number(r.hold_cost || 0);
+  const px = Number(r.price || 0);
+  const pnl = (isH && hc > 0 && px > 0) ? ((px - hc) / hc * 100.0) : null;
+  const halfPx = Number(r.hold_half_sell_px || 0);
 
-  return `
-    <div class="strat-v265 ${od.cls}">
-      <div class="sv-r1" title="${esc(od.advice)}">
-        <span class="sv-badge ${od.cls}">${esc(od.badge)}</span>
-        <span class="sv-reason ${od.cls === 'defect' ? '' : 'muted'}">${esc(od.shortReason)}</span>
-      </div>
-      ${line1 ? `<div class="sv-plan">${line1}</div>` : `<div class="sv-plan sub">${esc(od.advice)}</div>`}
-      ${line2 ? `<div class="sv-plan sub">${line2}</div>` : (m.posLine ? `<div class="sv-plan sub">${m.posLine.replace(/<[^>]+>/g, '')}</div>` : `<div class="sv-plan sub">点击查看双栏体检与四联图</div>`)}
-    </div>
-  `;
+  if (isH && hc > 0) {
+    const pnlTxt = pnl !== null ? `<b class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%</b>` : "--";
+    const buyHtml = `成本 <b style="color:var(--txt-1);">${hc.toFixed(2)}</b> · 现价 <b style="color:var(--txt-1);">${px.toFixed(2)}</b> · 实时盈亏 ${pnlTxt}${halfPx > 0 ? ` · 已卖半(${halfPx.toFixed(2)})` : " · 满仓持有中"}`;
+    const sellHtml = raw || "严守 -3.5% 硬止损，破 5 日线或负面红牌一秒离场";
+    return {
+      leftCls: "hold", leftLbl: "💼 持仓成本与状态", leftHtml: buyHtml,
+      rightCls: od.cls === "defect" ? "sell" : "sell", rightLbl: "🛡️ 卖出与止损纪律", rightHtml: sellHtml,
+    };
+  }
+
+  const segs = raw.split(/\s*｜\s*/).filter(Boolean);
+  if (segs.length >= 2) {
+    return {
+      leftCls: od.cls === "defect" ? "warn" : "buy",
+      leftLbl: od.code === "MARKET_ONLY_HARD" ? "🟡 若轻仓试水 · 09:25 买点（≤15%仓）" : "🟢 09:25 买点纪律（未触即弃）",
+      leftHtml: segs[0],
+      rightCls: "sell",
+      rightLbl: "🔴 卖点与 -3.5% 止损纪律",
+      rightHtml: segs.slice(1).join(" ｜ "),
+    };
+  }
+  return {
+    leftCls: od.cls === "defect" ? "warn" : "buy",
+    leftLbl: "🧭 当前操作建议",
+    leftHtml: raw || esc(od.advice),
+    rightCls: "sell",
+    rightLbl: "🛡️ 风控底线",
+    rightHtml: esc(od.advice),
+  };
 }
 
 function buildStockRowHtml(r, forcedSys) {
@@ -5775,99 +5964,106 @@ function buildStockRowHtml(r, forcedSys) {
   const da = r.deep_audit || null;
   const ovNum = (da && da.ov_2_12_pct != null) ? Number(da.ov_2_12_pct) : null;
   const rrNum = (da && da.rr_space != null) ? Number(da.rr_space) : null;
-  const ovCol = ovNum == null ? "var(--txt-3)" : (ovNum >= 25 ? "#fbbf24" : (ovNum <= 10 ? "#4ade80" : "var(--txt-2)"));
+  const ovCol = ovNum == null ? "var(--txt-3)" : (ovNum >= 25 ? "#fbbf24" : (ovNum <= 10 ? "#4ade80" : "var(--txt-1)"));
 
-  // 第1列：3行匀称（Row1: 评分+名+短级牌 | Row2: 代码·市值·换手·行业 | Row3: 6年胜率/回撤）
-  const shortMedal = (m.medalInfo && m.medalInfo.cls)
-    ? `<span class="medal-pill ${m.medalInfo.cls}">${esc(String(m.medalInfo.label || "").replace(/[🥇🥈🥉🏅⚠️]/g, "").trim())}</span>`
+  // 1) 完整奖牌与6年胜率/回撤（绝不省略！）
+  const medalHtml = (m.medalInfo && m.medalInfo.cls)
+    ? `<span class="medal-pill ${m.medalInfo.cls}">${esc(m.medalInfo.label)}</span>`
     : "";
-  const statRow = (m.medalInfo && m.medalInfo.statLine)
-    ? `<div class="stk-stat-line num">${esc(m.medalInfo.statLine)}</div>`
-    : `<div class="stk-stat-line" style="color:var(--txt-3);">${r.black_swan && r.black_swan.hit ? "🦢 命中黑天鹅事件" : (m.isH ? "💼 实盘持仓守护中" : "🩺 个股体检观察")}</div>`;
+  const statHtml = (m.medalInfo && m.medalInfo.statLine)
+    ? `<span class="srp-stat-txt num">📊 ${esc(m.medalInfo.statLine)}</span>`
+    : "";
+  const extraBadges = [];
+  if (r.black_swan && r.black_swan.hit) extraBadges.push(`<span class="chip red">🦢黑天鹅·${esc(r.black_swan.kw || "利空")}</span>`);
+  if (r.dual_resonance) extraBadges.push(`<span class="chip dual">🔥双系统共振</span>`);
 
-  // 第3列：3行匀称（明盘 / 暗盘 / 时间戳）
-  const lwColHtml = m.lw3.has_lw
-    ? `<div class="lw-clean-cell num">
-         <div class="lw-kv"><span>明盘</span><b class="${Number(m.lw3.mp_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.mp_wan))}</b></div>
-         <div class="lw-kv"><span>暗盘</span><b class="${Number(m.lw3.ap_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.ap_wan))}</b></div>
-         <div class="lw-meta-row">${m.lwTsTag}</div>
+  // 2) 明暗盘指标块（数值＋时间状态全显，绝不折断）
+  const lwBoxHtml = m.lw3.has_lw
+    ? `<div class="srp-mbox lw num">
+         <div class="srp-m-kv"><span>明盘</span><b class="${Number(m.lw3.mp_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.mp_wan))}</b></div>
+         <div class="srp-m-kv"><span>暗盘</span><b class="${Number(m.lw3.ap_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.ap_wan))}</b></div>
+         <div class="srp-m-ts">${m.lwTsTag}</div>
        </div>`
-    : `<div class="lw-clean-cell">${m.lwTsTag}<div class="lw-diff-mini">点击右侧刷暗盘</div></div>`;
+    : `<div class="srp-mbox lw">
+         <div class="srp-m-kv"><span>明暗盘</span><b style="color:#fcd34d;">待刷暗盘</b></div>
+         <div class="srp-m-ts">${m.lwTsTag}</div>
+       </div>`;
 
-  const trCls = (m.isH ? "row-hold" : (od.bucket === 3 ? "row-blocked" : (od.bucket === 1 ? "row-market-warn" : "row-clean"))) + (ACTIVE_ROOM === "diag" && DIAG_RECENT_SET.has(m.c) ? " row-fresh" : "");
+  // 3) 完整双栏买卖纪律（绝不截断！）
+  const plans = _splitBuySellPlans(m, r, od);
+  const posClean = m.posLine ? m.posLine.replace(/<[^>]+>/g, "").trim() : "";
+  const fullReasonText = od.code === "MARKET_ONLY_HARD"
+    ? `股无硬伤无事件，仅大盘行情弱（${(od.marketIssues || []).join(" ＋ ") || "大盘破20日线"}）· 稳健观望，懂风险最多 10%~15% 轻仓挂低吸试水`
+    : (od.code === "STOCK_DEFECT"
+      ? `股票自身原因：${(od.stockDefects || []).join(" ； ")} · 坚决不动`
+      : od.shortReason);
+
+  const cardCls = `srp-card st-${od.cls}` + (ACTIVE_ROOM === "diag" && DIAG_RECENT_SET.has(m.c) ? " row-fresh" : "");
   return `
-    <tr class="${trCls}">
-      <td class="td-stk">
-        <div class="stk-cell">
-          <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
-          <div class="stk-info" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-            <div class="stk-r1">${m.scBadge}<span class="stk-name">${esc(r.name)}</span>${shortMedal}</div>
-            <div class="stk-sub num">${esc(m.c)} · ${r.mv ? Math.round(r.mv) + '亿' : '-'} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}${r.real_industry ? ' · ' + esc(r.real_industry) : ''}</div>
-            ${statRow}
+    <div class="${cardCls}">
+      <div class="srp-top">
+        <div class="srp-id">
+          <input type="checkbox" class="stk-chk row-chk" style="margin-top:4px;" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
+          <div class="srp-id-main" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+            <div class="srp-id-r1">
+              <span class="srp-name">${esc(r.name)}</span>
+              <span class="srp-code">${esc(m.c)}</span>
+              ${m.scBadge}
+              ${medalHtml}
+              ${extraBadges.join("")}
+            </div>
+            <div class="srp-id-r2 num">
+              <span>${r.mv ? Math.round(r.mv) + '亿' : '-'} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}${r.real_industry ? ' · ' + esc(r.real_industry) : ''}</span>
+              ${statHtml}
+            </div>
           </div>
         </div>
-      </td>
-      <td class="td-px num" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-        <div class="px-clean-val" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
-        <div class="px-clean-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
-        <div class="px-clean-sub">${ovNum != null ? `压<b style="color:${ovCol};">${ovNum}%</b>` : '压-'}${rrNum != null ? ` · 比<b>${rrNum}</b>` : ''}</div>
-      </td>
-      <td class="td-lw" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${lwColHtml}</td>
-      <td class="td-strat" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${_buildCompactStrategyLines(m, r, forcedSys)}</td>
-      <td class="td-act">
-        <div class="act-grid">
+
+        <div class="srp-metrics" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+          <div class="srp-mbox num">
+            <div class="srp-m-px" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
+            <div class="srp-m-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
+          </div>
+          <div class="srp-mbox num">
+            <div class="srp-m-kv"><span>压顶</span><b style="color:${ovCol};">${ovNum != null ? ovNum + '%' : '-'}</b></div>
+            <div class="srp-m-kv"><span>盈亏比</span><b>${rrNum != null ? rrNum + ':1' : '-'}</b></div>
+          </div>
+          ${lwBoxHtml}
+        </div>
+
+        <div class="srp-acts" data-html2canvas-ignore="true">
           <button class="btn-mini ${r.need_calc ? 'bm-calc' : 'bm-chart'}" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">${r.need_calc ? '秒算' : '体检'}</button>
           <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '卖出' : '买入'}</button>
           <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '刷暗盘' : (m.lwStale ? '复刷' : '已刷')}</button>
           <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')">移出</button>
         </div>
-      </td>
-    </tr>
+      </div>
+
+      <div class="srp-bot" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
+        <div class="srp-reason-bar">
+          <div class="srp-reason-l">
+            <span class="sv-badge ${od.cls}">${esc(od.badge)}</span>
+            <span class="srp-reason-txt">${esc(fullReasonText)}</span>
+          </div>
+          ${posClean ? `<span class="srp-pos-pill num">💰 ${esc(posClean)}</span>` : ""}
+        </div>
+        <div class="srp-plan-grid">
+          <div class="srp-plan-box ${plans.leftCls}">
+            <div class="srp-pk">${plans.leftLbl}</div>
+            <div class="srp-pv">${plans.leftHtml}</div>
+          </div>
+          <div class="srp-plan-box ${plans.rightCls}">
+            <div class="srp-pk">${plans.rightLbl}</div>
+            <div class="srp-pv">${plans.rightHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>
   `;
 }
 
 function buildStockCardHtml(r, forcedSys) {
-  const m = _extractRowMeta(r, forcedSys);
-  const od = getOpenDecisionBreakdown(r, forcedSys || m.viewSys, ACTIVE_ROOM === "diag");
-  const da = r.deep_audit || null;
-  const ovNum = (da && da.ov_2_12_pct != null) ? Number(da.ov_2_12_pct) : null;
-  const rrNum = (da && da.rr_space != null) ? Number(da.rr_space) : null;
-  const cardCls = m.isH ? "row-hold" : (od.bucket === 3 ? "row-blocked" : (od.bucket === 1 ? "row-market-warn" : "row-clean"));
-  const lwLine = m.lw3.has_lw
-    ? `<span>明 <b class="${Number(m.lw3.mp_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.mp_wan))}</b> · 暗 <b class="${Number(m.lw3.ap_wan || 0) >= 0 ? 'up' : 'down'}">${esc(fmtWan(m.lw3.ap_wan))}</b></span>`
-    : `<span style="color:#fcd34d;">待刷暗盘</span>`;
-  const shortMedal = (m.medalInfo && m.medalInfo.cls)
-    ? `<span class="medal-pill ${m.medalInfo.cls}">${esc(String(m.medalInfo.label || "").replace(/[🥇🥈🥉🏅⚠️]/g, "").trim())}</span>`
-    : "";
-  return `
-    <div class="stk-card ${cardCls}">
-      <div class="sc-top">
-        <div class="stk-cell" style="flex:1;min-width:0;">
-          <input type="checkbox" class="stk-chk row-chk" ${SELECTED_CODES.has(m.c) ? 'checked' : ''} onchange="toggleRowSelect('${esc(m.c)}',this.checked)">
-          <div class="stk-info" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-            <div class="stk-r1">${m.scBadge}<span class="stk-name">${esc(r.name)}</span>${shortMedal}</div>
-            <div class="stk-sub num">${esc(m.c)} · ${r.mv ? Math.round(r.mv) + '亿' : '-'} · 换${r.hsl != null ? Number(r.hsl).toFixed(1) + '%' : '-'}${r.real_industry ? ' · ' + esc(r.real_industry) : ''}</div>
-          </div>
-        </div>
-        <div class="sc-px-box num" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-          <div class="sc-px" data-live-px="${esc(m.c)}">${m.px.toFixed(2)}</div>
-          <div class="sc-chg ${m.chg >= 0 ? 'up' : 'down'}" data-live-chg="${esc(m.c)}">${m.chg >= 0 ? '+' : ''}${m.chg.toFixed(2)}%</div>
-        </div>
-      </div>
-      <div class="sc-kv-strip num" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-        <span>${ovNum != null ? `压顶 <b>${ovNum}%</b>` : '压顶 -'}${rrNum != null ? ` · 盈亏 <b>${rrNum}:1</b>` : ''}</span>
-        ${lwLine}
-      </div>
-      <div class="sc-mid" style="border-top:none;padding-top:5px;" onclick="openFromList('${esc(m.c)}','${m.viewSys}')">
-        ${_buildCompactStrategyLines(m, r, forcedSys)}
-      </div>
-      <div class="sc-acts v24">
-        <button class="btn-mini bm-lw ${!m.lw3.has_lw ? 'need' : (m.lwStale ? 'stale' : 'done')}" onclick="goFetchLaowang(['${esc(m.c)}'],'${esc(m.c)}')">${!m.lw3.has_lw ? '刷暗盘' : (m.lwStale ? '复刷暗盘' : '暗盘已刷')}</button>
-        <button class="btn-mini bm-hold ${m.isH ? 'on' : ''}" onclick="openHoldModal('${esc(m.c)}','${m.viewSys}')">${m.isH ? '卖出/调仓' : '记入持仓'}</button>
-        <button class="btn-mini bm-del" onclick="openSingleDelete('${esc(m.c)}','${esc(r.name)}')" title="移出清单">移出</button>
-      </div>
-    </div>
-  `;
+  return buildStockRowHtml(r, forcedSys);
 }
 
 function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = false) {
@@ -5875,56 +6071,29 @@ function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = fals
     return `<div class="${isStandalone ? 'table-box' : 'hub-table-wrap'}" style="padding:18px;text-align:center;color:var(--txt-3);font-size:12.2px;">${emptyMsg}</div>`;
   }
   const sepText = {
-    1: { cls: "mkt-sep", txt: "🟡 以下为「好股无硬伤 · 仅大盘行情弱」（个股自身健康无事件，懂风险可 10%~15% 轻仓挂低吸试水）" },
-    2: { cls: "lw-sep",  txt: "⏳ 以下尚未刷新明暗盘资金（刷完暗盘后自动归类）" },
-    3: { cls: "def-sep", txt: "🔴 以下为「股票自身有毛病 / 监控到事件 / 暗盘出逃 / 避坑警戒」（坚决不动）" },
+    1: { cls: "mkt-sep", txt: "🟡 以下为「好股无硬伤 · 仅大盘行情弱」（个股自身健康无事件，稳健观望；懂风险最多 10%~15% 轻仓挂低吸试水）" },
+    2: { cls: "lw-sep",  txt: "⏳ 以下尚未刷新明暗盘资金（刷完暗盘后自动判定好坏与归类）" },
+    3: { cls: "def-sep", txt: "🔴 以下为「股票自身有毛病 / 监控到事件 / 暗盘出逃 / 重压警戒」（坚决不动）" },
   };
   let seenBuckets = new Set();
-  if (IS_COMPACT_VIEW) {
-    const cards = list.map((r, idx) => {
-      const b = isHolding(r) ? 0 : getRowOpenBucket(r);
-      let sep = "";
-      if (b >= 1 && !seenBuckets.has(b) && (idx > 0 || b === 1 || b === 3)) {
-        seenBuckets.add(b);
-        sep = `<div class="bucket-sep-bar ${sepText[b].cls}">${sepText[b].txt}</div>`;
-      }
-      return sep + buildStockCardHtml(r, typeof forcedSysFn === "function" ? forcedSysFn(r) : forcedSysFn);
-    }).join("");
-    return `<div class="card-flow-wrap ${isStandalone ? 'standalone' : ''}">${cards}</div>`;
-  }
-  const rowsHtml = list.map((r, idx) => {
+  const cardsHtml = list.map((r, idx) => {
     const b = isHolding(r) ? 0 : getRowOpenBucket(r);
     let sep = "";
     if (b >= 1 && !seenBuckets.has(b) && (idx > 0 || b === 1 || b === 3)) {
       seenBuckets.add(b);
-      sep = `<tr class="bucket-sep-tr ${sepText[b].cls}"><td colspan="5">${sepText[b].txt}</td></tr>`;
+      sep = `<div class="bucket-sep-bar ${sepText[b].cls}">${sepText[b].txt}</div>`;
     }
     return sep + buildStockRowHtml(r, typeof forcedSysFn === "function" ? forcedSysFn(r) : forcedSysFn);
   }).join("");
-  return `
-    <div class="${isStandalone ? 'table-box' : 'hub-table-wrap'}">
-      <table class="clean-5col-tbl">
-        <colgroup>
-          <col style="width:22%;"><col style="width:13%;"><col style="width:16%;"><col style="width:35%;"><col style="width:14%;">
-        </colgroup>
-        <thead>
-          <tr>
-            <th>
-              <div class="stk-cell">
-                ${isStandalone ? '<input type="checkbox" class="stk-chk" id="chkAll" onchange="toggleSelectAll(this.checked)">' : ''}
-                <span>股票 · 评级 · 胜率</span>
-              </div>
-            </th>
-            <th>现价 · 压撑</th>
-            <th style="text-align:left;">明暗盘资金</th>
-            <th style="text-align:left;">开仓归因（股 vs 盘）与买卖价位</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-  `;
+
+  const toolbarHtml = isStandalone
+    ? `<div class="srp-toolbar" data-html2canvas-ignore="true">
+         <label><input type="checkbox" class="stk-chk" id="chkAll" onchange="toggleSelectAll(this.checked)"><span>全选本列表 (${list.length} 只)</span></label>
+         <span>完整双层机构视图 · 零截断全量展示</span>
+       </div>`
+    : "";
+
+  return `<div class="srp-list-wrap ${isStandalone ? 'standalone' : ''}">${toolbarHtml}${cardsHtml}</div>`;
 }
 
 function renderTable() {
@@ -8163,7 +8332,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
       },
     ];
     const stableTag = d6.is_stable ? "🛡️ 企稳首选(实测最稳)" : "⚡ 弹性错杀(排在企稳之后)";
-    timingNote = `⏰ V25.12 买卖纪律（${stableTag}）：<b>🥇主力买法(09:25定型)</b>：低开跌破 <b>-3.5%</b> 或高开超过 <b>+1.5%</b> 直接放弃；开在 <b>-3.5%~-0.8%</b> 直接买进；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b> 低吸（上方标尺可直接复制价位，未触即弃、绝不往-2%以下挂）→ <b>买后次日收盘隔夜落袋</b>（盘中破 <b>-3.5%</b> 硬砍、涨停豁免）；<b>🥈备用买法</b>：仅当今天14:45~14:55明暗盘净流入承接时可尾盘买，且必须拿 <b>3~5天</b> 走5日撑压保本闭环（严禁隔夜卖）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
+    timingNote = `⏰ V26.2 买卖纪律（${stableTag} · 周四五最赚）：<b>🥇主力买法(09:25定型)</b>：低开跌破 <b>-3.5%</b> 或高开超过 <b>+0.5%</b> 直接放弃；开在 <b>-3.5%~-0.5%</b> 直接买进；开在 <b>-0.5%~+0.5%</b> 挂 <b>-1.5%</b> 低吸（上方标尺可直接复制价位，未触即弃、绝不往-2%以下挂）→ <b>买后次日收盘隔夜落袋</b>（盘中破 <b>-3.5%</b> 硬砍、涨停豁免）；<b>🥈备用买法</b>：仅当今天14:45~14:55明暗盘净流入承接时可尾盘买，且必须拿 <b>3~5天</b> 走5日撑压保本闭环（严禁隔夜卖）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   } else if (viewSys === "sys2") {
     const h0 = (Array.isArray(r.sys2_hits) && r.sys2_hits[0]) || {};
     const ov60 = h0.ov_ratio != null ? Number(h0.ov_ratio) : ov;
@@ -8199,7 +8368,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
         nowTxt: hsl2Tone === "good" ? `现在刚刚好：换手 ${hslV.toFixed(1)}%，分歧充分又不过热` : (hslV < 6 ? `现在偏低：换手仅 ${hslV.toFixed(1)}%，筹码较惜售，次日注意承接` : `现在偏高：换手 ${hslV.toFixed(1)}% 偏热，严禁高开追买`),
       },
     ];
-    timingNote = `⏰ V25.12 买卖纪律（6年收益翻3倍·6/6年全正）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +0.5%（最宽 +1.0%）直接放弃</b>（首板微高开大亏率近40%）；开在 <b>-3.5%~-0.5%</b> 直接买；开在 <b>-0.5%~+0.5%</b> 挂 <b>-1.5%</b> 低吸（上方标尺一键复制，未触即弃）；买后走 <b>S5 死守 5 日线</b> 吃连板（冲+8%抬保本+1%），硬止损 <b>-5.2%</b>。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
+    timingNote = `⏰ V25.12 买卖纪律（6年收益翻3倍·6/6年全正）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +0.5%（最宽 +1.0%）直接放弃</b>（首板微高开大亏率近40%）；开在 <b>-3.5%~-0.5%</b> 直接买；开在 <b>-0.5%~+0.5%</b> 挂 <b>-1.5%</b> 低吸（上方标尺一键复制，未触即弃）；买后走 <b>S5 死守 5 日线</b> 吃连板（冲+8%抬保本+1%），硬止损 <b>-3.5%</b>。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   } else {
     const pt = String(r.pool_type || "DIAG");
     const isCore = ["LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"].includes(pt);
@@ -8242,7 +8411,7 @@ function buildHitCriteriaAndLwCardHtml(r, viewSys, isStandaloneDiag) {
         nowTxt: supV >= 50 ? `现在很厚实：脚下有 ${supV.toFixed(1)}% 筹码锁仓托底，抗跌性强` : (supV >= 25 ? `现在适中：脚下有 ${supV.toFixed(1)}% 筹码承接，守好止损即可` : `现在偏薄：脚下仅 ${supV.toFixed(1)}% 筹码，跌破支撑容易滑下去，务必严守硬止损`),
       },
     ];
-    timingNote = `⏰ V25.12 买卖纪律（与圣杯统一口诀）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +1.5% 直接放弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b>（稳健可挂-1.0%）低吸，未触即弃且<b>严禁挂到 -1.5% 以下</b>；走坏破 <b>-4.5%</b> / 5日线 / 红牌秒走，走好冲 +3.5%(强突+5%) 卖半、余半顺5日线吃主升（6灯攻走阶梯锁利）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
+    timingNote = `⏰ V25.12 买卖纪律（与圣杯统一口诀）：次日 <b>09:25</b> 只要<b>低开跌破 -3.5% 或高开超过 +1.5% 直接放弃</b>；开在 <b>-3.5%~-0.8%</b> 直接买；开在 <b>-0.8%~+1.5%</b> 挂 <b>-1.2%</b>（稳健可挂-1.0%）低吸，未触即弃且<b>严禁挂到 -1.5% 以下</b>；走坏破 <b>-3.5%</b> / 5日线 / 红牌秒走，走好冲 +3.5%(强突+5%) 卖半、余半顺5日线吃主升（6灯攻走阶梯锁利）。 ｜ 🕒 <b>早盘防忘</b>：09:15~09:25竞价无成交别刷暗盘 → 09:25开盘定型直接买/挂单 → 09:33~09:40刷明暗盘二次防雷（未成交亮红灯撤单，盘中深砸-2%以下勿手痒抄底）。`;
   }
 
   return `
@@ -8678,7 +8847,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
         </div>
       </div>
       <div class="ds-anchor-bar" data-html2canvas-ignore="true">
-        <button type="button" class="ds-anc-btn" onclick="scrollDetailTo('detailScoreHeroSlot')">🎯 评分与结论</button>
+        <button type="button" class="ds-anc-btn" onclick="scrollDetailTo('detailRulerSlot')">📏 价位与评分</button>
         <button type="button" class="ds-anc-btn" onclick="scrollDetailTo('dsAnchorMainChart')">📈 走势与筹码</button>
         <button type="button" class="ds-anc-btn" onclick="scrollDetailTo('dsAnchorQuad')">📊 专属四联图</button>
       </div>
@@ -8686,9 +8855,9 @@ async function openStockDetail(code, viewSys, opts = {}) {
 
     ${buildDetailNavBarHtml(c)}
 
+    <div id="detailRulerSlot">${buildPriceRulerHtml(effRuler, px, r)}</div>
     <div id="detailScoreHeroSlot">${buildTopScoreHeroHtml(r, OPEN_VIEW_SYS, isStandaloneDiag)}</div>
     <div id="detailDecisionSlot">${buildPlainDecisionCardHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, effRuler)}</div>
-    <div id="detailRulerSlot">${buildPriceRulerHtml(effRuler, px, r)}</div>
     <div id="detailCritSlot">${buildHitCriteriaAndLwCardHtml(r, OPEN_VIEW_SYS, isStandaloneDiag)}</div>
     <div id="detailBriefSlot">${buildPlainBriefFoldHtml(r, OPEN_VIEW_SYS, isStandaloneDiag, posLine)}</div>
 
