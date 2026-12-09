@@ -269,7 +269,16 @@
     "signal_prime5": false,
     "signal_pct": 5.52,
     "signal_win": 19.5,
-    "signal_turn": 2.4
+    "signal_turn": 2.4,
+    "hold_cost": 8.275,
+    "hold_peak": 8.275,
+    "hold_date": "2026-12-09",
+    "hold_strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_v25_smart",
+      "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
+    }
   },
   {
     "code": "002615",
