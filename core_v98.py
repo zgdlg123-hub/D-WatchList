@@ -17,7 +17,7 @@ from requests.adapters import HTTPAdapter
 # 4) 🧊 策略备选池双向状态机：形态过关但老王暂弱转入 LW_STANDBY 保活，盘中翻红自动复活
 # ==============================================================================
 
-SYSTEM_VERSION = "V26.2"
+SYSTEM_VERSION = "V27.5"
 ACTIVE_KEYS = ("启", "突")
 # V26.2 6年453万根日线实测定版：彻底淘汰0期望的GONG_6L，全量纳入四核1~4级(低灯/底转启 · 正交高频启 · 强突深水 · 封神纯启)
 V25_CORE_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "PRIME_QI")
@@ -28,12 +28,12 @@ V156_ELITE_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME
 
 # V26.2 三大系统直白优先级名牌 + 6年实测胜率与回撤率（全站统一真源）
 S1_PRIORITY_META = {
-    "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·最强", "short": "四核1级", "win": "62.5%", "dd": "回撤-5.8% · 深亏3.4%", "pf": "2.27", "note": "低灯启(低换<3%达66.7%)"},
-    "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·最强", "short": "四核1级", "win": "62.5%", "dd": "回撤-5.8% · 深亏3.4%", "pf": "2.27", "note": "底转启(低换<3%达66.7%)"},
-    "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·次强", "short": "四核2级", "win": "54.8%", "dd": "回撤-8.8% · 深亏3.0%", "pf": "1.84", "note": "正交高频【启】(6年+208~234% · 6/6年正)"},
-    "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·次次强", "short": "四核3级", "win": "45.9%", "dd": "回撤-6.0% · 赔率2.17", "pf": "1.83", "note": "强突深水(高赔率补位)"},
-    "TU_6L":    {"rank": 3, "badge": "🥉四核3级·次次强", "short": "四核3级", "win": "45.9%", "dd": "回撤-6.0% · 赔率2.17", "pf": "1.83", "note": "强突深水(高赔率补位)"},
-    "PRIME_QI": {"rank": 4, "badge": "🏅四核4级·补位", "short": "四核4级", "win": "52.9%", "dd": "回撤-5.8%", "pf": "1.25", "note": "封神纯启(前3级买完补位)"},
+    "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "55.4%~60.3%", "dd": "6年+104% · 回撤-6.6~-9.3%", "pf": "2.35", "note": "低灯启·09:25开-3.5~+1%直买·4日撑压/隔夜"},
+    "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "60.0%", "dd": "单笔+1.75% · PF2.36", "pf": "2.36", "note": "底转启·09:25开-3.5~+1%直买·4日撑压/隔夜"},
+    "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·正交启", "short": "四核2级", "win": "42.3%~48.6%", "dd": "6年+111.8% · 4日撑压", "pf": "1.13", "note": "正交高频启·必挂-1.2%低吸·禁开盘直买·4日撑压"},
+    "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·强突", "short": "四核3级", "win": "51.4%", "dd": "回撤-4.6% · PF1.60", "pf": "1.60", "note": "强突深水·4日撑压闭环"},
+    "TU_6L":    {"rank": 3, "badge": "🥉四核3级·强突", "short": "四核3级", "win": "51.4%", "dd": "回撤-4.6% · PF1.60", "pf": "1.60", "note": "强突深水·4日撑压闭环"},
+    "PRIME_QI": {"rank": 4, "badge": "🏅四核4级·补位", "short": "四核4级", "win": "55.8%", "dd": "回撤-6.6%", "pf": "1.90", "note": "封神纯启·前3级买完补位"},
 }
 V17_PURE_SCAN = os.environ.get("V17_PURE_SCAN", "true").strip().lower() in ("true", "1", "yes", "on")
 V25_RISK_MODE = (os.environ.get("V25_RISK_MODE") or os.environ.get("V19_RISK_MODE") or "conservative").strip().lower()
@@ -2359,24 +2359,35 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
     t_def = _sf(s["today_def_final"][i] if is_live_intraday else s["tom_def"][i], bbi_v)
     is_tu_deep = pool in ("TU_DEEP", "TU_6L")
 
-    # V26.2 6年全主板453万根K线实测最优买/卖参数：
-    # 买：09:25开 -3.5%~-0.8% 直买，否则挂 -1.2%(0.988) 低吸，高开 >+1.5% 或低开 <-3.5% 直接弃（严禁挂<=-2.0%！）
-    # 卖：硬止损收紧至 -3.5%(深亏从8.5%降至3.4%) · 冲+5.0%高抛止盈(4日闭环，单笔+1.65%/PF2.27) 或 冲+3.0%抬保本顺4日撑压
+    # V27.5 485万根6年满血实测终审参数：
+    # S1A 四核精锐(LOW_QI/DI_TO_QI/TU_DEEP/PRIME_QI)：09:25 开 -3.5%~+1.0% 直接开盘买(6年+104.4%/卡玛1.36)，+1.0~+1.5%挂-1.2%，>+1.5%弃；
+    # S1B 正交启(ORTHO_QI)：严禁开盘直买(直买亏-52%)！开-3.5~-0.8%直买，否则必挂-1.2%低吸，>+1.5%弃；
+    # 卖法统一升级：4日撑压闭环(-3.0%硬损 / +3.0%抬保本 / 触压或+6.0%高抛；S1A保守派可选隔夜落袋回撤仅-6.6%)！
+    is_s1a_elite = pool in ("LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "PRIME_QI")
     buy_lo = round(c_v * 0.965, 2)       # -3.5% 低开下沿弃买线
-    buy_hi = round(c_v * 1.015, 2)       # +1.5% 高开上沿弃买线
-    dip_px = round(c_v * 0.988, 2)       # -1.2% 实测最优挂单低吸价
-    dip_deep_px = round(c_v * 0.992, 2)  # -0.8% 直买上沿
-    stop_line = round(max(dip_px * 0.965, 0.01), 2)  # -3.5% V26.2 严格硬止损
-    split_px = round(dip_px * 1.050, 2)  # +5.0% 高抛止盈/卖半线
-    tp_px = round(dip_px * 1.070, 2)
-    buy_timing = (
-        f"V26.2最优低吸：严禁T0追尾盘！次日09:25低开{buy_lo:.2f}~{dip_deep_px:.2f}(-3.5%~-0.8%)直买，"
-        f"平/微高开统一挂{dip_px:.2f}(-1.2%)未触即弃；高开超{buy_hi:.2f}(+1.5%)或破{buy_lo:.2f}直接弃(严禁挂-2%以下)"
-    )
-    sell_timing = (
-        f"V26.2低回撤卖法：硬止损收紧至-3.5%({stop_line:.2f}) / 亮[落/雷/炸/破]双图红牌秒走；"
-        f"走好冲+5.0%({split_px:.2f})高抛落袋(4日闭环·单笔+1.65%/PF2.27)，或冲+3%抬保本触压高抛"
-    )
+    buy_hi = round(c_v * (1.010 if is_s1a_elite else 1.015), 2)
+    dip_px = round(c_v * (1.000 if is_s1a_elite else 0.988), 2)
+    dip_deep_px = round(c_v * (1.010 if is_s1a_elite else 0.992), 2)
+    stop_line = round(max(dip_px * 0.970, 0.01), 2)  # -3.0% V27.5 4日撑压硬止损
+    split_px = round(dip_px * 1.030, 2)  # +3.0% 抬保本线
+    tp_px = round(dip_px * 1.060, 2)     # +6.0% / 触压高抛线
+    if is_s1a_elite:
+        buy_timing = (
+            f"V27.5精锐直买：严禁T0追尾盘！次日09:25开在{buy_lo:.2f}~{buy_hi:.2f}(-3.5%~+1.0%)直接买进不踏空"
+            f"(0~+1%微红开胜75.9%最肥)；超+1.5%或破{buy_lo:.2f}直接弃"
+        )
+        sell_timing = (
+            f"V27.5精锐卖法：默认4日撑压闭环(硬损-3.0%{stop_line:.2f} / 冲+3%{split_px:.2f}抬保本 / 触压或+6%{tp_px:.2f}高抛 · PF2.35)；"
+            f"稳健可选隔夜落袋(胜60.3%·回撤-6.6%·卡玛1.73)"
+        )
+    else:
+        buy_timing = (
+            f"V27.5正交低吸：严禁开盘直买(直买6年亏-52%)！次日09:25开{buy_lo:.2f}~{dip_deep_px:.2f}(-3.5%~-0.8%)直买，"
+            f"平/高开必挂{dip_px:.2f}(-1.2%)等吸；相对上证<-2%孤狼独跌或高开>+1.5%直接弃"
+        )
+        sell_timing = (
+            f"V27.5正交强制卖法：4日撑压闭环(硬损-3.0%{stop_line:.2f} / 冲+3%{split_px:.2f}抬保本 / 触压或+6%{tp_px:.2f}高抛 · 6年+111.8%)"
+        )
 
     be_px = round(dip_px * 1.002, 2)
     lock5_px = round(dip_px * 1.045, 2)
@@ -2436,15 +2447,13 @@ def calc_sys1_chip_score_adj(ov_2_12_pct=None, rr_space=None, sup_0_10_pct=None,
     """
     delta = 0
     cap_override = None
+    # V27.5 485万根实证修复：总顶压>=25%在四核属误杀(S1A均盈+1.13%/S1B+0.28%)，已解除-18扣分与74硬封顶，仅保留轻压温和加分
     if ov_2_12_pct is not None:
         ov = float(ov_2_12_pct)
-        if ov >= 25.0:
-            delta -= 18
-            cap_override = 74
-        elif ov >= 16.0:
-            delta -= 6
-        elif ov <= 10.0:
+        if ov <= 10.0:
             delta += 4
+        elif ov <= 16.0:
+            delta += 2
     if rr_space is not None:
         rr = float(rr_space)
         if rr >= 1.8:
@@ -2967,8 +2976,8 @@ SYS1_PLUGIN_CONFIG = {
         "buy_start_hm": "09:30",
     },
     "exit": {
-        "stop_ratio": 0.965,         # -3.5% V26.2 严控深亏硬止损
-        "stop_pct": -3.5,
+        "stop_ratio": 0.970,         # -3.0% V27.5 4日撑压硬止损(深亏压至1.9%)
+        "stop_pct": -3.0,
         "t1_early_cut_pct": -2.0,    # 次日跌超-2%压均价14:50速砍
         "t1_cut_hm": "14:50",
         "split_half_pct": 3.5,       # E1: +3.5% 卖半落袋
@@ -3072,7 +3081,7 @@ def build_sys1_exit_profile(pool, risk_mode="conservative"):
     return {
         "strategy_id": SYS1_PLUGIN_CONFIG["strategy_id"],
         "rule_id": "sys1_v23_qi_e1",
-        "rule_cn": "V26.2四核冠军卖法(+5.0%高抛4日闭环/硬损-3.5% · 备选4日撑压)",
+        "rule_cn": "V27.5 4日撑压闭环(-3.0%硬损 / +3%抬保本 / 触压或+6%高抛 · 精锐可选隔夜)",
         "stop_pct": ex["stop_pct"],
         "t1_early_cut_pct": ex["t1_early_cut_pct"],
         "t1_cut_hm": ex["t1_cut_hm"],
@@ -3829,10 +3838,10 @@ def build_chip_deep_audit(
     chase_ban_px = round(min(first_res_px * 0.985, main_peak_px * 1.12), 2)
     if chase_ban_px <= cur_px * 1.01:
         chase_ban_px = round(cur_px * 1.03, 2)
-    if lw_tier == "red" or ov_2_12_pct >= 25.0 or rr_space < 1.0:
+    if lw_tier == "red" or rr_space < 0.9:
         zone_text = (
-            f"当前不适合买！{'老王资金亮红灯出逃' if lw_tier == 'red' else '上方套牢重压且空间不足'}，"
-            f"强买上涨概率偏低；只有等彻底消化 {first_res_px:.2f} 压力且老王暗盘翻正后再看，破 {stop_line_v:.2f} 严禁抄底。"
+            f"当前不适合买！{'明暗盘资金亮红灯出逃' if lw_tier == 'red' else '距第一压力位空间过窄且盈亏比不足'}，"
+            f"强买性价比偏低；只有等消化 {first_res_px:.2f} 压力且明暗盘健康后再看，破 {stop_line_v:.2f} 严禁抄底。"
         )
     else:
         zone_text = (
