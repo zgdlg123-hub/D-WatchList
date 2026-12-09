@@ -47,7 +47,7 @@ USE_SYS1 = v98.env_flag("USE_SYS1", True)
 USE_SYS2 = v98.env_flag("USE_SYS2", True)
 USE_SYS3 = v98.env_flag("USE_SYS3", True)
 V19_RISK_MODE = os.environ.get("RISK_MODE", os.environ.get("V19_RISK_MODE", "conservative")).strip().lower()
-F05_EXIT_MODE = os.environ.get("F05_EXIT_MODE", getattr(s2_core, "SYS2_CONFIG", s2_core.V19_3_CONFIG)["COND_F05_LOCK"]["default_exit_mode"]).strip().upper()
+F05_EXIT_MODE = os.environ.get("F05_EXIT_MODE", (getattr(s2_core, "SYS2_CONFIG", None) or getattr(s2_core, "V19_3_CONFIG", {}))["COND_F05_LOCK"]["default_exit_mode"]).strip().upper()
 
 FATAL_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
 V14_MIN_TECH_SCORE = 30
@@ -845,7 +845,7 @@ def calc_six_dim_diag_score_py(
         if lw_sci_level == "red" or fin_bad or total < 62:
             power_tier, grade, tone = "🔴 避雷", "异常出逃/排亏排毒否决·暂不介入", "bad"
         elif pre_total >= 80 and lw_sci_level in ("strong", "good"):
-            power_tier, grade, tone = "🔥 极强(S+)", "圣杯达标+主力吸筹·次日挂-1%~-1.2%低吸(首选)", "good"
+            power_tier, grade, tone = "🔥 极强(S+)", "圣杯达标+主力吸筹·09:25低开-2.5~-0.5%直买/挂-1.5%(红开弃)", "good"
         elif pre_total >= 80 and lw_sci_level == "wash":
             power_tier, grade, tone = "🟢 强(A级·洗盘不误杀)", "圣杯形态硬+明暗盘正常洗盘·次日挂-1.5%轻仓低吸", "good"
         elif total >= 72:
@@ -876,8 +876,16 @@ def calc_six_dim_diag_score_py(
         "lw_sci_level": lw_sci_level,
         "lw_diag_cn": lw_diag_cn,
         "lw_metrics": {"amt_wan": round(amt_now, 1), "mp_pct": mp_pct, "ap_pct": ap_pct, "tot_pct": tot_pct, "div_pct": div_pct},
-        "buy_guide": "🥇V27.5圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
-        "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-3.5%硬砍·卡玛3.88)；②单笔暴利：4日撑压闭环(破撑/-3.0%砍·+3%抬保本·触压高抛·PF3.31)",
+        "buy_guide": (
+            f"🥇V28.3圣杯铁律：09:25大盘高开>{v98.get_pool_rule('S3')['mkt_open_ban_pct']:+.1f}%停手、"
+            f"个股红开>{v98.get_pool_rule('S3')['chase_ban_pct']:.0f}%弃买！"
+            f"低开{v98.get_pool_rule('S3')['diamond_lo_pct']:.1f}%~{v98.get_pool_rule('S3')['diamond_hi_pct']:.1f}%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，"
+            f"其余开{v98.get_pool_rule('S3')['buy_floor_pct']:.1f}~{v98.get_pool_rule('S3')['direct_buy_hi_pct']:.1f}%直买或挂{v98.get_pool_rule('S3')['limit_buy_pct']:.1f}%低吸"
+        ),
+        "sell_guide": (
+            f"①极低回撤：买后次日收盘隔夜落袋(破{v98.get_pool_rule('S3')['stop_pct']:.1f}%硬砍·卡玛3.88)；"
+            f"②单笔暴利：{v98.get_pool_rule('S1A')['max_hold_days']}日撑压闭环(破撑/{v98.get_pool_rule('S1A')['stop_pct']:.1f}%砍·+{v98.get_pool_rule('S1A')['be_arm_pct']:.0f}%抬保本·触压高抛·PF3.31)"
+        ),
         "grade": grade,
         "tone": tone,
         "summary": (f"{power_tier} 杯{total}分 · {grade}" if has_lw else f"验前底分{total}/85 · 待刷暗盘"),
@@ -1175,6 +1183,9 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
         chg = round((px - prev_c) / prev_c * 100.0, 2) if prev_c > 0 else row.get("change_pct")
         row["price"] = px
         row["change_pct"] = chg
+        _zt_p = float(rt.get("zt_price") or 0.0)
+        _hi_p = float(rt.get("high") or px)
+        row["is_zt"] = bool((_zt_p > 0 and px >= _zt_p - 1e-4 and abs(px - _hi_p) <= 1e-4) or (chg is not None and chg >= 9.5 and abs(px - _hi_p) <= max(0.01, px * 0.001)))
         if rt.get("open"):
             row["day_open"] = round(float(rt["open"]), 2)
             if prev_c > 0:
@@ -1323,17 +1334,21 @@ def apply_t1_dip_watch_protection(res, item):
     sig_word = str(item.get("signal_word") or sig_pool)
     sig_reason = str(item.get("signal_reason") or sig_word)
     ref_c = sig_close if sig_close > 0 else float(res.get("close") or 0.0)
-    dip_px = round(ref_c * en_cfg["dip_ratio"], 2)
-    dip_deep_px = round(ref_c * en_cfg["dip_deep_ratio"], 2)
-    chase_hi = round(ref_c * en_cfg.get("chase_max_ratio", 1.010), 2)
-    stop_v = round(dip_px * ex_cfg["stop_ratio"], 2)
-    split_r = 1.0 + float(ex_cfg.get("split_half_pct", 3.5)) / 100.0
+    r_s1a = v98.get_pool_rule("S1A")
+    r_s1b = v98.get_pool_rule("S1B")
+    is_s1a_t1 = sig_pool in tuple(r_s1a.get("pool_types") or ("LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"))
+    rcfg = r_s1a if is_s1a_t1 else r_s1b
+    dip_deep_px = round(ref_c * v98._pct_to_ratio(rcfg["buy_floor_pct"]), 2)
+    dip_px = round(ref_c * v98._pct_to_ratio(rcfg["limit_buy_pct"]), 2)
+    chase_hi = round(ref_c * v98._pct_to_ratio(rcfg["direct_buy_hi_pct"]), 2)
+    stop_v = round(dip_px * v98._pct_to_ratio(rcfg["stop_pct"]), 2)
     z_obj = dict(res.get("zones") or {})
     z_obj.update({
         "is_t1_watch": True, "sig_close": ref_c, "dip_px": dip_px, "dip_deep_px": dip_deep_px, "chase_hi": chase_hi,
-        "stop_line": stop_v, "buy_lo": round(max(stop_v * 1.008, dip_deep_px), 2),
-        "buy_hi": round(max(chase_hi, dip_px), 2),
-        "sell_lo": round(dip_px * split_r, 2), "sell_hi": round(dip_px * 1.070, 2),
+        "stop_line": stop_v, "buy_lo": dip_deep_px,
+        "buy_hi": chase_hi,
+        "sell_lo": round(dip_px * v98._pct_to_ratio(rcfg["be_arm_pct"]), 2),
+        "sell_hi": round(dip_px * v98._pct_to_ratio(rcfg["tp_cap_pct"]), 2),
     })
     engs = list(res.get("matched_engines") or [])
     if sig_pool and sig_pool not in engs:
@@ -1394,7 +1409,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 quotes.update(res)
 
     market_breadth = v98.calc_market_breadth(quotes)
-    _s2_cfg = getattr(s2_core, "SYS2_CONFIG", s2_core.V19_3_CONFIG)
+    _s2_cfg = (getattr(s2_core, "SYS2_CONFIG", None) or getattr(s2_core, "V19_3_CONFIG", {}))
     s2_g = _s2_cfg["global"]
     s2_c5 = _s2_cfg["COND_F05_LOCK"]
     f01_enabled = False
@@ -1722,7 +1737,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         if best_h.get("sub_tag") == "F05_LOW_VAC":
             # V25.0 零水分实测淘汰纯低位真空板(6年-37%)，仅保留纯净F05锁筹
             continue
-        s2_grp = "👑首板纯锁筹·极强双冠" if best_h.get("sub_tag") == "F05_LOCK_VAC_DUAL" else "🔷首板纯锁筹·严限-1.5%"
+        s2_grp = "👑首板纯锁筹·极强双冠" if best_h.get("sub_tag") == "F05_LOCK_VAC_DUAL" else "🔷首板纯锁·挂-2.5%深吸"
         s2_meta = {
             "sys2_hits": ranked_h,
             "sys2_cond_ids": [h["cond_id"] for h in ranked_h],
@@ -1771,7 +1786,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已静默生成 V28.0 全栈同步·持仓守护2.0驾驶舱 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+    print(f"✅ 已静默生成 V28.3 全栈单一真源(SSOT)自动联动驾驶舱 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
 
 
 def main():
@@ -1958,7 +1973,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V28.0_OVERHAUL", "update_time": now_str, "trade_date": trade_date,
+            "version": "V28.3_SSOT", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2011,7 +2026,7 @@ def main():
         p_row = prev_rows_map.get(code)
         p_ch = prev_charts_map.get(code)
         is_tgt = (code in fast_target_set)
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and (not p_row.get("need_calc")):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -2272,25 +2287,29 @@ def main():
         # V27.5 485万根实测首板纯锁终审校准：挂 -2.5% 深水低吸(禁>+0.5%或<-3.5%) · 4日撑压闭环(胜52.4%·PF2.69·回撤-3.3%·6/6正)
         if isinstance(sys2_card, dict) and sys2_card.get("matched"):
             _s2_ref = v98.to_float(item.get("sys2_signal_close"), 0.0) if s2_t1_watch else cur_px_now
+            _r_s2 = v98.get_pool_rule("S2")
             if _s2_ref > 0 and isinstance(sys2_card.get("ruler"), dict) and not (is_holding and hold_info["strategy_id"] == "sys2_v193"):
-                _b2_flr = round(_s2_ref * 0.965, 2)
-                _b2_lim = round(_s2_ref * 0.975, 2)
-                _b2_hi = round(_s2_ref * 1.005, 2)
-                _stp2 = round(_b2_lim * 0.965, 2)
+                _b2_flr = round(_s2_ref * v98._pct_to_ratio(_r_s2["buy_floor_pct"]), 2)
+                _b2_lim = round(_s2_ref * v98._pct_to_ratio(_r_s2["limit_buy_pct"]), 2)
+                _b2_ban = round(_s2_ref * v98._pct_to_ratio(_r_s2["chase_ban_pct"]), 2)
+                _stp2 = round(_b2_lim * v98._pct_to_ratio(_r_s2["stop_pct"]), 2)
+                _s2_sell_lo = round(_b2_lim * v98._pct_to_ratio(_r_s2["be_arm_pct"]), 2)
+                _s2_sell_hi = round(_b2_lim * v98._pct_to_ratio(_r_s2["tp_cap_pct"]), 2)
                 _s2_ru = sys2_card["ruler"]
                 _s2_ru["stop_line"] = _stp2
-                _s2_ru["buy_lo"] = _b2_lim
-                _s2_ru["buy_hi"] = _b2_hi
-                _s2_ru["sell_lo"] = round(_b2_lim * 1.035, 2)
-                _s2_ru["sell_hi"] = round(_b2_lim * 1.060, 2)
+                _s2_ru["buy_lo"] = _b2_flr
+                _s2_ru["buy_hi"] = _b2_lim
+                _s2_ru["target_buy_px"] = _b2_lim
+                _s2_ru["sell_lo"] = _s2_sell_lo
+                _s2_ru["sell_hi"] = _s2_sell_hi
                 _s2_ru["items"] = [
-                    {"key": "stop", "label": "🔴 硬止损(-3.5%)", "price": _stp2, "copy": f"{_stp2:.2f}", "tone": "bad"},
-                    {"key": "dip_lo", "label": "🟢 深水挂吸(-2.5%)", "price": _b2_lim, "copy": f"{_b2_lim:.2f}", "tone": "good"},
-                    {"key": "dip_hi", "label": "🚫 高开弃买(+0.5%)", "price": _b2_hi, "copy": f"{_b2_hi:.2f}", "tone": "warn"},
-                    {"key": "tp", "label": "🎯 保本/高抛(+3.5%)", "price": round(_b2_lim * 1.035, 2), "copy": f"{round(_b2_lim * 1.035, 2):.2f}", "tone": "hi"},
+                    {"key": "stop", "label": f"🔴 硬止损({_r_s2['stop_pct']:.1f}%)", "price": _stp2, "copy": f"{_stp2:.2f}", "tone": "bad"},
+                    {"key": "dip_lo", "label": f"🟢 深水挂吸({_r_s2['limit_buy_pct']:.1f}%)", "price": _b2_lim, "copy": f"{_b2_lim:.2f}", "tone": "good"},
+                    {"key": "dip_hi", "label": f"🚫 高开弃买({_r_s2['chase_ban_pct']:+.1f}%)", "price": _b2_ban, "copy": f"{_b2_ban:.2f}", "tone": "warn"},
+                    {"key": "tp", "label": f"🎯 保本/高抛(+{_r_s2['be_arm_pct']:.1f}%)", "price": _s2_sell_lo, "copy": f"{_s2_sell_lo:.2f}", "tone": "hi"},
                 ]
-                sys2_card["chase_ban_px"] = _b2_hi
-                sys2_card["v23_track_cn"] = "V27.5首板轻仓20%：挂-2.5%深水低吸(>+0.5%或<-3.5%弃) · 4日撑压闭环(胜52.4%·PF2.69·6/6正)"
+                sys2_card["chase_ban_px"] = _b2_ban
+                sys2_card["v23_track_cn"] = f"V28.3首板轻仓{_r_s2['pos_pct_default']}%：挂{_r_s2['limit_buy_pct']:.1f}%深水低吸({_r_s2['chase_ban_pct']:+.1f}%或<{_r_s2['buy_floor_pct']:.1f}%弃) · {_r_s2['max_hold_days']}日撑压/卖半骑龙"
 
         # 更新 pool 中 SYS2 实时命中记录（不覆盖 SYS1 字段）
         if sys2_card and sys2_card.get("matched") and sys2_card.get("sys2_hits") and (not s2_t1_watch):
@@ -2621,7 +2640,8 @@ def main():
             pass
 
     state_obj = {
-        "version": "V28.0_OVERHAUL",
+        "version": "V28.3_SSOT",
+        "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
@@ -2667,8 +2687,18 @@ def main():
         "m6_cluster_k": _m6_k,
         "k_label": ("🔥 群体大共振(K>=8·PF2.41满火力)" if _m6_k >= 8 else ("🟢 中度共振(K>=5·标准仓)" if _m6_k >= 5 else "🟡 孤立零星(K<5·PF1.01观望/极轻仓)")),
         "tiers": [
-            {"id": "T1_OVN", "name": "👑 次日-1%~-1.2%隔夜卖", "ret": "+251%~+346%", "dd": "-8.5%~-10.2%", "desc": "6/6年全正 · 企稳排榜 · 卡玛2.92~2.98 · 破-3.5%硬砍"},
-            {"id": "T1_4D", "name": "🛡️ 次日-1%低吸·4日闭环", "ret": "+181%", "dd": "-8.2%", "desc": "6/6年全正 · 均持2.5天 · 卡玛2.45"},
+            {
+                "id": "T1_OVN",
+                "name": f"👑 09:25挂{v98.get_pool_rule('S3')['limit_buy_pct']:.1f}%隔夜/大阳骑龙",
+                "ret": "+251%~+346%", "dd": "-5.7%~-8.5%",
+                "desc": f"6/6年全正 · 红开>{v98.get_pool_rule('S3')['chase_ban_pct']:.0f}%或大盘>{v98.get_pool_rule('S3')['mkt_open_ban_pct']:+.1f}%弃 · 破{v98.get_pool_rule('S3')['stop_pct']:.1f}%硬砍",
+            },
+            {
+                "id": "T1_4D",
+                "name": f"🛡️ 09:25挂{v98.get_pool_rule('S3')['limit_buy_pct']:.1f}%低吸·{v98.get_pool_rule('S1A')['max_hold_days']}日撑压",
+                "ret": "+181%", "dd": "-8.2%",
+                "desc": f"6/6年全正 · 破{v98.get_pool_rule('S1A')['stop_pct']:.1f}%砍 · +{v98.get_pool_rule('S1A')['be_arm_pct']:.0f}%抬保本 · 触压高抛",
+            },
             {"id": "T0_5D", "name": "⚡ 尾盘承接·3~5日闭环", "ret": "+185%", "dd": "-8.1%", "desc": "6/6年全正 · 须明暗盘净流入承接 · 严禁隔夜卖"},
         ],
     }
