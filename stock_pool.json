@@ -1,5 +1,28 @@
 [
   {
+    "code": "600769",
+    "name": "祥龙电业",
+    "group": "🥈四核2级·次强(正交启)",
+    "source": "auto",
+    "added_date": "2026-12-09",
+    "hit_times": 1,
+    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
+    "def_price": 10.13,
+    "res_price": 11.07,
+    "signal_pool": "ORTHO_QI",
+    "signal_date": "2026-12-09",
+    "signal_close": 10.57,
+    "signal_score": 53,
+    "signal_stop": 10.13,
+    "signal_word": "四核2级·正交启",
+    "signal_reason": "主图+强弱雷达",
+    "signal_prime5": false,
+    "signal_pct": 2.82,
+    "signal_win": 18.1,
+    "signal_turn": 1.6,
+    "real_industry": "环境治理"
+  },
+  {
     "code": "603380",
     "name": "易德龙",
     "group": "🥈四核2级·次强(正交启)",
