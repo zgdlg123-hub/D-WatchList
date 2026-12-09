@@ -4047,10 +4047,11 @@ html[data-theme="apple_ios"] .slim-5tbl tr.st-sell-now td { background: #fff1f2 
    ========================================================================= */
 .v276-rk {
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 20px; height: 16px; padding: 0 4px; border-radius: 5px;
-  font-size: 9.6px; font-weight: 900; font-variant-numeric: tabular-nums;
-  line-height: 1; flex-shrink: 0; letter-spacing: -0.2px;
+  min-width: 19px; height: 17px; padding: 0 4px; border-radius: 5px;
+  font-size: 10.2px; font-weight: 900; font-variant-numeric: tabular-nums;
+  line-height: 1; flex-shrink: 0; letter-spacing: 0;
 }
+.v276-rk.r1, .v276-rk.r2, .v276-rk.r3 { font-size: 11px; padding: 0 3px; }
 .v276-rk.r1 {
   background: linear-gradient(135deg, #fff3b0 0%, #f5c242 52%, #d97706 100%);
   color: #160d00; border: 1px solid #fef08a; box-shadow: 0 2px 8px rgba(245, 194, 66, 0.45);
@@ -4131,7 +4132,7 @@ html[data-theme="apple_ios"] .v276-top1-banner {
           <h1 class="th-title"><span class="brand-emblem"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.2 8.8 22 12 15.2 15.2 12 22 8.8 15.2 2 12 8.8 8.8 12 2"/></svg></span><span>三核驾驶舱</span><span class="th-ver-tag">V27.6</span></h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">数据偏旧 · 点刷</span>
         </div>
-        <div class="th-meta num" id="metaLine">上证 -- · 现价 --</div>
+        <div class="th-meta num" id="metaLine">上证 -- · 时间 --</div>
       </div>
       <div class="th-right" data-html2canvas-ignore="true">
         <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>主页</button>
@@ -6972,6 +6973,15 @@ function calcDailyPowerProfile(r, forcedSys) {
   return { actionTier, powerScore: Math.round(ps * 10) / 10, why: whyParts.slice(0, 3).join(" · "), distBonus, themeInfo: th, od };
 }
 
+function renderRankMedalHtml(rankNum, titleStr = "") {
+  const n = Number(rankNum || 0);
+  if (!(n > 0)) return "";
+  const cls = n === 1 ? "r1" : (n === 2 ? "r2" : (n === 3 ? "r3" : "rn"));
+  const txt = n === 1 ? "🥇" : (n === 2 ? "🥈" : (n === 3 ? "🥉" : String(n)));
+  const tip = titleStr || `每日最强优先级第${n}顺位`;
+  return `<span class="v276-rk ${cls}" title="${esc(tip)}">${txt}</span>`;
+}
+
 function sortByMedalThenScore(a, b) {
   const pa = calcDailyPowerProfile(a), pb = calcDailyPowerProfile(b);
   if (pa.actionTier !== pb.actionTier) return pa.actionTier - pb.actionTier;
@@ -7216,7 +7226,7 @@ function updateTopControls() {
   const meta = document.getElementById("metaLine");
   if (meta) {
     const shTxt = STATE.sh_close ? `上证 ${STATE.sh_close}(${STATE.sh_pct || "0"}%)` : "上证 --";
-    meta.textContent = `${shTxt} · 现价 ${LAST_LIVE_STR}`;
+    meta.textContent = `${shTxt} · 时间 ${LAST_LIVE_STR}`;
   }
   const staleEl = document.getElementById("staleBadge");
   if (staleEl) {
@@ -7669,19 +7679,36 @@ function renderAlertRadarStrip() {
     else if (od.actionNow === "BLOCKED" || od.actionNow === "BLOCKED_MKT") blockedCnt++;
   });
 
-  // V27.6 按每日最强战力分降序排列，每日最强 #1 永远摆在最前面！
+  // V27.6 作战台全部严格按优先级顺序排列：卖出按紧迫度、买入按每日最强战力分降序，统一用 🥇🥈🥉456789 顺位标！
+  sellNow.sort((a, b) => {
+    const ua = a.od.actionNow === "SELL_NOW" ? 0 : 1;
+    const ub = b.od.actionNow === "SELL_NOW" ? 0 : 1;
+    if (ua !== ub) return ua - ub;
+    const ra = rows.find(rr => String(rr.code || "").trim() === a.code) || {};
+    const rb = rows.find(rr => String(rr.code || "").trim() === b.code) || {};
+    const pa = Number(ra.hold_cost || 0) > 0 ? ((a.px - Number(ra.hold_cost)) / Number(ra.hold_cost)) : 0;
+    const pb = Number(rb.hold_cost || 0) > 0 ? ((b.px - Number(rb.hold_cost)) / Number(rb.hold_cost)) : 0;
+    return pa - pb;
+  });
   [buyNow, limitToday, tomorrowList].forEach(arr => {
     arr.forEach(x => {
       const rowRef = rows.find(rr => String(rr.code || "").trim() === x.code);
       x.pwr = calcDailyPowerProfile(rowRef, x.sys);
+      x.medal = getMedalPriority(rowRef);
     });
-    arr.sort((a, b) => (a.pwr.actionTier - b.pwr.actionTier) || (b.pwr.powerScore - a.pwr.powerScore));
+    arr.sort((a, b) => (a.pwr.actionTier - b.pwr.actionTier) || (b.pwr.powerScore - a.pwr.powerScore) || (a.medal.rank - b.medal.rank) || (b.medal.score - a.medal.score));
   });
+  // 全局买入优先顺位连续编号（🥇 → 🥈 → 🥉 → 4 → 5 → 6 → 7 → 8 → 9...，与下方精选表顺序 1:1 严格对齐）
+  let buySeq = 0;
+  buyNow.forEach(x => { x.seqRank = ++buySeq; });
+  limitToday.forEach(x => { x.seqRank = ++buySeq; });
+  tomorrowList.forEach(x => { x.seqRank = ++buySeq; });
+
   const top1Cand = buyNow[0] || limitToday[0] || tomorrowList[0] || null;
   const top1BannerHtml = top1Cand ? `
     <div class="v276-top1-banner" onclick="openStockDetail('${esc(top1Cand.code)}','${top1Cand.sys}')">
       <div class="v276-top1-l">
-        <span class="v276-rk r1">#1</span>
+        ${renderRankMedalHtml(1, "今日每日最强第1顺位")}
         <span class="v276-top1-nm">👑 每日最强：${esc(top1Cand.name)} <span class="num">${top1Cand.px.toFixed(2)}</span></span>
         <span class="sv-badge ${top1Cand.od.cls}">${esc(top1Cand.od.badge)}</span>
         <span class="v276-top1-why">${esc(top1Cand.pwr.why || top1Cand.od.shortReason)}</span>
@@ -7706,7 +7733,7 @@ function renderAlertRadarStrip() {
       <div class="v275-lane sell">
         <div class="v275-lane-lbl">🚨 立刻卖出 (${sellNow.length})</div>
         <div class="v275-lane-chips">
-          ${sellNow.slice(0, 6).map(x => `<button type="button" class="v275-chip sell" onclick="openStockDetail('${esc(x.code)}','${x.sys}')">${esc(x.name)} <span class="c-px">${x.px.toFixed(2)}</span> · ${esc(x.od.secondTag || x.od.badge)}</button>`).join("")}
+          ${sellNow.slice(0, 9).map((x, idx) => `<button type="button" class="v275-chip sell" onclick="openStockDetail('${esc(x.code)}','${x.sys}')">${renderRankMedalHtml(idx + 1, "卖出紧迫度第" + (idx + 1) + "顺位")}${esc(x.name)} <span class="c-px">${x.px.toFixed(2)}</span> · ${esc(x.od.secondTag || x.od.badge)}</button>`).join("")}
         </div>
       </div>
     `);
@@ -7716,7 +7743,7 @@ function renderAlertRadarStrip() {
       <div class="v275-lane buy-now">
         <div class="v275-lane-lbl">🔥 今日立刻买 (${buyNow.length})</div>
         <div class="v275-lane-chips">
-          ${buyNow.slice(0, 6).map((x, idx) => `<button type="button" class="v275-chip ${x.od.isDiamond ? 'diamond' : 'buy'}" onclick="openStockDetail('${esc(x.code)}','${x.sys}')"><span class="v276-rk ${idx === 0 ? 'r1' : (idx === 1 ? 'r2' : (idx === 2 ? 'r3' : 'rn'))}">#${idx + 1}</span>${esc(x.name)} <span class="c-px">${x.px.toFixed(2)}</span>${x.od.boostTag ? ' · ' + esc(x.od.boostTag) : ''}</button>`).join("")}
+          ${buyNow.slice(0, 9).map(x => `<button type="button" class="v275-chip ${x.od.isDiamond ? 'diamond' : 'buy'}" onclick="openStockDetail('${esc(x.code)}','${x.sys}')">${renderRankMedalHtml(x.seqRank)}${esc(x.name)} <span class="c-px">${x.px.toFixed(2)}</span>${x.od.boostTag ? ' · ' + esc(x.od.boostTag) : ''}</button>`).join("")}
         </div>
       </div>
     `);
@@ -7726,7 +7753,7 @@ function renderAlertRadarStrip() {
       <div class="v275-lane limit-today">
         <div class="v275-lane-lbl">🟡 今日挂单吸 (${limitToday.length})</div>
         <div class="v275-lane-chips">
-          ${limitToday.slice(0, 6).map((x, idx) => `<button type="button" class="v275-chip limit" onclick="openStockDetail('${esc(x.code)}','${x.sys}')"><span class="v276-rk ${idx === 0 && !buyNow.length ? 'r1' : 'rn'}">#${buyNow.length + idx + 1}</span>${esc(x.name)} 挂<span class="c-px">${x.targetPx.toFixed(2)}</span></button>`).join("")}
+          ${limitToday.slice(0, 9).map(x => `<button type="button" class="v275-chip limit" onclick="openStockDetail('${esc(x.code)}','${x.sys}')">${renderRankMedalHtml(x.seqRank)}${esc(x.name)} 挂<span class="c-px">${x.targetPx.toFixed(2)}</span></button>`).join("")}
         </div>
       </div>
     `);
@@ -7736,7 +7763,7 @@ function renderAlertRadarStrip() {
       <div class="v275-lane tomorrow">
         <div class="v275-lane-lbl">📅 明09:25待买 (${tomorrowList.length})</div>
         <div class="v275-lane-chips">
-          ${tomorrowList.slice(0, 6).map((x, idx) => `<button type="button" class="v275-chip tom" onclick="openStockDetail('${esc(x.code)}','${x.sys}')"><span class="v276-rk ${idx === 0 && !buyNow.length && !limitToday.length ? 'r1' : 'rn'}">#${idx + 1}</span>${esc(x.name)} · ${esc(x.od.secondTag)} <span class="c-px">${x.targetPx.toFixed(2)}</span></button>`).join("")}
+          ${tomorrowList.slice(0, 9).map(x => `<button type="button" class="v275-chip tom" onclick="openStockDetail('${esc(x.code)}','${x.sys}')">${renderRankMedalHtml(x.seqRank)}${esc(x.name)} · ${esc(x.od.secondTag)} <span class="c-px">${x.targetPx.toFixed(2)}</span></button>`).join("")}
         </div>
       </div>
     `);
@@ -8666,8 +8693,7 @@ function buildStockRowHtml(r, forcedSys, rankNum = 0) {
   const rulerInner = _buildListMiniRulerInnerHtml(r, m.viewSys);
   const th = getThemeResonanceInfo(r);
   const indTxt = th.ind;
-  const rkCls = rankNum === 1 ? "r1" : (rankNum === 2 ? "r2" : (rankNum === 3 ? "r3" : "rn"));
-  const rkHtml = rankNum > 0 ? `<span class="v276-rk ${rkCls}" title="当日综合战力第${rankNum}顺位">#${rankNum}</span>` : "";
+  const rkHtml = renderRankMedalHtml(rankNum);
   const themeChips = [];
   if (th.tag) themeChips.push(`<span class="v276-c-tag ${th.mode === 'mainline' ? 'mainline' : 'oneday'}" title="${esc(th.tip)}">${esc(th.tag)}</span>`);
   th.concepts.slice(0, th.tag ? 1 : 2).forEach(cn => themeChips.push(`<span class="v276-c-tag">${esc(cn)}</span>`));
@@ -8731,8 +8757,7 @@ function buildStockCardHtml(r, forcedSys, rankNum = 0) {
   const rulerInner = _buildListMiniRulerInnerHtml(r, m.viewSys);
   const th = getThemeResonanceInfo(r);
   const indTxt = th.ind;
-  const rkCls = rankNum === 1 ? "r1" : (rankNum === 2 ? "r2" : (rankNum === 3 ? "r3" : "rn"));
-  const rkHtml = rankNum > 0 ? `<span class="v276-rk ${rkCls}">#${rankNum}</span>` : "";
+  const rkHtml = renderRankMedalHtml(rankNum);
   const themeChips = [];
   if (th.tag) themeChips.push(`<span class="v276-c-tag ${th.mode === 'mainline' ? 'mainline' : 'oneday'}">${esc(th.tag)}</span>`);
   th.concepts.slice(0, 2).forEach(cn => themeChips.push(`<span class="v276-c-tag">${esc(cn)}</span>`));
@@ -8856,7 +8881,7 @@ function renderTable() {
       const rows = STATE.rows || [];
       const holds = rows.filter(isHolding);
       const feats = rows.filter(isHubFeatured).slice().sort(sortByMedalThenScore);
-      const standbys = rows.filter(isHubStandby);
+      const standbys = rows.filter(isHubStandby).slice().sort(sortByMedalThenScore);
       const watches = rows.filter(isWatchlistOnly).slice().sort(sortWatchlistByScoreDesc);
 
       const holdBlock = holds.length
@@ -8877,8 +8902,8 @@ function renderTable() {
       hubWrap.innerHTML = `
         ${holdBlock}
         <div class="hub-sec-bar">
-          <span class="ico-btn-in">${uiIco("star")}今日三系统精选 · 按每日最强战力 #1→#N 排序 (${feats.length})</span>
-          <span class="hub-sec-sub">#1每日最强置顶 · 综合模型+距压+09:25竞价+暗盘+主线共振</span>
+          <span class="ico-btn-in">${uiIco("star")}今日三系统精选 · 按每日最强 🥇🥈🥉4→9 排序 (${feats.length})</span>
+          <span class="hub-sec-sub">🥇每日最强置顶 · 综合模型+距压+09:25竞价+暗盘+主线共振</span>
         </div>
         ${_renderStockCollection(feats, r => (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1", "当前暂无明暗盘已过关的主战好股（可点「⚡ 一键更新」或下方「🧊 策略备选池」复刷暗盘）")}
 
@@ -13860,13 +13885,20 @@ function buildAiCmdData() {
   const allRows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
   // 严格过滤掉纯手动自选/诊股池，以及所有「股票自身有问题」的非持仓股，只留健康策略股和实盘持仓！
   const rows = allRows.filter(isAiCmdEligible);
-  const items = rows.map(_classifyCmdSignal).sort((a, b) => {
+  const items = rows.map(r => {
+    const it = _classifyCmdSignal(r);
+    it.pwr = calcDailyPowerProfile(r);
+    return it;
+  }).sort((a, b) => {
     const tRank = x => x.tier === "qualified" ? 3 : (x.tier === "hit" ? 2 : 1);
     const td = tRank(b) - tRank(a);
     if (td !== 0) return td;
+    if (a.pwr.actionTier !== b.pwr.actionTier) return a.pwr.actionTier - b.pwr.actionTier;
+    if (b.pwr.powerScore !== a.pwr.powerScore) return b.pwr.powerScore - a.pwr.powerScore;
     if (b.prio !== a.prio) return b.prio - a.prio;
     return b.mainScore - a.mainScore;
   });
+  items.forEach((it, idx) => { it.cmdRank = idx + 1; });
 
   const wCnt = { low_qi: 0, s3_holy: 0, tu_6l: 0, f05: 0, prime_dual: 0, lw_hold: 0 };
   items.forEach(it => it.workers.forEach(k => { if (wCnt[k] != null) wCnt[k]++; }));
@@ -14134,6 +14166,7 @@ function buildAiCmdEventRowHtml(it) {
     <div class="ac-ev-row ${tierCls} ${it.code === AI_CMD_SELECTED_CODE ? 'sel' : ''}" data-code="${esc(it.code)}" onclick="openStockFromAiCmd('${esc(it.code)}')">
       <div class="ac-ev-id">
         <div class="ac-ev-id-r1">
+          ${renderRankMedalHtml(it.cmdRank)}
           <span class="ac-ev-nm">${esc(r.name)}</span>
           <span class="ac-ev-cd">${esc(it.code)}</span>
         </div>
@@ -14229,7 +14262,7 @@ function renderAiCommandCenter() {
   const hotCardsHtml = hotTop4.length ? hotTop4.map(it => `
     <div class="ac-hot-card ${it.tier === 'qualified' && !it.isDanger ? 'qual' : ''} ${it.code === AI_CMD_SELECTED_CODE ? 'sel' : ''}" data-code="${esc(it.code)}" onclick="selectAiCmdStock('${esc(it.code)}', true)" ondblclick="openStockFromAiCmd('${esc(it.code)}')">
       <div class="ac-hc-r1">
-        <span class="ac-hc-nm">${esc(it.r.name)}</span>
+        <span class="ac-hc-nm">${renderRankMedalHtml(it.cmdRank)} ${esc(it.r.name)}</span>
         <span class="ac-hc-sc">${esc(it.scoreLbl)}</span>
       </div>
       <div class="ac-hc-r2 num">${Number(it.r.price || 0).toFixed(2)} · <span class="${Number(it.r.change_pct || 0) >= 0 ? 'up' : 'down'}">${Number(it.r.change_pct || 0) >= 0 ? '+' : ''}${Number(it.r.change_pct || 0).toFixed(2)}%</span></div>
