@@ -329,27 +329,50 @@ def calc_hub_delta_py(code, real_industry, lw_hub, gain60=0.0, pos_250=50.0, pct
     return delta, is_hot_nuke
 
 
+_CONCEPT_NOISE_RE = re.compile(
+    r"板块$|昨日|融资融券|深股通|沪股通|标准普尔|富时罗素|MSCI|转融券|机构重仓|百元股|"
+    r"中证500|沪深300|上证180|上证380|创业板|科创板|证金持股|参股券商|预盈预增|预亏预减|"
+    r"高送转|破净股|低价股|股权激励|QFII|社保重仓|基金重仓|HS300|深成500|富时概念|标普概念"
+)
+
+
+def _clean_concept_list(raw_list):
+    out = []
+    for bn in (raw_list or []):
+        s = str(bn or "").strip()
+        if len(s) < 2 or len(s) > 12:
+            continue
+        if _CONCEPT_NOISE_RE.search(s):
+            continue
+        if s not in out:
+            out.append(s)
+    return out[:18]
+
+
 def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
+    """V27.6 多源级联行业与题材识别器：东财F10 + 同花顺F10 + 新浪板块兜底（解除K线限流连坐）"""
     import requests
     c = str(code or "").strip()
     if not c:
         return None
     mkt = "SH" if c.startswith(("6", "9")) else "SZ"
-    hdr = {"User-Agent": "Mozilla/5.0", "Referer": "https://emweb.securities.eastmoney.com/"}
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Referer": "https://emweb.securities.eastmoney.com/"}
     concepts = []
-    ind_str = fallback_ind or ""
+    ind_str = fallback_ind if is_valid_industry_py(fallback_ind) else ""
     main_biz = brief = org_name = province = ""
     highlights = []
+
+    # 源1：东财 F10 核心题材 + 公司概况（与 push2his 独立域名，不受 K 线限流连坐）
     try:
         r1 = requests.get(
             f"https://emweb.securities.eastmoney.com/PC_HSF10/CoreConception/PageAjax?code={mkt}{c}",
-            headers=hdr, timeout=2.5
+            headers=hdr, timeout=3.2
         )
         if r1.ok:
             j1 = r1.json()
             for b in (j1.get("ssbk") or []):
                 bn = str((b or {}).get("BOARD_NAME") or "").strip()
-                if bn and bn not in concepts and not re.search(r"板块$|昨日|融资融券|深股通|沪股通|标准普尔|富时罗素|MSCI|转融券|机构重仓|百元股|中证500|沪深300", bn):
+                if bn:
                     concepts.append(bn)
             for h in (j1.get("hxtc") or [])[:6]:
                 mc = str((h or {}).get("MAINPOINT_CONTENT") or "").strip()
@@ -361,7 +384,7 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
     try:
         r2 = requests.get(
             f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}",
-            headers=hdr, timeout=2.5
+            headers=hdr, timeout=3.2
         )
         if r2.ok:
             j2 = r2.json()
@@ -370,19 +393,75 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
                 org_name = str(jb.get("gsmc") or "").strip()
                 province = str(jb.get("qy") or "").strip()
                 sshy = str(jb.get("sshy") or "").strip()
-                if sshy and not ind_str:
-                    ind_str = sshy.split("-")[-1].strip()
+                if sshy and not is_valid_industry_py(ind_str):
+                    cand_ind = sshy.split("-")[-1].strip()
+                    if is_valid_industry_py(cand_ind):
+                        ind_str = cand_ind
                 main_biz = str(jb.get("zyyw") or "").strip()
                 brief = str(jb.get("gsjj") or "").strip()
     except Exception:
         pass
-    if not (brief or main_biz or concepts or highlights):
+
+    # 源2：同花顺 F10 页面兜底（当东财 F10 缺失行业或题材时自动接力）
+    if (not is_valid_industry_py(ind_str)) or (not concepts):
+        try:
+            r3 = requests.get(
+                f"https://basic.10jqka.com.cn/{c}/",
+                headers={"User-Agent": hdr["User-Agent"], "Referer": "https://basic.10jqka.com.cn/"},
+                timeout=3.2
+            )
+            if r3.ok:
+                r3.encoding = "gbk"
+                txt3 = r3.text or ""
+                if not is_valid_industry_py(ind_str):
+                    m_ind = re.search(r"所属行业[：:]\s*</span>\s*<span[^>]*>([^<]{2,24})<", txt3)
+                    if not m_ind:
+                        m_ind = re.search(r"所属行业[：:]\s*([^<\r\n]{2,24})", txt3)
+                    if m_ind:
+                        cand = re.sub(r"\s+", "", m_ind.group(1)).split("—")[-1].split("-")[-1].strip()
+                        if is_valid_industry_py(cand):
+                            ind_str = cand
+                if not concepts:
+                    m_con = re.search(r'涉及概念[：:]\s*</span>\s*<span[^>]*title="([^"]+)"', txt3)
+                    if m_con:
+                        for x in re.split(r"[,，、;；\s]+", m_con.group(1)):
+                            if x.strip():
+                                concepts.append(x.strip())
+                if not main_biz:
+                    m_biz = re.search(r'主营业务[：:]\s*</span>\s*<span[^>]*title="([^"]{4,160})"', txt3)
+                    if m_biz:
+                        main_biz = m_biz.group(1).strip()
+        except Exception:
+            pass
+
+    # 源3：新浪个股行业兜底
+    if not is_valid_industry_py(ind_str):
+        try:
+            r4 = requests.get(
+                f"https://vip.stock.finance.sina.com.cn/corp/go.php/vCI_CorpOtherInfo/stockid/{c}/menu_num/2.phtml",
+                headers={"User-Agent": hdr["User-Agent"], "Referer": "https://finance.sina.com.cn/"},
+                timeout=3.0
+            )
+            if r4.ok:
+                r4.encoding = "gb2312"
+                m_s = re.search(r"所属行业板块[\s\S]{0,200}?<td[^>]*>([^<]{2,20})</td>", r4.text or "")
+                if m_s:
+                    cand = re.sub(r"\s+", "", m_s.group(1)).strip()
+                    if is_valid_industry_py(cand):
+                        ind_str = cand
+        except Exception:
+            pass
+
+    concepts = _clean_concept_list(concepts)
+    if (not ind_str) and concepts:
+        ind_str = concepts[0]
+    if not (brief or main_biz or concepts or highlights or is_valid_industry_py(ind_str)):
         return None
     return {
         "ind": ind_str or "主板",
         "org_name": org_name,
         "province": province,
-        "concepts": concepts[:18],
+        "concepts": concepts,
         "main_biz": main_biz,
         "brief": brief,
         "highlights": highlights,
@@ -429,15 +508,43 @@ def fetch_em_industry_one(code: str) -> str:
     if not c:
         return ""
     secid = f"{'1' if c.startswith(('6', '9')) else '0'}.{c}"
-    url = f"https://push2.eastmoney.com/api/qt/stock/get?secid={secid}&fields=f57,f58,f127"
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://quote.eastmoney.com/"}
+    # 源1：东财 push2 f127
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://quote.eastmoney.com/"})
-        with urllib.request.urlopen(req, timeout=2.2) as resp:
+        req = urllib.request.Request(f"https://push2.eastmoney.com/api/qt/stock/get?secid={secid}&fields=f57,f58,f127", headers=hdr)
+        with urllib.request.urlopen(req, timeout=2.6) as resp:
             obj = json.loads(resp.read().decode("utf-8", errors="ignore"))
         ind = str((obj.get("data") or {}).get("f127") or "").strip()
-        return ind if is_valid_industry_py(ind) else ""
+        if is_valid_industry_py(ind):
+            return ind
     except Exception:
-        return ""
+        pass
+    # 源2：东财 F10 概况 sshy（与 push2 独立主机）
+    try:
+        mkt = "SH" if c.startswith(("6", "9")) else "SZ"
+        req2 = urllib.request.Request(f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}", headers=hdr)
+        with urllib.request.urlopen(req2, timeout=2.8) as resp2:
+            j2 = json.loads(resp2.read().decode("utf-8", errors="ignore"))
+        sshy = str(((j2.get("jbzl") or {}).get("sshy")) or "").strip()
+        if sshy:
+            cand = sshy.split("-")[-1].strip()
+            if is_valid_industry_py(cand):
+                return cand
+    except Exception:
+        pass
+    # 源3：同花顺 F10 所属行业
+    try:
+        req3 = urllib.request.Request(f"https://basic.10jqka.com.cn/{c}/", headers={"User-Agent": hdr["User-Agent"]})
+        with urllib.request.urlopen(req3, timeout=2.8) as resp3:
+            txt3 = resp3.read().decode("gbk", errors="ignore")
+        m_ind = re.search(r"所属行业[：:]\s*</span>\s*<span[^>]*>([^<]{2,24})<", txt3)
+        if m_ind:
+            cand = re.sub(r"\s+", "", m_ind.group(1)).split("—")[-1].split("-")[-1].strip()
+            if is_valid_industry_py(cand):
+                return cand
+    except Exception:
+        pass
+    return ""
 
 
 def fetch_em_industry_batch(codes) -> dict:
@@ -445,10 +552,10 @@ def fetch_em_industry_batch(codes) -> dict:
     if not clean:
         return {}
     out = {}
-    ex = ThreadPoolExecutor(max_workers=8)
+    ex = ThreadPoolExecutor(max_workers=12)
     try:
-        futs = {ex.submit(fetch_em_industry_one, c): c for c in clean[:12]}
-        for fut in as_completed(futs, timeout=2.5):
+        futs = {ex.submit(fetch_em_industry_one, c): c for c in clean[:60]}
+        for fut in as_completed(futs, timeout=8.0):
             c = futs[fut]
             try:
                 ind = fut.result(timeout=0.1)
@@ -1662,7 +1769,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已静默生成 V27.5 极速行动驾驶舱 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+    print(f"✅ 已静默生成 V27.6 每日最强排榜驾驶舱 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
 
 
 def main():
@@ -1849,7 +1956,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V27.5_LIVE_CMD", "update_time": now_str, "trade_date": trade_date,
+            "version": "V27.6_RANK_THEME", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -1868,14 +1975,18 @@ def main():
         if ((not fast_target_set) or str(x.get("code") or "").strip() in fast_target_set)
         and (not is_valid_industry_py(prev_ind_map.get(str(x.get("code") or "").strip(), "") or str(x.get("real_industry") or "")))
     ]
-    if miss_ind_codes and (not v98.is_em_disabled()):
+    if miss_ind_codes:
         fetched_inds = fetch_em_industry_batch(miss_ind_codes)
         if fetched_inds:
             prev_ind_map.update(fetched_inds)
+            _ind_saved = False
             for x in pool:
                 c_i = str(x.get("code") or "").strip()
                 if c_i in fetched_inds:
                     x["real_industry"] = fetched_inds[c_i]
+                    _ind_saved = True
+            if _ind_saved:
+                save_pool(pool)
     if (not fast_target_set) and (not v98.is_em_disabled()) and not (isinstance(prev_lw_hub, dict) and prev_lw_hub.get("top") and prev_lw_hub.get("bot")):
         em_top8, em_bot5 = fetch_em_sector_flow_top_bot()
         if em_top8 or em_bot5:
@@ -2462,12 +2573,12 @@ def main():
                 r["real_industry"] = prev_prof_map[c]["ind"]
         if (not r.get("profile")) and ((not fast_target_set) or (c in fast_target_set)):
             miss_prof_codes.append((c, str(r.get("real_industry") or "")))
-    if miss_prof_codes and (not v98.is_em_disabled()):
+    if miss_prof_codes:
         fetched_profs = {}
-        ex_p = ThreadPoolExecutor(max_workers=6)
+        ex_p = ThreadPoolExecutor(max_workers=10)
         try:
-            futs = {ex_p.submit(fetch_stock_profile_em, c, ind): c for c, ind in miss_prof_codes[:10]}
-            for fut in as_completed(futs, timeout=2.5):
+            futs = {ex_p.submit(fetch_stock_profile_em, c, ind): c for c, ind in miss_prof_codes[:45]}
+            for fut in as_completed(futs, timeout=8.5):
                 c = futs[fut]
                 try:
                     p_res = fut.result(timeout=0.1)
@@ -2479,10 +2590,19 @@ def main():
             pass
         finally:
             ex_p.shutdown(wait=False)
+        _prof_ind_dirty = False
         for r in rows:
             c = str(r.get("code") or "").strip()
             if c in fetched_profs:
-                r["profile"] = fetched_profs[c]
+                pr = fetched_profs[c]
+                r["profile"] = pr
+                if (not is_valid_industry_py(r.get("real_industry"))) and is_valid_industry_py(pr.get("ind")):
+                    r["real_industry"] = pr["ind"]
+                    if c in pool_by_c:
+                        pool_by_c[c]["real_industry"] = pr["ind"]
+                        _prof_ind_dirty = True
+        if _prof_ind_dirty:
+            save_pool(pool)
 
     recent_consec_losses = 0
     if os.path.exists(LEDGER_FILE):
@@ -2499,7 +2619,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V27.5_LIVE_CMD",
+        "version": "V27.6_RANK_THEME",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
