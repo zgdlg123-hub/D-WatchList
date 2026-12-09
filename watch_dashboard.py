@@ -115,14 +115,14 @@ def scrub_ui_laowang_deep_py(obj):
 def build_three_system_priority_meta_py(res: dict, sys1_card: dict, sys2_card: dict, diag_6d: dict, turn_val=None) -> dict:
     """V26.2 三大选股体系统一优先级分级 + 6年实测胜率与回撤率标签"""
     pt = str((res or {}).get("pool_type") or (res or {}).get("pool") or "DIAG")
-    # 1) 四核波段 1~4 级
+    # 1) V27.5 485万根实测四核 1~4 级
     s1_map = {
-        "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·最强", "win": "62.5%", "dd": "回撤-5.8% · 深亏3.4%", "pf": "2.27"},
-        "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·最强", "win": "62.5%", "dd": "回撤-5.8% · 深亏3.4%", "pf": "2.27"},
-        "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·次强", "win": "54.8%", "dd": "回撤-8.8% · 深亏3.0%", "pf": "1.84"},
-        "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·次次强", "win": "45.9%", "dd": "回撤-6.0% · 赔率2.17", "pf": "1.83"},
-        "TU_6L":    {"rank": 3, "badge": "🥉四核3级·次次强", "win": "45.9%", "dd": "回撤-6.0% · 赔率2.17", "pf": "1.83"},
-        "PRIME_QI": {"rank": 4, "badge": "🏅四核4级·补位", "win": "52.9%", "dd": "回撤-5.8%", "pf": "1.25"},
+        "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·精锐", "win": "55.4~60.3%", "dd": "6年+104% · 回撤-6.6%", "pf": "2.35"},
+        "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·精锐", "win": "60.0%", "dd": "单笔+1.75% · PF2.36", "pf": "2.36"},
+        "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·正交启", "win": "42.3~48.6%", "dd": "6年+111.8% · 4日撑压", "pf": "1.13"},
+        "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·强突", "win": "51.4%", "dd": "回撤-4.6% · PF1.60", "pf": "1.60"},
+        "TU_6L":    {"rank": 3, "badge": "🥉四核3级·强突", "win": "51.4%", "dd": "回撤-4.6% · PF1.60", "pf": "1.60"},
+        "PRIME_QI": {"rank": 4, "badge": "🏅四核4级·补位", "win": "55.8%", "dd": "回撤-6.6%", "pf": "1.90"},
     }
     s1_p = s1_map.get(pt)
 
@@ -140,17 +140,19 @@ def build_three_system_priority_meta_py(res: dict, sys1_card: dict, sys2_card: d
         else:
             s3_p = {"rank": 2, "badge": "🥈圣杯2级·次强", "win": "55.7%~67.3%", "dd": "回撤-11.2% · 轻仓弹性", "pf": "1.81"}
 
-    # 3) 首板纯锁 1~3 级
+    # 3) V27.5 485万根实测首板纯锁 1~3 级（修正：6~10%活跃换手6/6年正·PF3.95为头号强龙！）
     s2_p = None
     if isinstance(sys2_card, dict) and sys2_card.get("matched"):
         sc2 = float(sys2_card.get("score") or 0.0)
         tn = v98.to_float(turn_val, v98.to_float((res or {}).get("turn"), 5.0))
         if sc2 >= 93.0 or (0.0 < tn < 3.0):
-            s2_p = {"rank": 3, "badge": "⚠️首板3级·避坑慎碰", "win": "32.4%~46.0%", "dd": "过热/缩量板慎碰", "pf": "0.98"}
+            s2_p = {"rank": 3, "badge": "⚠️首板3级·过热避坑", "win": "20.0%", "dd": "过热>=93分均亏-0.96%", "pf": "0.56"}
+        elif 6.0 < tn <= 10.0 and sc2 >= 85.0:
+            s2_p = {"rank": 1, "badge": "🥇首板1级·活跃强龙", "win": "54.2%", "dd": "均+3.76% · PF3.95 · 6/6正", "pf": "3.95"}
         elif 3.0 <= tn <= 6.0 and sc2 >= 85.0:
-            s2_p = {"rank": 1, "badge": "🥇首板1级·最强", "win": "48.1%~51.8%", "dd": "回撤-4.2%~-7.2% · 深亏4.1%", "pf": "2.16"}
+            s2_p = {"rank": 1, "badge": "🥇首板1级·低换稳健", "win": "52.4%", "dd": "挂-2.5%深吸 · 回撤-3.3% · 6/6正", "pf": "2.69"}
         else:
-            s2_p = {"rank": 2, "badge": "🥈首板2级·次强", "win": "45.7%~46.5%", "dd": "回撤-8.9% · 轻仓20%", "pf": "1.95"}
+            s2_p = {"rank": 2, "badge": "🥈首板2级·补位(轻仓)", "win": "47.9%", "dd": "挂-2.5%深吸 · 轻仓20%", "pf": "2.04"}
 
     return {"s1": s1_p, "s2": s2_p, "s3": s3_p}
 
@@ -765,7 +767,7 @@ def calc_six_dim_diag_score_py(
         "lw_sci_level": lw_sci_level,
         "lw_diag_cn": lw_diag_cn,
         "lw_metrics": {"amt_wan": round(amt_now, 1), "mp_pct": mp_pct, "ap_pct": ap_pct, "tot_pct": tot_pct, "div_pct": div_pct},
-        "buy_guide": "🥇V26.2最优买法：次日09:25开-3.5%~-0.5%直买，否则挂-1.5%低吸，高开>+0.5%或低开<-3.5%直接弃(次选挂-1.2%禁>+1.5%)；严禁T0尾盘抢买",
+        "buy_guide": "🥇V27.5圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-3.5%硬砍·卡玛3.88)；②单笔暴利：4日撑压闭环(破撑/-3.0%砍·+3%抬保本·触压高抛·PF3.31)",
         "grade": grade,
         "tone": tone,
@@ -1066,6 +1068,9 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
         row["change_pct"] = chg
         if rt.get("open"):
             row["day_open"] = round(float(rt["open"]), 2)
+            if prev_c > 0:
+                row["day_open_pct"] = round((float(rt["open"]) - prev_c) / prev_c * 100.0, 2)
+                row["prev_close"] = round(prev_c, 2)
         if rt.get("high"):
             row["day_high"] = round(float(rt["high"]), 2)
         if rt.get("low"):
@@ -1657,7 +1662,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已静默生成 V27.2 三核实战看板 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+    print(f"✅ 已静默生成 V27.5 极速行动驾驶舱 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
 
 
 def main():
@@ -1670,7 +1675,11 @@ def main():
     ocr_info = pop_ocr_summary()
     diag_req_codes = pop_diag_req_codes()
 
-    sh_quote = v98.fetch_qt_batch(["sh000001"]).get("sh000001")
+    _idx_qts = v98.fetch_qt_batch(["sh000001", "sh000852"])
+    sh_quote = _idx_qts.get("sh000001")
+    z1k_quote = _idx_qts.get("sh000852")
+    sh_open_pct = round(((float(sh_quote["open"]) - float(sh_quote["prev_close"])) / float(sh_quote["prev_close"]) * 100.0), 2) if (sh_quote and float(sh_quote.get("prev_close") or 0) > 0 and float(sh_quote.get("open") or 0) > 0) else None
+    z1k_open_pct = round(((float(z1k_quote["open"]) - float(z1k_quote["prev_close"])) / float(z1k_quote["prev_close"]) * 100.0), 2) if (z1k_quote and float(z1k_quote.get("prev_close") or 0) > 0 and float(z1k_quote.get("open") or 0) > 0) else None
     idx_map, idx_info = v98.build_index_map(sh_quote)
     if not idx_info:
         print("获取上证指数失败，退出。", flush=True)
@@ -1840,7 +1849,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V27.2_OV_SPLIT", "update_time": now_str, "trade_date": trade_date,
+            "version": "V27.5_LIVE_CMD", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2147,13 +2156,13 @@ def main():
             sys2_gate=sh_macro,
         )
 
-        # V26.2 首板纯锁最优低吸校准：挂 -2.0%(禁>+1.0%或<-3.5%) · 4~5日撑压闭环(硬损-3.5%·+3.5%保本·触压高抛)
+        # V27.5 485万根实测首板纯锁终审校准：挂 -2.5% 深水低吸(禁>+0.5%或<-3.5%) · 4日撑压闭环(胜52.4%·PF2.69·回撤-3.3%·6/6正)
         if isinstance(sys2_card, dict) and sys2_card.get("matched"):
             _s2_ref = v98.to_float(item.get("sys2_signal_close"), 0.0) if s2_t1_watch else cur_px_now
             if _s2_ref > 0 and isinstance(sys2_card.get("ruler"), dict) and not (is_holding and hold_info["strategy_id"] == "sys2_v193"):
                 _b2_flr = round(_s2_ref * 0.965, 2)
-                _b2_lim = round(_s2_ref * 0.980, 2)
-                _b2_hi = round(_s2_ref * 1.010, 2)
+                _b2_lim = round(_s2_ref * 0.975, 2)
+                _b2_hi = round(_s2_ref * 1.005, 2)
                 _stp2 = round(_b2_lim * 0.965, 2)
                 _s2_ru = sys2_card["ruler"]
                 _s2_ru["stop_line"] = _stp2
@@ -2163,12 +2172,12 @@ def main():
                 _s2_ru["sell_hi"] = round(_b2_lim * 1.060, 2)
                 _s2_ru["items"] = [
                     {"key": "stop", "label": "🔴 硬止损(-3.5%)", "price": _stp2, "copy": f"{_stp2:.2f}", "tone": "bad"},
-                    {"key": "dip_lo", "label": "🟢 挂单低吸(-2.0%)", "price": _b2_lim, "copy": f"{_b2_lim:.2f}", "tone": "good"},
-                    {"key": "dip_hi", "label": "🚫 高开弃买(+1.0%)", "price": _b2_hi, "copy": f"{_b2_hi:.2f}", "tone": "warn"},
+                    {"key": "dip_lo", "label": "🟢 深水挂吸(-2.5%)", "price": _b2_lim, "copy": f"{_b2_lim:.2f}", "tone": "good"},
+                    {"key": "dip_hi", "label": "🚫 高开弃买(+0.5%)", "price": _b2_hi, "copy": f"{_b2_hi:.2f}", "tone": "warn"},
                     {"key": "tp", "label": "🎯 保本/高抛(+3.5%)", "price": round(_b2_lim * 1.035, 2), "copy": f"{round(_b2_lim * 1.035, 2):.2f}", "tone": "hi"},
                 ]
                 sys2_card["chase_ban_px"] = _b2_hi
-                sys2_card["v23_track_cn"] = "V26.2首板轻仓20%：挂-2.0%低吸(>+1.0%或<-3.5%弃) · 4~5日撑压闭环(硬损-3.5%·深亏仅4.1%)"
+                sys2_card["v23_track_cn"] = "V27.5首板轻仓20%：挂-2.5%深水低吸(>+0.5%或<-3.5%弃) · 4日撑压闭环(胜52.4%·PF2.69·6/6正)"
 
         # 更新 pool 中 SYS2 实时命中记录（不覆盖 SYS1 字段）
         if sys2_card and sys2_card.get("matched") and sys2_card.get("sys2_hits") and (not s2_t1_watch):
@@ -2252,6 +2261,8 @@ def main():
         # 兼容顶层 signal/signal_tip（始终以严格四级漏斗后的卡片结论为准，绝不出现天正电气式误导）
         primary_card = sys2_card if (sys2_active and (not sys1_active) and (not is_holding)) else sys1_card
         day_open_val = round(rt["open"], 2) if (rt and rt.get("open")) else None
+        _pc_rt = float(rt.get("prev_close") or 0.0) if rt else 0.0
+        day_open_pct_val = round((float(rt["open"]) - _pc_rt) / _pc_rt * 100.0, 2) if (rt and rt.get("open") and _pc_rt > 0) else None
         day_high_val = round(rt["high"], 2) if (rt and rt.get("high")) else cur_px_now
         day_low_val = round(rt["low"], 2) if (rt and rt.get("low")) else None
         if is_t1_watch:
@@ -2302,7 +2313,7 @@ def main():
             "signal_stop": res.get("signal_stop") or item.get("signal_stop"),
             "signal_lw_mp": item.get("signal_lw_mp"), "signal_lw_ap": item.get("signal_lw_ap"),
             "health_score": health_sc, "trigger_price": res.get("trigger_price"), "box_floor": res.get("box_floor"),
-            "day_open": day_open_val, "day_high": day_high_val, "day_low": day_low_val,
+            "day_open": day_open_val, "day_open_pct": day_open_pct_val, "prev_close": (round(_pc_rt, 2) if _pc_rt > 0 else None), "day_high": day_high_val, "day_low": day_low_val,
             "hit_times": int(item.get("hit_times", 1)),
             "pool_type": pt, "v17_tier": res.get("v17_tier", "NONE"),
             "matched_engines": res.get("matched_engines") or ([pt] if pt != "DIAG" else []),
@@ -2488,7 +2499,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V27.2_OV_SPLIT",
+        "version": "V27.5_LIVE_CMD",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
@@ -2502,6 +2513,8 @@ def main():
         "vol_ratio": round(float(vol_ratio), 4),
         "sh_close": f"{idx_info['close']:.2f}",
         "sh_pct": f"{idx_info['pct']:+.2f}",
+        "sh_open_pct": sh_open_pct,
+        "z1k_open_pct": z1k_open_pct,
         "sh_ma20": sh_ma20,
         "sh_bull20": sh_bull20,
         "sh_ret20": sh_macro.get("sh_ret20", 0.0),
