@@ -234,7 +234,12 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
     else:
         is_mon_buy_block = False
     is_hard_freeze = bool((bool(mb.get("is_freeze", False)) and up_r < 35.0) or (up_r < 30.0))
-    nuke_safe = bool(dt_cnt < 25)
+    _sg2 = v98.STRATEGY_RULES.get("sentiment_gate") or {}
+    _dt_red_s2 = int(_sg2.get("dt_cnt_red_min", 21))
+    _dt_yel_s2 = int(_sg2.get("dt_cnt_yellow_min", 9))
+    _zp_yel_s2 = float(_sg2.get("zt_prem_yellow_min", -1.0))
+    _zp_val_s2 = v98.to_float(mb.get("zt_prev_prem"), 0.0) if mb.get("zt_prev_prem") is not None else None
+    nuke_safe = bool(dt_cnt < _dt_red_s2)
     mkt_up_ok = bool((up_r >= 45.0) and (ma3_r >= 45.0) and (not is_mon_buy_block))
     s3_mkt_up_ok = bool((not is_hard_freeze) and (up_r >= 40.0))
 
@@ -251,6 +256,10 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
         f05_warn.append("上证未站稳60日线")
     if (not is_hard_freeze) and (up_r < 45.0 or ma3_r < 45.0):
         f05_warn.append(f"广度略低于45%(当前涨{up_r:.1f}%)")
+    if nuke_safe and dt_cnt >= _dt_yel_s2:
+        f05_warn.append(f"跌停{dt_cnt}家退潮警戒(建议半仓)")
+    if (_zp_val_s2 is not None) and (_zp_val_s2 < _zp_yel_s2):
+        f05_warn.append(f"昨涨停溢价{_zp_val_s2:+.1f}%接力偏弱(建议半仓)")
     if is_mon_buy_block:
         f05_warn.append("周一首板接力偏弱(建议半仓)")
     f05_level = "RED" if f05_hard else ("YELLOW" if f05_warn else "GREEN")
@@ -1409,6 +1418,23 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 quotes.update(res)
 
     market_breadth = v98.calc_market_breadth(quotes)
+    _today_zt_list = []
+    for _qz in quotes.values():
+        _nmz = str(_qz.get("name", "")).upper()
+        if "ST" in _nmz or _nmz.startswith("S") or "退" in _nmz:
+            continue
+        _cz = str(_qz.get("code") or "").strip()
+        if not s2_core.is_mainboard_code(_cz):
+            continue
+        _pcz, _clz = float(_qz.get("prev_close") or 0.0), float(_qz.get("close") or 0.0)
+        if _pcz <= 0 or _clz <= 0:
+            continue
+        _ztpz = float(_qz.get("zt_price") or 0.0)
+        _pctz = (_clz - _pcz) / _pcz * 100.0
+        if (_ztpz > 0 and _clz >= _ztpz - 1e-4) or (_ztpz <= 0 and _pctz >= 9.85):
+            _today_zt_list.append(_cz)
+    if isinstance(market_breadth, dict):
+        market_breadth["zt_codes"] = _today_zt_list[:120]
     _s2_cfg = (getattr(s2_core, "SYS2_CONFIG", None) or getattr(s2_core, "V19_3_CONFIG", {}))
     s2_g = _s2_cfg["global"]
     s2_c5 = _s2_cfg["COND_F05_LOCK"]
@@ -1443,7 +1469,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 blown_zt = q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and (not is_zt_now)
                 liq_floor = v98.calc_dynamic_liq_floor(mv) * 0.92
                 turn_ok = is_zt_now or (q["turnover"] <= 0) or (
-                    est_turn >= 1.2 and ((not is_early and est_turn < 20.0) or (is_early and q["turnover"] < 12.0))
+                    est_turn >= float(v98.get_pool_rule("S1B").get("min_turn_pct", 2.0)) and ((not is_early and est_turn < 20.0) or (is_early and q["turnover"] < 12.0))
                 )
                 if (not blown_zt) and (is_zt_now or est_amt >= liq_floor) and turn_ok:
                     s1_ok = True
@@ -1933,9 +1959,27 @@ def main():
     # 维护 5 日广度历史并刷新两套独立大盘总闸
     br_hist = [x for x in (prev_br_hist or []) if isinstance(x, dict) and x.get("date") and x.get("up_ratio") is not None]
     if isinstance(market_breadth, dict) and market_breadth.get("up_ratio") is not None:
+        _prev_zt_codes = []
+        for _bh in reversed(br_hist):
+            if _bh.get("date") and _bh.get("date") < trade_date and isinstance(_bh.get("zt_codes"), list) and _bh.get("zt_codes"):
+                _prev_zt_codes = [str(x).strip() for x in _bh["zt_codes"] if str(x).strip()]
+                break
+        if _prev_zt_codes and market_breadth.get("zt_prev_prem") is None:
+            try:
+                _z_syms = [v98.code_to_symbol(c) for c in _prev_zt_codes[:50]]
+                _z_qts = v98.fetch_qt_batch(_z_syms)
+                _prems = []
+                for _zq in (_z_qts or {}).values():
+                    _zpc, _zcl = float(_zq.get("prev_close") or 0.0), float(_zq.get("close") or 0.0)
+                    if _zpc > 0 and _zcl > 0:
+                        _prems.append((_zcl - _zpc) / _zpc * 100.0)
+                if len(_prems) >= 3:
+                    market_breadth["zt_prev_prem"] = round(sum(_prems) / len(_prems), 2)
+            except Exception:
+                pass
         up_now = float(market_breadth["up_ratio"])
         br_hist = [x for x in br_hist if x["date"] != trade_date]
-        br_hist.append({"date": trade_date, "up_ratio": up_now})
+        br_hist.append({"date": trade_date, "up_ratio": up_now, "zt_codes": market_breadth.get("zt_codes") or []})
         br_hist = sorted(br_hist, key=lambda x: x["date"])[-5:]
         recent3 = [float(x["up_ratio"]) for x in br_hist[-3:]]
         ma3_val = round(sum(recent3) / len(recent3), 1) if recent3 else up_now
@@ -1973,7 +2017,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V28.3_SSOT", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V29.0_SSOT", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2580,7 +2624,19 @@ def main():
         s2_st = (r.get("sys2_card") or {}).get("status", "NO_MATCH")
         active_w = 3 if (s1_st in ("BUY_TRIGGER", "T1_WAIT_DIP", "T0_READY") or s2_st in ("BUY_TRIGGER", "T1_WAIT_DIP", "T0_READY", "T0_TAIL_WATCH")) else (2 if r.get("hold_cost") else (1 if s1_st == "WAIT_LW" else 0))
         prio_inv = 10 - min(int((r.get("sys1_card") or {}).get("priority", 9)), int((r.get("sys2_card") or {}).get("priority", 9)))
-        return (active_w, 1 if r.get("dual_resonance") else 0, 1 if r.get("is_prime5") else 0, prio_inv, float(r.get("rank_score") or 0), float((r.get("sys2_card") or {}).get("score") or 0))
+        _flt = v98.STRATEGY_RULES.get("filters") or {}
+        _da = r.get("deep_audit") or {}
+        _ov05 = v98.to_float(_da.get("ov_0_5_pct"), 15.0)
+        _p250 = v98.to_float(r.get("pos_250"), 50.0)
+        _mv = v98.to_float(r.get("mv"), 100.0)
+        _sec_cnt = int((r.get("sector_info") or {}).get("peer_sig_cnt") or 0)
+        bull_pts = (
+            (2 if _ov05 <= float(_flt.get("bull_ov05_max_pct", 8.0)) else 0)
+            + (2 if _p250 <= float(_flt.get("bull_pos250_max_pct", 45.0)) else 0)
+            + (1 if 15.0 <= _mv <= float(_flt.get("bull_mv_max_yi", 80.0)) else 0)
+            + (2 if _sec_cnt >= 2 else 0)
+        )
+        return (active_w, 1 if r.get("dual_resonance") else 0, 1 if r.get("is_prime5") else 0, prio_inv, bull_pts, float(r.get("rank_score") or 0), float((r.get("sys2_card") or {}).get("score") or 0))
 
     rows.sort(key=_row_sort_key, reverse=True)
 
@@ -2640,7 +2696,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V28.3_SSOT",
+        "version": "V29.0_SSOT",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
