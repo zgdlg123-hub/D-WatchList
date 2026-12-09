@@ -1817,24 +1817,25 @@ def calc_safety_grade(s, i, is_loss=False, is_low_val=False):
 
 
 def _has_common_fatal_risk(s, i):
-    """共用排雷底座：七大硬风控一票否决"""
-    return bool(
-        s["brk"][i] or s["nuke"][i] or s["touch_fail"][i] or s["mine_all"][i] or s["bleed"][i] or s["touch_sell"][i]
-        or s["m_luo"][i] or s["zj_luo"][i] or s["zj_po"][i] or s["zj_che"][i] or s["zj_blue"][i]
-        or s["rs_luo_raw"][i] or s["r_po"][i] or s["r_zha"][i] or s["r_lei"][i] or s["r_luo"][i] or s["r_yin"][i]
-        or (s["rs_che_raw"][i] and not (s["m_xi"][i] or s["zj_xi"][i] or s["rs_xi"][i]))
-    )
+    """V28.0 精准硬风控一票否决（剔除普通资金绿柱/轻度回落误杀，仅锁定真正核按钮/炸板/有效破位/严重派发雷）"""
+    pct_i = _sf(s["pct"][i], 0.0) if "pct" in s else 0.0
+    strong_up = bool(pct_i >= 2.5 and float(s["C"][i]) >= float(s["O"][i]) and (not bool(s["touch_fail"][i])))
+    hard_break = bool(s["brk"][i] or s["nuke"][i] or s["touch_fail"][i] or s["r_zha"][i] or s["m_po"][i] or s["r_po"][i])
+    severe_dump = bool((s["mine_all"][i] or s["r_lei"][i] or s["m_luo"][i] or s["r_luo"][i]) and (not strong_up))
+    return bool(hard_break or severe_dump)
 
 
 def calc_bad_tags(s, i):
     red_tags = []
+    pct_i = _sf(s["pct"][i], 0.0) if "pct" in s else 0.0
+    strong_up = bool(pct_i >= 2.5 and float(s["C"][i]) >= float(s["O"][i]) and (not bool(s["touch_fail"][i])))
     def _m2(k):
         return (k in s) and (int(s[k][i]) in (3, 5, 6, 7))
-    if bool(s["r_lei"][i]) or bool(s["mine_all"][i]) or _m2("ortho_neg_lei"):
+    if (bool(s["r_lei"][i]) or bool(s["mine_all"][i]) or _m2("ortho_neg_lei")) and (not strong_up):
         red_tags.append("雷")
-    if bool(s["r_zha"][i]) or _m2("ortho_neg_zha"):
+    if bool(s["r_zha"][i]) or bool(s["touch_fail"][i]) or _m2("ortho_neg_zha"):
         red_tags.append("炸")
-    if bool(s["m_luo"][i]) or bool(s["zj_luo"][i]) or bool(s["r_luo"][i]) or _m2("ortho_neg_luo"):
+    if (bool(s["m_luo"][i]) or bool(s["zj_luo"][i]) or bool(s["r_luo"][i]) or _m2("ortho_neg_luo")) and (not strong_up):
         red_tags.append("落")
     if bool(s["m_po"][i]) or bool(s["zj_po"][i]) or bool(s["r_po"][i]) or _m2("ortho_neg_po"):
         red_tags.append("破")
@@ -1848,7 +1849,8 @@ def calc_bad_tags(s, i):
 
 def calc_bad_reasons(s, i):
     reasons = []
-    if bool(s["r_lei"][i]) or bool(s["mine_all"][i]):
+    rt_now, _ = calc_bad_tags(s, i)
+    if "雷" in rt_now:
         lei_parts = []
         if bool(s["stag3"][i]):
             lei_parts.append("3日爆量换手滞涨")
@@ -1869,10 +1871,12 @@ def calc_bad_reasons(s, i):
         if not lei_parts:
             lei_parts.append("盘面放量滞涨/高位派发预警")
         reasons.append(f"【雷】{' + '.join(lei_parts)}")
-    if bool(s["m_luo"][i]) or bool(s["zj_luo"][i]) or bool(s["r_luo"][i]):
+    if "炸" in rt_now:
+        reasons.append("【炸】冲高炸板或巨量砸盘大面")
+    if "落" in rt_now:
         win_v = _sf(s["winner"][i], 0.0)
         reasons.append(f"【落】高位获利盘({win_v:.0f}%)放量派发/顶背离")
-    if bool(s["m_po"][i]) or bool(s["zj_po"][i]) or bool(s["r_po"][i]):
+    if "破" in rt_now:
         reasons.append("【破】放量收阴有效跌破生命线/资金破零轴")
     return reasons
 
@@ -2750,29 +2754,61 @@ def analyze_stock_v98(
     c1_marks, c2_marks, c4_pos_bars, c4_neg_bars, c2_bars = [], [], [], [], []
     l_rows = [[] for _ in range(6)]
     O, H, L, C = s["O"], s["H"], s["L"], s["C"]
+    _red_col_map = {"炸": "#ef4444", "雷": "#f97316", "落": "#ff4dff", "破": "#00d966", "压": "#60a5fa", "撤": "#22c55e"}
     for k in range(st, n):
         idx_k = k - st
-        # V26.2 严格独立四图 · 统一12单汉字(正:底/启/吸/推/突/攻 | 负:压/撤/落/雷/炸/破)，每图按各自维度独立出字！
-        for flag, lbl, col, pos in [
-            (s["o1_qi"][k], "启", "#facc15", "low"),
-            (s["o1_tu"][k], "突", "#38bdf8", "low"),
-            (s["o1_gong"][k], "攻", "#ff3b30", "low"),
-            (s["o1_tui"][k], "推", "#00e5ff", "low"),
-            (s["o1_xi"][k], "吸", "#4ade80", "low"),
-            (s["o1_di"][k], "底", "#94a3b8", "low"),
-            (s["o1_zha"][k], "炸", "#ef4444", "high"),
-            (s["o1_lei"][k], "雷", "#f97316", "high"),
-            (s["o1_luo"][k], "落", "#ff4dff", "high"),
-            (s["o1_po"][k], "破", "#00d966", "high"),
-            (s["o1_ya"][k], "压", "#60a5fa", "high"),
-            (s["o1_che"][k], "撤", "#22c55e", "high"),
+        # V28.0 表图 100% 同步 + 同柱同侧多字合并防叠死（列表有雷/炸/落/破/启/底，主图必然清晰可见！）
+        low_lbls, low_col = [], "#facc15"
+        for flag, lbl, col in [
+            (s["o1_qi"][k], "启", "#facc15"),
+            (s["o1_tu"][k], "突", "#38bdf8"),
+            (s["o1_gong"][k], "攻", "#ff3b30"),
+            (s["o1_tui"][k], "推", "#00e5ff"),
+            (s["o1_xi"][k], "吸", "#4ade80"),
+            (s["o1_di"][k], "底", "#94a3b8"),
         ]:
-            if flag:
-                c1_marks.append([idx_k, clean_num(L[k] * 0.985 if pos == "low" else H[k] * 1.015), lbl, col, pos])
+            if flag and lbl not in low_lbls:
+                if not low_lbls:
+                    low_col = col
+                low_lbls.append(lbl)
+        # 若图2/图4共振出「启/突/底」但图1未单出，自动回显到主图底侧，杜绝表上有字图上无字
+        if not low_lbls:
+            if int(s["ortho_qi_mask"][k]) in (3, 5, 6, 7) or (k == n - 1 and pool in ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "PRIME_QI")):
+                low_lbls.append("启"); low_col = "#facc15"
+            elif k == n - 1 and pool in ("TU_DEEP", "TU_6L"):
+                low_lbls.append("突"); low_col = "#38bdf8"
+            elif bool(s["o2_di"][k]) and bool(s["o4_di"][k]):
+                low_lbls.append("底"); low_col = "#94a3b8"
+        if low_lbls:
+            c1_marks.append([idx_k, clean_num(L[k] * 0.988), "·".join(low_lbls[:2]), low_col, "low"])
+
+        high_lbls, high_col = [], "#ef4444"
+        rt_k, _ = calc_bad_tags(s, k)
+        for lbl in rt_k:
+            if lbl not in high_lbls:
+                if not high_lbls:
+                    high_col = _red_col_map.get(lbl, "#ef4444")
+                high_lbls.append(lbl)
+        for flag, lbl, col in [
+            (s["o1_zha"][k], "炸", "#ef4444"),
+            (s["o1_lei"][k], "雷", "#f97316"),
+            (s["o1_luo"][k], "落", "#ff4dff"),
+            (s["o1_po"][k], "破", "#00d966"),
+            (s["o1_ya"][k], "压", "#60a5fa"),
+            (s["o1_che"][k], "撤", "#22c55e"),
+        ]:
+            if flag and lbl not in high_lbls:
+                if not high_lbls:
+                    high_col = col
+                high_lbls.append(lbl)
+        if high_lbls:
+            c1_marks.append([idx_k, clean_num(H[k] * 1.012), "·".join(high_lbls[:3]), high_col, "high"])
+
         zf = _sf(s["zj_flow"][k])
         zf_p = _sf(s["zj_flow"][k - 1]) if k > 0 else zf
         zcol = "#ff3b30" if (zf >= 0 and zf >= zf_p) else ("#ffd60a" if zf >= 0 else ("#00e5ff" if zf > zf_p else "#2f7cff"))
         c2_bars.append({"value": clean_num(zf, 1), "itemStyle": {"color": zcol}})
+        c2_up, c2_up_col, c2_dn, c2_dn_col = [], "#facc15", [], "#ef4444"
         for flag, lbl, col, side in [
             (s["o2_qi"][k], "启", "#facc15", 1),
             (s["o2_tu"][k], "突", "#38bdf8", 1),
@@ -2788,8 +2824,18 @@ def analyze_stock_v98(
             (s["o2_che"][k], "撤", "#22c55e", -1),
         ]:
             if flag:
-                yv = max(zf, 0) + 6 if side > 0 else min(zf, 0) - 6
-                c2_marks.append([idx_k, clean_num(yv, 1), lbl, col])
+                if side > 0 and lbl not in c2_up:
+                    if not c2_up:
+                        c2_up_col = col
+                    c2_up.append(lbl)
+                elif side < 0 and lbl not in c2_dn:
+                    if not c2_dn:
+                        c2_dn_col = col
+                    c2_dn.append(lbl)
+        if c2_up:
+            c2_marks.append([idx_k, clean_num(max(zf, 0) + 6, 1), "·".join(c2_up[:2]), c2_up_col])
+        if c2_dn:
+            c2_marks.append([idx_k, clean_num(min(zf, 0) - 6, 1), "·".join(c2_dn[:2]), c2_dn_col])
         l3c = "#ff3b30" if s["l3"][k] else ("#00e5ff" if s["vol_shrink"][k] else ("#ffd60a" if s["vol_hot"][k] else "#555555"))
         row_cols = [
             "#ff3b30" if s["l1"][k] else "#00a844",
