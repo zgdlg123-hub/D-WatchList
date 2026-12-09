@@ -1,5 +1,13 @@
 [
   {
+    "code": "000409",
+    "name": "云鼎科技",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-09"
+  },
+  {
     "code": "000062",
     "name": "深圳华强",
     "group": "手动自选",
