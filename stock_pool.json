@@ -315,7 +315,16 @@
     "signal_pct": 4.1,
     "signal_win": 32.2,
     "signal_turn": 2.8,
-    "real_industry": "医药商业"
+    "real_industry": "医药商业",
+    "hold_cost": 8.823,
+    "hold_peak": 8.84,
+    "hold_date": "2026-12-09",
+    "hold_strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_v25_smart",
+      "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
+    }
   },
   {
     "code": "601218",
