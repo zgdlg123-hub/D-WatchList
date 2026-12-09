@@ -3106,13 +3106,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 09:46:20",
-    "note": "四核守护第0/4天（浮盈-1.93%）",
+    "note": "四核守护第0/4天（浮盈-2.77%）",
     "entry_date": "2026-12-09",
     "entry_price": 17.9,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -1.93,
-    "alt_ret": -1.93
+    "primary_ret": -2.77,
+    "alt_ret": -2.77
   },
   "SYS1_QUAD|2026-12-08|002780": {
     "id": "SYS1_QUAD|2026-12-08|002780",
@@ -3151,13 +3151,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 10:18:57",
-    "note": "四核守护第0/4天（浮盈-0.80%）",
+    "note": "四核守护第0/4天（浮盈-1.95%）",
     "entry_date": "2026-12-09",
     "entry_price": 25.16,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -0.8,
-    "alt_ret": -0.8
+    "primary_ret": -1.95,
+    "alt_ret": -1.95
   },
   "SYS1_QUAD|2026-12-08|002149": {
     "id": "SYS1_QUAD|2026-12-08|002149",
@@ -3336,13 +3336,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 10:50:14",
-    "note": "四核守护第0/4天（浮盈+0.13%）",
+    "note": "四核守护第0/4天（浮盈-0.53%）",
     "entry_date": "2026-12-09",
     "entry_price": 3.0,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 0.13,
-    "alt_ret": 0.13
+    "primary_ret": -0.53,
+    "alt_ret": -0.53
   },
   "SYS1_QUAD|2026-12-08|603507": {
     "id": "SYS1_QUAD|2026-12-08|603507",
@@ -3381,13 +3381,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈-0.68%）",
+    "note": "四核守护第0/4天（浮盈-2.13%）",
     "entry_date": "2026-12-09",
     "entry_price": 4.15,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -0.68,
-    "alt_ret": -0.68
+    "primary_ret": -2.13,
+    "alt_ret": -2.13
   },
   "SYS1_QUAD|2026-12-08|600613": {
     "id": "SYS1_QUAD|2026-12-08|600613",
@@ -3406,13 +3406,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈+0.34%）",
+    "note": "四核守护第0/4天（浮盈-1.81%）",
     "entry_date": "2026-12-09",
     "entry_price": 5.58,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 0.34,
-    "alt_ret": 0.34
+    "primary_ret": -1.81,
+    "alt_ret": -1.81
   },
   "SYS1_QUAD|2026-12-08|000523": {
     "id": "SYS1_QUAD|2026-12-08|000523",
@@ -3431,13 +3431,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈-1.29%）",
+    "note": "四核守护第0/4天（浮盈-3.10%）",
     "entry_date": "2026-12-09",
     "entry_price": 2.76,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -1.29,
-    "alt_ret": -1.29
+    "primary_ret": -3.1,
+    "alt_ret": -3.1
   },
   "SYS1_QUAD|2026-12-08|603165": {
     "id": "SYS1_QUAD|2026-12-08|603165",
@@ -3476,13 +3476,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈+0.07%）",
+    "note": "四核守护第0/4天（浮盈-2.11%）",
     "entry_date": "2026-12-09",
     "entry_price": 7.33,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 0.07,
-    "alt_ret": 0.07
+    "primary_ret": -2.11,
+    "alt_ret": -2.11
   },
   "SYS1_QUAD|2026-12-08|002716": {
     "id": "SYS1_QUAD|2026-12-08|002716",
@@ -3501,13 +3501,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈-0.92%）",
+    "note": "四核守护第0/4天（浮盈-0.63%）",
     "entry_date": "2026-12-09",
     "entry_price": 6.97,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -0.92,
-    "alt_ret": -0.92
+    "primary_ret": -0.63,
+    "alt_ret": -0.63
   },
   "SYS1_QUAD|2026-12-08|002615": {
     "id": "SYS1_QUAD|2026-12-08|002615",
@@ -3546,13 +3546,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈-4.31%）",
+    "note": "四核守护第0/4天（浮盈-7.21%）",
     "entry_date": "2026-12-09",
     "entry_price": 10.7,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -4.31,
-    "alt_ret": -4.31
+    "primary_ret": -7.21,
+    "alt_ret": -7.21
   },
   "SYS1_QUAD|2026-12-08|001266": {
     "id": "SYS1_QUAD|2026-12-08|001266",
@@ -3571,13 +3571,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈+0.44%）",
+    "note": "四核守护第0/4天（浮盈-0.47%）",
     "entry_date": "2026-12-09",
     "entry_price": 29.58,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 0.44,
-    "alt_ret": 0.44
+    "primary_ret": -0.47,
+    "alt_ret": -0.47
   },
   "SYS1_QUAD|2026-12-08|002264": {
     "id": "SYS1_QUAD|2026-12-08|002264",
@@ -3616,13 +3616,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈+0.42%）",
+    "note": "四核守护第0/4天（浮盈-1.43%）",
     "entry_date": "2026-12-09",
     "entry_price": 11.34,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 0.42,
-    "alt_ret": 0.42
+    "primary_ret": -1.43,
+    "alt_ret": -1.43
   },
   "SYS1_QUAD|2026-12-08|001210": {
     "id": "SYS1_QUAD|2026-12-08|001210",
@@ -3661,13 +3661,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:03:53",
-    "note": "四核守护第0/4天（浮盈-0.75%）",
+    "note": "四核守护第0/4天（浮盈-0.47%）",
     "entry_date": "2026-12-09",
     "entry_price": 18.19,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -0.75,
-    "alt_ret": -0.75
+    "primary_ret": -0.47,
+    "alt_ret": -0.47
   },
   "SYS1_QUAD|2026-12-08|001376": {
     "id": "SYS1_QUAD|2026-12-08|001376",
@@ -3746,13 +3746,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:31:44",
-    "note": "四核守护第0/4天（浮盈-1.39%）",
+    "note": "四核守护第0/4天（浮盈-3.18%）",
     "entry_date": "2026-12-09",
     "entry_price": 6.71,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -1.39,
-    "alt_ret": -1.39
+    "primary_ret": -3.18,
+    "alt_ret": -3.18
   },
   "SYS1_QUAD|2026-12-08|000595": {
     "id": "SYS1_QUAD|2026-12-08|000595",
@@ -3791,13 +3791,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:31:44",
-    "note": "四核守护第0/4天（浮盈-0.93%）",
+    "note": "四核守护第0/4天（浮盈-2.40%）",
     "entry_date": "2026-12-09",
     "entry_price": 2.73,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -0.93,
-    "alt_ret": -0.93
+    "primary_ret": -2.4,
+    "alt_ret": -2.4
   },
   "SYS1_QUAD|2026-12-08|000612": {
     "id": "SYS1_QUAD|2026-12-08|000612",
@@ -3816,13 +3816,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 11:31:44",
-    "note": "四核守护第0/4天（浮盈-1.07%）",
+    "note": "四核守护第0/4天（浮盈-1.19%）",
     "entry_date": "2026-12-09",
     "entry_price": 8.08,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -1.07,
-    "alt_ret": -1.07
+    "primary_ret": -1.19,
+    "alt_ret": -1.19
   },
   "SYS1_QUAD|2026-12-08|002342": {
     "id": "SYS1_QUAD|2026-12-08|002342",
@@ -3881,13 +3881,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 13:12:10",
-    "note": "四核守护第0/4天（浮盈-0.32%）",
+    "note": "四核守护第0/4天（浮盈-2.81%）",
     "entry_date": "2026-12-09",
     "entry_price": 8.04,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -0.32,
-    "alt_ret": -0.32
+    "primary_ret": -2.81,
+    "alt_ret": -2.81
   },
   "SYS1_QUAD|2026-12-08|600108": {
     "id": "SYS1_QUAD|2026-12-08|600108",
@@ -3926,13 +3926,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 14:30:30",
-    "note": "四核守护第0/4天（浮盈+0.49%）",
+    "note": "四核守护第0/4天（浮盈-0.20%）",
     "entry_date": "2026-12-09",
     "entry_price": 8.75,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 0.49,
-    "alt_ret": 0.49
+    "primary_ret": -0.2,
+    "alt_ret": -0.2
   },
   "SYS1_QUAD|2026-12-08|601218": {
     "id": "SYS1_QUAD|2026-12-08|601218",
@@ -3991,13 +3991,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 14:33:32",
-    "note": "四核守护第0/4天（浮盈+0.40%）",
+    "note": "四核守护第0/4天（浮盈-1.70%）",
     "entry_date": "2026-12-09",
     "entry_price": 3.34,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 0.4,
-    "alt_ret": 0.4
+    "primary_ret": -1.7,
+    "alt_ret": -1.7
   },
   "SYS1_QUAD|2026-12-08|000036": {
     "id": "SYS1_QUAD|2026-12-08|000036",
@@ -4016,13 +4016,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 14:45:16",
-    "note": "四核守护第0/4天（浮盈-0.85%）",
+    "note": "四核守护第0/4天（浮盈-2.14%）",
     "entry_date": "2026-12-09",
     "entry_price": 3.09,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -0.85,
-    "alt_ret": -0.85
+    "primary_ret": -2.14,
+    "alt_ret": -2.14
   },
   "SYS1_QUAD|2026-12-08|002695": {
     "id": "SYS1_QUAD|2026-12-08|002695",
@@ -4041,13 +4041,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 14:45:16",
-    "note": "四核守护第0/4天（浮盈-1.85%）",
+    "note": "四核守护第0/4天（浮盈-3.24%）",
     "entry_date": "2026-12-09",
     "entry_price": 7.9,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -1.85,
-    "alt_ret": -1.85
+    "primary_ret": -3.24,
+    "alt_ret": -3.24
   },
   "SYS1_QUAD|2026-12-08|603380": {
     "id": "SYS1_QUAD|2026-12-08|603380",
@@ -4066,13 +4066,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 14:45:16",
-    "note": "四核守护第0/4天（浮盈+0.84%）",
+    "note": "四核守护第0/4天（浮盈-1.41%）",
     "entry_date": "2026-12-09",
     "entry_price": 24.06,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": 0.84,
-    "alt_ret": 0.84
+    "primary_ret": -1.41,
+    "alt_ret": -1.41
   },
   "SYS1_QUAD|2026-12-08|001225": {
     "id": "SYS1_QUAD|2026-12-08|001225",
@@ -4091,13 +4091,13 @@
     "lw_tier": "none",
     "status": "OPEN",
     "archived_at": "2026-12-08 15:48:40",
-    "note": "四核守护第0/4天（浮盈-0.27%）",
+    "note": "四核守护第0/4天（浮盈-2.64%）",
     "entry_date": "2026-12-09",
     "entry_price": 27.88,
     "exit_date": "",
     "hold_days": 0,
-    "primary_ret": -0.27,
-    "alt_ret": -0.27
+    "primary_ret": -2.64,
+    "alt_ret": -2.64
   },
   "SYS1_QUAD|2026-12-09|002549": {
     "id": "SYS1_QUAD|2026-12-09|002549",
