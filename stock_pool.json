@@ -1,28 +1,5 @@
 [
   {
-    "code": "001210",
-    "name": "金房能源",
-    "group": "🥈四核2级·次强(正交启)",
-    "source": "auto",
-    "added_date": "2026-12-08",
-    "hit_times": 1,
-    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 16.7,
-    "res_price": 18.25,
-    "signal_pool": "ORTHO_QI",
-    "signal_date": "2026-12-08",
-    "signal_close": 17.43,
-    "signal_score": 58,
-    "signal_stop": 16.7,
-    "signal_word": "四核2级·正交启",
-    "signal_reason": "主图+量资筹",
-    "signal_prime5": false,
-    "signal_pct": 6.67,
-    "signal_win": 27.4,
-    "signal_turn": 4.0,
-    "real_industry": "电力"
-  },
-  {
     "code": "000062",
     "name": "深圳华强",
     "group": "手动自选",
@@ -45,7 +22,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-08"
+    "added_date": "2026-12-08",
+    "real_industry": "工程机械"
   },
   {
     "code": "603112",
@@ -53,7 +31,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-08"
+    "added_date": "2026-12-08",
+    "real_industry": "家电零部件"
   },
   {
     "code": "603080",
@@ -61,7 +40,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-08"
+    "added_date": "2026-12-08",
+    "real_industry": "燃气"
   },
   {
     "code": "603040",
@@ -69,7 +49,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-08"
+    "added_date": "2026-12-08",
+    "real_industry": "汽车零部件"
   },
   {
     "code": "603038",
@@ -77,7 +58,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-08"
+    "added_date": "2026-12-08",
+    "real_industry": "装修建材"
   },
   {
     "code": "601579",
@@ -85,7 +67,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-08"
+    "added_date": "2026-12-08",
+    "real_industry": "非白酒"
   },
   {
     "code": "002855",
@@ -93,7 +76,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-08"
+    "added_date": "2026-12-08",
+    "real_industry": "消费电子"
   },
   {
     "code": "001306",
@@ -147,7 +131,8 @@
     "signal_prime5": false,
     "signal_pct": 4.99,
     "signal_win": 38.9,
-    "signal_turn": 8.4
+    "signal_turn": 8.4,
+    "real_industry": "一般零售"
   },
   {
     "code": "603101",
@@ -169,7 +154,8 @@
     "signal_prime5": true,
     "signal_pct": 4.29,
     "signal_win": 30.6,
-    "signal_turn": 2.0
+    "signal_turn": 2.0,
+    "real_industry": "一般零售"
   },
   {
     "code": "000036",
@@ -236,7 +222,8 @@
     "signal_prime5": false,
     "signal_pct": 7.22,
     "signal_win": 18.9,
-    "signal_turn": 1.6
+    "signal_turn": 1.6,
+    "real_industry": "消费电子"
   },
   {
     "code": "002419",
@@ -280,7 +267,8 @@
     "signal_prime5": true,
     "signal_pct": 3.66,
     "signal_win": 19.8,
-    "signal_turn": 2.4
+    "signal_turn": 2.4,
+    "real_industry": "造纸"
   },
   {
     "code": "002296",
@@ -370,7 +358,8 @@
     "signal_prime5": true,
     "signal_pct": 4.1,
     "signal_win": 32.2,
-    "signal_turn": 2.8
+    "signal_turn": 2.8,
+    "real_industry": "医药商业"
   },
   {
     "code": "601218",
@@ -392,7 +381,8 @@
     "signal_prime5": false,
     "signal_pct": 4.91,
     "signal_win": 19.0,
-    "signal_turn": 2.6
+    "signal_turn": 2.6,
+    "real_industry": "风电设备"
   },
   {
     "code": "601890",
@@ -414,7 +404,8 @@
     "signal_prime5": false,
     "signal_pct": 3.72,
     "signal_win": 20.5,
-    "signal_turn": 1.6
+    "signal_turn": 1.6,
+    "real_industry": "航海装备Ⅱ"
   },
   {
     "code": "002342",
@@ -527,7 +518,8 @@
     "signal_prime5": false,
     "signal_pct": 4.24,
     "signal_win": 50.9,
-    "signal_turn": 4.0
+    "signal_turn": 4.0,
+    "real_industry": "医药商业"
   },
   {
     "code": "600613",
@@ -549,7 +541,8 @@
     "signal_prime5": false,
     "signal_pct": 6.48,
     "signal_win": 38.9,
-    "signal_turn": 4.5
+    "signal_turn": 4.5,
+    "real_industry": "化学制药"
   },
   {
     "code": "600661",
@@ -571,7 +564,8 @@
     "signal_prime5": false,
     "signal_pct": 5.08,
     "signal_win": 29.2,
-    "signal_turn": 3.1
+    "signal_turn": 3.1,
+    "real_industry": "教育"
   },
   {
     "code": "603507",
@@ -593,7 +587,8 @@
     "signal_prime5": false,
     "signal_pct": 4.83,
     "signal_win": 20.4,
-    "signal_turn": 1.9
+    "signal_turn": 1.9,
+    "real_industry": "风电设备"
   },
   {
     "code": "002215",
@@ -647,7 +642,8 @@
       "rule_id": "sys1_v25_smart",
       "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
     },
-    "hold_dd_pct": 3.5
+    "hold_dd_pct": 3.5,
+    "real_industry": "服装家纺"
   },
   {
     "code": "605208",
@@ -669,7 +665,8 @@
     "signal_prime5": false,
     "signal_pct": 3.6,
     "signal_win": 24.1,
-    "signal_turn": 2.4
+    "signal_turn": 2.4,
+    "real_industry": "工业金属"
   },
   {
     "code": "002078",
