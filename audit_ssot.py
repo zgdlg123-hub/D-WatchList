@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V28.3.1 跑绿定版)
+三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V29.0 跑绿定版)
 用法: python audit_ssot.py
 直接挂载到 GitHub Actions (.github/workflows/system.yml) 的打包前步骤；
 只要发现任何旧参数残留、字段脱节、语法错误或前后端数值偏差 != 0.00，立刻退出码 1 拦截上线！
@@ -40,7 +40,6 @@ def _load_py_module(mod_name, file_path):
 
 
 def _ensure_optional_companion_stubs():
-    """真实仓库存在伴随模块时优先加载真模块；独立沙盒缺少时按需注入最小只读 stub"""
     stubs = {
         "laowang_engine": {"HISTORY_FILE": "laowang_history.json"},
         "sys2_core": {
@@ -79,8 +78,17 @@ def _make_dummy_series(ref: float) -> dict:
 
 
 def _extract_py_func_src(src: str, fn_name: str) -> str:
-    m = re.search(rf"^def {re.escape(fn_name)}\b[\s\S]*?(?=\n(?:def |class |# ={{10,}})|\Z)", src, re.M)
-    return m.group(0) if m else ""
+    hdr = f"def {fn_name}("
+    start = src.find("\n" + hdr)
+    if start == -1:
+        start = src.find(hdr)
+    if start == -1:
+        return ""
+    nxt_def = src.find("\ndef ", start + len(hdr))
+    nxt_cls = src.find("\nclass ", start + len(hdr))
+    cands = [p for p in (nxt_def, nxt_cls) if p != -1]
+    end = min(cands) if cands else len(src)
+    return src[start:end]
 
 
 def _extract_js_func_src(html_src: str, fn_name: str) -> str:
@@ -93,10 +101,10 @@ def _extract_js_func_src(html_src: str, fn_name: str) -> str:
 
 
 def main():
-    rules_path = _pick("strategy_rules.json", "strategy_rules_V283_2_SSOT.json.txt", "strategy_rules_V283_1_SSOT.json.txt", "strategy_rules_V283_SSOT.json.txt")
-    core_path = _pick("core_v98.py", "core_v98_V283_2_SSOT.py.txt", "core_v98_V283_1_SSOT.py.txt", "core_v98_V283_SSOT.py.txt")
-    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V283_2_SSOT.py.txt", "watch_dashboard_V283_1_SSOT.py.txt", "watch_dashboard_V283_SSOT.py.txt")
-    html_path = _pick("dashboard_template.html", "dashboard_template_V283_2_SSOT.html.txt", "dashboard_template_V283_1_SSOT.html.txt", "dashboard_template_V283_SSOT.html.txt")
+    rules_path = _pick("strategy_rules.json", "strategy_rules_V290_SSOT.json.txt")
+    core_path = _pick("core_v98.py", "core_v98_V290_SSOT.py.txt")
+    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V290_SSOT.py.txt")
+    html_path = _pick("dashboard_template.html", "dashboard_template_V290_SSOT.html.txt")
 
     errors = []
 
@@ -217,7 +225,7 @@ def main():
                 f"(lo={exp_lo}, lim={exp_lim}, hi={exp_hi}, stop={exp_stp}, hold_stop={exp_hold_stp})"
             )
 
-    _verify_all_pools(rules, "默认V28.3")
+    _verify_all_pools(rules, "默认V29.0")
 
     print("\n=== [4/5] 改1行全栈自动联动压力测试 (热修改 strategy_rules.json) ===")
     mutated = json.loads(json.dumps(rules))
