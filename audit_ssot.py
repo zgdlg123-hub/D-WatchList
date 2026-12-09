@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V29.0 跑绿定版)
+三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V29.2 跑绿定版)
 用法: python audit_ssot.py
 直接挂载到 GitHub Actions (.github/workflows/system.yml) 的打包前步骤；
 只要发现任何旧参数残留、字段脱节、语法错误或前后端数值偏差 != 0.00，立刻退出码 1 拦截上线！
@@ -101,10 +101,10 @@ def _extract_js_func_src(html_src: str, fn_name: str) -> str:
 
 
 def main():
-    rules_path = _pick("strategy_rules.json", "strategy_rules_V290_SSOT.json.txt")
-    core_path = _pick("core_v98.py", "core_v98_V290_SSOT.py.txt")
-    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V290_SSOT.py.txt")
-    html_path = _pick("dashboard_template.html", "dashboard_template_V290_SSOT.html.txt")
+    rules_path = _pick("strategy_rules.json", "strategy_rules_V292_SSOT.json.txt")
+    core_path = _pick("core_v98.py", "core_v98_V292_SSOT.py.txt")
+    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V292_SSOT.py.txt")
+    html_path = _pick("dashboard_template.html", "dashboard_template_V292_SSOT.html.txt")
 
     errors = []
 
@@ -182,7 +182,7 @@ def main():
     if m_def:
         fe_def = json.loads(m_def.group(1))
         check(
-            fe_def["pools"] == rules["pools"] and fe_def["filters"] == rules["filters"],
+            fe_def["pools"] == rules["pools"] and fe_def["filters"] == rules["filters"] and fe_def.get("vwap_guard") == rules.get("vwap_guard") and fe_def.get("em_flow_veto") == rules.get("em_flow_veto"),
             "前端内置兜底 DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致"
         )
 
@@ -225,7 +225,7 @@ def main():
                 f"(lo={exp_lo}, lim={exp_lim}, hi={exp_hi}, stop={exp_stp}, hold_stop={exp_hold_stp})"
             )
 
-    _verify_all_pools(rules, "默认V29.0")
+    _verify_all_pools(rules, "默认V29.2")
 
     print("\n=== [4/5] 改1行全栈自动联动压力测试 (热修改 strategy_rules.json) ===")
     mutated = json.loads(json.dumps(rules))
@@ -255,8 +255,8 @@ def main():
     fn_open = _extract_js_func_src(html_src, "getOpenDecisionBreakdown")
     fn_ruler = _extract_js_func_src(html_src, "getEffectiveRulerForStock")
     check(
-        bool(fn_guard) and "getPoolRule(track)" in fn_guard and "_pctMul(trackMeta.baseStop)" in fn_guard,
-        "evalHoldingGuardV278 已 100% 接入 getPoolRule()"
+        bool(fn_guard) and "getPoolRule(track)" in fn_guard and "getVwapGuardRule()" in fn_guard and "_pctMul(trackMeta.baseStop)" in fn_guard,
+        "evalHoldingGuardV278 已 100% 接入 getPoolRule() + getVwapGuardRule(S5)"
     )
     check(
         bool(fn_open) and 'getPoolRule("S1A")' in fn_open and 'getPoolRule("S1B")' in fn_open
