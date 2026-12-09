@@ -1,7 +1,7 @@
 {
-  "version": "V29.0_SSOT",
-  "updated_at": "2026-12-09",
-  "description": "三核实战驾驶舱 V29.0 全栈唯一配置真源（485万根6年三轮实测定型：情绪三色总闸 + 分池提纯 + 2日超短快刀与卖半骑龙）",
+  "version": "V29.2_SSOT",
+  "updated_at": "2026-12-10",
+  "description": "三核实战驾驶舱 V29.2 全栈唯一配置真源（485万根6年+22.6万东财主力+8千分时实测定型：情绪三色总闸 + 分池提纯 + 10:30浮亏破分时均价S5防守 + 东财5日/今日主力排雷）",
   "pools": {
     "S1A": {
       "name": "四核精锐",
@@ -161,5 +161,18 @@
     "bull_ov05_max_pct": 8,
     "bull_pos250_max_pct": 45,
     "bull_mv_max_yi": 80
+  },
+  "vwap_guard": {
+    "enabled": true,
+    "start_hm": "10:30",
+    "drop_pct": 0.8,
+    "loss_only": true,
+    "exempt_zt": true
+  },
+  "em_flow_veto": {
+    "enabled": true,
+    "dump_pct": -3,
+    "overheat_pct": 10,
+    "overheat_turn_pct": 12
   }
 }
