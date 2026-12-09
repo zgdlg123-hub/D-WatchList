@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V28.3.1 跑绿定版)
+用法: python audit_ssot.py
+直接挂载到 GitHub Actions (.github/workflows/system.yml) 的打包前步骤；
+只要发现任何旧参数残留、字段脱节、语法错误或前后端数值偏差 != 0.00，立刻退出码 1 拦截上线！
+"""
+import ast
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+
+import numpy as np
+
+
+def _pick(*candidates):
+    for p in candidates:
+        if p and os.path.exists(p):
+            return p
+    raise FileNotFoundError(f"缺少文件: {' / '.join(candidates)}")
+
+
+def _load_py_module(mod_name, file_path):
+    loader = importlib.machinery.SourceFileLoader(mod_name, file_path)
+    spec = importlib.util.spec_from_file_location(mod_name, file_path, loader=loader)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"无法加载模块: {mod_name} <- {file_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _ensure_optional_companion_stubs():
+    """真实仓库存在伴随模块时优先加载真模块；独立沙盒缺少时按需注入最小只读 stub"""
+    stubs = {
+        "laowang_engine": {"HISTORY_FILE": "laowang_history.json"},
+        "sys2_core": {
+            "SYS2_CONFIG": {"COND_F05_LOCK": {"default_exit_mode": "M4"}},
+            "V19_3_CONFIG": {"COND_F05_LOCK": {"default_exit_mode": "M4"}},
+        },
+        "sys2_plugin": {},
+    }
+    for mod_name, attrs in stubs.items():
+        if mod_name in sys.modules:
+            continue
+        try:
+            __import__(mod_name)
+        except ImportError:
+            stub = types.ModuleType(mod_name)
+            for k, v in attrs.items():
+                setattr(stub, k, v)
+            sys.modules[mod_name] = stub
+
+
+def _make_dummy_series(ref: float) -> dict:
+    return {
+        "C": np.array([ref, ref], dtype=float),
+        "bbi": np.array([ref * 0.98, ref * 0.98], dtype=float),
+        "today_def_final": np.array([ref * 0.97, ref * 0.97], dtype=float),
+        "tom_def": np.array([ref * 0.97, ref * 0.97], dtype=float),
+        "today_res": np.array([ref * 1.08, ref * 1.08], dtype=float),
+        "tom_res": np.array([ref * 1.08, ref * 1.08], dtype=float),
+        "m_real_res": np.array([ref * 1.08, ref * 1.08], dtype=float),
+        "hard_res": np.array([ref * 1.08, ref * 1.08], dtype=float),
+        "res_is_hard": np.array([False, False], dtype=bool),
+        "up_rail": np.array([ref * 1.08, ref * 1.08], dtype=float),
+        "dn_rail": np.array([ref * 0.95, ref * 0.95], dtype=float),
+        "ma5": np.array([ref * 0.99, ref * 0.99], dtype=float),
+    }
+
+
+def _extract_py_func_src(src: str, fn_name: str) -> str:
+    m = re.search(rf"^def {re.escape(fn_name)}\b[\s\S]*?(?=\n(?:def |class |# ={{10,}})|\Z)", src, re.M)
+    return m.group(0) if m else ""
+
+
+def _extract_js_func_src(html_src: str, fn_name: str) -> str:
+    sig = f"function {fn_name}("
+    pos = html_src.find(sig)
+    if pos < 0:
+        return ""
+    nxt = html_src.find("\nfunction ", pos + len(sig))
+    return html_src[pos:nxt] if nxt > 0 else html_src[pos:]
+
+
+def main():
+    rules_path = _pick("strategy_rules.json", "strategy_rules_V283_2_SSOT.json.txt", "strategy_rules_V283_1_SSOT.json.txt", "strategy_rules_V283_SSOT.json.txt")
+    core_path = _pick("core_v98.py", "core_v98_V283_2_SSOT.py.txt", "core_v98_V283_1_SSOT.py.txt", "core_v98_V283_SSOT.py.txt")
+    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V283_2_SSOT.py.txt", "watch_dashboard_V283_1_SSOT.py.txt", "watch_dashboard_V283_SSOT.py.txt")
+    html_path = _pick("dashboard_template.html", "dashboard_template_V283_2_SSOT.html.txt", "dashboard_template_V283_1_SSOT.html.txt", "dashboard_template_V283_SSOT.html.txt")
+
+    errors = []
+
+    def check(cond, msg):
+        if cond:
+            print(f"  [PASS] {msg}")
+        else:
+            print(f"  [FAIL] {msg}")
+            errors.append(msg)
+
+    print(f"审计目标: rules={rules_path} | core={core_path} | wd={wd_path} | html={html_path}")
+    print("=== [1/5] 配置真源与前后端语法校验 ===")
+    with open(rules_path, "r", encoding="utf-8") as f:
+        rules = json.load(f)
+    check(
+        isinstance(rules.get("pools"), dict) and set(rules["pools"].keys()) >= {"S1A", "S1B", "S2", "S3"},
+        f"strategy_rules.json 结构完整 (version={rules.get('version')})"
+    )
+
+    with open(core_path, "r", encoding="utf-8") as f:
+        core_src = f.read()
+    with open(wd_path, "r", encoding="utf-8") as f:
+        wd_src = f.read()
+    with open(html_path, "r", encoding="utf-8") as f:
+        html_src = f.read()
+
+    ast.parse(core_src)
+    ast.parse(wd_src)
+    check(True, "core_v98.py / watch_dashboard.py Python AST 语法零错误")
+
+    scripts = re.findall(r"<script(?:\s+[^>]*)?>([\s\S]*?)</script>", html_src, re.I)
+    js_code = "\n".join(scripts).replace("__INITIAL_DATA_JSON__", "null")
+    if shutil.which("node"):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+            tf.write(js_code)
+            tf_path = tf.name
+        try:
+            res = subprocess.run(["node", "--check", tf_path], capture_output=True, text=True)
+            check(res.returncode == 0, f"dashboard_template.html Node 严格语法校验 ({res.stderr.strip() or 'OK'})")
+        finally:
+            os.remove(tf_path)
+    else:
+        check(
+            "function getStrategyRules()" in js_code and "function getPoolRule(poolKey)" in js_code
+            and "function getEffectiveRulerForStock(" in js_code and "function getOpenDecisionBreakdown(" in js_code
+            and "function evalHoldingGuardV278(" in js_code,
+            "dashboard_template.html 核心真源函数结构完整（GitHub Actions 将自动追加 node --check）"
+        )
+
+    print("\n=== [2/5] 关键字段契约与静态零残留扫描 ===")
+    check(
+        '"bbi": [clean_num(x) for x in s["bbi"][st:]]' in core_src,
+        "core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取"
+    )
+    check(
+        'prev_row.get("tech_date")' in wd_src and 'row["is_zt"] = bool(' in wd_src and 'row["day_high"]' in wd_src,
+        "watch_dashboard.py 已挂载跨日缓存失效与涨停/高低点实时翻转"
+    )
+    check('"strategy_rules": v98.STRATEGY_RULES' in wd_src, "watch_dashboard.py 已将 strategy_rules 打包下发至 data.json")
+    check("function getPoolRule(" in html_src and "STATE.strategy_rules" in html_src, "dashboard_template.html 已挂载 STATE.strategy_rules 读取器")
+
+    zones_fn = _extract_py_func_src(core_src, "calc_four_color_zones")
+    ruler_fn = _extract_py_func_src(core_src, "build_sys1_price_ruler")
+    exit_fn = _extract_py_func_src(core_src, "build_sys1_exit_profile")
+    check(
+        bool(zones_fn) and bool(ruler_fn) and bool(exit_fn)
+        and all(bad not in fn for fn in (zones_fn, ruler_fn, exit_fn) for bad in ("0.955", "-4.5%", "(-3.0%)")),
+        "core_v98.py 买卖区间/价格标尺/退出档案 旧比例与硬编码(-3.0%/-4.5%/0.955) 残留 = 0"
+    )
+    t1_fn = _extract_py_func_src(wd_src, "apply_t1_dip_watch_protection")
+    check(bool(t1_fn) and "0.980" not in t1_fn and "v98.get_pool_rule(" in t1_fn, "watch_dashboard.py T+1 保护已接入 SSOT 且无旧 -2.0% 残留")
+
+    m_def = re.search(r"const DEFAULT_STRATEGY_RULES = (\{.*?\});\nfunction getStrategyRules", html_src, re.S)
+    check(m_def is not None, "提取前端内置兜底 DEFAULT_STRATEGY_RULES 成功")
+    if m_def:
+        fe_def = json.loads(m_def.group(1))
+        check(
+            fe_def["pools"] == rules["pools"] and fe_def["filters"] == rules["filters"],
+            "前端内置兜底 DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致"
+        )
+
+    print("\n=== [3/5] 后端实时加载 + 四池基准价/持仓标尺/退出档案全链路一致性断言 (ref=10.00元) ===")
+    v98 = _load_py_module("core_v98", core_path)
+    v98.reload_strategy_rules(rules_path)
+    _ensure_optional_companion_stubs()
+    wd = _load_py_module("watch_dashboard", wd_path)
+
+    def _verify_all_pools(cur_rules, tag):
+        ref = 10.0
+        s_dummy = _make_dummy_series(ref)
+        for pk, pt_sample in [("S1A", "LOW_QI"), ("S1B", "ORTHO_QI")]:
+            cfg = cur_rules["pools"][pk]
+            exp_lo = round(ref * (1.0 + cfg["buy_floor_pct"] / 100.0), 2)
+            exp_lim = round(ref * (1.0 + cfg["limit_buy_pct"] / 100.0), 2)
+            exp_hi = round(ref * (1.0 + cfg["direct_buy_hi_pct"] / 100.0), 2)
+            exp_stp = round(exp_lim * (1.0 + cfg["stop_pct"] / 100.0), 2)
+            exp_hold_stp = round(ref * (1.0 + cfg["stop_pct"] / 100.0), 2)
+
+            z = v98.calc_four_color_zones(s_dummy, 1, pt_sample, "前高", False)
+            ru = v98.build_sys1_price_ruler(ref, ref, is_holding=False, is_t1_watch=True, pool_type=pt_sample)
+            ru_hold = v98.build_sys1_price_ruler(ref, ref, is_holding=True, hold_cost=ref, pool_type=pt_sample)
+            ex_prof = v98.build_sys1_exit_profile(pt_sample)
+            t1_row = wd.apply_t1_dip_watch_protection(
+                {"close": ref, "zones": {}},
+                {"signal_close": ref, "signal_pool": pt_sample, "signal_date": "2026-12-08", "signal_score": 82, "signal_word": "启"},
+            )
+            tz = t1_row["zones"]
+            ok_pool = (
+                z["buy_lo"] == exp_lo and z["dip_px"] == exp_lim and z["buy_hi"] == exp_hi and z["stop_line"] == exp_stp
+                and ru["buy_lo"] == exp_lo and ru["buy_hi"] == exp_hi and ru["stop_line"] == exp_stp
+                and ru_hold["stop_line"] == exp_hold_stp
+                and abs(float(ex_prof["stop_pct"]) - float(cfg["stop_pct"])) < 1e-6
+                and tz["buy_lo"] == exp_lo and tz["dip_px"] == exp_lim and tz["buy_hi"] == exp_hi and tz["stop_line"] == exp_stp
+            )
+            check(
+                ok_pool,
+                f"[{tag}] {pk}({pt_sample}) zones/ruler/持仓尺/退出档案/T1保护 0.00 元对齐 "
+                f"(lo={exp_lo}, lim={exp_lim}, hi={exp_hi}, stop={exp_stp}, hold_stop={exp_hold_stp})"
+            )
+
+    _verify_all_pools(rules, "默认V28.3")
+
+    print("\n=== [4/5] 改1行全栈自动联动压力测试 (热修改 strategy_rules.json) ===")
+    mutated = json.loads(json.dumps(rules))
+    mutated["pools"]["S1B"]["limit_buy_pct"] = -1.8
+    mutated["pools"]["S1B"]["stop_pct"] = -2.8
+    mutated["pools"]["S1A"]["direct_buy_hi_pct"] = 1.2
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+        json.dump(mutated, tf, ensure_ascii=False)
+        mut_path = tf.name
+    try:
+        v98.reload_strategy_rules(mut_path)
+        _verify_all_pools(mutated, "热改参S1B=-1.8%/损-2.8%/S1A上限+1.2%")
+        check(
+            abs(v98.SYS1_PLUGIN_CONFIG["entry"]["dip_ratio"] - 0.982) < 1e-6,
+            f"[热改参] SYS1_PLUGIN_CONFIG.entry.dip_ratio 自动联动 -> {v98.SYS1_PLUGIN_CONFIG['entry']['dip_ratio']}"
+        )
+        check(
+            abs(v98.V25_MODE_PROFILES["balanced_pair"]["dip_ratio"] - 0.982) < 1e-6,
+            f"[热改参] V25_MODE_PROFILES.balanced_pair.dip_ratio 自动联动 -> {v98.V25_MODE_PROFILES['balanced_pair']['dip_ratio']}"
+        )
+    finally:
+        os.remove(mut_path)
+        v98.reload_strategy_rules(rules_path)
+
+    print("\n=== [5/5] 前端 3 大真源引擎 SSOT 接入完整性审计 ===")
+    fn_guard = _extract_js_func_src(html_src, "evalHoldingGuardV278")
+    fn_open = _extract_js_func_src(html_src, "getOpenDecisionBreakdown")
+    fn_ruler = _extract_js_func_src(html_src, "getEffectiveRulerForStock")
+    check(
+        bool(fn_guard) and "getPoolRule(track)" in fn_guard and "_pctMul(trackMeta.baseStop)" in fn_guard,
+        "evalHoldingGuardV278 已 100% 接入 getPoolRule()"
+    )
+    check(
+        bool(fn_open) and 'getPoolRule("S1A")' in fn_open and 'getPoolRule("S1B")' in fn_open
+        and 'getPoolRule("S2")' in fn_open and 'getPoolRule("S3")' in fn_open,
+        "getOpenDecisionBreakdown 已 100% 接入 S1A/S1B/S2/S3 getPoolRule()"
+    )
+    check(
+        bool(fn_ruler) and 'getPoolRule("S3")' in fn_ruler and 'getPoolRule("S1A")' in fn_ruler
+        and 'getPoolRule("S1B")' in fn_ruler and 'getPoolRule("S2")' in fn_ruler
+        and 'getPoolRule(hg.track || "S1A")' in fn_ruler,
+        "getEffectiveRulerForStock(含持仓尺) 已 100% 接入四池 getPoolRule()"
+    )
+
+    if shutil.which("node"):
+        m_js = re.search(r"const DEFAULT_STRATEGY_RULES = [\s\S]*?function _fmtSignedPct\([\s\S]*?\n\}", html_src)
+        if m_js:
+            node_test = (
+                "let STATE = { strategy_rules: " + json.dumps(mutated, ensure_ascii=False) + " };\n"
+                + m_js.group(0) + "\n"
+                + """
+const c1b = getPoolRule("S1B");
+const ref = 10.0;
+const lim = Math.round(ref * _pctMul(c1b.limit_buy_pct) * 100) / 100;
+const stp = Math.round(lim * _pctMul(c1b.stop_pct) * 100) / 100;
+if (lim !== 9.82 || stp !== 9.55) { console.error("MISMATCH:", lim, stp); process.exit(1); }
+console.log("JS_SSOT_OK", lim, stp);
+"""
+            )
+            r_node = subprocess.run(["node", "-e", node_test], capture_output=True, text=True)
+            check(
+                r_node.returncode == 0 and "JS_SSOT_OK 9.82 9.55" in r_node.stdout,
+                f"Node 沙盒热改参前端自动同步 ({r_node.stdout.strip()})"
+            )
+
+    print("\n" + "=" * 64)
+    if errors:
+        print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")
+        sys.exit(1)
+    else:
+        print("✅ 全部 5 关自动化打假门禁 100% PASS（0 残留 · 0.00 元跨栈偏差 · 改1行全栈自动联动）！")
+        sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()
