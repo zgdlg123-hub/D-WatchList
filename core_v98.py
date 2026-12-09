@@ -23,7 +23,7 @@ SYSTEM_VERSION = "V28.3"
 # ==============================================================================
 # V28.3 全站唯一配置真源加载器 (优先读根目录 strategy_rules.json，缺文件优雅兜底)
 # ==============================================================================
-DEFAULT_STRATEGY_RULES = {'version': 'V28.3_SSOT', 'updated_at': '2026-12-09', 'description': '三核实战驾驶舱全站唯一配置真源（修改本文件任意数字，前后端标尺、决策引擎、持仓守护2.0、文案与手机闹钟100%自动联动）', 'pools': {'S1A': {'name': '四核精锐', 'pool_types': ['LOW_QI', 'DI_TO_QI', 'TU_DEEP', 'TU_6L', 'PRIME_QI'], 'buy_floor_pct': -3.5, 'limit_buy_pct': 0.0, 'direct_buy_hi_pct': 1.0, 'chase_ban_pct': 1.5, 'stop_pct': -3.0, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'tp_cap_pct': 6.0, 'max_hold_days': 4, 'has_t1_buf': True, 'avoid_weekday': 'FRI', 'pos_pct_default': 40}, 'S1B': {'name': '正交高频启', 'pool_types': ['ORTHO_QI'], 'buy_floor_pct': -3.5, 'limit_buy_pct': -1.2, 'direct_buy_hi_pct': -0.8, 'chase_ban_pct': 1.5, 'rel_sh_min_pct': -2.0, 'stop_pct': -3.0, 't1_close_stop_pct': -3.0, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'tp_cap_pct': 6.0, 'max_hold_days': 4, 'has_t1_buf': False, 'avoid_weekday': 'FRI', 'pos_pct_default': 30}, 'S2': {'name': '首板纯锁', 'buy_floor_pct': -3.5, 'limit_buy_pct': -2.5, 'direct_buy_hi_pct': -2.5, 'chase_ban_pct': 0.5, 'rel_sh_max_pct': 0.5, 'stop_pct': -3.5, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.5, 'be_px_pct': 0.3, 'split_half_pct': 5.0, 'tp_cap_pct': 6.0, 'max_hold_days': 4, 'has_t1_buf': True, 'avoid_weekday': 'MON', 'pos_pct_default': 20}, 'S3': {'name': '超短圣杯', 'sweet_min': 80, 'sweet_max': 83, 'buy_floor_pct': -3.5, 'limit_buy_pct': -1.5, 'direct_buy_hi_pct': -0.5, 'diamond_lo_pct': -2.5, 'diamond_hi_pct': -1.0, 'chase_ban_pct': 0.0, 'mkt_open_ban_pct': 0.4, 'stop_pct': -3.5, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'dragon_day_pct': 4.0, 'trail_dd_pct': -3.5, 'tp_cap_pct': 6.0, 'max_hold_days': 1, 'has_t1_buf': False, 'avoid_weekday': 'NONE', 'pos_pct_default': 40}}, 'risk_modes': {'conservative': {'max_pos': 3, 'weights': {'SS': 40, 'S': 30, 'A': 25, 'B': 20}}, 'balanced_pair': {'max_pos': 3, 'weights': {'SS': 45, 'S': 35, 'A': 25, 'B': 20}}, 'aggressive': {'max_pos': 2, 'weights': {'SS': 55, 'S': 45, 'A': 35, 'B': 25}}}, 'filters': {'near_res_max_pct': 3.0, 'min_avg_amt20_wan': 3000.0, 'loss_score_cap': 35, 'fatal_risk_score_cap': 55, 's1_win_cap_pct': 78.0, 's23_ov05_max_pct': 10.0}}
+DEFAULT_STRATEGY_RULES = {'version': 'V29.0_SSOT', 'updated_at': '2026-12-09', 'description': '三核实战驾驶舱 V29.0 全栈唯一配置真源（485万根6年三轮实测定型：情绪三色总闸 + 分池提纯 + 2日超短快刀与卖半骑龙）', 'pools': {'S1A': {'name': '四核精锐', 'pool_types': ['LOW_QI', 'DI_TO_QI', 'TU_DEEP', 'TU_6L', 'PRIME_QI'], 'buy_floor_pct': -3.5, 'limit_buy_pct': 0.0, 'direct_buy_hi_pct': 1.0, 'chase_ban_pct': 1.5, 'stop_pct': -3.0, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'quick_tp_pct': 4.5, 'split_half_pct': 5.0, 'dragon_day_pct': 5.0, 'trail_dd_pct': -3.0, 'tp_cap_pct': 6.0, 'max_hold_days': 2, 'dragon_max_days': 12, 'has_t1_buf': True, 'avoid_weekday': 'FRI', 'vr5_sweet_min': 1.2, 'vr5_sweet_max': 2.0, 'pos_pct_default': 40}, 'S1B': {'name': '正交高频启', 'pool_types': ['ORTHO_QI'], 'buy_floor_pct': -3.5, 'limit_buy_pct': -1.2, 'direct_buy_hi_pct': -0.8, 'chase_ban_pct': 1.5, 'rel_sh_min_pct': -2.0, 'min_turn_pct': 2.0, 'stop_pct': -3.0, 't1_close_stop_pct': -3.0, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'quick_tp_pct': 4.5, 'split_half_pct': 4.5, 'dragon_day_pct': 5.0, 'trail_dd_pct': -3.0, 'tp_cap_pct': 6.0, 'max_hold_days': 2, 'dragon_max_days': 10, 'has_t1_buf': False, 'avoid_weekday': 'FRI', 'pos_pct_default': 25}, 'S2': {'name': '首板纯锁', 'buy_floor_pct': -3.5, 'limit_buy_pct': -2.5, 'direct_buy_hi_pct': -2.5, 'chase_ban_pct': 0.5, 'rel_sh_max_pct': 0.5, 'stop_pct': -3.5, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.5, 'be_px_pct': 0.3, 'quick_tp_pct': 4.5, 'split_half_pct': 4.5, 'dragon_day_pct': 4.5, 'trail_dd_pct': -3.0, 'tp_cap_pct': 6.0, 'max_hold_days': 4, 'dragon_max_days': 10, 'has_t1_buf': True, 'avoid_weekday': 'MON', 'pos_pct_default': 20}, 'S3': {'name': '超短圣杯', 'sweet_min': 80, 'sweet_max': 83, 'buy_floor_pct': -3.5, 'limit_buy_pct': -1.5, 'direct_buy_hi_pct': -0.5, 'diamond_lo_pct': -2.5, 'diamond_hi_pct': -1.0, 'chase_ban_pct': 0.0, 'mkt_open_ban_pct': 0.4, 'stop_pct': -3.5, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'quick_tp_pct': 4.5, 'split_half_pct': 4.5, 'dragon_day_pct': 4.5, 'trail_dd_pct': -3.5, 'tp_cap_pct': 6.0, 'max_hold_days': 1, 'dragon_max_days': 12, 'has_t1_buf': False, 'avoid_weekday': 'NONE', 'pos_pct_default': 40}}, 'sentiment_gate': {'breadth_green_min': 45.0, 'breadth_yellow_min': 35.0, 'breadth_freeze_max': 30.0, 'zt_prem_yellow_min': -1.0, 'dt_cnt_yellow_min': 9, 'dt_cnt_red_min': 21, 'sec_big5_hot_min': 4, 'sec_zt_hot_min': 2}, 'risk_modes': {'conservative': {'max_pos': 3, 'weights': {'SS': 40, 'S': 25, 'A': 25, 'B': 20}}, 'balanced_pair': {'max_pos': 3, 'weights': {'SS': 45, 'S': 30, 'A': 25, 'B': 20}}, 'aggressive': {'max_pos': 2, 'weights': {'SS': 55, 'S': 35, 'A': 35, 'B': 25}}}, 'filters': {'near_res_max_pct': 3.0, 'min_avg_amt20_wan': 3000.0, 'loss_score_cap': 35, 'fatal_risk_score_cap': 55, 's1_win_cap_pct': 78.0, 's23_ov05_max_pct': 10.0, 'bull_ov05_max_pct': 8.0, 'bull_pos250_max_pct': 45.0, 'bull_mv_max_yi': 80.0}}
 
 
 def _deep_merge_rules(base_d: dict, over_d: dict) -> dict:
@@ -81,12 +81,12 @@ V156_ELITE_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME
 
 # V26.2 三大系统直白优先级名牌 + 6年实测胜率与回撤率（全站统一真源）
 S1_PRIORITY_META = {
-    "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "55.4%~60.3%", "dd": "6年+104% · 回撤-6.6~-9.3%", "pf": "2.35", "note": "低灯启·09:25开-3.5~+1%直买·4日撑压/隔夜"},
-    "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "60.0%", "dd": "单笔+1.75% · PF2.36", "pf": "2.36", "note": "底转启·09:25开-3.5~+1%直买·4日撑压/隔夜"},
-    "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·正交启", "short": "四核2级", "win": "42.3%~48.6%", "dd": "6年+111.8% · 4日撑压", "pf": "1.13", "note": "正交高频启·必挂-1.2%低吸·禁开盘直买·4日撑压"},
-    "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·强突", "short": "四核3级", "win": "51.4%", "dd": "回撤-4.6% · PF1.60", "pf": "1.60", "note": "强突深水·4日撑压闭环"},
-    "TU_6L":    {"rank": 3, "badge": "🥉四核3级·强突", "short": "四核3级", "win": "51.4%", "dd": "回撤-4.6% · PF1.60", "pf": "1.60", "note": "强突深水·4日撑压闭环"},
-    "PRIME_QI": {"rank": 4, "badge": "🏅四核4级·补位", "short": "四核4级", "win": "55.8%", "dd": "回撤-6.6%", "pf": "1.90", "note": "封神纯启·前3级买完补位"},
+    "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "64.7%~69.5%", "dd": "回撤-5.0% · 卡玛2.01", "pf": "2.81", "note": "低灯启(温和1.2~2x)·09:25直买·2日+4.5%快刀/大阳骑龙"},
+    "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "67.1%~69.5%", "dd": "回撤-5.0% · PF2.81", "pf": "2.81", "note": "底转启(温和1.2~2x)·09:25直买·2日+4.5%快刀/大阳骑龙"},
+    "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·正交启", "short": "四核2级", "win": "48.6%~53.5%", "dd": "去死水+卖半回撤3%", "pf": "1.41", "note": "正交启(换手>=2%)·必挂-1.2%低吸·2日+4.5%/卖半回撤3%"},
+    "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·强突", "short": "四核3级", "win": "60.4%", "dd": "回撤-5.0% · PF2.30", "pf": "2.30", "note": "强突深水·2日+4.5%快刀/卖半骑龙"},
+    "TU_6L":    {"rank": 3, "badge": "🥉四核3级·强突", "short": "四核3级", "win": "60.4%", "dd": "回撤-5.0% · PF2.30", "pf": "2.30", "note": "强突深水·2日+4.5%快刀/卖半骑龙"},
+    "PRIME_QI": {"rank": 4, "badge": "🏅四核4级·补位", "short": "四核4级", "win": "67.1%", "dd": "回撤-5.0% · PF2.69", "pf": "2.69", "note": "封神纯启·前3级买完补位"},
 }
 V17_PURE_SCAN = os.environ.get("V17_PURE_SCAN", "true").strip().lower() in ("true", "1", "yes", "on")
 V25_RISK_MODE = (os.environ.get("V25_RISK_MODE") or os.environ.get("V19_RISK_MODE") or "conservative").strip().lower()
@@ -98,39 +98,39 @@ LIGHT_SHORT_CN = ("势", "空", "量", "承", "动", "拐")
 V25_MODE_PROFILES = {
     "conservative": {
         "key": "conservative",
-        "name": "🛡️ V28.2 稳健3仓·撑压闭环",
+        "name": "🛡️ V29.0 稳健3仓·快刀骑龙",
         "max_pos": 3,
-        "weights": {"SS": 40, "S": 30, "A": 25, "B": 20},
-        "sell_mode": "V275_SUPRES_4D",
-        "dip_ratio": 0.988,       # -1.2% 正交启挂吸
-        "dip_deep_ratio": 0.965,  # -3.5% 低开下沿弃买线
-        "stop_ratio": 0.970,      # -3.0% 4日撑压硬止损
-        "streak_cut_n": 3,        # 连亏3笔自动半仓熔断
-        "desc": "最多3仓(1级40%/2级30%/3级25%/4级20%) · S1A精锐开-3.5~+1%直买 / S1B正交启挂-1.2% · 4日撑压(-3%损/+3%保本/+6%高抛)",
+        "weights": {"SS": 40, "S": 25, "A": 25, "B": 20},
+        "sell_mode": "V290_FAST_DRAGON",
+        "dip_ratio": 0.988,
+        "dip_deep_ratio": 0.965,
+        "stop_ratio": 0.970,
+        "streak_cut_n": 3,
+        "desc": "最多3仓(1级40%/2级25%/3级25%/4级20%) · S1A精锐开-3.5~+1%直买 / S1B正交启(换手>=2%)挂-1.2% · 2日+4.5%快刀/大阳骑龙",
     },
     "balanced_pair": {
         "key": "balanced_pair",
-        "name": "🎯 V28.2 均衡3仓·分池配卖",
+        "name": "🎯 V29.0 均衡3仓·分池智配",
         "max_pos": 3,
-        "weights": {"SS": 45, "S": 35, "A": 25, "B": 20},
-        "sell_mode": "V275_SUPRES_4D",
+        "weights": {"SS": 45, "S": 30, "A": 25, "B": 20},
+        "sell_mode": "V290_FAST_DRAGON",
         "dip_ratio": 0.988,
         "dip_deep_ratio": 0.965,
         "stop_ratio": 0.970,
         "streak_cut_n": 3,
-        "desc": "最多3仓分池配卖：四核精锐T+1防假摔+4日撑压、正交启-3%硬损4日撑压、首板-2.5%深吸+5%卖半骑龙、圣杯-1.5%隔夜/大阳骑龙",
+        "desc": "最多3仓分池智配(6年+332%·卡玛1.46)：四核精锐2日+4.5%快刀/大阳骑龙、首板+4.5%卖半高点回撤3%、圣杯强留弱走",
     },
     "aggressive": {
         "key": "aggressive",
-        "name": "🚀 V28.2 激进2仓·集中火力",
+        "name": "🚀 V29.0 激进2仓·集中火力",
         "max_pos": 2,
-        "weights": {"SS": 55, "S": 45, "A": 35, "B": 25},
-        "sell_mode": "V275_SUPRES_4D",
+        "weights": {"SS": 55, "S": 35, "A": 35, "B": 25},
+        "sell_mode": "V290_FAST_DRAGON",
         "dip_ratio": 0.988,
         "dip_deep_ratio": 0.965,
         "stop_ratio": 0.970,
         "streak_cut_n": 3,
-        "desc": "最多2仓集中高优先级标的(1级55%/2级45%/3级35%) · 严守09:25竞价红绿灯与-3.0%/-3.5%硬止损",
+        "desc": "最多2仓集中1级精锐与首板强龙(1级55%/2级35%/3级35%) · 严守情绪三色总闸与-3.0%/-3.5%硬止损",
     },
 }
 
@@ -882,13 +882,21 @@ def build_index_map(sh_quote, days=280):
 
 def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None, now_bj=None):
     """
-    V26.4 两档分色宏观总闸（红锁停手 vs 黄灯减半仓可做 vs 绿灯满仓）：
-    - 🔴 红锁停手（真正硬伤）：上证或中证1000跌破20日线 / 市场普跌冰点(涨<30%) / 跌停>=25家情绪崩盘
-    - 🟡 黄灯减半仓可做（软提示）：双指数均在60日线下方 / 广度略低于45%暖盘线(30%~45%) / 星期限行(四核周五/首板周一)
-    - 🟢 绿灯满仓：无红锁、无黄灯，全部达标正常仓位执行
+    V29.0 情绪赚钱效应三色总闸（双指数MA20 + 广度 + 昨日涨停今日溢价 + 全市场跌停家数，全参数读取 strategy_rules.json）：
+    - 🔴 红锁停手：双指数跌破20日线 / 市场冰点(涨<30%) / 跌停>=21家情绪崩盘
+    - 🟡 黄灯减半仓可做：双指数在60日线下方 / 广度35~45% / 跌停9~20家(阴跌退潮) / 昨涨停溢价<-1.0%(接力核按钮) / 星期限行
+    - 🟢 绿灯满仓：无红锁、无黄灯，情绪暖盘正常火力执行
     """
     if now_bj is None:
         now_bj = get_bj_now()
+    sg = STRATEGY_RULES.get("sentiment_gate") or {}
+    brd_green = float(sg.get("breadth_green_min", 45.0))
+    brd_yellow = float(sg.get("breadth_yellow_min", 35.0))
+    brd_freeze = float(sg.get("breadth_freeze_max", 30.0))
+    zt_prem_min = float(sg.get("zt_prem_yellow_min", -1.0))
+    dt_yellow = int(sg.get("dt_cnt_yellow_min", 9))
+    dt_red = int(sg.get("dt_cnt_red_min", 21))
+
     sh_above20 = bool((idx_info or {}).get("above20", True))
     sh_above60 = bool((idx_info or {}).get("above60", True))
 
@@ -919,10 +927,13 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
     up_ratio = to_float(mb.get("up_ratio"), 50.0)
     ma3_up = to_float(mb.get("ma3_up_ratio"), up_ratio)
     dt_cnt = int(mb.get("dt_cnt") or 0)
-    is_hard_freeze = bool((bool(mb.get("is_freeze", False)) and up_ratio < 35.0) or (up_ratio < 30.0))
-    nuke_crash = bool(dt_cnt >= 25)
+    zt_prev_prem = mb.get("zt_prev_prem")
+    has_zt_prem = (zt_prev_prem is not None)
+    zt_prem_val = to_float(zt_prev_prem, 0.0)
+    is_hard_freeze = bool((bool(mb.get("is_freeze", False)) and up_ratio < brd_yellow) or (up_ratio < brd_freeze))
+    nuke_crash = bool(dt_cnt >= dt_red)
     is_diverge = bool(mb.get("is_diverge", False))
-    breadth_full_ok = bool((not is_hard_freeze) and (not is_diverge) and (up_ratio >= 45.0) and (ma3_up >= 45.0))
+    breadth_full_ok = bool((not is_hard_freeze) and (not is_diverge) and (up_ratio >= brd_green) and (ma3_up >= brd_green))
 
     wd = now_bj.weekday()
     is_monday = (wd == 0)
@@ -940,18 +951,26 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
     if nuke_crash:
         hard_reasons.append(f"跌停达{dt_cnt}家情绪崩盘")
 
-    # 2) 🟡 软黄灯原因（减半仓可做）
+    # 2) 🟡 软黄灯原因（V28.5 情绪赚钱效应总闸：跌停9~20家/昨涨停溢价<-1%/广度<45%/60日线下/周五）
     s1_warn_reasons = []
     if dual_ma20_ok and (not above60_any):
         s1_warn_reasons.append("双指数在60日线下方(建议半仓)")
     if (not is_hard_freeze) and (not breadth_full_ok):
-        s1_warn_reasons.append(f"广度略低于45%暖盘线(当前涨{up_ratio:.1f}%·建议半仓)")
+        s1_warn_reasons.append(f"广度{up_ratio:.1f}%<{brd_green:.0f}%暖盘线(建议半仓)")
+    if (not nuke_crash) and (dt_cnt >= dt_yellow):
+        s1_warn_reasons.append(f"跌停{dt_cnt}家处退潮警戒(建议半仓)")
+    if has_zt_prem and zt_prem_val < zt_prem_min:
+        s1_warn_reasons.append(f"昨涨停今日溢价{zt_prem_val:+.1f}%接力核按钮(建议半仓)")
     if is_friday:
         s1_warn_reasons.append("周五四核胜率偏低(建议半仓快进快出)")
 
     s3_warn_reasons = []
-    if (not is_hard_freeze) and (up_ratio < 40.0):
-        s3_warn_reasons.append(f"广度{up_ratio:.1f}%偏弱(圣杯建议轻仓)")
+    if (not is_hard_freeze) and (up_ratio < brd_green):
+        s3_warn_reasons.append(f"广度{up_ratio:.1f}%<{brd_green:.0f}%(圣杯建议轻仓)")
+    if (not nuke_crash) and (dt_cnt >= dt_yellow):
+        s3_warn_reasons.append(f"跌停{dt_cnt}家退潮期(圣杯防回撤减半)")
+    if has_zt_prem and zt_prem_val < zt_prem_min:
+        s3_warn_reasons.append(f"昨涨停溢价{zt_prem_val:+.1f}%接力走弱(圣杯轻仓)")
 
     s1_level = "RED" if hard_reasons else ("YELLOW" if s1_warn_reasons else "GREEN")
     s3_level = "RED" if (not dual_ma20_ok or is_hard_freeze or nuke_crash) else ("YELLOW" if s3_warn_reasons else "GREEN")
@@ -967,7 +986,11 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
     if sh_above20 and (not sh_above60):
         s2_warn.append("上证未站稳60日线(首板建议半仓)")
     if (not is_hard_freeze) and (not breadth_full_ok):
-        s2_warn.append(f"广度略低(涨{up_ratio:.1f}%·建议半仓)")
+        s2_warn.append(f"广度{up_ratio:.1f}%略低(建议半仓)")
+    if (not nuke_crash) and (dt_cnt >= dt_yellow):
+        s2_warn.append(f"跌停{dt_cnt}家局部退潮(建议半仓)")
+    if has_zt_prem and zt_prem_val < zt_prem_min:
+        s2_warn.append(f"昨涨停溢价{zt_prem_val:+.1f}%偏弱(建议半仓)")
     if is_monday:
         s2_warn.append("周一首板接力偏弱(建议半仓)")
     s2_level = "RED" if s2_hard else ("YELLOW" if s2_warn else "GREEN")
@@ -989,21 +1012,26 @@ def check_g3_macro_gate(idx_info=None, z1000_close_map=None, market_breadth=None
         "g3_ok": g3_ok,
         "dual_ma20_ok": dual_ma20_ok,
         "breadth_ok": breadth_full_ok,
-        "s3_breadth_ok": (not is_hard_freeze and up_ratio >= 40.0),
+        "s3_breadth_ok": (not is_hard_freeze and up_ratio >= brd_green),
+        "zt_prev_prem": round(zt_prem_val, 2) if has_zt_prem else None,
+        "dt_cnt": dt_cnt,
         "weekday_ok": weekday_ok,
         "is_monday": is_monday,
         "is_friday": is_friday,
         "sh_above20": sh_above20,
+        "z1000_above20": z_above20,
         "sh_above60": sh_above60,
+        "z1000_above60": z_above60,
         "z1000_close": z_close,
         "z1000_ma20": z_ma20,
-        "z1000_ma60": z_ma60,
-        "z1000_above20": z_above20,
-        "z1000_above60": z_above60,
+        "up_ratio": up_ratio,
+        "ma3_up_ratio": ma3_up,
         "hard_reasons": hard_reasons,
         "warn_reasons": s1_warn_reasons,
         "s3_warn_reasons": s3_warn_reasons,
-        "lock_reasons": hard_reasons + s1_warn_reasons,
+        "s2_hard_reasons": s2_hard,
+        "s2_warn_reasons": s2_warn,
+        "lock_reasons": hard_reasons if hard_reasons else s1_warn_reasons,
     }
 
 
@@ -2064,10 +2092,17 @@ def calc_v156_pick_score(s, i, pool_key, hit_cnt=2, is_loss=False, is_low_val=Fa
 
     # 量比微结构：温和放量<2.0x最优，2.0~3.2x倍量剧毒重罚（攻除外）
     vr5_v = _sf(s["vr5"][i], 1.5)
-    if vr5_v < 2.0:
-        sc += 8.0
+    r_s1a_sc = get_pool_rule("S1A")
+    vr_sw_lo = float(r_s1a_sc.get("vr5_sweet_min", 1.2))
+    vr_sw_hi = float(r_s1a_sc.get("vr5_sweet_max", 2.0))
+    vwh_sc = bool(s["vwap_hold"][i]) if "vwap_hold" in s else True
+    ush_sc = _sf(s["upper_shd"][i], 0.2) if "upper_shd" in s else 0.2
+    if vr_sw_lo <= vr5_v < vr_sw_hi:
+        sc += 11.0 if (vwh_sc and ush_sc < 0.25) else 8.0
+    elif vr5_v < vr_sw_lo:
+        sc += 4.0
     elif vr5_v > 3.2:
-        sc += 6.0
+        sc += 3.0
     elif pool_key != "GONG_6L":
         sc -= 18.0  # 2.0~3.2x 跨牛熊毒药倍量
 
@@ -2277,7 +2312,8 @@ def eval_engine_keyword(
     o_qi_m = int(s["ortho_qi_mask"][i]) if "ortho_qi_mask" in s else 0
     o_neg_hard = bool(s["ortho_neg_hard_any"][i]) if "ortho_neg_hard_any" in s else False
     # 剔除拖后腿的资+雷(6)，保留主+资(3)/主+雷(5)/三图满血(7)，且要求1~4灯低中位或三图满血 + 轻压ov<=16%
-    if (o_qi_m in (3, 5, 7)) and (not o_neg_hard) and (1.2 <= tn_v < 20.0) and ((1 <= ln <= 4) or o_qi_m == 7) and (ov60_v <= 16.0 or o_qi_m in (3, 7)):
+    min_tn_s1b = float(get_pool_rule("S1B").get("min_turn_pct", 2.0))
+    if (o_qi_m in (3, 5, 7)) and (not o_neg_hard) and (min_tn_s1b <= tn_v < 20.0) and ((1 <= ln <= 4) or o_qi_m == 7) and (ov60_v <= 16.0 or o_qi_m in (3, 7)):
         o_charts = [nm for bit, nm in ((1, "主图"), (2, "量资筹"), (4, "强弱雷达")) if (o_qi_m & bit)]
         sc_o = 46.0 + (6.0 if o_qi_m == 7 else (3.0 if o_qi_m == 3 else 0.0))
         sc_o += (6.0 if ov60_v <= 10.0 else (2.0 if ov60_v <= 16.0 else -2.0))
@@ -2437,7 +2473,7 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
             f"；超{rcfg['chase_ban_pct']:+.1f}%或破{buy_lo:.2f}直接弃"
         )
         sell_timing = (
-            f"V28.3精锐卖法：默认{rcfg['max_hold_days']}日撑压闭环(硬损{rcfg['stop_pct']:.1f}%={stop_line:.2f} / 冲+{rcfg['be_arm_pct']:.0f}%={split_px:.2f}抬保本 / 触压或+{rcfg['tp_cap_pct']:.0f}%={tp_px:.2f}高抛)"
+            f"V29.0精锐卖法：默认{rcfg['max_hold_days']}日快刀+4.5%(硬损{rcfg['stop_pct']:.1f}%={stop_line:.2f} / 冲+{rcfg.get('quick_tp_pct', 4.5):.1f}%快刀落袋 / 涨停或大阳>=5%切顺5日线骑龙)"
         )
     else:
         buy_timing = (
@@ -2445,7 +2481,7 @@ def calc_four_color_zones(s, i, pool, tom_res_name, is_live_intraday, is_quasi_d
             f"平/高开必挂{dip_px:.2f}({rcfg['limit_buy_pct']:.1f}%)等吸；相对上证<{rcfg.get('rel_sh_min_pct', -2.0):.1f}%孤狼独跌或高开>{rcfg['chase_ban_pct']:+.1f}%直接弃"
         )
         sell_timing = (
-            f"V28.3正交卖法：{rcfg['max_hold_days']}日撑压闭环(硬损{rcfg['stop_pct']:.1f}%={stop_line:.2f} / 冲+{rcfg['be_arm_pct']:.0f}%={split_px:.2f}抬保本 / 触压或+{rcfg['tp_cap_pct']:.0f}%={tp_px:.2f}高抛)"
+            f"V29.0正交卖法：{rcfg['max_hold_days']}日+4.5%快刀或卖半回撤3%(硬损{rcfg['stop_pct']:.1f}%={stop_line:.2f} / 满{rcfg['max_hold_days']}日清)"
         )
 
     be_px = round(dip_px * 1.002, 2)
