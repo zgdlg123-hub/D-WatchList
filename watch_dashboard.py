@@ -753,10 +753,10 @@ def calc_six_dim_diag_score_py(
         d3 = 0
         t3 = f"未达低位轻压共振 · {lcnt}灯 · RS{rs_excess:+.1f}%"
 
-    # ④ V25.10 严格排毒护盾与排亏红线 (12分；6年复测严禁亏损全面胜出，恢复一刀切屏蔽亏损股，命中硬封顶<=35)
-    fin_bad = bool(is_loss or has_risk)
-    d4 = (0 if stall_flag else 6) + (0 if fin_bad else 6)
-    t4_parts = ["重大排雷硬伤" if has_risk else ("🔴财报亏损(V25.10严排亏封顶<=35)" if is_loss else "基本面安全")]
+    # ④ V28.0 精准分档：财报亏损(is_loss)硬封顶<=35；盘面技术排雷(has_risk)降分封顶<=55(严禁与亏损股混为一谈)
+    fin_bad = bool(is_loss)
+    d4 = (0 if stall_flag else 6) + (0 if (is_loss or has_risk) else 6)
+    t4_parts = ["🔴财报亏损(严排亏封顶<=35)" if is_loss else ("⚠️盘面排雷警示(封顶<=55)" if has_risk else "基本面安全")]
     if stall_flag:
         t4_parts.append("⚠️放量长上影滞涨")
     if has_double_toxic:
@@ -770,6 +770,8 @@ def calc_six_dim_diag_score_py(
         pre_total = min(pre_total, 40)
     elif is_far_pk or is_win_dump or stall_flag:
         pre_total = min(pre_total, 50)
+    if has_risk:
+        pre_total = min(pre_total, 55)
     if fin_bad:
         pre_total = min(pre_total, 35)
 
@@ -1769,7 +1771,7 @@ def render_outputs(state_obj, charts_map):
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"✅ 已静默生成 V27.6 每日最强排榜驾驶舱 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+    print(f"✅ 已静默生成 V28.0 全栈同步·持仓守护2.0驾驶舱 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
 
 
 def main():
@@ -1956,7 +1958,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V27.6_RANK_THEME", "update_time": now_str, "trade_date": trade_date,
+            "version": "V28.0_OVERHAUL", "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2619,7 +2621,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V27.6_RANK_THEME",
+        "version": "V28.0_OVERHAUL",
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
         "trade_date": trade_date,
