@@ -177,7 +177,7 @@
     "signal_prime5": false,
     "signal_pct": 6.97,
     "signal_win": 27.5,
-    "signal_turn": 2.0,
+    "signal_turn": 2,
     "real_industry": "专用设备"
   },
   {
@@ -200,7 +200,7 @@
     "signal_prime5": true,
     "signal_pct": 4.29,
     "signal_win": 30.6,
-    "signal_turn": 2.0,
+    "signal_turn": 2,
     "real_industry": "一般零售"
   },
   {
@@ -336,7 +336,7 @@
     "signal_reason": "主图+量资筹+强弱雷达",
     "signal_prime5": false,
     "signal_pct": 4.91,
-    "signal_win": 19.0,
+    "signal_win": 19,
     "signal_turn": 2.6,
     "real_industry": "风电设备"
   },
@@ -474,7 +474,7 @@
     "signal_prime5": false,
     "signal_pct": 4.24,
     "signal_win": 50.9,
-    "signal_turn": 4.0,
+    "signal_turn": 4,
     "real_industry": "医药商业"
   },
   {
@@ -600,27 +600,5 @@
     "signal_win": 24.1,
     "signal_turn": 2.4,
     "real_industry": "工业金属"
-  },
-  {
-    "code": "600729",
-    "name": "重百集团",
-    "group": "🥈四核2级·次强(正交启)",
-    "source": "auto",
-    "added_date": "2026-12-07",
-    "hit_times": 1,
-    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 18.05,
-    "res_price": 20.01,
-    "real_industry": "一般零售",
-    "hold_cost": 19.11,
-    "hold_peak": 19.5,
-    "hold_date": "2026-12-08",
-    "hold_strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_v25_smart",
-      "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
-    },
-    "hold_dd_pct": 3.5
   }
 ]
