@@ -13315,11 +13315,24 @@ const SECTOR_KEYWORDS_JS = [
   ["传媒", "游戏", "影视", "短剧", "广告"],
   ["机械", "自动化", "工程机械", "工业母机", "装备"],
 ];
-const NEWS_BAD_RE = /立案|调查|证监会处罚|退市|ST|业绩预亏|业绩下滑|亏损|暴雷|大额减持|拟减持|清仓减持|质押爆仓|停产|事故|问询函|警示函|违约|被执行|反倾销|加征关税|制裁|实体清单|降价|需求疲软|解禁|跌停|暴跌|下调评级/;
+// V28.3.3 电报情绪分类真源（修复“创新药跌超10%误判利好”“高校调查误判利空”）
+const NEWS_NON_FINANCE_NOISE_RE = /(?:高校|大学|学者|问卷|民意|调查显示|调查称|调查结果).{0,22}(?:学习者|学生|受访者|市民|网友|职场|年轻人|居民|退化|焦虑)/;
+const NEWS_REV_GOOD_RE = /扭亏为盈|实现扭亏|大幅减亏|亏损收窄|亏损减少|撤销退市风险|撤销ST|成功摘帽|摘帽|撤销其他风险警示|解除制裁|移出实体清单|跌停撬板|地天板|深V反转|止跌回升|跌幅收窄/;
+const NEWS_REV_GOOD_STRIP_RE = new RegExp(NEWS_REV_GOOD_RE.source, "g");
+const NEWS_BAD_RE = /跌停|暴跌|大跌|重挫|闪崩|崩跌|跳水|杀跌|领跌|跌超\s*[\d一二三四五六七八九十]|跌逾\s*[\d一二三四五六七八九十]|跌近\s*\d|跌幅超\s*\d|大跌超|跌幅居前|跌幅扩大|持续走低|大幅走低|大幅下挫|全线走低|全线下跌|集体下挫|集体大跌|集体重挫|低开低走|午后跳水|尾盘跳水|创[^，。]{0,6}新低|断崖式|核按钮|炸板|抛售|踩踏|破位下跌|资金大幅流出|主力大幅净流出|立案调查|证监会调查|监管调查|反垄断调查|反倾销调查|反补贴调查|337调查|安全审查|纪律审查|监察调查|税务稽查|立案|证监会处罚|行政处罚|退市风险|终止上市|强制退市|面值退市|实施ST|\*ST|被ST|戴帽|问询函|警示函|监管函|债务违约|实质违约|被执行|破产重整|财务造假|实控人被留置|实控人被捕|实控人失联|业绩预亏|业绩首亏|净利亏损|净利润亏损|大幅亏损|持续亏损|出现亏损|巨额亏损|连年亏损|预计[^，。]{0,6}亏损|亏损\s*\d|业绩下滑|业绩承压|业绩不及预期|不及预期|低于预期|净利下滑|净利润下滑|净利润下降|净利下降|营收下滑|营收下降|由盈转亏|亏损扩大|业绩暴雷|暴雷|商誉减值|大额减值|停产|停工|重大安全事故|生产事故|产品召回|需求疲软|产能过剩|库存积压|毛利率下滑|大额减持|拟减持|清仓减持|清仓式减持|控股股东减持|股东减持|质押爆仓|强制平仓|大额解禁|巨额解禁|限售股解禁|下调评级|下调目标价|大幅降价|降价促销|价格战|取消订单|订单下滑|订单减少|终止回购|终止合作|放弃增持|未中标|废标|未获批|临床失败|研发失败|暂停临床|加征关税|美方制裁|实施制裁|列入实体清单|实体清单|出口管制|出口禁令|限制出口/;
 // V21.4 硬黑天鹅正则（1:1 对齐 laowang_engine.HARD_BLACK_SWAN_RE，仅对不可逆硬雷触发一票否决）
 const HARD_BLACK_SWAN_RE = /立案调查|证监会立案|涉嫌违法违规|行政处罚|退市风险|终止上市|实施ST|\*ST|业绩预亏|业绩首亏|净利润亏损|业绩暴雷|商誉减值|财务造假|无法表示意见|清仓式减持|清仓减持|大额减持|控股股东减持|实控人被留置|实控人被捕|实控人失联|质押爆仓|强制平仓|债务违约|破产重整|重大安全事故|责令停产|被列入实体清单/;
-const NEWS_GOOD_RE = /业绩预增|净利润.*增|翻倍|大涨|涨停|回购|增持|重大合同|中标|订单|获批|突破|新药|量产|供不应求|提价|涨价|降准|降息|万亿|政策支持|政策扶持|重磅利好|算力大单|战略合作|分红/;
+const NEWS_GOOD_RE = /涨停|大涨|暴涨|飙升|领涨|涨超\s*[\d一二三四五六七八九十]|涨逾\s*[\d一二三四五六七八九十]|涨幅超\s*\d|涨幅居前|涨幅扩大|全线大涨|集体走强|集体大涨|创[^，。]{0,6}新高|强势封板|反包涨停|业绩预增|业绩大增|业绩超预期|超出预期|超预期|净利润[^，。]{0,8}(?:预增|大增|增长|翻倍)|净利[^，。]{0,6}(?:预增|大增|增长|翻倍)|营收[^，。]{0,6}(?:大增|翻倍)|同比大增|扭亏为盈|实现扭亏|回购股份|拟回购|大手笔回购|股份回购|增持股份|拟增持|控股股东增持|大股东增持|高分红|分红预案|派发现金红利|特别分红|重大合同|签订[^，。]{0,8}合同|中标|斩获[^，。]{0,8}(?:大单|订单|合同)|签下[^，。]{0,8}(?:大单|订单|合同)|获得[^，。]{0,8}(?:大单|订单|合同|批件|批准|认证)|算力大单|订单暴增|订单饱满|订单大增|在手订单[^，。]{0,6}(?:增|创)|新药获批|创新药获批|获批上市|临床[^，。]{0,6}(?:成功|突破|获批|积极)|技术突破|重大突破|实现突破|取得突破|规模量产|正式量产|批量出货|供不应求|满产满销|产品提价|宣布涨价|全线涨价|上调价格|上调评级|上调目标价|战略合作|降准|降息|万亿[^，。]{0,6}(?:特别国债|投资|补贴|计划|支持|资金)|政策支持|政策扶持|重磅利好|大利好|专项补贴|以旧换新/;
 const NEWS_MACRO_RE = /央行|国务院|证监会|财政部|降准|降息|政治局|美联储|关税|停牌|印花税|平准基金|特别国债|社融|CPI|PMI|重磅利好|黑天鹅/;
+
+function evalNewsSentiment(title, kind) {
+  const t = String(title || "").trim();
+  if (kind === "black_swan") return "bad";
+  const tForBad = t.replace(NEWS_REV_GOOD_STRIP_RE, " ");
+  if (NEWS_BAD_RE.test(tForBad)) return "bad";
+  if (kind === "super_good" || NEWS_GOOD_RE.test(t) || NEWS_REV_GOOD_RE.test(t)) return "good";
+  return "mid";
+}
 
 function getDismissedNewsMap() {
   try {
@@ -13395,17 +13408,19 @@ function classifyRelevantNews(rawList) {
         stkSet.forEach(sn => relStockSet.add(sn));
       }
     });
-    const isMacro = (it.kind === "black_swan" && !it.code) || (NEWS_MACRO_RE.test(title) && (NEWS_BAD_RE.test(title) || NEWS_GOOD_RE.test(title)));
+    // 过滤社会调查/学术问卷类非财经杂讯（未直接点名持仓或自选股时直接静默滤除）
+    if (!matchedStocks.length && NEWS_NON_FINANCE_NOISE_RE.test(title)) return;
+
+    // 3) 唯一真源判定利好 / 利空 / 中性催化（利空一票优先，防“跌超10%+创新药”反判利好）
+    const sentiment = evalNewsSentiment(title, it.kind);
+    const isMacro = (it.kind === "black_swan" && !it.code) || (NEWS_MACRO_RE.test(title) && sentiment !== "mid");
 
     // 核心铁律：与我题材、股票、重大宏观完全无关的废新闻直接过滤掉！
     if (!matchedStocks.length && !matchedThemes.length && !isMacro) return;
 
-    // 3) 判定利好 / 利空 / 中性催化
-    let sentiment = "mid";
-    if (it.kind === "black_swan" || NEWS_BAD_RE.test(title)) sentiment = "bad";
-    else if (it.kind === "super_good" || NEWS_GOOD_RE.test(title)) sentiment = "good";
-
+    const holdNameSet = new Set(idx.stocks.filter(s => s.isHold).map(s => s.name));
     const hasHold = matchedStocks.some(s => s.isHold);
+    const hasHoldTheme = !hasHold && matchedThemes.length > 0 && Array.from(relStockSet).some(sn => holdNameSet.has(sn));
     let badge = "";
     let advice = "";
     const targetTag = matchedStocks.length
@@ -13413,15 +13428,23 @@ function classifyRelevantNews(rawList) {
       : (matchedThemes.length ? `题材【${matchedThemes.slice(0, 2).join("·")}】→ 涉及 ${Array.from(relStockSet).slice(0, 3).join("、")}` : "全盘宏观");
 
     if (sentiment === "bad") {
-      badge = hasHold ? "🦢 持仓利空警报" : (matchedStocks.length ? "🔴 个股利空" : (matchedThemes.length ? "🔴 题材利空" : "⛈️ 宏观黑天鹅"));
+      badge = hasHold
+        ? "🦢 持仓利空警报"
+        : (matchedStocks.length ? "🔴 个股利空" : (hasHoldTheme ? "🔴 题材利空(波及持仓)" : (matchedThemes.length ? "🔴 题材利空" : "⛈️ 宏观黑天鹅")));
       advice = hasHold
         ? `对 ${targetTag} 构成明显利空！持仓请紧盯分时均价与硬止损，优先反抽避险。`
-        : `对 ${targetTag} 构成利空扰动，相关备选股暂缓低吸、严防补跌。`;
+        : (hasHoldTheme
+          ? `对 ${targetTag} 构成板块利空扰动！涉及持仓留意情绪拖累与分时承接，备选股暂缓低吸。`
+          : `对 ${targetTag} 构成利空扰动，相关备选股暂缓低吸、严防补跌。`);
     } else if (sentiment === "good") {
-      badge = hasHold ? "🔥 持仓重磅利好" : (matchedStocks.length ? "🟢 个股利好" : (matchedThemes.length ? "🟢 题材利好" : "☀️ 宏观重磅利好"));
+      badge = hasHold
+        ? "🔥 持仓重磅利好"
+        : (matchedStocks.length ? "🟢 个股利好" : (hasHoldTheme ? "🟢 题材利好(波及持仓)" : (matchedThemes.length ? "🟢 题材利好" : "☀️ 宏观重磅利好")));
       advice = hasHold
         ? `对 ${targetTag} 构成直接利好催化！持仓开启防卖飞格局，不破支撑不轻易下车。`
-        : `对 ${targetTag} 构成利好催化！若走势和暗盘资金同步配合，重点留意低吸拐点（勿盲追脉冲）。`;
+        : (hasHoldTheme
+          ? `对 ${targetTag} 构成板块利好催化！涉及持仓顺势观察承接，备选股留意低吸拐点（勿盲追脉冲）。`
+          : `对 ${targetTag} 构成利好催化！若走势和暗盘资金同步配合，重点留意低吸拐点（勿盲追脉冲）。`);
     } else {
       badge = matchedStocks.length ? "🔵 个股动态" : "🔵 题材催化";
       advice = `关联 ${targetTag}，留意盘口资金承接变化，看完可直接点击右上角删除。`;
