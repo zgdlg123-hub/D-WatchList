@@ -28,5 +28,20 @@
       "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
     },
     "updated_at": "2026-12-09 10:27:16"
+  },
+  "002296": {
+    "code": "002296",
+    "name": "辉煌科技",
+    "hold_cost": 8.275,
+    "hold_peak": 8.275,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-09",
+    "strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_v25_smart",
+      "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
+    },
+    "updated_at": "2026-12-09 10:27:27"
   }
 }
