@@ -164,14 +164,15 @@
     "signal_win": 19.5,
     "signal_turn": 2.4,
     "hold_cost": 8.275,
-    "hold_peak": 8.275,
+    "hold_peak": 8.31,
     "hold_date": "2026-12-09",
     "hold_strategy_id": "sys1_quad",
     "exit_profile": {
       "strategy_id": "sys1_quad",
       "rule_id": "sys1_v25_smart",
       "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
-    }
+    },
+    "hold_dd_pct": 3.5
   },
   {
     "code": "002615",
@@ -273,29 +274,6 @@
     "signal_win": 20.5,
     "signal_turn": 1.6,
     "real_industry": "航海装备Ⅱ"
-  },
-  {
-    "code": "000880",
-    "name": "潍柴重机",
-    "group": "🥈四核2级·次强(正交启)",
-    "source": "auto",
-    "added_date": "2026-12-08",
-    "hit_times": 1,
-    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 17.44,
-    "res_price": 19.06,
-    "signal_pool": "ORTHO_QI",
-    "signal_date": "2026-12-08",
-    "signal_close": 18.2,
-    "signal_score": 59,
-    "signal_stop": 17.44,
-    "signal_word": "四核2级·正交启",
-    "signal_reason": "主图+量资筹+强弱雷达",
-    "signal_prime5": false,
-    "signal_pct": 5.02,
-    "signal_win": 35.7,
-    "signal_turn": 4.2,
-    "real_industry": "通用设备"
   },
   {
     "code": "002155",
