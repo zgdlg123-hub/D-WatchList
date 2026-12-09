@@ -1,7 +1,7 @@
 {
   "version": "V26.2",
-  "updated_at": "2026-12-09 08:36:46",
-  "trade_date": "2026-12-08",
+  "updated_at": "2026-12-09 09:36:14",
+  "trade_date": "2026-12-09",
   "tracks": {
     "SYS3_ULTRA": {
       "total": 2,
@@ -18,9 +18,9 @@
     "SYS1_QUAD": {
       "total": 58,
       "closed": 5,
-      "open": 0,
-      "missed": 7,
-      "pending": 46,
+      "open": 22,
+      "missed": 31,
+      "pending": 0,
       "wr": 0.0,
       "avg": -1.72,
       "sum": -8.59,
