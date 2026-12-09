@@ -52,15 +52,6 @@
     "real_industry": "燃气"
   },
   {
-    "code": "603040",
-    "name": "新坐标",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-08",
-    "real_industry": "汽车零部件"
-  },
-  {
     "code": "603038",
     "name": "华立股份",
     "group": "手动自选",
