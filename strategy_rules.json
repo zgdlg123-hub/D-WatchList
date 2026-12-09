@@ -1,0 +1,132 @@
+{
+  "version": "V28.3_SSOT",
+  "updated_at": "2026-12-09",
+  "description": "三核实战驾驶舱全站唯一配置真源（修改本文件任意数字，前后端标尺、决策引擎、持仓守护2.0、文案与手机闹钟100%自动联动）",
+  "pools": {
+    "S1A": {
+      "name": "四核精锐",
+      "pool_types": [
+        "LOW_QI",
+        "DI_TO_QI",
+        "TU_DEEP",
+        "TU_6L",
+        "PRIME_QI"
+      ],
+      "buy_floor_pct": -3.5,
+      "limit_buy_pct": 0,
+      "direct_buy_hi_pct": 1,
+      "chase_ban_pct": 1.5,
+      "stop_pct": -3,
+      "t1_close_stop_pct": -3.5,
+      "nuke_stop_pct": -5,
+      "be_arm_pct": 3,
+      "be_px_pct": 0.3,
+      "tp_cap_pct": 6,
+      "max_hold_days": 4,
+      "has_t1_buf": true,
+      "avoid_weekday": "FRI",
+      "pos_pct_default": 40
+    },
+    "S1B": {
+      "name": "正交高频启",
+      "pool_types": [
+        "ORTHO_QI"
+      ],
+      "buy_floor_pct": -3.5,
+      "limit_buy_pct": -1.2,
+      "direct_buy_hi_pct": -0.8,
+      "chase_ban_pct": 1.5,
+      "rel_sh_min_pct": -2,
+      "stop_pct": -3,
+      "t1_close_stop_pct": -3,
+      "nuke_stop_pct": -5,
+      "be_arm_pct": 3,
+      "be_px_pct": 0.3,
+      "tp_cap_pct": 6,
+      "max_hold_days": 4,
+      "has_t1_buf": false,
+      "avoid_weekday": "FRI",
+      "pos_pct_default": 30
+    },
+    "S2": {
+      "name": "首板纯锁",
+      "buy_floor_pct": -3.5,
+      "limit_buy_pct": -2.5,
+      "direct_buy_hi_pct": -2.5,
+      "chase_ban_pct": 0.5,
+      "rel_sh_max_pct": 0.5,
+      "stop_pct": -3.5,
+      "t1_close_stop_pct": -3.5,
+      "nuke_stop_pct": -5,
+      "be_arm_pct": 3.5,
+      "be_px_pct": 0.3,
+      "split_half_pct": 5,
+      "tp_cap_pct": 6,
+      "max_hold_days": 4,
+      "has_t1_buf": true,
+      "avoid_weekday": "MON",
+      "pos_pct_default": 20
+    },
+    "S3": {
+      "name": "超短圣杯",
+      "sweet_min": 80,
+      "sweet_max": 83,
+      "buy_floor_pct": -3.5,
+      "limit_buy_pct": -1.5,
+      "direct_buy_hi_pct": -0.5,
+      "diamond_lo_pct": -2.5,
+      "diamond_hi_pct": -1,
+      "chase_ban_pct": 0,
+      "mkt_open_ban_pct": 0.4,
+      "stop_pct": -3.5,
+      "t1_close_stop_pct": -3.5,
+      "nuke_stop_pct": -5,
+      "be_arm_pct": 3,
+      "be_px_pct": 0.3,
+      "dragon_day_pct": 4,
+      "trail_dd_pct": -3.5,
+      "tp_cap_pct": 6,
+      "max_hold_days": 1,
+      "has_t1_buf": false,
+      "avoid_weekday": "NONE",
+      "pos_pct_default": 40
+    }
+  },
+  "risk_modes": {
+    "conservative": {
+      "max_pos": 3,
+      "weights": {
+        "SS": 40,
+        "S": 30,
+        "A": 25,
+        "B": 20
+      }
+    },
+    "balanced_pair": {
+      "max_pos": 3,
+      "weights": {
+        "SS": 45,
+        "S": 35,
+        "A": 25,
+        "B": 20
+      }
+    },
+    "aggressive": {
+      "max_pos": 2,
+      "weights": {
+        "SS": 55,
+        "S": 45,
+        "A": 35,
+        "B": 25
+      }
+    }
+  },
+  "filters": {
+    "near_res_max_pct": 3,
+    "min_avg_amt20_wan": 3000,
+    "loss_score_cap": 35,
+    "fatal_risk_score_cap": 55,
+    "s1_win_cap_pct": 78,
+    "s23_ov05_max_pct": 10
+  }
+}
