@@ -1,5 +1,18 @@
 [
   {
+    "code": "603025",
+    "name": "大豪科技",
+    "group": "🥈P2跳空圣杯·共振主战",
+    "source": "auto_gap",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🥈P2跳空圣杯·共振主战",
+    "fl_line": "P2_GAP_K3",
+    "fl_signal_date": "2026-12-10",
+    "fl_signal_close": 14.02,
+    "fl_r0_score": 92.0
+  },
+  {
     "code": "600684",
     "name": "珠江股份",
     "group": "🥇四核1级·最强(低灯启)",
