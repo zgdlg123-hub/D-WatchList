@@ -1,80 +1,35 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-forward_tracker.py — V26.2 三核实战系统独立前向分账与明暗盘校准台
-================================================================================
-100% 同步 V26.2 全矩阵 6 年实测口径（已彻底删除废弃 F01 / GONG_6L / XI_4L / BOX_BREAK 逻辑）：
-1) 三大独立主账本 + 我的真实实盘交割账本（物理分账，谁真赚钱一目了然）：
-   - 🏆 四核波段主账本（1~4级：低灯/底转启 · 正交启 · 强突深水 · 封神纯启）：
-     09:25 开-3.5%~-0.8%直买 / 否则挂-1.2%(>+1.5%弃) · 硬损-3.5% · +5.0%高抛 · 4日闭环
-   - 🔷 首板纯锁主账本（1~3级）：
-     09:25 挂-2.0%(>+1.0%或<-3.5%弃) · 硬损-3.5% · +3.5%抬保本+0.3% · 4~5日撑压闭环
-   - 🔥 超短圣杯主账本（1~3级 · 80~83甜蜜分优先）：
-     09:25 开-3.5%~-0.5%直买 / 否则挂-1.5%(>+0.5%弃) · 主卖法隔夜落袋(破-3.5%硬砍) / 对照4日撑压
-   - 💰 我的实盘交割账本：同步汇总 trade_ledger.json 真实每笔交割明细
-2) 明暗盘资金占比实盘校准台：按全天占比分档统计真实胜率与盈亏比。
-3) 生成纯中文手机端报告 docs/forward.html（全站统一术语，零历史杂词）。
+三核实战驾驶舱 · 全新双账本前向分账系统 (forward_tracker.py · V31.4)
+双核心功能（严格满足实盘复盘与策略验证）：
+  1) 💼 我的实盘持仓永久收益台账 (holdings_journal.json)：
+     - 只要加入持仓（来源：holdings.json / stock_pool.json / trade_ledger.json / 前端实时写入），永久保留永不删除！
+     - 在持股票自动刷新实时价、当前浮盈%、最高浮盈%、持仓交易天数；
+     - 已卖出平仓自动结算最终净收益%(扣0.20%双边费用)，并永久汇总胜率、累计净收益、单笔均盈与最大盈亏。
+  2) 🎯 每日精选精品股 5 日滚动追踪池 (forward_5d_watch.json)：
+     - 每日自动收录选出的精品策略股（四核 / 首板 / 超短圣杯），按真实交易日记录 D1~D5 每天涨跌幅与累计涨跌幅；
+     - 严格记录满 5 个交易日，到达第 6 个交易日时自动从活跃追踪池移出（并把 5 日终审战绩写入顶部汇总统计）。
+输出：docs/forward.html + holdings_journal.json + forward_5d_watch.json
 """
-
-from __future__ import annotations
-
-import html
+import datetime
+import html as _html
 import json
 import os
-from concurrent.futures import ThreadPoolExecutor
-from typing import Any, Dict, List, Optional
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import core_v98 as v98
-import laowang_engine as lw_eng
-try:
-    import sys2_core as s2_core
-except ImportError:
-    import v19_3_core_strategy as s2_core
 
 DATA_FILE = "docs/data.json"
-FORWARD_POOL_FILE = "forward_pool.json"
-FORWARD_RECORDS_FILE = "forward_records.json"
-LEDGER_FILE = "trade_ledger.json"
+HOLDINGS_FILE = "holdings.json"
+POOL_FILE = "stock_pool.json"
+TRADE_LEDGER_FILE = "trade_ledger.json"
+HOLDINGS_JOURNAL_FILE = "holdings_journal.json"
+WATCH_5D_FILE = "forward_5d_watch.json"
 FORWARD_HTML_OUT = "docs/forward.html"
 
-FEE_PCT = 0.20  # 实盘双边费率 0.20%
-CORE_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI")
 
-TRACK_META = {
-    "SYS1_QUAD": {
-        "icon": "🏆",
-        "title": "四核波段主账本（1~4级）",
-        "rule_cn": "09:25开-3.5%~-0.8%直买/否则挂-1.2%(>+1.5%弃·避周五) · 硬损-3.5% · +5.0%高抛 · 4日闭环",
-        "primary_col": "主卖法(+5%高抛·4日)",
-        "alt_col": "对照(4日撑压)",
-    },
-    "SYS2_F05": {
-        "icon": "🔷",
-        "title": "首板纯锁主账本（1~3级·轻仓20%）",
-        "rule_cn": "09:25挂-2.0%(>+1.0%或<-3.5%弃·避周一) · 硬损-3.5% · +3.5%抬保本 · 5日闭环",
-        "primary_col": "主卖法(4~5日撑压)",
-        "alt_col": "对照(5日均线)",
-    },
-    "SYS3_ULTRA": {
-        "icon": "🔥",
-        "title": "超短圣杯主账本（1~3级）",
-        "rule_cn": "09:25开-3.5%~-0.5%直买/否则挂-1.5%(>+0.5%弃·周四五最赚) · 隔夜落袋(破-3.5%硬砍) / 4日撑压",
-        "primary_col": "主卖法(隔夜落袋)",
-        "alt_col": "对照(4日撑压)",
-    },
-}
-
-POOL_CN_MAP = {
-    "LOW_QI": "🥇四核1级·低灯启",
-    "DI_TO_QI": "🥇四核1级·底转启",
-    "ORTHO_QI": "🥈四核2级·正交启",
-    "TU_DEEP": "🥉四核3级·强突深水",
-    "TU_6L": "🥉四核3级·强突深水",
-    "PRIME_QI": "🏅四核4级·封神纯启",
-    "COND_F05_LOCK": "🔷首板纯锁·F05",
-    "SYS3_ULTRA": "🔥超短圣杯",
-}
-
-
-def load_json(path: str, default: Any) -> Any:
+def _load_json(path, default):
     if not os.path.exists(path):
         return default
     try:
@@ -84,625 +39,651 @@ def load_json(path: str, default: Any) -> Any:
         return default
 
 
-def save_json(path: str, obj: Any) -> None:
-    parent = os.path.dirname(path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
+def _save_json(path, data):
+    d = os.path.dirname(path)
+    if d:
+        os.makedirs(d, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=2)
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def normalize_records_store(raw: Any) -> Dict[str, Dict[str, Any]]:
-    out: Dict[str, Dict[str, Any]] = {}
-
-    def _ingest_one(k_hint: Optional[str], obj: Any) -> None:
-        if not isinstance(obj, dict):
-            return
-        code = str(obj.get("code") or "").strip()
-        sig_d = str(obj.get("signal_date") or obj.get("date") or "").strip()
-        if not code and not sig_d:
-            return
-        rec = dict(obj)
-        if not rec.get("signal_date") and sig_d:
-            rec["signal_date"] = sig_d
-        tr = str(rec.get("track") or "")
-        if tr not in TRACK_META:
-            pt = str(rec.get("pool_type") or rec.get("cond_id") or "")
-            if pt == "COND_F05_LOCK":
-                tr = "SYS2_F05"
-            elif pt == "SYS3_ULTRA":
-                tr = "SYS3_ULTRA"
-            elif pt in CORE_POOLS:
-                tr = "SYS1_QUAD"
-            else:
-                return
-        rec["track"] = tr
-        rid = str(rec.get("id") or k_hint or f"{tr}|{sig_d}|{code}").strip()
-        rec["id"] = rid
-        out[rid] = rec
-
-    if isinstance(raw, list):
-        for item in raw:
-            _ingest_one(None, item)
-    elif isinstance(raw, dict):
-        for nest_key in ("records", "items", "rows"):
-            nested = raw.get(nest_key)
-            if isinstance(nested, list):
-                for item in nested:
-                    _ingest_one(None, item)
-            elif isinstance(nested, dict):
-                for nk, nv in nested.items():
-                    _ingest_one(str(nk), nv)
-        for k, v in raw.items():
-            if k not in ("records", "items", "rows") and isinstance(v, dict):
-                _ingest_one(str(k), v)
-    return out
+def _esc(s):
+    return _html.escape(str(s if s is not None else ""))
 
 
-def normalize_ledger_store(raw: Any) -> List[Dict[str, Any]]:
-    if isinstance(raw, list):
-        return [x for x in raw if isinstance(x, dict)]
-    if isinstance(raw, dict):
-        for k in ("trades", "records", "items", "rows"):
-            if isinstance(raw.get(k), list):
-                return [x for x in raw[k] if isinstance(x, dict)]
-    return []
+def _sf(val, default=0.0):
+    return v98.to_float(val, default)
 
 
-def _is_zt_bar(o: float, h: float, l: float, c: float, prev_c: float) -> bool:
-    if prev_c <= 0 or c <= 0:
+def _normalize_sys_label(row: dict) -> str:
+    if not isinstance(row, dict):
+        return "精选策略"
+    origin = str(row.get("pick_origin") or "").strip()
+    if origin and ("诊股" not in origin):
+        return origin
+    if row.get("sys1_active"):
+        pt = str(row.get("pool_type") or "")
+        if pt in ("LOW_QI", "DI_TO_QI"):
+            return "🥇四核1级·精锐"
+        if pt == "ORTHO_QI":
+            return "🥈四核2级·正交启"
+        if pt in ("TU_DEEP", "TU_6L"):
+            return "🥉四核3级·强突"
+        return "🏆四核波段"
+    if row.get("sys2_active"):
+        return "🔷首板纯锁"
+    if row.get("sys3_active"):
+        return "🔥超短圣杯"
+    return "⭐精选策略"
+
+
+def _is_featured_pick(row: dict) -> bool:
+    if not isinstance(row, dict):
         return False
-    return ((c - prev_c) / prev_c >= 0.095) and (abs(c - h) <= max(0.015, c * 0.002))
+    c = str(row.get("code") or "").strip()
+    if len(c) != 6:
+        return False
+    if row.get("sys1_active") or row.get("sys2_active") or row.get("sys3_active"):
+        return True
+    src = str(row.get("source") or "")
+    return src in ("auto", "auto_sys2", "auto_sys3")
 
 
-def _lw_bucket_key(tot_pct: Optional[float]) -> str:
-    if tot_pct is None:
-        return "NA"
-    if tot_pct >= 2.0:
-        return "G_STRONG"
-    if tot_pct >= 0.0:
-        return "G_MILD"
-    if tot_pct >= -3.0:
-        return "Y_WASH"
-    return "R_OUT"
-
-
-LW_BUCKET_CN = [
-    ("G_STRONG", "🔥 暗盘强吸筹（全天占比 ≥ +2.0%）"),
-    ("G_MILD", "🟢 明暗盘温和承接（0% ~ +2.0%）"),
-    ("Y_WASH", "🟡 正常洗盘分歧（-3.0% ~ 0%）"),
-    ("R_OUT", "🔴 异常重度出逃（< -3.0%）"),
-    ("NA", "⚪ 未刷明暗盘（纯形态入库）"),
-]
-
-
-# ==================== 1. 三核独立自动归档 ====================
-def archive_signals_from_dashboard(data_obj: Dict[str, Any], records: Dict[str, Dict[str, Any]]) -> int:
-    rows = data_obj.get("rows") if isinstance(data_obj, dict) else []
-    if not isinstance(rows, list) or not rows:
-        return 0
-    trade_date = str(data_obj.get("trade_date") or "").strip()
-    if not trade_date:
-        return 0
-
-    added = 0
-    now_ts = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
-
-    for r in rows:
-        if not isinstance(r, dict):
-            continue
-        code = str(r.get("code") or "").strip()
-        name = str(r.get("name") or code).strip()
-        close_px = v98.to_float(r.get("price") or r.get("tech_close"), 0.0)
-        if (not code) or close_px <= 0:
-            continue
-        if isinstance(r.get("black_swan"), dict) and r["black_swan"].get("hit"):
-            continue
-
-        mp_w = lw_eng.parse_wan(r.get("lw_mingpan"))
-        ap_w = lw_eng.parse_wan(r.get("lw_anpan"))
-        has_lw = (mp_w is not None) or (ap_w is not None)
-        tot_w = round(float(mp_w or 0.0) + float(ap_w or 0.0), 2) if has_lw else None
-        raw_amt = v98.to_float(r.get("raw_amt_wan") or r.get("amt_wan"), 0.0)
-        lw_tot_pct = round(tot_w / raw_amt * 100.0, 2) if (tot_w is not None and raw_amt > 0) else None
-        lw3 = r.get("lw_3layer") if isinstance(r.get("lw_3layer"), dict) else {}
-        lw_tier = str(lw3.get("tier") or ("none" if not has_lw else "green"))
-        pmeta = r.get("priority_meta") if isinstance(r.get("priority_meta"), dict) else {}
-
-        # 1) 🏆 四核波段（1~4级）
-        s1_card = r.get("sys1_card") if isinstance(r.get("sys1_card"), dict) else {}
-        pt = str(r.get("pool_type") or "")
-        if r.get("sys1_active") and pt in CORE_POOLS and (not r.get("is_t1_dip_watch")):
-            if str(s1_card.get("status") or "") in ("T0_READY", "BUY_TRIGGER", "T1_WAIT_DIP", "WAIT_LW"):
-                rid = f"SYS1_QUAD|{trade_date}|{code}"
-                if rid not in records:
-                    p1_lbl = (pmeta.get("s1") or {}).get("badge") or POOL_CN_MAP.get(pt, pt)
-                    records[rid] = {
-                        "id": rid, "track": "SYS1_QUAD", "code": code, "name": name,
-                        "signal_date": trade_date, "signal_close": round(close_px, 2),
-                        "sub_tag": p1_lbl, "pool_type": pt,
-                        "score": int(v98.to_float(r.get("rank_score") or s1_card.get("rank_score"), 0)),
-                        "lw_mp_wan": mp_w, "lw_ap_wan": ap_w, "lw_tot_wan": tot_w, "lw_tot_pct": lw_tot_pct,
-                        "lw_tier": lw_tier, "status": "PENDING", "archived_at": now_ts,
-                    }
-                    added += 1
-
-        # 2) 🔷 首板纯锁（1~3级）
-        s2_card = r.get("sys2_card") if isinstance(r.get("sys2_card"), dict) else {}
-        s2_hits = r.get("sys2_hits") if isinstance(r.get("sys2_hits"), list) else []
-        s2_sig_d = str(r.get("sys2_signal_date") or trade_date).strip()
-        if r.get("sys2_active") and s2_hits and (not r.get("sys2_t1_watch")) and s2_sig_d == trade_date:
-            if str(s2_card.get("status") or "") in ("T0_READY", "BUY_TRIGGER", "T1_WAIT_DIP", "WAIT_LW"):
-                h0 = s2_hits[0] if isinstance(s2_hits[0], dict) else {}
-                rid = f"SYS2_F05|{trade_date}|{code}"
-                if rid not in records:
-                    p2_lbl = (pmeta.get("s2") or {}).get("badge") or POOL_CN_MAP["COND_F05_LOCK"]
-                    records[rid] = {
-                        "id": rid, "track": "SYS2_F05", "code": code, "name": name,
-                        "signal_date": trade_date, "signal_close": round(v98.to_float(h0.get("close"), close_px), 2),
-                        "sub_tag": p2_lbl, "pool_type": "COND_F05_LOCK",
-                        "score": round(v98.to_float(h0.get("final_score") or h0.get("score") or s2_card.get("score"), 0.0), 1),
-                        "lw_mp_wan": mp_w, "lw_ap_wan": ap_w, "lw_tot_wan": tot_w, "lw_tot_pct": lw_tot_pct,
-                        "lw_tier": lw_tier, "status": "PENDING", "archived_at": now_ts,
-                    }
-                    added += 1
-
-        # 3) 🔥 超短圣杯（1~3级 · 次日09:25挂-1.5%低吸，严禁T0尾盘抢买）
-        d6 = r.get("diag_6d") if isinstance(r.get("diag_6d"), dict) else {}
-        pre_s3 = v98.to_float(d6.get("pre_total"), 0.0)
-        if pre_s3 >= 80.0 and (not d6.get("is_zombie")) and (not r.get("is_loss")) and (not r.get("has_fatal_risk")) and lw_tier != "red":
-            rid = f"SYS3_ULTRA|{trade_date}|{code}"
-            if rid not in records:
-                p3_lbl = (pmeta.get("s3") or {}).get("badge") or ("🥇圣杯1级·最强" if d6.get("is_stable") else "🥈圣杯2级·次强")
-                records[rid] = {
-                    "id": rid, "track": "SYS3_ULTRA", "code": code, "name": name,
-                    "signal_date": trade_date, "signal_close": round(close_px, 2),
-                    "sub_tag": p3_lbl, "pool_type": "SYS3_ULTRA",
-                    "score": int(v98.to_float(d6.get("total") or pre_s3, pre_s3)),
-                    "lw_mp_wan": mp_w, "lw_ap_wan": ap_w, "lw_tot_wan": tot_w, "lw_tot_pct": lw_tot_pct,
-                    "lw_tier": lw_tier, "status": "PENDING", "archived_at": now_ts,
-                }
-                added += 1
-
-    return added
-
-
-# ==================== 2. V26.2 严格因果前向结算引擎 ====================
-def _sim_supres_exit(O, H, L, C, buy_idx: int, entry: float, stop_pct: float, be_arm: float, max_d: int, tp_pct: Optional[float] = None):
-    n = len(C)
-    stop_px = round(entry * (1.0 + stop_pct / 100.0), 2)
-    be_px = round(entry * 1.003, 2)
-    tp_px = round(entry * (1.0 + tp_pct / 100.0), 2) if tp_pct is not None else None
-    peak_px = max(entry, float(H[buy_idx]))
-    t_end = min(buy_idx + max_d, n - 1)
-    for k in range(buy_idx + 1, t_end + 1):
-        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-        is_zt = _is_zt_bar(ok, hk, lk, ck, float(C[k - 1]))
-        peak_pnl = (peak_px - entry) / entry * 100.0
-        fl = be_px if peak_pnl >= be_arm else stop_px
-        fl_why = "回踩保本垫清仓" if peak_pnl >= be_arm else f"破{stop_pct:g}%硬止损"
-        if ok <= fl:
-            return (ok - entry) / entry * 100.0 - FEE_PCT, k, f"低开{fl_why}"
-        if lk <= fl and (not is_zt):
-            return (fl - entry) / entry * 100.0 - FEE_PCT, k, fl_why
-        if tp_px is not None and hk >= tp_px and (not is_zt):
-            ex_px = max(ok, tp_px)
-            return (ex_px - entry) / entry * 100.0 - FEE_PCT, k, f"冲破+{tp_pct:g}%高抛落袋"
-        peak_px = max(peak_px, hk, ck)
-        if k == buy_idx + max_d and (not is_zt):
-            return (ck - entry) / entry * 100.0 - FEE_PCT, k, f"持满{max_d}日闭环收官"
-    return None, t_end, ""
-
-
-def _sim_sys1_quad_v262(df, sig_idx: int, sig_c: float) -> Dict[str, Any]:
-    """V26.2 四核波段：09:25开-3.5%~-0.8%直买 / 否则挂-1.2%(>+1.5%弃) · 硬损-3.5% · +5.0%高抛 · 4日闭环"""
-    n = len(df)
-    if sig_idx + 1 >= n:
-        return {"status": "PENDING", "note": "等待次日09:25挂-1.2%低吸验证"}
-    O, H, L, C = [df[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close")]
-    dates = df["date"].tolist()
-    buy_idx = sig_idx + 1
-    o1, l1 = float(O[buy_idx]), float(L[buy_idx])
-    op_pct = (o1 - sig_c) / sig_c * 100.0
-    if op_pct < -3.5 or op_pct > 1.5:
-        return {"status": "MISSED", "entry_date": dates[buy_idx], "note": f"次日开盘{op_pct:+.1f}%超出[-3.5%,+1.5%]放弃"}
-    lim_px = round(sig_c * 0.988, 2)
-    if op_pct <= -0.8:
-        entry = round(o1, 2)
-    elif l1 <= lim_px:
-        entry = lim_px
-    else:
-        return {"status": "MISSED", "entry_date": dates[buy_idx], "note": f"次日未触及-1.2%挂单位({lim_px:.2f})"}
-
-    p_net, p_ex, p_why = _sim_supres_exit(O, H, L, C, buy_idx, entry, stop_pct=-3.5, be_arm=3.0, max_d=4, tp_pct=5.0)
-    a_net, _, _ = _sim_supres_exit(O, H, L, C, buy_idx, entry, stop_pct=-3.0, be_arm=3.0, max_d=4, tp_pct=None)
-    float_pnl = round((float(C[-1]) - entry) / entry * 100.0 - FEE_PCT, 2)
-    settled = (p_net is not None)
-    return {
-        "status": "CLOSED" if settled else "OPEN",
-        "entry_date": dates[buy_idx], "entry_price": entry,
-        "exit_date": dates[p_ex] if settled else "",
-        "hold_days": int((p_ex if settled else (n - 1)) - buy_idx),
-        "primary_ret": round(p_net, 2) if settled else float_pnl,
-        "alt_ret": round(a_net, 2) if a_net is not None else float_pnl,
-        "note": p_why if settled else f"四核守护第{n - 1 - buy_idx}/4天（浮盈{float_pnl:+.2f}%）",
-    }
-
-
-def _sim_sys2_f05_v262(df, sig_idx: int, sig_c: float) -> Dict[str, Any]:
-    """V26.2 首板纯锁：09:25挂-2.0%(>+1.0%或<-3.5%弃) · 硬损-3.5% · +3.5%抬保本 · 5日闭环"""
-    n = len(df)
-    if sig_idx + 1 >= n:
-        return {"status": "PENDING", "note": "等待次日09:25挂-2.0%低吸验证"}
-    O, H, L, C = [df[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close")]
-    ma5 = v98.ma(C, 5)
-    dates = df["date"].tolist()
-    buy_idx = sig_idx + 1
-    o1, l1 = float(O[buy_idx]), float(L[buy_idx])
-    op_pct = (o1 - sig_c) / sig_c * 100.0
-    if op_pct > 1.0 or op_pct < -3.5:
-        return {"status": "MISSED", "entry_date": dates[buy_idx], "note": f"次日开盘{op_pct:+.1f}%超出[-3.5%,+1.0%]作废"}
-    lim_px = round(sig_c * 0.980, 2)
-    if o1 <= lim_px:
-        entry = round(o1, 2)
-    elif l1 <= lim_px:
-        entry = lim_px
-    else:
-        return {"status": "MISSED", "entry_date": dates[buy_idx], "note": f"次日未触及-2.0%挂单位({lim_px:.2f})"}
-
-    p_net, p_ex, p_why = _sim_supres_exit(O, H, L, C, buy_idx, entry, stop_pct=-3.5, be_arm=3.5, max_d=5, tp_pct=None)
-    # 对照：破5日线/硬损-3.5%
-    a_net = None
-    stop35 = round(entry * 0.965, 2)
-    for k in range(buy_idx + 1, min(buy_idx + 15, n)):
-        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-        is_zt = _is_zt_bar(ok, hk, lk, ck, float(C[k - 1]))
-        if ok <= stop35:
-            a_net = (ok - entry) / entry * 100.0 - FEE_PCT; break
-        if lk <= stop35 and (not is_zt):
-            a_net = -3.5 - FEE_PCT; break
-        m5k = float(ma5[k]) if (not v98.np.isnan(ma5[k])) else 0.0
-        if (not is_zt) and m5k > 0 and ck < m5k * 0.998:
-            a_net = (ck - entry) / entry * 100.0 - FEE_PCT; break
-
-    float_pnl = round((float(C[-1]) - entry) / entry * 100.0 - FEE_PCT, 2)
-    settled = (p_net is not None)
-    return {
-        "status": "CLOSED" if settled else "OPEN",
-        "entry_date": dates[buy_idx], "entry_price": entry,
-        "exit_date": dates[p_ex] if settled else "",
-        "hold_days": int((p_ex if settled else (n - 1)) - buy_idx),
-        "primary_ret": round(p_net, 2) if settled else float_pnl,
-        "alt_ret": round(a_net, 2) if a_net is not None else float_pnl,
-        "note": p_why if settled else f"首板撑压第{n - 1 - buy_idx}/5天（浮盈{float_pnl:+.2f}%）",
-    }
-
-
-def _sim_sys3_ultra_v262(df, sig_idx: int, sig_c: float) -> Dict[str, Any]:
-    """V26.2 超短圣杯：次日09:25开-3.5%~-0.5%直买 / 否则挂-1.5%(>+0.5%弃) · 主卖法隔夜落袋(破-3.5%硬砍) / 对照4日撑压"""
-    n = len(df)
-    if sig_idx + 1 >= n:
-        return {"status": "PENDING", "note": "等待次日09:25挂-1.5%低吸验证"}
-    O, H, L, C = [df[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close")]
-    dates = df["date"].tolist()
-    buy_idx = sig_idx + 1
-    o1, l1 = float(O[buy_idx]), float(L[buy_idx])
-    op_pct = (o1 - sig_c) / sig_c * 100.0
-    if op_pct < -3.5 or op_pct > 0.5:
-        return {"status": "MISSED", "entry_date": dates[buy_idx], "note": f"次日开盘{op_pct:+.1f}%超出[-3.5%,+0.5%]放弃"}
-    lim_px = round(sig_c * 0.985, 2)
-    if op_pct <= -0.5:
-        entry = round(o1, 2)
-    elif l1 <= lim_px:
-        entry = lim_px
-    else:
-        return {"status": "MISSED", "entry_date": dates[buy_idx], "note": f"次日未触及-1.5%挂单位({lim_px:.2f})"}
-
-    # 主卖法：买后次日收盘隔夜落袋（破-3.5%硬砍，涨停豁免）
-    p_net, p_ex, p_why = None, min(buy_idx + 1, n - 1), ""
-    stop35 = round(entry * 0.965, 2)
-    for k in range(buy_idx + 1, min(buy_idx + 6, n)):
-        ok, hk, lk, ck = float(O[k]), float(H[k]), float(L[k]), float(C[k])
-        is_zt = _is_zt_bar(ok, hk, lk, ck, float(C[k - 1]))
-        if ok <= stop35:
-            p_net, p_ex, p_why = (ok - entry) / entry * 100.0 - FEE_PCT, k, "低开触-3.5%硬砍"; break
-        if lk <= stop35 and (not is_zt):
-            p_net, p_ex, p_why = -3.5 - FEE_PCT, k, "盘中破-3.5%硬砍"; break
-        if not is_zt:
-            p_net, p_ex, p_why = (ck - entry) / entry * 100.0 - FEE_PCT, k, "次日收盘隔夜落袋"; break
-
-    a_net, _, _ = _sim_supres_exit(O, H, L, C, buy_idx, entry, stop_pct=-3.0, be_arm=3.0, max_d=4, tp_pct=None)
-    float_pnl = round((float(C[-1]) - entry) / entry * 100.0 - FEE_PCT, 2)
-    settled = (p_net is not None)
-    return {
-        "status": "CLOSED" if settled else "OPEN",
-        "entry_date": dates[buy_idx], "entry_price": entry,
-        "exit_date": dates[p_ex] if settled else "",
-        "hold_days": int((p_ex if settled else (n - 1)) - buy_idx),
-        "primary_ret": round(p_net, 2) if settled else float_pnl,
-        "alt_ret": round(a_net, 2) if a_net is not None else float_pnl,
-        "note": p_why if settled else f"圣杯隔夜跟踪中（浮盈{float_pnl:+.2f}%）",
-    }
-
-
-def settle_records(records: Dict[str, Dict[str, Any]]) -> None:
-    need_codes = sorted({
-        str(r.get("code") or "").strip()
-        for r in records.values()
-        if isinstance(r, dict) and r.get("status") not in ("CLOSED", "MISSED")
-    })
-    if not need_codes:
-        return
-
-    df_map = {}
-
-    def _fetch_one(c):
-        df, _, _ = v98.fetch_daily_kline(v98.code_to_symbol(c), days=90, qfq=True)
-        return c, df
-
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        for c, df in ex.map(_fetch_one, need_codes):
-            if df is not None and not df.empty:
-                df_map[c] = df
-
-    for r in records.values():
-        if not isinstance(r, dict) or r.get("status") in ("CLOSED", "MISSED"):
-            continue
-        code = str(r.get("code") or "").strip()
-        df = df_map.get(code)
+def _fetch_kline_close_map(code: str, days: int = 25):
+    """拉取个股近25日真实收盘与日涨跌幅，确保即使跳过某天也能精确回填D1~D5！"""
+    try:
+        sym = v98.code_to_symbol(code)
+        df, _, _ = v98.fetch_daily_kline(sym, days=days, qfq=True)
         if df is None or df.empty:
-            continue
-        sig_d = str(r.get("signal_date") or "").strip()
+            return {}
+        out = {}
+        closes = df["close"].to_numpy(dtype=float)
         dates = df["date"].tolist()
-        if sig_d not in dates:
-            continue
-        sig_idx = dates.index(sig_d)
-        sig_c = v98.to_float(r.get("signal_close"), float(df["close"].iloc[sig_idx]))
-        tr = str(r.get("track") or "SYS1_QUAD")
-        if tr == "SYS2_F05":
-            res = _sim_sys2_f05_v262(df, sig_idx, sig_c)
-        elif tr == "SYS3_ULTRA":
-            res = _sim_sys3_ultra_v262(df, sig_idx, sig_c)
-        else:
-            res = _sim_sys1_quad_v262(df, sig_idx, sig_c)
-        r.update(res)
+        for i in range(len(dates)):
+            ci = float(closes[i])
+            if ci <= 0:
+                continue
+            prev_c = float(closes[i - 1]) if i > 0 and closes[i - 1] > 0 else ci
+            chg = round((ci - prev_c) / prev_c * 100.0, 2) if prev_c > 0 else 0.0
+            out[str(dates[i])[:10]] = {"close": round(ci, 2), "pct": chg}
+        return out
+    except Exception:
+        return {}
 
 
-# ==================== 3. 汇总统计与手机端前向分账报告 ====================
-def calc_track_summary(recs: List[Dict[str, Any]]) -> Dict[str, Any]:
-    closed = [r for r in recs if r.get("status") == "CLOSED" and r.get("primary_ret") is not None]
-    opened = [r for r in recs if r.get("status") == "OPEN"]
-    missed = [r for r in recs if r.get("status") == "MISSED"]
-    pending = [r for r in recs if r.get("status") == "PENDING"]
-    n = len(closed)
-    if n == 0:
-        return {"total": len(recs), "closed": 0, "open": len(opened), "missed": len(missed), "pending": len(pending), "wr": 0.0, "avg": 0.0, "sum": 0.0, "pf": 0.0, "avg_hd": 0.0}
-    rets = [float(r["primary_ret"]) for r in closed]
-    w = sum(1 for x in rets if x > 0)
-    wp = sum(x for x in rets if x > 0)
-    lp = sum(abs(x) for x in rets if x <= 0)
-    hds = [int(r.get("hold_days") or 1) for r in closed]
-    return {
-        "total": len(recs), "closed": n, "open": len(opened), "missed": len(missed), "pending": len(pending),
-        "wr": round(w / n * 100.0, 1), "avg": round(sum(rets) / n, 2),
-        "sum": round(sum(rets), 2), "pf": round(wp / max(lp, 0.01), 2),
-        "avg_hd": round(sum(hds) / n, 1),
-    }
+def sync_permanent_holdings_journal(state_obj, qt_map, trade_date: str):
+    """
+    账本一：实盘持仓永久收益台账（只增不减，永久留存）
+    整合来源：holdings_journal.json + holdings.json + stock_pool.json(hold_cost>0) + trade_ledger.json
+    """
+    journal = _load_json(HOLDINGS_JOURNAL_FILE, {"version": "V31.4", "records": []})
+    if not isinstance(journal, dict) or not isinstance(journal.get("records"), list):
+        journal = {"version": "V31.4", "records": []}
+    records = journal["records"]
 
+    holdings_vault = _load_json(HOLDINGS_FILE, {})
+    if not isinstance(holdings_vault, dict):
+        holdings_vault = {}
+    pool_list = _load_json(POOL_FILE, [])
+    if not isinstance(pool_list, list):
+        pool_list = []
+    trade_ledger = _load_json(TRADE_LEDGER_FILE, [])
+    if not isinstance(trade_ledger, list):
+        trade_ledger = []
 
-def _fmt_pct_html(v: Optional[float]) -> str:
-    if v is None:
-        return "<span class='sub'>-</span>"
-    f = float(v)
-    cls = "up" if f > 0 else ("dn" if f < 0 else "")
-    return f"<span class='{cls}'>{f:+.2f}%</span>"
+    rows_by_code = {str(r.get("code") or "").strip(): r for r in ((state_obj or {}).get("rows") or []) if isinstance(r, dict) and r.get("code")}
 
+    def _find_open_rec(code):
+        for rec in records:
+            if str(rec.get("code") or "").strip() == code and rec.get("status") == "OPEN":
+                return rec
+        return None
 
-def _status_cn_badge(st: str) -> str:
-    return {
-        "CLOSED": "<span class='tag done'>已结算</span>",
-        "OPEN": "<span class='tag live'>持仓跟踪中</span>",
-        "MISSED": "<span class='tag miss'>未成交/作废</span>",
-        "PENDING": "<span class='tag wait'>待次日09:25</span>",
-    }.get(st, "<span class='tag wait'>待更新</span>")
+    def _has_closed_id(tid, code, sell_date, buy_price, sell_price):
+        for rec in records:
+            if tid and rec.get("id") == tid:
+                return True
+            if (
+                rec.get("status") == "CLOSED"
+                and str(rec.get("code") or "").strip() == code
+                and str(rec.get("sell_date") or "") == str(sell_date or "")
+                and abs(_sf(rec.get("buy_price"), 0) - _sf(buy_price, 0)) < 0.005
+                and abs(_sf(rec.get("sell_price"), 0) - _sf(sell_price, 0)) < 0.005
+            ):
+                return True
+        return False
 
-
-def render_forward_html(records: Dict[str, Dict[str, Any]], ledger: List[Dict[str, Any]], trade_date: str) -> None:
-    esc = html.escape
-    now_str = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
-    all_recs = sorted([x for x in records.values() if isinstance(x, dict)], key=lambda x: (str(x.get("signal_date") or ""), str(x.get("code") or "")), reverse=True)
-    track_order = ("SYS3_ULTRA", "SYS1_QUAD", "SYS2_F05")
-
-    cards_html = []
-    for tk in track_order:
-        meta = TRACK_META[tk]
-        sub = [r for r in all_recs if r.get("track") == tk]
-        st = calc_track_summary(sub)
-        cards_html.append(
-            f"<div class='kpi-card'>"
-            f"<div class='kpi-t'>{esc(meta['icon'])} {esc(meta['title'])}</div>"
-            f"<div class='kpi-big'>胜率 <b>{st['wr']:.1f}%</b> ｜ 均盈 {_fmt_pct_html(st['avg'])}</div>"
-            f"<div class='kpi-sub'>已结 {st['closed']}笔 · 跟踪中 {st['open']} · 未成交 {st['missed']} · 盈亏比 {st['pf']} · 均持 {st['avg_hd']}天</div>"
-            f"</div>"
-        )
-
-    main_closed = [r for r in all_recs if r.get("track") in track_order and r.get("status") == "CLOSED"]
-    cal_rows = []
-    for bk, blbl in LW_BUCKET_CN:
-        sub_b = [r for r in main_closed if _lw_bucket_key(r.get("lw_tot_pct")) == bk]
-        nb = len(sub_b)
-        if nb == 0:
-            cal_rows.append(f"<tr><td style='text-align:left;'>{esc(blbl)}</td><td>0</td><td>-</td><td>-</td><td>-</td></tr>")
-        else:
-            rets = [float(r["primary_ret"]) for r in sub_b]
-            wr = sum(1 for x in rets if x > 0) / nb * 100.0
-            avg = sum(rets) / nb
-            wp = sum(x for x in rets if x > 0)
-            lp = sum(abs(x) for x in rets if x <= 0)
-            cal_rows.append(
-                f"<tr><td style='text-align:left;font-weight:700;'>{esc(blbl)}</td>"
-                f"<td>{nb}</td><td><b>{wr:.1f}%</b></td><td>{_fmt_pct_html(avg)}</td><td>{wp / max(lp, 0.01):.2f}</td></tr>"
-            )
-
-    real_rows = []
-    real_rets = [float(x.get("net_pct") or 0.0) for x in ledger if isinstance(x, dict)]
-    real_n = len(real_rets)
-    real_wr = round(sum(1 for x in real_rets if x > 0) / real_n * 100.0, 1) if real_n > 0 else 0.0
-    real_avg = round(sum(real_rets) / real_n, 2) if real_n > 0 else 0.0
-    for tr in ledger[:40]:
+    # 1) 先合入 trade_ledger.json 中的历史已平仓交割单（永久保留！）
+    for tr in trade_ledger:
         if not isinstance(tr, dict):
             continue
-        real_rows.append(
-            f"<tr>"
-            f"<td><b>{esc(str(tr.get('name') or tr.get('code')))}</b><br><span class='sub'>{esc(str(tr.get('code') or ''))}</span></td>"
-            f"<td>{esc(str(tr.get('buy_date') or '-'))} → {esc(str(tr.get('sell_date') or '-'))}</td>"
-            f"<td>{v98.to_float(tr.get('buy_price'), 0):.2f} → {v98.to_float(tr.get('sell_price'), 0):.2f}</td>"
-            f"<td>{_fmt_pct_html(v98.to_float(tr.get('net_pct'), 0))}</td>"
-            f"<td style='text-align:left;'>{esc(str(tr.get('note') or '-'))}</td>"
-            f"</tr>"
-        )
-    if not real_rows:
-        real_rows.append("<tr><td colspan='5' style='color:#94a3b8;padding:16px;'>暂无实盘交割记录（你在主驾驶舱持仓点「确认卖出并移出」后，会自动记入此处）</td></tr>")
+        c = str(tr.get("code") or "").strip()
+        bp = _sf(tr.get("buy_price"), 0.0)
+        sp = _sf(tr.get("sell_price"), 0.0)
+        if not c or bp <= 0 or sp <= 0:
+            continue
+        sd = str(tr.get("sell_date") or trade_date)
+        tid = str(tr.get("id") or "")
+        if _has_closed_id(tid, c, sd, bp, sp):
+            continue
+        # 若该股刚好有 OPEN 记录且买入价接近，则直接转为 CLOSED 结算
+        open_r = _find_open_rec(c)
+        gross = round((sp - bp) / bp * 100.0, 2)
+        net = _sf(tr.get("net_pct"), round(gross - 0.20, 2))
+        if open_r and abs(_sf(open_r.get("buy_price"), 0.0) - bp) <= max(0.05, bp * 0.02):
+            open_r["status"] = "CLOSED"
+            open_r["sell_date"] = sd
+            open_r["sell_price"] = round(sp, 3)
+            open_r["last_price"] = round(sp, 3)
+            open_r["gross_pct"] = gross
+            open_r["net_pct"] = round(net, 2)
+            open_r["note"] = str(tr.get("note") or open_r.get("note") or "实盘平仓")
+            open_r["closed_at"] = str(tr.get("closed_at") or v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"))
+            if tid:
+                open_r["id"] = tid
+        else:
+            records.append({
+                "id": tid or f"TRD_{sd}_{c}_{len(records)}",
+                "code": c,
+                "name": str(tr.get("name") or c),
+                "status": "CLOSED",
+                "buy_date": str(tr.get("buy_date") or sd),
+                "buy_price": round(bp, 3),
+                "sell_date": sd,
+                "sell_price": round(sp, 3),
+                "last_price": round(sp, 3),
+                "peak_price": round(max(bp, sp), 3),
+                "max_pct": round(max(0.0, gross), 2),
+                "gross_pct": gross,
+                "net_pct": round(net, 2),
+                "strategy": str(tr.get("strategy") or "实盘持仓"),
+                "note": str(tr.get("note") or "历史已平仓交割"),
+                "closed_at": str(tr.get("closed_at") or sd),
+            })
 
-    track_sections = []
-    for tk in track_order:
-        meta = TRACK_META[tk]
-        sub = [r for r in all_recs if r.get("track") == tk]
-        st = calc_track_summary(sub)
-        tr_html = []
-        for r in sub[:50]:
-            lw_txt = (
-                f"{lw_eng.fmt_wan_cn(r.get('lw_tot_wan'))}" + (f" ({r['lw_tot_pct']:+.1f}%)" if r.get("lw_tot_pct") is not None else "")
-                if r.get("lw_tot_wan") is not None else "未刷"
-            )
-            tr_html.append(
-                f"<tr>"
-                f"<td><b>{esc(str(r.get('name')))}</b><br><span class='sub'>{esc(str(r.get('code')))}</span></td>"
-                f"<td>{esc(str(r.get('signal_date') or '-'))}<br><span class='sub'>{esc(str(r.get('sub_tag') or '-'))}</span></td>"
-                f"<td>{esc(str(r.get('entry_price') or '-'))}<br><span class='sub'>{esc(str(r.get('entry_date') or '-'))}</span></td>"
-                f"<td>{_status_cn_badge(str(r.get('status') or 'PENDING'))}</td>"
-                f"<td>{_fmt_pct_html(r.get('primary_ret'))}</td>"
-                f"<td>{_fmt_pct_html(r.get('alt_ret'))}</td>"
-                f"<td>{esc(lw_txt)}</td>"
-                f"<td style='text-align:left;white-space:normal;min-width:160px;'>{esc(str(r.get('note') or '-'))}</td>"
-                f"</tr>"
-            )
-        if not tr_html:
-            tr_html.append("<tr><td colspan='8' style='color:#94a3b8;padding:14px;'>本轨道暂无归档信号（每日收盘选股后自动入库跟踪）</td></tr>")
-        track_sections.append(
-            f"<div class='sec'>"
-            f"<h2>{esc(meta['icon'])} {esc(meta['title'])}（已结 {st['closed']} 笔 · 胜率 {st['wr']:.1f}% · 均盈 {st['avg']:+.2f}%）</h2>"
-            f"<div class='rule-bar'>规则：{esc(meta['rule_cn'])}</div>"
-            f"<div class='tbox'><table>"
-            f"<thead><tr><th>股票</th><th>信号日 / 级别</th><th>成交价 / 买日</th><th>状态</th><th>{esc(meta['primary_col'])}</th><th>{esc(meta['alt_col'])}</th><th>入库明暗盘资金</th><th style='text-align:left;'>结算明细</th></tr></thead>"
-            f"<tbody>{''.join(tr_html)}</tbody></table></div></div>"
+    # 2) 收集当前所有在持股票（holdings.json + stock_pool.json + state_obj.rows）
+    active_holds = {}
+    for item in pool_list:
+        if not isinstance(item, dict):
+            continue
+        c = str(item.get("code") or "").strip()
+        hc = _sf(item.get("hold_cost"), 0.0)
+        if c and hc > 0:
+            active_holds[c] = {
+                "code": c,
+                "name": str(item.get("name") or c),
+                "cost": hc,
+                "peak": max(hc, _sf(item.get("hold_peak"), hc)),
+                "date": str(item.get("hold_date") or trade_date),
+                "strategy": str((item.get("exit_profile") or {}).get("rule_cn") or item.get("hold_strategy_id") or "实盘持仓"),
+            }
+    for c, hv in holdings_vault.items():
+        if not isinstance(hv, dict):
+            continue
+        cc = str(hv.get("code") or c).strip()
+        hc = _sf(hv.get("hold_cost"), 0.0)
+        if cc and hc > 0:
+            active_holds[cc] = {
+                "code": cc,
+                "name": str(hv.get("name") or active_holds.get(cc, {}).get("name") or cc),
+                "cost": hc,
+                "peak": max(hc, _sf(hv.get("hold_peak"), hc)),
+                "date": str(hv.get("hold_date") or active_holds.get(cc, {}).get("date") or trade_date),
+                "strategy": str((hv.get("exit_profile") or {}).get("rule_cn") or hv.get("strategy_id") or "实盘持仓"),
+            }
+    for c, r in rows_by_code.items():
+        hc = _sf(r.get("hold_cost"), 0.0)
+        if hc > 0:
+            active_holds[c] = {
+                "code": c,
+                "name": str(r.get("name") or active_holds.get(c, {}).get("name") or c),
+                "cost": hc,
+                "peak": max(hc, _sf(r.get("hold_peak"), hc), _sf(r.get("price"), hc)),
+                "date": str(r.get("hold_date") or active_holds.get(c, {}).get("date") or trade_date),
+                "strategy": str((r.get("exit_profile") or {}).get("rule_cn") or r.get("hold_strategy_id") or "实盘持仓"),
+            }
+
+    # 拉取缺失实时行情
+    need_qt_syms = []
+    for c in active_holds:
+        sym = v98.code_to_symbol(c)
+        if sym not in qt_map:
+            need_qt_syms.append(sym)
+    for rec in records:
+        if rec.get("status") == "OPEN":
+            sym = v98.code_to_symbol(str(rec.get("code") or ""))
+            if sym not in qt_map and sym not in need_qt_syms:
+                need_qt_syms.append(sym)
+    if need_qt_syms:
+        try:
+            qt_map.update(v98.fetch_qt_batch(need_qt_syms))
+        except Exception:
+            pass
+
+    # 3) 将在持股票同步写入/更新到永久台账（永不删除！）
+    for c, h in active_holds.items():
+        sym = v98.code_to_symbol(c)
+        q = qt_map.get(sym) or {}
+        r = rows_by_code.get(c) or {}
+        cur_px = _sf(q.get("close"), _sf(r.get("price"), h["cost"]))
+        if cur_px <= 0:
+            cur_px = h["cost"]
+        hi_px = max(h["peak"], cur_px, _sf(q.get("high"), cur_px))
+        bp = h["cost"]
+        gross = round((cur_px - bp) / bp * 100.0, 2)
+        net = round(gross - 0.20, 2)
+        max_pct = round((hi_px - bp) / bp * 100.0, 2)
+        open_r = _find_open_rec(c)
+        if open_r:
+            open_r["name"] = h["name"]
+            open_r["buy_price"] = round(bp, 3)
+            open_r["buy_date"] = open_r.get("buy_date") or h["date"]
+            open_r["last_price"] = round(cur_px, 2)
+            open_r["peak_price"] = round(max(_sf(open_r.get("peak_price"), bp), hi_px), 3)
+            open_r["max_pct"] = round(max(_sf(open_r.get("max_pct"), 0.0), max_pct), 2)
+            open_r["gross_pct"] = gross
+            open_r["net_pct"] = net
+            open_r["strategy"] = h["strategy"]
+            open_r["updated_at"] = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
+        else:
+            records.insert(0, {
+                "id": f"HOLD_{h['date']}_{c}",
+                "code": c,
+                "name": h["name"],
+                "status": "OPEN",
+                "buy_date": h["date"],
+                "buy_price": round(bp, 3),
+                "sell_date": "",
+                "sell_price": None,
+                "last_price": round(cur_px, 2),
+                "peak_price": round(hi_px, 3),
+                "max_pct": max_pct,
+                "gross_pct": gross,
+                "net_pct": net,
+                "strategy": h["strategy"],
+                "note": "在持实时追踪中",
+                "updated_at": v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
+            })
+
+    # 对已在台账里标 OPEN 但依然保留的记录刷新最新现价（哪怕用户误删了 pool，永久台账绝不丢失！）
+    for rec in records:
+        if rec.get("status") != "OPEN":
+            continue
+        c = str(rec.get("code") or "").strip()
+        bp = _sf(rec.get("buy_price"), 0.0)
+        if bp <= 0:
+            continue
+        q = qt_map.get(v98.code_to_symbol(c)) or {}
+        cur_px = _sf(q.get("close"), _sf(rec.get("last_price"), bp))
+        if cur_px > 0:
+            rec["last_price"] = round(cur_px, 2)
+            hi_px = max(_sf(rec.get("peak_price"), bp), cur_px, _sf(q.get("high"), cur_px))
+            rec["peak_price"] = round(hi_px, 3)
+            rec["max_pct"] = round((hi_px - bp) / bp * 100.0, 2)
+            rec["gross_pct"] = round((cur_px - bp) / bp * 100.0, 2)
+            rec["net_pct"] = round(rec["gross_pct"] - 0.20, 2)
+
+    # 排序：在持置顶，其次按买入/卖出日期降序
+    records.sort(key=lambda x: (1 if x.get("status") == "OPEN" else 0, str(x.get("sell_date") or x.get("buy_date") or ""), str(x.get("id") or "")), reverse=True)
+    journal["version"] = "V31.4"
+    journal["updated_at"] = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
+    journal["records"] = records
+    _save_json(HOLDINGS_JOURNAL_FILE, journal)
+    return journal
+
+
+def sync_5day_picks_watch(state_obj, qt_map, trade_date: str):
+    """
+    账本二：每日精选精品股 5 日滚动追踪池（D1 ~ D5 逐日记录涨跌，满 5 天第 6 个交易日自动移出！）
+    """
+    db = _load_json(WATCH_5D_FILE, {"version": "V31.4", "active": [], "archived_stats": {"total_done": 0, "win_5d": 0, "sum_5d_pct": 0.0}, "recent_archived": []})
+    if not isinstance(db, dict):
+        db = {"version": "V31.4", "active": [], "archived_stats": {"total_done": 0, "win_5d": 0, "sum_5d_pct": 0.0}, "recent_archived": []}
+    active = db.get("active") if isinstance(db.get("active"), list) else []
+    stats = db.get("archived_stats") if isinstance(db.get("archived_stats"), dict) else {"total_done": 0, "win_5d": 0, "sum_5d_pct": 0.0}
+    recent_arch = db.get("recent_archived") if isinstance(db.get("recent_archived"), list) else []
+
+    rows = (state_obj or {}).get("rows") or []
+    active_by_code = {str(x.get("code") or "").strip(): x for x in active if isinstance(x, dict) and x.get("code")}
+
+    # 1) 将今日新选出的精品股加入 5 日观察池（已在 5 日活跃池中的不重复新建）
+    for r in rows:
+        if not _is_featured_pick(r):
+            continue
+        c = str(r.get("code") or "").strip()
+        if c in active_by_code:
+            continue
+        px = _sf(r.get("price"), _sf(r.get("tech_close"), 0.0))
+        if px <= 0:
+            continue
+        entry_dt = str(r.get("signal_date") or r.get("sys2_signal_date") or r.get("added_date") or trade_date)[:10]
+        if not entry_dt or entry_dt > trade_date:
+            entry_dt = trade_date
+        sc_val = int(_sf(r.get("rank_score"), _sf(r.get("focus_score"), _sf((r.get("sys2_card") or {}).get("score"), 0))))
+        rec = {
+            "code": c,
+            "name": str(r.get("name") or c),
+            "industry": str(r.get("real_industry") or ""),
+            "system": _normalize_sys_label(r),
+            "score": sc_val,
+            "entry_date": entry_dt,
+            "entry_price": round(px, 2),
+            "days": {},  # { "YYYY-MM-DD": {"close": 10.5, "pct": 2.3} }
+            "cum_pct": 0.0,
+            "max_cum_pct": 0.0,
+            "last_price": round(px, 2),
+        }
+        active.append(rec)
+        active_by_code[c] = rec
+
+    # 2) 并发拉取活跃池中所有股票的近 20 日真实日K线，精确回填从 entry_date 起的每个交易日涨跌！
+    codes_all = sorted(active_by_code.keys())
+    kline_maps = {}
+    if codes_all:
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            futs = {ex.submit(_fetch_kline_close_map, c, 25): c for c in codes_all}
+            for fut in as_completed(futs):
+                c = futs[fut]
+                try:
+                    kline_maps[c] = fut.result() or {}
+                except Exception:
+                    kline_maps[c] = {}
+
+    still_active = []
+    graduated_now = []
+
+    for rec in active:
+        c = str(rec.get("code") or "").strip()
+        ed = str(rec.get("entry_date") or trade_date)[:10]
+        days_map = dict(rec.get("days") or {})
+        km = kline_maps.get(c) or {}
+        for d_str, info in km.items():
+            if d_str >= ed:
+                days_map[d_str] = info
+
+        # 叠加当日最新实时价（若当日尚未落入历史日K）
+        q = qt_map.get(v98.code_to_symbol(c)) or {}
+        q_px = _sf(q.get("close"), 0.0)
+        q_pc = _sf(q.get("prev_close"), 0.0)
+        q_dt = str(q.get("date") or trade_date)[:10]
+        if q_px > 0 and q_dt >= ed:
+            q_pct = round((q_px - q_pc) / q_pc * 100.0, 2) if q_pc > 0 else 0.0
+            days_map[q_dt] = {"close": round(q_px, 2), "pct": q_pct}
+
+        sorted_dates = sorted(d for d in days_map.keys() if d >= ed)
+        if not sorted_dates and _sf(rec.get("entry_price"), 0.0) > 0:
+            days_map[ed] = {"close": round(_sf(rec["entry_price"], 0.0), 2), "pct": 0.0}
+            sorted_dates = [ed]
+
+        # 入选基准价：以 entry_date 前一交易日收盘或当日入选价作为 D1 起点参考；累计涨跌相对 entry_price 计算
+        base_px = _sf(rec.get("entry_price"), 0.0)
+        if base_px <= 0 and sorted_dates:
+            base_px = _sf(days_map[sorted_dates[0]].get("close"), 0.0)
+            rec["entry_price"] = round(base_px, 2)
+
+        # 构建前 5 天序列 D1~D5
+        d_list = []
+        max_cum = -999.0
+        last_px = base_px
+        for d_str in sorted_dates[:5]:
+            info = days_map[d_str]
+            cp = _sf(info.get("close"), base_px)
+            dp = _sf(info.get("pct"), 0.0)
+            cum_p = round((cp - base_px) / base_px * 100.0, 2) if base_px > 0 else 0.0
+            if cum_p > max_cum:
+                max_cum = cum_p
+            last_px = cp
+            d_list.append({"date": d_str, "close": round(cp, 2), "pct": round(dp, 2), "cum_pct": cum_p})
+
+        rec["days"] = {x["date"]: {"close": x["close"], "pct": x["pct"], "cum_pct": x["cum_pct"]} for x in d_list}
+        rec["d_list"] = d_list
+        rec["day_count"] = len(sorted_dates)
+        rec["last_price"] = round(last_px, 2)
+        rec["cum_pct"] = d_list[-1]["cum_pct"] if d_list else 0.0
+        rec["max_cum_pct"] = round(max_cum if max_cum > -900 else 0.0, 2)
+
+        # 核心铁律：满 5 天后，到达第 6 个交易日自动移出活跃追踪池！
+        if len(sorted_dates) >= 6:
+            rec["graduated_date"] = trade_date
+            graduated_now.append(rec)
+            stats["total_done"] = int(stats.get("total_done", 0)) + 1
+            if rec["cum_pct"] > 0:
+                stats["win_5d"] = int(stats.get("win_5d", 0)) + 1
+            stats["sum_5d_pct"] = round(_sf(stats.get("sum_5d_pct"), 0.0) + rec["cum_pct"], 2)
+            recent_arch.insert(0, {
+                "code": rec["code"], "name": rec["name"], "system": rec["system"],
+                "entry_date": rec["entry_date"], "entry_price": rec["entry_price"],
+                "cum_pct": rec["cum_pct"], "max_cum_pct": rec["max_cum_pct"],
+                "graduated_date": trade_date,
+            })
+        else:
+            still_active.append(rec)
+
+    still_active.sort(key=lambda x: (str(x.get("entry_date") or ""), _sf(x.get("cum_pct"), 0.0)), reverse=True)
+    db["version"] = "V31.4"
+    db["updated_at"] = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
+    db["trade_date"] = trade_date
+    db["active"] = still_active
+    db["archived_stats"] = stats
+    db["recent_archived"] = recent_arch[:60]
+    _save_json(WATCH_5D_FILE, db)
+    if graduated_now:
+        print(f"📦 [5日观察池自动毕业] 已满5天第6日自动移出 {len(graduated_now)} 只：{[x['name'] for x in graduated_now]}", flush=True)
+    return db
+
+
+def render_forward_html(journal: dict, watch_db: dict, trade_date: str):
+    now_str = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
+    h_recs = journal.get("records") or []
+    open_recs = [x for x in h_recs if x.get("status") == "OPEN"]
+    closed_recs = [x for x in h_recs if x.get("status") == "CLOSED"]
+    win_closed = sum(1 for x in closed_recs if _sf(x.get("net_pct"), 0.0) > 0)
+    win_rate = (win_closed / len(closed_recs) * 100.0) if closed_recs else 0.0
+    closed_sum = sum(_sf(x.get("net_pct"), 0.0) for x in closed_recs)
+    open_sum = sum(_sf(x.get("net_pct"), 0.0) for x in open_recs)
+    all_sum = closed_sum + open_sum
+    all_avg = (all_sum / len(h_recs)) if h_recs else 0.0
+    max_win = max((_sf(x.get("net_pct"), 0.0) for x in h_recs), default=0.0)
+    max_loss = min((_sf(x.get("net_pct"), 0.0) for x in h_recs), default=0.0)
+
+    def _pct_cls(v):
+        return "up" if v > 0 else ("dn" if v < 0 else "flat")
+
+    def _fmt_pct(v):
+        return f"{v:+.2f}%"
+
+    # 1) 实盘持仓永久台账行
+    h_rows_html = []
+    for x in h_recs:
+        is_open = (x.get("status") == "OPEN")
+        npct = _sf(x.get("net_pct"), 0.0)
+        mpct = _sf(x.get("max_pct"), 0.0)
+        st_badge = '<span class="badge open">在持中</span>' if is_open else '<span class="badge closed">已平仓</span>'
+        sell_txt = f"{_sf(x.get('sell_price'), 0):.2f}<div class='sub'>{_esc(x.get('sell_date', ''))}</div>" if (not is_open and x.get("sell_price")) else f"{_sf(x.get('last_price'), 0):.2f}<div class='sub'>实时现价</div>"
+        h_rows_html.append(f"""
+          <tr class="{'row-open' if is_open else ''}">
+            <td><b>{_esc(x.get('name'))}</b><div class="sub">{_esc(x.get('code'))} · {_esc(x.get('strategy', '实盘'))}</div></td>
+            <td>{st_badge}</td>
+            <td>{_sf(x.get('buy_price'), 0):.2f}<div class="sub">{_esc(x.get('buy_date', ''))}</div></td>
+            <td>{sell_txt}</td>
+            <td class="{_pct_cls(npct)}"><b>{_fmt_pct(npct)}</b><div class="sub">最高 {_fmt_pct(mpct)}</div></td>
+            <td class="note-td">{_esc(x.get('note', ''))}</td>
+          </tr>
+        """)
+    if not h_rows_html:
+        h_rows_html.append('<tr><td colspan="6" class="empty">暂无持仓记录：在主驾驶舱把任意股票点「买入/持仓」后，这里将永久自动记录与统计！</td></tr>')
+
+    # 2) 每日精选精品股 5 日追踪池行
+    w_active = watch_db.get("active") or []
+    w_stats = watch_db.get("archived_stats") or {}
+    w_arch = watch_db.get("recent_archived") or []
+    done_n = int(w_stats.get("total_done", 0))
+    done_wr = (int(w_stats.get("win_5d", 0)) / done_n * 100.0) if done_n > 0 else 0.0
+    done_avg = (_sf(w_stats.get("sum_5d_pct"), 0.0) / done_n) if done_n > 0 else 0.0
+    act_win = sum(1 for x in w_active if _sf(x.get("cum_pct"), 0.0) > 0)
+    act_avg = (sum(_sf(x.get("cum_pct"), 0.0) for x in w_active) / len(w_active)) if w_active else 0.0
+
+    w_rows_html = []
+    for x in w_active:
+        d_list = x.get("d_list") or []
+        d_cells = []
+        for idx_d in range(5):
+            if idx_d < len(d_list):
+                di = d_list[idx_d]
+                dp = _sf(di.get("pct"), 0.0)
+                d_cells.append(f'<td class="{_pct_cls(dp)}"><b>{_fmt_pct(dp)}</b><div class="sub">{_sf(di.get("close"), 0):.2f} ({str(di.get("date", ""))[5:]})</div></td>')
+            else:
+                d_cells.append('<td class="flat">--</td>')
+        cp = _sf(x.get("cum_pct"), 0.0)
+        mc = _sf(x.get("max_cum_pct"), 0.0)
+        dcnt = min(5, max(1, int(x.get("day_count") or len(d_list) or 1)))
+        w_rows_html.append(f"""
+          <tr>
+            <td><b>{_esc(x.get('name'))}</b><div class="sub">{_esc(x.get('code'))} · {_esc(x.get('industry', ''))}</div></td>
+            <td><span class="sys-tag">{_esc(x.get('system', '精选'))}</span><div class="sub">入 {_esc(x.get('entry_date', ''))[5:]} · 基{_sf(x.get('entry_price'), 0):.2f}</div></td>
+            <td><span class="day-pill">第 {dcnt}/5 天</span></td>
+            {''.join(d_cells)}
+            <td class="{_pct_cls(cp)}"><b>{_fmt_pct(cp)}</b><div class="sub">最高 {_fmt_pct(mc)}</div></td>
+          </tr>
+        """)
+    if not w_rows_html:
+        w_rows_html.append('<tr><td colspan="9" class="empty">当前暂无进行中的 5 日追踪精品股，选股运行后自动入池追踪 D1~D5！</td></tr>')
+
+    arch_rows_html = ""
+    if w_arch:
+        arch_trs = "".join(
+            f'<tr><td><b>{_esc(a.get("name"))}</b> ({_esc(a.get("code"))})</td><td>{_esc(a.get("system"))}</td><td>{_esc(a.get("entry_date"))}</td><td>{_sf(a.get("entry_price"), 0):.2f}</td><td class="{_pct_cls(_sf(a.get("cum_pct"), 0))}"><b>{_fmt_pct(_sf(a.get("cum_pct"), 0))}</b></td><td class="up">{_fmt_pct(_sf(a.get("max_cum_pct"), 0))}</td><td>{_esc(a.get("graduated_date"))}</td></tr>'
+            for a in w_arch[:30]
         )
+        arch_rows_html = f"""
+        <details class="arch-fold">
+          <summary>📦 查看已满 5 天自动移出的历史毕业记录（累计 {done_n} 只 · 5日正收益胜率 {done_wr:.1f}% · 5日均盈 {done_avg:+.2f}%）▾</summary>
+          <div class="tbl-wrap" style="margin-top:8px;">
+            <table>
+              <thead><tr><th>股票</th><th>体系</th><th>入选日</th><th>入选价</th><th>5日终盈</th><th>5日最高</th><th>第6日移出</th></tr></thead>
+              <tbody>{arch_trs}</tbody>
+            </table>
+          </div>
+        </details>
+        """
 
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>📊 三核实战系统独立前向分账与实盘交割中心 (V26.2)</title>
+  <title>向前分账系统 V31.4 · 实盘永久收益 × 精品股5日追踪</title>
   <style>
     * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }}
-    body {{ margin: 0; background: #090d16; color: #e2e8f0; padding: 12px; }}
-    .wrap {{ max-width: 1240px; margin: 0 auto; }}
-    .top {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }}
-    h1 {{ font-size: 18px; margin: 0; color: #facc15; }}
-    .back-btn {{ background: #1e293b; color: #bae6fd; border: 1px solid #38bdf8; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; text-decoration: none; }}
-    .meta {{ font-size: 11.8px; color: #94a3b8; margin-top: 4px; }}
-    .kpi-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }}
-    @media (max-width: 760px) {{ .kpi-grid {{ grid-template-columns: 1fr; }} }}
-    .kpi-card {{ background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 11px; }}
-    .kpi-t {{ font-size: 12.5px; font-weight: 800; color: #38bdf8; margin-bottom: 5px; }}
-    .kpi-big {{ font-size: 14px; font-weight: 800; color: #f8fafc; }}
-    .kpi-sub {{ font-size: 11px; color: #94a3b8; margin-top: 4px; line-height: 1.45; }}
-    .sec {{ background: #0f1624; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 12px; }}
-    .sec h2 {{ font-size: 14.5px; margin: 0 0 6px 0; color: #facc15; }}
-    .rule-bar {{ font-size: 11.5px; color: #cbd5e1; background: #141d2e; border-radius: 7px; padding: 6px 9px; margin-bottom: 8px; }}
-    .tbox {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
-    table {{ width: 100%; border-collapse: collapse; min-width: 680px; font-size: 12px; }}
-    th, td {{ padding: 7px 6px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }}
-    th {{ background: #141d2e; color: #94a3b8; font-weight: 700; }}
-    .sub {{ font-size: 10.5px; color: #94a3b8; }}
-    .up {{ color: #f87171; font-weight: 800; }}
-    .dn {{ color: #4ade80; font-weight: 800; }}
-    .tag {{ display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.8px; font-weight: 800; }}
-    .tag.done {{ background: rgba(22,163,74,0.22); color: #86efac; border: 1px solid #22c55e; }}
-    .tag.live {{ background: rgba(37,99,235,0.25); color: #93c5fd; border: 1px solid #3b82f6; }}
-    .tag.miss {{ background: rgba(148,163,184,0.18); color: #cbd5e1; border: 1px solid #64748b; }}
-    .tag.wait {{ background: rgba(217,119,6,0.22); color: #fde68a; border: 1px solid #f59e0b; }}
+    body {{ margin: 0; background: #07080c; color: #f1f5f9; padding: 12px 10px 36px 10px; }}
+    .wrap {{ max-width: 1180px; margin: 0 auto; }}
+    .top-bar {{ display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #10131c; border: 1px solid rgba(229,193,108,0.28); border-radius: 14px; padding: 12px 15px; margin-bottom: 12px; }}
+    .title {{ font-size: 17px; font-weight: 900; color: #f8e5b0; }}
+    .meta {{ font-size: 11.5px; color: #94a3b8; margin-top: 3px; }}
+    .back-btn {{ text-decoration: none; background: linear-gradient(135deg, #f8e5b0, #dfaf4c); color: #161004; font-weight: 900; font-size: 12.5px; padding: 7px 14px; border-radius: 9px; white-space: nowrap; }}
+    .sec {{ background: #10131c; border: 1px solid rgba(229,193,108,0.22); border-radius: 14px; padding: 13px; margin-bottom: 14px; }}
+    .sec-hd {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }}
+    .sec-t {{ font-size: 15px; font-weight: 900; color: #ffe082; }}
+    .sec-sub {{ font-size: 11.4px; color: #94a3b8; }}
+    .kpi-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 11px; }}
+    @media (max-width: 640px) {{ .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+    .kpi {{ background: #161b27; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px 11px; }}
+    .kpi-k {{ font-size: 10.8px; color: #94a3b8; font-weight: 700; }}
+    .kpi-v {{ font-size: 19px; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }}
+    .tbl-wrap {{ overflow-x: auto; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; background: #0c0f17; }}
+    table {{ width: 100%; border-collapse: collapse; min-width: 640px; font-size: 12px; font-variant-numeric: tabular-nums; }}
+    th, td {{ padding: 9px 7px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: center; vertical-align: middle; }}
+    th {{ background: #131826; color: #94a3b8; font-size: 11px; font-weight: 800; white-space: nowrap; }}
+    th:first-child, td:first-child {{ text-align: left; padding-left: 10px; }}
+    tr.row-open td {{ background: rgba(37, 99, 235, 0.08); }}
+    .sub {{ font-size: 10px; color: #8392a7; margin-top: 2px; }}
+    .up {{ color: #ff5263; }}
+    .dn {{ color: #2dd48f; }}
+    .flat {{ color: #94a3b8; }}
+    .badge {{ display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }}
+    .badge.open {{ background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }}
+    .badge.closed {{ background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }}
+    .sys-tag {{ display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10.4px; font-weight: 800; background: rgba(232,195,108,0.15); color: #f6d38b; border: 1px solid rgba(232,195,108,0.35); white-space: nowrap; }}
+    .day-pill {{ display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10.8px; font-weight: 900; background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.40); white-space: nowrap; }}
+    .note-td {{ text-align: left; max-width: 190px; font-size: 11px; color: #cbd5e1; }}
+    .empty {{ padding: 20px; color: #94a3b8; text-align: center !important; }}
+    .arch-fold {{ margin-top: 10px; background: #161b27; border: 1px dashed rgba(229,193,108,0.30); border-radius: 10px; padding: 8px 11px; }}
+    .arch-fold summary {{ cursor: pointer; font-size: 11.8px; font-weight: 800; color: #e8c36c; }}
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top">
+    <div class="top-bar">
       <div>
-        <h1>📊 三核实战系统独立前向分账与实盘交割中心 (V26.2)</h1>
-        <div class="meta">最近交易日：{esc(trade_date)} ｜ 双边费率：{FEE_PCT}% ｜ 更新时间：{esc(now_str)} ｜ 超短圣杯 × 四核波段 × 首板纯锁 物理独立分账</div>
+        <div class="title">📊 向前分账系统 V31.4 · 实盘永久收益 × 精品股 5 日追踪</div>
+        <div class="meta">最近交易日：{_esc(trade_date)} ｜ 更新时间：{_esc(now_str)} ｜ 持仓数据永久留存 · 精选股满 5 天第 6 日自动移出</div>
       </div>
-      <a class="back-btn" href="./index.html">← 返回主驾驶舱</a>
+      <a class="back-btn" href="./index.html">← 返回三核驾驶舱</a>
     </div>
 
-    <div class="kpi-grid">{''.join(cards_html)}</div>
-
     <div class="sec">
-      <h2>💰 我的真实实盘交割账本（共 {real_n} 笔 · 胜率 {real_wr:.1f}% · 均盈 {real_avg:+.2f}%）</h2>
-      <div class="tbox">
+      <div class="sec-hd">
+        <div class="sec-t">💼 一、我的实盘持仓永久收益账本（永久保存 · 永不删除）</div>
+        <div class="sec-sub">在持 {len(open_recs)} 只 ｜ 已平仓 {len(closed_recs)} 笔 ｜ 合计 {len(h_recs)} 笔记录</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-k">总计持仓/交割笔数</div><div class="kpi-v">{len(h_recs)} 笔</div></div>
+        <div class="kpi"><div class="kpi-k">已平仓胜率</div><div class="kpi-v {'up' if win_rate >= 50 else 'dn'}">{win_rate:.1f}% <span style="font-size:11px;color:#94a3b8;">({win_closed}/{len(closed_recs)})</span></div></div>
+        <div class="kpi"><div class="kpi-k">累计总净收益(含在持)</div><div class="kpi-v {_pct_cls(all_sum)}">{_fmt_pct(all_sum)}</div></div>
+        <div class="kpi"><div class="kpi-k">单笔均盈 / 极值</div><div class="kpi-v {_pct_cls(all_avg)}">{_fmt_pct(all_avg)} <span style="font-size:10.5px;color:#94a3b8;">({max_win:+.1f}%/{max_loss:+.1f}%)</span></div></div>
+      </div>
+      <div class="tbl-wrap">
         <table>
-          <thead><tr><th>股票</th><th>买卖日期</th><th>买入 → 卖出价</th><th>扣费净盈亏</th><th style="text-align:left;">卖出备注</th></tr></thead>
-          <tbody>{''.join(real_rows)}</tbody>
+          <thead>
+            <tr><th>股票 / 轨道</th><th>状态</th><th>买入价 / 日期</th><th>现价 / 卖出价</th><th>净收益率 / 最高</th><th>备注</th></tr>
+          </thead>
+          <tbody>{''.join(h_rows_html)}</tbody>
         </table>
       </div>
     </div>
 
     <div class="sec">
-      <h2>🧪 明暗盘资金占比实盘校准台（按占成交额%分档统计真实胜率）</h2>
-      <div class="tbox">
+      <div class="sec-hd">
+        <div class="sec-t">🎯 二、每日精选精品股 · 5 日追踪观察池（第1~5天逐日记录 · 第6天自动移出）</div>
+        <div class="sec-sub">当前在池 {len(w_active)} 只 ｜ 池内正收益 {act_win}/{len(w_active)} ｜ 当前平均累计 {act_avg:+.2f}%</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-k">5日追踪在池数</div><div class="kpi-v">{len(w_active)} 只</div></div>
+        <div class="kpi"><div class="kpi-k">在池正收益占比</div><div class="kpi-v {'up' if (w_active and act_win * 2 >= len(w_active)) else 'flat'}">{(act_win / len(w_active) * 100.0 if w_active else 0.0):.1f}%</div></div>
+        <div class="kpi"><div class="kpi-k">在池平均累计涨跌</div><div class="kpi-v {_pct_cls(act_avg)}">{_fmt_pct(act_avg)}</div></div>
+        <div class="kpi"><div class="kpi-k">历史满5日毕业均盈</div><div class="kpi-v {_pct_cls(done_avg)}">{_fmt_pct(done_avg)} <span style="font-size:10.5px;color:#94a3b8;">(胜{done_wr:.0f}%·{done_n}只)</span></div></div>
+      </div>
+      <div class="tbl-wrap">
         <table>
-          <thead><tr><th style="text-align:left;">入库时明暗盘全天占比分档</th><th>已结笔数</th><th>真实胜率</th><th>单笔均盈</th><th>盈亏比</th></tr></thead>
-          <tbody>{''.join(cal_rows)}</tbody>
+          <thead>
+            <tr><th>股票 / 行业</th><th>入选体系 / 基准价</th><th>追踪进度</th><th>第1天(D1)</th><th>第2天(D2)</th><th>第3天(D3)</th><th>第4天(D4)</th><th>第5天(D5)</th><th>5日累计 / 最高</th></tr>
+          </thead>
+          <tbody>{''.join(w_rows_html)}</tbody>
         </table>
       </div>
+      {arch_rows_html}
     </div>
-
-    {''.join(track_sections)}
   </div>
 </body>
 </html>
 """
-    out_dir = os.path.dirname(FORWARD_HTML_OUT)
-    if out_dir:
-        os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(os.path.dirname(FORWARD_HTML_OUT), exist_ok=True)
     with open(FORWARD_HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
+    print(f"✅ 已生成新版双账本向前分账页 {FORWARD_HTML_OUT}（永久持仓={len(h_recs)}笔 | 5日观察活跃={len(w_active)}只）", flush=True)
 
 
-def main() -> None:
-    data_obj = load_json(DATA_FILE, {})
-    trade_date = str(data_obj.get("trade_date") or v98.get_bj_now().strftime("%Y-%m-%d")).strip()
-
-    records = normalize_records_store(load_json(FORWARD_RECORDS_FILE, {}))
-    ledger = normalize_ledger_store(load_json(LEDGER_FILE, []))
-
-    added = archive_signals_from_dashboard(data_obj, records)
-    settle_records(records)
-    save_json(FORWARD_RECORDS_FILE, records)
-
-    pool_summary = {
-        "version": "V26.2",
-        "updated_at": v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
-        "trade_date": trade_date,
-        "tracks": {
-            tk: calc_track_summary([r for r in records.values() if isinstance(r, dict) and r.get("track") == tk])
-            for tk in ("SYS3_ULTRA", "SYS1_QUAD", "SYS2_F05")
-        },
-    }
-    save_json(FORWARD_POOL_FILE, pool_summary)
-    render_forward_html(records, ledger, trade_date)
-    print(f"✅ V26.2 三核前向分账更新完毕：今日新增 {added} 条 | 累计跟踪 {len(records)} 条 -> {FORWARD_HTML_OUT}", flush=True)
+def run_forward_update(state_obj=None, qt_map=None):
+    if state_obj is None:
+        state_obj = _load_json(DATA_FILE, {"rows": []})
+    if qt_map is None:
+        qt_map = {}
+    trade_date = str((state_obj or {}).get("trade_date") or v98.get_bj_now().strftime("%Y-%m-%d"))[:10]
+    journal = sync_permanent_holdings_journal(state_obj, qt_map, trade_date)
+    watch_db = sync_5day_picks_watch(state_obj, qt_map, trade_date)
+    render_forward_html(journal, watch_db, trade_date)
+    return journal, watch_db
 
 
 if __name__ == "__main__":
-    main()
+    run_forward_update()
