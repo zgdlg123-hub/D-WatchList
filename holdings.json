@@ -3,7 +3,7 @@
     "code": "002788",
     "name": "鹭燕医药",
     "hold_cost": 8.823,
-    "hold_peak": 8.84,
+    "hold_peak": 8.92,
     "hold_half_sell_px": null,
     "hold_date": "2026-12-09",
     "strategy_id": "sys1_quad",
