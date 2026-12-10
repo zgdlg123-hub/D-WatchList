@@ -1389,7 +1389,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V36.7":
+    if str((prev_row or {}).get("schema_ver") or "") != "V36.8":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -2143,6 +2143,125 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
 
 
 
+
+
+def calc_pre_launch_distance_py(res: dict, deep_audit: dict, diag_6d: dict) -> dict:
+    """
+    V36.8 预启动池精准算距引擎：量化计算距离「启动区间」还差多少！
+    输出：还差多少%涨幅 / 差多少量比 / 差几灯 / 差几图共振 / 差几天企稳 + 预计目标启动区。
+    """
+    r = res or {}
+    da = deep_audit or {}
+    d6 = diag_6d or {}
+
+    if bool(r.get("is_loss")) or bool(r.get("has_fatal_risk")):
+        return {"eligible": False, "readiness": 0, "target_zone": "", "gaps": [], "summary_cn": ""}
+    if list(r.get("bad_red_tags") or []):
+        return {"eligible": False, "readiness": 0, "target_zone": "", "gaps": [], "summary_cn": ""}
+    ov05 = v98.to_float(da.get("ov_0_5_pct"), 15.0)
+    ov212 = v98.to_float(da.get("ov_2_12_pct"), 18.0)
+    eff_rd = v98.to_float(r.get("eff_res_dist"), v98.to_float(da.get("up_space_pct"), 10.0))
+    if ov05 > 18.0 or ov212 >= 25.0 or eff_rd <= 3.0:
+        return {"eligible": False, "readiness": 0, "target_zone": "", "gaps": [], "summary_cn": ""}
+
+    fl_hits = list(r.get("four_lines_hits") or [])
+    pt = str(r.get("pool_type") or r.get("pool") or "DIAG")
+    if fl_hits or pt in ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"):
+        return {"eligible": False, "readiness": 100, "target_zone": "已启动", "gaps": [], "summary_cn": ""}
+
+    pct_v = v98.to_float(r.get("pct"), 0.0)
+    vr5_v = v98.to_float(r.get("vr5"), v98.to_float(r.get("vol_ratio5"), 1.0))
+    tn_v = v98.to_float(r.get("turn"), 0.0)
+    pos250 = v98.to_float(r.get("pos_250"), 50.0)
+    gain60 = v98.to_float(r.get("gain60"), 0.0)
+    win_v = v98.to_float(r.get("winner"), 50.0)
+    scr_v = v98.to_float(r.get("scr"), 20.0)
+    lights = int(r.get("lights") or 0)
+    o_mask = int(r.get("ortho_qi_mask") or 0)
+    qi_cnt = bin(o_mask).count("1") if o_mask > 0 else int(r.get("hit_cnt") or 0)
+    is_stable = bool(d6.get("is_stable", False))
+    ret5_abs = abs(v98.to_float(d6.get("min_ret20"), 0.0))
+
+    gaps = []
+    penalty = 0.0
+    target_zone = "四核/四线启动区"
+
+    if pos250 <= 58.0 and gain60 <= 38.0 and win_v <= 72.0:
+        if pct_v < 3.6 and (3.6 - pct_v) <= 3.5:
+            d_pct = round(3.6 - pct_v, 1)
+            gaps.append(f"差涨幅+{d_pct:.1f}%(需≥+3.6%)")
+            penalty += d_pct * 8.0
+            target_zone = "四核1级启区(+3.6%~+9.5%)"
+        elif 3.0 <= pct_v < 3.6:
+            d_pct = round(3.6 - pct_v, 1)
+            gaps.append(f"差涨幅+{d_pct:.1f}%(现+{pct_v:.1f}%)")
+            penalty += d_pct * 8.0
+            target_zone = "四核1级/P4起势区"
+        if vr5_v < 1.15 and (1.15 - vr5_v) <= 0.45:
+            d_vr = round(1.15 - vr5_v, 2)
+            gaps.append(f"差量比+{d_vr:.2f}x(需≥1.15x)")
+            penalty += d_vr * 25.0
+        elif vr5_v < 1.05 and (1.05 - vr5_v) <= 0.45:
+            d_vr = round(1.05 - vr5_v, 2)
+            gaps.append(f"差量比+{d_vr:.2f}x(需≥1.05x)")
+            penalty += d_vr * 25.0
+        if lights < 3 and (3 - lights) <= 1:
+            gaps.append(f"差1灯(今{lights}灯/需3灯)")
+            penalty += 12.0
+        if qi_cnt < 2 and lights >= 2:
+            gaps.append(f"差{2 - qi_cnt}图共振[启](今{qi_cnt}/需2图)")
+            penalty += 10.0
+        if tn_v > 0 and tn_v < 2.0 and (2.0 - tn_v) <= 0.8:
+            gaps.append(f"差换手+{2.0 - tn_v:.1f}%(需≥2.0%)")
+            penalty += 8.0
+    elif pos250 <= 62.0 and gain60 <= 26.0 and scr_v >= 14.0:
+        target_zone = "P3圣杯钻石企稳区"
+        if not is_stable:
+            est_days = max(1, min(4, int(round(ret5_abs / 2.2)) or 2))
+            gaps.append(f"约差{est_days}个交易日企稳(60日涨{gain60:+.1f}%)")
+            penalty += est_days * 10.0
+        if ov05 > 10.0:
+            gaps.append(f"近套{ov05:.0f}%需消化至≤10%")
+            penalty += (ov05 - 10.0) * 2.0
+
+    if not gaps or penalty > 42.0:
+        return {"eligible": False, "readiness": 0, "target_zone": "", "gaps": [], "summary_cn": ""}
+
+    readiness = int(max(55, min(96, round(98.0 - penalty))))
+    return {
+        "eligible": True,
+        "readiness": readiness,
+        "target_zone": target_zone,
+        "gaps": gaps[:3],
+        "summary_cn": f"还差 {' · '.join(gaps[:2])} → {target_zone}",
+    }
+
+
+def attach_pre_launch_pool_to_state(state_obj: dict):
+    if not isinstance(state_obj, dict):
+        return state_obj
+    rows = state_obj.get("rows") if isinstance(state_obj.get("rows"), list) else []
+    pool_list = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        pw = calc_pre_launch_distance_py(r, r.get("deep_audit"), r.get("diag_6d"))
+        r["pre_launch_watch"] = pw
+        if pw.get("eligible"):
+            pool_list.append({
+                "code": str(r.get("code") or "").strip(),
+                "name": str(r.get("name") or "").strip(),
+                "price": r.get("price"),
+                "change_pct": r.get("change_pct"),
+                "readiness": pw.get("readiness", 0),
+                "target_zone": pw.get("target_zone", ""),
+                "gaps": pw.get("gaps", []),
+                "summary_cn": pw.get("summary_cn", ""),
+            })
+    pool_list.sort(key=lambda x: x.get("readiness", 0), reverse=True)
+    state_obj["pre_launch_pool"] = pool_list[:16]
+    return state_obj
+
 def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct, trade_date: str, idx_map: dict):
     """V34.0 四线全集成统一元数据构造器（完全读取 strategy_rules.json.four_lines 单一真源）"""
     fl_cfg = (v98.STRATEGY_RULES.get("four_lines") or {})
@@ -2277,6 +2396,7 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
     }
 
 def render_outputs(state_obj, charts_map):
+    state_obj = attach_pre_launch_pool_to_state(state_obj)
     # V26.2 全站界面文案彻底去“老王”净化（含第三方模块返回的提示文案，确保界面0出现“老王”）
     state_obj = scrub_ui_laowang_deep_py(state_obj)
     os.makedirs(os.path.dirname(HTML_OUT), exist_ok=True)
@@ -2544,7 +2664,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V36.7_CLEAN_SINGLE_LINE", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V36.8_PRE_LAUNCH_POOL", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2605,10 +2725,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V36.7" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V36.8" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V36.7" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V36.8" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -3043,7 +3163,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V36.7",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V36.8",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3200,7 +3320,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V36.7_CLEAN_SINGLE_LINE",
+        "version": "V36.8_PRE_LAUNCH_POOL",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,

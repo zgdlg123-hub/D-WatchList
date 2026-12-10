@@ -5634,6 +5634,71 @@ function getLiveFourLinesKStats() {
 // ==============================================================================
 // V36.4 全站唯一「皇冠强弱 + 双剑P1~P4 + 实测胜率 + 强势叠加标」单一真源引擎
 // ==============================================================================
+function getPreLaunchDistanceJs(r) {
+  if (!r || isHolding(r)) return { eligible: false, readiness: 0, target_zone: "", gaps: [], summary_cn: "" };
+  if (r.pre_launch_watch && typeof r.pre_launch_watch === "object" && r.pre_launch_watch.eligible) {
+    return r.pre_launch_watch;
+  }
+  const ub = getUnifiedStockBadgeMeta(r);
+  if (ub.isBlocked || ub.linePrio < 9 || r.sys1_active || r.sys2_active) {
+    return { eligible: false, readiness: 0, target_zone: "", gaps: [], summary_cn: "" };
+  }
+  const rm = getResistanceMetrics(r);
+  if (rm && rm.resPx > 0 && rm.distPct !== null && rm.distPct <= 3.0) {
+    return { eligible: false, readiness: 0, target_zone: "", gaps: [], summary_cn: "" };
+  }
+  const da = r.deep_audit || {};
+  const d6 = getNormalizedDiag6d(r) || {};
+  if (da.ov_0_5_pct != null && Number(da.ov_0_5_pct) > 18.0) {
+    return { eligible: false, readiness: 0, target_zone: "", gaps: [], summary_cn: "" };
+  }
+  const pctV = Number(r.change_pct || 0);
+  const vr5V = Number(r.vol_ratio5 || r.vr5 || 1.0);
+  const lights = Number(r.lights || 0);
+  const pos250 = Number(r.pos_250 != null ? r.pos_250 : 50);
+  const gain60 = Number(r.gain60 != null ? r.gain60 : 0);
+  const gaps = [];
+  let penalty = 0;
+  let targetZone = "四核/四线启动区";
+
+  if (pos250 <= 58 && gain60 <= 38) {
+    if (pctV < 3.6 && (3.6 - pctV) <= 3.5) {
+      const dp = (3.6 - pctV).toFixed(1);
+      gaps.push(`差涨幅+${dp}%`);
+      penalty += Number(dp) * 8;
+      targetZone = "四核1级启区(+3.6%~+9.5%)";
+    } else if (pctV >= 2.8 && pctV < 3.6) {
+      gaps.push(`差涨幅+${(3.6 - pctV).toFixed(1)}%`);
+      penalty += (3.6 - pctV) * 8;
+      targetZone = "P4四核起势区";
+    }
+    if (vr5V > 0 && vr5V < 1.15 && (1.15 - vr5V) <= 0.45) {
+      gaps.push(`差量比+${(1.15 - vr5V).toFixed(2)}x`);
+      penalty += (1.15 - vr5V) * 25;
+    }
+    if (lights < 3 && (3 - lights) <= 1) {
+      gaps.push(`差1灯(今${lights}/3灯)`);
+      penalty += 12;
+    }
+  } else if (pos250 <= 62 && gain60 <= 26 && !d6.is_stable) {
+    targetZone = "P3圣杯企稳区";
+    gaps.push(`待企稳(60日${gain60 >= 0 ? "+" : ""}${gain60.toFixed(1)}%)`);
+    penalty += 16;
+  }
+
+  if (!gaps.length || penalty > 42) {
+    return { eligible: false, readiness: 0, target_zone: "", gaps: [], summary_cn: "" };
+  }
+  const readiness = Math.max(55, Math.min(96, Math.round(98 - penalty)));
+  return {
+    eligible: true,
+    readiness,
+    target_zone: targetZone,
+    gaps: gaps.slice(0, 3),
+    summary_cn: `还差 ${gaps.slice(0, 2).join(" · ")} → ${targetZone}`,
+  };
+}
+
 function getUnifiedStockBadgeMeta(r, preOd = null) {
   if (!r) {
     return {
@@ -9500,6 +9565,23 @@ function renderDailyBriefPanel() {
   if (holds.length) {
     secBlocks.push(`<div class="v366-bp-sec"><div class="v366-bp-shd"><span>💼 实盘持仓盯卖 (${holds.length}只)</span><span style="font-size:10px;color:var(--txt-3);">点股票直达防守尺</span></div><div class="v366-bp-grid">${holdCards}</div></div>`);
   }
+  const preLaunchRows = (Array.isArray(STATE && STATE.rows) ? STATE.rows : [])
+    .map(r => ({ r, pw: getPreLaunchDistanceJs(r) }))
+    .filter(x => x.pw && x.pw.eligible)
+    .sort((a, b) => b.pw.readiness - a.pw.readiness)
+    .slice(0, 6);
+  if (preLaunchRows.length) {
+    const preCards = preLaunchRows.map(({ r, pw }) => {
+      const pVal = Number(r.change_pct || 0);
+      return `<div class="v366-bp-item" onclick="openStockDetail('${esc(r.code)}','sys1')"><span class="v366-bp-item-l"><span class="chip" style="padding:0 5px;font-size:9.6px;background:rgba(56,189,248,.14);color:#7dd3fc;border-color:rgba(56,189,248,.35);">🔭差一步</span><b>${esc(r.name)}</b><span class="num ${pVal >= 0 ? 'up' : 'down'}">${pVal >= 0 ? '+' : ''}${pVal.toFixed(2)}%</span></span><span class="num" style="color:var(--accent);font-weight:800;white-space:nowrap;">${esc(pw.gaps.slice(0, 2).join(" · "))}</span></div>`;
+    }).join("");
+    secBlocks.push(`
+      <div class="v366-bp-sec">
+        <div class="v366-bp-shd"><span>🔭 预启动池（差一步进启动区 · ${preLaunchRows.length}只）</span><span style="font-size:10px;color:var(--txt-3);">已排雷无硬伤 · 仅作蹲守观察(未启动不买)</span></div>
+        <div class="v366-bp-grid">${preCards}</div>
+      </div>`);
+  }
+
   secBlocks.push(`
     <div class="v366-bp-sec">
       <div class="v366-bp-shd"><span>⚔️ 铁血双剑主力待买 (P1+P2 · 可买 ${activeDual.length} 只)</span><span style="font-size:10px;color:var(--txt-3);">按 👑强弱 ＞ 胜率 ＞ R0 排座</span></div>
