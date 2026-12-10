@@ -1,7 +1,7 @@
 {
-  "version": "V36.1_EXHAUSTIVE_VERIFIED",
+  "version": "V36.2_DETAIL_FIX",
   "updated_at": "2026-12-11",
-  "description": "V36.1 紧急修复黑屏+25号数学专家1204态全穷举验收版（补全getMacroGateState/诊股子标签/暗盘按钮实时计数，零缺失函数调用，全站4键极简黑金架构）",
+  "description": "V36.2 评价详情页打不开根治 + P2/四线买带100%同源对齐 + 25号数学专家全函数作用域&1204态穷举门禁版",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
