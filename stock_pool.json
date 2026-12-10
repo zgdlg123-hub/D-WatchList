@@ -320,27 +320,6 @@
     "real_industry": "通用设备"
   },
   {
-    "code": "002296",
-    "name": "辉煌科技",
-    "group": "🥇四核1级·最强(底转启)",
-    "source": "auto",
-    "added_date": "2026-12-08",
-    "hit_times": 1,
-    "v98_tag": "🥇四核1级·最强｜胜62.5%·回撤-5.8%",
-    "def_price": 7.97,
-    "res_price": 8.71,
-    "hold_cost": 8.275,
-    "hold_peak": 8.33,
-    "hold_date": "2026-12-09",
-    "hold_strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_v25_smart",
-      "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
-    },
-    "hold_dd_pct": 3.5
-  },
-  {
     "code": "002780",
     "name": "三夫户外",
     "group": "🥇四核1级·最强(底转启)",
