@@ -1,7 +1,7 @@
 {
-  "version": "V31.0_SNIPER",
+  "version": "V31.1_SNIPER",
   "updated_at": "2026-12-10",
-  "description": "三核实战驾驶舱 V31.0 极简狙击真人版（去杂毛S1B + 主战狙击S1A/S2大仓 + 抗跌提纯备选S3小仓20% + 狙击手紧损-2.8%/吃一口+3.5%/竞价+2%跑/真龙头顺5日线 + 明暗盘与东财主力全面降噪防草木皆兵）",
+  "description": "三核实战驾驶舱 V31.1 狙击手修复版（修早盘换手率未折算Bug + 解锁S3抗跌备选5锁叠死改为轻压收阳优先排序Top6 + S1A采用V30.0最优松绑量比0.9~3.0x/6年卡玛1.29 + 明暗盘降噪与均价误报彻底清零）",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -33,9 +33,10 @@
       "dragon_max_days": 12,
       "has_t1_buf": false,
       "avoid_weekday": "FRI",
-      "vr5_sweet_min": 1.2,
-      "vr5_sweet_max": 2,
-      "pos_pct_default": 45
+      "vr5_sweet_min": 0.9,
+      "vr5_sweet_max": 3,
+      "pos_pct_default": 45,
+      "max_upper_shd": 0.35
     },
     "S1B": {
       "name": "正交高频启(已下线杂毛)",
@@ -100,8 +101,8 @@
       "sweet_min": 80,
       "sweet_max": 83,
       "require_stable": true,
-      "max_ov05_pct": 10,
-      "require_vwap_or_yang": true,
+      "max_ov05_pct": 18,
+      "require_vwap_or_yang": false,
       "buy_floor_pct": -3.5,
       "limit_buy_pct": -1.5,
       "direct_buy_hi_pct": -0.5,
@@ -124,7 +125,9 @@
       "dragon_max_days": 10,
       "has_t1_buf": false,
       "avoid_weekday": "NONE",
-      "pos_pct_default": 20
+      "pos_pct_default": 20,
+      "min_avg_amt20_wan": 3000,
+      "quota_top_n": 6
     }
   },
   "sentiment_gate": {
@@ -168,7 +171,7 @@
   },
   "filters": {
     "near_res_max_pct": 3,
-    "min_avg_amt20_wan": 5000,
+    "min_avg_amt20_wan": 3000,
     "loss_score_cap": 35,
     "fatal_risk_score_cap": 55,
     "s1_win_cap_pct": 78,
