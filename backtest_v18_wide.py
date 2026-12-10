@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-V32.3 双真矿脉精锐提频与提纯全景盲测引擎（20路并发 · ~35秒跑完6年全主板 · 0未来函数）
-严格修复 2 项历史回测失真源：
-  1) 每只股传入真实流通股本 capital 与流通市值 float_mv（1:1 对齐实盘换手率）
-  2) chip_lookback=DAYS(1500) 让 winner/scr 在 2020~2026 全 6 年 100% 真实有效
-  3) 严格使用 core_v98.py 原版三图共振 m_qi + zj_qi + rs_di_qi + 排毒不打架 + big_press
+V32.4 打破黑盒 · 10大原子基因消融 × 阶梯大样本提纯全景盲测引擎
+（20路并发 · 自动补齐6年完整K线防腾讯640根截断 · 0未来函数 · 无numpy纯净合并）
 
-同台盲测 18 套模型（矿脉 A：真三图 M01 精锐提频 9 套 ｜ 矿脉 B：首板深吸 M10 × T+2 洗盘 P3 9 套）
-× 3 套实战卖法（X1 吃一口+3.5% / X2 竞价+2%或+4.5%快刀 / X3 T+1防假摔+4日撑压闭环）
-+ 自动拼装「矿脉 A 冠军 + 矿脉 B 冠军」3仓/2仓联合实盘账户 6 年复利仿真！
+解决两大核心痛点：
+  1) 为什么之前 M01 只有 101 笔？因为 core_v98 的 m_qi/zj_qi/rs_di_qi 内部写死了 13 道硬闸门
+     (scr<=15 + pct>=4% + 上影<20% + 3~4灯 + vr5>=1.15)，外面怎么放宽都放不开！
+  2) 本轮彻底拆解出 10 个独立原子基因，从 4000~8000 笔超大样本底座出发：
+     - 模块一（F00~F11）：单因子消融归因，看每个基因到底值多少胜率和PF（绝不靠猜）
+     - 模块二（L1~L6）：阶梯提纯漏斗（2000笔 → 900笔 → 500笔 → 300笔 → 150笔），
+       精准定位【大样本 >=300笔 + 训盲双正 + 回撤可控】的职业超短线黄金甜点区！
 """
 import argparse
 import datetime
@@ -29,34 +30,39 @@ REPORT_OUT_DEFAULT = os.environ.get("BT_REPORT_OUT", "backtest_t1_6y_report.txt"
 
 FRIC_NORMAL = 0.0026   # 正常双边真实摩擦（佣金+印花+正常滑点）
 FRIC_STOP = 0.0033     # 止损盘口冲击摩擦
-CHASE_SLIP = 0.0015    # 盘中条件单追击额外滑点(+0.15%)
 DIP_PIERCE = 0.0010    # 低吸挂单必须击穿0.10%才算真实成交
 
 MODELS_META = [
-    # ---- 矿脉 A：真三图共振 M01 原版与单因子科学提频 ----
-    ("A0_M01_EXACT",      "【矿脉A基准】真3图2+启+3~4灯+量1.1~2x+无打架/无大压+双指数+避周五→竞价"),
-    ("A1_M01_NO_WALL",    "【矿脉A+防撞墙】同A0 + 距压>3% + 近0~5%套<20%(防伊戈尔)→竞价"),
-    ("A2_M01_VACUUM",     "【矿脉A+黄金真空】同A0 + 距压>=4% + 近0~5%套<=12%→竞价"),
-    ("A3_M01_NOFRI",      "【A提频1·放开周五】真3图2+启+3~4灯+量1.1~2x+双指数+防撞墙(不禁周五)→竞价"),
-    ("A4_M01_VR09_20",    "【A提频2·温和放量】真3图2+启+3~4灯+量0.9~2.0x+双指数+防撞墙→竞价"),
-    ("A5_M01_SH_VAC",     "【A提频3·上证MA20】真3图2+启+3~4灯+量1.0~2.0x+上证MA20+黄金真空→竞价"),
-    ("A6_M01_L25_VAC",    "【A提频4·2~5灯真空】真3图2+启+2~5灯+量1.0~2.0x+上证MA20+黄金真空→竞价"),
-    ("A7_M01_DIP12",      "【A提频5·次日低吸】真3图2+启+3~4灯+量1.0~2.0x+防撞墙+上证MA20→盘中-1.2%低吸"),
-    ("A8_M01_1CH_VAC",    "【A提频6·单图真空】真3图1+启+3~4灯+pct3~8%+量1.1~2x+上影<20%+黄金真空+双指数→竞价"),
-    # ---- 矿脉 B：低位首板分歧深吸(M10) × 首板次日缩量洗盘 T+2(P3) 双脉提纯 ----
-    ("B0_ZT_DIVE_RAW",    "【矿脉B·M10基准】低位首板(pos<=70%+换3~12%)→次日盘中击穿-2.2%深吸"),
-    ("B1_ZT_DIVE_ACT",    "【B·深吸提纯1】低位首板(pos<=65%+换5~12%+ov05<=16%)→次日击穿-2.2%深吸"),
-    ("B2_ZT_DIVE_25_G",   "【B·深吸提纯2】同B1+双指数MA20+避周一→次日高开<=0.5%且击穿-2.5%深吸"),
-    ("B3_ZT_DIVE_OPEN",   "【B·深吸直接低开】低位首板(pos<=65%+换3~12%+防撞墙)→次日09:25低开-3.5~-1.0%直买"),
-    ("B4_P3_T2_RAW",      "【矿脉B·P3基准】首板次日缩量洗盘不破底(V<=1.15x,pos<=75%)→T+2破+1.8%点火"),
-    ("B5_P3_T2_PURE",     "【B·T+2提纯1】首板换3~12%+次日缩量(<=0.95x)守中轴+轻压(ov05<=15%)→T+2破+1.5%点火"),
-    ("B6_P3_T2_OPEN",     "【B·T+2竞价免滑点】同B5精滤首板次日洗盘→T+2 09:25开-2.5~+1.0%直接竞价买"),
-    ("B7_P3_T2_DIP10",    "【B·T+2回踩低吸】同B5精滤首板次日洗盘→T+2盘中击穿-1.0%承接低吸"),
-    ("B8_P3_T2_SMCAP",    "【B·T+2中小盘吸筹】同B5 + 流通市值20~120亿 + 10日吸筹>=1.15→T+2破+1.5%点火"),
+    # ---- 模块一：大样本底座 + 10大原子基因单因子消融（看每个条件单独的真实含金量） ----
+    ("F00_BASE_WIDE",      "【底座】低中位起势阳(pos<=60%+g60<38%+pct2.5~8.5%+量1~2.2x+站均价+无大压)→竞价"),
+    ("F01_ADD_PCT35",      "【单基因+涨幅】底座 + 涨幅提高到 3.5%~8.5% → 竞价"),
+    ("F02_ADD_BALD22",     "【单基因+光头】底座 + 上影线 < 22%(强收口) → 竞价"),
+    ("F03_ADD_SCR18",      "【单基因+筹聚18】底座 + 筹码集中度 scr <= 18 → 竞价"),
+    ("F04_ADD_SCR15",      "【单基因+筹聚15】底座 + 筹码严集中 scr <= 15 → 竞价"),
+    ("F05_ADD_WIN70",      "【单基因+获利盘】底座 + 获利盘 winner <= 70% → 竞价"),
+    ("F06_ADD_L34",        "【单基因+3~4灯】底座 + 六灯限定 3~4灯(起势位) → 竞价"),
+    ("F07_ADD_FLOW_RS",    "【单基因+资雷】底座 + 资金流净入(net>=0.15/zj升) + 跑赢宽基(alpha>=0.8) → 竞价"),
+    ("F08_ADD_NOWALL",     "【单基因+防撞墙】底座 + 距压>3% + 近0~5%套<20%(防伊戈尔) → 竞价"),
+    ("F09_ADD_VACUUM",     "【单基因+黄金真空】底座 + 距压>=4% + 近0~5%套<=12% → 竞价"),
+    ("F10_ADD_DUAL_BULL",  "【单基因+双指数】底座 + 上证>=MA20 且 中证1000>=MA20 → 竞价"),
+    ("F11_BASE_DIP12",     "【单基因+改低吸】同底座不抢竞价 → 改次日盘中击穿 -1.2% 承接低吸"),
+    # ---- 模块二：阶梯大样本提纯漏斗（2000笔 → 900笔 → 500笔 → 300笔 → 150笔 竞价 vs 低吸同台PK） ----
+    ("L1_WIDE_AUC",        "【阶梯1·宽提纯·竞价】底座+上影<28%+资雷共振+防撞墙(不卡scr15/pct4)→竞价"),
+    ("L1_WIDE_DIP",        "【阶梯1·宽提纯·低吸】同L1宽提纯 → 次日盘中击穿 -1.2% 低吸"),
+    ("L2_MID_AUC",         "【阶梯2·中提纯·竞价】L1 + pct>=3.0% + scr<=18 + winner<=75% + 2~5灯 → 竞价"),
+    ("L2_MID_DIP",         "【阶梯2·中提纯·低吸】同L2中提纯 → 次日盘中击穿 -1.2% 低吸"),
+    ("L3_CORE_AUC",        "【阶梯3·精提纯·竞价】L2 + 上影<22% + 3~4灯 + 量1.05~2x + 上证MA20 → 竞价"),
+    ("L3_CORE_DIP",        "【阶梯3·精提纯·低吸】同L3精提纯 → 次日盘中击穿 -1.2% 低吸"),
+    ("L4_ELITE_AUC",       "【阶梯4·双指真空·竞价】L3 + pct>=3.5% + 双指数MA20 + 避周五(scr<=18) → 竞价"),
+    ("L4_ELITE_DIP",       "【阶梯4·双指真空·低吸】L3 + pct>=3.5% + 上证MA20 + 黄金真空 → 盘中 -1.2% 低吸"),
+    ("L5_VAC_ALL_AUC",     "【阶梯5·黄金真空·竞价】底座+上影<22%+pct>=3.2%+资雷+scr<=18+黄金真空+双指数→竞价"),
+    ("L5_VAC_ALL_DIP",     "【阶梯5·黄金真空·低吸】同L5黄金真空(放宽单指数上证MA20) → 盘中 -1.2% 低吸"),
+    ("L6_M01_REF_AUC",     "【原版对照·竞价】原版真三图2+启(A1) + 防撞墙 + 双指数 + 避周五 → 竞价"),
+    ("L6_M01_REF_DIP",     "【原版对照·低吸】原版真三图2+启(A7) + 防撞墙 + 上证MA20 → 盘中 -1.2% 低吸"),
 ]
 MODEL_CODES = [m[0] for m in MODELS_META]
 MODEL_DESC = {m[0]: m[1] for m in MODELS_META}
-EXITS_ORDER = ["X1_BITE35_2D", "X2_AUC20_B45", "X3_T1BUF_4D"]
+EXITS_ORDER = ["X2_AUC20_B45", "X1_BITE35_2D"]
 
 
 def get_bj_now_str() -> str:
@@ -133,17 +139,60 @@ def calc_ov_sup_at(H, L, C, V, k: int):
     return (v05 / tot_v * 100.0), (v12 / tot_v * 100.0), (vsp / tot_v * 100.0)
 
 
-def simulate_exit(O, H, L, C, bbi, buy_idx, buy_px, exit_mode):
-    """
-    严格因果 A 股 T+1 撮合卖法（先判损后判盈，绝不偷看盘内顺序）：
-    - X1_BITE35_2D : 2日内冲+3.5%全卖 / -2.8%硬损 / 满2日清(涨停顺延)
-    - X2_AUC20_B45 : T+1竞价>=+2.0%直接跑 / 盘中冲+4.5%全卖 / -2.8%硬损 / 满2日清(涨停顺延)
-    - X3_T1BUF_4D  : T+1防假摔(盘中守-5%核线,收破-3.5%且破BBI清; T+2起-3%硬损) + 冲+3%抬保本(+0.3%) + 冲+5.5%全卖 + 满4日清
-    """
+def fetch_full_6y_kline(sym: str, days: int = 1500):
+    """防腾讯 640 根截断补齐器：若回退到腾讯只拿到 2024~2026，则自动分段补拉 2020~2023 并无缝拼接！"""
+    import numpy as np
+    import pandas as pd
+    import core_v98 as v98
+
+    df, src, has_real_amt = v98.fetch_daily_kline(sym, days=days, qfq=True)
+    if df is None or df.empty:
+        return pd.DataFrame(), src, False
+    if len(df) >= 950:
+        return df, src, has_real_amt
+
+    # 检查最早日期，如果晚于 2021-06-01 且来自腾讯(约640根截断)，补拉 2020-01-01 ~ 最早日期前一日
+    first_d = str(df["date"].iloc[0])
+    if first_d <= "2021-06-01":
+        return df, src, has_real_amt
+
+    try:
+        end_dt = (datetime.date.fromisoformat(first_d) - datetime.timedelta(days=1)).isoformat()
+        sess = v98.get_session()
+        extra_chunks = []
+        for s_dt, e_dt in (("2020-01-01", min("2022-06-30", end_dt)), ("2022-07-01", end_dt)):
+            if s_dt > e_dt:
+                continue
+            url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={sym},day,{s_dt},{e_dt},640,qfq"
+            r = sess.get(url, timeout=6).json()
+            node = r.get("data", {}).get(sym, {})
+            rows = node.get("qfqday") or node.get("day") or []
+            if rows:
+                data = []
+                for row in rows:
+                    if len(row) < 6:
+                        continue
+                    o, c, h, l, v = map(v98.to_float, row[1:6])
+                    if c <= 0:
+                        continue
+                    est_amt = ((o + h + l + c) / 4.0) * v * 100.0
+                    data.append((row[0], o, h, l, c, v, est_amt, np.nan))
+                if data:
+                    extra_chunks.append(pd.DataFrame(data, columns=["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"]))
+        if extra_chunks:
+            full_df = pd.concat(extra_chunks + [df], ignore_index=True)
+            full_df = full_df.drop_duplicates(subset=["date"], keep="last").sort_values("date").reset_index(drop=True)
+            return full_df, src + "+分段补齐", has_real_amt
+    except Exception:
+        pass
+    return df, src, has_real_amt
+
+
+def simulate_exit(O, H, L, C, buy_idx, buy_px, exit_mode):
+    """严格因果 A 股 T+1 撮合（先判止损后判止盈，绝不偷看盘内顺序）"""
     n = len(C)
-    max_days = 4 if exit_mode == "X3_T1BUF_4D" else 2
-    be_armed = False
-    be_px = buy_px * 1.003
+    stop_px = buy_px * 0.972  # -2.8% 硬止损
+    max_days = 2
 
     for step in range(1, 13):
         j = buy_idx + step
@@ -153,54 +202,22 @@ def simulate_exit(O, H, L, C, bbi, buy_idx, buy_px, exit_mode):
         if is_one_word_dt(oj, hj, lj, cj, prev_c):
             continue
 
-        if exit_mode == "X3_T1BUF_4D":
-            if be_armed:
-                cur_stop = be_px
-            elif step == 1:
-                cur_stop = buy_px * 0.950  # T+1 盘中仅守 -5.0% 核线防假摔
-            else:
-                cur_stop = buy_px * 0.970  # T+2 起 -3.0% 硬止损
-        else:
-            cur_stop = buy_px * 0.972      # -2.8% 硬止损
-
-        # 1) 开盘直接击穿止损 -> 开盘砍
-        if oj <= cur_stop:
+        if oj <= stop_px:
             return round(((oj - buy_px) / buy_px - FRIC_STOP) * 100.0, 3), step
 
-        # 2) X2 次日竞价高开 >= +2.0% 直接开盘落袋
         if exit_mode == "X2_AUC20_B45" and step == 1 and oj >= buy_px * 1.020:
             return round(((oj - buy_px) / buy_px - FRIC_NORMAL) * 100.0, 3), step
 
-        # 3) 保守先判止损
-        if lj <= cur_stop:
-            return round(((cur_stop - buy_px) / buy_px - FRIC_STOP) * 100.0, 3), step
+        if lj <= stop_px:
+            return round(((stop_px - buy_px) / buy_px - FRIC_STOP) * 100.0, 3), step
 
-        # 4) 判止盈
-        if exit_mode == "X1_BITE35_2D":
-            tp_px = buy_px * 1.035
-            if hj >= tp_px:
-                return round(((tp_px - buy_px) / buy_px - FRIC_NORMAL) * 100.0, 3), step
-        elif exit_mode == "X2_AUC20_B45":
-            tp_px = buy_px * 1.045
-            if hj >= tp_px:
-                return round(((tp_px - buy_px) / buy_px - FRIC_NORMAL) * 100.0, 3), step
-        elif exit_mode == "X3_T1BUF_4D":
-            tp_px = buy_px * 1.055
-            if hj >= tp_px:
-                return round(((tp_px - buy_px) / buy_px - FRIC_NORMAL) * 100.0, 3), step
-            if hj >= buy_px * 1.030:
-                be_armed = True
+        tp_px = buy_px * (1.045 if exit_mode == "X2_AUC20_B45" else 1.035)
+        if hj >= tp_px:
+            return round(((tp_px - buy_px) / buy_px - FRIC_NORMAL) * 100.0, 3), step
 
-        # 5) 涨停顺延一日
         if is_zt_bar(hj, cj, prev_c):
             max_days = max(max_days, step + 1)
             continue
-
-        # 6) X3 的 T+1 尾盘终审（收破 -3.5% 且破 BBI 清仓）
-        if exit_mode == "X3_T1BUF_4D" and step == 1:
-            bbi_j = float(bbi[j]) if not math.isnan(float(bbi[j])) else 0.0
-            if cj <= buy_px * 0.965 and (bbi_j <= 0 or cj < bbi_j):
-                return round(((cj - buy_px) / buy_px - FRIC_STOP) * 100.0, 3), step
 
         if step >= max_days:
             return round(((cj - buy_px) / buy_px - FRIC_NORMAL) * 100.0, 3), step
@@ -209,14 +226,14 @@ def simulate_exit(O, H, L, C, bbi, buy_idx, buy_px, exit_mode):
     return round(((last_c - buy_px) / buy_px - FRIC_NORMAL) * 100.0, 3), 1
 
 
-def eval_stock_dual_vein_df(
-    df, code, capital, float_mv, idx_map, sh_bull_map, z1k_bull_map, peer_name, peer_map, has_real_amt=False
+def eval_stock_ablation_df(
+    df, code, capital, idx_map, sh_bull_map, z1k_bull_map, peer_name, peer_map, has_real_amt=False
 ):
     import numpy as np
     import core_v98 as v98
 
     if df is None or df.empty or len(df) < 120:
-        return []
+        return [], {}
     cap_use = float(capital) if (capital and float(capital) > 1e5) else 1e7
     s = v98.compute_v10_series(
         df=df, idx_map=idx_map, peer_close_map=peer_map, peer_name=peer_name,
@@ -226,30 +243,50 @@ def eval_stock_dual_vein_df(
     n = s["n"]
     O, H, L, C, V, A = s["O"], s["H"], s["L"], s["C"], s["V"], s["A"]
     dates = s["dates"]
-    bbi = s["bbi"]
-    pos250, winner, turn = s["pos_250"], s["winner"], s["turn"]
-    lights, pct, vr5, zt = s["lights"], s["pct"], s["vr5"], s["zt"]
+    yr_cov = {}
+    for d in dates:
+        yr_cov[d[:4]] = 1
+
+    pos250, gain60, winner, scr = s["pos_250"], s["gain60"], s["winner"], s["scr"]
+    lights, pct, vr5, zt, turn = s["lights"], s["pct"], s["vr5"], s["zt"], s["turn"]
     upper_shd, vwap_hold = s["upper_shd"], s["vwap_hold"]
     hard_dist, tom_res, est_amt = s["hard_dist_pct"], s["tom_res"], s["est_amt"]
     big_press = s["big_press"]
+    net_flow, zj_flow, alpha_id, rs_peer = s["net_flow"], s["zj_flow"], s["alpha_id"], s["rs_peer"]
+    ma5, ma10 = s["ma5"], s["ma10"]
 
     avg_amt20 = v98.ma(A, 20)
     liq_ok = (np.nan_to_num(avg_amt20, nan=0.0) >= 5e7) & (est_amt >= 4e7) & (C >= 2.5)
 
-    # 1:1 严格还原 core_v98 原版三图共振【启】与排毒体系（彻底对齐 M01 真矿脉！）
-    qi_cnt = s["m_qi"].astype(int) + s["zj_qi"].astype(int) + s["rs_di_qi"].astype(int)
-    tu_cnt = s["m_tu"].astype(int) + s["zj_tu"].astype(int) + s["rs_tu"].astype(int)
-    clash = (qi_cnt > 0) & (tu_cnt > 0)
+    qi_cnt_ref = s["m_qi"].astype(int) + s["zj_qi"].astype(int) + s["rs_di_qi"].astype(int)
+    tu_cnt_ref = s["m_tu"].astype(int) + s["zj_tu"].astype(int) + s["rs_tu"].astype(int)
+    clash_ref = (qi_cnt_ref > 0) & (tu_cnt_ref > 0)
     fatal_bar = s["brk"] | s["nuke"] | s["mine_all"] | s["bad_bomb"] | s["ho_brk"] | s["fake_bo"] | s["r_lei"] | s["r_zha"] | s["r_po"]
-    a_clean = liq_ok & (~zt) & (~fatal_bar) & (~big_press) & (~clash) & (winner <= 85.0) & vwap_hold
 
-    # 10日吸筹量比 udv10
-    up_d = np.zeros(n, dtype=float)
-    up_d[1:] = (C[1:] >= C[:-1]).astype(float)
-    cs_uv = np.concatenate([[0.0], np.cumsum(V * up_d)])
-    cs_uc = np.concatenate([[0.0], np.cumsum(up_d)])
-    cs_dv = np.concatenate([[0.0], np.cumsum(V * (1.0 - up_d))])
-    cs_dc = np.concatenate([[0.0], np.cumsum(1.0 - up_d)])
+    # 资金流向上 & 强于宽基原子因子（独立于 m_qi/zj_qi 黑盒，可自由组合！）
+    zj_up = np.zeros(n, dtype=bool)
+    zj_up[1:] = zj_flow[1:] > zj_flow[:-1]
+    rs_up = np.zeros(n, dtype=bool)
+    rs_up[1:] = rs_peer[1:] > rs_peer[:-1]
+    flow_rs_ok = (net_flow >= 0.15) & zj_up & (alpha_id >= 0.8) & rs_up
+
+    above_short_ma = ((~np.isnan(ma5)) & (C >= ma5)) | ((~np.isnan(ma10)) & (C >= ma10))
+
+    # 大样本干净起势底座（打破黑盒！不写死 scr<=15 / pct>=4% / 上影<20% / 3~4灯）
+    base_wide = (
+        liq_ok & (~zt) & (~fatal_bar) & (~big_press) & (~clash_ref)
+        & (C > O) & vwap_hold & above_short_ma
+        & (pos250 <= 60.0) & (gain60 < 38.0) & (winner <= 85.0)
+        & (pct >= 2.5) & (pct <= 8.5) & (vr5 >= 1.0) & (vr5 <= 2.2) & (turn >= 2.0)
+    )
+    m01_ref_cand = (
+        liq_ok & (~zt) & (~fatal_bar) & (~big_press) & (~clash_ref) & (winner <= 85.0) & vwap_hold
+        & (qi_cnt_ref >= 2) & (lights >= 3) & (lights <= 4) & (vr5 >= 1.0) & (vr5 < 2.0)
+    )
+
+    cand_idxs = np.where((base_wide | m01_ref_cand)[65:n - 3])[0] + 65
+    if len(cand_idxs) == 0:
+        return [], yr_cov
 
     dist_res = np.where((~np.isnan(tom_res)) & (C > 0), (tom_res - C) / np.maximum(C, 0.001) * 100.0, 10.0)
     eff_res_dist = np.minimum(dist_res, np.nan_to_num(hard_dist, nan=99.0))
@@ -258,33 +295,6 @@ def eval_stock_dual_vein_df(
     z1k_ok = np.array([bool(z1k_bull_map.get(d, True)) for d in dates], dtype=bool)
     dual_bull = sh_ok & z1k_ok
     dow_arr = np.array([datetime.date.fromisoformat(d).weekday() for d in dates], dtype=int)
-
-    # 真实首板（当日非一字涨停，且昨日非涨停）
-    not_one_word = np.abs(H - L) > np.maximum(0.01, C * 0.001)
-    prev_zt = np.zeros(n, dtype=bool)
-    prev_zt[1:] = zt[:-1]
-    first_zt = liq_ok & zt & not_one_word & (~prev_zt) & (~fatal_bar)
-
-    # 首板次日缩量洗盘（用于 P3_T2 系列）
-    fzt_yest = np.zeros(n, dtype=bool)
-    fzt_yest[1:] = first_zt[:-1]
-    y_low = np.zeros(n, dtype=float)
-    y_low[1:] = L[:-1]
-    y_mid = np.zeros(n, dtype=float)
-    y_mid[1:] = (O[:-1] + C[:-1]) * 0.5
-    y_vol = np.zeros(n, dtype=float)
-    y_vol[1:] = V[:-1]
-    y_turn = np.zeros(n, dtype=float)
-    y_turn[1:] = turn[:-1]
-
-    p3_raw_mask = liq_ok & fzt_yest & (~zt) & (pct >= -4.5) & (pct <= 2.5) & (C >= y_low) & (V <= y_vol * 1.15) & (pos250 <= 75.0) & (~fatal_bar)
-
-    # 矿脉 A 粗候选并集（只要 >=1 图真启 且 2~5 灯）
-    a_any_mask = a_clean & (qi_cnt >= 1) & (lights >= 2) & (lights <= 5) & (vr5 >= 0.9) & (vr5 <= 2.2)
-    b_any_mask = (first_zt & (pos250 <= 70.0)) | p3_raw_mask
-    cand_idxs = np.where((a_any_mask | b_any_mask)[65:n - 3])[0] + 65
-    if len(cand_idxs) == 0:
-        return []
 
     last_hit = {m: -99 for m in MODEL_CODES}
     records = []
@@ -300,7 +310,7 @@ def eval_stock_dual_vein_df(
             return
         last_hit[mcode] = buy_idx
         for xm in EXITS_ORDER:
-            ret_pct, hdays = simulate_exit(O, H, L, C, bbi, buy_idx, buy_px, xm)
+            ret_pct, hdays = simulate_exit(O, H, L, C, buy_idx, buy_px, xm)
             records.append([mcode, xm, d_buy, yr, code, score_rank, ret_pct, hdays])
 
     def try_t1_auc(t0_idx, lo_pct=-3.5, hi_pct=1.0):
@@ -325,128 +335,107 @@ def eval_stock_dual_vein_df(
             return min(o1, lim_px)
         return None
 
-    def try_t1_ignite(t0_idx, trig_pct=1.5):
-        t1 = t0_idx + 1
-        ref_c = float(C[t0_idx])
-        o1, h1, l1, c1 = float(O[t1]), float(H[t1]), float(L[t1]), float(C[t1])
-        if ref_c <= 0 or o1 <= 0 or is_one_word_zt(o1, h1, l1, c1, ref_c):
-            return None
-        op_pct = (o1 - ref_c) / ref_c * 100.0
-        trig_px = ref_c * (1.0 + trig_pct / 100.0 + CHASE_SLIP)
-        if -2.0 <= op_pct <= trig_pct and h1 >= trig_px:
-            return max(o1, trig_px)
-        return None
-
-    mv_val = float(float_mv or 60.0)
-
     for i in cand_idxs:
         i = int(i)
+        bpx_auc = try_t1_auc(i, -3.5, 1.0)
+        bpx_dip = try_t1_dip(i, -1.2, 1.5)
+        if (bpx_auc is None) and (bpx_dip is None):
+            continue
+
         o05, o12, sp10 = calc_ov_sup_at(H, L, C, V, i)
         rd = float(eff_res_dist[i])
         no_wall = (rd > 3.0) and (o05 < 20.0)
         vacuum = (rd >= 4.0) and (o05 <= 12.0)
 
-        uc = cs_uc[i + 1] - cs_uc[i - 9]
-        dc = cs_dc[i + 1] - cs_dc[i - 9]
-        au = (cs_uv[i + 1] - cs_uv[i - 9]) / uc if uc > 0 else 0.0
-        ad = (cs_dv[i + 1] - cs_dv[i - 9]) / dc if dc > 0 else max(au * 0.5, 1.0)
-        u10 = (au / max(ad, 1.0)) if au > 0 else 0.6
-
-        sc_i = round(float(100.0 - o05 * 2.0 + min(rd, 12.0) * 1.5 + u10 * 4.0 - float(pos250[i]) * 0.25), 2)
+        pct_i = float(pct[i])
+        shd_i = float(upper_shd[i])
+        scr_i = float(scr[i])
+        win_i = float(winner[i])
         ln_i = int(lights[i])
         vr_i = float(vr5[i])
-        tn_i = float(turn[i])
-        p250_i = float(pos250[i])
-        pct_i = float(pct[i])
-        qic_i = int(qi_cnt[i])
-        dow_t1 = int(dow_arr[i + 1])  # 次日（买入日）星期几：0=周一, 4=周五
+        fr_i = bool(flow_rs_ok[i])
+        sh_i = bool(sh_ok[i])
+        db_i = bool(dual_bull[i])
+        dow_t1 = int(dow_arr[i + 1])
 
-        # ================= 矿脉 A：真三图共振 M01 原版与提频 =================
-        if bool(a_any_mask[i]):
-            bpx_auc = try_t1_auc(i, -3.5, 1.0)
-            if qic_i >= 2 and (3 <= ln_i <= 4) and (1.1 <= vr_i < 2.0) and bool(dual_bull[i]) and (dow_t1 != 4):
+        sc_i = round(float(100.0 - o05 * 2.0 + min(rd, 12.0) * 1.5 - scr_i * 0.5 - float(pos250[i]) * 0.2), 2)
+
+        # ---- 模块一：底座 + 10 大原子基因单因子消融 ----
+        if bool(base_wide[i]):
+            if bpx_auc:
+                add_trade("F00_BASE_WIDE", i + 1, bpx_auc, sc_i)
+                if pct_i >= 3.5:
+                    add_trade("F01_ADD_PCT35", i + 1, bpx_auc, sc_i)
+                if shd_i < 0.22:
+                    add_trade("F02_ADD_BALD22", i + 1, bpx_auc, sc_i)
+                if scr_i <= 18.0:
+                    add_trade("F03_ADD_SCR18", i + 1, bpx_auc, sc_i)
+                if scr_i <= 15.0:
+                    add_trade("F04_ADD_SCR15", i + 1, bpx_auc, sc_i)
+                if win_i <= 70.0:
+                    add_trade("F05_ADD_WIN70", i + 1, bpx_auc, sc_i)
+                if 3 <= ln_i <= 4:
+                    add_trade("F06_ADD_L34", i + 1, bpx_auc, sc_i)
+                if fr_i:
+                    add_trade("F07_ADD_FLOW_RS", i + 1, bpx_auc, sc_i)
+                if no_wall:
+                    add_trade("F08_ADD_NOWALL", i + 1, bpx_auc, sc_i)
+                if vacuum:
+                    add_trade("F09_ADD_VACUUM", i + 1, bpx_auc, sc_i)
+                if db_i:
+                    add_trade("F10_ADD_DUAL_BULL", i + 1, bpx_auc, sc_i)
+            if bpx_dip:
+                add_trade("F11_BASE_DIP12", i + 1, bpx_dip, sc_i)
+
+            # ---- 模块二：阶梯提纯漏斗（L1 ~ L5） ----
+            hit_l1 = (shd_i < 0.28) and fr_i and no_wall
+            if hit_l1:
                 if bpx_auc:
-                    add_trade("A0_M01_EXACT", i + 1, bpx_auc, sc_i)
-                    if no_wall:
-                        add_trade("A1_M01_NO_WALL", i + 1, bpx_auc, sc_i)
-                    if vacuum:
-                        add_trade("A2_M01_VACUUM", i + 1, bpx_auc, sc_i)
+                    add_trade("L1_WIDE_AUC", i + 1, bpx_auc, sc_i)
+                if bpx_dip:
+                    add_trade("L1_WIDE_DIP", i + 1, bpx_dip, sc_i)
 
-            if qic_i >= 2 and (3 <= ln_i <= 4) and (1.1 <= vr_i < 2.0) and bool(dual_bull[i]) and no_wall:
-                if bpx_auc:
-                    add_trade("A3_M01_NOFRI", i + 1, bpx_auc, sc_i)
+                hit_l2 = (pct_i >= 3.0) and (scr_i <= 18.0) and (win_i <= 75.0) and (2 <= ln_i <= 5)
+                if hit_l2:
+                    if bpx_auc:
+                        add_trade("L2_MID_AUC", i + 1, bpx_auc, sc_i)
+                    if bpx_dip:
+                        add_trade("L2_MID_DIP", i + 1, bpx_dip, sc_i)
 
-            if qic_i >= 2 and (3 <= ln_i <= 4) and (0.9 <= vr_i < 2.0) and bool(dual_bull[i]) and no_wall:
-                if bpx_auc:
-                    add_trade("A4_M01_VR09_20", i + 1, bpx_auc, sc_i)
+                    hit_l3 = (shd_i < 0.22) and (3 <= ln_i <= 4) and (1.05 <= vr_i < 2.0) and sh_i
+                    if hit_l3:
+                        if bpx_auc:
+                            add_trade("L3_CORE_AUC", i + 1, bpx_auc, sc_i)
+                        if bpx_dip:
+                            add_trade("L3_CORE_DIP", i + 1, bpx_dip, sc_i)
 
-            if qic_i >= 2 and (3 <= ln_i <= 4) and (1.0 <= vr_i < 2.0) and bool(sh_ok[i]) and vacuum:
-                if bpx_auc:
-                    add_trade("A5_M01_SH_VAC", i + 1, bpx_auc, sc_i)
+                        if pct_i >= 3.5 and db_i and (dow_t1 != 4) and bpx_auc:
+                            add_trade("L4_ELITE_AUC", i + 1, bpx_auc, sc_i)
+                        if pct_i >= 3.5 and vacuum and bpx_dip:
+                            add_trade("L4_ELITE_DIP", i + 1, bpx_dip, sc_i)
 
-            if qic_i >= 2 and (2 <= ln_i <= 5) and (1.0 <= vr_i < 2.0) and bool(sh_ok[i]) and vacuum:
-                if bpx_auc:
-                    add_trade("A6_M01_L25_VAC", i + 1, bpx_auc, sc_i)
+            # L5: 绕开 3~4 灯硬限制，专注【光头 + 涨幅>=3.2% + 资雷 + scr<=18 + 黄金真空】
+            if (shd_i < 0.22) and (pct_i >= 3.2) and fr_i and (scr_i <= 18.0) and vacuum:
+                if db_i and bpx_auc:
+                    add_trade("L5_VAC_ALL_AUC", i + 1, bpx_auc, sc_i)
+                if sh_i and bpx_dip:
+                    add_trade("L5_VAC_ALL_DIP", i + 1, bpx_dip, sc_i)
 
-            if qic_i >= 2 and (3 <= ln_i <= 4) and (1.0 <= vr_i < 2.0) and bool(sh_ok[i]) and no_wall:
-                bpx_d12 = try_t1_dip(i, -1.2, 1.5)
-                if bpx_d12:
-                    add_trade("A7_M01_DIP12", i + 1, bpx_d12, sc_i)
+        # ---- 原版对照 L6（A1 / A7） ----
+        if bool(m01_ref_cand[i]) and no_wall:
+            if (vr_i >= 1.1) and db_i and (dow_t1 != 4) and bpx_auc:
+                add_trade("L6_M01_REF_AUC", i + 1, bpx_auc, sc_i)
+            if sh_i and bpx_dip:
+                add_trade("L6_M01_REF_DIP", i + 1, bpx_dip, sc_i)
 
-            if qic_i >= 1 and (3 <= ln_i <= 4) and (3.0 <= pct_i <= 8.0) and (1.1 <= vr_i < 2.0) and float(upper_shd[i]) < 0.20 and bool(dual_bull[i]) and vacuum:
-                if bpx_auc:
-                    add_trade("A8_M01_1CH_VAC", i + 1, bpx_auc, sc_i)
-
-        # ================= 矿脉 B1：低位首板次日分歧深吸 (M10) =================
-        if bool(first_zt[i]) and p250_i <= 70.0 and (3.0 <= tn_i <= 12.0):
-            bpx_22 = try_t1_dip(i, -2.2, 2.0)
-            if bpx_22:
-                add_trade("B0_ZT_DIVE_RAW", i + 1, bpx_22, sc_i)
-                if p250_i <= 65.0 and (5.0 <= tn_i <= 12.0) and o05 <= 16.0:
-                    add_trade("B1_ZT_DIVE_ACT", i + 1, bpx_22, sc_i + 4.0)
-
-            if p250_i <= 65.0 and (5.0 <= tn_i <= 12.0) and o05 <= 16.0 and bool(dual_bull[i]) and (dow_t1 != 0):
-                bpx_25 = try_t1_dip(i, -2.5, 0.5)
-                if bpx_25:
-                    add_trade("B2_ZT_DIVE_25_G", i + 1, bpx_25, sc_i + 6.0)
-
-            if p250_i <= 65.0 and (3.0 <= tn_i <= 12.0) and no_wall:
-                bpx_lo = try_t1_auc(i, -3.5, -1.0)
-                if bpx_lo:
-                    add_trade("B3_ZT_DIVE_OPEN", i + 1, bpx_lo, sc_i)
-
-        # ================= 矿脉 B2：首板次日缩量洗盘 T+2 (P3) =================
-        if bool(p3_raw_mask[i]):
-            if rd >= 3.5 and o05 <= 16.0:
-                bpx_ig18 = try_t1_ignite(i, 1.8)
-                if bpx_ig18:
-                    add_trade("B4_P3_T2_RAW", i + 1, bpx_ig18, sc_i)
-
-            yt_i = float(y_turn[i])
-            pure_p3 = (3.0 <= yt_i <= 12.0) and (float(V[i]) <= float(y_vol[i]) * 0.95) and (float(C[i]) >= float(y_mid[i]) * 0.99) and (rd >= 3.5) and (o05 <= 15.0)
-            if pure_p3:
-                bpx_ig15 = try_t1_ignite(i, 1.5)
-                if bpx_ig15:
-                    add_trade("B5_P3_T2_PURE", i + 1, bpx_ig15, sc_i + 5.0)
-                    if (20.0 <= mv_val <= 120.0) and u10 >= 1.15:
-                        add_trade("B8_P3_T2_SMCAP", i + 1, bpx_ig15, sc_i + 8.0)
-
-                bpx_op = try_t1_auc(i, -2.5, 1.0)
-                if bpx_op:
-                    add_trade("B6_P3_T2_OPEN", i + 1, bpx_op, sc_i + 5.0)
-
-                bpx_d10 = try_t1_dip(i, -1.0, 1.5)
-                if bpx_d10:
-                    add_trade("B7_P3_T2_DIP10", i + 1, bpx_d10, sc_i + 5.0)
-
-    return records
+    return records, yr_cov
 
 
 def run_shard(shard_idx: int, shard_total: int, shards_dir: str):
     import core_v98 as v98
 
     t0 = time.time()
-    print(f"🚀 启动 V32.3 双真矿脉提纯分片 [{shard_idx}/{shard_total}] (DAYS={DAYS}, WORKERS={WORKERS})...", flush=True)
+    print(f"🚀 启动 V32.4 原子基因消融分片 [{shard_idx}/{shard_total}] (DAYS={DAYS}, WORKERS={WORKERS})...", flush=True)
     v98.probe_em_once()
     v98.preload_peer_benchmarks(days=DAYS)
     sh_qt = v98.fetch_qt_batch(["sh000001"]).get("sh000001")
@@ -473,31 +462,33 @@ def run_shard(shard_idx: int, shard_total: int, shards_dir: str):
                 if "ST" in nm or nm.startswith("S") or "退" in nm or q.get("is_loss"):
                     continue
                 if float(q.get("close") or 0) >= 2.5:
-                    valid_meta[sym] = (float(q.get("capital") or 1e7), float(q.get("float_mv") or 60.0))
+                    valid_meta[sym] = float(q.get("capital") or 1e7)
     valid_syms = sorted(valid_meta.keys())
     if MAX_STOCKS > 0:
         valid_syms = valid_syms[:max(1, MAX_STOCKS // max(shard_total, 1))]
 
-    print(f"✅ 分片[{shard_idx}/{shard_total}] 有效非亏损主板：{len(valid_syms)} 只（已载入真实股本与市值），并发回测中...", flush=True)
+    print(f"✅ 分片[{shard_idx}/{shard_total}] 有效非亏损主板：{len(valid_syms)} 只，开始全6年无截断拉取与消融回测...", flush=True)
 
     def _one(sym):
-        df, _, has_real_amt = v98.fetch_daily_kline(sym, days=DAYS, qfq=True)
+        df, _, has_real_amt = fetch_full_6y_kline(sym, days=DAYS)
         if df is None or df.empty or len(df) < 120:
-            return [], 0
-        cap, mv = valid_meta[sym]
-        recs = eval_stock_dual_vein_df(df, sym[2:], cap, mv, idx_map, sh_bull, z1k_bull, peer_name, z1k_map, has_real_amt)
-        return recs, len(df)
+            return [], 0, {}
+        recs, yr_cov = eval_stock_ablation_df(df, sym[2:], valid_meta[sym], idx_map, sh_bull, z1k_bull, peer_name, z1k_map, has_real_amt)
+        return recs, len(df), yr_cov
 
     all_recs = []
     bars_cnt = 0
+    yr_stock_cnt = {}
     done_cnt = 0
     with ThreadPoolExecutor(max_workers=WORKERS) as ex:
         futs = {ex.submit(_one, sym): sym for sym in valid_syms}
         for fut in as_completed(futs):
             done_cnt += 1
             try:
-                recs, bc = fut.result()
+                recs, bc, yc = fut.result()
                 bars_cnt += bc
+                for yk in yc.keys():
+                    yr_stock_cnt[yk] = yr_stock_cnt.get(yk, 0) + 1
                 if recs:
                     all_recs.extend(recs)
             except Exception:
@@ -508,11 +499,12 @@ def run_shard(shard_idx: int, shard_total: int, shards_dir: str):
     os.makedirs(shards_dir, exist_ok=True)
     out_path = os.path.join(shards_dir, f"shard_{shard_idx}.json")
     payload = {
-        "version": "V32.3_DUAL_VEIN",
+        "version": "V32.4_FACTOR_ABLATION",
         "shard_idx": shard_idx,
         "shard_total": shard_total,
         "stocks_cnt": len(valid_syms),
         "bars_cnt": bars_cnt,
+        "yr_stock_cnt": yr_stock_cnt,
         "elapsed_sec": round(time.time() - t0, 1),
         "records": all_recs,
     }
@@ -535,20 +527,18 @@ def summarize_combo_pure(rows, max_slots=3):
     g_sum = sum(x for x in rets if x > 0.0)
     l_sum = abs(sum(x for x in rets if x <= 0.0))
     pf = g_sum / max(l_sum, 1e-6)
-    avg_hold = sum(float(r[7]) for r in rows) / n
 
     train_r = [float(r[6]) for r in rows if str(r[3]) <= "2023"]
     blind_r = [float(r[6]) for r in rows if str(r[3]) >= "2024"]
     bear_r = [float(r[6]) for r in rows if str(r[3]) in ("2022", "2023")]
-    tr_avg = (sum(train_r) / len(train_r)) if train_r else 0.0
-    bl_avg = (sum(blind_r) / len(blind_r)) if blind_r else 0.0
+    tr_n, bl_n = len(train_r), len(blind_r)
+    tr_avg = (sum(train_r) / tr_n) if tr_n else 0.0
+    bl_avg = (sum(blind_r) / bl_n) if bl_n else 0.0
     br_avg = (sum(bear_r) / len(bear_r)) if bear_r else 0.0
 
-    # 真实日历按槽位占用复利仿真（去重同日同股）
     by_day = {}
     for r in rows:
-        d = str(r[2])
-        by_day.setdefault(d, []).append(r)
+        by_day.setdefault(str(r[2]), []).append(r)
     eq = 1.0
     peak = 1.0
     max_dd = 0.0
@@ -586,8 +576,8 @@ def summarize_combo_pure(rows, max_slots=3):
     cagr = ((eq ** (1.0 / yrs_cnt)) - 1.0) * 100.0 if eq > 0 else -100.0
     calmar = cagr / max(abs(max_dd), 1.0)
     return {
-        "n": n, "exec_n": exec_cnt, "ann": round(n / 6.0), "win": win_r, "w_lo": w_lo,
-        "avg": avg_r, "pf": pf, "hold": avg_hold,
+        "n": n, "exec_n": exec_cnt, "ann": round(n / 6.0), "tr_n": tr_n, "bl_n": bl_n,
+        "win": win_r, "w_lo": w_lo, "avg": avg_r, "pf": pf,
         "tr": tr_avg, "bl": bl_avg, "br": br_avg,
         "tot_ret": tot_ret, "max_dd": max_dd, "calmar": calmar,
         "pos_yrs": f"{pos_yrs}/{yrs_cnt}", "yr_ret": yr_ret,
@@ -623,149 +613,125 @@ def merge_and_write_report(shards_dir: str, report_out: str, inline_payloads=Non
     total_stocks = sum(int(p.get("stocks_cnt", 0)) for p in loaded_by_idx.values())
     total_bars = sum(int(p.get("bars_cnt", 0)) for p in loaded_by_idx.values())
     max_sec = max((float(p.get("elapsed_sec", 0.0)) for p in loaded_by_idx.values()), default=0.0)
+    yr_cov_tot = {}
     all_recs = []
     for idx in sorted(loaded_by_idx.keys()):
-        all_recs.extend(loaded_by_idx[idx].get("records") or [])
+        p = loaded_by_idx[idx]
+        for yk, cnt in (p.get("yr_stock_cnt") or {}).items():
+            if "2020" <= str(yk) <= "2026":
+                yr_cov_tot[str(yk)] = yr_cov_tot.get(str(yk), 0) + int(cnt)
+        all_recs.extend(p.get("records") or [])
 
     grouped = {}
     for r in all_recs:
         grouped.setdefault((r[0], r[1]), []).append(r)
 
+    cov_str = " | ".join(f"{yr}:{yr_cov_tot[yr]}股" for yr in sorted(yr_cov_tot.keys()))
     lines = []
-    lines.append("=" * 140)
-    lines.append("V32.3 双真矿脉精锐提频与提纯全景盲测战报（矿脉A：真三图M01提频 × 矿脉B：首板深吸M10 & T+2洗盘P3）")
+    lines.append("=" * 146)
+    lines.append("V32.4 打破黑盒 · 10大原子基因消融 × 阶梯大样本提纯全景盲测战报（全6年防截断补齐）")
     lines.append(f"生成时间：{get_bj_now_str()} | 合并分片：{len(loaded_by_idx)} 片 | 有效非亏损主板：{total_stocks} 只 | 日K总量：{total_bars:,} 根 | 最慢分片：{max_sec:.1f}s")
-    lines.append(f"全6年真实股本换手 + 全6年真实获利盘winner + 真实摩擦(0.26%/止损0.33%/追击+0.15%/挂单击穿0.10%) + 一字板锁死")
-    lines.append("=" * 140)
-
-    exit_cn_map = {
-        "X1_BITE35_2D": "2日吃一口+3.5% / -2.8%损 / 满2日清",
-        "X2_AUC20_B45": "竞价>=+2%直接跑 / +4.5%快刀 / -2.8%损 / 满2日清",
-        "X3_T1BUF_4D":  "T+1防假摔(-5%核/收-3.5%破BBI) + +3%抬保本 + +5.5%高抛 / 满4日清",
-    }
+    lines.append(f"逐年股票覆盖：{cov_str}")
+    lines.append(f"真实摩擦：正常{FRIC_NORMAL*100:.2f}% / 止损{FRIC_STOP*100:.2f}% / 低吸穿价{DIP_PIERCE*100:.2f}% / 一字涨跌停锁死 / 全6年真实股本+获利盘")
+    lines.append("=" * 146)
 
     for xm in EXITS_ORDER:
-        lines.append(f"\n【卖法视图：{xm}（{exit_cn_map[xm]}）】")
-        lines.append(f"{'模型代码':<17} | {'6年笔':>5} | {'年均':>4} | {'胜率':>6} | {'W下界':>6} | {'均盈':>7} | {'PF':>5} | {'训均':>7} | {'盲均':>7} | {'熊均':>7} | {'3仓复利':>8} | {'回撤':>7} | {'卡玛':>5} | {'正年':>4} | 说明")
-        lines.append("-" * 140)
+        xm_cn = "竞价>=+2%直接跑 / +4.5%快刀 / -2.8%损 / 2日清" if xm == "X2_AUC20_B45" else "2日吃一口+3.5% / -2.8%损 / 2日清"
+        lines.append(f"\n【卖法视图：{xm}（{xm_cn}）】")
+        lines.append(f"{'模型代码':<17} | {'6年笔':>5} | {'训/盲笔':>9} | {'胜率':>6} | {'W下界':>6} | {'均盈':>7} | {'PF':>5} | {'训均':>7} | {'盲均':>7} | {'熊均':>7} | {'3仓复利':>8} | {'回撤':>7} | {'卡玛':>5} | {'正年':>4} | 说明")
+        lines.append("-" * 146)
+        base_st = summarize_combo_pure(grouped.get(("F00_BASE_WIDE", xm), []))
         for mc in MODEL_CODES:
+            if mc == "L1_WIDE_AUC":
+                lines.append("-" * 146)
             st = summarize_combo_pure(grouped.get((mc, xm), []))
             if not st:
-                lines.append(f"{mc:<17} |     0 |    0 |   0.0% |   0.0% |  +0.00% |  0.00 |  +0.00% |  +0.00% |  +0.00% |    +0.0% |   +0.0% |  0.00 |  0/0 | {MODEL_DESC[mc]}")
+                lines.append(f"{mc:<17} |     0 |       0/0 |   0.0% |   0.0% |  +0.00% |  0.00 |  +0.00% |  +0.00% |  +0.00% |    +0.0% |   +0.0% |  0.00 |  0/0 | {MODEL_DESC[mc]}")
                 continue
+            tb_s = f"{st['tr_n']}/{st['bl_n']}"
             lines.append(
-                f"{mc:<17} | {st['n']:>5} | {st['ann']:>4} | {st['win']:>5.1f}% | {st['w_lo']:>5.1f}% | "
+                f"{mc:<17} | {st['n']:>5} | {tb_s:>9} | {st['win']:>5.1f}% | {st['w_lo']:>5.1f}% | "
                 f"{st['avg']:>+6.2f}% | {st['pf']:>5.2f} | {st['tr']:>+6.2f}% | {st['bl']:>+6.2f}% | {st['br']:>+6.2f}% | "
                 f"{st['tot_ret']:>+7.1f}% | {st['max_dd']:>6.1f}% | {st['calmar']:>5.2f} | {st['pos_yrs']:>4} | {MODEL_DESC[mc]}"
             )
 
-    # 分矿脉自动评选真金白银冠军（要求样本 >= 120 笔 + PF > 1.05）
-    a_cands, b_cands, big_cands = [], [], []
+    # 原子基因边际贡献排行榜（相对 F00_BASE_WIDE 在 X2 卖法下的均盈与PF净增量）
+    xm_main = "X2_AUC20_B45"
+    base_m = summarize_combo_pure(grouped.get(("F00_BASE_WIDE", xm_main), []))
+    lines.append("\n" + "=" * 146)
+    lines.append("🔬 【模块一 · 10大原子基因单因子边际贡献排行榜（基于 X2 卖法 · 相对大样本底座 F00 的真实提升）】")
+    if base_m:
+        lines.append(f"  底座 F00_BASE_WIDE：{base_m['n']}笔 | 胜率{base_m['win']:.1f}% | 均盈{base_m['avg']:+.2f}% | PF={base_m['pf']:.2f} | 训{base_m['tr']:+.2f}% / 盲{base_m['bl']:+.2f}%")
+        f_deltas = []
+        for mc in MODEL_CODES:
+            if not mc.startswith("F") or mc == "F00_BASE_WIDE":
+                continue
+            st = summarize_combo_pure(grouped.get((mc, xm_main), []))
+            if not st:
+                continue
+            f_deltas.append((mc, st, st["avg"] - base_m["avg"], st["pf"] - base_m["pf"], st["win"] - base_m["win"]))
+        f_deltas.sort(key=lambda x: x[2], reverse=True)
+        for idx, (mc, st, d_avg, d_pf, d_win) in enumerate(f_deltas, 1):
+            verdict = "✅真金基因" if (d_avg >= 0.08 and d_pf >= 0.05) else ("🟡温和正向" if d_avg > 0 else "🔴负向/噪声")
+            lines.append(
+                f"  #{idx:>2} {mc:<17} | 留存{st['n']:>5}笔({st['n']/max(base_m['n'],1)*100:>4.1f}%) | "
+                f"均盈{st['avg']:+.2f}%({d_avg:+.2f}%) | PF={st['pf']:.2f}({d_pf:+.2f}) | 胜率{st['win']:.1f}%({d_win:+.1f}%) | {verdict}"
+            )
+
+    # 大样本阶梯冠军榜（>= 300 笔 & >= 500 笔）
+    big300 = []
+    big500 = []
     for (mc, xm), arr in grouped.items():
+        if not mc.startswith("L"):
+            continue
         st = summarize_combo_pure(arr)
         if not st:
             continue
         if st["n"] >= 300:
-            big_cands.append(((mc, xm), st))
-        if st["n"] >= 100 and mc.startswith("A"):
-            a_cands.append(((mc, xm), st))
-        if st["n"] >= 100 and mc.startswith("B"):
-            b_cands.append(((mc, xm), st))
+            big300.append(((mc, xm), st))
+        if st["n"] >= 500:
+            big500.append(((mc, xm), st))
 
-    def _rank_key(item):
+    def _rk(item):
         st = item[1]
         both_pos = 1 if (st["tr"] > 0 and st["bl"] > 0) else 0
         return (both_pos, st["pf"], st["calmar"])
 
-    a_cands.sort(key=_rank_key, reverse=True)
-    b_cands.sort(key=_rank_key, reverse=True)
-    big_cands.sort(key=_rank_key, reverse=True)
+    big300.sort(key=_rk, reverse=True)
+    big500.sort(key=_rk, reverse=True)
 
-    lines.append("\n" + "=" * 140)
-    lines.append("🏆 【大样本硬核榜（>= 300 笔）】Top 6：")
-    for idx, ((mc, xm), st) in enumerate(big_cands[:6], 1):
+    lines.append("\n🏆 【大样本甜点区冠军榜（阶梯模型 L1~L6 · 强制样本 >= 300 笔）】Top 6：")
+    for idx, ((mc, xm), st) in enumerate(big300[:6], 1):
         lines.append(
-            f"  #{idx} {mc} × {xm} | {st['n']}笔(年均{st['ann']}) | 胜率{st['win']:.1f}%(W下{st['w_lo']:.1f}%) | "
+            f"  #{idx} {mc} × {xm} | {st['n']}笔(训{st['tr_n']}/盲{st['bl_n']}) | 胜率{st['win']:.1f}%(W下{st['w_lo']:.1f}%) | "
             f"均盈{st['avg']:+.2f}% | PF={st['pf']:.2f} | 训{st['tr']:+.2f}% / 盲{st['bl']:+.2f}% / 熊{st['br']:+.2f}% | "
-            f"3仓复利{st['tot_ret']:+.1f}% | 回撤{st['max_dd']:.1f}% | 逐年={st['yr_ret']}"
+            f"3仓{st['tot_ret']:+.1f}% | 回撤{st['max_dd']:.1f}% | 逐年={st['yr_ret']}"
         )
+    if not big300:
+        lines.append("  （暂无 >=300 笔阶梯组合）")
 
-    lines.append("\n💎 【矿脉 A（真三图 M01 精锐提频 · >=100笔）】Top 4：")
-    for idx, ((mc, xm), st) in enumerate(a_cands[:4], 1):
+    lines.append("\n💪 【超大样本压力榜（阶梯模型 L1~L6 · 强制样本 >= 500 笔）】Top 4：")
+    for idx, ((mc, xm), st) in enumerate(big500[:4], 1):
         lines.append(
-            f"  #A{idx} {mc} × {xm} | {st['n']}笔(年均{st['ann']}) | 胜率{st['win']:.1f}%(W下{st['w_lo']:.1f}%) | "
+            f"  #{idx} {mc} × {xm} | {st['n']}笔(训{st['tr_n']}/盲{st['bl_n']}) | 胜率{st['win']:.1f}%(W下{st['w_lo']:.1f}%) | "
             f"均盈{st['avg']:+.2f}% | PF={st['pf']:.2f} | 训{st['tr']:+.2f}% / 盲{st['bl']:+.2f}% / 熊{st['br']:+.2f}% | "
-            f"3仓复利{st['tot_ret']:+.1f}% | 回撤{st['max_dd']:.1f}% | 逐年={st['yr_ret']}"
+            f"3仓{st['tot_ret']:+.1f}% | 回撤{st['max_dd']:.1f}% | 逐年={st['yr_ret']}"
         )
-
-    lines.append("\n🔥 【矿脉 B（首板深吸 M10 & T+2 洗盘 P3 · >=100笔）】Top 4：")
-    for idx, ((mc, xm), st) in enumerate(b_cands[:4], 1):
-        lines.append(
-            f"  #B{idx} {mc} × {xm} | {st['n']}笔(年均{st['ann']}) | 胜率{st['win']:.1f}%(W下{st['w_lo']:.1f}%) | "
-            f"均盈{st['avg']:+.2f}% | PF={st['pf']:.2f} | 训{st['tr']:+.2f}% / 盲{st['bl']:+.2f}% / 熊{st['br']:+.2f}% | "
-            f"3仓复利{st['tot_ret']:+.1f}% | 回撤{st['max_dd']:.1f}% | 逐年={st['yr_ret']}"
-        )
-
-    # 模块三：自动把矿脉 A 冠军 + 矿脉 B 冠军（仅保留 PF > 1.05）拼成双脉正交联军，仿真 3 仓 & 2 仓实盘复利曲线！
-    lines.append("\n💰 【模块三 · 双脉正交联军实盘账户 6 年复利仿真（矿脉 A 冠军 + 矿脉 B 冠军）】")
-    combo_lines_md = []
-    pos_a = [x for x in a_cands if x[1]["pf"] > 1.05]
-    pos_b = [x for x in b_cands if x[1]["pf"] > 1.05]
-    if pos_a or pos_b:
-        top_a = pos_a[0][0] if pos_a else None
-        top_b1 = pos_b[0][0] if pos_b else None
-        # 挑一个不同子类的 B2（比如 B0~B3 和 B4~B8 互补）
-        top_b2 = None
-        if top_b1:
-            is_dive = top_b1[0].startswith(("B0", "B1", "B2", "B3"))
-            for cand_k, _ in pos_b[1:]:
-                if is_dive != cand_k[0].startswith(("B0", "B1", "B2", "B3")):
-                    top_b2 = cand_k
-                    break
-        picked_keys = [k for k in (top_a, top_b1, top_b2) if k is not None]
-        union_rows = []
-        for pk in picked_keys:
-            union_rows.extend(grouped.get(pk, []))
-        lbl = " + ".join(f"{k[0]}×{k[1]}" for k in picked_keys)
-        for slots in (3, 2):
-            ust = summarize_combo_pure(union_rows, max_slots=slots)
-            if ust:
-                ln = (
-                    f"  🚀 {slots}仓联军 [{lbl}] | 成交{ust['exec_n']}笔(年均{round(ust['exec_n']/6.0)}) | "
-                    f"胜率{ust['win']:.1f}%(W下{ust['w_lo']:.1f}%) | 均盈{ust['avg']:+.2f}% | PF={ust['pf']:.2f} | "
-                    f"6年复利{ust['tot_ret']:+.1f}% | 回撤{ust['max_dd']:.1f}% | 卡玛{ust['calmar']:.2f} | 正年{ust['pos_yrs']} | 逐年={ust['yr_ret']}"
-                )
-                lines.append(ln)
-                combo_lines_md.append(ln.strip())
-    else:
-        lines.append("  （本轮暂无 PF > 1.05 且 >=100 笔的正期望候选，不强行拼装联军）")
-    lines.append("=" * 140)
+    lines.append("=" * 146)
 
     report = "\n".join(lines)
     summary_lines = [
-        f"## V32.3 双真矿脉精锐提频与提纯回测摘要 ({get_bj_now_str()})",
+        f"## V32.4 10大原子基因消融 × 阶梯大样本提纯摘要 ({get_bj_now_str()})",
         f"- 合并分片：{len(loaded_by_idx)} 片 ｜ 有效非亏损主板：{total_stocks} 只 ｜ 日K总量：{total_bars:,} 根 ｜ 最慢分片：{max_sec:.1f}s",
+        f"- 逐年覆盖：{cov_str}",
         "",
-        "### 🏆 大样本硬核榜（>= 300 笔）Top 5",
+        "### 🏆 大样本甜点区冠军榜（>= 300 笔）Top 5",
     ]
-    for idx, ((mc, xm), st) in enumerate(big_cands[:5], 1):
+    for idx, ((mc, xm), st) in enumerate(big300[:5], 1):
         summary_lines.append(
-            f"{idx}. **{mc} × {xm}**｜{st['n']}笔｜胜率 {st['win']:.1f}% (W下 {st['w_lo']:.1f}%)｜均盈 {st['avg']:+.2f}%｜"
-            f"PF {st['pf']:.2f}｜训 {st['tr']:+.2f}% / 盲 {st['bl']:+.2f}% / 熊 {st['br']:+.2f}%｜3仓 {st['tot_ret']:+.1f}%｜回撤 {st['max_dd']:.1f}%"
+            f"{idx}. **{mc} × {xm}**｜{st['n']}笔(训{st['tr_n']}/盲{st['bl_n']})｜胜率 {st['win']:.1f}% (W下 {st['w_lo']:.1f}%)｜"
+            f"均盈 {st['avg']:+.2f}%｜PF {st['pf']:.2f}｜训 {st['tr']:+.2f}% / 盲 {st['bl']:+.2f}% / 熊 {st['br']:+.2f}%｜3仓 {st['tot_ret']:+.1f}%｜回撤 {st['max_dd']:.1f}%"
         )
-    summary_lines.append("")
-    summary_lines.append("### 💎 矿脉 A 冠军 & 🔥 矿脉 B 冠军（>= 100 笔）")
-    for tag, arr_c in (("A", a_cands[:3]), ("B", b_cands[:3])):
-        for idx, ((mc, xm), st) in enumerate(arr_c, 1):
-            summary_lines.append(
-                f"- **#{tag}{idx} {mc} × {xm}**｜{st['n']}笔｜胜率 {st['win']:.1f}%｜均盈 {st['avg']:+.2f}%｜PF {st['pf']:.2f}｜"
-                f"训 {st['tr']:+.2f}% / 盲 {st['bl']:+.2f}% / 熊 {st['br']:+.2f}%｜3仓 {st['tot_ret']:+.1f}%｜回撤 {st['max_dd']:.1f}%"
-            )
-    if combo_lines_md:
-        summary_lines.append("")
-        summary_lines.append("### 💰 双脉正交联军 6 年实盘仿真")
-        for cl in combo_lines_md:
-            summary_lines.append(f"- {cl}")
     summary_txt = "\n".join(summary_lines) + "\n"
 
     for tp in list(dict.fromkeys([report_out, os.path.join("docs", "backtest_t1_6y_report.txt")])):
@@ -782,11 +748,11 @@ def merge_and_write_report(shards_dir: str, report_out: str, inline_payloads=Non
             fp.write(summary_txt)
 
     print(report, flush=True)
-    print("\n✅ V32.3 双真矿脉回测战报与摘要已全部落盘！", flush=True)
+    print("\n✅ V32.4 原子基因消融与阶梯提纯战报已全部落盘！", flush=True)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="V32.3 双真矿脉精锐提频与提纯 20 路并发回测引擎")
+    ap = argparse.ArgumentParser(description="V32.4 原子基因消融 × 阶梯大样本提纯 20 路并发回测引擎")
     ap.add_argument("--merge", action="store_true")
     ap.add_argument("--shard-idx", "--shard-id", "--shard", dest="shard_idx", type=int, default=None)
     ap.add_argument("--shard-total", "--shards", "--total", dest="shard_total", type=int, default=None)
