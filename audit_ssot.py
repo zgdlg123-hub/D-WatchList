@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V31.0 极简狙击跑绿定版)
+三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V31.1 极简狙击跑绿定版)
 用法: python audit_ssot.py
 直接挂载到 GitHub Actions (.github/workflows/system.yml) 的打包前步骤；
 只要发现任何旧参数残留、字段脱节、语法错误或前后端数值偏差 != 0.00，立刻退出码 1 拦截上线！
@@ -101,10 +101,10 @@ def _extract_js_func_src(html_src: str, fn_name: str) -> str:
 
 
 def main():
-    rules_path = _pick("strategy_rules.json", "strategy_rules_V310_SNIPER.json.txt")
-    core_path = _pick("core_v98.py", "core_v98_V310_SNIPER.py.txt")
-    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V310_SNIPER.py.txt")
-    html_path = _pick("dashboard_template.html", "dashboard_template_V310_SNIPER.html.txt")
+    rules_path = _pick("strategy_rules.json", "strategy_rules_V311_SNIPER.json.txt")
+    core_path = _pick("core_v98.py", "core_v98_V311_SNIPER.py.txt")
+    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V311_SNIPER.py.txt")
+    html_path = _pick("dashboard_template.html", "dashboard_template_V311_SNIPER.html.txt")
 
     errors = []
 
@@ -225,7 +225,7 @@ def main():
                 f"(lo={exp_lo}, lim={exp_lim}, hi={exp_hi}, stop={exp_stp}, hold_stop={exp_hold_stp})"
             )
 
-    _verify_all_pools(rules, "默认V31.0")
+    _verify_all_pools(rules, "默认V31.1")
 
     print("\n=== [4/5] 改1行全栈自动联动压力测试 (热修改 strategy_rules.json) ===")
     mutated = json.loads(json.dumps(rules))
@@ -295,6 +295,7 @@ console.log("JS_SSOT_OK", lim, stp);
     check(rules["pools"]["S1B"].get("enabled") is False, "strategy_rules.json 已下线杂毛池 S1B(正交启) 且 S1A/S2/S3 主副分仓就绪")
     check(rules.get("lw_noise_filter", {}).get("require_lw_before_buy") is False, "lw_noise_filter 降噪模式已生效(不锁死未刷暗盘卡片、仅拦极端出逃)")
 
+    check("t_s3_eff = float(est_turn if is_live_intraday" in wd_src, "watch_dashboard.py 已修复早盘S3原始换手率误杀Bug(改用折算全天est_turn)")
     print("\n" + "=" * 64)
     if errors:
         print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")
