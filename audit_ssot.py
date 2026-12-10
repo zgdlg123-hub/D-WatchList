@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V31.4 极简狙击跑绿定版)
+三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V31.5 极简狙击跑绿定版)
 用法: python audit_ssot.py
 直接挂载到 GitHub Actions (.github/workflows/system.yml) 的打包前步骤；
 只要发现任何旧参数残留、字段脱节、语法错误或前后端数值偏差 != 0.00，立刻退出码 1 拦截上线！
@@ -101,10 +101,10 @@ def _extract_js_func_src(html_src: str, fn_name: str) -> str:
 
 
 def main():
-    rules_path = _pick("strategy_rules.json", "strategy_rules_V314_STABLE.json.txt")
-    core_path = _pick("core_v98.py", "core_v98_V314_STABLE.py.txt")
-    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V314_STABLE.py.txt")
-    html_path = _pick("dashboard_template.html", "dashboard_template_V314_STABLE.html.txt")
+    rules_path = _pick("strategy_rules.json", "strategy_rules_V315_SHARE.json.txt")
+    core_path = _pick("core_v98.py", "core_v98_V315_SHARE.py.txt")
+    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V315_SHARE.py.txt")
+    html_path = _pick("dashboard_template.html", "dashboard_template_V315_SHARE.html.txt")
 
     errors = []
 
@@ -225,7 +225,7 @@ def main():
                 f"(lo={exp_lo}, lim={exp_lim}, hi={exp_hi}, stop={exp_stp}, hold_stop={exp_hold_stp})"
             )
 
-    _verify_all_pools(rules, "默认V31.4")
+    _verify_all_pools(rules, "默认V31.5")
 
     print("\n=== [4/5] 改1行全栈自动联动压力测试 (热修改 strategy_rules.json) ===")
     mutated = json.loads(json.dumps(rules))
@@ -292,11 +292,12 @@ console.log("JS_SSOT_OK", lim, stp);
             )
 
     check("f71" not in html_src and "amtYuan / (volHands * 100.0)" in html_src, "dashboard_template.html 已彻底清除有毒字段 f71 并改用 f6/(f5*100) 均价护栏")
-    check(rules["pools"]["S1B"].get("enabled") is True and rules["pools"]["S2"].get("hide_from_home_featured") is False and int(rules["pools"]["S2"].get("quota_top_n", 9)) <= 2, "strategy_rules.json V31.4就绪(S1B四核正交启全火力 + 首页全可见绝不隐身 + 首板S2严控Top2)")
+    check(rules["pools"]["S1B"].get("enabled") is True and rules["pools"]["S2"].get("hide_from_home_featured") is False and int(rules["pools"]["S2"].get("quota_top_n", 9)) <= 2, "strategy_rules.json V31.5就绪(S1B四核正交启全火力 + 首页全可见绝不隐身 + 首板S2严控Top2)")
     check(rules.get("lw_noise_filter", {}).get("require_lw_before_buy") is False, "lw_noise_filter 降噪模式已生效(不锁死未刷暗盘卡片、仅拦极端出逃)")
 
     check("t_s3_eff = float(est_turn if is_live_intraday" in wd_src, "watch_dashboard.py 已修复早盘S3原始换手率误杀Bug(改用折算全天est_turn)")
     check("purged_b80" not in wd_src and "KEY_SOLD_TOMBSTONE = \"DWL_V314_SOLD_TOMB\"" in html_src and "nextTs > LAST_CLOUD_TECH_TS" in html_src, "前后端已彻底废除自动删票与刷新回滚飘动，持仓防丢保险箱已启用")
+    check("isCodeSoldLocally(rc)" in html_src and "openEastmoneyStockData(" in html_src and "https://data.eastmoney.com/stockdata/" in html_src and "openShareClipboardModal(" in html_src, "V31.5 已卖出彻底静默防复活 + 东财个股数据直达 + 精选股一键复制播报模块就绪")
     print("\n" + "=" * 64)
     if errors:
         print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")
