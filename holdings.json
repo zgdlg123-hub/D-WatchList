@@ -28,5 +28,20 @@
       "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
     },
     "updated_at": "2026-12-10 11:21:26"
+  },
+  "002922": {
+    "code": "002922",
+    "name": "伊戈尔",
+    "hold_cost": 19.946,
+    "hold_peak": 19.96,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-10",
+    "strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_s1a_t1buf",
+      "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
+    },
+    "updated_at": "2026-12-10 11:24:12"
   }
 }
