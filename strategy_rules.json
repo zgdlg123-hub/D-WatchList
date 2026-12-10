@@ -1,7 +1,7 @@
 {
-  "version": "V31.1_SNIPER",
+  "version": "V31.2_FULLFIRE",
   "updated_at": "2026-12-10",
-  "description": "三核实战驾驶舱 V31.1 狙击手修复版（修早盘换手率未折算Bug + 解锁S3抗跌备选5锁叠死改为轻压收阳优先排序Top6 + S1A采用V30.0最优松绑量比0.9~3.0x/6年卡玛1.29 + 明暗盘降噪与均价误报彻底清零）",
+  "description": "三核实战驾驶舱 V31.2 方案B全火力定版（恢复S1B正交高频启全火力 + 解除S1A多余外层截杀 + 修复S3圣杯gain60口径打架并放宽至80~85分 + 首板S2严控Top2且单独归首板房不占首页主屏 + 防sys2_core崩溃兜底 + 均价误报清零）",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -35,13 +35,13 @@
       "avoid_weekday": "FRI",
       "vr5_sweet_min": 0.9,
       "vr5_sweet_max": 3,
-      "pos_pct_default": 45,
+      "pos_pct_default": 40,
       "max_upper_shd": 0.35
     },
     "S1B": {
-      "name": "正交高频启(已下线杂毛)",
-      "role": "retired_noise",
-      "enabled": false,
+      "name": "正交高频启·四核2级",
+      "role": "main_freq",
+      "enabled": true,
       "pool_types": [
         "ORTHO_QI"
       ],
@@ -66,11 +66,11 @@
       "dragon_max_days": 10,
       "has_t1_buf": false,
       "avoid_weekday": "FRI",
-      "pos_pct_default": 0
+      "pos_pct_default": 25
     },
     "S2": {
-      "name": "首板纯锁·狙击彩蛋",
-      "role": "sniper_bonus",
+      "name": "首板纯锁·极品彩蛋",
+      "role": "sniper_bonus_room_only",
       "enabled": true,
       "buy_floor_pct": -3.5,
       "limit_buy_pct": -2.5,
@@ -92,15 +92,17 @@
       "dragon_max_days": 10,
       "has_t1_buf": false,
       "avoid_weekday": "MON",
-      "pos_pct_default": 20
+      "pos_pct_default": 20,
+      "quota_top_n": 2,
+      "hide_from_home_featured": true
     },
     "S3": {
-      "name": "超短圣杯·抗跌备选",
+      "name": "超短圣杯·低位抗跌",
       "role": "backup_purified",
       "enabled": true,
       "sweet_min": 80,
-      "sweet_max": 83,
-      "require_stable": true,
+      "sweet_max": 85,
+      "require_stable": false,
       "max_ov05_pct": 18,
       "require_vwap_or_yang": false,
       "buy_floor_pct": -3.5,
@@ -125,9 +127,9 @@
       "dragon_max_days": 10,
       "has_t1_buf": false,
       "avoid_weekday": "NONE",
-      "pos_pct_default": 20,
+      "pos_pct_default": 25,
       "min_avg_amt20_wan": 3000,
-      "quota_top_n": 6
+      "quota_top_n": 8
     }
   },
   "sentiment_gate": {
