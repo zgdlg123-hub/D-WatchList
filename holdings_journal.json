@@ -10,14 +10,14 @@
       "buy_price": 19.946,
       "sell_date": "",
       "sell_price": null,
-      "last_price": 19.47,
+      "last_price": 19.5,
       "peak_price": 20.18,
       "max_pct": 1.17,
-      "gross_pct": -2.39,
-      "net_pct": -2.59,
+      "gross_pct": -2.24,
+      "net_pct": -2.44,
       "strategy": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)",
       "note": "在持实时追踪中",
-      "updated_at": "2026-12-10 14:33:31"
+      "updated_at": "2026-12-10 15:14:16"
     },
     {
       "id": "HOLD_2026-12-10_001393",
@@ -28,14 +28,14 @@
       "buy_price": 37.71,
       "sell_date": "",
       "sell_price": null,
-      "last_price": 38.04,
+      "last_price": 37.88,
       "peak_price": 38.66,
       "max_pct": 2.52,
-      "gross_pct": 0.88,
-      "net_pct": 0.68,
+      "gross_pct": 0.45,
+      "net_pct": 0.25,
       "strategy": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)",
       "note": "在持实时追踪中",
-      "updated_at": "2026-12-10 14:33:31"
+      "updated_at": "2026-12-10 15:14:16"
     },
     {
       "id": "TRD_1796878278783_002780",
@@ -254,5 +254,5 @@
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-10 14:33:31"
+  "updated_at": "2026-12-10 15:14:16"
 }
