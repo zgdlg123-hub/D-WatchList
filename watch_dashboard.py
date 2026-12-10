@@ -641,45 +641,46 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
     main_biz = brief = org_name = province = ""
     highlights = []
 
-    # 源1：东财 F10 核心题材 + 公司概况（与 push2his 独立域名，不受 K 线限流连坐）
-    try:
-        r1 = requests.get(
-            f"https://emweb.securities.eastmoney.com/PC_HSF10/CoreConception/PageAjax?code={mkt}{c}",
-            headers=hdr, timeout=3.2
-        )
-        if r1.ok:
-            j1 = r1.json()
-            for b in (j1.get("ssbk") or []):
-                bn = str((b or {}).get("BOARD_NAME") or "").strip()
-                if bn:
-                    concepts.append(bn)
-            for h in (j1.get("hxtc") or [])[:6]:
-                mc = str((h or {}).get("MAINPOINT_CONTENT") or "").strip()
-                kt = str((h or {}).get("KEYWORD") or (h or {}).get("KEY_CLASSIF") or "核心题材").strip()
-                if mc:
-                    highlights.append({"t": kt, "c": mc})
-    except Exception:
-        pass
-    try:
-        r2 = requests.get(
-            f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}",
-            headers=hdr, timeout=3.2
-        )
-        if r2.ok:
-            j2 = r2.json()
-            jb = j2.get("jbzl") or {}
-            if isinstance(jb, dict):
-                org_name = str(jb.get("gsmc") or "").strip()
-                province = str(jb.get("qy") or "").strip()
-                sshy = str(jb.get("sshy") or "").strip()
-                if sshy and not is_valid_industry_py(ind_str):
-                    cand_ind = sshy.split("-")[-1].strip()
-                    if is_valid_industry_py(cand_ind):
-                        ind_str = cand_ind
-                main_biz = str(jb.get("zyyw") or "").strip()
-                brief = str(jb.get("gsjj") or "").strip()
-    except Exception:
-        pass
+    if not v98.is_em_disabled():
+        # 源1：东财 F10 核心题材 + 公司概况（与 push2his 独立域名，不受 K 线限流连坐）
+        try:
+            r1 = requests.get(
+                f"https://emweb.securities.eastmoney.com/PC_HSF10/CoreConception/PageAjax?code={mkt}{c}",
+                headers=hdr, timeout=3.2
+            )
+            if r1.ok:
+                j1 = r1.json()
+                for b in (j1.get("ssbk") or []):
+                    bn = str((b or {}).get("BOARD_NAME") or "").strip()
+                    if bn:
+                        concepts.append(bn)
+                for h in (j1.get("hxtc") or [])[:6]:
+                    mc = str((h or {}).get("MAINPOINT_CONTENT") or "").strip()
+                    kt = str((h or {}).get("KEYWORD") or (h or {}).get("KEY_CLASSIF") or "核心题材").strip()
+                    if mc:
+                        highlights.append({"t": kt, "c": mc})
+        except Exception:
+            pass
+        try:
+            r2 = requests.get(
+                f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}",
+                headers=hdr, timeout=3.2
+            )
+            if r2.ok:
+                j2 = r2.json()
+                jb = j2.get("jbzl") or {}
+                if isinstance(jb, dict):
+                    org_name = str(jb.get("gsmc") or "").strip()
+                    province = str(jb.get("qy") or "").strip()
+                    sshy = str(jb.get("sshy") or "").strip()
+                    if sshy and not is_valid_industry_py(ind_str):
+                        cand_ind = sshy.split("-")[-1].strip()
+                        if is_valid_industry_py(cand_ind):
+                            ind_str = cand_ind
+                    main_biz = str(jb.get("zyyw") or "").strip()
+                    brief = str(jb.get("gsjj") or "").strip()
+        except Exception:
+            pass
 
     # 源2：同花顺 F10 页面兜底（当东财 F10 缺失行业或题材时自动接力）
     if (not is_valid_industry_py(ind_str)) or (not concepts):
@@ -788,29 +789,30 @@ def fetch_em_industry_one(code: str) -> str:
         return ""
     secid = f"{'1' if c.startswith(('6', '9')) else '0'}.{c}"
     hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://quote.eastmoney.com/"}
-    # 源1：东财 push2 f127
-    try:
-        req = urllib.request.Request(f"https://push2.eastmoney.com/api/qt/stock/get?secid={secid}&fields=f57,f58,f127", headers=hdr)
-        with urllib.request.urlopen(req, timeout=2.6) as resp:
-            obj = json.loads(resp.read().decode("utf-8", errors="ignore"))
-        ind = str((obj.get("data") or {}).get("f127") or "").strip()
-        if is_valid_industry_py(ind):
-            return ind
-    except Exception:
-        pass
-    # 源2：东财 F10 概况 sshy（与 push2 独立主机）
-    try:
-        mkt = "SH" if c.startswith(("6", "9")) else "SZ"
-        req2 = urllib.request.Request(f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}", headers=hdr)
-        with urllib.request.urlopen(req2, timeout=2.8) as resp2:
-            j2 = json.loads(resp2.read().decode("utf-8", errors="ignore"))
-        sshy = str(((j2.get("jbzl") or {}).get("sshy")) or "").strip()
-        if sshy:
-            cand = sshy.split("-")[-1].strip()
-            if is_valid_industry_py(cand):
-                return cand
-    except Exception:
-        pass
+    if not v98.is_em_disabled():
+        # 源1：东财 push2 f127
+        try:
+            req = urllib.request.Request(f"https://push2.eastmoney.com/api/qt/stock/get?secid={secid}&fields=f57,f58,f127", headers=hdr)
+            with urllib.request.urlopen(req, timeout=2.6) as resp:
+                obj = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            ind = str((obj.get("data") or {}).get("f127") or "").strip()
+            if is_valid_industry_py(ind):
+                return ind
+        except Exception:
+            pass
+        # 源2：东财 F10 概况 sshy（与 push2 独立主机）
+        try:
+            mkt = "SH" if c.startswith(("6", "9")) else "SZ"
+            req2 = urllib.request.Request(f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}", headers=hdr)
+            with urllib.request.urlopen(req2, timeout=2.8) as resp2:
+                j2 = json.loads(resp2.read().decode("utf-8", errors="ignore"))
+            sshy = str(((j2.get("jbzl") or {}).get("sshy")) or "").strip()
+            if sshy:
+                cand = sshy.split("-")[-1].strip()
+                if is_valid_industry_py(cand):
+                    return cand
+        except Exception:
+            pass
     # 源3：同花顺 F10 所属行业
     try:
         req3 = urllib.request.Request(f"https://basic.10jqka.com.cn/{c}/", headers={"User-Agent": hdr["User-Agent"]})
@@ -1683,7 +1685,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     all_syms = v98.gen_mainboard_symbols()
     batches = [all_syms[i:i + 100] for i in range(0, len(all_syms), 100)]
     quotes = {}
-    with ThreadPoolExecutor(max_workers=20) as ex:
+    with ThreadPoolExecutor(max_workers=30) as ex:
         for res in ex.map(v98.fetch_qt_batch, batches):
             if res:
                 quotes.update(res)
@@ -1759,7 +1761,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 s3_ok = True
         # 4) 🚀 V34.0 跳空圣杯 (P2_GAP_K3) 极速初筛（确保不漏任何向上跳空不补潜力股）
         gap_ok = False
-        if (not q.get("is_loss")) and (not is_zt_now) and q["close"] >= 2.5 and (est_amt >= 4e7) and (q["open"] >= q["prev_close"] * 1.004) and (q["close"] >= q["open"] * 0.98):
+        if (not q.get("is_loss")) and (not is_zt_now) and q["close"] >= 2.5 and (est_amt >= 4e7) and (q["open"] >= q["prev_close"] * 1.008) and (q["close"] >= q["open"] * 0.98) and (1.8 <= (est_turn or 3.0) <= 8.2):
             t_g_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
             if t_g_eff <= 0.0 or (1.5 <= t_g_eff <= 9.0):
                 gap_ok = True
@@ -1769,7 +1771,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     # V31.6 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
     _s12_cands = [x for x in candidates if x[1] or x[2] or x[4]]
     _s3_only = [x for x in candidates if (not x[1]) and (not x[2]) and (not x[4]) and x[3]]
-    if len(_s3_only) > 360:
+    if len(_s3_only) > 120:
         def _s3_pre_key(item):
             _q0 = item[0]
             _t0 = float(_q0.get("turnover") or 0.0)
@@ -1778,7 +1780,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             _up_pen = 0 if (-1.5 <= _p0 <= 5.5) else 1
             return (_up_pen, abs((_et0 or 3.0) - 3.0), -float(_q0.get("amount") or 0.0))
         _s3_only.sort(key=_s3_pre_key)
-        _s3_only = _s3_only[:360]
+        _s3_only = _s3_only[:120]
     candidates = _s12_cands + _s3_only
 
     print(
@@ -1899,7 +1901,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     s3_raw_hits = []
     fl_raw_hits = []
     df_cache = {}
-    with ThreadPoolExecutor(max_workers=24) as ex:
+    with ThreadPoolExecutor(max_workers=36) as ex:
         futs = [ex.submit(_quick_dual_eval, item) for item in candidates]
         for fut in as_completed(futs):
             res = fut.result()
@@ -2445,7 +2447,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V34.0_FOUR_LINES_PRO", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V35.0_BLACKGOLD_LUXURY", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2498,6 +2500,17 @@ def main():
         p_row = prev_rows_map.get(code)
         p_ch = prev_charts_map.get(code)
         is_tgt = (code in fast_target_set)
+        is_vital = (
+            is_tgt
+            or (v98.to_float(item.get("hold_cost"), 0.0) > 0)
+            or (item.get("source") in ("manual", "smart"))
+            or (item.get("group") == "一键智选")
+            or (str(item.get("added_date") or "") >= str(trade_date))
+            or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
+        )
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+            reusable_codes.add(code)
+            continue
         if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
@@ -2535,7 +2548,7 @@ def main():
             res["hit_summary"] = extract_hit_summary_py(s_obj, res)
             return code, res, df
 
-        with ThreadPoolExecutor(max_workers=16) as ex:
+        with ThreadPoolExecutor(max_workers=24) as ex:
             futs = [ex.submit(_calc_pool_one, pair) for pair in need_calc]
             for fut in as_completed(futs):
                 c_out, r_out, df_out = fut.result()
@@ -3087,7 +3100,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V34.0_FOUR_LINES_PRO",
+        "version": "V35.0_BLACKGOLD_LUXURY",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
