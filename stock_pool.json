@@ -1,5 +1,325 @@
 [
   {
+    "code": "000812",
+    "name": "陕西金叶",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 3.5,
+    "res_price": 3.83,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "000812",
+        "name": "陕西金叶",
+        "close": 3.7,
+        "score": 88.9,
+        "final_score": 88.9,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 3.8,
+        "pos_250": 26.4,
+        "gain60": -6.3,
+        "udv10": 1.46,
+        "stop_hard_px": 3.5,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 3.7,
+    "sys2_score": 88.9,
+    "real_industry": "包装印刷"
+  },
+  {
+    "code": "000978",
+    "name": "桂林旅游",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 6.42,
+    "res_price": 7.17,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "000978",
+        "name": "桂林旅游",
+        "close": 6.79,
+        "score": 92.0,
+        "final_score": 92.0,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 14.0,
+        "pos_250": 26.2,
+        "gain60": -22.9,
+        "udv10": 2.81,
+        "stop_hard_px": 6.42,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 6.79,
+    "sys2_score": 92.0,
+    "real_industry": "旅游及景区"
+  },
+  {
+    "code": "002059",
+    "name": "云南旅游",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 3.87,
+    "res_price": 4.24,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "002059",
+        "name": "云南旅游",
+        "close": 4.09,
+        "score": 90.4,
+        "final_score": 90.4,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 5.37,
+        "pos_250": 22.3,
+        "gain60": -31.9,
+        "udv10": 1.98,
+        "stop_hard_px": 3.87,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 4.09,
+    "sys2_score": 90.4,
+    "real_industry": "旅游及景区"
+  },
+  {
+    "code": "002354",
+    "name": "天娱数科",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 6.75,
+    "res_price": 7.63,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "002354",
+        "name": "天娱数科",
+        "close": 7.14,
+        "score": 89.9,
+        "final_score": 89.9,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 8.72,
+        "pos_250": 35.7,
+        "gain60": -10.0,
+        "udv10": 1.29,
+        "stop_hard_px": 6.75,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 7.14,
+    "sys2_score": 89.9,
+    "real_industry": "广告营销"
+  },
+  {
+    "code": "002406",
+    "name": "远东传动",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 6.52,
+    "res_price": 7.02,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "002406",
+        "name": "远东传动",
+        "close": 6.89,
+        "score": 90.4,
+        "final_score": 90.4,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 6.99,
+        "pos_250": 43.3,
+        "gain60": 1.8,
+        "udv10": 1.48,
+        "stop_hard_px": 6.52,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 6.89,
+    "sys2_score": 90.4,
+    "real_industry": "汽车零部件"
+  },
+  {
+    "code": "600702",
+    "name": "舍得酒业",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 32.58,
+    "res_price": 35.17,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "600702",
+        "name": "舍得酒业",
+        "close": 34.45,
+        "score": 89.0,
+        "final_score": 89.0,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 2.73,
+        "pos_250": 20.6,
+        "gain60": -4.0,
+        "udv10": 1.49,
+        "stop_hard_px": 32.58,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 34.45,
+    "sys2_score": 89.0,
+    "real_industry": "白酒Ⅱ"
+  },
+  {
+    "code": "603191",
+    "name": "望变电气",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 10.57,
+    "res_price": 11.43,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "603191",
+        "name": "望变电气",
+        "close": 11.18,
+        "score": 88.8,
+        "final_score": 88.8,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 3.49,
+        "pos_250": 10.5,
+        "gain60": -30.2,
+        "udv10": 1.42,
+        "stop_hard_px": 10.57,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 11.18,
+    "sys2_score": 88.8,
+    "real_industry": "电网设备"
+  },
+  {
+    "code": "603662",
+    "name": "柯力传感",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 56.97,
+    "res_price": 80.84,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "603662",
+        "name": "柯力传感",
+        "close": 60.24,
+        "score": 88.3,
+        "final_score": 88.3,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 5.74,
+        "pos_250": 49.3,
+        "gain60": 22.2,
+        "udv10": 1.43,
+        "stop_hard_px": 56.97,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 60.24,
+    "sys2_score": 88.3,
+    "real_industry": "通用设备"
+  },
+  {
     "code": "002296",
     "name": "辉煌科技",
     "group": "🥇四核1级·最强(底转启)",
