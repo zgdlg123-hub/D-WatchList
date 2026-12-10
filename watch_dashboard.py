@@ -609,7 +609,9 @@ def calc_hub_delta_py(code, real_industry, lw_hub, gain60=0.0, pos_250=50.0, pct
 _CONCEPT_NOISE_RE = re.compile(
     r"板块$|昨日|融资融券|深股通|沪股通|标准普尔|富时罗素|MSCI|转融券|机构重仓|百元股|"
     r"中证500|沪深300|上证180|上证380|创业板|科创板|证金持股|参股券商|预盈预增|预亏预减|"
-    r"高送转|破净股|低价股|股权激励|QFII|社保重仓|基金重仓|HS300|深成500|富时概念|标普概念"
+    r"高送转|破净股|低价股|股权激励|QFII|社保重仓|基金重仓|基金减仓|基金增仓|基金新进|"
+    r"定增破发|破发股|高市盈率|低市盈率|高市净率|高估值|低估值|微盘股|高商誉|商誉减值|"
+    r"业绩预增|业绩预降|业绩预亏|送转预期|大宗交易|限售解禁|龙虎榜|HS300|深成500|富时概念|标普概念"
 )
 
 
@@ -2332,7 +2334,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V32.0_DETAIL_FLAT20", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V32.0_DETAIL_PRO", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2948,7 +2950,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V32.0_DETAIL_FLAT20",
+        "version": "V32.0_DETAIL_PRO",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
