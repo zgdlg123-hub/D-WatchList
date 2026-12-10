@@ -1,9 +1,9 @@
 {
-  "version": "V35.0_BLACKGOLD_LUXURY",
+  "version": "V36.0_CLEAN_SLATE",
   "strategy_rules": {
-    "version": "V35.0_BLACKGOLD_LUXURY",
+    "version": "V36.0_CLEAN_SLATE",
     "updated_at": "2026-12-11",
-    "description": "V35.0 黑金奢华旗舰重构版（修复四线点击联动+恢复永久东财资金排雷入口+作战清单100%同口径+零单边色条+纯粹曜黑鎏金视觉+5倍云端极速）",
+    "description": "V36.0 清旧建新旗舰重构版（全站唯一ISO星期1~5口径 + 4键极简黑金架构 + 四线三档分组 + 持仓/空仓详情彻底分家 + 临压<=3%绝对弃买 + 全量清旧缓存）",
     "pools": {
       "S1A": {
         "name": "四核精锐·狙击主战",
@@ -268,11 +268,11 @@
           "buy_lo_pct": -4.5,
           "buy_hi_pct": -1.0,
           "weekdays": [
-            0,
             1,
             2,
             3,
-            4
+            4,
+            5
           ],
           "weekday_cn": "全周周一~周五",
           "need_k": 0,
@@ -292,16 +292,16 @@
           "sweet_lo_pct": -3.0,
           "sweet_hi_pct": -0.5,
           "weekdays": [
-            1,
             2,
             3,
-            4
+            4,
+            5
           ],
           "weekday_cn": "周二~周五(避周一)",
           "need_k": 3,
           "elite_weekdays": [
-            3,
-            4
+            4,
+            5
           ],
           "elite_turn_max": 6.0,
           "exit_code": "E4_30_50_2D",
@@ -318,8 +318,8 @@
           "buy_lo_pct": -2.8,
           "buy_hi_pct": -1.0,
           "weekdays": [
-            3,
-            4
+            4,
+            5
           ],
           "weekday_cn": "仅周四/周五",
           "need_k": 0,
@@ -337,11 +337,11 @@
           "buy_lo_pct": -3.5,
           "buy_hi_pct": 0.5,
           "weekdays": [
-            0,
             1,
             2,
             3,
-            4
+            4,
+            5
           ],
           "weekday_cn": "全周周一~周五",
           "need_k": 3,
@@ -350,14 +350,16 @@
           "t0_cn": "阳线站均价(3~8.5%) + 年线<=60% + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
           "buy_cn": "次日09:25竞价 -3.5%~+0.5% 且四核共振K>=3（仅作观察，不抢双剑槽）"
         }
-      }
+      },
+      "weekday_schema": "ISO_1_TO_5",
+      "near_res_veto_pct": 3.0
     }
   },
-  "update_time": "12-11 03:28",
+  "update_time": "12-11 04:06",
   "recent_consec_losses": 0,
   "trade_date": "2026-12-10",
   "tech_date": "2026-12-10",
-  "tech_ts": "2026-12-11 03:28:28",
+  "tech_ts": "2026-12-11 04:06:33",
   "scan_ts": "2026-12-11 00:10:35",
   "lw_date": "2026-12-10",
   "lw_last_ts": "2026-12-10 23:52:52",
@@ -610,7 +612,7 @@
     "is_freeze": false,
     "is_diverge": false,
     "label": "暖盘",
-    "ts": "2026-12-11 03:28:34",
+    "ts": "2026-12-11 04:06:37",
     "ma3_up_ratio": 64.9,
     "ma3_ok": true
   },
@@ -677,7 +679,8 @@
       "open_ok": 0,
       "k_ready": false
     },
-    "weekday": 4
+    "weekday": 5,
+    "is_live_auction": false
   },
   "black_swan_count": 0,
   "last_ocr_codes": [],
@@ -1001,7 +1004,7 @@
         "is_stable": false,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🟡 参考",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -1040,9 +1043,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
-        "tone": "bad",
-        "summary": "🔴 避雷 杯55分 · 异常出逃/排亏排毒否决·暂不介入",
+        "grade": "未达超短圣杯弹性标准(仅作参考)",
+        "tone": "wait",
+        "summary": "🟡 参考 杯55分 · 未达超短圣杯弹性标准(仅作参考)",
         "dims": [
           {
             "k": "pos",
@@ -1119,7 +1122,7 @@
       "vol_ratio5": 1.63,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 6.89,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -1163,6 +1166,7 @@
       "live_vwap": 6.81,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 42,
       "v156_score": 0.0,
       "rank_score": 56,
@@ -1618,7 +1622,7 @@
         "is_stable": false,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🔴 排亏",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -1657,9 +1661,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
+        "grade": "财报亏损排雷否决·暂不介入",
         "tone": "bad",
-        "summary": "🔴 避雷 杯35分 · 异常出逃/排亏排毒否决·暂不介入",
+        "summary": "🔴 排亏 杯35分 · 财报亏损排雷否决·暂不介入",
         "dims": [
           {
             "k": "pos",
@@ -1736,7 +1740,7 @@
       "vol_ratio5": 2.44,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 6.79,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -1780,6 +1784,7 @@
       "live_vwap": 6.5,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 32,
       "v156_score": 0.0,
       "rank_score": 35,
@@ -2228,7 +2233,7 @@
         "is_stable": false,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🔴 排亏",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -2267,9 +2272,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
+        "grade": "财报亏损排雷否决·暂不介入",
         "tone": "bad",
-        "summary": "🔴 避雷 杯35分 · 异常出逃/排亏排毒否决·暂不介入",
+        "summary": "🔴 排亏 杯35分 · 财报亏损排雷否决·暂不介入",
         "dims": [
           {
             "k": "pos",
@@ -2346,7 +2351,7 @@
       "vol_ratio5": 2.22,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 11.18,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -2390,6 +2395,7 @@
       "live_vwap": 10.87,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 18,
       "v156_score": 0.0,
       "rank_score": 32,
@@ -2983,7 +2989,7 @@
       "vol_ratio5": 4.52,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 7.66,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -3027,6 +3033,7 @@
       "live_vwap": 7.48,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 42,
       "v156_score": 0.0,
       "rank_score": 56,
@@ -3570,7 +3577,7 @@
       "vol_ratio5": 1.19,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 24.55,
       "is_t1_dip_watch": false,
       "signal_date": "2026-12-10",
@@ -3618,6 +3625,7 @@
       "live_vwap": 24.33,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 53,
       "v156_score": 76.8,
       "rank_score": 84,
@@ -4084,7 +4092,7 @@
         "is_stable": false,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🔴 排亏",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -4123,9 +4131,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
+        "grade": "财报亏损排雷否决·暂不介入",
         "tone": "bad",
-        "summary": "🔴 避雷 杯35分 · 异常出逃/排亏排毒否决·暂不介入",
+        "summary": "🔴 排亏 杯35分 · 财报亏损排雷否决·暂不介入",
         "dims": [
           {
             "k": "pos",
@@ -4202,7 +4210,7 @@
       "vol_ratio5": 4.2,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 4.09,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -4246,6 +4254,7 @@
       "live_vwap": 3.98,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 29,
       "v156_score": 0.0,
       "rank_score": 35,
@@ -4720,7 +4729,7 @@
         "is_stable": false,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🔴 排亏",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -4759,9 +4768,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
+        "grade": "财报亏损排雷否决·暂不介入",
         "tone": "bad",
-        "summary": "🔴 避雷 杯35分 · 异常出逃/排亏排毒否决·暂不介入",
+        "summary": "🔴 排亏 杯35分 · 财报亏损排雷否决·暂不介入",
         "dims": [
           {
             "k": "pos",
@@ -4838,7 +4847,7 @@
       "vol_ratio5": 1.5,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 3.7,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -4882,6 +4891,7 @@
       "live_vwap": 3.6,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 35,
       "v156_score": 0.0,
       "rank_score": 35,
@@ -5334,7 +5344,7 @@
         "is_stable": false,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🟡 参考",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -5373,9 +5383,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
-        "tone": "bad",
-        "summary": "🔴 避雷 杯52分 · 异常出逃/排亏排毒否决·暂不介入",
+        "grade": "未达超短圣杯弹性标准(仅作参考)",
+        "tone": "wait",
+        "summary": "🟡 参考 杯52分 · 未达超短圣杯弹性标准(仅作参考)",
         "dims": [
           {
             "k": "pos",
@@ -5452,7 +5462,7 @@
       "vol_ratio5": 2.59,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 60.24,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -5496,6 +5506,7 @@
       "live_vwap": 59.52,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 42,
       "v156_score": 0.0,
       "rank_score": 59,
@@ -5956,7 +5967,7 @@
         "is_stable": false,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🔴 排亏",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -5995,9 +6006,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
+        "grade": "财报亏损排雷否决·暂不介入",
         "tone": "bad",
-        "summary": "🔴 避雷 杯35分 · 异常出逃/排亏排毒否决·暂不介入",
+        "summary": "🔴 排亏 杯35分 · 财报亏损排雷否决·暂不介入",
         "dims": [
           {
             "k": "pos",
@@ -6074,7 +6085,7 @@
       "vol_ratio5": 2.51,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 35.04,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -6118,6 +6129,7 @@
       "live_vwap": 34.29,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 32,
       "v156_score": 0.0,
       "rank_score": 35,
@@ -6569,7 +6581,7 @@
         "is_stable": false,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🔴 排亏",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -6608,9 +6620,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
+        "grade": "财报亏损排雷否决·暂不介入",
         "tone": "bad",
-        "summary": "🔴 避雷 杯35分 · 异常出逃/排亏排毒否决·暂不介入",
+        "summary": "🔴 排亏 杯35分 · 财报亏损排雷否决·暂不介入",
         "dims": [
           {
             "k": "pos",
@@ -6687,7 +6699,7 @@
       "vol_ratio5": 0.93,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 34.45,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -6731,6 +6743,7 @@
       "live_vwap": 33.72,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 35,
       "v156_score": 0.0,
       "rank_score": 35,
@@ -7157,7 +7170,7 @@
         "is_stable": true,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🟡 参考",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -7196,9 +7209,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
-        "tone": "bad",
-        "summary": "🔴 避雷 杯56分 · 异常出逃/排亏排毒否决·暂不介入",
+        "grade": "未达超短圣杯弹性标准(仅作参考)",
+        "tone": "wait",
+        "summary": "🟡 参考 杯56分 · 未达超短圣杯弹性标准(仅作参考)",
         "dims": [
           {
             "k": "pos",
@@ -7258,7 +7271,7 @@
       "vol_ratio5": 2.25,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 37.88,
       "is_t1_dip_watch": false,
       "signal_date": "2026-12-10",
@@ -7302,6 +7315,7 @@
       "live_vwap": 37.34,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 41,
       "v156_score": 0.0,
       "rank_score": 53,
@@ -7722,7 +7736,7 @@
         "is_stable": true,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🟡 参考",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -7761,9 +7775,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
-        "tone": "bad",
-        "summary": "🔴 避雷 杯57分 · 异常出逃/排亏排毒否决·暂不介入",
+        "grade": "未达超短圣杯弹性标准(仅作参考)",
+        "tone": "wait",
+        "summary": "🟡 参考 杯57分 · 未达超短圣杯弹性标准(仅作参考)",
         "dims": [
           {
             "k": "pos",
@@ -7823,7 +7837,7 @@
       "vol_ratio5": 1.11,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 19.5,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -7867,6 +7881,7 @@
       "live_vwap": 19.65,
       "vwap_hold": false,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 29,
       "v156_score": 0.0,
       "rank_score": 46,
@@ -8385,7 +8400,7 @@
       "vol_ratio5": 2.64,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 14.02,
       "is_t1_dip_watch": false,
       "signal_date": "",
@@ -8429,6 +8444,7 @@
       "live_vwap": 14.0,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 40,
       "v156_score": 0.0,
       "rank_score": 40,
@@ -8969,7 +8985,7 @@
       "vol_ratio5": 1.32,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 2.92,
       "is_t1_dip_watch": false,
       "signal_date": "2026-12-10",
@@ -9013,6 +9029,7 @@
       "live_vwap": 2.91,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 31,
       "v156_score": 0.0,
       "rank_score": 43,
@@ -9440,7 +9457,7 @@
         "is_stable": true,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🟡 参考",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -9479,9 +9496,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
-        "tone": "bad",
-        "summary": "🔴 避雷 杯59分 · 异常出逃/排亏排毒否决·暂不介入",
+        "grade": "未达超短圣杯弹性标准(仅作参考)",
+        "tone": "wait",
+        "summary": "🟡 参考 杯59分 · 未达超短圣杯弹性标准(仅作参考)",
         "dims": [
           {
             "k": "pos",
@@ -9537,7 +9554,7 @@
       "vol_ratio5": 2.07,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 12.91,
       "is_t1_dip_watch": false,
       "signal_date": "2026-12-10",
@@ -9581,6 +9598,7 @@
       "live_vwap": 12.71,
       "vwap_hold": true,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 32,
       "v156_score": 0.0,
       "rank_score": 46,
@@ -10004,7 +10022,7 @@
         "is_stable": true,
         "is_knife": false,
         "is_elite82": false,
-        "power_tier": "🔴 避雷",
+        "power_tier": "🟡 参考",
         "cdg_tags": [],
         "s3_criteria": [
           {
@@ -10043,9 +10061,9 @@
         },
         "buy_guide": "🥇V28.3圣杯铁律：09:25大盘高开>+0.4%停手、个股红开>0%弃买！低开-2.5%~-1.0%且同步大盘(-1~+0.5%)为👑钻石核(胜82.1%·PF7.86)直接买，其余开-3.5~-0.5%直买或挂-1.5%低吸",
         "sell_guide": "①极低回撤：买后次日收盘隔夜落袋(破-2.8%硬砍·卡玛3.88)；②单笔暴利：2日撑压闭环(破撑/-2.8%砍·+3%抬保本·触压高抛·PF3.31)",
-        "grade": "异常出逃/排亏排毒否决·暂不介入",
-        "tone": "bad",
-        "summary": "🔴 避雷 杯53分 · 异常出逃/排亏排毒否决·暂不介入",
+        "grade": "未达超短圣杯弹性标准(仅作参考)",
+        "tone": "wait",
+        "summary": "🟡 参考 杯53分 · 未达超短圣杯弹性标准(仅作参考)",
         "dims": [
           {
             "k": "pos",
@@ -10101,7 +10119,7 @@
       "vol_ratio5": 1.22,
       "added_date": "2026-12-10",
       "tech_date": "2026-12-10",
-      "tech_ts": "2026-12-11 03:28:39",
+      "tech_ts": "2026-12-11 04:06:43",
       "tech_close": 29.83,
       "is_t1_dip_watch": false,
       "signal_date": "2026-12-10",
@@ -10145,6 +10163,7 @@
       "live_vwap": 30.02,
       "vwap_hold": false,
       "need_calc": false,
+      "schema_ver": "V36.0",
       "focus_score": 27,
       "v156_score": 0.0,
       "rank_score": 46,
