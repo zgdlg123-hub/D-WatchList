@@ -18,12 +18,12 @@ from requests.adapters import HTTPAdapter
 # 4) 🧊 策略备选池双向状态机：形态过关但老王暂弱转入 LW_STANDBY 保活，盘中翻红自动复活
 # ==============================================================================
 
-SYSTEM_VERSION = "V28.3"
+SYSTEM_VERSION = "V31.0"
 
 # ==============================================================================
 # V28.3 全站唯一配置真源加载器 (优先读根目录 strategy_rules.json，缺文件优雅兜底)
 # ==============================================================================
-DEFAULT_STRATEGY_RULES = {'version': 'V29.2_SSOT', 'updated_at': '2026-12-10', 'description': '三核实战驾驶舱 V29.2 全栈唯一配置真源（485万根6年+22.6万东财主力+8千分时实测定型：情绪三色总闸 + 分池提纯 + 10:30浮亏破分时均价S5防守 + 东财5日/今日主力排雷）', 'pools': {'S1A': {'name': '四核精锐', 'pool_types': ['LOW_QI', 'DI_TO_QI', 'TU_DEEP', 'TU_6L', 'PRIME_QI'], 'buy_floor_pct': -3.5, 'limit_buy_pct': 0.0, 'direct_buy_hi_pct': 1.0, 'chase_ban_pct': 1.5, 'stop_pct': -3.0, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'quick_tp_pct': 4.5, 'split_half_pct': 5.0, 'dragon_day_pct': 5.0, 'trail_dd_pct': -3.0, 'tp_cap_pct': 6.0, 'max_hold_days': 2, 'dragon_max_days': 12, 'has_t1_buf': True, 'avoid_weekday': 'FRI', 'vr5_sweet_min': 1.2, 'vr5_sweet_max': 2.0, 'pos_pct_default': 40}, 'S1B': {'name': '正交高频启', 'pool_types': ['ORTHO_QI'], 'buy_floor_pct': -3.5, 'limit_buy_pct': -1.2, 'direct_buy_hi_pct': -0.8, 'chase_ban_pct': 1.5, 'rel_sh_min_pct': -2.0, 'min_turn_pct': 2.0, 'stop_pct': -3.0, 't1_close_stop_pct': -3.0, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'quick_tp_pct': 4.5, 'split_half_pct': 4.5, 'dragon_day_pct': 5.0, 'trail_dd_pct': -3.0, 'tp_cap_pct': 6.0, 'max_hold_days': 2, 'dragon_max_days': 10, 'has_t1_buf': False, 'avoid_weekday': 'FRI', 'pos_pct_default': 25}, 'S2': {'name': '首板纯锁', 'buy_floor_pct': -3.5, 'limit_buy_pct': -2.5, 'direct_buy_hi_pct': -2.5, 'chase_ban_pct': 0.5, 'rel_sh_max_pct': 0.5, 'stop_pct': -3.5, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.5, 'be_px_pct': 0.3, 'quick_tp_pct': 4.5, 'split_half_pct': 4.5, 'dragon_day_pct': 4.5, 'trail_dd_pct': -3.0, 'tp_cap_pct': 6.0, 'max_hold_days': 4, 'dragon_max_days': 10, 'has_t1_buf': True, 'avoid_weekday': 'MON', 'pos_pct_default': 20}, 'S3': {'name': '超短圣杯', 'sweet_min': 80, 'sweet_max': 83, 'buy_floor_pct': -3.5, 'limit_buy_pct': -1.5, 'direct_buy_hi_pct': -0.5, 'diamond_lo_pct': -2.5, 'diamond_hi_pct': -1.0, 'chase_ban_pct': 0.0, 'mkt_open_ban_pct': 0.4, 'stop_pct': -3.5, 't1_close_stop_pct': -3.5, 'nuke_stop_pct': -5.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'quick_tp_pct': 4.5, 'split_half_pct': 4.5, 'dragon_day_pct': 4.5, 'trail_dd_pct': -3.5, 'tp_cap_pct': 6.0, 'max_hold_days': 1, 'dragon_max_days': 12, 'has_t1_buf': False, 'avoid_weekday': 'NONE', 'pos_pct_default': 40}}, 'sentiment_gate': {'breadth_green_min': 45.0, 'breadth_yellow_min': 35.0, 'breadth_freeze_max': 30.0, 'zt_prem_yellow_min': -1.0, 'dt_cnt_yellow_min': 9, 'dt_cnt_red_min': 21, 'sec_big5_hot_min': 4, 'sec_zt_hot_min': 2}, 'risk_modes': {'conservative': {'max_pos': 3, 'weights': {'SS': 40, 'S': 25, 'A': 25, 'B': 20}}, 'balanced_pair': {'max_pos': 3, 'weights': {'SS': 45, 'S': 30, 'A': 25, 'B': 20}}, 'aggressive': {'max_pos': 2, 'weights': {'SS': 55, 'S': 35, 'A': 35, 'B': 25}}}, 'filters': {'near_res_max_pct': 3.0, 'min_avg_amt20_wan': 3000.0, 'loss_score_cap': 35, 'fatal_risk_score_cap': 55, 's1_win_cap_pct': 78.0, 's23_ov05_max_pct': 10.0, 'bull_ov05_max_pct': 8.0, 'bull_pos250_max_pct': 45.0, 'bull_mv_max_yi': 80.0}, 'vwap_guard': {'enabled': True, 'start_hm': '10:30', 'drop_pct': 0.8, 'loss_only': True, 'exempt_zt': True}, 'em_flow_veto': {'enabled': True, 'dump_pct': -3.0, 'overheat_pct': 10.0, 'overheat_turn_pct': 12.0}}
+DEFAULT_STRATEGY_RULES = {'version': 'V31.0_SNIPER', 'updated_at': '2026-12-10', 'description': '三核实战驾驶舱 V31.0 极简狙击真人版（去杂毛S1B + 主战狙击S1A/S2大仓 + 抗跌提纯备选S3小仓20% + 狙击手紧损-2.8%/吃一口+3.5%/竞价+2%跑/真龙头顺5日线 + 明暗盘与东财主力全面降噪防草木皆兵）', 'pools': {'S1A': {'name': '四核精锐·狙击主战', 'role': 'main_sniper', 'enabled': True, 'pool_types': ['LOW_QI', 'DI_TO_QI', 'TU_DEEP', 'TU_6L', 'PRIME_QI'], 'buy_floor_pct': -3.5, 'limit_buy_pct': 0.0, 'direct_buy_hi_pct': 1.0, 'chase_ban_pct': 1.5, 'stop_pct': -2.8, 't1_close_stop_pct': -2.8, 'nuke_stop_pct': -3.5, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'auc_tp_pct': 2.0, 'quick_tp_pct': 3.5, 'split_half_pct': 3.5, 'dragon_day_pct': 5.0, 'trail_dd_pct': -3.0, 'tp_cap_pct': 5.5, 'max_hold_days': 2, 'dragon_max_days': 12, 'has_t1_buf': False, 'avoid_weekday': 'FRI', 'vr5_sweet_min': 1.2, 'vr5_sweet_max': 2.0, 'pos_pct_default': 45}, 'S1B': {'name': '正交高频启(已下线杂毛)', 'role': 'retired_noise', 'enabled': False, 'pool_types': ['ORTHO_QI'], 'buy_floor_pct': -3.5, 'limit_buy_pct': -1.2, 'direct_buy_hi_pct': -0.8, 'chase_ban_pct': 1.5, 'rel_sh_min_pct': -2.0, 'min_turn_pct': 2.0, 'stop_pct': -2.8, 't1_close_stop_pct': -2.8, 'nuke_stop_pct': -3.5, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'auc_tp_pct': 2.0, 'quick_tp_pct': 3.5, 'split_half_pct': 3.5, 'dragon_day_pct': 5.0, 'trail_dd_pct': -3.0, 'tp_cap_pct': 5.5, 'max_hold_days': 2, 'dragon_max_days': 10, 'has_t1_buf': False, 'avoid_weekday': 'FRI', 'pos_pct_default': 0}, 'S2': {'name': '首板纯锁·狙击彩蛋', 'role': 'sniper_bonus', 'enabled': True, 'buy_floor_pct': -3.5, 'limit_buy_pct': -2.5, 'direct_buy_hi_pct': -2.5, 'chase_ban_pct': 0.5, 'rel_sh_max_pct': 0.5, 'stop_pct': -3.0, 't1_close_stop_pct': -3.0, 'nuke_stop_pct': -4.0, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'auc_tp_pct': 2.0, 'quick_tp_pct': 3.5, 'split_half_pct': 4.5, 'dragon_day_pct': 4.5, 'trail_dd_pct': -3.0, 'tp_cap_pct': 6.0, 'max_hold_days': 4, 'dragon_max_days': 10, 'has_t1_buf': False, 'avoid_weekday': 'MON', 'pos_pct_default': 20}, 'S3': {'name': '超短圣杯·抗跌备选', 'role': 'backup_purified', 'enabled': True, 'sweet_min': 80, 'sweet_max': 83, 'require_stable': True, 'max_ov05_pct': 10.0, 'require_vwap_or_yang': True, 'buy_floor_pct': -3.5, 'limit_buy_pct': -1.5, 'direct_buy_hi_pct': -0.5, 'diamond_lo_pct': -2.5, 'diamond_hi_pct': -1.0, 'chase_ban_pct': 0.0, 'mkt_open_ban_pct': 0.4, 'stop_pct': -2.8, 't1_close_stop_pct': -2.8, 'nuke_stop_pct': -3.5, 'be_arm_pct': 3.0, 'be_px_pct': 0.3, 'auc_tp_pct': 2.0, 'quick_tp_pct': 3.5, 'split_half_pct': 3.5, 'dragon_day_pct': 4.5, 'trail_dd_pct': -3.0, 'tp_cap_pct': 5.5, 'max_hold_days': 1, 'dragon_max_days': 10, 'has_t1_buf': False, 'avoid_weekday': 'NONE', 'pos_pct_default': 20}}, 'sentiment_gate': {'breadth_green_min': 45.0, 'breadth_yellow_min': 35.0, 'breadth_freeze_max': 30.0, 'zt_prem_yellow_min': -1.0, 'dt_cnt_yellow_min': 9, 'dt_cnt_red_min': 21, 'sec_big5_hot_min': 4, 'sec_zt_hot_min': 2}, 'risk_modes': {'conservative': {'max_pos': 2, 'weights': {'SS': 45, 'S': 20, 'A': 35, 'B': 20}}, 'balanced_pair': {'max_pos': 3, 'weights': {'SS': 40, 'S': 20, 'A': 30, 'B': 20}}, 'aggressive': {'max_pos': 2, 'weights': {'SS': 50, 'S': 25, 'A': 40, 'B': 25}}}, 'filters': {'near_res_max_pct': 3.0, 'min_avg_amt20_wan': 5000.0, 'loss_score_cap': 35, 'fatal_risk_score_cap': 55, 's1_win_cap_pct': 78.0, 's23_ov05_max_pct': 10.0, 'bull_ov05_max_pct': 8.0, 'bull_pos250_max_pct': 45.0, 'bull_mv_max_yi': 80.0}, 'vwap_guard': {'enabled': True, 'start_hm': '10:30', 'drop_pct': 0.8, 'loss_only': True, 'exempt_zt': True}, 'lw_noise_filter': {'mode': 'extreme_veto_only', 'require_lw_before_buy': False, 'extreme_outflow_pct': -6.0, 'extreme_ap_outflow_pct': -5.5, 'extreme_trap_mp_pct': 5.0, 'extreme_trap_ap_pct': -4.5, 'extreme_trap_div_pct': -9.0, 'soft_wash_no_penalty': True}, 'em_flow_veto': {'enabled': True, 'dump_pct': -5.0, 'overheat_pct': 15.0, 'overheat_turn_pct': 15.0}}
 
 
 def _deep_merge_rules(base_d: dict, over_d: dict) -> dict:
@@ -72,6 +72,10 @@ def get_vwap_guard() -> dict:
     return dict(STRATEGY_RULES.get("vwap_guard") or DEFAULT_STRATEGY_RULES.get("vwap_guard") or {})
 
 
+def get_lw_noise_filter() -> dict:
+    return dict(STRATEGY_RULES.get("lw_noise_filter") or DEFAULT_STRATEGY_RULES.get("lw_noise_filter") or {})
+
+
 def get_em_flow_veto() -> dict:
     return dict(STRATEGY_RULES.get("em_flow_veto") or DEFAULT_STRATEGY_RULES.get("em_flow_veto") or {})
 
@@ -89,8 +93,8 @@ V156_ELITE_POOLS = ("LOW_QI", "DI_TO_QI", "ORTHO_QI", "TU_DEEP", "TU_6L", "PRIME
 
 # V26.2 三大系统直白优先级名牌 + 6年实测胜率与回撤率（全站统一真源）
 S1_PRIORITY_META = {
-    "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "64.7%~69.5%", "dd": "回撤-5.0% · 卡玛2.01", "pf": "2.81", "note": "低灯启(温和1.2~2x)·09:25直买·2日+4.5%快刀/大阳骑龙"},
-    "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "67.1%~69.5%", "dd": "回撤-5.0% · PF2.81", "pf": "2.81", "note": "底转启(温和1.2~2x)·09:25直买·2日+4.5%快刀/大阳骑龙"},
+    "LOW_QI":   {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "64.7%~69.5%", "dd": "回撤-5.0% · 卡玛2.01", "pf": "2.81", "note": "低灯启(温和1.2~2x)·09:25直买·2日吃一口+3.5%或竞价+2%跑/大阳顺5日线骑龙"},
+    "DI_TO_QI": {"rank": 1, "badge": "🥇四核1级·精锐", "short": "四核1级", "win": "67.1%~69.5%", "dd": "回撤-5.0% · PF2.81", "pf": "2.81", "note": "底转启(温和1.2~2x)·09:25直买·2日吃一口+3.5%或竞价+2%跑/大阳顺5日线骑龙"},
     "ORTHO_QI": {"rank": 2, "badge": "🥈四核2级·正交启", "short": "四核2级", "win": "48.6%~53.5%", "dd": "去死水+卖半回撤3%", "pf": "1.41", "note": "正交启(换手>=2%)·必挂-1.2%低吸·2日+4.5%/卖半回撤3%"},
     "TU_DEEP":  {"rank": 3, "badge": "🥉四核3级·强突", "short": "四核3级", "win": "60.4%", "dd": "回撤-5.0% · PF2.30", "pf": "2.30", "note": "强突深水·2日+4.5%快刀/卖半骑龙"},
     "TU_6L":    {"rank": 3, "badge": "🥉四核3级·强突", "short": "四核3级", "win": "60.4%", "dd": "回撤-5.0% · PF2.30", "pf": "2.30", "note": "强突深水·2日+4.5%快刀/卖半骑龙"},
@@ -114,7 +118,7 @@ V25_MODE_PROFILES = {
         "dip_deep_ratio": 0.965,
         "stop_ratio": 0.970,
         "streak_cut_n": 3,
-        "desc": "最多3仓(1级40%/2级25%/3级25%/4级20%) · S1A精锐开-3.5~+1%直买 / S1B正交启(换手>=2%)挂-1.2% · 2日+4.5%快刀/大阳骑龙",
+        "desc": "最多3仓(1级40%/2级25%/3级25%/4级20%) · S1A精锐开-3.5~+1%直买 / S1B正交启(换手>=2%)挂-1.2% · 2日吃一口+3.5%或竞价+2%跑/大阳顺5日线骑龙",
     },
     "balanced_pair": {
         "key": "balanced_pair",
@@ -126,7 +130,7 @@ V25_MODE_PROFILES = {
         "dip_deep_ratio": 0.965,
         "stop_ratio": 0.970,
         "streak_cut_n": 3,
-        "desc": "最多3仓分池智配(6年+332%·卡玛1.46)：四核精锐2日+4.5%快刀/大阳骑龙、首板+4.5%卖半高点回撤3%、圣杯强留弱走",
+        "desc": "最多3仓分池智配(6年+332%·卡玛1.46)：四核精锐2日吃一口+3.5%或竞价+2%跑/大阳顺5日线骑龙、首板+4.5%卖半高点回撤3%、圣杯强留弱走",
     },
     "aggressive": {
         "key": "aggressive",
@@ -2321,7 +2325,7 @@ def eval_engine_keyword(
     o_neg_hard = bool(s["ortho_neg_hard_any"][i]) if "ortho_neg_hard_any" in s else False
     # 剔除拖后腿的资+雷(6)，保留主+资(3)/主+雷(5)/三图满血(7)，且要求1~4灯低中位或三图满血 + 轻压ov<=16%
     min_tn_s1b = float(get_pool_rule("S1B").get("min_turn_pct", 2.0))
-    if (o_qi_m in (3, 5, 7)) and (not o_neg_hard) and (min_tn_s1b <= tn_v < 20.0) and ((1 <= ln <= 4) or o_qi_m == 7) and (ov60_v <= 16.0 or o_qi_m in (3, 7)):
+    if bool(get_pool_rule("S1B").get("enabled", False)) and (o_qi_m in (3, 5, 7)) and (not o_neg_hard) and (min_tn_s1b <= tn_v < 20.0) and ((1 <= ln <= 4) or o_qi_m == 7) and (ov60_v <= 16.0 or o_qi_m in (3, 7)):
         o_charts = [nm for bit, nm in ((1, "主图"), (2, "量资筹"), (4, "强弱雷达")) if (o_qi_m & bit)]
         sc_o = 46.0 + (6.0 if o_qi_m == 7 else (3.0 if o_qi_m == 3 else 0.0))
         sc_o += (6.0 if ov60_v <= 10.0 else (2.0 if ov60_v <= 16.0 else -2.0))
@@ -3445,25 +3449,33 @@ def evaluate_sys1_plugin_card(
     ap_pct = (ap / raw_amt_wan * 100.0) if (has_lw and raw_amt_wan > 0) else None
     div_pct = (ap_pct - mp_pct) if (mp_pct is not None and ap_pct is not None) else None
 
+    lw_nf = get_lw_noise_filter()
+    req_lw_buy = bool(lw_nf.get("require_lw_before_buy", False))
+    ext_out = float(lw_nf.get("extreme_outflow_pct", -6.0))
+    ext_ap = float(lw_nf.get("extreme_ap_outflow_pct", -5.5))
+    ext_tmp = float(lw_nf.get("extreme_trap_mp_pct", 5.0))
+    ext_tap = float(lw_nf.get("extreme_trap_ap_pct", -4.5))
+    ext_tdiv = float(lw_nf.get("extreme_trap_div_pct", -9.0))
+    soft_no_pen = bool(lw_nf.get("soft_wash_no_penalty", True))
+    if (not has_lw) and req_lw_buy:
+        lw_summary_cn = "⚪ 未刷暗盘（V31.0狙击模式形态独立生效，可按需刷暗盘辅助排极端雷）"
     if has_lw:
-        # V25.2 老王按占实时成交额百分比科学定标（彻底告别绝对金额一刀切）
-        is_trap_ev = bool(mp_pct is not None and ap_pct is not None and mp_pct >= 3.5 and ap_pct <= -3.0 and div_pct <= -6.5)
-        is_heavy_out = bool((tot_pct is not None and tot_pct <= -3.0) or (ap_pct is not None and ap_pct <= -3.5) or (tot_pct is None and tot <= -1200.0))
+        # V31.0 去噪降噪：明暗盘只拦极端出逃与极端诱多，正常洗盘分歧不降仓、不草木皆兵！
+        is_trap_ev = bool(mp_pct is not None and ap_pct is not None and mp_pct >= ext_tmp and ap_pct <= ext_tap and div_pct <= ext_tdiv)
+        is_heavy_out = bool((tot_pct is not None and tot_pct <= ext_out) or (ap_pct is not None and ap_pct <= ext_ap) or (tot_pct is None and tot <= -2500.0))
         if is_trap_ev:
             lw_red = True
-            lw_red_reason = f"异常明拉暗砸（明盘{mp_pct:+.1f}% / 暗盘{ap_pct:+.1f}%，背离{div_pct:+.1f}%）"
+            lw_red_reason = f"极端明拉暗砸（明盘{mp_pct:+.1f}% / 暗盘{ap_pct:+.1f}%）"
         elif is_heavy_out:
             lw_red = True
-            lw_red_reason = f"右侧异常重度出逃（暗盘{ap_pct:+.1f}% / 净合计{tot_pct:+.1f}%）" if tot_pct is not None else f"主力重度净流出{_fmt_wan_cn(tot)}"
-        elif (tot_pct is not None and tot_pct < 0.5) or ap < 0:
+            lw_red_reason = f"极端重度出逃（暗盘{ap_pct:+.1f}% / 净合计{tot_pct:+.1f}%）" if tot_pct is not None else f"主力极端净流出{_fmt_wan_cn(tot)}"
+        elif (not soft_no_pen) and ((tot_pct is not None and tot_pct < 0.0) or ap < 0):
             lw_yellow = True
         pct_cn = f"（明{mp_pct:+.1f}% / 暗{ap_pct:+.1f}% / 净{tot_pct:+.1f}%）" if tot_pct is not None else ""
         if lw_red:
             lw_summary_cn = f"🔴 {lw_red_reason}"
-        elif lw_yellow:
-            lw_summary_cn = f"🟡 正常洗盘分歧：明盘{_fmt_wan_cn(mp)} / 暗盘{_fmt_wan_cn(ap)}{pct_cn}，未破-3%异常红线，不误杀好形态"
         else:
-            lw_summary_cn = f"🟢 主力健康承接：明盘{_fmt_wan_cn(mp)} / 暗盘{_fmt_wan_cn(ap)}{pct_cn}"
+            lw_summary_cn = f"🟢 资金无极端出逃：明盘{_fmt_wan_cn(mp)} / 暗盘{_fmt_wan_cn(ap)}{pct_cn}"
     elif isinstance(lw_eval, dict) and lw_eval.get("tier"):
         lw_red = (lw_eval["tier"] == "red")
         lw_yellow = (lw_eval["tier"] == "yellow")
@@ -3587,7 +3599,7 @@ def evaluate_sys1_plugin_card(
         }
 
     # 形态过关但此刻老王触红线或分数暂低 -> 收入「🧊 策略备选池(LW_STANDBY)」永不误杀，后续老王翻红自动复活！
-    if lw_red or rank_score < lw_cfg["min_rank_score"]:
+    if lw_red or (has_lw and rank_score < lw_cfg["min_rank_score"]):
         sb_reason = lw_red_reason if lw_red else f"验资后综合得分暂为 {rank_score} 分（低于 {lw_cfg['min_rank_score']} 分主战线）"
         rank_score = min(rank_score, 52) if lw_red else rank_score
         return {
