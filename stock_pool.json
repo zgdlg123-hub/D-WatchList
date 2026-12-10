@@ -1,5 +1,13 @@
 [
   {
+    "code": "002922",
+    "name": "伊戈尔",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-10"
+  },
+  {
     "code": "605358",
     "name": "立昂微",
     "group": "🥈四核2级·次强(正交启)",
