@@ -2332,7 +2332,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V31.9_IMG_QUOTE", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V32.0_DETAIL_FLAT20", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2948,7 +2948,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V31.9_IMG_QUOTE",
+        "version": "V32.0_DETAIL_FLAT20",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
