@@ -19,7 +19,7 @@
     "signal_prime5": false,
     "signal_pct": 4.94,
     "signal_win": 48.8,
-    "signal_turn": 3.0,
+    "signal_turn": 3,
     "real_industry": "通用设备"
   },
   {
@@ -64,7 +64,7 @@
     "signal_reason": "主图+强弱雷达",
     "signal_prime5": false,
     "signal_pct": 5.23,
-    "signal_win": 47.0,
+    "signal_win": 47,
     "signal_turn": 2.3,
     "real_industry": "橡胶"
   },
@@ -107,8 +107,8 @@
         "code": "000812",
         "name": "陕西金叶",
         "close": 3.7,
-        "score": 89.0,
-        "final_score": 89.0,
+        "score": 89,
+        "final_score": 89,
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 4.44,
         "pos_250": 26.4,
@@ -128,7 +128,7 @@
     ],
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 3.7,
-    "sys2_score": 89.0,
+    "sys2_score": 89,
     "real_industry": "包装印刷"
   },
   {
@@ -169,46 +169,6 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 6.79,
     "sys2_score": 92,
-    "real_industry": "旅游及景区"
-  },
-  {
-    "code": "002059",
-    "name": "云南旅游",
-    "group": "🔷首板纯锁·挂-2.5%深吸",
-    "source": "auto_sys2",
-    "added_date": "2026-12-10",
-    "hit_times": 1,
-    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
-    "def_price": 3.87,
-    "res_price": 4.24,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "code": "002059",
-        "name": "云南旅游",
-        "close": 4.09,
-        "score": 90.4,
-        "final_score": 90.4,
-        "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 5.37,
-        "pos_250": 22.3,
-        "gain60": -31.9,
-        "udv10": 1.98,
-        "stop_hard_px": 3.87,
-        "exit_mode": "M4",
-        "hist_dark_audit": {
-          "passed": true,
-          "summary": "暗盘历史无异常",
-          "days": 0
-        }
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-10",
-    "sys2_signal_close": 4.09,
-    "sys2_score": 90.4,
     "real_industry": "旅游及景区"
   },
   {
@@ -352,7 +312,7 @@
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 3.59,
         "pos_250": 10.5,
-        "gain60": 21.0,
+        "gain60": 21,
         "udv10": 1.43,
         "stop_hard_px": 10.57,
         "exit_mode": "M4",
