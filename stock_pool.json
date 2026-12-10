@@ -157,7 +157,7 @@
     "signal_prime5": false,
     "signal_pct": 4.5,
     "signal_win": 48.9,
-    "signal_turn": 7.0,
+    "signal_turn": 7,
     "real_industry": "电网设备"
   },
   {
@@ -203,7 +203,7 @@
     "signal_prime5": false,
     "signal_pct": 4.33,
     "signal_win": 37.1,
-    "signal_turn": 3.0,
+    "signal_turn": 3,
     "real_industry": "化学制品"
   },
   {
@@ -222,8 +222,8 @@
         "code": "000812",
         "name": "陕西金叶",
         "close": 3.7,
-        "score": 89.0,
-        "final_score": 89.0,
+        "score": 89,
+        "final_score": 89,
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 4.48,
         "pos_250": 26.4,
@@ -243,7 +243,7 @@
     ],
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 3.7,
-    "sys2_score": 89.0,
+    "sys2_score": 89,
     "real_industry": "包装印刷"
   },
   {
@@ -285,46 +285,6 @@
     "sys2_signal_close": 6.79,
     "sys2_score": 92,
     "real_industry": "旅游及景区"
-  },
-  {
-    "code": "002354",
-    "name": "天娱数科",
-    "group": "🔷首板纯锁·挂-2.5%深吸",
-    "source": "auto_sys2",
-    "added_date": "2026-12-10",
-    "hit_times": 1,
-    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
-    "def_price": 6.75,
-    "res_price": 7.63,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "code": "002354",
-        "name": "天娱数科",
-        "close": 7.14,
-        "score": 89.9,
-        "final_score": 89.9,
-        "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 8.72,
-        "pos_250": 35.7,
-        "gain60": -10,
-        "udv10": 1.29,
-        "stop_hard_px": 6.75,
-        "exit_mode": "M4",
-        "hist_dark_audit": {
-          "passed": true,
-          "summary": "暗盘历史无异常",
-          "days": 0
-        }
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-10",
-    "sys2_signal_close": 7.14,
-    "sys2_score": 89.9,
-    "real_industry": "广告营销"
   },
   {
     "code": "002406",
@@ -427,7 +387,7 @@
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 3.61,
         "pos_250": 10.5,
-        "gain60": 21.0,
+        "gain60": 21,
         "udv10": 1.43,
         "stop_hard_px": 10.57,
         "exit_mode": "M4",
