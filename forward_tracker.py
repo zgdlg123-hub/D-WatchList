@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-三核实战驾驶舱 · 全新双账本前向分账系统 (forward_tracker.py · V31.5)
+三核实战驾驶舱 · 全新双账本前向分账系统 (forward_tracker.py · V31.6)
 双核心功能（严格满足实盘复盘与策略验证）：
   1) 💼 我的实盘持仓永久收益台账 (holdings_journal.json)：
      - 只要加入持仓（来源：holdings.json / stock_pool.json / trade_ledger.json / 前端实时写入），永久保留永不删除！
@@ -116,9 +116,9 @@ def sync_permanent_holdings_journal(state_obj, qt_map, trade_date: str):
     账本一：实盘持仓永久收益台账（只增不减，永久留存）
     整合来源：holdings_journal.json + holdings.json + stock_pool.json(hold_cost>0) + trade_ledger.json
     """
-    journal = _load_json(HOLDINGS_JOURNAL_FILE, {"version": "V31.5", "records": []})
+    journal = _load_json(HOLDINGS_JOURNAL_FILE, {"version": "V31.6", "records": []})
     if not isinstance(journal, dict) or not isinstance(journal.get("records"), list):
-        journal = {"version": "V31.5", "records": []}
+        journal = {"version": "V31.6", "records": []}
     records = journal["records"]
 
     holdings_vault = _load_json(HOLDINGS_FILE, {})
@@ -325,7 +325,7 @@ def sync_permanent_holdings_journal(state_obj, qt_map, trade_date: str):
 
     # 排序：在持置顶，其次按买入/卖出日期降序
     records.sort(key=lambda x: (1 if x.get("status") == "OPEN" else 0, str(x.get("sell_date") or x.get("buy_date") or ""), str(x.get("id") or "")), reverse=True)
-    journal["version"] = "V31.5"
+    journal["version"] = "V31.6"
     journal["updated_at"] = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
     journal["records"] = records
     _save_json(HOLDINGS_JOURNAL_FILE, journal)
@@ -336,9 +336,9 @@ def sync_5day_picks_watch(state_obj, qt_map, trade_date: str):
     """
     账本二：每日精选精品股 5 日滚动追踪池（D1 ~ D5 逐日记录涨跌，满 5 天第 6 个交易日自动移出！）
     """
-    db = _load_json(WATCH_5D_FILE, {"version": "V31.5", "active": [], "archived_stats": {"total_done": 0, "win_5d": 0, "sum_5d_pct": 0.0}, "recent_archived": []})
+    db = _load_json(WATCH_5D_FILE, {"version": "V31.6", "active": [], "archived_stats": {"total_done": 0, "win_5d": 0, "sum_5d_pct": 0.0}, "recent_archived": []})
     if not isinstance(db, dict):
-        db = {"version": "V31.5", "active": [], "archived_stats": {"total_done": 0, "win_5d": 0, "sum_5d_pct": 0.0}, "recent_archived": []}
+        db = {"version": "V31.6", "active": [], "archived_stats": {"total_done": 0, "win_5d": 0, "sum_5d_pct": 0.0}, "recent_archived": []}
     active = db.get("active") if isinstance(db.get("active"), list) else []
     stats = db.get("archived_stats") if isinstance(db.get("archived_stats"), dict) else {"total_done": 0, "win_5d": 0, "sum_5d_pct": 0.0}
     recent_arch = db.get("recent_archived") if isinstance(db.get("recent_archived"), list) else []
@@ -460,7 +460,7 @@ def sync_5day_picks_watch(state_obj, qt_map, trade_date: str):
             still_active.append(rec)
 
     still_active.sort(key=lambda x: (str(x.get("entry_date") or ""), _sf(x.get("cum_pct"), 0.0)), reverse=True)
-    db["version"] = "V31.5"
+    db["version"] = "V31.6"
     db["updated_at"] = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
     db["trade_date"] = trade_date
     db["active"] = still_active
@@ -572,7 +572,7 @@ def render_forward_html(journal: dict, watch_db: dict, trade_date: str):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>向前分账系统 V31.5 · 实盘永久收益 × 精品股5日追踪</title>
+  <title>向前分账系统 V31.6 · 实盘永久收益 × 精品股5日追踪</title>
   <style>
     * {{ box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }}
     body {{ margin: 0; background: #07080c; color: #f1f5f9; padding: 12px 10px 36px 10px; }}
@@ -615,7 +615,7 @@ def render_forward_html(journal: dict, watch_db: dict, trade_date: str):
   <div class="wrap">
     <div class="top-bar">
       <div>
-        <div class="title">📊 向前分账系统 V31.5 · 实盘永久收益 × 精品股 5 日追踪</div>
+        <div class="title">📊 向前分账系统 V31.6 · 实盘永久收益 × 精品股 5 日追踪</div>
         <div class="meta">最近交易日：{_esc(trade_date)} ｜ 更新时间：{_esc(now_str)} ｜ 持仓数据永久留存 · 精选股满 5 天第 6 日自动移出</div>
       </div>
       <a class="back-btn" href="./index.html">← 返回三核驾驶舱</a>

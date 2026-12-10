@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V31.5 极简狙击跑绿定版)
+三核实战驾驶舱 · 全栈单一真源(SSOT)自动化回归打假门禁 (V31.6 极简狙击跑绿定版)
 用法: python audit_ssot.py
 直接挂载到 GitHub Actions (.github/workflows/system.yml) 的打包前步骤；
 只要发现任何旧参数残留、字段脱节、语法错误或前后端数值偏差 != 0.00，立刻退出码 1 拦截上线！
@@ -100,11 +100,41 @@ def _extract_js_func_src(html_src: str, fn_name: str) -> str:
     return html_src[pos:nxt] if nxt > 0 else html_src[pos:]
 
 
+
+def _auto_sync_ssot_defaults(rules: dict, core_path: str, html_path: str):
+    """V31.6 单文件改参护航：若用户仅修改了 strategy_rules.json，自动同步内置兜底常量到 core_v98.py 与 dashboard_template.html！"""
+    synced = []
+    with open(core_path, "r", encoding="utf-8") as f:
+        csrc = f.read()
+    m_py = re.search(r"^DEFAULT_STRATEGY_RULES = \{.*?\}\n", csrc, re.M)
+    if m_py:
+        want_py = f"DEFAULT_STRATEGY_RULES = {repr(rules)}\n"
+        if m_py.group(0) != want_py:
+            csrc_new = csrc[:m_py.start()] + want_py + csrc[m_py.end():]
+            ast.parse(csrc_new)
+            with open(core_path, "w", encoding="utf-8") as f:
+                f.write(csrc_new)
+            synced.append(os.path.basename(core_path))
+
+    with open(html_path, "r", encoding="utf-8") as f:
+        hsrc = f.read()
+    m_js = re.search(r"const DEFAULT_STRATEGY_RULES = (\{.*?\});\nfunction getStrategyRules", hsrc, re.S)
+    if m_js:
+        want_js = f"const DEFAULT_STRATEGY_RULES = {json.dumps(rules, ensure_ascii=False)};\nfunction getStrategyRules"
+        if m_js.group(0) != want_js:
+            hsrc_new = hsrc[:m_js.start()] + want_js + hsrc[m_js.end():]
+            with open(html_path, "w", encoding="utf-8") as f:
+                f.write(hsrc_new)
+            synced.append(os.path.basename(html_path))
+    if synced:
+        print(f"  [AUTO-SYNC] 已按 strategy_rules.json 自动同步内置兜底 -> {', '.join(synced)}")
+
+
 def main():
-    rules_path = _pick("strategy_rules.json", "strategy_rules_V315_SHARE.json.txt")
-    core_path = _pick("core_v98.py", "core_v98_V315_SHARE.py.txt")
-    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V315_SHARE.py.txt")
-    html_path = _pick("dashboard_template.html", "dashboard_template_V315_SHARE.html.txt")
+    rules_path = _pick("strategy_rules.json", "strategy_rules_V316_ONECLICK.json.txt")
+    core_path = _pick("core_v98.py", "core_v98_V316_ONECLICK.py.txt")
+    wd_path = _pick("watch_dashboard.py", "watch_dashboard_V316_ONECLICK.py.txt")
+    html_path = _pick("dashboard_template.html", "dashboard_template_V316_ONECLICK.html.txt")
 
     errors = []
 
@@ -119,6 +149,8 @@ def main():
     print("=== [1/5] 配置真源与前后端语法校验 ===")
     with open(rules_path, "r", encoding="utf-8") as f:
         rules = json.load(f)
+    if os.environ.get("AUTO_SYNC_SSOT", "1").strip() != "0":
+        _auto_sync_ssot_defaults(rules, core_path, html_path)
     check(
         isinstance(rules.get("pools"), dict) and set(rules["pools"].keys()) >= {"S1A", "S1B", "S2", "S3"},
         f"strategy_rules.json 结构完整 (version={rules.get('version')})"
@@ -225,7 +257,7 @@ def main():
                 f"(lo={exp_lo}, lim={exp_lim}, hi={exp_hi}, stop={exp_stp}, hold_stop={exp_hold_stp})"
             )
 
-    _verify_all_pools(rules, "默认V31.5")
+    _verify_all_pools(rules, "默认V31.6")
 
     print("\n=== [4/5] 改1行全栈自动联动压力测试 (热修改 strategy_rules.json) ===")
     mutated = json.loads(json.dumps(rules))
@@ -292,12 +324,13 @@ console.log("JS_SSOT_OK", lim, stp);
             )
 
     check("f71" not in html_src and "amtYuan / (volHands * 100.0)" in html_src, "dashboard_template.html 已彻底清除有毒字段 f71 并改用 f6/(f5*100) 均价护栏")
-    check(rules["pools"]["S1B"].get("enabled") is True and rules["pools"]["S2"].get("hide_from_home_featured") is False and int(rules["pools"]["S2"].get("quota_top_n", 9)) <= 2, "strategy_rules.json V31.5就绪(S1B四核正交启全火力 + 首页全可见绝不隐身 + 首板S2严控Top2)")
+    check(rules["pools"]["S1B"].get("enabled") is True and rules["pools"]["S2"].get("hide_from_home_featured") is False and int(rules["pools"]["S2"].get("quota_top_n", 9)) <= 2, "strategy_rules.json V31.6就绪(S1B四核正交启全火力 + 首页全可见绝不隐身 + 首板S2严控Top2)")
     check(rules.get("lw_noise_filter", {}).get("require_lw_before_buy") is False, "lw_noise_filter 降噪模式已生效(不锁死未刷暗盘卡片、仅拦极端出逃)")
 
     check("t_s3_eff = float(est_turn if is_live_intraday" in wd_src, "watch_dashboard.py 已修复早盘S3原始换手率误杀Bug(改用折算全天est_turn)")
     check("purged_b80" not in wd_src and "KEY_SOLD_TOMBSTONE = \"DWL_V314_SOLD_TOMB\"" in html_src and "nextTs > LAST_CLOUD_TECH_TS" in html_src, "前后端已彻底废除自动删票与刷新回滚飘动，持仓防丢保险箱已启用")
-    check("isCodeSoldLocally(rc)" in html_src and "openEastmoneyStockData(" in html_src and "https://data.eastmoney.com/stockdata/" in html_src and "openShareClipboardModal(" in html_src, "V31.5 已卖出彻底静默防复活 + 东财个股数据直达 + 精选股一键复制播报模块就绪")
+    check("isCodeSoldLocally(rc)" in html_src and "openEastmoneyStockData(" in html_src and "https://data.eastmoney.com/stockdata/" in html_src and "openShareClipboardModal(" in html_src, "V31.6 已卖出彻底静默防复活 + 东财个股数据直达 + 精选股一键复制播报模块就绪")
+    check("openUpgradeBundleModal(" in html_src and "executeUpgradeBundle(" in html_src and "DWL_RELEASE_BUNDLE_V1" in html_src, "V31.6 单文件一键全自动原子升级引擎就绪")
     print("\n" + "=" * 64)
     if errors:
         print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")

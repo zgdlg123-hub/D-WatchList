@@ -74,7 +74,7 @@ def _builtin_is_f05_report_mine_date(date_str: str) -> bool:
 
 
 def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct=None, sh_bull20=True, sh_ma60_safe=True, mkt_up_ok=True, nuke_safe=True, f05_exit_mode="M4"):
-    """内置 V31.5 首板纯锁 F05 兜底引擎（当仓库 sys2_core.py 缺函数/被误覆盖时自动接管，绝不崩流程）"""
+    """内置 V31.6 首板纯锁 F05 兜底引擎（当仓库 sys2_core.py 缺函数/被误覆盖时自动接管，绝不崩流程）"""
     if df_ohlcv is None or len(df_ohlcv) < 65:
         return []
     c = df_ohlcv["close"].to_numpy(dtype=float)
@@ -198,7 +198,7 @@ def _s2_get_manifest():
         "strategy_id": "sys2_v193",
         "room_name": "🔷 首板纯锁",
         "room_short": "首板纯锁",
-        "room_desc": "V31.5 首板纯锁 F05 狙击彩蛋（次日09:25挂-2.5%深水低吸，4日撑压/卖半骑龙）",
+        "room_desc": "V31.6 首板纯锁 F05 狙击彩蛋（次日09:25挂-2.5%深水低吸，4日撑压/卖半骑龙）",
         "quick_guide": ["仅做非一字首板纯锁F05；次日09:25挂-2.5%深吸，高开>+0.5%或低开<-3.5%弃；破-3.0%硬损。"],
         "chart_kind": "sys2_4charts",
     }
@@ -1749,7 +1749,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if t_raw <= 0.0 or (1.2 <= t_raw <= s2_c5["turnover_max"] + 1.0):
                     s2_ok = True
 
-        # 3) 🔥 V31.5 抗跌提纯备选（超短圣杯）初筛：修复早盘用原始换手误杀Bug，盘中一律用折算全天换手 est_turn！
+        # 3) 🔥 V31.6 抗跌提纯备选（超短圣杯）初筛：修复早盘用原始换手误杀Bug，盘中一律用折算全天换手 est_turn！
         s3_ok = False
         if USE_SYS3 and (not q.get("is_loss")) and (not is_zt_now) and q["close"] >= 2.5 and (20.0 <= mv <= 500.0) and (est_amt / 10000.0) >= 3000.0 and (-7.5 <= pct_v <= 9.5):
             t_s3_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
@@ -1758,7 +1758,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         if s1_ok or s2_ok or s3_ok:
             candidates.append((q, s1_ok, s2_ok, s3_ok))
 
-    # V31.5 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
+    # V31.6 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
     _s12_cands = [x for x in candidates if x[1] or x[2]]
     _s3_only = [x for x in candidates if (not x[1]) and (not x[2]) and x[3]]
     if len(_s3_only) > 360:
@@ -2174,7 +2174,7 @@ def main():
         if _hc > 0 and _c not in holdings_vault:
             _hd = str(_x.get("hold_date") or "").strip()[:10]
             _sd = _sold_latest_date.get(_c, "")
-            # V31.5 防卖出复活护盾：若该股已在 trade_ledger.json 平仓且未在 holdings.json 重新买入，直接清掉残留持仓标，绝不复活！
+            # V31.6 防卖出复活护盾：若该股已在 trade_ledger.json 平仓且未在 holdings.json 重新买入，直接清掉残留持仓标，绝不复活！
             if _sd and ((not _hd) or _sd >= _hd):
                 for _hk in ("hold_cost", "hold_peak", "hold_dd_pct", "hold_half_sell_px", "hold_date", "hold_strategy_id", "exit_profile"):
                     _x.pop(_hk, None)
@@ -2332,7 +2332,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V31.5_SHARE", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V31.6_ONECLICK", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2852,7 +2852,7 @@ def main():
             "lw_keep": primary_card.get("status") != "REJECT",
         })
 
-    # V31.5 铁律：严禁后端自动删票！所有选出来的股票原封不动保留展示，仅由用户手动删除或确认卖出平仓移出！
+    # V31.6 铁律：严禁后端自动删票！所有选出来的股票原封不动保留展示，仅由用户手动删除或确认卖出平仓移出！
 
     if pool_dirty:
         save_pool(pool)
@@ -2948,7 +2948,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V31.5_SHARE",
+        "version": "V31.6_ONECLICK",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,

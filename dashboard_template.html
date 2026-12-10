@@ -4629,26 +4629,18 @@ html[data-theme="apple_ios"] .v276-top1-banner {
 
 
 
-  <!-- V31.6 单文件全自动原子升级舱（支持 🖼️图片升级包.png + 📄.json.txt + 📋剪贴板三通道） -->
+  <!-- V31.6 单文件全自动原子升级舱（选 1 个升级包，0 复制粘贴自动覆盖全部文件并跑绿上线） -->
   <div class="modal-bg" id="upgradeBundleModal" onclick="if(event.target===this && !UPGRADE_BUSY) closeModal('upgradeBundleModal')">
     <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>📦 一键升级系统（支持选图片包 · 选TXT · 剪贴板）</h3>
+        <h3>📦 一键升级系统（单文件全自动同步 · 告别逐个复制）</h3>
         <button class="modal-x" onclick="if(!UPGRADE_BUSY) closeModal('upgradeBundleModal')">✕</button>
       </div>
-      <p style="margin-bottom:8px;">选中我发你的 <b>1 个升级包</b>（<b>安卓 APP 里直接选「🖼️ 升级包图片 .png」</b>，手机浏览器可选 <b>.png 或 .json.txt</b>），自动校验并原子化覆盖全部文件（<b>绝不碰持仓、自选与交割账本</b>）。</p>
-      <input type="file" id="upgradeBundleInput" style="display:none" onchange="handleUpgradeBundleFile(this)">
+      <p style="margin-bottom:9px;">以后无论改几个文件，只需点下方选中我发你的那 <b>1 个升级包（release_bundle_xxx.json.txt）</b>，系统将自动校验完整性、原子化一次性覆盖到 GitHub 仓库并自动触发云端重算上线（<b>绝对不碰你的持仓、自选与交割账本</b>）。</p>
+      <input type="file" id="upgradeBundleInput" accept=".txt,.json,text/plain,application/json,*/*" style="display:none" onchange="handleUpgradeBundleFile(this)">
       <div class="up-drop-box" onclick="if(!UPGRADE_BUSY) document.getElementById('upgradeBundleInput').click()">
-        <div style="font-size:13.8px;font-weight:900;color:var(--accent);margin-bottom:3px;" id="upDropTitle">📁 点这里选择升级包（🖼️升级包图片.png 或 📄.json.txt）</div>
-        <div style="font-size:11.1px;color:var(--txt-3);" id="upDropSub">安卓 APP 只能选图片时，直接从相册选「升级包卡片图」即可一键升级</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 9px 0;">
-        <button type="button" class="pill-btn" onclick="importUpgradeFromClipboard()">📋 一键从剪贴板读取升级包</button>
-        <button type="button" class="pill-btn" onclick="toggleUpPasteBox()">✍️ 手动粘贴升级包文本</button>
-      </div>
-      <div id="upPasteWrap" style="display:none;margin-bottom:9px;">
-        <textarea id="upPasteInput" rows="3" placeholder="把 .json.txt 升级包里的全部文字粘贴到这里，再点下方解析…" style="margin-bottom:6px;font-size:12px;"></textarea>
-        <button type="button" class="btn btn-green" style="width:100%;padding:7px;" onclick="parseUpgradeBundleText(document.getElementById('upPasteInput').value, '手动粘贴内容')">✅ 解析粘贴的升级包</button>
+        <div style="font-size:14px;font-weight:900;color:var(--accent);margin-bottom:3px;" id="upDropTitle">📁 点这里选择升级包文件（release_bundle_xxx.json.txt）</div>
+        <div style="font-size:11.2px;color:var(--txt-3);" id="upDropSub">支持手机「下载」目录直选 · 零复制粘贴 · 自动 SHA-256 校验防错</div>
       </div>
       <div id="upPreviewWrap" style="display:none;">
         <div id="upBundleMeta" style="font-size:12px;font-weight:800;color:var(--txt-1);margin-bottom:6px;line-height:1.5;"></div>
@@ -13288,76 +13280,20 @@ function openUpgradeBundleModal() {
   if (inp) inp.value = "";
   const pv = document.getElementById("upPreviewWrap");
   if (pv) pv.style.display = "none";
-  const pw = document.getElementById("upPasteWrap");
-  if (pw) pw.style.display = "none";
-  const pi = document.getElementById("upPasteInput");
-  if (pi) pi.value = "";
   const lg = document.getElementById("upLogBox");
   if (lg) { lg.innerHTML = ""; lg.classList.remove("show"); }
   const t = document.getElementById("upDropTitle");
-  if (t) t.textContent = "📁 点这里选择升级包（🖼️升级包图片.png 或 📄.json.txt）";
+  if (t) t.textContent = "📁 点这里选择升级包文件（release_bundle_xxx.json.txt）";
   const s = document.getElementById("upDropSub");
-  if (s) s.textContent = "安卓 APP 只能选图片时，直接从相册选「升级包卡片图」即可一键升级";
+  if (s) s.textContent = "支持手机「下载」目录直选 · 零复制粘贴 · 自动 SHA-256 校验防错";
   const btn = document.getElementById("btnUpExec");
   if (btn) { btn.disabled = true; btn.textContent = "🚀 一键推送并自动上线"; }
   openModal("upgradeBundleModal");
 }
 
-function toggleUpPasteBox() {
-  const pw = document.getElementById("upPasteWrap");
-  if (!pw) return;
-  pw.style.display = (pw.style.display === "none" || !pw.style.display) ? "block" : "none";
-}
-
-async function importUpgradeFromClipboard() {
-  if (UPGRADE_BUSY) return;
-  try {
-    if (!navigator.clipboard || !navigator.clipboard.readText) {
-      toggleUpPasteBox();
-      return showToast("ℹ️ 当前环境需手动粘贴，已在下方展开粘贴框", "warn", 3200);
-    }
-    const txt = await navigator.clipboard.readText();
-    if (!txt || !txt.trim()) {
-      toggleUpPasteBox();
-      return showToast("⚠️ 剪贴板为空，请先复制升级包内容或展开粘贴框粘贴", "warn", 3200);
-    }
-    await parseUpgradeBundleText(txt, "剪贴板升级包");
-  } catch (e) {
-    toggleUpPasteBox();
-    showToast("ℹ️ 剪贴板权限受限，请直接粘贴到下方输入框点解析", "warn", 3500);
-  }
-}
-
-async function _extractBundleTextFromFile(file) {
-  const buf = await file.arrayBuffer();
-  const u8 = new Uint8Array(buf);
-  const isPng = u8.length > 16 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47;
-  if (isPng) {
-    let off = 8;
-    while (off + 12 <= u8.length) {
-      const len = (u8[off] * 16777216) + ((u8[off + 1] << 16) | (u8[off + 2] << 8) | u8[off + 3]);
-      const type = String.fromCharCode(u8[off + 4], u8[off + 5], u8[off + 6], u8[off + 7]);
-      if (type === "dWLb" && len > 0 && off + 8 + len <= u8.length) {
-        return new TextDecoder("utf-8").decode(u8.subarray(off + 8, off + 8 + len));
-      }
-      if (len < 0 || off + 12 + len > u8.length) break;
-      off += 12 + len;
-      if (type === "IEND") break;
-    }
-    const markerA = "DWL_BUNDLE_JSON_START:";
-    const markerB = ":DWL_BUNDLE_JSON_END";
-    const latin = new TextDecoder("latin1").decode(u8);
-    const sIdx = latin.indexOf(markerA);
-    const eIdx = latin.lastIndexOf(markerB);
-    if (sIdx !== -1 && eIdx > sIdx) {
-      return new TextDecoder("utf-8").decode(u8.subarray(sIdx + markerA.length, eIdx));
-    }
-    throw new Error("这张图片不是驾驶舱升级包图片（未检测到升级数据块，请确认选的是原图文件）");
-  }
-  return new TextDecoder("utf-8").decode(u8);
-}
-
-async function parseUpgradeBundleText(rawText, sourceLabel) {
+async function handleUpgradeBundleFile(inputEl) {
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) return;
   const btn = document.getElementById("btnUpExec");
   const pv = document.getElementById("upPreviewWrap");
   const meta = document.getElementById("upBundleMeta");
@@ -13367,7 +13303,8 @@ async function parseUpgradeBundleText(rawText, sourceLabel) {
   PARSED_UPGRADE_BUNDLE = null;
   if (btn) btn.disabled = true;
   try {
-    const obj = JSON.parse(String(rawText || "").trim());
+    const raw = await file.text();
+    const obj = JSON.parse(raw);
     if (!obj || obj.format !== "DWL_RELEASE_BUNDLE_V1" || !Array.isArray(obj.files) || !obj.files.length) {
       throw new Error("不是有效的驾驶舱单文件升级包（缺少 DWL_RELEASE_BUNDLE_V1 标识）");
     }
@@ -13398,30 +13335,15 @@ async function parseUpgradeBundleText(rawText, sourceLabel) {
       rowsHtml.push(`<div class="up-file-row"><span style="font-weight:800;color:var(--txt-1);">${esc(p)}</span><span class="num" style="color:var(--down);font-weight:700;">${kb} KB · ${hashOk}</span></div>`);
     }
     PARSED_UPGRADE_BUNDLE = { version: String(obj.version || "NEW"), notes: String(obj.notes || ""), files: validFiles };
-    if (t) t.textContent = `✅ 已加载升级包：${sourceLabel || "升级包"}`;
+    if (t) t.textContent = `✅ 已加载升级包：${file.name}`;
     if (s) s.textContent = `共 ${validFiles.length} 个文件全部通过完整性校验 · 点下方按钮一键覆盖`;
     if (meta) meta.innerHTML = `🔖 目标版本：<span style="color:var(--accent);">${esc(PARSED_UPGRADE_BUNDLE.version)}</span><br><span style="font-size:11.2px;font-weight:600;color:var(--txt-2);">${esc(PARSED_UPGRADE_BUNDLE.notes)}</span>`;
     if (flist) flist.innerHTML = rowsHtml.join("");
     if (pv) pv.style.display = "block";
-    const pw = document.getElementById("upPasteWrap");
-    if (pw) pw.style.display = "none";
     if (btn) btn.disabled = false;
   } catch (e) {
     if (pv) pv.style.display = "none";
     showToast(`❌ 升级包校验失败：${esc(e.message)}`, "err", 5500);
-  }
-}
-
-async function handleUpgradeBundleFile(inputEl) {
-  const file = inputEl && inputEl.files && inputEl.files[0];
-  if (!file) return;
-  try {
-    const raw = await _extractBundleTextFromFile(file);
-    await parseUpgradeBundleText(raw, file.name);
-  } catch (e) {
-    const pv = document.getElementById("upPreviewWrap");
-    if (pv) pv.style.display = "none";
-    showToast(`❌ 读取升级包失败：${esc(e.message)}`, "err", 5500);
   }
 }
 
