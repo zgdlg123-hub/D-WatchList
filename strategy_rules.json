@@ -1,7 +1,7 @@
 {
-  "version": "V32.0_DETAIL_FLAT20",
+  "version": "V34.0_FOUR_LINES_PRO",
   "updated_at": "2026-12-10",
-  "description": "三核实战驾驶舱 V32.0 定版（详情页彻底去折叠：走势主图/筹码与顶压/专属四联图/体检与纪律一页全显；10日连续分时曲线升级为20日连续分时曲线并修复顶部索引与右侧标尺截断；评价顶部重构为一体化4列数据矩阵与全宽对称买卖行动条）",
+  "description": "V34.0 四线全集成·单一仲裁零冲突实盘驾驶舱（P1首板低开四金 + P2跳空圣杯K>=3 铁血双剑主战 + P3圣杯钻石核补位 + P4四核纯血起势观察，统一R0排序与E4/E3收盘止损快刀）",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -204,5 +204,150 @@
     "dump_pct": -5.0,
     "overheat_pct": 15.0,
     "overheat_turn_pct": 15.0
+  },
+  "gap_sanctuary": {
+    "enabled": true,
+    "name": "跳空不补·五金圣杯",
+    "min_gap_pct": 1.0,
+    "hold_prev_high_tol_pct": 0.0,
+    "ov05_max_pct": 12.0,
+    "res_dist_min_pct": 4.0,
+    "pos250_max_pct": 50.0,
+    "winner_max_pct": 70.0,
+    "turn_min_pct": 2.0,
+    "turn_max_pct": 8.0,
+    "vr5_min": 1.05,
+    "vr5_max": 2.1,
+    "open_min_pct": -3.5,
+    "open_max_pct": 0.0,
+    "close_stop_pct": -3.0,
+    "hard_nuke_pct": -6.5,
+    "auc_sell_pct": 2.0,
+    "tp_pct": 4.0,
+    "max_hold_days": 2,
+    "pos_pct_default": 33,
+    "pos_pct_2slot": 50
+  },
+  "four_lines": {
+    "enabled": true,
+    "slots_default": 3,
+    "slots_focused": 2,
+    "ranking_mode": "R0_ORIG_SCORE",
+    "ranking_note": "同日多票平等按 R0 综合安全分从高到低挑选（近套轻+距压远+低位+高弹性），空几槽买前几只",
+    "exits": {
+      "E4_30_50_2D": {
+        "name": "E4收盘止损快刀(+5%冠军)",
+        "auc_sell_pct": 2.5,
+        "tp_pct": 5.0,
+        "hard_nuke_pct": -6.5,
+        "close_stop_pct": -3.0,
+        "max_hold_days": 2,
+        "zt_extend": true,
+        "rule_cn": "次日竞价>=+2.5%跑 / 盘中+5.0%止盈 / 盘中只防-6.5%核 / 14:55收盘破-3.0%砍 / 满2日清(涨停顺延)"
+      },
+      "E3_45_45_2D": {
+        "name": "E3防假摔宽损快刀",
+        "auc_sell_pct": 2.0,
+        "tp_pct": 4.5,
+        "hard_nuke_pct": -4.5,
+        "close_stop_pct": null,
+        "max_hold_days": 2,
+        "zt_extend": true,
+        "rule_cn": "次日竞价>=+2.0%跑 / 盘中+4.5%止盈 / 盘中-4.5%宽损 / 满2日清(涨停顺延)"
+      }
+    },
+    "lines": {
+      "P1_ZT_LOW": {
+        "priority": 1,
+        "role": "main",
+        "role_cn": "主战1号·头号主力",
+        "badge": "🥇P1首板低开",
+        "name": "首板低开四金",
+        "buy_lo_pct": -4.5,
+        "buy_hi_pct": -1.0,
+        "weekdays": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "weekday_cn": "全周周一~周五",
+        "need_k": 0,
+        "exit_code": "E4_30_50_2D",
+        "win_cn": "实胜59.0% · 7/7年全正 · 3仓+140%(2仓+256%)",
+        "t0_cn": "非一字首板 + 60日涨<=25% + 近0~5%套<=15% + 换手3~10% + 日均>=5000万",
+        "buy_cn": "次日09:25集合竞价低开 -4.5%~-1.0% 直接买（平/红开弃）"
+      },
+      "P2_GAP_K3": {
+        "priority": 2,
+        "role": "main",
+        "role_cn": "主战2号·共振主战",
+        "badge": "🥈P2跳空圣杯",
+        "name": "跳空不补圣杯",
+        "buy_lo_pct": -3.5,
+        "buy_hi_pct": 0.0,
+        "sweet_lo_pct": -3.0,
+        "sweet_hi_pct": -0.5,
+        "weekdays": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "weekday_cn": "周二~周五(避周一)",
+        "need_k": 3,
+        "elite_weekdays": [
+          3,
+          4
+        ],
+        "elite_turn_max": 6.0,
+        "exit_code": "E4_30_50_2D",
+        "win_cn": "实胜65.0%(周四五84.6%) · 7/7年全正 · 回撤-8.0%",
+        "t0_cn": "跳空>=1.0%严不补昨高 + 年线<=50% + 获利<=70% + 近套<=12% + 换手2~8%",
+        "buy_cn": "避周一 · 次日09:25绿开 -3.5%~0.0% 且全市场绿开共振K>=3买（甜区-3.0~-0.5%）"
+      },
+      "P3_GRAIL_D": {
+        "priority": 3,
+        "role": "backup",
+        "role_cn": "补位3号·熊市护盾",
+        "badge": "🥉P3圣杯钻石",
+        "name": "超短圣杯钻石核",
+        "buy_lo_pct": -2.8,
+        "buy_hi_pct": -1.0,
+        "weekdays": [
+          3,
+          4
+        ],
+        "weekday_cn": "仅周四/周五",
+        "need_k": 0,
+        "exit_code": "E4_30_50_2D",
+        "win_cn": "独立实胜61.1% · 仅双剑空槽/熊市补位(不抢主战槽)",
+        "t0_cn": "年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14 + 5日企稳(-5~+5%)",
+        "buy_cn": "仅周四/周五 · 次日09:25钻石低开 -2.8%~-1.0%（双剑无票时轻仓补位）"
+      },
+      "P4_QUAD_K3": {
+        "priority": 4,
+        "role": "observe",
+        "role_cn": "观察4号·趋势参考",
+        "badge": "🏅P4四核起势",
+        "name": "四核纯血起势",
+        "buy_lo_pct": -3.5,
+        "buy_hi_pct": 0.5,
+        "weekdays": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "weekday_cn": "全周周一~周五",
+        "need_k": 3,
+        "exit_code": "E3_45_45_2D",
+        "win_cn": "实胜57.4% · 7/7年正 · 仅作备选观察(走E3宽损)",
+        "t0_cn": "阳线站均价(3~8.5%) + 年线<=60% + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
+        "buy_cn": "次日09:25竞价 -3.5%~+0.5% 且四核共振K>=3（仅作观察，不抢双剑槽）"
+      }
+    }
   }
 }
