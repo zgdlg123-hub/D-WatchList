@@ -798,8 +798,9 @@ def calc_six_dim_diag_score_py(
     lw_sci_level = "pending"
     lw_diag_cn = "尚未刷新明暗盘资金，请先一键刷新暗盘后再定好坏"
     if has_lw:
-        is_trap = bool(amt_now > 0 and mp_pct >= 3.5 and ap_pct <= -3.0 and div_pct <= -6.5)
-        is_heavy_dump = bool((amt_now > 0 and (tot_pct <= -4.5 or ap_pct <= -4.0)) or (amt_now <= 0 and tot_w <= -1500.0))
+        _lw_nf = v98.get_lw_noise_filter()
+        is_trap = bool(amt_now > 0 and mp_pct >= float(_lw_nf.get("extreme_trap_mp_pct", 5.0)) and ap_pct <= float(_lw_nf.get("extreme_trap_ap_pct", -4.5)) and div_pct <= float(_lw_nf.get("extreme_trap_div_pct", -9.0)))
+        is_heavy_dump = bool((amt_now > 0 and (tot_pct <= float(_lw_nf.get("extreme_outflow_pct", -6.0)) or ap_pct <= float(_lw_nf.get("extreme_ap_outflow_pct", -5.5)))) or (amt_now <= 0 and tot_w <= -2500.0))
         if is_trap or is_heavy_dump:
             s5 = 0
             lw_sci_level = "red"
@@ -1528,7 +1529,16 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             is_low_val = bool(q.get("is_low_val", False))
             rk = v98.eval_engine_keyword(s, i, pick_kw_flags, is_loss=is_loss, is_low_val=is_low_val, market_breadth=market_breadth, mv=mv)
             if rk.get("passed") and int(rk.get("score", 0)) >= V14_MIN_TECH_SCORE:
-                s1_hit = (q, rk["pool"], float(rk.get("v156_score") or rk["score"]), [], None)
+                _r_s1a_sc = v98.get_pool_rule("S1A")
+                _vr_lo = float(_r_s1a_sc.get("vr5_sweet_min", 1.2))
+                _vr_hi = float(_r_s1a_sc.get("vr5_sweet_max", 2.0))
+                _vr5_cur = v98.to_float(s["vr5"][i], 1.5)
+                _vwh_cur = bool(s["vwap_hold"][i])
+                _ush_cur = v98.to_float(s["upper_shd"][i], 0.3)
+                _amt_min_w = float((v98.STRATEGY_RULES.get("filters") or {}).get("min_avg_amt20_wan", 5000.0))
+                _amt_cur_w = float(s["est_amt"][i]) / 10000.0
+                if rk["pool"] == "ORTHO_QI" or ((_vr_lo <= _vr5_cur < _vr_hi) and _vwh_cur and (_ush_cur < 0.25) and (_amt_cur_w >= _amt_min_w * 0.9)):
+                    s1_hit = (q, rk["pool"], float(rk.get("v156_score") or rk["score"]), [], None)
 
         s2_hits = []
         if s2_ok and len(df) >= 130:
@@ -1566,8 +1576,23 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     _is_l_q = bool(q.get("is_loss", False))
                     _da_q = v98.build_chip_deep_audit(df_ohlcv=df, res={"close": _ci, "pos_250": _p250, "gain60": _g60, "is_loss": _is_l_q}, lw_eval={}, sector_info={}, ruler=None, is_holding=False)
                     _d6_q = calc_six_dim_diag_score_py(df, {"close": _ci, "pos_250": _p250, "gain60": _g60, "is_loss": _is_l_q, "lights": 3, "vr5": _vr5_q}, _da_q, {}, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
-                    if (not _is_l_q) and int(_d6_q.get("pre_total") or 0) >= 80 and not bool(_d6_q.get("is_zombie")):
-                        s3_hit = (q, int(_d6_q.get("pre_total") or 80), bool(_d6_q.get("is_stable")))
+                    _r_s3_p = v98.get_pool_rule("S3")
+                    _s3_lo = int(_r_s3_p.get("sweet_min", 80))
+                    _s3_hi = int(_r_s3_p.get("sweet_max", 83))
+                    _pre_q = int(_d6_q.get("pre_total") or 0)
+                    _ov05_q = v98.to_float((_da_q or {}).get("ov_0_5_pct"), 15.0)
+                    _is_st_q = bool(_d6_q.get("is_stable"))
+                    _is_up_q = bool(_ci >= float(df["open"].iloc[-1]) * 0.998)
+                    _amt20_q = v98.to_float(_d6_q.get("avg_amt20_wan"), 0.0)
+                    _min_a_q = float((v98.STRATEGY_RULES.get("filters") or {}).get("min_avg_amt20_wan", 5000.0))
+                    if (
+                        (not _is_l_q) and (_s3_lo <= _pre_q <= _s3_hi)
+                        and (not bool(_d6_q.get("is_zombie"))) and (_amt20_q >= _min_a_q)
+                        and ((not _r_s3_p.get("require_stable", True)) or _is_st_q)
+                        and (_ov05_q <= float(_r_s3_p.get("max_ov05_pct", 10.0)))
+                        and ((not _r_s3_p.get("require_vwap_or_yang", True)) or _is_up_q)
+                    ):
+                        s3_hit = (q, _pre_q, _is_st_q)
             except Exception:
                 pass
         if (s1_hit is None) and (not s2_hits) and (s3_hit is None):
@@ -1599,7 +1624,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     s2_flat_hits.append(h_copy)
 
     # 1) 🏆 V26.2 四核1~4级全量配额（四核1级低灯/底转启 · 四核2级正交高频启 · 四核3级强突深水 · 四核4级封神纯启）
-    s1_quotas = [("LOW_QI", 8), ("DI_TO_QI", 8), ("ORTHO_QI", 10), ("TU_DEEP", 6), ("PRIME_QI", 6)]
+    s1_quotas = [("LOW_QI", 8), ("DI_TO_QI", 8), ("TU_DEEP", 6), ("PRIME_QI", 6)] + ([("ORTHO_QI", 8)] if bool(v98.get_pool_rule("S1B").get("enabled", False)) else [])
     if use_prep:
         s1_quotas.append(("COIL_PREP", 4))
     picked_s1_tuples, seen_s1, s1_counts = [], set(), {}
@@ -1637,7 +1662,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     # 3) 🔥 V25.1 第三套超短圣杯(CDG)配额：企稳优先 + M6>=80 取 Top 10
     s3_raw_hits.sort(key=lambda x: (1 if x[2] else 0, x[1]), reverse=True)
-    picked_s3_tuples = s3_raw_hits[:10]
+    picked_s3_tuples = s3_raw_hits[:6]
     s1_by_code = {str(t[0]["code"]).strip(): t for t in picked_s1_tuples}
     s2_by_code = {str(t[0]["code"]).strip(): t for t in picked_s2_tuples}
     s3_by_code = {str(t[0]["code"]).strip(): t for t in picked_s3_tuples}
@@ -1675,7 +1700,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     _df_chk = res.get("_df_ref")
                     _da_chk = v98.build_chip_deep_audit(df_ohlcv=_df_chk, res=res, lw_eval={}, sector_info={}, ruler=None, is_holding=False)
                     _d6_chk = calc_six_dim_diag_score_py(_df_chk, res, _da_chk, {}, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
-                    if (not bool(res.get("is_loss"))) and int(_d6_chk.get("pre_total") or 0) >= 80 and not bool(_d6_chk.get("is_zombie")):
+                    if (not bool(res.get("is_loss"))) and (80 <= int(_d6_chk.get("pre_total") or 0) <= 83) and bool(_d6_chk.get("is_stable")) and (v98.to_float((_da_chk or {}).get("ov_0_5_pct"), 15.0) <= float(v98.get_pool_rule("S3").get("max_ov05_pct", 10.0))) and not bool(_d6_chk.get("is_zombie")):
                         res["_is_s3_cdg"] = True
                         res["_s3_stable"] = bool(_d6_chk.get("is_stable"))
                         full_s1_picked.append(res)
@@ -2017,7 +2042,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V29.2_SSOT", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V31.0_SNIPER", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2397,7 +2422,8 @@ def main():
         _d6_pre = int((diag_6d_obj or {}).get("pre_total") or 0)
         _d6_zmb = bool((diag_6d_obj or {}).get("is_zombie", False))
         # V25.10 终极提纯硬线：验前底分>=80 + 非亏损 + 非僵尸股（砍掉78~79分与亏损杂票）
-        sys3_active = bool(_d6_pre >= 80 and (not _d6_zmb) and (not bool(res.get("is_loss"))))
+        _s3_ov05_r = v98.to_float((deep_audit_full or {}).get("ov_0_5_pct"), 12.0)
+        sys3_active = bool((80 <= _d6_pre <= 83) and bool((diag_6d_obj or {}).get("is_stable", False)) and (_s3_ov05_r <= float(v98.get_pool_rule("S3").get("max_ov05_pct", 10.0))) and (not _d6_zmb) and (not bool(res.get("is_loss"))))
         dual_resonance = bool(
             sys1_active and sys2_active
             and sys1_card.get("status") not in ("REJECT",)
@@ -2696,7 +2722,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V29.2_SSOT",
+        "version": "V31.0_SNIPER",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
