@@ -543,17 +543,43 @@ def merge_and_write_report(shards_dir: str, report_out: str, inline_payloads=Non
     lines.append("=" * 128)
 
     report = "\n".join(lines)
-    targets = [report_out]
-    if report_out == "backtest_t1_6y_report.txt":
-        targets.append(os.path.join("docs", "backtest_t1_6y_report.txt"))
+    summary_lines = [
+        f"## V32.1 临界潜伏池 6 年全主板 20 路并发零水分回测摘要 ({get_bj_now_str()})",
+        f"- 合并分片：{len(loaded_by_idx)} 片 ｜ 有效非亏损主板：{total_stocks} 只 ｜ 日K总量：{total_bars:,} 根 ｜ 最慢分片：{max_sec:.1f}s",
+        f"- 真实摩擦：正常 {FRIC_NORMAL*100:.2f}% / 止损 {FRIC_STOP*100:.2f}% / 点火追击额外 +{CHASE_SLIP*100:.2f}% / 挂单穿价 {DIP_PIERCE*100:.2f}%",
+        "",
+        "### 🏆 自动裁决 Top 5 临界潜伏池组合（样本 >= 60 笔）",
+    ]
+    if ranked:
+        for idx, ((pm, em, xm), st) in enumerate(ranked[:5], 1):
+            summary_lines.append(
+                f"{idx}. **{pm} × {em} × {xm}**｜{st['n']}笔｜胜率 {st['win']:.1f}% (W下 {st['w_lo']:.1f}%)｜"
+                f"均盈 {st['avg']:+.2f}%｜PF {st['pf']:.2f}｜盲均 {st['bl']:+.2f}%｜熊均 {st['br']:+.2f}%｜"
+                f"3仓复利 {st['tot_ret']:+.1f}%｜回撤 {st['max_dd']:.1f}%｜正年 {st['pos_yrs']}"
+            )
+    else:
+        summary_lines.append("- 本轮暂无样本 >= 60 笔的组合，请查看完整战报 `backtest_t1_6y_report.txt`。")
+    summary_txt = "\n".join(summary_lines) + "\n"
+
+    targets = [report_out, os.path.join("docs", "backtest_t1_6y_report.txt")]
+    targets = list(dict.fromkeys(targets))
     for tp in targets:
         d_dir = os.path.dirname(tp)
         if d_dir:
             os.makedirs(d_dir, exist_ok=True)
         with open(tp, "w", encoding="utf-8") as fp:
             fp.write(report)
+
+    summary_targets = [os.path.join("docs", "backtest_t1_6y_summary.txt"), "backtest_t1_6y_summary.txt"]
+    for stp in summary_targets:
+        d_dir = os.path.dirname(stp)
+        if d_dir:
+            os.makedirs(d_dir, exist_ok=True)
+        with open(stp, "w", encoding="utf-8") as fp:
+            fp.write(summary_txt)
+
     print(report, flush=True)
-    print(f"\n✅ 战报已同步写入：{' 与 '.join(targets)}", flush=True)
+    print(f"\n✅ 战报与摘要已同步写入：{' / '.join(targets + summary_targets)}", flush=True)
 
 
 def main():
