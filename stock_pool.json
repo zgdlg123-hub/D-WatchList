@@ -1,5 +1,13 @@
 [
   {
+    "code": "600172",
+    "name": "黄河旋风",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-10"
+  },
+  {
     "code": "603025",
     "name": "大豪科技",
     "group": "🥈P2跳空圣杯·共振主战",
@@ -10,7 +18,7 @@
     "fl_line": "P2_GAP_K3",
     "fl_signal_date": "2026-12-10",
     "fl_signal_close": 14.02,
-    "fl_r0_score": 92.0
+    "fl_r0_score": 92
   },
   {
     "code": "600684",
@@ -55,7 +63,7 @@
     "signal_prime5": true,
     "signal_pct": 4.66,
     "signal_win": 25.9,
-    "signal_turn": 2.0,
+    "signal_turn": 2,
     "real_industry": "化妆品"
   },
   {
@@ -74,8 +82,8 @@
         "code": "002059",
         "name": "云南旅游",
         "close": 4.09,
-        "score": 93.0,
-        "final_score": 93.0,
+        "score": 93,
+        "final_score": 93,
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 8.78,
         "pos_250": 22.3,
@@ -95,7 +103,7 @@
     ],
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 4.09,
-    "sys2_score": 93.0,
+    "sys2_score": 93,
     "real_industry": "旅游及景区"
   },
   {
@@ -153,8 +161,8 @@
         "code": "603027",
         "name": "千禾味业",
         "close": 7.66,
-        "score": 92.0,
-        "final_score": 92.0,
+        "score": 92,
+        "final_score": 92,
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 5.7,
         "pos_250": 26.8,
@@ -174,7 +182,7 @@
     ],
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 7.66,
-    "sys2_score": 92.0,
+    "sys2_score": 92,
     "real_industry": "调味发酵品Ⅱ"
   },
   {
