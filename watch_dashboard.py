@@ -8,14 +8,54 @@ import urllib.request
 
 import core_v98 as v98
 import laowang_engine as lw_eng
-try:
-    import sys2_core as s2_core
-except ImportError:
-    import v19_3_core_strategy as s2_core
-try:
-    import sys2_plugin as s2_plug
-except ImportError:
-    import sys2_plugin_v193 as s2_plug
+def _import_first_valid(mod_names, required_attrs):
+    fallback_mod = None
+    for _nm in mod_names:
+        try:
+            _m = __import__(_nm)
+            if fallback_mod is None:
+                fallback_mod = _m
+            if any(hasattr(_m, a) for a in required_attrs):
+                return _m
+        except ImportError:
+            continue
+    if fallback_mod is not None:
+        return fallback_mod
+    raise ImportError(f"无法导入模块: {' / '.join(mod_names)}")
+
+
+def _get_s2_cfg_parts(mod):
+    raw = {}
+    for _attr in ("SYS2_CONFIG", "V19_3_CONFIG", "V23_CONFIG", "S2_CONFIG", "CONFIG"):
+        _v = getattr(mod, _attr, None)
+        if isinstance(_v, dict) and _v:
+            raw = _v
+            break
+    g_raw = raw.get("global") if isinstance(raw.get("global"), dict) else {}
+    c5_raw = raw.get("COND_F05_LOCK") or raw.get("F05_LOCK") or raw.get("F05") or {}
+    if not isinstance(c5_raw, dict):
+        c5_raw = {}
+    s2_g = {
+        "min_price": float(g_raw.get("min_price", 2.5)),
+        "min_amt_wan": float(g_raw.get("min_amt_wan", 5000.0)),
+    }
+    s2_c5 = {
+        "default_exit_mode": str(c5_raw.get("default_exit_mode", "M4")),
+        "turnover_max": float(c5_raw.get("turnover_max", 18.0)),
+    }
+    return raw, s2_g, s2_c5
+
+
+def _is_mainboard_safe(code_str):
+    fn = getattr(s2_core, "is_mainboard_code", None)
+    if callable(fn):
+        return bool(fn(code_str))
+    c = str(code_str or "").strip()
+    return len(c) == 6 and c.startswith(("600", "601", "603", "605", "000", "001", "002", "003"))
+
+
+s2_core = _import_first_valid(("sys2_core", "v19_3_core_strategy"), ("eval_v19_3_two_conditions", "SYS2_CONFIG", "V19_3_CONFIG"))
+s2_plug = _import_first_valid(("sys2_plugin", "sys2_plugin_v193"), ("analyze_stock_sys2_v193", "get_sys2_plugin_manifest"))
 
 # ==============================================================================
 # V19.3 插件式双引擎同步调度底盘 (watch_dashboard.py)
@@ -47,7 +87,7 @@ USE_SYS1 = v98.env_flag("USE_SYS1", True)
 USE_SYS2 = v98.env_flag("USE_SYS2", True)
 USE_SYS3 = v98.env_flag("USE_SYS3", True)
 V19_RISK_MODE = os.environ.get("RISK_MODE", os.environ.get("V19_RISK_MODE", "conservative")).strip().lower()
-F05_EXIT_MODE = os.environ.get("F05_EXIT_MODE", (getattr(s2_core, "SYS2_CONFIG", None) or getattr(s2_core, "V19_3_CONFIG", {}))["COND_F05_LOCK"]["default_exit_mode"]).strip().upper()
+F05_EXIT_MODE = (os.environ.get("F05_EXIT_MODE") or _get_s2_cfg_parts(s2_core)[2]["default_exit_mode"] or "M4").strip().upper()
 
 FATAL_RISK_CODES = {1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 26}
 V14_MIN_TECH_SCORE = 30
@@ -1425,7 +1465,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         if "ST" in _nmz or _nmz.startswith("S") or "退" in _nmz:
             continue
         _cz = str(_qz.get("code") or "").strip()
-        if not s2_core.is_mainboard_code(_cz):
+        if not _is_mainboard_safe(_cz):
             continue
         _pcz, _clz = float(_qz.get("prev_close") or 0.0), float(_qz.get("close") or 0.0)
         if _pcz <= 0 or _clz <= 0:
@@ -1436,9 +1476,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             _today_zt_list.append(_cz)
     if isinstance(market_breadth, dict):
         market_breadth["zt_codes"] = _today_zt_list[:120]
-    _s2_cfg = (getattr(s2_core, "SYS2_CONFIG", None) or getattr(s2_core, "V19_3_CONFIG", {}))
-    s2_g = _s2_cfg["global"]
-    s2_c5 = _s2_cfg["COND_F05_LOCK"]
+    _s2_cfg, s2_g, s2_c5 = _get_s2_cfg_parts(s2_core)
     f01_enabled = False
     pure_3core_only = True
     candidates = []
@@ -1448,7 +1486,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         if "ST" in nm or nm.startswith("S") or "退" in nm:
             continue
         code_s = str(q.get("code") or "").strip()
-        if not s2_core.is_mainboard_code(code_s):
+        if not _is_mainboard_safe(code_s):
             continue
         if q["close"] <= 0 or q["prev_close"] <= 0:
             continue
