@@ -3,7 +3,7 @@
     "code": "001393",
     "name": "维通利",
     "hold_cost": 37.71,
-    "hold_peak": 38.11,
+    "hold_peak": 38.14,
     "hold_half_sell_px": null,
     "hold_date": "2026-12-10",
     "strategy_id": "sys1_quad",

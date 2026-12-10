@@ -1,5 +1,84 @@
 [
   {
+    "code": "000799",
+    "name": "酒鬼酒",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 33.14,
+    "res_price": 37.18,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "000799",
+        "name": "酒鬼酒",
+        "close": 35.04,
+        "score": 90.2,
+        "final_score": 90.2,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 6.16,
+        "pos_250": 18.8,
+        "gain60": 20.8,
+        "udv10": 1.39,
+        "stop_hard_px": 33.14,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 35.04,
+    "sys2_score": 90.2
+  },
+  {
+    "code": "603027",
+    "name": "千禾味业",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-10",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 7.25,
+    "res_price": 8.03,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "603027",
+        "name": "千禾味业",
+        "close": 7.66,
+        "score": 92.0,
+        "final_score": 92.0,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 4.6,
+        "pos_250": 26.8,
+        "gain60": 19.3,
+        "udv10": 2.74,
+        "stop_hard_px": 7.25,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-10",
+    "sys2_signal_close": 7.66,
+    "sys2_score": 92.0,
+    "real_industry": "调味发酵品Ⅱ"
+  },
+  {
     "code": "002922",
     "name": "伊戈尔",
     "group": "手动自选",
@@ -64,7 +143,7 @@
     "signal_turn": 7,
     "real_industry": "电网设备",
     "hold_cost": 37.71,
-    "hold_peak": 38.11,
+    "hold_peak": 38.14,
     "hold_date": "2026-12-10",
     "hold_strategy_id": "sys1_quad",
     "exit_profile": {
@@ -82,19 +161,19 @@
     "added_date": "2026-12-10",
     "hit_times": 1,
     "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 23.61,
-    "res_price": 25.63,
+    "def_price": 23.46,
+    "res_price": 25.47,
     "signal_pool": "ORTHO_QI",
     "signal_date": "2026-12-10",
-    "signal_close": 24.58,
+    "signal_close": 24.43,
     "signal_score": 53,
-    "signal_stop": 23.61,
+    "signal_stop": 23.46,
     "signal_word": "四核2级·正交启",
     "signal_reason": "主图+量资筹+强弱雷达",
     "signal_prime5": false,
-    "signal_pct": 4.33,
-    "signal_win": 37.1,
-    "signal_turn": 3,
+    "signal_pct": 3.69,
+    "signal_win": 35.0,
+    "signal_turn": 2.9,
     "real_industry": "化学制品"
   },
   {
