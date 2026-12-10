@@ -74,7 +74,7 @@ def _builtin_is_f05_report_mine_date(date_str: str) -> bool:
 
 
 def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct=None, sh_bull20=True, sh_ma60_safe=True, mkt_up_ok=True, nuke_safe=True, f05_exit_mode="M4"):
-    """内置 V31.2 首板纯锁 F05 兜底引擎（当仓库 sys2_core.py 缺函数/被误覆盖时自动接管，绝不崩流程）"""
+    """内置 V31.4 首板纯锁 F05 兜底引擎（当仓库 sys2_core.py 缺函数/被误覆盖时自动接管，绝不崩流程）"""
     if df_ohlcv is None or len(df_ohlcv) < 65:
         return []
     c = df_ohlcv["close"].to_numpy(dtype=float)
@@ -198,7 +198,7 @@ def _s2_get_manifest():
         "strategy_id": "sys2_v193",
         "room_name": "🔷 首板纯锁",
         "room_short": "首板纯锁",
-        "room_desc": "V31.2 首板纯锁 F05 狙击彩蛋（次日09:25挂-2.5%深水低吸，4日撑压/卖半骑龙）",
+        "room_desc": "V31.4 首板纯锁 F05 狙击彩蛋（次日09:25挂-2.5%深水低吸，4日撑压/卖半骑龙）",
         "quick_guide": ["仅做非一字首板纯锁F05；次日09:25挂-2.5%深吸，高开>+0.5%或低开<-3.5%弃；破-3.0%硬损。"],
         "chart_kind": "sys2_4charts",
     }
@@ -1749,7 +1749,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if t_raw <= 0.0 or (1.2 <= t_raw <= s2_c5["turnover_max"] + 1.0):
                     s2_ok = True
 
-        # 3) 🔥 V31.2 抗跌提纯备选（超短圣杯）初筛：修复早盘用原始换手误杀Bug，盘中一律用折算全天换手 est_turn！
+        # 3) 🔥 V31.4 抗跌提纯备选（超短圣杯）初筛：修复早盘用原始换手误杀Bug，盘中一律用折算全天换手 est_turn！
         s3_ok = False
         if USE_SYS3 and (not q.get("is_loss")) and (not is_zt_now) and q["close"] >= 2.5 and (20.0 <= mv <= 500.0) and (est_amt / 10000.0) >= 3000.0 and (-7.5 <= pct_v <= 9.5):
             t_s3_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
@@ -1758,7 +1758,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         if s1_ok or s2_ok or s3_ok:
             candidates.append((q, s1_ok, s2_ok, s3_ok))
 
-    # V31.2 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
+    # V31.4 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
     _s12_cands = [x for x in candidates if x[1] or x[2]]
     _s3_only = [x for x in candidates if (not x[1]) and (not x[2]) and x[3]]
     if len(_s3_only) > 360:
@@ -2310,7 +2310,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V31.2_FULLFIRE", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V31.4_STABLE", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2830,72 +2830,7 @@ def main():
             "lw_keep": primary_card.get("status") != "REJECT",
         })
 
-    # V25.8 80分硬线自动淘汰（严格按「加了暗盘后的终评分数」裁决；实盘持仓 + 自己手动添加的股票永久豁免不删！）
-    _pool_map_now = {str(x.get("code") or "").strip(): x for x in pool if isinstance(x, dict) and x.get("code")}
-    purged_b80 = set()
-    kept_rows = []
-    for _r in rows:
-        _c = str(_r.get("code") or "").strip()
-        _p_it = _pool_map_now.get(_c) or {}
-        _is_h = bool(v98.to_float(_r.get("hold_cost"), 0.0) > 0)
-        _is_user_added = bool(
-            _r.get("user_added")
-            or _p_it.get("user_added")
-            or str(_r.get("source") or "") in ("manual", "smart")
-            or str(_p_it.get("source") or "") in ("manual", "smart")
-            or str(_r.get("group") or "") in ("手动自选", "一键智选")
-            or str(_p_it.get("group") or "") in ("手动自选", "一键智选")
-            or ("MANUAL" in (_r.get("systems") or []))
-        )
-        _mp_raw, _ap_raw = _r.get("lw_mingpan"), _r.get("lw_anpan")
-        _has_real_dp = bool(
-            (_r.get("lw_3layer") or {}).get("has_lw")
-            and ((_mp_raw not in (None, "")) or (_ap_raw not in (None, "")))
-            and (not _is_zero_lw_pair_py(_mp_raw, _ap_raw))
-        )
-        # 实盘持仓 / 自己添加的股票 / 尚未加上老王暗盘的新股 -> 一律保留绝不自动删除！
-        if _is_h or _is_user_added or (not _has_real_dp):
-            kept_rows.append(_r)
-            continue
-        # V26.2 分体系验前裸分最低合格线（彻底废除一刀切<80误杀四核好票！）
-        _pt_p = str(_r.get("pool_type") or "DIAG")
-        _lw_tier_p = str((_r.get("lw_3layer") or {}).get("tier") or "none")
-        _s1_st_p = str((_r.get("sys1_card") or {}).get("status") or "")
-        _s2_st_p = str((_r.get("sys2_card") or {}).get("status") or "")
-        _d6_obj = _r.get("diag_6d") or {}
-        _s1_pass = bool(
-            _r.get("sys1_active")
-            and (_pt_p in V19_TIER1_POOLS)
-            and (_pt_p != "ORTHO_QI" or int(_r.get("focus_score") or 0) >= 46)
-            and _s1_st_p != "REJECT"
-            and (_lw_tier_p != "red" or _s1_st_p == "LW_STANDBY")
-        )
-        _s2_pass = bool(
-            _r.get("sys2_active")
-            and float((_r.get("sys2_card") or {}).get("score") or 0.0) >= 85.0
-            and _s2_st_p != "REJECT"
-            and (_lw_tier_p != "red" or _s2_st_p == "LW_STANDBY")
-        )
-        _s3_pass = bool(
-            _r.get("sys3_active")
-            and int(_d6_obj.get("pre_total") or 0) >= 80
-            and str(_d6_obj.get("lw_sci_level") or "") != "red"
-            and _lw_tier_p != "red"
-        )
-        if not (_s1_pass or _s2_pass or _s3_pass):
-            purged_b80.add(_c)
-            charts_map.pop(_c, None)
-        else:
-            kept_rows.append(_r)
-    if purged_b80:
-        rows = kept_rows
-        pool = [x for x in pool if str(x.get("code") or "").strip() not in purged_b80]
-        pool_dirty = True
-        sys1_cnt = sum(1 for _r in rows if _r.get("sys1_active"))
-        sys2_cnt = sum(1 for _r in rows if _r.get("sys2_active"))
-        both_cnt = sum(1 for _r in rows if _r.get("dual_resonance"))
-        bs_cnt = sum(1 for _r in rows if _r.get("black_swan"))
-        print(f"🧹 [V26.2 分体系裸分合格线自动淘汰] 已移出 {len(purged_b80)} 只未达合格线或暗盘出逃的系统股（持仓与手动自选100%保留）：{sorted(purged_b80)}", flush=True)
+    # V31.4 铁律：严禁后端自动删票！所有选出来的股票原封不动保留展示，仅由用户手动删除或确认卖出平仓移出！
 
     if pool_dirty:
         save_pool(pool)
@@ -2991,7 +2926,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V31.2_FULLFIRE",
+        "version": "V31.4_STABLE",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
@@ -3054,6 +2989,12 @@ def main():
         ],
     }
     render_outputs(state_obj, charts_map)
+    try:
+        import forward_tracker as _ft
+        if hasattr(_ft, "run_forward_update"):
+            _ft.run_forward_update(state_obj=state_obj, qt_map=qt_map)
+    except Exception as _ft_err:
+        print(f"ℹ️ 前向分账同步跳过：{_ft_err}", flush=True)
     print(f"⚡ [耗时统计] 本次云端计算总耗时 {time.time() - _t0_all:.1f} 秒（复用缓存 {len(reusable_codes)} 只 / 精算 {len(need_calc)} 只）", flush=True)
 
 
