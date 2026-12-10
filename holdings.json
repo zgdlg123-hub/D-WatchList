@@ -13,5 +13,20 @@
       "rule_id": "sys1_v25_smart",
       "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
     }
+  },
+  "001393": {
+    "code": "001393",
+    "name": "维通利",
+    "hold_cost": 37.71,
+    "hold_peak": 37.71,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-10",
+    "strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_s1a_t1buf",
+      "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
+    },
+    "updated_at": "2026-12-10 11:21:26"
   }
 }
