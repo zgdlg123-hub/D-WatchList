@@ -74,7 +74,7 @@ def _builtin_is_f05_report_mine_date(date_str: str) -> bool:
 
 
 def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct=None, sh_bull20=True, sh_ma60_safe=True, mkt_up_ok=True, nuke_safe=True, f05_exit_mode="M4"):
-    """内置 V31.1 首板纯锁 F05 兜底引擎（当仓库 sys2_core.py 缺函数/被误覆盖时自动接管，绝不崩流程）"""
+    """内置 V31.2 首板纯锁 F05 兜底引擎（当仓库 sys2_core.py 缺函数/被误覆盖时自动接管，绝不崩流程）"""
     if df_ohlcv is None or len(df_ohlcv) < 65:
         return []
     c = df_ohlcv["close"].to_numpy(dtype=float)
@@ -100,7 +100,7 @@ def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct
     if _builtin_is_f05_report_mine_date(d_last):
         return []
     amt_wan = float(a[-1]) / 10000.0
-    if amt_wan < 5000.0 or (float_mv > 0 and float_mv < 19.0):
+    if amt_wan < 8000.0 or (float_mv > 0 and float_mv < 19.0):
         return []
     ma20 = float(c[-20:].mean())
     if ci < ma20:
@@ -108,14 +108,15 @@ def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct
     hi250 = float(h[-250:].max()) if len(h) >= 60 else hi
     lo250 = float(l[-250:].min()) if len(l) >= 60 else li
     p250 = (ci - lo250) / max(hi250 - lo250, 0.01) * 100.0
-    g60 = ((ci / float(c[-61]) - 1.0) * 100.0) if len(c) >= 61 and c[-61] > 0 else 0.0
+    llv60 = float(l[-60:].min()) if len(l) >= 60 else li
+    g60 = ((ci - llv60) / max(llv60, 0.01) * 100.0)
     tn = float(free_turnover_pct) if (free_turnover_pct is not None and float(free_turnover_pct) > 0) else 5.0
-    if not (2.5 <= tn <= 18.0 and p250 <= 72.0 and g60 <= 35.0):
+    if not (3.0 <= tn <= 10.0 and p250 <= 62.0 and g60 <= 25.0):
         return []
     up_v = [float(v[k]) for k in range(len(c) - 10, len(c)) if c[k] >= c[k - 1]]
     dn_v = [float(v[k]) for k in range(len(c) - 10, len(c)) if c[k] < c[k - 1]]
     udv10 = (sum(up_v) / len(up_v)) / max((sum(dn_v) / len(dn_v)) if dn_v else 1.0, 1.0) if up_v else 1.0
-    if udv10 < 1.05:
+    if udv10 < 1.25:
         return []
     score = round(min(96.0, max(82.0, 86.0 + (3.0 if 6.0 < tn <= 10.0 else 1.5) + min(udv10 - 1.0, 1.5) * 3.0 - max(0.0, p250 - 45.0) * 0.12)), 1)
     r_s2 = v98.get_pool_rule("S2")
@@ -197,7 +198,7 @@ def _s2_get_manifest():
         "strategy_id": "sys2_v193",
         "room_name": "🔷 首板纯锁",
         "room_short": "首板纯锁",
-        "room_desc": "V31.1 首板纯锁 F05 狙击彩蛋（次日09:25挂-2.5%深水低吸，4日撑压/卖半骑龙）",
+        "room_desc": "V31.2 首板纯锁 F05 狙击彩蛋（次日09:25挂-2.5%深水低吸，4日撑压/卖半骑龙）",
         "quick_guide": ["仅做非一字首板纯锁F05；次日09:25挂-2.5%深吸，高开>+0.5%或低开<-3.5%弃；破-3.0%硬损。"],
         "chart_kind": "sys2_4charts",
     }
@@ -1748,7 +1749,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if t_raw <= 0.0 or (1.2 <= t_raw <= s2_c5["turnover_max"] + 1.0):
                     s2_ok = True
 
-        # 3) 🔥 V31.1 抗跌提纯备选（超短圣杯）初筛：修复早盘用原始换手误杀Bug，盘中一律用折算全天换手 est_turn！
+        # 3) 🔥 V31.2 抗跌提纯备选（超短圣杯）初筛：修复早盘用原始换手误杀Bug，盘中一律用折算全天换手 est_turn！
         s3_ok = False
         if USE_SYS3 and (not q.get("is_loss")) and (not is_zt_now) and q["close"] >= 2.5 and (20.0 <= mv <= 500.0) and (est_amt / 10000.0) >= 3000.0 and (-7.5 <= pct_v <= 9.5):
             t_s3_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
@@ -1757,7 +1758,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         if s1_ok or s2_ok or s3_ok:
             candidates.append((q, s1_ok, s2_ok, s3_ok))
 
-    # V31.1 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
+    # V31.2 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
     _s12_cands = [x for x in candidates if x[1] or x[2]]
     _s3_only = [x for x in candidates if (not x[1]) and (not x[2]) and x[3]]
     if len(_s3_only) > 360:
@@ -1801,15 +1802,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             is_low_val = bool(q.get("is_low_val", False))
             rk = v98.eval_engine_keyword(s, i, pick_kw_flags, is_loss=is_loss, is_low_val=is_low_val, market_breadth=market_breadth, mv=mv)
             if rk.get("passed") and int(rk.get("score", 0)) >= V14_MIN_TECH_SCORE:
-                _r_s1a_sc = v98.get_pool_rule("S1A")
-                _vr_lo = float(_r_s1a_sc.get("vr5_sweet_min", 0.9))
-                _vr_hi = float(_r_s1a_sc.get("vr5_sweet_max", 3.0))
-                _ush_max = float(_r_s1a_sc.get("max_upper_shd", 0.35))
-                _vr5_cur = v98.to_float(s["vr5"][i], 1.5)
-                _vwh_cur = bool(s["vwap_hold"][i])
-                _ush_cur = v98.to_float(s["upper_shd"][i], 0.3)
-                if rk["pool"] == "ORTHO_QI" or ((is_early or (_vr_lo <= _vr5_cur <= _vr_hi)) and _vwh_cur and (_ush_cur < _ush_max)):
-                    s1_hit = (q, rk["pool"], float(rk.get("v156_score") or rk["score"]), [], None)
+                s1_hit = (q, rk["pool"], float(rk.get("v156_score") or rk["score"]), [], None)
 
         s2_hits = []
         if s2_ok and len(df) >= 130:
@@ -1840,7 +1833,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 _hi250 = float(_h_arr[-250:].max()) if len(_h_arr) >= 60 else _ci * 1.1
                 _lo250 = float(_l_arr[-250:].min()) if len(_l_arr) >= 60 else _ci * 0.9
                 _p250 = ((_ci - _lo250) / max(_hi250 - _lo250, 0.01) * 100.0)
-                _g60 = ((_ci / float(_c_arr[-61]) - 1.0) * 100.0) if len(_c_arr) >= 61 and _c_arr[-61] > 0 else 0.0
+                _llv60 = float(_l_arr[-60:].min()) if len(_l_arr) >= 60 else _lo250
+                _g60 = ((_ci - _llv60) / max(_llv60, 0.01) * 100.0)
                 if _p250 <= 55.0 and _g60 <= 20.0:
                     _v5_avg = float(_v_arr[-6:-1].mean()) if len(_v_arr) >= 6 else float(_v_arr[-1])
                     _vr5_q = round(float(_v_arr[-1]) / max(_v5_avg, 1.0), 2)
@@ -1897,7 +1891,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     s2_flat_hits.append(h_copy)
 
     # 1) 🏆 V26.2 四核1~4级全量配额（四核1级低灯/底转启 · 四核2级正交高频启 · 四核3级强突深水 · 四核4级封神纯启）
-    s1_quotas = [("LOW_QI", 8), ("DI_TO_QI", 8), ("TU_DEEP", 6), ("PRIME_QI", 6)] + ([("ORTHO_QI", 8)] if bool(v98.get_pool_rule("S1B").get("enabled", False)) else [])
+    s1_quotas = [("LOW_QI", 8), ("DI_TO_QI", 8), ("TU_DEEP", 6), ("PRIME_QI", 6)] + ([("ORTHO_QI", 10)] if bool(v98.get_pool_rule("S1B").get("enabled", True)) else [])
     if use_prep:
         s1_quotas.append(("COIL_PREP", 4))
     picked_s1_tuples, seen_s1, s1_counts = [], set(), {}
@@ -1917,7 +1911,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         s1_counts[p_key] = c_n
 
     # 2) 🎯 精锐高换手分歧首板狙击枪配额（王牌>10%换手优先）
-    s2_quotas = [("COND_F05_LOCK", 8)] + ([("COND_F01_VCP", 6)] if f01_enabled else [])
+    s2_quotas = [("COND_F05_LOCK", int(v98.get_pool_rule("S2").get("quota_top_n", 2)))] + ([("COND_F01_VCP", 6)] if f01_enabled else [])
     picked_s2_tuples, seen_s2, s2_counts = [], set(), {}
     for cid, lim in s2_quotas:
         sub = _s2_rank_candidates([h for h in s2_flat_hits if h.get("cond_id") == cid])
@@ -1935,7 +1929,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     # 3) 🔥 V25.1 第三套超短圣杯(CDG)配额：企稳优先 + M6>=80 取 Top 10
     s3_raw_hits.sort(key=lambda x: (1 if x[2] else 0, x[1]), reverse=True)
-    picked_s3_tuples = s3_raw_hits[:6]
+    picked_s3_tuples = s3_raw_hits[:int(v98.get_pool_rule("S3").get("quota_top_n", 8))]
     s1_by_code = {str(t[0]["code"]).strip(): t for t in picked_s1_tuples}
     s2_by_code = {str(t[0]["code"]).strip(): t for t in picked_s2_tuples}
     s3_by_code = {str(t[0]["code"]).strip(): t for t in picked_s3_tuples}
@@ -1973,7 +1967,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     _df_chk = res.get("_df_ref")
                     _da_chk = v98.build_chip_deep_audit(df_ohlcv=_df_chk, res=res, lw_eval={}, sector_info={}, ruler=None, is_holding=False)
                     _d6_chk = calc_six_dim_diag_score_py(_df_chk, res, _da_chk, {}, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
-                    if (not bool(res.get("is_loss"))) and (80 <= int(_d6_chk.get("pre_total") or 0) <= 83) and bool(_d6_chk.get("is_stable")) and (v98.to_float((_da_chk or {}).get("ov_0_5_pct"), 15.0) <= float(v98.get_pool_rule("S3").get("max_ov05_pct", 18.0))) and not bool(_d6_chk.get("is_zombie")):
+                    _r3c = v98.get_pool_rule("S3")
+                    if (not bool(res.get("is_loss"))) and (int(_r3c.get("sweet_min", 80)) <= int(_d6_chk.get("pre_total") or 0) <= int(_r3c.get("sweet_max", 85))) and ((not _r3c.get("require_stable", False)) or bool(_d6_chk.get("is_stable"))) and (v98.to_float((_da_chk or {}).get("ov_0_5_pct"), 15.0) <= float(_r3c.get("max_ov05_pct", 18.0))) and not bool(_d6_chk.get("is_zombie")):
                         res["_is_s3_cdg"] = True
                         res["_s3_stable"] = bool(_d6_chk.get("is_stable"))
                         full_s1_picked.append(res)
@@ -2315,7 +2310,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V31.1_SNIPER", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V31.2_FULLFIRE", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2696,7 +2691,8 @@ def main():
         _d6_zmb = bool((diag_6d_obj or {}).get("is_zombie", False))
         # V25.10 终极提纯硬线：验前底分>=80 + 非亏损 + 非僵尸股（砍掉78~79分与亏损杂票）
         _s3_ov05_r = v98.to_float((deep_audit_full or {}).get("ov_0_5_pct"), 12.0)
-        sys3_active = bool((80 <= _d6_pre <= 83) and bool((diag_6d_obj or {}).get("is_stable", False)) and (_s3_ov05_r <= float(v98.get_pool_rule("S3").get("max_ov05_pct", 18.0))) and (not _d6_zmb) and (not bool(res.get("is_loss"))))
+        _r3a = v98.get_pool_rule("S3")
+        sys3_active = bool((int(_r3a.get("sweet_min", 80)) <= _d6_pre <= int(_r3a.get("sweet_max", 85))) and ((not _r3a.get("require_stable", False)) or bool((diag_6d_obj or {}).get("is_stable", False))) and (_s3_ov05_r <= float(_r3a.get("max_ov05_pct", 18.0))) and (not _d6_zmb) and (not bool(res.get("is_loss"))))
         dual_resonance = bool(
             sys1_active and sys2_active
             and sys1_card.get("status") not in ("REJECT",)
@@ -2995,7 +2991,7 @@ def main():
             pass
 
     state_obj = {
-        "version": "V31.1_SNIPER",
+        "version": "V31.2_FULLFIRE",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
