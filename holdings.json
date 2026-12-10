@@ -1,19 +1,4 @@
 {
-  "002780": {
-    "code": "002780",
-    "name": "三夫户外",
-    "hold_cost": 11.92,
-    "hold_peak": 12.48,
-    "hold_dd_pct": 3.5,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-08",
-    "strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_v25_smart",
-      "rule_cn": "四核波段·V25一词一策(硬损-4.5%/+3.5%卖半顺5日线)"
-    }
-  },
   "001393": {
     "code": "001393",
     "name": "维通利",
