@@ -352,7 +352,7 @@
     "res_price": 9.41,
     "real_industry": "医药商业",
     "hold_cost": 8.823,
-    "hold_peak": 8.92,
+    "hold_peak": 8.95,
     "hold_date": "2026-12-09",
     "hold_strategy_id": "sys1_quad",
     "exit_profile": {
@@ -373,7 +373,7 @@
     "def_price": 11.82,
     "res_price": 12.92,
     "hold_cost": 11.92,
-    "hold_peak": 12.29,
+    "hold_peak": 12.39,
     "hold_date": "2026-12-08",
     "hold_strategy_id": "sys1_quad",
     "exit_profile": {
