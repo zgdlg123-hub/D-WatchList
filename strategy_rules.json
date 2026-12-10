@@ -1,7 +1,7 @@
 {
-  "version": "V35.0_BLACKGOLD_LUXURY",
+  "version": "V36.0_CLEAN_SLATE",
   "updated_at": "2026-12-11",
-  "description": "V35.0 黑金奢华旗舰重构版（修复四线点击联动+恢复永久东财资金排雷入口+作战清单100%同口径+零单边色条+纯粹曜黑鎏金视觉+5倍云端极速）",
+  "description": "V36.0 清旧建新旗舰重构版（全站唯一ISO星期1~5口径 + 4键极简黑金架构 + 四线三档分组 + 持仓/空仓详情彻底分家 + 临压<=3%绝对弃买 + 全量清旧缓存）",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -266,11 +266,11 @@
         "buy_lo_pct": -4.5,
         "buy_hi_pct": -1.0,
         "weekdays": [
-          0,
           1,
           2,
           3,
-          4
+          4,
+          5
         ],
         "weekday_cn": "全周周一~周五",
         "need_k": 0,
@@ -290,16 +290,16 @@
         "sweet_lo_pct": -3.0,
         "sweet_hi_pct": -0.5,
         "weekdays": [
-          1,
           2,
           3,
-          4
+          4,
+          5
         ],
         "weekday_cn": "周二~周五(避周一)",
         "need_k": 3,
         "elite_weekdays": [
-          3,
-          4
+          4,
+          5
         ],
         "elite_turn_max": 6.0,
         "exit_code": "E4_30_50_2D",
@@ -316,8 +316,8 @@
         "buy_lo_pct": -2.8,
         "buy_hi_pct": -1.0,
         "weekdays": [
-          3,
-          4
+          4,
+          5
         ],
         "weekday_cn": "仅周四/周五",
         "need_k": 0,
@@ -335,11 +335,11 @@
         "buy_lo_pct": -3.5,
         "buy_hi_pct": 0.5,
         "weekdays": [
-          0,
           1,
           2,
           3,
-          4
+          4,
+          5
         ],
         "weekday_cn": "全周周一~周五",
         "need_k": 3,
@@ -348,6 +348,8 @@
         "t0_cn": "阳线站均价(3~8.5%) + 年线<=60% + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
         "buy_cn": "次日09:25竞价 -3.5%~+0.5% 且四核共振K>=3（仅作观察，不抢双剑槽）"
       }
-    }
+    },
+    "weekday_schema": "ISO_1_TO_5",
+    "near_res_veto_pct": 3.0
   }
 }

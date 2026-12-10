@@ -310,7 +310,7 @@ EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual").strip()
 RUN_MODE = os.environ.get("RUN_MODE", "watch_only").strip() or "watch_only"
 SINGLE_CODE_RAW = os.environ.get("SINGLE_CODE", "").strip()
 FORCE_FULL_RECALC = v98.env_flag("FORCE_FULL_RECALC", False)
-CLEAR_OLD_AUTO = v98.env_flag("CLEAR_OLD_AUTO", False)
+CLEAR_OLD_AUTO = v98.env_flag("CLEAR_OLD_AUTO", True)
 USE_SYS1 = v98.env_flag("USE_SYS1", True)
 USE_SYS2 = v98.env_flag("USE_SYS2", True)
 USE_SYS3 = v98.env_flag("USE_SYS3", True)
@@ -1124,8 +1124,12 @@ def calc_six_dim_diag_score_py(
         if fin_bad:
             total = min(total, 35)
         total = max(5, min(100, int(round(total))))
-        if lw_sci_level == "red" or fin_bad or total < 62:
-            power_tier, grade, tone = "🔴 避雷", "异常出逃/排亏排毒否决·暂不介入", "bad"
+        if lw_sci_level == "red":
+            power_tier, grade, tone = "🔴 避雷", "暗盘异常出逃/明拉暗砸·暂不介入", "bad"
+        elif fin_bad:
+            power_tier, grade, tone = "🔴 排亏", "财报亏损排雷否决·暂不介入", "bad"
+        elif total < 62:
+            power_tier, grade, tone = "🟡 参考", "未达超短圣杯弹性标准(仅作参考)", "wait"
         elif pre_total >= 80 and lw_sci_level in ("strong", "good"):
             power_tier, grade, tone = "🔥 极强(S+)", "圣杯达标+主力吸筹·09:25低开-2.5~-0.5%直买/挂-1.5%(红开弃)", "good"
         elif pre_total >= 80 and lw_sci_level == "wash":
@@ -1384,6 +1388,8 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
+        return False
+    if str((prev_row or {}).get("schema_ver") or "") != "V36.0":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -2349,6 +2355,26 @@ def main():
     precomputed_df = {}
     precomputed_s2 = {}
     do_screen = (RUN_MODE == "screen_and_watch")
+    # V36.0 清旧建新：自动清理超过1个交易日的历史过期自动选股（严格保留全部实盘持仓、手动自选、一键智选与昨日T+1有效保护股）
+    _v36_clean_pool = []
+    _v36_purged_cnt = 0
+    for _px in pool:
+        _is_keep = (
+            (v98.to_float(_px.get("hold_cost"), 0.0) > 0)
+            or (_px.get("source") in ("manual", "smart"))
+            or (_px.get("group") == "一键智选")
+            or (str(_px.get("added_date") or "") >= str(trade_date))
+            or (count_trade_days_between(str(_px.get("fl_signal_date") or _px.get("signal_date") or _px.get("sys2_signal_date") or _px.get("added_date") or ""), trade_date, idx_map) <= 1)
+        )
+        if _is_keep:
+            _v36_clean_pool.append(_px)
+        else:
+            _v36_purged_cnt += 1
+    if _v36_purged_cnt > 0:
+        pool = _v36_clean_pool
+        pool_by_c = {str(x.get("code") or "").strip(): x for x in pool if isinstance(x, dict) and x.get("code")}
+        save_pool(pool)
+        print(f"🧹 V36.0 清旧建新：已自动清除 {_v36_purged_cnt} 只过期旧自动选股，保留 {len(pool)} 只有效持仓/自选/活跃策略股！", flush=True)
     # 非选股模式下跳过全市场5000股行业大表拉取（池内缺失行业由下方精准批量补齐），盘中保鲜省时提速
     stock_to_hy = v98.fetch_em_industry_maps() if do_screen else {}
     recent_trade_dates = sorted(idx_map.keys())[-15:]
@@ -2447,7 +2473,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V35.0_BLACKGOLD_LUXURY", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V36.0_CLEAN_SLATE", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2508,10 +2534,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V36.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V36.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -2946,7 +2972,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False,
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V36.0",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3085,22 +3111,24 @@ def main():
         "P2_GAP_K3": {"cnt": 0, "open_ok": 0, "k_ready": False},
         "P3_GRAIL_D": {"cnt": 0, "open_ok": 0},
         "P4_QUAD_K3": {"cnt": 0, "open_ok": 0, "k_ready": False},
-        "weekday": now_bj.weekday(),
+        "weekday": now_bj.isoweekday(),
+        "is_live_auction": bool(is_live_intraday),
     }
     for _rw in rows:
         _flm = _rw.get("four_lines") if isinstance(_rw.get("four_lines"), dict) else {}
         _opv = _rw.get("day_open_pct")
+        _is_t1_live = bool(is_live_intraday and _flm.get("is_t1"))
         for _lk in (_flm.get("hits") or []):
             if _lk in _fl_sum:
                 _fl_sum[_lk]["cnt"] += 1
                 _lc = ((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get(_lk) or {}
-                if _opv is not None and float(_lc.get("buy_lo_pct", -99)) <= float(_opv) <= float(_lc.get("buy_hi_pct", 99)):
+                if _is_t1_live and _opv is not None and float(_lc.get("buy_lo_pct", -99)) <= float(_opv) <= float(_lc.get("buy_hi_pct", 99)):
                     _fl_sum[_lk]["open_ok"] += 1
     _fl_sum["P2_GAP_K3"]["k_ready"] = bool(_fl_sum["P2_GAP_K3"]["open_ok"] >= 3)
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V35.0_BLACKGOLD_LUXURY",
+        "version": "V36.0_CLEAN_SLATE",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
