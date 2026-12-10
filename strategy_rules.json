@@ -1,7 +1,7 @@
 {
-  "version": "V31.2_FULLFIRE",
+  "version": "V31.4_STABLE",
   "updated_at": "2026-12-10",
-  "description": "三核实战驾驶舱 V31.2 方案B全火力定版（恢复S1B正交高频启全火力 + 解除S1A多余外层截杀 + 修复S3圣杯gain60口径打架并放宽至80~85分 + 首板S2严控Top2且单独归首板房不占首页主屏 + 防sys2_core崩溃兜底 + 均价误报清零）",
+  "description": "三核实战驾驶舱 V31.4 零漂移稳态＋双账本前向定版（彻底废除前后端自动删票与误杀墓碑 + 首页与资金排雷榜100%对齐零隐身 + 持仓防丢自动复活保险箱 + 单调时间戳防刷新飘动 + 全新前向分账：实盘持仓永久收益台账 & 精品股5日追踪第6日自动移出）",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -94,7 +94,7 @@
       "avoid_weekday": "MON",
       "pos_pct_default": 20,
       "quota_top_n": 2,
-      "hide_from_home_featured": true
+      "hide_from_home_featured": false
     },
     "S3": {
       "name": "超短圣杯·低位抗跌",
