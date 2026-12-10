@@ -1,7 +1,7 @@
 {
-  "version": "V36.0_CLEAN_SLATE",
+  "version": "V36.1_EXHAUSTIVE_VERIFIED",
   "updated_at": "2026-12-11",
-  "description": "V36.0 清旧建新旗舰重构版（全站唯一ISO星期1~5口径 + 4键极简黑金架构 + 四线三档分组 + 持仓/空仓详情彻底分家 + 临压<=3%绝对弃买 + 全量清旧缓存）",
+  "description": "V36.1 紧急修复黑屏+25号数学专家1204态全穷举验收版（补全getMacroGateState/诊股子标签/暗盘按钮实时计数，零缺失函数调用，全站4键极简黑金架构）",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
