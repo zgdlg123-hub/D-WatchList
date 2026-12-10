@@ -1,0 +1,24 @@
+{
+  "version": "V31.4",
+  "records": [
+    {
+      "id": "TRD_1796878278783_002780",
+      "code": "002780",
+      "name": "三夫户外",
+      "status": "CLOSED",
+      "buy_date": "2026-12-08",
+      "buy_price": 11.92,
+      "sell_date": "2026-12-10",
+      "sell_price": 12.92,
+      "last_price": 12.92,
+      "peak_price": 12.92,
+      "max_pct": 8.39,
+      "gross_pct": 8.39,
+      "net_pct": 8.19,
+      "strategy": "实盘平仓",
+      "note": "实盘止盈平仓",
+      "closed_at": "2026-12-10 12:51:18"
+    }
+  ],
+  "updated_at": "2026-12-10 12:51:22"
+}
