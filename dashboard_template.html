@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>狙击手实战驾驶舱 V31.6 · 主战狙击 × 抗跌备选 · 降噪纯净版</title>
+  <title>狙击手实战驾驶舱 V31.8 · 主战狙击 × 抗跌备选 · 降噪纯净版</title>
   <script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
   <script>
     (function fallbackEcharts(urls, idx) {
@@ -4173,6 +4173,26 @@ html[data-theme="apple_ios"] .v276-top1-banner {
       display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
     .share-hub-btn:active { transform: scale(0.97); }
+    .share-img-wrap {
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .share-img-wrap.show { display: flex; }
+    .share-img-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 8px; border-radius: 9px; background: var(--bg-card-2); border: 1px solid var(--border-subtle);
+      font-size: 11.2px; color: var(--txt-2);
+    }
+    .share-img-stage {
+      border: 1px solid var(--border-strong); border-radius: 11px; background: var(--input-bg);
+      padding: 6px; max-height: 54vh; overflow-y: auto; -webkit-overflow-scrolling: touch; text-align: center;
+    }
+    .share-img-stage img {
+      width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto;
+      -webkit-touch-callout: default; user-select: auto;
+    }
+    .share-img-hint {
+      font-size: 11px; font-weight: 800; color: var(--down); text-align: center; line-height: 1.45;
+    }
     .share-textarea {
       width: 100%; min-height: 250px; padding: 10px 11px; border-radius: 10px;
       border: 1.5px solid var(--border-strong); background: var(--input-bg); color: var(--input-txt);
@@ -4239,7 +4259,7 @@ html[data-theme="apple_ios"] .v276-top1-banner {
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title"><span class="brand-emblem"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.2 8.8 22 12 15.2 15.2 12 22 8.8 15.2 2 12 8.8 8.8 12 2"/></svg></span><span>三核驾驶舱</span><span class="th-ver-tag">V31.6</span></h1>
+          <h1 class="th-title"><span class="brand-emblem"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.2 8.8 22 12 15.2 15.2 12 22 8.8 15.2 2 12 8.8 8.8 12 2"/></svg></span><span>三核驾驶舱</span><span class="th-ver-tag">V31.8</span></h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">数据偏旧 · 点刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 时间 --</div>
@@ -4629,18 +4649,26 @@ html[data-theme="apple_ios"] .v276-top1-banner {
 
 
 
-  <!-- V31.6 单文件全自动原子升级舱（选 1 个升级包，0 复制粘贴自动覆盖全部文件并跑绿上线） -->
+  <!-- V31.6 单文件全自动原子升级舱（支持 🖼️图片升级包.png + 📄.json.txt + 📋剪贴板三通道） -->
   <div class="modal-bg" id="upgradeBundleModal" onclick="if(event.target===this && !UPGRADE_BUSY) closeModal('upgradeBundleModal')">
     <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>📦 一键升级系统（单文件全自动同步 · 告别逐个复制）</h3>
+        <h3>📦 一键升级系统（支持选图片包 · 选TXT · 剪贴板）</h3>
         <button class="modal-x" onclick="if(!UPGRADE_BUSY) closeModal('upgradeBundleModal')">✕</button>
       </div>
-      <p style="margin-bottom:9px;">以后无论改几个文件，只需点下方选中我发你的那 <b>1 个升级包（release_bundle_xxx.json.txt）</b>，系统将自动校验完整性、原子化一次性覆盖到 GitHub 仓库并自动触发云端重算上线（<b>绝对不碰你的持仓、自选与交割账本</b>）。</p>
-      <input type="file" id="upgradeBundleInput" accept=".txt,.json,text/plain,application/json,*/*" style="display:none" onchange="handleUpgradeBundleFile(this)">
+      <p style="margin-bottom:8px;">选中我发你的 <b>1 个升级包</b>（<b>安卓 APP 里直接选「🖼️ 升级包图片 .png」</b>，手机浏览器可选 <b>.png 或 .json.txt</b>），自动校验并原子化覆盖全部文件（<b>绝不碰持仓、自选与交割账本</b>）。</p>
+      <input type="file" id="upgradeBundleInput" style="display:none" onchange="handleUpgradeBundleFile(this)">
       <div class="up-drop-box" onclick="if(!UPGRADE_BUSY) document.getElementById('upgradeBundleInput').click()">
-        <div style="font-size:14px;font-weight:900;color:var(--accent);margin-bottom:3px;" id="upDropTitle">📁 点这里选择升级包文件（release_bundle_xxx.json.txt）</div>
-        <div style="font-size:11.2px;color:var(--txt-3);" id="upDropSub">支持手机「下载」目录直选 · 零复制粘贴 · 自动 SHA-256 校验防错</div>
+        <div style="font-size:13.8px;font-weight:900;color:var(--accent);margin-bottom:3px;" id="upDropTitle">📁 点这里选择升级包（🖼️升级包图片.png 或 📄.json.txt）</div>
+        <div style="font-size:11.1px;color:var(--txt-3);" id="upDropSub">安卓 APP 只能选图片时，直接从相册选「升级包卡片图」即可一键升级</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 9px 0;">
+        <button type="button" class="pill-btn" onclick="importUpgradeFromClipboard()">📋 一键从剪贴板读取升级包</button>
+        <button type="button" class="pill-btn" onclick="toggleUpPasteBox()">✍️ 手动粘贴升级包文本</button>
+      </div>
+      <div id="upPasteWrap" style="display:none;margin-bottom:9px;">
+        <textarea id="upPasteInput" rows="3" placeholder="把 .json.txt 升级包里的全部文字粘贴到这里，再点下方解析…" style="margin-bottom:6px;font-size:12px;"></textarea>
+        <button type="button" class="btn btn-green" style="width:100%;padding:7px;" onclick="parseUpgradeBundleText(document.getElementById('upPasteInput').value, '手动粘贴内容')">✅ 解析粘贴的升级包</button>
       </div>
       <div id="upPreviewWrap" style="display:none;">
         <div id="upBundleMeta" style="font-size:12px;font-weight:800;color:var(--txt-1);margin-bottom:6px;line-height:1.5;"></div>
@@ -4659,30 +4687,49 @@ html[data-theme="apple_ios"] .v276-top1-banner {
     </div>
   </div>
 
-  <!-- V31.6 精选股一键复制播报（剪贴板分享模块） -->
+  <!-- V31.8 精选股一键复制 & 一图总览海报分享模块（精简版 + 详细版 + 图片版三全保留） -->
   <div class="modal-bg" id="shareClipModal" onclick="if(event.target===this) closeModal('shareClipModal')">
     <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>📋 精选股一键复制播报（发给朋友 · 简洁明了）</h3>
+        <h3>📋 精选股分享（精简版 · 详细版 · 图片版）</h3>
         <button class="modal-x" onclick="closeModal('shareClipModal')">✕</button>
       </div>
-      <p style="margin-bottom:8px;">自动提炼当前选中股票的<b>名称代码、板块题材、现价涨幅、简明介绍与参考关注点</b>；点下方按钮一键复制，直接去微信/QQ粘贴发送。</p>
+      <p id="shareModalDesc" style="margin-bottom:8px;"><b>✨ 精简版</b>仅写「名称/代码/行业」；<b>📊 详细版</b>完整保留价格、涨幅、买区、风控、主营题材、明暗盘、距压力与东财链接；<b>🖼️ 图片版</b>将全部精选股压缩进 1 张高清图直接保存分享。</p>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px;">
         <div style="display:flex;flex-wrap:wrap;gap:5px;">
-          <button type="button" class="stab active" id="scModeSimple" onclick="setShareClipMode('simple')">✨ 精简分享(推荐)</button>
-          <button type="button" class="stab" id="scModeShort" onclick="setShareClipMode('short')">⚡ 极短速览</button>
-          <button type="button" class="stab" id="scModeFull" onclick="setShareClipMode('full')">📊 详细参数</button>
+          <button type="button" class="stab active" id="scModeSimple" onclick="setShareClipMode('simple')">✨ 精简版</button>
+          <button type="button" class="stab" id="scModeFull" onclick="setShareClipMode('full')">📊 详细版(全留)</button>
+          <button type="button" class="stab" id="scModeImage" onclick="setShareClipMode('image')">🖼️ 图片版(一图)</button>
+          <button type="button" class="stab" id="scModeShort" onclick="setShareClipMode('short')">⚡ 速览版</button>
         </div>
         <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.6px;font-weight:800;color:var(--txt-2);cursor:pointer;">
           <input type="checkbox" id="chkShareIncludeHold" onchange="refreshShareClipText()"> 包含我的持仓
         </label>
       </div>
       <textarea id="shareClipText" class="share-textarea" spellcheck="false"></textarea>
+      <div id="shareImgWrap" class="share-img-wrap">
+        <div class="share-img-toolbar">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+            <span style="font-weight:800;color:var(--txt-3);">图片样式：</span>
+            <button type="button" class="stab active" id="siStylePure" onclick="setShareImgStyle('pure')">精简(名/码/行业)</button>
+            <button type="button" class="stab" id="siStyleQuote" onclick="setShareImgStyle('quote')">行情(加价/幅)</button>
+            <button type="button" class="stab" id="siStyleDetail" onclick="setShareImgStyle('detail')">详细(加买区/风控)</button>
+          </div>
+          <span id="shareImgMeta" style="font-size:10.6px;color:var(--txt-3);font-weight:700;"></span>
+        </div>
+        <div class="share-img-stage">
+          <img id="sharePosterImg" src="" alt="精选股一图总览海报">
+        </div>
+        <div class="share-img-hint">💡 可点下方「💾 保存图片」下载，或直接<b>长按上方图片 → 保存到相册 / 转发好友</b></div>
+      </div>
       <div class="modal-acts" style="justify-content:space-between;">
         <button type="button" class="btn btn-gray" onclick="refreshShareClipText(true)">🔄 重新生成</button>
-        <div style="display:flex;gap:7px;">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button type="button" class="btn btn-gray" onclick="closeModal('shareClipModal')">关闭</button>
-          <button type="button" class="btn btn-blue" onclick="copyShareClipText()">📋 一键全部复制</button>
+          <button type="button" class="btn btn-blue" id="btnShareCopyText" onclick="copyShareClipText()">📋 一键全部复制</button>
+          <button type="button" class="btn btn-gray" id="btnShareZoomImg" style="display:none;" onclick="openSharePosterZoom()">🔍 大图预览</button>
+          <button type="button" class="btn btn-green" id="btnShareSaveImg" style="display:none;" onclick="saveSharePosterImage()">💾 保存图片</button>
+          <button type="button" class="btn btn-blue" id="btnShareNativeImg" style="display:none;" onclick="nativeSharePosterImage()">📤 直接分享</button>
         </div>
       </div>
     </div>
@@ -4712,7 +4759,7 @@ let STATE = __INITIAL_DATA_JSON__;
 // V28.3 全站唯一配置真源读取器 (优先消费 data.json 下发的 STATE.strategy_rules)
 // 只要改仓库根目录 strategy_rules.json，前端标尺/红绿灯/持仓守护/闹钟100%自动联动！
 // ==============================================================================
-const DEFAULT_STRATEGY_RULES = {"version": "V31.6_ONECLICK", "updated_at": "2026-12-10", "description": "三核实战驾驶舱 V31.6 定版（新增驾驶舱内置「📦 一键升级系统」单文件原子化自动更新引擎 + 单改strategy_rules.json自动全栈同步 + 完整包含V31.5已卖持仓彻底防复活静音、全站直达东财资金页、精选股一键复制播报剪贴板）", "pools": {"S1A": {"name": "四核精锐·狙击主战", "role": "main_sniper", "enabled": true, "pool_types": ["LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": 0.0, "direct_buy_hi_pct": 1.0, "chase_ban_pct": 1.5, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 2, "dragon_max_days": 12, "has_t1_buf": false, "avoid_weekday": "FRI", "vr5_sweet_min": 0.9, "vr5_sweet_max": 3.0, "pos_pct_default": 40, "max_upper_shd": 0.35}, "S1B": {"name": "正交高频启·四核2级", "role": "main_freq", "enabled": true, "pool_types": ["ORTHO_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": -1.2, "direct_buy_hi_pct": -0.8, "chase_ban_pct": 1.5, "rel_sh_min_pct": -2.0, "min_turn_pct": 2.0, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 2, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "FRI", "pos_pct_default": 25}, "S2": {"name": "首板纯锁·极品彩蛋", "role": "sniper_bonus_room_only", "enabled": true, "buy_floor_pct": -3.5, "limit_buy_pct": -2.5, "direct_buy_hi_pct": -2.5, "chase_ban_pct": 0.5, "rel_sh_max_pct": 0.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -4.0, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 4.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 6.0, "max_hold_days": 4, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "MON", "pos_pct_default": 20, "quota_top_n": 2, "hide_from_home_featured": false}, "S3": {"name": "超短圣杯·低位抗跌", "role": "backup_purified", "enabled": true, "sweet_min": 80, "sweet_max": 85, "require_stable": false, "max_ov05_pct": 18.0, "require_vwap_or_yang": false, "buy_floor_pct": -3.5, "limit_buy_pct": -1.5, "direct_buy_hi_pct": -0.5, "diamond_lo_pct": -2.5, "diamond_hi_pct": -1.0, "chase_ban_pct": 0.0, "mkt_open_ban_pct": 0.4, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 1, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "NONE", "pos_pct_default": 25, "min_avg_amt20_wan": 3000.0, "quota_top_n": 8}}, "sentiment_gate": {"breadth_green_min": 45.0, "breadth_yellow_min": 35.0, "breadth_freeze_max": 30.0, "zt_prem_yellow_min": -1.0, "dt_cnt_yellow_min": 9, "dt_cnt_red_min": 21, "sec_big5_hot_min": 4, "sec_zt_hot_min": 2}, "risk_modes": {"conservative": {"max_pos": 2, "weights": {"SS": 45, "S": 20, "A": 35, "B": 20}}, "balanced_pair": {"max_pos": 3, "weights": {"SS": 40, "S": 20, "A": 30, "B": 20}}, "aggressive": {"max_pos": 2, "weights": {"SS": 50, "S": 25, "A": 40, "B": 25}}}, "filters": {"near_res_max_pct": 3.0, "min_avg_amt20_wan": 3000.0, "loss_score_cap": 35, "fatal_risk_score_cap": 55, "s1_win_cap_pct": 78.0, "s23_ov05_max_pct": 10.0, "bull_ov05_max_pct": 8.0, "bull_pos250_max_pct": 45.0, "bull_mv_max_yi": 80.0}, "vwap_guard": {"enabled": true, "start_hm": "10:30", "drop_pct": 0.8, "loss_only": true, "exempt_zt": true}, "lw_noise_filter": {"mode": "extreme_veto_only", "require_lw_before_buy": false, "extreme_outflow_pct": -6.0, "extreme_ap_outflow_pct": -5.5, "extreme_trap_mp_pct": 5.0, "extreme_trap_ap_pct": -4.5, "extreme_trap_div_pct": -9.0, "soft_wash_no_penalty": true}, "em_flow_veto": {"enabled": true, "dump_pct": -5.0, "overheat_pct": 15.0, "overheat_turn_pct": 15.0}};
+const DEFAULT_STRATEGY_RULES = {"version": "V31.8_SHARE_ALL3", "updated_at": "2026-12-10", "description": "三核实战驾驶舱 V31.8 定版（精选股分享完整三版本：精简版仅名/码/行业 + 详细版完整保留现价涨幅/买区风控/主营题材/明暗盘/距压力/东财链接 + 图片版一图压缩总览支持精简/行情/详细3档样式，且详情页单股复制恢复详细版）", "pools": {"S1A": {"name": "四核精锐·狙击主战", "role": "main_sniper", "enabled": true, "pool_types": ["LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": 0.0, "direct_buy_hi_pct": 1.0, "chase_ban_pct": 1.5, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 2, "dragon_max_days": 12, "has_t1_buf": false, "avoid_weekday": "FRI", "vr5_sweet_min": 0.9, "vr5_sweet_max": 3.0, "pos_pct_default": 40, "max_upper_shd": 0.35}, "S1B": {"name": "正交高频启·四核2级", "role": "main_freq", "enabled": true, "pool_types": ["ORTHO_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": -1.2, "direct_buy_hi_pct": -0.8, "chase_ban_pct": 1.5, "rel_sh_min_pct": -2.0, "min_turn_pct": 2.0, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 2, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "FRI", "pos_pct_default": 25}, "S2": {"name": "首板纯锁·极品彩蛋", "role": "sniper_bonus_room_only", "enabled": true, "buy_floor_pct": -3.5, "limit_buy_pct": -2.5, "direct_buy_hi_pct": -2.5, "chase_ban_pct": 0.5, "rel_sh_max_pct": 0.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -4.0, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 4.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 6.0, "max_hold_days": 4, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "MON", "pos_pct_default": 20, "quota_top_n": 2, "hide_from_home_featured": false}, "S3": {"name": "超短圣杯·低位抗跌", "role": "backup_purified", "enabled": true, "sweet_min": 80, "sweet_max": 85, "require_stable": false, "max_ov05_pct": 18.0, "require_vwap_or_yang": false, "buy_floor_pct": -3.5, "limit_buy_pct": -1.5, "direct_buy_hi_pct": -0.5, "diamond_lo_pct": -2.5, "diamond_hi_pct": -1.0, "chase_ban_pct": 0.0, "mkt_open_ban_pct": 0.4, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 1, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "NONE", "pos_pct_default": 25, "min_avg_amt20_wan": 3000.0, "quota_top_n": 8}}, "sentiment_gate": {"breadth_green_min": 45.0, "breadth_yellow_min": 35.0, "breadth_freeze_max": 30.0, "zt_prem_yellow_min": -1.0, "dt_cnt_yellow_min": 9, "dt_cnt_red_min": 21, "sec_big5_hot_min": 4, "sec_zt_hot_min": 2}, "risk_modes": {"conservative": {"max_pos": 2, "weights": {"SS": 45, "S": 20, "A": 35, "B": 20}}, "balanced_pair": {"max_pos": 3, "weights": {"SS": 40, "S": 20, "A": 30, "B": 20}}, "aggressive": {"max_pos": 2, "weights": {"SS": 50, "S": 25, "A": 40, "B": 25}}}, "filters": {"near_res_max_pct": 3.0, "min_avg_amt20_wan": 3000.0, "loss_score_cap": 35, "fatal_risk_score_cap": 55, "s1_win_cap_pct": 78.0, "s23_ov05_max_pct": 10.0, "bull_ov05_max_pct": 8.0, "bull_pos250_max_pct": 45.0, "bull_mv_max_yi": 80.0}, "vwap_guard": {"enabled": true, "start_hm": "10:30", "drop_pct": 0.8, "loss_only": true, "exempt_zt": true}, "lw_noise_filter": {"mode": "extreme_veto_only", "require_lw_before_buy": false, "extreme_outflow_pct": -6.0, "extreme_ap_outflow_pct": -5.5, "extreme_trap_mp_pct": 5.0, "extreme_trap_ap_pct": -4.5, "extreme_trap_div_pct": -9.0, "soft_wash_no_penalty": true}, "em_flow_veto": {"enabled": true, "dump_pct": -5.0, "overheat_pct": 15.0, "overheat_turn_pct": 15.0}};
 function getStrategyRules() {
   const sr = (typeof STATE !== "undefined" && STATE && STATE.strategy_rules && STATE.strategy_rules.pools)
     ? STATE.strategy_rules
@@ -13280,20 +13327,76 @@ function openUpgradeBundleModal() {
   if (inp) inp.value = "";
   const pv = document.getElementById("upPreviewWrap");
   if (pv) pv.style.display = "none";
+  const pw = document.getElementById("upPasteWrap");
+  if (pw) pw.style.display = "none";
+  const pi = document.getElementById("upPasteInput");
+  if (pi) pi.value = "";
   const lg = document.getElementById("upLogBox");
   if (lg) { lg.innerHTML = ""; lg.classList.remove("show"); }
   const t = document.getElementById("upDropTitle");
-  if (t) t.textContent = "📁 点这里选择升级包文件（release_bundle_xxx.json.txt）";
+  if (t) t.textContent = "📁 点这里选择升级包（🖼️升级包图片.png 或 📄.json.txt）";
   const s = document.getElementById("upDropSub");
-  if (s) s.textContent = "支持手机「下载」目录直选 · 零复制粘贴 · 自动 SHA-256 校验防错";
+  if (s) s.textContent = "安卓 APP 只能选图片时，直接从相册选「升级包卡片图」即可一键升级";
   const btn = document.getElementById("btnUpExec");
   if (btn) { btn.disabled = true; btn.textContent = "🚀 一键推送并自动上线"; }
   openModal("upgradeBundleModal");
 }
 
-async function handleUpgradeBundleFile(inputEl) {
-  const file = inputEl && inputEl.files && inputEl.files[0];
-  if (!file) return;
+function toggleUpPasteBox() {
+  const pw = document.getElementById("upPasteWrap");
+  if (!pw) return;
+  pw.style.display = (pw.style.display === "none" || !pw.style.display) ? "block" : "none";
+}
+
+async function importUpgradeFromClipboard() {
+  if (UPGRADE_BUSY) return;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      toggleUpPasteBox();
+      return showToast("ℹ️ 当前环境需手动粘贴，已在下方展开粘贴框", "warn", 3200);
+    }
+    const txt = await navigator.clipboard.readText();
+    if (!txt || !txt.trim()) {
+      toggleUpPasteBox();
+      return showToast("⚠️ 剪贴板为空，请先复制升级包内容或展开粘贴框粘贴", "warn", 3200);
+    }
+    await parseUpgradeBundleText(txt, "剪贴板升级包");
+  } catch (e) {
+    toggleUpPasteBox();
+    showToast("ℹ️ 剪贴板权限受限，请直接粘贴到下方输入框点解析", "warn", 3500);
+  }
+}
+
+async function _extractBundleTextFromFile(file) {
+  const buf = await file.arrayBuffer();
+  const u8 = new Uint8Array(buf);
+  const isPng = u8.length > 16 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47;
+  if (isPng) {
+    let off = 8;
+    while (off + 12 <= u8.length) {
+      const len = (u8[off] * 16777216) + ((u8[off + 1] << 16) | (u8[off + 2] << 8) | u8[off + 3]);
+      const type = String.fromCharCode(u8[off + 4], u8[off + 5], u8[off + 6], u8[off + 7]);
+      if (type === "dWLb" && len > 0 && off + 8 + len <= u8.length) {
+        return new TextDecoder("utf-8").decode(u8.subarray(off + 8, off + 8 + len));
+      }
+      if (len < 0 || off + 12 + len > u8.length) break;
+      off += 12 + len;
+      if (type === "IEND") break;
+    }
+    const markerA = "DWL_BUNDLE_JSON_START:";
+    const markerB = ":DWL_BUNDLE_JSON_END";
+    const latin = new TextDecoder("latin1").decode(u8);
+    const sIdx = latin.indexOf(markerA);
+    const eIdx = latin.lastIndexOf(markerB);
+    if (sIdx !== -1 && eIdx > sIdx) {
+      return new TextDecoder("utf-8").decode(u8.subarray(sIdx + markerA.length, eIdx));
+    }
+    throw new Error("这张图片不是驾驶舱升级包图片（未检测到升级数据块，请确认选的是原图文件）");
+  }
+  return new TextDecoder("utf-8").decode(u8);
+}
+
+async function parseUpgradeBundleText(rawText, sourceLabel) {
   const btn = document.getElementById("btnUpExec");
   const pv = document.getElementById("upPreviewWrap");
   const meta = document.getElementById("upBundleMeta");
@@ -13303,8 +13406,7 @@ async function handleUpgradeBundleFile(inputEl) {
   PARSED_UPGRADE_BUNDLE = null;
   if (btn) btn.disabled = true;
   try {
-    const raw = await file.text();
-    const obj = JSON.parse(raw);
+    const obj = JSON.parse(String(rawText || "").trim());
     if (!obj || obj.format !== "DWL_RELEASE_BUNDLE_V1" || !Array.isArray(obj.files) || !obj.files.length) {
       throw new Error("不是有效的驾驶舱单文件升级包（缺少 DWL_RELEASE_BUNDLE_V1 标识）");
     }
@@ -13335,15 +13437,30 @@ async function handleUpgradeBundleFile(inputEl) {
       rowsHtml.push(`<div class="up-file-row"><span style="font-weight:800;color:var(--txt-1);">${esc(p)}</span><span class="num" style="color:var(--down);font-weight:700;">${kb} KB · ${hashOk}</span></div>`);
     }
     PARSED_UPGRADE_BUNDLE = { version: String(obj.version || "NEW"), notes: String(obj.notes || ""), files: validFiles };
-    if (t) t.textContent = `✅ 已加载升级包：${file.name}`;
+    if (t) t.textContent = `✅ 已加载升级包：${sourceLabel || "升级包"}`;
     if (s) s.textContent = `共 ${validFiles.length} 个文件全部通过完整性校验 · 点下方按钮一键覆盖`;
     if (meta) meta.innerHTML = `🔖 目标版本：<span style="color:var(--accent);">${esc(PARSED_UPGRADE_BUNDLE.version)}</span><br><span style="font-size:11.2px;font-weight:600;color:var(--txt-2);">${esc(PARSED_UPGRADE_BUNDLE.notes)}</span>`;
     if (flist) flist.innerHTML = rowsHtml.join("");
     if (pv) pv.style.display = "block";
+    const pw = document.getElementById("upPasteWrap");
+    if (pw) pw.style.display = "none";
     if (btn) btn.disabled = false;
   } catch (e) {
     if (pv) pv.style.display = "none";
     showToast(`❌ 升级包校验失败：${esc(e.message)}`, "err", 5500);
+  }
+}
+
+async function handleUpgradeBundleFile(inputEl) {
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  if (!file) return;
+  try {
+    const raw = await _extractBundleTextFromFile(file);
+    await parseUpgradeBundleText(raw, file.name);
+  } catch (e) {
+    const pv = document.getElementById("upPreviewWrap");
+    if (pv) pv.style.display = "none";
+    showToast(`❌ 读取升级包失败：${esc(e.message)}`, "err", 5500);
   }
 }
 
@@ -13436,8 +13553,26 @@ function openEastmoneyStockData(code, evt) {
   location.href = url;
 }
 
-// ==================== V31.6 精选股一键复制播报（剪贴板分享模块） ====================
+// ==================== V31.8 精选股一键复制（精简+详细+速览）& 一图总览海报分享模块 ====================
 let SHARE_CLIP_MODE = "simple";
+let SHARE_IMG_STYLE = "pure";
+let SHARE_POSTER_DATA_URL = "";
+let SHARE_POSTER_FILENAME = "";
+
+function _getShareTargetList(includeHold = false) {
+  const rows = Array.isArray(STATE && STATE.rows) ? STATE.rows : [];
+  const feats = rows.filter(isHubFeatured).slice().sort(sortByMedalThenScore);
+  const holds = includeHold ? rows.filter(isHolding) : [];
+  const seen = new Set();
+  const out = [];
+  holds.concat(feats).forEach(r => {
+    const c = String((r && r.code) || "").trim();
+    if (!c || seen.has(c)) return;
+    seen.add(c);
+    out.push(r);
+  });
+  return out;
+}
 
 function _getStockConciseIntro(r) {
   if (!r) return "";
@@ -13446,16 +13581,16 @@ function _getStockConciseIntro(r) {
   const concepts = Array.isArray(prof.concepts) ? prof.concepts.filter(Boolean).slice(0, 3) : [];
   const rawBiz = String(prof.main_biz || prof.brief || "").replace(/\s+/g, " ").trim();
   if (rawBiz) {
-    const shortBiz = rawBiz.length > 34 ? rawBiz.slice(0, 34) + "…" : rawBiz;
+    const shortBiz = rawBiz.length > 38 ? rawBiz.slice(0, 38) + "…" : rawBiz;
     parts.push(`主营：${shortBiz}`);
   } else if (concepts.length) {
     parts.push(`题材：${concepts.join(" / ")}`);
   }
   if (rawBiz && concepts.length) {
-    parts.push(`概念：${concepts.slice(0, 2).join("·")}`);
+    parts.push(`概念：${concepts.slice(0, 3).join("·")}`);
   }
   if (!parts.length) {
-    const ind = String(r.real_industry || "沪深主板").trim();
+    const ind = _cleanIndustryForShare(r);
     const hw = String(r.hit_word || r.v98_tag || "").replace(/[🥇🥈🥉🏅🔥🔷🏆]/g, "").trim();
     parts.push(hw ? `${ind} · ${hw}` : `${ind}板块标的`);
   }
@@ -13469,6 +13604,7 @@ function _getStockShareTag(r) {
     if (pt === "LOW_QI" || pt === "DI_TO_QI") return "四核1级精锐";
     if (pt === "ORTHO_QI") return "四核正交启";
     if (pt === "TU_DEEP" || pt === "TU_6L") return "四核强突";
+    if (pt === "PRIME_QI") return "四核纯启";
     return "四核波段";
   }
   if (r.sys2_active) return "首板纯锁";
@@ -13476,75 +13612,457 @@ function _getStockShareTag(r) {
   return "自选关注";
 }
 
+function _cleanIndustryForShare(r) {
+  const raw = String((r && r.real_industry) || "").trim();
+  if (!raw || raw === "-" || raw === "--" || raw === "未知" || raw === "待识别") return "沪深主板";
+  return raw;
+}
+
 function _formatOneStockShareBlock(r, idx, mode) {
   const c = String(r.code || "").trim();
   const nm = String(r.name || c);
-  const ind = String(r.real_industry || "主板").trim();
+  const ind = _cleanIndustryForShare(r);
+  const holdMark = isHolding(r) ? "[持]" : "";
+
+  // [精简版] 严格只写：股票名称、代码、行业
+  if (mode === "simple") {
+    return `${idx}. ${nm}${holdMark}  ${c}  ${ind}`;
+  }
+
   const px = Number(r.price || 0);
   const chg = Number(r.change_pct || 0);
   const chgStr = `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
   const sysTag = _getStockShareTag(r);
   const intro = _getStockConciseIntro(r);
-  const holdMark = isHolding(r) ? "[持仓]" : "";
   const viewS = (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1";
   const ru = getEffectiveRulerForStock(r, viewS, false) || {};
   const bLo = Number(ru.buy_lo || 0), bHi = Number(ru.buy_hi || 0), stp = Number(ru.stop_line || 0);
   const rm = getResistanceMetrics(r);
 
+  // [速览版] 一行看全名称/代码/现价涨幅/行业/策略/简介
   if (mode === "short") {
     return `${idx}. ${nm}(${c})${holdMark} ${px > 0 ? px.toFixed(2) : "--"}(${chgStr}) · ${ind}｜${sysTag}｜${intro}`;
   }
-  const lines = [
-    `${idx}. ${nm}（${c}）${holdMark}｜${ind}｜${sysTag}`,
-    `   现价：${px > 0 ? px.toFixed(2) : "--"}（${chgStr}）${bLo > 0 && bHi > 0 ? `｜关注区：${bLo.toFixed(2)}~${bHi.toFixed(2)}` : ""}${stp > 0 ? `｜风控：${stp.toFixed(2)}` : ""}`,
+
+  // [详细版] 完整保留全部核心信息：名称代码、行业策略评分、现价涨幅换手、关注买区、止损风控、主营题材简介、明暗盘、距压力、东财链接
+  const lw3 = r.lw_3layer || {};
+  const lwTxt = lw3.has_lw ? `明盘${fmtWan(lw3.mp_wan)} / 暗盘${fmtWan(lw3.ap_wan)}` : "待刷暗盘";
+  const resTxt = rm && rm.resPx > 0 ? `距压${rm.resPx.toFixed(2)}(${rm.distPctStr})` : "上方无近压";
+  const hslNum = Number(r.hsl || 0);
+  const hslTxt = hslNum > 0 ? `｜换手${hslNum.toFixed(1)}%` : "";
+  const scSnap = getSystemScoresSnapshot(r);
+  const scTxt = scSnap && scSnap.sys1 && scSnap.sys1.score > 0 ? `｜评分${scSnap.sys1.score}` : "";
+  const zoneTxt = (bLo > 0 && bHi > 0) ? `｜关注区：${bLo.toFixed(2)}~${bHi.toFixed(2)}` : "";
+  const stpTxt = stp > 0 ? `｜风控：${stp.toFixed(2)}` : "";
+  return [
+    `${idx}. ${nm}（${c}）${holdMark}｜${ind}｜${sysTag}${scTxt}`,
+    `   现价：${px > 0 ? px.toFixed(2) : "--"}（${chgStr}）${hslTxt}${zoneTxt}${stpTxt}`,
     `   简介：${intro}`,
-  ];
-  if (mode === "full") {
-    const lw3 = r.lw_3layer || {};
-    const lwTxt = lw3.has_lw ? `明盘${fmtWan(lw3.mp_wan)} / 暗盘${fmtWan(lw3.ap_wan)}` : "待刷暗盘";
-    const resTxt = rm && rm.resPx > 0 ? `距压${rm.resPx.toFixed(2)}(${rm.distPctStr})` : "上方无近压";
-    lines.push(`   盘口：${lwTxt}｜${resTxt}｜东财：https://data.eastmoney.com/stockdata/${c}.html`);
-  }
-  return lines.join("\n");
+    `   盘口：${lwTxt}｜${resTxt}｜东财：https://data.eastmoney.com/stockdata/${c}.html`,
+  ].join("\n");
 }
 
 function buildShareClipboardText(mode = SHARE_CLIP_MODE, includeHold = false) {
-  const rows = Array.isArray(STATE && STATE.rows) ? STATE.rows : [];
-  const feats = rows.filter(isHubFeatured).slice().sort(sortByMedalThenScore);
-  const holds = includeHold ? rows.filter(isHolding) : [];
-  const list = holds.concat(feats);
+  const list = _getShareTargetList(includeHold);
   const dt = String((STATE && STATE.trade_date) || getBjNow().date);
   const tm = getBjNow().hm;
   const shStr = STATE && STATE.sh_close ? `上证 ${STATE.sh_close}(${STATE.sh_pct || "0.00"}%)` : "";
   if (!list.length) {
-    return `📌 今日精选股速览（${dt} ${tm}）\n当前池内暂无精选标的，选股完成后点击即可一键生成分享文案。`;
+    return `📌 今日精选股清单（${dt} ${tm}）\n当前池内暂无精选标的，选股完成后点击即可一键生成。`;
   }
-  const header = `📌 今日精选股观察（${dt} ${tm}${shStr ? " · " + shStr : ""} · 共${list.length}只）`;
   const blocks = list.map((r, i) => _formatOneStockShareBlock(r, i + 1, mode));
+  if (mode === "simple") {
+    return `📌 今日精选股清单（${dt} · 共${list.length}只）\n${blocks.join("\n")}`;
+  }
+  const modeTitle = mode === "full" ? "详细版" : "速览版";
+  const header = `📌 今日精选股观察·${modeTitle}（${dt} ${tm}${shStr ? " · " + shStr : ""} · 共${list.length}只）`;
   const sep = mode === "short" ? "\n" : "\n\n";
   const foot = "\n\n⚠️ 仅作个人选股观察与技术交流，不构成投资建议，注意风控。";
   return `${header}\n${"─".repeat(22)}\n${blocks.join(sep)}${foot}`;
 }
 
+function _canvasRoundRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function _canvasFitText(ctx, text, maxW) {
+  const s = String(text || "");
+  if (ctx.measureText(s).width <= maxW) return s;
+  let out = s;
+  while (out.length > 1 && ctx.measureText(out + "…").width > maxW) {
+    out = out.slice(0, -1);
+  }
+  return out + "…";
+}
+
+function renderSharePosterImage(includeHold = false) {
+  const list = _getShareTargetList(includeHold);
+  const dt = String((STATE && STATE.trade_date) || getBjNow().date);
+  const tm = getBjNow().hm;
+  const shStr = STATE && STATE.sh_close ? `上证 ${STATE.sh_close} (${STATE.sh_pct || "0.00"}%)` : "";
+  const isLight = (ACTIVE_SKIN === "apple_ios");
+  const st = SHARE_IMG_STYLE || "pure";
+
+  const n = list.length;
+  let cols = 2, canvasW = 760, cardH = 64, gap = 10, padX = 24;
+  if (st === "detail") {
+    cols = n <= 16 ? 2 : 3;
+    canvasW = cols === 3 ? 980 : 820;
+    cardH = cols === 3 ? 90 : 94;
+    gap = 10;
+    padX = 22;
+  } else if (n <= 4) {
+    cols = 2; canvasW = 720; cardH = st === "pure" ? 70 : 80; gap = 12;
+  } else if (n <= 18) {
+    cols = 2; canvasW = 760; cardH = st === "pure" ? 62 : 72; gap = 10;
+  } else if (n <= 36) {
+    cols = 3; canvasW = 900; cardH = st === "pure" ? 58 : 68; gap = 9; padX = 22;
+  } else {
+    cols = 4; canvasW = 1040; cardH = st === "pure" ? 54 : 64; gap = 8; padX = 20;
+  }
+
+  const rowsCnt = Math.max(1, Math.ceil(n / cols));
+  const headH = 88;
+  const footH = 44;
+  const gridH = n > 0 ? (rowsCnt * cardH + Math.max(0, rowsCnt - 1) * gap) : 96;
+  const canvasH = headH + gridH + footH + 16;
+
+  const dpr = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvasW * dpr;
+  canvas.height = canvasH * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const pal = isLight ? {
+    bg: "#f4f5f9", card: "#ffffff", cardBd: "#e2e6ef", headerBg: "#ffffff",
+    txt1: "#16181f", txt2: "#525866", txt3: "#868e9c",
+    accent: "#007aff", accentBg: "rgba(0,122,255,0.10)", accentBd: "rgba(0,122,255,0.28)",
+    indBg: "#f1f4f9", indTxt: "#334155", indBd: "#dbe2ee",
+    up: "#dc2626", down: "#15803d", gold: "#b45309", line: "#e5e7eb",
+  } : (ACTIVE_SKIN === "crimson_black" ? {
+    bg: "#090708", card: "#151013", cardBd: "rgba(255,71,105,0.28)", headerBg: "#120d10",
+    txt1: "#fafafa", txt2: "#dcd4d7", txt3: "#94878c",
+    accent: "#ff4769", accentBg: "rgba(255,71,105,0.15)", accentBd: "rgba(255,71,105,0.42)",
+    indBg: "rgba(255,255,255,0.06)", indTxt: "#e5dce0", indBd: "rgba(255,255,255,0.12)",
+    up: "#ff4d63", down: "#2dd48f", gold: "#fbbf24", line: "rgba(255,255,255,0.08)",
+  } : {
+    bg: "#080b12", card: "#111623", cardBd: "rgba(232,195,108,0.24)", headerBg: "#0e131f",
+    txt1: "#f8fafc", txt2: "#cbd5e1", txt3: "#8291a8",
+    accent: "#e8c36c", accentBg: "rgba(232,195,108,0.14)", accentBd: "rgba(232,195,108,0.38)",
+    indBg: "rgba(148,163,184,0.11)", indTxt: "#cbd5e1", indBd: "rgba(148,163,184,0.22)",
+    up: "#ff5263", down: "#2dd48f", gold: "#e8c36c", line: "rgba(255,255,255,0.08)",
+  });
+
+  const ff = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif';
+  const mf = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, canvasW, canvasH);
+
+  _canvasRoundRect(ctx, padX, 14, canvasW - padX * 2, 62, 12);
+  ctx.fillStyle = pal.headerBg;
+  ctx.fill();
+  ctx.strokeStyle = pal.accentBd;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  ctx.fillStyle = pal.txt1;
+  ctx.font = `900 20px ${ff}`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillText("今日精选股清单", padX + 18, 36);
+
+  ctx.fillStyle = pal.txt3;
+  ctx.font = `600 12px ${ff}`;
+  ctx.fillText(`${dt} ${tm}${shStr ? "  ·  " + shStr : ""}`, padX + 18, 59);
+
+  const stLbl = st === "pure" ? "精简版" : (st === "quote" ? "行情版" : "详细版");
+  const badgeTxt = `共 ${n} 只 · ${stLbl}`;
+  ctx.font = `800 12.5px ${ff}`;
+  const bw = ctx.measureText(badgeTxt).width + 22;
+  _canvasRoundRect(ctx, canvasW - padX - 16 - bw, 31, bw, 28, 999);
+  ctx.fillStyle = pal.accentBg;
+  ctx.fill();
+  ctx.strokeStyle = pal.accentBd;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = pal.accent;
+  ctx.textAlign = "center";
+  ctx.fillText(badgeTxt, canvasW - padX - 16 - bw / 2, 45.5);
+
+  if (n === 0) {
+    _canvasRoundRect(ctx, padX, headH, canvasW - padX * 2, 84, 12);
+    ctx.fillStyle = pal.card;
+    ctx.fill();
+    ctx.strokeStyle = pal.cardBd;
+    ctx.stroke();
+    ctx.fillStyle = pal.txt3;
+    ctx.font = `700 15px ${ff}`;
+    ctx.textAlign = "center";
+    ctx.fillText("当前池内暂无精选标的，完成云端选股后将自动合成一图清单", canvasW / 2, headH + 42);
+  } else {
+    const cardW = (canvasW - padX * 2 - gap * (cols - 1)) / cols;
+    const nameFontSz = cols >= 4 ? 14.5 : (cols === 3 ? 15.2 : 16.2);
+    const codeFontSz = cols >= 4 ? 11.4 : 12.0;
+    const indFontSz = cols >= 4 ? 10.6 : 11.2;
+
+    list.forEach((r, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = padX + col * (cardW + gap);
+      const y = headH + row * (cardH + gap);
+
+      _canvasRoundRect(ctx, x, y, cardW, cardH, 10);
+      ctx.fillStyle = pal.card;
+      ctx.fill();
+      ctx.strokeStyle = pal.cardBd;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      let barCol = pal.accent;
+      if (isHolding(r)) barCol = "#38bdf8";
+      else if (r.sys1_active) barCol = pal.gold;
+      else if (r.sys2_active) barCol = "#14b8a6";
+      else if (isSys3Row(r)) barCol = "#f43f5e";
+      _canvasRoundRect(ctx, x + 1, y + 8, 3.5, cardH - 16, 2);
+      ctx.fillStyle = barCol;
+      ctx.fill();
+
+      const c = String(r.code || "").trim();
+      const nm = String(r.name || c) + (isHolding(r) ? " [持]" : "");
+      const ind = _cleanIndustryForShare(r);
+      const rx = x + 12;
+
+      const numStr = String(idx + 1);
+      ctx.font = `800 10.5px ${mf}`;
+      const nw = Math.max(19, ctx.measureText(numStr).width + 8);
+
+      ctx.font = `700 ${indFontSz}px ${ff}`;
+      const maxIndW = Math.min(cardW * 0.38, 118);
+      const indFit = _canvasFitText(ctx, ind, maxIndW - 14);
+      const indPillW = ctx.measureText(indFit).width + 14;
+
+      if (st === "pure") {
+        const topY = y + cardH * 0.35;
+        const botY = y + cardH * 0.72;
+        _canvasRoundRect(ctx, rx, topY - 9, nw, 18, 5);
+        ctx.fillStyle = idx < 3 ? pal.accentBg : pal.indBg;
+        ctx.fill();
+        ctx.fillStyle = idx < 3 ? pal.accent : pal.txt3;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(numStr, rx + nw / 2, topY + 0.5);
+
+        const nameMaxW = cardW - (rx - x) - nw - indPillW - 18;
+        ctx.font = `800 ${nameFontSz}px ${ff}`;
+        ctx.fillStyle = pal.txt1;
+        ctx.textAlign = "left";
+        ctx.fillText(_canvasFitText(ctx, nm, Math.max(48, nameMaxW)), rx + nw + 7, topY);
+
+        const ipx = x + cardW - 10 - indPillW;
+        _canvasRoundRect(ctx, ipx, y + (cardH - 22) / 2, indPillW, 22, 6);
+        ctx.fillStyle = pal.indBg;
+        ctx.fill();
+        ctx.strokeStyle = pal.indBd;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.fillStyle = pal.indTxt;
+        ctx.font = `700 ${indFontSz}px ${ff}`;
+        ctx.textAlign = "center";
+        ctx.fillText(indFit, ipx + indPillW / 2, y + cardH / 2 + 0.5);
+
+        ctx.font = `700 ${codeFontSz}px ${mf}`;
+        ctx.fillStyle = pal.txt3;
+        ctx.textAlign = "left";
+        ctx.fillText(c, rx + nw + 7, botY);
+      } else if (st === "quote") {
+        const topY = y + cardH * 0.30;
+        const botY = y + cardH * 0.69;
+        _canvasRoundRect(ctx, rx, topY - 9, nw, 18, 5);
+        ctx.fillStyle = idx < 3 ? pal.accentBg : pal.indBg;
+        ctx.fill();
+        ctx.fillStyle = idx < 3 ? pal.accent : pal.txt3;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(numStr, rx + nw / 2, topY + 0.5);
+
+        const px = Number(r.price || 0);
+        const chg = Number(r.change_pct || 0);
+        const qStr = `${px > 0 ? px.toFixed(2) : "--"}  ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
+        ctx.font = `800 ${codeFontSz}px ${mf}`;
+        const qw = ctx.measureText(qStr).width;
+
+        const nameMaxW = cardW - (rx - x) - nw - qw - 22;
+        ctx.font = `800 ${nameFontSz}px ${ff}`;
+        ctx.fillStyle = pal.txt1;
+        ctx.textAlign = "left";
+        ctx.fillText(_canvasFitText(ctx, nm, Math.max(46, nameMaxW)), rx + nw + 7, topY);
+
+        ctx.font = `800 ${codeFontSz}px ${mf}`;
+        ctx.fillStyle = chg >= 0 ? pal.up : pal.down;
+        ctx.textAlign = "right";
+        ctx.fillText(qStr, x + cardW - 10, topY);
+
+        ctx.font = `700 ${codeFontSz}px ${mf}`;
+        ctx.fillStyle = pal.txt3;
+        ctx.textAlign = "left";
+        ctx.fillText(c, rx + nw + 7, botY);
+
+        const ipx = x + cardW - 10 - indPillW;
+        _canvasRoundRect(ctx, ipx, botY - 10, indPillW, 20, 5);
+        ctx.fillStyle = pal.indBg;
+        ctx.fill();
+        ctx.strokeStyle = pal.indBd;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.fillStyle = pal.indTxt;
+        ctx.font = `700 ${indFontSz - 0.5}px ${ff}`;
+        ctx.textAlign = "center";
+        ctx.fillText(indFit, ipx + indPillW / 2, botY + 0.5);
+      } else {
+        // [详细图片版] 3行紧凑结构：序号名称+现价涨幅 / 代码策略+行业胶囊 / 关注买区+风控+暗盘
+        const r1Y = y + 21, r2Y = y + 48, r3Y = y + 74;
+        _canvasRoundRect(ctx, rx, r1Y - 9, nw, 18, 5);
+        ctx.fillStyle = idx < 3 ? pal.accentBg : pal.indBg;
+        ctx.fill();
+        ctx.fillStyle = idx < 3 ? pal.accent : pal.txt3;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(numStr, rx + nw / 2, r1Y + 0.5);
+
+        const px = Number(r.price || 0);
+        const chg = Number(r.change_pct || 0);
+        const qStr = `${px > 0 ? px.toFixed(2) : "--"}  ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
+        ctx.font = `800 ${codeFontSz}px ${mf}`;
+        const qw = ctx.measureText(qStr).width;
+
+        const nameMaxW = cardW - (rx - x) - nw - qw - 22;
+        ctx.font = `800 ${nameFontSz}px ${ff}`;
+        ctx.fillStyle = pal.txt1;
+        ctx.textAlign = "left";
+        ctx.fillText(_canvasFitText(ctx, nm, Math.max(46, nameMaxW)), rx + nw + 7, r1Y);
+
+        ctx.font = `800 ${codeFontSz}px ${mf}`;
+        ctx.fillStyle = chg >= 0 ? pal.up : pal.down;
+        ctx.textAlign = "right";
+        ctx.fillText(qStr, x + cardW - 10, r1Y);
+
+        const sysTag = _getStockShareTag(r);
+        ctx.font = `700 11.2px ${mf}`;
+        ctx.fillStyle = pal.txt3;
+        ctx.textAlign = "left";
+        const subLeft = _canvasFitText(ctx, `${c} · ${sysTag}`, cardW - (rx - x) - indPillW - 20);
+        ctx.fillText(subLeft, rx, r2Y);
+
+        const ipx = x + cardW - 10 - indPillW;
+        _canvasRoundRect(ctx, ipx, r2Y - 10, indPillW, 20, 5);
+        ctx.fillStyle = pal.indBg;
+        ctx.fill();
+        ctx.strokeStyle = pal.indBd;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.fillStyle = pal.indTxt;
+        ctx.font = `700 ${indFontSz - 0.5}px ${ff}`;
+        ctx.textAlign = "center";
+        ctx.fillText(indFit, ipx + indPillW / 2, r2Y + 0.5);
+
+        const viewS = (isSys2Featured(r) && !isSys1Featured(r)) ? "sys2" : "sys1";
+        const ru = getEffectiveRulerForStock(r, viewS, false) || {};
+        const bLo = Number(ru.buy_lo || 0), bHi = Number(ru.buy_hi || 0), stp = Number(ru.stop_line || 0);
+        const lw3 = r.lw_3layer || {};
+        const lwMini = lw3.has_lw ? `暗${fmtWan(lw3.ap_wan)}` : "未刷暗盘";
+        const planLine = `${bLo > 0 && bHi > 0 ? `买${bLo.toFixed(2)}~${bHi.toFixed(2)}` : "观望"}${stp > 0 ? ` · 损${stp.toFixed(2)}` : ""} · ${lwMini}`;
+        ctx.font = `700 10.6px ${mf}`;
+        ctx.fillStyle = pal.txt2;
+        ctx.textAlign = "left";
+        ctx.fillText(_canvasFitText(ctx, planLine, cardW - 22), rx, r3Y);
+      }
+    });
+  }
+
+  ctx.strokeStyle = pal.line;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padX, canvasH - footH + 6);
+  ctx.lineTo(canvasW - padX, canvasH - footH + 6);
+  ctx.stroke();
+
+  ctx.fillStyle = pal.txt3;
+  ctx.font = `600 11px ${ff}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("三核实战驾驶舱 V31.8 · 仅作个人选股观察与技术交流，不构成投资建议", canvasW / 2, canvasH - footH / 2 + 4);
+
+  SHARE_POSTER_DATA_URL = canvas.toDataURL("image/png");
+  SHARE_POSTER_FILENAME = `精选股_${stLbl}_${dt}_${n}只.png`;
+  const imgEl = document.getElementById("sharePosterImg");
+  if (imgEl) imgEl.src = SHARE_POSTER_DATA_URL;
+  const metaEl = document.getElementById("shareImgMeta");
+  if (metaEl) metaEl.textContent = `${cols}列压缩 · ${canvasW}×${canvasH}高清`;
+}
+
+function setShareImgStyle(styleKey) {
+  SHARE_IMG_STYLE = ["pure", "quote", "detail"].includes(styleKey) ? styleKey : "pure";
+  [["pure", "siStylePure"], ["quote", "siStyleQuote"], ["detail", "siStyleDetail"]].forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("active", SHARE_IMG_STYLE === k);
+  });
+  const chk = document.getElementById("chkShareIncludeHold");
+  renderSharePosterImage(Boolean(chk && chk.checked));
+}
+
+function _syncShareModalButtons() {
+  const isImg = (SHARE_CLIP_MODE === "image");
+  const ta = document.getElementById("shareClipText");
+  const imgWrap = document.getElementById("shareImgWrap");
+  const btnCopy = document.getElementById("btnShareCopyText");
+  const btnSave = document.getElementById("btnShareSaveImg");
+  const btnZoom = document.getElementById("btnShareZoomImg");
+  const btnNat = document.getElementById("btnShareNativeImg");
+  if (ta) ta.style.display = isImg ? "none" : "block";
+  if (imgWrap) imgWrap.classList.toggle("show", isImg);
+  if (btnCopy) btnCopy.style.display = isImg ? "none" : "inline-flex";
+  if (btnSave) btnSave.style.display = isImg ? "inline-flex" : "none";
+  if (btnZoom) btnZoom.style.display = isImg ? "inline-flex" : "none";
+  const canNat = isImg && Boolean(navigator.share && navigator.canShare);
+  if (btnNat) btnNat.style.display = canNat ? "inline-flex" : "none";
+}
+
 function setShareClipMode(mode) {
   SHARE_CLIP_MODE = mode || "simple";
-  ["simple", "short", "full"].forEach(k => {
+  ["simple", "full", "image", "short"].forEach(k => {
     const el = document.getElementById("scMode" + k[0].toUpperCase() + k.slice(1));
     if (el) el.classList.toggle("active", SHARE_CLIP_MODE === k);
   });
+  _syncShareModalButtons();
   refreshShareClipText(false);
 }
 
 function refreshShareClipText(showTip = false) {
-  const ta = document.getElementById("shareClipText");
   const chk = document.getElementById("chkShareIncludeHold");
+  const incHold = Boolean(chk && chk.checked);
+  _syncShareModalButtons();
+  if (SHARE_CLIP_MODE === "image") {
+    renderSharePosterImage(incHold);
+    if (showTip) showToast("✅ 已按最新数据重新合成 1 张高清总览图", "done", 1800);
+    return;
+  }
+  const ta = document.getElementById("shareClipText");
   if (!ta) return;
-  ta.value = buildShareClipboardText(SHARE_CLIP_MODE, Boolean(chk && chk.checked));
-  if (showTip) showToast("✅ 已按最新实时价格重新生成分享文案", "done", 1800);
+  ta.value = buildShareClipboardText(SHARE_CLIP_MODE, incHold);
+  if (showTip) showToast("✅ 已按最新数据重新生成分享文案", "done", 1800);
 }
 
 function openShareClipboardModal() {
-  refreshShareClipText(false);
+  setShareClipMode(SHARE_CLIP_MODE || "simple");
   openModal("shareClipModal");
 }
 
@@ -13552,7 +14070,53 @@ function copyShareClipText() {
   const ta = document.getElementById("shareClipText");
   const txt = ta ? ta.value.trim() : buildShareClipboardText("simple", false);
   if (!txt) return showToast("⚠️ 当前没有可复制的内容", "warn", 2000);
-  copyText(txt, "精选股播报");
+  const lbl = SHARE_CLIP_MODE === "full" ? "精选股详细版" : (SHARE_CLIP_MODE === "short" ? "精选股速览版" : "精选股精简版");
+  copyText(txt, lbl);
+}
+
+function saveSharePosterImage() {
+  if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(Boolean(document.getElementById("chkShareIncludeHold") && document.getElementById("chkShareIncludeHold").checked));
+  if (!SHARE_POSTER_DATA_URL) return showToast("⚠️ 图片尚未生成", "warn", 2000);
+  const fname = SHARE_POSTER_FILENAME || `精选股清单_${getBjNow().date}.png`;
+  try {
+    const a = document.createElement("a");
+    a.href = SHARE_POSTER_DATA_URL;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch (_) {}
+  openSharePosterZoom();
+  showToast("✅ 已触发图片保存！若手机未自动入相册，可直接长按大图保存或转发", "done", 3600);
+}
+
+function openSharePosterZoom() {
+  if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(Boolean(document.getElementById("chkShareIncludeHold") && document.getElementById("chkShareIncludeHold").checked));
+  const img = document.getElementById("shotPreviewImg");
+  const dl = document.getElementById("shotDownloadLink");
+  if (img) img.src = SHARE_POSTER_DATA_URL;
+  if (dl) {
+    dl.href = SHARE_POSTER_DATA_URL;
+    dl.download = SHARE_POSTER_FILENAME || `精选股清单_${getBjNow().date}.png`;
+  }
+  const m = document.getElementById("shotModal");
+  if (m) m.classList.add("show");
+}
+
+async function nativeSharePosterImage() {
+  try {
+    if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(Boolean(document.getElementById("chkShareIncludeHold") && document.getElementById("chkShareIncludeHold").checked));
+    const resp = await fetch(SHARE_POSTER_DATA_URL);
+    const blob = await resp.blob();
+    const file = new File([blob], SHARE_POSTER_FILENAME || "精选股清单.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ title: "今日精选股清单", files: [file] });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  saveSharePosterImage();
 }
 
 function copySingleStockBrief(code) {
@@ -13560,8 +14124,8 @@ function copySingleStockBrief(code) {
   const r = (STATE.rows || []).find(x => String(x.code || "").trim() === c);
   if (!r) return;
   const dt = String((STATE && STATE.trade_date) || getBjNow().date);
-  const txt = `📌 个股观察（${dt}）\n${_formatOneStockShareBlock(r, 1, "full")}\n⚠️ 仅作技术交流参考，注意风控。`;
-  copyText(txt, `${r.name}简报`);
+  const txt = `📌 个股详细观察（${dt}）\n${_formatOneStockShareBlock(r, 1, "full")}\n⚠️ 仅作技术交流参考，注意风控。`;
+  copyText(txt, `${r.name}详细简报`);
 }
 
 function goFetchLaowang(customCodes, retCode = "") {
