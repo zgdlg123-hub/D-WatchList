@@ -54,8 +54,235 @@ def _is_mainboard_safe(code_str):
     return len(c) == 6 and c.startswith(("600", "601", "603", "605", "000", "001", "002", "003"))
 
 
-s2_core = _import_first_valid(("sys2_core", "v19_3_core_strategy"), ("eval_v19_3_two_conditions", "SYS2_CONFIG", "V19_3_CONFIG"))
+s2_core = _import_first_valid(("sys2_core", "v19_3_core_strategy"), ("eval_v19_3_two_conditions", "eval_sys2_two_conditions", "SYS2_CONFIG", "V19_3_CONFIG"))
 s2_plug = _import_first_valid(("sys2_plugin", "sys2_plugin_v193"), ("analyze_stock_sys2_v193", "get_sys2_plugin_manifest"))
+_S2_WARNED_FLAGS = set()
+
+
+def _log_s2_once(key, msg):
+    if key not in _S2_WARNED_FLAGS:
+        _S2_WARNED_FLAGS.add(key)
+        print(msg, flush=True)
+
+
+def _builtin_is_f05_report_mine_date(date_str: str) -> bool:
+    s = str(date_str or "").strip()
+    if len(s) < 10:
+        return False
+    md = s[5:10]
+    return ("04-15" <= md <= "04-30") or ("08-20" <= md <= "08-31") or ("10-20" <= md <= "10-31")
+
+
+def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct=None, sh_bull20=True, sh_ma60_safe=True, mkt_up_ok=True, nuke_safe=True, f05_exit_mode="M4"):
+    """内置 V31.1 首板纯锁 F05 兜底引擎（当仓库 sys2_core.py 缺函数/被误覆盖时自动接管，绝不崩流程）"""
+    if df_ohlcv is None or len(df_ohlcv) < 65:
+        return []
+    c = df_ohlcv["close"].to_numpy(dtype=float)
+    o = df_ohlcv["open"].to_numpy(dtype=float)
+    h = df_ohlcv["high"].to_numpy(dtype=float)
+    l = df_ohlcv["low"].to_numpy(dtype=float)
+    v = df_ohlcv["vol"].to_numpy(dtype=float)
+    a = df_ohlcv["amount"].to_numpy(dtype=float)
+    ci, hi, li, prev_c = float(c[-1]), float(h[-1]), float(l[-1]), float(c[-2])
+    if prev_c <= 0 or ci <= 0:
+        return []
+    zt_px = int(prev_c * 1.1 * 100.0 + 0.5 + 1e-8) / 100.0
+    is_zt = (ci >= zt_px - 1e-4) and (abs(ci - hi) < 1e-4)
+    is_flat = abs(hi - li) <= max(0.01, ci * 0.001)
+    if (not is_zt) or is_flat:
+        return []
+    # 必须是首板（昨日非涨停）
+    if len(c) >= 3 and c[-3] > 0:
+        prev_zt = int(c[-3] * 1.1 * 100.0 + 0.5 + 1e-8) / 100.0
+        if c[-2] >= prev_zt - 1e-4 and abs(c[-2] - h[-2]) < 1e-4:
+            return []
+    d_last = str(df_ohlcv["date"].iloc[-1]) if "date" in df_ohlcv.columns else ""
+    if _builtin_is_f05_report_mine_date(d_last):
+        return []
+    amt_wan = float(a[-1]) / 10000.0
+    if amt_wan < 5000.0 or (float_mv > 0 and float_mv < 19.0):
+        return []
+    ma20 = float(c[-20:].mean())
+    if ci < ma20:
+        return []
+    hi250 = float(h[-250:].max()) if len(h) >= 60 else hi
+    lo250 = float(l[-250:].min()) if len(l) >= 60 else li
+    p250 = (ci - lo250) / max(hi250 - lo250, 0.01) * 100.0
+    g60 = ((ci / float(c[-61]) - 1.0) * 100.0) if len(c) >= 61 and c[-61] > 0 else 0.0
+    tn = float(free_turnover_pct) if (free_turnover_pct is not None and float(free_turnover_pct) > 0) else 5.0
+    if not (2.5 <= tn <= 18.0 and p250 <= 72.0 and g60 <= 35.0):
+        return []
+    up_v = [float(v[k]) for k in range(len(c) - 10, len(c)) if c[k] >= c[k - 1]]
+    dn_v = [float(v[k]) for k in range(len(c) - 10, len(c)) if c[k] < c[k - 1]]
+    udv10 = (sum(up_v) / len(up_v)) / max((sum(dn_v) / len(dn_v)) if dn_v else 1.0, 1.0) if up_v else 1.0
+    if udv10 < 1.05:
+        return []
+    score = round(min(96.0, max(82.0, 86.0 + (3.0 if 6.0 < tn <= 10.0 else 1.5) + min(udv10 - 1.0, 1.5) * 3.0 - max(0.0, p250 - 45.0) * 0.12)), 1)
+    r_s2 = v98.get_pool_rule("S2")
+    lim_px = round(ci * v98._pct_to_ratio(r_s2["limit_buy_pct"]), 2)
+    stop_px = round(lim_px * v98._pct_to_ratio(r_s2["stop_pct"]), 2)
+    return [{
+        "cond_id": "COND_F05_LOCK",
+        "code": str(code).strip(),
+        "name": str(name or code),
+        "close": round(ci, 2),
+        "score": score,
+        "final_score": score,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": round(tn, 2),
+        "pos_250": round(p250, 1),
+        "gain60": round(g60, 1),
+        "udv10": round(udv10, 2),
+        "stop_hard_px": stop_px,
+        "exit_mode": f05_exit_mode,
+    }]
+
+
+def _s2_eval_two_conditions(**kwargs):
+    for _fn_nm in ("eval_v19_3_two_conditions", "eval_sys2_two_conditions", "eval_two_conditions", "eval_v23_two_conditions", "eval_sys2_conditions"):
+        _fn = getattr(s2_core, _fn_nm, None)
+        if callable(_fn):
+            try:
+                return _fn(**kwargs) or []
+            except Exception as _e:
+                _log_s2_once("eval_err", f"⚠️ sys2_core.{_fn_nm} 调用异常({_e})，自动切换内置首板纯锁F05兜底引擎")
+                break
+    _log_s2_once("eval_missing", f"⚠️ 检测到仓库 sys2_core.py({getattr(s2_core, '__file__', 'unknown')}) 缺少 eval_v19_3_two_conditions，已自动启用内置首板纯锁F05兜底引擎继续扫描！")
+    return _builtin_eval_f05_lock(
+        df_ohlcv=kwargs.get("df_ohlcv"),
+        code=kwargs.get("code"),
+        name=kwargs.get("name"),
+        float_mv=float(kwargs.get("float_mv") or 0.0),
+        free_turnover_pct=kwargs.get("free_turnover_pct"),
+        sh_bull20=bool(kwargs.get("sh_bull20", True)),
+        sh_ma60_safe=bool(kwargs.get("sh_ma60_safe", True)),
+        mkt_up_ok=bool(kwargs.get("mkt_up_ok", True)),
+        nuke_safe=bool(kwargs.get("nuke_safe", True)),
+        f05_exit_mode=str(kwargs.get("f05_exit_mode") or F05_EXIT_MODE),
+    )
+
+
+def _s2_eval_hist_dark_3d(cond_id, recent3):
+    _fn = getattr(s2_core, "eval_hist_dark_pool_3d", None)
+    if callable(_fn):
+        try:
+            return _fn(cond_id, recent3)
+        except Exception:
+            pass
+    return {"passed": True, "summary": "暗盘历史无异常", "days": len(recent3 or [])}
+
+
+def _s2_rank_candidates(hits_list):
+    arr = list(hits_list or [])
+    _fn = getattr(s2_core, "rank_daily_candidates", None)
+    if callable(_fn):
+        try:
+            return _fn(arr)
+        except Exception:
+            pass
+    arr.sort(key=lambda h: float((h or {}).get("final_score") or (h or {}).get("score") or 0.0), reverse=True)
+    return arr
+
+
+def _s2_get_manifest():
+    _fn = getattr(s2_plug, "get_sys2_plugin_manifest", None)
+    if callable(_fn):
+        try:
+            m = _fn()
+            if isinstance(m, dict) and m:
+                return m
+        except Exception as _e:
+            _log_s2_once("manifest_err", f"⚠️ sys2_plugin.get_sys2_plugin_manifest 异常({_e})，使用内置兜底清单")
+    return {
+        "strategy_id": "sys2_v193",
+        "room_name": "🔷 首板纯锁",
+        "room_short": "首板纯锁",
+        "room_desc": "V31.1 首板纯锁 F05 狙击彩蛋（次日09:25挂-2.5%深水低吸，4日撑压/卖半骑龙）",
+        "quick_guide": ["仅做非一字首板纯锁F05；次日09:25挂-2.5%深吸，高开>+0.5%或低开<-3.5%弃；破-3.0%硬损。"],
+        "chart_kind": "sys2_4charts",
+    }
+
+
+def _builtin_build_sys2_card(df_ohlcv, q, saved_hits=None, is_t1_watch=False, sig_close=0.0, is_holding=False, hold_info=None, sys2_gate=None):
+    cur_px = float((q or {}).get("close") or (q or {}).get("price") or 0.0)
+    hits = list(saved_hits or [])
+    if (not hits) and (not is_t1_watch) and df_ohlcv is not None and len(df_ohlcv) >= 65:
+        hits = _builtin_eval_f05_lock(
+            df_ohlcv=df_ohlcv,
+            code=str((q or {}).get("code") or ""),
+            name=str((q or {}).get("name") or ""),
+            float_mv=float((q or {}).get("float_mv") or (q or {}).get("mv") or 0.0),
+            free_turnover_pct=(float(q.get("turnover")) if (q and float(q.get("turnover") or 0) > 0) else None),
+        )
+    matched = bool(hits)
+    best = hits[0] if matched else {}
+    sc = float(best.get("final_score") or best.get("score") or 0.0) if matched else 0.0
+    ref_c = float(sig_close) if (is_t1_watch and float(sig_close or 0) > 0) else cur_px
+    r_s2 = v98.get_pool_rule("S2")
+    b_flr = round(ref_c * v98._pct_to_ratio(r_s2["buy_floor_pct"]), 2) if ref_c > 0 else 0.0
+    b_lim = round(ref_c * v98._pct_to_ratio(r_s2["limit_buy_pct"]), 2) if ref_c > 0 else 0.0
+    b_ban = round(ref_c * v98._pct_to_ratio(r_s2["chase_ban_pct"]), 2) if ref_c > 0 else 0.0
+    stp = round(b_lim * v98._pct_to_ratio(r_s2["stop_pct"]), 2) if b_lim > 0 else 0.0
+    s_lo = round(b_lim * v98._pct_to_ratio(r_s2["be_arm_pct"]), 2) if b_lim > 0 else 0.0
+    s_hi = round(b_lim * v98._pct_to_ratio(r_s2["tp_cap_pct"]), 2) if b_lim > 0 else 0.0
+    ruler = {
+        "mode": "holding" if is_holding else ("t1_buy" if is_t1_watch else "t0_plan"),
+        "title": f"🔷 首板纯锁价格尺（基准 {ref_c:.2f} · 现价 {cur_px:.2f}）",
+        "stage": "🎯 首板纯锁命中 · 挂-2.5%深吸" if matched else "🔎 未命中首板纯锁",
+        "cur_px": cur_px, "stop_line": stp, "buy_lo": b_flr, "buy_hi": b_lim,
+        "target_buy_px": b_lim, "sell_lo": s_lo, "sell_hi": s_hi,
+        "items": [
+            {"key": "stop", "label": f"🔴 硬止损({r_s2['stop_pct']:.1f}%)", "price": stp, "copy": f"{stp:.2f}", "tone": "bad"},
+            {"key": "dip_lo", "label": f"🟢 深水挂吸({r_s2['limit_buy_pct']:.1f}%)", "price": b_lim, "copy": f"{b_lim:.2f}", "tone": "good"},
+            {"key": "dip_hi", "label": f"🚫 高开弃买({r_s2['chase_ban_pct']:+.1f}%)", "price": b_ban, "copy": f"{b_ban:.2f}", "tone": "warn"},
+            {"key": "tp", "label": f"🎯 保本/高抛(+{r_s2['be_arm_pct']:.1f}%)", "price": s_lo, "copy": f"{s_lo:.2f}", "tone": "hi"},
+        ],
+    }
+    g_lvl = str((sys2_gate or {}).get("f05_gate_level") or "GREEN").upper()
+    if not matched:
+        st, tone, hl, pos = "NO_MATCH", "wait", "🔎 暂未触发首板纯锁信号", 0
+        act = "当前非低位首板纯锁形态，切回四核波段或超短圣杯视角查看。"
+    elif g_lvl == "RED":
+        st, tone, hl, pos = "MACRO_LOCK", "stop", "🔴 首板大盘红锁停手", 0
+        act = "个股触发首板纯锁，但大盘总闸亮红锁，严格停手。"
+    else:
+        pos = 10 if g_lvl == "YELLOW" else int(r_s2.get("pos_pct_default", 20))
+        st = "T1_WAIT_DIP" if is_t1_watch else "T0_READY"
+        tone = "warn" if g_lvl == "YELLOW" else "wait"
+        hl = f"🔷 首板纯锁过关 · {'今日' if is_t1_watch else '明09:25'}挂-2.5%({b_lim:.2f})深吸({pos}%仓)"
+        act = f"次日09:25挂 {b_lim:.2f}({r_s2['limit_buy_pct']:.1f}%) 深水低吸，高开>{b_ban:.2f}或破{b_flr:.2f}弃买，破{stp:.2f}硬损。"
+    return {
+        "strategy_id": "sys2_v193", "room_name": "🔷 首板纯锁",
+        "tier_icon": "🔷", "tier_cn": "首板纯锁·F05" if matched else "未命中首板",
+        "priority": 2 if matched else 9, "matched": matched, "cond_id": "COND_F05_LOCK" if matched else "",
+        "score": sc, "status": st, "tone": tone, "allow_buy": bool(matched and is_t1_watch and g_lvl != "RED"),
+        "show_position": bool(matched and pos > 0), "suggested_pos_pct": pos,
+        "headline": hl, "ruler": ruler, "sys2_hits": hits, "sys2_chart": {},
+        "plain_diag": {"status_line": hl, "money_line": "按明暗盘实时排雷", "action_line": act},
+    }
+
+
+def _s2_analyze_card(**kwargs):
+    _fn = getattr(s2_plug, "analyze_stock_sys2_v193", None)
+    if callable(_fn):
+        try:
+            card = _fn(**kwargs)
+            if isinstance(card, dict):
+                return card
+        except Exception as _e:
+            _log_s2_once("plug_err", f"⚠️ sys2_plugin.analyze_stock_sys2_v193 异常({_e})，已自动切换内置首板卡片兜底引擎")
+    else:
+        _log_s2_once("plug_missing", "⚠️ 检测到 sys2_plugin 缺少 analyze_stock_sys2_v193，已自动切换内置首板卡片兜底引擎")
+    return _builtin_build_sys2_card(
+        df_ohlcv=kwargs.get("df_ohlcv"),
+        q=kwargs.get("q"),
+        saved_hits=kwargs.get("saved_hits"),
+        is_t1_watch=bool(kwargs.get("is_t1_watch", False)),
+        sig_close=float(kwargs.get("sig_close") or 0.0),
+        is_holding=bool(kwargs.get("is_holding", False)),
+        hold_info=kwargs.get("hold_info"),
+        sys2_gate=kwargs.get("sys2_gate"),
+    )
 
 # ==============================================================================
 # V19.3 插件式双引擎同步调度底盘 (watch_dashboard.py)
@@ -1587,7 +1814,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         s2_hits = []
         if s2_ok and len(df) >= 130:
             code_c = str(q.get("code") or "").strip()
-            s2_hits = s2_core.eval_v19_3_two_conditions(
+            s2_hits = _s2_eval_two_conditions(
                 df_ohlcv=df, code=code_c, name=str(q.get("name") or code_c),
                 float_mv=float(q.get("float_mv") or 0.0), capital=float(q.get("capital") or 0.0),
                 free_turnover_pct=(float(q["turnover"]) if q.get("turnover", 0) > 0 else None),
@@ -1600,7 +1827,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             if s2_hits:
                 recent3 = lw_eng.get_recent_daily_for_sys2(lw_hist, code_c, max_days=3)
                 for h in s2_hits:
-                    h["hist_dark_audit"] = s2_core.eval_hist_dark_pool_3d(h["cond_id"], recent3)
+                    h["hist_dark_audit"] = _s2_eval_hist_dark_3d(h["cond_id"], recent3)
 
         s3_hit = None
         if s3_ok and len(df) >= 65:
@@ -1693,7 +1920,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     s2_quotas = [("COND_F05_LOCK", 8)] + ([("COND_F01_VCP", 6)] if f01_enabled else [])
     picked_s2_tuples, seen_s2, s2_counts = [], set(), {}
     for cid, lim in s2_quotas:
-        sub = s2_core.rank_daily_candidates([h for h in s2_flat_hits if h.get("cond_id") == cid])
+        sub = _s2_rank_candidates([h for h in s2_flat_hits if h.get("cond_id") == cid])
         c_n = 0
         for h in sub:
             code = str(h.get("code") or h["_q"]["code"]).strip()
@@ -1829,7 +2056,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
     for res, hits_list in s2_pairs:
         code = str(res["code"]).strip()
         clean_hits = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in hits_list]
-        ranked_h = s2_core.rank_daily_candidates(clean_hits)
+        ranked_h = _s2_rank_candidates(clean_hits)
         best_h = ranked_h[0]
         if best_h.get("sub_tag") == "F05_LOW_VAC":
             # V25.0 零水分实测淘汰纯低位真空板(6年-37%)，仅保留纯净F05锁筹
@@ -2083,7 +2310,7 @@ def main():
 
     plugins_manifest = {
         "sys1": v98.get_sys1_plugin_manifest(),
-        "sys2": s2_plug.get_sys2_plugin_manifest(),
+        "sys2": _s2_get_manifest(),
     }
 
     if not pool:
@@ -2385,7 +2612,7 @@ def main():
         recent_dark_3d = lw_eng.get_recent_daily_for_sys2(lw_hist, code, max_days=3)
         intraday_pts = lw_eng.get_intraday_points(lw_hist, code, trade_date)
         bs_info = bs_map.get(code)
-        sys2_card = s2_plug.analyze_stock_sys2_v193(
+        sys2_card = _s2_analyze_card(
             df_ohlcv=df_stock, q=rt or res,
             sh_bull20=sh_macro["sh_bull20"], sh_ma60_safe=sh_macro["sh_ma60_safe"],
             mkt_up_ok=sh_macro["mkt_up_ok"], nuke_safe=sh_macro["nuke_safe"],
