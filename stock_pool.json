@@ -61,13 +61,13 @@
         "code": "002059",
         "name": "云南旅游",
         "close": 4.09,
-        "score": 92.9,
-        "final_score": 92.9,
+        "score": 93.0,
+        "final_score": 93.0,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 8.5,
+        "turnover_pct": 8.78,
         "pos_250": 22.3,
         "gain60": 21.7,
-        "udv10": 2.31,
+        "udv10": 2.34,
         "stop_hard_px": 3.87,
         "exit_mode": "M4",
         "hist_dark_audit": {
@@ -82,7 +82,7 @@
     ],
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 4.09,
-    "sys2_score": 92.9,
+    "sys2_score": 93.0,
     "real_industry": "旅游及景区"
   },
   {
@@ -143,16 +143,16 @@
         "score": 92.0,
         "final_score": 92.0,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 4.75,
+        "turnover_pct": 5.7,
         "pos_250": 26.8,
         "gain60": 19.3,
-        "udv10": 2.78,
+        "udv10": 2.98,
         "stop_hard_px": 7.25,
         "exit_mode": "M4",
         "hist_dark_audit": {
           "passed": true,
           "summary": "暗盘历史无异常",
-          "days": 0
+          "days": 1
         }
       }
     ],
@@ -247,19 +247,19 @@
     "added_date": "2026-12-10",
     "hit_times": 1,
     "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 23.41,
-    "res_price": 25.4,
+    "def_price": 23.58,
+    "res_price": 25.59,
     "signal_pool": "ORTHO_QI",
     "signal_date": "2026-12-10",
-    "signal_close": 24.37,
+    "signal_close": 24.55,
     "signal_score": 53,
-    "signal_stop": 23.41,
+    "signal_stop": 23.58,
     "signal_word": "四核2级·正交启",
     "signal_reason": "主图+量资筹+强弱雷达",
     "signal_prime5": false,
-    "signal_pct": 3.44,
-    "signal_win": 35.0,
-    "signal_turn": 2.9,
+    "signal_pct": 4.2,
+    "signal_win": 36.7,
+    "signal_turn": 2.8,
     "real_industry": "化学制品"
   },
   {
