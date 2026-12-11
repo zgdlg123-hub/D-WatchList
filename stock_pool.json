@@ -37,7 +37,8 @@
     "fl_line": "P2_GAP_K3",
     "fl_signal_date": "2026-12-10",
     "fl_signal_close": 14.02,
-    "fl_r0_score": 92
+    "fl_r0_score": 92,
+    "real_industry": "工控自动化"
   },
   {
     "code": "600684",
@@ -162,7 +163,8 @@
     ],
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 35.04,
-    "sys2_score": 90.2
+    "sys2_score": 90.2,
+    "real_industry": "白酒"
   },
   {
     "code": "603027",
