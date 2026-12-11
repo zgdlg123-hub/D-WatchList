@@ -1,5 +1,179 @@
 [
   {
+    "code": "002799",
+    "name": "环球印务",
+    "group": "🥇四核1级·最强(底转启)",
+    "source": "auto",
+    "added_date": "2026-12-11",
+    "hit_times": 1,
+    "v98_tag": "🥇四核1级·最强｜胜62.5%·回撤-5.8%",
+    "def_price": 5.75,
+    "res_price": 6.25,
+    "signal_pool": "DI_TO_QI",
+    "signal_date": "2026-12-11",
+    "signal_close": 5.92,
+    "signal_score": 59,
+    "signal_stop": 5.75,
+    "signal_word": "四核1级·底转启",
+    "signal_reason": "主图+资金",
+    "signal_prime5": true,
+    "signal_pct": 3.86,
+    "signal_win": 43.7,
+    "signal_turn": 2.9,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "14:40",
+    "intraday_last_hm": "14:40",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P4_QUAD_K3"
+    ],
+    "fl_line": "P4_QUAD_K3",
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 5.92,
+    "fl_r0_score": 103.6
+  },
+  {
+    "code": "603439",
+    "name": "三力制药",
+    "group": "🥈四核2级·次强(正交启)",
+    "source": "auto",
+    "added_date": "2026-12-11",
+    "hit_times": 1,
+    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
+    "def_price": 8.96,
+    "res_price": 9.73,
+    "signal_pool": "ORTHO_QI",
+    "signal_date": "2026-12-11",
+    "signal_close": 9.33,
+    "signal_score": 60,
+    "signal_stop": 8.96,
+    "signal_word": "四核2级·正交启",
+    "signal_reason": "主图+量资筹",
+    "signal_prime5": false,
+    "signal_pct": 3.32,
+    "signal_win": 27.5,
+    "signal_turn": 2.6,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "14:40",
+    "intraday_last_hm": "14:40",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P4_QUAD_K3"
+    ],
+    "fl_line": "P4_QUAD_K3",
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 9.33,
+    "fl_r0_score": 121.2
+  },
+  {
+    "code": "002599",
+    "name": "盛通股份",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-11",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 5.41,
+    "res_price": 5.93,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "002599",
+        "name": "盛通股份",
+        "close": 5.72,
+        "score": 90.6,
+        "final_score": 90.6,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 7.52,
+        "pos_250": 20.9,
+        "gain60": 22.7,
+        "udv10": 1.54,
+        "stop_hard_px": 5.41,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-11",
+    "sys2_signal_close": 5.72,
+    "sys2_score": 90.6,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "14:40",
+    "intraday_last_hm": "14:40",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_line": "P1_ZT_LOW",
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 5.72,
+    "fl_r0_score": 62.9
+  },
+  {
+    "code": "603991",
+    "name": "领先股份",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-11",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 118.3,
+    "res_price": 127.6,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "603991",
+        "name": "领先股份",
+        "close": 125.09,
+        "score": 90.6,
+        "final_score": 90.6,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 7.38,
+        "pos_250": 45.6,
+        "gain60": 21.4,
+        "udv10": 1.55,
+        "stop_hard_px": 118.3,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-11",
+    "sys2_signal_close": 125.09,
+    "sys2_score": 90.6,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "14:40",
+    "intraday_last_hm": "14:40",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_line": "P1_ZT_LOW",
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 125.09,
+    "fl_r0_score": 78.1
+  },
+  {
     "code": "000921",
     "name": "海信家电",
     "group": "🥈四核2级·次强(正交启)",
@@ -19,7 +193,11 @@
     "signal_prime5": false,
     "signal_pct": 6.67,
     "signal_win": 68.7,
-    "signal_turn": 2.7
+    "signal_turn": 2.7,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "OLD",
+    "intraday_dropped_hm": "14:40",
+    "intraday_first_hm": "14:40"
   },
   {
     "code": "002187",
@@ -42,7 +220,11 @@
     "signal_pct": 3.61,
     "signal_win": 44.3,
     "signal_turn": 8.5,
-    "real_industry": "一般零售"
+    "real_industry": "一般零售",
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "OLD",
+    "intraday_dropped_hm": "14:40",
+    "intraday_first_hm": "14:40"
   },
   {
     "code": "600793",
@@ -52,20 +234,33 @@
     "added_date": "2026-12-11",
     "hit_times": 1,
     "v98_tag": "🥇四核1级·最强｜胜62.5%·回撤-5.8%",
-    "def_price": 13.5,
-    "res_price": 14.65,
+    "def_price": 13.52,
+    "res_price": 14.68,
     "signal_pool": "LOW_QI",
     "signal_date": "2026-12-11",
-    "signal_close": 13.89,
+    "signal_close": 13.91,
     "signal_score": 64,
-    "signal_stop": 13.5,
+    "signal_stop": 13.52,
     "signal_word": "四核1级·低灯启",
     "signal_reason": "主图+资金+雷达",
     "signal_prime5": true,
-    "signal_pct": 4.44,
-    "signal_win": 43.4,
-    "signal_turn": 4.1,
-    "real_industry": "造纸"
+    "signal_pct": 4.59,
+    "signal_win": 43.2,
+    "signal_turn": 3.7,
+    "real_industry": "造纸",
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "14:40",
+    "intraday_last_hm": "14:40",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P4_QUAD_K3"
+    ],
+    "fl_line": "P4_QUAD_K3",
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 13.91,
+    "fl_r0_score": 71.0
   },
   {
     "code": "603337",
@@ -75,20 +270,33 @@
     "added_date": "2026-12-11",
     "hit_times": 1,
     "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 38.57,
-    "res_price": 41.86,
+    "def_price": 38.83,
+    "res_price": 42.15,
     "signal_pool": "ORTHO_QI",
     "signal_date": "2026-12-11",
-    "signal_close": 40.16,
+    "signal_close": 40.44,
     "signal_score": 54,
-    "signal_stop": 38.57,
+    "signal_stop": 38.83,
     "signal_word": "四核2级·正交启",
     "signal_reason": "主图+量资筹+强弱雷达",
     "signal_prime5": false,
-    "signal_pct": 5.49,
-    "signal_win": 50.0,
-    "signal_turn": 2.4,
-    "real_industry": "专用设备"
+    "signal_pct": 6.23,
+    "signal_win": 52.1,
+    "signal_turn": 2.3,
+    "real_industry": "专用设备",
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "14:40",
+    "intraday_last_hm": "14:40",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P4_QUAD_K3"
+    ],
+    "fl_line": "P4_QUAD_K3",
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 40.44,
+    "fl_r0_score": 98.2
   },
   {
     "code": "002432",
@@ -127,7 +335,11 @@
     ],
     "sys2_signal_date": "2026-12-11",
     "sys2_signal_close": 55.01,
-    "sys2_score": 90.5
+    "sys2_score": 90.5,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "OLD",
+    "intraday_dropped_hm": "14:40",
+    "intraday_first_hm": "14:40"
   },
   {
     "code": "600396",
@@ -166,7 +378,11 @@
     ],
     "sys2_signal_date": "2026-12-11",
     "sys2_signal_close": 9.21,
-    "sys2_score": 90.2
+    "sys2_score": 90.2,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "OLD",
+    "intraday_dropped_hm": "14:40",
+    "intraday_first_hm": "14:40"
   },
   {
     "code": "002419",
@@ -216,7 +432,8 @@
     "signal_pct": 3.89,
     "signal_win": 24.9,
     "signal_turn": 2.2,
-    "real_industry": "房地产服务"
+    "real_industry": "房地产服务",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "603630",
@@ -239,7 +456,8 @@
     "signal_pct": 4.66,
     "signal_win": 25.9,
     "signal_turn": 2,
-    "real_industry": "化妆品"
+    "real_industry": "化妆品",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "002059",
@@ -279,7 +497,8 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 4.09,
     "sys2_score": 93,
-    "real_industry": "旅游及景区"
+    "real_industry": "旅游及景区",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "000799",
@@ -319,7 +538,8 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 35.04,
     "sys2_score": 90.2,
-    "real_industry": "白酒"
+    "real_industry": "白酒",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "603027",
@@ -359,7 +579,8 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 7.66,
     "sys2_score": 92,
-    "real_industry": "调味发酵品Ⅱ"
+    "real_industry": "调味发酵品Ⅱ",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "605358",
@@ -382,7 +603,8 @@
     "signal_pct": 6.25,
     "signal_win": 56.3,
     "signal_turn": 4.4,
-    "real_industry": "半导体"
+    "real_industry": "半导体",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "001393",
@@ -415,7 +637,8 @@
       "rule_id": "sys1_s1a_t1buf",
       "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
     },
-    "hold_dd_pct": 3.5
+    "hold_dd_pct": 3.5,
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "603867",
@@ -438,7 +661,8 @@
     "signal_pct": 4.2,
     "signal_win": 36.8,
     "signal_turn": 2.8,
-    "real_industry": "化学制品"
+    "real_industry": "化学制品",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "000812",
@@ -478,7 +702,8 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 3.7,
     "sys2_score": 89,
-    "real_industry": "包装印刷"
+    "real_industry": "包装印刷",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "000978",
@@ -518,7 +743,8 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 6.79,
     "sys2_score": 92,
-    "real_industry": "旅游及景区"
+    "real_industry": "旅游及景区",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "002406",
@@ -558,7 +784,8 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 6.89,
     "sys2_score": 90.4,
-    "real_industry": "汽车零部件"
+    "real_industry": "汽车零部件",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "600702",
@@ -598,7 +825,8 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 34.45,
     "sys2_score": 89,
-    "real_industry": "白酒Ⅱ"
+    "real_industry": "白酒Ⅱ",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "603191",
@@ -638,7 +866,8 @@
     "sys2_signal_date": "2026-12-10",
     "sys2_signal_close": 11.18,
     "sys2_score": 88.8,
-    "real_industry": "电网设备"
+    "real_industry": "电网设备",
+    "pool_cohort": "YESTERDAY_T1"
   },
   {
     "code": "603662",
@@ -680,7 +909,7 @@
     "sys2_score": 88.3,
     "real_industry": "通用设备",
     "hold_cost": 58.518,
-    "hold_peak": 62.49,
+    "hold_peak": 62.9,
     "hold_date": "2026-12-11",
     "hold_strategy_id": "sys2_v193",
     "exit_profile": {
@@ -689,6 +918,7 @@
       "rule_id": "sys2_v278_half",
       "rule_cn": "首板纯锁·4日撑压/卖半骑龙(-3.5%硬损/+5%可卖半余半保本顺5日线)"
     },
-    "hold_dd_pct": 3.5
+    "hold_dd_pct": 3.5,
+    "pool_cohort": "YESTERDAY_T1"
   }
 ]
