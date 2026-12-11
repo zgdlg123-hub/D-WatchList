@@ -1,7 +1,7 @@
 {
-  "version": "V38.2_ZERO_CONFLICT_CLEAN_HUB",
+  "version": "V38.3_DAG_SAFE_CLEAN_HUB",
   "updated_at": "2026-12-11",
-  "description": "V38.2 上下信号零打架(现价联动消警) ＋ 删硬伤弃废栏纯净作战台 ＋ 四线点卡1:1直出 ＋ 排雷榜/排座单行横排瘦身定版（完整合并 V37.3~V38.1 全部功能）：1) 彻底根治P1直买强提醒与下方导航条勿追打架：getOpenDecisionBreakdown 在 T+1 盘中同步校验「09:25开盘入带 + 实时现价仍在买带内」，股价拉飞超买带上沿或涨停时自动解除 BUY_NOW 强提醒并统一显示已拉高勿追；2) 彻底删除「不适合周一先做/休战/临压/旧」及「昨选超买带/临压/休战」废弃栏，所有逻辑硬伤股直接剔除不折叠，打开作战台只看形态完全合格的纯净好股；3) 四线卡片(P1首板/P2跳空/P3钻石/P4起势)计数与下方推荐池共享同一纯净真源函数 _isCleanCombatStock，点任意卡片1秒直出完全对应的推荐股票；4) 排雷榜与极速作战台排座全面重构为「第一行单行横排徽章 + 第二行极简数据条」，彻底消灭竖排叠高，行高瘦身60%+。",
+  "description": "V38.3 紧急热修：根治页面渲染 Maximum call stack size exceeded 互递归崩溃（完整保留 V38.2 全部升级）：1) 切断 getLiveFourLinesKStats ↔ _isCleanCombatStock ↔ getOpenDecisionBreakdown 三角互递归环：恢复 getLiveFourLinesKStats 为零依赖纯叶子函数专算共振K，新增独立 UI 计数函数 getCleanFourLinesNavCounts 供四线导航卡1:1统计纯净股数；2) 新增 25号数学专家 GATE G「全站函数调用图 Tarjan 强连通环检测」门禁，确保全站 412 个函数 0 互递归死循环；3) 完整保留 V38.2 望变电气现价联动消警、删硬伤弃废栏、四线点卡1:1直出、排雷榜/排座单行横排瘦身及 V38.1 零风险纯净分享/下载TXT/东财直链。",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
