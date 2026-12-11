@@ -400,7 +400,7 @@ def build_three_system_priority_meta_py(res: dict, sys1_card: dict, sys2_card: d
     is_zmb = bool(d6.get("is_zombie", False))
     is_loss = bool((res or {}).get("is_loss", False))
     s3_p = None
-    if (not is_zmb) and (not is_loss) and pre3 >= 80:
+    if (not is_zmb) and pre3 >= 80:
         if pre3 >= 84:
             s3_p = {"rank": 3, "badge": "⚠️圣杯3级·死水警戒", "win": "48.8%", "dd": "期望-0.16% · 禁重仓", "pf": "0.87"}
         elif bool(d6.get("is_stable")):
@@ -1034,10 +1034,11 @@ def calc_six_dim_diag_score_py(
         d3 = 0
         t3 = f"未达低位轻压共振 · {lcnt}灯 · RS{rs_excess:+.1f}%"
 
-    # ④ V28.0 精准分档：财报亏损(is_loss)硬封顶<=35；盘面技术排雷(has_risk)降分封顶<=55(严禁与亏损股混为一谈)
-    fin_bad = bool(is_loss)
-    d4 = (0 if stall_flag else 6) + (0 if (is_loss or has_risk) else 6)
-    t4_parts = ["🔴财报亏损(严排亏封顶<=35)" if is_loss else ("⚠️盘面排雷警示(封顶<=55)" if has_risk else "基本面安全")]
+    # ④ V37.3 财报亏损改为仅提醒不排除（ST/退市仍一票否决）；仅盘面技术排雷(has_risk)封顶<=55
+    _loss_warn_only = str((v98.STRATEGY_RULES.get("filters") or {}).get("loss_policy") or "warn_only") == "warn_only"
+    fin_bad = bool(is_loss and (not _loss_warn_only))
+    d4 = (0 if stall_flag else 6) + (0 if (fin_bad or has_risk) else 6)
+    t4_parts = ["⚠️盘面排雷警示(封顶<=55)" if has_risk else ("⚠️财报亏损(仅提醒·不排除)" if is_loss else "基本面安全")]
     if stall_flag:
         t4_parts.append("⚠️放量长上影滞涨")
     if has_double_toxic:
@@ -1106,7 +1107,7 @@ def calc_six_dim_diag_score_py(
         {"ok": b0_m5, "name": "低位安全垫", "rule": "年线位≤55% 且 60日涨幅≤+20% 且 距主峰≤+10%", "val": f"年线{round(pos_250)}% · 60日{gain60:+.1f}% · 距峰{dev_pk:+.1f}%"},
         {"ok": b1_m5, "name": "筹码轻压真空", "rule": "上方套牢≤16%(近0~5%吃肉路越低越好) 且 盈亏比≥1.4:1", "val": f"{_ov_s_t2} · 盈亏比{rr:.1f}:1 · 获利{round(win_v)}%"},
         {"ok": bool((not is_vr_double) and (not stall_flag) and lcnt < 6), "name": "反追高与量价排毒", "rule": "非6灯高位追涨 · 避开2~3.2倍毒药量 · 无长上影滞涨", "val": f"{lcnt}灯 · 量比{vr5_v:.1f}x · 吸筹比{udv10:.2f}"},
-        {"ok": bool((not is_zombie) and (not has_double_toxic) and (not fin_bad)), "name": "流动性与严排亏底线", "rule": "日均成交≥3000万 · 严禁ST/亏损股/双毒药封顶", "val": f"日均{avg_amt20_wan:.0f}万" + (" · 🔴亏损屏蔽" if is_loss else " · 盈利无雷")},
+        {"ok": bool((not is_zombie) and (not has_double_toxic) and (not fin_bad)), "name": "流动性与排雷底线", "rule": "日均成交≥3000万 · 严禁ST/双毒药(财报亏损仅提醒不排除)", "val": f"日均{avg_amt20_wan:.0f}万" + (" · ⚠️财报亏(仅提醒)" if is_loss else " · 盈利无雷")},
     ]
 
     cdg_tags = []
@@ -1116,6 +1117,8 @@ def calc_six_dim_diag_score_py(
         if pre_total >= 82:
             cdg_tags.append("👑 82+高分参考")
         cdg_tags.append("⚡ 次日-1%隔夜/4日")
+    if is_loss:
+        cdg_tags.append("⚠️ 财报亏提醒")
 
     if has_lw:
         total = pre_total + int(s5 or 0)
@@ -1127,7 +1130,7 @@ def calc_six_dim_diag_score_py(
         if lw_sci_level == "red":
             power_tier, grade, tone = "🔴 避雷", "暗盘异常出逃/明拉暗砸·暂不介入", "bad"
         elif fin_bad:
-            power_tier, grade, tone = "🔴 排亏", "财报亏损排雷否决·暂不介入", "bad"
+            power_tier, grade, tone = "⚠️ 亏损提醒", "财报亏损提醒·建议控仓快打", "warn"
         elif total < 62:
             power_tier, grade, tone = "🟡 参考", "未达超短圣杯弹性标准(仅作参考)", "wait"
         elif pre_total >= 80 and lw_sci_level in ("strong", "good"):
@@ -1230,8 +1233,7 @@ def calc_continuous_health_score_py(res: dict) -> int:
         wv = v98.to_float(winner, 50.0)
         if 35.0 <= wv <= 80.0:
             sc += 3.0
-    if is_loss:
-        sc -= 10.0
+    # V37.3：财报亏损仅提醒不扣分
     out = int(min(max(round(sc), 5), 45))
     return min(out, 20) if has_risk else out
 
@@ -1389,7 +1391,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V37.2":
+    if str((prev_row or {}).get("schema_ver") or "") != "V37.3":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -1742,7 +1744,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
         # 1) 🏆 V26.2 四核1~4级无损极速初筛（覆盖LOW_QI/DI_TO_QI/ORTHO_QI/TU_DEEP/PRIME_QI；正交启要求>=2.5%，预留2.3%~9.8%安全缓冲）
         s1_ok = False
-        if USE_SYS1 and (not q.get("is_loss")) and (15.0 <= mv <= 500.0) and q["close"] >= 2.2:
+        if USE_SYS1 and (15.0 <= mv <= 500.0) and q["close"] >= 2.2:
             pct_ok = ((not is_zt_now) and (2.3 <= pct_v <= 9.8)) if pure_3core_only else (pct_v >= -4.0)
             if pct_ok:
                 blown_zt = q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and (not is_zt_now)
@@ -1763,13 +1765,13 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
         # 3) 🔥 V31.6 抗跌提纯备选（超短圣杯）初筛：修复早盘用原始换手误杀Bug，盘中一律用折算全天换手 est_turn！
         s3_ok = False
-        if USE_SYS3 and (not q.get("is_loss")) and (not is_zt_now) and q["close"] >= 2.5 and (20.0 <= mv <= 500.0) and (est_amt / 10000.0) >= 3000.0 and (-7.5 <= pct_v <= 9.5):
+        if USE_SYS3 and (not is_zt_now) and q["close"] >= 2.5 and (20.0 <= mv <= 500.0) and (est_amt / 10000.0) >= 3000.0 and (-7.5 <= pct_v <= 9.5):
             t_s3_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
             if t_s3_eff <= 0.0 or (0.8 <= t_s3_eff <= 15.0):
                 s3_ok = True
         # 4) 🚀 V34.0 跳空圣杯 (P2_GAP_K3) 极速初筛（确保不漏任何向上跳空不补潜力股）
         gap_ok = False
-        if (not q.get("is_loss")) and (not is_zt_now) and q["close"] >= 2.5 and (est_amt >= 4e7) and (q["open"] >= q["prev_close"] * 1.008) and (q["close"] >= q["open"] * 0.98) and (1.8 <= (est_turn or 3.0) <= 8.2):
+        if (not is_zt_now) and q["close"] >= 2.5 and (est_amt >= 4e7) and (q["open"] >= q["prev_close"] * 1.008) and (q["close"] >= q["open"] * 0.98) and (1.8 <= (est_turn or 3.0) <= 8.2):
             t_g_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
             if t_g_eff <= 0.0 or (1.5 <= t_g_eff <= 9.0):
                 gap_ok = True
@@ -1870,7 +1872,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     _min_a_q = float(_r_s3_p.get("min_avg_amt20_wan", 3000.0))
                     _max_ov_q = float(_r_s3_p.get("max_ov05_pct", 18.0))
                     if (
-                        (not _is_l_q) and (_s3_lo <= _pre_q <= _s3_hi)
+                        (_s3_lo <= _pre_q <= _s3_hi)
                         and (not bool(_d6_q.get("is_zombie"))) and (_amt20_q >= _min_a_q)
                         and ((not _r_s3_p.get("require_stable", True)) or _is_st_q)
                         and (_ov05_q <= _max_ov_q)
@@ -2015,7 +2017,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     _da_chk = v98.build_chip_deep_audit(df_ohlcv=_df_chk, res=res, lw_eval={}, sector_info={}, ruler=None, is_holding=False)
                     _d6_chk = calc_six_dim_diag_score_py(_df_chk, res, _da_chk, {}, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
                     _r3c = v98.get_pool_rule("S3")
-                    if (not bool(res.get("is_loss"))) and (int(_r3c.get("sweet_min", 80)) <= int(_d6_chk.get("pre_total") or 0) <= int(_r3c.get("sweet_max", 85))) and ((not _r3c.get("require_stable", False)) or bool(_d6_chk.get("is_stable"))) and (v98.to_float((_da_chk or {}).get("ov_0_5_pct"), 15.0) <= float(_r3c.get("max_ov05_pct", 18.0))) and not bool(_d6_chk.get("is_zombie")):
+                    if (int(_r3c.get("sweet_min", 80)) <= int(_d6_chk.get("pre_total") or 0) <= int(_r3c.get("sweet_max", 85))) and ((not _r3c.get("require_stable", False)) or bool(_d6_chk.get("is_stable"))) and (v98.to_float((_da_chk or {}).get("ov_0_5_pct"), 15.0) <= float(_r3c.get("max_ov05_pct", 18.0))) and not bool(_d6_chk.get("is_zombie")):
                         res["_is_s3_cdg"] = True
                         res["_s3_stable"] = bool(_d6_chk.get("is_stable"))
                         full_s1_picked.append(res)
@@ -2156,7 +2158,7 @@ def calc_pre_launch_distance_py(res: dict, deep_audit: dict, diag_6d: dict) -> d
     da = deep_audit or {}
     d6 = diag_6d or {}
 
-    if bool(r.get("is_loss")) or bool(r.get("has_fatal_risk")):
+    if bool(r.get("has_fatal_risk")):
         return {"eligible": False, "readiness": 0, "target_zone": "", "gaps": [], "summary_cn": ""}
     if list(r.get("bad_red_tags") or []):
         return {"eligible": False, "readiness": 0, "target_zone": "", "gaps": [], "summary_cn": ""}
@@ -2380,7 +2382,7 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
         tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 3, "🥈备选", "❖ 四核3", "⚡快刀", 60.4, "回撤-5.0%"
     elif pt == "PRIME_QI":
         tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 2, "🥇优选", "❖ 四核4", "🌊宜波段", 67.1, "回撤-5.0%"
-    elif d6_pre >= 80 and (not is_loss) and (not is_zmb):
+    elif d6_pre >= 80 and (not is_zmb):
         tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 3, "🥈备选", "💎 圣杯", "🌊宜波段", 62.1, "回撤-5.7%"
 
     win_str = f"胜{win_pct:.1f}%".replace(".0%", "%") if win_pct > 0 else ""
@@ -2393,6 +2395,7 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
         "win_str": win_str,
         "dd_cn": dd_cn,
         "overlays": overlays[:1],
+        "loss_warn": bool(is_loss),
     }
 
 def render_outputs(state_obj, charts_map):
@@ -2664,7 +2667,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V37.2_PREOPEN_ZERO_DROP", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V37.3_LOSS_WARN_ONLY", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2725,10 +2728,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.2" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.3" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.2" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.3" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -2987,7 +2990,7 @@ def main():
         )
         # 自选体检股（非四核且无硬伤/无老王出逃）：语气改为温和“自选体检·暂未命中四核”，不误标刺眼红牌
         if (not is_holding) and pt == "DIAG" and sys1_card.get("status") == "REJECT":
-            if (not res.get("is_loss")) and (not res.get("has_fatal_risk")) and (not res.get("bad_red_tags")) and lw_3layer.get("tier") != "red":
+            if (not res.get("has_fatal_risk")) and (not res.get("bad_red_tags")) and lw_3layer.get("tier") != "red":
                 sys1_card["status"] = "WATCH_DIAG"
                 sys1_card["tone"] = "wait"
                 sys1_card["headline"] = "🔎 自选体检 · 暂未命中四核（可切首板视角看）"
@@ -3082,7 +3085,7 @@ def main():
         # V25.10 终极提纯硬线：验前底分>=80 + 非亏损 + 非僵尸股（砍掉78~79分与亏损杂票）
         _s3_ov05_r = v98.to_float((deep_audit_full or {}).get("ov_0_5_pct"), 12.0)
         _r3a = v98.get_pool_rule("S3")
-        sys3_active = bool((int(_r3a.get("sweet_min", 80)) <= _d6_pre <= int(_r3a.get("sweet_max", 85))) and ((not _r3a.get("require_stable", False)) or bool((diag_6d_obj or {}).get("is_stable", False))) and (_s3_ov05_r <= float(_r3a.get("max_ov05_pct", 18.0))) and (not _d6_zmb) and (not bool(res.get("is_loss"))))
+        sys3_active = bool((int(_r3a.get("sweet_min", 80)) <= _d6_pre <= int(_r3a.get("sweet_max", 85))) and ((not _r3a.get("require_stable", False)) or bool((diag_6d_obj or {}).get("is_stable", False))) and (_s3_ov05_r <= float(_r3a.get("max_ov05_pct", 18.0))) and (not _d6_zmb))
         dual_resonance = bool(
             sys1_active and sys2_active
             and sys1_card.get("status") not in ("REJECT",)
@@ -3188,7 +3191,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.2",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.3",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3345,7 +3348,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V37.2_PREOPEN_ZERO_DROP",
+        "version": "V37.3_LOSS_WARN_ONLY",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
@@ -3388,7 +3391,7 @@ def main():
         "rows": rows,
     }
     # V25.0 统计全池 M6>=80 群体共振家数 K 与 C/G/D 三档战术元数据
-    _m6_k = sum(1 for _r in (state_obj.get("rows") or []) if int(((_r.get("diag_6d") or {}).get("pre_total")) or 0) >= 80 and (not bool((_r.get("diag_6d") or {}).get("is_zombie"))) and (not bool(_r.get("is_loss"))))
+    _m6_k = sum(1 for _r in (state_obj.get("rows") or []) if int(((_r.get("diag_6d") or {}).get("pre_total")) or 0) >= 80 and (not bool((_r.get("diag_6d") or {}).get("is_zombie"))))
     state_obj["v25_cdg_meta"] = {
         "m6_cluster_k": _m6_k,
         "k_label": ("🔥 群体大共振(K>=8·PF2.41满火力)" if _m6_k >= 8 else ("🟢 中度共振(K>=5·标准仓)" if _m6_k >= 5 else "🟡 孤立零星(K<5·PF1.01观望/极轻仓)")),

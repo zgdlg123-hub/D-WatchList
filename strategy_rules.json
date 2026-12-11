@@ -1,7 +1,7 @@
 {
-  "version": "V37.2_PREOPEN_ZERO_DROP",
+  "version": "V37.3_LOSS_WARN_ONLY",
   "updated_at": "2026-12-11",
-  "description": "V37.2 紧急根治09:15~09:24云端刷新清空股票池与丢股名Bug（零改动其他功能）：1) 修复core_v98.fetch_qt_batch在09:15~09:24因open=0/vol=0把全池股票全数丢弃导致docs/data.json变成0只的致命Bug；2) 修复watch_dashboard.py在早盘开盘前/行情超时时直接跳过股票导致只剩本地持仓占位(且丢中文股名)的Bug，新增全天候K线兜底+旧缓存兜底双保险；3) 修复_append_live_quote_to_df防止把0成交量盘前空K线塞入日线破坏六灯计算；4) 前端实时行情自动补全中文股名，完整保留V37.0/V37.1三层专属图标、买带锁昨收与零跳动状态机。",
+  "description": "V37.3 普通主板财报亏损股改为「仅提醒、不排除」定版（ST/退市仍严禁）：1) 全栈单一真源 filters.loss_policy='warn_only'、解除 loss_score_cap 35分硬封顶；2) 后端全主板选股(四核/跳空/圣杯/预启动)不再因 pe_ttm<0 剔除亏损股，也不再扣25分暗杀；3) 前端作战台/指挥台/排雷榜/分享清单彻底解除亏损股硬拦截，不再把亏损强股踢进折叠区；4) 全站股票行与详情页统一展示琥珀金「⚠️财报亏」温和提醒标签，提示控仓快打但保留正常买带与排座。",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -174,13 +174,14 @@
   "filters": {
     "near_res_max_pct": 3.0,
     "min_avg_amt20_wan": 3000.0,
-    "loss_score_cap": 35,
+    "loss_score_cap": null,
     "fatal_risk_score_cap": 55,
     "s1_win_cap_pct": 78.0,
     "s23_ov05_max_pct": 10.0,
     "bull_ov05_max_pct": 8.0,
     "bull_pos250_max_pct": 45.0,
-    "bull_mv_max_yi": 80.0
+    "bull_mv_max_yi": 80.0,
+    "loss_policy": "warn_only"
   },
   "vwap_guard": {
     "enabled": true,
@@ -451,7 +452,7 @@
       "win_cn": "62.1%~67.3%",
       "dd_cn": "回撤-4.9~-5.7%",
       "role": "低位抗跌叠加标",
-      "rule": "验前80~85分 + 低位安全垫 + 近套轻 + 非亏损非僵尸(周四五钻石核82.1%)"
+      "rule": "验前80~85分 + 低位安全垫 + 近套轻 + 非僵尸(财报亏损仅提醒不排除 · 周四五钻石核82.1%)"
     },
     {
       "code": "ORTHO_12",
