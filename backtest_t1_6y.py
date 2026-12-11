@@ -919,8 +919,30 @@ def merge_shards_and_report(shards_dir, out_path):
         with open(DEFAULT_REPORT_OUT, "w", encoding="utf-8") as fp:
             fp.write(report_txt)
 
+    # 同步生成 Release 摘要文件 docs/backtest_t1_6y_summary.txt & backtest_t1_6y_summary.txt（兼容 gh release create --notes-file）
+    summary_lines = [
+        f"## 📊 {VERSION_TAG} 全主板 6~7 年全可能性穷举战报摘要",
+        f"- 生成时间：{bj_now_str()} | 合并分片：{len(cand_files)} 片 | 有效主板：{total_stocks} 只 | 日K总量：{total_bars:,} 根",
+        f"- 覆盖范围：7 大选股池 × 12 种退出(快刀/严损波段/卖半骑龙/扛跌) × 4 种买区 + P2极品解剖 + 9 套武器库路由",
+        "",
+        "### 🏆 核心池冠军退出法速览",
+    ]
+    for pk in POOL_ORDER:
+        best = best_by_pool.get(pk)
+        if best:
+            summary_lines.append(
+                f"- **{POOL_ENTRY_CFG[pk]['cn']}** 最优 `{best['ex']['key']}`：胜率 {best['st1']['win']}% · 均盈 {best['st1']['avg']:+.2f}% (盲测24-26: {best['st1']['bl_avg']:+.2f}%) · PF {best['st1']['pf']} · 3仓 {best['pf3']['tot']:+.1f}% (回撤 {best['pf3']['dd']}% · {best['pf3']['pos_y']}正)"
+            )
+    summary_txt = "\n".join(summary_lines) + "\n"
+    for sum_p in ("docs/backtest_t1_6y_summary.txt", "backtest_t1_6y_summary.txt"):
+        s_dir = os.path.dirname(os.path.abspath(sum_p))
+        if s_dir:
+            os.makedirs(s_dir, exist_ok=True)
+        with open(sum_p, "w", encoding="utf-8") as fp:
+            fp.write(summary_txt)
+
     print(report_txt, flush=True)
-    print(f"✅ 已同步写入战报：{out_path} 与 {DOCS_REPORT_OUT}", flush=True)
+    print(f"✅ 已同步写入战报：{out_path}、{DOCS_REPORT_OUT} 与 docs/backtest_t1_6y_summary.txt", flush=True)
     return report_txt
 
 
