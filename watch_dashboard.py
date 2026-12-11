@@ -1389,7 +1389,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V36.8":
+    if str((prev_row or {}).get("schema_ver") or "") != "V37.0":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -2326,7 +2326,7 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
 
 
 def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3layer: dict, now_bj=None) -> dict:
-    """V36.4 全站唯一皇冠/双剑/胜率标签构造器（云端 Python 与前端 JS 1:1 同源）"""
+    """V37.0 全站唯一三层专属图标构造器（质量勋章 / 策略专属身份 / 打法与胜率，云端与前端1:1同源）"""
     fl_cfg = (v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}
     hits = list((fl_meta or {}).get("hits") or [])
     primary = str((fl_meta or {}).get("primary") or "")
@@ -2336,63 +2336,61 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
     d6_pre = int((diag_6d or {}).get("pre_total") or 0)
     is_loss = bool((res or {}).get("is_loss"))
     is_zmb = bool((diag_6d or {}).get("is_zombie"))
-    o_mask = int((res or {}).get("ortho_qi_mask") or 0)
 
     overlays = []
-    if len(hits) >= 2:
-        overlays.append("⚔️双线共振")
-    if pt in ("LOW_QI", "DI_TO_QI"):
-        overlays.append("⚡叠四核1级·胜67%")
-    if o_mask == 7 or (int((res or {}).get("hit_cnt") or 0) >= 3 and "启" in str((res or {}).get("hit_word") or "")):
-        overlays.append("🔥3图启")
-    if d6_pre >= 80 and (not is_loss) and (not is_zmb):
-        overlays.append("💎圣杯80+·胜62%")
     if isinstance(lw_3layer, dict) and lw_3layer.get("has_lw") and lw_3layer.get("tier") == "green":
         if v98.to_float(lw_3layer.get("tot_pct"), 0.0) >= 2.0 or v98.to_float(lw_3layer.get("ap_pct"), 0.0) >= 2.0:
-            overlays.append("💰暗盘强吸")
+            overlays.append("💰暗盘吸")
 
     iso_dow = (now_bj.isoweekday() if now_bj is not None else v98.get_bj_now().isoweekday())
     is_thu_fri = iso_dow in (4, 5)
 
-    tier_rank, tier_badge, line_badge, win_pct, dd_cn = 4, "🩺自选", "🩺自选体检", 0.0, ""
+    short_fl_map = {"P1_ZT_LOW": "P1", "P2_GAP_K3": "P2", "P3_GRAIL_D": "P3", "P4_QUAD_K3": "P4"}
+    tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 4, "🥉观察", "🩺 诊股", "", 0.0, ""
+
     if primary and primary in fl_cfg:
         lc = fl_cfg[primary]
-        line_badge = str(lc.get("badge") or primary)
+        if len(hits) >= 2:
+            line_badge = "+".join(short_fl_map.get(h, h) for h in hits[:2])
+        else:
+            line_badge = str(lc.get("badge") or primary)
+        play_style = str(lc.get("play_style") or ("⚡快刀" if primary == "P1_ZT_LOW" else "🌊宜波段"))
         win_pct = float(lc.get("win_pct") or 59.0)
         dd_cn = str(lc.get("dd_cn") or "")
-        if primary == "P2_GAP_K3" and is_thu_fri and turn_v <= 6.0:
-            win_pct = float(lc.get("elite_win_pct") or 84.6)
-            tier_rank, tier_badge = 1, "👑S+极品"
-        elif primary == "P2_GAP_K3":
-            tier_rank, tier_badge = (1, "👑S+极品") if (r0 >= 95.0 or len(overlays) >= 1) else (2, "🔥A级主力")
+        if primary == "P2_GAP_K3":
+            if is_thu_fri and turn_v <= 6.0:
+                win_pct = float(lc.get("elite_win_pct") or 90.3)
+                tier_rank, tier_badge = 1, "👑极品"
+            else:
+                win_pct = float(lc.get("win_pct") or 54.1)
+                tier_rank, tier_badge = 4, "🥉观察"
         elif primary == "P1_ZT_LOW":
-            tier_rank, tier_badge = (1, "👑S+极品") if (r0 >= 100.0 or len(overlays) >= 1) else (2, "🔥A级主力")
+            tier_rank, tier_badge = (1, "👑极品") if (r0 >= 100.0 or len(hits) >= 2 or len(overlays) >= 1) else (2, "🥇优选")
         elif primary == "P3_GRAIL_D":
-            tier_rank, tier_badge = (2, "🔥A级补位") if len(overlays) >= 1 else (3, "🟡B级补位")
+            tier_rank, tier_badge = (2, "🥇优选") if len(overlays) >= 1 else (3, "🥈备选")
         else:
-            if pt in ("LOW_QI", "DI_TO_QI"):
-                win_pct = 67.1
-            tier_rank, tier_badge = (2, "🔥A级观察") if len(overlays) >= 1 else (3, "🟡B级观察")
+            tier_rank, tier_badge = (3, "🥈备选") if (pt in ("LOW_QI", "DI_TO_QI") or len(overlays) >= 1) else (4, "🥉观察")
     elif pt in ("LOW_QI", "DI_TO_QI"):
-        tier_rank, tier_badge, line_badge, win_pct, dd_cn = 2, "🔥A级精锐", "🥇四核1级", 67.1, "回撤-5.0%"
+        tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 2, "🥇优选", "❖ 四核1", "🌊宜波段", 60.3, "8日波段+103% · 5日骑龙胜60.3%"
     elif pt == "ORTHO_QI":
-        tier_rank, tier_badge, line_badge, win_pct, dd_cn = 3, "🟡B级正交", "🥈四核2级", 54.8, "回撤-8.8%"
+        tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 2, "🥇优选", "❖ 四核2", "🌊宜波段", 65.1, "5日骑龙胜65.1% · 回撤-11.2%"
     elif pt in ("TU_DEEP", "TU_6L"):
-        tier_rank, tier_badge, line_badge, win_pct, dd_cn = 3, "🟡B级强突", "🥉四核3级", 60.4, "回撤-5.0%"
+        tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 3, "🥈备选", "❖ 四核3", "⚡快刀", 60.4, "回撤-5.0%"
     elif pt == "PRIME_QI":
-        tier_rank, tier_badge, line_badge, win_pct, dd_cn = 2, "🔥A级纯启", "🏅四核4级", 67.1, "回撤-5.0%"
+        tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 2, "🥇优选", "❖ 四核4", "🌊宜波段", 67.1, "回撤-5.0%"
     elif d6_pre >= 80 and (not is_loss) and (not is_zmb):
-        tier_rank, tier_badge, line_badge, win_pct, dd_cn = 3, "🟡B级圣杯", "💎超短圣杯", 61.9, "回撤-5.7%"
+        tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 3, "🥈备选", "💎 圣杯", "🌊宜波段", 62.1, "回撤-5.7%"
 
     win_str = f"胜{win_pct:.1f}%".replace(".0%", "%") if win_pct > 0 else ""
     return {
         "tier_rank": tier_rank,
         "tier_badge": tier_badge,
         "line_badge": line_badge,
+        "play_style": play_style,
         "win_pct": win_pct,
         "win_str": win_str,
         "dd_cn": dd_cn,
-        "overlays": overlays[:3],
+        "overlays": overlays[:1],
     }
 
 def render_outputs(state_obj, charts_map):
@@ -2664,7 +2662,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V36.8_PRE_LAUNCH_POOL", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V37.0_ICON_SWING_FINAL", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2725,10 +2723,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V36.8" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V36.8" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -3163,7 +3161,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V36.8",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.0",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3320,7 +3318,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V36.8_PRE_LAUNCH_POOL",
+        "version": "V37.0_ICON_SWING_FINAL",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
