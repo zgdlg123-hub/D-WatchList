@@ -646,7 +646,7 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
         try:
             r1 = requests.get(
                 f"https://emweb.securities.eastmoney.com/PC_HSF10/CoreConception/PageAjax?code={mkt}{c}",
-                headers=hdr, timeout=3.2
+                headers=hdr, timeout=1.4
             )
             if r1.ok:
                 j1 = r1.json()
@@ -664,7 +664,7 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
         try:
             r2 = requests.get(
                 f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}",
-                headers=hdr, timeout=3.2
+                headers=hdr, timeout=1.4
             )
             if r2.ok:
                 j2 = r2.json()
@@ -688,7 +688,7 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
             r3 = requests.get(
                 f"https://basic.10jqka.com.cn/{c}/",
                 headers={"User-Agent": hdr["User-Agent"], "Referer": "https://basic.10jqka.com.cn/"},
-                timeout=3.2
+                timeout=1.5
             )
             if r3.ok:
                 r3.encoding = "gbk"
@@ -720,7 +720,7 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
             r4 = requests.get(
                 f"https://vip.stock.finance.sina.com.cn/corp/go.php/vCI_CorpOtherInfo/stockid/{c}/menu_num/2.phtml",
                 headers={"User-Agent": hdr["User-Agent"], "Referer": "https://finance.sina.com.cn/"},
-                timeout=3.0
+                timeout=1.4
             )
             if r4.ok:
                 r4.encoding = "gb2312"
@@ -793,7 +793,7 @@ def fetch_em_industry_one(code: str) -> str:
         # 源1：东财 push2 f127
         try:
             req = urllib.request.Request(f"https://push2.eastmoney.com/api/qt/stock/get?secid={secid}&fields=f57,f58,f127", headers=hdr)
-            with urllib.request.urlopen(req, timeout=2.6) as resp:
+            with urllib.request.urlopen(req, timeout=1.4) as resp:
                 obj = json.loads(resp.read().decode("utf-8", errors="ignore"))
             ind = str((obj.get("data") or {}).get("f127") or "").strip()
             if is_valid_industry_py(ind):
@@ -804,7 +804,7 @@ def fetch_em_industry_one(code: str) -> str:
         try:
             mkt = "SH" if c.startswith(("6", "9")) else "SZ"
             req2 = urllib.request.Request(f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/PageAjax?code={mkt}{c}", headers=hdr)
-            with urllib.request.urlopen(req2, timeout=2.8) as resp2:
+            with urllib.request.urlopen(req2, timeout=1.4) as resp2:
                 j2 = json.loads(resp2.read().decode("utf-8", errors="ignore"))
             sshy = str(((j2.get("jbzl") or {}).get("sshy")) or "").strip()
             if sshy:
@@ -816,7 +816,7 @@ def fetch_em_industry_one(code: str) -> str:
     # 源3：同花顺 F10 所属行业
     try:
         req3 = urllib.request.Request(f"https://basic.10jqka.com.cn/{c}/", headers={"User-Agent": hdr["User-Agent"]})
-        with urllib.request.urlopen(req3, timeout=2.8) as resp3:
+        with urllib.request.urlopen(req3, timeout=1.5) as resp3:
             txt3 = resp3.read().decode("gbk", errors="ignore")
         m_ind = re.search(r"所属行业[：:]\s*</span>\s*<span[^>]*>([^<]{2,24})<", txt3)
         if m_ind:
@@ -833,10 +833,10 @@ def fetch_em_industry_batch(codes) -> dict:
     if not clean:
         return {}
     out = {}
-    ex = ThreadPoolExecutor(max_workers=12)
+    ex = ThreadPoolExecutor(max_workers=24)
     try:
-        futs = {ex.submit(fetch_em_industry_one, c): c for c in clean[:60]}
-        for fut in as_completed(futs, timeout=8.0):
+        futs = {ex.submit(fetch_em_industry_one, c): c for c in clean[:48]}
+        for fut in as_completed(futs, timeout=2.8):
             c = futs[fut]
             try:
                 ind = fut.result(timeout=0.1)
@@ -852,10 +852,12 @@ def fetch_em_industry_batch(codes) -> dict:
 
 
 def fetch_em_sector_flow_top_bot():
+    if v98.is_em_disabled():
+        return [], []
     url = "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=95&po=1&np=1&fltt=2&invt=2&fid=f62&fs=m:90+t:2&fields=f12,f14,f3,f62"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"})
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
+        with urllib.request.urlopen(req, timeout=1.2) as resp:
             obj = json.loads(resp.read().decode("utf-8", errors="ignore"))
         diff = (obj.get("data") or {}).get("diff") or []
         items = []
@@ -1391,7 +1393,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V37.5":
+    if str((prev_row or {}).get("schema_ver") or "") != "V37.6":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -1415,7 +1417,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     ts_s = str(prev_row.get("tech_ts") or "").strip()
     if ts_s and now_bj is not None:
         dt_p = v98.parse_bj_datetime(ts_s)
-        if dt_p is not None and abs((now_bj - dt_p).total_seconds()) <= 600.0:
+        if dt_p is not None and abs((now_bj - dt_p).total_seconds()) <= 900.0:
             return True
     return False
 
@@ -1705,9 +1707,9 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     ratio = v98.expected_vol_ratio(from_open) if is_live_intraday else 1.0
     is_early = is_live_intraday and (0 < from_open < 30)
     all_syms = v98.gen_mainboard_symbols()
-    batches = [all_syms[i:i + 100] for i in range(0, len(all_syms), 100)]
+    batches = [all_syms[i:i + 120] for i in range(0, len(all_syms), 120)]
     quotes = {}
-    with ThreadPoolExecutor(max_workers=30) as ex:
+    with ThreadPoolExecutor(max_workers=48) as ex:
         for res in ex.map(v98.fetch_qt_batch, batches):
             if res:
                 quotes.update(res)
@@ -1793,7 +1795,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     # V31.6 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
     _s12_cands = [x for x in candidates if x[1] or x[2] or x[4]]
     _s3_only = [x for x in candidates if (not x[1]) and (not x[2]) and (not x[4]) and x[3]]
-    if len(_s3_only) > 120:
+    if len(_s3_only) > 90:
         def _s3_pre_key(item):
             _q0 = item[0]
             _t0 = float(_q0.get("turnover") or 0.0)
@@ -1802,7 +1804,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             _up_pen = 0 if (-1.5 <= _p0 <= 5.5) else 1
             return (_up_pen, abs((_et0 or 3.0) - 3.0), -float(_q0.get("amount") or 0.0))
         _s3_only.sort(key=_s3_pre_key)
-        _s3_only = _s3_only[:120]
+        _s3_only = _s3_only[:90]
     candidates = _s12_cands + _s3_only
 
     print(
@@ -2011,7 +2013,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     full_s1_picked, full_s2_picked = [], []
     if all_picked_codes:
-        with ThreadPoolExecutor(max_workers=12) as ex:
+        with ThreadPoolExecutor(max_workers=24) as ex:
             for res in ex.map(_build_full_dual, all_picked_codes):
                 if not res:
                     continue
@@ -2516,7 +2518,7 @@ def render_outputs(state_obj, charts_map):
     state_obj = scrub_ui_laowang_deep_py(state_obj)
     os.makedirs(os.path.dirname(HTML_OUT), exist_ok=True)
     with open(DATA_OUT, "w", encoding="utf-8") as f:
-        json.dump(state_obj, f, ensure_ascii=False, indent=2)
+        json.dump(state_obj, f, ensure_ascii=False, separators=(",", ":"))
     with open(CHARTS_OUT, "w", encoding="utf-8") as f:
         json.dump(charts_map, f, ensure_ascii=False)
     if not os.path.exists(TEMPLATE_FILE):
@@ -2524,7 +2526,7 @@ def render_outputs(state_obj, charts_map):
         return
     with open(TEMPLATE_FILE, "r", encoding="utf-8") as tf:
         html_tpl = tf.read()
-    data_str = json.dumps(state_obj, ensure_ascii=False).replace("</", "<\/")
+    data_str = json.dumps(state_obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\/")
     page = (
         html_tpl
         .replace("__REPO_FULL_NAME__", GITHUB_REPO)
@@ -2787,7 +2789,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V37.5_INTRADAY_15M_DUAL_POOL", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V37.6_TURBO_AUDIT_FIX", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2848,10 +2850,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.5" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.6" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.5" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.6" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -2902,7 +2904,7 @@ def main():
             res["hit_summary"] = extract_hit_summary_py(s_obj, res)
             return code, res, df
 
-        with ThreadPoolExecutor(max_workers=24) as ex:
+        with ThreadPoolExecutor(max_workers=48) as ex:
             futs = [ex.submit(_calc_pool_one, pair) for pair in need_calc]
             for fut in as_completed(futs):
                 c_out, r_out, df_out = fut.result()
@@ -3321,7 +3323,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.5",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.6",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3412,10 +3414,10 @@ def main():
             miss_prof_codes.append((c, str(r.get("real_industry") or "")))
     if miss_prof_codes:
         fetched_profs = {}
-        ex_p = ThreadPoolExecutor(max_workers=10)
+        ex_p = ThreadPoolExecutor(max_workers=20)
         try:
-            futs = {ex_p.submit(fetch_stock_profile_em, c, ind): c for c, ind in miss_prof_codes[:45]}
-            for fut in as_completed(futs, timeout=8.5):
+            futs = {ex_p.submit(fetch_stock_profile_em, c, ind): c for c, ind in miss_prof_codes[:20]}
+            for fut in as_completed(futs, timeout=3.0):
                 c = futs[fut]
                 try:
                     p_res = fut.result(timeout=0.1)
@@ -3478,7 +3480,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V37.5_INTRADAY_15M_DUAL_POOL",
+        "version": "V37.6_TURBO_AUDIT_FIX",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
