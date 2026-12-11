@@ -1391,7 +1391,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V37.4":
+    if str((prev_row or {}).get("schema_ver") or "") != "V37.5":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -1533,6 +1533,18 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
             row["is_prime5"] = False
         row["signal"] = (row.get("sys1_card") or {}).get("headline") or f"🦢 黑天鹅警报({row['black_swan'].get('kw', '硬雷')})"
         row["signal_tip"] = row["black_swan"].get("reason", "")
+    if isinstance(item, dict):
+        if item.get("pool_cohort"):
+            row["pool_cohort"] = item["pool_cohort"]
+        elif _is_prev_day_t1_item_py(item, str(row.get("tech_date") or ""), {}):
+            row["pool_cohort"] = "YESTERDAY_T1"
+        row["intraday_status"] = str(item.get("intraday_status") or row.get("intraday_status") or "")
+        row["intraday_first_hm"] = str(item.get("intraday_first_hm") or row.get("intraday_first_hm") or "")
+        row["intraday_last_hm"] = str(item.get("intraday_last_hm") or row.get("intraday_last_hm") or "")
+        row["intraday_dropped_hm"] = str(item.get("intraday_dropped_hm") or "")
+        row["intraday_hit_count"] = int(item.get("intraday_hit_count") or row.get("intraday_hit_count") or 0)
+        if item.get("fl_signal_date"):
+            row["fl_signal_date"] = item["fl_signal_date"]
     row["need_calc"] = False
     return row
 
@@ -2032,16 +2044,78 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     }
 
 
+def _is_prev_day_t1_item_py(x: dict, trade_date: str, idx_map: dict) -> bool:
+    """判断股票是否属于昨日收盘定型的 T+1 今日实战池（全天保护绝不被盘中选股覆盖或误删）"""
+    if not isinstance(x, dict):
+        return False
+    if str(x.get("pool_cohort") or "") == "YESTERDAY_T1":
+        sd0 = str(x.get("fl_signal_date") or x.get("signal_date") or x.get("sys2_signal_date") or x.get("added_date") or "").strip()
+        if sd0 and count_trade_days_between(sd0, trade_date, idx_map) == 1:
+            return True
+    if str(x.get("signal_pool") or "") in V19_TIER1_POOLS and count_trade_days_between(str(x.get("signal_date") or ""), trade_date, idx_map) == 1:
+        return True
+    if bool(x.get("sys2_hits")) and count_trade_days_between(str(x.get("sys2_signal_date") or ""), trade_date, idx_map) == 1:
+        return True
+    if str(x.get("fl_line") or "").strip() and count_trade_days_between(str(x.get("fl_signal_date") or ""), trade_date, idx_map) == 1:
+        return True
+    if str(x.get("source") or "").startswith("auto") and count_trade_days_between(str(x.get("added_date") or ""), trade_date, idx_map) == 1:
+        return True
+    return False
+
+
 def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map, clear_old_auto=False):
-    if clear_old_auto:
-        kept = []
-        for x in pool:
-            is_prot = (x.get("source") in ("manual", "smart")) or (x.get("group") == "一键智选") or (v98.to_float(x.get("hold_cost"), 0.0) > 0)
-            is_s1_t1 = (str(x.get("signal_pool") or "") in V19_TIER1_POOLS and count_trade_days_between(str(x.get("signal_date") or ""), trade_date, idx_map) == 1)
-            is_s2_t1 = (bool(x.get("sys2_hits")) and count_trade_days_between(str(x.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
-            if is_prot or is_s1_t1 or is_s2_t1:
-                kept.append(x)
-        pool = kept
+    """
+    V37.5 盘中15分钟自动选股 ＋ 昨选/今选双池分家 ＋ 掉队保留「旧」标签绝不淘汰：
+    1) 实盘持仓、手动自选、一键智选、昨日T+1实战池(gap==1) 100% 永久保护，盘中绝不覆盖其昨选基准；
+    2) 今日盘中曾选出但本轮刷新已不再命中的标的：严禁删除！自动标 intraday_status='OLD' 并记录首次/掉队时间；
+    3) 仅清理超过 2 个交易日(gap>=2) 的远古自动选股。
+    """
+    now_hm = v98.get_bj_now().strftime("%H:%M")
+    hit_today_codes = set()
+    for _s in (s1_items or []):
+        _c = str(_s.get("code") or "").strip()
+        if _c:
+            hit_today_codes.add(_c)
+    for _res2, _hits2 in (s2_pairs or []):
+        _c = str((_res2 or {}).get("code") or "").strip()
+        if _c:
+            hit_today_codes.add(_c)
+
+    kept = []
+    for x in (pool or []):
+        if not isinstance(x, dict) or not x.get("code"):
+            continue
+        code_x = str(x.get("code")).strip()
+        is_prot = (x.get("source") in ("manual", "smart")) or (x.get("group") == "一键智选") or (v98.to_float(x.get("hold_cost"), 0.0) > 0)
+        is_prev_t1 = _is_prev_day_t1_item_py(x, trade_date, idx_map)
+        is_today_auto = (
+            str(x.get("source") or "").startswith("auto")
+            and (not is_prev_t1)
+            and (
+                str(x.get("added_date") or "") >= str(trade_date)
+                or str(x.get("fl_signal_date") or "") >= str(trade_date)
+                or str(x.get("signal_date") or "") >= str(trade_date)
+                or str(x.get("sys2_signal_date") or "") >= str(trade_date)
+            )
+        )
+        if is_prev_t1:
+            x["pool_cohort"] = "YESTERDAY_T1"
+            kept.append(x)
+            continue
+        if is_today_auto:
+            x["pool_cohort"] = "TODAY_T0"
+            if code_x not in hit_today_codes:
+                # V37.5 铁律：今天盘中选出来、后续刷新掉队的票，绝不淘汰删除，保留并挂「旧」标签！
+                x["intraday_status"] = "OLD"
+                if not x.get("intraday_dropped_hm"):
+                    x["intraday_dropped_hm"] = now_hm
+                if not x.get("intraday_first_hm"):
+                    x["intraday_first_hm"] = x.get("intraday_last_hm") or now_hm
+            kept.append(x)
+            continue
+        if is_prot or (not clear_old_auto):
+            kept.append(x)
+    pool = kept
 
     by_code = {str(x.get("code", "")).strip(): x for x in pool}
     new_add = []
@@ -2050,6 +2124,33 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         "ORTHO_QI": "🥈四核2级·次强(正交启)", "TU_DEEP": "🥉四核3级·次次强(强突)",
         "TU_6L": "🥉四核3级·次次强(强突)", "PRIME_QI": "🏅四核4级·补位(纯启)", "COIL_PREP": "四核·观察",
     }
+
+    def _stamp_today_active(rec: dict, s_obj: dict, fallback_line: str = ""):
+        is_y_t1 = _is_prev_day_t1_item_py(rec, trade_date, idx_map)
+        if is_y_t1:
+            rec["pool_cohort"] = "YESTERDAY_T1"
+            rec["today_rescan_hit"] = True
+            rec["intraday_last_hm"] = now_hm
+            return
+        rec["pool_cohort"] = "TODAY_T0"
+        rec["intraday_status"] = "ACTIVE"
+        rec["intraday_first_hm"] = rec.get("intraday_first_hm") or now_hm
+        rec["intraday_last_hm"] = now_hm
+        rec["intraday_dropped_hm"] = ""
+        rec["intraday_hit_count"] = int(rec.get("intraday_hit_count") or 0) + 1
+        fl_h = list((s_obj or {}).get("four_lines_hits") or [])
+        if fallback_line and fallback_line not in fl_h:
+            fl_h.append(fallback_line)
+        if fl_h:
+            prev_h = list(rec.get("fl_hits_saved") or [])
+            merged_h = sorted(set(prev_h + fl_h), key=lambda k: {"P1_ZT_LOW": 1, "P2_GAP_K3": 2, "P3_GRAIL_D": 3, "P4_QUAD_K3": 4}.get(k, 9))
+            rec["fl_hits_saved"] = merged_h
+            rec["fl_line"] = merged_h[0]
+            rec["fl_signal_date"] = trade_date
+            if (s_obj or {}).get("close"):
+                rec["fl_signal_close"] = s_obj.get("close")
+            if (s_obj or {}).get("r0_score") is not None:
+                rec["fl_r0_score"] = s_obj.get("r0_score")
 
     for s in s1_items:
         code = str(s["code"]).strip()
@@ -2061,17 +2162,23 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             }
             if code not in by_code:
                 entry = {"code": code, "name": s["name"], "group": grp, "source": "auto_gap", "added_date": trade_date, "hit_times": 1, "v98_tag": grp, **fl_meta}
+                _stamp_today_active(entry, s, "P2_GAP_K3")
                 new_add.append(entry)
                 by_code[code] = entry
             else:
-                by_code[code].update(fl_meta)
+                if not _is_prev_day_t1_item_py(by_code[code], trade_date, idx_map):
+                    by_code[code].update(fl_meta)
+                _stamp_today_active(by_code[code], s, "P2_GAP_K3")
             continue
         if s.get("_is_s3_cdg"):
             grp = "🔥超短圣杯·🛡️C档稳健" if s.get("_s3_stable") else "🔥超短圣杯·⚔️G/D猛攻"
             if code not in by_code:
                 entry = {"code": code, "name": s["name"], "group": grp, "source": "auto_sys3", "added_date": trade_date, "hit_times": 1, "v98_tag": grp}
+                _stamp_today_active(entry, s, "P3_GRAIL_D")
                 new_add.append(entry)
                 by_code[code] = entry
+            else:
+                _stamp_today_active(by_code[code], s, "P3_GRAIL_D")
             continue
         pt = normalize_pool_type(s)
         grp = grp_map.get(pt, "稳健主升")
@@ -2087,18 +2194,19 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             }
         if code in by_code:
             item = by_code[code]
-            if item.get("added_date") != trade_date:
-                item["hit_times"] = int(item.get("hit_times", 1)) + 1
-                item["added_date"] = trade_date
-            item["v98_tag"] = s.get("v98_tag", "")
-            item["def_price"] = s.get("price_stop") or s.get("tom_def")
-            item["res_price"] = s.get("price_sell") or s.get("tom_res")
-            if t1_meta:
-                already_t1 = (str(item.get("signal_pool") or "") in V19_TIER1_POOLS and count_trade_days_between(str(item.get("signal_date") or ""), trade_date, idx_map) == 1)
-                if not already_t1:
+            already_t1 = _is_prev_day_t1_item_py(item, trade_date, idx_map)
+            if not already_t1:
+                if item.get("added_date") != trade_date:
+                    item["hit_times"] = int(item.get("hit_times", 1)) + 1
+                    item["added_date"] = trade_date
+                item["v98_tag"] = s.get("v98_tag", "")
+                item["def_price"] = s.get("price_stop") or s.get("tom_def")
+                item["res_price"] = s.get("price_sell") or s.get("tom_res")
+                if t1_meta:
                     item.update(t1_meta)
-            if item.get("source") not in ("manual", "smart") and item.get("group") != "一键智选":
-                item["group"] = grp
+                if item.get("source") not in ("manual", "smart") and item.get("group") != "一键智选":
+                    item["group"] = grp
+            _stamp_today_active(item, s, "P4_QUAD_K3" if pt in V19_TIER1_POOLS else "")
         else:
             entry = {
                 "code": code, "name": s["name"], "group": grp, "source": "auto",
@@ -2107,6 +2215,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 "res_price": s.get("price_sell") or s.get("tom_res"),
                 **t1_meta,
             }
+            _stamp_today_active(entry, s, "P4_QUAD_K3" if pt in V19_TIER1_POOLS else "")
             new_add.append(entry)
             by_code[code] = entry
 
@@ -2116,7 +2225,6 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         ranked_h = _s2_rank_candidates(clean_hits)
         best_h = ranked_h[0]
         if best_h.get("sub_tag") == "F05_LOW_VAC":
-            # V25.0 零水分实测淘汰纯低位真空板(6年-37%)，仅保留纯净F05锁筹
             continue
         s2_grp = "👑首板纯锁筹·极强双冠" if best_h.get("sub_tag") == "F05_LOCK_VAC_DUAL" else "🔷首板纯锁·挂-2.5%深吸"
         s2_meta = {
@@ -2128,9 +2236,10 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         }
         if code in by_code:
             item = by_code[code]
-            already_s2_t1 = (bool(item.get("sys2_hits")) and count_trade_days_between(str(item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
+            already_s2_t1 = _is_prev_day_t1_item_py(item, trade_date, idx_map)
             if not already_s2_t1:
                 item.update(s2_meta)
+            _stamp_today_active(item, res, "P1_ZT_LOW")
         else:
             entry = {
                 "code": code, "name": res["name"], "group": s2_grp, "source": "auto_sys2",
@@ -2138,16 +2247,13 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 "v98_tag": s2_grp, "def_price": best_h.get("stop_hard_px"), "res_price": res.get("tom_res"),
                 **s2_meta,
             }
+            _stamp_today_active(entry, res, "P1_ZT_LOW")
             new_add.append(entry)
             by_code[code] = entry
 
     merged = new_add + pool
     save_pool(merged)
     return merged
-
-
-
-
 
 def calc_pre_launch_distance_py(res: dict, deep_audit: dict, diag_6d: dict) -> dict:
     """
@@ -2273,12 +2379,18 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
     exits_cfg = fl_cfg.get("exits") or {}
 
     hits = list((res or {}).get("four_lines_hits") or [])
-    fl_sig_d = str((item or {}).get("fl_signal_date") or (item or {}).get("signal_date") or (item or {}).get("sys2_signal_date") or "").strip()
+    fl_sig_d = str((item or {}).get("fl_signal_date") or (item or {}).get("signal_date") or (item or {}).get("sys2_signal_date") or (item or {}).get("added_date") or "").strip()
     is_fl_t1 = bool(fl_sig_d and count_trade_days_between(fl_sig_d, trade_date, idx_map) == 1)
+    is_today_saved = bool(fl_sig_d and fl_sig_d >= str(trade_date))
     saved_fl = str((item or {}).get("fl_line") or "").strip()
-    if is_fl_t1 and saved_fl and saved_fl not in hits:
-        hits.append(saved_fl)
-    if (is_fl_t1 or bool((item or {}).get("sys2_hits"))) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
+    saved_hits_list = list((item or {}).get("fl_hits_saved") or [])
+    if is_fl_t1 or is_today_saved or str((item or {}).get("intraday_status") or "") == "OLD":
+        for _sh in saved_hits_list:
+            if _sh and _sh not in hits:
+                hits.append(_sh)
+        if saved_fl and saved_fl not in hits:
+            hits.append(saved_fl)
+    if (is_fl_t1 or is_today_saved or bool((item or {}).get("sys2_hits"))) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
         hits.append("P1_ZT_LOW")
 
     prio_order = {"P1_ZT_LOW": 1, "P2_GAP_K3": 2, "P3_GRAIL_D": 3, "P4_QUAD_K3": 4}
@@ -2548,7 +2660,15 @@ def main():
     precomputed = {}
     precomputed_df = {}
     precomputed_s2 = {}
-    do_screen = (RUN_MODE == "screen_and_watch")
+    _ia_cfg_w = (v98.STRATEGY_RULES.get("intraday_auto_screen") or {})
+    _auto_sched_screen = bool(
+        _ia_cfg_w.get("enabled", True)
+        and EVENT_NAME == "schedule"
+        and (not fast_target_set)
+        and (not ocr_info)
+        and (not (is_live_intraday and from_open < 5))
+    )
+    do_screen = (RUN_MODE == "screen_and_watch") or _auto_sched_screen
     # V36.0 清旧建新：自动清理超过1个交易日的历史过期自动选股（严格保留全部实盘持仓、手动自选、一键智选与昨日T+1有效保护股）
     _v36_clean_pool = []
     _v36_purged_cnt = 0
@@ -2667,7 +2787,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V37.4_TOP_HOLDINGS_UNFOLD", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V37.5_INTRADAY_15M_DUAL_POOL", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2728,10 +2848,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.4" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.5" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.4" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.5" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -3169,6 +3289,16 @@ def main():
             "hold_time": str(item.get("hold_time") or ""), "hold_trade_days": hold_td_val,
             "hold_strategy_id": hold_info["strategy_id"], "exit_profile": hold_info["exit_profile"],
             "board_cnt": int(res.get("board_cnt") or 0), "vol_ratio5": res.get("vol_ratio5"),
+            "pool_cohort": (
+                "YESTERDAY_T1" if _is_prev_day_t1_item_py(item, trade_date, idx_map)
+                else ("MANUAL" if is_manual else str(item.get("pool_cohort") or "TODAY_T0"))
+            ),
+            "intraday_status": ("" if _is_prev_day_t1_item_py(item, trade_date, idx_map) else str(item.get("intraday_status") or ("ACTIVE" if str(item.get("source") or "").startswith("auto") else ""))),
+            "intraday_first_hm": str(item.get("intraday_first_hm") or ""),
+            "intraday_last_hm": str(item.get("intraday_last_hm") or ""),
+            "intraday_dropped_hm": str(item.get("intraday_dropped_hm") or ""),
+            "intraday_hit_count": int(item.get("intraday_hit_count") or 0),
+            "fl_signal_date": str(item.get("fl_signal_date") or ""),
             "added_date": item.get("added_date", trade_date), "tech_date": res.get("tech_date") or trade_date,
             "tech_ts": res.get("tech_ts") or now_full_ts, "tech_close": res.get("tech_close") or cur_px_now,
             "is_t1_dip_watch": is_t1_watch,
@@ -3191,7 +3321,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.4",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.5",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3348,7 +3478,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V37.4_TOP_HOLDINGS_UNFOLD",
+        "version": "V37.5_INTRADAY_15M_DUAL_POOL",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
