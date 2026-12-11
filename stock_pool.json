@@ -5,7 +5,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-10"
+    "added_date": "2026-12-10",
+    "real_industry": "商业贸易"
   },
   {
     "code": "600189",
@@ -13,7 +14,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-10"
+    "added_date": "2026-12-10",
+    "real_industry": "软饮料"
   },
   {
     "code": "600172",
@@ -21,7 +23,8 @@
     "group": "手动自选",
     "source": "manual",
     "user_added": true,
-    "added_date": "2026-12-10"
+    "added_date": "2026-12-10",
+    "real_industry": "磨具磨料"
   },
   {
     "code": "603025",
