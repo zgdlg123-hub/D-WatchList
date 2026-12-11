@@ -1,5 +1,29 @@
 [
   {
+    "code": "003005",
+    "name": "竞业达",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-10"
+  },
+  {
+    "code": "002123",
+    "name": "梦网科技",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-10"
+  },
+  {
+    "code": "600114",
+    "name": "东睦股份",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-10"
+  },
+  {
     "code": "002419",
     "name": "天虹股份",
     "group": "手动自选",
