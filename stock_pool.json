@@ -1,5 +1,27 @@
 [
   {
+    "code": "000921",
+    "name": "海信家电",
+    "group": "🥈四核2级·次强(正交启)",
+    "source": "auto",
+    "added_date": "2026-12-11",
+    "hit_times": 1,
+    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
+    "def_price": 24.25,
+    "res_price": 26.32,
+    "signal_pool": "ORTHO_QI",
+    "signal_date": "2026-12-11",
+    "signal_close": 25.25,
+    "signal_score": 56,
+    "signal_stop": 24.25,
+    "signal_word": "四核2级·正交启",
+    "signal_reason": "主图+量资筹+强弱雷达",
+    "signal_prime5": false,
+    "signal_pct": 5.25,
+    "signal_win": 62.3,
+    "signal_turn": 2.3
+  },
+  {
     "code": "002432",
     "name": "九安医疗",
     "group": "🔷首板纯锁·挂-2.5%深吸",
@@ -18,7 +40,7 @@
         "score": 90.4,
         "final_score": 90.4,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 6.81,
+        "turnover_pct": 6.89,
         "pos_250": 30.2,
         "gain60": 22.7,
         "udv10": 1.48,
@@ -57,7 +79,7 @@
         "score": 90.2,
         "final_score": 90.2,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 6.01,
+        "turnover_pct": 6.07,
         "pos_250": 31.6,
         "gain60": 18.4,
         "udv10": 1.39,
@@ -66,7 +88,7 @@
         "hist_dark_audit": {
           "passed": true,
           "summary": "暗盘历史无异常",
-          "days": 0
+          "days": 1
         }
       }
     ],
@@ -75,8 +97,7 @@
     ],
     "sys2_signal_date": "2026-12-11",
     "sys2_signal_close": 9.21,
-    "sys2_score": 90.2,
-    "real_industry": "电力"
+    "sys2_score": 90.2
   },
   {
     "code": "002419",
@@ -590,7 +611,7 @@
     "sys2_score": 88.3,
     "real_industry": "通用设备",
     "hold_cost": 58.518,
-    "hold_peak": 60.17,
+    "hold_peak": 61.5,
     "hold_date": "2026-12-11",
     "hold_strategy_id": "sys2_v193",
     "exit_profile": {
