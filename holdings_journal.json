@@ -2,22 +2,23 @@
   "version": "V31.6",
   "records": [
     {
-      "id": "HOLD_2026-12-10_002922",
+      "id": "TRD_1796957451515_002922",
       "code": "002922",
       "name": "伊戈尔",
-      "status": "OPEN",
+      "status": "CLOSED",
       "buy_date": "2026-12-10",
       "buy_price": 19.946,
-      "sell_date": "",
-      "sell_price": null,
-      "last_price": 18.93,
+      "sell_date": "2026-12-11",
+      "sell_price": 18.821,
+      "last_price": 18.821,
       "peak_price": 20.18,
       "max_pct": 1.17,
-      "gross_pct": -5.09,
-      "net_pct": -5.29,
+      "gross_pct": -5.64,
+      "net_pct": -5.84,
       "strategy": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)",
-      "note": "在持实时追踪中",
-      "updated_at": "2026-12-11 10:39:36"
+      "note": "实盘止损平仓",
+      "updated_at": "2026-12-11 10:39:36",
+      "closed_at": "2026-12-11 10:50:51"
     },
     {
       "id": "HOLD_2026-12-10_001393",
@@ -102,8 +103,8 @@
       "sell_price": 11.92,
       "last_price": 11.92,
       "peak_price": 11.92,
-      "max_pct": 0.0,
-      "gross_pct": 0.0,
+      "max_pct": 0,
+      "gross_pct": 0,
       "net_pct": -0.2,
       "strategy": "实盘持仓",
       "note": "实盘止损平仓",
@@ -210,7 +211,7 @@
       "sell_price": 7.79,
       "last_price": 7.79,
       "peak_price": 8.052,
-      "max_pct": 0.0,
+      "max_pct": 0,
       "gross_pct": -3.25,
       "net_pct": -3.45,
       "strategy": "实盘持仓",
@@ -254,5 +255,5 @@
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-11 10:39:36"
+  "updated_at": "2026-12-11 10:50:55"
 }
