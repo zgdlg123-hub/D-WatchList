@@ -41,7 +41,8 @@
     "signal_prime5": false,
     "signal_pct": 3.61,
     "signal_win": 44.3,
-    "signal_turn": 8.5
+    "signal_turn": 8.5,
+    "real_industry": "一般零售"
   },
   {
     "code": "600793",
@@ -63,7 +64,8 @@
     "signal_prime5": true,
     "signal_pct": 4.44,
     "signal_win": 43.4,
-    "signal_turn": 4.1
+    "signal_turn": 4.1,
+    "real_industry": "造纸"
   },
   {
     "code": "603337",
@@ -85,7 +87,8 @@
     "signal_prime5": false,
     "signal_pct": 5.49,
     "signal_win": 50.0,
-    "signal_turn": 2.4
+    "signal_turn": 2.4,
+    "real_industry": "专用设备"
   },
   {
     "code": "002432",
@@ -677,7 +680,7 @@
     "sys2_score": 88.3,
     "real_industry": "通用设备",
     "hold_cost": 58.518,
-    "hold_peak": 61.76,
+    "hold_peak": 62.49,
     "hold_date": "2026-12-11",
     "hold_strategy_id": "sys2_v193",
     "exit_profile": {
