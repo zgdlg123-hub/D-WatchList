@@ -5068,7 +5068,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title"><span class="brand-emblem"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.2 8.8 22 12 15.2 15.2 12 22 8.8 15.2 2 12 8.8 8.8 12 2"/></svg></span><span>四线作战驾驶舱</span><span class="th-ver-tag">V38.0</span></h1>
+          <h1 class="th-title"><span class="brand-emblem"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.2 8.8 22 12 15.2 15.2 12 22 8.8 15.2 2 12 8.8 8.8 12 2"/></svg></span><span>四线作战驾驶舱</span><span class="th-ver-tag">V38.1</span></h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">数据偏旧 · 点刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 时间 --</div>
@@ -5140,7 +5140,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
     </div>
 
     <div class="foot">
-      V38.0 四线统一实盘驾驶舱：P1首板低开 ＞ P2跳空圣杯(K≥3) ＞ P3圣杯钻石 ＞ P4四核起势 · 全站单一真源零打架 · 实盘持仓与手动自选永久保护。
+      V38.1 四线统一实盘驾驶舱：P1首板低开 ＞ P2跳空圣杯(K≥3) ＞ P3圣杯钻石 ＞ P4四核起势 · 全站单一真源零打架 · 实盘持仓与手动自选永久保护。
     </div>
   </div>
 
@@ -5511,39 +5511,39 @@ html[data-theme="obsidian_gold"] .mob-bnav {
     </div>
   </div>
 
-  <!-- V37.9 四大格式一键复制与高清海报分享中心（1.详细文本 / 2.详细图片 / 3.精简图片名+码 / 4.精简文字名+码） -->
+  <!-- V38.1 零风险纯净分享中心（1.详细文本/下载TXT · 2.详细图片 · 3.精简图名+码 · 4.精简字名+码） -->
   <div class="modal-bg" id="shareClipModal" onclick="if(event.target===this) closeModal('shareClipModal')">
     <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3 id="shareModalTitle">📋 量化观察分享（4大格式 · 含胜率/简介/合规风控）</h3>
+        <h3 id="shareModalTitle">📋 零风险纯净分享（4大格式 · 下载TXT · 东财直链）</h3>
         <button class="modal-x" onclick="closeModal('shareClipModal')">✕</button>
       </div>
       <p id="shareModalDesc" style="margin-bottom:8px;">
-        <span id="shareScopeBadge" style="display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(248,207,92,0.16);border:1px solid rgba(248,207,92,0.42);color:var(--gold);font-weight:800;margin-right:6px;">全池可买精选</span>
+        <span id="shareScopeBadge" style="display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(248,207,92,0.16);border:1px solid rgba(248,207,92,0.42);color:var(--gold);font-weight:800;margin-right:6px;">全池纯净观察</span>
         <span id="shareFilterStatPill" style="color:#6ee7b7;font-weight:800;"></span>
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px;">
         <div style="display:flex;flex-wrap:wrap;gap:5px;">
-          <button type="button" class="stab active" id="scModeTextFull" onclick="setShareClipMode('text_full')">📝 1.详细文本</button>
+          <button type="button" class="stab active" id="scModeTextFull" onclick="setShareClipMode('text_full')">📝 1.详细文本(TXT)</button>
           <button type="button" class="stab" id="scModeImgFull" onclick="setShareClipMode('img_full')">🖼️ 2.详细图片</button>
           <button type="button" class="stab" id="scModeImgMin" onclick="setShareClipMode('img_min')">🖼️ 3.精简图(名+码)</button>
           <button type="button" class="stab" id="scModeTextMin" onclick="setShareClipMode('text_min')">⚡ 4.精简字(名+码)</button>
         </div>
         <div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="v34-fl-btn" id="btnShareResetGlobal" style="display:none;padding:3px 8px;font-size:10.8px;" onclick="switchShareToGlobalPool()">🌐 切全池精选</button>
+          <button type="button" class="v34-fl-btn" id="btnShareResetGlobal" style="display:none;padding:3px 8px;font-size:10.8px;" onclick="switchShareToGlobalPool()">🌐 切全池纯净名单</button>
           <label id="lblShareIncludeHold" style="display:inline-flex;align-items:center;gap:5px;font-size:11.6px;font-weight:800;color:var(--txt-2);cursor:pointer;">
-            <input type="checkbox" id="chkShareIncludeHold" onchange="refreshShareClipText()"> 包含我的持仓
+            <input type="checkbox" id="chkShareIncludeHold" onchange="refreshShareClipText()"> 包含无风险持仓
           </label>
         </div>
       </div>
       <textarea id="shareClipText" class="share-textarea" spellcheck="false"></textarea>
       <div id="shareImgWrap" class="share-img-wrap">
         <div class="share-img-toolbar">
-          <span id="shareImgStyleDesc" style="font-weight:800;color:var(--gold);font-size:11.2px;">🖼️ 详细图片版（含优先级 · 每股/每标志胜率 · 低吸区间 · 个股简介 · 合规风险提示）</span>
+          <span id="shareImgStyleDesc" style="font-weight:800;color:var(--gold);font-size:11.2px;">🖼️ 详细图片版（零风险纯净股 · 含优先级/胜率/低吸区间/简介/合规风控）</span>
           <span id="shareImgMeta" style="font-size:10.6px;color:var(--txt-3);font-weight:700;"></span>
         </div>
         <div class="share-img-stage">
-          <img id="sharePosterImg" src="" alt="推荐股一图分享海报">
+          <img id="sharePosterImg" src="" alt="量化观察一图分享海报">
         </div>
         <div class="share-img-hint">💡 点下方「💾 保存图片」或「📋 复制图片」即可发送好友，也可直接<b>长按上方图片保存/转发</b></div>
       </div>
@@ -5551,6 +5551,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
         <button type="button" class="btn btn-gray" onclick="refreshShareClipText(true)">🔄 重新生成</button>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button type="button" class="btn btn-gray" onclick="closeModal('shareClipModal')">关闭</button>
+          <button type="button" class="btn btn-green" id="btnShareDownloadTxt" onclick="downloadShareDetailTxt()">💾 下载 TXT</button>
           <button type="button" class="btn btn-blue" id="btnShareCopyText" onclick="copyShareClipText()">📋 一键复制文本</button>
           <button type="button" class="btn btn-blue" id="btnShareCopyImg" style="display:none;" onclick="copySharePosterImage()">📋 复制图片</button>
           <button type="button" class="btn btn-gray" id="btnShareZoomImg" style="display:none;" onclick="openSharePosterZoom()">🔍 大图预览</button>
@@ -5585,7 +5586,7 @@ let STATE = __INITIAL_DATA_JSON__;
 // V28.3 全站唯一配置真源读取器 (优先消费 data.json 下发的 STATE.strategy_rules)
 // 只要改仓库根目录 strategy_rules.json，前端标尺/红绿灯/持仓守护/闹钟100%自动联动！
 // ==============================================================================
-const DEFAULT_STRATEGY_RULES = {"version": "V38.0_COMPLIANCE_SHARE_WINRATE", "updated_at": "2026-12-11", "description": "V38.0 合法合规风控声明全覆盖 ＋ 每股/每标志历史胜率全标注 ＋ 图文详细版双含个股简介定版（完整合并 V37.3~V37.9：4大分享格式、零撞车排队与一键防撞车加固、每天15:00周一推荐置顶、64路/48并发全链路极速、15分自动选股/昨今双池/留旧不淘汰、持仓置顶/全展开、亏损仅提醒）：1) 合规避险全覆盖：4大输出格式(详细文本/详细图片/精简图名+码/精简字名+码)全部内嵌明确非荐股法律免责与风险提示，彻底规避荐股法律风险；2) 胜率全透明：动态读取 SSOT 6~7年回测胜率，在详细文本与详细图片中同时展示「每只股票实测胜率 + 该股每个标志胜率 + 顶部/底部全套标志胜率图例对照」；3) 双详细版均带个股介绍：详细文本版与详细图片版卡片内均新增主营业务与核心题材简介行，一图一文完整可读。", "pools": {"S1A": {"name": "四核精锐·狙击主战", "role": "main_sniper", "enabled": true, "pool_types": ["LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": 0.0, "direct_buy_hi_pct": 1.0, "chase_ban_pct": 1.5, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 2, "dragon_max_days": 12, "has_t1_buf": false, "avoid_weekday": "FRI", "vr5_sweet_min": 0.9, "vr5_sweet_max": 3.0, "pos_pct_default": 40, "max_upper_shd": 0.35}, "S1B": {"name": "正交高频启·四核2级", "role": "main_freq", "enabled": true, "pool_types": ["ORTHO_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": -1.2, "direct_buy_hi_pct": -0.8, "chase_ban_pct": 1.5, "rel_sh_min_pct": -2.0, "min_turn_pct": 2.0, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 2, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "FRI", "pos_pct_default": 25}, "S2": {"name": "首板纯锁·极品彩蛋", "role": "sniper_bonus_room_only", "enabled": true, "buy_floor_pct": -3.5, "limit_buy_pct": -2.5, "direct_buy_hi_pct": -2.5, "chase_ban_pct": 0.5, "rel_sh_max_pct": 0.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -4.0, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 4.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 6.0, "max_hold_days": 4, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "MON", "pos_pct_default": 20, "quota_top_n": 2, "hide_from_home_featured": false}, "S3": {"name": "超短圣杯·低位抗跌", "role": "backup_purified", "enabled": true, "sweet_min": 80, "sweet_max": 85, "require_stable": false, "max_ov05_pct": 18.0, "require_vwap_or_yang": false, "buy_floor_pct": -3.5, "limit_buy_pct": -1.5, "direct_buy_hi_pct": -0.5, "diamond_lo_pct": -2.5, "diamond_hi_pct": -1.0, "chase_ban_pct": 0.0, "mkt_open_ban_pct": 0.4, "stop_pct": -2.8, "t1_close_stop_pct": -2.8, "nuke_stop_pct": -3.5, "be_arm_pct": 3.0, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 1, "dragon_max_days": 10, "has_t1_buf": false, "avoid_weekday": "NONE", "pos_pct_default": 25, "min_avg_amt20_wan": 3000.0, "quota_top_n": 8}}, "sentiment_gate": {"breadth_green_min": 45.0, "breadth_yellow_min": 35.0, "breadth_freeze_max": 30.0, "zt_prem_yellow_min": -1.0, "dt_cnt_yellow_min": 9, "dt_cnt_red_min": 21, "sec_big5_hot_min": 4, "sec_zt_hot_min": 2}, "risk_modes": {"conservative": {"max_pos": 2, "weights": {"SS": 45, "S": 20, "A": 35, "B": 20}}, "balanced_pair": {"max_pos": 3, "weights": {"SS": 40, "S": 20, "A": 30, "B": 20}}, "aggressive": {"max_pos": 2, "weights": {"SS": 50, "S": 25, "A": 40, "B": 25}}}, "filters": {"near_res_max_pct": 3.0, "min_avg_amt20_wan": 3000.0, "loss_score_cap": null, "fatal_risk_score_cap": 55, "s1_win_cap_pct": 78.0, "s23_ov05_max_pct": 10.0, "bull_ov05_max_pct": 8.0, "bull_pos250_max_pct": 45.0, "bull_mv_max_yi": 80.0, "loss_policy": "warn_only"}, "vwap_guard": {"enabled": true, "start_hm": "10:30", "drop_pct": 0.8, "loss_only": true, "exempt_zt": true}, "lw_noise_filter": {"mode": "extreme_veto_only", "require_lw_before_buy": false, "extreme_outflow_pct": -6.0, "extreme_ap_outflow_pct": -5.5, "extreme_trap_mp_pct": 5.0, "extreme_trap_ap_pct": -4.5, "extreme_trap_div_pct": -9.0, "soft_wash_no_penalty": true}, "em_flow_veto": {"enabled": true, "dump_pct": -5.0, "overheat_pct": 15.0, "overheat_turn_pct": 15.0}, "gap_sanctuary": {"enabled": true, "name": "跳空不补·五金圣杯", "min_gap_pct": 1.0, "hold_prev_high_tol_pct": 0.0, "ov05_max_pct": 12.0, "res_dist_min_pct": 4.0, "pos250_max_pct": 50.0, "winner_max_pct": 70.0, "turn_min_pct": 2.0, "turn_max_pct": 8.0, "vr5_min": 1.05, "vr5_max": 2.1, "open_min_pct": -3.5, "open_max_pct": 0.0, "close_stop_pct": -3.0, "hard_nuke_pct": -6.5, "auc_sell_pct": 2.0, "tp_pct": 4.0, "max_hold_days": 2, "pos_pct_default": 33, "pos_pct_2slot": 50}, "four_lines": {"enabled": true, "slots_default": 3, "slots_focused": 2, "ranking_mode": "R0_ORIG_SCORE", "ranking_note": "同日多票平等按 R0 综合安全分从高到低挑选（近套轻+距压远+低位+高弹性），空几槽买前几只", "exits": {"E4_30_50_2D": {"name": "E4收盘止损快刀(+5%冠军)", "auc_sell_pct": 2.5, "tp_pct": 5.0, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 2, "zt_extend": true, "rule_cn": "次日竞价>=+2.5%跑 / 盘中+5.0%止盈 / 盘中只防-6.5%核 / 14:55收盘破-3.0%砍 / 满2日清(涨停顺延)"}, "E3_45_45_2D": {"name": "E3防假摔宽损快刀", "auc_sell_pct": 2.0, "tp_pct": 4.5, "hard_nuke_pct": -4.5, "close_stop_pct": null, "max_hold_days": 2, "zt_extend": true, "rule_cn": "次日竞价>=+2.0%跑 / 盘中+4.5%止盈 / 盘中-4.5%宽损 / 满2日清(涨停顺延)"}, "SW5_MA5_H35": {"name": "SW5卖半骑龙小波段(140万K实测冠军)", "auc_sell_pct": 7.0, "tp_pct": 12.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 5, "zt_extend": true, "rule_cn": "冲+3.5%卖半抬保本 / 余半顺5日线拿5~10日小波段 / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}}, "lines": {"P1_ZT_LOW": {"priority": 1, "role": "main", "role_cn": "主战1号·头号主力", "badge": "P1 首板", "name": "首板低开四金", "buy_lo_pct": -4.5, "buy_hi_pct": -1.0, "weekdays": [1, 2, 3, 4, 5], "weekday_cn": "全周周一~周五", "need_k": 0, "exit_code": "E4_30_50_2D", "win_cn": "实胜59.0% · 7/7年全正 · 低吸⚡快刀头号主力", "t0_cn": "非一字首板 + 60日涨<=25% + 近0~5%套<=15% + 换手3~10% + 日均>=5000万", "buy_cn": "次日09:25集合竞价低开 -4.5%~-1.0% 直接买（平/红开弃）", "win_pct": 59.0, "elite_win_pct": 63.0, "dd_pct": -7.2, "dd_cn": "7/7年全正 · 2x魔鬼摩擦仍稳赚 · ⚡快刀不扛跌", "play_style": "⚡快刀", "play_cls": "ps-fast"}, "P2_GAP_K3": {"priority": 2, "role": "main", "role_cn": "主战2号·共振主战", "badge": "P2 跳空", "name": "跳空不补圣杯", "buy_lo_pct": -3.5, "buy_hi_pct": 0.0, "sweet_lo_pct": -3.0, "sweet_hi_pct": -0.5, "weekdays": [2, 3, 4, 5], "weekday_cn": "周二~周五(避周一)", "need_k": 3, "elite_weekdays": [4, 5], "elite_turn_max": 6.0, "exit_code": "SW5_MA5_H35", "win_cn": "极品档(周四五换手≤6%)5~10日骑龙实胜90.3%~92.9% · 回撤仅-7%", "t0_cn": "跳空>=1.0%严不补昨高 + 年线<=50% + 获利<=70% + 近套<=12% + 换手2~8%", "buy_cn": "避周一 · 次日09:25绿开 -3.5%~0.0% 且全市场绿开共振K>=3买（甜区-3.0~-0.5%）", "win_pct": 54.1, "elite_win_pct": 90.3, "dd_pct": -8.0, "dd_cn": "周四五低换≤6%发👑极品(胜90.3%·🌊宜波段) · 非极品自动降观察", "play_style": "🌊宜波段", "play_cls": "ps-swing", "elite_only_main": true}, "P3_GRAIL_D": {"priority": 3, "role": "backup", "role_cn": "补位3号·熊市护盾", "badge": "P3 钻石", "name": "超短圣杯钻石核", "buy_lo_pct": -2.8, "buy_hi_pct": -1.0, "weekdays": [4, 5], "weekday_cn": "仅周四/周五", "need_k": 0, "exit_code": "SW5_MA5_H35", "win_cn": "5~10日骑龙实胜62.1%~65.9% · 4/4年正 · 仅主战空槽补位", "t0_cn": "年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14 + 5日企稳(-5~+5%)", "buy_cn": "仅周四/周五 · 次日09:25钻石低开 -2.8%~-1.0%（双剑无票时轻仓补位）", "win_pct": 62.1, "elite_win_pct": 67.3, "dd_pct": -5.7, "dd_cn": "深套≥8%为0% · 🌊宜波段补位(不抢P1/P2极品主槽)", "play_style": "🌊宜波段", "play_cls": "ps-swing"}, "P4_QUAD_K3": {"priority": 4, "role": "observe", "role_cn": "观察4号·趋势参考", "badge": "P4 起势", "name": "四核纯血起势", "buy_lo_pct": -3.5, "buy_hi_pct": 0.5, "weekdays": [1, 2, 3, 4, 5], "weekday_cn": "全周周一~周五", "need_k": 3, "exit_code": "SW5_MA5_H35", "win_cn": "5~10日骑龙实胜66.5%~71.0% · 轻仓趋势观察", "t0_cn": "阳线站均价(3~8.5%) + 年线<=60% + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%", "buy_cn": "次日09:25竞价 -3.5%~+0.5% 且四核共振K>=3（仅作观察，不抢双剑槽）", "win_pct": 66.5, "elite_win_pct": 71.0, "dd_pct": -6.0, "dd_cn": "🌊宜波段轻仓观察 · 不抢主力槽", "play_style": "🌊宜波段", "play_cls": "ps-swing"}}, "weekday_schema": "ISO_1_TO_5", "near_res_veto_pct": 3.0}, "indicators_bible": [{"code": "LOW_QI", "badge": "❖ 四核1·低灯启", "win_pct": 60.3, "win_cn": "60.3%~67.1%", "dd_cn": "回撤-5.0% · PF 2.81", "role": "叠加极强共振标", "rule": "3~4灯升灯 + 2~3图[启] + 温和量1.1~2.0x + 无近底"}, {"code": "DI_TO_QI", "badge": "❖ 四核1·底转启", "win_pct": 60.3, "win_cn": "60.3%~67.1%", "dd_cn": "回撤-5.0% · PF 2.81", "role": "叠加极强共振标", "rule": "近5日多图[底]后接力3~4灯[启] + 温和量1.1~2.0x"}, {"code": "ORTHO_QI", "badge": "❖ 四核2·正交启", "win_pct": 65.1, "win_cn": "65.1% (5日骑龙+67%)", "dd_cn": "回撤-8.8% · 6/6年正", "role": "正交高频共振", "rule": "独立四图≥2图共振[启] + 换手≥2% + 上套≤16%(必挂-1.2%低吸)"}, {"code": "TU_DEEP", "badge": "❖ 四核3·强突", "win_pct": 60.4, "win_cn": "60.4%", "dd_cn": "回撤-5.0% · PF 2.30", "role": "强突深水回踩", "rule": "2~3图升灯[突] + 避开2~3.2x毒药倍量 + 剔昨3↗今6突"}, {"code": "PRIME_QI", "badge": "❖ 四核4·纯启", "win_pct": 67.1, "win_cn": "67.1%", "dd_cn": "回撤-5.0% · PF 2.69", "role": "纯启补位精锐", "rule": "3图满血纯[启] + 3~4灯升灯 + 换手≤5% + 获利≤65%光头阳"}, {"code": "F05_LOCK", "badge": "🔒 首板锁", "win_pct": 54.2, "win_cn": "54.2%", "dd_cn": "回撤-3.3% · PF 3.95", "role": "P1底层首板引擎", "rule": "非一字首板 + 换手3~10% + 10日吸筹量比≥1.25 + 60日涨≤25%"}, {"code": "S3_GRAIL", "badge": "💎 圣杯80+", "win_pct": 62.1, "win_cn": "62.1%~67.3%", "dd_cn": "回撤-4.9~-5.7%", "role": "低位抗跌叠加标", "rule": "验前80~85分 + 低位安全垫 + 近套轻 + 非僵尸(财报亏损仅提醒不排除 · 周四五钻石核82.1%)"}, {"code": "ORTHO_12", "badge": "🧩独立四图12单字", "win_pct": 0.0, "win_cn": "正6字/负6字", "dd_cn": "零跨图抄作业", "role": "全站图表语言", "rule": "正6字(底/启/吸/推/突/攻)主攻 · 负6字(压/撤/落/雷/炸/破)排雷"}], "pre_launch_pool": {"enabled": true, "name": "🔭 预启动池（差一步进启动区）", "max_items": 16, "near_pct_gap_max": 3.5, "near_vr5_gap_max": 0.45, "near_lights_gap_max": 1}, "intraday_auto_screen": {"enabled": true, "interval_mins": 15, "start_hm": "09:35", "end_hm": "15:10", "keep_dropped_with_old_tag": true, "protect_prev_day_pool": true}};
+const DEFAULT_STRATEGY_RULES = {"version":"V38.1_ZERORISK_SHARE_TXT_EM","updated_at":"2026-12-11","description":"V38.1 零风险提示纯净分享硬门禁 ＋ 详细版一键下载TXT ＋ 每股东财直达详情链接定版（完整合并 V37.3~V38.0：合规律免责提示、每股/每标志历史胜率、双详细版个股简介、4大分享格式、零撞车排队与防撞车加固、每天15:00周一观察置顶、全链路极速、15分自动选股/昨今双池/留旧不淘汰、持仓置顶/全展开）：1) 全站复制/分享/图片/TXT统一加装「零风险提示」硬过滤门禁：任何带有风险警示（⚠️财报亏/🦢黑天鹅/🔴红牌雷炸落破/破位风险/暗盘异常出逃/僵尸股/⛔临压≤3%/近套≥20%/休战/超买带/🏷️盘中掉队旧票/ST退市）的股票一律禁止进入复制粘贴与分享名单（作战台看板照常展示供自查）；2) 详细文本版新增「💾 下载 TXT」一键生成并下载带 UTF-8 BOM 防乱码 .txt 文件；3) 详细文本与下载 TXT 中每只股票新增东财行情详情链接与东财资金数据直达链接（空格隔离确保微信/手机一键直点）。","pools":{"S1A":{"name":"四核精锐·狙击主战","role":"main_sniper","enabled":true,"pool_types":["LOW_QI","DI_TO_QI","TU_DEEP","TU_6L","PRIME_QI"],"buy_floor_pct":-3.5,"limit_buy_pct":0.0,"direct_buy_hi_pct":1.0,"chase_ban_pct":1.5,"stop_pct":-2.8,"t1_close_stop_pct":-2.8,"nuke_stop_pct":-3.5,"be_arm_pct":3.0,"be_px_pct":0.3,"auc_tp_pct":2.0,"quick_tp_pct":3.5,"split_half_pct":3.5,"dragon_day_pct":5.0,"trail_dd_pct":-3.0,"tp_cap_pct":5.5,"max_hold_days":2,"dragon_max_days":12,"has_t1_buf":false,"avoid_weekday":"FRI","vr5_sweet_min":0.9,"vr5_sweet_max":3.0,"pos_pct_default":40,"max_upper_shd":0.35},"S1B":{"name":"正交高频启·四核2级","role":"main_freq","enabled":true,"pool_types":["ORTHO_QI"],"buy_floor_pct":-3.5,"limit_buy_pct":-1.2,"direct_buy_hi_pct":-0.8,"chase_ban_pct":1.5,"rel_sh_min_pct":-2.0,"min_turn_pct":2.0,"stop_pct":-2.8,"t1_close_stop_pct":-2.8,"nuke_stop_pct":-3.5,"be_arm_pct":3.0,"be_px_pct":0.3,"auc_tp_pct":2.0,"quick_tp_pct":3.5,"split_half_pct":3.5,"dragon_day_pct":5.0,"trail_dd_pct":-3.0,"tp_cap_pct":5.5,"max_hold_days":2,"dragon_max_days":10,"has_t1_buf":false,"avoid_weekday":"FRI","pos_pct_default":25},"S2":{"name":"首板纯锁·极品彩蛋","role":"sniper_bonus_room_only","enabled":true,"buy_floor_pct":-3.5,"limit_buy_pct":-2.5,"direct_buy_hi_pct":-2.5,"chase_ban_pct":0.5,"rel_sh_max_pct":0.5,"stop_pct":-3.0,"t1_close_stop_pct":-3.0,"nuke_stop_pct":-4.0,"be_arm_pct":3.0,"be_px_pct":0.3,"auc_tp_pct":2.0,"quick_tp_pct":3.5,"split_half_pct":4.5,"dragon_day_pct":4.5,"trail_dd_pct":-3.0,"tp_cap_pct":6.0,"max_hold_days":4,"dragon_max_days":10,"has_t1_buf":false,"avoid_weekday":"MON","pos_pct_default":20,"quota_top_n":2,"hide_from_home_featured":false},"S3":{"name":"超短圣杯·低位抗跌","role":"backup_purified","enabled":true,"sweet_min":80,"sweet_max":85,"require_stable":false,"max_ov05_pct":18.0,"require_vwap_or_yang":false,"buy_floor_pct":-3.5,"limit_buy_pct":-1.5,"direct_buy_hi_pct":-0.5,"diamond_lo_pct":-2.5,"diamond_hi_pct":-1.0,"chase_ban_pct":0.0,"mkt_open_ban_pct":0.4,"stop_pct":-2.8,"t1_close_stop_pct":-2.8,"nuke_stop_pct":-3.5,"be_arm_pct":3.0,"be_px_pct":0.3,"auc_tp_pct":2.0,"quick_tp_pct":3.5,"split_half_pct":3.5,"dragon_day_pct":4.5,"trail_dd_pct":-3.0,"tp_cap_pct":5.5,"max_hold_days":1,"dragon_max_days":10,"has_t1_buf":false,"avoid_weekday":"NONE","pos_pct_default":25,"min_avg_amt20_wan":3000.0,"quota_top_n":8}},"sentiment_gate":{"breadth_green_min":45.0,"breadth_yellow_min":35.0,"breadth_freeze_max":30.0,"zt_prem_yellow_min":-1.0,"dt_cnt_yellow_min":9,"dt_cnt_red_min":21,"sec_big5_hot_min":4,"sec_zt_hot_min":2},"risk_modes":{"conservative":{"max_pos":2,"weights":{"SS":45,"S":20,"A":35,"B":20}},"balanced_pair":{"max_pos":3,"weights":{"SS":40,"S":20,"A":30,"B":20}},"aggressive":{"max_pos":2,"weights":{"SS":50,"S":25,"A":40,"B":25}}},"filters":{"near_res_max_pct":3.0,"min_avg_amt20_wan":3000.0,"loss_score_cap":null,"fatal_risk_score_cap":55,"s1_win_cap_pct":78.0,"s23_ov05_max_pct":10.0,"bull_ov05_max_pct":8.0,"bull_pos250_max_pct":45.0,"bull_mv_max_yi":80.0,"loss_policy":"warn_only"},"vwap_guard":{"enabled":true,"start_hm":"10:30","drop_pct":0.8,"loss_only":true,"exempt_zt":true},"lw_noise_filter":{"mode":"extreme_veto_only","require_lw_before_buy":false,"extreme_outflow_pct":-6.0,"extreme_ap_outflow_pct":-5.5,"extreme_trap_mp_pct":5.0,"extreme_trap_ap_pct":-4.5,"extreme_trap_div_pct":-9.0,"soft_wash_no_penalty":true},"em_flow_veto":{"enabled":true,"dump_pct":-5.0,"overheat_pct":15.0,"overheat_turn_pct":15.0},"gap_sanctuary":{"enabled":true,"name":"跳空不补·五金圣杯","min_gap_pct":1.0,"hold_prev_high_tol_pct":0.0,"ov05_max_pct":12.0,"res_dist_min_pct":4.0,"pos250_max_pct":50.0,"winner_max_pct":70.0,"turn_min_pct":2.0,"turn_max_pct":8.0,"vr5_min":1.05,"vr5_max":2.1,"open_min_pct":-3.5,"open_max_pct":0.0,"close_stop_pct":-3.0,"hard_nuke_pct":-6.5,"auc_sell_pct":2.0,"tp_pct":4.0,"max_hold_days":2,"pos_pct_default":33,"pos_pct_2slot":50},"four_lines":{"enabled":true,"slots_default":3,"slots_focused":2,"ranking_mode":"R0_ORIG_SCORE","ranking_note":"同日多票平等按 R0 综合安全分从高到低挑选（近套轻+距压远+低位+高弹性），空几槽买前几只","exits":{"E4_30_50_2D":{"name":"E4收盘止损快刀(+5%冠军)","auc_sell_pct":2.5,"tp_pct":5.0,"hard_nuke_pct":-6.5,"close_stop_pct":-3.0,"max_hold_days":2,"zt_extend":true,"rule_cn":"次日竞价>=+2.5%跑 / 盘中+5.0%止盈 / 盘中只防-6.5%核 / 14:55收盘破-3.0%砍 / 满2日清(涨停顺延)"},"E3_45_45_2D":{"name":"E3防假摔宽损快刀","auc_sell_pct":2.0,"tp_pct":4.5,"hard_nuke_pct":-4.5,"close_stop_pct":null,"max_hold_days":2,"zt_extend":true,"rule_cn":"次日竞价>=+2.0%跑 / 盘中+4.5%止盈 / 盘中-4.5%宽损 / 满2日清(涨停顺延)"},"SW5_MA5_H35":{"name":"SW5卖半骑龙小波段(140万K实测冠军)","auc_sell_pct":7.0,"tp_pct":12.0,"split_half_pct":3.5,"trail_ma5":true,"hard_nuke_pct":-6.5,"close_stop_pct":-3.0,"max_hold_days":5,"zt_extend":true,"rule_cn":"冲+3.5%卖半抬保本 / 余半顺5日线拿5~10日小波段 / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}},"lines":{"P1_ZT_LOW":{"priority":1,"role":"main","role_cn":"主战1号·头号主力","badge":"P1 首板","name":"首板低开四金","buy_lo_pct":-4.5,"buy_hi_pct":-1.0,"weekdays":[1,2,3,4,5],"weekday_cn":"全周周一~周五","need_k":0,"exit_code":"E4_30_50_2D","win_cn":"实胜59.0% · 7/7年全正 · 低吸⚡快刀头号主力","t0_cn":"非一字首板 + 60日涨<=25% + 近0~5%套<=15% + 换手3~10% + 日均>=5000万","buy_cn":"次日09:25集合竞价低开 -4.5%~-1.0% 直接买（平/红开弃）","win_pct":59.0,"elite_win_pct":63.0,"dd_pct":-7.2,"dd_cn":"7/7年全正 · 2x魔鬼摩擦仍稳赚 · ⚡快刀不扛跌","play_style":"⚡快刀","play_cls":"ps-fast"},"P2_GAP_K3":{"priority":2,"role":"main","role_cn":"主战2号·共振主战","badge":"P2 跳空","name":"跳空不补圣杯","buy_lo_pct":-3.5,"buy_hi_pct":0.0,"sweet_lo_pct":-3.0,"sweet_hi_pct":-0.5,"weekdays":[2,3,4,5],"weekday_cn":"周二~周五(避周一)","need_k":3,"elite_weekdays":[4,5],"elite_turn_max":6.0,"exit_code":"SW5_MA5_H35","win_cn":"极品档(周四五换手≤6%)5~10日骑龙实胜90.3%~92.9% · 回撤仅-7%","t0_cn":"跳空>=1.0%严不补昨高 + 年线<=50% + 获利<=70% + 近套<=12% + 换手2~8%","buy_cn":"避周一 · 次日09:25绿开 -3.5%~0.0% 且全市场绿开共振K>=3买（甜区-3.0~-0.5%）","win_pct":54.1,"elite_win_pct":90.3,"dd_pct":-8.0,"dd_cn":"周四五低换≤6%发👑极品(胜90.3%·🌊宜波段) · 非极品自动降观察","play_style":"🌊宜波段","play_cls":"ps-swing","elite_only_main":true},"P3_GRAIL_D":{"priority":3,"role":"backup","role_cn":"补位3号·熊市护盾","badge":"P3 钻石","name":"超短圣杯钻石核","buy_lo_pct":-2.8,"buy_hi_pct":-1.0,"weekdays":[4,5],"weekday_cn":"仅周四/周五","need_k":0,"exit_code":"SW5_MA5_H35","win_cn":"5~10日骑龙实胜62.1%~65.9% · 4/4年正 · 仅主战空槽补位","t0_cn":"年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14 + 5日企稳(-5~+5%)","buy_cn":"仅周四/周五 · 次日09:25钻石低开 -2.8%~-1.0%（双剑无票时轻仓补位）","win_pct":62.1,"elite_win_pct":67.3,"dd_pct":-5.7,"dd_cn":"深套≥8%为0% · 🌊宜波段补位(不抢P1/P2极品主槽)","play_style":"🌊宜波段","play_cls":"ps-swing"},"P4_QUAD_K3":{"priority":4,"role":"observe","role_cn":"观察4号·趋势参考","badge":"P4 起势","name":"四核纯血起势","buy_lo_pct":-3.5,"buy_hi_pct":0.5,"weekdays":[1,2,3,4,5],"weekday_cn":"全周周一~周五","need_k":3,"exit_code":"SW5_MA5_H35","win_cn":"5~10日骑龙实胜66.5%~71.0% · 轻仓趋势观察","t0_cn":"阳线站均价(3~8.5%) + 年线<=60% + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%","buy_cn":"次日09:25竞价 -3.5%~+0.5% 且四核共振K>=3（仅作观察，不抢双剑槽）","win_pct":66.5,"elite_win_pct":71.0,"dd_pct":-6.0,"dd_cn":"🌊宜波段轻仓观察 · 不抢主力槽","play_style":"🌊宜波段","play_cls":"ps-swing"}},"weekday_schema":"ISO_1_TO_5","near_res_veto_pct":3.0},"indicators_bible":[{"code":"LOW_QI","badge":"❖ 四核1·低灯启","win_pct":60.3,"win_cn":"60.3%~67.1%","dd_cn":"回撤-5.0% · PF 2.81","role":"叠加极强共振标","rule":"3~4灯升灯 + 2~3图[启] + 温和量1.1~2.0x + 无近底"},{"code":"DI_TO_QI","badge":"❖ 四核1·底转启","win_pct":60.3,"win_cn":"60.3%~67.1%","dd_cn":"回撤-5.0% · PF 2.81","role":"叠加极强共振标","rule":"近5日多图[底]后接力3~4灯[启] + 温和量1.1~2.0x"},{"code":"ORTHO_QI","badge":"❖ 四核2·正交启","win_pct":65.1,"win_cn":"65.1% (5日骑龙+67%)","dd_cn":"回撤-8.8% · 6/6年正","role":"正交高频共振","rule":"独立四图≥2图共振[启] + 换手≥2% + 上套≤16%(必挂-1.2%低吸)"},{"code":"TU_DEEP","badge":"❖ 四核3·强突","win_pct":60.4,"win_cn":"60.4%","dd_cn":"回撤-5.0% · PF 2.30","role":"强突深水回踩","rule":"2~3图升灯[突] + 避开2~3.2x毒药倍量 + 剔昨3↗今6突"},{"code":"PRIME_QI","badge":"❖ 四核4·纯启","win_pct":67.1,"win_cn":"67.1%","dd_cn":"回撤-5.0% · PF 2.69","role":"纯启补位精锐","rule":"3图满血纯[启] + 3~4灯升灯 + 换手≤5% + 获利≤65%光头阳"},{"code":"F05_LOCK","badge":"🔒 首板锁","win_pct":54.2,"win_cn":"54.2%","dd_cn":"回撤-3.3% · PF 3.95","role":"P1底层首板引擎","rule":"非一字首板 + 换手3~10% + 10日吸筹量比≥1.25 + 60日涨≤25%"},{"code":"S3_GRAIL","badge":"💎 圣杯80+","win_pct":62.1,"win_cn":"62.1%~67.3%","dd_cn":"回撤-4.9~-5.7%","role":"低位抗跌叠加标","rule":"验前80~85分 + 低位安全垫 + 近套轻 + 非僵尸(财报亏损仅提醒不排除 · 周四五钻石核82.1%)"},{"code":"ORTHO_12","badge":"🧩独立四图12单字","win_pct":0.0,"win_cn":"正6字/负6字","dd_cn":"零跨图抄作业","role":"全站图表语言","rule":"正6字(底/启/吸/推/突/攻)主攻 · 负6字(压/撤/落/雷/炸/破)排雷"}],"pre_launch_pool":{"enabled":true,"name":"🔭 预启动池（差一步进启动区）","max_items":16,"near_pct_gap_max":3.5,"near_vr5_gap_max":0.45,"near_lights_gap_max":1},"intraday_auto_screen":{"enabled":true,"interval_mins":15,"start_hm":"09:35","end_hm":"15:10","keep_dropped_with_old_tag":true,"protect_prev_day_pool":true}};
 function getStrategyRules() {
   const sr = (typeof STATE !== "undefined" && STATE && STATE.strategy_rules && STATE.strategy_rules.pools)
     ? STATE.strategy_rules
@@ -16088,23 +16089,60 @@ function _sanitizeShareComplianceTitle(rawTitle) {
     .replace(/重点推荐池/g, "重点观察池")
     .replace(/重点推荐/g, "重点观察")
     .replace(/复制推荐/g, "复制观察")
-    .replace(/可买精选/g, "筛选观察")
+    .replace(/可买精选/g, "纯净观察")
     .replace(/现在可买/g, "实时达标观察")
     .replace(/实时达标可买/g, "实时达标观察")
     .replace(/\s+/g, " ")
     .trim();
 }
 
+function _buildEastmoneyDetailLinks(code) {
+  const c = String(code || "").trim();
+  const mkt = c.startsWith("6") ? "sh" : "sz";
+  return {
+    quoteUrl: `https://quote.eastmoney.com/${mkt}${c}.html`,
+    dataUrl: `https://data.eastmoney.com/stockdata/${c}.html`,
+  };
+}
+
+// V38.1 全站最高零风险分享门禁：只要带任意风险提示/警示标记，一律严禁进入复制粘贴、图片与TXT分享名单！
+function _getShareRiskWarningReasons(r) {
+  const reasons = [];
+  if (!r || !r.code) return ["无有效数据"];
+  const nm = String(r.name || "").toUpperCase();
+  if (nm.includes("ST") || nm.includes("退")) reasons.push("ST/退市警示");
+  if (r.is_loss) reasons.push("财报亏损提醒");
+  if (r.black_swan && r.black_swan.hit) reasons.push(`黑天鹅(${r.black_swan.kw || "利空"})`);
+  if (r.has_fatal_risk && !r.is_zt) reasons.push("盘面破位风险");
+  if (Array.isArray(r.bad_red_tags) && r.bad_red_tags.length > 0 && !r.is_zt) {
+    reasons.push(`红牌[${r.bad_red_tags.slice(0, 3).join("/")}]`);
+  }
+  const d6 = getNormalizedDiag6d(r) || r.diag_6d || {};
+  if (d6.is_zombie) reasons.push("成交过冷僵尸股");
+  if (d6.lw_sci_level === "red" || d6.tone === "bad") reasons.push("暗盘/诊股避雷警示");
+  const lw3 = r.lw_3layer || {};
+  if (lw3.has_lw && lw3.tier === "red") reasons.push("暗盘异常出逃");
+  if (r.em_flow_veto && r.em_flow_veto.hit) reasons.push("东财主力排雷警示");
+  if (!isHolding(r)) {
+    if (isRowIntradayOld(r)) reasons.push("盘中掉队旧票");
+    const ub = getUnifiedStockBadgeMeta(r);
+    if (ub && ub.isBlocked) reasons.push(ub.blockReason || "风控拦截/休战");
+    const rm = getResistanceMetrics(r);
+    if (rm && rm.resPx > 0 && rm.distPct !== null && rm.distPct <= 3.0) reasons.push("临压≤3%");
+    if (rm && rm.ov05Pct !== null && rm.ov05Pct >= 20.0) reasons.push("近套≥20%重压");
+  }
+  return reasons;
+}
+
+function _hasAnyShareRiskWarning(r) {
+  return _getShareRiskWarningReasons(r).length > 0;
+}
+
 function _isShareActionableCleanStock(r) {
   if (!r || !r.code || isHolding(r)) return false;
-  if (r.black_swan && r.black_swan.hit) return false;
-  if (r.diag_6d && r.diag_6d.is_zombie) return false;
+  if (_hasAnyShareRiskWarning(r)) return false;
   const ub = getUnifiedStockBadgeMeta(r);
-  if (ub.isBlocked) return false;
   if (ub.linePrio >= 9) return false;
-  const rm = getResistanceMetrics(r);
-  if (rm && rm.resPx > 0 && rm.distPct !== null && rm.distPct <= 3.0) return false;
-  if (rm && rm.ov05Pct !== null && rm.ov05Pct >= 20.0) return false;
   const od = ub.od || {};
   return Boolean(
     od.actionNow === "BUY_NOW"
@@ -16117,12 +16155,16 @@ function _isShareActionableCleanStock(r) {
 function _getShareFilteredStats(includeHold = false) {
   if (SHARE_ACTIVE_SEC_KEY && V377_SECTION_LISTS && V377_SECTION_LISTS[SHARE_ACTIVE_SEC_KEY]) {
     const sec = V377_SECTION_LISTS[SHARE_ACTIVE_SEC_KEY];
-    const secRows = Array.isArray(sec.rows) ? sec.rows.slice() : [];
+    const rawRows = Array.isArray(sec.rows) ? sec.rows.slice() : [];
+    // V38.1 硬规则：所有栏目的复制粘贴/分享/TXT都必须 100% 剔除带任意风险提示的股票！
+    const cleanRows = rawRows.filter(r => !_hasAnyShareRiskWarning(r));
+    const riskDroppedCnt = Math.max(0, rawRows.length - cleanRows.length);
     return {
-      list: secRows,
-      buyableCnt: secRows.length,
-      droppedCnt: 0,
-      holdCnt: sec.isHold ? secRows.length : 0,
+      list: cleanRows,
+      buyableCnt: cleanRows.length,
+      droppedCnt: riskDroppedCnt,
+      rawCnt: rawRows.length,
+      holdCnt: sec.isHold ? cleanRows.length : 0,
       isSection: true,
       isHoldSec: Boolean(sec.isHold),
       scopeTitle: _sanitizeShareComplianceTitle(sec.title || sec.shortName || "当前栏目观察"),
@@ -16132,27 +16174,29 @@ function _getShareFilteredStats(includeHold = false) {
   const rows = Array.isArray(STATE && STATE.rows) ? STATE.rows : [];
   const rawNonHold = rows.filter(r => r && r.code && !isHolding(r));
   const cleanBuyable = rawNonHold.filter(_isShareActionableCleanStock).slice().sort(compareByUnifiedPriority);
-  const droppedCnt = Math.max(0, rawNonHold.length - cleanBuyable.length);
-  const holds = includeHold ? rows.filter(isHolding) : [];
+  const rawHolds = includeHold ? rows.filter(isHolding) : [];
+  const cleanHolds = rawHolds.filter(r => !_hasAnyShareRiskWarning(r));
+  const droppedCnt = Math.max(0, (rawNonHold.length - cleanBuyable.length) + (rawHolds.length - cleanHolds.length));
   const seen = new Set();
   const out = [];
-  holds.concat(cleanBuyable).forEach(r => {
+  cleanHolds.concat(cleanBuyable).forEach(r => {
     const c = String((r && r.code) || "").trim();
     if (!c || seen.has(c)) return;
     seen.add(c);
     out.push(r);
   });
   const clk = getCanonicalMarketClock();
-  const scopeTitle = clk.isAfterHours ? `🚀 ${clk.nextWdName}09:25 量化模型观察清单` : "⚔️ 今日量化模型观察清单";
+  const scopeTitle = clk.isAfterHours ? `🚀 ${clk.nextWdName}09:25 零风险量化观察清单` : "⚔️ 今日零风险量化观察清单";
   return {
     list: out,
     buyableCnt: cleanBuyable.length,
     droppedCnt,
-    holdCnt: holds.length,
+    rawCnt: rawNonHold.length + rawHolds.length,
+    holdCnt: cleanHolds.length,
     isSection: false,
     isHoldSec: false,
     scopeTitle,
-    scopeShort: "量化观察",
+    scopeShort: "零风险观察",
   };
 }
 
@@ -16246,11 +16290,8 @@ function _getStockPriorityMetaForShare(r, idx) {
   const coh = getRowPoolCohort(r);
   const prioCn = ub.isH
     ? "实盘持仓"
-    : (ub.isBlocked
-      ? "暂不优先"
-      : (idx === 1 ? "第1优先·头号观察" : (idx <= 3 ? `第${idx}优先·主槽观察` : `第${idx}顺位·候补观察`)));
+    : (idx === 1 ? "第1优先·头号观察" : (idx <= 3 ? `第${idx}优先·主槽观察` : `第${idx}顺位·候补观察`));
 
-  // 汇总该股命中的每一条线路/底层标志及其独立历史回测胜率
   const winVal = Number(ub.winPct || 0);
   const stockWinStr = winVal > 0 ? `胜率${winVal.toFixed(1).replace(/\.0$/, "")}%` : "";
   const badgeWinParts = [];
@@ -16297,10 +16338,8 @@ function _getStockPriorityMetaForShare(r, idx) {
   if (ub.overlays && ub.overlays.length) icons.push(ub.overlays[0]);
   if (!ub.isH) {
     if (coh === "YESTERDAY_T1") icons.push("📅昨选");
-    else if (isRowIntradayOld(r)) icons.push(r.intraday_first_hm ? `🏷️旧·${r.intraday_first_hm}` : "🏷️旧");
     else icons.push(r.intraday_last_hm ? `🆕今选${r.intraday_last_hm}` : "🆕今选");
   }
-  if (r && r.is_loss) icons.push("⚠️财报亏");
 
   return {
     ub, fl, coh, prioCn, winVal, stockWinStr,
@@ -16318,7 +16357,7 @@ function _formatOneStockShareBlock(r, idx, mode) {
     return `${nm} ${c}`;
   }
 
-  // [1. 详细文本版] 完整保留：优先级 + 每股实测胜率 + 各标志胜率 + 名字代码行业 + 现价 + 低吸区间 + 止损止盈 + 资金空间 + 公司简介
+  // [1. 详细文本 / TXT版] 优先级 + 胜率 + 各标志胜率 + 低吸区间 + 止损止盈 + 资金空间 + 简介 + 东财直达详情链接
   const pm = _getStockPriorityMetaForShare(r, idx);
   const ub = pm.ub;
   const ls = _getStockLowSuctionText(r, ub);
@@ -16330,7 +16369,8 @@ function _formatOneStockShareBlock(r, idx, mode) {
   const hslTxt = hslNum > 0 ? ` ｜ 换手${hslNum.toFixed(1)}%` : "";
   const lw3 = r.lw_3layer || {};
   const lwTxt = lw3.has_lw ? `明盘${fmtWan(lw3.mp_wan)} / 暗盘${fmtWan(lw3.ap_wan)}` : "待刷暗盘";
-  const intro = _getStockConciseIntro(r, 46);
+  const intro = _getStockConciseIntro(r, 48);
+  const emLinks = _buildEastmoneyDetailLinks(c);
 
   if (ub.isH) {
     const hg = evalHoldingGuardV278(r);
@@ -16339,7 +16379,9 @@ function _formatOneStockShareBlock(r, idx, mode) {
       `   💼 成本 ${Number(hg.hc || 0).toFixed(2)} ｜ 盈亏 ${hg.pnl >= 0 ? "+" : ""}${hg.pnl.toFixed(1)}%（T+${hg.holdDays}/${hg.maxDays}日）`,
       `   📌 防守：${hg.badge}${hg.secondTag ? " · " + hg.secondTag : ""} ｜ 🔴防线 ${Number(hg.effStopPx || 0).toFixed(2)} ｜ 🟢参考位 ${Number(hg.tpTargetPx || 0).toFixed(2)}`,
       `   💰 资金：${lwTxt}`,
-      `   📋 简介：${intro}`,
+      `   📋 个股简介：${intro}`,
+      `   🔗 东财详情： ${emLinks.quoteUrl}`,
+      `   🔗 东财资金： ${emLinks.dataUrl}`,
     ].join("\n");
   }
 
@@ -16363,6 +16405,8 @@ function _formatOneStockShareBlock(r, idx, mode) {
     `   🎯 ${ls.zoneFull}${stpTxt}${tpTxt}`,
     `   📌 状态：${od.badge || "预备盯盘"} ｜ 💰 ${lwTxt} ｜ ${resTxt}${trapTxt ? " · " + trapTxt : ""}`,
     `   📋 个股简介：${intro}`,
+    `   🔗 东财详情： ${emLinks.quoteUrl}`,
+    `   🔗 东财资金： ${emLinks.dataUrl}`,
   ].join("\n");
 }
 
@@ -16371,10 +16415,13 @@ function buildShareClipboardText(mode = SHARE_CLIP_MODE, includeHold = false) {
   const stObj = _getShareFilteredStats(includeHold);
   const list = stObj.list;
   if (!list.length) {
-    return m === "text_min" ? SHARE_RISK_WARN_SHORT : `📌 ${stObj.scopeTitle}\n当前暂无符合条件的标的。\n\n${SHARE_RISK_WARN_FULL}`;
+    const emptyMsg = stObj.droppedCnt > 0
+      ? `🛡️ 本栏全部 ${stObj.droppedCnt} 只标的均带有风险提示（财报亏/红牌/临压/暗盘异常/休战/旧票等），已按零风险纯净规则全部拦截，暂无可分享标的。`
+      : `当前暂无无风险提示的合格标的。`;
+    return m === "text_min" ? `${emptyMsg}\n\n${SHARE_RISK_WARN_SHORT}` : `📌 ${stObj.scopeTitle}\n${emptyMsg}\n\n${SHARE_RISK_WARN_FULL}`;
   }
   const blocks = list.map((r, i) => _formatOneStockShareBlock(r, i + 1, m));
-  // [4. 精简文字版] 纯净名字+代码，末尾附1行合规风险提示规避法律风险！
+  // [4. 精简文字版] 纯净名字+代码（零风险股），末尾附1行合规风险提示规避法律风险！
   if (m === "text_min") {
     return `${blocks.join("\n")}\n\n${SHARE_RISK_WARN_SHORT}`;
   }
@@ -16384,7 +16431,8 @@ function buildShareClipboardText(mode = SHARE_CLIP_MODE, includeHold = false) {
   const shStr = STATE && STATE.sh_close ? `上证 ${STATE.sh_close}(${STATE.sh_pct || "0.00"}%)` : "";
   const dayTip = clk.isAfterHours ? `${clk.nextWdName}09:25 集合竞价验证` : "09:25 集合竞价验证";
   const legendLines = _getBadgeWinRateLegendLines();
-  const header = `📌 ${stObj.scopeTitle}（共${list.length}只 · ${dt} ${tm}${shStr ? " · " + shStr : ""}）`;
+  const cleanNote = stObj.droppedCnt > 0 ? ` · 🛡️已剔除${stObj.droppedCnt}只风险提示股` : " · 🛡️零风险提示纯净池";
+  const header = `📌 ${stObj.scopeTitle}（纯净${list.length}只${cleanNote} · ${dt} ${tm}${shStr ? " · " + shStr : ""}）`;
   const legendBlock = [
     "🏅 【各标志含义与 6~7 年全主板实测胜率对照】",
     `• 档位：${legendLines[0]}`,
@@ -16395,6 +16443,37 @@ function buildShareClipboardText(mode = SHARE_CLIP_MODE, includeHold = false) {
     ? `\n\n${SHARE_RISK_WARN_FULL}`
     : `\n\n📌 模型验证纪律：${dayTip}，观察是否落入「🎯低吸区间」，砸穿下沿不盲目抄底。\n${SHARE_RISK_WARN_FULL}`;
   return `${header}\n${legendBlock}\n${"─".repeat(26)}\n${blocks.join("\n\n")}${foot}`;
+}
+
+function downloadShareDetailTxt() {
+  const chk = document.getElementById("chkShareIncludeHold");
+  const incHold = Boolean(chk && chk.checked);
+  const stObj = _getShareFilteredStats(incHold);
+  if (!stObj.list.length) {
+    return showToast(stObj.droppedCnt > 0 ? `🛡️ 本栏 ${stObj.droppedCnt} 只票均带风险提示，已全部拦截，无TXT可下载` : "⚠️ 当前暂无可下载的纯净标的", "warn", 3200);
+  }
+  const txtMode = SHARE_CLIP_MODE === "text_min" ? "text_min" : "text_full";
+  const txt = buildShareClipboardText(txtMode, incHold);
+  const dt = String((STATE && STATE.trade_date) || getBjNow().date);
+  const safeScope = String(stObj.scopeShort || "量化观察").replace(/[\\/:*?"<>|\s]+/g, "_");
+  const suffix = txtMode === "text_min" ? "精简名码" : "详细版";
+  const fname = `${safeScope}_${suffix}_${dt}_${stObj.list.length}只.txt`;
+  try {
+    // 写入 UTF-8 BOM (\uFEFF)，确保手机微信/Windows记事本打开中文 100% 零乱码！
+    const blob = new Blob(["\uFEFF" + txt], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+    showToast(`✅ 已生成并下载 <b>${esc(fname)}</b>（零风险 ${stObj.list.length} 只 · 含东财链接与合规风控）`, "done", 4200);
+  } catch (e) {
+    copyText(txt, `${safeScope}详细文本`);
+    showToast(`⚠️ 当前浏览器限制下载文件，已自动复制到剪贴板！`, "warn", 3600);
+  }
 }
 
 function _canvasRoundRect(ctx, x, y, w, h, r) {
@@ -16431,7 +16510,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
 
   let cols = 2, canvasW = 920, cardH = 164, gap = 12, padX = 22, headH = 152, footH = 66;
   if (kind === "img_min") {
-    // [3. 精简图片版] 卡片内文字 ONLY 名字 + 代码 + 底部合规风控声明
     cols = n <= 8 ? 2 : 3;
     canvasW = cols === 3 ? 860 : 680;
     cardH = 54;
@@ -16440,7 +16518,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
     headH = 78;
     footH = 52;
   } else {
-    // [2. 详细图片版] 顶部含全套标志胜率对照 + 卡片5行(含优先级/每股胜率/每标志胜率/低吸区间/止损止盈/个股简介) + 底部醒目合规风险提示
     cols = n <= 10 ? 2 : 3;
     canvasW = cols === 3 ? 1180 : 940;
     cardH = 166;
@@ -16493,7 +16570,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, canvasW, canvasH);
 
-  // Header Card
   const hdrCardH = kind === "img_min" ? 54 : 132;
   _canvasRoundRect(ctx, padX, 12, canvasW - padX * 2, hdrCardH, 12);
   ctx.fillStyle = pal.headerBg;
@@ -16504,7 +16580,7 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
 
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
-  const badgeTxt = kind === "img_min" ? `精简名码 · ${n}只` : `量化观察 ${n} 只 · 非荐股`;
+  const badgeTxt = kind === "img_min" ? `纯净名码 · ${n}只` : `零风险纯净 ${n} 只 · 非荐股`;
   ctx.font = `800 11.8px ${ff}`;
   const bw = ctx.measureText(badgeTxt).width + 20;
   _canvasRoundRect(ctx, canvasW - padX - 14 - bw, kind === "img_min" ? 25 : 20, bw, 26, 999);
@@ -16523,18 +16599,18 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
   const cleanTitle = stObj.scopeTitle.replace(/\s+/g, " ").trim();
   ctx.fillText(_canvasFitText(ctx, cleanTitle, canvasW - padX * 2 - bw - 42), padX + 16, kind === "img_min" ? 31 : 33);
 
+  const dropTip = stObj.droppedCnt > 0 ? `已剔除${stObj.droppedCnt}只风险提示股` : "零风险提示纯净池";
   if (kind === "img_min") {
     ctx.fillStyle = pal.txt3;
     ctx.font = `600 11px ${ff}`;
-    ctx.fillText(`${dt} ${tm} · 按量化模型优先级排座（卡片仅示名字与代码 · 非荐股）`, padX + 16, 52);
+    ctx.fillText(`${dt} ${tm} · ${dropTip} · 卡片仅示名字与代码（非荐股）`, padX + 16, 52);
   } else {
     ctx.fillStyle = pal.txt3;
     ctx.font = `600 11px ${ff}`;
     ctx.fillText(
-      _canvasFitText(ctx, `${dt} ${tm}${shStr ? " · " + shStr : ""} · 优先级 #1→#2→#3 · ${clk.isAfterHours ? clk.nextWdName + "09:25验证低吸" : "09:25验证低吸"}`, canvasW - padX * 2 - 32),
+      _canvasFitText(ctx, `${dt} ${tm}${shStr ? " · " + shStr : ""} · 🛡️${dropTip} · ${clk.isAfterHours ? clk.nextWdName + "09:25验证低吸" : "09:25验证低吸"}`, canvasW - padX * 2 - 32),
       padX + 16, 56
     );
-    // 顶部标志胜率对照栏（清晰列出每个标志的实测胜率！）
     const lgLines = _getBadgeWinRateLegendLines();
     _canvasRoundRect(ctx, padX + 12, 68, canvasW - padX * 2 - 24, 68, 8);
     ctx.fillStyle = isLight ? "rgba(241,245,249,0.85)" : "rgba(255,255,255,0.035)";
@@ -16589,9 +16665,12 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
     ctx.strokeStyle = pal.cardBd;
     ctx.stroke();
     ctx.fillStyle = pal.txt3;
-    ctx.font = `700 14px ${ff}`;
+    ctx.font = `700 13.5px ${ff}`;
     ctx.textAlign = "center";
-    ctx.fillText("当前栏目暂无符合条件的标的", canvasW / 2, headH + 37);
+    const emTxt = stObj.droppedCnt > 0
+      ? `🛡️ 本栏 ${stObj.droppedCnt} 只标的均带风险提示（财报亏/红牌/临压/休战等），已按规则全部拦截`
+      : "当前栏目暂无无风险提示的合格标的";
+    ctx.fillText(_canvasFitText(ctx, emTxt, canvasW - padX * 2 - 28), canvasW / 2, headH + 37);
   } else {
     const cardW = (canvasW - padX * 2 - gap * (cols - 1)) / cols;
 
@@ -16603,7 +16682,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
       const c = String(r.code || "").trim();
       const nm = String(r.name || c);
 
-      // [3. 精简图片版] 卡片内文字 ONLY 股票名字 + 6位代码！
       if (kind === "img_min") {
         _canvasRoundRect(ctx, x, y, cardW, cardH, 10);
         ctx.fillStyle = pal.card;
@@ -16627,13 +16705,12 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
         return;
       }
 
-      // [2. 详细图片版] 5行高密清晰排版：优先级+名码现价 / 每股胜率+各标志胜率+行业 / 低吸区间 / 止损止盈距压暗盘 / 个股主营题材简介
       const pm = _getStockPriorityMetaForShare(r, idx + 1);
       const ub = pm.ub;
       const ls = _getStockLowSuctionText(r, ub);
       const ind = _cleanIndustryForShare(r);
       const intro = _getStockConciseIntro(r, cols >= 3 ? 28 : 38);
-      const isTop = (idx < 3 && !ub.isBlocked);
+      const isTop = (idx < 3);
       const isCrown = (ub.tierRank === 1);
 
       _canvasRoundRect(ctx, x, y, cardW, cardH, 11);
@@ -16650,8 +16727,7 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
       const r4Y = y + 114;
       const r5Y = y + 143;
 
-      // Row 1: 优先级徽章 + 名字 + 代码 | 右侧现价/涨幅
-      const prioTagTxt = ub.isH ? "持仓" : (ub.isBlocked ? `#${idx + 1} 暂避` : (idx < 3 ? `优先#${idx + 1}` : `顺位#${idx + 1}`));
+      const prioTagTxt = ub.isH ? "持仓" : (idx < 3 ? `优先#${idx + 1}` : `顺位#${idx + 1}`);
       ctx.font = `900 10.8px ${ff}`;
       const pw = Math.max(44, ctx.measureText(prioTagTxt).width + 12);
       _canvasRoundRect(ctx, rx, r1Y - 10, pw, 20, 5);
@@ -16672,7 +16748,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
       ctx.textAlign = "left";
       ctx.fillText(_canvasFitText(ctx, `${nm} ${c}`, Math.max(60, nameMaxW)), rx + pw + 7, r1Y + 0.5);
 
-      // Row 2: 每股胜率独立金胶囊 + 各标志胜率链 | 右侧行业
       let curX2 = rx;
       if (pm.stockWinStr) {
         const wPillTxt = `🏆${pm.stockWinStr}`;
@@ -16710,7 +16785,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
       const iconText = pm.iconsStr || `${ub.lineBadge} ${ub.playStyle}`.trim();
       ctx.fillText(_canvasFitText(ctx, iconText, Math.max(40, ipx - curX2 - 8)), curX2, r2Y + 0.5);
 
-      // Row 3: 醒目翡翠绿「🎯 低吸区间」高亮条 + 右侧 R0 分
       _canvasRoundRect(ctx, rx, r3Y - 12, cardW - 24, 24, 6);
       ctx.fillStyle = pal.buyBg;
       ctx.fill();
@@ -16723,7 +16797,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
       const r0Tag = ub.r0 > 0 ? `  ｜  R0:${ub.r0.toFixed(0)}` : "";
       ctx.fillText(_canvasFitText(ctx, `🎯 ${ls.zoneFull}${r0Tag}`, cardW - 38), rx + 8, r3Y + 0.5);
 
-      // Row 4: 参考止损 + 参考目标 + 距压 + 明暗盘
       const rm = getResistanceMetrics(r);
       const lw3 = r.lw_3layer || {};
       const lwMini = lw3.has_lw ? `明${fmtWan(lw3.mp_wan)}/暗${fmtWan(lw3.ap_wan)}` : "待刷暗盘";
@@ -16738,7 +16811,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
       ctx.textAlign = "left";
       ctx.fillText(_canvasFitText(ctx, detParts.join(" · "), cardW - 24), rx + 2, r4Y);
 
-      // Row 5: 个股主营/题材简介条（图片详细版专属新增！）
       _canvasRoundRect(ctx, rx, r5Y - 10, cardW - 24, 21, 5);
       ctx.fillStyle = isLight ? "rgba(241,245,249,0.9)" : "rgba(255,255,255,0.04)";
       ctx.fill();
@@ -16749,7 +16821,6 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
     });
   }
 
-  // 底部独立醒目合规法律风险提示区（所有图片版强制印制，彻底规避荐股法律风险！）
   const warnTopY = canvasH - footH + 4;
   const warnBoxH = footH - 12;
   _canvasRoundRect(ctx, padX, warnTopY, canvasW - padX * 2, warnBoxH, 8);
@@ -16777,7 +16848,7 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
     ctx.font = `600 10.4px ${ff}`;
     ctx.fillStyle = pal.txt3;
     ctx.fillText(
-      _canvasFitText(ctx, `历史回测胜率不代表未来收益 · 砸穿低吸下沿切勿盲目抄底 · 股市有风险，入市需谨慎，请独立判断、盈亏自负 · V38.0 (${dt} ${tm})`, canvasW - padX * 2 - 24),
+      _canvasFitText(ctx, `仅展示零风险提示纯净标的 · 历史胜率不代表未来收益 · 股市有风险，入市需谨慎，盈亏自负 · V38.1 (${dt} ${tm})`, canvasW - padX * 2 - 24),
       canvasW / 2, warnTopY + 38
     );
   }
@@ -16790,8 +16861,8 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
   const descEl = document.getElementById("shareImgStyleDesc");
   if (descEl) {
     descEl.textContent = kind === "img_min"
-      ? "🖼️ 精简图片版（卡片仅名字+代码 · 底部自带合规风险提示）"
-      : "🖼️ 详细图片版（含优先级 · 每股/每标志胜率 · 低吸区间 · 个股简介 · 合规风险提示）";
+      ? "🖼️ 精简图片版（零风险纯净股 · 卡片仅名字+代码 · 底部自带合规风控）"
+      : "🖼️ 详细图片版（零风险纯净股 · 含优先级/胜率/低吸区间/简介/合规风控）";
   }
   const metaEl = document.getElementById("shareImgMeta");
   if (metaEl) metaEl.textContent = `${cols}列 · ${canvasW}×${canvasH}高清`;
@@ -16806,15 +16877,20 @@ function _syncShareModalButtons() {
   const ta = document.getElementById("shareClipText");
   const imgWrap = document.getElementById("shareImgWrap");
   const btnCopy = document.getElementById("btnShareCopyText");
+  const btnDlTxt = document.getElementById("btnShareDownloadTxt");
   const btnCopyImg = document.getElementById("btnShareCopyImg");
   const btnSave = document.getElementById("btnShareSaveImg");
   const btnZoom = document.getElementById("btnShareZoomImg");
   const btnNat = document.getElementById("btnShareNativeImg");
   if (ta) ta.style.display = isImg ? "none" : "block";
   if (imgWrap) imgWrap.classList.toggle("show", isImg);
+  if (btnDlTxt) {
+    btnDlTxt.style.display = isImg ? "none" : "inline-flex";
+    btnDlTxt.textContent = SHARE_CLIP_MODE === "text_min" ? "💾 下载精简TXT" : "💾 下载详细TXT";
+  }
   if (btnCopy) {
     btnCopy.style.display = isImg ? "none" : "inline-flex";
-    btnCopy.textContent = SHARE_CLIP_MODE === "text_min" ? "📋 一键复制名+码(含风控)" : "📋 一键复制详细文本";
+    btnCopy.textContent = SHARE_CLIP_MODE === "text_min" ? "📋 复制名+码" : "📋 复制详细文本";
   }
   if (btnCopyImg) btnCopyImg.style.display = isImg ? "inline-flex" : "none";
   if (btnSave) btnSave.style.display = isImg ? "inline-flex" : "none";
@@ -16854,9 +16930,9 @@ function refreshShareClipText(showTip = false) {
   if (badgeEl) badgeEl.textContent = stObj.scopeShort || "观察池";
   const statEl = document.getElementById("shareFilterStatPill");
   if (statEl) {
-    statEl.textContent = stObj.isSection
-      ? `（当前栏目共 ${stObj.list.length} 只 · 4大格式均含合规风险提示）`
-      : `（全池筛选 ${stObj.list.length} 只 · 自动排雷剔除 ${stObj.droppedCnt} 只 · 均含合规风险提示）`;
+    statEl.textContent = stObj.droppedCnt > 0
+      ? `（🛡️零风险纯净 ${stObj.list.length} 只 · 已自动踢除 ${stObj.droppedCnt} 只带风险提示股）`
+      : `（🛡️零风险纯净 ${stObj.list.length} 只 · 全员无财报亏/无红牌/无临压）`;
   }
   const btnReset = document.getElementById("btnShareResetGlobal");
   if (btnReset) btnReset.style.display = stObj.isSection ? "inline-flex" : "none";
@@ -16866,13 +16942,13 @@ function refreshShareClipText(showTip = false) {
   _syncShareModalButtons();
   if (SHARE_CLIP_MODE === "img_full" || SHARE_CLIP_MODE === "img_min") {
     renderSharePosterImage(incHold, SHARE_CLIP_MODE);
-    if (showTip) showToast(SHARE_CLIP_MODE === "img_min" ? "✅ 已重新生成精简名码图片（含风险提示）" : "✅ 已重新生成详细高清图片（含胜率/简介/风险提示）", "done", 1800);
+    if (showTip) showToast(SHARE_CLIP_MODE === "img_min" ? "✅ 已重新生成零风险精简名码图片" : "✅ 已重新生成零风险详细高清图片", "done", 1800);
     return;
   }
   const ta = document.getElementById("shareClipText");
   if (!ta) return;
   ta.value = buildShareClipboardText(SHARE_CLIP_MODE, incHold);
-  if (showTip) showToast("✅ 已重新生成合规分享文本", "done", 1800);
+  if (showTip) showToast("✅ 已按零风险纯净规则重新生成分享文本", "done", 1800);
 }
 
 function openShareClipboardModal(secKey = "") {
@@ -16882,24 +16958,34 @@ function openShareClipboardModal(secKey = "") {
 }
 
 function copyShareClipText() {
-  const ta = document.getElementById("shareClipText");
   const chk = document.getElementById("chkShareIncludeHold");
-  const txt = ta ? ta.value.trim() : buildShareClipboardText(SHARE_CLIP_MODE, Boolean(chk && chk.checked));
+  const incHold = Boolean(chk && chk.checked);
+  const stObj = _getShareFilteredStats(incHold);
+  if (!stObj.list.length) {
+    return showToast(stObj.droppedCnt > 0 ? `🛡️ 本栏 ${stObj.droppedCnt} 只股均带风险提示，已按规则全部拦截` : "⚠️ 当前没有可复制的纯净标的", "warn", 2800);
+  }
+  const ta = document.getElementById("shareClipText");
+  const txt = ta ? ta.value.trim() : buildShareClipboardText(SHARE_CLIP_MODE, incHold);
   if (!txt) return showToast("⚠️ 当前没有可复制的内容", "warn", 2000);
-  const lbl = SHARE_CLIP_MODE === "text_min" ? "精简文字(名+码+风控)" : "详细观察文本(含胜率/简介/风控)";
+  const lbl = SHARE_CLIP_MODE === "text_min" ? `精简名码(${stObj.list.length}只)` : `详细观察文本(${stObj.list.length}只)`;
   copyText(txt, lbl);
 }
 
 async function copySharePosterImage() {
   const chk = document.getElementById("chkShareIncludeHold");
-  if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(Boolean(chk && chk.checked), SHARE_CLIP_MODE === "img_min" ? "img_min" : "img_full");
+  const incHold = Boolean(chk && chk.checked);
+  const stObj = _getShareFilteredStats(incHold);
+  if (!stObj.list.length) {
+    return showToast("🛡️ 当前无零风险纯净标的，不生成分享图", "warn", 2600);
+  }
+  if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(incHold, SHARE_CLIP_MODE === "img_min" ? "img_min" : "img_full");
   if (!SHARE_POSTER_DATA_URL) return showToast("⚠️ 图片尚未生成", "warn", 2000);
   try {
     if (navigator.clipboard && window.ClipboardItem) {
       const resp = await fetch(SHARE_POSTER_DATA_URL);
       const blob = await resp.blob();
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      showToast("✅ 图片已复制到剪贴板！可直接去微信/聊天窗口粘贴发送！", "done", 3200);
+      showToast("✅ 零风险纯净图片已复制到剪贴板！可直接去微信粘贴发送！", "done", 3200);
       return;
     }
   } catch (_) {}
@@ -16909,9 +16995,14 @@ async function copySharePosterImage() {
 
 function saveSharePosterImage() {
   const chk = document.getElementById("chkShareIncludeHold");
-  if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(Boolean(chk && chk.checked), SHARE_CLIP_MODE === "img_min" ? "img_min" : "img_full");
+  const incHold = Boolean(chk && chk.checked);
+  const stObj = _getShareFilteredStats(incHold);
+  if (!stObj.list.length) {
+    return showToast("🛡️ 当前无零风险纯净标的，无需保存图片", "warn", 2600);
+  }
+  if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(incHold, SHARE_CLIP_MODE === "img_min" ? "img_min" : "img_full");
   if (!SHARE_POSTER_DATA_URL) return showToast("⚠️ 图片尚未生成", "warn", 2000);
-  const fname = SHARE_POSTER_FILENAME || `量化观察清单_${getBjNow().date}.png`;
+  const fname = SHARE_POSTER_FILENAME || `零风险量化观察_${getBjNow().date}.png`;
   try {
     const a = document.createElement("a");
     a.href = SHARE_POSTER_DATA_URL;
@@ -16932,7 +17023,7 @@ function openSharePosterZoom() {
   if (img) img.src = SHARE_POSTER_DATA_URL;
   if (dl) {
     dl.href = SHARE_POSTER_DATA_URL;
-    dl.download = SHARE_POSTER_FILENAME || `量化观察清单_${getBjNow().date}.png`;
+    dl.download = SHARE_POSTER_FILENAME || `零风险量化观察_${getBjNow().date}.png`;
   }
   const m = document.getElementById("shotModal");
   if (m) m.classList.add("show");
@@ -16940,13 +17031,16 @@ function openSharePosterZoom() {
 
 async function nativeSharePosterImage() {
   const chk = document.getElementById("chkShareIncludeHold");
+  const incHold = Boolean(chk && chk.checked);
+  const stObj = _getShareFilteredStats(incHold);
+  if (!stObj.list.length) return showToast("🛡️ 当前无零风险纯净标的", "warn", 2400);
   try {
-    if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(Boolean(chk && chk.checked), SHARE_CLIP_MODE === "img_min" ? "img_min" : "img_full");
+    if (!SHARE_POSTER_DATA_URL) renderSharePosterImage(incHold, SHARE_CLIP_MODE === "img_min" ? "img_min" : "img_full");
     const resp = await fetch(SHARE_POSTER_DATA_URL);
     const blob = await resp.blob();
-    const file = new File([blob], SHARE_POSTER_FILENAME || "量化观察清单.png", { type: "image/png" });
+    const file = new File([blob], SHARE_POSTER_FILENAME || "零风险量化观察.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ title: "量化观察清单（非荐股）", files: [file] });
+      await navigator.share({ title: "零风险量化观察清单（非荐股）", files: [file] });
       return;
     }
   } catch (e) {
@@ -16959,6 +17053,10 @@ function copySingleStockBrief(code) {
   const c = String(code || "").trim();
   const r = (STATE.rows || []).find(x => String(x.code || "").trim() === c);
   if (!r) return;
+  const riskReasons = _getShareRiskWarningReasons(r);
+  if (riskReasons.length > 0) {
+    return showToast(`🛡️ ${esc(r.name || c)} 带有风险提示（${esc(riskReasons.slice(0, 2).join("、"))}），按零风险规则禁止复制分享！`, "warn", 4200);
+  }
   const dt = String((STATE && STATE.trade_date) || getBjNow().date);
   const txt = `📌 个股量化技术观察（${dt}）\n${_formatOneStockShareBlock(r, 1, "text_full")}\n\n${SHARE_RISK_WARN_FULL}`;
   copyText(txt, `${r.name}详细观察简报`);
@@ -19405,14 +19503,14 @@ function startAutoCloudSilentWatcher() {
 (function init() {
   // V36.0 清旧建新：首次升级到 V36.0 自动清空历史旧版UI缓存/旧房间状态，保留 PAT/仓库/本金/皮肤
   try {
-    if (localStorage.getItem("dwl_app_schema_ver") !== "V38.0") {
+    if (localStorage.getItem("dwl_app_schema_ver") !== "V38.1") {
       ["dwl_active_room", "dwl_sub_filter", "dwl_brief_open", "dwl_brief_open_v364", "dwl_fl_filter"].forEach(k => {
         try { localStorage.removeItem(k); } catch (_) {}
       });
       ACTIVE_ROOM = "hold";
       V34_FL_FILTER = "MAIN_DUAL";
       BRIEF_OPEN = true;
-      localStorage.setItem("dwl_app_schema_ver", "V38.0");
+      localStorage.setItem("dwl_app_schema_ver", "V38.1");
     }
   } catch (_) {}
   applySkin(ACTIVE_SKIN, true);
