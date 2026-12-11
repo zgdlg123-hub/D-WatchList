@@ -23,9 +23,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "15:09",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1,
+    "intraday_hit_count": 2,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -58,9 +58,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "15:09",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1,
+    "intraday_hit_count": 2,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -93,16 +93,17 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "15:09",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1,
+    "intraday_hit_count": 2,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-11",
     "fl_signal_close": 3.49,
-    "fl_r0_score": 111.8
+    "fl_r0_score": 111.8,
+    "real_industry": "焦炭加工"
   },
   {
     "code": "603382",
@@ -128,9 +129,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "15:09",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1,
+    "intraday_hit_count": 2,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -198,9 +199,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 3,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -250,9 +251,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 3,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -302,9 +303,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 3,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -391,9 +392,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 3,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -427,9 +428,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "15:09",
+    "intraday_last_hm": "15:12",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 3,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
