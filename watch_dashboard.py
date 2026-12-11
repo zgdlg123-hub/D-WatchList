@@ -1389,7 +1389,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V37.1":
+    if str((prev_row or {}).get("schema_ver") or "") != "V37.2":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -1662,6 +1662,8 @@ def apply_t1_dip_watch_protection(res, item):
 
 def _append_live_quote_to_df(df, q):
     if df is None or df.empty or not q:
+        return df
+    if q.get("is_pre_open") or float(q.get("vol") or 0.0) <= 0.0 or float(q.get("open") or 0.0) <= 0.0:
         return df
     qd = q.get("date")
     if not qd:
@@ -2662,7 +2664,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V37.1_ZERO_JITTER_AUCTION", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V37.2_PREOPEN_ZERO_DROP", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2703,7 +2705,7 @@ def main():
             prev_lw_hub["ts"] = prev_lw_hub.get("ts") or now_full_ts
 
     symbols = [v98.code_to_symbol(item["code"]) for item in pool]
-    qt_map = v98.fetch_qt_batch(symbols)
+    qt_map = v98.fetch_qt_batch(symbols, allow_pre_open=True)
 
     # V19.5 智能增量分流：老票历史K线与图已最新时零重拉，只精算变动/新加/定向股票！
     reusable_codes = set()
@@ -2723,18 +2725,32 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.2" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V37.2" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
             reusable_codes.add(code)
             continue
-        q = qt_map.get(v98.code_to_symbol(code))
-        if q:
-            need_calc.append((q, item))
+        sym_c = v98.code_to_symbol(code)
+        q = qt_map.get(sym_c)
+        if not q:
+            p_nm = str((p_row or {}).get("name") or item.get("name") or code).strip()
+            p_px = v98.to_float((p_row or {}).get("price") or item.get("signal_close") or item.get("hold_cost"), 0.0)
+            p_mv = v98.to_float((p_row or {}).get("mv"), 50.0)
+            q = {
+                "symbol": sym_c, "code": code, "name": p_nm, "date": "",
+                "open": p_px, "high": p_px, "low": p_px, "close": p_px, "prev_close": p_px,
+                "vol": 0.0, "amount": 0.0, "turnover": 0.0, "float_mv": p_mv,
+                "capital": max((p_mv * 1e8 / max(p_px, 1.0) / 100.0) if p_mv > 0 else 1.0, 1.0),
+                "zt_price": 0.0, "dt_price": 0.0, "pe_ttm": 0.0, "pb": 0.0,
+                "is_loss": bool((p_row or {}).get("is_loss", False)), "is_low_val": False,
+                "is_pre_open": True,
+            }
+            qt_map[sym_c] = q
+        need_calc.append((q, item))
 
     if reusable_codes:
         print(f"⚡ 增量缓存命中：复用 {len(reusable_codes)} 只老票的历史280日K线与图（仅刷最新实时价），本次精算 {len(need_calc)} 只！", flush=True)
@@ -2803,6 +2819,10 @@ def main():
         res = precomputed.get(code)
         df_stock = precomputed_df.get(code)
         if not rt and not res:
+            if code in prev_rows_map:
+                rows.append(dict(prev_rows_map[code]))
+                if isinstance(prev_charts_map.get(code), dict):
+                    charts_map[code] = prev_charts_map[code]
             continue
 
         # 清理超过 T+1 的四核/首板活跃期标签（绝不删票！）
@@ -2917,6 +2937,13 @@ def main():
             continue
 
         if not res:
+            if code in prev_rows_map:
+                p_fb = dict(prev_rows_map[code])
+                if rt and rt.get("name") and (not p_fb.get("name") or p_fb.get("name") == code):
+                    p_fb["name"] = rt["name"]
+                rows.append(p_fb)
+                if isinstance(prev_charts_map.get(code), dict):
+                    charts_map[code] = prev_charts_map[code]
             continue
 
         data_src_label = res.get("data_src", data_src_label)
@@ -3112,7 +3139,7 @@ def main():
             is_prime5_val = False
 
         rows.append({
-            "code": code, "name": res["name"], "group": item.get("group", "观察"),
+            "code": code, "name": (res["name"] if (res.get("name") and str(res.get("name")) != code) else (item.get("name") or (prev_rows_map.get(code) or {}).get("name") or code)), "group": item.get("group", "观察"),
             "source": row_source_val, "user_added": bool(item.get("user_added") or is_manual), "real_industry": real_ind,
             "systems": systems, "sys1_active": sys1_active, "sys2_active": sys2_active, "sys3_active": sys3_active,
             "pick_origin": (
@@ -3161,7 +3188,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.1",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V37.2",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3318,7 +3345,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V37.1_ZERO_JITTER_AUCTION",
+        "version": "V37.2_PREOPEN_ZERO_DROP",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
