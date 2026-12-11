@@ -1,4 +1,20 @@
 {
+  "603662": {
+    "code": "603662",
+    "name": "柯力传感",
+    "hold_cost": 58.518,
+    "hold_peak": 59.92,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-11",
+    "strategy_id": "sys2_v193",
+    "exit_profile": {
+      "strategy_id": "sys2_v193",
+      "cond_id": "COND_F05_LOCK",
+      "rule_id": "sys2_v278_half",
+      "rule_cn": "首板纯锁·4日撑压/卖半骑龙(-3.5%硬损/+5%可卖半余半保本顺5日线)"
+    },
+    "updated_at": "2026-12-11 10:52:10"
+  },
   "001393": {
     "code": "001393",
     "name": "维通利",
