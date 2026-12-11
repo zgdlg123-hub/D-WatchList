@@ -1393,7 +1393,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V38.1":
+    if str((prev_row or {}).get("schema_ver") or "") != "V38.2":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -2789,7 +2789,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V38.1_ZERORISK_SHARE_TXT_EM", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V38.2_ZERO_CONFLICT_CLEAN_HUB", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2850,10 +2850,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V38.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V38.2" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V38.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V38.2" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -3323,7 +3323,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V38.1",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V38.2",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3480,7 +3480,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V38.1_ZERORISK_SHARE_TXT_EM",
+        "version": "V38.2_ZERO_CONFLICT_CLEAN_HUB",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
