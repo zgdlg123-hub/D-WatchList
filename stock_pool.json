@@ -19,9 +19,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "01:01",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "603121",
@@ -43,55 +43,10 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "01:01",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
-  },
-  {
-    "code": "002191",
-    "name": "劲嘉股份",
-    "group": "🥇P1首板低开·头号主力",
-    "source": "auto_sys2",
-    "added_date": "2026-12-11",
-    "hit_times": 1,
-    "v98_tag": "🥇P1首板低开·头号主力",
-    "def_price": 3.26,
-    "res_price": 3.53,
-    "fl_line": "P1_ZT_LOW",
-    "fl_hits_saved": [
-      "P1_ZT_LOW"
-    ],
-    "fl_signal_date": "2026-12-11",
-    "fl_signal_close": 3.39,
-    "fl_r0_score": 87.6,
-    "sys2_signal_date": "2026-12-11",
-    "sys2_signal_close": 3.39,
-    "pool_cohort": "TODAY_T0",
-    "intraday_status": "OLD",
-    "intraday_first_hm": "19:38",
-    "intraday_last_hm": "20:41",
-    "intraday_dropped_hm": "01:01",
     "intraday_hit_count": 2,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "code": "002191",
-        "name": "劲嘉股份",
-        "close": 3.39,
-        "score": 88.8,
-        "final_score": 88.8,
-        "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 5.21,
-        "pos_250": 30.1,
-        "gain60": 21.1,
-        "udv10": 1.44,
-        "stop_hard_px": 3.21,
-        "exit_mode": "M4"
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ]
+    "real_industry": "汽车零部件"
   },
   {
     "code": "002487",
@@ -113,9 +68,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "002531",
@@ -137,9 +92,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "002647",
@@ -161,9 +116,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "002695",
@@ -185,9 +140,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "600844",
@@ -209,9 +164,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "600853",
@@ -233,57 +188,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
-  },
-  {
-    "code": "601168",
-    "name": "西部矿业",
-    "group": "🥉P3圣杯钻石·熊市护盾",
-    "source": "auto_sys3",
-    "added_date": "2026-12-11",
-    "hit_times": 1,
-    "v98_tag": "🥉P3圣杯钻石·熊市护盾",
-    "def_price": 24.66,
-    "res_price": 26.77,
-    "fl_line": "P3_GRAIL_D",
-    "fl_hits_saved": [
-      "P3_GRAIL_D"
-    ],
-    "fl_signal_date": "2026-12-11",
-    "fl_signal_close": 25.68,
-    "fl_r0_score": 103.3,
-    "pool_cohort": "TODAY_T0",
-    "intraday_status": "OLD",
-    "intraday_first_hm": "19:38",
-    "intraday_last_hm": "20:41",
-    "intraday_dropped_hm": "01:01",
-    "intraday_hit_count": 2
-  },
-  {
-    "code": "603124",
-    "name": "江南新材",
-    "group": "🥉P3圣杯钻石·熊市护盾",
-    "source": "auto_sys3",
-    "added_date": "2026-12-11",
-    "hit_times": 1,
-    "v98_tag": "🥉P3圣杯钻石·熊市护盾",
-    "def_price": 66.01,
-    "res_price": 71.65,
-    "fl_line": "P3_GRAIL_D",
-    "fl_hits_saved": [
-      "P3_GRAIL_D"
-    ],
-    "fl_signal_date": "2026-12-11",
-    "fl_signal_close": 68.73,
-    "fl_r0_score": 112.1,
-    "pool_cohort": "TODAY_T0",
-    "intraday_status": "OLD",
-    "intraday_first_hm": "19:38",
-    "intraday_last_hm": "20:41",
-    "intraday_dropped_hm": "01:01",
-    "intraday_hit_count": 2
+    "intraday_hit_count": 4
   },
   {
     "code": "603616",
@@ -305,9 +212,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "605006",
@@ -329,9 +236,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3,
+    "intraday_hit_count": 4,
     "real_industry": "玻纤"
   },
   {
@@ -356,9 +263,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3,
+    "intraday_hit_count": 4,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -401,9 +308,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "001390",
@@ -429,9 +336,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -464,9 +371,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -499,9 +406,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -534,9 +441,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -569,9 +476,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -604,9 +511,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -639,9 +546,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -691,9 +598,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 14,
+    "intraday_hit_count": 15,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -743,9 +650,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "01:01",
+    "intraday_last_hm": "01:05",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 17,
+    "intraday_hit_count": 19,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -803,8 +710,8 @@
     "fl_signal_date": "2026-12-11",
     "fl_signal_close": 55.01,
     "fl_r0_score": 67.3,
-    "intraday_last_hm": "01:01",
-    "intraday_hit_count": 3
+    "intraday_last_hm": "01:05",
+    "intraday_hit_count": 4
   },
   {
     "code": "600396",
@@ -855,8 +762,8 @@
     "fl_signal_date": "2026-12-11",
     "fl_signal_close": 9.21,
     "fl_r0_score": 80.1,
-    "intraday_last_hm": "01:01",
-    "intraday_hit_count": 3
+    "intraday_last_hm": "01:05",
+    "intraday_hit_count": 4
   },
   {
     "code": "603630",
