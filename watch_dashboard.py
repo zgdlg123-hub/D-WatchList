@@ -1351,7 +1351,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V42.0":
+    if str((prev_row or {}).get("schema_ver") or "") != "V42.1":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -2048,7 +2048,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             fl_h.append(fallback_line)
         if fl_h:
             prev_h = list(rec.get("fl_hits_saved") or [])
-            merged_h = sorted(set(prev_h + fl_h), key=lambda k: {"P1_ZT_LOW": 1, "P2_GAP_K3": 2, "P3_GRAIL_D": 3, "P4_QUAD_K3": 4}.get(k, 9))
+            merged_h = sorted(set(prev_h + fl_h), key=lambda k: {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3, "P3_GRAIL_D": 4}.get(k, 9))
             rec["fl_hits_saved"] = merged_h
             rec["fl_line"] = merged_h[0]
             rec["fl_signal_date"] = trade_date
@@ -2067,7 +2067,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         code = str(s["code"]).strip()
         _fl_dir = list(s.get("_fl_direct_lines") or [])
         if _fl_dir:
-            _pri_map = {"P1_ZT_LOW": 1, "P2_GAP_K3": 2, "P3_GRAIL_D": 3, "P4_QUAD_K3": 4}
+            _pri_map = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3, "P3_GRAIL_D": 4}
             _fl_dir = sorted(set(k for k in _fl_dir if k in _pri_map), key=lambda k: _pri_map[k])
         if _fl_dir:
             _main_fl = _fl_dir[0]
@@ -2395,7 +2395,7 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
     if (is_fl_t1 or is_today_saved or bool((item or {}).get("sys2_hits"))) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
         hits.append("P1_ZT_LOW")
 
-    prio_order = {"P1_ZT_LOW": 1, "P2_GAP_K3": 2, "P3_GRAIL_D": 3, "P4_QUAD_K3": 4}
+    prio_order = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3, "P3_GRAIL_D": 4}
     hits = sorted(set(h for h in hits if h in prio_order), key=lambda k: prio_order[k])
     primary = hits[0] if hits else ""
     prio = prio_order.get(primary, 9)
@@ -2492,22 +2492,32 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
         dd_cn = str(lc.get("dd_cn") or "")
         if primary == "P2_GAP_K3":
             if (is_thu_fri and (turn_v <= 6.0 or di5_gene)) or (is_wed_to_fri and di5_gene):
-                win_pct = float(lc.get("elite_win_pct") or 85.4) if is_thu_fri else 80.8
+                win_pct = float(lc.get("elite_win_pct") or 82.1) if is_thu_fri else 79.5
                 tier_rank, tier_badge = 1, "👑极品"
             elif tgt_dow in (2, 3, 4, 5):
-                win_pct = float(lc.get("win_pct") or 78.1)
-                tier_rank, tier_badge = 2, "🥇优选"
+                win_pct = float(lc.get("win_pct") or 78.0)
+                tier_rank, tier_badge = 1, "🥇主战"
             else:
                 tier_rank, tier_badge = 4, "⏸️周一休战"
+        elif primary == "P4_QUAD_K3":
+            if r0 >= 84.0 and di5_gene:
+                win_pct = float(lc.get("elite_win_pct") or 79.2)
+                tier_rank, tier_badge = 1, "👑极品"
+            else:
+                win_pct = float(lc.get("win_pct") or 77.0)
+                tier_rank, tier_badge = 2, "🥇优选"
         elif primary == "P1_ZT_LOW":
             if tgt_dow == 5:
                 tier_rank, tier_badge = 4, "⏸️周五让槽"
+            elif r0 >= 86.0 or len(hits) >= 2 or "💰暗盘吸" in overlays:
+                win_pct = float(lc.get("elite_win_pct") or 74.4)
+                tier_rank, tier_badge = 1, "👑极品"
             else:
-                tier_rank, tier_badge = (1, "👑极品") if (r0 >= 86.0 or len(hits) >= 2 or "💰暗盘吸" in overlays) else (2, "🥇优选")
+                win_pct = float(lc.get("win_pct") or 72.5)
+                tier_rank, tier_badge = 2, "🥇优选"
         elif primary == "P3_GRAIL_D":
-            tier_rank, tier_badge = ((2, "🥇优选") if (di5_gene or "💰暗盘吸" in overlays) else (3, "🥈备选")) if is_thu_fri else (4, "⏸️休战")
-        else:
-            tier_rank, tier_badge = (2, "🥇优选") if (r0 >= 84.0 and di5_gene) else ((3, "🥈备选") if (pt in ("LOW_QI", "DI_TO_QI") or len(overlays) >= 1) else (4, "🥉观察"))
+            win_pct = float(lc.get("elite_win_pct") or 74.0) if (di5_gene or "💰暗盘吸" in overlays) else float(lc.get("win_pct") or 72.2)
+            tier_rank, tier_badge = ((2, "🥇优选") if (di5_gene or "💰暗盘吸" in overlays) else (3, "🛡️补位")) if is_thu_fri else (4, "⏸️休战")
     elif pt in ("LOW_QI", "DI_TO_QI"):
         tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 2, "🥇优选", "❖ 四核1", "🌊宜波段", 60.3, "8日波段+103% · 5日骑龙胜60.3%"
     elif pt == "ORTHO_QI":
@@ -2810,7 +2820,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": str(v98.STRATEGY_RULES.get("version") or "V42.0_GRAIL_6Y_UNIFIED_SSOT"), "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": str(v98.STRATEGY_RULES.get("version") or "V42.1_PURE_4LINES_WIN70_SSOT"), "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2871,10 +2881,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -3344,7 +3354,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V42.0",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V42.1",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3507,7 +3517,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": str(v98.STRATEGY_RULES.get("version") or "V42.0_GRAIL_6Y_UNIFIED_SSOT"),
+        "version": str(v98.STRATEGY_RULES.get("version") or "V42.1_PURE_4LINES_WIN70_SSOT"),
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,

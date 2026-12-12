@@ -746,10 +746,13 @@ def evaluate_laowang_three_layers(
                 f"右侧异常重度出逃（暗盘{ap_pct:+.1f}% / 净合计{tot_pct:+.1f}%，破-3%红线）"
                 if tot_pct is not None else f"主力大额净流出{fmt_wan_cn(tot)}"
             )
-        elif (tot_pct is not None and tot_pct < cfg["t0_green_min_pct"]) or ap < 0:
+        elif ap < 0:
+            tier = "red"
+            veto_reason = f"暗盘净流出{fmt_wan_cn(ap)}" + (f"（占成交{ap_pct:+.1f}%）" if ap_pct is not None else "") + "，移入拦截观察区"
+        elif tot_pct is not None and tot_pct < cfg["t0_green_min_pct"]:
             tier = "yellow"
     else:
-        # 左侧（超短圣杯 / 自选诊股）：宽容洗盘！仅净<=-4.5%或暗盘<=-4.0%才红灯否决
+        # 左侧/通用选股（V42.1 暗盘负值零容忍：只要暗盘 ap < 0 自动归入红灯拦截箱，主推荐池只留红暗盘！）
         if (
             (tot_pct is not None and tot_pct <= cfg["left_red_tot_pct"])
             or (ap_pct is not None and ap_pct <= cfg["left_red_ap_pct"])
@@ -760,6 +763,9 @@ def evaluate_laowang_three_layers(
                 f"左侧异常重度出逃（暗盘{ap_pct:+.1f}% / 净合计{tot_pct:+.1f}%，破-4%红线）"
                 if tot_pct is not None else f"主力重度净流出{fmt_wan_cn(tot)}"
             )
+        elif ap < 0:
+            tier = "red"
+            veto_reason = f"暗盘净流出{fmt_wan_cn(ap)}" + (f"（占成交{ap_pct:+.1f}%）" if ap_pct is not None else "") + "，移入拦截观察区"
         elif (ap_pct is not None and ap_pct < 0.3) and (tot_pct is not None and tot_pct < 0.0):
             tier = "yellow"
 
