@@ -162,7 +162,13 @@ def main():
     ast.parse(wd_src)
     check(True, "core_v98.py / watch_dashboard.py Python AST 语法零错误")
 
-    scripts = re.findall(r"<script(?:\s+[^>]*)?>([\s\S]*?)</script>", html_src, re.I)
+    check(
+        html_src.count("__INITIAL_DATA_JSON__") == 1 and html_src.count("__REPO_FULL_NAME__") == 1,
+        f"dashboard_template.html 占位符严格唯一 (DATA={html_src.count('__INITIAL_DATA_JSON__')}, REPO={html_src.count('__REPO_FULL_NAME__')})，永久杜绝二次替换炸脚本"
+    )
+    _sim_payload = '{"version":"SIM_TEST","note":"quote\"test<\/script>"}'
+    _sim_compiled = html_src.replace("__REPO_FULL_NAME__", "owner/repo", 1).replace("__INITIAL_DATA_JSON__", _sim_payload, 1)
+    scripts = re.findall(r"<script(?:\s+[^>]*)?>([\s\S]*?)</script>", _sim_compiled, re.I)
     js_code = "\n".join(scripts).replace("__INITIAL_DATA_JSON__", "null")
     if shutil.which("node"):
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:

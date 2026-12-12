@@ -589,6 +589,17 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
     pk = "S1B" if pt == "ORTHO_QI" else ("S3" if fl_pri == "P3_GRAIL_D" else "S1A")
     r_cfg = v98.get_pool_rule(pk)
     fl_lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get(fl_pri) or {}) if fl_pri else {}
+    if fl_lc:
+        _wds_ok = fl_lc.get("weekdays") or [1, 2, 3, 4, 5]
+        if v98.get_bj_now().isoweekday() not in _wds_ok:
+            return None
+        _nr_min = float(fl_lc.get("near_res_veto_pct", 1.5))
+        _rd_now = row_meta.get("eff_res_dist")
+        if _rd_now is not None and float(_rd_now) <= _nr_min:
+            return None
+    _lw3_hm = (row_meta.get("lw_3layer") or {}) if isinstance(row_meta, dict) else {}
+    if bool((v98.STRATEGY_RULES.get("lw_noise_filter") or {}).get("strict_ap_negative_veto", True)) and _lw3_hm.get("has_lw") and float(_lw3_hm.get("ap_wan") or 0.0) < 0.0:
+        return None
     buy_lo_pct = float(fl_lc.get("buy_lo_pct", r_cfg["buy_floor_pct"]))
     buy_hi_pct = float(fl_lc.get("buy_hi_pct", r_cfg["direct_buy_hi_pct"]))
     lim_pct = float(r_cfg["limit_buy_pct"])
@@ -645,6 +656,17 @@ def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, 
     price = float(qt["close"])
     r_s2 = v98.get_pool_rule("S2")
     p1_lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {})
+    if p1_lc:
+        _p1_wds = p1_lc.get("weekdays") or [1, 2, 3, 4]
+        if v98.get_bj_now().isoweekday() not in _p1_wds:
+            return None
+        _p1_nr = float(p1_lc.get("near_res_veto_pct", 5.0))
+        _p1_rd = (row_meta or {}).get("eff_res_dist")
+        if _p1_rd is not None and float(_p1_rd) <= _p1_nr:
+            return None
+    _lw3_p1 = ((row_meta or {}).get("lw_3layer") or {}) if isinstance(row_meta, dict) else {}
+    if bool((v98.STRATEGY_RULES.get("lw_noise_filter") or {}).get("strict_ap_negative_veto", True)) and _lw3_p1.get("has_lw") and float(_lw3_p1.get("ap_wan") or 0.0) < 0.0:
+        return None
     buy_lo_p1 = float(p1_lc.get("buy_lo_pct", r_s2.get("buy_floor_pct", -4.5)))
     buy_hi_p1 = float(p1_lc.get("buy_hi_pct", -1.0))
     stp_p1 = float(r_s2.get("stop_pct", -3.0))
