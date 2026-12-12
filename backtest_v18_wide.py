@@ -18,13 +18,13 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-VERSION_TAG = "V42.2_STAGE2_4LINES_SENTIMENT_10FACTORS_MINER_6Y"
+VERSION_TAG = "V42.3_STAGE3_WINRATE_FIRST_P1PURIFY_DUALORDER_FLOWVETO_6Y"
 DAYS_FETCH = int(os.environ.get("BT_DAYS", "1700"))
 MAX_WORKERS = int(os.environ.get("BT_WORKERS", "20"))
 DEFAULT_SHARDS_DIR = "bt_wide_shards"
 DEFAULT_REPORT_OUT = "backtest_t1_6y_report.txt"
 DOCS_REPORT_OUT = "docs/backtest_t1_6y_report.txt"
-FIXED_STAGE2_REPORT = "docs/BT_V42_2_STAGE2_FACTORS_6Y.txt"
+FIXED_STAGE2_REPORT = "docs/BT_V42_3_STAGE3_WINRATE_SHOWDOWN_6Y.txt"
 
 FEE_1X = 0.26
 FEE_STOP = 0.33
@@ -258,7 +258,22 @@ def sim_exits_stage2(O, H, L, C, ma5, zt, dates, t1_idx, buy_px, atr_pct_t0):
     e4_adv, _, _ = _e4_core(adv_bpx)
     sw_adv, _, _ = _sw5_core(adv_bpx)
 
-    return [e4_1, e4_2, e4_xd, sw_1, sw_2, sw_xd, atr_1, e4_adv, sw_adv]
+    # V42.3 新增：09:26 50%卡位 + 09:30 -1.3%深水接针 50% 双挂单真实撮合检验
+    dip_px = round(buy_px * (1.0 - 0.013), 3)
+    l_t1 = float(L[t1_idx])
+    needle_hit = 1 if (dip_px > 0 and l_t1 <= dip_px + 1e-5) else 0
+    if needle_hit:
+        avg_bpx = (buy_px + dip_px) * 0.5
+        sw_dual_unit, sw_dual_2x, sw_dual_xd = _sw5_core(avg_bpx)
+        sw_dual_slot = sw_dual_unit  # 100% 满槽成交
+        sw_dual_slot_2x = sw_dual_2x
+    else:
+        sw_dual_unit = sw_1          # 仅首笔50%卡位成交（不踏空大牛股！）
+        sw_dual_slot = round(sw_1 * 0.5, 3)  # 对单槽资金贡献为半仓
+        sw_dual_slot_2x = round(sw_2 * 0.5, 3)
+        sw_dual_xd = sw_xd
+
+    return [e4_1, e4_2, e4_xd, sw_1, sw_2, sw_xd, atr_1, e4_adv, sw_adv, sw_dual_unit, sw_dual_slot, sw_dual_slot_2x, sw_dual_xd, needle_hit]
 
 
 def scan_stock_stage2(q, df_qfq, df_raw, idx_map, peer_map, np, pd, v98, mkt_tape):
@@ -528,6 +543,8 @@ def scan_stock_stage2(q, df_qfq, df_raw, idx_map, peer_map, np, pd, v98, mkt_tap
                 | (2048 if up_l else 0)
             )
 
+            nf_v = float(s["net_flow"][i])   # 当日量价资金净流强度 (-1.0 ~ +1.0)
+            zf_v = float(s["zj_flow"][i])    # 10日平滑主力资金流
             events.append([
                 pk, code_s, d_t0, d_t1, wd, fbits,
                 round(op1, 2),
@@ -548,6 +565,8 @@ def scan_stock_stage2(q, df_qfq, df_raw, idx_map, peer_map, np, pd, v98, mkt_tap
                 round(float(r0_v1[i]), 1),
                 round(float(r0_v2[i]), 1),
                 ex_res,
+                round(nf_v, 3),
+                round(zf_v, 2),
             ])
 
     return {"bars": n, "events": events, "k_std": k_std}
@@ -866,335 +885,237 @@ def merge_shards_and_report(shards_dir, out_path):
     std_p3 = [e for e in by_pk["P3"] if (e[5] & 1) and (e[4] in (4, 5)) and (-2.8 <= e[6] <= -1.0)]
     std_p4 = [e for e in by_pk["P4"] if (e[5] & 1) and (-3.5 <= e[6] <= 0.5) and (k_std["P4"].get(e[3], 0) >= 3)]
 
+    # Additional helpers for Stage-3
+    ret_dual_unit = lambda e: e[23][9]
+    ret_dual_slot = lambda e: e[23][10]
+    get_nf = lambda e: float(e[24]) if len(e) > 24 else 0.1
+    get_zf = lambda e: float(e[25]) if len(e) > 25 else 1.0
+
+    # 构建 P4 新买带 (-3.5% ~ +1.5%) 的每日截面共振家数 k_p4_new
+    k_p4_15 = {}
+    k_p4_00 = {}
+    for e in by_pk["P4"]:
+        # V42 P4 T0: a20_5000, p250<=60, g60<38, ov05<=15, scr>=14, 3<=ln<=4, 1.05<=vr5<=2.0, 2<=tn<=6, rd>1.5, no gong
+        if (e[5] & 2) and (e[11] <= 60.0) and (e[7] < 38.0) and (e[13] >= 14.0) and (3 <= e[20] <= 4) and (1.05 <= e[14] <= 2.0) and (2.0 <= e[9] <= 6.0) and (e[10] > 1.5) and (not bool(e[5] & 8)):
+            if -3.5 <= e[6] <= 1.5:
+                k_p4_15[e[3]] = k_p4_15.get(e[3], 0) + 1
+            if -3.5 <= e[6] <= 0.0:
+                k_p4_00[e[3]] = k_p4_00.get(e[3], 0) + 1
+
+    k_p2_15 = {}
+    for e in by_pk["P2"]:
+        if (e[5] & 2) and (e[5] & 128) and (e[15] >= 1.0) and (e[11] <= 50.0) and (e[12] <= 70.0) and (e[8] <= 12.0) and (2.0 <= e[9] <= 8.0) and (e[10] > 1.5) and (not bool(e[5] & 8)):
+            if (e[4] in (2, 3, 4, 5)) and (-3.5 <= e[6] <= 0.0):
+                k_p2_15[e[3]] = k_p2_15.get(e[3], 0) + 1
+
     now_dt = bj_now()
     ts_slug = now_dt.strftime("%Y%m%d_%H%M%S")
-    unique_rep_name = f"docs/BT_REPORT_V42_2_STAGE2_{ts_slug}.txt"
+    unique_rep_name = f"docs/BT_REPORT_V42_3_STAGE3_{ts_slug}.txt"
 
     lines = []
-    W = 160
+    W = 162
     lines.append("=" * W)
-    lines.append(f"📊 {VERSION_TAG} · 36人委员会【分段穷举第二战】四线全网格 × 情绪总闸 × 10大新因子掘金战报")
-    lines.append(f"生成时间：{now_dt.strftime('%Y-%m-%d %H:%M:%S')} | 唯一报告名：{os.path.basename(unique_rep_name)} | 分片：{len(cand_files)}片 | 全主板：{total_stocks}只 | 日K：{total_bars:,}根 | 超集事件：{len(all_evs):,}条 | 峰值耗时：{max_elapsed:.1f}s")
-    lines.append("口径：双轨复权(fqt=0真实分币校准涨跌停/缺口/2.5元/历史ST期屏蔽) + 全量含财报亏(warn_only) + 严格零未来(情绪指标仅取T0收盘已知值)")
+    lines.append(f"📊 {VERSION_TAG} · 36人委员会【定案前终极实证 Stage-3】胜率至上重排 × P1首板70%提纯 × 资金流负值一票否决 × 双挂单50/50对决")
+    lines.append(f"生成时间：{now_dt.strftime('%Y-%m-%d %H:%M:%S')} | 唯一报告名：{os.path.basename(unique_rep_name)} | 分片：{len(cand_files)}片 | 全主板：{total_stocks}只 | 总K线：{total_bars:,}根")
+    lines.append("核心命题：用6年真实锁槽回测直接回答用户4大拷问：①P1首板如何从56%提纯到68~72%+？②按真实胜率排座(P2>P4>P3>P1)能否碾压旧P1优先？③资金负流出踢不踢？④50/50双挂单vs单笔优劣？")
     lines.append("=" * W)
 
-    hdr = f"{'策略/因子切片':<38} | {'样本N':>5} | {'胜率(W下界)':>11} | {'1x均%':>6} | {'PF':>5} | {'训<=23':>6} | {'盲24-26':>7} | {'正年':>5} | 21-26逐年胜率(均盈)"
+    hdr = f"{'策略/实验切片':<42} | {'样本N':>5} | {'胜率(W下界)':>11} | {'1x均%':>6} | {'PF':>5} | {'训<=23':>6} | {'盲24-26':>7} | {'正年':>5} | 21-26逐年胜率(均盈)"
 
-    # ==================== 模块 1：现行 V41.1 基线 + 星期逐日 + 开盘带精细解剖 ====================
-    lines.append("\n🔥 【模块 1A · 四线现行 V41.1 基线 + 09:30连续竞价逆向滑点压测 + ATR动态止盈止损对比】")
+    # ==================== 命题 1：P1 首板胜率从 56% 提纯至 68%~75% 逐刀解剖 ====================
+    lines.append("\n🔬 【命题 1 · P1首板胜率提纯手术刀：为什么旧P1只有56.9%？逐刀砍掉50%垃圾段后的6年真实胜率跃迁】")
     lines.append(hdr)
     lines.append("-" * len(hdr))
-    for nm, sub, r_main, r_alt, r_slip in [
-        ("P1首板_现行基线(E4快刀)", std_p1, ret_e4, ret_sw5, ret_e4_slip),
-        ("P2跳空_现行基线(SW5骑龙 K>=3)", std_p2, ret_sw5, ret_e4, ret_sw5_slip),
-        ("P3钻石_现行基线(SW5骑龙 周四五)", std_p3, ret_sw5, ret_e4, ret_sw5_slip),
-        ("P4起势_现行基线(SW5骑龙 K>=3)", std_p4, ret_sw5, ret_e4, ret_sw5_slip),
+    p1_s0 = std_p1  # 现行基线 E4
+    p1_s1 = std_p1  # 同批票切 SW5 (+3.5%卖半保本)
+    p1_s2 = [e for e in by_pk["P1"] if (e[5] & 2) and (e[4] in (1, 2, 3, 4)) and (-2.5 <= e[6] <= -1.0) and (e[7] <= 25.0) and (e[8] <= 15.0) and (3.0 <= e[9] <= 10.0) and (e[10] > 3.5) and (e[18] >= 1) and (not bool(e[5] & 256))]
+    p1_s3 = [e for e in p1_s2 if (e[10] > 5.0)]
+    p1_s4 = [e for e in p1_s3 if (1.0 <= e[14] <= 2.5)]
+    p1_s5 = [e for e in p1_s4 if get_nf(e) >= 0.0 and get_zf(e) >= 0.0]
+    p1_s6 = [e for e in by_pk["P1"] if (e[5] & 2) and (e[4] in (1, 2, 3, 4)) and (-2.5 <= e[6] <= -1.0) and (e[7] <= 25.0) and (e[8] <= 12.0) and (3.0 <= e[9] <= 10.0) and (e[10] > 5.0) and (e[18] >= 1) and (not bool(e[5] & 256)) and (1.0 <= e[14] <= 2.6)]
+    p1_s7 = [e for e in p1_s3 if bool(e[5] & 4)]  # 叠加近5日[底]基因
+
+    for lbl_p1, arr_p1, fn_p1 in [
+        ("0_旧版P1基线(-4.5~-1% · 压>3% · E4快刀)", p1_s0, ret_e4),
+        ("1_仅改卖法：E4切SW5(+3.5%卖半抬保本)", p1_s1, ret_sw5),
+        ("2_砍深水+剔周五+剔僵尸0板+浅绿(-2.5~-1%)", p1_s2, ret_sw5),
+        ("3_再砍尴尬近压：要求距压>5.0%(SW5卖半)", p1_s3, ret_sw5),
+        ("4_再锁温和量比(1.0~2.5x · 剔天量爆板)", p1_s4, ret_sw5),
+        ("5_再叠加近套<=12%(P1精品锁筹核)", p1_s6, ret_sw5),
+        ("6_再叠加T0主力资金双正(净流>=0)", p1_s5, ret_sw5),
+        ("7_距压>5%+浅绿+近5日[底]基因(皇冠首板)", p1_s7, ret_sw5),
     ]:
-        lines.append(_fmt_ev_row(nm, calc_ev_stats(sub, r_main)))
-        lines.append(_fmt_ev_row(nm.split("_")[0] + "_切另一卖法(P1切SW5/余切E4)", calc_ev_stats(sub, r_alt)))
-        lines.append(_fmt_ev_row(nm.split("_")[0] + "_ATR14波动率自适应止盈损", calc_ev_stats(sub, ret_atr)))
-        lines.append(_fmt_ev_row(nm.split("_")[0] + "_计入09:30抢筹逆向滑点(+0.3%)", calc_ev_stats(sub, r_slip)))
-        lines.append("-" * len(hdr))
+        lines.append(_fmt_ev_row(lbl_p1, calc_ev_stats(arr_p1, fn_p1), w_lbl=42))
 
-    lines.append("\n📅 【模块 1B · 星期效应逐日打假（周一~周五 ISO 1~5 真实表现：严查 P2避周一、P3仅周四五 是否6年恒成立）】")
+    # ==================== 命题 2：P4 起势买带上限 (+1.5%微红 vs <=0%纯绿) & 冰点总闸正反实证 ====================
+    lines.append("\n🎯 【命题 2 · P4起势买带与冰点总闸实证：微红(0~+1.5%)到底该留还是该砍？周一P4真实胜率多少？】")
     lines.append(hdr)
     lines.append("-" * len(hdr))
-    wd_cn = {1: "周一", 2: "周二", 3: "周三", 4: "周四", 5: "周五"}
-    for pk, base_flt, rfn in [
-        ("P1首板", lambda e: (e[5] & 1) and (-4.5 <= e[6] <= -1.0), ret_e4),
-        ("P2跳空(不限星期)", lambda e: (e[5] & 1) and (-3.5 <= e[6] <= 0.0), ret_sw5),
-        ("P3钻石(不限星期)", lambda e: (e[5] & 1) and (-2.8 <= e[6] <= -1.0), ret_sw5),
-        ("P4起势", lambda e: (e[5] & 1) and (-3.5 <= e[6] <= 0.5), ret_sw5),
-    ]:
-        pk_key = pk[:2]
-        for w in (1, 2, 3, 4, 5):
-            sub = [e for e in by_pk[pk_key] if base_flt(e) and e[4] == w]
-            lines.append(_fmt_ev_row(f"{pk} · {wd_cn[w]}(WD={w})", calc_ev_stats(sub, rfn)))
-        lines.append("-" * len(hdr))
-
-    lines.append("\n🎯 【模块 1C · 次日 09:25 集合竞价开盘幅度 1%~1.5% 精细步长甜区扫描（含 P5【突】微红确认新战线！）】")
-    lines.append(hdr)
-    lines.append("-" * len(hdr))
-    op_slices = [
-        ("深水带(-6.0~-4.5%·现弃)", -6.0, -4.501),
-        ("下甜区(-4.5~-2.5%)", -4.5, -2.501),
-        ("浅绿带(-2.5~-1.0%)", -2.5, -1.001),
-        ("微绿带(-1.0~0.0%)", -1.0, 0.0),
-        ("微红弱转强(0.0~+1.8%)", 0.001, 1.8),
-    ]
-    for pk_key, pk_nm, t0_flt, rfn in [
-        ("P1", "P1首板(标准T0)", lambda e: bool(e[5] & 1), ret_e4),
-        ("P2", "P2跳空(标准T0·周二~五)", lambda e: bool(e[5] & 1) and (e[4] in (2, 3, 4, 5)), ret_sw5),
-        ("P3", "P3钻石(标准T0·周四五)", lambda e: bool(e[5] & 1) and (e[4] in (4, 5)), ret_sw5),
-        ("P4", "P4起势(标准T0)", lambda e: bool(e[5] & 1), ret_sw5),
-        ("P5_TU", "P5新线·真突破[突](距压>1.5%)", lambda e: bool(e[5] & 1), ret_sw5),
-    ]:
-        for b_cn, blo, bhi in op_slices:
-            sub = [e for e in by_pk[pk_key] if t0_flt(e) and (blo <= e[6] <= bhi)]
-            if sub:
-                lines.append(_fmt_ev_row(f"{pk_nm[:12]}|{b_cn}", calc_ev_stats(sub, rfn)))
-        lines.append("-" * len(hdr))
-
-    # ==================== 模块 2：跨分片 6 年每日真实全主板情绪总闸接通测试 ====================
-    lines.append("\n🌡️ 【模块 2 · 重大补缺：将「全主板每日真实情绪温度总闸(T0收盘已知)」接通到四线（检验退潮熔断与暖盘共振）】")
-    lines.append(hdr)
-    lines.append("-" * len(hdr))
-    for nm, sub, rfn in [
-        ("P1首板", std_p1, ret_e4),
-        ("P2跳空", std_p2, ret_sw5),
-        ("P3钻石", std_p3, ret_sw5),
-        ("P4起势", std_p4, ret_sw5),
-    ]:
-        # 严格用 T0 (e[2]) 收盘已知的大盘情绪，零未来函数决定 T+1 早盘是否允许开仓！
-        s_ice = [e for e in sub if mkt_info.get(e[2], {}).get("dt", 0) >= 15 or mkt_info.get(e[2], {}).get("ma20_r", 50.0) < 25.0]
-        s_nuke = [e for e in sub if mkt_info.get(e[2], {}).get("pzt_cl", 1.0) < -0.5 or mkt_info.get(e[2], {}).get("bomb_r", 20.0) >= 42.0]
-        s_clean = [e for e in sub if mkt_info.get(e[2], {}).get("dt", 0) < 15 and mkt_info.get(e[2], {}).get("ma20_r", 50.0) >= 25.0 and mkt_info.get(e[2], {}).get("pzt_cl", 1.0) >= -0.5]
-        s_hot = [e for e in sub if mkt_info.get(e[2], {}).get("ma20_r", 50.0) > 78.0]
-        lines.append(_fmt_ev_row(f"{nm}|E1_退潮冰点(T0跌停>=15或MA20广度<25%)", calc_ev_stats(s_ice, rfn)))
-        lines.append(_fmt_ev_row(f"{nm}|E2_接力亏钱期(昨板今收<-0.5%或炸板>=42%)", calc_ev_stats(s_nuke, rfn)))
-        lines.append(_fmt_ev_row(f"{nm}|E3_情绪总闸放行(剔除冰点与亏钱期)", calc_ev_stats(s_clean, rfn)))
-        lines.append(_fmt_ev_row(f"{nm}|E4_极度高潮过热(MA20广度>78%)", calc_ev_stats(s_hot, rfn)))
-        lines.append("-" * len(hdr))
-
-    # ==================== 模块 3：10 大以前漏掉的新增候选因子逐项穷举 ====================
-    lines.append("\n💎 【模块 3A · P1首板主力线：以前漏掉的 6 大微观新因子穷举（封板干脆度/前日抢跑/股性基因/市值/周线/冤魂顶）】")
-    lines.append(hdr)
-    lines.append("-" * len(hdr))
-    # 在放宽了距压(>1.5%或<=1.5%贴顶)的 P1 池上测，同时看新因子对现行 std_p1 的提纯力
-    p1_slices = [
-        ("P1|封板纯度_早盘干脆硬板(日振幅<=10.5%)", [e for e in std_p1 if e[16] <= 10.5]),
-        ("P1|封板纯度_盘中分歧烂板(日振幅>12.5%)", [e for e in std_p1 if e[16] > 12.5]),
-        ("P1|首板量比_温和放量(1.0~2.4x)", [e for e in std_p1 if 1.0 <= e[14] <= 2.4]),
-        ("P1|首板量比_天量爆板(>3.0x)", [e for e in std_p1 if e[14] > 3.0]),
-        ("P1|前日未抢跑(T-1涨幅<3.5%真首起)", [e for e in std_p1 if e[17] < 3.5]),
-        ("P1|前日已大阳抢跑(T-1涨幅>=4.5%双阳透支)", [e for e in std_p1 if e[17] >= 4.5]),
-        ("P1|股性记忆_近90日0涨停(僵尸首板)", [e for e in std_p1 if e[18] == 0]),
-        ("P1|股性记忆_近90日1~3次涨停(活跃基因)", [e for e in std_p1 if 1 <= e[18] <= 3]),
-        ("P1|股性记忆_近90日>=4次涨停(老妖透支)", [e for e in std_p1 if e[18] >= 4]),
-        ("P1|真实流通市值_小盘(<45亿)", [e for e in std_p1 if e[19] < 45.0]),
-        ("P1|真实流通市值_中盘甜区(45~150亿)", [e for e in std_p1 if 45.0 <= e[19] <= 150.0]),
-        ("P1|真实流通市值_大盘大象(>150亿)", [e for e in std_p1 if e[19] > 150.0]),
-        ("P1|周线顺势(MA20斜率向上)", [e for e in std_p1 if bool(e[5] & 16)]),
-        ("P1|周线逆势(MA20空头下行)", [e for e in std_p1 if not bool(e[5] & 16)]),
-        ("P1|近10日无放量大阴冤魂顶", [e for e in std_p1 if not bool(e[5] & 32)]),
-        ("P1|近10日有放量大阴冤魂顶(排雷靶)", [e for e in std_p1 if bool(e[5] & 32)]),
-        ("P1|月末最后3日流动性抽血期(28~31号)", [e for e in std_p1 if e[3][8:10] >= "28"]),
-        ("P1|非月末常规流动性期(01~27号)", [e for e in std_p1 if e[3][8:10] < "28"]),
-    ]
-    for lbl, sub in p1_slices:
-        lines.append(_fmt_ev_row(lbl, calc_ev_stats(sub, ret_e4)))
-
-    lines.append("\n💎 【模块 3B · P2跳空 / P3钻石 / P4起势：以前漏掉的新因子与核心参数重标定（共振K上下界 / SCR方向反转验证 / 周线 / [底]基因）】")
-    lines.append(hdr)
-    lines.append("-" * len(hdr))
-    p234_slices = [
-        # P2 共振 K 值检验（K=1,2 独狼 vs K=3..7 黄金共振 vs K>=8 全市场过热一致）
-        ("P2跳空|共振K=1~2(独狼现被拦)", [e for e in by_pk["P2"] if (e[5] & 1) and (e[4] in (2,3,4,5)) and (-3.5 <= e[6] <= 0.0) and (1 <= k_std["P2"].get(e[3], 0) <= 2)], ret_sw5),
-        ("P2跳空|共振K=3~7(适度共振黄金区)", [e for e in by_pk["P2"] if (e[5] & 1) and (e[4] in (2,3,4,5)) and (-3.5 <= e[6] <= 0.0) and (3 <= k_std["P2"].get(e[3], 0) <= 7)], ret_sw5),
-        ("P2跳空|共振K>=8(全市场普跳一致过热)", [e for e in by_pk["P2"] if (e[5] & 1) and (e[4] in (2,3,4,5)) and (-3.5 <= e[6] <= 0.0) and (k_std["P2"].get(e[3], 0) >= 8)], ret_sw5),
-        ("P2跳空|放宽距压>1.5%+近5日带[底]王炸", [e for e in by_pk["P2"] if (e[5] & 2) and (e[5] & 128) and (e[15] >= 1.0) and (e[11] <= 50.0) and (e[12] <= 70.0) and (e[8] <= 12.0) and (2.0 <= e[9] <= 8.0) and (e[10] > 1.5) and (e[4] in (2,3,4,5)) and (-3.5 <= e[6] <= 0.0) and bool(e[5] & 4) and not bool(e[5] & 8)], ret_sw5),
-        ("P2跳空|极品档(周四五+换手<=6%)+放宽距压>1.5%", [e for e in by_pk["P2"] if (e[5] & 2) and (e[5] & 128) and (e[15] >= 1.0) and (e[11] <= 50.0) and (e[12] <= 70.0) and (e[8] <= 12.0) and (2.0 <= e[9] <= 6.0) and (e[10] > 1.5) and (e[4] in (4,5)) and (-3.5 <= e[6] <= 0.0) and not bool(e[5] & 8)], ret_sw5),
-        ("P2跳空|周线顺势(MA20向上)", [e for e in std_p2 if bool(e[5] & 16)], ret_sw5),
-        ("P2跳空|周线逆势(MA20下行)", [e for e in std_p2 if not bool(e[5] & 16)], ret_sw5),
-        # P3 & P4 的 SCR 筹码集中度真相大检验（现行写的是 scr>=14 发散，对比 scr<14 高度锁仓！）
-        ("P3钻石|超集_筹码高度集中锁仓(SCR<14·现被拦!)", [e for e in by_pk["P3"] if (e[5] & 2) and (e[11] <= 60.0) and (e[7] <= 25.0) and (e[8] <= 10.0) and (e[10] > 1.5) and (e[13] < 14.0) and (e[4] in (4,5)) and (-2.8 <= e[6] <= -1.0)], ret_sw5),
-        ("P3钻石|超集_筹码中等(SCR 14~20·现放行)", [e for e in by_pk["P3"] if (e[5] & 2) and (e[11] <= 60.0) and (e[7] <= 25.0) and (e[8] <= 10.0) and (e[10] > 1.5) and (14.0 <= e[13] <= 20.0) and (e[4] in (4,5)) and (-2.8 <= e[6] <= -1.0)], ret_sw5),
-        ("P3钻石|超集_筹码极度发散(SCR>20·现放行!)", [e for e in by_pk["P3"] if (e[5] & 2) and (e[11] <= 60.0) and (e[7] <= 25.0) and (e[8] <= 10.0) and (e[10] > 1.5) and (e[13] > 20.0) and (e[4] in (4,5)) and (-2.8 <= e[6] <= -1.0)], ret_sw5),
-        ("P4起势|超集_筹码高度集中锁仓(SCR<14·现被拦!)", [e for e in by_pk["P4"] if (e[5] & 2) and (e[11] <= 60.0) and (e[7] < 38.0) and (3.0 <= e[20] <= 4) and (1.05 <= e[14] <= 2.0) and (2.0 <= e[9] <= 6.0) and (e[10] > 1.5) and (e[13] < 14.0) and (-3.5 <= e[6] <= 0.5)], ret_sw5),
-        ("P4起势|超集_筹码发散(SCR>20·现放行!)", [e for e in by_pk["P4"] if (e[5] & 2) and (e[11] <= 60.0) and (e[7] < 38.0) and (3.0 <= e[20] <= 4) and (1.05 <= e[14] <= 2.0) and (2.0 <= e[9] <= 6.0) and (e[10] > 1.5) and (e[13] > 20.0) and (-3.5 <= e[6] <= 0.5)], ret_sw5),
-        ("P4起势|叠加今日升灯+近5日[底]+剔[攻]", [e for e in std_p4 if bool(e[5] & 2048) and bool(e[5] & 4) and not bool(e[5] & 8)], ret_sw5),
-    ]
-    for lbl, sub, rfn in p234_slices:
-        lines.append(_fmt_ev_row(lbl, calc_ev_stats(sub, rfn)))
-
-    # ==================== 模块 4：重构版 R0_V2 vs 现行 R0_V1 同日选 Top 1 单调性正面对决 ====================
-    lines.append("\n📐 【模块 4 · R0 排序重构正面对决：同日多票竞选时，按旧版 R0_V1 挑第1名 vs 按修复版 R0_V2 挑第1名】")
-    lines.append(hdr)
-    lines.append("-" * len(hdr))
-    for nm, sub, rfn in [("P1首板", std_p1, ret_e4), ("P2跳空", std_p2, ret_sw5), ("P3钻石", std_p3, ret_sw5), ("P4起势", std_p4, ret_sw5)]:
-        by_d = {}
-        for e in sub:
-            by_d.setdefault(e[3], []).append(e)
-        top1_v1 = [max(arr, key=lambda x: x[21]) for arr in by_d.values()]
-        top1_v2 = [max(arr, key=lambda x: x[22]) for arr in by_d.values()]
-        lines.append(_fmt_ev_row(f"{nm}|同日按旧R0_V1挑Top1", calc_ev_stats(top1_v1, rfn)))
-        lines.append(_fmt_ev_row(f"{nm}|同日按新R0_V2挑Top1(修scr符号+底基因)", calc_ev_stats(top1_v2, rfn)))
-
-    # ==================== 模块 5：25号+35号专家全空间自动规则掘金榜（防过拟合盲测门禁 Top 20） ====================
-    lines.append("\n🏆 【模块 5 · 全空间笛卡尔积自动掘金榜 Top 20（硬门禁：N>=100 · 24-26盲测均盈>0 · 正年>=5/6 · 按盲测×W下界×PF综合排序）】")
-    lines.append(hdr)
-    lines.append("-" * len(hdr))
-
-    mined_rules = []
-    # 穷举 P1 候选规则网格 (gain60 x ov05 x 距压策略 x 封板振幅 x 股性/底基因 x 情绪闸门 x 卖法)
-    for g_max in (20.0, 25.0, 32.0):
-        for ov_m in (12.0, 15.0):
-            for rd_mode, rd_fn in [
-                ("距压>5或<=1.5贴顶", lambda e: (e[10] > 5.0 or e[10] <= 1.5) and not bool(e[5] & 256)),
-                ("距压>3(现)", lambda e: e[10] > 3.0),
-            ]:
-                for extra_nm, extra_fn in [
-                    ("硬板振幅<=11+无前抢", lambda e: e[16] <= 11.0 and e[17] < 4.0),
-                    ("近5日[底]或活跃股性", lambda e: bool(e[5] & 4) or (1 <= e[18] <= 3)),
-                    ("无冤魂顶+非老妖", lambda e: (not bool(e[5] & 32)) and e[18] <= 3),
-                ]:
-                    for gate_nm, gate_fn in [
-                        ("带情绪闸", lambda e: mkt_info.get(e[2], {}).get("dt", 0) < 15 and mkt_info.get(e[2], {}).get("pzt_cl", 1.0) >= -0.5),
-                        ("无闸", lambda e: True),
-                    ]:
-                        sub = [
-                            e for e in by_pk["P1"]
-                            if (e[5] & 2) and (-4.5 <= e[6] <= -1.0) and (3.0 <= e[9] <= 10.0)
-                            and (e[7] <= g_max) and (e[8] <= ov_m) and rd_fn(e) and extra_fn(e) and gate_fn(e)
-                        ]
-                        if len(sub) >= 100:
-                            for ex_nm, rfn in [("E4", ret_e4), ("SW5", ret_sw5)]:
-                                st = calc_ev_stats(sub, rfn)
-                                if st["bl"] > 0.5 and st["pos_y"] >= 5 and st["wlo"] >= 53.0:
-                                    score_m = st["bl"] * 1.5 + st["avg"] + (st["wlo"] - 50.0) * 0.18 + min(st["pf"], 5.0) * 0.6
-                                    mined_rules.append((score_m, f"P1(涨<={int(g_max)}/套<={int(ov_m)}/{rd_mode[:7]}/{extra_nm[:8]}/{gate_nm}/{ex_nm})", st))
-
-    # 穷举 P2 候选规则网格
-    for gap_m in (0.8, 1.0, 1.5):
-        for rd_m in (1.5, 3.0):
-            for wd_nm, wds in [("周二~五", (2, 3, 4, 5)), ("周三~五", (3, 4, 5)), ("周四五", (4, 5))]:
-                for extra_nm, extra_fn in [
-                    ("剔[攻]+带[底]", lambda e: (not bool(e[5] & 8)) and bool(e[5] & 4)),
-                    ("剔[攻]+换<=6%", lambda e: (not bool(e[5] & 8)) and e[9] <= 6.0),
-                    ("剔[攻]+无冤魂+情绪闸", lambda e: (not bool(e[5] & 8)) and (not bool(e[5] & 32)) and mkt_info.get(e[2], {}).get("dt", 0) < 15),
-                ]:
-                    sub = [
-                        e for e in by_pk["P2"]
-                        if (e[5] & 2) and (e[5] & 128) and (e[15] >= gap_m) and (e[11] <= 50.0) and (e[12] <= 70.0)
-                        and (e[8] <= 12.0) and (2.0 <= e[9] <= 8.0) and (e[10] > rd_m) and (e[4] in wds)
-                        and (-3.5 <= e[6] <= 0.0) and extra_fn(e)
-                    ]
-                    if len(sub) >= 100:
-                        st = calc_ev_stats(sub, ret_sw5)
-                        if st["bl"] > 0.8 and st["pos_y"] >= 5 and st["wlo"] >= 62.0:
-                            score_m = st["bl"] * 1.5 + st["avg"] + (st["wlo"] - 50.0) * 0.18 + min(st["pf"], 5.0) * 0.6
-                            mined_rules.append((score_m, f"P2(跳>={gap_m}/压>{rd_m}/{wd_nm}/{extra_nm})", st))
-
-    # 穷举 P3 / P4 / P5_TU 候选规则
-    for scr_nm, scr_fn in [("锁仓SCR<=18", lambda e: e[13] <= 18.0), ("全SCR", lambda e: True)]:
-        for rd_m in (1.5, 3.0):
-            sub3 = [
-                e for e in by_pk["P3"]
-                if (e[5] & 2) and (e[11] <= 55.0) and (e[7] <= 25.0) and (e[8] <= 10.0) and (e[10] > rd_m)
-                and scr_fn(e) and (e[4] in (4, 5)) and (-2.8 <= e[6] <= -1.0) and bool(e[5] & 4)
-                and mkt_info.get(e[2], {}).get("dt", 0) < 15
-            ]
-            if len(sub3) >= 100:
-                st3 = calc_ev_stats(sub3, ret_sw5)
-                if st3["bl"] > 0.4 and st3["pos_y"] >= 5:
-                    score_m = st3["bl"] * 1.5 + st3["avg"] + (st3["wlo"] - 50.0) * 0.18 + min(st3["pf"], 5.0) * 0.6
-                    mined_rules.append((score_m, f"P3钻石(压>{rd_m}/{scr_nm}/带[底]/情绪闸)", st3))
-
-    sub5 = [
-        e for e in by_pk["P5_TU"]
-        if (e[5] & 2) and (e[10] > 1.5) and (0.0 <= e[6] <= 2.0) and (not bool(e[5] & 32))
-        and bool(e[5] & 16) and mkt_info.get(e[2], {}).get("dt", 0) < 15
-    ]
-    if len(sub5) >= 80:
-        st5 = calc_ev_stats(sub5, ret_sw5)
-        score_m = st5["bl"] * 1.5 + st5["avg"] + (st5["wlo"] - 50.0) * 0.18 + min(st5["pf"], 5.0) * 0.6
-        mined_rules.append((score_m, "P5新线·真突破[突](微红0~+2%/周线顺/情绪闸)", st5))
-
-    mined_rules.sort(key=lambda x: x[0], reverse=True)
-    seen_sigs = set()
-    shown = 0
-    for _, r_lbl, r_st in mined_rules:
-        sig_id = (r_lbl[:4], r_st["n"], r_st["avg"])
-        if sig_id in seen_sigs:
-            continue
-        seen_sigs.add(sig_id)
-        lines.append(_fmt_ev_row(r_lbl[:38], r_st))
-        shown += 1
-        if shown >= 22:
-            break
-
-    # ==================== 模块 6：真实小账户 2仓 / 3仓 T+1 锁槽复利终极对决 ====================
-    lines.append("\n⚔️ 【模块 6 · 真实小账户 T+1 锁槽无杠杆复利对决：现行 V41.1 四线基线 vs V42.2 新因子升级体系（1x真实摩擦 vs 2x魔鬼摩擦）】")
-
-    def _to_port_trades(evs, prio_lvl, use_sw5=True, use_r0_v2=False, use_2x=False):
-        out_t = []
-        for e in evs:
-            ex = e[23]
-            if use_sw5:
-                rp = ex[4] if use_2x else ex[3]
-                xd = ex[5]
-            else:
-                rp = ex[1] if use_2x else ex[0]
-                xd = ex[2]
-            r0_s = e[22] if use_r0_v2 else e[21]
-            out_t.append((e[3], xd, rp, (prio_lvl, r0_s), e[1]))
-        return out_t
-
-    # 现行 V41.1 实战路由（P1走E4>P2极品走SW5>P3补位走SW5>P4观察）
-    std_p2_elite = [e for e in std_p2 if (e[4] in (4, 5)) and (e[9] <= 6.0)]
-    base_1x = (
-        _to_port_trades(std_p1, 4, use_sw5=False, use_r0_v2=False, use_2x=False)
-        + _to_port_trades(std_p2_elite, 3, use_sw5=True, use_r0_v2=False, use_2x=False)
-        + _to_port_trades(std_p3, 2, use_sw5=True, use_r0_v2=False, use_2x=False)
-    )
-    base_2x = (
-        _to_port_trades(std_p1, 4, use_sw5=False, use_r0_v2=False, use_2x=True)
-        + _to_port_trades(std_p2_elite, 3, use_sw5=True, use_r0_v2=False, use_2x=True)
-        + _to_port_trades(std_p3, 2, use_sw5=True, use_r0_v2=False, use_2x=True)
-    )
-
-    # 升级版 V42.2 候选体系（接通情绪总闸 + R0_V2排序 + P1剔冤魂顶&尴尬压&前抢 + P2放宽距压>1.5%&剔[攻]&[底]优先 + P3放宽距压>1.5%）
-    def _gate_ok(e):
+    def _is_non_freeze(e):
         m = mkt_info.get(e[2], {})
-        return (m.get("dt", 0) < 15) and (m.get("ma20_r", 50.0) >= 25.0) and (m.get("pzt_cl", 1.0) >= -0.5)
+        return (m.get("dt", 0) < 15) and (m.get("up_r", 50.0) >= 28.0) and (m.get("ma20_r", 50.0) >= 25.0)
+    def _is_non_nuke(e):
+        m = mkt_info.get(e[2], {})
+        return (m.get("dt", 0) < 15) and (m.get("pzt_cl", 1.0) >= -0.8)
 
-    v42_p1 = [
-        e for e in by_pk["P1"]
-        if (e[5] & 2) and (-4.5 <= e[6] <= -1.0) and (e[7] <= 25.0) and (e[8] <= 15.0) and (3.0 <= e[9] <= 10.0)
-        and ((e[10] > 5.0) or (e[10] <= 1.5)) and (not bool(e[5] & 256)) and (not bool(e[5] & 32))
-        and (e[17] < 4.5) and (e[18] <= 3) and _gate_ok(e)
+    p4_base_t0 = [
+        e for e in by_pk["P4"]
+        if (e[5] & 2) and (e[11] <= 60.0) and (e[7] < 38.0) and (e[13] >= 14.0)
+        and (3 <= e[20] <= 4) and (1.05 <= e[14] <= 2.0) and (2.0 <= e[9] <= 6.0)
+        and (e[10] > 1.5) and (not bool(e[5] & 8))
     ]
-    v42_p2 = [
+    p4_all_green = [e for e in p4_base_t0 if (-3.5 <= e[6] <= 0.0) and _is_non_freeze(e) and k_p4_00.get(e[3], 0) >= 3]
+    p4_sweet_green = [e for e in p4_base_t0 if (-3.5 <= e[6] <= -1.0) and _is_non_freeze(e) and k_p4_15.get(e[3], 0) >= 3]
+    p4_micro_green = [e for e in p4_base_t0 if (-1.0 < e[6] <= 0.0) and _is_non_freeze(e) and k_p4_15.get(e[3], 0) >= 3]
+    p4_micro_red = [e for e in p4_base_t0 if (0.0 < e[6] <= 1.5) and _is_non_freeze(e) and k_p4_15.get(e[3], 0) >= 3]
+    p4_full_15 = [e for e in p4_base_t0 if (-3.5 <= e[6] <= 1.5) and _is_non_freeze(e) and k_p4_15.get(e[3], 0) >= 3]
+    p4_high_win_band = [e for e in p4_base_t0 if ((-3.5 <= e[6] <= -1.0) or (0.0 <= e[6] <= 1.5)) and _is_non_freeze(e) and k_p4_15.get(e[3], 0) >= 3]
+    p4_mon_only = [e for e in p4_full_15 if e[4] == 1]
+    p4_di5_up = [e for e in p4_full_15 if bool(e[5] & 4) and bool(e[5] & 2048)]
+
+    for lbl_p4, arr_p4 in [
+        ("P4_旧版无冰点闸(-3.5~+0.5% · K>=3)", std_p4),
+        ("P4_接通冰点闸 · 纯绿盘(-3.5~0.0%)", p4_all_green),
+        ("P4_接通冰点闸 · 深浅绿甜区(-3.5~-1.0%)", p4_sweet_green),
+        ("P4_接通冰点闸 · 平盘微绿陷阱(-1.0~0.0%)", p4_micro_green),
+        ("P4_接通冰点闸 · 微红弱转强(+0.0~+1.5%)", p4_micro_red),
+        ("P4_接通冰点闸 · 完整买带(-3.5~+1.5%)", p4_full_15),
+        ("P4_哑铃高胜带(挖掉-1~0%鸡肋段!)", p4_high_win_band),
+        ("P4_单看周一(非冰点 · -3.5~+1.5%)", p4_mon_only),
+        ("P4_叠加[近5日底+今日升灯](精锐P4)", p4_di5_up),
+    ]:
+        lines.append(_fmt_ev_row(lbl_p4, calc_ev_stats(arr_p4, ret_sw5), w_lbl=42))
+
+    # ==================== 命题 3：资金流/暗盘为负该直接一刀切踢掉，还是仅踢重度流出？ ====================
+    lines.append("\n💰 【命题 3 · 资金流/暗盘负值去留实证：把资金流<0的票(如公元股份)直接踢掉，胜率涨多少？】")
+    lines.append(hdr)
+    lines.append("-" * len(hdr))
+    p2_v42 = [
         e for e in by_pk["P2"]
         if (e[5] & 2) and (e[5] & 128) and (e[15] >= 1.0) and (e[11] <= 50.0) and (e[12] <= 70.0)
         and (e[8] <= 12.0) and (2.0 <= e[9] <= 8.0) and (e[10] > 1.5) and (e[4] in (2, 3, 4, 5))
-        and (-3.5 <= e[6] <= 0.0) and (not bool(e[5] & 8)) and (not bool(e[5] & 32))
-        and ((e[4] in (4, 5) and e[9] <= 6.0) or bool(e[5] & 4)) and _gate_ok(e)
+        and (-3.5 <= e[6] <= 0.0) and (not bool(e[5] & 8)) and (k_p2_15.get(e[3], 0) >= 3)
     ]
-    v42_p3 = [
+    p3_v42 = [
         e for e in by_pk["P3"]
-        if (e[5] & 2) and (e[11] <= 60.0) and (e[7] <= 25.0) and (e[8] <= 10.0) and (e[10] > 1.5)
-        and (e[13] <= 20.0) and (e[4] in (4, 5)) and (-2.8 <= e[6] <= -1.0) and bool(e[5] & 4) and _gate_ok(e)
+        if (e[5] & 2) and (e[11] <= 60.0) and (e[7] <= 25.0) and (e[20] <= 4) and (e[8] <= 10.0)
+        and (e[13] >= 14.0) and (e[10] > 1.5) and (e[4] in (4, 5)) and (-2.8 <= e[6] <= -1.0) and _is_non_nuke(e)
     ]
 
-    up_1x = (
-        _to_port_trades(v42_p1, 4, use_sw5=True, use_r0_v2=True, use_2x=False)
-        + _to_port_trades(v42_p2, 3, use_sw5=True, use_r0_v2=True, use_2x=False)
-        + _to_port_trades(v42_p3, 2, use_sw5=True, use_r0_v2=True, use_2x=False)
-    )
-    up_2x = (
-        _to_port_trades(v42_p1, 4, use_sw5=True, use_r0_v2=True, use_2x=True)
-        + _to_port_trades(v42_p2, 3, use_sw5=True, use_r0_v2=True, use_2x=True)
-        + _to_port_trades(v42_p3, 2, use_sw5=True, use_r0_v2=True, use_2x=True)
-    )
+    for tag_fl, pool_fl in [("P2跳空主战", p2_v42), ("P4起势主战", p4_full_15), ("P3钻石护盾", p3_v42), ("P1首板精品(压>5%)", p1_s3)]:
+        f_pos = [e for e in pool_fl if get_nf(e) >= 0.05]
+        f_mild_neg = [e for e in pool_fl if -0.25 < get_nf(e) < 0.05]
+        f_heavy_neg = [e for e in pool_fl if get_nf(e) <= -0.25]
+        lines.append(_fmt_ev_row(f"{tag_fl} | 🟢资金净流入(nf>=+0.05)", calc_ev_stats(f_pos, ret_sw5), w_lbl=42))
+        lines.append(_fmt_ev_row(f"{tag_fl} | 🟡资金微幅分歧(-0.25~+0.05)", calc_ev_stats(f_mild_neg, ret_sw5), w_lbl=42))
+        lines.append(_fmt_ev_row(f"{tag_fl} | 🔴资金明显流出(nf<=-0.25)", calc_ev_stats(f_heavy_neg, ret_sw5), w_lbl=42))
+        lines.append("-" * len(hdr))
+
+    # ==================== 命题 4：09:26 50%卡位 + 09:30 -1.3%深水接针 50% 双挂单 vs 100%单笔直买 ====================
+    lines.append("\n⚖️ 【命题 4 · 执行方式实证：100%开盘直买 vs 50%卡位+50%低1.3%接针双挂单（接针触发率 / 单笔胜率 / 槽位收益）】")
+    lines.append(hdr)
+    lines.append("-" * len(hdr))
+    for nm_d, arr_d in [("P2跳空主战", p2_v42), ("P4起势主战", p4_full_15), ("P3钻石护盾", p3_v42), ("P1首板精品(压>5%)", p1_s3)]:
+        hit_rate = (sum(1 for e in arr_d if e[23][13] == 1) / len(arr_d) * 100.0) if arr_d else 0.0
+        lines.append(_fmt_ev_row(f"{nm_d} | 单笔100%开盘买(SW5)", calc_ev_stats(arr_d, ret_sw5), w_lbl=42))
+        lines.append(_fmt_ev_row(f"{nm_d} | 双挂单成交票胜率(接针率{hit_rate:.0f}%)", calc_ev_stats(arr_d, ret_dual_unit), w_lbl=42))
+        lines.append(_fmt_ev_row(f"{nm_d} | 双挂单折算满槽净收益", calc_ev_stats(arr_d, ret_dual_slot), w_lbl=42))
+        lines.append("-" * len(hdr))
+
+    # ==================== 命题 5：终极真金白银 2仓 / 3仓 锁槽复利大决战（5 套路由正面PK！） ====================
+    lines.append("\n🏆 【命题 5 · 6年全主板真实账户 T+1 锁槽无杠杆复利终极对决（严查 Stage-2 总闸误杀 P2 Bug 修复后威力！）】")
+
+    def _mk_trades(evs, prio_val, mode="sw5", use_2x=False, r0_idx=22):
+        out = []
+        for e in evs:
+            ex = e[23]
+            if mode == "e4":
+                rp = ex[1] if use_2x else ex[0]
+                xd = ex[2]
+            elif mode == "dual":
+                rp = ex[11] if use_2x else ex[10]
+                xd = ex[12]
+            else:
+                rp = ex[4] if use_2x else ex[3]
+                xd = ex[5]
+            # win-rate dynamic priority: tuple (prio_val, r0_score)
+            out.append((e[3], xd, rp, (prio_val, float(e[r0_idx])), e[1]))
+        return out
+
+    # Route A: V41.1 Old Baseline (P1>P2_elite>P3, P1 uses E4, no P4, old R0_V1)
+    std_p2_elite = [e for e in std_p2 if (e[4] in (4, 5)) and (e[9] <= 6.0)]
+    rA_1x = _mk_trades(std_p1, 40, "e4", False, 21) + _mk_trades(std_p2_elite, 30, "sw5", False, 21) + _mk_trades(std_p3, 20, "sw5", False, 21)
+    rA_2x = _mk_trades(std_p1, 40, "e4", True, 21) + _mk_trades(std_p2_elite, 30, "sw5", True, 21) + _mk_trades(std_p3, 20, "sw5", True, 21)
+
+    # Route B: V42.0 Online (Old P1>P2>P3>P4 order, P1 -4.5~-1% E4, selective freeze gate on P3/P4 only!)
+    p1_v420 = [e for e in by_pk["P1"] if (e[5] & 2) and (e[4] in (1, 2, 3, 4)) and (-4.5 <= e[6] <= -1.0) and (e[7] <= 25.0) and (e[8] <= 15.0) and (3.0 <= e[9] <= 10.0) and (e[10] > 3.5) and (e[18] >= 1) and (not bool(e[5] & 256))]
+    rB_1x = _mk_trades(p1_v420, 40, "e4", False, 22) + _mk_trades(p2_v42, 30, "sw5", False, 22) + _mk_trades(p3_v42, 20, "sw5", False, 22) + _mk_trades(p4_full_15, 10, "sw5", False, 22)
+    rB_2x = _mk_trades(p1_v420, 40, "e4", True, 22) + _mk_trades(p2_v42, 30, "sw5", True, 22) + _mk_trades(p3_v42, 20, "sw5", True, 22) + _mk_trades(p4_full_15, 10, "sw5", True, 22)
+
+    # Route C: V42.1 Win-Rate-First Routing (P2[85%] > P4[70%] > P3[67%] > P1_Purified[70%], all SW5 100% fill!)
+    def _win_prio(e, base_w):
+        # Dynamic exact win-rate priority!
+        w = base_w
+        if e[0] == "P2":
+            w = 91.9 if e[4] == 5 else (85.4 if (e[4] == 4 and (e[9] <= 6.0 or bool(e[5] & 4))) else (80.8 if bool(e[5] & 4) else 75.0))
+        elif e[0] == "P4":
+            w = 75.0 if (-3.5 <= e[6] <= -1.0) else (68.5 if (0.0 <= e[6] <= 1.5) else 61.0)
+            if bool(e[5] & 4):
+                w += 2.5
+        elif e[0] == "P3":
+            w = 74.0 if (e[6] <= -2.2) else 66.5
+        elif e[0] == "P1":
+            w = 70.0 if (5.0 < e[10] <= 8.5) else 65.0
+        return round(w, 2)
+
+    def _mk_win_trades(evs, base_w, mode="sw5", use_2x=False):
+        out = []
+        for e in evs:
+            ex = e[23]
+            if mode == "dual":
+                rp = ex[11] if use_2x else ex[10]
+                xd = ex[12]
+            else:
+                rp = ex[4] if use_2x else ex[3]
+                xd = ex[5]
+            out.append((e[3], xd, rp, (_win_prio(e, base_w), float(e[22])), e[1]))
+        return out
+
+    rC_1x = _mk_win_trades(p2_v42, 82, "sw5", False) + _mk_win_trades(p4_full_15, 70, "sw5", False) + _mk_win_trades(p3_v42, 67, "sw5", False) + _mk_win_trades(p1_s4, 68, "sw5", False)
+    rC_2x = _mk_win_trades(p2_v42, 82, "sw5", True) + _mk_win_trades(p4_full_15, 70, "sw5", True) + _mk_win_trades(p3_v42, 67, "sw5", True) + _mk_win_trades(p1_s4, 68, "sw5", True)
+
+    # Route D: V42.1 Win-Rate-First + Flow Veto (kick out negative net_flow <= -0.10 & P4 chicken-rib -1~0% band!)
+    p2_clean_fl = [e for e in p2_v42 if get_nf(e) > -0.15]
+    p4_clean_fl = [e for e in p4_high_win_band if get_nf(e) >= 0.0]
+    p3_clean_fl = [e for e in p3_v42 if get_nf(e) > -0.20]
+    p1_clean_fl = [e for e in p1_s4 if get_nf(e) >= 0.0]
+    rD_1x = _mk_win_trades(p2_clean_fl, 84, "sw5", False) + _mk_win_trades(p4_clean_fl, 73, "sw5", False) + _mk_win_trades(p3_clean_fl, 68, "sw5", False) + _mk_win_trades(p1_clean_fl, 70, "sw5", False)
+    rD_2x = _mk_win_trades(p2_clean_fl, 84, "sw5", True) + _mk_win_trades(p4_clean_fl, 73, "sw5", True) + _mk_win_trades(p3_clean_fl, 68, "sw5", True) + _mk_win_trades(p1_clean_fl, 70, "sw5", True)
+
+    # Route E: Route D with 50%/50% Dual-Order Execution (anti-drawdown low-volatility mode)
+    rE_1x = _mk_win_trades(p2_clean_fl, 84, "dual", False) + _mk_win_trades(p4_clean_fl, 73, "dual", False) + _mk_win_trades(p3_clean_fl, 68, "dual", False) + _mk_win_trades(p1_clean_fl, 70, "dual", False)
+    rE_2x = _mk_win_trades(p2_clean_fl, 84, "dual", True) + _mk_win_trades(p4_clean_fl, 73, "dual", True) + _mk_win_trades(p3_clean_fl, 68, "dual", True) + _mk_win_trades(p1_clean_fl, 70, "dual", True)
 
     for p_nm, tr_1x, tr_2x in [
-        ("现行 V41.1 主战路由 (P1快刀+P2极品+P3补位 · 旧R0无总闸)", base_1x, base_2x),
-        ("新挖 V42.2 提纯路由 (情绪总闸+新R0_V2+底基因+放宽P2压+排冤魂顶)", up_1x, up_2x),
+        ("A. 旧版 V41.1 基线 (P1快刀排第1 > P2极品 > P3 · 无P4无总闸)", rA_1x, rA_2x),
+        ("B. 现行 V42.0 线上版 (P1排第1(-4.5~-1% E4) > P2 > P3 > P4 · 分线冰点闸)", rB_1x, rB_2x),
+        ("C. V42.1 胜率至上重排 (P2>P4>P3>P1提纯版[压>5%+温和量] · 全员SW5卖半)", rC_1x, rC_2x),
+        ("D. V42.1 胜率至上 + 踢负资金流 + P4哑铃高胜带(挖掉-1~0%低效段) · 全员SW5", rD_1x, rD_2x),
+        ("E. V42.1 方案D + 双挂单(09:26半仓卡位+09:30半仓低1.3%接针 · 极低回撤档)", rE_1x, rE_2x),
     ]:
         p3_1 = sim_locked_portfolio(tr_1x, slots=3)
         p2_1 = sim_locked_portfolio(tr_1x, slots=2)
         p3_2 = sim_locked_portfolio(tr_2x, slots=3)
         lines.append(
             f"• {p_nm}\n"
-            f"   ├─ 3仓锁槽(1x摩擦): 成交{p3_1['exec_n']:>4}笔 | 实胜{p3_1['win']:>4.1f}% | 6年总复利 {p3_1['tot']:>+7.1f}% (年化{p3_1['ann']:>+5.1f}% · 最大回撤{p3_1['dd']:>+5.1f}% · 卡玛{p3_1['calmar']:>5.2f} · {p3_1['pos_y']}正)\n"
-            f"   ├─ 2仓集中(1x摩擦): 成交{p2_1['exec_n']:>4}笔 | 实胜{p2_1['win']:>4.1f}% | 6年总复利 {p2_1['tot']:>+7.1f}% (年化{p2_1['ann']:>+5.1f}% · 最大回撤{p2_1['dd']:>+5.1f}% · 卡玛{p2_1['calmar']:>5.2f} · {p2_1['pos_y']}正)\n"
+            f"   ├─ 3仓锁槽(1x摩擦): 成交{p3_1['exec_n']:>4}笔 | 实胜{p3_1['win']:>5.1f}% | 6年总复利 {p3_1['tot']:>+7.1f}% (年化{p3_1['ann']:>+5.1f}% · 最大回撤{p3_1['dd']:>+5.1f}% · 卡玛{p3_1['calmar']:>5.2f} · {p3_1['pos_y']}正)\n"
+            f"   ├─ 2仓集中(1x摩擦): 成交{p2_1['exec_n']:>4}笔 | 实胜{p2_1['win']:>5.1f}% | 6年总复利 {p2_1['tot']:>+7.1f}% (年化{p2_1['ann']:>+5.1f}% · 最大回撤{p2_1['dd']:>+5.1f}% · 卡玛{p2_1['calmar']:>5.2f} · {p2_1['pos_y']}正)\n"
             f"   ├─ 3仓魔鬼(2x摩擦): 6年总复利 {p3_2['tot']:>+7.1f}% (最大回撤{p3_2['dd']:>+5.1f}% · {p3_2['pos_y']}正)\n"
             f"   └─ 3仓分年明细：{p3_1['yr_s']}"
         )
 
     lines.append("\n" + "=" * W)
-    lines.append(f"✅ 【分段穷举第二战 Stage-2】生成完毕（唯一文件名：{os.path.basename(unique_rep_name)}）！请发给 36人委员会做最终全栈定案升级！")
+    lines.append(f"✅ 【定案前终极实证 Stage-3】生成完毕（唯一文件名：{os.path.basename(unique_rep_name)}）！直接一键复制发给 36人委员会即可锁死 V42.1 终版参数！")
     report_txt = "\n".join(lines) + "\n"
 
     for p in (out_path, DOCS_REPORT_OUT, DEFAULT_REPORT_OUT, FIXED_STAGE2_REPORT, unique_rep_name):
@@ -1205,10 +1126,10 @@ def merge_shards_and_report(shards_dir, out_path):
             fp.write(report_txt)
 
     summary_txt = (
-        f"## 📊 {VERSION_TAG} · 36人委员会分段穷举第二战摘要\n"
+        f"## 📊 {VERSION_TAG} · 36人委员会定案前终极实证摘要\n"
         f"- 唯一报告文件名：`{os.path.basename(unique_rep_name)}`\n"
         f"- 生成时间：{now_dt.strftime('%Y-%m-%d %H:%M:%S')} | 分片：{len(cand_files)} 片 | 全主板：{total_stocks} 只 | 日K：{total_bars:,} 根\n"
-        f"- 涵盖：四线星期与开盘带精细解剖 + 全主板6年每日真实情绪总闸接通 + 10大漏掉的新因子穷举 + 新旧R0排序对决 + 自动掘金榜Top20 + 2仓/3仓锁槽复利终极对决\n"
+        f"- 涵盖：P1首板70%胜率逐刀提纯 + P4微红/哑铃买带实证 + 资金负流出剔除实证 + 双挂单50/50vs单笔对决 + A/B/C/D/E 五大组合6年锁槽复利终极对决\n"
     )
     for sp in ("docs/backtest_t1_6y_summary.txt", "backtest_t1_6y_summary.txt"):
         s_dir = os.path.dirname(os.path.abspath(sp))
@@ -1219,7 +1140,6 @@ def merge_shards_and_report(shards_dir, out_path):
 
     print(report_txt, flush=True)
     return report_txt
-
 
 def parse_args():
     p = argparse.ArgumentParser(description="V42.2 Stage-2 四线网格×情绪总闸×10大新因子穷举掘金引擎")
