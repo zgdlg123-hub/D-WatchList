@@ -2556,11 +2556,16 @@ def render_outputs(state_obj, charts_map):
         return
     with open(TEMPLATE_FILE, "r", encoding="utf-8") as tf:
         html_tpl = tf.read()
-    data_str = json.dumps(state_obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\/")
+    data_str = (
+        json.dumps(state_obj, ensure_ascii=False, separators=(",", ":"))
+        .replace("</", "<\/")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
     page = (
         html_tpl
-        .replace("__REPO_FULL_NAME__", GITHUB_REPO)
-        .replace("__INITIAL_DATA_JSON__", data_str)
+        .replace("__REPO_FULL_NAME__", GITHUB_REPO, 1)
+        .replace("__INITIAL_DATA_JSON__", data_str, 1)
     )
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
