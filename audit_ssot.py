@@ -332,6 +332,14 @@ console.log("JS_SSOT_OK", lim, stp);
             hm_s = _hmf.read()
         ast.parse(hm_s)
         check("import sys2_core" not in hm_s and 'row_meta.get("is_loss") or' not in hm_s and "v98.get_pool_rule(" in hm_s, "hold_monitor.py 已拔除 sys2_core 依赖、修复财报亏损 warn_only 并 100% 接入 SSOT")
+    check(
+        rules.get("four_lines", {}).get("ranking_mode") == "R0_V42_6CHART_100"
+        and "dual_order_plan" in (rules.get("four_lines") or {})
+        and "calc_target_trade_clock_py(" in wd_src
+        and "getSixChartVerdictsJs(" in html_src
+        and "const isCodeSoldLocally = (rc) => Boolean(tombs[rc] || (hMap[rc] && hMap[rc].sold));" in html_src,
+        "V42.0 六图合一0~100评分 + A股真实交易时钟 + 双挂单标尺 + 全站零打架契约 100% 就绪"
+    )
     print("\n" + "=" * 64)
     if errors:
         print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")

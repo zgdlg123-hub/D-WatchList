@@ -462,16 +462,29 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
         "SYS1_QUAD": "🏆四核波段",
     }.get(track, "🏆四核波段")
 
-    # V41.0 单一真源止损：严格读取 strategy_rules.json 对应池 stop_pct（0硬编码）
+    # V42.0 A股 T+1 锁仓常识：今日刚买入的 T+0 持仓无法卖出，盘中绝不误推清仓告警
+    if int(hold_days or 0) <= 0:
+        return None
+
+    # V42.0 530万K线实证统一止损：盘中只防 -6.5% 极端核按钮防深V洗盘冤死，14:48~15:02 尾盘确认破 -3.0% 再止损！
     _pool_key_map = {"SYS2_F05": "S2", "SYS3_OVERNIGHT": "S3", "SYS3_ULTRA": "S3", "SYS1_QUAD": "S1A"}
     _p_rule = v98.get_pool_rule(_pool_key_map.get(track, "S1A"))
     hard_stop_pct = float(_p_rule.get("stop_pct", -3.0))
+    nuke_stop_pct = float(_p_rule.get("nuke_stop_pct", -6.5))
     hard_stop_px = round(cost * v98._pct_to_ratio(hard_stop_pct), 2)
-    if pnl <= hard_stop_pct:
+    nuke_stop_px = round(cost * v98._pct_to_ratio(nuke_stop_pct), 2)
+    is_tail_confirm = bool(now_hm >= 14 * 60 + 48)
+    if pnl <= nuke_stop_pct:
+        return {
+            "code": f"{track}_NUKE_STOP_SSOT", "prio": 99,
+            "headline": f"🚨 [{track_cn}] 触及{nuke_stop_pct:.1f}%防核熔断线({pnl:+.1f}%) · 立刻止损",
+            "body": f"现价 {price:.2f} 已跌破盘中防核熔断线 {nuke_stop_px:.2f}（成本 {cost:.2f}），无条件立刻清仓避险！",
+        }
+    if is_tail_confirm and pnl <= hard_stop_pct:
         return {
             "code": f"{track}_HARD_STOP_SSOT", "prio": 99,
-            "headline": f"🔴 [{track_cn}] 触及{hard_stop_pct:.1f}%止损线({pnl:+.1f}%) · 果断执行纪律",
-            "body": f"现价 {price:.2f} 已跌破真源止损线 {hard_stop_px:.2f}（成本 {cost:.2f}，阈值 {hard_stop_pct:.1f}%），严守单一真源风控纪律！",
+            "headline": f"🔴 [{track_cn}] 14:50尾盘确认破{hard_stop_pct:.1f}%止损({pnl:+.1f}%) · 收盘果断清仓",
+            "body": f"现价 {price:.2f} 尾盘仍收在止损线 {hard_stop_px:.2f} 下方（成本 {cost:.2f}，非早盘假摔），收盘前果断执行纪律！",
         }
 
     # P2 独立四图双图负面红牌 / 分时放量出货预警

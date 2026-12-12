@@ -1351,7 +1351,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V41.1":
+    if str((prev_row or {}).get("schema_ver") or "") != "V42.0":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -2327,11 +2327,58 @@ def attach_pre_launch_pool_to_state(state_obj: dict):
     state_obj["pre_launch_pool"] = pool_list[:16]
     return state_obj
 
+def calc_target_trade_clock_py(trade_date: str, now_bj=None) -> dict:
+    """V42.0 A股真实交易时钟：严格区分【行情收盘基准日(data_date)】与【下一可执行作战日(target_date/target_wd)】"""
+    import datetime as _dt
+    if now_bj is None:
+        now_bj = v98.get_bj_now()
+    wd_cn_map = {1: "周一", 2: "周二", 3: "周三", 4: "周四", 5: "周五", 6: "周六", 7: "周日"}
+    today_str = now_bj.strftime("%Y-%m-%d")
+    hm = now_bj.hour * 60 + now_bj.minute
+    td_str = str(trade_date or today_str)[:10]
+    try:
+        td_obj = _dt.date.fromisoformat(td_str)
+    except Exception:
+        td_obj = now_bj.date()
+    data_wd = td_obj.isoweekday()
+    now_wd = now_bj.isoweekday()
+
+    is_holiday_closed = bool(1 <= now_wd <= 5 and hm >= 9 * 60 + 28 and td_str < today_str)
+    is_live_session = bool(td_str == today_str and 9 * 60 + 25 <= hm < 15 * 60)
+    is_pre_open_today = bool(1 <= now_wd <= 5 and hm < 9 * 60 + 25 and (not is_holiday_closed))
+
+    if is_live_session or is_pre_open_today:
+        tgt_obj = now_bj.date()
+    else:
+        base_d = max(td_obj, now_bj.date())
+        tgt_obj = base_d + _dt.timedelta(days=1) if (base_d == td_obj or now_wd >= 6 or hm >= 15 * 60 or is_holiday_closed) else base_d
+        while tgt_obj.isoweekday() >= 6:
+            tgt_obj += _dt.timedelta(days=1)
+
+    tgt_wd = tgt_obj.isoweekday()
+    tgt_str = tgt_obj.strftime("%Y-%m-%d")
+    return {
+        "data_date": td_str,
+        "data_wd": data_wd,
+        "data_wd_cn": wd_cn_map.get(data_wd, ""),
+        "data_label": f"{td_str[5:]}({wd_cn_map.get(data_wd, '')}{'盘中' if is_live_session else '收盘'})",
+        "target_date": tgt_str,
+        "target_wd": tgt_wd,
+        "target_wd_cn": wd_cn_map.get(tgt_wd, ""),
+        "target_label": ("今日盘中实时" if is_live_session else (f"今早({wd_cn_map.get(tgt_wd, '')}) 09:25" if is_pre_open_today else f"{wd_cn_map.get(tgt_wd, '')}({tgt_str[5:]}) 09:25")),
+        "is_live_session": is_live_session,
+        "is_pre_open_today": is_pre_open_today,
+        "is_holiday_closed": is_holiday_closed,
+    }
+
+
 def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct, trade_date: str, idx_map: dict):
-    """V34.0 四线全集成统一元数据构造器（完全读取 strategy_rules.json.four_lines 单一真源）"""
+    """V42.0 四线全集成统一元数据构造器（含50%/50%双挂单标尺 + 分线临压阈值 + 0~100封顶六图评分）"""
     fl_cfg = (v98.STRATEGY_RULES.get("four_lines") or {})
     lines_cfg = fl_cfg.get("lines") or {}
     exits_cfg = fl_cfg.get("exits") or {}
+    dual_cfg = fl_cfg.get("dual_order_plan") or {}
+    dip_off_pct = float(dual_cfg.get("dip_offset_pct", -1.3))
 
     hits = list((res or {}).get("four_lines_hits") or [])
     fl_sig_d = str((item or {}).get("fl_signal_date") or (item or {}).get("signal_date") or (item or {}).get("sys2_signal_date") or (item or {}).get("added_date") or "").strip()
@@ -2352,7 +2399,8 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
     hits = sorted(set(h for h in hits if h in prio_order), key=lambda k: prio_order[k])
     primary = hits[0] if hits else ""
     prio = prio_order.get(primary, 9)
-    r0 = float((res or {}).get("r0_score") or (item or {}).get("fl_r0_score") or 0.0)
+    raw_r0 = float((res or {}).get("r0_score") or (item or {}).get("fl_r0_score") or 0.0)
+    r0 = min(100.0, max(0.0, raw_r0))
     ref_c = float((item or {}).get("fl_signal_close") or (res or {}).get("signal_close") or (item or {}).get("signal_close") or cur_px or 0.0) if is_fl_t1 else float(cur_px or 0.0)
 
     plan = None
@@ -2362,10 +2410,13 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
         ex = exits_cfg.get(lc.get("exit_code", "E4_30_50_2D")) or exits_cfg.get("E4_30_50_2D") or {}
         b_lo = round(ref_c * (1.0 + float(lc.get("buy_lo_pct", -3.5)) / 100.0), 2)
         b_hi = round(ref_c * (1.0 + float(lc.get("buy_hi_pct", 0.0)) / 100.0), 2)
+        sw_hi_pct = float(lc.get("sweet_hi_pct", lc.get("buy_hi_pct", -1.0)))
+        card_50_px = round(cur_px, 2) if (is_fl_t1 and cur_px > 0 and b_lo <= cur_px <= b_hi) else round(min(b_hi, ref_c * (1.0 + sw_hi_pct / 100.0)), 2)
+        needle_50_px = round(max(b_lo, card_50_px * (1.0 + dip_off_pct / 100.0)), 2)
         op_v = float(day_open_pct) if day_open_pct is not None else None
         if op_v is not None and (float(lc.get("buy_lo_pct", -3.5)) <= op_v <= float(lc.get("buy_hi_pct", 0.0))):
             in_buy_band = True
-        anchor_px = round(cur_px, 2) if (is_fl_t1 and cur_px > 0) else round((b_lo + b_hi) / 2.0, 2)
+        anchor_px = round((card_50_px + needle_50_px) / 2.0, 2)
         plan = {
             "line_key": primary,
             "priority": prio,
@@ -2377,8 +2428,12 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
             "is_t1": is_fl_t1,
             "buy_lo": b_lo,
             "buy_hi": b_hi,
+            "card_px_50": card_50_px,
+            "needle_px_50": needle_50_px,
+            "near_res_veto_pct": float(lc.get("near_res_veto_pct", fl_cfg.get("near_res_veto_pct", 1.5))),
             "in_buy_band": in_buy_band,
             "exit_code": lc.get("exit_code", "E4_30_50_2D"),
+            "split_half": round(anchor_px * (1.0 + float(ex.get("split_half_pct", 3.5)) / 100.0), 2),
             "auc_sell": round(anchor_px * (1.0 + float(ex.get("auc_sell_pct", 2.5)) / 100.0), 2),
             "tp": round(anchor_px * (1.0 + float(ex.get("tp_pct", 5.0)) / 100.0), 2),
             "close_stop": round(anchor_px * (1.0 + float(ex.get("close_stop_pct", -3.0)) / 100.0), 2) if ex.get("close_stop_pct") is not None else None,
@@ -2390,18 +2445,21 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
         "primary": primary,
         "priority": prio,
         "r0_score": round(r0, 1),
+        "di5_gene": bool((res or {}).get("di5_gene")),
+        "zt_prev90": int((res or {}).get("zt_prev90") or 0),
         "is_t1": is_fl_t1,
         "in_buy_band": in_buy_band,
         "plan": plan,
     }
 
 
-def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3layer: dict, now_bj=None) -> dict:
-    """V37.0 全站唯一三层专属图标构造器（质量勋章 / 策略专属身份 / 打法与胜率，云端与前端1:1同源）"""
+def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3layer: dict, now_bj=None, trade_date: str = "") -> dict:
+    """V42.0 全站唯一三层专属图标构造器（按【目标作战日】对齐星期纪律 + [底]基因王炸晋升 + 严格0~100封顶）"""
     fl_cfg = (v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}
     hits = list((fl_meta or {}).get("hits") or [])
     primary = str((fl_meta or {}).get("primary") or "")
-    r0 = float((fl_meta or {}).get("r0_score") or (res or {}).get("r0_score") or 0.0)
+    r0 = min(100.0, max(0.0, float((fl_meta or {}).get("r0_score") or (res or {}).get("r0_score") or 0.0)))
+    di5_gene = bool((fl_meta or {}).get("di5_gene") or (res or {}).get("di5_gene"))
     pt = str((res or {}).get("pool_type") or (res or {}).get("pool") or "DIAG")
     turn_v = v98.to_float((res or {}).get("turn"), 99.0)
     d6_pre = int((diag_6d or {}).get("pre_total") or 0)
@@ -2412,9 +2470,13 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
     if isinstance(lw_3layer, dict) and lw_3layer.get("has_lw") and lw_3layer.get("tier") == "green":
         if v98.to_float(lw_3layer.get("tot_pct"), 0.0) >= 2.0 or v98.to_float(lw_3layer.get("ap_pct"), 0.0) >= 2.0:
             overlays.append("💰暗盘吸")
+    if di5_gene and "🧬近底基因" not in overlays:
+        overlays.append("🧬近底基因")
 
-    iso_dow = (now_bj.isoweekday() if now_bj is not None else v98.get_bj_now().isoweekday())
-    is_thu_fri = iso_dow in (4, 5)
+    tclk = calc_target_trade_clock_py(trade_date or str((res or {}).get("tech_date") or ""), now_bj=now_bj)
+    tgt_dow = int(tclk["target_wd"])
+    is_thu_fri = tgt_dow in (4, 5)
+    is_wed_to_fri = tgt_dow in (3, 4, 5)
 
     short_fl_map = {"P1_ZT_LOW": "P1", "P2_GAP_K3": "P2", "P3_GRAIL_D": "P3", "P4_QUAD_K3": "P4"}
     tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 4, "🥉观察", "🩺 诊股", "", 0.0, ""
@@ -2426,21 +2488,26 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
         else:
             line_badge = str(lc.get("badge") or primary)
         play_style = str(lc.get("play_style") or ("⚡快刀" if primary == "P1_ZT_LOW" else "🌊宜波段"))
-        win_pct = float(lc.get("win_pct") or 59.0)
+        win_pct = float(lc.get("win_pct") or 60.5)
         dd_cn = str(lc.get("dd_cn") or "")
         if primary == "P2_GAP_K3":
-            if is_thu_fri and turn_v <= 6.0:
-                win_pct = float(lc.get("elite_win_pct") or 90.3)
+            if (is_thu_fri and (turn_v <= 6.0 or di5_gene)) or (is_wed_to_fri and di5_gene):
+                win_pct = float(lc.get("elite_win_pct") or 85.4) if is_thu_fri else 80.8
                 tier_rank, tier_badge = 1, "👑极品"
+            elif tgt_dow in (2, 3, 4, 5):
+                win_pct = float(lc.get("win_pct") or 78.1)
+                tier_rank, tier_badge = 2, "🥇优选"
             else:
-                win_pct = float(lc.get("win_pct") or 54.1)
-                tier_rank, tier_badge = 4, "🥉观察"
+                tier_rank, tier_badge = 4, "⏸️周一休战"
         elif primary == "P1_ZT_LOW":
-            tier_rank, tier_badge = (1, "👑极品") if (r0 >= 100.0 or len(hits) >= 2 or len(overlays) >= 1) else (2, "🥇优选")
+            if tgt_dow == 5:
+                tier_rank, tier_badge = 4, "⏸️周五让槽"
+            else:
+                tier_rank, tier_badge = (1, "👑极品") if (r0 >= 86.0 or len(hits) >= 2 or "💰暗盘吸" in overlays) else (2, "🥇优选")
         elif primary == "P3_GRAIL_D":
-            tier_rank, tier_badge = (2, "🥇优选") if len(overlays) >= 1 else (3, "🥈备选")
+            tier_rank, tier_badge = ((2, "🥇优选") if (di5_gene or "💰暗盘吸" in overlays) else (3, "🥈备选")) if is_thu_fri else (4, "⏸️休战")
         else:
-            tier_rank, tier_badge = (3, "🥈备选") if (pt in ("LOW_QI", "DI_TO_QI") or len(overlays) >= 1) else (4, "🥉观察")
+            tier_rank, tier_badge = (2, "🥇优选") if (r0 >= 84.0 and di5_gene) else ((3, "🥈备选") if (pt in ("LOW_QI", "DI_TO_QI") or len(overlays) >= 1) else (4, "🥉观察"))
     elif pt in ("LOW_QI", "DI_TO_QI"):
         tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 2, "🥇优选", "❖ 四核1", "🌊宜波段", 60.3, "8日波段+103% · 5日骑龙胜60.3%"
     elif pt == "ORTHO_QI":
@@ -2743,7 +2810,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V41.1_DYNAMIC_VER_CACHE_BUST", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": str(v98.STRATEGY_RULES.get("version") or "V42.0_GRAIL_6Y_UNIFIED_SSOT"), "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2804,10 +2871,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V41.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V41.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -3277,7 +3344,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V41.1",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V42.0",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3311,8 +3378,13 @@ def main():
             "gap_pct": res.get("gap_pct"),
             "eff_res_dist": res.get("eff_res_dist"),
             "r0_score": res.get("r0_score"),
+            "di5_gene": bool(res.get("di5_gene", False)),
+            "zt_prev90": int(res.get("zt_prev90") or 0),
+            "has_gong_today": bool(res.get("has_gong_today", False)),
+            "light_up_today": bool(res.get("light_up_today", False)),
+            "chart_verdicts": res.get("chart_verdicts") or {},
             "four_lines": (_fl_m_row := build_v34_four_lines_meta(res, item, cur_px_now, day_open_pct_val, trade_date, idx_map)),
-            "unified_badge": build_v364_unified_badge_py(res, _fl_m_row, diag_6d_obj, lw_3layer, now_bj=now_bj),
+            "unified_badge": build_v364_unified_badge_py(res, _fl_m_row, diag_6d_obj, lw_3layer, now_bj=now_bj, trade_date=trade_date),
             "lw_keep": primary_card.get("status") != "REJECT",
         })
 
@@ -3435,7 +3507,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V41.1_DYNAMIC_VER_CACHE_BUST",
+        "version": str(v98.STRATEGY_RULES.get("version") or "V42.0_GRAIL_6Y_UNIFIED_SSOT"),
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
@@ -3473,6 +3545,7 @@ def main():
         "sys3_count": sum(1 for _r in rows if _r.get("sys3_active")),
         "both_count": both_cnt,
         "four_lines_summary": _fl_sum,
+        "market_clock": calc_target_trade_clock_py(trade_date, now_bj=now_bj),
         "black_swan_count": bs_cnt,
         "last_ocr_codes": last_ocr_codes,
         "rows": rows,

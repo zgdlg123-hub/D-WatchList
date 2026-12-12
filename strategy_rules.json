@@ -1,7 +1,7 @@
 {
-  "version": "V41.1_DYNAMIC_VER_CACHE_BUST",
-  "updated_at": "2026-12-12",
-  "description": "V41.1 全站版本号动态真源联动 + 穿透缓存强刷补丁（基于 V41.0 净仓提速底座 · 选股条件与买卖参数100%零改动）：1) 根治顶栏角标写死 V40.0 与标签页标题写死 V34.0 的静态残留：全站顶栏角标(#topVerTag)、浏览器标题(document.title)、页脚与海报落款 100% 动态绑定 strategy_rules.json.version，点击左上角版本号角标即可一眼核验当前线上精确版本与云端构建时间；2) 升级「强刷整页」为真·穿透浏览器与 GitHub Pages CDN 缓存强刷(hardReloadBustCache)，彻底解决手机浏览器反复刷新仍卡旧页面的问题；3) 完整包含 V41.0 全部成果（自动物理删净7大僵尸旧文件 + core_v98 NumPy矩阵提速 + hold_monitor 真源/财报warn_only对齐 + 移动端60帧零泄漏）。",
+  "version": "V42.0_GRAIL_6Y_UNIFIED_SSOT",
+  "updated_at": "2026-12-13",
+  "description": "V42.0 36人委员会6年530万K线穷举封神定案版（先清旧再建新 · 全站零打架 · 六图合一0~100评分 · 真实交易时钟 · 双挂单无忧标尺）：1) 四线6年双轨实证提纯：P2跳空放宽距压>1.5%+剔[攻]/[突]+周三~五近5日[底]王炸晋升(周四五实胜85.4%/PF7.45·单周五91.9%)；P1首板锁定近90日活跃涨停基因(剔0板僵尸股与创60日新高假突破)+周一~四主战(-2.5~-1.0%黄金浅绿甜区实胜60.5~62.6%)；P3钻石放宽距压>1.5%+亏钱期自动休战；P4起势接通冰点熔断总闸(均盈+71%)+暖盘微红买带扩至+1.5%(实胜67.0~69.4%)；2) 12单字去噪：缩量(<0.95x)洗盘严禁触发破/撤/落/压负向红牌防卖飞，保留高胜率炸与图2量资筹【雷】；3) 全站唯一裁判长与六图合一0~100封顶评分：筹码峰+主图+量资筹+六灯+强弱雷达+分时暗盘全部量化入分，五页结论100%零打架；4) A股真实交易时钟：严格区分数据收盘基准日(如周六日显示周五收盘)与下一交易作战日(如推荐周一09:25，识别节假日与T+0新买锁仓)；5) 无忧买卖闭环：09:26半仓卡位+09:30半仓深水接针双挂单分币标尺，盘中只防-6.5%核按钮，14:55确认收破-3.0%止损，+3.5%卖半保本骑龙。",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -18,9 +18,9 @@
       "limit_buy_pct": 0.0,
       "direct_buy_hi_pct": 1.0,
       "chase_ban_pct": 1.5,
-      "stop_pct": -2.8,
-      "t1_close_stop_pct": -2.8,
-      "nuke_stop_pct": -3.5,
+      "stop_pct": -3.0,
+      "t1_close_stop_pct": -3.0,
+      "nuke_stop_pct": -6.5,
       "be_arm_pct": 3.0,
       "be_px_pct": 0.3,
       "auc_tp_pct": 2.0,
@@ -31,7 +31,7 @@
       "tp_cap_pct": 5.5,
       "max_hold_days": 2,
       "dragon_max_days": 12,
-      "has_t1_buf": false,
+      "has_t1_buf": true,
       "avoid_weekday": "FRI",
       "vr5_sweet_min": 0.9,
       "vr5_sweet_max": 3.0,
@@ -51,9 +51,9 @@
       "chase_ban_pct": 1.5,
       "rel_sh_min_pct": -2.0,
       "min_turn_pct": 2.0,
-      "stop_pct": -2.8,
-      "t1_close_stop_pct": -2.8,
-      "nuke_stop_pct": -3.5,
+      "stop_pct": -3.0,
+      "t1_close_stop_pct": -3.0,
+      "nuke_stop_pct": -6.5,
       "be_arm_pct": 3.0,
       "be_px_pct": 0.3,
       "auc_tp_pct": 2.0,
@@ -64,7 +64,7 @@
       "tp_cap_pct": 5.5,
       "max_hold_days": 2,
       "dragon_max_days": 10,
-      "has_t1_buf": false,
+      "has_t1_buf": true,
       "avoid_weekday": "FRI",
       "pos_pct_default": 25
     },
@@ -79,7 +79,7 @@
       "rel_sh_max_pct": 0.5,
       "stop_pct": -3.0,
       "t1_close_stop_pct": -3.0,
-      "nuke_stop_pct": -4.0,
+      "nuke_stop_pct": -6.5,
       "be_arm_pct": 3.0,
       "be_px_pct": 0.3,
       "auc_tp_pct": 2.0,
@@ -90,7 +90,7 @@
       "tp_cap_pct": 6.0,
       "max_hold_days": 4,
       "dragon_max_days": 10,
-      "has_t1_buf": false,
+      "has_t1_buf": true,
       "avoid_weekday": "MON",
       "pos_pct_default": 20,
       "quota_top_n": 2,
@@ -112,9 +112,9 @@
       "diamond_hi_pct": -1.0,
       "chase_ban_pct": 0.0,
       "mkt_open_ban_pct": 0.4,
-      "stop_pct": -2.8,
-      "t1_close_stop_pct": -2.8,
-      "nuke_stop_pct": -3.5,
+      "stop_pct": -3.0,
+      "t1_close_stop_pct": -3.0,
+      "nuke_stop_pct": -6.5,
       "be_arm_pct": 3.0,
       "be_px_pct": 0.3,
       "auc_tp_pct": 2.0,
@@ -125,7 +125,7 @@
       "tp_cap_pct": 5.5,
       "max_hold_days": 1,
       "dragon_max_days": 10,
-      "has_t1_buf": false,
+      "has_t1_buf": true,
       "avoid_weekday": "NONE",
       "pos_pct_default": 25,
       "min_avg_amt20_wan": 3000.0,
@@ -172,7 +172,7 @@
     }
   },
   "filters": {
-    "near_res_max_pct": 3.0,
+    "near_res_max_pct": 1.5,
     "min_avg_amt20_wan": 3000.0,
     "loss_score_cap": null,
     "fatal_risk_score_cap": 55,
@@ -233,8 +233,8 @@
     "enabled": true,
     "slots_default": 3,
     "slots_focused": 2,
-    "ranking_mode": "R0_ORIG_SCORE",
-    "ranking_note": "同日多票平等按 R0 综合安全分从高到低挑选（近套轻+距压远+低位+高弹性），空几槽买前几只",
+    "ranking_mode": "R0_V42_6CHART_100",
+    "ranking_note": "全站唯一 0~100 封顶六图合一战力分（筹码顶压+主图[底]基因+量资筹温和流入+六灯升灯+强弱Alpha+分时暗盘），同日多票从高到低填槽",
     "exits": {
       "E4_30_50_2D": {
         "name": "E4收盘止损快刀(+5%冠军)",
@@ -282,19 +282,18 @@
           1,
           2,
           3,
-          4,
-          5
+          4
         ],
-        "weekday_cn": "全周周一~周五",
+        "weekday_cn": "周一~周四主战(周五让槽P2)",
         "need_k": 0,
         "exit_code": "E4_30_50_2D",
-        "win_cn": "实胜59.0% · 7/7年全正 · 低吸⚡快刀头号主力",
-        "t0_cn": "非一字首板 + 60日涨<=25% + 近0~5%套<=15% + 换手3~10% + 日均>=5000万",
-        "buy_cn": "次日09:25集合竞价低开 -4.5%~-1.0% 直接买（平/红开弃）",
-        "win_pct": 59.0,
-        "elite_win_pct": 63.0,
+        "win_cn": "黄金浅绿带(-2.5~-1%)实胜60.5%~62.6% · 活跃股性6/6年正",
+        "t0_cn": "非一字首板 + 近90日活跃涨停基因 + 非60日新高顶 + 60日涨<=25% + 近套<=15% + 换手3~10%",
+        "buy_cn": "周一~四 09:25低开 -4.5%~-1.0%(甜区-2.5~-1.0%) 双挂单分批买（微绿>-1%或红开严禁追）",
+        "win_pct": 60.5,
+        "elite_win_pct": 62.6,
         "dd_pct": -7.2,
-        "dd_cn": "7/7年全正 · 2x魔鬼摩擦仍稳赚 · ⚡快刀不扛跌",
+        "dd_cn": "剔90日0板僵尸股 · 双挂单防早盘坑 · 14:55收破-3%砍",
         "play_style": "⚡快刀",
         "play_cls": "ps-fast",
         "screener": {
@@ -305,8 +304,14 @@
           "ov05_max": 15.0,
           "turn_min": 3.0,
           "turn_max": 10.0,
-          "quota_top_n": 8
-        }
+          "quota_top_n": 8,
+          "min_zt90": 1,
+          "ban_new_high60": true,
+          "near_res_min_pct": 3.5
+        },
+        "sweet_lo_pct": -2.5,
+        "sweet_hi_pct": -1.0,
+        "near_res_veto_pct": 3.5
       },
       "P2_GAP_K3": {
         "priority": 2,
@@ -332,13 +337,13 @@
         ],
         "elite_turn_max": 6.0,
         "exit_code": "SW5_MA5_H35",
-        "win_cn": "极品档(周四五换手≤6%)5~10日骑龙实胜90.3%~92.9% · 回撤仅-7%",
-        "t0_cn": "跳空>=1.0%严不补昨高 + 年线<=50% + 获利<=70% + 近套<=12% + 换手2~8%",
-        "buy_cn": "避周一 · 次日09:25绿开 -3.5%~0.0% 且全市场绿开共振K>=3买（甜区-3.0~-0.5%）",
-        "win_pct": 54.1,
-        "elite_win_pct": 90.3,
+        "win_cn": "周四五极品/带[底]实胜85.4%(PF 7.45·6/6年正) · 单周五91.9%",
+        "t0_cn": "跳空>=1.0%严不补昨高 + 距压>1.5% + 剔当日[攻]/[突]透支 + 年线<=50% + 获利<=70% + 近套<=12%",
+        "buy_cn": "避周一 · 09:25绿开 -3.5%~0.0% 且共振K>=3双挂单买（周四五低换≤6%或周三~五近5日带[底]发👑极品）",
+        "win_pct": 78.1,
+        "elite_win_pct": 85.4,
         "dd_pct": -8.0,
-        "dd_cn": "周四五低换≤6%发👑极品(胜90.3%·🌊宜波段) · 非极品自动降观察",
+        "dd_cn": "周四五低换/带[底]发👑极品(实胜85.4%·PF7.45) · 🌊SW5卖半保本骑龙",
         "play_style": "🌊宜波段",
         "play_cls": "ps-swing",
         "elite_only_main": true,
@@ -352,8 +357,16 @@
           "ov05_max": 12.0,
           "turn_min": 2.0,
           "turn_max": 8.0,
-          "quota_top_n": 10
-        }
+          "quota_top_n": 10,
+          "near_res_min_pct": 1.5,
+          "ban_gong_tu_today": true
+        },
+        "di5_elite_weekdays": [
+          3,
+          4,
+          5
+        ],
+        "near_res_veto_pct": 1.5
       },
       "P3_GRAIL_D": {
         "priority": 3,
@@ -367,14 +380,14 @@
           4,
           5
         ],
-        "weekday_cn": "仅周四/周五",
+        "weekday_cn": "仅周四/周五(亏钱期自动休战)",
         "need_k": 0,
         "exit_code": "SW5_MA5_H35",
-        "win_cn": "5~10日骑龙实胜62.1%~65.9% · 4/4年正 · 仅主战空槽补位",
-        "t0_cn": "年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14 + 5日企稳(-5~+5%)",
-        "buy_cn": "仅周四/周五 · 次日09:25钻石低开 -2.8%~-1.0%（双剑无票时轻仓补位）",
-        "win_pct": 62.1,
-        "elite_win_pct": 67.3,
+        "win_cn": "剔亏钱期骑龙实胜66.5%~69.4%(深甜区77.2%) · 主战空槽护盾",
+        "t0_cn": "距压>1.5% + 年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14弹性筹码",
+        "buy_cn": "仅周四/周五非亏钱期 · 09:25低开 -2.8%~-1.0% 补位双挂单低吸",
+        "win_pct": 66.5,
+        "elite_win_pct": 77.2,
         "dd_pct": -5.7,
         "dd_cn": "深套≥8%为0% · 🌊宜波段补位(不抢P1/P2极品主槽)",
         "play_style": "🌊宜波段",
@@ -392,8 +405,11 @@
           "scr_min": 14.0,
           "ret5_min": -5.0,
           "ret5_max": 5.0,
-          "quota_top_n": 8
-        }
+          "quota_top_n": 8,
+          "near_res_min_pct": 1.5
+        },
+        "near_res_veto_pct": 1.5,
+        "require_warm_sentiment": true
       },
       "P4_QUAD_K3": {
         "priority": 4,
@@ -402,7 +418,7 @@
         "badge": "P4 起势",
         "name": "四核纯血起势",
         "buy_lo_pct": -3.5,
-        "buy_hi_pct": 0.5,
+        "buy_hi_pct": 1.5,
         "weekdays": [
           1,
           2,
@@ -410,16 +426,16 @@
           4,
           5
         ],
-        "weekday_cn": "全周周一~周五",
+        "weekday_cn": "全周暖盘(大盘冰点自动休战)",
         "need_k": 3,
         "exit_code": "SW5_MA5_H35",
-        "win_cn": "5~10日骑龙实胜66.5%~71.0% · 轻仓趋势观察",
-        "t0_cn": "阳线站均价(3~8.5%) + 年线<=60% + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
-        "buy_cn": "次日09:25竞价 -3.5%~+0.5% 且四核共振K>=3（仅作观察，不抢双剑槽）",
-        "win_pct": 66.5,
-        "elite_win_pct": 71.0,
+        "win_cn": "接通冰点熔断实胜69.4%(均盈+1.44%·PF2.02) · 允许微红+1.5%顺势买",
+        "t0_cn": "阳线站均价(3~8.5%) + 距压>1.5% + 剔当日[攻] + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
+        "buy_cn": "非冰点期 · 09:25竞价 -3.5%~+1.5%(唯一允许水上微红弱转强上车战线) 且共振K>=3",
+        "win_pct": 69.4,
+        "elite_win_pct": 74.3,
         "dd_pct": -6.0,
-        "dd_cn": "🌊宜波段轻仓观察 · 不抢主力槽",
+        "dd_cn": "冰点自动休战防回撤 · 水上微红0~+1.5%实胜67.0%不踏空",
         "play_style": "🌊宜波段",
         "play_cls": "ps-swing",
         "screener": {
@@ -437,12 +453,25 @@
           "vr5_max": 2.0,
           "turn_min": 2.0,
           "turn_max": 6.0,
-          "quota_top_n": 10
-        }
+          "quota_top_n": 10,
+          "near_res_min_pct": 1.5,
+          "ban_gong_today": true
+        },
+        "sweet_lo_pct": -2.5,
+        "sweet_hi_pct": 1.5,
+        "near_res_veto_pct": 1.5,
+        "require_non_freeze": true
       }
     },
     "weekday_schema": "ISO_1_TO_5",
-    "near_res_veto_pct": 3.0
+    "near_res_veto_pct": 1.5,
+    "dual_order_plan": {
+      "enabled": true,
+      "first_leg_pct": 50,
+      "second_leg_pct": 50,
+      "dip_offset_pct": -1.3,
+      "rule_cn": "09:26按卡位价先买50%防踏空 + 09:30预埋低1.3%接针价买50%捡早盘恐慌便宜筹码(10:30未触撤单)"
+    }
   },
   "indicators_bible": [
     {
