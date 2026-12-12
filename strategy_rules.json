@@ -1,7 +1,7 @@
 {
-  "version": "V39.2_AUDIT_PASS_ONE_CLICK_SCREEN",
+  "version": "V40.0_GRAND_UNIFICATION_ROLLBACK_VAULT",
   "updated_at": "2026-12-12",
-  "description": "V39.2 100% 字符级对齐云端门禁第53行(V31.6 已卖出静默防复活完整原句) ＋ 完整保留「按一下选股 = 全站满血重建当天数据」定版：1) 在 mergeLocalCachesIntoState 中改为「先按时间戳精准解封过期墓碑，再完整执行 V31.6 原生逐字未改的 isCodeSoldLocally(rc) 与静默防复活过滤块」，彻底根治云端 audit_ssot.py 第53行精确字面量匹配失败；2) 完整保留 V39.0/V39.1 全部功能：点击任意手动选股瞬间清空本地删除墓碑与旧缓存、免疫手机时钟偏差、后端强制新鲜重算、选完自动联动刷新排雷榜东财主力与自动切「四线全部」展开、排雷榜浮条隐藏防误删。",
+  "description": "V40.0 全栈彻底清旧建新重构 · 四线直通单一真源 · 一键时光机回退保险箱定版（29人委员会联合终审）：1) 彻底打通四线直通选股引擎：P1首板低开/P2跳空圣杯/P3圣杯钻石/P4四核起势全部直接读取 strategy_rules.json.four_lines.lines.*.screener 单一真源并直通入池，彻底消灭旧三系(eval_engine_keyword scr<=15 与 P4 scr>=14 自相掐死、旧F05_LOCK额外条件与Top2卡死P1)嵌套打架；2) 根治前端非法过滤键导致空列表的Bug ＋ 统一全站手动选股入口为满血重建(clear_old_auto=true，100%保护持仓与自选) ＋ 新增可展开「🛡️本轮风控拦截候选」透明栏，彻底消灭黑盒0只；3) 全新上线「⏪ 一键时光机回退保险箱」＋「升级前自动安全快照」＋「客户端升级前防炸预检门禁」：外科手术级仅还原代码文件、100%不动持仓/账本/自选数据，从此彻底清旧绝不怕改炸删错！",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -296,7 +296,17 @@
         "dd_pct": -7.2,
         "dd_cn": "7/7年全正 · 2x魔鬼摩擦仍稳赚 · ⚡快刀不扛跌",
         "play_style": "⚡快刀",
-        "play_cls": "ps-fast"
+        "play_cls": "ps-fast",
+        "screener": {
+          "min_price": 2.5,
+          "min_avg_amt20_wan": 5000.0,
+          "min_amt_wan": 4000.0,
+          "gain60_max": 25.0,
+          "ov05_max": 15.0,
+          "turn_min": 3.0,
+          "turn_max": 10.0,
+          "quota_top_n": 8
+        }
       },
       "P2_GAP_K3": {
         "priority": 2,
@@ -331,7 +341,19 @@
         "dd_cn": "周四五低换≤6%发👑极品(胜90.3%·🌊宜波段) · 非极品自动降观察",
         "play_style": "🌊宜波段",
         "play_cls": "ps-swing",
-        "elite_only_main": true
+        "elite_only_main": true,
+        "screener": {
+          "min_price": 2.5,
+          "min_avg_amt20_wan": 5000.0,
+          "min_amt_wan": 4000.0,
+          "gap_min_pct": 1.0,
+          "pos250_max": 50.0,
+          "winner_max": 70.0,
+          "ov05_max": 12.0,
+          "turn_min": 2.0,
+          "turn_max": 8.0,
+          "quota_top_n": 10
+        }
       },
       "P3_GRAIL_D": {
         "priority": 3,
@@ -356,7 +378,22 @@
         "dd_pct": -5.7,
         "dd_cn": "深套≥8%为0% · 🌊宜波段补位(不抢P1/P2极品主槽)",
         "play_style": "🌊宜波段",
-        "play_cls": "ps-swing"
+        "play_cls": "ps-swing",
+        "screener": {
+          "min_price": 2.5,
+          "min_avg_amt20_wan": 5000.0,
+          "min_amt_wan": 4000.0,
+          "pos250_max": 60.0,
+          "gain60_max": 25.0,
+          "lights_max": 4,
+          "pct_min": -4.0,
+          "pct_max": 4.0,
+          "ov05_max": 10.0,
+          "scr_min": 14.0,
+          "ret5_min": -5.0,
+          "ret5_max": 5.0,
+          "quota_top_n": 8
+        }
       },
       "P4_QUAD_K3": {
         "priority": 4,
@@ -384,7 +421,24 @@
         "dd_pct": -6.0,
         "dd_cn": "🌊宜波段轻仓观察 · 不抢主力槽",
         "play_style": "🌊宜波段",
-        "play_cls": "ps-swing"
+        "play_cls": "ps-swing",
+        "screener": {
+          "min_price": 2.5,
+          "min_avg_amt20_wan": 5000.0,
+          "min_amt_wan": 4000.0,
+          "pos250_max": 60.0,
+          "gain60_max": 38.0,
+          "pct_min": 3.0,
+          "pct_max": 8.5,
+          "scr_min": 14.0,
+          "lights_min": 3,
+          "lights_max": 4,
+          "vr5_min": 1.05,
+          "vr5_max": 2.0,
+          "turn_min": 2.0,
+          "turn_max": 6.0,
+          "quota_top_n": 10
+        }
       }
     },
     "weekday_schema": "ISO_1_TO_5",

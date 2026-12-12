@@ -1393,7 +1393,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V39.2":
+    if str((prev_row or {}).get("schema_ver") or "") != "V40.0":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -1699,6 +1699,15 @@ def _append_live_quote_to_df(df, q):
 
 # ==================== 双引擎并驾齐驱全主板并发扫描（一次拉取，独立评判） ====================
 def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, use_flags, sh_macro, lw_hist):
+    """
+    V40.0 全栈重构 · 四线直通单一真源选股引擎（彻底解绑旧三系 scr<=15 / F05_LOCK Top2 掐脖子死锁）：
+    - 一次拉取全主板快照 + 一次拉取 280 日前复权 K 线 + 一次 compute_v10_series() 同步裁决四线真源掩码：
+      🥇 P1_ZT_LOW (首板低开四金)
+      🥈 P2_GAP_K3 (跳空不补圣杯)
+      🥉 P3_GRAIL_D (超短圣杯钻石核)
+      🏅 P4_QUAD_K3 (四核纯血起势)
+    - 所有阈值与配额 100% 直读 strategy_rules.json.four_lines.lines.*.screener，改 1 处全栈自动联动。
+    """
     use_box, use_gap, use_dragon, use_kw, use_prep = use_flags
     if is_live_intraday and from_open <= 0:
         print("9:25-9:29集合竞价期跳过全主板扫描，保留原池。", flush=True)
@@ -1732,9 +1741,12 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             _today_zt_list.append(_cz)
     if isinstance(market_breadth, dict):
         market_breadth["zt_codes"] = _today_zt_list[:120]
+
+    p1_p = v98.get_four_line_screener_params("P1_ZT_LOW")
+    p2_p = v98.get_four_line_screener_params("P2_GAP_K3")
+    p3_p = v98.get_four_line_screener_params("P3_GRAIL_D")
+    p4_p = v98.get_four_line_screener_params("P4_QUAD_K3")
     _s2_cfg, s2_g, s2_c5 = _get_s2_cfg_parts(s2_core)
-    f01_enabled = False
-    pure_3core_only = True
     candidates = []
 
     for q in quotes.values():
@@ -1749,101 +1761,121 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
         mv = float(q.get("float_mv") or 0.0)
         pct_v = (q["close"] - q["prev_close"]) / q["prev_close"] * 100.0
+        is_one_word = abs(float(q["high"]) - float(q["low"])) <= max(0.01, float(q["close"]) * 0.001)
         is_zt_now = (
             (q["zt_price"] > 0 and q["close"] >= q["zt_price"] - 1e-4 and abs(q["close"] - q["high"]) < 1e-4)
             or (q["zt_price"] <= 0 and pct_v >= 9.45 and abs(q["close"] - q["high"]) <= max(0.01, q["close"] * 0.001))
         )
         est_amt = q["amount"] / ratio if is_live_intraday else q["amount"]
         est_turn = (q["turnover"] / ratio) if (is_live_intraday and q["turnover"] > 0) else q["turnover"]
+        t_s3_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
 
-        # 1) 🏆 V26.2 四核1~4级无损极速初筛（覆盖LOW_QI/DI_TO_QI/ORTHO_QI/TU_DEEP/PRIME_QI；正交启要求>=2.5%，预留2.3%~9.8%安全缓冲）
-        s1_ok = False
-        if USE_SYS1 and (15.0 <= mv <= 500.0) and q["close"] >= 2.2:
-            pct_ok = ((not is_zt_now) and (2.3 <= pct_v <= 9.8)) if pure_3core_only else (pct_v >= -4.0)
-            if pct_ok:
-                blown_zt = q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and (not is_zt_now)
-                liq_floor = v98.calc_dynamic_liq_floor(mv) * 0.92
-                turn_ok = is_zt_now or (q["turnover"] <= 0) or (
-                    est_turn >= float(v98.get_pool_rule("S1B").get("min_turn_pct", 2.0)) and ((not is_early and est_turn < 20.0) or (is_early and q["turnover"] < 12.0))
-                )
-                if (not blown_zt) and (is_zt_now or est_amt >= liq_floor) and turn_ok:
-                    s1_ok = True
-
-        # 2) 🎯 V23.0 首板狙击枪双线初筛（锁筹真龙F05 + 低位缩量真空板F05_LOW_VAC，F01已永久封棺）
-        s2_ok = False
-        if USE_SYS2 and q["close"] >= s2_g["min_price"] and (est_amt / 10000.0) >= s2_g["min_amt_wan"]:
-            if is_zt_now and (mv <= 0.0 or mv >= 19.0):
+        # 🥇 P1 首板低开四金 直通初筛（非一字首板涨停，盘中兼容实时与折算换手，彻底摆脱旧 F05_LOCK 卡脖子）
+        p1_pre = False
+        if USE_SYS2 and is_zt_now and (not is_one_word) and q["close"] >= float(p1_p.get("min_price", 2.5)):
+            if est_amt >= float(p1_p.get("min_amt_wan", 4000.0)) * 0.85e4:
                 t_raw = float(q.get("turnover") or 0.0)
-                if t_raw <= 0.0 or (1.2 <= t_raw <= s2_c5["turnover_max"] + 1.0):
-                    s2_ok = True
+                t_lo_chk = max(1.0, float(p1_p.get("turn_min", 3.0)) - 1.2)
+                t_hi_chk = float(p1_p.get("turn_max", 10.0)) + 2.0
+                if t_raw <= 0.0 or (t_lo_chk <= t_raw <= t_hi_chk) or (t_lo_chk <= t_s3_eff <= t_hi_chk):
+                    p1_pre = True
 
-        # 3) 🔥 V31.6 抗跌提纯备选（超短圣杯）初筛：修复早盘用原始换手误杀Bug，盘中一律用折算全天换手 est_turn！
-        s3_ok = False
-        if USE_SYS3 and (not is_zt_now) and q["close"] >= 2.5 and (20.0 <= mv <= 500.0) and (est_amt / 10000.0) >= 3000.0 and (-7.5 <= pct_v <= 9.5):
-            t_s3_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
-            if t_s3_eff <= 0.0 or (0.8 <= t_s3_eff <= 15.0):
-                s3_ok = True
-        # 4) 🚀 V34.0 跳空圣杯 (P2_GAP_K3) 极速初筛（确保不漏任何向上跳空不补潜力股）
-        gap_ok = False
-        if (not is_zt_now) and q["close"] >= 2.5 and (est_amt >= 4e7) and (q["open"] >= q["prev_close"] * 1.008) and (q["close"] >= q["open"] * 0.98) and (1.8 <= (est_turn or 3.0) <= 8.2):
-            t_g_eff = float(est_turn if is_live_intraday else (q.get("turnover") or 0.0))
-            if t_g_eff <= 0.0 or (1.5 <= t_g_eff <= 9.0):
-                gap_ok = True
-        if s1_ok or s2_ok or s3_ok or gap_ok:
-            candidates.append((q, s1_ok, s2_ok, s3_ok, gap_ok))
+        # 🥈 P2 跳空不补圣杯 直通初筛
+        p2_pre = False
+        if (not is_zt_now) and q["close"] >= float(p2_p.get("min_price", 2.5)) and est_amt >= float(p2_p.get("min_amt_wan", 4000.0)) * 0.85e4:
+            if q["open"] >= q["prev_close"] * (1.0 + max(0.5, float(p2_p.get("gap_min_pct", 1.0)) - 0.25) / 100.0) and q["close"] >= q["open"] * 0.975:
+                if t_s3_eff <= 0.0 or (max(1.2, float(p2_p.get("turn_min", 2.0)) - 0.5) <= t_s3_eff <= float(p2_p.get("turn_max", 8.0)) + 1.5):
+                    p2_pre = True
 
-    # V31.6 极速限流守卫：S1/S2 100%全保留，纯S3候选按「折算全天适中换手 + 抗跌平稳涨跌幅 + 流动性」优中选优保留前 360 只
-    _s12_cands = [x for x in candidates if x[1] or x[2] or x[4]]
-    _s3_only = [x for x in candidates if (not x[1]) and (not x[2]) and (not x[4]) and x[3]]
-    if len(_s3_only) > 90:
-        def _s3_pre_key(item):
+        # 🏅 P4 四核纯血起势 直通初筛（彻底解绑旧 eval_engine_keyword scr<=15 针眼死锁！）
+        p4_pre = False
+        if USE_SYS1 and (not is_zt_now) and q["close"] >= float(p4_p.get("min_price", 2.5)) and est_amt >= float(p4_p.get("min_amt_wan", 4000.0)) * 0.85e4:
+            if (float(p4_p.get("pct_min", 3.0)) - 0.5) <= pct_v <= (float(p4_p.get("pct_max", 8.5)) + 0.8) and q["close"] >= q["open"] * 0.995:
+                if t_s3_eff <= 0.0 or (max(1.2, float(p4_p.get("turn_min", 2.0)) - 0.5) <= t_s3_eff <= float(p4_p.get("turn_max", 6.0)) + 2.0):
+                    p4_pre = True
+
+        # 🥉 P3 超短圣杯钻石核 直通初筛（V31.6 铁律：盘中一律使用折算全天换手 est_turn，防止早盘误杀！）
+        p3_pre = False
+        if USE_SYS3 and (not is_zt_now) and q["close"] >= float(p3_p.get("min_price", 2.5)) and est_amt >= float(p3_p.get("min_amt_wan", 4000.0)) * 0.85e4:
+            if (float(p3_p.get("pct_min", -4.0)) - 0.5) <= pct_v <= (float(p3_p.get("pct_max", 4.0)) + 0.5):
+                if t_s3_eff <= 0.0 or (0.8 <= t_s3_eff <= 15.0):
+                    p3_pre = True
+
+        # 经典四核波段辅助补充初筛（不阻塞四线，兼容 S1 精锐指标展示）
+        s1_extra = False
+        if USE_SYS1 and (not p4_pre) and (not is_zt_now) and (15.0 <= mv <= 500.0) and q["close"] >= 2.2 and (2.3 <= pct_v <= 9.8):
+            blown_zt = q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and (not is_zt_now)
+            if (not blown_zt) and est_amt >= v98.calc_dynamic_liq_floor(mv) * 0.92:
+                if t_s3_eff <= 0.0 or (float(v98.get_pool_rule("S1B").get("min_turn_pct", 2.0)) <= t_s3_eff < 20.0):
+                    s1_extra = True
+
+        if p1_pre or p2_pre or p3_pre or p4_pre or s1_extra:
+            candidates.append((q, p1_pre, p2_pre, p3_pre, p4_pre, s1_extra))
+
+    # 极速并发限流守卫：P1/P2/P4/S1 100%全保留；纯P3按「活跃流动性 + 适中换手 + 抗跌平稳」优中选优保留前 180 只
+    _core_cands = [x for x in candidates if x[1] or x[2] or x[4] or x[5]]
+    _p3_only = [x for x in candidates if (not x[1]) and (not x[2]) and (not x[4]) and (not x[5]) and x[3]]
+    if len(_p3_only) > 180:
+        def _p3_pre_key(item):
             _q0 = item[0]
             _t0 = float(_q0.get("turnover") or 0.0)
             _et0 = (_t0 / ratio) if (is_live_intraday and _t0 > 0) else _t0
             _p0 = ((_q0["close"] - _q0["prev_close"]) / _q0["prev_close"] * 100.0) if _q0.get("prev_close", 0) > 0 else 0.0
-            _up_pen = 0 if (-1.5 <= _p0 <= 5.5) else 1
-            return (_up_pen, abs((_et0 or 3.0) - 3.0), -float(_q0.get("amount") or 0.0))
-        _s3_only.sort(key=_s3_pre_key)
-        _s3_only = _s3_only[:90]
-    candidates = _s12_cands + _s3_only
+            return (0 if (-2.5 <= _p0 <= 3.0) else 1, abs((_et0 or 3.5) - 3.5), -float(_q0.get("amount") or 0.0))
+        _p3_only.sort(key=_p3_pre_key)
+        _p3_only = _p3_only[:180]
+    candidates = _core_cands + _p3_only
 
     print(
-        f"⚡ V26.2 三系统极速并发扫描(24线程) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 精准拉取:{len(candidates)}只 (四核={sum(1 for x in candidates if x[1])} / 首板={sum(1 for x in candidates if x[2])} / 圣杯初筛={sum(1 for x in candidates if x[3])})",
+        f"⚡ V40.0 四线直通极速扫描(36线程) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 初筛:{len(candidates)}只 "
+        f"(P1首板={sum(1 for x in candidates if x[1])} / P2跳空={sum(1 for x in candidates if x[2])} / P3钻石={sum(1 for x in candidates if x[3])} / P4起势={sum(1 for x in candidates if x[4])})",
         flush=True,
     )
 
     pick_kw_flags = (v98.env_flag("PICK_3_ACTIVE", True), v98.env_flag("PICK_2_ACTIVE", True), False, False)
 
-    def _quick_dual_eval(tup):
-        q, s1_ok, s2_ok, s3_ok, gap_ok = tup
-        # V21.3 统一拉取 280 日K线，消除初筛180日与详情页280日筹码漂移，且零重复拉取！
+    def _quick_four_lines_eval(tup):
+        q, p1_pre, p2_pre, p3_pre, p4_pre, s1_extra = tup
         df, _, has_real_amt = v98.fetch_daily_kline(q["symbol"], days=280, qfq=True)
         if df.empty or len(df) < 65:
             return None
         df = _append_live_quote_to_df(df, q)
+        mv = float(q.get("float_mv") or 50.0)
+        peer_name, peer_map = v98.get_peer_benchmark(mv)
+        s = v98.compute_v10_series(
+            df=df, idx_map=idx_map, peer_close_map=peer_map, peer_name=peer_name,
+            capital=q["capital"], is_valid_mb=True, is_live_intraday=is_live_intraday,
+            from_open=from_open, has_real_amount=has_real_amt, chip_lookback=300,
+        )
+        i = s["n"] - 1
+        r0_val = float(s["r0_score_arr"][i])
+        fl_hits = []
+        if USE_SYS2 and bool(s["line_p1_zt_mask"][i]):
+            fl_hits.append("P1_ZT_LOW")
+        if bool(s["line_p2_gap_mask"][i]):
+            fl_hits.append("P2_GAP_K3")
+        if USE_SYS3 and bool(s["line_p3_grail_mask"][i]):
+            fl_hits.append("P3_GRAIL_D")
+        if USE_SYS1 and bool(s["line_p4_quad_mask"][i]):
+            fl_hits.append("P4_QUAD_K3")
 
         s1_hit = None
-        if s1_ok:
-            mv = float(q.get("float_mv") or 50.0)
-            peer_name, peer_map = v98.get_peer_benchmark(mv)
-            s = v98.compute_v10_series(
-                df=df, idx_map=idx_map, peer_close_map=peer_map, peer_name=peer_name,
-                capital=q["capital"], is_valid_mb=True, is_live_intraday=is_live_intraday,
-                from_open=from_open, has_real_amount=has_real_amt, chip_lookback=300,
+        if USE_SYS1 and (p4_pre or s1_extra):
+            rk = v98.eval_engine_keyword(
+                s, i, pick_kw_flags,
+                is_loss=bool(q.get("is_loss", False)),
+                is_low_val=bool(q.get("is_low_val", False)),
+                market_breadth=market_breadth, mv=mv,
             )
-            i = s["n"] - 1
-            is_loss = bool(q.get("is_loss", False))
-            is_low_val = bool(q.get("is_low_val", False))
-            rk = v98.eval_engine_keyword(s, i, pick_kw_flags, is_loss=is_loss, is_low_val=is_low_val, market_breadth=market_breadth, mv=mv)
             if rk.get("passed") and int(rk.get("score", 0)) >= V14_MIN_TECH_SCORE:
-                s1_hit = (q, rk["pool"], float(rk.get("v156_score") or rk["score"]), [], None)
+                s1_hit = (q, rk["pool"], float(rk.get("v156_score") or rk["score"]))
 
         s2_hits = []
-        if s2_ok and len(df) >= 130:
+        if USE_SYS2 and p1_pre and len(df) >= 130:
             code_c = str(q.get("code") or "").strip()
             s2_hits = _s2_eval_two_conditions(
                 df_ohlcv=df, code=code_c, name=str(q.get("name") or code_c),
-                float_mv=float(q.get("float_mv") or 0.0), capital=float(q.get("capital") or 0.0),
+                float_mv=mv, capital=float(q.get("capital") or 0.0),
                 free_turnover_pct=(float(q["turnover"]) if q.get("turnover", 0) > 0 else None),
                 sh_bull20=bool(sh_macro.get("sh_bull20", True)),
                 sh_ma60_safe=bool(sh_macro.get("sh_ma60_safe", True)),
@@ -1856,88 +1888,31 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 for h in s2_hits:
                     h["hist_dark_audit"] = _s2_eval_hist_dark_3d(h["cond_id"], recent3)
 
-        s3_hit = None
-        if s3_ok and len(df) >= 65:
-            try:
-                _c_arr = df["close"].to_numpy(dtype=float)
-                _h_arr = df["high"].to_numpy(dtype=float)
-                _l_arr = df["low"].to_numpy(dtype=float)
-                _v_arr = df["vol"].to_numpy(dtype=float)
-                _ci = float(_c_arr[-1])
-                _hi250 = float(_h_arr[-250:].max()) if len(_h_arr) >= 60 else _ci * 1.1
-                _lo250 = float(_l_arr[-250:].min()) if len(_l_arr) >= 60 else _ci * 0.9
-                _p250 = ((_ci - _lo250) / max(_hi250 - _lo250, 0.01) * 100.0)
-                _llv60 = float(_l_arr[-60:].min()) if len(_l_arr) >= 60 else _lo250
-                _g60 = ((_ci - _llv60) / max(_llv60, 0.01) * 100.0)
-                if _p250 <= 55.0 and _g60 <= 20.0:
-                    _v5_avg = float(_v_arr[-6:-1].mean()) if len(_v_arr) >= 6 else float(_v_arr[-1])
-                    _vr5_q = round(float(_v_arr[-1]) / max(_v5_avg, 1.0), 2)
-                    _is_l_q = bool(q.get("is_loss", False))
-                    _da_q = v98.build_chip_deep_audit(df_ohlcv=df, res={"close": _ci, "pos_250": _p250, "gain60": _g60, "is_loss": _is_l_q}, lw_eval={}, sector_info={}, ruler=None, is_holding=False)
-                    _d6_q = calc_six_dim_diag_score_py(df, {"close": _ci, "pos_250": _p250, "gain60": _g60, "is_loss": _is_l_q, "lights": 3, "vr5": _vr5_q}, _da_q, {}, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
-                    _r_s3_p = v98.get_pool_rule("S3")
-                    _s3_lo = int(_r_s3_p.get("sweet_min", 80))
-                    _s3_hi = int(_r_s3_p.get("sweet_max", 83))
-                    _pre_q = int(_d6_q.get("pre_total") or 0)
-                    _ov05_q = v98.to_float((_da_q or {}).get("ov_0_5_pct"), 15.0)
-                    _is_st_q = bool(_d6_q.get("is_stable"))
-                    _is_up_q = bool(_ci >= float(df["open"].iloc[-1]) * 0.998)
-                    _amt20_q = v98.to_float(_d6_q.get("avg_amt20_wan"), 0.0)
-                    _min_a_q = float(_r_s3_p.get("min_avg_amt20_wan", 3000.0))
-                    _max_ov_q = float(_r_s3_p.get("max_ov05_pct", 18.0))
-                    if (
-                        (_s3_lo <= _pre_q <= _s3_hi)
-                        and (not bool(_d6_q.get("is_zombie"))) and (_amt20_q >= _min_a_q)
-                        and ((not _r_s3_p.get("require_stable", True)) or _is_st_q)
-                        and (_ov05_q <= _max_ov_q)
-                    ):
-                        # 综合备选质量分：企稳优先 + 近0~5%越轻越好 + 收阳加分 + 成交活跃加分
-                        _s3_rank_q = _pre_q + (6.0 if _ov05_q <= 10.0 else 0.0) + (4.0 if _is_up_q else 0.0) + (2.0 if _amt20_q >= 5000.0 else 0.0) - _ov05_q * 0.25
-                        s3_hit = (q, round(_s3_rank_q, 2), _is_st_q)
-            except Exception:
-                pass
-        fl_hit = None
-        if gap_ok and len(df) >= 65:
-            try:
-                _o_last = float(df["open"].iloc[-1])
-                _l_last = float(df["low"].iloc[-1])
-                _c_last = float(df["close"].iloc[-1])
-                _prev_h = float(df["high"].iloc[-2])
-                if _prev_h > 0 and _o_last >= _prev_h * 1.010 and _l_last >= _prev_h * 0.999 and _c_last >= _o_last * 0.98:
-                    mv_g = float(q.get("float_mv") or 50.0)
-                    pn_g, pm_g = v98.get_peer_benchmark(mv_g)
-                    s_g = v98.compute_v10_series(
-                        df=df, idx_map=idx_map, peer_close_map=pm_g, peer_name=pn_g,
-                        capital=q["capital"], is_valid_mb=True, is_live_intraday=is_live_intraday,
-                        from_open=from_open, has_real_amount=has_real_amt, chip_lookback=300,
-                    )
-                    ig = s_g["n"] - 1
-                    if bool(s_g["line_p2_gap_mask"][ig]):
-                        fl_hit = (q, "P2_GAP_K3", float(s_g["r0_score_arr"][ig]))
-            except Exception:
-                pass
-        if (s1_hit is None) and (not s2_hits) and (s3_hit is None) and (fl_hit is None):
+        if (not fl_hits) and (s1_hit is None) and (not s2_hits):
             return None
-        return (q, s1_hit, s2_hits, s3_hit, fl_hit, df, has_real_amt)
+        return (q, fl_hits, r0_val, s1_hit, s2_hits, df, has_real_amt)
 
+    fl_buckets = {"P1_ZT_LOW": [], "P2_GAP_K3": [], "P3_GRAIL_D": [], "P4_QUAD_K3": []}
     s1_raw_hits = []
     s2_flat_hits = []
-    s3_raw_hits = []
-    fl_raw_hits = []
     df_cache = {}
+    q_by_code = {}
+    fl_lines_by_code = {}
+
     with ThreadPoolExecutor(max_workers=36) as ex:
-        futs = [ex.submit(_quick_dual_eval, item) for item in candidates]
+        futs = [ex.submit(_quick_four_lines_eval, item) for item in candidates]
         for fut in as_completed(futs):
             res = fut.result()
             if res is None:
                 continue
-            q, s1_h, s2_h_list, s3_h, fl_h, df_one, has_amt_one = res
-            if s3_h is not None:
-                s3_raw_hits.append(s3_h)
-            if fl_h is not None:
-                fl_raw_hits.append(fl_h)
+            q, fl_hits, r0_val, s1_h, s2_h_list, df_one, has_amt_one = res
             c_code = str(q["code"]).strip()
             df_cache[c_code] = (df_one, has_amt_one)
+            q_by_code[c_code] = q
+            if fl_hits:
+                fl_lines_by_code[c_code] = list(fl_hits)
+                for lk in fl_hits:
+                    fl_buckets[lk].append((c_code, r0_val, q))
             if s1_h is not None:
                 s1_raw_hits.append(s1_h)
             if s2_h_list:
@@ -1947,56 +1922,46 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     h_copy["_all_hits"] = s2_h_list
                     s2_flat_hits.append(h_copy)
 
-    # 1) 🏆 V26.2 四核1~4级全量配额（四核1级低灯/底转启 · 四核2级正交高频启 · 四核3级强突深水 · 四核4级封神纯启）
-    s1_quotas = [("LOW_QI", 8), ("DI_TO_QI", 8), ("TU_DEEP", 6), ("PRIME_QI", 6)] + ([("ORTHO_QI", 10)] if bool(v98.get_pool_rule("S1B").get("enabled", True)) else [])
-    if use_prep:
-        s1_quotas.append(("COIL_PREP", 4))
-    picked_s1_tuples, seen_s1, s1_counts = [], set(), {}
+    # 1) 四线直通配额：严格按 R0 综合安全分从高到低择优取前 N 只（全参数直读 strategy_rules.json）
+    fl_picked_codes = set()
+    fl_counts = {}
+    for lk, cfg_l in (("P1_ZT_LOW", p1_p), ("P2_GAP_K3", p2_p), ("P3_GRAIL_D", p3_p), ("P4_QUAD_K3", p4_p)):
+        lim_l = int(cfg_l.get("quota_top_n", 8))
+        arr = sorted(fl_buckets[lk], key=lambda x: x[1], reverse=True)
+        picked_n = 0
+        for c_code, _r0, _q in arr[:lim_l]:
+            fl_picked_codes.add(c_code)
+            picked_n += 1
+        fl_counts[lk] = picked_n
+
+    # 2) 兼容四核精锐 & 首板F05补充（按配额，绝不排挤四线直通标的）
+    s1_quotas = [("LOW_QI", 6), ("DI_TO_QI", 6), ("TU_DEEP", 4), ("PRIME_QI", 4)] + ([("ORTHO_QI", 6)] if bool(v98.get_pool_rule("S1B").get("enabled", True)) else [])
+    s1_picked_codes = set()
     for p_key, lim in s1_quotas:
-        sub = [x for x in s1_raw_hits if x[1] == p_key]
-        sub.sort(key=lambda x: x[2], reverse=True)
+        sub = sorted([x for x in s1_raw_hits if x[1] == p_key], key=lambda x: x[2], reverse=True)
         c_n = 0
         for item in sub:
             code = str(item[0]["code"]).strip()
-            if code in seen_s1:
+            if code in s1_picked_codes:
                 continue
-            seen_s1.add(code)
-            picked_s1_tuples.append(item)
+            s1_picked_codes.add(code)
             c_n += 1
             if c_n >= lim:
                 break
-        s1_counts[p_key] = c_n
 
-    # 2) 🎯 精锐高换手分歧首板狙击枪配额（王牌>10%换手优先）
-    s2_quotas = [("COND_F05_LOCK", int(v98.get_pool_rule("S2").get("quota_top_n", 2)))] + ([("COND_F01_VCP", 6)] if f01_enabled else [])
-    picked_s2_tuples, seen_s2, s2_counts = [], set(), {}
-    for cid, lim in s2_quotas:
-        sub = _s2_rank_candidates([h for h in s2_flat_hits if h.get("cond_id") == cid])
-        c_n = 0
-        for h in sub:
-            code = str(h.get("code") or h["_q"]["code"]).strip()
-            if code in seen_s2:
-                continue
-            seen_s2.add(code)
-            picked_s2_tuples.append((h["_q"], h["_all_hits"]))
-            c_n += 1
-            if c_n >= lim:
+    s2_by_code = {}
+    lim_s2 = int(v98.get_pool_rule("S2").get("quota_top_n", 2))
+    for h in _s2_rank_candidates([h for h in s2_flat_hits if h.get("cond_id") == "COND_F05_LOCK"]):
+        code = str(h.get("code") or h["_q"]["code"]).strip()
+        if code not in s2_by_code:
+            s2_by_code[code] = (h["_q"], h["_all_hits"])
+            if len(s2_by_code) >= lim_s2:
                 break
-        s2_counts[cid] = c_n
 
-    # 3) 🔥 V25.1 第三套超短圣杯(CDG)配额：企稳优先 + M6>=80 取 Top 10
-    s3_raw_hits.sort(key=lambda x: (1 if x[2] else 0, x[1]), reverse=True)
-    picked_s3_tuples = s3_raw_hits[:int(v98.get_pool_rule("S3").get("quota_top_n", 8))]
-    fl_raw_hits.sort(key=lambda x: x[2], reverse=True)
-    picked_fl_tuples = fl_raw_hits[:12]
-    s1_by_code = {str(t[0]["code"]).strip(): t for t in picked_s1_tuples}
-    s2_by_code = {str(t[0]["code"]).strip(): t for t in picked_s2_tuples}
-    s3_by_code = {str(t[0]["code"]).strip(): t for t in picked_s3_tuples}
-    fl_by_code = {str(t[0]["code"]).strip(): t for t in picked_fl_tuples}
-    all_picked_codes = sorted(set(s1_by_code.keys()) | set(s2_by_code.keys()) | set(s3_by_code.keys()) | set(fl_by_code.keys()))
+    all_picked_codes = sorted(fl_picked_codes | s1_picked_codes | set(s2_by_code.keys()))
 
-    def _build_full_dual(code):
-        q = s1_by_code[code][0] if code in s1_by_code else (s2_by_code[code][0] if code in s2_by_code else (fl_by_code[code][0] if code in fl_by_code else s3_by_code[code][0]))
+    def _build_full_v40(code):
+        q = q_by_code[code]
         df_use, has_amt_use = df_cache.get(code, (None, False))
         res, s_obj = v98.analyze_stock_v98(
             q, idx_map, stock_to_hy, is_live_intraday, from_open,
@@ -2005,8 +1970,9 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         )
         if not res:
             return None
-
         res["hit_summary"] = extract_hit_summary_py(s_obj, res)
+        if code in fl_lines_by_code:
+            res["_fl_direct_lines"] = list(fl_lines_by_code[code])
         if df_use is not None:
             res["_df_ref"] = df_use
         return res
@@ -2014,37 +1980,24 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     full_s1_picked, full_s2_picked = [], []
     if all_picked_codes:
         with ThreadPoolExecutor(max_workers=24) as ex:
-            for res in ex.map(_build_full_dual, all_picked_codes):
+            for res in ex.map(_build_full_v40, all_picked_codes):
                 if not res:
                     continue
                 c = str(res["code"]).strip()
-                if c in s1_by_code:
+                if (c in fl_picked_codes) or (c in s1_picked_codes):
                     full_s1_picked.append(res)
                 if c in s2_by_code:
                     full_s2_picked.append((res, s2_by_code[c][1]))
-                if c in fl_by_code and c not in s1_by_code and c not in s2_by_code:
-                    res["_is_fl_gap"] = True
-                    full_s1_picked.append(res)
-                if c in s3_by_code and c not in s1_by_code and c not in s2_by_code:
-                    # V25.10 二次严审：严格锁定验前>=80 + 非亏损 + 非僵尸（6年复测78~79分与亏损股明确拖后腿）
-                    _df_chk = res.get("_df_ref")
-                    _da_chk = v98.build_chip_deep_audit(df_ohlcv=_df_chk, res=res, lw_eval={}, sector_info={}, ruler=None, is_holding=False)
-                    _d6_chk = calc_six_dim_diag_score_py(_df_chk, res, _da_chk, {}, sh_ret20=sh_macro.get("sh_ret20", 0.0), sh_ret60=sh_macro.get("sh_ret60", 0.0))
-                    _r3c = v98.get_pool_rule("S3")
-                    if (int(_r3c.get("sweet_min", 80)) <= int(_d6_chk.get("pre_total") or 0) <= int(_r3c.get("sweet_max", 85))) and ((not _r3c.get("require_stable", False)) or bool(_d6_chk.get("is_stable"))) and (v98.to_float((_da_chk or {}).get("ov_0_5_pct"), 15.0) <= float(_r3c.get("max_ov05_pct", 18.0))) and not bool(_d6_chk.get("is_zombie")):
-                        res["_is_s3_cdg"] = True
-                        res["_s3_stable"] = bool(_d6_chk.get("is_stable"))
-                        full_s1_picked.append(res)
 
     print(
-        f"✅ V26.2 三系统全景选股完成 | 四核[1级低灯/底转 {s1_counts.get('LOW_QI', 0)+s1_counts.get('DI_TO_QI', 0)} / 2级正交启 {s1_counts.get('ORTHO_QI', 0)} / 3级强突 {s1_counts.get('TU_DEEP', 0)} / 4级纯启 {s1_counts.get('PRIME_QI', 0)}] ｜ 首板[{s2_counts.get('COND_F05_LOCK', 0)}] ｜ 圣杯[{len(picked_s3_tuples)}]",
+        f"✅ V40.0 四线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"P3钻石[{fl_counts['P3_GRAIL_D']}] / P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
     return full_s1_picked, full_s2_picked, {
         "market_breadth": market_breadth,
         "scan_ts": v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S"),
     }
-
 
 def _is_prev_day_t1_item_py(x: dict, trade_date: str, idx_map: dict) -> bool:
     """判断股票是否属于昨日收盘定型的 T+1 今日实战池（全天保护绝不被盘中选股覆盖或误删）"""
@@ -2105,9 +2058,13 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             kept.append(x)
             continue
         if is_today_auto:
+            if clear_old_auto and (not is_prot):
+                # V40.0 手动满血选股(clear_old_auto=True)：清空今日掉队旧残渣，仅保留本轮最新直通合格股（绝不动实盘持仓/自选/昨选T+1！）
+                if code_x not in hit_today_codes:
+                    continue
             x["pool_cohort"] = "TODAY_T0"
             if code_x not in hit_today_codes:
-                # V37.5 铁律：今天盘中选出来、后续刷新掉队的票，绝不淘汰删除，保留并挂「旧」标签！
+                # 盘中15分钟自动刷新(clear_old_auto=False)：掉队标的保留并挂「旧」标签绝不自动删！
                 x["intraday_status"] = "OLD"
                 if not x.get("intraday_dropped_hm"):
                     x["intraday_dropped_hm"] = now_hm
@@ -2154,8 +2111,58 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             if (s_obj or {}).get("r0_score") is not None:
                 rec["fl_r0_score"] = s_obj.get("r0_score")
 
+    _fl_grp_v40 = {
+        "P1_ZT_LOW": "🥇P1首板低开·头号主力",
+        "P2_GAP_K3": "🥈P2跳空圣杯·共振主战",
+        "P3_GRAIL_D": "🥉P3圣杯钻石·熊市护盾",
+        "P4_QUAD_K3": "🏅P4四核起势·趋势参考",
+    }
     for s in s1_items:
         code = str(s["code"]).strip()
+        _fl_dir = list(s.get("_fl_direct_lines") or [])
+        if _fl_dir:
+            _pri_map = {"P1_ZT_LOW": 1, "P2_GAP_K3": 2, "P3_GRAIL_D": 3, "P4_QUAD_K3": 4}
+            _fl_dir = sorted(set(k for k in _fl_dir if k in _pri_map), key=lambda k: _pri_map[k])
+        if _fl_dir:
+            _main_fl = _fl_dir[0]
+            _grp_fl = _fl_grp_v40.get(_main_fl, "四线主力")
+            _src_fl = "auto_sys2" if _main_fl == "P1_ZT_LOW" else ("auto_gap" if _main_fl == "P2_GAP_K3" else ("auto_sys3" if _main_fl == "P3_GRAIL_D" else "auto"))
+            fl_meta = {
+                "fl_line": _main_fl,
+                "fl_hits_saved": _fl_dir,
+                "fl_signal_date": trade_date,
+                "fl_signal_close": s.get("close"),
+                "fl_r0_score": s.get("r0_score"),
+            }
+            if _main_fl == "P1_ZT_LOW":
+                fl_meta["sys2_signal_date"] = trade_date
+                fl_meta["sys2_signal_close"] = s.get("close")
+            pt = normalize_pool_type(s)
+            if pt in V19_TIER1_POOLS:
+                fl_meta.update({
+                    "signal_pool": pt, "signal_date": trade_date, "signal_close": s.get("close"),
+                    "signal_score": s.get("focus_score"), "signal_stop": s.get("price_stop"),
+                    "signal_word": s.get("hit_word", ""), "signal_reason": s.get("hit_charts", ""),
+                })
+            if code not in by_code:
+                entry = {
+                    "code": code, "name": s["name"], "group": _grp_fl, "source": _src_fl,
+                    "added_date": trade_date, "hit_times": 1, "v98_tag": _grp_fl,
+                    "def_price": s.get("price_stop") or s.get("tom_def"),
+                    "res_price": s.get("price_sell") or s.get("tom_res"),
+                    **fl_meta,
+                }
+                _stamp_today_active(entry, s, _main_fl)
+                new_add.append(entry)
+                by_code[code] = entry
+            else:
+                item = by_code[code]
+                if not _is_prev_day_t1_item_py(item, trade_date, idx_map):
+                    item.update(fl_meta)
+                    if item.get("source") not in ("manual", "smart") and item.get("group") != "一键智选":
+                        item["group"] = _grp_fl
+                _stamp_today_active(item, s, _main_fl)
+            continue
         if s.get("_is_fl_gap"):
             grp = "🥈P2跳空圣杯·共振主战"
             fl_meta = {
@@ -2789,7 +2796,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V39.2_AUDIT_PASS_ONE_CLICK_SCREEN", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V40.0_GRAND_UNIFICATION_ROLLBACK_VAULT", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2850,10 +2857,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V39.2" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V40.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V39.2" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V40.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -3323,7 +3330,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V39.2",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V40.0",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3480,7 +3487,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V39.2_AUDIT_PASS_ONE_CLICK_SCREEN",
+        "version": "V40.0_GRAND_UNIFICATION_ROLLBACK_VAULT",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
