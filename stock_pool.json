@@ -1,5 +1,45 @@
 [
   {
+    "code": "002457",
+    "name": "青龙管业",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-11"
+  },
+  {
+    "code": "002232",
+    "name": "启明信息",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-11"
+  },
+  {
+    "code": "001255",
+    "name": "博菲电气",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-11"
+  },
+  {
+    "code": "600895",
+    "name": "张江高科",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-11"
+  },
+  {
+    "code": "600589",
+    "name": "大位科技",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-11"
+  },
+  {
     "code": "002383",
     "name": "合众思壮",
     "group": "手动自选",
