@@ -1,5 +1,13 @@
 [
   {
+    "code": "002383",
+    "name": "合众思壮",
+    "group": "手动自选",
+    "source": "manual",
+    "user_added": true,
+    "added_date": "2026-12-11"
+  },
+  {
     "code": "001390",
     "name": "古麒绒材",
     "group": "🥈四核2级·次强(正交启)",
