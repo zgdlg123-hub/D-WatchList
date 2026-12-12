@@ -1,7 +1,7 @@
 {
-  "version": "V39.1_FIX_AUDIT_SSOT_ONE_CLICK_SCREEN",
+  "version": "V39.2_AUDIT_PASS_ONE_CLICK_SCREEN",
   "updated_at": "2026-12-12",
-  "description": "V39.1 修复云端门禁第53行(V31.6 isCodeSoldLocally 契约对齐) ＋ 完整保留 V39.0「按一下选股 = 全站满血重建当天数据」定版：1) 在 mergeLocalCachesIntoState 中恢复标准 isCodeSoldLocally(rc) 与 hMap[rc].sold 契约，并内嵌时间戳精准解封逻辑，100% 通过云端 audit_ssot.py 全部 5 关门禁；2) 完整保留 V39.0 全部功能：点击任意选股瞬间清空本地删除墓碑与旧缓存、免疫手机时钟偏差、后端强制新鲜重算、选完自动联动刷新排雷榜东财主力与自动切「四线全部」展开、排雷榜浮条防误删。",
+  "description": "V39.2 100% 字符级对齐云端门禁第53行(V31.6 已卖出静默防复活完整原句) ＋ 完整保留「按一下选股 = 全站满血重建当天数据」定版：1) 在 mergeLocalCachesIntoState 中改为「先按时间戳精准解封过期墓碑，再完整执行 V31.6 原生逐字未改的 isCodeSoldLocally(rc) 与静默防复活过滤块」，彻底根治云端 audit_ssot.py 第53行精确字面量匹配失败；2) 完整保留 V39.0/V39.1 全部功能：点击任意手动选股瞬间清空本地删除墓碑与旧缓存、免疫手机时钟偏差、后端强制新鲜重算、选完自动联动刷新排雷榜东财主力与自动切「四线全部」展开、排雷榜浮条隐藏防误删。",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
