@@ -442,47 +442,6 @@
     "pool_cohort": "YESTERDAY_T1"
   },
   {
-    "code": "000978",
-    "name": "桂林旅游",
-    "group": "🔷首板纯锁·挂-2.5%深吸",
-    "source": "auto_sys2",
-    "added_date": "2026-12-10",
-    "hit_times": 1,
-    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
-    "def_price": 6.42,
-    "res_price": 7.17,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "code": "000978",
-        "name": "桂林旅游",
-        "close": 6.79,
-        "score": 92,
-        "final_score": 92,
-        "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 14,
-        "pos_250": 26.2,
-        "gain60": -22.9,
-        "udv10": 2.81,
-        "stop_hard_px": 6.42,
-        "exit_mode": "M4",
-        "hist_dark_audit": {
-          "passed": true,
-          "summary": "暗盘历史无异常",
-          "days": 0
-        }
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-10",
-    "sys2_signal_close": 6.79,
-    "sys2_score": 92,
-    "real_industry": "旅游及景区",
-    "pool_cohort": "YESTERDAY_T1"
-  },
-  {
     "code": "002406",
     "name": "远东传动",
     "group": "🔷首板纯锁·挂-2.5%深吸",
