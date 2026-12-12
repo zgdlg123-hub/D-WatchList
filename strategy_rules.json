@@ -1,7 +1,7 @@
 {
-  "version": "V41.0_CLEAN_REPO_TURBO_ENGINE",
+  "version": "V41.1_DYNAMIC_VER_CACHE_BUST",
   "updated_at": "2026-12-12",
-  "description": "V41.0 全栈大体检净仓提速定版（29人委员会5大分委会联合终审 · 选股条件与买卖阈值100%零改动）：1) 物理清零僵尸文件与死代码：云端自洁器+前端一键净仓双保险自动清理 sys2_core.py / sys2_plugin.py / backtest_t1_6y.py / merge_backtest_wide.py / ocr_import.py / forward_records.json / forward_pool.json 等历史废件，100%保护持仓/账本/自选；2) 核心算子 NumPy 矩阵向量化提速：消除 compute_v10_series 内部 6000 步双层 Python 循环与高频 Series 构造开销，单股精算大幅提速且跨栈数值 0.000000 偏差；3) 修复 hold_monitor.py 钉钉守护脱节漏洞：拔除坏死 sys2_core 依赖、修正财报亏损 warn_only 仅提醒不排除铁律、100%接入 strategy_rules.json 四线与四池真源；4) 移动端 WebView 60fps 丝滑优化：localStorage 内存镜像零阻塞读取 + 详情页四联图 ECharts 实例零泄漏回收 + 明暗盘冷票滑窗防膨胀。",
+  "description": "V41.1 全站版本号动态真源联动 + 穿透缓存强刷补丁（基于 V41.0 净仓提速底座 · 选股条件与买卖参数100%零改动）：1) 根治顶栏角标写死 V40.0 与标签页标题写死 V34.0 的静态残留：全站顶栏角标(#topVerTag)、浏览器标题(document.title)、页脚与海报落款 100% 动态绑定 strategy_rules.json.version，点击左上角版本号角标即可一眼核验当前线上精确版本与云端构建时间；2) 升级「强刷整页」为真·穿透浏览器与 GitHub Pages CDN 缓存强刷(hardReloadBustCache)，彻底解决手机浏览器反复刷新仍卡旧页面的问题；3) 完整包含 V41.0 全部成果（自动物理删净7大僵尸旧文件 + core_v98 NumPy矩阵提速 + hold_monitor 真源/财报warn_only对齐 + 移动端60帧零泄漏）。",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
