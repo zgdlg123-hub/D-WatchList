@@ -283,7 +283,8 @@
     "intraday_first_hm": "19:38",
     "intraday_last_hm": "19:38",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 1,
+    "real_industry": "玻纤"
   },
   {
     "code": "605011",
@@ -329,7 +330,8 @@
     ],
     "sys2_cond_ids": [
       "COND_F05_LOCK"
-    ]
+    ],
+    "real_industry": "热电"
   },
   {
     "code": "605287",
