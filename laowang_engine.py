@@ -53,7 +53,7 @@ LAOWANG_CONFIG: Dict[str, Any] = {
     "hold_red_veto_pct": -3.0,      # 持仓日破均价且 <= -3.0% 警示出逃
     "raw_outflow_veto_wan": -1200.0,# 无成交额兜底时，流出 <= -1200万 否决
 
-    # 临盘防抖 & 15分大段 × 3分小段波段差分参数（与 v19_3_core_strategy.l2_diff 1:1 对齐）
+    # 临盘防抖 & 15分大段 × 3分小段波段差分参数（与 V41.0 波段差分规范 1:1 对齐）
     "min_interval_min": 5,          # 传统短线动向至少间隔 5 分钟
     "small_wave_min": 3,            # 小段灵敏窗：>= 3 分钟
     "big_wave_min": 15,             # 大段基调窗：>= 15 分钟（不足则冷启动用开盘累计）
@@ -141,7 +141,37 @@ def save_lw_history(hist_obj: Dict[str, Any], path: str = HISTORY_FILE) -> None:
     if d:
         os.makedirs(d, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(hist_obj, f, ensure_ascii=False, indent=2)
+        json.dump(hist_obj, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def prune_stale_lw_stocks(hist_obj: Dict[str, Any], active_codes: Any, trade_date: str = "", max_idle_stocks: int = 80) -> int:
+    """V41.0 明暗盘账本防膨胀滑窗：100%保留在池/持仓股，仅清理长期脱离池子的超期冷票与非当日分时点"""
+    if not isinstance(hist_obj, dict):
+        return 0
+    stocks = hist_obj.get("stocks")
+    if not isinstance(stocks, dict):
+        return 0
+    keep_set = {str(c or "").strip() for c in (active_codes or []) if str(c or "").strip()}
+    idle_list = []
+    for c, node in list(stocks.items()):
+        if not isinstance(node, dict):
+            stocks.pop(c, None)
+            continue
+        if trade_date and node.get("intraday_date") and node.get("intraday_date") != trade_date:
+            node["intraday"] = []
+        if c in keep_set:
+            continue
+        daily = node.get("daily") if isinstance(node.get("daily"), dict) else {}
+        last_d = max(daily.keys()) if daily else ""
+        idle_list.append((last_d, c))
+    if len(idle_list) <= max_idle_stocks:
+        return 0
+    idle_list.sort(key=lambda x: x[0], reverse=True)
+    removed = 0
+    for _, old_c in idle_list[max_idle_stocks:]:
+        stocks.pop(old_c, None)
+        removed += 1
+    return removed
 
 
 def record_lw_snapshot(
@@ -212,7 +242,7 @@ def record_lw_snapshot(
 
 
 def get_recent_daily_for_sys2(hist_obj: Dict[str, Any], code: str, max_days: int = 3) -> List[Dict[str, float]]:
-    """导出标准 1~3 日正序历史暗盘列表，直接喂给 v19_3_core_strategy.eval_hist_dark_pool_3d"""
+    """导出标准 1~3 日正序历史暗盘列表，供3日历史暗盘评估直接读取"""
     node = (hist_obj.get("stocks") or {}).get(str(code or "").strip())
     if not isinstance(node, dict):
         return []

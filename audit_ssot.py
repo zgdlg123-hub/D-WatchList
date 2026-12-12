@@ -42,11 +42,6 @@ def _load_py_module(mod_name, file_path):
 def _ensure_optional_companion_stubs():
     stubs = {
         "laowang_engine": {"HISTORY_FILE": "laowang_history.json"},
-        "sys2_core": {
-            "SYS2_CONFIG": {"COND_F05_LOCK": {"default_exit_mode": "M4"}},
-            "V19_3_CONFIG": {"COND_F05_LOCK": {"default_exit_mode": "M4"}},
-        },
-        "sys2_plugin": {},
     }
     for mod_name, attrs in stubs.items():
         if mod_name in sys.modules:
@@ -330,7 +325,13 @@ console.log("JS_SSOT_OK", lim, stp);
     check("t_s3_eff = float(est_turn if is_live_intraday" in wd_src, "watch_dashboard.py 已修复早盘S3原始换手率误杀Bug(改用折算全天est_turn)")
     check("purged_b80" not in wd_src and "KEY_SOLD_TOMBSTONE = \"DWL_V314_SOLD_TOMB\"" in html_src and "nextTs > LAST_CLOUD_TECH_TS" in html_src, "前后端已彻底废除自动删票与刷新回滚飘动，持仓防丢保险箱已启用")
     check("isCodeSoldLocally(rc)" in html_src and "openEastmoneyStockData(" in html_src and "https://data.eastmoney.com/stockdata/" in html_src and "openShareClipboardModal(" in html_src, "V31.6 已卖出彻底静默防复活 + 东财个股数据直达 + 精选股一键复制播报模块就绪")
-    check("openUpgradeBundleModal(" in html_src and "executeUpgradeBundle(" in html_src and "DWL_RELEASE_BUNDLE_V1" in html_src, "V31.6 单文件一键全自动原子升级引擎就绪")
+    check("openUpgradeBundleModal(" in html_src and "executeUpgradeBundle(" in html_src and "DWL_RELEASE_BUNDLE_V1" in html_src and "runOneClickRepoCleanup(" in html_src, "V41.0 单文件一键全自动原子升级 + 一键净仓引擎就绪")
+    check("_import_first_valid" not in wd_src and "ocr_last_result.json" not in wd_src and "purge_deprecated_repo_files(" in wd_src, "watch_dashboard.py 已彻底拔除 sys2_core/sys2_plugin/ocr 僵尸加载并挂载自动净仓器")
+    if os.path.exists("hold_monitor.py"):
+        with open("hold_monitor.py", "r", encoding="utf-8") as _hmf:
+            hm_s = _hmf.read()
+        ast.parse(hm_s)
+        check("import sys2_core" not in hm_s and 'row_meta.get("is_loss") or' not in hm_s and "v98.get_pool_rule(" in hm_s, "hold_monitor.py 已拔除 sys2_core 依赖、修复财报亏损 warn_only 并 100% 接入 SSOT")
     print("\n" + "=" * 64)
     if errors:
         print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")

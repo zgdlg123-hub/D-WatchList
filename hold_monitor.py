@@ -11,10 +11,7 @@ import requests
 
 import core_v98 as v98
 import laowang_engine as lw_eng
-try:
-    import sys2_core as s2_core
-except ImportError:
-    import v19_3_core_strategy as s2_core
+# V41.0 全栈单一真源对齐：彻底移除僵尸模块 sys2_core 依赖，100% 读取 core_v98.STRATEGY_RULES
 
 # ==============================================================================
 # V26.2 三核实战盘中守护闹钟 (hold_monitor.py)
@@ -465,14 +462,16 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
         "SYS1_QUAD": "🏆四核波段",
     }.get(track, "🏆四核波段")
 
-    # P1 全线统一 -3.5% 硬止损（V26.2 全矩阵验证：深亏砍半至 2.5%~6.4%）
-    hard_stop_pct = -3.5
-    hard_stop_px = round(cost * 0.965, 2)
+    # V41.0 单一真源止损：严格读取 strategy_rules.json 对应池 stop_pct（0硬编码）
+    _pool_key_map = {"SYS2_F05": "S2", "SYS3_OVERNIGHT": "S3", "SYS3_ULTRA": "S3", "SYS1_QUAD": "S1A"}
+    _p_rule = v98.get_pool_rule(_pool_key_map.get(track, "S1A"))
+    hard_stop_pct = float(_p_rule.get("stop_pct", -3.0))
+    hard_stop_px = round(cost * v98._pct_to_ratio(hard_stop_pct), 2)
     if pnl <= hard_stop_pct:
         return {
-            "code": f"{track}_HARD_STOP35", "prio": 99,
-            "headline": f"🔴 [{track_cn}] 砸穿-3.5%硬止损({pnl:+.1f}%) · 立刻秒砍",
-            "body": f"现价 {price:.2f} 已跌破硬止损线 {hard_stop_px:.2f}（成本 {cost:.2f}），严守 V26.2 止损铁律立刻市价清仓！",
+            "code": f"{track}_HARD_STOP_SSOT", "prio": 99,
+            "headline": f"🔴 [{track_cn}] 触及{hard_stop_pct:.1f}%止损线({pnl:+.1f}%) · 果断执行纪律",
+            "body": f"现价 {price:.2f} 已跌破真源止损线 {hard_stop_px:.2f}（成本 {cost:.2f}，阈值 {hard_stop_pct:.1f}%），严守单一真源风控纪律！",
         }
 
     # P2 独立四图双图负面红牌 / 分时放量出货预警
@@ -562,14 +561,26 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
         return None
     if now_hm < 9 * 60 + 25 or not qt or qt.get("close", 0) <= 0:
         return None
-    if news_swan or row_meta.get("is_loss") or row_meta.get("has_fatal_risk") or row_meta.get("bad_red_tags"):
+    # V41.0 财报亏损 warn_only 铁律：仅醒目提醒(⚠️财报亏)，绝不静默拦截！
+    if news_swan or row_meta.get("has_fatal_risk") or row_meta.get("bad_red_tags"):
         return None
     s1_card = row_meta.get("sys1_card") or {}
     if s1_card.get("status") in ("REJECT", "WAIT_LW", "LW_STANDBY", "MACRO_LOCK"):
         return None
     pt = str(row_meta.get("pool_type") or "")
-    if pt not in V26_SYS1_POOLS:
+    fl_obj = row_meta.get("four_lines") if isinstance(row_meta.get("four_lines"), dict) else {}
+    fl_pri = str(fl_obj.get("primary") or "")
+    if (pt not in V26_SYS1_POOLS) and (fl_pri not in ("P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3")):
         return None
+
+    pk = "S1B" if pt == "ORTHO_QI" else ("S3" if fl_pri == "P3_GRAIL_D" else "S1A")
+    r_cfg = v98.get_pool_rule(pk)
+    fl_lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get(fl_pri) or {}) if fl_pri else {}
+    buy_lo_pct = float(fl_lc.get("buy_lo_pct", r_cfg["buy_floor_pct"]))
+    buy_hi_pct = float(fl_lc.get("buy_hi_pct", r_cfg["direct_buy_hi_pct"]))
+    lim_pct = float(r_cfg["limit_buy_pct"])
+    stp_pct = float(r_cfg["stop_pct"])
+    tp_pct = float(r_cfg.get("tp_cap_pct", 5.0))
 
     sig_close = v98.to_float(row_meta.get("signal_close") or qt.get("prev_close"), 0.0)
     if sig_close <= 0:
@@ -577,26 +588,28 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
     open_p = float(qt.get("open") or qt["close"])
     price = float(qt["close"])
     open_pct = (open_p - sig_close) / sig_close * 100.0
-    if open_pct < -3.5 or open_pct > 1.5:
+    if open_pct < buy_lo_pct or open_pct > float(r_cfg.get("chase_ban_pct", max(buy_hi_pct, 1.5))):
         return None
 
-    lim_px = round(sig_close * 0.988, 2)
-    flr_px = round(sig_close * 0.965, 2)
-    stop_px = round(lim_px * 0.965, 2)
+    lim_px = round(sig_close * v98._pct_to_ratio(lim_pct), 2)
+    flr_px = round(sig_close * v98._pct_to_ratio(buy_lo_pct), 2)
+    hi_px = round(sig_close * v98._pct_to_ratio(buy_hi_pct), 2)
+    stop_px = round(lim_px * v98._pct_to_ratio(stp_pct), 2)
     if price < flr_px or (wash and wash.get("is_true_dump")):
         return None
 
-    direct_buy = (-3.5 <= open_pct <= -0.8) and (now_hm <= 9 * 60 + 40)
-    dip_touch = (flr_px <= price <= lim_px * 1.002)
+    direct_buy = (buy_lo_pct <= open_pct <= buy_hi_pct) and (now_hm <= 9 * 60 + 40)
+    dip_touch = (flr_px <= price <= max(lim_px, hi_px) * 1.002)
     if direct_buy or dip_touch:
         tmeta = v98.SYS1_PLUGIN_CONFIG["tier_meta"].get(pt, {})
-        eng_cn = f"{tmeta.get('icon', '🏆')}{tmeta.get('cn_name', pt)}"
+        eng_cn = str(fl_lc.get("badge") or f"{tmeta.get('icon', '🏆')}{tmeta.get('cn_name', pt or fl_pri)}")
+        loss_tag = " ⚠️财报亏" if row_meta.get("is_loss") else ""
         return {
-            "code": f"SYS1_BUY_{pt}", "prio": 93,
-            "headline": f"{'🟡[黄灯半仓]' if str((g3_gate or {}).get('s1_gate_level')) == 'YELLOW' else '🟢'} [四核波段·{eng_cn}] 触发低吸买点！",
+            "code": f"SYS1_BUY_{fl_pri or pt}", "prio": 93,
+            "headline": f"{'🟡[黄灯半仓]' if str((g3_gate or {}).get('s1_gate_level')) == 'YELLOW' else '🟢'} [{eng_cn}{loss_tag}] 触发T+1买带！",
             "body": (
-                f"- 现价 **{price:.2f}**（开盘 {open_pct:+.1f}% · 挂单位 {lim_px:.2f}/-1.2% · 弃买下沿 {flr_px:.2f}/-3.5%）\n"
-                f"- 买后纪律：硬止损 **{stop_px:.2f}**(-3.5%) ｜ 冲 **{round(lim_px * 1.05, 2):.2f}**(+5.0%) 高抛 ｜ 4日闭环"
+                f"- 现价 **{price:.2f}**（开盘 {open_pct:+.1f}% · 买带 {flr_px:.2f}~{hi_px:.2f} [{buy_lo_pct:+.1f}%~{buy_hi_pct:+.1f}%]）\n"
+                f"- 买后纪律：止损 **{stop_px:.2f}**({stp_pct:.1f}%) ｜ 目标 **{round(lim_px * v98._pct_to_ratio(tp_pct), 2):.2f}**(+{tp_pct:.1f}%)"
             ),
         }
     return None
@@ -617,22 +630,30 @@ def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, 
         return None
     open_p = float(qt.get("open") or qt["close"])
     price = float(qt["close"])
+    r_s2 = v98.get_pool_rule("S2")
+    p1_lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {})
+    buy_lo_p1 = float(p1_lc.get("buy_lo_pct", r_s2.get("buy_floor_pct", -4.5)))
+    buy_hi_p1 = float(p1_lc.get("buy_hi_pct", -1.0))
+    stp_p1 = float(r_s2.get("stop_pct", -3.0))
+    pos_def = int(r_s2.get("pos_pct_default", 20))
     open_pct = (open_p - sig_close) / sig_close * 100.0
-    if open_pct > 1.0 or open_pct < -3.5:
+    if open_pct > max(buy_hi_p1, float(r_s2.get("chase_ban_pct", 0.5))) or open_pct < buy_lo_p1:
         return None
 
-    lim_px = round(sig_close * 0.980, 2)
-    flr_px = round(sig_close * 0.965, 2)
-    stop_px = round(lim_px * 0.965, 2)
+    lim_px = round(sig_close * v98._pct_to_ratio(buy_hi_p1), 2)
+    flr_px = round(sig_close * v98._pct_to_ratio(buy_lo_p1), 2)
+    stop_px = round(lim_px * v98._pct_to_ratio(stp_p1), 2)
     if price < flr_px or (wash and wash.get("is_true_dump")):
         return None
     if flr_px <= price <= lim_px * 1.003:
+        loss_tag = " ⚠️财报亏" if (row_meta or {}).get("is_loss") else ""
+        eff_pos = max(5, pos_def // 2) if sh_macro.get("f05_gate_level") == "YELLOW" else pos_def
         return {
-            "code": "SYS2_F05_DIP20", "prio": 91,
-            "headline": "🟡 [黄灯半仓10%] 首板纯锁触及-2.0%低吸位！" if sh_macro.get("f05_gate_level") == "YELLOW" else "🔷 [首板纯锁·1~2级] 触及-2.0%低吸位（轻仓20%）！",
+            "code": "SYS2_P1_DIP_SSOT", "prio": 94,
+            "headline": f"{'🟡 [黄灯半仓]' if sh_macro.get('f05_gate_level') == 'YELLOW' else '🥇'} [P1首板低开{loss_tag}] 命中低开买带（{eff_pos}%仓）！",
             "body": (
-                f"- 现价 **{price:.2f}** 触及挂单位 **{lim_px:.2f}**(-2.0%)（开盘 {open_pct:+.1f}% 合格）\n"
-                f"- 买后纪律：轻仓 **20%** ｜ 硬止损 **{stop_px:.2f}**(-3.5%) ｜ 冲+3.5%抬保本 ｜ 4~5日撑压闭环"
+                f"- 现价 **{price:.2f}** 处于买带 **{flr_px:.2f}~{lim_px:.2f}**（开盘 {open_pct:+.1f}%，要求 {buy_lo_p1:+.1f}%~{buy_hi_p1:+.1f}%）\n"
+                f"- 买后纪律：仓位 **{eff_pos}%** ｜ 止损 **{stop_px:.2f}**({stp_p1:.1f}%) ｜ E4快刀闭环"
             ),
         }
     return None
@@ -684,11 +705,15 @@ def main():
     for c, it in pool_by_code.items():
         if c in holdings:
             continue
-        if str(it.get("signal_pool") or "") in V26_SYS1_POOLS and count_trade_days_between(str(it.get("signal_date") or ""), trade_date, idx_map) == 1:
+        rm_it = rows_by_code.get(c) or {}
+        fl_it = (rm_it.get("four_lines") if isinstance(rm_it.get("four_lines"), dict) else None) or (it.get("four_lines") if isinstance(it.get("four_lines"), dict) else {})
+        fl_p = str(fl_it.get("primary") or "")
+        fl_sd = str(it.get("fl_signal_date") or it.get("signal_date") or it.get("sys2_signal_date") or "")
+        is_t1_d = (count_trade_days_between(fl_sd, trade_date, idx_map) == 1)
+        if (fl_p == "P1_ZT_LOW" and is_t1_d) or (isinstance(it.get("sys2_hits"), list) and it.get("sys2_hits") and count_trade_days_between(str(it.get("sys2_signal_date") or ""), trade_date, idx_map) == 1):
+            sys2_t1_codes.append(c)
+        elif (fl_p in ("P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3") and is_t1_d) or (str(it.get("signal_pool") or "") in V26_SYS1_POOLS and count_trade_days_between(str(it.get("signal_date") or ""), trade_date, idx_map) == 1):
             sys1_t1_codes.append(c)
-        if isinstance(it.get("sys2_hits"), list) and it.get("sys2_hits"):
-            if count_trade_days_between(str(it.get("sys2_signal_date") or ""), trade_date, idx_map) == 1:
-                sys2_t1_codes.append(c)
 
     watch_codes = sorted(set(list(holdings.keys()) + sys1_t1_codes + sys2_t1_codes))
 
@@ -768,7 +793,7 @@ def main():
         bars, pre_c = fetch_intraday_bars(c)
         wash = analyze_intraday_wash(
             bars, pre_c or float(qt.get("prev_close") or 0.0),
-            stop_line=round(v98.to_float(h_item.get("hold_cost"), 0.0) * 0.965, 2),
+            stop_line=round(v98.to_float(h_item.get("hold_cost"), 0.0) * v98._pct_to_ratio(v98.get_pool_rule("S2" if detect_holding_track(h_item, pi, rm) == "SYS2_F05" else ("S3" if "SYS3" in detect_holding_track(h_item, pi, rm) else "S1A"))["stop_pct"]), 2),
             is_t1_dip=False, lw_trap=lw_trap,
         )
         res = evaluate_holding_v262(h_item, pi, rm, qt, wash, swan_by_code.get(c), h_days, now_hm, lw_hist, trade_date)

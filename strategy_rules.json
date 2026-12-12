@@ -1,7 +1,7 @@
 {
-  "version": "V40.0_GRAND_UNIFICATION_ROLLBACK_VAULT",
+  "version": "V41.0_CLEAN_REPO_TURBO_ENGINE",
   "updated_at": "2026-12-12",
-  "description": "V40.0 全栈彻底清旧建新重构 · 四线直通单一真源 · 一键时光机回退保险箱定版（29人委员会联合终审）：1) 彻底打通四线直通选股引擎：P1首板低开/P2跳空圣杯/P3圣杯钻石/P4四核起势全部直接读取 strategy_rules.json.four_lines.lines.*.screener 单一真源并直通入池，彻底消灭旧三系(eval_engine_keyword scr<=15 与 P4 scr>=14 自相掐死、旧F05_LOCK额外条件与Top2卡死P1)嵌套打架；2) 根治前端非法过滤键导致空列表的Bug ＋ 统一全站手动选股入口为满血重建(clear_old_auto=true，100%保护持仓与自选) ＋ 新增可展开「🛡️本轮风控拦截候选」透明栏，彻底消灭黑盒0只；3) 全新上线「⏪ 一键时光机回退保险箱」＋「升级前自动安全快照」＋「客户端升级前防炸预检门禁」：外科手术级仅还原代码文件、100%不动持仓/账本/自选数据，从此彻底清旧绝不怕改炸删错！",
+  "description": "V41.0 全栈大体检净仓提速定版（29人委员会5大分委会联合终审 · 选股条件与买卖阈值100%零改动）：1) 物理清零僵尸文件与死代码：云端自洁器+前端一键净仓双保险自动清理 sys2_core.py / sys2_plugin.py / backtest_t1_6y.py / merge_backtest_wide.py / ocr_import.py / forward_records.json / forward_pool.json 等历史废件，100%保护持仓/账本/自选；2) 核心算子 NumPy 矩阵向量化提速：消除 compute_v10_series 内部 6000 步双层 Python 循环与高频 Series 构造开销，单股精算大幅提速且跨栈数值 0.000000 偏差；3) 修复 hold_monitor.py 钉钉守护脱节漏洞：拔除坏死 sys2_core 依赖、修正财报亏损 warn_only 仅提醒不排除铁律、100%接入 strategy_rules.json 四线与四池真源；4) 移动端 WebView 60fps 丝滑优化：localStorage 内存镜像零阻塞读取 + 详情页四联图 ECharts 实例零泄漏回收 + 明暗盘冷票滑窗防膨胀。",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",

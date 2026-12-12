@@ -8,61 +8,60 @@ import urllib.request
 
 import core_v98 as v98
 import laowang_engine as lw_eng
-def _import_first_valid(mod_names, required_attrs):
-    fallback_mod = None
-    for _nm in mod_names:
-        try:
-            _m = __import__(_nm)
-            if fallback_mod is None:
-                fallback_mod = _m
-            if any(hasattr(_m, a) for a in required_attrs):
-                return _m
-        except ImportError:
+# V41.0 仓库废弃旧文件云端自洁白名单（严禁包含任何受保护个人数据文件与 .github/ 目录！）
+DEPRECATED_REPO_FILES = (
+    "sys2_core.py",
+    "sys2_plugin.py",
+    "backtest_t1_6y.py",
+    "merge_backtest_wide.py",
+    "ocr_import.py",
+    "forward_records.json",
+    "forward_pool.json",
+)
+PROTECTED_DATA_FILES = frozenset({
+    "stock_pool.json", "holdings.json", "trade_ledger.json",
+    "holdings_journal.json", "forward_5d_watch.json", "laowang_history.json",
+    "hold_alert_state.json", "strategy_rules.json", "docs/data.json", "docs/charts.json",
+})
+
+
+def purge_deprecated_repo_files() -> list:
+    """V41.0 云端运行时自动清理已废弃的旧僵尸代码与旧账本（配合 system.yml git add -u 一键同步净仓）"""
+    removed = []
+    for rel_p in DEPRECATED_REPO_FILES:
+        if (not rel_p) or rel_p.startswith(".github") or (".." in rel_p) or (rel_p in PROTECTED_DATA_FILES):
             continue
-    if fallback_mod is not None:
-        return fallback_mod
-    raise ImportError(f"无法导入模块: {' / '.join(mod_names)}")
+        if os.path.isfile(rel_p):
+            try:
+                os.remove(rel_p)
+                removed.append(rel_p)
+            except Exception as _rm_err:
+                print(f"ℹ️ 跳过清理 {rel_p}: {_rm_err}", flush=True)
+    if removed:
+        print(f"🧹 [V41.0 自动净仓] 已物理清理 {len(removed)} 个历史废弃文件: {', '.join(removed)}", flush=True)
+    return removed
 
 
-def _get_s2_cfg_parts(mod):
-    raw = {}
-    for _attr in ("SYS2_CONFIG", "V19_3_CONFIG", "V23_CONFIG", "S2_CONFIG", "CONFIG"):
-        _v = getattr(mod, _attr, None)
-        if isinstance(_v, dict) and _v:
-            raw = _v
-            break
-    g_raw = raw.get("global") if isinstance(raw.get("global"), dict) else {}
-    c5_raw = raw.get("COND_F05_LOCK") or raw.get("F05_LOCK") or raw.get("F05") or {}
-    if not isinstance(c5_raw, dict):
-        c5_raw = {}
+def _get_s2_cfg_parts(_mod=None):
+    r_s2 = v98.get_pool_rule("S2")
+    p1_scr = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}).get("screener") or {}
     s2_g = {
-        "min_price": float(g_raw.get("min_price", 2.5)),
-        "min_amt_wan": float(g_raw.get("min_amt_wan", 5000.0)),
+        "min_price": float(p1_scr.get("min_price", 2.5)),
+        "min_amt_wan": float(p1_scr.get("min_amt_wan", 5000.0)),
     }
     s2_c5 = {
-        "default_exit_mode": str(c5_raw.get("default_exit_mode", "M4")),
-        "turnover_max": float(c5_raw.get("turnover_max", 18.0)),
+        "default_exit_mode": str(r_s2.get("default_exit_mode", "M4")),
+        "turnover_max": float(p1_scr.get("turn_max", 10.0)),
     }
-    return raw, s2_g, s2_c5
+    return {}, s2_g, s2_c5
 
 
 def _is_mainboard_safe(code_str):
-    fn = getattr(s2_core, "is_mainboard_code", None)
-    if callable(fn):
-        return bool(fn(code_str))
     c = str(code_str or "").strip()
     return len(c) == 6 and c.startswith(("600", "601", "603", "605", "000", "001", "002", "003"))
 
 
-s2_core = _import_first_valid(("sys2_core", "v19_3_core_strategy"), ("eval_v19_3_two_conditions", "eval_sys2_two_conditions", "SYS2_CONFIG", "V19_3_CONFIG"))
-s2_plug = _import_first_valid(("sys2_plugin", "sys2_plugin_v193"), ("analyze_stock_sys2_v193", "get_sys2_plugin_manifest"))
-_S2_WARNED_FLAGS = set()
-
-
-def _log_s2_once(key, msg):
-    if key not in _S2_WARNED_FLAGS:
-        _S2_WARNED_FLAGS.add(key)
-        print(msg, flush=True)
+s2_core = None
 
 
 def _builtin_is_f05_report_mine_date(date_str: str) -> bool:
@@ -74,11 +73,10 @@ def _builtin_is_f05_report_mine_date(date_str: str) -> bool:
 
 
 def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct=None, sh_bull20=True, sh_ma60_safe=True, mkt_up_ok=True, nuke_safe=True, f05_exit_mode="M4"):
-    """内置 V31.6 首板纯锁 F05 兜底引擎（当仓库 sys2_core.py 缺函数/被误覆盖时自动接管，绝不崩流程）"""
+    """V41.0 原生首板纯锁 F05 引擎（零外部僵尸模块依赖，100%读取 strategy_rules.json 单一真源）"""
     if df_ohlcv is None or len(df_ohlcv) < 65:
         return []
     c = df_ohlcv["close"].to_numpy(dtype=float)
-    o = df_ohlcv["open"].to_numpy(dtype=float)
     h = df_ohlcv["high"].to_numpy(dtype=float)
     l = df_ohlcv["low"].to_numpy(dtype=float)
     v = df_ohlcv["vol"].to_numpy(dtype=float)
@@ -91,7 +89,6 @@ def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct
     is_flat = abs(hi - li) <= max(0.01, ci * 0.001)
     if (not is_zt) or is_flat:
         return []
-    # 必须是首板（昨日非涨停）
     if len(c) >= 3 and c[-3] > 0:
         prev_zt = int(c[-3] * 1.1 * 100.0 + 0.5 + 1e-8) / 100.0
         if c[-2] >= prev_zt - 1e-4 and abs(c[-2] - h[-2]) < 1e-4:
@@ -140,15 +137,6 @@ def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct
 
 
 def _s2_eval_two_conditions(**kwargs):
-    for _fn_nm in ("eval_v19_3_two_conditions", "eval_sys2_two_conditions", "eval_two_conditions", "eval_v23_two_conditions", "eval_sys2_conditions"):
-        _fn = getattr(s2_core, _fn_nm, None)
-        if callable(_fn):
-            try:
-                return _fn(**kwargs) or []
-            except Exception as _e:
-                _log_s2_once("eval_err", f"⚠️ sys2_core.{_fn_nm} 调用异常({_e})，自动切换内置首板纯锁F05兜底引擎")
-                break
-    _log_s2_once("eval_missing", f"⚠️ 检测到仓库 sys2_core.py({getattr(s2_core, '__file__', 'unknown')}) 缺少 eval_v19_3_two_conditions，已自动启用内置首板纯锁F05兜底引擎继续扫描！")
     return _builtin_eval_f05_lock(
         df_ohlcv=kwargs.get("df_ohlcv"),
         code=kwargs.get("code"),
@@ -164,42 +152,23 @@ def _s2_eval_two_conditions(**kwargs):
 
 
 def _s2_eval_hist_dark_3d(cond_id, recent3):
-    _fn = getattr(s2_core, "eval_hist_dark_pool_3d", None)
-    if callable(_fn):
-        try:
-            return _fn(cond_id, recent3)
-        except Exception:
-            pass
     return {"passed": True, "summary": "暗盘历史无异常", "days": len(recent3 or [])}
 
 
 def _s2_rank_candidates(hits_list):
     arr = list(hits_list or [])
-    _fn = getattr(s2_core, "rank_daily_candidates", None)
-    if callable(_fn):
-        try:
-            return _fn(arr)
-        except Exception:
-            pass
     arr.sort(key=lambda h: float((h or {}).get("final_score") or (h or {}).get("score") or 0.0), reverse=True)
     return arr
 
 
 def _s2_get_manifest():
-    _fn = getattr(s2_plug, "get_sys2_plugin_manifest", None)
-    if callable(_fn):
-        try:
-            m = _fn()
-            if isinstance(m, dict) and m:
-                return m
-        except Exception as _e:
-            _log_s2_once("manifest_err", f"⚠️ sys2_plugin.get_sys2_plugin_manifest 异常({_e})，使用内置兜底清单")
+    r_s2 = v98.get_pool_rule("S2")
     return {
         "strategy_id": "sys2_v193",
         "room_name": "🔷 首板纯锁",
         "room_short": "首板纯锁",
-        "room_desc": "V31.6 首板纯锁 F05 狙击彩蛋（次日09:25挂-2.5%深水低吸，4日撑压/卖半骑龙）",
-        "quick_guide": ["仅做非一字首板纯锁F05；次日09:25挂-2.5%深吸，高开>+0.5%或低开<-3.5%弃；破-3.0%硬损。"],
+        "room_desc": f"V41.0 首板纯锁狙击（次日09:25挂{r_s2['limit_buy_pct']:.1f}%深水低吸）",
+        "quick_guide": [f"仅做非一字首板；次日09:25挂{r_s2['limit_buy_pct']:.1f}%低吸，高开>{r_s2['chase_ban_pct']:+.1f}%或低开<{r_s2['buy_floor_pct']:.1f}%弃；破{r_s2['stop_pct']:.1f}%硬损。"],
         "chart_kind": "sys2_4charts",
     }
 
@@ -229,7 +198,7 @@ def _builtin_build_sys2_card(df_ohlcv, q, saved_hits=None, is_t1_watch=False, si
     ruler = {
         "mode": "holding" if is_holding else ("t1_buy" if is_t1_watch else "t0_plan"),
         "title": f"🔷 首板纯锁价格尺（基准 {ref_c:.2f} · 现价 {cur_px:.2f}）",
-        "stage": "🎯 首板纯锁命中 · 挂-2.5%深吸" if matched else "🔎 未命中首板纯锁",
+        "stage": f"🎯 首板纯锁命中 · 挂{r_s2['limit_buy_pct']:.1f}%深吸" if matched else "🔎 未命中首板纯锁",
         "cur_px": cur_px, "stop_line": stp, "buy_lo": b_flr, "buy_hi": b_lim,
         "target_buy_px": b_lim, "sell_lo": s_lo, "sell_hi": s_hi,
         "items": [
@@ -242,7 +211,7 @@ def _builtin_build_sys2_card(df_ohlcv, q, saved_hits=None, is_t1_watch=False, si
     g_lvl = str((sys2_gate or {}).get("f05_gate_level") or "GREEN").upper()
     if not matched:
         st, tone, hl, pos = "NO_MATCH", "wait", "🔎 暂未触发首板纯锁信号", 0
-        act = "当前非低位首板纯锁形态，切回四核波段或超短圣杯视角查看。"
+        act = "当前非低位首板纯锁形态，切回四线作战台查看。"
     elif g_lvl == "RED":
         st, tone, hl, pos = "MACRO_LOCK", "stop", "🔴 首板大盘红锁停手", 0
         act = "个股触发首板纯锁，但大盘总闸亮红锁，严格停手。"
@@ -250,7 +219,7 @@ def _builtin_build_sys2_card(df_ohlcv, q, saved_hits=None, is_t1_watch=False, si
         pos = 10 if g_lvl == "YELLOW" else int(r_s2.get("pos_pct_default", 20))
         st = "T1_WAIT_DIP" if is_t1_watch else "T0_READY"
         tone = "warn" if g_lvl == "YELLOW" else "wait"
-        hl = f"🔷 首板纯锁过关 · {'今日' if is_t1_watch else '明09:25'}挂-2.5%({b_lim:.2f})深吸({pos}%仓)"
+        hl = f"🔷 首板纯锁过关 · {'今日' if is_t1_watch else '明09:25'}挂{r_s2['limit_buy_pct']:.1f}%({b_lim:.2f})深吸({pos}%仓)"
         act = f"次日09:25挂 {b_lim:.2f}({r_s2['limit_buy_pct']:.1f}%) 深水低吸，高开>{b_ban:.2f}或破{b_flr:.2f}弃买，破{stp:.2f}硬损。"
     return {
         "strategy_id": "sys2_v193", "room_name": "🔷 首板纯锁",
@@ -264,16 +233,6 @@ def _builtin_build_sys2_card(df_ohlcv, q, saved_hits=None, is_t1_watch=False, si
 
 
 def _s2_analyze_card(**kwargs):
-    _fn = getattr(s2_plug, "analyze_stock_sys2_v193", None)
-    if callable(_fn):
-        try:
-            card = _fn(**kwargs)
-            if isinstance(card, dict):
-                return card
-        except Exception as _e:
-            _log_s2_once("plug_err", f"⚠️ sys2_plugin.analyze_stock_sys2_v193 异常({_e})，已自动切换内置首板卡片兜底引擎")
-    else:
-        _log_s2_once("plug_missing", "⚠️ 检测到 sys2_plugin 缺少 analyze_stock_sys2_v193，已自动切换内置首板卡片兜底引擎")
     return _builtin_build_sys2_card(
         df_ohlcv=kwargs.get("df_ohlcv"),
         q=kwargs.get("q"),
@@ -298,7 +257,6 @@ POOL_FILE = "stock_pool.json"
 HOLDINGS_FILE = "holdings.json"
 LEDGER_FILE = "trade_ledger.json"
 LW_HISTORY_FILE = lw_eng.HISTORY_FILE
-OCR_RESULT_FILE = "ocr_last_result.json"
 DIAG_REQ_FILE = "diag_req.json"
 HTML_OUT = "docs/index.html"
 DATA_OUT = "docs/data.json"
@@ -1393,7 +1351,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V40.0":
+    if str((prev_row or {}).get("schema_ver") or "") != "V41.0":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -1549,18 +1507,6 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
             row["fl_signal_date"] = item["fl_signal_date"]
     row["need_calc"] = False
     return row
-
-
-def pop_ocr_summary():
-    if not os.path.exists(OCR_RESULT_FILE):
-        return None
-    try:
-        with open(OCR_RESULT_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        os.remove(OCR_RESULT_FILE)
-        return data
-    except Exception:
-        return None
 
 
 def pop_diag_req_codes():
@@ -2527,7 +2473,7 @@ def render_outputs(state_obj, charts_map):
     with open(DATA_OUT, "w", encoding="utf-8") as f:
         json.dump(state_obj, f, ensure_ascii=False, separators=(",", ":"))
     with open(CHARTS_OUT, "w", encoding="utf-8") as f:
-        json.dump(charts_map, f, ensure_ascii=False)
+        json.dump(charts_map, f, ensure_ascii=False, separators=(",", ":"))
     if not os.path.exists(TEMPLATE_FILE):
         print(f"⚠️ 未找到 {TEMPLATE_FILE}，已更新 {DATA_OUT} 与 {CHARTS_OUT}", flush=True)
         return
@@ -2551,7 +2497,8 @@ def main():
     now_str = now_bj.strftime("%m-%d %H:%M")
     now_full_ts = now_bj.strftime("%Y-%m-%d %H:%M:%S")
     from_open = v98.calc_from_open(now_bj)
-    ocr_info = pop_ocr_summary()
+    purge_deprecated_repo_files()
+    ocr_info = None
     diag_req_codes = pop_diag_req_codes()
 
     _idx_qts = v98.fetch_qt_batch(["sh000001", "sh000852"])
@@ -2796,7 +2743,7 @@ def main():
 
     if not pool:
         render_outputs({
-            "version": "V40.0_GRAND_UNIFICATION_ROLLBACK_VAULT", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
+            "version": "V41.0_CLEAN_REPO_TURBO_ENGINE", "strategy_rules": v98.STRATEGY_RULES, "update_time": now_str, "trade_date": trade_date,
             "tech_date": trade_date, "tech_ts": now_full_ts, "scan_ts": scan_ts,
             "lw_date": trade_date, "lw_hub": prev_lw_hub, "time_phase": time_phase,
             "vol_ratio": round(float(vol_ratio), 4), "sh_close": f"{idx_info['close']:.2f}",
@@ -2857,10 +2804,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V40.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V41.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V40.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V41.0" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -3330,7 +3277,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V40.0",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "need_calc": False, "schema_ver": "V41.0",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3374,6 +3321,7 @@ def main():
     if pool_dirty:
         save_pool(pool)
     if lw_hist_dirty:
+        lw_eng.prune_stale_lw_stocks(lw_hist, [x.get('code') for x in pool] + list(holdings_vault.keys()), trade_date)
         lw_eng.save_lw_history(lw_hist, LW_HISTORY_FILE)
 
     vault_sync_dirty = False
@@ -3487,7 +3435,7 @@ def main():
     _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
 
     state_obj = {
-        "version": "V40.0_GRAND_UNIFICATION_ROLLBACK_VAULT",
+        "version": "V41.0_CLEAN_REPO_TURBO_ENGINE",
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
         "recent_consec_losses": recent_consec_losses,
