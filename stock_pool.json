@@ -384,30 +384,6 @@
     "pool_cohort": "YESTERDAY_T1"
   },
   {
-    "code": "605358",
-    "name": "立昂微",
-    "group": "🥈四核2级·次强(正交启)",
-    "source": "auto",
-    "added_date": "2026-12-10",
-    "hit_times": 1,
-    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 29.55,
-    "res_price": 32.07,
-    "signal_pool": "ORTHO_QI",
-    "signal_date": "2026-12-10",
-    "signal_close": 30.77,
-    "signal_score": 52,
-    "signal_stop": 29.55,
-    "signal_word": "四核2级·正交启",
-    "signal_reason": "主图+量资筹+强弱雷达",
-    "signal_prime5": false,
-    "signal_pct": 6.25,
-    "signal_win": 56.3,
-    "signal_turn": 4.4,
-    "real_industry": "半导体",
-    "pool_cohort": "YESTERDAY_T1"
-  },
-  {
     "code": "001393",
     "name": "维通利",
     "group": "🥇四核1级·最强(低灯启)",
@@ -439,47 +415,6 @@
       "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
     },
     "hold_dd_pct": 3.5,
-    "pool_cohort": "YESTERDAY_T1"
-  },
-  {
-    "code": "002406",
-    "name": "远东传动",
-    "group": "🔷首板纯锁·挂-2.5%深吸",
-    "source": "auto_sys2",
-    "added_date": "2026-12-10",
-    "hit_times": 1,
-    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
-    "def_price": 6.52,
-    "res_price": 7.02,
-    "sys2_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "code": "002406",
-        "name": "远东传动",
-        "close": 6.89,
-        "score": 90.4,
-        "final_score": 90.4,
-        "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 6.99,
-        "pos_250": 43.3,
-        "gain60": 1.8,
-        "udv10": 1.48,
-        "stop_hard_px": 6.52,
-        "exit_mode": "M4",
-        "hist_dark_audit": {
-          "passed": true,
-          "summary": "暗盘历史无异常",
-          "days": 0
-        }
-      }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-10",
-    "sys2_signal_close": 6.89,
-    "sys2_score": 90.4,
-    "real_industry": "汽车零部件",
     "pool_cohort": "YESTERDAY_T1"
   },
   {
