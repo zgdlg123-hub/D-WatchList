@@ -1,53 +1,5 @@
 [
   {
-    "code": "002457",
-    "name": "青龙管业",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-11"
-  },
-  {
-    "code": "002232",
-    "name": "启明信息",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-11"
-  },
-  {
-    "code": "001255",
-    "name": "博菲电气",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-11"
-  },
-  {
-    "code": "600895",
-    "name": "张江高科",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-11"
-  },
-  {
-    "code": "600589",
-    "name": "大位科技",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-11"
-  },
-  {
-    "code": "002383",
-    "name": "合众思壮",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-11"
-  },
-  {
     "code": "001390",
     "name": "古麒绒材",
     "group": "🥈四核2级·次强(正交启)",
@@ -573,33 +525,6 @@
     "intraday_status": "OLD",
     "intraday_dropped_hm": "14:40",
     "intraday_first_hm": "14:40"
-  },
-  {
-    "code": "002419",
-    "name": "天虹股份",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-10",
-    "real_industry": "商业贸易"
-  },
-  {
-    "code": "600189",
-    "name": "泉阳泉",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-10",
-    "real_industry": "软饮料"
-  },
-  {
-    "code": "600172",
-    "name": "黄河旋风",
-    "group": "手动自选",
-    "source": "manual",
-    "user_added": true,
-    "added_date": "2026-12-10",
-    "real_industry": "磨具磨料"
   },
   {
     "code": "600684",
