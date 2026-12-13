@@ -1,7 +1,7 @@
 {
-  "version": "V45.4_DYNAMIC_PUSH_MULTI_BULL_SSOT",
-  "updated_at": "2026-12-13 22:22:00",
-  "description": "V45.4 全天候精细水位跃迁持续推送(竞价定调/浅吸上沿/深水黄金甜区/破下沿撤单/V反夺均线/拉离勿追/10:15&10:30硬关窗) × 🐂真牛随时买最多4轮持续强提醒 × 持仓5级阶梯预警 × 东财实时主力净流同屏 × 15:02收盘明日备战自动推送",
+  "version": "V45.5_TOP5_DIRECT_PICK_PREOPEN_REF_SSOT",
+  "updated_at": "2026-12-14 05:10:00",
+  "description": "V45.5 置顶今日实盘直选Top5总卡(2主仓+3替补·盘中状态呼吸灯) × 盘前00:00~09:15跨日昨收基准价&真实距压防错位锁 × 唯一皇冠制&每行重复标签大减负 × 全站大白话&买带附涨跌幅 × 右侧空间防切字",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -287,8 +287,8 @@
       "P1_ZT_LOW": {
         "priority": 3,
         "role": "main",
-        "role_cn": "四线主战·首板低开",
-        "badge": "P1 首板",
+        "role_cn": "主力3线·首板回踩",
+        "badge": "P1 首板回踩",
         "name": "首板低开四金",
         "buy_lo_pct": -2.5,
         "buy_hi_pct": -1.0,
@@ -334,8 +334,8 @@
       "P2_GAP_K3": {
         "priority": 1,
         "role": "main",
-        "role_cn": "四线主战·跳空圣杯",
-        "badge": "P2 跳空",
+        "role_cn": "主力1线·跳空强势",
+        "badge": "P2 跳空强势",
         "name": "跳空不补圣杯",
         "buy_lo_pct": -3.5,
         "buy_hi_pct": 0.0,
@@ -391,8 +391,8 @@
       "P3_GRAIL_D": {
         "priority": 4,
         "role": "observe",
-        "role_cn": "纯观察·实盘休战不抢槽",
-        "badge": "P3 钻石",
+        "role_cn": "纯观察室·休战不抢仓",
+        "badge": "P3 纯观察",
         "name": "超短圣杯钻石核",
         "buy_lo_pct": -2.8,
         "buy_hi_pct": -1.0,
@@ -435,8 +435,8 @@
       "P4_QUAD_K3": {
         "priority": 2,
         "role": "main",
-        "role_cn": "四线主战·四核起势",
-        "badge": "P4 起势",
+        "role_cn": "主力2线·温和起势",
+        "badge": "P4 温和起势",
         "name": "四核纯血起势",
         "buy_lo_pct": -3.5,
         "buy_hi_pct": -1.0,
@@ -608,7 +608,8 @@
     "sweet_zone_bonus": 2.5,
     "em_inflow_bonus": 2.0,
     "scr_dense_optimal_max": 12.0,
-    "scr_medium_max": 16.5
+    "scr_medium_max": 16.5,
+    "top_direct_pick_n": 5
   },
   "diag_6dim_v43": {
     "enabled": true,
@@ -736,5 +737,15 @@
     },
     "inject_eastmoney_flow": true,
     "same_tick_batch_merge": true
+  },
+  "v455_top5_clean_ui": {
+    "enabled": true,
+    "top_direct_pick_count": 5,
+    "main_slots": 2,
+    "backup_slots": 3,
+    "unique_crown_only_top2": true,
+    "dedup_row_fixed_tags": true,
+    "show_band_pct_inline": true,
+    "preopen_strict_quote_date_lock": true
   }
 }

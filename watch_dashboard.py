@@ -1367,7 +1367,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -1459,7 +1459,10 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
         _zt_p = float(rt.get("zt_price") or 0.0)
         _hi_p = float(rt.get("high") or px)
         row["is_zt"] = bool((_zt_p > 0 and px >= _zt_p - 1e-4 and abs(px - _hi_p) <= 1e-4) or (chg is not None and chg >= 9.5 and abs(px - _hi_p) <= max(0.01, px * 0.001)))
-        if rt.get("open"):
+        _rt_d = str(rt.get("date") or "").strip()[:10]
+        _sig_d = str((item or {}).get("fl_signal_date") or row.get("fl_signal_date") or row.get("signal_date") or row.get("tech_date") or "").strip()[:10]
+        _is_stale_t0_snap = bool(_rt_d and _sig_d and _rt_d <= _sig_d and bool(rt.get("is_pre_open")))
+        if rt.get("open") and not _is_stale_t0_snap:
             row["day_open"] = round(float(rt["open"]), 2)
             if prev_c > 0:
                 row["day_open_pct"] = round((float(rt["open"]) - prev_c) / prev_c * 100.0, 2)
@@ -2537,28 +2540,28 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
         if primary == "P2_GAP_K3":
             if (is_thu_fri and (turn_v <= 6.0 or di5_gene)) or (is_wed_to_fri and di5_gene):
                 win_pct = float(lc.get("elite_win_pct") or 82.1) if is_thu_fri else 79.5
-                tier_rank, tier_badge = 1, "👑极品"
+                tier_rank, tier_badge = 1, "极品"
             elif tgt_dow in (2, 3, 4, 5):
                 win_pct = float(lc.get("win_pct") or 78.0)
-                tier_rank, tier_badge = 1, "🥇主战"
+                tier_rank, tier_badge = 1, "主力"
             else:
                 tier_rank, tier_badge = 4, "⏸️周一休战"
         elif primary == "P4_QUAD_K3":
             if r0 >= 84.0 and di5_gene:
                 win_pct = float(lc.get("elite_win_pct") or 79.2)
-                tier_rank, tier_badge = 1, "👑极品"
+                tier_rank, tier_badge = 1, "极品"
             else:
                 win_pct = float(lc.get("win_pct") or 77.0)
-                tier_rank, tier_badge = 2, "🥇优选"
+                tier_rank, tier_badge = 2, "优选"
         elif primary == "P1_ZT_LOW":
             if tgt_dow == 5:
                 tier_rank, tier_badge = 4, "⏸️周五让槽"
             elif r0 >= 86.0 or len(hits) >= 2 or "💰暗盘吸" in overlays:
                 win_pct = float(lc.get("elite_win_pct") or 74.4)
-                tier_rank, tier_badge = 1, "👑极品"
+                tier_rank, tier_badge = 1, "极品"
             else:
                 win_pct = float(lc.get("win_pct") or 72.5)
-                tier_rank, tier_badge = 2, "🥇优选"
+                tier_rank, tier_badge = 2, "优选"
         elif primary == "P3_GRAIL_D":
             win_pct = float(lc.get("elite_win_pct") or 74.0) if (di5_gene or "💰暗盘吸" in overlays) else float(lc.get("win_pct") or 72.2)
             tier_rank, tier_badge = ((2, "🥇优选") if (di5_gene or "💰暗盘吸" in overlays) else (3, "🛡️补位")) if is_thu_fri else (4, "⏸️休战")
