@@ -1,7 +1,7 @@
 {
-  "version": "V43.0_UNIFIED_BRAIN_TOP2_SSOT",
-  "updated_at": "2026-12-13 10:25:00",
-  "description": "V43.0 全栈唯一终审大脑×分排合一Top2掐尖评分×真六维100分大白话诊股×钉钉SW3卖法100%联动宪法（0改动三剑核心选股条件 · 0触碰个人资产）",
+  "version": "V43.1_TIMELOCK_SETTLEMENT_LEDGER_SSOT",
+  "updated_at": "2026-12-13 12:25:00",
+  "description": "V43.1 全时段买点时钟锁(10:15/10:30死水断电+真牛随时买金标) × 昨选今日4时段动态战绩与15:00收盘结算大屏 × 实盘统计账本逐笔可删可改价全栈同步宪法（0改动三剑核心选股条件 · 0触碰个人资产）",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -617,5 +617,52 @@
       "fund": 15,
       "risk": 15
     }
+  },
+  "buy_clock_lock_v431": {
+    "enabled": true,
+    "golden_start_hm": "09:25",
+    "golden_end_hm": "09:40",
+    "p1_cutoff_hm": "10:15",
+    "p2_p4_cutoff_hm": "10:30",
+    "diag_dip_cutoff_hm": "10:30",
+    "dead_water_veto_score_cap": 49,
+    "true_bull_anytime": {
+      "enabled": true,
+      "window_start_hm": "09:30",
+      "window_end_hm": "14:30",
+      "min_score_100": 84,
+      "max_scr": 12.5,
+      "max_ov05_pct": 10.0,
+      "min_up_space_pct": 8.0,
+      "min_vr5": 1.8,
+      "min_chg_pct": 2.0,
+      "max_chg_pct": 6.8,
+      "require_above_vwap": true,
+      "max_vwap_chase_pct": 1.2,
+      "require_positive_dark_or_em": true,
+      "badge": "🐂真牛随时买·爆量破压"
+    },
+    "settlement_modes": [
+      {
+        "id": "GOLD_0925",
+        "name": "👑 09:25~09:40 黄金窗实盘价",
+        "tag": "09:25实盘定调 · 零水分主视角"
+      },
+      {
+        "id": "PB_1030",
+        "name": "🔔 09:40~10:30 二次回踩接回价",
+        "tag": "10:30前冲高首回踩"
+      },
+      {
+        "id": "DEAD_AFTER",
+        "name": "☠️ 10:30后 过时死水对照档",
+        "tag": "反面教材 · 验证过时阴跌必亏"
+      },
+      {
+        "id": "LOW_THEORY",
+        "name": "📐 今日最低价低吸(理论上限)",
+        "tag": "最低价低吸 · 理论值"
+      }
+    ]
   }
 }

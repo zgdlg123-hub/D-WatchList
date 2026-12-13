@@ -518,11 +518,68 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
     return None
 
 
+def evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_gate):
+    """V43.1 全站唯一允许 09:30~14:30 盘中右侧随时介入的「🐂真牛随时买·爆量破压」6重共振硬核引擎"""
+    bcfg = ((v98.STRATEGY_RULES.get("buy_clock_lock_v431") or {}).get("true_bull_anytime")) or {}
+    if not bool(bcfg.get("enabled", True)):
+        return None
+    if not (g3_gate or {}).get("allow_open", False):
+        return None
+    if not (9 * 60 + 30 <= now_hm <= 14 * 60 + 30):
+        return None
+    if news_swan or not qt or qt.get("close", 0) <= 0:
+        return None
+    if row_meta.get("has_fatal_risk") or row_meta.get("bad_red_tags") or row_meta.get("has_gong_today"):
+        return None
+    price = float(qt["close"])
+    prev_c = float(qt.get("prev_close") or 0.0)
+    if prev_c <= 0:
+        return None
+    chg = (price - prev_c) / prev_c * 100.0
+    if not (float(bcfg.get("min_chg_pct", 2.0)) <= chg <= float(bcfg.get("max_chg_pct", 6.8))):
+        return None
+    da = (row_meta.get("deep_audit") or {}) if isinstance(row_meta.get("deep_audit"), dict) else {}
+    d6 = (row_meta.get("diag_6d") or {}) if isinstance(row_meta.get("diag_6d"), dict) else {}
+    uv = (row_meta.get("unified_verdict") or {}) if isinstance(row_meta.get("unified_verdict"), dict) else {}
+    sc100 = float(uv.get("score_100") or row_meta.get("r0_score") or d6.get("total") or 0.0)
+    scr_v = float(da.get("scr") or row_meta.get("scr") or 99.0)
+    ov05_v = float(da.get("ov_0_5_pct") if da.get("ov_0_5_pct") is not None else 99.0)
+    up_sp = float(da.get("up_space_pct") if da.get("up_space_pct") is not None else (row_meta.get("eff_res_dist") or 0.0))
+    vr5_v = float(row_meta.get("vol_ratio5") or row_meta.get("vr5") or 1.0)
+    if sc100 < float(bcfg.get("min_score_100", 84)) or scr_v > float(bcfg.get("max_scr", 12.5)):
+        return None
+    if ov05_v > float(bcfg.get("max_ov05_pct", 10.0)) or up_sp < float(bcfg.get("min_up_space_pct", 8.0)) or vr5_v < float(bcfg.get("min_vr5", 1.8)):
+        return None
+    if wash:
+        if (not wash.get("above_vwap")) or wash.get("is_true_dump"):
+            return None
+        vwap_px = float(wash.get("last_avg") or price)
+        if vwap_px > 0 and ((price - vwap_px) / vwap_px * 100.0) > float(bcfg.get("max_vwap_chase_pct", 1.2)):
+            return None
+    lw3 = (row_meta.get("lw_3layer") or {}) if isinstance(row_meta.get("lw_3layer"), dict) else {}
+    if lw3.get("has_lw") and (lw3.get("tier") == "red" or float(lw3.get("ap_wan") or 0.0) < 0.0):
+        return None
+    if not lw3.get("has_lw") and float(row_meta.get("net_flow_t0") or 0.0) <= 0.0:
+        return None
+    stop_px = round(price * 0.970, 2)
+    return {
+        "code": "TRUE_BULL_ANYTIME_V431", "prio": 96,
+        "headline": f"🐂 [真牛随时买·爆量破压] 09:30~14:30盘中6重共振达标（{sc100:.0f}分）！",
+        "body": (
+            f"- 现价 **{price:.2f}**({chg:+.2f}%) 稳站分时均价黄线之上 ｜ 量比 **{vr5_v:.1f}x** ｜ 单峰SCR **{scr_v:.1f}** ｜ 头顶净空 **+{up_sp:.1f}%**\n"
+            f"- 唯一买法：贴分时均价黄线 **+0.5%~+1.0%内** 右侧直接介入（跌破分时黄线或超+7%不追） ｜ 买后SW3止损 **{stop_px:.2f}**(-3.0%)"
+        ),
+    }
+
+
 def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
     if not (g3_gate or {}).get("allow_open", False):
         return None
     if now_hm < 9 * 60 + 25 or not qt or qt.get("close", 0) <= 0:
         return None
+    # V43.1 死水断电硬锁：过了 10:30 严禁再推任何隔夜低吸买点（仅允许盘中6重共振真牛突破信号）！
+    if now_hm > 10 * 60 + 30:
+        return evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_gate)
     # V41.0 财报亏损 warn_only 铁律：仅醒目提醒(⚠️财报亏)，绝不静默拦截！
     if news_swan or row_meta.get("has_fatal_risk") or row_meta.get("bad_red_tags"):
         return None

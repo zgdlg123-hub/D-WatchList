@@ -362,7 +362,7 @@ console.log("JS_SSOT_OK", lim, stp);
         and "_timeouts = (4.0, 5.5, 7.5)" in core_src
         and "_EM_FAILS >= 24" in core_src
         and "failed_batches" in wd_src
-        and 'schema_ver") !== "V43.0"' in html_src
+        and 'schema_ver") !== "V43.1"' in html_src
         and "09:26+09:30 双挂单" not in html_src
         and "双挂单分批低吸尺" not in html_src,
         "V42.3.1+ 零漏扫3次退避重试 + 默认2仓掐尖 + 废除半仓接针一次性限价直买(<=+0.3%) 全栈 100% 就绪"
@@ -444,12 +444,48 @@ console.log("JS_SSOT_OK", lim, stp);
         f"正相关与风控自动熔断 100% 严丝合缝 (单峰SCR9.8={d_good_lw['total']} > 发散SCR24.5={d_loose_scr['total']} | 明拉暗砸={d_red_lw['total']}<=39 | 负暗盘={d_neg_ap['total']}<=49 | 破位红牌={d_red_tag['total']}<=49)"
     )
 
+    print("\n=== [8/8] V43.1 全时段买点时钟锁 × 昨选今日4时段动态结算大屏 × 实盘可改可删账本门禁 ===")
+    check(
+        "buy_clock_lock_v431" in rules
+        and rules["buy_clock_lock_v431"].get("p1_cutoff_hm") == "10:15"
+        and rules["buy_clock_lock_v431"].get("p2_p4_cutoff_hm") == "10:30"
+        and len(rules["buy_clock_lock_v431"].get("settlement_modes") or []) == 4,
+        "strategy_rules.json 已挂载 buy_clock_lock_v431 (P1 10:15关窗 / P2&P4 10:30关窗 / 真牛随时买 / 4档结算标尺)"
+    )
+    check(
+        "function evalTrueBullAnytimeJs(" in html_src
+        and "function getStockBuyTimingGuideV431(" in html_src
+        and "⚪过${_cutoffHmStr}死水·禁买" in html_src
+        and "🐂真牛随时买·爆量破压" in html_src,
+        "dashboard_template.html 已挂载 P1(10:15)/P2&P4(10:30) 过点死水自动熄灯锁与 6 重共振「🐂真牛随时买」引擎"
+    )
+    check(
+        'id="liveSettlementModal"' in html_src
+        and "function renderLiveSettlementBoard(" in html_src
+        and "GOLD_0925" in html_src and "PB_1030" in html_src and "DEAD_AFTER" in html_src and "LOW_THEORY" in html_src,
+        "dashboard_template.html 已挂载「📊 昨选今日4时段动态战绩与15:00收盘结算大屏」(含长图导出)"
+    )
+    check(
+        'id="realLedgerModal"' in html_src
+        and "function saveEditedLedgerItem(" in html_src
+        and "function deleteLedgerItem(" in html_src
+        and '"trade_ledger": trade_ledger_snapshot' in wd_src,
+        "watch_dashboard.py + dashboard_template.html 已打通「📒 实盘统计账本」逐笔改价、删除测试单与云端双账本同步"
+    )
+    if os.path.exists("hold_monitor.py"):
+        with open("hold_monitor.py", "r", encoding="utf-8") as _hmf3:
+            hm_s3 = _hmf3.read()
+        check(
+            "def evaluate_true_bull_anytime_v431(" in hm_s3 and "if now_hm > 10 * 60 + 30:" in hm_s3,
+            "hold_monitor.py 钉钉/企微守护已同步 10:30 低吸断电锁与 09:30~14:30 真牛随时买突破提醒"
+        )
+
     print("\n" + "=" * 64)
     if errors:
         print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")
         sys.exit(1)
     else:
-        print("✅ 全部 7 关 24 场景自动化打假门禁 100% PASS（0 残留 · 0.00 元跨栈偏差 · 分排合一 · 改1行全栈自动联动）！")
+        print("✅ 全部 8 关 28 场景自动化打假门禁 100% PASS（0 残留 · 0.00 元跨栈偏差 · 时钟锁+结算大屏+可改删账本全绿）！")
         sys.exit(0)
 
 

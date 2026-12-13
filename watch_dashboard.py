@@ -3524,16 +3524,29 @@ def main():
             save_pool(pool)
 
     recent_consec_losses = 0
+    trade_ledger_snapshot = []
+    holdings_journal_snapshot = []
     if os.path.exists(LEDGER_FILE):
         try:
             with open(LEDGER_FILE, "r", encoding="utf-8") as _lf:
                 _ld = json.load(_lf)
             if isinstance(_ld, list):
-                for _tr in _ld:
+                trade_ledger_snapshot = [x for x in _ld if isinstance(x, dict)]
+                for _tr in trade_ledger_snapshot:
+                    if bool(_tr.get("is_test")):
+                        continue
                     if v98.to_float(_tr.get("net_pct"), 0.0) <= 0:
                         recent_consec_losses += 1
                     else:
                         break
+        except Exception:
+            pass
+    if os.path.exists("holdings_journal.json"):
+        try:
+            with open("holdings_journal.json", "r", encoding="utf-8") as _jf:
+                _jd = json.load(_jf)
+            if isinstance(_jd, dict) and isinstance(_jd.get("records"), list):
+                holdings_journal_snapshot = [x for x in _jd["records"] if isinstance(x, dict)]
         except Exception:
             pass
 
@@ -3574,7 +3587,10 @@ def main():
         "time_phase": time_phase,
         "vol_ratio": round(float(vol_ratio), 4),
         "sh_close": f"{idx_info['close']:.2f}",
+        "sh_prev_close": f"{float(sh_quote.get('prev_close') or (idx_info['close'] / (1.0 + idx_info['pct'] / 100.0) if abs(100.0 + idx_info['pct']) > 1e-3 else idx_info['close'])):.2f}" if sh_quote else f"{idx_info['close']:.2f}",
         "sh_pct": f"{idx_info['pct']:+.2f}",
+        "trade_ledger": trade_ledger_snapshot[:300],
+        "holdings_journal": holdings_journal_snapshot[:300],
         "sh_open_pct": sh_open_pct,
         "z1k_open_pct": z1k_open_pct,
         "sh_ma20": sh_ma20,
