@@ -140,7 +140,7 @@ def main():
             print(f"  [FAIL] {msg}")
             errors.append(msg)
 
-    print(f"审计目标[Gate-V45.1.3]: rules={rules_path} | core={core_path} | wd={wd_path} | html={html_path}")
+    print(f"审计目标[Gate-V45.1.4]: rules={rules_path} | core={core_path} | wd={wd_path} | html={html_path}")
     print("=== [1/5] 配置真源与前后端语法校验 ===")
     with open(rules_path, "r", encoding="utf-8") as f:
         rules = json.load(f)
@@ -530,12 +530,23 @@ console.log("JS_SSOT_OK", lim, stp);
             "build_android_project.py v2.0.0 (修复 .json.txt 全文件选择器 + Fold8 Ultra 双屏不断流 + SW3 后台守护)全绿"
         )
 
+
+    print("\n=== [10/10] V45.1 云端极速引擎 × 四线三账合一(共选/可用/观察)透明明细门禁 ===")
+    check(
+        "v451_cloud_turbo_detail" in rules
+        and "gh_actions_direct_qq" in core_src
+        and "COMPAT_SCHEMA_VERS" in wd_src
+        and "usable_cnt" in wd_src
+        and "totalCounts" in html_src and "obsCounts" in html_src and "_applyFreshCloudData" in html_src,
+        "V45.1 云端4倍极速引擎 + 四线共选/可用/观察三账合一透明明细 + 秒级直探上屏全栈就绪"
+    )
+
     print("\n" + "=" * 64)
     if errors:
         print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")
         sys.exit(1)
     else:
-        print("✅ 全部 9 关全栈单一真源(SSOT)自动化打假门禁 100% PASS（0 残留 · 0.00 元跨栈偏差 · 时钟锁+结算大屏+可改删账本全绿）！")
+        print("✅ 全部 10 关全栈单一真源(SSOT)自动化打假门禁 100% PASS（0 残留 · 0.00 元跨栈偏差 · 时钟锁+结算大屏+可改删账本全绿）！")
         sys.exit(0)
 
 
