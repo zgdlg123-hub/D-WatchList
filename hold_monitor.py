@@ -32,10 +32,17 @@ DATA_FILE = "docs/data.json"
 ALERT_STATE_FILE = "hold_alert_state.json"
 NEWS_RADAR_OUT = "docs/news_radar.json"
 
-DINGTALK_WEBHOOK = os.environ.get("DINGTALK_WEBHOOK", "").strip()
-DINGTALK_SECRET = os.environ.get("DINGTALK_SECRET", "").strip()
+DINGTALK_WEBHOOK = (
+    os.environ.get("DINGTALK_WEBHOOK", "").strip()
+    or os.environ.get("DING_WEBHOOK", "").strip()
+)
+DINGTALK_SECRET = (
+    os.environ.get("DINGTALK_SECRET", "").strip()
+    or os.environ.get("DING_SECRET", "").strip()
+)
 PUSHPLUS_TOKEN = os.environ.get("PUSHPLUS_TOKEN", "").strip()
 WECOM_WEBHOOK = os.environ.get("WECOM_WEBHOOK", "").strip()
+TEST_PUSH = os.environ.get("TEST_PUSH", "false").strip().lower() in ("true", "1", "yes", "on")
 RISK_MODE = os.environ.get("RISK_MODE", os.environ.get("V19_RISK_MODE", "conservative")).strip().lower()
 EVENT_NAME = os.environ.get("GITHUB_EVENT_NAME", "manual").strip()
 
@@ -359,9 +366,16 @@ def push_dingtalk(title, md_text):
         sign_str = f"{ts}\n{DINGTALK_SECRET}".encode("utf-8")
         sign = urllib.parse.quote_plus(base64.b64encode(hmac.new(DINGTALK_SECRET.encode("utf-8"), sign_str, digestmod=hashlib.sha256).digest()))
         url = f"{url}{'&' if '?' in url else '?'}timestamp={ts}&sign={sign}"
+    kw_tail = "\n\n---\n> 守护标识：驾驶舱 · 盯盘 · 监控 · 预警 · 策略 · 股票 · 提醒 · 通知"
+    full_md = md_text if ("驾驶舱" in md_text and "盯盘" in md_text) else (md_text + kw_tail)
+    safe_title = title if ("盯盘" in title or "驾驶舱" in title) else f"[驾驶舱盯盘] {title}"
     try:
-        r = requests.post(url, json={"msgtype": "markdown", "markdown": {"title": title, "text": md_text}}, timeout=8)
-        return r.ok and (r.json().get("errcode", 0) == 0)
+        r = requests.post(url, json={"msgtype": "markdown", "markdown": {"title": safe_title, "text": full_md}}, timeout=8)
+        j = r.json() if r.content else {}
+        if r.ok and j.get("errcode", 0) == 0:
+            return True
+        print(f"⚠️ 钉钉推送返回非0状态: {j}", flush=True)
+        return False
     except Exception as e:
         print(f"钉钉推送失败: {e}", flush=True)
         return False
@@ -371,8 +385,16 @@ def push_pushplus(title, md_text):
     if not PUSHPLUS_TOKEN:
         return False
     try:
-        r = requests.post("https://www.pushplus.plus/send", json={"token": PUSHPLUS_TOKEN, "title": title, "content": md_text, "template": "markdown"}, timeout=8)
-        return r.ok and (r.json().get("code") == 200)
+        r = requests.post(
+            "https://www.pushplus.plus/send",
+            json={"token": PUSHPLUS_TOKEN, "title": str(title)[:90], "content": md_text, "template": "markdown"},
+            timeout=10,
+        )
+        j = r.json() if r.content else {}
+        if r.ok and j.get("code") == 200:
+            return True
+        print(f"⚠️ 微信PushPlus返回异常: {j}", flush=True)
+        return False
     except Exception as e:
         print(f"微信PushPlus推送失败: {e}", flush=True)
         return False
@@ -493,6 +515,17 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             "headline": f"🛡️ [{line_cn}] 冲+{split_half_pct:.1f}%后回踩保本线({be_px:.2f}) · 清仓锁利",
             "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落触及 +{be_px_pct:.1f}% 保本垫 {be_px:.2f}（当前 {pnl:+.1f}%），绝不让盈利单变亏损！",
         }
+
+    vg_cfg = v98.get_vwap_guard()
+    if bool(vg_cfg.get("enabled", True)) and now_hm >= 10 * 60 + 30 and pnl < 0.0 and wash:
+        vwap_px = float(wash.get("last_avg") or 0.0)
+        vg_drop = float(vg_cfg.get("drop_pct", 0.8))
+        if vwap_px > 0 and price < vwap_px * (1.0 - vg_drop / 100.0):
+            return {
+                "code": "SW3_VWAP_LOSS_GUARD", "prio": 93,
+                "headline": f"⚠️ [{line_cn}] 10:30后浮亏跌破分时均价({vwap_px:.2f}) · 防大面预警({pnl:+.1f}%)",
+                "body": f"现价 {price:.2f} 处于浮亏且跌破分时均价黄线 {vwap_px:.2f} 超 {vg_drop:.1f}%，谨防午后阴跌扩大亏损！",
+            }
 
     red_tags = list((row_meta or {}).get("bad_red_tags") or [])
     if red_tags:
@@ -624,28 +657,36 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
     open_p = float(qt.get("open") or qt["close"])
     price = float(qt["close"])
     open_pct = (open_p - sig_close) / sig_close * 100.0
-    if open_pct < buy_lo_pct or open_pct > float(r_cfg.get("chase_ban_pct", max(buy_hi_pct, 1.5))):
+    max_open_allow = max(float(r_cfg.get("chase_ban_pct", 1.5)), buy_hi_pct + 3.5)
+    if open_pct < buy_lo_pct or open_pct > max_open_allow:
         return None
 
-    lim_px = round(sig_close * v98._pct_to_ratio(lim_pct), 2)
+    eff_hi_pct = buy_hi_pct if fl_lc else max(lim_pct, buy_hi_pct)
     flr_px = round(sig_close * v98._pct_to_ratio(buy_lo_pct), 2)
-    hi_px = round(sig_close * v98._pct_to_ratio(buy_hi_pct), 2)
-    stop_px = round(lim_px * v98._pct_to_ratio(stp_pct), 2)
-    if price < flr_px or (wash and wash.get("is_true_dump")):
+    hi_px = round(sig_close * v98._pct_to_ratio(eff_hi_pct), 2)
+    anc_px = round((flr_px + hi_px) / 2.0, 2)
+    stop_px = round(anc_px * v98._pct_to_ratio(stp_pct), 2)
+    split_px = round(anc_px * 1.035, 2)
+    if price < flr_px * 0.996 or (wash and wash.get("is_true_dump")):
         return None
 
-    direct_buy = (buy_lo_pct <= open_pct <= buy_hi_pct) and (now_hm <= 9 * 60 + 40)
-    dip_touch = (flr_px <= price <= max(lim_px, hi_px) * 1.002)
-    if direct_buy or dip_touch:
+    in_band_now = (flr_px <= price <= hi_px * 1.002)
+    direct_buy = (buy_lo_pct <= open_pct <= buy_hi_pct) and in_band_now and (now_hm <= 9 * 60 + 40)
+    pullback_buy = in_band_now and (not direct_buy) and (now_hm <= 10 * 60 + 30)
+    if direct_buy or pullback_buy:
         tmeta = v98.SYS1_PLUGIN_CONFIG["tier_meta"].get(pt, {})
         eng_cn = str(fl_lc.get("badge") or f"{tmeta.get('icon', '🏆')}{tmeta.get('cn_name', pt or fl_pri)}")
         loss_tag = " ⚠️财报亏" if row_meta.get("is_loss") else ""
+        left_m = max(0, 10 * 60 + 30 - now_hm)
+        act_lbl = "09:25竞价入带可买" if direct_buy else f"早盘回踩进吸区(剩{left_m}分)"
+        code_tag = f"SYS1_BUY_{fl_pri or pt}" if direct_buy else f"SYS1_PB_{fl_pri or pt}"
         return {
-            "code": f"SYS1_BUY_{fl_pri or pt}", "prio": 93,
-            "headline": f"{'🟡[黄灯半仓]' if str((g3_gate or {}).get('s1_gate_level')) == 'YELLOW' else '🟢'} [{eng_cn}{loss_tag}] 触发T+1买带！",
+            "code": code_tag, "prio": 94 if direct_buy else 93,
+            "headline": f"{'🟡[黄灯半仓]' if str((g3_gate or {}).get('s1_gate_level')) == 'YELLOW' else '🟢'} [{eng_cn}{loss_tag} · 10:30关窗] {act_lbl}！",
             "body": (
-                f"- 现价 **{price:.2f}**（开盘 {open_pct:+.1f}% · 买带 {flr_px:.2f}~{hi_px:.2f} [{buy_lo_pct:+.1f}%~{buy_hi_pct:+.1f}%]）\n"
-                f"- 买后纪律：止损 **{stop_px:.2f}**({stp_pct:.1f}%) ｜ 目标 **{round(lim_px * v98._pct_to_ratio(tp_pct), 2):.2f}**(+{tp_pct:.1f}%)"
+                f"- 现价 **{price:.2f}** 已入吸区 **{flr_px:.2f}~{hi_px:.2f}**（开盘 {open_pct:+.1f}%，买带 {buy_lo_pct:+.1f}%~{buy_hi_pct:+.1f}%）\n"
+                f"- ⏰ 关窗纪律：**10:30 硬关窗**（剩 **{left_m}分钟**），过点未成交一律撤单防死水！\n"
+                f"- 🛡️ 买后SW3：冲 **{split_px:.2f}**(+3.5%)卖半抬保本 ｜ 14:55收破 **{stop_px:.2f}**({stp_pct:.1f}%)砍"
             ),
         }
     return None
@@ -654,8 +695,10 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
 def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, sh_macro):
     if news_swan or (not qt) or qt.get("close", 0) <= 0 or (not sh_macro.get("f05_gate_ok", False)):
         return None
-    if not (9 * 60 + 25 <= now_hm <= 10 * 60 + 15):
+    if now_hm < 9 * 60 + 25:
         return None
+    if now_hm > 10 * 60 + 15:
+        return evaluate_true_bull_anytime_v431(row_meta or {}, qt, wash, news_swan, now_hm, {"allow_open": bool(sh_macro.get("f05_gate_ok", False))})
     s2_card = (row_meta or {}).get("sys2_card") or {}
     if s2_card.get("status") in ("REJECT", "WAIT_LW", "LW_STANDBY", "MACRO_LOCK"):
         return None
@@ -688,23 +731,29 @@ def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, 
     stp_p1 = float(r_s2.get("stop_pct", -3.0))
     pos_def = int(r_s2.get("pos_pct_default", 20))
     open_pct = (open_p - sig_close) / sig_close * 100.0
-    if open_pct > max(buy_hi_p1, float(r_s2.get("chase_ban_pct", 0.5))) or open_pct < buy_lo_p1:
+    if open_pct > max(buy_hi_p1 + 3.0, float(r_s2.get("chase_ban_pct", 0.5))) or open_pct < buy_lo_p1:
         return None
 
     lim_px = round(sig_close * v98._pct_to_ratio(buy_hi_p1), 2)
     flr_px = round(sig_close * v98._pct_to_ratio(buy_lo_p1), 2)
-    stop_px = round(lim_px * v98._pct_to_ratio(stp_p1), 2)
-    if price < flr_px or (wash and wash.get("is_true_dump")):
+    anc_px = round((flr_px + lim_px) / 2.0, 2)
+    stop_px = round(anc_px * v98._pct_to_ratio(stp_p1), 2)
+    split_px = round(anc_px * 1.035, 2)
+    if price < flr_px * 0.996 or (wash and wash.get("is_true_dump")):
         return None
     if flr_px <= price <= lim_px * 1.003:
         loss_tag = " ⚠️财报亏" if (row_meta or {}).get("is_loss") else ""
         eff_pos = max(5, pos_def // 2) if sh_macro.get("f05_gate_level") == "YELLOW" else pos_def
+        left_p1 = max(0, 10 * 60 + 15 - now_hm)
+        is_pb_p1 = open_pct > buy_hi_p1
+        act_p1 = f"回踩进吸区(剩{left_p1}分)" if is_pb_p1 else f"命中低开买带(剩{left_p1}分)"
         return {
-            "code": "SYS2_P1_DIP_SSOT", "prio": 94,
-            "headline": f"{'🟡 [黄灯半仓]' if sh_macro.get('f05_gate_level') == 'YELLOW' else '🥇'} [P1首板低开{loss_tag}] 命中低开买带（{eff_pos}%仓）！",
+            "code": "SYS2_P1_PB_SSOT" if is_pb_p1 else "SYS2_P1_DIP_SSOT", "prio": 94,
+            "headline": f"{'🟡 [黄灯半仓]' if sh_macro.get('f05_gate_level') == 'YELLOW' else '🥇'} [P1首板低开{loss_tag} · 10:15关窗] {act_p1}！",
             "body": (
-                f"- 现价 **{price:.2f}** 处于买带 **{flr_px:.2f}~{lim_px:.2f}**（开盘 {open_pct:+.1f}%，要求 {buy_lo_p1:+.1f}%~{buy_hi_p1:+.1f}%）\n"
-                f"- 买后纪律：仓位 **{eff_pos}%** ｜ 止损 **{stop_px:.2f}**({stp_p1:.1f}%) ｜ SW3三日卖半(+3.5%卖半抬+0.3%保本 / 14:55收破-3.0%砍)"
+                f"- 现价 **{price:.2f}** 处于买带 **{flr_px:.2f}~{lim_px:.2f}**（开盘 {open_pct:+.1f}%，买带 {buy_lo_p1:+.1f}%~{buy_hi_p1:+.1f}%）\n"
+                f"- ⏰ 关窗纪律：**P1首板 10:15 硬关窗**（剩 **{left_p1}分钟**），过 **10:15** 未拉起一律撤单禁买！\n"
+                f"- 🛡️ 买后SW3：冲 **{split_px:.2f}**(+3.5%)卖半抬保本 ｜ 14:55收破 **{stop_px:.2f}**({stp_p1:.1f}%)砍"
             ),
         }
     return None
@@ -812,8 +861,9 @@ def main():
                 if ac and ac not in swan_by_code:
                     swan_by_code[ac] = na
 
-    if not watch_codes and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
-        print(f"[{now_ts}] V26.2巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
+    is_manual_test = bool(TEST_PUSH or EVENT_NAME == "workflow_dispatch")
+    if (not is_manual_test) and (not watch_codes) and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
+        print(f"[{now_ts}] V45.3巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
         return
 
     qt_map = v98.fetch_qt_batch([v98.code_to_symbol(c) for c in watch_codes]) if watch_codes else {}
@@ -893,9 +943,112 @@ def main():
                 nm = str(pi.get("name") or qt.get("name") or c)
                 pending_msgs.append((res["prio"], f"🔷 {nm}({c}) {res['headline']}", res["body"]))
 
+    is_trading_today = (trade_date == today_str)
+    # 4) 09:25~09:35 早盘竞价定调作战单（每日1次：清晰列出进带可买 vs 高开等回踩 vs 破线弃买，标明10:15/10:30关窗）
+    if is_trading_today and (sys1_t1_codes or sys2_t1_codes) and (9 * 60 + 25 <= now_hm <= 9 * 60 + 35):
+        auc_k = f"AUC_BRIEF_{trade_date}"
+        if auc_k not in sent_map:
+            in_b, wait_pb, drop_b = [], [], []
+            for _c in (sys1_t1_codes + sys2_t1_codes):
+                _q = qt_map.get(v98.code_to_symbol(_c)) or {}
+                _rm = rows_by_code.get(_c) or {}
+                _pi = pool_by_code.get(_c) or {}
+                _fl = (_rm.get("four_lines") if isinstance(_rm.get("four_lines"), dict) else {}) or {}
+                _pl = (_fl.get("plan") if isinstance(_fl.get("plan"), dict) else {}) or {}
+                _pri = str(_fl.get("primary") or ("P1_ZT_LOW" if _c in sys2_t1_codes else "P4_QUAD_K3"))
+                _lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get(_pri) or {})
+                _ref = v98.to_float(_pl.get("ref_close") or _rm.get("signal_close") or _pi.get("sys2_signal_close") or _q.get("prev_close"), 0.0)
+                _op = v98.to_float(_q.get("open") or _q.get("close"), 0.0)
+                if _ref <= 0 or _op <= 0:
+                    continue
+                _lo_p = float(_lc.get("buy_lo_pct", -3.5))
+                _hi_p = float(_lc.get("buy_hi_pct", -1.0))
+                _blo = round(_ref * v98._pct_to_ratio(_lo_p), 2)
+                _bhi = round(_ref * v98._pct_to_ratio(_hi_p), 2)
+                _opp = (_op - _ref) / _ref * 100.0
+                _cut = "10:15关" if _pri == "P1_ZT_LOW" else "10:30关"
+                _nm = str(_rm.get("name") or _pi.get("name") or _q.get("name") or _c)
+                _bdg = str(_lc.get("badge") or _pri)
+                if _lo_p <= _opp <= _hi_p:
+                    in_b.append(f"  - 🟢 **{_nm}({_c})** `{_bdg}` 开 **{_op:.2f}**({_opp:+.1f}%) 正中吸区 `{_blo:.2f}~{_bhi:.2f}`（**{_cut}**）")
+                elif _hi_p < _opp <= _hi_p + 3.5:
+                    wait_pb.append(f"  - 🟡 **{_nm}({_c})** `{_bdg}` 开 **{_op:.2f}**({_opp:+.1f}%) 略高勿追，**{_cut}前**回踩 `{_blo:.2f}~{_bhi:.2f}` 再接")
+                else:
+                    drop_b.append(f"  - ⚫ {_nm}({_c}) 开 {_opp:+.1f}% 超出纪律带·放弃")
+            if in_b or wait_pb:
+                sent_map[auc_k] = now_ts
+                sec_lines = []
+                if in_b:
+                    sec_lines.append("**【🟢 正中买带 · 可按2仓掐尖限价挂单】**\n" + "\n".join(in_b))
+                if in_b or wait_pb:
+                    if wait_pb:
+                        sec_lines.append("**【🟡 略高开勿追 · 关窗前监听回踩】**\n" + "\n".join(wait_pb))
+                if drop_b:
+                    sec_lines.append("**【⚫ 破下沿/高开过多 · 直接放弃】**\n" + "\n".join(drop_b[:5]))
+                pending_msgs.append((95, f"🌅 [09:25竞价定调] 进带{len(in_b)}只 / 等回踩{len(wait_pb)}只", "\n\n".join(sec_lines)))
+
+    # 5) 10:15(P1首板) & 10:30(P4/P2) 准点关窗撤单令
+    if is_trading_today and sys2_t1_codes and (10 * 60 + 15 <= now_hm <= 10 * 60 + 25):
+        cut_p1_k = f"CUTOFF_P1_1015_{trade_date}"
+        if cut_p1_k not in sent_map:
+            sent_map[cut_p1_k] = now_ts
+            nms_p1 = [f"{(rows_by_code.get(c) or pool_by_code.get(c) or {}).get('name', c)}({c})" for c in sys2_t1_codes[:6]]
+            pending_msgs.append((
+                92,
+                "⏰ [10:15 P1首板关窗令] 未成交低吸单请立即撤单！",
+                f"- **涉及P1候选**：{'、'.join(nms_p1)}\n- **纪律铁律**：P1首板低吸窗口已在 **10:15 硬切断**！过点仍水下徘徊属游资弃庄死水，未成交挂单请立即撤单，严防午后阴跌接刀。"
+            ))
+
+    if is_trading_today and sys1_t1_codes and (10 * 60 + 30 <= now_hm <= 10 * 60 + 42):
+        cut_p4_k = f"CUTOFF_P4P2_1030_{trade_date}"
+        if cut_p4_k not in sent_map:
+            sent_map[cut_p4_k] = now_ts
+            nms_p4 = [f"{(rows_by_code.get(c) or pool_by_code.get(c) or {}).get('name', c)}({c})" for c in sys1_t1_codes[:8]]
+            pending_msgs.append((
+                92,
+                "⏰ [10:30 P4/P2全线关窗令] 低吸窗口已封死·请全部撤单！",
+                f"- **涉及P4/P2候选**：{'、'.join(nms_p4)}\n- **纪律铁律**：早盘黄金低吸窗口已在 **10:30 硬切断**！未成交挂单请全部撤单；10:30~14:30 仅开放 6 重共振「🐂真牛随时买·爆量破压」右侧信号。"
+            ))
+
+    # 6) 手动测试推送 (TEST_PUSH / workflow_dispatch)：不受周末限制，直接把当前持仓与最新主战池(含10:15/10:30关窗)推到微信&钉钉！
+    if is_manual_test:
+        ch_tags = []
+        if PUSHPLUS_TOKEN:
+            ch_tags.append("微信PushPlus(已配)")
+        if DINGTALK_WEBHOOK:
+            ch_tags.append("钉钉机器人(已配)")
+        if WECOM_WEBHOOK:
+            ch_tags.append("企业微信(已配)")
+        t_lines = [
+            f"- **通道自检**：{' ＋ '.join(ch_tags) if ch_tags else '⚠️未检测到Token密钥'} ｜ 最近交易日 `{trade_date}`（上证 `{idx_info['close']:.2f}`）",
+            f"- **当前在持仓位**：**{len(holdings)}** 只（盘中自动盯防 `+3.5%` 卖半抬保本、`10:30` 浮亏破均价、`-6.5%` 防核、`14:55` 收破 `-3.0%` 砍仓）",
+        ]
+        cands_preview = []
+        for _r in (rows_by_code or {}).values():
+            if not isinstance(_r, dict) or v98.to_float(_r.get("hold_cost"), 0.0) > 0:
+                continue
+            if str(_r.get("intraday_status") or "").upper() == "OLD":
+                continue
+            _fl = _r.get("four_lines") if isinstance(_r.get("four_lines"), dict) else {}
+            _pri = str(_fl.get("primary") or "")
+            _uv = _r.get("unified_verdict") if isinstance(_r.get("unified_verdict"), dict) else {}
+            if _pri in ("P2_GAP_K3", "P4_QUAD_K3", "P1_ZT_LOW") and not _uv.get("is_blocked"):
+                _pl = _fl.get("plan") if isinstance(_fl.get("plan"), dict) else {}
+                _sc = float(_uv.get("score_100") or _fl.get("r0_score") or 0.0)
+                _cut_s = "09:25~10:15吸·过点撤" if _pri == "P1_ZT_LOW" else "09:25~10:30吸·过点撤"
+                cands_preview.append((
+                    _sc,
+                    f"  - **{_r.get('name')}({_r.get('code')})** `{_pl.get('badge', _pri)}` `{_sc:.0f}分` ｜ 买带 **{_pl.get('buy_lo', '--')}~{_pl.get('buy_hi', '--')}**（**{_cut_s}**）"
+                ))
+        cands_preview.sort(key=lambda x: x[0], reverse=True)
+        if cands_preview:
+            t_lines.append(f"- **主战可用候选池（共 {len(cands_preview)} 只 · 到点自动提醒）**：")
+            t_lines.extend([x[1] for x in cands_preview[:8]])
+        pending_msgs.append((100, "✅ 四线驾驶舱 V45.3 · 微信/钉钉连通测试 & 主战关窗清单", "\n".join(t_lines)))
+
     if pending_msgs:
         pending_msgs.sort(key=lambda x: x[0], reverse=True)
-        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V26.2 盘中三核守护提醒（{len(pending_msgs)}条）"
+        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V45.3 驾驶舱盘中守护提醒（{len(pending_msgs)}条）"
         _g1_lvl = str(g3_gate.get("s1_gate_level") or ("GREEN" if g3_gate.get("allow_open") else "RED"))
         _g2_lvl = str(sh_macro.get("f05_gate_level") or ("GREEN" if sh_macro.get("f05_gate_ok") else "RED"))
         s1_st = "🟢绿灯全仓" if _g1_lvl == "GREEN" else ("🟡黄灯减半仓" if _g1_lvl == "YELLOW" else "🔴红锁停手")

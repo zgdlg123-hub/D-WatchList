@@ -5905,7 +5905,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
   <div class="modal-bg" id="alarmModal" onclick="if(event.target===this) closeModal('alarmModal')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3>🔔 手机实时闹钟体检与一键测铃</h3>
+        <h3>🔔 盘中微信/云端提醒与闹钟测试中心</h3>
         <div style="display:flex;gap:6px;align-items:center;" data-html2canvas-ignore="true">
           <button type="button" class="modal-shot-btn" onclick="captureModalCardScreenshot('alarmModal','闹钟体检')">📸 截图</button>
           <button class="modal-x" onclick="closeModal('alarmModal')">✕</button>
@@ -7003,6 +7003,10 @@ function renderUnifiedBadgeStripHtml(r, opts = {}) {
   if (!m.isBlocked && !m.isPreLaunch && m.playStyle) {
     parts.push(`<span class="v370-ps ${m.playCls}" title="实盘推荐打法(${esc(m.ddCn)})">${esc(m.playStyle)}</span>`);
   }
+  if (!m.isH && !m.isBlocked && !m.isPreLaunch && m.fl && m.fl.primary && m.fl.primary !== "P3_GRAIL_D" && !(m.od && (m.od.isTrueBullAnytime || m.od.isDeadWaterExpired))) {
+    const _cutBadgeHm = m.fl.primary === "P1_ZT_LOW" ? "10:15关" : "10:30关";
+    parts.push(`<span class="v370-ps" style="background:rgba(248,207,92,0.13);color:#fde68a;border:1px solid rgba(248,207,92,0.45);" title="早盘低吸硬关窗时刻，过点未成交一律撤单防死水">⏱️${_cutBadgeHm}</span>`);
+  }
   if (!m.isPreLaunch && m.winStr && !m.isBlocked) {
     parts.push(`<span class="v364-win ${m.isEliteWin ? 'elite' : ''}" title="6年全量K线实测胜率(${esc(m.ddCn)})">${esc(m.winStr)}</span>`);
   }
@@ -7234,17 +7238,17 @@ function renderFourLinesNavBar() {
   const tiles = [
     {
       k: "P2_GAP_K3", cls: "role-main p2",
-      sub: `周二~五 -3.5~0% · <b class="ok">⚡3日卖半 · 实胜78%~82.1%</b>`,
+      sub: `周二~五 09:25~10:30吸(-3.5~0%) · <b class="ok">⚡3日卖半 · 胜78%~82.1%</b>`,
       live: _mkTileLiveLine("P2_GAP_K3", isMon ? "本轮共选 0只（周二~五达标自动入选）" : "本轮共选 0只（达标自动入选）")
     },
     {
       k: "P4_QUAD_K3", cls: "role-main",
-      sub: `09:25深绿 -3.5~-1%且K≥2 · <b class="ok">⚡3日卖半 · 实胜78.2%</b>`,
+      sub: `09:25~10:30吸(-3.5~-1%·K≥2) · <b class="ok">⚡3日卖半 · 实胜78.2%</b>`,
       live: _mkTileLiveLine("P4_QUAD_K3", "本轮共选 0只（达标自动入选）")
     },
     {
       k: "P1_ZT_LOW", cls: "role-main",
-      sub: `水下吃肉≥6% · 09:25 -2.5~-1% · <b class="ok">⚡3日卖半 · 实胜72.5%</b>`,
+      sub: `水下≥6% · 09:25~10:15吸(-2.5~-1%) · <b class="ok">⚡3日卖半 · 胜72.5%</b>`,
       live: _mkTileLiveLine("P1_ZT_LOW", "本轮共选 0只（非一字首板达标自动入选）")
     },
     {
@@ -7711,38 +7715,142 @@ function updateBindBtn() {
   const b = document.getElementById("btnBind");
   if (b) b.innerHTML = `${uiIco("shield")}<span>${getPat() ? "遥控已绑定" : "绑定遥控器"}</span>`;
 }
+const KEY_PP_TOKEN_V453 = "DWL_V453_PUSHPLUS_TOKEN";
+const KEY_PP_DIRECT_ON_V453 = "DWL_V453_PP_DIRECT_ON";
+const KEY_PP_SENT_MAP_V453 = "DWL_V453_INTRADAY_PUSH_SENT";
+
+function getLocalPushPlusTokenV453() {
+  try { return String(localStorage.getItem(KEY_PP_TOKEN_V453) || "").trim(); } catch (_) { return ""; }
+}
+function isDirectWeChatPushOnV453() {
+  try { return localStorage.getItem(KEY_PP_DIRECT_ON_V453) !== "0"; } catch (_) { return true; }
+}
+function saveLocalPushPlusConfigV453() {
+  const inp = document.getElementById("inpPushPlusTokenV453");
+  const chk = document.getElementById("chkDirectWeChatPushV453");
+  const tk = String((inp && inp.value) || "").trim();
+  if (tk && !/^[a-zA-Z0-9]{24,48}$/.test(tk)) {
+    return alert("请输入正确的 32 位 PushPlus 微信 Token（仅英文和数字，不是网址）");
+  }
+  try {
+    if (tk) localStorage.setItem(KEY_PP_TOKEN_V453, tk);
+    else localStorage.removeItem(KEY_PP_TOKEN_V453);
+    localStorage.setItem(KEY_PP_DIRECT_ON_V453, (!chk || chk.checked) ? "1" : "0");
+  } catch (_) {}
+  renderTopCockpitCard();
+  showToast(tk ? "✅ 本机微信 PushPlus Token 已保存（仅存你手机本地，开盘看盘秒级直推微信）！" : "已清除本机微信 Token", "done", 3200);
+}
+
+async function sendDirectPushPlusMsgV453(title, mdContent) {
+  const tk = getLocalPushPlusTokenV453();
+  if (!tk) return { ok: false, msg: "未填写本机 PushPlus Token" };
+  try {
+    const resp = await fetch("https://www.pushplus.plus/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: tk, title: String(title || "驾驶舱提醒").slice(0, 88), content: mdContent, template: "markdown" }),
+    });
+    const j = await resp.json().catch(() => ({}));
+    if (resp.ok && Number(j.code) === 200) return { ok: true, msg: "OK" };
+    return { ok: false, msg: j.msg || ("HTTP " + resp.status) };
+  } catch (e) {
+    try {
+      const img = new Image();
+      img.src = `https://www.pushplus.plus/send?token=${encodeURIComponent(tk)}&title=${encodeURIComponent(String(title).slice(0, 60))}&content=${encodeURIComponent(String(mdContent).slice(0, 450))}&_=${Date.now()}`;
+      return { ok: true, msg: "GET_FALLBACK" };
+    } catch (_) {
+      return { ok: false, msg: e.message || "网络请求异常" };
+    }
+  }
+}
+
+async function testBrowserPushPlusNow() {
+  saveLocalPushPlusConfigV453();
+  const tk = getLocalPushPlusTokenV453();
+  if (!tk) return showToast("⚠️ 请先在输入框粘贴你的 32 位微信 PushPlus Token", "warn", 3200);
+  showToast("📨 正在从手机直推微信测试战报…", "busy", 2500);
+  const rows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+  const holds = rows.filter(isHolding);
+  const cleanCands = rows.filter(r => _isCleanCombatStock(r)).sort(compareByUnifiedPriority).slice(0, 8);
+  const lines = [
+    `> 时间：${getBjNow().full} ｜ 实盘持仓：**${holds.length}** 只 ｜ 主战可用：**${cleanCands.length}** 只`,
+    "",
+  ];
+  if (cleanCands.length) {
+    lines.push("**【主战可用候选池 · 严守 10:15 / 10:30 硬关窗纪律】**");
+    cleanCands.forEach((r, i) => {
+      const fl = getRowFourLinesInfo(r);
+      const cutS = fl.primary === "P1_ZT_LOW" ? "09:25~10:15吸·过点撤" : "09:25~10:30吸·过点撤";
+      lines.push(`${i + 1}. **${r.name}(${r.code})** \`${(fl.lc && fl.lc.badge) || fl.primary}\` \`${Math.round(fl.r0 || 0)}分\` ｜ 买带 **${fl.bLoPx.toFixed(2)}~${fl.bHiPx.toFixed(2)}**（**${cutS}**）`);
+    });
+  }
+  const res = await sendDirectPushPlusMsgV453("✅ 四线驾驶舱 V45.3 · 微信直推连通 & 关窗清单", lines.join("\n"));
+  if (res.ok) showToast("🎉 发送成功！请看微信「pushplus 推送加」弹出的主战关窗清单！", "done", 4800);
+  else showToast(`❌ 微信直推失败：${esc(res.msg)}`, "err", 4800);
+}
+
+async function triggerCloudHoldMonitorTest() {
+  if (!requirePat()) return;
+  showToast("☁️ 正在远程触发 GitHub 云端守护 (hold_monitor.yml) 发送测试战报…", "busy", 3500);
+  try {
+    const res = await ghReq("actions/workflows");
+    const list = (res.workflows || []).filter(w => w.state === "active");
+    const hit = list.find(w => /hold_monitor/i.test(w.path || "")) || list.find(w => /盯盘|守护/i.test(w.name || ""));
+    if (!hit) throw new Error("未在仓库找到 hold_monitor.yml 工作流");
+    await ghReq(`actions/workflows/${hit.id}/dispatches`, "POST", { ref: "main", inputs: { test_push: true } });
+    showToast("✅ 已触发 GitHub 云端守护！约 20~40 秒后你的微信与钉钉将收到云端实况战报（锁屏也能收）！", "done", 6000);
+  } catch (e) {
+    showToast(`❌ 触发云端守护失败：${esc(e.message)}`, "err", 5000);
+  }
+}
+
 function openAlarmHealthModal() {
   const body = document.getElementById("alarmHealthBody");
   const batBtn = document.getElementById("btnBatteryOpt");
   if (!body) return;
+  const savedTk = getLocalPushPlusTokenV453();
+  const directOn = isDirectWeChatPushOnV453();
+  const wechatCardHtml = `
+    <div style="background:var(--bg-card-2);border:1.2px solid var(--border-strong);border-radius:11px;padding:11px;margin-bottom:10px;">
+      <div style="font-size:13px;font-weight:900;color:var(--gold);margin-bottom:5px;">💬 1. 微信 PushPlus 盘中自动提醒（本机秒推 ＋ 云端锁屏双保险）</div>
+      <div style="font-size:11.3px;color:var(--txt-2);margin-bottom:7px;line-height:1.5;">
+        粘贴 32 位 PushPlus Token（<b>仅保存在你这部手机本地，绝不上传公开网页</b>）：看盘时网页 <b>1秒零延迟直推微信</b>；手机锁屏后由 GitHub 云端 <code>hold_monitor.yml</code> 每 10 分钟自动接力推送。
+      </div>
+      <input id="inpPushPlusTokenV453" type="password" value="${esc(savedTk)}" placeholder="粘贴 32 位微信 PushPlus Token..." style="margin-bottom:7px !important;padding:8px 10px !important;font-size:13.5px !important;">
+      <label style="display:flex;align-items:center;gap:6px;font-size:11.6px;font-weight:800;color:var(--txt-1);margin-bottom:9px;cursor:pointer;">
+        <input type="checkbox" id="chkDirectWeChatPushV453" ${directOn ? "checked" : ""} style="width:15px;height:15px;margin:0;accent-color:#f8cf5c;">
+        <span>开启看盘网页秒级直推微信（自动去重防刷屏）</span>
+      </label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="btn btn-blue" style="padding:6px 10px;font-size:11.6px;" onclick="saveLocalPushPlusConfigV453()">💾 保存Token</button>
+        <button type="button" class="btn btn-green" style="padding:6px 10px;font-size:11.6px;" onclick="testBrowserPushPlusNow()">📨 本机1秒测通微信</button>
+        <button type="button" class="btn btn-amber" style="padding:6px 10px;font-size:11.6px;" onclick="triggerCloudHoldMonitorTest()">☁️ 测GitHub云端推送</button>
+      </div>
+    </div>
+    <div style="background:var(--bg-card-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:11.4px;line-height:1.6;color:var(--txt-2);">
+      <b style="color:var(--txt-1);">⏰ 2. 已激活的 5 大盘中自动提醒节点：</b><br>
+      ① <b>09:25 竞价定调</b>：主战可用股正中绿色买带可买清单 vs 高开等回踩清单；<br>
+      ② <b>早盘回踩进吸区</b>：高开/冲高股在 <b>10:15(P1) / 10:30(P4&P2)</b> 前缩量回落踏入买带；<br>
+      ③ <b>10:15 & 10:30 硬关窗撤单令</b>：P1 到 <b>10:15</b>、P4/P2 到 <b>10:30</b> 准点提醒撤掉未成交低吸单；<br>
+      ④ <b>09:30~14:30 真牛随时买</b>：触发 6 重共振爆量破压右侧上车信号；<br>
+      ⑤ <b>持仓 SW3 守护</b>：冲 <code>+3.5%</code> 卖半抬保本、<code>10:30</code> 浮亏破均价、<code>-6.5%</code> 防核、<code>14:50</code> 收破 <code>-3.0%</code> 砍仓。
+    </div>
+  `;
   if (window.AndroidBridge && typeof window.AndroidBridge.getAlarmHealthJson === "function") {
     try {
       const st = JSON.parse(window.AndroidBridge.getAlarmHealthJson() || "{}");
       if (batBtn) batBtn.style.display = "inline-block";
-      body.innerHTML = `
-        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:8px;">
-          <div><b>1. 通知权限：</b>${st.notif_ok ? '<span style="color:#15803d;font-weight:800;">🟢 已开启（支持横幅/响铃/震动）</span>' : '<span style="color:#dc2626;font-weight:800;">🔴 未开启（请点下方开启）</span>'}</div>
-          <div><b>2. 后台防杀白名单：</b>${st.battery_ok ? '<span style="color:#15803d;font-weight:800;">🟢 已设为电池无限制（熄屏稳跑）</span>' : '<span style="color:#d97706;font-weight:800;">⚠️ 尚未加入白名单（点左下角一键开启）</span>'}</div>
-          <div><b>3. 每日自动唤醒：</b><b>${esc(st.next_wake || "下个交易日 09:25")}</b> 自动启动，15:05 自动休眠省电</div>
-          <div><b>4. 当前闹钟状态：</b>${st.service_running ? '<span style="color:#15803d;font-weight:800;">🟢 盘中15秒实时守护运行中</span>' : (st.is_trading_now ? '🟡 盘中待命中' : '😴 非交易时段休眠中（零耗电）')}</div>
-          <div><b>5. 当前监控范围：</b>持仓 <b>${st.hold_cnt || 0}</b> 只 ＋ 待买/蓄势 <b>${st.buy_cnt || 0}</b> 只 ＋ 7×24黑天鹅新闻雷达</div>
-        </div>
-        <div style="font-size:11.6px;color:#475569;">
-          已全面覆盖：<b>V27.8持仓守护2.0（T+1防假摔-5%核线/14:55收-3.5%与BBI终审、硬损-3.0%/-3.5%、+3%动态抬保本、涨停/大阳骑龙防卖飞）、09:25四池分治买带与黑天鹅新闻雷达</b>。
+      body.innerHTML = wechatCardHtml + `
+        <div style="background:var(--bg-card-2);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:11.5px;">
+          <div><b>📱 3. 安卓原生后台保活状态：</b>${st.notif_ok ? '<span style="color:#22e58b;font-weight:800;">🟢 通知已开</span>' : '<span style="color:#ff5263;font-weight:800;">🔴 通知未开</span>'} ｜ ${st.battery_ok ? '<span style="color:#22e58b;">电池无限制</span>' : '<span style="color:#f59e0b;">建议开防杀后台</span>'}</div>
         </div>
       `;
     } catch (e) {
-      body.innerHTML = `读取闹钟状态异常：${esc(e.message)}`;
+      body.innerHTML = wechatCardHtml;
     }
   } else {
     if (batBtn) batBtn.style.display = "none";
-    body.innerHTML = `
-      <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:10px;color:#92400e;">
-        <b>ℹ️ 当前在普通浏览器中打开（或 APP 版本低于 v1.1.0）</b><br>
-        原生 15 秒实时买卖点/破位闹钟与每日 09:25 自动唤醒需在最新版 <b>「双核驾驶舱 v1.1.0」安卓 APP</b> 内运行。<br>
-        升级安装 v1.1.0 后点此按钮即可查看权限体检并当场测铃！
-      </div>
-    `;
+    body.innerHTML = wechatCardHtml;
   }
   openModal("alarmModal");
 }
@@ -10193,34 +10301,9 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
         canLightTry: false, advice: wdMsg, resInfo: rm, aucInfo: am,
       };
     }
-    // 4) 真正处于 T+1 交易时段（09:25~15:00）-> 实盘买点裁决
+    // 4) 真正处于 T+1 交易时段（09:25~15:00）-> 实盘买点裁决（明示 P1 10:15 / P4&P2 10:30 关窗与早盘回踩）
     if (_flOd.isLiveT1Now && am.opPct !== null) {
       const loP = Number(_lc.buy_lo_pct ?? -3.5), hiP = Number(_lc.buy_hi_pct ?? 0.0);
-      if (am.opPct < loP || am.opPct > hiP) {
-        const outMsg = am.opPct > hiP
-          ? `09:25开盘${am.opPct >= 0 ? "+" : ""}${am.opPct.toFixed(1)}%超出买带上限(${_fmtSignedPct(hiP)})，绝不追高`
-          : `09:25低开${am.opPct.toFixed(1)}%跌破买带下沿(${loP.toFixed(1)}%)，直接放弃`;
-        return {
-          code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
-          badge: `🚫超买带(${am.opPct >= 0 ? "+" : ""}${am.opPct.toFixed(1)}%)·弃`, shortReason: outMsg, secondTag: _lc.badge || "",
-          boostTag: "", isDiamond: false, timing, targetBuyPx: _bHiFl,
-          stockOk: false, stockSummary: outMsg, stockDefects: [outMsg],
-          marketLevel, marketSummary: mktSummary, marketIssues,
-          canLightTry: false, advice: outMsg, resInfo: rm, aucInfo: am,
-        };
-      }
-      if (_needK > 0 && _curK < _needK) {
-        const kMsg = `09:25截面共振家数 K=${_curK} < ${_needK}（孤狼日不下单，放弃）`;
-        return {
-          code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
-          badge: `🟡共振K=${_curK}<${_needK}·弃`, shortReason: kMsg, secondTag: _lc.badge || "",
-          boostTag: "", isDiamond: false, timing, targetBuyPx: _bHiFl,
-          stockOk: false, stockSummary: kMsg, stockDefects: [kMsg],
-          marketLevel, marketSummary: mktSummary, marketIssues,
-          canLightTry: false, advice: kMsg, resInfo: rm, aucInfo: am,
-        };
-      }
-      // V43.1 全时段买点时钟锁：P1首板 10:15 硬关窗，P2/P4 10:30 硬关窗！过点未起势或午后阴跌漏入买带强制熔断为「⚪过时死水·禁买」，唯有6重共振「🐂真牛随时买」09:30~14:30放行！
       const _curPxFl = Number(r.price || 0);
       const _dayHiFl = Number(r.day_high || 0);
       const _isZtFl = Boolean(r.is_zt) || Number(r.change_pct || 0) >= 9.75;
@@ -10244,10 +10327,74 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
           resInfo: rm, aucInfo: am,
         };
       }
+      if (am.opPct < loP) {
+        const outLoMsg = `09:25低开${am.opPct.toFixed(1)}%跌破买带下沿(${loP.toFixed(1)}%)，深水防核直接放弃`;
+        return {
+          code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
+          badge: `🚫破下沿(${am.opPct.toFixed(1)}%)·弃`, shortReason: outLoMsg, secondTag: _lc.badge || "",
+          boostTag: "", isDiamond: false, timing, targetBuyPx: _bHiFl,
+          stockOk: false, stockSummary: outLoMsg, stockDefects: [outLoMsg],
+          marketLevel, marketSummary: mktSummary, marketIssues,
+          canLightTry: false, advice: outLoMsg, resInfo: rm, aucInfo: am,
+        };
+      }
+      const _isHighOpenMild = (am.opPct > hiP && am.opPct <= hiP + 3.5);
+      const _inBandLive = Boolean(_bLoFl > 0 && _bHiFl > 0 && _curPxFl >= _bLoFl * 0.995 && _curPxFl <= _bHiFl * 1.005);
+      if (am.opPct > hiP) {
+        if (_clk.mins > _cutoffMinsFl && !_isZtFl) {
+          const _expHiMsg = `09:25高开${am.opPct >= 0 ? "+" : ""}${am.opPct.toFixed(1)}%且已过 ${_cutoffHmStr} 低吸关窗点，未成交低吸挂单请立即撤单，严防午后阴跌飞刀`;
+          return {
+            code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
+            badge: `⚪过${_cutoffHmStr}死水·禁买`,
+            shortReason: _expHiMsg, secondTag: "过时死水熔断",
+            boostTag: "", isDiamond: false, isDeadWaterExpired: true, pullbackWatch: false, isPullbackReentry: false,
+            timing, targetBuyPx: _bHiFl,
+            stockOk: false, stockSummary: _expHiMsg, stockDefects: [_expHiMsg],
+            marketLevel, marketSummary: mktSummary, marketIssues,
+            canLightTry: false, advice: _expHiMsg, resInfo: rm, aucInfo: am,
+          };
+        }
+        if (!_isHighOpenMild || (_needK > 0 && _curK < _needK) || _isZtFl) {
+          const outMsg = `09:25开盘${am.opPct >= 0 ? "+" : ""}${am.opPct.toFixed(1)}%超出买带上限(${_fmtSignedPct(hiP)})，绝不追高`;
+          return {
+            code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
+            badge: `🚫超买带(${am.opPct >= 0 ? "+" : ""}${am.opPct.toFixed(1)}%)·弃`, shortReason: outMsg, secondTag: _lc.badge || "",
+            boostTag: "", isDiamond: false, timing, targetBuyPx: _bHiFl,
+            stockOk: false, stockSummary: outMsg, stockDefects: [outMsg],
+            marketLevel, marketSummary: mktSummary, marketIssues,
+            canLightTry: false, advice: outMsg, resInfo: rm, aucInfo: am,
+          };
+        }
+        if (!_inBandLive) {
+          const _waitPbMsg = `09:25略高开${am.opPct >= 0 ? "+" : ""}${am.opPct.toFixed(1)}%勿追！仅在 ${_cutoffHmStr} 关窗前缩量回踩 ${_bLoFl.toFixed(2)}~${_bHiFl.toFixed(2)} 时接回（过${_cutoffHmStr}自动作废撤单）`;
+          return {
+            code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
+            badge: `🔭高开勿追·${_cutoffHmStr}前等回踩`,
+            shortReason: _waitPbMsg, secondTag: _lc.badge || "",
+            boostTag: `⏱️${_cutoffHmStr}关窗`, isDiamond: false,
+            pullbackWatch: _inPullbackWindow, isPullbackReentry: false, dayHighPx: _dayHiFl,
+            timing, targetBuyPx: _bHiFl,
+            stockOk: false, stockSummary: _waitPbMsg, stockDefects: [_waitPbMsg],
+            marketLevel, marketSummary: mktSummary, marketIssues,
+            canLightTry: false, advice: _waitPbMsg, resInfo: rm, aucInfo: am,
+          };
+        }
+      }
+      if (_needK > 0 && _curK < _needK) {
+        const kMsg = `09:25截面共振家数 K=${_curK} < ${_needK}（孤狼日不下单，放弃）`;
+        return {
+          code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
+          badge: `🟡共振K=${_curK}<${_needK}·弃`, shortReason: kMsg, secondTag: _lc.badge || "",
+          boostTag: "", isDiamond: false, timing, targetBuyPx: _bHiFl,
+          stockOk: false, stockSummary: kMsg, stockDefects: [kMsg],
+          marketLevel, marketSummary: mktSummary, marketIssues,
+          canLightTry: false, advice: kMsg, resInfo: rm, aucInfo: am,
+        };
+      }
       if (_clk.mins > _cutoffMinsFl && !_isZtFl) {
         const _everSurged = (_bHiFl > 0 && _dayHiFl > _bHiFl * 1.012);
         const _deadMsg = _everSurged
-          ? `已过 ${_cutoffHmStr} 低吸关窗点，午后回落漏回买带属冲高回落弱势盘，严禁接阴跌飞刀（撤单放弃）`
+          ? `已过 ${_cutoffHmStr} 低吸关窗点，午后回落漏回买带属冲高回落弱势盘，严禁接阴跌飞刀（未成交挂单立刻撤单）`
           : `已过 ${_cutoffHmStr} 黄金窗口仍在低吸区死水徘徊，今日主力缺席，强制熄灯禁买（未成交挂单立刻撤单）`;
         return {
           code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
@@ -10265,12 +10412,12 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
         const _canWatchPb = Boolean(!_isZtFl && _inPullbackWindow);
         const _lateMsg = _isZtFl
           ? `09:25曾低开入带，现已封涨停，绝不追板（已自动解除买点强提醒）`
-          : `09:25曾低开${am.opPct >= 0 ? "+" : ""}${am.opPct.toFixed(1)}%入带，但现价${_curPxFl.toFixed(2)}已拉高超买带上沿(${_bHiFl.toFixed(2)})+${_overPct}%，严禁追高！已自动开启回踩监听，回踩回${_bLoFl.toFixed(2)}~${_bHiFl.toFixed(2)}内立即二次提醒`;
+          : `09:25曾低开${am.opPct >= 0 ? "+" : ""}${am.opPct.toFixed(1)}%入带，现价${_curPxFl.toFixed(2)}已拉高+${_overPct}%勿追！${_cutoffHmStr}前若回踩${_bLoFl.toFixed(2)}~${_bHiFl.toFixed(2)}自动二次提醒（过${_cutoffHmStr}撤单）`;
         return {
           code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
-          badge: _isZtFl ? `🔒已涨停·勿追` : `🔭已拉高+${_overPct}%勿追·监听回踩`,
+          badge: _isZtFl ? `🔒已涨停·勿追` : `🔭拉高+${_overPct}%勿追·${_cutoffHmStr}前等回踩`,
           shortReason: _lateMsg, secondTag: _lc.badge || "",
-          boostTag: _canWatchPb ? "🔭监听回踩买带" : "", isDiamond: false,
+          boostTag: _canWatchPb ? `🔭${_cutoffHmStr}前监听回踩` : "", isDiamond: false,
           pullbackWatch: _canWatchPb, isPullbackReentry: false, dayHighPx: _dayHiFl,
           timing, targetBuyPx: _bHiFl,
           stockOk: false, stockSummary: _lateMsg, stockDefects: [_lateMsg],
@@ -10280,7 +10427,7 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
       }
       if (_bLoFl > 0 && _curPxFl > 0 && _curPxFl < _bLoFl * 0.995) {
         const _dropPct = ((_bLoFl - _curPxFl) / _bLoFl * 100.0).toFixed(1);
-        const _dropMsg = `09:25虽入带，但现价${_curPxFl.toFixed(2)}已砸穿买带下沿(${_bLoFl.toFixed(2)})-${_dropPct}%，严禁接飞刀`;
+        const _dropMsg = `现价${_curPxFl.toFixed(2)}已砸穿买带下沿(${_bLoFl.toFixed(2)})-${_dropPct}%，严禁接飞刀`;
         return {
           code: "STOCK_DEFECT", actionNow: "BLOCKED", bucket: 3, cls: "defect",
           badge: `⛔已砸穿下沿-${_dropPct}%·弃`,
@@ -10292,16 +10439,17 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
           canLightTry: false, advice: _dropMsg, resInfo: rm, aucInfo: am,
         };
       }
-      const _isPbReentry = Boolean(_bHiFl > 0 && _dayHiFl > _bHiFl * 1.005 && _inPullbackWindow);
+      const _isPbReentry = Boolean(((am.opPct > hiP) || (_bHiFl > 0 && _dayHiFl > _bHiFl * 1.005)) && _inPullbackWindow);
       const isEliteP2 = Boolean(_flOd.primary === "P2_GAP_K3" && (((_clk.isoDow === 4 || _clk.isoDow === 5) && (Number(r.hsl || 99) <= 6.0 || _flOd.di5Gene)) || (_clk.isoDow === 3 && _flOd.di5Gene)));
       const isObsOnly = Boolean(_lc.observe_only || _lc.role === "observe");
       const _c50 = (_flOd.card50Px || _bHiFl).toFixed(2);
       const _n50 = (_flOd.needle50Px || _bLoFl).toFixed(2);
+      const _leftCutM = Math.max(0, _cutoffMinsFl - _clk.mins);
       const buyBadge = _isPbReentry
-        ? (isEliteP2 ? `👑🔔P2极品回踩·买` : `🔔${_lc.badge}回踩入带·买`)
-        : (isEliteP2 ? `👑P2极品(K=${_curK})·在带直买` : `🟢${_lc.badge}达标${_flOd.inSweet ? "(甜区)" : ""}·买`);
-      const _buyShortReason = `限价直买 ≤${_c50}(2仓各1/2·超+0.3%不追) ｜ 14:55破 ${_stpFl.toFixed(2)} 砍 · 战力 ${_flOd.r0.toFixed(0)}分`;
-      const _buyAdvice = `2仓掐尖优选：09:25~09:29按 ${_c50} 附近(滑点≤+0.3%)一次性限价买满单仓(勿拆半仓接针)；次日设+3.5%自动卖半保本，14:55收破 ${_stpFl.toFixed(2)} 止损。`;
+        ? (isEliteP2 ? `👑🔔P2极品回踩·买(${_cutoffHmStr}关)` : `🔔${_lc.badge}回踩·买(剩${_leftCutM}分·${_cutoffHmStr}关)`)
+        : (isEliteP2 ? `👑P2极品(K=${_curK})·买(${_cutoffHmStr}关)` : `🟢${_lc.badge}达标${_flOd.inSweet ? "(甜区)" : ""}·买(剩${_leftCutM}分·${_cutoffHmStr}关)`);
+      const _buyShortReason = `限价直买 ≤${_c50}(${_cutoffHmStr}关窗过点撤·滑点≤+0.3%) ｜ 14:55破 ${_stpFl.toFixed(2)} 砍 · 战力 ${_flOd.r0.toFixed(0)}分`;
+      const _buyAdvice = `2仓掐尖优选：在 ${_cutoffHmStr} 关窗前按 ${_c50} 附近(滑点≤+0.3%)一次性限价买满单仓(过${_cutoffHmStr}未成交撤单)；次日设+3.5%自动卖半保本，14:55收破 ${_stpFl.toFixed(2)} 止损。`;
       return {
         code: "BUY_NOW", actionNow: "BUY_NOW", bucket: 0, cls: isObsOnly ? "wait" : "buy",
         badge: buyBadge,
@@ -10317,15 +10465,17 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
         resInfo: rm, aucInfo: am,
       };
     }
-    // 5) 盘后 / 周末 / 盘前预备态 -> 按 A股真实交易时钟明确标出【数据日 -> 目标作战日 09:25】与双挂单价
+    // 5) 盘后 / 周末 / 盘前预备态 -> 卡片正中央直接明示【P1 09:25~10:15吸(过点撤) / P4&P2 09:25~10:30吸(过点撤)】
     const _c50P = (_flOd.card50Px || _bHiFl).toFixed(2);
     const _n50P = (_flOd.needle50Px || _bLoFl).toFixed(2);
-    const dayTag = _clk.isPreAuction ? `今早(${_clk.wdName})09:25` : `${_clk.nextWdName}09:25`;
-    const prepBadge = `🎯${dayTag}盯 ${_bLoFl.toFixed(2)}~${_bHiFl.toFixed(2)}`;
+    const _prepCutHm = (_flOd.primary === "P1_ZT_LOW") ? "10:15" : "10:30";
+    const dayPrefix = _clk.isPreAuction ? `今早(${_clk.wdName})` : `${_clk.nextWdName}`;
+    const dayTag = `${dayPrefix}09:25`;
+    const prepBadge = `🎯${dayPrefix} 09:25~${_prepCutHm}吸 ${_bLoFl.toFixed(2)}~${_bHiFl.toFixed(2)}(过点撤)`;
     return {
       code: "T0_READY", actionNow: "TOMORROW_0925", bucket: 1, cls: "wait",
       badge: prepBadge,
-      shortReason: `买带 ${_bLoFl.toFixed(2)}~${_bHiFl.toFixed(2)}(2仓掐尖·限价≤${_c50P}) ｜ 14:55破 ${_stpFl.toFixed(2)} 砍 · ${_flOd.r0.toFixed(0)}分`,
+      shortReason: `买带 ${_bLoFl.toFixed(2)}~${_bHiFl.toFixed(2)}(${_prepCutHm}关窗过点撤·限价≤${_c50P}) ｜ 14:55破 ${_stpFl.toFixed(2)} 砍 · ${_flOd.r0.toFixed(0)}分`,
       secondTag: `数据:${_clk.dataLabel}`,
       boostTag: `${_flOd.r0.toFixed(0)}分`, isDiamond: false, timing, targetBuyPx: _flOd.card50Px || _bHiFl,
       stockOk: true, stockSummary, stockDefects: [],
@@ -11350,6 +11500,7 @@ function renderTopCockpitCard() {
           <button type="button" class="cs-pill accent" id="btnScreen" onclick="openScreenModal()">${uiIco("target")}选股</button>
           <button type="button" class="cs-pill ${AUTO_INTRA_SCREEN ? 'ok' : ''}" id="btnAutoIntra15" onclick="toggleAutoIntraScreen()" title="交易时段 09:35~15:10 每15分钟自动全主板选股，掉队股票保留「🏷️旧」标签不淘汰">${AUTO_INTRA_SCREEN ? '📡15分选股:开' : '⏸️15分选股:关'}</button>
           <button type="button" class="cs-pill gold" id="btnEarlyRaceTop" onclick="switchRoom('race')" title="打开东财官方今日+5日主力与分时均价排雷榜">🏇 排雷榜</button>
+          <button type="button" class="cs-pill ${getLocalPushPlusTokenV453() ? 'ok' : 'gold'}" id="btnWeChatPushTop" onclick="openAlarmHealthModal()" title="配置/一键实测微信PushPlus与GitHub云端盘中提醒">${getLocalPushPlusTokenV453() ? '🔔 微信提醒:开' : '🔔 微信提醒'}</button>
           <button type="button" class="cs-pill ${unReadNews > 0 ? 'hot' : ''}" id="btnTopNews" onclick="openNewsModal()">${uiIco("news")}题材<span class="news-dot ${unReadNews > 0 ? 'show' : ''}" id="newsUnreadDot">${unReadNews}</span></button>
           <a class="cs-pill gold" href="./forward.html?tab=ledger" style="text-decoration:none;" title="打开向前分账中心：实盘可改删实时账本 × 昨选4时段战绩结算 × 精品股5日追踪">📊 向前分账·账本</a>
           <a class="cs-pill" href="./forward.html?tab=settlement" style="text-decoration:none;" title="直达向前分账中心：昨选今日4时段动态战绩与分策略胜率统计">⏱️ 战绩结算</a>
@@ -21400,14 +21551,102 @@ function refreshLiveQuotes(retryIdx = 0, isManual = false, onDone = null) {
           }
         }
       }
-      // V23.0 四级实时声光触发检查（非静音时：🔴一级急促双响 / 🟢二级清脆买响 / 🟡三级温和单响 / ⚪四级静默）
+      // V23.0 四级实时声光触发 + V45.3 盘中关窗撤单/入带/SW3弹窗与微信秒推
       try { triggerV23FourLevelAudioOnce(); } catch (_) {}
+      try { runIntradayClockAndWeChatAlertsV453(); } catch (_) {}
       if (isManual && typeof onDone !== "function") showToast(`⚡ 毫秒级实时行情已刷新（${LAST_LIVE_STR}）`, "done", 2200);
     } catch (_) {}
     try { sc.remove(); } catch (_) {}
     if (typeof onDone === "function") { try { onDone(true); } catch (_) {} }
   };
   document.head.appendChild(sc);
+}
+
+function _getV453SentMap(td) {
+  const raw = _lsReadJsonFast(KEY_PP_SENT_MAP_V453, {});
+  if (!raw || raw.date !== td || typeof raw.sent !== "object") return { date: td, sent: {} };
+  return raw;
+}
+function _markV453Sent(td, key) {
+  const st = _getV453SentMap(td);
+  st.sent[key] = getBjNow().hm;
+  _lsWriteJsonFast(KEY_PP_SENT_MAP_V453, st);
+}
+function runIntradayClockAndWeChatAlertsV453() {
+  const clk = getCanonicalMarketClock();
+  if (!clk.isWorkday) return;
+  const mins = clk.bj.mins;
+  if (mins < 9 * 60 + 25 || mins > 15 * 60 + 2) return;
+  const td = clk.bj.date;
+  const sentObj = _getV453SentMap(td).sent;
+  const rows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+  const pushQueue = [];
+
+  // 1) 10:15 P1首板硬关窗撤单提醒 & 10:30 P4/P2全线低吸关窗撤单提醒
+  const t1Rows = rows.filter(r => r && !isHolding(r) && !isRowIntradayOld(r) && getRowPoolCohort(r) === "YESTERDAY_T1");
+  const p1T1 = t1Rows.filter(r => getRowFourLinesInfo(r).primary === "P1_ZT_LOW");
+  const p4p2T1 = t1Rows.filter(r => ["P2_GAP_K3", "P4_QUAD_K3"].includes(getRowFourLinesInfo(r).primary));
+
+  if (p1T1.length > 0 && mins >= 10 * 60 + 15 && mins <= 10 * 60 + 25 && !sentObj["CUT_P1_1015"]) {
+    _markV453Sent(td, "CUT_P1_1015");
+    const nms = p1T1.slice(0, 5).map(r => `${r.name}(${r.code})`).join("、");
+    showToast(`⏰ <b>10:15 P1首板已关窗</b>：${esc(nms)} 未成交低吸单请立即撤单，防死水飞刀！`, "warn", 8000);
+    if (AI_CMD_SOUND) playTacticalBeep("warn");
+    pushQueue.push({ title: "⏰ [10:15 P1首板关窗令] 未成交低吸单请立即撤单", body: `- **涉及P1候选**：${nms}\n- **纪律**：已过 10:15 关窗线，未成交挂单请全部撤单！` });
+  }
+  if (p4p2T1.length > 0 && mins >= 10 * 60 + 30 && mins <= 10 * 60 + 42 && !sentObj["CUT_P4P2_1030"]) {
+    _markV453Sent(td, "CUT_P4P2_1030");
+    const nms = p4p2T1.slice(0, 6).map(r => `${r.name}(${r.code})`).join("、");
+    showToast(`⏰ <b>10:30 P4/P2低吸窗已封死</b>：${esc(nms)} 未成交低吸单请全部撤单！`, "warn", 8500);
+    if (AI_CMD_SOUND) playTacticalBeep("warn");
+    pushQueue.push({ title: "⏰ [10:30 P4/P2全线关窗令] 低吸窗口已封死·请撤单", body: `- **涉及P4/P2候选**：${nms}\n- **纪律**：已过 10:30 黄金关窗点，未成交低吸挂单请全部撤单！` });
+  }
+
+  // 2) 主战候选入带/回踩/真牛突破 & 持仓 SW3 卖半/止损实时提醒
+  rows.forEach(r => {
+    if (!r || !r.code) return;
+    const c = String(r.code).trim();
+    const px = Number(r.price || 0);
+    if (!(px > 0)) return;
+    if (isHolding(r)) {
+      const hg = evalHoldingGuardV278(r);
+      if (hg.actionNow === "SELL_NOW" || hg.actionNow === "TP_NOW") {
+        const hk = `HOLD_${c}_${hg.actionNow}`;
+        if (!sentObj[hk]) {
+          _markV453Sent(td, hk);
+          showToast(`🚨 <b>持仓提醒 · ${esc(r.name)}</b>：${esc(hg.badge)}（现价 ${px.toFixed(2)} · ${esc(hg.secondTag)}）`, hg.actionNow === "SELL_NOW" ? "err" : "done", 8000);
+          if (AI_CMD_SOUND) playTacticalBeep(hg.actionNow === "SELL_NOW" ? "stop" : "buy");
+          pushQueue.push({ title: `${hg.actionNow === "SELL_NOW" ? "🚨" : "🎯"} 持仓${r.name}(${c}) ${hg.badge}`, body: `- 现价 **${px.toFixed(2)}**（${hg.secondTag}）\n- ${hg.advice}` });
+        }
+      }
+      return;
+    }
+    if (isRowIntradayOld(r)) return;
+    const fl = getRowFourLinesInfo(r);
+    if (!fl.primary || fl.primary === "P3_GRAIL_D") return;
+    const sysPref = fl.primary === "P1_ZT_LOW" ? "sys2" : "sys1";
+    const od = getOpenDecisionBreakdown(r, sysPref, false);
+    if (!od || od.actionNow !== "BUY_NOW") return;
+    const kind = od.isTrueBullAnytime ? "BULL" : (od.isPullbackReentry ? "PB" : "BUY");
+    const bk = `${kind}_${c}`;
+    if (!sentObj[bk]) {
+      _markV453Sent(td, bk);
+      const cutHm = fl.primary === "P1_ZT_LOW" ? "10:15" : "10:30";
+      const lbl = kind === "BULL" ? "🐂真牛随时买" : (kind === "PB" ? `🔔早盘回踩入带(${cutHm}关)` : `🟢竞价入买带(${cutHm}关)`);
+      showToast(`${lbl}：<b>${esc(r.name)}(${c})</b> 现价 ${px.toFixed(2)} · 吸区 ${fl.bLoPx.toFixed(2)}~${fl.bHiPx.toFixed(2)}`, "done", 7500);
+      if (AI_CMD_SOUND) playTacticalBeep("buy");
+      pushQueue.push({
+        title: `${lbl} · ${r.name}(${c}) 现${px.toFixed(2)}`,
+        body: `- 战线：**${(fl.lc && fl.lc.badge) || fl.primary}**（战力 **${Math.round(fl.r0 || 0)}分**）\n- 现价：**${px.toFixed(2)}** ｜ 买带：**${fl.bLoPx.toFixed(2)}~${fl.bHiPx.toFixed(2)}**${kind === "BULL" ? "" : `（**${cutHm}硬关窗·过点撤**）`}\n- 纪律：${od.shortReason || ""}`,
+      });
+    }
+  });
+
+  if (pushQueue.length > 0 && getLocalPushPlusTokenV453() && isDirectWeChatPushOnV453()) {
+    const mergedTitle = pushQueue.length === 1 ? pushQueue[0].title : `🔔 驾驶舱盘中实时触发（${pushQueue.length}条）`;
+    const mergedBody = pushQueue.map(x => `#### ${x.title}\n${x.body}`).join("\n\n");
+    sendDirectPushPlusMsgV453(mergedTitle, mergedBody).catch(() => {});
+  }
 }
 
 let _V23_LAST_ALERT_BEEP = {};
