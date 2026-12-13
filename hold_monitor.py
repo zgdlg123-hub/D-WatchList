@@ -601,10 +601,14 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
         _wds_ok = fl_lc.get("weekdays") if isinstance(fl_lc.get("weekdays"), list) else [1, 2, 3, 4, 5]
         if v98.get_bj_now().isoweekday() not in _wds_ok:
             return None
-        _nr_min = float(fl_lc.get("near_res_veto_pct", 1.5))
+        _nr_min = float(fl_lc.get("near_res_veto_pct", 4.0))
+        _dip_min = float(fl_lc.get("dip_real_space_min_pct", 6.0))
         _rd_now = row_meta.get("eff_res_dist")
-        if _rd_now is not None and float(_rd_now) <= _nr_min:
-            return None
+        if _rd_now is not None:
+            _b_mid_r = max(0.85, 1.0 + (float(fl_lc.get("buy_lo_pct", -3.0)) + float(fl_lc.get("buy_hi_pct", -1.0))) / 200.0)
+            _dip_now = round((100.0 + float(_rd_now)) / _b_mid_r - 100.0, 1)
+            if float(_rd_now) < _nr_min or _dip_now < _dip_min:
+                return None
     _lw3_hm = (row_meta.get("lw_3layer") or {}) if isinstance(row_meta, dict) else {}
     if bool((v98.STRATEGY_RULES.get("lw_noise_filter") or {}).get("strict_ap_negative_veto", True)) and _lw3_hm.get("has_lw") and float(_lw3_hm.get("ap_wan") or 0.0) < 0.0:
         return None
@@ -668,10 +672,14 @@ def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, 
         _p1_wds = p1_lc.get("weekdays") or [1, 2, 3, 4]
         if v98.get_bj_now().isoweekday() not in _p1_wds:
             return None
-        _p1_nr = float(p1_lc.get("near_res_veto_pct", 5.0))
+        _p1_nr = float(p1_lc.get("near_res_veto_pct", 4.0))
+        _p1_dip_min = float(p1_lc.get("dip_real_space_min_pct", 6.0))
         _p1_rd = (row_meta or {}).get("eff_res_dist")
-        if _p1_rd is not None and float(_p1_rd) <= _p1_nr:
-            return None
+        if _p1_rd is not None:
+            _p1_mid_r = max(0.85, 1.0 + (float(p1_lc.get("buy_lo_pct", -2.5)) + float(p1_lc.get("buy_hi_pct", -1.0))) / 200.0)
+            _p1_dip_now = round((100.0 + float(_p1_rd)) / _p1_mid_r - 100.0, 1)
+            if float(_p1_rd) < _p1_nr or _p1_dip_now < _p1_dip_min:
+                return None
     _lw3_p1 = ((row_meta or {}).get("lw_3layer") or {}) if isinstance(row_meta, dict) else {}
     if bool((v98.STRATEGY_RULES.get("lw_noise_filter") or {}).get("strict_ap_negative_veto", True)) and _lw3_p1.get("has_lw") and float(_lw3_p1.get("ap_wan") or 0.0) < 0.0:
         return None

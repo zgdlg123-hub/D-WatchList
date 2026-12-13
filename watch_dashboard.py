@@ -1094,7 +1094,7 @@ def calc_six_dim_diag_score_py(
         power_tier = "🔴 D级·高危避雷"
         tone = "bad"
         grade = f"触发风控红线（{hard_veto_reasons[0] if hard_veto_reasons else '综合结构偏弱'}）· 坚决观望不碰"
-    elif up_space <= 3.0 and first_res_px > 0:
+    elif up_space < float((v98.STRATEGY_RULES.get("filters") or {}).get("near_res_max_pct", 4.0)) and first_res_px > 0 and ("新高" not in str(da.get("first_res_src") or "")):
         power_tier = "🟠 C+级·临压观望"
         tone = "wait"
         total = min(total, b_min - 1)
@@ -1367,7 +1367,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.1", "V42.3.1")
+COMPAT_SCHEMA_VERS = ("V45.2",)
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -2473,7 +2473,8 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
             "buy_hi": b_hi,
             "card_px_50": card_50_px,
             "needle_px_50": needle_50_px,
-            "near_res_veto_pct": float(lc.get("near_res_veto_pct", fl_cfg.get("near_res_veto_pct", 1.5))),
+            "near_res_veto_pct": float(lc.get("near_res_veto_pct", fl_cfg.get("near_res_veto_pct", 4.0))),
+            "dip_real_space_min_pct": float(lc.get("dip_real_space_min_pct", fl_cfg.get("dip_real_space_min_pct", 6.0))),
             "in_buy_band": in_buy_band,
             "exit_code": lc.get("exit_code", "E4_30_50_2D"),
             "split_half": round(anchor_px * (1.0 + float(ex.get("split_half_pct", 3.5)) / 100.0), 2),
@@ -3410,7 +3411,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V45.1",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V45.2",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3442,7 +3443,11 @@ def main():
             "gap_sanctuary_hit": bool(res.get("gap_sanctuary_hit", False)),
             "ov05_pct": res.get("ov05_pct"),
             "gap_pct": res.get("gap_pct"),
-            "eff_res_dist": res.get("eff_res_dist"),
+            "eff_res_dist": (
+                round(min(float(res.get("eff_res_dist") or 99.0), float((deep_audit_full or {}).get("up_space_pct") or 99.0)), 2)
+                if (isinstance(deep_audit_full, dict) and float(deep_audit_full.get("first_res_px") or 0) > 0 and ("新高" not in str(deep_audit_full.get("first_res_src") or "")))
+                else res.get("eff_res_dist")
+            ),
             "r0_score": res.get("r0_score"),
             "di5_gene": bool(res.get("di5_gene", False)),
             "zt_prev90": int(res.get("zt_prev90") or 0),
@@ -3451,15 +3456,30 @@ def main():
             "chart_verdicts": res.get("chart_verdicts") or {},
             "four_lines": (_fl_m_row := build_v34_four_lines_meta(res, item, cur_px_now, day_open_pct_val, trade_date, idx_map)),
             "unified_badge": (_ub_m_row := build_v364_unified_badge_py(res, _fl_m_row, diag_6d_obj, lw_3layer, now_bj=now_bj, trade_date=trade_date)),
-            "unified_verdict": {
-                "schema": "V43.0",
-                "track": ("HOLD" if v98.to_float(item.get("hold_cost"), 0.0) > 0 else ("STRATEGY" if (_fl_m_row or {}).get("primary") else "DIAG")),
-                "primary_line": str((_fl_m_row or {}).get("primary") or ""),
-                "score_100": int(round(min(49.0, float((_fl_m_row or {}).get("r0_score") or 0.0)) if (_ub_m_row or {}).get("is_blocked") else (float((_fl_m_row or {}).get("r0_score") or 0.0) if (_fl_m_row or {}).get("primary") else float((diag_6d_obj or {}).get("total") or 0.0)))),
-                "is_blocked": bool((_ub_m_row or {}).get("is_blocked")),
-                "grade": str((diag_6d_obj or {}).get("grade") or ""),
-                "power_tier": str((diag_6d_obj or {}).get("power_tier") or ""),
-            },
+            "unified_verdict": (lambda _pri, _pl: (
+                lambda _b_anc, _f_res, _is_nh, _up_sp, _nr_v, _dip_v: (
+                    lambda _dip_sp, _space_blk: {
+                        "schema": "V45.2",
+                        "track": ("HOLD" if v98.to_float(item.get("hold_cost"), 0.0) > 0 else ("STRATEGY" if _pri else "DIAG")),
+                        "primary_line": _pri,
+                        "dip_real_space_pct": round(_dip_sp, 1) if _f_res > 0 else None,
+                        "score_100": int(round(min(49.0, float((_fl_m_row or {}).get("r0_score") or 0.0)) if (bool((_ub_m_row or {}).get("is_blocked")) or _space_blk or bool(res.get("has_fatal_risk"))) else (float((_fl_m_row or {}).get("r0_score") or 0.0) if _pri else float((diag_6d_obj or {}).get("total") or 0.0)))),
+                        "is_blocked": bool((_ub_m_row or {}).get("is_blocked") or _space_blk or res.get("has_fatal_risk") or (res.get("bad_red_tags") and not res.get("is_zt"))),
+                        "grade": str((diag_6d_obj or {}).get("grade") or ""),
+                        "power_tier": str((diag_6d_obj or {}).get("power_tier") or ""),
+                    }
+                )(
+                    round(((_f_res - _b_anc) / _b_anc * 100.0), 1) if (_f_res > 0 and _b_anc > 0 and not _is_nh) else 99.0,
+                    bool(_pri and _f_res > 0 and (not _is_nh) and (_up_sp < _nr_v or round(((_f_res - _b_anc) / max(_b_anc, 0.01) * 100.0), 1) < _dip_v))
+                )
+            )(
+                ((float(_pl.get("buy_lo") or 0) + float(_pl.get("buy_hi") or 0)) / 2.0) if (_pl and float(_pl.get("buy_hi") or 0) > 0) else (cur_px_now * 0.9825),
+                float((deep_audit_full or {}).get("first_res_px") or 0.0),
+                ("新高" in str((deep_audit_full or {}).get("first_res_src") or "")),
+                float((deep_audit_full or {}).get("up_space_pct") if isinstance(deep_audit_full, dict) and deep_audit_full.get("up_space_pct") is not None else (res.get("eff_res_dist") or 99.0)),
+                float((_pl or {}).get("near_res_veto_pct", 4.0)),
+                float((_pl or {}).get("dip_real_space_min_pct", 6.0)),
+            ))(str((_fl_m_row or {}).get("primary") or ""), (_fl_m_row or {}).get("plan") or {}),
             "lw_keep": primary_card.get("status") != "REJECT",
         })
 

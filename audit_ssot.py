@@ -140,7 +140,7 @@ def main():
             print(f"  [FAIL] {msg}")
             errors.append(msg)
 
-    print(f"审计目标[Gate-V45.1.4]: rules={rules_path} | core={core_path} | wd={wd_path} | html={html_path}")
+    print(f"审计目标[Gate-V45.2]: rules={rules_path} | core={core_path} | wd={wd_path} | html={html_path}")
     print("=== [1/5] 配置真源与前后端语法校验 ===")
     with open(rules_path, "r", encoding="utf-8") as f:
         rules = json.load(f)
@@ -497,13 +497,20 @@ console.log("JS_SSOT_OK", lim, stp);
         )
 
     print("\n=== [9/9] V45.0 向前分账三合一 × 水下低吸真实空间(望变电气修复) × 真牛定心丸 × Fold8安卓v2.0审计 ===")
-    _p1_v45 = ((rules.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}
+    _fl_all_v452 = ((rules.get("four_lines") or {}).get("lines") or {})
     check(
-        float(_p1_v45.get("near_res_veto_pct", 9.9)) <= 2.5
-        and float(_p1_v45.get("dip_real_space_min_pct", 0.0)) >= 4.5
-        and "_p1_dip_space_g" in core_src and "_dipRealSpacePct" in html_src
+        all(
+            float((_fl_all_v452.get(_lk) or {}).get("near_res_veto_pct", 0.0)) >= 4.0
+            and float((_fl_all_v452.get(_lk) or {}).get("dip_real_space_min_pct", 0.0)) >= 6.0
+            and float(((_fl_all_v452.get(_lk) or {}).get("screener") or {}).get("near_res_min_pct", 0.0)) >= 4.0
+            and float(((_fl_all_v452.get(_lk) or {}).get("screener") or {}).get("dip_real_space_min_pct", 0.0)) >= 6.0
+            for _lk in ("P1_ZT_LOW", "P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3")
+        )
+        and "def _mk_line_space_ok(" in core_src
+        and "(np.round(_eff_rd_g, 1) >= _min_rd_v) & (_dip_sp_arr >= _min_dip_v)" in core_src
+        and "(rm.distPct !== null && rm.distPct < _vetoResPct) ||" in html_src
         and "_isBreakoutFirstBoardOk" in html_src,
-        "V45.0 P1首板水下低吸真实吃肉空间(>=4.5%)与单峰蓄势突破首板豁免已全栈打通"
+        "V45.2 全四线水下低吸真实吃肉空间(>=6.0%) × 收盘距压(>=4.0%) 双硬闸(2:1盈亏比)全栈 100% 对齐"
     )
     check(
         'href="./forward.html?tab=ledger"' in html_src

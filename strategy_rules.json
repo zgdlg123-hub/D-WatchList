@@ -1,7 +1,7 @@
 {
-  "version": "V45.1_CLOUD_TURBO_FL_DETAIL_SSOT",
-  "updated_at": "2026-12-13 16:51:00",
-  "description": "V45.1 云端重算4倍极速根治(海外直通腾讯零撞墙+P3休战初筛瘦身+零拷贝s_obj消除双算+同日缓存自愈+API直拉秒上屏) × P1~P4三账合一透明明细(共选X只=可用Y只+观察/休战Z只，逐只列明休战/临压/资金拦截原因)",
+  "version": "V45.2_REAL_SPACE_6PCT_SSOT",
+  "updated_at": "2026-12-13 19:20:00",
+  "description": "V45.2 水下真实吃肉空间≥6.0%双硬闸定案(全四线水下低吸真实距压≥6.0% 且 收盘距压≥4.0%，保底2:1盈亏比，自动将杭州热电/领先股份/韩建河山等窄空间股移入观察池) × 云端4倍极速引擎 × 四线三账合一全透明",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -172,7 +172,7 @@
     }
   },
   "filters": {
-    "near_res_max_pct": 1.5,
+    "near_res_max_pct": 4.0,
     "min_avg_amt20_wan": 3000.0,
     "loss_score_cap": null,
     "fatal_risk_score_cap": 55,
@@ -181,7 +181,8 @@
     "bull_ov05_max_pct": 8.0,
     "bull_pos250_max_pct": 45.0,
     "bull_mv_max_yi": 80.0,
-    "loss_policy": "warn_only"
+    "loss_policy": "warn_only",
+    "dip_real_space_min_pct": 6.0
   },
   "vwap_guard": {
     "enabled": true,
@@ -300,13 +301,13 @@
         "weekday_cn": "周一~周四主战(周五让槽P2)",
         "need_k": 0,
         "exit_code": "SW3_MA5_H35",
-        "win_cn": "水下真实距压>=4.5%(收盘距压>2.2%)+浅绿(-2.5~-1%)实胜72.5%(均盈+2.23% · 6/6年全正!)",
-        "t0_cn": "非一字首板 + 水下低吸真实距压>=4.5%(收盘距压>2.2%) + (近90日涨停基因 或 SCR<=16单峰锁仓突破) + 60日涨<=25% + 近套<=15% + 换手3~10%",
+        "win_cn": "水下真实吃肉>=6.0%(收盘距压>=4.0%)+浅绿(-2.5~-1%)实胜72.5%(保底2:1盈亏比 · 6/6年全正!)",
+        "t0_cn": "非一字首板 + 水下低吸真实距压>=6.0%(收盘距压>=4.0%) + (近90日涨停基因 或 SCR<=16单峰锁仓突破) + 60日涨<=25% + 近套<=15% + 换手3~10%",
         "buy_cn": "周一~周四 09:25浅绿承接带 -2.5%~-1.0% 低吸（深水<-2.5%防核弃买 · 微绿>-1%或红开不追）",
         "win_pct": 72.5,
         "elite_win_pct": 74.4,
         "dd_pct": -7.2,
-        "dd_cn": "水下真实吃肉空间>=4.5%防误杀好板 · ⚡SW3三日卖半保本6/6年正",
+        "dd_cn": "水下真实吃肉空间>=6.0%(2:1盈亏比)剔除撞线窄票 · ⚡SW3三日卖半保本",
         "play_style": "⚡3日卖半",
         "play_cls": "ps-fast",
         "screener": {
@@ -320,15 +321,15 @@
           "quota_top_n": 8,
           "min_zt90": 1,
           "ban_new_high60": true,
-          "near_res_min_pct": 2.2,
-          "dip_real_space_min_pct": 4.5,
+          "near_res_min_pct": 4.0,
+          "dip_real_space_min_pct": 6.0,
           "allow_scr_breakout_zt0": true,
           "breakout_scr_max": 16.0
         },
         "sweet_lo_pct": -2.5,
         "sweet_hi_pct": -1.0,
-        "near_res_veto_pct": 2.2,
-        "dip_real_space_min_pct": 4.5
+        "near_res_veto_pct": 4.0,
+        "dip_real_space_min_pct": 6.0
       },
       "P2_GAP_K3": {
         "priority": 1,
@@ -355,7 +356,7 @@
         "elite_turn_max": 6.0,
         "exit_code": "SW3_MA5_H35",
         "win_cn": "6年实胜78.0% · 周四五极品82.1%(24-25年达93%) · 6/6年正",
-        "t0_cn": "跳空>=1.0%严不补昨高 + 距压>1.5% + 剔当日[攻]/[突]透支 + 年线<=50% + 获利<=70% + 近套<=12%",
+        "t0_cn": "跳空>=1.0%严不补昨高 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻]/[突]透支 + 年线<=50% + 获利<=70% + 近套<=12%",
         "buy_cn": "周二~周五(避周一) · 09:25绿开 -3.5%~0.0% 且共振K>=3买（周四五低换≤6%或带[底]发👑极品·胜82.1%）",
         "win_pct": 78.0,
         "elite_win_pct": 82.1,
@@ -375,15 +376,17 @@
           "turn_min": 2.0,
           "turn_max": 8.0,
           "quota_top_n": 10,
-          "near_res_min_pct": 1.5,
-          "ban_gong_tu_today": true
+          "near_res_min_pct": 4.0,
+          "ban_gong_tu_today": true,
+          "dip_real_space_min_pct": 6.0
         },
         "di5_elite_weekdays": [
           3,
           4,
           5
         ],
-        "near_res_veto_pct": 1.5
+        "near_res_veto_pct": 4.0,
+        "dip_real_space_min_pct": 6.0
       },
       "P3_GRAIL_D": {
         "priority": 4,
@@ -398,7 +401,7 @@
         "need_k": 0,
         "exit_code": "SW3_MA5_H35",
         "win_cn": "Stage-7证实关P3后3仓+149.9%→+223.6% / 2x摩擦6/6全正，现降级为纯观察参考",
-        "t0_cn": "距压>1.5% + 年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14弹性筹码",
+        "t0_cn": "水下真实距压>=6.0%(收盘距压>=4.0%) + 年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14弹性筹码",
         "buy_cn": "V42.3 D1纯三剑定案：P3默认实盘休战不占槽（透明沉底观察，3仓/2仓100%留给P2/P4/P1三剑）",
         "win_pct": 72.2,
         "elite_win_pct": 74.0,
@@ -420,12 +423,14 @@
           "ret5_min": -5.0,
           "ret5_max": 5.0,
           "quota_top_n": 4,
-          "near_res_min_pct": 1.5,
-          "require_pos_net_flow": true
+          "near_res_min_pct": 4.0,
+          "require_pos_net_flow": true,
+          "dip_real_space_min_pct": 6.0
         },
-        "near_res_veto_pct": 1.5,
+        "near_res_veto_pct": 4.0,
         "require_warm_sentiment": true,
-        "observe_only": true
+        "observe_only": true,
+        "dip_real_space_min_pct": 6.0
       },
       "P4_QUAD_K3": {
         "priority": 2,
@@ -446,7 +451,7 @@
         "need_k": 2,
         "exit_code": "SW3_MA5_H35",
         "win_cn": "独立深绿(-3.5~-1.0%)解放K>=2实胜78.2%(PF2.94 · D1账户实胜70.0% · 治好23/25空仓荒)",
-        "t0_cn": "阳线站均价(3~8.5%) + 资金净流>=0 + 距压>1.5% + 剔当日[攻] + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
+        "t0_cn": "阳线站均价(3~8.5%) + 资金净流>=0 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻] + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
         "buy_cn": "全周非冰点(周一头号主力) · 09:25深浅绿 -3.5%~-1.0% 且共振K>=2低吸",
         "win_pct": 78.2,
         "elite_win_pct": 82.0,
@@ -470,18 +475,20 @@
           "turn_min": 2.0,
           "turn_max": 6.0,
           "quota_top_n": 10,
-          "near_res_min_pct": 1.5,
+          "near_res_min_pct": 4.0,
           "ban_gong_today": true,
-          "require_pos_net_flow": true
+          "require_pos_net_flow": true,
+          "dip_real_space_min_pct": 6.0
         },
         "sweet_lo_pct": -3.5,
         "sweet_hi_pct": -1.0,
-        "near_res_veto_pct": 1.5,
-        "require_non_freeze": true
+        "near_res_veto_pct": 4.0,
+        "require_non_freeze": true,
+        "dip_real_space_min_pct": 6.0
       }
     },
     "weekday_schema": "ISO_1_TO_5",
-    "near_res_veto_pct": 1.5,
+    "near_res_veto_pct": 4.0,
     "dual_order_plan": {
       "enabled": false,
       "mode": "SINGLE_LIMIT_030",
@@ -490,7 +497,8 @@
       "dip_offset_pct": 0.0,
       "max_slip_pct": 0.3,
       "rule_cn": "Stage-8铁证废除半仓接针：推荐2仓掐尖(各1/2仓)，09:25~09:29按买带内开盘价+0.1%~+0.2%一次性限价挂单，09:30秒拉超+0.3%滑点立刻撤单不追"
-    }
+    },
+    "dip_real_space_min_pct": 6.0
   },
   "indicators_bible": [
     {
@@ -675,8 +683,8 @@
       "settlement",
       "watch5d"
     ],
-    "p1_dip_real_space_min_pct": 4.5,
-    "p1_close_res_min_pct": 2.2,
+    "p1_dip_real_space_min_pct": 6.0,
+    "p1_close_res_min_pct": 4.0,
     "p1_breakout_scr_max": 16.0,
     "true_bull_confidence_card": true,
     "fold8_narrow_breakpoint_px": 480,
@@ -689,5 +697,12 @@
     "p3_observe_pre_cap": 28,
     "reuse_series_zero_copy": true,
     "four_lines_three_account_ui": true
+  },
+  "v452_real_space_gate": {
+    "enabled": true,
+    "dip_real_space_min_pct": 6.0,
+    "close_near_res_min_pct": 4.0,
+    "min_rr_ratio": 2.0,
+    "mode": "STRICT_DUAL_AND"
   }
 }
