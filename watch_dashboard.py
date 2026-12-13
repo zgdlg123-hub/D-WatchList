@@ -1351,7 +1351,7 @@ def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") != "V42.3":
+    if str((prev_row or {}).get("schema_ver") or "") != "V42.3.1":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -1662,12 +1662,21 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     ratio = v98.expected_vol_ratio(from_open) if is_live_intraday else 1.0
     is_early = is_live_intraday and (0 < from_open < 30)
     all_syms = v98.gen_mainboard_symbols()
-    batches = [all_syms[i:i + 120] for i in range(0, len(all_syms), 120)]
+    batches = [all_syms[i:i + 100] for i in range(0, len(all_syms), 100)]
     quotes = {}
-    with ThreadPoolExecutor(max_workers=48) as ex:
-        for res in ex.map(v98.fetch_qt_batch, batches):
+    failed_batches = []
+    with ThreadPoolExecutor(max_workers=24) as ex:
+        for b_syms, res in zip(batches, ex.map(v98.fetch_qt_batch, batches)):
             if res:
                 quotes.update(res)
+            else:
+                failed_batches.append(b_syms)
+    if failed_batches:
+        time.sleep(0.35)
+        for b_syms in failed_batches:
+            res_retry = v98.fetch_qt_batch(b_syms)
+            if res_retry:
+                quotes.update(res_retry)
 
     market_breadth = v98.calc_market_breadth(quotes)
     _today_zt_list = []
@@ -2412,7 +2421,7 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
         b_hi = round(ref_c * (1.0 + float(lc.get("buy_hi_pct", 0.0)) / 100.0), 2)
         sw_hi_pct = float(lc.get("sweet_hi_pct", lc.get("buy_hi_pct", -1.0)))
         card_50_px = round(cur_px, 2) if (is_fl_t1 and cur_px > 0 and b_lo <= cur_px <= b_hi) else round(min(b_hi, ref_c * (1.0 + sw_hi_pct / 100.0)), 2)
-        needle_50_px = round(max(b_lo, card_50_px * (1.0 + dip_off_pct / 100.0)), 2)
+        needle_50_px = round(max(b_lo, card_50_px * (1.0 + dip_off_pct / 100.0)), 2) if bool(dual_cfg.get("enabled", False)) else card_50_px
         op_v = float(day_open_pct) if day_open_pct is not None else None
         if op_v is not None and (float(lc.get("buy_lo_pct", -3.5)) <= op_v <= float(lc.get("buy_hi_pct", 0.0))):
             in_buy_band = True
@@ -2867,6 +2876,10 @@ def main():
 
     symbols = [v98.code_to_symbol(item["code"]) for item in pool]
     qt_map = v98.fetch_qt_batch(symbols, allow_pre_open=True)
+    _miss_pool_syms = [s for s in symbols if s not in qt_map]
+    if _miss_pool_syms:
+        time.sleep(0.25)
+        qt_map.update(v98.fetch_qt_batch(_miss_pool_syms, allow_pre_open=True))
 
     # V19.5 智能增量分流：老票历史K线与图已最新时零重拉，只精算变动/新加/定向股票！
     reusable_codes = set()
@@ -2886,10 +2899,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.3" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.3.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.3" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.3.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -2940,7 +2953,7 @@ def main():
             res["hit_summary"] = extract_hit_summary_py(s_obj, res)
             return code, res, df
 
-        with ThreadPoolExecutor(max_workers=48) as ex:
+        with ThreadPoolExecutor(max_workers=24) as ex:
             futs = [ex.submit(_calc_pool_one, pair) for pair in need_calc]
             for fut in as_completed(futs):
                 c_out, r_out, df_out = fut.result()
@@ -3359,7 +3372,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V42.3",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V42.3.1",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),

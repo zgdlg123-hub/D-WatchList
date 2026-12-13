@@ -1,7 +1,7 @@
 {
-  "version": "V42.3_PURE_3SWORDS_D1_SSOT",
+  "version": "V42.3.1_PURE_3SWORDS_ZERODROP_2SLOT",
   "updated_at": "2026-12-13",
-  "description": "V42.3 纯三剑D1定案总冠军版(Stage-7终验420万K线全红线满贯 · 09:30滑点+跌停锁死+隔日腾槽下 3仓+223.6%/2仓+337.8%/2x摩擦+163.8%且6/6年全正 · P4解放K>=2 + P3降级纯观察不抢槽 · P1/P2/SW3原封不动)",
+  "description": "V42.3.1 纯三剑D1零漏扫2仓掐尖定案版(Stage-8铁证工程加固：腾讯/东财3次退避重试+分批二轮补扫100%零漏票 · 默认2仓掐尖最优+09:25一次性限价卡位严控滑点<=0.3%废除半仓接针 · P2/P4/P1/SW3选股与买卖阈值100%锁定不动)",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -232,7 +232,7 @@
   },
   "four_lines": {
     "enabled": true,
-    "slots_default": 3,
+    "slots_default": 2,
     "slots_focused": 2,
     "ranking_mode": "R0_V42_6CHART_100",
     "ranking_note": "全站唯一 0~100 封顶六图合一战力分（筹码顶压+主图[底]基因+量资筹温和流入+六灯升灯+强弱Alpha+分时暗盘），同日多票从高到低填槽",
@@ -479,11 +479,13 @@
     "weekday_schema": "ISO_1_TO_5",
     "near_res_veto_pct": 1.5,
     "dual_order_plan": {
-      "enabled": true,
-      "first_leg_pct": 50,
-      "second_leg_pct": 50,
-      "dip_offset_pct": -1.3,
-      "rule_cn": "09:26按卡位价先买50%防踏空 + 09:30预埋低1.3%接针价买50%捡早盘恐慌便宜筹码(10:30未触撤单)"
+      "enabled": false,
+      "mode": "SINGLE_LIMIT_030",
+      "first_leg_pct": 100,
+      "second_leg_pct": 0,
+      "dip_offset_pct": 0.0,
+      "max_slip_pct": 0.3,
+      "rule_cn": "Stage-8铁证废除半仓接针：推荐2仓掐尖(各1/2仓)，09:25~09:29按买带内开盘价+0.1%~+0.2%一次性限价挂单，09:30秒拉超+0.3%滑点立刻撤单不追"
     }
   },
   "indicators_bible": [

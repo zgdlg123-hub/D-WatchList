@@ -354,6 +354,19 @@ console.log("JS_SSOT_OK", lim, stp);
         and 'if (_lc.observe_only || _lc.role === "observe")' in html_src,
         "V42.3 D1纯三剑总冠军真源(P4解放K>=2 + P3降级纯观察不抢槽 + SW3统一)全栈 100% 对齐"
     )
+    _fl_root = rules.get("four_lines") or {}
+    _dual_p = _fl_root.get("dual_order_plan") or {}
+    check(
+        int(_fl_root.get("slots_default", 0)) == 2
+        and bool(_dual_p.get("enabled", True)) is False
+        and "_timeouts = (4.0, 5.5, 7.5)" in core_src
+        and "_EM_FAILS >= 24" in core_src
+        and "failed_batches" in wd_src
+        and 'schema_ver") !== "V42.3.1"' in html_src
+        and "09:26+09:30 双挂单" not in html_src
+        and "双挂单分批低吸尺" not in html_src,
+        "V42.3.1 零漏扫3次退避重试 + 默认2仓掐尖 + 废除半仓接针一次性限价直买(<=+0.3%) 全栈 100% 就绪"
+    )
     print("\n" + "=" * 64)
     if errors:
         print(f"❌ 门禁拦截！共发现 {len(errors)} 项不一致/违规，禁止上线！")
