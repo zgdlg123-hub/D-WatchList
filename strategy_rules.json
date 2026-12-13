@@ -1,7 +1,7 @@
 {
-  "version": "V45.2_REAL_SPACE_6PCT_SSOT",
-  "updated_at": "2026-12-13 19:20:00",
-  "description": "V45.2 水下真实吃肉空间≥6.0%双硬闸定案(全四线水下低吸真实距压≥6.0% 且 收盘距压≥4.0%，保底2:1盈亏比，自动将杭州热电/领先股份/韩建河山等窄空间股移入观察池) × 云端4倍极速引擎 × 四线三账合一全透明",
+  "version": "V45.4_DYNAMIC_PUSH_MULTI_BULL_SSOT",
+  "updated_at": "2026-12-13 22:22:00",
+  "description": "V45.4 全天候精细水位跃迁持续推送(竞价定调/浅吸上沿/深水黄金甜区/破下沿撤单/V反夺均线/拉离勿追/10:15&10:30硬关窗) × 🐂真牛随时买最多4轮持续强提醒 × 持仓5级阶梯预警 × 东财实时主力净流同屏 × 15:02收盘明日备战自动推送",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -704,5 +704,37 @@
     "close_near_res_min_pct": 4.0,
     "min_rr_ratio": 2.0,
     "mode": "STRICT_DUAL_AND"
+  },
+  "v454_dynamic_push_engine": {
+    "enabled": true,
+    "push_state_transitions": true,
+    "dip_zones": {
+      "upper_zone_ratio": 0.5,
+      "sweet_deep_zone_ratio": 0.5,
+      "break_below_tol_pct": -0.15,
+      "v_recover_require_vwap": true,
+      "surge_leave_band_pct": 1.2
+    },
+    "true_bull_multi_push": {
+      "enabled": true,
+      "max_rounds_per_day": 4,
+      "repeat_interval_mins": 8,
+      "step_up_chg_pct": 0.8
+    },
+    "hold_tiered_push": {
+      "warn_loss_pct": -2.3,
+      "vwap_loss_hm": "10:30",
+      "split_half_pct": 3.5,
+      "high_tp_pct": 7.0,
+      "nuke_stop_pct": -6.5,
+      "tail_review_hm": "14:48"
+    },
+    "post_close_tomorrow_brief": {
+      "enabled": true,
+      "push_after_hm": "15:00",
+      "top_n": 6
+    },
+    "inject_eastmoney_flow": true,
+    "same_tick_batch_merge": true
   }
 }

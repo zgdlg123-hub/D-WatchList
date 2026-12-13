@@ -1367,7 +1367,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2",)
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -3701,6 +3701,27 @@ def main():
             _ft.run_forward_update(state_obj=state_obj, qt_map=qt_map)
     except Exception as _ft_err:
         print(f"ℹ️ 前向分账同步跳过：{_ft_err}", flush=True)
+    try:
+        _pp_tk = os.environ.get("PUSHPLUS_TOKEN", "").strip()
+        _dd_wh = (os.environ.get("DINGTALK_WEBHOOK", "") or os.environ.get("DING_WEBHOOK", "")).strip()
+        _hm_now = now_bj.hour * 60 + now_bj.minute
+        if (_pp_tk or _dd_wh) and (trade_date == today_str) and (15 * 60 + 2 <= _hm_now <= 16 * 60 + 30):
+            import hold_monitor as _hm_mod
+            _as_obj = _hm_mod.load_json(_hm_mod.ALERT_STATE_FILE, {})
+            if not isinstance(_as_obj, dict) or _as_obj.get("date") != trade_date:
+                _as_obj = {"date": trade_date, "sent": {}, "stock_states": {}, "bull_rounds": {}, "hold_states": {}}
+            _s_map = _as_obj.setdefault("sent", {})
+            _pk_v454 = f"POST_CLOSE_TOMORROW_V454_{trade_date}"
+            if _pk_v454 not in _s_map:
+                _rbc = {str(r.get("code") or "").strip(): r for r in rows if isinstance(r, dict) and r.get("code")}
+                _em_m = _hm_mod.fetch_em_flow_fast_map(list(_rbc.keys())[:28])
+                _brf = _hm_mod.build_post_close_tomorrow_brief_v454(_rbc, holdings_vault, qt_map, trade_date, em_map=_em_m)
+                if _brf:
+                    _s_map[_pk_v454] = now_full_ts
+                    _hm_mod.broadcast_alert(_brf[1], f"### {_brf[1]}\n> 时间：{now_full_ts}\n\n{_brf[2]}")
+                    _hm_mod.save_json(_hm_mod.ALERT_STATE_FILE, _as_obj)
+    except Exception as _pc_err:
+        print(f"ℹ️ 收盘明日备战推送跳过：{_pc_err}", flush=True)
     print(f"⚡ [耗时统计] 本次云端计算总耗时 {time.time() - _t0_all:.1f} 秒（复用缓存 {len(reusable_codes)} 只 / 精算 {len(need_calc)} 只）", flush=True)
 
 

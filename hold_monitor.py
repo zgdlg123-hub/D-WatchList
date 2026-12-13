@@ -448,11 +448,82 @@ def detect_holding_track(h_item, pool_item, row_meta):
     return "SYS1_QUAD"
 
 
-def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold_days, now_hm, lw_hist, trade_date):
-    """V43.0 全栈唯一真源持仓守护：100% 对齐 strategy_rules.json -> four_lines.exits.SW3_MA5_H35 与网页端 evalHoldingGuardV278！"""
+def fetch_em_flow_fast_map(codes):
+    """V45.4 极速拉取东财官方实时今日主力净额(f62/f184)与5日主力(f164/f165)，1.5s超时自动降级防卡顿"""
+    clean = sorted({str(c or "").strip() for c in (codes or []) if len(str(c or "").strip()) == 6})
+    if not clean:
+        return {}
+    out = {}
+    sess = v98.get_session()
+    for i in range(0, len(clean), 35):
+        chunk = clean[i:i + 35]
+        secids = [f"{'1' if c.startswith(('6', '9')) else '0'}.{c}" for c in chunk]
+        url = (
+            "https://push2.eastmoney.com/api/qt/ulist.np/get"
+            "?fltt=2&invt=2&fields=f12,f14,f2,f3,f5,f6,f8,f10,f18,f62,f184,f164,f165"
+            f"&secids={','.join(secids)}"
+        )
+        try:
+            r = sess.get(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://quote.eastmoney.com/"}, timeout=1.5)
+            if not r.ok:
+                continue
+            diff = ((r.json() or {}).get("data") or {}).get("diff") or []
+            for it in diff:
+                c = str(it.get("f12") or "").strip()
+                if not c:
+                    continue
+                def _num(v):
+                    try:
+                        return None if v in (None, "-", "") else float(v)
+                    except Exception:
+                        return None
+                f62 = _num(it.get("f62"))
+                f164 = _num(it.get("f164"))
+                out[c] = {
+                    "flow_wan": round(f62 / 10000.0, 1) if f62 is not None else None,
+                    "flow_pct": _num(it.get("f184")),
+                    "flow5d_wan": round(f164 / 10000.0, 1) if f164 is not None else None,
+                    "flow5d_pct": _num(it.get("f165")),
+                    "turn": _num(it.get("f8")),
+                    "vr": _num(it.get("f10")),
+                }
+        except Exception:
+            break
+    return out
+
+
+def format_em_flow_inline(code, em_map=None, row_meta=None, wash=None):
+    """V45.4 格式化单票东财主力净流 + 明暗盘/分时量价净流同屏摘要"""
+    parts = []
+    em = (em_map or {}).get(str(code or "").strip())
+    if isinstance(em, dict) and em.get("flow_wan") is not None:
+        fw = float(em["flow_wan"])
+        fp = em.get("flow_pct")
+        f5 = em.get("flow5d_wan")
+        fw_s = f"{fw / 10000.0:+.2f}亿" if abs(fw) >= 10000.0 else f"{fw:+.0f}万"
+        fp_s = f"({fp:+.1f}%)" if fp is not None else ""
+        tag = "🔴主力派发" if (fp is not None and fp <= -5.0 and fw <= -800) else ("🔥主力强吸" if fw >= 500 else ("🟢主力流入" if fw > 0 else "🟡小幅分歧"))
+        s = f"东财主力 **{fw_s}**{fp_s}[{tag}]"
+        if f5 is not None:
+            f5_s = f"{f5 / 10000.0:+.2f}亿" if abs(f5) >= 10000.0 else f"{f5:+.0f}万"
+            s += f"(5日 `{f5_s}`)"
+        parts.append(s)
+    elif wash and wash.get("net_flow_pct") is not None:
+        parts.append(f"分时量价净流 `{wash['net_flow_pct']:+.0f}%`")
+    lw3 = ((row_meta or {}).get("lw_3layer") or {}) if isinstance(row_meta, dict) else {}
+    if lw3.get("has_lw") and lw3.get("ap_wan") is not None:
+        ap_w = float(lw3.get("ap_wan") or 0.0)
+        mp_w = float(lw3.get("mp_wan") or 0.0)
+        parts.append(f"暗盘 `{ap_w:+.0f}万` / 明盘 `{mp_w:+.0f}万`")
+    return " ｜ ".join(parts) if parts else "盘口量价实时监控中"
+
+
+def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold_days, now_hm, lw_hist, trade_date, em_map=None):
+    """V45.4 全栈唯一真源持仓 5 级水位阶梯守护：100% 对齐 strategy_rules.json -> four_lines.exits.SW3_MA5_H35！"""
     cost = v98.to_float(h_item.get("hold_cost"), 0.0)
     if cost <= 0 or not qt or qt.get("close", 0) <= 0:
         return None
+    code = str(h_item.get("code") or (pool_item or {}).get("code") or (row_meta or {}).get("code") or "").strip()
     price = float(qt["close"])
     high_p = float(qt.get("high") or price)
     prev_c = float(qt.get("prev_close") or price)
@@ -465,21 +536,36 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
     pnl = (price - cost) / cost * 100.0
     peak_pnl = (peak - cost) / cost * 100.0
     half_sold = v98.to_float(h_item.get("hold_half_sell_px"), 0.0) > 0
+    flow_line = format_em_flow_inline(code, em_map, row_meta=row_meta, wash=wash)
 
     if news_swan and (not is_zt):
         return {
             "code": "HOLD_NEWS_SWAN", "prio": 100,
             "headline": "🦢 持仓突发黑天鹅 · 立刻避险",
-            "body": f"命中突发黑天鹅【{news_swan.get('kw', '利空')}】：{news_swan.get('title', '')}。现价 {price:.2f}（盈亏 {pnl:+.1f}%），优先反抽离场！",
+            "body": f"命中突发黑天鹅【{news_swan.get('kw', '利空')}】：{news_swan.get('title', '')}。现价 {price:.2f}（盈亏 {pnl:+.1f}%）｜ {flow_line}，优先反抽离场！",
         }
 
-    if is_zt or int(hold_days or 0) <= 0:
+    fl_meta = ((row_meta or {}).get("four_lines") or {}) if isinstance(row_meta, dict) else {}
+    pri_line = str(fl_meta.get("primary") or "")
+    line_cn = {"P2_GAP_K3": "👑P2跳空", "P4_QUAD_K3": "🥇P4起势", "P1_ZT_LOW": "🥈P1首板"}.get(pri_line, "🛡️三剑SW3持仓")
+
+    if is_zt:
+        return {
+            "code": "SW3_ZT_DRAGON_LOCK", "prio": 92,
+            "headline": f"🐉 [{line_cn}] 封死涨停({pnl:+.1f}%) · 锁仓骑龙豁免止盈！",
+            "body": f"现价 **{price:.2f}**({chg:+.2f}%) 已封死涨停（成本 {cost:.2f}，浮盈 **{pnl:+.1f}%**）｜ {flow_line} ｜ 安心锁仓骑龙，断板放量再走！",
+        }
+
+    if int(hold_days or 0) <= 0:
         return None
 
     fl_cfg = v98.STRATEGY_RULES.get("four_lines") or {}
     ex_sw3 = ((fl_cfg.get("exits") or {}).get("SW3_MA5_H35")) or {}
+    ht_cfg = ((v98.STRATEGY_RULES.get("v454_dynamic_push_engine") or {}).get("hold_tiered_push")) or {}
     split_half_pct = float(ex_sw3.get("split_half_pct", 3.5))
     tp_full_pct = float(ex_sw3.get("tp_pct", 10.0))
+    high_tp_pct = float(ht_cfg.get("high_tp_pct", 7.0))
+    warn_loss_pct = float(ht_cfg.get("warn_loss_pct", -2.3))
     close_stop_pct = float(ex_sw3.get("close_stop_pct", -3.0))
     hard_nuke_pct = float(ex_sw3.get("hard_nuke_pct", -6.5))
     max_hold_days = int(ex_sw3.get("max_hold_days", 3))
@@ -491,29 +577,49 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
     be_px = round(cost * v98._pct_to_ratio(be_px_pct), 2)
     tp_full_px = round(cost * v98._pct_to_ratio(tp_full_pct), 2)
 
-    fl_meta = ((row_meta or {}).get("four_lines") or {}) if isinstance(row_meta, dict) else {}
-    pri_line = str(fl_meta.get("primary") or "")
-    line_cn = {"P2_GAP_K3": "👑P2跳空", "P4_QUAD_K3": "🥇P4起势", "P1_ZT_LOW": "🥈P1首板"}.get(pri_line, "🛡️三剑SW3持仓")
-
     is_tail_confirm = bool(now_hm >= 14 * 60 + 48)
     if pnl <= hard_nuke_pct:
         return {
             "code": "SW3_NUKE_STOP_SSOT", "prio": 99,
             "headline": f"🚨 [{line_cn}] 触及{hard_nuke_pct:.1f}%盘中防核线({pnl:+.1f}%) · 立刻止损",
-            "body": f"现价 {price:.2f} 已跌破盘中极端防核线 {nuke_stop_px:.2f}（成本 {cost:.2f}），无条件立刻清仓避险！",
+            "body": f"现价 **{price:.2f}** 已跌破盘中极端防核线 {nuke_stop_px:.2f}（成本 {cost:.2f}）｜ {flow_line} ｜ 无条件立刻清仓避险！",
         }
     if is_tail_confirm and (not half_sold) and pnl <= close_stop_pct:
         return {
             "code": "SW3_CLOSE_STOP_SSOT", "prio": 99,
             "headline": f"🔴 [{line_cn}] 14:50尾盘确认破{close_stop_pct:.1f}%收盘止损({pnl:+.1f}%) · 果断清仓腾槽",
-            "body": f"现价 {price:.2f} 尾盘仍收在纪律止损线 {hard_stop_px:.2f} 下方（成本 {cost:.2f}，非早盘浅洗），收盘前果断砍仓腾槽！",
+            "body": f"现价 **{price:.2f}** 尾盘仍收在纪律止损线 {hard_stop_px:.2f} 下方（成本 {cost:.2f}）｜ {flow_line} ｜ 收盘前果断砍仓腾槽！",
         }
 
     if (half_sold or peak_pnl >= split_half_pct) and pnl <= be_px_pct:
         return {
             "code": "SW3_BE_STOP_SSOT", "prio": 94,
             "headline": f"🛡️ [{line_cn}] 冲+{split_half_pct:.1f}%后回踩保本线({be_px:.2f}) · 清仓锁利",
-            "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落触及 +{be_px_pct:.1f}% 保本垫 {be_px:.2f}（当前 {pnl:+.1f}%），绝不让盈利单变亏损！",
+            "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落触及 +{be_px_pct:.1f}% 保本垫 **{be_px:.2f}**（当前 {pnl:+.1f}%）｜ {flow_line} ｜ 绝不让盈利单变亏损！",
+        }
+
+    red_tags = list((row_meta or {}).get("bad_red_tags") or [])
+    if red_tags:
+        return {
+            "code": "SW3_RED_TAG", "prio": 95,
+            "headline": f"⛔ [{line_cn}] 亮负面走坏红牌[{'/'.join(red_tags)}] · 逢高离场({pnl:+.1f}%)",
+            "body": f"独立四图触发走坏红牌【{'/'.join(red_tags)}】（现价 **{price:.2f}**）｜ {flow_line} ｜ 走坏不恋战，逢反抽果断撤退！",
+        }
+
+    da = ((row_meta or {}).get("deep_audit") or {}) if isinstance(row_meta, dict) else {}
+    res_px = float(da.get("first_res_px") or 0.0)
+    if pnl >= high_tp_pct or (res_px > 0 and price >= res_px * 0.996 and pnl >= 4.2 and "新高" not in str(da.get("first_res_src") or "")):
+        return {
+            "code": "SW3_HIGH_TP_RES", "prio": 92,
+            "headline": f"🔥 [{line_cn}] 大肉冲至{pnl:+.1f}%/触强压 · 盯封板不板高抛锁利！",
+            "body": f"现价 **{price:.2f}**（浮盈 **{pnl:+.1f}%**{f'，已触第一筹码强压 {res_px:.2f}' if res_px > 0 else ''}）｜ {flow_line} ｜ 不能迅速封涨停可分批高抛吃大肉！",
+        }
+
+    if (not half_sold) and pnl >= split_half_pct:
+        return {
+            "code": "SW3_SPLIT_HALF_SSOT", "prio": 91,
+            "headline": f"🎯 [{line_cn}] 触及+{split_half_pct:.1f}%卖半锁利线(+{pnl:.1f}%) · 卖半抬保本",
+            "body": f"现价 **{price:.2f}** 已达 SW3 卖半线 {split_px:.2f} ｜ {flow_line} ｜ 立刻卖出一半锁定利润，余半防守线上移至保本价 **{be_px:.2f}**(+{be_px_pct:.1f}%)顺5日线骑龙（冲 {tp_full_px:.2f} 全清）！",
         }
 
     vg_cfg = v98.get_vwap_guard()
@@ -524,36 +630,32 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             return {
                 "code": "SW3_VWAP_LOSS_GUARD", "prio": 93,
                 "headline": f"⚠️ [{line_cn}] 10:30后浮亏跌破分时均价({vwap_px:.2f}) · 防大面预警({pnl:+.1f}%)",
-                "body": f"现价 {price:.2f} 处于浮亏且跌破分时均价黄线 {vwap_px:.2f} 超 {vg_drop:.1f}%，谨防午后阴跌扩大亏损！",
+                "body": f"现价 **{price:.2f}** 处于浮亏且跌破分时均价黄线 {vwap_px:.2f} 超 {vg_drop:.1f}% ｜ {flow_line} ｜ 谨防午后阴跌扩大亏损！",
             }
 
-    red_tags = list((row_meta or {}).get("bad_red_tags") or [])
-    if red_tags:
+    if (not is_tail_confirm) and pnl <= warn_loss_pct:
         return {
-            "code": "SW3_RED_TAG", "prio": 95,
-            "headline": f"⛔ [{line_cn}] 亮负面走坏红牌[{'/'.join(red_tags)}] · 逢高离场({pnl:+.1f}%)",
-            "body": f"独立四图触发走坏红牌【{'/'.join(red_tags)}】（现价 {price:.2f}），走坏不恋战，逢反抽果断撤退！",
-        }
-
-    if (not half_sold) and pnl >= split_half_pct:
-        return {
-            "code": "SW3_SPLIT_HALF_SSOT", "prio": 91,
-            "headline": f"🎯 [{line_cn}] 触及+{split_half_pct:.1f}%卖半锁利线(+{pnl:.1f}%) · 卖半抬保本",
-            "body": f"现价 {price:.2f} 已达 SW3 卖半线 {split_px:.2f}：立刻卖出一半锁定利润，余半防守线上移至保本价 {be_px:.2f}(+{be_px_pct:.1f}%)顺5日线骑龙（冲 {tp_full_px:.2f} 全清）！",
+            "code": "SW3_WARN_NEAR_STOP", "prio": 89,
+            "headline": f"🟠 [{line_cn}] 浮亏达{pnl:+.1f}%逼近止损带 · 严密盯防反抽与14:50终审",
+            "body": f"现价 **{price:.2f}**（成本 {cost:.2f}，收盘纪律线 {hard_stop_px:.2f}，盘中防核线 {nuke_stop_px:.2f}）｜ {flow_line} ｜ 若反抽无力且14:50仍破 {hard_stop_px:.2f} 果断离场！",
         }
 
     if hold_days >= max_hold_days and now_hm >= 14 * 60 + 40:
         return {
             "code": "SW3_MAX_DAYS_CLOSE", "prio": 88,
             "headline": f"⏰ [{line_cn}] 满第{hold_days}/{max_hold_days}日快周转期 · 尾盘清仓腾槽({pnl:+.1f}%)",
-            "body": f"已满 SW3 {max_hold_days} 日快周转周期且未封涨停（现价 {price:.2f}），14:55 前清仓腾出 2 仓槽位迎接新首选股！",
+            "body": f"已满 SW3 {max_hold_days} 日快周转周期且未封涨停（现价 **{price:.2f}**）｜ {flow_line} ｜ 14:55 前清仓腾出 2 仓槽位迎接新首选股！",
         }
     return None
 
 
-def evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_gate):
-    """V43.1 全站唯一允许 09:30~14:30 盘中右侧随时介入的「🐂真牛随时买·爆量破压」6重共振硬核引擎"""
+def evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_gate, em_map=None, bull_round_state=None):
+    """
+    V43.1/V45.4 全站唯一允许 09:30~14:30 盘中右侧随时介入的「🐂真牛随时买·爆量破压」6重共振硬核引擎：
+    - V45.4 多轮持续强提醒升级：只要持续站稳分时均价黄线且在安全追价带内，每天每只真牛最多连续推送 4 轮（间隔>=8分钟或再推高+0.8%），绝不漏看大牛！
+    """
     bcfg = ((v98.STRATEGY_RULES.get("buy_clock_lock_v431") or {}).get("true_bull_anytime")) or {}
+    mcfg = ((v98.STRATEGY_RULES.get("v454_dynamic_push_engine") or {}).get("true_bull_multi_push")) or {}
     if not bool(bcfg.get("enabled", True)):
         return None
     if not (g3_gate or {}).get("allow_open", False):
@@ -563,6 +665,10 @@ def evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_ga
     if news_swan or not qt or qt.get("close", 0) <= 0:
         return None
     if row_meta.get("has_fatal_risk") or row_meta.get("bad_red_tags") or row_meta.get("has_gong_today"):
+        return None
+    code = str(row_meta.get("code") or qt.get("code") or "").strip()
+    em_one = (em_map or {}).get(code) or {}
+    if em_one.get("flow_pct") is not None and float(em_one["flow_pct"]) <= -5.0 and float(em_one.get("flow_wan") or 0.0) <= -800.0:
         return None
     price = float(qt["close"])
     prev_c = float(qt.get("prev_close") or 0.0)
@@ -578,11 +684,12 @@ def evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_ga
     scr_v = float(da.get("scr") or row_meta.get("scr") or 99.0)
     ov05_v = float(da.get("ov_0_5_pct") if da.get("ov_0_5_pct") is not None else 99.0)
     up_sp = float(da.get("up_space_pct") if da.get("up_space_pct") is not None else (row_meta.get("eff_res_dist") or 0.0))
-    vr5_v = float(row_meta.get("vol_ratio5") or row_meta.get("vr5") or 1.0)
+    vr5_v = float(em_one.get("vr") or row_meta.get("vol_ratio5") or row_meta.get("vr5") or 1.0)
     if sc100 < float(bcfg.get("min_score_100", 84)) or scr_v > float(bcfg.get("max_scr", 12.5)):
         return None
     if ov05_v > float(bcfg.get("max_ov05_pct", 10.0)) or up_sp < float(bcfg.get("min_up_space_pct", 8.0)) or vr5_v < float(bcfg.get("min_vr5", 1.8)):
         return None
+    vwap_px = price
     if wash:
         if (not wash.get("above_vwap")) or wash.get("is_true_dump"):
             return None
@@ -592,28 +699,225 @@ def evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_ga
     lw3 = (row_meta.get("lw_3layer") or {}) if isinstance(row_meta.get("lw_3layer"), dict) else {}
     if lw3.get("has_lw") and (lw3.get("tier") == "red" or float(lw3.get("ap_wan") or 0.0) < 0.0):
         return None
-    if not lw3.get("has_lw") and float(row_meta.get("net_flow_t0") or 0.0) <= 0.0:
+    has_em_pos = bool(em_one.get("flow_wan") is not None and float(em_one["flow_wan"]) > 0)
+    if (not lw3.get("has_lw")) and (not has_em_pos) and float(row_meta.get("net_flow_t0") or 0.0) <= 0.0:
         return None
+
+    max_rounds = int(mcfg.get("max_rounds_per_day", 4)) if bool(mcfg.get("enabled", True)) else 1
+    rep_mins = int(mcfg.get("repeat_interval_mins", 8))
+    step_chg = float(mcfg.get("step_up_chg_pct", 0.8))
+
+    round_no = 1
+    if isinstance(bull_round_state, dict) and code:
+        rec = bull_round_state.get(code) or {"count": 0, "last_hm": -999, "last_chg": -99.0}
+        cnt = int(rec.get("count") or 0)
+        if cnt >= max_rounds:
+            return None
+        if cnt >= 1:
+            if (now_hm - int(rec.get("last_hm") or -999) < rep_mins) and ((chg - float(rec.get("last_chg") or 0.0)) < step_chg):
+                return None
+        round_no = cnt + 1
+        bull_round_state[code] = {"count": round_no, "last_hm": now_hm, "last_chg": round(chg, 2)}
+
     stop_px = round(price * 0.970, 2)
+    safe_buy_hi = round(vwap_px * 1.010, 2)
+    flow_line = format_em_flow_inline(code, em_map, row_meta=row_meta, wash=wash)
+    round_lbl = "首爆触发" if round_no == 1 else f"第{round_no}/{max_rounds}轮持续强提醒"
     return {
-        "code": "TRUE_BULL_ANYTIME_V431", "prio": 96,
-        "headline": f"🐂 [真牛随时买·爆量破压] 09:30~14:30盘中6重共振达标（{sc100:.0f}分）！",
+        "code": f"TRUE_BULL_ANYTIME_V431_R{round_no}", "prio": 98 if round_no == 1 else 97,
+        "round_no": round_no,
+        "headline": f"🐂 [真牛随时买·{round_lbl}] 6重共振爆量主升（{sc100:.0f}分·现{chg:+.2f}%）！",
         "body": (
-            f"- 现价 **{price:.2f}**({chg:+.2f}%) 稳站分时均价黄线之上 ｜ 量比 **{vr5_v:.1f}x** ｜ 单峰SCR **{scr_v:.1f}** ｜ 头顶净空 **+{up_sp:.1f}%**\n"
-            f"- 唯一买法：贴分时均价黄线 **+0.5%~+1.0%内** 右侧直接介入（跌破分时黄线或超+7%不追） ｜ 买后SW3止损 **{stop_px:.2f}**(-3.0%)"
+            f"- **盘口强度**：现价 **{price:.2f}**({chg:+.2f}%) 稳站分时黄线 **{vwap_px:.2f}** 之上 ｜ 量比 **{vr5_v:.1f}x** ｜ 单峰SCR **{scr_v:.1f}** ｜ 头顶净空 **+{up_sp:.1f}%**\n"
+            f"- **主力资金**：{flow_line}\n"
+            f"- **唯一买法**：贴分时黄线 **≤{safe_buy_hi:.2f}**(+1.0%内) 右侧介入（破黄线或超+6.8%不追） ｜ 买后SW3止损 **{stop_px:.2f}**(-3.0%)"
         ),
     }
 
 
-def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
+def eval_v454_dynamic_t1_zone_transition(code, nm, line_key, row_meta, pool_item, qt, wash, news_swan, now_hm, allow_open, gate_yellow, stock_state_map, em_map=None):
+    if (not allow_open) or news_swan or (not qt) or float(qt.get("close") or 0.0) <= 0:
+        return None
+    cutoff_hm = (10 * 60 + 15) if line_key == "P1_ZT_LOW" else (10 * 60 + 30)
+    cutoff_str = "10:15" if line_key == "P1_ZT_LOW" else "10:30"
+    if now_hm < 9 * 60 + 25 or now_hm > cutoff_hm:
+        return None
+    if (row_meta or {}).get("has_fatal_risk") or (row_meta or {}).get("bad_red_tags"):
+        return None
+
+    fl_lines = ((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {})
+    lc = fl_lines.get(line_key) or {}
+    if bool(lc.get("observe_only")) or str(lc.get("role") or "") == "observe":
+        return None
+    wds_ok = lc.get("weekdays") if isinstance(lc.get("weekdays"), list) else [1, 2, 3, 4, 5]
+    if v98.get_bj_now().isoweekday() not in wds_ok:
+        return None
+
+    em_one = (em_map or {}).get(code) or {}
+    em_hard_dump = bool(em_one.get("flow_pct") is not None and float(em_one["flow_pct"]) <= -5.0 and float(em_one.get("flow_wan") or 0.0) <= -800.0)
+
+    nr_min = float(lc.get("near_res_veto_pct", 4.0))
+    dip_min = float(lc.get("dip_real_space_min_pct", 6.0))
+    rd_now = (row_meta or {}).get("eff_res_dist")
+    if rd_now is not None:
+        b_mid_r = max(0.85, 1.0 + (float(lc.get("buy_lo_pct", -3.0)) + float(lc.get("buy_hi_pct", -1.0))) / 200.0)
+        dip_now = round((100.0 + float(rd_now)) / b_mid_r - 100.0, 1)
+        if float(rd_now) < nr_min or dip_now < dip_min:
+            return None
+
+    lw3 = ((row_meta or {}).get("lw_3layer") or {}) if isinstance(row_meta, dict) else {}
+    if bool((v98.STRATEGY_RULES.get("lw_noise_filter") or {}).get("strict_ap_negative_veto", True)) and lw3.get("has_lw") and float(lw3.get("ap_wan") or 0.0) < 0.0:
+        return None
+
+    fl_obj = ((row_meta or {}).get("four_lines") or {}) if isinstance(row_meta, dict) else {}
+    pl_obj = (fl_obj.get("plan") or {}) if isinstance(fl_obj.get("plan"), dict) else {}
+    sig_close = v98.to_float(
+        pl_obj.get("ref_close") or (row_meta or {}).get("signal_close")
+        or (pool_item or {}).get("fl_signal_close") or (pool_item or {}).get("sys2_signal_close")
+        or (pool_item or {}).get("signal_close") or qt.get("prev_close"),
+        0.0,
+    )
+    if sig_close <= 0:
+        return None
+
+    buy_lo_pct = float(lc.get("buy_lo_pct", -2.5 if line_key == "P1_ZT_LOW" else -3.5))
+    buy_hi_pct = float(lc.get("buy_hi_pct", -1.0 if line_key != "P2_GAP_K3" else 0.0))
+    mid_pct = round((buy_lo_pct + buy_hi_pct) / 2.0, 2)
+
+    b_lo_px = round(sig_close * v98._pct_to_ratio(buy_lo_pct), 2)
+    b_mid_px = round(sig_close * v98._pct_to_ratio(mid_pct), 2)
+    b_hi_px = round(sig_close * v98._pct_to_ratio(buy_hi_pct), 2)
+    anc_px = round((b_lo_px + b_hi_px) / 2.0, 2)
+    stop_px = round(anc_px * 0.970, 2)
+    split_px = round(anc_px * 1.035, 2)
+
+    open_p = float(qt.get("open") or qt["close"])
+    price = float(qt["close"])
+    low_p = float(qt.get("low") or price)
+    open_pct = (open_p - sig_close) / sig_close * 100.0
+    cur_pct = (price - sig_close) / sig_close * 100.0
+
+    if open_pct > buy_hi_pct + 4.0:
+        return None
+
+    st = stock_state_map.setdefault(code, {"zone": "INIT", "ever_in_band": False, "ever_broken": False})
+    prev_zone = str(st.get("zone") or "INIT")
+    vwap_px = float((wash or {}).get("last_avg") or price)
+    above_vwap = bool(price >= vwap_px * 0.999)
+    is_dump = bool((wash or {}).get("is_true_dump")) or em_hard_dump
+    left_m = max(0, cutoff_hm - now_hm)
+    badge = str(lc.get("badge") or line_key)
+    loss_tag = " ⚠️财报亏" if (row_meta or {}).get("is_loss") else ""
+    half_pre = "🟡[黄灯半仓] " if gate_yellow else ""
+    flow_line = format_em_flow_inline(code, em_map, row_meta=row_meta, wash=wash)
+
+    da = ((row_meta or {}).get("deep_audit") or {}) if isinstance(row_meta, dict) else {}
+    res_px = float(da.get("first_res_px") or 0.0)
+    real_sp_str = f" ｜ 现价距压 **+{(res_px - price) / price * 100.0:.1f}%**({res_px:.2f})" if (res_px > price > 0) else ""
+
+    if cur_pct < buy_lo_pct - 0.15 or price < b_lo_px * 0.9985:
+        new_zone = "BROKEN_FLOOR"
+    elif b_lo_px * 0.9985 <= price <= b_hi_px * 1.002:
+        if st.get("ever_broken") and above_vwap and (not is_dump):
+            new_zone = "V_RECOVER_VWAP"
+        elif price <= b_mid_px:
+            new_zone = "ZONE_SWEET_DEEP"
+        else:
+            new_zone = "ZONE_UPPER"
+    elif price > b_hi_px * 1.012:
+        new_zone = "SURGED_AWAY" if st.get("ever_in_band") else "ABOVE_WAIT"
+    else:
+        new_zone = "ABOVE_WAIT"
+
+    if new_zone in ("ZONE_UPPER", "ZONE_SWEET_DEEP", "V_RECOVER_VWAP"):
+        st["ever_in_band"] = True
+    if new_zone == "BROKEN_FLOOR":
+        st["ever_broken"] = True
+
+    if new_zone == prev_zone:
+        return None
+    st["zone"] = new_zone
+
+    if new_zone == "ABOVE_WAIT":
+        return None
+
+    if new_zone == "BROKEN_FLOOR":
+        return {
+            "code": f"DYN_BROKEN_{prev_zone}_TO_{new_zone}", "prio": 97, "zone": new_zone,
+            "headline": f"🚨 [{badge}{loss_tag}] 跌破低吸下沿({cur_pct:+.2f}%) · 立即撤单勿接刀！",
+            "body": (
+                f"- **水位变化**：现价 **{price:.2f}**({cur_pct:+.2f}%) 已跌穿买带底线 **{b_lo_px:.2f}**({buy_lo_pct:+.1f}%)\n"
+                f"- **主力资金**：{flow_line} ｜ 分时均价 `{vwap_px:.2f}`\n"
+                f"- **操作铁律**：跌穿下沿代表抛压超预期，**未成交挂单请立即撤单，严禁抄底接飞刀**（若后续洗盘V反重夺均线系统会自动再通知）！"
+            ),
+        }
+
+    if is_dump:
+        return {
+            "code": f"DYN_DUMP_{prev_zone}_TO_{new_zone}", "prio": 95, "zone": new_zone,
+            "headline": f"⛔ [{badge}{loss_tag}] 虽入买带但主力放量派发 · 暂缓接盘！",
+            "body": (
+                f"- **水位变化**：现价 **{price:.2f}**({cur_pct:+.2f}%) 进入 `{b_lo_px:.2f}~{b_hi_px:.2f}`，但触发放量出逃/主力派发拦截\n"
+                f"- **主力资金**：{flow_line}\n"
+                f"- **操作铁律**：主力净流出超阈值，本轮放弃低吸保本金安全！"
+            ),
+        }
+
+    if new_zone == "V_RECOVER_VWAP":
+        return {
+            "code": f"DYN_VREC_{prev_zone}_TO_{new_zone}", "prio": 96, "zone": new_zone,
+            "headline": f"⚡ {half_pre}[{badge}{loss_tag} · {cutoff_str}关] 深水洗盘V反·重夺均线可接！",
+            "body": (
+                f"- **水位变化**：早盘探底 `{low_p:.2f}` 后强力V反拉回买带，现价 **{price:.2f}**({cur_pct:+.2f}%) 已站稳分时黄线 **{vwap_px:.2f}**{real_sp_str}\n"
+                f"- **主力资金**：{flow_line}\n"
+                f"- **操作铁律**：洗盘确认转强（剩 **{left_m}分钟**关窗），可限价 `≤{b_hi_px:.2f}` 介入 ｜ 买后SW3：冲 **{split_px:.2f}** 卖半，14:55破 **{stop_px:.2f}** 砍"
+            ),
+        }
+
+    if new_zone == "ZONE_SWEET_DEEP":
+        from_up = "（由浅吸上沿继续下探至更低肥肉区）" if prev_zone == "ZONE_UPPER" else ""
+        return {
+            "code": f"DYN_SWEET_{prev_zone}_TO_{new_zone}", "prio": 96, "zone": new_zone,
+            "headline": f"🔥 {half_pre}[{badge}{loss_tag} · {cutoff_str}关] 探至深水黄金甜区({cur_pct:+.2f}%)！",
+            "body": (
+                f"- **水位变化**：现价 **{price:.2f}**({cur_pct:+.2f}%) 探入买带下半区肥肉带 **{b_lo_px:.2f}~{b_mid_px:.2f}**{from_up}{real_sp_str}\n"
+                f"- **主力资金**：{flow_line} ｜ 分时均价 `{vwap_px:.2f}`\n"
+                f"- **操作铁律**：盈亏比极佳低吸区（剩 **{left_m}分钟**关窗，破 `{b_lo_px:.2f}` 撤单） ｜ 买后SW3：冲 **{split_px:.2f}**(+3.5%)卖半，14:55破 **{stop_px:.2f}** 砍"
+            ),
+        }
+
+    if new_zone == "ZONE_UPPER":
+        re_note = "（由深水甜区回升重返上沿）" if prev_zone == "ZONE_SWEET_DEEP" else ("（高开缩量回踩进带）" if open_pct > buy_hi_pct else "（竞价/早盘踏入吸区）")
+        return {
+            "code": f"DYN_UPPER_{prev_zone}_TO_{new_zone}", "prio": 94, "zone": new_zone,
+            "headline": f"🟢 {half_pre}[{badge}{loss_tag} · {cutoff_str}关] 踏入低吸买带上沿({cur_pct:+.2f}%)！",
+            "body": (
+                f"- **水位变化**：现价 **{price:.2f}**({cur_pct:+.2f}%) 进入买带上半区 **{b_mid_px:.2f}~{b_hi_px:.2f}**{re_note}{real_sp_str}\n"
+                f"- **主力资金**：{flow_line} ｜ 更深黄金甜区在 `{b_lo_px:.2f}~{b_mid_px:.2f}`\n"
+                f"- **操作铁律**：剩 **{left_m}分钟**关窗（过 {cutoff_str} 未成交撤单） ｜ 买后SW3：冲 **{split_px:.2f}**(+3.5%)卖半，14:55破 **{stop_px:.2f}** 砍"
+            ),
+        }
+
+    if new_zone == "SURGED_AWAY":
+        return {
+            "code": f"DYN_SURGE_{prev_zone}_TO_{new_zone}", "prio": 89, "zone": new_zone,
+            "headline": f"🚀 [{badge}{loss_tag}] 已从买带拉起脱离({cur_pct:+.2f}%) · 未买勿追高！",
+            "body": (
+                f"- **水位变化**：曾踏入低吸带，现已拉升至 **{price:.2f}**({cur_pct:+.2f}%)，高于买带上沿 `{b_hi_px:.2f}`\n"
+                f"- **主力资金**：{flow_line}\n"
+                f"- **操作铁律**：已上车安心拿；**未上车严禁追高**，若 `{cutoff_str}` 前再度缩量回踩进带系统会自动再通知！"
+            ),
+        }
+    return None
+
+
+def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate, stock_state_map=None, em_map=None, bull_round_state=None):
     if not (g3_gate or {}).get("allow_open", False):
         return None
     if now_hm < 9 * 60 + 25 or not qt or qt.get("close", 0) <= 0:
         return None
-    # V43.1 死水断电硬锁：过了 10:30 严禁再推任何隔夜低吸买点（仅允许盘中6重共振真牛突破信号）！
     if now_hm > 10 * 60 + 30:
-        return evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_gate)
-    # V41.0 财报亏损 warn_only 铁律：仅醒目提醒(⚠️财报亏)，绝不静默拦截！
+        return evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_gate, em_map=em_map, bull_round_state=bull_round_state)
     if news_swan or row_meta.get("has_fatal_risk") or row_meta.get("bad_red_tags"):
         return None
     s1_card = row_meta.get("sys1_card") or {}
@@ -624,139 +928,98 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
     fl_pri = str(fl_obj.get("primary") or "")
     if (pt not in V26_SYS1_POOLS) and (fl_pri not in ("P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3")):
         return None
-
-    pk = "S1B" if pt == "ORTHO_QI" else ("S3" if fl_pri == "P3_GRAIL_D" else "S1A")
-    r_cfg = v98.get_pool_rule(pk)
-    fl_lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get(fl_pri) or {}) if fl_pri else {}
-    if fl_lc:
-        if bool(fl_lc.get("observe_only")) or str(fl_lc.get("role") or "") == "observe":
-            return None
-        _wds_ok = fl_lc.get("weekdays") if isinstance(fl_lc.get("weekdays"), list) else [1, 2, 3, 4, 5]
-        if v98.get_bj_now().isoweekday() not in _wds_ok:
-            return None
-        _nr_min = float(fl_lc.get("near_res_veto_pct", 4.0))
-        _dip_min = float(fl_lc.get("dip_real_space_min_pct", 6.0))
-        _rd_now = row_meta.get("eff_res_dist")
-        if _rd_now is not None:
-            _b_mid_r = max(0.85, 1.0 + (float(fl_lc.get("buy_lo_pct", -3.0)) + float(fl_lc.get("buy_hi_pct", -1.0))) / 200.0)
-            _dip_now = round((100.0 + float(_rd_now)) / _b_mid_r - 100.0, 1)
-            if float(_rd_now) < _nr_min or _dip_now < _dip_min:
-                return None
-    _lw3_hm = (row_meta.get("lw_3layer") or {}) if isinstance(row_meta, dict) else {}
-    if bool((v98.STRATEGY_RULES.get("lw_noise_filter") or {}).get("strict_ap_negative_veto", True)) and _lw3_hm.get("has_lw") and float(_lw3_hm.get("ap_wan") or 0.0) < 0.0:
-        return None
-    buy_lo_pct = float(fl_lc.get("buy_lo_pct", r_cfg["buy_floor_pct"]))
-    buy_hi_pct = float(fl_lc.get("buy_hi_pct", r_cfg["direct_buy_hi_pct"]))
-    lim_pct = float(r_cfg["limit_buy_pct"])
-    stp_pct = float(r_cfg["stop_pct"])
-    tp_pct = float(r_cfg.get("tp_cap_pct", 5.0))
-
-    sig_close = v98.to_float(row_meta.get("signal_close") or qt.get("prev_close"), 0.0)
-    if sig_close <= 0:
-        return None
-    open_p = float(qt.get("open") or qt["close"])
-    price = float(qt["close"])
-    open_pct = (open_p - sig_close) / sig_close * 100.0
-    max_open_allow = max(float(r_cfg.get("chase_ban_pct", 1.5)), buy_hi_pct + 3.5)
-    if open_pct < buy_lo_pct or open_pct > max_open_allow:
-        return None
-
-    eff_hi_pct = buy_hi_pct if fl_lc else max(lim_pct, buy_hi_pct)
-    flr_px = round(sig_close * v98._pct_to_ratio(buy_lo_pct), 2)
-    hi_px = round(sig_close * v98._pct_to_ratio(eff_hi_pct), 2)
-    anc_px = round((flr_px + hi_px) / 2.0, 2)
-    stop_px = round(anc_px * v98._pct_to_ratio(stp_pct), 2)
-    split_px = round(anc_px * 1.035, 2)
-    if price < flr_px * 0.996 or (wash and wash.get("is_true_dump")):
-        return None
-
-    in_band_now = (flr_px <= price <= hi_px * 1.002)
-    direct_buy = (buy_lo_pct <= open_pct <= buy_hi_pct) and in_band_now and (now_hm <= 9 * 60 + 40)
-    pullback_buy = in_band_now and (not direct_buy) and (now_hm <= 10 * 60 + 30)
-    if direct_buy or pullback_buy:
-        tmeta = v98.SYS1_PLUGIN_CONFIG["tier_meta"].get(pt, {})
-        eng_cn = str(fl_lc.get("badge") or f"{tmeta.get('icon', '🏆')}{tmeta.get('cn_name', pt or fl_pri)}")
-        loss_tag = " ⚠️财报亏" if row_meta.get("is_loss") else ""
-        left_m = max(0, 10 * 60 + 30 - now_hm)
-        act_lbl = "09:25竞价入带可买" if direct_buy else f"早盘回踩进吸区(剩{left_m}分)"
-        code_tag = f"SYS1_BUY_{fl_pri or pt}" if direct_buy else f"SYS1_PB_{fl_pri or pt}"
-        return {
-            "code": code_tag, "prio": 94 if direct_buy else 93,
-            "headline": f"{'🟡[黄灯半仓]' if str((g3_gate or {}).get('s1_gate_level')) == 'YELLOW' else '🟢'} [{eng_cn}{loss_tag} · 10:30关窗] {act_lbl}！",
-            "body": (
-                f"- 现价 **{price:.2f}** 已入吸区 **{flr_px:.2f}~{hi_px:.2f}**（开盘 {open_pct:+.1f}%，买带 {buy_lo_pct:+.1f}%~{buy_hi_pct:+.1f}%）\n"
-                f"- ⏰ 关窗纪律：**10:30 硬关窗**（剩 **{left_m}分钟**），过点未成交一律撤单防死水！\n"
-                f"- 🛡️ 买后SW3：冲 **{split_px:.2f}**(+3.5%)卖半抬保本 ｜ 14:55收破 **{stop_px:.2f}**({stp_pct:.1f}%)砍"
-            ),
-        }
-    return None
+    line_k = fl_pri if fl_pri in ("P2_GAP_K3", "P4_QUAD_K3", "P3_GRAIL_D") else "P4_QUAD_K3"
+    c_code = str(row_meta.get("code") or qt.get("code") or "").strip()
+    nm = str(row_meta.get("name") or qt.get("name") or c_code)
+    st_map = stock_state_map if isinstance(stock_state_map, dict) else {}
+    gate_yellow = (str((g3_gate or {}).get("s1_gate_level") or "") == "YELLOW")
+    return eval_v454_dynamic_t1_zone_transition(
+        c_code, nm, line_k, row_meta, row_meta, qt, wash, news_swan, now_hm,
+        allow_open=True, gate_yellow=gate_yellow, stock_state_map=st_map, em_map=em_map,
+    )
 
 
-def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, sh_macro):
+def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, sh_macro, stock_state_map=None, em_map=None, bull_round_state=None):
     if news_swan or (not qt) or qt.get("close", 0) <= 0 or (not sh_macro.get("f05_gate_ok", False)):
         return None
     if now_hm < 9 * 60 + 25:
         return None
     if now_hm > 10 * 60 + 15:
-        return evaluate_true_bull_anytime_v431(row_meta or {}, qt, wash, news_swan, now_hm, {"allow_open": bool(sh_macro.get("f05_gate_ok", False))})
+        return evaluate_true_bull_anytime_v431(
+            row_meta or {}, qt, wash, news_swan, now_hm,
+            {"allow_open": bool(sh_macro.get("f05_gate_ok", False))},
+            em_map=em_map, bull_round_state=bull_round_state,
+        )
     s2_card = (row_meta or {}).get("sys2_card") or {}
     if s2_card.get("status") in ("REJECT", "WAIT_LW", "LW_STANDBY", "MACRO_LOCK"):
         return None
     if int(s2_card.get("priority") or 2) >= 3:
         return None
-    sig_close = v98.to_float(pool_item.get("sys2_signal_close") or qt.get("prev_close"), 0.0)
-    if sig_close <= 0:
-        return None
-    open_p = float(qt.get("open") or qt["close"])
-    price = float(qt["close"])
-    r_s2 = v98.get_pool_rule("S2")
-    p1_lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {})
-    if p1_lc:
-        _p1_wds = p1_lc.get("weekdays") or [1, 2, 3, 4]
-        if v98.get_bj_now().isoweekday() not in _p1_wds:
-            return None
-        _p1_nr = float(p1_lc.get("near_res_veto_pct", 4.0))
-        _p1_dip_min = float(p1_lc.get("dip_real_space_min_pct", 6.0))
-        _p1_rd = (row_meta or {}).get("eff_res_dist")
-        if _p1_rd is not None:
-            _p1_mid_r = max(0.85, 1.0 + (float(p1_lc.get("buy_lo_pct", -2.5)) + float(p1_lc.get("buy_hi_pct", -1.0))) / 200.0)
-            _p1_dip_now = round((100.0 + float(_p1_rd)) / _p1_mid_r - 100.0, 1)
-            if float(_p1_rd) < _p1_nr or _p1_dip_now < _p1_dip_min:
-                return None
-    _lw3_p1 = ((row_meta or {}).get("lw_3layer") or {}) if isinstance(row_meta, dict) else {}
-    if bool((v98.STRATEGY_RULES.get("lw_noise_filter") or {}).get("strict_ap_negative_veto", True)) and _lw3_p1.get("has_lw") and float(_lw3_p1.get("ap_wan") or 0.0) < 0.0:
-        return None
-    buy_lo_p1 = float(p1_lc.get("buy_lo_pct", r_s2.get("buy_floor_pct", -4.5)))
-    buy_hi_p1 = float(p1_lc.get("buy_hi_pct", -1.0))
-    stp_p1 = float(r_s2.get("stop_pct", -3.0))
-    pos_def = int(r_s2.get("pos_pct_default", 20))
-    open_pct = (open_p - sig_close) / sig_close * 100.0
-    if open_pct > max(buy_hi_p1 + 3.0, float(r_s2.get("chase_ban_pct", 0.5))) or open_pct < buy_lo_p1:
-        return None
+    c_code = str((pool_item or {}).get("code") or (row_meta or {}).get("code") or qt.get("code") or "").strip()
+    nm = str((pool_item or {}).get("name") or (row_meta or {}).get("name") or qt.get("name") or c_code)
+    st_map = stock_state_map if isinstance(stock_state_map, dict) else {}
+    gate_yellow = (str(sh_macro.get("f05_gate_level") or "") == "YELLOW")
+    return eval_v454_dynamic_t1_zone_transition(
+        c_code, nm, "P1_ZT_LOW", row_meta or {}, pool_item or {}, qt, wash, news_swan, now_hm,
+        allow_open=True, gate_yellow=gate_yellow, stock_state_map=st_map, em_map=em_map,
+    )
 
-    lim_px = round(sig_close * v98._pct_to_ratio(buy_hi_p1), 2)
-    flr_px = round(sig_close * v98._pct_to_ratio(buy_lo_p1), 2)
-    anc_px = round((flr_px + lim_px) / 2.0, 2)
-    stop_px = round(anc_px * v98._pct_to_ratio(stp_p1), 2)
-    split_px = round(anc_px * 1.035, 2)
-    if price < flr_px * 0.996 or (wash and wash.get("is_true_dump")):
+
+def build_post_close_tomorrow_brief_v454(rows_by_code, holdings, qt_map, trade_date, em_map=None):
+    """V45.4 每日 15:00+ 收盘定稿明日 09:25 备战精选单（不开网页躺平也能在微信收到明天盯哪几只票）"""
+    cands = []
+    for c, r in (rows_by_code or {}).items():
+        if not isinstance(r, dict) or c in (holdings or {}) or v98.to_float(r.get("hold_cost"), 0.0) > 0:
+            continue
+        if str(r.get("intraday_status") or "").upper() == "OLD":
+            continue
+        fl = r.get("four_lines") if isinstance(r.get("four_lines"), dict) else {}
+        pri = str(fl.get("primary") or "")
+        uv = r.get("unified_verdict") if isinstance(r.get("unified_verdict"), dict) else {}
+        if pri not in ("P2_GAP_K3", "P4_QUAD_K3", "P1_ZT_LOW") or uv.get("is_blocked") or r.get("has_fatal_risk"):
+            continue
+        pl = fl.get("plan") if isinstance(fl.get("plan"), dict) else {}
+        sc = float(uv.get("score_100") or fl.get("r0_score") or 0.0)
+        q = (qt_map or {}).get(v98.code_to_symbol(c)) or {}
+        ref_c = float(q.get("close") or r.get("price") or pl.get("ref_close") or 0.0)
+        lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get(pri) or {})
+        b_lo = round(ref_c * v98._pct_to_ratio(float(lc.get("buy_lo_pct", -3.5))), 2) if ref_c > 0 else pl.get("buy_lo", "--")
+        b_hi = round(ref_c * v98._pct_to_ratio(float(lc.get("buy_hi_pct", -1.0))), 2) if ref_c > 0 else pl.get("buy_hi", "--")
+        dip_sp = uv.get("dip_real_space_pct")
+        sp_s = f" · 距压空间 `+{dip_sp:.1f}%`" if dip_sp is not None and float(dip_sp) < 90 else ""
+        cut_s = "10:15关窗" if pri == "P1_ZT_LOW" else "10:30关窗"
+        flow_s = format_em_flow_inline(c, em_map, row_meta=r)
+        prio_ord = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}.get(pri, 9)
+        cands.append((
+            -sc, prio_ord,
+            f"  - **{r.get('name', c)}({c})** `{pl.get('badge', pri)}` **`{sc:.0f}分`** ｜ 明早买带 **`{b_lo}~{b_hi}`**（{cut_s}{sp_s}）｜ {flow_s}"
+        ))
+    cands.sort(key=lambda x: (x[0], x[1]))
+
+    hold_lines = []
+    for c, h in (holdings or {}).items():
+        cost = v98.to_float(h.get("hold_cost"), 0.0)
+        q = (qt_map or {}).get(v98.code_to_symbol(c)) or {}
+        px = float(q.get("close") or (rows_by_code.get(c) or {}).get("price") or cost)
+        pnl = ((px - cost) / cost * 100.0) if cost > 0 and px > 0 else 0.0
+        nm = str(h.get("name") or q.get("name") or c)
+        hold_lines.append(f"  - **{nm}({c})** 收盘 **{px:.2f}**（成本 {cost:.2f} · 浮盈 **{pnl:+.2f}%**）｜ {format_em_flow_inline(c, em_map, row_meta=rows_by_code.get(c))}")
+
+    if not cands and not hold_lines:
         return None
-    if flr_px <= price <= lim_px * 1.003:
-        loss_tag = " ⚠️财报亏" if (row_meta or {}).get("is_loss") else ""
-        eff_pos = max(5, pos_def // 2) if sh_macro.get("f05_gate_level") == "YELLOW" else pos_def
-        left_p1 = max(0, 10 * 60 + 15 - now_hm)
-        is_pb_p1 = open_pct > buy_hi_p1
-        act_p1 = f"回踩进吸区(剩{left_p1}分)" if is_pb_p1 else f"命中低开买带(剩{left_p1}分)"
-        return {
-            "code": "SYS2_P1_PB_SSOT" if is_pb_p1 else "SYS2_P1_DIP_SSOT", "prio": 94,
-            "headline": f"{'🟡 [黄灯半仓]' if sh_macro.get('f05_gate_level') == 'YELLOW' else '🥇'} [P1首板低开{loss_tag} · 10:15关窗] {act_p1}！",
-            "body": (
-                f"- 现价 **{price:.2f}** 处于买带 **{flr_px:.2f}~{lim_px:.2f}**（开盘 {open_pct:+.1f}%，买带 {buy_lo_p1:+.1f}%~{buy_hi_p1:+.1f}%）\n"
-                f"- ⏰ 关窗纪律：**P1首板 10:15 硬关窗**（剩 **{left_p1}分钟**），过 **10:15** 未拉起一律撤单禁买！\n"
-                f"- 🛡️ 买后SW3：冲 **{split_px:.2f}**(+3.5%)卖半抬保本 ｜ 14:55收破 **{stop_px:.2f}**({stp_p1:.1f}%)砍"
-            ),
-        }
-    return None
+    lines = []
+    if hold_lines:
+        lines.append(f"**【💼 在持仓位收盘小结（{len(hold_lines)}只）】**\n" + "\n".join(hold_lines))
+    if cands:
+        top_n = int((((v98.STRATEGY_RULES.get("v454_dynamic_push_engine") or {}).get("post_close_tomorrow_brief") or {}).get("top_n", 6)))
+        lines.append(f"**【🎯 下一交易日 09:25 三剑备战精选（前{min(len(cands), top_n)}只 · 按2仓掐尖挂单）】**\n" + "\n".join([x[2] for x in cands[:top_n]]))
+    else:
+        lines.append("**【🎯 下一交易日备战】** 今日收盘暂无满足水下真实空间≥6%的纯净三剑新股，明日专注守护现有持仓或盘中真牛信号。")
+    return (
+        90,
+        f"🌙 [{trade_date[5:]}收盘定稿] 下日备战{len(cands)}只 / 在持{len(hold_lines)}只",
+        "\n\n".join(lines),
+    )
 
 
 def main():
@@ -801,7 +1064,7 @@ def main():
             }
             holdings_dirty = True
 
-    sys1_t1_codes, sys2_t1_codes = [], []
+    sys1_t1_codes, sys2_t1_codes, bull_extra_codes = [], [], []
     for c, it in pool_by_code.items():
         if c in holdings:
             continue
@@ -814,11 +1077,16 @@ def main():
             sys2_t1_codes.append(c)
         elif (fl_p in ("P2_GAP_K3", "P4_QUAD_K3") and is_t1_d) or (str(it.get("signal_pool") or "") in V26_SYS1_POOLS and count_trade_days_between(str(it.get("signal_date") or ""), trade_date, idx_map) == 1):
             sys1_t1_codes.append(c)
+        elif isinstance(rm_it, dict) and str(rm_it.get("intraday_status") or "").upper() != "OLD":
+            uv_it = rm_it.get("unified_verdict") if isinstance(rm_it.get("unified_verdict"), dict) else {}
+            sc_it = float(uv_it.get("score_100") or rm_it.get("r0_score") or 0.0)
+            if sc_it >= 82.0 and (not rm_it.get("has_fatal_risk")):
+                bull_extra_codes.append(c)
 
-    watch_codes = sorted(set(list(holdings.keys()) + sys1_t1_codes + sys2_t1_codes))
+    watch_codes = sorted(set(list(holdings.keys()) + sys1_t1_codes + sys2_t1_codes + bull_extra_codes))
 
     mb = data_obj.get("market_breadth") if isinstance(data_obj.get("market_breadth"), dict) else {}
-    if sys1_t1_codes or sys2_t1_codes:
+    if sys1_t1_codes or sys2_t1_codes or bull_extra_codes:
         try:
             live_mb = v98.fetch_fast_market_breadth()
             if isinstance(live_mb, dict) and live_mb.get("total", 0) >= 300:
@@ -833,7 +1101,6 @@ def main():
     up_r = v98.to_float(mb.get("up_ratio"), 50.0)
     ma3_r = v98.to_float(mb.get("ma3_up_ratio"), up_r)
     dt_cnt = int(mb.get("dt_cnt") or 0)
-    # V26.4 两档大盘开关：破20日线/冰点/跌停>=25 亮🔴红锁停手；广度略低或周一/周五亮🟡黄灯减半仓可做
     is_hard_freeze = bool((bool(mb.get("is_freeze", False)) and up_r < 35.0) or (up_r < 30.0))
     is_mon_block = (now_bj.weekday() == 0)
     nuke_safe = bool(dt_cnt < 25)
@@ -862,15 +1129,22 @@ def main():
                     swan_by_code[ac] = na
 
     is_manual_test = bool(TEST_PUSH or EVENT_NAME == "workflow_dispatch")
-    if (not is_manual_test) and (not watch_codes) and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
-        print(f"[{now_ts}] V45.3巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
+    is_trading_today = (trade_date == today_str)
+    if (not is_manual_test) and (not watch_codes) and not (is_trading_today and now_hm >= 15 * 60) and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
+        print(f"[{now_ts}] V45.4巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
         return
 
-    qt_map = v98.fetch_qt_batch([v98.code_to_symbol(c) for c in watch_codes]) if watch_codes else {}
+    all_quote_codes = sorted(set(watch_codes + list(rows_by_code.keys())[:24]))
+    qt_map = v98.fetch_qt_batch([v98.code_to_symbol(c) for c in all_quote_codes]) if all_quote_codes else {}
+    em_map = fetch_em_flow_fast_map(all_quote_codes) if all_quote_codes else {}
+
     alert_state = load_json(ALERT_STATE_FILE, {})
     if not isinstance(alert_state, dict) or alert_state.get("date") != trade_date:
-        alert_state = {"date": trade_date, "sent": {}}
+        alert_state = {"date": trade_date, "sent": {}, "stock_states": {}, "bull_rounds": {}, "hold_states": {}}
     sent_map = alert_state.setdefault("sent", {})
+    stock_states = alert_state.setdefault("stock_states", {})
+    bull_rounds = alert_state.setdefault("bull_rounds", {})
+    hold_states = alert_state.setdefault("hold_states", {})
 
     pending_msgs = []
     for na in news_alerts:
@@ -880,7 +1154,7 @@ def main():
                 sent_map[dedup_k] = now_ts
                 pending_msgs.append((98, f"⛈️ 宏观突发黑天鹅：{na['title']}", f"- **来源**：{na['source']} {na['time_hm']}\n- **内容**：{na['text']}\n- **应对**：{na['action']}"))
 
-    # 1) 持仓守护巡检
+    # 1) 持仓 5 级水位阶梯变化巡检
     for c, h_item in holdings.items():
         qt = qt_map.get(v98.code_to_symbol(c))
         if not qt:
@@ -897,17 +1171,21 @@ def main():
             stop_line=round(v98.to_float(h_item.get("hold_cost"), 0.0) * v98._pct_to_ratio(v98.get_pool_rule("S2" if detect_holding_track(h_item, pi, rm) == "SYS2_F05" else ("S3" if "SYS3" in detect_holding_track(h_item, pi, rm) else "S1A"))["stop_pct"]), 2),
             is_t1_dip=False, lw_trap=lw_trap,
         )
-        res = evaluate_holding_v262(h_item, pi, rm, qt, wash, swan_by_code.get(c), h_days, now_hm, lw_hist, trade_date)
+        res = evaluate_holding_v262(h_item, pi, rm, qt, wash, swan_by_code.get(c), h_days, now_hm, lw_hist, trade_date, em_map=em_map)
         if v98.to_float(h_item.get("hold_peak"), 0.0) > old_peak + 1e-4:
             holdings_dirty = True
         if res:
-            dedup_k = f"H_{c}_{res['code']}"
-            if dedup_k not in sent_map:
-                sent_map[dedup_k] = now_ts
+            prev_h_code = str(hold_states.get(c) or "")
+            if res["code"] != prev_h_code:
+                hold_states[c] = res["code"]
+                sent_map[f"H_{c}_{res['code']}_{now_hm}"] = now_ts
                 nm = str(h_item.get("name") or qt.get("name") or c)
                 pending_msgs.append((res["prio"], f"💼 {nm}({c}) {res['headline']}", res["body"]))
+        else:
+            if hold_states.get(c) in ("SW3_WARN_NEAR_STOP", "SW3_VWAP_LOSS_GUARD"):
+                hold_states[c] = "SAFE_HOLD"
 
-    # 2) 四核波段买点巡检
+    # 2) P4/P2 四核与跳空买点 6 档水位跃迁 + 10:30后多轮真牛巡检
     if g3_gate.get("allow_open") and sys1_t1_codes and now_hm >= 9 * 60 + 25:
         for c in sys1_t1_codes:
             qt = qt_map.get(v98.code_to_symbol(c))
@@ -918,15 +1196,13 @@ def main():
             lw_trap = (mp_w is not None and ap_w is not None and mp_w > 0 and ap_w < 0)
             bars, pre_c = fetch_intraday_bars(c)
             wash = analyze_intraday_wash(bars, pre_c or float(qt.get("prev_close") or 0.0), is_t1_dip=True, lw_trap=lw_trap)
-            res = evaluate_sys1_t1_buy_v262(rm, qt, wash, swan_by_code.get(c), now_hm, g3_gate)
+            res = evaluate_sys1_t1_buy_v262(rm, qt, wash, swan_by_code.get(c), now_hm, g3_gate, stock_state_map=stock_states, em_map=em_map, bull_round_state=bull_rounds)
             if res:
-                dedup_k = f"B1_{c}_{res['code']}"
-                if dedup_k not in sent_map:
-                    sent_map[dedup_k] = now_ts
-                    nm = str(rm.get("name") or qt.get("name") or c)
-                    pending_msgs.append((res["prio"], f"🎯 {nm}({c}) {res['headline']}", res["body"]))
+                nm = str(rm.get("name") or qt.get("name") or c)
+                sent_map[f"B1_{c}_{res['code']}_{now_hm}"] = now_ts
+                pending_msgs.append((res["prio"], f"🎯 {nm}({c}) {res['headline']}", res["body"]))
 
-    # 3) 首板纯锁买点巡检
+    # 3) P1 首板低开 6 档水位跃迁 + 10:15后多轮真牛巡检
     for c in sys2_t1_codes:
         qt = qt_map.get(v98.code_to_symbol(c))
         pi = pool_by_code.get(c) or {}
@@ -935,16 +1211,32 @@ def main():
             continue
         bars, pre_c = fetch_intraday_bars(c)
         wash = analyze_intraday_wash(bars, pre_c or float(qt.get("prev_close") or 0.0), is_t1_dip=True)
-        res = evaluate_sys2_t1_buy_v262(pi, rm, qt, wash, swan_by_code.get(c), now_hm, sh_macro)
+        res = evaluate_sys2_t1_buy_v262(pi, rm, qt, wash, swan_by_code.get(c), now_hm, sh_macro, stock_state_map=stock_states, em_map=em_map, bull_round_state=bull_rounds)
         if res:
-            dedup_k = f"B2_{c}_{res['code']}"
-            if dedup_k not in sent_map:
-                sent_map[dedup_k] = now_ts
-                nm = str(pi.get("name") or qt.get("name") or c)
-                pending_msgs.append((res["prio"], f"🔷 {nm}({c}) {res['headline']}", res["body"]))
+            nm = str(pi.get("name") or qt.get("name") or c)
+            sent_map[f"B2_{c}_{res['code']}_{now_hm}"] = now_ts
+            pending_msgs.append((res["prio"], f"🔷 {nm}({c}) {res['headline']}", res["body"]))
 
-    is_trading_today = (trade_date == today_str)
-    # 4) 09:25~09:35 早盘竞价定调作战单（每日1次：清晰列出进带可买 vs 高开等回踩 vs 破线弃买，标明10:15/10:30关窗）
+    # 3.5) 全池高分活跃标 09:30~14:30「🐂真牛随时买」最多 4 轮持续强推巡检
+    if g3_gate.get("allow_open") and (9 * 60 + 30 <= now_hm <= 14 * 60 + 30):
+        bull_scan_list = list(bull_extra_codes)
+        for _tc in (sys1_t1_codes + sys2_t1_codes):
+            if _tc not in bull_scan_list and (stock_states.get(_tc) or {}).get("zone") in (None, "INIT", "ABOVE_WAIT", "SURGED_AWAY"):
+                bull_scan_list.append(_tc)
+        for c in bull_scan_list:
+            qt = qt_map.get(v98.code_to_symbol(c))
+            rm = rows_by_code.get(c) or {}
+            if not qt or not rm:
+                continue
+            bars, pre_c = fetch_intraday_bars(c)
+            wash = analyze_intraday_wash(bars, pre_c or float(qt.get("prev_close") or 0.0), is_t1_dip=False)
+            res_b = evaluate_true_bull_anytime_v431(rm, qt, wash, swan_by_code.get(c), now_hm, g3_gate, em_map=em_map, bull_round_state=bull_rounds)
+            if res_b:
+                nm = str(rm.get("name") or qt.get("name") or c)
+                sent_map[f"BULL_{c}_{res_b['code']}"] = now_ts
+                pending_msgs.append((res_b["prio"], f"🐂 {nm}({c}) {res_b['headline']}", res_b["body"]))
+
+    # 4) 09:25~09:35 早盘竞价定调作战单
     if is_trading_today and (sys1_t1_codes or sys2_t1_codes) and (9 * 60 + 25 <= now_hm <= 9 * 60 + 35):
         auc_k = f"AUC_BRIEF_{trade_date}"
         if auc_k not in sent_map:
@@ -963,29 +1255,32 @@ def main():
                     continue
                 _lo_p = float(_lc.get("buy_lo_pct", -3.5))
                 _hi_p = float(_lc.get("buy_hi_pct", -1.0))
+                _mid_p = round((_lo_p + _hi_p) / 2.0, 2)
                 _blo = round(_ref * v98._pct_to_ratio(_lo_p), 2)
+                _bmid = round(_ref * v98._pct_to_ratio(_mid_p), 2)
                 _bhi = round(_ref * v98._pct_to_ratio(_hi_p), 2)
                 _opp = (_op - _ref) / _ref * 100.0
                 _cut = "10:15关" if _pri == "P1_ZT_LOW" else "10:30关"
                 _nm = str(_rm.get("name") or _pi.get("name") or _q.get("name") or _c)
                 _bdg = str(_lc.get("badge") or _pri)
+                _flw = format_em_flow_inline(_c, em_map, row_meta=_rm)
                 if _lo_p <= _opp <= _hi_p:
-                    in_b.append(f"  - 🟢 **{_nm}({_c})** `{_bdg}` 开 **{_op:.2f}**({_opp:+.1f}%) 正中吸区 `{_blo:.2f}~{_bhi:.2f}`（**{_cut}**）")
-                elif _hi_p < _opp <= _hi_p + 3.5:
-                    wait_pb.append(f"  - 🟡 **{_nm}({_c})** `{_bdg}` 开 **{_op:.2f}**({_opp:+.1f}%) 略高勿追，**{_cut}前**回踩 `{_blo:.2f}~{_bhi:.2f}` 再接")
+                    _z_tag = "🔥正中深水甜区" if _op <= _bmid else "🟢踏入买带上沿"
+                    in_b.append(f"  - {_z_tag} **{_nm}({_c})** `{_bdg}` 开 **{_op:.2f}**({_opp:+.1f}%) ｜ 买带 `{_blo:.2f}~{_bhi:.2f}`(甜区`≤{_bmid:.2f}` · **{_cut}**) ｜ {_flw}")
+                elif _hi_p < _opp <= _hi_p + 3.8:
+                    wait_pb.append(f"  - 🟡 **{_nm}({_c})** `{_bdg}` 开 **{_op:.2f}**({_opp:+.1f}%) 略高勿追，**{_cut}前**回踩 `{_blo:.2f}~{_bhi:.2f}` 自动分档提醒 ｜ {_flw}")
                 else:
-                    drop_b.append(f"  - ⚫ {_nm}({_c}) 开 {_opp:+.1f}% 超出纪律带·放弃")
+                    drop_b.append(f"  - ⚫ {_nm}({_c}) 开 {_opp:+.1f}% 超出纪律带(`{_blo:.2f}~{_bhi:.2f}`)·放弃")
             if in_b or wait_pb:
                 sent_map[auc_k] = now_ts
                 sec_lines = []
                 if in_b:
-                    sec_lines.append("**【🟢 正中买带 · 可按2仓掐尖限价挂单】**\n" + "\n".join(in_b))
-                if in_b or wait_pb:
-                    if wait_pb:
-                        sec_lines.append("**【🟡 略高开勿追 · 关窗前监听回踩】**\n" + "\n".join(wait_pb))
+                    sec_lines.append("**【🟢 竞价已入低吸买带 · 可按2仓掐尖限价挂单】**\n" + "\n".join(in_b))
+                if wait_pb:
+                    sec_lines.append("**【🟡 略高开勿追 · 已开启浅吸/深水甜区/破线V反实时追踪】**\n" + "\n".join(wait_pb))
                 if drop_b:
                     sec_lines.append("**【⚫ 破下沿/高开过多 · 直接放弃】**\n" + "\n".join(drop_b[:5]))
-                pending_msgs.append((95, f"🌅 [09:25竞价定调] 进带{len(in_b)}只 / 等回踩{len(wait_pb)}只", "\n\n".join(sec_lines)))
+                pending_msgs.append((95, f"🌅 [09:25竞价定调] 入带{len(in_b)}只 / 追踪回踩{len(wait_pb)}只", "\n\n".join(sec_lines)))
 
     # 5) 10:15(P1首板) & 10:30(P4/P2) 准点关窗撤单令
     if is_trading_today and sys2_t1_codes and (10 * 60 + 15 <= now_hm <= 10 * 60 + 25):
@@ -1007,10 +1302,19 @@ def main():
             pending_msgs.append((
                 92,
                 "⏰ [10:30 P4/P2全线关窗令] 低吸窗口已封死·请全部撤单！",
-                f"- **涉及P4/P2候选**：{'、'.join(nms_p4)}\n- **纪律铁律**：早盘黄金低吸窗口已在 **10:30 硬切断**！未成交挂单请全部撤单；10:30~14:30 仅开放 6 重共振「🐂真牛随时买·爆量破压」右侧信号。"
+                f"- **涉及P4/P2候选**：{'、'.join(nms_p4)}\n- **纪律铁律**：早盘黄金低吸窗口已在 **10:30 硬切断**！未成交挂单请全部撤单；10:30~14:30 仅开放 6 重共振「🐂真牛随时买·最多4轮强提醒」右侧信号。"
             ))
 
-    # 6) 手动测试推送 (TEST_PUSH / workflow_dispatch)：不受周末限制，直接把当前持仓与最新主战池(含10:15/10:30关窗)推到微信&钉钉！
+    # 6) 15:00+ 收盘定稿明日备战自动推送
+    if is_trading_today and (15 * 60 <= now_hm <= 16 * 60 + 30):
+        post_k = f"POST_CLOSE_TOMORROW_V454_{trade_date}"
+        if post_k not in sent_map:
+            brief = build_post_close_tomorrow_brief_v454(rows_by_code, holdings, qt_map, trade_date, em_map=em_map)
+            if brief:
+                sent_map[post_k] = now_ts
+                pending_msgs.append(brief)
+
+    # 7) 手动测试推送
     if is_manual_test:
         ch_tags = []
         if PUSHPLUS_TOKEN:
@@ -1021,7 +1325,8 @@ def main():
             ch_tags.append("企业微信(已配)")
         t_lines = [
             f"- **通道自检**：{' ＋ '.join(ch_tags) if ch_tags else '⚠️未检测到Token密钥'} ｜ 最近交易日 `{trade_date}`（上证 `{idx_info['close']:.2f}`）",
-            f"- **当前在持仓位**：**{len(holdings)}** 只（盘中自动盯防 `+3.5%` 卖半抬保本、`10:30` 浮亏破均价、`-6.5%` 防核、`14:55` 收破 `-3.0%` 砍仓）",
+            f"- **V45.4全自动躺平守护已激活**：早盘 **6档水位变化持续推**(浅吸上沿/深水甜区/破线撤单/V反夺均线/拉离勿追/准点关窗) ＋ **🐂真牛最多4轮持续强推** ＋ **东财实时主力同屏** ＋ **15:02收盘明日备战清单**！",
+            f"- **当前在持仓位**：**{len(holdings)}** 只（5级阶梯盯防：`-2.3%`吹哨 / `10:30`破均价 / `+3.5%`卖半抬保本 / `+7%`触压高抛或涨停锁仓 / `14:50`收破`-3%`砍仓）",
         ]
         cands_preview = []
         for _r in (rows_by_code or {}).values():
@@ -1035,30 +1340,34 @@ def main():
             if _pri in ("P2_GAP_K3", "P4_QUAD_K3", "P1_ZT_LOW") and not _uv.get("is_blocked"):
                 _pl = _fl.get("plan") if isinstance(_fl.get("plan"), dict) else {}
                 _sc = float(_uv.get("score_100") or _fl.get("r0_score") or 0.0)
-                _cut_s = "09:25~10:15吸·过点撤" if _pri == "P1_ZT_LOW" else "09:25~10:30吸·过点撤"
+                _blo = v98.to_float(_pl.get("buy_lo"), 0.0)
+                _bhi = v98.to_float(_pl.get("buy_hi"), 0.0)
+                _bmid = round((_blo + _bhi) / 2.0, 2) if (_blo > 0 and _bhi > 0) else 0.0
+                _cut_s = "10:15关" if _pri == "P1_ZT_LOW" else "10:30关"
+                _flw = format_em_flow_inline(_r.get("code"), em_map, row_meta=_r)
                 cands_preview.append((
                     _sc,
-                    f"  - **{_r.get('name')}({_r.get('code')})** `{_pl.get('badge', _pri)}` `{_sc:.0f}分` ｜ 买带 **{_pl.get('buy_lo', '--')}~{_pl.get('buy_hi', '--')}**（**{_cut_s}**）"
+                    f"  - **{_r.get('name')}({_r.get('code')})** `{_pl.get('badge', _pri)}` `{_sc:.0f}分` ｜ 浅吸 `{_bmid:.2f}~{_bhi:.2f}` / 深水甜区 `{_blo:.2f}~{_bmid:.2f}`（**{_cut_s}**）｜ {_flw}"
                 ))
         cands_preview.sort(key=lambda x: x[0], reverse=True)
         if cands_preview:
-            t_lines.append(f"- **主战可用候选池（共 {len(cands_preview)} 只 · 到点自动提醒）**：")
+            t_lines.append(f"- **主战可用候选池（共 {len(cands_preview)} 只 · 开盘跨档即推）**：")
             t_lines.extend([x[1] for x in cands_preview[:8]])
-        pending_msgs.append((100, "✅ 四线驾驶舱 V45.3 · 微信/钉钉连通测试 & 主战关窗清单", "\n".join(t_lines)))
+        pending_msgs.append((100, "✅ 四线驾驶舱 V45.4 · 动态6档水位+真牛4轮强推+东财主力连通测试", "\n".join(t_lines)))
 
     if pending_msgs:
         pending_msgs.sort(key=lambda x: x[0], reverse=True)
-        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V45.3 驾驶舱盘中守护提醒（{len(pending_msgs)}条）"
+        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V45.4 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
         _g1_lvl = str(g3_gate.get("s1_gate_level") or ("GREEN" if g3_gate.get("allow_open") else "RED"))
         _g2_lvl = str(sh_macro.get("f05_gate_level") or ("GREEN" if sh_macro.get("f05_gate_ok") else "RED"))
         s1_st = "🟢绿灯全仓" if _g1_lvl == "GREEN" else ("🟡黄灯减半仓" if _g1_lvl == "YELLOW" else "🔴红锁停手")
         s2_st = "🟢绿灯20%" if _g2_lvl == "GREEN" else ("🟡黄灯10%" if _g2_lvl == "YELLOW" else "🔴红锁停手")
-        md_lines = [f"### {top_title}", f"> 时间：{now_ts} ｜ 四核波段开关：{s1_st} ｜ 首板纯锁开关：{s2_st}", ""]
+        md_lines = [f"### {top_title}", f"> 时间：{now_ts} ｜ 主战环境：{s1_st} ｜ 首板开关：{s2_st}", ""]
         for _, hd, bd in pending_msgs:
             md_lines.append(f"#### {hd}\n{bd}\n")
         broadcast_alert(top_title, "\n".join(md_lines))
     else:
-        print(f"[{now_ts}] V26.2巡检完成：持仓 {len(holdings)} 只 / 四核待买 {len(sys1_t1_codes)} 只 / 首板待买 {len(sys2_t1_codes)} 只，暂无新报警。", flush=True)
+        print(f"[{now_ts}] V45.4巡检完成：持仓 {len(holdings)} 只 / P4P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
 
     if holdings_dirty:
         save_json(HOLDINGS_FILE, holdings)
