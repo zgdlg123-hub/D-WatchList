@@ -427,10 +427,10 @@ def detect_holding_track(h_item, pool_item, row_meta):
 
 
 def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold_days, now_hm, lw_hist, trade_date):
+    """V43.0 全栈唯一真源持仓守护：100% 对齐 strategy_rules.json -> four_lines.exits.SW3_MA5_H35 与网页端 evalHoldingGuardV278！"""
     cost = v98.to_float(h_item.get("hold_cost"), 0.0)
     if cost <= 0 or not qt or qt.get("close", 0) <= 0:
         return None
-    code = str(h_item.get("code") or qt.get("code") or "").strip()
     price = float(qt["close"])
     high_p = float(qt.get("high") or price)
     prev_c = float(qt.get("prev_close") or price)
@@ -442,8 +442,8 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
     h_item["hold_peak"] = round(peak, 3)
     pnl = (price - cost) / cost * 100.0
     peak_pnl = (peak - cost) / cost * 100.0
+    half_sold = v98.to_float(h_item.get("hold_half_sell_px"), 0.0) > 0
 
-    # P0 最高危：突发黑天鹅
     if news_swan and (not is_zt):
         return {
             "code": "HOLD_NEWS_SWAN", "prio": 100,
@@ -451,120 +451,69 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             "body": f"命中突发黑天鹅【{news_swan.get('kw', '利空')}】：{news_swan.get('title', '')}。现价 {price:.2f}（盈亏 {pnl:+.1f}%），优先反抽离场！",
         }
 
-    if is_zt:
+    if is_zt or int(hold_days or 0) <= 0:
         return None
 
-    track = detect_holding_track(h_item, pool_item, row_meta)
-    track_cn = {
-        "SYS3_OVERNIGHT": "🔥超短圣杯·隔夜",
-        "SYS3_ULTRA": "🔥超短圣杯·4日撑压",
-        "SYS2_F05": "🔷首板纯锁·4~5日撑压",
-        "SYS1_QUAD": "🏆四核波段",
-    }.get(track, "🏆四核波段")
+    fl_cfg = v98.STRATEGY_RULES.get("four_lines") or {}
+    ex_sw3 = ((fl_cfg.get("exits") or {}).get("SW3_MA5_H35")) or {}
+    split_half_pct = float(ex_sw3.get("split_half_pct", 3.5))
+    tp_full_pct = float(ex_sw3.get("tp_pct", 10.0))
+    close_stop_pct = float(ex_sw3.get("close_stop_pct", -3.0))
+    hard_nuke_pct = float(ex_sw3.get("hard_nuke_pct", -6.5))
+    max_hold_days = int(ex_sw3.get("max_hold_days", 3))
+    be_px_pct = float((v98.get_pool_rule("S1A") or {}).get("be_px_pct", 0.3))
 
-    # V42.0 A股 T+1 锁仓常识：今日刚买入的 T+0 持仓无法卖出，盘中绝不误推清仓告警
-    if int(hold_days or 0) <= 0:
-        return None
+    hard_stop_px = round(cost * v98._pct_to_ratio(close_stop_pct), 2)
+    nuke_stop_px = round(cost * v98._pct_to_ratio(hard_nuke_pct), 2)
+    split_px = round(cost * v98._pct_to_ratio(split_half_pct), 2)
+    be_px = round(cost * v98._pct_to_ratio(be_px_pct), 2)
+    tp_full_px = round(cost * v98._pct_to_ratio(tp_full_pct), 2)
 
-    # V42.0 530万K线实证统一止损：盘中只防 -6.5% 极端核按钮防深V洗盘冤死，14:48~15:02 尾盘确认破 -3.0% 再止损！
-    _pool_key_map = {"SYS2_F05": "S2", "SYS3_OVERNIGHT": "S3", "SYS3_ULTRA": "S3", "SYS1_QUAD": "S1A"}
-    _p_rule = v98.get_pool_rule(_pool_key_map.get(track, "S1A"))
-    hard_stop_pct = float(_p_rule.get("stop_pct", -3.0))
-    nuke_stop_pct = float(_p_rule.get("nuke_stop_pct", -6.5))
-    hard_stop_px = round(cost * v98._pct_to_ratio(hard_stop_pct), 2)
-    nuke_stop_px = round(cost * v98._pct_to_ratio(nuke_stop_pct), 2)
+    fl_meta = ((row_meta or {}).get("four_lines") or {}) if isinstance(row_meta, dict) else {}
+    pri_line = str(fl_meta.get("primary") or "")
+    line_cn = {"P2_GAP_K3": "👑P2跳空", "P4_QUAD_K3": "🥇P4起势", "P1_ZT_LOW": "🥈P1首板"}.get(pri_line, "🛡️三剑SW3持仓")
+
     is_tail_confirm = bool(now_hm >= 14 * 60 + 48)
-    if pnl <= nuke_stop_pct:
+    if pnl <= hard_nuke_pct:
         return {
-            "code": f"{track}_NUKE_STOP_SSOT", "prio": 99,
-            "headline": f"🚨 [{track_cn}] 触及{nuke_stop_pct:.1f}%防核熔断线({pnl:+.1f}%) · 立刻止损",
-            "body": f"现价 {price:.2f} 已跌破盘中防核熔断线 {nuke_stop_px:.2f}（成本 {cost:.2f}），无条件立刻清仓避险！",
+            "code": "SW3_NUKE_STOP_SSOT", "prio": 99,
+            "headline": f"🚨 [{line_cn}] 触及{hard_nuke_pct:.1f}%盘中防核线({pnl:+.1f}%) · 立刻止损",
+            "body": f"现价 {price:.2f} 已跌破盘中极端防核线 {nuke_stop_px:.2f}（成本 {cost:.2f}），无条件立刻清仓避险！",
         }
-    if is_tail_confirm and pnl <= hard_stop_pct:
+    if is_tail_confirm and (not half_sold) and pnl <= close_stop_pct:
         return {
-            "code": f"{track}_HARD_STOP_SSOT", "prio": 99,
-            "headline": f"🔴 [{track_cn}] 14:50尾盘确认破{hard_stop_pct:.1f}%止损({pnl:+.1f}%) · 收盘果断清仓",
-            "body": f"现价 {price:.2f} 尾盘仍收在止损线 {hard_stop_px:.2f} 下方（成本 {cost:.2f}，非早盘假摔），收盘前果断执行纪律！",
+            "code": "SW3_CLOSE_STOP_SSOT", "prio": 99,
+            "headline": f"🔴 [{line_cn}] 14:50尾盘确认破{close_stop_pct:.1f}%收盘止损({pnl:+.1f}%) · 果断清仓腾槽",
+            "body": f"现价 {price:.2f} 尾盘仍收在纪律止损线 {hard_stop_px:.2f} 下方（成本 {cost:.2f}，非早盘浅洗），收盘前果断砍仓腾槽！",
         }
 
-    # P2 独立四图双图负面红牌 / 分时放量出货预警
+    if (half_sold or peak_pnl >= split_half_pct) and pnl <= be_px_pct:
+        return {
+            "code": "SW3_BE_STOP_SSOT", "prio": 94,
+            "headline": f"🛡️ [{line_cn}] 冲+{split_half_pct:.1f}%后回踩保本线({be_px:.2f}) · 清仓锁利",
+            "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落触及 +{be_px_pct:.1f}% 保本垫 {be_px:.2f}（当前 {pnl:+.1f}%），绝不让盈利单变亏损！",
+        }
+
     red_tags = list((row_meta or {}).get("bad_red_tags") or [])
-    is_dump = bool(wash and wash.get("is_true_dump"))
     if red_tags:
         return {
-            "code": f"{track}_RED_TAG", "prio": 95,
-            "headline": f"⛔ [{track_cn}] 亮负面红牌[{'/'.join(red_tags)}] · 走坏离场({pnl:+.1f}%)",
-            "body": f"独立四图触发负面红牌【{'/'.join(red_tags)}】（现价 {price:.2f}），走坏一秒不留，逢反抽果断撤退！",
-        }
-    if is_dump:
-        return {
-            "code": f"{track}_DUMP", "prio": 90,
-            "headline": f"🟠 [{track_cn}] 盘中分时放量派发({pnl:+.1f}%) · 注意落袋/避险",
-            "body": f"现价 {price:.2f} 触发分时预警：{wash.get('dump_reason', '放量破均价')}，有盈利先落袋、无盈利防回撤！",
+            "code": "SW3_RED_TAG", "prio": 95,
+            "headline": f"⛔ [{line_cn}] 亮负面走坏红牌[{'/'.join(red_tags)}] · 逢高离场({pnl:+.1f}%)",
+            "body": f"独立四图触发走坏红牌【{'/'.join(red_tags)}】（现价 {price:.2f}），走坏不恋战，逢反抽果断撤退！",
         }
 
-    # P3 分轨道专属止盈与时间闭环
-    if track == "SYS3_OVERNIGHT":
-        if hold_days >= 1 and now_hm >= 14 * 60 + 40:
-            return {
-                "code": "SYS3_OVN_CLOSE", "prio": 88,
-                "headline": f"⚡ [{track_cn}] 次日尾盘隔夜落袋({pnl:+.1f}%)",
-                "body": f"按超短圣杯隔夜闭环纪律（现价 {price:.2f}），14:50 前落袋为安（若明暗盘双红走强可卖半留半顺5日线）。",
-            }
-        return None
-
-    if track == "SYS3_ULTRA":
-        be_px = round(cost * 1.003, 2)
-        if peak_pnl >= 3.0 and pnl <= 0.3:
-            return {
-                "code": "SYS3_BE_STOP", "prio": 93,
-                "headline": f"🛡️ [{track_cn}] 回踩保本垫({be_px:.2f}) · 平盘清仓",
-                "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落至保本线 {be_px:.2f}（{pnl:+.1f}%），绝不把利润变亏损！",
-            }
-        if hold_days >= 4 and now_hm >= 14 * 60 + 40:
-            return {
-                "code": "SYS3_T4_CLOSE", "prio": 86,
-                "headline": f"⏰ [{track_cn}] 满第{hold_days}天尾盘闭环({pnl:+.1f}%)",
-                "body": f"已满 4 日撑压周期（现价 {price:.2f}），14:50 前清仓换现金！",
-            }
-        return None
-
-    if track == "SYS2_F05":
-        be_px = round(cost * 1.003, 2)
-        if peak_pnl >= 3.5 and pnl <= 0.3:
-            return {
-                "code": "SYS2_BE_STOP", "prio": 93,
-                "headline": f"🛡️ [{track_cn}] 冲+3.5%后回踩保本垫({be_px:.2f}) · 清仓锁利",
-                "body": f"曾最高浮盈 +{peak_pnl:.1f}%，现回落至保本线 {be_px:.2f}（{pnl:+.1f}%），锁住本金安全！",
-            }
-        if hold_days >= 5 and now_hm >= 14 * 60 + 40:
-            return {
-                "code": "SYS2_T5_CLOSE", "prio": 86,
-                "headline": f"⏰ [{track_cn}] 满第{hold_days}/5天尾盘清仓({pnl:+.1f}%)",
-                "body": f"已满首板 5 日撑压周期（现价 {price:.2f}），14:50 前换现金！",
-            }
-        return None
-
-    # 🏆 四核波段：+5.0% 高抛目标 + 保本线 + 4日闭环
-    be_px = round(cost * 1.003, 2)
-    tp5_px = round(cost * 1.050, 2)
-    if pnl >= 5.0:
+    if (not half_sold) and pnl >= split_half_pct:
         return {
-            "code": "SYS1_TP5", "prio": 87,
-            "headline": f"🎯 [{track_cn}] 冲破+5.0%高抛线(+{pnl:.1f}%) · 落袋锁利",
-            "body": f"现价 {price:.2f} 已冲破 +5.0% 目标位 {tp5_px:.2f}，按 V26.2 高抛落袋（若强势封板可豁免格局）！",
+            "code": "SW3_SPLIT_HALF_SSOT", "prio": 91,
+            "headline": f"🎯 [{line_cn}] 触及+{split_half_pct:.1f}%卖半锁利线(+{pnl:.1f}%) · 卖半抬保本",
+            "body": f"现价 {price:.2f} 已达 SW3 卖半线 {split_px:.2f}：立刻卖出一半锁定利润，余半防守线上移至保本价 {be_px:.2f}(+{be_px_pct:.1f}%)顺5日线骑龙（冲 {tp_full_px:.2f} 全清）！",
         }
-    if peak_pnl >= 3.0 and pnl <= 0.3:
+
+    if hold_days >= max_hold_days and now_hm >= 14 * 60 + 40:
         return {
-            "code": "SYS1_BE_STOP", "prio": 92,
-            "headline": f"🛡️ [{track_cn}] 回踩保本底线({be_px:.2f}) · 清仓",
-            "body": f"曾最高盈 +{peak_pnl:.1f}%，现回落至保本线 {be_px:.2f}，绝不把利润变亏损！",
-        }
-    if hold_days >= 4 and now_hm >= 14 * 60 + 40:
-        return {
-            "code": "SYS1_T4_CLOSE", "prio": 86,
-            "headline": f"⏰ [{track_cn}] 持满第{hold_days}/4天 · 14:50前闭环清仓({pnl:+.1f}%)",
-            "body": f"已满 4 日闭环周期且未封涨停（现价 {price:.2f}），14:50 前清仓换现金！",
+            "code": "SW3_MAX_DAYS_CLOSE", "prio": 88,
+            "headline": f"⏰ [{line_cn}] 满第{hold_days}/{max_hold_days}日快周转期 · 尾盘清仓腾槽({pnl:+.1f}%)",
+            "body": f"已满 SW3 {max_hold_days} 日快周转周期且未封涨停（现价 {price:.2f}），14:55 前清仓腾出 2 仓槽位迎接新首选股！",
         }
     return None
 
@@ -690,7 +639,7 @@ def evaluate_sys2_t1_buy_v262(pool_item, row_meta, qt, wash, news_swan, now_hm, 
             "headline": f"{'🟡 [黄灯半仓]' if sh_macro.get('f05_gate_level') == 'YELLOW' else '🥇'} [P1首板低开{loss_tag}] 命中低开买带（{eff_pos}%仓）！",
             "body": (
                 f"- 现价 **{price:.2f}** 处于买带 **{flr_px:.2f}~{lim_px:.2f}**（开盘 {open_pct:+.1f}%，要求 {buy_lo_p1:+.1f}%~{buy_hi_p1:+.1f}%）\n"
-                f"- 买后纪律：仓位 **{eff_pos}%** ｜ 止损 **{stop_px:.2f}**({stp_p1:.1f}%) ｜ E4快刀闭环"
+                f"- 买后纪律：仓位 **{eff_pos}%** ｜ 止损 **{stop_px:.2f}**({stp_p1:.1f}%) ｜ SW3三日卖半(+3.5%卖半抬+0.3%保本 / 14:55收破-3.0%砍)"
             ),
         }
     return None

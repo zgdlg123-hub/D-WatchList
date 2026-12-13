@@ -1,7 +1,7 @@
 {
-  "version": "V42.3.1_PURE_3SWORDS_ZERODROP_2SLOT",
-  "updated_at": "2026-12-13",
-  "description": "V42.3.1 纯三剑D1零漏扫2仓掐尖定案版(Stage-8铁证工程加固：腾讯/东财3次退避重试+分批二轮补扫100%零漏票 · 默认2仓掐尖最优+09:25一次性限价卡位严控滑点<=0.3%废除半仓接针 · P2/P4/P1/SW3选股与买卖阈值100%锁定不动)",
+  "version": "V43.0_UNIFIED_BRAIN_TOP2_SSOT",
+  "updated_at": "2026-12-13 10:25:00",
+  "description": "V43.0 全栈唯一终审大脑×分排合一Top2掐尖评分×真六维100分大白话诊股×钉钉SW3卖法100%联动宪法（0改动三剑核心选股条件 · 0触碰个人资产）",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -21,7 +21,7 @@
       "stop_pct": -3.0,
       "t1_close_stop_pct": -3.0,
       "nuke_stop_pct": -6.5,
-      "be_arm_pct": 3.0,
+      "be_arm_pct": 3.5,
       "be_px_pct": 0.3,
       "auc_tp_pct": 2.0,
       "quick_tp_pct": 3.5,
@@ -29,7 +29,7 @@
       "dragon_day_pct": 5.0,
       "trail_dd_pct": -3.0,
       "tp_cap_pct": 5.5,
-      "max_hold_days": 2,
+      "max_hold_days": 3,
       "dragon_max_days": 12,
       "has_t1_buf": true,
       "avoid_weekday": "FRI",
@@ -54,7 +54,7 @@
       "stop_pct": -3.0,
       "t1_close_stop_pct": -3.0,
       "nuke_stop_pct": -6.5,
-      "be_arm_pct": 3.0,
+      "be_arm_pct": 3.5,
       "be_px_pct": 0.3,
       "auc_tp_pct": 2.0,
       "quick_tp_pct": 3.5,
@@ -62,7 +62,7 @@
       "dragon_day_pct": 5.0,
       "trail_dd_pct": -3.0,
       "tp_cap_pct": 5.5,
-      "max_hold_days": 2,
+      "max_hold_days": 3,
       "dragon_max_days": 10,
       "has_t1_buf": true,
       "avoid_weekday": "FRI",
@@ -80,15 +80,15 @@
       "stop_pct": -3.0,
       "t1_close_stop_pct": -3.0,
       "nuke_stop_pct": -6.5,
-      "be_arm_pct": 3.0,
+      "be_arm_pct": 3.5,
       "be_px_pct": 0.3,
       "auc_tp_pct": 2.0,
       "quick_tp_pct": 3.5,
-      "split_half_pct": 4.5,
+      "split_half_pct": 3.5,
       "dragon_day_pct": 4.5,
       "trail_dd_pct": -3.0,
       "tp_cap_pct": 6.0,
-      "max_hold_days": 4,
+      "max_hold_days": 3,
       "dragon_max_days": 10,
       "has_t1_buf": true,
       "avoid_weekday": "MON",
@@ -115,7 +115,7 @@
       "stop_pct": -3.0,
       "t1_close_stop_pct": -3.0,
       "nuke_stop_pct": -6.5,
-      "be_arm_pct": 3.0,
+      "be_arm_pct": 3.5,
       "be_px_pct": 0.3,
       "auc_tp_pct": 2.0,
       "quick_tp_pct": 3.5,
@@ -123,7 +123,7 @@
       "dragon_day_pct": 4.5,
       "trail_dd_pct": -3.0,
       "tp_cap_pct": 5.5,
-      "max_hold_days": 1,
+      "max_hold_days": 3,
       "dragon_max_days": 10,
       "has_t1_buf": true,
       "avoid_weekday": "NONE",
@@ -234,8 +234,8 @@
     "enabled": true,
     "slots_default": 2,
     "slots_focused": 2,
-    "ranking_mode": "R0_V42_6CHART_100",
-    "ranking_note": "全站唯一 0~100 封顶六图合一战力分（筹码顶压+主图[底]基因+量资筹温和流入+六灯升灯+强弱Alpha+分时暗盘），同日多票从高到低填槽",
+    "ranking_mode": "R0_V43_TOP2_MONOTONIC_100",
+    "ranking_note": "V43.0 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前2名直接锁定1号首选/2号次选仓",
     "exits": {
       "E4_30_50_2D": {
         "name": "E4收盘止损快刀(+5%冠军)",
@@ -577,5 +577,45 @@
     "end_hm": "15:10",
     "keep_dropped_with_old_tag": true,
     "protect_prev_day_pool": true
+  },
+  "unified_scoring_v43": {
+    "enabled": true,
+    "veto_score_cap": 49,
+    "hard_red_score_cap": 39,
+    "top1_badge": "👑1号首选仓",
+    "top2_badge": "🥈2号次选仓",
+    "line_prior_bonus": {
+      "P2_GAP_K3": 6.0,
+      "P4_QUAD_K3": 3.5,
+      "P1_ZT_LOW": 1.5,
+      "P3_GRAIL_D": 0.0
+    },
+    "dual_sword_bonus": 2.5,
+    "thu_fri_p2_bonus": 2.0,
+    "dark_suck_bonus": 3.5,
+    "sweet_zone_bonus": 2.5,
+    "em_inflow_bonus": 2.0,
+    "scr_dense_optimal_max": 12.0,
+    "scr_medium_max": 16.5
+  },
+  "diag_6dim_v43": {
+    "enabled": true,
+    "scale_max": 100,
+    "single_track_100": true,
+    "veto_red_cap": 39,
+    "veto_defect_cap": 49,
+    "grades": {
+      "A_min": 82,
+      "B_min": 68,
+      "C_min": 50
+    },
+    "dims_max": {
+      "pos": 20,
+      "chip": 20,
+      "trend": 15,
+      "vol": 15,
+      "fund": 15,
+      "risk": 15
+    }
   }
 }
