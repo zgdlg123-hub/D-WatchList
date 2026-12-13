@@ -167,6 +167,12 @@ def main():
         f"dashboard_template.html 占位符严格唯一 (DATA={html_src.count('__INITIAL_DATA_JSON__')}, REPO={html_src.count('__REPO_FULL_NAME__')})，永久杜绝二次替换炸脚本"
     )
     _sim_payload = json.dumps({"version": "SIM_TEST", "note": 'quote"test</script>'}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    _op_sc_cnt = len(re.findall(r"<script(?:\s+[^>]*)?>", html_src, re.I))
+    _cl_sc_cnt = len(re.findall(r"</script>", html_src, re.I))
+    check(
+        _op_sc_cnt == _cl_sc_cnt and _op_sc_cnt == 3 and "EMBEDDED_FORWARD_HTML_TPL" not in html_src,
+        f"dashboard_template.html <script> 与 </script> 标签严格成对零截断 (open={_op_sc_cnt}, close={_cl_sc_cnt})"
+    )
     _sim_compiled = html_src.replace("__REPO_FULL_NAME__", "owner/repo", 1).replace("__INITIAL_DATA_JSON__", _sim_payload, 1)
     scripts = re.findall(r"<script(?:\s+[^>]*)?>([\s\S]*?)</script>", _sim_compiled, re.I)
     js_code = "\n".join(scripts).replace("__INITIAL_DATA_JSON__", "null")
@@ -480,21 +486,21 @@ console.log("JS_SSOT_OK", lim, stp);
             "hold_monitor.py 钉钉/企微守护已同步 10:30 低吸断电锁与 09:30~14:30 真牛随时买突破提醒"
         )
 
-    print("\n=== [9/9] V44.0 向前分账三合一 × 水下低吸真实空间(望变电气修复) × 真牛定心丸 × Fold8安卓v2.0审计 ===")
-    _p1_v44 = ((rules.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}
+    print("\n=== [9/9] V45.0 向前分账三合一 × 水下低吸真实空间(望变电气修复) × 真牛定心丸 × Fold8安卓v2.0审计 ===")
+    _p1_v45 = ((rules.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}
     check(
-        float(_p1_v44.get("near_res_veto_pct", 9.9)) <= 2.5
-        and float(_p1_v44.get("dip_real_space_min_pct", 0.0)) >= 4.5
+        float(_p1_v45.get("near_res_veto_pct", 9.9)) <= 2.5
+        and float(_p1_v45.get("dip_real_space_min_pct", 0.0)) >= 4.5
         and "_p1_dip_space_g" in core_src and "_dipRealSpacePct" in html_src
         and "_isBreakoutFirstBoardOk" in html_src,
-        "V44.0 P1首板水下低吸真实吃肉空间(>=4.5%)与单峰蓄势突破首板豁免已全栈打通"
+        "V45.0 P1首板水下低吸真实吃肉空间(>=4.5%)与单峰蓄势突破首板豁免已全栈打通"
     )
     check(
         'href="./forward.html?tab=ledger"' in html_src
         and 'href="./forward.html?tab=settlement"' in html_src
-        and "v440-conf-strip" in html_src
+        and "v450-conf-strip" in html_src
         and "@media screen and (max-width: 480px)" in html_src,
-        "V44.0 主驾驶舱向前分账归位 + 真牛立刻买定心丸底牌条 + 三星 Fold8 Ultra 外屏响应式适配就绪"
+        "V45.0 主驾驶舱向前分账归位 + 真牛立刻买定心丸底牌条 + 三星 Fold8 Ultra 外屏响应式适配就绪"
     )
     if os.path.exists("forward_tracker.py"):
         with open("forward_tracker.py", "r", encoding="utf-8") as _ftf:
@@ -503,7 +509,7 @@ console.log("JS_SSOT_OK", lim, stp);
         check(
             "sec_ledger" in _fts and "sec_settlement" in _fts and "sec_watch5d" in _fts
             and "saveRecordChanges" in _fts and "openCopyShareModal" in _fts and "captureTabScreenshot" in _fts,
-            "forward_tracker.py V44.0 三合一向前分账中心(可改删实时账本+4时段战绩+5日追踪+4模式复制+高清截图)语法与契约全绿"
+            "forward_tracker.py V45.0 三合一向前分账中心(可改删实时账本+4时段战绩+5日追踪+4模式复制+高清截图)语法与契约全绿"
         )
     if os.path.exists("build_android_project.py"):
         with open("build_android_project.py", "r", encoding="utf-8") as _baf:

@@ -1,7 +1,7 @@
 {
-  "version": "V44.0_FORWARD_HUB_FOLD8_DIPSPACE_SSOT",
-  "updated_at": "2026-12-13 15:25:00",
-  "description": "V44.0 向前分账三合一中心(可改删实时账本+4时段战绩结算+5日追踪) × 水下低吸真实吃肉空间修复(水下距压>=4.5%救回望变电气/华电辽能+单峰突破首板豁免) × 真牛立刻买定心丸底牌卡 × Fold8 Ultra双屏与安卓APP v2.0全文件导入宪法",
+  "version": "V45.0_FORWARD_HUB_FOLD8_SSOT_FINAL",
+  "updated_at": "2026-12-13 15:45:00",
+  "description": "V45.0 向前分账三合一中心(可改删实时账本+4时段战绩结算+5日追踪) × 水下低吸真实吃肉空间修复(水下距压>=4.5%救回望变电气/华电辽能+单峰突破首板豁免) × 真牛立刻买定心丸底牌卡 × Fold8 Ultra双屏与安卓APP v2.0全文件导入宪法",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -669,7 +669,7 @@
       }
     ]
   },
-  "v440_forward_fold8": {
+  "v450_forward_fold8": {
     "forward_hub_tabs": [
       "ledger",
       "settlement",
