@@ -2,7 +2,7 @@
   {
     "code": "600176",
     "name": "中国巨石",
-    "group": "🥉P3圣杯钻石·熊市护盾",
+    "group": "🛡️P3圣杯钻石·周四五补位",
     "source": "auto_sys3",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -19,14 +19,14 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "01:01",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2
+    "intraday_hit_count": 3
   },
   {
     "code": "603121",
     "name": "华培动力",
-    "group": "🥉P3圣杯钻石·熊市护盾",
+    "group": "🛡️P3圣杯钻石·周四五补位",
     "source": "auto_sys3",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -43,15 +43,15 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "01:01",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 3,
     "real_industry": "汽车零部件"
   },
   {
     "code": "002487",
     "name": "大金重工",
-    "group": "🥉P3圣杯钻石·熊市护盾",
+    "group": "🛡️P3圣杯钻石·周四五补位",
     "source": "auto_sys3",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -68,14 +68,14 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "002531",
     "name": "天顺风能",
-    "group": "🥉P3圣杯钻石·熊市护盾",
+    "group": "🛡️P3圣杯钻石·周四五补位",
     "source": "auto_sys3",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -92,14 +92,14 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "002647",
     "name": "仁东控股",
-    "group": "🥉P3圣杯钻石·熊市护盾",
+    "group": "🛡️P3圣杯钻石·周四五补位",
     "source": "auto_sys3",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -116,14 +116,14 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "002695",
     "name": "煌上煌",
-    "group": "🏅P4四核起势·趋势参考",
+    "group": "🥇P4四核起势·深绿主战",
     "source": "auto",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -140,14 +140,14 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "600844",
     "name": "金煤科技",
-    "group": "🏅P4四核起势·趋势参考",
+    "group": "🥇P4四核起势·深绿主战",
     "source": "auto",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -164,14 +164,14 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "600853",
     "name": "龙建股份",
-    "group": "🥉P3圣杯钻石·熊市护盾",
+    "group": "🛡️P3圣杯钻石·周四五补位",
     "source": "auto_sys3",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -188,14 +188,14 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "603616",
     "name": "韩建河山",
-    "group": "🏅P4四核起势·趋势参考",
+    "group": "🥇P4四核起势·深绿主战",
     "source": "auto",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -212,14 +212,14 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "605006",
     "name": "山东玻纤",
-    "group": "🥉P3圣杯钻石·熊市护盾",
+    "group": "🛡️P3圣杯钻石·周四五补位",
     "source": "auto_sys3",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -236,9 +236,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "real_industry": "玻纤"
   },
   {
@@ -261,10 +261,10 @@
     "sys2_signal_date": "2026-12-11",
     "sys2_signal_close": 15.96,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "19:38",
     "intraday_last_hm": "01:05",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "08:25",
     "intraday_hit_count": 4,
     "sys2_hits": [
       {
@@ -291,7 +291,7 @@
   {
     "code": "605287",
     "name": "德才股份",
-    "group": "🥉P3圣杯钻石·熊市护盾",
+    "group": "🛡️P3圣杯钻石·周四五补位",
     "source": "auto_sys3",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -308,9 +308,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "001390",
@@ -336,9 +336,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5,
+    "intraday_hit_count": 6,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -371,9 +371,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5,
+    "intraday_hit_count": 6,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -406,9 +406,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5,
+    "intraday_hit_count": 6,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -441,9 +441,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5,
+    "intraday_hit_count": 6,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -476,9 +476,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5,
+    "intraday_hit_count": 6,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -511,9 +511,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5,
+    "intraday_hit_count": 6,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -525,7 +525,7 @@
   {
     "code": "603439",
     "name": "三力制药",
-    "group": "🏅P4四核起势·趋势参考",
+    "group": "🥇P4四核起势·深绿主战",
     "source": "auto",
     "added_date": "2026-12-11",
     "hit_times": 1,
@@ -546,9 +546,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5,
+    "intraday_hit_count": 6,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -598,9 +598,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 15,
+    "intraday_hit_count": 16,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -650,9 +650,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "01:05",
+    "intraday_last_hm": "08:25",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 19,
+    "intraday_hit_count": 20,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -700,8 +700,8 @@
     "sys2_signal_close": 55.01,
     "sys2_score": 90.5,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
-    "intraday_dropped_hm": "",
+    "intraday_status": "OLD",
+    "intraday_dropped_hm": "08:25",
     "intraday_first_hm": "14:40",
     "fl_line": "P1_ZT_LOW",
     "fl_hits_saved": [
@@ -752,8 +752,8 @@
     "sys2_signal_close": 9.21,
     "sys2_score": 90.2,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
-    "intraday_dropped_hm": "",
+    "intraday_status": "OLD",
+    "intraday_dropped_hm": "08:25",
     "intraday_first_hm": "14:40",
     "fl_line": "P1_ZT_LOW",
     "fl_hits_saved": [
