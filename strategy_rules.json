@@ -1,7 +1,7 @@
 {
-  "version": "V42.2_PURE_4LINES_CORE_SSOT",
+  "version": "V42.3_PURE_3SWORDS_D1_SSOT",
   "updated_at": "2026-12-13",
-  "description": "V42.2 自家纯正四线本体定案加固版(542万K线Stage-5严苛盲测6/6年全正总冠军 · 0外模污染)：1) 选股与买卖条件100%锁定纯自家四线高胜率体系(SW3三日卖半保本 + P2跳空>P4深绿>P1首板距压>5%>P3净流护盾 + 暗盘<0拦截 + 财报亏warn_only)；2) 根治网页模板二次占位符替换导致docs/index.html脚本崩溃隐患，audit_ssot新增唯一占位符防炸硬门禁；3) 全站顶栏/页脚/海报水印/排座文案100%单一真源同步，修复主容器居中对齐与破缓存防404，盘中钉钉守护对齐四线星期/临压/负暗盘纪律。",
+  "description": "V42.3 纯三剑D1定案总冠军版(Stage-7终验420万K线全红线满贯 · 09:30滑点+跌停锁死+隔日腾槽下 3仓+223.6%/2仓+337.8%/2x摩擦+163.8%且6/6年全正 · P4解放K>=2 + P3降级纯观察不抢槽 · P1/P2/SW3原封不动)",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -383,28 +383,25 @@
       },
       "P3_GRAIL_D": {
         "priority": 4,
-        "role": "backup",
-        "role_cn": "四线护盾·周四五补位",
+        "role": "observe",
+        "role_cn": "纯观察·实盘休战不抢槽",
         "badge": "P3 钻石",
         "name": "超短圣杯钻石核",
         "buy_lo_pct": -2.8,
         "buy_hi_pct": -1.0,
-        "weekdays": [
-          4,
-          5
-        ],
-        "weekday_cn": "仅周四/周五(亏钱期自动休战)",
+        "weekdays": [],
+        "weekday_cn": "实盘休战(纯观察不占三剑槽位)",
         "need_k": 0,
         "exit_code": "SW3_MA5_H35",
-        "win_cn": "周四五+资金净流入3日卖半实胜72.2% · 主战空槽补位护盾",
+        "win_cn": "Stage-7证实关P3后3仓+149.9%→+223.6% / 2x摩擦6/6全正，现降级为纯观察参考",
         "t0_cn": "距压>1.5% + 年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14弹性筹码",
-        "buy_cn": "仅周四/周五非亏钱期 · 09:25低开 -2.8%~-1.0% 补位双挂单低吸",
+        "buy_cn": "V42.3 D1纯三剑定案：P3默认实盘休战不占槽（透明沉底观察，3仓/2仓100%留给P2/P4/P1三剑）",
         "win_pct": 72.2,
         "elite_win_pct": 74.0,
         "dd_pct": -5.7,
-        "dd_cn": "仅周四五空槽限1仓补位(不抢P2/P4/P1主槽) · ⚡SW3三日卖半",
-        "play_style": "🛡️补位卖半",
-        "play_cls": "ps-swing",
+        "dd_cn": "降级纯观察不抢槽 · 彻底消除2025等弱市拖后腿",
+        "play_style": "👀纯观察",
+        "play_cls": "ps-obs",
         "screener": {
           "min_price": 2.5,
           "min_avg_amt20_wan": 5000.0,
@@ -418,12 +415,13 @@
           "scr_min": 14.0,
           "ret5_min": -5.0,
           "ret5_max": 5.0,
-          "quota_top_n": 8,
+          "quota_top_n": 4,
           "near_res_min_pct": 1.5,
           "require_pos_net_flow": true
         },
         "near_res_veto_pct": 1.5,
-        "require_warm_sentiment": true
+        "require_warm_sentiment": true,
+        "observe_only": true
       },
       "P4_QUAD_K3": {
         "priority": 2,
@@ -441,15 +439,15 @@
           5
         ],
         "weekday_cn": "全周暖盘(大盘冰点自动休战)",
-        "need_k": 3,
+        "need_k": 2,
         "exit_code": "SW3_MA5_H35",
-        "win_cn": "深浅绿甜区(-3.5~-1.0%)实胜77.0%(PF3.10 · 25年100% · 26年79%)",
+        "win_cn": "独立深绿(-3.5~-1.0%)解放K>=2实胜78.2%(PF2.94 · D1账户实胜70.0% · 治好23/25空仓荒)",
         "t0_cn": "阳线站均价(3~8.5%) + 资金净流>=0 + 距压>1.5% + 剔当日[攻] + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
-        "buy_cn": "全周非冰点(周一头号主力) · 09:25深浅绿 -3.5%~-1.0% 且共振K>=3低吸",
-        "win_pct": 77.0,
-        "elite_win_pct": 79.2,
+        "buy_cn": "全周非冰点(周一头号主力) · 09:25深浅绿 -3.5%~-1.0% 且共振K>=2低吸",
+        "win_pct": 78.2,
+        "elite_win_pct": 82.0,
         "dd_pct": -6.0,
-        "dd_cn": "精选-3.5~-1.0%高胜鱼身(胜77.0%) · ⚡SW3三日卖半腾槽",
+        "dd_cn": "解放K>=2补齐23/25年主升浪(3仓+149.9%→+223.6%) · ⚡SW3三日卖半",
         "play_style": "⚡3日卖半",
         "play_cls": "ps-swing",
         "screener": {

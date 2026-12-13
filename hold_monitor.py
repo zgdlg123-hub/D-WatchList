@@ -590,7 +590,9 @@ def evaluate_sys1_t1_buy_v262(row_meta, qt, wash, news_swan, now_hm, g3_gate):
     r_cfg = v98.get_pool_rule(pk)
     fl_lc = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get(fl_pri) or {}) if fl_pri else {}
     if fl_lc:
-        _wds_ok = fl_lc.get("weekdays") or [1, 2, 3, 4, 5]
+        if bool(fl_lc.get("observe_only")) or str(fl_lc.get("role") or "") == "observe":
+            return None
+        _wds_ok = fl_lc.get("weekdays") if isinstance(fl_lc.get("weekdays"), list) else [1, 2, 3, 4, 5]
         if v98.get_bj_now().isoweekday() not in _wds_ok:
             return None
         _nr_min = float(fl_lc.get("near_res_veto_pct", 1.5))
@@ -747,7 +749,7 @@ def main():
         is_t1_d = (count_trade_days_between(fl_sd, trade_date, idx_map) == 1)
         if (fl_p == "P1_ZT_LOW" and is_t1_d) or (isinstance(it.get("sys2_hits"), list) and it.get("sys2_hits") and count_trade_days_between(str(it.get("sys2_signal_date") or ""), trade_date, idx_map) == 1):
             sys2_t1_codes.append(c)
-        elif (fl_p in ("P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3") and is_t1_d) or (str(it.get("signal_pool") or "") in V26_SYS1_POOLS and count_trade_days_between(str(it.get("signal_date") or ""), trade_date, idx_map) == 1):
+        elif (fl_p in ("P2_GAP_K3", "P4_QUAD_K3") and is_t1_d) or (str(it.get("signal_pool") or "") in V26_SYS1_POOLS and count_trade_days_between(str(it.get("signal_date") or ""), trade_date, idx_map) == 1):
             sys1_t1_codes.append(c)
 
     watch_codes = sorted(set(list(holdings.keys()) + sys1_t1_codes + sys2_t1_codes))
