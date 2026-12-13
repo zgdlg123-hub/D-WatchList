@@ -32,7 +32,7 @@
       "peak_price": 38.66,
       "max_pct": 2.52,
       "gross_pct": -0.8,
-      "net_pct": -1.0,
+      "net_pct": -1,
       "strategy": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)",
       "note": "在持实时追踪中",
       "updated_at": "2026-12-13 13:51:30"
@@ -47,32 +47,14 @@
       "sell_date": "2026-12-11",
       "sell_price": 18.821,
       "last_price": 18.821,
-      "peak_price": 20.18,
-      "max_pct": 1.17,
+      "peak_price": 19.946,
+      "max_pct": 0,
       "gross_pct": -5.64,
       "net_pct": -5.84,
-      "strategy": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)",
-      "note": "实盘止损平仓",
-      "updated_at": "2026-12-11 10:39:36",
-      "closed_at": "2026-12-11 10:50:51"
-    },
-    {
-      "id": "TRD_1796878278783_002780",
-      "code": "002780",
-      "name": "三夫户外",
-      "status": "CLOSED",
-      "buy_date": "2026-12-08",
-      "buy_price": 11.92,
-      "sell_date": "2026-12-10",
-      "sell_price": 12.92,
-      "last_price": 12.92,
-      "peak_price": 12.92,
-      "max_pct": 8.39,
-      "gross_pct": 8.39,
-      "net_pct": 8.19,
+      "is_test": false,
       "strategy": "实盘平仓",
-      "note": "实盘止盈平仓",
-      "closed_at": "2026-12-10 12:51:18"
+      "note": "实盘止损平仓",
+      "closed_at": "2026-12-11 10:50:51"
     },
     {
       "id": "TRD_1796870978666_002296",
@@ -88,7 +70,8 @@
       "max_pct": 0.18,
       "gross_pct": 0.18,
       "net_pct": -0.02,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止损平仓",
       "closed_at": "2026-12-10 10:49:38"
     },
@@ -106,7 +89,8 @@
       "max_pct": 1.1,
       "gross_pct": 1.1,
       "net_pct": 0.9,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止盈平仓",
       "closed_at": "2026-12-10 10:49:31"
     },
@@ -124,7 +108,8 @@
       "max_pct": 0,
       "gross_pct": 0,
       "net_pct": -0.2,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止损平仓",
       "closed_at": "2026-12-09 10:28:35"
     },
@@ -142,7 +127,8 @@
       "max_pct": 1.31,
       "gross_pct": 1.31,
       "net_pct": 1.11,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止盈平仓",
       "closed_at": "2026-12-09 09:59:23"
     },
@@ -160,7 +146,8 @@
       "max_pct": 3.53,
       "gross_pct": 3.53,
       "net_pct": 3.33,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止盈平仓",
       "closed_at": "2026-12-08 10:20:58"
     },
@@ -178,7 +165,8 @@
       "max_pct": 0.4,
       "gross_pct": 0.4,
       "net_pct": 0.2,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止盈平仓",
       "closed_at": "2026-12-08 09:41:51"
     },
@@ -196,7 +184,8 @@
       "max_pct": 4.95,
       "gross_pct": 4.95,
       "net_pct": 4.75,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止盈平仓",
       "closed_at": "2026-12-05 08:43:48"
     },
@@ -214,7 +203,8 @@
       "max_pct": 2.66,
       "gross_pct": 2.66,
       "net_pct": 2.46,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止盈平仓",
       "closed_at": "2026-12-04 13:50:49"
     },
@@ -232,7 +222,8 @@
       "max_pct": 0,
       "gross_pct": -3.25,
       "net_pct": -3.45,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止损平仓",
       "closed_at": "2026-12-04 13:50:31"
     },
@@ -250,7 +241,8 @@
       "max_pct": 0.06,
       "gross_pct": 0.06,
       "net_pct": -0.14,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止损平仓",
       "closed_at": "2026-12-04 10:43:38"
     },
@@ -268,10 +260,11 @@
       "max_pct": 5.01,
       "gross_pct": 5.01,
       "net_pct": 4.81,
-      "strategy": "实盘持仓",
+      "is_test": false,
+      "strategy": "实盘平仓",
       "note": "实盘止盈平仓",
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-13 13:51:30"
+  "updated_at": "2026-12-13 13:53:36"
 }
