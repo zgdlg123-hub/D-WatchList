@@ -1,7 +1,7 @@
 {
-  "version": "V45.1_CLOUD_TURBO_FL_DETAIL_SSOT",
-  "updated_at": "2026-12-13 16:51:00",
-  "description": "V45.1 云端重算4倍极速根治(海外直通腾讯零撞墙+P3休战初筛瘦身+零拷贝s_obj消除双算+同日缓存自愈+API直拉秒上屏) × P1~P4三账合一透明明细(共选X只=可用Y只+观察/休战Z只，逐只列明休战/临压/资金拦截原因)",
+  "version": "V45.0_FORWARD_HUB_FOLD8_SSOT_FINAL",
+  "updated_at": "2026-12-13 15:45:00",
+  "description": "V45.0 向前分账三合一中心(可改删实时账本+4时段战绩结算+5日追踪) × 水下低吸真实吃肉空间修复(水下距压>=4.5%救回望变电气/华电辽能+单峰突破首板豁免) × 真牛立刻买定心丸底牌卡 × Fold8 Ultra双屏与安卓APP v2.0全文件导入宪法",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -681,13 +681,5 @@
     "true_bull_confidence_card": true,
     "fold8_narrow_breakpoint_px": 480,
     "android_app_version": "2.0.0"
-  },
-  "v451_cloud_turbo_detail": {
-    "gh_actions_direct_qq": true,
-    "em_fast_timeout_sec": 1.3,
-    "em_fail_circuit_breaker": 3,
-    "p3_observe_pre_cap": 28,
-    "reuse_series_zero_copy": true,
-    "four_lines_three_account_ui": true
   }
 }

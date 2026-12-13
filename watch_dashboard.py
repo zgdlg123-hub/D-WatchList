@@ -641,8 +641,8 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
         except Exception:
             pass
 
-    # 源2：同花顺 F10 页面兜底（海外节点东财受限时跳过慢速HTML爬虫防卡顿，交由国内前端JSONP秒补）
-    if (not v98.is_em_disabled()) and ((not is_valid_industry_py(ind_str)) or (not concepts)):
+    # 源2：同花顺 F10 页面兜底（当东财 F10 缺失行业或题材时自动接力）
+    if (not is_valid_industry_py(ind_str)) or (not concepts):
         try:
             r3 = requests.get(
                 f"https://basic.10jqka.com.cn/{c}/",
@@ -673,8 +673,8 @@ def fetch_stock_profile_em(code: str, fallback_ind: str = ""):
         except Exception:
             pass
 
-    # 源3：新浪个股行业兜底（海外节点东财受限时直返防长尾拖慢）
-    if (not v98.is_em_disabled()) and (not is_valid_industry_py(ind_str)):
+    # 源3：新浪个股行业兜底
+    if not is_valid_industry_py(ind_str):
         try:
             r4 = requests.get(
                 f"https://vip.stock.finance.sina.com.cn/corp/go.php/vCI_CorpOtherInfo/stockid/{c}/menu_num/2.phtml",
@@ -772,25 +772,22 @@ def fetch_em_industry_one(code: str) -> str:
                     return cand
         except Exception:
             pass
-    # 源3：同花顺 F10 所属行业（海外节点已熔断时直返不卡线程，由前端国内直连JSONP毫秒补齐）
-    if not v98.is_em_disabled():
-        try:
-            req3 = urllib.request.Request(f"https://basic.10jqka.com.cn/{c}/", headers={"User-Agent": hdr["User-Agent"]})
-            with urllib.request.urlopen(req3, timeout=0.9) as resp3:
-                txt3 = resp3.read().decode("gbk", errors="ignore")
-            m_ind = re.search(r"所属行业[：:]\s*</span>\s*<span[^>]*>([^<]{2,24})<", txt3)
-            if m_ind:
-                cand = re.sub(r"\s+", "", m_ind.group(1)).split("—")[-1].split("-")[-1].strip()
-                if is_valid_industry_py(cand):
-                    return cand
-        except Exception:
-            pass
+    # 源3：同花顺 F10 所属行业
+    try:
+        req3 = urllib.request.Request(f"https://basic.10jqka.com.cn/{c}/", headers={"User-Agent": hdr["User-Agent"]})
+        with urllib.request.urlopen(req3, timeout=1.5) as resp3:
+            txt3 = resp3.read().decode("gbk", errors="ignore")
+        m_ind = re.search(r"所属行业[：:]\s*</span>\s*<span[^>]*>([^<]{2,24})<", txt3)
+        if m_ind:
+            cand = re.sub(r"\s+", "", m_ind.group(1)).split("—")[-1].split("-")[-1].strip()
+            if is_valid_industry_py(cand):
+                return cand
+    except Exception:
+        pass
     return ""
 
 
 def fetch_em_industry_batch(codes) -> dict:
-    if v98.is_em_disabled():
-        return {}
     clean = sorted({str(c or "").strip() for c in (codes or []) if str(c or "").strip()})
     if not clean:
         return {}
@@ -798,7 +795,7 @@ def fetch_em_industry_batch(codes) -> dict:
     ex = ThreadPoolExecutor(max_workers=24)
     try:
         futs = {ex.submit(fetch_em_industry_one, c): c for c in clean[:48]}
-        for fut in as_completed(futs, timeout=1.6):
+        for fut in as_completed(futs, timeout=2.8):
             c = futs[fut]
             try:
                 ind = fut.result(timeout=0.1)
@@ -1367,14 +1364,11 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.1", "V42.3.1")
-
-
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
     """判断老票是否可直接复用历史280日K线与指标图（零重拉、零重算），仅更新实时现价与持仓态"""
     if FORCE_FULL_RECALC or is_target:
         return False
-    if str((prev_row or {}).get("schema_ver") or "") not in COMPAT_SCHEMA_VERS:
+    if str((prev_row or {}).get("schema_ver") or "") != "V42.3.1":
         return False
     if not isinstance(prev_row, dict) or not isinstance(prev_chart, dict):
         return False
@@ -1790,12 +1784,10 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         if p1_pre or p2_pre or p3_pre or p4_pre or s1_extra:
             candidates.append((q, p1_pre, p2_pre, p3_pre, p4_pre, s1_extra))
 
-    # V45.1 极速并发限流守卫：P1/P2/P4/S1主战 100%零删减全保留；纯P3在observe_only休战模式下优中选优保留前28只(足够选Top4观察)，砍掉150+只无效陪跑K线拉取
+    # 极速并发限流守卫：P1/P2/P4/S1 100%全保留；纯P3按「活跃流动性 + 适中换手 + 抗跌平稳」优中选优保留前 180 只
     _core_cands = [x for x in candidates if x[1] or x[2] or x[4] or x[5]]
     _p3_only = [x for x in candidates if (not x[1]) and (not x[2]) and (not x[4]) and (not x[5]) and x[3]]
-    _p3_obs_mode = bool((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P3_GRAIL_D") or {}).get("observe_only", True))
-    _p3_cap_n = int((v98.STRATEGY_RULES.get("v451_cloud_turbo_detail") or {}).get("p3_observe_pre_cap", 28)) if _p3_obs_mode else 120
-    if len(_p3_only) > _p3_cap_n:
+    if len(_p3_only) > 180:
         def _p3_pre_key(item):
             _q0 = item[0]
             _t0 = float(_q0.get("turnover") or 0.0)
@@ -1803,7 +1795,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             _p0 = ((_q0["close"] - _q0["prev_close"]) / _q0["prev_close"] * 100.0) if _q0.get("prev_close", 0) > 0 else 0.0
             return (0 if (-2.5 <= _p0 <= 3.0) else 1, abs((_et0 or 3.5) - 3.5), -float(_q0.get("amount") or 0.0))
         _p3_only.sort(key=_p3_pre_key)
-        _p3_only = _p3_only[:_p3_cap_n]
+        _p3_only = _p3_only[:180]
     candidates = _core_cands + _p3_only
 
     print(
@@ -1870,31 +1862,24 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
         if (not fl_hits) and (s1_hit is None) and (not s2_hits):
             return None
-        _chip_st_cur = getattr(v98._TLS, "last_chip_state", None)
-        return (q, fl_hits, r0_val, s1_hit, s2_hits, df, has_real_amt, s, _chip_st_cur)
+        return (q, fl_hits, r0_val, s1_hit, s2_hits, df, has_real_amt)
 
     fl_buckets = {"P1_ZT_LOW": [], "P2_GAP_K3": [], "P3_GRAIL_D": [], "P4_QUAD_K3": []}
     s1_raw_hits = []
     s2_flat_hits = []
     df_cache = {}
-    s_cache = {}
     q_by_code = {}
     fl_lines_by_code = {}
 
     with ThreadPoolExecutor(max_workers=36) as ex:
         futs = [ex.submit(_quick_four_lines_eval, item) for item in candidates]
         for fut in as_completed(futs):
-            try:
-                res = fut.result()
-            except Exception as _ev_err:
-                print(f"⚠️ 单股快筛异常已防弹跳过: {_ev_err}", flush=True)
-                continue
+            res = fut.result()
             if res is None:
                 continue
-            q, fl_hits, r0_val, s1_h, s2_h_list, df_one, has_amt_one, s_one, chip_st_one = res
+            q, fl_hits, r0_val, s1_h, s2_h_list, df_one, has_amt_one = res
             c_code = str(q["code"]).strip()
             df_cache[c_code] = (df_one, has_amt_one)
-            s_cache[c_code] = (s_one, chip_st_one)
             q_by_code[c_code] = q
             if fl_hits:
                 fl_lines_by_code[c_code] = list(fl_hits)
@@ -1950,12 +1935,10 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     def _build_full_v40(code):
         q = q_by_code[code]
         df_use, has_amt_use = df_cache.get(code, (None, False))
-        s_use, chip_st_use = s_cache.get(code, (None, None))
         res, s_obj = v98.analyze_stock_v98(
             q, idx_map, stock_to_hy, is_live_intraday, from_open,
             True, pick_kw_flags, market_breadth, (True, False, False, False),
             return_series=True, df_override=df_use, has_real_amount_override=has_amt_use,
-            series_override=s_use, chip_state_override=chip_st_use,
         )
         if not res:
             return None
@@ -2933,10 +2916,10 @@ def main():
             or (str(item.get("added_date") or "") >= str(trade_date))
             or (count_trade_days_between(str(item.get("fl_signal_date") or item.get("signal_date") or item.get("sys2_signal_date") or ""), trade_date, idx_map) == 1)
         )
-        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") in COMPAT_SCHEMA_VERS and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if (not do_screen) and (not is_vital) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.3.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
-        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") in COMPAT_SCHEMA_VERS and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
+        if fast_target_set and (not is_tgt) and isinstance(p_row, dict) and isinstance(p_ch, dict) and str(p_row.get("schema_ver") or "") == "V42.3.1" and (not p_row.get("need_calc")) and str(p_row.get("tech_date") or "") >= str(trade_date):
             reusable_codes.add(code)
             continue
         if (not do_screen) and can_reuse_cached_row(p_row, p_ch, trade_date, is_live_intraday, is_tgt, now_bj=now_bj):
@@ -2990,11 +2973,7 @@ def main():
         with ThreadPoolExecutor(max_workers=24) as ex:
             futs = [ex.submit(_calc_pool_one, pair) for pair in need_calc]
             for fut in as_completed(futs):
-                try:
-                    c_out, r_out, df_out = fut.result()
-                except Exception as _cp_err:
-                    print(f"⚠️ 池内单股精算防弹跳过: {_cp_err}", flush=True)
-                    continue
+                c_out, r_out, df_out = fut.result()
                 if r_out:
                     precomputed[c_out] = r_out
                 if df_out is not None:
@@ -3410,7 +3389,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V45.1",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V42.3.1",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3514,12 +3493,12 @@ def main():
                 r["real_industry"] = prev_prof_map[c]["ind"]
         if (not r.get("profile")) and ((not fast_target_set) or (c in fast_target_set)):
             miss_prof_codes.append((c, str(r.get("real_industry") or "")))
-    if miss_prof_codes and (not v98.is_em_disabled()):
+    if miss_prof_codes:
         fetched_profs = {}
         ex_p = ThreadPoolExecutor(max_workers=20)
         try:
-            futs = {ex_p.submit(fetch_stock_profile_em, c, ind): c for c, ind in miss_prof_codes[:16]}
-            for fut in as_completed(futs, timeout=1.5):
+            futs = {ex_p.submit(fetch_stock_profile_em, c, ind): c for c, ind in miss_prof_codes[:20]}
+            for fut in as_completed(futs, timeout=3.0):
                 c = futs[fut]
                 try:
                     p_res = fut.result(timeout=0.1)
@@ -3572,35 +3551,23 @@ def main():
         except Exception:
             pass
 
-    # V45.1 统计四线三账合一计数（cnt=共选 / usable_cnt=可用 / observe_cnt=观察休战）与 09:25 截面共振家数 K
-    _tclk_sum = calc_target_trade_clock_py(trade_date, now_bj=now_bj)
-    _tgt_wd_sum = int(_tclk_sum.get("target_wd") or now_bj.isoweekday())
+    # V34.0 统计四线实时计数与 09:25 截面共振家数 K
     _fl_sum = {
-        "P1_ZT_LOW": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0},
-        "P2_GAP_K3": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0, "k_ready": False},
-        "P3_GRAIL_D": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0},
-        "P4_QUAD_K3": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0, "k_ready": False},
+        "P1_ZT_LOW": {"cnt": 0, "open_ok": 0},
+        "P2_GAP_K3": {"cnt": 0, "open_ok": 0, "k_ready": False},
+        "P3_GRAIL_D": {"cnt": 0, "open_ok": 0},
+        "P4_QUAD_K3": {"cnt": 0, "open_ok": 0, "k_ready": False},
         "weekday": now_bj.isoweekday(),
-        "target_weekday": _tgt_wd_sum,
         "is_live_auction": bool(is_live_intraday),
     }
     for _rw in rows:
-        if v98.to_float(_rw.get("hold_cost"), 0.0) > 0 or str(_rw.get("intraday_status") or "").upper() == "OLD":
-            continue
         _flm = _rw.get("four_lines") if isinstance(_rw.get("four_lines"), dict) else {}
         _opv = _rw.get("day_open_pct")
         _is_t1_live = bool(is_live_intraday and _flm.get("is_t1"))
-        _uv = _rw.get("unified_verdict") if isinstance(_rw.get("unified_verdict"), dict) else {}
         for _lk in (_flm.get("hits") or []):
             if _lk in _fl_sum:
                 _fl_sum[_lk]["cnt"] += 1
                 _lc = ((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get(_lk) or {}
-                _wds = _lc.get("weekdays") if isinstance(_lc.get("weekdays"), list) else [1, 2, 3, 4, 5]
-                _is_obs_l = bool(_lc.get("observe_only") or (_tgt_wd_sum not in _wds) or _uv.get("is_blocked") or _rw.get("has_fatal_risk"))
-                if _is_obs_l:
-                    _fl_sum[_lk]["observe_cnt"] += 1
-                else:
-                    _fl_sum[_lk]["usable_cnt"] += 1
                 if _is_t1_live and _opv is not None and float(_lc.get("buy_lo_pct", -99)) <= float(_opv) <= float(_lc.get("buy_hi_pct", 99)):
                     _fl_sum[_lk]["open_ok"] += 1
     _fl_sum["P2_GAP_K3"]["k_ready"] = bool(_fl_sum["P2_GAP_K3"]["open_ok"] >= 3)
