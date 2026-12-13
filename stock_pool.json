@@ -1,5 +1,146 @@
 [
   {
+    "code": "002191",
+    "name": "劲嘉股份",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-11",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 3.25,
+    "res_price": 3.53,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 3.39,
+    "fl_r0_score": 64.0,
+    "sys2_signal_date": "2026-12-11",
+    "sys2_signal_close": 3.39,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "17:48",
+    "intraday_last_hm": "17:48",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "real_industry": "包装印刷",
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "002191",
+        "name": "劲嘉股份",
+        "close": 3.39,
+        "score": 88.8,
+        "final_score": 88.8,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 5.21,
+        "pos_250": 30.1,
+        "gain60": 21.1,
+        "udv10": 1.44,
+        "stop_hard_px": 3.21,
+        "exit_mode": "M4"
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ]
+  },
+  {
+    "code": "600396",
+    "name": "华电辽能",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-11",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 8.83,
+    "res_price": 9.6,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 9.21,
+    "fl_r0_score": 72.1,
+    "sys2_signal_date": "2026-12-11",
+    "sys2_signal_close": 9.21,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "17:48",
+    "intraday_last_hm": "17:48",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "real_industry": "电力",
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "600396",
+        "name": "华电辽能",
+        "close": 9.21,
+        "score": 90.2,
+        "final_score": 90.2,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 6.37,
+        "pos_250": 31.6,
+        "gain60": 18.4,
+        "udv10": 1.42,
+        "stop_hard_px": 8.71,
+        "exit_mode": "M4"
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ]
+  },
+  {
+    "code": "605011",
+    "name": "杭州热电",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-11",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 15.3,
+    "res_price": 16.64,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-11",
+    "fl_signal_close": 15.96,
+    "fl_r0_score": 71.0,
+    "sys2_signal_date": "2026-12-11",
+    "sys2_signal_close": 15.96,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "17:48",
+    "intraday_last_hm": "17:48",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "real_industry": "电力",
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "605011",
+        "name": "杭州热电",
+        "close": 15.96,
+        "score": 89.0,
+        "final_score": 89.0,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 3.38,
+        "pos_250": 23.9,
+        "gain60": 18.0,
+        "udv10": 1.51,
+        "stop_hard_px": 15.09,
+        "exit_mode": "M4"
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ]
+  },
+  {
     "code": "600176",
     "name": "中国巨石",
     "group": "👀P3圣杯钻石·纯观察休战",
@@ -19,9 +160,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "01:01",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5
+    "intraday_hit_count": 6
   },
   {
     "code": "603121",
@@ -43,9 +184,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "01:01",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5,
+    "intraday_hit_count": 6,
     "real_industry": "汽车零部件"
   },
   {
@@ -68,9 +209,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 7
+    "intraday_hit_count": 8
   },
   {
     "code": "002695",
@@ -92,9 +233,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 7
+    "intraday_hit_count": 8
   },
   {
     "code": "600844",
@@ -116,9 +257,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 7
+    "intraday_hit_count": 8
   },
   {
     "code": "603616",
@@ -140,9 +281,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 7
+    "intraday_hit_count": 8
   },
   {
     "code": "605006",
@@ -164,9 +305,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 7,
+    "intraday_hit_count": 8,
     "real_industry": "玻纤"
   },
   {
@@ -193,9 +334,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 9,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -223,14 +364,14 @@
     "signal_reason": "主图+资金",
     "signal_prime5": true,
     "signal_pct": 3.66,
-    "signal_win": 32.4,
+    "signal_win": 32.3,
     "signal_turn": 2.7,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 9,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -263,9 +404,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 9,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -298,9 +439,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 9,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -328,14 +469,14 @@
     "signal_reason": "主图+量资筹+强弱雷达",
     "signal_prime5": false,
     "signal_pct": 5.7,
-    "signal_win": 50.0,
+    "signal_win": 49.9,
     "signal_turn": 2.3,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 9,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -368,9 +509,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 9,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -403,9 +544,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "17:12",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 9,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -455,9 +596,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 18,
+    "intraday_hit_count": 19,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -507,9 +648,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:40",
-    "intraday_last_hm": "13:51",
+    "intraday_last_hm": "17:48",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 22,
+    "intraday_hit_count": 23,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
