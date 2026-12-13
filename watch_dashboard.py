@@ -97,7 +97,8 @@ def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct
     if _builtin_is_f05_report_mine_date(d_last):
         return []
     amt_wan = float(a[-1]) / 10000.0
-    if amt_wan < 8000.0 or (float_mv > 0 and float_mv < 19.0):
+    _p1_min_a = float((((v98.STRATEGY_RULES.get('four_lines') or {}).get('lines') or {}).get('P1_ZT_LOW') or {}).get('screener', {}).get('min_amt_wan', 4000.0))
+    if amt_wan < _p1_min_a or (float_mv > 0 and float_mv < 16.0):
         return []
     ma20 = float(c[-20:].mean())
     if ci < ma20:

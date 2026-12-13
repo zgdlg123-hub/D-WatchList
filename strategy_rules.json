@@ -1,7 +1,7 @@
 {
-  "version": "V43.1_TIMELOCK_SETTLEMENT_LEDGER_SSOT",
-  "updated_at": "2026-12-13 12:25:00",
-  "description": "V43.1 全时段买点时钟锁(10:15/10:30死水断电+真牛随时买金标) × 昨选今日4时段动态战绩与15:00收盘结算大屏 × 实盘统计账本逐笔可删可改价全栈同步宪法（0改动三剑核心选股条件 · 0触碰个人资产）",
+  "version": "V44.0_FORWARD_HUB_FOLD8_DIPSPACE_SSOT",
+  "updated_at": "2026-12-13 15:25:00",
+  "description": "V44.0 向前分账三合一中心(可改删实时账本+4时段战绩结算+5日追踪) × 水下低吸真实吃肉空间修复(水下距压>=4.5%救回望变电气/华电辽能+单峰突破首板豁免) × 真牛立刻买定心丸底牌卡 × Fold8 Ultra双屏与安卓APP v2.0全文件导入宪法",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -300,13 +300,13 @@
         "weekday_cn": "周一~周四主战(周五让槽P2)",
         "need_k": 0,
         "exit_code": "SW3_MA5_H35",
-        "win_cn": "严卡距压>5%+浅绿(-2.5~-1%)实胜72.5%(均盈+2.23% · 6/6年全正!)",
-        "t0_cn": "非一字首板 + 距上方压力>5.0% + 近90日活跃涨停基因 + 非60日新高顶 + 60日涨<=25% + 近套<=15% + 换手3~10%",
+        "win_cn": "水下真实距压>=4.5%(收盘距压>2.2%)+浅绿(-2.5~-1%)实胜72.5%(均盈+2.23% · 6/6年全正!)",
+        "t0_cn": "非一字首板 + 水下低吸真实距压>=4.5%(收盘距压>2.2%) + (近90日涨停基因 或 SCR<=16单峰锁仓突破) + 60日涨<=25% + 近套<=15% + 换手3~10%",
         "buy_cn": "周一~周四 09:25浅绿承接带 -2.5%~-1.0% 低吸（深水<-2.5%防核弃买 · 微绿>-1%或红开不追）",
         "win_pct": 72.5,
         "elite_win_pct": 74.4,
         "dd_pct": -7.2,
-        "dd_cn": "距压>5%提纯至72.5%胜率 · ⚡SW3三日卖半保本6/6年正",
+        "dd_cn": "水下真实吃肉空间>=4.5%防误杀好板 · ⚡SW3三日卖半保本6/6年正",
         "play_style": "⚡3日卖半",
         "play_cls": "ps-fast",
         "screener": {
@@ -320,11 +320,15 @@
           "quota_top_n": 8,
           "min_zt90": 1,
           "ban_new_high60": true,
-          "near_res_min_pct": 5.0
+          "near_res_min_pct": 2.2,
+          "dip_real_space_min_pct": 4.5,
+          "allow_scr_breakout_zt0": true,
+          "breakout_scr_max": 16.0
         },
         "sweet_lo_pct": -2.5,
         "sweet_hi_pct": -1.0,
-        "near_res_veto_pct": 5.0
+        "near_res_veto_pct": 2.2,
+        "dip_real_space_min_pct": 4.5
       },
       "P2_GAP_K3": {
         "priority": 1,
@@ -664,5 +668,18 @@
         "tag": "最低价低吸 · 理论值"
       }
     ]
+  },
+  "v440_forward_fold8": {
+    "forward_hub_tabs": [
+      "ledger",
+      "settlement",
+      "watch5d"
+    ],
+    "p1_dip_real_space_min_pct": 4.5,
+    "p1_close_res_min_pct": 2.2,
+    "p1_breakout_scr_max": 16.0,
+    "true_bull_confidence_card": true,
+    "fold8_narrow_breakpoint_px": 480,
+    "android_app_version": "2.0.0"
   }
 }
