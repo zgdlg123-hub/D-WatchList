@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""「三剑驾驶舱」原生安卓 APP 自动构建器 v2.1.0（V46.0 今明分舱黄金三仓 & 相册选图全自动换标 & Fold8 Ultra 专版：自动读取 app_custom_icon.json 铺满 mdpi~xxxhdpi 15张无黑边自适应真彩图标 + 状态栏透明小图标分离 + APK直链系统下载覆盖安装 + 0秒桌面快捷推标 + Fold8双屏不断流）"""
+"""「三剑驾驶舱」原生安卓 APP 自动构建器 v2.1.0（V46.1 黄金Top3置顶×P1~P4原地展开×今明分舱 & 相册选图全自动换标 & Fold8 Ultra 专版：自动读取 app_custom_icon.json 铺满 mdpi~xxxhdpi 15张无黑边自适应真彩图标 + 状态栏透明小图标分离 + APK直链系统下载覆盖安装 + 0秒桌面快捷推标 + Fold8双屏不断流）"""
 
 import base64
 import json
