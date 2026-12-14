@@ -464,7 +464,10 @@ def main():
         and 'class="v34-fl-tile ' in html_txt
         and "function toggleV461Top3Backup" in html_txt
         and "v461-cockpit-strip" in html_txt
-        and "toggleV461LineAccordion" not in html_txt,
+        and "toggleV461LineAccordion" not in html_txt
+        and "setV461AllLinesExpand" not in html_txt
+        and '"schema_ver": "V46.2"' in wd_txt
+        and ">V46.2</span></h1>" in html_txt,
         "V46.2 顶部四线汇总导航(四线全部/3条主力线 + P1~P4 2×2切票卡) × 精简单行顶栏 × 黄金Top3置顶(已清净旧手风琴死代码)全绿",
     )
 
