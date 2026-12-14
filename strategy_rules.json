@@ -1,7 +1,7 @@
 {
-  "version": "V46.1_GOLDEN_TOP3_P1P4_INLINE_SSOT",
-  "updated_at": "2026-12-14 18:25:00",
-  "description": "V46.1 极简压缩顶栏 × 黄金三仓Top3置顶 × P1~P4按序原地展开(TodayTomorrowSplitDesk今明物理分舱全融合：移除冗余作战清单与重复极速台 × 顶栏单行极致精简 × 黄金Top3置顶首屏紧凑对齐+替补按需展开 × P1→P2→P3→P4固定顺序且票随对应标签原地展开) × 完整继承V46.0今明分舱零串票、V45.7相册选图自动换APP图标与V45.2水下真实吃肉≥6%双硬闸",
+  "version": "V46.2_TOP_SUMMARY_TAB_SWITCH_SSOT",
+  "updated_at": "2026-12-14 19:00:00",
+  "description": "V46.2 顶部四线汇总导航×点标签切换下方股池(回归V45.9经典高效交互：上方「四线全部/3条主力线」总览按钮 + P1→P2→P3→P4 2×2汇总卡片，点哪张卡片金框高亮并切换下方股池与观察明细) × 完整保留V46.1精简顶栏与黄金Top3置顶(+按需替补)、V46.0今明物理分舱零串票、V45.7相册选图全自动换APP图标与V45.2水下真实吃肉≥6%双硬闸",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -788,7 +788,7 @@
   },
   "v460_today_tomorrow_split_desk": {
     "enabled": true,
-    "gate_version": "Gate-V46.0",
+    "gate_version": "Gate-V46.2",
     "strict_zero_t0_fallback_in_today_top": true,
     "intraday_tomorrow_desk_default_collapsed": true,
     "after_hours_auto_expand_tomorrow": true,
@@ -799,24 +799,22 @@
     "zero_toxic_png_clean": true,
     "audit_ssot_bundled": true
   },
-  "v461_golden_top3_p1p4_inline": {
+  "v462_top_summary_tab_switch": {
     "enabled": true,
-    "gate_version": "Gate-V46.1",
+    "gate_version": "Gate-V46.2",
     "topbar_single_row_compact": true,
     "golden_top3_pinned": true,
     "golden_top3_backup_toggle": true,
-    "p1_to_p4_fixed_order": [
+    "top_summary_nav_mode": "TOP_SUMMARY_2X2_TAB_SWITCH",
+    "support_all_and_main3_tabs": true,
+    "p1_to_p4_tile_order": [
       "P1_ZT_LOW",
       "P2_GAP_K3",
       "P3_GRAIL_D",
       "P4_QUAD_K3"
     ],
-    "p1_to_p4_inline_expand": true,
     "retire_redundant_daily_brief": true,
     "radar_urgent_only": true,
-    "fold8_dual_screen_optimized": true,
-    "android_min_version": "2.1.0",
-    "zero_toxic_png_clean": true,
-    "audit_ssot_bundled": true
+    "fold8_dual_screen_optimized": true
   }
 }
