@@ -2,6 +2,25 @@
   "version": "V31.6",
   "records": [
     {
+      "id": "HOLD_2026-12-14_603439",
+      "code": "603439",
+      "name": "三力制药",
+      "status": "OPEN",
+      "buy_date": "2026-12-14",
+      "buy_price": 9.302,
+      "sell_date": "",
+      "sell_price": null,
+      "last_price": 9.38,
+      "peak_price": 9.38,
+      "max_pct": 0.84,
+      "gross_pct": 0.84,
+      "net_pct": 0.64,
+      "strategy": "正交高频启·4日撑压闭环(盘中-3.0%硬损/+3%抬保本/触压或+6%高抛)",
+      "is_test": false,
+      "note": "在持实时追踪中",
+      "updated_at": "2026-12-15 00:01:58"
+    },
+    {
       "id": "TRD_1797228526067_001393",
       "code": "001393",
       "name": "维通利",
@@ -289,5 +308,5 @@
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-15 00:01:00"
+  "updated_at": "2026-12-15 00:01:58"
 }
