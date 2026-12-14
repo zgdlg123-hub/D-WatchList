@@ -2,6 +2,25 @@
   "version": "V31.6",
   "records": [
     {
+      "id": "TRD_1797228526067_001393",
+      "code": "001393",
+      "name": "维通利",
+      "status": "CLOSED",
+      "buy_date": "2026-12-10",
+      "buy_price": 37.71,
+      "sell_date": "2026-12-14",
+      "sell_price": 36.68,
+      "last_price": 36.68,
+      "peak_price": 37.71,
+      "max_pct": 0,
+      "gross_pct": -2.73,
+      "net_pct": -2.93,
+      "strategy": "实盘平仓",
+      "is_test": false,
+      "note": "36.9",
+      "closed_at": "2026-12-14 14:08:46"
+    },
+    {
       "id": "TRD_1797228496168_603662",
       "code": "603662",
       "name": "柯力传感",
@@ -270,5 +289,5 @@
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-14 14:08:23"
+  "updated_at": "2026-12-14 14:08:50"
 }
