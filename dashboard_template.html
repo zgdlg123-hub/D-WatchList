@@ -4687,14 +4687,10 @@ html:not([data-theme="apple_ios"]) .v320-ri-v.warn { color: #fcd34d; }
     .v366-space-row{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt-2);width:100%;text-align:left;}
     .v366-stk-body .act-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3.5px;width:100%;}
     .v366-stk-body .btn-mini{padding:3px 4px !important;font-size:10.2px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    /* V45.5 盘中状态360度细呼吸灯（已进买带绿金微光 / 过点或高开自动暗化防手痒） */
-    @keyframes v455BreathBuy {
-      0%, 100% { box-shadow: 0 0 0 1px rgba(52,211,153,0.42), 0 4px 14px rgba(16,185,129,0.12); }
-      50% { box-shadow: 0 0 0 1px rgba(52,211,153,0.85), 0 4px 20px rgba(16,185,129,0.26); }
-    }
+    /* V45.5 盘中状态360度绿金微光框（GPU零持续重绘稳态版 / 过点或高开自动暗化防手痒） */
     .v366-stk-strip.v455-live-hit, .mob-slim-card.v455-live-hit {
-      border-color: rgba(52,211,153,0.72) !important;
-      animation: v455BreathBuy 2.6s ease-in-out infinite;
+      border-color: rgba(52,211,153,0.78) !important;
+      box-shadow: 0 0 0 1px rgba(52,211,153,0.58), 0 4px 14px rgba(16,185,129,0.18);
     }
     .v366-stk-strip.v455-live-pass, .mob-slim-card.v455-live-pass {
       opacity: 0.66;
@@ -5790,6 +5786,46 @@ html[data-theme="obsidian_gold"] .mob-bnav {
       .mob-bnav { padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px)) !important; }
     }
 
+  
+    /* ===== V46.2 120Hz 极速丝滑引擎：屏幕外卡片硬件懒渲染 + Fold8 触控零延迟 + 长图截图完整保护 ===== */
+    .mob-slim-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 134px;
+    }
+    .v366-stk-strip {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 92px;
+    }
+    .v400-blk-row {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 44px;
+    }
+    .v382-race-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 76px;
+    }
+    .v384-diag-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 186px;
+    }
+    .capturing-shot .mob-slim-card,
+    .capturing-shot .v366-stk-strip,
+    .capturing-shot .v400-blk-row,
+    .capturing-shot .v382-race-card,
+    .capturing-shot .v384-diag-card,
+    body.dwl-capturing-shot .mob-slim-card,
+    body.dwl-capturing-shot .v366-stk-strip,
+    body.dwl-capturing-shot .v400-blk-row,
+    body.dwl-capturing-shot .v382-race-card,
+    body.dwl-capturing-shot .v384-diag-card {
+      content-visibility: visible !important;
+      contain: none !important;
+    }
+    button, .btn, .btn-mini, .v34-fl-tile, .v34-fl-btn, .room-tab, .bnav-it,
+    .mob-slim-card, .v366-stk-strip, .v400-blk-bar, .hub-sec-bar, .tch-tab {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
   </style>
 
 
@@ -6511,6 +6547,24 @@ let STATE = __INITIAL_DATA_JSON__;
 // 只要改仓库根目录 strategy_rules.json，前端标尺/红绿灯/持仓守护/闹钟100%自动联动！
 // ==============================================================================
 const DEFAULT_STRATEGY_RULES = {"version": "V46.2_TOP_SUMMARY_TAB_SWITCH_SSOT", "updated_at": "2026-12-14 19:00:00", "description": "V46.2 顶部四线汇总导航×点标签切换下方股池(回归V45.9经典高效交互：上方「四线全部/3条主力线」总览按钮 + P1→P2→P3→P4 2×2汇总卡片，点哪张卡片金框高亮并切换下方股池与观察明细) × 完整保留V46.1精简顶栏与黄金Top3置顶(+按需替补)、V46.0今明物理分舱零串票、V45.7相册选图全自动换APP图标与V45.2水下真实吃肉≥6%双硬闸", "pools": {"S1A": {"name": "四核精锐·狙击主战", "role": "main_sniper", "enabled": true, "pool_types": ["LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": 0.0, "direct_buy_hi_pct": 1.0, "chase_ban_pct": 1.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 12, "has_t1_buf": true, "avoid_weekday": "FRI", "vr5_sweet_min": 0.9, "vr5_sweet_max": 3.0, "pos_pct_default": 40, "max_upper_shd": 0.35}, "S1B": {"name": "正交高频启·四核2级", "role": "main_freq", "enabled": true, "pool_types": ["ORTHO_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": -1.2, "direct_buy_hi_pct": -0.8, "chase_ban_pct": 1.5, "rel_sh_min_pct": -2.0, "min_turn_pct": 2.0, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "FRI", "pos_pct_default": 25}, "S2": {"name": "首板纯锁·极品彩蛋", "role": "sniper_bonus_room_only", "enabled": true, "buy_floor_pct": -3.5, "limit_buy_pct": -2.5, "direct_buy_hi_pct": -2.5, "chase_ban_pct": 0.5, "rel_sh_max_pct": 0.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 6.0, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "MON", "pos_pct_default": 20, "quota_top_n": 2, "hide_from_home_featured": false}, "S3": {"name": "超短圣杯·低位抗跌", "role": "backup_purified", "enabled": true, "sweet_min": 80, "sweet_max": 85, "require_stable": false, "max_ov05_pct": 18.0, "require_vwap_or_yang": false, "buy_floor_pct": -3.5, "limit_buy_pct": -1.5, "direct_buy_hi_pct": -0.5, "diamond_lo_pct": -2.5, "diamond_hi_pct": -1.0, "chase_ban_pct": 0.0, "mkt_open_ban_pct": 0.4, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "NONE", "pos_pct_default": 25, "min_avg_amt20_wan": 3000.0, "quota_top_n": 8}}, "sentiment_gate": {"breadth_green_min": 45.0, "breadth_yellow_min": 35.0, "breadth_freeze_max": 30.0, "zt_prem_yellow_min": -1.0, "dt_cnt_yellow_min": 9, "dt_cnt_red_min": 21, "sec_big5_hot_min": 4, "sec_zt_hot_min": 2}, "risk_modes": {"conservative": {"max_pos": 3, "weights": {"SS": 35, "S": 33, "A": 33, "B": 25}}, "balanced_pair": {"max_pos": 3, "weights": {"SS": 35, "S": 33, "A": 33, "B": 25}}, "aggressive": {"max_pos": 2, "weights": {"SS": 50, "S": 25, "A": 40, "B": 25}}}, "filters": {"near_res_max_pct": 4.0, "min_avg_amt20_wan": 3000.0, "loss_score_cap": null, "fatal_risk_score_cap": 55, "s1_win_cap_pct": 78.0, "s23_ov05_max_pct": 10.0, "bull_ov05_max_pct": 8.0, "bull_pos250_max_pct": 45.0, "bull_mv_max_yi": 80.0, "loss_policy": "warn_only", "dip_real_space_min_pct": 6.0}, "vwap_guard": {"enabled": true, "start_hm": "10:30", "drop_pct": 0.8, "loss_only": true, "exempt_zt": true}, "lw_noise_filter": {"mode": "extreme_veto_only", "require_lw_before_buy": false, "extreme_outflow_pct": -6.0, "extreme_ap_outflow_pct": -5.5, "extreme_trap_mp_pct": 5.0, "extreme_trap_ap_pct": -4.5, "extreme_trap_div_pct": -9.0, "soft_wash_no_penalty": true, "strict_ap_negative_veto": true}, "em_flow_veto": {"enabled": true, "dump_pct": -5.0, "overheat_pct": 15.0, "overheat_turn_pct": 15.0}, "gap_sanctuary": {"enabled": true, "name": "跳空不补·五金圣杯", "min_gap_pct": 1.0, "hold_prev_high_tol_pct": 0.0, "ov05_max_pct": 12.0, "res_dist_min_pct": 4.0, "pos250_max_pct": 50.0, "winner_max_pct": 70.0, "turn_min_pct": 2.0, "turn_max_pct": 8.0, "vr5_min": 1.05, "vr5_max": 2.1, "open_min_pct": -3.5, "open_max_pct": 0.0, "close_stop_pct": -3.0, "hard_nuke_pct": -6.5, "auc_sell_pct": 2.0, "tp_pct": 4.0, "max_hold_days": 2, "pos_pct_default": 33, "pos_pct_2slot": 50}, "four_lines": {"enabled": true, "slots_default": 3, "slots_focused": 3, "ranking_mode": "R0_V458_TOP3_GOLDEN_MONOTONIC_100", "ranking_note": "V45.9 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前3名直接锁定👑黄金1仓/🥈黄金2仓/🥉黄金3仓，第4~5名为顺位替补", "exits": {"E4_30_50_2D": {"name": "E4收盘止损快刀(+5%冠军)", "auc_sell_pct": 2.5, "tp_pct": 5.0, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 2, "zt_extend": true, "rule_cn": "次日竞价>=+2.5%跑 / 盘中+5.0%止盈 / 盘中只防-6.5%核 / 14:55收盘破-3.0%砍 / 满2日清(涨停顺延)"}, "E3_45_45_2D": {"name": "E3防假摔宽损快刀", "auc_sell_pct": 2.0, "tp_pct": 4.5, "hard_nuke_pct": -4.5, "close_stop_pct": null, "max_hold_days": 2, "zt_extend": true, "rule_cn": "次日竞价>=+2.0%跑 / 盘中+4.5%止盈 / 盘中-4.5%宽损 / 满2日清(涨停顺延)"}, "SW5_MA5_H35": {"name": "SW5卖半骑龙小波段(140万K实测冠军)", "auc_sell_pct": 7.0, "tp_pct": 12.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 5, "zt_extend": true, "rule_cn": "冲+3.5%卖半抬保本 / 余半顺5日线拿5~10日小波段 / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}, "SW3_MA5_H35": {"name": "SW3三日快卖半保本(高胜零堵槽)", "auc_sell_pct": 7.0, "tp_pct": 10.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 3, "zt_extend": true, "rule_cn": "冲+3.5%卖半抬保本(+0.3%) / 余半最多拿3日快周转腾槽(破5日线清) / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}}, "lines": {"P1_ZT_LOW": {"priority": 3, "role": "main", "role_cn": "主力3线·首板回踩", "badge": "P1 首板回踩", "name": "首板低开四金", "buy_lo_pct": -2.5, "buy_hi_pct": -1.0, "weekdays": [1, 2, 3, 4], "weekday_cn": "周一~周四主战(周五让槽P2)", "need_k": 0, "exit_code": "SW3_MA5_H35", "win_cn": "水下真实吃肉>=6.0%(收盘距压>=4.0%)+浅绿(-2.5~-1%)实胜72.5%(保底2:1盈亏比 · 6/6年全正!)", "t0_cn": "非一字首板 + 水下低吸真实距压>=6.0%(收盘距压>=4.0%) + (近90日涨停基因 或 SCR<=16单峰锁仓突破) + 60日涨<=25% + 近套<=15% + 换手3~10%", "buy_cn": "周一~周四 09:25浅绿承接带 -2.5%~-1.0% 低吸（深水<-2.5%防核弃买 · 微绿>-1%或红开不追）", "win_pct": 72.5, "elite_win_pct": 74.4, "dd_pct": -7.2, "dd_cn": "水下真实吃肉空间>=6.0%(2:1盈亏比)剔除撞线窄票 · ⚡SW3三日卖半保本", "play_style": "⚡3日卖半", "play_cls": "ps-fast", "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "gain60_max": 25.0, "ov05_max": 15.0, "turn_min": 3.0, "turn_max": 10.0, "quota_top_n": 8, "min_zt90": 1, "ban_new_high60": true, "near_res_min_pct": 4.0, "dip_real_space_min_pct": 6.0, "allow_scr_breakout_zt0": true, "breakout_scr_max": 16.0}, "sweet_lo_pct": -2.5, "sweet_hi_pct": -1.0, "near_res_veto_pct": 4.0, "dip_real_space_min_pct": 6.0}, "P2_GAP_K3": {"priority": 1, "role": "main", "role_cn": "主力1线·跳空强势", "badge": "P2 跳空强势", "name": "跳空不补圣杯", "buy_lo_pct": -3.5, "buy_hi_pct": 0.0, "sweet_lo_pct": -3.0, "sweet_hi_pct": -0.5, "weekdays": [2, 3, 4, 5], "weekday_cn": "周二~周五(避周一)", "need_k": 3, "elite_weekdays": [4, 5], "elite_turn_max": 6.0, "exit_code": "SW3_MA5_H35", "win_cn": "6年实胜78.0% · 周四五极品82.1%(24-25年达93%) · 6/6年正", "t0_cn": "跳空>=1.0%严不补昨高 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻]/[突]透支 + 年线<=50% + 获利<=70% + 近套<=12%", "buy_cn": "周二~周五(避周一) · 09:25绿开 -3.5%~0.0% 且共振K>=3买（周四五低换≤6%或带[底]发👑极品·胜82.1%）", "win_pct": 78.0, "elite_win_pct": 82.1, "dd_pct": -8.0, "dd_cn": "周四五极品实胜82.1%(PF5.35) · ⚡SW3三日卖半保本不堵槽", "play_style": "⚡3日卖半", "play_cls": "ps-swing", "elite_only_main": true, "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "gap_min_pct": 1.0, "pos250_max": 50.0, "winner_max": 70.0, "ov05_max": 12.0, "turn_min": 2.0, "turn_max": 8.0, "quota_top_n": 10, "near_res_min_pct": 4.0, "ban_gong_tu_today": true, "dip_real_space_min_pct": 6.0}, "di5_elite_weekdays": [3, 4, 5], "near_res_veto_pct": 4.0, "dip_real_space_min_pct": 6.0}, "P3_GRAIL_D": {"priority": 4, "role": "observe", "role_cn": "纯观察室·休战不抢仓", "badge": "P3 纯观察", "name": "超短圣杯钻石核", "buy_lo_pct": -2.8, "buy_hi_pct": -1.0, "weekdays": [], "weekday_cn": "实盘休战(纯观察不占三剑槽位)", "need_k": 0, "exit_code": "SW3_MA5_H35", "win_cn": "Stage-7证实关P3后3仓+149.9%→+223.6% / 2x摩擦6/6全正，现降级为纯观察参考", "t0_cn": "水下真实距压>=6.0%(收盘距压>=4.0%) + 年线<=60% + 60日涨<=25% + 1~4灯 + 近套<=10% + SCR>=14弹性筹码", "buy_cn": "V42.3 D1纯三剑定案：P3默认实盘休战不占槽（透明沉底观察，3仓/2仓100%留给P2/P4/P1三剑）", "win_pct": 72.2, "elite_win_pct": 74.0, "dd_pct": -5.7, "dd_cn": "降级纯观察不抢槽 · 彻底消除2025等弱市拖后腿", "play_style": "👀纯观察", "play_cls": "ps-obs", "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "pos250_max": 60.0, "gain60_max": 25.0, "lights_max": 4, "pct_min": -4.0, "pct_max": 4.0, "ov05_max": 10.0, "scr_min": 14.0, "ret5_min": -5.0, "ret5_max": 5.0, "quota_top_n": 4, "near_res_min_pct": 4.0, "require_pos_net_flow": true, "dip_real_space_min_pct": 6.0}, "near_res_veto_pct": 4.0, "require_warm_sentiment": true, "observe_only": true, "dip_real_space_min_pct": 6.0}, "P4_QUAD_K3": {"priority": 2, "role": "main", "role_cn": "主力2线·温和起势", "badge": "P4 温和起势", "name": "四核纯血起势", "buy_lo_pct": -3.5, "buy_hi_pct": -1.0, "weekdays": [1, 2, 3, 4, 5], "weekday_cn": "全周暖盘(大盘冰点自动休战)", "need_k": 2, "exit_code": "SW3_MA5_H35", "win_cn": "独立深绿(-3.5~-1.0%)解放K>=2实胜78.2%(PF2.94 · D1账户实胜70.0% · 治好23/25空仓荒)", "t0_cn": "阳线站均价(3~8.5%) + 资金净流>=0 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻] + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%", "buy_cn": "全周非冰点(周一头号主力) · 09:25深浅绿 -3.5%~-1.0% 且共振K>=2低吸", "win_pct": 78.2, "elite_win_pct": 82.0, "dd_pct": -6.0, "dd_cn": "解放K>=2补齐23/25年主升浪(3仓+149.9%→+223.6%) · ⚡SW3三日卖半", "play_style": "⚡3日卖半", "play_cls": "ps-swing", "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "pos250_max": 60.0, "gain60_max": 38.0, "pct_min": 3.0, "pct_max": 8.5, "scr_min": 14.0, "lights_min": 3, "lights_max": 4, "vr5_min": 1.05, "vr5_max": 2.0, "turn_min": 2.0, "turn_max": 6.0, "quota_top_n": 10, "near_res_min_pct": 4.0, "ban_gong_today": true, "require_pos_net_flow": true, "dip_real_space_min_pct": 6.0}, "sweet_lo_pct": -3.5, "sweet_hi_pct": -1.0, "near_res_veto_pct": 4.0, "require_non_freeze": true, "dip_real_space_min_pct": 6.0}}, "weekday_schema": "ISO_1_TO_5", "near_res_veto_pct": 4.0, "dual_order_plan": {"enabled": false, "mode": "SINGLE_LIMIT_030", "first_leg_pct": 100, "second_leg_pct": 0, "dip_offset_pct": 0.0, "max_slip_pct": 0.3, "rule_cn": "Stage-8铁证废除半仓接针：默认黄金三仓掐尖(各约1/3仓，顶栏直选共5只含2只顺位替补)，09:25~09:29按买带内开盘价+0.1%~+0.2%一次性限价挂单，09:30秒拉超+0.3%滑点立刻撤单顺延替补"}, "dip_real_space_min_pct": 6.0}, "indicators_bible": [{"code": "LOW_QI", "badge": "❖ 四核1·低灯启", "win_pct": 60.3, "win_cn": "60.3%~67.1%", "dd_cn": "回撤-5.0% · PF 2.81", "role": "叠加极强共振标", "rule": "3~4灯升灯 + 2~3图[启] + 温和量1.1~2.0x + 无近底"}, {"code": "DI_TO_QI", "badge": "❖ 四核1·底转启", "win_pct": 60.3, "win_cn": "60.3%~67.1%", "dd_cn": "回撤-5.0% · PF 2.81", "role": "叠加极强共振标", "rule": "近5日多图[底]后接力3~4灯[启] + 温和量1.1~2.0x"}, {"code": "ORTHO_QI", "badge": "❖ 四核2·正交启", "win_pct": 65.1, "win_cn": "65.1% (5日骑龙+67%)", "dd_cn": "回撤-8.8% · 6/6年正", "role": "正交高频共振", "rule": "独立四图≥2图共振[启] + 换手≥2% + 上套≤16%(必挂-1.2%低吸)"}, {"code": "TU_DEEP", "badge": "❖ 四核3·强突", "win_pct": 60.4, "win_cn": "60.4%", "dd_cn": "回撤-5.0% · PF 2.30", "role": "强突深水回踩", "rule": "2~3图升灯[突] + 避开2~3.2x毒药倍量 + 剔昨3↗今6突"}, {"code": "PRIME_QI", "badge": "❖ 四核4·纯启", "win_pct": 67.1, "win_cn": "67.1%", "dd_cn": "回撤-5.0% · PF 2.69", "role": "纯启补位精锐", "rule": "3图满血纯[启] + 3~4灯升灯 + 换手≤5% + 获利≤65%光头阳"}, {"code": "F05_LOCK", "badge": "🔒 首板锁", "win_pct": 54.2, "win_cn": "54.2%", "dd_cn": "回撤-3.3% · PF 3.95", "role": "P1底层首板引擎", "rule": "非一字首板 + 换手3~10% + 10日吸筹量比≥1.25 + 60日涨≤25%"}, {"code": "S3_GRAIL", "badge": "💎 圣杯80+", "win_pct": 62.1, "win_cn": "62.1%~67.3%", "dd_cn": "回撤-4.9~-5.7%", "role": "低位抗跌叠加标", "rule": "验前80~85分 + 低位安全垫 + 近套轻 + 非僵尸(财报亏损仅提醒不排除 · 周四五钻石核82.1%)"}, {"code": "ORTHO_12", "badge": "🧩独立四图12单字", "win_pct": 0.0, "win_cn": "正6字/负6字", "dd_cn": "零跨图抄作业", "role": "全站图表语言", "rule": "正6字(底/启/吸/推/突/攻)主攻 · 负6字(压/撤/落/雷/炸/破)排雷"}], "pre_launch_pool": {"enabled": true, "name": "🔭 预启动池（差一步进启动区）", "max_items": 16, "near_pct_gap_max": 3.5, "near_vr5_gap_max": 0.45, "near_lights_gap_max": 1}, "intraday_auto_screen": {"enabled": true, "interval_mins": 15, "start_hm": "09:35", "end_hm": "15:10", "keep_dropped_with_old_tag": true, "protect_prev_day_pool": true}, "unified_scoring_v43": {"enabled": true, "veto_score_cap": 49, "hard_red_score_cap": 39, "top1_badge": "👑黄金1仓", "top2_badge": "🥈黄金2仓", "line_prior_bonus": {"P2_GAP_K3": 6.0, "P4_QUAD_K3": 3.5, "P1_ZT_LOW": 1.5, "P3_GRAIL_D": 0.0}, "dual_sword_bonus": 2.5, "thu_fri_p2_bonus": 2.0, "dark_suck_bonus": 3.5, "sweet_zone_bonus": 2.5, "em_inflow_bonus": 2.0, "scr_dense_optimal_max": 12.0, "scr_medium_max": 16.5, "top_direct_pick_n": 5, "top3_badge": "🥉黄金3仓"}, "diag_6dim_v43": {"enabled": true, "scale_max": 100, "single_track_100": true, "veto_red_cap": 39, "veto_defect_cap": 49, "grades": {"A_min": 82, "B_min": 68, "C_min": 50}, "dims_max": {"pos": 20, "chip": 20, "trend": 15, "vol": 15, "fund": 15, "risk": 15}}, "buy_clock_lock_v431": {"enabled": true, "golden_start_hm": "09:25", "golden_end_hm": "09:40", "p1_cutoff_hm": "10:15", "p2_p4_cutoff_hm": "10:30", "diag_dip_cutoff_hm": "10:30", "dead_water_veto_score_cap": 49, "true_bull_anytime": {"enabled": true, "window_start_hm": "09:30", "window_end_hm": "14:30", "min_score_100": 84, "max_scr": 12.5, "max_ov05_pct": 10.0, "min_up_space_pct": 8.0, "min_vr5": 1.8, "min_chg_pct": 2.0, "max_chg_pct": 6.8, "require_above_vwap": true, "max_vwap_chase_pct": 1.2, "require_positive_dark_or_em": true, "badge": "🐂真牛随时买·爆量破压"}, "settlement_modes": [{"id": "GOLD_0925", "name": "👑 09:25~09:40 黄金窗实盘价", "tag": "09:25实盘定调 · 零水分主视角"}, {"id": "PB_1030", "name": "🔔 09:40~10:30 二次回踩接回价", "tag": "10:30前冲高首回踩"}, {"id": "DEAD_AFTER", "name": "☠️ 10:30后 过时死水对照档", "tag": "反面教材 · 验证过时阴跌必亏"}, {"id": "LOW_THEORY", "name": "📐 今日最低价低吸(理论上限)", "tag": "最低价低吸 · 理论值"}]}, "v450_forward_fold8": {"forward_hub_tabs": ["ledger", "settlement", "watch5d"], "p1_dip_real_space_min_pct": 6.0, "p1_close_res_min_pct": 4.0, "p1_breakout_scr_max": 16.0, "true_bull_confidence_card": true, "fold8_narrow_breakpoint_px": 480, "android_app_version": "2.1.0"}, "v451_cloud_turbo_detail": {"gh_actions_direct_qq": true, "em_fast_timeout_sec": 1.3, "em_fail_circuit_breaker": 3, "p3_observe_pre_cap": 28, "reuse_series_zero_copy": true, "four_lines_three_account_ui": true}, "v452_real_space_gate": {"enabled": true, "dip_real_space_min_pct": 6.0, "close_near_res_min_pct": 4.0, "min_rr_ratio": 2.0, "mode": "STRICT_DUAL_AND"}, "v454_dynamic_push_engine": {"enabled": true, "push_state_transitions": true, "dip_zones": {"upper_zone_ratio": 0.5, "sweet_deep_zone_ratio": 0.5, "break_below_tol_pct": -0.15, "v_recover_require_vwap": true, "surge_leave_band_pct": 1.2}, "true_bull_multi_push": {"enabled": true, "max_rounds_per_day": 4, "repeat_interval_mins": 8, "step_up_chg_pct": 0.8}, "hold_tiered_push": {"warn_loss_pct": -2.3, "vwap_loss_hm": "10:30", "split_half_pct": 3.5, "high_tp_pct": 7.0, "nuke_stop_pct": -6.5, "tail_review_hm": "14:48"}, "post_close_tomorrow_brief": {"enabled": true, "push_after_hm": "15:00", "top_n": 6}, "inject_eastmoney_flow": true, "same_tick_batch_merge": true}, "v455_top5_clean_ui": {"enabled": true, "top_direct_pick_count": 5, "main_slots": 3, "backup_slots": 2, "unique_crown_only_top2": false, "dedup_row_fixed_tags": true, "show_band_pct_inline": true, "preopen_strict_quote_date_lock": true, "unique_crown_top3_golden": true, "topbar_highest_pinned": true}, "v457_avatar_auto_apk": {"enabled": true, "schema": "DWL_CUSTOM_ICON_V457", "repo_icon_json": "app_custom_icon.json", "web_icon_json": "docs/custom_app_icon.json", "adaptive_canvas_dp": 108, "safe_zone_dp": 72, "separate_status_bar_small_icon": true, "monotonic_version_code": true, "android_app_version": "2.1.0"}, "v458_topbar_golden_3slots": {"enabled": true, "total_display_count": 5, "golden_main_slots": 3, "backup_slots": 2, "per_slot_pos_pct": 33, "pinned_above_four_lines": true, "slot_badges": ["👑 黄金 1 仓", "🥈 黄金 2 仓", "🥉 黄金 3 仓", "🔄 第 1 替补", "🔄 第 2 替补"]}, "v459_full_sync_gate": {"enabled": true, "gate_version": "Gate-V45.9", "zero_toxic_png_clean": true, "audit_ssot_bundled": true, "android_min_version": "2.1.0", "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP", "sync_all_core_files": true}, "v460_today_tomorrow_split_desk": {"enabled": true, "gate_version": "Gate-V46.2", "strict_zero_t0_fallback_in_today_top": true, "intraday_tomorrow_desk_default_collapsed": true, "after_hours_auto_expand_tomorrow": true, "tomorrow_golden3_preview_enabled": true, "split_blocked_watch_by_cohort": true, "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP", "android_min_version": "2.1.0", "zero_toxic_png_clean": true, "audit_ssot_bundled": true}, "v462_top_summary_tab_switch": {"enabled": true, "gate_version": "Gate-V46.2", "topbar_single_row_compact": true, "golden_top3_pinned": true, "golden_top3_backup_toggle": true, "top_summary_nav_mode": "TOP_SUMMARY_2X2_TAB_SWITCH", "support_all_and_main3_tabs": true, "p1_to_p4_tile_order": ["P1_ZT_LOW", "P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3"], "retire_redundant_daily_brief": true, "radar_urgent_only": true, "fold8_dual_screen_optimized": true}};
+let _DWL_SR_REF = null;
+let _DWL_SR_VER_KEY = "";
+let _DWL_RULE_MEMO = Object.create(null);
+function _getRuleQuickSig(sr) {
+  if (!sr || typeof sr !== "object") return "def";
+  const p1a = (sr.pools && sr.pools.S1A) || {};
+  const p2 = (sr.pools && sr.pools.S2) || {};
+  const flt = sr.filters || {};
+  return `${sr.version || ""}|${sr.updated_at || ""}|${p1a.limit_buy_pct ?? ""}|${p1a.stop_pct ?? ""}|${p2.limit_buy_pct ?? ""}|${flt.near_res_max_pct ?? ""}`;
+}
+function _ensureRuleMemoSync(sr) {
+  const vk = _getRuleQuickSig(sr);
+  if (sr !== _DWL_SR_REF || vk !== _DWL_SR_VER_KEY) {
+    _DWL_SR_REF = sr;
+    _DWL_SR_VER_KEY = vk;
+    _DWL_RULE_MEMO = Object.create(null);
+  }
+}
 function getStrategyRules() {
   const sr = (typeof STATE !== "undefined" && STATE && STATE.strategy_rules && STATE.strategy_rules.pools)
     ? STATE.strategy_rules
@@ -6519,25 +6573,123 @@ function getStrategyRules() {
 }
 function getPoolRule(poolKey) {
   const sr = getStrategyRules();
+  _ensureRuleMemoSync(sr);
+  const ck = "P_" + poolKey;
+  if (_DWL_RULE_MEMO[ck]) return _DWL_RULE_MEMO[ck];
   const defP = (DEFAULT_STRATEGY_RULES.pools && DEFAULT_STRATEGY_RULES.pools[poolKey]) || {};
   const liveP = (sr.pools && sr.pools[poolKey]) || {};
-  return Object.assign({}, defP, liveP);
+  return (_DWL_RULE_MEMO[ck] = Object.assign({}, defP, liveP));
 }
 function getVwapGuardRule() {
   const sr = getStrategyRules();
-  return Object.assign({}, DEFAULT_STRATEGY_RULES.vwap_guard || {}, sr.vwap_guard || {});
+  _ensureRuleMemoSync(sr);
+  if (_DWL_RULE_MEMO.vwap) return _DWL_RULE_MEMO.vwap;
+  return (_DWL_RULE_MEMO.vwap = Object.assign({}, DEFAULT_STRATEGY_RULES.vwap_guard || {}, sr.vwap_guard || {}));
 }
 function getLwNoiseRule() {
   const sr = getStrategyRules();
-  return Object.assign({}, DEFAULT_STRATEGY_RULES.lw_noise_filter || {}, sr.lw_noise_filter || {});
+  _ensureRuleMemoSync(sr);
+  if (_DWL_RULE_MEMO.lw) return _DWL_RULE_MEMO.lw;
+  return (_DWL_RULE_MEMO.lw = Object.assign({}, DEFAULT_STRATEGY_RULES.lw_noise_filter || {}, sr.lw_noise_filter || {}));
 }
 function getEmFlowVetoRule() {
   const sr = getStrategyRules();
-  return Object.assign({}, DEFAULT_STRATEGY_RULES.em_flow_veto || {}, sr.em_flow_veto || {});
+  _ensureRuleMemoSync(sr);
+  if (_DWL_RULE_MEMO.em) return _DWL_RULE_MEMO.em;
+  return (_DWL_RULE_MEMO.em = Object.assign({}, DEFAULT_STRATEGY_RULES.em_flow_veto || {}, sr.em_flow_veto || {}));
 }
 function getFilterRules() {
   const sr = getStrategyRules();
-  return Object.assign({}, DEFAULT_STRATEGY_RULES.filters || {}, sr.filters || {});
+  _ensureRuleMemoSync(sr);
+  if (_DWL_RULE_MEMO.flt) return _DWL_RULE_MEMO.flt;
+  return (_DWL_RULE_MEMO.flt = Object.assign({}, DEFAULT_STRATEGY_RULES.filters || {}, sr.filters || {}));
+}
+
+// V46.2 120Hz 零过期自失效微缓存引擎（消灭单帧 20万+ 次重复重算，任何价格/盘口变动 0ms 自动重算）
+const _DWL_ROW_CACHE_WM = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+let _DWL_BJ_SEC = -1, _DWL_BJ_VAL = null;
+let _DWL_CLK_KEY = "", _DWL_CLK_VAL = null;
+let _DWL_KSTATS_KEY = "", _DWL_KSTATS_VAL = null;
+let _DWL_TOP_RANK_KEY = "", _DWL_TOP_RANK_VAL = null;
+let _DWL_GOLD5_KEY = "", _DWL_GOLD5_VAL = null;
+let _DWL_TMR5_KEY = "", _DWL_TMR5_VAL = null;
+let _DWL_IN_RENDER_ALL = false;
+let _DWL_RENDER_EPOCH = 1;
+let _DWL_LAST_PAINT_EPOCH = 0;
+let _DWL_LAST_ROW_PAINT_SIG = Object.create(null);
+let _DWL_LAST_TOP_PAINT_SIG = "";
+let _DWL_LIVE_RAF_ID = 0;
+let _DWL_DETAIL_RAF_ID = 0;
+let _DWL_INITIAL_QUOTE_OK = false;
+let _DWL_LAST_IDLE_POLL_MS = 0;
+let _DWL_LAST_WAKE_AT = 0;
+
+function _scheduleIdleTask(fn, fallbackDelayMs = 1200) {
+  if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(() => { try { fn(); } catch (_) {} }, { timeout: Math.max(1500, fallbackDelayMs + 1200) });
+  } else {
+    setTimeout(() => { try { fn(); } catch (_) {} }, fallbackDelayMs);
+  }
+}
+function _dwlBaseEnvFp() {
+  const clk = getCanonicalMarketClock();
+  const st = (typeof STATE !== "undefined" && STATE) ? STATE : {};
+  const mg = st.market_gate ? `${st.market_gate.level || ""}:${st.market_gate.summary || ""}` : "";
+  const srSig = _getRuleQuickSig(getStrategyRules());
+  const rm = (typeof ACTIVE_ROOM !== "undefined") ? ACTIVE_ROOM : "hold";
+  const md = (typeof V25_ACTIVE_MODE !== "undefined") ? V25_ACTIVE_MODE : "";
+  return `${clk.bj.date}|${clk.bj.mins}|${clk.isVirtualAuction ? 1 : 0}${clk.isLiveAuction ? 1 : 0}${clk.isPreAuction ? 1 : 0}|${st.trade_date || ""}|${st.sh_close || ""}|${st.sh_pct || ""}|${st.sh_open_pct ?? ""}|${st.z1k_open_pct ?? ""}|${mg}|${srSig}|${rm}|${md}`;
+}
+function _dwlRowFp(r) {
+  if (!r) return "null";
+  const lw = r.lw_3layer || null;
+  const em = r._em_race || null;
+  const bs = r.black_swan || null;
+  const d6 = r.diag_6d || null;
+  const da = r.deep_audit || null;
+  return `${r.code || ""}|${r.price ?? ""}|${r.prev_close ?? ""}|${r.change_pct ?? ""}|${r.day_open ?? ""}|${r.day_open_pct ?? ""}|${r.day_high ?? ""}|${r.day_low ?? ""}|${r.day_vwap ?? ""}|${r.live_vwap ?? ""}|${r.vwap ?? ""}|${r.hsl ?? ""}|${r.amt_wan ?? ""}|${r.raw_amt_wan ?? ""}|${r.is_zt ? 1 : 0}|${r._live_quote_date || ""}|${r.hold_cost ?? ""}|${r.hold_peak ?? ""}|${r.hold_half_sell_px ?? ""}|${r.hold_trade_days ?? ""}|${r.hold_buy_date || ""}|${r.hold_strategy_id || ""}|${r.lw_ts || ""}|${lw ? (lw.has_lw ? `${lw.tier}:${lw.ap_wan}:${lw.mp_wan}:${lw.ap_pct}:${lw.tot_pct}` : "0") : ""}|${em ? `${em.flowWan ?? ""}:${em.flowPct ?? ""}:${em.isHardDump ? 1 : 0}:${em.isVwapBroken ? 1 : 0}:${em.isHotGroup ? 1 : 0}` : ""}|${bs && bs.hit ? bs.kw : ""}|${d6 ? `${d6.total}:${d6.pre_total}:${d6.has_lw ? 1 : 0}:${d6.lw_sci_level || ""}` : ""}|${da ? `${da.first_res_px ?? ""}:${da.ov_2_12_pct ?? ""}:${da.ov_0_5_pct ?? ""}` : ""}|${r.pool_cohort || ""}|${r.pool_type || ""}|${r.intraday_is_old ? 1 : 0}|${r.sys1_active ? 1 : 0}${r.sys2_active ? 1 : 0}|${r.r0_score ?? ""}`;
+}
+function _dwlPoolFp(rows) {
+  const arr = Array.isArray(rows) ? rows : [];
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < arr.length; i++) {
+    const s = _dwlRowFp(arr[i]);
+    for (let j = 0; j < s.length; j++) {
+      h ^= s.charCodeAt(j);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+  }
+  return `${_dwlBaseEnvFp()}|N=${arr.length}|H=${h}`;
+}
+function _getRowFlSlot(r) {
+  if (!_DWL_ROW_CACHE_WM || !r || typeof r !== "object") return null;
+  let sl = _DWL_ROW_CACHE_WM.get(r);
+  if (!sl) {
+    sl = { flFp: "", fl: null, fullFp: "", ub: null, odMap: Object.create(null) };
+    _DWL_ROW_CACHE_WM.set(r, sl);
+  }
+  const curFlFp = _dwlBaseEnvFp() + "||" + _dwlRowFp(r);
+  if (sl.flFp !== curFlFp) {
+    sl.flFp = curFlFp;
+    sl.fl = null;
+    sl.fullFp = "";
+    sl.ub = null;
+    sl.odMap = Object.create(null);
+  }
+  return sl;
+}
+function _getRowFullSlot(r) {
+  const sl = _getRowFlSlot(r);
+  if (!sl) return null;
+  const ks = getLiveFourLinesKStats();
+  const kSig = `${ks.gapK}|${ks.quadK}|${ks.openOk.P2_GAP_K3}|${ks.openOk.P4_QUAD_K3}|${ks.readyPrep.P2_GAP_K3}|${ks.readyPrep.P4_QUAD_K3}`;
+  const curFullFp = sl.flFp + "||K=" + kSig;
+  if (sl.fullFp !== curFullFp) {
+    sl.fullFp = curFullFp;
+    sl.ub = null;
+    sl.odMap = Object.create(null);
+  }
+  return sl;
 }
 // ================= V36.0 清旧建新 · 全站唯一四线核心引擎 (ISO星期1~5 + 严守T+1实盘窗口 + 零冲突) =================
 let V34_FL_FILTER = "ALL"; // "ALL" | "MAIN_DUAL" | "P1_ZT_LOW" | "P2_GAP_K3" | "P3_GRAIL_D" | "P4_QUAD_K3"
@@ -6651,12 +6803,21 @@ function toggleAutoIntraScreen() {
 
 function getFourLinesRule() {
   const sr = getStrategyRules();
-  return Object.assign({}, DEFAULT_STRATEGY_RULES.four_lines || {}, sr.four_lines || {});
+  _ensureRuleMemoSync(sr);
+  if (_DWL_RULE_MEMO.flRule) return _DWL_RULE_MEMO.flRule;
+  return (_DWL_RULE_MEMO.flRule = Object.assign({}, DEFAULT_STRATEGY_RULES.four_lines || {}, sr.four_lines || {}));
 }
 
 // 唯一标准时间/星期函数：全站严禁另起炉灶算星期！
 // ISO weekday: 1=周一, 2=周二, 3=周三, 4=周四, 5=周五, 6=周六, 7=周日
 function getCanonicalMarketClock() {
+  const _bjFast = getBjNow();
+  const _tdFast = String((typeof STATE !== "undefined" && STATE && STATE.trade_date) || "").slice(0, 10);
+  const _clkCk = `${_bjFast.date}|${_bjFast.mins}|${_tdFast}`;
+  if (_clkCk === _DWL_CLK_KEY && _DWL_CLK_VAL) {
+    return _DWL_CLK_VAL.bj === _bjFast ? _DWL_CLK_VAL : Object.assign({}, _DWL_CLK_VAL, { bj: _bjFast });
+  }
+  const _res = (() => {
   const bj = getBjNow();
   const wdNames = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日"];
   const isoDow = bj.dow === 0 ? 7 : bj.dow;
@@ -6711,8 +6872,15 @@ function getCanonicalMarketClock() {
     nextWdPure: nextWdName,
     isWorkday, isHolidayClosed, isVirtualAuction, isLiveAuction, isPreAuction, isAfterHours,
   };
+  })();
+  _DWL_CLK_KEY = _clkCk;
+  _DWL_CLK_VAL = _res;
+  return _res;
 }
 function getRowFourLinesInfo(r) {
+  const _sl = _getRowFlSlot(r);
+  if (_sl && _sl.fl) return _sl.fl;
+  const _res = (() => {
   const flCfg = getFourLinesRule();
   const linesCfg = flCfg.lines || {};
   const exitsCfg = flCfg.exits || {};
@@ -6787,9 +6955,16 @@ function getRowFourLinesInfo(r) {
     is_t1: isT1Flag, isLiveT1Now, inBuy, inSweet, opPct,
     wdAllowed, checkDow, isoDow: clk.isoDow, clk,
   };
+  })();
+  if (_sl) _sl.fl = _res;
+  return _res;
 }
 // V42.0 严格无环纯叶子函数：计算全市场四线截面共振家数(gapK/quadK)，按分线临压阈值过滤
 function getLiveFourLinesKStats() {
+  const _rowsRef = (typeof STATE !== "undefined" && STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+  const _kCk = _dwlPoolFp(_rowsRef);
+  if (_kCk === _DWL_KSTATS_KEY && _DWL_KSTATS_VAL) return _DWL_KSTATS_VAL;
+  const _res = (() => {
   const flCfg = getFourLinesRule();
   const linesCfg = flCfg.lines || {};
   const rows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
@@ -6825,6 +7000,10 @@ function getLiveFourLinesKStats() {
   const gapK = srvLive ? Math.max(openOk.P2_GAP_K3, Number((srv.P2_GAP_K3 && srv.P2_GAP_K3.open_ok) || 0)) : openOk.P2_GAP_K3;
   const quadK = srvLive ? Math.max(openOk.P4_QUAD_K3, Number((srv.P4_QUAD_K3 && srv.P4_QUAD_K3.open_ok) || 0)) : openOk.P4_QUAD_K3;
   return { counts, openOk, readyPrep, gapK, quadK, clk };
+  })();
+  _DWL_KSTATS_KEY = _kCk;
+  _DWL_KSTATS_VAL = _res;
+  return _res;
 }
 
 // V38.3 作战台唯一纯净选股判定（单向依赖 getOpenDecisionBreakdown，绝不被底层反向调用，零互递归！）
@@ -6995,6 +7174,9 @@ function getPreLaunchDistanceJs(r) {
 }
 
 function getUnifiedStockBadgeMeta(r, preOd = null) {
+  const _sl = !preOd ? _getRowFullSlot(r) : null;
+  if (_sl && _sl.ub) return _sl.ub;
+  const _res = (() => {
   if (!r) {
     return {
       isH: false, isBlocked: true, isPreLaunch: false, blockReason: "无数据", actionRank: 9,
@@ -7177,9 +7359,16 @@ function getUnifiedStockBadgeMeta(r, preOd = null) {
     r0: effScore, rawR0: rawTechScore, effScore, diagScore100: _diag100, rankScore, viewSys, od, fl,
     shortTag, fullTag,
   };
+  })();
+  if (_sl) _sl.ub = _res;
+  return _res;
 }
 function getTomorrowGoldenTop5CandidatesJs(allRowsInput = null, clkInput = null) {
-  const allRows = Array.isArray(allRowsInput) ? allRowsInput : ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []);
+  const defRows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+  const allRows = Array.isArray(allRowsInput) ? allRowsInput : defRows;
+  const canMemo = (allRows === defRows && !clkInput);
+  const pKey = canMemo ? _dwlPoolFp(defRows) : "";
+  if (canMemo && pKey === _DWL_TMR5_KEY && _DWL_TMR5_VAL) return _DWL_TMR5_VAL;
   const clk = clkInput || getCanonicalMarketClock();
   const isMain3 = (r) => {
     const fl = getRowFourLinesInfo(r);
@@ -7192,12 +7381,18 @@ function getTomorrowGoldenTop5CandidatesJs(allRowsInput = null, clkInput = null)
     if (!clk.isAfterHours && getRowPoolCohort(r) !== "TODAY_T0") return false;
     return _isCleanCombatStock(r);
   }).sort(compareByUnifiedPriority);
-  return { top5: t0Pool.slice(0, 5), fullOrdered: t0Pool };
+  const res = { top5: t0Pool.slice(0, 5), fullOrdered: t0Pool };
+  if (canMemo) { _DWL_TMR5_KEY = pKey; _DWL_TMR5_VAL = res; }
+  return res;
 }
 
 function getGoldenTop5CandidatesJs(allRowsInput = null, clkInput = null) {
   // V46.0 今明物理分舱硬闸：盘前/盘中上舱100%只锁「昨选 T+1 今日可买」，彻底禁绝把盘中新选(TODAY_T0)串票塞进顶栏！
-  const allRows = Array.isArray(allRowsInput) ? allRowsInput : ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []);
+  const defRows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+  const allRows = Array.isArray(allRowsInput) ? allRowsInput : defRows;
+  const canMemo = (allRows === defRows && !clkInput);
+  const pKey = canMemo ? _dwlPoolFp(defRows) : "";
+  if (canMemo && pKey === _DWL_GOLD5_KEY && _DWL_GOLD5_VAL) return _DWL_GOLD5_VAL;
   const clk = clkInput || getCanonicalMarketClock();
   const isMain3 = (r) => {
     const fl = getRowFourLinesInfo(r);
@@ -7212,12 +7407,16 @@ function getGoldenTop5CandidatesJs(allRowsInput = null, clkInput = null) {
   }).sort(compareByUnifiedPriority);
 
   const tomorrowPreviewCnt = clk.isAfterHours ? 0 : getTomorrowGoldenTop5CandidatesJs(allRows, clk).fullOrdered.length;
-  return { top5: basePool.slice(0, 5), fullOrdered: basePool, strictTodayOnly: !clk.isAfterHours, tomorrowPreviewCnt };
+  const res = { top5: basePool.slice(0, 5), fullOrdered: basePool, strictTodayOnly: !clk.isAfterHours, tomorrowPreviewCnt };
+  if (canMemo) { _DWL_GOLD5_KEY = pKey; _DWL_GOLD5_VAL = res; }
+  return res;
 }
 
 function getTop2CombatRankMap() {
   // V45.8 全站唯一排座真源：前3名直锁 👑黄金1仓 / 🥈黄金2仓 / 🥉黄金3仓，第4~5名锁定 🔄第1/2替补（6大窗口100%同步）
   const rows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+  const pKey = _dwlPoolFp(rows);
+  if (pKey === _DWL_TOP_RANK_KEY && _DWL_TOP_RANK_VAL) return _DWL_TOP_RANK_VAL;
   const { fullOrdered } = getGoldenTop5CandidatesJs(rows);
   const mp = {};
   let rk = 1;
@@ -7230,6 +7429,8 @@ function getTop2CombatRankMap() {
     const c = String((r && r.code) || "").trim();
     if (c && !mp[c]) mp[c] = rk++;
   });
+  _DWL_TOP_RANK_KEY = pKey;
+  _DWL_TOP_RANK_VAL = mp;
   return mp;
 }
 
@@ -7576,7 +7777,14 @@ async function captureSectionScreenshot(domId, secKey = "") {
   if (typeof window.html2canvas === "function") {
     try {
       showToast("📸 正在生成本栏高清截图…", "info", 1800);
-      const cv = await window.html2canvas(el, { backgroundColor: "#07080d", scale: 2, useCORS: true, logging: false });
+      document.body.classList.add("dwl-capturing-shot");
+      let cv;
+      try {
+        await new Promise(r => setTimeout(r, 40));
+        cv = await window.html2canvas(el, { backgroundColor: "#07080d", scale: 2, useCORS: true, logging: false });
+      } finally {
+        document.body.classList.remove("dwl-capturing-shot");
+      }
       const url = cv.toDataURL("image/png");
       if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64Image === "function") {
         window.AndroidBridge.saveBase64Image(url, `三剑驾驶舱_${secKey || "栏目"}_${Date.now()}.png`);
@@ -7938,16 +8146,20 @@ function b64ToUtf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 function getBjNow() {
-  const d = new Date(Date.now() + 8 * 3600000);
+  const nowMs = Date.now();
+  const secKey = Math.floor(nowMs / 1000);
+  if (secKey === _DWL_BJ_SEC && _DWL_BJ_VAL) return _DWL_BJ_VAL;
+  const d = new Date(nowMs + 8 * 3600000);
   const p = n => String(n).padStart(2, "0");
-  return {
+  _DWL_BJ_SEC = secKey;
+  return (_DWL_BJ_VAL = {
     date: `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`,
     hm: `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`,
     time: `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`,
     full: `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`,
     mins: d.getUTCHours() * 60 + d.getUTCMinutes(),
     dow: d.getUTCDay(),
-  };
+  });
 }
 function parseWan(v) {
   if (v === null || v === undefined) return NaN;
@@ -10365,6 +10577,10 @@ function evalHoldingGuardV278(r) {
 
 // V27.8 唯一真源：485万根终审规则 + 持仓守护2.0 + 09:25竞价红绿灯
 function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
+  const _sl = _getRowFullSlot(r);
+  const _odKey = `${forcedSys || ""}|${isStandaloneDiag ? 1 : 0}`;
+  if (_sl && _sl.odMap[_odKey]) return _sl.odMap[_odKey];
+  const _res = (() => {
   if (!r) {
     return {
       code: "STOCK_DEFECT", bucket: 3, cls: "defect", badge: "数据缺失·不动", shortReason: "数据缺失", secondTag: "",
@@ -11081,6 +11297,9 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
     stockOk: true, stockSummary, stockDefects: [], marketLevel, marketSummary: mktSummary, marketIssues,
     canLightTry: true, advice: `挂限价单 ${targetBuyPx.toFixed(2)} 等回踩低吸${isHalf ? "(黄灯半仓)" : ""}，不追高、未触即弃！`, resInfo: rm, aucInfo: am,
   };
+  })();
+  if (_sl) _sl.odMap[_odKey] = _res;
+  return _res;
 }
 
 function getRowOpenBucket(r) {
@@ -13784,6 +14003,7 @@ function buildV460TomorrowGoldenPreviewHtml(allRows, clk) {
 }
 
 function renderTopGolden3Bar() {
+  _DWL_RENDER_EPOCH++;
   const wrap = document.getElementById("topGolden3Wrap");
   if (!wrap) return;
   if (ACTIVE_ROOM !== "hold") {
@@ -13804,6 +14024,7 @@ function renderTopGolden3Bar() {
 }
 
 function renderTable() {
+  _DWL_RENDER_EPOCH++;
   IS_COMPACT_VIEW = window.innerWidth < 680;
   const topHoldWrap = document.getElementById("topHoldingsWrap");
   const hubWrap = document.getElementById("hubSectionsWrap");
@@ -14002,7 +14223,7 @@ function renderTable() {
     const scanHm = String((STATE && STATE.scan_ts) || "").slice(11, 16) || "--:--";
     const nextLbl = clk.nextWdName || "明日";
     const fallbackHold = topHoldWrap ? "" : holdBlock;
-    renderTopGolden3Bar();
+    if (!_DWL_IN_RENDER_ALL) renderTopGolden3Bar();
     const top5DirectBlock = topG3Wrap ? "" : buildV455Top5DirectPickHtml(allRows, clk);
 
     // =========================================================================
@@ -14169,14 +14390,19 @@ function renderTable() {
   updateSelectUI();
 }
 function renderAll() {
-  updateTopControls();
-  renderTopCockpitCard();
-  renderTopGolden3Bar();
-  renderFourLinesNavBar();
-  renderDailyBriefPanel();
-  renderAlertRadarStrip();
-  renderRoomSubHeader();
-  renderTable();
+  _DWL_IN_RENDER_ALL = true;
+  try {
+    updateTopControls();
+    renderTopCockpitCard();
+    renderTopGolden3Bar();
+    renderFourLinesNavBar();
+    renderDailyBriefPanel();
+    renderAlertRadarStrip();
+    renderRoomSubHeader();
+    renderTable();
+  } finally {
+    _DWL_IN_RENDER_ALL = false;
+  }
 }
 function disposeAllCharts() {
   ACTIVE_CHARTS.forEach(inst => { try { inst.dispose(); } catch (_) {} });
@@ -15778,6 +16004,7 @@ async function captureDomScreenshot(targetEl, opts = {}) {
     const h2c = await loadHtml2Canvas();
     if (scrollEl) scrollEl.scrollTop = 0;
     else if (opts.resetWindowScroll) window.scrollTo(0, 0);
+    document.body.classList.add("dwl-capturing-shot");
     targetEl.classList.add("capturing-shot");
     await new Promise(r => setTimeout(r, 80));
     let capW = targetEl.scrollWidth;
@@ -15819,6 +16046,7 @@ async function captureDomScreenshot(targetEl, opts = {}) {
   } catch (e) {
     showToast(`❌ 截图失败：${esc((e && e.message) || e)}`, "err", 4500);
   } finally {
+    document.body.classList.remove("dwl-capturing-shot");
     targetEl.classList.remove("capturing-shot");
     if (scrollEl) scrollEl.scrollTop = prevScroll;
     else if (opts.resetWindowScroll) window.scrollTo(0, prevScroll);
@@ -17222,6 +17450,20 @@ async function openStockDetail(code, viewSys, opts = {}) {
   else dm.scrollTop = 0;
 
   disposeAllCharts();
+  // V46.2 两帧极速响应：先让详情面板首帧 <16ms 瞬时上屏，下一动画帧再挂载重型 ECharts 实例！
+  if (_DWL_DETAIL_RAF_ID && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(_DWL_DETAIL_RAF_ID);
+    _DWL_DETAIL_RAF_ID = 0;
+  }
+  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function" && !keepScroll) {
+    await new Promise(resolve => {
+      _DWL_DETAIL_RAF_ID = requestAnimationFrame(() => {
+        _DWL_DETAIL_RAF_ID = 0;
+        resolve();
+      });
+    });
+    if (mySeq !== MODAL_OPEN_SEQ || OPEN_CODE !== c) return;
+  }
   renderTopChartTab(OPEN_TOP_TAB || "fs", Boolean(opts && opts.forceTopFetch) || OPEN_TOP_TAB === "fs");
 
   if (!CHARTS_LOADED) {
@@ -18694,6 +18936,13 @@ function renderV457PreviewCanvases() {
   im2.src = rdSrc;
 }
 
+function _extractDomLinkBase64(elId) {
+  if (typeof document === "undefined") return "";
+  const el = document.getElementById(elId);
+  const href = el ? String(el.getAttribute("href") || el.getAttribute("src") || "") : "";
+  const idx = href.indexOf("base64,");
+  return idx >= 0 ? href.slice(idx + 7).trim() : "";
+}
 function getActiveV457IconMeta() {
   try {
     const raw = localStorage.getItem(KEY_LOCAL_CUSTOM_ICON);
@@ -18702,8 +18951,19 @@ function getActiveV457IconMeta() {
       if (o && o.fav_64) return o;
     }
   } catch (_) {}
-  if (V457_SERVER_CUSTOM_ICON && V457_SERVER_CUSTOM_ICON.fav_64) {
-    return V457_SERVER_CUSTOM_ICON;
+  if (V457_SERVER_CUSTOM_ICON && (V457_SERVER_CUSTOM_ICON.custom || V457_SERVER_CUSTOM_ICON.fav_64)) {
+    const domFav = V457_SERVER_CUSTOM_ICON.fav_64 || _extractDomLinkBase64("v457FaviconLink") || V457_DEFAULT_FAV_64;
+    const domPwa = V457_SERVER_CUSTOM_ICON.pwa_180 || _extractDomLinkBase64("v457AppleTouchLink") || V457_DEFAULT_PWA_180;
+    return {
+      custom: true,
+      updated_at: V457_SERVER_CUSTOM_ICON.updated_at || "",
+      app_name: V457_SERVER_CUSTOM_ICON.app_name || "双核驾驶舱",
+      bg_hex: V457_SERVER_CUSTOM_ICON.bg_hex || "#131A29",
+      fav_64: domFav,
+      pwa_180: domPwa,
+      ic_192: V457_SERVER_CUSTOM_ICON.ic_192 || domPwa,
+      rd_192: V457_SERVER_CUSTOM_ICON.rd_192 || domPwa,
+    };
   }
   return {
     custom: false,
@@ -18779,7 +19039,13 @@ function applyActiveCustomIconToCompiledHtml(tplHtml) {
         (_, p1, p2) => p1 + "data:image/png;base64," + meta.pwa_180 + p2
       );
     }
-    const safeJson = JSON.stringify(meta).replace(/<\//g, "<\/");
+    const liteMeta = {
+      custom: true,
+      updated_at: meta.updated_at || "",
+      app_name: meta.app_name || "双核驾驶舱",
+      bg_hex: meta.bg_hex || "#131A29",
+    };
+    const safeJson = JSON.stringify(liteMeta).replace(/<\//g, "<\/");
     out = out.replace("/*__V457_SERVER_CUSTOM_ICON__*/null", () => safeJson);
     return out;
   } catch (_) {
@@ -18843,6 +19109,20 @@ function _bindV457CanvasDragOnce() {
 
 function openV457AvatarIconModal() {
   _bindV457CanvasDragOnce();
+  try {
+    const locRaw = localStorage.getItem(KEY_LOCAL_CUSTOM_ICON);
+    if (!locRaw && V457_SERVER_CUSTOM_ICON && V457_SERVER_CUSTOM_ICON.custom) {
+      fetch("./custom_app_icon.json?t=" + Date.now(), { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(remote => {
+          if (remote && remote.fav_64) {
+            remote.custom = true;
+            try { localStorage.setItem(KEY_LOCAL_CUSTOM_ICON, JSON.stringify(remote)); } catch (_) {}
+            renderV457PreviewCanvases();
+          }
+        }).catch(() => {});
+    }
+  } catch (_) {}
   const meta = getActiveV457IconMeta();
   if (!V457_EDITOR.img) {
     V457_EDITOR.bgHex = meta.bg_hex || "#131A29";
@@ -22904,6 +23184,7 @@ function refreshLiveQuotes(retryIdx = 0, isManual = false, onDone = null) {
         return;
       }
       LIVE_FAIL_STREAK = 0;
+      _DWL_INITIAL_QUOTE_OK = true;
       setLiveFetchFailUI(false);
       LAST_LIVE_STR = getBjNow().time;
       try { recordLiveIntradayBuyWindowStamps(); } catch (_) {}
@@ -22913,64 +23194,106 @@ function refreshLiveQuotes(retryIdx = 0, isManual = false, onDone = null) {
       } catch (_) {}
       pullNativeAutoLaowangIfAny();
 
-      if (isModalOrInputBusy()) {
-        PENDING_BG_REDRAW = true;
-      } else {
-        if (!AI_CMD_OPEN) {
-          const _clkDraw = getCanonicalMarketClock();
-          const _scrollTopNow = (window.scrollY || document.documentElement.scrollTop || 0);
-          updateTopControls();
-          // V37.1 23号零跳动状态机：用户向下浏览时或09:15~09:24虚拟竞价乱跳期间，绝不反复重建顶部可变高度块，彻底根治画面上下跳动！
-          if (!_clkDraw.isVirtualAuction && _scrollTopNow < 30) {
-            renderTopGolden3Bar();
-            renderAlertRadarStrip();
-            renderDailyBriefPanel();
-          }
-          rows.forEach(r => {
-            const c = String(r.code || "").trim();
-            const pxNow = Number(r.price || 0), chgNow = Number(r.change_pct || 0);
-            document.querySelectorAll(`[data-live-px="${c}"]`).forEach(el => { el.textContent = pxNow.toFixed(2); });
-            document.querySelectorAll(`[data-live-chg="${c}"]`).forEach(el => {
-              const baseC = el.classList.contains("px-u-chg") ? "px-u-chg " : (el.classList.contains("sc-chg") ? "sc-chg " : "");
-              el.className = baseC + (chgNow >= 0 ? "up" : "down");
-              el.textContent = `${chgNow >= 0 ? "+" : ""}${chgNow.toFixed(2)}%`;
-            });
-            if (Number(r.hold_cost || 0) > 0 && pxNow > 0) {
-              const pnlNow = (pxNow - Number(r.hold_cost)) / Number(r.hold_cost) * 100.0;
-              document.querySelectorAll(`[data-live-pnl="${c}"]`).forEach(el => {
-                el.className = `sc-badge ${pnlNow >= 0 ? "pnl-up" : "pnl-dn"}`;
-                el.textContent = `${pnlNow >= 0 ? "+" : ""}${pnlNow.toFixed(1)}%`;
-              });
-            }
-            document.querySelectorAll(`[data-live-ruler="${c}"]`).forEach(el => {
-              el.innerHTML = _buildListMiniRulerInnerHtml(r, el.dataset.rulerSys || "");
-            });
-            document.querySelectorAll(`[data-live-op="${c}"]`).forEach(el => {
-              const fSys = el.dataset.opSys || "";
-              const mLive = _extractRowMeta(r, fSys);
-              const odLive = getOpenDecisionBreakdown(r, fSys || mLive.viewSys, ACTIVE_ROOM === "diag");
-              const stTag = _getShortStatusTag(r, odLive);
-              const rngLive = _buildKeyRangeLinesHtml(r, mLive, odLive);
-              el.innerHTML = `
-                <div class="st-op-r1">
-                  <div class="st-op-l">
-                    <span class="sv-badge ${odLive.cls}">${esc(odLive.badge)}</span>
-                    ${odLive.boostTag ? `<span class="v275-boost-pill">${esc(odLive.boostTag)}</span>` : ""}
-                    ${stTag ? `<span class="st-short-tag">${esc(stTag)}</span>` : ""}
-                  </div>
-                  <span class="st-detail-pill">详▸</span>
-                </div>
-                ${rngLive.lines.join("")}
-              `;
-              const trEl = el.closest("tr");
-              if (trEl) {
-                trEl.className = `st-${odLive.cls}` + (ACTIVE_ROOM === "diag" && DIAG_RECENT_SET.has(c) ? " row-fresh" : "");
-              }
-            });
-          });
-        } else {
-          onAiCmdLiveTick();
+      const _flushLiveQuoteDom = () => {
+        _DWL_LIVE_RAF_ID = 0;
+        if (isModalOrInputBusy()) {
+          PENDING_BG_REDRAW = true;
+          return;
         }
+        if (AI_CMD_OPEN) {
+          onAiCmdLiveTick();
+          return;
+        }
+        const _clkDraw = getCanonicalMarketClock();
+        const _scrollTopNow = (window.scrollY || document.documentElement.scrollTop || 0);
+        updateTopControls();
+        const _curPoolSig = _dwlPoolFp(rows);
+        // V37.1 23号零跳动状态机 + V46.2 脏值跳过：仅当顶栏可视且池内行情/分钟真有变化时才刷新顶栏块
+        if (!_clkDraw.isVirtualAuction && _scrollTopNow < 30 && _curPoolSig !== _DWL_LAST_TOP_PAINT_SIG) {
+          _DWL_LAST_TOP_PAINT_SIG = _curPoolSig;
+          renderTopGolden3Bar();
+          renderAlertRadarStrip();
+          renderDailyBriefPanel();
+        }
+        const _epochChanged = (_DWL_LAST_PAINT_EPOCH !== _DWL_RENDER_EPOCH);
+        if (_epochChanged) {
+          _DWL_LAST_PAINT_EPOCH = _DWL_RENDER_EPOCH;
+          _DWL_LAST_ROW_PAINT_SIG = Object.create(null);
+        }
+        // V46.2 单遍 O(N) DOM 绑定收集（将每次刷新 350 次全树 querySelectorAll 压缩为 1 次）
+        const _domBuckets = Object.create(null);
+        const _ensureBkt = (cd) => _domBuckets[cd] || (_domBuckets[cd] = { px: [], chg: [], pnl: [], ruler: [], op: [] });
+        document.querySelectorAll("[data-live-px],[data-live-chg],[data-live-pnl],[data-live-ruler],[data-live-op]").forEach(el => {
+          const ds = el.dataset;
+          if (ds.livePx) _ensureBkt(ds.livePx).px.push(el);
+          if (ds.liveChg) _ensureBkt(ds.liveChg).chg.push(el);
+          if (ds.livePnl) _ensureBkt(ds.livePnl).pnl.push(el);
+          if (ds.liveRuler) _ensureBkt(ds.liveRuler).ruler.push(el);
+          if (ds.liveOp) _ensureBkt(ds.liveOp).op.push(el);
+        });
+        rows.forEach(r => {
+          const c = String(r.code || "").trim();
+          const bkt = _domBuckets[c];
+          if (!bkt) return;
+          const rowSig = _dwlRowFp(r) + "|" + _clkDraw.bj.mins;
+          if (!_epochChanged && _DWL_LAST_ROW_PAINT_SIG[c] === rowSig) return;
+          _DWL_LAST_ROW_PAINT_SIG[c] = rowSig;
+          const pxNow = Number(r.price || 0), chgNow = Number(r.change_pct || 0);
+          const pxTxt = pxNow.toFixed(2);
+          const chgTxt = `${chgNow >= 0 ? "+" : ""}${chgNow.toFixed(2)}%`;
+          for (let i = 0; i < bkt.px.length; i++) {
+            if (bkt.px[i].textContent !== pxTxt) bkt.px[i].textContent = pxTxt;
+          }
+          for (let i = 0; i < bkt.chg.length; i++) {
+            const el = bkt.chg[i];
+            const baseC = el.classList.contains("px-u-chg") ? "px-u-chg " : (el.classList.contains("sc-chg") ? "sc-chg " : "");
+            const nextCls = baseC + (chgNow >= 0 ? "up" : "down");
+            if (el.className !== nextCls) el.className = nextCls;
+            if (el.textContent !== chgTxt) el.textContent = chgTxt;
+          }
+          if (bkt.pnl.length && Number(r.hold_cost || 0) > 0 && pxNow > 0) {
+            const pnlNow = (pxNow - Number(r.hold_cost)) / Number(r.hold_cost) * 100.0;
+            const pnlCls = `sc-badge ${pnlNow >= 0 ? "pnl-up" : "pnl-dn"}`;
+            const pnlTxt = `${pnlNow >= 0 ? "+" : ""}${pnlNow.toFixed(1)}%`;
+            for (let i = 0; i < bkt.pnl.length; i++) {
+              if (bkt.pnl[i].className !== pnlCls) bkt.pnl[i].className = pnlCls;
+              if (bkt.pnl[i].textContent !== pnlTxt) bkt.pnl[i].textContent = pnlTxt;
+            }
+          }
+          for (let i = 0; i < bkt.ruler.length; i++) {
+            const el = bkt.ruler[i];
+            el.innerHTML = _buildListMiniRulerInnerHtml(r, el.dataset.rulerSys || "");
+          }
+          for (let i = 0; i < bkt.op.length; i++) {
+            const el = bkt.op[i];
+            const fSys = el.dataset.opSys || "";
+            const mLive = _extractRowMeta(r, fSys);
+            const odLive = getOpenDecisionBreakdown(r, fSys || mLive.viewSys, ACTIVE_ROOM === "diag");
+            const stTag = _getShortStatusTag(r, odLive);
+            const rngLive = _buildKeyRangeLinesHtml(r, mLive, odLive);
+            el.innerHTML = `
+              <div class="st-op-r1">
+                <div class="st-op-l">
+                  <span class="sv-badge ${odLive.cls}">${esc(odLive.badge)}</span>
+                  ${odLive.boostTag ? `<span class="v275-boost-pill">${esc(odLive.boostTag)}</span>` : ""}
+                  ${stTag ? `<span class="st-short-tag">${esc(stTag)}</span>` : ""}
+                </div>
+                <span class="st-detail-pill">详▸</span>
+              </div>
+              ${rngLive.lines.join("")}
+            `;
+            const trEl = el.closest("tr");
+            if (trEl) {
+              trEl.className = `st-${odLive.cls}` + (ACTIVE_ROOM === "diag" && DIAG_RECENT_SET.has(c) ? " row-fresh" : "");
+            }
+          }
+        });
+      };
+      if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function" && !isManual) {
+        if (_DWL_LIVE_RAF_ID) cancelAnimationFrame(_DWL_LIVE_RAF_ID);
+        _DWL_LIVE_RAF_ID = requestAnimationFrame(_flushLiveQuoteDom);
+      } else {
+        _flushLiveQuoteDom();
       }
 
       // 个股实时画面开启时：全自动原地刷新现价、价格条、决策卡与分时图（绝不跳滚动条！）
@@ -25143,33 +25466,45 @@ function renderRealLedgerModalBody() {
   }
   checkLaowangHashReturn();
   window.addEventListener("hashchange", () => { checkLaowangHashReturn(); });
-  window.addEventListener("pageshow", () => {
+  const _handlePageWakeUp = () => {
+    const nowMs = Date.now();
+    if (nowMs - _DWL_LAST_WAKE_AT < 450) return;
+    _DWL_LAST_WAKE_AT = nowMs;
+    const prevFp = _dwlPoolFp((STATE && STATE.rows) || []);
     checkLaowangHashReturn();
     mergeLocalCachesIntoState();
     pullNativeAutoLaowangIfAny();
-    if (!isModalOrInputBusy()) {
-      renderAll();
-      if (OPEN_CODE) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true, forceDiagMode: OPEN_IS_STANDALONE_DIAG });
-    }
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      checkLaowangHashReturn();
-      mergeLocalCachesIntoState();
-      pullNativeAutoLaowangIfAny();
+    const nextFp = _dwlPoolFp((STATE && STATE.rows) || []);
+    if (PENDING_BG_REDRAW || nextFp !== prevFp) {
       if (!isModalOrInputBusy()) {
+        PENDING_BG_REDRAW = false;
         renderAll();
         if (OPEN_CODE) openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true, forceDiagMode: OPEN_IS_STANDALONE_DIAG });
       }
+    } else if (AUTO_LIVE && !isModalOrInputBusy()) {
+      refreshLiveQuotes(0, false);
     }
+  };
+  window.addEventListener("pageshow", _handlePageWakeUp);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") _handlePageWakeUp();
   });
-  // V23.0 进门0ms快照直出 + 60ms毫秒级现价无感热更（严禁阻塞首屏渲染，charts.json 点详情按需懒加载）
+  // V46.2 进门0ms快照直出 + 60ms现价热更 + 后台次要请求空闲错峰（彻底消除刚进页面前3秒滑动掉帧）
   setTimeout(() => { if (AUTO_LIVE && !isModalOrInputBusy()) refreshLiveQuotes(0, false); }, 60);
-  setTimeout(() => { if (!isModalOrInputBusy()) { try { runFreeEarlyRace(false, false); } catch (_) {} } }, 650);
-  setTimeout(() => { autoEnrichMissingThemesClient(); }, 1400);
-  setTimeout(() => { if (!isModalOrInputBusy() && ACTIVE_ROOM !== "diag") loadNewsRadar(false); }, 2800);
+  setTimeout(() => { _scheduleIdleTask(() => { if (!isModalOrInputBusy()) { try { runFreeEarlyRace(false, false); } catch (_) {} } }, 200); }, 950);
+  setTimeout(() => { _scheduleIdleTask(() => { autoEnrichMissingThemesClient(); }, 300); }, 2200);
+  setTimeout(() => { _scheduleIdleTask(() => { if (!isModalOrInputBusy() && ACTIVE_ROOM !== "diag") loadNewsRadar(false); }, 400); }, 3800);
   LIVE_TIMER = setInterval(() => {
     if (!AUTO_LIVE || document.visibilityState !== "visible" || isModalOrInputBusy()) return;
+    const clkPoll = getCanonicalMarketClock();
+    const mNow = clkPoll.bj.mins;
+    const isActiveTradeWin = clkPoll.isWorkday && (
+      (mNow >= 9 * 60 + 14 && mNow <= 11 * 60 + 33) ||
+      (mNow >= 12 * 60 + 58 && mNow <= 15 * 60 + 6)
+    );
+    // 盘中保持 8 秒极速刷新；午休/收盘后/夜间/周末自动降频至 60 秒静默省电不发烫（手动点刷新仍 0ms 即时响应）
+    if (!isActiveTradeWin && _DWL_INITIAL_QUOTE_OK && (Date.now() - _DWL_LAST_IDLE_POLL_MS) < 60000) return;
+    _DWL_LAST_IDLE_POLL_MS = Date.now();
     refreshLiveQuotes(0, false);
     if (_isMarketOpenNowJs() && (Date.now() - LAST_EARLY_RACE_SYNC_MS) > 180000 && !EARLY_RACE_RUNNING) {
       try { runFreeEarlyRace(false, false); } catch (_) {}
