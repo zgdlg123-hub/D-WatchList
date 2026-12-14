@@ -1,11 +1,13 @@
 {
   "date": "2026-12-14",
   "sent": {
-    "H_603662_SW3_RED_TAG_668": "2026-12-14 11:08:54"
+    "H_603662_SW3_RED_TAG_668": "2026-12-14 11:08:54",
+    "H_001393_SW3_VWAP_LOSS_GUARD_702": "2026-12-14 11:42:00"
   },
   "stock_states": {},
   "bull_rounds": {},
   "hold_states": {
-    "603662": "SW3_RED_TAG"
+    "603662": "SW3_RED_TAG",
+    "001393": "SW3_VWAP_LOSS_GUARD"
   }
 }
