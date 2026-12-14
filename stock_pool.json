@@ -17,10 +17,10 @@
     "fl_signal_close": 15.59,
     "fl_r0_score": 55.3,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "15:21",
     "intraday_last_hm": "00:00",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "07:17",
     "intraday_hit_count": 9
   },
   {
@@ -41,10 +41,10 @@
     "fl_signal_close": 13.3,
     "fl_r0_score": 70.4,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "15:21",
     "intraday_last_hm": "00:00",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "07:17",
     "intraday_hit_count": 9
   },
   {
@@ -71,9 +71,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:19",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 11,
+    "intraday_hit_count": 12,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -123,9 +123,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:03",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 12,
+    "intraday_hit_count": 13,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -158,9 +158,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:26",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 14,
+    "intraday_hit_count": 15,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -189,9 +189,10 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:09",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 13
+    "intraday_hit_count": 14,
+    "is_p1p2_dual": false
   },
   {
     "code": "600821",
@@ -234,16 +235,17 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:09",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 17,
+    "intraday_hit_count": 18,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
     "fl_line": "P1_ZT_LOW",
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 5.4,
-    "fl_r0_score": 68.6
+    "fl_r0_score": 70.6,
+    "is_p1p2_dual": true
   },
   {
     "code": "000572",
@@ -267,9 +269,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 25,
+    "intraday_hit_count": 27,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -295,7 +297,8 @@
     "sys2_cond_ids": [
       "COND_F05_LOCK"
     ],
-    "sys2_score": 90.7
+    "sys2_score": 90.7,
+    "is_p1p2_dual": false
   },
   {
     "code": "600210",
@@ -321,9 +324,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 12,
+    "intraday_hit_count": 13,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -344,8 +347,7 @@
     "res_price": 9.85,
     "fl_line": "P4_QUAD_K3",
     "fl_hits_saved": [
-      "P4_QUAD_K3",
-      "P3_GRAIL_D"
+      "P4_QUAD_K3"
     ],
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 9.54,
@@ -353,16 +355,17 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 15,
+    "intraday_hit_count": 16,
     "signal_pool": "ORTHO_QI",
     "signal_date": "2026-12-14",
     "signal_close": 9.54,
     "signal_score": 51,
     "signal_stop": 9.15,
     "signal_word": "四核2级·正交启",
-    "signal_reason": "主图+强弱雷达"
+    "signal_reason": "主图+强弱雷达",
+    "is_p1p2_dual": false
   },
   {
     "code": "600367",
@@ -382,10 +385,10 @@
     "fl_signal_close": 22.6,
     "fl_r0_score": 59.8,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:36",
     "intraday_last_hm": "00:00",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "07:17",
     "intraday_hit_count": 14
   },
   {
@@ -671,7 +674,7 @@
     "pool_cohort": "YESTERDAY_T1",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "00:00",
+    "intraday_last_hm": "07:17",
     "intraday_dropped_hm": "",
     "intraday_hit_count": 8,
     "today_rescan_hit": true
