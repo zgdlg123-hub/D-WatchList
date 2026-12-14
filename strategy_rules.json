@@ -1,7 +1,7 @@
 {
-  "version": "V45.7_AVATAR_AUTO_APK_ICON_SSOT",
-  "updated_at": "2026-12-14 09:15:00",
-  "description": "V45.7 像换头像一样从手机相册选图全自动换APP图标(离线Canvas 108dp/72dp零黑边17图切图×网页/PWA秒换×云端自动重编v2.1.0原生APK×三星OneUI动态versionCode破缓存&状态栏透明小图标分离) × 完整继承V45.5置顶直选Top5&盘前昨收防错位锁",
+  "version": "V45.8_TOPBAR_GOLDEN_3SLOTS_SSOT",
+  "updated_at": "2026-12-14 12:10:00",
+  "description": "V45.8 顶栏最高置顶「👑黄金三仓 + 2替补(共5只)」第一屏0滚动直看 × 全栈3主仓(👑黄金1仓/🥈黄金2仓/🥉黄金3仓各约1/3仓 + 🔄第1/2替补)排座与6大视图对齐 × 完整继承V45.7相册选图全自动换APP图标&水下真实吃肉≥6%双硬闸",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -144,21 +144,21 @@
   },
   "risk_modes": {
     "conservative": {
-      "max_pos": 2,
+      "max_pos": 3,
       "weights": {
-        "SS": 45,
-        "S": 20,
-        "A": 35,
-        "B": 20
+        "SS": 35,
+        "S": 33,
+        "A": 33,
+        "B": 25
       }
     },
     "balanced_pair": {
       "max_pos": 3,
       "weights": {
-        "SS": 40,
-        "S": 20,
-        "A": 30,
-        "B": 20
+        "SS": 35,
+        "S": 33,
+        "A": 33,
+        "B": 25
       }
     },
     "aggressive": {
@@ -233,10 +233,10 @@
   },
   "four_lines": {
     "enabled": true,
-    "slots_default": 2,
-    "slots_focused": 2,
-    "ranking_mode": "R0_V43_TOP2_MONOTONIC_100",
-    "ranking_note": "V43.0 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前2名直接锁定1号首选/2号次选仓",
+    "slots_default": 3,
+    "slots_focused": 3,
+    "ranking_mode": "R0_V458_TOP3_GOLDEN_MONOTONIC_100",
+    "ranking_note": "V45.8 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前3名直接锁定👑黄金1仓/🥈黄金2仓/🥉黄金3仓，第4~5名为顺位替补",
     "exits": {
       "E4_30_50_2D": {
         "name": "E4收盘止损快刀(+5%冠军)",
@@ -496,7 +496,7 @@
       "second_leg_pct": 0,
       "dip_offset_pct": 0.0,
       "max_slip_pct": 0.3,
-      "rule_cn": "Stage-8铁证废除半仓接针：推荐2仓掐尖(各1/2仓)，09:25~09:29按买带内开盘价+0.1%~+0.2%一次性限价挂单，09:30秒拉超+0.3%滑点立刻撤单不追"
+      "rule_cn": "Stage-8铁证废除半仓接针：默认黄金三仓掐尖(各约1/3仓，顶栏直选共5只含2只顺位替补)，09:25~09:29按买带内开盘价+0.1%~+0.2%一次性限价挂单，09:30秒拉超+0.3%滑点立刻撤单顺延替补"
     },
     "dip_real_space_min_pct": 6.0
   },
@@ -594,8 +594,8 @@
     "enabled": true,
     "veto_score_cap": 49,
     "hard_red_score_cap": 39,
-    "top1_badge": "👑1号首选仓",
-    "top2_badge": "🥈2号次选仓",
+    "top1_badge": "👑黄金1仓",
+    "top2_badge": "🥈黄金2仓",
     "line_prior_bonus": {
       "P2_GAP_K3": 6.0,
       "P4_QUAD_K3": 3.5,
@@ -609,7 +609,8 @@
     "em_inflow_bonus": 2.0,
     "scr_dense_optimal_max": 12.0,
     "scr_medium_max": 16.5,
-    "top_direct_pick_n": 5
+    "top_direct_pick_n": 5,
+    "top3_badge": "🥉黄金3仓"
   },
   "diag_6dim_v43": {
     "enabled": true,
@@ -741,12 +742,14 @@
   "v455_top5_clean_ui": {
     "enabled": true,
     "top_direct_pick_count": 5,
-    "main_slots": 2,
-    "backup_slots": 3,
-    "unique_crown_only_top2": true,
+    "main_slots": 3,
+    "backup_slots": 2,
+    "unique_crown_only_top2": false,
     "dedup_row_fixed_tags": true,
     "show_band_pct_inline": true,
-    "preopen_strict_quote_date_lock": true
+    "preopen_strict_quote_date_lock": true,
+    "unique_crown_top3_golden": true,
+    "topbar_highest_pinned": true
   },
   "v457_avatar_auto_apk": {
     "enabled": true,
@@ -758,5 +761,20 @@
     "separate_status_bar_small_icon": true,
     "monotonic_version_code": true,
     "android_app_version": "2.1.0"
+  },
+  "v458_topbar_golden_3slots": {
+    "enabled": true,
+    "total_display_count": 5,
+    "golden_main_slots": 3,
+    "backup_slots": 2,
+    "per_slot_pos_pct": 33,
+    "pinned_above_four_lines": true,
+    "slot_badges": [
+      "👑 黄金 1 仓",
+      "🥈 黄金 2 仓",
+      "🥉 黄金 3 仓",
+      "🔄 第 1 替补",
+      "🔄 第 2 替补"
+    ]
   }
 }

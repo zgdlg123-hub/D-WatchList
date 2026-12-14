@@ -644,7 +644,7 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
         return {
             "code": "SW3_MAX_DAYS_CLOSE", "prio": 88,
             "headline": f"⏰ [{line_cn}] 满第{hold_days}/{max_hold_days}日快周转期 · 尾盘清仓腾槽({pnl:+.1f}%)",
-            "body": f"已满 SW3 {max_hold_days} 日快周转周期且未封涨停（现价 **{price:.2f}**）｜ {flow_line} ｜ 14:55 前清仓腾出 2 仓槽位迎接新首选股！",
+            "body": f"已满 SW3 {max_hold_days} 日快周转周期且未封涨停（现价 **{price:.2f}**）｜ {flow_line} ｜ 14:55 前清仓腾出黄金三仓槽位迎接新首选股！",
         }
     return None
 
@@ -1012,7 +1012,7 @@ def build_post_close_tomorrow_brief_v454(rows_by_code, holdings, qt_map, trade_d
         lines.append(f"**【💼 在持仓位收盘小结（{len(hold_lines)}只）】**\n" + "\n".join(hold_lines))
     if cands:
         top_n = int((((v98.STRATEGY_RULES.get("v454_dynamic_push_engine") or {}).get("post_close_tomorrow_brief") or {}).get("top_n", 6)))
-        lines.append(f"**【🎯 下一交易日 09:25 三剑备战精选（前{min(len(cands), top_n)}只 · 按2仓掐尖挂单）】**\n" + "\n".join([x[2] for x in cands[:top_n]]))
+        lines.append(f"**【🎯 下一交易日 09:25 三剑备战精选（前{min(len(cands), top_n)}只 · 按黄金三仓掐尖挂单(前3主仓+2替补)）】**\n" + "\n".join([x[2] for x in cands[:top_n]]))
     else:
         lines.append("**【🎯 下一交易日备战】** 今日收盘暂无满足水下真实空间≥6%的纯净三剑新股，明日专注守护现有持仓或盘中真牛信号。")
     return (
@@ -1131,7 +1131,7 @@ def main():
     is_manual_test = bool(TEST_PUSH or EVENT_NAME == "workflow_dispatch")
     is_trading_today = (trade_date == today_str)
     if (not is_manual_test) and (not watch_codes) and not (is_trading_today and now_hm >= 15 * 60) and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
-        print(f"[{now_ts}] V45.7巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
+        print(f"[{now_ts}] V45.8巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
         return
 
     all_quote_codes = sorted(set(watch_codes + list(rows_by_code.keys())[:24]))
@@ -1275,7 +1275,7 @@ def main():
                 sent_map[auc_k] = now_ts
                 sec_lines = []
                 if in_b:
-                    sec_lines.append("**【🟢 竞价已入低吸买带 · 可按2仓掐尖限价挂单】**\n" + "\n".join(in_b))
+                    sec_lines.append("**【🟢 竞价已入低吸买带 · 可按黄金三仓掐尖限价挂单】**\n" + "\n".join(in_b))
                 if wait_pb:
                     sec_lines.append("**【🟡 略高开勿追 · 已开启浅吸/深水甜区/破线V反实时追踪】**\n" + "\n".join(wait_pb))
                 if drop_b:
@@ -1357,7 +1357,7 @@ def main():
 
     if pending_msgs:
         pending_msgs.sort(key=lambda x: x[0], reverse=True)
-        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V45.7 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
+        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V45.8 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
         _g1_lvl = str(g3_gate.get("s1_gate_level") or ("GREEN" if g3_gate.get("allow_open") else "RED"))
         _g2_lvl = str(sh_macro.get("f05_gate_level") or ("GREEN" if sh_macro.get("f05_gate_ok") else "RED"))
         s1_st = "🟢绿灯全仓" if _g1_lvl == "GREEN" else ("🟡黄灯减半仓" if _g1_lvl == "YELLOW" else "🔴红锁停手")
@@ -1367,7 +1367,7 @@ def main():
             md_lines.append(f"#### {hd}\n{bd}\n")
         broadcast_alert(top_title, "\n".join(md_lines))
     else:
-        print(f"[{now_ts}] V45.7巡检完成：持仓 {len(holdings)} 只 / P4P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
+        print(f"[{now_ts}] V45.8巡检完成：持仓 {len(holdings)} 只 / P4P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
 
     if holdings_dirty:
         save_json(HOLDINGS_FILE, holdings)
