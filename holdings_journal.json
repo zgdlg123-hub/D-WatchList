@@ -2,22 +2,24 @@
   "version": "V31.6",
   "records": [
     {
-      "id": "HOLD_2026-12-11_603662",
+      "id": "TRD_1797225159411_603662",
       "code": "603662",
       "name": "柯力传感",
-      "status": "OPEN",
+      "status": "CLOSED",
       "buy_date": "2026-12-11",
       "buy_price": 58.518,
-      "sell_date": "",
-      "sell_price": null,
-      "last_price": 61.65,
+      "sell_date": "2026-12-14",
+      "sell_price": 61.16,
+      "last_price": 61.16,
       "peak_price": 64.7,
       "max_pct": 10.56,
-      "gross_pct": 5.35,
-      "net_pct": 5.15,
+      "gross_pct": 4.51,
+      "net_pct": 4.31,
       "strategy": "首板纯锁·4日撑压/卖半骑龙(-3.5%硬损/+5%可卖半余半保本顺5日线)",
-      "note": "在持实时追踪中",
-      "updated_at": "2026-12-14 10:42:55"
+      "note": "实盘止盈平仓",
+      "updated_at": "2026-12-14 10:42:55",
+      "is_test": false,
+      "closed_at": "2026-12-14 13:12:39"
     },
     {
       "id": "HOLD_2026-12-10_001393",
@@ -247,5 +249,5 @@
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-14 10:42:55"
+  "updated_at": "2026-12-14 13:12:47"
 }
