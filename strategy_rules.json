@@ -1,7 +1,7 @@
 {
-  "version": "V45.8_TOPBAR_GOLDEN_3SLOTS_SSOT",
-  "updated_at": "2026-12-14 12:10:00",
-  "description": "V45.8 顶栏最高置顶「👑黄金三仓 + 2替补(共5只)」第一屏0滚动直看 × 全栈3主仓(👑黄金1仓/🥈黄金2仓/🥉黄金3仓各约1/3仓 + 🔄第1/2替补)排座与6大视图对齐 × 完整继承V45.7相册选图全自动换APP图标&水下真实吃肉≥6%双硬闸",
+  "version": "V45.9_FULL_SYNC_GOLDEN_3SLOTS_SSOT",
+  "updated_at": "2026-12-14 13:20:00",
+  "description": "V45.9 全栈同步黄金三仓(👑1/🥈2/🥉3 + 2替补共5只) × 根治云端Gate三项误报(默认PNG无损清零巧合误报串 + audit_ssot.py Gate-V45.9随包一键同步 + v2.1.0相册换标全绿) × 完整继承V45.8顶栏0滚动置顶、V45.7相册选图全自动换APP图标与水下真实吃肉≥6%双硬闸",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -236,7 +236,7 @@
     "slots_default": 3,
     "slots_focused": 3,
     "ranking_mode": "R0_V458_TOP3_GOLDEN_MONOTONIC_100",
-    "ranking_note": "V45.8 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前3名直接锁定👑黄金1仓/🥈黄金2仓/🥉黄金3仓，第4~5名为顺位替补",
+    "ranking_note": "V45.9 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前3名直接锁定👑黄金1仓/🥈黄金2仓/🥉黄金3仓，第4~5名为顺位替补",
     "exits": {
       "E4_30_50_2D": {
         "name": "E4收盘止损快刀(+5%冠军)",
@@ -776,5 +776,14 @@
       "🔄 第 1 替补",
       "🔄 第 2 替补"
     ]
+  },
+  "v459_full_sync_gate": {
+    "enabled": true,
+    "gate_version": "Gate-V45.9",
+    "zero_toxic_png_clean": true,
+    "audit_ssot_bundled": true,
+    "android_min_version": "2.1.0",
+    "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP",
+    "sync_all_core_files": true
   }
 }

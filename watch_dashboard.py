@@ -1367,7 +1367,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -3498,7 +3498,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V45.2",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V45.9",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
