@@ -1,7 +1,7 @@
 {
-  "version": "V45.9_FULL_SYNC_GOLDEN_3SLOTS_SSOT",
-  "updated_at": "2026-12-14 13:20:00",
-  "description": "V45.9 全栈同步黄金三仓(👑1/🥈2/🥉3 + 2替补共5只) × 根治云端Gate三项误报(默认PNG无损清零巧合误报串 + audit_ssot.py Gate-V45.9随包一键同步 + v2.1.0相册换标全绿) × 完整继承V45.8顶栏0滚动置顶、V45.7相册选图全自动换APP图标与水下真实吃肉≥6%双硬闸",
+  "version": "V46.0_TODAY_TOMORROW_SPLIT_DESK_SSOT",
+  "updated_at": "2026-12-14 15:15:00",
+  "description": "V46.0 作战台今明物理分舱(TodayTomorrowSplitDesk：上舱100%锁今日昨选实盘黄金三仓零跨日串票 × 下舱独立明日备战预演舱盘中默认折叠/15:00盘后自动展开 × 观察休战池按今明cohort物理分账) × 完整继承V45.9 Gate全绿、V45.8顶栏0滚动黄金三仓(3主仓+2替补共5只)、V45.7相册选图自动换APP图标与V45.2水下真实吃肉≥6%双硬闸",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -785,5 +785,18 @@
     "android_min_version": "2.1.0",
     "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP",
     "sync_all_core_files": true
+  },
+  "v460_today_tomorrow_split_desk": {
+    "enabled": true,
+    "gate_version": "Gate-V46.0",
+    "strict_zero_t0_fallback_in_today_top": true,
+    "intraday_tomorrow_desk_default_collapsed": true,
+    "after_hours_auto_expand_tomorrow": true,
+    "tomorrow_golden3_preview_enabled": true,
+    "split_blocked_watch_by_cohort": true,
+    "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP",
+    "android_min_version": "2.1.0",
+    "zero_toxic_png_clean": true,
+    "audit_ssot_bundled": true
   }
 }

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-audit_ssot.py — Gate-V45.9 全栈单一真源(SSOT)十关自动化打假门禁
-版本：V45.9_FULL_SYNC_GOLDEN_3SLOTS_SSOT
+audit_ssot.py — Gate-V46.0 全栈单一真源(SSOT)十关自动化打假门禁
+版本：V46.0_TODAY_TOMORROW_SPLIT_DESK_SSOT
 覆盖：
   [1/10] 配置真源、Python AST 语法、HTML 占位符唯一与 <script>/JS 严格语法校验
   [2/10] 三端 DEFAULT_STRATEGY_RULES 100% 字节级一致与关键字段契约零残留扫描
   [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
   [4/10] 改 1 行全栈自动联动压力测试（热修改 strategy_rules.json 零硬编码校验）
   [5/10] 前端核心真源引擎 SSOT 接入 + 有毒字段 f71 清零（含 PNG base64 零误报）与均价护栏
-  [6/10] V43.0/V45.9 全栈唯一大脑、分排合一、SCR 单峰正向对齐与钉钉 SW3 守护审计
+  [6/10] V43.0/V46.0 全栈唯一大脑、分排合一、SCR 单峰正向对齐与钉钉 SW3 守护审计
   [7/10] V43.0 真六维 100 分单轨制 & 黄金三仓(👑1/🥈2/🥉3 + 2替补共5只)排座门禁
   [8/10] V43.1 全时段买点时钟锁(P1 10:15 / P2&P4 10:30) × 4时段结算 × 实盘可改删账本门禁
   [9/10] V45.2 水下吃肉>=6.0%&收盘距压>=4.0%双硬闸 × 向前分账三合一 × 安卓 v2.1.0 相册换标 Fold8 专版审计
-  [10/10] V45.1~V45.9 云端4倍极速引擎 × 顶栏0滚动置顶黄金三仓 × 个人资产物理隔离门禁
+  [10/10] V45.1~V46.0 云端4倍极速引擎 × 今明物理分舱零串票 × 个人资产物理隔离门禁
 """
 
 import ast
@@ -219,7 +219,7 @@ def parse_semver(ver_str: str):
 
 
 def main():
-    print("审计目标[Gate-V45.9]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=build_android_project.py")
+    print("审计目标[Gate-V46.0]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=build_android_project.py")
 
     # =========================================================================
     # [1/10] 配置真源与前后端语法校验
@@ -232,7 +232,7 @@ def main():
         and "pools" in sr
         and "four_lines" in sr
         and isinstance(sr["four_lines"].get("lines"), dict)
-        and sr_ver.startswith("V45."),
+        and sr_ver.startswith("V46."),
         f"strategy_rules.json 结构完整 (version={sr_ver})",
     )
 
@@ -276,7 +276,7 @@ def main():
     # =========================================================================
     print("\n=== [2/10] 关键字段契约与三端 DEFAULT_STRATEGY_RULES 字节级一致性扫描 ===")
     check('"bbi"' in core_txt, "core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取")
-    check("COMPAT_SCHEMA_VERS" in wd_txt and "V45.9" in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V45.9")
+    check("COMPAT_SCHEMA_VERS" in wd_txt and "V46.0" in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V46.0")
     check("strategy_rules" in wd_txt, "watch_dashboard.py 已将 strategy_rules 打包下发至 data.json")
     check("STATE.strategy_rules" in html_txt or "getStrategyRules()" in html_txt, "dashboard_template.html 已挂载 STRATEGY_RULES 读取器")
     check(
@@ -292,7 +292,7 @@ def main():
     import core_v98
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
-    check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V45.9", f"core_v98.SYSTEM_VERSION 同步为 V45.9 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
+    check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V46.0", f"core_v98.SYSTEM_VERSION 同步为 V46.0 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
 
     # =========================================================================
     # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
@@ -396,17 +396,17 @@ def main():
     check("import sys2_core" not in wd_txt and "import sys2_core" not in hold_txt, "watch_dashboard.py 与 hold_monitor.py 已彻底拔除僵尸模块 sys2_core 依赖")
 
     # =========================================================================
-    # [6/10] V43.0/V45.9 全栈唯一大脑 · 分排合一 · SCR正向 · 钉钉SW3对齐审计
+    # [6/10] V43.0/V46.0 全栈唯一大脑 · 分排合一 · SCR正向 · 钉钉SW3对齐审计
     # =========================================================================
-    print("\n=== [6/10] V43.0/V45.9 全栈唯一大脑 · 分排合一 · SCR 单峰正向 · 钉钉 SW3 对齐审计 ===")
+    print("\n=== [6/10] V43.0/V46.0 全栈唯一大脑 · 分排合一 · SCR 单峰正向 · 钉钉 SW3 对齐审计 ===")
     check("unified_scoring_v43" in sr and "diag_6dim_v43" in sr, "strategy_rules.json 已挂载 unified_scoring_v43 与 diag_6dim_v43 唯一宪法配置")
     check(
         "function getUnifiedStockVerdict" in html_txt
         and "function getCanonicalMarketClock" in html_txt
         and "function hydrateStockLocalFast" in html_txt,
-        "V42/V43/V45.9 唯一0~100评分大脑 + A股真实交易时钟 + 全站零打架契约 100% 就绪",
+        "V42/V43/V46.0 唯一0~100评分大脑 + A股真实交易时钟 + 全站零打架契约 100% 就绪",
     )
-    check("SW3_MA5_H35" in hold_txt and "V45.9" in hold_txt, "hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 单一真源并同步 V45.9")
+    check("SW3_MA5_H35" in hold_txt and "V46.0" in hold_txt, "hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 单一真源并同步 V46.0")
 
     # =========================================================================
     # [7/10] V43.0 真六维 100 分单轨制 & V45.8/V45.9 黄金三仓(3主仓+2替补共5只)排座门禁
@@ -425,12 +425,23 @@ def main():
         and "黄金3仓" in html_txt,
         "顶栏 #topGolden3Wrap 0滚动置顶 + 黄金三仓(👑1/🥈2/🥉3) + 2替补(共5只)全栈排座 100% 对齐",
     )
-    v459_gate_cfg = sr.get("v459_full_sync_gate") or {}
+    v460_cfg = sr.get("v460_today_tomorrow_split_desk") or {}
     check(
-        bool(v459_gate_cfg.get("enabled"))
-        and v459_gate_cfg.get("gate_version") == "Gate-V45.9"
-        and v459_gate_cfg.get("golden_slots_mode") == "TOP3_GOLDEN_PLUS_2BACKUP",
-        "strategy_rules.json 已固化 v459_full_sync_gate 黄金三仓 + Gate-V45.9 契约",
+        bool(v460_cfg.get("enabled"))
+        and v460_cfg.get("gate_version") == "Gate-V46.0"
+        and bool(v460_cfg.get("strict_zero_t0_fallback_in_today_top"))
+        and bool(v460_cfg.get("intraday_tomorrow_desk_default_collapsed"))
+        and v460_cfg.get("golden_slots_mode") == "TOP3_GOLDEN_PLUS_2BACKUP",
+        "strategy_rules.json 已固化 v460_today_tomorrow_split_desk 今明物理分舱 + 黄金三仓 + Gate-V46.0 契约",
+    )
+    check(
+        "function getTomorrowGoldenTop5CandidatesJs" in html_txt
+        and "function buildV460TomorrowGoldenPreviewHtml" in html_txt
+        and "function toggleV460TomorrowDeskFold" in html_txt
+        and 'id="secWrap_tomorrow_prep_desk"' in html_txt
+        and "let V460_TOMORROW_DESK_OPEN = false;" in html_txt
+        and "isFallbackT0" not in html_txt,
+        "V46.0 作战台今明物理分舱(上舱100%锁昨选零isFallbackT0串票 × 下舱明日备战默认折叠/盘后展开 × 观察池分账)全绿",
     )
 
     # =========================================================================
@@ -485,14 +496,14 @@ def main():
     )
 
     # =========================================================================
-    # [10/10] V45.1~V45.9 云端极速引擎 × 相册换标继承 × 个人资产绝对隔离门禁
+    # [10/10] V45.1~V46.0 云端极速引擎 × 相册换标继承 × 个人资产绝对隔离门禁
     # =========================================================================
-    print("\n=== [10/10] V45.1~V45.9 云端极速引擎 × 相册选图自动换标 × 个人资产物理隔离门禁 ===")
+    print("\n=== [10/10] V45.1~V46.0 云端极速引擎 × 相册选图自动换标 × 个人资产物理隔离门禁 ===")
     check(
         "openV457AvatarIconModal" in html_txt
         and "handleV457AvatarFilePick" in html_txt
         and "runV457ApplyAvatarAndBuildApk" in html_txt,
-        "V45.7/V45.9 像换微信头像一样相册选图全自动换 APP 图标引擎 100% 完好继承",
+        "V45.7~V46.0 像换微信头像一样相册选图全自动换 APP 图标引擎 100% 完好继承",
     )
     protected_required = [
         "stock_pool.json",
@@ -509,7 +520,7 @@ def main():
     )
     check(
         "est_turn" in wd_txt and "COMPAT_SCHEMA_VERS" in wd_txt,
-        "V45.1~V45.9 云端4倍极速引擎 + 早盘换手折算 + 四线共选/可用/观察三账合一全栈就绪",
+        "V45.1~V46.0 云端4倍极速引擎 + 早盘换手折算 + 今明物理分舱三账合一全栈就绪",
     )
 
     print("\n================================================================")
@@ -519,7 +530,7 @@ def main():
             print(f"  {idx}. {item}")
         sys.exit(1)
     else:
-        print("✅ Gate-V45.9 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")
+        print("✅ Gate-V46.0 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")
         sys.exit(0)
 
 
