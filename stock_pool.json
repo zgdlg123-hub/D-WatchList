@@ -180,7 +180,7 @@
       "P4_QUAD_K3"
     ],
     "fl_signal_date": "2026-12-14",
-    "fl_signal_close": 20.0,
+    "fl_signal_close": 20,
     "fl_r0_score": 72.5,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "OLD",
@@ -330,7 +330,7 @@
     "added_date": "2026-12-14",
     "hit_times": 1,
     "v98_tag": "🥇P4四核起势·深绿主战",
-    "def_price": 11.0,
+    "def_price": 11,
     "res_price": 11.96,
     "fl_line": "P4_QUAD_K3",
     "fl_hits_saved": [
@@ -386,7 +386,7 @@
     ],
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 8.05,
-    "fl_r0_score": 62.0,
+    "fl_r0_score": 62,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "OLD",
     "intraday_first_hm": "10:26",
@@ -427,7 +427,7 @@
     "hit_times": 1,
     "v98_tag": "🥇P4四核起势·深绿主战",
     "def_price": 32.18,
-    "res_price": 35.0,
+    "res_price": 35,
     "fl_line": "P4_QUAD_K3",
     "fl_hits_saved": [
       "P4_QUAD_K3"
@@ -482,7 +482,7 @@
     ],
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 5.76,
-    "fl_r0_score": 79.0,
+    "fl_r0_score": 79,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "OLD",
     "intraday_first_hm": "10:09",
@@ -606,8 +606,8 @@
         "code": "600821",
         "name": "金开新能",
         "close": 5.4,
-        "score": 89.0,
-        "final_score": 89.0,
+        "score": 89,
+        "final_score": 89,
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 4.11,
         "pos_250": 10.6,
@@ -627,7 +627,7 @@
     ],
     "sys2_signal_date": "2026-12-14",
     "sys2_signal_close": 5.4,
-    "sys2_score": 89.0,
+    "sys2_score": 89,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:09",
@@ -728,7 +728,7 @@
     ],
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 18.65,
-    "fl_r0_score": 79.0,
+    "fl_r0_score": 79,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
@@ -817,7 +817,7 @@
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 6.58,
-    "fl_r0_score": 41.0
+    "fl_r0_score": 41
   },
   {
     "code": "600376",
@@ -885,7 +885,7 @@
     ],
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 35.74,
-    "fl_r0_score": 64.0,
+    "fl_r0_score": 64,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
@@ -926,7 +926,7 @@
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 16.73,
-    "fl_r0_score": 56.0
+    "fl_r0_score": 56
   },
   {
     "code": "603308",
@@ -1232,7 +1232,7 @@
     ],
     "fl_signal_date": "2026-12-11",
     "fl_signal_close": 3.39,
-    "fl_r0_score": 64.0,
+    "fl_r0_score": 64,
     "sys2_signal_date": "2026-12-11",
     "sys2_signal_close": 3.39,
     "pool_cohort": "YESTERDAY_T1",
@@ -1326,7 +1326,7 @@
     ],
     "fl_signal_date": "2026-12-11",
     "fl_signal_close": 15.96,
-    "fl_r0_score": 71.0,
+    "fl_r0_score": 71,
     "sys2_signal_date": "2026-12-11",
     "sys2_signal_close": 15.96,
     "pool_cohort": "YESTERDAY_T1",
@@ -1342,12 +1342,12 @@
         "code": "605011",
         "name": "杭州热电",
         "close": 15.96,
-        "score": 89.0,
-        "final_score": 89.0,
+        "score": 89,
+        "final_score": 89,
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 3.38,
         "pos_250": 23.9,
-        "gain60": 18.0,
+        "gain60": 18,
         "udv10": 1.51,
         "stop_hard_px": 15.09,
         "exit_mode": "M4"
@@ -1471,7 +1471,7 @@
     ],
     "fl_signal_date": "2026-12-11",
     "fl_signal_close": 2.5,
-    "fl_r0_score": 57.0,
+    "fl_r0_score": 57,
     "pool_cohort": "YESTERDAY_T1",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
@@ -1901,57 +1901,5 @@
     },
     "hold_dd_pct": 3.5,
     "pool_cohort": "YESTERDAY_T1"
-  },
-  {
-    "code": "603662",
-    "name": "柯力传感",
-    "group": "🔷首板纯锁·挂-2.5%深吸",
-    "source": "auto_sys2",
-    "added_date": "2026-12-10",
-    "hit_times": 1,
-    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
-    "def_price": 56.97,
-    "res_price": 80.84,
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-10",
-    "sys2_signal_close": 60.24,
-    "sys2_score": 88.3,
-    "real_industry": "通用设备",
-    "hold_cost": 58.518,
-    "hold_peak": 64.7,
-    "hold_date": "2026-12-11",
-    "hold_strategy_id": "sys2_v193",
-    "exit_profile": {
-      "strategy_id": "sys2_v193",
-      "cond_id": "COND_F05_LOCK",
-      "rule_id": "sys2_v278_half",
-      "rule_cn": "首板纯锁·4日撑压/卖半骑龙(-3.5%硬损/+5%可卖半余半保本顺5日线)"
-    },
-    "hold_dd_pct": 3.5,
-    "pool_cohort": "YESTERDAY_T1",
-    "sys2_last_hits": [
-      {
-        "cond_id": "COND_F05_LOCK",
-        "code": "603662",
-        "name": "柯力传感",
-        "close": 60.24,
-        "score": 88.3,
-        "final_score": 88.3,
-        "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 5.74,
-        "pos_250": 49.3,
-        "gain60": 22.2,
-        "udv10": 1.43,
-        "stop_hard_px": 56.97,
-        "exit_mode": "M4",
-        "hist_dark_audit": {
-          "passed": true,
-          "summary": "暗盘历史无异常",
-          "days": 0
-        }
-      }
-    ]
   }
 ]
