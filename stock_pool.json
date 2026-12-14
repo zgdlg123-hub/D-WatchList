@@ -1878,28 +1878,5 @@
     "fl_signal_date": "2026-12-11",
     "fl_signal_close": 125.09,
     "fl_r0_score": 62.7
-  },
-  {
-    "code": "001393",
-    "name": "维通利",
-    "group": "🥇四核1级·最强(低灯启)",
-    "source": "auto",
-    "added_date": "2026-12-10",
-    "hit_times": 1,
-    "v98_tag": "🥇四核1级·最强｜胜62.5%·回撤-5.8%",
-    "def_price": 36.09,
-    "res_price": 39.17,
-    "real_industry": "电网设备",
-    "hold_cost": 37.71,
-    "hold_peak": 38.14,
-    "hold_date": "2026-12-10",
-    "hold_strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_s1a_t1buf",
-      "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
-    },
-    "hold_dd_pct": 3.5,
-    "pool_cohort": "YESTERDAY_T1"
   }
 ]
