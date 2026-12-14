@@ -1,7 +1,7 @@
 {
-  "version": "V45.5_TOP5_DIRECT_PICK_PREOPEN_REF_SSOT",
-  "updated_at": "2026-12-14 05:10:00",
-  "description": "V45.5 置顶今日实盘直选Top5总卡(2主仓+3替补·盘中状态呼吸灯) × 盘前00:00~09:15跨日昨收基准价&真实距压防错位锁 × 唯一皇冠制&每行重复标签大减负 × 全站大白话&买带附涨跌幅 × 右侧空间防切字",
+  "version": "V45.7_AVATAR_AUTO_APK_ICON_SSOT",
+  "updated_at": "2026-12-14 09:15:00",
+  "description": "V45.7 像换头像一样从手机相册选图全自动换APP图标(离线Canvas 108dp/72dp零黑边17图切图×网页/PWA秒换×云端自动重编v2.1.0原生APK×三星OneUI动态versionCode破缓存&状态栏透明小图标分离) × 完整继承V45.5置顶直选Top5&盘前昨收防错位锁",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -689,7 +689,7 @@
     "p1_breakout_scr_max": 16.0,
     "true_bull_confidence_card": true,
     "fold8_narrow_breakpoint_px": 480,
-    "android_app_version": "2.0.0"
+    "android_app_version": "2.1.0"
   },
   "v451_cloud_turbo_detail": {
     "gh_actions_direct_qq": true,
@@ -747,5 +747,16 @@
     "dedup_row_fixed_tags": true,
     "show_band_pct_inline": true,
     "preopen_strict_quote_date_lock": true
+  },
+  "v457_avatar_auto_apk": {
+    "enabled": true,
+    "schema": "DWL_CUSTOM_ICON_V457",
+    "repo_icon_json": "app_custom_icon.json",
+    "web_icon_json": "docs/custom_app_icon.json",
+    "adaptive_canvas_dp": 108,
+    "safe_zone_dp": 72,
+    "separate_status_bar_small_icon": true,
+    "monotonic_version_code": true,
+    "android_app_version": "2.1.0"
   }
 }

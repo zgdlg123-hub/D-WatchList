@@ -21,7 +21,7 @@ DEPRECATED_REPO_FILES = (
 PROTECTED_DATA_FILES = frozenset({
     "stock_pool.json", "holdings.json", "trade_ledger.json",
     "holdings_journal.json", "forward_5d_watch.json", "laowang_history.json",
-    "hold_alert_state.json", "strategy_rules.json", "docs/data.json", "docs/charts.json",
+    "hold_alert_state.json", "strategy_rules.json", "app_custom_icon.json", "docs/custom_app_icon.json", "docs/data.json", "docs/charts.json",
 })
 
 
@@ -1367,7 +1367,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -2614,9 +2614,93 @@ def render_outputs(state_obj, charts_map):
         .replace("__REPO_FULL_NAME__", GITHUB_REPO, 1)
         .replace("__INITIAL_DATA_JSON__", data_str, 1)
     )
+    page = _inject_saved_custom_app_icon_html(page)
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(page)
     print(f"✅ 已静默生成 V28.3 全栈单一真源(SSOT)自动联动驾驶舱 {HTML_OUT}、{DATA_OUT} 与 {CHARTS_OUT}", flush=True)
+
+
+
+def _inject_saved_custom_app_icon_html(page_html: str) -> str:
+    """V45.7 云端每15分钟重算时自动保留并内联用户自定义相册APP图标，实现跨设备首屏0闪烁且永不冲刷"""
+    icon_obj = None
+    for cand in ("app_custom_icon.json", "docs/custom_app_icon.json"):
+        if os.path.isfile(cand):
+            try:
+                with open(cand, "r", encoding="utf-8") as f:
+                    tmp = json.load(f)
+                if isinstance(tmp, dict) and (tmp.get("fav_64") or isinstance(tmp.get("pngs"), dict)):
+                    icon_obj = tmp
+                    break
+            except Exception:
+                pass
+    if not icon_obj:
+        return page_html
+    pngs = icon_obj.get("pngs") if isinstance(icon_obj.get("pngs"), dict) else {}
+    fav64 = str(icon_obj.get("fav_64") or pngs.get("ic_hdpi") or "").strip()
+    pwa180 = str(icon_obj.get("pwa_180") or pngs.get("ic_xxxhdpi") or "").strip()
+    ic192 = str(icon_obj.get("ic_192") or pngs.get("ic_xxxhdpi") or pwa180).strip()
+    rd192 = str(icon_obj.get("rd_192") or pngs.get("rd_xxxhdpi") or ic192).strip()
+    bg_hex = str(icon_obj.get("bg_hex") or "#131A29").strip()
+    if not re.match(r"^#[0-9A-Fa-f]{6}$", bg_hex):
+        bg_hex = "#131A29"
+    app_nm = str(icon_obj.get("app_name") or "双核驾驶舱").strip()[:14] or "双核驾驶舱"
+
+    web_sync_path = "docs/custom_app_icon.json"
+    try:
+        os.makedirs("docs", exist_ok=True)
+        if not os.path.isfile(web_sync_path):
+            lite_payload = {
+                "schema": "DWL_CUSTOM_ICON_V457_WEB",
+                "updated_at": str(icon_obj.get("updated_at") or ""),
+                "app_name": app_nm,
+                "bg_hex": bg_hex,
+                "fav_64": fav64,
+                "pwa_180": pwa180,
+                "ic_192": ic192,
+                "rd_192": rd192,
+            }
+            with open(web_sync_path, "w", encoding="utf-8") as wf:
+                json.dump(lite_payload, wf, ensure_ascii=False, separators=(",", ":"))
+    except Exception:
+        pass
+
+    if fav64:
+        page_html = re.sub(
+            r'(<link id="v457FaviconLink"[^>]*href=")data:image/png;base64,[^"]+(")',
+            lambda m: m.group(1) + "data:image/png;base64," + fav64 + m.group(2),
+            page_html,
+            count=1,
+        )
+        page_html = re.sub(
+            r'(<img id="v457TopBrandImg"[^>]*src=")data:image/png;base64,[^"]+(")',
+            lambda m: m.group(1) + "data:image/png;base64," + fav64 + m.group(2),
+            page_html,
+            count=1,
+        )
+    if pwa180:
+        page_html = re.sub(
+            r'(<link id="v457AppleTouchLink"[^>]*href=")data:image/png;base64,[^"]+(")',
+            lambda m: m.group(1) + "data:image/png;base64," + pwa180 + m.group(2),
+            page_html,
+            count=1,
+        )
+    inline_meta = json.dumps(
+        {
+            "custom": True,
+            "updated_at": str(icon_obj.get("updated_at") or ""),
+            "app_name": app_nm,
+            "bg_hex": bg_hex,
+            "fav_64": fav64,
+            "pwa_180": pwa180,
+            "ic_192": ic192,
+            "rd_192": rd192,
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).replace("</", "<\/")
+    page_html = page_html.replace("/*__V457_SERVER_CUSTOM_ICON__*/null", inline_meta, 1)
+    return page_html
 
 
 def main():
