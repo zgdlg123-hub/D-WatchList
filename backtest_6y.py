@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-V46.7_TRUE6Y_ZERO_LOSS_RESONANCE — 25号首席组合数学 · 真·零丢数满血6年(2021~2026)全主板双共振(P1+P2 vs P2+P4)与纯三线终审引擎
-（彻底物理铲除P3 · 根治跨段静默截断/尾部丢数/漏分片三大隐患 · 双共振同台对决 + 全市场T+1真实锁槽账户曲线 · 纯标准库Merge）
+V46.8_TRUE6Y_2SLOT_PK — 25号首席组合数学 × 12号仓位管理 × 18号账户回测师
+真·零丢数满血6年(2021~2026)全主板「2仓锁槽复利与逐日盯市最大回撤 10组正交PK」终审引擎
+（100% 兼容 V46.2/V46.6 与 V46.7 仓库底座 · 零触碰实盘配置与个人持仓账本 · 纯标准库 Merge）
 
-V46.7 核心升级：
-1. 【四重零丢数硬保障（杜绝任何静默截断与漏股）】：
-   - 废除旧版腾讯4段拼接中 `(d_first - d_start).days > 50: break` 与单段偶发空包即停止的历史断代 Bug，改为跨段探底核验（长停牌股0断代）+ 双节点5次指数退避重试；
-   - 新增「第二轮低并发冷静补拉队列(workers=4)」：首轮高并发下任何网络抖动失败个股自动二次补拉，确保有效主板漏股数 = 0；
-   - 放开主循环尾部 10 日硬截断，按真实持仓周期逐笔校验至最新交易日；基于 fqt=0 真实分币因果识别并屏蔽历史 ST(±5%涨跌停)戴帽期，同时纳入现ST股的历史非ST正常期消除幸存者偏差；
-   - Merge 阶段强校验分片完整度与全市场应扫/实扫/补拉/漏股台账，在战报第〇章公开透明公示。
-2. 【P1+P2 铁血双剑共振 vs P2+P4 双共振 vs 纯单线 6年正面对决】：
-   - 解锁此前被 `(~zt)` 与 `[攻]/[突]` 双重互斥卡死的「P1+P2 跳空不补强首板双共振」，同台测试标准版/宽口径/严苛版、P1严买带(-2.5%~-1.0%) vs P2宽买带(-3.5%~0.0%)；
-   - 同口径拆分 P2+P4 双共振、P2(全量/K>=3/纯单线)、P1(全量/全周5日/非跳空普通板)、P4(全量/K>=2/纯单线)，输出 2021~2026 逐年胜率、均益、Wilson95、PF 与大面率。
-3. 【全市场跨20分片 T+1 真实锁槽账户 6 年净值曲线与最大回撤终审】：
-   - 分片无损导出轻量级逐日信号截面，Merge 阶段还原 2021~2026 每日全市场真实共振 K 值与 3仓(各1/3)/2仓(各1/2) T+1 锁槽周转，正面对决 6 大排座架构。
+V46.8 锁槽账户仿真三大打假根治 + 10组(PK0~PK8)正交对决：
+1. 【根治平仓当日上午穿越复买水分】：
+   - 主表锁定「14:55/盘中卖出 → 次晨09:25腾槽 (free_at = buy_pos + dy + 1)」，杜绝下午卖出的钱穿越回当天上午09:25买新票；
+   - 同步输出「旧口径平仓当日即换 (free_at = buy_pos + dy)」与「3仓分仓对照表」，定量剥离时序穿越水分。
+2. 【补齐早盘盘中回踩入带 + 真实资金池现金守恒 + 逐日收盘盯市(MTM)最大回撤】：
+   - 严格按真实成交时序：09:25竞价直入带优先锁槽(Phase 0) → 剩余空槽按(战线优先级, R0分)接早盘回踩入带限价单(Phase 1) → 空槽替补T+2洗盘单(Phase 2/3)；
+   - 追踪每笔订单从买入首日(T+0收盘浮盈亏)至平仓日的完整逐日盯市序列，精确计算每日收盘「闲置现金 + 在途双槽市值」真实最大回撤。
+3. 【10组(PK0~PK8)单变量消融与合体终审】：
+   - 同台对决：PK0(纯09:25竞价) / PK1(现行T+1浅水基准·卡K) / PK1b(对齐实盘看板P2不卡K) / PK2(仅P2卖半放宽+5.0%) /
+     PK3(T+2洗盘仅补空槽·零抢T+1) / PK4(T+2与T+1同权抢槽) / PK5(T+2补空槽+P2卖半+5.0%合体) /
+     PK6(P1+P2双剑置顶+P2不卡K+T+2补槽+P2卖半+5.0%) / PK7(反面:放行水上0~2%追高) / PK8(反面:放行P4盘中-6%接针)。
 """
 
 import os
@@ -30,7 +31,7 @@ import subprocess
 
 
 FRICTION_PCT = 0.20
-SHARD_MAGIC = "V467_TRUE6Y_ZEROLOSS_SHARD_V8"
+SHARD_MAGIC = "V468_TRUE6Y_2SLOT_PK_SHARD_V9"
 
 # 4段重叠窗口（最新 -> 最早，每段 < 510 交易日远低于腾讯 640 根上限；25天重叠用于 qfq 无缝连续性校准，含2019-06~2020全年筹码/年线预热）
 QQ_CHUNKS_6Y = [
@@ -485,13 +486,31 @@ def sim_fix_hold(entry_px_qfq, buy_idx, hold_h, O_q, H_q, L_q, C_q, is_dt_raw, s
     return (C_q[k_end] / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, (k_end - buy_idx)
 
 
-def sim_sw_h(
+def sim_sw_h_path(
     entry_px_qfq, buy_idx, max_hold, O_q, H_q, L_q, C_q, ma5_q, is_zt_raw, is_dt_raw,
     split_pct=3.5, tp_pct=10.0, be_pct=0.3, nuke_pct=6.5, close_stop_pct=3.0, use_ma5_trail=True,
 ):
+    """返回 (final_ret_pct, hold_days, mtm_close_rets):
+    - final_ret_pct / hold_days 与原 sim_sw_h 逐帧 0.000000 对齐；
+    - mtm_close_rets 长度为 hold_days + 1，记录 d_step=0(买入当日收盘) 至 d_step=hold_days(平仓结算) 的逐日盯市收益率(%)。
+    """
     n = len(C_q)
     if entry_px_qfq <= 0 or buy_idx + 1 >= n:
-        return None, 0
+        return None, 0, None
+    half_entry_fric = FRICTION_PCT * 0.5
+    three_q_fric = FRICTION_PCT * 0.75
+    mtm = [round((C_q[buy_idx] / entry_px_qfq - 1.0) * 100.0 - half_entry_fric, 3)]
+
+    def _finalize(ret_v, step_v):
+        step_i = max(1, int(step_v))
+        while len(mtm) < step_i:
+            idx_fill = min(n - 1, buy_idx + len(mtm))
+            mtm.append(round((C_q[idx_fill] / entry_px_qfq - 1.0) * 100.0 - half_entry_fric, 3))
+        if len(mtm) > step_i:
+            del mtm[step_i:]
+        mtm.append(round(float(ret_v), 3))
+        return float(ret_v), step_i, mtm
+
     half_sold = False
     half1_ret = 0.0
     half2_ret = None
@@ -511,13 +530,18 @@ def sim_sw_h(
         m5v = ma5_q[k]
         m5k = m5v if (m5v is not None and m5v == m5v) else 0.0
         if is_dt_raw[k] and abs(hk - lk) <= max(0.01, ck * 0.001):
+            cur_c_ret = (ck / entry_px_qfq - 1.0) * 100.0
+            if half_sold:
+                mtm.append(round(0.5 * half1_ret + 0.5 * cur_c_ret - three_q_fric, 3))
+            else:
+                mtm.append(round(cur_c_ret - half_entry_fric, 3))
             d_step += 1
             continue
         if not half_sold:
             if ok <= nuke_px or ok >= gap_take_px:
-                return (ok / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, d_step
+                return _finalize((ok / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, d_step)
             if lk <= nuke_px and (ck < ok or ok < entry_px_qfq * 0.98):
-                return (nuke_px / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, d_step
+                return _finalize((nuke_px / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, d_step)
             if hk >= split_px:
                 fill1 = max(ok, split_px)
                 half1_ret = (fill1 / entry_px_qfq - 1.0) * 100.0
@@ -526,6 +550,8 @@ def sim_sw_h(
                     half2_ret = (max(ok, tp_px) / entry_px_qfq - 1.0) * 100.0
                     break
                 if is_zt_raw[k]:
+                    cur_c_ret = (ck / entry_px_qfq - 1.0) * 100.0
+                    mtm.append(round(0.5 * half1_ret + 0.5 * cur_c_ret - three_q_fric, 3))
                     d_step += 1
                     continue
                 if ck <= be_px:
@@ -534,11 +560,14 @@ def sim_sw_h(
                 if d_step >= max_hold or (use_ma5_trail and m5k > 0 and ck < m5k):
                     half2_ret = (ck / entry_px_qfq - 1.0) * 100.0
                     break
+                cur_c_ret = (ck / entry_px_qfq - 1.0) * 100.0
+                mtm.append(round(0.5 * half1_ret + 0.5 * cur_c_ret - three_q_fric, 3))
             else:
                 if lk <= nuke_px:
-                    return (nuke_px / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, d_step
+                    return _finalize((nuke_px / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, d_step)
                 if ck <= close_stop_px or d_step >= max_hold:
-                    return (ck / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, d_step
+                    return _finalize((ck / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, d_step)
+                mtm.append(round((ck / entry_px_qfq - 1.0) * 100.0 - half_entry_fric, 3))
         else:
             if ok <= be_px:
                 half2_ret = (ok / entry_px_qfq - 1.0) * 100.0
@@ -550,11 +579,15 @@ def sim_sw_h(
                 half2_ret = (be_px / entry_px_qfq - 1.0) * 100.0
                 break
             if is_zt_raw[k]:
+                cur_c_ret = (ck / entry_px_qfq - 1.0) * 100.0
+                mtm.append(round(0.5 * half1_ret + 0.5 * cur_c_ret - three_q_fric, 3))
                 d_step += 1
                 continue
             if d_step >= max_hold or (use_ma5_trail and m5k > 0 and ck < m5k):
                 half2_ret = (ck / entry_px_qfq - 1.0) * 100.0
                 break
+            cur_c_ret = (ck / entry_px_qfq - 1.0) * 100.0
+            mtm.append(round(0.5 * half1_ret + 0.5 * cur_c_ret - three_q_fric, 3))
         d_step += 1
 
     if half_sold:
@@ -562,9 +595,21 @@ def sim_sw_h(
             last_k = min(n - 1, buy_idx + max_hold)
             half2_ret = (C_q[last_k] / entry_px_qfq - 1.0) * 100.0
             last_step = max(1, last_k - buy_idx)
-        return 0.5 * half1_ret + 0.5 * half2_ret - FRICTION_PCT, last_step
+        return _finalize(0.5 * half1_ret + 0.5 * half2_ret - FRICTION_PCT, last_step)
     last_k = min(n - 1, buy_idx + max_hold)
-    return (C_q[last_k] / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, max(1, last_k - buy_idx)
+    return _finalize((C_q[last_k] / entry_px_qfq - 1.0) * 100.0 - FRICTION_PCT, max(1, last_k - buy_idx))
+
+
+def sim_sw_h(
+    entry_px_qfq, buy_idx, max_hold, O_q, H_q, L_q, C_q, ma5_q, is_zt_raw, is_dt_raw,
+    split_pct=3.5, tp_pct=10.0, be_pct=0.3, nuke_pct=6.5, close_stop_pct=3.0, use_ma5_trail=True,
+):
+    rt, dy, _ = sim_sw_h_path(
+        entry_px_qfq, buy_idx, max_hold, O_q, H_q, L_q, C_q, ma5_q, is_zt_raw, is_dt_raw,
+        split_pct=split_pct, tp_pct=tp_pct, be_pct=be_pct, nuke_pct=nuke_pct,
+        close_stop_pct=close_stop_pct, use_ma5_trail=use_ma5_trail,
+    )
+    return rt, dy
 
 
 def eval_p4_deep_signal(
@@ -745,6 +790,392 @@ def eval_p4_deep_signal(
                         if rt is None:
                             continue
                         acc_add(p4_deep_acc, f"CUM|W{w}|C{cd}|{xm}|h{h}|{yr_m}", rt, dy)
+
+
+def simulate_2slot_pk_matrix(signal_events, all_trade_dates):
+    """V46.8 核心终审引擎：6年真实 2仓(各1/2)/3仓(各1/3) T+1锁槽复利与逐日盯市(MTM)最大回撤 10组正交 PK"""
+    valid_evs = []
+    for ev in (signal_events or []):
+        if isinstance(ev, list) and len(ev) >= 13 and str(ev[1])[:10] >= "2021-01-01":
+            valid_evs.append(ev)
+
+    t1_by_date = {}
+    t2_by_date = {}
+    deep_by_date = {}
+    daily_k_map = {}
+
+    for uid, ev in enumerate(valid_evs):
+        bd1 = str(ev[1])[:10]
+        t1_by_date.setdefault(bd1, []).append((uid, ev))
+        if len(ev) >= 18 and ev[17] is not None:
+            bd2 = str(ev[17][0])[:10]
+            if bd2 >= "2021-01-01":
+                t2_by_date.setdefault(bd2, []).append((uid, ev, ev[17]))
+        if len(ev) >= 19 and ev[18] is not None:
+            bdd = str(ev[18][0])[:10]
+            if bdd >= "2021-01-01":
+                deep_by_date.setdefault(bdd, []).append((uid, ev, ev[18]))
+
+    for bd, items in t1_by_date.items():
+        p2_ok = sum(
+            1 for _, e in items
+            if (int(e[3]) & BIT_P2) and (int(e[6]) in (2, 3, 4, 5)) and (-3.5 <= float(e[5]) <= 0.0) and (e[9] is not None)
+        )
+        p4_ok = sum(
+            1 for _, e in items
+            if (int(e[3]) & BIT_P4) and (not (int(e[3]) & BIT_MKT_FREEZE)) and (-3.5 <= float(e[5]) <= -1.0) and (e[11] is not None)
+        )
+        daily_k_map[bd] = (p2_ok, p4_ok)
+
+    def _norm_path(p_obj, fallback_ret=None, fallback_dy=0):
+        if isinstance(p_obj, list) and len(p_obj) >= 2 and p_obj[0] is not None:
+            rt = float(p_obj[0])
+            dy = max(1, int(p_obj[1]))
+            mtm = list(p_obj[2]) if (len(p_obj) >= 3 and isinstance(p_obj[2], list) and len(p_obj[2]) >= 2) else ([0.0] * dy + [rt])
+            return rt, dy, mtm
+        if fallback_ret is not None:
+            rt = float(fallback_ret)
+            dy = max(1, int(fallback_dy))
+            return rt, dy, ([0.0] * dy + [rt])
+        return None
+
+    def _extract_t1_leg(ev, line_kind, use_p2_sw50=False, auction_only=False):
+        if line_kind == "P2":
+            leg = ev[14] if len(ev) >= 15 else None
+            if isinstance(leg, list) and len(leg) >= 3:
+                ph = int(leg[0])
+                if auction_only and ph != 0:
+                    return None
+                p_use = leg[2] if use_p2_sw50 else leg[1]
+                np_res = _norm_path(p_use)
+                return (ph, np_res) if np_res else None
+            if -3.5 <= float(ev[5]) <= 0.0 and ev[9] is not None:
+                return (0, _norm_path(None, ev[9], ev[10]))
+            return None
+        if line_kind == "P4":
+            leg = ev[15] if len(ev) >= 16 else None
+            if isinstance(leg, list) and len(leg) >= 2:
+                ph = int(leg[0])
+                if auction_only and ph != 0:
+                    return None
+                np_res = _norm_path(leg[1])
+                return (ph, np_res) if np_res else None
+            if -3.5 <= float(ev[5]) <= -1.0 and ev[11] is not None:
+                return (0, _norm_path(None, ev[11], ev[12]))
+            return None
+        if line_kind == "P1":
+            leg = ev[13] if len(ev) >= 14 else None
+            if isinstance(leg, list) and len(leg) >= 2:
+                ph = int(leg[0])
+                if auction_only and ph != 0:
+                    return None
+                np_res = _norm_path(leg[1])
+                return (ph, np_res) if np_res else None
+            if -2.5 <= float(ev[5]) <= -1.0 and ev[7] is not None:
+                return (0, _norm_path(None, ev[7], ev[8]))
+            return None
+        return None
+
+    pk_specs = [
+        ("PK0_AUC0925_ONLY",    "PK0 [纯竞价免盯盘] 仅T+1 09:25直入买带(不接回踩) × 全线SW3(+3.5%卖半)"),
+        ("PK1_BASE_T1_DIP",     "PK1 [现行实盘基准] 仅T+1浅水(09:25优先+空槽接回踩) × 全线SW3 [P2卡K>=3]"),
+        ("PK1B_BASE_P2_NOK",    "PK1b[看板对齐基准] 仅T+1浅水(09:25优先+回踩) × 全线SW3 [解除P2 K>=3束缚]"),
+        ("PK2_P2_SW50",         "PK2 [单改A·宽止盈] 仅T+1浅水 × 仅P2卖半放宽至+5.0%(P1/P4仍+3.5%·卡K)"),
+        ("PK3_T2_BACKUP",       "PK3 [单改B1·T+2补] T+1优先 + 空槽替补T+2洗盘水下吸(零抢T+1) × 全线SW3/SW2"),
+        ("PK4_T2_COMPETE",      "PK4 [单改B2·T+2抢] T+1与T+2洗盘水下吸同时段同权按(战线+R0)抢槽 × SW3/SW2"),
+        ("PK5_COMBO_MAIN",      "PK5 [双微调合体版] T+1优先 + 空槽补T+2洗盘吸 + P2卖半+5.0% [严守现行K闸]"),
+        ("PK6_DUALSWORD_COMBO", "PK6 [双剑全解锁版] P1+P2双共振置顶 + P2不卡K + 空槽补T+2 + P2卖半+5.0%"),
+        ("PK7_ANTI_WATER02",    "PK7 [反面A·追水上] 在PK1基础上放行「水上0.0%~+2.0%开盘追高」同台抢槽"),
+        ("PK8_ANTI_P4DEEP6",    "PK8 [反面B·接深针] 在PK1基础上放行「P4选后T+1~3盘中-6%接飞刀(宽SW5)」抢槽"),
+    ]
+
+    def _build_day_candidates(pk_id, d_cur, held_now, bought_uids):
+        p2_k, p4_k = daily_k_map.get(d_cur, (0, 0))
+        auc_only = (pk_id == "PK0_AUC0925_ONLY")
+        use_sw50 = pk_id in ("PK2_P2_SW50", "PK5_COMBO_MAIN", "PK6_DUALSWORD_COMBO")
+        p2_no_k = pk_id in ("PK1B_BASE_P2_NOK", "PK6_DUALSWORD_COMBO")
+        use_dualsword = (pk_id == "PK6_DUALSWORD_COMBO")
+        allow_t2_backup = pk_id in ("PK3_T2_BACKUP", "PK5_COMBO_MAIN", "PK6_DUALSWORD_COMBO")
+        allow_t2_compete = (pk_id == "PK4_T2_COMPETE")
+        allow_water02 = (pk_id == "PK7_ANTI_WATER02")
+        allow_p4_deep6 = (pk_id == "PK8_ANTI_P4DEEP6")
+
+        best_by_code = {}
+
+        def _consider(cd, sort_tuple, payload):
+            prev = best_by_code.get(cd)
+            if prev is None or sort_tuple < prev[0]:
+                best_by_code[cd] = (sort_tuple, payload)
+
+        for uid, ev in t1_by_date.get(d_cur, ()):
+            if uid in bought_uids:
+                continue
+            cd = str(ev[2])
+            if cd in held_now:
+                continue
+            bits = int(ev[3])
+            r0 = float(ev[4])
+            wd1 = int(ev[6])
+
+            chosen = None
+            if use_dualsword and (bits & BIT_P1P2_CORE) and (wd1 in (1, 2, 3, 4, 5)):
+                res_ds = _extract_t1_leg(ev, "P2", use_p2_sw50=use_sw50, auction_only=auc_only)
+                if res_ds is not None:
+                    ph, pth = res_ds
+                    chosen = (0, ph, pth, ("T1_0925" if ph == 0 else "T1_PB"))
+
+            if chosen is None and (bits & BIT_P2) and (wd1 in (2, 3, 4, 5)) and (p2_no_k or p2_k >= 3):
+                res_p2 = _extract_t1_leg(ev, "P2", use_p2_sw50=use_sw50, auction_only=auc_only)
+                if res_p2 is not None:
+                    ph, pth = res_p2
+                    tier_v = 1 if not ((bits & BIT_P4) and (not (bits & BIT_MKT_FREEZE))) else 0
+                    chosen = (tier_v, ph, pth, ("T1_0925" if ph == 0 else "T1_PB"))
+
+            if chosen is None and (bits & BIT_P4) and (not (bits & BIT_MKT_FREEZE)) and (p4_k >= 2):
+                res_p4 = _extract_t1_leg(ev, "P4", use_p2_sw50=False, auction_only=auc_only)
+                if res_p4 is not None:
+                    ph, pth = res_p4
+                    chosen = (2, ph, pth, ("T1_0925" if ph == 0 else "T1_PB"))
+
+            if chosen is None and (bits & BIT_P1) and (wd1 in (1, 2, 3, 4)):
+                res_p1 = _extract_t1_leg(ev, "P1", use_p2_sw50=False, auction_only=auc_only)
+                if res_p1 is not None:
+                    ph, pth = res_p1
+                    chosen = (3, ph, pth, ("T1_0925" if ph == 0 else "T1_PB"))
+
+            if chosen is None and allow_water02 and len(ev) >= 17 and ev[16] is not None:
+                ok_line_w = (
+                    ((bits & BIT_P2) and (wd1 in (2, 3, 4, 5)))
+                    or ((bits & BIT_P4) and (not (bits & BIT_MKT_FREEZE)))
+                    or ((bits & BIT_P1) and (wd1 in (1, 2, 3, 4)))
+                )
+                if ok_line_w:
+                    np_w = _norm_path(ev[16][1])
+                    if np_w is not None:
+                        tier_w = 1 if (bits & BIT_P2) else (2 if (bits & BIT_P4) else 3)
+                        chosen = (tier_w, 0, np_w, "EXTRA")
+
+            if chosen is not None:
+                tier_p, ph_p, pth_p, stag = chosen
+                exec_stage = ph_p
+                _consider(cd, (exec_stage, tier_p, -r0, cd), (uid, cd, pth_p, stag))
+
+        if allow_t2_backup or allow_t2_compete:
+            for uid, ev, t2_leg in t2_by_date.get(d_cur, ()):
+                if uid in bought_uids:
+                    continue
+                cd = str(ev[2])
+                if cd in held_now:
+                    continue
+                bits = int(ev[3])
+                r0 = float(ev[4])
+                wd2 = int(t2_leg[1])
+                ph2 = int(t2_leg[2])
+
+                t2_tier = None
+                use_t2_p2_sw50 = False
+                if use_dualsword and (bits & BIT_P1P2_CORE) and (wd2 in (1, 2, 3, 4, 5)):
+                    t2_tier = 0
+                    use_t2_p2_sw50 = use_sw50
+                elif (bits & BIT_P2) and (wd2 in (2, 3, 4, 5)):
+                    t2_tier = 1
+                    use_t2_p2_sw50 = use_sw50
+                elif (bits & BIT_P4) and (not (bits & BIT_MKT_FREEZE)):
+                    t2_tier = 2
+                elif (bits & BIT_P1) and (wd2 in (1, 2, 3, 4)):
+                    t2_tier = 3
+
+                if t2_tier is None:
+                    continue
+                raw_p2 = t2_leg[4] if (use_t2_p2_sw50 and len(t2_leg) >= 5 and t2_leg[4] is not None) else t2_leg[3]
+                np_t2 = _norm_path(raw_p2)
+                if np_t2 is None:
+                    continue
+                exec_stage = ph2 if allow_t2_compete else (2 + ph2)
+                _consider(cd, (exec_stage, t2_tier, -r0, cd), (uid, cd, np_t2, "T2_WASH"))
+
+        if allow_p4_deep6:
+            for uid, ev, d_leg in deep_by_date.get(d_cur, ()):
+                if uid in bought_uids:
+                    continue
+                cd = str(ev[2])
+                if cd in held_now:
+                    continue
+                bits = int(ev[3])
+                if not ((bits & BIT_P4) and (not (bits & BIT_MKT_FREEZE))):
+                    continue
+                r0 = float(ev[4])
+                np_dp = _norm_path(d_leg[3])
+                if np_dp is None:
+                    continue
+                _consider(cd, (1, 2, -r0, cd), (uid, cd, np_dp, "EXTRA"))
+
+        ordered = sorted(best_by_code.values(), key=lambda x: x[0])
+        return [x[1] for x in ordered]
+
+    sim_dates = [d for d in all_trade_dates if d >= "2021-01-01"]
+    if not sim_dates:
+        sim_dates = sorted(set(list(t1_by_date.keys()) + list(t2_by_date.keys())))
+
+    n_days_tot = max(1, len(sim_dates))
+    n_years = max(1.0, n_days_tot / 242.0)
+
+    def _run_one_mode(n_slots: int, strict_next_day_free: bool):
+        rows_out = []
+        for pk_id, pk_label in pk_specs:
+            cash = 1.0
+            open_pos = []
+            bought_uids = set()
+            trades_cnt = 0
+            wins_cnt = 0
+            sum_ret = 0.0
+            big_loss_cnt = 0
+            skipped_full = 0
+            slot_days_used = 0
+            src_cnts = {"T1_0925": 0, "T1_PB": 0, "T2_WASH": 0, "EXTRA": 0}
+
+            prev_mtm_nav = 1.0
+            peak_mtm_nav = 1.0
+            max_mtm_dd = 0.0
+
+            closed_eq = 1.0
+            peak_closed_eq = 1.0
+            max_closed_dd = 0.0
+            simple_cum = 0.0
+
+            yr_start_nav = {}
+            yr_end_nav = {}
+
+            for pos_i, d_cur in enumerate(sim_dates):
+                yr_k = d_cur[:4]
+                if yr_k not in yr_start_nav:
+                    yr_start_nav[yr_k] = prev_mtm_nav
+
+                if not strict_next_day_free and open_pos:
+                    still_open = []
+                    for p in open_pos:
+                        if p["exit_pos"] <= pos_i:
+                            cash += p["alloc"] * (1.0 + p["ret"] / 100.0)
+                            closed_eq += p["alloc"] * (p["ret"] / 100.0)
+                            if closed_eq > peak_closed_eq:
+                                peak_closed_eq = closed_eq
+                            cdd = (closed_eq / peak_closed_eq - 1.0) * 100.0
+                            if cdd < max_closed_dd:
+                                max_closed_dd = cdd
+                        else:
+                            still_open.append(p)
+                    open_pos = still_open
+
+                free_cnt = n_slots - len(open_pos)
+                held_now = {p["code"] for p in open_pos}
+                cands = _build_day_candidates(pk_id, d_cur, held_now, bought_uids)
+
+                if len(cands) > free_cnt:
+                    skipped_full += (len(cands) - max(0, free_cnt))
+
+                if free_cnt > 0 and cands:
+                    for uid_c, cd_c, pth_c, stag_c in cands:
+                        if free_cnt <= 0:
+                            break
+                        rt_c, dy_c, mtm_c = pth_c
+                        alloc_amt = cash / free_cnt
+                        cash -= alloc_amt
+                        free_cnt -= 1
+                        exit_p = min(n_days_tot - 1, pos_i + max(1, dy_c))
+                        open_pos.append({
+                            "uid": uid_c,
+                            "code": cd_c,
+                            "alloc": alloc_amt,
+                            "buy_pos": pos_i,
+                            "exit_pos": exit_p,
+                            "ret": rt_c,
+                            "mtm": mtm_c,
+                        })
+                        bought_uids.add(uid_c)
+                        trades_cnt += 1
+                        if rt_c > 0.0:
+                            wins_cnt += 1
+                        if rt_c <= -4.0:
+                            big_loss_cnt += 1
+                        sum_ret += rt_c
+                        simple_cum += rt_c / n_slots
+                        src_cnts[stag_c] = src_cnts.get(stag_c, 0) + 1
+
+                slot_days_used += len(open_pos)
+
+                if strict_next_day_free and open_pos:
+                    still_open = []
+                    for p in open_pos:
+                        if p["exit_pos"] <= pos_i:
+                            cash += p["alloc"] * (1.0 + p["ret"] / 100.0)
+                            closed_eq += p["alloc"] * (p["ret"] / 100.0)
+                            if closed_eq > peak_closed_eq:
+                                peak_closed_eq = closed_eq
+                            cdd = (closed_eq / peak_closed_eq - 1.0) * 100.0
+                            if cdd < max_closed_dd:
+                                max_closed_dd = cdd
+                        else:
+                            still_open.append(p)
+                    open_pos = still_open
+
+                mtm_nav = cash
+                for p in open_pos:
+                    step_idx = max(0, min(len(p["mtm"]) - 1, pos_i - p["buy_pos"]))
+                    mtm_nav += p["alloc"] * (1.0 + p["mtm"][step_idx] / 100.0)
+
+                if mtm_nav > peak_mtm_nav:
+                    peak_mtm_nav = mtm_nav
+                dd_now = (mtm_nav / peak_mtm_nav - 1.0) * 100.0
+                if dd_now < max_mtm_dd:
+                    max_mtm_dd = dd_now
+
+                yr_end_nav[yr_k] = mtm_nav
+                prev_mtm_nav = mtm_nav
+
+            final_nav = prev_mtm_nav
+            cum_ret_pct = (final_nav - 1.0) * 100.0
+            cagr_pct = ((final_nav ** (1.0 / n_years)) - 1.0) * 100.0 if final_nav > 0 else -99.0
+            calmar = (cagr_pct / abs(max_mtm_dd)) if abs(max_mtm_dd) > 0.1 else 99.9
+            slot_util = (slot_days_used / (n_slots * n_days_tot)) * 100.0
+            yr_rets = {}
+            pos_yr_cnt = 0
+            for yk in ("2021", "2022", "2023", "2024", "2025", "2026"):
+                if yk in yr_start_nav and yr_start_nav[yk] > 0 and yk in yr_end_nav:
+                    yr_r = (yr_end_nav[yk] / yr_start_nav[yk] - 1.0) * 100.0
+                    yr_rets[yk] = yr_r
+                    if yr_r > 0.0:
+                        pos_yr_cnt += 1
+                else:
+                    yr_rets[yk] = 0.0
+
+            rows_out.append({
+                "pk_id": pk_id,
+                "label": pk_label,
+                "slots": n_slots,
+                "strict_free": strict_next_day_free,
+                "trades": trades_cnt,
+                "src_cnts": src_cnts,
+                "win_pct": (wins_cnt / trades_cnt * 100.0) if trades_cnt > 0 else 0.0,
+                "avg_trade": (sum_ret / trades_cnt) if trades_cnt > 0 else 0.0,
+                "big_loss_pct": (big_loss_cnt / trades_cnt * 100.0) if trades_cnt > 0 else 0.0,
+                "cum_ret": cum_ret_pct,
+                "simple_ret": simple_cum,
+                "cagr": cagr_pct,
+                "mtm_max_dd": max_mtm_dd,
+                "closed_max_dd": max_closed_dd,
+                "calmar": calmar,
+                "slot_util": slot_util,
+                "skipped_full": skipped_full,
+                "yr_rets": yr_rets,
+                "pos_years": pos_yr_cnt,
+            })
+        return rows_out
+
+    return {
+        "2slot_strict": _run_one_mode(2, True),
+        "2slot_legacy": _run_one_mode(2, False),
+        "3slot_strict": _run_one_mode(3, True),
+    }
 
 
 def simulate_cross_market_accounts(signal_events, all_trade_dates):
@@ -1013,7 +1444,8 @@ def render_final_report(
 ):
     from datetime import datetime
 
-    # 跨20分片全市场截面 K 共振与 3仓/2仓 T+1 锁槽账户仿真
+    # 跨20分片全市场截面 K 共振、V46.8 真实2仓锁槽10组正交PK矩阵与 3仓/2仓排座仿真
+    pk_matrix_res = simulate_2slot_pk_matrix(signal_events, all_trade_dates)
     k_filtered_acc, account_results = simulate_cross_market_accounts(signal_events, all_trade_dates)
     merged_res_acc = {}
     acc_merge_into(merged_res_acc, resonance_acc)
@@ -1255,7 +1687,7 @@ def render_final_report(
 
     lines = []
     lines.append("=" * 122)
-    lines.append("🧮 V46.7 真·零丢数满血6年(2021~2026)全主板「P1+P2双剑共振 vs P2+P4双共振 vs 纯三线」终审战报（已物理铲除P3）")
+    lines.append("🧮 V46.8 真·零丢数满血6年(2021~2026)全主板「真实2仓锁槽复利与逐日盯市回撤 10组正交PK」终审战报")
     lines.append(
         f"生成时间: {now_str} | 分片完整度: {shard_cnt}/{expected_shards}片 | 实扫主板: {stock_cnt}/{assigned_cnt - new_ipo_cnt}只"
         f"(补拉救回:{rescued_cnt}只 / 次新<65日:{new_ipo_cnt}只 / 漏股:{len(failed_codes)}只) | 耗时: {elapsed:.1f}s"
@@ -1277,6 +1709,36 @@ def render_final_report(
         f"  • 幸存者与ST还原: 纳入现ST股的历史非ST正常期共 {st_hist_stocks} 只，因果识别并屏蔽 ±5% 历史ST戴帽交易日共 {st_masked_days} 股日"
     )
     lines.append(f"  • 2021~2026 逐年信号分布: {yr_line_str}")
+
+    # ==================== 核心终审专章：V46.8 6年真实 2 仓锁槽复利与逐日盯市回撤 10组正交 PK ====================
+    lines.append("\n" + "=" * 156)
+    lines.append("【★ 核心终审：6年(2021~2026)真实 2 仓锁槽复利与逐日盯市最大回撤 10 组正交 PK（各1/2资金池 · 现金守恒 · 双边扣0.20%摩擦）】")
+    lines.append("真实度三重硬闸：① 14:55/盘中卖后次晨09:25腾槽(杜绝下午卖钱穿越回上午买票) | ② 09:25竞价优先→空槽限价接早盘回踩 | ③ 每日15:00现金+在途持仓逐日盯市(MTM)算真回撤")
+    lines.append("=" * 156)
+
+    def _append_pk_table(title_s, pk_rows, show_yearly=True):
+        lines.append(f"\n  ▶ {title_s}")
+        lines.append(
+            f"  {'PK方案 (统一水下吃肉>=6%双硬闸 · 满仓期间新票自动跳过零未来水分)':<66} | {'总笔':>4} | {'构成(竞/回/T2/特)':<17} | "
+            f"{'胜率':>5} | {'单笔均':>6} | {'6年复利':>8} | {'年化CAGR':>8} | {'盯市回撤':>7} | {'平仓回撤':>7} | {'卡玛比':>5} | {'占槽率':>5} | {'满跳过':>4} | {'年正':>3}"
+        )
+        lines.append("  " + "-" * 184)
+        for pr in pk_rows:
+            sc = pr["src_cnts"]
+            comp_s = f"{sc.get('T1_0925',0):>3d}/{sc.get('T1_PB',0):>3d}/{sc.get('T2_WASH',0):>3d}/{sc.get('EXTRA',0):>2d}"
+            lines.append(
+                f"  {pr['label']:<66} | {pr['trades']:>4d} | {comp_s:<17} | "
+                f"{pr['win_pct']:>4.1f}% | {pr['avg_trade']:>+5.2f}% | {pr['cum_ret']:>+7.1f}% | "
+                f"{pr['cagr']:>+7.2f}% | {pr['mtm_max_dd']:>+6.2f}% | {pr['closed_max_dd']:>+6.2f}% | "
+                f"{pr['calmar']:>5.2f} | {pr['slot_util']:>4.1f}% | {pr['skipped_full']:>4d} | {pr['pos_years']}/6"
+            )
+            if show_yearly:
+                yr_s = " | ".join(f"{yk}:{pr['yr_rets'][yk]:+6.1f}%" for yk in ("2021", "2022", "2023", "2024", "2025", "2026"))
+                lines.append(f"      └─ 逐年真实盯市复利: {yr_s}   (单笔大面<=-4%占比: {pr['big_loss_pct']:.1f}%)")
+
+    _append_pk_table("表 ★-A 【主表终审 · 2仓各1/2 · 严格次晨09:25腾槽 (free_at=buy+dy+1 · 100%贴合A股早盘实盘买点)】", pk_matrix_res["2slot_strict"], show_yearly=True)
+    _append_pk_table("表 ★-B 【打假对照 · 2仓各1/2 · 旧口径平仓当日即换 (free_at=buy+dy · 暴露下午卖钱上午买票的时序穿越水分)】", pk_matrix_res["2slot_legacy"], show_yearly=False)
+    _append_pk_table("表 ★-C 【分仓对照 · 3仓各1/3 · 严格次晨09:25腾槽 (检验2仓集中掐尖 vs 3仓分散的复利与回撤得失)】", pk_matrix_res["3slot_strict"], show_yearly=False)
 
     # ==================== 第一章：双共振与三线 6年正面对决总表 ====================
     lines.append("\n" + "=" * 122)
@@ -1445,13 +1907,23 @@ def render_final_report(
 
     # ==================== 生成精简版 Release 摘要 ====================
     sum_lines = []
-    sum_lines.append("# V46.7 真·零丢数满血6年(2021~2026)全主板「P1+P2双剑共振 vs P2+P4双共振 vs 纯三线」终审摘要")
+    sum_lines.append("# V46.8 真·零丢数满血6年(2021~2026)全主板「真实2仓锁槽复利与逐日盯市回撤 10组正交PK」终审摘要")
     sum_lines.append("")
     sum_lines.append(f"- **零丢数门禁**：**{zl_badge}** ｜ 分片 `{shard_cnt}/{expected_shards}` ｜ 实扫有效主板 `{stock_cnt}` 只（补拉救回 `{rescued_cnt}` 只 · 次新<65日 `{new_ipo_cnt}` 只 · 漏股 `{len(failed_codes)}` 只）")
     sum_lines.append(f"- **6年完整度**：上证 `{idx_min}~{idx_max}`（{idx_days}日）· 中证1000 `{peer_days}`日 ｜ 个股均长 `{avg_bars:.0f}` 根 ｜ 满6年老股 `{full6y_stocks}/{stock_cnt}`（`{full6y_pct:.1f}%`）｜ 屏蔽历史ST `{st_masked_days}` 股日")
     sum_lines.append(f"- **逐年信号截面**：{yr_line_str}")
     sum_lines.append("")
-    sum_lines.append("## 一、P1+P2 双剑共振 vs P2+P4 双共振 vs 三线 6 年正面对决（统一水下>=6%硬闸 + SW3三日卖半）")
+    sum_lines.append("## ★ 核心终审：6年真实 2 仓锁槽复利与逐日盯市最大回撤 10 组正交 PK（严格次晨09:25腾槽 · 逐日MTM真回撤）")
+    sum_lines.append("| PK方案 (2仓各1/2 · 双边扣0.20%摩擦) | 总笔(竞/回/T2/特) | 胜率 | 单笔均 | 6年复利 | 年化CAGR | 盯市真回撤 | 卡玛比 | 占槽率 | 21~26年正 |")
+    sum_lines.append("|:---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|")
+    for pr in pk_matrix_res["2slot_strict"]:
+        sc = pr["src_cnts"]
+        cs = f"{pr['trades']} ({sc.get('T1_0925',0)}/{sc.get('T1_PB',0)}/{sc.get('T2_WASH',0)}/{sc.get('EXTRA',0)})"
+        sum_lines.append(
+            f"| {pr['label']} | {cs} | {pr['win_pct']:.1f}% | {pr['avg_trade']:+.2f}% | **{pr['cum_ret']:+.1f}%** | **{pr['cagr']:+.2f}%** | **{pr['mtm_max_dd']:+.2f}%** | {pr['calmar']:.2f} | {pr['slot_util']:.1f}% | {pr['pos_years']}/6 |"
+        )
+    sum_lines.append("")
+    sum_lines.append("## 一、P1+P2 双剑共振 vs P2+P4 双共振 vs 三线 6 年单笔正面对决（统一水下>=6%硬闸 + SW3三日卖半）")
     sum_lines.append("| 战线 / 双共振组合 | 成交笔 | 胜率 / W95 | 单笔均益 | PF | 大面<-4% | 21-23熊震 | 24-26量化期 | 年正 |")
     sum_lines.append("|:---|---:|:---:|---:|---:|---:|:---:|:---:|:---:|")
     for sr_row in showdown_rows:
@@ -2209,17 +2681,100 @@ def run_shard_or_standalone(cli_cfg):
             vr_x = vr5_arr[i + 1]; vr5_t1 = float(vr_x) if vr_x == vr_x else 1.0
             gong_t1 = bool(gong_arr[i + 1])
 
-            # 预计算 T+1 开盘直入买带时的 SW3 真实净收益（一字涨停买不进严格剔除）
+            def _pack_sw_path(ep_px, b_idx, max_h=3, split_p=3.5, tp_p=10.0, nuke_p=6.5, cstop_p=3.0):
+                if ep_px is None or ep_px <= 0 or b_idx + 1 >= n:
+                    return None
+                rt_x, dy_x, mtm_x = sim_sw_h_path(
+                    ep_px, b_idx, max_h, O_q, H_q, L_q, C_q, ma5_q, raw_is_zt, raw_is_dt,
+                    split_pct=split_p, tp_pct=tp_p, nuke_pct=nuke_p, close_stop_pct=cstop_p,
+                )
+                if rt_x is None:
+                    return None
+                return [round(rt_x, 3), int(dy_x), [round(v, 2) for v in mtm_x]]
+
             can_buy_open_t1 = not (raw_is_zt[i + 1] and not raw_not_ow[i + 1])
-            ret_open_sw3, dy_open_sw3 = (None, 0)
-            if can_buy_open_t1:
-                ret_open_sw3, dy_open_sw3 = sim_sw_h(O_q[i + 1], i + 1, 3, O_q, H_q, L_q, C_q, ma5_q, raw_is_zt, raw_is_dt)
+            path_open_sw3 = _pack_sw_path(O_q[i + 1], i + 1, 3, 3.5, 10.0) if can_buy_open_t1 else None
+            ret_open_sw3 = path_open_sw3[0] if path_open_sw3 is not None else None
+            dy_open_sw3 = path_open_sw3[1] if path_open_sw3 is not None else 0
 
             ret_p1b = ret_open_sw3 if (-2.5 <= op1 <= -1.0) else None
             ret_p2b = ret_open_sw3 if (-3.5 <= op1 <= 0.0) else None
             ret_p4b = ret_open_sw3 if (-3.5 <= op1 <= -1.0) else None
 
-            # 记录跨20分片截面信号事件（供 Merge 阶段计算同日 K 共振与 T+1 真实锁槽账户曲线）
+            t1_p1_leg, t1_p2_leg, t1_p4_leg, t1_w02_leg = None, None, None, None
+            if can_buy_open_t1:
+                path_pb_m10 = None
+                if -1.0 < op1 <= 2.5 and lo1 <= -1.0:
+                    path_pb_m10 = _pack_sw_path(c0_q * 0.99, i + 1, 3, 3.5, 10.0)
+
+                if hit_p1:
+                    if -2.5 <= op1 <= -1.0 and path_open_sw3 is not None:
+                        t1_p1_leg = [0, path_open_sw3]
+                    elif path_pb_m10 is not None:
+                        t1_p1_leg = [1, path_pb_m10]
+
+                if hit_p4:
+                    if -3.5 <= op1 <= -1.0 and path_open_sw3 is not None:
+                        t1_p4_leg = [0, path_open_sw3]
+                    elif path_pb_m10 is not None:
+                        t1_p4_leg = [1, path_pb_m10]
+
+                if hit_p2 or hit_p1p2_core:
+                    if -3.5 <= op1 <= 0.0 and path_open_sw3 is not None:
+                        path_open_sw50 = _pack_sw_path(O_q[i + 1], i + 1, 3, 5.0, 11.5)
+                        t1_p2_leg = [0, path_open_sw3, path_open_sw50]
+                    elif 0.0 < op1 <= 2.5 and lo1 <= 0.0:
+                        path_pb_00_sw3 = _pack_sw_path(c0_q, i + 1, 3, 3.5, 10.0)
+                        path_pb_00_sw50 = _pack_sw_path(c0_q, i + 1, 3, 5.0, 11.5)
+                        if path_pb_00_sw3 is not None:
+                            t1_p2_leg = [1, path_pb_00_sw3, path_pb_00_sw50]
+
+                if 0.0 < op1 <= 2.0 and path_open_sw3 is not None:
+                    t1_w02_leg = [0, path_open_sw3]
+
+            t2_wash_leg = None
+            k2 = i + 2
+            if k2 + 1 < n and (not is_st_day[k2]) and not (raw_is_zt[k2] and not raw_not_ow[k2]):
+                rel_t1_c = (C_q[i + 1] / c0_q - 1.0) * 100.0
+                if (not raw_is_zt[i + 1]) and (-4.5 <= rel_t1_c <= 5.0) and (V_q[i + 1] <= V_q[i] * 1.05):
+                    op2, lo2, prev_c2 = open_pct[k2], low_pct[k2], C_q[k2 - 1]
+                    m5_p2 = ma5_q[k2 - 1]
+                    m5_prev2 = m5_p2 if (m5_p2 is not None and m5_p2 == m5_p2) else 0.0
+                    ep2, ph2 = None, 1
+                    if -3.5 <= op2 <= -1.0:
+                        ep2, ph2 = O_q[k2], 0
+                    elif -1.0 < op2 <= 2.0 and lo2 <= -1.0 and prev_c2 > 0:
+                        ep2, ph2 = prev_c2 * 0.99, 1
+                    elif m5_prev2 > 0 and L_q[k2] <= m5_prev2 * 1.004 and op2 >= -4.5 and O_q[k2] <= m5_prev2 * 1.025:
+                        ep2 = min(O_q[k2], m5_prev2 * 1.002)
+                        ph2 = 0 if O_q[k2] <= m5_prev2 * 1.002 else 1
+                    if ep2 is not None and ep2 > 0:
+                        p_t2_sw2 = _pack_sw_path(ep2, k2, 2, 3.5, 10.0)
+                        p_t2_p2_sw50 = _pack_sw_path(ep2, k2, 3, 5.0, 11.5) if (hit_p2 or hit_p1p2_core) else None
+                        if p_t2_sw2 is not None:
+                            t2_wash_leg = [dates[k2], get_isoweekday(dates[k2]), ph2, p_t2_sw2, p_t2_p2_sw50]
+
+            p4_deep6_leg = None
+            if hit_p4 and (not is_freeze_i):
+                flew_before = False
+                for step_w in (1, 2, 3):
+                    kw = i + step_w
+                    if kw + 1 >= n or is_st_day[kw]:
+                        break
+                    if step_w > 1:
+                        kp = kw - 1
+                        if raw_is_zt[kp] or ((H_q[kp] / c0_q - 1.0) * 100.0 >= 8.0):
+                            flew_before = True
+                            break
+                    if (not flew_before) and low_pct[kw] <= -6.0 and not (raw_is_zt[kw] and not raw_not_ow[kw]):
+                        prev_cw = C_q[kw - 1]
+                        if prev_cw > 0:
+                            ep_dp = O_q[kw] if open_pct[kw] <= -6.0 else (prev_cw * 0.94)
+                            p_dp = _pack_sw_path(ep_dp, kw, 5, 5.0, 12.0, nuke_p=8.0, cstop_p=8.0)
+                            if p_dp is not None:
+                                p4_deep6_leg = [dates[kw], get_isoweekday(dates[kw]), 1, p_dp]
+                        break
+
             bits = (
                 (BIT_P1 if hit_p1 else 0)
                 | (BIT_P2 if hit_p2 else 0)
@@ -2235,6 +2790,7 @@ def run_shard_or_standalone(cli_cfg):
                 round(ret_p1b, 3) if ret_p1b is not None else None, int(dy_open_sw3) if ret_p1b is not None else 0,
                 round(ret_p2b, 3) if ret_p2b is not None else None, int(dy_open_sw3) if ret_p2b is not None else 0,
                 round(ret_p4b, 3) if ret_p4b is not None else None, int(dy_open_sw3) if ret_p4b is not None else 0,
+                t1_p1_leg, t1_p2_leg, t1_p4_leg, t1_w02_leg, t2_wash_leg, p4_deep6_leg,
             ])
 
             # ========== 1. 双共振与三大战线正面对决独立统计（零互相吞票） ==========
