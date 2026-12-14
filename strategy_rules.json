@@ -1,7 +1,7 @@
 {
-  "version": "V46.7_PURE_3LINES_ZERO_LOSS_6Y_SSOT",
-  "updated_at": "2026-12-15 05:35:00",
-  "description": "V46.7 彻底铲除无效观察线×纯三线(P1/P2/P4)清爽导航×零丢数6年全主板双共振穷举基线：全栈连根物理移除旧P3冗余线(释放云端陪跑算力与顶栏空间)，顶部三线汇总卡片(三线全部 / P1+P2双剑 + P1→P2→P4点卡切票，自适应Fold8外屏小屏与展开大屏)，完整保留黄金Top3置顶、今明物理分舱、7套高定主题(含水豚噜噜)、相册选图换APP图标与水下真实吃肉≥6%双硬闸，并内置一键触发6年全量零丢数回测引擎",
+  "version": "V46.9_COMPROMISE_2SLOT_T2_BACKUP_SSOT",
+  "updated_at": "2026-12-15 07:12:00",
+  "description": "V46.9 主一辅二折中定案×2仓掐尖(各50%)×T+2洗盘空槽替补×红开跳水硬封堵：基于3278只主板6年真实2仓锁槽PK铁证，确立①09:25竞价直入浅水带🟢绿灯主战直买(第1优先) + ②微绿/平开(≤+0.3%~+0.5%)10:15/10:30前缩量浅回踩🟡黄灯可选替补(第2顺位) + ③高开>+0.5%砸绿跳水🚫全天红牌禁接；④新增T+2缩量洗盘二波空槽替补池(仅在T+1不满2仓时补位·配SW2两日快周转)；⑤解锁P1+P2跳空强首板共振(严锁-2.5%~-1.0%买带)+P2+P4双共振置顶，静默关停6年0触发的真牛盘中追高，全线统一SW3(+3.5%卖半保本)",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -233,8 +233,8 @@
   },
   "four_lines": {
     "enabled": true,
-    "slots_default": 3,
-    "slots_focused": 3,
+    "slots_default": 2,
+    "slots_focused": 2,
     "ranking_mode": "R0_V458_TOP3_GOLDEN_MONOTONIC_100",
     "ranking_note": "V45.9 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前3名直接锁定👑黄金1仓/🥈黄金2仓/🥉黄金3仓，第4~5名为顺位替补",
     "exits": {
@@ -281,6 +281,18 @@
         "max_hold_days": 3,
         "zt_extend": true,
         "rule_cn": "冲+3.5%卖半抬保本(+0.3%) / 余半最多拿3日快周转腾槽(破5日线清) / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"
+      },
+      "SW2_MA5_H35": {
+        "name": "SW2两日快卖半保本(T+2洗盘替补专仓)",
+        "auc_sell_pct": 7.0,
+        "tp_pct": 10.0,
+        "split_half_pct": 3.5,
+        "trail_ma5": true,
+        "hard_nuke_pct": -6.5,
+        "close_stop_pct": -3.0,
+        "max_hold_days": 2,
+        "zt_extend": true,
+        "rule_cn": "T+2替补专仓：冲+3.5%卖半抬保本(+0.3%) / 余半顺5日线最多拿2日快进快出腾槽 / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"
       }
     },
     "lines": {
@@ -303,7 +315,7 @@
         "exit_code": "SW3_MA5_H35",
         "win_cn": "水下真实吃肉>=6.0%(收盘距压>=4.0%)+浅绿(-2.5~-1%)实胜72.5%(保底2:1盈亏比 · 6/6年全正!)",
         "t0_cn": "非一字首板 + 水下低吸真实距压>=6.0%(收盘距压>=4.0%) + (近90日涨停基因 或 SCR<=16单峰锁仓突破) + 60日涨<=25% + 近套<=15% + 换手3~10%",
-        "buy_cn": "周一~周四 09:25浅绿承接带 -2.5%~-1.0% 低吸（深水<-2.5%防核弃买 · 微绿>-1%或红开不追）",
+        "buy_cn": "周一~周四 09:25浅绿 -2.5%~-1.0% 🟢主战直买(P1+P2跳空首板严锁同带)；微绿>-1%~0%仅10:15前🟡浅回踩可选，红开>+0.5%跳水禁接",
         "win_pct": 72.5,
         "elite_win_pct": 74.4,
         "dd_pct": -7.2,
@@ -357,7 +369,7 @@
         "exit_code": "SW3_MA5_H35",
         "win_cn": "6年实胜78.0% · 周四五极品82.1%(24-25年达93%) · 6/6年正",
         "t0_cn": "跳空>=1.0%严不补昨高 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻]/[突]透支 + 年线<=50% + 获利<=70% + 近套<=12%",
-        "buy_cn": "周二~周五(避周一) · 09:25绿开 -3.5%~0.0% 且共振K>=3买（周四五低换≤6%或带[底]发👑极品·胜82.1%）",
+        "buy_cn": "周二~周五 09:25绿开 -3.5%~0.0% 且共振K>=3 🟢主战直买；平开0~+0.5%仅10:30前🟡浅回踩可选，高开>+0.5%跳水禁接",
         "win_pct": 78.0,
         "elite_win_pct": 82.1,
         "dd_pct": -8.0,
@@ -408,7 +420,7 @@
         "exit_code": "SW3_MA5_H35",
         "win_cn": "独立深绿(-3.5~-1.0%)解放K>=2实胜78.2%(PF2.94 · D1账户实胜70.0% · 治好23/25空仓荒)",
         "t0_cn": "阳线站均价(3~8.5%) + 资金净流>=0 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻] + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%",
-        "buy_cn": "全周非冰点(周一头号主力) · 09:25深浅绿 -3.5%~-1.0% 且共振K>=2低吸",
+        "buy_cn": "全周非冰点 09:25深浅绿 -3.5%~-1.0% 且共振K>=2 🟢主战直买；微绿/平开≤+0.5%仅10:30前🟡浅回踩可选，高开>+0.5%跳水禁接",
         "win_pct": 78.2,
         "elite_win_pct": 82.0,
         "dd_pct": -6.0,
@@ -452,7 +464,7 @@
       "second_leg_pct": 0,
       "dip_offset_pct": 0.0,
       "max_slip_pct": 0.3,
-      "rule_cn": "Stage-8铁证废除半仓接针：默认黄金三仓掐尖(各约1/3仓，顶栏直选共5只含2只顺位替补)，09:25~09:29按买带内开盘价+0.1%~+0.2%一次性限价挂单，09:30秒拉超+0.3%滑点立刻撤单顺延替补"
+      "rule_cn": "V46.9折中定案：默认2主仓掐尖(各1/2仓=50%，第3~5席为顺位替补)；09:25竞价直入带🟢主战一次性限价挂单(滑点≤+0.3%)，平开≤+0.5%早盘浅回踩🟡不满2仓可选接，高开>+0.5%跳水禁接，仍有空槽顺延T+2洗盘替补(SW2两日)"
     },
     "dip_real_space_min_pct": 6.0
   },
@@ -565,7 +577,9 @@
     "scr_dense_optimal_max": 12.0,
     "scr_medium_max": 16.5,
     "top_direct_pick_n": 5,
-    "top3_badge": "🥉黄金3仓"
+    "top3_badge": "🥉黄金3仓",
+    "p2p4_dual_bonus": 3.5,
+    "p1p2_dual_bonus": 2.0
   },
   "diag_6dim_v43": {
     "enabled": true,
@@ -596,7 +610,7 @@
     "diag_dip_cutoff_hm": "10:30",
     "dead_water_veto_score_cap": 49,
     "true_bull_anytime": {
-      "enabled": true,
+      "enabled": false,
       "window_start_hm": "09:30",
       "window_end_hm": "14:30",
       "min_score_100": 84,
@@ -672,7 +686,7 @@
       "surge_leave_band_pct": 1.2
     },
     "true_bull_multi_push": {
-      "enabled": true,
+      "enabled": false,
       "max_rounds_per_day": 4,
       "repeat_interval_mins": 8,
       "step_up_chg_pct": 0.8
@@ -721,7 +735,7 @@
     "total_display_count": 5,
     "golden_main_slots": 3,
     "backup_slots": 2,
-    "per_slot_pos_pct": 33,
+    "per_slot_pos_pct": 50,
     "pinned_above_four_lines": true,
     "slot_badges": [
       "👑 黄金 1 仓",
@@ -742,7 +756,7 @@
   },
   "v460_today_tomorrow_split_desk": {
     "enabled": true,
-    "gate_version": "Gate-V46.7",
+    "gate_version": "Gate-V46.9",
     "strict_zero_t0_fallback_in_today_top": true,
     "intraday_tomorrow_desk_default_collapsed": true,
     "after_hours_auto_expand_tomorrow": true,
@@ -755,7 +769,7 @@
   },
   "v462_top_summary_tab_switch": {
     "enabled": true,
-    "gate_version": "Gate-V46.7",
+    "gate_version": "Gate-V46.9",
     "topbar_single_row_compact": true,
     "golden_top3_pinned": true,
     "golden_top3_backup_toggle": true,
@@ -769,5 +783,35 @@
     "retire_redundant_daily_brief": true,
     "radar_urgent_only": true,
     "fold8_dual_screen_optimized": true
+  },
+  "v469_compromise_2slot_engine": {
+    "enabled": true,
+    "gate_version": "Gate-V46.9",
+    "mode": "MAIN_AUCTION_OPT_MILD_PB_T2_BACKUP",
+    "primary_slots": 2,
+    "per_slot_pos_pct": 50,
+    "backup_slots": 3,
+    "auction_green_direct_priority": 1,
+    "mild_open_pullback_opt_max_pct": 0.3,
+    "red_open_jump_hard_ban_pct": 0.5,
+    "t2_wash_backup": {
+      "enabled": true,
+      "strict_after_t1": true,
+      "t1_rel_close_min_pct": -4.5,
+      "t1_rel_close_max_pct": 5.0,
+      "t1_vol_ratio_t0_max": 1.05,
+      "t2_buy_lo_pct": -3.5,
+      "t2_buy_hi_pct": -1.0,
+      "allow_ma5_support_dip": true,
+      "exit_code": "SW2_MA5_H35",
+      "max_hold_days": 2
+    },
+    "p2p4_dual_bonus": 3.5,
+    "p1p2_gap_first_board_bonus": 2.0,
+    "p1p2_strict_band": [
+      -2.5,
+      -1.0
+    ],
+    "true_bull_retired": true
   }
 }

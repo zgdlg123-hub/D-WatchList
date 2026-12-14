@@ -655,6 +655,8 @@ def evaluate_true_bull_anytime_v431(row_meta, qt, wash, news_swan, now_hm, g3_ga
     - V45.4 多轮持续强提醒升级：只要持续站稳分时均价黄线且在安全追价带内，每天每只真牛最多连续推送 4 轮（间隔>=8分钟或再推高+0.8%），绝不漏看大牛！
     """
     bcfg = ((v98.STRATEGY_RULES.get("buy_clock_lock_v431") or {}).get("true_bull_anytime")) or {}
+    if not bool(bcfg.get("enabled", True)):
+        return None
     mcfg = ((v98.STRATEGY_RULES.get("v454_dynamic_push_engine") or {}).get("true_bull_multi_push")) or {}
     if not bool(bcfg.get("enabled", True)):
         return None
@@ -797,8 +799,23 @@ def eval_v454_dynamic_t1_zone_transition(code, nm, line_key, row_meta, pool_item
     open_pct = (open_p - sig_close) / sig_close * 100.0
     cur_pct = (price - sig_close) / sig_close * 100.0
 
-    if open_pct > buy_hi_pct + 4.0:
+    v469_cfg = v98.STRATEGY_RULES.get("v469_compromise_2slot_engine") or {}
+    red_ban_pct = float(v469_cfg.get("red_open_jump_hard_ban_pct", 0.5))
+    is_t2_bk = bool(fl_obj.get("is_t2_wash") or str((pool_item or {}).get("pool_cohort") or "") == "T2_WASH_BACKUP")
+    if is_t2_bk:
+        t2_c = v469_cfg.get("t2_wash_backup") or {}
+        buy_lo_pct = float(t2_c.get("t2_buy_lo_pct", -3.5))
+        buy_hi_pct = float(t2_c.get("t2_buy_hi_pct", -1.0))
+        b_lo_px = round(sig_close * v98._pct_to_ratio(buy_lo_pct), 2)
+        b_hi_px = round(sig_close * v98._pct_to_ratio(buy_hi_pct), 2)
+        b_mid_px = round((b_lo_px + b_hi_px) / 2.0, 2)
+        anc_px = b_mid_px
+        stop_px = round(anc_px * 0.970, 2)
+        split_px = round(anc_px * 1.035, 2)
+    # V46.9 红开跳水硬封堵：09:25高开 > +0.5% 的票盘中翻绿砸入买带一律禁推回踩单，严防诱多单边出货锁槽！
+    if open_pct > max(buy_hi_pct, red_ban_pct):
         return None
+    is_mild_pb_opt = bool(open_pct > buy_hi_pct)
 
     st = stock_state_map.setdefault(code, {"zone": "INIT", "ever_in_band": False, "ever_broken": False})
     prev_zone = str(st.get("zone") or "INIT")
@@ -887,14 +904,17 @@ def eval_v454_dynamic_t1_zone_transition(code, nm, line_key, row_meta, pool_item
         }
 
     if new_zone == "ZONE_UPPER":
-        re_note = "（由深水甜区回升重返上沿）" if prev_zone == "ZONE_SWEET_DEEP" else ("（高开缩量回踩进带）" if open_pct > buy_hi_pct else "（竞价/早盘踏入吸区）")
+        tier_ico = "🔵 [T+2空槽替补]" if is_t2_bk else ("🟡 [平开浅回踩可选]" if is_mild_pb_opt else "🟢 [09:25竞价主战]")
+        sw_tag = "SW2两日快周转" if is_t2_bk else "SW3三日卖半"
+        slot_tip = "仅当今日T+1主战未满2仓时补空槽(1/2仓)" if (is_t2_bk or is_mild_pb_opt) else "第1优先主战直买(1/2仓=50%)"
+        re_note = "（由深水甜区回升重返上沿）" if prev_zone == "ZONE_SWEET_DEEP" else ("（平开≤+0.5%缩量浅回踩进带）" if is_mild_pb_opt else "（09:25竞价直入浅水主战区）")
         return {
-            "code": f"DYN_UPPER_{prev_zone}_TO_{new_zone}", "prio": 94, "zone": new_zone,
-            "headline": f"🟢 {half_pre}[{badge}{loss_tag} · {cutoff_str}关] 踏入低吸买带上沿({cur_pct:+.2f}%)！",
+            "code": f"DYN_UPPER_{prev_zone}_TO_{new_zone}", "prio": (91 if is_t2_bk else (92 if is_mild_pb_opt else 95)), "zone": new_zone,
+            "headline": f"{tier_ico} {half_pre}[{badge}{loss_tag} · {cutoff_str}关] 踏入低吸买带({cur_pct:+.2f}%)！",
             "body": (
-                f"- **水位变化**：现价 **{price:.2f}**({cur_pct:+.2f}%) 进入买带上半区 **{b_mid_px:.2f}~{b_hi_px:.2f}**{re_note}{real_sp_str}\n"
-                f"- **主力资金**：{flow_line} ｜ 更深黄金甜区在 `{b_lo_px:.2f}~{b_mid_px:.2f}`\n"
-                f"- **操作铁律**：剩 **{left_m}分钟**关窗（过 {cutoff_str} 未成交撤单） ｜ 买后SW3：冲 **{split_px:.2f}**(+3.5%)卖半，14:55破 **{stop_px:.2f}** 砍"
+                f"- **买点等级**：**{slot_tip}** ｜ 现价 **{price:.2f}**({cur_pct:+.2f}%) 进入 **{b_mid_px:.2f}~{b_hi_px:.2f}**{re_note}{real_sp_str}\n"
+                f"- **主力资金**：{flow_line} ｜ 更深黄金甜区 `{b_lo_px:.2f}~{b_mid_px:.2f}`\n"
+                f"- **操作铁律**：剩 **{left_m}分钟**关窗（过 {cutoff_str} 撤单） ｜ 买后{sw_tag}：冲 **{split_px:.2f}**(+3.5%)卖半保本，14:55破 **{stop_px:.2f}** 砍"
             ),
         }
 
@@ -1131,7 +1151,7 @@ def main():
     is_manual_test = bool(TEST_PUSH or EVENT_NAME == "workflow_dispatch")
     is_trading_today = (trade_date == today_str)
     if (not is_manual_test) and (not watch_codes) and not (is_trading_today and now_hm >= 15 * 60) and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
-        print(f"[{now_ts}] V46.7巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
+        print(f"[{now_ts}] V46.9巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
         return
 
     all_quote_codes = sorted(set(watch_codes + list(rows_by_code.keys())[:24]))
@@ -1357,7 +1377,7 @@ def main():
 
     if pending_msgs:
         pending_msgs.sort(key=lambda x: x[0], reverse=True)
-        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V46.7 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
+        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V46.9 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
         _g1_lvl = str(g3_gate.get("s1_gate_level") or ("GREEN" if g3_gate.get("allow_open") else "RED"))
         _g2_lvl = str(sh_macro.get("f05_gate_level") or ("GREEN" if sh_macro.get("f05_gate_ok") else "RED"))
         s1_st = "🟢绿灯全仓" if _g1_lvl == "GREEN" else ("🟡黄灯减半仓" if _g1_lvl == "YELLOW" else "🔴红锁停手")
@@ -1367,7 +1387,7 @@ def main():
             md_lines.append(f"#### {hd}\n{bd}\n")
         broadcast_alert(top_title, "\n".join(md_lines))
     else:
-        print(f"[{now_ts}] V46.7巡检完成：持仓 {len(holdings)} 只 / P4P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
+        print(f"[{now_ts}] V46.9巡检完成：持仓 {len(holdings)} 只 / P4P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
 
     if holdings_dirty:
         save_json(HOLDINGS_FILE, holdings)

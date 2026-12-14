@@ -1367,7 +1367,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -1785,7 +1785,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             candidates.append((q, p1_pre, p2_pre, p4_pre, s1_extra))
 
     print(
-        f"⚡ V46.7 纯三线直通极速扫描(36线程) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 初筛:{len(candidates)}只 "
+        f"⚡ V46.9 纯三线直通极速扫描(36线程) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 初筛:{len(candidates)}只 "
         f"(P1首板={sum(1 for x in candidates if x[1])} / P2跳空={sum(1 for x in candidates if x[2])} / P4起势={sum(1 for x in candidates if x[3])})",
         flush=True,
     )
@@ -1955,7 +1955,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ V46.7 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"✅ V46.9 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
         f"P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
@@ -1981,6 +1981,22 @@ def _is_prev_day_t1_item_py(x: dict, trade_date: str, idx_map: dict) -> bool:
     if str(x.get("source") or "").startswith("auto") and count_trade_days_between(str(x.get("added_date") or ""), trade_date, idx_map) == 1:
         return True
     return False
+
+
+def _is_t2_wash_backup_item_py(x: dict, trade_date: str, idx_map: dict) -> bool:
+    """V46.9 判断股票是否属于前日选出、昨日(T+1)未买顺延至今日(T+2)的洗盘空槽替补候选 (gap==2)"""
+    if not isinstance(x, dict):
+        return False
+    t2_cfg = ((v98.STRATEGY_RULES.get("v469_compromise_2slot_engine") or {}).get("t2_wash_backup") or {})
+    if not bool(t2_cfg.get("enabled", True)):
+        return False
+    if v98.to_float(x.get("hold_cost"), 0.0) > 0:
+        return False
+    fl_ln = str(x.get("fl_line") or "").strip()
+    if fl_ln not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3") and not bool(x.get("sys2_hits")):
+        return False
+    sd0 = str(x.get("fl_signal_date") or x.get("sys2_signal_date") or x.get("signal_date") or x.get("added_date") or "").strip()
+    return bool(sd0 and count_trade_days_between(sd0, trade_date, idx_map) == 2)
 
 
 def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map, clear_old_auto=False):
@@ -2018,8 +2034,13 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 or str(x.get("sys2_signal_date") or "") >= str(trade_date)
             )
         )
+        is_t2_bk = (not is_prev_t1) and _is_t2_wash_backup_item_py(x, trade_date, idx_map)
         if is_prev_t1:
             x["pool_cohort"] = "YESTERDAY_T1"
+            kept.append(x)
+            continue
+        if is_t2_bk:
+            x["pool_cohort"] = "T2_WASH_BACKUP"
             kept.append(x)
             continue
         if is_today_auto:
@@ -2053,6 +2074,11 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         is_y_t1 = _is_prev_day_t1_item_py(rec, trade_date, idx_map)
         if is_y_t1:
             rec["pool_cohort"] = "YESTERDAY_T1"
+            rec["today_rescan_hit"] = True
+            rec["intraday_last_hm"] = now_hm
+            return
+        if _is_t2_wash_backup_item_py(rec, trade_date, idx_map):
+            rec["pool_cohort"] = "T2_WASH_BACKUP"
             rec["today_rescan_hit"] = True
             rec["intraday_last_hm"] = now_hm
             return
@@ -2097,6 +2123,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 "fl_signal_date": trade_date,
                 "fl_signal_close": s.get("close"),
                 "fl_r0_score": s.get("r0_score"),
+                "is_p1p2_dual": bool(s.get("is_p1p2_dual", False)),
             }
             if _main_fl == "P1_ZT_LOW":
                 fl_meta["sys2_signal_date"] = trade_date
@@ -2390,17 +2417,20 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
 
     hits = list((res or {}).get("four_lines_hits") or [])
     fl_sig_d = str((item or {}).get("fl_signal_date") or (item or {}).get("signal_date") or (item or {}).get("sys2_signal_date") or (item or {}).get("added_date") or "").strip()
-    is_fl_t1 = bool(fl_sig_d and count_trade_days_between(fl_sig_d, trade_date, idx_map) == 1)
+    sig_gap_days = count_trade_days_between(fl_sig_d, trade_date, idx_map) if fl_sig_d else 0
+    is_fl_t1 = bool(fl_sig_d and sig_gap_days == 1)
+    t2_cfg = ((v98.STRATEGY_RULES.get("v469_compromise_2slot_engine") or {}).get("t2_wash_backup") or {})
+    is_fl_t2 = bool(bool(t2_cfg.get("enabled", True)) and fl_sig_d and sig_gap_days == 2)
     is_today_saved = bool(fl_sig_d and fl_sig_d >= str(trade_date))
     saved_fl = str((item or {}).get("fl_line") or "").strip()
     saved_hits_list = list((item or {}).get("fl_hits_saved") or [])
-    if is_fl_t1 or is_today_saved or str((item or {}).get("intraday_status") or "") == "OLD":
+    if is_fl_t1 or is_fl_t2 or is_today_saved or str((item or {}).get("intraday_status") or "") == "OLD":
         for _sh in saved_hits_list:
             if _sh and _sh not in hits:
                 hits.append(_sh)
         if saved_fl and saved_fl not in hits:
             hits.append(saved_fl)
-    if (is_fl_t1 or is_today_saved or bool((item or {}).get("sys2_hits"))) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
+    if (is_fl_t1 or is_fl_t2 or is_today_saved or bool((item or {}).get("sys2_hits"))) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
         hits.append("P1_ZT_LOW")
 
     prio_order = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}
@@ -2409,20 +2439,47 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
     prio = prio_order.get(primary, 9)
     raw_r0 = float((res or {}).get("r0_score") or (item or {}).get("fl_r0_score") or 0.0)
     r0 = min(100.0, max(0.0, raw_r0))
-    ref_c = float((item or {}).get("fl_signal_close") or (res or {}).get("signal_close") or (item or {}).get("signal_close") or cur_px or 0.0) if is_fl_t1 else float(cur_px or 0.0)
+    t0_sig_c = float((item or {}).get("fl_signal_close") or (res or {}).get("signal_close") or (item or {}).get("signal_close") or 0.0)
+    prev_c_now = float((res or {}).get("prev_close") or 0.0)
+    t2_wash_ok = False
+    t2_fail_reason = ""
+    if is_fl_t2:
+        t1_c_anchor = prev_c_now if prev_c_now > 0 else float(cur_px or 0.0)
+        if t0_sig_c > 0 and t1_c_anchor > 0:
+            rel_t1_pct = (t1_c_anchor / t0_sig_c - 1.0) * 100.0
+            lo_w = float(t2_cfg.get("t1_rel_close_min_pct", -4.5))
+            hi_w = float(t2_cfg.get("t1_rel_close_max_pct", 5.0))
+            if rel_t1_pct > hi_w:
+                t2_fail_reason = f"T+1已涨+{rel_t1_pct:.1f}%(>{hi_w:.1f}%)脱离洗盘区·T+2不追"
+            elif rel_t1_pct < lo_w:
+                t2_fail_reason = f"T+1回撤{rel_t1_pct:.1f}%(<{lo_w:.1f}%)破位·T+2弃买"
+            else:
+                t2_wash_ok = True
+        else:
+            t2_wash_ok = True
+        ref_c = t1_c_anchor if t1_c_anchor > 0 else (t0_sig_c or float(cur_px or 0.0))
+    else:
+        ref_c = (t0_sig_c or float(cur_px or 0.0)) if is_fl_t1 else float(cur_px or 0.0)
 
     plan = None
     in_buy_band = False
     if primary and primary in lines_cfg and ref_c > 0:
         lc = lines_cfg[primary]
-        ex = exits_cfg.get(lc.get("exit_code", "E4_30_50_2D")) or exits_cfg.get("E4_30_50_2D") or {}
-        b_lo = round(ref_c * (1.0 + float(lc.get("buy_lo_pct", -3.5)) / 100.0), 2)
-        b_hi = round(ref_c * (1.0 + float(lc.get("buy_hi_pct", 0.0)) / 100.0), 2)
-        sw_hi_pct = float(lc.get("sweet_hi_pct", lc.get("buy_hi_pct", -1.0)))
-        card_50_px = round(cur_px, 2) if (is_fl_t1 and cur_px > 0 and b_lo <= cur_px <= b_hi) else round(min(b_hi, ref_c * (1.0 + sw_hi_pct / 100.0)), 2)
+        eff_exit_code = str(t2_cfg.get("exit_code", "SW2_MA5_H35")) if is_fl_t2 else str(lc.get("exit_code", "SW3_MA5_H35"))
+        ex = exits_cfg.get(eff_exit_code) or exits_cfg.get("SW3_MA5_H35") or exits_cfg.get("E4_30_50_2D") or {}
+        eff_lo_pct = float(t2_cfg.get("t2_buy_lo_pct", -3.5)) if is_fl_t2 else float(lc.get("buy_lo_pct", -3.5))
+        eff_hi_pct = float(t2_cfg.get("t2_buy_hi_pct", -1.0)) if is_fl_t2 else float(lc.get("buy_hi_pct", 0.0))
+        b_lo = round(ref_c * (1.0 + eff_lo_pct / 100.0), 2)
+        b_hi = round(ref_c * (1.0 + eff_hi_pct / 100.0), 2)
+        if is_fl_t2 and bool(t2_cfg.get("allow_ma5_support_dip", True)):
+            ma5_v = float((res or {}).get("ma5_px") or 0.0)
+            if ma5_v > 0 and b_lo <= ma5_v <= ref_c * 1.005:
+                b_hi = round(max(b_hi, min(ref_c * 0.998, ma5_v * 1.002)), 2)
+        sw_hi_pct = eff_hi_pct if is_fl_t2 else float(lc.get("sweet_hi_pct", lc.get("buy_hi_pct", -1.0)))
+        card_50_px = round(cur_px, 2) if ((is_fl_t1 or is_fl_t2) and cur_px > 0 and b_lo <= cur_px <= b_hi) else round(min(b_hi, ref_c * (1.0 + sw_hi_pct / 100.0)), 2)
         needle_50_px = round(max(b_lo, card_50_px * (1.0 + dip_off_pct / 100.0)), 2) if bool(dual_cfg.get("enabled", False)) else card_50_px
         op_v = float(day_open_pct) if day_open_pct is not None else None
-        if op_v is not None and (float(lc.get("buy_lo_pct", -3.5)) <= op_v <= float(lc.get("buy_hi_pct", 0.0))):
+        if op_v is not None and (eff_lo_pct <= op_v <= eff_hi_pct):
             in_buy_band = True
         anchor_px = round((card_50_px + needle_50_px) / 2.0, 2)
         plan = {
@@ -2441,7 +2498,7 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
             "near_res_veto_pct": float(lc.get("near_res_veto_pct", fl_cfg.get("near_res_veto_pct", 4.0))),
             "dip_real_space_min_pct": float(lc.get("dip_real_space_min_pct", fl_cfg.get("dip_real_space_min_pct", 6.0))),
             "in_buy_band": in_buy_band,
-            "exit_code": lc.get("exit_code", "E4_30_50_2D"),
+            "exit_code": eff_exit_code,
             "split_half": round(anchor_px * (1.0 + float(ex.get("split_half_pct", 3.5)) / 100.0), 2),
             "auc_sell": round(anchor_px * (1.0 + float(ex.get("auc_sell_pct", 2.5)) / 100.0), 2),
             "tp": round(anchor_px * (1.0 + float(ex.get("tp_pct", 5.0)) / 100.0), 2),
@@ -2449,6 +2506,7 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
             "hard_nuke": round(anchor_px * (1.0 + float(ex.get("hard_nuke_pct", -6.5)) / 100.0), 2),
             "max_hold_days": int(ex.get("max_hold_days", 2)),
         }
+    is_p1p2_flag = bool((res or {}).get("is_p1p2_dual") or (item or {}).get("is_p1p2_dual") or ("P1_ZT_LOW" in hits and float((res or {}).get("gap_pct") or 0.0) >= 1.0))
     return {
         "hits": hits,
         "primary": primary,
@@ -2456,7 +2514,11 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
         "r0_score": round(r0, 1),
         "di5_gene": bool((res or {}).get("di5_gene")),
         "zt_prev90": int((res or {}).get("zt_prev90") or 0),
+        "is_p1p2_dual": is_p1p2_flag,
         "is_t1": is_fl_t1,
+        "is_t2_wash": bool(is_fl_t2 and t2_wash_ok),
+        "is_t2_raw": is_fl_t2,
+        "t2_fail_reason": t2_fail_reason,
         "in_buy_band": in_buy_band,
         "plan": plan,
     }
@@ -3453,7 +3515,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V46.7",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V46.9",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3493,6 +3555,9 @@ def main():
             "r0_score": res.get("r0_score"),
             "di5_gene": bool(res.get("di5_gene", False)),
             "zt_prev90": int(res.get("zt_prev90") or 0),
+            "is_p1p2_dual": bool(res.get("is_p1p2_dual") or item.get("is_p1p2_dual")),
+            "gap_pct": res.get("gap_pct"),
+            "ma5_px": res.get("ma5_px"),
             "has_gong_today": bool(res.get("has_gong_today", False)),
             "light_up_today": bool(res.get("light_up_today", False)),
             "chart_verdicts": res.get("chart_verdicts") or {},
