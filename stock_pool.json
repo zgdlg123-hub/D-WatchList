@@ -1,5 +1,205 @@
 [
   {
+    "code": "002497",
+    "name": "雅化集团",
+    "group": "🥇P4四核起势·深绿主战",
+    "source": "auto",
+    "added_date": "2026-12-14",
+    "hit_times": 1,
+    "v98_tag": "🥇P4四核起势·深绿主战",
+    "def_price": 11.23,
+    "res_price": 12.22,
+    "fl_line": "P4_QUAD_K3",
+    "fl_hits_saved": [
+      "P4_QUAD_K3"
+    ],
+    "fl_signal_date": "2026-12-14",
+    "fl_signal_close": 11.72,
+    "fl_r0_score": 64.8,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:09",
+    "intraday_last_hm": "10:09",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  },
+  {
+    "code": "002795",
+    "name": "永和智控",
+    "group": "🥇P4四核起势·深绿主战",
+    "source": "auto",
+    "added_date": "2026-12-14",
+    "hit_times": 1,
+    "v98_tag": "🥇P4四核起势·深绿主战",
+    "def_price": 5.49,
+    "res_price": 5.97,
+    "fl_line": "P4_QUAD_K3",
+    "fl_hits_saved": [
+      "P4_QUAD_K3"
+    ],
+    "fl_signal_date": "2026-12-14",
+    "fl_signal_close": 5.73,
+    "fl_r0_score": 78.8,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:09",
+    "intraday_last_hm": "10:09",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  },
+  {
+    "code": "600316",
+    "name": "洪都航空",
+    "group": "🥇P4四核起势·深绿主战",
+    "source": "auto",
+    "added_date": "2026-12-14",
+    "hit_times": 1,
+    "v98_tag": "🥇P4四核起势·深绿主战",
+    "def_price": 26.34,
+    "res_price": 28.64,
+    "fl_line": "P4_QUAD_K3",
+    "fl_hits_saved": [
+      "P4_QUAD_K3"
+    ],
+    "fl_signal_date": "2026-12-14",
+    "fl_signal_close": 27.48,
+    "fl_r0_score": 63.8,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:09",
+    "intraday_last_hm": "10:09",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  },
+  {
+    "code": "600773",
+    "name": "西藏城投",
+    "group": "👀P3圣杯钻石·纯观察休战",
+    "source": "auto_sys3",
+    "added_date": "2026-12-14",
+    "hit_times": 1,
+    "v98_tag": "👀P3圣杯钻石·纯观察休战",
+    "def_price": 7.23,
+    "res_price": 7.86,
+    "fl_line": "P3_GRAIL_D",
+    "fl_hits_saved": [
+      "P3_GRAIL_D"
+    ],
+    "fl_signal_date": "2026-12-14",
+    "fl_signal_close": 7.54,
+    "fl_r0_score": 66.9,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:09",
+    "intraday_last_hm": "10:09",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  },
+  {
+    "code": "001896",
+    "name": "豫能控股",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-14",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 8.87,
+    "res_price": 9.55,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "001896",
+        "name": "豫能控股",
+        "close": 9.37,
+        "score": 89.2,
+        "final_score": 89.2,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 3.86,
+        "pos_250": 22.3,
+        "gain60": 21.5,
+        "udv10": 1.55,
+        "stop_hard_px": 8.87,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-14",
+    "sys2_signal_close": 9.37,
+    "sys2_score": 89.2,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:09",
+    "intraday_last_hm": "10:09",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_line": "P1_ZT_LOW",
+    "fl_signal_date": "2026-12-14",
+    "fl_signal_close": 9.37,
+    "fl_r0_score": 58.8
+  },
+  {
+    "code": "600821",
+    "name": "金开新能",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-14",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 5.11,
+    "res_price": 5.8,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "600821",
+        "name": "金开新能",
+        "close": 5.4,
+        "score": 88.9,
+        "final_score": 88.9,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 3.94,
+        "pos_250": 10.6,
+        "gain60": 17.6,
+        "udv10": 1.46,
+        "stop_hard_px": 5.11,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-14",
+    "sys2_signal_close": 5.4,
+    "sys2_score": 88.9,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:09",
+    "intraday_last_hm": "10:09",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_line": "P1_ZT_LOW",
+    "fl_signal_date": "2026-12-14",
+    "fl_signal_close": 5.4,
+    "fl_r0_score": 66.9
+  },
+  {
     "code": "000572",
     "name": "海马汽车",
     "group": "🥈P1首板低开·距压金刀",
@@ -19,10 +219,10 @@
     "sys2_signal_date": "2026-12-14",
     "sys2_signal_close": 3.1,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -43,10 +243,10 @@
     "fl_signal_close": 16.64,
     "fl_r0_score": 72.3,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -64,14 +264,14 @@
       "P2_GAP_K3"
     ],
     "fl_signal_date": "2026-12-14",
-    "fl_signal_close": 18.65,
-    "fl_r0_score": 79.0,
+    "fl_signal_close": 18.62,
+    "fl_r0_score": 78.8,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "09:53",
+    "intraday_last_hm": "10:09",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "001217",
@@ -91,10 +291,10 @@
     "fl_signal_close": 10.23,
     "fl_r0_score": 76.8,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -115,10 +315,10 @@
     "fl_signal_close": 65.57,
     "fl_r0_score": 57.6,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -143,10 +343,10 @@
     "signal_win": 68.6,
     "signal_turn": 3.4,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1,
     "fl_hits_saved": [
       "P4_QUAD_K3"
@@ -178,9 +378,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "09:53",
+    "intraday_last_hm": "10:09",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "603007",
@@ -200,10 +400,10 @@
     "fl_signal_close": 3.77,
     "fl_r0_score": 62.3,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -224,10 +424,10 @@
     "fl_signal_close": 35.66,
     "fl_r0_score": 57.9,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -252,10 +452,10 @@
     "signal_win": 64.1,
     "signal_turn": 2.5,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1,
     "fl_hits_saved": [
       "P4_QUAD_K3"
@@ -268,26 +468,26 @@
   {
     "code": "603308",
     "name": "应流股份",
-    "group": "🥇P4四核起势·深绿主战",
+    "group": "👀P3圣杯钻石·纯观察休战",
     "source": "auto",
     "added_date": "2026-12-14",
     "hit_times": 1,
     "v98_tag": "🥇P4四核起势·深绿主战",
     "def_price": 27.27,
     "res_price": 29.66,
-    "fl_line": "P4_QUAD_K3",
+    "fl_line": "P3_GRAIL_D",
     "fl_hits_saved": [
-      "P4_QUAD_K3"
+      "P3_GRAIL_D"
     ],
     "fl_signal_date": "2026-12-14",
-    "fl_signal_close": 28.45,
-    "fl_r0_score": 70.5,
+    "fl_signal_close": 28.24,
+    "fl_r0_score": 67.3,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "09:53",
+    "intraday_last_hm": "10:09",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "603328",
@@ -307,10 +507,10 @@
     "fl_signal_close": 9.92,
     "fl_r0_score": 64.4,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -331,10 +531,10 @@
     "fl_signal_close": 9.45,
     "fl_r0_score": 64.8,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -355,10 +555,10 @@
     "fl_signal_close": 9.98,
     "fl_r0_score": 73.7,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -379,10 +579,10 @@
     "fl_signal_close": 24.98,
     "fl_r0_score": 69.9,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 1
   },
   {
@@ -427,10 +627,10 @@
     "fl_signal_close": 20.37,
     "fl_r0_score": 56.7,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:36",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 2
   },
   {
@@ -448,14 +648,14 @@
       "P3_GRAIL_D"
     ],
     "fl_signal_date": "2026-12-14",
-    "fl_signal_close": 22.72,
-    "fl_r0_score": 62.4,
+    "fl_signal_close": 22.59,
+    "fl_r0_score": 57.0,
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:36",
-    "intraday_last_hm": "09:53",
+    "intraday_last_hm": "10:09",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2
+    "intraday_hit_count": 3
   },
   {
     "code": "600869",
@@ -475,10 +675,10 @@
     "fl_signal_close": 12.69,
     "fl_r0_score": 70.5,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:36",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 2
   },
   {
@@ -523,10 +723,10 @@
     "fl_signal_close": 12.6,
     "fl_r0_score": 65.1,
     "pool_cohort": "TODAY_T0",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "09:36",
     "intraday_last_hm": "09:53",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "10:09",
     "intraday_hit_count": 2
   },
   {
