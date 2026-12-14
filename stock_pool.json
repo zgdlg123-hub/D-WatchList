@@ -19,9 +19,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "15:21",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8
+    "intraday_hit_count": 9
   },
   {
     "code": "002803",
@@ -43,9 +43,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "15:21",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8
+    "intraday_hit_count": 9
   },
   {
     "code": "600057",
@@ -71,9 +71,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:19",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 10,
+    "intraday_hit_count": 11,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -123,9 +123,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:03",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 11,
+    "intraday_hit_count": 12,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -158,9 +158,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:26",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 13,
+    "intraday_hit_count": 14,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -189,9 +189,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:09",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 12
+    "intraday_hit_count": 13
   },
   {
     "code": "600821",
@@ -234,9 +234,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:09",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 16,
+    "intraday_hit_count": 17,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -267,9 +267,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 23,
+    "intraday_hit_count": 25,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -321,9 +321,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 11,
+    "intraday_hit_count": 12,
     "fl_hits_saved": [
       "P4_QUAD_K3"
     ],
@@ -353,9 +353,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 14,
+    "intraday_hit_count": 15,
     "signal_pool": "ORTHO_QI",
     "signal_date": "2026-12-14",
     "signal_close": 9.54,
@@ -384,9 +384,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:36",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 13
+    "intraday_hit_count": 14
   },
   {
     "code": "002191",
@@ -671,7 +671,7 @@
     "pool_cohort": "YESTERDAY_T1",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "19:38",
-    "intraday_last_hm": "23:31",
+    "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "",
     "intraday_hit_count": 8,
     "today_rescan_hit": true
