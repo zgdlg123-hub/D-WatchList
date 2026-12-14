@@ -22,22 +22,24 @@
       "closed_at": "2026-12-14 13:12:39"
     },
     {
-      "id": "HOLD_2026-12-10_001393",
+      "id": "TRD_1797225203366_001393",
       "code": "001393",
       "name": "维通利",
-      "status": "OPEN",
+      "status": "CLOSED",
       "buy_date": "2026-12-10",
       "buy_price": 37.71,
-      "sell_date": "",
-      "sell_price": null,
-      "last_price": 37.45,
+      "sell_date": "2026-12-14",
+      "sell_price": 36.9,
+      "last_price": 36.9,
       "peak_price": 38.66,
       "max_pct": 2.52,
-      "gross_pct": -0.69,
-      "net_pct": -0.89,
+      "gross_pct": -2.15,
+      "net_pct": -2.35,
       "strategy": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)",
-      "note": "在持实时追踪中",
-      "updated_at": "2026-12-14 10:42:55"
+      "note": "实盘止损平仓",
+      "updated_at": "2026-12-14 10:42:55",
+      "is_test": false,
+      "closed_at": "2026-12-14 13:13:23"
     },
     {
       "id": "TRD_1796957451515_002922",
@@ -249,5 +251,5 @@
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-14 13:12:47"
+  "updated_at": "2026-12-14 13:13:31"
 }
