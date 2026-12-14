@@ -5826,6 +5826,770 @@ html[data-theme="obsidian_gold"] .mob-bnav {
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
+
+    /* =========================================================================
+       V46.2 全站 7 套高定主题彻底纯化与拟物/潮玩旗舰重构
+       ① 🖤 黑金奢华 (obsidian_gold)   ② 🍊 水豚噜噜 (capybara_lulu)
+       ③ 🔨 锤子系统 (smartisan_os)    ④ 🍎 苹果 iOS 18 (apple_ios)
+       ⑤ 🤖 安卓原生 M3 (android_m3)   ⑥ 🪟 微软 Win11 (windows_fluent)
+       ⑦ ❤️‍🔥 黑红商务 (crimson_black)
+       全组件(顶栏/黄金三仓/今明双舱/四线2x2/结算大屏/诊股/排雷/底栏) 100% 零串色！
+       ========================================================================= */
+
+    /* --- NEW SKIN A: 🍊 水豚噜噜风 (capybara_lulu) · 原画级像素取色 3D 潮玩暖阳治愈系 --- */
+    html[data-theme="capybara_lulu"] {
+      --font-sys: "PingFang SC", "Hiragino Sans GB", "MiSans", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --ico-sw: 2.0;
+      --rad-card: 20px;
+      --rad-inner: 14px;
+      --rad-btn: 999px;
+      --rad-pill: 999px;
+      --rad-nav: 16px;
+      --rad-input: 14px;
+
+      /* 暖阳木桌燕麦奶白画布 × 纯奶酪白主卡 × 噜噜肚皮奶黄次卡 */
+      --bg-canvas: #fff8ec;
+      --bg-canvas-glow: radial-gradient(ellipse at 16% -4%, rgba(255, 168, 76, 0.25) 0%, transparent 50%), radial-gradient(ellipse at 86% 10%, rgba(243, 201, 130, 0.26) 0%, transparent 48%);
+      --bg-card: #ffffff;
+      --bg-card-2: #fff3dc;
+      --bg-elev: #ffe7bf;
+      --border: rgba(206, 123, 75, 0.24);
+      --border-strong: rgba(235, 122, 36, 0.56);
+      --border-subtle: rgba(206, 123, 75, 0.14);
+      --bevel-top: rgba(255, 255, 255, 0.96);
+
+      /* 圆豆深黑眼主字 × 暖可可副字 × 焦糖短裤灰褐辅字 */
+      --txt-1: #2a1d15;
+      --txt-2: #5c4231;
+      --txt-3: #96735a;
+
+      /* 头顶蜜柑小橘子主色 × 大鼻吻暖柿橙果冻渐变 */
+      --accent: #e86f16;
+      --accent-dim: #c9580a;
+      --accent-soft: rgba(255, 136, 36, 0.14);
+      --accent-bd: rgba(238, 122, 30, 0.40);
+      --accent-grad: linear-gradient(135deg, #ffb649 0%, #ff8524 54%, #e26412 100%);
+      --accent-on: #ffffff;
+      --accent-glow: 0 5px 15px rgba(240, 126, 32, 0.26), inset 0 1.5px 0 rgba(255, 255, 255, 0.62);
+
+      --gold: var(--accent);
+      --gold-dim: var(--accent-dim);
+      --gold-grad: var(--accent-grad);
+      --gold-glow: var(--accent-glow);
+      --gold-text-on: var(--accent-on);
+
+      --card-sheen: linear-gradient(165deg, rgba(255, 236, 196, 0.42) 0%, rgba(255, 255, 255, 0) 48%);
+      --nav-bg: rgba(255, 250, 241, 0.95);
+      --nav-active-bg: linear-gradient(135deg, #ffb649 0%, #ff8524 58%, #e56714 100%);
+      --nav-active-txt: #ffffff;
+      --th-bg: #fff4df;
+      --row-bg: #ffffff;
+      --row-hover: #fff7e8;
+      --row-hold-bg: #eef7ff;
+      --row-defect-bg: #faf2e6;
+
+      /* 柿红珊瑚涨 × 橘蒂翠绿跌 */
+      --up: #df3442;
+      --down: #1b9a54;
+      --modal-bg: #fffdf9;
+      --modal-border: rgba(226, 122, 46, 0.36);
+      --input-bg: #fff5e4;
+      --input-txt: #2a1d15;
+      --pill-bg: #fff1d6;
+      --pill-txt: #4a3322;
+      --shadow-card: 0 6px 20px rgba(194, 116, 48, 0.10), 0 1.5px 4px rgba(194, 116, 48, 0.06), inset 0 1.5px 0 #ffffff;
+      --sec-hold-bg: linear-gradient(90deg, #e8f4ff 0%, #f4f9ff 100%);
+      --sec-hold-txt: #0b5cab;
+      --sec-gold-bg: linear-gradient(90deg, #ffe9be 0%, #fff3d9 62%, #fff9ec 100%);
+      --sec-gold-txt: #8c3f08;
+      --sec-watch-bg: #fff3dd;
+      --sec-watch-txt: #5c4231;
+      --btn-muted-bg: #f8e8cc;
+      --btn-muted-txt: #4a3322;
+      --detail-bg-solid: #fff8ec;
+      --detail-card: #ffffff;
+      --detail-card-2: #fff3dc;
+      --detail-inset: #fff6e6;
+      --track-bg: #f3dfc0;
+      --is-light: 1;
+    }
+
+    /* --- NEW SKIN B: 🔨 锤子 Smartisan OS (smartisan_os) · 经典工匠拟物便签 × 胡桃暗褐顶底栏 × 锤子朱砂红 --- */
+    html[data-theme="smartisan_os"] {
+      --font-sys: "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --ico-sw: 1.7;
+      --rad-card: 7px;
+      --rad-inner: 5px;
+      --rad-btn: 5px;
+      --rad-pill: 4px;
+      --rad-nav: 5px;
+      --rad-input: 5px;
+
+      /* 锤子便签亚麻石纹底 × 羊皮宣纸卡 × 机械双线装订 */
+      --bg-canvas: #e8e2d5;
+      --bg-canvas-glow: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.18) 0px, rgba(255, 255, 255, 0.18) 1px, transparent 1px, transparent 4px);
+      --bg-card: #fcf9f2;
+      --bg-card-2: #f4efe4;
+      --bg-elev: #eae2d3;
+      --border: #d3c9b6;
+      --border-strong: #b3a48c;
+      --border-subtle: #e5decE;
+      --bevel-top: #ffffff;
+
+      /* 书卷浓墨字阶 */
+      --txt-1: #2b241e;
+      --txt-2: #574c41;
+      --txt-3: #8a7d70;
+
+      /* 经典锤子朱砂红 (Smartisan Red) 实体火漆质感 */
+      --accent: #c83229;
+      --accent-dim: #a3221a;
+      --accent-soft: rgba(200, 50, 41, 0.10);
+      --accent-bd: rgba(200, 50, 41, 0.35);
+      --accent-grad: linear-gradient(180deg, #df4940 0%, #c12e25 100%);
+      --accent-on: #ffffff;
+      --accent-glow: 0 2px 4px rgba(163, 34, 26, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+
+      --gold: var(--accent);
+      --gold-dim: var(--accent-dim);
+      --gold-grad: var(--accent-grad);
+      --gold-glow: var(--accent-glow);
+      --gold-text-on: var(--accent-on);
+
+      --card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(252, 249, 242, 0) 32%);
+      --nav-bg: #2d2724;
+      --nav-active-bg: #1d1917;
+      --nav-active-txt: #f2574d;
+      --th-bg: #f1ebe0;
+      --row-bg: #fcf9f2;
+      --row-hover: #f5efe3;
+      --row-hold-bg: #ebf2f8;
+      --row-defect-bg: #f2ece1;
+
+      --up: #c92a2a;
+      --down: #1d7c46;
+      --modal-bg: #fcf9f2;
+      --modal-border: #bfb29c;
+      --input-bg: #f5f0e6;
+      --input-txt: #2b241e;
+      --pill-bg: #f2ece0;
+      --pill-txt: #3e352d;
+      --shadow-card: 0 2px 6px rgba(46, 36, 24, 0.10), 0 1px 2px rgba(46, 36, 24, 0.12), inset 0 1px 0 #ffffff;
+      --sec-hold-bg: linear-gradient(180deg, #e8eff6 0%, #dde7f0 100%);
+      --sec-hold-txt: #1e4b7a;
+      --sec-gold-bg: linear-gradient(180deg, #f3ede0 0%, #e8dfd0 100%);
+      --sec-gold-txt: #3a2e25;
+      --sec-watch-bg: #efe9dc;
+      --sec-watch-txt: #574c41;
+      --btn-muted-bg: #eae3d5;
+      --btn-muted-txt: #3e352d;
+      --detail-bg-solid: #e8e2d5;
+      --detail-card: #fcf9f2;
+      --detail-card-2: #f4efe4;
+      --detail-inset: #f3ede1;
+      --track-bg: #ddd4c3;
+      --is-light: 1;
+    }
+
+    /* --- 严格重塑既有 4 套非黑金皮肤的底层纯粹基因 --- */
+    /* Apple iOS 18 纯正 HIG 浅色规范：毛玻璃顶底栏 + 纯平 Apple Blue + 原生红绿 */
+    html[data-theme="apple_ios"] {
+      --bg-canvas: #f2f2f7 !important;
+      --bg-card: #ffffff !important;
+      --bg-card-2: #f7f7fa !important;
+      --bg-elev: #ececf1 !important;
+      --border: rgba(60, 60, 67, 0.13) !important;
+      --border-strong: rgba(0, 122, 255, 0.38) !important;
+      --border-subtle: rgba(60, 60, 67, 0.08) !important;
+      --accent: #007aff !important;
+      --accent-dim: #005ecb !important;
+      --accent-soft: rgba(0, 122, 255, 0.11) !important;
+      --accent-bd: rgba(0, 122, 255, 0.28) !important;
+      --accent-grad: #007aff !important;
+      --accent-glow: 0 2px 8px rgba(0, 122, 255, 0.22) !important;
+      --up: #ff3b30 !important;
+      --down: #1d9e4b !important;
+      --nav-bg: rgba(249, 249, 251, 0.88) !important;
+    }
+    html[data-theme="apple_ios"] .top-header,
+    html[data-theme="apple_ios"] .mob-bnav {
+      backdrop-filter: saturate(180%) blur(20px) !important;
+      -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+    }
+
+    /* Google Pixel Material Design 3 (Material You) 纯正莫奈色阶容器：零金属高光、22px大圆角、纯胶囊 */
+    html[data-theme="android_m3"] {
+      --rad-card: 22px !important;
+      --rad-inner: 16px !important;
+      --bg-canvas: #111318 !important;
+      --bg-canvas-glow: none !important;
+      --bg-card: #1d2026 !important;
+      --bg-card-2: #262931 !important;
+      --bg-elev: #30343e !important;
+      --border: rgba(196, 198, 208, 0.14) !important;
+      --border-strong: rgba(168, 199, 250, 0.48) !important;
+      --border-subtle: rgba(196, 198, 208, 0.08) !important;
+      --bevel-top: transparent !important;
+      --card-sheen: none !important;
+      --accent: #a8c7fa !important;
+      --accent-dim: #7cacf8 !important;
+      --accent-soft: rgba(168, 199, 250, 0.15) !important;
+      --accent-bd: rgba(168, 199, 250, 0.36) !important;
+      --accent-grad: #a8c7fa !important;
+      --accent-on: #062e6f !important;
+      --accent-glow: none !important;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.24) !important;
+      --nav-bg: #191c22 !important;
+    }
+
+    /* Microsoft Windows 11 Fluent Dark Mica 工作站：纯正 #202020 / #2b2b2b 石板云母灰 + 4px 建筑切角 + 冰蓝指示条 */
+    html[data-theme="windows_fluent"] {
+      --rad-card: 8px !important;
+      --rad-inner: 6px !important;
+      --rad-btn: 4px !important;
+      --rad-pill: 4px !important;
+      --rad-nav: 6px !important;
+      --rad-input: 4px !important;
+      --bg-canvas: #202020 !important;
+      --bg-canvas-glow: radial-gradient(ellipse at 15% 0%, rgba(96, 205, 255, 0.08) 0%, transparent 45%) !important;
+      --bg-card: #2b2b2b !important;
+      --bg-card-2: #323232 !important;
+      --bg-elev: #3b3b3b !important;
+      --border: rgba(255, 255, 255, 0.085) !important;
+      --border-strong: rgba(96, 205, 255, 0.52) !important;
+      --border-subtle: rgba(255, 255, 255, 0.055) !important;
+      --bevel-top: rgba(255, 255, 255, 0.10) !important;
+      --txt-1: #ffffff !important;
+      --txt-2: #d6d6d6 !important;
+      --txt-3: #9e9e9e !important;
+      --accent: #60cdff !important;
+      --accent-dim: #0078d4 !important;
+      --accent-soft: rgba(96, 205, 255, 0.14) !important;
+      --accent-bd: rgba(96, 205, 255, 0.38) !important;
+      --accent-grad: #60cdff !important;
+      --accent-on: #001a2c !important;
+      --accent-glow: none !important;
+      --nav-bg: #1c1c1c !important;
+      --th-bg: #242424 !important;
+      --row-bg: #2b2b2b !important;
+      --modal-bg: #2c2c2c !important;
+      --input-bg: #1f1f1f !important;
+      --pill-bg: #353535 !important;
+      --detail-bg-solid: #202020 !important;
+      --detail-card: #2b2b2b !important;
+      --detail-card-2: #333333 !important;
+      --detail-inset: #232323 !important;
+      --track-bg: #3d3d3d !important;
+    }
+
+    /* 黑红商务风 (crimson_black)：私募碳纤黑 × 勃艮第宝石红 × 铂金钛灰，彻底零黄光残留 */
+    html[data-theme="crimson_black"] {
+      --bg-canvas: #070607 !important;
+      --bg-card: #110d10 !important;
+      --bg-card-2: #191216 !important;
+      --bg-elev: #23181e !important;
+      --border: rgba(225, 29, 72, 0.28) !important;
+      --border-strong: rgba(255, 71, 105, 0.65) !important;
+      --border-subtle: rgba(255, 255, 255, 0.07) !important;
+      --accent: #ff4769 !important;
+      --accent-dim: #e11d48 !important;
+      --accent-soft: rgba(225, 29, 72, 0.16) !important;
+      --accent-bd: rgba(255, 71, 105, 0.46) !important;
+      --accent-grad: linear-gradient(135deg, #ff5474 0%, #e11d48 56%, #9f1239 100%) !important;
+      --accent-on: #ffffff !important;
+      --detail-bg-solid: #080608 !important;
+      --detail-card: #120d10 !important;
+      --detail-card-2: #1a1317 !important;
+      --detail-inset: #0c090b !important;
+    }
+
+    /* =========================================================================
+       2. 根治 V35~V46.2 新增核心舱室写死黑金底色的串色病灶（黑金保持原汁原味，其余6皮肤100%跟主题）
+       ========================================================================= */
+    html:not([data-theme="obsidian_gold"]) .v455-top5-wrap {
+      background: var(--bg-card) !important;
+      background-image: var(--card-sheen) !important;
+      border: 1px solid var(--border-strong) !important;
+      border-radius: var(--rad-card) !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-top5-hd {
+      background: linear-gradient(90deg, var(--accent-soft) 0%, transparent 88%) !important;
+      border-bottom: 1px solid var(--border) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-card {
+      background: var(--bg-card-2) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--rad-inner) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-card:hover {
+      border-color: var(--border-strong) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-card.is-main1 {
+      border-color: var(--accent-bd) !important;
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--bg-card-2) 56%) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-card.is-main2,
+    html:not([data-theme="obsidian_gold"]) .v455-t5-card.is-main3,
+    html:not([data-theme="obsidian_gold"]) .v455-t5-card.is-backup {
+      background: var(--bg-card-2) !important;
+      border-color: var(--border) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-nm { color: var(--txt-1) !important; }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-sc {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border-color: var(--accent-bd) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-ln {
+      background: var(--pill-bg) !important;
+      color: var(--txt-2) !important;
+      border-color: var(--border) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-grid {
+      border-top-color: var(--border-subtle) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v455-t5-band b { color: var(--down) !important; }
+    html:not([data-theme="obsidian_gold"]) .v455-slot-pill.s1 {
+      background: var(--accent-grad) !important;
+      color: var(--accent-on) !important;
+      box-shadow: var(--accent-glow) !important;
+    }
+
+    /* 今明物理分舱条与明日备战下舱 100% 跟随主题 */
+    html:not([data-theme="obsidian_gold"]) .v460-today-cabin-bar {
+      background: linear-gradient(90deg, var(--accent-soft) 0%, var(--bg-card) 85%) !important;
+      border: 1px solid var(--accent-bd) !important;
+      border-radius: var(--rad-inner) !important;
+      color: var(--accent) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v460-cabin-pill {
+      background: var(--accent-soft) !important;
+      border-color: var(--accent-bd) !important;
+      color: var(--accent) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v460-tmr-cabin {
+      background: var(--bg-card) !important;
+      border-color: var(--border-strong) !important;
+      border-radius: var(--rad-card) !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v460-tmr-hd {
+      background: var(--bg-card-2) !important;
+      border-bottom-color: var(--border) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v460-tmr-title { color: var(--accent) !important; }
+    html:not([data-theme="obsidian_gold"]) .v460-tmr-top5-wrap {
+      background: var(--bg-card-2) !important;
+      border-color: var(--border) !important;
+      border-radius: var(--rad-inner) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v460-tmr-top5-hd {
+      background: var(--accent-soft) !important;
+      border-bottom-color: var(--border) !important;
+      color: var(--txt-1) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v461-urgent-bar {
+      background: var(--bg-card-2) !important;
+      border: 1px solid var(--border-strong) !important;
+      border-radius: var(--rad-inner) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v461-uchip {
+      background: var(--bg-card) !important;
+      color: var(--txt-1) !important;
+      border-color: var(--border-strong) !important;
+    }
+
+    /* 四线 2x2 汇总卡片选中态、筛选条、时光机、结算大屏、底部券商悬浮条零串黄光 */
+    html:not([data-theme="obsidian_gold"]) .v34-fl-tile.active {
+      background: linear-gradient(155deg, var(--accent-soft) 0%, var(--bg-card) 82%) !important;
+      border: 1.5px solid var(--accent) !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v35-fl-active-bar {
+      background: linear-gradient(90deg, var(--accent-soft) 0%, var(--bg-card-2) 82%) !important;
+      border: 1px solid var(--accent-bd) !important;
+      color: var(--accent) !important;
+      border-radius: var(--rad-inner) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v385-pool-bar,
+    html:not([data-theme="obsidian_gold"]) .rb-card,
+    html:not([data-theme="obsidian_gold"]) .v400-blk-bar,
+    html:not([data-theme="obsidian_gold"]) .v400-blk-row,
+    html:not([data-theme="obsidian_gold"]) .v431-time-strip {
+      background: var(--bg-card-2) !important;
+      border-color: var(--border) !important;
+      color: var(--txt-1) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v388-float-bar {
+      background: var(--modal-bg) !important;
+      border: 1.5px solid var(--accent-bd) !important;
+      border-radius: var(--rad-card) !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .v388-fb-go {
+      background: var(--accent-grad) !important;
+      color: var(--accent-on) !important;
+      border-color: transparent !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .stl-modal-box {
+      background: var(--modal-bg) !important;
+      border: 1.2px solid var(--modal-border) !important;
+      border-radius: var(--rad-card) !important;
+      color: var(--txt-1) !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .stl-card-stage {
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
+      border-radius: var(--rad-inner) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .stl-main-title {
+      background: none !important;
+      -webkit-text-fill-color: var(--accent) !important;
+      color: var(--accent) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .stl-mode-tag,
+    html:not([data-theme="obsidian_gold"]) .stl-tab.active {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border-color: var(--accent-bd) !important;
+      box-shadow: none !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .stl-tab,
+    html:not([data-theme="obsidian_gold"]) .stl-kbox,
+    html:not([data-theme="obsidian_gold"]) .stl-row {
+      background: var(--bg-card-2) !important;
+      border-color: var(--border) !important;
+      color: var(--txt-1) !important;
+    }
+    html:not([data-theme="obsidian_gold"]) .stl-nm,
+    html:not([data-theme="obsidian_gold"]) .stl-px-main,
+    html:not([data-theme="obsidian_gold"]) .stl-rk-num { color: var(--txt-1) !important; }
+    html:not([data-theme="obsidian_gold"]) .stl-sub-meta,
+    html:not([data-theme="obsidian_gold"]) .stl-ks,
+    html:not([data-theme="obsidian_gold"]) .stl-sub,
+    html:not([data-theme="obsidian_gold"]) .stl-px-lbl { color: var(--txt-3) !important; }
+    html:not([data-theme="obsidian_gold"]) .stl-bar-track { background: var(--track-bg) !important; }
+    html:not([data-theme="obsidian_gold"]) .stl-kv.gold,
+    html:not([data-theme="obsidian_gold"]) .stl-orig { color: var(--accent) !important; }
+
+    /* Windows 11 Fluent 专属建筑聚焦线细节 */
+    html[data-theme="windows_fluent"] .v34-fl-tile.active {
+      position: relative;
+      box-shadow: inset 0 -2.5px 0 #60cdff !important;
+    }
+    html[data-theme="windows_fluent"] .stab.active {
+      background: rgba(96, 205, 255, 0.16) !important;
+      color: #60cdff !important;
+      border: 1px solid rgba(96, 205, 255, 0.45) !important;
+      box-shadow: inset 0 -2px 0 #60cdff !important;
+    }
+
+    /* =========================================================================
+       3. 三大浅色系主题 (apple_ios / capybara_lulu / smartisan_os) 徽章高锐度护眼适配
+       彻底消灭浅黄/浅绿字在浅白/奶油/宣纸底上发飘看不清的问题！
+       ========================================================================= */
+    html[data-theme="apple_ios"] .v364-tier.t-splus,
+    html[data-theme="capybara_lulu"] .v364-tier.t-splus,
+    html[data-theme="smartisan_os"] .v364-tier.t-splus,
+    html[data-theme="apple_ios"] .v364-tier.t-gold3,
+    html[data-theme="capybara_lulu"] .v364-tier.t-gold3,
+    html[data-theme="smartisan_os"] .v364-tier.t-gold3 {
+      background: #fff3cd !important; color: #92400e !important; border-color: #f59e0b !important; box-shadow: none !important;
+    }
+    html[data-theme="apple_ios"] .v364-tier.t-a,
+    html[data-theme="capybara_lulu"] .v364-tier.t-a,
+    html[data-theme="smartisan_os"] .v364-tier.t-a {
+      background: #ffe4e6 !important; color: #be123c !important; border-color: #fda4af !important;
+    }
+    html[data-theme="apple_ios"] .v364-tier.t-b,
+    html[data-theme="capybara_lulu"] .v364-tier.t-b,
+    html[data-theme="smartisan_os"] .v364-tier.t-b {
+      background: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important;
+    }
+    html[data-theme="apple_ios"] .v364-tier.t-c,
+    html[data-theme="capybara_lulu"] .v364-tier.t-c,
+    html[data-theme="smartisan_os"] .v364-tier.t-c,
+    html[data-theme="apple_ios"] .v364-tier.t-hot,
+    html[data-theme="capybara_lulu"] .v364-tier.t-hot,
+    html[data-theme="smartisan_os"] .v364-tier.t-hot {
+      background: #ffedd5 !important; color: #c2410c !important; border-color: #fdba74 !important;
+    }
+    html[data-theme="apple_ios"] .v364-tier.t-hold,
+    html[data-theme="capybara_lulu"] .v364-tier.t-hold,
+    html[data-theme="smartisan_os"] .v364-tier.t-hold,
+    html[data-theme="apple_ios"] .v364-win,
+    html[data-theme="capybara_lulu"] .v364-win,
+    html[data-theme="smartisan_os"] .v364-win,
+    html[data-theme="apple_ios"] .v458-pos-pill,
+    html[data-theme="capybara_lulu"] .v458-pos-pill,
+    html[data-theme="smartisan_os"] .v458-pos-pill,
+    html[data-theme="apple_ios"] .v385-saved-pill,
+    html[data-theme="capybara_lulu"] .v385-saved-pill,
+    html[data-theme="smartisan_os"] .v385-saved-pill {
+      background: #dcfce7 !important; color: #166534 !important; border-color: #86efac !important;
+    }
+    html[data-theme="apple_ios"] .v364-win.elite,
+    html[data-theme="capybara_lulu"] .v364-win.elite,
+    html[data-theme="smartisan_os"] .v364-win.elite {
+      background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important;
+    }
+    html[data-theme="apple_ios"] .v364-tier.t-blk,
+    html[data-theme="capybara_lulu"] .v364-tier.t-blk,
+    html[data-theme="smartisan_os"] .v364-tier.t-blk {
+      background: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important;
+    }
+    html[data-theme="apple_ios"] .v364-ov,
+    html[data-theme="capybara_lulu"] .v364-ov,
+    html[data-theme="smartisan_os"] .v364-ov {
+      background: #f3e8ff !important; color: #6b21a8 !important; border-color: #d8b4fe !important;
+    }
+    html[data-theme="apple_ios"] .chip.id-p1, html[data-theme="capybara_lulu"] .chip.id-p1, html[data-theme="smartisan_os"] .chip.id-p1,
+    html[data-theme="apple_ios"] .chip.fl-p1, html[data-theme="capybara_lulu"] .chip.fl-p1, html[data-theme="smartisan_os"] .chip.fl-p1 {
+      background: #ffe4e6 !important; color: #be123c !important; border-color: #fda4af !important;
+    }
+    html[data-theme="apple_ios"] .chip.id-p2, html[data-theme="capybara_lulu"] .chip.id-p2, html[data-theme="smartisan_os"] .chip.id-p2,
+    html[data-theme="apple_ios"] .chip.fl-p2, html[data-theme="capybara_lulu"] .chip.fl-p2, html[data-theme="smartisan_os"] .chip.fl-p2 {
+      background: #fef3c7 !important; color: #b45309 !important; border-color: #fcd34d !important;
+    }
+    html[data-theme="apple_ios"] .chip.id-p3, html[data-theme="capybara_lulu"] .chip.id-p3, html[data-theme="smartisan_os"] .chip.id-p3,
+    html[data-theme="apple_ios"] .chip.fl-p3, html[data-theme="capybara_lulu"] .chip.fl-p3, html[data-theme="smartisan_os"] .chip.fl-p3,
+    html[data-theme="apple_ios"] .chip.id-lock, html[data-theme="capybara_lulu"] .chip.id-lock, html[data-theme="smartisan_os"] .chip.id-lock,
+    html[data-theme="apple_ios"] .chip.id-pre, html[data-theme="capybara_lulu"] .chip.id-pre, html[data-theme="smartisan_os"] .chip.id-pre,
+    html[data-theme="apple_ios"] .v370-ps.ps-swing, html[data-theme="capybara_lulu"] .v370-ps.ps-swing, html[data-theme="smartisan_os"] .v370-ps.ps-swing,
+    html[data-theme="apple_ios"] .v455-slot-pill.sb, html[data-theme="capybara_lulu"] .v455-slot-pill.sb, html[data-theme="smartisan_os"] .v455-slot-pill.sb {
+      background: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important;
+    }
+    html[data-theme="apple_ios"] .chip.id-p4, html[data-theme="capybara_lulu"] .chip.id-p4, html[data-theme="smartisan_os"] .chip.id-p4,
+    html[data-theme="apple_ios"] .chip.id-q4, html[data-theme="capybara_lulu"] .chip.id-q4, html[data-theme="smartisan_os"] .chip.id-q4 {
+      background: #ede9fe !important; color: #5b21b6 !important; border-color: #c4b5fd !important;
+    }
+    html[data-theme="apple_ios"] .chip.fl-p4, html[data-theme="capybara_lulu"] .chip.fl-p4, html[data-theme="smartisan_os"] .chip.fl-p4 {
+      background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important;
+    }
+    html[data-theme="apple_ios"] .chip.id-grail, html[data-theme="capybara_lulu"] .chip.id-grail, html[data-theme="smartisan_os"] .chip.id-grail {
+      background: #dcfce7 !important; color: #15803d !important; border-color: #86efac !important;
+    }
+    html[data-theme="apple_ios"] .v370-ps.ps-fast, html[data-theme="capybara_lulu"] .v370-ps.ps-fast, html[data-theme="smartisan_os"] .v370-ps.ps-fast,
+    html[data-theme="apple_ios"] .v455-t5-resn, html[data-theme="capybara_lulu"] .v455-t5-resn, html[data-theme="smartisan_os"] .v455-t5-resn {
+      background: #ffedd5 !important; color: #c2410c !important; border-color: #fdba74 !important;
+    }
+    html[data-theme="apple_ios"] .v373-loss-warn, html[data-theme="capybara_lulu"] .v373-loss-warn, html[data-theme="smartisan_os"] .v373-loss-warn,
+    html[data-theme="apple_ios"] .v455-lamp.l-wait, html[data-theme="capybara_lulu"] .v455-lamp.l-wait, html[data-theme="smartisan_os"] .v455-lamp.l-wait,
+    html[data-theme="apple_ios"] .v384-bc-grade.wait, html[data-theme="capybara_lulu"] .v384-bc-grade.wait, html[data-theme="smartisan_os"] .v384-bc-grade.wait {
+      background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important;
+    }
+    html[data-theme="apple_ios"] .v455-lamp.l-buy, html[data-theme="capybara_lulu"] .v455-lamp.l-buy, html[data-theme="smartisan_os"] .v455-lamp.l-buy,
+    html[data-theme="apple_ios"] .v384-bc-grade.good, html[data-theme="capybara_lulu"] .v384-bc-grade.good, html[data-theme="smartisan_os"] .v384-bc-grade.good,
+    html[data-theme="apple_ios"] .v36-bar-buy, html[data-theme="capybara_lulu"] .v36-bar-buy, html[data-theme="smartisan_os"] .v36-bar-buy {
+      background: #dcfce7 !important; color: #166534 !important; border-color: #4ade80 !important;
+    }
+    html[data-theme="apple_ios"] .v455-lamp.l-bull, html[data-theme="capybara_lulu"] .v455-lamp.l-bull, html[data-theme="smartisan_os"] .v455-lamp.l-bull {
+      background: #fef08a !important; color: #854d0e !important; border-color: #eab308 !important;
+    }
+    html[data-theme="apple_ios"] .v455-lamp.l-prep, html[data-theme="capybara_lulu"] .v455-lamp.l-prep, html[data-theme="smartisan_os"] .v455-lamp.l-prep {
+      background: #e0f2fe !important; color: #075985 !important; border-color: #7dd3fc !important;
+    }
+    html[data-theme="apple_ios"] .v455-lamp.l-skip, html[data-theme="capybara_lulu"] .v455-lamp.l-skip, html[data-theme="smartisan_os"] .v455-lamp.l-skip,
+    html[data-theme="apple_ios"] .v431-dead-pill, html[data-theme="capybara_lulu"] .v431-dead-pill, html[data-theme="smartisan_os"] .v431-dead-pill {
+      background: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important;
+    }
+    html[data-theme="apple_ios"] .v384-bc-grade.bad, html[data-theme="capybara_lulu"] .v384-bc-grade.bad, html[data-theme="smartisan_os"] .v384-bc-grade.bad,
+    html[data-theme="apple_ios"] .v384-batch-foot-warn, html[data-theme="capybara_lulu"] .v384-batch-foot-warn, html[data-theme="smartisan_os"] .v384-batch-foot-warn,
+    html[data-theme="apple_ios"] .v400-blk-rsn, html[data-theme="capybara_lulu"] .v400-blk-rsn, html[data-theme="smartisan_os"] .v400-blk-rsn {
+      color: #b91c1c !important;
+    }
+    html[data-theme="apple_ios"] .v450-conf-strip,
+    html[data-theme="capybara_lulu"] .v450-conf-strip,
+    html[data-theme="smartisan_os"] .v450-conf-strip,
+    html[data-theme="apple_ios"] .rb-banner,
+    html[data-theme="capybara_lulu"] .rb-banner,
+    html[data-theme="smartisan_os"] .rb-banner {
+      background: #ecfdf5 !important; border-color: #6ee7b7 !important; color: #065f46 !important;
+    }
+    html[data-theme="apple_ios"] .v450-conf-strip b,
+    html[data-theme="capybara_lulu"] .v450-conf-strip b,
+    html[data-theme="smartisan_os"] .v450-conf-strip b { color: #b45309 !important; }
+
+    html[data-theme="capybara_lulu"] .v375-tag-t1, html[data-theme="smartisan_os"] .v375-tag-t1 { background: #eef2ff !important; color: #4338ca !important; border-color: #a5b4fc !important; }
+    html[data-theme="capybara_lulu"] .v375-tag-t0, html[data-theme="smartisan_os"] .v375-tag-t0 { background: #ecfdf5 !important; color: #047857 !important; border-color: #6ee7b7 !important; }
+    html[data-theme="capybara_lulu"] .v375-tag-old, html[data-theme="smartisan_os"] .v375-tag-old { background: #f1f5f9 !important; color: #475569 !important; border-color: #94a3b8 !important; }
+    html[data-theme="capybara_lulu"] .hub-sec-bar.v375-bar-today, html[data-theme="smartisan_os"] .hub-sec-bar.v375-bar-today {
+      background: linear-gradient(90deg, #ecfdf5 0%, #fff8ec 100%) !important; color: #065f46 !important; border-color: #6ee7b7 !important;
+    }
+    html[data-theme="capybara_lulu"] .hub-sec-bar.v377-bar-nextday, html[data-theme="smartisan_os"] .hub-sec-bar.v377-bar-nextday {
+      background: linear-gradient(90deg, #fff3d6 0%, #ecfdf5 100%) !important; color: #92400e !important; border-color: #f59e0b !important;
+    }
+    html[data-theme="capybara_lulu"] .v377-copy-btn, html[data-theme="smartisan_os"] .v377-copy-btn {
+      background: var(--bg-card) !important; color: var(--accent) !important; border-color: var(--accent-bd) !important;
+    }
+    html[data-theme="capybara_lulu"] .st-op-ln .k-b, html[data-theme="smartisan_os"] .st-op-ln .k-b { color: #15803d !important; }
+    html[data-theme="capybara_lulu"] .st-op-ln .k-s, html[data-theme="smartisan_os"] .st-op-ln .k-s { color: #b91c1c !important; }
+    html[data-theme="capybara_lulu"] .st-op-ln .k-p, html[data-theme="smartisan_os"] .st-op-ln .k-p { color: #b45309 !important; }
+    html[data-theme="capybara_lulu"] .st-op-ln .k-c, html[data-theme="smartisan_os"] .st-op-ln .k-c { color: #0369a1 !important; }
+    html[data-theme="capybara_lulu"] .sv-badge.open, html[data-theme="smartisan_os"] .sv-badge.open,
+    html[data-theme="capybara_lulu"] .sc-badge.tier-ok, html[data-theme="smartisan_os"] .sc-badge.tier-ok { background: #dcfce7 !important; color: #166534 !important; border-color: #86efac !important; }
+    html[data-theme="capybara_lulu"] .sv-badge.hold, html[data-theme="smartisan_os"] .sv-badge.hold { background: #e0f2fe !important; color: #075985 !important; border-color: #7dd3fc !important; }
+    html[data-theme="capybara_lulu"] .sv-badge.mkt-warn, html[data-theme="smartisan_os"] .sv-badge.mkt-warn,
+    html[data-theme="capybara_lulu"] .sv-badge.shakeout, html[data-theme="smartisan_os"] .sv-badge.shakeout,
+    html[data-theme="capybara_lulu"] .sc-badge.tier-mid, html[data-theme="smartisan_os"] .sc-badge.tier-mid { background: #fef3c7 !important; color: #92400e !important; border-color: #fcd34d !important; }
+    html[data-theme="capybara_lulu"] .sv-badge.wait, html[data-theme="smartisan_os"] .sv-badge.wait,
+    html[data-theme="capybara_lulu"] .sc-badge.tier-veto, html[data-theme="smartisan_os"] .sc-badge.tier-veto { background: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
+    html[data-theme="capybara_lulu"] .sv-badge.defect, html[data-theme="smartisan_os"] .sv-badge.defect,
+    html[data-theme="capybara_lulu"] .sc-badge.tier-top, html[data-theme="smartisan_os"] .sc-badge.tier-top { background: #ffe4e6 !important; color: #be123c !important; border-color: #fda4af !important; }
+    html[data-theme="capybara_lulu"] .ds-btn.hold, html[data-theme="smartisan_os"] .ds-btn.hold { background: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important; }
+    html[data-theme="apple_ios"] .ca-chart-box,
+    html[data-theme="capybara_lulu"] .ca-chart-box,
+    html[data-theme="smartisan_os"] .ca-chart-box,
+    html[data-theme="apple_ios"] .zoom-sheet,
+    html[data-theme="capybara_lulu"] .zoom-sheet,
+    html[data-theme="smartisan_os"] .zoom-sheet {
+      background: var(--detail-card) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--txt-1) !important;
+    }
+    html[data-theme="apple_ios"] .ca-chart-box .pane-t,
+    html[data-theme="capybara_lulu"] .ca-chart-box .pane-t,
+    html[data-theme="smartisan_os"] .ca-chart-box .pane-t,
+    html[data-theme="apple_ios"] #zoomTitle,
+    html[data-theme="capybara_lulu"] #zoomTitle,
+    html[data-theme="smartisan_os"] #zoomTitle { color: var(--accent) !important; }
+    html[data-theme="apple_ios"] .ca-chart-box .pane-bot,
+    html[data-theme="capybara_lulu"] .ca-chart-box .pane-bot,
+    html[data-theme="smartisan_os"] .ca-chart-box .pane-bot,
+    html[data-theme="apple_ios"] #zoomSub,
+    html[data-theme="capybara_lulu"] #zoomSub,
+    html[data-theme="smartisan_os"] #zoomSub { color: var(--txt-2) !important; }
+
+    /* =========================================================================
+       4. 水豚噜噜 (capybara_lulu) 专属 3D 潮玩果冻细节 & 头顶小橘子萌感交互
+       ========================================================================= */
+    html[data-theme="capybara_lulu"] .top-header {
+      background: linear-gradient(180deg, #ffffff 0%, #fff7ea 100%) !important;
+      border: 1.5px solid rgba(235, 132, 46, 0.34) !important;
+      box-shadow: 0 8px 22px rgba(214, 128, 48, 0.11), inset 0 2px 0 #ffffff !important;
+    }
+    html[data-theme="capybara_lulu"] .brand-emblem {
+      background: #fff2d6 !important;
+      border: 1.5px solid #ff9436 !important;
+      box-shadow: 0 3px 10px rgba(255, 133, 36, 0.25) !important;
+      border-radius: 10px !important;
+    }
+    html[data-theme="capybara_lulu"] .v366-stk-strip,
+    html[data-theme="capybara_lulu"] .mob-slim-card {
+      border-radius: 16px !important;
+      border: 1.2px solid rgba(206, 123, 75, 0.22) !important;
+      box-shadow: 0 3px 10px rgba(196, 118, 52, 0.06), inset 0 1px 0 #ffffff !important;
+    }
+    html[data-theme="capybara_lulu"] .mob-bnav {
+      background: rgba(255, 250, 241, 0.94) !important;
+      backdrop-filter: saturate(160%) blur(16px) !important;
+      -webkit-backdrop-filter: saturate(160%) blur(16px) !important;
+      border-top: 1.5px solid rgba(235, 132, 46, 0.28) !important;
+      box-shadow: 0 -6px 22px rgba(196, 118, 52, 0.10) !important;
+    }
+    html[data-theme="capybara_lulu"] .mb-item.active .mb-cnt {
+      background: rgba(255, 255, 255, 0.28) !important;
+      color: #ffffff !important;
+    }
+
+    /* =========================================================================
+       5. 锤子 Smartisan OS (smartisan_os) 专属工匠拟物顶底栏、双线便签头与实体按键质感
+       ========================================================================= */
+    html[data-theme="smartisan_os"] .top-header {
+      background: linear-gradient(180deg, #3b3531 0%, #2a2522 100%) !important;
+      border: 1px solid #1c1816 !important;
+      border-radius: 7px !important;
+      box-shadow: 0 3px 10px rgba(32, 24, 18, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+    html[data-theme="smartisan_os"] .top-header .th-title {
+      color: #f7f3eb !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+    html[data-theme="smartisan_os"] .top-header .th-meta {
+      color: #b5aaa0 !important;
+    }
+    html[data-theme="smartisan_os"] .top-header .th-ver-tag {
+      background: linear-gradient(180deg, #df4940 0%, #b82921 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid #8f1d17 !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.28) !important;
+    }
+    html[data-theme="smartisan_os"] .top-header .top-chip {
+      background: linear-gradient(180deg, #453e39 0%, #322c28 100%) !important;
+      border: 1px solid #1e1a17 !important;
+      color: #efe9df !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.11) !important;
+    }
+    html[data-theme="smartisan_os"] .top-header .top-chip:hover {
+      background: linear-gradient(180deg, #4f4742 0%, #3a332f 100%) !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="smartisan_os"] .top-header .top-chip.lw-fast-btn:not(.all-fresh),
+    html[data-theme="smartisan_os"] .top-header .top-chip.skin-top-btn {
+      background: linear-gradient(180deg, #df4940 0%, #c02d24 100%) !important;
+      border: 1px solid #8e1c15 !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+    }
+    /* 锤子便签标志性双线装订分割与红书签 */
+    html[data-theme="smartisan_os"] .v455-top5-hd,
+    html[data-theme="smartisan_os"] .hub-sec-bar {
+      background: linear-gradient(180deg, #f5efe3 0%, #ebe3d3 100%) !important;
+      border-bottom: 3px double #cfc3ae !important;
+      box-shadow: inset 0 1px 0 #ffffff !important;
+    }
+    html[data-theme="smartisan_os"] .v366-stk-strip,
+    html[data-theme="smartisan_os"] .mob-slim-card {
+      border-radius: 6px !important;
+      background: #fcf9f2 !important;
+      border: 1px solid #d4cab7 !important;
+      box-shadow: 0 1px 3px rgba(46, 36, 24, 0.07), inset 0 1px 0 #ffffff !important;
+    }
+    /* 锤子拟物实体微凸键帽按钮 */
+    html[data-theme="smartisan_os"] .btn-mini,
+    html[data-theme="smartisan_os"] .v34-fl-btn:not(.active),
+    html[data-theme="smartisan_os"] .cs-pill:not(.accent):not(.ok):not(.caut):not(.lock),
+    html[data-theme="smartisan_os"] .stab:not(.active) {
+      background: linear-gradient(180deg, #ffffff 0%, #efe9dc 100%) !important;
+      border: 1px solid #c7bca7 !important;
+      color: #3d332b !important;
+      box-shadow: 0 1px 2px rgba(45, 35, 24, 0.08), inset 0 1px 0 #ffffff !important;
+    }
+    /* 锤子底部暗褐胡桃木物理四键凹槽底座 */
+    html[data-theme="smartisan_os"] .mob-bnav {
+      background: linear-gradient(180deg, #36302c 0%, #26211e 100%) !important;
+      border-top: 1px solid #4a423d !important;
+      box-shadow: 0 -4px 16px rgba(28, 20, 14, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    }
+    html[data-theme="smartisan_os"] .mob-bnav .mb-item {
+      color: #afa49a !important;
+      border: 1px solid transparent !important;
+    }
+    html[data-theme="smartisan_os"] .mob-bnav .mb-item .mb-cnt {
+      background: #433b36 !important;
+      color: #e6ddd3 !important;
+      border-color: #574d47 !important;
+    }
+    html[data-theme="smartisan_os"] .mob-bnav .mb-item.active {
+      background: #1c1816 !important;
+      color: #f2574d !important;
+      border: 1px solid #120f0e !important;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    html[data-theme="smartisan_os"] .mob-bnav .mb-item.active .mb-cnt {
+      background: #c83229 !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+    }
+
+    /* 主题画廊特制图形角标支持 */
+    .sp-mascot-wrap {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; flex-shrink: 0;
+    }
+
   </style>
 
 
@@ -5858,7 +6622,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
       <div class="th-right" data-html2canvas-ignore="true">
         <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>主页</button>
         <button class="retry-live-chip" id="btnHomeRetryLive" onclick="manualRetryLiveRefresh()">重试</button>
-        <button class="top-chip skin-top-btn" id="btnTopSkin" onclick="openSkinModal()" title="切换5套高定皮肤"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/><path d="M12 21a3 3 0 0 0 3-3c0-1.1-.9-2-2-2h-1"/></svg><span id="topSkinLbl">黑金奢华</span></button>
+        <button class="top-chip skin-top-btn" id="btnTopSkin" onclick="openSkinModal()" title="切换7套全站高定主题（新增水豚噜噜 & 锤子Smartisan）"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/><path d="M12 21a3 3 0 0 0 3-3c0-1.1-.9-2-2-2h-1"/></svg><span id="topSkinLbl">黑金奢华</span></button>
         <button class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>刷新暗盘<span id="tsBtnLw"></span></button>
         <button class="top-chip shot-btn" id="btnTopHomeShot" onclick="captureHomeScreenshot()" title="一键截长图"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>截图</button>
         <button class="top-chip ico-btn" id="btnSyncRefresh" onclick="syncRefreshAll()" title="同步刷新"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
@@ -5975,7 +6739,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
   <div class="modal-bg" id="skinModal" onclick="if(event.target===this) closeModal('skinModal')">
     <div class="modal wide" onclick="event.stopPropagation()">
       <div class="modal-hd">
-        <h3><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/></svg>高定主题与设计系统（5套全站统一风格）</h3>
+        <h3><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/></svg>高定主题与设计系统（7套全站纯粹风格 · 含水豚噜噜 & 锤子系统）</h3>
         <button class="modal-x" onclick="closeModal('skinModal')">✕</button>
       </div>
       <p>不只是换颜色——每套皮肤同步重构<b>字体、圆角几何、边框光泽、按钮形态、图标线宽、底栏交互、详情页与 AI 指挥台</b>，实时生效并永久记忆。</p>
@@ -7781,7 +8545,7 @@ async function captureSectionScreenshot(domId, secKey = "") {
       let cv;
       try {
         await new Promise(r => setTimeout(r, 40));
-        cv = await window.html2canvas(el, { backgroundColor: "#07080d", scale: 2, useCORS: true, logging: false });
+        cv = await window.html2canvas(el, { backgroundColor: getActiveThemeChartPalette().h2cBg, scale: 2, useCORS: true, logging: false });
       } finally {
         document.body.classList.remove("dwl-capturing-shot");
       }
@@ -8054,33 +8818,110 @@ function uiIco(name, cls = "") {
   return `<svg class="ui-ico ${cls}" viewBox="0 0 24 24">${p}</svg>`;
 }
 
+const LULU_MASCOT_SVG = '<svg viewBox="0 0 40 40" width="32" height="32" style="display:block;filter:drop-shadow(0 2px 3px rgba(206,123,75,0.22));"><ellipse cx="11" cy="15" rx="3.4" ry="4.2" transform="rotate(-24 11 15)" fill="#f3c66f"/><ellipse cx="29" cy="15" rx="3.4" ry="4.2" transform="rotate(24 29 15)" fill="#f3c66f"/><ellipse cx="20" cy="22.5" rx="14.2" ry="12.2" fill="#fbd277"/><ellipse cx="20" cy="25.2" rx="11.2" ry="7.8" fill="#f29144"/><circle cx="14.2" cy="18.2" r="2.1" fill="#1e1b18"/><circle cx="14.8" cy="17.5" r="0.75" fill="#ffffff"/><circle cx="25.8" cy="18.2" r="2.1" fill="#1e1b18"/><circle cx="26.4" cy="17.5" r="0.75" fill="#ffffff"/><path d="M18.2 27.6 Q20 29.2 21.8 27.6" fill="none" stroke="#b85622" stroke-width="1.35" stroke-linecap="round"/><ellipse cx="20" cy="8.6" rx="5.2" ry="4.1" fill="#ff7e1c"/><path d="M20 4.6 Q22.8 2.2 24.8 4.4 Q22.4 6.2 20 4.6 Z" fill="#4aa346"/></svg>';
+const SMARTISAN_SEAL_SVG = '<svg viewBox="0 0 36 36" width="30" height="30" style="display:block;filter:drop-shadow(0 1px 2px rgba(45,35,24,0.28));"><circle cx="18" cy="18" r="15" fill="#c83229" stroke="#8f1d17" stroke-width="1.2"/><circle cx="18" cy="18" r="12.4" fill="none" stroke="rgba(255,245,235,0.38)" stroke-width="0.9"/><rect x="11.5" y="11.2" width="13" height="4.6" rx="1.2" fill="#fcf9f2"/><rect x="16.5" y="15.2" width="3" height="10.6" rx="1.1" fill="#fcf9f2"/></svg>';
+
 const LUX_SKINS = [
   {
-    key: "obsidian_gold", shortName: "黑金奢华", title: "黑金奢华风", tag: "私人银行旗舰",
-    desc: "深邃曜石黑底 × 24K拉丝香槟金边框 × 液态鎏金主按钮，克制高级、一眼尊贵（默认）",
-    preview: { bg: "#090b11", card: "#121621", bar: "#e8c36c", pillBg: "linear-gradient(135deg,#f8e5b0,#c89632)", pillTxt: "#161004", rad: "8px", pillLabel: "黑金高定" }
+    key: "obsidian_gold", shortName: "黑金奢华", title: "🖤 黑金奢华风", tag: "私人银行旗舰",
+    desc: "深邃曜石黑底 × 24K瑞士腕表拉丝香槟金 × 360°全周细描边，克制高级、一眼尊贵（默认）",
+    preview: { bg: "#030406", card: "#090b10", bar: "#f8cf5c", bar2: "#968c74", pillBg: "linear-gradient(135deg,#fff5c8,#f8cf5c,#c88d19)", pillTxt: "#120c02", rad: "8px", pillLabel: "24K 黑金" }
   },
   {
-    key: "apple_ios", shortName: "苹果 iOS", title: "苹果 iOS 经典风", tag: "Apple 浅色极简",
-    desc: "纯正 iOS 18 浅灰白底 × 悬浮大圆角纯白卡 × Apple Blue × SF Pro 轻盈克制，全站白天通透护眼",
-    preview: { bg: "#f2f2f7", card: "#ffffff", bar: "#1c1c1e", pillBg: "#007aff", pillTxt: "#ffffff", rad: "999px", pillLabel: "iOS 经典" }
+    key: "capybara_lulu", shortName: "🍊 水豚噜噜", title: "🍊 水豚噜噜潮玩风", tag: "原画级治愈定制",
+    desc: "噜噜原画像素取色：头顶小橘子蜜柑主色 × 大鼻吻暖柿橙 × 奶黄圆肚皮次卡 × 短裤赤陶棕描边 × 20px糯米大圆角",
+    mascot: LULU_MASCOT_SVG,
+    preview: { bg: "linear-gradient(135deg,#fff8ec 0%,#ffefd2 100%)", card: "#ffffff", bar: "#ff8524", bar2: "#ce7b4b", pillBg: "linear-gradient(135deg,#ffb649,#ff8524)", pillTxt: "#ffffff", rad: "999px", pillLabel: "噜噜蜜柑" }
   },
   {
-    key: "android_m3", shortName: "安卓原生", title: "安卓原生风", tag: "Material You M3",
-    desc: "Google Material Design 3 莫奈深蓝灰阶梯色面 × 天青胶囊主色 × 20px大圆角与药丸按钮",
-    preview: { bg: "#111318", card: "#1e222a", bar: "#a8c7fa", pillBg: "#004a77", pillTxt: "#c2e7ff", rad: "999px", pillLabel: "Material 3" }
+    key: "smartisan_os", shortName: "🔨 锤子系统", title: "🔨 锤子 Smartisan 拟物风", tag: "工匠便签情怀",
+    desc: "经典暗褐胡桃木拟物顶底栏 × 锤子便签羊皮宣纸卡 × 双线装订分割 × 实体微凸键帽 × 锤子朱砂红火漆印章",
+    mascot: SMARTISAN_SEAL_SVG,
+    preview: { bg: "linear-gradient(180deg,#36302c 0%,#36302c 32%,#fcf9f2 32%,#f4efe4 100%)", card: "#fcf9f2", bar: "#36302c", bar2: "#b3a48c", pillBg: "linear-gradient(180deg,#df4940,#c12e25)", pillTxt: "#ffffff", rad: "4px", pillLabel: "Smartisan" }
   },
   {
-    key: "windows_fluent", shortName: "微软 Win", title: "微软 Windows 风格", tag: "Win11 Fluent 云母",
-    desc: "Windows 11 云母石板灰 × 利落建筑微圆角 × Fluent 冰蓝聚焦指示条，精密桌面工作站秩序感",
-    preview: { bg: "#181b21", card: "#242832", bar: "#60cdff", pillBg: "#0078d4", pillTxt: "#ffffff", rad: "4px", pillLabel: "Fluent UI" }
+    key: "apple_ios", shortName: "苹果 iOS", title: "🍎 苹果 iOS 18 经典风", tag: "Apple HIG 纯净",
+    desc: "严格遵循 Apple HIG 浅色规范：#F2F2F7 分组灰底 × 纯白悬浮卡 × 毛玻璃顶底栏 × 纯正 #007AFF 苹果蓝",
+    preview: { bg: "#f2f2f7", card: "#ffffff", bar: "#1c1c1e", bar2: "#8e8e93", pillBg: "#007aff", pillTxt: "#ffffff", rad: "999px", pillLabel: "iOS 18" }
   },
   {
-    key: "crimson_black", shortName: "黑红商务", title: "黑红商务风", tag: "顶级私募尊享",
-    desc: "深邃碳纤黑底 × 勃艮第宝石红精密边界 × 铂金钛灰字阶，利落凌厉、气场全开",
-    preview: { bg: "#080708", card: "#151013", bar: "#ff4769", pillBg: "linear-gradient(135deg,#ff5474,#b91c3c)", pillTxt: "#ffffff", rad: "5px", pillLabel: "黑红商务" }
+    key: "android_m3", shortName: "安卓原生", title: "🤖 安卓原生 Material 3", tag: "Pixel 莫奈色阶",
+    desc: "严格遵循 Google Material You：零高光纯莫奈色阶容器 × #A8C7FA 天青主色 × 22px大圆角与 #004A77 药丸指示器",
+    preview: { bg: "#111318", card: "#1d2026", bar: "#a8c7fa", bar2: "#8e929e", pillBg: "#004a77", pillTxt: "#c2e7ff", rad: "999px", pillLabel: "Material 3" }
+  },
+  {
+    key: "windows_fluent", shortName: "微软 Win11", title: "🪟 微软 Win11 Fluent 风", tag: "Dark Mica 云母",
+    desc: "严格遵循 Windows 11 Dark Mica：#202020/#2B2B2B 云母石板灰 × 4px利落建筑切角 × #60CDFF 底部3px冰蓝聚焦条",
+    preview: { bg: "#202020", card: "#2b2b2b", bar: "#60cdff", bar2: "#9e9e9e", pillBg: "#0078d4", pillTxt: "#ffffff", rad: "4px", pillLabel: "Win11 Mica" }
+  },
+  {
+    key: "crimson_black", shortName: "黑红商务", title: "❤️‍🔥 黑红商务私募风", tag: "碳黑 × 勃艮第红",
+    desc: "深邃碳纤黑底 × 勃艮第宝石红全周精密冷光细边 × 铂金钛灰字阶，彻底清零黄光残留、凌厉纯粹",
+    preview: { bg: "#070607", card: "#110d10", bar: "#ff4769", bar2: "#96898e", pillBg: "linear-gradient(135deg,#ff5474,#be123c)", pillTxt: "#ffffff", rad: "6px", pillLabel: "黑红私募" }
   },
 ];
+
+const LIGHT_SKIN_SET = new Set(["apple_ios", "capybara_lulu", "smartisan_os", "ivory_gold"]);
+function isLightSkinActive(sk = ACTIVE_SKIN) {
+  return LIGHT_SKIN_SET.has(String(sk || ""));
+}
+function getActiveThemeChartPalette(sk = ACTIVE_SKIN) {
+  const k = String(sk || "obsidian_gold");
+  if (k === "capybara_lulu") {
+    return {
+      isLight: true, chartBg: "#fffdf9", h2cBg: "#fff8ec", split: "#f2e2c8", axis: "#8c6d55", axisStrong: "#4a3322",
+      tipBg: "rgba(255,251,243,0.97)", tipBd: "rgba(232,111,22,0.48)", tipTxt: "#2a1d15", accent: "#e86f16",
+      ma5: "#3d2b1f", life: "#d97706", vwap: "#e86f16", markHalo: "#ffffff", chipLblHi: "#c2410c", chipLblLo: "#6b4f3a",
+      baseLblCol: "#5c4231", baseLblBg: "rgba(255,241,214,0.92)"
+    };
+  }
+  if (k === "smartisan_os") {
+    return {
+      isLight: true, chartBg: "#fcf9f2", h2cBg: "#e8e2d5", split: "#e5ddce", axis: "#7c6f62", axisStrong: "#2b241e",
+      tipBg: "rgba(46,40,36,0.96)", tipBd: "#c83229", tipTxt: "#faf6ee", accent: "#c83229",
+      ma5: "#2b241e", life: "#b45309", vwap: "#c83229", markHalo: "#fcf9f2", chipLblHi: "#b91c1c", chipLblLo: "#574c41",
+      baseLblCol: "#3e352d", baseLblBg: "rgba(242,236,224,0.94)"
+    };
+  }
+  if (k === "apple_ios" || k === "ivory_gold") {
+    return {
+      isLight: true, chartBg: "#ffffff", h2cBg: "#f2f2f7", split: "#ececf2", axis: "#8e8e93", axisStrong: "#1c1c1e",
+      tipBg: "rgba(255,255,255,0.97)", tipBd: "rgba(60,60,67,0.20)", tipTxt: "#1c1c1e", accent: "#007aff",
+      ma5: "#1c1c1e", life: "#d97706", vwap: "#007aff", markHalo: "#ffffff", chipLblHi: "#b45309", chipLblLo: "#475569",
+      baseLblCol: "#3c3c43", baseLblBg: "rgba(242,242,247,0.94)"
+    };
+  }
+  if (k === "android_m3") {
+    return {
+      isLight: false, chartBg: "#1d2026", h2cBg: "#111318", split: "#2b303a", axis: "#90949f", axisStrong: "#e3e5ec",
+      tipBg: "rgba(29,32,38,0.96)", tipBd: "rgba(168,199,250,0.40)", tipTxt: "#e3e5ec", accent: "#a8c7fa",
+      ma5: "rgba(227,229,236,0.85)", life: "#fbbf24", vwap: "#a8c7fa", markHalo: "#111318", chipLblHi: "#fde047", chipLblLo: "#c4c7d0",
+      baseLblCol: "#e3e5ec", baseLblBg: "rgba(38,41,49,0.88)"
+    };
+  }
+  if (k === "windows_fluent") {
+    return {
+      isLight: false, chartBg: "#272727", h2cBg: "#202020", split: "#383838", axis: "#9e9e9e", axisStrong: "#ffffff",
+      tipBg: "rgba(38,38,38,0.96)", tipBd: "rgba(96,205,255,0.45)", tipTxt: "#ffffff", accent: "#60cdff",
+      ma5: "rgba(255,255,255,0.85)", life: "#ffd60a", vwap: "#60cdff", markHalo: "#202020", chipLblHi: "#fde047", chipLblLo: "#d6d6d6",
+      baseLblCol: "#ffffff", baseLblBg: "rgba(50,50,50,0.88)"
+    };
+  }
+  if (k === "crimson_black") {
+    return {
+      isLight: false, chartBg: "#110d10", h2cBg: "#070607", split: "#261b20", axis: "#96898e", axisStrong: "#fafafa",
+      tipBg: "rgba(20,14,18,0.96)", tipBd: "rgba(255,71,105,0.52)", tipTxt: "#fafafa", accent: "#ff4769",
+      ma5: "rgba(250,250,250,0.82)", life: "#fbbf24", vwap: "#ff4769", markHalo: "#070607", chipLblHi: "#fda4af", chipLblLo: "#dcd4d7",
+      baseLblCol: "#fafafa", baseLblBg: "rgba(28,20,25,0.88)"
+    };
+  }
+  return {
+    isLight: false, chartBg: "#090b10", h2cBg: "#030406", split: "#19202e", axis: "#968c74", axisStrong: "#fbf8f0",
+    tipBg: "rgba(12,15,22,0.96)", tipBd: "rgba(248,207,92,0.55)", tipTxt: "#fbf8f0", accent: "#f8cf5c",
+    ma5: "rgba(255,255,255,0.78)", life: "#ffd60a", vwap: "#facc15", markHalo: "#06080e", chipLblHi: "#fde047", chipLblLo: "#cbd5e1",
+    baseLblCol: "#cbd5e1", baseLblBg: "rgba(15,23,42,0.78)"
+  };
+}
 const _SKIN_MIGRATE = { ivory_gold: "apple_ios", sapphire_plat: "windows_fluent", emerald_jade: "android_m3" };
 let _savedSkin = localStorage.getItem(KEY_SKIN) || "obsidian_gold";
 if (_SKIN_MIGRATE[_savedSkin]) _savedSkin = _SKIN_MIGRATE[_savedSkin];
@@ -8288,7 +9129,10 @@ function applySkin(skinKey, silent = false) {
   const topLbl = document.getElementById("topSkinLbl");
   if (topLbl) topLbl.textContent = hit.shortName;
   renderSkinGrid();
-  if (!silent) showToast(`已切换为「${hit.title}」全站设计系统`, "done", 2200);
+  if (!silent && OPEN_CODE && document.getElementById("detailModal") && document.getElementById("detailModal").classList.contains("show")) {
+    try { openStockDetail(OPEN_CODE, OPEN_VIEW_SYS, { preserveScroll: true, forceDiagMode: OPEN_IS_STANDALONE_DIAG }); } catch (_) {}
+  }
+  if (!silent) showToast(`已切换为「${hit.title}」全站纯粹主题`, "done", 2200);
 }
 function renderSkinGrid() {
   const wrap = document.getElementById("skinGridWrap");
@@ -8296,12 +9140,14 @@ function renderSkinGrid() {
   wrap.innerHTML = LUX_SKINS.map(s => {
     const pv = s.preview;
     const isAct = ACTIVE_SKIN === s.key;
+    const mascotHtml = s.mascot ? `<span class="sp-mascot-wrap">${s.mascot}</span>` : "";
     return `
       <div class="skin-card ${isAct ? 'active' : ''}" onclick="applySkin('${s.key}')">
         <div class="skin-preview" style="background:${pv.bg};">
+          ${mascotHtml}
           <div class="sp-left">
             <div class="sp-bar1" style="background:${pv.bar};"></div>
-            <div class="sp-bar2" style="background:${pv.bar};"></div>
+            <div class="sp-bar2" style="background:${pv.bar2 || pv.bar};"></div>
           </div>
           <span class="sp-pill" style="background:${pv.pillBg};color:${pv.pillTxt};border-radius:${pv.rad};">${esc(pv.pillLabel)}</span>
         </div>
@@ -15828,8 +16674,8 @@ function buildMultiDayOption(md, ruler, isZoomed) {
     label: {
       show: true, position: "insideStartTop",
       formatter: `${baseLblCn} ${basePx.toFixed(2)}`,
-      color: "#cbd5e1", fontSize: isZoomed ? 10.5 : 9.5,
-      backgroundColor: "rgba(15,23,42,0.78)", padding: [2, 5], borderRadius: 3,
+      color: getActiveThemeChartPalette().baseLblCol, fontSize: isZoomed ? 10.5 : 9.5,
+      backgroundColor: getActiveThemeChartPalette().baseLblBg, padding: [2, 5], borderRadius: 3,
     },
   }];
   if (ruler && Number(ruler.stop_line) >= yMin && Number(ruler.stop_line) <= yMax) {
@@ -15862,11 +16708,11 @@ function buildMultiDayOption(md, ruler, isZoomed) {
   const gRight = isZoomed ? 56 : 48;
 
   return {
-    backgroundColor: "#0b0e14", animation: false,
+    backgroundColor: getActiveThemeChartPalette().chartBg, animation: false,
     axisPointer: isZoomed ? { link: [{ xAxisIndex: "all" }] } : undefined,
     tooltip: isZoomed ? {
       trigger: "axis", confine: true,
-      backgroundColor: "rgba(15,23,42,0.95)", borderColor: "#334155", textStyle: { color: "#f8fafc", fontSize: 11.5 },
+      backgroundColor: getActiveThemeChartPalette().tipBg, borderColor: getActiveThemeChartPalette().tipBd, textStyle: { color: getActiveThemeChartPalette().tipTxt, fontSize: 11.5 },
       formatter: params => {
         if (!Array.isArray(params) || !params.length) return "";
         const i = params[0].dataIndex;
@@ -16012,7 +16858,7 @@ async function captureDomScreenshot(targetEl, opts = {}) {
       targetEl.querySelectorAll("table").forEach(tb => { if (tb.scrollWidth + 28 > capW) capW = tb.scrollWidth + 28; });
     }
     const canvas = await h2c(targetEl, {
-      backgroundColor: opts.bgColor || "#090d16",
+      backgroundColor: opts.bgColor || getActiveThemeChartPalette().h2cBg,
       scale: Math.min(window.devicePixelRatio || 2, 2),
       useCORS: true, allowTaint: true, logging: false,
       scrollX: 0, scrollY: 0,
@@ -16121,14 +16967,14 @@ function buildIntradayOption(fsData, ruler, isZoomed) {
     mLines.push({ yAxis: ruler.buy_hi, lineStyle: { color: "rgba(34,197,94,0.7)", type: "dotted", width: 1.1 }, label: { show: isZoomed, formatter: `买区 ${Number(ruler.buy_hi).toFixed(2)}`, color: "#4ade80", fontSize: 10 } });
   }
   return {
-    backgroundColor: "#0b0e14", animation: false,
+    backgroundColor: getActiveThemeChartPalette().chartBg, animation: false,
     grid: isZoomed ? { left: 48, right: 16, top: 18, bottom: 26 } : { left: 40, right: 10, top: 12, bottom: 18 },
     tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
-    xAxis: { type: "category", data: fsData.times, axisLabel: { color: "#94a3b8", fontSize: isZoomed ? 11 : 9.5, interval: 59 } },
-    yAxis: { min: Math.round((preC - maxDiff * 1.15) * 100) / 100, max: Math.round((preC + maxDiff * 1.15) * 100) / 100, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: isZoomed ? 11 : 9.5 } },
+    xAxis: { type: "category", data: fsData.times, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: isZoomed ? 11 : 9.5, interval: 59 } },
+    yAxis: { min: Math.round((preC - maxDiff * 1.15) * 100) / 100, max: Math.round((preC + maxDiff * 1.15) * 100) / 100, splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: isZoomed ? 11 : 9.5 } },
     series: [
       { name: "分时现价", type: "line", data: fsData.prices, showSymbol: false, lineStyle: { width: isZoomed ? 2 : 1.6, color: lineCol }, markLine: { silent: true, symbol: "none", data: mLines } },
-      { name: "分时均价", type: "line", data: fsData.avgs, showSymbol: false, lineStyle: { width: isZoomed ? 1.5 : 1.1, color: "#facc15" } },
+      { name: "分时均价", type: "line", data: fsData.avgs, showSymbol: false, lineStyle: { width: isZoomed ? 1.5 : 1.15, color: getActiveThemeChartPalette().vwap } },
     ],
   };
 }
@@ -16161,10 +17007,10 @@ function buildKlineCnTooltip(ohlcArr) {
   return {
     trigger: "axis",
     confine: true,
-    backgroundColor: "rgba(13,18,30,0.95)",
-    borderColor: "rgba(248,206,104,0.55)",
+    backgroundColor: getActiveThemeChartPalette().tipBg,
+    borderColor: getActiveThemeChartPalette().tipBd,
     borderWidth: 1,
-    textStyle: { color: "#f8fafc", fontSize: 12 },
+    textStyle: { color: getActiveThemeChartPalette().tipTxt, fontSize: 12 },
     formatter: function(params) {
       if (!Array.isArray(params) || !params.length) return "";
       const axisLbl = esc(params[0].axisValueLabel || params[0].name || "");
@@ -16265,7 +17111,7 @@ function buildQuadChartOpt(key, dRaw, isZoomed) {
         label: {
           show: true, formatter: txt, color: ent.col,
           fontSize: isZoomed ? 12.5 : 10.8, fontWeight: "900",
-          textBorderColor: "#06080e", textBorderWidth: 2.5,
+          textBorderColor: getActiveThemeChartPalette().markHalo, textBorderWidth: 2.5,
           position: ent.side === "low" ? "bottom" : "top", distance: 4,
         },
       });
@@ -16282,7 +17128,7 @@ function buildQuadChartOpt(key, dRaw, isZoomed) {
         if (h0 > yHi) yHi = h0;
       }
     });
-    const yAxisCfg = { scale: true, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } };
+    const yAxisCfg = { scale: true, splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } };
     if (yLo < Infinity && yHi > yLo) {
       const ySpan = Math.max(yHi - yLo, yHi * 0.04);
       yAxisCfg.min = Math.max(0, Math.round((yLo - ySpan * 0.14) * 100) / 100);
@@ -16295,8 +17141,8 @@ function buildQuadChartOpt(key, dRaw, isZoomed) {
         itemStyle: { color: "#ff3b30", color0: "#00e676", borderColor: "#ff3b30", borderColor0: "#00e676" },
         markPoint: { symbol: "circle", symbolSize: 1, z: 10, data: mergedMarks },
       },
-      { name: "五日线", type: "line", data: d.ma5, showSymbol: false, lineStyle: { width: 1, color: "rgba(255,255,255,0.75)" } },
-      { name: "生命线", type: "line", data: d.life, showSymbol: false, lineStyle: { width: 1.8, color: "#ffd60a" } },
+      { name: "五日线", type: "line", data: d.ma5, showSymbol: false, lineStyle: { width: 1.15, color: getActiveThemeChartPalette().ma5 } },
+      { name: "生命线", type: "line", data: d.life, showSymbol: false, lineStyle: { width: 1.8, color: getActiveThemeChartPalette().life } },
       { name: "破防线", type: "line", data: d.brk_line, showSymbol: false, lineStyle: { width: 1.2, type: "dashed", color: "#00d966" } },
       { name: "六十日线", type: "line", data: d.ma60, showSymbol: false, lineStyle: { width: 1.1, type: "dotted", color: "#94a3b8" } },
     ];
@@ -16327,7 +17173,7 @@ function buildQuadChartOpt(key, dRaw, isZoomed) {
         return out;
       };
     }
-    return { backgroundColor: "#0b0e14", animation: false, grid, tooltip: baseTip, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } }, yAxis: yAxisCfg, series: ser };
+    return { backgroundColor: getActiveThemeChartPalette().chartBg, animation: false, grid, tooltip: baseTip, xAxis: { type: "category", data: d.dates, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } }, yAxis: yAxisCfg, series: ser };
   }
   if (key === "c4") {
     const ser = [
@@ -16336,13 +17182,13 @@ function buildQuadChartOpt(key, dRaw, isZoomed) {
       { name: "缩量压紧", type: "scatter", symbolSize: isZoomed ? 6 : 4.5, data: (d.squeeze || []).map((v, i) => v ? [i, 0] : null).filter(Boolean), itemStyle: { color: "#ffd60a" } },
     ];
     if (Array.isArray(d.c4_er) && d.c4_er.length) ser.push({ name: "趋势效率", type: "line", data: d.c4_er, showSymbol: false, smooth: true, lineStyle: { width: 1.6, color: "#a855f7" } });
-    return { backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false }, xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } }, yAxis: { min: -7, max: 7, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { show: false } }, series: ser };
+    return { backgroundColor: getActiveThemeChartPalette().chartBg, animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false }, xAxis: { type: "category", data: d.dates, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } }, yAxis: { min: -7, max: 7, splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { show: false } }, series: ser };
   }
   if (key === "c2") {
     return {
-      backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
-      xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
-      yAxis: { splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } },
+      backgroundColor: getActiveThemeChartPalette().chartBg, animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
+      xAxis: { type: "category", data: d.dates, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
+      yAxis: { splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
       series: [
         { name: "估算资金流", type: "bar", data: d.c2_bars, markPoint: { symbol: "circle", symbolSize: 1, data: (d.c2_marks || []).map(m => ({ coord: [m[0], m[1]], label: { show: true, formatter: toCnChartMark(m[2]), color: m[3] || "#ffe082", fontSize: isZoomed ? 12.5 : 11, fontWeight: "900", textBorderColor: "#06080e", textBorderWidth: 2 } })) } },
         { name: "资金均线", type: "line", data: d.c2_ma, showSymbol: false, lineStyle: { width: 1.2, type: "dashed", color: "#9ca3af" } },
@@ -16354,11 +17200,11 @@ function buildQuadChartOpt(key, dRaw, isZoomed) {
     for (let r = 0; r < 6; r++) for (let x = 0; x < d.dates.length; x++) lCells.push({ value: [x, r, 1], itemStyle: { color: d.l_rows[5 - r][x], borderColor: "#0b0e14", borderWidth: 1 } });
   }
   return {
-    backgroundColor: "#0b0e14", animation: false,
+    backgroundColor: getActiveThemeChartPalette().chartBg, animation: false,
     grid: isZoomed ? { left: 54, right: 14, top: 10, bottom: 26 } : { left: 42, right: 8, top: 4, bottom: 18 },
     tooltip: isZoomed ? { trigger: "item", confine: true, formatter: p => `${esc(d.dates[p.value[0]] || "")} · ${esc(lNames[p.value[1]] || "")}` } : { show: false },
-    xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
-    yAxis: { type: "category", data: lNames, axisLabel: { color: "#cbd5e1", fontSize: fs } },
+    xAxis: { type: "category", data: d.dates, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
+    yAxis: { type: "category", data: lNames, axisLabel: { color: getActiveThemeChartPalette().axisStrong, fontSize: fs } },
     series: [{ type: "heatmap", data: lCells }],
   };
 }
@@ -16384,9 +17230,9 @@ function buildSys2ChartOpt(key, dRaw, isZoomed) {
     if (Number(d.buy_line) > 0) ml.push({ yAxis: d.buy_line, lineStyle: { color: "#22c55e", type: "dashed", width: 1.2 }, label: { show: isZoomed, formatter: `买/警戒 ${Number(d.buy_line).toFixed(2)}`, color: "#4ade80", fontSize: 10 } });
     if (Number(d.stop_line) > 0) ml.push({ yAxis: d.stop_line, lineStyle: { color: "#ef4444", type: "dashed", width: 1.2 }, label: { show: isZoomed, formatter: `硬止损 ${Number(d.stop_line).toFixed(2)}`, color: "#f87171", fontSize: 10 } });
     return {
-      backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? buildKlineCnTooltip(d.ohlc) : { show: false },
-      xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
-      yAxis: { scale: true, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } },
+      backgroundColor: getActiveThemeChartPalette().chartBg, animation: false, grid, tooltip: isZoomed ? buildKlineCnTooltip(d.ohlc) : { show: false },
+      xAxis: { type: "category", data: d.dates, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
+      yAxis: { scale: true, splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
       series: [
         {
           name: "日线", type: "candlestick", data: d.ohlc,
@@ -16394,7 +17240,7 @@ function buildSys2ChartOpt(key, dRaw, isZoomed) {
           markPoint: { symbol: "circle", symbolSize: 1, z: 10, data: (d.marks || []).map(m => ({ coord: [m[0], m[1]], value: toCnChartMark(m[2]), label: { show: true, formatter: toCnChartMark(m[2]), color: m[3] || "#ffe082", fontSize: isZoomed ? 13 : 11.5, fontWeight: "900", textBorderColor: "#06080e", textBorderWidth: 2.5, position: "bottom", distance: 4 } })) },
           markLine: { silent: true, symbol: "none", data: ml },
         },
-        { name: "五日线", type: "line", data: d.ma5, showSymbol: false, lineStyle: { width: 1, color: "#e2e8f0" } },
+        { name: "五日线", type: "line", data: d.ma5, showSymbol: false, lineStyle: { width: 1.15, color: getActiveThemeChartPalette().ma5 } },
         { name: "十日线", type: "line", data: d.ma10, showSymbol: false, lineStyle: { width: 1.8, color: "#facc15" } },
         { name: "二十日线", type: "line", data: d.ma20, showSymbol: false, lineStyle: { width: 1.2, color: "#38bdf8" } },
         { name: "六十日线", type: "line", data: d.ma60, showSymbol: false, lineStyle: { width: 1.1, type: "dotted", color: "#94a3b8" } },
@@ -16403,9 +17249,9 @@ function buildSys2ChartOpt(key, dRaw, isZoomed) {
   }
   if (key === "s2_chip") {
     return {
-      backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
-      xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
-      yAxis: { min: 0, max: 100, splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs, formatter: "{value}%" } },
+      backgroundColor: getActiveThemeChartPalette().chartBg, animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
+      xAxis: { type: "category", data: d.dates, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
+      yAxis: { min: 0, max: 100, splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs, formatter: "{value}%" } },
       series: [
         { name: "六十日获利盘", type: "line", data: d.win_chip, showSymbol: false, lineStyle: { width: 1.8, color: "#f87171" } },
         { name: "上方套牢压顶", type: "line", data: d.ov_ratio, showSymbol: false, lineStyle: { width: 1.8, color: "#4ade80" }, markLine: { silent: true, symbol: "none", lineStyle: { color: "#facc15", type: "dashed" }, data: [{ yAxis: 15 }] } },
@@ -16414,18 +17260,18 @@ function buildSys2ChartOpt(key, dRaw, isZoomed) {
   }
   if (key === "s2_udv") {
     return {
-      backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
-      xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
-      yAxis: { splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } },
+      backgroundColor: getActiveThemeChartPalette().chartBg, animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
+      xAxis: { type: "category", data: d.dates, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
+      yAxis: { splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
       series: [
         { name: "十日吸筹量比", type: "bar", data: (d.udv10 || []).map(v => ({ value: v, itemStyle: { color: Number(v) >= 1.2 ? "#38bdf8" : "#475569" } })), markLine: { silent: true, symbol: "none", lineStyle: { color: "#facc15", type: "dashed" }, data: [{ yAxis: 1.2 }] } },
       ],
     };
   }
   return {
-    backgroundColor: "#0b0e14", animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
-    xAxis: { type: "category", data: d.dates, axisLabel: { color: "#94a3b8", fontSize: fs } },
-    yAxis: { splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs } },
+    backgroundColor: getActiveThemeChartPalette().chartBg, animation: false, grid, tooltip: isZoomed ? { trigger: "axis", confine: true } : { show: false },
+    xAxis: { type: "category", data: d.dates, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
+    yAxis: { splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs } },
     series: [
       { name: "成交量", type: "bar", data: d.vol_bars },
       { name: "五日均量", type: "line", data: d.mv5, showSymbol: false, lineStyle: { width: 1.3, color: "#facc15" } },
@@ -16465,7 +17311,7 @@ function buildChipProfileOption(cp, isZoomed, livePxOverride = 0) {
         position: "right",
         distance: 4,
         formatter: `+${diffPct.toFixed(1)}%`,
-        color: diffPct <= 5.0 ? "#fde047" : "#cbd5e1",
+        color: diffPct <= 5.0 ? getActiveThemeChartPalette().chipLblHi : getActiveThemeChartPalette().chipLblLo,
         fontSize: isZoomed ? 10.5 : 8.6,
         fontWeight: diffPct <= 5.0 ? 800 : 700,
       } : { show: false },
@@ -16487,16 +17333,16 @@ function buildChipProfileOption(cp, isZoomed, livePxOverride = 0) {
   if (iRes >= 0 && Math.abs(iRes - iCur) >= 2) mLines.push({ yAxis: iRes, lineStyle: { color: "#f87171", width: 1.2, type: "dotted" }, label: { show: isZoomed, formatter: `第一强压 ${Number(cp.first_res_px).toFixed(2)}${resDiffStr}`, color: "#f87171", fontSize: 10, position: "insideStartTop" } });
   const fs = isZoomed ? 11 : 9.2;
   return {
-    backgroundColor: "#0b0e14", animation: false,
+    backgroundColor: getActiveThemeChartPalette().chartBg, animation: false,
     grid: isZoomed ? { left: 56, right: 54, top: 20, bottom: 24 } : { left: 44, right: 38, top: 10, bottom: 16 },
     tooltip: isZoomed ? {
       trigger: "axis",
       confine: true,
       axisPointer: { type: "shadow" },
-      backgroundColor: "rgba(15,23,42,0.96)",
-      borderColor: "rgba(250,204,21,0.55)",
+      backgroundColor: getActiveThemeChartPalette().tipBg,
+      borderColor: getActiveThemeChartPalette().tipBd,
       borderWidth: 1,
-      textStyle: { color: "#f8fafc", fontSize: 12.2 },
+      textStyle: { color: getActiveThemeChartPalette().tipTxt, fontSize: 12.2 },
       formatter: p => {
         if (!p || !p[0]) return "";
         const d = p[0].data || {};
@@ -16520,7 +17366,7 @@ function buildChipProfileOption(cp, isZoomed, livePxOverride = 0) {
         `;
       }
     } : { show: false },
-    xAxis: { type: "value", splitLine: { lineStyle: { color: "#1b2230" } }, axisLabel: { color: "#94a3b8", fontSize: fs, formatter: "{value}%" } },
+    xAxis: { type: "value", splitLine: { lineStyle: { color: getActiveThemeChartPalette().split } }, axisLabel: { color: getActiveThemeChartPalette().axis, fontSize: fs, formatter: "{value}%" } },
     yAxis: { type: "category", data: yLabels, axisLabel: { color: "#cbd5e1", fontSize: fs, interval: isZoomed ? 1 : 3 } },
     series: [{
       name: "筹码占比", type: "bar", data: dataArr, barWidth: "74%",
@@ -20394,7 +21240,7 @@ function renderSharePosterImage(includeHold = false, imgKind = null) {
   const tm = getBjNow().hm;
   const clk = getCanonicalMarketClock();
   const shStr = STATE && STATE.sh_close ? `上证 ${STATE.sh_close} (${STATE.sh_pct || "0.00"}%)` : "";
-  const isLight = (ACTIVE_SKIN === "apple_ios" || ACTIVE_SKIN === "ivory_gold");
+  const isLight = isLightSkinActive(ACTIVE_SKIN);
   const n = list.length;
 
   let cols = 2, canvasW = 920, cardH = 164, gap = 12, padX = 22, headH = 152, footH = 66;
@@ -21471,7 +22317,7 @@ function openDiagBatchPoster() {
   const dt = String((STATE && STATE.trade_date) || getBjNow().date);
   const tm = getBjNow().hm;
   const shStr = STATE && STATE.sh_close ? `上证 ${STATE.sh_close}(${STATE.sh_pct || "0.00"}%)` : "";
-  const isLight = (ACTIVE_SKIN === "apple_ios" || ACTIVE_SKIN === "ivory_gold");
+  const isLight = isLightSkinActive(ACTIVE_SKIN);
   const scopeNm = DIAG_SCOPE === "current" ? "本次新诊池" : (DIAG_SCOPE === "history" ? "历史诊股池" : "全部诊股");
 
   const items = rows.slice(0, 20).map((r, i) => _extractDiagBatchItem(r, i + 1));
