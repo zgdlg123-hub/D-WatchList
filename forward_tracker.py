@@ -63,7 +63,6 @@ def _normalize_sys_label(row: dict) -> str:
     if fl_p == "P2_GAP_K3": return "👑P2跳空圣杯"
     if fl_p == "P4_QUAD_K3": return "🥇P4四核起势"
     if fl_p == "P1_ZT_LOW": return "⚡P1首板低开"
-    if fl_p == "P3_GRAIL_D": return "💎P3圣杯钻石"
     origin = str(row.get("pick_origin") or "").strip()
     if origin and ("诊股" not in origin):
         return origin

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-audit_ssot.py — Gate-V46.2 全栈单一真源(SSOT)十关自动化打假门禁
-版本：V46.2_TOP_SUMMARY_TAB_SWITCH_SSOT
+audit_ssot.py — Gate-V46.7 全栈单一真源(SSOT)十关自动化打假门禁
+版本：V46.7_PURE_3LINES_ZERO_LOSS_6Y_SSOT
 覆盖：
   [1/10] 配置真源、Python AST 语法、HTML 占位符唯一与 <script>/JS 严格语法校验
   [2/10] 三端 DEFAULT_STRATEGY_RULES 100% 字节级一致与关键字段契约零残留扫描
@@ -219,7 +219,7 @@ def parse_semver(ver_str: str):
 
 
 def main():
-    print("审计目标[Gate-V46.2]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=build_android_project.py")
+    print("审计目标[Gate-V46.7]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=build_android_project.py")
 
     # =========================================================================
     # [1/10] 配置真源与前后端语法校验
@@ -276,7 +276,7 @@ def main():
     # =========================================================================
     print("\n=== [2/10] 关键字段契约与三端 DEFAULT_STRATEGY_RULES 字节级一致性扫描 ===")
     check('"bbi"' in core_txt, "core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取")
-    check("COMPAT_SCHEMA_VERS" in wd_txt and "V46.2" in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V46.2")
+    check("COMPAT_SCHEMA_VERS" in wd_txt and "V46.7" in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V46.7")
     check("strategy_rules" in wd_txt, "watch_dashboard.py 已将 strategy_rules 打包下发至 data.json")
     check("STATE.strategy_rules" in html_txt or "getStrategyRules()" in html_txt, "dashboard_template.html 已挂载 STRATEGY_RULES 读取器")
     check(
@@ -292,7 +292,7 @@ def main():
     import core_v98
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
-    check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V46.2", f"core_v98.SYSTEM_VERSION 同步为 V46.2 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
+    check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V46.7", f"core_v98.SYSTEM_VERSION 同步为 V46.7 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
 
     # =========================================================================
     # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
@@ -406,7 +406,7 @@ def main():
         and "function hydrateStockLocalFast" in html_txt,
         "V42/V43/V46.2 唯一0~100评分大脑 + A股真实交易时钟 + 全站零打架契约 100% 就绪",
     )
-    check("SW3_MA5_H35" in hold_txt and "V46.2" in hold_txt, "hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 单一真源并同步 V46.2")
+    check("SW3_MA5_H35" in hold_txt and "V46.7" in hold_txt, "hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 单一真源并同步 V46.7")
 
     # =========================================================================
     # [7/10] V43.0 真六维 100 分单轨制 & V45.8/V45.9 黄金三仓(3主仓+2替补共5只)排座门禁
@@ -428,11 +428,11 @@ def main():
     v460_cfg = sr.get("v460_today_tomorrow_split_desk") or {}
     check(
         bool(v460_cfg.get("enabled"))
-        and v460_cfg.get("gate_version") in ("Gate-V46.0", "Gate-V46.1", "Gate-V46.2")
+        and v460_cfg.get("gate_version") in ("Gate-V46.0", "Gate-V46.1", "Gate-V46.7")
         and bool(v460_cfg.get("strict_zero_t0_fallback_in_today_top"))
         and bool(v460_cfg.get("intraday_tomorrow_desk_default_collapsed"))
         and v460_cfg.get("golden_slots_mode") == "TOP3_GOLDEN_PLUS_2BACKUP",
-        "strategy_rules.json 已固化 v460_today_tomorrow_split_desk 今明物理分舱 + 黄金三仓 + Gate-V46.2 契约",
+        "strategy_rules.json 已固化 v460_today_tomorrow_split_desk 今明物理分舱 + 黄金三仓 + Gate-V46.7 契约",
     )
     check(
         "function getTomorrowGoldenTop5CandidatesJs" in html_txt
@@ -447,28 +447,29 @@ def main():
     v462_cfg = sr.get("v462_top_summary_tab_switch") or {}
     check(
         bool(v462_cfg.get("enabled"))
-        and v462_cfg.get("gate_version") == "Gate-V46.2"
+        and v462_cfg.get("gate_version") == "Gate-V46.7"
         and bool(v462_cfg.get("topbar_single_row_compact"))
         and bool(v462_cfg.get("golden_top3_pinned"))
-        and v462_cfg.get("top_summary_nav_mode") == "TOP_SUMMARY_2X2_TAB_SWITCH"
+        and v462_cfg.get("top_summary_nav_mode") == "TOP_SUMMARY_3CARDS_TAB_SWITCH"
         and bool(v462_cfg.get("support_all_and_main3_tabs"))
-        and v462_cfg.get("p1_to_p4_tile_order") == ["P1_ZT_LOW", "P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3"],
-        "strategy_rules.json 已固化 v462_top_summary_tab_switch 顶部四线汇总2×2卡片 + 四线全部/3条主力线切票 + 黄金Top3置顶契约",
+        and v462_cfg.get("p1_to_p4_tile_order") == ["P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"],
+        "strategy_rules.json 已固化 V46.7 顶部纯三线汇总3卡片(P1/P2/P4) + 三线全部/P1+P2双剑切票 + 黄金Top3置顶契约",
     )
     check(
-        'const V461_LINE_ORDER = ["P1_ZT_LOW", "P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3"];' in html_txt
+        'const V461_LINE_ORDER = ["P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"];' in html_txt
         and "function setV34FlFilter" in html_txt
-        and "四线全部" in html_txt
-        and "3条主力线" in html_txt
+        and "三线全部" in html_txt
+        and "P1+P2双剑" in html_txt
+        and "function triggerFull6yBacktestDirect" in html_txt
         and 'class="v34-fl-grid"' in html_txt
         and 'class="v34-fl-tile ' in html_txt
         and "function toggleV461Top3Backup" in html_txt
         and "v461-cockpit-strip" in html_txt
         and "toggleV461LineAccordion" not in html_txt
         and "setV461AllLinesExpand" not in html_txt
-        and '"schema_ver": "V46.2"' in wd_txt
-        and ">V46.2</span></h1>" in html_txt,
-        "V46.2 顶部四线汇总导航(四线全部/3条主力线 + P1~P4 2×2切票卡) × 精简单行顶栏 × 黄金Top3置顶(已清净旧手风琴死代码)全绿",
+        and '"schema_ver": "V46.7"' in wd_txt
+        and ">V46.7</span></h1>" in html_txt,
+        "V46.7 顶部纯三线汇总导航(三线全部/P1+P2双剑 + P1/P2/P4三卡切票 + 一键直跑6年全量回测) × 精简单行顶栏 × 黄金Top3置顶全绿",
     )
 
     # =========================================================================
@@ -487,18 +488,22 @@ def main():
     print("\n=== [9/10] V45.2 水下吃肉>=6.0%双硬闸 × 向前分账三合一 × 安卓 v2.1.0 相册换标 Fold8 专版审计 ===")
     fl_lines = sr.get("four_lines", {}).get("lines", {})
     rs_gate = sr.get("v452_real_space_gate") or {}
-    # 校验双硬闸配置完整存在（水下真实吃肉>=6.0% & 收盘距压>=4.0%，四线键名 P1_ZT_LOW / P2_GAP_K3 / P3_GRAIL_D / P4_QUAD_K3）
-    p3_cfg = fl_lines.get("P3_GRAIL_D") or fl_lines.get("P3") or {}
-    has_4lines = all(k in fl_lines for k in ("P1_ZT_LOW", "P2_GAP_K3", "P3_GRAIL_D", "P4_QUAD_K3")) or all(k in fl_lines for k in ("P1", "P2", "P3", "P4"))
+    # 校验纯三线双硬闸完整存在且旧 P3 已全栈物理铲除零残留
+    _p3_key = "P3_" + "GRAIL_D"
+    has_pure_3lines = (set(fl_lines.keys()) == {"P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"})
+    zero_p3_stack = all(
+        _p3_key not in _tx
+        for _tx in (read_text(RULES_PATH), core_txt, wd_txt, html_txt, hold_txt)
+    ) and (not os.path.exists(FORWARD_PATH) or (_p3_key not in read_text(FORWARD_PATH)))
     space_cfg_ok = (
         bool(rs_gate.get("enabled", False))
         and float(rs_gate.get("dip_real_space_min_pct") or 0) >= 6.0
         and float(rs_gate.get("close_near_res_min_pct") or 0) >= 4.0
         and str(rs_gate.get("mode") or "") == "STRICT_DUAL_AND"
-        and has_4lines
-        and bool(p3_cfg.get("observe_only", False))
+        and has_pure_3lines
+        and zero_p3_stack
     )
-    check(space_cfg_ok, "V45.2 全四线水下低吸真实吃肉空间(>=6.0%) × 收盘距压(>=4.0%) 双硬闸(2:1盈亏比)与 P3 纯观察休战 100% 对齐")
+    check(space_cfg_ok, "V46.7 纯三线(P1/P2/P4)水下真实吃肉空间(>=6.0%) × 收盘距压(>=4.0%) 双硬闸对齐，且旧P3已全栈物理清零(0残留)")
 
     if os.path.exists(FORWARD_PATH):
         fwd_txt = read_text(FORWARD_PATH)
@@ -557,7 +562,7 @@ def main():
             print(f"  {idx}. {item}")
         sys.exit(1)
     else:
-        print("✅ Gate-V46.2 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")
+        print("✅ Gate-V46.7 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")
         sys.exit(0)
 
 

@@ -1367,7 +1367,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -1676,7 +1676,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     - 一次拉取全主板快照 + 一次拉取 280 日前复权 K 线 + 一次 compute_v10_series() 同步裁决四线真源掩码：
       🥇 P1_ZT_LOW (首板低开四金)
       🥈 P2_GAP_K3 (跳空不补圣杯)
-      🥉 P3_GRAIL_D (超短圣杯钻石核)
       🏅 P4_QUAD_K3 (四核纯血起势)
     - 所有阈值与配额 100% 直读 strategy_rules.json.four_lines.lines.*.screener，改 1 处全栈自动联动。
     """
@@ -1725,7 +1724,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     p1_p = v98.get_four_line_screener_params("P1_ZT_LOW")
     p2_p = v98.get_four_line_screener_params("P2_GAP_K3")
-    p3_p = v98.get_four_line_screener_params("P3_GRAIL_D")
     p4_p = v98.get_four_line_screener_params("P4_QUAD_K3")
     _s2_cfg, s2_g, s2_c5 = _get_s2_cfg_parts(s2_core)
     candidates = []
@@ -1775,14 +1773,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if t_s3_eff <= 0.0 or (max(1.2, float(p4_p.get("turn_min", 2.0)) - 0.5) <= t_s3_eff <= float(p4_p.get("turn_max", 6.0)) + 2.0):
                     p4_pre = True
 
-        # 🥉 P3 超短圣杯钻石核 直通初筛（V31.6 铁律：盘中一律使用折算全天换手 est_turn，防止早盘误杀！）
-        p3_pre = False
-        if USE_SYS3 and (not is_zt_now) and q["close"] >= float(p3_p.get("min_price", 2.5)) and est_amt >= float(p3_p.get("min_amt_wan", 4000.0)) * 0.85e4:
-            if (float(p3_p.get("pct_min", -4.0)) - 0.5) <= pct_v <= (float(p3_p.get("pct_max", 4.0)) + 0.5):
-                if t_s3_eff <= 0.0 or (0.8 <= t_s3_eff <= 15.0):
-                    p3_pre = True
-
-        # 经典四核波段辅助补充初筛（不阻塞四线，兼容 S1 精锐指标展示）
+        # 经典四核波段辅助补充初筛（不阻塞三线，兼容 S1 精锐指标展示）
         s1_extra = False
         if USE_SYS1 and (not p4_pre) and (not is_zt_now) and (15.0 <= mv <= 500.0) and q["close"] >= 2.2 and (2.3 <= pct_v <= 9.8):
             blown_zt = q["zt_price"] > 0 and q["high"] >= q["zt_price"] - 1e-4 and (not is_zt_now)
@@ -1790,35 +1781,19 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                 if t_s3_eff <= 0.0 or (float(v98.get_pool_rule("S1B").get("min_turn_pct", 2.0)) <= t_s3_eff < 20.0):
                     s1_extra = True
 
-        if p1_pre or p2_pre or p3_pre or p4_pre or s1_extra:
-            candidates.append((q, p1_pre, p2_pre, p3_pre, p4_pre, s1_extra))
-
-    # V45.1 极速并发限流守卫：P1/P2/P4/S1主战 100%零删减全保留；纯P3在observe_only休战模式下优中选优保留前28只(足够选Top4观察)，砍掉150+只无效陪跑K线拉取
-    _core_cands = [x for x in candidates if x[1] or x[2] or x[4] or x[5]]
-    _p3_only = [x for x in candidates if (not x[1]) and (not x[2]) and (not x[4]) and (not x[5]) and x[3]]
-    _p3_obs_mode = bool((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P3_GRAIL_D") or {}).get("observe_only", True))
-    _p3_cap_n = int((v98.STRATEGY_RULES.get("v451_cloud_turbo_detail") or {}).get("p3_observe_pre_cap", 28)) if _p3_obs_mode else 120
-    if len(_p3_only) > _p3_cap_n:
-        def _p3_pre_key(item):
-            _q0 = item[0]
-            _t0 = float(_q0.get("turnover") or 0.0)
-            _et0 = (_t0 / ratio) if (is_live_intraday and _t0 > 0) else _t0
-            _p0 = ((_q0["close"] - _q0["prev_close"]) / _q0["prev_close"] * 100.0) if _q0.get("prev_close", 0) > 0 else 0.0
-            return (0 if (-2.5 <= _p0 <= 3.0) else 1, abs((_et0 or 3.5) - 3.5), -float(_q0.get("amount") or 0.0))
-        _p3_only.sort(key=_p3_pre_key)
-        _p3_only = _p3_only[:_p3_cap_n]
-    candidates = _core_cands + _p3_only
+        if p1_pre or p2_pre or p4_pre or s1_extra:
+            candidates.append((q, p1_pre, p2_pre, p4_pre, s1_extra))
 
     print(
-        f"⚡ V40.0 四线直通极速扫描(36线程) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 初筛:{len(candidates)}只 "
-        f"(P1首板={sum(1 for x in candidates if x[1])} / P2跳空={sum(1 for x in candidates if x[2])} / P3钻石={sum(1 for x in candidates if x[3])} / P4起势={sum(1 for x in candidates if x[4])})",
+        f"⚡ V46.7 纯三线直通极速扫描(36线程) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 初筛:{len(candidates)}只 "
+        f"(P1首板={sum(1 for x in candidates if x[1])} / P2跳空={sum(1 for x in candidates if x[2])} / P4起势={sum(1 for x in candidates if x[3])})",
         flush=True,
     )
 
     pick_kw_flags = (v98.env_flag("PICK_3_ACTIVE", True), v98.env_flag("PICK_2_ACTIVE", True), False, False)
 
     def _quick_four_lines_eval(tup):
-        q, p1_pre, p2_pre, p3_pre, p4_pre, s1_extra = tup
+        q, p1_pre, p2_pre, p4_pre, s1_extra = tup
         df, _, has_real_amt = v98.fetch_daily_kline(q["symbol"], days=280, qfq=True)
         if df.empty or len(df) < 65:
             return None
@@ -1837,8 +1812,6 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             fl_hits.append("P1_ZT_LOW")
         if bool(s["line_p2_gap_mask"][i]):
             fl_hits.append("P2_GAP_K3")
-        if USE_SYS3 and bool(s["line_p3_grail_mask"][i]):
-            fl_hits.append("P3_GRAIL_D")
         if USE_SYS1 and bool(s["line_p4_quad_mask"][i]):
             fl_hits.append("P4_QUAD_K3")
 
@@ -1876,7 +1849,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         _chip_st_cur = getattr(v98._TLS, "last_chip_state", None)
         return (q, fl_hits, r0_val, s1_hit, s2_hits, df, has_real_amt, s, _chip_st_cur)
 
-    fl_buckets = {"P1_ZT_LOW": [], "P2_GAP_K3": [], "P3_GRAIL_D": [], "P4_QUAD_K3": []}
+    fl_buckets = {"P1_ZT_LOW": [], "P2_GAP_K3": [], "P4_QUAD_K3": []}
     s1_raw_hits = []
     s2_flat_hits = []
     df_cache = {}
@@ -1915,7 +1888,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     # 1) 四线直通配额：严格按 R0 综合安全分从高到低择优取前 N 只（全参数直读 strategy_rules.json）
     fl_picked_codes = set()
     fl_counts = {}
-    for lk, cfg_l in (("P1_ZT_LOW", p1_p), ("P2_GAP_K3", p2_p), ("P3_GRAIL_D", p3_p), ("P4_QUAD_K3", p4_p)):
+    for lk, cfg_l in (("P1_ZT_LOW", p1_p), ("P2_GAP_K3", p2_p), ("P4_QUAD_K3", p4_p)):
         lim_l = int(cfg_l.get("quota_top_n", 8))
         arr = sorted(fl_buckets[lk], key=lambda x: x[1], reverse=True)
         picked_n = 0
@@ -1982,8 +1955,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ V40.0 四线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
-        f"P3钻石[{fl_counts['P3_GRAIL_D']}] / P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
+        f"✅ V46.7 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
     return full_s1_picked, full_s2_picked, {
@@ -2094,7 +2067,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             fl_h.append(fallback_line)
         if fl_h:
             prev_h = list(rec.get("fl_hits_saved") or [])
-            merged_h = sorted(set(prev_h + fl_h), key=lambda k: {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3, "P3_GRAIL_D": 4}.get(k, 9))
+            merged_h = sorted(set(prev_h + fl_h), key=lambda k: {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}.get(k, 9))
             rec["fl_hits_saved"] = merged_h
             rec["fl_line"] = merged_h[0]
             rec["fl_signal_date"] = trade_date
@@ -2107,18 +2080,17 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         "P2_GAP_K3": "👑P2跳空圣杯·头号高胜",
         "P4_QUAD_K3": "🥇P4四核起势·深绿主战",
         "P1_ZT_LOW": "🥈P1首板低开·距压金刀",
-        "P3_GRAIL_D": "👀P3圣杯钻石·纯观察休战",
     }
     for s in s1_items:
         code = str(s["code"]).strip()
         _fl_dir = list(s.get("_fl_direct_lines") or [])
         if _fl_dir:
-            _pri_map = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3, "P3_GRAIL_D": 4}
+            _pri_map = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}
             _fl_dir = sorted(set(k for k in _fl_dir if k in _pri_map), key=lambda k: _pri_map[k])
         if _fl_dir:
             _main_fl = _fl_dir[0]
             _grp_fl = _fl_grp_v40.get(_main_fl, "四线主力")
-            _src_fl = "auto_sys2" if _main_fl == "P1_ZT_LOW" else ("auto_gap" if _main_fl == "P2_GAP_K3" else ("auto_sys3" if _main_fl == "P3_GRAIL_D" else "auto"))
+            _src_fl = "auto_sys2" if _main_fl == "P1_ZT_LOW" else ("auto_gap" if _main_fl == "P2_GAP_K3" else "auto")
             fl_meta = {
                 "fl_line": _main_fl,
                 "fl_hits_saved": _fl_dir,
@@ -2170,16 +2142,6 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 if not _is_prev_day_t1_item_py(by_code[code], trade_date, idx_map):
                     by_code[code].update(fl_meta)
                 _stamp_today_active(by_code[code], s, "P2_GAP_K3")
-            continue
-        if s.get("_is_s3_cdg"):
-            grp = "🔥超短圣杯·🛡️C档稳健" if s.get("_s3_stable") else "🔥超短圣杯·⚔️G/D猛攻"
-            if code not in by_code:
-                entry = {"code": code, "name": s["name"], "group": grp, "source": "auto_sys3", "added_date": trade_date, "hit_times": 1, "v98_tag": grp}
-                _stamp_today_active(entry, s, "P3_GRAIL_D")
-                new_add.append(entry)
-                by_code[code] = entry
-            else:
-                _stamp_today_active(by_code[code], s, "P3_GRAIL_D")
             continue
         pt = normalize_pool_type(s)
         grp = grp_map.get(pt, "稳健主升")
@@ -2441,7 +2403,7 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
     if (is_fl_t1 or is_today_saved or bool((item or {}).get("sys2_hits"))) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
         hits.append("P1_ZT_LOW")
 
-    prio_order = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3, "P3_GRAIL_D": 4}
+    prio_order = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}
     hits = sorted(set(h for h in hits if h in prio_order), key=lambda k: prio_order[k])
     primary = hits[0] if hits else ""
     prio = prio_order.get(primary, 9)
@@ -2525,7 +2487,7 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
     is_thu_fri = tgt_dow in (4, 5)
     is_wed_to_fri = tgt_dow in (3, 4, 5)
 
-    short_fl_map = {"P1_ZT_LOW": "P1", "P2_GAP_K3": "P2", "P3_GRAIL_D": "P3", "P4_QUAD_K3": "P4"}
+    short_fl_map = {"P1_ZT_LOW": "P1", "P2_GAP_K3": "P2", "P4_QUAD_K3": "P4"}
     tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 4, "🥉观察", "🩺 诊股", "", 0.0, ""
 
     if primary and primary in fl_cfg:
@@ -2562,9 +2524,6 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
             else:
                 win_pct = float(lc.get("win_pct") or 72.5)
                 tier_rank, tier_badge = 2, "优选"
-        elif primary == "P3_GRAIL_D":
-            win_pct = float(lc.get("elite_win_pct") or 74.0) if (di5_gene or "💰暗盘吸" in overlays) else float(lc.get("win_pct") or 72.2)
-            tier_rank, tier_badge = ((2, "🥇优选") if (di5_gene or "💰暗盘吸" in overlays) else (3, "🛡️补位")) if is_thu_fri else (4, "⏸️休战")
     elif pt in ("LOW_QI", "DI_TO_QI"):
         tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 2, "🥇优选", "❖ 四核1", "🌊宜波段", 60.3, "8日波段+103% · 5日骑龙胜60.3%"
     elif pt == "ORTHO_QI":
@@ -3494,7 +3453,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V46.2",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V46.7",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3681,7 +3640,6 @@ def main():
     _fl_sum = {
         "P1_ZT_LOW": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0},
         "P2_GAP_K3": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0, "k_ready": False},
-        "P3_GRAIL_D": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0},
         "P4_QUAD_K3": {"cnt": 0, "usable_cnt": 0, "observe_cnt": 0, "open_ok": 0, "k_ready": False},
         "weekday": now_bj.isoweekday(),
         "target_weekday": _tgt_wd_sum,
