@@ -945,7 +945,16 @@
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-11",
     "fl_signal_close": 9.32,
-    "fl_r0_score": 83.4
+    "fl_r0_score": 83.4,
+    "hold_cost": 9.302,
+    "hold_peak": 9.38,
+    "hold_date": "2026-12-14",
+    "hold_strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_s1b_supres",
+      "rule_cn": "正交高频启·4日撑压闭环(盘中-3.0%硬损/+3%抬保本/触压或+6%高抛)"
+    }
   },
   {
     "code": "002599",
