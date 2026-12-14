@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-V46.5_FULL6Y_P4DEEP — 25号首席组合数学 · 真·满血6年(2021~2026)全主板穷举终审引擎
-（4段腾讯重叠拼接突破640根截断 × 基准指数/行业基准同步满6年 × 纯标准库Merge × 6年数据完整性体检）
+V46.6_TRUE6Y_ALL3LINES — 25号首席组合数学 · 真·满血6年(2021~2026)全主板三剑+P4深水穷举终审引擎
+（彻底根治 P4=0 与 P2 仅剩最后100日两大历史截断 Bug · 100% 对齐 core_v98 口径 · 纯标准库 Merge）
 
-V46.5 核心升级（彻底根治 2021~2023 样本缺失问题）：
-1. 【根治腾讯接口 320/640 根静默截断】：
-   - 腾讯 `web.ifzq.gtimg.cn/appstock/app/fqkline/get` 单次无日期请求会被服务端截断至 320~640 根（导致此前 99% 样本仅覆盖 2025~2026）。
-   - V46.5 内置 4 段重叠时间窗（2019-06~2021-01 / 2021-01~2023-01 / 2023-01~2025-01 / 2025-01~2026-12，每段严格 <510 交易日）：
-     ① 为 2021-01-01 提前备足 350+ 根筹码峰/均线预热历史；
-     ② 前复权(qfq)按「新→旧」重叠区自动校验比值并无缝对齐，杜绝跨段跳空失真；
-     ③ 不复权(raw)分币级无损拼接；
-     ④ 命中新股 IPO 边界自动早停，免发无效旧段请求；
-     ⑤ 运行期自动探测并 100% 对齐 `core_v98.fetch_qq_kline` 列名与成交量/成交额单位，并热接管 `v98.fetch_qq_kline`，
-        确保上证指数(`idx_map`)、大小盘基准(`peer_benchmarks`)与全主板 3100+ 只个股全部满血拉通 6 年！
-2. 【性能提速（护航 8 分钟分片超时线）】：
-   - 线程局部 `requests.Session` HTTP Keep-Alive 连接池 + 备用镜像域名容灾；
-   - 信号扫描先判掩码再算 `weekday`（砍掉 99.5% 无效 `strptime` 调用）+ 关键数组 `.tolist()` 消除 NumPy 标量拆箱开销。
-3. 【新增第零章「6年数据完整度体检」+ 逐年 2021~2026 牛熊拆解】：
-   - 报告与 Releases 摘要顶部强制打印 2021~2026 逐年信号笔数、老股覆盖率与 K 线中位长度，杜绝任何静默截断蒙混过关！
+V46.6 根治的 3 个致命底层 Bug：
+1. 【根治 V46.5 P4=0 误杀】：
+   - V46.5 探针按 `close * vol * amt_mult` 反推成交额，当探针日收盘低于均价时 `amt_mult > 100`，导致全局 `raw_vwap > C`，
+     直接把 `vwap_hold` 与 P4 全部误杀为 0！
+   - V46.6 严格 1:1 复刻 `core_v98.fetch_qq_kline` 公式：`amount = ((o + h + l + c) / 4.0) * v * 100.0`、`turn_hist = np.nan`、
+     精确 8 列 `["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"]`，与实盘引擎 `0.000000` 对齐。
+2. 【根治 core_v98 实盘尾段优化导致 2021~2026上半年 P2/P4 筹码与近压失效】：
+   - 实盘 `core_v98.py` 为提速把 `calc_chip_metrics` 限制在最后 80 根（此前 `scr=30 / winner=50 / chip_up=NaN`），
+     并把 `ov05_fast` 限制在最后 100 根（此前 `ov05_fast=15.0`，直接把 `P2(ov05<=12)` 前 5.5 年全部误杀为 0）！
+   - V46.6 运行期自动热解锁 `v98.calc_chip_metrics`（全 6 年逐日因果筹码，`bins=240` 对数等比网格防多倍牛股精度坍塌）
+     及 `v98.compute_v10_series` 内 `_ov_st_k = 15`（全 6 年逐日精准计算 `ov05_fast / ov60_fast / sup60_fast`），
+     不动线上 `core_v98.py` 一行文件，即可让 P1 / P2 / P4 在 2021~2026 全部 6 年真刀真枪火力全开！
+3. 【第零章升级为三剑分年完整性体检】：
+   - 报告与 Releases 摘要顶部强制公示 `2021~2026` 逐年 `P1 / P2 / P4` 信号数、上证/中证1000基准天数、个股平均 K 线长度与满 6 年老股占比。
 """
 
 import os
@@ -27,13 +26,14 @@ import sys
 import math
 import time
 import json
+import inspect
 import threading
 import importlib
 import subprocess
 
 
 FRICTION_PCT = 0.20
-SHARD_MAGIC = "V465_FULL6Y_SHARD_V6"
+SHARD_MAGIC = "V466_TRUE6Y_SHARD_V7"
 
 # 4段重叠窗口（按最新 -> 最早排序，每段均 < 510 交易日，远低于腾讯 640 根硬上限；15~20天重叠用于 qfq 无缝连续性校验）
 QQ_CHUNKS_6Y = [
@@ -228,10 +228,9 @@ def metrics_from_acc(st):
 
 def merge_qq_chunks_rows(chunks_newest_first, is_qfq: bool):
     """纯标准库无损拼接多段腾讯 K 线行（每行格式: [date, open, close, high, low, volume]）。
-    - chunks_newest_first: 按时间从新到旧排列的二维列表
-    - is_qfq=True 时利用相邻段重叠交易日自动校验价格连续性，若服务端做过段内局部复权则自动按比值平滑对齐！
+    - is_qfq=True 时利用相邻段重叠交易日自动校验前复权价格连续性，若跨段存在局部除权漂移自动按比值平滑对齐。
     """
-    merged = {}  # date -> [date, o, c, h, l, v]
+    merged = {}
     for raw_rows in chunks_newest_first:
         if not raw_rows:
             continue
@@ -258,7 +257,6 @@ def merge_qq_chunks_rows(chunks_newest_first, is_qfq: bool):
 
         scale = 1.0
         if is_qfq and merged:
-            # 找重叠区最新的共同交易日计算连续性比值
             ov_dates = [r[0] for r in parsed if r[0] in merged]
             if ov_dates:
                 anchor = max(ov_dates)
@@ -275,7 +273,7 @@ def merge_qq_chunks_rows(chunks_newest_first, is_qfq: bool):
 
         for dt, o, c, h, l, v in parsed:
             if dt in merged:
-                continue  # 优先保留更新段的数据
+                continue
             if scale != 1.0:
                 merged[dt] = [dt, o * scale, c * scale, h * scale, l * scale, v]
             else:
@@ -825,7 +823,7 @@ def render_final_report(
     elapsed: float,
     out_override=None,
 ):
-    """100% 纯标准库完成 6 年满血全空间笛卡尔积 + P4 深水低吸全矩阵统计、BH-FDR 校正、样本外校验与双报告原子落盘"""
+    """100% 纯标准库完成 6 年满血三剑 + P4 深水低吸全矩阵统计、BH-FDR 校正、样本外校验与双报告原子落盘"""
     from datetime import datetime
 
     # ==================== A. 原有 640 组笛卡尔积聚合 ====================
@@ -1000,36 +998,39 @@ def render_final_report(
 
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     tot_sig = int(funnel_counts.get("tot_sig", 0))
+    p1_sig_cnt = int(funnel_counts.get("p1_sig", 0))
+    p2_sig_cnt = int(funnel_counts.get("p2_sig", 0))
     p4_sig_cnt = int(funnel_counts.get("p4_sig", 0))
 
-    # 计算 6 年覆盖率体检指标
     cov = coverage_stats or {}
     bars_cnt = int(cov.get("bars_cnt", 0))
     bars_sum = int(cov.get("bars_sum", 0))
     avg_bars = (bars_sum / bars_cnt) if bars_cnt > 0 else 0.0
     full6y_stocks = int(cov.get("full6y_stocks", 0))
-    yr_tot_sig = cov.get("yr_tot_sig") or {}
-    yr_p4_sig = cov.get("yr_p4_sig") or {}
+    yr_p1 = cov.get("yr_p1_sig") or {}
+    yr_p2 = cov.get("yr_p2_sig") or {}
+    yr_p4 = cov.get("yr_p4_sig") or {}
     idx_min = str(cov.get("idx_min") or "N/A")
     idx_max = str(cov.get("idx_max") or "N/A")
     idx_days = int(cov.get("idx_days") or 0)
+    peer_days = int(cov.get("peer_days") or 0)
     full6y_pct = (full6y_stocks / max(1, stock_cnt)) * 100.0
     yr_line_str = " | ".join(
-        f"{y}:总{int(yr_tot_sig.get(y, 0))}(P4:{int(yr_p4_sig.get(y, 0))})"
+        f"{y}:P1={int(yr_p1.get(y, 0))}/P2={int(yr_p2.get(y, 0))}/P4={int(yr_p4.get(y, 0))}"
         for y in ("2021", "2022", "2023", "2024", "2025", "2026")
     )
 
     lines = []
-    lines.append("=" * 112)
-    lines.append("🧮 V46.5 真·满血6年(2021~2026)全主板穷举终审战报：640组笛卡尔积 × P4深水全矩阵 × 牛熊穿越审计")
-    lines.append(f"生成时间: {now_str} | 合并分片: {shard_cnt}片 | 覆盖全主板: {stock_cnt}只 | 总主战信号: {tot_sig}笔 (其中P4: {p4_sig_cnt}笔) | 耗时: {elapsed:.1f}s")
-    lines.append("数学铁律: 4段重叠拼接满6年+350日预热 | fqt=0判板 + fqt=1算筹码 | 双边0.20%摩擦 | 零未来函数(含封跌停真实成交) | Wilson95 + BH-FDR")
-    lines.append("=" * 112)
+    lines.append("=" * 114)
+    lines.append("🧮 V46.6 真·满血6年(2021~2026)全主板三剑 + P4深水全矩阵穷举终审战报")
+    lines.append(f"生成时间: {now_str} | 合并分片: {shard_cnt}片 | 覆盖全主板: {stock_cnt}只 | 总信号: {tot_sig}笔 (P1:{p1_sig_cnt} / P2:{p2_sig_cnt} / P4:{p4_sig_cnt}) | 耗时: {elapsed:.1f}s")
+    lines.append("数学铁律: 全6年逐日筹码+近压解锁 | 1:1对齐core_v98均价 | fqt=0判板+fqt=1算筹码 | 双边0.20%摩擦 | 零未来函数 | Wilson95+BH-FDR")
+    lines.append("=" * 114)
 
-    # ==================== 第零章：6年数据完整度体检（防静默截断硬门禁） ====================
-    lines.append("\n【〇、6年历史数据完整度体检（防接口静默截断门禁）】")
-    lines.append(f"  • 上证指数基准覆盖: {idx_min} ~ {idx_max} (共 {idx_days} 交易日) | 个股平均K线长度: {avg_bars:.0f} 根 | 满6年老股(起始<=2020-07-01): {full6y_stocks}/{stock_cnt}只 ({full6y_pct:.1f}%)")
-    lines.append(f"  • 2021~2026 逐年信号分布: {yr_line_str}")
+    # ==================== 第零章：6年三剑数据完整度硬体检 ====================
+    lines.append("\n【〇、6年全主板三剑完整度硬体检（防接口截断 / 防筹码尾段截断门禁）】")
+    lines.append(f"  • 基准覆盖: 上证 {idx_min}~{idx_max} ({idx_days}日) · 中证1000基准 ({peer_days}日) | 个股均长: {avg_bars:.0f}根 | 满6年老股: {full6y_stocks}/{stock_cnt}只 ({full6y_pct:.1f}%)")
+    lines.append(f"  • 2021~2026 三剑逐年信号: {yr_line_str}")
 
     # ==================== 第一章：全空间笛卡尔积冠军榜 ====================
     lines.append("\n【一、全空间笛卡尔积穷举 Top 18 数学终审冠军榜（640组穷举 · 满6年 · 硬筛 N>=50 · FDR q<=0.05）】")
@@ -1208,10 +1209,10 @@ def render_final_report(
             lines.append(f"      {dl}")
 
     # ==================== 第七章：P4 深水低吸全空间 6 年满血穷举终审报告 ====================
-    lines.append("\n" + "=" * 112)
+    lines.append("\n" + "=" * 114)
     lines.append("【七、专项穷举终审（真·满血6年 2021~2026）：P4 选出后「水下 -4%~-9% 任意时刻接针 / 尾盘低吸」全矩阵】")
     lines.append("严格打假口径：绝不事后剔除当天封死跌停的接针单；双边扣0.20%真实摩擦；同比拆分 21-23(含22大熊市) vs 24-26(量化新周期)！")
-    lines.append("=" * 112)
+    lines.append("=" * 114)
 
     b_sw3 = deep_base_stats.get("P4_SW3")
     b_fx5 = deep_base_stats.get("P4_FIX5")
@@ -1335,7 +1336,6 @@ def render_final_report(
                     f"{moo['win_pct']:>4.1f}%/{moo['avg_ret']:>+5.2f}%(n={moo['n']})"
                 )
 
-    # 7.6 完整 6 年（2021~2026）逐年牛熊拆解
     lines.append("\n  ▶ 7.6 完整 6 年逐年牛熊拆解（2021 / 2022大熊 / 2023阴跌 / 2024反转 / 2025 / 2026）：")
     yr_watch_items = [
         ("现行基准 P4 次日浅水 → SW3", b_sw3),
@@ -1376,16 +1376,16 @@ def render_final_report(
                 f"| R0={sp['r0']:.0f} 距压+{sp['rd']:.1f}% | 纯持5日:{sp['ret_fix5']:+.2f}% / 深水SW5:{sp['ret_dsw5']:+.2f}%"
             )
 
-    lines.append("=" * 112)
+    lines.append("=" * 114)
     report_text = "\n".join(lines) + "\n"
 
     # ==================== 生成精简版 Release 摘要 ====================
     sum_lines = []
-    sum_lines.append("# V46.5 真·满血6年(2021~2026)全主板穷举战报摘要")
+    sum_lines.append("# V46.6 真·满血6年(2021~2026)全主板三剑 + P4深水穷举战报摘要")
     sum_lines.append("")
-    sum_lines.append(f"- **生成时间**：{now_str} | **合并分片**：{shard_cnt} 片 | **覆盖主板**：{stock_cnt} 只 | **总信号**：{tot_sig} 笔（P4：{p4_sig_cnt} 笔）")
-    sum_lines.append(f"- **6年完整度体检**：上证覆盖 `{idx_min} ~ {idx_max}`（{idx_days}日）｜ 个股均长 `{avg_bars:.0f}` 根 ｜ 满6年老股 `{full6y_stocks}/{stock_cnt}`（`{full6y_pct:.1f}%`）")
-    sum_lines.append(f"- **逐年信号数**：{yr_line_str}")
+    sum_lines.append(f"- **生成时间**：{now_str} | **合并分片**：{shard_cnt} 片 | **覆盖主板**：{stock_cnt} 只 | **总信号**：{tot_sig} 笔（P1:{p1_sig_cnt} / P2:{p2_sig_cnt} / P4:{p4_sig_cnt}）")
+    sum_lines.append(f"- **6年完整度体检**：上证 `{idx_min}~{idx_max}`（{idx_days}日）· 中证1000 `{peer_days}`日 ｜ 个股均长 `{avg_bars:.0f}` 根 ｜ 满6年老股 `{full6y_stocks}/{stock_cnt}`（`{full6y_pct:.1f}%`）")
+    sum_lines.append(f"- **逐年三剑信号**：{yr_line_str}")
     sum_lines.append("")
     sum_lines.append("## 一、P4 深水低吸（-4% ~ -9%）6年穿越牛熊终审结论")
     if b_sw3:
@@ -1496,15 +1496,15 @@ def run_pure_merge(cli_cfg):
                 continue
 
     found_files.sort()
-    print(f"🔗 [Pure-Stdlib Merge V6] 发现 {len(found_files)} 个满血6年充分统计量分片 JSON！", flush=True)
+    print(f"🔗 [Pure-Stdlib Merge V7] 发现 {len(found_files)} 个满血6年三剑充分统计量分片 JSON！", flush=True)
 
     cartesian_acc, water_acc, grid_acc, p4_deep_acc = {}, {}, {}, {}
     p4_deep_samples = []
-    funnel_counts = {"tot_sig": 0, "p4_sig": 0, "hit_0925": 0, "hit_pb": 0, "miss_0_2": 0, "miss_gt2": 0, "miss_nuke": 0}
+    funnel_counts = {"tot_sig": 0, "p1_sig": 0, "p2_sig": 0, "p4_sig": 0, "hit_0925": 0, "hit_pb": 0, "miss_0_2": 0, "miss_gt2": 0, "miss_nuke": 0}
     coverage_stats = {
         "bars_cnt": 0, "bars_sum": 0, "full6y_stocks": 0,
-        "yr_tot_sig": {}, "yr_p4_sig": {},
-        "idx_min": "", "idx_max": "", "idx_days": 0,
+        "yr_p1_sig": {}, "yr_p2_sig": {}, "yr_p4_sig": {},
+        "idx_min": "", "idx_max": "", "idx_days": 0, "peer_days": 0,
     }
     audits, user5_traces = [], []
     seen_codes = set()
@@ -1537,21 +1537,22 @@ def run_pure_merge(cli_cfg):
             coverage_stats["bars_cnt"] += int(cov.get("bars_cnt", 0))
             coverage_stats["bars_sum"] += int(cov.get("bars_sum", 0))
             coverage_stats["full6y_stocks"] += int(cov.get("full6y_stocks", 0))
-            for yk, yv in (cov.get("yr_tot_sig") or {}).items():
-                coverage_stats["yr_tot_sig"][yk] = int(coverage_stats["yr_tot_sig"].get(yk, 0)) + int(yv)
-            for yk, yv in (cov.get("yr_p4_sig") or {}).items():
-                coverage_stats["yr_p4_sig"][yk] = int(coverage_stats["yr_p4_sig"].get(yk, 0)) + int(yv)
+            for ykey in ("yr_p1_sig", "yr_p2_sig", "yr_p4_sig"):
+                for yk, yv in (cov.get(ykey) or {}).items():
+                    coverage_stats[ykey][yk] = int(coverage_stats[ykey].get(yk, 0)) + int(yv)
             if int(cov.get("idx_days", 0)) > coverage_stats["idx_days"]:
                 coverage_stats["idx_days"] = int(cov.get("idx_days", 0))
                 coverage_stats["idx_min"] = str(cov.get("idx_min", ""))
                 coverage_stats["idx_max"] = str(cov.get("idx_max", ""))
+            if int(cov.get("peer_days", 0)) > coverage_stats["peer_days"]:
+                coverage_stats["peer_days"] = int(cov.get("peer_days", 0))
             audits.extend(payload.get("audits", []))
             user5_traces.extend(payload.get("user5_traces", []))
         except Exception as e:
             print(f"⚠️ 分片读取跳过 {fp}: {e}", flush=True)
 
     if used_files == 0 or not seen_codes:
-        print("⚠️ 未检测到上游 V6 满血6年分片产物，启动单机直跑模式（600主板分层抽样）...", flush=True)
+        print("⚠️ 未检测到上游 V7 满血6年分片产物，启动单机直跑模式（600主板分层抽样）...", flush=True)
         run_shard_or_standalone({
             "is_merge": False, "shard_idx": None, "total_shards": None,
             "workers": cli_cfg.get("workers", 24), "max_stocks": cli_cfg.get("max_stocks", 0),
@@ -1576,6 +1577,102 @@ def run_pure_merge(cli_cfg):
     )
 
 
+def patch_v98_for_full6y(v98):
+    """运行期热解锁 core_v98 全6年逐日筹码(calc_chip_metrics) + 全6年逐日近压(_ov_st_k=15)，不动线上源码文件"""
+    import numpy as np
+
+    def full6y_calc_chip_metrics(O, H, L, C, V, cap, turn_hist=None, lookback=2000, bins=240):
+        n = len(C)
+        start = max(0, n - max(lookback, 220))
+        lo = max(0.01, float(np.min(L[start:])) * 0.995)
+        hi = float(np.max(H[start:])) * 1.005
+        if hi <= lo + 1e-6:
+            return (
+                np.full(n, 50.0, dtype=float),
+                np.full(n, 30.0, dtype=float),
+                np.full(n, np.nan, dtype=float),
+                np.full(n, 30.0, dtype=float),
+            )
+        # 对数等比网格：即使 6 年跨越 10 倍大牛股，任意价位均保持 ~1% 高分辨率筹码精度
+        use_bins = max(int(bins), 240)
+        grid = np.geomspace(lo, hi, use_bins) if (hi / lo > 2.2) else np.linspace(lo, hi, use_bins)
+        chips = np.zeros(use_bins, dtype=float)
+        winners = np.full(n, 50.0, dtype=float)
+        scr = np.full(n, 30.0, dtype=float)
+        peak_up = np.full(n, np.nan, dtype=float)
+        bot_support = np.full(n, 30.0, dtype=float)
+        fallback_t = V / max(cap, 1.0)
+        if turn_hist is not None:
+            raw_t = np.where((~np.isnan(turn_hist)) & (turn_hist > 0), turn_hist / 100.0, fallback_t)
+        else:
+            raw_t = fallback_t
+        t_arr = np.clip(raw_t, 0.001, 0.95)
+        m_len = n - start
+        L_s, H_s, C_s, O_s, t_s = L[start:], H[start:], C[start:], O[start:], t_arr[start:]
+        flat_bar = (H_s <= L_s + 1e-6)
+        mid_s = (O_s + H_s + L_s + C_s) * 0.25
+        G_row = grid[None, :]
+        in_rng = (G_row >= L_s[:, None]) & (G_row <= H_s[:, None]) & (~flat_bar[:, None])
+        denom_l = np.maximum(mid_s - L_s, 1e-6)[:, None]
+        denom_r = np.maximum(H_s - mid_s, 1e-6)[:, None]
+        w_mat = np.where(G_row <= mid_s[:, None], (G_row - L_s[:, None]) / denom_l, (H_s[:, None] - G_row) / denom_r)
+        w_mat = np.where(in_rng, np.maximum(w_mat, 0.1), 0.0)
+        w_sum = w_mat.sum(axis=1, keepdims=True)
+        has_mask = (w_sum[:, 0] > 0.0)
+        inj_mat = np.divide(w_mat * t_s[:, None], np.where(w_sum > 0.0, w_sum, 1.0))
+        no_mask_idx = np.where(~has_mask)[0]
+        if len(no_mask_idx):
+            ref_pts = np.where(flat_bar[no_mask_idx], C_s[no_mask_idx], mid_s[no_mask_idx])
+            pt_bins = np.clip(np.searchsorted(grid, ref_pts), 0, use_bins - 1)
+            inj_mat[no_mask_idx, pt_bins] = t_s[no_mask_idx]
+
+        idx_ci_arr = np.searchsorted(grid, C_s, side="right")
+        idx_up_arr = np.searchsorted(grid, C_s * 1.015, side="right")
+        idx_bot_arr = np.searchsorted(grid, C_s * 0.85, side="left")
+
+        # 关键解锁：从第 60 根起逐日输出完整 6 年因果筹码（原版仅输出最后 80 根）
+        tail_st = max(0, 60 - start)
+        for k_rel in range(m_len):
+            chips *= (1.0 - t_s[k_rel])
+            chips += inj_mat[k_rel]
+            if k_rel >= tail_st:
+                i = start + k_rel
+                tot = float(chips.sum())
+                if tot > 0.0:
+                    cs_chips = np.cumsum(chips)
+                    inv_tot = 1.0 / tot
+                    idx_ci = int(idx_ci_arr[k_rel])
+                    winners[i] = (cs_chips[idx_ci - 1] if idx_ci > 0 else 0.0) * inv_tot * 100.0
+                    c15 = grid[min(int(np.searchsorted(cs_chips, 0.15 * tot)), use_bins - 1)]
+                    c85 = grid[min(int(np.searchsorted(cs_chips, 0.85 * tot)), use_bins - 1)]
+                    scr[i] = (c85 - c15) / max(c85 + c15, 0.01) * 100.0
+                    idx_up = int(idx_up_arr[k_rel])
+                    if idx_up < use_bins:
+                        up_sum = tot - (cs_chips[idx_up - 1] if idx_up > 0 else 0.0)
+                        if up_sum * inv_tot >= 0.10:
+                            peak_up[i] = grid[idx_up + int(np.argmax(chips[idx_up:]))]
+                    idx_bot_lo = int(idx_bot_arr[k_rel])
+                    bot_hi_sum = cs_chips[idx_up - 1] if idx_up > 0 else 0.0
+                    bot_lo_sum = cs_chips[idx_bot_lo - 1] if idx_bot_lo > 0 else 0.0
+                    bot_support[i] = max(0.0, bot_hi_sum - bot_lo_sum) * inv_tot * 100.0
+        return winners, scr, peak_up, bot_support
+
+    v98.calc_chip_metrics = full6y_calc_chip_metrics
+
+    # 热解锁 compute_v10_series 内部 `_ov_st_k = max(15, n - 100)` -> `_ov_st_k = 15`，释放全 6 年 ov05_fast/ov60_fast/sup60_fast！
+    ov_unlocked = False
+    try:
+        src = inspect.getsource(v98.compute_v10_series)
+        patched_src = re.sub(r"_ov_st_k\s*=\s*max\(\s*15\s*,\s*n\s*-\s*100\s*\)", "_ov_st_k = 15", src)
+        if patched_src != src:
+            exec(compile(patched_src, "<v98_compute_v10_full6y>", "exec"), v98.__dict__)
+            ov_unlocked = True
+    except Exception as e:
+        print(f"⚠️ compute_v10_series 热解锁告警: {e}", flush=True)
+    print(f"🔓 core_v98 全6年引擎热解锁状态: full6y_chip=True | full6y_ov05={ov_unlocked}", flush=True)
+    return ov_unlocked
+
+
 def run_shard_or_standalone(cli_cfg):
     _ensure_scientific_deps()
     from datetime import datetime
@@ -1593,7 +1690,10 @@ def run_shard_or_standalone(cli_cfg):
     max_stocks = int(cli_cfg.get("max_stocks") or 0)
     out_file = cli_cfg.get("out_file")
 
-    # ==================== 满血 6 年腾讯 4 段重叠拼接器 + 自动对齐 core_v98 Schema ====================
+    # 1) 热解锁 core_v98 全6年逐日筹码与近压计算
+    patch_v98_for_full6y(v98)
+
+    # 2) 满血 6 年腾讯 4 段重叠拼接器（1:1 严格对齐 core_v98.fetch_qq_kline 列名与 est_amt 公式！）
     tls = threading.local()
 
     def get_http_session():
@@ -1635,50 +1735,10 @@ def run_shard_or_standalone(cli_cfg):
                 continue
         return []
 
-    # 运行期探针：对比 core_v98.fetch_qq_kline 的真实列名与 volume/amount 单位倍率，做到 100% 零误差兼容
     orig_fetch_qq = v98.fetch_qq_kline
-    schema_cfg = {
-        "cols": ["date", "open", "close", "high", "low", "volume", "amount"],
-        "vol_col": "volume",
-        "vol_mult": 1.0,
-        "has_amount": True,
-        "amt_mult": 100.0,  # 腾讯 volume 为手(100股)，amount 近似 = close * volume * 100
-        "extra_cols": [],
-    }
-    try:
-        probe_df = orig_fetch_qq("sh600000", days=20, qfq=True)
-        probe_raw = fetch_qq_chunk_raw("sh600000", "2026-10-01", "2026-12-31", qfq=True)
-        if probe_df is not None and not probe_df.empty and probe_raw:
-            cols = list(probe_df.columns)
-            schema_cfg["cols"] = cols
-            vol_col = "volume" if "volume" in cols else ("vol" if "vol" in cols else "volume")
-            schema_cfg["vol_col"] = vol_col
-            schema_cfg["has_amount"] = ("amount" in cols)
-            raw_by_d = {str(r[0])[:10]: r for r in probe_raw if isinstance(r, (list, tuple)) and len(r) >= 6}
-            for _, row_p in probe_df.iloc[::-1].iterrows():
-                dt_p = str(row_p.get("date", ""))[:10]
-                if dt_p in raw_by_d:
-                    rv = float(raw_by_d[dt_p][5])
-                    rc = float(raw_by_d[dt_p][2])
-                    pv = float(row_p.get(vol_col, 0.0) or 0.0)
-                    if rv > 0 and pv > 0:
-                        schema_cfg["vol_mult"] = pv / rv
-                    if schema_cfg["has_amount"]:
-                        pa = float(row_p.get("amount", 0.0) or 0.0)
-                        if rv > 0 and rc > 0 and pa > 0:
-                            schema_cfg["amt_mult"] = pa / (rc * rv)
-                    break
-            base_known = {"date", "open", "close", "high", "low", vol_col, "amount"}
-            schema_cfg["extra_cols"] = [c for c in cols if c not in base_known]
-            print(
-                f"🔍 Schema 自校准完成: cols={cols} | vol_col={vol_col}(×{schema_cfg['vol_mult']:.2f}) | amt_mult={schema_cfg['amt_mult']:.2f}",
-                flush=True,
-            )
-    except Exception as e:
-        print(f"⚠️ Schema 探针回退默认配置: {e}", flush=True)
 
-    def fetch_qq_full6y_df(symbol: str, days: int = 1850, qfq: bool = True):
-        """满血 6 年（2019-06 ~ 2026-12，~1820交易日）分段拉取 + 重叠无缝校准 + IPO自动早停"""
+    def fetch_qq_full6y_df(symbol: str, days: int = 1900, qfq: bool = True):
+        """1:1 严格对齐 core_v98.fetch_qq_kline 口径的满血 6 年（2019-06 ~ 2026-12）分段拉取器"""
         if days <= 550:
             return orig_fetch_qq(symbol, days=days, qfq=qfq)
 
@@ -1686,12 +1746,10 @@ def run_shard_or_standalone(cli_cfg):
         for s_dt, e_dt in QQ_CHUNKS_6Y:
             rows = fetch_qq_chunk_raw(symbol, s_dt, e_dt, qfq=qfq)
             if not rows:
-                # 若最新段也空，说明接口异常或无数据；若更早段为空，说明已早于该股上市日
                 if chunks_rows:
                     break
                 continue
             chunks_rows.append(rows)
-            # IPO 早停优化：如果本段最早日期比请求起始日 s_dt 晚超过 50 天，说明已经抓到该股上市首日，无需再抓更早分段！
             try:
                 first_d = str(rows[0][0])[:10]
                 if len(first_d) == 10:
@@ -1708,37 +1766,14 @@ def run_shard_or_standalone(cli_cfg):
         if days > 0 and len(merged_rows) > days:
             merged_rows = merged_rows[-days:]
 
-        vm = schema_cfg["vol_mult"]
-        am = schema_cfg["amt_mult"]
-        v_col = schema_cfg["vol_col"]
-        dates_l = [r[0] for r in merged_rows]
-        o_l = [r[1] for r in merged_rows]
-        c_l = [r[2] for r in merged_rows]
-        h_l = [r[3] for r in merged_rows]
-        l_l = [r[4] for r in merged_rows]
-        v_l = [r[5] * vm for r in merged_rows]
+        # 与 core_v98.fetch_qq_kline 逐字节对齐：est_amt = ((o + h + l + c) / 4.0) * v * 100.0, turn_hist = np.nan
+        data = [
+            (r[0], r[1], r[3], r[4], r[2], r[5], ((r[1] + r[3] + r[4] + r[2]) * 0.25) * r[5] * 100.0, np.nan)
+            for r in merged_rows
+        ]
+        return pd.DataFrame(data, columns=["date", "open", "high", "low", "close", "vol", "amount", "turn_hist"])
 
-        data_dict = {
-            "date": dates_l,
-            "open": o_l,
-            "close": c_l,
-            "high": h_l,
-            "low": l_l,
-            v_col: v_l,
-        }
-        if schema_cfg["has_amount"]:
-            data_dict["amount"] = [r[2] * r[5] * am for r in merged_rows]
-        for ec in schema_cfg["extra_cols"]:
-            if ec in ("pct_chg", "pct", "change_pct"):
-                pct_l = [0.0] + [((c_l[k] / c_l[k - 1] - 1.0) * 100.0 if c_l[k - 1] > 0 else 0.0) for k in range(1, len(c_l))]
-                data_dict[ec] = pct_l
-            elif ec in ("chg", "change"):
-                data_dict[ec] = [0.0] + [c_l[k] - c_l[k - 1] for k in range(1, len(c_l))]
-            else:
-                data_dict[ec] = [0.0] * len(dates_l)
-        return pd.DataFrame(data_dict)
-
-    # 热接管 core_v98.fetch_qq_kline，使上证指数(idx_map)与全部大小盘基准(peer_benchmarks)同步获得完整 6 年历史！
+    # 热接管 core_v98.fetch_qq_kline，使上证指数(idx_map)与三大基准(sh000300/sh000905/sh000852)同步拉满 6 年！
     v98.fetch_qq_kline = fetch_qq_full6y_df
 
     v98.probe_em_once()
@@ -1752,7 +1787,9 @@ def run_shard_or_standalone(cli_cfg):
     idx_min = idx_dates[0] if idx_dates else ""
     idx_max = idx_dates[-1] if idx_dates else ""
     idx_days = len(idx_dates)
-    print(f"📅 上证指数满血加载完成: {idx_min} ~ {idx_max} (共 {idx_days} 交易日)", flush=True)
+    _, p1000_map = v98.get_peer_benchmark(50.0, days=1900)
+    peer_days = len(p1000_map or {})
+    print(f"📅 基准满血加载完成: 上证 {idx_min}~{idx_max}({idx_days}日) | 中证1000({peer_days}日)", flush=True)
 
     valid_quotes = []
     for _sym, q in quotes.items():
@@ -1772,7 +1809,7 @@ def run_shard_or_standalone(cli_cfg):
             eval_quotes = eval_quotes[:max_stocks]
         print(
             f"⚡ [分片 {shard_idx}/{total_shards} · workers={workers}] 分配主板 {len(eval_quotes)} / {len(valid_quotes)} 只"
-            f"{f' (max_stocks={max_stocks}联调)' if max_stocks > 0 else ''}，开始真·满血6年穷举...",
+            f"{f' (max_stocks={max_stocks}联调)' if max_stocks > 0 else ''}，开始真·满血6年三剑穷举...",
             flush=True,
         )
     else:
@@ -1792,7 +1829,7 @@ def run_shard_or_standalone(cli_cfg):
             eval_quotes = (must_list + rem_list[::step][:need_rem])[:max_sample]
         else:
             eval_quotes = valid_quotes[:max_sample] if max_sample > 0 else valid_quotes
-        print(f"⚡ [单机模式 · workers={workers}] 扫描主板样本 {len(eval_quotes)} 只，开始真·满血6年穷举...", flush=True)
+        print(f"⚡ [单机模式 · workers={workers}] 扫描主板样本 {len(eval_quotes)} 只，开始真·满血6年三剑穷举...", flush=True)
 
     p1_cfg = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {})
     p2_cfg = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P2_GAP_K3") or {})
@@ -1813,7 +1850,6 @@ def run_shard_or_standalone(cli_cfg):
             if df_qfq is not None and not df_qfq.empty:
                 df_raw = v98.fetch_em_kline(secid, limit=days, fqt=0)
                 has_real_amt = (df_raw is not None and not df_raw.empty)
-        # 若东财不可用或被截断，改用 4 段重叠满血 6 年腾讯源
         if df_qfq is None or df_raw is None or df_qfq.empty or df_raw.empty:
             df_qfq = fetch_qq_full6y_df(symbol, days=days, qfq=True)
             df_raw = fetch_qq_full6y_df(symbol, days=days, qfq=False)
@@ -1863,7 +1899,6 @@ def run_shard_or_standalone(cli_cfg):
             "raw_gap_pct": raw_gap_pct.tolist(),
         }
 
-    # 全局日期 -> 星期几缓存（避免百万次 strptime）
     wd_cache = {}
 
     def get_isoweekday(d_str: str) -> int:
@@ -1886,14 +1921,14 @@ def run_shard_or_standalone(cli_cfg):
         ri = exact_raw_zt(df_raw)
         mv = float(q.get("float_mv") or 50.0)
         peer_nm, peer_map = v98.get_peer_benchmark(mv, days=1900)
+        # 传 chip_lookback=2000，确保 full6y_calc_chip_metrics 从第 0 根开始累积、第 60 根起逐日精准输出！
         s = v98.compute_v10_series(
             df=df_qfq, idx_map=idx_map, peer_close_map=peer_map, peer_name=peer_nm,
             capital=float(q.get("capital") or 1.0), is_valid_mb=True,
-            is_live_intraday=False, from_open=240, has_real_amount=has_amt, chip_lookback=300,
+            is_live_intraday=False, from_open=240, has_real_amount=has_amt, chip_lookback=2000,
         )
         n = s["n"]
         dates = list(s["dates"])
-        # 转纯 Python list，加速热循环标量访问 5~8x
         O_q = s["O"].tolist()
         H_q = s["H"].tolist()
         L_q = s["L"].tolist()
@@ -1978,14 +2013,12 @@ def run_shard_or_standalone(cli_cfg):
 
         c_acc, w_acc, g_acc, d_acc = {}, {}, {}, {}
         d_samples = []
-        fc = {"tot_sig": 0, "p4_sig": 0, "hit_0925": 0, "hit_pb": 0, "miss_0_2": 0, "miss_gt2": 0, "miss_nuke": 0}
-        yr_tot_one, yr_p4_one = {}, {}
+        fc = {"tot_sig": 0, "p1_sig": 0, "p2_sig": 0, "p4_sig": 0, "hit_0925": 0, "hit_pb": 0, "miss_0_2": 0, "miss_gt2": 0, "miss_nuke": 0}
+        yr_p1_one, yr_p2_one, yr_p4_one = {}, {}, {}
 
-        # 从 index=65 扫到 n-11（满6年老股 2021-01-01 位于 index≈380，已超过 300 日筹码预热）
         for i in range(65, n - 11):
             if dates[i] < "2021-01-01":
                 continue
-            # 先快速判断是否有任何主战信号，99.5% 非信号日直接跳过！
             hit_p2 = bool(p2_mask[i]) and (not raw_is_zt[i]) and (raw_gap[i] >= 1.0)
             hit_p4 = bool(p4_mask[i]) and (not raw_is_zt[i])
             hit_p1 = bool(qfq_p1[i]) and raw_is_zt[i] and (not raw_prev_zt[i]) and raw_not_ow[i]
@@ -2000,6 +2033,12 @@ def run_shard_or_standalone(cli_cfg):
             yr = d_t1[:4]
             wd_t1 = get_isoweekday(d_t1)
 
+            if hit_p1 and wd_t1 in line_bands["P1"][2]:
+                fc["p1_sig"] += 1
+                yr_p1_one[yr] = yr_p1_one.get(yr, 0) + 1
+            if hit_p2 and wd_t1 in line_bands["P2"][2]:
+                fc["p2_sig"] += 1
+                yr_p2_one[yr] = yr_p2_one.get(yr, 0) + 1
             if hit_p4:
                 fc["p4_sig"] += 1
                 yr_p4_one[yr] = yr_p4_one.get(yr, 0) + 1
@@ -2014,7 +2053,6 @@ def run_shard_or_standalone(cli_cfg):
                 continue
 
             fc["tot_sig"] += 1
-            yr_tot_one[yr] = yr_tot_one.get(yr, 0) + 1
             b_lo_pct, b_hi_pct, _ = line_bands[line]
             op1, hi1, lo1 = open_pct[i + 1], high_pct[i + 1], low_pct[i + 1]
             r0_v = r0_arr[i]
@@ -2148,15 +2186,15 @@ def run_shard_or_standalone(cli_cfg):
                                 if wash_ok:
                                     acc_add(c_acc, f"{target_ln}|WASH_DIP|SW_H|b{b}|h{h}|{yr}", r_sw_d, d_sw_d)
 
-        return (code, n, is_full6y, yr_tot_one, yr_p4_one, c_acc, w_acc, g_acc, d_acc, d_samples, fc, latest_audit, u5_trace)
+        return (code, n, is_full6y, yr_p1_one, yr_p2_one, yr_p4_one, c_acc, w_acc, g_acc, d_acc, d_samples, fc, latest_audit, u5_trace)
 
     cartesian_acc, water_acc, grid_acc, p4_deep_acc = {}, {}, {}, {}
     p4_deep_samples = []
-    funnel_counts = {"tot_sig": 0, "p4_sig": 0, "hit_0925": 0, "hit_pb": 0, "miss_0_2": 0, "miss_gt2": 0, "miss_nuke": 0}
+    funnel_counts = {"tot_sig": 0, "p1_sig": 0, "p2_sig": 0, "p4_sig": 0, "hit_0925": 0, "hit_pb": 0, "miss_0_2": 0, "miss_gt2": 0, "miss_nuke": 0}
     coverage_stats = {
         "bars_cnt": 0, "bars_sum": 0, "full6y_stocks": 0,
-        "yr_tot_sig": {}, "yr_p4_sig": {},
-        "idx_min": idx_min, "idx_max": idx_max, "idx_days": idx_days,
+        "yr_p1_sig": {}, "yr_p2_sig": {}, "yr_p4_sig": {},
+        "idx_min": idx_min, "idx_max": idx_max, "idx_days": idx_days, "peer_days": peer_days,
     }
     audits, user5_traces, evaluated_codes = [], [], []
 
@@ -2169,14 +2207,16 @@ def run_shard_or_standalone(cli_cfg):
                 continue
             if res is None:
                 continue
-            c_s, n_bars, is_f6, yt_one, yp4_one, ca, wa, ga, da, ds, fc_one, aud, u5t = res
+            c_s, n_bars, is_f6, yp1, yp2, yp4, ca, wa, ga, da, ds, fc_one, aud, u5t = res
             evaluated_codes.append(c_s)
             coverage_stats["bars_cnt"] += 1
             coverage_stats["bars_sum"] += n_bars
             coverage_stats["full6y_stocks"] += is_f6
-            for yk, yv in yt_one.items():
-                coverage_stats["yr_tot_sig"][yk] = coverage_stats["yr_tot_sig"].get(yk, 0) + yv
-            for yk, yv in yp4_one.items():
+            for yk, yv in yp1.items():
+                coverage_stats["yr_p1_sig"][yk] = coverage_stats["yr_p1_sig"].get(yk, 0) + yv
+            for yk, yv in yp2.items():
+                coverage_stats["yr_p2_sig"][yk] = coverage_stats["yr_p2_sig"].get(yk, 0) + yv
+            for yk, yv in yp4.items():
                 coverage_stats["yr_p4_sig"][yk] = coverage_stats["yr_p4_sig"].get(yk, 0) + yv
             acc_merge_into(cartesian_acc, ca)
             acc_merge_into(water_acc, wa)
@@ -2218,8 +2258,8 @@ def run_shard_or_standalone(cli_cfg):
             os.replace(tmp_sp, sp)
         avg_b = coverage_stats["bars_sum"] / max(1, coverage_stats["bars_cnt"])
         print(
-            f"✅ [分片 {shard_idx}/{total_shards}] 满血6年穷举完成！主板 {len(evaluated_codes)} 只(均长{avg_b:.0f}根/老股{coverage_stats['full6y_stocks']}只) "
-            f"/ 总信号 {funnel_counts['tot_sig']} / P4 {funnel_counts['p4_sig']} | 耗时 {time.time()-t0:.1f}s",
+            f"✅ [分片 {shard_idx}/{total_shards}] 满血6年三剑完成！主板 {len(evaluated_codes)} 只(均长{avg_b:.0f}根/老股{coverage_stats['full6y_stocks']}只) "
+            f"| P1:{funnel_counts['p1_sig']} / P2:{funnel_counts['p2_sig']} / P4:{funnel_counts['p4_sig']} | 耗时 {time.time()-t0:.1f}s",
             flush=True,
         )
         return
