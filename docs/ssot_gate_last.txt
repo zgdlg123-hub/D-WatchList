@@ -1,0 +1,2 @@
+Gate-V47.2 门禁结果: ALL PASS (10/10 全绿)
+  [PASS] 全部十关 SSOT 契约校验通过
