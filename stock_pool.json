@@ -32,7 +32,7 @@
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-15",
     "fl_signal_close": 20.11,
-    "fl_r0_score": 44.0
+    "fl_r0_score": 44
   },
   {
     "code": "603124",
@@ -187,7 +187,7 @@
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-15",
     "fl_signal_close": 71.41,
-    "fl_r0_score": 65.0
+    "fl_r0_score": 65
   },
   {
     "code": "603211",
@@ -286,7 +286,7 @@
         "final_score": 90.1,
         "sub_tag": "F05_LOCK_BUILTIN",
         "turnover_pct": 9.89,
-        "pos_250": 19.0,
+        "pos_250": 19,
         "gain60": 20.6,
         "udv10": 1.37,
         "stop_hard_px": 4.82,
@@ -762,38 +762,5 @@
     "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "07:17",
     "intraday_hit_count": 14
-  },
-  {
-    "code": "603439",
-    "name": "三力制药",
-    "group": "🥇P4四核起势·深绿主战",
-    "source": "auto",
-    "added_date": "2026-12-11",
-    "hit_times": 1,
-    "v98_tag": "🥈四核2级·次强｜胜54.8%·回撤-8.8%",
-    "def_price": 8.95,
-    "res_price": 9.72,
-    "pool_cohort": "YESTERDAY_T1",
-    "intraday_status": "ACTIVE",
-    "intraday_first_hm": "17:12",
-    "intraday_last_hm": "17:48",
-    "intraday_dropped_hm": "",
-    "intraday_hit_count": 9,
-    "fl_hits_saved": [
-      "P4_QUAD_K3"
-    ],
-    "fl_line": "P4_QUAD_K3",
-    "fl_signal_date": "2026-12-11",
-    "fl_signal_close": 9.32,
-    "fl_r0_score": 83.4,
-    "hold_cost": 9.302,
-    "hold_peak": 9.38,
-    "hold_date": "2026-12-14",
-    "hold_strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_s1b_supres",
-      "rule_cn": "正交高频启·4日撑压闭环(盘中-3.0%硬损/+3%抬保本/触压或+6%高抛)"
-    }
   }
 ]
