@@ -1988,7 +1988,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ V47.4 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"✅ V47.5 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
         f"P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
@@ -2134,10 +2134,14 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 rec["fl_signal_close"] = s_obj.get("close")
             if (s_obj or {}).get("r0_score") is not None:
                 rec["fl_r0_score"] = s_obj.get("r0_score")
+            if "P4_QUAD_K3" in merged_h:
+                rec["fl_p4_elite_ov10"] = bool((s_obj or {}).get("is_p4_elite_ov10", False))
+                if (s_obj or {}).get("amp20") is not None:
+                    rec["fl_amp20"] = s_obj.get("amp20")
 
     _fl_grp_v40 = {
         "P2_GAP_K3": "👑P2跳空圣杯·头号高胜",
-        "P4_QUAD_K3": "🥇P4四核起势·深绿主战",
+        "P4_QUAD_K3": "⚡P3起势(原P4)·三核去磨叽",
         "P1_ZT_LOW": "🥈P1首板低开·距压金刀",
     }
     for s in s1_items:
@@ -2540,6 +2544,14 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
             "max_hold_days": int(ex.get("max_hold_days", 2)),
         }
     is_p1p2_flag = bool((res or {}).get("is_p1p2_dual") or (item or {}).get("is_p1p2_dual") or ("P1_ZT_LOW" in hits and float((res or {}).get("gap_pct") or 0.0) >= 1.0))
+    _p4_scr_cfg = ((lines_cfg.get("P4_QUAD_K3") or {}).get("screener") or {})
+    _p4_ov05_lim = float(_p4_scr_cfg.get("elite_ov05_max", 10.0))
+    _ov05_val_fl = v98.to_float((res or {}).get("ov05_fast"), v98.to_float((res or {}).get("ov05"), 99.0))
+    _amp20_val_fl = v98.to_float((res or {}).get("amp20"), v98.to_float((item or {}).get("fl_amp20"), 0.0))
+    _is_p4_hit_fl = ("P4_QUAD_K3" in hits)
+    _is_p4_elite_fl = bool(_is_p4_hit_fl and (bool((res or {}).get("is_p4_elite_ov10")) or bool((item or {}).get("fl_p4_elite_ov10")) or (_ov05_val_fl <= _p4_ov05_lim)))
+    _p4_tier_fl = ("ELITE_OV10" if _is_p4_elite_fl else ("CORE_R09" if _is_p4_hit_fl else ""))
+    _p4_tier_badge_fl = ("💎P3轻套四核" if _is_p4_elite_fl else ("⚡P3三核起势" if _is_p4_hit_fl else ""))
     return {
         "hits": hits,
         "primary": primary,
@@ -2548,6 +2560,11 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
         "di5_gene": bool((res or {}).get("di5_gene")),
         "zt_prev90": int((res or {}).get("zt_prev90") or 0),
         "is_p1p2_dual": is_p1p2_flag,
+        "is_p4_elite_ov10": _is_p4_elite_fl,
+        "p4_tier": _p4_tier_fl,
+        "p4_tier_badge": _p4_tier_badge_fl,
+        "amp20": round(_amp20_val_fl, 1) if _amp20_val_fl > 0 else None,
+        "ov05_fast": round(_ov05_val_fl, 1) if _ov05_val_fl < 98.0 else None,
         "is_t1": is_fl_t1,
         "is_t2_wash": bool(is_fl_t2 and t2_wash_ok),
         "is_t2_raw": is_fl_t2,
@@ -3551,7 +3568,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.4",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.5",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3596,6 +3613,9 @@ def main():
             "ma5_px": res.get("ma5_px"),
             "has_gong_today": bool(res.get("has_gong_today", False)),
             "light_up_today": bool(res.get("light_up_today", False)),
+            "amp20": res.get("amp20"),
+            "is_p4_elite_ov10": bool(res.get("is_p4_elite_ov10", False)),
+            "p4_tier_badge": str(res.get("p4_tier_badge") or ""),
             "chart_verdicts": res.get("chart_verdicts") or {},
             "four_lines": (_fl_m_row := build_v34_four_lines_meta(res, item, cur_px_now, day_open_pct_val, trade_date, idx_map)),
             "unified_badge": (_ub_m_row := build_v364_unified_badge_py(res, _fl_m_row, diag_6d_obj, lw_3layer, now_bj=now_bj, trade_date=trade_date)),
@@ -3877,7 +3897,7 @@ def main():
         _data_sz = os.path.getsize(DATA_OUT) if os.path.isfile(DATA_OUT) else 0
         _html_check_str = open(HTML_OUT, "r", encoding="utf-8", errors="ignore").read(2500000) if _html_sz > 0 else ""
         _has_unreplaced = ("__INITIAL_DATA_JSON__" in _html_check_str) or ("__REPO_FULL_NAME__" in _html_check_str)
-        _has_v472_dom = (">V47.4</span></h1>" in _html_check_str) and ('id="dipPageWrap"' in _html_check_str) and ('id="v473RightRail"' in _html_check_str) and ('id="btnTopQuickUpgrade"' in _html_check_str)
+        _has_v472_dom = (">V47.5</span></h1>" in _html_check_str) and ('id="dipPageWrap"' in _html_check_str) and ('id="v473RightRail"' in _html_check_str) and ('id="btnTopQuickUpgrade"' in _html_check_str)
         _audit_snip = ""
         if os.path.isfile(v98.AUDIT_GATE_LAST_PATH):
             try:
@@ -3886,7 +3906,7 @@ def main():
                 pass
         _diag_lines = [
             "================================================================",
-            f"🩺 D-WatchList V47.4 云端升级与运行排查报告 (GitHub Releases TXT)",
+            f"🩺 D-WatchList V47.5 云端升级与运行排查报告 (GitHub Releases TXT)",
             "================================================================",
             f"生成时间(北京): {now_full_ts}",
             f"生效配置版本  : {state_obj.get('version')} (core={v98.SYSTEM_VERSION})",
@@ -3897,7 +3917,7 @@ def main():
             f"  docs/index.html 体积 : {_html_sz / 1024:.1f} KB ({'✅ 正常' if _html_sz > 500000 else '❌ 异常偏小'})",
             f"  docs/data.json  体积 : {_data_sz / 1024:.1f} KB | 总入池行数: {len(rows)} 只",
             f"  模板占位符替换完整性 : {'❌ 发现未替换占位符!' if _has_unreplaced else '✅ 100% 替换干净'}",
-            f"  V47.4 新界面DOM就绪  : {'✅ 顶栏V47.4一键升级 + 右侧竖排悬浮胶囊 + 🎯低吸窗已编译写入' if _has_v472_dom else '⚠️ 未检出V47.4标记'}",
+            f"  V47.5 新界面DOM就绪  : {'✅ 顶栏V47.5一键升级 + 右侧竖排悬浮胶囊 + 🎯低吸窗已编译写入' if _has_v472_dom else '⚠️ 未检出V47.5标记'}",
             "----------------------------------------------------------------",
             "【2. 纯三线选股与盘口状态快照】",
             f"  交易基准日 : {trade_date} | 时段: {time_phase} | 上证: {state_obj.get('sh_close')} ({state_obj.get('sh_pct')}%)",
