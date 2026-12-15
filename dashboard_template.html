@@ -8097,7 +8097,7 @@ function getRowPoolCohort(r) {
   const fl = getRowFourLinesInfo(r);
   const sigDate = String(r.fl_signal_date || r.signal_date || r.sys2_signal_date || r.added_date || "").slice(0, 10);
   if (r.pool_cohort === "T2_WASH_BACKUP" || (r.four_lines && r.four_lines.is_t2_raw)) return "T2_WASH_BACKUP";
-  if (r.pool_cohort === "YESTERDAY_T1") return "YESTERDAY_T1";
+  if (r.pool_cohort === "YESTERDAY_T1") { if (clk.isWorkday && todayStr && stateTd && stateTd < todayStr && sigDate && sigDate < stateTd) return "T2_WASH_BACKUP"; return "YESTERDAY_T1"; }
   if (r.pool_cohort === "TODAY_T0") {
     if (clk.isWorkday && todayStr && sigDate && sigDate < todayStr) return "YESTERDAY_T1";
     return "TODAY_T0";
@@ -8306,7 +8306,7 @@ function getRowFourLinesInfo(r) {
   const isT2Wash = Boolean(isT2Raw && (!raw || raw.is_t2_wash !== false) && !(raw && raw.t2_fail_reason));
   const t2FailReason = String((raw && raw.t2_fail_reason) || "");
   const isRolledT1Today = Boolean(!isT2Raw && clk.isWorkday && todayStr && sigDate && sigDate < todayStr);
-  const isT1Flag = Boolean(!isT2Raw && ((raw && raw.is_t1) || isRolledT1Today || (r && (r.is_t1_dip_watch || r.sys2_t1_watch))));
+  const isT1Flag = Boolean(!isT2Raw && ((raw && raw.is_t1) || isRolledT1Today || (r && (r.is_t1_dip_watch || r.sys2_t1_watch)))); const _liveQdFl = String((r && r._live_quote_date) || "").slice(0, 10); const quoteRolledAfterSig = _liveQdFl ? Boolean(sigDate && _liveQdFl > sigDate) : Boolean(stateTradeDate && sigDate && stateTradeDate > sigDate); const _liveZtAfterSig = Boolean(quoteRolledAfterSig && !clk.isVirtualAuction && (Boolean(r && r.is_zt) || Number((r && r.change_pct) || 0) >= 9.5));
   const refClose = getCanonicalRefCloseJs(r, isT1Flag || isT2Raw);
   const opPct = (!clk.isVirtualAuction && r && r.day_open_pct != null && Number.isFinite(Number(r.day_open_pct))) ? Number(r.day_open_pct) : null;
   const checkDow = clk.isLiveAuction ? clk.isoDow : clk.nextTradeDow;
@@ -8349,7 +8349,7 @@ function getRowFourLinesInfo(r) {
   const nearResVeto = Number(lc.near_res_veto_pct ?? flCfg.near_res_veto_pct ?? 4.0);
   const minDipSpace = Number(lc.dip_real_space_min_pct ?? flCfg.dip_real_space_min_pct ?? 6.0);
 
-  const _is2BBlockDual = Boolean(hits.includes("P1_ZT_LOW") && ((raw && raw.promoted_2b) || _bcRow >= 2 || ((isT1Flag || isT2Raw) && (Boolean(r && r.is_zt) || Number((r && r.change_pct) || 0) >= 9.5))));
+  const _is2BBlockDual = Boolean(hits.includes("P1_ZT_LOW") && ((raw && raw.promoted_2b) || _bcRow >= 2 || ((isT1Flag || isT2Raw) && _liveZtAfterSig)));
   const isP1P2Dual = Boolean(!_is2BBlockDual && _bcRow <= 1 && ((raw && raw.is_p1p2_dual) || (r && r.is_p1p2_dual) || (!isT1Flag && !isT2Raw && hits.includes("P1_ZT_LOW") && Number((r && r.gap_pct) || 0) >= 1.0)));
   const isP4Hit = hits.includes("P4_QUAD_K3");
   const _p4ScrJs = ((linesCfg.P4_QUAD_K3 || {}).screener) || {};
@@ -8363,11 +8363,11 @@ function getRowFourLinesInfo(r) {
   const isPromoted2B = Boolean(
     hits.includes("P1_ZT_LOW") && (
       (raw && raw.promoted_2b)
-      || ((isT1Flag || isT2Raw) && (_bcRow >= 2 || Boolean(r && r.is_zt) || Number((r && r.change_pct) || 0) >= 9.5))
+      || ((isT1Flag || isT2Raw) && (_bcRow >= 2 || _liveZtAfterSig))
     )
   );
   return {
-    isPromoted2B, boardCnt: _bcRow,
+    isPromoted2B, boardCnt: _bcRow, quoteRolledAfterSig,
     hits, primary, priority, r0, di5Gene, hasDarkSuck, lc, ex, refClose,
     bLoPx, bHiPx, card50Px, needle50Px, nearResVeto, minDipSpace,
     plan: (raw && raw.plan) || null,
@@ -12447,7 +12447,7 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
       _pushFlDef(`主力出逃${_fpTxt ? "(" + _fpTxt + ")" : ""}·弃`, `东财盘口触发${_emRFl.verdictLabel || "🔴重度借高派发"}（今日主力${_fwTxt}${_fpTxt ? "/净比" + _fpTxt : ""}），已自动摘帽禁止追买`);
     }
     if (_flOd.isPromoted2B || (_flOd.primary === "P1_ZT_LOW" && Number(_flOd.boardCnt || r.board_cnt || 0) >= 2)) { _pushFlDef(`晋级2板·禁低吸`, `已晋级2连板脱离首板买带，严禁低吸或追高接力`); }
-      if (!_clk.isVirtualAuction && isZt && !(_flOd.primary === "P1_ZT_LOW" && !_flOd.isLiveT1Now && !_flOd.isPromoted2B && getRowPoolCohort(r) === "TODAY_T0")) {
+      if (!_clk.isVirtualAuction && isZt && !(_flOd.primary === "P1_ZT_LOW" && !_flOd.isLiveT1Now && !_flOd.isPromoted2B && (getRowPoolCohort(r) === "TODAY_T0" || !_flOd.quoteRolledAfterSig))) {
       _pushFlDef(`已涨停·别追`, `今日已封涨停(追不进·等次日回踩)`);
     }
     if (!isZt && ov05 !== null && ov05 >= 20.0) {
