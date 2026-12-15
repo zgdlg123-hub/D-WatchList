@@ -653,6 +653,48 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
                 "body": f"现价 **{price:.2f}** 处于浮亏且跌破分时均价黄线 {vwap_px:.2f} 超 {vg_drop:.1f}% ｜ {flow_line} ｜ 谨防午后阴跌扩大亏损！",
             }
 
+    day_open_pct = (open_p - prev_c) / prev_c * 100.0 if prev_c > 0 else 0.0
+    low_p = float(qt.get("low") or price)
+    em_one_h = (em_map or {}).get(code) or {}
+    # 【个人交易宪法·纯盘中辅助提醒】不改动方案B任何买卖底盘，仅在关键盘口节点推送预警
+    if (9 * 60 + 55 <= now_hm <= 10 * 60 + 25) and day_open_pct <= -3.0 and price < prev_c and (not wash or not wash.get("above_vwap")):
+        return {
+            "code": "HOLD_STD_LOW_OPEN_NO_RED", "prio": 90,
+            "headline": f"⚠️ [{line_cn}·早盘口诀1] 低开{day_open_pct:.1f}%近半小时未翻红 · 防抛压扩大({pnl:+.1f}%)",
+            "body": f"今开 {open_p:.2f}({day_open_pct:+.1f}%)，截至当前仍压在昨收 {prev_c:.2f} 及分时均价下方（现价 **{price:.2f}**）｜ {flow_line} ｜ 结合K11纪律，若反抽无力或破开盘价果断先减防深跌！",
+        }
+    if (not half_sold) and (
+        (day_open_pct >= 5.0 and (10 * 60 + 25 <= now_hm <= 10 * 60 + 45) and price < high_p * 0.985)
+        or (2.0 <= day_open_pct < 5.0 and (9 * 60 + 55 <= now_hm <= 10 * 60 + 15) and price < high_p * 0.985)
+    ):
+        trap_lbl = "高开超5%一小时未封板" if day_open_pct >= 5.0 else "高开2~5%半小时未封板回落"
+        trap_act = "谨防诱多出货，优先锁定利润" if day_open_pct >= 5.0 else "谨防诱多冲高回落，可参考先减半锁利"
+        return {
+            "code": "HOLD_STD_HIGH_OPEN_NO_ZT", "prio": 90,
+            "headline": f"⚠️ [{line_cn}·早盘口诀] {trap_lbl}({pnl:+.1f}%) · 防诱多回吐",
+            "body": f"今开 {open_p:.2f}({day_open_pct:+.1f}%)，盘中冲高至 {high_p:.2f} 后回落至 **{price:.2f}** ｜ {flow_line} ｜ {trap_act}（封涨停则继续锁仓）。",
+        }
+    if now_hm >= 10 * 60 and pnl >= 1.5:
+        rng_h = max(high_p - low_p, 0.01)
+        ushd_h = (high_p - max(open_p, price)) / rng_h
+        hi_chg_h = (high_p - prev_c) / prev_c * 100.0 if prev_c > 0 else 0.0
+        vr_h = v98.to_float(em_one_h.get("vr"), v98.to_float((row_meta or {}).get("vol_ratio5"), 0.0))
+        fp_h = em_one_h.get("flow_pct")
+        g60_h = v98.to_float((row_meta or {}).get("gain60"), 0.0)
+        top_hits = []
+        if ushd_h >= 0.45 and hi_chg_h >= 5.0:
+            top_hits.append(f"长上影避雷针(冲+{hi_chg_h:.1f}%回落)")
+        if vr_h >= 2.0 and chg <= 2.5:
+            top_hits.append(f"高位放量滞涨(量比{vr_h:.1f}x/涨{chg:+.1f}%)")
+        if (fp_h is not None and float(fp_h) <= -3.0) or (g60_h >= 45.0 and price < high_p * 0.97):
+            top_hits.append("主力净流出/高位筹码松动")
+        if len(top_hits) >= 2:
+            return {
+                "code": "HOLD_STD_TOP3_RESONANCE", "prio": 90,
+                "headline": f"⚠️ [{line_cn}·顶部三指标共振({len(top_hits)}/3)] 谨防主力边拉边出({pnl:+.1f}%)",
+                "body": f"现价 **{price:.2f}** 同时触发【{' + '.join(top_hits)}】｜ {flow_line} ｜ 命中{len(top_hits)}项顶部派发预警，建议分批减仓落袋保利润！",
+            }
+
     if (not is_tail_confirm) and pnl <= warn_loss_pct:
         return {
             "code": "SW3_WARN_NEAR_STOP", "prio": 89,
@@ -1244,7 +1286,7 @@ def main():
                 nm = str(h_item.get("name") or qt.get("name") or c)
                 pending_msgs.append((res["prio"], f"💼 {nm}({c}) {res['headline']}", res["body"]))
         else:
-            if hold_states.get(c) in ("SW3_WARN_NEAR_STOP", "SW3_VWAP_LOSS_GUARD"):
+            if hold_states.get(c) in ("SW3_WARN_NEAR_STOP", "SW3_VWAP_LOSS_GUARD", "HOLD_STD_LOW_OPEN_NO_RED", "HOLD_STD_HIGH_OPEN_NO_ZT", "HOLD_STD_TOP3_RESONANCE"):
                 hold_states[c] = "SAFE_HOLD"
 
     # 2) P4/P2 四核与跳空买点 6 档水位跃迁 + 10:30后多轮真牛巡检

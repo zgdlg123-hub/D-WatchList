@@ -470,14 +470,14 @@ def sim_exit_plan_b(
                     gross += 0.5 * (ci * sm / entry_px - 1.0)
                     rem, half_sold = 0.5, True
 
-            if tp7_full_exit and (not zt_now) and (hi >= auc_px):
+            if tp7_full_exit and (hi >= auc_px):
                 gross += rem * (max(oi, auc_px) * sm / entry_px - 1.0)
                 rem = 0.0
                 break
-            if oi >= auc_px and (not zt_now):
+            if oi >= auc_px:
                 gross += 0.5 * (oi * sm / entry_px - 1.0)
                 rem, half_sold = 0.5, True
-            if (not half_sold) and hi >= sp_px and (not zt_now):
+            if (not half_sold) and hi >= sp_px:
                 gross += 0.5 * (max(oi, sp_px) * sm / entry_px - 1.0)
                 rem, half_sold = 0.5, True
 
@@ -524,7 +524,7 @@ def sim_exit_plan_b(
                 gross += rem * (ci * sm / entry_px - 1.0)
                 rem = 0.0
                 break
-            if tp7_full_exit and (not zt_now) and (hi >= auc_px):
+            if tp7_full_exit and (hi >= auc_px):
                 gross += rem * (max(oi, auc_px) * sm / entry_px - 1.0)
                 rem = 0.0
                 break

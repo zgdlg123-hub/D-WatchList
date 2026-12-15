@@ -175,6 +175,32 @@ def is_weak_industry(ind: str) -> bool:
     return any(k in s for k in WEAK_IND_KEYWORDS)
 
 
+def fetch_auction_hot_sectors(top_n: int = 5) -> str:
+    """拉取 09:25 东财行业板块涨幅前排（看盘核心②：锁定当日主线方向，超时4秒优雅降级）"""
+    url = (
+        "https://push2.eastmoney.com/api/qt/clist/get"
+        "?pn=1&pz=12&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f14,f3,f104,f105"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0", "Referer": "https://quote.eastmoney.com/"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=4) as resp:
+            obj = json.loads(resp.read().decode("utf-8", errors="replace"))
+        diff = ((obj.get("data") or {}).get("diff")) or []
+        parts = []
+        for it in diff[:top_n]:
+            nm = str(it.get("f14") or "").strip()
+            pct = _sf(it.get("f3"), 0.0)
+            up_n = int(_sf(it.get("f104"), 0))
+            if nm:
+                parts.append(f"{nm}({pct:+.2f}%·涨{up_n}家)" if up_n > 0 else f"{nm}({pct:+.2f}%)")
+        return " ｜ ".join(parts)
+    except Exception:
+        return ""
+
+
 def resolve_e3_emotion_gate(data: dict) -> dict:
     """读取 docs/data.json 的 E3 情绪总闸；若尚未生成则从 breadth_history + market_breadth + g3_gate 实时推算"""
     saved = data.get("e3_emotion_gate")
@@ -392,6 +418,15 @@ def run_auction_brief() -> int:
             tags.append(f"⚠️弱势行业({ind}·慎/减半)")
         if r.get("is_loss"):
             tags.append("⚠️财报亏")
+        g60_v = _sf(r.get("gain60"), _sf((r.get("deep_audit") or {}).get("gain60"), 0.0))
+        if g60_v >= 45.0:
+            tags.append(f"⚠️高位警戒(60日+{g60_v:.0f}%)")
+        ma5_v = _sf(r.get("ma5"), 0.0)
+        ma10_v = _sf(r.get("ma10"), 0.0)
+        b5_v = ((prev_c / ma5_v - 1.0) * 100.0) if ma5_v > 0 else 0.0
+        b10_v = ((prev_c / ma10_v - 1.0) * 100.0) if ma10_v > 0 else 0.0
+        if b5_v >= 7.0 or b10_v >= 9.0:
+            tags.append(f"⚠️高乖离(5日{b5_v:+.1f}%/10日{b10_v:+.1f}%)")
         tag_str = (" " + " ".join(tags)) if tags else ""
 
         item_line = (
@@ -424,6 +459,7 @@ def run_auction_brief() -> int:
         f"- **时间**：{now_str} ｜ {sh_line}",
         f"- **E3情绪总闸**：{e3_gate.get('banner', '')}",
         f"- **大盘旧闸参考**：{'🔴冰点红锁(P3休战)' if gate_level == 'RED' else '🟢正常'}",
+        *([f"- **9:25 行业主线前排**：{hot_sec_line}"] if (hot_sec_line := fetch_auction_hot_sectors(top_n=5)) else []),
         "",
     ]
 
