@@ -1,0 +1,121 @@
+name: 🗄️ 6年真实行情永久数据库（全量建库 & 每日15:35增量保鲜）
+
+on:
+  schedule:
+    # 北京时间 周一~周五 15:35 (UTC 07:35) 自动盘后增量保鲜（仅补今天1天 + 自动校准除权）
+    - cron: '35 7 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式（update=增量保鲜 / full_build=首次全量6年建库 / verify=仅体检）"
+        required: true
+        default: "update"
+        type: choice
+        options:
+          - update
+          - full_build
+          - verify
+      max_stocks:
+        description: "测试用股票上限（0 = 全主板3200+只完整建库）"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-market-data-6y-vault
+  cancel-in-progress: false
+
+jobs:
+  sync-market-vault:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: 极速拉取最新源码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 缓存 Parquet 科学计算依赖
+        id: cache-vault-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.dwl_vault_venv
+          key: dwl-vault-py311-${{ runner.os }}-v1
+
+      - name: 安装依赖 (requests / pandas / numpy / pyarrow)
+        if: steps.cache-vault-deps.outputs.cache-hit != 'true'
+        run: |
+          python -m venv "$HOME/.dwl_vault_venv"
+          "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q requests pandas numpy pyarrow
+
+      - name: 下载现有云端 6 年行情数据库镜像 (如存在且非强制重建)
+        if: github.event.inputs.mode != 'full_build'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p market_data_vault
+          if gh release view market-data-6y-vault >/dev/null 2>&1; then
+            echo "📥 正在拉取现有云端 6 年行情库..."
+            gh release download market-data-6y-vault -D market_data_vault --clobber || true
+            ls -lh market_data_vault/
+          else
+            echo "ℹ️ 尚未建立云端行情库，后续将自动执行首次全量 6 年建库。"
+          fi
+
+      - name: 执行行情库建库 / 盘后增量保鲜 / 四重真实性体检
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'update' }}"
+          MAX_N="${{ github.event.inputs.max_stocks || '0' }}"
+          if [ "$MODE" = "full_build" ]; then
+            "$HOME/.dwl_vault_venv/bin/python" market_data_vault.py --vault-dir market_data_vault --build --workers 28 --max-stocks "$MAX_N"
+          elif [ "$MODE" = "verify" ]; then
+            "$HOME/.dwl_vault_venv/bin/python" market_data_vault.py --vault-dir market_data_vault --verify
+          else
+            "$HOME/.dwl_vault_venv/bin/python" market_data_vault.py --vault-dir market_data_vault --update --workers 28
+          fi
+
+      - name: 发布最新 6 年真实行情库至 GitHub Releases (仅当有新数据时覆盖上传)
+        if: github.event.inputs.mode != 'verify'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f market_data_vault/.changed ]; then
+            echo "⏭️ 本次无新增交易日，跳过 Release 重复上传。"
+            exit 0
+          fi
+          TAG="market-data-6y-vault"
+          FILES=()
+          for f in market_data_vault/*.parquet market_data_vault/manifest_meta.json; do
+            [ -f "$f" ] && FILES+=("$f")
+          done
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "❌ 无有效数据库文件可发布"
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+            gh release edit "$TAG" --notes-file docs/vault_health_report.txt || true
+          else
+            gh release create "$TAG" "${FILES[@]}"               --title "🗄️ D-WatchList 6年全主板真实行情永久数据库 (Parquet)"               --notes-file docs/vault_health_report.txt
+          fi
+
+      - name: 同步体检报告 docs/vault_health_report.txt 进仓库 (供云盘报告池直读)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f docs/vault_health_report.txt 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(vault): 更新 6 年真实行情数据库健康体检报告"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
