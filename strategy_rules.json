@@ -1,7 +1,7 @@
 {
-  "version": "V47.3_FOLD8_RAIL_DIP_4GRID_COPY_SSOT",
-  "updated_at": "2026-12-15 15:05:00",
-  "description": "V47.3 三星Fold8小屏重构×右侧竖排悬浮胶囊×低吸窗明暗全览×2x2四宫格×全窗复制定案：①顶栏新增「📦升级」一键直达按钮并针对三星Fold8 Ultra折叠小屏深度瘦身防溢出；②新增右侧居中竖排悬浮胶囊栏(作战台/低吸窗/指挥窗/排雷榜/诊股/快跳/回顶+一键贴边折叠)，释放底部68px看盘视野；③「🎯低吸窗」全量整合昨选股票，达标标的亮色高亮置顶，未达标/高开/过点/拦截标的灰阶置底并逐只标明原因；④作战汇总升级为2×2四宫格(P1+P2双共振 / P1首板 / P2跳空 / P3起势[原P4]，底层P4_QUAD_K3键100%向后兼容)；⑤作战台/低吸窗/指挥台/排雷榜/诊股全功能窗口内置📋复制模式(支持纯代码与详细分析)，100%继承V47.2穿透强刷闭环、GitHub发布栏TXT排查报告与个人资产零触碰隔离",
+  "version": "V47.4_SAFE_COMPILE_RE_TODAY_POOL_4GRID_SSOT",
+  "updated_at": "2026-12-15 15:35:00",
+  "description": "V47.4 去循环直编×修发布栏re×今选直展×四宫格真双共振正式升级包：①根治前端 _em_race._rowRef 循环引用导致原地编译 docs/index.html 与云同步崩溃（非枚举引用+防循环安全深拷贝）；②修复 core_v98.py 缺失 import re 导致云端 GitHub 发布栏自动 TXT 排查报告抛 NameError 的致命漏洞；③盘中「当天盘中选出来的(TODAY_T0)」默认直接展开展示在「🆕 今日选出 · 当天盘中选出池」，四宫格同步拆分昨选/今选计数，低吸窗新增一键直达今选按钮；④四宫格第1格「⚔️P1+P2双共振」校准为严格真双共振筛选；⑤100%继承V47.3三星Fold8折叠小屏重构、右侧悬浮胶囊、低吸明暗全览、全窗复制与个人资产零触碰保护。",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -778,9 +778,9 @@
   },
   "v460_today_tomorrow_split_desk": {
     "enabled": true,
-    "gate_version": "Gate-V47.3",
+    "gate_version": "Gate-V47.4",
     "strict_zero_t0_fallback_in_today_top": true,
-    "intraday_tomorrow_desk_default_collapsed": true,
+    "intraday_tomorrow_desk_default_collapsed": false,
     "after_hours_auto_expand_tomorrow": true,
     "tomorrow_golden3_preview_enabled": true,
     "split_blocked_watch_by_cohort": true,
@@ -791,7 +791,7 @@
   },
   "v462_top_summary_tab_switch": {
     "enabled": true,
-    "gate_version": "Gate-V47.3",
+    "gate_version": "Gate-V47.4",
     "topbar_single_row_compact": true,
     "golden_top3_pinned": true,
     "golden_top3_backup_toggle": true,
@@ -808,7 +808,7 @@
   },
   "v469_compromise_2slot_engine": {
     "enabled": true,
-    "gate_version": "Gate-V47.3",
+    "gate_version": "Gate-V47.4",
     "mode": "MAIN_AUCTION_OPT_MILD_PB_T2_BACKUP",
     "primary_slots": 2,
     "per_slot_pos_pct": 50,
@@ -838,7 +838,7 @@
   },
   "v470_dark_em_ortho_gate": {
     "enabled": true,
-    "gate_version": "Gate-V47.3",
+    "gate_version": "Gate-V47.4",
     "unconditional_dump_pct": -5.0,
     "dark_rescue_4dim": true,
     "crown_ban_unrescued_outflow": true,
@@ -848,7 +848,7 @@
   },
   "v471_dual_dark_dip_hub": {
     "enabled": true,
-    "gate_version": "Gate-V47.3",
+    "gate_version": "Gate-V47.4",
     "t0_ap_neg_zero_tolerance": true,
     "t1_t2_dip_wash_exempt": true,
     "dip_wash_max_ap_outflow_pct": -4.5,
@@ -861,7 +861,7 @@
   },
   "v472_hard_reload_release_diag": {
     "enabled": true,
-    "gate_version": "Gate-V47.3",
+    "gate_version": "Gate-V47.4",
     "auto_hard_reload_on_tpl_upgrade": true,
     "auto_hard_reload_on_cloud_ver_mismatch": true,
     "pages_live_html_probe_enabled": true,
@@ -872,7 +872,7 @@
   },
   "v473_fold8_rail_dip_4grid_copy": {
     "enabled": true,
-    "gate_version": "Gate-V47.3",
+    "gate_version": "Gate-V47.4",
     "topbar_quick_upgrade_btn": true,
     "right_vertical_float_rail": true,
     "right_rail_items": [
@@ -889,5 +889,15 @@
     "p4_display_alias": "P3 起势(原P4)",
     "all_windows_copy_mode": true,
     "fold8_outer_screen_optimized": true
+  },
+  "v474_safe_compile_today_pool": {
+    "enabled": true,
+    "gate_version": "Gate-V47.4",
+    "safe_json_state_clone_no_circular": true,
+    "non_enumerable_race_row_ref": true,
+    "core_v98_import_re_fixed": true,
+    "intraday_today_selected_default_open": true,
+    "dip_hub_quick_jump_today_selected": true,
+    "four_grid_p1p2_strict_dual_resonance": true
   }
 }

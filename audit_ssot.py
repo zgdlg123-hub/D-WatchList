@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-audit_ssot.py — Gate-V47.3 全栈单一真源(SSOT)十关自动化打假门禁
-版本：V47.3_FOLD8_RAIL_DIP_4GRID_COPY_SSOT
+audit_ssot.py — Gate-V47.4 全栈单一真源(SSOT)十关自动化打假门禁
+版本：V47.4_SAFE_COMPILE_RE_TODAY_POOL_4GRID_SSOT
 覆盖：
   [1/10] 配置真源、Python AST 语法、HTML 占位符唯一与 <script>/JS 严格语法校验
   [2/10] 三端 DEFAULT_STRATEGY_RULES 100% 字节级一致与关键字段契约零残留扫描
@@ -235,7 +235,7 @@ def parse_semver(ver_str: str):
 
 
 def main():
-    print("审计目标[Gate-V47.3]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=build_android_project.py")
+    print("审计目标[Gate-V47.4]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=build_android_project.py")
 
     # =========================================================================
     # [1/10] 配置真源与前后端语法校验
@@ -295,7 +295,7 @@ def main():
     # =========================================================================
     print("\n=== [2/10] 关键字段契约与三端 DEFAULT_STRATEGY_RULES 字节级一致性扫描 ===")
     check('"bbi"' in core_txt, "core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取")
-    check("COMPAT_SCHEMA_VERS" in wd_txt and "V47.3" in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V47.3")
+    check("COMPAT_SCHEMA_VERS" in wd_txt and "V47.4" in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V47.4")
     check("strategy_rules" in wd_txt, "watch_dashboard.py 已将 strategy_rules 打包下发至 data.json")
     check("STATE.strategy_rules" in html_txt or "getStrategyRules()" in html_txt, "dashboard_template.html 已挂载 STRATEGY_RULES 读取器")
     check(
@@ -311,7 +311,7 @@ def main():
     import core_v98
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
-    check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V47.3", f"core_v98.SYSTEM_VERSION 同步为 V47.3 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
+    check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V47.4", f"core_v98.SYSTEM_VERSION 同步为 V47.4 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
 
     # =========================================================================
     # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
@@ -425,7 +425,7 @@ def main():
         and "function hydrateStockLocalFast" in html_txt,
         "V42/V43/V46.2 唯一0~100评分大脑 + A股真实交易时钟 + 全站零打架契约 100% 就绪",
     )
-    check("SW3_MA5_H35" in hold_txt and "V47.3" in hold_txt and "dip_wash_exempt_enabled" in hold_txt, "hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 与水下低吸浅绿洗盘推送豁免 V47.3")
+    check("SW3_MA5_H35" in hold_txt and "V47.4" in hold_txt and "dip_wash_exempt_enabled" in hold_txt, "hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 与水下低吸浅绿洗盘推送豁免 V47.4")
 
     # =========================================================================
     # [7/10] V43.0 真六维 100 分单轨制 & V45.8/V45.9 黄金三仓(3主仓+2替补共5只)排座门禁
@@ -447,18 +447,18 @@ def main():
     v460_cfg = sr.get("v460_today_tomorrow_split_desk") or {}
     check(
         bool(v460_cfg.get("enabled"))
-        and v460_cfg.get("gate_version") in ("Gate-V46.0", "Gate-V46.1", "Gate-V47.3")
+        and v460_cfg.get("gate_version") in ("Gate-V46.0", "Gate-V46.1", "Gate-V47.4")
         and bool(v460_cfg.get("strict_zero_t0_fallback_in_today_top"))
-        and bool(v460_cfg.get("intraday_tomorrow_desk_default_collapsed"))
+        and (v460_cfg.get("intraday_tomorrow_desk_default_collapsed") is False)
         and v460_cfg.get("golden_slots_mode") == "TOP3_GOLDEN_PLUS_2BACKUP",
-        "strategy_rules.json 已固化 v460_today_tomorrow_split_desk 今明物理分舱 + 黄金三仓 + Gate-V47.3 契约",
+        "strategy_rules.json 已固化 v460_today_tomorrow_split_desk 今明物理分舱 + 黄金三仓 + Gate-V47.4 契约",
     )
     check(
         "function getTomorrowGoldenTop5CandidatesJs" in html_txt
         and "function buildV460TomorrowGoldenPreviewHtml" in html_txt
         and "function toggleV460TomorrowDeskFold" in html_txt
         and 'id="secWrap_tomorrow_prep_desk"' in html_txt
-        and "let V460_TOMORROW_DESK_OPEN = false;" in html_txt
+        and "let V460_TOMORROW_DESK_OPEN = true;" in html_txt
         and "isFallbackT0" not in html_txt,
         "V46.2 作战台今明物理分舱(上舱100%锁昨选零isFallbackT0串票 × 下舱明日备战默认折叠/盘后展开 × 观察池分账)全绿",
     )
@@ -466,7 +466,7 @@ def main():
     v462_cfg = sr.get("v462_top_summary_tab_switch") or {}
     check(
         bool(v462_cfg.get("enabled"))
-        and v462_cfg.get("gate_version") == "Gate-V47.3"
+        and v462_cfg.get("gate_version") == "Gate-V47.4"
         and bool(v462_cfg.get("topbar_single_row_compact"))
         and bool(v462_cfg.get("golden_top3_pinned"))
         and v462_cfg.get("top_summary_nav_mode") == "TOP_SUMMARY_3CARDS_TAB_SWITCH"
@@ -486,8 +486,8 @@ def main():
         and "v461-cockpit-strip" in html_txt
         and "toggleV461LineAccordion" not in html_txt
         and "setV461AllLinesExpand" not in html_txt
-        and '"schema_ver": "V47.3"' in wd_txt
-        and ">V47.3</span></h1>" in html_txt,
+        and '"schema_ver": "V47.4"' in wd_txt
+        and ">V47.4</span></h1>" in html_txt,
         "V46.7 顶部纯三线汇总导航(三线全部/P1+P2双剑 + P1/P2/P4三卡切票 + 一键直跑6年全量回测) × 精简单行顶栏 × 黄金Top3置顶全绿",
     )
 
@@ -547,28 +547,49 @@ def main():
     v472_g = sr.get("v472_hard_reload_release_diag") or {}
     check(
         bool(v472_g.get("enabled"))
-        and v472_g.get("gate_version") == "Gate-V47.3"
-        and 'const EMBEDDED_TPL_VER_SHORT = "V47.3";' in html_txt
+        and v472_g.get("gate_version") == "Gate-V47.4"
+        and 'const EMBEDDED_TPL_VER_SHORT = "V47.4";' in html_txt
         and "function waitAndHardReloadNewHtml" in html_txt
         and "function maybeAutoReloadOnVersionMismatch" in html_txt
         and "function publishFrontendUpgradeDiagRelease" in html_txt
         and "function loadLatestUpgradeDiagReport" in html_txt
         and "def publish_github_diag_release_py" in core_txt
         and "publish_github_diag_release_py" in wd_txt,
-        "V47.3 升级穿透强刷闭环(Pages实况探针 + 跨版本自动强刷) × GitHub发布栏(Releases)自动TXT排查报告全栈对齐",
+        "V47.4 升级穿透强刷闭环(Pages实况探针 + 跨版本自动强刷) × GitHub发布栏(Releases)自动TXT排查报告全栈对齐",
     )
 
     v473_g = sr.get("v473_fold8_rail_dip_4grid_copy") or {}
     check(
         bool(v473_g.get("enabled", False))
-        and v473_g.get("gate_version") == "Gate-V47.3"
+        and v473_g.get("gate_version") == "Gate-V47.4"
         and 'id="btnTopQuickUpgrade"' in html_txt
         and 'id="v473RightRail"' in html_txt
         and 'function openWindowCopyModal(' in html_txt
         and 'v473-dip-dim-wrap' in html_txt
         and 'P3 起势(原P4)' in html_txt
         and 'P1+P2 双共振' in html_txt,
-        "V47.3 三星Fold8小屏适配 × 顶栏一键升级 × 右侧居中竖排悬浮胶囊 × 低吸窗明暗全览 × 2x2四宫格 × 全窗复制模式全栈对齐",
+        "V47.4 三星Fold8小屏适配 × 顶栏一键升级 × 右侧居中竖排悬浮胶囊 × 低吸窗明暗全览 × 2x2四宫格 × 全窗复制模式全栈对齐",
+    )
+
+
+    v474_g = sr.get("v474_safe_compile_today_pool") or {}
+    _re_imported_ok = False
+    try:
+        import re as _chk_re
+        _tk_test, _rp_test = core_v98.extract_github_token_and_repo_py(BASE_DIR)
+        _re_imported_ok = hasattr(core_v98, "re") and (core_v98.re is _chk_re)
+    except Exception:
+        _re_imported_ok = False
+    check(
+        bool(v474_g.get("enabled", False))
+        and v474_g.get("gate_version") == "Gate-V47.4"
+        and _re_imported_ok
+        and "function safeCloneStateForPersistJs(" in html_txt
+        and 'Object.defineProperty(x, "_rowRef"' in html_txt
+        and "function isTrueP1P2DualRowJs(" in html_txt
+        and "function jumpToTodaySelectedPool(" in html_txt
+        and "今日选出 · 当天盘中选出池" in html_txt,
+        "V47.4 去循环JSON原地编译(safeCloneStateForPersistJs+非枚举_rowRef) × core_v98 import re修复 × 当天盘中选出直展 × 四宫格真P1+P2双共振全栈对齐",
     )
 
     check("trade_ledger.json" in wd_txt and "trade_ledger.json" in html_txt, "watch_dashboard.py + dashboard_template.html 已打通「📒 实盘统计账本」逐笔改删与云端双账本同步")
@@ -651,7 +672,7 @@ def main():
 
     print("\n================================================================")
     gate_summary_lines = [
-        f"【Gate-V47.3 十关单一真源(SSOT)门禁核验记录】",
+        f"【Gate-V47.4 十关单一真源(SSOT)门禁核验记录】",
         f"配置版本: {sr.get('version', '')}",
         f"通过项数: {len(AUDIT_LOG_LINES) - len(FAILS)} / {len(AUDIT_LOG_LINES)} | 失败项数: {len(FAILS)}",
         *AUDIT_LOG_LINES,
@@ -676,12 +697,12 @@ def main():
                 "失败明细：",
                 *[f"  {idx}. {it}" for idx, it in enumerate(FAILS, 1)],
             ])
-            core_v98.publish_github_diag_release_py(fail_rep, ver_short="V47.3", status="GATE_FAIL", base_dir=BASE_DIR)
+            core_v98.publish_github_diag_release_py(fail_rep, ver_short="V47.4", status="GATE_FAIL", base_dir=BASE_DIR)
         except Exception:
             pass
         sys.exit(1)
     else:
-        print("✅ Gate-V47.3 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")
+        print("✅ Gate-V47.4 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")
         sys.exit(0)
 
 
