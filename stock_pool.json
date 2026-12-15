@@ -1,5 +1,136 @@
 [
   {
+    "code": "603637",
+    "name": "镇海股份",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-15",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 10.52,
+    "res_price": 11.45,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-15",
+    "fl_signal_close": 10.98,
+    "fl_r0_score": 66.9,
+    "is_p1p2_dual": false,
+    "sys2_signal_date": "2026-12-15",
+    "sys2_signal_close": 10.98,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "11:04",
+    "intraday_last_hm": "11:04",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  },
+  {
+    "code": "002031",
+    "name": "巨轮智能",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-15",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 4.82,
+    "res_price": 5.32,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "002031",
+        "name": "巨轮智能",
+        "close": 5.1,
+        "score": 90.0,
+        "final_score": 90.0,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 9.24,
+        "pos_250": 19.0,
+        "gain60": 20.6,
+        "udv10": 1.33,
+        "stop_hard_px": 4.82,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-15",
+    "sys2_signal_close": 5.1,
+    "sys2_score": 90.0,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "11:04",
+    "intraday_last_hm": "11:04",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_line": "P1_ZT_LOW",
+    "fl_signal_date": "2026-12-15",
+    "fl_signal_close": 5.1,
+    "fl_r0_score": 56.9
+  },
+  {
+    "code": "600854",
+    "name": "春兰股份",
+    "group": "🔷首板纯锁·挂-2.5%深吸",
+    "source": "auto_sys2",
+    "added_date": "2026-12-15",
+    "hit_times": 1,
+    "v98_tag": "🔷首板纯锁·挂-2.5%深吸",
+    "def_price": 4.31,
+    "res_price": 4.71,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "600854",
+        "name": "春兰股份",
+        "close": 4.55,
+        "score": 90.1,
+        "final_score": 90.1,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 6.75,
+        "pos_250": 29.9,
+        "gain60": 20.7,
+        "udv10": 1.36,
+        "stop_hard_px": 4.31,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-15",
+    "sys2_signal_close": 4.55,
+    "sys2_score": 90.1,
+    "pool_cohort": "TODAY_T0",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "11:04",
+    "intraday_last_hm": "11:04",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_line": "P1_ZT_LOW",
+    "fl_signal_date": "2026-12-15",
+    "fl_signal_close": 4.55,
+    "fl_r0_score": 49.7
+  },
+  {
     "code": "002674",
     "name": "兴业科技",
     "group": "👀P3圣杯钻石·纯观察休战",
