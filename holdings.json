@@ -1,17 +1,1 @@
-{
-  "603439": {
-    "code": "603439",
-    "name": "三力制药",
-    "hold_cost": 9.302,
-    "hold_peak": 9.38,
-    "hold_half_sell_px": null,
-    "hold_date": "2026-12-14",
-    "strategy_id": "sys1_quad",
-    "exit_profile": {
-      "strategy_id": "sys1_quad",
-      "rule_id": "sys1_s1b_supres",
-      "rule_cn": "正交高频启·4日撑压闭环(盘中-3.0%硬损/+3%抬保本/触压或+6%高抛)"
-    },
-    "updated_at": "2026-12-15 00:01:54"
-  }
-}
+{}
