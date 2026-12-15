@@ -67,7 +67,13 @@ jobs:
             if [ "${{ github.event.inputs.mode }}" = "full_build" ]; then
               gh release download market-data-6y-vault -p "stock_fundamentals.parquet" -D market_data_vault --clobber || true
             else
-              gh release download market-data-6y-vault -D market_data_vault --clobber || true
+              gh release download market-data-6y-vault \
+                -p "kline_*.parquet" -p "benchmarks_6y.parquet" \
+                -p "market_breadth_6y.parquet" -p "trade_calendar_6y.parquet" \
+                -p "stock_meta.parquet" -p "stock_fundamentals.parquet" \
+                -p "indicators_*_H*.parquet" -p "latest_indicators_snapshot.parquet" \
+                -p "manifest_meta.json" \
+                -D market_data_vault --clobber || true
             fi
             ls -lh market_data_vault/
           else
@@ -109,6 +115,9 @@ jobs:
             exit 1
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
+            for old_yr in 2021 2022 2023 2024 2025 2026; do
+              gh release delete-asset "$TAG" "indicators_${old_yr}.parquet" --yes 2>/dev/null || true
+            done
             gh release upload "$TAG" "${FILES[@]}" --clobber
             gh release edit "$TAG" --notes-file docs/vault_health_report.txt || true
           else
