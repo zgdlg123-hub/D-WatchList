@@ -43,7 +43,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VAULT_SCHEMA_VERSION = "DWL_MARKET_VAULT_V2.1"
+VAULT_SCHEMA_VERSION = "DWL_MARKET_VAULT_V2.2"
 START_WARMUP_DATE = "2019-06-01"
 INDICATOR_START_DATE = "2021-01-01"
 
@@ -442,6 +442,9 @@ def fetch_eastmoney_fundamentals_bulk(timeout_sec: float = 5.0) -> dict[str, dic
         "https://push2.eastmoney.com",
         "https://82.push2.eastmoney.com",
         "https://48.push2.eastmoney.com",
+        "https://29.push2.eastmoney.com",
+        "https://64.push2.eastmoney.com",
+        "https://18.push2.eastmoney.com",
     ]
     # f12代码 f14名称 f20总市值 f21流通市值 f23PB f9动态PE f115PETTM f100行业 f102地域 f103概念 f26上市日
     # f37ROE f38总股本 f39流通股本 f40营收 f41营收同比 f45净利润 f46净利同比 f49毛利率 f129净利率 f57资产负债率 f130PS
@@ -454,7 +457,7 @@ def fetch_eastmoney_fundamentals_bulk(timeout_sec: float = 5.0) -> dict[str, dic
         "fltt": 2,
         "invt": 2,
         "fid": "f12",
-        "fs": "m:0+t:6,m:1+t:2",  # 精准只拉沪深主板(60xxxx/00xxxx)
+        "fs": "m:0+t:6,m:0+t:13,m:1+t:2",  # 精准只拉沪深主板(60xxxx/00xxxx)
         "fields": fields,
     }
 
@@ -462,7 +465,7 @@ def fetch_eastmoney_fundamentals_bulk(timeout_sec: float = 5.0) -> dict[str, dic
     first_data = None
     for h in hosts:
         try:
-            r = sess.get(f"{h}/api/qt/clist/get", params=base_params, timeout=timeout_sec)
+            r = sess.get(f"{h}/api/qt/clist/get", params=base_params, headers={"Referer": "https://quote.eastmoney.com/"}, timeout=timeout_sec)
             if r.status_code == 200:
                 js = r.json()
                 diff = ((js.get("data") or {}).get("diff")) or []
@@ -474,7 +477,8 @@ def fetch_eastmoney_fundamentals_bulk(timeout_sec: float = 5.0) -> dict[str, dic
             continue
 
     if not active_host or not first_data:
-        print("ℹ️ 东财全量行业/财务批量接口暂不可达，将沿用历史已保存档案 + 腾讯最新估值快照。", flush=True)
+        print("ℹ️ 东财全量分页首跳不可达，直接切换新浪全行业兜底通道...", flush=True)
+        return fetch_sina_industry_fallback(timeout_sec=timeout_sec)
         return {}
 
     out: dict[str, dict] = {}
@@ -522,7 +526,7 @@ def fetch_eastmoney_fundamentals_bulk(timeout_sec: float = 5.0) -> dict[str, dic
         for _att in range(3):
             _h_use = active_host if _att == 0 else hosts[(hosts.index(active_host) + _att) % len(hosts)]
             try:
-                _r = sess.get(f"{_h_use}/api/qt/clist/get", params=params_dict, timeout=timeout_sec)
+                _r = sess.get(f"{_h_use}/api/qt/clist/get", params=params_dict, headers={"Referer": "https://quote.eastmoney.com/"}, timeout=timeout_sec)
                 if _r.status_code == 200:
                     _d = ((_r.json().get("data") or {}).get("diff")) or []
                     if _d:
@@ -540,7 +544,169 @@ def fetch_eastmoney_fundamentals_bulk(timeout_sec: float = 5.0) -> dict[str, dic
                 _parse_rows(((r.json().get("data") or {}).get("diff")) or [])
         except Exception:
             continue
-    print(f"🏢 东财全主板企业行业与财务基本面批量拉取完成: {len(out)} 只", flush=True)
+    print(f"🏢 [通道1A] 东财主页分页拉取完成: {len(out)} 只", flush=True)
+    # 通道1B：按沪主板/深主板分市场补扫，绕开单池深分页限流
+    for market_fs in ("m:1+t:2", "m:0+t:6,m:0+t:13"):
+        p1 = dict(base_params)
+        p1["fs"] = market_fs
+        p1["pn"] = 1
+        r1 = _fetch_em_page(p1)
+        if r1.status_code != 200:
+            continue
+        d1 = r1.json().get("data") or {}
+        rows1 = d1.get("diff") or []
+        _parse_rows(rows1)
+        m_tot = int(d1.get("total") or len(rows1))
+        m_pz = max(1, min(100, len(rows1) or 100))
+        m_pages = min(45, (m_tot + m_pz - 1) // m_pz + 1)
+        for _mpn in range(2, m_pages + 1):
+            try:
+                mp = dict(p1)
+                mp["pn"] = _mpn
+                mr = _fetch_em_page(mp)
+                if mr.status_code == 200:
+                    _parse_rows(((mr.json().get("data") or {}).get("diff")) or [])
+            except Exception:
+                continue
+    ind_cnt_1 = sum(1 for v in out.values() if str(v.get("industry") or "").strip())
+    print(f"🏢 [通道1] 东财分市场合并完成: {len(out)} 只（含行业 {ind_cnt_1} 只）", flush=True)
+
+    # 通道2：若行业覆盖 < 2900 只，走东财行业板块反查（每板块仅1~2页，彻底绕开深分页风控）
+    if ind_cnt_1 < 2900:
+        try:
+            bk_p = {
+                "pn": 1, "pz": 120, "po": 1, "np": 1, "fltt": 2, "invt": 2,
+                "fid": "f12", "fs": "m:90+t:2+f:!50", "fields": "f12,f14",
+            }
+            r_bk = _fetch_em_page(bk_p)
+            bk_list = ((r_bk.json().get("data") or {}).get("diff") or []) if r_bk.status_code == 200 else []
+            if bk_list:
+                print(f"🧩 [通道2] 启动东财 {len(bk_list)} 个行业板块反查补全...", flush=True)
+                def _fetch_one_bk(bk_item):
+                    bk_code = str(bk_item.get("f12") or "").strip()
+                    bk_name = str(bk_item.get("f14") or "").strip()
+                    if not bk_code or not bk_name:
+                        return []
+                    got = []
+                    for _bpn in (1, 2, 3):
+                        bp = {
+                            "pn": _bpn, "pz": 100, "po": 1, "np": 1, "fltt": 2, "invt": 2,
+                            "fid": "f12", "fs": f"b:{bk_code}+f:!50", "fields": fields,
+                        }
+                        rb = _fetch_em_page(bp)
+                        if rb.status_code != 200:
+                            break
+                        brows = ((rb.json().get("data") or {}).get("diff")) or []
+                        if not brows:
+                            break
+                        for br in brows:
+                            if not str(br.get("f100") or "").strip() or str(br.get("f100")) == "-":
+                                br["f100"] = bk_name
+                            got.append(br)
+                        if len(brows) < 95:
+                            break
+                    return got
+
+                with ThreadPoolExecutor(max_workers=6) as _ex_bk:
+                    for _res_rows in _ex_bk.map(_fetch_one_bk, bk_list):
+                        _parse_rows(_res_rows)
+                ind_cnt_2 = sum(1 for v in out.values() if str(v.get("industry") or "").strip())
+                print(f"🧩 [通道2] 东财板块反查完成: 总档案 {len(out)} 只（含行业 {ind_cnt_2} 只）", flush=True)
+        except Exception as _bk_err:
+            print(f"ℹ️ [通道2] 板块反查跳过: {_bk_err}", flush=True)
+
+    # 通道3：新浪财经全行业分类兜底（海外节点0限流，彻底补齐 3250+ 全主板行业）
+    ind_cnt_now = sum(1 for v in out.values() if str(v.get("industry") or "").strip())
+    if ind_cnt_now < 3100:
+        sina_map = fetch_sina_industry_fallback(timeout_sec=timeout_sec)
+        merged_sina = 0
+        for scode, srec in sina_map.items():
+            sind = str(srec.get("industry") or "").strip()
+            if not sind:
+                continue
+            if scode not in out:
+                out[scode] = {"industry": sind}
+                merged_sina += 1
+            elif not str(out[scode].get("industry") or "").strip():
+                out[scode]["industry"] = sind
+                merged_sina += 1
+        ind_cnt_final = sum(1 for v in out.values() if str(v.get("industry") or "").strip())
+        print(f"🌐 [通道3] 新浪行业兜底补齐 +{merged_sina} 只 -> 最终含行业 {ind_cnt_final} 只", flush=True)
+    return out
+
+
+def fetch_sina_industry_fallback(timeout_sec: float = 6.0) -> dict[str, dict]:
+    """新浪财经行业分类全量兜底通道（海外 GitHub Actions IP 常年直连无深分页限流）"""
+    import re as _re
+    sess = _get_session()
+    sina_headers = {
+        "Referer": "https://finance.sina.com.cn/",
+        "Accept": "*/*",
+    }
+    nodes: list[tuple[str, str]] = []
+    try:
+        r_idx = sess.get(
+            "https://vip.stock.finance.sina.com.cn/q/view/newSinaHy.php",
+            headers=sina_headers,
+            timeout=timeout_sec,
+        )
+        if r_idx.status_code == 200:
+            raw_txt = r_idx.content.decode("gbk", errors="replace")
+            for m in _re.finditer(r'"(new_[a-zA-Z0-9_]+)"\s*:\s*"([^"]+)"', raw_txt):
+                node_key = m.group(1).strip()
+                parts = m.group(2).split(",")
+                ind_name = parts[1].strip() if len(parts) >= 2 else node_key
+                if node_key and ind_name:
+                    nodes.append((node_key, ind_name))
+    except Exception as exc:
+        print(f"ℹ️ [新浪行业] 行业目录获取异常: {exc}", flush=True)
+        return {}
+
+    if not nodes:
+        return {}
+
+    out: dict[str, dict] = {}
+    def _fetch_node(pair):
+        node_key, ind_name = pair
+        found = []
+        for page in range(1, 15):
+            url = (
+                "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+                f"Market_Center.getHQNodeData?page={page}&num=100&sort=symbol&asc=1&node={node_key}"
+            )
+            arr = None
+            for _att in range(2):
+                try:
+                    rr = sess.get(url, headers=sina_headers, timeout=timeout_sec)
+                    if rr.status_code == 200:
+                        txt = rr.text.strip()
+                        if not txt or txt == "null":
+                            arr = []
+                            break
+                        arr = rr.json()
+                        break
+                except Exception:
+                    time.sleep(0.15)
+            if not arr or not isinstance(arr, list):
+                break
+            for item in arr:
+                raw_code = str(item.get("code") or "").strip()
+                if not raw_code:
+                    sym = str(item.get("symbol") or "").strip()
+                    raw_code = sym[2:] if len(sym) == 8 else sym
+                if is_mainboard_code(raw_code):
+                    found.append((raw_code, ind_name))
+            if len(arr) < 95:
+                break
+        return found
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for res_list in ex.map(_fetch_node, nodes):
+            for code, ind_name in res_list:
+                if code not in out:
+                    out[code] = {"industry": ind_name}
+
+    print(f"🌐 [新浪行业兜底] 成功扫描 {len(nodes)} 个行业板块，命中沪深主板 {len(out)} 只", flush=True)
     return out
 
 
@@ -561,7 +727,7 @@ def build_or_update_fundamentals(
 
     # 仅在首次建库、强制刷新、已有行业覆盖率<50% 或每周一自动深度补刷一次东财行业+财务
     has_ind_cnt = sum(1 for v in old_map.values() if str(v.get("industry") or "").strip())
-    need_deep = force_deep_refresh or (has_ind_cnt < max(100, int(len(universe) * 0.75))) or (bj_now().weekday() == 0)
+    need_deep = force_deep_refresh or (has_ind_cnt < max(100, int(len(universe) * 0.90))) or (bj_now().weekday() == 0)
     em_map = fetch_eastmoney_fundamentals_bulk() if need_deep else {}
 
     now_s = bj_now_str()
@@ -1749,7 +1915,7 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
     _has_hy_ind = bool(list(vault_dir.glob("indicators_*_H*.parquet")))
     _ind_cov_now = int(prev_manifest.get("industry_covered_count") or 0)
     _stk_cnt_now = int(prev_manifest.get("stock_count") or 3000)
-    _low_ind_cov = _ind_cov_now < max(100, int(_stk_cnt_now * 0.75))
+    _low_ind_cov = _ind_cov_now < max(100, int(_stk_cnt_now * 0.90))
     missing_v2_tables = (not (vault_dir / "stock_fundamentals.parquet").exists()) or _low_ind_cov or (build_indicators and not _has_hy_ind)
     if prev_max_date and latest_mkt_date <= prev_max_date and (not missing_v2_tables):
         print(f"⏭️ 全维度量化库已是最新交易日 ({prev_max_date})，无需重复更新。", flush=True)
@@ -1925,6 +2091,18 @@ def run_fundamentals_only(vault_dir: Path) -> int:
     build_or_update_fundamentals(vault_dir, universe, force_deep_refresh=True)
     (vault_dir / ".changed").write_text("1", encoding="utf-8")
     if (vault_dir / "manifest_meta.json").exists():
+        _p_ok, _p_sum, _ = verify_vault_integrity(vault_dir, write_report=True)
+        _ic = int(_p_sum.get("industry_covered_count") or 0)
+        _fc = int(_p_sum.get("fundamentals_count") or 0)
+        _cp = round(_ic / max(_fc, 1) * 100.0, 1)
+        send_pushplus_alert(
+            f"✅ V2.2 全主板行业覆盖补齐完成 ({_ic}/{_fc} · {_cp}%)",
+            f"### ✅ 6年量化库 V2.2 全行业三通道补齐完成\n\n"
+            f"- **行业覆盖**：**{_ic} / {_fc}** 只（覆盖率 **{_cp}%**）\n"
+            f"- **拉取通道**：东财分市场 + 行业板块反查 + 新浪行业兜底（0重复重算K线）\n\n"
+            f"> 👉 新版 `stock_fundamentals.parquet` 与 `manifest_meta.json` 已更新，5 分钟内自动增量同步至网盘。",
+        )
+    if False:
         verify_vault_integrity(vault_dir, write_report=True)
     return 0
 
