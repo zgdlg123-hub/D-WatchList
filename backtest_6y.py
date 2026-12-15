@@ -31,7 +31,7 @@ import subprocess
 
 
 FRICTION_PCT = 0.20
-SHARD_MAGIC = "V474_P4_ANTI_GRIND_IGNITE_SHARD_V10R2"
+SHARD_MAGIC = "V474_P4_PURE4_GRID_2SLOT_SHARD_V11"
 
 # 4段重叠窗口（最新 -> 最早，每段 < 510 交易日远低于腾讯 640 根上限；25天重叠用于 qfq 无缝连续性校准，含2019-06~2020全年筹码/年线预热）
 QQ_CHUNKS_6Y = [
@@ -313,89 +313,35 @@ def metrics_from_ig_acc(st):
     }
 
 
-P4_IG_SINGLE_LABELS = [
-    # --- A组：现行P4池内单因子减法去磨叽 ---
-    ("A00_CUR_BASE",       "【现行基线】现行P3起势(原P4 · 含4000万/SCR>=14/量1.05~2/换2~6%)"),
-    ("A01_AMT_120M",       "  ├─ [成交额] T0实成交额 >= 1.2亿 (踢微盘织布)"),
-    ("A02_AMT_180M",       "  ├─ [成交额] T0实成交额 >= 1.8亿"),
-    ("A03_AMT_250M",       "  ├─ [成交额] T0实成交额 >= 2.5亿"),
-    ("A04_AMT_400M",       "  ├─ [成交额] T0实成交额 >= 4.0亿"),
-    ("A05_AMT_LT100M_BAD", "  ├─ [反面照妖] T0实成交额 < 1.0亿 (韩建河山/三力制药同款冷门票)"),
-    ("A06_TURN_GE35",      "  ├─ [换手率] T0换手 >= 3.5% (现行上限6%内偏活跃)"),
-    ("A07_VR5_GE145",      "  ├─ [放量度] T0 5日量比 >= 1.45x"),
-    ("A08_PCT_GE42",       "  ├─ [阳线力] T0涨幅 >= 4.2% (剔3.0~4.2%蹭线阳)"),
-    ("A09_PCT_GE50",       "  ├─ [阳线力] T0涨幅 >= 5.0% (强阳表态)"),
-    ("A10_SHD_LE20",       "  ├─ [实体纯] 上影线 <= 2.0% 且 阳实体 >= 2.5%"),
-    ("A11_ZT90_GE1",       "  ├─ [股性核] 近90日有过涨停基因 (zt90 >= 1)"),
-    ("A12_AMP20_GE40",     "  ├─ [弹性核] 近20日日均振幅 >= 4.0% (剔心电图老庄)"),
-    ("A13_ATR_GE35",       "  ├─ [弹性核] ATR14振幅率 >= 3.5%"),
-    ("A14_ABV_MA60",       "  ├─ [位置核] 收盘站稳60日均线 (拒腰斩深套票)"),
-    ("A15_DD250_LE35",     "  ├─ [位置核] 距250日高点回撤 <= 35% (拒三力制药式腰斩)"),
-    ("A16_STRONG_CHAR",    "  ├─ [单字核] 含强起势单字([启]/[推]/[突])"),
-    ("A17_NO_SOFT_ONLY",   "  ├─ [单字核] 剔除仅[底]/[吸]纯磨底慢字"),
-    ("A18_LIGHT_UP",       "  ├─ [升灯核] 当日四图升灯(今日灯数 > 昨日灯数)"),
-    ("A19_OV05_LE10",      "  ├─ [套牢核] 上方5%近套牢盘 <= 10%"),
-    ("A20_MV_30_180",      "  └─ [体量核] 估算流通市值 30亿~180亿 (避微盘织布与大象)"),
-    # --- B组：松绑现行P4三大慢牛紧箍咒 (基于p4_super_ok) ---
-    ("B00_SUPER_ALL",      "【松绑全池】解开SCR>=14 / 量<=2x / 换<=6% / 剔[攻] 四道枷锁"),
-    ("B01_SCR_LE16",       "  ├─ [筹码解放] SCR <= 16 (单峰锁仓 · 替代原SCR>=14)"),
-    ("B02_SCR_LE12",       "  ├─ [筹码解放] SCR <= 12 (极致单峰锁仓)"),
-    ("B03_SCR_8_16",       "  ├─ [筹码解放] SCR 8~16 (紧凑活跃筹码)"),
-    ("B04_SCR_GE14",       "  ├─ [筹码对照] SCR >= 14 (原散筹区间)"),
-    ("B05_VR5_15_35",      "  ├─ [放量解放] 5日量比 1.5x ~ 3.5x (真点火放量)"),
-    ("B06_VR5_18_40",      "  ├─ [放量解放] 5日量比 1.8x ~ 4.0x (强点火放量)"),
-    ("B07_VR5_GE20",       "  ├─ [放量解放] 5日量比 >= 2.0x (原规则被一刀切踢掉的爆量票)"),
-    ("B08_TURN_35_12",     "  ├─ [换手解放] 换手 3.5% ~ 12.0% (主流活跃换手带)"),
-    ("B09_TURN_5_15",      "  ├─ [换手解放] 换手 5.0% ~ 15.0% (游资接力换手带)"),
-    ("B10_TURN_6_18",      "  ├─ [换手解放] 换手 6.0% ~ 18.0% (原规则被踢掉的高换手票)"),
-    ("B11_ALLOW_GONG",     "  ├─ [单字解放] 放开当日[攻]字 (允许[攻]参与)"),
-    ("B12_ONLY_GONG",      "  ├─ [单字对照] 仅含当日[攻]字的起势票 (验是否追高吃面)"),
-    ("B13_SUPER_AMT200",   "  ├─ [松绑+流动] 松绑全池 + 成交额 >= 2.0亿"),
-    ("B14_SUPER_AMT300",   "  └─ [松绑+流动] 松绑全池 + 成交额 >= 3.0亿"),
-]
+# P3起势(原P4) 纯血4因子位掩码（附于 signal_events[19]，跨20分片无损还原2仓锁槽账户PK）
+PF_PCT40     = 1      # T0 涨幅 >= 4.0%
+PF_PCT42     = 2      # T0 涨幅 >= 4.2%
+PF_PCT45     = 4      # T0 涨幅 >= 4.5%
+PF_PCT50     = 8      # T0 涨幅 >= 5.0%
+PF_TURN25    = 16     # T0 换手 >= 2.5%
+PF_TURN30    = 32     # T0 换手 >= 3.0%
+PF_TURN35    = 64     # T0 换手 >= 3.5%
+PF_AMP40     = 128    # 近20日日均振幅 >= 4.0%
+PF_PURE_BODY = 256    # 上影线 <= 2.0% 且 阳实体 >= 2.5%
+PF_OV10      = 512    # 上方5%近套牢盘 <= 10%
+PF_ZT90      = 1024   # 近90日涨停基因 >= 1
+PF_MV_MID    = 2048   # 估算流通市值 30亿~180亿
 
-P4_IG_COMBO_LABELS = [
-    ("C01_CUR_BASE",         "C01 [现行基准] 现行P3(原P4 · 对照组)"),
-    ("C02_CUR_AMT15_PCT4",   "C02 [微调A·去微盘] 现行P4 + 成交>=1.5亿 + 涨幅>=4.0%"),
-    ("C03_CUR_AMT20_MA60",   "C03 [微调B·拒腰斩] 现行P4 + 成交>=2.0亿 + 站MA60 + 上影<=2.5%"),
-    ("C04_CUR_AMT15_ZT90",   "C04 [微调C·涨停基因] 现行P4 + 成交>=1.5亿 + 近90日涨停基因"),
-    ("C05_CUR_AMT15_AMP4",   "C05 [微调D·高弹性] 现行P4 + 成交>=1.5亿 + 20日均振幅>=4.0% + 涨>=4%"),
-    ("C06_CUR_STRONG_CHAR",  "C06 [微调E·强单字] 现行P4 + 成交>=1.5亿 + 强起势([启][推][突]) + 升灯"),
-    ("C07_CUR_STRICT_PACK",  "C07 [微调F·全防磨叽] 现行P4 + 成交>=2.0亿 + 涨>=4.2% + 站MA60 + zt90>=1"),
-    ("C08_IGN_BALANCED",     "C08 [点火均衡版] 成交>=1.8亿 + 量1.4~3.2x + 换3.5~12% + 涨>=4.0% + 剔[攻]"),
-    ("C09_IGN_AMT25_ACT",    "C09 [点火中大游资] 成交>=2.5亿 + 量1.5~3.5x + 换4~14% + 涨>=4.2% + 剔[攻]"),
-    ("C10_IGN_AMT30_MA60",   "C10 [点火顺势大票] 成交>=3.0亿 + 量1.5~3.5x + 换3.5~12% + 站MA60 + 剔[攻]"),
-    ("C11_IGN_SCR16_LOCK",   "C11 [单峰锁仓点火] SCR<=16 + 成交>=1.5亿 + 量1.4~3.5x + 换3.5~12% + 剔[攻]"),
-    ("C12_IGN_SCR12_ULTRA",  "C12 [极致锁仓点火] SCR<=12 + 成交>=1.5亿 + 量1.4~3.5x + 换3.0~12% + 剔[攻]"),
-    ("C13_IGN_SCR16_ZT90",   "C13 [锁仓+涨停基因] SCR<=16 + 成交>=1.5亿 + 量1.4~3.5x + zt90>=1 + 剔[攻]"),
-    ("C14_IGN_SCR16_MA60",   "C14 [锁仓+站MA60] SCR<=16 + 成交>=1.8亿 + 换3.5~12% + 站MA60 + 涨>=4.2%"),
-    ("C15_IGN_NOSCR_ZT90",   "C15 [不卡SCR+基因] 不限SCR + 成交>=1.8亿 + 量1.5~3.5x + 换3.5~12% + zt90>=1"),
-    ("C16_IGN_NOSCR_AMP4",   "C16 [不卡SCR+高弹] 不限SCR + 成交>=1.8亿 + 量1.5~3.5x + 20日均振>=4.2% + 涨>=4.2%"),
-    ("C17_IGN_PURE_BODY",    "C17 [光头强阳点火] 不限SCR + 成交>=2.0亿 + 量1.5~3.5x + 涨4.5~8.5% + 上影<=2%"),
-    ("C18_IGN_STRONG_QI",    "C18 [强起势单字点火] 不限SCR + 成交>=1.8亿 + 量1.4~3.5x + [启/推/突] + 升灯"),
-    ("C19_IGN_ALLOW_GONG",   "C19 [放开攻字点火] 不限SCR + 成交>=2.0亿 + 量1.5~3.5x + 换4~14% + 放开[攻]"),
-    ("C20_IGN_VOL_SURGE",    "C20 [爆量2x点火] 不限SCR + 成交>=2.0亿 + 量2.0~4.5x + 换4~15% + 站MA60"),
-    ("C21_IGN_SHALLOW_RES",  "C21 [轻套牢顺势点火] 不限SCR + 成交>=2.0亿 + ov05<=10% + 回撤<=35% + 量1.4~3.5x"),
-    ("C22_IGN_VCP_BREAK",    "C22 [紧筹低套强起] SCR<=16 + ov05<=10% + 成交>=1.5亿 + 涨>=4.0% + 上影<=2.5%"),
-    ("C23_IGN_FAST_TURN",    "C23 [高换手快节奏] 不限SCR + 成交>=2.5亿 + 换5~15% + zt90>=1 + 站MA60 + 剔[攻]"),
-    ("C24_IGN_ELITE_ALL",    "C24 [全维铁血点火] SCR<=16 + 成交>=2.0亿 + 量1.5~3.5x + 换3.5~12% + 站MA60 + zt90>=1 + 上影<=2.5%"),
-    ("C25_IGN_ELITE_NOSCR",  "C25 [全维铁血·不卡SCR] 不限SCR + 成交>=2.0亿 + 量1.5~3.5x + 换3.5~12% + 站MA60 + zt90>=1 + 上影<=2.5%"),
-    ("C26_IGN_R0_78",        "C26 [高战力+点火] R0>=78 + 成交>=1.8亿 + 量1.4~3.5x + 换3.5~12% + 涨>=4.0%"),
-    ("C27_IGN_AMT15_SW5",    "C27 [宽容去磨叽] 不限SCR + 成交>=1.5亿 + 量1.3~3.5x + 换3.0~12% + 涨>=4.0% + 回撤<=40%"),
-    ("C28_IGN_BIG_CAP400",   "C28 [机构大成交点火] 不限SCR + 成交>=4.0亿 + 量1.5~3.5x + 站MA60 + 涨>=4.0%"),
-]
+P4_PURE_PCTS = (30, 40, 42, 45, 50)
+P4_PURE_TURNS = (20, 25, 30, 35)
+P4_PURE_AMPS = (0, 40)
+P4_PURE_BODIES = (0, 1)
 
-P4_IG_BUY_LABELS = [
-    ("M0_CUR_0925",     "现行P4 · 09:25深浅绿 -3.5%~-1.0% 竞价直买"),
-    ("M1_CUR_DIPFULL",  "现行P4 · 含早盘回踩 -1.0% 全口径"),
-    ("M2_CUR_SHALLOW",  "现行P4 · 放宽浅绿 -2.5%~0.0% (09:25或回踩)"),
-    ("M3_CUR_RED_HOLD", "现行P4 · 强承接 -1.5%~+1.0% 开盘直买"),
-    ("M4_IGN_0925",     "点火P4(C08均衡) · 09:25深浅绿 -3.5%~-1.0% 竞价直买"),
-    ("M5_IGN_DIPFULL",  "点火P4(C08均衡) · 含早盘回踩 -1.0% 全口径"),
-    ("M6_IGN_SHALLOW",  "点火P4(C08均衡) · 放宽浅绿 -2.5%~0.0% (09:25或回踩)"),
-    ("M7_IGN_RED_HOLD", "点火P4(C08均衡) · 强承接 -1.5%~+1.0% 开盘直买"),
-    ("M8_ELITE_0925",   "铁血点火P4(C25) · 09:25深浅绿 -3.5%~-1.0% 竞价直买"),
-    ("M9_ELITE_SHALLOW","铁血点火P4(C25) · 放宽浅绿 -2.5%~0.0% (09:25或回踩)"),
+P4_BONUS_LABELS = [
+    ("B0_BASE",           "【现行P3基线】涨>=3.0% / 换2~6% / SCR>=14 / 量1.05~2x (不卡成交额)"),
+    ("B1_P42_A40_OV10",   "【附加校验1】涨>=4.2% + 均振>=4.0% + 近套ov05<=10%"),
+    ("B2_P42_A40_ZT90",   "【附加校验2】涨>=4.2% + 均振>=4.0% + 近90日涨停基因>=1"),
+    ("B3_P42_A40_MV",     "【附加校验3】涨>=4.2% + 均振>=4.0% + 流通市值30~180亿"),
+    ("B4_P42_T30_A40_OV", "【附加校验4】涨>=4.2% + 换>=3.0% + 均振>=4.0% + 近套<=10%"),
+    ("B5_P42_T30_A40_PB", "【附加校验5】涨>=4.2% + 换>=3.0% + 均振>=4.0% + 实体纯"),
+    ("B6_P50_A40_PB",     "【附加校验6】涨>=5.0% + 均振>=4.0% + 实体纯"),
+    ("B7_P50_T30_A40",    "【附加校验7】涨>=5.0% + 换>=3.0% + 均振>=4.0%"),
+    ("B8_T35_A40_PB",     "【附加校验8】换>=3.5% + 均振>=4.0% + 实体纯 (不抬涨幅对照)"),
 ]
 
 
@@ -1375,10 +1321,182 @@ def simulate_2slot_pk_matrix(signal_events, all_trade_dates):
             })
         return rows_out
 
+    # ==================== V47.4-R2 专章：17套新版P3(原P4)纯血4因子配方装入「2仓真实锁槽账户」6年复利与回撤PK ====================
+    p4_recipe_specs = [
+        ("R00_BASE_P4",            "R00 [现行基准P3]  涨>=3.0% + 换>=2.0% (现行K>=2)",                   0,                                         True,  True),
+        ("R01_NO_P4",              "R01 [彻底无P3对照]  仅打P1+P2 (验证新版P3真实净贡献)",                 -1,                                        True,  False),
+        ("R02_PCT40",              "R02 [纯提涨幅4.0]   涨>=4.0% (剔3~4%蹭线小阳 · K>=2)",                PF_PCT40,                                  True,  True),
+        ("R03_PCT42",              "R03 [纯提涨幅4.2]   涨>=4.2% (剔3~4.2%蹭线阳 · K>=2)",                PF_PCT42,                                  True,  True),
+        ("R04_PCT45",              "R04 [纯提涨幅4.5]   涨>=4.5% (中强阳表态 · K>=2)",                    PF_PCT45,                                  True,  True),
+        ("R05_PCT50",              "R05 [纯提涨幅5.0]   涨>=5.0% (强阳表态 · K>=2)",                      PF_PCT50,                                  True,  True),
+        ("R06_PCT42_A40",          "R06 [双核·涨+振]    涨>=4.2% + 20日均振>=4.0% (K>=2)",                PF_PCT42 | PF_AMP40,                       True,  True),
+        ("R07_PCT42_T30",          "R07 [双核·涨+换]    涨>=4.2% + 换>=3.0% (K>=2)",                      PF_PCT42 | PF_TURN30,                      True,  True),
+        ("R08_PCT42_PB",           "R08 [双核·涨+纯]    涨>=4.2% + 实体纯(上影<=2%/实>=2.5%) (K>=2)",      PF_PCT42 | PF_PURE_BODY,                   True,  True),
+        ("R09_PCT42_T30_A40",      "R09 [三核·涨+换+振] 涨>=4.2% + 换>=3.0% + 均振>=4.0% (K>=2)",          PF_PCT42 | PF_TURN30 | PF_AMP40,           True,  True),
+        ("R10_PCT42_A40_PB",       "R10 [三核·涨+振+纯] 涨>=4.2% + 均振>=4.0% + 实体纯 (K>=2)",            PF_PCT42 | PF_AMP40 | PF_PURE_BODY,        True,  True),
+        ("R11_ALL4_P42_T30",       "R11 [全4核·4.2+3.0] 涨>=4.2% + 换>=3.0% + 均振>=4.0% + 实体纯 (K>=2)", PF_PCT42 | PF_TURN30 | PF_AMP40 | PF_PURE_BODY, True, True),
+        ("R12_PCT50_A40",          "R12 [强阳+高弹性]   涨>=5.0% + 均振>=4.0% (K>=2)",                    PF_PCT50 | PF_AMP40,                       True,  True),
+        ("R13_T35_A40",            "R13 [高换+高弹性]   换>=3.5% + 均振>=4.0% (不抬涨幅 · K>=2)",          PF_TURN35 | PF_AMP40,                      True,  True),
+        ("R14_PCT42_A40_NOK",      "R14 [解放K闸·双核]  涨>=4.2% + 均振>=4.0% [P3不卡K>=2]",              PF_PCT42 | PF_AMP40,                       False, True),
+        ("R15_PCT42_T30_A40_NOK",  "R15 [解放K闸·三核]  涨>=4.2% + 换>=3.0% + 均振>=4.0% [P3不卡K>=2]",    PF_PCT42 | PF_TURN30 | PF_AMP40,           False, True),
+        ("R16_PCT50_A40_NOK",      "R16 [解放K闸·强阳]  涨>=5.0% + 均振>=4.0% [P3不卡K>=2]",              PF_PCT50 | PF_AMP40,                       False, True),
+    ]
+
+    def _run_p4_recipe_2slot(auc_only_mode: bool):
+        res_rows = []
+        n_slots = 2
+        for rid, rlbl, req_mask, use_p4_k2, enable_p4 in p4_recipe_specs:
+            cash = 1.0
+            open_pos = []
+            bought_uids = set()
+            trades_cnt = 0
+            wins_cnt = 0
+            p4_trades = 0
+            p4_wins = 0
+            p4_sum_ret = 0.0
+            sum_ret = 0.0
+            big_loss_cnt = 0
+            slot_days_used = 0
+
+            prev_mtm_nav = 1.0
+            peak_mtm_nav = 1.0
+            max_mtm_dd = 0.0
+            yr_start_nav, yr_end_nav = {}, {}
+
+            for pos_i, d_cur in enumerate(sim_dates):
+                yr_k = d_cur[:4]
+                if yr_k not in yr_start_nav:
+                    yr_start_nav[yr_k] = prev_mtm_nav
+
+                free_cnt = n_slots - len(open_pos)
+                held_now = {p["code"] for p in open_pos}
+
+                # 构建当日候选 (与 PK0/PK1 100% 同步，仅按 req_mask 过滤 P4)
+                p2_k, p4_k = daily_k_map.get(d_cur, (0, 0))
+                best_by_cd = {}
+                for uid, ev in t1_by_date.get(d_cur, ()):
+                    if uid in bought_uids:
+                        continue
+                    cd = str(ev[2])
+                    if cd in held_now:
+                        continue
+                    bits = int(ev[3])
+                    r0 = float(ev[4])
+                    wd1 = int(ev[6])
+                    p4_fb = int(ev[19]) if len(ev) >= 20 and ev[19] is not None else 0
+                    p4_pass = bool(enable_p4 and (bits & BIT_P4) and (not (bits & BIT_MKT_FREEZE)) and ((p4_fb & req_mask) == req_mask))
+
+                    chosen = None
+                    if (bits & BIT_P2) and (wd1 in (2, 3, 4, 5)) and (p2_k >= 3):
+                        res_p2 = _extract_t1_leg(ev, "P2", use_p2_sw50=False, auction_only=auc_only_mode)
+                        if res_p2 is not None:
+                            ph, pth = res_p2
+                            tier_v = 0 if p4_pass else 1
+                            chosen = (tier_v, ph, pth, False)
+                    if chosen is None and p4_pass and ((not use_p4_k2) or (p4_k >= 2)):
+                        res_p4 = _extract_t1_leg(ev, "P4", use_p2_sw50=False, auction_only=auc_only_mode)
+                        if res_p4 is not None:
+                            ph, pth = res_p4
+                            chosen = (2, ph, pth, True)
+                    if chosen is None and (bits & BIT_P1) and (wd1 in (1, 2, 3, 4)):
+                        res_p1 = _extract_t1_leg(ev, "P1", use_p2_sw50=False, auction_only=auc_only_mode)
+                        if res_p1 is not None:
+                            ph, pth = res_p1
+                            chosen = (3, ph, pth, False)
+                    if chosen is not None:
+                        tier_p, ph_p, pth_p, is_p4_t = chosen
+                        sk = (ph_p, tier_p, -r0, cd)
+                        prev = best_by_cd.get(cd)
+                        if prev is None or sk < prev[0]:
+                            best_by_cd[cd] = (sk, (uid, cd, pth_p, is_p4_t))
+
+                cands = [x[1] for x in sorted(best_by_cd.values(), key=lambda x: x[0])]
+                if free_cnt > 0 and cands:
+                    for uid_c, cd_c, pth_c, is_p4_c in cands:
+                        if free_cnt <= 0:
+                            break
+                        rt_c, dy_c, mtm_c = pth_c
+                        alloc_amt = cash / free_cnt
+                        cash -= alloc_amt
+                        free_cnt -= 1
+                        exit_p = min(n_days_tot - 1, pos_i + max(1, dy_c))
+                        open_pos.append({
+                            "uid": uid_c, "code": cd_c, "alloc": alloc_amt,
+                            "buy_pos": pos_i, "exit_pos": exit_p, "ret": rt_c, "mtm": mtm_c,
+                        })
+                        bought_uids.add(uid_c)
+                        trades_cnt += 1
+                        if rt_c > 0.0:
+                            wins_cnt += 1
+                        if rt_c <= -4.0:
+                            big_loss_cnt += 1
+                        sum_ret += rt_c
+                        if is_p4_c:
+                            p4_trades += 1
+                            if rt_c > 0.0:
+                                p4_wins += 1
+                            p4_sum_ret += rt_c
+
+                slot_days_used += len(open_pos)
+                if open_pos:
+                    still_open = []
+                    for p in open_pos:
+                        if p["exit_pos"] <= pos_i:
+                            cash += p["alloc"] * (1.0 + p["ret"] / 100.0)
+                        else:
+                            still_open.append(p)
+                    open_pos = still_open
+
+                mtm_nav = cash
+                for p in open_pos:
+                    step_idx = max(0, min(len(p["mtm"]) - 1, pos_i - p["buy_pos"]))
+                    mtm_nav += p["alloc"] * (1.0 + p["mtm"][step_idx] / 100.0)
+
+                if mtm_nav > peak_mtm_nav:
+                    peak_mtm_nav = mtm_nav
+                dd_now = (mtm_nav / peak_mtm_nav - 1.0) * 100.0
+                if dd_now < max_mtm_dd:
+                    max_mtm_dd = dd_now
+
+                yr_end_nav[yr_k] = mtm_nav
+                prev_mtm_nav = mtm_nav
+
+            final_nav = prev_mtm_nav
+            cum_ret_pct = (final_nav - 1.0) * 100.0
+            cagr_pct = ((final_nav ** (1.0 / n_years)) - 1.0) * 100.0 if final_nav > 0 else -99.0
+            calmar = (cagr_pct / abs(max_mtm_dd)) if abs(max_mtm_dd) > 0.1 else 99.9
+            slot_util = (slot_days_used / (n_slots * n_days_tot)) * 100.0
+            yr_rets = {}
+            pos_yr_cnt = 0
+            for yk in ("2021", "2022", "2023", "2024", "2025", "2026"):
+                if yk in yr_start_nav and yr_start_nav[yk] > 0 and yk in yr_end_nav:
+                    yr_r = (yr_end_nav[yk] / yr_start_nav[yk] - 1.0) * 100.0
+                    yr_rets[yk] = yr_r
+                    if yr_r > 0.0:
+                        pos_yr_cnt += 1
+                else:
+                    yr_rets[yk] = 0.0
+
+            res_rows.append({
+                "rid": rid, "label": rlbl, "trades": trades_cnt,
+                "p4_trades": p4_trades,
+                "p4_win": (p4_wins / p4_trades * 100.0) if p4_trades > 0 else 0.0,
+                "p4_avg": (p4_sum_ret / p4_trades) if p4_trades > 0 else 0.0,
+                "win_pct": (wins_cnt / trades_cnt * 100.0) if trades_cnt > 0 else 0.0,
+                "avg_trade": (sum_ret / trades_cnt) if trades_cnt > 0 else 0.0,
+                "big_loss_pct": (big_loss_cnt / trades_cnt * 100.0) if trades_cnt > 0 else 0.0,
+                "cum_ret": cum_ret_pct, "cagr": cagr_pct,
+                "mtm_max_dd": max_mtm_dd, "calmar": calmar,
+                "slot_util": slot_util, "yr_rets": yr_rets, "pos_years": pos_yr_cnt,
+            })
+        return res_rows
+
     return {
         "2slot_strict": _run_one_mode(2, True),
         "2slot_legacy": _run_one_mode(2, False),
         "3slot_strict": _run_one_mode(3, True),
+        "p4_2slot_pk0": _run_p4_recipe_2slot(True),
+        "p4_2slot_pk1": _run_p4_recipe_2slot(False),
     }
 
 
@@ -1906,8 +2024,9 @@ def render_final_report(
     lines.append("=" * 122)
 
 
-    # ==================== 🔥 V47.4 专章：P3起势(原P4) 去磨叽·点火因子 6年全量正反对照穷举 ====================
+    # ==================== 🔥 V47.4-R2 终审专章：P3起势(原P4) 纯血4因子 80格精测 × 2仓真实锁槽账户PK ====================
     p4_ig_src = p4_ignite_acc or {}
+
     def _pack_ig_tag(tag_prefix: str, label: str):
         ymap = {}
         pref = tag_prefix + "|"
@@ -1924,76 +2043,93 @@ def render_final_report(
             "all": m_all, "tr": m_tr, "oo": m_oo,
             "by_year": {y: metrics_from_ig_acc(v) for y, v in sorted(ymap.items())},
             "pos_years": pos_y, "valid_years": val_y,
-            "fdr_q": 1.0,
+            "fdr_q": 1.0, "flat_ok": False,
         }
 
-    ig_single_rows = [_pack_ig_tag("S|" + tg, lb) for tg, lb in P4_IG_SINGLE_LABELS]
-    ig_combo_rows = [_pack_ig_tag("C|" + tg, lb) for tg, lb in P4_IG_COMBO_LABELS]
-    ig_buy_rows = [_pack_ig_tag("B|" + tg, lb) for tg, lb in P4_IG_BUY_LABELS]
+    # 80 格正交网格: pct_min(5) × turn_min(4) × amp20(2) × pure_body(2) [09:25绿开主表 + 含回踩副表]
+    grid0925_map, gridfull_map = {}, {}
+    for pc in P4_PURE_PCTS:
+        for tn in P4_PURE_TURNS:
+            for am in P4_PURE_AMPS:
+                for pb in P4_PURE_BODIES:
+                    gk = (pc, tn, am, pb)
+                    lbl_g = f"涨>={pc/10:.1f}% × 换>={tn/10:.1f}% × {'均振>=4%' if am else '均振不限'} × {'实体纯' if pb else '实体不限'}"
+                    if gk == (30, 20, 0, 0):
+                        lbl_g = "★现行P3基线 (涨>=3.0% × 换>=2.0% × 均振不限 × 实体不限)"
+                    grid0925_map[gk] = _pack_ig_tag(f"G0925|{pc}|{tn}|{am}|{pb}", lbl_g)
+                    gridfull_map[gk] = _pack_ig_tag(f"GDUAL|{pc}|{tn}|{am}|{pb}", lbl_g)
 
-    _ig_fdr_rows = [r for r in (ig_single_rows + ig_combo_rows) if r["all"]["n"] >= 30]
-    for r_f, q_f in zip(_ig_fdr_rows, bh_fdr_adjust([r["all"]["p_val"] for r in _ig_fdr_rows])):
-        r_f["fdr_q"] = q_f
+    ig_bonus_rows = [_pack_ig_tag("X|" + tg, lb) for tg, lb in P4_BONUS_LABELS]
 
-    def _ig_anti_grind_score(r):
+    _fdr_pool = [r for r in list(grid0925_map.values()) + ig_bonus_rows if r["all"]["n"] >= 30]
+    for rf_x, qf_x in zip(_fdr_pool, bh_fdr_adjust([r["all"]["p_val"] for r in _fdr_pool])):
+        rf_x["fdr_q"] = qf_x
+
+    # 参数邻域平坦度检验（防止孤岛过拟合）
+    for gk, st_g in grid0925_map.items():
+        pc, tn, am, pb = gk
+        pi = P4_PURE_PCTS.index(pc)
+        ti = P4_PURE_TURNS.index(tn)
+        nbr_rets = []
+        for dpi, dti in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            npi, nti = pi + dpi, ti + dti
+            if 0 <= npi < len(P4_PURE_PCTS) and 0 <= nti < len(P4_PURE_TURNS):
+                nst = grid0925_map.get((P4_PURE_PCTS[npi], P4_PURE_TURNS[nti], am, pb))
+                if nst and nst["all"]["n"] >= 30:
+                    nbr_rets.append(nst["all"]["avg_ret"])
+        if nbr_rets:
+            st_g["flat_ok"] = (sum(1 for x in nbr_rets if x >= 1.50) >= max(1, len(nbr_rets) - 1)) and (sum(nbr_rets) / len(nbr_rets) >= 1.75)
+
+    def _pure4_score(gk_row):
+        gk, r = gk_row
         ma, mtr, moo = r["all"], r["tr"], r["oo"]
-        if ma["n"] < 40:
+        if ma["n"] < 60:
             return -9999.0
         return (
             ma["avg_ret"] * 18.0
-            + (ma["hit35_pct"] - 35.0) * 0.75
-            - (ma["grind_pct"] - 25.0) * 0.85
-            + (ma["wilson95"] - 50.0) * 1.0
-            + min(ma["pf"], 4.5) * 7.5
-            - ma["big_loss_pct"] * 0.55
-            + (10.0 if r["fdr_q"] <= 0.05 else -12.0)
-            + (8.0 if mtr["n"] >= 15 and mtr["avg_ret"] > 0.2 else (-8.0 if mtr["n"] >= 15 and mtr["avg_ret"] <= 0 else 0.0))
-            + (12.0 if moo["n"] >= 15 and moo["avg_ret"] > 0.3 else (-12.0 if moo["n"] >= 15 and moo["avg_ret"] <= 0 else 0.0))
-            + (r["pos_years"] / max(1, r["valid_years"])) * 10.0
+            + (ma["hit35_pct"] - 70.0) * 1.1
+            - (ma["grind_pct"] - 7.7) * 2.2
+            + (ma["wilson95"] - 65.0) * 1.3
+            + min(ma["pf"], 4.5) * 8.0
+            - ma["big_loss_pct"] * 0.6
+            + math.log(max(1, ma["n"])) * 3.5
+            + (8.0 if r["fdr_q"] <= 0.01 else 0.0)
+            + (6.0 if r["flat_ok"] else -4.0)
+            + (8.0 if mtr["n"] >= 20 and mtr["avg_ret"] >= 1.5 else (-6.0 if mtr["n"] >= 20 and mtr["avg_ret"] < 0.8 else 0.0))
+            + (12.0 if moo["n"] >= 30 and moo["avg_ret"] >= 2.0 else (-8.0 if moo["n"] >= 30 and moo["avg_ret"] < 1.2 else 0.0))
+            + (r["pos_years"] / max(1, r["valid_years"])) * 8.0
         )
 
-    ig_combo_ranked = sorted(ig_combo_rows, key=_ig_anti_grind_score, reverse=True)
-    ig_base_row = next((r for r in ig_combo_rows if r["tag"] == "C|C01_CUR_BASE"), ig_combo_rows[0])
+    grid0925_ranked = sorted(grid0925_map.items(), key=_pure4_score, reverse=True)
+    grid_base_row = grid0925_map[(30, 20, 0, 0)]
 
     if p4_ig_src:
-        lines.append("\n" + "=" * 156)
-        lines.append("【🔥 专章：P3起势(原P4) 去磨叽·点火因子 6年(2021~2026)全量正反对照穷举终审战报】")
-        lines.append("核心新增指标: ① Hit+3.5%(买入后3日内盘中冲上+3.5%触发SW3卖半达标率,越高越干脆) | ② Grind%(3日盘中最高<+2%且未核的纯织布磨盘率,越低越不磨叽) | ③ MFE3(3日平均最大冲高%)")
-        lines.append("=" * 156)
+        lines.append("\n" + "=" * 164)
+        lines.append("【🔥 专章：P3起势(原P4) 纯血4因子 80格精测 × 2仓真实锁槽账户 6年(2021~2026)终审战报】")
+        lines.append("死守4道护城河(SCR>=14 / 量1.05~2.0x / 换<=6% / 剔[攻] / 不卡成交额) · 仅用「涨幅×换手×20日均振幅×实体纯度」做纯减法去磨叽")
+        lines.append("=" * 164)
 
-        lines.append("\n  ▶ 表 P4-A 【单因子去磨叽正反对照（A组=现行P4池内做减法 ｜ B组=松绑SCR>=14/量<=2x/换<=6%/剔攻 四道慢牛枷锁）】")
+        lines.append("\n  ▶ 表 R2-A 【80格纯血4因子正交精测 Top 22 冠军榜 (09:25绿开 -3.5%~-1.0% + SW3三日卖半 · 扣0.20%摩擦)】")
         lines.append(
-            f"  {'实验因子 (统一09:25绿开 -3.5%~-1.0% + SW3卖半 · 双边扣0.20%摩擦)':<58} | {'笔数':>5} | {'胜率/W95':>11} | {'均益':>6} | {'PF':>5} | "
-            f"{'Hit+3.5':>7} | {'织布Grind':>8} | {'3日冲高':>6} | {'21-23熊震':>12} | {'24-26样本外':>12} | {'年正/FDR':>9}"
-        )
-        lines.append("  " + "-" * 164)
-        for r in ig_single_rows:
-            ma, mtr, moo = r["all"], r["tr"], r["oo"]
-            fdr_s = f"{r['fdr_q']:.3f}" if r["fdr_q"] >= 0.001 else "<.001"
-            lines.append(
-                f"  {r['label']:<58} | {ma['n']:>5d} | {ma['win_pct']:>4.1f}%/{ma['wilson95']:>4.1f}% | "
-                f"{ma['avg_ret']:>+5.2f}% | {ma['pf']:>5.2f} | {ma['hit35_pct']:>6.1f}% | {ma['grind_pct']:>7.1f}% | "
-                f"{ma['avg_mfe3']:>+5.2f}% | {mtr['win_pct']:>4.1f}%/{mtr['avg_ret']:>+5.2f}% | {moo['win_pct']:>4.1f}%/{moo['avg_ret']:>+5.2f}% | "
-                f"{r['pos_years']}/{r['valid_years']} {fdr_s}"
-            )
-
-        lines.append("\n  ▶ 表 P4-B 【多因子组合配方「去磨叽·真起势」6年穷举冠军榜（按综合去磨叽得分排序 · 顶部附现行基线对比）】")
-        lines.append(
-            f"  {'排':>2} | {'组合配方 (统一SW3三日卖半 · 扣0.20%摩擦)':<58} | {'笔数':>5} | {'胜率/W95':>11} | {'均益':>6} | {'PF':>5} | "
-            f"{'Hit+3.5':>7} | {'织布Grind':>8} | {'3日冲高':>6} | {'大面<-4':>6} | {'21-23熊震':>12} | {'24-26样本外':>12} | {'年正/FDR':>9}"
+            f"  {'排':>4} | {'纯血4因子配方 (不卡成交额 · 保留现行护城河)':<54} | {'笔数':>4} | {'胜率/W95':>11} | {'均益':>6} | {'PF':>5} | "
+            f"{'Hit+3.5':>7} | {'织布Grind':>8} | {'3日冲高':>6} | {'大面<-4':>6} | {'21-23熊震':>12} | {'24-26样本外':>12} | {'年正/平/FDR':>12}"
         )
         lines.append("  " + "-" * 176)
-        for rk_i, r in enumerate(ig_combo_ranked, 1):
+        top_g_show = list(grid0925_ranked[:22])
+        if (30, 20, 0, 0) not in [x[0] for x in top_g_show]:
+            top_g_show.append(((30, 20, 0, 0), grid_base_row))
+        for rk_i, (gk, r) in enumerate(top_g_show, 1):
             ma, mtr, moo = r["all"], r["tr"], r["oo"]
             fdr_s = f"{r['fdr_q']:.3f}" if r["fdr_q"] >= 0.001 else "<.001"
-            tag_mark = "★基线" if r["tag"] == "C|C01_CUR_BASE" else f"#{rk_i:<2d} "
+            flt_s = "平✅" if r["flat_ok"] else "偏⚠️"
+            mk_s = "★基线" if gk == (30, 20, 0, 0) else f"#{rk_i:<2d} "
             lines.append(
-                f"  {tag_mark:>4} | {r['label']:<58} | {ma['n']:>5d} | {ma['win_pct']:>4.1f}%/{ma['wilson95']:>4.1f}% | "
+                f"  {mk_s:>4} | {r['label']:<54} | {ma['n']:>4d} | {ma['win_pct']:>4.1f}%/{ma['wilson95']:>4.1f}% | "
                 f"{ma['avg_ret']:>+5.2f}% | {ma['pf']:>5.2f} | {ma['hit35_pct']:>6.1f}% | {ma['grind_pct']:>7.1f}% | "
                 f"{ma['avg_mfe3']:>+5.2f}% | {ma['big_loss_pct']:>5.1f}% | {mtr['win_pct']:>4.1f}%/{mtr['avg_ret']:>+5.2f}% | "
-                f"{moo['win_pct']:>4.1f}%/{moo['avg_ret']:>+5.2f}% | {r['pos_years']}/{r['valid_years']} {fdr_s}"
+                f"{moo['win_pct']:>4.1f}%/{moo['avg_ret']:>+5.2f}% | {r['pos_years']}/{r['valid_years']} {flt_s} {fdr_s}"
             )
-            if rk_i <= 6 or r["tag"] == "C|C01_CUR_BASE":
+            if rk_i <= 6 or gk == (30, 20, 0, 0):
                 yr_segs = []
                 for yk in ("2021", "2022", "2023", "2024", "2025", "2026"):
                     ym = r["by_year"].get(yk)
@@ -2002,36 +2138,75 @@ def render_final_report(
                     else:
                         yr_segs.append(f"{yk}:n=0")
                 lines.append("       └─ 逐年拆解: " + " | ".join(yr_segs))
+                # 同步输出该档含回踩全口径成绩，检验早盘回踩是否也同步提纯
+                rf_du = gridfull_map[gk]["all"]
+                lines.append(
+                    f"       └─ 含早盘回踩全口径对照: n={rf_du['n']} | 胜率{rf_du['win_pct']:.1f}% | 均益{rf_du['avg_ret']:+.2f}% | PF={rf_du['pf']:.2f} | Hit+3.5%={rf_du['hit35_pct']:.1f}% | 织布Grind={rf_du['grind_pct']:.1f}%"
+                )
 
-        lines.append("\n  ▶ 表 P4-C 【次日买点方式对照（09:25绿开 vs 含回踩 vs 浅绿-2.5~0% vs 强承接-1.5~+1.0%）】")
+        # 二维平坦度热力矩阵: pct_min × turn_min (在 均振>=4% & 实体不限 切面下，直观看参数高原)
+        lines.append("\n  ▶ 表 R2-B 【二维参数高原热力图：T0涨幅下限 × T0换手下限（固定 20日均振幅>=4.0% · 单元格: 胜率/均益/织布率/笔数）】")
+        lines.append("  涨幅下限 \ 换手下限 |       换手>=2.0%        |       换手>=2.5%        |       换手>=3.0%        |       换手>=3.5%")
+        lines.append("  " + "-" * 124)
+        for pc in P4_PURE_PCTS:
+            cells_h = []
+            for tn in P4_PURE_TURNS:
+                m_c = grid0925_map[(pc, tn, 40, 0)]["all"]
+                cells_h.append(f"{m_c['win_pct']:4.1f}%/{m_c['avg_ret']:+5.2f}%/织{m_c['grind_pct']:4.1f}%({m_c['n']:>3d})")
+            lines.append(f"  T0涨幅 >= {pc/10:.1f}%    | " + " | ".join(f"{c:<23}" for c in cells_h))
+
+        lines.append("\n  ▶ 表 R2-B2 【附加因子敏感度校验（验证叠加 ov05<=10% / 涨停基因 / 市值30~180亿 是否有增益）】")
         lines.append(
-            f"  {'买点实验档位':<52} | {'笔数':>5} | {'胜率/W95':>11} | {'均益':>6} | {'PF':>5} | "
+            f"  {'附加校验配方 (09:25绿开 -3.5%~-1.0% + SW3卖半)':<56} | {'笔数':>4} | {'胜率/W95':>11} | {'均益':>6} | {'PF':>5} | "
             f"{'Hit+3.5':>7} | {'织布Grind':>8} | {'3日冲高':>6} | {'21-23熊震':>12} | {'24-26样本外':>12}"
         )
-        lines.append("  " + "-" * 148)
-        for r in ig_buy_rows:
+        lines.append("  " + "-" * 150)
+        for r in ig_bonus_rows:
             ma, mtr, moo = r["all"], r["tr"], r["oo"]
             lines.append(
-                f"  {r['label']:<52} | {ma['n']:>5d} | {ma['win_pct']:>4.1f}%/{ma['wilson95']:>4.1f}% | "
+                f"  {r['label']:<56} | {ma['n']:>4d} | {ma['win_pct']:>4.1f}%/{ma['wilson95']:>4.1f}% | "
                 f"{ma['avg_ret']:>+5.2f}% | {ma['pf']:>5.2f} | {ma['hit35_pct']:>6.1f}% | {ma['grind_pct']:>7.1f}% | "
                 f"{ma['avg_mfe3']:>+5.2f}% | {mtr['win_pct']:>4.1f}%/{mtr['avg_ret']:>+5.2f}% | {moo['win_pct']:>4.1f}%/{moo['avg_ret']:>+5.2f}%"
             )
 
+        # 表 R2-C: 17套新版P3装入「2仓真实锁槽账户」6年复利与回撤终审PK！
+        def _append_p4_2slot_tbl(title_p4, rows_p4):
+            lines.append(f"\n  ▶ {title_p4}")
+            lines.append(
+                f"  {'新版P3配方 (装入真实2仓各1/2 · 严格次晨09:25腾槽 · MTM真回撤)':<64} | {'总笔':>4} | {'P3笔(胜/均)':<18} | "
+                f"{'总胜率':>5} | {'总均益':>6} | {'6年复利':>8} | {'年化CAGR':>8} | {'盯市回撤':>7} | {'卡玛比':>5} | {'占槽':>5} | {'年正':>3}"
+            )
+            lines.append("  " + "-" * 166)
+            for rr in rows_p4:
+                p4s = f"{rr['p4_trades']:>3d}({rr['p4_win']:4.1f}%/{rr['p4_avg']:+5.2f}%)"
+                lines.append(
+                    f"  {rr['label']:<64} | {rr['trades']:>4d} | {p4s:<18} | "
+                    f"{rr['win_pct']:>4.1f}% | {rr['avg_trade']:>+5.2f}% | {rr['cum_ret']:>+7.1f}% | "
+                    f"{rr['cagr']:>+7.2f}% | {rr['mtm_max_dd']:>+6.2f}% | {rr['calmar']:>5.2f} | "
+                    f"{rr['slot_util']:>4.1f}% | {rr['pos_years']}/6"
+                )
+                if rr["rid"] in ("R00_BASE_P4", "R01_NO_P4", "R06_PCT42_A40", "R09_PCT42_T30_A40", "R11_ALL4_P42_T30", "R12_PCT50_A40", "R14_PCT42_A40_NOK", "R15_PCT42_T30_A40_NOK"):
+                    yrs = " | ".join(f"{yk}:{rr['yr_rets'][yk]:+6.1f}%" for yk in ("2021", "2022", "2023", "2024", "2025", "2026"))
+                    lines.append(f"      └─ 逐年真实盯市复利: {yrs}   (总大面<=-4%占比: {rr['big_loss_pct']:.1f}%)")
+
+        _append_p4_2slot_tbl("表 R2-C1 【2仓实战终审·主表：PK0 纯09:25竞价免盯盘模式下 · 17套新版P3配方 6年真实复利与回撤PK】", pk_matrix_res["p4_2slot_pk0"])
+        _append_p4_2slot_tbl("表 R2-C2 【2仓实战终审·副表：PK1 含早盘回踩模式下 · 17套新版P3配方 6年真实复利与回撤PK】", pk_matrix_res["p4_2slot_pk1"])
+
         if p4_focus_hist:
-            lines.append("\n  ▶ 表 P4-D1 【重点实盘织布股病理切片（韩建河山 603616 / 三力制药 603439 等历史P4信号复盘与新配方拦截验证）】")
+            lines.append("\n  ▶ 表 R2-D1 【重点实盘织布股病理切片（韩建河山 / 三力制药 / 潮宏基 / 海马汽车 等在新纯血4因子下的放行/拦截验证）】")
             for fh in sorted(p4_focus_hist, key=lambda x: (x.get("code", ""), x.get("sig_date", "")), reverse=True)[:18]:
                 lines.append(
-                    f"    • {fh['code']} {fh['name']:<5} 信号日:{fh['sig_date']} | 实成交:{fh['amt_yi']:.2f}亿 | 换手:{fh['turn']:.1f}% | "
-                    f"量比5:{fh['vr5']:.2f}x | 涨:{fh['pct']:+.1f}% | SCR:{fh['scr']:.1f} | MA60:{'✅' if fh['ma60_ok'] else '❌'} | "
-                    f"zt90:{fh['zt90']} | 3日冲高:{fh['mfe3']:+.1f}% | SW3益:{fh['ret']:+.2f}% | C08拦截:{fh['c08_act']} / C25拦截:{fh['c25_act']}"
+                    f"    • {fh['code']} {fh['name']:<5} 信号日:{fh['sig_date']} | 成交:{fh['amt_yi']:.2f}亿 | 涨:{fh['pct']:+.1f}% | 换手:{fh['turn']:.1f}% | "
+                    f"均振20:{fh['amp20']:.1f}% | 上影:{fh['shd']:.1f}% | 3日冲高:{fh['mfe3']:+.1f}% | SW3益:{fh['ret']:+.2f}% | "
+                    f"R06(涨4.2+振4):{fh['r06_act']} | R09(+换3):{fh['r09_act']} | R11(全4核):{fh['r11_act']}"
                 )
 
         if p4_ignite_samples:
-            lines.append("\n  ▶ 表 P4-D2 【2026年近3个月点火新配方实盘选股样本抽检（直观看票的干脆程度）】")
-            for sp in sorted(p4_ignite_samples, key=lambda x: x.get("sig_date", ""), reverse=True)[:20]:
+            lines.append("\n  ▶ 表 R2-D2 【2026年近3个月纯血新P3(R06/R09/R11)实盘选股抽检（直观看票的干脆程度）】")
+            for sp in sorted(p4_ignite_samples, key=lambda x: x.get("sig_date", ""), reverse=True)[:22]:
                 lines.append(
-                    f"    • {sp['sig_date']} {sp['code']} {sp['name']:<5} [{sp['tag']}] | 成交:{sp['amt_yi']:.2f}亿 | 换手:{sp['turn']:.1f}% | "
-                    f"量比5:{sp['vr5']:.2f}x | 涨:{sp['pct']:+.1f}% | SCR:{sp['scr']:.1f} | 3日最高冲:{sp['mfe3']:+.1f}% | SW3实益:{sp['ret']:+.2f}%"
+                    f"    • {sp['sig_date']} {sp['code']} {sp['name']:<5} [{sp['tag']}] | 成交:{sp['amt_yi']:.2f}亿 | 涨:{sp['pct']:+.1f}% | 换手:{sp['turn']:.1f}% | "
+                    f"均振20:{sp['amp20']:.1f}% | 上影:{sp['shd']:.1f}% | 3日最高冲:{sp['mfe3']:+.1f}% | SW3实益:{sp['ret']:+.2f}%"
                 )
 
     # ==================== 第零章：零丢数硬体检 ====================
@@ -2250,33 +2425,31 @@ def render_final_report(
     sum_lines.append(f"- **逐年信号截面**：{yr_line_str}")
     sum_lines.append("")
     if p4_ig_src:
-        sum_lines.append("## 🔥 专章：P3起势(原P4) 去磨叽·点火因子 6年全量正反对照结果")
-        b_ma = ig_base_row["all"]
+        sum_lines.append("## 🔥 专章：P3起势(原P4) 纯血4因子 80格精测 × 2仓真实锁槽账户终审结果")
+        b_ma = grid_base_row["all"]
         sum_lines.append(
-            f"- **现行P3(原P4)基线**：`n={b_ma['n']}` ｜ 胜率 `{b_ma['win_pct']:.1f}%` ｜ 均益 `{b_ma['avg_ret']:+.2f}%` ｜ PF `{b_ma['pf']:.2f}` ｜ **3日吃肉达标(Hit+3.5%) `{b_ma['hit35_pct']:.1f}%`** ｜ **织布磨盘率(Grind%) `{b_ma['grind_pct']:.1f}%`** ｜ 3日均冲高 `{b_ma['avg_mfe3']:+.2f}%`"
+            f"- **现行P3基线 (涨>=3.0%/换>=2.0%/不卡成交额)**：`n={b_ma['n']}` ｜ 胜率 `{b_ma['win_pct']:.1f}%` ｜ 均益 `{b_ma['avg_ret']:+.2f}%` ｜ PF `{b_ma['pf']:.2f}` ｜ **Hit+3.5% `{b_ma['hit35_pct']:.1f}%`** ｜ **织布Grind% `{b_ma['grind_pct']:.1f}%`**"
         )
         sum_lines.append("")
-        sum_lines.append("### 1) 多因子「去磨叽·真起势」组合配方 Top 12（含现行基线对比）")
-        sum_lines.append("| 排名 | 配方 | 笔数 | 胜率/W95 | 单笔均益 | PF | 3日吃肉(>=+3.5%) | 织布磨盘率 | 3日均冲高 | 21-23熊震 | 24-26样本外 | 年正 |")
+        sum_lines.append("### 1) 80格纯血4因子精测 Top 12（09:25绿开 + SW3卖半 · 不卡成交额）")
+        sum_lines.append("| 排名 | 纯血4因子配方 | 笔数 | 胜率/W95 | 均益 | PF | Hit+3.5% | 织布Grind% | 3日冲高 | 21-23熊震 | 24-26样本外 | 高原 |")
         sum_lines.append("|:---:|:---|---:|:---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|")
-        shown_tags = set()
-        top_show = list(ig_combo_ranked[:12])
-        if ig_base_row["tag"] not in {x["tag"] for x in top_show}:
-            top_show.append(ig_base_row)
-        for idx_s, r in enumerate(top_show, 1):
+        top12_s = list(grid0925_ranked[:12])
+        if (30, 20, 0, 0) not in [x[0] for x in top12_s]:
+            top12_s.append(((30, 20, 0, 0), grid_base_row))
+        for idx_s, (gk_s, r) in enumerate(top12_s, 1):
             ma, mtr, moo = r["all"], r["tr"], r["oo"]
-            rk_lbl = "★基线" if r["tag"] == "C|C01_CUR_BASE" else f"#{idx_s}"
+            rk_l = "★基线" if gk_s == (30, 20, 0, 0) else f"#{idx_s}"
             sum_lines.append(
-                f"| {rk_lbl} | {r['label']} | {ma['n']} | {ma['win_pct']:.1f}%/{ma['wilson95']:.1f}% | **{ma['avg_ret']:+.2f}%** | {ma['pf']:.2f} | **{ma['hit35_pct']:.1f}%** | **{ma['grind_pct']:.1f}%** | {ma['avg_mfe3']:+.2f}% | {mtr['win_pct']:.1f}%/{mtr['avg_ret']:+.2f}% | {moo['win_pct']:.1f}%/{moo['avg_ret']:+.2f}% | {r['pos_years']}/{r['valid_years']} |"
+                f"| {rk_l} | {r['label']} | {ma['n']} | {ma['win_pct']:.1f}%/{ma['wilson95']:.1f}% | **{ma['avg_ret']:+.2f}%** | {ma['pf']:.2f} | **{ma['hit35_pct']:.1f}%** | **{ma['grind_pct']:.1f}%** | {ma['avg_mfe3']:+.2f}% | {mtr['win_pct']:.1f}%/{mtr['avg_ret']:+.2f}% | {moo['win_pct']:.1f}%/{moo['avg_ret']:+.2f}% | {'平✅' if r['flat_ok'] else '偏⚠️'} |"
             )
         sum_lines.append("")
-        sum_lines.append("### 2) 关键单因子去磨叽正反对照（现行减法 + 松绑慢牛紧箍咒）")
-        sum_lines.append("| 单因子对照 | 笔数 | 胜率 | 单笔均益 | PF | 3日吃肉(>=+3.5%) | 织布磨盘率 | 24-26样本外 |")
-        sum_lines.append("|:---|---:|---:|---:|---:|---:|---:|:---:|")
-        for r in ig_single_rows:
-            ma, moo = r["all"], r["oo"]
+        sum_lines.append("### 2) 17套新版P3装入「2仓真实锁槽账户(PK0纯09:25竞价)」6年复利与回撤 PK")
+        sum_lines.append("| 新版P3配方 | 总笔 | P3笔(胜/均) | 总胜率 | 6年复利 | 年化CAGR | 盯市真回撤 | 卡玛比 | 21~26年正 |")
+        sum_lines.append("|:---|---:|:---:|---:|---:|---:|---:|---:|:---:|")
+        for rr in pk_matrix_res["p4_2slot_pk0"]:
             sum_lines.append(
-                f"| {r['label']} | {ma['n']} | {ma['win_pct']:.1f}% | {ma['avg_ret']:+.2f}% | {ma['pf']:.2f} | {ma['hit35_pct']:.1f}% | {ma['grind_pct']:.1f}% | {moo['win_pct']:.1f}%/{moo['avg_ret']:+.2f}% |"
+                f"| {rr['label']} | {rr['trades']} | {rr['p4_trades']}({rr['p4_win']:.1f}%/{rr['p4_avg']:+.2f}%) | {rr['win_pct']:.1f}% | **{rr['cum_ret']:+.1f}%** | **{rr['cagr']:+.2f}%** | **{rr['mtm_max_dd']:+.2f}%** | {rr['calmar']:.2f} | {rr['pos_years']}/6 |"
             )
         sum_lines.append("")
 
@@ -3022,224 +3195,123 @@ def run_shard_or_standalone(cli_cfg):
             hit_p1 = bool(qfq_p1[i]) and raw_is_zt[i] and (not raw_prev_zt[i]) and raw_not_ow[i]
             hit_p2 = bool(p2_mask[i]) and (not raw_is_zt[i]) and (raw_gap[i] >= p2_gap_min) and raw_hold_ph[i]
             hit_p4 = bool(p4_mask[i]) and (not raw_is_zt[i])
-            # ========== 🔥 V47.4 P3起势(原P4) 去磨叽·点火因子全量评估（覆盖现行P4 + 松绑紧箍咒全池） ==========
-            c0_q_ig = C_q[i]
-            is_freeze_ig = bool(mkt_freeze_arr[i])
-            if c0_q_ig > 0 and (not raw_is_zt[i]) and (not is_freeze_ig):
-                rd_ig = float(rd_arr[i])
-                dip_sp_ig = round((100.0 + rd_ig) / 0.9775 - 100.0, 1)
-                m5_ig = ma5_q[i]; m10_ig = ma10_q[i]
-                abv_sh_ig = ((m5_ig == m5_ig and c0_q_ig >= m5_ig) or (m10_ig == m10_ig and c0_q_ig >= m10_ig))
+            # ========== 🔥 V47.4-R2 P3起势(原P4) 纯血4因子 80格正交精测（仅在现行P3护城河内做精准减法） ==========
+            p4_feat_bits = 0
+            if hit_p4 and (not bool(mkt_freeze_arr[i])) and C_q[i] > 0:
+                c0_q_ig = C_q[i]
                 pct_ig = float(close_pct_arr[i])
-                lgt_ig = int(lights_arr[i])
-                nf_ig = float(nf_arr[i]) if nf_arr[i] == nf_arr[i] else -1.0
-                p250_ig = float(pos250_arr[i]) if pos250_arr[i] == pos250_arr[i] else 99.0
-                g60_ig = float(gain60_arr[i]) if gain60_arr[i] == gain60_arr[i] else 99.0
+                turn_ig = float(turn_arr[i]) if turn_arr[i] == turn_arr[i] else 0.0
+                ov05_ig = float(ov05_arr[i]) if ov05_arr[i] == ov05_arr[i] else 99.0
+                zt90_ig = int(zt_prev90_arr[i]) if zt_prev90_arr[i] == zt_prev90_arr[i] else 0
+                amp20_ig = float(amp20_arr[i])
                 amt_yi_ig = float(raw_amt_yi_arr[i])
-                p4_super_ok = bool(
-                    hit_p4 or (
-                        (not bool(big_press_arr[i])) and (not bool(bad_arr[i]))
-                        and (c0_q_ig > O_q[i]) and bool(vwap_hold_arr[i]) and abv_sh_ig
-                        and (float(ri["c"][i]) >= 2.5) and (amt_yi_ig >= 0.40)
-                        and (p250_ig <= 60.0) and (g60_ig < 38.0)
-                        and (3.0 <= pct_ig <= 8.5) and (3 <= lgt_ig <= 4)
-                        and (nf_ig >= 0.0) and (round(rd_ig, 1) >= 4.0) and (dip_sp_ig >= 6.0)
-                    )
+                prev_c_ig = C_q[i - 1] if i > 0 and C_q[i - 1] > 1e-6 else c0_q_ig
+                shd_ig = (H_q[i] - max(O_q[i], c0_q_ig)) / prev_c_ig * 100.0
+                body_ig = (c0_q_ig - O_q[i]) / prev_c_ig * 100.0
+                pure_body_ok = (shd_ig <= 2.0 and body_ig >= 2.5)
+                mv_est_ig = (amt_yi_ig / (turn_ig / 100.0)) if turn_ig > 0.05 else 999.0
+
+                p4_feat_bits = (
+                    (PF_PCT40 if pct_ig >= 4.0 else 0)
+                    | (PF_PCT42 if pct_ig >= 4.2 else 0)
+                    | (PF_PCT45 if pct_ig >= 4.5 else 0)
+                    | (PF_PCT50 if pct_ig >= 5.0 else 0)
+                    | (PF_TURN25 if turn_ig >= 2.5 else 0)
+                    | (PF_TURN30 if turn_ig >= 3.0 else 0)
+                    | (PF_TURN35 if turn_ig >= 3.5 else 0)
+                    | (PF_AMP40 if amp20_ig >= 4.0 else 0)
+                    | (PF_PURE_BODY if pure_body_ok else 0)
+                    | (PF_OV10 if ov05_ig <= 10.0 else 0)
+                    | (PF_ZT90 if zt90_ig >= 1 else 0)
+                    | (PF_MV_MID if (30.0 <= mv_est_ig <= 180.0) else 0)
                 )
-                if p4_super_ok:
-                    can_buy_ig = not (raw_is_zt[i + 1] and not raw_not_ow[i + 1])
-                    if can_buy_ig:
-                        op1_ig, lo1_ig = open_pct[i + 1], low_pct[i + 1]
-                        yr_ig = dates[i + 1][:4]
 
-                        def _run_ig_entry(ep_px_ig):
-                            if ep_px_ig is None or ep_px_ig <= 0 or i + 2 >= n:
-                                return None
-                            rt_ig, dy_ig = sim_sw_h(ep_px_ig, i + 1, 3, O_q, H_q, L_q, C_q, ma5_q, raw_is_zt, raw_is_dt)
-                            if rt_ig is None:
-                                return None
-                            ke3 = min(n - 1, i + 4)
-                            mfe3_ig = (max(H_q[i + 2 : ke3 + 1]) / ep_px_ig - 1.0) * 100.0 if ke3 >= i + 2 else 0.0
-                            return (float(rt_ig), int(dy_ig), float(mfe3_ig))
+                can_buy_ig = not (raw_is_zt[i + 1] and not raw_not_ow[i + 1])
+                if can_buy_ig and i + 2 < n:
+                    op1_ig, lo1_ig = open_pct[i + 1], low_pct[i + 1]
+                    yr_ig = dates[i + 1][:4]
 
-                        res_0925 = _run_ig_entry(O_q[i + 1]) if (-3.5 <= op1_ig <= -1.0) else None
-                        res_pb = res_0925
-                        if res_pb is None and (-1.0 < op1_ig <= 2.5) and (lo1_ig <= -1.0):
-                            res_pb = _run_ig_entry(c0_q_ig * 0.99)
-                        res_shal = None
-                        if -2.5 <= op1_ig <= 0.0:
-                            res_shal = res_0925 if (-2.5 <= op1_ig <= -1.0) else _run_ig_entry(O_q[i + 1])
-                        elif 0.0 < op1_ig <= 2.5 and lo1_ig <= 0.0:
-                            res_shal = _run_ig_entry(c0_q_ig)
-                        res_redh = _run_ig_entry(O_q[i + 1]) if (-1.5 <= op1_ig <= 1.0) else None
+                    def _run_p4_entry(ep_px_ig):
+                        if ep_px_ig is None or ep_px_ig <= 0:
+                            return None
+                        rt_ig, dy_ig = sim_sw_h(ep_px_ig, i + 1, 3, O_q, H_q, L_q, C_q, ma5_q, raw_is_zt, raw_is_dt)
+                        if rt_ig is None:
+                            return None
+                        ke3 = min(n - 1, i + 4)
+                        mfe3_ig = (max(H_q[i + 2 : ke3 + 1]) / ep_px_ig - 1.0) * 100.0 if ke3 >= i + 2 else 0.0
+                        return (float(rt_ig), int(dy_ig), float(mfe3_ig))
 
-                        if (res_0925 is not None) or (res_pb is not None) or (res_shal is not None) or (res_redh is not None):
-                            scr_ig = float(scr_arr[i]) if scr_arr[i] == scr_arr[i] else 99.0
-                            vr5_ig = float(vr5_arr[i]) if vr5_arr[i] == vr5_arr[i] else 1.0
-                            turn_ig = float(turn_arr[i]) if turn_arr[i] == turn_arr[i] else 0.0
-                            ov05_ig = float(ov05_arr[i]) if ov05_arr[i] == ov05_arr[i] else 99.0
-                            r0_ig = float(r0_arr[i])
-                            gong_ig = bool(gong_arr[i])
-                            zt90_ig = int(zt_prev90_arr[i]) if zt_prev90_arr[i] == zt_prev90_arr[i] else 0
-                            l_up_ig = bool(light_up_arr[i])
-                            amp20_ig = float(amp20_arr[i])
-                            atr_ig = float(atr_pct_arr[i]) if atr_pct_arr[i] == atr_pct_arr[i] else 0.0
-                            m60_ig = ma60_q[i]
-                            ma60_ok_ig = bool(m60_ig == m60_ig and m60_ig > 0 and c0_q_ig >= m60_ig)
-                            h250_v = float(h250_arr[i])
-                            dd250_ig = ((1.0 - c0_q_ig / h250_v) * 100.0) if h250_v > 1e-6 else 99.0
-                            prev_c_ig = C_q[i - 1] if i > 0 and C_q[i - 1] > 1e-6 else c0_q_ig
-                            shd_ig = (H_q[i] - max(O_q[i], c0_q_ig)) / prev_c_ig * 100.0
-                            body_ig = (c0_q_ig - O_q[i]) / prev_c_ig * 100.0
-                            mv_est_ig = (amt_yi_ig / (turn_ig / 100.0)) if turn_ig > 0.05 else 999.0
-                            strong_ch_ig = bool(o1_qi[i] or o2_qi[i] or o4_qi[i] or o1_tui[i] or o2_tui[i] or o4_tui[i] or o1_tu[i] or o2_tu[i] or o4_tu[i])
-                            soft_ch_ig = bool(o1_di[i] or o2_di[i] or o4_di[i] or o1_xi[i] or o2_xi[i] or o4_xi[i])
-                            no_soft_only_ig = bool(strong_ch_ig or (not soft_ch_ig))
+                    res_0925 = _run_p4_entry(O_q[i + 1]) if (-3.5 <= op1_ig <= -1.0) else None
+                    res_dual = res_0925
+                    if res_dual is None and (-1.0 < op1_ig <= 2.5) and (lo1_ig <= -1.0):
+                        res_dual = _run_p4_entry(c0_q_ig * 0.99)
 
-                            # 组合判定 (供主表与买点对照复用)
-                            c08_ok = (amt_yi_ig >= 1.8) and (1.4 <= vr5_ig <= 3.2) and (3.5 <= turn_ig <= 12.0) and (pct_ig >= 4.0) and (not gong_ig)
-                            c25_ok = (amt_yi_ig >= 2.0) and (1.5 <= vr5_ig <= 3.5) and (3.5 <= turn_ig <= 12.0) and ma60_ok_ig and (zt90_ig >= 1) and (shd_ig <= 2.5) and (not gong_ig)
+                    if (res_0925 is not None) or (res_dual is not None):
+                        pass_pcts = [pc for pc in P4_PURE_PCTS if pct_ig >= pc / 10.0]
+                        pass_turns = [tn for tn in P4_PURE_TURNS if turn_ig >= tn / 10.0]
+                        pass_amps = [0, 40] if amp20_ig >= 4.0 else [0]
+                        pass_bodies = [0, 1] if pure_body_ok else [0]
 
-                            if res_0925 is not None:
-                                rt0, dy0, mf0 = res_0925
-                                # A组: 现行P4池内单因子
-                                if hit_p4:
-                                    ig_acc_add(ig_acc, f"S|A00_CUR_BASE|{yr_ig}", rt0, dy0, mf0)
-                                    ig_acc_add(ig_acc, f"C|C01_CUR_BASE|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 1.2: ig_acc_add(ig_acc, f"S|A01_AMT_120M|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 1.8: ig_acc_add(ig_acc, f"S|A02_AMT_180M|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 2.5: ig_acc_add(ig_acc, f"S|A03_AMT_250M|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 4.0: ig_acc_add(ig_acc, f"S|A04_AMT_400M|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig < 1.0:  ig_acc_add(ig_acc, f"S|A05_AMT_LT100M_BAD|{yr_ig}", rt0, dy0, mf0)
-                                    if turn_ig >= 3.5:   ig_acc_add(ig_acc, f"S|A06_TURN_GE35|{yr_ig}", rt0, dy0, mf0)
-                                    if vr5_ig >= 1.45:   ig_acc_add(ig_acc, f"S|A07_VR5_GE145|{yr_ig}", rt0, dy0, mf0)
-                                    if pct_ig >= 4.2:    ig_acc_add(ig_acc, f"S|A08_PCT_GE42|{yr_ig}", rt0, dy0, mf0)
-                                    if pct_ig >= 5.0:    ig_acc_add(ig_acc, f"S|A09_PCT_GE50|{yr_ig}", rt0, dy0, mf0)
-                                    if shd_ig <= 2.0 and body_ig >= 2.5: ig_acc_add(ig_acc, f"S|A10_SHD_LE20|{yr_ig}", rt0, dy0, mf0)
-                                    if zt90_ig >= 1:     ig_acc_add(ig_acc, f"S|A11_ZT90_GE1|{yr_ig}", rt0, dy0, mf0)
-                                    if amp20_ig >= 4.0:  ig_acc_add(ig_acc, f"S|A12_AMP20_GE40|{yr_ig}", rt0, dy0, mf0)
-                                    if atr_ig >= 3.5:    ig_acc_add(ig_acc, f"S|A13_ATR_GE35|{yr_ig}", rt0, dy0, mf0)
-                                    if ma60_ok_ig:       ig_acc_add(ig_acc, f"S|A14_ABV_MA60|{yr_ig}", rt0, dy0, mf0)
-                                    if dd250_ig <= 35.0: ig_acc_add(ig_acc, f"S|A15_DD250_LE35|{yr_ig}", rt0, dy0, mf0)
-                                    if strong_ch_ig:     ig_acc_add(ig_acc, f"S|A16_STRONG_CHAR|{yr_ig}", rt0, dy0, mf0)
-                                    if no_soft_only_ig:  ig_acc_add(ig_acc, f"S|A17_NO_SOFT_ONLY|{yr_ig}", rt0, dy0, mf0)
-                                    if l_up_ig:          ig_acc_add(ig_acc, f"S|A18_LIGHT_UP|{yr_ig}", rt0, dy0, mf0)
-                                    if ov05_ig <= 10.0:  ig_acc_add(ig_acc, f"S|A19_OV05_LE10|{yr_ig}", rt0, dy0, mf0)
-                                    if 30.0 <= mv_est_ig <= 180.0: ig_acc_add(ig_acc, f"S|A20_MV_30_180|{yr_ig}", rt0, dy0, mf0)
+                        if res_0925 is not None:
+                            rt0, dy0, mf0 = res_0925
+                            for pc in pass_pcts:
+                                for tn in pass_turns:
+                                    for am in pass_amps:
+                                        for pb in pass_bodies:
+                                            ig_acc_add(ig_acc, f"G0925|{pc}|{tn}|{am}|{pb}|{yr_ig}", rt0, dy0, mf0)
 
-                                    # 现行微调组合 C02~C07
-                                    if amt_yi_ig >= 1.5 and pct_ig >= 4.0:
-                                        ig_acc_add(ig_acc, f"C|C02_CUR_AMT15_PCT4|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 2.0 and ma60_ok_ig and shd_ig <= 2.5:
-                                        ig_acc_add(ig_acc, f"C|C03_CUR_AMT20_MA60|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 1.5 and zt90_ig >= 1:
-                                        ig_acc_add(ig_acc, f"C|C04_CUR_AMT15_ZT90|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 1.5 and amp20_ig >= 4.0 and pct_ig >= 4.0:
-                                        ig_acc_add(ig_acc, f"C|C05_CUR_AMT15_AMP4|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 1.5 and strong_ch_ig and l_up_ig:
-                                        ig_acc_add(ig_acc, f"C|C06_CUR_STRONG_CHAR|{yr_ig}", rt0, dy0, mf0)
-                                    if amt_yi_ig >= 2.0 and pct_ig >= 4.2 and ma60_ok_ig and zt90_ig >= 1:
-                                        ig_acc_add(ig_acc, f"C|C07_CUR_STRICT_PACK|{yr_ig}", rt0, dy0, mf0)
+                            ig_acc_add(ig_acc, f"X|B0_BASE|{yr_ig}", rt0, dy0, mf0)
+                            if pct_ig >= 4.2 and amp20_ig >= 4.0 and ov05_ig <= 10.0:
+                                ig_acc_add(ig_acc, f"X|B1_P42_A40_OV10|{yr_ig}", rt0, dy0, mf0)
+                            if pct_ig >= 4.2 and amp20_ig >= 4.0 and zt90_ig >= 1:
+                                ig_acc_add(ig_acc, f"X|B2_P42_A40_ZT90|{yr_ig}", rt0, dy0, mf0)
+                            if pct_ig >= 4.2 and amp20_ig >= 4.0 and (30.0 <= mv_est_ig <= 180.0):
+                                ig_acc_add(ig_acc, f"X|B3_P42_A40_MV|{yr_ig}", rt0, dy0, mf0)
+                            if pct_ig >= 4.2 and turn_ig >= 3.0 and amp20_ig >= 4.0 and ov05_ig <= 10.0:
+                                ig_acc_add(ig_acc, f"X|B4_P42_T30_A40_OV|{yr_ig}", rt0, dy0, mf0)
+                            if pct_ig >= 4.2 and turn_ig >= 3.0 and amp20_ig >= 4.0 and pure_body_ok:
+                                ig_acc_add(ig_acc, f"X|B5_P42_T30_A40_PB|{yr_ig}", rt0, dy0, mf0)
+                            if pct_ig >= 5.0 and amp20_ig >= 4.0 and pure_body_ok:
+                                ig_acc_add(ig_acc, f"X|B6_P50_A40_PB|{yr_ig}", rt0, dy0, mf0)
+                            if pct_ig >= 5.0 and turn_ig >= 3.0 and amp20_ig >= 4.0:
+                                ig_acc_add(ig_acc, f"X|B7_P50_T30_A40|{yr_ig}", rt0, dy0, mf0)
+                            if turn_ig >= 3.5 and amp20_ig >= 4.0 and pure_body_ok:
+                                ig_acc_add(ig_acc, f"X|B8_T35_A40_PB|{yr_ig}", rt0, dy0, mf0)
 
-                                # B组: 松绑四道慢牛枷锁单因子对照
-                                ig_acc_add(ig_acc, f"S|B00_SUPER_ALL|{yr_ig}", rt0, dy0, mf0)
-                                if scr_ig <= 16.0: ig_acc_add(ig_acc, f"S|B01_SCR_LE16|{yr_ig}", rt0, dy0, mf0)
-                                if scr_ig <= 12.0: ig_acc_add(ig_acc, f"S|B02_SCR_LE12|{yr_ig}", rt0, dy0, mf0)
-                                if 8.0 <= scr_ig <= 16.0: ig_acc_add(ig_acc, f"S|B03_SCR_8_16|{yr_ig}", rt0, dy0, mf0)
-                                if scr_ig >= 14.0: ig_acc_add(ig_acc, f"S|B04_SCR_GE14|{yr_ig}", rt0, dy0, mf0)
-                                if 1.5 <= vr5_ig <= 3.5: ig_acc_add(ig_acc, f"S|B05_VR5_15_35|{yr_ig}", rt0, dy0, mf0)
-                                if 1.8 <= vr5_ig <= 4.0: ig_acc_add(ig_acc, f"S|B06_VR5_18_40|{yr_ig}", rt0, dy0, mf0)
-                                if vr5_ig >= 2.0: ig_acc_add(ig_acc, f"S|B07_VR5_GE20|{yr_ig}", rt0, dy0, mf0)
-                                if 3.5 <= turn_ig <= 12.0: ig_acc_add(ig_acc, f"S|B08_TURN_35_12|{yr_ig}", rt0, dy0, mf0)
-                                if 5.0 <= turn_ig <= 15.0: ig_acc_add(ig_acc, f"S|B09_TURN_5_15|{yr_ig}", rt0, dy0, mf0)
-                                if 6.0 <= turn_ig <= 18.0: ig_acc_add(ig_acc, f"S|B10_TURN_6_18|{yr_ig}", rt0, dy0, mf0)
-                                if True: ig_acc_add(ig_acc, f"S|B11_ALLOW_GONG|{yr_ig}", rt0, dy0, mf0)
-                                if gong_ig: ig_acc_add(ig_acc, f"S|B12_ONLY_GONG|{yr_ig}", rt0, dy0, mf0)
-                                if amt_yi_ig >= 2.0: ig_acc_add(ig_acc, f"S|B13_SUPER_AMT200|{yr_ig}", rt0, dy0, mf0)
-                                if amt_yi_ig >= 3.0: ig_acc_add(ig_acc, f"S|B14_SUPER_AMT300|{yr_ig}", rt0, dy0, mf0)
+                            r06_ok = (pct_ig >= 4.2 and amp20_ig >= 4.0)
+                            r09_ok = (r06_ok and turn_ig >= 3.0)
+                            r11_ok = (r09_ok and pure_body_ok)
+                            if r06_ok and dates[i] >= "2026-09-15" and len(ig_samples) < 6:
+                                ig_samples.append({
+                                    "sig_date": dates[i], "code": code, "name": name,
+                                    "tag": "R11全4核" if r11_ok else ("R09三核" if r09_ok else "R06双核"),
+                                    "amt_yi": round(amt_yi_ig, 2), "pct": round(pct_ig, 1),
+                                    "turn": round(turn_ig, 1), "amp20": round(amp20_ig, 1),
+                                    "shd": round(shd_ig, 1), "mfe3": round(mf0, 1), "ret": round(rt0, 2),
+                                })
 
-                                # C组: 点火提速多因子组合 C08~C28
-                                if c08_ok:
-                                    ig_acc_add(ig_acc, f"C|C08_IGN_BALANCED|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 2.5) and (1.5 <= vr5_ig <= 3.5) and (4.0 <= turn_ig <= 14.0) and (pct_ig >= 4.2) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C09_IGN_AMT25_ACT|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 3.0) and (1.5 <= vr5_ig <= 3.5) and (3.5 <= turn_ig <= 12.0) and ma60_ok_ig and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C10_IGN_AMT30_MA60|{yr_ig}", rt0, dy0, mf0)
-                                if (scr_ig <= 16.0) and (amt_yi_ig >= 1.5) and (1.4 <= vr5_ig <= 3.5) and (3.5 <= turn_ig <= 12.0) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C11_IGN_SCR16_LOCK|{yr_ig}", rt0, dy0, mf0)
-                                if (scr_ig <= 12.0) and (amt_yi_ig >= 1.5) and (1.4 <= vr5_ig <= 3.5) and (3.0 <= turn_ig <= 12.0) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C12_IGN_SCR12_ULTRA|{yr_ig}", rt0, dy0, mf0)
-                                if (scr_ig <= 16.0) and (amt_yi_ig >= 1.5) and (1.4 <= vr5_ig <= 3.5) and (zt90_ig >= 1) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C13_IGN_SCR16_ZT90|{yr_ig}", rt0, dy0, mf0)
-                                if (scr_ig <= 16.0) and (amt_yi_ig >= 1.8) and (3.5 <= turn_ig <= 12.0) and ma60_ok_ig and (pct_ig >= 4.2) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C14_IGN_SCR16_MA60|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 1.8) and (1.5 <= vr5_ig <= 3.5) and (3.5 <= turn_ig <= 12.0) and (zt90_ig >= 1) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C15_IGN_NOSCR_ZT90|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 1.8) and (1.5 <= vr5_ig <= 3.5) and (amp20_ig >= 4.2) and (pct_ig >= 4.2) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C16_IGN_NOSCR_AMP4|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 2.0) and (1.5 <= vr5_ig <= 3.5) and (pct_ig >= 4.5) and (shd_ig <= 2.0) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C17_IGN_PURE_BODY|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 1.8) and (1.4 <= vr5_ig <= 3.5) and strong_ch_ig and l_up_ig and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C18_IGN_STRONG_QI|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 2.0) and (1.5 <= vr5_ig <= 3.5) and (4.0 <= turn_ig <= 14.0):
-                                    ig_acc_add(ig_acc, f"C|C19_IGN_ALLOW_GONG|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 2.0) and (2.0 <= vr5_ig <= 4.5) and (4.0 <= turn_ig <= 15.0) and ma60_ok_ig and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C20_IGN_VOL_SURGE|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 2.0) and (ov05_ig <= 10.0) and (dd250_ig <= 35.0) and (1.4 <= vr5_ig <= 3.5) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C21_IGN_SHALLOW_RES|{yr_ig}", rt0, dy0, mf0)
-                                if (scr_ig <= 16.0) and (ov05_ig <= 10.0) and (amt_yi_ig >= 1.5) and (pct_ig >= 4.0) and (shd_ig <= 2.5) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C22_IGN_VCP_BREAK|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 2.5) and (5.0 <= turn_ig <= 15.0) and (zt90_ig >= 1) and ma60_ok_ig and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C23_IGN_FAST_TURN|{yr_ig}", rt0, dy0, mf0)
-                                if (scr_ig <= 16.0) and c25_ok:
-                                    ig_acc_add(ig_acc, f"C|C24_IGN_ELITE_ALL|{yr_ig}", rt0, dy0, mf0)
-                                if c25_ok:
-                                    ig_acc_add(ig_acc, f"C|C25_IGN_ELITE_NOSCR|{yr_ig}", rt0, dy0, mf0)
-                                if (r0_ig >= 78.0) and (amt_yi_ig >= 1.8) and (1.4 <= vr5_ig <= 3.5) and (3.5 <= turn_ig <= 12.0) and (pct_ig >= 4.0) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C26_IGN_R0_78|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 1.5) and (1.3 <= vr5_ig <= 3.5) and (3.0 <= turn_ig <= 12.0) and (pct_ig >= 4.0) and (dd250_ig <= 40.0) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C27_IGN_AMT15_SW5|{yr_ig}", rt0, dy0, mf0)
-                                if (amt_yi_ig >= 4.0) and (1.5 <= vr5_ig <= 3.5) and ma60_ok_ig and (pct_ig >= 4.0) and (not gong_ig):
-                                    ig_acc_add(ig_acc, f"C|C28_IGN_BIG_CAP400|{yr_ig}", rt0, dy0, mf0)
+                        if res_dual is not None:
+                            rtd, dyd, mfd = res_dual
+                            for pc in pass_pcts:
+                                for tn in pass_turns:
+                                    for am in pass_amps:
+                                        for pb in pass_bodies:
+                                            ig_acc_add(ig_acc, f"GDUAL|{pc}|{tn}|{am}|{pb}|{yr_ig}", rtd, dyd, mfd)
 
-                                # 抽检2026年近3个月新点火配方实盘选股样本
-                                if (c08_ok or c25_ok) and dates[i] >= "2026-09-15" and len(ig_samples) < 6:
-                                    ig_samples.append({
-                                        "sig_date": dates[i], "code": code, "name": name,
-                                        "tag": "C25铁血" if c25_ok else "C08均衡",
-                                        "amt_yi": round(amt_yi_ig, 2), "turn": round(turn_ig, 1),
-                                        "vr5": round(vr5_ig, 2), "pct": round(pct_ig, 1),
-                                        "scr": round(scr_ig, 1), "mfe3": round(mf0, 1), "ret": round(rt0, 2),
-                                    })
-
-                            # 买点对照 M0~M9
-                            if hit_p4:
-                                if res_0925 is not None: ig_acc_add(ig_acc, f"B|M0_CUR_0925|{yr_ig}", *res_0925)
-                                if res_pb is not None:   ig_acc_add(ig_acc, f"B|M1_CUR_DIPFULL|{yr_ig}", *res_pb)
-                                if res_shal is not None: ig_acc_add(ig_acc, f"B|M2_CUR_SHALLOW|{yr_ig}", *res_shal)
-                                if res_redh is not None: ig_acc_add(ig_acc, f"B|M3_CUR_RED_HOLD|{yr_ig}", *res_redh)
-                            if c08_ok:
-                                if res_0925 is not None: ig_acc_add(ig_acc, f"B|M4_IGN_0925|{yr_ig}", *res_0925)
-                                if res_pb is not None:   ig_acc_add(ig_acc, f"B|M5_IGN_DIPFULL|{yr_ig}", *res_pb)
-                                if res_shal is not None: ig_acc_add(ig_acc, f"B|M6_IGN_SHALLOW|{yr_ig}", *res_shal)
-                                if res_redh is not None: ig_acc_add(ig_acc, f"B|M7_IGN_RED_HOLD|{yr_ig}", *res_redh)
-                            if c25_ok:
-                                if res_0925 is not None: ig_acc_add(ig_acc, f"B|M8_ELITE_0925|{yr_ig}", *res_0925)
-                                if res_shal is not None: ig_acc_add(ig_acc, f"B|M9_ELITE_SHALLOW|{yr_ig}", *res_shal)
-
-                            # 重点股病理切片 (韩建河山 / 三力制药等)
-                            if hit_p4 and (code in AUDIT_FOCUS_STOCKS) and dates[i] >= "2025-01-01" and len(focus_hist) < 8:
-                                ref_res = res_0925 or res_pb or res_shal or res_redh
-                                if ref_res is not None:
-                                    focus_hist.append({
-                                        "code": code, "name": name, "sig_date": dates[i],
-                                        "amt_yi": round(amt_yi_ig, 2), "turn": round(turn_ig, 1),
-                                        "vr5": round(vr5_ig, 2), "pct": round(pct_ig, 1),
-                                        "scr": round(scr_ig, 1), "ma60_ok": ma60_ok_ig, "zt90": zt90_ig,
-                                        "mfe3": round(ref_res[2], 1), "ret": round(ref_res[0], 2),
-                                        "c08_act": "✅保留" if c08_ok else "⛔拦截",
-                                        "c25_act": "✅保留" if c25_ok else "⛔拦截",
-                                    })
+                        if (code in AUDIT_FOCUS_STOCKS) and dates[i] >= "2025-01-01" and len(focus_hist) < 8:
+                            ref_r = res_0925 or res_dual
+                            r06_f = (pct_ig >= 4.2 and amp20_ig >= 4.0)
+                            r09_f = (r06_f and turn_ig >= 3.0)
+                            r11_f = (r09_f and pure_body_ok)
+                            focus_hist.append({
+                                "code": code, "name": name, "sig_date": dates[i],
+                                "amt_yi": round(amt_yi_ig, 2), "pct": round(pct_ig, 1),
+                                "turn": round(turn_ig, 1), "amp20": round(amp20_ig, 1),
+                                "shd": round(shd_ig, 1), "mfe3": round(ref_r[2], 1), "ret": round(ref_r[0], 2),
+                                "r06_act": "✅保留" if r06_f else "⛔拦截",
+                                "r09_act": "✅保留" if r09_f else "⛔拦截",
+                                "r11_act": "✅保留" if r11_f else "⛔拦截",
+                            })
 
             if not (hit_p1 or hit_p2 or hit_p4):
                 continue
@@ -3415,7 +3487,7 @@ def run_shard_or_standalone(cli_cfg):
                 round(ret_p1b, 3) if ret_p1b is not None else None, int(dy_open_sw3) if ret_p1b is not None else 0,
                 round(ret_p2b, 3) if ret_p2b is not None else None, int(dy_open_sw3) if ret_p2b is not None else 0,
                 round(ret_p4b, 3) if ret_p4b is not None else None, int(dy_open_sw3) if ret_p4b is not None else 0,
-                t1_p1_leg, t1_p2_leg, t1_p4_leg, t1_w02_leg, t2_wash_leg, p4_deep6_leg,
+                t1_p1_leg, t1_p2_leg, t1_p4_leg, t1_w02_leg, t2_wash_leg, p4_deep6_leg, p4_feat_bits,
             ])
 
             # ========== 1. 双共振与三大战线正面对决独立统计（零互相吞票） ==========
