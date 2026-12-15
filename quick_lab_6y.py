@@ -243,8 +243,8 @@ def load_vault_unbiased_candidates(vault_dir: Path, start_year: int = 2021):
         # 当日 [攻] / [突] 透支近似 + 大顶压制
         has_gong = (~is_zt) & (c > o) & (pct >= 4.5) & (upper_shd < 0.22) & (hold_rate >= 0.72) & (c > ref_hhv_c5) & (c > ma5) & (ma5 >= ma10) & (ma10 >= ma20)
         has_tu = (~is_zt) & (c > o) & (pct >= 2.5) & (pct <= 6.8) & (upper_shd < 0.25) & (c > ref_h20) & (gain60 <= 32.0)
-        m120_prev5 = pd.Series(ma120).shift(5).fillna(ma120).to_numpy(dtype=np.float64)
-        m250_prev5 = pd.Series(ma250).shift(5).fillna(ma250).to_numpy(dtype=np.float64)
+        m120_prev5 = np.concatenate((ma120[:5], ma120[:-5])) if n > 5 else ma120.copy()
+        m250_prev5 = np.concatenate((ma250[:5], ma250[:-5])) if n > 5 else ma250.copy()
         big_press = (
             ((ma120 > c) & (ma120 < m120_prev5) & ((ma120 - c) / np.maximum(c, 0.01) < 0.05))
             | ((ma250 > c) & (ma250 < m250_prev5) & ((ma250 - c) / np.maximum(c, 0.01) < 0.05))
@@ -710,11 +710,14 @@ def main():
     df_uni = pd.DataFrame(uni_rows)
     # 按训练期无偏打分排序（完全偷看不到 2024~2026 盲测数据！）
     df_train_top = df_uni[df_uni["训练PF"] >= 1.50].copy()
+    if df_train_top.empty:
+        df_train_top = df_uni.copy()
     df_train_top["_tr_score"] = df_train_top["训练21-23%"] + df_train_top["训练PF"] * 25.0
     df_train_top = df_train_top.sort_values("_tr_score", ascending=False).drop(columns=["_tr_score"]).head(15)
 
     # 按全周期真实冲击滑点 M2 综合排名 Top 15
-    df_m2_top = df_uni[(df_uni["M2_DD%"] >= -20.0) & (df_uni["盲测PF"] >= 1.35)].sort_values(
+    _m2_sub = df_uni[(df_uni["M2_DD%"] >= -20.0) & (df_uni["盲测PF"] >= 1.35)]
+    df_m2_top = (_m2_sub if not _m2_sub.empty else df_uni).sort_values(
         ["高原邻域均%", "M2_6年%"], ascending=False
     ).head(15)
 
