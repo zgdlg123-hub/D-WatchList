@@ -1,24 +1,24 @@
 ================================================================
 🩺 D-WatchList V47.6 云端升级与运行排查报告 (GitHub Releases TXT)
 ================================================================
-生成时间(北京): 2026-12-16 02:00:50
+生成时间(北京): 2026-12-16 02:30:55
 生效配置版本  : V47.6_DUAL_STICKY_P1_PURE1B_ISO_SSOT (core=V47.6)
-Git Commit SHA: f8c1081 | 触发源: workflow_dispatch | 模式: watch_only
+Git Commit SHA: 46867cf | 触发源: workflow_dispatch | 模式: screen_and_watch
 仓库标识      : zgdlg123-hub/D-WatchList
 ----------------------------------------------------------------
 【1. 静态网页编译与缓存穿透自检】
-  docs/index.html 体积 : 2280.9 KB (✅ 正常)
-  docs/data.json  体积 : 236.5 KB | 总入池行数: 12 只
+  docs/index.html 体积 : 2284.9 KB (✅ 正常)
+  docs/data.json  体积 : 237.7 KB | 总入池行数: 12 只
   模板占位符替换完整性 : ✅ 100% 替换干净
   V47.6 新界面DOM就绪  : ✅ 双排吸顶工具栏(v476StickyDualBar) + 持仓纪律栏 + 真2x2四宫格 + 精炼右胶囊已编译写入
 ----------------------------------------------------------------
 【2. 纯三线选股与盘口状态快照】
   交易基准日 : 2026-12-15 | 时段: AFTER_HOURS | 上证: 3627.56 (-0.14%)
-  P1首板回踩 : 可用 1 只 / 观察 3 只
+  P1首板回踩 : 可用 0 只 / 观察 1 只
   P2跳空强势 : 可用 0 只 / 观察 0 只
-  P3起势主线 : 可用 1 只 / 观察 4 只
+  P3起势主线 : 可用 0 只 / 观察 0 只
   明暗盘覆盖 : 明暗盘 12/12 (最新时间戳: 2026-12-15 14:09:56)
-  计算耗时   : 8.6 秒 (缓存复用 0 只 / 精算 12 只)
+  计算耗时   : 15.7 秒 (缓存复用 0 只 / 精算 11 只)
 ----------------------------------------------------------------
 【Gate-V47.6 十关单一真源(SSOT)门禁核验记录】
 配置版本: V47.6_DUAL_STICKY_P1_PURE1B_ISO_SSOT
@@ -27,7 +27,7 @@ Git Commit SHA: f8c1081 | 触发源: workflow_dispatch | 模式: watch_only
   [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py)
   [PASS] dashboard_template.html 占位符严格唯一 (DATA=1, REPO=1)，永久杜绝二次替换炸脚本
   [PASS] dashboard_template.html <script> 与 </script> 标签严格成对零截断 (open=3, close=3)
-  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,428,606 chars))
+  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,431,486 chars))
   [PASS] core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取
   [PASS] watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V47.6
   [PASS] watch_dashboard.py 已将 strategy_rules 打包下发至 data.json

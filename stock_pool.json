@@ -22,9 +22,10 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:04",
-    "intraday_last_hm": "01:38",
+    "intraday_last_hm": "02:31",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 16
+    "intraday_hit_count": 17,
+    "exec_date": "2026-12-16"
   },
   {
     "code": "002674",
@@ -49,7 +50,8 @@
     "intraday_last_hm": "09:35",
     "intraday_dropped_hm": "07:17",
     "intraday_hit_count": 9,
-    "today_rescan_hit": true
+    "today_rescan_hit": true,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "002803",
@@ -73,7 +75,8 @@
     "intraday_first_hm": "15:21",
     "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "07:17",
-    "intraday_hit_count": 9
+    "intraday_hit_count": 9,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "600057",
@@ -108,7 +111,8 @@
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 6.12,
-    "fl_r0_score": 56.8
+    "fl_r0_score": 56.8,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "002010",
@@ -160,7 +164,8 @@
     "fl_line": "P1_ZT_LOW",
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 4.73,
-    "fl_r0_score": 61.1
+    "fl_r0_score": 61.1,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "600546",
@@ -195,7 +200,8 @@
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 11.01,
-    "fl_r0_score": 57.7
+    "fl_r0_score": 57.7,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "002497",
@@ -220,7 +226,8 @@
     "intraday_last_hm": "08:58",
     "intraday_dropped_hm": "",
     "intraday_hit_count": 15,
-    "is_p1p2_dual": false
+    "is_p1p2_dual": false,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "600821",
@@ -273,7 +280,8 @@
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 5.4,
     "fl_r0_score": 70.6,
-    "is_p1p2_dual": true
+    "is_p1p2_dual": true,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "000572",
@@ -326,7 +334,8 @@
       "COND_F05_LOCK"
     ],
     "sys2_score": 90.7,
-    "is_p1p2_dual": false
+    "is_p1p2_dual": false,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "600210",
@@ -361,7 +370,8 @@
     "fl_line": "P4_QUAD_K3",
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 6.74,
-    "fl_r0_score": 48.3
+    "fl_r0_score": 48.3,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "603588",
@@ -393,7 +403,8 @@
     "signal_stop": 9.15,
     "signal_word": "四核2级·正交启",
     "signal_reason": "主图+强弱雷达",
-    "is_p1p2_dual": false
+    "is_p1p2_dual": false,
+    "exec_date": "2026-12-15"
   },
   {
     "code": "600367",
@@ -417,6 +428,7 @@
     "intraday_first_hm": "09:36",
     "intraday_last_hm": "00:00",
     "intraday_dropped_hm": "07:17",
-    "intraday_hit_count": 14
+    "intraday_hit_count": 14,
+    "exec_date": "2026-12-15"
   }
 ]
