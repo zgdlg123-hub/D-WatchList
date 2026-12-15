@@ -1,0 +1,54 @@
+name: 微信全自动战报与报错提醒 (PushPlus)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/notify_wechat.yml'
+      - '.github/scripts/notify_wechat.py'
+  workflow_run:
+    workflows:
+      - "V28.3 三核实战选股与盯盘（超短圣杯 × 四核波段 × 首板纯锁）"
+      - "V26.2 6年穿越牛熊三系统全矩阵回测（20路并发·发行TXT下载）"
+      - "📱 云端免费编译安卓 APP（双核驾驶舱 .apk）"
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      test_msg:
+        description: "立即发送一条微信连通测试消息"
+        required: false
+        default: "V3全自动中枢 + 微信提醒已打通！"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  notify-wechat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: 极速浅克隆通知脚本
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 发送微信战报 / 报错提醒 (PushPlus)
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TEST_MSG: ${{ github.event.inputs.test_msg }}
+          WR_NAME: ${{ github.event.workflow_run.name }}
+          WR_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          WR_RUN_ID: ${{ github.event.workflow_run.id }}
+          WR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WR_COMMIT_MSG: ${{ github.event.workflow_run.head_commit.message }}
+          WR_HTML_URL: ${{ github.event.workflow_run.html_url }}
+        run: python3 .github/scripts/notify_wechat.py
