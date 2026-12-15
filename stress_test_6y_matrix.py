@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-D-WatchList V47.6+ 6年全主板「真实交易压力测试 × 22组多维正交PK矩阵」独立引擎
-(stress_test_6y_matrix.py · 100% 物理隔离实盘代码与账本 · 纯本地 Parquet 秒读)
+D-WatchList V47.6+ 6年全主板「二轮精测 · 冠军 S04 纯09:25竞价 24组深度压力与因子PK矩阵」
+(stress_test_6y_matrix.py · V2.0 · 100% 物理隔离实盘代码与账本 · 纯本地 Parquet 秒读)
 
-核心验证维度：
-1. 仓位与基准对照：2仓(50%) / 3仓(33%) / 1仓(100%) / 纯09:25竞价
-2. 真实交易地狱压力测试：标准0.20%费 vs 实盘滑点(买+0.3%/卖-0.3%) vs 地狱摩擦(费0.45%+±0.5%滑点)
-   vs 手动漏单30%(5种子蒙特卡洛) vs 反面教材(高开接盘+死扛不止损)
-3. 纯三线单线拆解：P1首板 / P2跳空 / P3起势(P4) / P1+P2掐尖
-4. 止盈卖半与止损参数优化：卖半+2.5%/+3.5%/+5.0%/不卖半，止损-2.5%/-3.0%/-4.0%
-5. V2.2 行业与财务基本面叠加：剔除财报亏损 / 低估值正ROE / 小盘(<50亿) / 中大盘(>=50亿)
-6. 附：2021~2026 逐年牛熊收益明细 + 6年分行业胜率红黑榜（Top 15 高频行业）
+二轮精测核心聚焦（围绕一轮唯一 6/6 全红冠军 S04 纯09:25竞价不接回踩）：
+A. S04 仓位与全谱系滑点/漏单验真：
+   - 2仓/3仓/1仓 0滑点基准
+   - 贴近实盘「竞价限价买(0买滑)+卖出(-0.3%滑)」
+   - 严苛双边滑点(买+0.3%/卖-0.3%) 2仓 & 3仓
+   - 地狱摩擦(费0.45%+买+0.5%/卖-0.5%)
+   - 手慢漏单30% + 双边滑点(5种子蒙特卡洛)
+B. 纯 09:25 竞价下 P1首板 / P2跳空 / P3起势 / 剔P1组合 的单线6年逐年表现（0滑点 vs ±0.3%双边滑点双对照）
+C. S04 叠加低估值或正ROE、剔除电子/机械弱势行业、双因子合体、小盘、卖半参数优化（0滑点 & ±0.3%滑点双对照）
+D. 输出：24组总榜 + 全核心组 2021~2026 逐年牛熊拆解 + S04纯竞价分行业红黑榜 + 纯竞价四线贡献拆解
 """
 
 import argparse
@@ -150,7 +152,7 @@ def load_vault_all(vault_dir: Path, start_year: int = 2021):
             if gi_sig is not None and (gi_buy - gi_sig) > 3:
                 continue
 
-            # 四重纯首板防二板硬闸：若 T0 前一日也是涨停或涨>=9.5%，绝不允许挂 P1
+            # 四重纯首板防二板硬闸
             prev_pct = (c[k - 1] / c[k - 2] - 1.0) * 100.0 if (k >= 2 and c[k - 2] > 0) else 0.0
             is_2b_or_more = bool(is_zt[k - 1]) or (prev_pct >= 9.5)
             has_p1 = bool(bits & 1) and (not is_2b_or_more)
@@ -355,7 +357,7 @@ def run_scenario(
     friction_pct: float = 0.20,
     buy_slip_pct: float = 0.0,
     sell_slip_pct: float = 0.0,
-    allow_pullback: bool = True,
+    allow_pullback: bool = False,
     max_open_pct: float = 0.5,
     split_half_pct: float = 3.5,
     use_split_half: bool = True,
@@ -366,7 +368,7 @@ def run_scenario(
     fund_filter=None,
     miss_rate: float = 0.0,
     seed: int = 42,
-    collect_industry_stats: bool = False,
+    collect_details: bool = False,
 ):
     rng = random.Random(seed)
     n_days = len(all_dates)
@@ -376,6 +378,7 @@ def run_scenario(
     trades = []
     equity_curve = np.full(n_days, init_cap, dtype=np.float64)
     ind_stats = defaultdict(lambda: [0, 0, 0.0, 0.0, 0.0])
+    line_stats = defaultdict(lambda: [0, 0, 0.0, 0.0, 0.0])
 
     for t in range(n_days):
         still_active = []
@@ -461,16 +464,17 @@ def run_scenario(
                 gross_ret = net_ret + friction_pct
                 trades.append((all_dates[t], all_dates[exit_gidx], cd["code"], cd["line"], net_ret, gross_ret, hdays))
 
-                if collect_industry_stats:
+                if collect_details:
                     ind = (fund_map.get(cd["code"]) or {}).get("industry") or "未分类"
-                    rec = ind_stats[ind]
-                    rec[0] += 1
-                    if net_ret > 0:
-                        rec[1] += 1
-                        rec[3] += net_ret
-                    else:
-                        rec[4] += abs(net_ret)
-                    rec[2] += net_ret
+                    for bucket, key in ((ind_stats, ind), (line_stats, cd["line"])):
+                        rec = bucket[key]
+                        rec[0] += 1
+                        if net_ret > 0:
+                            rec[1] += 1
+                            rec[3] += net_ret
+                        else:
+                            rec[4] += abs(net_ret)
+                        rec[2] += net_ret
 
         pos_val = 0.0
         for pos in active:
@@ -487,7 +491,7 @@ def run_scenario(
 
     n_tr = len(trades)
     if n_tr == 0:
-        return {"name": name, "n": 0, "ind_stats": ind_stats}
+        return {"name": name, "n": 0, "ind_stats": ind_stats, "line_stats": line_stats}
 
     net_rets = np.array([x[4] for x in trades], dtype=np.float64)
     gross_rets = np.array([x[5] for x in trades], dtype=np.float64)
@@ -565,11 +569,33 @@ def run_scenario(
         "pos_yrs": pos_yrs,
         "tot_yrs": len(yr_rets),
         "ind_stats": ind_stats,
+        "line_stats": line_stats,
     }
 
 
+def _is_low_val_or_pos_roe(f: dict) -> bool:
+    if bool(f.get("is_low_val", False)):
+        return True
+    roe = f.get("roe", np.nan)
+    return (not np.isnan(roe)) and float(roe) > 0.0
+
+
+def _not_weak_elec_mech(f: dict) -> bool:
+    ind = str(f.get("industry") or "")
+    return ("电子" not in ind) and ("机械" not in ind)
+
+
+def _dual_good_filter(f: dict) -> bool:
+    return _is_low_val_or_pos_roe(f) and _not_weak_elec_mech(f)
+
+
+def _small_cap_no_weak(f: dict) -> bool:
+    mv = float(f.get("float_mv") or 0.0)
+    return (0.0 < mv < 50.0) and _not_weak_elec_mech(f)
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="D-WatchList 6年全主板真实交易22组压力测试与正交PK引擎")
+    parser = argparse.ArgumentParser(description="D-WatchList 二轮精测 · S04纯09:25竞价24组深度压力与因子PK引擎")
     parser.add_argument("--vault-dir", default=os.environ.get("DWL_VAULT_DIR", "market_data_vault"))
     parser.add_argument("--out-report", default="docs/stress_test_6y_report.txt")
     parser.add_argument("--start-year", type=int, default=2021)
@@ -580,39 +606,48 @@ def main(argv=None):
     all_dates, date_to_idx, stock_arrays, daily_candidates, fund_map = load_vault_all(vdir, start_year=args.start_year)
 
     scenarios = [
-        ("S01_基准_2仓50%_标准0.2%费", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, collect_industry_stats=True)),
-        ("S02_稳健_3仓33%_标准0.2%费", dict(slots=3, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0)),
-        ("S03_激进_1仓100%_标准0.2%费", dict(slots=1, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0)),
-        ("S04_纯0925竞价_2仓(不接回踩)", dict(slots=2, friction_pct=0.20, allow_pullback=False)),
-        ("S05_真实手动滑点_2仓(买+0.3/卖-0.3)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30)),
-        ("S06_真实手动滑点_3仓(买+0.3/卖-0.3)", dict(slots=3, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30)),
-        ("S07_地狱摩擦_2仓(费0.45+±0.5滑点)", dict(slots=2, friction_pct=0.45, buy_slip_pct=0.50, sell_slip_pct=0.50)),
-        ("S09_反面_手痒接红开(+3%)+死扛不砍", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, max_open_pct=3.0, close_stop_pct=-9.5)),
-        ("S10_单跑P1首板回踩(2仓·含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allowed_lines={"P1", "P1P2"})),
-        ("S11_单跑P2跳空强势(2仓·含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allowed_lines={"P2", "P1P2"})),
-        ("S12_单跑P3起势(2仓·含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allowed_lines={"P3"})),
-        ("S13_掐尖P1+P2双剑与P2(2仓·含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allowed_lines={"P1P2", "P2"})),
-        ("S14_快卖半+2.5%_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, split_half_pct=2.5)),
-        ("S15_宽卖半+5.0%_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, split_half_pct=5.0)),
-        ("S16_不卖半持满3日_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, use_split_half=False)),
-        ("S17_紧止损-2.5%_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, close_stop_pct=-2.5)),
-        ("S18_宽止损-4.0%_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, close_stop_pct=-4.0)),
-        ("S19_剔除财报亏损股_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, fund_filter=lambda f: not bool(f.get("is_loss", False)))),
-        ("S20_低估值或正ROE_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, fund_filter=lambda f: bool(f.get("is_low_val", False)) or (not np.isnan(f.get("roe", np.nan)) and float(f.get("roe", 0)) > 0))),
-        ("S21_仅做小盘(<50亿)_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, fund_filter=lambda f: 0 < float(f.get("float_mv", 0)) < 50.0)),
-        ("S22_仅做中大盘(>=50亿)_2仓(含滑点)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, fund_filter=lambda f: float(f.get("float_mv", 0)) >= 50.0)),
+        # A. 冠军 S04 纯 09:25 竞价仓位与滑点全谱系压力验真
+        ("R01_S04基准_纯竞价2仓(0.2%费·0滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False, collect_details=True)),
+        ("R02_S04稳健_纯竞价3仓(0.2%费·0滑)", dict(slots=3, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False)),
+        ("R03_S04激进_纯竞价1仓(0.2%费·0滑)", dict(slots=1, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False)),
+        ("R04_S04实盘限价买+卖滑-0.3%(2仓)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.30, allow_pullback=False)),
+        ("R05_S04真实双边滑点2仓(买+0.3/卖-0.3)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False)),
+        ("R06_S04真实双边滑点3仓(买+0.3/卖-0.3)", dict(slots=3, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False)),
+        ("R07_S04地狱摩擦2仓(费0.45+±0.5滑)", dict(slots=2, friction_pct=0.45, buy_slip_pct=0.50, sell_slip_pct=0.50, allow_pullback=False)),
+        # R08 蒙特卡洛 30% 漏单将在下方插入
+        # B. 纯 09:25 竞价下 P1/P2/P3 单线拆解（0滑点限价 vs ±0.3%双边滑点）
+        ("R09_纯竞价_单跑P1首板(0.2%费·0滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False, allowed_lines={"P1", "P1P2"})),
+        ("R10_纯竞价_单跑P1首板(±0.3%双边滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, allowed_lines={"P1", "P1P2"})),
+        ("R11_纯竞价_单跑P2跳空(0.2%费·0滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False, allowed_lines={"P2", "P1P2"})),
+        ("R12_纯竞价_单跑P2跳空(±0.3%双边滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, allowed_lines={"P2", "P1P2"})),
+        ("R13_纯竞价_单跑P3起势(0.2%费·0滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False, allowed_lines={"P3"})),
+        ("R14_纯竞价_单跑P3起势(±0.3%双边滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, allowed_lines={"P3"})),
+        ("R15_纯竞价_P2+P3剔P1(±0.3%双边滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, allowed_lines={"P2", "P3", "P1P2"})),
+        # C. S04 纯竞价叠加低估值/正ROE & 剔除电子/机械弱势行业 & 卖半精调
+        ("R16_S04+低估值或正ROE(0滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False, fund_filter=_is_low_val_or_pos_roe)),
+        ("R17_S04+低估值或正ROE(±0.3%滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, fund_filter=_is_low_val_or_pos_roe)),
+        ("R18_S04+剔电子/机械行业(0滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False, fund_filter=_not_weak_elec_mech)),
+        ("R19_S04+剔电子/机械行业(±0.3%滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, fund_filter=_not_weak_elec_mech)),
+        ("R20_S04+双因子(低估ROE+剔电/机·0滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.0, sell_slip_pct=0.0, allow_pullback=False, fund_filter=_dual_good_filter)),
+        ("R21_S04+双因子(低估ROE+剔电/机·±0.3滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, fund_filter=_dual_good_filter)),
+        ("R22_S04+小盘(<50亿)+剔电/机(±0.3%滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, fund_filter=_small_cap_no_weak)),
+        ("R23_S04+快卖半+2.5%(±0.3%滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, split_half_pct=2.5)),
+        ("R24_S04+宽卖半+5.0%(±0.3%滑)", dict(slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, split_half_pct=5.0)),
     ]
 
     results = []
-    ind_stats_base = None
+    ind_stats_s04 = None
+    line_stats_s04 = None
     for s_name, kwargs in scenarios:
         res = run_scenario(s_name, all_dates, stock_arrays, daily_candidates, fund_map, **kwargs)
         results.append(res)
-        if kwargs.get("collect_industry_stats"):
-            ind_stats_base = res.get("ind_stats")
+        if kwargs.get("collect_details"):
+            ind_stats_s04 = res.get("ind_stats")
+            line_stats_s04 = res.get("line_stats")
 
+    # R08：S04 纯竞价 + 漏单 30% + 双边 ±0.3% 滑点（5 组种子蒙特卡洛平均）
     mc_runs = [
-        run_scenario("S08_mc", all_dates, stock_arrays, daily_candidates, fund_map, slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, miss_rate=0.30, seed=sd)
+        run_scenario("R08_mc", all_dates, stock_arrays, daily_candidates, fund_map, slots=2, friction_pct=0.20, buy_slip_pct=0.30, sell_slip_pct=0.30, allow_pullback=False, miss_rate=0.30, seed=sd)
         for sd in (11, 22, 33, 44, 55)
     ]
     mc_valid = [r for r in mc_runs if r.get("n", 0) > 0]
@@ -620,8 +655,8 @@ def main(argv=None):
         avg_yr = {}
         for yr in sorted(mc_valid[0]["yr_rets"].keys()):
             avg_yr[yr] = round(float(np.mean([r["yr_rets"].get(yr, 0.0) for r in mc_valid])), 1)
-        s08 = {
-            "name": "S08_手慢漏单30%+滑点_2仓(5次均值)",
+        r08 = {
+            "name": "R08_S04漏单30%+±0.3滑_2仓(5次均值)",
             "n": int(round(np.mean([r["n"] for r in mc_valid]))),
             "gross_wr": round(float(np.mean([r["gross_wr"] for r in mc_valid])), 1),
             "net_wr": round(float(np.mean([r["net_wr"] for r in mc_valid])), 1),
@@ -640,56 +675,69 @@ def main(argv=None):
             "pos_yrs": sum(1 for v in avg_yr.values() if v > 0),
             "tot_yrs": len(avg_yr),
         }
-        results.insert(7, s08)
+        results.insert(7, r08)
 
     elapsed = round(time.time() - t0, 1)
 
     lines = [
         "========================================================================",
-        "🔥 D-WatchList V47.6+ 6年全主板「真实交易压力测试 × 22组正交PK矩阵」战报",
+        "🏆 D-WatchList V47.6+ 二轮精测 · 冠军 S04「纯09:25竞价不接回踩」24组PK战报",
         "========================================================================",
         f"生成时间(北京) : {bj_now_str()}",
         f"测试区间与规模 : {all_dates[0]} ~ {all_dates[-1]} ({len(all_dates)}交易日) | {len(stock_arrays)}只主板 | 耗时 {elapsed}s",
-        "核心打假约束   : 100%现金守恒 + 14:55卖出次晨09:25腾槽(零穿越) + 一字跌停卖不出顺延 + 逐日收盘盯市MaxDD + 四重纯首板去二板",
+        "核心打假约束   : 严格纯09:25竞价直入带(零盘中回踩) + 100%现金守恒 + 14:55卖次晨腾槽 + 一字跌停顺延 + 逐日盯市MaxDD + 四重纯首板",
         "",
-        "【一、22组多维正交PK总榜（胜率 / 盈亏比 / 6年复利 / 盯市最大回撤 / 最长连亏）】",
-        f"{'实验组别':<32} | {'笔数':>5} | {'毛胜%':>5} | {'净胜%':>5} | {'均盈/均亏':>12} | {'PF':>4} | {'6年复利%':>8} | {'年化%':>6} | {'MaxDD%':>7} | {'连亏':>3} | {'最差单月':>12} | {'正年'}",
-        "-" * 136,
+        "【一、24组 S04 纯竞价深度精测总榜（胜率 / 均盈均亏 / PF / 6年复利 / 盯市MaxDD / 最长连亏）】",
+        f"{'实验组别':<36} | {'笔数':>5} | {'毛胜%':>5} | {'净胜%':>5} | {'均盈/均亏':>12} | {'PF':>4} | {'6年复利%':>8} | {'年化%':>6} | {'MaxDD%':>7} | {'连亏':>3} | {'最差单月':>12} | {'正年'}",
+        "-" * 140,
     ]
     for r in results:
         if r.get("n", 0) == 0:
-            lines.append(f"{r['name']:<32} |     0 | (无触发成交)")
+            lines.append(f"{r['name']:<36} |     0 | (无触发成交)")
             continue
         wm_s = f"{r['worst_month'][0]}({r['worst_month'][1]:+.1f}%)"
         wl_s = f"+{r['avg_win']:.2f}/{r['avg_loss']:.2f}"
         lines.append(
-            f"{r['name']:<32} | {r['n']:>5} | {r['gross_wr']:>5.1f} | {r['net_wr']:>5.1f} | {wl_s:>12} | "
+            f"{r['name']:<36} | {r['n']:>5} | {r['gross_wr']:>5.1f} | {r['net_wr']:>5.1f} | {wl_s:>12} | "
             f"{r['pf']:>4.2f} | {r['total_ret']:>+8.1f} | {r['cagr']:>+6.1f} | {r['max_dd']:>7.1f} | "
             f"{r['max_streak']:>3} | {wm_s:>12} | {r['pos_yrs']}/{r['tot_yrs']}"
         )
 
-    lines.extend(["", "【二、核心组 2021~2026 逐年牛熊复利拆解（%）】"])
+    lines.extend(["", "【二、全重点组 2021~2026 逐年牛熊复利拆解（%）】"])
     yr_cols = sorted({d[:4] for d in all_dates})
-    hdr = f"{'核心实验组':<32} | " + " | ".join(f"{y:>7}" for y in yr_cols)
+    hdr = f"{'重点实验组':<36} | " + " | ".join(f"{y:>7}" for y in yr_cols)
     lines.append(hdr)
     lines.append("-" * len(hdr))
-    key_prefixes = ("S01_", "S02_", "S05_", "S06_", "S07_", "S08_", "S09_", "S10_", "S11_", "S12_", "S19_", "S20_")
     for r in results:
-        if r.get("n", 0) > 0 and r["name"].startswith(key_prefixes):
+        if r.get("n", 0) > 0:
             vals = " | ".join(f"{r['yr_rets'].get(y, 0.0):>+7.1f}" for y in yr_cols)
-            lines.append(f"{r['name']:<32} | {vals}")
+            lines.append(f"{r['name']:<36} | {vals}")
 
-    if ind_stats_base:
-        ind_rows = []
-        for ind, st in ind_stats_base.items():
+    if line_stats_s04:
+        lines.extend(["", "【三、S04 纯竞价基准（R01）内部各战线真实贡献拆解】"])
+        lines.append(f"{'战线':<10} | {'成交笔数':>6} | {'净胜率%':>7} | {'单笔均盈%':>8} | {'盈亏因子PF':>8}")
+        lines.append("-" * 52)
+        for lk in ("P1P2", "P2", "P3", "P1"):
+            st = line_stats_s04.get(lk)
+            if not st or st[0] == 0:
+                continue
             cnt, w, sret, psum, nsum = st
-            if cnt >= 15 and ind != "未分类":
+            wr = w / cnt * 100.0
+            avg_r = sret / cnt
+            pf_l = psum / nsum if nsum > 0 else 9.99
+            lines.append(f"{lk:<10} | {cnt:>6} | {wr:>7.1f} | {avg_r:>+8.2f} | {pf_l:>8.2f}")
+
+    if ind_stats_s04:
+        ind_rows = []
+        for ind, st in ind_stats_s04.items():
+            cnt, w, sret, psum, nsum = st
+            if cnt >= 10 and ind != "未分类":
                 wr = w / cnt * 100.0
                 avg_r = sret / cnt
                 pf_i = psum / nsum if nsum > 0 else 9.99
                 ind_rows.append((ind, cnt, wr, avg_r, pf_i))
         ind_rows.sort(key=lambda x: (-x[3], -x[2]))
-        lines.extend(["", "【三、6年分行业胜率红黑榜（样本>=15笔，基于S01基准2仓真实成交）】"])
+        lines.extend(["", "【四、S04 纯竞价 6年分行业胜率红黑榜（样本>=10笔）】"])
         lines.append(f"{'行业板块':<14} | {'成交笔数':>6} | {'净胜率%':>7} | {'单笔均盈%':>8} | {'盈亏因子PF':>8}")
         lines.append("-" * 58)
         for ind, cnt, wr, avg_r, pf_i in ind_rows[:12]:
@@ -710,19 +758,20 @@ def main(argv=None):
         r = by_pref.get(k)
         if not r:
             return "无数据"
-        return f"净胜**{r['net_wr']}%** | 6年**{r['total_ret']:+.1f}%** | 回撤{r['max_dd']}% | 连亏{r['max_streak']}笔"
+        return f"净胜**{r['net_wr']}%** | 6年**{r['total_ret']:+.1f}%** | 回撤{r['max_dd']}% | 正年{r['pos_yrs']}/{r['tot_yrs']}"
 
     wx_md = (
-        f"### 🔥 6年真实交易 22组地狱压力测试完工 ({elapsed}s)\n\n"
-        f"- **基准2仓(0.2%费)**：{_fmt('S01')}\n"
-        f"- **真实手动滑点2仓(±0.3%)**：{_fmt('S05')}\n"
-        f"- **地狱摩擦2仓(0.45%费+±0.5%)**：{_fmt('S07')}\n"
-        f"- **手慢漏单30%+滑点2仓**：{_fmt('S08')}\n"
-        f"- **反面(接红开+死扛不止损)**：{_fmt('S09')}\n"
-        f"- **剔除亏损股2仓(含滑点)**：{_fmt('S19')}\n\n"
-        f"> 👉 完整 22 组总榜、逐年牛熊收益与分行业红黑榜已入库 `docs/stress_test_6y_report.txt` 并发布 Release，回 Gemini 发 **「看报告」** 立即深度解读！"
+        f"### 🏆 S04纯竞价二轮 24组精测战报出炉 ({elapsed}s)\n\n"
+        f"- **R01 纯竞价基准(0滑)**：{_fmt('R01')}\n"
+        f"- **R04 限价买+卖滑-0.3%**：{_fmt('R04')}\n"
+        f"- **R05 真实双边滑点(±0.3%)**：{_fmt('R05')}\n"
+        f"- **R07 地狱摩擦(0.45%费+±0.5%)**：{_fmt('R07')}\n"
+        f"- **R17 低估值/正ROE(±0.3%滑)**：{_fmt('R17')}\n"
+        f"- **R19 剔电子/机械(±0.3%滑)**：{_fmt('R19')}\n"
+        f"- **R21 双因子合体(±0.3%滑)**：{_fmt('R21')}\n\n"
+        f"> 👉 完整 24 组总榜 + 逐年牛熊收益 + P1/P2/P3 纯竞价单线拆解已落盘 `docs/stress_test_6y_report.txt`，回 Gemini 发 **「看报告」** 立即深度解读！"
     )
-    send_pushplus("🔥 6年真实交易22组压力测试战报出炉", wx_md)
+    send_pushplus("🏆 S04纯竞价二轮24组精测战报出炉", wx_md)
     return 0
 
 
