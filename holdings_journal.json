@@ -10,15 +10,15 @@
       "buy_price": 9.302,
       "sell_date": "",
       "sell_price": null,
-      "last_price": 9.23,
+      "last_price": 9.24,
       "peak_price": 9.49,
       "max_pct": 2.02,
-      "gross_pct": -0.77,
-      "net_pct": -0.97,
+      "gross_pct": -0.67,
+      "net_pct": -0.87,
       "strategy": "正交高频启·4日撑压闭环(盘中-3.0%硬损/+3%抬保本/触压或+6%高抛)",
       "is_test": false,
       "note": "在持实时追踪中",
-      "updated_at": "2026-12-15 11:04:30"
+      "updated_at": "2026-12-15 11:05:39"
     },
     {
       "id": "TRD_1797228526067_001393",
@@ -308,5 +308,5 @@
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-15 11:04:30"
+  "updated_at": "2026-12-15 11:05:39"
 }
