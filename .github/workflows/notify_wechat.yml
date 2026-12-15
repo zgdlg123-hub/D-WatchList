@@ -12,6 +12,7 @@ on:
       - "V28.3 三核实战选股与盯盘（超短圣杯 × 四核波段 × 首板纯锁）"
       - "V26.2 6年穿越牛熊三系统全矩阵回测（20路并发·发行TXT下载）"
       - "📱 云端免费编译安卓 APP（双核驾驶舱 .apk）"
+      - "📱 云端手机模拟自动验收（Playwright 巡检）"
     types:
       - completed
   workflow_dispatch:
@@ -19,7 +20,7 @@ on:
       test_msg:
         description: "立即发送一条微信连通测试消息"
         required: false
-        default: "V3全自动中枢 + 微信提醒已打通！"
+        default: "V4全自动中枢 + 微信提醒已打通！"
         type: string
 
 permissions:
@@ -36,7 +37,7 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: 发送微信战报 / 报错提醒 (PushPlus)
+      - name: 发送微信战报 / APK直链 / 报错提醒 (PushPlus)
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           GH_TOKEN: ${{ github.token }}

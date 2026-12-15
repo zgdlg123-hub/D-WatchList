@@ -1,0 +1,98 @@
+name: 📱 云端手机模拟自动验收（Playwright 巡检）
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'dashboard_template.html'
+      - 'watch_dashboard.py'
+      - '.github/scripts/mobile_qa_robot.py'
+  workflow_run:
+    workflows:
+      - "V28.3 三核实战选股与盯盘（超短圣杯 × 四核波段 × 首板纯锁）"
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-mobile-qa-robot
+  cancel-in-progress: true
+
+jobs:
+  mobile-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'schedule')
+    steps:
+      - name: 极速拉取最新网页与验收脚本
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 缓存 Playwright 浏览器与依赖（二次运行秒开）
+        id: cache-pw
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.dwl_pw_venv
+          key: dwl-pw-py311-${{ runner.os }}-v1
+
+      - name: 安装 Playwright 与 Chromium
+        if: steps.cache-pw.outputs.cache-hit != 'true'
+        run: |
+          python -m venv "$HOME/.dwl_pw_venv"
+          "$HOME/.dwl_pw_venv/bin/pip" install --disable-pip-version-check -q playwright
+          "$HOME/.dwl_pw_venv/bin/playwright" install chromium
+
+      - name: 安装 Chromium 系统运行库
+        run: "$HOME/.dwl_pw_venv/bin/playwright" install-deps chromium
+
+      - name: 运行手机竖屏(390x844)全页面点击验收与截图
+        id: run_qa
+        continue-on-error: true
+        run: "$HOME/.dwl_pw_venv/bin/python" .github/scripts/mobile_qa_robot.py
+
+      - name: 发布最新验收报告与手机截图至 Releases (供云盘自动收割)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="mobile-qa-latest"
+          gh release delete "${TAG}" --yes 2>/dev/null || true
+          FILES=()
+          [ -f docs/mobile_qa_report.txt ] && FILES+=(docs/mobile_qa_report.txt)
+          for img in qa_shots/*.png; do
+            [ -f "$img" ] && FILES+=("$img")
+          done
+          if [ ${#FILES[@]} -gt 0 ]; then
+            gh release create "${TAG}" "${FILES[@]}"               --title "📱 手机真机模拟验收报告与截图 (最新)"               --notes-file docs/mobile_qa_report.txt || true
+          fi
+
+      - name: 备份上传手机截图产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-qa-screenshots
+          path: |
+            docs/mobile_qa_report.txt
+            qa_shots/*.png
+          retention-days: 3
+
+      - name: 门禁状态结算（不通过时标红并触发微信告警）
+        if: steps.run_qa.outcome == 'failure'
+        run: |
+          echo "❌ 手机模拟自动验收未通过，请查看 docs/mobile_qa_report.txt"
+          exit 1

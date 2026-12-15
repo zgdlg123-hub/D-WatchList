@@ -177,7 +177,7 @@ jobs:
 
       - name: 安全同步账本与网页至 GitHub（含防冲突自动重试）
         run: |
-          git config user.name "github-actions[bot]"
+          python3 .github/scripts/web_fuse_guard.py && git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           for f in stock_pool.json holdings.json trade_ledger.json laowang_history.json forward_pool.json forward_records.json diag_req.json strategy_rules.json docs; do
             if [ -e "$f" ]; then
