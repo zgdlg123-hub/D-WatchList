@@ -2543,7 +2543,7 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
             "hard_nuke": round(anchor_px * (1.0 + float(ex.get("hard_nuke_pct", -6.5)) / 100.0), 2),
             "max_hold_days": int(ex.get("max_hold_days", 2)),
         }
-    is_p1p2_flag = bool((res or {}).get("is_p1p2_dual") or (item or {}).get("is_p1p2_dual") or ("P1_ZT_LOW" in hits and float((res or {}).get("gap_pct") or 0.0) >= 1.0))
+    is_p1p2_flag = bool((not _promoted_2b_t1) and (_b_cnt_now <= 1) and (bool((res or {}).get("is_p1p2_dual")) or bool((item or {}).get("is_p1p2_dual")) or ((not is_fl_t1) and (not is_fl_t2) and ("P1_ZT_LOW" in hits) and float((res or {}).get("gap_pct") or 0.0) >= 1.0)))
     _p4_scr_cfg = ((lines_cfg.get("P4_QUAD_K3") or {}).get("screener") or {})
     _p4_ov05_lim = float(_p4_scr_cfg.get("elite_ov05_max", 10.0))
     _ov05_val_fl = v98.to_float((res or {}).get("ov05_fast"), v98.to_float((res or {}).get("ov05"), 99.0))
@@ -3900,7 +3900,7 @@ def main():
         _data_sz = os.path.getsize(DATA_OUT) if os.path.isfile(DATA_OUT) else 0
         _html_check_str = open(HTML_OUT, "r", encoding="utf-8", errors="ignore").read(2500000) if _html_sz > 0 else ""
         _has_unreplaced = ("__INITIAL_DATA_JSON__" in _html_check_str) or ("__REPO_FULL_NAME__" in _html_check_str)
-        _has_v472_dom = ("v476StickyDualBar" in html_out and "v476HoldDisciplineBar" in html_out and "V47.6" in html_out)
+        _has_v472_dom = ("v476StickyDualBar" in _html_check_str and "v476HoldDisciplineBar" in _html_check_str and "V47.6" in _html_check_str)
         _audit_snip = ""
         if os.path.isfile(v98.AUDIT_GATE_LAST_PATH):
             try:

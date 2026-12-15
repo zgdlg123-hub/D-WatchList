@@ -6800,6 +6800,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
       opacity: 0.65;
     }
     .rr-btn.rr-util { min-height: 30px; color: var(--txt-3); }
+  .rr-btn.rr-home-btn { color: var(--gold); border-color: rgba(248, 207, 92, 0.30); background: rgba(248, 207, 92, 0.08); }
     .rr-btn.rr-fold-btn {
       width: 28px;
       min-height: 22px;
@@ -7206,6 +7207,9 @@ html[data-theme="obsidian_gold"] .mob-bnav {
 
   <!-- V47.6 精炼右侧居中悬浮胶囊（6键护屏防遮挡：作战/低吸/诊股 + 复制本窗 + 回顶 + 贴边收起） -->
   <aside class="v473-right-rail" id="v473RightRail" data-html2canvas-ignore="true" aria-label="快捷导航悬浮胶囊">
+    <button type="button" class="rr-btn rr-home-btn" id="rrHomeBtn" onclick="goBackToHome()" title="一键回到首页">
+      <span class="rr-ico">🏠</span><span class="rr-lbl">首页</span>
+    </button>
     <button type="button" class="rr-btn active" id="rrHoldBtn" onclick="v473RailNav('hold')" title="作战台">
       <span class="rr-ico">🧭</span><span class="rr-lbl">作战</span><span class="rr-cnt" id="rrCntHold">0</span>
     </button>
@@ -8345,7 +8349,8 @@ function getRowFourLinesInfo(r) {
   const nearResVeto = Number(lc.near_res_veto_pct ?? flCfg.near_res_veto_pct ?? 4.0);
   const minDipSpace = Number(lc.dip_real_space_min_pct ?? flCfg.dip_real_space_min_pct ?? 6.0);
 
-  const isP1P2Dual = Boolean((raw && raw.is_p1p2_dual) || (r && r.is_p1p2_dual) || (hits.includes("P1_ZT_LOW") && Number((r && r.gap_pct) || 0) >= 1.0));
+  const _is2BBlockDual = Boolean(hits.includes("P1_ZT_LOW") && ((raw && raw.promoted_2b) || _bcRow >= 2 || ((isT1Flag || isT2Raw) && (Boolean(r && r.is_zt) || Number((r && r.change_pct) || 0) >= 9.5))));
+  const isP1P2Dual = Boolean(!_is2BBlockDual && _bcRow <= 1 && ((raw && raw.is_p1p2_dual) || (r && r.is_p1p2_dual) || (!isT1Flag && !isT2Raw && hits.includes("P1_ZT_LOW") && Number((r && r.gap_pct) || 0) >= 1.0)));
   const isP4Hit = hits.includes("P4_QUAD_K3");
   const _p4ScrJs = ((linesCfg.P4_QUAD_K3 || {}).screener) || {};
   const _p4OvLimJs = Number(_p4ScrJs.elite_ov05_max ?? 10.0);
@@ -12441,7 +12446,8 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
       const _fwTxt = _emRFl.flowWan != null ? `${Math.round(Number(_emRFl.flowWan))}万` : "";
       _pushFlDef(`主力出逃${_fpTxt ? "(" + _fpTxt + ")" : ""}·弃`, `东财盘口触发${_emRFl.verdictLabel || "🔴重度借高派发"}（今日主力${_fwTxt}${_fpTxt ? "/净比" + _fpTxt : ""}），已自动摘帽禁止追买`);
     }
-    if (!_clk.isVirtualAuction && isZt && !(_flOd.primary === "P1_ZT_LOW" && !_flOd.isLiveT1Now)) {
+    if (_flOd.isPromoted2B || (_flOd.primary === "P1_ZT_LOW" && Number(_flOd.boardCnt || r.board_cnt || 0) >= 2)) { _pushFlDef(`晋级2板·禁低吸`, `已晋级2连板脱离首板买带，严禁低吸或追高接力`); }
+      if (!_clk.isVirtualAuction && isZt && !(_flOd.primary === "P1_ZT_LOW" && !_flOd.isLiveT1Now && !_flOd.isPromoted2B && getRowPoolCohort(r) === "TODAY_T0")) {
       _pushFlDef(`已涨停·别追`, `今日已封涨停(追不进·等次日回踩)`);
     }
     if (!isZt && ov05 !== null && ov05 >= 20.0) {
@@ -14420,7 +14426,7 @@ function _judgeEarlyRaceItem(item, bjMins) {
 }
 
 function _getSortedEarlyRaceList() {
-  const list = Object.values(EARLY_RACE_MAP || {});
+  let list = Object.values(EARLY_RACE_MAP || {});
   const rowMap = {};
   const bjNow = getBjNow();
   ((STATE && STATE.rows) || []).forEach(r => { if (r && r.code) rowMap[String(r.code).trim()] = r; });
@@ -14444,6 +14450,16 @@ function _getSortedEarlyRaceList() {
     Object.defineProperty(x, "_rowRef", { value: r, writable: true, configurable: true, enumerable: false });
     Object.defineProperty(x, "_ub", { value: getUnifiedStockBadgeMeta(r), writable: true, configurable: true, enumerable: false });
     x._rankTier = (x._ub && x._ub.unifiedTier) ? x._ub.unifiedTier : (x.isHardDump ? 5 : (x.isVwapBroken ? 4 : (x.isHotGroup ? 3 : 2)));
+  });
+  const _clkRaceIso = getCanonicalMarketClock();
+  list = list.filter(x => {
+    const r = x && x._rowRef;
+    if (!r) return true;
+    if (isHolding(r)) return true;
+    const flR = getRowFourLinesInfo(r);
+    if (flR && (flR.isPromoted2B || (flR.primary === "P1_ZT_LOW" && Number(flR.boardCnt || r.board_cnt || 0) >= 2))) return false;
+    if (_clkRaceIso.isAfterHours && flR && flR.primary && getRowPoolCohort(r) !== "TODAY_T0") return false;
+    return true;
   });
   if (EARLY_RACE_SORT === "flow") {
     return list.sort((a, b) => ((b.flowWan ?? -1e12) - (a.flowWan ?? -1e12)) || (b.turn - a.turn));
@@ -15820,6 +15836,12 @@ function getDipHubPoolDataJs(allRowsInput = null, clkInput = null) {
   t2WashAll.sort(compareByUnifiedPriority);
   expiredToday.sort((a, b) => Number(getRowFourLinesInfo(b).r0 || 0) - Number(getRowFourLinesInfo(a).r0 || 0));
   unqualifiedList.sort((a, b) => Number(b.fl.r0 || 0) - Number(a.fl.r0 || 0));
+  if (clk.isAfterHours) {
+    const _keepAhDip = r => { const flX = getRowFourLinesInfo(r); return !(flX && (flX.isPromoted2B || (flX.primary === "P1_ZT_LOW" && Number(flX.boardCnt || r.board_cnt || 0) >= 2))) && (getRowPoolCohort(r) === "TODAY_T0" || getRowPoolCohort(r) === "T2_WASH_BACKUP"); };
+    for (let i = afterHoursT1.length - 1; i >= 0; i--) { if (!_keepAhDip(afterHoursT1[i])) afterHoursT1.splice(i, 1); }
+    for (let i = afterHoursT2.length - 1; i >= 0; i--) { if (!_keepAhDip(afterHoursT2[i])) afterHoursT2.splice(i, 1); }
+    for (let i = unqualifiedList.length - 1; i >= 0; i--) { if (!_keepAhDip(unqualifiedList[i].r)) unqualifiedList.splice(i, 1); }
+  }
   afterHoursT1.sort(compareByUnifiedPriority);
   afterHoursT2.sort(compareByUnifiedPriority);
   todayPreviewRows.sort(compareByUnifiedPriority);
@@ -26611,7 +26633,7 @@ function goBackToHome() {
   document.querySelectorAll(".modal-bg.show").forEach(el => el.classList.remove("show"));
   closeAiCommandCenter(true);
   ACTIVE_ROOM = "hold";
-  SUB_FILTER.hold = "all";
+  SUB_FILTER.hold = "all"; V34_FL_FILTER = "ALL";
   renderAll();
   try { window.scrollTo(0, 0); } catch (_) {}
 }
