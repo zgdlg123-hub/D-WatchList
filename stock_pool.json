@@ -22,9 +22,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:04",
-    "intraday_last_hm": "11:48",
+    "intraday_last_hm": "11:58",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "002031",
@@ -67,9 +67,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:04",
-    "intraday_last_hm": "11:48",
+    "intraday_last_hm": "11:58",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
@@ -119,9 +119,9 @@
     "pool_cohort": "TODAY_T0",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:04",
-    "intraday_last_hm": "11:48",
+    "intraday_last_hm": "11:58",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 5,
     "fl_hits_saved": [
       "P1_ZT_LOW"
     ],
