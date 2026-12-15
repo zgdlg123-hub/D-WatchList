@@ -1,6 +1,8 @@
 {
   "date": "2026-12-15",
-  "sent": {},
+  "sent": {
+    "POST_CLOSE_TOMORROW_V454_2026-12-15": "2026-12-15 15:37:26"
+  },
   "stock_states": {},
   "bull_rounds": {},
   "hold_states": {}
