@@ -8,6 +8,7 @@ on:
       - 'dashboard_template.html'
       - 'watch_dashboard.py'
       - '.github/scripts/mobile_qa_robot.py'
+      - '.github/workflows/mobile_qa_guard.yml'
   workflow_run:
     workflows:
       - "V28.3 三核实战选股与盯盘（超短圣杯 × 四核波段 × 首板纯锁）"
@@ -58,12 +59,14 @@ jobs:
           "$HOME/.dwl_pw_venv/bin/playwright" install chromium
 
       - name: 安装 Chromium 系统运行库
-        run: "$HOME/.dwl_pw_venv/bin/playwright" install-deps chromium
+        run: |
+          "$HOME/.dwl_pw_venv/bin/playwright" install-deps chromium
 
       - name: 运行手机竖屏(390x844)全页面点击验收与截图
         id: run_qa
         continue-on-error: true
-        run: "$HOME/.dwl_pw_venv/bin/python" .github/scripts/mobile_qa_robot.py
+        run: |
+          "$HOME/.dwl_pw_venv/bin/python" .github/scripts/mobile_qa_robot.py
 
       - name: 发布最新验收报告与手机截图至 Releases (供云盘自动收割)
         if: always()
