@@ -526,6 +526,7 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
     code = str(h_item.get("code") or (pool_item or {}).get("code") or (row_meta or {}).get("code") or "").strip()
     price = float(qt["close"])
     high_p = float(qt.get("high") or price)
+    open_p = float(qt.get("open") or price)
     prev_c = float(qt.get("prev_close") or price)
     chg = (price - prev_c) / prev_c * 100.0 if prev_c > 0 else 0.0
     zt_p = float(qt.get("zt_price") or 0.0)
@@ -566,6 +567,9 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
     split_half_pct = float(ex_sw3.get("split_half_pct", 3.5))
     tp_full_pct = float(ex_sw3.get("tp_pct", 10.0))
     high_tp_pct = float(ht_cfg.get("high_tp_pct", 7.0))
+    mech_full_tp_pct = float(ex_sw3.get("mech_full_tp_pct", ht_cfg.get("mech_full_tp_pct", 7.0)))
+    early_low_open_pct = float(ex_sw3.get("early_low_open_pct", ht_cfg.get("early_low_open_pct", -3.0)))
+    early_break_open_pct = float(ex_sw3.get("early_break_open_pct", ht_cfg.get("early_break_open_pct", -0.5)))
     warn_loss_pct = float(ht_cfg.get("warn_loss_pct", -2.3))
     close_stop_pct = float(ex_sw3.get("close_stop_pct", -3.0))
     hard_nuke_pct = float(ex_sw3.get("hard_nuke_pct", -6.5))
@@ -584,6 +588,14 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             "code": "SW3_NUKE_STOP_SSOT", "prio": 99,
             "headline": f"🚨 [{line_cn}] 触及{hard_nuke_pct:.1f}%盘中防核线({pnl:+.1f}%) · 立刻止损",
             "body": f"现价 **{price:.2f}** 已跌破盘中极端防核线 {nuke_stop_px:.2f}（成本 {cost:.2f}）｜ {flow_line} ｜ 无条件立刻清仓避险！",
+        }
+    open_pnl = (open_p - cost) / cost * 100.0 if (cost > 0 and open_p > 0) else 0.0
+    vs_open_pct = (price - open_p) / open_p * 100.0 if open_p > 0 else 0.0
+    if (not half_sold) and open_p > 0 and open_pnl <= early_low_open_pct and vs_open_pct <= early_break_open_pct:
+        return {
+            "code": "SW3_EARLY_LOW_OPEN_BREAK", "prio": 98,
+            "headline": f"⚡ [{line_cn}] 低开破开盘价提前砍仓(开{open_pnl:+.1f}%/现{pnl:+.1f}%) · 控回撤止损",
+            "body": f"今开 {open_p:.2f}({open_pnl:+.1f}%≤{early_low_open_pct:.1f}%) 且盘中跌破开盘价至 **{price:.2f}**({vs_open_pct:+.2f}%≤{early_break_open_pct:.1f}%) ｜ {flow_line} ｜ 触发K11弱反抽真走坏提前止损，绝不死扛等尾盘！",
         }
     if is_tail_confirm and (not half_sold) and pnl <= close_stop_pct:
         return {
@@ -609,7 +621,14 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
 
     da = ((row_meta or {}).get("deep_audit") or {}) if isinstance(row_meta, dict) else {}
     res_px = float(da.get("first_res_px") or 0.0)
-    if pnl >= high_tp_pct or (res_px > 0 and price >= res_px * 0.996 and pnl >= 4.2 and "新高" not in str(da.get("first_res_src") or "")):
+    mech_tp_px = round(cost * v98._pct_to_ratio(mech_full_tp_pct), 2)
+    if pnl >= mech_full_tp_pct:
+        return {
+            "code": "SW3_MECH_FULL_TP_7", "prio": 93,
+            "headline": f"💰 [{line_cn}] 触及+{mech_full_tp_pct:.1f}%机械全清落袋线({pnl:+.1f}%) · 立即全仓落袋！",
+            "body": f"现价 **{price:.2f}** 已触及机械全清线 {mech_tp_px:.2f}（浮盈 **{pnl:+.1f}%**，未封死涨停）｜ {flow_line} ｜ 按方案B·K11铁律立即全仓挂单落袋防坐电梯（封死涨停自动豁免锁仓）！",
+        }
+    if res_px > 0 and price >= res_px * 0.996 and pnl >= 4.2 and "新高" not in str(da.get("first_res_src") or ""):
         return {
             "code": "SW3_HIGH_TP_RES", "prio": 92,
             "headline": f"🔥 [{line_cn}] 大肉冲至{pnl:+.1f}%/触强压 · 盯封板不板高抛锁利！",
@@ -620,7 +639,7 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
         return {
             "code": "SW3_SPLIT_HALF_SSOT", "prio": 91,
             "headline": f"🎯 [{line_cn}] 触及+{split_half_pct:.1f}%卖半锁利线(+{pnl:.1f}%) · 卖半抬保本",
-            "body": f"现价 **{price:.2f}** 已达 SW3 卖半线 {split_px:.2f} ｜ {flow_line} ｜ 立刻卖出一半锁定利润，余半防守线上移至保本价 **{be_px:.2f}**(+{be_px_pct:.1f}%)顺5日线骑龙（冲 {tp_full_px:.2f} 全清）！",
+            "body": f"现价 **{price:.2f}** 已达 SW3 卖半线 {split_px:.2f} ｜ {flow_line} ｜ 立刻卖出一半锁定利润，余半防守线上移至保本价 **{be_px:.2f}**(+{be_px_pct:.1f}%)顺5日线骑龙（冲 {round(cost * v98._pct_to_ratio(mech_full_tp_pct), 2):.2f}/+{mech_full_tp_pct:.1f}% 机械全清落袋）！",
         }
 
     vg_cfg = v98.get_vwap_guard()

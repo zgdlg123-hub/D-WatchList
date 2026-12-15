@@ -376,6 +376,7 @@ def run_auction_brief() -> int:
         stop_px = round(ref_buy * 0.97, 2)
         nuke_px = round(ref_buy * 0.935, 2)
         split_px = round(ref_buy * 1.035, 2)
+        full_tp_px = round(ref_buy * 1.07, 2)
 
         score = int(round(_sf((r.get("unified_verdict") or {}).get("score_100"), _sf(fl.get("r0_score"), 0.0))))
         ind = str(r.get("real_industry") or "").strip()
@@ -397,7 +398,7 @@ def run_auction_brief() -> int:
             f"**{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
             f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 昨收 {prev_c:.2f} ｜ 纯竞价带 **{buy_lo:.2f}~{buy_hi:.2f}**\n"
             f"  - 盘口体检：{ob_diag}\n"
-            f"  - 纪律尺：挂限价买 **{ref_buy:.2f}** ｜ 次日卖半 **{split_px:.2f}**(+3.5%) ｜ 尾盘损 **{stop_px:.2f}**(-3%) ｜ 核损 {nuke_px:.2f}"
+            f"  - 纪律尺：挂限价买 **{ref_buy:.2f}** ｜ 次日卖半 **{split_px:.2f}**(+3.5%) ｜ 机械全清 **{full_tp_px:.2f}**(+7%) ｜ 低开<-3%破开盘-0.5%提前砍 ｜ 尾盘损 **{stop_px:.2f}**(-3%) ｜ 核损 {nuke_px:.2f}"
         )
 
         if open_pct > max_open_gap:
@@ -446,7 +447,7 @@ def run_auction_brief() -> int:
 
     md_parts.append(
         "> **实战执行口诀**：①只打 **09:25 一步到位进带** 的亮绿票，盘中回踩不接；②09:26~09:29 挂带内限价单（或看 09:30~09:33 砸不穿下沿再挂），避开 🔴 卖压巨墙/爆量砸盘与最后几秒偷袭砸绿；"
-        "③仓位选 **稳健3仓(各1/3·MaxDD-12.2%)** 或 **主战2仓(各1/2·6/6全红)**；④次日提前挂 **+3.5% 卖半限价单**，尾盘破 **-3.0%** 坚决砍。"
+        "③仓位选 **稳健3仓(各1/3·MaxDD-12.2%)** 或 **主战2仓(各1/2·6/6全红)**；④次日提前挂 **+3.5% 卖半**与 **+7.0% 机械全清**限价单（涨停锁仓），低开<-3%且破开盘价-0.5%提前砍，尾盘破 **-3.0%** 坚决砍。"
     )
     report_md = "\n".join(md_parts) + "\n"
 
