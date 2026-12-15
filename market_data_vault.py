@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-D-WatchList 6年全主板真实行情永久数据库引擎 (market_data_vault.py · V1.0)
+D-WatchList 6年全主板全维度真实量化数据库引擎 (market_data_vault.py · V2.0)
 
-核心设计（空间极省、100%真实零失真、毫秒级本地直读）：
-1. 【双轨合一 Parquet 按年分片存储】：
-   - 存储目录默认 `./market_data_vault/`（或通过 `DWL_VAULT_DIR` / `--vault-dir` 指定）；
-   - 按年份切分 `kline_2019.parquet` ~ `kline_2026.parquet`（2019-06~2020 为筹码与年线预热，2021~2026 为6年正式回测）；
-   - 同表同时保存精确分币不复权价(`open_raw/high_raw/low_raw/close_raw`, float64) + 前复权价(`open_qfq/high_qfq/low_qfq/close_qfq`, float32) + `vol/amount/turn_hist/adj_factor` + 预计算真实状态(`is_zt/is_dt/is_st_day`)；
-   - ZSTD 列式高压缩，6年全主板 ~3200 只 × ~1700 交易日仅占 ~65~95 MB。
-2. 【聪明增量更新 + 除权自动历史无缝校准】：
-   - 交易日盘后 `--update` 仅拉取最近 18 天窗口（~25~45秒完成），历史年份默认冻结不重爬；
-   - 自动比对重叠日期的 `close_qfq`：若发现某只股票当日发生分红送转/除权除息，立即在本地对历史年份该股的 `*_qfq` 与 `adj_factor` 精确乘算缩放系数，彻底杜绝除权断层且无需重爬6年！
-3. 【全市场大盘基准 + 每日冰点情绪宽度表】：
-   - `benchmarks_6y.parquet`：完整保存上证/深成/创业/沪深300/中证500/中证1000/上证50 共 7 大基准指数 2019-06~最新日线；
-   - `market_breadth_6y.parquet`：由全主板真实日线逐日聚合涨跌家数、涨停/跌停家数、一字板统计、全市场成交额与大盘冰点红锁标记；
-   - `stock_meta.parquet`：全主板股票代码、名称、流通市值、股本、ST状态、起止日期与总根数。
-4. 【四重真实性硬体检 & 失败熔断保护】：
-   - ① 交易日历连续性；② 主板价格/高低价合规性；③ 零全0/NaN坏行；④ 前复权跨年衔接无异常跳变；
-   - 校验通过才原子写入 `manifest_meta.json` 与 `docs/vault_health_report.txt`。
-5. 【毫秒级本地加载器 `LocalMarketVault`】：
-   - 供 `backtest_6y.py`、Colab 算力本及未来所有量化研究脚本直接调用，零网络延迟秒读全主板 6 年双轨 DataFrame。
+全面本地化资产清单（ZSTD 高压缩 Parquet，6年全主板仅 ~110~150 MB）：
+1. 【双轨合一 6年全主板 K 线主表】`kline_2019.parquet` ~ `kline_2026.parquet`
+   - 精确分币不复权 OHLC(float64) + 前复权 OHLC(float32) + vol/amount/turn_hist/adj_factor + 严格因果 is_zt/is_dt/is_st_day。
+2. 【个股企业档案、行业板块与核心财务基本面库】`stock_fundamentals.parquet`
+   - 行业(industry)、地域(region)、概念标签(concepts)、上市日期(list_date)、总市值/流通市值/总股本/流通股本、
+     PE_TTM / 动态PE / PB / PS、ROE(%)、毛利率(%)、净利率(%)、资产负债率(%)、营收同比(%)、净利同比(%)、营收/净利(亿)、
+     财报亏损标记(is_loss)、低估值标记(is_low_val)、最新财报期(report_date)。
+   - 双通道智能保鲜：每日用腾讯快照2秒更新估值/市值/亏损；每周(或全量建库)自动补刷行业/财务指标，且超时绝不覆盖清空已有行业与财务底稿。
+3. 【6年预计算 35+ 项核心技术与筹码指标库】`indicators_2021.parquet` ~ `indicators_2026.parquet` + `latest_indicators_snapshot.parquet`
+   - 均线与趋势：ma5/ma10/ma20/ma60/ma120/ma250/bbi/pos_250/gain60/amp20/atr14/atr_pct
+   - 经典动能指标：macd_dif/macd_dea/macd_hist/kdj_k/kdj_d/kdj_j/rsi6/rsi14/boll_up/boll_mid/boll_dn
+   - 量价与相对强弱：vr5/vr20/turn_pct/udv10/er10/rs_peer/alpha_id
+   - V47.6 筹码与策略特征：winner/scr/ov05/ov60/sup60/lights/r0_score/eff_res_dist/sig_bits(纯三线历史信号位掩码)
+4. 【7大基准指数 + 每日冰点情绪宽度表 + 完整交易日历】
+   - `benchmarks_6y.parquet`（上证/深成/创业/沪深300/中证500/中证1000/上证50）
+   - `market_breadth_6y.parquet`（每日涨跌家数、涨停/跌停/一字板数、全市场成交额、🔴大盘冰点红锁标记）
+   - `trade_calendar_6y.parquet`（完整交易日历与星期几映射）
+   - `stock_meta.parquet` & `manifest_meta.json`（全主板档案与四重真实性体检指纹）
+5. 【“本地优先 + 当天补差”毫秒级直读器 `LocalMarketVault`】
+   - 历史有的直接本地 Parquet 秒读，当天/近几日库里缺失的自动联网补齐短窗口并无缝拼接（含除权缩放），
+     同时服务 `core_v98.py`（日常选股/盯盘）、`backtest_6y.py`（20路并发6年回测）与 Google Colab 算力本。
 """
 
 import argparse
@@ -40,8 +43,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-VAULT_SCHEMA_VERSION = "DWL_MARKET_VAULT_V1"
+VAULT_SCHEMA_VERSION = "DWL_MARKET_VAULT_V2"
 START_WARMUP_DATE = "2019-06-01"
+INDICATOR_START_DATE = "2021-01-01"
 
 QQ_CHUNKS_6Y = [
     ("2025-01-01", "2026-12-31"),
@@ -83,6 +87,83 @@ KLINE_COLUMNS = [
     "is_zt",
     "is_dt",
     "is_st_day",
+]
+
+FUNDAMENTAL_COLUMNS = [
+    "code",
+    "symbol",
+    "name",
+    "exchange",
+    "industry",
+    "region",
+    "concepts",
+    "list_date",
+    "total_mv",
+    "float_mv",
+    "total_shares",
+    "float_shares",
+    "capital",
+    "pe_ttm",
+    "pe_dyn",
+    "pb",
+    "ps_ttm",
+    "roe",
+    "gross_margin",
+    "net_margin",
+    "debt_ratio",
+    "rev_yoy",
+    "profit_yoy",
+    "revenue_yi",
+    "net_profit_yi",
+    "is_loss",
+    "is_low_val",
+    "is_curr_st",
+    "report_date",
+    "updated_at",
+]
+
+INDICATOR_COLUMNS = [
+    "code",
+    "date",
+    "ma5",
+    "ma10",
+    "ma20",
+    "ma60",
+    "ma120",
+    "ma250",
+    "bbi",
+    "pos_250",
+    "gain60",
+    "amp20",
+    "atr14",
+    "atr_pct",
+    "macd_dif",
+    "macd_dea",
+    "macd_hist",
+    "kdj_k",
+    "kdj_d",
+    "kdj_j",
+    "rsi6",
+    "rsi14",
+    "boll_up",
+    "boll_mid",
+    "boll_dn",
+    "vr5",
+    "vr20",
+    "turn_pct",
+    "udv10",
+    "er10",
+    "rs_peer",
+    "alpha_id",
+    "winner",
+    "scr",
+    "ov05",
+    "ov60",
+    "sup60",
+    "lights",
+    "r0_score",
+    "eff_res_dist",
+    "sig_bits",
 ]
 
 
@@ -133,6 +214,16 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _safe_float(val, default=np.nan) -> float:
+    try:
+        if val in (None, "", "-", "--"):
+            return float(default)
+        f = float(val)
+        return float(default) if (np.isnan(f) or np.isinf(f)) else f
+    except Exception:
+        return float(default)
 
 
 def atomic_write_parquet(df: pd.DataFrame, target: Path):
@@ -191,7 +282,7 @@ def send_pushplus_alert(title: str, content: str):
 
 
 # ==============================================================================
-# 网络抓取辅助（4段零截断拼接 + 增量短窗口）
+# 网络抓取层（腾讯4段零截断K线 + 东财/腾讯双通道企业行业与基本面档案）
 # ==============================================================================
 _TLS = threading.local()
 
@@ -337,8 +428,450 @@ def fetch_qq_series(symbol: str, chunks: list, qfq: bool, max_attempts: int = 5)
     return df, (not any_net_fail)
 
 
+def fetch_eastmoney_fundamentals_bulk(timeout_sec: float = 5.0) -> dict[str, dict]:
+    """
+    批量分页拉取全A股企业行业、地域、上市日、总/流通市值、股本、PE/PB/PS、ROE、毛利率、净利率、负债率、营收/净利增速！
+    - 仅需 ~18~35 次分页请求（几秒完成），而非逐股爬3200次！
+    - 若海外节点被限流，优雅返回空字典并保留历史已保存的行业与财务底稿，绝不报错阻断主流程。
+    """
+    sess = _get_session()
+    hosts = [
+        "https://push2.eastmoney.com",
+        "https://82.push2.eastmoney.com",
+        "https://48.push2.eastmoney.com",
+    ]
+    # f12代码 f14名称 f20总市值 f21流通市值 f23PB f9动态PE f115PETTM f100行业 f102地域 f103概念 f26上市日
+    # f37ROE f38总股本 f39流通股本 f40营收 f41营收同比 f45净利润 f46净利同比 f49毛利率 f129净利率 f57资产负债率 f130PS
+    fields = "f12,f14,f20,f21,f23,f9,f115,f100,f102,f103,f26,f37,f38,f39,f40,f41,f45,f46,f49,f129,f57,f130"
+    base_params = {
+        "pn": 1,
+        "pz": 200,
+        "po": 1,
+        "np": 1,
+        "fltt": 2,
+        "invt": 2,
+        "fid": "f12",
+        "fs": "m:0+t:6,m:1+t:2",  # 精准只拉沪深主板(60xxxx/00xxxx)
+        "fields": fields,
+    }
+
+    active_host = None
+    first_data = None
+    for h in hosts:
+        try:
+            r = sess.get(f"{h}/api/qt/clist/get", params=base_params, timeout=timeout_sec)
+            if r.status_code == 200:
+                js = r.json()
+                diff = ((js.get("data") or {}).get("diff")) or []
+                if diff:
+                    active_host = h
+                    first_data = js.get("data") or {}
+                    break
+        except Exception:
+            continue
+
+    if not active_host or not first_data:
+        print("ℹ️ 东财全量行业/财务批量接口暂不可达，将沿用历史已保存档案 + 腾讯最新估值快照。", flush=True)
+        return {}
+
+    out: dict[str, dict] = {}
+
+    def _parse_rows(diff_rows):
+        for row in diff_rows or []:
+            code = str(row.get("f12") or "").strip()
+            if not is_mainboard_code(code):
+                continue
+            ld_raw = str(row.get("f26") or "").strip()
+            list_date = f"{ld_raw[0:4]}-{ld_raw[4:6]}-{ld_raw[6:8]}" if (len(ld_raw) == 8 and ld_raw.isdigit()) else ""
+            tot_mv = _safe_float(row.get("f20"), 0.0)
+            flt_mv = _safe_float(row.get("f21"), 0.0)
+            rev_raw = _safe_float(row.get("f40"), np.nan)
+            np_raw = _safe_float(row.get("f45"), np.nan)
+            out[code] = {
+                "industry": "" if str(row.get("f100") or "") in ("-", "None") else str(row.get("f100") or "").strip(),
+                "region": "" if str(row.get("f102") or "") in ("-", "None") else str(row.get("f102") or "").strip(),
+                "concepts": "" if str(row.get("f103") or "") in ("-", "None") else str(row.get("f103") or "").strip(),
+                "list_date": list_date,
+                "total_mv": round(tot_mv / 1e8, 2) if tot_mv > 1e5 else round(tot_mv, 2),
+                "float_mv": round(flt_mv / 1e8, 2) if flt_mv > 1e5 else round(flt_mv, 2),
+                "total_shares": _safe_float(row.get("f38"), 0.0),
+                "float_shares": _safe_float(row.get("f39"), 0.0),
+                "pe_ttm": round(_safe_float(row.get("f115"), np.nan), 2) if not np.isnan(_safe_float(row.get("f115"))) else np.nan,
+                "pe_dyn": round(_safe_float(row.get("f9"), np.nan), 2) if not np.isnan(_safe_float(row.get("f9"))) else np.nan,
+                "pb": round(_safe_float(row.get("f23"), np.nan), 2) if not np.isnan(_safe_float(row.get("f23"))) else np.nan,
+                "ps_ttm": round(_safe_float(row.get("f130"), np.nan), 2) if not np.isnan(_safe_float(row.get("f130"))) else np.nan,
+                "roe": round(_safe_float(row.get("f37"), np.nan), 2) if not np.isnan(_safe_float(row.get("f37"))) else np.nan,
+                "gross_margin": round(_safe_float(row.get("f49"), np.nan), 2) if not np.isnan(_safe_float(row.get("f49"))) else np.nan,
+                "net_margin": round(_safe_float(row.get("f129"), np.nan), 2) if not np.isnan(_safe_float(row.get("f129"))) else np.nan,
+                "debt_ratio": round(_safe_float(row.get("f57"), np.nan), 2) if not np.isnan(_safe_float(row.get("f57"))) else np.nan,
+                "rev_yoy": round(_safe_float(row.get("f41"), np.nan), 2) if not np.isnan(_safe_float(row.get("f41"))) else np.nan,
+                "profit_yoy": round(_safe_float(row.get("f46"), np.nan), 2) if not np.isnan(_safe_float(row.get("f46"))) else np.nan,
+                "revenue_yi": round(rev_raw / 1e8, 2) if not np.isnan(rev_raw) else np.nan,
+                "net_profit_yi": round(np_raw / 1e8, 2) if not np.isnan(np_raw) else np.nan,
+            }
+
+    _parse_rows(first_data.get("diff"))
+    total_cnt = int(first_data.get("total") or len(out))
+    total_pages = min(40, (total_cnt + 199) // 200)
+    for pn in range(2, total_pages + 1):
+        try:
+            p = dict(base_params)
+            p["pn"] = pn
+            r = sess.get(f"{active_host}/api/qt/clist/get", params=p, timeout=timeout_sec)
+            if r.status_code == 200:
+                _parse_rows(((r.json().get("data") or {}).get("diff")) or [])
+        except Exception:
+            continue
+    print(f"🏢 东财全主板企业行业与财务基本面批量拉取完成: {len(out)} 只", flush=True)
+    return out
+
+
+def build_or_update_fundamentals(
+    vault_dir: Path,
+    universe: list[dict],
+    force_deep_refresh: bool = False,
+) -> pd.DataFrame:
+    """合并更新全主板企业档案、行业板块与财务基本面（绝不清空已保存的行业/概念/ROE底稿）"""
+    fp = vault_dir / "stock_fundamentals.parquet"
+    old_map: dict[str, dict] = {}
+    if fp.exists():
+        try:
+            for r in read_table_safe(fp).to_dict(orient="records"):
+                old_map[str(r.get("code") or "").strip()] = r
+        except Exception:
+            old_map = {}
+
+    # 仅在首次建库、强制刷新、已有行业覆盖率<50% 或每周一自动深度补刷一次东财行业+财务
+    has_ind_cnt = sum(1 for v in old_map.values() if str(v.get("industry") or "").strip())
+    need_deep = force_deep_refresh or (has_ind_cnt < max(100, int(len(universe) * 0.5))) or (bj_now().weekday() == 0)
+    em_map = fetch_eastmoney_fundamentals_bulk() if need_deep else {}
+
+    now_s = bj_now_str()
+    rows = []
+    for q in universe:
+        code = str(q["code"]).strip()
+        prev = old_map.get(code) or {}
+        em = em_map.get(code) or {}
+
+        def _pick_str(k, fallback=""):
+            v = str(em.get(k) or "").strip()
+            if v and v not in ("-", "None", "nan"):
+                return v
+            pv = str(prev.get(k) or "").strip()
+            if pv and pv not in ("-", "None", "nan"):
+                return pv
+            return fallback
+
+        def _pick_num(k, qt_val=np.nan):
+            ev = _safe_float(em.get(k), np.nan)
+            if not np.isnan(ev) and ev != 0.0:
+                return ev
+            qv = _safe_float(qt_val, np.nan)
+            if not np.isnan(qv) and qv != 0.0:
+                return qv
+            pv = _safe_float(prev.get(k), np.nan)
+            return pv
+
+        pe_ttm = _pick_num("pe_ttm", q.get("pe_ttm"))
+        pb = _pick_num("pb", q.get("pb"))
+        flt_mv = _pick_num("float_mv", q.get("float_mv"))
+        tot_mv = _pick_num("total_mv", flt_mv)
+        np_yi = _pick_num("net_profit_yi", np.nan)
+        is_loss = bool(q.get("is_loss", False)) or (not np.isnan(pe_ttm) and pe_ttm < 0) or (not np.isnan(np_yi) and np_yi < 0)
+        is_low_val = bool((not np.isnan(pe_ttm) and 0 < pe_ttm <= 35.0) and (not np.isnan(pb) and 0 < pb <= 3.5))
+
+        rows.append(
+            {
+                "code": code,
+                "symbol": q["symbol"],
+                "name": str(q.get("name") or prev.get("name") or code).strip(),
+                "exchange": "沪主板" if code.startswith("6") else "深主板",
+                "industry": _pick_str("industry", ""),
+                "region": _pick_str("region", ""),
+                "concepts": _pick_str("concepts", ""),
+                "list_date": _pick_str("list_date", ""),
+                "total_mv": round(tot_mv, 2) if not np.isnan(tot_mv) else 0.0,
+                "float_mv": round(flt_mv, 2) if not np.isnan(flt_mv) else 0.0,
+                "total_shares": _pick_num("total_shares", 0.0) if not np.isnan(_pick_num("total_shares", 0.0)) else 0.0,
+                "float_shares": _pick_num("float_shares", 0.0) if not np.isnan(_pick_num("float_shares", 0.0)) else 0.0,
+                "capital": float(q.get("capital") or prev.get("capital") or 1.0),
+                "pe_ttm": round(pe_ttm, 2) if not np.isnan(pe_ttm) else np.nan,
+                "pe_dyn": round(_pick_num("pe_dyn", np.nan), 2) if not np.isnan(_pick_num("pe_dyn", np.nan)) else np.nan,
+                "pb": round(pb, 2) if not np.isnan(pb) else np.nan,
+                "ps_ttm": round(_pick_num("ps_ttm", np.nan), 2) if not np.isnan(_pick_num("ps_ttm", np.nan)) else np.nan,
+                "roe": round(_pick_num("roe", np.nan), 2) if not np.isnan(_pick_num("roe", np.nan)) else np.nan,
+                "gross_margin": round(_pick_num("gross_margin", np.nan), 2) if not np.isnan(_pick_num("gross_margin", np.nan)) else np.nan,
+                "net_margin": round(_pick_num("net_margin", np.nan), 2) if not np.isnan(_pick_num("net_margin", np.nan)) else np.nan,
+                "debt_ratio": round(_pick_num("debt_ratio", np.nan), 2) if not np.isnan(_pick_num("debt_ratio", np.nan)) else np.nan,
+                "rev_yoy": round(_pick_num("rev_yoy", np.nan), 2) if not np.isnan(_pick_num("rev_yoy", np.nan)) else np.nan,
+                "profit_yoy": round(_pick_num("profit_yoy", np.nan), 2) if not np.isnan(_pick_num("profit_yoy", np.nan)) else np.nan,
+                "revenue_yi": round(_pick_num("revenue_yi", np.nan), 2) if not np.isnan(_pick_num("revenue_yi", np.nan)) else np.nan,
+                "net_profit_yi": round(np_yi, 2) if not np.isnan(np_yi) else np.nan,
+                "is_loss": is_loss,
+                "is_low_val": is_low_val,
+                "is_curr_st": bool(q.get("_is_curr_st", False)),
+                "report_date": _pick_str("report_date", ""),
+                "updated_at": now_s,
+            }
+        )
+
+    df_f = pd.DataFrame(rows, columns=FUNDAMENTAL_COLUMNS).sort_values("code").reset_index(drop=True)
+    atomic_write_parquet(df_f, fp)
+    ind_ok = int((df_f["industry"].astype(str).str.len() > 0).sum())
+    print(f"💾 已落盘 stock_fundamentals.parquet: {len(df_f)} 只（含行业档案 {ind_ok} 只）", flush=True)
+    return df_f
+
+
+# ==============================================================================
+# 预计算 35+ 项技术、动能与筹码指标引擎（100% 复用 core_v98 唯一真源）
+# ==============================================================================
+def _calc_rsi_series(close_arr: np.ndarray, period: int) -> np.ndarray:
+    s = pd.Series(close_arr, dtype=float)
+    delta = s.diff()
+    up = delta.clip(lower=0.0)
+    dn = (-delta).clip(lower=0.0)
+    ma_u = up.ewm(alpha=1.0 / period, adjust=False).mean()
+    ma_d = dn.ewm(alpha=1.0 / period, adjust=False).mean()
+    rs = ma_u / np.maximum(ma_d, 1e-9)
+    return (100.0 - 100.0 / (1.0 + rs)).to_numpy(dtype=np.float32)
+
+
+def compute_indicators_for_stock(
+    v98,
+    code: str,
+    df_k: pd.DataFrame,
+    idx_map: dict,
+    peer_maps: dict,
+    meta_info: dict,
+    start_date: str = INDICATOR_START_DATE,
+) -> pd.DataFrame:
+    """单只股票全历史(含2019-06预热)计算 35+ 项经典指标 + V47.6 筹码/战力/信号位掩码，返回 start_date 起的紧凑表"""
+    if df_k is None or len(df_k) < 30:
+        return pd.DataFrame(columns=INDICATOR_COLUMNS)
+    df_k = df_k.sort_values("date").drop_duplicates(subset=["date"], keep="last").reset_index(drop=True)
+    n = len(df_k)
+    df_qfq = pd.DataFrame(
+        {
+            "date": df_k["date"].astype(str),
+            "open": df_k["open_qfq"].astype(np.float64),
+            "high": df_k["high_qfq"].astype(np.float64),
+            "low": df_k["low_qfq"].astype(np.float64),
+            "close": df_k["close_qfq"].astype(np.float64),
+            "vol": df_k["vol"].astype(np.float64),
+            "amount": df_k["amount"].astype(np.float64),
+            "turn_hist": df_k["turn_hist"].astype(np.float64),
+        }
+    )
+
+    mv = float((meta_info or {}).get("float_mv") or 50.0)
+    cap = float((meta_info or {}).get("capital") or 1.0)
+    has_amt = bool((meta_info or {}).get("has_real_amt", False))
+    peer_sym = "sh000300" if mv >= 300.0 else ("sh000905" if mv >= 100.0 else "sh000852")
+    peer_map = peer_maps.get(peer_sym) or peer_maps.get("sh000852") or {}
+
+    s = v98.compute_v10_series(
+        df=df_qfq,
+        idx_map=idx_map,
+        peer_close_map=peer_map,
+        peer_name=peer_sym,
+        capital=cap,
+        is_valid_mb=True,
+        is_live_intraday=False,
+        from_open=240,
+        has_real_amount=has_amt,
+        chip_lookback=2000,
+    )
+
+    C = s["C"]
+    H = s["H"]
+    L = s["L"]
+    # 经典 MACD(12,26,9), KDJ(9,3,3), RSI(6,14), BOLL(20,2)
+    e12 = pd.Series(C).ewm(span=12, adjust=False).mean().to_numpy()
+    e26 = pd.Series(C).ewm(span=26, adjust=False).mean().to_numpy()
+    dif = e12 - e26
+    dea = pd.Series(dif).ewm(span=9, adjust=False).mean().to_numpy()
+    macd_hist = (dif - dea) * 2.0
+
+    low9 = pd.Series(L).rolling(9, min_periods=1).min().to_numpy()
+    high9 = pd.Series(H).rolling(9, min_periods=1).max().to_numpy()
+    rsv9 = np.where(high9 > low9 + 1e-6, (C - low9) / np.maximum(high9 - low9, 1e-6) * 100.0, 50.0)
+    kdj_k = v98.tdx_sma(rsv9, 3, 1)
+    kdj_d = v98.tdx_sma(kdj_k, 3, 1)
+    kdj_j = 3.0 * kdj_k - 2.0 * kdj_d
+
+    rsi6 = _calc_rsi_series(C, 6)
+    rsi14 = _calc_rsi_series(C, 14)
+
+    boll_mid = s["ma20"]
+    std20 = pd.Series(C).rolling(20, min_periods=20).std(ddof=0).to_numpy()
+    boll_up = boll_mid + 2.0 * std20
+    boll_dn = boll_mid - 2.0 * std20
+
+    # 信号位掩码: 1=P1, 2=P2, 4=P3起势(P4), 8=P1+P2双剑, 16=P2+P4双共振, 32=大盘冰点
+    sig_bits = (
+        (s["line_p1_zt_mask"].astype(np.int16) * 1)
+        + (s["line_p2_gap_mask"].astype(np.int16) * 2)
+        + (s["line_p4_quad_mask"].astype(np.int16) * 4)
+        + (s["p1p2_dual_mask"].astype(np.int16) * 8)
+        + (s["p2p4_dual_mask"].astype(np.int16) * 16)
+        + (s["mkt_freeze"].astype(np.int16) * 32)
+    )
+
+    out = pd.DataFrame(
+        {
+            "code": str(code),
+            "date": df_k["date"].astype(str),
+            "ma5": np.asarray(s["ma5"], dtype=np.float32),
+            "ma10": np.asarray(s["ma10"], dtype=np.float32),
+            "ma20": np.asarray(s["ma20"], dtype=np.float32),
+            "ma60": np.asarray(s["ma60"], dtype=np.float32),
+            "ma120": np.asarray(s["m120"], dtype=np.float32),
+            "ma250": np.asarray(s["m250"], dtype=np.float32),
+            "bbi": np.asarray(s["bbi"], dtype=np.float32),
+            "pos_250": np.asarray(s["pos_250"], dtype=np.float32),
+            "gain60": np.asarray(s["gain60"], dtype=np.float32),
+            "amp20": np.asarray(s["amp20"], dtype=np.float32),
+            "atr14": np.asarray(s["atr14"], dtype=np.float32),
+            "atr_pct": np.asarray(s["atr_pct"], dtype=np.float32),
+            "macd_dif": dif.astype(np.float32),
+            "macd_dea": dea.astype(np.float32),
+            "macd_hist": macd_hist.astype(np.float32),
+            "kdj_k": np.asarray(kdj_k, dtype=np.float32),
+            "kdj_d": np.asarray(kdj_d, dtype=np.float32),
+            "kdj_j": np.asarray(kdj_j, dtype=np.float32),
+            "rsi6": rsi6,
+            "rsi14": rsi14,
+            "boll_up": np.asarray(boll_up, dtype=np.float32),
+            "boll_mid": np.asarray(boll_mid, dtype=np.float32),
+            "boll_dn": np.asarray(boll_dn, dtype=np.float32),
+            "vr5": np.asarray(s["vr5"], dtype=np.float32),
+            "vr20": np.asarray(s["vr20"], dtype=np.float32),
+            "turn_pct": np.asarray(s["turn"], dtype=np.float32),
+            "udv10": np.asarray(s["udv10_fast"], dtype=np.float32),
+            "er10": np.asarray(s["er10"], dtype=np.float32),
+            "rs_peer": np.asarray(s["rs_peer"], dtype=np.float32),
+            "alpha_id": np.asarray(s["alpha_id"], dtype=np.float32),
+            "winner": np.asarray(s["winner"], dtype=np.float32),
+            "scr": np.asarray(s["scr"], dtype=np.float32),
+            "ov05": np.asarray(s["ov05_fast"], dtype=np.float32),
+            "ov60": np.asarray(s["ov60_fast"], dtype=np.float32),
+            "sup60": np.asarray(s["sup60_fast"], dtype=np.float32),
+            "lights": np.asarray(s["lights"], dtype=np.int8),
+            "r0_score": np.asarray(s["r0_score_arr"], dtype=np.float32),
+            "eff_res_dist": np.asarray(s["eff_res_dist_arr"], dtype=np.float32),
+            "sig_bits": sig_bits,
+        }
+    )
+    if start_date:
+        out = out[out["date"] >= start_date].reset_index(drop=True)
+    return out[INDICATOR_COLUMNS]
+
+
+def _build_idx_map_from_bench(bench_df: pd.DataFrame) -> tuple[dict, dict]:
+    """纯本地从 benchmarks_6y.parquet 构造 core_v98 所需 idx_map 与 peer_maps（零网络！）"""
+    peer_maps = {}
+    if bench_df is None or bench_df.empty:
+        return {}, {}
+    for sym, g in bench_df.groupby("symbol"):
+        gs = g.sort_values("date")
+        peer_maps[str(sym)] = dict(zip(gs["date"].astype(str), gs["close"].astype(float)))
+
+    sh = bench_df[bench_df["symbol"] == "sh000001"].sort_values("date").reset_index(drop=True)
+    if sh.empty:
+        return {}, peer_maps
+    c = sh["close"].to_numpy(dtype=float)
+    a = sh["amount"].to_numpy(dtype=float)
+    if np.all(a <= 0):
+        a = sh["vol"].to_numpy(dtype=float)
+    ma_c20 = pd.Series(c).rolling(20, min_periods=20).mean().to_numpy()
+    ma_a20 = pd.Series(a).rolling(20, min_periods=20).mean().to_numpy()
+    ma_a5 = pd.Series(a).rolling(5, min_periods=5).mean().to_numpy()
+    valid = (c > 0) & (a > 0) & (np.nan_to_num(ma_c20) > 0) & (np.nan_to_num(ma_a20) > 0)
+    bull = np.where(valid, c >= ma_c20, True)
+    has_vol = np.where(valid, (a >= ma_a20 * 0.92) | (a >= ma_a5 * 0.95), True)
+    freeze = valid & (~bull) & (~has_vol)
+    diverge = valid & ((bull & (~has_vol)) | ((~bull) & has_vol))
+    prev_c = np.empty_like(c)
+    prev_c[0] = c[0]
+    prev_c[1:] = c[:-1]
+    pct = np.where(valid & (prev_c > 0), (c - prev_c) / np.maximum(prev_c, 1e-6) * 100.0, 0.0)
+    idx_map = {}
+    for i, d in enumerate(sh["date"].astype(str)):
+        idx_map[d] = (bool(valid[i]), bool(freeze[i]), bool(diverge[i]), float(pct[i]), float(c[i]))
+    return idx_map, peer_maps
+
+
+def rebuild_indicators_vault(
+    vault_dir: Path,
+    bench_df: pd.DataFrame,
+    meta_by_code: dict,
+    only_recent_year: str | None = None,
+) -> int:
+    """全量或增量预计算 35+ 项核心指标与筹码特征库并按年落盘"""
+    import core_v98 as v98
+
+    t0 = time.time()
+    idx_map, peer_maps = _build_idx_map_from_bench(bench_df)
+    year_files = sorted(vault_dir.glob("kline_*.parquet"))
+    if not year_files:
+        return 0
+
+    # 增量模式仅加载近2年K线计算当年最新指标；全量模式加载全部年份算2021~最新全指标
+    if only_recent_year:
+        use_files = year_files[-2:] if len(year_files) >= 2 else year_files
+        start_cut = f"{only_recent_year}-01-01"
+    else:
+        use_files = year_files
+        start_cut = INDICATOR_START_DATE
+
+    all_k = pd.concat([read_table_safe(fp) for fp in use_files], ignore_index=True)
+    if all_k.empty:
+        return 0
+    all_k = all_k.sort_values(["code", "date"]).reset_index(drop=True)
+
+    ind_buckets: dict[str, list[pd.DataFrame]] = {}
+    latest_rows: list[pd.DataFrame] = []
+    tot_codes = int(all_k["code"].nunique())
+    done = 0
+
+    for code, g in all_k.groupby("code", sort=False):
+        done += 1
+        try:
+            idf = compute_indicators_for_stock(
+                v98=v98,
+                code=str(code),
+                df_k=g,
+                idx_map=idx_map,
+                peer_maps=peer_maps,
+                meta_info=meta_by_code.get(str(code)) or {},
+                start_date=start_cut,
+            )
+            if idf.empty:
+                continue
+            latest_rows.append(idf.iloc[[-1]])
+            for yr, yg in idf.groupby(idf["date"].str.slice(0, 4)):
+                ind_buckets.setdefault(str(yr), []).append(yg.copy())
+        except Exception:
+            continue
+        if done % 600 == 0 or done == tot_codes:
+            print(f"  🧮 指标预计算进度: {done}/{tot_codes} 只 ({time.time()-t0:.1f}s)", flush=True)
+
+    total_ind_rows = 0
+    for yr in sorted(ind_buckets.keys()):
+        df_y = pd.concat(ind_buckets[yr], ignore_index=True)
+        df_y = df_y.sort_values(["code", "date"]).drop_duplicates(subset=["code", "date"], keep="last").reset_index(drop=True)
+        atomic_write_parquet(df_y, vault_dir / f"indicators_{yr}.parquet")
+        total_ind_rows += len(df_y)
+        print(f"💾 已落盘 indicators_{yr}.parquet: {df_y['code'].nunique()} 只 / {len(df_y):,} 行", flush=True)
+
+    if latest_rows:
+        snap = pd.concat(latest_rows, ignore_index=True).sort_values("code").reset_index(drop=True)
+        atomic_write_parquet(snap, vault_dir / "latest_indicators_snapshot.parquet")
+        print(f"⚡ 已落盘 latest_indicators_snapshot.parquet: {len(snap)} 只最新全指标快照", flush=True)
+    return total_ind_rows
+
+
 def compute_stock_flags(df: pd.DataFrame, is_curr_st: bool = False) -> pd.DataFrame:
-    """严格因果计算 is_zt / is_dt / is_st_day（与 backtest_6y.py 100% 同源口径）"""
     if df.empty:
         return df
     df = df.sort_values("date").drop_duplicates(subset=["date"], keep="last").reset_index(drop=True)
@@ -394,7 +927,6 @@ def compute_stock_flags(df: pd.DataFrame, is_curr_st: bool = False) -> pd.DataFr
 
 
 def merge_dual_to_vault_df(code: str, df_qfq: pd.DataFrame, df_raw: pd.DataFrame, is_curr_st: bool = False) -> pd.DataFrame:
-    """将双轨 df_qfq + df_raw 合并为标准 Vault 行情表"""
     if df_qfq is None or df_raw is None or df_qfq.empty or df_raw.empty:
         return pd.DataFrame(columns=KLINE_COLUMNS)
     q_sub = df_qfq.drop_duplicates(subset=["date"], keep="last").set_index("date")
@@ -432,7 +964,6 @@ def merge_dual_to_vault_df(code: str, df_qfq: pd.DataFrame, df_raw: pd.DataFrame
 
 
 def fetch_stock_dual_from_net(v98, symbol: str, chunks: list, max_attempts: int = 5, prefer_em: bool = True):
-    """拉取单只股票双轨 K 线，返回 (df_qfq, df_raw, has_real_amt, status)"""
     df_qfq, df_raw = pd.DataFrame(), pd.DataFrame()
     has_real_amt = False
     ok_q, ok_r = True, True
@@ -488,8 +1019,34 @@ def build_benchmarks_df(max_attempts: int = 5) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
+def save_trade_calendar(vault_dir: Path, bench_df: pd.DataFrame):
+    if bench_df is None or bench_df.empty:
+        return
+    sh = bench_df[bench_df["symbol"] == "sh000001"].sort_values("date").reset_index(drop=True)
+    if sh.empty:
+        return
+    cal_rows = []
+    dates = sh["date"].astype(str).tolist()
+    for idx, d in enumerate(dates):
+        try:
+            wd = datetime.strptime(d[:10], "%Y-%m-%d").isoweekday()
+        except Exception:
+            wd = 1
+        cal_rows.append(
+            {
+                "date": d,
+                "year": d[:4],
+                "month": d[:7],
+                "weekday": wd,
+                "prev_trade_date": dates[idx - 1] if idx > 0 else "",
+                "next_trade_date": dates[idx + 1] if idx + 1 < len(dates) else "",
+                "trade_idx": idx,
+            }
+        )
+    atomic_write_parquet(pd.DataFrame(cal_rows), vault_dir / "trade_calendar_6y.parquet")
+
+
 def compute_market_breadth_from_vault(vault_dir: Path, bench_df: pd.DataFrame) -> pd.DataFrame:
-    """由全主板真实 Parquet 逐日无损聚合全市场大盘情绪与冰点宽度表"""
     year_files = sorted(vault_dir.glob("kline_*.parquet"))
     if not year_files:
         return pd.DataFrame()
@@ -540,7 +1097,6 @@ def compute_market_breadth_from_vault(vault_dir: Path, bench_df: pd.DataFrame) -
 
 
 def apply_ex_dividend_scales_to_history(vault_dir: Path, scale_map: dict, exclude_year: str) -> list:
-    """本地除权自动修复：仅对发生分红/除权的极少数股票，原地修正其历史年份的 *_qfq 与 adj_factor（零重爬！）"""
     if not scale_map:
         return []
     touched_files = []
@@ -561,7 +1117,6 @@ def apply_ex_dividend_scales_to_history(vault_dir: Path, scale_map: dict, exclud
 
 
 def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[bool, dict, str]:
-    """四重真实性硬体检，返回 (passed, summary_dict, report_text)"""
     now_str = bj_now_str()
     errors = []
     warnings = []
@@ -572,6 +1127,8 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
     bench_path = vault_dir / "benchmarks_6y.parquet"
     meta_path = vault_dir / "stock_meta.parquet"
     breadth_path = vault_dir / "market_breadth_6y.parquet"
+    fund_path = vault_dir / "stock_fundamentals.parquet"
+    ind_files = sorted(vault_dir.glob("indicators_*.parquet"))
 
     if not bench_path.exists():
         errors.append("缺少大盘指数基准表 benchmarks_6y.parquet")
@@ -654,10 +1211,15 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
             if len(missing_cal_days) > 3:
                 errors.append(f"2021年以来相对上证交易日历缺失 {len(missing_cal_days)} 个交易日: {missing_cal_days[:5]}")
 
-    breadth_days = 0
-    if breadth_path.exists():
-        breadth_days = len(read_table_safe(breadth_path))
+    breadth_days = len(read_table_safe(breadth_path)) if breadth_path.exists() else 0
+    fund_cnt, ind_covered = 0, 0
+    if fund_path.exists():
+        fdf = read_table_safe(fund_path)
+        fund_cnt = len(fdf)
+        if "industry" in fdf.columns:
+            ind_covered = int((fdf["industry"].astype(str).str.len() > 0).sum())
 
+    ind_rows_total = sum(len(read_table_safe(fp, columns=["code"])) for fp in ind_files)
     total_size_mb = round(sum(f.stat().st_size for f in vault_dir.glob("*.parquet")) / (1024 * 1024), 2)
     passed = len(errors) == 0
 
@@ -673,6 +1235,10 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
         "benchmark_days": bench_days,
         "benchmark_range": f"{bench_min}~{bench_max}",
         "breadth_days": breadth_days,
+        "fundamentals_count": fund_cnt,
+        "industry_covered_count": ind_covered,
+        "indicator_shards": len(ind_files),
+        "indicator_rows": ind_rows_total,
         "total_size_mb": total_size_mb,
         "nan_price_rows": nan_price_rows,
         "bad_ohlc_rows": bad_ohlc_rows,
@@ -684,15 +1250,17 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
     }
 
     lines = [
-        "# D-WatchList 6年真实行情数据库（四重真实性体检报告）",
+        "# D-WatchList V2.0 全维度6年真实量化数据库（四重真实性体检报告）",
         f"- 体检时间：{now_str}",
-        f"- 最终判定：{'✅ PASS（100%真实健康，可放心本地秒跑回测）' if passed else '❌ FAIL（已熔断拦截，原库受保护）'}",
+        f"- 最终判定：{'✅ PASS（100%真实健康，K线/基本面/指标全库可秒读）' if passed else '❌ FAIL（已熔断拦截，原库受保护）'}",
         f"- 行情覆盖：{summary['trade_date_min']} ~ {summary['trade_date_max']}（共 {summary['trade_days_count']} 个交易日）",
-        f"- 全主板规模：{summary['stock_count']} 只股票 ｜ {summary['total_rows']:,} 行双轨K线 ｜ 总压缩体积 **{total_size_mb:.2f} MB**",
+        f"- 全主板K线：{summary['stock_count']} 只股票 ｜ {summary['total_rows']:,} 行双轨K线 ｜ 总库压缩体积 **{total_size_mb:.2f} MB**",
+        f"- 企业基本面与行业：共 {fund_cnt} 只（含行业分类 {ind_covered} 只 + 市值/PE/PB/ROE/营收净利增速/亏损标记）",
+        f"- 预计算技术与筹码指标：{len(ind_files)} 个年度分片 ｜ {ind_rows_total:,} 行（含均线/MACD/KDJ/RSI/BOLL/量比/筹码峰/六灯/R0分/信号位）",
         f"- 大盘基准与宽度：7大指数 {bench_days} 日（{summary['benchmark_range']}）｜ 每日冰点宽度表 {breadth_days} 日",
         f"- 四重门禁明细：缺日历={len(missing_cal_days)} ｜ 空/负价={nan_price_rows} ｜ 高低倒挂={bad_ohlc_rows} ｜ 跨年大跳变={extreme_jump_cnt}",
         "",
-        "## 按年分片清单（ZSTD 压缩 Parquet）",
+        "## 按年行情分片清单（ZSTD 压缩 Parquet）",
     ]
     for fs in file_stats:
         lines.append(
@@ -713,17 +1281,23 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
 
 
 # ==============================================================================
-# 毫秒级本地直读加载器（供 backtest_6y.py / Colab / 任意策略脚本直调）
+# 毫秒级“本地优先 + 当天补差”全维度加载器（LocalMarketVault V2.0）
 # ==============================================================================
 class LocalMarketVault:
     def __init__(self, vault_dir: str | Path):
         self.vault_dir = Path(vault_dir)
         self.manifest = {}
         self.meta_by_code: dict[str, dict] = {}
+        self.fundamentals_by_code: dict[str, dict] = {}
         self.bench_by_sym: dict[str, pd.DataFrame] = {}
         self.breadth_df: pd.DataFrame = pd.DataFrame()
+        self.calendar_df: pd.DataFrame = pd.DataFrame()
+        self.latest_indicators_by_code: dict[str, dict] = {}
         self._kline_by_code: dict[str, pd.DataFrame] = {}
-        self._loaded_codes = False
+        self._recent_loaded = False
+        self._recent_lock = threading.Lock()
+        self._gap_checked = False
+        self._gap_days_needed = 0
 
     @classmethod
     def auto_discover(cls, explicit_dir: str | None = None):
@@ -750,9 +1324,12 @@ class LocalMarketVault:
             self.manifest = json.loads(m_path.read_text(encoding="utf-8"))
         meta_path = self.vault_dir / "stock_meta.parquet"
         if meta_path.exists():
-            mdf = read_table_safe(meta_path)
-            for row in mdf.to_dict(orient="records"):
+            for row in read_table_safe(meta_path).to_dict(orient="records"):
                 self.meta_by_code[str(row["code"]).strip()] = row
+        fund_path = self.vault_dir / "stock_fundamentals.parquet"
+        if fund_path.exists():
+            for row in read_table_safe(fund_path).to_dict(orient="records"):
+                self.fundamentals_by_code[str(row["code"]).strip()] = row
         bench_path = self.vault_dir / "benchmarks_6y.parquet"
         if bench_path.exists():
             bdf = read_table_safe(bench_path)
@@ -761,13 +1338,49 @@ class LocalMarketVault:
         breadth_path = self.vault_dir / "market_breadth_6y.parquet"
         if breadth_path.exists():
             self.breadth_df = read_table_safe(breadth_path)
+        cal_path = self.vault_dir / "trade_calendar_6y.parquet"
+        if cal_path.exists():
+            self.calendar_df = read_table_safe(cal_path)
+        snap_path = self.vault_dir / "latest_indicators_snapshot.parquet"
+        if snap_path.exists():
+            for row in read_table_safe(snap_path).to_dict(orient="records"):
+                self.latest_indicators_by_code[str(row["code"]).strip()] = row
         return self
 
-    def preload_codes(self, codes: list[str] | set[str] | None = None):
-        """一次性把所需股票的 6 年双轨 K 线读入内存字典（单分片仅耗时 ~0.6 秒，全主板 ~2.5 秒）"""
+    def get_stock_fundamental(self, code: str) -> dict:
+        c = str(code or "").strip()
+        if c.startswith(("sh", "sz", "bj")):
+            c = c[2:]
+        return dict(self.fundamentals_by_code.get(c) or self.meta_by_code.get(c) or {})
+
+    def get_fundamentals_df(self) -> pd.DataFrame:
+        fp = self.vault_dir / "stock_fundamentals.parquet"
+        return read_table_safe(fp) if fp.exists() else pd.DataFrame(columns=FUNDAMENTAL_COLUMNS)
+
+    def get_stock_latest_indicators(self, code: str) -> dict:
+        c = str(code or "").strip()
+        if c.startswith(("sh", "sz", "bj")):
+            c = c[2:]
+        return dict(self.latest_indicators_by_code.get(c) or {})
+
+    def load_indicators_years(self, years=None, codes=None) -> pd.DataFrame:
+        files = sorted(self.vault_dir.glob("indicators_*.parquet"))
+        if years:
+            yr_set = {str(y) for y in years}
+            files = [fp for fp in files if fp.stem.replace("indicators_", "") in yr_set]
+        if not files:
+            return pd.DataFrame(columns=INDICATOR_COLUMNS)
+        flt = [("code", "in", [str(c).strip() for c in codes])] if codes else None
+        dfs = [read_table_safe(fp, filters=flt) for fp in files]
+        dfs = [d for d in dfs if not d.empty]
+        return pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame(columns=INDICATOR_COLUMNS)
+
+    def preload_codes(self, codes: list[str] | set[str] | None = None, recent_years_only: int = 0):
         year_files = sorted(self.vault_dir.glob("kline_*.parquet"))
         if not year_files:
             return self
+        if recent_years_only > 0 and len(year_files) > recent_years_only:
+            year_files = year_files[-recent_years_only:]
         code_filter = set(str(c).strip() for c in codes) if codes else None
         frames = []
         for fp in year_files:
@@ -776,13 +1389,100 @@ class LocalMarketVault:
             if not df_y.empty:
                 frames.append(df_y)
         if not frames:
-            self._loaded_codes = True
             return self
         full = pd.concat(frames, ignore_index=True)
         full = full.sort_values(["code", "date"]).reset_index(drop=True)
         self._kline_by_code = {str(c): g.reset_index(drop=True) for c, g in full.groupby("code", sort=False)}
-        self._loaded_codes = True
         return self
+
+    def _ensure_recent_loaded(self, days: int):
+        if self._recent_loaded:
+            return
+        with self._recent_lock:
+            if self._recent_loaded:
+                return
+            recent_yrs = 2 if days <= 360 else 0
+            self.preload_codes(codes=None, recent_years_only=recent_yrs)
+            self._recent_loaded = True
+
+    def _check_gap_once(self, qq_fetcher=None):
+        """只花 0.2 秒查一次上证近 15 日日线，精确算出本地库距最新交易日还缺几天（0天=完全最新直接本地秒读！）"""
+        if self._gap_checked:
+            return self._gap_days_needed
+        with self._recent_lock:
+            if self._gap_checked:
+                return self._gap_days_needed
+            vault_max = str(self.manifest.get("trade_date_max") or "")
+            gap_n = 0
+            if vault_max and qq_fetcher is not None:
+                try:
+                    sh_tail = qq_fetcher("sh000001", days=20, qfq=False)
+                    if sh_tail is not None and not sh_tail.empty:
+                        tail_dates = sorted(str(d)[:10] for d in sh_tail["date"].tolist())
+                        today_s = bj_now().strftime("%Y-%m-%d")
+                        # 排除今天盘中未收盘日（今天由 live quote 实时拼接），只数“昨天及之前”漏掉的交易日
+                        hist_newer = [d for d in tail_dates if vault_max < d < today_s]
+                        gap_n = len(hist_newer)
+                except Exception:
+                    gap_n = 0
+            self._gap_days_needed = gap_n
+            self._gap_checked = True
+            return gap_n
+
+    def get_fresh_daily_kline(self, symbol: str, days: int = 280, qfq: bool = True, qq_fetcher=None):
+        """
+        核心方法（前面有的直接在数据库里拿，当天/近几日没有的去网上补短尾）：
+        - 支持指数 (sh000001 等) 与全部主板个股；
+        - 若本地库已是最新历史(gap=0)：0 网络请求，直接返回本地历史 DataFrame；
+        - 若本地库落后 1~12 个交易日：仅向腾讯拉取最近 25 天短窗口并无缝拼接（含除权缩放），绝不重拉整年！
+        """
+        sym = code_to_symbol(symbol)
+        # 1. 指数通道
+        if sym in self.bench_by_sym:
+            bdf = self.bench_by_sym[sym]
+            if not bdf.empty:
+                df_b = bdf[["date", "open", "high", "low", "close", "vol", "amount"]].copy()
+                df_b["turn_hist"] = np.nan
+                gap_n = self._check_gap_once(qq_fetcher=qq_fetcher)
+                if gap_n > 0 and qq_fetcher is not None:
+                    tail = qq_fetcher(sym, days=min(40, gap_n + 12), qfq=False)
+                    if tail is not None and not tail.empty:
+                        df_b = pd.concat([df_b, tail], ignore_index=True).drop_duplicates(subset=["date"], keep="last").sort_values("date").reset_index(drop=True)
+                if days > 0 and len(df_b) > days:
+                    df_b = df_b.iloc[-days:].reset_index(drop=True)
+                return df_b, True, "本地6年库(指数直读)"
+
+        # 2. 个股通道
+        self._ensure_recent_loaded(days=days)
+        df_q, df_r, has_amt = self.get_stock_dual_track(sym, days=days)
+        df_base = df_q if qfq else df_r
+        if df_base is None or df_base.empty:
+            return None, False, ""
+
+        gap_n = self._check_gap_once(qq_fetcher=qq_fetcher)
+        if gap_n > 0 and gap_n <= 15 and qq_fetcher is not None:
+            tail = qq_fetcher(sym, days=min(35, gap_n + 12), qfq=qfq)
+            if tail is not None and not tail.empty:
+                # 若 qfq 模式下重叠锚点发生除权，原地缩放历史副本无缝衔接
+                if qfq:
+                    ov = sorted(set(df_base["date"]).intersection(set(tail["date"])))
+                    if ov:
+                        anc = ov[-1]
+                        c_old = float(df_base.loc[df_base["date"] == anc, "close"].iloc[0])
+                        c_new = float(tail.loc[tail["date"] == anc, "close"].iloc[0])
+                        if c_old > 1e-6 and c_new > 1e-6:
+                            ratio = c_new / c_old
+                            if 0.05 < ratio < 20.0 and abs(ratio - 1.0) > 1e-4:
+                                for col in ("open", "high", "low", "close"):
+                                    df_base[col] = df_base[col] * ratio
+                df_base = pd.concat([df_base, tail], ignore_index=True).drop_duplicates(subset=["date"], keep="last").sort_values("date").reset_index(drop=True)
+                if days > 0 and len(df_base) > days:
+                    df_base = df_base.iloc[-days:].reset_index(drop=True)
+                return df_base, has_amt, "本地6年库+近尾补鲜"
+        elif gap_n > 15:
+            return None, False, ""
+
+        return df_base, has_amt, "本地6年库直读"
 
     def get_benchmark_close_map(self, symbol: str) -> dict:
         bdf = self.bench_by_sym.get(symbol)
@@ -790,14 +1490,7 @@ class LocalMarketVault:
             return {}
         return dict(zip(bdf["date"].astype(str), bdf["close"].astype(float)))
 
-    def get_benchmark_df(self, symbol: str) -> pd.DataFrame:
-        bdf = self.bench_by_sym.get(symbol)
-        if bdf is None or bdf.empty:
-            return pd.DataFrame()
-        return bdf[["date", "open", "high", "low", "close", "vol", "amount"]].copy()
-
     def get_stock_dual_track(self, code: str, days: int = 1950):
-        """毫秒级返回与 backtest_6y.py 100% 兼容的 (df_qfq, df_raw, has_real_amt)"""
         c = str(code).strip()
         if c.startswith(("sh", "sz", "bj")):
             c = c[2:]
@@ -836,7 +1529,7 @@ class LocalMarketVault:
 
 
 # ==============================================================================
-# 主流程：全量建库 (--build) 与 每日盘后增量保鲜 (--update)
+# 主流程：全量建库 (--build) / 每日盘后增量保鲜 (--update) / 仅刷基本面 (--fundamentals-only)
 # ==============================================================================
 def _fetch_universe_quotes(v98):
     all_syms = v98.gen_mainboard_symbols()
@@ -864,7 +1557,7 @@ def _fetch_universe_quotes(v98):
     return valid
 
 
-def run_full_build(vault_dir: Path, workers: int = 28, max_stocks: int = 0) -> int:
+def run_full_build(vault_dir: Path, workers: int = 28, max_stocks: int = 0, build_indicators: bool = True) -> int:
     ensure_parquet_engine()
     import core_v98 as v98
 
@@ -872,15 +1565,19 @@ def run_full_build(vault_dir: Path, workers: int = 28, max_stocks: int = 0) -> i
     vault_dir.mkdir(parents=True, exist_ok=True)
     v98.probe_em_once()
 
-    print(f"🚀 [VAULT FULL BUILD] 开始构建 6 年全主板真实行情永久数据库 -> {vault_dir}", flush=True)
+    print(f"🚀 [VAULT V2 FULL BUILD] 开始构建全维度6年真实量化数据库 -> {vault_dir}", flush=True)
     bench_df = build_benchmarks_df(max_attempts=5)
     atomic_write_parquet(bench_df, vault_dir / "benchmarks_6y.parquet")
-    print(f"✅ 7 大基准指数已落盘: {len(bench_df)} 行", flush=True)
+    save_trade_calendar(vault_dir, bench_df)
+    print(f"✅ 7大基准指数与完整交易日历已落盘: {len(bench_df)} 行", flush=True)
 
     universe = _fetch_universe_quotes(v98)
     if max_stocks > 0:
         universe = universe[:max_stocks]
     print(f"📋 扫描目标全主板股票池: {len(universe)} 只 (workers={workers})", flush=True)
+
+    # 同步采集全主板企业档案、行业板块与核心财务基本面
+    build_or_update_fundamentals(vault_dir, universe, force_deep_refresh=True)
 
     year_buckets: dict[str, list[pd.DataFrame]] = {}
     meta_rows = []
@@ -939,8 +1636,7 @@ def run_full_build(vault_dir: Path, workers: int = 28, max_stocks: int = 0) -> i
         print(f"🛟 启动第二轮冷静补拉: {len(retry_list)} 只 (workers=4)...", flush=True)
         time.sleep(0.6)
         with ThreadPoolExecutor(max_workers=4) as ex2:
-            futs2 = [ex2.submit(_worker, q, 6) for q in retry_list]
-            for fut in as_completed(futs2):
+            for fut in as_completed([ex2.submit(_worker, q, 6) for q in retry_list]):
                 try:
                     st, q, vdf, has_amt = fut.result()
                     if st == "OK" and vdf is not None:
@@ -956,10 +1652,15 @@ def run_full_build(vault_dir: Path, workers: int = 28, max_stocks: int = 0) -> i
 
     meta_df = pd.DataFrame(meta_rows).sort_values("code").reset_index(drop=True)
     atomic_write_parquet(meta_df, vault_dir / "stock_meta.parquet")
+    meta_by_code = {str(r["code"]): r for r in meta_rows}
 
     breadth_df = compute_market_breadth_from_vault(vault_dir, bench_df)
     atomic_write_parquet(breadth_df, vault_dir / "market_breadth_6y.parquet")
     print(f"📊 每日冰点情绪宽度表已生成: {len(breadth_df)} 个交易日", flush=True)
+
+    if build_indicators:
+        print("🧮 开始全量预计算 6 年 35+ 项核心技术与筹码指标库...", flush=True)
+        rebuild_indicators_vault(vault_dir, bench_df, meta_by_code, only_recent_year=None)
 
     passed, summary, report_text = verify_vault_integrity(vault_dir, write_report=True)
     print(report_text, flush=True)
@@ -967,18 +1668,19 @@ def run_full_build(vault_dir: Path, workers: int = 28, max_stocks: int = 0) -> i
     elapsed = round(time.time() - t0, 1)
 
     send_pushplus_alert(
-        f"{'✅' if passed else '❌'} 6年真实行情数据库建库完成 ({summary['total_size_mb']:.1f}MB)",
-        f"### {'✅ 6年全主板永久行情库建成' if passed else '❌ 行情库体检未通过'}\n\n"
+        f"{'✅' if passed else '❌'} 全维度6年量化数据库建成 ({summary['total_size_mb']:.1f}MB)",
+        f"### {'✅ V2.0 全维度6年本地量化数据库建成' if passed else '❌ 行情库体检未通过'}\n\n"
         f"- **覆盖区间**：{summary['trade_date_min']} ~ {summary['trade_date_max']}（{summary['trade_days_count']} 交易日）\n"
-        f"- **全主板规模**：{summary['stock_count']} 只 ｜ {summary['total_rows']:,} 行双轨K线\n"
-        f"- **压缩后体积**：**{summary['total_size_mb']:.2f} MB**（ZSTD Parquet 按年分片）\n"
-        f"- **总耗时**：{elapsed} 秒\n\n"
-        f"> 👉 以后跑 6 年回测全部直读本地库，速度提升 10 倍且彻底告别限流丢数！",
+        f"- **全主板K线**：{summary['stock_count']} 只 ｜ {summary['total_rows']:,} 行双轨K线\n"
+        f"- **企业档案/财务**：{summary['fundamentals_count']} 只（含行业分类 {summary['industry_covered_count']} 只）\n"
+        f"- **预计算技术/筹码指标**：{summary['indicator_shards']} 个年片 ｜ {summary['indicator_rows']:,} 行\n"
+        f"- **总压缩体积**：**{summary['total_size_mb']:.2f} MB** ｜ **总耗时**：{elapsed} 秒\n\n"
+        f"> 👉 从今天起，日常选股、诊股、6年回测与 Colab 全部直接本地秒读历史库，每天15:35自动增量保鲜！",
     )
     return 0 if passed else 1
 
 
-def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: int = 18) -> int:
+def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: int = 18, build_indicators: bool = True) -> int:
     ensure_parquet_engine()
     import core_v98 as v98
 
@@ -988,8 +1690,8 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
         changed_flag.unlink()
 
     if not (vault_dir / "manifest_meta.json").exists() or not list(vault_dir.glob("kline_*.parquet")):
-        print("⚠️ 未发现现有行情库，自动转为首次全量建库...", flush=True)
-        return run_full_build(vault_dir, workers=workers)
+        print("⚠️ 未发现现有行情库，自动转为首次全量 V2 建库...", flush=True)
+        return run_full_build(vault_dir, workers=workers, build_indicators=build_indicators)
 
     prev_manifest = json.loads((vault_dir / "manifest_meta.json").read_text(encoding="utf-8"))
     prev_max_date = str(prev_manifest.get("trade_date_max") or "")
@@ -1002,146 +1704,148 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
         print("❌ 无法获取上证最新交易日，中止本次增量更新以保护原库。", flush=True)
         return 1
 
-    if prev_max_date and latest_mkt_date <= prev_max_date:
-        print(f"⏭️ 行情库已是最新交易日 ({prev_max_date})，无需重复更新。", flush=True)
+    # 检查是否缺少基本面表或指标表（兼容从 V1 平滑无缝升级到 V2）
+    missing_v2_tables = (not (vault_dir / "stock_fundamentals.parquet").exists()) or (build_indicators and not list(vault_dir.glob("indicators_*.parquet")))
+    if prev_max_date and latest_mkt_date <= prev_max_date and (not missing_v2_tables):
+        print(f"⏭️ 全维度量化库已是最新交易日 ({prev_max_date})，无需重复更新。", flush=True)
         verify_vault_integrity(vault_dir, write_report=True)
         return 0
 
-    print(f"🔄 [VAULT INCREMENTAL] 检测到新交易日 {prev_max_date} -> {latest_mkt_date}，启动极速增量补鲜...", flush=True)
+    print(f"🔄 [VAULT V2 INCREMENTAL] 同步更新 {prev_max_date} -> {latest_mkt_date}（仅补最新短窗口 + 自动校准除权）...", flush=True)
     atomic_write_parquet(bench_df, vault_dir / "benchmarks_6y.parquet")
-
-    anchor_dt = datetime.strptime(prev_max_date, "%Y-%m-%d") - timedelta(days=lookback_days)
-    start_inc = anchor_dt.strftime("%Y-%m-%d")
-    end_inc = latest_mkt_date
-    inc_chunks = [(start_inc, end_inc)]
-    cur_year = latest_mkt_date[:4]
-
-    cur_yr_path = vault_dir / f"kline_{cur_year}.parquet"
-    df_cur_yr = read_table_safe(cur_yr_path) if cur_yr_path.exists() else pd.DataFrame(columns=KLINE_COLUMNS)
-
-    old_anchor_map = {}
-    recent_files = sorted(vault_dir.glob("kline_*.parquet"))[-2:]
-    for fp in recent_files:
-        d_tmp = read_table_safe(fp, columns=["code", "date", "close_qfq", "close_raw"])
-        if not d_tmp.empty:
-            for row in d_tmp.sort_values("date").groupby("code", as_index=False).last().itertuples(index=False):
-                old_anchor_map[str(row.code)] = (str(row.date), float(row.close_qfq), float(row.close_raw))
+    save_trade_calendar(vault_dir, bench_df)
 
     universe = _fetch_universe_quotes(v98)
-    known_codes = set(old_anchor_map.keys())
+    build_or_update_fundamentals(vault_dir, universe, force_deep_refresh=missing_v2_tables)
 
-    new_frames = []
-    ex_div_scales: dict[str, float] = {}
-    meta_updates = []
-    retry_list = []
+    cur_year = latest_mkt_date[:4]
+    if prev_max_date and latest_mkt_date > prev_max_date:
+        anchor_dt = datetime.strptime(prev_max_date, "%Y-%m-%d") - timedelta(days=lookback_days)
+        start_inc = anchor_dt.strftime("%Y-%m-%d")
+        inc_chunks = [(start_inc, latest_mkt_date)]
 
-    def _inc_worker(q, attempts=4):
-        code = q["code"]
-        use_chunks = inc_chunks if (code in known_codes) else QQ_CHUNKS_6Y
-        df_qfq, df_raw, has_amt, st = fetch_stock_dual_from_net(v98, q["symbol"], use_chunks, max_attempts=attempts)
-        if st != "OK":
-            return (st, q, None, has_amt)
-        vdf = merge_dual_to_vault_df(code, df_qfq, df_raw, is_curr_st=q["_is_curr_st"])
-        return ("OK", q, vdf, has_amt)
+        cur_yr_path = vault_dir / f"kline_{cur_year}.parquet"
+        df_cur_yr = read_table_safe(cur_yr_path) if cur_yr_path.exists() else pd.DataFrame(columns=KLINE_COLUMNS)
 
-    def _consume_inc(q, vdf, has_amt):
-        if vdf is None or vdf.empty:
-            return
-        code = q["code"]
-        old_info = old_anchor_map.get(code)
-        if old_info is not None:
-            anc_date, old_qfq, _ = old_info
-            hit_anc = vdf[vdf["date"] == anc_date]
-            if not hit_anc.empty and old_qfq > 1e-6:
-                new_qfq = float(hit_anc["close_qfq"].iloc[0])
-                ratio = new_qfq / old_qfq
-                if 0.05 < ratio < 20.0 and abs(ratio - 1.0) > 5e-4:
-                    ex_div_scales[code] = ratio
-        new_frames.append(vdf)
-        meta_updates.append((q, has_amt))
+        old_anchor_map = {}
+        for fp in sorted(vault_dir.glob("kline_*.parquet"))[-2:]:
+            d_tmp = read_table_safe(fp, columns=["code", "date", "close_qfq", "close_raw"])
+            if not d_tmp.empty:
+                for row in d_tmp.sort_values("date").groupby("code", as_index=False).last().itertuples(index=False):
+                    old_anchor_map[str(row.code)] = (str(row.date), float(row.close_qfq), float(row.close_raw))
 
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(_inc_worker, q, 4) for q in universe]
-        for fut in as_completed(futs):
-            try:
-                st, q, vdf, has_amt = fut.result()
-            except Exception:
-                continue
-            if st == "OK" and vdf is not None and not vdf.empty:
-                _consume_inc(q, vdf, has_amt)
-            elif st == "NET_ERR":
-                retry_list.append(q)
+        known_codes = set(old_anchor_map.keys())
+        new_frames = []
+        ex_div_scales: dict[str, float] = {}
+        meta_updates = []
+        retry_list = []
 
-    if retry_list:
-        with ThreadPoolExecutor(max_workers=4) as ex2:
-            for fut in as_completed([ex2.submit(_inc_worker, q, 5) for q in retry_list]):
+        def _inc_worker(q, attempts=4):
+            code = q["code"]
+            use_chunks = inc_chunks if (code in known_codes) else QQ_CHUNKS_6Y
+            df_qfq, df_raw, has_amt, st = fetch_stock_dual_from_net(v98, q["symbol"], use_chunks, max_attempts=attempts)
+            if st != "OK":
+                return (st, q, None, has_amt)
+            vdf = merge_dual_to_vault_df(code, df_qfq, df_raw, is_curr_st=q["_is_curr_st"])
+            return ("OK", q, vdf, has_amt)
+
+        def _consume_inc(q, vdf, has_amt):
+            if vdf is None or vdf.empty:
+                return
+            code = q["code"]
+            old_info = old_anchor_map.get(code)
+            if old_info is not None:
+                anc_date, old_qfq, _ = old_info
+                hit_anc = vdf[vdf["date"] == anc_date]
+                if not hit_anc.empty and old_qfq > 1e-6:
+                    new_qfq = float(hit_anc["close_qfq"].iloc[0])
+                    ratio = new_qfq / old_qfq
+                    if 0.05 < ratio < 20.0 and abs(ratio - 1.0) > 5e-4:
+                        ex_div_scales[code] = ratio
+            new_frames.append(vdf)
+            meta_updates.append((q, has_amt))
+
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            for fut in as_completed([ex.submit(_inc_worker, q, 4) for q in universe]):
                 try:
                     st, q, vdf, has_amt = fut.result()
-                    if st == "OK" and vdf is not None and not vdf.empty:
-                        _consume_inc(q, vdf, has_amt)
                 except Exception:
                     continue
+                if st == "OK" and vdf is not None and not vdf.empty:
+                    _consume_inc(q, vdf, has_amt)
+                elif st == "NET_ERR":
+                    retry_list.append(q)
 
-    if not new_frames:
-        print("❌ 增量拉取结果为空，保留原库不做覆盖。", flush=True)
-        return 1
+        if retry_list:
+            with ThreadPoolExecutor(max_workers=4) as ex2:
+                for fut in as_completed([ex2.submit(_inc_worker, q, 5) for q in retry_list]):
+                    try:
+                        st, q, vdf, has_amt = fut.result()
+                        if st == "OK" and vdf is not None and not vdf.empty:
+                            _consume_inc(q, vdf, has_amt)
+                    except Exception:
+                        continue
 
-    if ex_div_scales:
-        print(f"✂️ 检测到 {len(ex_div_scales)} 只股票发生分红/除权，正在本地无损缩放历史前复权因子...", flush=True)
-        if not df_cur_yr.empty:
-            m_cur = df_cur_yr["code"].isin(ex_div_scales.keys())
-            if m_cur.any():
-                facs = df_cur_yr.loc[m_cur, "code"].map(ex_div_scales).to_numpy(dtype=np.float64)
-                for col in ("open_qfq", "high_qfq", "low_qfq", "close_qfq", "adj_factor"):
-                    df_cur_yr.loc[m_cur, col] = (df_cur_yr.loc[m_cur, col].to_numpy(dtype=np.float64) * facs).astype(np.float32)
-        touched_hist = apply_ex_dividend_scales_to_history(vault_dir, ex_div_scales, exclude_year=cur_year)
-        print(f"  ✅ 已本地校准历史分片: {touched_hist or '仅当年'}", flush=True)
+        if not new_frames:
+            print("❌ 增量拉取结果为空，保留原库不做覆盖。", flush=True)
+            return 1
 
-    inc_all = pd.concat(new_frames, ignore_index=True)
-    inc_all = inc_all[inc_all["date"] >= START_WARMUP_DATE]
-    st_lookup = {q["code"]: bool(q["_is_curr_st"]) for q in universe}
-    for yr, g_new in inc_all.groupby(inc_all["date"].str.slice(0, 4)):
-        yr_s = str(yr)
-        yr_fp = vault_dir / f"kline_{yr_s}.parquet"
-        old_df = df_cur_yr if yr_s == cur_year else (read_table_safe(yr_fp) if yr_fp.exists() else pd.DataFrame(columns=KLINE_COLUMNS))
-        merged = pd.concat([old_df, g_new], ignore_index=True)
-        merged = merged.sort_values(["code", "date"]).drop_duplicates(subset=["code", "date"], keep="last").reset_index(drop=True)
-        rebuilt = []
-        for cd, cg in merged.groupby("code", sort=False):
-            rebuilt.append(compute_stock_flags(cg.copy(), is_curr_st=st_lookup.get(str(cd), False)))
-        merged_clean = pd.concat(rebuilt, ignore_index=True)[KLINE_COLUMNS]
-        atomic_write_parquet(merged_clean, yr_fp)
-        print(f"💾 已更新 kline_{yr_s}.parquet: {merged_clean['code'].nunique()} 只 / {len(merged_clean):,} 行", flush=True)
+        if ex_div_scales:
+            print(f"✂️ 检测到 {len(ex_div_scales)} 只股票发生分红/除权，本地无损缩放历史前复权因子...", flush=True)
+            if not df_cur_yr.empty:
+                m_cur = df_cur_yr["code"].isin(ex_div_scales.keys())
+                if m_cur.any():
+                    facs = df_cur_yr.loc[m_cur, "code"].map(ex_div_scales).to_numpy(dtype=np.float64)
+                    for col in ("open_qfq", "high_qfq", "low_qfq", "close_qfq", "adj_factor"):
+                        df_cur_yr.loc[m_cur, col] = (df_cur_yr.loc[m_cur, col].to_numpy(dtype=np.float64) * facs).astype(np.float32)
+            apply_ex_dividend_scales_to_history(vault_dir, ex_div_scales, exclude_year=cur_year)
 
-    meta_path = vault_dir / "stock_meta.parquet"
-    old_meta = {}
-    if meta_path.exists():
-        for r in read_table_safe(meta_path).to_dict(orient="records"):
-            old_meta[str(r["code"])] = r
-    for q, has_amt in meta_updates:
-        cd = q["code"]
-        rec = old_meta.get(cd, {})
-        rec.update(
-            {
-                "code": cd,
-                "symbol": q["symbol"],
-                "name": str(q.get("name") or cd),
-                "float_mv": float(q.get("float_mv") or rec.get("float_mv") or 0.0),
-                "capital": float(q.get("capital") or rec.get("capital") or 1.0),
-                "close": float(q.get("close") or rec.get("close") or 0.0),
-                "prev_close": float(q.get("prev_close") or rec.get("prev_close") or 0.0),
-                "is_curr_st": bool(q["_is_curr_st"]),
-                "has_real_amt": bool(has_amt or rec.get("has_real_amt", False)),
-                "last_date": latest_mkt_date,
-            }
-        )
-        rec.setdefault("first_date", start_inc)
-        rec.setdefault("total_bars", 0)
-        old_meta[cd] = rec
-    atomic_write_parquet(pd.DataFrame(list(old_meta.values())).sort_values("code").reset_index(drop=True), meta_path)
+        inc_all = pd.concat(new_frames, ignore_index=True)
+        inc_all = inc_all[inc_all["date"] >= START_WARMUP_DATE]
+        st_lookup = {q["code"]: bool(q["_is_curr_st"]) for q in universe}
+        for yr, g_new in inc_all.groupby(inc_all["date"].str.slice(0, 4)):
+            yr_s = str(yr)
+            yr_fp = vault_dir / f"kline_{yr_s}.parquet"
+            old_df = df_cur_yr if yr_s == cur_year else (read_table_safe(yr_fp) if yr_fp.exists() else pd.DataFrame(columns=KLINE_COLUMNS))
+            merged = pd.concat([old_df, g_new], ignore_index=True)
+            merged = merged.sort_values(["code", "date"]).drop_duplicates(subset=["code", "date"], keep="last").reset_index(drop=True)
+            rebuilt = [compute_stock_flags(cg.copy(), is_curr_st=st_lookup.get(str(cd), False)) for cd, cg in merged.groupby("code", sort=False)]
+            merged_clean = pd.concat(rebuilt, ignore_index=True)[KLINE_COLUMNS]
+            atomic_write_parquet(merged_clean, yr_fp)
+            print(f"💾 已更新 kline_{yr_s}.parquet: {merged_clean['code'].nunique()} 只 / {len(merged_clean):,} 行", flush=True)
 
-    breadth_df = compute_market_breadth_from_vault(vault_dir, bench_df)
-    atomic_write_parquet(breadth_df, vault_dir / "market_breadth_6y.parquet")
+        meta_path = vault_dir / "stock_meta.parquet"
+        old_meta = {str(r["code"]): r for r in read_table_safe(meta_path).to_dict(orient="records")} if meta_path.exists() else {}
+        for q, has_amt in meta_updates:
+            cd = q["code"]
+            rec = old_meta.get(cd, {})
+            rec.update(
+                {
+                    "code": cd,
+                    "symbol": q["symbol"],
+                    "name": str(q.get("name") or cd),
+                    "float_mv": float(q.get("float_mv") or rec.get("float_mv") or 0.0),
+                    "capital": float(q.get("capital") or rec.get("capital") or 1.0),
+                    "close": float(q.get("close") or rec.get("close") or 0.0),
+                    "prev_close": float(q.get("prev_close") or rec.get("prev_close") or 0.0),
+                    "is_curr_st": bool(q["_is_curr_st"]),
+                    "has_real_amt": bool(has_amt or rec.get("has_real_amt", False)),
+                    "last_date": latest_mkt_date,
+                }
+            )
+            rec.setdefault("first_date", start_inc)
+            rec.setdefault("total_bars", 0)
+            old_meta[cd] = rec
+        atomic_write_parquet(pd.DataFrame(list(old_meta.values())).sort_values("code").reset_index(drop=True), meta_path)
+
+        breadth_df = compute_market_breadth_from_vault(vault_dir, bench_df)
+        atomic_write_parquet(breadth_df, vault_dir / "market_breadth_6y.parquet")
+
+    meta_by_code = {str(r["code"]): r for r in read_table_safe(vault_dir / "stock_meta.parquet").to_dict(orient="records")} if (vault_dir / "stock_meta.parquet").exists() else {}
+    if build_indicators:
+        # 首次补全指标库时全量算 2021~最新；日常增量仅重算当年分片（耗时约 20 秒！）
+        only_yr = None if not list(vault_dir.glob("indicators_*.parquet")) else cur_year
+        rebuild_indicators_vault(vault_dir, bench_df, meta_by_code, only_recent_year=only_yr)
 
     passed, summary, report_text = verify_vault_integrity(vault_dir, write_report=True)
     print(report_text, flush=True)
@@ -1152,16 +1856,31 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
         )
         return 1
     changed_flag.write_text("1", encoding="utf-8")
-    print(f"✅ 增量保鲜完成 ({prev_max_date} -> {latest_mkt_date} | 除权校准 {len(ex_div_scales)} 只 | 耗时 {time.time()-t0:.1f}s)", flush=True)
+    print(f"✅ V2 增量保鲜完成 ({prev_max_date} -> {latest_mkt_date} | 耗时 {time.time()-t0:.1f}s)", flush=True)
+    return 0
+
+
+def run_fundamentals_only(vault_dir: Path) -> int:
+    ensure_parquet_engine()
+    import core_v98 as v98
+
+    vault_dir.mkdir(parents=True, exist_ok=True)
+    universe = _fetch_universe_quotes(v98)
+    build_or_update_fundamentals(vault_dir, universe, force_deep_refresh=True)
+    (vault_dir / ".changed").write_text("1", encoding="utf-8")
+    if (vault_dir / "manifest_meta.json").exists():
+        verify_vault_integrity(vault_dir, write_report=True)
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="D-WatchList 6年全主板真实行情永久数据库引擎")
+    parser = argparse.ArgumentParser(description="D-WatchList V2.0 全维度6年真实量化数据库引擎")
     parser.add_argument("--vault-dir", default=os.environ.get("DWL_VAULT_DIR", "market_data_vault"))
-    parser.add_argument("--build", action="store_true", help="全量冷启动建库 (2019-06 ~ 最新)")
-    parser.add_argument("--update", action="store_true", help="盘后增量保鲜更新 + 自动除权校准")
+    parser.add_argument("--build", action="store_true", help="全量冷启动建库 (2019-06 ~ 最新，含K线/基本面/35+项指标)")
+    parser.add_argument("--update", action="store_true", help="盘后增量保鲜更新 + 自动除权校准 + 当年指标增量")
+    parser.add_argument("--fundamentals-only", action="store_true", help="仅刷新企业行业/概念/财务基本面库")
     parser.add_argument("--verify", action="store_true", help="仅执行四重真实性体检")
+    parser.add_argument("--skip-indicators", action="store_true", help="跳过预计算指标分片")
     parser.add_argument("--workers", type=int, default=28)
     parser.add_argument("--max-stocks", type=int, default=0, help="调试用股票数上限，0=全主板")
     args = parser.parse_args()
@@ -1172,10 +1891,12 @@ def main() -> int:
         passed, _, report = verify_vault_integrity(vdir, write_report=True)
         print(report, flush=True)
         return 0 if passed else 1
+    if args.fundamentals_only:
+        return run_fundamentals_only(vdir)
     if args.build:
-        return run_full_build(vdir, workers=args.workers, max_stocks=args.max_stocks)
+        return run_full_build(vdir, workers=args.workers, max_stocks=args.max_stocks, build_indicators=(not args.skip_indicators))
     if args.update:
-        return run_incremental_update(vdir, workers=args.workers)
+        return run_incremental_update(vdir, workers=args.workers, build_indicators=(not args.skip_indicators))
 
     parser.print_help()
     return 0

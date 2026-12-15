@@ -741,7 +741,38 @@ def fetch_em_kline(secid, limit=280, fqt=1):
     return pd.DataFrame()
 
 
+_LOCAL_VAULT_CACHE = {"init": False, "vault": None}
+
+
+def get_local_vault():
+    if _LOCAL_VAULT_CACHE["init"]:
+        return _LOCAL_VAULT_CACHE["vault"]
+    _LOCAL_VAULT_CACHE["init"] = True
+    try:
+        import market_data_vault as _mdv
+        lv = _mdv.LocalMarketVault.auto_discover()
+        if lv is not None:
+            lv.load_metadata_and_benchmarks()
+            _LOCAL_VAULT_CACHE["vault"] = lv
+    except Exception:
+        _LOCAL_VAULT_CACHE["vault"] = None
+    return _LOCAL_VAULT_CACHE["vault"]
+
+
+def get_local_fundamental(code):
+    lv = get_local_vault()
+    return lv.get_stock_fundamental(code) if lv is not None else {}
+
+
 def fetch_daily_kline(symbol, days=280, qfq=True):
+    _lv = get_local_vault()
+    if _lv is not None:
+        try:
+            _df_lv, _has_amt_lv, _src_lv = _lv.get_fresh_daily_kline(symbol, days=days, qfq=qfq, qq_fetcher=fetch_qq_kline)
+            if _df_lv is not None and not _df_lv.empty:
+                return _df_lv, _src_lv, bool(_has_amt_lv)
+        except Exception:
+            pass
     if not _EM_PROBED:
         probe_em_once()
     df = fetch_em_kline(symbol_to_secid(symbol), limit=days, fqt=1 if qfq else 0)

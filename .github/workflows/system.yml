@@ -143,18 +143,32 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: ${{ runner.os }}-py311-venv-v283-requests-pandas-numpy
+          key: ${{ runner.os }}-py311-venv-v4-requests-pandas-numpy-pyarrow
 
       - name: 首次构建 .venv 基础量化依赖
         if: steps.cache-venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv/bin/pip install --disable-pip-version-check --no-cache-dir requests pandas numpy
+          .venv/bin/pip install --disable-pip-version-check --no-cache-dir --prefer-binary requests pandas numpy pyarrow
 
       - name: 执行 V28.3 全栈单一真源(SSOT)回归打假门禁
         if: ${{ env.EFF_DO_WATCH == 'true' }}
         run: |
           .venv/bin/python audit_ssot.py
+
+      - name: 秒拉本地行情与基本面库 (历史直读本地·仅刷新当天)
+        if: ${{ env.EFF_DO_WATCH == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p market_data_vault
+          if gh release view market-data-6y-vault >/dev/null 2>&1; then
+            gh release download market-data-6y-vault \
+              -p "kline_2025.parquet" -p "kline_2026.parquet" \
+              -p "benchmarks_6y.parquet" -p "stock_fundamentals.parquet" \
+              -p "stock_meta.parquet" -p "manifest_meta.json" \
+              -D market_data_vault --clobber || true
+          fi
 
       - name: 执行 V28.3 三核同步选股与后台极速保鲜
         if: ${{ env.EFF_DO_WATCH == 'true' }}

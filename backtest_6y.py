@@ -2886,6 +2886,14 @@ def run_shard_or_standalone(cli_cfg):
 
     v98.fetch_qq_kline = fetch_qq_full6y_df
 
+    _local_vault = None
+    try:
+        import market_data_vault as _mdv
+        _local_vault = _mdv.LocalMarketVault.auto_discover()
+        if _local_vault is not None:
+            _local_vault.load_metadata_and_benchmarks()
+    except Exception:
+        _local_vault = None
     v98.probe_em_once()
     all_syms = v98.gen_mainboard_symbols()
     quotes = v98.fetch_qt_batch(all_syms, allow_pre_open=True)
@@ -2935,6 +2943,10 @@ def run_shard_or_standalone(cli_cfg):
         eval_quotes = valid_quotes[:max_stocks] if max_stocks > 0 else valid_quotes
         print(f"⚡ [单机模式 · workers={workers}] 扫描主板 {len(eval_quotes)} 只，开始零丢数满血6年穷举...", flush=True)
 
+    if _local_vault is not None:
+        _t_lv0 = time.time()
+        _local_vault.preload_codes([str(q["code"]).strip() for q in eval_quotes])
+        print(f"🗄️ [本地6年行情库秒读] 已加载本片 {len(eval_quotes)} 只双轨K线 ({time.time()-_t_lv0:.2f}s | 库至 {_local_vault.manifest.get('trade_date_max', '')})", flush=True)
     p1_cfg = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {})
     p2_cfg = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P2_GAP_K3") or {})
     p4_cfg = (((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P4_QUAD_K3") or {})
@@ -2948,6 +2960,10 @@ def run_shard_or_standalone(cli_cfg):
     }
 
     def fetch_dual_track(symbol: str, days: int = 1950, max_attempts: int = 5):
+        if _local_vault is not None:
+            _lv_q, _lv_r, _lv_amt = _local_vault.get_stock_dual_track(symbol, days=days)
+            if _lv_q is not None and _lv_r is not None and len(_lv_q) >= 65:
+                return _lv_q, _lv_r, _lv_amt, "OK"
         secid = v98.symbol_to_secid(symbol)
         df_qfq, df_raw = pd.DataFrame(), pd.DataFrame()
         has_real_amt = False

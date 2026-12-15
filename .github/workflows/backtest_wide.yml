@@ -32,31 +32,38 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 恢复极速依赖缓存
+      - name: 恢复极速依赖缓存 (含 pyarrow 本地库直读引擎)
         uses: actions/cache@v5
         with:
           path: ~/.dwl_venv
-          key: dwl-venv-py311-${{ runner.os }}-v262-base
+          key: dwl-venv-py311-${{ runner.os }}-v4-pyarrow
 
-      - name: 启用基础依赖
+      - name: 启用基础与 Parquet 依赖
         run: |
           if [ ! -x "$HOME/.dwl_venv/bin/python" ]; then
             python -m venv "$HOME/.dwl_venv"
-            "$HOME/.dwl_venv/bin/pip" install --prefer-binary -q requests pandas numpy
+            "$HOME/.dwl_venv/bin/pip" install --prefer-binary -q requests pandas numpy pyarrow
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
+      - name: 秒拉本地6年真实行情数据库镜像 (若已建成则0限流纯本地秒跑)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p market_data_vault
+          if gh release view market-data-6y-vault >/dev/null 2>&1; then
+            gh release download market-data-6y-vault               -p "kline_*.parquet"               -p "benchmarks_6y.parquet"               -p "stock_meta.parquet"               -p "stock_fundamentals.parquet"               -p "manifest_meta.json"               -D market_data_vault --clobber || true
+          fi
+
       - name: 跑分片 ${{ matrix.shard }}/20（全主板6年三系统回测）
+        env:
+          DWL_VAULT_DIR: market_data_vault
         run: |
           BT_SCRIPT="backtest_6y.py"
           if [ ! -f "$BT_SCRIPT" ]; then
             BT_SCRIPT="backtest_v18_wide.py"
           fi
-          python "$BT_SCRIPT" \
-            --shard-idx ${{ matrix.shard }} \
-            --shard-total 20 \
-            --workers 32 \
-            --max-stocks ${{ github.event.inputs.max_stocks || '0' }}
+          python "$BT_SCRIPT"             --shard-idx ${{ matrix.shard }}             --shard-total 20             --workers 32             --max-stocks ${{ github.event.inputs.max_stocks || '0' }}
 
       - name: 上传分片数据
         uses: actions/upload-artifact@v4
@@ -96,11 +103,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="bt-v262-6y-$(TZ=Asia/Shanghai date +%Y%m%d-%H%M%S)"
-          gh release create "$TAG" \
-            docs/backtest_t1_6y_report.txt \
-            --title "V26.2 6年穿越牛熊三系统全矩阵回测报告 ($TAG)" \
-            --notes-file docs/backtest_t1_6y_summary.txt \
-            --latest
+          gh release create "$TAG"             docs/backtest_t1_6y_report.txt             --title "V26.2 6年穿越牛熊三系统全矩阵回测报告 ($TAG)"             --notes-file docs/backtest_t1_6y_summary.txt             --latest
 
       - name: 备份上传 TXT 为工作流产物
         uses: actions/upload-artifact@v4
