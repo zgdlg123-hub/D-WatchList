@@ -91,7 +91,12 @@ def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct
         return []
     if len(c) >= 3 and c[-3] > 0:
         prev_zt = int(c[-3] * 1.1 * 100.0 + 0.5 + 1e-8) / 100.0
-        if c[-2] >= prev_zt - 1e-4 and abs(c[-2] - h[-2]) < 1e-4:
+        prev_pct_v = (c[-2] - c[-3]) / max(c[-3], 1e-6) * 100.0
+        if (c[-2] >= prev_zt - 1e-4 and abs(c[-2] - h[-2]) < 1e-4) or prev_pct_v >= 9.5:
+            return []
+    if len(c) >= 4 and c[-4] > 0:
+        p2_pct_v = (c[-3] - c[-4]) / max(c[-4], 1e-6) * 100.0
+        if p2_pct_v >= 9.5 and abs(c[-3] - h[-3]) <= max(0.02, c[-3] * 0.002):
             return []
     d_last = str(df_ohlcv["date"].iloc[-1]) if "date" in df_ohlcv.columns else ""
     if _builtin_is_f05_report_mine_date(d_last):
@@ -1400,7 +1405,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9", "V47.0", "V47.1", "V47.2", "V47.3", "V47.4")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9", "V47.0", "V47.1", "V47.2", "V47.3", "V47.4", "V47.6")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -1819,7 +1824,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
 
     print(
         f"⚡ V46.9 纯三线直通极速扫描(36线程) | 广度:{market_breadth['label']}(涨{market_breadth['up_ratio']}%) | 初筛:{len(candidates)}只 "
-        f"(P1首板={sum(1 for x in candidates if x[1])} / P2跳空={sum(1 for x in candidates if x[2])} / P4起势={sum(1 for x in candidates if x[3])})",
+        f"(P1首板={sum(1 for x in candidates if x[1])} / P2跳空={sum(1 for x in candidates if x[2])} / P3起势={sum(1 for x in candidates if x[3])})",
         flush=True,
     )
 
@@ -1930,31 +1935,18 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
             picked_n += 1
         fl_counts[lk] = picked_n
 
-    # 2) 兼容四核精锐 & 首板F05补充（按配额，绝不排挤四线直通标的）
-    s1_quotas = [("LOW_QI", 6), ("DI_TO_QI", 6), ("TU_DEEP", 4), ("PRIME_QI", 4)] + ([("ORTHO_QI", 6)] if bool(v98.get_pool_rule("S1B").get("enabled", True)) else [])
+    # 2) V47.6 斩断旧s1/s2强行贴牌污染：仅允许已通过纯三线真源掩码(fl_picked_codes)的标的入池
     s1_picked_codes = set()
-    for p_key, lim in s1_quotas:
-        sub = sorted([x for x in s1_raw_hits if x[1] == p_key], key=lambda x: x[2], reverse=True)
-        c_n = 0
-        for item in sub:
-            code = str(item[0]["code"]).strip()
-            if code in s1_picked_codes:
-                continue
-            s1_picked_codes.add(code)
-            c_n += 1
-            if c_n >= lim:
-                break
-
     s2_by_code = {}
     lim_s2 = int(v98.get_pool_rule("S2").get("quota_top_n", 2))
     for h in _s2_rank_candidates([h for h in s2_flat_hits if h.get("cond_id") == "COND_F05_LOCK"]):
         code = str(h.get("code") or h["_q"]["code"]).strip()
-        if code not in s2_by_code:
+        if code in fl_picked_codes and ("P1_ZT_LOW" in (fl_lines_by_code.get(code) or [])) and code not in s2_by_code:
             s2_by_code[code] = (h["_q"], h["_all_hits"])
             if len(s2_by_code) >= lim_s2:
                 break
 
-    all_picked_codes = sorted(fl_picked_codes | s1_picked_codes | set(s2_by_code.keys()))
+    all_picked_codes = sorted(fl_picked_codes)
 
     def _build_full_v40(code):
         q = q_by_code[code]
@@ -1988,8 +1980,8 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ V47.5 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
-        f"P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
+        f"✅ V47.6 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"P3起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
     return full_s1_picked, full_s2_picked, {
@@ -2141,7 +2133,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
 
     _fl_grp_v40 = {
         "P2_GAP_K3": "👑P2跳空圣杯·头号高胜",
-        "P4_QUAD_K3": "⚡P3起势(原P4)·三核去磨叽",
+        "P4_QUAD_K3": "⚡P3起势·三核去磨叽",
         "P1_ZT_LOW": "🥈P1首板低开·距压金刀",
     }
     for s in s1_items:
@@ -2333,7 +2325,7 @@ def calc_pre_launch_distance_py(res: dict, deep_audit: dict, diag_6d: dict) -> d
             d_pct = round(3.6 - pct_v, 1)
             gaps.append(f"差涨幅+{d_pct:.1f}%(现+{pct_v:.1f}%)")
             penalty += d_pct * 8.0
-            target_zone = "四核1级/P4起势区"
+            target_zone = "四核1级/P3起势区"
         if vr5_v < 1.15 and (1.15 - vr5_v) <= 0.45:
             d_vr = round(1.15 - vr5_v, 2)
             gaps.append(f"差量比+{d_vr:.2f}x(需≥1.15x)")
@@ -2467,8 +2459,16 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
                 hits.append(_sh)
         if saved_fl and saved_fl not in hits:
             hits.append(saved_fl)
-    if (is_fl_t1 or is_fl_t2 or is_today_saved or bool((item or {}).get("sys2_hits"))) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
+    _b_cnt_now = int((res or {}).get("board_cnt") or 0)
+    _zt3_now = int((res or {}).get("zt_cnt3") or _b_cnt_now)
+    _prev_pct_now = float((res or {}).get("prev_day_pct") or 0.0)
+    _is_zt_now = bool((res or {}).get("is_zt")) or (float((res or {}).get("pct") or 0.0) >= 9.5)
+    _is_today_non_pure1b = bool(is_today_saved and (not is_fl_t1) and (not is_fl_t2) and (_b_cnt_now >= 2 or _zt3_now >= 2 or _prev_pct_now >= 9.5))
+    if _is_today_non_pure1b and "P1_ZT_LOW" in hits:
+        hits = [h for h in hits if h != "P1_ZT_LOW"]
+    if (is_fl_t1 or is_fl_t2) and bool((item or {}).get("sys2_hits")) and "P1_ZT_LOW" not in hits:
         hits.append("P1_ZT_LOW")
+    _promoted_2b_t1 = bool((is_fl_t1 or is_fl_t2) and ("P1_ZT_LOW" in hits) and (_b_cnt_now >= 2 or _is_zt_now))
 
     prio_order = {"P2_GAP_K3": 1, "P4_QUAD_K3": 2, "P1_ZT_LOW": 3}
     hits = sorted(set(h for h in hits if h in prio_order), key=lambda k: prio_order[k])
@@ -2560,6 +2560,9 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
         "di5_gene": bool((res or {}).get("di5_gene")),
         "zt_prev90": int((res or {}).get("zt_prev90") or 0),
         "is_p1p2_dual": is_p1p2_flag,
+        "promoted_2b": _promoted_2b_t1,
+        "board_cnt": _b_cnt_now,
+        "zt_cnt3": _zt3_now,
         "is_p4_elite_ov10": _is_p4_elite_fl,
         "p4_tier": _p4_tier_fl,
         "p4_tier_badge": _p4_tier_badge_fl,
@@ -2599,7 +2602,7 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
     is_thu_fri = tgt_dow in (4, 5)
     is_wed_to_fri = tgt_dow in (3, 4, 5)
 
-    short_fl_map = {"P1_ZT_LOW": "P1", "P2_GAP_K3": "P2", "P4_QUAD_K3": "P4"}
+    short_fl_map = {"P1_ZT_LOW": "P1", "P2_GAP_K3": "P2", "P4_QUAD_K3": "P3"}
     tier_rank, tier_badge, line_badge, play_style, win_pct, dd_cn = 4, "🥉观察", "🩺 诊股", "", 0.0, ""
 
     if primary and primary in fl_cfg:
@@ -3568,7 +3571,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.5",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.6",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3897,7 +3900,7 @@ def main():
         _data_sz = os.path.getsize(DATA_OUT) if os.path.isfile(DATA_OUT) else 0
         _html_check_str = open(HTML_OUT, "r", encoding="utf-8", errors="ignore").read(2500000) if _html_sz > 0 else ""
         _has_unreplaced = ("__INITIAL_DATA_JSON__" in _html_check_str) or ("__REPO_FULL_NAME__" in _html_check_str)
-        _has_v472_dom = (">V47.5</span></h1>" in _html_check_str) and ('id="dipPageWrap"' in _html_check_str) and ('id="v473RightRail"' in _html_check_str) and ('id="btnTopQuickUpgrade"' in _html_check_str)
+        _has_v472_dom = ("v476StickyDualBar" in html_out and "v476HoldDisciplineBar" in html_out and "V47.6" in html_out)
         _audit_snip = ""
         if os.path.isfile(v98.AUDIT_GATE_LAST_PATH):
             try:
@@ -3906,7 +3909,7 @@ def main():
                 pass
         _diag_lines = [
             "================================================================",
-            f"🩺 D-WatchList V47.5 云端升级与运行排查报告 (GitHub Releases TXT)",
+            f"🩺 D-WatchList V47.6 云端升级与运行排查报告 (GitHub Releases TXT)",
             "================================================================",
             f"生成时间(北京): {now_full_ts}",
             f"生效配置版本  : {state_obj.get('version')} (core={v98.SYSTEM_VERSION})",
@@ -3917,13 +3920,13 @@ def main():
             f"  docs/index.html 体积 : {_html_sz / 1024:.1f} KB ({'✅ 正常' if _html_sz > 500000 else '❌ 异常偏小'})",
             f"  docs/data.json  体积 : {_data_sz / 1024:.1f} KB | 总入池行数: {len(rows)} 只",
             f"  模板占位符替换完整性 : {'❌ 发现未替换占位符!' if _has_unreplaced else '✅ 100% 替换干净'}",
-            f"  V47.5 新界面DOM就绪  : {'✅ 顶栏V47.5一键升级 + 右侧竖排悬浮胶囊 + 🎯低吸窗已编译写入' if _has_v472_dom else '⚠️ 未检出V47.5标记'}",
+            f"  V47.6 新界面DOM就绪  : {'✅ 双排吸顶工具栏(v476StickyDualBar) + 持仓纪律栏 + 真2x2四宫格 + 精炼右胶囊已编译写入' if _has_v472_dom else '⚠️ 未检出V47.6标记'}",
             "----------------------------------------------------------------",
             "【2. 纯三线选股与盘口状态快照】",
             f"  交易基准日 : {trade_date} | 时段: {time_phase} | 上证: {state_obj.get('sh_close')} ({state_obj.get('sh_pct')}%)",
             f"  P1首板回踩 : 可用 {_fl_sum['P1_ZT_LOW']['usable_cnt']} 只 / 观察 {_fl_sum['P1_ZT_LOW']['observe_cnt']} 只",
             f"  P2跳空强势 : 可用 {_fl_sum['P2_GAP_K3']['usable_cnt']} 只 / 观察 {_fl_sum['P2_GAP_K3']['observe_cnt']} 只",
-            f"  P4温和起势 : 可用 {_fl_sum['P4_QUAD_K3']['usable_cnt']} 只 / 观察 {_fl_sum['P4_QUAD_K3']['observe_cnt']} 只",
+            f"  P3起势主线 : 可用 {_fl_sum['P4_QUAD_K3']['usable_cnt']} 只 / 观察 {_fl_sum['P4_QUAD_K3']['observe_cnt']} 只",
             f"  明暗盘覆盖 : {state_obj.get('lw_status')} (最新时间戳: {lw_last_ts or '无'})",
             f"  计算耗时   : {_elapsed_sec:.1f} 秒 (缓存复用 {len(reusable_codes)} 只 / 精算 {len(need_calc)} 只)",
         ]

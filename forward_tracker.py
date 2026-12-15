@@ -527,7 +527,7 @@ def render_forward_html(journal: dict, watch_db: dict, trade_date: str, state_ob
     if not isinstance(trade_ledger, list):
         trade_ledger = []
     payload = {
-        "version": "V47.5",
+        "version": "V47.6",
         "trade_date": trade_date,
         "updated_at": now_str,
         "repo": os.environ.get("GITHUB_REPOSITORY", "").strip(),
@@ -553,7 +553,7 @@ def render_forward_html(journal: dict, watch_db: dict, trade_date: str, state_ob
         f.write(page)
     h_recs = (journal or {}).get("records") or []
     w_active = (watch_db or {}).get("active") or []
-    print(f"✅ 已生成 V47.5 三合一向前分账中心 {FORWARD_HTML_OUT}（实盘记录={len(h_recs)}笔 | 5日追踪活跃={len(w_active)}只）", flush=True)
+    print(f"✅ 已生成 V47.6 三合一向前分账中心 {FORWARD_HTML_OUT}（实盘记录={len(h_recs)}笔 | 5日追踪活跃={len(w_active)}只）", flush=True)
 
 
 def run_forward_update(state_obj=None, qt_map=None):
