@@ -1,55 +1,44 @@
-================================================================================
-D-WatchList 前端一键升级与排查诊断报告 (TXT) — V47.2
-================================================================================
-生成时间(BJ) : 2026-12-15 13:51:35
-执行阶段     : FRONTEND_ATOMIC_UPGRADE
-执行状态     : PRECHECK_AND_UPLOAD_OK
-仓库地址     : zgdlg123-hub/D-WatchList
-页面地址     : https://zgdlg123-hub.github.io/D-WatchList/
-原线上版本   : V47.2_GITHUB_DIAG_TXT_REPORT_SSOT
-目标版本号   : V47.2
-升级包来源   : 万能一键导入舱
-Git 提交SHA  : -
-静态页编译   : 未含模板/跳过
-运行环境     : UA=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 | Viewport=373x665
-
---------------------------------------------------------------------------------
-[1] 升级包文件与 SHA-256 预检明细 (已验证 0 触碰个人资产)
---------------------------------------------------------------------------------
-  [1] strategy_rules.json | 26.9 KB | sha256=771dbbf8cd466c084ad7806fb46c1b23e43e774c87f25b52066cbad00ac7783e
-  [2] core_v98.py | 257.0 KB | sha256=a9838116ba9bd1eca75a3a555248f0a5c42b7543645ae924fb32d5560e951912
-  [3] laowang_engine.py | 36.6 KB | sha256=a132e76ec9cb3bf6b633aea08ec00e70c80c83d4648bcf612a18b43599c7cf8b
-  [4] watch_dashboard.py | 205.3 KB | sha256=d555f67fb8bf9aaca4bb5bfe6d86d55fbe8c354b4105e785e113042c059cbc97
-  [5] dashboard_template.html | 1945.7 KB | sha256=0bbfe0e55336be07aa0ebebacef173ac10711620d6e7e3e4212b0545d8781e3c
-  [6] hold_monitor.py | 76.1 KB | sha256=5cbebe764def34ee059a0186ab11b9ef1ecf1dd1593a23d16934dc3ade2e8c1d
-  [7] forward_tracker.py | 97.6 KB | sha256=533d85734c6ac6d6012afa31d575583f1b5ea745ae2b8587832f4b81c09c5e0a
-  [8] audit_ssot.py | 33.6 KB | sha256=6f24276771dbdf74d3c0a1f2a813028161ba10afa956558e6a055657d6d81a3a
-  [9] backtest_6y.py | 148.5 KB | sha256=6b609b13b6bc7c8681289bb8a8cef99158ee0e0ed42093e8ed10e5344768703e
-  [10] MAP.md | 1.8 KB | sha256=34a9ee222ceb2b830a7aeef5a338cbb85708e7f90874071288d121659ff289a4
-
---------------------------------------------------------------------------------
-[2] 当前浏览器运行态 STATE 快照 (脱敏 · 不含任何 PAT/Token)
---------------------------------------------------------------------------------
-  trade_date=2026-12-15 | tech_ts=2026-12-15 13:13:48 | scan_ts=2026-12-15 13:14:03
-  上证=3633.54(+0.03%) | 广度=冰点(涨35.6%) | 股票池总数=19
-  P1_ZT_LOW: 共选=6 | 可用=3 | 观察=3 | 入带=0
-  P2_GAP_K3: 共选=0 | 可用=0 | 观察=0 | 入带=0
-  P4_QUAD_K3: 共选=7 | 可用=4 | 观察=3 | 入带=1
-
---------------------------------------------------------------------------------
-[4] 前端导入执行全量日志
---------------------------------------------------------------------------------
-  [13:51:21] 开始增量升级 V47.2（仅改动 10 个文件）…
-  [13:51:21] [1/10] 上传 strategy_rules.json (26.9 KB)…
-  [13:51:22] [2/10] 上传 core_v98.py (257.0 KB)…
-  [13:51:23] [3/10] 上传 laowang_engine.py (36.6 KB)…
-  [13:51:25] [4/10] 上传 watch_dashboard.py (205.3 KB)…
-  [13:51:26] [5/10] 上传 dashboard_template.html (1945.7 KB)…
-  [13:51:29] [6/10] 上传 hold_monitor.py (76.1 KB)…
-  [13:51:31] [7/10] 上传 forward_tracker.py (97.6 KB)…
-  [13:51:32] [8/10] 上传 audit_ssot.py (33.6 KB)…
-  [13:51:33] [9/10] 上传 backtest_6y.py (148.5 KB)…
-  [13:51:34] [10/10] 上传 MAP.md (1.8 KB)…
-================================================================================
-END OF FRONTEND UPGRADE DIAGNOSTIC TXT
-================================================================================
+================================================================
+🩺 D-WatchList 升级与页面刷新全链路排查报告 (PUSHING_TO_MAIN)
+================================================================
+生成时间(北京) : 2026-12-15 15:08:22
+当前仓库       : zgdlg123-hub/D-WatchList
+升级前网页DOM  : V47.2 | 升级前STATE版本: V47.2_HARD_RELOAD_RELEASE_DIAG_SSOT
+目标升级包版本 : V47.3 (V47.3) | 模式: system
+前端执行状态   : PUSHING_TO_MAIN
+Git提交Commit  : (未提交/提交前拦截)
+原地编译HTML   : Converting circular structure to JSON
+    --> starting at object with constructor 'Object'
+    |     property '_em_race' -> object with constructor 'Object'
+    --- property '_rowRef' closes the circle
+运行终端环境   : Mozilla/5.0 (Linux; Android 17; SM-F9760 Build/CP2A.260605.016) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Safari/537.36 DualCockpitApp/2.1 Fold8Ultra
+----------------------------------------------------------------
+【导入包文件清单（共 10 个）】
+  1. strategy_rules.json (27.5 KB | sha256=9a858cdd8fb2)
+  2. core_v98.py (257.5 KB | sha256=c88a1e6cb95c)
+  3. laowang_engine.py (36.6 KB | sha256=a132e76ec9cb)
+  4. watch_dashboard.py (205.4 KB | sha256=acf1908cd9c4)
+  5. dashboard_template.html (1967.7 KB | sha256=898c65ec9656)
+  6. hold_monitor.py (76.1 KB | sha256=4f9ac447a6a7)
+  7. forward_tracker.py (97.6 KB | sha256=262718b9bc21)
+  8. audit_ssot.py (34.2 KB | sha256=a1fbc4d96b8c)
+  9. backtest_6y.py (148.5 KB | sha256=6b609b13b6bc)
+  10. MAP.md (1.9 KB | sha256=561f035320d5)
+----------------------------------------------------------------
+【前端升级执行逐行日志】
+  [15:08:13] 开始增量升级 V47.3（仅改动 10 个文件）…
+  [15:08:13] [1/10] 上传 strategy_rules.json (27.5 KB)…
+  [15:08:14] [2/10] 上传 core_v98.py (257.5 KB)…
+  [15:08:15] [3/10] 上传 laowang_engine.py (36.6 KB)…
+  [15:08:15] [4/10] 上传 watch_dashboard.py (205.4 KB)…
+  [15:08:16] [5/10] 上传 dashboard_template.html (1967.7 KB)…
+  [15:08:18] [6/10] 上传 hold_monitor.py (76.1 KB)…
+  [15:08:19] [7/10] 上传 forward_tracker.py (97.6 KB)…
+  [15:08:20] [8/10] 上传 audit_ssot.py (34.2 KB)…
+  [15:08:20] [9/10] 上传 backtest_6y.py (148.5 KB)…
+  [15:08:21] [10/10] 上传 MAP.md (1.9 KB)…
+  [15:08:22] ⚠️ 原地编译 docs/index.html 跳过(Converting circular structure to JSON
+    --> starting at object with constructor 'Object'
+    |     property '_em_race' -> object with constructor 'Object'
+    --- property '_rowRef' closes the circle)，交由云端 Actions 编译
+================================================================

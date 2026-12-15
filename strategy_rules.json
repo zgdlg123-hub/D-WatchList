@@ -1,7 +1,7 @@
 {
-  "version": "V47.2_HARD_RELOAD_RELEASE_DIAG_SSOT",
-  "updated_at": "2026-12-15 13:40:00",
-  "description": "V47.2 真穿透强刷闭环×GitHub发布栏TXT自动排查报告定案：①彻底根治升级后网页不刷新Bug：新增EMBEDDED_TPL_VER_SHORT模板真源戳与Pages实况探针(waitAndHardReloadNewHtml)，升级完或跨设备检测到云端data.json版本与当前HTML不一致时自动带?_v时间戳穿透CDN与浏览器缓存强制切换新界面；②前后端双保险自动向GitHub发布栏(Releases)发布可下载TXT排查报告(DWL_Upgrade_Diag_V47.2.txt，标签upgrade-diag-V47.2)，覆盖前端预检/推送日志、audit_ssot十关门禁明细、watch_dashboard编译体积与异常堆栈，回测战报读取自动过滤排查标签互不干扰；③加固audit_ssot支持build_android_project.py子目录自动寻址与增量目录兼容，100%继承V47.1双轨暗盘洗盘豁免、水下保皇冠与🎯低吸窗",
+  "version": "V47.3_FOLD8_RAIL_DIP_4GRID_COPY_SSOT",
+  "updated_at": "2026-12-15 15:05:00",
+  "description": "V47.3 三星Fold8小屏重构×右侧竖排悬浮胶囊×低吸窗明暗全览×2x2四宫格×全窗复制定案：①顶栏新增「📦升级」一键直达按钮并针对三星Fold8 Ultra折叠小屏深度瘦身防溢出；②新增右侧居中竖排悬浮胶囊栏(作战台/低吸窗/指挥窗/排雷榜/诊股/快跳/回顶+一键贴边折叠)，释放底部68px看盘视野；③「🎯低吸窗」全量整合昨选股票，达标标的亮色高亮置顶，未达标/高开/过点/拦截标的灰阶置底并逐只标明原因；④作战汇总升级为2×2四宫格(P1+P2双共振 / P1首板 / P2跳空 / P3起势[原P4]，底层P4_QUAD_K3键100%向后兼容)；⑤作战台/低吸窗/指挥台/排雷榜/诊股全功能窗口内置📋复制模式(支持纯代码与详细分析)，100%继承V47.2穿透强刷闭环、GitHub发布栏TXT排查报告与个人资产零触碰隔离",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -425,8 +425,8 @@
       "P4_QUAD_K3": {
         "priority": 2,
         "role": "main",
-        "role_cn": "主力2线·温和起势",
-        "badge": "P4 温和起势",
+        "role_cn": "主力2线·P3起势(原P4)",
+        "badge": "P3 起势(原P4)",
         "name": "四核纯血起势",
         "buy_lo_pct": -3.5,
         "buy_hi_pct": -1.0,
@@ -778,7 +778,7 @@
   },
   "v460_today_tomorrow_split_desk": {
     "enabled": true,
-    "gate_version": "Gate-V47.2",
+    "gate_version": "Gate-V47.3",
     "strict_zero_t0_fallback_in_today_top": true,
     "intraday_tomorrow_desk_default_collapsed": true,
     "after_hours_auto_expand_tomorrow": true,
@@ -791,7 +791,7 @@
   },
   "v462_top_summary_tab_switch": {
     "enabled": true,
-    "gate_version": "Gate-V47.2",
+    "gate_version": "Gate-V47.3",
     "topbar_single_row_compact": true,
     "golden_top3_pinned": true,
     "golden_top3_backup_toggle": true,
@@ -808,7 +808,7 @@
   },
   "v469_compromise_2slot_engine": {
     "enabled": true,
-    "gate_version": "Gate-V47.2",
+    "gate_version": "Gate-V47.3",
     "mode": "MAIN_AUCTION_OPT_MILD_PB_T2_BACKUP",
     "primary_slots": 2,
     "per_slot_pos_pct": 50,
@@ -838,7 +838,7 @@
   },
   "v470_dark_em_ortho_gate": {
     "enabled": true,
-    "gate_version": "Gate-V47.2",
+    "gate_version": "Gate-V47.3",
     "unconditional_dump_pct": -5.0,
     "dark_rescue_4dim": true,
     "crown_ban_unrescued_outflow": true,
@@ -848,7 +848,7 @@
   },
   "v471_dual_dark_dip_hub": {
     "enabled": true,
-    "gate_version": "Gate-V47.2",
+    "gate_version": "Gate-V47.3",
     "t0_ap_neg_zero_tolerance": true,
     "t1_t2_dip_wash_exempt": true,
     "dip_wash_max_ap_outflow_pct": -4.5,
@@ -861,7 +861,7 @@
   },
   "v472_hard_reload_release_diag": {
     "enabled": true,
-    "gate_version": "Gate-V47.2",
+    "gate_version": "Gate-V47.3",
     "auto_hard_reload_on_tpl_upgrade": true,
     "auto_hard_reload_on_cloud_ver_mismatch": true,
     "pages_live_html_probe_enabled": true,
@@ -869,5 +869,25 @@
     "diag_release_tag_prefix": "upgrade-diag-",
     "diag_report_repo_path": "docs/upgrade_diag_report.txt",
     "audit_smart_android_locator": true
+  },
+  "v473_fold8_rail_dip_4grid_copy": {
+    "enabled": true,
+    "gate_version": "Gate-V47.3",
+    "topbar_quick_upgrade_btn": true,
+    "right_vertical_float_rail": true,
+    "right_rail_items": [
+      "hold",
+      "dip",
+      "cmd",
+      "race",
+      "diag",
+      "jump",
+      "top"
+    ],
+    "dip_hub_integrate_all_yest_dim_unqualified": true,
+    "combat_summary_4grid_mode": "GRID_2X2_P1P2_P1_P2_P3QI",
+    "p4_display_alias": "P3 起势(原P4)",
+    "all_windows_copy_mode": true,
+    "fold8_outer_screen_optimized": true
   }
 }

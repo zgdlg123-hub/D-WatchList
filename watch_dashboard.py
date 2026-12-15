@@ -1400,7 +1400,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9", "V47.0", "V47.1", "V47.2")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9", "V47.0", "V47.1", "V47.2", "V47.3")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -1988,7 +1988,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ V47.2 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"✅ V47.3 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
         f"P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
@@ -3551,7 +3551,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.2",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.3",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -3877,7 +3877,7 @@ def main():
         _data_sz = os.path.getsize(DATA_OUT) if os.path.isfile(DATA_OUT) else 0
         _html_check_str = open(HTML_OUT, "r", encoding="utf-8", errors="ignore").read(2500000) if _html_sz > 0 else ""
         _has_unreplaced = ("__INITIAL_DATA_JSON__" in _html_check_str) or ("__REPO_FULL_NAME__" in _html_check_str)
-        _has_v472_dom = (">V47.2</span></h1>" in _html_check_str) and ('id="dipPageWrap"' in _html_check_str) and ('id="mbDipBtn"' in _html_check_str)
+        _has_v472_dom = (">V47.3</span></h1>" in _html_check_str) and ('id="dipPageWrap"' in _html_check_str) and ('id="v473RightRail"' in _html_check_str) and ('id="btnTopQuickUpgrade"' in _html_check_str)
         _audit_snip = ""
         if os.path.isfile(v98.AUDIT_GATE_LAST_PATH):
             try:
@@ -3886,7 +3886,7 @@ def main():
                 pass
         _diag_lines = [
             "================================================================",
-            f"🩺 D-WatchList V47.2 云端升级与运行排查报告 (GitHub Releases TXT)",
+            f"🩺 D-WatchList V47.3 云端升级与运行排查报告 (GitHub Releases TXT)",
             "================================================================",
             f"生成时间(北京): {now_full_ts}",
             f"生效配置版本  : {state_obj.get('version')} (core={v98.SYSTEM_VERSION})",
@@ -3897,7 +3897,7 @@ def main():
             f"  docs/index.html 体积 : {_html_sz / 1024:.1f} KB ({'✅ 正常' if _html_sz > 500000 else '❌ 异常偏小'})",
             f"  docs/data.json  体积 : {_data_sz / 1024:.1f} KB | 总入池行数: {len(rows)} 只",
             f"  模板占位符替换完整性 : {'❌ 发现未替换占位符!' if _has_unreplaced else '✅ 100% 替换干净'}",
-            f"  V47.2 新界面DOM就绪  : {'✅ 顶栏V47.2 + 底部5键🎯低吸窗已编译写入' if _has_v472_dom else '⚠️ 未检出V47.2标记'}",
+            f"  V47.3 新界面DOM就绪  : {'✅ 顶栏V47.3一键升级 + 右侧竖排悬浮胶囊 + 🎯低吸窗已编译写入' if _has_v472_dom else '⚠️ 未检出V47.3标记'}",
             "----------------------------------------------------------------",
             "【2. 纯三线选股与盘口状态快照】",
             f"  交易基准日 : {trade_date} | 时段: {time_phase} | 上证: {state_obj.get('sh_close')} ({state_obj.get('sh_pct')}%)",
