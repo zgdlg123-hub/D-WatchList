@@ -1,0 +1,13 @@
+{
+  "version": "V4.0",
+  "spreadsheet_title": "D-WatchList 控盘台与自动复盘账本",
+  "updated_at": "2026-12-15 20:20:00 CST",
+  "holdings": [],
+  "blacklist": [],
+  "custom_watch": [],
+  "param_overrides": {},
+  "switches": {
+    "auction_brief_enabled": true,
+    "daily_review_enabled": true
+  }
+}

@@ -1,0 +1,67 @@
+name: ⏰ 09:26 竞价秒报 & 15:20 自动复盘账本 (V4)
+
+on:
+  schedule:
+    # 北京时间 周一~周五 09:26 (UTC 01:26) 竞价微信秒报
+    - cron: '26 1 * * 1-5'
+    # 北京时间 周一~周五 15:20 (UTC 07:20) 盘后自动复盘结算并生成表格账本JSON
+    - cron: '20 7 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "选择要立即执行的任务"
+        required: true
+        default: "review_1520"
+        type: choice
+        options:
+          - review_1520
+          - auction_0926
+          - both
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-v4-brief-review
+  cancel-in-progress: false
+
+jobs:
+  brief-and-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 拉取最新仓库数据与控盘配置
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 执行 09:26 竞价微信秒报
+        if: >-
+          (github.event_name == 'schedule' && github.event.schedule == '26 1 * * 1-5') ||
+          (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'auction_0926' || github.event.inputs.task == 'both'))
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 .github/scripts/auction_brief_0926.py
+
+      - name: 执行 15:20 盘后自动复盘结算
+        if: >-
+          (github.event_name == 'schedule' && github.event.schedule == '20 7 * * 1-5') ||
+          (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'review_1520' || github.event.inputs.task == 'both'))
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 .github/scripts/daily_review_1520.py
+
+      - name: 提交最新复盘账本与播报快照 (供 V4 中枢写入 Google 表格)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f docs/auction_brief_0926_latest.txt docs/daily_review_latest.json docs/daily_review_latest.txt docs/daily_review_history.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(v4): 自动更新 09:26 竞价秒报 / 15:20 复盘结算账本"
+            git pull --rebase origin main || true
+            git push origin main
+          else
+            echo "本次无新报告变更，跳过提交。"
+          fi
