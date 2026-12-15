@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import urllib.error
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -79,6 +80,16 @@ def fetch_latest_apk_link(repo: str, gh_token: str) -> tuple[str, str]:
 
 
 def send_pushplus(token: str, title: str, content: str) -> bool:
+    for _att in range(3):
+        if _send_pushplus_once(token, title, content):
+            return True
+        if _att < 2:
+            print(f"[PushPlus] 第{_att + 1}次未返回200(疑似频控)，等待38秒后自动重试...", flush=True)
+            time.sleep(38)
+    return False
+
+
+def _send_pushplus_once(token: str, title: str, content: str) -> bool:
     url = "https://www.pushplus.plus/send"
     payload = json.dumps(
         {
