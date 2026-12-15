@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 audit_ssot.py — Gate-V47.2 全栈单一真源(SSOT)十关自动化打假门禁
-版本：V47.2_GITHUB_DIAG_TXT_REPORT_SSOT
+版本：V47.2_HARD_RELOAD_RELEASE_DIAG_SSOT
 覆盖：
   [1/10] 配置真源、Python AST 语法、HTML 占位符唯一与 <script>/JS 严格语法校验
   [2/10] 三端 DEFAULT_STRATEGY_RULES 100% 字节级一致与关键字段契约零残留扫描
@@ -35,17 +35,33 @@ CORE_PATH = os.path.join(BASE_DIR, "core_v98.py")
 WD_PATH = os.path.join(BASE_DIR, "watch_dashboard.py")
 HTML_PATH = os.path.join(BASE_DIR, "dashboard_template.html")
 HOLD_PATH = os.path.join(BASE_DIR, "hold_monitor.py")
-ANDROID_PATH = os.path.join(BASE_DIR, "build_android_project.py")
+def _resolve_android_path(base_dir: str) -> str:
+    direct = os.path.join(base_dir, "build_android_project.py")
+    if os.path.isfile(direct):
+        return direct
+    for r_dir, d_names, f_names in os.walk(base_dir):
+        d_names[:] = [d for d in d_names if d not in (".git", "__pycache__", "node_modules", ".github")]
+        if "build_android_project.py" in f_names:
+            return os.path.join(r_dir, "build_android_project.py")
+    return direct
+
+
+ANDROID_PATH = _resolve_android_path(BASE_DIR)
 FORWARD_PATH = os.path.join(BASE_DIR, "forward_tracker.py")
 
 FAILS = []
+AUDIT_LOG_LINES = []
 
 
 def check(cond: bool, msg: str):
     if cond:
-        print(f"  [PASS] {msg}")
+        line = f"  [PASS] {msg}"
+        print(line)
+        AUDIT_LOG_LINES.append(line)
     else:
-        print(f"  [FAIL] {msg}")
+        line = f"  [FAIL] {msg}"
+        print(line)
+        AUDIT_LOG_LINES.append(line)
         FAILS.append(msg)
 
 
@@ -241,8 +257,10 @@ def main():
         ("watch_dashboard.py", WD_PATH),
         ("hold_monitor.py", HOLD_PATH),
     ]
-    if os.path.exists(ANDROID_PATH):
+    if os.path.isfile(ANDROID_PATH):
         py_files.append(("build_android_project.py", ANDROID_PATH))
+    if os.path.isfile(os.path.join(BASE_DIR, "laowang_engine.py")):
+        py_files.append(("laowang_engine.py", os.path.join(BASE_DIR, "laowang_engine.py")))
     if os.path.exists(FORWARD_PATH):
         py_files.append(("forward_tracker.py", FORWARD_PATH))
     ast_ok = True
@@ -259,7 +277,7 @@ def main():
     wd_txt = read_text(WD_PATH)
     core_txt = read_text(CORE_PATH)
     hold_txt = read_text(HOLD_PATH)
-    android_txt = read_text(ANDROID_PATH) if os.path.exists(ANDROID_PATH) else ""
+    android_txt = read_text(ANDROID_PATH) if os.path.isfile(ANDROID_PATH) else ""
 
     cnt_data = html_txt.count("__INITIAL_DATA_JSON__")
     cnt_repo = html_txt.count("__REPO_FULL_NAME__")
@@ -524,7 +542,20 @@ def main():
         and "isDipCrownProtected" in html_txt
         and "is_dip_buy_stage" in lw_eng_txt
         and 'lw_sci_level = "dip_wash"' in wd_txt,
-        "V47.2 分阶段暗盘双轨豁免(T0严卡<0 / T+1&T+2浅绿>-4.5%放行) × 水下保皇冠锁 × 「🎯低吸窗」集中专窗全栈对齐",
+        "V47.1 分阶段暗盘双轨豁免(T0严卡<0 / T+1&T+2浅绿>-4.5%放行) × 水下保皇冠锁 × 「🎯低吸窗」集中专窗全栈对齐",
+    )
+    v472_g = sr.get("v472_hard_reload_release_diag") or {}
+    check(
+        bool(v472_g.get("enabled"))
+        and v472_g.get("gate_version") == "Gate-V47.2"
+        and 'const EMBEDDED_TPL_VER_SHORT = "V47.2";' in html_txt
+        and "function waitAndHardReloadNewHtml" in html_txt
+        and "function maybeAutoReloadOnVersionMismatch" in html_txt
+        and "function publishFrontendUpgradeDiagRelease" in html_txt
+        and "function loadLatestUpgradeDiagReport" in html_txt
+        and "def publish_github_diag_release_py" in core_txt
+        and "publish_github_diag_release_py" in wd_txt,
+        "V47.2 升级穿透强刷闭环(Pages实况探针 + 跨版本自动强刷) × GitHub发布栏(Releases)自动TXT排查报告全栈对齐",
     )
     check("trade_ledger.json" in wd_txt and "trade_ledger.json" in html_txt, "watch_dashboard.py + dashboard_template.html 已打通「📒 实盘统计账本」逐笔改删与云端双账本同步")
 
@@ -557,7 +588,7 @@ def main():
     else:
         check(True, "forward_tracker.py（当前增量工作目录未携带，保留仓库现网版本不变，跳过增量覆盖）")
 
-    if os.path.exists(ANDROID_PATH):
+    if os.path.isfile(ANDROID_PATH):
         m_ver = re.search(r'APP_VERSION\s*=\s*os\.environ\.get\("APP_VERSION",\s*"([^"]+)"\)', android_txt)
         app_ver_str = m_ver.group(1) if m_ver else ""
         app_ver_ok = (
@@ -574,7 +605,7 @@ def main():
             f"build_android_project.py v{app_ver_str} (>=2.1.0：相册选图全自动换标 + */* .json.txt 全文件选择器 + Fold8 Ultra 双屏不断流 + SW3 后台守护)全绿",
         )
     else:
-        check(True, "build_android_project.py（当前增量目录未携带，保留仓库现网 v2.1.0 版本不变）")
+        check(True, "build_android_project.py（增量目录未携带，保留仓库现网版本不变；云端已支持根目录/子目录智能寻址）")
 
     # =========================================================================
     # [10/10] V45.1~V46.2 云端极速引擎 × 相册换标继承 × 个人资产绝对隔离门禁
@@ -604,38 +635,36 @@ def main():
         "V45.1~V46.2 云端4倍极速引擎 + 早盘换手折算 + 今明物理分舱三账合一全栈就绪",
     )
 
-    v472_g = sr.get("v472_upgrade_diag_txt") or {}
-    check(
-        bool(v472_g.get("enabled"))
-        and v472_g.get("repo_report_path") == "docs/upgrade_diag_report.txt"
-        and v472_g.get("release_tag") == "upgrade-diag-latest"
-        and bool(v472_g.get("release_prerelease"))
-        and "def write_upgrade_diag_report_txt" in wd_txt
-        and "def publish_diag_txt_to_github_release" in wd_txt
-        and "function buildFrontendUpgradeDiagTxt" in html_txt
-        and "function publishUpgradeDiagToGitHubRelease" in html_txt
-        and "function loadLatestUpgradeDiagReport" in html_txt
-        and "function downloadCurrentReportTxt" in html_txt
-        and "upgrade-diag-latest" in html_txt,
-        "V47.2 升级与实盘 GitHub 排查 TXT 自动发布引擎(docs/upgrade_diag_report.txt + upgrade-diag-latest prerelease + 前端一键读取/下载)全栈对齐",
-    )
+    print("\n================================================================")
+    gate_summary_lines = [
+        f"【Gate-V47.2 十关单一真源(SSOT)门禁核验记录】",
+        f"配置版本: {sr.get('version', '')}",
+        f"通过项数: {len(AUDIT_LOG_LINES) - len(FAILS)} / {len(AUDIT_LOG_LINES)} | 失败项数: {len(FAILS)}",
+        *AUDIT_LOG_LINES,
+    ]
     try:
-        _gate_snap_p = os.path.join(BASE_DIR, "docs", "ssot_gate_last.txt")
-        os.makedirs(os.path.dirname(_gate_snap_p), exist_ok=True)
-        with open(_gate_snap_p, "w", encoding="utf-8") as _gfp:
-            _gfp.write(
-                f"Gate-V47.2 门禁结果: {'FAIL (' + str(len(FAILS)) + '项)' if FAILS else 'ALL PASS (10/10 全绿)'}\n"
-                + ("\n".join(f"  [FAIL] {x}" for x in FAILS) if FAILS else "  [PASS] 全部十关 SSOT 契约校验通过")
-                + "\n"
-            )
+        os.makedirs(os.path.join(BASE_DIR, "docs"), exist_ok=True)
+        with open(os.path.join(BASE_DIR, "docs", "audit_gate_last.txt"), "w", encoding="utf-8") as _af:
+            _af.write("\n".join(gate_summary_lines) + "\n")
     except Exception:
         pass
-
-    print("\n================================================================")
     if FAILS:
         print(f"❌ 门禁拦截！共发现 {len(FAILS)} 项不一致/违规，禁止上线！")
         for idx, item in enumerate(FAILS, 1):
             print(f"  {idx}. {item}")
+        try:
+            fail_rep = "\n".join([
+                "================================================================",
+                "🚨 D-WatchList 云端十关门禁拦截排查报告 (audit_ssot.py FAIL)",
+                "================================================================",
+                *gate_summary_lines,
+                "----------------------------------------------------------------",
+                "失败明细：",
+                *[f"  {idx}. {it}" for idx, it in enumerate(FAILS, 1)],
+            ])
+            core_v98.publish_github_diag_release_py(fail_rep, ver_short="V47.2", status="GATE_FAIL", base_dir=BASE_DIR)
+        except Exception:
+            pass
         sys.exit(1)
     else:
         print("✅ Gate-V47.2 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")

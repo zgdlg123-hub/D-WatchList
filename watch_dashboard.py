@@ -262,8 +262,6 @@ DIAG_REQ_FILE = "diag_req.json"
 HTML_OUT = "docs/index.html"
 DATA_OUT = "docs/data.json"
 CHARTS_OUT = "docs/charts.json"
-DIAG_TXT_OUT = "docs/upgrade_diag_report.txt"
-GATE_SNAP_OUT = "docs/ssot_gate_last.txt"
 TEMPLATE_FILE = "dashboard_template.html"
 
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -2755,246 +2753,6 @@ def _inject_saved_custom_app_icon_html(page_html: str) -> str:
     return page_html
 
 
-
-def _sha256_file_short(path: str):
-    import hashlib as _hl
-    if not path or not os.path.isfile(path):
-        return None, 0
-    try:
-        with open(path, "rb") as _fp:
-            raw = _fp.read()
-        return _hl.sha256(raw).hexdigest(), len(raw)
-    except Exception:
-        return None, 0
-
-
-def _collect_ssot_gate_report_text() -> str:
-    """读取或快跑一次 audit_ssot.py 获取十关门禁实况摘要（绝不阻塞主流程）"""
-    if os.path.isfile(GATE_SNAP_OUT):
-        try:
-            age_sec = time.time() - os.path.getmtime(GATE_SNAP_OUT)
-            if age_sec <= 600:
-                with open(GATE_SNAP_OUT, "r", encoding="utf-8") as _gf:
-                    txt = _gf.read().strip()
-                if txt:
-                    return txt
-        except Exception:
-            pass
-    if os.path.isfile("audit_ssot.py"):
-        try:
-            import subprocess as _sp, sys as _sys
-            proc = _sp.run(
-                [_sys.executable, "audit_ssot.py"],
-                capture_output=True, text=True, timeout=25,
-            )
-            out_s = ((proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")).strip()
-            if out_s:
-                os.makedirs(os.path.dirname(GATE_SNAP_OUT) or ".", exist_ok=True)
-                with open(GATE_SNAP_OUT, "w", encoding="utf-8") as _gf:
-                    _gf.write(out_s + "\n")
-                return out_s
-        except Exception as _ae:
-            return f"[WARN] audit_ssot.py 自动快检异常: {_ae}"
-    return "[INFO] 未检测到 audit_ssot.py，跳过十关门禁自动快检"
-
-
-def publish_diag_txt_to_github_release(report_text: str, version_str: str = "V47.2", trade_date: str = "") -> str:
-    """V47.2 云端自动发布升级/实盘排查 TXT 至 GitHub Releases (prerelease=True，绝不顶掉回测 releases/latest)"""
-    gh_tok = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
-    repo = (GITHUB_REPO or os.environ.get("GITHUB_REPOSITORY") or "").strip()
-    if not gh_tok or "/" not in repo:
-        return "SKIP_NO_TOKEN_OR_REPO"
-    cfg = (v98.STRATEGY_RULES.get("v472_upgrade_diag_txt") or {})
-    if not bool(cfg.get("enabled", True)) or not bool(cfg.get("auto_publish_on_cloud_run", True)):
-        return "SKIP_DISABLED"
-    tag_name = str(cfg.get("release_tag") or "upgrade-diag-latest").strip() or "upgrade-diag-latest"
-    asset_name = "DWL_upgrade_diag_report.txt"
-    now_s = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
-    rel_title = f"🩺 升级与实盘排查 TXT 报告 ({version_str} · {trade_date or now_s[:10]})"
-    body_txt = (
-        f"自动生成时间：{now_s} (北京时间)\n"
-        f"仓库固定直链：`docs/upgrade_diag_report.txt`\n"
-        f"本 Release 标记为 `prerelease=true`，与回测战报 `releases/latest` 物理隔离。\n\n"
-        f"```text\n{report_text[:60000]}\n```"
-    )
-    api_base = f"https://api.github.com/repos/{repo}"
-    hdr_json = {
-        "Authorization": f"Bearer {gh_tok}",
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json",
-        "User-Agent": "DWL-Diag-Publisher-V472",
-    }
-
-    def _api_call(url: str, method: str = "GET", payload_bytes=None, headers=None):
-        req = urllib.request.Request(url, data=payload_bytes, headers=headers or hdr_json, method=method)
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            raw = resp.read().decode("utf-8", errors="ignore")
-            return resp.status, (json.loads(raw) if raw.strip() else {})
-
-    try:
-        rel_obj = None
-        try:
-            _, rel_obj = _api_call(f"{api_base}/releases/tags/{tag_name}", "GET")
-        except Exception:
-            rel_obj = None
-
-        payload = json.dumps({
-            "tag_name": tag_name,
-            "target_commitish": "main",
-            "name": rel_title,
-            "body": body_txt,
-            "draft": False,
-            "prerelease": True,
-        }, ensure_ascii=False).encode("utf-8")
-
-        if isinstance(rel_obj, dict) and rel_obj.get("id"):
-            _, rel_obj = _api_call(f"{api_base}/releases/{rel_obj['id']}", "PATCH", payload)
-        else:
-            _, rel_obj = _api_call(f"{api_base}/releases", "POST", payload)
-
-        # 删除旧同名附件再上传最新完整 TXT 附件
-        if isinstance(rel_obj, dict) and rel_obj.get("upload_url"):
-            for old_a in (rel_obj.get("assets") or []):
-                if str((old_a or {}).get("name") or "") == asset_name and old_a.get("id"):
-                    try:
-                        _api_call(f"{api_base}/releases/assets/{old_a['id']}", "DELETE")
-                    except Exception:
-                        pass
-            up_base = str(rel_obj["upload_url"]).split("{")[0]
-            up_url = f"{up_base}?name={asset_name}"
-            up_hdr = {
-                "Authorization": f"Bearer {gh_tok}",
-                "Accept": "application/vnd.github+json",
-                "Content-Type": "text/plain; charset=utf-8",
-                "User-Agent": "DWL-Diag-Publisher-V472",
-            }
-            _api_call(up_url, "POST", report_text.encode("utf-8"), headers=up_hdr)
-        print(f"📄 [V47.2 排查报告] 已自动发布 GitHub Release ({tag_name} / 附件 {asset_name})", flush=True)
-        return f"OK:{tag_name}"
-    except Exception as _re_err:
-        print(f"ℹ️ [V47.2 排查报告] GitHub Release 发布跳过(docs/upgrade_diag_report.txt 已落盘): {_re_err}", flush=True)
-        return f"SKIP_ERR:{_re_err}"
-
-
-def write_upgrade_diag_report_txt(state_obj: dict, charts_map: dict, elapsed_sec: float = 0.0, reused_cnt: int = 0, calc_cnt: int = 0) -> str:
-    """V47.2 云端一键生成脱敏纯文本升级与实盘排查 TXT（落盘 docs/upgrade_diag_report.txt + 自动同步 GitHub Release）"""
-    now_s = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
-    ver_full = str((state_obj or {}).get("version") or v98.STRATEGY_RULES.get("version") or "V47.2")
-    td = str((state_obj or {}).get("trade_date") or "")
-    mc = (state_obj or {}).get("market_clock") or {}
-    mb = (state_obj or {}).get("market_breadth") or {}
-    g3 = (state_obj or {}).get("g3_gate") or {}
-    fl_sum = (state_obj or {}).get("four_lines_summary") or {}
-    rows = (state_obj or {}).get("rows") or []
-
-    lines = [
-        "================================================================================",
-        f"D-WatchList 升级与实盘排查诊断报告 (TXT) — {ver_full}",
-        "================================================================================",
-        f"生成时间(BJ) : {now_s}",
-        f"运行环境     : GITHUB_ACTIONS={os.environ.get('GITHUB_ACTIONS', 'false')} | EVENT={EVENT_NAME} | RUN_MODE={RUN_MODE}",
-        f"仓库地址     : {GITHUB_REPO or 'LOCAL'}",
-        f"构建耗时     : {elapsed_sec:.1f}s (复用缓存 {reused_cnt} 只 / 本次精算 {calc_cnt} 只)",
-        f"交易时钟     : trade_date={td} | data={mc.get('data_label', '-')} | target={mc.get('target_label', '-')} | phase={state_obj.get('time_phase', '-')}",
-        f"大盘与情绪   : 上证={state_obj.get('sh_close', '-')}({state_obj.get('sh_pct', '-')}% / 今开={state_obj.get('sh_open_pct')}) | 广度={mb.get('label', '-')}(涨{mb.get('up_ratio', '-')}% / 涨停{mb.get('zt_cnt', 0)} / 跌停{mb.get('dt_cnt', 0)}) | 总闸={g3.get('gate_level', '-')}",
-        f"明暗盘覆盖   : {state_obj.get('lw_status', '-')} | 最新暗盘时间={state_obj.get('lw_last_ts') or '-'} | 黑天鹅={state_obj.get('black_swan_count', 0)}只",
-        "",
-        "--------------------------------------------------------------------------------",
-        "[1] 核心文件与静态成品 SHA-256 体检清单 (零个人敏感密钥)",
-        "--------------------------------------------------------------------------------",
-    ]
-    core_files_chk = [
-        "strategy_rules.json", "core_v98.py", "laowang_engine.py", "watch_dashboard.py",
-        "dashboard_template.html", "hold_monitor.py", "forward_tracker.py", "audit_ssot.py",
-        "docs/index.html", "docs/data.json", "docs/charts.json",
-    ]
-    for cf in core_files_chk:
-        h, sz = _sha256_file_short(cf)
-        if h:
-            lines.append(f"  OK   {cf:<26} | {sz/1024:>7.1f} KB | sha256={h}")
-        else:
-            lines.append(f"  MISS {cf:<26} |       - KB | (不存在)")
-
-    lines.append("")
-    lines.append("--------------------------------------------------------------------------------")
-    lines.append("[2] 个人资产物理隔离存在性核验 (仅报存在/条目数，绝不输出私钥与隐私)")
-    lines.append("--------------------------------------------------------------------------------")
-    for pf in ("stock_pool.json", "holdings.json", "trade_ledger.json", "holdings_journal.json", "forward_5d_watch.json", "laowang_history.json", "app_custom_icon.json"):
-        _, sz_p = _sha256_file_short(pf)
-        st_p = f"EXISTS ({sz_p/1024:.1f} KB)" if sz_p > 0 else "NOT_FOUND"
-        lines.append(f"  PROTECTED {pf:<24} : {st_p}")
-
-    lines.append("")
-    lines.append("--------------------------------------------------------------------------------")
-    lines.append("[3] 纯三线汇总计数 (P1首板 / P2跳空 / P4起势)")
-    lines.append("--------------------------------------------------------------------------------")
-    for lk in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"):
-        nd = fl_sum.get(lk) or {}
-        lines.append(
-            f"  {lk:<12} | 共选={nd.get('cnt', 0):>2} | 可用={nd.get('usable_cnt', 0):>2} | 观察={nd.get('observe_cnt', 0):>2} | 09:25入带={nd.get('open_ok', 0):>2}"
-        )
-
-    lines.append("")
-    lines.append("--------------------------------------------------------------------------------")
-    lines.append(f"[4] 全池标的排查明细表 (共 {len(rows)} 只 · 含队列/战线/R0/明暗盘/诊股分/空间/拦截)")
-    lines.append("--------------------------------------------------------------------------------")
-    lines.append("  代码   | 简称     | 队列         | 主线       |  R0  | 现价(涨幅/今开)      | 明盘/暗盘(tier/时间)             | 诊分(lv)   | 距压/水下空间 | 状态/持仓")
-    for r in rows:
-        if not isinstance(r, dict):
-            continue
-        c = str(r.get("code") or "")
-        nm = str(r.get("name") or "")[:6]
-        is_h = bool(v98.to_float(r.get("hold_cost"), 0.0) > 0)
-        coh = "HOLDING" if is_h else str(r.get("pool_cohort") or "TODAY_T0")
-        if str(r.get("intraday_status") or "").upper() == "OLD":
-            coh += "(OLD)"
-        fl = r.get("four_lines") if isinstance(r.get("four_lines"), dict) else {}
-        pri = str(fl.get("primary") or r.get("pool_type") or "-")[:10]
-        r0 = v98.to_float(fl.get("r0_score"), v98.to_float(r.get("r0_score"), 0.0))
-        px = v98.to_float(r.get("price"), 0.0)
-        chg = v98.to_float(r.get("change_pct"), 0.0)
-        op = r.get("day_open_pct")
-        op_s = f"{float(op):+.1f}%" if op is not None else "--"
-        lw3 = r.get("lw_3layer") if isinstance(r.get("lw_3layer"), dict) else {}
-        lw_s = f"{r.get('lw_mingpan') or '-'}/{r.get('lw_anpan') or '-'}({lw3.get('tier', 'none')}/{str(r.get('lw_ts') or '')[-5:]})" if lw3.get("has_lw") else "未刷"
-        d6 = r.get("diag_6d") if isinstance(r.get("diag_6d"), dict) else {}
-        d6_s = f"{d6.get('total', '-')}/{d6.get('lw_sci_level', '-')}"
-        uv = r.get("unified_verdict") if isinstance(r.get("unified_verdict"), dict) else {}
-        rd = r.get("eff_res_dist")
-        ds = uv.get("dip_real_space_pct")
-        sp_s = f"{f'{float(rd):+.1f}%' if rd is not None else '--'}/{f'{float(ds):+.1f}%' if ds is not None else '--'}"
-        blk_s = "HOLD" if is_h else ("BLOCKED" if uv.get("is_blocked") else "OK")
-        if lw3.get("veto_reason"):
-            blk_s += ":" + str(lw3.get("veto_reason"))[:28]
-        elif r.get("blocked_reason") and uv.get("is_blocked"):
-            blk_s += ":" + str(r.get("blocked_reason"))[:28]
-        lines.append(
-            f"  {c:<6} | {nm:<8} | {coh:<12} | {pri:<10} | {r0:>4.1f} | {px:>6.2f}({chg:>+5.1f}%/{op_s:<5}) | {lw_s:<32} | {d6_s:<10} | {sp_s:<13} | {blk_s}"
-        )
-
-    lines.append("")
-    lines.append("--------------------------------------------------------------------------------")
-    lines.append("[5] Gate-V47.2 十关自动化门禁实况 (audit_ssot.py)")
-    lines.append("--------------------------------------------------------------------------------")
-    lines.append(_collect_ssot_gate_report_text())
-    lines.append("")
-    lines.append("================================================================================")
-    lines.append("END OF D-WATCHLIST DIAGNOSTIC TXT REPORT")
-    lines.append("================================================================================")
-
-    report_text = "\n".join(lines) + "\n"
-    try:
-        os.makedirs(os.path.dirname(DIAG_TXT_OUT) or ".", exist_ok=True)
-        with open(DIAG_TXT_OUT, "w", encoding="utf-8") as _df:
-            _df.write(report_text)
-        print(f"📄 [V47.2 排查报告] 已生成 {DIAG_TXT_OUT} ({len(report_text.encode('utf-8'))/1024:.1f} KB)", flush=True)
-    except Exception as _we:
-        print(f"⚠️ 写入 {DIAG_TXT_OUT} 失败: {_we}", flush=True)
-
-    ver_short = re.search(r"V\d+\.\d+", ver_full)
-    publish_diag_txt_to_github_release(report_text, ver_short.group(0) if ver_short else "V47.2", td)
-    return report_text
-
 def main():
     _t0_all = time.time()
     now_bj = v98.get_bj_now()
@@ -4106,12 +3864,83 @@ def main():
                     _hm_mod.save_json(_hm_mod.ALERT_STATE_FILE, _as_obj)
     except Exception as _pc_err:
         print(f"ℹ️ 收盘明日备战推送跳过：{_pc_err}", flush=True)
+    _elapsed_sec = time.time() - _t0_all
+    print(f"⚡ [耗时统计] 本次云端计算总耗时 {_elapsed_sec:.1f} 秒（复用缓存 {len(reusable_codes)} 只 / 精算 {len(need_calc)} 只）", flush=True)
     try:
-        write_upgrade_diag_report_txt(state_obj, charts_map, elapsed_sec=(time.time() - _t0_all), reused_cnt=len(reusable_codes), calc_cnt=len(need_calc))
+        _git_sha = ""
+        try:
+            import subprocess as _sp
+            _git_sha = _sp.check_output(["git", "rev-parse", "--short", "HEAD"], stderr=_sp.DEVNULL, text=True, timeout=4).strip()
+        except Exception:
+            _git_sha = "unknown"
+        _html_sz = os.path.getsize(HTML_OUT) if os.path.isfile(HTML_OUT) else 0
+        _data_sz = os.path.getsize(DATA_OUT) if os.path.isfile(DATA_OUT) else 0
+        _html_check_str = open(HTML_OUT, "r", encoding="utf-8", errors="ignore").read(2500000) if _html_sz > 0 else ""
+        _has_unreplaced = ("__INITIAL_DATA_JSON__" in _html_check_str) or ("__REPO_FULL_NAME__" in _html_check_str)
+        _has_v472_dom = (">V47.2</span></h1>" in _html_check_str) and ('id="dipPageWrap"' in _html_check_str) and ('id="mbDipBtn"' in _html_check_str)
+        _audit_snip = ""
+        if os.path.isfile(v98.AUDIT_GATE_LAST_PATH):
+            try:
+                _audit_snip = open(v98.AUDIT_GATE_LAST_PATH, "r", encoding="utf-8").read().strip()
+            except Exception:
+                pass
+        _diag_lines = [
+            "================================================================",
+            f"🩺 D-WatchList V47.2 云端升级与运行排查报告 (GitHub Releases TXT)",
+            "================================================================",
+            f"生成时间(北京): {now_full_ts}",
+            f"生效配置版本  : {state_obj.get('version')} (core={v98.SYSTEM_VERSION})",
+            f"Git Commit SHA: {_git_sha} | 触发源: {EVENT_NAME} | 模式: {RUN_MODE}",
+            f"仓库标识      : {GITHUB_REPO or '(本地/未注入)'}",
+            "----------------------------------------------------------------",
+            "【1. 静态网页编译与缓存穿透自检】",
+            f"  docs/index.html 体积 : {_html_sz / 1024:.1f} KB ({'✅ 正常' if _html_sz > 500000 else '❌ 异常偏小'})",
+            f"  docs/data.json  体积 : {_data_sz / 1024:.1f} KB | 总入池行数: {len(rows)} 只",
+            f"  模板占位符替换完整性 : {'❌ 发现未替换占位符!' if _has_unreplaced else '✅ 100% 替换干净'}",
+            f"  V47.2 新界面DOM就绪  : {'✅ 顶栏V47.2 + 底部5键🎯低吸窗已编译写入' if _has_v472_dom else '⚠️ 未检出V47.2标记'}",
+            "----------------------------------------------------------------",
+            "【2. 纯三线选股与盘口状态快照】",
+            f"  交易基准日 : {trade_date} | 时段: {time_phase} | 上证: {state_obj.get('sh_close')} ({state_obj.get('sh_pct')}%)",
+            f"  P1首板回踩 : 可用 {_fl_sum['P1_ZT_LOW']['usable_cnt']} 只 / 观察 {_fl_sum['P1_ZT_LOW']['observe_cnt']} 只",
+            f"  P2跳空强势 : 可用 {_fl_sum['P2_GAP_K3']['usable_cnt']} 只 / 观察 {_fl_sum['P2_GAP_K3']['observe_cnt']} 只",
+            f"  P4温和起势 : 可用 {_fl_sum['P4_QUAD_K3']['usable_cnt']} 只 / 观察 {_fl_sum['P4_QUAD_K3']['observe_cnt']} 只",
+            f"  明暗盘覆盖 : {state_obj.get('lw_status')} (最新时间戳: {lw_last_ts or '无'})",
+            f"  计算耗时   : {_elapsed_sec:.1f} 秒 (缓存复用 {len(reusable_codes)} 只 / 精算 {len(need_calc)} 只)",
+        ]
+        if _audit_snip:
+            _diag_lines.append("----------------------------------------------------------------")
+            _diag_lines.append(_audit_snip)
+        _diag_lines.append("================================================================")
+        _diag_txt = "\n".join(_diag_lines) + "\n"
+        _is_sched = (str(EVENT_NAME or "").lower() == "schedule")
+        v98.publish_github_diag_release_py(
+            _diag_txt,
+            ver_short=v98.SYSTEM_VERSION,
+            status="OK",
+            base_dir=".",
+            only_if_missing=_is_sched,
+        )
     except Exception as _diag_err:
-        print(f"ℹ️ 升级/实盘排查 TXT 报告生成跳过：{_diag_err}", flush=True)
-    print(f"⚡ [耗时统计] 本次云端计算总耗时 {time.time() - _t0_all:.1f} 秒（复用缓存 {len(reusable_codes)} 只 / 精算 {len(need_calc)} 只）", flush=True)
+        print(f"ℹ️ 生成升级排查报告提示: {_diag_err}", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as _wd_fatal:
+        import traceback as _tb
+        _crash_txt = "\n".join([
+            "================================================================",
+            f"🚨 D-WatchList {v98.SYSTEM_VERSION} watch_dashboard.py 运行崩溃排查报告",
+            "================================================================",
+            f"触发事件: {EVENT_NAME} | 运行模式: {RUN_MODE} | 仓库: {GITHUB_REPO}",
+            f"异常类型: {type(_wd_fatal).__name__}: {_wd_fatal}",
+            "----------------------------------------------------------------",
+            _tb.format_exc(),
+            "================================================================",
+        ])
+        try:
+            v98.publish_github_diag_release_py(_crash_txt, ver_short=v98.SYSTEM_VERSION, status="CRASH", base_dir=".")
+        except Exception:
+            pass
+        raise

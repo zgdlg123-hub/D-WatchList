@@ -1,7 +1,7 @@
 {
-  "version": "V47.2_GITHUB_DIAG_TXT_REPORT_SSOT",
-  "updated_at": "2026-12-15 13:15:00",
-  "description": "V47.2 GitHub自动发布升级与实盘排查TXT报告×分阶段双轨洗盘豁免定案：①前端一键升级导入(executeUpgradeBundle)原子同步落盘 docs/upgrade_diag_report.txt 并自动发布/更新 GitHub Releases 诊断版(upgrade-diag-latest, prerelease不覆盖回测战报)，无论成功或预检/推送拦截均自动生成排查TXT供一键复制/下载发回排错；②云端 watch_dashboard.py 每次构建自动汇总十关门禁(docs/ssot_gate_last.txt)、核心文件SHA-256、三线统计与全池脱敏排查表写入 docs/upgrade_diag_report.txt，并在 GitHub Actions 下自动上传 .txt 附件至 upgrade-diag-latest Release；③导入弹窗新增「🩺 读取/下载排查 TXT」与「💾 下载 TXT」，回测战报读取自动过滤诊断 Release 零冲突；④完整继承 V47.1 分阶段暗盘双轨豁免、水下低吸保皇冠锁与「🎯低吸窗」全三线集中专窗（个人持仓/交割账本/自选/暗盘历史/7套主题/自定义图标100%物理隔离无损保护）",
+  "version": "V47.2_HARD_RELOAD_RELEASE_DIAG_SSOT",
+  "updated_at": "2026-12-15 13:40:00",
+  "description": "V47.2 真穿透强刷闭环×GitHub发布栏TXT自动排查报告定案：①彻底根治升级后网页不刷新Bug：新增EMBEDDED_TPL_VER_SHORT模板真源戳与Pages实况探针(waitAndHardReloadNewHtml)，升级完或跨设备检测到云端data.json版本与当前HTML不一致时自动带?_v时间戳穿透CDN与浏览器缓存强制切换新界面；②前后端双保险自动向GitHub发布栏(Releases)发布可下载TXT排查报告(DWL_Upgrade_Diag_V47.2.txt，标签upgrade-diag-V47.2)，覆盖前端预检/推送日志、audit_ssot十关门禁明细、watch_dashboard编译体积与异常堆栈，回测战报读取自动过滤排查标签互不干扰；③加固audit_ssot支持build_android_project.py子目录自动寻址与增量目录兼容，100%继承V47.1双轨暗盘洗盘豁免、水下保皇冠与🎯低吸窗",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -859,16 +859,15 @@
     "dedicated_dip_room_enabled": true,
     "unify_buy_now_include_t2_and_mild_pb": true
   },
-  "v472_upgrade_diag_txt": {
+  "v472_hard_reload_release_diag": {
     "enabled": true,
     "gate_version": "Gate-V47.2",
-    "repo_report_path": "docs/upgrade_diag_report.txt",
-    "gate_snapshot_path": "docs/ssot_gate_last.txt",
-    "release_tag": "upgrade-diag-latest",
-    "release_prerelease": true,
-    "auto_publish_on_upgrade": true,
-    "auto_publish_on_cloud_run": true,
-    "include_pool_telemetry": true,
-    "sanitize_secrets": true
+    "auto_hard_reload_on_tpl_upgrade": true,
+    "auto_hard_reload_on_cloud_ver_mismatch": true,
+    "pages_live_html_probe_enabled": true,
+    "github_release_diag_txt_enabled": true,
+    "diag_release_tag_prefix": "upgrade-diag-",
+    "diag_report_repo_path": "docs/upgrade_diag_report.txt",
+    "audit_smart_android_locator": true
   }
 }
