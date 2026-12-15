@@ -1,7 +1,7 @@
 {
-  "version": "V47.0_DARK_EM_ORTHO_GATE_SSOT",
-  "updated_at": "2026-12-15 07:55:00",
-  "description": "V47.0 明暗盘×东财四维正交排雷×真拆单保护×隔夜暗盘零时差同步定案：①堵死单日<=-5.0%连续失血判雷盲区(无论5日正负一律第5梯队摘帽沉底)；②首创「🟢明洗暗吸·拆单锁筹」正交豁免(东财>-4.0%+5日主力>0+站稳均价+暗盘>=8%&全口径>=10%真吸筹保留皇冠)；③皇冠主仓保护锁(东财今日&5日双负或未获暗盘豁免的净流出自动让出👑黄金1~3仓)；④修复T+2跨日盘前距压基准锚定最新收盘价及盘前收盘破均价第4梯队识别；⑤打通laowang_history.json最新时间戳优先覆盖与前端盘口热同步，继承V46.9主一辅二2仓50%+T+2替补",
+  "version": "V47.1_DUAL_DARK_DIP_HUB_SSOT",
+  "updated_at": "2026-12-15 10:56:00",
+  "description": "V47.1 分阶段暗盘双轨豁免×低吸窗一屏集中全览定案：①T0选股日保持暗盘ap_wan<0零容忍防拉高出货，T+1/T+2水下低吸日解除<0一刀切，放行暗盘>-4.5%且明暗合计>-5.5%(或>-1800万)且非明拉暗砸诱多的正常浅绿洗盘(🌊水下洗盘承接)，不踢观察池、不砍49分、微信/钉钉照常推买点；②水下低吸保皇冠锁(T+1/T+2涨幅<=+0.5%时只要5日主力>0且今日东财净比>-3.8%即保留👑黄金1~3仓)；③新增底部导航第5键与顶栏直达「🎯低吸窗」，跨P1/P2/P4全三线集中汇总全部正常可低吸标的(T+1主战+T+2洗盘，分在带直吸/待回踩盯吸/今日过点关窗复盘3层)，并修复作战台现价在带可买漏收T+2与平开浅回踩入带的Bug",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -200,7 +200,15 @@
     "extreme_trap_ap_pct": -4.5,
     "extreme_trap_div_pct": -9.0,
     "soft_wash_no_penalty": true,
-    "strict_ap_negative_veto": true
+    "strict_ap_negative_veto": true,
+    "t0_strict_ap_negative_veto": true,
+    "dip_wash_exempt_enabled": true,
+    "dip_wash_max_ap_outflow_pct": -4.5,
+    "dip_wash_max_tot_outflow_pct": -5.5,
+    "dip_wash_max_tot_outflow_wan": -1800.0,
+    "dip_wash_trap_mp_pct": 4.0,
+    "dip_wash_trap_ap_pct": -3.5,
+    "dip_wash_trap_div_pct": -7.5
   },
   "em_flow_veto": {
     "enabled": true,
@@ -216,7 +224,11 @@
     "dark_rescue_require_5d_pos": true,
     "dark_rescue_require_vwap_hold": true,
     "overheat_pct": 15.0,
-    "overheat_turn_pct": 15.0
+    "overheat_turn_pct": 15.0,
+    "dip_crown_protect_enabled": true,
+    "dip_crown_max_chg_pct": 0.5,
+    "dip_crown_max_em_outflow_pct": -3.8,
+    "dip_crown_require_5d_pos": true
   },
   "gap_sanctuary": {
     "enabled": true,
@@ -766,7 +778,7 @@
   },
   "v460_today_tomorrow_split_desk": {
     "enabled": true,
-    "gate_version": "Gate-V47.0",
+    "gate_version": "Gate-V47.1",
     "strict_zero_t0_fallback_in_today_top": true,
     "intraday_tomorrow_desk_default_collapsed": true,
     "after_hours_auto_expand_tomorrow": true,
@@ -779,7 +791,7 @@
   },
   "v462_top_summary_tab_switch": {
     "enabled": true,
-    "gate_version": "Gate-V47.0",
+    "gate_version": "Gate-V47.1",
     "topbar_single_row_compact": true,
     "golden_top3_pinned": true,
     "golden_top3_backup_toggle": true,
@@ -796,7 +808,7 @@
   },
   "v469_compromise_2slot_engine": {
     "enabled": true,
-    "gate_version": "Gate-V47.0",
+    "gate_version": "Gate-V47.1",
     "mode": "MAIN_AUCTION_OPT_MILD_PB_T2_BACKUP",
     "primary_slots": 2,
     "per_slot_pos_pct": 50,
@@ -826,12 +838,25 @@
   },
   "v470_dark_em_ortho_gate": {
     "enabled": true,
-    "gate_version": "Gate-V47.0",
+    "gate_version": "Gate-V47.1",
     "unconditional_dump_pct": -5.0,
     "dark_rescue_4dim": true,
     "crown_ban_unrescued_outflow": true,
     "preopen_latest_close_res_anchor": true,
     "settled_vwap_broken_tier4": true,
     "lw_history_newest_ts_priority": true
+  },
+  "v471_dual_dark_dip_hub": {
+    "enabled": true,
+    "gate_version": "Gate-V47.1",
+    "t0_ap_neg_zero_tolerance": true,
+    "t1_t2_dip_wash_exempt": true,
+    "dip_wash_max_ap_outflow_pct": -4.5,
+    "dip_wash_max_tot_outflow_pct": -5.5,
+    "dip_wash_max_tot_outflow_wan": -1800.0,
+    "dip_crown_protect_5d_pos": true,
+    "dip_crown_max_em_outflow_pct": -3.8,
+    "dedicated_dip_room_enabled": true,
+    "unify_buy_now_include_t2_and_mild_pb": true
   }
 }

@@ -1010,12 +1010,33 @@ def calc_six_dim_diag_score_py(
     if has_lw:
         _lw_nf = v98.get_lw_noise_filter()
         strict_neg = bool(_lw_nf.get("strict_ap_negative_veto", True))
-        is_trap = bool(amt_now > 0 and mp_pct >= float(_lw_nf.get("extreme_trap_mp_pct", 5.0)) and ap_pct <= float(_lw_nf.get("extreme_trap_ap_pct", -4.5)) and div_pct <= float(_lw_nf.get("extreme_trap_div_pct", -9.0)))
-        is_heavy_dump = bool((amt_now > 0 and (tot_pct <= float(_lw_nf.get("extreme_outflow_pct", -6.0)) or ap_pct <= float(_lw_nf.get("extreme_ap_outflow_pct", -5.5)))) or (amt_now <= 0 and tot_w <= -2500.0))
+        _fl_r = (r.get("four_lines") or {}) if isinstance(r.get("four_lines"), dict) else {}
+        is_dip_stage_py = bool(
+            (not (v98.to_float(r.get("hold_cost"), 0.0) > 0))
+            and (
+                bool(r.get("is_t1_dip_watch"))
+                or bool(r.get("sys2_t1_watch"))
+                or str(r.get("pool_cohort") or "") in ("YESTERDAY_T1", "T2_WASH_BACKUP")
+                or bool(_fl_r.get("is_t1") or _fl_r.get("is_t2_raw") or _fl_r.get("is_t2_wash"))
+            )
+        )
+        dip_exempt_on = bool(_lw_nf.get("dip_wash_exempt_enabled", True)) and is_dip_stage_py
+        t_mp = float(_lw_nf.get("dip_wash_trap_mp_pct", 4.0)) if dip_exempt_on else float(_lw_nf.get("extreme_trap_mp_pct", 5.0))
+        t_ap = float(_lw_nf.get("dip_wash_trap_ap_pct", -3.5)) if dip_exempt_on else float(_lw_nf.get("extreme_trap_ap_pct", -4.5))
+        t_dv = float(_lw_nf.get("dip_wash_trap_div_pct", -7.5)) if dip_exempt_on else float(_lw_nf.get("extreme_trap_div_pct", -9.0))
+        ap_lim = float(_lw_nf.get("dip_wash_max_ap_outflow_pct", -4.5)) if dip_exempt_on else float(_lw_nf.get("extreme_ap_outflow_pct", -5.5))
+        tot_lim = float(_lw_nf.get("dip_wash_max_tot_outflow_pct", -5.5)) if dip_exempt_on else float(_lw_nf.get("extreme_outflow_pct", -6.0))
+        wan_lim = float(_lw_nf.get("dip_wash_max_tot_outflow_wan", -1800.0)) if dip_exempt_on else -2500.0
+        is_trap = bool(amt_now > 0 and mp_pct >= t_mp and ap_pct <= t_ap and div_pct <= t_dv)
+        is_heavy_dump = bool((amt_now > 0 and (tot_pct <= tot_lim or ap_pct <= ap_lim)) or (amt_now <= 0 and tot_w <= wan_lim))
         if is_trap or is_heavy_dump:
             d5 = 0
             lw_sci_level = "red"
             lw_diag_cn = f"🔴 主力重度出逃/明拉暗砸（明盘{mp_pct:+.1f}% / 暗盘{ap_pct:+.1f}%），触及风控红线"
+        elif dip_exempt_on and ap_w < 0:
+            d5 = 9
+            lw_sci_level = "dip_wash"
+            lw_diag_cn = f"🌊 水下低吸浅绿洗盘（明盘{mp_pct:+.1f}% / 暗盘{ap_pct:+.1f}%，未破{ap_lim:.1f}%出逃线，放行低吸）"
         elif strict_neg and ap_w < 0:
             d5 = 3
             lw_sci_level = "neg_ap"
@@ -1379,7 +1400,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9", "V47.0")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9", "V47.0", "V47.1")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -1967,7 +1988,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ V47.0 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"✅ V47.1 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
         f"P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
@@ -3240,7 +3261,7 @@ def main():
         if (not res) and (code in reusable_codes) and (code in prev_rows_map):
             p_row = prev_rows_map[code]
             p_ch = prev_charts_map.get(code)
-            lw_stage_r = "holding" if is_holding else ("t1_buy" if bool(p_row.get("is_t1_dip_watch")) else "t0_new")
+            lw_stage_r = "holding" if is_holding else ("t1_buy" if bool(p_row.get("is_t1_dip_watch") or str(p_row.get("pool_cohort") or "") in ("YESTERDAY_T1", "T2_WASH_BACKUP") or ((p_row.get("four_lines") or {}).get("is_t2_raw"))) else "t0_new")
             lw_anchor_r = hold_date_val if is_holding else (str(p_row.get("signal_date") or item.get("signal_date") or "") if p_row.get("is_t1_dip_watch") else trade_date)
             is_swing_r = bool((is_holding and hold_info["strategy_id"] == "sys2_v193") or (is_manual and not is_holding and str(p_row.get("pool_type") or "DIAG") == "DIAG"))
             lw_3l_r = lw_eng.evaluate_laowang_three_layers(
@@ -3285,7 +3306,7 @@ def main():
         pt = normalize_pool_type(res)
         is_t1_watch = bool(res.get("is_t1_dip_watch", False))
         # 老王三层事件锚定透视（买前看2天，持仓看买入日起最多3天，波段/长期自选看5天）
-        lw_stage = "holding" if is_holding else ("t1_buy" if is_t1_watch else "t0_new")
+        lw_stage = "holding" if is_holding else ("t1_buy" if bool(is_t1_watch or _is_prev_day_t1_item_py(item, trade_date, idx_map) or str(item.get("pool_cohort") or "") in ("YESTERDAY_T1", "T2_WASH_BACKUP") or ((res.get("four_lines") or {}).get("is_t2_raw"))) else "t0_new")
         lw_anchor = hold_date_val if is_holding else (str(res.get("signal_date") or item.get("signal_date") or "") if is_t1_watch else trade_date)
         is_swing_lw = bool((is_holding and hold_info["strategy_id"] == "sys2_v193") or (is_manual and not is_holding and pt == "DIAG"))
         lw_3layer = lw_eng.evaluate_laowang_three_layers(
@@ -3530,7 +3551,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.0",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.1",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),

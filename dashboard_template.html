@@ -5389,17 +5389,82 @@ html[data-theme="obsidian_gold"] .mob-bnav {
 
 
 /* ================= V36.0 清旧建新 · 4键底部导航 & 原生排雷榜 & 房间彻底隔离 ================= */
-.mob-bnav.v36-bnav4 { grid-template-columns: repeat(4, 1fr) !important; }
-.room-nav { grid-template-columns: repeat(4, 1fr) !important; }
+.mob-bnav.v36-bnav4 { grid-template-columns: repeat(5, 1fr) !important; gap: 3px; }
+@media (max-width: 440px) { .mob-bnav.v36-bnav4 .mb-cnt { right: 3px; padding: 0 3px; min-width: 14px; } }
+.room-nav { grid-template-columns: repeat(5, 1fr) !important; }
+.room-tab.r-dip { color: #34d399; border: 1px solid rgba(52, 211, 153, 0.34); background: rgba(16, 185, 129, 0.08); }
 #mainHomeWrap.in-diag-focus #fourLinesNavBar,
 #mainHomeWrap.in-diag-focus #radarStrip,
 #mainHomeWrap.in-diag-focus #racePageWrap,
+#mainHomeWrap.in-diag-focus #dipPageWrap,
 #mainHomeWrap.in-race-focus #topCockpitWrap,
 #mainHomeWrap.in-race-focus #topGolden3Wrap,
 #mainHomeWrap.in-race-focus #dailyBriefWrap,
 #mainHomeWrap.in-race-focus #radarStrip,
 #mainHomeWrap.in-race-focus #newsBar,
-#mainHomeWrap.in-race-focus #fourLinesNavBar { display: none !important; }
+#mainHomeWrap.in-race-focus #fourLinesNavBar,
+#mainHomeWrap.in-race-focus #dipPageWrap,
+#mainHomeWrap.in-dip-focus #topCockpitWrap,
+#mainHomeWrap.in-dip-focus #topGolden3Wrap,
+#mainHomeWrap.in-dip-focus #dailyBriefWrap,
+#mainHomeWrap.in-dip-focus #radarStrip,
+#mainHomeWrap.in-dip-focus #newsBar,
+#mainHomeWrap.in-dip-focus #fourLinesNavBar,
+#mainHomeWrap.in-dip-focus #racePageWrap { display: none !important; }
+.v471-dip-page { margin: 4px 0 12px; }
+.v471-dip-banner {
+  background: var(--card);
+  border: 1.2px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+.v471-dip-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.v471-dip-title {
+  font-size: 14.5px; font-weight: 900; color: var(--gold); display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.v471-dip-rule-note {
+  margin-top: 6px; padding: 6px 9px; border-radius: 9px;
+  background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(52, 211, 153, 0.30);
+  font-size: 11.4px; line-height: 1.48; color: var(--txt-2);
+}
+.v471-dip-kpis {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px;
+}
+@media (max-width: 520px) {
+  .v471-dip-kpis { grid-template-columns: repeat(2, 1fr); }
+}
+.v471-dip-kpi {
+  background: var(--card-2, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 7px 9px; cursor: pointer; transition: all .14s;
+}
+.v471-dip-kpi.active {
+  border-color: var(--gold); box-shadow: 0 0 0 1px rgba(248, 207, 92, 0.35);
+}
+.v471-dip-kpi-lbl { font-size: 10.8px; color: var(--txt-3); font-weight: 700; }
+.v471-dip-kpi-val { font-size: 15.5px; font-weight: 900; color: var(--txt-1); margin-top: 2px; }
+.v471-dip-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  margin: 8px 0; padding: 7px 10px; border-radius: 11px;
+  background: var(--card); border: 1px solid var(--border);
+}
+.v471-dip-tabs, .v471-dip-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.v471-dip-sec-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 11px; border-radius: 10px; margin: 9px 0 6px;
+  font-size: 12.6px; font-weight: 900; border: 1px solid var(--border-strong); background: var(--card);
+}
+.v471-dip-sec-bar.s-buy { border-color: rgba(52, 211, 153, 0.62); background: linear-gradient(90deg, rgba(16, 185, 129, 0.20), transparent 78%); color: #6ee7b7; }
+.v471-dip-sec-bar.s-wait { border-color: rgba(248, 207, 92, 0.52); background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), transparent 78%); color: var(--gold); }
+.v471-dip-sec-bar.s-exp { border-color: rgba(148, 163, 184, 0.38); color: var(--txt-2); cursor: pointer; }
+.v471-dip-empty {
+  padding: 20px 14px; border-radius: 12px; border: 1px dashed var(--border-strong);
+  background: var(--card); text-align: center; color: var(--txt-2); font-size: 12.4px; line-height: 1.6;
+}
 .v36-bar-buy {
   background: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(9, 11, 16, 0.94) 72%) !important;
   border: 1px solid rgba(52, 211, 153, 0.58) !important;
@@ -6614,7 +6679,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
     <div class="top-header">
       <div class="th-left">
         <div class="th-title-row">
-          <h1 class="th-title"><span class="brand-emblem" onclick="openV457AvatarIconModal()" title="点此像换微信头像一样从相册选图换APP图标"><img id="v457TopBrandImg" class="v457-brand-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAThUlEQVR42uWbWZBex3Xff6e77/JtM4PZgAGxcLNAQRRMiuEWUkIsy3Qsi5QVk4pZ5ciOSyWXYztxUpVUFuc1D0lV/CDlIWW74kS2ZEq2ZMVOTCuWLUiUYkoUKW4AAa6DbYjBDGb7trt0nzzcO8CQHoAAAaYgux+m5vvqfvfef/dZ/uffp4W3HgIPGfhiAHT9y4mJPR2b6nXq5V2lkV0GdoFMo4yoaEeUURVJUHUiGBADKufuuemo7y8KGlQJiJSimqmwIiprCKug8wGOuqBHxeoRP5RXFxcPr73VO58H3AWHAcL6h6lr3vPDQcN9wH7Qm4EZERNvfhvdiOhtD7ngqyqqIQfmQJ4DDhgxXz194vmnz4fhEibgIQtf9ICdmNn7Mwi/CPp+MbaCpYqqUt9cz3NP4coMPc//AhgRARFA0OAB+SbKf12cO/j7gN+A5aInwAJ+cttN+9XIfxRj7qgwB0DL6nf1E68cyMuZnGpFQEGciAEBDeE7EvRfLbz+woF1TJsBffOEGCCMz9z0b8Sa/yFidqh6Xz+o9mUxVwl4zr3H2fcC1KNBRexOjPxc2p7IB92Fb9TYLjgBFggT29/9n411v16teAggdrMfX8WjnozKH4x1H2q0J0YHawuP1hh1kwl4yMJBPzFz078W635dQ1m8cVZ/EEf97hpKMe6eRms8G3QXvllj1Q0xoAoSUzN77w2Gb6Dq68kR/mYMBTwi1gQ+cHru4GPrmDf48W1ufKb3uDH2Vq1Cqf1BwaYIzkAIWtv2puvmRYwNwT91Zq51J3yvrH1lvwV0cqb3oLHu1jrg2R+MRVVEwAgkDqxZh66bMRCr6r2x7tbJmd6D1QX7rYEDoaJe8qtVYr+6rX4doADOQGQgsUorgTRSYgOREYxUtvHXfq2qivxq9eFAEIDpHXve64P9fk1V5Wpf+dgKxihWFGcqQjY14lgdBLKiYmZ5WcW/3G9mOqLW+Fvmjx9+1gB4b35CjDGg/qqP6zWGTgKtREgiaMbKaAPaidJIlMgqY03BGkX+mhWoF2OM9+YnOJfbdX/tM1f96lsBZxQflK0jhu2jlsmWZftEwmTHMprA7qkEKwFRxRnZZA61xgxuYmJPB+Hmitdf3TlfRIgdxDYQWSUvlFtu6GC04NrtDba0wBPx8skBgUDsBF8qEjbagZg61N08MbGn43yq19kgM5dft73zq+9MZdaRg2YktGJDWWT87M/cxrXv2cexwy/x1T97ksNlSSOColCsCCJ1pXD2VgrKjE/1OmeQd4kxkVa896qzgKDUZg9pFOikMNGybNsSMdYUPvJjO/i7P3YHdvJ+tu1+htmXZ1lYKYlOZUTWszoEk0M/q+5Vu3kQYyKDvssY7M7a9a86EwhBGW9brBWMBQ1KPwsYa+n1PLu2N7jj9t0URUG+9gSmWGDQGzJ7cpXTKznLfU9vGBjkug5+YybAYHc61bBb5OrkPcYIa4OAD4GRhkUDjLcN2bBgz27HTz+wl9b0tWRrS6TFCk9++zmOz3VRsQzKQBmgDLwZ/AZPCLudqmyVqyz2ywZzDKoYgbwMTI04YvFMtZWHf2oPO39oJ/3eGnHkeOmpg/zO55/l6CI4F6GaU5SKD/JG/3/DBMhWJ9C5wurN5Vctoaa1Ur1UYmG8LTRdYKoJ/+iB67jt3n0MBz0ilzB3ZJZH/vAFXpxTurnSKzNEDD5U99oEmtR/Ok5FO/IOA6oKlYsLMs5AsyF0h4oqpBF0UsGqJ8XzUz9yDR964AMU6hGB1ZNz/O7nHuf7r5UUaugXnu4Qci8EhHCBp6pox4gy8k7Hv8RV5OU8RcrZJfEeRluW/beMYyVgqKN+WxiPAw/sn+b+j98DSYyYCBMcjzzyJH/2vTV6paFXQMAyLISshKzUCwrQoow4FUnlCrqAAIEq/xqp/LedCEMBCggqBF0vVOQNlmItLHc9f/7EIp1mjKGkmShtU3D/+7fziU/uJxrdQlkG0gQe/dL3+Iun1hgZ7zDIA/0cTq8GFEPQC4Gv055IalB1egUN3holdULslEYEsfWMNoRmrKQukLhAZCGysqk1BFWKUhH1bGk7ppvK379rik986kPEW6Yoi0CSRhz6ztP8zpcP0xrtsG/PFHNLGct9rcz+wuDPScuqrt60uJKFCjTjioaGUFnAWKuioqUqqoK1yupAKPwmbM8KrVhJIphslPz4HVP83D/5CDYq6C8vEzeb9OYX+MKXDjG35si7PZ4/1qcIEVkJqhdvyCIYdyX5vzEQWyUEZaxpaCeW3qBg23iEIRBboZE6ji/kiMJ4O8KrcGatxFlBEKworTgw1VLuelebj3/qE7hkmZWTr2Oco910/Pn/eYZnX+5RGsv8SkmzkVLJt4FLS+liXKUBXL77i4Cz4KySREpReK7dmTLabjAz1WRhfEAZhEOzfdJYyEqlKD3DQiqmJxBbaMSQxIbJNOcnH36AsVGYf+UYfthlavcODj13nP/5pwdx7Q6DlT7TowkLa57+UJBLJjQq7kqtvjUVgDQSOokw3jQ4o9x96wz77tzH8uISj/7pk8RW2dK0WKOs9gMhBNIkrtxFS5qJMBEXPPjgndywW3ntiUcxyRhj23aR6Tif/+xXeGXJsjQcsjoQ9k41WR0MAU8jMQzycEnL6a5E9DeiJFZoxsJo07Bt1DI9GrFza8TeW2/ghnsfJl88SG9pjtVuyamlkpVBILIFq8NAGUqoix5bZLzvrt188IM/xEuPP0Z/LWd8OyTt2/jvn3mEowtK31f7N16Vx490ETE4K9hLRyK22Zn854iMvh026GwV3FShkxqKssrdguKLjDtumeDuH7kZDRn4LlsnDCMpvPDKGU6d7hIwKIay8ERG6URw7UyDX/r5W1l59TCrKzlaZFxz4w38wecf46vfPs6pfsRSr2Spq9XvtS53gawMmIt1AxEBXbmsCcjKKsonVmgmsH1LhEWJ8Ny/f5qffuguTJQgISMUQ4LtsH1bk9v2jbNjx3ZkuMagn5PEDieBkRR+7RfvRE+/xNLpFdI04ro9u/nS/3qRP/raUZZ9k7mlAl96+rlQBnlD0LukGFBPgLmcnL9zKiJxQmQ8zigjDUs78nzsg1v5Bx/di0kaFMOCfNAnXzuDHyzT6w9IY+H+j97OJ3/pJ9k27tiSeMbikoc/todJTrN0epUiL5jZNc43vjvPV752grUQM7+cce3WhF95+L3s3hohtSx+OcO9fb+vfDaNlNhCywVi3+PnH97HB+7ZBs6Q9VZwxvK9b73Ii0fm+PCH30PaatAfCscPfp9mBP/il+/mi19+ga2TKTdvD5yYnSNtNRgbi3ji6dN89isnGUjMMFeKUkhix/hYg8QZkHD52Wti+02ziNlVb/bLxa09JDYQGWW0ZRhLlOsnAp/8hXt5794JlhZX0FDQSA1PPTHLH3/tBK8vFdy0O+FTn/x7tDpNlueOMlhZIpRKc2IbRV4wf/Q1ykKZ3NLktVM5/+VLcwyIWO7D6kDIfUWvR9LAmb4hqHm7FqCICBqO2mZn8tcQGbtQDNB1DaXaVyCJhDTy7Jh0jMTKXTdG/NN/+XGu3wFHnz9EnkNkldnZM/zmF15hblXAOYaZcPjgHHv2Xs9IMmThxCkKbxmsrNBbXsZFEUY9g6Hy2/97npOrQjeHXiaMjaT0s0DhhSzYs8HvshRWdPktXSAoNBODIPSyksRVq59GigmBG6cDv/Ar/5BrtiW8+NjXWV3OGJs2DNw4n/3yaxxdDAQj6CCgWxqcOLLKsf/wx9xz5w7u3dMBDWSFkEZC2owZdCN+6ytHmT0T8GLJiooyy3oFL2c7U64Mf2l2pv7ZhSxABHxQyqDERmnEEDtlJIGtzYJ//Im72LXV8PJ3v82gH2iPthjZvpPf/OzTPP1yn36weKr6fn45J44di93AoSMLzJ4aMj1i6DSUa266nuvvvo9nnzvJY0/OURDTzw1ZKWSlsLjqK/xXUmOHZQca3rJy0kqLT1ygESlbx1Jc0efB+2/imrEhz/zFXxI3mkzu3M2uW27ntz7zR3z30DIrZcwgE1xk6OceVeH15UAaGVqNBt9/NePVEye59+YW97W6mJFl5k+tYl1UmXspFL4qn+Po/NLWZWSy4FQJ5/elahMycRAZpREFptoOzYZ87L7d3H5jyvFXThJsQqOdsvuHb+OZ777A04fm6YWYfhYYFpZiWGtzgDN1ZRiUJLLkpfKXz2QcO32Q3Vtf5LX5wKmVwFIvkJWGvKybn94BzUaV4BAp5QKauDXQiJVOIoymlnYUuOt9Y7z/PTHzc4sY6+jEAXVNPvMbf8Drpwe8tCCsZcogN1WJukH8KIMSikqrCwGIIwZBePZ4wfFlmF/JUXGIVKuv75BUKZUgUjpRHdYRZpM0KFgJqHqmOzF7tls+cPs23r0rYWFhCZ8HOp2U7hD+2++/zIsncySKON0NWBdT+HKThoXKpIdlJVl7hX5eMcpBUdLNhNIrZTDnlbOvkFQpojp0KqwKm9uAM9BIhOlOxMwWeOAjf4cf/egHeen//glJdw1imDvV43NfX+K1BVgrhWG/oF84yuAxxiBBz2u+ZRB8UREqEYNXGBTVBAVV5B0VqgUVVl3dfnreFOg99LJAbyisLK+wcvIwkQk0k5innjnF7x1YYXFgKcURxJJ5rU0XgteL8UNKXX+e1DL2/x+NXlTWnMKabOA7b56ArIR+FljsO77wJ88z+8qr3Lijw7Fja/zht1aZ7wvBGAYZlFRy9Dm/VYJW1nW+Ku2c362D17MTU6U9eadcAIU1J6KnLnSdD6BYTix5lvvCqW93WV6dxzhHgaNEyHODD4rXgJWKo6tWbHOksb7FVe3tG9GNOzPnWhtrk1dVvMLkSMRKz5OXWjXwvGnGtK5HfKCe5LchBoieciJm9kJ+ElTp5VXfTQhQesNAG4g3ZwOaoFhT+bJqII0NqrDaL9l3wyiRszx1eI00Fkof6gbfcyJo0ApI6QPGVBZUlr5WkOtrgqKhYmZKtcsSO6GXQ+EFH/SSM4aImXUBf8xUTWFyPiZQeCVopbUXXtFgkFrz96oIAWu0DmaC1UAcWeK24fhclyzzTLcjnFEGeaARCaoeZ9afYCi84iLLMPNkvqK/zlVumMYRw7ygxk/kFNFqE2Wpr2SlsjoUynApWVAJ+GMuoEckhAKRaPNUuO6fSghQ+Ap8bD0igZ1TEa0YnAAhoBpwzhLHEZ1WTJJEDLKc2AmtZkwzdTRSS6sRkSaOViOhLDyrvQwNsNIdMrfQx9eRMc8Dg2FOfyCEEHBRRLsZsWM6ZWKswdNHlnn+2JB+vf12EYqgAkZDKILRI84O5VUS5hDZdWG6VUV2r1UXhRGDlYJf/sg079s3TXelh4stkjQQIIpiyqwgGwxQX+LSCGctNkkJCGmjRWt8K0mjSSiHIIIv+pTDNUKRgwoh2AqU95TqKUMgX13F2pjRqQ5TN97Op//TI5xYOE7hhWWtu4MvRsJG5+xQXnWLi4fXJmZuek6M7FI92xj9VsEDESWNDOMTLYxmdLa0aW0ZI253UO/pLizQPb3M2kqPYjhEjGWw2iP3imigmRicE6LE4iJHOjKKUGDilMbYJM45rIW03aHR2UI6NkFZ5iy8coRsbQWnEYe+8zizx1foZkovD/hwMQKXBhFjNfDc4uLhtboclgMgH774LhEhaEBFiNI2i/PzSOwZFga33Ee9J++uMhgMsMbQGh/FiNAaaYEIo+NjxI0GLhbi9haC9/jBGUQMxljAEbxSZAPWhov0lleJlnpkvQHd0wv0ez16i6s880qfvzq0TEGMD+FimWPdDCoHzga+S22UFJTUKYkruWYskJqy7twU4sggpjpP0UgciGVyrNq5MQIj7YQ0caSpo5E6XByTFyXD/pDhoKDXL4mt0O/nLCwPyPKSYV6iGtAAXoWsCHgFXMLsklB6y6BYD4IXEwPONUquH5DQiZl3f0uMuatyg7fuFXZGSazHe4+zAWcVwrlqT4wQGak1jCqXp5EjjYSiKCGEqp1VtT7QI3iq6K8K7WZEs+E4uZihVNttur6zrBVYATCOYV02XwR4L2KMhvBXi3OH7gHEwX4DB0pBP43I3VykNFgGQA1JtK7LKyNtR29YEkK1z+dDVcfnRbVnl2XKSiZYE9cHbt7cvyZ4VZyFlSGsZEpJhF+n1Frleq33IX2ArBB8kIsngCIi6Kepm6Uvs12+oh7GVG5x7XTKycWMvFQiZzCmqgeUqiBax7wuyMg5xnyWxARVYmcAZZhXJKjZMCx3yzfUD+saQbj4ymHTdvkremCi9AFnTS2cGqwR+pnHyMZOTT272sI59iZnVYP1/X3O1g+Rk4oSX2br0WYHJupVPqjwkO13D8w22xOZWHcfGsoNh6MuTmCsN+dEhNJD7jcrgjb6qmz6fWUdsmFiuRwFWEFLMS4i+H+7MHfocxuP0W0w84MK2EF34ZuN9sSoGHdPfRItvJ0egrNH+a6Ifvm2sXsQEeOsBv8bi3Mv/PsK88GzdGkzPzeDtYVH09Z4boz5URFTn76S+tjcD8TwoCpirQiE4P/dmQq8eTPXsefxFzvoLnyj2Zr4ugp7xdidVeGq1AcnN54suVoOTgYggBgRY8QYoxq+I0F/dvH1F363xhrO19azyfjbfXT2rDvwt/fw9MZr/uYen/9/M18kH/tDzmUAAAAASUVORK5CYII=" alt="APP图标"></span><span>四线作战驾驶舱</span><span class="th-ver-tag" id="topVerTag" style="cursor:pointer;" onclick="showCurrentVersionToast()" title="点击查看当前线上精确版本与构建时间">V47.0</span></h1>
+          <h1 class="th-title"><span class="brand-emblem" onclick="openV457AvatarIconModal()" title="点此像换微信头像一样从相册选图换APP图标"><img id="v457TopBrandImg" class="v457-brand-img" src="data:image/png;base64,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" alt="APP图标"></span><span>四线作战驾驶舱</span><span class="th-ver-tag" id="topVerTag" style="cursor:pointer;" onclick="showCurrentVersionToast()" title="点击查看当前线上精确版本与构建时间">V47.1</span></h1>
           <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">数据偏旧 · 点刷</span>
         </div>
         <div class="th-meta num" id="metaLine">上证 -- · 时间 --</div>
@@ -6651,11 +6716,13 @@ html[data-theme="obsidian_gold"] .mob-bnav {
     <div class="board-shell">
       <div class="room-nav" data-html2canvas-ignore="true">
         <button class="room-tab r-hold" id="roomHoldBtn" onclick="switchRoom('hold')">🧭 作战台<span class="rcnt" id="cntRoomHold">0</span></button>
+        <button class="room-tab r-dip" id="roomDipBtn" onclick="switchRoom('dip')">🎯 低吸窗<span class="rcnt" id="cntRoomDip">0</span></button>
         <button class="room-tab r-cmd" id="btnOpenAiCmd" onclick="openAiCommandCenter()">🖥️ 指挥台</button>
         <button class="room-tab r-race" id="roomRaceBtn" onclick="switchRoom('race')">🏇 排雷榜<span class="rcnt" id="cntRoomRace">0</span></button>
         <button class="room-tab r-diag" id="roomDiagBtn" onclick="switchRoom('diag')">🩺 诊股<span class="rcnt" id="cntRoomDiag">0</span></button>
       </div>
 
+      <div id="dipPageWrap" class="v471-dip-page" style="display:none;"></div>
       <div id="racePageWrap" class="v36-race-page" style="display:none;"></div>
 
       <div id="diagStudioBox" class="diag-studio-box" data-html2canvas-ignore="true">
@@ -6692,13 +6759,14 @@ html[data-theme="obsidian_gold"] .mob-bnav {
     </div>
 
     <div class="foot">
-      <span id="footVerSpan">V47.0</span> 纯三线统一实盘驾驶舱：P1首板回踩 × P2跳空强势 × P4温和起势（已物理铲除旧P3冗余线） · 全站单一真源零打架 · 实盘持仓与手动自选永久保护。
+      <span id="footVerSpan">V47.1</span> 纯三线统一实盘驾驶舱：P1首板回踩 × P2跳空强势 × P4温和起势（已物理铲除旧P3冗余线） · 全站单一真源零打架 · 实盘持仓与手动自选永久保护。
     </div>
   </div>
 
   <!-- V27.0 统一线性SVG吸底 6 键大拇指导航栏（5大皮肤各自纯正OS交互样式） -->
   <nav class="mob-bnav v36-bnav4" id="mobileBottomNav" data-html2canvas-ignore="true">
     <button type="button" class="mb-item active" id="mbHoldBtn" onclick="switchRoom('hold')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5"/></svg></span><span class="mb-lbl">作战台</span><span class="mb-cnt" id="mbCntHold">0</span></button>
+    <button type="button" class="mb-item" id="mbDipBtn" onclick="switchRoom('dip')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6"/></svg></span><span class="mb-lbl">低吸窗</span><span class="mb-cnt" id="mbCntDip">0</span></button>
     <button type="button" class="mb-item" id="mbCmdBtn" onclick="openAiCommandCenter()"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><span class="mb-lbl">指挥台</span><span class="mb-cnt" id="mbCntCmd">0</span></button>
     <button type="button" class="mb-item" id="mbRaceBtn" onclick="switchRoom('race')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><path d="M12 2L4 5v6c0 5.5 3.4 10.3 8 11.7 4.6-1.4 8-6.2 8-11.7V5l-8-3z"/><polyline points="9 12 11 14 15 10"/></svg></span><span class="mb-lbl">排雷榜</span><span class="mb-cnt" id="mbCntRace">0</span></button>
     <button type="button" class="mb-item" id="mbDiagBtn" onclick="switchRoom('diag')"><span class="mb-ico"><svg class="ui-ico nav-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="mb-lbl">诊股</span><span class="mb-cnt" id="mbCntDiag">0</span></button>
@@ -7310,7 +7378,7 @@ let STATE = __INITIAL_DATA_JSON__;
 // V28.3 全站唯一配置真源读取器 (优先消费 data.json 下发的 STATE.strategy_rules)
 // 只要改仓库根目录 strategy_rules.json，前端标尺/红绿灯/持仓守护/闹钟100%自动联动！
 // ==============================================================================
-const DEFAULT_STRATEGY_RULES = {"version": "V47.0_DARK_EM_ORTHO_GATE_SSOT", "updated_at": "2026-12-15 07:55:00", "description": "V47.0 明暗盘×东财四维正交排雷×真拆单保护×隔夜暗盘零时差同步定案：①堵死单日<=-5.0%连续失血判雷盲区(无论5日正负一律第5梯队摘帽沉底)；②首创「🟢明洗暗吸·拆单锁筹」正交豁免(东财>-4.0%+5日主力>0+站稳均价+暗盘>=8%&全口径>=10%真吸筹保留皇冠)；③皇冠主仓保护锁(东财今日&5日双负或未获暗盘豁免的净流出自动让出👑黄金1~3仓)；④修复T+2跨日盘前距压基准锚定最新收盘价及盘前收盘破均价第4梯队识别；⑤打通laowang_history.json最新时间戳优先覆盖与前端盘口热同步，继承V46.9主一辅二2仓50%+T+2替补", "pools": {"S1A": {"name": "四核精锐·狙击主战", "role": "main_sniper", "enabled": true, "pool_types": ["LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": 0.0, "direct_buy_hi_pct": 1.0, "chase_ban_pct": 1.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 12, "has_t1_buf": true, "avoid_weekday": "FRI", "vr5_sweet_min": 0.9, "vr5_sweet_max": 3.0, "pos_pct_default": 40, "max_upper_shd": 0.35}, "S1B": {"name": "正交高频启·四核2级", "role": "main_freq", "enabled": true, "pool_types": ["ORTHO_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": -1.2, "direct_buy_hi_pct": -0.8, "chase_ban_pct": 1.5, "rel_sh_min_pct": -2.0, "min_turn_pct": 2.0, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "FRI", "pos_pct_default": 25}, "S2": {"name": "首板纯锁·极品彩蛋", "role": "sniper_bonus_room_only", "enabled": true, "buy_floor_pct": -3.5, "limit_buy_pct": -2.5, "direct_buy_hi_pct": -2.5, "chase_ban_pct": 0.5, "rel_sh_max_pct": 0.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 6.0, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "MON", "pos_pct_default": 20, "quota_top_n": 2, "hide_from_home_featured": false}, "S3": {"name": "超短圣杯·低位抗跌", "role": "backup_purified", "enabled": false, "sweet_min": 80, "sweet_max": 85, "require_stable": false, "max_ov05_pct": 18.0, "require_vwap_or_yang": false, "buy_floor_pct": -3.5, "limit_buy_pct": -1.5, "direct_buy_hi_pct": -0.5, "diamond_lo_pct": -2.5, "diamond_hi_pct": -1.0, "chase_ban_pct": 0.0, "mkt_open_ban_pct": 0.4, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "NONE", "pos_pct_default": 25, "min_avg_amt20_wan": 3000.0, "quota_top_n": 8}}, "sentiment_gate": {"breadth_green_min": 45.0, "breadth_yellow_min": 35.0, "breadth_freeze_max": 30.0, "zt_prem_yellow_min": -1.0, "dt_cnt_yellow_min": 9, "dt_cnt_red_min": 21, "sec_big5_hot_min": 4, "sec_zt_hot_min": 2}, "risk_modes": {"conservative": {"max_pos": 3, "weights": {"SS": 35, "S": 33, "A": 33, "B": 25}}, "balanced_pair": {"max_pos": 3, "weights": {"SS": 35, "S": 33, "A": 33, "B": 25}}, "aggressive": {"max_pos": 2, "weights": {"SS": 50, "S": 25, "A": 40, "B": 25}}}, "filters": {"near_res_max_pct": 4.0, "min_avg_amt20_wan": 3000.0, "loss_score_cap": null, "fatal_risk_score_cap": 55, "s1_win_cap_pct": 78.0, "s23_ov05_max_pct": 10.0, "bull_ov05_max_pct": 8.0, "bull_pos250_max_pct": 45.0, "bull_mv_max_yi": 80.0, "loss_policy": "warn_only", "dip_real_space_min_pct": 6.0}, "vwap_guard": {"enabled": true, "start_hm": "10:30", "drop_pct": 0.8, "loss_only": true, "exempt_zt": true}, "lw_noise_filter": {"mode": "extreme_veto_only", "require_lw_before_buy": false, "extreme_outflow_pct": -6.0, "extreme_ap_outflow_pct": -5.5, "extreme_trap_mp_pct": 5.0, "extreme_trap_ap_pct": -4.5, "extreme_trap_div_pct": -9.0, "soft_wash_no_penalty": true, "strict_ap_negative_veto": true}, "em_flow_veto": {"enabled": true, "dump_pct": -5.0, "huge_dump_wan": -2000.0, "huge_dump_pct": -4.0, "dual_neg_ban_crown": true, "crown_ban_unrescued_outflow": true, "dark_rescue_enabled": true, "dark_rescue_max_em_outflow_pct": -4.0, "dark_rescue_min_ap_pct": 8.0, "dark_rescue_min_tot_pct": 10.0, "dark_rescue_require_5d_pos": true, "dark_rescue_require_vwap_hold": true, "overheat_pct": 15.0, "overheat_turn_pct": 15.0}, "gap_sanctuary": {"enabled": true, "name": "跳空不补·五金圣杯", "min_gap_pct": 1.0, "hold_prev_high_tol_pct": 0.0, "ov05_max_pct": 12.0, "res_dist_min_pct": 4.0, "pos250_max_pct": 50.0, "winner_max_pct": 70.0, "turn_min_pct": 2.0, "turn_max_pct": 8.0, "vr5_min": 1.05, "vr5_max": 2.1, "open_min_pct": -3.5, "open_max_pct": 0.0, "close_stop_pct": -3.0, "hard_nuke_pct": -6.5, "auc_sell_pct": 2.0, "tp_pct": 4.0, "max_hold_days": 2, "pos_pct_default": 33, "pos_pct_2slot": 50}, "four_lines": {"enabled": true, "slots_default": 2, "slots_focused": 2, "ranking_mode": "R0_V458_TOP3_GOLDEN_MONOTONIC_100", "ranking_note": "V45.9 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前3名直接锁定👑黄金1仓/🥈黄金2仓/🥉黄金3仓，第4~5名为顺位替补", "exits": {"E4_30_50_2D": {"name": "E4收盘止损快刀(+5%冠军)", "auc_sell_pct": 2.5, "tp_pct": 5.0, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 2, "zt_extend": true, "rule_cn": "次日竞价>=+2.5%跑 / 盘中+5.0%止盈 / 盘中只防-6.5%核 / 14:55收盘破-3.0%砍 / 满2日清(涨停顺延)"}, "E3_45_45_2D": {"name": "E3防假摔宽损快刀", "auc_sell_pct": 2.0, "tp_pct": 4.5, "hard_nuke_pct": -4.5, "close_stop_pct": null, "max_hold_days": 2, "zt_extend": true, "rule_cn": "次日竞价>=+2.0%跑 / 盘中+4.5%止盈 / 盘中-4.5%宽损 / 满2日清(涨停顺延)"}, "SW5_MA5_H35": {"name": "SW5卖半骑龙小波段(140万K实测冠军)", "auc_sell_pct": 7.0, "tp_pct": 12.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 5, "zt_extend": true, "rule_cn": "冲+3.5%卖半抬保本 / 余半顺5日线拿5~10日小波段 / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}, "SW3_MA5_H35": {"name": "SW3三日快卖半保本(高胜零堵槽)", "auc_sell_pct": 7.0, "tp_pct": 10.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 3, "zt_extend": true, "rule_cn": "冲+3.5%卖半抬保本(+0.3%) / 余半最多拿3日快周转腾槽(破5日线清) / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}, "SW2_MA5_H35": {"name": "SW2两日快卖半保本(T+2洗盘替补专仓)", "auc_sell_pct": 7.0, "tp_pct": 10.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 2, "zt_extend": true, "rule_cn": "T+2替补专仓：冲+3.5%卖半抬保本(+0.3%) / 余半顺5日线最多拿2日快进快出腾槽 / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}}, "lines": {"P1_ZT_LOW": {"priority": 3, "role": "main", "role_cn": "主力3线·首板回踩", "badge": "P1 首板回踩", "name": "首板低开四金", "buy_lo_pct": -2.5, "buy_hi_pct": -1.0, "weekdays": [1, 2, 3, 4], "weekday_cn": "周一~周四主战(周五让槽P2)", "need_k": 0, "exit_code": "SW3_MA5_H35", "win_cn": "水下真实吃肉>=6.0%(收盘距压>=4.0%)+浅绿(-2.5~-1%)实胜72.5%(保底2:1盈亏比 · 6/6年全正!)", "t0_cn": "非一字首板 + 水下低吸真实距压>=6.0%(收盘距压>=4.0%) + (近90日涨停基因 或 SCR<=16单峰锁仓突破) + 60日涨<=25% + 近套<=15% + 换手3~10%", "buy_cn": "周一~周四 09:25浅绿 -2.5%~-1.0% 🟢主战直买(P1+P2跳空首板严锁同带)；微绿>-1%~0%仅10:15前🟡浅回踩可选，红开>+0.5%跳水禁接", "win_pct": 72.5, "elite_win_pct": 74.4, "dd_pct": -7.2, "dd_cn": "水下真实吃肉空间>=6.0%(2:1盈亏比)剔除撞线窄票 · ⚡SW3三日卖半保本", "play_style": "⚡3日卖半", "play_cls": "ps-fast", "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "gain60_max": 25.0, "ov05_max": 15.0, "turn_min": 3.0, "turn_max": 10.0, "quota_top_n": 8, "min_zt90": 1, "ban_new_high60": true, "near_res_min_pct": 4.0, "dip_real_space_min_pct": 6.0, "allow_scr_breakout_zt0": true, "breakout_scr_max": 16.0}, "sweet_lo_pct": -2.5, "sweet_hi_pct": -1.0, "near_res_veto_pct": 4.0, "dip_real_space_min_pct": 6.0}, "P2_GAP_K3": {"priority": 1, "role": "main", "role_cn": "主力1线·跳空强势", "badge": "P2 跳空强势", "name": "跳空不补圣杯", "buy_lo_pct": -3.5, "buy_hi_pct": 0.0, "sweet_lo_pct": -3.0, "sweet_hi_pct": -0.5, "weekdays": [2, 3, 4, 5], "weekday_cn": "周二~周五(避周一)", "need_k": 3, "elite_weekdays": [4, 5], "elite_turn_max": 6.0, "exit_code": "SW3_MA5_H35", "win_cn": "6年实胜78.0% · 周四五极品82.1%(24-25年达93%) · 6/6年正", "t0_cn": "跳空>=1.0%严不补昨高 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻]/[突]透支 + 年线<=50% + 获利<=70% + 近套<=12%", "buy_cn": "周二~周五 09:25绿开 -3.5%~0.0% 且共振K>=3 🟢主战直买；平开0~+0.5%仅10:30前🟡浅回踩可选，高开>+0.5%跳水禁接", "win_pct": 78.0, "elite_win_pct": 82.1, "dd_pct": -8.0, "dd_cn": "周四五极品实胜82.1%(PF5.35) · ⚡SW3三日卖半保本不堵槽", "play_style": "⚡3日卖半", "play_cls": "ps-swing", "elite_only_main": true, "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "gap_min_pct": 1.0, "pos250_max": 50.0, "winner_max": 70.0, "ov05_max": 12.0, "turn_min": 2.0, "turn_max": 8.0, "quota_top_n": 10, "near_res_min_pct": 4.0, "ban_gong_tu_today": true, "dip_real_space_min_pct": 6.0}, "di5_elite_weekdays": [3, 4, 5], "near_res_veto_pct": 4.0, "dip_real_space_min_pct": 6.0}, "P4_QUAD_K3": {"priority": 2, "role": "main", "role_cn": "主力2线·温和起势", "badge": "P4 温和起势", "name": "四核纯血起势", "buy_lo_pct": -3.5, "buy_hi_pct": -1.0, "weekdays": [1, 2, 3, 4, 5], "weekday_cn": "全周暖盘(大盘冰点自动休战)", "need_k": 2, "exit_code": "SW3_MA5_H35", "win_cn": "独立深绿(-3.5~-1.0%)解放K>=2实胜78.2%(PF2.94 · D1账户实胜70.0% · 治好23/25空仓荒)", "t0_cn": "阳线站均价(3~8.5%) + 资金净流>=0 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻] + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%", "buy_cn": "全周非冰点 09:25深浅绿 -3.5%~-1.0% 且共振K>=2 🟢主战直买；微绿/平开≤+0.5%仅10:30前🟡浅回踩可选，高开>+0.5%跳水禁接", "win_pct": 78.2, "elite_win_pct": 82.0, "dd_pct": -6.0, "dd_cn": "解放K>=2补齐23/25年主升浪(3仓+149.9%→+223.6%) · ⚡SW3三日卖半", "play_style": "⚡3日卖半", "play_cls": "ps-swing", "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "pos250_max": 60.0, "gain60_max": 38.0, "pct_min": 3.0, "pct_max": 8.5, "scr_min": 14.0, "lights_min": 3, "lights_max": 4, "vr5_min": 1.05, "vr5_max": 2.0, "turn_min": 2.0, "turn_max": 6.0, "quota_top_n": 10, "near_res_min_pct": 4.0, "ban_gong_today": true, "require_pos_net_flow": true, "dip_real_space_min_pct": 6.0}, "sweet_lo_pct": -3.5, "sweet_hi_pct": -1.0, "near_res_veto_pct": 4.0, "require_non_freeze": true, "dip_real_space_min_pct": 6.0}}, "weekday_schema": "ISO_1_TO_5", "near_res_veto_pct": 4.0, "dual_order_plan": {"enabled": false, "mode": "SINGLE_LIMIT_030", "first_leg_pct": 100, "second_leg_pct": 0, "dip_offset_pct": 0.0, "max_slip_pct": 0.3, "rule_cn": "V46.9折中定案：默认2主仓掐尖(各1/2仓=50%，第3~5席为顺位替补)；09:25竞价直入带🟢主战一次性限价挂单(滑点≤+0.3%)，平开≤+0.5%早盘浅回踩🟡不满2仓可选接，高开>+0.5%跳水禁接，仍有空槽顺延T+2洗盘替补(SW2两日)"}, "dip_real_space_min_pct": 6.0}, "indicators_bible": [{"code": "LOW_QI", "badge": "❖ 四核1·低灯启", "win_pct": 60.3, "win_cn": "60.3%~67.1%", "dd_cn": "回撤-5.0% · PF 2.81", "role": "叠加极强共振标", "rule": "3~4灯升灯 + 2~3图[启] + 温和量1.1~2.0x + 无近底"}, {"code": "DI_TO_QI", "badge": "❖ 四核1·底转启", "win_pct": 60.3, "win_cn": "60.3%~67.1%", "dd_cn": "回撤-5.0% · PF 2.81", "role": "叠加极强共振标", "rule": "近5日多图[底]后接力3~4灯[启] + 温和量1.1~2.0x"}, {"code": "ORTHO_QI", "badge": "❖ 四核2·正交启", "win_pct": 65.1, "win_cn": "65.1% (5日骑龙+67%)", "dd_cn": "回撤-8.8% · 6/6年正", "role": "正交高频共振", "rule": "独立四图≥2图共振[启] + 换手≥2% + 上套≤16%(必挂-1.2%低吸)"}, {"code": "TU_DEEP", "badge": "❖ 四核3·强突", "win_pct": 60.4, "win_cn": "60.4%", "dd_cn": "回撤-5.0% · PF 2.30", "role": "强突深水回踩", "rule": "2~3图升灯[突] + 避开2~3.2x毒药倍量 + 剔昨3↗今6突"}, {"code": "PRIME_QI", "badge": "❖ 四核4·纯启", "win_pct": 67.1, "win_cn": "67.1%", "dd_cn": "回撤-5.0% · PF 2.69", "role": "纯启补位精锐", "rule": "3图满血纯[启] + 3~4灯升灯 + 换手≤5% + 获利≤65%光头阳"}, {"code": "F05_LOCK", "badge": "🔒 首板锁", "win_pct": 54.2, "win_cn": "54.2%", "dd_cn": "回撤-3.3% · PF 3.95", "role": "P1底层首板引擎", "rule": "非一字首板 + 换手3~10% + 10日吸筹量比≥1.25 + 60日涨≤25%"}, {"code": "S3_GRAIL", "badge": "💎 圣杯80+", "win_pct": 62.1, "win_cn": "62.1%~67.3%", "dd_cn": "回撤-4.9~-5.7%", "role": "低位抗跌叠加标", "rule": "验前80~85分 + 低位安全垫 + 近套轻 + 非僵尸(财报亏损仅提醒不排除 · 周四五钻石核82.1%)"}, {"code": "ORTHO_12", "badge": "🧩独立四图12单字", "win_pct": 0.0, "win_cn": "正6字/负6字", "dd_cn": "零跨图抄作业", "role": "全站图表语言", "rule": "正6字(底/启/吸/推/突/攻)主攻 · 负6字(压/撤/落/雷/炸/破)排雷"}], "pre_launch_pool": {"enabled": true, "name": "🔭 预启动池（差一步进启动区）", "max_items": 16, "near_pct_gap_max": 3.5, "near_vr5_gap_max": 0.45, "near_lights_gap_max": 1}, "intraday_auto_screen": {"enabled": true, "interval_mins": 15, "start_hm": "09:35", "end_hm": "15:10", "keep_dropped_with_old_tag": true, "protect_prev_day_pool": true}, "unified_scoring_v43": {"enabled": true, "veto_score_cap": 49, "hard_red_score_cap": 39, "top1_badge": "👑黄金1仓", "top2_badge": "🥈黄金2仓", "line_prior_bonus": {"P2_GAP_K3": 6.0, "P4_QUAD_K3": 3.5, "P1_ZT_LOW": 1.5}, "dual_sword_bonus": 2.5, "thu_fri_p2_bonus": 2.0, "dark_suck_bonus": 3.5, "sweet_zone_bonus": 2.5, "em_inflow_bonus": 2.0, "scr_dense_optimal_max": 12.0, "scr_medium_max": 16.5, "top_direct_pick_n": 5, "top3_badge": "🥉黄金3仓", "p2p4_dual_bonus": 3.5, "p1p2_dual_bonus": 2.0}, "diag_6dim_v43": {"enabled": true, "scale_max": 100, "single_track_100": true, "veto_red_cap": 39, "veto_defect_cap": 49, "grades": {"A_min": 82, "B_min": 68, "C_min": 50}, "dims_max": {"pos": 20, "chip": 20, "trend": 15, "vol": 15, "fund": 15, "risk": 15}}, "buy_clock_lock_v431": {"enabled": true, "golden_start_hm": "09:25", "golden_end_hm": "09:40", "p1_cutoff_hm": "10:15", "p2_p4_cutoff_hm": "10:30", "diag_dip_cutoff_hm": "10:30", "dead_water_veto_score_cap": 49, "true_bull_anytime": {"enabled": false, "window_start_hm": "09:30", "window_end_hm": "14:30", "min_score_100": 84, "max_scr": 12.5, "max_ov05_pct": 10.0, "min_up_space_pct": 8.0, "min_vr5": 1.8, "min_chg_pct": 2.0, "max_chg_pct": 6.8, "require_above_vwap": true, "max_vwap_chase_pct": 1.2, "require_positive_dark_or_em": true, "badge": "🐂真牛随时买·爆量破压"}, "settlement_modes": [{"id": "GOLD_0925", "name": "👑 09:25~09:40 黄金窗实盘价", "tag": "09:25实盘定调 · 零水分主视角"}, {"id": "PB_1030", "name": "🔔 09:40~10:30 二次回踩接回价", "tag": "10:30前冲高首回踩"}, {"id": "DEAD_AFTER", "name": "☠️ 10:30后 过时死水对照档", "tag": "反面教材 · 验证过时阴跌必亏"}, {"id": "LOW_THEORY", "name": "📐 今日最低价低吸(理论上限)", "tag": "最低价低吸 · 理论值"}]}, "v450_forward_fold8": {"forward_hub_tabs": ["ledger", "settlement", "watch5d"], "p1_dip_real_space_min_pct": 6.0, "p1_close_res_min_pct": 4.0, "p1_breakout_scr_max": 16.0, "true_bull_confidence_card": true, "fold8_narrow_breakpoint_px": 480, "android_app_version": "2.1.0"}, "v451_cloud_turbo_detail": {"gh_actions_direct_qq": true, "em_fast_timeout_sec": 1.3, "em_fail_circuit_breaker": 3, "reuse_series_zero_copy": true, "four_lines_three_account_ui": true}, "v452_real_space_gate": {"enabled": true, "dip_real_space_min_pct": 6.0, "close_near_res_min_pct": 4.0, "min_rr_ratio": 2.0, "mode": "STRICT_DUAL_AND"}, "v454_dynamic_push_engine": {"enabled": true, "push_state_transitions": true, "dip_zones": {"upper_zone_ratio": 0.5, "sweet_deep_zone_ratio": 0.5, "break_below_tol_pct": -0.15, "v_recover_require_vwap": true, "surge_leave_band_pct": 1.2}, "true_bull_multi_push": {"enabled": false, "max_rounds_per_day": 4, "repeat_interval_mins": 8, "step_up_chg_pct": 0.8}, "hold_tiered_push": {"warn_loss_pct": -2.3, "vwap_loss_hm": "10:30", "split_half_pct": 3.5, "high_tp_pct": 7.0, "nuke_stop_pct": -6.5, "tail_review_hm": "14:48"}, "post_close_tomorrow_brief": {"enabled": true, "push_after_hm": "15:00", "top_n": 6}, "inject_eastmoney_flow": true, "same_tick_batch_merge": true}, "v455_top5_clean_ui": {"enabled": true, "top_direct_pick_count": 5, "main_slots": 3, "backup_slots": 2, "unique_crown_only_top2": false, "dedup_row_fixed_tags": true, "show_band_pct_inline": true, "preopen_strict_quote_date_lock": true, "unique_crown_top3_golden": true, "topbar_highest_pinned": true}, "v457_avatar_auto_apk": {"enabled": true, "schema": "DWL_CUSTOM_ICON_V457", "repo_icon_json": "app_custom_icon.json", "web_icon_json": "docs/custom_app_icon.json", "adaptive_canvas_dp": 108, "safe_zone_dp": 72, "separate_status_bar_small_icon": true, "monotonic_version_code": true, "android_app_version": "2.1.0"}, "v458_topbar_golden_3slots": {"enabled": true, "total_display_count": 5, "golden_main_slots": 3, "backup_slots": 2, "per_slot_pos_pct": 50, "pinned_above_four_lines": true, "slot_badges": ["👑 黄金 1 仓", "🥈 黄金 2 仓", "🥉 黄金 3 仓", "🔄 第 1 替补", "🔄 第 2 替补"]}, "v459_full_sync_gate": {"enabled": true, "gate_version": "Gate-V45.9", "zero_toxic_png_clean": true, "audit_ssot_bundled": true, "android_min_version": "2.1.0", "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP", "sync_all_core_files": true}, "v460_today_tomorrow_split_desk": {"enabled": true, "gate_version": "Gate-V47.0", "strict_zero_t0_fallback_in_today_top": true, "intraday_tomorrow_desk_default_collapsed": true, "after_hours_auto_expand_tomorrow": true, "tomorrow_golden3_preview_enabled": true, "split_blocked_watch_by_cohort": true, "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP", "android_min_version": "2.1.0", "zero_toxic_png_clean": true, "audit_ssot_bundled": true}, "v462_top_summary_tab_switch": {"enabled": true, "gate_version": "Gate-V47.0", "topbar_single_row_compact": true, "golden_top3_pinned": true, "golden_top3_backup_toggle": true, "top_summary_nav_mode": "TOP_SUMMARY_3CARDS_TAB_SWITCH", "support_all_and_main3_tabs": true, "p1_to_p4_tile_order": ["P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"], "retire_redundant_daily_brief": true, "radar_urgent_only": true, "fold8_dual_screen_optimized": true}, "v469_compromise_2slot_engine": {"enabled": true, "gate_version": "Gate-V47.0", "mode": "MAIN_AUCTION_OPT_MILD_PB_T2_BACKUP", "primary_slots": 2, "per_slot_pos_pct": 50, "backup_slots": 3, "auction_green_direct_priority": 1, "mild_open_pullback_opt_max_pct": 0.3, "red_open_jump_hard_ban_pct": 0.5, "t2_wash_backup": {"enabled": true, "strict_after_t1": true, "t1_rel_close_min_pct": -4.5, "t1_rel_close_max_pct": 5.0, "t1_vol_ratio_t0_max": 1.05, "t2_buy_lo_pct": -3.5, "t2_buy_hi_pct": -1.0, "allow_ma5_support_dip": true, "exit_code": "SW2_MA5_H35", "max_hold_days": 2}, "p2p4_dual_bonus": 3.5, "p1p2_gap_first_board_bonus": 2.0, "p1p2_strict_band": [-2.5, -1.0], "true_bull_retired": true}, "v470_dark_em_ortho_gate": {"enabled": true, "gate_version": "Gate-V47.0", "unconditional_dump_pct": -5.0, "dark_rescue_4dim": true, "crown_ban_unrescued_outflow": true, "preopen_latest_close_res_anchor": true, "settled_vwap_broken_tier4": true, "lw_history_newest_ts_priority": true}};
+const DEFAULT_STRATEGY_RULES = {"version": "V47.1_DUAL_DARK_DIP_HUB_SSOT", "updated_at": "2026-12-15 10:56:00", "description": "V47.1 分阶段暗盘双轨豁免×低吸窗一屏集中全览定案：①T0选股日保持暗盘ap_wan<0零容忍防拉高出货，T+1/T+2水下低吸日解除<0一刀切，放行暗盘>-4.5%且明暗合计>-5.5%(或>-1800万)且非明拉暗砸诱多的正常浅绿洗盘(🌊水下洗盘承接)，不踢观察池、不砍49分、微信/钉钉照常推买点；②水下低吸保皇冠锁(T+1/T+2涨幅<=+0.5%时只要5日主力>0且今日东财净比>-3.8%即保留👑黄金1~3仓)；③新增底部导航第5键与顶栏直达「🎯低吸窗」，跨P1/P2/P4全三线集中汇总全部正常可低吸标的(T+1主战+T+2洗盘，分在带直吸/待回踩盯吸/今日过点关窗复盘3层)，并修复作战台现价在带可买漏收T+2与平开浅回踩入带的Bug", "pools": {"S1A": {"name": "四核精锐·狙击主战", "role": "main_sniper", "enabled": true, "pool_types": ["LOW_QI", "DI_TO_QI", "TU_DEEP", "TU_6L", "PRIME_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": 0.0, "direct_buy_hi_pct": 1.0, "chase_ban_pct": 1.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 12, "has_t1_buf": true, "avoid_weekday": "FRI", "vr5_sweet_min": 0.9, "vr5_sweet_max": 3.0, "pos_pct_default": 40, "max_upper_shd": 0.35}, "S1B": {"name": "正交高频启·四核2级", "role": "main_freq", "enabled": true, "pool_types": ["ORTHO_QI"], "buy_floor_pct": -3.5, "limit_buy_pct": -1.2, "direct_buy_hi_pct": -0.8, "chase_ban_pct": 1.5, "rel_sh_min_pct": -2.0, "min_turn_pct": 2.0, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 5.0, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "FRI", "pos_pct_default": 25}, "S2": {"name": "首板纯锁·极品彩蛋", "role": "sniper_bonus_room_only", "enabled": true, "buy_floor_pct": -3.5, "limit_buy_pct": -2.5, "direct_buy_hi_pct": -2.5, "chase_ban_pct": 0.5, "rel_sh_max_pct": 0.5, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 6.0, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "MON", "pos_pct_default": 20, "quota_top_n": 2, "hide_from_home_featured": false}, "S3": {"name": "超短圣杯·低位抗跌", "role": "backup_purified", "enabled": false, "sweet_min": 80, "sweet_max": 85, "require_stable": false, "max_ov05_pct": 18.0, "require_vwap_or_yang": false, "buy_floor_pct": -3.5, "limit_buy_pct": -1.5, "direct_buy_hi_pct": -0.5, "diamond_lo_pct": -2.5, "diamond_hi_pct": -1.0, "chase_ban_pct": 0.0, "mkt_open_ban_pct": 0.4, "stop_pct": -3.0, "t1_close_stop_pct": -3.0, "nuke_stop_pct": -6.5, "be_arm_pct": 3.5, "be_px_pct": 0.3, "auc_tp_pct": 2.0, "quick_tp_pct": 3.5, "split_half_pct": 3.5, "dragon_day_pct": 4.5, "trail_dd_pct": -3.0, "tp_cap_pct": 5.5, "max_hold_days": 3, "dragon_max_days": 10, "has_t1_buf": true, "avoid_weekday": "NONE", "pos_pct_default": 25, "min_avg_amt20_wan": 3000.0, "quota_top_n": 8}}, "sentiment_gate": {"breadth_green_min": 45.0, "breadth_yellow_min": 35.0, "breadth_freeze_max": 30.0, "zt_prem_yellow_min": -1.0, "dt_cnt_yellow_min": 9, "dt_cnt_red_min": 21, "sec_big5_hot_min": 4, "sec_zt_hot_min": 2}, "risk_modes": {"conservative": {"max_pos": 3, "weights": {"SS": 35, "S": 33, "A": 33, "B": 25}}, "balanced_pair": {"max_pos": 3, "weights": {"SS": 35, "S": 33, "A": 33, "B": 25}}, "aggressive": {"max_pos": 2, "weights": {"SS": 50, "S": 25, "A": 40, "B": 25}}}, "filters": {"near_res_max_pct": 4.0, "min_avg_amt20_wan": 3000.0, "loss_score_cap": null, "fatal_risk_score_cap": 55, "s1_win_cap_pct": 78.0, "s23_ov05_max_pct": 10.0, "bull_ov05_max_pct": 8.0, "bull_pos250_max_pct": 45.0, "bull_mv_max_yi": 80.0, "loss_policy": "warn_only", "dip_real_space_min_pct": 6.0}, "vwap_guard": {"enabled": true, "start_hm": "10:30", "drop_pct": 0.8, "loss_only": true, "exempt_zt": true}, "lw_noise_filter": {"mode": "extreme_veto_only", "require_lw_before_buy": false, "extreme_outflow_pct": -6.0, "extreme_ap_outflow_pct": -5.5, "extreme_trap_mp_pct": 5.0, "extreme_trap_ap_pct": -4.5, "extreme_trap_div_pct": -9.0, "soft_wash_no_penalty": true, "strict_ap_negative_veto": true, "t0_strict_ap_negative_veto": true, "dip_wash_exempt_enabled": true, "dip_wash_max_ap_outflow_pct": -4.5, "dip_wash_max_tot_outflow_pct": -5.5, "dip_wash_max_tot_outflow_wan": -1800.0, "dip_wash_trap_mp_pct": 4.0, "dip_wash_trap_ap_pct": -3.5, "dip_wash_trap_div_pct": -7.5}, "em_flow_veto": {"enabled": true, "dump_pct": -5.0, "huge_dump_wan": -2000.0, "huge_dump_pct": -4.0, "dual_neg_ban_crown": true, "crown_ban_unrescued_outflow": true, "dark_rescue_enabled": true, "dark_rescue_max_em_outflow_pct": -4.0, "dark_rescue_min_ap_pct": 8.0, "dark_rescue_min_tot_pct": 10.0, "dark_rescue_require_5d_pos": true, "dark_rescue_require_vwap_hold": true, "overheat_pct": 15.0, "overheat_turn_pct": 15.0, "dip_crown_protect_enabled": true, "dip_crown_max_chg_pct": 0.5, "dip_crown_max_em_outflow_pct": -3.8, "dip_crown_require_5d_pos": true}, "gap_sanctuary": {"enabled": true, "name": "跳空不补·五金圣杯", "min_gap_pct": 1.0, "hold_prev_high_tol_pct": 0.0, "ov05_max_pct": 12.0, "res_dist_min_pct": 4.0, "pos250_max_pct": 50.0, "winner_max_pct": 70.0, "turn_min_pct": 2.0, "turn_max_pct": 8.0, "vr5_min": 1.05, "vr5_max": 2.1, "open_min_pct": -3.5, "open_max_pct": 0.0, "close_stop_pct": -3.0, "hard_nuke_pct": -6.5, "auc_sell_pct": 2.0, "tp_pct": 4.0, "max_hold_days": 2, "pos_pct_default": 33, "pos_pct_2slot": 50}, "four_lines": {"enabled": true, "slots_default": 2, "slots_focused": 2, "ranking_mode": "R0_V458_TOP3_GOLDEN_MONOTONIC_100", "ranking_note": "V45.9 分排合一唯一0~100战力总分：融入三剑6年先验底座+双剑共振+修正SCR单峰密集正向加分+实时盘口动态熔断(<=49分沉底)，列表排最前=分最高=前3名直接锁定👑黄金1仓/🥈黄金2仓/🥉黄金3仓，第4~5名为顺位替补", "exits": {"E4_30_50_2D": {"name": "E4收盘止损快刀(+5%冠军)", "auc_sell_pct": 2.5, "tp_pct": 5.0, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 2, "zt_extend": true, "rule_cn": "次日竞价>=+2.5%跑 / 盘中+5.0%止盈 / 盘中只防-6.5%核 / 14:55收盘破-3.0%砍 / 满2日清(涨停顺延)"}, "E3_45_45_2D": {"name": "E3防假摔宽损快刀", "auc_sell_pct": 2.0, "tp_pct": 4.5, "hard_nuke_pct": -4.5, "close_stop_pct": null, "max_hold_days": 2, "zt_extend": true, "rule_cn": "次日竞价>=+2.0%跑 / 盘中+4.5%止盈 / 盘中-4.5%宽损 / 满2日清(涨停顺延)"}, "SW5_MA5_H35": {"name": "SW5卖半骑龙小波段(140万K实测冠军)", "auc_sell_pct": 7.0, "tp_pct": 12.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 5, "zt_extend": true, "rule_cn": "冲+3.5%卖半抬保本 / 余半顺5日线拿5~10日小波段 / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}, "SW3_MA5_H35": {"name": "SW3三日快卖半保本(高胜零堵槽)", "auc_sell_pct": 7.0, "tp_pct": 10.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 3, "zt_extend": true, "rule_cn": "冲+3.5%卖半抬保本(+0.3%) / 余半最多拿3日快周转腾槽(破5日线清) / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}, "SW2_MA5_H35": {"name": "SW2两日快卖半保本(T+2洗盘替补专仓)", "auc_sell_pct": 7.0, "tp_pct": 10.0, "split_half_pct": 3.5, "trail_ma5": true, "hard_nuke_pct": -6.5, "close_stop_pct": -3.0, "max_hold_days": 2, "zt_extend": true, "rule_cn": "T+2替补专仓：冲+3.5%卖半抬保本(+0.3%) / 余半顺5日线最多拿2日快进快出腾槽 / 盘中防-6.5%核 / 14:55收破-3.0%砍(涨停顺延)"}}, "lines": {"P1_ZT_LOW": {"priority": 3, "role": "main", "role_cn": "主力3线·首板回踩", "badge": "P1 首板回踩", "name": "首板低开四金", "buy_lo_pct": -2.5, "buy_hi_pct": -1.0, "weekdays": [1, 2, 3, 4], "weekday_cn": "周一~周四主战(周五让槽P2)", "need_k": 0, "exit_code": "SW3_MA5_H35", "win_cn": "水下真实吃肉>=6.0%(收盘距压>=4.0%)+浅绿(-2.5~-1%)实胜72.5%(保底2:1盈亏比 · 6/6年全正!)", "t0_cn": "非一字首板 + 水下低吸真实距压>=6.0%(收盘距压>=4.0%) + (近90日涨停基因 或 SCR<=16单峰锁仓突破) + 60日涨<=25% + 近套<=15% + 换手3~10%", "buy_cn": "周一~周四 09:25浅绿 -2.5%~-1.0% 🟢主战直买(P1+P2跳空首板严锁同带)；微绿>-1%~0%仅10:15前🟡浅回踩可选，红开>+0.5%跳水禁接", "win_pct": 72.5, "elite_win_pct": 74.4, "dd_pct": -7.2, "dd_cn": "水下真实吃肉空间>=6.0%(2:1盈亏比)剔除撞线窄票 · ⚡SW3三日卖半保本", "play_style": "⚡3日卖半", "play_cls": "ps-fast", "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "gain60_max": 25.0, "ov05_max": 15.0, "turn_min": 3.0, "turn_max": 10.0, "quota_top_n": 8, "min_zt90": 1, "ban_new_high60": true, "near_res_min_pct": 4.0, "dip_real_space_min_pct": 6.0, "allow_scr_breakout_zt0": true, "breakout_scr_max": 16.0}, "sweet_lo_pct": -2.5, "sweet_hi_pct": -1.0, "near_res_veto_pct": 4.0, "dip_real_space_min_pct": 6.0}, "P2_GAP_K3": {"priority": 1, "role": "main", "role_cn": "主力1线·跳空强势", "badge": "P2 跳空强势", "name": "跳空不补圣杯", "buy_lo_pct": -3.5, "buy_hi_pct": 0.0, "sweet_lo_pct": -3.0, "sweet_hi_pct": -0.5, "weekdays": [2, 3, 4, 5], "weekday_cn": "周二~周五(避周一)", "need_k": 3, "elite_weekdays": [4, 5], "elite_turn_max": 6.0, "exit_code": "SW3_MA5_H35", "win_cn": "6年实胜78.0% · 周四五极品82.1%(24-25年达93%) · 6/6年正", "t0_cn": "跳空>=1.0%严不补昨高 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻]/[突]透支 + 年线<=50% + 获利<=70% + 近套<=12%", "buy_cn": "周二~周五 09:25绿开 -3.5%~0.0% 且共振K>=3 🟢主战直买；平开0~+0.5%仅10:30前🟡浅回踩可选，高开>+0.5%跳水禁接", "win_pct": 78.0, "elite_win_pct": 82.1, "dd_pct": -8.0, "dd_cn": "周四五极品实胜82.1%(PF5.35) · ⚡SW3三日卖半保本不堵槽", "play_style": "⚡3日卖半", "play_cls": "ps-swing", "elite_only_main": true, "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "gap_min_pct": 1.0, "pos250_max": 50.0, "winner_max": 70.0, "ov05_max": 12.0, "turn_min": 2.0, "turn_max": 8.0, "quota_top_n": 10, "near_res_min_pct": 4.0, "ban_gong_tu_today": true, "dip_real_space_min_pct": 6.0}, "di5_elite_weekdays": [3, 4, 5], "near_res_veto_pct": 4.0, "dip_real_space_min_pct": 6.0}, "P4_QUAD_K3": {"priority": 2, "role": "main", "role_cn": "主力2线·温和起势", "badge": "P4 温和起势", "name": "四核纯血起势", "buy_lo_pct": -3.5, "buy_hi_pct": -1.0, "weekdays": [1, 2, 3, 4, 5], "weekday_cn": "全周暖盘(大盘冰点自动休战)", "need_k": 2, "exit_code": "SW3_MA5_H35", "win_cn": "独立深绿(-3.5~-1.0%)解放K>=2实胜78.2%(PF2.94 · D1账户实胜70.0% · 治好23/25空仓荒)", "t0_cn": "阳线站均价(3~8.5%) + 资金净流>=0 + 水下真实距压>=6.0%(收盘距压>=4.0%) + 剔当日[攻] + 3~4灯 + SCR>=14 + 量1.05~2.0x + 换手2~6%", "buy_cn": "全周非冰点 09:25深浅绿 -3.5%~-1.0% 且共振K>=2 🟢主战直买；微绿/平开≤+0.5%仅10:30前🟡浅回踩可选，高开>+0.5%跳水禁接", "win_pct": 78.2, "elite_win_pct": 82.0, "dd_pct": -6.0, "dd_cn": "解放K>=2补齐23/25年主升浪(3仓+149.9%→+223.6%) · ⚡SW3三日卖半", "play_style": "⚡3日卖半", "play_cls": "ps-swing", "screener": {"min_price": 2.5, "min_avg_amt20_wan": 5000.0, "min_amt_wan": 4000.0, "pos250_max": 60.0, "gain60_max": 38.0, "pct_min": 3.0, "pct_max": 8.5, "scr_min": 14.0, "lights_min": 3, "lights_max": 4, "vr5_min": 1.05, "vr5_max": 2.0, "turn_min": 2.0, "turn_max": 6.0, "quota_top_n": 10, "near_res_min_pct": 4.0, "ban_gong_today": true, "require_pos_net_flow": true, "dip_real_space_min_pct": 6.0}, "sweet_lo_pct": -3.5, "sweet_hi_pct": -1.0, "near_res_veto_pct": 4.0, "require_non_freeze": true, "dip_real_space_min_pct": 6.0}}, "weekday_schema": "ISO_1_TO_5", "near_res_veto_pct": 4.0, "dual_order_plan": {"enabled": false, "mode": "SINGLE_LIMIT_030", "first_leg_pct": 100, "second_leg_pct": 0, "dip_offset_pct": 0.0, "max_slip_pct": 0.3, "rule_cn": "V46.9折中定案：默认2主仓掐尖(各1/2仓=50%，第3~5席为顺位替补)；09:25竞价直入带🟢主战一次性限价挂单(滑点≤+0.3%)，平开≤+0.5%早盘浅回踩🟡不满2仓可选接，高开>+0.5%跳水禁接，仍有空槽顺延T+2洗盘替补(SW2两日)"}, "dip_real_space_min_pct": 6.0}, "indicators_bible": [{"code": "LOW_QI", "badge": "❖ 四核1·低灯启", "win_pct": 60.3, "win_cn": "60.3%~67.1%", "dd_cn": "回撤-5.0% · PF 2.81", "role": "叠加极强共振标", "rule": "3~4灯升灯 + 2~3图[启] + 温和量1.1~2.0x + 无近底"}, {"code": "DI_TO_QI", "badge": "❖ 四核1·底转启", "win_pct": 60.3, "win_cn": "60.3%~67.1%", "dd_cn": "回撤-5.0% · PF 2.81", "role": "叠加极强共振标", "rule": "近5日多图[底]后接力3~4灯[启] + 温和量1.1~2.0x"}, {"code": "ORTHO_QI", "badge": "❖ 四核2·正交启", "win_pct": 65.1, "win_cn": "65.1% (5日骑龙+67%)", "dd_cn": "回撤-8.8% · 6/6年正", "role": "正交高频共振", "rule": "独立四图≥2图共振[启] + 换手≥2% + 上套≤16%(必挂-1.2%低吸)"}, {"code": "TU_DEEP", "badge": "❖ 四核3·强突", "win_pct": 60.4, "win_cn": "60.4%", "dd_cn": "回撤-5.0% · PF 2.30", "role": "强突深水回踩", "rule": "2~3图升灯[突] + 避开2~3.2x毒药倍量 + 剔昨3↗今6突"}, {"code": "PRIME_QI", "badge": "❖ 四核4·纯启", "win_pct": 67.1, "win_cn": "67.1%", "dd_cn": "回撤-5.0% · PF 2.69", "role": "纯启补位精锐", "rule": "3图满血纯[启] + 3~4灯升灯 + 换手≤5% + 获利≤65%光头阳"}, {"code": "F05_LOCK", "badge": "🔒 首板锁", "win_pct": 54.2, "win_cn": "54.2%", "dd_cn": "回撤-3.3% · PF 3.95", "role": "P1底层首板引擎", "rule": "非一字首板 + 换手3~10% + 10日吸筹量比≥1.25 + 60日涨≤25%"}, {"code": "S3_GRAIL", "badge": "💎 圣杯80+", "win_pct": 62.1, "win_cn": "62.1%~67.3%", "dd_cn": "回撤-4.9~-5.7%", "role": "低位抗跌叠加标", "rule": "验前80~85分 + 低位安全垫 + 近套轻 + 非僵尸(财报亏损仅提醒不排除 · 周四五钻石核82.1%)"}, {"code": "ORTHO_12", "badge": "🧩独立四图12单字", "win_pct": 0.0, "win_cn": "正6字/负6字", "dd_cn": "零跨图抄作业", "role": "全站图表语言", "rule": "正6字(底/启/吸/推/突/攻)主攻 · 负6字(压/撤/落/雷/炸/破)排雷"}], "pre_launch_pool": {"enabled": true, "name": "🔭 预启动池（差一步进启动区）", "max_items": 16, "near_pct_gap_max": 3.5, "near_vr5_gap_max": 0.45, "near_lights_gap_max": 1}, "intraday_auto_screen": {"enabled": true, "interval_mins": 15, "start_hm": "09:35", "end_hm": "15:10", "keep_dropped_with_old_tag": true, "protect_prev_day_pool": true}, "unified_scoring_v43": {"enabled": true, "veto_score_cap": 49, "hard_red_score_cap": 39, "top1_badge": "👑黄金1仓", "top2_badge": "🥈黄金2仓", "line_prior_bonus": {"P2_GAP_K3": 6.0, "P4_QUAD_K3": 3.5, "P1_ZT_LOW": 1.5}, "dual_sword_bonus": 2.5, "thu_fri_p2_bonus": 2.0, "dark_suck_bonus": 3.5, "sweet_zone_bonus": 2.5, "em_inflow_bonus": 2.0, "scr_dense_optimal_max": 12.0, "scr_medium_max": 16.5, "top_direct_pick_n": 5, "top3_badge": "🥉黄金3仓", "p2p4_dual_bonus": 3.5, "p1p2_dual_bonus": 2.0}, "diag_6dim_v43": {"enabled": true, "scale_max": 100, "single_track_100": true, "veto_red_cap": 39, "veto_defect_cap": 49, "grades": {"A_min": 82, "B_min": 68, "C_min": 50}, "dims_max": {"pos": 20, "chip": 20, "trend": 15, "vol": 15, "fund": 15, "risk": 15}}, "buy_clock_lock_v431": {"enabled": true, "golden_start_hm": "09:25", "golden_end_hm": "09:40", "p1_cutoff_hm": "10:15", "p2_p4_cutoff_hm": "10:30", "diag_dip_cutoff_hm": "10:30", "dead_water_veto_score_cap": 49, "true_bull_anytime": {"enabled": false, "window_start_hm": "09:30", "window_end_hm": "14:30", "min_score_100": 84, "max_scr": 12.5, "max_ov05_pct": 10.0, "min_up_space_pct": 8.0, "min_vr5": 1.8, "min_chg_pct": 2.0, "max_chg_pct": 6.8, "require_above_vwap": true, "max_vwap_chase_pct": 1.2, "require_positive_dark_or_em": true, "badge": "🐂真牛随时买·爆量破压"}, "settlement_modes": [{"id": "GOLD_0925", "name": "👑 09:25~09:40 黄金窗实盘价", "tag": "09:25实盘定调 · 零水分主视角"}, {"id": "PB_1030", "name": "🔔 09:40~10:30 二次回踩接回价", "tag": "10:30前冲高首回踩"}, {"id": "DEAD_AFTER", "name": "☠️ 10:30后 过时死水对照档", "tag": "反面教材 · 验证过时阴跌必亏"}, {"id": "LOW_THEORY", "name": "📐 今日最低价低吸(理论上限)", "tag": "最低价低吸 · 理论值"}]}, "v450_forward_fold8": {"forward_hub_tabs": ["ledger", "settlement", "watch5d"], "p1_dip_real_space_min_pct": 6.0, "p1_close_res_min_pct": 4.0, "p1_breakout_scr_max": 16.0, "true_bull_confidence_card": true, "fold8_narrow_breakpoint_px": 480, "android_app_version": "2.1.0"}, "v451_cloud_turbo_detail": {"gh_actions_direct_qq": true, "em_fast_timeout_sec": 1.3, "em_fail_circuit_breaker": 3, "reuse_series_zero_copy": true, "four_lines_three_account_ui": true}, "v452_real_space_gate": {"enabled": true, "dip_real_space_min_pct": 6.0, "close_near_res_min_pct": 4.0, "min_rr_ratio": 2.0, "mode": "STRICT_DUAL_AND"}, "v454_dynamic_push_engine": {"enabled": true, "push_state_transitions": true, "dip_zones": {"upper_zone_ratio": 0.5, "sweet_deep_zone_ratio": 0.5, "break_below_tol_pct": -0.15, "v_recover_require_vwap": true, "surge_leave_band_pct": 1.2}, "true_bull_multi_push": {"enabled": false, "max_rounds_per_day": 4, "repeat_interval_mins": 8, "step_up_chg_pct": 0.8}, "hold_tiered_push": {"warn_loss_pct": -2.3, "vwap_loss_hm": "10:30", "split_half_pct": 3.5, "high_tp_pct": 7.0, "nuke_stop_pct": -6.5, "tail_review_hm": "14:48"}, "post_close_tomorrow_brief": {"enabled": true, "push_after_hm": "15:00", "top_n": 6}, "inject_eastmoney_flow": true, "same_tick_batch_merge": true}, "v455_top5_clean_ui": {"enabled": true, "top_direct_pick_count": 5, "main_slots": 3, "backup_slots": 2, "unique_crown_only_top2": false, "dedup_row_fixed_tags": true, "show_band_pct_inline": true, "preopen_strict_quote_date_lock": true, "unique_crown_top3_golden": true, "topbar_highest_pinned": true}, "v457_avatar_auto_apk": {"enabled": true, "schema": "DWL_CUSTOM_ICON_V457", "repo_icon_json": "app_custom_icon.json", "web_icon_json": "docs/custom_app_icon.json", "adaptive_canvas_dp": 108, "safe_zone_dp": 72, "separate_status_bar_small_icon": true, "monotonic_version_code": true, "android_app_version": "2.1.0"}, "v458_topbar_golden_3slots": {"enabled": true, "total_display_count": 5, "golden_main_slots": 3, "backup_slots": 2, "per_slot_pos_pct": 50, "pinned_above_four_lines": true, "slot_badges": ["👑 黄金 1 仓", "🥈 黄金 2 仓", "🥉 黄金 3 仓", "🔄 第 1 替补", "🔄 第 2 替补"]}, "v459_full_sync_gate": {"enabled": true, "gate_version": "Gate-V45.9", "zero_toxic_png_clean": true, "audit_ssot_bundled": true, "android_min_version": "2.1.0", "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP", "sync_all_core_files": true}, "v460_today_tomorrow_split_desk": {"enabled": true, "gate_version": "Gate-V47.1", "strict_zero_t0_fallback_in_today_top": true, "intraday_tomorrow_desk_default_collapsed": true, "after_hours_auto_expand_tomorrow": true, "tomorrow_golden3_preview_enabled": true, "split_blocked_watch_by_cohort": true, "golden_slots_mode": "TOP3_GOLDEN_PLUS_2BACKUP", "android_min_version": "2.1.0", "zero_toxic_png_clean": true, "audit_ssot_bundled": true}, "v462_top_summary_tab_switch": {"enabled": true, "gate_version": "Gate-V47.1", "topbar_single_row_compact": true, "golden_top3_pinned": true, "golden_top3_backup_toggle": true, "top_summary_nav_mode": "TOP_SUMMARY_3CARDS_TAB_SWITCH", "support_all_and_main3_tabs": true, "p1_to_p4_tile_order": ["P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"], "retire_redundant_daily_brief": true, "radar_urgent_only": true, "fold8_dual_screen_optimized": true}, "v469_compromise_2slot_engine": {"enabled": true, "gate_version": "Gate-V47.1", "mode": "MAIN_AUCTION_OPT_MILD_PB_T2_BACKUP", "primary_slots": 2, "per_slot_pos_pct": 50, "backup_slots": 3, "auction_green_direct_priority": 1, "mild_open_pullback_opt_max_pct": 0.3, "red_open_jump_hard_ban_pct": 0.5, "t2_wash_backup": {"enabled": true, "strict_after_t1": true, "t1_rel_close_min_pct": -4.5, "t1_rel_close_max_pct": 5.0, "t1_vol_ratio_t0_max": 1.05, "t2_buy_lo_pct": -3.5, "t2_buy_hi_pct": -1.0, "allow_ma5_support_dip": true, "exit_code": "SW2_MA5_H35", "max_hold_days": 2}, "p2p4_dual_bonus": 3.5, "p1p2_gap_first_board_bonus": 2.0, "p1p2_strict_band": [-2.5, -1.0], "true_bull_retired": true}, "v470_dark_em_ortho_gate": {"enabled": true, "gate_version": "Gate-V47.1", "unconditional_dump_pct": -5.0, "dark_rescue_4dim": true, "crown_ban_unrescued_outflow": true, "preopen_latest_close_res_anchor": true, "settled_vwap_broken_tier4": true, "lw_history_newest_ts_priority": true}, "v471_dual_dark_dip_hub": {"enabled": true, "gate_version": "Gate-V47.1", "t0_ap_neg_zero_tolerance": true, "t1_t2_dip_wash_exempt": true, "dip_wash_max_ap_outflow_pct": -4.5, "dip_wash_max_tot_outflow_pct": -5.5, "dip_wash_max_tot_outflow_wan": -1800.0, "dip_crown_protect_5d_pos": true, "dip_crown_max_em_outflow_pct": -3.8, "dedicated_dip_room_enabled": true, "unify_buy_now_include_t2_and_mild_pb": true}};
 let _DWL_SR_REF = null;
 let _DWL_SR_VER_KEY = "";
 let _DWL_RULE_MEMO = Object.create(null);
@@ -7559,6 +7627,79 @@ function getRowPoolCohort(r) {
 
 function isRowIntradayOld(r) {
   return Boolean(r && !isHolding(r) && getRowPoolCohort(r) === "TODAY_T0" && String(r.intraday_status || "").toUpperCase() === "OLD");
+}
+
+// V47.1 分阶段暗盘双轨裁决真源（零互递归：不依赖 getRowFourLinesInfo / getOpenDecisionBreakdown）
+function isDipExecutionStageRowJs(r) {
+  if (!r || !r.code || isHolding(r)) return false;
+  const rawFl = (r.four_lines && typeof r.four_lines === "object") ? r.four_lines : null;
+  const hasStrat = Boolean(
+    (rawFl && (rawFl.primary || (Array.isArray(rawFl.hits) && rawFl.hits.length > 0)))
+    || r.sys1_active || r.sys2_active || r.gap_sanctuary_hit
+    || String(r.source || "").startsWith("auto_")
+  );
+  if (!hasStrat) return false;
+  const pc = String(r.pool_cohort || "");
+  if (pc === "T2_WASH_BACKUP" || (rawFl && (rawFl.is_t2_raw || rawFl.is_t2_wash))) return true;
+  if (pc === "YESTERDAY_T1" || (rawFl && rawFl.is_t1) || r.is_t1_dip_watch || r.sys2_t1_watch) return true;
+  const clk = getCanonicalMarketClock();
+  if (clk.isAfterHours) return false;
+  const todayStr = (clk.bj && clk.bj.date) ? clk.bj.date : "";
+  const stateTd = String((typeof STATE !== "undefined" && STATE && STATE.trade_date) || "").slice(0, 10);
+  const sigDate = String(r.fl_signal_date || r.signal_date || r.sys2_signal_date || "").slice(0, 10);
+  if (clk.isWorkday && todayStr && sigDate && sigDate < todayStr) return true;
+  if (stateTd && sigDate && sigDate < stateTd) return true;
+  return false;
+}
+
+function evalLwDualTrackJs(r, lwOverride = null) {
+  const lw = lwOverride || (r && r.lw_3layer) || {};
+  const hasLw = Boolean(lw && lw.has_lw);
+  const isDipStage = isDipExecutionStageRowJs(r);
+  if (!hasLw) {
+    return {
+      hasLw: false, isDipStage, apW: 0, mpW: 0, totW: 0, apPct: 0, mpPct: 0, totPct: 0, divPct: 0,
+      isHardRed: false, isDipWashExempt: false, isT0NegVeto: false,
+    };
+  }
+  const nf = (getStrategyRules().lw_noise_filter) || {};
+  const dipExemptOn = Boolean(nf.dip_wash_exempt_enabled !== false && isDipStage);
+  const strictT0 = Boolean(nf.t0_strict_ap_negative_veto !== false && nf.strict_ap_negative_veto !== false);
+  const apW = Number(lw.ap_wan || 0);
+  const mpW = Number(lw.mp_wan || 0);
+  const totW = mpW + apW;
+  const d6 = (r && r.diag_6d) || {};
+  const amtNow = Number((r && (r.raw_amt_wan || r.amt_wan)) || d6.avg_amt20_wan || 0);
+  const mpPct = (lw.mp_pct != null && amtNow <= 0) ? Number(lw.mp_pct) : (amtNow > 0 ? Math.round((mpW / amtNow * 100.0) * 100) / 100 : 0);
+  const apPct = (lw.ap_pct != null && amtNow <= 0) ? Number(lw.ap_pct) : (amtNow > 0 ? Math.round((apW / amtNow * 100.0) * 100) / 100 : 0);
+  const totPct = (lw.tot_pct != null && amtNow <= 0) ? Number(lw.tot_pct) : (amtNow > 0 ? Math.round((totW / amtNow * 100.0) * 100) / 100 : 0);
+  const divPct = Math.round((apPct - mpPct) * 100) / 100;
+
+  const trapMp = dipExemptOn ? Number(nf.dip_wash_trap_mp_pct ?? 4.0) : Number(nf.extreme_trap_mp_pct ?? 5.0);
+  const trapAp = dipExemptOn ? Number(nf.dip_wash_trap_ap_pct ?? -3.5) : Number(nf.extreme_trap_ap_pct ?? -4.5);
+  const trapDiv = dipExemptOn ? Number(nf.dip_wash_trap_div_pct ?? -7.5) : Number(nf.extreme_trap_div_pct ?? -9.0);
+  const maxApOut = dipExemptOn ? Number(nf.dip_wash_max_ap_outflow_pct ?? -4.5) : Number(nf.extreme_ap_outflow_pct ?? -5.5);
+  const maxTotOut = dipExemptOn ? Number(nf.dip_wash_max_tot_outflow_pct ?? -5.5) : Number(nf.extreme_outflow_pct ?? -6.0);
+  const maxWanOut = dipExemptOn ? Number(nf.dip_wash_max_tot_outflow_wan ?? -1800.0) : -2500.0;
+
+  const hasRatio = Boolean(amtNow > 0 || lw.ap_pct != null || lw.tot_pct != null);
+  const isTrap = Boolean(hasRatio && mpPct >= trapMp && apPct <= trapAp && divPct <= trapDiv);
+  const isHeavy = Boolean((hasRatio && (apPct <= maxApOut || totPct <= maxTotOut)) || (!hasRatio && totW <= maxWanOut));
+  const wd = (lw.wave_diff && typeof lw.wave_diff === "object") ? lw.wave_diff : null;
+  const isWaveRed = Boolean(wd && wd.ready && (wd.bright_up_dark_out || wd.quadrant === "BIG_GREEN_SMALL_GREEN"));
+  const vr = String(lw.veto_reason || "");
+  const isLegacyMildNegOnly = Boolean(
+    lw.tier === "red"
+    && !isTrap && !isHeavy && !isWaveRed
+    && !vr.includes("明拉暗") && !vr.includes("重度") && !vr.includes("波段差分")
+  );
+  const isHardRed = Boolean(isTrap || isHeavy || isWaveRed || (lw.tier === "red" && !dipExemptOn && !isLegacyMildNegOnly));
+  const isDipWashExempt = Boolean(dipExemptOn && !isHardRed && apW < 0);
+  const isT0NegVeto = Boolean(!dipExemptOn && strictT0 && apW < 0 && !isHardRed);
+  return {
+    hasLw: true, isDipStage, apW, mpW, totW, apPct, mpPct, totPct, divPct,
+    maxApOut, maxTotOut, isTrap, isHeavy, isWaveRed, isHardRed, isDipWashExempt, isT0NegVeto,
+  };
 }
 
 function toggleAutoIntraScreen() {
@@ -8074,9 +8215,13 @@ function getUnifiedStockBadgeMeta(r, preOd = null) {
   const isEmHardDump = Boolean(!isH && _emUb && _emUb.isHardDump);
   const isEmHotGroup = Boolean(!isH && _emUb && _emUb.isHotGroup && !isBlocked && !isEmHardDump);
   const isEmVwapBroken = Boolean(!isH && _emUb && _emUb.isVwapBroken && !isBlocked && !isEmHardDump && !isEmHotGroup);
+  const _lwDtUb = evalLwDualTrackJs(r);
   const isDarkRescued = Boolean(!isH && _emUb && _emUb.isDarkRescued && !isBlocked && !isEmHardDump);
+  const isDipCrownProtected = Boolean(!isH && _emUb && _emUb.isDipCrownProtected && !isBlocked && !isEmHardDump);
   const isCrownBanned = Boolean(!isH && _emUb && (_emUb.isCrownBanned || isEmVwapBroken || isEmHotGroup));
   if (isDarkRescued && !overlays.includes("🟢明洗暗吸")) overlays.unshift("🟢明洗暗吸");
+  else if (isDipCrownProtected && !overlays.includes("🌊水下保冠")) overlays.unshift("🌊水下保冠");
+  else if (!isH && !isBlocked && !isEmHardDump && _lwDtUb.isDipWashExempt && !overlays.includes("🌊水下洗盘")) overlays.unshift("🌊水下洗盘");
   const effBlocked = Boolean(isBlocked || isEmHardDump);
 
   if (isH) {
@@ -8099,27 +8244,27 @@ function getUnifiedStockBadgeMeta(r, preOd = null) {
   const unifiedTier = isH ? 1 : (effBlocked ? 5 : (isEmVwapBroken ? 4 : (isEmHotGroup ? 3 : 2)));
   const emFlowWan = (_emUb && _emUb.flowWan !== null && _emUb.flowWan !== undefined) ? Number(_emUb.flowWan) : null;
 
-  // V46.9 铁律排座：1=🟢T+1竞价主战直买 > 2=🟡T+1平开浅回踩可选 > 2.5=🔵T+2洗盘仅补空槽(绝不抢T+1!) > 3=次日09:25预备
+  // V47.1 铁律排座：1=🟢T+1竞价主战直买 > 1.3=🟡T+1平开浅回踩已入带 > 2=🟡T+1平开待回踩 > 2.2=🔵T+2洗盘已入带(零抢T+1!) > 2.6=🔵T+2待回踩 > 3=次日09:25预备
   const actionRank = isH ? 0
     : (isBlocked ? 5
       : (isPreLaunch ? 4
         : (fl.is_t2_wash
-            ? (od.isT2BackupBuy ? 2.5 : 3.5)
-            : (od.actionNow === "BUY_NOW" ? 1
+            ? ((od.actionNow === "BUY_NOW" || od.isT2BackupBuy) ? 2.2 : 2.6)
+            : (od.actionNow === "BUY_NOW" ? (od.isMildPullbackOpt ? 1.3 : 1)
                 : (od.actionNow === "LIMIT_TODAY" ? 2
                   : ((od.actionNow === "TOMORROW_0925" || od.code === "T0_READY") ? 3 : 4))))));
   const winStr = winPct > 0 ? `胜${Number(winPct).toFixed(1).replace(/\.0$/, "")}%` : "";
   const shortTag = `${tierBadge ? tierBadge + " " : ""}${lineBadge}${playStyle ? " " + playStyle : ""}${winStr ? " " + winStr : ""}`.trim();
   const fullTag = `${shortTag}${overlays.length ? " · " + overlays[0] : ""}`;
 
-  // V43.0 分排合一与风控动态熔断锁：任何触发拦截/出逃/高开弃买的股票有效分强制 <= 49 分沉底！
+  // V43.0/V47.1 分排合一与风控动态熔断锁：硬拦截/出逃/高开弃买强制 <= 49 分沉底；T+1/T+2水下浅绿洗盘豁免不误砍！
   const _v43Sc = (getStrategyRules().unified_scoring_v43) || {};
   const _vetoCap = Number(_v43Sc.veto_score_cap ?? 49);
   const _redCap = Number(_v43Sc.hard_red_score_cap ?? 39);
   const _d6Norm = getNormalizedDiag6d(r) || d6 || {};
   const _diag100 = Number(_d6Norm.total != null ? _d6Norm.total : 50);
   const rawTechScore = Math.round(fl.primary ? (r0 > 0 ? r0 : _diag100) : _diag100);
-  const isHardRedDump = Boolean(isEmHardDump || (lw3.has_lw && lw3.tier === "red") || _d6Norm.lw_sci_level === "red" || (r.black_swan && r.black_swan.hit));
+  const isHardRedDump = Boolean(isEmHardDump || _lwDtUb.isHardRed || _d6Norm.lw_sci_level === "red" || (r.black_swan && r.black_swan.hit));
   const effScore = isH
     ? Math.max(60, rawTechScore)
     : (isHardRedDump ? Math.min(rawTechScore, _redCap) : (effBlocked ? Math.min(rawTechScore, _vetoCap) : Math.min(100, Math.max(5, rawTechScore))));
@@ -8283,8 +8428,9 @@ function getUnifiedStockVerdict(r, opts = {}) {
   const riskTags = [];
   if (r.black_swan && r.black_swan.hit) riskTags.push(`🦢黑天鹅(${r.black_swan.kw || "利空"})`);
   if (Array.isArray(r.bad_red_tags) && r.bad_red_tags.length && !r.is_zt) riskTags.push(`🔴走坏[${r.bad_red_tags.slice(0, 3).join("/")}]`);
-  if (hasLw && (lw3.tier === "red" || d6.lw_sci_level === "red")) riskTags.push("🔴暗盘重度出逃");
-  else if (hasLw && Number(lw3.ap_wan || 0) < 0) riskTags.push(`🟠暗盘流出(${fmtWan(lw3.ap_wan)})`);
+  const _lwDtUv = evalLwDualTrackJs(r);
+  if (hasLw && (_lwDtUv.isHardRed || d6.lw_sci_level === "red")) riskTags.push("🔴暗盘重度出逃");
+  else if (hasLw && !_lwDtUv.isDipWashExempt && Number(lw3.ap_wan || 0) < 0) riskTags.push(`🟠暗盘流出(${fmtWan(lw3.ap_wan)})`);
   if (r._em_race && r._em_race.isHardDump) riskTags.push("🔴东财主力派发");
   if (d6.is_zombie) riskTags.push("⚠️成交过冷(<3000万)");
   const nearTh = isStrategy ? Number(fl.nearResVeto || 4.0) : Number((getFilterRules().near_res_max_pct) ?? 4.0);
@@ -9616,8 +9762,8 @@ function saveLocalEarlyRaceCache(mapObj, srcStr, tsStr) {
         verdictPrio: v.verdictPrio, raceTier: v.raceTier,
         isHardDump: Boolean(v.isHardDump), isHotGroup: Boolean(v.isHotGroup),
         isVwapBroken: Boolean(v.isVwapBroken), isClean: Boolean(v.isClean),
-        isDarkRescued: Boolean(v.isDarkRescued), isCrownBanned: Boolean(v.isCrownBanned),
-        isDualNeg: Boolean(v.isDualNeg),
+        isDarkRescued: Boolean(v.isDarkRescued), isDipCrownProtected: Boolean(v.isDipCrownProtected),
+        isCrownBanned: Boolean(v.isCrownBanned), isDualNeg: Boolean(v.isDualNeg),
       };
     });
     localStorage.setItem(KEY_EARLY_RACE_CACHE, JSON.stringify({
@@ -9955,17 +10101,18 @@ function calcSixDimDiagJs(bars, r, da, lw) {
   let d5 = 8, lwSciLevel = "pending", lwDiagCn = "";
   const fmtP = v => `${v >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
   if (hasLw) {
-    const strictNeg = Boolean((getStrategyRules().lw_noise_filter || {}).strict_ap_negative_veto !== false);
-    const isTrap = (amtNow > 0 && mpPct >= 4.0 && apPct <= -3.5 && divPct <= -7.5);
-    const isHeavyDump = ((amtNow > 0 && (totPct <= -4.5 || apPct <= -4.0)) || (amtNow <= 0 && totW <= -1500));
-    if (isTrap || isHeavyDump || (emRace && emRace.isHardDump)) {
+    const lwDt6 = evalLwDualTrackJs(r, l);
+    if (lwDt6.isHardRed || (emRace && emRace.isHardDump)) {
       d5 = 0; lwSciLevel = "red";
-      lwDiagCn = (emRace && emRace.isHardDump && !isTrap && !isHeavyDump)
+      lwDiagCn = (emRace && emRace.isHardDump && !lwDt6.isHardRed)
         ? `🔴 东财盘口主力重度出逃（${emRace.verdictLabel || "主力派发"}），一票否决`
         : `🔴 主力异常出逃/明拉暗砸（明盘${fmtP(mpPct)} / 暗盘${fmtP(apPct)}），触及避险红线`;
-    } else if (strictNeg && apW < 0) {
+    } else if (lwDt6.isDipWashExempt) {
+      d5 = 9; lwSciLevel = "dip_wash";
+      lwDiagCn = `🌊 水下低吸浅绿洗盘（明盘${fmtP(mpPct)} / 暗盘${fmtP(apPct)}，未破${lwDt6.maxApOut.toFixed(1)}%出逃线，放行低吸）`;
+    } else if (lwDt6.isT0NegVeto) {
       d5 = 3; lwSciLevel = "neg_ap";
-      lwDiagCn = `🟠 暗盘资金净流出 ${fmtWan(apW)}（${fmtP(apPct)}），短线承接偏弱暂观望`;
+      lwDiagCn = `🟠 T0拉升日暗盘净流出 ${fmtWan(apW)}（${fmtP(apPct)}），短线承接偏弱暂观望`;
     } else if ((amtNow > 0 && (apPct >= 2.0 || totPct >= 2.0)) || (amtNow <= 0 && apW >= 300)) {
       d5 = 15; lwSciLevel = "strong";
       lwDiagCn = `🔥 主力真金强吸筹（明盘${fmtP(mpPct)} / 暗盘${fmtP(apPct)} / 净流入${fmtP(totPct)}）`;
@@ -10091,7 +10238,12 @@ function getNormalizedDiag6d(r) {
   if (!r) return null;
   if (r.diag_6d && Array.isArray(r.diag_6d.dims) && r.diag_6d.dims.length === 6 && r.diag_6d.max_total === 100) {
     const hasLwNow = Boolean(r.lw_3layer && r.lw_3layer.has_lw);
-    if (Boolean(r.diag_6d.has_lw) === hasLwNow) {
+    const lwDtNow = hasLwNow ? evalLwDualTrackJs(r) : null;
+    const staleDipVeto = Boolean(
+      hasLwNow && lwDtNow
+      && ((r.diag_6d.lw_sci_level === "neg_ap" && lwDtNow.isDipWashExempt) || (r.diag_6d.lw_sci_level === "dip_wash" && lwDtNow.isT0NegVeto))
+    );
+    if (Boolean(r.diag_6d.has_lw) === hasLwNow && !staleDipVeto) {
       return r.diag_6d;
     }
   }
@@ -10103,7 +10255,7 @@ function getNormalizedDiag6d(r) {
 function getSystemScoresSnapshot(r) {
   const lw3 = (r && r.lw_3layer) || {};
   const hasLw = Boolean(lw3.has_lw);
-  const lwRed = hasLw && lw3.tier === "red";
+  const lwRed = hasLw && evalLwDualTrackJs(r).isHardRed;
   const d6 = getNormalizedDiag6d(r);
   const fl = getRowFourLinesInfo(r);
   const dScore = d6 ? Number(d6.total || 0) : 0;
@@ -10954,7 +11106,7 @@ function getSystemPriorityInfo(r, prefSys) {
   const lw3 = r.lw_3layer || {};
   const hasLw = Boolean(lw3.has_lw);
   const lwTier = String(lw3.tier || "none");
-  const isVeto = Boolean((r.black_swan && r.black_swan.hit) || (hasLw && lwTier === "red"));
+  const isVeto = Boolean((r.black_swan && r.black_swan.hit) || (hasLw && evalLwDualTrackJs(r).isHardRed));
   const pt = String(r.pool_type || "DIAG");
   const snap = getSystemScoresSnapshot(r);
   const d6 = snap.diag.d6 || r.diag_6d || {};
@@ -11687,13 +11839,15 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
     }
     // V37.3：财报亏损改为仅提醒，不再作为排除条件（保留正常盯买与排座，由⚠️财报亏醒目提醒）
     if (d6 && d6.is_zombie) _pushFlDef(`成交过冷·弃`, `近20日均成交仅${Math.round(Number(d6.avg_amt20_wan || 0))}万(<3000万僵尸线)`);
-    const _strictApNeg = Boolean((getStrategyRules().lw_noise_filter || {}).strict_ap_negative_veto !== false);
     const _apWanNow = Number(lw3.ap_wan || 0);
-    if (hasLw && (lwRed || (d6 && d6.lw_sci_level === "red") || (_strictApNeg && _apWanNow < 0))) {
+    const _lwDtOd = evalLwDualTrackJs(r);
+    if (hasLw && (_lwDtOd.isHardRed || (d6 && d6.lw_sci_level === "red") || _lwDtOd.isT0NegVeto)) {
       const vr = String(lw3.veto_reason || "");
-      const isTrap = vr.includes("明拉暗砸") || vr.includes("明拉暗出");
-      const negDetail = (_apWanNow < 0 && !vr) ? `暗盘净流出 ${fmtWan(_apWanNow)}（胜率至上零容忍，移入底部观察区）` : (vr ? `暗盘异常：${vr.replace(/^🔴\s*/, "")}` : `明暗盘主力出逃或明拉暗砸`);
-      _pushFlDef(isTrap ? `明拉暗砸·弃` : `暗盘流出(${fmtWan(_apWanNow)})·弃`, negDetail);
+      const isTrap = _lwDtOd.isTrap || vr.includes("明拉暗砸") || vr.includes("明拉暗出");
+      const negDetail = _lwDtOd.isT0NegVeto
+        ? `T0选股拉升日暗盘净流出 ${fmtWan(_apWanNow)}(${_lwDtOd.apPct.toFixed(1)}%)，拉升日零容忍移入观察区`
+        : (vr ? `暗盘重度异常：${vr.replace(/^🔴\s*/, "")}` : `暗盘重度出逃(${fmtWan(_apWanNow)}/${_lwDtOd.apPct.toFixed(1)}%)或明拉暗砸`);
+      _pushFlDef(isTrap ? `明拉暗砸·弃` : (_lwDtOd.isHardRed ? `暗盘重砸(${_lwDtOd.apPct.toFixed(1)}%)·弃` : `T0暗盘流出(${fmtWan(_apWanNow)})·弃`), negDetail);
     }
     const _emRFl = (r && r._em_race && typeof r._em_race === "object") ? r._em_race : null;
     if (_emRFl && _emRFl.isHardDump) {
@@ -11973,7 +12127,7 @@ function getOpenDecisionBreakdown(r, forcedSys, isStandaloneDiag = false) {
       const isObsOnly = Boolean(_lc.observe_only || _lc.role === "observe");
       const _c50 = (_flOd.card50Px || _bHiFl).toFixed(2);
       const _leftCutM = Math.max(0, _cutoffMinsFl - _clk.mins);
-      const _actNow = (_isT2Bk || _isPbReentry) ? "LIMIT_TODAY" : "BUY_NOW";
+      const _actNow = "BUY_NOW";
       const _clsNow = isObsOnly ? "wait" : (_isPbReentry ? "wait" : "buy");
       const buyBadge = _isT2Bk
         ? `🔵T+2洗盘补空槽·买(仅不满2仓补·SW2两日)`
@@ -12531,6 +12685,7 @@ function sortWatchlistByScoreDesc(a, b) {
 
 function getRoomRows(room) {
   const rows = (STATE && Array.isArray(STATE.rows)) ? STATE.rows : [];
+  if (room === "dip") return getDipHubPoolDataJs(rows).allVisible;
   if (room === "hold") {
     const sub = SUB_FILTER.hold;
     if (sub === "holding") return rows.filter(isHolding);
@@ -12705,10 +12860,14 @@ function updateTopControls() {
     const ub = x._ub || getUnifiedStockBadgeMeta(r);
     return !(ub && ub.isBlocked);
   }).length;
+  const _dipHubMeta = getDipHubPoolDataJs(rows);
+  const cDip = _dipHubMeta.badgeCnt;
   setTxt("cntRoomHold", cHold + cFlAll);
+  setTxt("cntRoomDip", cDip);
   setTxt("cntRoomRace", cRace);
   setTxt("cntRoomDiag", cDiag);
   setTxt("mbCntHold", cHold + cFlAll);
+  setTxt("mbCntDip", cDip);
   setTxt("mbCntCmd", cCmd);
   setTxt("mbCntRace", cRace);
   setTxt("mbCntDiag", cDiag);
@@ -12717,21 +12876,26 @@ function updateTopControls() {
   if (homeWrap) {
     homeWrap.classList.toggle("in-diag-focus", ACTIVE_ROOM === "diag");
     homeWrap.classList.toggle("in-race-focus", ACTIVE_ROOM === "race");
+    homeWrap.classList.toggle("in-dip-focus", ACTIVE_ROOM === "dip");
   }
 
   const topHomeBtn = document.getElementById("btnTopHomeBack");
   if (topHomeBtn) topHomeBtn.className = `top-chip home-back-chip ${ACTIVE_ROOM !== "hold" ? "show" : ""}`;
   const setAct = (id, cls, on) => { const e = document.getElementById(id); if (e) e.className = `${cls} ${on ? "active" : ""}`; };
   setAct("roomHoldBtn", "room-tab r-hold", ACTIVE_ROOM === "hold");
+  setAct("roomDipBtn", "room-tab r-dip", ACTIVE_ROOM === "dip");
   setAct("roomRaceBtn", "room-tab r-race", ACTIVE_ROOM === "race");
   setAct("roomDiagBtn", "room-tab r-diag", ACTIVE_ROOM === "diag");
   setAct("mbHoldBtn", "mb-item", ACTIVE_ROOM === "hold");
+  setAct("mbDipBtn", "mb-item", ACTIVE_ROOM === "dip");
   setAct("mbRaceBtn", "mb-item", ACTIVE_ROOM === "race");
   setAct("mbDiagBtn", "mb-item", ACTIVE_ROOM === "diag");
   setAct("mbCmdBtn", "mb-item", Boolean(AI_CMD_OPEN));
 
   const diagBox = document.getElementById("diagStudioBox");
   if (diagBox) diagBox.style.display = (ACTIVE_ROOM === "diag") ? "block" : "none";
+  const dipWrap = document.getElementById("dipPageWrap");
+  if (dipWrap) dipWrap.style.display = (ACTIVE_ROOM === "dip") ? "block" : "none";
   const raceWrap = document.getElementById("racePageWrap");
   if (raceWrap) raceWrap.style.display = (ACTIVE_ROOM === "race") ? "block" : "none";
   const dBox = document.getElementById("diagStudioBox");
@@ -13306,17 +13470,15 @@ async function _fetchEastmoneyMainForceBatch(codes) {
 let _LAST_LW_REPO_SYNC_MS = 0;
 
 function _extractLwMetricsForRace(r) {
-  if (!r) return { hasLw: false, apWan: 0, mpWan: 0, apPct: 0, totPct: 0 };
-  const lw3 = r.lw_3layer || {};
-  if (lw3 && lw3.has_lw) {
-    const apW = Number(lw3.ap_wan || 0);
-    const mpW = Number(lw3.mp_wan || 0);
-    const amt = Number(r.raw_amt_wan || r.amt_wan || 0);
-    const apP = lw3.ap_pct != null ? Number(lw3.ap_pct) : (amt > 0 ? (apW / amt * 100.0) : 0);
-    const totP = lw3.tot_pct != null ? Number(lw3.tot_pct) : (amt > 0 ? ((apW + mpW) / amt * 100.0) : 0);
-    return { hasLw: true, apWan: apW, mpWan: mpW, apPct: apP, totPct: totP };
+  if (!r) return { hasLw: false, apWan: 0, mpWan: 0, apPct: 0, totPct: 0, isDipStage: false, isLwHardRed: false, isDipWashExempt: false };
+  const dt = evalLwDualTrackJs(r);
+  if (dt.hasLw) {
+    return {
+      hasLw: true, apWan: dt.apW, mpWan: dt.mpW, apPct: dt.apPct, totPct: dt.totPct,
+      isDipStage: dt.isDipStage, isLwHardRed: dt.isHardRed, isDipWashExempt: dt.isDipWashExempt,
+    };
   }
-  return { hasLw: false, apWan: 0, mpWan: 0, apPct: 0, totPct: 0 };
+  return { hasLw: false, apWan: 0, mpWan: 0, apPct: 0, totPct: 0, isDipStage: dt.isDipStage, isLwHardRed: false, isDipWashExempt: false };
 }
 
 async function _syncRepoLatestLaowangHistoryOnce() {
@@ -13401,6 +13563,7 @@ async function _syncRepoLatestLaowangHistoryOnce() {
         tot_wan: Math.round((best.mp + best.ap) * 10) / 10,
         mp_pct: mpPct, ap_pct: apPct, tot_pct: totPct, div_pct: divPct, tier,
       });
+      if (r.deep_audit || r.diag_6d) { r.diag_6d = calcSixDimDiagJs(null, r, r.deep_audit, r.lw_3layer); }
       updated++;
     }
   });
@@ -13496,7 +13659,30 @@ function _judgeEarlyRaceItem(item, bjMins) {
     return {
       cls: "ok", short: "明洗暗吸", label: "🟢 明洗暗吸·拆单锁筹",
       prio: 92, raceTier: 2, isHardDump: false, isHotGroup: false, isVwapBroken: false, isClean: true,
-      isDarkRescued: true, isCrownBanned: false, isDualNeg: false,
+      isDarkRescued: true, isDipCrownProtected: false, isCrownBanned: false, isDualNeg: false,
+    };
+  }
+
+  // V47.1 水下低吸保皇冠锁：T+1/T+2水下回踩(<=+0.5%)时只要5日主力>0(中期底仓未跑)且今日东财>-3.8%且无暗盘重砸，保留👑黄金1~3仓
+  const dipCrownMaxChg = Number(veto.dip_crown_max_chg_pct ?? 0.5);
+  const dipCrownMaxEmOut = Number(veto.dip_crown_max_em_outflow_pct ?? -3.8);
+  const dipCrownReq5d = (veto.dip_crown_require_5d_pos !== false);
+  const isDipCrownProtected = Boolean(
+    veto.dip_crown_protect_enabled !== false
+    && !isHold
+    && Boolean(item.isDipStage)
+    && chg <= dipCrownMaxChg
+    && isMildNeg
+    && !isDualNeg
+    && (flPct === null || flPct > dipCrownMaxEmOut)
+    && (!dipCrownReq5d || (fl5 !== null && fl5 > 0))
+    && !Boolean(item.isLwHardRed)
+  );
+  if (isDipCrownProtected) {
+    return {
+      cls: "ok", short: "水下保冠", label: "🌊 水下锁筹·保皇冠(5日主力正)",
+      prio: 88, raceTier: 2, isHardDump: false, isHotGroup: false, isVwapBroken: false, isClean: true,
+      isDarkRescued: false, isDipCrownProtected: true, isCrownBanned: false, isDualNeg: false,
     };
   }
 
@@ -13549,12 +13735,13 @@ function _getSortedEarlyRaceList() {
       x.isZt = Boolean(r.is_zt || Number(x.chg || r.change_pct || 0) >= 9.6);
       const lwm = _extractLwMetricsForRace(r);
       x.hasLw = lwm.hasLw; x.apWan = lwm.apWan; x.mpWan = lwm.mpWan; x.apPct = lwm.apPct; x.totPct = lwm.totPct;
+      x.isDipStage = lwm.isDipStage; x.isLwHardRed = lwm.isLwHardRed;
       const jd = _judgeEarlyRaceItem(x, bjNow.mins);
       x.verdictCls = jd.cls; x.verdictShort = jd.short; x.verdictLabel = jd.label;
       x.verdictPrio = jd.prio || 50; x.raceTier = jd.raceTier || 2;
       x.isHardDump = Boolean(jd.isHardDump); x.isHotGroup = Boolean(jd.isHotGroup);
       x.isVwapBroken = Boolean(jd.isVwapBroken); x.isClean = Boolean(jd.isClean);
-      x.isDarkRescued = Boolean(jd.isDarkRescued); x.isCrownBanned = Boolean(jd.isCrownBanned);
+      x.isDarkRescued = Boolean(jd.isDarkRescued); x.isDipCrownProtected = Boolean(jd.isDipCrownProtected); x.isCrownBanned = Boolean(jd.isCrownBanned);
       x.isDualNeg = Boolean(jd.isDualNeg);
       r._em_race = x;
     }
@@ -13678,6 +13865,7 @@ async function runFreeEarlyRace(manual = true, autoOpenModal = false) {
         flowWan, flowPct, flow5dWan, flow5dPct, vwap: vwapNow, vwapDistPct,
         isEst, isHold: isHolding(r), isZt: Boolean(r.is_zt || chgNow >= 9.6),
         hasLw: lwm.hasLw, apWan: lwm.apWan, mpWan: lwm.mpWan, apPct: lwm.apPct, totPct: lwm.totPct,
+        isDipStage: lwm.isDipStage, isLwHardRed: lwm.isLwHardRed,
         lwNote: (r.lw_anpan ? `暗盘${r.lw_anpan}` : ""),
         ts: bj.hm,
       };
@@ -13692,6 +13880,7 @@ async function runFreeEarlyRace(manual = true, autoOpenModal = false) {
       item.isVwapBroken = Boolean(jd.isVwapBroken);
       item.isClean = Boolean(jd.isClean);
       item.isDarkRescued = Boolean(jd.isDarkRescued);
+      item.isDipCrownProtected = Boolean(jd.isDipCrownProtected);
       item.isCrownBanned = Boolean(jd.isCrownBanned);
       item.isDualNeg = Boolean(jd.isDualNeg);
       item.isDeadTurn = false;
@@ -13738,6 +13927,7 @@ function renderRoomSubHeader() {
   if (!wrap) return;
   const rows = STATE.rows || [];
 
+  if (ACTIVE_ROOM === "dip") { wrap.innerHTML = ""; return; }
   if (ACTIVE_ROOM === "diag") {
     const dRows = rows.filter(isDiagStudioRow);
     const cGood = dRows.filter(r => Boolean(r.lw_3layer && r.lw_3layer.has_lw) && getDiagScoreNum(r) >= 70 && r.lw_3layer.tier !== "red").length;
@@ -14703,6 +14893,264 @@ function _renderStockCollection(list, forcedSysFn, emptyMsg, isStandalone = fals
 
   return `<div class="v366-stk-list ${isStandalone ? 'standalone' : ''}">${rowsHtml}</div>`;
 }
+
+let V471_DIP_SCOPE = "all";
+let V471_DIP_EXPIRED_OPEN = true;
+
+function setV471DipScope(sc) {
+  V471_DIP_SCOPE = sc || "all";
+  renderTable();
+}
+
+function toggleV471DipExpiredFold() {
+  V471_DIP_EXPIRED_OPEN = !V471_DIP_EXPIRED_OPEN;
+  renderTable();
+}
+
+function getDipHubPoolDataJs(allRowsInput = null, clkInput = null) {
+  const rows = Array.isArray(allRowsInput) ? allRowsInput : ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []);
+  const clk = clkInput || getCanonicalMarketClock();
+  const inBandNow = [];
+  const waitPullback = [];
+  const t2WashAll = [];
+  const expiredToday = [];
+  const afterHoursT1 = [];
+  const afterHoursT2 = [];
+
+  rows.forEach(r => {
+    if (!r || !r.code || isHolding(r) || isRowIntradayOld(r)) return;
+    const fl = getRowFourLinesInfo(r);
+    if (!fl.primary || !fl.hits.length) return;
+    const cohort = getRowPoolCohort(r);
+    const sysPref = fl.primary === "P1_ZT_LOW" ? "sys2" : "sys1";
+    const od = getOpenDecisionBreakdown(r, sysPref, false) || {};
+    const ub = getUnifiedStockBadgeMeta(r, od);
+
+    if (clk.isAfterHours) {
+      if (!ub.isBlocked) {
+        if (cohort === "T2_WASH_BACKUP" || fl.is_t2_wash) afterHoursT2.push(r);
+        else afterHoursT1.push(r);
+      }
+      return;
+    }
+
+    if (cohort === "TODAY_T0") return;
+    if (!ub.isBlocked) {
+      if (od.actionNow === "BUY_NOW") inBandNow.push(r);
+      else waitPullback.push(r);
+      if (cohort === "T2_WASH_BACKUP" || fl.is_t2_wash) t2WashAll.push(r);
+    } else if (od.isDeadWaterExpired && !ub.isEmHardDump) {
+      expiredToday.push(r);
+    }
+  });
+
+  inBandNow.sort(compareByUnifiedPriority);
+  waitPullback.sort(compareByUnifiedPriority);
+  t2WashAll.sort(compareByUnifiedPriority);
+  expiredToday.sort((a, b) => Number(getRowFourLinesInfo(b).r0 || 0) - Number(getRowFourLinesInfo(a).r0 || 0));
+  afterHoursT1.sort(compareByUnifiedPriority);
+  afterHoursT2.sort(compareByUnifiedPriority);
+
+  const activeList = clk.isAfterHours
+    ? afterHoursT1.concat(afterHoursT2)
+    : inBandNow.concat(waitPullback);
+  const allVisible = clk.isAfterHours
+    ? activeList
+    : activeList.concat(expiredToday);
+
+  return {
+    clk,
+    inBandNow,
+    waitPullback,
+    t2WashAll,
+    expiredToday,
+    afterHoursT1,
+    afterHoursT2,
+    activeList,
+    allVisible,
+    badgeCnt: activeList.length > 0 ? activeList.length : expiredToday.length,
+  };
+}
+
+function goFetchDipHubLaowang() {
+  const d = getDipHubPoolDataJs();
+  const codes = Array.from(new Set(d.allVisible.map(r => String(r.code || "").trim()).filter(Boolean)));
+  if (!codes.length) return showToast("ℹ️ 当前低吸窗暂无待刷暗盘股票", "warn", 2600);
+  goFetchLaowang(codes, "");
+}
+
+function renderDedicatedDipHubPage() {
+  const host = document.getElementById("dipPageWrap");
+  if (!host) return;
+  const d = getDipHubPoolDataJs();
+  const clk = d.clk;
+  const holds = ((STATE && STATE.rows) || []).filter(isHolding);
+  const maxSlots = RISK_MODE === "aggressive" ? 2 : 3;
+  const leftSlots = Math.max(0, maxSlots - holds.length);
+  const sysPickFn = r => getRowFourLinesInfo(r).primary === "P1_ZT_LOW" ? "sys2" : "sys1";
+  const nextLbl = clk.nextWdName || "次日";
+
+  V377_SECTION_LISTS = V377_SECTION_LISTS || {};
+  V377_SECTION_LISTS.dip_hub_all = {
+    title: clk.isAfterHours
+      ? `🎯 ${nextLbl} 09:25 全量可低吸集中总单（T+1主战 + T+2洗盘替补）`
+      : `🎯 今日(${clk.wdName}) 实盘可低吸集中专窗（跨P1/P2/P4全三线 · T+1主战 + T+2洗盘）`,
+    shortName: "可低吸专窗",
+    rows: d.activeList.length ? d.activeList : d.allVisible,
+    isHold: false,
+  };
+  V377_SECTION_LISTS.dip_in_band = { title: "🟢 现价已在低吸带·立即可吸", shortName: "在带直吸", rows: d.inBandNow, isHold: false };
+  V377_SECTION_LISTS.dip_wait_pb = { title: "🟡 待回踩入带·挂单盯吸", shortName: "待回踩盯吸", rows: d.waitPullback, isHold: false };
+
+  if (clk.isAfterHours) {
+    const scope = (V471_DIP_SCOPE === "t1" || V471_DIP_SCOPE === "t2") ? V471_DIP_SCOPE : "all";
+    const showT1 = (scope === "all" || scope === "t1");
+    const showT2 = (scope === "all" || scope === "t2");
+    host.innerHTML = `
+      <div class="v471-dip-banner">
+        <div class="v471-dip-hd">
+          <div class="v471-dip-title">
+            <span>🎯 次日(${esc(nextLbl)}) 09:25 可低吸集中专窗</span>
+            <span class="v460-cabin-pill">跨P1/P2/P4全三线 · 共 ${d.activeList.length} 只净筹</span>
+          </div>
+          <span style="font-size:11.3px;color:var(--txt-3);font-weight:800;">空余 ${leftSlots}/${maxSlots} 仓 · 冲+3.5%卖半保本</span>
+        </div>
+        <div class="v471-dip-rule-note">
+          🌊 <b>V47.1 双轨暗盘豁免已生效</b>：T0 选股日保持暗盘负值零容忍防拉高出货；次日水下 <b>-3.5%~-1.0%</b> 分歧低吸时，浅绿洗盘暗盘（<b>&gt;-4.5%</b> 且非明拉暗砸）全自动豁免放行，5日主力为正自动保皇冠。
+        </div>
+        <div class="v471-dip-kpis" data-html2canvas-ignore="true">
+          <div class="v471-dip-kpi ${scope === 'all' ? 'active' : ''}" onclick="setV471DipScope('all')">
+            <div class="v471-dip-kpi-lbl">📋 次日可低吸总计</div>
+            <div class="v471-dip-kpi-val num">${d.activeList.length} 只</div>
+          </div>
+          <div class="v471-dip-kpi ${scope === 't1' ? 'active' : ''}" onclick="setV471DipScope('t1')">
+            <div class="v471-dip-kpi-lbl">👑 T+1 主战低吸</div>
+            <div class="v471-dip-kpi-val num" style="color:#6ee7b7;">${d.afterHoursT1.length} 只</div>
+          </div>
+          <div class="v471-dip-kpi ${scope === 't2' ? 'active' : ''}" onclick="setV471DipScope('t2')">
+            <div class="v471-dip-kpi-lbl">🔵 T+2 洗盘替补</div>
+            <div class="v471-dip-kpi-val num" style="color:#7dd3fc;">${d.afterHoursT2.length} 只</div>
+          </div>
+          <div class="v471-dip-kpi" onclick="switchRoom('hold')">
+            <div class="v471-dip-kpi-lbl">💼 剩余可用空槽</div>
+            <div class="v471-dip-kpi-val num" style="color:var(--gold);">${leftSlots} / ${maxSlots} 仓</div>
+          </div>
+        </div>
+      </div>
+      <div class="v471-dip-toolbar" data-html2canvas-ignore="true">
+        <div class="v471-dip-tabs">
+          <button type="button" class="v34-fl-btn ${scope === 'all' ? 'active' : ''}" onclick="setV471DipScope('all')">全部可低吸 (${d.activeList.length})</button>
+          <button type="button" class="v34-fl-btn ${scope === 't1' ? 'active' : ''}" onclick="setV471DipScope('t1')">👑 T+1主战 (${d.afterHoursT1.length})</button>
+          <button type="button" class="v34-fl-btn ${scope === 't2' ? 'active' : ''}" onclick="setV471DipScope('t2')">🔵 T+2洗盘替补 (${d.afterHoursT2.length})</button>
+        </div>
+        <div class="v471-dip-acts">
+          <button type="button" class="v377-copy-btn" onclick="goFetchDipHubLaowang()">⚡ 刷本窗暗盘</button>
+          <button type="button" class="v377-copy-btn" onclick="copySectionStocks('dip_hub_all')">📋 复制低吸单</button>
+          <button type="button" class="v377-copy-btn" onclick="captureSectionScreenshot('dipPageWrap','dip_hub_all')">📸 截图本窗</button>
+        </div>
+      </div>
+      ${(showT1 && d.afterHoursT1.length) ? `
+        <div class="v471-dip-sec-bar s-buy">
+          <span>👑 一、${esc(nextLbl)} 09:25 T+1 头号主战低吸池（${d.afterHoursT1.length}只 · 水下真实吃肉≥6.0%）</span>
+          <span style="font-size:11.2px;font-weight:700;">09:25绿开进带直买 · P1 10:15关 / P2&amp;P4 10:30关</span>
+        </div>
+        ${_renderStockCollection(d.afterHoursT1, sysPickFn, "", true, true)}` : ""}
+      ${(showT2 && d.afterHoursT2.length) ? `
+        <div class="v471-dip-sec-bar s-wait">
+          <span>🔵 二、${esc(nextLbl)} 09:25 T+2 缩量洗盘替补池（${d.afterHoursT2.length}只 · 仅T+1不满仓时补空槽）</span>
+          <span style="font-size:11.2px;font-weight:700;">浅绿洗盘已豁免 · 买后走SW2两日快周转</span>
+        </div>
+        ${_renderStockCollection(d.afterHoursT2, sysPickFn, "", true, true)}` : ""}
+      ${(!d.activeList.length) ? `<div class="v471-dip-empty">📭 当前暂无满足双空间硬闸（水下吃肉≥6% &amp; 收盘距压≥4%）的次日低吸候选，可点顶部「🎯选股」扫描全主板。</div>` : ""}
+    `;
+    return;
+  }
+
+  const validScopes = ["all", "in_band", "wait_pb", "t2", "expired"];
+  const scope = validScopes.includes(V471_DIP_SCOPE) ? V471_DIP_SCOPE : "all";
+  const showBuy = (scope === "all" || scope === "in_band");
+  const showWait = (scope === "all" || scope === "wait_pb");
+  const showT2Only = (scope === "t2");
+  const showExp = (scope === "all" || scope === "expired");
+  const autoExpandExp = (d.activeList.length === 0) ? true : V471_DIP_EXPIRED_OPEN;
+
+  host.innerHTML = `
+    <div class="v471-dip-banner">
+      <div class="v471-dip-hd">
+        <div class="v471-dip-title">
+          <span>🎯 今日(${esc(clk.wdName)}) 实盘可低吸集中专窗</span>
+          <span class="v460-cabin-pill">全三线聚合 · 零明日串票 · 可操作 ${d.activeList.length}只${d.expiredToday.length ? ` · 过点留痕 ${d.expiredToday.length}只` : ""}</span>
+        </div>
+        <span style="font-size:11.3px;color:var(--txt-3);font-weight:800;">时间 ${esc(clk.bj.hm)} · 空余 ${leftSlots}/${maxSlots} 仓</span>
+      </div>
+      <div class="v471-dip-rule-note">
+        🌊 <b>V47.1 水下洗盘豁免护航中</b>：昨选 T+1 与前选 T+2 在 <b>-3.5%~-1.0%</b> 水下低吸时，浅绿暗盘（<b>&gt;-4.5%</b> 且合计 <b>&gt;-5.5%</b>）属正常获利洗盘，已自动放行不踢观察池、不压49分；仅重度爆砸或明拉暗砸才一票否决。
+      </div>
+      <div class="v471-dip-kpis" data-html2canvas-ignore="true">
+        <div class="v471-dip-kpi ${scope === 'in_band' ? 'active' : ''}" onclick="setV471DipScope('${scope === 'in_band' ? 'all' : 'in_band'}')">
+          <div class="v471-dip-kpi-lbl">🟢 现价在带直吸</div>
+          <div class="v471-dip-kpi-val num" style="color:#34d399;">${d.inBandNow.length} 只</div>
+        </div>
+        <div class="v471-dip-kpi ${scope === 'wait_pb' ? 'active' : ''}" onclick="setV471DipScope('${scope === 'wait_pb' ? 'all' : 'wait_pb'}')">
+          <div class="v471-dip-kpi-lbl">🟡 待回踩盯吸</div>
+          <div class="v471-dip-kpi-val num" style="color:var(--gold);">${d.waitPullback.length} 只</div>
+        </div>
+        <div class="v471-dip-kpi ${scope === 't2' ? 'active' : ''}" onclick="setV471DipScope('${scope === 't2' ? 'all' : 't2'}')">
+          <div class="v471-dip-kpi-lbl">🔵 T+2 洗盘替补</div>
+          <div class="v471-dip-kpi-val num" style="color:#7dd3fc;">${d.t2WashAll.length} 只</div>
+        </div>
+        <div class="v471-dip-kpi ${scope === 'expired' ? 'active' : ''}" onclick="setV471DipScope('${scope === 'expired' ? 'all' : 'expired'}')">
+          <div class="v471-dip-kpi-lbl">⏱️ 过10:15/10:30关窗</div>
+          <div class="v471-dip-kpi-val num" style="color:var(--txt-2);">${d.expiredToday.length} 只</div>
+        </div>
+      </div>
+    </div>
+    <div class="v471-dip-toolbar" data-html2canvas-ignore="true">
+      <div class="v471-dip-tabs">
+        <button type="button" class="v34-fl-btn ${scope === 'all' ? 'active' : ''}" onclick="setV471DipScope('all')">全部 (${d.allVisible.length})</button>
+        <button type="button" class="v34-fl-btn ${scope === 'in_band' ? 'active' : ''}" onclick="setV471DipScope('in_band')">🟢 在带直吸 (${d.inBandNow.length})</button>
+        <button type="button" class="v34-fl-btn ${scope === 'wait_pb' ? 'active' : ''}" onclick="setV471DipScope('wait_pb')">🟡 待回踩 (${d.waitPullback.length})</button>
+        <button type="button" class="v34-fl-btn ${scope === 't2' ? 'active' : ''}" onclick="setV471DipScope('t2')">🔵 T+2替补 (${d.t2WashAll.length})</button>
+        ${d.expiredToday.length ? `<button type="button" class="v34-fl-btn ${scope === 'expired' ? 'active' : ''}" onclick="setV471DipScope('expired')">⏱️ 过点复盘 (${d.expiredToday.length})</button>` : ""}
+      </div>
+      <div class="v471-dip-acts">
+        <button type="button" class="v377-copy-btn" onclick="goFetchDipHubLaowang()">⚡ 刷本窗暗盘</button>
+        <button type="button" class="v377-copy-btn" onclick="syncRefreshAll()">🔄 刷实时价</button>
+        <button type="button" class="v377-copy-btn" onclick="copySectionStocks('dip_hub_all')">📋 复制低吸单</button>
+        <button type="button" class="v377-copy-btn" onclick="captureSectionScreenshot('dipPageWrap','dip_hub_all')">📸 截图</button>
+      </div>
+    </div>
+    ${showT2Only ? (
+      d.t2WashAll.length
+        ? `<div class="v471-dip-sec-bar s-wait"><span>🔵 前选 T+2 缩量洗盘替补低吸池（${d.t2WashAll.length}只 · 仅当T+1未满2仓时补空槽）</span><span>买后SW2两日快周转</span></div>${_renderStockCollection(d.t2WashAll, sysPickFn, "", true, true)}`
+        : `<div class="v471-dip-empty">当前暂无有效 T+2 洗盘替补可低吸标的。</div>`
+    ) : `
+      ${(showBuy && d.inBandNow.length) ? `
+        <div class="v471-dip-sec-bar s-buy">
+          <span>🟢 一、现价已在低吸带 · 立即可吸（${d.inBandNow.length}只 · 含竞价直入带 / 平开浅回踩入带 / T+2洗盘入带）</span>
+          <span style="font-size:11.2px;font-weight:700;">按 👑黄金主仓 ＞ T+1主战 ＞ T+2补槽 依序执行</span>
+        </div>
+        ${_renderStockCollection(d.inBandNow, sysPickFn, "", true, true)}` : ""}
+      ${(showWait && d.waitPullback.length) ? `
+        <div class="v471-dip-sec-bar s-wait">
+          <span>🟡 二、待回踩入带 · 挂单盯吸（${d.waitPullback.length}只 · 无硬伤净筹，等关窗前落入低吸区间）</span>
+          <span style="font-size:11.2px;font-weight:700;">P1 10:15关窗 / P2&amp;P4 10:30关窗(过点撤单)</span>
+        </div>
+        ${_renderStockCollection(d.waitPullback, sysPickFn, "", true, true)}` : ""}
+      ${(showExp && d.expiredToday.length) ? `
+        <div class="v471-dip-sec-bar s-exp" onclick="toggleV471DipExpiredFold()">
+          <span>⏱️ 三、今日早盘低吸池 · 已过 10:15/10:30 关窗点留痕复盘（${d.expiredToday.length}只 · 严禁午后追买接阴跌）</span>
+          <span style="font-size:11.2px;color:var(--gold);">${autoExpandExp ? "收起 ▲" : "展开查看 ▼"}</span>
+        </div>
+        ${autoExpandExp ? _renderStockCollection(d.expiredToday, sysPickFn, "", true, true) : ""}` : ""}
+      ${(!d.inBandNow.length && !d.waitPullback.length && !d.expiredToday.length) ? `
+        <div class="v471-dip-empty">
+          📭 今日昨选 T+1 与 T+2 洗盘池暂无符合低吸条件的标的（高开 &gt;+0.5% 禁接跳水或硬雷票已自动隔离至作战台下方观察明细）。
+        </div>` : ""}
+    `}
+  `;
+}
+
 function renderNativeRacePage() {
   const host = document.getElementById("racePageWrap");
   if (!host) return;
@@ -14854,7 +15302,10 @@ function buildV455Top5DirectPickHtml(allRows, clk) {
             <span>👑 ${esc(dayTitle)}</span>
             ${strictTodayOnly ? `<span class="v460-cabin-pill">仅昨选T+1 · 零串票</span>` : ""}
           </div>
-          ${jumpTmrBtn}
+          <div style="display:inline-flex;gap:6px;align-items:center;" data-html2canvas-ignore="true">
+            <button type="button" class="v377-copy-btn" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;" onclick="event.stopPropagation();switchRoom('dip')">🎯 低吸专窗(${getDipHubPoolDataJs(rowsArr, curClk).badgeCnt}) ↗</button>
+            ${jumpTmrBtn}
+          </div>
         </div>
         <div class="v460-empty-today-box">
           <span>${esc(emptyMsg)}</span>
@@ -14981,6 +15432,7 @@ function buildV455Top5DirectPickHtml(allRows, clk) {
           <span style="font-size:10.8px;font-weight:800;color:#6ee7b7;">（${strictTodayOnly ? "仅昨选T+1 · " : ""}精选前${top3.length}仓各约1/3${fullOrdered.length > 3 ? ` · 池共${fullOrdered.length}只` : ""}）</span>
         </div>
         <div class="v455-top5-sub" data-html2canvas-ignore="true">
+          <button type="button" class="v377-copy-btn" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;" onclick="event.stopPropagation();switchRoom('dip')">🎯 低吸专窗(${getDipHubPoolDataJs(rowsArr, curClk).badgeCnt}) ↗</button>
           ${backupToggleBtn}
           ${(!curClk.isAfterHours && tomorrowPreviewCnt > 0) ? `<button type="button" class="v377-copy-btn" onclick="event.stopPropagation();scrollToV460TomorrowDesk(true)">🗓️ 明日(${tomorrowPreviewCnt})↓</button>` : ""}
           <button type="button" class="v377-copy-btn" onclick="event.stopPropagation();copySectionStocks('top5_direct')">📋 复制Top3</button>
@@ -15120,6 +15572,18 @@ function renderTable() {
 
   // Tab 3: 原生全屏 🏇 排雷榜
   const topG3Wrap = document.getElementById("topGolden3Wrap");
+  const dipWrapEl = document.getElementById("dipPageWrap");
+  if (ACTIVE_ROOM !== "dip" && dipWrapEl) { dipWrapEl.style.display = "none"; dipWrapEl.innerHTML = ""; }
+  if (ACTIVE_ROOM === "dip") {
+    if (topHoldWrap) { topHoldWrap.style.display = "none"; topHoldWrap.innerHTML = ""; }
+    if (topG3Wrap) { topG3Wrap.style.display = "none"; topG3Wrap.innerHTML = ""; }
+    if (hubWrap) { hubWrap.style.display = "none"; hubWrap.innerHTML = ""; }
+    if (singleWrap) { singleWrap.style.display = "none"; singleWrap.innerHTML = ""; }
+    if (dipWrapEl) dipWrapEl.style.display = "block";
+    renderDedicatedDipHubPage();
+    updateSelectUI();
+    return;
+  }
   if (ACTIVE_ROOM === "race") {
     if (topHoldWrap) { topHoldWrap.style.display = "none"; topHoldWrap.innerHTML = ""; }
     if (topG3Wrap) { topG3Wrap.style.display = "none"; topG3Wrap.innerHTML = ""; }
@@ -15389,7 +15853,8 @@ function renderTable() {
       <div class="v460-today-cabin-bar" id="secWrap_today_combat_desk">
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
           <span>🔥 上舱 · 今日(${esc(clk.wdName)})实盘操作舱</span>
-          <span class="v460-cabin-pill">仅昨选T+1可买 · 可用 ${yestTotalCnt}只${todayBlockedRows.length ? ` · 观察 ${todayBlockedRows.length}只` : ""}</span>
+          <span class="v460-cabin-pill">仅昨选T+1&amp;T+2可买 · 可用 ${yestTotalCnt}只${todayBlockedRows.length ? ` · 观察 ${todayBlockedRows.length}只` : ""}</span>
+          <button type="button" class="v460-cabin-pill" style="cursor:pointer;border-color:rgba(52,211,153,0.58);color:#6ee7b7;" data-html2canvas-ignore="true" onclick="switchRoom('dip')">🎯 集中低吸窗(${getDipHubPoolDataJs(allRows, clk).badgeCnt}) ↗</button>
         </div>
         <button type="button" class="v460-cabin-pill tmr" data-html2canvas-ignore="true" onclick="scrollToV460TomorrowDesk(true)">
           🗓️ 下舱·明日备战(${todayRows.length}净筹${tmrTop5Cnt ? `·预演Top${tmrTop5Cnt}` : ""}) ↓
@@ -15398,7 +15863,7 @@ function renderTable() {
 
     const buyNowBlock = buyNowRows.length
       ? `<div class="hub-sec-bar v36-bar-buy v374-foldable ${V374_BUY_FOLD_OPEN ? '' : 'folded'}" onclick="toggleV374BuyFold()">
-          <span>🟢 📅昨选 · 09:25 现价在带可买 (${buyNowRows.length}只)</span>
+          <span>🟢 📅今日现价在带可低吸 (${buyNowRows.length}只 · 含T+1主战/浅回踩/T+2洗盘)</span>
           <span class="hub-sec-sub" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span>09:25入带且现价仍在低吸区内 · 按 👑黄金三仓 ＞ R0 填满空仓</span>
             <button type="button" class="v377-copy-btn" data-html2canvas-ignore="true" onclick="event.stopPropagation();copySectionStocks('buy_now')">📋 复制本栏</button>
@@ -22282,6 +22747,9 @@ async function _hydrateEastmoneyForDiagCodes(codes) {
       vwap: em.vwap, vwapDistPct: vwDist, src: em.src || "东财今日+5日主力",
     };
     baseItem.isHold = Boolean(r && isHolding(r));
+    const _lwmB = _extractLwMetricsForRace(r);
+    baseItem.hasLw = _lwmB.hasLw; baseItem.apWan = _lwmB.apWan; baseItem.mpWan = _lwmB.mpWan; baseItem.apPct = _lwmB.apPct; baseItem.totPct = _lwmB.totPct;
+    baseItem.isDipStage = _lwmB.isDipStage; baseItem.isLwHardRed = _lwmB.isLwHardRed;
     const vd = _judgeEarlyRaceItem(baseItem, bj.mins);
     const fullItem = Object.assign(baseItem, vd, {
       verdictCls: vd.cls, verdictShort: vd.short, verdictLabel: vd.label, verdictPrio: vd.prio || 50,

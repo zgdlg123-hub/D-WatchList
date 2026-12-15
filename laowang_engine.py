@@ -707,17 +707,22 @@ def evaluate_laowang_three_layers(
     wave_diff = eval_intraday_wave_diff(pts)
 
     # V25.3 老王占实时成交额百分比科学定标（彻底告别旧版 mp>0&ap<0 或 55% 绝对金额一刀切误杀！）
+    is_dip_buy_stage = (stage in ("t1_buy", "t2_buy"))
     eff_right = (stage not in ("diag", "watchlist", "left_side")) if is_right_side is None else bool(is_right_side)
+    trap_mp_th = 4.0 if is_dip_buy_stage else cfg["trap_mp_min_pct"]
+    trap_ap_th = -3.5 if is_dip_buy_stage else cfg["trap_ap_max_pct"]
+    trap_div_th = -7.5 if is_dip_buy_stage else cfg["trap_div_max_pct"]
     is_trap_sci = bool(
         has_amt
         and mp_pct is not None and ap_pct is not None and div_pct is not None
-        and mp_pct >= cfg["trap_mp_min_pct"]
-        and ap_pct <= cfg["trap_ap_max_pct"]
-        and div_pct <= cfg["trap_div_max_pct"]
+        and mp_pct >= trap_mp_th
+        and ap_pct <= trap_ap_th
+        and div_pct <= trap_div_th
     )
 
     tier = "green"
     veto_reason = ""
+    is_dip_wash_ok = False
     if is_trap_sci:
         tier = "red"
         veto_reason = f"异常明拉暗砸（明盘{mp_pct:+.1f}% / 暗盘{ap_pct:+.1f}%，背离{div_pct:+.1f}%），触及防崩红线"
@@ -734,8 +739,23 @@ def evaluate_laowang_three_layers(
             veto_reason = f"跌破均价且主力重度出逃{fmt_wan_cn(tot)}" + (f"（暗{ap_pct:+.1f}% / 净{tot_pct:+.1f}%）" if tot_pct is not None else "")
         elif (tot_pct is not None and tot_pct <= cfg["t1_yellow_pct"]) or (ap < 0 and tot < 0):
             tier = "yellow"
+    elif is_dip_buy_stage:
+        # V47.1 水下低吸双轨豁免：T+1/T+2在-3.5%~-1.0%水下分歧回踩时浅绿暗盘属正常洗盘，仅重度出逃(暗<=-4.5%/净<=-5.5%/<=-1800万)才亮红灯否决
+        if (
+            (tot_pct is not None and tot_pct <= -5.5)
+            or (ap_pct is not None and ap_pct <= -4.5)
+            or (tot_pct is None and tot <= -1800.0)
+        ):
+            tier = "red"
+            veto_reason = (
+                f"水下低吸重度出逃（暗盘{ap_pct:+.1f}% / 净合计{tot_pct:+.1f}%，破-4.5%/-5.5%红线）"
+                if tot_pct is not None else f"水下主力大额净流出{fmt_wan_cn(tot)}"
+            )
+        elif ap < 0 or (tot_pct is not None and tot_pct < 0.0):
+            tier = "yellow"
+            is_dip_wash_ok = True
     elif eff_right:
-        # 右侧（四核波段 / 首板纯锁）：仅净<=-3.0%或暗盘<=-3.5%才触发异常红灯，正常洗盘归入黄灯不误杀！
+        # T0 选股拉升日保持暗盘负值零容忍，严防拉高出货
         if (
             (tot_pct is not None and tot_pct <= cfg["right_red_tot_pct"])
             or (ap_pct is not None and ap_pct <= cfg["right_red_ap_pct"])
@@ -748,11 +768,10 @@ def evaluate_laowang_three_layers(
             )
         elif ap < 0:
             tier = "red"
-            veto_reason = f"暗盘净流出{fmt_wan_cn(ap)}" + (f"（占成交{ap_pct:+.1f}%）" if ap_pct is not None else "") + "，移入拦截观察区"
+            veto_reason = f"T0拉升日暗盘净流出{fmt_wan_cn(ap)}" + (f"（占成交{ap_pct:+.1f}%）" if ap_pct is not None else "") + "，移入拦截观察区"
         elif tot_pct is not None and tot_pct < cfg["t0_green_min_pct"]:
             tier = "yellow"
     else:
-        # 左侧/通用选股（V42.1 暗盘负值零容忍：只要暗盘 ap < 0 自动归入红灯拦截箱，主推荐池只留红暗盘！）
         if (
             (tot_pct is not None and tot_pct <= cfg["left_red_tot_pct"])
             or (ap_pct is not None and ap_pct <= cfg["left_red_ap_pct"])
@@ -773,6 +792,9 @@ def evaluate_laowang_three_layers(
     if tier == "red":
         day_badge = f"🔴 异常主力出逃{pct_str}"
         day_text = f"🔴 {veto_reason}"
+    elif tier == "yellow" and is_dip_wash_ok:
+        day_badge = f"🌊 水下洗盘承接{pct_str}"
+        day_text = f"🌊 明盘{fmt_wan_cn(mp)} / 暗盘{fmt_wan_cn(ap)}，合计{fmt_wan_cn(tot)}{pct_str}（水下低吸浅绿洗盘豁免，未破-4.5%出逃线，放行低吸）"
     elif tier == "yellow":
         day_badge = f"🟡 正常洗盘分歧{pct_str}"
         day_text = f"🟡 明盘{fmt_wan_cn(mp)} / 暗盘{fmt_wan_cn(ap)}，合计{fmt_wan_cn(tot)}{pct_str}（正常洗盘缓冲带，未破异常红线，不误杀好形态）"
