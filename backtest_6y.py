@@ -31,7 +31,7 @@ import subprocess
 
 
 FRICTION_PCT = 0.20
-SHARD_MAGIC = "V474_P4_ANTI_GRIND_IGNITE_SHARD_V10"
+SHARD_MAGIC = "V474_P4_ANTI_GRIND_IGNITE_SHARD_V10R2"
 
 # 4段重叠窗口（最新 -> 最早，每段 < 510 交易日远低于腾讯 640 根上限；25天重叠用于 qfq 无缝连续性校准，含2019-06~2020全年筹码/年线预热）
 QQ_CHUNKS_6Y = [
@@ -2445,7 +2445,7 @@ def run_pure_merge(cli_cfg):
             print(f"⚠️ 分片读取跳过 {fp}: {e}", flush=True)
 
     if used_files == 0 or not seen_codes:
-        print("⚠️ 未检测到上游 V8 分片产物，启动单机直跑模式...", flush=True)
+        print(f"⚠️ 上游分片有效股数为 0 (used_files={used_files}, seen_codes={len(seen_codes)})，停止盲回退以免无依赖报错！", flush=True); return
         run_shard_or_standalone({
             "is_merge": False, "shard_idx": None, "total_shards": None,
             "workers": cli_cfg.get("workers", 28), "max_stocks": cli_cfg.get("max_stocks", 0),
@@ -2957,7 +2957,7 @@ def run_shard_or_standalone(cli_cfg):
         _pc_np = np.empty_like(_cl_np); _pc_np[0] = _cl_np[0]; _pc_np[1:] = _cl_np[:-1]
         _amp1 = np.where(_pc_np > 1e-6, (_hi_np - _lo_np) / np.maximum(_pc_np, 1e-6) * 100.0, 0.0)
         amp20_arr = pd.Series(_amp1).rolling(20, min_periods=5).mean().fillna(0.0).to_numpy().tolist()
-        h250_arr = pd.Series(_hi_np).rolling(250, min_periods=20).max().fillna(_hi_np).to_numpy().tolist()
+        h250_arr = pd.Series(_hi_np).rolling(250, min_periods=1).max().to_numpy().tolist()
         qfq_p1 = s["line_p1_zt_mask"].tolist()
         qfq_zt = s["zt"].tolist()
         qfq_bc = s["board_cnt"].tolist()
@@ -3680,7 +3680,9 @@ def run_shard_or_standalone(cli_cfg):
             c_orig = fut_to_code[fut]
             try:
                 res = fut.result()
-            except Exception:
+            except Exception as _ex_e1:
+                if len(retry_codes) < 5:
+                    print(f"⚠️ eval_one 异常 [{c_orig}]: {type(_ex_e1).__name__}: {_ex_e1}", flush=True)
                 retry_codes.append(c_orig)
                 continue
             if not res:
@@ -3705,7 +3707,9 @@ def run_shard_or_standalone(cli_cfg):
                 c2 = fut2_map[fut2]
                 try:
                     res2 = fut2.result()
-                except Exception:
+                except Exception as _ex_e2:
+                    if len(still_failed) < 5:
+                        print(f"⚠️ eval_one 补拉异常 [{c2}]: {type(_ex_e2).__name__}: {_ex_e2}", flush=True)
                     still_failed.append(c2)
                     continue
                 if res2 and res2[0] == "OK":
