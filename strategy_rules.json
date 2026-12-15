@@ -1,7 +1,7 @@
 {
-  "version": "V46.9_COMPROMISE_2SLOT_T2_BACKUP_SSOT",
-  "updated_at": "2026-12-15 07:12:00",
-  "description": "V46.9 主一辅二折中定案×2仓掐尖(各50%)×T+2洗盘空槽替补×红开跳水硬封堵：基于3278只主板6年真实2仓锁槽PK铁证，确立①09:25竞价直入浅水带🟢绿灯主战直买(第1优先) + ②微绿/平开(≤+0.3%~+0.5%)10:15/10:30前缩量浅回踩🟡黄灯可选替补(第2顺位) + ③高开>+0.5%砸绿跳水🚫全天红牌禁接；④新增T+2缩量洗盘二波空槽替补池(仅在T+1不满2仓时补位·配SW2两日快周转)；⑤解锁P1+P2跳空强首板共振(严锁-2.5%~-1.0%买带)+P2+P4双共振置顶，静默关停6年0触发的真牛盘中追高，全线统一SW3(+3.5%卖半保本)",
+  "version": "V47.0_DARK_EM_ORTHO_GATE_SSOT",
+  "updated_at": "2026-12-15 07:55:00",
+  "description": "V47.0 明暗盘×东财四维正交排雷×真拆单保护×隔夜暗盘零时差同步定案：①堵死单日<=-5.0%连续失血判雷盲区(无论5日正负一律第5梯队摘帽沉底)；②首创「🟢明洗暗吸·拆单锁筹」正交豁免(东财>-4.0%+5日主力>0+站稳均价+暗盘>=8%&全口径>=10%真吸筹保留皇冠)；③皇冠主仓保护锁(东财今日&5日双负或未获暗盘豁免的净流出自动让出👑黄金1~3仓)；④修复T+2跨日盘前距压基准锚定最新收盘价及盘前收盘破均价第4梯队识别；⑤打通laowang_history.json最新时间戳优先覆盖与前端盘口热同步，继承V46.9主一辅二2仓50%+T+2替补",
   "pools": {
     "S1A": {
       "name": "四核精锐·狙击主战",
@@ -205,6 +205,16 @@
   "em_flow_veto": {
     "enabled": true,
     "dump_pct": -5.0,
+    "huge_dump_wan": -2000.0,
+    "huge_dump_pct": -4.0,
+    "dual_neg_ban_crown": true,
+    "crown_ban_unrescued_outflow": true,
+    "dark_rescue_enabled": true,
+    "dark_rescue_max_em_outflow_pct": -4.0,
+    "dark_rescue_min_ap_pct": 8.0,
+    "dark_rescue_min_tot_pct": 10.0,
+    "dark_rescue_require_5d_pos": true,
+    "dark_rescue_require_vwap_hold": true,
     "overheat_pct": 15.0,
     "overheat_turn_pct": 15.0
   },
@@ -756,7 +766,7 @@
   },
   "v460_today_tomorrow_split_desk": {
     "enabled": true,
-    "gate_version": "Gate-V46.9",
+    "gate_version": "Gate-V47.0",
     "strict_zero_t0_fallback_in_today_top": true,
     "intraday_tomorrow_desk_default_collapsed": true,
     "after_hours_auto_expand_tomorrow": true,
@@ -769,7 +779,7 @@
   },
   "v462_top_summary_tab_switch": {
     "enabled": true,
-    "gate_version": "Gate-V46.9",
+    "gate_version": "Gate-V47.0",
     "topbar_single_row_compact": true,
     "golden_top3_pinned": true,
     "golden_top3_backup_toggle": true,
@@ -786,7 +796,7 @@
   },
   "v469_compromise_2slot_engine": {
     "enabled": true,
-    "gate_version": "Gate-V46.9",
+    "gate_version": "Gate-V47.0",
     "mode": "MAIN_AUCTION_OPT_MILD_PB_T2_BACKUP",
     "primary_slots": 2,
     "per_slot_pos_pct": 50,
@@ -813,5 +823,15 @@
       -1.0
     ],
     "true_bull_retired": true
+  },
+  "v470_dark_em_ortho_gate": {
+    "enabled": true,
+    "gate_version": "Gate-V47.0",
+    "unconditional_dump_pct": -5.0,
+    "dark_rescue_4dim": true,
+    "crown_ban_unrescued_outflow": true,
+    "preopen_latest_close_res_anchor": true,
+    "settled_vwap_broken_tier4": true,
+    "lw_history_newest_ts_priority": true
   }
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-audit_ssot.py — Gate-V46.9 全栈单一真源(SSOT)十关自动化打假门禁
-版本：V46.9_COMPROMISE_2SLOT_T2_BACKUP_SSOT
+audit_ssot.py — Gate-V47.0 全栈单一真源(SSOT)十关自动化打假门禁
+版本：V47.0_DARK_EM_ORTHO_GATE_SSOT
 覆盖：
   [1/10] 配置真源、Python AST 语法、HTML 占位符唯一与 <script>/JS 严格语法校验
   [2/10] 三端 DEFAULT_STRATEGY_RULES 100% 字节级一致与关键字段契约零残留扫描
@@ -219,7 +219,7 @@ def parse_semver(ver_str: str):
 
 
 def main():
-    print("审计目标[Gate-V46.9]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=build_android_project.py")
+    print("审计目标[Gate-V47.0]: rules=strategy_rules.json | core=core_v98.py | wd=watch_dashboard.py | html=dashboard_template.html | hold=hold_monitor.py | android=build_android_project.py")
 
     # =========================================================================
     # [1/10] 配置真源与前后端语法校验
@@ -232,7 +232,7 @@ def main():
         and "pools" in sr
         and "four_lines" in sr
         and isinstance(sr["four_lines"].get("lines"), dict)
-        and sr_ver.startswith("V46."),
+        and sr_ver.startswith("V47."),
         f"strategy_rules.json 结构完整 (version={sr_ver})",
     )
 
@@ -276,7 +276,7 @@ def main():
     # =========================================================================
     print("\n=== [2/10] 关键字段契约与三端 DEFAULT_STRATEGY_RULES 字节级一致性扫描 ===")
     check('"bbi"' in core_txt, "core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取")
-    check("COMPAT_SCHEMA_VERS" in wd_txt and "V46.9" in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V46.9")
+    check("COMPAT_SCHEMA_VERS" in wd_txt and "V47.0" in wd_txt, "watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V47.0")
     check("strategy_rules" in wd_txt, "watch_dashboard.py 已将 strategy_rules 打包下发至 data.json")
     check("STATE.strategy_rules" in html_txt or "getStrategyRules()" in html_txt, "dashboard_template.html 已挂载 STRATEGY_RULES 读取器")
     check(
@@ -292,7 +292,7 @@ def main():
     import core_v98
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
-    check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V46.9", f"core_v98.SYSTEM_VERSION 同步为 V46.9 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
+    check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V47.0", f"core_v98.SYSTEM_VERSION 同步为 V47.0 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
 
     # =========================================================================
     # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
@@ -406,7 +406,7 @@ def main():
         and "function hydrateStockLocalFast" in html_txt,
         "V42/V43/V46.2 唯一0~100评分大脑 + A股真实交易时钟 + 全站零打架契约 100% 就绪",
     )
-    check("SW3_MA5_H35" in hold_txt and "V46.9" in hold_txt, "hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 单一真源并同步 V46.9")
+    check("SW3_MA5_H35" in hold_txt and "V47.0" in hold_txt, "hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 单一真源并同步 V47.0")
 
     # =========================================================================
     # [7/10] V43.0 真六维 100 分单轨制 & V45.8/V45.9 黄金三仓(3主仓+2替补共5只)排座门禁
@@ -428,11 +428,11 @@ def main():
     v460_cfg = sr.get("v460_today_tomorrow_split_desk") or {}
     check(
         bool(v460_cfg.get("enabled"))
-        and v460_cfg.get("gate_version") in ("Gate-V46.0", "Gate-V46.1", "Gate-V46.9")
+        and v460_cfg.get("gate_version") in ("Gate-V46.0", "Gate-V46.1", "Gate-V47.0")
         and bool(v460_cfg.get("strict_zero_t0_fallback_in_today_top"))
         and bool(v460_cfg.get("intraday_tomorrow_desk_default_collapsed"))
         and v460_cfg.get("golden_slots_mode") == "TOP3_GOLDEN_PLUS_2BACKUP",
-        "strategy_rules.json 已固化 v460_today_tomorrow_split_desk 今明物理分舱 + 黄金三仓 + Gate-V46.9 契约",
+        "strategy_rules.json 已固化 v460_today_tomorrow_split_desk 今明物理分舱 + 黄金三仓 + Gate-V47.0 契约",
     )
     check(
         "function getTomorrowGoldenTop5CandidatesJs" in html_txt
@@ -447,7 +447,7 @@ def main():
     v462_cfg = sr.get("v462_top_summary_tab_switch") or {}
     check(
         bool(v462_cfg.get("enabled"))
-        and v462_cfg.get("gate_version") == "Gate-V46.9"
+        and v462_cfg.get("gate_version") == "Gate-V47.0"
         and bool(v462_cfg.get("topbar_single_row_compact"))
         and bool(v462_cfg.get("golden_top3_pinned"))
         and v462_cfg.get("top_summary_nav_mode") == "TOP_SUMMARY_3CARDS_TAB_SWITCH"
@@ -467,8 +467,8 @@ def main():
         and "v461-cockpit-strip" in html_txt
         and "toggleV461LineAccordion" not in html_txt
         and "setV461AllLinesExpand" not in html_txt
-        and '"schema_ver": "V46.9"' in wd_txt
-        and ">V46.9</span></h1>" in html_txt,
+        and '"schema_ver": "V47.0"' in wd_txt
+        and ">V47.0</span></h1>" in html_txt,
         "V46.7 顶部纯三线汇总导航(三线全部/P1+P2双剑 + P1/P2/P4三卡切票 + 一键直跑6年全量回测) × 精简单行顶栏 × 黄金Top3置顶全绿",
     )
 
@@ -491,10 +491,23 @@ def main():
         and "T2_WASH_BACKUP" in html_txt
         and "red_open_jump_hard_ban_pct" in html_txt
         and "red_open_jump_hard_ban_pct" in hold_txt,
-        "V46.9 主一辅二折中引擎(2主仓50% + 🟢竞价主战/🟡平开浅回踩 + 🚫>+0.5%红开跳水封堵 + 🔵T+2洗盘空槽替补SW2 + 关停0触发真牛追高)全栈对齐",
+        "V47.0 主一辅二折中引擎(2主仓50% + 🟢竞价主战/🟡平开浅回踩 + 🚫>+0.5%红开跳水封堵 + 🔵T+2洗盘空槽替补SW2 + 关停0触发真牛追高)全栈对齐",
     )
     check("10:15" in html_txt and "10:30" in html_txt and "真牛" in html_txt, "dashboard_template.html 已挂载 P1(10:15)/P2&P4(10:30) 过点死水自动熄灯锁与 6 重共振「🐂真牛随时买」引擎")
     check("10:30" in hold_txt and "真牛" in hold_txt, "hold_monitor.py 钉钉/微信守护已同步 10:30 低吸断电锁与 09:30~14:30 真牛随时买突破提醒")
+    v470_g = sr.get("v470_dark_em_ortho_gate") or {}
+    em_v = sr.get("em_flow_veto") or {}
+    check(
+        bool(v470_g.get("enabled"))
+        and bool(em_v.get("dark_rescue_enabled"))
+        and bool(em_v.get("crown_ban_unrescued_outflow"))
+        and "明洗暗吸·拆单锁筹" in html_txt
+        and "连续重度失血" in html_txt
+        and "isCrownBanned" in html_txt
+        and "_syncRepoLatestLaowangHistoryOnce" in html_txt
+        and 'str(h_ts or "") > str(lw_ts or "")' in wd_txt,
+        "V47.0 明暗盘×东财四维正交排雷(🟢明洗暗吸豁免 + 🟡双负让皇冠 + 🔴<=-5%连续失血沉底 + 隔夜暗盘零时差同步)全栈对齐",
+    )
     check("trade_ledger.json" in wd_txt and "trade_ledger.json" in html_txt, "watch_dashboard.py + dashboard_template.html 已打通「📒 实盘统计账本」逐笔改删与云端双账本同步")
 
     # =========================================================================
@@ -577,7 +590,7 @@ def main():
             print(f"  {idx}. {item}")
         sys.exit(1)
     else:
-        print("✅ Gate-V46.9 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")
+        print("✅ Gate-V47.0 十关全栈单一真源(SSOT)打假门禁 100% 全绿通过！准予上线！")
         sys.exit(0)
 
 

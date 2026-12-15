@@ -812,7 +812,7 @@ def eval_v454_dynamic_t1_zone_transition(code, nm, line_key, row_meta, pool_item
         anc_px = b_mid_px
         stop_px = round(anc_px * 0.970, 2)
         split_px = round(anc_px * 1.035, 2)
-    # V46.9 红开跳水硬封堵：09:25高开 > +0.5% 的票盘中翻绿砸入买带一律禁推回踩单，严防诱多单边出货锁槽！
+    # V47.0 红开跳水硬封堵：09:25高开 > +0.5% 的票盘中翻绿砸入买带一律禁推回踩单，严防诱多单边出货锁槽！
     if open_pct > max(buy_hi_pct, red_ban_pct):
         return None
     is_mild_pb_opt = bool(open_pct > buy_hi_pct)
@@ -1151,7 +1151,7 @@ def main():
     is_manual_test = bool(TEST_PUSH or EVENT_NAME == "workflow_dispatch")
     is_trading_today = (trade_date == today_str)
     if (not is_manual_test) and (not watch_codes) and not (is_trading_today and now_hm >= 15 * 60) and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
-        print(f"[{now_ts}] V46.9巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
+        print(f"[{now_ts}] V47.0巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
         return
 
     all_quote_codes = sorted(set(watch_codes + list(rows_by_code.keys())[:24]))
@@ -1377,7 +1377,7 @@ def main():
 
     if pending_msgs:
         pending_msgs.sort(key=lambda x: x[0], reverse=True)
-        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V46.9 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
+        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V47.0 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
         _g1_lvl = str(g3_gate.get("s1_gate_level") or ("GREEN" if g3_gate.get("allow_open") else "RED"))
         _g2_lvl = str(sh_macro.get("f05_gate_level") or ("GREEN" if sh_macro.get("f05_gate_ok") else "RED"))
         s1_st = "🟢绿灯全仓" if _g1_lvl == "GREEN" else ("🟡黄灯减半仓" if _g1_lvl == "YELLOW" else "🔴红锁停手")
@@ -1387,7 +1387,7 @@ def main():
             md_lines.append(f"#### {hd}\n{bd}\n")
         broadcast_alert(top_title, "\n".join(md_lines))
     else:
-        print(f"[{now_ts}] V46.9巡检完成：持仓 {len(holdings)} 只 / P4P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
+        print(f"[{now_ts}] V47.0巡检完成：持仓 {len(holdings)} 只 / P4P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
 
     if holdings_dirty:
         save_json(HOLDINGS_FILE, holdings)

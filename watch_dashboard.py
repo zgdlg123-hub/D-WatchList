@@ -1233,12 +1233,14 @@ def _fmt_lw_wan_py(v: float) -> str:
 
 
 def _get_last_nonzero_lw_from_hist(lw_hist: dict, code: str):
-    """V25.7 非开盘时段防清零兜底：从 laowang_history.json 取该股最后一笔非零明暗盘，绝不返回 0万/0万"""
+    """V47.0 隔夜暗盘零时差真源：同时比对 daily 收盘定稿与 intraday 轨迹，严格返回最新时间戳的非零明暗盘"""
     if not isinstance(lw_hist, dict):
         return None, None, ""
     node = (lw_hist.get("stocks") or {}).get(str(code or "").strip())
     if not isinstance(node, dict):
         return None, None, ""
+    candidates = []
+    intra_d = str(node.get("intraday_date") or "").strip()[:10]
     pts = node.get("intraday") or []
     for pt in reversed(pts):
         if not isinstance(pt, dict):
@@ -1246,7 +1248,10 @@ def _get_last_nonzero_lw_from_hist(lw_hist: dict, code: str):
         mp = v98.to_float(pt.get("mp"), 0.0)
         ap = v98.to_float(pt.get("ap"), 0.0)
         if abs(mp) >= 0.01 or abs(ap) >= 0.01:
-            return _fmt_lw_wan_py(mp), _fmt_lw_wan_py(ap), str(pt.get("ts") or "")
+            ts_s = str(pt.get("ts") or "").strip()
+            d_key = ts_s[:10] if len(ts_s) >= 10 and ts_s[4:5] == "-" else intra_d
+            candidates.append((d_key, ts_s, _fmt_lw_wan_py(mp), _fmt_lw_wan_py(ap), ts_s or d_key))
+            break
     daily = node.get("daily") or {}
     for dk in sorted(daily.keys(), reverse=True):
         rec = daily.get(dk) or {}
@@ -1255,8 +1260,15 @@ def _get_last_nonzero_lw_from_hist(lw_hist: dict, code: str):
         mp = v98.to_float(rec.get("bright_net"), 0.0)
         ap = v98.to_float(rec.get("dark_net"), 0.0)
         if abs(mp) >= 0.01 or abs(ap) >= 0.01:
-            return _fmt_lw_wan_py(mp), _fmt_lw_wan_py(ap), str(rec.get("ts") or dk)
-    return None, None, ""
+            dk_s = str(rec.get("date") or dk).strip()[:10]
+            ts_s = str(rec.get("ts") or dk_s).strip()
+            candidates.append((dk_s, ts_s, _fmt_lw_wan_py(mp), _fmt_lw_wan_py(ap), ts_s))
+            break
+    if not candidates:
+        return None, None, ""
+    candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    best = candidates[0]
+    return best[2], best[3], best[4]
 
 
 def load_prev_state(trade_date: str, allow_prev_day_lw: bool = True):
@@ -1367,7 +1379,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9")
+COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9", "V47.0")
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -1955,7 +1967,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     full_s2_picked.append((res, s2_by_code[c][1]))
 
     print(
-        f"✅ V46.9 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
+        f"✅ V47.0 纯三线直通选股完成 | P1首板[{fl_counts['P1_ZT_LOW']}] / P2跳空[{fl_counts['P2_GAP_K3']}] / "
         f"P4起势[{fl_counts['P4_QUAD_K3']}] ｜ 兼容四核[{len(s1_picked_codes)}] ｜ F05[{len(s2_by_code)}] ｜ 总入池 {len(all_picked_codes)} 只",
         flush=True,
     )
@@ -3187,12 +3199,15 @@ def main():
 
         # V25.7 同步并沉淀老王全周期轨迹：非开盘时段/遇 0万/0万 空包一律自动回退历史最后一笔有效非零暗盘，严禁出现 0！
         lw_mp, lw_ap, lw_ts = prev_lw.get(code, (None, None, ""))
-        if (lw_mp is None and lw_ap is None) or _is_zero_lw_pair_py(lw_mp, lw_ap):
-            h_mp, h_ap, h_ts = _get_last_nonzero_lw_from_hist(lw_hist, code)
-            if h_mp is not None or h_ap is not None:
-                lw_mp, lw_ap, lw_ts = h_mp, h_ap, h_ts
-            elif _is_zero_lw_pair_py(lw_mp, lw_ap):
-                lw_mp, lw_ap, lw_ts = None, None, ""
+        h_mp, h_ap, h_ts = _get_last_nonzero_lw_from_hist(lw_hist, code)
+        if (h_mp is not None or h_ap is not None) and (
+            (lw_mp is None and lw_ap is None)
+            or _is_zero_lw_pair_py(lw_mp, lw_ap)
+            or (str(h_ts or "") > str(lw_ts or ""))
+        ):
+            lw_mp, lw_ap, lw_ts = h_mp, h_ap, h_ts
+        elif _is_zero_lw_pair_py(lw_mp, lw_ap):
+            lw_mp, lw_ap, lw_ts = None, None, ""
         if lw_mp is not None or lw_ap is not None:
             lw_kept += 1
             if lw_ts and str(lw_ts) > lw_last_ts:
@@ -3515,7 +3530,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V46.9",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.0",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
