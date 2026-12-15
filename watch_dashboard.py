@@ -634,6 +634,118 @@ def eval_e3_emotion_gate_py(trade_date: str, market_breadth: dict, br_hist: list
     }
 
 
+def calc_next_trade_date_py(base_date_str: str, idx_map: dict = None) -> str:
+    """给定交易日(YYYY-MM-DD)，返回下一可执行交易日(优先查idx_map真实日历，否则跳过周末)"""
+    s = str(base_date_str or "").strip()[:10]
+    if not s:
+        return ""
+    if isinstance(idx_map, dict) and idx_map:
+        after = sorted(d for d in idx_map.keys() if str(d)[:10] > s)
+        if after:
+            return str(after[0])[:10]
+    try:
+        dt = datetime.date.fromisoformat(s) + datetime.timedelta(days=1)
+        while dt.isoweekday() >= 6:
+            dt += datetime.timedelta(days=1)
+        return dt.strftime("%Y-%m-%d")
+    except Exception:
+        return s
+
+
+def calc_prev_trade_date_py(base_date_str: str, idx_map: dict = None) -> str:
+    """给定交易日(YYYY-MM-DD)，返回上一交易日"""
+    s = str(base_date_str or "").strip()[:10]
+    if not s:
+        return ""
+    if isinstance(idx_map, dict) and idx_map:
+        before = sorted(d for d in idx_map.keys() if str(d)[:10] < s)
+        if before:
+            return str(before[-1])[:10]
+    try:
+        dt = datetime.date.fromisoformat(s) - datetime.timedelta(days=1)
+        while dt.isoweekday() >= 6:
+            dt -= datetime.timedelta(days=1)
+        return dt.strftime("%Y-%m-%d")
+    except Exception:
+        return s
+
+
+def resolve_item_exec_date_py(item: dict, idx_map: dict = None) -> str:
+    """唯一绝对执行日真源：优先读 item.exec_date，老数据自动按 signal_date 下一交易日无损迁移"""
+    if not isinstance(item, dict):
+        return ""
+    ex_d = str(item.get("exec_date") or "").strip()[:10]
+    if len(ex_d) == 10 and ex_d[4:5] == "-":
+        return ex_d
+    sig_d = str(
+        item.get("fl_signal_date")
+        or item.get("signal_date")
+        or item.get("sys2_signal_date")
+        or item.get("added_date")
+        or ""
+    ).strip()[:10]
+    if len(sig_d) == 10 and sig_d[4:5] == "-":
+        return calc_next_trade_date_py(sig_d, idx_map)
+    return ""
+
+
+def calc_dual_cutoff_clock_v476_py(trade_date: str, now_bj=None, idx_map=None) -> dict:
+    """V47.6+ A股双切点(09:15/15:00) + 绝对执行日(active_exec_date) 唯一时间状态机"""
+    import datetime as _dt
+    if now_bj is None:
+        now_bj = v98.get_bj_now()
+    wd_cn_map = {1: "周一", 2: "周二", 3: "周三", 4: "周四", 5: "周五", 6: "周六", 7: "周日"}
+    today_str = now_bj.strftime("%Y-%m-%d")
+    hm = now_bj.hour * 60 + now_bj.minute
+    td_str = str(trade_date or today_str)[:10]
+    try:
+        td_obj = _dt.date.fromisoformat(td_str)
+    except Exception:
+        td_obj = now_bj.date()
+    data_wd = td_obj.isoweekday()
+    now_wd = now_bj.isoweekday()
+
+    is_cal_workday = bool(1 <= now_wd <= 5)
+    is_holiday_closed = bool(is_cal_workday and hm >= 9 * 60 + 28 and td_str < today_str)
+    is_workday = bool(is_cal_workday and not is_holiday_closed)
+    is_virtual_auction = bool(is_workday and (9 * 60 + 15 <= hm < 9 * 60 + 25))
+    is_live_session = bool(is_workday and td_str == today_str and (9 * 60 + 25 <= hm < 15 * 60))
+    is_rest_prep = bool((not is_live_session) and (not is_virtual_auction))
+    session_state = "LIVE_COMBAT" if is_live_session else ("VIRTUAL_AUCTION" if is_virtual_auction else "REST_PREP")
+
+    if is_live_session or is_virtual_auction:
+        tgt_obj = now_bj.date()
+    elif is_cal_workday and hm < 9 * 60 + 15 and td_str < today_str:
+        tgt_obj = now_bj.date()
+    else:
+        base_d = max(td_obj, now_bj.date())
+        tgt_obj = base_d + _dt.timedelta(days=1) if (base_d == td_obj or now_wd >= 6 or hm >= 15 * 60 or is_holiday_closed) else base_d
+        while tgt_obj.isoweekday() >= 6:
+            tgt_obj += _dt.timedelta(days=1)
+
+    tgt_wd = tgt_obj.isoweekday()
+    tgt_str = tgt_obj.strftime("%Y-%m-%d")
+    next_exec_str = calc_next_trade_date_py(tgt_str, idx_map)
+    return {
+        "session_state": session_state,
+        "active_exec_date": tgt_str,
+        "next_exec_date": next_exec_str,
+        "data_date": td_str,
+        "data_wd": data_wd,
+        "data_wd_cn": wd_cn_map.get(data_wd, ""),
+        "data_label": f"{td_str[5:]}({wd_cn_map.get(data_wd, '')}{'盘中' if is_live_session else '收盘'})",
+        "target_date": tgt_str,
+        "target_wd": tgt_wd,
+        "target_wd_cn": wd_cn_map.get(tgt_wd, ""),
+        "target_label": ("今日盘中实时" if is_live_session else (f"虚拟竞价({wd_cn_map.get(tgt_wd, '')} {tgt_str[5:]}) 09:15~09:24" if is_virtual_auction else f"{wd_cn_map.get(tgt_wd, '')}({tgt_str[5:]}) 09:25")),
+        "is_rest_prep": is_rest_prep,
+        "is_virtual_auction": is_virtual_auction,
+        "is_live_session": is_live_session,
+        "is_pre_open_today": is_virtual_auction,
+        "is_holiday_closed": is_holiday_closed,
+    }
+
+
 def count_trade_days_between(d_old, d_new, idx_map):
     if not d_old or not d_new or d_old >= d_new:
         return 0
@@ -1680,6 +1792,9 @@ def refresh_reused_row_with_live(prev_row, rt, item, hold_info, lw_mp, lw_ap, lw
         row["intraday_last_hm"] = str(item.get("intraday_last_hm") or row.get("intraday_last_hm") or "")
         row["intraday_dropped_hm"] = str(item.get("intraday_dropped_hm") or "")
         row["intraday_hit_count"] = int(item.get("intraday_hit_count") or row.get("intraday_hit_count") or 0)
+        _ex_rr = resolve_item_exec_date_py(item, None)
+        if _ex_rr:
+            row["exec_date"] = _ex_rr
         if item.get("fl_signal_date"):
             row["fl_signal_date"] = item["fl_signal_date"]
     row["need_calc"] = False
@@ -1802,7 +1917,14 @@ def apply_t1_dip_watch_protection(res, item):
 def _append_live_quote_to_df(df, q):
     if df is None or df.empty or not q:
         return df
+    _qd_pre = str(q.get("date") or "").strip()[:10]
+    _qt_turn = float(q.get("turnover") or 0.0)
+    _qt_amt = float(q.get("amount") or 0.0)
     if q.get("is_pre_open") or float(q.get("vol") or 0.0) <= 0.0 or float(q.get("open") or 0.0) <= 0.0:
+        if _qt_turn > 0.0 and (not _qd_pre or _qd_pre == str(df["date"].iloc[-1])[:10]):
+            df.iloc[-1, df.columns.get_loc("turn_hist")] = _qt_turn
+            if _qt_amt > 0.0:
+                df.iloc[-1, df.columns.get_loc("amount")] = _qt_amt
         return df
     qd = q.get("date")
     if not qd:
@@ -1831,6 +1953,11 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     - 所有阈值与配额 100% 直读 strategy_rules.json.four_lines.lines.*.screener，改 1 处全栈自动联动。
     """
     use_box, use_gap, use_dragon, use_kw, use_prep = use_flags
+    _now_scr = v98.get_bj_now()
+    _hm_scr = _now_scr.hour * 60 + _now_scr.minute
+    if (1 <= _now_scr.isoweekday() <= 5) and (9 * 60 + 15 <= _hm_scr < 9 * 60 + 25):
+        print("09:15-09:24虚拟竞价态硬锁：禁止跑全主板选股，100%保护原池。", flush=True)
+        return [], [], {"auction_skip": True, "abort_merge": True, "market_breadth": None, "scan_ts": ""}
     if is_live_intraday and from_open <= 0:
         print("9:25-9:29集合竞价期跳过全主板扫描，保留原池。", flush=True)
         return [], [], {"auction_skip": True, "market_breadth": None, "scan_ts": ""}
@@ -1842,7 +1969,7 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     quotes = {}
     failed_batches = []
     with ThreadPoolExecutor(max_workers=24) as ex:
-        for b_syms, res in zip(batches, ex.map(v98.fetch_qt_batch, batches)):
+        for b_syms, res in zip(batches, ex.map(lambda b: v98.fetch_qt_batch(b, allow_pre_open=True), batches)):
             if res:
                 quotes.update(res)
             else:
@@ -1850,10 +1977,62 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
     if failed_batches:
         time.sleep(0.35)
         for b_syms in failed_batches:
-            res_retry = v98.fetch_qt_batch(b_syms)
+            res_retry = v98.fetch_qt_batch(b_syms, allow_pre_open=True)
             if res_retry:
                 quotes.update(res_retry)
 
+    _valid_mb_quotes = [
+        _qv for _qv in quotes.values()
+        if _is_mainboard_safe(_qv.get("code"))
+        and float(_qv.get("close") or 0.0) > 0.0
+        and float(_qv.get("prev_close") or 0.0) > 0.0
+        and ("退" not in str(_qv.get("name") or "").upper())
+    ]
+    if len(_valid_mb_quotes) < 2800:
+        print(f"🚨 [选股熔断保护] 全主板有效快照仅 {len(_valid_mb_quotes)} 只 (< 2800)，中止本次选股并100%保护原池！", flush=True)
+        return [], [], {"auction_skip": True, "abort_merge": True, "snapshot_incomplete": True, "valid_mb_cnt": len(_valid_mb_quotes), "market_breadth": None, "scan_ts": ""}
+    if not is_live_intraday:
+        _active_mb_cnt = sum(
+            1 for _qv in _valid_mb_quotes
+            if (not _qv.get("is_pre_open")) and float(_qv.get("vol") or 0.0) > 0.0 and float(_qv.get("amount") or 0.0) > 0.0
+        )
+        if _active_mb_cnt < 2500:
+            _lv_hyd = v98.get_local_vault()
+            _latest_td = max(idx_map.keys()) if isinstance(idx_map, dict) and idx_map else ""
+            _lv_max_d = str((_lv_hyd.manifest or {}).get("trade_date_max") or "") if _lv_hyd is not None else ""
+            if _lv_hyd is not None and _lv_max_d and (not _latest_td or _lv_max_d >= _latest_td):
+                _lv_hyd._ensure_recent_loaded(days=60)
+                _hyd_ok = 0
+                for _qv in _valid_mb_quotes:
+                    if (not _qv.get("is_pre_open")) and float(_qv.get("vol") or 0.0) > 0.0:
+                        continue
+                    _c_h = str(_qv.get("code") or "").strip()
+                    _gdf = _lv_hyd._kline_by_code.get(_c_h)
+                    if _gdf is not None and len(_gdf) >= 2:
+                        _r1 = _gdf.iloc[-1]
+                        _r0 = _gdf.iloc[-2]
+                        _c1 = round(float(_r1["close_raw"]), 2)
+                        _c0 = round(float(_r0["close_raw"]), 2)
+                        _qv["open"] = round(float(_r1["open_raw"]), 2)
+                        _qv["high"] = round(float(_r1["high_raw"]), 2)
+                        _qv["low"] = round(float(_r1["low_raw"]), 2)
+                        _qv["close"] = _c1
+                        _qv["prev_close"] = _c0
+                        _qv["vol"] = float(_r1["vol"] or 0.0)
+                        _qv["amount"] = float(_r1["amount"] or 0.0)
+                        _qv["date"] = str(_r1["date"])[:10]
+                        _qv["zt_price"] = int(_c0 * 1.10 * 100.0 + 0.5 + 1e-8) / 100.0 if _c0 > 0 else 0.0
+                        _qv["dt_price"] = int(_c0 * 0.90 * 100.0 + 0.5 + 1e-8) / 100.0 if _c0 > 0 else 0.0
+                        _ind_h = _lv_hyd.latest_indicators_by_code.get(_c_h) or {}
+                        _tn_h = float(_ind_h.get("turn_pct") or 0.0)
+                        if _tn_h > 0 and float(_qv.get("turnover") or 0.0) <= 0.0:
+                            _qv["turnover"] = round(_tn_h, 2)
+                        _qv["is_pre_open"] = False
+                        _hyd_ok += 1
+                print(f"🛡️ [盘前快照自愈] 腾讯盘前清零触发本地库回填：已无损恢复 {_hyd_ok} 只主板收盘快照({_lv_max_d})。", flush=True)
+            else:
+                print(f"🚨 [盘前熔断保护] 盘前有效成交快照仅 {_active_mb_cnt} 只且本地库({_lv_max_d})非最新({_latest_td})，中止选股保护原池！", flush=True)
+                return [], [], {"auction_skip": True, "abort_merge": True, "snapshot_incomplete": True, "valid_mb_cnt": _active_mb_cnt, "market_breadth": None, "scan_ts": ""}
     market_breadth = v98.calc_market_breadth(quotes)
     _today_zt_list = []
     for _qz in quotes.values():
@@ -1949,6 +2128,10 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
         if df.empty or len(df) < 65:
             return None
         df = _append_live_quote_to_df(df, q)
+        if (not is_live_intraday) and float(q.get("turnover") or 0.0) > 0.0 and len(df) > 0:
+            _qd_chk = str(q.get("date") or "").strip()[:10]
+            if (not _qd_chk) or (_qd_chk == str(df["date"].iloc[-1])[:10]):
+                df.iloc[-1, df.columns.get_loc("turn_hist")] = float(q["turnover"])
         mv = float(q.get("float_mv") or 50.0)
         peer_name, peer_map = v98.get_peer_benchmark(mv)
         s = v98.compute_v10_series(
@@ -2137,14 +2320,20 @@ def _is_t2_wash_backup_item_py(x: dict, trade_date: str, idx_map: dict) -> bool:
     return bool(sd0 and count_trade_days_between(sd0, trade_date, idx_map) == 2)
 
 
-def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map, clear_old_auto=False):
+def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map, clear_old_auto=False, market_clock=None):
     """
     V37.5 盘中15分钟自动选股 ＋ 昨选/今选双池分家 ＋ 掉队保留「旧」标签绝不淘汰：
     1) 实盘持仓、手动自选、一键智选、昨日T+1实战池(gap==1) 100% 永久保护，盘中绝不覆盖其昨选基准；
     2) 今日盘中曾选出但本轮刷新已不再命中的标的：严禁删除！自动标 intraday_status='OLD' 并记录首次/掉队时间；
     3) 仅清理超过 2 个交易日(gap>=2) 的远古自动选股。
     """
-    now_hm = v98.get_bj_now().strftime("%H:%M")
+    now_bj_m = v98.get_bj_now()
+    now_hm = now_bj_m.strftime("%H:%M")
+    _mclk_m = market_clock if isinstance(market_clock, dict) else calc_dual_cutoff_clock_v476_py(trade_date, now_bj=now_bj_m, idx_map=idx_map)
+    _sess_m = str(_mclk_m.get("session_state") or "REST_PREP")
+    _act_ex_m = str(_mclk_m.get("active_exec_date") or calc_next_trade_date_py(trade_date, idx_map))
+    _new_ex_m = calc_next_trade_date_py(trade_date, idx_map)
+    _prev_ex_m = calc_prev_trade_date_py(_act_ex_m, idx_map)
     hit_today_codes = set()
     for _s in (s1_items or []):
         _c = str(_s.get("code") or "").strip()
@@ -2155,13 +2344,21 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         if _c:
             hit_today_codes.add(_c)
 
+    if clear_old_auto and (not hit_today_codes) and _sess_m == "REST_PREP" and now_bj_m.hour < 9:
+        _ex_act_cnt = sum(1 for _x in (pool or []) if isinstance(_x, dict) and str(_x.get("source") or "").startswith("auto") and resolve_item_exec_date_py(_x, idx_map) == _act_ex_m)
+        if _ex_act_cnt >= 2:
+            print(f"🛡️ [凌晨零票保护] 本次凌晨选股命中0只，已自动保留原 {_act_ex_m} 定稿池({_ex_act_cnt}只)！", flush=True)
+            clear_old_auto = False
     kept = []
     for x in (pool or []):
         if not isinstance(x, dict) or not x.get("code"):
             continue
         code_x = str(x.get("code")).strip()
         is_prot = (x.get("source") in ("manual", "smart")) or (x.get("group") == "一键智选") or (v98.to_float(x.get("hold_cost"), 0.0) > 0)
-        is_prev_t1 = _is_prev_day_t1_item_py(x, trade_date, idx_map)
+        _it_ex_m = resolve_item_exec_date_py(x, idx_map)
+        if _it_ex_m and not x.get("exec_date"):
+            x["exec_date"] = _it_ex_m
+        is_prev_t1 = bool((_sess_m in ("LIVE_COMBAT", "VIRTUAL_AUCTION") and _it_ex_m == _act_ex_m) or (_sess_m == "REST_PREP" and _it_ex_m and _it_ex_m == _prev_ex_m))
         is_today_auto = (
             str(x.get("source") or "").startswith("auto")
             and (not is_prev_t1)
@@ -2209,7 +2406,8 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
     }
 
     def _stamp_today_active(rec: dict, s_obj: dict, fallback_line: str = ""):
-        is_y_t1 = _is_prev_day_t1_item_py(rec, trade_date, idx_map)
+        _rec_ex_m = resolve_item_exec_date_py(rec, idx_map)
+        is_y_t1 = bool(_sess_m in ("LIVE_COMBAT", "VIRTUAL_AUCTION") and _rec_ex_m == _act_ex_m)
         if is_y_t1:
             rec["pool_cohort"] = "YESTERDAY_T1"
             rec["today_rescan_hit"] = True
@@ -2221,6 +2419,7 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             rec["intraday_last_hm"] = now_hm
             return
         rec["pool_cohort"] = "TODAY_T0"
+        rec["exec_date"] = _new_ex_m
         rec["intraday_status"] = "ACTIVE"
         rec["intraday_first_hm"] = rec.get("intraday_first_hm") or now_hm
         rec["intraday_last_hm"] = now_hm
@@ -2504,7 +2703,11 @@ def attach_pre_launch_pool_to_state(state_obj: dict):
     state_obj["pre_launch_pool"] = pool_list[:16]
     return state_obj
 
-def calc_target_trade_clock_py(trade_date: str, now_bj=None) -> dict:
+def calc_target_trade_clock_py(trade_date: str, now_bj=None, idx_map=None) -> dict:
+    return calc_dual_cutoff_clock_v476_py(trade_date, now_bj=now_bj, idx_map=idx_map)
+
+
+def _legacy_calc_target_trade_clock_py(trade_date: str, now_bj=None) -> dict:
     """V42.0 A股真实交易时钟：严格区分【行情收盘基准日(data_date)】与【下一可执行作战日(target_date/target_wd)】"""
     import datetime as _dt
     if now_bj is None:
@@ -2549,7 +2752,7 @@ def calc_target_trade_clock_py(trade_date: str, now_bj=None) -> dict:
     }
 
 
-def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct, trade_date: str, idx_map: dict):
+def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct, trade_date: str, idx_map: dict, market_clock: dict = None):
     """V42.0 四线全集成统一元数据构造器（含50%/50%双挂单标尺 + 分线临压阈值 + 0~100封顶六图评分）"""
     fl_cfg = (v98.STRATEGY_RULES.get("four_lines") or {})
     lines_cfg = fl_cfg.get("lines") or {}
@@ -2560,9 +2763,13 @@ def build_v34_four_lines_meta(res: dict, item: dict, cur_px: float, day_open_pct
     hits = list((res or {}).get("four_lines_hits") or [])
     fl_sig_d = str((item or {}).get("fl_signal_date") or (item or {}).get("signal_date") or (item or {}).get("sys2_signal_date") or (item or {}).get("added_date") or "").strip()
     sig_gap_days = count_trade_days_between(fl_sig_d, trade_date, idx_map) if fl_sig_d else 0
-    is_fl_t1 = bool(fl_sig_d and sig_gap_days == 1)
+    _mclk_fl = market_clock if isinstance(market_clock, dict) else calc_dual_cutoff_clock_v476_py(trade_date, idx_map=idx_map)
+    _sess_fl = str(_mclk_fl.get("session_state") or "REST_PREP")
+    _act_ex_fl = str(_mclk_fl.get("active_exec_date") or "")
+    _item_ex_fl = resolve_item_exec_date_py(item or {}, idx_map)
+    is_fl_t1 = ((_item_ex_fl == _act_ex_fl) if _sess_fl in ("LIVE_COMBAT", "VIRTUAL_AUCTION") else (_item_ex_fl < _act_ex_fl)) if (_item_ex_fl and _act_ex_fl) else bool(fl_sig_d and sig_gap_days == 1)
     t2_cfg = ((v98.STRATEGY_RULES.get("v469_compromise_2slot_engine") or {}).get("t2_wash_backup") or {})
-    is_fl_t2 = bool(bool(t2_cfg.get("enabled", True)) and fl_sig_d and sig_gap_days == 2)
+    is_fl_t2 = (bool(bool(t2_cfg.get("enabled", True)) and _sess_fl in ("LIVE_COMBAT", "VIRTUAL_AUCTION") and _item_ex_fl < _act_ex_fl and sig_gap_days == 2) if (_item_ex_fl and _act_ex_fl) else bool(bool(t2_cfg.get("enabled", True)) and fl_sig_d and sig_gap_days == 2))
     is_today_saved = bool(fl_sig_d and fl_sig_d >= str(trade_date))
     saved_fl = str((item or {}).get("fl_line") or "").strip()
     saved_hits_list = list((item or {}).get("fl_hits_saved") or [])
@@ -2913,6 +3120,11 @@ def main():
 
     is_live_intraday = (trade_date == today_str) and (0 <= from_open < 240)
     time_phase = v98.get_time_phase(is_live_intraday, from_open)
+    market_clock = calc_dual_cutoff_clock_v476_py(trade_date, now_bj=now_bj, idx_map=idx_map)
+    session_state = str(market_clock.get("session_state") or "REST_PREP")
+    active_exec_date = str(market_clock.get("active_exec_date") or calc_next_trade_date_py(trade_date, idx_map))
+    next_exec_date = str(market_clock.get("next_exec_date") or calc_next_trade_date_py(active_exec_date, idx_map))
+    prev_exec_date = calc_prev_trade_date_py(active_exec_date, idx_map)
     vol_ratio = v98.expected_vol_ratio(from_open) if is_live_intraday else 1.0
 
     prev_lw, scan_ts, market_breadth, prev_lw_hub, prev_ind_map, prev_br_hist, prev_prof_map, prev_snap_map = load_prev_state(trade_date, allow_prev_day_lw=(not is_live_intraday))
@@ -3020,7 +3232,7 @@ def main():
         and (not ocr_info)
         and (not (is_live_intraday and from_open < 5))
     )
-    do_screen = (RUN_MODE == "screen_and_watch") or _auto_sched_screen
+    do_screen = ((RUN_MODE == "screen_and_watch") or _auto_sched_screen) and (session_state != "VIRTUAL_AUCTION")
     # V36.0 清旧建新：自动清理超过1个交易日的历史过期自动选股（严格保留全部实盘持仓、手动自选、一键智选与昨日T+1有效保护股）
     _v36_clean_pool = []
     _v36_purged_cnt = 0
@@ -3029,7 +3241,7 @@ def main():
             (v98.to_float(_px.get("hold_cost"), 0.0) > 0)
             or (_px.get("source") in ("manual", "smart"))
             or (_px.get("group") == "一键智选")
-            or (str(_px.get("added_date") or "") >= str(trade_date))
+            or bool(resolve_item_exec_date_py(_px, idx_map) >= active_exec_date) or bool(prev_exec_date and resolve_item_exec_date_py(_px, idx_map) == prev_exec_date)
             or (count_trade_days_between(str(_px.get("fl_signal_date") or _px.get("signal_date") or _px.get("sys2_signal_date") or _px.get("added_date") or ""), trade_date, idx_map) <= 1)
         )
         if _is_keep:
@@ -3053,7 +3265,7 @@ def main():
             market_breadth = stat["market_breadth"]
         if stat.get("scan_ts"):
             scan_ts = stat["scan_ts"]
-        if not stat.get("auction_skip"):
+        if (not stat.get("auction_skip")) and (not stat.get("abort_merge")):
             for s in s1_picked:
                 c = s["code"]
                 precomputed[c] = s
@@ -3065,7 +3277,7 @@ def main():
                 if "_df_ref" in res_s2:
                     precomputed_df[c] = res_s2.pop("_df_ref")
                 precomputed_s2[c] = [{k: v for k, v in h.items() if not str(k).startswith("_")} for h in hits_s2]
-            pool = merge_dual_screener_into_pool(pool, s1_picked, s2_picked_pairs, trade_date, idx_map, clear_old_auto=CLEAR_OLD_AUTO)
+            pool = merge_dual_screener_into_pool(pool, s1_picked, s2_picked_pairs, trade_date, idx_map, clear_old_auto=CLEAR_OLD_AUTO, market_clock=market_clock)
     elif (not diag_req_codes) and (not ocr_info):
         if is_breadth_cache_fresh(market_breadth, trade_date, now_bj, is_live_intraday, bool(fast_target_set), is_scheduled=(EVENT_NAME == "schedule")):
             print(f"⚡ 复用缓存市场广度：{market_breadth.get('label')}(涨{market_breadth.get('up_ratio')}%)，跳过3000股全盘扫描！", flush=True)
@@ -3669,7 +3881,7 @@ def main():
             "hold_strategy_id": hold_info["strategy_id"], "exit_profile": hold_info["exit_profile"],
             "board_cnt": int(res.get("board_cnt") or 0), "vol_ratio5": res.get("vol_ratio5"),
             "pool_cohort": (
-                "YESTERDAY_T1" if _is_prev_day_t1_item_py(item, trade_date, idx_map)
+                ("TODAY_T0" if resolve_item_exec_date_py(item, idx_map) >= active_exec_date else "YESTERDAY_T1") if (session_state == "REST_PREP" and resolve_item_exec_date_py(item, idx_map)) else (("YESTERDAY_T1" if resolve_item_exec_date_py(item, idx_map) == active_exec_date else ("TODAY_T0" if resolve_item_exec_date_py(item, idx_map) > active_exec_date else "T2_WASH_BACKUP")) if resolve_item_exec_date_py(item, idx_map) else ("YESTERDAY_T1" if _is_prev_day_t1_item_py(item, trade_date, idx_map) else "TODAY_T0")) if not is_manual
                 else ("MANUAL" if is_manual else str(item.get("pool_cohort") or "TODAY_T0"))
             ),
             "intraday_status": ("" if _is_prev_day_t1_item_py(item, trade_date, idx_map) else str(item.get("intraday_status") or ("ACTIVE" if str(item.get("source") or "").startswith("auto") else ""))),
@@ -3678,6 +3890,7 @@ def main():
             "intraday_dropped_hm": str(item.get("intraday_dropped_hm") or ""),
             "intraday_hit_count": int(item.get("intraday_hit_count") or 0),
             "fl_signal_date": str(item.get("fl_signal_date") or ""),
+            "exec_date": resolve_item_exec_date_py(item, idx_map),
             "added_date": item.get("added_date", trade_date), "tech_date": res.get("tech_date") or trade_date,
             "tech_ts": res.get("tech_ts") or now_full_ts, "tech_close": res.get("tech_close") or cur_px_now,
             "is_t1_dip_watch": is_t1_watch,
@@ -3749,7 +3962,7 @@ def main():
             "is_p4_elite_ov10": bool(res.get("is_p4_elite_ov10", False)),
             "p4_tier_badge": str(res.get("p4_tier_badge") or ""),
             "chart_verdicts": res.get("chart_verdicts") or {},
-            "four_lines": (_fl_m_row := build_v34_four_lines_meta(res, item, cur_px_now, day_open_pct_val, trade_date, idx_map)),
+            "four_lines": (_fl_m_row := build_v34_four_lines_meta(res, item, cur_px_now, day_open_pct_val, trade_date, idx_map, market_clock=market_clock)),
             "unified_badge": (_ub_m_row := build_v364_unified_badge_py(res, _fl_m_row, diag_6d_obj, lw_3layer, now_bj=now_bj, trade_date=trade_date)),
             "unified_verdict": (lambda _pri, _pl: (
                 lambda _b_anc, _f_res, _is_nh, _up_sp, _nr_v, _dip_v: (
@@ -3899,7 +4112,7 @@ def main():
         "is_live_auction": bool(is_live_intraday),
     }
     for _rw in rows:
-        if v98.to_float(_rw.get("hold_cost"), 0.0) > 0 or str(_rw.get("intraday_status") or "").upper() == "OLD":
+        if v98.to_float(_rw.get("hold_cost"), 0.0) > 0 or str(_rw.get("intraday_status") or "").upper() == "OLD" or (session_state == "REST_PREP" and str(_rw.get("exec_date") or "")[:10] and str(_rw.get("exec_date") or "")[:10] < active_exec_date):
             continue
         _flm = _rw.get("four_lines") if isinstance(_rw.get("four_lines"), dict) else {}
         _opv = _rw.get("day_open_pct")
@@ -3962,7 +4175,10 @@ def main():
         "sys3_count": sum(1 for _r in rows if _r.get("sys3_active")),
         "both_count": both_cnt,
         "four_lines_summary": _fl_sum,
-        "market_clock": calc_target_trade_clock_py(trade_date, now_bj=now_bj),
+        "session_state": session_state,
+        "active_exec_date": active_exec_date,
+        "next_exec_date": next_exec_date,
+        "market_clock": market_clock,
         "black_swan_count": bs_cnt,
         "last_ocr_codes": last_ocr_codes,
         "rows": rows,

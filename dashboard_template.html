@@ -7930,7 +7930,7 @@ function _dwlBaseEnvFp() {
   const srSig = _getRuleQuickSig(getStrategyRules());
   const rm = (typeof ACTIVE_ROOM !== "undefined") ? ACTIVE_ROOM : "hold";
   const md = (typeof V25_ACTIVE_MODE !== "undefined") ? V25_ACTIVE_MODE : "";
-  return `${clk.bj.date}|${clk.bj.mins}|${clk.isVirtualAuction ? 1 : 0}${clk.isLiveAuction ? 1 : 0}${clk.isPreAuction ? 1 : 0}|${st.trade_date || ""}|${st.sh_close || ""}|${st.sh_pct || ""}|${st.sh_open_pct ?? ""}|${st.z1k_open_pct ?? ""}|${mg}|${srSig}|${rm}|${md}`;
+  return `${clk.bj.date}|${clk.bj.mins}|${clk.sessionState || ""}|${clk.activeExecDate || ""}|${clk.isVirtualAuction ? 1 : 0}${clk.isLiveAuction ? 1 : 0}${clk.isPreAuction ? 1 : 0}|${st.trade_date || ""}|${st.active_exec_date || ""}|${st.sh_close || ""}|${st.sh_pct || ""}|${st.sh_open_pct ?? ""}|${st.z1k_open_pct ?? ""}|${mg}|${srSig}|${rm}|${md}`;
 }
 function _dwlRowFp(r) {
   if (!r) return "null";
@@ -8088,6 +8088,8 @@ function getPreOpenAnchorPriceJs(r) {
   return Number(r.price || r.tech_close || getCanonicalRefCloseJs(r) || r.prev_close || 0);
 }
 
+function _calcNextWorkdayStrJs(ymd) { const s = String(ymd || "").slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return ""; try { const dt = new Date(s + "T00:00:00Z"); if (isNaN(dt.getTime())) return ""; dt.setUTCDate(dt.getUTCDate() + 1); while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6) dt.setUTCDate(dt.getUTCDate() + 1); return dt.toISOString().slice(0, 10); } catch (_) { return ""; } }
+function getRowExecDateJs(r) { if (!r) return ""; const ex = String(r.exec_date || "").slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(ex)) return ex; const sd = String(r.fl_signal_date || r.signal_date || r.sys2_signal_date || r.added_date || r.tech_date || "").slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(sd)) { const rds = (typeof STATE !== "undefined" && STATE && Array.isArray(STATE.recent_trade_dates)) ? STATE.recent_trade_dates : []; const nxt = rds.find(d => String(d || "").slice(0, 10) > sd); return nxt ? String(nxt).slice(0, 10) : _calcNextWorkdayStrJs(sd); } return ""; }
 function getRowPoolCohort(r) {
   if (!r) return "TODAY_T0";
   if (isHolding(r)) return "HOLDING";
@@ -8096,7 +8098,7 @@ function getRowPoolCohort(r) {
   const stateTd = String((STATE && STATE.trade_date) || "").slice(0, 10);
   const fl = getRowFourLinesInfo(r);
   const sigDate = String(r.fl_signal_date || r.signal_date || r.sys2_signal_date || r.added_date || "").slice(0, 10);
-  if (r.pool_cohort === "T2_WASH_BACKUP" || (r.four_lines && r.four_lines.is_t2_raw)) return "T2_WASH_BACKUP";
+  const _axCoh = String(clk.activeExecDate || clk.targetDateStr || "").slice(0, 10); const _rxCoh = getRowExecDateJs(r); if (_rxCoh && _axCoh) { if (clk.isAfterHours) return (_rxCoh >= _axCoh) ? "TODAY_T0" : "YESTERDAY_T1"; if (_rxCoh === _axCoh) return "YESTERDAY_T1"; if (_rxCoh > _axCoh) return "TODAY_T0"; return "T2_WASH_BACKUP"; } if (r.pool_cohort === "T2_WASH_BACKUP" || (r.four_lines && r.four_lines.is_t2_raw)) return "T2_WASH_BACKUP";
   if (r.pool_cohort === "YESTERDAY_T1") { if (clk.isWorkday && todayStr && stateTd && stateTd < todayStr && sigDate && sigDate < stateTd) return "T2_WASH_BACKUP"; return "YESTERDAY_T1"; }
   if (r.pool_cohort === "TODAY_T0") {
     if (clk.isWorkday && todayStr && sigDate && sigDate < todayStr) return "YESTERDAY_T1";
@@ -8123,7 +8125,7 @@ function isDipExecutionStageRowJs(r) {
   );
   if (!hasStrat) return false;
   const pc = String(r.pool_cohort || "");
-  if (pc === "T2_WASH_BACKUP" || (rawFl && (rawFl.is_t2_raw || rawFl.is_t2_wash))) return true;
+  const _clkDip = getCanonicalMarketClock(); if (_clkDip.isAfterHours) return false; const _axDip = String(_clkDip.activeExecDate || _clkDip.targetDateStr || "").slice(0, 10); const _rxDip = getRowExecDateJs(r); if (_rxDip && _axDip) return _rxDip <= _axDip; if (pc === "T2_WASH_BACKUP" || (rawFl && (rawFl.is_t2_raw || rawFl.is_t2_wash))) return true;
   if (pc === "YESTERDAY_T1" || (rawFl && rawFl.is_t1) || r.is_t1_dip_watch || r.sys2_t1_watch) return true;
   const clk = getCanonicalMarketClock();
   if (clk.isAfterHours) return false;
@@ -8205,7 +8207,7 @@ function getFourLinesRule() {
 function getCanonicalMarketClock() {
   const _bjFast = getBjNow();
   const _tdFast = String((typeof STATE !== "undefined" && STATE && STATE.trade_date) || "").slice(0, 10);
-  const _clkCk = `${_bjFast.date}|${_bjFast.mins}|${_tdFast}`;
+  const _axFast = String((typeof STATE !== "undefined" && STATE && STATE.active_exec_date) || "").slice(0, 10); const _clkCk = `${_bjFast.date}|${_bjFast.mins}|${_tdFast}|${_axFast}`;
   if (_clkCk === _DWL_CLK_KEY && _DWL_CLK_VAL) {
     return _DWL_CLK_VAL.bj === _bjFast ? _DWL_CLK_VAL : Object.assign({}, _DWL_CLK_VAL, { bj: _bjFast });
   }
@@ -8220,7 +8222,7 @@ function getCanonicalMarketClock() {
   const isWorkday = Boolean(isCalWorkday && !isHolidayClosed);
   const isVirtualAuction = Boolean(isWorkday && bj.mins >= 9 * 60 + 15 && bj.mins < 9 * 60 + 25);
   const isLiveAuction = Boolean(isWorkday && bj.mins >= 9 * 60 + 25 && bj.mins < 15 * 60);
-  const isPreAuction = Boolean(isWorkday && bj.mins < 9 * 60 + 25);
+  const isPreAuction = isVirtualAuction; const sessionState = isLiveAuction ? "LIVE_COMBAT" : (isVirtualAuction ? "VIRTUAL_AUCTION" : "REST_PREP");
   const isAfterHours = !isLiveAuction && !isPreAuction;
 
   // 精确推算数据基准日星期(dataDow)与下一可执行作战日(targetDateStr / nextTradeDow)
@@ -8238,7 +8240,7 @@ function getCanonicalMarketClock() {
   try {
     const baseStr = (dataDate > bj.date) ? dataDate : bj.date;
     const tObj = new Date(baseStr + "T00:00:00Z");
-    if (!isLiveAuction && !isPreAuction) {
+    const _isEarlyPre915 = Boolean(isCalWorkday && bj.mins < 9 * 60 + 15 && (!stateTd || stateTd < bj.date)); if (!isLiveAuction && !isPreAuction && !_isEarlyPre915) {
       tObj.setUTCDate(tObj.getUTCDate() + 1);
     }
     while (tObj.getUTCDay() === 0 || tObj.getUTCDay() === 6) {
@@ -8251,7 +8253,7 @@ function getCanonicalMarketClock() {
     nextTradeDow = (isoDow >= 5 && !isLiveAuction && !isPreAuction) ? 1 : (isoDow >= 6 ? 1 : (isAfterHours ? (isoDow === 5 ? 1 : isoDow + 1) : isoDow));
   }
   const nextWdName = wdNames[nextTradeDow] || "";
-  const targetShortDate = targetDateStr ? targetDateStr.slice(5) : "";
+  const _srvAx = String((typeof STATE !== "undefined" && STATE && STATE.active_exec_date) || "").slice(0, 10); const _srvSs = String((typeof STATE !== "undefined" && STATE && STATE.session_state) || ""); if (/^\d{4}-\d{2}-\d{2}$/.test(_srvAx) && _srvSs === sessionState) { targetDateStr = _srvAx; try { const _so = new Date(_srvAx + "T00:00:00Z"); if (!isNaN(_so.getTime())) { const _sw = _so.getUTCDay(); nextTradeDow = _sw === 0 ? 7 : _sw; } } catch (_) {} } const activeExecDate = targetDateStr; const targetShortDate = targetDateStr ? targetDateStr.slice(5) : "";
   const targetLabel = isLiveAuction
     ? `今日(${wdNames[isoDow]})盘中实时`
     : (isPreAuction ? `今早(${wdNames[isoDow]} ${targetShortDate}) 09:25` : `${nextWdName}(${targetShortDate}) 09:25`);
@@ -8262,7 +8264,7 @@ function getCanonicalMarketClock() {
     targetDateStr, targetShortDate, targetLabel,
     nextTradeDow, nextWdName: targetShortDate ? `${nextWdName}(${targetShortDate})` : nextWdName,
     nextWdPure: nextWdName,
-    isWorkday, isHolidayClosed, isVirtualAuction, isLiveAuction, isPreAuction, isAfterHours,
+    sessionState, activeExecDate, isRestPrep: isAfterHours, isWorkday, isHolidayClosed, isVirtualAuction, isLiveAuction, isPreAuction, isAfterHours,
   };
   })();
   _DWL_CLK_KEY = _clkCk;
@@ -8302,11 +8304,11 @@ function getRowFourLinesInfo(r) {
   const todayStr = clk.bj && clk.bj.date ? clk.bj.date : "";
   const stateTradeDate = String((STATE && STATE.trade_date) || (r && r.tech_date) || "").slice(0, 10);
   const sigDate = String((r && (r.fl_signal_date || r.signal_date || r.sys2_signal_date || r.tech_date)) || stateTradeDate || "").slice(0, 10);
-  const isT2Raw = Boolean((raw && raw.is_t2_raw) || (r && r.pool_cohort === "T2_WASH_BACKUP"));
+  const _axFl0 = String(clk.activeExecDate || clk.targetDateStr || "").slice(0, 10); const _rxFl0 = getRowExecDateJs(r); const isT2Raw = (_rxFl0 && _axFl0) ? Boolean(!clk.isAfterHours && _rxFl0 < _axFl0) : Boolean((raw && raw.is_t2_raw) || (r && r.pool_cohort === "T2_WASH_BACKUP"));
   const isT2Wash = Boolean(isT2Raw && (!raw || raw.is_t2_wash !== false) && !(raw && raw.t2_fail_reason));
   const t2FailReason = String((raw && raw.t2_fail_reason) || "");
   const isRolledT1Today = Boolean(!isT2Raw && clk.isWorkday && todayStr && sigDate && sigDate < todayStr);
-  const isT1Flag = Boolean(!isT2Raw && ((raw && raw.is_t1) || isRolledT1Today || (r && (r.is_t1_dip_watch || r.sys2_t1_watch)))); const _liveQdFl = String((r && r._live_quote_date) || "").slice(0, 10); const quoteRolledAfterSig = _liveQdFl ? Boolean(sigDate && _liveQdFl > sigDate) : Boolean(stateTradeDate && sigDate && stateTradeDate > sigDate); const _liveZtAfterSig = Boolean(quoteRolledAfterSig && !clk.isVirtualAuction && (Boolean(r && r.is_zt) || Number((r && r.change_pct) || 0) >= 9.5));
+  const isT1Flag = (_rxFl0 && _axFl0) ? Boolean(!isT2Raw && (clk.isAfterHours ? (_rxFl0 < _axFl0) : (_rxFl0 === _axFl0))) : Boolean(!isT2Raw && ((raw && raw.is_t1) || isRolledT1Today || (r && (r.is_t1_dip_watch || r.sys2_t1_watch)))); const _liveQdFl = String((r && r._live_quote_date) || "").slice(0, 10); const quoteRolledAfterSig = _liveQdFl ? Boolean(sigDate && _liveQdFl > sigDate) : Boolean(stateTradeDate && sigDate && stateTradeDate > sigDate); const _liveZtAfterSig = Boolean(quoteRolledAfterSig && !clk.isVirtualAuction && !clk.isAfterHours && (Boolean(r && r.is_zt) || Number((r && r.change_pct) || 0) >= 9.5));
   const refClose = getCanonicalRefCloseJs(r, isT1Flag || isT2Raw);
   const opPct = (!clk.isVirtualAuction && r && r.day_open_pct != null && Number.isFinite(Number(r.day_open_pct))) ? Number(r.day_open_pct) : null;
   const checkDow = clk.isLiveAuction ? clk.isoDow : clk.nextTradeDow;
@@ -16907,7 +16909,7 @@ function renderTable() {
       tmrAllCnt
     );
 
-    const tomorrowCabinBlock = `
+    const tomorrowCabinBlock = clk.isVirtualAuction ? "" : `
       <div class="v460-tmr-cabin ${V460_TOMORROW_DESK_OPEN ? '' : 'is-collapsed'}" id="secWrap_tomorrow_prep_desk">
         <div class="v460-tmr-hd" onclick="toggleV460TomorrowDeskFold()">
           <div class="v460-tmr-title">

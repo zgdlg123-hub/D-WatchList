@@ -1148,14 +1148,14 @@ def merge_dual_to_vault_df(code: str, df_qfq: pd.DataFrame, df_raw: pd.DataFrame
             "high_raw": r_al["high"].to_numpy(dtype=np.float64),
             "low_raw": r_al["low"].to_numpy(dtype=np.float64),
             "close_raw": c_raw,
-            "open_qfq": q_al["open"].to_numpy(dtype=np.float32),
-            "high_qfq": q_al["high"].to_numpy(dtype=np.float32),
-            "low_qfq": q_al["low"].to_numpy(dtype=np.float32),
-            "close_qfq": c_qfq.astype(np.float32),
+            "open_qfq": q_al["open"].to_numpy(dtype=np.float64),
+            "high_qfq": q_al["high"].to_numpy(dtype=np.float64),
+            "low_qfq": q_al["low"].to_numpy(dtype=np.float64),
+            "close_qfq": c_qfq.astype(np.float64),
             "vol": r_al["vol"].to_numpy(dtype=np.float64),
             "amount": r_al["amount"].to_numpy(dtype=np.float64),
             "turn_hist": r_al["turn_hist"].to_numpy(dtype=np.float32) if "turn_hist" in r_al.columns else np.full(len(common_dates), np.nan, dtype=np.float32),
-            "adj_factor": adj_f.astype(np.float32),
+            "adj_factor": adj_f.astype(np.float64),
         }
     )
     out = compute_stock_flags(out, is_curr_st=is_curr_st)
@@ -1309,7 +1309,7 @@ def apply_ex_dividend_scales_to_history(vault_dir: Path, scale_map: dict, exclud
             continue
         factors = df_y.loc[mask, "code"].map(scale_map).to_numpy(dtype=np.float64)
         for col in ("open_qfq", "high_qfq", "low_qfq", "close_qfq", "adj_factor"):
-            df_y.loc[mask, col] = (df_y.loc[mask, col].to_numpy(dtype=np.float64) * factors).astype(np.float32)
+            df_y.loc[mask, col] = (df_y.loc[mask, col].to_numpy(dtype=np.float64) * factors).astype(np.float64)
         atomic_write_parquet(df_y, fp)
         touched_files.append(fp.name)
     return touched_files
@@ -1709,10 +1709,10 @@ class LocalMarketVault:
         df_qfq = pd.DataFrame(
             {
                 "date": g["date"].astype(str),
-                "open": g["open_qfq"].astype(np.float64),
-                "high": g["high_qfq"].astype(np.float64),
-                "low": g["low_qfq"].astype(np.float64),
-                "close": g["close_qfq"].astype(np.float64),
+                "open": np.round(g["open_qfq"].to_numpy(dtype=np.float64), 4),
+                "high": np.round(g["high_qfq"].to_numpy(dtype=np.float64), 4),
+                "low": np.round(g["low_qfq"].to_numpy(dtype=np.float64), 4),
+                "close": np.round(g["close_qfq"].to_numpy(dtype=np.float64), 4),
                 "vol": g["vol"].astype(np.float64),
                 "amount": g["amount"].astype(np.float64),
                 "turn_hist": g["turn_hist"].astype(np.float64),
@@ -2008,7 +2008,7 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
                 if m_cur.any():
                     facs = df_cur_yr.loc[m_cur, "code"].map(ex_div_scales).to_numpy(dtype=np.float64)
                     for col in ("open_qfq", "high_qfq", "low_qfq", "close_qfq", "adj_factor"):
-                        df_cur_yr.loc[m_cur, col] = (df_cur_yr.loc[m_cur, col].to_numpy(dtype=np.float64) * facs).astype(np.float32)
+                        df_cur_yr.loc[m_cur, col] = (df_cur_yr.loc[m_cur, col].to_numpy(dtype=np.float64) * facs).astype(np.float64)
             apply_ex_dividend_scales_to_history(vault_dir, ex_div_scales, exclude_year=cur_year)
 
         inc_all = pd.concat(new_frames, ignore_index=True)

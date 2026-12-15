@@ -355,7 +355,11 @@ def run_auction_brief() -> int:
         if fl.get("promoted_2b") or (primary == "P1_ZT_LOW" and int(fl.get("board_cnt") or r.get("board_cnt") or 0) >= 2):
             continue
         cohort = str(r.get("pool_cohort") or "")
-        if cohort not in (target_cohort, "T2_WASH_BACKUP") and code not in custom_watch:
+        row_exec = str(r.get("exec_date") or "").strip()[:10]
+        if row_exec:
+            if row_exec != today_str and cohort != "T2_WASH_BACKUP" and code not in custom_watch:
+                continue
+        elif cohort not in (target_cohort, "T2_WASH_BACKUP") and code not in custom_watch:
             continue
         uv = r.get("unified_verdict") or {}
         if uv.get("is_blocked") and code not in custom_watch:
