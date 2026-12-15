@@ -2,14 +2,14 @@
   "version": "V31.6",
   "records": [
     {
-      "id": "HOLD_2026-12-14_603439",
+      "id": "TRD_1797318784426_603439",
       "code": "603439",
       "name": "三力制药",
-      "status": "OPEN",
+      "status": "CLOSED",
       "buy_date": "2026-12-14",
       "buy_price": 9.302,
-      "sell_date": "",
-      "sell_price": null,
+      "sell_date": "2026-12-15",
+      "sell_price": 9.23,
       "last_price": 9.23,
       "peak_price": 9.49,
       "max_pct": 2.02,
@@ -17,8 +17,9 @@
       "net_pct": -0.97,
       "strategy": "正交高频启·4日撑压闭环(盘中-3.0%硬损/+3%抬保本/触压或+6%高抛)",
       "is_test": false,
-      "note": "在持实时追踪中",
-      "updated_at": "2026-12-15 15:11:52"
+      "note": "实盘止损平仓",
+      "updated_at": "2026-12-15 15:11:52",
+      "closed_at": "2026-12-15 15:13:04"
     },
     {
       "id": "TRD_1797228526067_001393",
@@ -308,5 +309,5 @@
       "closed_at": "2026-12-04 10:43:06"
     }
   ],
-  "updated_at": "2026-12-15 15:11:52"
+  "updated_at": "2026-12-15 15:13:07"
 }
