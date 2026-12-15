@@ -521,6 +521,119 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
     }
 
 
+WEAK_IND_KEYWORDS_V476 = ("机械", "电子器件")
+
+
+def is_weak_industry_v476_py(ind: str) -> bool:
+    s = str(ind or "").strip()
+    return any(k in s for k in WEAK_IND_KEYWORDS_V476)
+
+
+def eval_e3_emotion_gate_py(trade_date: str, market_breadth: dict, br_hist: list) -> dict:
+    """
+    V47.6+ E3 情绪总闸（6年384组全主板样本外盲测总冠军 C2_V0_H0_E3 · 6/6年全红 · MaxDD -16.6%）：
+    - 优先读取 market_data_vault/market_breadth_6y.parquet 补齐近5日完整宽度序列
+    - CLIMAX3（连续3日上涨>=58%或涨停>=60）：停买防接最后一棒（6年盲测PF仅0.42）
+    - ICE_BREAK（前1~3日曾现冰点/跌停>=20/涨比<=32% 且今日转暖涨比>=45%&跌停<15）：优先重拳出击
+    - RETREAT（跌停>=15或涨比<35% 且非冰点破局）：退潮期空仓防守
+    """
+    hist_map = {}
+    try:
+        v_bp = os.path.join(os.environ.get("DWL_VAULT_DIR", "market_data_vault"), "market_breadth_6y.parquet")
+        if os.path.isfile(v_bp):
+            _bdf = v98.pd.read_parquet(v_bp)
+            if _bdf is not None and len(_bdf) > 0:
+                _bdf = _bdf.sort_values("date").tail(10)
+                for _r in _bdf.to_dict(orient="records"):
+                    _d = str(_r.get("date") or "")[:10]
+                    if _d:
+                        hist_map[_d] = {
+                            "date": _d,
+                            "up_ratio": v98.to_float(_r.get("up_ratio"), 50.0),
+                            "dt_cnt": int(v98.to_float(_r.get("dt_cnt"), 0.0)),
+                            "zt_cnt": int(v98.to_float(_r.get("zt_cnt"), 0.0)),
+                            "is_ice_point": bool(_r.get("is_ice_point", False)),
+                        }
+    except Exception:
+        pass
+
+    for _b in (br_hist or []):
+        if isinstance(_b, dict) and _b.get("date"):
+            _d = str(_b["date"])[:10]
+            _old = hist_map.get(_d) or {}
+            hist_map[_d] = {
+                "date": _d,
+                "up_ratio": v98.to_float(_b.get("up_ratio"), _old.get("up_ratio", 50.0)),
+                "dt_cnt": int(v98.to_float(_b.get("dt_cnt"), _old.get("dt_cnt", 0.0))),
+                "zt_cnt": int(v98.to_float(_b.get("zt_cnt"), len(_b.get("zt_codes") or []) or _old.get("zt_cnt", 0))),
+                "is_ice_point": bool(_b.get("is_ice_point", _old.get("is_ice_point", False))),
+            }
+
+    mb = market_breadth or {}
+    td = str(trade_date or "")[:10]
+    if td and mb.get("up_ratio") is not None:
+        _old = hist_map.get(td) or {}
+        _ur_now = v98.to_float(mb.get("up_ratio"), 50.0)
+        _dt_now = int(v98.to_float(mb.get("dt_cnt"), _old.get("dt_cnt", 0.0)))
+        _zt_now = int(v98.to_float(mb.get("zt_cnt"), len(mb.get("zt_codes") or []) or _old.get("zt_cnt", 0)))
+        hist_map[td] = {
+            "date": td,
+            "up_ratio": _ur_now,
+            "dt_cnt": _dt_now,
+            "zt_cnt": _zt_now,
+            "is_ice_point": bool(mb.get("is_freeze") or _dt_now >= 25 or _ur_now <= 30.0),
+        }
+
+    ordered = [hist_map[k] for k in sorted(hist_map.keys()) if (not td or k <= td)][-6:]
+    cur = ordered[-1] if ordered else {"up_ratio": 50.0, "dt_cnt": 0, "zt_cnt": 0, "is_ice_point": False}
+    up_r = float(cur["up_ratio"])
+    dt_c = int(cur["dt_cnt"])
+    zt_c = int(cur["zt_cnt"])
+
+    def _is_hot(x):
+        return float(x.get("up_ratio", 50.0)) >= 58.0 or int(x.get("zt_cnt", 0)) >= 60
+
+    is_climax3 = bool(len(ordered) >= 3 and _is_hot(ordered[-1]) and _is_hot(ordered[-2]) and _is_hot(ordered[-3]))
+    had_recent_ice = any(
+        bool(p.get("is_ice_point") or int(p.get("dt_cnt", 0)) >= 20 or float(p.get("up_ratio", 50.0)) <= 32.0)
+        for p in ordered[:-1][-3:]
+    )
+    is_ice_break = bool(had_recent_ice and up_r >= 45.0 and dt_c < 15)
+    is_retreat = bool(dt_c >= 15 or up_r < 35.0)
+
+    if is_climax3:
+        regime, allow_buy = "CLIMAX3", False
+        label = "🔴高潮第3天·停买防接棒"
+        banner = f"🔴 **E3情绪总闸拦截【高潮第3天】**（连续3日普涨/涨停潮 · 6年盲测PF仅0.42）：**今日全线停买防接最后一棒！**"
+    elif is_ice_break:
+        regime, allow_buy = "ICE_BREAK", True
+        label = "🔥冰点次日破局·6/6全红窗"
+        banner = f"🔥 **E3黄金窗口【冰点次日破局】**（昨涨{up_r:.1f}% / 跌停{dt_c}家 · 6年严苛滑点6/6全红）：**优先主战出击！**"
+    elif is_retreat:
+        regime, allow_buy = "RETREAT", False
+        label = "🔴退潮防守期·空仓控回撤"
+        banner = f"🔴 **E3情绪总闸拦截【退潮防守期】**（昨涨{up_r:.1f}% / 跌停{dt_c}家）：**建议今日空仓管住手，严控回撤！**"
+    else:
+        regime, allow_buy = "NORMAL", True
+        label = "🟢常规暖盘·纯09:25竞价主战"
+        banner = f"🟢 **E3情绪正常暖盘**（昨涨{up_r:.1f}% / 跌停{dt_c}家 / 涨停{zt_c}家）：严守纯 09:25 竞价直入带纪律。"
+
+    return {
+        "version": "E3_V476_PURE0925",
+        "regime": regime,
+        "allow_buy": allow_buy,
+        "label": label,
+        "banner": banner,
+        "up_ratio": round(up_r, 1),
+        "dt_cnt": dt_c,
+        "zt_cnt": zt_c,
+        "is_climax3": is_climax3,
+        "is_ice_break": is_ice_break,
+        "is_retreat": is_retreat,
+        "history_days_used": len(ordered),
+    }
+
+
 def count_trade_days_between(d_old, d_new, idx_map):
     if not d_old or not d_new or d_old >= d_new:
         return 0
@@ -2659,7 +2772,7 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
         "win_pct": win_pct,
         "win_str": win_str,
         "dd_cn": dd_cn,
-        "overlays": overlays[:1],
+        "overlays": (overlays[:1] + (["⚠️机械/电件弱势"] if is_weak_industry_v476_py(str((res or {}).get("real_industry") or "")) else []) + (["💎轻套优选"] if (v98.to_float((res or {}).get("ov05_pct"), 99.0) <= 15.0 and r0 >= 52.0) else []))[:2], "weak_ind_warn": is_weak_industry_v476_py(str((res or {}).get("real_industry") or "")), "is_elite_ov15": bool(v98.to_float((res or {}).get("ov05_pct"), 99.0) <= 15.0 and r0 >= 52.0),
         "loss_warn": bool(is_loss),
     }
 
@@ -2988,7 +3101,7 @@ def main():
                 pass
         up_now = float(market_breadth["up_ratio"])
         br_hist = [x for x in br_hist if x["date"] != trade_date]
-        br_hist.append({"date": trade_date, "up_ratio": up_now, "zt_codes": market_breadth.get("zt_codes") or []})
+        br_hist.append({"date": trade_date, "up_ratio": up_now, "dt_cnt": int(market_breadth.get("dt_cnt") or 0), "zt_cnt": int(market_breadth.get("zt_cnt") or len(market_breadth.get("zt_codes") or [])), "is_ice_point": bool(market_breadth.get("is_freeze", False)), "zt_codes": market_breadth.get("zt_codes") or []})
         br_hist = sorted(br_hist, key=lambda x: x["date"])[-5:]
         recent3 = [float(x["up_ratio"]) for x in br_hist[-3:]]
         ma3_val = round(sum(recent3) / len(recent3), 1) if recent3 else up_now
@@ -2998,6 +3111,22 @@ def main():
             env_txt = "冰点" if market_breadth.get("is_freeze") else ("分化" if market_breadth.get("is_diverge") else "暖盘")
 
     g3_gate = v98.check_g3_macro_gate(idx_info=idx_info, market_breadth=market_breadth, now_bj=now_bj)
+    e3_emotion_gate = eval_e3_emotion_gate_py(trade_date, market_breadth, br_hist)
+    if isinstance(g3_gate, dict):
+        g3_gate["e3_emotion_gate"] = e3_emotion_gate
+        if not e3_emotion_gate.get("allow_buy", True):
+            _e3_why = str(e3_emotion_gate.get("label") or "🔴E3情绪总闸停买")
+            g3_gate["gate_level"] = "RED"
+            g3_gate["s1_gate_level"] = "RED"
+            g3_gate["allow_open"] = False
+            for _rk in ("hard_reasons", "lock_reasons"):
+                _rl = list(g3_gate.get(_rk) or [])
+                if _e3_why not in _rl:
+                    _rl.insert(0, _e3_why)
+                g3_gate[_rk] = _rl
+            env_txt = _e3_why
+        elif e3_emotion_gate.get("regime") == "ICE_BREAK":
+            env_txt = "🔥冰点破局(6/6全红窗)"
     if isinstance(g3_gate, dict) and isinstance(g3_gate.get("lock_reasons"), list):
         g3_gate["lock_reasons"] = [str(x).replace("MA3 ", "3日均").replace("MA3", "3日均") for x in g3_gate["lock_reasons"]]
     sh_macro = calc_sh_macro_lines(idx_map, idx_info["close"], market_breadth=market_breadth, now_bj=now_bj)
@@ -3593,7 +3722,7 @@ def main():
             "has_fatal_risk": bool(res.get("has_fatal_risk", False)),
             "bad_red_tags": res.get("bad_red_tags") or [],
             "bad_red_reasons": res.get("bad_red_reasons") or [],
-            "bad_yellow_tags": res.get("bad_yellow_tags") or [],
+            "bad_yellow_tags": (list(res.get("bad_yellow_tags") or []) + (["⚠️弱势行业(机械/电件·慎/减半)"] if is_weak_industry_v476_py(real_ind) else []) + (["💎轻套优选(ov≤15%)"] if (v98.to_float((deep_audit_full or {}).get("ov_0_5_pct"), v98.to_float(res.get("ov05_pct"), 99.0)) <= 15.0 and float(res.get("r0_score") or 0.0) >= 52.0) else [])), "weak_ind_warn": is_weak_industry_v476_py(real_ind), "is_elite_ov15": bool(v98.to_float((deep_audit_full or {}).get("ov_0_5_pct"), v98.to_float(res.get("ov05_pct"), 99.0)) <= 15.0 and float(res.get("r0_score") or 0.0) >= 52.0),
             "blocked_reason": res.get("blocked_reason", ""),
             "lw_mingpan": lw_mp, "lw_anpan": lw_ap,
             "lw_total": (round(float(mp_w or 0.0) + float(ap_w or 0.0), 2) if (mp_w is not None or ap_w is not None) else None),
@@ -3795,7 +3924,7 @@ def main():
         "version": str(v98.STRATEGY_RULES.get("version") or "V42.3_PURE_3SWORDS_D1_SSOT"),
         "strategy_rules": v98.STRATEGY_RULES,
         "update_time": now_str,
-        "recent_consec_losses": recent_consec_losses,
+        "recent_consec_losses": recent_consec_losses, "e3_emotion_gate": e3_emotion_gate, "live_entry_mode": "PURE_0925_AUCTION_E3_V476",
         "trade_date": trade_date,
         "tech_date": trade_date,
         "tech_ts": now_full_ts,

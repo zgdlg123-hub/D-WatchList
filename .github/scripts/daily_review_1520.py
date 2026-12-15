@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-D-WatchList V4 交易日 15:20 自动盘后复盘结算引擎 (Module 3B)
+D-WatchList V4.5 交易日 15:20 自动盘后复盘结算引擎 (对齐纯09:25竞价主战 × E3情绪总闸 × 频控重试)
 - 纯 Python 标准库，~2 秒完成
-- 自动核算昨日入选标的今日的真实开盘、最低、最高、收盘表现与按纪律低吸估算盈亏
-- 生成 docs/daily_review_latest.json（供 V4 谷歌云端中枢自动追加写入 Google 表格《每日自动复盘账本》）
-- 同步生成 docs/daily_review_latest.txt（自动收割进云盘报告池）并推送微信复盘总结
+- 仅将「✅纯竞价命中」（09:25 一步到位落入买带）计入实盘纪律胜率；盘中回踩标为「⚪盘中回踩(已降级不入场)」
+- 生成 docs/daily_review_latest.json 与 docs/daily_review_latest.txt 并推送微信（含 38s 频控重试）
 """
 
 import json
 import os
 import sys
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -33,7 +33,7 @@ def code_to_tx(code: str) -> str:
 def fetch_tx_quotes(codes: list[str]) -> dict[str, dict]:
     if not codes:
         return {}
-    tx_syms = list(dict.fromkeys(code_to_tx(c) for c in codes))
+    tx_syms = list(dict.fromkeys(code_to_tx(c) for c in codes if str(c).strip()))
     out: dict[str, dict] = {}
     for i in range(0, len(tx_syms), 40):
         batch = tx_syms[i : i + 40]
@@ -86,14 +86,21 @@ def send_pushplus(token: str, title: str, content: str) -> bool:
     req = urllib.request.Request(
         url, data=payload, headers={"Content-Type": "application/json; charset=utf-8"}, method="POST"
     )
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            res = json.loads(resp.read().decode("utf-8", errors="replace"))
-            print(f"[PushPlus] code={res.get('code')} msg={res.get('msg', '')}")
-            return res.get("code") == 200
-    except Exception as exc:
-        print(f"[PushPlus] 发送异常: {exc}")
-        return False
+    for att in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                res = json.loads(resp.read().decode("utf-8", errors="replace"))
+            code = res.get("code")
+            print(f"[PushPlus] att={att + 1}/3 code={code} msg={res.get('msg', '')}")
+            if code == 200:
+                return True
+            if att < 2:
+                time.sleep(38)
+        except Exception as exc:
+            print(f"[PushPlus] att={att + 1}/3 发送异常: {exc}")
+            if att < 2:
+                time.sleep(20)
+    return False
 
 
 def load_json_safe(path: Path, default):
@@ -138,6 +145,9 @@ def run_daily_review() -> int:
         return 0
 
     review_date = sh_q.get("date") or str(data.get("trade_date") or today_str)
+    e3_gate = data.get("e3_emotion_gate") if isinstance(data.get("e3_emotion_gate"), dict) else {}
+    e3_regime = str(e3_gate.get("regime") or "NORMAL")
+    e3_allow = bool(e3_gate.get("allow_buy", True))
 
     t1_rows = []
     for r in rows:
@@ -187,21 +197,24 @@ def run_daily_review() -> int:
         buy_hi = round(prev_c * (1.0 + hi_pct / 100.0), 2)
 
         entry_px = None
-        if open_pct > 0.5:
+        if not e3_allow:
+            hit_label = f"🛑E3停买({e3_regime})"
+            note = "今日触发E3情绪总闸，按纪律空仓观望"
+        elif open_pct > 0.5:
             hit_label = "🚫高开弃买"
             note = f"开盘{open_pct:+.2f}%超红线，按纪律弃买"
-        elif open_pct < -3.5:
-            hit_label = "⛔核按钮弃买"
-            note = f"深水低开{open_pct:+.2f}%，按纪律避险"
+        elif open_pct < lo_pct:
+            hit_label = "⛔低开破带弃买"
+            note = f"深水低开{open_pct:+.2f}%破下沿，按纪律避险"
         elif lo_pct <= open_pct <= hi_pct:
-            hit_label = "✅竞价命中"
+            hit_label = "✅纯竞价命中"
             entry_px = open_px
         elif low_px <= buy_hi and low_px >= buy_lo * 0.995:
-            hit_label = "🟡回踩命中"
-            entry_px = buy_hi
+            hit_label = "⚪盘中回踩(不入场)"
+            note = f"开盘{open_pct:+.2f}%未进带，盘中回踩已降级不入场"
         else:
             hit_label = "⚪未触买带"
-            note = f"全天最低{low_px:.2f}未落入{buy_lo:.2f}~{buy_hi:.2f}"
+            note = f"开盘{open_pct:+.2f}%未落入{buy_lo:.2f}~{buy_hi:.2f}"
 
         est_pnl = 0.0
         if entry_px is not None and entry_px > 0:
@@ -211,13 +224,13 @@ def run_daily_review() -> int:
             if est_pnl > 0:
                 hit_wins += 1
             if max_from_entry >= 3.5:
-                note = f"⚡触+3.5%卖半保本(盘中最高{max_from_entry:+.2f}%)"
+                note = f"⚡纯竞价入场·盘中最高{max_from_entry:+.2f}%(次日盯+3.5%卖半)"
             elif est_pnl > 0:
-                note = f"低吸收阳({est_pnl:+.2f}%)"
+                note = f"纯竞价低吸收阳({est_pnl:+.2f}%)"
             elif est_pnl <= -3.0:
-                note = f"尾盘触-3%止损线({est_pnl:+.2f}%)"
+                note = f"纯竞价水下偏弱({est_pnl:+.2f}%·次日盯-3%/-6.5%防线)"
             else:
-                note = f"水下震荡持有({est_pnl:+.2f}%)"
+                note = f"纯竞价震荡持有({est_pnl:+.2f}%)"
 
         sheet_rows.append(
             {
@@ -245,9 +258,10 @@ def run_daily_review() -> int:
     sum_pnl = round(sum(hit_pnls), 2) if hit_cnt > 0 else 0.0
 
     payload = {
-        "version": "V4.0",
+        "version": "V4.5_PURE_0925_E3",
         "review_date": review_date,
         "generated_at": now_str,
+        "e3_regime": e3_regime,
         "summary": {
             "total_tracked": len(sheet_rows),
             "hit_count": hit_cnt,
@@ -272,9 +286,9 @@ def run_daily_review() -> int:
     hist_path.write_text(json.dumps(hist, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     lines = [
-        f"### 📊 15:20 自动复盘结算 ({review_date})",
+        f"### 📊 15:20 纯竞价自动复盘结算 ({review_date} · E3={e3_regime})",
         f"- **结算时间**：{now_str}",
-        f"- **昨选复盘统计**：共追踪 **{len(sheet_rows)}** 只 ｜ 买带命中 **{hit_cnt}** 只 ｜ 命中胜率 **{win_rate:.1f}%** ｜ 平均盈亏 **{avg_pnl:+.2f}%**",
+        f"- **昨选纯竞价统计**：共追踪 **{len(sheet_rows)}** 只 ｜ 纯竞价命中 **{hit_cnt}** 只 ｜ 日内收红率 **{win_rate:.1f}%** ｜ 平均 **{avg_pnl:+.2f}%**",
         "",
         "#### 明细清单（已自动准备回写 Google 表格账本）",
     ]
@@ -282,7 +296,7 @@ def run_daily_review() -> int:
         for sr in sheet_rows:
             pnl_s = f"{sr['est_pnl_pct']:+.2f}%" if sr["est_pnl_pct"] != "" else "未入场"
             lines.append(
-                f"- **{sr['name']} (`{sr['code']}`)** [{sr['strategy_line']}]：{sr['hit_label']} ｜ 开{sr['open_pct']:+.2f}% / 高{sr['high_pct']:+.2f}% / 收{sr['close_px']:.2f} ｜ 纪律估算 **{pnl_s}**（{sr['review_note']}）"
+                f"- **{sr['name']} (`{sr['code']}`)** [{sr['strategy_line']}]：{sr['hit_label']} ｜ 开{sr['open_pct']:+.2f}% / 高{sr['high_pct']:+.2f}% / 收{sr['close_px']:.2f} ｜ 当日浮盈 **{pnl_s}**（{sr['review_note']}）"
             )
     else:
         lines.append("- 今日无昨选纯三线标的待结算。")
@@ -294,7 +308,7 @@ def run_daily_review() -> int:
 
     raw_token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
     if raw_token:
-        title = f"📊 15:20复盘({review_date})：命中{hit_cnt}只 胜率{win_rate:.0f}% 均{avg_pnl:+.2f}%"
+        title = f"📊 15:20纯竞价复盘({review_date})：命中{hit_cnt}只 胜率{win_rate:.0f}% 均{avg_pnl:+.2f}%"
         for tok in [t.strip() for t in raw_token.replace(";", ",").split(",") if t.strip()]:
             send_pushplus(tok, title, report_md)
     else:
