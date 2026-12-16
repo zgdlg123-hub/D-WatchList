@@ -1,0 +1,50 @@
+{
+  "version": "V48.0_PURE_0925_M1_PLUS",
+  "review_date": "2026-12-16",
+  "generated_at": "2026-12-16 23:27:15 CST",
+  "e3_regime": "RETREAT",
+  "summary": {
+    "total_tracked": 2,
+    "hit_count": 1,
+    "win_count": 0,
+    "win_rate_pct": 0.0,
+    "avg_pnl_pct": -0.92,
+    "sum_pnl_pct": -0.92
+  },
+  "rows": [
+    {
+      "review_date": "2026-12-16",
+      "signal_date": "2026-12-15",
+      "strategy_line": "P1首板回踩",
+      "code": "603200",
+      "name": "上海洗霸",
+      "prev_close": 46.16,
+      "open_px": 45.69,
+      "open_pct": -1.02,
+      "low_px": 43.94,
+      "hit_label": "✅纯竞价命中",
+      "high_px": 47.86,
+      "high_pct": 3.68,
+      "close_px": 45.27,
+      "est_pnl_pct": -0.92,
+      "review_note": "⚡纯竞价入场·盘中最高+4.75%(次日盯+3.5%卖半)"
+    },
+    {
+      "review_date": "2026-12-16",
+      "signal_date": "2026-12-15",
+      "strategy_line": "P1首板回踩",
+      "code": "603637",
+      "name": "镇海股份",
+      "prev_close": 10.98,
+      "open_px": 10.93,
+      "open_pct": -0.46,
+      "low_px": 10.36,
+      "hit_label": "⚪未触买带",
+      "high_px": 11.08,
+      "high_pct": 0.91,
+      "close_px": 10.53,
+      "est_pnl_pct": "",
+      "review_note": "开盘-0.46%未落入10.71~10.87"
+    }
+  ]
+}
