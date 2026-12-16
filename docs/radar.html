@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>FlowRadar V1.0 · 独立全市场主力意图与实时买卖预警台</title>
+<title>FlowRadar V1.1 · 独立全市场主力意图与主动吃单校准雷达</title>
 <script>
 (function(){
   try {
@@ -232,13 +232,15 @@ html[data-theme="apple_ios"] .h-btn.pry, html[data-theme="capybara_lulu"] .h-btn
 }
 .hunter-drawer.show { display: block; }
 .hunter-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 7px; margin-top: 8px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 7px; margin-top: 8px;
 }
 .h-card {
   background: var(--inset); border: 1px solid var(--border-sub); border-radius: 9px;
-  padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; cursor: pointer;
+  padding: 8px 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; cursor: pointer;
 }
 .h-card:hover { border-color: var(--gold); }
+.h-card.true-pry { border-color: rgba(34, 229, 139, 0.55); background: rgba(16, 185, 129, 0.07); }
+.h-card.passive-trap { border-color: rgba(255, 77, 90, 0.36); opacity: 0.85; }
 
 /* Filter Tabs */
 .pool-bar {
@@ -357,6 +359,18 @@ html[data-theme="apple_ios"] .f-verdict-box.buy, html[data-theme="capybara_lulu"
 html[data-theme="apple_ios"] .f-verdict-box.sell, html[data-theme="capybara_lulu"] .f-verdict-box.sell, html[data-theme="smartisan_os"] .f-verdict-box.sell,
 html[data-theme="apple_ios"] .f-verdict-box.ban, html[data-theme="capybara_lulu"] .f-verdict-box.ban, html[data-theme="smartisan_os"] .f-verdict-box.ban { color: #991b1b; background: #fee2e2; }
 
+.reconcile-bar {
+  margin-top: 8px; padding: 8px 11px; border-radius: 10px;
+  background: rgba(248, 207, 92, 0.06); border: 1px dashed var(--border);
+  font-size: 11.2px; line-height: 1.52; color: var(--txt-2);
+}
+.reconcile-bar.trap {
+  background: rgba(239, 68, 68, 0.12); border: 1.2px solid rgba(248, 113, 113, 0.65); color: #fecaca;
+}
+html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu"] .reconcile-bar.trap, html[data-theme="smartisan_os"] .reconcile-bar.trap {
+  background: #fee2e2; color: #991b1b;
+}
+
 .gauge-grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 9px;
 }
@@ -430,7 +444,7 @@ html[data-theme="apple_ios"] .f-verdict-box.ban, html[data-theme="capybara_lulu"
     <div class="top-r1">
       <div class="brand">
         <span class="brand-t">📡 FlowRadar 主力意图实时雷达</span>
-        <span class="ver-pill"><span class="live-dot"></span>V1.0 · 0老王依赖·全市场独立引擎</span>
+        <span class="ver-pill"><span class="live-dot"></span>V1.1 · 主动吃单校准·识破跌停假流入</span>
         <span id="pollStatusLbl" class="num" style="font-size:10.6px;color:var(--txt-3);font-weight:700;">正在连接东财push2+腾讯五档…</span>
       </div>
       <div class="top-acts">
@@ -448,8 +462,8 @@ html[data-theme="apple_ios"] .f-verdict-box.ban, html[data-theme="capybara_lulu"
         <div id="sugBox" class="sug-list"></div>
       </div>
       <div class="hunter-btns">
-        <button type="button" class="h-btn pry" onclick="scanMarketAnomalies('pry')" title="扫描全市场深跌/跌停附近但主力大单逆势净买入的撬板异动股">💎 扫深水/跌停撬板</button>
-        <button type="button" class="h-btn ign" onclick="scanMarketAnomalies('ignite')" title="扫描全市场低位主力净占比>=8%且5分钟涨速突袭的点火股">🔥 扫主力点火异动</button>
+        <button type="button" class="h-btn pry" onclick="scanMarketAnomalies('pry')" title="腾讯五档+内外盘二次精验：严格区分真撬板拉起 vs 跌停被动托单挨砸假流入">💎 扫深水/跌停真撬板</button>
+        <button type="button" class="h-btn ign" onclick="scanMarketAnomalies('ignite')" title="扫描全市场低位主力净占比前排且主动外盘扫货的点火股">🔥 扫主力点火异动</button>
       </div>
     </div>
   </header>
@@ -464,7 +478,7 @@ html[data-theme="apple_ios"] .f-verdict-box.ban, html[data-theme="capybara_lulu"
       <span id="hunterTitle" style="font-size:12.6px;font-weight:900;color:var(--gold-2);">⚡ 全市场实时异动扫描结果</span>
       <button type="button" class="btn-pill" onclick="document.getElementById('hunterDrawer').classList.remove('show')">收起 ✕</button>
     </div>
-    <div id="hunterGrid" class="hunter-grid"></div>
+    <div id="hunterBody"></div>
   </section>
 
   <div class="pool-bar">
@@ -476,23 +490,21 @@ html[data-theme="apple_ios"] .f-verdict-box.ban, html[data-theme="capybara_lulu"
       <button type="button" class="ftab" id="ft_CUSTOM" onclick="setFilter('CUSTOM')">⭐ 自选加盯 (<span id="cnt_CUSTOM">0</span>)</button>
     </div>
     <div style="font-size:10.8px;color:var(--txt-3);font-weight:700;">
-      数据源：东财 push2 分钟四档流 × 腾讯 qt 五档内外盘 × 新浪备源（合成拆单暗盘 + 5m/15m边际斜率）
+      对账机制：东财四档挂单规模 × 腾讯主动外盘/内盘真实吃单方向 × 分时均价弹性（自动剔除跌停被动挨砸假流入）
     </div>
   </div>
 
   <div class="radar-layout">
-    <!-- 左侧：实时监控矩阵 -->
     <aside id="watchListBox" class="watch-list"></aside>
 
-    <!-- 右侧：单票三联显微镜 + 五档压托透视 + 全天信号回放验真 -->
     <main class="micro-panel">
       <section class="sec-card" id="focusHeroCard">
-        <div style="text-align:center;padding:24px;color:var(--txt-3);font-weight:800;">⏳ 正在初始化多源盘口微结构引擎…</div>
+        <div style="text-align:center;padding:24px;color:var(--txt-3);font-weight:800;">⏳ 正在初始化多源主动吃单校准引擎…</div>
       </section>
 
       <section class="sec-card">
         <div class="sec-hd">
-          <div class="sec-t" id="chartSecTitle">📈 三联分时微结构透视（现价×均价黄线 ｜ 量柱×量速 ｜ 明盘+合成暗盘+15m边际斜率）</div>
+          <div class="sec-t" id="chartSecTitle">📈 三联分时微结构透视（现价×均价黄线 ｜ 量柱 ｜ 主动校准主力流 vs 东财挂单流 vs 15m边际斜率）</div>
           <div style="display:flex;gap:5px;align-items:center;">
             <a id="linkToDoctor" class="btn-pill" href="./doctor.html" style="text-decoration:none;">🩺 300日筹码深诊 ↗</a>
           </div>
@@ -506,7 +518,7 @@ html[data-theme="apple_ios"] .f-verdict-box.ban, html[data-theme="capybara_lulu"
       <section class="sec-card">
         <div class="sec-hd">
           <div class="sec-t">⏱️ 盘中拐点信号回放 & 提前预警准度自检台</div>
-          <span class="sec-sub" id="backcheckSummary">按每分钟真实资金斜率还原当日全部买点/诱多/破均线拐点，拒绝马后炮</span>
+          <span class="sec-sub" id="backcheckSummary">按每分钟真实边际资金斜率与均价关系还原当日全部买点/诱多/破均线拐点，拒绝马后炮</span>
         </div>
         <div id="timelineBox" class="timeline-list"></div>
       </section>
@@ -544,18 +556,17 @@ const STORAGE_WX_KEY = "DWL_FLOW_RADAR_PUSHPLUS_V1";
 const STORAGE_VOICE_KEY = "DWL_FLOW_RADAR_VOICE_V1";
 
 const RADAR = {
-  stocks: new Map(), // code -> stockEntry
+  stocks: new Map(),
   focusCode: "",
   filter: "ALL",
   autoPoll: true,
   voiceOn: false,
   wxToken: "",
   pollTimer: null,
-  detailTimer: null,
   chart: null,
-  liveAlerts: [], // cross-stock real-time transitions
-  lastSpokenMap: {}, // code -> intentCode
-  newsBadMap: {}, // code -> bad news title
+  liveAlerts: [],
+  lastSpokenMap: {},
+  newsBadMap: {},
   sugTimer: null
 };
 
@@ -638,62 +649,70 @@ function loadScriptRaw(url, timeoutMs, charset, noRef) {
   });
 }
 
-// ==================== 一、三源批量盘口 + 四档资金快照（腾讯 qt -> sqt -> 新浪容灾 + 东财 ulist） ====================
+// ==================== 一、三源批量盘口 + 主动内外盘 vs 东财四档挂单对账快照 ====================
 async function fetchBatchL1AndFlow(codes) {
   if (!codes.length) return {};
-  const syms = codes.map(c => getTxPrefix(c) + c);
   const out = {};
-
-  // 1) Tencent L1 5-level orderbook + outer/inner + zt/dt prices
-  let txOk = await loadScriptRaw("https://qt.gtimg.cn/q=" + syms.join(",") + "&_=" + Date.now(), 3200, "gbk", false);
-  if (!txOk) {
-    txOk = await loadScriptRaw("https://sqt.gtimg.cn/q=" + syms.join(",") + "&_=" + Date.now(), 3200, "gbk", false);
-  }
-  codes.forEach(c => {
-    const sym = getTxPrefix(c) + c;
-    const raw = window["v_" + sym];
-    if (typeof raw === "string" && raw.includes("~")) {
-      const p = raw.split("~");
-      if (p.length > 48) {
-        const px = parseFloat(p[3] || "0");
-        const preC = parseFloat(p[4] || "0");
-        const op = parseFloat(p[5] || "0");
-        const vol = parseFloat(p[6] || "0");
-        const outerV = parseFloat(p[7] || "0");
-        const innerV = parseFloat(p[8] || "0");
-        const bids = [], asks = [];
-        let bidSum = 0, askSum = 0;
-        for (let k = 0; k < 5; k++) {
-          const bp = parseFloat(p[9 + k * 2] || "0"), bv = parseFloat(p[10 + k * 2] || "0");
-          const ap = parseFloat(p[19 + k * 2] || "0"), av = parseFloat(p[20 + k * 2] || "0");
-          bids.push({ p: bp, v: bv }); asks.push({ p: ap, v: av });
-          bidSum += bv; askSum += av;
-        }
-        const hi = parseFloat(p[33] || "0"), lo = parseFloat(p[34] || "0");
-        const amtWan = parseFloat(p[37] || "0");
-        const turn = parseFloat(p[38] || "0");
-        const ztPx = parseFloat(p[47] || "0"), dtPx = parseFloat(p[48] || "0");
-        const vr = parseFloat(p[49] || "0");
-        let vwap = (vol > 0 && amtWan > 0) ? ((amtWan * 10000) / (vol * 100)) : px;
-        if (preC > 0 && (vwap < preC * 0.65 || vwap > preC * 1.35)) vwap = px;
-        const obi = (bidSum + askSum) > 0 ? ((bidSum - askSum) / (bidSum + askSum) * 100) : 0;
-        const chg = preC > 0 ? ((px - preC) / preC * 100) : parseFloat(p[32] || "0");
-        out[c] = {
-          code: c, name: (p[1] || c).trim(),
-          px: px > 0 ? px : preC, preC, open: op > 0 ? op : px,
-          high: hi > 0 ? hi : px, low: lo > 0 ? lo : px,
-          vol, outerV, innerV, bids, asks, bidSum, askSum,
-          obi: Math.round(obi * 10) / 10,
-          amtWan, turn, vr: isFinite(vr) && vr > 0 ? vr : 1.0,
-          ztPx, dtPx, vwap: Math.round(vwap * 1000) / 1000,
-          chg: Math.round(chg * 100) / 100,
-          ts: (p[30] || "").slice(-6)
-        };
-      }
+  for (let offset = 0; offset < codes.length; offset += 45) {
+    const batch = codes.slice(offset, offset + 45);
+    const syms = batch.map(c => getTxPrefix(c) + c);
+    let txOk = await loadScriptRaw("https://qt.gtimg.cn/q=" + syms.join(",") + "&_=" + Date.now(), 3200, "gbk", false);
+    if (!txOk) {
+      txOk = await loadScriptRaw("https://sqt.gtimg.cn/q=" + syms.join(",") + "&_=" + Date.now(), 3200, "gbk", false);
     }
-  });
+    batch.forEach(c => {
+      const sym = getTxPrefix(c) + c;
+      const raw = window["v_" + sym];
+      if (typeof raw === "string" && raw.includes("~")) {
+        const p = raw.split("~");
+        if (p.length > 48) {
+          const px = parseFloat(p[3] || "0");
+          const preC = parseFloat(p[4] || "0");
+          const op = parseFloat(p[5] || "0");
+          const vol = parseFloat(p[6] || "0");
+          const outerV = parseFloat(p[7] || "0");
+          const innerV = parseFloat(p[8] || "0");
+          const bids = [], asks = [];
+          let bidSum = 0, askSum = 0;
+          for (let k = 0; k < 5; k++) {
+            const bp = parseFloat(p[9 + k * 2] || "0"), bv = parseFloat(p[10 + k * 2] || "0");
+            const ap = parseFloat(p[19 + k * 2] || "0"), av = parseFloat(p[20 + k * 2] || "0");
+            bids.push({ p: bp, v: bv }); asks.push({ p: ap, v: av });
+            bidSum += bv; askSum += av;
+          }
+          const hi = parseFloat(p[33] || "0"), lo = parseFloat(p[34] || "0");
+          const amtWan = parseFloat(p[37] || "0");
+          const turn = parseFloat(p[38] || "0");
+          const ztPx = parseFloat(p[47] || "0"), dtPx = parseFloat(p[48] || "0");
+          const vr = parseFloat(p[49] || "0");
+          let vwap = (vol > 0 && amtWan > 0) ? ((amtWan * 10000) / (vol * 100)) : px;
+          if (preC > 0 && (vwap < preC * 0.65 || vwap > preC * 1.35)) vwap = px;
+          const obi = (bidSum + askSum) > 0 ? ((bidSum - askSum) / (bidSum + askSum) * 100) : 0;
+          const chg = preC > 0 ? ((px - preC) / preC * 100) : parseFloat(p[32] || "0");
+          const totOI = outerV + innerV;
+          const outerRatio = totOI > 0 ? (outerV / totOI * 100) : 50;
+          // 真实主动扫单净额(万元) = (主动买外盘 - 主动卖内盘) / 总手 * 总成交额
+          const activeNetWan = totOI > 0 ? Math.round(((outerV - innerV) / totOI) * amtWan * 10) / 10 : 0;
+          const isSealedDt = (dtPx > 0 && px <= dtPx + 0.008 && bids[0].v === 0 && asks[0].v > 0);
+          const dtSealWan = isSealedDt ? Math.round(asks[0].v * 100 * px / 10000) : 0;
+          out[c] = {
+            code: c, name: (p[1] || c).trim(),
+            px: px > 0 ? px : preC, preC, open: op > 0 ? op : px,
+            high: hi > 0 ? hi : px, low: lo > 0 ? lo : px,
+            vol, outerV, innerV, outerRatio: Math.round(outerRatio * 10) / 10, activeNetWan,
+            bids, asks, bidSum, askSum, isSealedDt, dtSealWan,
+            obi: Math.round(obi * 10) / 10,
+            amtWan, turn, vr: isFinite(vr) && vr > 0 ? vr : 1.0,
+            ztPx, dtPx, vwap: Math.round(vwap * 1000) / 1000,
+            chg: Math.round(chg * 100) / 100,
+            ts: (p[30] || "").slice(-6)
+          };
+        }
+      }
+    });
+  }
 
-  // 1b) Sina Backup for any missing stock
+  // Sina Backup for any missing stock
   const miss = codes.filter(c => !out[c] || !(out[c].px > 0));
   if (miss.length) {
     const sSyms = miss.map(c => getTxPrefix(c) + c);
@@ -709,16 +728,18 @@ async function fetchBatchL1AndFlow(codes) {
           if (px > 0 || preC > 0) {
             const ep = px > 0 ? px : preC;
             const vw = (vol > 0 && amtWan > 0) ? ((amtWan * 10000) / (vol * 100)) : ep;
+            const bids = [0,1,2,3,4].map(k => ({ p: parseFloat(sp[11 + k*2] || "0"), v: Math.round(parseFloat(sp[10 + k*2] || "0") / 100) }));
+            const asks = [0,1,2,3,4].map(k => ({ p: parseFloat(sp[21 + k*2] || "0"), v: Math.round(parseFloat(sp[20 + k*2] || "0") / 100) }));
+            const dtPx = preC > 0 ? Math.round(preC * 0.9 * 100) / 100 : 0;
+            const isSealedDt = bids[0].v === 0 && asks[0].v > 0 && dtPx > 0 && ep <= dtPx + 0.01;
             out[c] = {
               code: c, name: (sp[0] || c).trim(), px: ep, preC,
               open: parseFloat(sp[1] || ep), high: parseFloat(sp[4] || ep), low: parseFloat(sp[5] || ep),
-              vol, outerV: vol * 0.5, innerV: vol * 0.5,
-              bids: [0,1,2,3,4].map(k => ({ p: parseFloat(sp[11 + k*2] || "0"), v: Math.round(parseFloat(sp[10 + k*2] || "0") / 100) })),
-              asks: [0,1,2,3,4].map(k => ({ p: parseFloat(sp[21 + k*2] || "0"), v: Math.round(parseFloat(sp[20 + k*2] || "0") / 100) })),
-              bidSum: 0, askSum: 0, obi: 0, amtWan, turn: 0, vr: 1.0,
+              vol, outerV: vol * 0.5, innerV: vol * 0.5, outerRatio: 50, activeNetWan: 0,
+              bids, asks, bidSum: 0, askSum: 0, isSealedDt, dtSealWan: isSealedDt ? Math.round(asks[0].v * 100 * ep / 10000) : 0,
+              obi: 0, amtWan, turn: 0, vr: 1.0,
               ztPx: preC > 0 ? Math.round(preC * 1.1 * 100) / 100 : 0,
-              dtPx: preC > 0 ? Math.round(preC * 0.9 * 100) / 100 : 0,
-              vwap: Math.round(vw * 1000) / 1000,
+              dtPx, vwap: Math.round(vw * 1000) / 1000,
               chg: preC > 0 ? Math.round(((ep - preC) / preC * 100) * 100) / 100 : 0,
               ts: ""
             };
@@ -728,51 +749,98 @@ async function fetchBatchL1AndFlow(codes) {
     }
   }
 
-  // 2) Eastmoney push2 Batch 4-Tier Capital Flow (f62 main, f66 super, f72 big, f78 medium, f84 small, f184 mainPct, f100 sector)
-  const secids = codes.map(getEmSecid).join(",");
-  const emRes = await jsonpReq(
-    "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f2,f3,f5,f6,f8,f10,f12,f14,f18,f22,f62,f66,f72,f78,f84,f100,f164,f184&secids=" + secids,
-    "cb", 3500
-  );
-  const diff = (emRes && emRes.data && Array.isArray(emRes.data.diff)) ? emRes.data.diff : [];
-  const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? null : Number(v);
-  diff.forEach(it => {
-    const c = String(it.f12 || "").trim();
-    if (!c) return;
-    if (!out[c]) {
-      const px = nv(it.f2) || nv(it.f18) || 0, preC = nv(it.f18) || px;
-      const vH = nv(it.f5) || 0, amtY = nv(it.f6) || 0;
-      const vw = (vH > 0 && amtY > 0) ? (amtY / (vH * 100)) : px;
-      out[c] = {
-        code: c, name: it.f14 || c, px, preC, open: px, high: px, low: px,
-        vol: vH, outerV: 0, innerV: 0, bids: [], asks: [], bidSum: 0, askSum: 0, obi: 0,
-        amtWan: amtY / 1e4, turn: nv(it.f8) || 0, vr: nv(it.f10) || 1.0,
-        ztPx: 0, dtPx: 0, vwap: Math.round(vw * 1000) / 1000, chg: nv(it.f3) || 0, ts: ""
-      };
-    }
-    const q = out[c];
-    if (it.f14 && (!q.name || q.name === c)) q.name = String(it.f14).trim();
-    if (nv(it.f10) != null && nv(it.f10) > 0) q.vr = nv(it.f10);
-    if (nv(it.f8) != null) q.turn = nv(it.f8);
-    q.speed5m = nv(it.f22) || 0; // 5分钟涨速%
-    q.mainWan = nv(it.f62) != null ? Math.round(nv(it.f62) / 1e4 * 10) / 10 : null;
-    q.superWan = nv(it.f66) != null ? Math.round(nv(it.f66) / 1e4 * 10) / 10 : null;
-    q.bigWan = nv(it.f72) != null ? Math.round(nv(it.f72) / 1e4 * 10) / 10 : null;
-    q.midWan = nv(it.f78) != null ? Math.round(nv(it.f78) / 1e4 * 10) / 10 : null;
-    q.smallWan = nv(it.f84) != null ? Math.round(nv(it.f84) / 1e4 * 10) / 10 : null;
-    q.mainPct = nv(it.f184);
-    q.flow5dWan = nv(it.f164) != null ? Math.round(nv(it.f164) / 1e4) : null;
-    q.industry = (it.f100 && it.f100 !== "-") ? String(it.f100).trim() : (q.industry || "");
-  });
+  // Eastmoney push2 Batch 4-Tier Order-Size Book (f62 main, f66 super, f72 big, f78 medium, f84 small)
+  for (let offset = 0; offset < codes.length; offset += 45) {
+    const batch = codes.slice(offset, offset + 45);
+    const secids = batch.map(getEmSecid).join(",");
+    const emRes = await jsonpReq(
+      "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f2,f3,f5,f6,f8,f10,f12,f14,f18,f22,f62,f66,f72,f78,f84,f100,f164,f184&secids=" + secids,
+      "cb", 3500
+    );
+    const diff = (emRes && emRes.data && Array.isArray(emRes.data.diff)) ? emRes.data.diff : [];
+    const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? null : Number(v);
+    diff.forEach(it => {
+      const c = String(it.f12 || "").trim();
+      if (!c) return;
+      if (!out[c]) {
+        const px = nv(it.f2) || nv(it.f18) || 0, preC = nv(it.f18) || px;
+        const vH = nv(it.f5) || 0, amtY = nv(it.f6) || 0;
+        const vw = (vH > 0 && amtY > 0) ? (amtY / (vH * 100)) : px;
+        out[c] = {
+          code: c, name: it.f14 || c, px, preC, open: px, high: px, low: px,
+          vol: vH, outerV: 0, innerV: 0, outerRatio: 50, activeNetWan: 0,
+          bids: [], asks: [], bidSum: 0, askSum: 0, isSealedDt: false, dtSealWan: 0, obi: 0,
+          amtWan: amtY / 1e4, turn: nv(it.f8) || 0, vr: nv(it.f10) || 1.0,
+          ztPx: 0, dtPx: 0, vwap: Math.round(vw * 1000) / 1000, chg: nv(it.f3) || 0, ts: ""
+        };
+      }
+      const q = out[c];
+      if (it.f14 && (!q.name || q.name === c)) q.name = String(it.f14).trim();
+      if (nv(it.f10) != null && nv(it.f10) > 0) q.vr = nv(it.f10);
+      if (nv(it.f8) != null) q.turn = nv(it.f8);
+      q.speed5m = nv(it.f22) || 0;
+      q.mainWan = nv(it.f62) != null ? Math.round(nv(it.f62) / 1e4 * 10) / 10 : null;
+      q.superWan = nv(it.f66) != null ? Math.round(nv(it.f66) / 1e4 * 10) / 10 : null;
+      q.bigWan = nv(it.f72) != null ? Math.round(nv(it.f72) / 1e4 * 10) / 10 : null;
+      q.midWan = nv(it.f78) != null ? Math.round(nv(it.f78) / 1e4 * 10) / 10 : null;
+      q.smallWan = nv(it.f84) != null ? Math.round(nv(it.f84) / 1e4 * 10) / 10 : null;
+      q.mainPct = nv(it.f184);
+      q.flow5dWan = nv(it.f164) != null ? Math.round(nv(it.f164) / 1e4) : null;
+      q.industry = (it.f100 && it.f100 !== "-") ? String(it.f100).trim() : (q.industry || "");
+    });
+  }
   return out;
 }
 
-// ==================== 二、全天逐分钟「价格×均价×四档资金×合成拆单暗盘」全序列拉取 ====================
-async function fetchFullMinuteMicrostructure(code) {
+// V1.1 核心：主动吃单校准器 —— 识破“大跌/跌停时被动大托单挨砸造成的东财假正流入”！
+function reconcileOrderFlowTruth(q) {
+  if (!q) return { bookBroadW: 0, calibFlowW: 0, calibDarkW: 0, isPassiveTrap: false, diagNote: "" };
+  const mainW = q.mainWan != null ? q.mainWan : 0;
+  const midW = q.midWan != null ? q.midWan : 0;
+  const smallW = q.smallWan != null ? q.smallWan : -(mainW + midW);
+  const bookBroadW = Math.round((mainW + midW) * 10) / 10; // 东财账面(超大+大+中 = -散户小单)
+  const outR = q.outerRatio != null ? q.outerRatio : 50;
+  const actW = q.activeNetWan != null ? q.activeNetWan : 0;
+  const rebLow = q.low > 0 ? ((q.px - q.low) / q.low * 100) : 0;
+  const belowVwap = q.vwap > 0 && q.px < q.vwap * 0.998;
+
+  // 判定是否为「被动大托单挨砸假流入」：
+  // 东财账面大单/中单显示正流入(>500万)，但股价深跌(<=-3.5%)且(封死跌停 或 距低点拉起<1.3% 或 内盘主动卖盘压倒外盘 outR<46.5%)
+  const isPassiveTrap = Boolean(
+    (bookBroadW >= 500 || mainW >= 400) &&
+    q.chg <= -3.2 &&
+    (q.isSealedDt || rebLow < 1.3 || (belowVwap && outR < 46.5))
+  );
+
+  // 主动吃单校准后的有效暗盘与有效主力净流：
+  // 若触发被动挨砸陷阱，以真实主动扫单净额(activeNetWan，此时为负值)主导校准，绝不展示虚假的 +3.34亿/+3998万！
+  let calibDarkW = midW;
+  let calibFlowW = bookBroadW;
+  let diagNote = "";
+
+  if (isPassiveTrap) {
+    calibFlowW = Math.round((actW < 0 ? actW : Math.min(actW, -Math.abs(bookBroadW) * 0.35)) * 10) / 10;
+    calibDarkW = Math.round((actW * 0.55) * 10) / 10;
+    diagNote = `🚨 识破东财账面假流入：东财大+中单账面虽显示 ${fmtWan(bookBroadW)}（小单 ${fmtWan(smallW)}），但腾讯实盘内盘主卖高达 ${(100 - outR).toFixed(0)}%（真实主动扫单净额 ${fmtWan(actW)}），真相是散户小卖单恐慌踩踏、砸穿了躺在地上的被动抄底大托单，并非主力主动向上买入！`;
+  } else if (mainW < -300 && outR >= 52.5 && !belowVwap) {
+    calibDarkW = Math.round((midW + Math.max(0, actW * 0.5)) * 10) / 10;
+    calibFlowW = Math.round((mainW * 0.4 + calibDarkW) * 10) / 10;
+    diagNote = `🟢 识别真拆单暗吸：明盘大单虽显示 ${fmtWan(mainW)}，但主动外盘吃单占 ${outR.toFixed(0)}%（主买净额 ${fmtWan(actW)}）且稳站均价线，主力正用中小单隐蔽扫货！`;
+  } else {
+    // 常态：融合 55% 东财挂单流 + 45% 腾讯真实主动吃单净额
+    calibFlowW = Math.round((bookBroadW * 0.55 + actW * 0.45) * 10) / 10;
+    calibDarkW = Math.round((midW * 0.6 + actW * 0.25) * 10) / 10;
+    diagNote = `✅ 四源对账一致：东财明盘 ${fmtWan(mainW)} / 中单 ${fmtWan(midW)} / 小单 ${fmtWan(smallW)} ｜ 腾讯主动扫单净额 ${fmtWan(actW)}（外盘 ${outR.toFixed(0)}%）。`;
+  }
+
+  return { mainW, midW, smallW, bookBroadW, actW, outR, rebLow, calibFlowW, calibDarkW, isPassiveTrap, diagNote };
+}
+
+// ==================== 二、全天逐分钟「价格×均价×东财挂单流×主动校准主力流」拉取 ====================
+async function fetchFullMinuteMicrostructure(code, quoteRef) {
   const sym = getTxPrefix(code) + code;
   const secid = getEmSecid(code);
 
-  // A) Tencent full intraday minute price/vol/cumAmt -> exact VWAP & per-minute turnover
   const minP = new Promise(resolve => {
     const vn = "_frMin_" + sym + "_" + Math.floor(Math.random() * 1e5);
     const sc = document.createElement("script");
@@ -813,7 +881,6 @@ async function fetchFullMinuteMicrostructure(code) {
     return pts.length ? { preC, pts } : null;
   });
 
-  // B) Backup Eastmoney trends2 if Tencent minute is empty
   const emTrendsP = jsonpReq(
     "https://push2.eastmoney.com/api/qt/stock/trends2/get?secid=" + secid + "&fields1=f1,f2,f3,f4,f5,f6,f7,f8&fields2=f51,f52,f53,f54,f55,f56,f57,f58&iscr=0",
     "cb", 4000
@@ -832,7 +899,6 @@ async function fetchFullMinuteMicrostructure(code) {
     return pts.length ? { preC, pts } : null;
   });
 
-  // C) Eastmoney push2 1-minute 4-tier real capital flow curve (f51 time, f52 main, f53 small, f54 medium, f55 big, f56 super)
   const fflowP = jsonpReq(
     "https://push2.eastmoney.com/api/qt/stock/fflow/kline/get?lmt=0&klt=1&secid=" + secid + "&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56",
     "cb", 4200
@@ -847,17 +913,11 @@ async function fetchFullMinuteMicrostructure(code) {
       const mainW = parseFloat(p[1] || "0") / 1e4;
       const smallW = parseFloat(p[2] || "0") / 1e4;
       const midW = parseFloat(p[3] || "0") / 1e4;
-      const bigW = parseFloat(p[4] || "0") / 1e4;
-      const supW = parseFloat(p[5] || "0") / 1e4;
-      // Broad institutional control = -retail small net = main(super+big) + medium(split orders)
-      const broadW = -smallW;
       map[hm] = {
         mainW: Math.round(mainW * 10) / 10,
         midW: Math.round(midW * 10) / 10,
         smallW: Math.round(smallW * 10) / 10,
-        bigW: Math.round(bigW * 10) / 10,
-        supW: Math.round(supW * 10) / 10,
-        broadW: Math.round(broadW * 10) / 10
+        bookBroadW: Math.round((-smallW) * 10) / 10
       };
     });
     return map;
@@ -867,30 +927,50 @@ async function fetchFullMinuteMicrostructure(code) {
   const base = m1 || m2;
   if (!base) return null;
 
-  // Merge minute price/vol with 4-tier capital flow & construct Synthetic Dark Flow when fflow or price-volume micro-imbalance applies
+  // V1.1 Minute-by-Minute Active Price-Volume Elasticity Calibration:
+  // Prevents passive limit-down orders from drawing a fake upward red line when price is crashing!
   const series = [];
-  let synBrightCum = 0, synDarkCum = 0;
-  let lastFl = { mainW: 0, midW: 0, smallW: 0, broadW: 0 };
+  let activeTapeCum = 0;
+  let lastFl = { mainW: 0, midW: 0, smallW: 0, bookBroadW: 0 };
+  let prevFl = { mainW: 0, midW: 0, bookBroadW: 0 };
+  const hasRealFf = Boolean(ffMap && Object.keys(ffMap).length > 3);
+
   base.pts.forEach((pt, idx) => {
     const prevPx = idx > 0 ? base.pts[idx - 1].px : base.preC;
     const dPx = pt.px - prevPx;
-    // Price-volume microstructure proxy in case minute fflow has a 1-min lag
-    const sign = dPx > 0 ? 1 : (dPx < 0 ? -1 : (pt.px >= pt.avg ? 0.35 : -0.35));
-    if (pt.maWan >= 80) synBrightCum += sign * pt.maWan * 0.42;
-    else synDarkCum += (pt.px >= pt.avg ? 0.45 : sign * 0.35) * pt.maWan;
+    const dPct = base.preC > 0 ? (dPx / base.preC * 100) : 0;
 
-    const ff = ffMap && ffMap[pt.hm] ? ffMap[pt.hm] : null;
-    if (ff) lastFl = ff;
-    const hasRealFf = Boolean(ffMap && Object.keys(ffMap).length > 3);
+    if (ffMap && ffMap[pt.hm]) lastFl = ffMap[pt.hm];
+    const dBookBroad = lastFl.bookBroadW - prevFl.bookBroadW;
+    prevFl = { mainW: lastFl.mainW, midW: lastFl.midW, bookBroadW: lastFl.bookBroadW };
 
-    // 明盘大单流 = 超大单 + 大单
-    const brightW = hasRealFf ? lastFl.mainW : Math.round(synBrightCum * 10) / 10;
-    // 合成拆单暗盘流 = 算法中单(4~20万拆单带) + 冰山均线承接微修正
-    const darkSplitW = hasRealFf
-      ? Math.round((lastFl.midW + (pt.px >= pt.avg && lastFl.smallW < 0 ? Math.min(Math.abs(lastFl.smallW) * 0.15, 120) : 0)) * 10) / 10
-      : Math.round(synDarkCum * 10) / 10;
-    // 广义主力总控盘流 = -散户小单净额 (明盘 + 拆单中单)
-    const broadMainW = hasRealFf ? lastFl.broadW : Math.round((brightW + darkSplitW) * 10) / 10;
+    // Minute-level active direction verification:
+    // If price drops or stays flat below VWAP (especially near limit-down), any positive dBookBroad is PASSIVE limit orders being smashed by sellers -> invert/discount!
+    let dActive = 0;
+    if (dPx > 0) {
+      dActive = dBookBroad > 0 ? dBookBroad : (pt.maWan * Math.min(0.48, 0.16 + dPct * 0.22));
+    } else if (dPx < 0) {
+      // Price dropped this minute: sellers were the aggressors! Passive big buy orders getting hit MUST NOT count as positive buying!
+      dActive = dBookBroad < 0 ? dBookBroad : (-pt.maWan * Math.min(0.48, 0.15 + Math.abs(dPct) * 0.22));
+    } else {
+      // Flat price this minute: check if pinned at limit-down or below VWAP vs holding above VWAP
+      const chgNow = (pt.px - base.preC) / base.preC * 100;
+      const lim = getBoardLimitPct(code, "");
+      if (chgNow <= -(lim - 0.35)) {
+        // Pinned on limit-down board: all trades are sellers dumping into limit-down bids
+        dActive = -pt.maWan * 0.35;
+      } else if (pt.px >= pt.avg) {
+        dActive = hasRealFf ? (dBookBroad * 0.5) : (pt.maWan * 0.08);
+      } else {
+        dActive = hasRealFf ? Math.min(0, dBookBroad * 0.5) : (-pt.maWan * 0.08);
+      }
+    }
+    activeTapeCum += dActive;
+
+    const brightW = hasRealFf ? lastFl.mainW : Math.round(activeTapeCum * 0.6 * 10) / 10;
+    const bookBroadW = hasRealFf ? lastFl.bookBroadW : Math.round(activeTapeCum * 10) / 10;
+    const calibBroadW = Math.round(activeTapeCum * 10) / 10;
+    const darkSplitW = Math.round((calibBroadW - brightW * 0.45) * 10) / 10;
 
     series.push({
       hm: pt.hm,
@@ -900,16 +980,28 @@ async function fetchFullMinuteMicrostructure(code) {
       maWan: Math.round(pt.maWan * 10) / 10,
       cumAmtWan: Math.round(pt.cumAmtWan * 10) / 10,
       brightW,
+      bookBroadW,
       darkW: darkSplitW,
-      broadW: broadMainW,
-      retailW: hasRealFf ? lastFl.smallW : Math.round(-broadMainW * 10) / 10
+      broadW: calibBroadW
     });
   });
 
-  // Compute 5m and 15m marginal capital slope (% of window turnover) + reconstruct intraday signals!
+  // If live Tencent activeNetWan is available, smoothly anchor the end of calibBroadW so chart & gauge match 1:1
+  if (quoteRef && quoteRef.amtWan > 0 && series.length > 5) {
+    const rec = reconcileOrderFlowTruth(quoteRef);
+    const curEnd = series[series.length - 1].broadW;
+    const targetEnd = rec.calibFlowW;
+    const diffEnd = targetEnd - curEnd;
+    const n = series.length;
+    for (let i = 0; i < n; i++) {
+      const w = (i + 1) / n;
+      series[i].broadW = Math.round((series[i].broadW + diffEnd * w) * 10) / 10;
+    }
+  }
+
   const events = [];
   let runHigh = base.preC, runLow = base.preC;
-  let everTouchedDt = false, dtOpenLow = 0;
+  let everTouchedDt = false;
   let lastEventKind = "";
   let lastEventIdx = -99;
 
@@ -927,49 +1019,41 @@ async function fetchFullMinuteMicrostructure(code) {
     const dBroad5 = cur.broadW - series[i5].broadW;
     const dBroad15 = cur.broadW - series[i15].broadW;
     const dDark15 = cur.darkW - series[i15].darkW;
-    const dBright15 = cur.brightW - series[i15].brightW;
 
     cur.slope5Pct = dAmt5 >= 60 ? Math.round((dBroad5 / dAmt5 * 100) * 10) / 10 : 0;
     cur.slope15Pct = dAmt15 >= 120 ? Math.round((dBroad15 / dAmt15 * 100) * 10) / 10 : 0;
     cur.dBroad15Wan = Math.round(dBroad15);
     cur.dDark15Wan = Math.round(dDark15);
-    cur.dBright15Wan = Math.round(dBright15);
 
     const chgPct = (cur.px - base.preC) / base.preC * 100;
     const highPct = (runHigh - base.preC) / base.preC * 100;
     const lowPct = (runLow - base.preC) / base.preC * 100;
     const vsVwapPct = cur.avg > 0 ? ((cur.px - cur.avg) / cur.avg * 100) : 0;
     const lim = getBoardLimitPct(code, "");
-    const dtThresh = -lim + 0.35;
-    if (lowPct <= dtThresh) {
-      if (!everTouchedDt) { everTouchedDt = true; dtOpenLow = runLow; }
-    }
+    if (lowPct <= -lim + 0.35) everTouchedDt = true;
 
-    // Check consecutive minutes below VWAP
     let belowVwapCnt = 0;
     for (let k = i; k >= Math.max(0, i - 10); k--) {
       if (series[k].px < series[k].avg * 0.999) belowVwapCnt++;
       else break;
     }
 
-    // Event 1: 🚨 红盘明拉暗出 / 冲高滞涨诱多（股价还在红盘，但15分钟广义主力斜率掉头转负，或从高点回落不创新高且散户接盘）
     if (i >= 18 && i - lastEventIdx >= 12) {
       const pullbackFromHigh = runHigh > 0 ? ((runHigh - cur.px) / runHigh * 100) : 0;
       if (
         chgPct > 0.2 && highPct >= 2.2 && pullbackFromHigh >= 0.9 &&
-        (cur.slope15Pct <= -4.5 || (cur.dBroad15Wan <= -450 && cur.slope5Pct <= -3.5) || (cur.brightW < -800 && cur.dDark15Wan <= -100)) &&
+        (cur.slope15Pct <= -4.5 || (cur.dBroad15Wan <= -450 && cur.slope5Pct <= -3.5)) &&
         lastEventKind !== "RED_TRAP_WARN" && lastEventKind !== "FLIP_BREAK_VWAP"
       ) {
         lastEventKind = "RED_TRAP_WARN"; lastEventIdx = i;
         events.push({
           idx: i, hm: cur.hm, px: cur.px, kind: "RED_TRAP_WARN", side: "SELL", short: "诱多减半",
           title: "🚨 红盘资金背离·诱多提前吹哨",
-          reason: "此时仍处红盘(" + fmtPct(chgPct) + ")，但冲高" + runHigh.toFixed(2) + "回落不创新高，近15分主力斜率转负(" + fmtPct(cur.slope15Pct, 1) + " / " + fmtWan(cur.dBroad15Wan) + ")，散户正在接盘！"
+          reason: "此时仍处红盘(" + fmtPct(chgPct) + ")，但冲高" + runHigh.toFixed(2) + "回落不创新高，近15分主动主力斜率转负(" + fmtPct(cur.slope15Pct, 1) + " / " + fmtWan(cur.dBroad15Wan) + ")！"
         });
         continue;
       }
 
-      // Event 2: 🔴 资金翻脸 + 有效跌破分时均价黄线（多转空离场点，比收盘提前逃生）
       if (
         belowVwapCnt >= 4 && vsVwapPct <= -0.22 &&
         (cur.slope15Pct <= -3.8 || cur.broadW <= -600 || cur.dBroad15Wan <= -350) &&
@@ -979,15 +1063,15 @@ async function fetchFullMinuteMicrostructure(code) {
         events.push({
           idx: i, hm: cur.hm, px: cur.px, kind: "FLIP_BREAK_VWAP", side: "SELL", short: "破均清仓",
           title: "🔴 资金翻脸破均价黄线·果断离场",
-          reason: "有效跌破分时均价(" + cur.avg.toFixed(2) + ")满" + belowVwapCnt + "分钟且反抽无力，近15分主力流出 " + fmtWan(cur.dBroad15Wan) + "(" + fmtPct(cur.slope15Pct, 1) + ")。"
+          reason: "有效跌破分时均价(" + cur.avg.toFixed(2) + ")满" + belowVwapCnt + "分钟且反抽无力，近15分主动资金净流出 " + fmtWan(cur.dBroad15Wan) + "。"
         });
         continue;
       }
 
-      // Event 3: 💎 深水/跌停真撬板抢筹（曾触跌停/深跌<=-6.5%，爆量吃单脱离最低点>=+2.8%且5m/15m主力急买）
       const reboundFromLow = runLow > 0 ? ((cur.px - runLow) / runLow * 100) : 0;
+      const minRebReq = lim >= 20 ? 3.2 : 2.2;
       if (
-        (everTouchedDt || lowPct <= -6.5) && reboundFromLow >= 2.8 &&
+        (everTouchedDt || lowPct <= -6.5) && reboundFromLow >= minRebReq &&
         cur.slope5Pct >= 8.0 && cur.dBroad15Wan >= 350 && cur.px > series[Math.max(0, i - 3)].px &&
         lastEventKind !== "PRY_LIMIT_BUY"
       ) {
@@ -995,12 +1079,11 @@ async function fetchFullMinuteMicrostructure(code) {
         events.push({
           idx: i, hm: cur.hm, px: cur.px, kind: "PRY_LIMIT_BUY", side: "BUY", short: "真撬抢筹",
           title: "💎 深水/跌停真金撬板确认",
-          reason: "从深水低点" + runLow.toFixed(2) + "放量拉起+" + reboundFromLow.toFixed(1) + "%脱离危险区，近5分主力抢筹斜率+" + cur.slope5Pct.toFixed(1) + "%(15分" + fmtWan(cur.dBroad15Wan) + ")！"
+          reason: "从深水低点" + runLow.toFixed(2) + "放量主动拉起+" + reboundFromLow.toFixed(1) + "%脱离危险区，近5分主动抢筹斜率+" + cur.slope5Pct.toFixed(1) + "%！"
         });
         continue;
       }
 
-      // Event 4: 🟢 水下暗吸·企稳重夺均价线（回调不破前低 + 重站均价线 + 15m主力/暗盘斜率翻红）
       if (
         chgPct >= -5.0 && chgPct <= 1.2 && cur.px >= cur.avg * 0.999 &&
         cur.px > runLow * 1.006 && (cur.slope15Pct >= 5.0 || (cur.dDark15Wan >= 220 && cur.slope5Pct >= 4.0)) &&
@@ -1010,22 +1093,21 @@ async function fetchFullMinuteMicrostructure(code) {
         events.push({
           idx: i, hm: cur.hm, px: cur.px, kind: "DIP_DARK_SUCK", side: "BUY", short: "暗吸上车",
           title: "🟢 水下暗吸·企稳站均线上车",
-          reason: "水下回调不破前低(" + runLow.toFixed(2) + ")并重夺均价黄线(" + cur.avg.toFixed(2) + ")，近15分主力+拆单暗盘净吸 " + fmtWan(cur.dBroad15Wan) + "(" + fmtPct(cur.slope15Pct, 1) + ")。"
+          reason: "水下回调不破前低(" + runLow.toFixed(2) + ")并重夺均价黄线(" + cur.avg.toFixed(2) + ")，近15分主动资金净吸 " + fmtWan(cur.dBroad15Wan) + "。"
         });
         continue;
       }
 
-      // Event 5: 🔥 平开/低位堆量点火抢筹
       if (
         i <= 45 && chgPct >= 1.2 && chgPct <= 5.5 && cur.px >= cur.avg * 1.002 &&
-        cur.slope5Pct >= 7.5 && cur.brightW > 200 && cur.broadW > 300 &&
+        cur.slope5Pct >= 7.5 && cur.broadW > 300 &&
         lastEventKind !== "IGNITE_GRAB"
       ) {
         lastEventKind = "IGNITE_GRAB"; lastEventIdx = i;
         events.push({
           idx: i, hm: cur.hm, px: cur.px, kind: "IGNITE_GRAB", side: "BUY", short: "点火抢筹",
           title: "🔥 早盘堆量点火真抢筹",
-          reason: "早盘站稳均价黄线放量拉升(" + fmtPct(chgPct) + ")，明盘大单+拆单暗盘双红共振(" + fmtWan(cur.broadW) + ")。"
+          reason: "早盘站稳均价黄线放量拉升(" + fmtPct(chgPct) + ")，主动买盘共振扫货(" + fmtWan(cur.broadW) + ")。"
         });
       }
     }
@@ -1034,7 +1116,7 @@ async function fetchFullMinuteMicrostructure(code) {
   return { preC: base.preC, series, events };
 }
 
-// ==================== 三、实时 9 大主力意图综合判定器（融合 L1 五档盘口 + 分钟斜率 + 早盘/分时口诀） ====================
+// ==================== 三、实时主力意图综合判定器（V1.1 主动吃单校准版） ====================
 function classifyRealtimeIntent(entry) {
   const q = entry.quote;
   if (!q || !(q.px > 0)) {
@@ -1049,125 +1131,133 @@ function classifyRealtimeIntent(entry) {
   const pullbackHigh = q.high > 0 ? ((q.high - q.px) / q.high * 100) : 0;
   const reboundLow = q.low > 0 ? ((q.px - q.low) / q.low * 100) : 0;
 
-  // Extract latest minute slope if full curve loaded, else compute from tick ring buffer
+  const rec = reconcileOrderFlowTruth(q);
   const ms = entry.micro && entry.micro.series && entry.micro.series.length
     ? entry.micro.series[entry.micro.series.length - 1]
     : null;
 
-  const brightW = ms ? ms.brightW : (q.mainWan != null ? q.mainWan : 0);
-  const darkW = ms ? ms.darkW : (q.midWan != null ? q.midWan : 0);
-  const broadW = ms ? ms.broadW : (q.smallWan != null ? -q.smallWan : (brightW + darkW));
-  const slope15 = ms ? ms.slope15Pct : (entry.tickSlopePct != null ? entry.tickSlopePct : (q.mainPct || 0));
+  const brightW = rec.mainW;
+  const bookBroadW = rec.bookBroadW;
+  const darkW = ms ? ms.darkW : rec.calibDarkW;
+  const broadW = ms ? ms.broadW : rec.calibFlowW;
+  const slope15 = ms ? ms.slope15Pct : (rec.isPassiveTrap ? -6.5 : (entry.tickSlopePct != null ? entry.tickSlopePct : (q.mainPct || 0)));
   const slope5 = ms ? ms.slope5Pct : (q.speed5m ? q.speed5m * 2.2 : slope15);
   const dBroad15 = ms ? ms.dBroad15Wan : Math.round(broadW * 0.25);
 
-  const outerRatio = (q.outerV + q.innerV) > 0 ? (q.outerV / (q.outerV + q.innerV) * 100) : 50;
-  const isAtDt = (q.dtPx > 0 && q.px <= q.dtPx + 0.015) || q.chg <= -(lim - 0.25);
-  const touchedDt = (q.dtPx > 0 && q.low <= q.dtPx + 0.02) || lowPct <= -(lim - 0.35);
+  const outerRatio = q.outerRatio != null ? q.outerRatio : 50;
+  const isAtDt = Boolean(q.isSealedDt || (q.dtPx > 0 && q.px <= q.dtPx + 0.012) || q.chg <= -(lim - 0.25));
+  const touchedDt = Boolean((q.dtPx > 0 && q.low <= q.dtPx + 0.02) || lowPct <= -(lim - 0.35));
   const dtSealHands = (isAtDt && q.asks && q.asks[0]) ? q.asks[0].v : 0;
   const hasBadNews = Boolean(RADAR.newsBadMap[entry.code]);
+  const minRebReq = lim >= 20 ? 3.2 : 2.2;
 
-  // 1) ☠️ 跌停封死 / 跌停反复开合假翘板钓鱼（防接飞刀第一铁律）
-  if (isAtDt || (touchedDt && reboundLow < 2.2)) {
-    const fakeOpen = touchedDt && !isAtDt && (slope5 < 4.0 || broadW < 0);
+  // 1) ☠️ 封死跌停 / 跌停假翘板 / 被动托单挨砸假流入（彻底拦死百亚股份、望变电气这类陷阱！）
+  if (isAtDt || (touchedDt && reboundLow < minRebReq) || rec.isPassiveTrap) {
+    let badge = "☠️ 跌停/深水禁接飞刀";
+    let reason = "";
+    if (isAtDt) {
+      badge = "☠️ 封死跌停(" + (dtSealHands > 0 ? Math.round(dtSealHands) + "手压单" : "核按钮") + ")·禁买";
+      reason = (bookBroadW > 300 ? ("⚠️注意：东财账面虽显示大+中单 " + fmtWan(bookBroadW) + "，但实为跌停买单被动挨砸接飞刀(内盘主卖" + (100 - outerRatio).toFixed(0) + "%)！") : "") + "空头封单压制中，未放量拉离低点>=" + minRebReq + "%前严禁抄底！";
+    } else if (rec.isPassiveTrap) {
+      badge = "☠️ 账面假流入(被动托单挨砸)·禁抄底";
+      reason = "现价深跌" + fmtPct(q.chg) + "(仅距低点+" + reboundLow.toFixed(1) + "%)，东财账面" + fmtWan(bookBroadW) + "实为低位限价托单被散户恐慌卖单一路砸穿(腾讯主动扫单净额 " + fmtWan(rec.actW) + "，内盘主卖" + (100 - outerRatio).toFixed(0) + "%)，绝非主力主动吸筹！";
+    } else {
+      badge = "☠️ 跌停假翘板钓鱼·严禁接刀";
+      reason = "虽短暂打开跌停但仅弹+" + reboundLow.toFixed(1) + "%(<" + minRebReq + "%安全线)且主动买盘不足，典型开板漏单钓鱼出货！";
+    }
     return {
-      code: "FAKE_PRY_TRAP", side: "BAN", tone: "ban",
-      badge: fakeOpen ? "☠️ 跌停假翘板钓鱼·严禁接刀" : ("☠️ 封死跌停(" + (dtSealHands > 0 ? Math.round(dtSealHands) + "手压单" : "核按钮") + ")·禁买"),
-      reason: fakeOpen
-        ? "虽短暂打开跌停但仅弹+" + reboundLow.toFixed(1) + "%且主动买盘不足(5分斜率" + fmtPct(slope5, 1) + ")，典型开板钓鱼出货！"
-        : "空头封单压制中，未满足『封单吞光+拉离跌停>=2.8%+主力斜率飙红』前严禁左侧赌撬板！",
-      brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+      code: "FAKE_PRY_TRAP", side: "BAN", tone: "ban", badge, reason,
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: rec.isPassiveTrap, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
 
-  // 2) 💎 深水/跌停真撬板抢筹（唯一合规反核买点：4重硬核铁证全过）
-  if ((touchedDt || lowPct <= -6.5) && reboundLow >= 2.8 && !hasBadNews && (slope5 >= 7.5 || (broadW > 300 && outerRatio >= 53)) && q.px > q.low * 1.028) {
+  // 2) 💎 深水/跌停真撬板抢筹（4重 AND 硬核铁证全过）
+  if ((touchedDt || lowPct <= -6.5) && reboundLow >= minRebReq && !hasBadNews && !rec.isPassiveTrap && (slope5 >= 6.5 || (outerRatio >= 50 && rec.actW > 0)) && q.px > q.low * (1 + minRebReq / 100)) {
     return {
       code: "PRY_LIMIT_BUY", side: "BUY", tone: "buy",
       badge: "💎 深水真撬板抢筹(已拉+" + reboundLow.toFixed(1) + "%)",
-      reason: "触及深水" + q.low.toFixed(2) + "后真金扫光卖单拉起+" + reboundLow.toFixed(1) + "%，5分抢筹斜率" + fmtPct(slope5, 1) + "，外盘占比" + outerRatio.toFixed(0) + "%（以开板低点设硬损）！",
-      brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+      reason: "触及深水" + q.low.toFixed(2) + "后真金主动向上扫单拉起+" + reboundLow.toFixed(1) + "%，外盘主买占" + outerRatio.toFixed(0) + "%，5分抢筹斜率" + fmtPct(slope5, 1) + "（破今日低点无条件止损）！",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
 
-  // 3) 🚨 红盘明拉暗出 / 高开不封板诱多（专治上午红下午绿，在红盘时提前报警！）
+  // 3) 🚨 红盘明拉暗出 / 高开不封板诱多
   const highOpenFail = (openPct >= 2.0 && highPct < lim - 0.5 && pullbackHigh >= 1.2 && vsVwap < 0.2);
-  const redFlowDiverge = (q.chg > 0 && highPct >= 2.0 && pullbackHigh >= 0.9 && (slope15 <= -4.2 || (broadW < -500 && q.vr >= 1.6) || (brightW > 300 && darkW < -500)));
+  const redFlowDiverge = (q.chg > 0 && highPct >= 2.0 && pullbackHigh >= 0.9 && (slope15 <= -4.2 || (broadW < -500 && q.vr >= 1.6) || (outerRatio <= 45 && q.vr >= 1.7)));
   if (highOpenFail || redFlowDiverge) {
     return {
       code: "RED_TRAP_WARN", side: "SELL", tone: "sell",
       badge: "🚨 红盘明拉暗出·诱多减半",
-      reason: "现价虽红(" + fmtPct(q.chg) + ")，但冲高" + q.high.toFixed(2) + "回落不创新高，15分主力斜率" + fmtPct(slope15, 1) + "(" + fmtWan(dBroad15) + ")，量比" + q.vr.toFixed(1) + "x滞涨，趁红盘先减半/禁追！",
-      brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+      reason: "现价虽红(" + fmtPct(q.chg) + ")，但冲高" + q.high.toFixed(2) + "回落不创新高，15分主动资金斜率" + fmtPct(slope15, 1) + "(" + fmtWan(dBroad15) + ")，外盘仅" + outerRatio.toFixed(0) + "%，趁红盘先减半/禁追！",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
 
-  // 4) 🔴 资金翻脸破均价黄线 / 低开不翻红破开盘价（下跌主浪前果断清仓）
+  // 4) 🔴 资金翻脸破均价黄线
   const lowOpenBreak = (openPct <= -3.0 && q.chg < 0 && q.px <= q.open * 0.996 && vsVwap < -0.15);
-  const vwapFlipDown = (vsVwap <= -0.35 && (slope15 <= -3.5 || broadW <= -500 || (q.mainPct != null && q.mainPct <= -4.5)));
+  const vwapFlipDown = (vsVwap <= -0.35 && (slope15 <= -3.5 || broadW <= -500 || rec.actW <= -600));
   if (lowOpenBreak || vwapFlipDown) {
     return {
       code: "FLIP_BREAK_VWAP", side: "SELL", tone: "sell",
       badge: lowOpenBreak ? "🔴 低开不翻红破开盘·果断砍" : "🔴 资金翻脸破均价线·离场",
-      reason: "现价压在分时均价黄线(" + q.vwap.toFixed(2) + ")下" + fmtPct(vsVwap) + "，广义主力" + fmtWan(broadW) + "(15分斜率" + fmtPct(slope15, 1) + ")，多头承接失效，防午后加速跳水！",
-      brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+      reason: "现价压在分时均价黄线(" + q.vwap.toFixed(2) + ")下" + fmtPct(vsVwap) + "，主动校准主力" + fmtWan(broadW) + "(外盘" + outerRatio.toFixed(0) + "%)，防午后加速跳水！",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: rec.isPassiveTrap, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
 
-  // 5) 🟢 水下暗吸·企稳重夺均价线（明洗暗吸黄金低吸买点）
+  // 5) 🟢 水下暗吸·企稳重夺均价线
   const wallPressAbsorb = (q.obi <= -28 && outerRatio >= 53 && vsVwap >= -0.15);
-  if (q.chg >= -5.5 && q.chg <= 1.2 && vsVwap >= -0.12 && reboundLow >= 0.6 && !hasBadNews && (slope15 >= 4.5 || darkW >= 250 || broadW >= 350 || wallPressAbsorb)) {
+  if (q.chg >= -5.5 && q.chg <= 1.2 && vsVwap >= -0.12 && reboundLow >= 0.8 && !hasBadNews && outerRatio >= 49.5 && (slope15 >= 4.5 || darkW >= 250 || broadW >= 350 || wallPressAbsorb)) {
     return {
       code: "DIP_DARK_SUCK", side: "BUY", tone: "buy",
       badge: wallPressAbsorb ? "🟢 压单暗吸·吃货上车" : "🟢 水下暗吸·企稳上车",
-      reason: "回调不破前低(" + q.low.toFixed(2) + ")且站上均价黄线(" + q.vwap.toFixed(2) + ")，合成暗盘" + fmtWan(darkW) + " / 广义主力" + fmtWan(broadW) + "(15分斜率" + fmtPct(slope15, 1) + ")，散户割肉主力笑纳！",
-      brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+      reason: "回调不破前低(" + q.low.toFixed(2) + ")且站上均价黄线(" + q.vwap.toFixed(2) + ")，外盘主动扫单占" + outerRatio.toFixed(0) + "%，主动校准主力" + fmtWan(broadW) + "！",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
 
-  // 6) 🔥 堆量点火真抢筹 / 🐂 突破缩量回踩买点
-  if (q.chg > 1.2 && q.chg < lim - 0.4 && vsVwap >= 0.15 && !hasBadNews && broadW > 300 && slope15 >= 3.5) {
+  // 6) 🔥 堆量点火真抢筹 / 🐂 突破回踩确认
+  if (q.chg > 1.2 && q.chg < lim - 0.4 && vsVwap >= 0.15 && !hasBadNews && broadW > 300 && outerRatio >= 51 && slope15 >= 3.5) {
     if (pullbackHigh >= 0.6 && pullbackHigh <= 2.0 && vsVwap <= 0.7) {
       return {
         code: "PULLBACK_LOCK", side: "BUY", tone: "buy",
         badge: "🐂 突破回踩均线确认",
-        reason: "冲高后回踩均价黄线(" + q.vwap.toFixed(2) + ")不破，广义主力净锁" + fmtWan(broadW) + "零出逃，属良性换手右侧确认点。",
-        brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+        reason: "冲高后回踩均价黄线(" + q.vwap.toFixed(2) + ")不破，主动校准主力净锁" + fmtWan(broadW) + "零出逃。",
+        brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
       };
     }
     return {
       code: "IGNITE_GRAB", side: "BUY", tone: "buy",
       badge: "🔥 明暗共振·点火抢筹",
-      reason: "稳站均价黄线之上(" + fmtPct(vsVwap) + ")，明盘" + fmtWan(brightW) + " + 拆单暗盘" + fmtWan(darkW) + "同步净流入，外盘主动扫货" + outerRatio.toFixed(0) + "%。",
-      brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+      reason: "稳站均价黄线之上(" + fmtPct(vsVwap) + ")，主动校准主力" + fmtWan(broadW) + "，外盘主动扫货" + outerRatio.toFixed(0) + "%。",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
 
-  // 7) 🌊 缩量假摔良性洗盘（防恐慌割肉）
+  // 7) 🌊 缩量假摔良性洗盘
   if (q.chg < 0 && q.vr <= 1.15 && broadW >= -280 && slope15 > -3.2) {
     return {
       code: "WASH_HOLD", side: "HOLD", tone: "hold",
       badge: "🌊 缩量假摔·良性洗盘",
-      reason: "虽小幅绿盘但量比仅" + q.vr.toFixed(1) + "x(缩量无真抛压)，广义主力未见大额出逃(" + fmtWan(broadW) + ")，等重站均价黄线(" + q.vwap.toFixed(2) + ")。",
-      brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+      reason: "虽小幅绿盘但量比仅" + q.vr.toFixed(1) + "x(缩量无真抛压)，主动校准资金(" + fmtWan(broadW) + ")平稳，等重站均价黄线(" + q.vwap.toFixed(2) + ")。",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
 
-  // 8) 🐉 均线上方锁仓控盘 / 中性观察
   if (vsVwap >= 0 && broadW >= 0) {
     return {
       code: "LOCK_TREND", side: "HOLD", tone: "hold",
       badge: "🐉 均线上方·主力锁仓",
-      reason: "现价稳守分时均价黄线(" + q.vwap.toFixed(2) + ")上方，广义主力" + fmtWan(broadW) + "锁仓稳健，持仓顺势格局。",
-      brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+      reason: "现价稳守分时均价黄线(" + q.vwap.toFixed(2) + ")上方，主动校准主力" + fmtWan(broadW) + "锁仓稳健。",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
 
   return {
     code: "NEUTRAL_OBS", side: "WAIT", tone: "wait",
     badge: "⚪ 多空拉锯·等均线方向",
-    reason: "现价" + q.px.toFixed(2) + " vs 均价" + q.vwap.toFixed(2) + "，广义主力" + fmtWan(broadW) + "(15分斜率" + fmtPct(slope15, 1) + ")，多看少动等拐点。",
-    brightW, darkW, broadW, slope15, slope5, outerRatio, vsVwap
+    reason: "现价" + q.px.toFixed(2) + " vs 均价" + q.vwap.toFixed(2) + "，主动校准主力" + fmtWan(broadW) + "(外盘" + outerRatio.toFixed(0) + "%)，多看少动等拐点。",
+    brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: rec.isPassiveTrap, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
   };
 }
 
@@ -1206,7 +1296,6 @@ function triggerMultimodalAlert(entry, intent) {
     } catch (_) {}
   }
 
-  // Optional direct PushPlus push (cooldown 12 min per stock+intent)
   if (RADAR.wxToken && RADAR.wxToken.length >= 16) {
     const ck = entry.code + "_" + intent.code;
     const lastMs = (RADAR._wxSentMap || {})[ck] || 0;
@@ -1227,78 +1316,144 @@ function triggerMultimodalAlert(entry, intent) {
   }
 }
 
-// ==================== 五、全市场异动猎手（一键扫深水/跌停撬板 & 低位主力点火） ====================
+// ==================== 五、全市场异动猎手（V1.1 腾讯五档+内外盘二次精验 · 彻底踢出封死跌停假流入！） ====================
 async function scanMarketAnomalies(kind) {
   const drawer = document.getElementById("hunterDrawer");
   const title = document.getElementById("hunterTitle");
-  const grid = document.getElementById("hunterGrid");
-  if (!drawer || !grid) return;
+  const body = document.getElementById("hunterBody");
+  if (!drawer || !body) return;
   drawer.classList.add("show");
-  grid.innerHTML = '<div style="padding:10px;color:var(--gold);font-size:12px;font-weight:800;">⚡ 正在直连东财全市场实时流扫描异动标的…</div>';
+  body.innerHTML = '<div style="padding:10px;color:var(--gold);font-size:12px;font-weight:800;">⚡ 第一步抓取东财全市场异动池 → 第二步正在用腾讯五档封单与内外盘逐只精验真假（剔除跌停被动挨砸假流入）…</div>';
 
   if (kind === "pry") {
-    title.textContent = "💎 全市场「深水大跌/跌停附近 + 主力资金逆势买入/急拉撬板」实时扫描（点卡片一键加入雷达精验真假）";
-    // Fetch bottom decliners sorted by drop, plus stocks with big 5m speed from deep water
+    title.textContent = "💎 全市场「深水真撬板（4重AND严选）」vs「跌停被动托单假流入警示」（点卡片加入雷达精验）";
     const res = await jsonpReq(
-      "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=80&po=0&np=1&fltt=2&invt=2&fid=f3&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=f12,f14,f2,f3,f8,f10,f15,f16,f18,f22,f62,f78,f184",
+      "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=90&po=0&np=1&fltt=2&invt=2&fid=f3&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=f12,f14,f2,f3,f8,f10,f15,f16,f18,f22,f62,f78,f84,f184",
       "cb", 4200
     );
     const diff = (res && res.data && Array.isArray(res.data.diff)) ? res.data.diff : [];
     const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? 0 : Number(v);
-    const hits = diff.map(it => {
-      const px = nv(it.f2), lo = nv(it.f16), chg = nv(it.f3), mainW = nv(it.f62) / 1e4, midW = nv(it.f78) / 1e4, sp5 = nv(it.f22);
+    const preCands = diff.map(it => {
+      const code = String(it.f12 || "").trim();
+      const name = String(it.f14 || "").trim();
+      const px = nv(it.f2), lo = nv(it.f16), chg = nv(it.f3);
+      const mainW = nv(it.f62) / 1e4, midW = nv(it.f78) / 1e4, smallW = nv(it.f84) / 1e4, sp5 = nv(it.f22);
       const reb = lo > 0 ? ((px - lo) / lo * 100) : 0;
-      return { code: String(it.f12 || ""), name: String(it.f14 || ""), px, chg, reb, mainW, darkW: midW, sp5 };
-    }).filter(x => x.px > 0 && !x.name.includes("ST") && x.chg <= -4.5 && (x.reb >= 1.5 || x.mainW > 0 || x.darkW > 150 || x.sp5 >= 0.8))
-      .sort((a, b) => (b.reb + (b.mainW + b.darkW) / 300) - (a.reb + (a.mainW + a.darkW) / 300))
-      .slice(0, 12);
+      return { code, name, px, lo, chg, reb, mainW, midW, smallW, bookBroadW: mainW + midW, sp5 };
+    }).filter(x => /^\d{6}$/.test(x.code) && x.px > 0 && !x.name.includes("ST") && x.chg <= -4.5 && (x.reb >= 1.5 || x.bookBroadW >= 600 || x.sp5 >= 0.6))
+      .slice(0, 42);
 
-    if (!hits.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;padding:10px;color:var(--txt-3);font-size:11.6px;">当前全市场深水跌停区暂无明显主力逆势撬板标的（空头封死未松动时切勿盲目接刀，可手动输入任意跌停股代码盯封单溃散）。</div>';
-      return;
+    // 关键第二步：批量过一遍腾讯 qt 拿真实的跌停封单与主动外盘/内盘比！
+    const l1Map = await fetchBatchL1AndFlow(preCands.map(x => x.code));
+
+    const truePryList = [];
+    const passiveTrapList = [];
+
+    preCands.forEach(x => {
+      const q = l1Map[x.code];
+      const lim = getBoardLimitPct(x.code, x.name);
+      const minReb = lim >= 20 ? 3.2 : 2.0;
+      const isSealedDt = q ? Boolean(q.isSealedDt || (q.dtPx > 0 && q.px <= q.dtPx + 0.012)) : (x.chg <= -(lim - 0.25) && x.reb < 0.3);
+      const outR = q && q.outerRatio != null ? q.outerRatio : 50;
+      const actW = q && q.activeNetWan != null ? q.activeNetWan : 0;
+      const rebReal = (q && q.low > 0) ? ((q.px - q.low) / q.low * 100) : x.reb;
+
+      // 4重 AND 硬核真撬板门禁：未封死跌停 && 真实脱离低点>=2.0%(双创3.2%) && (主动外盘>=47% 或 5分涨速>=+0.6%)
+      if (!isSealedDt && rebReal >= minReb && (outR >= 47.0 || x.sp5 >= 0.6) && (actW > -500 || x.mainW > 0)) {
+        truePryList.push({
+          code: x.code, name: x.name, px: q ? q.px : x.px, chg: q ? q.chg : x.chg,
+          reb: rebReal, outR, actW, bookBroadW: x.bookBroadW, mainW: x.mainW, sp5: x.sp5
+        });
+      } else if (x.bookBroadW >= 800 && (isSealedDt || rebReal < 1.2 || outR < 46)) {
+        // 典型“跌停/地板东财账面假流入”反面警示样本（如望变电气拉起0.0%、百亚股份拉起0.3%）
+        passiveTrapList.push({
+          code: x.code, name: x.name, px: q ? q.px : x.px, chg: q ? q.chg : x.chg,
+          reb: rebReal, outR, actW, bookBroadW: x.bookBroadW, isSealedDt,
+          dtSealWan: q ? q.dtSealWan : 0
+        });
+      }
+    });
+
+    truePryList.sort((a, b) => (b.reb * 1.4 + (b.outR - 45) * 0.4 + b.sp5 * 2) - (a.reb * 1.4 + (a.outR - 45) * 0.4 + a.sp5 * 2));
+    passiveTrapList.sort((a, b) => b.bookBroadW - a.bookBroadW);
+
+    let html = "";
+    if (truePryList.length) {
+      html += `<div style="font-size:11.4px;font-weight:900;color:var(--dn);margin-top:7px;">🟢 已通过 4 重真撬板核验（未封跌停 + 真实拉离低点≥2%/3.2% + 外盘主动吃单确认）：</div>`;
+      html += `<div class="hunter-grid">` + truePryList.slice(0, 10).map(x => `
+        <div class="h-card true-pry num" onclick="quickAddAndFocus('${esc(x.code)}','${esc(x.name)}')">
+          <div>
+            <b>${esc(x.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(x.code)}</span>
+            <div style="font-size:10.2px;color:#6ee7b7;margin-top:2px;">低点真拉起 <b>+${x.reb.toFixed(1)}%</b> · 外盘主买 <b>${x.outR.toFixed(0)}%</b></div>
+            <div style="font-size:9.8px;color:var(--txt-3);margin-top:1px;">主动扫单 ${fmtWan(x.actW)} ｜ 东财大单 ${fmtWan(x.mainW)}</div>
+          </div>
+          <div style="text-align:right;">
+            <b class="dn">${x.px.toFixed(2)}</b>
+            <div class="dn" style="font-size:10.6px;font-weight:800;">${fmtPct(x.chg)}</div>
+          </div>
+        </div>
+      `).join("") + `</div>`;
+    } else {
+      html += `<div style="padding:9px 10px;margin-top:7px;border-radius:8px;background:var(--inset);color:var(--txt-2);font-size:11.5px;">🛡️ 当前全市场深水区 <b>0 只</b> 通过 4 重真撬板核验（凡封死跌停或拉起不足 2% 的假流入已全部拦截剔除，管住手不接飞刀！）。</div>`;
     }
-    grid.innerHTML = hits.map(x => `
-      <div class="h-card num" onclick="quickAddAndFocus('${esc(x.code)}','${esc(x.name)}')">
-        <div>
-          <b>${esc(x.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(x.code)}</span>
-          <div style="font-size:10.2px;color:#7dd3fc;margin-top:2px;">低点拉起 +${x.reb.toFixed(1)}% · 主+暗 ${fmtWan(x.mainW + x.darkW)}</div>
-        </div>
-        <div style="text-align:right;">
-          <b class="dn">${x.px.toFixed(2)}</b>
-          <div class="dn" style="font-size:10.6px;font-weight:800;">${fmtPct(x.chg)}</div>
-        </div>
-      </div>
-    `).join("");
+
+    if (passiveTrapList.length) {
+      html += `<details style="margin-top:9px;padding:7px 9px;border-radius:9px;background:rgba(239,68,68,0.08);border:1px dashed rgba(248,113,113,0.45);">
+        <summary style="cursor:pointer;font-size:11.3px;font-weight:900;color:#fda4af;">☠️ 已自动识破并剔除 ${passiveTrapList.length} 只「跌停/地板被动托单挨砸（东财账面假流入）」陷阱股（点击查看防骗明细 ▾）</summary>
+        <div style="font-size:10.6px;color:var(--txt-3);margin:5px 0;">原因：散户恐慌小卖单集中向下砸穿了躺在跌停价/低位的被动抄底大买单，东财按挂单规模误记为大/中单正流入，实盘内盘主卖远大于外盘，严禁当成主力进场去抄底！</div>
+        <div class="hunter-grid">` + passiveTrapList.slice(0, 8).map(x => `
+          <div class="h-card passive-trap num" onclick="quickAddAndFocus('${esc(x.code)}','${esc(x.name)}')">
+            <div>
+              <b>${esc(x.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(x.code)}</span>
+              <div style="font-size:10px;color:#fda4af;margin-top:2px;">${x.isSealedDt ? '☠️封死跌停' : ('仅拉+' + x.reb.toFixed(1) + '%')} · 内盘主砸 <b>${(100 - x.outR).toFixed(0)}%</b></div>
+              <div style="font-size:9.8px;color:var(--txt-3);margin-top:1px;">东财账面假正 ${fmtWan(x.bookBroadW)} vs 真实主卖 ${fmtWan(x.actW)}</div>
+            </div>
+            <div style="text-align:right;">
+              <b class="dn">${x.px.toFixed(2)}</b>
+              <div class="dn" style="font-size:10.6px;font-weight:800;">${fmtPct(x.chg)}</div>
+            </div>
+          </div>
+        `).join("") + `</div>
+      </details>`;
+    }
+    body.innerHTML = html;
   } else {
-    title.textContent = "🔥 全市场「温和位置(-3.5%~+4%) + 主力净占比前排点火抢筹」实时扫描（点卡片一键加入雷达）";
+    title.textContent = "🔥 全市场「温和位置(-2%~+5%) + 东财主力与腾讯主动外盘双红共振点火」实时扫描";
     const res = await jsonpReq(
-      "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=70&po=1&np=1&fltt=2&invt=2&fid=f184&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=f12,f14,f2,f3,f8,f10,f22,f62,f78,f184",
+      "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=60&po=1&np=1&fltt=2&invt=2&fid=f184&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=f12,f14,f2,f3,f8,f10,f22,f62,f78,f184",
       "cb", 4200
     );
     const diff = (res && res.data && Array.isArray(res.data.diff)) ? res.data.diff : [];
     const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? 0 : Number(v);
-    const hits = diff.map(it => ({
-      code: String(it.f12 || ""), name: String(it.f14 || ""),
+    const pre = diff.map(it => ({
+      code: String(it.f12 || "").trim(), name: String(it.f14 || "").trim(),
       px: nv(it.f2), chg: nv(it.f3), mainW: nv(it.f62) / 1e4, mainPct: nv(it.f184), sp5: nv(it.f22)
-    })).filter(x => x.px > 0 && !x.name.includes("ST") && x.chg >= -3.5 && x.chg <= 4.5 && x.mainW >= 800)
-      .slice(0, 12);
+    })).filter(x => /^\d{6}$/.test(x.code) && x.px > 0 && !x.name.includes("ST") && x.chg >= -2.5 && x.chg <= 5.5 && x.mainW >= 800)
+      .slice(0, 24);
+    const l1Map = await fetchBatchL1AndFlow(pre.map(x => x.code));
+    const hits = pre.filter(x => {
+      const q = l1Map[x.code];
+      return !q || (q.outerRatio >= 50 && q.px >= q.vwap * 0.998);
+    }).slice(0, 12);
 
-    grid.innerHTML = hits.length ? hits.map(x => `
-      <div class="h-card num" onclick="quickAddAndFocus('${esc(x.code)}','${esc(x.name)}')">
+    body.innerHTML = hits.length ? (`<div class="hunter-grid">` + hits.map(x => {
+      const q = l1Map[x.code] || {};
+      return `
+      <div class="h-card true-pry num" onclick="quickAddAndFocus('${esc(x.code)}','${esc(x.name)}')">
         <div>
           <b>${esc(x.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(x.code)}</span>
-          <div style="font-size:10.2px;color:var(--gold);margin-top:2px;">主力 ${fmtWan(x.mainW)} (净比+${x.mainPct.toFixed(1)}%)</div>
+          <div style="font-size:10.2px;color:var(--gold);margin-top:2px;">主力 ${fmtWan(x.mainW)} (净比+${x.mainPct.toFixed(1)}%) · 外盘${(q.outerRatio || 52).toFixed(0)}%</div>
         </div>
         <div style="text-align:right;">
           <b class="${x.chg >= 0 ? 'up' : 'dn'}">${x.px.toFixed(2)}</b>
           <div class="${x.chg >= 0 ? 'up' : 'dn'}" style="font-size:10.6px;font-weight:800;">${fmtPct(x.chg)}</div>
         </div>
-      </div>
-    `).join("") : '<div style="padding:10px;color:var(--txt-3);font-size:11.6px;">暂无符合条件的低位主力强点火标的。</div>';
+      </div>`;
+    }).join("") + `</div>`) : '<div style="padding:10px;color:var(--txt-3);font-size:11.6px;">暂无符合双红共振条件的低位主力强点火标的。</div>';
   }
 }
 
-// ==================== 六、渲染引擎（左侧监控墙 + 右侧三联显微镜 + 五档压托 + 信号回放成绩单） ====================
+// ==================== 六、渲染引擎 ====================
 function cssVar(k) { return getComputedStyle(document.documentElement).getPropertyValue(k).trim(); }
 
 function getSortedEntries() {
@@ -1371,8 +1526,8 @@ function renderWatchList() {
         </div>
         <div class="wc-metrics">
           <div>均价黄线<div class="wc-m-v ${q.px && q.vwap ? (q.px >= q.vwap ? 'up' : 'dn') : ''}">${q.vwap ? q.vwap.toFixed(2) : '--'}</div></div>
-          <div>广义主力(明+暗)<div class="wc-m-v ${(inObj.broadW || 0) >= 0 ? 'up' : 'dn'}">${fmtWan(inObj.broadW)}</div></div>
-          <div>主动外盘占比<div class="wc-m-v ${(inObj.outerRatio || 50) >= 50 ? 'up' : 'dn'}">${inObj.outerRatio ? inObj.outerRatio.toFixed(0) + '%' : '--'}</div></div>
+          <div>主动校准主力<div class="wc-m-v ${(inObj.broadW || 0) >= 0 ? 'up' : 'dn'}">${fmtWan(inObj.broadW)}</div></div>
+          <div>外盘主动买比<div class="wc-m-v ${(inObj.outerRatio || 50) >= 50 ? 'up' : 'dn'}">${inObj.outerRatio ? inObj.outerRatio.toFixed(0) + '%' : '--'}</div></div>
         </div>
       </div>
     `;
@@ -1385,6 +1540,7 @@ function renderFocusMicroscope() {
   if (!entry || !hero) return;
   const q = entry.quote || {};
   const it = entry.intent || classifyRealtimeIntent(entry);
+  const rec = reconcileOrderFlowTruth(q);
   const pxCls = (q.chg || 0) >= 0 ? "up" : "dn";
   const lim = getBoardLimitPct(entry.code, q.name || entry.name);
   const docLink = document.getElementById("linkToDoctor");
@@ -1420,26 +1576,31 @@ function renderFocusMicroscope() {
       <div style="font-size:11.6px;font-weight:700;opacity:0.92;margin-top:3px;">👉 盘口意图拆解：${esc(it.reason)}</div>
     </div>
 
+    <div class="reconcile-bar ${rec.isPassiveTrap ? 'trap' : ''} num">
+      <b>🔬 四源数据透明对账（东财挂单规模 vs 腾讯主动吃单方向）：</b><br>
+      ${esc(rec.diagNote)}
+    </div>
+
     <div class="gauge-grid num">
       <div class="g-box">
         <div class="g-k">① 分时均价黄线 (VWAP成本锚)</div>
         <div class="g-v ${(it.vsVwap || 0) >= 0 ? 'up' : 'dn'}">${q.vwap ? q.vwap.toFixed(2) : '--'} <span style="font-size:11px;">(${fmtPct(it.vsVwap)})</span></div>
-        <div class="g-s">${(it.vsVwap || 0) >= 0 ? '🟢 现价站稳日内机构均本之上' : '🔴 现价被日内均价成本压制'}</div>
+        <div class="g-s">${(it.vsVwap || 0) >= 0 ? '🟢 现价站稳日内均本之上' : '🔴 现价被日内均价成本压制'}</div>
       </div>
       <div class="g-box">
-        <div class="g-k">② 明盘大单 vs 合成拆单暗盘</div>
+        <div class="g-k">② 主动校准主力 (剔被动假单)</div>
         <div class="g-v ${(it.broadW || 0) >= 0 ? 'up' : 'dn'}">${fmtWan(it.broadW)}</div>
-        <div class="g-s">明盘 ${fmtWan(it.brightW)} ｜ 拆单暗盘 ${fmtWan(it.darkW)}</div>
+        <div class="g-s">东财账面(大+中): ${fmtWan(rec.bookBroadW)} ｜ 腾讯主买差: ${fmtWan(rec.actW)}</div>
       </div>
       <div class="g-box">
         <div class="g-k">③ 15m 趋势斜率 / 5m 脉冲斜率</div>
         <div class="g-v ${(it.slope15 || 0) >= 0 ? 'up' : 'dn'}">${fmtPct(it.slope15, 1)} <span style="font-size:11px;color:var(--txt-2);">/ ${fmtPct(it.slope5, 1)}</span></div>
-        <div class="g-s">${(it.slope15 || 0) <= -4 ? '🚨 边际资金正在加速撤退' : ((it.slope15 || 0) >= 4.5 ? '🔥 边际增量资金持续吃货' : '⚪ 边际资金流速温和')}</div>
+        <div class="g-s">${(it.slope15 || 0) <= -4 ? '🚨 边际主动资金加速撤退' : ((it.slope15 || 0) >= 4.5 ? '🔥 边际增量主动资金吃货' : '⚪ 边际资金流速温和')}</div>
       </div>
       <div class="g-box">
-        <div class="g-k">④ 五档委比 & 内外盘主动吃单</div>
+        <div class="g-k">④ 五档委比 & 主动内外盘</div>
         <div class="g-v ${(it.outerRatio || 50) >= 50 ? 'up' : 'dn'}">外盘 ${it.outerRatio ? it.outerRatio.toFixed(0) + '%' : '--'}</div>
-        <div class="g-s">五档委比 ${q.obi != null ? fmtPct(q.obi, 1) : '--'} (${q.obi <= -28 && it.outerRatio >= 53 ? '压单吸筹' : (q.obi >= 35 && it.outerRatio <= 46 ? '假托诱多' : '挂单正常')})</div>
+        <div class="g-s">委比 ${q.obi != null ? fmtPct(q.obi, 1) : '--'} (${rec.isPassiveTrap ? '⚠️托单被动挨砸' : (q.obi <= -28 && it.outerRatio >= 53 ? '压单吸筹' : '挂单正常')})</div>
       </div>
     </div>
   `;
@@ -1509,7 +1670,7 @@ function renderTriMicroChart(entry) {
   if (!mc || !mc.series || !mc.series.length) {
     RADAR.chart.setOption({
       backgroundColor: bg,
-      title: { text: "正在合成逐分钟四档资金流与均价序列…", left: "center", top: "middle", textStyle: { color: ax, fontSize: 13 } }
+      title: { text: "正在合成主动校准资金流与均价序列…", left: "center", top: "middle", textStyle: { color: ax, fontSize: 13 } }
     }, true);
     return;
   }
@@ -1523,8 +1684,7 @@ function renderTriMicroChart(entry) {
     value: x.mv,
     itemStyle: { color: x.px >= (i > 0 ? s[i - 1].px : preC) ? "rgba(255,77,90,0.82)" : "rgba(34,229,139,0.82)" }
   }));
-  const brightArr = s.map(x => x.brightW);
-  const darkArr = s.map(x => x.darkW);
+  const bookArr = s.map(x => x.bookBroadW);
   const broadArr = s.map(x => x.broadW);
   const slopeBars = s.map(x => ({
     value: x.dBroad15Wan,
@@ -1568,7 +1728,7 @@ function renderTriMicroChart(entry) {
     backgroundColor: bg,
     animation: false,
     legend: [
-      { top: 2, left: 48, data: ["分时现价", "均价黄线", "广义主力(明+暗)", "合成拆单暗盘", "明盘大单", "15m边际增量"], textStyle: { color: ax, fontSize: 10 }, itemWidth: 12, itemHeight: 7 }
+      { top: 2, left: 48, data: ["分时现价", "均价黄线", "主动校准主力流(真方向)", "东财挂单账面(含被动托单)", "15m边际增量"], textStyle: { color: ax, fontSize: 10 }, itemWidth: 12, itemHeight: 7 }
     ],
     tooltip: {
       trigger: "axis",
@@ -1581,9 +1741,9 @@ function renderTriMicroChart(entry) {
         if (!pt) return "";
         const chg = ((pt.px - preC) / preC * 100).toFixed(2);
         return "<b>" + pt.hm + "</b> ｜ 现价 <b>" + pt.px.toFixed(2) + " (" + (chg >= 0 ? "+" : "") + chg + "%)</b> ｜ 均价 " + pt.avg.toFixed(2)
-          + "<br>广义主力总控: <b style='color:" + (pt.broadW >= 0 ? "#ff6b78" : "#22e58b") + "'>" + fmtWan(pt.broadW) + "</b> (散户反向零和)"
-          + "<br>合成拆单暗盘: <b>" + fmtWan(pt.darkW) + "</b> ｜ 明盘大单: <b>" + fmtWan(pt.brightW) + "</b>"
-          + "<br>近15分边际增量: <b style='color:" + (pt.dBroad15Wan >= 0 ? "#ff6b78" : "#22e58b") + "'>" + fmtWan(pt.dBroad15Wan) + " (斜率 " + fmtPct(pt.slope15Pct, 1) + ")</b>";
+          + "<br>主动校准主力(真扫单): <b style='color:" + (pt.broadW >= 0 ? "#ff6b78" : "#22e58b") + "'>" + fmtWan(pt.broadW) + "</b>"
+          + "<br>东财挂单账面(大+中单): <b>" + fmtWan(pt.bookBroadW) + "</b>"
+          + "<br>近15分主动增量: <b style='color:" + (pt.dBroad15Wan >= 0 ? "#ff6b78" : "#22e58b") + "'>" + fmtWan(pt.dBroad15Wan) + " (斜率 " + fmtPct(pt.slope15Pct, 1) + ")</b>";
       }
     },
     axisPointer: { link: [{ xAxisIndex: "all" }] },
@@ -1620,16 +1780,12 @@ function renderTriMicroChart(entry) {
         name: "15m边际增量", type: "bar", xAxisIndex: 2, yAxisIndex: 2, data: slopeBars
       },
       {
-        name: "广义主力(明+暗)", type: "line", xAxisIndex: 2, yAxisIndex: 2, data: broadArr, showSymbol: false,
-        lineStyle: { width: 2.0, color: "#ff4d5a" }
+        name: "主动校准主力流(真方向)", type: "line", xAxisIndex: 2, yAxisIndex: 2, data: broadArr, showSymbol: false,
+        lineStyle: { width: 2.1, color: "#ff4d5a" }
       },
       {
-        name: "合成拆单暗盘", type: "line", xAxisIndex: 2, yAxisIndex: 2, data: darkArr, showSymbol: false,
-        lineStyle: { width: 1.5, color: "#c084fc" }
-      },
-      {
-        name: "明盘大单", type: "line", xAxisIndex: 2, yAxisIndex: 2, data: brightArr, showSymbol: false,
-        lineStyle: { width: 1.2, type: "dashed", color: "#38bdf8" }
+        name: "东财挂单账面(含被动托单)", type: "line", xAxisIndex: 2, yAxisIndex: 2, data: bookArr, showSymbol: false,
+        lineStyle: { width: 1.3, type: "dashed", color: "#38bdf8" }
       }
     ]
   }, true);
@@ -1644,7 +1800,7 @@ function renderBackcheckTimeline(entry) {
   const evs = (entry.micro && Array.isArray(entry.micro.events)) ? entry.micro.events.slice().reverse() : [];
 
   if (!evs.length) {
-    if (sumEl) sumEl.textContent = "当日盘口暂未触发剧烈资金背离或深水撬板拐点（平稳运行中）";
+    if (sumEl) sumEl.textContent = "当日盘口暂未触发剧烈资金背离或深水真撬板拐点";
     const liveHtml = RADAR.liveAlerts.slice(0, 8).map(a => `
       <div class="tl-item ${a.side === 'BUY' ? 'buy' : 'sell'} num">
         <div><b>[${esc(a.ts)}] ${esc(a.name)}(${esc(a.code)})</b> · ${esc(a.badge)}<div style="font-size:10.6px;color:var(--txt-3);margin-top:2px;">${esc(a.reason)}</div></div>
@@ -1692,15 +1848,14 @@ async function pollAllNow(manual) {
       const entry = RADAR.stocks.get(c);
       const q = snapMap[c];
       if (!entry || !q) return;
-      // Record short tick ring buffer for non-focused stocks' slope estimation
+      const rec = reconcileOrderFlowTruth(q);
       entry.ticks = entry.ticks || [];
-      const broadNow = q.smallWan != null ? -q.smallWan : ((q.mainWan || 0) + (q.midWan || 0));
-      entry.ticks.push({ t: Date.now(), amt: q.amtWan || 0, broad: broadNow });
+      entry.ticks.push({ t: Date.now(), amt: q.amtWan || 0, broad: rec.calibFlowW });
       if (entry.ticks.length > 60) entry.ticks.shift();
       if (entry.ticks.length >= 4) {
         const old = entry.ticks[0];
         const dA = (q.amtWan || 0) - old.amt;
-        if (dA >= 50) entry.tickSlopePct = Math.round(((broadNow - old.broad) / dA * 100) * 10) / 10;
+        if (dA >= 50) entry.tickSlopePct = Math.round(((rec.calibFlowW - old.broad) / dA * 100) * 10) / 10;
       }
       entry.quote = q;
       entry.name = q.name || entry.name || c;
@@ -1710,7 +1865,7 @@ async function pollAllNow(manual) {
 
     if (RADAR.focusCode && RADAR.stocks.has(RADAR.focusCode)) {
       const fEntry = RADAR.stocks.get(RADAR.focusCode);
-      const mc = await fetchFullMinuteMicrostructure(RADAR.focusCode);
+      const mc = await fetchFullMinuteMicrostructure(RADAR.focusCode, fEntry.quote);
       if (mc) {
         fEntry.micro = mc;
         fEntry.intent = classifyRealtimeIntent(fEntry);
@@ -1722,7 +1877,7 @@ async function pollAllNow(manual) {
     if (lbl) lbl.textContent = "已同步 " + codes.length + " 只 · " + nowS;
     renderWatchList();
     renderFocusMicroscope();
-    if (manual) showToast("⚡ 已完成全池多源盘口与合成暗盘刷新");
+    if (manual) showToast("⚡ 已完成全池四源对账与主动吃单校准刷新");
   } catch (e) {
     if (lbl) lbl.textContent = "网络波动自动重试中…";
   }
@@ -1734,7 +1889,8 @@ function selectFocusStock(code) {
   try { history.replaceState(null, "", "?code=" + encodeURIComponent(code)); } catch (_) {}
   renderWatchList();
   renderFocusMicroscope();
-  fetchFullMinuteMicrostructure(code).then(mc => {
+  const entry0 = RADAR.stocks.get(code);
+  fetchFullMinuteMicrostructure(code, entry0 ? entry0.quote : null).then(mc => {
     const entry = RADAR.stocks.get(code);
     if (entry && mc) {
       entry.micro = mc;
@@ -1761,7 +1917,7 @@ function quickAddAndFocus(code, name) {
     saveCustomList();
   }
   RADAR.focusCode = c;
-  showToast("✅ 已将 " + (name || c) + " 加入主力雷达");
+  showToast("✅ 已将 " + (name || c) + " 加入雷达做四源对账精验");
   pollAllNow(false);
 }
 
@@ -1874,7 +2030,7 @@ async function testWxPush() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         token: tok,
-        title: "✅ FlowRadar V1.0 盘口主力雷达连通成功",
+        title: "✅ FlowRadar V1.1 主动吃单校准雷达连通成功",
         content: "盘中监控池一旦出现 **红盘明拉暗出诱多 / 破均线清仓 / 水下暗吸上车 / 深水真撬板**，将第一时间直推微信！",
         template: "markdown"
       })
@@ -1886,7 +2042,7 @@ async function testWxPush() {
   }
 }
 
-// ==================== 八、启动水合（自动导入持仓+每日入选池+本地自选+7x24黑天鹅） ====================
+// ==================== 八、启动水合 ====================
 async function bootRadar() {
   try {
     RADAR.wxToken = String(localStorage.getItem(STORAGE_WX_KEY) || "").trim();
@@ -1901,7 +2057,6 @@ async function bootRadar() {
   let hiddenSet = new Set();
   try { hiddenSet = new Set(JSON.parse(localStorage.getItem(STORAGE_REMOVED_KEY) || "[]")); } catch (_) {}
 
-  // 1) Load ./data.json holdings & strategy picks
   try {
     const r = await fetch("./data.json?_=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
@@ -1920,7 +2075,6 @@ async function bootRadar() {
           tag
         });
       });
-      // Also check holdings_journal OPEN records
       if (Array.isArray(data.holdings_journal)) {
         data.holdings_journal.forEach(hj => {
           const c = String(hj.code || "").trim();
@@ -1935,7 +2089,6 @@ async function bootRadar() {
     }
   } catch (_) {}
 
-  // 2) Load ./news_radar.json black swans
   try {
     const nr = await fetch("./news_radar.json?_=" + Date.now(), { cache: "no-store" });
     if (nr.ok) {
@@ -1948,7 +2101,6 @@ async function bootRadar() {
     }
   } catch (_) {}
 
-  // 3) Load local custom watchlist
   try {
     const customs = JSON.parse(localStorage.getItem(STORAGE_CUSTOM_KEY) || "[]");
     if (Array.isArray(customs)) {
@@ -1961,7 +2113,6 @@ async function bootRadar() {
     }
   } catch (_) {}
 
-  // 4) Handle URL ?code=XXXXXX&cost=XX
   const sp = new URLSearchParams(location.search);
   const qCode = (sp.get("code") || "").trim();
   const qCost = parseFloat(sp.get("cost") || "0");
@@ -1974,7 +2125,6 @@ async function bootRadar() {
     RADAR.focusCode = qCode;
   }
 
-  // Fallback default demo if pool is completely empty
   if (RADAR.stocks.size === 0) {
     RADAR.stocks.set("603200", { code: "603200", name: "上海洗霸", role: "HOLD", holdCost: 46.81, tag: "持仓" });
     RADAR.stocks.set("001267", { code: "001267", name: "汇绿生态", role: "POOL", holdCost: 0, tag: "P3起势" });
@@ -1984,7 +2134,6 @@ async function bootRadar() {
     RADAR.focusCode = sorted[0] ? sorted[0].code : Array.from(RADAR.stocks.keys())[0];
   }
 
-  // Search autocomplete binding
   const inp = document.getElementById("addInput");
   if (inp) {
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAddStock(); } });
@@ -2011,11 +2160,9 @@ async function bootRadar() {
 
   await pollAllNow(false);
 
-  // 4-second live loop
   RADAR.pollTimer = setInterval(() => {
-    if (!RADAR.autoPoll || document.hidden) return;
-    pollAllNow(false);
-  }, 4200);
+    if (RADAR.autoPoll && !document.hidden) pollAllNow(false);
+  }, 4000);
 }
 
 bootRadar();

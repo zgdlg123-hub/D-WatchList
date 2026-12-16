@@ -1,90 +1,23 @@
 {
-  "version": "FLOW_RADAR_V1.0_INDEPENDENT_MICROSTRUCTURE_SSOT",
-  "updated_at": "2026-12-17 01:10:00 CST",
-  "description": "FlowRadar V1.0 独立全市场主力意图与盘口微结构实时预警配置真源（物理零耦合纯三线 strategy_rules.json，彻底零老王依赖）：基于东财push2逐分钟四档资金流(超大/大/中/小) + 腾讯qt五档挂单队列与主动内外盘差 + 新浪高频容灾 + 行业共振锚，合成『明盘大单流 + 拆单暗盘流 + 广义主力零和控盘流』，通过5分钟/15分钟边际资金斜率实现红盘诱多提前吹哨、水下暗吸上车与深水/跌停真撬板4重确认。",
+  "version": "FLOW_RADAR_V1.1_ACTIVE_TAPE_CALIBRATED_SSOT",
+  "updated_at": "2026-12-17 01:40:00 CST",
+  "description": "FlowRadar V1.1 独立全市场主力意图与盘口微结构实时预警配置真源（物理零耦合纯三线 strategy_rules.json，0老王依赖）：根治东财四档挂单零和账本(f62+f78+f84=0)在大跌/跌停时将『被动大托单挨砸接飞刀』误判为『主力/暗盘净流入』的行业通病；强制用腾讯qt五档封单与主动外盘-内盘真实吃单净额二次核验，重铸深水真撬板4重AND硬闸（非封死跌停 + 低点真实拉起>=2.0%/3.2% + 主动外盘/5m涨速确认 + 剔除被动挨砸假流入）。",
   "data_sources": {
-    "primary_minute_flow": "eastmoney_push2_fflow_klt1 (f52主力/f56超大/f55大单/f54中单拆单/f53散户小单)",
-    "primary_l1_orderbook": "tencent_qt_gtimg (五档委买委卖队列 + 主动外盘/内盘差 + 精确涨跌停封单监测)",
-    "backup_l1_quote": "sina_hq_no_referrer + tencent_sqt_gtimg",
-    "intraday_vwap_curve": "tencent_minute_query + eastmoney_trends2 (严格 f6/(f5*100) 均价口径)",
+    "primary_minute_flow": "eastmoney_push2_fflow_klt1 (f52主力挂单/f56超大/f55大单/f54中单/f53小单 · 零和挂单规模账本)",
+    "primary_l1_orderbook": "tencent_qt_gtimg (3~4秒五档委买委卖队列 + 主动外盘/内盘真实吃单方向 + 涨跌停封单金额核验)",
+    "backup_l1_quote": "tencent_sqt_gtimg + sina_hq_no_referrer",
+    "intraday_vwap_curve": "tencent_minute_query + eastmoney_trends2 (严格累计成交额/累计成交股数 VWAP)",
     "laowang_dependency": false
   },
-  "synthetic_dark_model": {
-    "bright_flow_formula": "super_big_net (f56) + big_net (f55)",
-    "synthetic_dark_formula": "medium_split_net (f54) + active_outer_inner_imbalance_adj",
-    "broad_institutional_truth": "-retail_small_net (-f53) == super + big + medium (零和守恒反散户铁律)"
-  },
-  "slope_windows": {
-    "fast_pulse_mins": 5,
-    "trend_confirm_mins": 15,
-    "min_window_turnover_wan": 150.0,
-    "trap_15m_ratio_pct": -5.0,
-    "suck_15m_ratio_pct": 5.5,
-    "pry_5m_ratio_pct": 9.0
-  },
-  "intents_9": [
-    {
-      "code": "PRY_LIMIT_BUY",
-      "side": "BUY",
-      "prio": 100,
-      "badge": "💎 深水/跌停真撬板抢筹",
-      "voice": "真撬板抢筹信号，封单溃散脱离深水且主力急买"
-    },
-    {
-      "code": "DIP_DARK_SUCK",
-      "side": "BUY",
-      "prio": 95,
-      "badge": "🟢 水下暗吸·企稳上车",
-      "voice": "水下暗吸企稳买点，回调不破低且重站均价线"
-    },
-    {
-      "code": "IGNITE_GRAB",
-      "side": "BUY",
-      "prio": 92,
-      "badge": "🔥 堆量点火真抢筹",
-      "voice": "主力堆量点火抢筹，明暗资金双红站稳均线"
-    },
-    {
-      "code": "PULLBACK_LOCK",
-      "side": "BUY",
-      "prio": 88,
-      "badge": "🐂 突破缩量回踩买点",
-      "voice": "突破后缩量回踩均价线确认，右侧低吸机会"
-    },
-    {
-      "code": "RED_TRAP_WARN",
-      "side": "SELL",
-      "prio": 99,
-      "badge": "🚨 红盘明拉暗出·诱多减半",
-      "voice": "提前预警，红盘资金背离诱多，趁高减半严禁追高"
-    },
-    {
-      "code": "FLIP_BREAK_VWAP",
-      "side": "SELL",
-      "prio": 98,
-      "badge": "🔴 资金翻脸破均线·清仓",
-      "voice": "风险警报，主力持续流出且跌破均价线，果断离场"
-    },
-    {
-      "code": "FAKE_PRY_TRAP",
-      "side": "BAN",
-      "prio": 97,
-      "badge": "☠️ 跌停假翘板钓鱼·禁接",
-      "voice": "严重警告，跌停反复开合无量钓鱼出货，严禁抄底"
-    },
-    {
-      "code": "WASH_HOLD",
-      "side": "HOLD",
-      "prio": 75,
-      "badge": "🌊 缩量假摔良性洗盘",
-      "voice": "缩量良性洗盘，主力未出逃"
-    },
-    {
-      "code": "LOCK_TREND",
-      "side": "HOLD",
-      "prio": 72,
-      "badge": "🐉 均线上方锁仓控盘",
-      "voice": "均线上方主力锁仓控盘"
-    }
-  ]
+  "reconciliation_engine_v11": {
+    "zero_sum_identity": "f66(超大) + f72(大单) + f78(中单) + f84(小单) === 0 (东财按委托单挂单金额归类，不区分主动扫货与被动挨砸)",
+    "active_tape_net_formula": "(outerV - innerV) / max(outerV + innerV, 1) * amtWan (腾讯真实主动向上扫卖单 vs 主动向下砸买单净额)",
+    "passive_catch_trap_rule": "当东财账面 f62>0 或 f62+f78>800万，但现价大跌<=-3.5%、压在VWAP下方且主动外盘比 outerRatio<46%（或封死跌停/低点拉起<1.2%）时，判定为『被动托单挨砸假流入(散户踩踏小卖单砸穿低位大买单)』，严禁计入主动暗吸！",
+    "true_pry_4_and_gates": [
+      "Gate1_Unsealed: 现价 > 跌停价+0.01 且跌停卖一压单已清空(非封死跌停)",
+      "Gate2_RealRebound: 主板10cm距最低点真实拉起 >= +2.0% (双创20cm/北交30cm >= +3.2%)",
+      "Gate3_ActiveAttack: 主动外盘占比 >= 47% 或 5分钟涨速 >= +0.6%",
+      "Gate4_CalibratedFlow: 经主动内外盘方向校准后的有效资金或近5分钟边际斜率转正"
+    ]
+  }
 }
