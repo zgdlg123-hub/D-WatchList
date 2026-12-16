@@ -5,7 +5,7 @@
   [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py, auction_brief_0926.py)
   [PASS] dashboard_template.html 占位符严格唯一 (DATA=1, REPO=1)
   [PASS] dashboard_template.html <script> 与 </script> 标签严格成对零截断 (open=3, close=3)
-  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,428,832 chars))
+  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,429,803 chars))
   [PASS] core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取
   [PASS] watch_dashboard.py 已挂载跨日缓存失效且 schema_ver 同步为 V48.0
   [PASS] watch_dashboard.py 已将 strategy_rules 打包下发至 data.json
