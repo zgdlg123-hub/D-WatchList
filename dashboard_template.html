@@ -7213,7 +7213,9 @@ html[data-theme="smartisan_os"] .v481-slim-disc.tone-after { color: #075985; }
 .v455-top5-list { padding: 7px 8px !important; gap: 6px !important; }
 .v366-stk-strip.v481-g3-s1 { border-color: rgba(248,207,92,0.68) !important; box-shadow: inset 0 1px 0 rgba(255,240,195,0.34), 0 4px 16px rgba(248,207,92,0.12); }
 .v366-stk-strip.v481-g3-s2 { border-color: rgba(226,232,240,0.45) !important; }
-.v366-stk-strip.v481-g3-s3 { border-color: rgba(245,158,11,0.48) !important; }
+.v366-stk-strip.v481-g3-s3, .mob-slim-card.v481-g3-s3 { border-color: rgba(245,158,11,0.48) !important; }
+.mob-slim-card.v481-g3-s1 { border-color: rgba(248,207,92,0.72) !important; box-shadow: inset 0 1px 0 rgba(255,240,195,0.34), 0 4px 14px rgba(248,207,92,0.14); }
+.mob-slim-card.v481-g3-s2 { border-color: rgba(226,232,240,0.48) !important; }
 @media (max-width: 480px) {
   #v476StickyDualBar .top-chip { padding: 2.5px 5.5px !important; font-size: 9.8px !important; min-height: 22px !important; }
   #v476StickyDualBar .v476-ntab { padding: 2.5px 6px !important; font-size: 10px !important; min-height: 22px !important; }
@@ -13698,6 +13700,7 @@ function updateTopControls() {
     const ub = x._ub || getUnifiedStockBadgeMeta(r);
     return !(ub && ub.isBlocked);
   }).length;
+  setTxt("v476CntRace", cRace);
   const _dipHubMeta = getDipHubPoolDataJs(rows);
   const cDip = _dipHubMeta.badgeCnt;
   setTxt("cntRoomHold", cHold + cFlAll);
@@ -13913,8 +13916,10 @@ function getLivePhaseBannerState() {
 function syncLivePhaseBanner() {
   const el = document.getElementById("livePhaseTip");
   if (!el) return;
-  const st = getLivePhaseBannerState();
-  el.textContent = st.txt;
+  const st = (typeof getSlimDisciplineBarState === "function") ? getSlimDisciplineBarState() : getLivePhaseBannerState();
+  const barEl = document.getElementById("v481SlimDiscBar");
+  if (barEl && st.tone) barEl.className = "v481-slim-disc " + st.tone;
+  el.textContent = st.discTxt || st.txt;
 }
 
 function buildV25CdgStripHtml() {
@@ -14016,6 +14021,32 @@ function getMacroGateState(sys) {
   return { level: lvl, hardReasons: hard, warnReasons: warn };
 }
 
+function getSlimDisciplineBarState() {
+  const _clkDisc = getCanonicalMarketClock();
+  const _hmDisc = Number(String((_clkDisc.bj && _clkDisc.bj.hm) || "0").replace(":", "")) || 0;
+  let tone = "tone-after";
+  let msg = "🌙 盘后定稿 · 明日备战池已硬隔离(仅今选 · 零二板) · 严禁T0尾盘抢买";
+  if (!_clkDisc.isAfterHours) {
+    if (_clkDisc.isPreAuction) {
+      tone = "tone-live";
+      msg = "🌅 09:25 竞价定调窗 · P1(-2.5~-1%)/P2(-3.5~0%)/P3(-3.5~-1%) · 高开>+0.5%弃买";
+    } else if (_hmDisc < 1015) {
+      tone = "tone-live";
+      msg = "🟢 早盘低吸窗 · P1 10:15关窗 / P2·P3 10:30关窗 · 严守一次性限价";
+    } else if (_hmDisc < 1030) {
+      tone = "tone-live";
+      msg = "🟡 P1已过10:15关窗 · 仅剩P2/P3 10:30前浅回踩窗 · 持仓守SW3卖半";
+    } else if (_hmDisc < 1450) {
+      tone = "tone-lock";
+      msg = "⚪ 10:30~14:50 死水禁买锁已开 · 未成交低吸挂单一律撤单 · 专注持仓SW3守护";
+    } else {
+      tone = "tone-lock";
+      msg = "⏰ 14:55 收盘止损复核窗 · 持仓收破-3.0%坚决砍仓 · 严禁T0尾盘抢买";
+    }
+  }
+  return { tone, msg, discTxt: "🛡️ " + msg, txt: "🛡️ " + msg };
+}
+
 function renderTopCockpitCardV481() {
   const wrap = document.getElementById("topCockpitWrap");
   if (!wrap) return;
@@ -14077,7 +14108,7 @@ function renderTopCockpitCardV481() {
   if (_hdBarEl) _hdBarEl.style.display = (ACTIVE_ROOM === "hold" || ACTIVE_ROOM === "dip") ? "flex" : "none";
 
   wrap.innerHTML = `
-    <div class="v481-slim-disc ${_discTone}">
+    <div id="v481SlimDiscBar" class="v481-slim-disc ${_discTone}">
       <span id="livePhaseTip" style="min-width:0;flex:1 1 200px;">🛡️ ${esc(_discMsg)}</span>
       <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;" data-html2canvas-ignore="true">
         <span class="v481-k-tag num">${esc(kTxt)}</span>
@@ -14129,9 +14160,10 @@ function renderGoldenSlotStripV481(r, idx) {
   if (!r || !r.code) return "";
   const fl = getRowFourLinesInfo(r);
   const viewSys = fl.primary === "P1_ZT_LOW" ? "sys2" : "sys1";
-  const rawHtml = buildStockRowHtml(r, viewSys, idx + 1);
+  const isNarrowG3 = (typeof window !== "undefined" && window.innerWidth < 600);
+  const rawHtml = isNarrowG3 ? buildStockCardHtml(r, viewSys, idx + 1) : buildStockRowHtml(r, viewSys, idx + 1);
   const roleCls = idx === 0 ? "v481-g3-s1" : (idx === 1 ? "v481-g3-s2" : (idx === 2 ? "v481-g3-s3" : "v481-g3-sb"));
-  return rawHtml.replace('class="v366-stk-strip ', `class="v366-stk-strip v481-g3-strip ${roleCls} `);
+  return isNarrowG3 ? rawHtml.replace('class="mob-slim-card ', `class="mob-slim-card v481-g3-strip ${roleCls} `) : rawHtml.replace('class="v366-stk-strip ', `class="v366-stk-strip v481-g3-strip ${roleCls} `);
 }
 
 let QUICK_HOLD_RESOLVED = null;
@@ -16848,9 +16880,9 @@ function buildV460TomorrowGoldenPreviewHtml(allRows, clk) {
       </div>`;
   };
 
-  const mainHtml = top3.map((r, i) => _mkTmrCard(r, i)).join("");
+  const mainHtml = top3.map((r, i) => renderGoldenSlotStripV481(r, i)).join("");
   const bakHtml = (backups.length && V461_TMR_BACKUP_OPEN)
-    ? `<div class="v461-top3-backup-bar">${backups.map((r, i) => _mkTmrCard(r, i + 3)).join("")}</div>`
+    ? `<div class="v461-top3-backup-bar">${backups.map((r, i) => renderGoldenSlotStripV481(r, i + 3)).join("")}</div>`
     : "";
 
   return `
