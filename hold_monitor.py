@@ -1207,8 +1207,8 @@ def main():
     dt_cnt = int(mb.get("dt_cnt") or 0)
     is_hard_freeze = bool((bool(mb.get("is_freeze", False)) and up_r < 35.0) or (up_r < 30.0))
     is_mon_block = (now_bj.weekday() == 0)
-    nuke_safe = bool(dt_cnt < 25)
-    f05_hard = (not sh_macro["sh_bull20"]) or is_hard_freeze or (not nuke_safe)
+    nuke_safe = bool(dt_cnt < int((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("crash_dt_red_min", (v98.STRATEGY_RULES.get("sentiment_gate") or {}).get("dt_cnt_red_min", 30))))
+    f05_hard = (bool((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("require_index_ma20", False)) and (not sh_macro["sh_bull20"])) or (bool((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("freeze_hard_stop", False)) and is_hard_freeze) or (not nuke_safe)
     f05_warn = (not sh_macro["sh_above60"]) or (up_r < 45.0) or (ma3_r < 45.0) or is_mon_block
     sh_macro["mkt_up_ok"] = bool((not is_hard_freeze) and (up_r >= 45.0) and (ma3_r >= 45.0) and (not is_mon_block))
     sh_macro["nuke_safe"] = nuke_safe
@@ -1235,7 +1235,7 @@ def main():
     is_manual_test = bool(TEST_PUSH or EVENT_NAME == "workflow_dispatch")
     is_trading_today = (trade_date == today_str)
     if (not is_manual_test) and (not watch_codes) and not (is_trading_today and now_hm >= 15 * 60) and not any(a.get("scope") == "macro" and a.get("kind") == "black_swan" for a in news_alerts):
-        print(f"[{now_ts}] V47.6巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
+        print(f"[{now_ts}] V48.0巡检静默完成：无持仓/待买候选且无宏观黑天鹅。", flush=True)
         return
 
     all_quote_codes = sorted(set(watch_codes + list(rows_by_code.keys())[:24]))
@@ -1461,7 +1461,7 @@ def main():
 
     if pending_msgs:
         pending_msgs.sort(key=lambda x: x[0], reverse=True)
-        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V47.6 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
+        top_title = pending_msgs[0][1] if len(pending_msgs) == 1 else f"🔔 V48.0 驾驶舱实时水位变化提醒（{len(pending_msgs)}条）"
         _g1_lvl = str(g3_gate.get("s1_gate_level") or ("GREEN" if g3_gate.get("allow_open") else "RED"))
         _g2_lvl = str(sh_macro.get("f05_gate_level") or ("GREEN" if sh_macro.get("f05_gate_ok") else "RED"))
         s1_st = "🟢绿灯全仓" if _g1_lvl == "GREEN" else ("🟡黄灯减半仓" if _g1_lvl == "YELLOW" else "🔴红锁停手")
@@ -1471,7 +1471,7 @@ def main():
             md_lines.append(f"#### {hd}\n{bd}\n")
         broadcast_alert(top_title, "\n".join(md_lines))
     else:
-        print(f"[{now_ts}] V47.6巡检完成：持仓 {len(holdings)} 只 / P3P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
+        print(f"[{now_ts}] V48.0巡检完成：持仓 {len(holdings)} 只 / P3P2待买 {len(sys1_t1_codes)} 只 / P1待买 {len(sys2_t1_codes)} 只 / 真牛观察 {len(bull_extra_codes)} 只，水位未跨档静默。", flush=True)
 
     if holdings_dirty:
         save_json(HOLDINGS_FILE, holdings)

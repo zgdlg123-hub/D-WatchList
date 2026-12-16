@@ -12,7 +12,7 @@ import laowang_engine as lw_eng
 DEPRECATED_REPO_FILES = (
     "sys2_core.py",
     "sys2_plugin.py",
-    "backtest_t1_6y.py",
+    "backtest_t1_6y.py", "backtest_v18_wide.py", "build_android_project.py", "diag_p1_gates.py",
     "merge_backtest_wide.py",
     "ocr_import.py",
     "forward_records.json",
@@ -114,7 +114,7 @@ def _builtin_eval_f05_lock(df_ohlcv, code, name, float_mv=0.0, free_turnover_pct
     llv60 = float(l[-60:].min()) if len(l) >= 60 else li
     g60 = ((ci - llv60) / max(llv60, 0.01) * 100.0)
     tn = float(free_turnover_pct) if (free_turnover_pct is not None and float(free_turnover_pct) > 0) else 5.0
-    if not (3.0 <= tn <= 10.0 and p250 <= 62.0 and g60 <= 25.0):
+    if not (float((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}).get("screener", {}).get("turn_min", 3.0)) <= tn <= float((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}).get("screener", {}).get("turn_max", 10.0)) and p250 <= 68.0 and g60 <= float((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P1_ZT_LOW") or {}).get("screener", {}).get("gain60_max", 35.0))):
         return []
     up_v = [float(v[k]) for k in range(len(c) - 10, len(c)) if c[k] >= c[k - 1]]
     dn_v = [float(v[k]) for k in range(len(c) - 10, len(c)) if c[k] < c[k - 1]]
@@ -478,9 +478,9 @@ def calc_sh_macro_lines(idx_map, sh_close, market_breadth=None, now_bj=None):
     # V26.4 两档分色首板总闸：🔴红锁(破20日线/冰点/跌停>=25) vs 🟡黄灯(未站60日线/广度30~45%/周一限行，减半仓可做)
     f05_hard = []
     if not sh_bull20:
-        f05_hard.append("上证跌破20日线")
+        f05_hard.append("上证跌破20日线") if bool((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("require_index_ma20", False)) else None
     if is_hard_freeze:
-        f05_hard.append(f"市场冰点普跌(仅涨{up_r:.1f}%)")
+        f05_hard.append(f"市场冰点普跌(仅涨{up_r:.1f}%)") if bool((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("freeze_hard_stop", False)) else None
     if not nuke_safe:
         f05_hard.append(f"跌停达{dt_cnt}家情绪崩盘")
     f05_warn = []
@@ -610,16 +610,16 @@ def eval_e3_emotion_gate_py(trade_date: str, market_breadth: dict, br_hist: list
         label = "🔥冰点次日破局·6/6全红窗"
         banner = f"🔥 **E3黄金窗口【冰点次日破局】**（昨涨{up_r:.1f}% / 跌停{dt_c}家 · 6年严苛滑点6/6全红）：**优先主战出击！**"
     elif is_retreat:
-        regime, allow_buy = "RETREAT", False
-        label = "🔴退潮防守期·空仓控回撤"
-        banner = f"🔴 **E3情绪总闸拦截【退潮防守期】**（昨涨{up_r:.1f}% / 跌停{dt_c}家）：**建议今日空仓管住手，严控回撤！**"
+        regime, allow_buy = ("CRASH_DT30", False) if dt_c >= int((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("crash_dt_red_min", 30)) else ("RETREAT", not bool((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("retreat_hard_stop", False)))
+        label = (f"🔴极端股灾(跌停{dt_c}家)·停买避险" if not allow_buy else "🟡弱市分歧·水下低吸照常开火")
+        banner = (f"🔴 **M1+情绪总闸拦截【极端系统性股灾】**（跌停达{dt_c}家）：**全线停买避险！**" if not allow_buy else f"🟡 **M1+弱市分歧低吸窗**（昨涨{up_r:.1f}% / 跌停{dt_c}家）：**废除冰点一刀切停手，严选前排09:25水下低吸照常执行！**")
     else:
         regime, allow_buy = "NORMAL", True
         label = "🟢常规暖盘·纯09:25竞价主战"
         banner = f"🟢 **E3情绪正常暖盘**（昨涨{up_r:.1f}% / 跌停{dt_c}家 / 涨停{zt_c}家）：严守纯 09:25 竞价直入带纪律。"
 
     return {
-        "version": "E3_V476_PURE0925",
+        "version": "M1_PLUS_V480_CHAMPION",
         "regime": regime,
         "allow_buy": allow_buy,
         "label": label,
@@ -1630,7 +1630,7 @@ def is_breadth_cache_fresh(mb, trade_date: str, now_bj, is_live_intraday: bool, 
     return abs((now_bj - dt_prev).total_seconds()) <= 900.0
 
 
-COMPAT_SCHEMA_VERS = ("V45.2", "V45.4", "V45.5", "V45.6", "V45.7", "V45.8", "V45.9", "V46.0", "V46.1", "V46.2", "V46.7", "V46.9", "V47.0", "V47.1", "V47.2", "V47.3", "V47.4", "V47.6")
+COMPAT_SCHEMA_VERS = ("V48.0",)
 
 
 def can_reuse_cached_row(prev_row, prev_chart, trade_date: str, is_live_intraday: bool, is_target: bool, now_bj=None) -> bool:
@@ -3913,7 +3913,7 @@ def main():
             "safety_grade": res.get("safety_grade", "中安全垫"), "lifecycle_stage": res.get("lifecycle_stage", ""),
             "data_src": res.get("data_src", data_src_label), "time_phase": res.get("time_phase") or time_phase,
             "vol_ratio": float(res.get("vol_ratio") or vol_ratio), "vwap": res.get("vwap"), "live_vwap": res.get("vwap"),
-            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V47.6",
+            "vwap_hold": bool(res.get("vwap_hold", True)), "net_flow_t0": res.get("net_flow_t0"), "eff_res_dist": res.get("eff_res_dist"), "need_calc": False, "schema_ver": "V48.0",
             "focus_score": focus_sc, "v156_score": res.get("v156_score") or 0.0,
             "rank_score": rank_sc, "hub_nuke": is_hot_nuke,
             "mv": res.get("mv"), "price": cur_px_now, "change_pct": res.get("pct"), "hsl": res.get("turn"),
@@ -4130,8 +4130,8 @@ def main():
                     _fl_sum[_lk]["usable_cnt"] += 1
                 if _is_t1_live and _opv is not None and float(_lc.get("buy_lo_pct", -99)) <= float(_opv) <= float(_lc.get("buy_hi_pct", 99)):
                     _fl_sum[_lk]["open_ok"] += 1
-    _fl_sum["P2_GAP_K3"]["k_ready"] = bool(_fl_sum["P2_GAP_K3"]["open_ok"] >= 3)
-    _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= 3)
+    _fl_sum["P2_GAP_K3"]["k_ready"] = bool(_fl_sum["P2_GAP_K3"]["open_ok"] >= max(1, int((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P2_GAP_K3") or {}).get("need_k", 0))))
+    _fl_sum["P4_QUAD_K3"]["k_ready"] = bool(_fl_sum["P4_QUAD_K3"]["open_ok"] >= max(1, int((((v98.STRATEGY_RULES.get("four_lines") or {}).get("lines") or {}).get("P4_QUAD_K3") or {}).get("need_k", 0))))
 
     state_obj = {
         "version": str(v98.STRATEGY_RULES.get("version") or "V42.3_PURE_3SWORDS_D1_SSOT"),
@@ -4245,7 +4245,7 @@ def main():
         _data_sz = os.path.getsize(DATA_OUT) if os.path.isfile(DATA_OUT) else 0
         _html_check_str = open(HTML_OUT, "r", encoding="utf-8", errors="ignore").read(2500000) if _html_sz > 0 else ""
         _has_unreplaced = ("__INITIAL_DATA_JSON__" in _html_check_str) or ("__REPO_FULL_NAME__" in _html_check_str)
-        _has_v472_dom = ("v476StickyDualBar" in _html_check_str and "v476HoldDisciplineBar" in _html_check_str and "V47.6" in _html_check_str)
+        _has_v472_dom = ("v476StickyDualBar" in _html_check_str and "v476HoldDisciplineBar" in _html_check_str and "V48.0" in _html_check_str)
         _audit_snip = ""
         if os.path.isfile(v98.AUDIT_GATE_LAST_PATH):
             try:

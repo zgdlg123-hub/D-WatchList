@@ -239,11 +239,11 @@ def resolve_e3_emotion_gate(data: dict) -> dict:
         regime, allow_buy = "ICE_BREAK", True
         banner = f"🔥 **E3黄金窗口【冰点次日破局】**（昨涨{up_ratio:.1f}% / 跌停{dt_cnt}家 · 6年严苛滑点6/6全红）：**优先主战出击！**"
     elif is_retreat:
-        regime, allow_buy = "RETREAT", False
-        banner = f"🔴 **E3情绪总闸拦截【退潮防守期】**（昨涨{up_ratio:.1f}% / 跌停{dt_cnt}家）：**建议今日空仓管住手，严控回撤！**"
+        regime, allow_buy = ("CRASH_DT30", False) if dt_cnt >= int(((data.get("strategy_rules") or {}).get("macro_gate_v48") or {}).get("crash_dt_red_min", 30)) else ("RETREAT", not bool(((data.get("strategy_rules") or {}).get("macro_gate_v48") or {}).get("retreat_hard_stop", False)))
+        banner = (f"🔴 **M1+情绪总闸拦截【极端股灾】**（跌停{dt_cnt}家）：**今日全线停买避险！**" if not allow_buy else f"🟡 **M1+弱市分歧低吸窗**（昨涨{up_ratio:.1f}% / 跌停{dt_cnt}家）：**废除冰点一刀切停手，严选前排09:25水下低吸照常执行！**")
     else:
         regime, allow_buy = "NORMAL", True
-        banner = f"🟢 **E3情绪正常暖盘**（昨涨{up_ratio:.1f}% / 跌停{dt_cnt}家 / 涨停{zt_cnt}家）：按纯 09:25 竞价纪律执行。"
+        banner = f"🟢 **M1+情绪正常暖盘**（昨涨{up_ratio:.1f}% / 跌停{dt_cnt}家 / 涨停{zt_cnt}家）：按V48.0纯09:25竞价纪律执行。"
 
     return {
         "regime": regime,
@@ -454,7 +454,7 @@ def run_auction_brief() -> int:
             )
 
     mode_tag = "" if is_schedule else " [手动预览]"
-    e3_stop_tag = "【🔴E3停买】" if not e3_gate.get("allow_buy", True) else ("【🔥冰点破局】" if e3_gate.get("regime") == "ICE_BREAK" else "")
+    e3_stop_tag = "【🔴M1+停买】" if not e3_gate.get("allow_buy", True) else ("【🔥冰点破局】" if e3_gate.get("regime") == "ICE_BREAK" else "")
     sh_line = f"上证开盘 {sh_q.get('open', 0):.2f} ({sh_open_pct:+.2f}%)" if sh_q else "上证竞价读取中"
     title = f"⏰ 09:26纯竞价秒报{e3_stop_tag}：直入带{len(green_hits)}只 / 降级回踩{len(pullback_demoted)}只{mode_tag}"
 
@@ -462,13 +462,13 @@ def run_auction_brief() -> int:
         f"### {title}",
         f"- **时间**：{now_str} ｜ {sh_line}",
         f"- **E3情绪总闸**：{e3_gate.get('banner', '')}",
-        f"- **大盘旧闸参考**：{'🔴冰点红锁(P3休战)' if gate_level == 'RED' else '🟢正常'}",
+        f"- **V48.0 M1+大盘状态**：{'🔴极端股灾/高潮红闸停买' if (gate_level == 'RED' or not e3_gate.get('allow_buy', True)) else '🟢满火力放行(已废除破20日线与普通冰点红锁)'}",
         *([f"- **9:25 行业主线前排**：{hot_sec_line}"] if (hot_sec_line := fetch_auction_hot_sectors(top_n=5)) else []),
         "",
     ]
 
     if not e3_gate.get("allow_buy", True):
-        md_parts.append("> 🛑 **今日触发 E3 情绪总闸停买（6年全主板盲测核心防回撤开关）**：下方标的仅供盘面观察，**严格空仓管住手即赢大盘！**\n")
+        md_parts.append("> 🛑 **今日触发 V48.0 M1+ 情绪总闸停买（仅拦连续3日高潮或>=30家跌停股灾）**：下方标的仅供盘面观察，**严格空仓管住手即赢大盘！**\n")
 
     if green_hits:
         md_parts.append("#### 🟢 一、纯 09:25 竞价直入带（唯一主战 · 限价挂单 0 买滑）")
