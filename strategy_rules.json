@@ -4,14 +4,16 @@
   "description": "V48.0 全栈净仓重构正式版（方案A·M1+满火力总冠军）：①彻底废除大盘破20日线/涨家<35%冰点一刀切红锁与P3冰点休战锁，升级M1+科学情绪总闸（仅拦截连续3日高潮接棒PF0.42与跌停>=30家极端股灾，弱市分歧照常水下低吸，6年严苛滑点+492.9%/MaxDD-15.4%/6年全红）；②彻底废除P2(K>=3)/P3(K>=2)同日共振死锁(need_k=0)；③基于354组盲测科学松绑并提纯三线（P1近套放宽至22%/60日涨35%/废60日新高锁与涨停基因锁；P2近套18%/20日均额8000万；P3废20日均振4%&剔[攻]锁/保留SCR>=14去死水真护城河/20日均额8000万）；④统一全栈单一因果压力位口径与动态读取阈值，根治左手选入右手误杀；⑤物理删除历史废弃脚本与14块旧版冗余配置块。",
   "macro_gate_v48": {
     "enabled": true,
-    "mode": "M1_PLUS_CLIMAX3_CRASH30_ONLY",
+    "mode": "M1_CLIMAX3_ONLY_CRASH30_WARN",
     "require_index_ma20": false,
     "freeze_hard_stop": false,
     "retreat_hard_stop": false,
     "climax3_hard_stop": true,
     "climax_up_ratio_min": 58.0,
     "climax_zt_cnt_min": 60,
-    "crash_dt_red_min": 30,
+    "crash_dt_hard_stop": false,
+    "crash_dt_warn_min": 30,
+    "crash_dt_red_min": 999,
     "ice_break_boost": true
   },
   "pools": {
@@ -150,7 +152,7 @@
     "breadth_freeze_max": 0.0,
     "zt_prem_yellow_min": -1.0,
     "dt_cnt_yellow_min": 12,
-    "dt_cnt_red_min": 30,
+    "dt_cnt_red_min": 999,
     "sec_big5_hot_min": 4,
     "sec_zt_hot_min": 2
   },

@@ -610,7 +610,7 @@ def eval_e3_emotion_gate_py(trade_date: str, market_breadth: dict, br_hist: list
         label = "🔥冰点次日破局·6/6全红窗"
         banner = f"🔥 **E3黄金窗口【冰点次日破局】**（昨涨{up_r:.1f}% / 跌停{dt_c}家 · 6年严苛滑点6/6全红）：**优先主战出击！**"
     elif is_retreat:
-        regime, allow_buy = ("CRASH_DT30", False) if dt_c >= int((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("crash_dt_red_min", 30)) else ("RETREAT", not bool((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("retreat_hard_stop", False)))
+        _mg48_w = (v98.STRATEGY_RULES.get("macro_gate_v48") or {}); _dt_hs_w = bool(_mg48_w.get("crash_dt_hard_stop", False)); _dt_wm_w = int(_mg48_w.get("crash_dt_warn_min", 30)); _dt_rm_w = int(_mg48_w.get("crash_dt_red_min", 999)); regime, allow_buy = (("CRASH_DT30", False) if (_dt_hs_w and dt_c >= _dt_rm_w) else (("ICE_WARN30", True) if dt_c >= _dt_wm_w else ("RETREAT", not bool(_mg48_w.get("retreat_hard_stop", False)))))
         label = (f"🔴极端股灾(跌停{dt_c}家)·停买避险" if not allow_buy else "🟡弱市分歧·水下低吸照常开火")
         banner = (f"🔴 **M1+情绪总闸拦截【极端系统性股灾】**（跌停达{dt_c}家）：**全线停买避险！**" if not allow_buy else f"🟡 **M1+弱市分歧低吸窗**（昨涨{up_r:.1f}% / 跌停{dt_c}家）：**废除冰点一刀切停手，严选前排09:25水下低吸照常执行！**")
     else:
@@ -622,8 +622,8 @@ def eval_e3_emotion_gate_py(trade_date: str, market_breadth: dict, br_hist: list
         "version": "M1_PLUS_V480_CHAMPION",
         "regime": regime,
         "allow_buy": allow_buy,
-        "label": label,
-        "banner": banner,
+        "label": (f"⚠️冰点防炸(跌停{dt_c}家)·亮色放行" if regime == "ICE_WARN30" else label),
+        "banner": (f"⚠️ **M1冰点防炸警示窗**（昨涨{up_r:.1f}% / 跌停{dt_c}家 ≥30家）：**按6年实测不拦票亮色放行！09:25水下低吸严守-3%/-6.5%止损与控仓防炸！**" if regime == "ICE_WARN30" else banner), "crash_dt_warn": bool(dt_c >= int((v98.STRATEGY_RULES.get("macro_gate_v48") or {}).get("crash_dt_warn_min", 30))),
         "up_ratio": round(up_r, 1),
         "dt_cnt": dt_c,
         "zt_cnt": zt_c,

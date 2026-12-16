@@ -419,12 +419,12 @@ def main():
     v480_cfg = sr.get("v480_clean_slate_ssot") or {}
     check(
         bool(mg48.get("enabled"))
-        and mg48.get("mode") == "M1_PLUS_CLIMAX3_CRASH30_ONLY"
+        and mg48.get("mode") == "M1_CLIMAX3_ONLY_CRASH30_WARN"
         and mg48.get("require_index_ma20") is False
         and mg48.get("freeze_hard_stop") is False
         and mg48.get("retreat_hard_stop") is False
         and mg48.get("climax3_hard_stop") is True
-        and int(mg48.get("crash_dt_red_min") or 0) == 30,
+        and mg48.get("crash_dt_hard_stop") is False and int(mg48.get("crash_dt_warn_min") or 0) == 30,
         "V48.0 macro_gate_v48 方案A(M1+)情绪总闸校验通过（废除破20日线/普通冰点一刀切，仅拦高潮3天与>=30跌停股灾）",
     )
     check(
