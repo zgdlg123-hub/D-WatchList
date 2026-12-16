@@ -15,7 +15,7 @@
     ],
     "fl_signal_date": "2026-12-16",
     "fl_signal_close": 20.32,
-    "fl_r0_score": 74.0,
+    "fl_r0_score": 74,
     "is_p1p2_dual": false,
     "pool_cohort": "TODAY_T0",
     "exec_date": "2026-12-17",
@@ -53,7 +53,16 @@
     "intraday_first_hm": "08:51",
     "intraday_last_hm": "08:51",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 1,
+    "hold_cost": 46.81,
+    "hold_peak": 46.81,
+    "hold_date": "2026-12-16",
+    "hold_strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_s1a_t1buf",
+      "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
+    }
   },
   {
     "code": "603637",
