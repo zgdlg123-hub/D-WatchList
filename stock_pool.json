@@ -1,5 +1,33 @@
 [
   {
+    "code": "001267",
+    "name": "汇绿生态",
+    "group": "⚡P3起势·三核去磨叽",
+    "source": "auto",
+    "added_date": "2026-12-16",
+    "hit_times": 1,
+    "v98_tag": "⚡P3起势·三核去磨叽",
+    "def_price": 19.56,
+    "res_price": 21.27,
+    "fl_line": "P4_QUAD_K3",
+    "fl_hits_saved": [
+      "P4_QUAD_K3"
+    ],
+    "fl_signal_date": "2026-12-16",
+    "fl_signal_close": 20.4,
+    "fl_r0_score": 74.0,
+    "is_p1p2_dual": false,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-17",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "11:09",
+    "intraday_last_hm": "11:09",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1,
+    "fl_p4_elite_ov10": true,
+    "fl_amp20": 6.9
+  },
+  {
     "code": "603200",
     "name": "上海洗霸",
     "group": "🥈P1首板低开·距压金刀",
