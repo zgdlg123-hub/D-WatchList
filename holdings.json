@@ -1,1 +1,17 @@
-{}
+{
+  "603200": {
+    "code": "603200",
+    "name": "上海洗霸",
+    "hold_cost": 46.81,
+    "hold_peak": 46.81,
+    "hold_half_sell_px": null,
+    "hold_date": "2026-12-16",
+    "strategy_id": "sys1_quad",
+    "exit_profile": {
+      "strategy_id": "sys1_quad",
+      "rule_id": "sys1_s1a_t1buf",
+      "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
+    },
+    "updated_at": "2026-12-16 23:46:11"
+  }
+}
