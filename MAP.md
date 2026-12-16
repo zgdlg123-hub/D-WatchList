@@ -21,10 +21,11 @@
 - `forward_tracker.py`：V48.0 三合一向前分账中心（实盘账本 / 战绩结算 / 5 日追踪）。
 - `audit_ssot.py`：Gate-V48.0 十关全栈单一真源自动化门禁。
 - `android_app/build_android_project.py`：v2.1.0 原生安卓 APK 构建器（唯一现役路径，相册换标 + Fold8 双屏 + SW3 后台守护）。
-- `backtest_6y.py` / `quick_lab_6y.py`：6 年全主板本地 Parquet 秒级回测与量化实验室引擎。
+- `backtest_6y.py` / `quick_lab_6y.py`：6 年全主板本地 Parquet 秒级回测与 GitHub 全自动量化实验室引擎（19 秒 354 组盲测 + 自动输出高清资金曲线/盯市回撤/月度热力图 `docs/quick_lab_6y_chart.png`，全面替代 Colab）。
 
 ## 四、V4.3 极速双轨无人值守工作流（`.github/`）
 - `system.yml`：自动拉取近 2 年本地库 → 过 Gate-V48.0 十关门禁 → 选股/保鲜 → `web_fuse_guard.py` 防炸保险丝 → 上线 Pages。
 - `mobile_qa_guard.yml` + `mobile_qa_robot.py`：Playwright 390×844 手机竖屏全自动点击验收并截图发 Releases。
 - `auto_brief_and_review.yml` + `auction_brief_0926.py` / `daily_review_1520.py`：交易日 09:26 纯竞价 M1+ 微信秒报 + 15:20 自动复盘记账 JSON。
+- `quick_lab_6y.yml`：GitHub 全自动 6 年量化实验室（零手工直读 Release 6 年库、自动生成 TXT 战报与高清 4 联图、同步 Release 与 Pages 直链并推微信）。
 - `notify_wechat.yml` + `notify_wechat.py`：全链路微信播报、APK 一键直链与失败步骤反查。

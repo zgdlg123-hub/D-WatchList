@@ -1,4 +1,4 @@
-name: 🔬 GitHub 全自动6年量化实验室（零手工·直读本地库·直推微信）
+name: 🔬 GitHub 全自动6年量化实验室（零手工·直读本地库·自动出图·直推微信）
 
 on:
   push:
@@ -37,18 +37,23 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 复用 Parquet 科学计算缓存环境
+      - name: 复用 Parquet 与自动出图科学计算缓存环境
         id: cache-vault-deps
         uses: actions/cache@v4
         with:
           path: ~/.dwl_vault_venv
-          key: dwl-vault-py311-${{ runner.os }}-v2
+          key: dwl-vault-py311-${{ runner.os }}-v3-mpl
 
-      - name: 安装依赖 (requests / pandas / numpy / pyarrow)
+      - name: 安装依赖 (requests / pandas / numpy / pyarrow / matplotlib)
         if: steps.cache-vault-deps.outputs.cache-hit != 'true'
         run: |
           python -m venv "$HOME/.dwl_vault_venv"
-          "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q requests pandas numpy pyarrow
+          "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q requests pandas numpy pyarrow matplotlib
+
+      - name: 安装中文字体 (确保资金曲线与月度热力图零乱码)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-wqy-zenhei >/dev/null 2>&1 || true
 
       - name: 秒拉 V2.2 全维度 6 年本地量化数据库（零限流纯本地）
         env:
@@ -58,6 +63,7 @@ jobs:
           gh release download market-data-6y-vault \
             -p "kline_*.parquet" \
             -p "indicators_*_H*.parquet" \
+            -p "benchmarks_6y.parquet" \
             -p "stock_fundamentals.parquet" \
             -p "market_breadth_6y.parquet" \
             -p "trade_calendar_6y.parquet" \
@@ -65,7 +71,7 @@ jobs:
             -D market_data_vault --clobber
           ls -lh market_data_vault/
 
-      - name: 执行 6 年全主板实验室盲测并直推微信
+      - name: 执行 6 年全主板实验室盲测 + 高清4联自动出图 + 直推微信
         env:
           DWL_VAULT_DIR: market_data_vault
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
@@ -73,25 +79,29 @@ jobs:
           "$HOME/.dwl_vault_venv/bin/python" quick_lab_6y.py \
             --vault-dir market_data_vault \
             --out-report docs/quick_lab_6y_report.txt \
+            --out-chart docs/quick_lab_6y_chart.png \
             --start-year "${{ github.event.inputs.start_year || '2021' }}"
 
-      - name: 发布最新实验室战报至 Releases (供网盘自动收割)
+      - name: 发布最新实验室战报与高清图表至 Releases (供云盘快通道自动收割)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="quick-lab-6y-latest"
           gh release delete "${TAG}" --yes 2>/dev/null || true
-          gh release create "${TAG}" docs/quick_lab_6y_report.txt \
-            --title "🔬 6年全主板量化实验室终审战报 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))" \
+          ASSETS=(docs/quick_lab_6y_report.txt)
+          [ -f docs/quick_lab_6y_chart.png ] && ASSETS+=(docs/quick_lab_6y_chart.png)
+          gh release create "${TAG}" "${ASSETS[@]}" \
+            --title "🔬 6年全主板量化实验室终审战报与图表 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))" \
             --notes-file docs/quick_lab_6y_report.txt
 
-      - name: 同步战报 docs/quick_lab_6y_report.txt 进仓库
+      - name: 同步战报与高清图表进仓库 (同步更新 GitHub Pages 直链)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f docs/quick_lab_6y_report.txt
+          [ -f docs/quick_lab_6y_chart.png ] && git add -f docs/quick_lab_6y_chart.png
           if ! git diff --cached --quiet; then
-            git commit -m "chore(quick-lab): 更新6年全主板量化实验室终审战报"
+            git commit -m "chore(quick-lab): 更新6年全主板量化实验室终审战报与高清资金曲线热力图"
             for i in 1 2 3; do
               git pull --rebase --autostash origin main || true
               if git push origin main; then

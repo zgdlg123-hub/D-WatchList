@@ -23,7 +23,7 @@ D-WatchList 6年全主板全维度真实量化数据库引擎 (market_data_vault
    - `stock_meta.parquet` & `manifest_meta.json`（全主板档案与四重真实性体检指纹）
 5. 【“本地优先 + 当天补差”毫秒级直读器 `LocalMarketVault`】
    - 历史有的直接本地 Parquet 秒读，当天/近几日库里缺失的自动联网补齐短窗口并无缝拼接（含除权缩放），
-     同时服务 `core_v98.py`（日常选股/盯盘）、`backtest_6y.py`（20路并发6年回测）与 Google Colab 算力本。
+     同时服务 `core_v98.py`（日常选股/盯盘）、`backtest_6y.py`（20路并发6年回测）与 `quick_lab_6y.py`（GitHub 全自动 6 年量化实验室）。
 """
 
 import argparse
@@ -1517,7 +1517,7 @@ class LocalMarketVault:
         candidates.extend(
             [
                 Path("market_data_vault"),
-                Path("/content/drive/MyDrive/AI_Workspace/06_6年真实行情数据库"),
+                
             ]
         )
         for p in candidates:
@@ -1882,7 +1882,7 @@ def run_full_build(vault_dir: Path, workers: int = 28, max_stocks: int = 0, buil
         f"- **企业档案/财务**：{summary['fundamentals_count']} 只（含行业分类 {summary['industry_covered_count']} 只）\n"
         f"- **预计算技术/筹码指标**：{summary['indicator_shards']} 个年片 ｜ {summary['indicator_rows']:,} 行\n"
         f"- **总压缩体积**：**{summary['total_size_mb']:.2f} MB** ｜ **总耗时**：{elapsed} 秒\n\n"
-        f"> 👉 从今天起，日常选股、诊股、6年回测与 Colab 全部直接本地秒读历史库，每天15:35自动增量保鲜！",
+        f"> 👉 从今天起，日常选股、诊股、6年回测与 GitHub 量化实验室全部直接本地秒读历史库，每天15:35自动增量保鲜！",
     )
     return 0 if passed else 1
 

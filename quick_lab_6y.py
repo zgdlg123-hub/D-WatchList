@@ -526,7 +526,7 @@ def default_cfg() -> dict:
     }
 
 
-def run_fast_vector_sim(all_dates: list, vec: dict, day_macro: dict, cfg: dict, slots: int = 2, tr_end_idx: int = 727) -> dict:
+def run_fast_vector_sim(all_dates: list, vec: dict, day_macro: dict, cfg: dict, slots: int = 2, tr_end_idx: int = 727, return_curve: bool = False) -> dict:
     """毫秒级纯 NumPy 向量过滤 + 2仓锁槽账户真实盯市仿真"""
     n_days = len(all_dates)
     m = vec["m"]
@@ -534,7 +534,7 @@ def run_fast_vector_sim(all_dates: list, vec: dict, day_macro: dict, cfg: dict, 
         return {
             "daily_pool": 0.0, "non_empty_pct": 0.0, "p1_tot": 0, "p2_tot": 0, "p3_tot": 0,
             "n": 0, "wr": 0.0, "pf": 0.0, "ret": 0.0, "max_dd": 0.0,
-            "tr_ret": 0.0, "tr_pf": 0.0, "oos_ret": 0.0, "oos_pf": 0.0, "pos_yrs": "0/6", "pos_yrs_n": 0,
+            "tr_ret": 0.0, "tr_pf": 0.0, "oos_ret": 0.0, "oos_pf": 0.0, "pos_yrs": "0/6", "pos_yrs_n": 0, **({"eq": np.full(n_days, 100000.0, dtype=np.float64), "rets": []} if return_curve else {}),
         }
 
     rd = vec["eff_rd"]
@@ -812,13 +812,187 @@ def run_fast_vector_sim(all_dates: list, vec: dict, day_macro: dict, cfg: dict, 
         "oos_pf": oos_pf,
         "pos_yrs": f"{pos_yrs}/6",
         "pos_yrs_n": pos_yrs,
+        **({"eq": eq, "rets": rets} if return_curve else {}),
     }
+
+
+def render_quick_lab_chart(
+    out_png: Path,
+    vault_dir: Path,
+    all_dates: list,
+    curves: list,
+    champ_eq: np.ndarray,
+    champ_rets: list,
+    champ_title: str,
+) -> bool:
+    """GitHub 量化实验室自动高清 4 联图（净值曲线 / 逐日盯市回撤 / 月度热力图 / 单笔盈亏分布）"""
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib import font_manager
+        from matplotlib.colors import TwoSlopeNorm
+    except Exception as exc:
+        print(f"ℹ️ matplotlib 不可用，跳过出图: {exc}", flush=True)
+        return False
+
+    try:
+        avail_fonts = {f.name for f in font_manager.fontManager.ttflist}
+        cjk_candidates = [
+            "WenQuanYi Zen Hei",
+            "WenQuanYi Micro Hei",
+            "Noto Sans CJK SC",
+            "Noto Sans CJK JP",
+            "Droid Sans Fallback",
+            "SimHei",
+            "Microsoft YaHei",
+            "PingFang SC",
+        ]
+        chosen_font = next((fn for fn in cjk_candidates if fn in avail_fonts), None)
+        if chosen_font:
+            plt.rcParams["font.sans-serif"] = [chosen_font, "DejaVu Sans"]
+        else:
+            plt.rcParams["font.sans-serif"] = ["DejaVu Sans"]
+        plt.rcParams["axes.unicode_minus"] = False
+
+        dates_dt = pd.to_datetime(all_dates)
+        bg_fig = "#0b0f17"
+        bg_ax = "#121826"
+        fg_txt = "#f3efe2"
+        fg_sub = "#9aa6b8"
+        grid_c = "#243045"
+
+        fig, axes = plt.subplots(2, 2, figsize=(16, 10), dpi=180, facecolor=bg_fig)
+        fig.suptitle(
+            f"D-WatchList 6年全主板量化实验室终审图谱 · {champ_title} (含±0.3%滑点+0.2%费)",
+            fontsize=14,
+            fontweight="bold",
+            color="#f8cf5c",
+            y=0.985,
+        )
+
+        sh_norm = None
+        bmp = vault_dir / "benchmarks_6y.parquet"
+        if bmp.exists():
+            try:
+                bmk = pd.read_parquet(bmp)
+                c_col = next((c for c in ("symbol", "code") if c in bmk.columns), None)
+                p_col = next((c for c in ("close", "close_raw", "close_qfq") if c in bmk.columns), None)
+                if c_col and p_col:
+                    sh = bmk[bmk[c_col].astype(str).str.contains("000001")].copy()
+                    sh["date"] = sh["date"].astype(str).str.slice(0, 10)
+                    sh_map = dict(zip(sh["date"], sh[p_col].astype(float)))
+                    raw_sh = [sh_map.get(d, np.nan) for d in all_dates]
+                    sh_s = pd.Series(raw_sh, dtype=float).ffill().bfill()
+                    if len(sh_s) == len(all_dates) and sh_s.iloc[0] > 0:
+                        sh_norm = (sh_s / sh_s.iloc[0]).to_numpy(dtype=np.float64)
+            except Exception:
+                sh_norm = None
+
+        ax1 = axes[0, 0]
+        ax1.set_facecolor(bg_ax)
+        for lbl, eq_arr, color, lw, ls in curves:
+            nav = eq_arr / max(float(eq_arr[0]), 1.0)
+            ax1.plot(dates_dt, nav, label=lbl, color=color, linewidth=lw, linestyle=ls)
+        if sh_norm is not None:
+            sh_ret = (sh_norm[-1] - 1.0) * 100.0
+            ax1.plot(dates_dt, sh_norm, label=f"上证指数 ({sh_ret:+.1f}%)", color="#7c8a9e", linewidth=1.2, linestyle="--", alpha=0.85)
+        ax1.axhline(1.0, color="#475569", linewidth=0.8, linestyle=":")
+        ax1.set_title("1. 6年全主板复利净值曲线对比（初始=1.0）", color=fg_txt, fontsize=11, fontweight="bold", pad=8)
+        ax1.set_ylabel("账户净值倍数", color=fg_sub, fontsize=9.5)
+        ax1.grid(True, color=grid_c, linestyle="--", linewidth=0.6, alpha=0.7)
+        ax1.tick_params(colors=fg_sub, labelsize=8.5)
+        ax1.legend(loc="upper left", fontsize=8.2, facecolor="#0e1420", edgecolor="#334155", labelcolor=fg_txt)
+
+        ax2 = axes[0, 1]
+        ax2.set_facecolor(bg_ax)
+        for idx_c, (lbl, eq_arr, color, lw, ls) in enumerate(curves):
+            peaks = np.maximum.accumulate(eq_arr)
+            dd = (eq_arr / np.maximum(peaks, 1.0) - 1.0) * 100.0
+            short_lbl = lbl.split("(")[0].strip() + f" (MaxDD {dd.min():.1f}%)"
+            ax2.plot(dates_dt, dd, label=short_lbl, color=color, linewidth=lw, linestyle=ls)
+            if idx_c == 0:
+                ax2.fill_between(dates_dt, dd, 0.0, color=color, alpha=0.14)
+        ax2.axhline(0.0, color="#475569", linewidth=0.8)
+        ax2.set_title("2. 逐日收盘盯市最大回撤对比 (%)", color=fg_txt, fontsize=11, fontweight="bold", pad=8)
+        ax2.set_ylabel("回撤幅度 (%)", color=fg_sub, fontsize=9.5)
+        ax2.grid(True, color=grid_c, linestyle="--", linewidth=0.6, alpha=0.7)
+        ax2.tick_params(colors=fg_sub, labelsize=8.5)
+        ax2.legend(loc="lower left", fontsize=8.2, facecolor="#0e1420", edgecolor="#334155", labelcolor=fg_txt)
+
+        ax3 = axes[1, 0]
+        ax3.set_facecolor(bg_ax)
+        eq_s = pd.Series(champ_eq, index=all_dates)
+        years = sorted({d[:4] for d in all_dates})
+        mat = np.full((len(years), 12), np.nan, dtype=np.float64)
+        prev_m_eq = float(champ_eq[0])
+        for yi, yr in enumerate(years):
+            for mo in range(1, 13):
+                ym = f"{yr}-{mo:02d}"
+                sub = eq_s[eq_s.index.str.startswith(ym)]
+                if len(sub) > 0:
+                    end_e = float(sub.iloc[-1])
+                    mat[yi, mo - 1] = (end_e / max(prev_m_eq, 1.0) - 1.0) * 100.0
+                    prev_m_eq = end_e
+        vmax = max(8.0, float(np.nanmax(np.abs(mat)))) if np.any(~np.isnan(mat)) else 12.0
+        vmax = min(vmax, 25.0)
+        norm = TwoSlopeNorm(vmin=-vmax, vcenter=0.0, vmax=vmax)
+        cmap = plt.get_cmap("RdYlGn_r").copy()
+        cmap.set_bad(color="#1a2234")
+        ax3.imshow(mat, cmap=cmap, norm=norm, aspect="auto")
+        ax3.set_xticks(range(12))
+        ax3.set_xticklabels([f"{m}月" for m in range(1, 13)], color=fg_sub, fontsize=8.5)
+        ax3.set_yticks(range(len(years)))
+        ax3.set_yticklabels(years, color=fg_txt, fontsize=9, fontweight="bold")
+        for yi in range(len(years)):
+            for mo in range(12):
+                val = mat[yi, mo]
+                if not np.isnan(val):
+                    txt_col = "#ffffff" if abs(val) >= vmax * 0.45 else "#111827"
+                    ax3.text(mo, yi, f"{val:+.1f}", ha="center", va="center", color=txt_col, fontsize=7.6, fontweight="bold")
+        ax3.set_title("3. 总冠军逐月收益热力图 (% · 红赚绿亏)", color=fg_txt, fontsize=11, fontweight="bold", pad=8)
+
+        ax4 = axes[1, 1]
+        ax4.set_facecolor(bg_ax)
+        r_arr = np.asarray(champ_rets, dtype=np.float64) if champ_rets else np.array([0.0])
+        pos_r = r_arr[r_arr > 0]
+        neg_r = r_arr[r_arr <= 0]
+        lo_b = max(-15.0, float(np.floor(r_arr.min() - 1.0)))
+        hi_b = min(35.0, float(np.ceil(r_arr.max() + 1.0)))
+        bins = np.linspace(lo_b, max(hi_b, lo_b + 2.0), 32)
+        if len(pos_r) > 0:
+            ax4.hist(pos_r, bins=bins, color="#ef4444", alpha=0.82, edgecolor="#7f1d1d", label=f"盈利单 ({len(pos_r)}笔 · 均+{pos_r.mean():.2f}%)")
+        if len(neg_r) > 0:
+            ax4.hist(neg_r, bins=bins, color="#22c55e", alpha=0.80, edgecolor="#14532d", label=f"亏损单 ({len(neg_r)}笔 · 均{neg_r.mean():.2f}%)")
+        ax4.axvline(0.0, color="#f8cf5c", linewidth=1.2, linestyle="--")
+        ax4.axvline(float(r_arr.mean()), color="#38bdf8", linewidth=1.2, linestyle="-", label=f"全笔均值 ({r_arr.mean():+.2f}%)")
+        ax4.set_title("4. 总冠军单笔净盈亏分布 (% · 含双边滑点与费)", color=fg_txt, fontsize=11, fontweight="bold", pad=8)
+        ax4.set_xlabel("单笔净收益率 (%)", color=fg_sub, fontsize=9.5)
+        ax4.set_ylabel("成交笔数", color=fg_sub, fontsize=9.5)
+        ax4.grid(True, color=grid_c, linestyle="--", linewidth=0.6, alpha=0.7)
+        ax4.tick_params(colors=fg_sub, labelsize=8.5)
+        ax4.legend(loc="upper right", fontsize=8.2, facecolor="#0e1420", edgecolor="#334155", labelcolor=fg_txt)
+
+        for ax in axes.flat:
+            for sp in ax.spines.values():
+                sp.set_color("#334155")
+
+        fig.tight_layout(rect=[0.0, 0.01, 1.0, 0.955])
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_png, dpi=180, facecolor=bg_fig)
+        plt.close(fig)
+        print(f"📊 高清 4 联量化图表已生成: {out_png}", flush=True)
+        return True
+    except Exception as exc:
+        print(f"⚠️ 自动出图异常(不影响战报): {exc}", flush=True)
+        return False
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vault-dir", default="market_data_vault")
     ap.add_argument("--out-report", default="docs/quick_lab_6y_report.txt")
+    ap.add_argument("--out-chart", default="docs/quick_lab_6y_chart.png")
     ap.add_argument("--start-year", type=int, default=2021)
     ap.add_argument("--skip-push", action="store_true")
     args = ap.parse_args()
@@ -968,6 +1142,7 @@ def main():
 
     t_grid = time.time()
     grid_rows = []
+    cfg_by_id = {}
     for s_tag, s_ov in screener_tiers:
         for p_tag, p_ov in space_ov_tiers:
             for b_tag, b_ov in band_tiers:
@@ -977,6 +1152,7 @@ def main():
                     c_g.update(p_ov)
                     c_g.update(b_ov)
                     c_g.update(m_ov)
+                    cfg_by_id[f"{s_tag[:2]}_{p_tag[:2]}_{b_tag[:2]}_{m_tag[:2]}"] = c_g
                     r = run_fast_vector_sim(all_dates, vec, day_macro, c_g, tr_end_idx=tr_end_idx)
                     grid_rows.append({
                         "组合ID": f"{s_tag[:2]}_{p_tag[:2]}_{b_tag[:2]}_{m_tag[:2]}",
@@ -1052,6 +1228,32 @@ def main():
     best_wf = df_wf_top.iloc[0]
     best_pr = df_pareto.iloc[0]
 
+    pr_id = str(best_pr["组合ID"])
+    wf_id = str(best_wf["组合ID"])
+    pr_c = run_fast_vector_sim(all_dates, vec, day_macro, cfg_by_id.get(pr_id, base_cfg), tr_end_idx=tr_end_idx, return_curve=True)
+    wf_c = run_fast_vector_sim(all_dates, vec, day_macro, cfg_by_id.get(wf_id, base_cfg), tr_end_idx=tr_end_idx, return_curve=True)
+    m1_cfg = dict(base_cfg)
+    m1_cfg.update({"macro_mode": "M1_CLIMAX3_ONLY", "p3_freeze_ban": False})
+    m1_c = run_fast_vector_sim(all_dates, vec, day_macro, m1_cfg, tr_end_idx=tr_end_idx, return_curve=True)
+    bs_c = run_fast_vector_sim(all_dates, vec, day_macro, base_cfg, tr_end_idx=tr_end_idx, return_curve=True)
+    chart_curves = [
+        (f"帕累托总冠军 {pr_id} ({pr_c['ret']:+.1f}%)", pr_c["eq"], "#f8cf5c", 2.3, "-"),
+        (f"M1+仅避高潮3 ({m1_c['ret']:+.1f}%)", m1_c["eq"], "#ff5c6c", 1.8, "-"),
+        (f"现役V47.6基准 ({bs_c['ret']:+.1f}%)", bs_c["eq"], "#38bdf8", 1.5, "-"),
+    ]
+    if wf_id != pr_id:
+        chart_curves.insert(1, (f"训练无偏冠军 {wf_id} ({wf_c['ret']:+.1f}%)", wf_c["eq"], "#34d399", 1.8, "--"))
+    chart_ok = bool(args.out_chart) and render_quick_lab_chart(
+        out_png=Path(args.out_chart),
+        vault_dir=Path(args.vault_dir),
+        all_dates=all_dates,
+        curves=chart_curves,
+        champ_eq=pr_c["eq"],
+        champ_rets=pr_c["rets"],
+        champ_title=f"{pr_id} (6年{pr_c['ret']:+.1f}% / PF {pr_c['pf']} / DD {pr_c['max_dd']}%)",
+    )
+    elapsed = time.time() - t0
+
     wx_lines = [
         "### 🔬 全24项人为死条件拆解 × 大盘冰点去一刀切 × 320组宽进严出盲测出炉",
         f"> {n_stocks}只主板 × {len(all_dates)}交易日 | 含±0.3%双边滑点+0.2%费 | 共跑完 **354 组** 6年仿真 | 耗时 **{elapsed:.1f}s**",
@@ -1060,7 +1262,7 @@ def main():
         f"- **🧭 训练期无偏选优冠军 (`{best_wf['组合ID']}`)**：日均选股 **`{best_wf['日均池']}只`**(有票日 **`{best_wf['有票日%']}%`**) ｜ `{int(best_wf['成交笔'])}笔` ｜ PF `{best_wf['PF']}` ｜ **6年 `{best_wf['6年%']:+.1f}%`** ｜ DD `{best_wf['MaxDD%']}%` ｜ **盲测 `{best_wf['盲测%']:+.1f}%`**(PF `{best_wf['盲测PF']}`)",
         f"- **👑 帕累托高覆盖总冠军 (`{best_pr['组合ID']}`)**：日均选股 **`{best_pr['日均池']}只`**(有票日 **`{best_pr['有票日%']}%`**) ｜ `{int(best_pr['成交笔'])}笔` ｜ PF `{best_pr['PF']}` ｜ **6年 `{best_pr['6年%']:+.1f}%`** ｜ DD `{best_pr['MaxDD%']}%` ｜ **盲测 `{best_pr['盲测%']:+.1f}%`**(PF `{best_pr['盲测PF']}`)",
         "",
-        "> 👉 完整 24 项死条件消融表、大盘冰点 9 模型 PK 表与 320 组帕累托前沿表已由 V4.3 快通道 1 分钟直拉入云盘，回 Gemini 发 **「看报告」** 即可定版 V48.0 彻底净仓重构！",
+        "- **📊 高清资金曲线与热力图**：[点此直看高清4联图](https://zgdlg123-hub.github.io/D-WatchList/quick_lab_6y_chart.png)（同步云盘 05 目录）\n\n> 👉 完整战报与高清 4 联图已由云盘快通道 1 分钟直拉落盘，回 Gemini 发 **「看报告」** 即可审阅！",
     ]
     wx_status = "跳过推送" if args.skip_push else send_pushplus(
         f"🔬 24项死条件拆解&冰点去一刀切：有票日{base_res['non_empty_pct']}%->{best_pr['有票日%']}% 6年{best_pr['6年%']:+.0f}%",
@@ -1094,6 +1296,7 @@ def main():
         df_pareto.to_string(index=False),
     ]
 
+    report_lines.insert(5, f"高清图表路径   : {args.out_chart} ({'✅ 已自动生成' if chart_ok else '跳过'})")
     out_p = Path(args.out_report)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
