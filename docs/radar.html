@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>FlowRadar V1.2 · 独立全市场主力意图与真伪点火校准雷达</title>
+<title>FlowRadar V1.3 · 本机缓存秒切 × 日线撑压共振 × 真伪点火雷达</title>
 <script>
 (function(){
   try {
@@ -445,11 +445,11 @@ html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu
     <div class="top-r1">
       <div class="brand">
         <span class="brand-t">📡 FlowRadar 主力意图实时雷达</span>
-        <span class="ver-pill"><span class="live-dot"></span>V1.2 · 真伪点火6重闸+跌停假单双校准</span>
-        <span id="pollStatusLbl" class="num" style="font-size:10.6px;color:var(--txt-3);font-weight:700;">正在连接东财push2+腾讯五档…</span>
+        <span class="ver-pill"><span class="live-dot"></span>V1.3 · 分时缓存秒切+日线撑压锚点+6重真点火</span>
+        <span id="pollStatusLbl" class="num" style="font-size:10.6px;color:var(--txt-3);font-weight:700;">正在连接东财push2+腾讯五档…</span><span id="cacheTelemetryLbl" class="num" style="font-size:10.2px;padding:1.5px 6px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:var(--blue);font-weight:800;">⚡ 本机缓存引擎初始化…</span>
       </div>
       <div class="top-acts">
-        <button type="button" class="btn-pill on" id="btnAutoPoll" onclick="toggleAutoPoll()">⚡ 4秒实时:开</button>
+        <button type="button" class="btn-pill on" id="btnAutoPoll" onclick="toggleAutoPoll()">⚡ 4秒实时:开</button><button type="button" class="btn-pill" id="btnWakeLock" onclick="toggleWakeLock()" title="开启后盘中保持屏幕常亮不自动锁屏断语音">💡 常亮:关</button>
         <button type="button" class="btn-pill" id="btnVoice" onclick="toggleVoice()">🔇 语音播报:关</button>
         <button type="button" class="btn-pill" id="btnWxCfg" onclick="openWxModal()">📲 微信直推</button>
         <button type="button" class="btn-pill" onclick="pollAllNow(true)">🔄 立即扫全池</button>
@@ -567,9 +567,474 @@ const RADAR = {
   chart: null,
   liveAlerts: [],
   lastSpokenMap: {},
-  newsBadMap: {},
+  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0 },
   sugTimer: null
 };
+
+const RADAR_IDB_NAME = "DWL_FLOW_RADAR_IDB_V13";
+const RADAR_IDB_VER = 1;
+let _radarIdbPromise = null;
+
+function getBjDateStrNow() {
+  const bj = new Date(Date.now() + 8 * 3600000);
+  const p = n => String(n).padStart(2, "0");
+  return bj.getUTCFullYear() + "-" + p(bj.getUTCMonth() + 1) + "-" + p(bj.getUTCDate());
+}
+
+function isLiveTradingClockNow() {
+  const clk = getBjMinsNow();
+  if (clk.dow < 1 || clk.dow > 5) return false;
+  return clk.mins >= (9 * 60 + 24) && clk.mins <= (15 * 60 + 3);
+}
+
+function openRadarIdb() {
+  if (_radarIdbPromise) return _radarIdbPromise;
+  _radarIdbPromise = new Promise(resolve => {
+    try {
+      if (typeof indexedDB === "undefined") return resolve(null);
+      const req = indexedDB.open(RADAR_IDB_NAME, RADAR_IDB_VER);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("min_cache")) db.createObjectStore("min_cache", { keyPath: "key" });
+        if (!db.objectStoreNames.contains("anchor_cache")) db.createObjectStore("anchor_cache", { keyPath: "key" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+  return _radarIdbPromise;
+}
+
+async function radarIdbGet(storeName, key) {
+  const db = await openRadarIdb();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const req = db.transaction(storeName, "readonly").objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function radarIdbPut(storeName, val) {
+  const db = await openRadarIdb();
+  if (!db) return false;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put(val);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
+async function gcRadarIdbOldRecords() {
+  const db = await openRadarIdb();
+  if (!db) return;
+  const cutoffMs = Date.now() - 3 * 86400 * 1000;
+  for (const stName of ["min_cache", "anchor_cache"]) {
+    try {
+      const req = db.transaction(stName, "readwrite").objectStore(stName).openCursor();
+      req.onsuccess = e => {
+        const cur = e.target.result;
+        if (!cur) return;
+        const v = cur.value || {};
+        if (v.key !== "DAILY_ANCHOR_PACK" && v.savedAt && v.savedAt < cutoffMs) {
+          try { cur.delete(); } catch (_) {}
+        }
+        cur.continue();
+      };
+    } catch (_) {}
+  }
+}
+
+function updateCacheTelemetryPill(extraNote) {
+  const el = document.getElementById("cacheTelemetryLbl");
+  if (!el) return;
+  const ancCnt = Object.keys(RADAR.anchorMap || {}).length;
+  const tot = RADAR.stats.minCacheHits + RADAR.stats.savedPolls + RADAR.stats.minNetFetches;
+  const savePct = tot > 0 ? Math.round(((RADAR.stats.minCacheHits + RADAR.stats.savedPolls) / tot) * 100) : 0;
+  const parts = [];
+  if (ancCnt > 0) parts.push("📐日线锚点" + ancCnt + "只");
+  if (tot > 0) parts.push("⚡分时省流" + savePct + "%");
+  if (extraNote) parts.push(extraNote);
+  el.textContent = parts.length ? parts.join(" · ") : "⚡本机增量缓存已就绪";
+}
+
+function seedAnchorFromDashRow(c, row) {
+  if (!row || RADAR.anchorMap[c] || !(Number(row.price) > 0)) return;
+  const da = row.deep_audit || {};
+  const px0 = Number(row.price);
+  const ma50 = Number(row.ma5_px || row.ma5 || px0);
+  const ma100 = Number(row.ma10 || ma50);
+  const ma200 = Number(row.ma20 || ma100);
+  const isNh = String(da.first_res_src || "").includes("新高");
+  const res0 = isNh ? 0 : Number(da.first_res_px || 0);
+  const ov0 = Number(da.ov_0_5_pct ?? row.ov05_pct ?? 12);
+  RADAR.anchorMap[c] = [px0, ma50, ma100, ma200, res0, ov0, Number(row.scr || 15), Number(row.amt_wan || 5000), Number(row.gain60 || 0), String(row.real_industry || "")];
+}
+
+async function loadDailyAnchorLite() {
+  try {
+    const cached = await radarIdbGet("anchor_cache", "DAILY_ANCHOR_PACK");
+    if (cached && cached.map && typeof cached.map === "object") {
+      RADAR.anchorMap = Object.assign({}, cached.map, RADAR.anchorMap);
+      RADAR.anchorTradeDate = cached.tradeDate || RADAR.anchorTradeDate;
+      updateCacheTelemetryPill();
+      if (cached.tradeDate === getBjDateStrNow() && cached.savedAt && (Date.now() - cached.savedAt < 20 * 60 * 1000) && Object.keys(cached.map).length >= 500) {
+        return;
+      }
+    }
+  } catch (_) {}
+
+  try {
+    const r = await fetch("./daily_anchor_lite.json?_=" + Math.floor(Date.now() / 300000), { cache: "no-cache" });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.map && typeof j.map === "object") {
+        RADAR.anchorMap = Object.assign({}, RADAR.anchorMap, j.map);
+        RADAR.anchorTradeDate = String(j.trade_date || getBjDateStrNow()).slice(0, 10);
+        await radarIdbPut("anchor_cache", {
+          key: "DAILY_ANCHOR_PACK",
+          tradeDate: RADAR.anchorTradeDate,
+          map: RADAR.anchorMap,
+          savedAt: Date.now()
+        });
+        updateCacheTelemetryPill();
+      }
+    }
+  } catch (_) {}
+}
+
+async function ensureSingleStockDailyAnchor(code) {
+  const c = String(code || "").trim();
+  if (!/^\d{6}$/.test(c) || RADAR.anchorMap[c] || RADAR.anchorPending.has(c)) return RADAR.anchorMap[c] || null;
+  const todayKey = "SINGLE_ANC_" + getBjDateStrNow() + "_" + c;
+  const idbHit = await radarIdbGet("anchor_cache", todayKey);
+  if (idbHit && Array.isArray(idbHit.tuple)) {
+    RADAR.anchorMap[c] = idbHit.tuple;
+    updateCacheTelemetryPill();
+    return idbHit.tuple;
+  }
+  RADAR.anchorPending.add(c);
+  try {
+    const secid = getEmSecid(c);
+    const res = await jsonpReq(
+      "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + secid + "&klt=101&fqt=1&lmt=68&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57",
+      "cb", 3800
+    );
+    const kl = res && res.data && Array.isArray(res.data.klines) ? res.data.klines : [];
+    if (kl.length >= 6) {
+      const bars = kl.map(ln => {
+        const p = String(ln).split(",");
+        return { d: p[0].slice(0, 10), o: +p[1], c: +p[2], h: +p[3], l: +p[4], v: +p[5], amt: +p[6] || 0 };
+      }).filter(b => b.c > 0);
+      const n = bars.length;
+      if (n >= 5) {
+        const cLast = bars[n - 1].c;
+        const avg = w => Math.round((bars.slice(Math.max(0, n - w)).reduce((s, b) => s + b.c, 0) / Math.min(w, n)) * 100) / 100;
+        const ma5 = avg(5), ma10 = avg(10), ma20 = avg(20), ma60 = avg(60);
+        const amt20 = Math.round(bars.slice(Math.max(0, n - 20)).reduce((s, b) => s + (b.amt > 0 ? b.amt / 1e4 : b.v * b.c / 100), 0) / Math.min(20, n));
+        const lo60 = Math.min(...bars.slice(Math.max(0, n - 60)).map(b => b.l));
+        const g60 = lo60 > 0 ? Math.round(((cLast - lo60) / lo60 * 100) * 10) / 10 : 0;
+        let totA = 0, ovA = 0;
+        bars.slice(Math.max(0, n - 60)).forEach(b => {
+          const typ = (b.h + b.l + b.c * 2) / 4;
+          const w = b.amt > 0 ? b.amt : (b.v * typ * 100);
+          totA += w;
+          if (typ > cLast * 1.005 && typ <= cLast * 1.05) ovA += w;
+        });
+        const ov05 = totA > 0 ? Math.round((ovA / totA * 100) * 10) / 10 : 12.0;
+        const hi20 = n > 2 ? Math.max(...bars.slice(Math.max(0, n - 21), n - 1).map(b => b.h)) : 0;
+        const hi60 = n > 2 ? Math.max(...bars.slice(Math.max(0, n - 61), n - 1).map(b => b.h)) : 0;
+        const cands = [];
+        if (ma60 >= cLast * 1.038) cands.push(ma60);
+        if (hi20 >= cLast * 1.038) cands.push(hi20);
+        if (hi60 >= cLast * 1.025) cands.push(hi60);
+        const resPx = cands.length ? Math.round(Math.min(...cands) * 100) / 100 : 0;
+        const tuple = [Math.round(cLast * 100) / 100, ma5, ma10, ma20, resPx, ov05, 15.0, amt20, g60, ""];
+        RADAR.anchorMap[c] = tuple;
+        await radarIdbPut("anchor_cache", { key: todayKey, tuple, savedAt: Date.now() });
+        updateCacheTelemetryPill();
+        const ent = RADAR.stocks.get(c);
+        if (ent && ent.quote) {
+          ent.intent = classifyRealtimeIntent(ent);
+          renderWatchList();
+          if (RADAR.focusCode === c) renderFocusMicroscope();
+        }
+        return tuple;
+      }
+    }
+  } catch (_) {
+  } finally {
+    RADAR.anchorPending.delete(c);
+  }
+  return null;
+}
+
+function evalDailyAnchorResonance(code, q) {
+  const raw = RADAR.anchorMap[code];
+  if (!raw || !Array.isArray(raw) || raw.length < 6 || !q || !(q.px > 0)) return null;
+  let [refC, ma5, ma10, ma20, resPx, ov05, scr, amt20, g60, ind] = raw;
+  if (!(refC > 0)) return null;
+  const lim = getBoardLimitPct(code, q.name || "");
+  const scale = lim >= 20 ? 1.65 : 1.0;
+
+  const baseRef = q.preC > 0 ? q.preC : q.px;
+  if (baseRef > 0 && Math.abs(baseRef - refC) / baseRef > 0.095) {
+    const adj = baseRef / refC;
+    ma5 = Math.round(ma5 * adj * 100) / 100;
+    ma10 = Math.round(ma10 * adj * 100) / 100;
+    ma20 = Math.round(ma20 * adj * 100) / 100;
+    if (resPx > 0) resPx = Math.round(resPx * adj * 100) / 100;
+  } else if (q.qDate && RADAR.anchorTradeDate && q.qDate > RADAR.anchorTradeDate) {
+    if (ma5 > 0) ma5 = Math.round(((ma5 * 4 + q.px) / 5) * 100) / 100;
+    if (ma10 > 0) ma10 = Math.round(((ma10 * 9 + q.px) / 10) * 100) / 100;
+  }
+
+  const bias5 = ma5 > 0 ? Math.round(((q.px - ma5) / ma5 * 100) * 10) / 10 : 0;
+  const bias10 = ma10 > 0 ? Math.round(((q.px - ma10) / ma10 * 100) * 10) / 10 : 0;
+  const distRes = (resPx > q.px * 1.001) ? Math.round(((resPx - q.px) / q.px * 100) * 10) / 10 : null;
+  const trendUp = Boolean((ma5 > 0 && ma10 > 0 && ma5 >= ma10 * 0.995) || (ma20 > 0 && q.px >= ma20 * 0.995));
+  const nearHeavyRes = Boolean(distRes != null && distRes < 2.2 && ov05 >= 16.0);
+  const highBiasWarn = Boolean(bias10 >= 9.5 * scale || bias5 >= 8.5 * scale);
+  const onMa5 = ma5 > 0 && Math.abs(bias5) <= 1.35;
+  const onMa10 = ma10 > 0 && Math.abs(bias10) <= 1.35;
+  const maSupportHit = Boolean(trendUp && (onMa5 || onMa10));
+
+  let tag = "";
+  let tone = "neutral";
+  if (nearHeavyRes) {
+    tag = "⚠️顶日线近压(+" + distRes.toFixed(1) + "%·套" + Number(ov05 || 0).toFixed(0) + "%)";
+    tone = "warn";
+  } else if (highBiasWarn) {
+    tag = "⚠️日线高乖离(5日" + fmtPct(bias5, 1) + "/10日" + fmtPct(bias10, 1) + ")";
+    tone = "warn";
+  } else if (maSupportHit) {
+    tag = "🟢贴" + (onMa5 ? "5日线" : "10日线") + "支撑" + (distRes == null ? "·新高无压" : ("·距压+" + distRes.toFixed(1) + "%"));
+    tone = "good";
+  } else if (distRes == null) {
+    tag = "🚀突破日线前高(5日乖" + fmtPct(bias5, 1) + ")";
+    tone = "good";
+  } else {
+    tag = "📐距日压+" + distRes.toFixed(1) + "% · 5日乖" + fmtPct(bias5, 1);
+  }
+
+  return {
+    ma5, ma10, ma20, resPx, ov05: Number(ov05 || 0), scr: Number(scr || 0),
+    amt20: Number(amt20 || 0), g60: Number(g60 || 0), ind: ind || "",
+    bias5, bias10, distRes, trendUp, nearHeavyRes, highBiasWarn, maSupportHit, tag, tone
+  };
+}
+
+function renderWatchCardAnchorRow(code, q) {
+  const da = evalDailyAnchorResonance(code, q);
+  if (!da) return "";
+  const col = da.tone === "warn" ? "#fbbf24" : (da.tone === "good" ? "#34d399" : "var(--txt-3)");
+  return '<div style="grid-column:1 / -1;margin-top:3px;padding-top:4px;border-top:1px dotted var(--border-sub);font-size:10px;display:flex;justify-content:space-between;color:' + col + ';font-weight:800;"><span>' + esc(da.tag) + '</span><span>MA5 ' + da.ma5.toFixed(2) + ' / MA10 ' + da.ma10.toFixed(2) + '</span></div>';
+}
+
+function renderFocusDailyAnchorBar(entry, q) {
+  const da = evalDailyAnchorResonance(entry.code, q);
+  if (!da) {
+    ensureSingleStockDailyAnchor(entry.code);
+    return '<div class="reconcile-bar num" style="margin-top:6px;padding:6px 10px;border-style:solid;border-color:var(--border-sub);">📐 <b>日线撑压与均线锚点</b>：正在同步本机日线轻索引缓存…</div>';
+  }
+  const resStr = da.resPx > 0 ? (da.resPx.toFixed(2) + (da.distRes != null ? " (距压+" + da.distRes.toFixed(1) + "%)" : " (已站上)")) : "阶段新高(上方无近压)";
+  const bCol = da.tone === "warn" ? "var(--warn)" : (da.tone === "good" ? "var(--dn)" : "var(--gold-2)");
+  return '<div class="reconcile-bar num" style="margin-top:6px;padding:6.5px 10px;border-style:solid;border-color:var(--border-sub);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+    '<span><b style="color:' + bCol + ';">' + esc(da.tag) + '</b> ｜ 5日线 <b>' + da.ma5.toFixed(2) + '</b>(' + fmtPct(da.bias5, 1) + ') · 10日线 <b>' + da.ma10.toFixed(2) + '</b>(' + fmtPct(da.bias10, 1) + ') · 20日线 <b>' + da.ma20.toFixed(2) + '</b></span>' +
+    '<span>首压 <b style="color:var(--gold);">' + esc(resStr) + '</b> · 近套 <b>' + da.ov05.toFixed(1) + '%</b></span>' +
+  '</div>';
+}
+
+function buildTriPriceMarkLines(entry, preC, yMin, yMax, ax) {
+  const pLines = buildTriPriceMarkLines(entry, preC, yMin, yMax, ax);
+  const dAnc = evalDailyAnchorResonance(entry.code, entry.quote);
+  if (dAnc) {
+    if (dAnc.resPx >= yMin && dAnc.resPx <= yMax) {
+      pLines.push({ yAxis: dAnc.resPx, lineStyle: { color: "#ff6b81", type: "dashed", width: 1.2 }, label: { formatter: "日压 " + dAnc.resPx.toFixed(2), color: "#fda4af", fontSize: 9.2, position: "insideEndTop" } });
+    }
+    if (dAnc.ma10 >= yMin && dAnc.ma10 <= yMax) {
+      pLines.push({ yAxis: dAnc.ma10, lineStyle: { color: "#c084fc", type: "dotted", width: 1.1 }, label: { formatter: "10日 " + dAnc.ma10.toFixed(2), color: "#d8b4fe", fontSize: 9.2, position: "insideStartBottom" } });
+    }
+  }
+  return pLines;
+}
+
+function patchMicroTailWithLiveQuote(mc, q) {
+  if (!mc || !Array.isArray(mc.series) || !mc.series.length || !q || !(q.px > 0)) return mc;
+  const s = mc.series;
+  const last = s[s.length - 1];
+  const rec = reconcileOrderFlowTruth(q);
+  const qHm = (q.qHm && /^\d{2}:\d{2}$/.test(q.qHm)) ? q.qHm : "";
+  if (qHm && qHm >= "09:30" && qHm <= "15:00" && qHm > last.hm && s.length < 242) {
+    const dAmt = Math.max(0, Math.round(((q.amtWan || last.cumAmtWan) - last.cumAmtWan) * 10) / 10);
+    s.push({
+      hm: qHm,
+      px: q.px,
+      avg: q.vwap > 0 ? q.vwap : last.avg,
+      mv: Math.round(dAmt * 100 / Math.max(q.px, 0.01)),
+      maWan: dAmt,
+      cumAmtWan: Math.max(last.cumAmtWan, Math.round((q.amtWan || last.cumAmtWan) * 10) / 10),
+      brightW: rec.mainW,
+      midW: rec.midW,
+      bookBroadW: rec.bookBroadW,
+      darkW: rec.calibDarkW,
+      broadW: rec.calibFlowW,
+      runHigh: Math.max(last.runHigh || q.px, q.high || q.px),
+      runLow: Math.min(last.runLow || q.px, q.low || q.px),
+      slope5Pct: last.slope5Pct || 0,
+      slope15Pct: last.slope15Pct || 0,
+      dBroad15Wan: last.dBroad15Wan || 0,
+      dDark15Wan: last.dDark15Wan || 0
+    });
+    mc.lastHm = qHm;
+  } else {
+    last.px = q.px;
+    if (q.vwap > 0) last.avg = q.vwap;
+    if (q.amtWan > last.cumAmtWan) {
+      const addA = Math.round((q.amtWan - last.cumAmtWan) * 10) / 10;
+      last.maWan = Math.round((last.maWan + addA) * 10) / 10;
+      last.cumAmtWan = Math.round(q.amtWan * 10) / 10;
+    }
+    last.brightW = rec.mainW;
+    last.bookBroadW = rec.bookBroadW;
+    last.darkW = rec.calibDarkW;
+    last.broadW = rec.calibFlowW;
+  }
+  const idx = s.length - 1;
+  const cur = s[idx];
+  const i5 = Math.max(0, idx - 5), i15 = Math.max(0, idx - 15);
+  const dAmt5 = Math.max(1, cur.cumAmtWan - s[i5].cumAmtWan);
+  const dAmt15 = Math.max(1, cur.cumAmtWan - s[i15].cumAmtWan);
+  const dB5 = cur.broadW - s[i5].broadW;
+  const dB15 = cur.broadW - s[i15].broadW;
+  cur.slope5Pct = dAmt5 >= 60 ? Math.round((dB5 / dAmt5 * 100) * 10) / 10 : (cur.slope5Pct || 0);
+  cur.slope15Pct = dAmt15 >= 120 ? Math.round((dB15 / dAmt15 * 100) * 10) / 10 : (cur.slope15Pct || 0);
+  cur.dBroad15Wan = Math.round(dB15);
+  return mc;
+}
+
+function shouldFetchMinuteFromNet(mc, q, forceNet) {
+  if (forceNet || !mc || !Array.isArray(mc.series) || !mc.series.length) return true;
+  const effDate = (q && q.qDate) || getBjDateStrNow();
+  if (mc.tradeDate && effDate && mc.tradeDate !== effDate) return true;
+  const liveNow = isLiveTradingClockNow();
+  if (!liveNow && mc.lastHm >= "14:59" && mc.series.length >= 235) return false;
+  if (!liveNow && mc.fetchedAt && (Date.now() - mc.fetchedAt < 10 * 60 * 1000)) return false;
+  const qHm = (q && q.qHm) || "";
+  if (qHm && mc.sourceLastHm === qHm && mc.fetchedAt && (Date.now() - mc.fetchedAt < 52000)) return false;
+  if (!qHm && mc.fetchedAt && (Date.now() - mc.fetchedAt < 52000)) return false;
+  return true;
+}
+
+async function getCachedMinuteMicro(code, tradeDateHint) {
+  const td = tradeDateHint || getBjDateStrNow();
+  const mKey = td + "_" + code;
+  if (RADAR.minMemCache.has(mKey)) return RADAR.minMemCache.get(mKey);
+  const rec = await radarIdbGet("min_cache", mKey);
+  if (rec && rec.micro && Array.isArray(rec.micro.series) && rec.micro.series.length) {
+    RADAR.minMemCache.set(mKey, rec.micro);
+    return rec.micro;
+  }
+  return null;
+}
+
+async function getOrFetchMinuteMicro(code, quoteRef, forceNet) {
+  const effDate = (quoteRef && quoteRef.qDate) || getBjDateStrNow();
+  const cached = await getCachedMinuteMicro(code, effDate);
+  if (cached && !shouldFetchMinuteFromNet(cached, quoteRef, forceNet)) {
+    RADAR.stats.savedPolls++;
+    updateCacheTelemetryPill();
+    return patchMicroTailWithLiveQuote(cached, quoteRef);
+  }
+  const fresh = await fetchFullMinuteMicrostructure(code, quoteRef);
+  if (fresh && fresh.series && fresh.series.length) {
+    RADAR.stats.minNetFetches++;
+    const lastHm = fresh.series[fresh.series.length - 1].hm || "";
+    const tdSave = (quoteRef && quoteRef.qDate) || effDate;
+    fresh.tradeDate = tdSave;
+    fresh.lastHm = lastHm;
+    fresh.sourceLastHm = lastHm;
+    fresh.fetchedAt = Date.now();
+    const mKey = tdSave + "_" + code;
+    RADAR.minMemCache.set(mKey, fresh);
+    radarIdbPut("min_cache", { key: mKey, tradeDate: tdSave, code, micro: fresh, savedAt: Date.now() });
+    updateCacheTelemetryPill();
+    return fresh;
+  }
+  return cached ? patchMicroTailWithLiveQuote(cached, quoteRef) : null;
+}
+
+async function hydrateAndSwitchFocusMicro(code, entry0) {
+  if (!RADAR.anchorMap[code]) ensureSingleStockDailyAnchor(code);
+  const effD = (entry0 && entry0.quote && entry0.quote.qDate) || getBjDateStrNow();
+  const cachedMc = await getCachedMinuteMicro(code, effD);
+  if (cachedMc && entry0 && RADAR.focusCode === code) {
+    RADAR.stats.minCacheHits++;
+    entry0.micro = patchMicroTailWithLiveQuote(cachedMc, entry0.quote);
+    entry0.intent = classifyRealtimeIntent(entry0);
+    updateCacheTelemetryPill("秒切命中");
+    renderWatchList();
+    renderFocusMicroscope();
+    if (!shouldFetchMinuteFromNet(entry0.micro, entry0.quote, false)) return null;
+  }
+  return getOrFetchMinuteMicro(code, entry0 ? entry0.quote : null, false);
+}
+
+async function acquireScreenWakeLock() {
+  if (!RADAR.wakeLockOn || !("wakeLock" in navigator)) return false;
+  try {
+    if (RADAR.wakeLockSentinel && !RADAR.wakeLockSentinel.released) return true;
+    RADAR.wakeLockSentinel = await navigator.wakeLock.request("screen");
+    RADAR.wakeLockSentinel.addEventListener("release", () => {
+      const b = document.getElementById("btnWakeLock");
+      if (b && !RADAR.wakeLockOn) { b.classList.remove("on"); b.textContent = "💡 常亮:关"; }
+    });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function toggleWakeLock() {
+  const b = document.getElementById("btnWakeLock");
+  if (!("wakeLock" in navigator)) {
+    showToast("ℹ️ 当前浏览器暂不支持网页防锁屏接口，可在手机系统设置延长自动息屏");
+    return;
+  }
+  RADAR.wakeLockOn = !RADAR.wakeLockOn;
+  if (RADAR.wakeLockOn) {
+    const ok = await acquireScreenWakeLock();
+    if (ok) {
+      if (b) { b.classList.add("on"); b.textContent = "💡 常亮:开"; }
+      showToast("💡 已开启盘中防锁屏常亮，切后台再切回会自动续期");
+    } else {
+      RADAR.wakeLockOn = false;
+      showToast("⚠️ 开启常亮未获系统授权，请保持页面处于前台再点");
+    }
+  } else {
+    try { if (RADAR.wakeLockSentinel) await RADAR.wakeLockSentinel.release(); } catch (_) {}
+    RADAR.wakeLockSentinel = null;
+    if (b) { b.classList.remove("on"); b.textContent = "💡 常亮:关"; }
+    showToast("已关闭屏幕常亮锁");
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && RADAR.wakeLockOn) {
+    acquireScreenWakeLock();
+  }
+});
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -716,7 +1181,7 @@ async function fetchBatchL1AndFlow(codes) {
             amtWan, turn, vr: isFinite(vr) && vr > 0 ? vr : 1.0,
             ztPx, dtPx, vwap: Math.round(vwap * 1000) / 1000,
             chg: Math.round(chg * 100) / 100,
-            ts: (p[30] || "").slice(-6)
+            qDate: (p[30] && p[30].length >= 8) ? (p[30].slice(0, 4) + "-" + p[30].slice(4, 6) + "-" + p[30].slice(6, 8)) : "", qHm: (p[30] && p[30].length >= 12) ? (p[30].slice(8, 10) + ":" + p[30].slice(10, 12)) : "", ts: (p[30] || "").slice(-6)
           };
         }
       }
@@ -757,7 +1222,7 @@ async function fetchBatchL1AndFlow(codes) {
               isSealedDt, dtSealWan: isSealedDt ? Math.round(asks[0].v * 100 * ep / 10000) : 0,
               obi: 0, amtWan, turn: 0, vr: 1.0, ztPx, dtPx,
               vwap: Math.round(vw * 1000) / 1000,
-              chg: preC > 0 ? Math.round(((ep - preC) / preC * 100) * 100) / 100 : 0,
+              chg: preC > 0 ? Math.round(((ep - preC) / preC * 100) * 100) / 100 : 0, qDate: (sp[30] || "").slice(0, 10), qHm: (sp[31] || "").slice(0, 5),
               ts: ""
             };
           }
@@ -1244,7 +1709,7 @@ function classifyRealtimeIntent(entry) {
   const isAtDt = Boolean(q.isSealedDt || (q.dtPx > 0 && q.px <= q.dtPx + 0.012) || q.chg <= -(lim - 0.25));
   const touchedDt = Boolean((q.dtPx > 0 && q.low <= q.dtPx + 0.02) || lowPct <= -(lim - 0.35));
   const dtSealHands = (isAtDt && q.asks && q.asks[0]) ? q.asks[0].v : 0;
-  const hasBadNews = Boolean(RADAR.newsBadMap[entry.code]);
+  const hasBadNews = Boolean(RADAR.newsBadMap[entry.code]); const dAnc = evalDailyAnchorResonance(entry.code, q);
   const minRebReq = lim >= 20 ? 3.2 : 2.2;
   const clkNow = getBjMinsNow();
   const lastHmStr = ms ? ms.hm : "";
@@ -1336,7 +1801,7 @@ function classifyRealtimeIntent(entry) {
   if (q.chg >= -5.5 && q.chg <= 1.2 && vsVwap >= -0.12 && reboundLow >= 0.8 && !hasBadNews && outerRatio >= 49.5 && (slope15 >= 4.5 || darkW >= 250 || broadW >= 350 || wallPressAbsorb)) {
     return {
       code: "DIP_DARK_SUCK", side: "BUY", tone: "buy",
-      badge: wallPressAbsorb ? "🟢 压单暗吸·吃货上车" : "🟢 水下暗吸·企稳上车",
+      badge: (dAnc && dAnc.maSupportHit) ? "🟢 日线均线支撑+水下暗吸共振" : (wallPressAbsorb ? "🟢 压单暗吸·吃货上车" : "🟢 水下暗吸·企稳上车"),
       reason: "回调不破前低(" + q.low.toFixed(2) + ")且站上均价黄线(" + q.vwap.toFixed(2) + ")，外盘主动扫单占" + outerRatio.toFixed(0) + "%，主动校准主力" + fmtWan(broadW) + "！",
       brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
@@ -1367,7 +1832,7 @@ function classifyRealtimeIntent(entry) {
       }
       return {
         code: "BOARD_IGNITE_BUY", side: "BUY", tone: "buy",
-        badge: "🚀 +" + q.chg.toFixed(1) + "% 临板破高真点火·扫板跟随",
+        badge: "🚀 +" + q.chg.toFixed(1) + "% 临板破高真点火" + ((dAnc && (dAnc.nearHeavyRes || dAnc.highBiasWarn)) ? "(⚠️临压高乖·控仓)" : "·扫板跟随"),
         reason: "首次冲击涨停零炸板前科，放量" + q.vr.toFixed(1) + "x创日内新高(" + q.high.toFixed(2) + ")，5分涨速+" + (q.speed5m || 0).toFixed(1) + "%，外盘主买" + outerRatio.toFixed(0) + "% + 主动主力" + fmtWan(broadW) + "推土机扫板（若封不上板次日高抛）！",
         brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
       };
@@ -1390,7 +1855,7 @@ function classifyRealtimeIntent(entry) {
       }
       return {
         code: "IGNITE_GRAB", side: "BUY", tone: "buy",
-        badge: "🔥 倍量破高真点火·起爆抢筹",
+        badge: (dAnc && (dAnc.nearHeavyRes || dAnc.highBiasWarn)) ? "🔥 倍量破高点火(⚠️临压/高乖·控仓)" : "🔥 倍量破高真点火·起爆抢筹",
         reason: "真阳线稳站均价黄线(" + fmtPct(vsVwap) + ")放量" + q.vr.toFixed(1) + "x突破日高，5分涨速+" + (q.speed5m || 0).toFixed(1) + "%，外盘主买" + outerRatio.toFixed(0) + "%，明暗资金同向净扫" + fmtWan(broadW) + "！",
         brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
       };
@@ -1695,7 +2160,7 @@ async function scanMarketAnomalies(kind) {
           <div>
             <b>${esc(x.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(x.code)}</span>
             <div style="font-size:10.2px;color:#6ee7b7;margin-top:2px;">5分涨速 <b>+${x.sp5.toFixed(1)}%</b> · 量比<b>${x.vr.toFixed(1)}x</b> · 外盘<b>${x.outR.toFixed(0)}%</b></div>
-            <div style="font-size:9.8px;color:var(--txt-3);margin-top:1px;">校准真主力 ${fmtWan(x.calibW)} (净比+${x.mainPct.toFixed(1)}%)</div>
+            <div style="font-size:9.8px;color:var(--txt-3);margin-top:1px;">校准真主力 ${fmtWan(x.calibW)} (净比+${x.mainPct.toFixed(1)}%)${(() => { const da = evalDailyAnchorResonance(x.code, { px: x.px, preC: x.px / (1 + x.chg / 100), name: x.name }); return da ? (" · " + esc(da.tag)) : ""; })()}</div>
           </div>
           <div style="text-align:right;">
             <b class="up">${x.px.toFixed(2)}</b>
@@ -1820,7 +2285,7 @@ function renderWatchList() {
         <div class="wc-metrics">
           <div>均价黄线<div class="wc-m-v ${q.px && q.vwap ? (q.px >= q.vwap ? 'up' : 'dn') : ''}">${q.vwap ? q.vwap.toFixed(2) : '--'}</div></div>
           <div>主动校准主力<div class="wc-m-v ${(inObj.broadW || 0) >= 0 ? 'up' : 'dn'}">${fmtWan(inObj.broadW)}</div></div>
-          <div>外盘主动买比<div class="wc-m-v ${(inObj.outerRatio || 50) >= 50 ? 'up' : 'dn'}">${inObj.outerRatio ? inObj.outerRatio.toFixed(0) + '%' : '--'}</div></div>
+          <div>外盘主动买比<div class="wc-m-v ${(inObj.outerRatio || 50) >= 50 ? 'up' : 'dn'}">${inObj.outerRatio ? inObj.outerRatio.toFixed(0) + '%' : '--'}</div></div>${renderWatchCardAnchorRow(it.code, q)}
         </div>
       </div>
     `;
@@ -1876,7 +2341,7 @@ function renderFocusMicroscope() {
       ${esc(rec.diagNote)}
     </div>
 
-    <div class="gauge-grid num">
+    ${renderFocusDailyAnchorBar(entry, q)}<div class="gauge-grid num">
       <div class="g-box">
         <div class="g-k">① 分时均价黄线 (VWAP成本锚)</div>
         <div class="g-v ${(it.vsVwap || 0) >= 0 ? 'up' : 'dn'}">${q.vwap ? q.vwap.toFixed(2) : '--'} <span style="font-size:11px;">(${fmtPct(it.vsVwap)})</span></div>
@@ -2160,7 +2625,7 @@ async function pollAllNow(manual) {
 
     if (RADAR.focusCode && RADAR.stocks.has(RADAR.focusCode)) {
       const fEntry = RADAR.stocks.get(RADAR.focusCode);
-      const mc = await fetchFullMinuteMicrostructure(RADAR.focusCode, fEntry.quote);
+      codes.forEach(c => { if (!RADAR.anchorMap[c]) ensureSingleStockDailyAnchor(c); }); const mc = await getOrFetchMinuteMicro(RADAR.focusCode, fEntry.quote, Boolean(manual));
       if (mc) {
         fEntry.micro = mc;
         fEntry.intent = classifyRealtimeIntent(fEntry);
@@ -2185,7 +2650,7 @@ function selectFocusStock(code) {
   renderWatchList();
   renderFocusMicroscope();
   const entry0 = RADAR.stocks.get(code);
-  fetchFullMinuteMicrostructure(code, entry0 ? entry0.quote : null).then(mc => {
+  hydrateAndSwitchFocusMicro(code, entry0).then(mc => {
     const entry = RADAR.stocks.get(code);
     if (entry && mc) {
       entry.micro = mc;
@@ -2339,6 +2804,8 @@ async function testWxPush() {
 
 // ==================== 八、启动水合 ====================
 async function bootRadar() {
+  gcRadarIdbOldRecords();
+  const anchorBootP = loadDailyAnchorLite();
   try {
     RADAR.wxToken = String(localStorage.getItem(STORAGE_WX_KEY) || "").trim();
     if (RADAR.wxToken.length >= 16) document.getElementById("btnWxCfg").classList.add("on");
@@ -2360,7 +2827,7 @@ async function bootRadar() {
       rows.forEach(row => {
         const c = String(row.code || "").trim();
         if (!/^\d{6}$/.test(c) || hiddenSet.has(c)) return;
-        const cost = Number(row.hold_cost || 0);
+        seedAnchorFromDashRow(c, row); const cost = Number(row.hold_cost || 0);
         const fl = row.four_lines || {};
         const tag = cost > 0 ? "持仓" : ((fl.plan && fl.plan.badge) || row.pick_origin || "入选池");
         RADAR.stocks.set(c, {
@@ -2408,7 +2875,7 @@ async function bootRadar() {
     }
   } catch (_) {}
 
-  const sp = new URLSearchParams(location.search);
+  await anchorBootP; const sp = new URLSearchParams(location.search);
   const qCode = (sp.get("code") || "").trim();
   const qCost = parseFloat(sp.get("cost") || "0");
   if (/^\d{6}$/.test(qCode)) {

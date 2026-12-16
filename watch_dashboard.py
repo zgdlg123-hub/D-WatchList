@@ -21,7 +21,7 @@ DEPRECATED_REPO_FILES = (
 PROTECTED_DATA_FILES = frozenset({
     "stock_pool.json", "holdings.json", "trade_ledger.json",
     "holdings_journal.json", "forward_5d_watch.json", "laowang_history.json",
-    "hold_alert_state.json", "strategy_rules.json", "app_custom_icon.json", "docs/custom_app_icon.json", "docs/data.json", "docs/charts.json",
+    "hold_alert_state.json", "strategy_rules.json", "app_custom_icon.json", "docs/custom_app_icon.json", "docs/data.json", "docs/charts.json", "docs/daily_anchor_lite.json",
 })
 
 
@@ -267,6 +267,7 @@ DIAG_REQ_FILE = "diag_req.json"
 HTML_OUT = "docs/index.html"
 DATA_OUT = "docs/data.json"
 CHARTS_OUT = "docs/charts.json"
+DAILY_ANCHOR_LITE_OUT = "docs/daily_anchor_lite.json"
 TEMPLATE_FILE = "dashboard_template.html"
 
 GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -2983,8 +2984,210 @@ def build_v364_unified_badge_py(res: dict, fl_meta: dict, diag_6d: dict, lw_3lay
         "loss_warn": bool(is_loss),
     }
 
+def export_daily_anchor_lite_json(state_obj: dict) -> None:
+    """
+    导出全市场日线撑压与均线轻索引 (docs/daily_anchor_lite.json · 约200KB，Gzip后约55KB)：
+    - 直读本地 market_data_vault (kline_*.parquet + latest_indicators_snapshot.parquet + stock_fundamentals.parquet) 极速生成；
+    - 叠加当前策略池/持仓股 deep_audit 第一压力位与近套牢盘 ov05%；
+    - 供 FlowRadar 实时雷达与 StockDoctor 诊股终端缓存在手机 IndexedDB 复用，盘中免拉260日K线即可判断日线乖离与顶压/支撑共振。
+    """
+    t0_anc = time.time()
+    try:
+        import numpy as _np
+
+        trade_date = str((state_obj or {}).get("trade_date") or "").strip()[:10]
+        now_s = v98.get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
+        vault_dir = os.environ.get("DWL_VAULT_DIR", "market_data_vault")
+        anchor_map = {}
+
+        if os.path.isfile(DAILY_ANCHOR_LITE_OUT):
+            try:
+                with open(DAILY_ANCHOR_LITE_OUT, "r", encoding="utf-8") as _af:
+                    _prev_anc = json.load(_af)
+                if isinstance(_prev_anc, dict) and isinstance(_prev_anc.get("map"), dict):
+                    anchor_map.update(_prev_anc["map"])
+            except Exception:
+                pass
+
+        ind_name_map = {}
+        fund_fp = os.path.join(vault_dir, "stock_fundamentals.parquet")
+        if os.path.isfile(fund_fp):
+            try:
+                _fdf = v98.pd.read_parquet(fund_fp, columns=["code", "industry"])
+                for _c, _ind in zip(_fdf["code"].astype(str), _fdf["industry"].astype(str)):
+                    _cs = _c.strip()
+                    _is = "" if _ind.strip() in ("-", "None", "nan") else _ind.strip()
+                    if _cs and _is:
+                        ind_name_map[_cs] = _is
+            except Exception:
+                pass
+
+        snap_ind_map = {}
+        snap_fp = os.path.join(vault_dir, "latest_indicators_snapshot.parquet")
+        if os.path.isfile(snap_fp):
+            try:
+                _sdf = v98.pd.read_parquet(
+                    snap_fp,
+                    columns=["code", "ov05", "scr", "eff_res_dist", "gain60"],
+                )
+                for _row in _sdf.itertuples(index=False):
+                    _cs = str(_row.code).strip()
+                    if _cs:
+                        snap_ind_map[_cs] = (
+                            float(_row.ov05) if _row.ov05 == _row.ov05 else -1.0,
+                            float(_row.scr) if _row.scr == _row.scr else -1.0,
+                            float(_row.eff_res_dist) if _row.eff_res_dist == _row.eff_res_dist else -1.0,
+                            float(_row.gain60) if _row.gain60 == _row.gain60 else 0.0,
+                        )
+            except Exception:
+                pass
+
+        k_files = []
+        if os.path.isdir(vault_dir):
+            k_files = sorted(
+                os.path.join(vault_dir, fn)
+                for fn in os.listdir(vault_dir)
+                if fn.startswith("kline_") and fn.endswith(".parquet")
+            )[-2:]
+
+        if k_files:
+            k_cols = ["code", "date", "high_qfq", "low_qfq", "close_qfq", "close_raw", "vol", "amount"]
+            frames = []
+            for _kf in k_files:
+                try:
+                    frames.append(v98.pd.read_parquet(_kf, columns=k_cols))
+                except Exception:
+                    pass
+            if frames:
+                kdf = v98.pd.concat(frames, ignore_index=True)
+                if not kdf.empty:
+                    max_kd = str(kdf["date"].max())[:10]
+                    if not trade_date:
+                        trade_date = max_kd
+                    try:
+                        cut_dt = (datetime.date.fromisoformat(max_kd) - datetime.timedelta(days=115)).strftime("%Y-%m-%d")
+                        kdf = kdf[kdf["date"] >= cut_dt]
+                    except Exception:
+                        pass
+                    kdf = kdf.sort_values(["code", "date"]).drop_duplicates(subset=["code", "date"], keep="last")
+                    c_col = kdf["code"].astype(str).to_numpy()
+                    if len(c_col) > 0:
+                        cq_all = kdf["close_qfq"].to_numpy(dtype=float)
+                        cr_all = kdf["close_raw"].to_numpy(dtype=float)
+                        hq_all = kdf["high_qfq"].to_numpy(dtype=float)
+                        lq_all = kdf["low_qfq"].to_numpy(dtype=float)
+                        am_all = kdf["amount"].to_numpy(dtype=float)
+                        chg_idx = _np.flatnonzero(c_col[1:] != c_col[:-1]) + 1
+                        starts = _np.concatenate(([0], chg_idx))
+                        ends = _np.concatenate((chg_idx, [len(c_col)]))
+                        for s_i, e_i in zip(starts, ends):
+                            n_g = int(e_i - s_i)
+                            if n_g < 5:
+                                continue
+                            cs = str(c_col[s_i]).strip()
+                            cq_last = float(cq_all[e_i - 1])
+                            cr_last = float(cr_all[e_i - 1]) if float(cr_all[e_i - 1]) > 0 else cq_last
+                            if cq_last <= 0 or cr_last <= 0:
+                                continue
+                            ratio_r = cr_last / cq_last
+                            ma5_v = round(float(cq_all[e_i - 5:e_i].mean()) * ratio_r, 2)
+                            ma10_v = round(float(cq_all[max(s_i, e_i - 10):e_i].mean()) * ratio_r, 2)
+                            ma20_v = round(float(cq_all[max(s_i, e_i - 20):e_i].mean()) * ratio_r, 2)
+                            ma60_v = float(cq_all[max(s_i, e_i - 60):e_i].mean()) * ratio_r
+                            amt20_w = int(round(float(am_all[max(s_i, e_i - 20):e_i].mean()) / 10000.0))
+                            lo60_v = float(lq_all[max(s_i, e_i - 60):e_i].min())
+                            g60_v = round((cq_last - lo60_v) / max(lo60_v, 0.01) * 100.0, 1)
+
+                            sn = snap_ind_map.get(cs)
+                            if sn is not None and sn[0] >= 0:
+                                ov05_v = round(sn[0], 1)
+                                scr_v = round(sn[1], 1) if sn[1] >= 0 else 15.0
+                                res_v = round(cr_last * (1.0 + sn[2] / 100.0), 2) if sn[2] > 0.1 else 0.0
+                                if sn[3] != 0.0:
+                                    g60_v = round(sn[3], 1)
+                            else:
+                                h_sub = hq_all[s_i:e_i]
+                                l_sub = lq_all[s_i:e_i]
+                                c_sub = cq_all[s_i:e_i]
+                                a_sub = am_all[s_i:e_i]
+                                typ_q = (h_sub + l_sub + c_sub * 2.0) * 0.25
+                                tot_a = float(a_sub.sum())
+                                if tot_a > 0:
+                                    in_ov = (typ_q > cq_last * 1.005) & (typ_q <= cq_last * 1.05)
+                                    ov05_v = round(float(a_sub[in_ov].sum()) / tot_a * 100.0, 1)
+                                else:
+                                    ov05_v = 12.0
+                                scr_v = 15.0
+                                res_cands = []
+                                if n_g > 2:
+                                    hi20_r = float(hq_all[max(s_i, e_i - 21):e_i - 1].max()) * ratio_r
+                                    hi60_r = float(hq_all[max(s_i, e_i - 61):e_i - 1].max()) * ratio_r
+                                    if ma60_v >= cr_last * 1.038:
+                                        res_cands.append(ma60_v)
+                                    if hi20_r >= cr_last * 1.038:
+                                        res_cands.append(hi20_r)
+                                    if hi60_r >= cr_last * 1.025:
+                                        res_cands.append(hi60_r)
+                                res_v = round(min(res_cands), 2) if res_cands else 0.0
+
+                            anchor_map[cs] = [
+                                round(cr_last, 2),
+                                ma5_v,
+                                ma10_v,
+                                ma20_v,
+                                res_v,
+                                ov05_v,
+                                scr_v,
+                                amt20_w,
+                                g60_v,
+                                ind_name_map.get(cs, ""),
+                            ]
+
+        for r in ((state_obj or {}).get("rows") or []):
+            if not isinstance(r, dict):
+                continue
+            cs = str(r.get("code") or "").strip()
+            if len(cs) != 6:
+                continue
+            px_r = v98.to_float(r.get("price"), 0.0)
+            if px_r <= 0:
+                continue
+            da = r.get("deep_audit") if isinstance(r.get("deep_audit"), dict) else {}
+            d6 = r.get("diag_6d") if isinstance(r.get("diag_6d"), dict) else {}
+            prev_item = anchor_map.get(cs) or [px_r, px_r, px_r, px_r, 0.0, 12.0, 15.0, 5000, 0.0, ""]
+            ma5_r = round(v98.to_float(r.get("ma5_px") or r.get("ma5"), prev_item[1]), 2)
+            ma10_r = round(v98.to_float(r.get("ma10"), prev_item[2]), 2)
+            ma20_r = round(v98.to_float(r.get("ma20"), prev_item[3]), 2)
+            f_res = v98.to_float(da.get("first_res_px"), 0.0)
+            is_nh = "新高" in str(da.get("first_res_src") or "")
+            res_r = 0.0 if is_nh else (round(f_res, 2) if f_res > 0 else prev_item[4])
+            ov05_r = round(v98.to_float(da.get("ov_0_5_pct"), v98.to_float(r.get("ov05_pct"), prev_item[5])), 1)
+            scr_r = round(v98.to_float(r.get("scr"), prev_item[6]), 1)
+            amt20_r = int(round(v98.to_float(d6.get("avg_amt20_wan"), prev_item[7] or v98.to_float(r.get("amt_wan"), 0.0))))
+            g60_r = round(v98.to_float(r.get("gain60"), prev_item[8]), 1)
+            ind_r = str(r.get("real_industry") or prev_item[9] or ind_name_map.get(cs, "")).strip()
+            anchor_map[cs] = [round(px_r, 2), ma5_r, ma10_r, ma20_r, res_r, ov05_r, scr_r, amt20_r, g60_r, ind_r]
+
+        payload = {
+            "schema": "DWL_DAILY_ANCHOR_LITE_V1",
+            "trade_date": trade_date,
+            "updated_at": now_s,
+            "count": len(anchor_map),
+            "fields": ["c", "ma5", "ma10", "ma20", "res", "ov05", "scr", "amt20", "g60", "ind"],
+            "map": anchor_map,
+        }
+        os.makedirs(os.path.dirname(DAILY_ANCHOR_LITE_OUT), exist_ok=True)
+        with open(DAILY_ANCHOR_LITE_OUT, "w", encoding="utf-8") as wf:
+            json.dump(payload, wf, ensure_ascii=False, separators=(",", ":"))
+        sz_kb = os.path.getsize(DAILY_ANCHOR_LITE_OUT) / 1024.0
+        print(f"📐 已导出全市场日线撑压与均线轻索引 {DAILY_ANCHOR_LITE_OUT}: {len(anchor_map)} 只 ({sz_kb:.1f} KB | {time.time() - t0_anc:.2f}s)", flush=True)
+    except Exception as _anc_err:
+        print(f"ℹ️ 导出日线轻索引跳过: {_anc_err}", flush=True)
+
+
 def render_outputs(state_obj, charts_map):
     state_obj = attach_pre_launch_pool_to_state(state_obj)
+    export_daily_anchor_lite_json(state_obj)
     # V26.2 全站界面文案彻底去“老王”净化（含第三方模块返回的提示文案，确保界面0出现“老王”）
     state_obj = scrub_ui_laowang_deep_py(state_obj)
     os.makedirs(os.path.dirname(HTML_OUT), exist_ok=True)

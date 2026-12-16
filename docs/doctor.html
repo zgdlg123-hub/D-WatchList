@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>StockDoctor V1.2 · 全市场A股融合诊股终端（黑金精工版）</title>
+<title>StockDoctor V1.3 · 全市场A股融合诊股终端（底仓缓存秒开版）</title>
 <script>
 (function(){
   try {
@@ -405,10 +405,10 @@ details.fold-card summary::-webkit-details-marker { display: none; }
     <div class="top-r1">
       <div class="brand">
         <span class="brand-t">🩺 StockDoctor</span>
-        <span class="ver-pill">V1.2 · 全市场融合诊股</span>
+        <span class="ver-pill">V1.3 · 底仓缓存秒开版</span><span id="docCacheBadge" class="ver-pill" style="background:rgba(56,189,248,0.13);border-color:rgba(56,189,248,0.42);color:var(--blue);cursor:pointer;" onclick="forceRebuildCurrentStock()" title="点击可强制清空该股本机缓存并重拉260日全量K线">⚡ 本机底仓引擎就绪</span>
       </div>
       <div class="top-acts">
-        <button type="button" class="btn-ghost" onclick="location.href='./radar.html'+(APP.code?'?code='+encodeURIComponent(APP.code):'')">📡 实时资金雷达</button><button type="button" class="btn-ghost" onclick="refreshCurrentStock()">🔄 实时刷新</button>
+        <button type="button" class="btn-ghost" onclick="location.href='./radar.html'+(APP.code?'?code='+encodeURIComponent(APP.code):'')">📡 实时资金雷达</button><button type="button" class="btn-ghost" onclick="refreshCurrentStock(false)">🔄 实时刷新</button>
         <a class="btn-back" href="./index.html">← 返回驾驶舱</a>
       </div>
     </div>
@@ -782,7 +782,307 @@ function calcEMA(arr, span) {
   return out;
 }
 
-function computeCYQAtIndex(bars, endIdx, floatMvYi) {
+const DOC_IDB_NAME = "DWL_STOCK_DOCTOR_IDB_V13";
+const DOC_IDB_VER = 1;
+let _docIdbPromise = null;
+const DOC_MEM_CACHE = { hist: new Map(), bench: new Map(), c30: new Map() };
+
+function getDocBjDateNow() {
+  const bj = new Date(Date.now() + 8 * 3600000);
+  const p = n => String(n).padStart(2, "0");
+  return bj.getUTCFullYear() + "-" + p(bj.getUTCMonth() + 1) + "-" + p(bj.getUTCDate());
+}
+
+function isDocLiveSessionNow() {
+  const bj = new Date(Date.now() + 8 * 3600000);
+  const dow = bj.getUTCDay();
+  if (dow < 1 || dow > 5) return false;
+  const m = bj.getUTCHours() * 60 + bj.getUTCMinutes();
+  return m >= (9 * 60 + 24) && m <= (15 * 60 + 5);
+}
+
+function openDocIdb() {
+  if (_docIdbPromise) return _docIdbPromise;
+  _docIdbPromise = new Promise(resolve => {
+    try {
+      if (typeof indexedDB === "undefined") return resolve(null);
+      const req = indexedDB.open(DOC_IDB_NAME, DOC_IDB_VER);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("cyq_hist")) db.createObjectStore("cyq_hist", { keyPath: "key" });
+        if (!db.objectStoreNames.contains("bench_kline")) db.createObjectStore("bench_kline", { keyPath: "key" });
+        if (!db.objectStoreNames.contains("curve30_cache")) db.createObjectStore("curve30_cache", { keyPath: "key" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+  return _docIdbPromise;
+}
+
+async function docIdbGet(store, key) {
+  const db = await openDocIdb();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const req = db.transaction(store, "readonly").objectStore(store).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function docIdbPut(store, val) {
+  const db = await openDocIdb();
+  if (!db) return false;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(store, "readwrite");
+      tx.objectStore(store).put(val);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
+async function docIdbDelete(store, key) {
+  const db = await openDocIdb();
+  if (!db) return;
+  try { db.transaction(store, "readwrite").objectStore(store).delete(key); } catch (_) {}
+}
+
+async function gcDocIdbOldRecords() {
+  const db = await openDocIdb();
+  if (!db) return;
+  const cut = Date.now() - 3 * 86400 * 1000;
+  for (const sName of ["cyq_hist", "bench_kline", "curve30_cache"]) {
+    try {
+      const req = db.transaction(sName, "readwrite").objectStore(sName).openCursor();
+      req.onsuccess = e => {
+        const cur = e.target.result;
+        if (!cur) return;
+        if (cur.value && cur.value.savedAt && cur.value.savedAt < cut) {
+          try { cur.delete(); } catch (_) {}
+        }
+        cur.continue();
+      };
+    } catch (_) {}
+  }
+}
+
+function extractSnapTradeDate(snap) {
+  const ts = String((snap && snap.ts) || "");
+  if (/^\d{8}/.test(ts)) return ts.slice(0, 4) + "-" + ts.slice(4, 6) + "-" + ts.slice(6, 8);
+  return getDocBjDateNow();
+}
+
+function makeLiveDailyBarFromSnap(snap, dateStr, fallbackBar) {
+  const fb = fallbackBar || {};
+  const px = snap.price > 0 ? snap.price : (fb.c || 0);
+  const op = snap.open > 0 ? snap.open : (fb.o || px);
+  const hi = Math.max(px, op, snap.high > 0 ? snap.high : (fb.h || px));
+  const lo = Math.min(px, op, snap.low > 0 ? snap.low : (fb.l || px));
+  const v = snap.vol > 0 ? snap.vol : (fb.v || 0);
+  const amt = snap.amtWan > 0 ? (snap.amtWan * 10000) : (fb.amt || 0);
+  const tr = snap.turn > 0 ? snap.turn : (fb.tr || 0);
+  return { d: dateStr, o: op, c: px, h: hi, l: lo, v, amt, tr };
+}
+
+function buildPrecomputedCyqBase(histBars, anchorLastBar, floatMvYi) {
+  if (!histBars || histBars.length < 15) return null;
+  const bins = 120;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < histBars.length; i++) {
+    if (histBars[i].l < lo) lo = histBars[i].l;
+    if (histBars[i].h > hi) hi = histBars[i].h;
+  }
+  if (anchorLastBar) {
+    if (anchorLastBar.l < lo) lo = anchorLastBar.l;
+    if (anchorLastBar.h > hi) hi = anchorLastBar.h;
+  }
+  lo = Math.max(0.01, lo * 0.72);
+  hi = hi * 1.35;
+  const logLo = Math.log(lo), logHi = Math.log(hi);
+  const step = (logHi - logLo) / (bins - 1);
+  const grid = new Float64Array(bins);
+  for (let b = 0; b < bins; b++) grid[b] = Math.exp(logLo + b * step);
+
+  const refPx = histBars[histBars.length - 1].c;
+  const avgV20 = histBars.slice(Math.max(0, histBars.length - 20)).reduce((a, b) => a + b.v, 0) / Math.min(20, histBars.length);
+  const capEst = floatMvYi > 0 ? (floatMvYi * 1e8 / Math.max(refPx, 0.01) / 100) : Math.max(avgV20 * 35, 1);
+  const chips = usePre ? Float64Array.from(optPreBase.baseChips) : new Float64Array(bins);
+  for (let i = 0; i < histBars.length; i++) {
+    const bBar = histBars[i];
+    const tRaw = bBar.tr > 0 ? (bBar.tr / 100) : (bBar.v / Math.max(capEst, 1));
+    const t = Math.max(0.001, Math.min(0.95, tRaw));
+    const keep = 1 - t;
+    for (let b = 0; b < bins; b++) chips[b] *= keep;
+    if (bBar.h <= bBar.l + 1e-6) {
+      const idx = Math.max(0, Math.min(bins - 1, Math.round((Math.log(Math.max(0.01, bBar.c)) - logLo) / step)));
+      chips[idx] += t;
+    } else {
+      const mid = (bBar.o + bBar.h + bBar.l + bBar.c) / 4;
+      const b0 = Math.max(0, Math.floor((Math.log(Math.max(0.01, bBar.l)) - logLo) / step));
+      const b1 = Math.min(bins - 1, Math.ceil((Math.log(Math.max(0.01, bBar.h)) - logLo) / step));
+      let wSum = 0;
+      const ws = [];
+      for (let b = b0; b <= b1; b++) {
+        const g = grid[b];
+        if (g < bBar.l || g > bBar.h) { ws.push(0); continue; }
+        const w = Math.max(0.1, g <= mid ? (g - bBar.l) / Math.max(mid - bBar.l, 1e-6) : (bBar.h - g) / Math.max(bBar.h - mid, 1e-6));
+        ws.push(w); wSum += w;
+      }
+      if (wSum > 0) {
+        for (let b = b0; b <= b1; b++) if (ws[b - b0] > 0) chips[b] += t * (ws[b - b0] / wSum);
+      }
+    }
+  }
+  return {
+    lo, hi, integratedCount: histBars.length,
+    lastHistDate: histBars[histBars.length - 1].d,
+    anchorLastBar: anchorLastBar || null,
+    histBars,
+    baseChips: Array.from(chips, v => Math.round(v * 1e8) / 1e8)
+  };
+}
+
+async function getOrFetchBenchKlineCached(benchCode, snap) {
+  const snapDate = extractSnapTradeDate(snap);
+  const bKey = "BENCH_V13_" + benchCode;
+  const today = getDocBjDateNow();
+  const cached = DOC_MEM_CACHE.bench.get(bKey) || await docIdbGet("bench_kline", bKey);
+  const liveNow = isDocLiveSessionNow();
+  if (cached && Array.isArray(cached.bars) && cached.bars.length >= 25) {
+    DOC_MEM_CACHE.bench.set(bKey, cached);
+    const freshEnough = (!liveNow && cached.lastDate >= snapDate) || (cached.cacheDay === today && (Date.now() - (cached.savedAt || 0) < 180 * 1000));
+    if (freshEnough) return cached.bars;
+  }
+  const bars = await fetchDailyKline(benchCode, 100);
+  if (bars && bars.length >= 25) {
+    const rec = { key: bKey, cacheDay: today, lastDate: bars[bars.length - 1].d, bars, savedAt: Date.now() };
+    DOC_MEM_CACHE.bench.set(bKey, rec);
+    docIdbPut("bench_kline", rec);
+    return bars;
+  }
+  return (cached && cached.bars) || null;
+}
+
+async function getOrFetchCurve30Cached(code, snap, forceNet) {
+  const snapDate = extractSnapTradeDate(snap);
+  const cKey = "C30_V13_" + code;
+  const today = getDocBjDateNow();
+  const liveNow = isDocLiveSessionNow();
+  if (!forceNet) {
+    const cached = DOC_MEM_CACHE.c30.get(cKey) || await docIdbGet("curve30_cache", cKey);
+    if (cached && cached.curve && Array.isArray(cached.curve.prices) && cached.curve.prices.length >= 20) {
+      DOC_MEM_CACHE.c30.set(cKey, cached);
+      const okRest = !liveNow && cached.lastDayFull >= snapDate;
+      const okLive = liveNow && cached.cacheDay === today && (Date.now() - (cached.savedAt || 0) < 150 * 1000);
+      if (okRest || okLive) {
+        if (snap && snap.price > 0) {
+          cached.curve.prices[cached.curve.prices.length - 1] = snap.price;
+          cached.curve.lastPx = snap.price;
+          if (snap.vwap > 0) cached.curve.avgs[cached.curve.avgs.length - 1] = snap.vwap;
+        }
+        return cached.curve;
+      }
+    }
+  }
+  const curve = await fetch30DayCurve(code);
+  if (curve && curve.rawBars && curve.rawBars.length) {
+    const lastB = curve.rawBars[curve.rawBars.length - 1];
+    const rec = { key: cKey, cacheDay: today, lastDayFull: lastB.dayFull, lastHm: lastB.hm, curve, savedAt: Date.now() };
+    DOC_MEM_CACHE.c30.set(cKey, rec);
+    docIdbPut("curve30_cache", rec);
+  }
+  return curve;
+}
+
+async function getOrBuildStockKlineAndCyqBase(code, snap, forceNet) {
+  const snapDate = extractSnapTradeDate(snap);
+  const hKey = "HIST_V13_" + code;
+  const today = getDocBjDateNow();
+  if (!forceNet) {
+    const rec = DOC_MEM_CACHE.hist.get(hKey) || await docIdbGet("cyq_hist", hKey);
+    if (rec && rec.preBase && Array.isArray(rec.preBase.histBars) && rec.preBase.histBars.length >= 20) {
+      const pb = rec.preBase;
+      if (pb.anchorLastBar && pb.anchorLastBar.d === snapDate) {
+        DOC_MEM_CACHE.hist.set(hKey, rec);
+        const mergedToday = makeLiveDailyBarFromSnap(snap, snapDate, pb.anchorLastBar);
+        return { bars: pb.histBars.concat([mergedToday]), preBase: pb, fromCache: true };
+      }
+      if (pb.anchorLastBar && pb.anchorLastBar.d < snapDate) {
+        const gapDays = (Date.parse(snapDate) - Date.parse(pb.anchorLastBar.d)) / 86400000;
+        if (gapDays > 0 && gapDays <= 4.5) {
+          const nextHist = pb.histBars.concat([pb.anchorLastBar]).slice(-259);
+          const liveBar = makeLiveDailyBarFromSnap(snap, snapDate, null);
+          const promotedBase = buildPrecomputedCyqBase(nextHist, liveBar, snap.floatMv || 0);
+          if (promotedBase) {
+            const newRec = { key: hKey, cacheDay: today, preBase: promotedBase, savedAt: Date.now() };
+            DOC_MEM_CACHE.hist.set(hKey, newRec);
+            docIdbPut("cyq_hist", newRec);
+            return { bars: nextHist.concat([liveBar]), preBase: promotedBase, fromCache: true };
+          }
+        }
+      }
+    }
+  }
+  const fullBars = await fetchDailyKline(code, 260);
+  if (!fullBars || fullBars.length < 20) return { bars: fullBars, preBase: null, fromCache: false };
+  const lastB = fullBars[fullBars.length - 1];
+  let histBars, todayBar;
+  if (lastB.d === snapDate) {
+    histBars = fullBars.slice(0, fullBars.length - 1);
+    todayBar = makeLiveDailyBarFromSnap(snap, snapDate, lastB);
+  } else if (lastB.d < snapDate) {
+    histBars = fullBars.slice(-259);
+    todayBar = makeLiveDailyBarFromSnap(snap, snapDate, null);
+  } else {
+    histBars = fullBars.slice(0, fullBars.length - 1);
+    todayBar = lastB;
+  }
+  const preBase = buildPrecomputedCyqBase(histBars, todayBar, snap.floatMv || 0);
+  if (preBase) {
+    const rec = { key: hKey, cacheDay: today, preBase, savedAt: Date.now() };
+    DOC_MEM_CACHE.hist.set(hKey, rec);
+    docIdbPut("cyq_hist", rec);
+  }
+  return { bars: histBars.concat([todayBar]), preBase, fromCache: false };
+}
+
+function updateDocCacheBadge(fromCache, calcMs) {
+  const b = document.getElementById("docCacheBadge");
+  if (!b) return;
+  if (fromCache) {
+    b.textContent = "⚡ 底仓缓存秒开 · 仅算今日1根K (" + calcMs + "ms)";
+    b.style.borderColor = "rgba(34,229,139,0.55)";
+    b.style.color = "var(--dn)";
+  } else {
+    b.textContent = "💾 已建259日筹码底仓缓存 (" + calcMs + "ms)";
+    b.style.borderColor = "rgba(56,189,248,0.45)";
+    b.style.color = "var(--blue)";
+  }
+}
+
+async function forceRebuildCurrentStock() {
+  if (!APP.code) return;
+  const c = APP.code;
+  DOC_MEM_CACHE.hist.delete("HIST_V13_" + c);
+  DOC_MEM_CACHE.c30.delete("C30_V13_" + c);
+  await docIdbDelete("cyq_hist", "HIST_V13_" + c);
+  await docIdbDelete("curve30_cache", "C30_V13_" + c);
+  showToast("🧹 已清空 " + c + " 本机底仓缓存，正在全量重拉260日K线…");
+  diagnoseCode(c, APP.holdCost || null, true);
+}
+
+function computeCYQAtIndex(bars, endIdx, floatMvYi, optPreBase) {
+  const usePre = Boolean(optPreBase && endIdx === bars.length - 1 && optPreBase.integratedCount === bars.length - 1 && Array.isArray(optPreBase.baseChips) && optPreBase.baseChips.length === 120 && bars[endIdx].l >= optPreBase.lo * 1.005 && bars[endIdx].h <= optPreBase.hi * 0.995);
   const slice = bars.slice(0, endIdx + 1);
   const n = slice.length;
   if (n < 15) return null;
@@ -790,8 +1090,8 @@ function computeCYQAtIndex(bars, endIdx, floatMvYi) {
   const bins = 120;
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < n; i++) { if (slice[i].l < lo) lo = slice[i].l; if (slice[i].h > hi) hi = slice[i].h; }
-  lo = Math.max(0.01, lo * 0.99);
-  hi = hi * 1.01;
+  lo = usePre ? optPreBase.lo : Math.max(0.01, lo * 0.99);
+  hi = usePre ? optPreBase.hi : (hi * 1.01);
   const logLo = Math.log(lo), logHi = Math.log(hi);
   const step = (logHi - logLo) / (bins - 1);
   const grid = new Float64Array(bins);
@@ -801,7 +1101,7 @@ function computeCYQAtIndex(bars, endIdx, floatMvYi) {
   const capEst = floatMvYi > 0 ? (floatMvYi * 1e8 / Math.max(curPx, 0.01) / 100) : Math.max(avgV20 * 35, 1);
   const chips = new Float64Array(bins);
   for (let i = 0; i < n; i++) {
-    const bBar = slice[i];
+    if (usePre && i < n - 1) i = n - 1; const bBar = slice[i];
     const tRaw = bBar.tr > 0 ? (bBar.tr / 100) : (bBar.v / Math.max(capEst, 1));
     const t = Math.max(0.001, Math.min(0.95, tRaw));
     const keep = 1 - t;
@@ -901,7 +1201,7 @@ function computeCYQAtIndex(bars, endIdx, floatMvYi) {
 }
 
 // Complete StockDoctor V1.2 Universal + Three-Line + Hold Scoring Engine
-function analyzeFullStock(snap, bars, benchBars, curve30, fsData, poolRow) {
+function analyzeFullStock(snap, bars, benchBars, curve30, fsData, poolRow, optPreBase) {
   const n = bars.length;
   const C = bars.map(b => b.c), O = bars.map(b => b.o), H = bars.map(b => b.h), L = bars.map(b => b.l), V = bars.map(b => b.v);
   const curPx = snap.price > 0 ? snap.price : C[n - 1];
@@ -936,7 +1236,7 @@ function analyzeFullStock(snap, bars, benchBars, curve30, fsData, poolRow) {
   const vr5 = snap.vr != null ? snap.vr : (v5Prev > 0 ? Math.round((V[n - 1] / v5Prev) * 100) / 100 : 1.0);
 
   // CYQ at latest day
-  const cyq = computeCYQAtIndex(bars, n - 1, snap.floatMv || 0);
+  const cyq = computeCYQAtIndex(bars, n - 1, snap.floatMv || 0, optPreBase);
 
   // RS vs Benchmark (60d normalized)
   const rsDates = [], rsStock = [], rsBench = [], rsAlpha = [];
@@ -1835,7 +2135,7 @@ function onTimeTravel(idxStr) {
   renderApp();
 }
 
-async function diagnoseCode(code, optCost) {
+async function diagnoseCode(code, optCost, forceFullNet) {
   const c = String(code || "").trim();
   if (!/^\d{6}$/.test(c)) return showToast("⚠️ 请输入正确的 6 位A股代码");
   APP.code = c;
@@ -1857,27 +2157,27 @@ async function diagnoseCode(code, optCost) {
       return;
     }
     const board = getBoardInfo(c, snap.name);
-    const [bars, benchBars, curve30, fsData] = await Promise.all([
-      fetchDailyKline(c, 260),
-      fetchDailyKline(board.benchCode, 100),
-      fetch30DayCurve(c),
+    const [kPack, benchBars, curve30, fsData] = await Promise.all([
+      getOrBuildStockKlineAndCyqBase(c, snap, Boolean(forceFullNet)),
+      getOrFetchBenchKlineCached(board.benchCode, snap),
+      getOrFetchCurve30Cached(c, snap, Boolean(forceFullNet)),
       fetchIntradayFs(c)
     ]);
-    if (!bars || bars.length < 20) {
+    const bars = kPack ? kPack.bars : null; if (!bars || bars.length < 20) {
       document.getElementById("appMain").innerHTML = '<div class="loading-mask" style="color:var(--up);">❌ K线根数不足，暂无法完成 300 日筹码与多周期体检。</div>';
       return;
     }
     const poolRow = APP.poolRows.find(x => String(x.code || "").trim() === c) || null;
-    APP.cur = analyzeFullStock(snap, bars, benchBars, curve30, fsData, poolRow);
-    try { history.replaceState(null, "", "?code=" + encodeURIComponent(c) + "&mode=" + encodeURIComponent(APP.mode)); } catch (_) {}
+    const _tCalc0 = performance.now(); APP.cur = analyzeFullStock(snap, bars, benchBars, curve30, fsData, poolRow, kPack ? kPack.preBase : null); const _calcMs = Math.max(1, Math.round(performance.now() - _tCalc0));
+    try { history.replaceState(null, "", "?code=" + encodeURIComponent(c) + "&mode=" + encodeURIComponent(APP.mode)); } catch (_) {} setTimeout(() => updateDocCacheBadge(Boolean(kPack && kPack.fromCache), _calcMs), 0);
     renderApp();
   } catch (e) {
     document.getElementById("appMain").innerHTML = '<div class="loading-mask" style="color:var(--up);">❌ 诊断过程异常：' + esc((e && e.message) || e) + '</div>';
   }
 }
 
-function refreshCurrentStock() {
-  if (APP.code) diagnoseCode(APP.code, APP.holdCost || null);
+function refreshCurrentStock(forceFull) {
+  if (APP.code) diagnoseCode(APP.code, APP.holdCost || null, Boolean(forceFull));
 }
 
 async function resolveInputAndGo(raw) {
@@ -1923,7 +2223,7 @@ function renderQuickPicks() {
   el.innerHTML = items.map(it => '<button type="button" class="qchip ' + it.cls + (it.code === APP.code ? ' active' : '') + '" onclick="diagnoseCode(\'' + esc(it.code) + '\')">' + esc(it.label) + '</button>').join("");
 }
 
-async function bootDoctor() {
+async function bootDoctor() { gcDocIdbOldRecords();
   try {
     const resp = await fetch("./data.json?_=" + Date.now(), { cache: "no-store" });
     if (resp.ok) {

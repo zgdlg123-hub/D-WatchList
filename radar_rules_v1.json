@@ -1,29 +1,53 @@
 {
-  "version": "FLOW_RADAR_V1.2_TRUE_IGNITION_6GATES_SSOT",
-  "updated_at": "2026-12-17 02:05:00 CST",
-  "description": "FlowRadar V1.2 独立全市场主力意图与主动吃单校准雷达配置真源（物理零耦合纯三线 strategy_rules.json，0老王依赖）：在 V1.1 识破跌停被动托单假流入基础上，全面封堵『主力点火』6大实战漏洞（冲高回落老本灰烬穿透Bug、明盘大单对倒掩护中单暗出、高开低走真阴线假流入、百亿大票300万固定阈值杂波/缩量虚拉、14:35后尾盘偷拉骗隔夜、+5.5%一刀切漏掉水上7~9%临板扫板真点火与炸板烂板混淆）。",
-  "data_sources": {
-    "primary_minute_flow": "eastmoney_push2_fflow_klt1 (f52主力挂单/f56超大/f55大单/f54中单/f53小单 · 零和挂单规模账本)",
-    "dual_anomaly_scanner": "eastmoney_clist_f22(实时5分钟涨速榜前排) ∪ eastmoney_clist_f184(主力净占比榜前排) -> tencent_qt_l1(五档+内外盘二次精验)",
-    "primary_l1_orderbook": "tencent_qt_gtimg (4秒五档委买委卖队列 + 主动外盘/内盘真实吃单方向 + 涨跌停封单与曾炸板核验)",
-    "backup_l1_quote": "tencent_sqt_gtimg + sina_hq_no_referrer",
-    "intraday_vwap_curve": "tencent_minute_query + eastmoney_trends2 (严格累计成交额/累计成交股数 VWAP)",
-    "laowang_dependency": false
+  "version": "V1.3_FLOW_RADAR_CACHE_AND_DAILY_ANCHOR",
+  "updated_at": "2026-12-17 07:04:00 CST",
+  "architecture": "STANDALONE_MULTI_SOURCE_ACTIVE_TAPE_CALIBRATED_RADAR_WITH_IDB_CACHE",
+  "entry_url": "docs/radar.html",
+  "daily_anchor_source": "docs/daily_anchor_lite.json",
+  "poll_interval_ms": 4000,
+  "minute_stream_cache_engine": {
+    "storage": "IndexedDB(DWL_FLOW_RADAR_IDB_V13) + L1 Memory Map",
+    "key_schema": "{tradeDate}_{code}",
+    "auto_gc_keep_days": 3,
+    "throttle_policy": "4s L1 snapshot tail-stitching + fetch 240m minute/fflow series ONLY on minute boundary change or manual force refresh; skip repeat minute-API calls after 15:00 close once cached",
+    "switch_stock_latency_ms": "1~5ms local cache switch"
   },
-  "reconciliation_engine_v12": {
-    "passive_catch_trap_rule": "深跌水下(<=-3.2%)但东财大+中单账面>500万，且(封死跌停 或 距低点拉起<1.3% 或 内盘主卖压倒外盘 outR<46.5%) -> 判定为『跌停/低位被动大托单挨砸假流入』。",
-    "wash_trade_fake_ignite_rule": "红盘拉升中东财明盘大单 f62>=600万，但出现：①腾讯内盘主卖占优(outR<=47.5% 或 activeNetWan<=-300万) 或 拆单中单反向大额派发(midW<=-max(600万, 0.75*f62))；②距日内高点已大幅回落(主板>=1.8%/双创>=3.2%)且涨速转负吃早盘老本；③高开>=2.5%后高开低走(px<open*0.985)水下真阴线 -> 判定为『对倒钓鱼/早盘老本派发伪点火』！",
-    "true_ignition_6_and_gates": [
-      "Gate1_TrueYangAndVwap: 现价 > 今开价(拒绝高开低走假阳) 且 现价稳站分时均价黄线之上(vsVwap >= +0.18%)",
-      "Gate2_NearHighNoUpperShadow: 正在昂头创高，距日内最高价回落 <= 0.85%(临板高区 <= 0.45% 且今日零炸板前科)，彻底堵死冲高回落穿透Bug",
-      "Gate3_MarginalVelocityNow: 当下5分钟真实涨速 sp5 >= +0.7%(临板高区 >= +1.5%/双创+2.8%) 或 5m主动资金斜率 >= +5.5%，拒绝死水横盘吃早盘老本",
-      "Gate4_DynamicVolumeAndScale: 量比 vr >= 1.12 且主动校准主力净额 >= max(450万, 当日成交额*4.0%)，自适应大小盘剔除杂波与缩量虚拉",
-      "Gate5_ActiveOuterAndNoWash: 腾讯主动外盘比 >= 52%(临板 >= 54.5%)、真实主买差 > 0 且未触发对倒明拉暗出(中单未反向狂逃)",
-      "Gate6_AntiTailSneakClock: 14:35前触发有效；14:35~15:00尾盘突袭降级为『尾盘偷拉做盘·慎追隔夜』"
+  "daily_anchor_fusion": {
+    "fields": [
+      "c",
+      "ma5",
+      "ma10",
+      "ma20",
+      "res",
+      "ov05",
+      "scr",
+      "amt20",
+      "g60",
+      "ind"
     ],
-    "tiered_ignition_zones": {
-      "LOW_BREAKOUT_IGNITE": "主板 +1.2%~+6.0% (双创 +2.0%~+12.0%) 低位起爆真点火",
-      "HIGH_BOARD_SWEEP_IGNITE": "主板 +6.0%~+9.5% (双创 +12.0%~+18.8%) 临板加速扫板真点火（额外要求零炸板前科+外盘>=54.5%+极窄回落<=0.45%）"
-    }
+    "near_heavy_res_warn_pct": 2.2,
+    "near_heavy_res_ov05_min": 16.0,
+    "high_bias_ma5_warn_pct": 8.5,
+    "high_bias_ma10_warn_pct": 9.5,
+    "ma5_ma10_support_band_pct": 1.35,
+    "non_mainboard_on_demand_cache": true
+  },
+  "screen_wake_lock": {
+    "api": "navigator.wakeLock.request('screen')",
+    "auto_reacquire_on_visibility": true
+  },
+  "anti_trap_calibration": {
+    "passive_limit_down_trap": {
+      "trigger_cond": "eastmoney (f62+f78) >= 500 wan AND chg <= -3.2% AND (isSealedDt OR reboundFromLow < 1.3% OR (belowVwap AND outerRatio < 46.5%))",
+      "action": "override fake positive inflow with active outer-inner net flow and lock as FAKE_PRY_TRAP"
+    },
+    "fake_ignition_6_vulnerabilities_blocked": [
+      "1. Stale morning inflow after pullback >0.85%*scale from intraday high -> blocked from IGNITE_GRAB",
+      "2. Wash-trade lure (Eastmoney f62 big buy >=600w while medium f78 dumps <=-72% or Tencent inner active sell >=52.5%) -> flagged as RED_TRAP_WARN",
+      "3. High-open low-close fake yang (open >=+2.5%*scale and px < open*0.985) -> flagged as RED_TRAP_WARN",
+      "4. Late-session sneak pull (14:35~15:00 sudden spike) -> downgraded to tail-sneak caution, no overnight chase",
+      "5. Fixed 350w threshold micro-false-positive on mega-caps -> upgraded to dynamic max(450w, amtWan*4.0%)",
+      "6. Previously missed +6%~+9.5% pre-limit-up breakout -> unlocked BOARD_IGNITE_BUY (zero prior broken-board + speed5m >=1.4%*scale + outerRatio >=54.5%)"
+    ]
   }
 }

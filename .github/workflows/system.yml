@@ -164,7 +164,7 @@ jobs:
           mkdir -p market_data_vault
           if gh release view market-data-6y-vault >/dev/null 2>&1; then
             gh release download market-data-6y-vault \
-              -p "kline_2025.parquet" -p "kline_2026.parquet" \
+              -p "kline_2025.parquet" -p "kline_2026.parquet" -p "latest_indicators_snapshot.parquet" \
               -p "benchmarks_6y.parquet" -p "market_breadth_6y.parquet" -p "stock_fundamentals.parquet" \
               -p "stock_meta.parquet" -p "manifest_meta.json" \
               -D market_data_vault --clobber || true
