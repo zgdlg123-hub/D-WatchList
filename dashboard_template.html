@@ -7076,6 +7076,151 @@ html[data-theme="obsidian_gold"] .mob-bnav {
 
 
 
+<style id="v481HomeRefineCss">
+/* === V48.1 首页顶栏合并微缩 × 独立持仓记账行 × 黄金三仓图2高定横排 === */
+#v476StickyDualBar {
+  padding: 5px 8px !important;
+  gap: 4px !important;
+  margin-bottom: 6px !important;
+  border-radius: 12px !important;
+}
+#v476StickyDualBar .th-title { font-size: 14.5px !important; gap: 5px !important; }
+#v476StickyDualBar .ver-tag { font-size: 9.8px !important; padding: 1px 5px !important; }
+#v476StickyDualBar .th-meta {
+  font-size: 10.2px !important;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 1px !important;
+}
+#v476StickyDualBar .top-chip {
+  padding: 3px 7px !important;
+  font-size: 10.4px !important;
+  min-height: 24px !important;
+  border-radius: 7px !important;
+  gap: 3px !important;
+}
+#v476StickyDualBar .top-chip.ico-btn { padding: 3px 6px !important; min-width: 26px !important; }
+#v476StickyDualBar .v476-bar-r2 { padding-top: 4px !important; gap: 5px !important; }
+#v476StickyDualBar .v476-ntab {
+  padding: 3px 7.5px !important;
+  font-size: 10.6px !important;
+  min-height: 24px !important;
+}
+#v476StickyDualBar .v476-ntab .rcnt { font-size: 9.2px !important; padding: 0 3.5px !important; }
+.v481-top-gate-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 6.5px; border-radius: 999px;
+  font-size: 9.8px; font-weight: 800; cursor: pointer;
+  border: 1px solid var(--border); background: var(--pill-bg); color: var(--txt-2);
+  white-space: nowrap; line-height: 1.45;
+}
+.v481-top-gate-pill.ok { border-color: rgba(52,211,153,0.48); background: rgba(16,185,129,0.12); color: #6ee7b7; }
+.v481-top-gate-pill.caut { border-color: rgba(248,207,92,0.52); background: rgba(248,207,92,0.12); color: var(--gold); }
+.v481-top-gate-pill.lock { border-color: rgba(244,63,94,0.58); background: rgba(244,63,94,0.16); color: #fda4af; }
+.v481-ledger-chip {
+  border-color: rgba(248,207,92,0.48) !important;
+  color: var(--gold) !important;
+}
+
+/* 合并后的极简纪律与持仓容器 */
+#v476HoldDisciplineBar.v476-hd-bar {
+  padding: 5px 8px !important;
+  gap: 5px !important;
+  margin-bottom: 6px !important;
+  border-radius: 12px !important;
+}
+.v481-slim-disc {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  padding: 4px 8px; border-radius: 8px;
+  font-size: 10.6px; font-weight: 800; line-height: 1.38;
+  background: rgba(248,207,92,0.07); border: 1px solid rgba(248,207,92,0.24); color: var(--txt-2);
+}
+.v481-slim-disc.tone-live { background: rgba(16,185,129,0.09); border-color: rgba(52,211,153,0.36); color: #a7f3d0; }
+.v481-slim-disc.tone-lock { background: rgba(244,63,94,0.09); border-color: rgba(244,63,94,0.34); color: #fecdd3; }
+.v481-slim-disc.tone-after { background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.30); color: #bae6fd; }
+html[data-theme="apple_ios"] .v481-slim-disc.tone-live,
+html[data-theme="capybara_lulu"] .v481-slim-disc.tone-live,
+html[data-theme="smartisan_os"] .v481-slim-disc.tone-live { color: #065f46; }
+html[data-theme="apple_ios"] .v481-slim-disc.tone-lock,
+html[data-theme="capybara_lulu"] .v481-slim-disc.tone-lock,
+html[data-theme="smartisan_os"] .v481-slim-disc.tone-lock { color: #9f1239; }
+html[data-theme="apple_ios"] .v481-slim-disc.tone-after,
+html[data-theme="capybara_lulu"] .v481-slim-disc.tone-after,
+html[data-theme="smartisan_os"] .v481-slim-disc.tone-after { color: #075985; }
+.v481-k-tag {
+  font-size: 9.8px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: var(--txt-3);
+  white-space: nowrap;
+}
+
+/* 独立单列「我的实盘持仓」行 + 一键记持仓按钮 */
+#topHoldingsWrap.v374-top-holds {
+  padding: 5px 8px !important;
+  margin-bottom: 0 !important;
+  border-radius: 10px !important;
+  background: var(--bg-card-2) !important;
+  box-shadow: none !important;
+}
+.v481-hold-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+}
+.v481-hold-l {
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 11.4px; color: var(--txt-2); font-weight: 700;
+}
+.v481-hold-title {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 900; color: var(--txt-1); white-space: nowrap;
+}
+.v481-cap-btn {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 999px; cursor: pointer;
+  font-size: 10.2px; font-weight: 800;
+  background: var(--accent-soft); border: 1px solid var(--accent-bd); color: var(--accent);
+  white-space: nowrap;
+}
+.v481-avail-txt { font-size: 10.6px; color: var(--txt-3); font-weight: 700; white-space: nowrap; }
+.v481-hold-r { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-left: auto; }
+.v481-add-hold-btn {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3.5px 10px; border-radius: 999px; cursor: pointer;
+  font-size: 10.8px; font-weight: 900; border: none; white-space: nowrap;
+  background: var(--accent-grad); color: var(--accent-on);
+  box-shadow: var(--accent-glow);
+  transition: transform .12s ease;
+}
+.v481-add-hold-btn:active { transform: scale(0.95); }
+.v481-hold-sub-btn {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 8px; border-radius: 999px; cursor: pointer;
+  font-size: 10.4px; font-weight: 800; white-space: nowrap;
+  background: var(--bg-card); border: 1px solid var(--border); color: var(--txt-2);
+}
+.v481-hold-sub-btn:hover { border-color: var(--border-strong); color: var(--txt-1); }
+
+/* 弹窗内快速录股区 */
+.v481-qhold-box {
+  padding: 8px 10px; margin-bottom: 9px; border-radius: 10px;
+  background: var(--accent-soft); border: 1px solid var(--accent-bd);
+}
+.v481-qhold-row { display: flex; gap: 6px; align-items: center; }
+.v481-qhold-row input { margin-bottom: 0 !important; flex: 1; padding: 7px 9px !important; font-size: 13px !important; }
+.v481-qhold-st { font-size: 11px; font-weight: 800; color: var(--txt-2); margin-top: 5px; line-height: 1.4; }
+
+/* 黄金三仓升级为图2同款5列高定横排卡 + 微鎏金排座描边 */
+.v455-top5-hd { padding: 7px 10px !important; }
+.v455-top5-title { font-size: 12.6px !important; }
+.v455-top5-sub .v377-copy-btn { padding: 2px 6.5px !important; font-size: 10px !important; }
+.v455-top5-list { padding: 7px 8px !important; gap: 6px !important; }
+.v366-stk-strip.v481-g3-s1 { border-color: rgba(248,207,92,0.68) !important; box-shadow: inset 0 1px 0 rgba(255,240,195,0.34), 0 4px 16px rgba(248,207,92,0.12); }
+.v366-stk-strip.v481-g3-s2 { border-color: rgba(226,232,240,0.45) !important; }
+.v366-stk-strip.v481-g3-s3 { border-color: rgba(245,158,11,0.48) !important; }
+@media (max-width: 480px) {
+  #v476StickyDualBar .top-chip { padding: 2.5px 5.5px !important; font-size: 9.8px !important; min-height: 22px !important; }
+  #v476StickyDualBar .v476-ntab { padding: 2.5px 6px !important; font-size: 10px !important; min-height: 22px !important; }
+  .v481-add-hold-btn { padding: 3px 8px !important; font-size: 10.2px !important; }
+  .v481-slim-disc { font-size: 10px !important; padding: 3.5px 6px !important; }
+}
+</style>
 </head>
 <body>
   <div id="toastBar" class="toast-bar">
@@ -7100,7 +7245,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
             <h1 class="th-title"><span class="brand-emblem" onclick="openV457AvatarIconModal()" title="点此像换微信头像一样从相册选图换APP图标"><img id="v457TopBrandImg" class="brand-emblem-img" alt="APP" style="display:none;"><svg id="v457TopBrandSvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L9 11.5L13 14.5L20 6.5"/><polyline points="15 6.5 20 6.5 20 11.5"/></svg></span><span>驾驶舱</span><span class="ver-tag" id="topVerTag" onclick="showCurrentVersionToast()" title="点击查看当前网页DOM与云端数据真实版本">V48.0</span></h1>
             <span class="stale-badge" id="staleBadge" onclick="syncRefreshAll()">数据偏旧 · 点刷</span>
           </div>
-          <div class="th-meta num" id="metaLine">上证 -- · 时间 --</div>
+          <div class="th-meta num"><span id="metaLine">上证 -- · 时间 --</span><span id="v481TopGateSlot" data-html2canvas-ignore="true"></span></div>
         </div>
         <div class="th-right" data-html2canvas-ignore="true">
           <button class="top-chip home-back-chip" id="btnTopHomeBack" onclick="goBackToHome()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>回主页</button>
@@ -7122,6 +7267,7 @@ html[data-theme="obsidian_gold"] .mob-bnav {
         <div class="v476-act-pills">
           <button type="button" class="top-chip upg-top-btn" id="btnV476QuickScreen" onclick="openScreenModal()" title="触发云端纯三线选股">🎯 选股</button>
           <button type="button" class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()" title="极速刷新明暗盘">⚡ 暗盘</button>
+          <a class="top-chip v481-ledger-chip" href="./forward.html?tab=ledger" style="text-decoration:none;" title="向前分账中心：实盘账本 × 战绩结算 × 5日追踪">📊 账本</a>
           <button type="button" class="top-chip" id="btnV476WinCopy" onclick="openWindowCopyModal(ACTIVE_ROOM || 'hold')" title="复制当前窗口(支持纯代码/名码/买带/详单)">📋 复制本窗</button>
           <button type="button" class="top-chip shot-btn" id="btnTopHomeShot" onclick="captureHomeScreenshot()" title="一键截长图">📸</button>
         </div>
@@ -7244,6 +7390,8 @@ html[data-theme="obsidian_gold"] .mob-bnav {
         <button class="mg-item rollback-hi" onclick="closeMoreDrawer();openRollbackVaultModal()">⏪ 一键时光机回退（防改炸 · 仅还原代码 · 绝不碰持仓/自选）</button>
         <button class="mg-item upgrade-hi" style="border-color:rgba(248,207,92,0.72);" onclick="closeMoreDrawer();openV457AvatarIconModal()">🎨 换 APP 图标（相册选任意图 · 像换头像一样全自动生成新 APK）</button>
         <button class="mg-item" id="btnSkinPick" onclick="closeMoreDrawer();openSkinModal()"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2"/><circle cx="13" cy="8.5" r="1.2"/><circle cx="15.5" cy="12" r="1.2"/></svg><span>黑金奢华 ▾</span></button>
+        <button class="mg-item" id="btnDrawerAutoIntra15" onclick="toggleAutoIntraScreen()"><span>📡 15分自动选股:开</span></button>
+        <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()"><span>💬 微信实时推送</span></button>
         <button class="mg-item" id="livePill" onclick="toggleAutoLive()"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>15秒自动刷</span></button>
         <button class="mg-item" onclick="closeMoreDrawer();openQuickUpdateModal()"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>暗盘+云重算</span></button>
         <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>闹钟体检</span></button>
@@ -7362,6 +7510,14 @@ html[data-theme="obsidian_gold"] .mob-bnav {
         <button type="button" class="hold-tab sell" id="holdTabSell" onclick="switchHoldTab('sell')">💰 卖出平仓</button>
       </div>
       <div id="holdPaneBuy">
+        <div id="quickHoldStockBox" class="v481-qhold-box" style="display:none;">
+          <label class="fld-lbl" style="margin-top:0;">0. 股票代码或简称（支持任意沪深主板股）*</label>
+          <div class="v481-qhold-row">
+            <input id="quickHoldCodeInput" type="text" placeholder="输入代码或名称，如 002497 / 雅化集团" onkeydown="if(event.key==='Enter'){event.preventDefault();lookupQuickHoldStockV481(false);}">
+            <button type="button" class="btn btn-blue" style="padding:7px 11px;white-space:nowrap;" onclick="lookupQuickHoldStockV481(false)">🔍 查现价</button>
+          </div>
+          <div id="quickHoldStatus" class="v481-qhold-st">输入代码或简称后点「查现价」自动填入现价与名称</div>
+        </div>
         <label class="fld-lbl">1. 买入所属规则轨道（锁定专属守护闹钟）</label>
         <select id="holdTrackSelect">
           <option value="sys1_s1a">🥇 四核精锐·T+1防假摔+4日撑压（T+1核-5%/14:55收-3.5% · T+2起-3% · +3%保本）</option>
@@ -13860,7 +14016,215 @@ function getMacroGateState(sys) {
   return { level: lvl, hardReasons: hard, warnReasons: warn };
 }
 
-function renderTopCockpitCard() {
+function renderTopCockpitCardV481() {
+  const wrap = document.getElementById("topCockpitWrap");
+  if (!wrap) return;
+  const rows = STATE.rows || [];
+  const holds = rows.filter(isHolding);
+  const maxSlots = RISK_MODE === "aggressive" ? 2 : 3;
+  const gs1 = getMacroGateState("sys1");
+  const _gCls = g => (g.level === "RED" ? "lock" : (g.level === "YELLOW" ? "caut" : "ok"));
+  const _gDot = g => `<i class="cs-dot ${_gCls(g)}"></i>`;
+  const _gTip = g => (g.level === "RED" ? ("红锁停手：" + (g.hardReasons.join(" ＋ ") || "连续高潮停买")) : (g.level === "YELLOW" ? ("黄灯分歧可低吸：" + (g.warnReasons.join(" ＋ ") || "弱市分歧控仓")) : "绿灯满火力"));
+  const dtCntNow = Number(((STATE && STATE.market_breadth) || {}).dt_cnt || 0);
+  const dtWarnMin = Number(((getStrategyRules().macro_gate_v48 || {}).crash_dt_warn_min) ?? 30);
+  const gateTxt = gs1.level === "RED"
+    ? "M1高潮停买"
+    : (dtCntNow >= dtWarnMin ? ("⚠️冰点防炸(" + dtCntNow + "跌停·放行)") : (gs1.level === "YELLOW" ? "M1分歧低吸" : "M1绿灯满火"));
+
+  // 将大盘情绪总闸直接并入第1排顶栏，省掉一整行！
+  const topGateSlot = document.getElementById("v481TopGateSlot");
+  if (topGateSlot) {
+    topGateSlot.innerHTML = `<button type="button" class="v481-top-gate-pill ${_gCls(gs1)}" onclick="setV34FlFilter('ALL');showToast(esc(this.title || '大盘情绪状态'), '${gs1.level === 'RED' ? 'err' : (gs1.level === 'YELLOW' ? 'warn' : 'done')}', 3200)" title="${esc(_gTip(gs1))}">${_gDot(gs1)}${esc(gateTxt)}</button>`;
+  }
+
+  // 同步更多抽屉内的15分自动选股按钮状态
+  const drAuto = document.getElementById("btnDrawerAutoIntra15");
+  if (drAuto) drAuto.innerHTML = `<span>${AUTO_INTRA_SCREEN ? "📡 15分自动选股:开" : "📡 15分自动选股:关"}</span>`;
+
+  // 修复原 Number("10:35") = NaN 误报 14:55 的 Bug，按真实整数 HHMM 精准展示单行纪律条
+  const _clkDisc = getCanonicalMarketClock();
+  const _hmDisc = Number(String((_clkDisc.bj && _clkDisc.bj.hm) || "0").replace(":", "")) || 0;
+  let _discTone = "tone-after";
+  let _discMsg = "🌙 盘后定稿 · 明日备战池已硬隔离(仅今选 · 零二板) · 严禁T0尾盘抢买";
+  if (!_clkDisc.isAfterHours) {
+    if (_clkDisc.isPreAuction) {
+      _discTone = "tone-live";
+      _discMsg = "🌅 09:25 竞价定调窗 · P1(-2.5~-1%)/P2(-3.5~0%)/P3(-3.5~-1%) · 高开>+0.5%弃买";
+    } else if (_hmDisc < 1015) {
+      _discTone = "tone-live";
+      _discMsg = "🟢 早盘低吸窗 · P1 10:15关窗 / P2·P3 10:30关窗 · 严守一次性限价";
+    } else if (_hmDisc < 1030) {
+      _discTone = "tone-live";
+      _discMsg = "🟡 P1已过10:15关窗 · 仅剩P2/P3 10:30前浅回踩窗 · 持仓守SW3卖半";
+    } else if (_hmDisc < 1450) {
+      _discTone = "tone-lock";
+      _discMsg = "⚪ 10:30~14:50 死水禁买锁已开 · 未成交低吸挂单一律撤单 · 专注持仓SW3守护";
+    } else {
+      _discTone = "tone-lock";
+      _discMsg = "⏰ 14:55 收盘止损复核窗 · 持仓收破-3.0%坚决砍仓 · 严禁T0尾盘抢买";
+    }
+  }
+
+  const { gapK, quadK, clk } = getLiveFourLinesKStats();
+  const kTxt = clk.isLiveAuction ? `V48.0零K锁 · P2带${gapK}/P3带${quadK}` : `备战 ${clk.nextWdName}09:25`;
+  const unReadNews = (NEWS_ITEMS || []).length;
+  const newsPill = unReadNews > 0
+    ? `<button type="button" class="v481-top-gate-pill lock" style="margin-left:4px;" onclick="openNewsModal()">📰题材${unReadNews}</button>`
+    : "";
+
+  const _hdBarEl = document.getElementById("v476HoldDisciplineBar");
+  if (_hdBarEl) _hdBarEl.style.display = (ACTIVE_ROOM === "hold" || ACTIVE_ROOM === "dip") ? "flex" : "none";
+
+  wrap.innerHTML = `
+    <div class="v481-slim-disc ${_discTone}">
+      <span id="livePhaseTip" style="min-width:0;flex:1 1 200px;">🛡️ ${esc(_discMsg)}</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;" data-html2canvas-ignore="true">
+        <span class="v481-k-tag num">${esc(kTxt)}</span>
+        ${newsPill}
+      </span>
+    </div>
+  `;
+}
+
+function buildHoldingsBarV481(holds) {
+  const list = Array.isArray(holds) ? holds : [];
+  const capW = (USER_CAPITAL / 10000).toFixed(USER_CAPITAL % 10000 === 0 ? 0 : 1);
+  let usedPct = 0;
+  list.forEach(r => {
+    if (r.hold_strategy_id === "sys2_v193") {
+      const cid = (r.exit_profile && r.exit_profile.cond_id) || "";
+      usedPct += (cid === "COND_F01_VCP" ? 12.5 : 25);
+    } else {
+      const bp = RISK_MODE === "aggressive" ? Number(r.pos_pct_aggressive || 50) : Number(r.pos_pct_conservative || 33.3);
+      usedPct += (bp > 0 ? bp : 33.3);
+    }
+  });
+  usedPct = Math.min(100, Math.round(usedPct * 10) / 10);
+  const availRmb = Math.max(0, USER_CAPITAL - Math.round(USER_CAPITAL * usedPct / 100));
+  const maxSlots = RISK_MODE === "aggressive" ? 2 : 3;
+  const modeShort = RISK_MODE === "aggressive" ? "2仓" : "3仓";
+  const availColor = usedPct >= 80 ? "var(--up)" : "var(--down)";
+
+  const headerRow = `
+    <div class="v481-hold-row">
+      <div class="v481-hold-l">
+        <span class="v481-hold-title">${uiIco("briefcase")}实盘持仓 <span class="num">(${list.length}/${maxSlots}仓)</span></span>
+        <button type="button" class="v481-cap-btn num" data-html2canvas-ignore="true" onclick="openCapitalModal()" title="修改总本金与仓位模式">${capW}万·${modeShort}</button>
+        <span class="v481-avail-txt num">余<b style="color:${availColor};margin-left:2px;">${fmtRmb(availRmb)}</b></span>
+        ${list.length ? `<span style="font-size:10px;color:var(--txt-3);">⚡SW3(+3.5%卖半/+7%全清/14:55破-3%砍/-6.5%核)</span>` : `<span style="font-size:10.4px;color:var(--txt-3);">空仓待机 · 点右侧记录买入</span>`}
+      </div>
+      <div class="v481-hold-r" data-html2canvas-ignore="true">
+        <button type="button" class="v481-add-hold-btn" onclick="openQuickAddHoldingModal()" title="手动记一笔已买股票（支持任意主板代码或名称）">➕ 记一笔持仓</button>
+        <button type="button" class="v481-hold-sub-btn" onclick="openRealLedgerModal()" title="查看/修改/删除实盘交割账本">📒 账本</button>
+        ${list.length ? `<button type="button" class="v481-hold-sub-btn" onclick="copySectionStocks('holds')">📋 复制</button><button type="button" class="v481-hold-sub-btn" onclick="captureSectionScreenshot('topHoldingsWrap','holds')">📸 截图</button>` : ""}
+      </div>
+    </div>
+  `;
+  if (!list.length) return headerRow;
+  return headerRow + `<div style="margin-top:6px;">${_renderStockCollection(list, r => r.hold_strategy_id === "sys2_v193" ? "sys2" : "sys1", "", false, false)}</div>`;
+}
+
+function renderGoldenSlotStripV481(r, idx) {
+  if (!r || !r.code) return "";
+  const fl = getRowFourLinesInfo(r);
+  const viewSys = fl.primary === "P1_ZT_LOW" ? "sys2" : "sys1";
+  const rawHtml = buildStockRowHtml(r, viewSys, idx + 1);
+  const roleCls = idx === 0 ? "v481-g3-s1" : (idx === 1 ? "v481-g3-s2" : (idx === 2 ? "v481-g3-s3" : "v481-g3-sb"));
+  return rawHtml.replace('class="v366-stk-strip ', `class="v366-stk-strip v481-g3-strip ${roleCls} `);
+}
+
+let QUICK_HOLD_RESOLVED = null;
+function openQuickAddHoldingModal() {
+  EDIT_HOLD_CODE = "";
+  QUICK_HOLD_RESOLVED = null;
+  const titleEl = document.getElementById("holdModalTitle");
+  if (titleEl) titleEl.textContent = "➕ 记一笔实盘持仓（支持任意主板股）";
+  const qBox = document.getElementById("quickHoldStockBox");
+  if (qBox) qBox.style.display = "block";
+  const qInp = document.getElementById("quickHoldCodeInput");
+  if (qInp) qInp.value = "";
+  const qSt = document.getElementById("quickHoldStatus");
+  if (qSt) qSt.textContent = "输入6位代码或简称（如 002497 / 雅化集团），点「查现价」自动填入现价与名称";
+  const sellTab = document.getElementById("holdTabSell");
+  if (sellTab) sellTab.style.display = "none";
+  document.getElementById("holdTrackSelect").value = "sys1_s1a";
+  document.getElementById("holdCostInput").value = "";
+  document.getElementById("holdHalfInput").value = "";
+  document.getElementById("holdPeakInput").value = "";
+  document.getElementById("holdSellPxInput").value = "";
+  document.getElementById("holdSellNoteInput").value = "";
+  const _chkTest = document.getElementById("holdIsTestInput");
+  if (_chkTest) _chkTest.checked = false;
+  switchHoldTab("buy");
+  openModal("holdModal");
+  setTimeout(() => { try { if (qInp) qInp.focus(); } catch (_) {} }, 80);
+}
+
+async function lookupQuickHoldStockV481(silent = false) {
+  const qInp = document.getElementById("quickHoldCodeInput");
+  const qSt = document.getElementById("quickHoldStatus");
+  const raw = String((qInp && qInp.value) || "").trim();
+  if (!raw) {
+    if (!silent && qSt) qSt.textContent = "⚠️ 请先输入 6 位股票代码或中文简称";
+    return null;
+  }
+  if (qSt) qSt.textContent = "⏳ 正在识别股票并拉取实时行情…";
+  const hit = await resolveNameToMainboardCode(raw, false);
+  if (!hit || hit.skipped || !hit.code) {
+    const errTxt = (hit && hit.reason) ? `⚠️ ${hit.reason}（仅支持60/00沪深主板）` : "⚠️ 未匹配到沪深主板股票，请检查代码或简称";
+    if (qSt) qSt.textContent = errTxt;
+    return null;
+  }
+  const qt = await fetchSingleQtLive(hit.code);
+  const finalName = (qt && qt.name) || hit.name || hit.code;
+  const pxNow = Number((qt && qt.price) || 0);
+  QUICK_HOLD_RESOLVED = { code: hit.code, name: finalName, qt: qt || {} };
+  const costInp = document.getElementById("holdCostInput");
+  if (costInp && !costInp.value && pxNow > 0) costInp.value = pxNow.toFixed(2);
+  if (qSt) {
+    qSt.innerHTML = `✅ 已锁定：<b>${esc(finalName)} (${esc(hit.code)})</b>${pxNow > 0 ? ` · 现价 <b class="num">${pxNow.toFixed(2)}</b>` : ""}，核对买入成本后点下方「💾 保存持仓」即可！`;
+  }
+  return QUICK_HOLD_RESOLVED;
+}
+
+async function resolveQuickHoldBeforeSaveV481() {
+  let info = QUICK_HOLD_RESOLVED;
+  const qInp = document.getElementById("quickHoldCodeInput");
+  const raw = String((qInp && qInp.value) || "").trim();
+  if (!info || (raw && raw !== info.code && raw !== info.name)) {
+    info = await lookupQuickHoldStockV481(false);
+  }
+  if (!info || !info.code) {
+    alert("请先输入有效的沪深主板股票代码或名称（如 002497 或 雅化集团）");
+    return false;
+  }
+  const c = String(info.code).trim();
+  const nm = String(info.name || c).trim();
+  const qt = info.qt || {};
+  let r = (STATE.rows || []).find(x => String(x.code || "").trim() === c);
+  if (!r) {
+    const meta = {
+      code: c, name: nm,
+      price: Number(qt.price || parseFloat(document.getElementById("holdCostInput").value) || 0),
+      change_pct: Number(qt.change_pct || 0),
+      mv: Number(qt.mv || 0), hsl: qt.hsl, amt_wan: Number(qt.amt_wan || 0),
+    };
+    r = (typeof buildInstantWatchRow === "function")
+      ? buildInstantWatchRow(c, nm, meta)
+      : Object.assign({ source: "manual", group: "手动持仓", user_added: true, added_date: String(STATE.trade_date || getBjNow().date) }, meta);
+    r._diag_ephemeral = false;
+    r.user_added = true;
+    STATE.rows = Array.isArray(STATE.rows) ? STATE.rows : [];
+    STATE.rows.unshift(r);
+    try { hydrateStockLocalFast(c, false, qt).catch(() => {}); } catch (_) {}
+  }
+  EDIT_HOLD_CODE = c;
+  return true;
+}
+
+function renderTopCockpitCard() { return renderTopCockpitCardV481(); }
+function _legacyRenderTopCockpitCardV480() {
   const wrap = document.getElementById("topCockpitWrap");
   if (!wrap) return;
   const rows = STATE.rows || [];
@@ -16281,7 +16645,8 @@ function buildV455Top5DirectPickHtml(allRows, clk) {
   };
   const slotPctArr = [34, 33, 33, 33, 33];
 
-  const _renderSlotCard = (r, idx) => {
+  const _renderSlotCard = (r, idx) => renderGoldenSlotStripV481(r, idx);
+  const _legacyRenderSlotCardV480 = (r, idx) => {
     const c = String(r.code || "").trim();
     const fl = getRowFourLinesInfo(r);
     const lc = fl.lc || {};
@@ -16653,7 +17018,7 @@ function renderTable() {
 
   if (topHoldWrap) {
     topHoldWrap.style.display = "block";
-    topHoldWrap.innerHTML = holdBlock;
+    topHoldWrap.innerHTML = buildHoldingsBarV481(holds);
   }
 
   if (hubWrap) {
@@ -20145,6 +20510,9 @@ function switchHoldTab(tab) {
 }
 
 function openHoldModal(code, fromSys) {
+  const _qbH = document.getElementById("quickHoldStockBox"); if (_qbH) _qbH.style.display = "none";
+  const _stH = document.getElementById("holdTabSell"); if (_stH) _stH.style.display = "";
+  QUICK_HOLD_RESOLVED = null;
   const c = String(code || "").trim();
   const r = (STATE.rows || []).find(x => String(x.code).trim() === c);
   if (!r) return;
@@ -20198,6 +20566,13 @@ function _buildExitProfileByTrack(trackVal) {
 }
 
 async function saveHolding() {
+  if (!EDIT_HOLD_CODE) {
+    const _okQ = await resolveQuickHoldBeforeSaveV481();
+    if (!_okQ) return;
+  }
+  return _origSaveHoldingV481();
+}
+async function _origSaveHoldingV481() {
   if (!EDIT_HOLD_CODE) return closeModal("holdModal");
   const c = EDIT_HOLD_CODE;
   const cost = parseFloat(document.getElementById("holdCostInput").value);
