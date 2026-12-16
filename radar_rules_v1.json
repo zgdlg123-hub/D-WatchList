@@ -1,23 +1,29 @@
 {
-  "version": "FLOW_RADAR_V1.1_ACTIVE_TAPE_CALIBRATED_SSOT",
-  "updated_at": "2026-12-17 01:40:00 CST",
-  "description": "FlowRadar V1.1 独立全市场主力意图与盘口微结构实时预警配置真源（物理零耦合纯三线 strategy_rules.json，0老王依赖）：根治东财四档挂单零和账本(f62+f78+f84=0)在大跌/跌停时将『被动大托单挨砸接飞刀』误判为『主力/暗盘净流入』的行业通病；强制用腾讯qt五档封单与主动外盘-内盘真实吃单净额二次核验，重铸深水真撬板4重AND硬闸（非封死跌停 + 低点真实拉起>=2.0%/3.2% + 主动外盘/5m涨速确认 + 剔除被动挨砸假流入）。",
+  "version": "FLOW_RADAR_V1.2_TRUE_IGNITION_6GATES_SSOT",
+  "updated_at": "2026-12-17 02:05:00 CST",
+  "description": "FlowRadar V1.2 独立全市场主力意图与主动吃单校准雷达配置真源（物理零耦合纯三线 strategy_rules.json，0老王依赖）：在 V1.1 识破跌停被动托单假流入基础上，全面封堵『主力点火』6大实战漏洞（冲高回落老本灰烬穿透Bug、明盘大单对倒掩护中单暗出、高开低走真阴线假流入、百亿大票300万固定阈值杂波/缩量虚拉、14:35后尾盘偷拉骗隔夜、+5.5%一刀切漏掉水上7~9%临板扫板真点火与炸板烂板混淆）。",
   "data_sources": {
     "primary_minute_flow": "eastmoney_push2_fflow_klt1 (f52主力挂单/f56超大/f55大单/f54中单/f53小单 · 零和挂单规模账本)",
-    "primary_l1_orderbook": "tencent_qt_gtimg (3~4秒五档委买委卖队列 + 主动外盘/内盘真实吃单方向 + 涨跌停封单金额核验)",
+    "dual_anomaly_scanner": "eastmoney_clist_f22(实时5分钟涨速榜前排) ∪ eastmoney_clist_f184(主力净占比榜前排) -> tencent_qt_l1(五档+内外盘二次精验)",
+    "primary_l1_orderbook": "tencent_qt_gtimg (4秒五档委买委卖队列 + 主动外盘/内盘真实吃单方向 + 涨跌停封单与曾炸板核验)",
     "backup_l1_quote": "tencent_sqt_gtimg + sina_hq_no_referrer",
     "intraday_vwap_curve": "tencent_minute_query + eastmoney_trends2 (严格累计成交额/累计成交股数 VWAP)",
     "laowang_dependency": false
   },
-  "reconciliation_engine_v11": {
-    "zero_sum_identity": "f66(超大) + f72(大单) + f78(中单) + f84(小单) === 0 (东财按委托单挂单金额归类，不区分主动扫货与被动挨砸)",
-    "active_tape_net_formula": "(outerV - innerV) / max(outerV + innerV, 1) * amtWan (腾讯真实主动向上扫卖单 vs 主动向下砸买单净额)",
-    "passive_catch_trap_rule": "当东财账面 f62>0 或 f62+f78>800万，但现价大跌<=-3.5%、压在VWAP下方且主动外盘比 outerRatio<46%（或封死跌停/低点拉起<1.2%）时，判定为『被动托单挨砸假流入(散户踩踏小卖单砸穿低位大买单)』，严禁计入主动暗吸！",
-    "true_pry_4_and_gates": [
-      "Gate1_Unsealed: 现价 > 跌停价+0.01 且跌停卖一压单已清空(非封死跌停)",
-      "Gate2_RealRebound: 主板10cm距最低点真实拉起 >= +2.0% (双创20cm/北交30cm >= +3.2%)",
-      "Gate3_ActiveAttack: 主动外盘占比 >= 47% 或 5分钟涨速 >= +0.6%",
-      "Gate4_CalibratedFlow: 经主动内外盘方向校准后的有效资金或近5分钟边际斜率转正"
-    ]
+  "reconciliation_engine_v12": {
+    "passive_catch_trap_rule": "深跌水下(<=-3.2%)但东财大+中单账面>500万，且(封死跌停 或 距低点拉起<1.3% 或 内盘主卖压倒外盘 outR<46.5%) -> 判定为『跌停/低位被动大托单挨砸假流入』。",
+    "wash_trade_fake_ignite_rule": "红盘拉升中东财明盘大单 f62>=600万，但出现：①腾讯内盘主卖占优(outR<=47.5% 或 activeNetWan<=-300万) 或 拆单中单反向大额派发(midW<=-max(600万, 0.75*f62))；②距日内高点已大幅回落(主板>=1.8%/双创>=3.2%)且涨速转负吃早盘老本；③高开>=2.5%后高开低走(px<open*0.985)水下真阴线 -> 判定为『对倒钓鱼/早盘老本派发伪点火』！",
+    "true_ignition_6_and_gates": [
+      "Gate1_TrueYangAndVwap: 现价 > 今开价(拒绝高开低走假阳) 且 现价稳站分时均价黄线之上(vsVwap >= +0.18%)",
+      "Gate2_NearHighNoUpperShadow: 正在昂头创高，距日内最高价回落 <= 0.85%(临板高区 <= 0.45% 且今日零炸板前科)，彻底堵死冲高回落穿透Bug",
+      "Gate3_MarginalVelocityNow: 当下5分钟真实涨速 sp5 >= +0.7%(临板高区 >= +1.5%/双创+2.8%) 或 5m主动资金斜率 >= +5.5%，拒绝死水横盘吃早盘老本",
+      "Gate4_DynamicVolumeAndScale: 量比 vr >= 1.12 且主动校准主力净额 >= max(450万, 当日成交额*4.0%)，自适应大小盘剔除杂波与缩量虚拉",
+      "Gate5_ActiveOuterAndNoWash: 腾讯主动外盘比 >= 52%(临板 >= 54.5%)、真实主买差 > 0 且未触发对倒明拉暗出(中单未反向狂逃)",
+      "Gate6_AntiTailSneakClock: 14:35前触发有效；14:35~15:00尾盘突袭降级为『尾盘偷拉做盘·慎追隔夜』"
+    ],
+    "tiered_ignition_zones": {
+      "LOW_BREAKOUT_IGNITE": "主板 +1.2%~+6.0% (双创 +2.0%~+12.0%) 低位起爆真点火",
+      "HIGH_BOARD_SWEEP_IGNITE": "主板 +6.0%~+9.5% (双创 +12.0%~+18.8%) 临板加速扫板真点火（额外要求零炸板前科+外盘>=54.5%+极窄回落<=0.45%）"
+    }
   }
 }
