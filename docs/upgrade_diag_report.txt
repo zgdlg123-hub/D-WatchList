@@ -1,42 +1,43 @@
 ================================================================
 🩺 D-WatchList V47.6 云端升级与运行排查报告 (GitHub Releases TXT)
 ================================================================
-生成时间(北京): 2026-12-16 02:30:55
-生效配置版本  : V47.6_DUAL_STICKY_P1_PURE1B_ISO_SSOT (core=V47.6)
-Git Commit SHA: 46867cf | 触发源: workflow_dispatch | 模式: screen_and_watch
+生成时间(北京): 2026-12-16 08:51:23
+生效配置版本  : V48.0_CLEAN_SLATE_M1_CHAMPION_SSOT (core=V48.0)
+Git Commit SHA: acf664b | 触发源: workflow_dispatch | 模式: screen_and_watch
 仓库标识      : zgdlg123-hub/D-WatchList
 ----------------------------------------------------------------
 【1. 静态网页编译与缓存穿透自检】
-  docs/index.html 体积 : 2284.9 KB (✅ 正常)
-  docs/data.json  体积 : 237.7 KB | 总入池行数: 12 只
+  docs/index.html 体积 : 2247.2 KB (✅ 正常)
+  docs/data.json  体积 : 202.6 KB | 总入池行数: 10 只
   模板占位符替换完整性 : ✅ 100% 替换干净
   V47.6 新界面DOM就绪  : ✅ 双排吸顶工具栏(v476StickyDualBar) + 持仓纪律栏 + 真2x2四宫格 + 精炼右胶囊已编译写入
 ----------------------------------------------------------------
 【2. 纯三线选股与盘口状态快照】
   交易基准日 : 2026-12-15 | 时段: AFTER_HOURS | 上证: 3627.56 (-0.14%)
-  P1首板回踩 : 可用 0 只 / 观察 1 只
+  P1首板回踩 : 可用 2 只 / 观察 0 只
   P2跳空强势 : 可用 0 只 / 观察 0 只
   P3起势主线 : 可用 0 只 / 观察 0 只
-  明暗盘覆盖 : 明暗盘 12/12 (最新时间戳: 2026-12-15 14:09:56)
-  计算耗时   : 15.7 秒 (缓存复用 0 只 / 精算 11 只)
+  明暗盘覆盖 : 明暗盘 9/10 (最新时间戳: 2026-12-15 14:09:56)
+  计算耗时   : 14.7 秒 (缓存复用 0 只 / 精算 8 只)
 ----------------------------------------------------------------
-【Gate-V47.6 十关单一真源(SSOT)门禁核验记录】
-配置版本: V47.6_DUAL_STICKY_P1_PURE1B_ISO_SSOT
-通过项数: 54 / 54 | 失败项数: 0
-  [PASS] strategy_rules.json 结构完整 (version=V47.6_DUAL_STICKY_P1_PURE1B_ISO_SSOT)
-  [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py)
-  [PASS] dashboard_template.html 占位符严格唯一 (DATA=1, REPO=1)，永久杜绝二次替换炸脚本
+【Gate-V48.0 十关单一真源(SSOT)门禁核验记录】
+配置版本: V48.0_CLEAN_SLATE_M1_CHAMPION_SSOT
+通过项数: 51 / 51 | 失败项数: 0
+  [PASS] strategy_rules.json 结构完整 (version=V48.0_CLEAN_SLATE_M1_CHAMPION_SSOT)
+  [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py, auction_brief_0926.py)
+  [PASS] dashboard_template.html 占位符严格唯一 (DATA=1, REPO=1)
   [PASS] dashboard_template.html <script> 与 </script> 标签严格成对零截断 (open=3, close=3)
-  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,431,486 chars))
+  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (1,428,832 chars))
   [PASS] core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取
-  [PASS] watch_dashboard.py 已挂载跨日缓存失效且 COMPAT_SCHEMA_VERS 覆盖 V47.6
+  [PASS] watch_dashboard.py 已挂载跨日缓存失效且 schema_ver 同步为 V48.0
   [PASS] watch_dashboard.py 已将 strategy_rules 打包下发至 data.json
   [PASS] dashboard_template.html 已挂载 STRATEGY_RULES 读取器
   [PASS] watch_dashboard.py T+1 保护已接入 SSOT 且无硬编码残留
   [PASS] 提取前端内置兜底 DEFAULT_STRATEGY_RULES 成功
   [PASS] 前端内置兜底 DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
   [PASS] 后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致
-  [PASS] core_v98.SYSTEM_VERSION 同步为 V47.6 (actual=V47.6)
+  [PASS] core_v98.SYSTEM_VERSION 同步为 V48.0 (actual=V48.0)
+  [PASS] dashboard_template.html 模板版本号与顶栏标同步为 V48.0
   [PASS] [默认SSOT] S1A(LOW_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, hi=10.1, stop=9.7, hold_stop=9.7)
   [PASS] [默认SSOT] S1B(ORTHO_QI) 标尺/持仓尺/退出档案 0.00 元对齐 (lo=9.65, lim=9.88, hi=9.92, stop=9.58, hold_stop=9.7)
   [PASS] [热改参] S1A 上限联动 +1.2% -> 10.12
@@ -48,33 +49,29 @@ Git Commit SHA: 46867cf | 触发源: workflow_dispatch | 模式: screen_and_watc
   [PASS] getEffectiveRulerForStock(含持仓尺) 已 100% 接入四池 getPoolRule()
   [PASS] dashboard_template.html 已彻底清除有毒字段 f71 (全文件=0, 代码区=0) 并启用 f6/(f5*100) 均价护栏
   [PASS] 已卖出防复活墓碑契约 isCodeSoldLocally 完好就绪
-  [PASS] V41.0+ 单文件一键全自动原子升级 + 个人资产安全拦截引擎就绪
+  [PASS] 单文件原子升级 + 个人资产安全拦截引擎就绪
   [PASS] watch_dashboard.py 与 hold_monitor.py 已彻底拔除僵尸模块 sys2_core 依赖
-  [PASS] strategy_rules.json 已挂载 unified_scoring_v43 与 diag_6dim_v43 唯一宪法配置
-  [PASS] V42/V43/V46.2 唯一0~100评分大脑 + A股真实交易时钟 + 全站零打架契约 100% 就绪
-  [PASS] hold_monitor.py 钉钉/微信守护 100% 接通 SW3_MA5_H35 与水下低吸浅绿洗盘推送豁免 V47.6
-  [PASS] 真·六维诊股 100 分单轨制与自动风控熔断引擎完好就绪
-  [PASS] 顶栏 #topGolden3Wrap 0滚动置顶 + 黄金三仓(👑1/🥈2/🥉3) + 2替补(共5只)全栈排座 100% 对齐
-  [PASS] strategy_rules.json 已固化 v460_today_tomorrow_split_desk 今明物理分舱 + 黄金三仓 + Gate-V47.6 契约
-  [PASS] V46.2 作战台今明物理分舱(上舱100%锁昨选零isFallbackT0串票 × 下舱明日备战默认折叠/盘后展开 × 观察池分账)全绿
-  [PASS] strategy_rules.json 已固化 V46.7 顶部纯三线汇总3卡片(P1/P2/P4) + 三线全部/P1+P2双剑切票 + 黄金Top3置顶契约
-  [PASS] V46.7 顶部纯三线汇总导航(三线全部/P1+P2双剑 + P1/P2/P4三卡切票 + 一键直跑6年全量回测) × 精简单行顶栏 × 黄金Top3置顶全绿
-  [PASS] strategy_rules.json 已挂载 buy_clock_lock_v431 (P1 10:15 / P2&P4 10:30 过点死水断电锁)
-  [PASS] V47.0 主一辅二折中引擎(2主仓50% + 🟢竞价主战/🟡平开浅回踩 + 🚫>+0.5%红开跳水封堵 + 🔵T+2洗盘空槽替补SW2 + 关停0触发真牛追高)全栈对齐
-  [PASS] dashboard_template.html 已挂载 P1(10:15)/P2&P4(10:30) 过点死水自动熄灯锁与 6 重共振「🐂真牛随时买」引擎
-  [PASS] hold_monitor.py 钉钉/微信守护已同步 10:30 低吸断电锁与 09:30~14:30 真牛随时买突破提醒
-  [PASS] V47.0 明暗盘×东财四维正交排雷(🟢明洗暗吸豁免 + 🟡双负让皇冠 + 🔴<=-5%连续失血沉底 + 隔夜暗盘零时差同步)全栈对齐
-  [PASS] V47.1 分阶段暗盘双轨豁免(T0严卡<0 / T+1&T+2浅绿>-4.5%放行) × 水下保皇冠锁 × 「🎯低吸窗」集中专窗全栈对齐
-  [PASS] V47.6 升级穿透强刷闭环(Pages实况探针 + 跨版本自动强刷) × GitHub发布栏(Releases)自动TXT排查报告全栈对齐
-  [PASS] V47.6 三星Fold8小屏适配 × 顶栏一键升级 × 右侧居中竖排悬浮胶囊 × 低吸窗明暗全览 × 2x2四宫格 × 全窗复制模式全栈对齐
-  [PASS] V47.6 去循环JSON原地编译(safeCloneStateForPersistJs+非枚举_rowRef) × core_v98 import re修复 × 当天盘中选出直展 × 四宫格真P1+P2双共振全栈对齐
-  [PASS] V47.6 P3起势(原P4)方案1+2合一(R09三核涨>=4.2%/换3~6%/均振>=4% + 💎P3轻套四核ov05<=10%分级标清)全栈SSOT对齐
-  [PASS] V47.6 全栈大改(四重纯首板防二板 × 昨今全天候硬隔离 × 双排吸顶工具栏 × 持仓纪律栏 × 真2x2四宫格 × P3起势彻底正名)全绿
-  [PASS] watch_dashboard.py + dashboard_template.html 已打通「📒 实盘统计账本」逐笔改删与云端双账本同步
-  [PASS] V46.7 纯三线(P1/P2/P4)水下真实吃肉空间(>=6.0%) × 收盘距压(>=4.0%) 双硬闸对齐，且旧P3已全栈物理清零(0残留)
-  [PASS] forward_tracker.py 三合一向前分账中心语法与契约全绿
-  [PASS] build_android_project.py v2.1.0 (>=2.1.0：相册选图全自动换标 + */* .json.txt 全文件选择器 + Fold8 Ultra 双屏不断流 + SW3 后台守护)全绿
-  [PASS] V45.7~V46.2 像换微信头像一样相册选图全自动换 APP 图标引擎 100% 完好继承
+  [PASS] V48.0 macro_gate_v48 方案A(M1+)情绪总闸校验通过（废除破20日线/普通冰点一刀切，仅拦高潮3天与>=30跌停股灾）
+  [PASS] strategy_rules.json 已固化 v480_clean_slate_ssot 净仓总契约
+  [PASS] strategy_rules.json 已物理清除 14 块旧版冗余配置块 (残留=[])
+  [PASS] 仓库根目录废弃旧文件已物理清除 (残留=[])
+  [PASS] 三线 need_k 全部清零(零同日共振死锁) 且 P3起势 require_non_freeze=False
+  [PASS] P1 首板回踩已对齐 354 组盲测参数 (ov05<=22% / gain60<=35% / quota=12 / 纯首板锁死)
+  [PASS] P2 跳空强势已对齐 354 组盲测参数 (ov05<=18% / 20日均额>=8000万 / quota=12)
+  [PASS] P3 起势(P4)已对齐 354 组盲测满火力参数 (3.6%~8.8% / SCR>=14 / 均额>=8000万 / 解除均振与剔[攻]假门槛)
+  [PASS] 前后端统一 3.8% 单一因果结构压力位口径 (core_v98 + dashboard_template 1:1对齐)
+  [PASS] 全栈 4 端(core/wd/hold/html)已同步接入 macro_gate_v48 M1+ 情绪总闸
+  [PASS] watch_dashboard.py 情绪总闸引擎已升级 M1_PLUS_V480_CHAMPION
+  [PASS] 纯三线(P1/P2/P4)水下吃肉>=6.0%&收盘距压>=4.0%双硬闸对齐，且旧P3已全栈及股票池物理清零(0残留)
+  [PASS] 四重纯首板防二板硬闸 & 全站 2 连板硬隔离契约完好
+  [PASS] 核心 UI 护栏(双排吸顶栏/持仓纪律栏/右侧悬浮胶囊+首页键/黄金三仓/低吸专窗/P3正名)100% 完好
+  [PASS] 全时段买点时钟锁 (P1 10:15 / P2&P4 10:30) 前后端对齐
+  [PASS] 主一辅二2仓折中引擎 (09:25直入带 + >+0.5%红开禁接 + T+2洗盘SW2 + SW3卖半保本) 全栈对齐
+  [PASS] 分阶段暗盘双轨洗盘豁免 & hold_monitor.py V48.0 SW3 守护全栈对齐
+  [PASS] forward_tracker.py V48.0 三合一向前分账中心语法与契约全绿
+  [PASS] android_app/build_android_project.py v2.1.0 (>=2.1.0 相册换标 + Fold8双屏 + SW3守护)全绿
+  [PASS] 相册选图全自动换 APP 图标引擎 100% 完好继承
   [PASS] 个人资产(持仓/交割账本/自选/5日追踪/暗盘历史/自定义相册图标) 100% 纳入 UPGRADE_PROTECTED_FILES 物理隔离保护
-  [PASS] V45.1~V46.2 云端4倍极速引擎 + 早盘换手折算 + 今明物理分舱三账合一全栈就绪
+  [PASS] .github/scripts/auction_brief_0926.py 已同步升级 V48.0 M1+ 情绪总闸
+  [PASS] 云端极速引擎 + 去循环原地编译 + 三账合一全栈就绪
 ================================================================
