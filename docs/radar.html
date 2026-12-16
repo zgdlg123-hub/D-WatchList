@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="obsidian_gold">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>FlowRadar V1.0 · 全市场实时资金意图与盘口狙击雷达（免老王独立版）</title>
+<script>
+(function(){
+  try {
+    var sk = localStorage.getItem("DWL_V197_SKIN") || "obsidian_gold";
+    var mig = { ivory_gold: "apple_ios", sapphire_plat: "windows_fluent", emerald_jade: "android_m3" };
+    if (mig[sk]) sk = mig[sk];
+    document.documentElement.setAttribute("data-theme", sk);
+  } catch (_) {}
+})();
+</script>
+<script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
+<script>
+(function fbEcharts(urls, i){
+  if (window.echarts || i >= urls.length) return;
+  var s = document.createElement("script");
+  s.src = urls[i];
+  s.onerror = function(){ fbEcharts(urls, i + 1); };
+  document.head.appendChild(s);
+})([
+  "https://cdn.staticfile.net/echarts/5.5.0/echarts.min.js",
+  "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
+], 0);
+</script>
+<style>
+:root, html[data-theme="obsidian_gold"] {
+  --bg: #05060a;
+  --bg-glow: radial-gradient(ellipse at 18% -6%, rgba(248, 207, 92, 0.15) 0%, transparent 50%), radial-gradient(ellipse at 86% 8%, rgba(34, 229, 139, 0.08) 0%, transparent 46%);
+  --card: #0c0f17;
+  --card-2: #121725;
+  --inset: #080b12;
+  --border: rgba(248, 207, 92, 0.28);
+  --border-hi: rgba(255, 224, 130, 0.72);
+  --border-sub: rgba(255, 255, 255, 0.07);
+  --txt-1: #fbf8f0;
+  --txt-2: #d8d0be;
+  --txt-3: #8c95a6;
+  --gold: #f8cf5c;
+  --gold-2: #ffe8a3;
+  --gold-grad: linear-gradient(135deg, #fff4c8 0%, #f8cf5c 48%, #c98a14 100%);
+  --gold-on: #150f03;
+  --up: #ff4d5a;
+  --dn: #22e58b;
+  --warn: #fbbf24;
+  --blue: #38bdf8;
+  --purple: #c084fc;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.56);
+  --chart-bg: #080b12;
+  --chart-axis: #94a3b8;
+  --chart-split: rgba(148, 163, 184, 0.12);
+}
+html[data-theme="apple_ios"], html[data-theme="capybara_lulu"], html[data-theme="smartisan_os"] {
+  --bg: #f4f5f8;
+  --bg-glow: none;
+  --card: #ffffff;
+  --card-2: #f7f8fb;
+  --inset: #f1f4f9;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-hi: rgba(217, 119, 6, 0.52);
+  --border-sub: rgba(15, 23, 42, 0.07);
+  --txt-1: #16181f;
+  --txt-2: #475569;
+  --txt-3: #64748b;
+  --gold: #b45309;
+  --gold-2: #92400e;
+  --gold-grad: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  --gold-on: #ffffff;
+  --up: #dc2626;
+  --dn: #15803d;
+  --warn: #d97706;
+  --blue: #0284c7;
+  --purple: #7e22ce;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+  --chart-bg: #ffffff;
+  --chart-axis: #64748b;
+  --chart-split: rgba(15, 23, 42, 0.08);
+}
+html[data-theme="crimson_black"] {
+  --bg: #070507;
+  --card: #120c10;
+  --card-2: #1a1116;
+  --inset: #0a0709;
+  --border: rgba(255, 71, 105, 0.34);
+  --border-hi: rgba(255, 107, 129, 0.72);
+  --gold: #ff6b81;
+  --gold-2: #fda4af;
+  --gold-grad: linear-gradient(135deg, #ff758f 0%, #e11d48 52%, #9f1239 100%);
+  --gold-on: #ffffff;
+}
+html[data-theme="windows_fluent"] {
+  --bg: #1e1e1e;
+  --card: #282828;
+  --card-2: #313131;
+  --inset: #222222;
+  --border: rgba(96, 205, 255, 0.24);
+  --border-hi: rgba(96, 205, 255, 0.62);
+  --gold: #60cdff;
+  --gold-2: #bae6fd;
+  --gold-grad: linear-gradient(135deg, #60cdff 0%, #0078d4 100%);
+  --gold-on: #001a2c;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: var(--bg-glow);
+  color: var(--txt-1);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  padding: 8px 10px calc(36px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+}
+.num { font-variant-numeric: tabular-nums; }
+.up { color: var(--up) !important; }
+.dn { color: var(--dn) !important; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+
+/* Sticky Command Header */
+.top-shell {
+  position: sticky; top: 0; z-index: 90;
+  background: rgba(10, 13, 20, 0.93);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-hi);
+  border-radius: 14px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+html[data-theme="apple_ios"] .top-shell,
+html[data-theme="capybara_lulu"] .top-shell,
+html[data-theme="smartisan_os"] .top-shell {
+  background: rgba(255, 255, 255, 0.95);
+}
+.top-r1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.brand-t { font-size: 15.5px; font-weight: 900; color: var(--gold-2); letter-spacing: 0.3px; }
+.live-dot {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.4px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: rgba(34, 229, 139, 0.14); border: 1px solid rgba(34, 229, 139, 0.48); color: #6ee7b7;
+}
+html[data-theme="apple_ios"] .live-dot, html[data-theme="capybara_lulu"] .live-dot, html[data-theme="smartisan_os"] .live-dot { color: #166534; }
+.live-dot.paused { background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.45); color: var(--warn); }
+.pulse-c { width: 7px; height: 7px; border-radius: 50%; background: #22e58b; box-shadow: 0 0 8px #22e58b; }
+.live-dot.paused .pulse-c { background: #fbbf24; box-shadow: none; }
+
+.top-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.btn-back {
+  text-decoration: none; background: var(--gold-grad); color: var(--gold-on);
+  font-size: 11.4px; font-weight: 900; padding: 5px 10px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 3px; border: none; cursor: pointer; white-space: nowrap;
+}
+.btn-ghost {
+  background: var(--card-2); color: var(--txt-2); border: 1px solid var(--border);
+  font-size: 11px; font-weight: 800; padding: 5px 8.5px; border-radius: 8px; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+}
+.btn-ghost:hover, .btn-ghost.on { border-color: var(--gold); color: var(--gold-2); background: rgba(248, 207, 92, 0.14); }
+.btn-ghost.voice-on { border-color: rgba(34, 229, 139, 0.58); color: #6ee7b7; background: rgba(16, 185, 129, 0.14); }
+
+/* Add Stock & Pool Filter Row */
+.ctrl-row {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border-sub);
+}
+.search-box { position: relative; flex: 1 1 240px; display: flex; gap: 5px; }
+.search-inp {
+  flex: 1; min-width: 0; height: 33px; padding: 0 10px; border-radius: 8px;
+  background: var(--inset); color: var(--txt-1); border: 1px solid var(--border);
+  font-size: 12.6px; font-weight: 700; outline: none;
+}
+.search-inp:focus { border-color: var(--gold); }
+.btn-add {
+  height: 33px; padding: 0 12px; border-radius: 8px; border: none; cursor: pointer;
+  background: var(--gold-grad); color: var(--gold-on); font-size: 12px; font-weight: 900; white-space: nowrap;
+}
+.sug-list {
+  position: absolute; left: 0; right: 70px; top: 36px; z-index: 150;
+  background: var(--card); border: 1px solid var(--border-hi); border-radius: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72); overflow: hidden; display: none;
+}
+.sug-list.show { display: block; }
+.sug-item {
+  padding: 7.5px 10px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; cursor: pointer; border-bottom: 1px solid var(--border-sub);
+}
+.sug-item:hover { background: rgba(248, 207, 92, 0.12); }
+
+.filter-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  margin-top: 7px;
+}
+.ftabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.ftabs::-webkit-scrollbar { display: none; }
+.ftab {
+  border: 1px solid var(--border-sub); background: var(--inset); color: var(--txt-3);
+  padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.ftab.active { background: var(--gold-grad); color: var(--gold-on); border-color: transparent; }
+
+/* Flash Alert Banner */
+.flash-alert {
+  display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 9px 12px; border-radius: 12px; margin-bottom: 10px;
+  border: 1.5px solid rgba(248, 207, 92, 0.8);
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.22) 0%, rgba(16, 185, 129, 0.18) 60%, var(--card) 100%);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+.flash-alert.show { display: flex; }
+
+/* Sector Hot Strip */
+.sector-strip {
+  display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding: 6px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border-sub);
+  margin-bottom: 10px; font-size: 11px; white-space: nowrap;
+}
+.sector-strip::-webkit-scrollbar { display: none; }
+.sec-pill {
+  padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 10.5px;
+  background: var(--card-2); border: 1px solid var(--border-sub);
+}
+.sec-pill.hot { border-color: rgba(255, 77, 90, 0.45); color: #fda4af; background: rgba(255, 77, 90, 0.10); }
+.sec-pill.cold { border-color: rgba(34, 229, 139, 0.40); color: #6ee7b7; background: rgba(34, 229, 139, 0.08); }
+
+/* Multi-Window Grid */
+.radar-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+@media (max-width: 820px) { .radar-grid { grid-template-columns: 1fr; } }
+
+.rcard {
+  background: var(--card); border: 1.2px solid var(--border); border-radius: 14px;
+  padding: 10px 11px; box-shadow: var(--shadow); transition: border-color .18s, box-shadow .18s;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.rcard.tone-buy { border-color: rgba(34, 229, 139, 0.78); box-shadow: 0 0 18px rgba(16, 185, 129, 0.18); }
+.rcard.tone-sell { border-color: rgba(255, 77, 90, 0.82); box-shadow: 0 0 18px rgba(239, 68, 68, 0.20); }
+.rcard.tone-warn { border-color: rgba(251, 191, 36, 0.68); }
+
+.rc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rc-id { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.rc-nm { font-size: 16.5px; font-weight: 900; color: var(--txt-1); cursor: pointer; }
+.rc-cd { font-size: 11.5px; font-weight: 800; color: var(--txt-3); }
+.rc-px { font-size: 17px; font-weight: 900; }
+.rc-chg { font-size: 12.5px; font-weight: 900; }
+.vel-tag {
+  font-size: 10.2px; font-weight: 900; padding: 1.5px 6px; border-radius: 5px;
+  background: var(--card-2); border: 1px solid var(--border-sub);
+}
+.role-tag {
+  font-size: 10px; font-weight: 800; padding: 1.5px 6px; border-radius: 5px;
+  background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.42); color: var(--blue);
+}
+.intent-pill {
+  padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 900; white-space: nowrap;
+}
+.intent-pill.buy { background: rgba(16, 185, 129, 0.20); border: 1px solid rgba(52, 211, 153, 0.72); color: #6ee7b7; }
+.intent-pill.sell { background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.75); color: #fda4af; }
+.intent-pill.warn { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.65); color: #fde68a; }
+.intent-pill.wait { background: var(--card-2); border: 1px solid var(--border); color: var(--txt-2); }
+html[data-theme="apple_ios"] .intent-pill.buy, html[data-theme="capybara_lulu"] .intent-pill.buy, html[data-theme="smartisan_os"] .intent-pill.buy { color: #065f46; }
+html[data-theme="apple_ios"] .intent-pill.sell, html[data-theme="capybara_lulu"] .intent-pill.sell, html[data-theme="smartisan_os"] .intent-pill.sell { color: #991b1b; }
+html[data-theme="apple_ios"] .intent-pill.warn, html[data-theme="capybara_lulu"] .intent-pill.warn, html[data-theme="smartisan_os"] .intent-pill.warn { color: #92400e; }
+
+.m4-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+}
+@media (max-width: 500px) { .m4-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.m4-box {
+  background: var(--inset); border: 1px solid var(--border-sub); border-radius: 8px; padding: 5px 7px;
+}
+.m4-k { font-size: 9.8px; color: var(--txt-3); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m4-v { font-size: 12.6px; font-weight: 900; margin-top: 2px; white-space: nowrap; }
+.m4-s { font-size: 9.6px; color: var(--txt-3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.reason-strip {
+  background: rgba(248, 207, 92, 0.06); border: 1px solid var(--border-sub); border-radius: 9px;
+  padding: 6px 9px; font-size: 11.3px; line-height: 1.48; color: var(--txt-2);
+}
+.reason-strip b.act { color: var(--gold-2); }
+
+.mini-chart { width: 100%; height: 196px; border-radius: 8px; overflow: hidden; background: var(--chart-bg); }
+
+.rc-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  padding-top: 4px; border-top: 1px dashed var(--border-sub); font-size: 10.6px; color: var(--txt-3);
+}
+.rc-btns { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.mini-btn {
+  background: var(--card-2); color: var(--txt-2); border: 1px solid var(--border-sub);
+  padding: 3px 7.5px; border-radius: 6px; font-size: 10.5px; font-weight: 800; cursor: pointer; text-decoration: none;
+}
+.mini-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+.mini-btn.del { color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+
+/* Alert Log & Accuracy Verification Panel */
+.sec-panel {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 11px 12px; margin-top: 12px; box-shadow: var(--shadow);
+}
+.sec-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border-sub);
+}
+.sec-t { font-size: 13.5px; font-weight: 900; color: var(--gold-2); }
+.alert-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+.al-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 7px 9px; border-radius: 9px; background: var(--inset); border: 1px solid var(--border-sub);
+  font-size: 11.4px;
+}
+.al-row.buy { border-color: rgba(34, 229, 139, 0.42); }
+.al-row.sell { border-color: rgba(255, 77, 90, 0.42); }
+
+/* Focus Modal (5-Level Orderbook + Minute-by-Minute Time-Machine Replay) */
+.modal-bg {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0, 0, 0, 0.80); align-items: center; justify-content: center; padding: 10px;
+}
+.modal-bg.show { display: flex; }
+.modal-box {
+  background: var(--card); border: 1.2px solid var(--border-hi); border-radius: 15px;
+  width: 100%; max-width: 920px; max-height: 92vh; overflow-y: auto; padding: 13px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.82);
+}
+.ob-grid {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(230px, 0.9fr); gap: 10px; align-items: stretch;
+}
+@media (max-width: 740px) { .ob-grid { grid-template-columns: 1fr; } }
+.ob-book {
+  background: var(--inset); border: 1px solid var(--border-sub); border-radius: 10px; padding: 8px 10px;
+  font-size: 11.4px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.ob-row {
+  display: grid; grid-template-columns: 34px 1fr 68px; align-items: center; gap: 6px;
+  padding: 2.5px 0; position: relative;
+}
+.ob-bar {
+  position: absolute; right: 0; top: 2px; bottom: 2px; border-radius: 3px; pointer-events: none; opacity: 0.22;
+}
+.replay-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 9px; padding: 8px 10px; border-radius: 10px;
+  background: var(--inset); border: 1px solid var(--border); font-size: 11.5px;
+}
+.replay-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: #f8cf5c; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 999;
+  background: rgba(15, 23, 42, 0.96); color: #fde68a; border: 1px solid var(--border-hi);
+  padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 800; display: none;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65); max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top-shell">
+    <div class="top-r1">
+      <div class="brand">
+        <span class="brand-t">📡 FlowRadar V1.0 · 实时资金意图与盘口狙击台</span>
+        <span id="liveStatusPill" class="live-dot"><span class="pulse-c"></span><span id="liveStatusTxt">3秒五档+15秒逐分主力直连(免老王)</span></span>
+      </div>
+      <div class="top-acts">
+        <button type="button" id="btnVoice" class="btn-ghost voice-on" onclick="toggleVoice()">🔊 语音预警:开</button>
+        <button type="button" id="btnPause" class="btn-ghost" onclick="togglePause()">⏸️ 暂停轮询</button>
+        <button type="button" class="btn-ghost" onclick="pollAllNow(true)">🔄 立即刷新</button>
+        <a class="btn-ghost" href="./doctor.html">🩺 诊股终端</a>
+        <a class="btn-back" href="./index.html">← 返回驾驶舱</a>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <div class="search-box">
+        <input id="addInput" class="search-inp" type="text" placeholder="输入任意A股代码或名称加入盯盘（支持多只空格隔开，不受选股条件限制）" autocomplete="off">
+        <button type="button" class="btn-add" onclick="submitAddStock()">＋ 加入监控</button>
+        <div id="sugBox" class="sug-list"></div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="btn-ghost" onclick="importFromCockpitPool(true)">📥 导入持仓+入选池</button>
+        <button type="button" class="btn-ghost" onclick="importHotMovers()">🔥 抓今日异动前排</button>
+        <button type="button" class="btn-ghost" onclick="clearNonHoldings()">🧹 清非持仓</button>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="ftabs">
+        <button type="button" class="ftab active" id="ft_all" onclick="setFilter('all')">全部监控 (<span id="cnt_all">0</span>)</button>
+        <button type="button" class="ftab" id="ft_buy" onclick="setFilter('buy')">🟢 实时买点·撬板/暗吸/点火 (<span id="cnt_buy">0</span>)</button>
+        <button type="button" class="ftab" id="ft_sell" onclick="setFilter('sell')">🚨 诱多/出货/破均预警 (<span id="cnt_sell">0</span>)</button>
+        <button type="button" class="ftab" id="ft_hold" onclick="setFilter('hold')">💼 我的持仓 (<span id="cnt_hold">0</span>)</button>
+      </div>
+      <span id="lastTickClock" class="num" style="font-size:10.6px;color:var(--txt-3);font-weight:700;">等待首轮采样…</span>
+    </div>
+  </header>
+
+  <div id="flashBanner" class="flash-alert">
+    <div id="flashText" style="font-size:12.4px;font-weight:800;line-height:1.45;"></div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="mini-btn" id="flashInspectBtn">🔍 看盘口回放</button>
+      <button type="button" class="mini-btn" onclick="document.getElementById('flashBanner').classList.remove('show')">✕</button>
+    </div>
+  </div>
+
+  <div id="sectorStrip" class="sector-strip">
+    <span style="font-weight:900;color:var(--gold);">🔥 实时行业资金主线：</span>
+    <span style="color:var(--txt-3);">正在直连东财行业涨幅与资金流…</span>
+  </div>
+
+  <main id="cardsGrid" class="radar-grid"></main>
+
+  <section class="sec-panel">
+    <div class="sec-hd">
+      <div>
+        <div class="sec-t">🎯 盘中实时预警流 × 准确率自验真台（每一条买入/避险吹哨实时跟踪后续涨跌）</div>
+        <div id="accSummary" style="font-size:10.8px;color:var(--txt-3);margin-top:2px;">当监控股票跨入「跌停真撬板 / 水下拆单暗吸 / +8%临板真点火 / 红盘明拉暗出 / 破均线翻脸」时自动记录并语音播报</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="mini-btn" onclick="testVoiceBroadcast()">🔊 测试语音与铃声</button>
+        <button type="button" class="mini-btn del" onclick="clearAlertHistory()">🗑️ 清空记录</button>
+      </div>
+    </div>
+    <div id="alertStreamBox" class="alert-list"></div>
+  </section>
+</div>
+
+<!-- 单票五档盘口 + 盘中逐分钟回放验真弹窗 -->
+<div id="focusModal" class="modal-bg" onclick="if(event.target===this) closeFocusModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--border-sub);margin-bottom:10px;">
+      <div id="focusTitle" style="font-size:15.5px;font-weight:900;color:var(--gold-2);">盘口微观结构与逐分回放验真</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="mini-btn" onclick="openCostEditor(RADAR.focusCode)">💼 设持仓成本</button>
+        <button type="button" class="mini-btn" onclick="closeFocusModal()">关闭 ✕</button>
+      </div>
+    </div>
+    <div id="focusVerdictBanner" class="reason-strip" style="margin-bottom:10px;font-size:12px;"></div>
+    <div class="ob-grid">
+      <div>
+        <div id="focusBigChart" style="width:100%;height:320px;background:var(--chart-bg);border-radius:10px;"></div>
+        <div class="replay-bar">
+          <span>🕐 <b>零未来函数·逐分回放验真</b>：<b id="replayTimeLbl" class="num" style="color:var(--gold);">最新实时</b></span>
+          <input id="replaySlider" type="range" min="5" max="240" value="240" oninput="onReplayScrub(this.value)">
+          <button type="button" class="mini-btn" id="btnAutoPlay" onclick="toggleAutoReplay()">▶️ 自动回放全天</button>
+          <button type="button" class="mini-btn" onclick="resetReplayLatest()">⏭️ 回最新</button>
+        </div>
+      </div>
+      <div id="focusOrderbook" class="ob-book"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const POOL_STORAGE_KEY = "DWL_FLOW_RADAR_V1_POOL";
+const ALERT_STORAGE_KEY = "DWL_FLOW_RADAR_V1_ALERTS";
+
+const RADAR = {
+  pool: [], // [{ code, name, role: 'HOLD'|'PICK'|'CUSTOM', cost: 0, pinned: false }]
+  quotes: {}, // code -> live 3s Tencent quote + 5-level orderbook + tick history
+  intraday: {}, // code -> { times, prices, avgs, vols, amts, mainCum, medCum, smlCum, darkCum, darkDelta }
+  verdicts: {}, // code -> computed microstructure intent object
+  hotSectors: [],
+  coldSectors: [],
+  blackSwans: {}, // code -> reason
+  alerts: [], // [{ id, ts, hm, code, name, kind: 'BUY'|'SELL', regime, badge, trigPx, reason }]
+  filter: "all",
+  voiceOn: true,
+  paused: false,
+  miniCharts: {},
+  focusCode: "",
+  focusChart: null,
+  replayIdx: -1,
+  replayTimer: null,
+  tickCount: 0,
+  sugTimer: null
+};
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function sf(v, d = 0) { const n = Number(v); return isFinite(n) ? n : d; }
+function fmtWan(v) {
+  if (v == null || !isFinite(Number(v))) return "--";
+  const n = Number(v);
+  const sign = n > 0 ? "+" : (n < 0 ? "-" : "");
+  const a = Math.abs(n);
+  if (a >= 10000) return sign + (a / 10000).toFixed(2) + "亿";
+  return sign + Math.round(a) + "万";
+}
+function showToast(msg, ms = 2600) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(RADAR._tt);
+  RADAR._tt = setTimeout(() => el.classList.remove("show"), ms);
+}
+function getTxPrefix(code) {
+  const c = String(code || "").trim();
+  if (/^(6|9)/.test(c)) return "sh";
+  if (/^(43|83|87|88|920)/.test(c)) return "bj";
+  return "sz";
+}
+function getEmSecid(code) {
+  const c = String(code || "").trim();
+  return (/^(6|9)/.test(c) ? "1." : "0.") + c;
+}
+function getBoardLimit(code, name) {
+  const c = String(code || "").trim();
+  const nm = String(name || "").toUpperCase();
+  if (nm.includes("ST")) return { tag: "ST 5cm", limit: 5 };
+  if (/^(300|301)/.test(c)) return { tag: "创业20cm", limit: 20 };
+  if (/^(688|689)/.test(c)) return { tag: "科创20cm", limit: 20 };
+  if (/^(43|83|87|88|920)/.test(c)) return { tag: "北交30cm", limit: 30 };
+  return { tag: "主板10cm", limit: 10 };
+}
+
+function jsonpReq(url, cbParam, timeoutMs) {
+  return new Promise(resolve => {
+    const cb = "_frJp_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+    const sc = document.createElement("script");
+    let done = false;
+    const fin = v => {
+      if (done) return; done = true; clearTimeout(tm);
+      try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+      try { sc.remove(); } catch (_) {}
+      resolve(v);
+    };
+    const tm = setTimeout(() => fin(null), timeoutMs || 4200);
+    window[cb] = res => fin(res);
+    sc.onerror = () => fin(null);
+    const sep = url.includes("?") ? "&" : "?";
+    sc.src = url + sep + (cbParam || "cb") + "=" + cb + "&_=" + Date.now();
+    document.head.appendChild(sc);
+  });
+}
+
+// Sound & Voice Alert Engine
+function playAlertChime(isBuy) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!RADAR._audioCtx) RADAR._audioCtx = new Ctx();
+    const ctx = RADAR._audioCtx;
+    if (ctx.state === "suspended") ctx.resume();
+    const freqs = isBuy ? [587.33, 880] : [783.99, 440];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isBuy ? "triangle" : "sawtooth";
+      osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.13);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.13);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.13 + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.13);
+      osc.stop(ctx.currentTime + idx * 0.13 + 0.24);
+    });
+  } catch (_) {}
+}
+function speakAlert(text, isBuy) {
+  if (!RADAR.voiceOn) return;
+  playAlertChime(isBuy);
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.rate = 1.12;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (_) {}
+}
+function testVoiceBroadcast() {
+  RADAR.voiceOn = true;
+  updateVoiceBtn();
+  speakAlert("资金雷达语音预警已激活，水下暗吸与红盘诱多将第一时间播报", true);
+  showToast("🔊 已触发语音与雷达提示音测试");
+}
+function toggleVoice() {
+  RADAR.voiceOn = !RADAR.voiceOn;
+  updateVoiceBtn();
+  showToast(RADAR.voiceOn ? "🔊 已开启真人语音+雷达铃声实时播报" : "🔇 已静音（仅保留视觉弹窗与预警流）");
+}
+function updateVoiceBtn() {
+  const b = document.getElementById("btnVoice");
+  if (!b) return;
+  b.textContent = RADAR.voiceOn ? "🔊 语音预警:开" : "🔇 语音预警:关";
+  b.classList.toggle("voice-on", RADAR.voiceOn);
+}
+function togglePause() {
+  RADAR.paused = !RADAR.paused;
+  const b = document.getElementById("btnPause");
+  const p = document.getElementById("liveStatusPill");
+  const t = document.getElementById("liveStatusTxt");
+  if (b) b.textContent = RADAR.paused ? "▶️ 恢复轮询" : "⏸️ 暂停轮询";
+  if (p) p.classList.toggle("paused", RADAR.paused);
+  if (t) t.textContent = RADAR.paused ? "实时轮询已暂停" : "3秒五档+15秒逐分主力直连(免老王)";
+}
+
+// Persistence
+function savePool() {
+  try { localStorage.setItem(POOL_STORAGE_KEY, JSON.stringify(RADAR.pool)); } catch (_) {}
+}
+function loadSavedPool() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(POOL_STORAGE_KEY) || "null");
+    if (Array.isArray(raw) && raw.length) {
+      RADAR.pool = raw.filter(x => x && /^\d{6}$/.test(String(x.code || "")));
+    }
+  } catch (_) {}
+}
+function saveAlerts() {
+  try { localStorage.setItem(ALERT_STORAGE_KEY, JSON.stringify(RADAR.alerts.slice(0, 60))); } catch (_) {}
+}
+function loadSavedAlerts() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ALERT_STORAGE_KEY) || "null");
+    if (Array.isArray(raw)) RADAR.alerts = raw.slice(0, 60);
+  } catch (_) {}
+}
+
+// 1) High-Frequency 3-Second Tencent 5-Level Orderbook + Outer/Inner Batch Fetcher
+async function fetchTencentBatchOrderbook(codes) {
+  if (!codes.length) return;
+  const syms = codes.map(c => getTxPrefix(c) + c);
+  const hosts = ["https://qt.gtimg.cn", "https://sqt.gtimg.cn"];
+  for (let hIdx = 0; hIdx < hosts.length; hIdx++) {
+    const ok = await new Promise(resolve => {
+      const sc = document.createElement("script");
+      sc.charset = "gbk";
+      let done = false;
+      const fin = success => {
+        if (done) return; done = true; clearTimeout(tm);
+        try { sc.remove(); } catch (_) {}
+        resolve(success);
+      };
+      const tm = setTimeout(() => fin(false), 3200);
+      sc.onload = () => {
+        let hitAny = false;
+        codes.forEach(c => {
+          const sym = getTxPrefix(c) + c;
+          const raw = window["v_" + sym];
+          if (typeof raw !== "string" || !raw.includes("~")) return;
+          const p = raw.split("~");
+          if (p.length < 49) return;
+          const px = sf(p[3], 0), preC = sf(p[4], 0), op = sf(p[5], px);
+          if (px <= 0 && preC <= 0) return;
+          hitAny = true;
+          const vol = sf(p[6], 0), outerV = sf(p[7], 0), innerV = sf(p[8], 0);
+          const bids = [], asks = [];
+          let bidSum = 0, askSum = 0;
+          for (let i = 0; i < 5; i++) {
+            const bp = sf(p[9 + i * 2], 0), bv = sf(p[10 + i * 2], 0);
+            const ap = sf(p[19 + i * 2], 0), av = sf(p[20 + i * 2], 0);
+            bids.push({ px: bp, vol: bv });
+            asks.push({ px: ap, vol: av });
+            bidSum += bv;
+            askSum += av;
+          }
+          const hi = sf(p[33], px), lo = sf(p[34], px);
+          const amtWan = sf(p[37], 0), turn = sf(p[38], 0);
+          const floatMv = sf(p[44], 0), ztPx = sf(p[47], 0), dtPx = sf(p[48], 0), vr = sf(p[49], 1.0);
+          const chg = preC > 0 ? ((px - preC) / preC * 100) : sf(p[32], 0);
+          let vwap = (vol > 0 && amtWan > 0) ? ((amtWan * 10000) / (vol * 100)) : px;
+          if (preC > 0 && (vwap < preC * 0.65 || vwap > preC * 1.35)) vwap = (op + hi + lo + px) / 4;
+
+          const prevQ = RADAR.quotes[c];
+          const dOuter = prevQ && vol >= prevQ.vol ? Math.max(0, outerV - prevQ.outerV) : 0;
+          const dInner = prevQ && vol >= prevQ.vol ? Math.max(0, innerV - prevQ.innerV) : 0;
+          const ztSealWan = (ztPx > 0 && px >= ztPx - 0.005 && bids[0].px >= ztPx - 0.005) ? Math.round(bids[0].vol * 100 * ztPx / 10000) : 0;
+          const dtSealWan = (dtPx > 0 && px <= dtPx + 0.005 && asks[0].px > 0 && asks[0].px <= dtPx + 0.005) ? Math.round(asks[0].vol * 100 * dtPx / 10000) : 0;
+          const askWallWan = Math.round(asks.reduce((s, a) => s + (a.px > 0 ? a.vol * 100 * a.px : 0), 0) / 10000);
+          const bidWallWan = Math.round(bids.reduce((s, b) => s + (b.px > 0 ? b.vol * 100 * b.px : 0), 0) / 10000);
+
+          const hist = (prevQ && Array.isArray(prevQ.sealHist)) ? prevQ.sealHist.slice(-20) : [];
+          hist.push({ ts: Date.now(), px, ztSealWan, dtSealWan, bidSum, askSum, outerV, innerV });
+
+          RADAR.quotes[c] = {
+            code: c, name: (p[1] || c).trim(),
+            price: px > 0 ? px : preC, prevClose: preC, open: op > 0 ? op : px,
+            high: hi > 0 ? hi : px, low: lo > 0 ? lo : px, vwap: Math.round(vwap * 1000) / 1000,
+            vol, outerV, innerV, dOuter, dInner,
+            outerRatio: (outerV + innerV) > 0 ? Math.round(outerV / (outerV + innerV) * 1000) / 10 : 50,
+            bids, asks, bidSum, askSum,
+            weibi: (bidSum + askSum) > 0 ? Math.round((bidSum - askSum) / (bidSum + askSum) * 1000) / 10 : 0,
+            amtWan, turn, floatMv, ztPx, dtPx, vr,
+            ztSealWan, dtSealWan, askWallWan, bidWallWan,
+            chg: Math.round(chg * 100) / 100,
+            tsRaw: String(p[30] || ""),
+            sealHist: hist
+          };
+          const item = RADAR.pool.find(x => x.code === c);
+          if (item && p[1]) item.name = p[1].trim();
+        });
+        fin(hitAny);
+      };
+      sc.onerror = () => fin(false);
+      sc.src = hosts[hIdx] + "/q=" + syms.join(",") + "&_=" + Date.now();
+      document.head.appendChild(sc);
+    });
+    if (ok) break;
+  }
+}
+
+// 2) Eastmoney Minute-Level Price/VWAP (trends2) + Minute-Level Tiered Main/Medium/Small Flow (fflow/kline) + Self-Developed Split-Order Dark Flow Synthesis
+async function fetchStockMinuteMicrostructure(code) {
+  const secid = getEmSecid(code);
+  const sym = getTxPrefix(code) + code;
+
+  const [trRes, ffRes, ulRes] = await Promise.all([
+    jsonpReq("https://push2.eastmoney.com/api/qt/stock/trends2/get?fields1=f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13&fields2=f51,f52,f53,f54,f55,f56,f57,f58&secid=" + secid + "&ndays=1&iscr=0", "cb", 4000),
+    jsonpReq("https://push2.eastmoney.com/api/qt/stock/fflow/kline/get?lmt=0&klt=1&secid=" + secid + "&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56", "cb", 4000),
+    jsonpReq("https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f12,f14,f2,f3,f8,f10,f18,f62,f100,f164,f184&secids=" + secid, "cb", 3500)
+  ]);
+
+  let preC = (RADAR.quotes[code] && RADAR.quotes[code].prevClose) || 0;
+  const ulIt = ulRes && ulRes.data && Array.isArray(ulRes.data.diff) ? ulRes.data.diff[0] : null;
+  if (ulIt) {
+    if (sf(ulIt.f18, 0) > 0) preC = sf(ulIt.f18, preC);
+    if (RADAR.quotes[code]) {
+      RADAR.quotes[code].emMainWan = ulIt.f62 != null && ulIt.f62 !== "-" ? Math.round(Number(ulIt.f62) / 10000) : null;
+      RADAR.quotes[code].emMainPct = ulIt.f184 != null && ulIt.f184 !== "-" ? Number(ulIt.f184) : null;
+      RADAR.quotes[code].em5dWan = ulIt.f164 != null && ulIt.f164 !== "-" ? Math.round(Number(ulIt.f164) / 10000) : null;
+      RADAR.quotes[code].industry = (ulIt.f100 && ulIt.f100 !== "-") ? String(ulIt.f100).trim() : (RADAR.quotes[code].industry || "");
+      if (ulIt.f10 != null && ulIt.f10 !== "-") RADAR.quotes[code].vr = Number(ulIt.f10);
+    }
+  }
+
+  let times = [], opens = [], prices = [], highs = [], lows = [], vols = [], amtsWan = [], avgs = [];
+  if (trRes && trRes.data && Array.isArray(trRes.data.trends) && trRes.data.trends.length >= 3) {
+    if (sf(trRes.data.prePrice, 0) > 0) preC = sf(trRes.data.prePrice, preC);
+    trRes.data.trends.forEach(ln => {
+      const p = String(ln).split(",");
+      if (p.length < 8) return;
+      const hm = p[0].trim().slice(-5);
+      const op = sf(p[1], 0), cl = sf(p[2], 0), hi = sf(p[3], cl), lo = sf(p[4], cl);
+      const v = sf(p[5], 0), amtW = sf(p[6], 0) / 10000, vw = sf(p[7], cl);
+      if (cl <= 0) return;
+      times.push(hm); opens.push(op); prices.push(cl); highs.push(hi); lows.push(lo);
+      vols.push(v); amtsWan.push(amtW); avgs.push(vw > 0 ? vw : cl);
+    });
+  } else {
+    // Fallback to Tencent minute/query
+    const vn = "_frMin_" + sym + "_" + Math.floor(Math.random() * 1e5);
+    const qqObj = await new Promise(resolve => {
+      const sc = document.createElement("script");
+      let done = false;
+      const fin = v => { if (done) return; done = true; clearTimeout(tm); try { delete window[vn]; } catch (_) {} try { sc.remove(); } catch (_) {} resolve(v); };
+      const tm = setTimeout(() => fin(null), 3800);
+      sc.onload = () => fin(window[vn]);
+      sc.onerror = () => fin(null);
+      sc.src = "https://web.ifzq.gtimg.cn/appstock/app/minute/query?_var=" + vn + "&code=" + sym + "&_=" + Date.now();
+      document.head.appendChild(sc);
+    });
+    const node = qqObj && qqObj.data && qqObj.data[sym];
+    const arr = node && node.data && Array.isArray(node.data.data) ? node.data.data : [];
+    const qt = node && node.qt && Array.isArray(node.qt[sym]) ? node.qt[sym] : [];
+    if (sf(qt[4], 0) > 0) preC = sf(qt[4], preC);
+    let prevV = 0, prevA = 0;
+    arr.forEach(ln => {
+      const p = String(ln || "").trim().split(/\s+/);
+      if (p.length < 4) return;
+      const hm = p[0].slice(0, 2) + ":" + p[0].slice(2, 4);
+      const cl = sf(p[1], 0), cv = sf(p[2], 0), ca = sf(p[3], 0);
+      if (cl <= 0) return;
+      const mv = Math.max(0, cv - prevV), maW = Math.max(0, ca - prevA) / 10000;
+      prevV = cv; prevA = ca;
+      const vw = (cv > 0 && ca > 0) ? (ca / (cv * 100)) : cl;
+      times.push(hm); opens.push(cl); prices.push(cl); highs.push(cl); lows.push(cl);
+      vols.push(mv); amtsWan.push(maW); avgs.push(Math.round(vw * 1000) / 1000);
+    });
+  }
+
+  if (!times.length || preC <= 0) return;
+
+  // Map Eastmoney minute-by-minute tiered flows (f52=主力, f53=小单, f54=中单, f55=大单, f56=超大单)
+  const ffMap = {};
+  const ffKlines = (ffRes && ffRes.data && Array.isArray(ffRes.data.klines)) ? ffRes.data.klines : [];
+  ffKlines.forEach(ln => {
+    const p = String(ln).split(",");
+    if (p.length >= 6) {
+      const hm = p[0].trim().slice(-5);
+      ffMap[hm] = {
+        main: sf(p[1], 0) / 10000,
+        sml: sf(p[2], 0) / 10000,
+        med: sf(p[3], 0) / 10000,
+        big: sf(p[4], 0) / 10000,
+        sup: sf(p[5], 0) / 10000
+      };
+    }
+  });
+
+  // Synthesize Minute-by-Minute Explicit Main Curve & Self-Developed Split-Order Dark Flow Curve (自研拆单暗盘曲线)
+  const n = times.length;
+  const mainCum = new Array(n).fill(0);
+  const medCum = new Array(n).fill(0);
+  const darkCum = new Array(n).fill(0);
+  const netPulse = new Array(n).fill(0);
+
+  let lastM = 0, lastMed = 0, accDark = 0;
+  const meanAmtW = amtsWan.reduce((a, b) => a + b, 0) / Math.max(1, n);
+
+  for (let i = 0; i < n; i++) {
+    const hm = times[i];
+    const px = prices[i], prevPx = i > 0 ? prices[i - 1] : preC;
+    const hi = Math.max(highs[i], px, prevPx), lo = Math.min(lows[i], px, prevPx);
+    const vw = avgs[i] || px;
+    const amtW = amtsWan[i] || (vols[i] * px * 100 / 10000);
+
+    let curM = lastM, curMed = lastMed;
+    if (ffMap[hm]) {
+      curM = ffMap[hm].main;
+      curMed = ffMap[hm].med;
+    } else if (i > 0) {
+      const dirEst = px > prevPx ? 0.18 : (px < prevPx ? -0.18 : 0);
+      curM = lastM + amtW * dirEst;
+    }
+    const dMain = curM - lastM;
+    const dMed = curMed - lastMed;
+    lastM = curM;
+    lastMed = curMed;
+    mainCum[i] = Math.round(curM);
+    medCum[i] = Math.round(curMed);
+
+    // Lee-Ready + Kyle's Lambda Split-Order Absorption Estimator:
+    // Detects hidden TWAP/Iceberg buying (price climbs/holds VWAP while explicit big orders dump)
+    // AND hidden passive selling (price stalls/drops below upper shadow on high volume while explicit big orders yank)
+    const span = Math.max(hi - lo, preC * 0.0025);
+    const dirP = Math.max(-1, Math.min(1, (px - prevPx) / span));
+    const clv = hi > lo ? (((px - lo) - (hi - px)) / (hi - lo)) : (px >= prevPx ? 0.3 : -0.3);
+    const vwBias = Math.max(-0.6, Math.min(0.6, (px - vw) / (preC * 0.015)));
+    const microAct = amtW * (0.52 * dirP + 0.28 * clv + 0.20 * vwBias) * 0.42;
+
+    // Residual split-order flow = active tape absorption + medium iceberg bucket - explicit flashy block print
+    let dDark = 0.58 * microAct + 0.42 * dMed;
+    // High-volume stall penalty (放量滞涨/冲高回落暗出照妖镜):
+    if (amtW > meanAmtW * 1.9 && px <= prevPx && px < hi - preC * 0.002) {
+      dDark -= amtW * 0.22;
+    }
+    // Low-volume resilient support bonus (卖压衰竭暗盘承接):
+    if (dMain < 0 && px >= prevPx && px >= vw * 0.999) {
+      dDark += Math.min(Math.abs(dMain) * 0.55, amtW * 0.28);
+    }
+    accDark += dDark;
+    darkCum[i] = Math.round(accDark);
+    netPulse[i] = Math.round(dMain + dDark);
+  }
+
+  RADAR.intraday[code] = {
+    preClose: preC, times, opens, prices, highs, lows, vols, amtsWan, avgs,
+    mainCum, medCum, darkCum, netPulse
+  };
+}
+
+// 3) Sector Real-Time Rank & 7x24 Black Swan Loader
+async function fetchSectorAndSwanContext() {
+  const secRes = await jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=15&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f14,f3,f62,f104,f105", "cb", 3800);
+  const coldRes = await jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=8&po=0&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f14,f3,f62", "cb", 3800);
+  const hotDiff = (secRes && secRes.data && Array.isArray(secRes.data.diff)) ? secRes.data.diff : [];
+  const coldDiff = (coldRes && coldRes.data && Array.isArray(coldRes.data.diff)) ? coldRes.data.diff : [];
+  if (hotDiff.length) {
+    RADAR.hotSectors = hotDiff.slice(0, 6).map(x => ({
+      name: String(x.f14 || "").trim(),
+      pct: sf(x.f3, 0),
+      flowYi: Math.round(sf(x.f62, 0) / 1e8 * 10) / 10
+    })).filter(x => x.name);
+  }
+  if (coldDiff.length) {
+    RADAR.coldSectors = coldDiff.slice(0, 3).map(x => ({
+      name: String(x.f14 || "").trim(),
+      pct: sf(x.f3, 0)
+    })).filter(x => x.name);
+  }
+  renderSectorStrip();
+
+  try {
+    const nr = await fetch("./news_radar.json?_=" + Date.now(), { cache: "no-store" });
+    if (nr.ok) {
+      const nj = await nr.json();
+      const items = Array.isArray(nj.items) ? nj.items : [];
+      items.forEach(it => {
+        if (it.kind === "black_swan" && Array.isArray(it.affected)) {
+          it.affected.forEach(af => {
+            if (af.code) RADAR.blackSwans[String(af.code)] = it.kw || it.title || "突发利空黑天鹅";
+          });
+        }
+      });
+    }
+  } catch (_) {}
+}
+
+function renderSectorStrip() {
+  const el = document.getElementById("sectorStrip");
+  if (!el || !RADAR.hotSectors.length) return;
+  const hHtml = RADAR.hotSectors.map((s, idx) =>
+    `<span class="sec-pill hot">🔥#${idx + 1} ${esc(s.name)} ${s.pct >= 0 ? "+" : ""}${s.pct.toFixed(2)}%${s.flowYi ? " (" + (s.flowYi > 0 ? "+" : "") + s.flowYi + "亿)" : ""}</span>`
+  ).join("");
+  const cHtml = RADAR.coldSectors.map(s =>
+    `<span class="sec-pill cold">❄️退潮 ${esc(s.name)} ${s.pct.toFixed(2)}%</span>`
+  ).join("");
+  el.innerHTML = `<span style="font-weight:900;color:var(--gold);">🧭 主线风向标：</span>${hHtml}${cHtml}`;
+}
+
+// 4) Institutional Microstructure Intent Classifier (Strictly Causal at Minute Index `endIdx`!)
+// Evaluates ANY stock across -20%..+20% without lookahead bias!
+function evaluateCausalIntent(code, endIdx = -1) {
+  const q = RADAR.quotes[code] || {};
+  const idata = RADAR.intraday[code];
+  const item = RADAR.pool.find(x => x.code === code) || { code, name: q.name || code, cost: 0 };
+  const board = getBoardLimit(code, q.name || item.name);
+  const lim = board.limit; // 10, 20, 30, 5
+  const scale = lim >= 19 ? 1.85 : 1.0;
+  const swanReason = RADAR.blackSwans[code] || "";
+
+  if (!idata || !idata.times.length) {
+    const chg0 = sf(q.chg, 0);
+    return {
+      ready: false, regime: "LOADING", tone: "wait", kind: "WAIT",
+      badge: "⏳ 正在采样逐分订单流…",
+      action: "等待分时与主力曲线对齐",
+      reason: "正在连接东财逐分主力与腾讯五档盘口…",
+      px: sf(q.price, 0), vwap: sf(q.vwap, 0), chg: chg0, vel3m: 0,
+      mainNow: sf(q.emMainWan, 0), main15m: 0, darkNow: 0, dark15m: 0
+    };
+  }
+
+  const maxIdx = idata.times.length - 1;
+  const idx = (endIdx >= 0 && endIdx <= maxIdx) ? endIdx : maxIdx;
+  const isReplay = idx < maxIdx;
+  const hm = idata.times[idx] || "";
+  const hmMins = (() => { const m = hm.match(/(\d{2}):(\d{2})/); return m ? (+m[1] * 60 + +m[2]) : 600; })();
+
+  const preC = idata.preClose;
+  const px = isReplay ? idata.prices[idx] : (q.price > 0 ? q.price : idata.prices[idx]);
+  const vwap = idata.avgs[idx] || q.vwap || px;
+  const openPx = idata.opens[0] || q.open || px;
+  const openPct = preC > 0 ? ((openPx - preC) / preC * 100) : 0;
+  const chg = preC > 0 ? ((px - preC) / preC * 100) : 0;
+  const vwapDiffPct = vwap > 0 ? ((px - vwap) / vwap * 100) : 0;
+
+  let dayHigh = -Infinity, dayLow = Infinity, highIdx = 0, lowIdx = 0, cumAmtW = 0;
+  for (let k = 0; k <= idx; k++) {
+    if (idata.highs[k] > dayHigh) { dayHigh = idata.highs[k]; highIdx = k; }
+    if (idata.lows[k] < dayLow) { dayLow = idata.lows[k]; lowIdx = k; }
+    cumAmtW += idata.amtsWan[k] || 0;
+  }
+  if (!isReplay && q.high > dayHigh) dayHigh = q.high;
+  if (!isReplay && q.low > 0 && q.low < dayLow) dayLow = q.low;
+
+  const highPct = preC > 0 ? ((dayHigh - preC) / preC * 100) : chg;
+  const lowPct = preC > 0 ? ((dayLow - preC) / preC * 100) : chg;
+  const reboundFromLowPct = dayLow > 0 ? ((px - dayLow) / dayLow * 100) : 0;
+  const dropFromHighPct = dayHigh > 0 ? ((px - dayHigh) / dayHigh * 100) : 0;
+
+  // 3-min, 5-min, 15-min marginal slopes (核心：看增量斜率，绝不吃上午累计老本！)
+  const i3 = Math.max(0, idx - 3), i5 = Math.max(0, idx - 5), i15 = Math.max(0, idx - 15);
+  const vel3m = idata.prices[i3] > 0 ? ((px - idata.prices[i3]) / idata.prices[i3] * 100) : 0;
+  const mainNow = idata.mainCum[idx] || 0;
+  const darkNow = idata.darkCum[idx] || 0;
+  const main5m = mainNow - (idata.mainCum[i5] || 0);
+  const dark5m = darkNow - (idata.darkCum[i5] || 0);
+  const main15m = mainNow - (idata.mainCum[i15] || 0);
+  const dark15m = darkNow - (idata.darkCum[i15] || 0);
+  const amt5m = idata.amtsWan.slice(i5, idx + 1).reduce((a, b) => a + b, 0);
+  const amt15m = idata.amtsWan.slice(i15, idx + 1).reduce((a, b) => a + b, 0);
+  const avgMinAmt = cumAmtW / Math.max(1, idx + 1);
+  const volBurst5m = avgMinAmt > 0 ? (amt5m / (avgMinAmt * Math.max(1, idx - i5 + 1))) : 1.0;
+
+  // Consecutive minutes below VWAP
+  let belowVwapMins = 0;
+  for (let k = idx; k >= 0; k--) {
+    if (idata.prices[k] < idata.avgs[k] * 0.9988) belowVwapMins++;
+    else break;
+  }
+
+  // Check Higher-Low (回调不破新低) & Lower-High (反弹不创新高)
+  const recentLow5 = Math.min(...idata.lows.slice(i5, idx + 1));
+  const higherLowOk = idx > lowIdx + 3 && recentLow5 > dayLow * 1.002;
+  const lowerHighStall = idx > highIdx + 8 && px < dayHigh * 0.988;
+
+  // Orderbook seal & outer/inner metrics (live or inferred on replay)
+  const ztPx = q.ztPx > 0 ? q.ztPx : Math.round(preC * (1 + lim / 100) * 100) / 100;
+  const dtPx = q.dtPx > 0 ? q.dtPx : Math.round(preC * (1 - lim / 100) * 100) / 100;
+  const isAtZt = ztPx > 0 && px >= ztPx - 0.01;
+  const isAtDt = dtPx > 0 && px <= dtPx + 0.01;
+  const touchedDt = dtPx > 0 && dayLow <= dtPx * 1.003;
+  const outerRatio = isReplay ? (50 + Math.max(-30, Math.min(30, (main5m + dark5m) / Math.max(amt5m, 50) * 120))) : sf(q.outerRatio, 50);
+  const vr = sf(q.vr, 1.0);
+  const ind = q.industry || "";
+  const isHotSec = RADAR.hotSectors.some(s => ind && (s.name.includes(ind) || ind.includes(s.name)));
+
+  // Seal Depletion check for Limit-Up / Limit-Down
+  let ztSealDropWarn = false;
+  if (!isReplay && isAtZt && Array.isArray(q.sealHist) && q.sealHist.length >= 3) {
+    const maxRecentSeal = Math.max(...q.sealHist.map(h => h.ztSealWan || 0));
+    if (maxRecentSeal >= 3000 && q.ztSealWan < maxRecentSeal * 0.42) ztSealDropWarn = true;
+  }
+
+  let regime = "NEUTRAL_WATCH", tone = "wait", kind = "WAIT";
+  let badge = "⚪ 多空均衡·观察承接", action = "等待明确边际资金拐点，不盲目出手", reason = "";
+
+  // ==================== REGIME 0: 硬黑天鹅一票否决 ====================
+  if (swanReason) {
+    regime = "BLACK_SWAN_VETO"; tone = "sell"; kind = "SELL";
+    badge = "🦢 硬黑天鹅·严禁接刀";
+    action = "空仓严禁抄底撬板！持仓优先反抽离场避险";
+    reason = `命中7×24突发硬雷【${swanReason}】：任何跌停买单均属自救诱多，一票否决。`;
+  }
+  // ==================== REGIME 1: 涨停封板守护 & 封单骤减防炸预警 ====================
+  else if (isAtZt) {
+    if (ztSealDropWarn || (!isReplay && q.ztSealWan > 0 && q.ztSealWan < 1200)) {
+      regime = "ZT_SEAL_DECAY_WARN"; tone = "warn"; kind = "SELL";
+      badge = "⚡ 涨停封单骤减·防炸板";
+      action = "持仓紧盯买一封单，若炸板放量不回封立即兑现锁利！";
+      reason = `现价封涨停(${px.toFixed(2)})，但买一封单仅剩 ${q.ztSealWan}万（明显衰减），谨防板上偷撤买单炸板。`;
+    } else {
+      regime = "SEALED_LIMIT_UP_GUARD"; tone = "buy"; kind = "HOLD";
+      badge = "🐉 封死涨停锁仓" + (!isReplay && q.ztSealWan ? ` (封单${fmtWan(q.ztSealWan)})` : "");
+      action = "持仓安心锁仓吃次日溢价；空仓切勿在板上巨量分歧时盲排";
+      reason = `稳封涨停 ${px.toFixed(2)}（+${chg.toFixed(2)}%），近15分主力${fmtWan(main15m)} / 拆单暗盘${fmtWan(dark15m)}，锁筹良好。`;
+    }
+  }
+  // ==================== REGIME 2: 跌停板 & 深水核按钮 (-7% ~ -10%/-20%) 真撬板 vs 钓鱼诱多 ====================
+  else if (touchedDt || chg <= -lim * 0.75) {
+    const minReb = lim >= 19 ? 3.0 : 1.8;
+    const sealCleared = isReplay ? (!isAtDt) : (!isAtDt && sf(q.dtSealWan, 0) < 1500);
+    const strongSweep = (main5m + dark5m > 120) && volBurst5m >= 1.55 && outerRatio >= 54;
+    if (sealCleared && reboundFromLowPct >= minReb && higherLowOk && (dark5m > 0 || main5m > 0)) {
+      regime = "LIMIT_DOWN_PRY_BUY"; tone = "buy"; kind = "BUY";
+      badge = "🟢 跌停真撬板·血筹核吸";
+      action = `轻仓右侧试错上车（铁律：跌破前低 ${dayLow.toFixed(2)} 次日无条件止损）`;
+      reason = `曾探深水 ${lowPct.toFixed(1)}%(${dayLow.toFixed(2)})，现跌停卖压已瓦解并放量拉起 +${reboundFromLowPct.toFixed(2)}%（5分爆量${volBurst5m.toFixed(1)}x · 近5分净吸${fmtWan(main5m + dark5m)} · 二次回踩不封死），恐慌血筹被主动扫走。`;
+    } else if (isAtDt || (touchedDt && reboundFromLowPct < minReb)) {
+      regime = "LIMIT_DOWN_TRAP"; tone = "sell"; kind = "SELL";
+      badge = "☠️ 跌停钓鱼漏单·禁接飞刀";
+      action = "严禁左侧挂跌停抄底！持仓若遇微开无量反抽果断逃命";
+      reason = `深水极弱(${chg.toFixed(2)}%)${!isReplay && q.dtSealWan > 0 ? " · 跌停卖一封单仍有 " + fmtWan(q.dtSealWan) : ""}，反弹无量(<${minReb}%)属主力开板漏单钓鱼("老乡别走")，左侧接刀次日极易核按钮闷杀。`;
+    } else if (strongSweep && reboundFromLowPct >= minReb * 0.75) {
+      regime = "DEEP_WATER_SWEEP_WATCH"; tone = "warn"; kind = "WAIT";
+      badge = "🟡 深水爆量抢筹·等站稳确认";
+      action = "已有大单进场撬动，等回踩不破前低且站稳5分均线再动手";
+      reason = `从最低 ${dayLow.toFixed(2)} 反弹 +${reboundFromLowPct.toFixed(2)}%，5分钟资金脉冲 ${fmtWan(main5m + dark5m)}，观察二次回踩承接。`;
+    } else {
+      regime = "DEEP_DROP_WEAK"; tone = "sell"; kind = "SELL";
+      badge = "🔴 深水单边杀跌·观望避险";
+      action = "空仓管住手不抄半山腰；持仓按破位纪律止损";
+      reason = `全天压在均价黄线(${vwap.toFixed(2)})下方单边走弱，近15分资金 ${fmtWan(main15m + dark15m)}，无明确止跌承接。`;
+    }
+  }
+  // ==================== REGIME 3: 水上 +6.5%~+9.6% (20cm +13%~+19%) 临板真点火扫板 vs 冲板骗炮 ====================
+  else if (chg >= lim * 0.65 || highPct >= lim * 0.68) {
+    const minVel = lim >= 19 ? 3.5 : 2.0;
+    const isNearHigh = px >= dayHigh * 0.991;
+    const askLight = isReplay ? true : (q.askWallWan <= Math.max(cumAmtW * 0.06, 2500));
+    const flowConfirm = (main5m + dark5m > 80) && (dark15m >= -100) && outerRatio >= 55;
+
+    if (chg >= lim * 0.68 && isNearHigh && px >= vwap && vel3m >= minVel && flowConfirm && askLight && hmMins <= 14 * 60 + 25) {
+      regime = "HIGH_IGNITION_SWEEP_BUY"; tone = "buy"; kind = "BUY";
+      badge = `🚀 +${chg.toFixed(1)}%临板真点火·扫板跟随`;
+      action = `强势突破前高冲板（3分涨速+${vel3m.toFixed(1)}%），可半路/排板跟随（不封板次日高抛）`;
+      reason = `火箭攻击角放量突破日内新高 ${dayHigh.toFixed(2)}，稳站均价线(${vwap.toFixed(2)})，近5分主力+暗盘急扫 ${fmtWan(main5m + dark5m)}（外盘主买${outerRatio.toFixed(0)}%${!isReplay ? " · 五档卖压仅" + fmtWan(q.askWallWan) : ""}${isHotSec ? " · 🔥主线板块共振" : ""}），属真金扫板点火！`;
+    } else if (lowerHighStall && (dark15m < -150 || main15m < -200 || (openPct >= 4.5 && hmMins >= 10 * 60 + 30) || dropFromHighPct <= -2.2 * scale)) {
+      regime = "HIGH_BOARD_FAKE_TRAP"; tone = "sell"; kind = "SELL";
+      badge = "🚨 高位冲板骗炮·禁追快跑";
+      action = "空仓严禁在+6%~+9%追高防天地板！持仓立即逢高止盈落袋";
+      reason = `曾冲高 +${highPct.toFixed(1)}%(${dayHigh.toFixed(2)}) 迟迟封不上板，回落 ${dropFromHighPct.toFixed(2)}% 且高点下移，近15分主力/暗盘边际净吐 ${fmtWan(main15m + dark15m)}，典型高位拉高诱多派发！`;
+    } else {
+      regime = "HIGH_PLATFORM_LOCK"; tone = "warn"; kind = "WAIT";
+      badge = `🔥 高位强势换手 (+${chg.toFixed(1)}%)`;
+      action = "持仓守均价黄线格局等封板；空仓不追横盘，等二次放量破前高点火";
+      reason = `高位站稳均价黄线 ${vwap.toFixed(2)} 上方消化获利盘（距日高 ${dropFromHighPct.toFixed(1)}% · 近15分资金 ${fmtWan(main15m + dark15m)}）。`;
+    }
+  }
+  // ==================== REGIME 4: 专治“上午红盘、下午变绿”——红盘明拉暗出提前吹哨 ====================
+  else if (chg > 0.2 && (
+    (lowerHighStall && (dark15m < -180 || (main15m + dark15m < -320)) && (vr >= 1.65 || idx >= 45)) ||
+    (openPct >= 2.0 && hmMins >= 10 * 60 && highPct >= 3.0 && dropFromHighPct <= -1.8 && (dark15m < -100 || mainNow < -800)) ||
+    (px >= vwap && mainNow < -1500 && dark15m <= -80 && lowerHighStall)
+  )) {
+    regime = "RED_PUMP_DARK_DUMP"; tone = "sell"; kind = "SELL";
+    badge = "🚨 红盘明拉暗出·提前减半";
+    action = "空仓100%严禁追红盘(防T+1下午翻绿闷杀)！持仓趁红盘先减半锁利";
+    reason = `⚠️提前吹哨：表面仍处红盘(+${chg.toFixed(2)}%)，但自高点 ${dayHigh.toFixed(2)} 回落不创新高，量比${vr.toFixed(1)}x放量滞涨，且近15分钟边际资金已悄悄转负(${fmtWan(main15m + dark15m)}，明盘累计${fmtWan(mainNow)}/暗盘斜率走弱)，严防午后翻脸跳水！`;
+  }
+  // ==================== REGIME 5: 资金翻脸 + 有效跌破分时均价黄线（清仓生死线） ====================
+  else if (
+    (belowVwapMins >= 5 && (dark15m < -180 || main15m < -260) && vwapDiffPct <= -0.35) ||
+    (openPct <= -3.0 && hmMins >= 10 * 60 && chg < 0 && belowVwapMins >= 10) ||
+    (openPct <= -2.0 && px <= openPx * 0.995 && belowVwapMins >= 6 && (main15m + dark15m < -150))
+  ) {
+    regime = "FLIP_BREAK_VWAP_SELL"; tone = "sell"; kind = "SELL";
+    badge = "🔴 资金翻脸破均线·果断离场";
+    action = "空仓严禁接刀；持仓趁反抽均价线不过果断清仓防瀑布杀";
+    reason = `股价已跌破分时均价黄线(${vwap.toFixed(2)})达 ${belowVwapMins} 分钟(${vwapDiffPct.toFixed(2)}%)，同时近15分钟主力+暗盘急吐 ${fmtWan(main15m + dark15m)}，多头防线失守！`;
+  }
+  // ==================== REGIME 6: 水下拆单暗吸（明洗暗吸黄金低吸点） ====================
+  else if (chg >= -6.5 * scale && chg <= 0.6 && darkNow > 120 && dark15m >= 60 && (px >= vwap * 0.997 || higherLowOk)) {
+    regime = "DEEP_DIP_DARK_SUCK"; tone = "buy"; kind = "BUY";
+    badge = "🟢 水下拆单暗吸·黄金低吸";
+    action = `贴均价线 ${vwap.toFixed(2)} 附近分批低吸（跌破日低 ${dayLow.toFixed(2)} 止损）`;
+    reason = `股价虽处水下浅绿(${chg.toFixed(2)}%)、明盘大单(${fmtWan(mainNow)})压盘洗浮筹，但自研拆单暗盘累计净吸 ${fmtWan(darkNow)}（近15分持续暗吸 ${fmtWan(dark15m)}），回调不破前低且紧贴均价线承接！`;
+  }
+  // ==================== REGIME 7: 低开深V夺均线 / 早盘堆量试盘抢筹 ====================
+  else if (
+    (openPct <= -1.5 && px >= vwap * 1.001 && higherLowOk && (main15m + dark15m > 160) && vel3m >= 0.4) ||
+    (hmMins <= 9 * 60 + 55 && openPct >= -1.0 && openPct <= 2.0 && chg >= 1.5 && chg < lim * 0.65 && px > vwap * 1.002 && (main5m + dark5m > 180) && volBurst5m >= 1.35)
+  ) {
+    regime = "V_REVERSAL_VWAP_BUY"; tone = "buy"; kind = "BUY";
+    badge = openPct <= -1.5 ? "🔥 深V洗盘夺均线·转强买点" : "🔥 早盘堆量抢筹·试盘启动";
+    action = `回踩分时均价黄线 ${vwap.toFixed(2)} 不破可右侧顺势跟进`;
+    reason = `分时重心持续上移站稳均价黄线(${vwap.toFixed(2)})上方，近15分钟主力与拆单暗盘双红共振净流入 ${fmtWan(main15m + dark15m)}${isHotSec ? "，叠加主线板块助攻" : ""}，恐慌抛压清洗完毕。`;
+  }
+  // ==================== REGIME 8: 缩量良性洗盘 ====================
+  else if (dropFromHighPct <= -1.0 && volBurst5m <= 0.62 && dark15m >= -90 && px >= dayLow * 1.004) {
+    regime = "BENIGN_SHRINK_WASH"; tone = "wait"; kind = "WAIT";
+    badge = "🌊 缩量良性洗盘·锁仓勿慌";
+    action = "持仓别被无量回落吓跑；空仓等放量重夺均价黄线再吸";
+    reason = `盘中回落但近5分钟量能骤缩至均量 ${(volBurst5m * 100).toFixed(0)}%，近15分暗盘仅微变 ${fmtWan(dark15m)}，主力底仓未动，属清洗浮筹。`;
+  }
+  // ==================== DEFAULT: 常态跟踪 ====================
+  else {
+    const biasTxt = px >= vwap ? `站均价线(${vwap.toFixed(2)})上方` : `压在均价线(${vwap.toFixed(2)})下方`;
+    reason = `现价 ${biasTxt}，明盘主力累计 ${fmtWan(mainNow)}（近15分${fmtWan(main15m)}），拆单暗盘累计 ${fmtWan(darkNow)}（近15分${fmtWan(dark15m)}）。`;
+  }
+
+  return {
+    ready: true, hm, isReplay, idx, maxIdx, board,
+    regime, tone, kind, badge, action, reason,
+    px, preC, vwap, vwapDiffPct, chg, vel3m, dayHigh, dayLow,
+    mainNow, main5m, main15m, darkNow, dark5m, dark15m,
+    outerRatio, weibi: sf(q.weibi, 0), vr, ztSealWan: sf(q.ztSealWan, 0), dtSealWan: sf(q.dtSealWan, 0),
+    isHotSec, swanReason
+  };
+}
+
+// 5) Real-Time Alert Transition Engine & Self-Verifying Accuracy Scoreboard
+const ALERTABLE_REGIMES = new Set([
+  "LIMIT_DOWN_PRY_BUY", "DEEP_DIP_DARK_SUCK", "V_REVERSAL_VWAP_BUY", "HIGH_IGNITION_SWEEP_BUY",
+  "RED_PUMP_DARK_DUMP", "HIGH_BOARD_FAKE_TRAP", "FLIP_BREAK_VWAP_SELL", "ZT_SEAL_DECAY_WARN", "BLACK_SWAN_VETO"
+]);
+
+function checkAndEmitTransitionAlert(code, prevV, curV) {
+  if (!curV || !curV.ready || curV.isReplay) return;
+  if (!ALERTABLE_REGIMES.has(curV.regime)) return;
+  if (prevV && prevV.regime === curV.regime) return;
+
+  // Deduplicate within 12 minutes for same code + regime
+  const nowMs = Date.now();
+  const recentDup = RADAR.alerts.find(a => a.code === code && a.regime === curV.regime && (nowMs - a.ts) < 12 * 60 * 1000);
+  if (recentDup) return;
+
+  const item = RADAR.pool.find(x => x.code === code) || {};
+  const nm = (RADAR.quotes[code] && RADAR.quotes[code].name) || item.name || code;
+  const isBuy = curV.kind === "BUY";
+  const now = new Date();
+  const hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0");
+
+  const rec = {
+    id: code + "_" + curV.regime + "_" + nowMs,
+    ts: nowMs,
+    hm: curV.hm || hm.slice(0, 5),
+    code, name: nm,
+    kind: isBuy ? "BUY" : "SELL",
+    regime: curV.regime,
+    badge: curV.badge,
+    trigPx: curV.px,
+    chgAtTrig: curV.chg,
+    reason: curV.reason
+  };
+  RADAR.alerts.unshift(rec);
+  RADAR.alerts = RADAR.alerts.slice(0, 60);
+  saveAlerts();
+
+  // Flash top banner
+  const fb = document.getElementById("flashBanner");
+  const ft = document.getElementById("flashText");
+  const fBtn = document.getElementById("flashInspectBtn");
+  if (fb && ft) {
+    ft.innerHTML = `<span style="color:var(--gold);">⚡ [${esc(rec.hm)} 实时信号触发]</span> <b>${esc(nm)}(${esc(code)})</b> 现价 <b>${curV.px.toFixed(2)}</b>(${curV.chg >= 0 ? "+" : ""}${curV.chg.toFixed(2)}%) → <b>${esc(curV.badge)}</b> ｜ ${esc(curV.action)}`;
+    if (fBtn) fBtn.onclick = () => openFocusModal(code);
+    fb.classList.add("show");
+  }
+
+  // Voice Broadcast
+  const cleanBadge = curV.badge.replace(/[^\u4e00-\u9fa5A-Za-z0-9+%-]/g, "");
+  speakAlert(`${nm}，现价${curV.px.toFixed(2)}，触发${cleanBadge}，${curV.action.slice(0, 22)}`, isBuy);
+}
+
+// 6) UI Rendering: Cards + Dual-Pane ECharts + Alert Scoreboard
+function setFilter(f) {
+  RADAR.filter = f;
+  ["all", "buy", "sell", "hold"].forEach(k => {
+    const b = document.getElementById("ft_" + k);
+    if (b) b.classList.toggle("active", k === f);
+  });
+  renderCardsGrid();
+}
+
+function disposeMiniCharts() {
+  Object.keys(RADAR.miniCharts).forEach(k => { try { RADAR.miniCharts[k].dispose(); } catch (_) {} });
+  RADAR.miniCharts = {};
+}
+
+function renderCardsGrid() {
+  const grid = document.getElementById("cardsGrid");
+  if (!grid) return;
+
+  let cntAll = RADAR.pool.length, cntBuy = 0, cntSell = 0, cntHold = 0;
+  RADAR.pool.forEach(it => {
+    const v = RADAR.verdicts[it.code];
+    if (it.cost > 0 || it.role === "HOLD") cntHold++;
+    if (v && v.kind === "BUY") cntBuy++;
+    if (v && v.kind === "SELL") cntSell++;
+  });
+  const setTxt = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = String(val); };
+  setTxt("cnt_all", cntAll); setTxt("cnt_buy", cntBuy); setTxt("cnt_sell", cntSell); setTxt("cnt_hold", cntHold);
+
+  const list = RADAR.pool.filter(it => {
+    const v = RADAR.verdicts[it.code];
+    if (RADAR.filter === "buy") return v && v.kind === "BUY";
+    if (RADAR.filter === "sell") return v && v.kind === "SELL";
+    if (RADAR.filter === "hold") return it.cost > 0 || it.role === "HOLD";
+    return true;
+  });
+
+  // Sort: Buy/Sell urgent alerts first, Holdings first, then change_pct
+  list.sort((a, b) => {
+    const va = RADAR.verdicts[a.code] || {}, vb = RADAR.verdicts[b.code] || {};
+    const pa = (a.cost > 0 ? 10 : 0) + (va.kind === "BUY" || va.kind === "SELL" ? 5 : 0);
+    const pb = (b.cost > 0 ? 10 : 0) + (vb.kind === "BUY" || vb.kind === "SELL" ? 5 : 0);
+    if (pb !== pa) return pb - pa;
+    return sf(vb.chg, 0) - sf(va.chg, 0);
+  });
+
+  disposeMiniCharts();
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:38px 16px;background:var(--card);border:1px dashed var(--border);border-radius:14px;color:var(--txt-3);font-size:13px;">当前筛选下暂无股票 · 可在顶部输入任意 6 位代码/简称或点「📥 导入持仓+入选池」实时监控</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(it => {
+    const c = it.code;
+    const q = RADAR.quotes[c] || {};
+    const v = RADAR.verdicts[c] || evaluateCausalIntent(c);
+    const nm = q.name || it.name || c;
+    const px = sf(v.px || q.price, 0);
+    const chg = sf(v.chg != null ? v.chg : q.chg, 0);
+    const toneCls = v.tone === "buy" ? "tone-buy" : (v.tone === "sell" ? "tone-sell" : (v.tone === "warn" ? "tone-warn" : ""));
+    const pillCls = v.tone === "buy" ? "buy" : (v.tone === "sell" ? "sell" : (v.tone === "warn" ? "warn" : "wait"));
+    const roleLbl = it.cost > 0 ? `💼持仓(${ ((px - it.cost) / it.cost * 100 >= 0 ? "+" : "") + ((px - it.cost) / it.cost * 100).toFixed(1) }%)` : (it.role === "PICK" ? "🎯入选池" : "⭐自选盯盘");
+    const vel = sf(v.vel3m, 0);
+    const sealOrWb = q.ztSealWan > 0 ? `涨停封单 ${fmtWan(q.ztSealWan)}` : (q.dtSealWan > 0 ? `跌停封单 ${fmtWan(q.dtSealWan)}` : `委比 ${sf(q.weibi, 0) >= 0 ? "+" : ""}${sf(q.weibi, 0).toFixed(0)}%`);
+
+    return `<article class="rcard ${toneCls} num">
+      <div class="rc-top">
+        <div class="rc-id">
+          <span class="rc-nm" onclick="openFocusModal('${esc(c)}')">${esc(nm)}</span>
+          <span class="rc-cd">${esc(c)}</span>
+          <span class="role-tag">${esc(roleLbl)}</span>
+          <span class="rc-px ${chg >= 0 ? 'up' : 'dn'}">${px > 0 ? px.toFixed(2) : '--'}</span>
+          <span class="rc-chg ${chg >= 0 ? 'up' : 'dn'}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span>
+          <span class="vel-tag" style="color:${vel >= 1.2 ? 'var(--up)' : (vel <= -1.2 ? 'var(--dn)' : 'var(--txt-3)')};">3分涨速 ${vel >= 0 ? '+' : ''}${vel.toFixed(2)}%</span>
+        </div>
+        <span class="intent-pill ${pillCls}" onclick="openFocusModal('${esc(c)}')" style="cursor:pointer;">${esc(v.badge)}</span>
+      </div>
+
+      <div class="m4-strip">
+        <div class="m4-box">
+          <div class="m4-k">东财明盘主力 (15分斜率)</div>
+          <div class="m4-v ${v.mainNow >= 0 ? 'up' : 'dn'}">${fmtWan(v.mainNow)}</div>
+          <div class="m4-s">近15分: <b class="${v.main15m >= 0 ? 'up' : 'dn'}">${fmtWan(v.main15m)}</b></div>
+        </div>
+        <div class="m4-box">
+          <div class="m4-k">自研拆单暗盘 (15分斜率)</div>
+          <div class="m4-v ${v.darkNow >= 0 ? 'up' : 'dn'}">${fmtWan(v.darkNow)}</div>
+          <div class="m4-s">近15分: <b class="${v.dark15m >= 0 ? 'up' : 'dn'}">${fmtWan(v.dark15m)}</b></div>
+        </div>
+        <div class="m4-box">
+          <div class="m4-k">五档盘口 / 主动外盘比</div>
+          <div class="m4-v" style="color:var(--gold);">${esc(sealOrWb)}</div>
+          <div class="m4-s">外盘主买: <b>${sf(v.outerRatio, 50).toFixed(0)}%</b> · 量比${sf(v.vr, 1).toFixed(1)}x</div>
+        </div>
+        <div class="m4-box">
+          <div class="m4-k">分时均价黄线 (VWAP)</div>
+          <div class="m4-v" style="color:${px >= v.vwap ? 'var(--dn)' : 'var(--up)'};">${v.vwap > 0 ? v.vwap.toFixed(2) : '--'}</div>
+          <div class="m4-s">${px >= v.vwap ? '🟢站上均线' : '🔴压均线下'} (${v.vwapDiffPct >= 0 ? '+' : ''}${sf(v.vwapDiffPct, 0).toFixed(2)}%)</div>
+        </div>
+      </div>
+
+      <div class="reason-strip">
+        <div><b class="act">⚡ 操作指令：${esc(v.action)}</b></div>
+        <div style="margin-top:2px;">🔍 微观依据：${esc(v.reason)}</div>
+      </div>
+
+      <div id="mchart_${esc(c)}" class="mini-chart" onclick="openFocusModal('${esc(c)}')"></div>
+
+      <div class="rc-foot">
+        <span>${esc((v.board && v.board.tag) || 'A股')} ${q.industry ? '· ' + esc(q.industry) : ''} · 额 ${fmtWan(q.amtWan)} · 换 ${sf(q.turn, 0).toFixed(1)}%</span>
+        <div class="rc-btns">
+          <button type="button" class="mini-btn" onclick="openFocusModal('${esc(c)}')">🕐 五档&逐分回放验真</button>
+          <button type="button" class="mini-btn" onclick="openCostEditor('${esc(c)}')">💼 成本</button>
+          <a class="mini-btn" href="./doctor.html?code=${esc(c)}">🩺 深诊</a>
+          <button type="button" class="mini-btn del" onclick="removeStock('${esc(c)}')">移除</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+
+  list.forEach(it => renderMiniDualChart(it.code));
+}
+
+function renderMiniDualChart(code) {
+  const dom = document.getElementById("mchart_" + code);
+  const idata = RADAR.intraday[code];
+  if (!dom || !idata || !idata.times.length || typeof echarts === "undefined") return;
+  const inst = echarts.init(dom);
+  RADAR.miniCharts[code] = inst;
+  const css = getComputedStyle(document.documentElement);
+  const bg = css.getPropertyValue("--chart-bg").trim() || "#080b12";
+  const ax = css.getPropertyValue("--chart-axis").trim() || "#94a3b8";
+  const sp = css.getPropertyValue("--chart-split").trim() || "rgba(148,163,184,0.12)";
+  const preC = idata.preClose;
+  const maxDev = Math.max(...idata.prices.map(p => Math.abs(p - preC)), preC * 0.012);
+
+  inst.setOption({
+    backgroundColor: bg, animation: false,
+    tooltip: { trigger: "axis", confine: true },
+    grid: [
+      { left: 44, right: 10, top: 10, height: "48%" },
+      { left: 44, right: 10, top: "66%", height: "24%" }
+    ],
+    xAxis: [
+      { type: "category", gridIndex: 0, data: idata.times, axisLabel: { show: false }, axisTick: { show: false } },
+      { type: "category", gridIndex: 1, data: idata.times, axisLabel: { color: ax, fontSize: 9, interval: Math.max(15, Math.floor(idata.times.length / 4)) } }
+    ],
+    yAxis: [
+      { gridIndex: 0, min: +(preC - maxDev * 1.12).toFixed(2), max: +(preC + maxDev * 1.12).toFixed(2), splitNumber: 3, splitLine: { lineStyle: { color: sp, type: "dashed" } }, axisLabel: { color: ax, fontSize: 9 } },
+      { gridIndex: 1, splitNumber: 2, splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 8.5, formatter: v => Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + "亿" : Math.round(v) + "万" } }
+    ],
+    series: [
+      {
+        name: "现价", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: idata.prices, showSymbol: false,
+        lineStyle: { width: 1.6, color: "#f8fafc" },
+        markLine: { silent: true, symbol: "none", data: [{ yAxis: preC, lineStyle: { color: "#64748b", type: "dashed", width: 1 }, label: { show: false } }] }
+      },
+      { name: "均价黄线", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: idata.avgs, showSymbol: false, lineStyle: { width: 1.3, color: "#f8cf5c" } },
+      { name: "自研拆单暗盘", type: "line", xAxisIndex: 1, yAxisIndex: 1, data: idata.darkCum, showSymbol: false, lineStyle: { width: 1.7, color: "#ff4d5a" }, areaStyle: { color: "rgba(255,77,90,0.10)" } },
+      { name: "东财明盘主力", type: "line", xAxisIndex: 1, yAxisIndex: 1, data: idata.mainCum, showSymbol: false, lineStyle: { width: 1.3, color: "#38bdf8" } }
+    ]
+  });
+}
+
+function renderAlertScoreboard() {
+  const box = document.getElementById("alertStreamBox");
+  const sumEl = document.getElementById("accSummary");
+  if (!box) return;
+  if (!RADAR.alerts.length) {
+    box.innerHTML = `<div style="text-align:center;padding:18px;color:var(--txt-3);font-size:12px;">暂无盘中触发记录 · 打开页面期间一旦出现真撬板、水下暗吸、+8%真点火或红盘暗出诱多，将在此自动建档并实时核算准确率</div>`;
+    return;
+  }
+
+  let verifiedCnt = 0, hitOkCnt = 0;
+  const html = RADAR.alerts.map(a => {
+    const q = RADAR.quotes[a.code];
+    const curPx = q && q.price > 0 ? q.price : a.trigPx;
+    const diffPct = a.trigPx > 0 ? ((curPx - a.trigPx) / a.trigPx * 100) : 0;
+    let verTxt = "⏳ 实时跟踪中";
+    let verCol = "var(--txt-3)";
+    if (Math.abs(diffPct) >= 0.15) {
+      verifiedCnt++;
+      if (a.kind === "BUY") {
+        if (diffPct > 0) { hitOkCnt++; verTxt = `✅ 触发后涨 +${diffPct.toFixed(2)}%`; verCol = "var(--up)"; }
+        else { verTxt = `⚠️ 触发后回撤 ${diffPct.toFixed(2)}%`; verCol = "var(--dn)"; }
+      } else {
+        if (diffPct < 0) { hitOkCnt++; verTxt = `✅ 成功提前避险 ${Math.abs(diffPct).toFixed(2)}%`; verCol = "var(--dn)"; }
+        else { verTxt = `⚠️ 吹哨后续涨 +${diffPct.toFixed(2)}%`; verCol = "var(--warn)"; }
+      }
+    }
+    return `<div class="al-row ${a.kind === 'BUY' ? 'buy' : 'sell'} num" onclick="openFocusModal('${esc(a.code)}')" style="cursor:pointer;">
+      <div>
+        <span style="color:var(--gold);font-weight:900;">[${esc(a.hm)}]</span>
+        <b>${esc(a.name)}(${esc(a.code)})</b>
+        <span style="margin-left:4px;font-weight:900;color:${a.kind === 'BUY' ? 'var(--dn)' : 'var(--up)'};">${esc(a.badge)}</span>
+        <span style="color:var(--txt-3);margin-left:6px;">触发价 ${Number(a.trigPx).toFixed(2)} → 现价 ${curPx.toFixed(2)}</span>
+      </div>
+      <div style="font-weight:900;color:${verCol};">${esc(verTxt)}</div>
+    </div>`;
+  }).join("");
+  box.innerHTML = html;
+
+  if (sumEl && verifiedCnt > 0) {
+    const acc = (hitOkCnt / verifiedCnt * 100).toFixed(1);
+    sumEl.innerHTML = `累计记录 <b>${RADAR.alerts.length}</b> 条信号 ｜ 已走出振幅验证 <b>${verifiedCnt}</b> 条 → 方向准确 <b>${hitOkCnt}</b> 条（实测有效率 <b style="color:var(--gold);">${acc}%</b>，零删改客观记录）`;
+  }
+}
+
+// 7) Focus Modal: 5-Level Orderbook + Zero-Lookahead Minute-by-Minute Replay Slider
+function openFocusModal(code) {
+  const c = String(code || "").trim();
+  if (!c) return;
+  RADAR.focusCode = c;
+  RADAR.replayIdx = -1;
+  stopAutoReplay();
+  const m = document.getElementById("focusModal");
+  if (m) m.classList.add("show");
+  const idata = RADAR.intraday[c];
+  const sl = document.getElementById("replaySlider");
+  if (sl && idata && idata.times.length) {
+    sl.min = "3";
+    sl.max = String(idata.times.length - 1);
+    sl.value = String(idata.times.length - 1);
+  }
+  renderFocusModalContent();
+}
+function closeFocusModal() {
+  stopAutoReplay();
+  const m = document.getElementById("focusModal");
+  if (m) m.classList.remove("show");
+  RADAR.focusCode = "";
+}
+function onReplayScrub(val) {
+  const idx = parseInt(val, 10);
+  const idata = RADAR.intraday[RADAR.focusCode];
+  if (!idata || isNaN(idx)) return;
+  RADAR.replayIdx = idx >= idata.times.length - 1 ? -1 : idx;
+  renderFocusModalContent();
+}
+function resetReplayLatest() {
+  stopAutoReplay();
+  RADAR.replayIdx = -1;
+  const idata = RADAR.intraday[RADAR.focusCode];
+  const sl = document.getElementById("replaySlider");
+  if (sl && idata) sl.value = String(idata.times.length - 1);
+  renderFocusModalContent();
+}
+function stopAutoReplay() {
+  if (RADAR.replayTimer) { clearInterval(RADAR.replayTimer); RADAR.replayTimer = null; }
+  const b = document.getElementById("btnAutoPlay");
+  if (b) b.textContent = "▶️ 自动回放全天";
+}
+function toggleAutoReplay() {
+  if (RADAR.replayTimer) { stopAutoReplay(); return; }
+  const idata = RADAR.intraday[RADAR.focusCode];
+  if (!idata || idata.times.length < 10) return;
+  if (RADAR.replayIdx < 0 || RADAR.replayIdx >= idata.times.length - 2) RADAR.replayIdx = 5;
+  const b = document.getElementById("btnAutoPlay");
+  if (b) b.textContent = "⏸️ 暂停回放";
+  RADAR.replayTimer = setInterval(() => {
+    const curData = RADAR.intraday[RADAR.focusCode];
+    if (!curData) return stopAutoReplay();
+    RADAR.replayIdx += 3;
+    if (RADAR.replayIdx >= curData.times.length - 1) {
+      RADAR.replayIdx = -1;
+      stopAutoReplay();
+    }
+    const sl = document.getElementById("replaySlider");
+    if (sl) sl.value = String(RADAR.replayIdx < 0 ? curData.times.length - 1 : RADAR.replayIdx);
+    renderFocusModalContent();
+  }, 420);
+}
+
+function renderFocusModalContent() {
+  const c = RADAR.focusCode;
+  if (!c) return;
+  const q = RADAR.quotes[c] || {};
+  const idata = RADAR.intraday[c];
+  const v = evaluateCausalIntent(c, RADAR.replayIdx);
+
+  const titleEl = document.getElementById("focusTitle");
+  if (titleEl) {
+    titleEl.innerHTML = `${esc(q.name || c)} <span class="num" style="font-size:12.5px;color:var(--txt-3);">${esc(c)}</span> · <span class="num ${v.chg >= 0 ? 'up' : 'dn'}">${v.px > 0 ? v.px.toFixed(2) : '--'} (${v.chg >= 0 ? '+' : ''}${v.chg.toFixed(2)}%)</span>`;
+  }
+  const lbl = document.getElementById("replayTimeLbl");
+  if (lbl) lbl.textContent = v.isReplay ? `${v.hm} 当刻因果裁决 (无未来数据)` : `${v.hm || '最新'} 实时裁决`;
+
+  const vb = document.getElementById("focusVerdictBanner");
+  if (vb) {
+    vb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <b style="font-size:13px;color:var(--gold-2);">${esc(v.badge)} ｜ ${esc(v.action)}</b>
+      <span class="num" style="font-size:11px;color:var(--txt-3);">15分明盘斜率 ${fmtWan(v.main15m)} · 15分暗盘斜率 ${fmtWan(v.dark15m)}</span>
+    </div>
+    <div style="margin-top:4px;">${esc(v.reason)}</div>`;
+  }
+
+  // Render 5-Level Orderbook
+  const obEl = document.getElementById("focusOrderbook");
+  if (obEl) {
+    const asks = Array.isArray(q.asks) ? q.asks.slice().reverse() : [];
+    const bids = Array.isArray(q.bids) ? q.bids : [];
+    const maxV = Math.max(1, ...asks.map(a => a.vol), ...bids.map(b => b.vol));
+    const askHtml = asks.map((a, idx) => {
+      const lv = 5 - idx;
+      const w = Math.round(a.vol / maxV * 100);
+      return `<div class="ob-row num"><span style="color:var(--txt-3);">卖${lv}</span><b class="${a.px >= q.prevClose ? 'up' : 'dn'}">${a.px > 0 ? a.px.toFixed(2) : '--'}</b><span style="text-align:right;">${a.vol || '--'}</span><span class="ob-bar" style="width:${w}%;background:#22e58b;"></span></div>`;
+    }).join("");
+    const bidHtml = bids.map((b, idx) => {
+      const lv = idx + 1;
+      const w = Math.round(b.vol / maxV * 100);
+      return `<div class="ob-row num"><span style="color:var(--txt-3);">买${lv}</span><b class="${b.px >= q.prevClose ? 'up' : 'dn'}">${b.px > 0 ? b.px.toFixed(2) : '--'}</b><span style="text-align:right;">${b.vol || '--'}</span><span class="ob-bar" style="width:${w}%;background:#ff4d5a;"></span></div>`;
+    }).join("");
+    obEl.innerHTML = `
+      <div style="font-weight:900;color:var(--gold);padding-bottom:4px;border-bottom:1px dashed var(--border-sub);display:flex;justify-content:space-between;">
+        <span>⚡ 腾讯3秒实时五档盘口</span><span>委比 ${sf(q.weibi, 0) >= 0 ? '+' : ''}${sf(q.weibi, 0).toFixed(1)}%</span>
+      </div>
+      <div style="padding:4px 0;">${askHtml || '<div style="color:var(--txt-3);padding:8px 0;">等待五档卖盘…</div>'}</div>
+      <div style="padding:5px 6px;background:var(--card-2);border-radius:6px;display:flex;justify-content:space-between;font-weight:900;" class="num">
+        <span>均价 ${sf(v.vwap, 0).toFixed(2)}</span>
+        <span>外盘 ${sf(q.outerRatio, 50).toFixed(0)}% vs 内盘 ${(100 - sf(q.outerRatio, 50)).toFixed(0)}%</span>
+      </div>
+      <div style="padding:4px 0;">${bidHtml || '<div style="color:var(--txt-3);padding:8px 0;">等待五档买盘…</div>'}</div>
+      <div style="font-size:10.5px;color:var(--txt-3);padding-top:4px;border-top:1px dashed var(--border-sub);" class="num">
+        卖五压墙: <b>${fmtWan(q.askWallWan)}</b> ｜ 买五托单: <b>${fmtWan(q.bidWallWan)}</b><br>
+        涨停价: <b class="up">${sf(q.ztPx, 0).toFixed(2)}</b> ｜ 跌停价: <b class="dn">${sf(q.dtPx, 0).toFixed(2)}</b>
+      </div>
+    `;
+  }
+
+  // Render Big Dual-Pane Chart sliced up to replayIdx
+  const chDom = document.getElementById("focusBigChart");
+  if (!chDom || !idata || !idata.times.length || typeof echarts === "undefined") return;
+  if (!RADAR.focusChart) RADAR.focusChart = echarts.init(chDom);
+  const cut = (RADAR.replayIdx >= 0 ? RADAR.replayIdx : idata.times.length - 1) + 1;
+  const tArr = idata.times.slice(0, cut);
+  const pArr = idata.prices.slice(0, cut);
+  const aArr = idata.avgs.slice(0, cut);
+  const dArr = idata.darkCum.slice(0, cut);
+  const mArr = idata.mainCum.slice(0, cut);
+  const pulseArr = idata.netPulse.slice(0, cut).map(val => ({ value: val, itemStyle: { color: val >= 0 ? "rgba(255,77,90,0.55)" : "rgba(34,229,139,0.55)" } }));
+
+  const css = getComputedStyle(document.documentElement);
+  const bg = css.getPropertyValue("--chart-bg").trim() || "#080b12";
+  const ax = css.getPropertyValue("--chart-axis").trim() || "#94a3b8";
+  const sp = css.getPropertyValue("--chart-split").trim() || "rgba(148,163,184,0.12)";
+  const preC = idata.preClose;
+  const maxDev = Math.max(...pArr.map(p => Math.abs(p - preC)), preC * 0.012);
+
+  RADAR.focusChart.setOption({
+    backgroundColor: bg, animation: false,
+    tooltip: { trigger: "axis", confine: true },
+    legend: { top: 2, textStyle: { color: ax, fontSize: 10.5 }, data: ["分时现价", "均价黄线", "自研拆单暗盘", "东财明盘主力", "分钟边际脉冲"] },
+    grid: [
+      { left: 50, right: 14, top: 28, height: "45%" },
+      { left: 50, right: 14, top: "77%", height: "16%" }
+    ],
+    xAxis: [
+      { type: "category", gridIndex: 0, data: tArr, axisLabel: { show: false } },
+      { type: "category", gridIndex: 1, data: tArr, axisLabel: { color: ax, fontSize: 9.5 } }
+    ],
+    yAxis: [
+      { gridIndex: 0, min: +(preC - maxDev * 1.15).toFixed(2), max: +(preC + maxDev * 1.15).toFixed(2), splitLine: { lineStyle: { color: sp, type: "dashed" } }, axisLabel: { color: ax, fontSize: 10 } },
+      { gridIndex: 1, splitNumber: 2, splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 9, formatter: val => Math.round(val) + "万" } }
+    ],
+    series: [
+      { name: "分时现价", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: pArr, showSymbol: false, lineStyle: { width: 1.9, color: "#ffffff" }, markLine: { silent: true, symbol: "none", data: [{ yAxis: preC, lineStyle: { color: "#64748b", type: "dashed" } }] } },
+      { name: "均价黄线", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: aArr, showSymbol: false, lineStyle: { width: 1.5, color: "#f8cf5c" } },
+      { name: "自研拆单暗盘", type: "line", xAxisIndex: 1, yAxisIndex: 1, data: dArr, showSymbol: false, lineStyle: { width: 1.9, color: "#ff4d5a" } },
+      { name: "东财明盘主力", type: "line", xAxisIndex: 1, yAxisIndex: 1, data: mArr, showSymbol: false, lineStyle: { width: 1.4, color: "#38bdf8" } },
+      { name: "分钟边际脉冲", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: pulseArr }
+    ]
+  }, true);
+}
+
+// 8) Pool Management: Add Any Stock, Import Cockpit Pool, Import Today's Hot Movers
+function upsertPoolItem(code, name, role, cost) {
+  const c = String(code || "").trim();
+  if (!/^\d{6}$/.test(c)) return false;
+  const ex = RADAR.pool.find(x => x.code === c);
+  if (ex) {
+    if (name && name !== c) ex.name = name;
+    if (cost > 0) { ex.cost = cost; ex.role = "HOLD"; }
+    else if (role === "HOLD") ex.role = "HOLD";
+    return false;
+  }
+  RADAR.pool.unshift({ code: c, name: name || c, role: cost > 0 ? "HOLD" : (role || "CUSTOM"), cost: sf(cost, 0) });
+  return true;
+}
+
+async function resolveAndAddToken(tok) {
+  const q = String(tok || "").trim();
+  if (!q) return false;
+  if (/^\d{6}$/.test(q)) return upsertPoolItem(q, q, "CUSTOM", 0);
+  const res = await jsonpReq("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(q) + "&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=5", "cb", 3000);
+  const arr = (res && res.QuotationCodeTable && Array.isArray(res.QuotationCodeTable.Data)) ? res.QuotationCodeTable.Data : [];
+  const hit = arr.find(x => /^\d{6}$/.test(String(x.Code || "")));
+  if (hit) return upsertPoolItem(hit.Code, hit.Name, "CUSTOM", 0);
+  return false;
+}
+
+async function submitAddStock() {
+  const inp = document.getElementById("addInput");
+  const sug = document.getElementById("sugBox");
+  if (sug) sug.classList.remove("show");
+  const raw = (inp && inp.value || "").trim();
+  if (!raw) return showToast("⚠️ 请输入股票代码或中文简称");
+  const parts = raw.split(/[\s,，;；]+/).filter(Boolean);
+  let added = 0;
+  for (const p of parts) {
+    if (await resolveAndAddToken(p)) added++;
+  }
+  if (inp) inp.value = "";
+  savePool();
+  showToast(added > 0 ? `✅ 已加入 ${added} 只股票并启动3秒级盘口盯防` : "ℹ️ 股票已在监控池中，正在刷新盘口");
+  await pollAllNow(true);
+}
+
+function removeStock(code) {
+  RADAR.pool = RADAR.pool.filter(x => x.code !== code);
+  delete RADAR.verdicts[code];
+  savePool();
+  renderCardsGrid();
+}
+
+function clearNonHoldings() {
+  RADAR.pool = RADAR.pool.filter(x => x.cost > 0 || x.role === "HOLD");
+  savePool();
+  renderCardsGrid();
+  showToast("🧹 已清空非持仓股票，仅保留实盘持仓盯防");
+}
+
+function clearAlertHistory() {
+  RADAR.alerts = [];
+  saveAlerts();
+  renderAlertScoreboard();
+  showToast("🗑️ 已清空预警历史记录");
+}
+
+function openCostEditor(code) {
+  const it = RADAR.pool.find(x => x.code === code);
+  if (!it) return;
+  const cur = it.cost > 0 ? String(it.cost) : "";
+  const val = prompt(`设置【${it.name}(${it.code})】实盘持仓成本价（填 0 转为普通自选观察）：`, cur);
+  if (val === null) return;
+  const num = parseFloat(val);
+  if (!isNaN(num) && num > 0) {
+    it.cost = num;
+    it.role = "HOLD";
+    showToast(`💼 已锁定 ${it.name} 持仓成本 ${num.toFixed(2)} 元`);
+  } else {
+    it.cost = 0;
+    if (it.role === "HOLD") it.role = "CUSTOM";
+  }
+  savePool();
+  renderCardsGrid();
+}
+
+async function importFromCockpitPool(notify = false) {
+  let added = 0;
+  try {
+    const r = await fetch("./data.json?_=" + Date.now(), { cache: "no-store" });
+    if (r.ok) {
+      const d = await r.json();
+      const rows = Array.isArray(d.rows) ? d.rows : [];
+      rows.forEach(row => {
+        if (!row || !row.code) return;
+        const hc = sf(row.hold_cost, 0);
+        const role = hc > 0 ? "HOLD" : "PICK";
+        if (upsertPoolItem(row.code, row.name || row.code, role, hc)) added++;
+      });
+    }
+  } catch (_) {}
+  savePool();
+  if (notify) {
+    showToast(`📥 已同步驾驶舱持仓与今日策略池（当前共监控 ${RADAR.pool.length} 只）`);
+    await pollAllNow(true);
+  }
+  return added;
+}
+
+async function importHotMovers() {
+  showToast("🔥 正在抓取全市场实时资金异动前排…");
+  const res = await jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=8&po=1&np=1&fltt=2&invt=2&fid=f62&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=f12,f14,f2,f3,f62", "cb", 4000);
+  const diff = (res && res.data && Array.isArray(res.data.diff)) ? res.data.diff : [];
+  let added = 0;
+  diff.slice(0, 6).forEach(it => {
+    const c = String(it.f12 || "").trim();
+    const nm = String(it.f14 || "").trim();
+    if (/^\d{6}$/.test(c) && !nm.includes("ST")) {
+      if (upsertPoolItem(c, nm, "CUSTOM", 0)) added++;
+    }
+  });
+  savePool();
+  showToast(`🔥 已导入 ${added} 只实时主力净流入前排活跃股`);
+  await pollAllNow(true);
+}
+
+// 9) Unified Dual-Cadence Real-Time Polling Loop (3s Orderbook + 15s Minute Flow)
+let POLL_BUSY = false;
+async function pollAllNow(forceMinute = false) {
+  if (POLL_BUSY) return;
+  const codes = RADAR.pool.map(x => x.code);
+  if (!codes.length) { renderCardsGrid(); return; }
+  POLL_BUSY = true;
+  try {
+    await fetchTencentBatchOrderbook(codes);
+    const needMinute = forceMinute || (RADAR.tickCount % 5 === 0) || codes.some(c => !RADAR.intraday[c]);
+    if (needMinute) {
+      // Concurrency 4 for minute flow to stay ultra-smooth and never trigger throttling
+      let cursor = 0;
+      const workers = Array.from({ length: Math.min(4, codes.length) }, async () => {
+        while (cursor < codes.length) {
+          const c = codes[cursor++];
+          await fetchStockMinuteMicrostructure(c);
+        }
+      });
+      await Promise.all(workers);
+    }
+
+    codes.forEach(c => {
+      const prevV = RADAR.verdicts[c];
+      const nextV = evaluateCausalIntent(c, -1);
+      RADAR.verdicts[c] = nextV;
+      checkAndEmitTransitionAlert(c, prevV, nextV);
+    });
+
+    RADAR.tickCount++;
+    const now = new Date();
+    const clk = document.getElementById("lastTickClock");
+    if (clk) {
+      clk.textContent = `最新盘口采样：${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")} (第${RADAR.tickCount}帧)`;
+    }
+    renderCardsGrid();
+    renderAlertScoreboard();
+    if (RADAR.focusCode && RADAR.replayIdx < 0) renderFocusModalContent();
+  } finally {
+    POLL_BUSY = false;
+  }
+}
+
+async function bootFlowRadar() {
+  loadSavedPool();
+  loadSavedAlerts();
+  await importFromCockpitPool(false);
+
+  const sp = new URLSearchParams(location.search);
+  const qCode = (sp.get("code") || "").trim();
+  if (/^\d{6}$/.test(qCode)) {
+    upsertPoolItem(qCode, qCode, "CUSTOM", 0);
+  }
+  if (!RADAR.pool.length) {
+    upsertPoolItem("603200", "上海洗霸", "HOLD", 46.81);
+    upsertPoolItem("001267", "汇绿生态", "PICK", 0);
+  }
+  savePool();
+
+  // Autocomplete bind
+  const inp = document.getElementById("addInput");
+  if (inp) {
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAddStock(); } });
+    inp.addEventListener("input", () => {
+      clearTimeout(RADAR.sugTimer);
+      const v = inp.value.trim();
+      const box = document.getElementById("sugBox");
+      if (!v || v.includes(" ") || /^\d{6}$/.test(v)) { if (box) box.classList.remove("show"); return; }
+      RADAR.sugTimer = setTimeout(async () => {
+        const res = await jsonpReq("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(v) + "&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=6", "cb", 2500);
+        const arr = (res && res.QuotationCodeTable && Array.isArray(res.QuotationCodeTable.Data)) ? res.QuotationCodeTable.Data : [];
+        const list = arr.filter(x => /^\d{6}$/.test(String(x.Code || ""))).slice(0, 6);
+        if (!list.length || !box) { if (box) box.classList.remove("show"); return; }
+        box.innerHTML = list.map(x => `<div class="sug-item" onclick="document.getElementById('sugBox').classList.remove('show');document.getElementById('addInput').value='${esc(x.Code)}';submitAddStock()"><span><b>${esc(x.Name)}</b> <span class="num" style="color:var(--txt-3);">${esc(x.Code)}</span></span><span style="font-size:10.5px;color:var(--gold);">＋加入雷达</span></div>`).join("");
+        box.classList.add("show");
+      }, 220);
+    });
+  }
+  document.addEventListener("click", e => {
+    const box = document.getElementById("sugBox");
+    if (box && !e.target.closest(".search-box")) box.classList.remove("show");
+  });
+  window.addEventListener("resize", () => {
+    Object.values(RADAR.miniCharts).forEach(ch => { try { ch.resize(); } catch (_) {} });
+    if (RADAR.focusChart) { try { RADAR.focusChart.resize(); } catch (_) {} }
+  });
+
+  fetchSectorAndSwanContext();
+  await pollAllNow(true);
+  if (/^\d{6}$/.test(qCode)) openFocusModal(qCode);
+
+  setInterval(() => { if (!RADAR.paused) pollAllNow(false); }, 3200);
+  setInterval(() => { if (!RADAR.paused) fetchSectorAndSwanContext(); }, 32000);
+}
+
+bootFlowRadar();
+</script>
+</body>
+</html>

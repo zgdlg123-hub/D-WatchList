@@ -1,0 +1,69 @@
+{
+  "version": "FLOW_RADAR_V1.0_MICROSTRUCTURE_SSOT",
+  "updated_at": "2026-12-17 01:10:00 CST",
+  "description": "FlowRadar V1.0 全市场独立实时资金意图与微观盘口狙击雷达配置真源（物理零耦合纯三线 strategy_rules.json）：100%基于东财push2逐分主力/腾讯qt 3秒五档内外盘/新浪容灾/板块涨速共振/7x24黑天鹅电报，实现去老王化自研拆单暗盘合成，全水位(-20%~+20%)覆盖跌停真撬板、水下拆单暗吸、深V夺均线、+7%~+9%临板真点火扫板、红盘明拉暗出提前吹哨、破均线翻脸清仓与涨停封单衰减防炸预警。",
+  "polling": {
+    "orderbook_tick_sec": 3,
+    "intraday_flow_sec": 15,
+    "sector_rank_sec": 30,
+    "news_swan_sec": 60
+  },
+  "regimes": {
+    "LIMIT_DOWN_PRY_BUY": {
+      "badge": "🟢 跌停真撬板·血筹核吸",
+      "action": "右侧轻仓跟进撬板(破前低/重封秒走)",
+      "min_rebound_from_low_pct_10cm": 1.8,
+      "min_rebound_from_low_pct_20cm": 3.0,
+      "max_dt_seal_wan": 1500,
+      "min_outer_ratio_pct": 58,
+      "require_zero_black_swan": true
+    },
+    "LIMIT_DOWN_TRAP": {
+      "badge": "☠️ 跌停钓鱼诱多·严禁接刀",
+      "action": "严禁抄底！持仓趁开板逃命"
+    },
+    "DEEP_DIP_DARK_SUCK": {
+      "badge": "🟢 水下拆单暗吸·低吸上车",
+      "action": "贴均价线/前低支撑分批低吸"
+    },
+    "V_REVERSAL_VWAP_BUY": {
+      "badge": "🔥 深V夺均线·转强确认买",
+      "action": "回踩均价黄线不破右侧上车"
+    },
+    "HIGH_IGNITION_SWEEP_BUY": {
+      "badge": "🚀 临板真点火·扫板跟进",
+      "action": "顺势半路/排板跟进(炸板不回封次日走)",
+      "chg_zone_10cm": [
+        6.5,
+        9.6
+      ],
+      "chg_zone_20cm": [
+        13.0,
+        19.2
+      ],
+      "min_3m_vel_10cm": 2.0,
+      "min_3m_vel_20cm": 3.6,
+      "min_outer_ratio_pct": 56
+    },
+    "HIGH_BOARD_FAKE_TRAP": {
+      "badge": "🚨 高位冲板骗炮·禁追快跑",
+      "action": "空仓严禁追高！持仓立即高抛锁利"
+    },
+    "RED_PUMP_DARK_DUMP": {
+      "badge": "🚨 红盘明拉暗出·提前减半",
+      "action": "空仓严禁追红！持仓趁红盘先减半锁利"
+    },
+    "FLIP_BREAK_VWAP_SELL": {
+      "badge": "🔴 资金翻脸破均线·果断清仓",
+      "action": "有效跌破均价黄线且资金急吐，果断离场"
+    },
+    "SEALED_LIMIT_UP_GUARD": {
+      "badge": "🐉 封死涨停锁仓·盯封单防炸",
+      "action": "安心锁仓；若封单骤减<1500万警惕炸板兑现"
+    },
+    "BENIGN_SHRINK_WASH": {
+      "badge": "🌊 缩量良性洗盘·锁仓观望",
+      "action": "持仓勿被假摔洗出；空仓等放量夺均线"
+    }
+  }
+}

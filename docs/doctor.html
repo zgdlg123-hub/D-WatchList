@@ -408,7 +408,7 @@ details.fold-card summary::-webkit-details-marker { display: none; }
         <span class="ver-pill">V1.2 · 全市场融合诊股</span>
       </div>
       <div class="top-acts">
-        <button type="button" class="btn-ghost" onclick="refreshCurrentStock()">🔄 实时刷新</button>
+        <button type="button" class="btn-ghost" onclick="location.href='./radar.html'+(APP.code?'?code='+encodeURIComponent(APP.code):'')">📡 实时资金雷达</button><button type="button" class="btn-ghost" onclick="refreshCurrentStock()">🔄 实时刷新</button>
         <a class="btn-back" href="./index.html">← 返回驾驶舱</a>
       </div>
     </div>
