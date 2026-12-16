@@ -25190,7 +25190,7 @@ function goFetchLaowang(customCodes, retCode = "") {
     }));
   } catch (_) {}
   const backUrl = location.origin + location.pathname;
-  const savedLwTok = (function(){ try { return String(localStorage.getItem("DWL_V483_LW_TOKEN") || "").trim(); } catch (_) { return ""; } })(); const tokParam = (savedLwTok && savedLwTok.length >= 16) ? `&dwl_tok=${encodeURIComponent(savedLwTok)}` : ""; const targetUrl = `https://stock.ossec.cn/tools#dwl_codes=${encodeURIComponent(codes.join(","))}&dwl_back=${encodeURIComponent(backUrl)}${tokParam}`;
+  const savedLwTok = (function(){ try { return String(localStorage.getItem("DWL_V483_LW_TOKEN") || "").trim(); } catch (_) { return ""; } })(); const savedLwSid = (function(){ try { return String(localStorage.getItem("DWL_V483_LW_SID") || "").trim(); } catch (_) { return ""; } })(); const tokParam = ((savedLwTok && savedLwTok.length >= 16) ? `&dwl_tok=${encodeURIComponent(savedLwTok)}` : "") + ((savedLwSid && savedLwSid.length >= 16) ? `&dwl_sid=${encodeURIComponent(savedLwSid)}` : ""); const targetUrl = `https://stock.ossec.cn/tools#dwl_codes=${encodeURIComponent(codes.join(","))}&dwl_back=${encodeURIComponent(backUrl)}${tokParam}`;
   setTimeout(() => { location.href = targetUrl; }, 120);
 }
 
@@ -25298,9 +25298,9 @@ function applyManualLaowang() {
 
 function checkLaowangHashReturn() {
   const h = location.hash || "";
-  if (!h.includes("dwl_lw=") && !h.includes("dwl_hub=") && !h.includes("dwl_tok=")) return;
+  if (!h.includes("dwl_lw=") && !h.includes("dwl_hub=") && !h.includes("dwl_tok=") && !h.includes("dwl_sid=")) return;
   const params = new URLSearchParams(h.replace(/^#/, ""));
-  const lwRaw = params.get("dwl_lw") || ""; const lwTokBack = String(params.get("dwl_tok") || "").trim(); if (lwTokBack && lwTokBack.length >= 16) { try { localStorage.setItem("DWL_V483_LW_TOKEN", lwTokBack); } catch (_) {} }
+  const lwRaw = params.get("dwl_lw") || ""; const lwTokBack = String(params.get("dwl_tok") || "").trim(); if (lwTokBack && lwTokBack.length >= 16) { try { localStorage.setItem("DWL_V483_LW_TOKEN", lwTokBack); } catch (_) {} } const lwSidBack = String(params.get("dwl_sid") || "").trim(); if (lwSidBack && lwSidBack.length >= 16) { try { localStorage.setItem("DWL_V483_LW_SID", lwSidBack); } catch (_) {} }
   try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
 
   let ret = null;
