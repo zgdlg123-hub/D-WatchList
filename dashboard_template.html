@@ -7452,6 +7452,39 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.quote {
   .v473-right-rail .rr-btn { width: 29px !important; min-height: 26px !important; }
 }
 </style>
+<style id="v484RadarFusionCss">
+.v484-radar-chip {
+  border-color: rgba(34, 229, 139, 0.58) !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #6ee7b7 !important;
+  font-weight: 900 !important;
+}
+html[data-theme="apple_ios"] .v484-radar-chip,
+html[data-theme="capybara_lulu"] .v484-radar-chip,
+html[data-theme="smartisan_os"] .v484-radar-chip {
+  color: #065f46 !important;
+  background: #dcfce7 !important;
+  border-color: #4ade80 !important;
+}
+.v484-radar-link {
+  border-color: rgba(34, 229, 139, 0.60) !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #6ee7b7 !important;
+  font-weight: 900 !important;
+}
+.v384-bc-em-link.radar {
+  border: 1px solid rgba(34, 229, 139, 0.52) !important;
+  background: rgba(16, 185, 129, 0.13) !important;
+  color: #6ee7b7 !important;
+}
+html[data-theme="apple_ios"] .v384-bc-em-link.radar,
+html[data-theme="capybara_lulu"] .v384-bc-em-link.radar,
+html[data-theme="smartisan_os"] .v384-bc-em-link.radar {
+  background: #dcfce7 !important;
+  color: #065f46 !important;
+  border-color: #4ade80 !important;
+}
+</style>
 </head>
 <body>
   <div id="toastBar" class="toast-bar">
@@ -7498,7 +7531,8 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.quote {
         <div class="v476-act-pills">
           <button type="button" class="top-chip upg-top-btn" id="btnV476QuickScreen" onclick="openScreenModal()" title="触发云端纯三线选股">🎯 选股</button>
           <button type="button" class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()" title="极速刷新明暗盘">⚡ 暗盘</button>
-          <a class="top-chip v482-doctor-chip" href="./radar.html" style="text-decoration:none;border-color:rgba(34,229,139,0.56) !important;background:rgba(16,185,129,0.14) !important;color:#6ee7b7 !important;" title="FlowRadar V1.0 全市场独立实时资金意图与盘口狙击雷达（免老王 · 3秒五档+东财逐分主力+自研拆单暗盘 · 跌停撬板/+8%点火/明拉暗出实时语音预警）">📡 资金雷达</a><a class="top-chip v482-doctor-chip" href="./doctor.html" style="text-decoration:none;" title="StockDoctor V1.2 全市场通用诊股终端（支持主板10cm/双创20cm/北交30cm · 30日曲线 · 历史筹码穿越）">🩺 全市场诊股</a>
+          <a class="top-chip v482-doctor-chip" href="./radar.html" style="text-decoration:none;border-color:rgba(34,229,139,0.56) !important;background:rgba(16,185,129,0.14) !important;color:#6ee7b7 !important;" title="FlowRadar V1.0 全市场独立实时资金意图与盘口狙击雷达（免老王 · 3秒五档+东财逐分主力+自研拆单暗盘 · 跌停撬板/+8%点火/明拉暗出实时语音预警）">📡 资金雷达</a><a class="top-chip v484-radar-chip" href="./radar.html" style="text-decoration:none;" title="FlowRadar V1.0 独立全市场主力意图与盘口实时预警台（0老王依赖·东财四档+腾讯五档+合成暗盘·红盘诱多提前吹哨&深水真撬板实时提醒）">📡 主力雷达</a>
+            <a class="top-chip v482-doctor-chip" href="./doctor.html" style="text-decoration:none;" title="StockDoctor V1.2 全市场通用诊股终端（支持主板10cm/双创20cm/北交30cm · 30日曲线 · 历史筹码穿越）">🩺 全市场诊股</a>
           <a class="top-chip v481-ledger-chip" href="./forward.html?tab=ledger" style="text-decoration:none;" title="向前分账中心：实盘账本 × 战绩结算 × 5日追踪">📊 账本</a>
           <button type="button" class="top-chip" id="btnV476WinCopy" onclick="openWindowCopyModal(ACTIVE_ROOM || 'hold')" title="复制当前窗口(支持纯代码/名码/买带/详单)">📋 复制本窗</button>
           <button type="button" class="top-chip shot-btn" id="btnTopHomeShot" onclick="captureHomeScreenshot()" title="一键截长图">📸</button>
@@ -7557,7 +7591,8 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.quote {
           <div class="dsb-acts-r">
             <button type="button" class="btn btn-green" onclick="goFetchDiagLaowang()">⚡ 刷本批暗盘</button>
             <button type="button" class="btn btn-gray" id="btnRefreshDiagCharts" onclick="refreshDiagStudioCharts()">🔄 重算筹码与主力</button>
-            <a class="btn btn-green" href="./radar.html" style="text-decoration:none;" title="打开 FlowRadar V1.0 独立实时资金意图与盘口狙击雷达（免老王 · 全水位撬板/点火/暗出预警）">📡 实时资金雷达 ↗</a><a class="btn btn-gold" href="./doctor.html" style="text-decoration:none;" title="打开 StockDoctor V1.2 全市场融合诊股终端（30日曲线/历史筹码穿越/五维拆解/RS对比）">🩺 V1.2全市场深诊 ↗</a>
+            <a class="btn btn-green" href="./radar.html" style="text-decoration:none;" title="打开 FlowRadar V1.0 独立实时资金意图与盘口狙击雷达（免老王 · 全水位撬板/点火/暗出预警）">📡 实时资金雷达 ↗</a><a class="btn btn-green" href="./radar.html" style="text-decoration:none;" title="打开 FlowRadar V1.0 独立全市场主力意图与盘口实时预警台">📡 主力雷达 ↗</a>
+              <a class="btn btn-gold" href="./doctor.html" style="text-decoration:none;" title="打开 StockDoctor V1.2 全市场融合诊股终端（30日曲线/历史筹码穿越/五维拆解/RS对比）">🩺 V1.2全市场深诊 ↗</a>
           <button type="button" class="btn btn-blue" id="btnCloudDiagBatch" onclick="triggerDiagBatchCloudHydrate()">☁️ 云端补全本批</button>
           </div>
         </div>
@@ -7628,6 +7663,7 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.quote {
         <button class="mg-item" id="livePill" onclick="toggleAutoLive()"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>15秒自动刷</span></button>
         <button class="mg-item" onclick="closeMoreDrawer();openQuickUpdateModal()"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>暗盘+云重算</span></button>
         <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>闹钟体检</span></button>
+        <a class="mg-item upgrade-hi" style="border-color:rgba(34,229,139,0.68);color:#6ee7b7;text-decoration:none;" href="./radar.html" onclick="closeMoreDrawer()"><span>📡 主力意图实时雷达（独立全市场·0老王依赖·诱多/暗吸/撬板秒警）</span></a>
         <a class="mg-item" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;text-decoration:none;" href="./forward.html?tab=ledger" onclick="closeMoreDrawer()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>向前分账·实盘账本</span></a>
         <a class="mg-item" style="border-color:rgba(248,207,92,0.55);color:var(--gold);text-decoration:none;" href="./forward.html?tab=settlement" onclick="closeMoreDrawer()"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>向前分账·战绩结算</span></a>
         <a class="mg-item" style="text-decoration:none;" href="./forward.html?tab=watch5d" onclick="closeMoreDrawer()"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>向前分账·5日追踪</span></a>
@@ -20563,6 +20599,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
         <div class="ds-head-acts" data-html2canvas-ignore="true">
           <button type="button" class="ds-expand-btn" style="border-color:rgba(248,207,92,0.58);color:var(--gold);" onclick="openBrokerJumpModal(['${esc(c)}'],event)" title="一键跳转官方同花顺或通达信加自选">🚀 同花顺/通达信</button>
           <button type="button" class="ds-expand-btn bm-em" onclick="openEastmoneyStockData('${esc(c)}',event)" title="直达东财资金数据页">东财 ↗</button>
+          <a class="ds-expand-btn v484-radar-link" href="./radar.html?code=${encodeURIComponent(c)}${isH && Number(r.hold_cost || 0) > 0 ? '&cost=' + encodeURIComponent(Number(r.hold_cost)) : ''}" style="text-decoration:none;" title="进入独立全市场主力意图与盘口实时预警台">📡 主力雷达 ↗</a>
             <a class="ds-expand-btn v482-doc-link" href="./doctor.html?code=${encodeURIComponent(c)}&mode=${isH ? 'hold' : (isStandaloneDiag ? 'general' : 'strategy')}${isH && Number(r.hold_cost || 0) > 0 ? '&cost=' + encodeURIComponent(Number(r.hold_cost).toFixed(2)) : ''}" style="text-decoration:none;" title="在StockDoctor V1.2全市场诊股终端深度查看(含30日曲线/历史筹码穿越/五维拆解/RS对比)">🩺 V1.2深诊</a>
           <button type="button" class="ds-expand-btn" onclick="copySingleStockBrief('${esc(c)}')" title="一键复制该股详细简报">📋 复制</button>
           <button type="button" class="ds-top-shot ico-btn-in" id="btnDetailTopShot" onclick="captureDetailScreenshot()" title="一键截图">${uiIco("camera")}截图</button>
@@ -24889,7 +24926,7 @@ function _renderDiagBatchReportHtml(rows) {
             <span class="v384-bc-px">${it.px > 0 ? it.px.toFixed(2) : "--"} <span class="${chgCls}" style="font-size:12px;">(${it.chgStr})</span></span>
             <span class="v384-bc-sc">${esc(it.scoreTxt)}</span>
             <span class="v384-bc-grade ${toneCls}">${esc(it.tierTxt)}</span>
-            <a class="v384-bc-em-link bm-em" data-html2canvas-ignore="true" href="${esc(it.emLinks.dataUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();if(window.AndroidBridge&&window.AndroidBridge.openExternalUrl){event.preventDefault();window.AndroidBridge.openExternalUrl(this.href);}" title="直达东方财富个股资金与数据页">东财数据 ↗</a><a class="v384-bc-em-link quote" data-html2canvas-ignore="true" href="${esc(it.emLinks.quoteUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();if(window.AndroidBridge&&window.AndroidBridge.openExternalUrl){event.preventDefault();window.AndroidBridge.openExternalUrl(this.href);}" title="直达东方财富个股行情与K线页">东财行情 ↗</a><button type="button" class="v34-fl-btn" data-html2canvas-ignore="true" style="padding:2px 7px;font-size:10px;" onclick="openStockDetail('${esc(it.code)}','sys1',{forceDiagMode:true})">看四图 ▸</button>
+            <a class="v384-bc-em-link radar" data-html2canvas-ignore="true" href="./radar.html?code=${esc(it.code)}" title="打开该股独立主力意图与实时盘口雷达">📡 盯主力 ↗</a><a class="v384-bc-em-link bm-em" data-html2canvas-ignore="true" href="${esc(it.emLinks.dataUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();if(window.AndroidBridge&&window.AndroidBridge.openExternalUrl){event.preventDefault();window.AndroidBridge.openExternalUrl(this.href);}" title="直达东方财富个股资金与数据页">东财数据 ↗</a><a class="v384-bc-em-link quote" data-html2canvas-ignore="true" href="${esc(it.emLinks.quoteUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();if(window.AndroidBridge&&window.AndroidBridge.openExternalUrl){event.preventDefault();window.AndroidBridge.openExternalUrl(this.href);}" title="直达东方财富个股行情与K线页">东财行情 ↗</a><button type="button" class="v34-fl-btn" data-html2canvas-ignore="true" style="padding:2px 7px;font-size:10px;" onclick="openStockDetail('${esc(it.code)}','sys1',{forceDiagMode:true})">看四图 ▸</button>
           </div>
         </div>
         <div class="v384-bc-prices">
