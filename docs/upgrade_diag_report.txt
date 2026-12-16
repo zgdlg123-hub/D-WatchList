@@ -1,13 +1,13 @@
 ================================================================
 🩺 D-WatchList V47.6 云端升级与运行排查报告 (GitHub Releases TXT)
 ================================================================
-生成时间(北京): 2026-12-17 00:14:54
+生成时间(北京): 2026-12-17 01:19:16
 生效配置版本  : V48.0_CLEAN_SLATE_M1_CHAMPION_SSOT (core=V48.0)
-Git Commit SHA: aa324a2 | 触发源: workflow_dispatch | 模式: watch_only
+Git Commit SHA: c184ab5 | 触发源: workflow_dispatch | 模式: watch_only
 仓库标识      : zgdlg123-hub/D-WatchList
 ----------------------------------------------------------------
 【1. 静态网页编译与缓存穿透自检】
-  docs/index.html 体积 : 2166.6 KB (✅ 正常)
+  docs/index.html 体积 : 2167.3 KB (✅ 正常)
   docs/data.json  体积 : 85.0 KB | 总入池行数: 3 只
   模板占位符替换完整性 : ✅ 100% 替换干净
   V47.6 新界面DOM就绪  : ✅ 双排吸顶工具栏(v476StickyDualBar) + 持仓纪律栏 + 真2x2四宫格 + 精炼右胶囊已编译写入
