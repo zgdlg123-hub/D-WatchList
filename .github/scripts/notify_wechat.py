@@ -156,8 +156,8 @@ def build_message() -> tuple[bool, str, str]:
     wf_url = os.environ.get("WR_HTML_URL", "")
     gh_token = os.environ.get("GH_TOKEN", "")
 
-    if wf_conclusion == "cancelled":
-        print(f"[skip] 工作流 {wf_name} #{wf_run_num} 为 cancelled，静默跳过。")
+    if wf_conclusion in ("cancelled", "skipped", "neutral"):
+        print(f"[skip] 工作流 {wf_name} #{wf_run_num} 为 {wf_conclusion}，静默跳过。")
         return False, "", ""
 
     is_success = wf_conclusion == "success"
