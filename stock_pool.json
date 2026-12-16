@@ -1,5 +1,31 @@
 [
   {
+    "code": "002838",
+    "name": "道恩股份",
+    "group": "👑P2跳空圣杯·头号高胜",
+    "source": "auto_gap",
+    "added_date": "2026-12-16",
+    "hit_times": 1,
+    "v98_tag": "👑P2跳空圣杯·头号高胜",
+    "def_price": 22.47,
+    "res_price": 24.44,
+    "fl_line": "P2_GAP_K3",
+    "fl_hits_saved": [
+      "P2_GAP_K3"
+    ],
+    "fl_signal_date": "2026-12-16",
+    "fl_signal_close": 23.45,
+    "fl_r0_score": 69.9,
+    "is_p1p2_dual": false,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-17",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "12:09",
+    "intraday_last_hm": "12:09",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  },
+  {
     "code": "001267",
     "name": "汇绿生态",
     "group": "⚡P3起势·三核去磨叽",
@@ -14,16 +40,16 @@
       "P4_QUAD_K3"
     ],
     "fl_signal_date": "2026-12-16",
-    "fl_signal_close": 20.4,
-    "fl_r0_score": 74.0,
+    "fl_signal_close": 20.32,
+    "fl_r0_score": 74.2,
     "is_p1p2_dual": false,
     "pool_cohort": "TODAY_T0",
     "exec_date": "2026-12-17",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:09",
-    "intraday_last_hm": "11:09",
+    "intraday_last_hm": "12:09",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1,
+    "intraday_hit_count": 2,
     "fl_p4_elite_ov10": true,
     "fl_amp20": 6.9
   },
