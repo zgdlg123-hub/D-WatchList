@@ -318,7 +318,7 @@ def fetch_qq_chunk_raw(symbol: str, start_d: str, end_d: str, qfq: bool, max_att
     for attempt in range(max_attempts):
         url = QQ_ENDPOINTS[attempt % len(QQ_ENDPOINTS)]
         try:
-            resp = sess.get(url, params={"param": param}, timeout=(3.5, 7.5))
+            resp = sess.get(url, params={"param": param, "_r": str(random.randint(100000, 999999))}, timeout=(3.5, 7.5))
             if resp.status_code != 200:
                 time.sleep(0.12 * (attempt + 1) + random.uniform(0.01, 0.08))
                 continue
@@ -1905,6 +1905,38 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
     v98.probe_em_once()
 
     bench_df = build_benchmarks_df(max_attempts=5)
+    # 盘后防日线归档延迟补齐：若已过15:05且实时收盘快照已有今日数据，自动补齐指数与基准交易日
+    _now_inc = bj_now()
+    _after_close_inc = (_now_inc.weekday() < 5 and (_now_inc.hour * 60 + _now_inc.minute) >= (15 * 60 + 5)) or (_now_inc.weekday() >= 5)
+    if _after_close_inc:
+        try:
+            _b_qts = v98.fetch_qt_batch([sym for sym, _ in BENCHMARK_SYMBOLS], allow_pre_open=False)
+            _extra_b = []
+            for _sym, _nm in BENCHMARK_SYMBOLS:
+                _bq = _b_qts.get(_sym)
+                if not _bq:
+                    continue
+                _bqd = str(_bq.get("date") or "").strip()[:10]
+                _bqc = float(_bq.get("close") or 0.0)
+                if len(_bqd) == 10 and _bqc > 0.0 and float(_bq.get("vol") or 0.0) > 0.0:
+                    _sub_b = bench_df[bench_df["symbol"] == _sym] if not bench_df.empty else pd.DataFrame()
+                    _sub_max = str(_sub_b["date"].max()) if not _sub_b.empty else ""
+                    if _bqd > _sub_max:
+                        _bpc = float(_bq.get("prev_close") or _bqc)
+                        _bpct = round(((_bqc / _bpc - 1.0) * 100.0), 3) if _bpc > 1e-6 else 0.0
+                        _extra_b.append({
+                            "symbol": _sym, "name": _nm, "date": _bqd,
+                            "open": float(_bq.get("open") or _bqc), "high": float(_bq.get("high") or _bqc),
+                            "low": float(_bq.get("low") or _bqc), "close": _bqc,
+                            "vol": float(_bq.get("vol") or 0.0), "amount": float(_bq.get("amount") or 0.0),
+                            "pct": _bpct,
+                        })
+            if _extra_b:
+                bench_df = pd.concat([bench_df, pd.DataFrame(_extra_b)], ignore_index=True)
+                bench_df = bench_df.sort_values(["symbol", "date"]).drop_duplicates(subset=["symbol", "date"], keep="last").reset_index(drop=True)
+                print(f"⚡ [盘后快照自愈] 已从腾讯实时收盘快照补齐 {len(_extra_b)} 条最新指数收盘日线 ({_extra_b[0]['date']})", flush=True)
+        except Exception as _bq_err:
+            print(f"ℹ️ 指数收盘快照补齐跳过: {_bq_err}", flush=True)
     sh_dates = sorted(bench_df[bench_df["symbol"] == "sh000001"]["date"].tolist()) if not bench_df.empty else []
     latest_mkt_date = sh_dates[-1] if sh_dates else ""
     if not latest_mkt_date:
@@ -1957,6 +1989,25 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
             df_qfq, df_raw, has_amt, st = fetch_stock_dual_from_net(v98, q["symbol"], use_chunks, max_attempts=attempts)
             if st != "OK":
                 return (st, q, None, has_amt)
+            # 若盘后 fqkline 归档延迟尚未含 latest_mkt_date，而腾讯收盘快照已有今日真实成交，自动补齐今日行
+            _qd_s = str(q.get("date") or "").strip()[:10]
+            _qc_s = float(q.get("close") or 0.0)
+            _qv_s = float(q.get("vol") or 0.0)
+            if _qd_s == latest_mkt_date and _qc_s > 0.0 and _qv_s > 0.0 and (not q.get("is_pre_open")):
+                _q_row = {
+                    "date": _qd_s,
+                    "open": float(q.get("open") or _qc_s),
+                    "high": float(q.get("high") or _qc_s),
+                    "low": float(q.get("low") or _qc_s),
+                    "close": _qc_s,
+                    "vol": _qv_s,
+                    "amount": float(q.get("amount") or (_qc_s * _qv_s * 100.0)),
+                    "turn_hist": float(q.get("turnover") or 0.0) if float(q.get("turnover") or 0.0) > 0 else np.nan,
+                }
+                if (df_raw is not None) and (not df_raw.empty) and str(df_raw["date"].max()) < _qd_s:
+                    df_raw = pd.concat([df_raw, pd.DataFrame([_q_row])], ignore_index=True)
+                if (df_qfq is not None) and (not df_qfq.empty) and str(df_qfq["date"].max()) < _qd_s:
+                    df_qfq = pd.concat([df_qfq, pd.DataFrame([_q_row])], ignore_index=True)
             vdf = merge_dual_to_vault_df(code, df_qfq, df_raw, is_curr_st=q["_is_curr_st"])
             return ("OK", q, vdf, has_amt)
 

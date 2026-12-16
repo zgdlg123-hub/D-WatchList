@@ -1,9 +1,16 @@
-name: 🗄️ 6年真实行情永久数据库（全量建库 & 每日15:35增量保鲜）
+name: 🗄️ 6年真实行情永久数据库（全量建库 & 每日盘后增量保鲜）
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'market_data_vault.py'
+      - '.github/workflows/market_vault_sync.yml'
   schedule:
-    # 北京时间 周一~周五 15:35 (UTC 07:35) 自动盘后增量保鲜（仅补最新1天 + 除权校准 + 指标更新）
-    - cron: '35 7 * * 1-5'
+    # 北京时间 周一~周五 16:15 (UTC 08:15) 盘后主保鲜 + 17:30 (UTC 09:30) 幂等兜底补跑
+    - cron: '15 8 * * 1-5'
+    - cron: '30 9 * * 1-5'
   workflow_dispatch:
     inputs:
       mode:
@@ -121,16 +128,21 @@ jobs:
             gh release upload "$TAG" "${FILES[@]}" --clobber
             gh release edit "$TAG" --notes-file docs/vault_health_report.txt || true
           else
-            gh release create "$TAG" "${FILES[@]}"               --title "🗄️ D-WatchList V2.0 全维度6年真实量化数据库 (K线+基本面+指标)"               --notes-file docs/vault_health_report.txt
+            gh release create "$TAG" "${FILES[@]}" --title "🗄️ D-WatchList V2.0 全维度6年真实量化数据库 (K线+基本面+指标)" --notes-file docs/vault_health_report.txt
           fi
 
       - name: 同步体检报告 docs/vault_health_report.txt 进仓库 (供云盘报告池直读)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f docs/vault_health_report.txt 2>/dev/null || true
+          [ -f docs/vault_health_report.txt ] && git add -f docs/vault_health_report.txt
           if ! git diff --cached --quiet; then
             git commit -m "chore(vault): 更新全维度 6 年量化数据库健康体检报告"
-            git pull --rebase origin main || true
-            git push origin main
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main || true
+              if git push origin main; then
+                exit 0
+              fi
+              sleep 3
+            done
           fi

@@ -3145,6 +3145,35 @@ def main():
     pool = load_pool()
     holdings_vault = load_holdings_vault()
     vault_dirty = False
+    # V48.1 控盘台表格持仓双向并入：读取 user_control_panel.json 中的真实实盘持仓并无损合并入 holdings_vault
+    if os.path.exists("user_control_panel.json"):
+        try:
+            with open("user_control_panel.json", "r", encoding="utf-8") as _cpf:
+                _cp_obj = json.load(_cpf)
+            for _ph in ((_cp_obj or {}).get("holdings") or []):
+                if not isinstance(_ph, dict):
+                    continue
+                _pc = str(_ph.get("code") or "").strip()
+                _ppx = v98.to_float(_ph.get("buy_price"), 0.0)
+                if _is_mainboard_safe(_pc) and _ppx > 0.0 and _pc not in holdings_vault:
+                    _pdt = str(_ph.get("buy_date") or trade_date).strip()[:10]
+                    _pline = str(_ph.get("strategy_line") or "")
+                    _psid = "sys2_v193" if ("P1" in _pline or "首板" in _pline) else "sys1_quad"
+                    holdings_vault[_pc] = {
+                        "code": _pc,
+                        "name": str(_ph.get("name") or _pc).strip(),
+                        "hold_cost": round(_ppx, 3),
+                        "hold_peak": round(_ppx, 3),
+                        "hold_dd_pct": 3.5,
+                        "hold_half_sell_px": None,
+                        "hold_date": _pdt or trade_date,
+                        "strategy_id": _psid,
+                        "exit_profile": None,
+                        "from_control_sheet": True,
+                    }
+                    vault_dirty = True
+        except Exception as _cp_err:
+            print(f"ℹ️ 读取 user_control_panel.json 持仓跳过: {_cp_err}", flush=True)
     _sold_latest_date = {}
     if os.path.exists(LEDGER_FILE):
         try:

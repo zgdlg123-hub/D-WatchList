@@ -1,6 +1,12 @@
 name: ⏰ 09:26 竞价秒报 & 15:20 自动复盘账本 (V4)
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/scripts/daily_review_1520.py'
+      - '.github/workflows/auto_brief_and_review.yml'
   schedule:
     # 北京时间 周一~周五 09:26 (UTC 01:26) 竞价微信秒报
     - cron: '26 1 * * 1-5'
@@ -46,6 +52,7 @@ jobs:
 
       - name: 执行 15:20 盘后自动复盘结算
         if: >-
+          github.event_name == 'push' ||
           (github.event_name == 'schedule' && github.event.schedule == '20 7 * * 1-5') ||
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.task == 'review_1520' || github.event.inputs.task == 'both'))
         env:
@@ -57,11 +64,23 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f docs/auction_brief_0926_latest.txt docs/daily_review_latest.json docs/daily_review_latest.txt docs/daily_review_history.json 2>/dev/null || true
+          for f in docs/auction_brief_0926_latest.txt docs/daily_review_latest.json docs/daily_review_latest.txt docs/daily_review_history.json; do
+            if [ -f "$f" ]; then
+              git add -f "$f"
+            fi
+          done
           if ! git diff --cached --quiet; then
             git commit -m "chore(v4): 自动更新 09:26 竞价秒报 / 15:20 复盘结算账本"
-            git pull --rebase origin main || true
-            git push origin main
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main || true
+              if git push origin main; then
+                echo "✅ 复盘账本推送成功"
+                exit 0
+              fi
+              sleep 3
+            done
+            echo "❌ 复盘账本推送重试3次均失败"
+            exit 1
           else
             echo "本次无新报告变更，跳过提交。"
           fi

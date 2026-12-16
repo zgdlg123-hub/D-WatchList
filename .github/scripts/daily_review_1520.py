@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """
-D-WatchList V4.5 交易日 15:20 自动盘后复盘结算引擎 (对齐纯09:25竞价主战 × E3情绪总闸 × 频控重试)
+D-WatchList V48.0 交易日 15:20 自动盘后复盘结算引擎 (对齐纯09:25竞价主战 × M1+情绪总闸 × 双源容灾)
 - 纯 Python 标准库，~2 秒完成
-- 仅将「✅纯竞价命中」（09:25 一步到位落入买带）计入实盘纪律胜率；盘中回踩标为「⚪盘中回踩(已降级不入场)」
-- 生成 docs/daily_review_latest.json 与 docs/daily_review_latest.txt 并推送微信（含 38s 频控重试）
+- 仅将「✅纯竞价命中」（09:25 一步到位落入买带）计入实盘纪律胜率；盘中回踩标为「⚪盘中回踩(不入场)」
+- 腾讯行情升级 https 双节点自动重试 + 正则清洗日期（防指数时间戳格式差异误判非交易日）
+- 生成 docs/daily_review_latest.json、docs/daily_review_latest.txt 与 docs/daily_review_history.json 并推送微信
 """
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+TX_HOSTS = (
+    "https://qt.gtimg.cn",
+    "https://sqt.gtimg.cn",
+    "http://qt.gtimg.cn",
+)
 
 
 def bj_now() -> datetime:
@@ -30,6 +38,13 @@ def code_to_tx(code: str) -> str:
     return "sz" + c
 
 
+def _parse_tx_date(ts_raw: str) -> str:
+    digits = re.sub(r"\D", "", str(ts_raw or ""))
+    if len(digits) >= 8:
+        return f"{digits[0:4]}-{digits[4:6]}-{digits[6:8]}"
+    return ""
+
+
 def fetch_tx_quotes(codes: list[str]) -> dict[str, dict]:
     if not codes:
         return {}
@@ -37,43 +52,51 @@ def fetch_tx_quotes(codes: list[str]) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for i in range(0, len(tx_syms), 40):
         batch = tx_syms[i : i + 40]
-        url = "http://qt.gtimg.cn/q=" + ",".join(batch)
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        try:
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                raw = resp.read().decode("gbk", errors="replace")
-            for line in raw.splitlines():
-                if '="' not in line:
-                    continue
-                lhs, rhs = line.split('="', 1)
-                parts = rhs.rstrip('"; \r\n').split("~")
-                if len(parts) < 35:
-                    continue
-                sym = lhs.replace("v_", "").strip()
-                code6 = parts[2].strip() or sym[2:]
+        raw = ""
+        for host in TX_HOSTS:
+            url = f"{host}/q=" + ",".join(batch)
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            try:
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    raw = resp.read().decode("gbk", errors="replace")
+                if raw and '="' in raw:
+                    break
+            except Exception as exc:
+                print(f"[warn] 腾讯行情拉取异常({host}): {exc}", flush=True)
+                time.sleep(0.4)
+        for line in raw.splitlines():
+            if '="' not in line:
+                continue
+            lhs, rhs = line.split('="', 1)
+            parts = rhs.rstrip('"; \r\n').split("~")
+            if len(parts) < 35:
+                continue
+            sym = lhs.replace("v_", "").strip()
+            code6 = parts[2].strip() or sym[2:]
+            try:
                 price = float(parts[3] or 0)
                 prev_close = float(parts[4] or 0)
                 open_px = float(parts[5] or 0)
-                ts_raw = parts[30].strip()
                 pct = float(parts[32] or 0)
                 high_px = float(parts[33] or 0)
                 low_px = float(parts[34] or 0)
-                qdate = f"{ts_raw[0:4]}-{ts_raw[4:6]}-{ts_raw[6:8]}" if len(ts_raw) >= 8 else ""
-                rec = {
-                    "code": code6,
-                    "name": parts[1].strip(),
-                    "close": price,
-                    "prev_close": prev_close,
-                    "open": open_px if open_px > 0 else price,
-                    "high": high_px if high_px > 0 else price,
-                    "low": low_px if low_px > 0 else price,
-                    "pct": pct,
-                    "date": qdate,
-                }
-                out[code6] = rec
-                out[sym] = rec
-        except Exception as exc:
-            print(f"[warn] 腾讯行情拉取异常: {exc}")
+            except Exception:
+                continue
+            ts_raw = parts[30].strip()
+            qdate = _parse_tx_date(ts_raw)
+            rec = {
+                "code": code6,
+                "name": parts[1].strip(),
+                "close": price,
+                "prev_close": prev_close,
+                "open": open_px if open_px > 0 else price,
+                "high": high_px if high_px > 0 else price,
+                "low": low_px if low_px > 0 else price,
+                "pct": pct,
+                "date": qdate,
+            }
+            out[code6] = rec
+            out[sym] = rec
     return out
 
 
@@ -90,14 +113,14 @@ def send_pushplus(token: str, title: str, content: str) -> bool:
         try:
             with urllib.request.urlopen(req, timeout=15) as resp:
                 res = json.loads(resp.read().decode("utf-8", errors="replace"))
-            code = res.get("code")
-            print(f"[PushPlus] att={att + 1}/3 code={code} msg={res.get('msg', '')}")
-            if code == 200:
-                return True
-            if att < 2:
-                time.sleep(38)
+                code = res.get("code")
+                print(f"[PushPlus] att={att + 1}/3 code={code} msg={res.get('msg', '')}", flush=True)
+                if code == 200:
+                    return True
+                if att < 2:
+                    time.sleep(38)
         except Exception as exc:
-            print(f"[PushPlus] att={att + 1}/3 发送异常: {exc}")
+            print(f"[PushPlus] att={att + 1}/3 发送异常: {exc}", flush=True)
             if att < 2:
                 time.sleep(20)
     return False
@@ -129,36 +152,70 @@ def run_daily_review() -> int:
 
     panel = load_json_safe(Path("user_control_panel.json"), {})
     if is_schedule and (panel.get("switches") or {}).get("daily_review_enabled", True) is False:
-        print("[skip] Google 表格控盘台已关闭 15:20 自动复盘开关，静默退出。")
+        print("[skip] Google 表格控盘台已关闭 15:20 自动复盘开关，静默退出。", flush=True)
         return 0
 
     data = load_json_safe(Path("docs/data.json"), {})
     rows = data.get("rows") or []
     if not rows:
-        print("[warn] docs/data.json 为空，跳过今日复盘结算。")
+        print("[warn] docs/data.json 为空，跳过今日复盘结算。", flush=True)
         return 0
 
     idx_q = fetch_tx_quotes(["sh000001"])
     sh_q = idx_q.get("sh000001") or {}
-    if is_schedule and sh_q.get("date") and sh_q.get("date") != today_str:
-        print(f"[skip] 今日 {today_str} 非交易日（上证最新行情日={sh_q.get('date')}），静默跳过。")
+    data_td = str(data.get("trade_date") or "").strip()[:10]
+    sh_date = str(sh_q.get("date") or "").strip()[:10]
+    eff_mkt_date = sh_date or data_td or today_str
+    if is_schedule and eff_mkt_date and eff_mkt_date != today_str:
+        print(f"[skip] 今日 {today_str} 非交易日（上证最新行情日={eff_mkt_date}），静默跳过。", flush=True)
         return 0
 
-    review_date = sh_q.get("date") or str(data.get("trade_date") or today_str)
+    review_date = eff_mkt_date
     e3_gate = data.get("e3_emotion_gate") if isinstance(data.get("e3_emotion_gate"), dict) else {}
     e3_regime = str(e3_gate.get("regime") or "NORMAL")
     e3_allow = bool(e3_gate.get("allow_buy", True))
 
     t1_rows = []
+    seen_codes = set()
     for r in rows:
+        code = str(r.get("code") or "").strip()
+        if not code or code in seen_codes:
+            continue
         fl = r.get("four_lines") or {}
         primary = str(fl.get("primary") or "")
         if primary not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"):
             continue
         cohort = str(r.get("pool_cohort") or "")
-        sig_date = str(r.get("fl_signal_date") or r.get("added_date") or "")
-        if cohort == "YESTERDAY_T1" or (sig_date and sig_date < review_date):
+        sig_date = str(r.get("fl_signal_date") or r.get("added_date") or "").strip()[:10]
+        exec_date = str(r.get("exec_date") or "").strip()[:10]
+        if cohort == "YESTERDAY_T1" or exec_date == review_date or (sig_date and sig_date < review_date):
             t1_rows.append(r)
+            seen_codes.add(code)
+
+    # 兜底：若 docs/data.json 经盘后刷新已清理部分昨选，再从 stock_pool.json 补齐 exec_date==review_date 的标的
+    pool_raw = load_json_safe(Path("stock_pool.json"), [])
+    if isinstance(pool_raw, list):
+        for p_item in pool_raw:
+            if not isinstance(p_item, dict):
+                continue
+            code = str(p_item.get("code") or "").strip()
+            if not code or code in seen_codes:
+                continue
+            fl_line = str(p_item.get("fl_line") or "").strip()
+            if fl_line not in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3"):
+                continue
+            sig_d = str(p_item.get("fl_signal_date") or p_item.get("added_date") or "").strip()[:10]
+            ex_d = str(p_item.get("exec_date") or "").strip()[:10]
+            if ex_d == review_date or str(p_item.get("pool_cohort") or "") == "YESTERDAY_T1" or (sig_d and sig_d < review_date):
+                t1_rows.append({
+                    "code": code,
+                    "name": str(p_item.get("name") or code),
+                    "fl_signal_date": sig_d,
+                    "added_date": sig_d,
+                    "prev_close": p_item.get("fl_signal_close") or 0,
+                    "four_lines": {"primary": fl_line, "plan": {"ref_close": p_item.get("fl_signal_close") or 0}},
+                })
+                seen_codes.add(code)
 
     live_quotes = fetch_tx_quotes([str(r.get("code", "")) for r in t1_rows])
 
@@ -198,8 +255,8 @@ def run_daily_review() -> int:
 
         entry_px = None
         if not e3_allow:
-            hit_label = f"🛑E3停买({e3_regime})"
-            note = "今日触发E3情绪总闸，按纪律空仓观望"
+            hit_label = f"🛑M1+停买({e3_regime})"
+            note = "今日触发M1+情绪总闸，按纪律空仓观望"
         elif open_pct > 0.5:
             hit_label = "🚫高开弃买"
             note = f"开盘{open_pct:+.2f}%超红线，按纪律弃买"
@@ -258,7 +315,7 @@ def run_daily_review() -> int:
     sum_pnl = round(sum(hit_pnls), 2) if hit_cnt > 0 else 0.0
 
     payload = {
-        "version": "V4.5_PURE_0925_E3",
+        "version": "V48.0_PURE_0925_M1_PLUS",
         "review_date": review_date,
         "generated_at": now_str,
         "e3_regime": e3_regime,
@@ -286,7 +343,7 @@ def run_daily_review() -> int:
     hist_path.write_text(json.dumps(hist, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     lines = [
-        f"### 📊 15:20 纯竞价自动复盘结算 ({review_date} · E3={e3_regime})",
+        f"### 📊 15:20 纯竞价自动复盘结算 ({review_date} · M1+={e3_regime})",
         f"- **结算时间**：{now_str}",
         f"- **昨选纯竞价统计**：共追踪 **{len(sheet_rows)}** 只 ｜ 纯竞价命中 **{hit_cnt}** 只 ｜ 日内收红率 **{win_rate:.1f}%** ｜ 平均 **{avg_pnl:+.2f}%**",
         "",
@@ -301,18 +358,18 @@ def run_daily_review() -> int:
     else:
         lines.append("- 今日无昨选纯三线标的待结算。")
 
-    lines.append("\n> 👉 几分钟内 V4 中枢将自动把今日明细追加写入云盘《D-WatchList 控盘台与自动复盘账本》并刷新累计胜率曲线。")
+    lines.append("\n> 👉 几分钟内中枢将自动把今日明细追加写入云盘《D-WatchList 控盘台与自动复盘账本》并刷新累计胜率曲线。")
     report_md = "\n".join(lines) + "\n"
     Path("docs/daily_review_latest.txt").write_text(report_md, encoding="utf-8")
-    print(report_md)
+    print(report_md, flush=True)
 
     raw_token = os.environ.get("PUSHPLUS_TOKEN", "").strip()
-    if raw_token:
+    if raw_token and event_name != "push":
         title = f"📊 15:20纯竞价复盘({review_date})：命中{hit_cnt}只 胜率{win_rate:.0f}% 均{avg_pnl:+.2f}%"
         for tok in [t.strip() for t in raw_token.replace(";", ",").split(",") if t.strip()]:
             send_pushplus(tok, title, report_md)
     else:
-        print("[warn] 未配置 PUSHPLUS_TOKEN，仅写入本地复盘报告。")
+        print("[info] 静默写入本地复盘报告（或未配置 PUSHPLUS_TOKEN）。", flush=True)
     return 0
 
 

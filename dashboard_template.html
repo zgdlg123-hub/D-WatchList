@@ -10444,9 +10444,42 @@ function _lsReadJsonFast(key, fallbackVal) {
     return fallbackVal;
   }
 }
+function _evictNonCriticalLocalCachesJs() {
+  const dropKeys = [
+    KEY_KLINE_CACHE, KEY_EARLY_RACE_CACHE, KEY_LW_PTS, KEY_DISMISSED_NEWS,
+    "DWL_V431_INTRADAY_STL_STAMPS", "DWL_V276_THEME_CACHE"
+  ];
+  dropKeys.forEach(dk => {
+    try { delete _LS_MEM_CACHE[dk]; } catch (_) {}
+    try { if (typeof localStorage !== "undefined") localStorage.removeItem(dk); } catch (_) {}
+  });
+}
 function _lsWriteJsonFast(key, valObj) {
   _LS_MEM_CACHE[key] = valObj;
-  try { if (typeof localStorage !== "undefined") localStorage.setItem(key, JSON.stringify(valObj)); } catch (_) {}
+  const serialized = JSON.stringify(valObj);
+  const isCritical = (key === KEY_HOLD || key === KEY_LOCAL_WATCH || key === KEY_SOLD_TOMBSTONE || key === "DWL_V431_REAL_LEDGER_CACHE");
+  if (isCritical) {
+    try { if (typeof sessionStorage !== "undefined") sessionStorage.setItem("SS_BAK_" + key, serialized); } catch (_) {}
+    if (key === KEY_HOLD) {
+      try { if (window.AndroidBridge && typeof window.AndroidBridge.syncHoldings === "function") window.AndroidBridge.syncHoldings(serialized); } catch (_) {}
+    }
+  }
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(key, serialized);
+    return true;
+  } catch (err1) {
+    if (isCritical) {
+      _evictNonCriticalLocalCachesJs();
+      try {
+        if (typeof localStorage !== "undefined") localStorage.setItem(key, serialized);
+        return true;
+      } catch (err2) {
+        console.error("Critical localStorage write failed after eviction:", key, err2);
+        return false;
+      }
+    }
+    return false;
+  }
 }
 function _lsRemoveFast(key) {
   delete _LS_MEM_CACHE[key];
@@ -10504,10 +10537,24 @@ function _parseCloudTsMs(tsStr) {
   } catch (_) { return 0; }
 }
 function getLocalHoldMap() {
-  return _lsReadJsonFast(KEY_HOLD, {});
+  const cur = _lsReadJsonFast(KEY_HOLD, {});
+  if (cur && typeof cur === "object" && Object.keys(cur).length > 0) return cur;
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      const bak = sessionStorage.getItem("SS_BAK_" + KEY_HOLD);
+      if (bak) {
+        const parsed = JSON.parse(bak);
+        if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+          _lsWriteJsonFast(KEY_HOLD, parsed);
+          return parsed;
+        }
+      }
+    }
+  } catch (_) {}
+  return cur || {};
 }
 function saveLocalHoldMap(mp) {
-  _lsWriteJsonFast(KEY_HOLD, mp || {});
+  return _lsWriteJsonFast(KEY_HOLD, mp || {});
 }
 function getLocalWatchMap() {
   return _lsReadJsonFast(KEY_LOCAL_WATCH, {});
@@ -20679,13 +20726,30 @@ async function _origSaveHoldingV481() {
 
   clearSoldTombstone(c);
   const isTestHold = Boolean(document.getElementById("holdIsTestInput") && document.getElementById("holdIsTestInput").checked);
-  const hMap = getLocalHoldMap();
-  hMap[c] = { code: c, name, cost, peak, half: half > 0 ? half : null, date: (r && r.hold_date) || today, strategy_id: ep.strategy_id, exit_profile: ep, price: Number((r && r.price) || cost), change_pct: Number((r && r.change_pct) || 0), real_industry: (r && r.real_industry) || "", is_test: isTestHold, sold: false, cleared: false, updated_at: getBjNow().full };
-  saveLocalHoldMap(hMap);
+  const nowFullHold = getBjNow().full;
+  const hMap = Object.assign({}, getLocalHoldMap());
+  hMap[c] = { code: c, name, cost, peak, half: half > 0 ? half : null, date: (r && r.hold_date) || today, strategy_id: ep.strategy_id, exit_profile: ep, price: Number((r && r.price) || cost), change_pct: Number((r && r.change_pct) || 0), real_industry: (r && r.real_industry) || "", is_test: isTestHold, sold: false, cleared: false, saved_at: Date.now(), updated_at: nowFullHold };
+  const lsSavedOk = saveLocalHoldMap(hMap);
+  // 同步写回回读校验：防浏览器隐身模式或存储配额满导致刷新丢失
+  let persistedVerified = Boolean(lsSavedOk);
+  try {
+    const chkRaw = (typeof localStorage !== "undefined") ? localStorage.getItem(KEY_HOLD) : null;
+    const chkObj = chkRaw ? JSON.parse(chkRaw) : null;
+    if (!chkObj || !chkObj[c] || !(Number(chkObj[c].cost) > 0)) persistedVerified = false;
+  } catch (_) { persistedVerified = false; }
   if (r) {
     r.hold_cost = cost; r.hold_peak = peak; r.hold_half_sell_px = half > 0 ? half : null;
     r.hold_date = r.hold_date || today; r.hold_strategy_id = ep.strategy_id; r.exit_profile = ep;
     r.is_test_hold = isTestHold;
+    r.user_added = true;
+    r._diag_ephemeral = false;
+  }
+  if (STATE) {
+    STATE.tech_ts = nowFullHold;
+    LAST_CLOUD_TECH_TS = nowFullHold;
+  }
+  if (!persistedVerified) {
+    showToast("⚠️ 当前浏览器本地存储受限(如无痕模式)，请绑定遥控钥匙同步云端，避免刷新后持仓丢失！", "err", 6500);
   }
   closeModal("holdModal");
   renderAll();
@@ -28792,6 +28856,44 @@ function renderRealLedgerModalBody() {
   });
   // V46.2 进门0ms快照直出 + 60ms现价热更 + 后台次要请求空闲错峰（彻底消除刚进页面前3秒滑动掉帧）
   setTimeout(() => { if (AUTO_LIVE && !isModalOrInputBusy()) refreshLiveQuotes(0, false); }, 60);
+  setTimeout(() => {
+    // V48.1 刷新秒同步云端持仓保险箱(holdings.json)，彻底消除静态网页缓存导致的持仓丢失/延迟
+    if (getPat() && REPO) {
+      ghGetJsonRaw("holdings.json").then(cloudH => {
+        if (!cloudH || typeof cloudH !== "object" || Array.isArray(cloudH)) return;
+        const tombs = getSoldTombstones();
+        const localH = Object.assign({}, getLocalHoldMap());
+        let changed = false;
+        Object.entries(cloudH).forEach(([k, v]) => {
+          const c = String(k || "").trim();
+          if (!c || !v || tombs[c]) return;
+          const cCost = Number(v.hold_cost || v.cost || 0);
+          if (!(cCost > 0)) return;
+          const loc = localH[c];
+          if (loc && (loc.sold || loc.cleared)) return;
+          if (!loc || !(Number(loc.cost || 0) > 0) || (v.updated_at && String(v.updated_at) > String(loc.updated_at || ""))) {
+            localH[c] = {
+              code: c, name: String(v.name || c), cost: cCost,
+              peak: Number(v.hold_peak || cCost),
+              half: Number(v.hold_half_sell_px || 0) || null,
+              date: String(v.hold_date || getBjNow().date),
+              strategy_id: String(v.strategy_id || "sys1_quad"),
+              exit_profile: v.exit_profile || null,
+              sold: false, cleared: false,
+              saved_at: Date.now(),
+              updated_at: String(v.updated_at || getBjNow().full),
+            };
+            changed = true;
+          }
+        });
+        if (changed) {
+          saveLocalHoldMap(localH);
+          mergeLocalCachesIntoState();
+          if (!isModalOrInputBusy()) renderAll();
+        }
+      }).catch(() => {});
+    }
+  }, 350);
   setTimeout(() => { _scheduleIdleTask(() => { if (!isModalOrInputBusy()) { try { runFreeEarlyRace(false, false); } catch (_) {} } }, 200); }, 950);
   setTimeout(() => { _scheduleIdleTask(() => { autoEnrichMissingThemesClient(); }, 300); }, 2200);
   setTimeout(() => { _scheduleIdleTask(() => { if (!isModalOrInputBusy() && ACTIVE_ROOM !== "diag") loadNewsRadar(false); }, 400); }, 3800);
