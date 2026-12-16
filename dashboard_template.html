@@ -7223,6 +7223,62 @@ html[data-theme="smartisan_os"] .v481-slim-disc.tone-after { color: #075985; }
   .v481-slim-disc { font-size: 10px !important; padding: 3.5px 6px !important; }
 }
 </style>
+<style id="v482DoctorFusionCss">
+/* === V48.2 融合升级：V1.2黑金精工详情顶卡圆环 × 30日曲线 × 全市场诊股入口 === */
+.v482-doctor-chip {
+  border-color: rgba(56, 189, 248, 0.52) !important;
+  background: rgba(56, 189, 248, 0.12) !important;
+  color: #7dd3fc !important;
+  font-weight: 900 !important;
+}
+html[data-theme="apple_ios"] .v482-doctor-chip,
+html[data-theme="capybara_lulu"] .v482-doctor-chip,
+html[data-theme="smartisan_os"] .v482-doctor-chip {
+  color: #0369a1 !important;
+  background: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+}
+.v482-doc-link {
+  border-color: rgba(248, 207, 92, 0.62) !important;
+  background: rgba(248, 207, 92, 0.14) !important;
+  color: var(--gold) !important;
+  font-weight: 900 !important;
+}
+.v482-ring-box {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.v482-ring-svg {
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+}
+.v482-ring-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.v482-ring-num {
+  font-size: 19px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.v482-ring-sub {
+  font-size: 8.6px;
+  font-weight: 800;
+  color: var(--txt-3);
+  margin-top: 2px;
+}
+</style>
 </head>
 <body>
   <div id="toastBar" class="toast-bar">
@@ -7269,6 +7325,7 @@ html[data-theme="smartisan_os"] .v481-slim-disc.tone-after { color: #075985; }
         <div class="v476-act-pills">
           <button type="button" class="top-chip upg-top-btn" id="btnV476QuickScreen" onclick="openScreenModal()" title="触发云端纯三线选股">🎯 选股</button>
           <button type="button" class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()" title="极速刷新明暗盘">⚡ 暗盘</button>
+          <a class="top-chip v482-doctor-chip" href="./doctor.html" style="text-decoration:none;" title="StockDoctor V1.2 全市场通用诊股终端（支持主板10cm/双创20cm/北交30cm · 30日曲线 · 历史筹码穿越）">🩺 全市场诊股</a>
           <a class="top-chip v481-ledger-chip" href="./forward.html?tab=ledger" style="text-decoration:none;" title="向前分账中心：实盘账本 × 战绩结算 × 5日追踪">📊 账本</a>
           <button type="button" class="top-chip" id="btnV476WinCopy" onclick="openWindowCopyModal(ACTIVE_ROOM || 'hold')" title="复制当前窗口(支持纯代码/名码/买带/详单)">📋 复制本窗</button>
           <button type="button" class="top-chip shot-btn" id="btnTopHomeShot" onclick="captureHomeScreenshot()" title="一键截长图">📸</button>
@@ -7327,7 +7384,8 @@ html[data-theme="smartisan_os"] .v481-slim-disc.tone-after { color: #075985; }
           <div class="dsb-acts-r">
             <button type="button" class="btn btn-green" onclick="goFetchDiagLaowang()">⚡ 刷本批暗盘</button>
             <button type="button" class="btn btn-gray" id="btnRefreshDiagCharts" onclick="refreshDiagStudioCharts()">🔄 重算筹码与主力</button>
-            <button type="button" class="btn btn-blue" id="btnCloudDiagBatch" onclick="triggerDiagBatchCloudHydrate()">☁️ 云端补全本批</button>
+            <a class="btn btn-gold" href="./doctor.html" style="text-decoration:none;" title="打开 StockDoctor V1.2 全市场融合诊股终端（30日曲线/历史筹码穿越/五维拆解/RS对比）">🩺 V1.2全市场深诊 ↗</a>
+          <button type="button" class="btn btn-blue" id="btnCloudDiagBatch" onclick="triggerDiagBatchCloudHydrate()">☁️ 云端补全本批</button>
           </div>
         </div>
         <div id="diagStudioStatus" class="dsb-status"></div>
@@ -18603,7 +18661,7 @@ async function fetchMultiDay20Data(code, force = false) {
     const dayList = [];
     const seenD = new Set();
     rawBars.forEach(b => { if (!seenD.has(b.dayFull)) { seenD.add(b.dayFull); dayList.push(b.dayFull); } });
-    const keepDays = new Set(dayList.slice(-20));
+    const keepDays = new Set(dayList.slice(-30));
     const bars = rawBars.filter(b => keepDays.has(b.dayFull));
     if (bars.length < 20) return null;
 
@@ -18643,7 +18701,7 @@ async function fetchMultiDay20Data(code, force = false) {
   // [源1] 东财 15 分钟 K 线（320根 = 精确 20 个交易日，含真实成交额）
   const secid = `${getPrefix(c) === "sh" ? "1" : "0"}.${c}`;
   const em15m = await jsonpReq(
-    `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&klt=15&fqt=1&lmt=340&end=20500101&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57`,
+    `https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&klt=15&fqt=1&lmt=500&end=20500101&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57`,
     "cb", 4800
   );
   if (em15m && em15m.data && Array.isArray(em15m.data.klines) && em15m.data.klines.length >= 40) {
@@ -18690,14 +18748,14 @@ async function fetchMultiDay20Data(code, force = false) {
     document.head.appendChild(sc);
   });
 
-  const qq15 = await fetchQqMk("m15", 340, "15分精度");
+  const qq15 = await fetchQqMk("m15", 500, "15分精度");
   if (qq15) { MULTIDAY_CACHE[ck] = { ts: Date.now(), data: qq15 }; return qq15; }
-  const qq30 = await fetchQqMk("m30", 175, "30分精度");
+  const qq30 = await fetchQqMk("m30", 260, "30分精度");
   if (qq30) { MULTIDAY_CACHE[ck] = { ts: Date.now(), data: qq30 }; return qq30; }
 
   // [源3] 兜底降级为 5 日连续分时，保证永不开天窗
   const fb5 = await fetchMultiDay5Data(c, force);
-  if (fb5) return Object.assign({}, fb5, { modeLabel: `${fb5.days}日连续分时(20日源暂忙自动切5日)` });
+  if (fb5) return Object.assign({}, fb5, { modeLabel: `${fb5.days}日连续分时(30日源暂忙自动切5日)` });
   return null;
 }
 async function fetchMultiDay10Data(code, force = false) {
@@ -18747,7 +18805,7 @@ function buildMultiDayOption(md, ruler, isZoomed) {
   const dayStartIdxMap = {};
   const xLines = [];
   const dArr = md.dayStarts || [];
-  const dStep = dArr.length > 15 ? (isZoomed ? 2 : 3) : (dArr.length > 9 ? 2 : 1);
+  const dStep = dArr.length > 24 ? (isZoomed ? 3 : 5) : (dArr.length > 15 ? (isZoomed ? 2 : 3) : (dArr.length > 9 ? 2 : 1));
   dArr.forEach((ds, k) => {
     if (k === 0 || k === dArr.length - 1 || (k % dStep === 0)) {
       dayStartIdxMap[ds.idx] = ds.day;
@@ -18816,7 +18874,7 @@ function buildMultiDayOption(md, ruler, isZoomed) {
         const pctCur = lastPx > 0 ? ((p - lastPx) / lastPx * 100) : 0;
         return `<div style="font-weight:800;margin-bottom:3px;">${esc(t)}</div>`
           + `价格：<b>${p.toFixed(2)}</b> ｜ 日内均价：<span style="color:#fbbf24;">${a.toFixed(2)}</span><br>`
-          + `相对20日起点：<b style="color:${pctStart >= 0 ? '#ff6b78' : '#4ade80'};">${pctStart >= 0 ? '+' : ''}${pctStart.toFixed(2)}%</b><br>`
+          + `相对30日起点：<b style="color:${pctStart >= 0 ? '#ff6b78' : '#4ade80'};">${pctStart >= 0 ? '+' : ''}${pctStart.toFixed(2)}%</b><br>`
           + `相对当前现价：<b style="color:${pctCur >= 0 ? '#ff6b78' : '#4ade80'};">${pctCur >= 0 ? '+' : ''}${pctCur.toFixed(2)}%</b>`;
       },
     } : { show: false },
@@ -19403,7 +19461,7 @@ function buildChipProfileOption(cp, isZoomed, livePxOverride = 0) {
         show: true,
         position: "right",
         distance: 4,
-        formatter: `+${diffPct.toFixed(1)}%`,
+        formatter: (isZoomed || (val >= 2.2 && diffPct <= 14.0)) ? `+${diffPct.toFixed(1)}%` : "",
         color: diffPct <= 5.0 ? getActiveThemeChartPalette().chipLblHi : getActiveThemeChartPalette().chipLblLo,
         fontSize: isZoomed ? 10.5 : 8.6,
         fontWeight: diffPct <= 5.0 ? 800 : 700,
@@ -19635,11 +19693,11 @@ async function renderTopChartTab(tabKey, forceFetch = false) {
   }
 
   if (OPEN_TOP_TAB === "d10") {
-    if (tEl) tEl.textContent = "🌊 正在加载 20 日连续分时曲线（含涨跌幅百分比刻度）…";
+    if (tEl) tEl.textContent = "🌊 正在加载 30 日连续分时曲线（含涨跌幅百分比刻度）…";
     const md = await fetchMultiDay20Data(c, forceFetch);
     if (mySeq !== MODAL_OPEN_SEQ || OPEN_CODE !== c || OPEN_TOP_TAB !== "d10") return;
     if (!md) {
-      if (tEl) tEl.textContent = "🌊 20 日连续曲线暂未获取到数据，请点毫秒刷重试";
+      if (tEl) tEl.textContent = "🌊 30 日连续曲线暂未获取到数据，请点毫秒刷重试";
       return;
     }
     const firstD = md.dayStarts.length ? md.dayStarts[0].day : "";
@@ -19776,8 +19834,8 @@ function buildTopScoreHeroHtml(r, viewSys, isStandaloneDiag) {
     <div class="v271-top-card ${esc(heroTone)}">
       <div class="v271-hero-row">
         <div class="v271-score-l">
-          <span class="v271-big-num ${esc(heroTone)}">${score100}</span>
-          <span class="v271-den">/100分</span>
+          ${(() => { const _r482 = 26, _c482 = 163.36, _o482 = (_c482 * (1 - Math.max(0, Math.min(100, Number(score100) || 0)) / 100)).toFixed(1), _col482 = heroTone === "good" ? "#22e58b" : (heroTone === "bad" ? "#ff4d5a" : "#f8cf5c"); return `<div class="v482-ring-box"><svg class="v482-ring-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${_r482}" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5.2"></circle><circle cx="32" cy="32" r="${_r482}" fill="none" stroke="${_col482}" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="${_c482}" stroke-dashoffset="${_o482}"></circle></svg><div class="v482-ring-txt"><span class="v482-ring-num" style="color:${_col482};">${score100}</span><span class="v482-ring-sub">/100</span></div></div>`; })()}
+          
           <div class="v271-meta-col">
             <div class="v271-meta-r1"><span class="v271-eye">${esc(eyebrow)}</span>${renderUnifiedBadgeStripHtml(r, { showR0: false, showOverlays: true })}</div>
             <div class="v271-stat">${esc(statMini)}</div>
@@ -20285,6 +20343,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
         <div class="ds-head-acts" data-html2canvas-ignore="true">
           <button type="button" class="ds-expand-btn" style="border-color:rgba(248,207,92,0.58);color:var(--gold);" onclick="openBrokerJumpModal(['${esc(c)}'],event)" title="一键跳转官方同花顺或通达信加自选">🚀 同花顺/通达信</button>
           <button type="button" class="ds-expand-btn bm-em" onclick="openEastmoneyStockData('${esc(c)}',event)" title="直达东财资金数据页">东财 ↗</button>
+            <a class="ds-expand-btn v482-doc-link" href="./doctor.html?code=${encodeURIComponent(c)}&mode=${isH ? 'hold' : (isStandaloneDiag ? 'general' : 'strategy')}${isH && Number(r.hold_cost || 0) > 0 ? '&cost=' + encodeURIComponent(Number(r.hold_cost).toFixed(2)) : ''}" style="text-decoration:none;" title="在StockDoctor V1.2全市场诊股终端深度查看(含30日曲线/历史筹码穿越/五维拆解/RS对比)">🩺 V1.2深诊</a>
           <button type="button" class="ds-expand-btn" onclick="copySingleStockBrief('${esc(c)}')" title="一键复制该股详细简报">📋 复制</button>
           <button type="button" class="ds-top-shot ico-btn-in" id="btnDetailTopShot" onclick="captureDetailScreenshot()" title="一键截图">${uiIco("camera")}截图</button>
           <button type="button" class="ds-del-ico ico-btn-in" onclick="openSingleDelete('${esc(c)}','${esc(r.name)}')" title="移出清单">${uiIco("trash")}</button>
@@ -20317,10 +20376,10 @@ async function openStockDetail(code, viewSys, opts = {}) {
         <div class="v320-sec-t">📈 走势主图</div>
         <div class="top-ch-tabs" style="margin-bottom:0;flex:1;justify-content:flex-end;" onclick="event.stopPropagation()">
           <button type="button" class="tch-tab ${OPEN_TOP_TAB === 'fs' ? 'active' : ''}" id="tchTab_fs" onclick="renderTopChartTab('fs', true)">⚡ 分时</button>
-          <button type="button" class="tch-tab ${OPEN_TOP_TAB === 'd10' ? 'active' : ''}" id="tchTab_d10" onclick="renderTopChartTab('d10', false)">🌊 20日曲线</button>
+          <button type="button" class="tch-tab ${OPEN_TOP_TAB === 'd10' ? 'active' : ''}" id="tchTab_d10" onclick="renderTopChartTab('d10', false)">🌊 30日曲线</button>
           <button type="button" class="tch-tab ${OPEN_TOP_TAB === 'dk' ? 'active' : ''}" id="tchTab_dk" onclick="renderTopChartTab('dk', false)">🕯️ 日线</button>
           <div class="v320-md-base-bar ${OPEN_TOP_TAB === 'd10' ? 'show' : ''}" id="mdBaseSwitchBar">
-            <button type="button" class="v320-base-btn ${MULTIDAY_PCT_BASE === 'start' ? 'active' : ''}" id="mdBaseStart" onclick="setMultidayPctBase('start')" title="以20日首根为0%看累计涨跌点数">起点0%</button>
+            <button type="button" class="v320-base-btn ${MULTIDAY_PCT_BASE === 'start' ? 'active' : ''}" id="mdBaseStart" onclick="setMultidayPctBase('start')" title="以30日首根为0%看累计涨跌点数">起点0%</button>
             <button type="button" class="v320-base-btn ${MULTIDAY_PCT_BASE === 'cur' ? 'active' : ''}" id="mdBaseCur" onclick="setMultidayPctBase('cur')" title="以当前现价为0%看高低点偏离点数">现价0%</button>
           </div>
         </div>

@@ -1,0 +1,176 @@
+{
+  "version": "STOCK_DOCTOR_V1.2_UNIVERSAL_SSOT",
+  "updated_at": "2026-12-16 14:20:00 CST",
+  "description": "StockDoctor V1.2 全市场通用诊股独立配置真源（物理零耦合纯三线主战 strategy_rules.json）：覆盖沪深主板10cm/创业板科创板20cm/北交所30cm，五维100分零大盘常数分 + 6红3黄排雷门禁 + 市场温度仓位乘数 + 30日曲线与300日可穿越CYQ筹码峰。",
+  "boards": {
+    "MAIN": {
+      "name": "沪深主板",
+      "limit_pct": 10.0,
+      "prefixes": [
+        "600",
+        "601",
+        "603",
+        "605",
+        "000",
+        "001",
+        "002",
+        "003"
+      ],
+      "stop_atr_mult": 1.6,
+      "max_stop_pct": -6.0,
+      "default_stop_pct": -4.0
+    },
+    "CHINEXT": {
+      "name": "创业板",
+      "limit_pct": 20.0,
+      "prefixes": [
+        "300",
+        "301"
+      ],
+      "stop_atr_mult": 1.8,
+      "max_stop_pct": -9.0,
+      "default_stop_pct": -6.0
+    },
+    "STAR": {
+      "name": "科创板",
+      "limit_pct": 20.0,
+      "prefixes": [
+        "688",
+        "689"
+      ],
+      "stop_atr_mult": 1.8,
+      "max_stop_pct": -9.0,
+      "default_stop_pct": -6.0
+    },
+    "BSE": {
+      "name": "北交所",
+      "limit_pct": 30.0,
+      "prefixes": [
+        "43",
+        "83",
+        "87",
+        "88",
+        "920"
+      ],
+      "stop_atr_mult": 2.0,
+      "max_stop_pct": -11.0,
+      "default_stop_pct": -7.5
+    },
+    "ST": {
+      "name": "ST警示",
+      "limit_pct": 5.0,
+      "stop_atr_mult": 1.2,
+      "max_stop_pct": -4.0,
+      "default_stop_pct": -3.0
+    }
+  },
+  "dimensions_100": {
+    "trend_mtf": {
+      "name": "趋势结构与多周期共振",
+      "max": 24,
+      "factors": [
+        "均线排列与MA20斜率",
+        "周线/日线/60分/15分四周期共振",
+        "收盘位置与强弱结构"
+      ]
+    },
+    "chip_space": {
+      "name": "筹码分布与顶压空间",
+      "max": 24,
+      "factors": [
+        "近0~5%与远5~12%上方套牢",
+        "3.8%统一因果压力位净空",
+        "SCR筹码集中度与脚下承接厚度"
+      ]
+    },
+    "flow_volume": {
+      "name": "资金流与量价动能",
+      "max": 22,
+      "factors": [
+        "EMA5/EMA60量能体制(防无量水下)",
+        "10日吸筹量比(UDV10)",
+        "东财今日+5日主力/日线资金承接"
+      ]
+    },
+    "rs_sector": {
+      "name": "相对强弱RS与板块主线",
+      "max": 15,
+      "factors": [
+        "20日/60日相对宽基超额收益",
+        "近期动量延续性",
+        "行业相对强度定位"
+      ]
+    },
+    "fund_liq": {
+      "name": "财务安全与流动性底线",
+      "max": 15,
+      "factors": [
+        "20日均成交额流动性护城河",
+        "估值与盈利基本面安全",
+        "振幅波动与异常排雷净度"
+      ]
+    }
+  },
+  "grades": {
+    "S": {
+      "min": 86,
+      "label": "S级 · 极佳共振",
+      "action": "优先关注·贴支撑低吸"
+    },
+    "A": {
+      "min": 74,
+      "label": "A级 · 强势优选",
+      "action": "回踩买带分批低吸"
+    },
+    "B": {
+      "min": 60,
+      "label": "B级 · 中性观察",
+      "action": "轻仓试探·等放量突破"
+    },
+    "C": {
+      "min": 45,
+      "label": "C级 · 偏弱承压",
+      "action": "观望为主·不轻易抄底"
+    },
+    "D": {
+      "min": 0,
+      "label": "D级 · 规避排雷",
+      "action": "严禁介入·防范风险"
+    }
+  },
+  "veto_rules": {
+    "red_cap": 39,
+    "defect_cap": 49,
+    "red_items": [
+      "ST/退市风险标识",
+      "东财主力重度出逃(净比<=-5%或大额砸盘)",
+      "近0~5%套牢重压(>=25%)且距压<3.8%",
+      "20日均成交额<2000万僵尸流动性",
+      "破位放量长阴/炸板核砸(-6.5%以上且放量)",
+      "高位严重乖离(60日涨幅>75%且偏离MA20>22%)"
+    ],
+    "yellow_items": [
+      "量能线处于水下(EMA5量<EMA60量)",
+      "财报亏损/高估值提示(控仓快打)",
+      "盘中/收盘跌破均价线或上影线偏长"
+    ]
+  },
+  "market_temp_multiplier": {
+    "HOT_CLIMAX": {
+      "mult": 0.3,
+      "desc": "高潮过热·控仓防接棒"
+    },
+    "NORMAL_BULL": {
+      "mult": 1.0,
+      "desc": "常规暖盘·标准仓位"
+    },
+    "WEAK_DIFF": {
+      "mult": 0.6,
+      "desc": "弱市分歧·缩量半仓低吸"
+    },
+    "ICE_CRASH": {
+      "mult": 0.3,
+      "desc": "冰点防炸·极轻仓严守止损"
+    }
+  }
+}

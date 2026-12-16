@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="obsidian_gold">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>StockDoctor V1.2 · 全市场A股融合诊股终端（黑金精工版）</title>
+<script>
+(function(){
+  try {
+    var sk = localStorage.getItem("DWL_V197_SKIN") || "obsidian_gold";
+    var mig = { ivory_gold: "apple_ios", sapphire_plat: "windows_fluent", emerald_jade: "android_m3" };
+    if (mig[sk]) sk = mig[sk];
+    document.documentElement.setAttribute("data-theme", sk);
+  } catch (_) {}
+})();
+</script>
+<script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
+<script>
+(function fbEcharts(urls, i){
+  if (window.echarts || i >= urls.length) return;
+  var s = document.createElement("script");
+  s.src = urls[i];
+  s.onerror = function(){ fbEcharts(urls, i + 1); };
+  document.head.appendChild(s);
+})([
+  "https://cdn.staticfile.net/echarts/5.5.0/echarts.min.js",
+  "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"
+], 0);
+</script>
+<style>
+:root, html[data-theme="obsidian_gold"] {
+  --bg: #05060a;
+  --bg-glow: radial-gradient(ellipse at 18% -6%, rgba(248, 207, 92, 0.14) 0%, transparent 50%), radial-gradient(ellipse at 86% 8%, rgba(217, 158, 38, 0.08) 0%, transparent 46%);
+  --card: #0c0f17;
+  --card-2: #121725;
+  --inset: #090c13;
+  --border: rgba(248, 207, 92, 0.28);
+  --border-hi: rgba(255, 224, 130, 0.68);
+  --border-sub: rgba(255, 255, 255, 0.07);
+  --txt-1: #fbf8f0;
+  --txt-2: #d8d0be;
+  --txt-3: #8c95a6;
+  --gold: #f8cf5c;
+  --gold-2: #ffe8a3;
+  --gold-grad: linear-gradient(135deg, #fff4c8 0%, #f8cf5c 48%, #c98a14 100%);
+  --gold-on: #150f03;
+  --up: #ff4d5a;
+  --dn: #22e58b;
+  --warn: #fbbf24;
+  --blue: #38bdf8;
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.56);
+  --chart-bg: #090c13;
+  --chart-axis: #94a3b8;
+  --chart-split: rgba(148, 163, 184, 0.12);
+}
+html[data-theme="apple_ios"], html[data-theme="capybara_lulu"], html[data-theme="smartisan_os"] {
+  --bg: #f4f5f8;
+  --bg-glow: none;
+  --card: #ffffff;
+  --card-2: #f7f8fb;
+  --inset: #f1f4f9;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-hi: rgba(217, 119, 6, 0.52);
+  --border-sub: rgba(15, 23, 42, 0.07);
+  --txt-1: #16181f;
+  --txt-2: #475569;
+  --txt-3: #64748b;
+  --gold: #b45309;
+  --gold-2: #92400e;
+  --gold-grad: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  --gold-on: #ffffff;
+  --up: #dc2626;
+  --dn: #15803d;
+  --warn: #d97706;
+  --blue: #0284c7;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+  --chart-bg: #ffffff;
+  --chart-axis: #64748b;
+  --chart-split: rgba(15, 23, 42, 0.08);
+}
+html[data-theme="crimson_black"] {
+  --bg: #070507;
+  --card: #120c10;
+  --card-2: #1a1116;
+  --inset: #0a0709;
+  --border: rgba(255, 71, 105, 0.34);
+  --border-hi: rgba(255, 107, 129, 0.72);
+  --gold: #ff6b81;
+  --gold-2: #fda4af;
+  --gold-grad: linear-gradient(135deg, #ff758f 0%, #e11d48 52%, #9f1239 100%);
+  --gold-on: #ffffff;
+}
+html[data-theme="windows_fluent"] {
+  --bg: #1e1e1e;
+  --card: #282828;
+  --card-2: #313131;
+  --inset: #222222;
+  --border: rgba(96, 205, 255, 0.24);
+  --border-hi: rgba(96, 205, 255, 0.62);
+  --gold: #60cdff;
+  --gold-2: #bae6fd;
+  --gold-grad: linear-gradient(135deg, #60cdff 0%, #0078d4 100%);
+  --gold-on: #001a2c;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: var(--bg-glow);
+  color: var(--txt-1);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  padding: 8px 10px calc(32px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+}
+.num { font-variant-numeric: tabular-nums; }
+.up { color: var(--up) !important; }
+.dn { color: var(--dn) !important; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+/* Sticky Header */
+.top-shell {
+  position: sticky; top: 0; z-index: 80;
+  background: rgba(10, 13, 20, 0.92);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-hi);
+  border-radius: 14px;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+html[data-theme="apple_ios"] .top-shell,
+html[data-theme="capybara_lulu"] .top-shell,
+html[data-theme="smartisan_os"] .top-shell {
+  background: rgba(255, 255, 255, 0.94);
+}
+.top-r1 {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.brand {
+  display: flex; align-items: center; gap: 7px;
+}
+.brand-t {
+  font-size: 15.5px; font-weight: 900; color: var(--gold-2); letter-spacing: 0.3px;
+}
+.ver-pill {
+  font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+  background: rgba(248, 207, 92, 0.14); border: 1px solid var(--border); color: var(--gold);
+}
+.top-acts {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.btn-back {
+  text-decoration: none; background: var(--gold-grad); color: var(--gold-on);
+  font-size: 11.6px; font-weight: 900; padding: 5px 11px; border-radius: 8px;
+  display: inline-flex; align-items: center; gap: 4px; border: none; cursor: pointer;
+}
+.btn-ghost {
+  background: var(--card-2); color: var(--txt-2); border: 1px solid var(--border);
+  font-size: 11.2px; font-weight: 800; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+}
+.btn-ghost:hover { border-color: var(--border-hi); color: var(--txt-1); }
+
+/* Search & Mode Row */
+.search-row {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-sub);
+}
+.search-box {
+  position: relative; flex: 1 1 230px; display: flex; gap: 6px;
+}
+.search-inp {
+  flex: 1; min-width: 0; height: 34px; padding: 0 11px; border-radius: 9px;
+  background: var(--inset); color: var(--txt-1); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 700; outline: none;
+}
+.search-inp:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(248, 207, 92, 0.18); }
+.btn-go {
+  height: 34px; padding: 0 14px; border-radius: 9px; border: none; cursor: pointer;
+  background: var(--gold-grad); color: var(--gold-on); font-size: 12.4px; font-weight: 900; white-space: nowrap;
+}
+.sug-list {
+  position: absolute; left: 0; right: 76px; top: 38px; z-index: 120;
+  background: var(--card); border: 1px solid var(--border-hi); border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65); overflow: hidden; display: none;
+}
+.sug-list.show { display: block; }
+.sug-item {
+  padding: 8px 11px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 12.2px; cursor: pointer; border-bottom: 1px solid var(--border-sub);
+}
+.sug-item:hover { background: rgba(248, 207, 92, 0.10); }
+.mode-tabs {
+  display: inline-flex; align-items: center; gap: 4px; background: var(--inset);
+  padding: 3px; border-radius: 10px; border: 1px solid var(--border);
+}
+.mtab {
+  border: none; background: transparent; color: var(--txt-3);
+  padding: 5px 10px; border-radius: 7px; font-size: 11.4px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.mtab.active {
+  background: var(--gold-grad); color: var(--gold-on);
+  box-shadow: 0 2px 10px rgba(248, 207, 92, 0.28);
+}
+.quick-picks {
+  display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+  margin-top: 7px; padding-bottom: 2px;
+}
+.quick-picks::-webkit-scrollbar { display: none; }
+.qchip {
+  flex-shrink: 0; padding: 3px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 800;
+  background: var(--card-2); color: var(--txt-2); border: 1px solid var(--border-sub); cursor: pointer;
+}
+.qchip:hover, .qchip.active { border-color: var(--gold); color: var(--gold-2); background: rgba(248, 207, 92, 0.12); }
+.qchip.hold { border-color: rgba(56, 189, 248, 0.45); color: var(--blue); }
+
+/* Cards */
+.sec-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 13px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.sec-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border-sub);
+}
+.sec-t { font-size: 13.5px; font-weight: 900; color: var(--gold-2); display: inline-flex; align-items: center; gap: 6px; }
+.sec-sub { font-size: 11px; color: var(--txt-3); font-weight: 700; }
+
+/* V1.2 Hero Decision Cockpit */
+.hero-card {
+  background: linear-gradient(155deg, rgba(248, 207, 92, 0.08) 0%, var(--card) 48%);
+  border: 1.2px solid var(--border-hi);
+}
+.hero-top {
+  display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+}
+@media (max-width: 720px) {
+  .hero-top { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+  .hero-right { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border-sub); }
+}
+.ring-wrap { position: relative; width: 100px; height: 100px; margin: 0 auto; }
+@media (max-width: 720px) { .ring-wrap { width: 84px; height: 84px; } }
+.ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ring-num { font-size: 28px; font-weight: 900; line-height: 1; }
+@media (max-width: 720px) { .ring-num { font-size: 23px; } }
+.ring-grade { font-size: 10.5px; font-weight: 900; margin-top: 3px; color: var(--gold); }
+.stk-title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.stk-nm { font-size: 20px; font-weight: 900; color: var(--txt-1); }
+.stk-cd { font-size: 12.5px; font-weight: 800; color: var(--txt-3); }
+.stk-px { font-size: 20px; font-weight: 900; margin-left: 4px; }
+.stk-chg { font-size: 13px; font-weight: 900; }
+.tag-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px;
+  font-size: 10.6px; font-weight: 800; border: 1px solid var(--border); background: var(--card-2); color: var(--txt-2);
+}
+.badge.gold { background: rgba(248, 207, 92, 0.16); border-color: rgba(248, 207, 92, 0.52); color: var(--gold-2); }
+.badge.ok { background: rgba(34, 229, 139, 0.14); border-color: rgba(34, 229, 139, 0.45); color: #6ee7b7; }
+.badge.bad { background: rgba(255, 77, 90, 0.16); border-color: rgba(255, 77, 90, 0.50); color: #fda4af; }
+.badge.warn { background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.48); color: #fde68a; }
+.badge.blue { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+html[data-theme="apple_ios"] .badge.ok, html[data-theme="capybara_lulu"] .badge.ok, html[data-theme="smartisan_os"] .badge.ok { color: #166534; }
+html[data-theme="apple_ios"] .badge.bad, html[data-theme="capybara_lulu"] .badge.bad, html[data-theme="smartisan_os"] .badge.bad { color: #b91c1c; }
+html[data-theme="apple_ios"] .badge.warn, html[data-theme="capybara_lulu"] .badge.warn, html[data-theme="smartisan_os"] .badge.warn { color: #92400e; }
+html[data-theme="apple_ios"] .badge.blue, html[data-theme="capybara_lulu"] .badge.blue, html[data-theme="smartisan_os"] .badge.blue { color: #0369a1; }
+
+.verdict-line { margin-top: 7px; font-size: 12.2px; color: var(--txt-2); line-height: 1.5; }
+.action-medal {
+  padding: 8px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 900; text-align: center; white-space: nowrap;
+}
+.action-medal.buy { background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(34, 229, 139, 0.14)); border: 1.2px solid rgba(52, 211, 153, 0.65); color: #6ee7b7; }
+.action-medal.wait { background: linear-gradient(135deg, rgba(248, 207, 92, 0.24), rgba(217, 119, 6, 0.14)); border: 1.2px solid rgba(248, 207, 92, 0.65); color: var(--gold-2); }
+.action-medal.ban { background: linear-gradient(135deg, rgba(239, 68, 68, 0.26), rgba(185, 28, 28, 0.16)); border: 1.2px solid rgba(248, 113, 113, 0.68); color: #fda4af; }
+html[data-theme="apple_ios"] .action-medal.buy { color: #065f46; }
+html[data-theme="apple_ios"] .action-medal.ban { color: #991b1b; }
+.temp-pill { margin-top: 6px; font-size: 10.6px; color: var(--txt-3); text-align: center; font-weight: 800; }
+
+/* Mandatory 4-Box Risk Strip */
+.risk-4 {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--border-sub);
+}
+@media (max-width: 640px) { .risk-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } }
+.r4-box {
+  background: var(--inset); border: 1px solid var(--border-sub); border-radius: 10px;
+  padding: 8px 10px; cursor: pointer; transition: border-color .15s;
+}
+.r4-box:hover { border-color: var(--border-hi); }
+.r4-k { font-size: 10.5px; color: var(--txt-3); font-weight: 800; }
+.r4-v { font-size: 15.5px; font-weight: 900; margin-top: 3px; color: var(--txt-1); }
+.r4-s { font-size: 10.2px; color: var(--txt-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Chart Tabs & Containers */
+.chart-tabs { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.ctab {
+  padding: 4px 10px; border-radius: 8px; font-size: 11.4px; font-weight: 800; cursor: pointer;
+  background: var(--inset); color: var(--txt-2); border: 1px solid var(--border-sub);
+}
+.ctab.active { background: var(--gold-grad); color: var(--gold-on); border-color: transparent; }
+.base-switch { display: none; align-items: center; gap: 4px; margin-left: 6px; }
+.base-switch.show { display: inline-flex; }
+.b-mini {
+  padding: 3px 7px; border-radius: 6px; font-size: 10.2px; font-weight: 800; cursor: pointer;
+  background: var(--inset); color: var(--txt-3); border: 1px solid var(--border-sub);
+}
+.b-mini.active { color: var(--gold); border-color: var(--gold); background: rgba(248, 207, 92, 0.12); }
+.main-chart-box { width: 100%; height: 310px; }
+@media (max-width: 600px) { .main-chart-box { height: 265px; } }
+.time-travel-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 8px; padding: 7px 10px; border-radius: 9px;
+  background: var(--inset); border: 1px solid var(--border-sub); font-size: 11.2px; color: var(--txt-2);
+}
+.time-travel-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: #f8cf5c; }
+
+/* Chip Peak 2-Col */
+.chip-grid {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: stretch;
+}
+@media (max-width: 760px) { .chip-grid { grid-template-columns: 1fr; } }
+.chip-chart-box { width: 100%; height: 275px; }
+.plain-stack { display: flex; flex-direction: column; gap: 8px; justify-content: space-between; }
+.plain-card {
+  background: var(--inset); border: 1px solid var(--border-sub); border-radius: 10px;
+  padding: 9px 11px; font-size: 12px; line-height: 1.56; color: var(--txt-2);
+}
+.plain-card b.pt { display: block; font-size: 12px; color: var(--gold-2); margin-bottom: 3px; }
+.plain-card b.pt.g { color: var(--dn); }
+.plain-card b.pt.r { color: var(--up); }
+
+/* Lower-Half Specific Layouts */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+.dim-list { display: flex; flex-direction: column; gap: 9px; }
+.dim-row { background: var(--inset); border: 1px solid var(--border-sub); border-radius: 10px; padding: 8px 10px; }
+.dim-hd { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+.dim-track { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+.dim-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+.dim-sub { font-size: 10.8px; color: var(--txt-3); margin-top: 5px; line-height: 1.45; }
+
+.mtf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+@media (max-width: 560px) { .mtf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mtf-box {
+  background: var(--inset); border: 1px solid var(--border-sub); border-radius: 10px;
+  padding: 8px; text-align: center;
+}
+.mtf-k { font-size: 10.6px; color: var(--txt-3); font-weight: 800; }
+.mtf-v { font-size: 13px; font-weight: 900; margin-top: 3px; }
+.mtf-s { font-size: 10px; color: var(--txt-3); margin-top: 2px; }
+
+.sub-chart { width: 100%; height: 220px; }
+.veto-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+@media (max-width: 600px) { .veto-list { grid-template-columns: 1fr; } }
+.v-item {
+  background: var(--inset); border: 1px solid var(--border-sub); border-radius: 9px;
+  padding: 7px 9px; font-size: 11.4px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.v-item.red { border-color: rgba(255, 77, 90, 0.52); background: rgba(255, 77, 90, 0.08); }
+.v-item.warn { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.07); }
+.v-item.ok { border-color: rgba(34, 229, 139, 0.25); }
+
+/* Hold Mode Cost Bar */
+.hold-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.36);
+  border-radius: 10px; padding: 8px 11px; margin-bottom: 10px; font-size: 12px;
+}
+.hold-bar input {
+  width: 110px; height: 30px; padding: 0 8px; border-radius: 7px;
+  background: var(--inset); color: var(--txt-1); border: 1px solid var(--border); font-weight: 800;
+}
+details.fold-card summary {
+  cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 900; color: var(--gold-2);
+}
+details.fold-card summary::-webkit-details-marker { display: none; }
+.quad-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+@media (max-width: 760px) { .quad-2x2 { grid-template-columns: 1fr; } }
+.q-box { background: var(--inset); border: 1px solid var(--border-sub); border-radius: 10px; padding: 8px; }
+.q-hd { font-size: 11.4px; font-weight: 900; color: var(--gold-2); margin-bottom: 4px; display: flex; justify-content: space-between; }
+.q-ch { width: 100%; height: 210px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 999;
+  background: rgba(15, 23, 42, 0.95); color: #fde68a; border: 1px solid var(--border-hi);
+  padding: 8px 16px; border-radius: 999px; font-size: 12.2px; font-weight: 800;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6); display: none;
+}
+.toast.show { display: block; }
+.loading-mask {
+  text-align: center; padding: 48px 16px; color: var(--gold); font-size: 13.5px; font-weight: 800;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top-shell">
+    <div class="top-r1">
+      <div class="brand">
+        <span class="brand-t">🩺 StockDoctor</span>
+        <span class="ver-pill">V1.2 · 全市场融合诊股</span>
+      </div>
+      <div class="top-acts">
+        <button type="button" class="btn-ghost" onclick="refreshCurrentStock()">🔄 实时刷新</button>
+        <a class="btn-back" href="./index.html">← 返回驾驶舱</a>
+      </div>
+    </div>
+    <div class="search-row">
+      <div class="search-box">
+        <input id="codeInput" class="search-inp" type="text" placeholder="输任意A股代码或简称（主板10cm/双创20cm/北交30cm）" autocomplete="off">
+        <button type="button" class="btn-go" onclick="submitSearch()">立即诊股</button>
+        <div id="sugList" class="sug-list"></div>
+      </div>
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mtab active" id="mTab_general" onclick="switchDoctorMode('general')">🩺 通用诊股</button>
+        <button type="button" class="mtab" id="mTab_strategy" onclick="switchDoctorMode('strategy')">🎯 纯三线主战</button>
+        <button type="button" class="mtab" id="mTab_hold" onclick="switchDoctorMode('hold')">🛡️ 持仓守护</button>
+      </div>
+    </div>
+    <div id="quickPicks" class="quick-picks"></div>
+  </header>
+
+  <main id="appMain">
+    <div class="loading-mask">⏳ 正在直连行情与筹码引擎，请稍候…</div>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const APP = {
+  code: "",
+  mode: "general", // general | strategy | hold
+  topTab: "d30",   // fs | d30 | dk
+  pctBase: "start", // start | cur
+  holdCost: 0,
+  travelIdx: -1,
+  poolRows: [],
+  marketTemp: { code: "NORMAL_BULL", label: "常规暖盘", mult: 1.0, upRatio: 50, dtCnt: 0 },
+  cur: null,
+  charts: {},
+  sugTimer: null
+};
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(APP._toastTm);
+  APP._toastTm = setTimeout(() => el.classList.remove("show"), 2600);
+}
+function copyVal(val, lbl) {
+  const txt = String(val || "").trim();
+  if (!txt || txt === "--") return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    showToast("✅ 已复制 " + lbl + "：" + txt);
+  } catch (_) {
+    showToast("📌 " + lbl + "：" + txt);
+  }
+}
+function getBoardInfo(code, name) {
+  const c = String(code || "").trim();
+  const nm = String(name || "").toUpperCase();
+  if (nm.includes("ST") || nm.includes("退")) return { key: "ST", name: "ST警示", limit: 5, stopAtr: 1.2, maxStop: -4.0, defStop: -3.0, benchCode: "sh000001", benchName: "上证指数" };
+  if (/^(300|301)/.test(c)) return { key: "CHINEXT", name: "创业板20cm", limit: 20, stopAtr: 1.8, maxStop: -9.0, defStop: -6.0, benchCode: "sz399006", benchName: "创业板指" };
+  if (/^(688|689)/.test(c)) return { key: "STAR", name: "科创板20cm", limit: 20, stopAtr: 1.8, maxStop: -9.0, defStop: -6.0, benchCode: "sh000688", benchName: "科创50" };
+  if (/^(43|83|87|88|920)/.test(c)) return { key: "BSE", name: "北交所30cm", limit: 30, stopAtr: 2.0, maxStop: -11.0, defStop: -7.5, benchCode: "sh000852", benchName: "中证1000" };
+  return { key: "MAIN", name: "主板10cm", limit: 10, stopAtr: 1.6, maxStop: -6.0, defStop: -4.0, benchCode: "sh000001", benchName: "上证指数" };
+}
+function getTxPrefix(code) {
+  const c = String(code || "").trim();
+  if (/^(6|9)/.test(c)) return "sh";
+  if (/^(43|83|87|88|920)/.test(c)) return "bj";
+  return "sz";
+}
+function getEmSecid(code) {
+  const c = String(code || "").trim();
+  if (/^(6|9)/.test(c)) return "1." + c;
+  return "0." + c;
+}
+function jsonpReq(url, cbParam, timeoutMs) {
+  return new Promise(resolve => {
+    const cb = "_docJp_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+    const sc = document.createElement("script");
+    let done = false;
+    const fin = v => {
+      if (done) return; done = true; clearTimeout(tm);
+      try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+      try { sc.remove(); } catch (_) {}
+      resolve(v);
+    };
+    const tm = setTimeout(() => fin(null), timeoutMs || 4500);
+    window[cb] = res => fin(res);
+    sc.onerror = () => fin(null);
+    const sep = url.includes("?") ? "&" : "?";
+    sc.src = url + sep + (cbParam || "cb") + "=" + cb + "&_=" + Date.now();
+    document.head.appendChild(sc);
+  });
+}
+function loadScriptVar(url, varName, timeoutMs, charset) {
+  return new Promise(resolve => {
+    const sc = document.createElement("script");
+    if (charset) sc.charset = charset;
+    let done = false;
+    const fin = v => {
+      if (done) return; done = true; clearTimeout(tm);
+      try { if (varName) delete window[varName]; } catch (_) {}
+      try { sc.remove(); } catch (_) {}
+      resolve(v);
+    };
+    const tm = setTimeout(() => fin(null), timeoutMs || 4500);
+    sc.onload = () => fin(varName ? window[varName] : true);
+    sc.onerror = () => fin(null);
+    sc.src = url;
+    document.head.appendChild(sc);
+  });
+}
+
+// Fetch live quote (Tencent + Eastmoney main force + valuation)
+async function fetchLiveSnapshot(code) {
+  const sym = getTxPrefix(code) + code;
+  const secid = getEmSecid(code);
+  const txP = new Promise(resolve => {
+    const sc = document.createElement("script");
+    sc.charset = "gbk";
+    let done = false;
+    const fin = ok => {
+      if (done) return; done = true; clearTimeout(tm);
+      const raw = ok ? window["v_" + sym] : "";
+      try { sc.remove(); } catch (_) {}
+      if (typeof raw !== "string" || !raw.includes("~")) return resolve(null);
+      const p = raw.split("~");
+      const px = parseFloat(p[3] || "0");
+      const preC = parseFloat(p[4] || "0");
+      const op = parseFloat(p[5] || "0");
+      const vol = parseFloat(p[6] || "0");
+      const hi = parseFloat(p[33] || "0");
+      const lo = parseFloat(p[34] || "0");
+      const amtWan = parseFloat(p[37] || "0");
+      const turn = parseFloat(p[38] || "0");
+      const pe = parseFloat(p[39] || "NaN");
+      const floatMv = parseFloat(p[44] || "0");
+      const totalMv = parseFloat(p[45] || "0");
+      const pb = parseFloat(p[46] || "NaN");
+      const chg = preC > 0 ? ((px - preC) / preC * 100) : parseFloat(p[32] || "0");
+      resolve({
+        code, name: (p[1] || code).trim(), price: px > 0 ? px : preC, prevClose: preC,
+        open: op > 0 ? op : px, high: hi > 0 ? hi : px, low: lo > 0 ? lo : px,
+        vol, amtWan, turn, chg: Math.round(chg * 100) / 100,
+        pe: isFinite(pe) ? pe : null, pb: isFinite(pb) ? pb : null,
+        floatMv, totalMv, ts: (p[30] || "").slice(0, 14)
+      });
+    };
+    const tm = setTimeout(() => fin(false), 3800);
+    sc.onload = () => fin(true);
+    sc.onerror = () => fin(false);
+    sc.src = "https://qt.gtimg.cn/q=" + sym + "&_=" + Date.now();
+    document.head.appendChild(sc);
+  });
+
+  const emP = jsonpReq(
+    "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f2,f3,f5,f6,f8,f9,f10,f12,f14,f18,f20,f21,f23,f62,f100,f164,f165,f184&secids=" + secid,
+    "cb", 3800
+  ).then(res => {
+    const it = res && res.data && Array.isArray(res.data.diff) ? res.data.diff[0] : null;
+    if (!it) return null;
+    const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? null : Number(v);
+    const vH = nv(it.f5), amtY = nv(it.f6), preC = nv(it.f18), px = nv(it.f2);
+    let vwap = null;
+    if (vH > 0 && amtY > 0) {
+      const vw = amtY / (vH * 100);
+      const ref = preC > 0 ? preC : px;
+      if (ref > 0 && vw >= ref * 0.7 && vw <= ref * 1.3) vwap = Math.round(vw * 1000) / 1000;
+    }
+    return {
+      name: it.f14 || "", price: px, chg: nv(it.f3), turn: nv(it.f8), vr: nv(it.f10),
+      pe: nv(it.f9), pb: nv(it.f23),
+      floatMv: nv(it.f21) != null ? Math.round(nv(it.f21) / 1e8 * 10) / 10 : null,
+      totalMv: nv(it.f20) != null ? Math.round(nv(it.f20) / 1e8 * 10) / 10 : null,
+      amtWan: amtY != null ? Math.round(amtY / 1e4) : null,
+      flowWan: nv(it.f62) != null ? Math.round(nv(it.f62) / 1e4) : null,
+      flowPct: nv(it.f184),
+      flow5dWan: nv(it.f164) != null ? Math.round(nv(it.f164) / 1e4) : null,
+      flow5dPct: nv(it.f165),
+      vwap,
+      industry: (it.f100 && it.f100 !== "-") ? String(it.f100).trim() : ""
+    };
+  }).catch(() => null);
+
+  const [tx, em] = await Promise.all([txP, emP]);
+  if (!tx && !em) return null;
+  const base = tx || { code, name: em.name || code, price: em.price || 0, prevClose: em.price || 0, open: em.price || 0, high: em.price || 0, low: em.price || 0, vol: 0, amtWan: em.amtWan || 0, turn: em.turn || 0, chg: em.chg || 0, floatMv: em.floatMv || 0, totalMv: em.totalMv || 0 };
+  if (em) {
+    if (em.price > 0) base.price = em.price;
+    if (em.chg != null) base.chg = em.chg;
+    if (em.turn != null) base.turn = em.turn;
+    if (em.amtWan != null && em.amtWan > 0) base.amtWan = em.amtWan;
+    if (em.pe != null) base.pe = em.pe;
+    if (em.pb != null) base.pb = em.pb;
+    if (em.floatMv != null && em.floatMv > 0) base.floatMv = em.floatMv;
+    base.flowWan = em.flowWan;
+    base.flowPct = em.flowPct;
+    base.flow5dWan = em.flow5dWan;
+    base.flow5dPct = em.flow5dPct;
+    base.vwap = em.vwap;
+    base.vr = em.vr;
+    base.industry = em.industry || "";
+  }
+  return base;
+}
+
+// Fetch Daily QFQ Kline (260 days)
+async function fetchDailyKline(symOrCode, limit) {
+  const isBench = /^(sh|sz|bj)/.test(symOrCode);
+  const sym = isBench ? symOrCode : (getTxPrefix(symOrCode) + symOrCode);
+  const code6 = isBench ? symOrCode.slice(2) : symOrCode;
+  const secid = isBench ? ((symOrCode.startsWith("sh") ? "1." : "0.") + code6) : getEmSecid(code6);
+  const lim = limit || 260;
+
+  const tryEm = () => jsonpReq(
+    "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + secid + "&klt=101&fqt=1&lmt=" + lim + "&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57,f61",
+    "cb", 4200
+  ).then(res => {
+    const kl = res && res.data && Array.isArray(res.data.klines) ? res.data.klines : [];
+    if (kl.length < 20) return null;
+    return kl.map(ln => {
+      const p = String(ln).split(",");
+      return { d: p[0].slice(0, 10), o: +p[1], c: +p[2], h: +p[3], l: +p[4], v: +p[5], amt: +p[6] || 0, tr: +p[7] || 0 };
+    }).filter(x => x.c > 0);
+  }).catch(() => null);
+
+  const tryQq = () => {
+    const vn = "_docDk_" + sym + "_" + Math.floor(Math.random() * 1e5);
+    return loadScriptVar("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?_var=" + vn + "&param=" + sym + ",day,,," + lim + ",qfq&_=" + Date.now(), vn, 4200).then(obj => {
+      const node = obj && obj.data && obj.data[sym];
+      const rows = (node && (node.qfqday || node.day)) || [];
+      if (rows.length < 20) return null;
+      return rows.map(r => ({ d: String(r[0]).slice(0, 10), o: +r[1], c: +r[2], h: +r[3], l: +r[4], v: +r[5], amt: 0, tr: 0 })).filter(x => x.c > 0);
+    }).catch(() => null);
+  };
+
+  let bars = await tryEm();
+  if (!bars) bars = await tryQq();
+  return bars;
+}
+
+// Fetch Today Intraday Minute Data
+async function fetchIntradayFs(code) {
+  const sym = getTxPrefix(code) + code;
+  const vn = "_docFs_" + sym + "_" + Math.floor(Math.random() * 1e5);
+  const obj = await loadScriptVar("https://web.ifzq.gtimg.cn/appstock/app/minute/query?_var=" + vn + "&code=" + sym + "&_=" + Date.now(), vn, 4200);
+  const node = obj && obj.data && obj.data[sym];
+  const arr = node && node.data && Array.isArray(node.data.data) ? node.data.data : [];
+  const qt = node && node.qt && Array.isArray(node.qt[sym]) ? node.qt[sym] : [];
+  const preC = parseFloat(qt[4] || "0");
+  if (!arr.length || !(preC > 0)) return null;
+  const slots = [];
+  const pad = n => String(n).padStart(2, "0");
+  for (let m = 570; m <= 690; m++) slots.push(pad(Math.floor(m / 60)) + ":" + pad(m % 60));
+  for (let m = 781; m <= 900; m++) slots.push(pad(Math.floor(m / 60)) + ":" + pad(m % 60));
+  const byT = {};
+  arr.forEach(line => {
+    const p = String(line || "").trim().split(/\s+/);
+    if (p.length >= 4) {
+      const hm = p[0].slice(0, 2) + ":" + p[0].slice(2, 4);
+      const px = parseFloat(p[1]), cv = parseFloat(p[2]), ca = parseFloat(p[3]);
+      let avg = (cv > 0 && ca > 0) ? (ca / (cv * 100)) : px;
+      if (!(avg > preC * 0.65 && avg < preC * 1.35)) avg = px;
+      if (px > 0) byT[hm] = { px, avg: Math.round(avg * 100) / 100 };
+    }
+  });
+  const prices = [], avgs = [];
+  let lastPx = null, lastAvg = null, lastHm = "";
+  slots.forEach(hm => {
+    if (byT[hm]) { prices.push(byT[hm].px); avgs.push(byT[hm].avg); lastPx = byT[hm].px; lastAvg = byT[hm].avg; lastHm = hm; }
+    else { prices.push(null); avgs.push(null); }
+  });
+  return lastPx != null ? { preClose: preC, times: slots, prices, avgs, lastPx, lastAvg, lastHm } : null;
+}
+
+// Fetch 30-Day Continuous Intraday Curve (15-min x 500 bars = 30 trading days)
+async function fetch30DayCurve(code) {
+  const secid = getEmSecid(code);
+  const sym = getTxPrefix(code) + code;
+  const buildCurve = (raw, tag) => {
+    if (!raw || raw.length < 24) return null;
+    const days = [];
+    const seen = new Set();
+    raw.forEach(b => { if (!seen.has(b.dayFull)) { seen.add(b.dayFull); days.push(b.dayFull); } });
+    const keep = new Set(days.slice(-30));
+    const bars = raw.filter(b => keep.has(b.dayFull));
+    if (bars.length < 20) return null;
+    const times = [], prices = [], avgs = [], vols = [], dayStarts = [];
+    let lastDay = "", cumAmt = 0, cumVol = 0, prevPx = bars[0].o || bars[0].c;
+    bars.forEach(b => {
+      const mmdd = b.dayFull.slice(5, 10);
+      if (b.dayFull !== lastDay) {
+        dayStarts.push({ idx: times.length, day: mmdd });
+        lastDay = b.dayFull; cumAmt = 0; cumVol = 0;
+      }
+      const typ = (b.h + b.l + b.c * 2) / 4;
+      const v = Math.max(0, b.v);
+      cumVol += v;
+      cumAmt += b.amt > 0 ? b.amt : (typ * v * 100);
+      let vw = (cumVol > 0 && cumAmt > 0) ? (cumAmt / (cumVol * 100)) : b.c;
+      if (vw < b.c * 0.75 || vw > b.c * 1.25) vw = b.c;
+      times.push(mmdd + " " + b.hm);
+      prices.push(b.c);
+      avgs.push(Math.round(vw * 100) / 100);
+      vols.push({ value: v, itemStyle: { color: b.c >= prevPx ? "#ff4d5a" : "#22e58b" } });
+      prevPx = b.c;
+    });
+    return {
+      days: dayStarts.length, tag, rawBars: bars,
+      startPx: bars[0].o || bars[0].c || prices[0],
+      lastPx: prices[prices.length - 1],
+      times, prices, avgs, vols, dayStarts
+    };
+  };
+
+  const em = await jsonpReq(
+    "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + secid + "&klt=15&fqt=1&lmt=500&end=20500101&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57",
+    "cb", 4800
+  );
+  if (em && em.data && Array.isArray(em.data.klines) && em.data.klines.length >= 40) {
+    const raw = em.data.klines.map(l => {
+      const p = String(l).split(",");
+      return { dayFull: p[0].slice(0, 10), hm: p[0].slice(11, 16), o: +p[1], c: +p[2], h: +p[3], l: +p[4], v: +p[5], amt: +p[6] || 0 };
+    }).filter(x => x.c > 0);
+    const out = buildCurve(raw, "15分精度");
+    if (out) return out;
+  }
+  const fetchQqM = async (tf, lim, tag) => {
+    const vn = "_docM_" + tf + "_" + sym + "_" + Math.floor(Math.random() * 1e5);
+    const obj = await loadScriptVar("https://ifzq.gtimg.cn/appstock/app/kline/mkline?_var=" + vn + "&param=" + sym + "," + tf + ",," + lim + "&_=" + Date.now(), vn, 4600);
+    const arr = obj && obj.data && obj.data[sym] && Array.isArray(obj.data[sym][tf]) ? obj.data[sym][tf] : [];
+    if (arr.length < 24) return null;
+    const raw = arr.map(r => {
+      const t = String(r[0] || "");
+      return t.length >= 12 ? { dayFull: t.slice(0, 4) + "-" + t.slice(4, 6) + "-" + t.slice(6, 8), hm: t.slice(8, 10) + ":" + t.slice(10, 12), o: +r[1], c: +r[2], h: +r[3], l: +r[4], v: +r[5], amt: 0 } : null;
+    }).filter(x => x && x.c > 0);
+    return buildCurve(raw, tag);
+  };
+  return (await fetchQqM("m15", 500, "15分精度")) || (await fetchQqM("m30", 260, "30分精度"));
+}
+
+// Indicators & CYQ Engine (Fixed Log-Grid CYQ with Time-Travel Support at bar index `endIdx`)
+function calcSMA(arr, w) {
+  const out = new Array(arr.length).fill(null);
+  let s = 0;
+  for (let i = 0; i < arr.length; i++) {
+    s += arr[i];
+    if (i >= w) s -= arr[i - w];
+    if (i >= w - 1) out[i] = Math.round((s / w) * 100) / 100;
+  }
+  return out;
+}
+function calcEMA(arr, span) {
+  const out = new Array(arr.length);
+  const k = 2 / (span + 1);
+  let prev = arr[0] || 0;
+  for (let i = 0; i < arr.length; i++) {
+    prev = i === 0 ? arr[i] : (arr[i] * k + prev * (1 - k));
+    out[i] = Math.round(prev * 100) / 100;
+  }
+  return out;
+}
+
+function computeCYQAtIndex(bars, endIdx, floatMvYi) {
+  const slice = bars.slice(0, endIdx + 1);
+  const n = slice.length;
+  if (n < 15) return null;
+  const curPx = slice[n - 1].c;
+  const bins = 120;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n; i++) { if (slice[i].l < lo) lo = slice[i].l; if (slice[i].h > hi) hi = slice[i].h; }
+  lo = Math.max(0.01, lo * 0.99);
+  hi = hi * 1.01;
+  const logLo = Math.log(lo), logHi = Math.log(hi);
+  const step = (logHi - logLo) / (bins - 1);
+  const grid = new Float64Array(bins);
+  for (let b = 0; b < bins; b++) grid[b] = Math.exp(logLo + b * step);
+
+  const avgV20 = slice.slice(Math.max(0, n - 20)).reduce((a, b) => a + b.v, 0) / Math.min(20, n);
+  const capEst = floatMvYi > 0 ? (floatMvYi * 1e8 / Math.max(curPx, 0.01) / 100) : Math.max(avgV20 * 35, 1);
+  const chips = new Float64Array(bins);
+  for (let i = 0; i < n; i++) {
+    const bBar = slice[i];
+    const tRaw = bBar.tr > 0 ? (bBar.tr / 100) : (bBar.v / Math.max(capEst, 1));
+    const t = Math.max(0.001, Math.min(0.95, tRaw));
+    const keep = 1 - t;
+    for (let b = 0; b < bins; b++) chips[b] *= keep;
+    if (bBar.h <= bBar.l + 1e-6) {
+      const idx = Math.max(0, Math.min(bins - 1, Math.round((Math.log(Math.max(0.01, bBar.c)) - logLo) / step)));
+      chips[idx] += t;
+    } else {
+      const mid = (bBar.o + bBar.h + bBar.l + bBar.c) / 4;
+      const b0 = Math.max(0, Math.floor((Math.log(Math.max(0.01, bBar.l)) - logLo) / step));
+      const b1 = Math.min(bins - 1, Math.ceil((Math.log(Math.max(0.01, bBar.h)) - logLo) / step));
+      let wSum = 0;
+      const ws = [];
+      for (let b = b0; b <= b1; b++) {
+        const g = grid[b];
+        if (g < bBar.l || g > bBar.h) { ws.push(0); continue; }
+        const w = Math.max(0.1, g <= mid ? (g - bBar.l) / Math.max(mid - bBar.l, 1e-6) : (bBar.h - g) / Math.max(bBar.h - mid, 1e-6));
+        ws.push(w); wSum += w;
+      }
+      if (wSum > 0) {
+        for (let b = b0; b <= b1; b++) if (ws[b - b0] > 0) chips[b] += t * (ws[b - b0] / wSum);
+      }
+    }
+  }
+  let tot = 0;
+  for (let b = 0; b < bins; b++) tot += chips[b];
+  if (tot <= 0) return null;
+  const probs = new Float64Array(bins), cdf = new Float64Array(bins);
+  let acc = 0, winSum = 0, ov05 = 0, ov512 = 0, ov212 = 0, ovAll = 0, sup010 = 0;
+  for (let b = 0; b < bins; b++) {
+    const p = chips[b] / tot;
+    probs[b] = p; acc += p; cdf[b] = acc;
+    if (grid[b] <= curPx) winSum += p;
+    if (grid[b] > curPx * 1.005 && grid[b] <= curPx * 1.05) ov05 += p;
+    if (grid[b] > curPx * 1.05 && grid[b] <= curPx * 1.12) ov512 += p;
+    if (grid[b] > curPx * 1.02 && grid[b] <= curPx * 1.12) ov212 += p;
+    if (grid[b] > curPx * 1.015) ovAll += p;
+    if (grid[b] >= curPx * 0.90 && grid[b] <= curPx * 1.01) sup010 += p;
+  }
+  const qPx = q => { for (let b = 0; b < bins; b++) if (cdf[b] >= q) return Math.round(grid[b] * 100) / 100; return Math.round(grid[bins - 1] * 100) / 100; };
+  const c03 = qPx(0.03), c15 = qPx(0.15), c85 = qPx(0.85), c97 = qPx(0.97);
+  let peakIdx = 0, peakVal = -1, upPeakPx = 0, upMax = -1, dnPeakPx = curPx, dnMax = -1;
+  for (let b = 0; b < bins; b++) {
+    const sm = probs[Math.max(0, b - 2)] * 0.15 + probs[Math.max(0, b - 1)] * 0.2 + probs[b] * 0.3 + probs[Math.min(bins - 1, b + 1)] * 0.2 + probs[Math.min(bins - 1, b + 2)] * 0.15;
+    if (sm > peakVal) { peakVal = sm; peakIdx = b; }
+    if (grid[b] > curPx * 1.02 && sm > upMax) { upMax = sm; upPeakPx = Math.round(grid[b] * 100) / 100; }
+    if (grid[b] >= curPx * 0.85 && grid[b] <= curPx * 1.01 && sm > dnMax) { dnMax = sm; dnPeakPx = Math.round(grid[b] * 100) / 100; }
+  }
+  const ovAllPct = Math.round(ovAll * 1000) / 10;
+  if (ovAllPct < 8) upPeakPx = 0;
+  const mainPeakPx = Math.round(grid[peakIdx] * 100) / 100;
+  const scr = Math.round(((c85 - c15) / Math.max(c85 + c15, 0.01) * 100) * 10) / 10;
+
+  // 3.8% Unified Causal Structural Resistance
+  let hi20 = 0, hi60 = 0, bearHi = 0;
+  for (let k = Math.max(0, n - 60); k < n - 1; k++) {
+    if (slice[k].h > hi60) hi60 = slice[k].h;
+    if (k >= n - 20 && slice[k].h > hi20) hi20 = slice[k].h;
+    if (k >= n - 40 && slice[k].c < slice[k].o * 0.97 && slice[k].v >= avgV20 * 1.6 && slice[k].h > curPx * 1.02) {
+      if (bearHi === 0 || slice[k].h < bearHi) bearHi = Math.round(slice[k].h * 100) / 100;
+    }
+  }
+  const ma60Now = n >= 60 ? (slice.slice(n - 60).reduce((a, b) => a + b.c, 0) / 60) : 0;
+  const resCands = [];
+  if (upPeakPx > curPx * 1.038 && ov212 * 100 >= 12) resCands.push([upPeakPx, "头顶套牢重峰"]);
+  if (bearHi > curPx * 1.038) resCands.push([bearHi, "放量阴线高点"]);
+  if (ma60Now > curPx * 1.038) resCands.push([Math.round(ma60Now * 100) / 100, "60日季线压制"]);
+  if (hi20 > curPx * 1.038) resCands.push([Math.round(hi20 * 100) / 100, "20日箱体前高"]);
+  if (hi60 > curPx * 1.025) resCands.push([Math.round(hi60 * 100) / 100, "60日波段前高"]);
+  resCands.sort((a, b) => a[0] - b[0]);
+  const firstResPx = resCands.length ? resCands[0][0] : Math.round(curPx * 1.12 * 100) / 100;
+  const firstResSrc = resCands.length ? resCands[0][1] : "创阶段新高(上方无近压)";
+  const upSpacePct = Math.round(((firstResPx - curPx) / curPx * 100) * 10) / 10;
+
+  const vLo = Math.min(c03, curPx * 0.90);
+  const vHi = Math.max(c97, curPx * 1.12, firstResPx * 1.02);
+  const nBars = 24, bStep = (vHi - vLo) / nBars;
+  const chipBars = [];
+  for (let bi = 0; bi < nBars; bi++) {
+    const e0 = vLo + bi * bStep, e1 = e0 + bStep;
+    let wp = 0;
+    for (let b = 0; b < bins; b++) if (grid[b] >= e0 && (bi < nBars - 1 ? grid[b] < e1 : grid[b] <= e1)) wp += probs[b];
+    const mp = Math.round(((e0 + e1) / 2) * 100) / 100;
+    chipBars.push({ px: mp, pct: Math.round(wp * 10000) / 100, isWin: mp <= curPx * 1.0005 });
+  }
+
+  return {
+    date: slice[n - 1].d, curPx, mainPeakPx, c15, c85, scr,
+    winner: Math.round(winSum * 1000) / 10,
+    ov05: Math.round(ov05 * 1000) / 10,
+    ov512: Math.round(ov512 * 1000) / 10,
+    ov212: Math.round(ov212 * 1000) / 10,
+    ovAll: ovAllPct,
+    sup010: Math.round(sup010 * 1000) / 10,
+    dnPeakPx, firstResPx, firstResSrc, upSpacePct, chipBars
+  };
+}
+
+// Complete StockDoctor V1.2 Universal + Three-Line + Hold Scoring Engine
+function analyzeFullStock(snap, bars, benchBars, curve30, fsData, poolRow) {
+  const n = bars.length;
+  const C = bars.map(b => b.c), O = bars.map(b => b.o), H = bars.map(b => b.h), L = bars.map(b => b.l), V = bars.map(b => b.v);
+  const curPx = snap.price > 0 ? snap.price : C[n - 1];
+  const board = getBoardInfo(snap.code, snap.name);
+  const ma3 = calcSMA(C, 3), ma5 = calcSMA(C, 5), ma6 = calcSMA(C, 6), ma10 = calcSMA(C, 10), ma12 = calcSMA(C, 12), ma20 = calcSMA(C, 20), ma24 = calcSMA(C, 24), ma60 = calcSMA(C, 60);
+  const bbi = C.map((_, i) => (ma3[i] && ma6[i] && ma12[i] && ma24[i]) ? Math.round(((ma3[i] + ma6[i] + ma12[i] + ma24[i]) / 4) * 100) / 100 : ma20[i]);
+  const vEma5 = calcEMA(V, 5), vEma60 = calcEMA(V, 60);
+  const volAboveWater = vEma5[n - 1] >= vEma60[n - 1];
+
+  // ATR14
+  let atrSum = 0;
+  for (let i = Math.max(1, n - 14); i < n; i++) {
+    atrSum += Math.max(H[i] - L[i], Math.abs(H[i] - C[i - 1]), Math.abs(L[i] - C[i - 1]));
+  }
+  const atr14 = atrSum / Math.min(14, Math.max(1, n - 1));
+  const atrPct = curPx > 0 ? (atr14 / curPx * 100) : 3.0;
+
+  // 250d pos & 60d gain & 20d avg amount
+  const hi250 = Math.max(...H), lo250 = Math.min(...L);
+  const pos250 = hi250 > lo250 ? Math.round((curPx - lo250) / (hi250 - lo250) * 1000) / 10 : 50;
+  const lo60 = Math.min(...L.slice(Math.max(0, n - 60)));
+  const gain60 = lo60 > 0 ? Math.round((curPx - lo60) / lo60 * 1000) / 10 : 0;
+  const avgAmt20Wan = Math.round(bars.slice(Math.max(0, n - 20)).reduce((s, b) => s + (b.amt > 0 ? b.amt / 1e4 : (b.v * b.c / 100)), 0) / Math.min(20, n));
+
+  // UDV10 & VR5
+  let uS = 0, uC = 0, dS = 0, dC = 0;
+  for (let i = Math.max(1, n - 10); i < n; i++) {
+    if (C[i] >= C[i - 1]) { uS += V[i]; uC++; } else { dS += V[i]; dC++; }
+  }
+  const udv10 = uC > 0 ? Math.round(((uS / uC) / Math.max(dC > 0 ? dS / dC : 1, 1)) * 100) / 100 : 1.0;
+  const v5Prev = bars.slice(Math.max(0, n - 6), Math.max(1, n - 1)).reduce((s, b) => s + b.v, 0) / Math.min(5, Math.max(1, n - 1));
+  const vr5 = snap.vr != null ? snap.vr : (v5Prev > 0 ? Math.round((V[n - 1] / v5Prev) * 100) / 100 : 1.0);
+
+  // CYQ at latest day
+  const cyq = computeCYQAtIndex(bars, n - 1, snap.floatMv || 0);
+
+  // RS vs Benchmark (60d normalized)
+  const rsDates = [], rsStock = [], rsBench = [], rsAlpha = [];
+  let rs20Alpha = 0, rs60Alpha = 0;
+  if (benchBars && benchBars.length >= 25) {
+    const bMap = {};
+    benchBars.forEach(b => { bMap[b.d] = b.c; });
+    const tail = bars.slice(Math.max(0, n - 60)).filter(b => bMap[b.d] > 0);
+    if (tail.length >= 15) {
+      const s0 = tail[0].c, b0 = bMap[tail[0].d];
+      tail.forEach(b => {
+        const sp = Math.round(((b.c / s0 - 1) * 100) * 100) / 100;
+        const bp = Math.round(((bMap[b.d] / b0 - 1) * 100) * 100) / 100;
+        rsDates.push(b.d.slice(5));
+        rsStock.push(sp);
+        rsBench.push(bp);
+        rsAlpha.push(Math.round((sp - bp) * 100) / 100);
+      });
+      rs60Alpha = rsAlpha[rsAlpha.length - 1] || 0;
+      const idx20 = Math.max(0, tail.length - 20);
+      const s20 = (tail[tail.length - 1].c / tail[idx20].c - 1) * 100;
+      const b20 = (bMap[tail[tail.length - 1].d] / bMap[tail[idx20].d] - 1) * 100;
+      rs20Alpha = Math.round((s20 - b20) * 100) / 100;
+    }
+  }
+
+  // 4-Timeframe Resonance (Weekly / Daily / 60m / 15m)
+  const wkCloses = [];
+  for (let i = 0; i < n; i += 5) wkCloses.push(C[Math.min(n - 1, i + 4)]);
+  const wkMa5 = wkCloses.length >= 5 ? wkCloses.slice(-5).reduce((a, b) => a + b, 0) / 5 : curPx;
+  const wkMa10 = wkCloses.length >= 10 ? wkCloses.slice(-10).reduce((a, b) => a + b, 0) / 10 : curPx;
+  const tfWeekOk = curPx >= wkMa5 && wkMa5 >= wkMa10 * 0.995;
+  const tfDayOk = Boolean(ma20[n - 1] && curPx >= ma20[n - 1] && curPx >= (bbi[n - 1] || ma20[n - 1]));
+  let tf60Ok = tfDayOk, tf15Ok = (snap.vwap ? curPx >= snap.vwap * 0.998 : snap.chg >= 0);
+  if (curve30 && curve30.prices.length >= 20) {
+    const cp = curve30.prices;
+    const m60 = cp.slice(-20).reduce((a, b) => a + b, 0) / 20;
+    const m15 = cp.slice(-8).reduce((a, b) => a + b, 0) / 8;
+    tf60Ok = cp[cp.length - 1] >= m60;
+    tf15Ok = cp[cp.length - 1] >= m15;
+  }
+  const mtfList = [
+    { name: "周线结构", ok: tfWeekOk, desc: tfWeekOk ? "站稳5周线上行" : "周线均线承压" },
+    { name: "日线多空", ok: tfDayOk, desc: tfDayOk ? "站稳20日与BBI" : "日线生命线下方" },
+    { name: "60分节奏", ok: tf60Ok, desc: tf60Ok ? "中短周期多头" : "60分回踩蓄势" },
+    { name: "15分承接", ok: tf15Ok, desc: tf15Ok ? "短线承接企稳" : "短线分时偏弱" }
+  ];
+  const mtfHits = mtfList.filter(x => x.ok).length;
+
+  // 12-Word Signals + 6-Light Matrix + Daily Flow Proxy (last 70 bars)
+  const ema12 = calcEMA(C, 12), ema26 = calcEMA(C, 26);
+  const dif = C.map((_, i) => ema12[i] - ema26[i]);
+  const dea = calcEMA(dif, 9);
+  const flowProxy = bars.map(b => {
+    const rng = Math.max(b.h - b.l, b.c * 0.005);
+    const dir = ((b.c - b.o) * 0.65 + ((b.c - b.l) - (b.h - b.c)) * 0.35) / rng;
+    return Math.round(dir * (b.v / 1e4) * 100) / 100;
+  });
+  const flowMa5 = calcSMA(flowProxy, 5);
+  const wN = Math.min(70, n), st = n - wN;
+  const qDates = [], qOhlc = [], qMarks = [], qPos = [], qNeg = [], lRows = [[], [], [], [], [], []];
+  let latestLights = 0, latestRedTags = [];
+  for (let k = st; k < n; k++) {
+    const xi = k - st, b = bars[k], prevC = k > 0 ? C[k - 1] : b.o;
+    const pct = prevC > 0 ? (b.c - prevC) / prevC * 100 : 0;
+    const cp = b.h > b.l ? (b.c - b.l) / (b.h - b.l) : 0.5;
+    const bVal = bbi[k] || ma20[k] || b.c;
+    const vrk = (vEma5[k] > 0) ? b.v / vEma5[k] : 1;
+    qDates.push(b.d.slice(5));
+    qOhlc.push([b.o, b.c, b.l, b.h]);
+
+    const d1 = Boolean(ma20[k] && b.c >= ma20[k] && (k === 0 || !ma20[k - 1] || ma20[k] >= ma20[k - 1] * 0.998));
+    const d2 = b.c >= bVal;
+    const d3 = b.c >= b.o && vrk >= 0.95;
+    const d4 = cp >= 0.55 || pct >= 0.5;
+    const d5 = Boolean(ma5[k] && ma10[k] && ma5[k] >= ma10[k] && b.c >= ma5[k]);
+    const d6 = dif[k] >= dea[k];
+    const flags = [d1, d2, d3, d4, d5, d6];
+    const lit = flags.filter(Boolean).length;
+    for (let li = 0; li < 6; li++) lRows[li].push(flags[li] ? "#ff4d5a" : "#1e293b");
+
+    let hi20p = 0, lo20p = Infinity;
+    for (let j = Math.max(0, k - 20); j < k; j++) { if (H[j] > hi20p) hi20p = H[j]; if (L[j] < lo20p) lo20p = L[j]; }
+    const isTu = hi20p > 0 && b.c > hi20p && vrk >= 1.35 && pct >= 2.5;
+    const isQi = k > 0 && C[k - 1] <= (bbi[k - 1] || prevC) * 1.005 && b.c > bVal * 1.008 && pct >= 2.0 && lit >= 4;
+    const isDi = lo20p < Infinity && b.l <= lo20p * 1.03 && cp >= 0.62 && pct >= 1.2;
+    const isXi = d2 && d5 && pct >= -2.5 && pct <= 0.8 && vrk <= 0.88;
+    const isGong = pct >= (board.limit * 0.52) && vrk >= 1.5 && lit >= 5;
+    const isZha = (b.h >= prevC * (1 + board.limit / 100 - 0.005) && b.c < b.h * 0.965) || (pct <= -6.5 && vrk >= 1.4);
+    const isPo = k > 0 && C[k - 1] >= (bbi[k - 1] || prevC) && b.c < bVal * 0.992 && pct <= -2.0;
+    const isLuo = (b.h - Math.max(b.o, b.c)) > Math.max(Math.abs(b.c - b.o), b.c * 0.012) * 1.6 && vrk >= 1.5 && pct < 1.5;
+
+    let pv = 0, pl = "", nv = 0, nl = "";
+    if (isTu) { pv = 5; pl = "突"; qMarks.push([xi, b.l * 0.988, "突", "#facc15", "low"]); }
+    else if (isQi) { pv = 5; pl = "启"; qMarks.push([xi, b.l * 0.988, "启", "#facc15", "low"]); }
+    else if (isGong) { pv = 4; pl = "攻"; qMarks.push([xi, b.l * 0.988, "攻", "#fb7185", "low"]); }
+    else if (isDi) { pv = 3; pl = "底"; qMarks.push([xi, b.l * 0.988, "底", "#38bdf8", "low"]); }
+    else if (isXi) { pv = 3; pl = "吸"; qMarks.push([xi, b.l * 0.988, "吸", "#22e58b", "low"]); }
+    const negs = [];
+    if (isZha) { nv = -5; nl = "炸"; negs.push("炸"); qMarks.push([xi, b.h * 1.012, "炸", "#ff4d5a", "high"]); }
+    else if (isPo) { nv = -4; nl = "破"; negs.push("破"); qMarks.push([xi, b.h * 1.012, "破", "#22e58b", "high"]); }
+    else if (isLuo) { nv = -3; nl = "落"; negs.push("落"); qMarks.push([xi, b.h * 1.012, "落", "#e879f9", "high"]); }
+    qPos.push({ value: pv, lbl: pl, itemStyle: { color: pv >= 5 ? "#ff4d5a" : "#f59e0b" } });
+    qNeg.push({ value: nv, lbl: nl, itemStyle: { color: "#22e58b" } });
+    if (k === n - 1) { latestLights = lit; latestRedTags = negs; }
+  }
+
+  // 5-Dimension 100-Point Scoring (Zero Market Constant Points!)
+  // Dim 1: Trend & Multi-Timeframe (24)
+  let sTrend = mtfHits * 3.5; // up to 14
+  if (ma5[n - 1] && ma10[n - 1] && ma20[n - 1] && ma5[n - 1] >= ma10[n - 1] && ma10[n - 1] >= ma20[n - 1]) sTrend += 6;
+  else if (ma20[n - 1] && curPx >= ma20[n - 1]) sTrend += 3;
+  const closePosToday = H[n - 1] > L[n - 1] ? (curPx - L[n - 1]) / (H[n - 1] - L[n - 1]) : 0.5;
+  sTrend += closePosToday >= 0.65 ? 4 : (closePosToday >= 0.45 ? 2 : 0);
+  sTrend = Math.min(24, Math.round(sTrend));
+
+  // Dim 2: Chip & Overhead Space (24)
+  let sChip = 0;
+  if (cyq) {
+    sChip += cyq.ov05 <= 8 ? 9 : (cyq.ov05 <= 15 ? 6 : (cyq.ov05 <= 22 ? 3 : 0));
+    sChip += cyq.upSpacePct >= 8 ? 7 : (cyq.upSpacePct >= 4.5 ? 5 : (cyq.upSpacePct >= 3.8 ? 3 : 0));
+    sChip += cyq.scr <= 12 ? 4 : (cyq.scr <= 18 ? 2.5 : 1);
+    sChip += cyq.sup010 >= 40 ? 4 : (cyq.sup010 >= 25 ? 2.5 : 1);
+  }
+  sChip = Math.min(24, Math.round(sChip));
+
+  // Dim 3: Flow & Volume Regime (22)
+  let sFlow = volAboveWater ? 7 : 2;
+  sFlow += udv10 >= 1.3 ? 6 : (udv10 >= 1.05 ? 4 : (udv10 >= 0.85 ? 2 : 0));
+  if (snap.flowPct != null) {
+    if (snap.flowPct >= 3) sFlow += 6;
+    else if (snap.flowPct >= 0) sFlow += 4;
+    else if (snap.flowPct > -3) sFlow += 2;
+  } else {
+    sFlow += flowProxy[n - 1] >= 0 ? 4 : 1;
+  }
+  if (snap.flow5dWan != null) sFlow += snap.flow5dWan > 0 ? 3 : 0;
+  else sFlow += (flowMa5[n - 1] || 0) >= 0 ? 2 : 0;
+  sFlow = Math.min(22, Math.round(sFlow));
+
+  // Dim 4: RS & Sector Relative Strength (15)
+  let sRs = 5;
+  if (rs20Alpha >= 8) sRs += 6; else if (rs20Alpha >= 2) sRs += 4; else if (rs20Alpha >= -2) sRs += 2; else sRs -= 2;
+  if (rs60Alpha >= 10) sRs += 4; else if (rs60Alpha >= 0) sRs += 2; else if (rs60Alpha < -10) sRs -= 2;
+  sRs = Math.max(0, Math.min(15, Math.round(sRs)));
+
+  // Dim 5: Fundamentals & Liquidity Safety (15)
+  let sFund = avgAmt20Wan >= 10000 ? 7 : (avgAmt20Wan >= 5000 ? 5.5 : (avgAmt20Wan >= 2500 ? 3.5 : 1));
+  const isLoss = snap.pe != null && snap.pe < 0;
+  if (snap.pe != null && snap.pe > 0 && snap.pe <= 45) sFund += 5;
+  else if (!isLoss) sFund += 3;
+  else sFund += 1;
+  sFund += (board.key !== "ST" && latestRedTags.length === 0) ? 3 : 0;
+  sFund = Math.max(0, Math.min(15, Math.round(sFund)));
+
+  const rawTotal = sTrend + sChip + sFlow + sRs + sFund;
+
+  // 6 Red + 3 Yellow Veto Gates
+  const devMa20 = ma20[n - 1] > 0 ? ((curPx - ma20[n - 1]) / ma20[n - 1] * 100) : 0;
+  const redChecks = [
+    { name: "ST / 退市警示", hit: board.key === "ST", detail: board.key === "ST" ? "触发ST风险标识" : "正常上市标的" },
+    { name: "主力重度出逃", hit: Boolean(snap.flowPct != null && snap.flowPct <= -5.0), detail: snap.flowPct != null ? ("今日主力净比 " + (snap.flowPct >= 0 ? "+" : "") + snap.flowPct.toFixed(1) + "%") : "东财数据待刷新" },
+    { name: "近压重套死顶", hit: Boolean(cyq && cyq.ov05 >= 25 && cyq.upSpacePct < 3.8), detail: cyq ? ("近0~5%套" + cyq.ov05 + "% · 距压+" + cyq.upSpacePct + "%") : "--" },
+    { name: "流动性僵尸股", hit: avgAmt20Wan > 0 && avgAmt20Wan < 2000, detail: "20日均成交 " + (avgAmt20Wan >= 10000 ? (avgAmt20Wan / 1e4).toFixed(2) + "亿" : avgAmt20Wan + "万") },
+    { name: "放量破位炸板", hit: latestRedTags.includes("炸") || (snap.chg <= -6.5 && vr5 >= 1.4), detail: latestRedTags.length ? ("红牌[" + latestRedTags.join("/") + "]") : "无放量核砸" },
+    { name: "高位严重乖离", hit: gain60 > 75 && devMa20 > 22, detail: "60日" + (gain60 >= 0 ? "+" : "") + gain60 + "% · 偏MA20 " + (devMa20 >= 0 ? "+" : "") + devMa20.toFixed(1) + "%" }
+  ];
+  const yellowChecks = [
+    { name: "量能线处水下", hit: !volAboveWater, detail: volAboveWater ? "EMA5量 > EMA60量(活跃)" : "EMA5量 < EMA60量(缩量水下·防假突破)" },
+    { name: "盈利估值提醒", hit: isLoss || (snap.pe != null && snap.pe > 80), detail: snap.pe != null ? ("PE(动) " + snap.pe.toFixed(1) + (isLoss ? " · 亏损控仓" : "")) : "估值数据参考" },
+    { name: "盘口弱于均价", hit: Boolean(snap.vwap && curPx < snap.vwap * 0.992), detail: snap.vwap ? ("现价" + curPx.toFixed(2) + " vs 均价" + snap.vwap.toFixed(2)) : "均价平稳" }
+  ];
+  const redHits = redChecks.filter(x => x.hit);
+  const yellowHits = yellowChecks.filter(x => x.hit);
+
+  let finalScore = rawTotal;
+  if (redHits.length >= 1) finalScore = Math.min(rawTotal, redHits.some(x => x.name.includes("ST") || x.name.includes("出逃") || x.name.includes("炸板")) ? 39 : 49);
+
+  let grade = "D", gradeText = "规避排雷", actCls = "ban", actText = "⛔ 严禁介入·先防风险";
+  if (finalScore >= 86) { grade = "S"; gradeText = "极佳共振"; actCls = "buy"; actText = "🟢 优先关注·贴撑低吸"; }
+  else if (finalScore >= 74) { grade = "A"; gradeText = "强势优选"; actCls = "buy"; actText = "🟢 回踩买带·分批低吸"; }
+  else if (finalScore >= 60) { grade = "B"; gradeText = "中性观察"; actCls = "wait"; actText = "🟡 轻仓试探·等放量确认"; }
+  else if (finalScore >= 45) { grade = "C"; gradeText = "偏弱承压"; actCls = "wait"; actText = "🟡 观望为主·不接飞刀"; }
+
+  // Mandatory 4-Box Risk Anchors (Board-Adaptive)
+  const supAnchor = cyq ? Math.max(cyq.dnPeakPx, ma10[n - 1] || 0, ma20[n - 1] || 0) : (curPx * 0.975);
+  const buyLo = Math.round(Math.min(supAnchor * 0.99, curPx * 0.975) * 100) / 100;
+  const buyHi = Math.round(Math.min(Math.max(supAnchor * 1.008, curPx * 0.985), curPx * 0.998) * 100) / 100;
+  const stopPctRaw = -Math.min(Math.abs(board.maxStop), Math.max(Math.abs(board.defStop), Math.round(atrPct * board.stopAtr * 10) / 10));
+  const stopPx = Math.round(Math.min(buyLo * (1 + stopPctRaw / 100), curPx * (1 + stopPctRaw / 100)) * 100) / 100;
+  const resPx = cyq ? cyq.firstResPx : Math.round(curPx * 1.06 * 100) / 100;
+  const chaseBanPx = Math.round(Math.min(resPx * 0.985, curPx * (1 + board.limit * 0.004)) * 100) / 100;
+  const basePosPct = finalScore >= 86 ? 35 : (finalScore >= 74 ? 25 : (finalScore >= 60 ? 15 : 0));
+  const effPosPct = Math.round(basePosPct * (APP.marketTemp.mult || 1.0));
+
+  // Pure 3-Line Strategy Check (V48.0 Mainboard)
+  const isMainboard = board.key === "MAIN";
+  const dipMid = (buyLo + buyHi) / 2;
+  const dipSpacePct = dipMid > 0 ? Math.round((resPx - dipMid) / dipMid * 1000) / 10 : 0;
+  const threeLineChecks = [
+    { name: "沪深主板 10cm 资格", ok: isMainboard, val: board.name },
+    { name: "收盘距压 ≥ 4.0% 硬闸", ok: Boolean(cyq && cyq.upSpacePct >= 4.0), val: cyq ? ("+" + cyq.upSpacePct + "%") : "--" },
+    { name: "水下吃肉 ≥ 6.0% 硬闸", ok: dipSpacePct >= 6.0, val: "+" + dipSpacePct + "%" },
+    { name: "近0~5%套牢 ≤ 18~22%", ok: Boolean(cyq && cyq.ov05 <= 22.0), val: cyq ? (cyq.ov05 + "%") : "--" },
+    { name: "流动性 ≥ 5000万(P2/P3需8000万)", ok: avgAmt20Wan >= 5000, val: avgAmt20Wan + "万" },
+    { name: "SCR 筹码锁仓与红牌零触发", ok: redHits.length === 0, val: "SCR " + (cyq ? cyq.scr : "--") + " · " + latestLights + "灯" }
+  ];
+
+  // Holding SW3 Guard (when cost > 0)
+  const cost = APP.holdCost > 0 ? APP.holdCost : (poolRow && Number(poolRow.hold_cost) > 0 ? Number(poolRow.hold_cost) : 0);
+  let holdGuard = null;
+  if (cost > 0) {
+    const pnl = Math.round((curPx - cost) / cost * 10000) / 100;
+    const splitHalfPx = Math.round(cost * 1.035 * 100) / 100;
+    const fullTpPx = Math.round(cost * 1.070 * 100) / 100;
+    const closeStopPx = Math.round(cost * 0.970 * 100) / 100;
+    const nukePx = Math.round(cost * 0.935 * 100) / 100;
+    const openPct = snap.prevClose > 0 ? ((snap.open - snap.prevClose) / snap.prevClose * 100) : 0;
+    const earlyCutTrig = openPct <= -3.0 && curPx <= snap.open * 0.995;
+    let hVerdict = "🛡️ 持有观察 · 守 14:55 收破 " + closeStopPx.toFixed(2) + "(-3.0%) 止损";
+    let hTone = "wait";
+    if (pnl <= -6.5) { hVerdict = "🔴 触及 -6.5% 核止损底线，立即清仓防深套！"; hTone = "ban"; }
+    else if (earlyCutTrig) { hVerdict = "🔴 触发 K11 提前砍纪律(低开<-3%且破开盘-0.5%)，果断离场！"; hTone = "ban"; }
+    else if (pnl >= 7.0) { hVerdict = "🟢 达 +7.0% 机械全清线(" + fullTpPx.toFixed(2) + ")，封涨停锁仓否则落袋！"; hTone = "buy"; }
+    else if (pnl >= 3.5) { hVerdict = "🟢 达 +3.5% 卖半保本线(" + splitHalfPx.toFixed(2) + ")，先卖半余半顺MA5(" + (ma5[n - 1] || 0).toFixed(2) + ")骑龙！"; hTone = "buy"; }
+    else if (pnl <= -3.0) { hVerdict = "🟠 已破 -3.0% 警戒线，14:55 收盘未收回坚决执行止损！"; hTone = "ban"; }
+    holdGuard = { cost, pnl, splitHalfPx, fullTpPx, closeStopPx, nukePx, ma5Now: ma5[n - 1], bbiNow: bbi[n - 1], hVerdict, hTone };
+  }
+
+  return {
+    snap, board, bars, benchBars, curve30, fsData, poolRow,
+    ma5, ma10, ma20, ma60, bbi, vEma5, vEma60, volAboveWater,
+    atrPct, pos250, gain60, avgAmt20Wan, udv10, vr5, devMa20, cyq,
+    rsDates, rsStock, rsBench, rsAlpha, rs20Alpha, rs60Alpha,
+    mtfList, mtfHits,
+    quad: { dates: qDates, ohlc: qOhlc, ma5: ma5.slice(st), life: bbi.slice(st), ma60: ma60.slice(st), marks: qMarks, pos: qPos, neg: qNeg, lRows, flow: flowProxy.slice(st), flowMa5: flowMa5.slice(st), latestLights, latestRedTags },
+    dims: [
+      { key: "trend", name: "趋势结构与多周期共振", score: sTrend, max: 24, sub: "四周期共振 " + mtfHits + "/4 · 收盘位置 " + Math.round(closePosToday * 100) + "% · MA20偏离 " + (devMa20 >= 0 ? "+" : "") + devMa20.toFixed(1) + "%" },
+      { key: "chip", name: "筹码分布与顶压空间", score: sChip, max: 24, sub: cyq ? ("近0~5%套 " + cyq.ov05 + "% · 距压 +" + cyq.upSpacePct + "% · SCR " + cyq.scr + " · 脚撑 " + cyq.sup010 + "%") : "--" },
+      { key: "flow", name: "资金流与量价动能", score: sFlow, max: 22, sub: (volAboveWater ? "EMA5量在水上" : "⚠️量线在水下") + " · 吸筹比 " + udv10 + "x" + (snap.flowWan != null ? (" · 主力 " + (snap.flowWan >= 0 ? "+" : "") + snap.flowWan + "万") : "") },
+      { key: "rs", name: "相对强弱RS与板块主线", score: sRs, max: 15, sub: "20日相对" + board.benchName + " " + (rs20Alpha >= 0 ? "+" : "") + rs20Alpha.toFixed(1) + "% · 60日超额 " + (rs60Alpha >= 0 ? "+" : "") + rs60Alpha.toFixed(1) + "%" },
+      { key: "fund", name: "财务安全与流动性底线", score: sFund, max: 15, sub: "20日均额 " + avgAmt20Wan + "万" + (snap.pe != null ? (" · PE " + snap.pe.toFixed(1)) : "") + (snap.pb != null ? (" · PB " + snap.pb.toFixed(2)) : "") }
+    ],
+    rawTotal, finalScore, grade, gradeText, actCls, actText,
+    redChecks, yellowChecks, redHits, yellowHits,
+    risk4: { buyLo, buyHi, stopPx, stopPctRaw, resPx, chaseBanPx, effPosPct },
+    threeLineChecks, dipSpacePct, holdGuard
+  };
+}
+
+function disposeCharts() {
+  Object.keys(APP.charts).forEach(k => { try { APP.charts[k].dispose(); } catch (_) {} });
+  APP.charts = {};
+}
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function renderApp() {
+  const host = document.getElementById("appMain");
+  const d = APP.cur;
+  if (!d) return;
+  disposeCharts();
+
+  const cyqActive = (APP.travelIdx >= 0 && APP.travelIdx < d.bars.length - 1)
+    ? computeCYQAtIndex(d.bars, APP.travelIdx, d.snap.floatMv || 0)
+    : d.cyq;
+  const isTraveled = Boolean(APP.travelIdx >= 0 && APP.travelIdx < d.bars.length - 1);
+
+  const ringR = 40, ringC = 2 * Math.PI * ringR;
+  const ringOff = ringC * (1 - Math.max(0, Math.min(100, d.finalScore)) / 100);
+  const ringCol = d.finalScore >= 74 ? "#22e58b" : (d.finalScore >= 55 ? "#f8cf5c" : "#ff4d5a");
+
+  const modePillName = APP.mode === "strategy" ? "纯三线主战视角" : (APP.mode === "hold" ? "右侧持仓守护视角" : "全市场通用诊股");
+  const holdCostVal = APP.holdCost > 0 ? APP.holdCost : (d.holdGuard ? d.holdGuard.cost : "");
+
+  // Plain-Chinese 3 cards for CYQ
+  const cTop = cyqActive
+    ? ("距第一压力位 " + cyqActive.firstResPx.toFixed(2) + " 元（" + cyqActive.firstResSrc + "）还有 +" + cyqActive.upSpacePct + "% 空间；近0~5%必经套牢 " + cyqActive.ov05 + "%，远5~12%天花板套牢 " + cyqActive.ov512 + "%（越小越易拉升）。")
+    : "正在计算筹码顶压结构…";
+  const cBot = cyqActive
+    ? ("脚下获利盘 " + cyqActive.winner + "%，70%核心筹码集中在 " + cyqActive.c15.toFixed(2) + "~" + cyqActive.c85.toFixed(2) + " 元，主力主峰成本 " + cyqActive.mainPeakPx.toFixed(2) + " 元，脚下承接厚度 " + cyqActive.sup010 + "%。")
+    : "--";
+  const cGuard = d.redHits.length
+    ? ("已触发【" + d.redHits.map(x => x.name).join(" / ") + "】红灯排雷，严禁盲目抄底，先看止损与放量修复。")
+    : (d.volAboveWater
+        ? ("量能线处于水上活跃区，盯紧 " + d.risk4.buyLo.toFixed(2) + "~" + d.risk4.buyHi.toFixed(2) + " 低吸安全垫，跌破 " + d.risk4.stopPx.toFixed(2) + " 坚决认错。")
+        : ("当前量能线(EMA5量)仍在60日均量水下，冲高至 " + d.risk4.resPx.toFixed(2) + " 易遇抛压回落，只低吸绝不追高。"));
+
+  // Lower-Half Mode-Specific HTML
+  let lowerHtml = "";
+  if (APP.mode === "general") {
+    const dimBarsHtml = d.dims.map(dm => {
+      const pct = Math.round(dm.score / dm.max * 100);
+      const col = pct >= 75 ? "linear-gradient(90deg,#10b981,#22e58b)" : (pct >= 50 ? "linear-gradient(90deg,#d97706,#f8cf5c)" : "linear-gradient(90deg,#dc2626,#ff4d5a)");
+      return '<div class="dim-row"><div class="dim-hd"><span>' + esc(dm.name) + '</span><span class="num" style="color:var(--gold);">' + dm.score + ' / ' + dm.max + ' 分</span></div><div class="dim-track"><div class="dim-fill" style="width:' + pct + '%;background:' + col + ';"></div></div><div class="dim-sub">' + esc(dm.sub) + '</div></div>';
+    }).join("");
+    const mtfHtml = d.mtfList.map(m => '<div class="mtf-box"><div class="mtf-k">' + esc(m.name) + '</div><div class="mtf-v" style="color:' + (m.ok ? 'var(--dn)' : 'var(--up)') + ';">' + (m.ok ? '🟢 多头共振' : '🔴 偏弱承压') + '</div><div class="mtf-s">' + esc(m.desc) + '</div></div>').join("");
+    const vetoHtml = d.redChecks.map(v => '<div class="v-item ' + (v.hit ? 'red' : 'ok') + '"><span>' + (v.hit ? '🔴' : '✅') + ' <b>' + esc(v.name) + '</b></span><span class="num" style="color:var(--txt-3);font-size:10.8px;">' + esc(v.detail) + '</span></div>').join("")
+      + d.yellowChecks.map(v => '<div class="v-item ' + (v.hit ? 'warn' : 'ok') + '"><span>' + (v.hit ? '🟡' : '✅') + ' <b>' + esc(v.name) + '</b></span><span class="num" style="color:var(--txt-3);font-size:10.8px;">' + esc(v.detail) + '</span></div>').join("");
+
+    lowerHtml = `
+      <section class="sec-card">
+        <div class="sec-hd">
+          <div class="sec-t">🧭 五维 100 分全景拆解 × 四周期共振灯板</div>
+          <span class="sec-sub">零大盘常数分 · 四周期共振 ${d.mtfHits}/4</span>
+        </div>
+        <div class="mtf-grid">${mtfHtml}</div>
+        <div class="dim-list">${dimBarsHtml}</div>
+      </section>
+
+      <section class="sec-card">
+        <div class="sec-hd">
+          <div class="sec-t">📊 双副图联动 · 量能体制(EMA5/60) × 主力资金承接</div>
+          <span class="sec-sub">${d.volAboveWater ? '🟢 EMA5量在水上(健康活跃)' : '🟠 EMA5量在水下(防无量假突破)'}</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div style="font-size:11.4px;font-weight:800;color:var(--txt-2);margin-bottom:4px;">量能体制与水下预警（黄=EMA5量 / 紫=EMA60量）</div>
+            <div id="chVolRegime" class="sub-chart"></div>
+          </div>
+          <div>
+            <div style="font-size:11.4px;font-weight:800;color:var(--txt-2);margin-bottom:4px;">主力资金流（今${d.snap.flowWan != null ? ((d.snap.flowWan >= 0 ? '+' : '') + d.snap.flowWan + '万') : '--'} / 5日${d.snap.flow5dWan != null ? ((d.snap.flow5dWan >= 0 ? '+' : '') + d.snap.flow5dWan + '万') : '--'}）</div>
+            <div id="chFlowProxy" class="sub-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec-card">
+        <div class="sec-hd">
+          <div class="sec-t">📈 相对强弱 RS 三线同框（近60日：个股 vs ${esc(d.board.benchName)}）</div>
+          <span class="sec-sub">20日超额 ${d.rs20Alpha >= 0 ? '+' : ''}${d.rs20Alpha.toFixed(1)}% · 60日超额 ${d.rs60Alpha >= 0 ? '+' : ''}${d.rs60Alpha.toFixed(1)}%</span>
+        </div>
+        <div id="chRsCompare" class="sub-chart"></div>
+      </section>
+
+      <section class="sec-card">
+        <div class="sec-hd">
+          <div class="sec-t">🛡️ 6红 3黄 排雷与基本面流动性核验</div>
+          <span class="sec-sub">红灯 ${d.redHits.length} 项 · 黄灯 ${d.yellowHits.length} 项</span>
+        </div>
+        <div class="veto-list">${vetoHtml}</div>
+      </section>
+
+      <section class="sec-card">
+        <details class="fold-card" id="foldQuadBox" ontoggle="if(this.open) renderQuadSubCharts()">
+          <summary><span>🧩 展开独立四图 × 12单字深度复核（六灯矩阵 + 共振排雷雷达）</span><span class="sec-sub">点击展开 ▾</span></summary>
+          <div class="quad-2x2">
+            <div class="q-box"><div class="q-hd"><span>共振与排雷 12 单字雷达</span><span>${d.quad.latestLights}/6灯</span></div><div id="chQRadar" class="q-ch"></div></div>
+            <div class="q-box"><div class="q-hd"><span>六灯排座体检矩阵</span><span>红亮达标</span></div><div id="chQLights" class="q-ch"></div></div>
+          </div>
+        </details>
+      </section>
+    `;
+  } else if (APP.mode === "strategy") {
+    const gateHtml = d.threeLineChecks.map(g => '<div class="v-item ' + (g.ok ? 'ok' : 'red') + '"><span>' + (g.ok ? '✅' : '⛔') + ' <b>' + esc(g.name) + '</b></span><span class="num" style="font-weight:800;color:' + (g.ok ? 'var(--dn)' : 'var(--up)') + ';">' + esc(g.val) + '</span></div>').join("");
+    lowerHtml = `
+      <section class="sec-card">
+        <div class="sec-hd">
+          <div class="sec-t">🎯 V48.0 纯三线主战硬闸体检（P1首板 / P2跳空 / P3起势）</div>
+          <span class="sec-sub">时钟锁：P1 10:15关 / P2·P3 10:30关 · SW3三日卖半</span>
+        </div>
+        <div class="veto-list">${gateHtml}</div>
+      </section>
+      <section class="sec-card">
+        <div class="sec-hd">
+          <div class="sec-t">🧩 纯三线专属正交四联图 × 12单字验证</div>
+          <span class="sec-sub">正6字(底/启/吸/推/突/攻) vs 负6字(压/撤/落/雷/炸/破)</span>
+        </div>
+        <div class="quad-2x2">
+          <div class="q-box"><div class="q-hd"><span>共振与排雷 12 单字雷达</span><span>${d.quad.latestLights}/6灯</span></div><div id="chQRadar" class="q-ch"></div></div>
+          <div class="q-box"><div class="q-hd"><span>六灯排座体检矩阵</span><span>红亮达标</span></div><div id="chQLights" class="q-ch"></div></div>
+          <div class="q-box"><div class="q-hd"><span>量能体制(EMA5/EMA60)</span><span>${d.volAboveWater ? '水上' : '水下'}</span></div><div id="chVolRegime" class="q-ch"></div></div>
+          <div class="q-box"><div class="q-hd"><span>日线资金承接重心</span><span>主力${d.snap.flowWan != null ? ((d.snap.flowWan >= 0 ? '+' : '') + d.snap.flowWan + '万') : '--'}</span></div><div id="chFlowProxy" class="q-ch"></div></div>
+        </div>
+      </section>
+    `;
+  } else {
+    const hg = d.holdGuard;
+    lowerHtml = `
+      <section class="sec-card">
+        <div class="sec-hd">
+          <div class="sec-t">🛡️ 右侧持仓 SW3 / SW2 机械纪律守护台</div>
+          <span class="sec-sub">+3.5%卖半 · +7.0%机械全清 · 低开<-3%破开盘-0.5%提前砍 · 14:55破-3%砍</span>
+        </div>
+        <div class="hold-bar">
+          <span><b>💼 买入成本价(元)：</b></span>
+          <input id="holdCostInp" type="number" step="0.01" value="${esc(holdCostVal)}" placeholder="输入成本价">
+          <button type="button" class="btn-go" style="height:30px;padding:0 12px;font-size:11.6px;" onclick="applyHoldCost()">重算止盈止损</button>
+          ${hg ? ('<span class="num" style="font-weight:900;color:' + (hg.pnl >= 0 ? 'var(--up)' : 'var(--dn)') + ';">当前浮盈：' + (hg.pnl >= 0 ? '+' : '') + hg.pnl.toFixed(2) + '%</span>') : '<span style="color:var(--txt-3);">填入成本价立即生成全套机械守护线</span>'}
+        </div>
+        ${hg ? `
+          <div class="action-medal ${hg.hTone}" style="margin-bottom:10px;text-align:left;">${esc(hg.hVerdict)}</div>
+          <div class="risk-4" style="margin-top:0;padding-top:0;border-top:none;">
+            <div class="r4-box" onclick="copyVal('${hg.splitHalfPx.toFixed(2)}','+3.5%卖半价')"><div class="r4-k">🟢 +3.5% 卖半抬保本</div><div class="r4-v num" style="color:var(--dn);">${hg.splitHalfPx.toFixed(2)}</div><div class="r4-s">余半抬保本+0.3%顺MA5</div></div>
+            <div class="r4-box" onclick="copyVal('${hg.fullTpPx.toFixed(2)}','+7.0%机械全清价')"><div class="r4-k">🏆 +7.0% 机械全清</div><div class="r4-v num" style="color:var(--gold);">${hg.fullTpPx.toFixed(2)}</div><div class="r4-s">封涨停锁仓否则挂单清</div></div>
+            <div class="r4-box" onclick="copyVal('${hg.closeStopPx.toFixed(2)}','14:55收盘止损')"><div class="r4-k">🟠 14:55 收盘止损(-3%)</div><div class="r4-v num" style="color:var(--warn);">${hg.closeStopPx.toFixed(2)}</div><div class="r4-s">防盘中假摔·尾盘破位砍</div></div>
+            <div class="r4-box" onclick="copyVal('${hg.nukePx.toFixed(2)}','-6.5%盘中防核')"><div class="r4-k">🔴 -6.5% 盘中核止损</div><div class="r4-v num" style="color:var(--up);">${hg.nukePx.toFixed(2)}</div><div class="r4-s">触及无条件市价清仓</div></div>
+          </div>
+        ` : ''}
+      </section>
+      <section class="sec-card">
+        <div class="sec-hd">
+          <div class="sec-t">🐉 MA5 骑龙 × BBI 防假摔趋势守护图</div>
+          <span class="sec-sub">橙线=MA5骑龙线 · 蓝线=BBI防假摔生命线</span>
+        </div>
+        <div id="chHoldTrend" class="sub-chart" style="height:260px;"></div>
+      </section>
+    `;
+  }
+
+  host.innerHTML = `
+    <!-- 上半屏 ①：V1.2 黑金精工总评决策舱 -->
+    <section class="sec-card hero-card">
+      <div class="hero-top">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="${ringR}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="8"></circle>
+            <circle cx="50" cy="50" r="${ringR}" fill="none" stroke="${ringCol}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringOff.toFixed(1)}"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-num num" style="color:${ringCol};">${d.finalScore}</div>
+            <div class="ring-grade">${d.grade}级 · ${esc(d.gradeText)}</div>
+          </div>
+        </div>
+        <div style="min-width:0;">
+          <div class="stk-title-row">
+            <span class="stk-nm">${esc(d.snap.name)}</span>
+            <span class="stk-cd num">${esc(d.snap.code)}</span>
+            <span class="stk-px num ${d.snap.chg >= 0 ? 'up' : 'dn'}">${d.snap.price.toFixed(2)}</span>
+            <span class="stk-chg num ${d.snap.chg >= 0 ? 'up' : 'dn'}">${d.snap.chg >= 0 ? '+' : ''}${d.snap.chg.toFixed(2)}%</span>
+          </div>
+          <div class="tag-row">
+            <span class="badge gold">${esc(d.board.name)}</span>
+            ${d.snap.industry ? '<span class="badge">' + esc(d.snap.industry) + '</span>' : ''}
+            <span class="badge blue">${esc(modePillName)}</span>
+            <span class="badge">流通 ${d.snap.floatMv ? Math.round(d.snap.floatMv) + '亿' : '--'}</span>
+            <span class="badge">换手 ${d.snap.turn ? d.snap.turn.toFixed(1) + '%' : '--'}</span>
+            ${d.redHits.length ? '<span class="badge bad">🔴 排雷红灯×' + d.redHits.length + '</span>' : '<span class="badge ok">🟢 零红灯硬伤</span>'}
+            ${d.yellowHits.length ? '<span class="badge warn">🟡 黄灯提示×' + d.yellowHits.length + '</span>' : ''}
+          </div>
+          <div class="verdict-line">
+            ${d.redHits.length
+              ? ('⛔ 已触发硬排雷（' + esc(d.redHits.map(x => x.name).join('、')) + '），原始分 ' + d.rawTotal + ' 已熔断压低至 ' + d.finalScore + ' 分，严禁硬接。')
+              : ('✅ 五维综合 ' + d.finalScore + '/100 分（四周期共振 ' + d.mtfHits + '/4 · 20日超额 ' + (d.rs20Alpha >= 0 ? '+' : '') + d.rs20Alpha.toFixed(1) + '% · 近0~5%套牢 ' + (d.cyq ? d.cyq.ov05 + '%' : '--') + '），严守下方风控价位执行。')}
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="action-medal ${d.actCls}">${esc(d.actText)}</div>
+          <div class="temp-pill">大盘温度：${esc(APP.marketTemp.label)} (仓位×${APP.marketTemp.mult})</div>
+        </div>
+      </div>
+      <div class="risk-4">
+        <div class="r4-box" onclick="copyVal('${d.risk4.buyLo.toFixed(2)}~${d.risk4.buyHi.toFixed(2)}','参考低吸区')">
+          <div class="r4-k">🟢 参考低吸支撑区（点复制）</div>
+          <div class="r4-v num" style="color:var(--dn);">${d.risk4.buyLo.toFixed(2)}~${d.risk4.buyHi.toFixed(2)}</div>
+          <div class="r4-s">水下吃肉净空间 +${d.dipSpacePct.toFixed(1)}%</div>
+        </div>
+        <div class="r4-box" onclick="copyVal('${d.risk4.stopPx.toFixed(2)}','严格止损线')">
+          <div class="r4-k">🔴 严格止损防线（点复制）</div>
+          <div class="r4-v num" style="color:var(--up);">${d.risk4.stopPx.toFixed(2)}</div>
+          <div class="r4-s">${esc(d.board.name)}自适应 ${d.risk4.stopPctRaw.toFixed(1)}%</div>
+        </div>
+        <div class="r4-box" onclick="copyVal('${d.risk4.resPx.toFixed(2)}','第一压力位')">
+          <div class="r4-k">🧱 第一压力 / 追高禁区</div>
+          <div class="r4-v num" style="color:var(--gold);">${d.risk4.resPx.toFixed(2)}</div>
+          <div class="r4-s">追高禁区 &gt;${d.risk4.chaseBanPx.toFixed(2)} · 距压+${d.cyq ? d.cyq.upSpacePct : '--'}%</div>
+        </div>
+        <div class="r4-box" onclick="copyVal('${d.risk4.effPosPct}%','建议仓位')">
+          <div class="r4-k">⚖️ 建议单票仓位上限</div>
+          <div class="r4-v num" style="color:var(--blue);">${d.risk4.effPosPct > 0 ? (d.risk4.effPosPct + '%') : '空仓观望'}</div>
+          <div class="r4-s">已乘大盘温度系数 ×${APP.marketTemp.mult}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 上半屏 ②：靠上第一核心图 — 走势主图（分时 / 30日曲线 / 日线） -->
+    <section class="sec-card">
+      <div class="sec-hd">
+        <div class="sec-t" id="topChartTitle">📈 走势主图</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="chart-tabs">
+            <button type="button" class="ctab ${APP.topTab === 'fs' ? 'active' : ''}" onclick="switchTopTab('fs')">⚡ 分时</button>
+            <button type="button" class="ctab ${APP.topTab === 'd30' ? 'active' : ''}" onclick="switchTopTab('d30')">🌊 30日曲线</button>
+            <button type="button" class="ctab ${APP.topTab === 'dk' ? 'active' : ''}" onclick="switchTopTab('dk')">🕯️ 日线</button>
+          </div>
+          <div class="base-switch ${APP.topTab === 'd30' ? 'show' : ''}" id="baseSwitchBar">
+            <button type="button" class="b-mini ${APP.pctBase === 'start' ? 'active' : ''}" onclick="setPctBase('start')">起点0%</button>
+            <button type="button" class="b-mini ${APP.pctBase === 'cur' ? 'active' : ''}" onclick="setPctBase('cur')">现价0%</button>
+          </div>
+        </div>
+      </div>
+      <div id="chMainTop" class="main-chart-box"></div>
+      <div class="time-travel-bar">
+        <span>🕰️ <b>筹码历史日T穿越</b>：<b id="ttDateLbl" class="num" style="color:var(--gold);">${esc(cyqActive ? cyqActive.date : d.bars[d.bars.length - 1].d)}</b>${isTraveled ? ' (历史回放态)' : ' (最新实时)'}</span>
+        <input id="ttSlider" type="range" min="${Math.max(20, d.bars.length - 60)}" max="${d.bars.length - 1}" value="${APP.travelIdx >= 0 ? APP.travelIdx : d.bars.length - 1}" oninput="onTimeTravel(this.value)">
+        ${isTraveled ? '<button type="button" class="b-mini active" onclick="onTimeTravel(' + (d.bars.length - 1) + ')">回最新</button>' : ''}
+      </div>
+    </section>
+
+    <!-- 上半屏 ③：靠上第二核心图 — 300日筹码峰（左图右大白话解读） -->
+    <section class="sec-card">
+      <div class="sec-hd">
+        <div class="sec-t">📊 300日固定对数网格筹码峰 CYQ ${isTraveled ? '（穿越至 ' + esc(cyqActive.date) + '）' : ''}</div>
+        <span class="sec-sub">红=获利盘 ${cyqActive ? cyqActive.winner + '%' : '--'} ｜ 灰蓝=套牢盘 · 集中度 SCR ${cyqActive ? cyqActive.scr : '--'}</span>
+      </div>
+      <div class="chip-grid">
+        <div>
+          <div id="chChipPeak" class="chip-chart-box"></div>
+        </div>
+        <div class="plain-stack">
+          <div class="plain-card"><b class="pt">🧱 距压力多远 · 近0~5% / 远5~12%套牢拆解</b>${esc(cTop)}</div>
+          <div class="plain-card"><b class="pt g">💰 脚下获利与主力成本垫</b>${esc(cBot)}</div>
+          <div class="plain-card"><b class="pt r">🛡️ 明天重点防什么</b>${esc(cGuard)}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下半屏：按三评价体系特色精准分流 -->
+    ${lowerHtml}
+  `;
+
+  renderMainTopChart();
+  renderChipPeakChart(cyqActive);
+  if (APP.mode === "general") {
+    renderVolAndFlowCharts();
+    renderRsChart();
+  } else if (APP.mode === "strategy") {
+    renderVolAndFlowCharts();
+    renderQuadSubCharts();
+  } else if (APP.mode === "hold") {
+    renderHoldTrendChart();
+  }
+}
+
+function renderMainTopChart() {
+  const dom = document.getElementById("chMainTop");
+  const titleEl = document.getElementById("topChartTitle");
+  const d = APP.cur;
+  if (!dom || !d || typeof echarts === "undefined") return;
+  if (APP.charts.main) { try { APP.charts.main.dispose(); } catch (_) {} }
+  const inst = echarts.init(dom);
+  APP.charts.main = inst;
+  const bg = cssVar("--chart-bg"), ax = cssVar("--chart-axis"), sp = cssVar("--chart-split");
+
+  if (APP.topTab === "fs") {
+    const fs = d.fsData;
+    if (!fs) {
+      if (titleEl) titleEl.textContent = "⚡ 今日实时分时（休市或源暂忙，可切30日曲线/日线）";
+      inst.setOption({ backgroundColor: bg, title: { text: "暂无当日分时数据，请切换「30日曲线」或「日线」", left: "center", top: "middle", textStyle: { color: ax, fontSize: 13 } } });
+      return;
+    }
+    const preC = fs.preClose;
+    const chgFs = ((fs.lastPx - preC) / preC * 100).toFixed(2);
+    if (titleEl) titleEl.textContent = "⚡ 今日分时（" + fs.lastHm + " 现 " + fs.lastPx.toFixed(2) + " / " + (chgFs >= 0 ? "+" : "") + chgFs + "% · 均价 " + fs.lastAvg.toFixed(2) + "）";
+    const vp = fs.prices.filter(v => v != null && v > 0);
+    const maxD = Math.max(Math.abs(Math.max(...vp) - preC), Math.abs(Math.min(...vp) - preC), preC * 0.015);
+    const ml = [{ yAxis: preC, lineStyle: { color: "#64748b", type: "dashed" }, label: { formatter: "昨收 " + preC.toFixed(2), color: ax, fontSize: 10 } }];
+    if (Math.abs(d.risk4.stopPx - preC) <= maxD * 1.25) ml.push({ yAxis: d.risk4.stopPx, lineStyle: { color: "#ff4d5a", type: "dotted" }, label: { formatter: "止损 " + d.risk4.stopPx.toFixed(2), color: "#fda4af", fontSize: 10 } });
+    if (Math.abs(d.risk4.buyHi - preC) <= maxD * 1.25) ml.push({ yAxis: d.risk4.buyHi, lineStyle: { color: "#22e58b", type: "dotted" }, label: { formatter: "低吸 " + d.risk4.buyHi.toFixed(2), color: "#6ee7b7", fontSize: 10 } });
+    inst.setOption({
+      backgroundColor: bg, animation: false,
+      grid: { left: 48, right: 16, top: 18, bottom: 24 },
+      tooltip: { trigger: "axis", confine: true },
+      xAxis: { type: "category", data: fs.times, axisLabel: { color: ax, fontSize: 10, interval: 59 } },
+      yAxis: { min: Math.round((preC - maxD * 1.15) * 100) / 100, max: Math.round((preC + maxD * 1.15) * 100) / 100, splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 10 } },
+      series: [
+        { name: "分时现价", type: "line", data: fs.prices, showSymbol: false, lineStyle: { width: 1.8, color: "#38bdf8" }, areaStyle: { color: "rgba(56,189,248,0.08)" }, markLine: { silent: true, symbol: "none", data: ml } },
+        { name: "分时均价", type: "line", data: fs.avgs, showSymbol: false, lineStyle: { width: 1.4, color: "#f8cf5c" } }
+      ]
+    });
+    return;
+  }
+
+  if (APP.topTab === "d30") {
+    const md = d.curve30;
+    if (!md) {
+      if (titleEl) titleEl.textContent = "🌊 30日连续曲线（数据源暂忙，自动查看日线）";
+      APP.topTab = "dk";
+      renderMainTopChart();
+      return;
+    }
+    const basePx = (APP.pctBase === "cur" && md.lastPx > 0) ? md.lastPx : md.startPx;
+    const baseLbl = APP.pctBase === "cur" ? "现价0%" : "起点0%";
+    const vp = md.prices.filter(v => v > 0);
+    const pMax = Math.max(...vp), pMin = Math.min(...vp);
+    const rawMaxP = (pMax - basePx) / basePx * 100, rawMinP = (pMin - basePx) / basePx * 100;
+    const spanP = Math.max(rawMaxP - rawMinP, 2);
+    const stepP = [1, 2, 3, 4, 5, 8, 10, 15, 20, 25, 30].find(s => spanP / s <= 5.2) || 30;
+    const pctMin = Math.floor((rawMinP - stepP * 0.25) / stepP) * stepP;
+    const pctMax = Math.ceil((rawMaxP + stepP * 0.25) / stepP) * stepP;
+    const yMin = Math.round(basePx * (1 + pctMin / 100) * 1000) / 1000;
+    const yMax = Math.round(basePx * (1 + pctMax / 100) * 1000) / 1000;
+    const yInt = (yMax - yMin) / Math.max(1, Math.round((pctMax - pctMin) / stepP));
+    let hiI = 0, loI = 0, hiV = -1, loV = 1e9;
+    md.prices.forEach((v, i) => { if (v > hiV) { hiV = v; hiI = i; } if (v < loV) { loV = v; loI = i; } });
+    const chg30 = ((md.lastPx - md.startPx) / md.startPx * 100).toFixed(1);
+    const amp30 = ((hiV - loV) / loV * 100).toFixed(1);
+    if (titleEl) titleEl.textContent = "🌊 " + md.days + "日连续分时曲线（" + md.tag + " · 区间" + (chg30 >= 0 ? "+" : "") + chg30 + "% · 振幅" + amp30 + "%）";
+
+    const dayIdxMap = {}, xLines = [];
+    const dStep = md.dayStarts.length > 24 ? 5 : (md.dayStarts.length > 14 ? 3 : 2);
+    md.dayStarts.forEach((ds, k) => {
+      if (k === 0 || k === md.dayStarts.length - 1 || k % dStep === 0) dayIdxMap[ds.idx] = ds.day;
+      if (k > 0) xLines.push({ xAxis: ds.idx, lineStyle: { color: "rgba(148,163,184,0.12)", type: "dashed", width: 1 }, label: { show: false } });
+    });
+    const yLines = [{ yAxis: basePx, lineStyle: { color: "rgba(248,207,92,0.5)", type: "dashed" }, label: { show: true, position: "insideStartTop", formatter: baseLbl + " " + basePx.toFixed(2), color: "#f8cf5c", fontSize: 10 } }];
+    if (d.risk4.stopPx >= yMin && d.risk4.stopPx <= yMax) yLines.push({ yAxis: d.risk4.stopPx, lineStyle: { color: "#ff4d5a", type: "dotted" }, label: { show: true, position: "insideEndTop", formatter: "止损 " + d.risk4.stopPx.toFixed(2), color: "#fda4af", fontSize: 9.5 } });
+    if (d.risk4.resPx >= yMin && d.risk4.resPx <= yMax) yLines.push({ yAxis: d.risk4.resPx, lineStyle: { color: "#f8cf5c", type: "dotted" }, label: { show: true, position: "insideEndTop", formatter: "压力 " + d.risk4.resPx.toFixed(2), color: "#fde68a", fontSize: 9.5 } });
+
+    inst.setOption({
+      backgroundColor: bg, animation: false,
+      tooltip: {
+        trigger: "axis", confine: true,
+        formatter: ps => {
+          if (!ps || !ps.length) return "";
+          const i = ps[0].dataIndex, p = md.prices[i], a = md.avgs[i];
+          const pS = ((p - md.startPx) / md.startPx * 100).toFixed(2);
+          const pC = ((p - md.lastPx) / md.lastPx * 100).toFixed(2);
+          return "<b>" + esc(md.times[i]) + "</b><br>价格: <b>" + p.toFixed(2) + "</b> · 均价: " + a.toFixed(2)
+            + "<br>相对30日起点: <b>" + (pS >= 0 ? "+" : "") + pS + "%</b><br>相对当前现价: <b>" + (pC >= 0 ? "+" : "") + pC + "%</b>";
+        }
+      },
+      grid: [{ left: 46, right: 50, top: 22, height: "62%" }, { left: 46, right: 50, top: "82%", height: "13%" }],
+      xAxis: [
+        { type: "category", gridIndex: 0, data: md.times, boundaryGap: false, axisLabel: { color: ax, fontSize: 10, interval: 0, formatter: (_, i) => dayIdxMap[i] || "" } },
+        { type: "category", gridIndex: 1, data: md.times, boundaryGap: false, axisLabel: { show: false }, axisTick: { show: false }, axisLine: { show: false } }
+      ],
+      yAxis: [
+        { gridIndex: 0, min: yMin, max: yMax, interval: yInt, splitLine: { lineStyle: { color: sp, type: "dashed" } }, axisLabel: { color: ax, fontSize: 10, formatter: v => Number(v).toFixed(2) } },
+        { gridIndex: 0, position: "right", min: pctMin, max: pctMax, interval: stepP, splitLine: { show: false }, axisLabel: { fontSize: 10, fontWeight: 700, color: v => v > 0.01 ? "#ff6b78" : (v < -0.01 ? "#22e58b" : ax), formatter: v => (v > 0 ? "+" : "") + Math.round(v) + "%" } },
+        { gridIndex: 1, splitLine: { show: false }, axisLabel: { show: false } }
+      ],
+      series: [
+        {
+          name: "30日分时", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: md.prices, showSymbol: false, smooth: 0.15,
+          lineStyle: { width: 1.6, color: "#f1f5f9" }, areaStyle: { color: "rgba(56,189,248,0.07)" },
+          markLine: { silent: true, symbol: "none", data: xLines.concat(yLines) },
+          markPoint: {
+            symbol: "circle", symbolSize: 5, silent: true,
+            data: [
+              { coord: [hiI, hiV], itemStyle: { color: "#ff4d5a" }, label: { show: true, position: "top", formatter: "高 " + hiV.toFixed(2), color: "#fda4af", fontSize: 9.5, backgroundColor: "rgba(127,29,29,0.78)", padding: [2, 4], borderRadius: 3 } },
+              { coord: [loI, loV], itemStyle: { color: "#22e58b" }, label: { show: true, position: "bottom", formatter: "低 " + loV.toFixed(2), color: "#6ee7b7", fontSize: 9.5, backgroundColor: "rgba(6,78,59,0.78)", padding: [2, 4], borderRadius: 3 } }
+            ]
+          }
+        },
+        { name: "日内均价", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: md.avgs, showSymbol: false, lineStyle: { width: 1.15, color: "#f59e0b" } },
+        { name: "成交量", type: "bar", xAxisIndex: 1, yAxisIndex: 2, data: md.vols }
+      ]
+    });
+    return;
+  }
+
+  // Daily K-line with MA5/MA10/MA20(Life)/MA60 + 3.8% Resistance + 12-word marks
+  const q = d.quad;
+  if (titleEl) titleEl.textContent = "🕯️ 前复权日线（叠加 MA5/10/生命线/MA60 · 3.8%压力 " + d.risk4.resPx.toFixed(2) + " · 12单字标注）";
+  const ml = [
+    { yAxis: d.risk4.resPx, lineStyle: { color: "#f8cf5c", type: "dashed", width: 1.2 }, label: { formatter: "压力 " + d.risk4.resPx.toFixed(2), color: "#fde68a", fontSize: 10 } },
+    { yAxis: d.risk4.stopPx, lineStyle: { color: "#ff4d5a", type: "dotted", width: 1.2 }, label: { formatter: "止损 " + d.risk4.stopPx.toFixed(2), color: "#fda4af", fontSize: 10 } }
+  ];
+  if (APP.travelIdx >= 0 && APP.travelIdx < d.bars.length) {
+    const tDate = d.bars[APP.travelIdx].d.slice(5);
+    const tPos = q.dates.indexOf(tDate);
+    if (tPos >= 0) ml.push({ xAxis: tPos, lineStyle: { color: "#38bdf8", width: 1.5, type: "solid" }, label: { formatter: "穿越日 " + tDate, color: "#7dd3fc", fontSize: 10 } });
+  }
+  const mp = q.marks.map(m => ({
+    coord: [m[0], m[1]], value: m[2],
+    label: { show: true, formatter: m[2], color: m[3], fontSize: 11, fontWeight: 900, position: m[4] === "low" ? "bottom" : "top", distance: 4 }
+  }));
+  inst.setOption({
+    backgroundColor: bg, animation: false,
+    grid: { left: 48, right: 16, top: 20, bottom: 24 },
+    tooltip: { trigger: "axis", confine: true },
+    xAxis: { type: "category", data: q.dates, axisLabel: { color: ax, fontSize: 10 } },
+    yAxis: { scale: true, splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 10 } },
+    series: [
+      { name: "日K", type: "candlestick", data: q.ohlc, itemStyle: { color: "#ff4d5a", color0: "#22e58b", borderColor: "#ff4d5a", borderColor0: "#22e58b" }, markPoint: { symbol: "circle", symbolSize: 1, data: mp }, markLine: { silent: true, symbol: "none", data: ml } },
+      { name: "MA5", type: "line", data: q.ma5, showSymbol: false, lineStyle: { width: 1.15, color: "#e2e8f0" } },
+      { name: "生命线", type: "line", data: q.life, showSymbol: false, lineStyle: { width: 1.8, color: "#f8cf5c" } },
+      { name: "MA60", type: "line", data: q.ma60, showSymbol: false, lineStyle: { width: 1.1, type: "dotted", color: "#38bdf8" } }
+    ]
+  });
+}
+
+function renderChipPeakChart(cp) {
+  const dom = document.getElementById("chChipPeak");
+  if (!dom || !cp || typeof echarts === "undefined") return;
+  if (APP.charts.chip) { try { APP.charts.chip.dispose(); } catch (_) {} }
+  const inst = echarts.init(dom);
+  APP.charts.chip = inst;
+  const bg = cssVar("--chart-bg"), ax = cssVar("--chart-axis"), sp = cssVar("--chart-split");
+  const curPx = cp.curPx;
+  const yLabels = cp.chipBars.map(b => b.px.toFixed(2));
+  const dataArr = cp.chipBars.map(b => {
+    const diffPct = curPx > 0 ? ((b.px - curPx) / curPx * 100) : 0;
+    const showLbl = !b.isWin && b.pct >= 2.2 && diffPct <= 15;
+    return {
+      value: b.pct, bp: b.px, isWin: b.isWin, diffPct,
+      itemStyle: { color: b.isWin ? "rgba(255,77,90,0.82)" : "rgba(116,134,158,0.78)", borderRadius: [0, 3, 3, 0] },
+      label: showLbl ? { show: true, position: "right", distance: 4, formatter: "+" + diffPct.toFixed(1) + "%", color: diffPct <= 5 ? "#fde047" : ax, fontSize: 9.2, fontWeight: 800 } : { show: false }
+    };
+  });
+  const closest = tgt => {
+    let bi = 0, bd = 1e9;
+    cp.chipBars.forEach((b, i) => { const d = Math.abs(b.px - tgt); if (d < bd) { bd = d; bi = i; } });
+    return bi;
+  };
+  const iCur = closest(curPx), iPeak = closest(cp.mainPeakPx), iRes = closest(cp.firstResPx);
+  const mLines = [{ yAxis: iCur, lineStyle: { color: "#f8cf5c", width: 1.8 }, label: { show: true, formatter: "现 " + curPx.toFixed(2), color: "#0b0e14", backgroundColor: "#f8cf5c", padding: [1, 4], borderRadius: 3, fontSize: 9.8, position: "insideEndTop" } }];
+  if (iPeak !== iCur) mLines.push({ yAxis: iPeak, lineStyle: { color: "#38bdf8", width: 1.2, type: "dashed" }, label: { show: true, formatter: "主峰 " + cp.mainPeakPx.toFixed(2), color: "#7dd3fc", fontSize: 9.4, position: "insideEndBottom" } });
+  if (Math.abs(iRes - iCur) >= 2) mLines.push({ yAxis: iRes, lineStyle: { color: "#ff4d5a", width: 1.2, type: "dotted" }, label: { show: true, formatter: "首压 " + cp.firstResPx.toFixed(2), color: "#fda4af", fontSize: 9.4, position: "insideStartTop" } });
+
+  inst.setOption({
+    backgroundColor: bg, animation: false,
+    grid: { left: 48, right: 44, top: 14, bottom: 20 },
+    tooltip: {
+      trigger: "axis", axisPointer: { type: "shadow" }, confine: true,
+      formatter: p => {
+        if (!p || !p[0]) return "";
+        const it = p[0].data || {};
+        return "<b>价位 " + p[0].name + " 元</b> (" + (it.isWin ? "脚下获利筹码" : "上方套牢筹码") + ")<br>距现价: <b>" + (it.diffPct >= 0 ? "+" : "") + Number(it.diffPct || 0).toFixed(2) + "%</b><br>本档占比: <b>" + Number(it.value || 0).toFixed(2) + "%</b>";
+      }
+    },
+    xAxis: { type: "value", splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 9.5, formatter: "{value}%" } },
+    yAxis: { type: "category", data: yLabels, axisLabel: { color: ax, fontSize: 9.5, interval: 3 } },
+    series: [{ name: "筹码占比", type: "bar", data: dataArr, barWidth: "74%", markLine: { silent: true, symbol: "none", data: mLines } }]
+  });
+}
+
+function renderVolAndFlowCharts() {
+  const d = APP.cur;
+  if (!d || typeof echarts === "undefined") return;
+  const bg = cssVar("--chart-bg"), ax = cssVar("--chart-axis"), sp = cssVar("--chart-split");
+  const wN = Math.min(60, d.bars.length), st = d.bars.length - wN;
+  const dates = d.bars.slice(st).map(b => b.d.slice(5));
+  const vBars = d.bars.slice(st).map(b => ({ value: Math.round(b.v / 1e4 * 10) / 10, itemStyle: { color: b.c >= b.o ? "rgba(255,77,90,0.75)" : "rgba(34,229,139,0.75)" } }));
+  const e5 = d.vEma5.slice(st).map(v => Math.round(v / 1e4 * 10) / 10);
+  const e60 = d.vEma60.slice(st).map(v => Math.round(v / 1e4 * 10) / 10);
+
+  const vDom = document.getElementById("chVolRegime");
+  if (vDom) {
+    const iv = echarts.init(vDom);
+    APP.charts.vol = iv;
+    iv.setOption({
+      backgroundColor: bg, animation: false,
+      grid: { left: 46, right: 12, top: 14, bottom: 22 },
+      tooltip: { trigger: "axis", confine: true },
+      xAxis: { type: "category", data: dates, axisLabel: { color: ax, fontSize: 9.5 } },
+      yAxis: { splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 9.5 } },
+      series: [
+        { name: "成交量(万手)", type: "bar", data: vBars },
+        { name: "EMA5量", type: "line", data: e5, showSymbol: false, lineStyle: { width: 1.6, color: "#f8cf5c" } },
+        { name: "EMA60量", type: "line", data: e60, showSymbol: false, lineStyle: { width: 1.5, color: "#a855f7" } }
+      ]
+    });
+  }
+  const fDom = document.getElementById("chFlowProxy");
+  if (fDom) {
+    const ifr = echarts.init(fDom);
+    APP.charts.flow = ifr;
+    const fData = d.quad.flow.slice(-wN).map(v => ({ value: v, itemStyle: { color: v >= 0 ? "#ff4d5a" : "#22e58b" } }));
+    ifr.setOption({
+      backgroundColor: bg, animation: false,
+      grid: { left: 46, right: 12, top: 14, bottom: 22 },
+      tooltip: { trigger: "axis", confine: true },
+      xAxis: { type: "category", data: d.quad.dates.slice(-wN), axisLabel: { color: ax, fontSize: 9.5 } },
+      yAxis: { splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 9.5 } },
+      series: [
+        { name: "日线承接资金", type: "bar", data: fData },
+        { name: "5日资金均线", type: "line", data: d.quad.flowMa5.slice(-wN), showSymbol: false, lineStyle: { width: 1.4, type: "dashed", color: "#38bdf8" } }
+      ]
+    });
+  }
+}
+
+function renderRsChart() {
+  const dom = document.getElementById("chRsCompare");
+  const d = APP.cur;
+  if (!dom || !d || typeof echarts === "undefined") return;
+  const ir = echarts.init(dom);
+  APP.charts.rs = ir;
+  const bg = cssVar("--chart-bg"), ax = cssVar("--chart-axis"), sp = cssVar("--chart-split");
+  ir.setOption({
+    backgroundColor: bg, animation: false,
+    grid: { left: 46, right: 16, top: 24, bottom: 24 },
+    legend: { top: 0, textStyle: { color: ax, fontSize: 10.5 } },
+    tooltip: { trigger: "axis", confine: true },
+    xAxis: { type: "category", data: d.rsDates, axisLabel: { color: ax, fontSize: 10 } },
+    yAxis: { splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 10, formatter: "{value}%" } },
+    series: [
+      { name: d.snap.name, type: "line", data: d.rsStock, showSymbol: false, lineStyle: { width: 2, color: "#f8cf5c" } },
+      { name: d.board.benchName, type: "line", data: d.rsBench, showSymbol: false, lineStyle: { width: 1.5, type: "dashed", color: "#38bdf8" } },
+      { name: "超额Alpha", type: "line", data: d.rsAlpha, showSymbol: false, lineStyle: { width: 1.2, color: "#22e58b" }, areaStyle: { color: "rgba(34,229,139,0.08)" } }
+    ]
+  });
+}
+
+function renderQuadSubCharts() {
+  const d = APP.cur;
+  if (!d || typeof echarts === "undefined") return;
+  const bg = cssVar("--chart-bg"), ax = cssVar("--chart-axis"), sp = cssVar("--chart-split");
+  const q = d.quad;
+  const rDom = document.getElementById("chQRadar");
+  if (rDom) {
+    if (APP.charts.qradar) try { APP.charts.qradar.dispose(); } catch (_) {}
+    const ir = echarts.init(rDom);
+    APP.charts.qradar = ir;
+    ir.setOption({
+      backgroundColor: bg, animation: false,
+      grid: { left: 26, right: 10, top: 14, bottom: 22 },
+      tooltip: { trigger: "axis", confine: true },
+      xAxis: { type: "category", data: q.dates, axisLabel: { color: ax, fontSize: 9.5 } },
+      yAxis: { min: -6, max: 6, splitLine: { lineStyle: { color: sp } }, axisLabel: { show: false } },
+      series: [
+        { name: "正向单字", type: "bar", stack: "r", data: q.pos, label: { show: true, position: "top", formatter: p => (p.data && p.data.lbl) || "", color: "#fde047", fontSize: 10, fontWeight: 900 } },
+        { name: "排雷单字", type: "bar", stack: "r", data: q.neg, label: { show: true, position: "bottom", formatter: p => (p.data && p.data.lbl) || "", color: "#22e58b", fontSize: 10, fontWeight: 900 } }
+      ]
+    });
+  }
+  const lDom = document.getElementById("chQLights");
+  if (lDom) {
+    if (APP.charts.qlights) try { APP.charts.qlights.dispose(); } catch (_) {}
+    const il = echarts.init(lDom);
+    APP.charts.qlights = il;
+    const names = ["六拐点", "五动能", "四承接", "三量能", "二多空", "一大势"];
+    const cells = [];
+    for (let r = 0; r < 6; r++) for (let x = 0; x < q.dates.length; x++) cells.push({ value: [x, r, 1], itemStyle: { color: q.lRows[5 - r][x], borderColor: bg, borderWidth: 1 } });
+    il.setOption({
+      backgroundColor: bg, animation: false,
+      grid: { left: 48, right: 10, top: 8, bottom: 22 },
+      xAxis: { type: "category", data: q.dates, axisLabel: { color: ax, fontSize: 9.5 } },
+      yAxis: { type: "category", data: names, axisLabel: { color: ax, fontSize: 9.5 } },
+      series: [{ type: "heatmap", data: cells }]
+    });
+  }
+}
+
+function renderHoldTrendChart() {
+  const dom = document.getElementById("chHoldTrend");
+  const d = APP.cur;
+  if (!dom || !d || typeof echarts === "undefined") return;
+  const ih = echarts.init(dom);
+  APP.charts.hold = ih;
+  const bg = cssVar("--chart-bg"), ax = cssVar("--chart-axis"), sp = cssVar("--chart-split");
+  const q = d.quad;
+  const ml = [];
+  if (d.holdGuard) {
+    ml.push({ yAxis: d.holdGuard.cost, lineStyle: { color: "#38bdf8", type: "solid", width: 1.4 }, label: { formatter: "成本 " + d.holdGuard.cost.toFixed(2), color: "#7dd3fc", fontSize: 10 } });
+    ml.push({ yAxis: d.holdGuard.splitHalfPx, lineStyle: { color: "#22e58b", type: "dashed" }, label: { formatter: "+3.5%卖半 " + d.holdGuard.splitHalfPx.toFixed(2), color: "#6ee7b7", fontSize: 10 } });
+    ml.push({ yAxis: d.holdGuard.fullTpPx, lineStyle: { color: "#f8cf5c", type: "dashed" }, label: { formatter: "+7%全清 " + d.holdGuard.fullTpPx.toFixed(2), color: "#fde68a", fontSize: 10 } });
+    ml.push({ yAxis: d.holdGuard.closeStopPx, lineStyle: { color: "#ff4d5a", type: "dotted" }, label: { formatter: "-3%止损 " + d.holdGuard.closeStopPx.toFixed(2), color: "#fda4af", fontSize: 10 } });
+  }
+  ih.setOption({
+    backgroundColor: bg, animation: false,
+    grid: { left: 48, right: 16, top: 18, bottom: 24 },
+    tooltip: { trigger: "axis", confine: true },
+    xAxis: { type: "category", data: q.dates, axisLabel: { color: ax, fontSize: 10 } },
+    yAxis: { scale: true, splitLine: { lineStyle: { color: sp } }, axisLabel: { color: ax, fontSize: 10 } },
+    series: [
+      { name: "日K", type: "candlestick", data: q.ohlc, itemStyle: { color: "#ff4d5a", color0: "#22e58b", borderColor: "#ff4d5a", borderColor0: "#22e58b" }, markLine: { silent: true, symbol: "none", data: ml } },
+      { name: "MA5骑龙", type: "line", data: q.ma5, showSymbol: false, lineStyle: { width: 1.8, color: "#fb923c" } },
+      { name: "BBI生命线", type: "line", data: q.life, showSymbol: false, lineStyle: { width: 1.8, color: "#38bdf8" } }
+    ]
+  });
+}
+
+function switchDoctorMode(m) {
+  APP.mode = m;
+  ["general", "strategy", "hold"].forEach(k => {
+    const el = document.getElementById("mTab_" + k);
+    if (el) el.classList.toggle("active", k === m);
+  });
+  renderApp();
+}
+function switchTopTab(t) {
+  APP.topTab = t;
+  renderApp();
+}
+function setPctBase(b) {
+  APP.pctBase = b;
+  renderApp();
+}
+function applyHoldCost() {
+  const inp = document.getElementById("holdCostInp");
+  const v = parseFloat((inp && inp.value) || "0");
+  if (!(v > 0)) return showToast("⚠️ 请输入有效的买入成本价");
+  APP.holdCost = v;
+  if (APP.cur) {
+    APP.cur = analyzeFullStock(APP.cur.snap, APP.cur.bars, APP.cur.benchBars, APP.cur.curve30, APP.cur.fsData, APP.cur.poolRow);
+    renderApp();
+  }
+}
+function onTimeTravel(idxStr) {
+  const idx = parseInt(idxStr, 10);
+  if (!APP.cur || isNaN(idx)) return;
+  APP.travelIdx = idx;
+  if (APP.topTab !== "dk") APP.topTab = "dk";
+  renderApp();
+}
+
+async function diagnoseCode(code, optCost) {
+  const c = String(code || "").trim();
+  if (!/^\d{6}$/.test(c)) return showToast("⚠️ 请输入正确的 6 位A股代码");
+  APP.code = c;
+  APP.travelIdx = -1;
+  if (optCost != null && Number(optCost) > 0) APP.holdCost = Number(optCost);
+  else {
+    const pr = APP.poolRows.find(x => String(x.code || "").trim() === c);
+    APP.holdCost = (pr && Number(pr.hold_cost) > 0) ? Number(pr.hold_cost) : 0;
+  }
+  const inp = document.getElementById("codeInput");
+  if (inp) inp.value = c;
+  document.getElementById("appMain").innerHTML = '<div class="loading-mask">⚡ 正在并发拉取 ' + esc(c) + ' 实时行情 · 30日曲线 · 260日K线 · 宽基RS · 东财主力…</div>';
+  renderQuickPicks();
+
+  try {
+    const snap = await fetchLiveSnapshot(c);
+    if (!snap || !(snap.price > 0)) {
+      document.getElementById("appMain").innerHTML = '<div class="loading-mask" style="color:var(--up);">❌ 未获取到 ' + esc(c) + ' 行情数据，请检查代码是否为有效A股。</div>';
+      return;
+    }
+    const board = getBoardInfo(c, snap.name);
+    const [bars, benchBars, curve30, fsData] = await Promise.all([
+      fetchDailyKline(c, 260),
+      fetchDailyKline(board.benchCode, 100),
+      fetch30DayCurve(c),
+      fetchIntradayFs(c)
+    ]);
+    if (!bars || bars.length < 20) {
+      document.getElementById("appMain").innerHTML = '<div class="loading-mask" style="color:var(--up);">❌ K线根数不足，暂无法完成 300 日筹码与多周期体检。</div>';
+      return;
+    }
+    const poolRow = APP.poolRows.find(x => String(x.code || "").trim() === c) || null;
+    APP.cur = analyzeFullStock(snap, bars, benchBars, curve30, fsData, poolRow);
+    try { history.replaceState(null, "", "?code=" + encodeURIComponent(c) + "&mode=" + encodeURIComponent(APP.mode)); } catch (_) {}
+    renderApp();
+  } catch (e) {
+    document.getElementById("appMain").innerHTML = '<div class="loading-mask" style="color:var(--up);">❌ 诊断过程异常：' + esc((e && e.message) || e) + '</div>';
+  }
+}
+
+function refreshCurrentStock() {
+  if (APP.code) diagnoseCode(APP.code, APP.holdCost || null);
+}
+
+async function resolveInputAndGo(raw) {
+  const q = String(raw || "").trim();
+  if (!q) return;
+  const m6 = q.match(/\b(\d{6})\b/);
+  if (m6) return diagnoseCode(m6[1]);
+  const hitPool = APP.poolRows.find(x => String(x.name || "").includes(q));
+  if (hitPool && hitPool.code) return diagnoseCode(hitPool.code);
+  const res = await jsonpReq("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(q) + "&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=6", "cb", 3500);
+  const arr = (res && res.QuotationCodeTable && Array.isArray(res.QuotationCodeTable.Data)) ? res.QuotationCodeTable.Data : [];
+  const aHit = arr.find(x => /^(116|105|1|0|153)/.test(String(x.MarketType || "")) || /^\d{6}$/.test(String(x.Code || "")));
+  if (aHit && aHit.Code) return diagnoseCode(aHit.Code);
+  showToast("⚠️ 未匹配到A股标的，请直接输入 6 位代码");
+}
+function submitSearch() {
+  const el = document.getElementById("sugList");
+  if (el) el.classList.remove("show");
+  const inp = document.getElementById("codeInput");
+  resolveInputAndGo(inp ? inp.value : "");
+}
+
+function renderQuickPicks() {
+  const el = document.getElementById("quickPicks");
+  if (!el) return;
+  const items = [];
+  const seen = new Set();
+  APP.poolRows.filter(r => Number(r.hold_cost || 0) > 0).slice(0, 4).forEach(r => {
+    seen.add(r.code);
+    items.push({ code: r.code, label: "💼 " + r.name, cls: "hold" });
+  });
+  APP.poolRows.filter(r => !seen.has(r.code)).slice(0, 5).forEach(r => {
+    seen.add(r.code);
+    items.push({ code: r.code, label: r.name + " " + r.code, cls: "" });
+  });
+  const demos = [
+    { code: "002497", label: "雅化集团(主板)" },
+    { code: "300750", label: "宁德时代(创业20cm)" },
+    { code: "688981", label: "中芯国际(科创20cm)" },
+    { code: "600519", label: "贵州茅台(主板)" }
+  ];
+  demos.forEach(dm => { if (!seen.has(dm.code)) { seen.add(dm.code); items.push({ code: dm.code, label: dm.label, cls: "" }); } });
+  el.innerHTML = items.map(it => '<button type="button" class="qchip ' + it.cls + (it.code === APP.code ? ' active' : '') + '" onclick="diagnoseCode(\'' + esc(it.code) + '\')">' + esc(it.label) + '</button>').join("");
+}
+
+async function bootDoctor() {
+  try {
+    const resp = await fetch("./data.json?_=" + Date.now(), { cache: "no-store" });
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data && Array.isArray(data.rows)) APP.poolRows = data.rows;
+      const mb = data && data.market_breadth || {};
+      const e3 = data && data.e3_emotion_gate || {};
+      const upR = Number(mb.up_ratio ?? 50), dtC = Number(mb.dt_cnt ?? 0);
+      if (e3.regime === "CLIMAX3") APP.marketTemp = { code: "HOT_CLIMAX", label: "高潮防接棒", mult: 0.3, upRatio: upR, dtCnt: dtC };
+      else if (dtC >= 30) APP.marketTemp = { code: "ICE_CRASH", label: "冰点防炸(" + dtC + "跌停)", mult: 0.3, upRatio: upR, dtCnt: dtC };
+      else if (upR < 38 || dtC >= 15) APP.marketTemp = { code: "WEAK_DIFF", label: "弱市分歧", mult: 0.6, upRatio: upR, dtCnt: dtC };
+      else APP.marketTemp = { code: "NORMAL_BULL", label: "常规暖盘", mult: 1.0, upRatio: upR, dtCnt: dtC };
+    }
+  } catch (_) {}
+
+  const inp = document.getElementById("codeInput");
+  if (inp) {
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitSearch(); } });
+    inp.addEventListener("input", () => {
+      clearTimeout(APP.sugTimer);
+      const val = inp.value.trim();
+      const box = document.getElementById("sugList");
+      if (!val || /^\d{6}$/.test(val)) { if (box) box.classList.remove("show"); return; }
+      APP.sugTimer = setTimeout(async () => {
+        const res = await jsonpReq("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(val) + "&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=6", "cb", 2500);
+        const arr = (res && res.QuotationCodeTable && Array.isArray(res.QuotationCodeTable.Data)) ? res.QuotationCodeTable.Data : [];
+        const list = arr.filter(x => /^\d{6}$/.test(String(x.Code || ""))).slice(0, 6);
+        if (!list.length || !box) { if (box) box.classList.remove("show"); return; }
+        box.innerHTML = list.map(x => '<div class="sug-item" onclick="document.getElementById(\'sugList\').classList.remove(\'show\');diagnoseCode(\'' + esc(x.Code) + '\')"><span><b>' + esc(x.Name) + '</b> <span class="num" style="color:var(--txt-3);">' + esc(x.Code) + '</span></span><span style="font-size:10.5px;color:var(--gold);">' + esc(getBoardInfo(x.Code, x.Name).name) + '</span></div>').join("");
+        box.classList.add("show");
+      }, 220);
+    });
+  }
+  document.addEventListener("click", e => {
+    const box = document.getElementById("sugList");
+    if (box && !e.target.closest(".search-box")) box.classList.remove("show");
+  });
+  window.addEventListener("resize", () => {
+    Object.keys(APP.charts).forEach(k => { try { APP.charts[k].resize(); } catch (_) {} });
+  });
+
+  const sp = new URLSearchParams(location.search);
+  const qMode = sp.get("mode");
+  if (qMode === "strategy" || qMode === "hold" || qMode === "general") {
+    APP.mode = qMode;
+    ["general", "strategy", "hold"].forEach(k => {
+      const el = document.getElementById("mTab_" + k);
+      if (el) el.classList.toggle("active", k === APP.mode);
+    });
+  }
+  const qCost = parseFloat(sp.get("cost") || "0");
+  const qCode = (sp.get("code") || "").trim();
+  const defCode = /^\d{6}$/.test(qCode) ? qCode : ((APP.poolRows[0] && APP.poolRows[0].code) || "002497");
+  renderQuickPicks();
+  diagnoseCode(defCode, qCost > 0 ? qCost : null);
+}
+bootDoctor();
+</script>
+</body>
+</html>
