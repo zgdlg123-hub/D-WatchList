@@ -1,9 +1,9 @@
 # D-WatchList 网页防炸保险丝体检报告
-- 体检时间: 2026-12-16 09:22:30 CST
+- 体检时间: 2026-12-16 10:20:53 CST
 - 最终结论: PASS (安全放行)
 
 ## 核心指标
-- docs/index.html 体积: 2246 KB
-- docs/data.json 体积: 201 KB
+- docs/index.html 体积: 2241 KB
+- docs/data.json 体积: 196 KB
 - docs/data.json 股票条目(rows): 10 只
-- 数据时间戳: 12-16 09:22
+- 数据时间戳: 12-16 10:20

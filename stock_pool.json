@@ -19,7 +19,7 @@
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-15",
     "sys2_signal_close": 46.16,
-    "pool_cohort": "TODAY_T0",
+    "pool_cohort": "YESTERDAY_T1",
     "exec_date": "2026-12-16",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "08:51",
@@ -47,7 +47,7 @@
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-15",
     "sys2_signal_close": 10.98,
-    "pool_cohort": "TODAY_T0",
+    "pool_cohort": "YESTERDAY_T1",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:04",
     "intraday_last_hm": "08:51",
@@ -65,18 +65,7 @@
     "v98_tag": "⚡P3起势·三核去磨叽",
     "def_price": 5.87,
     "res_price": 6.38,
-    "signal_pool": "ORTHO_QI",
-    "signal_date": "2026-12-14",
-    "signal_close": 6.12,
-    "signal_score": 61,
-    "signal_stop": 5.87,
-    "signal_word": "四核2级·正交启",
-    "signal_reason": "主图+强弱雷达",
-    "signal_prime5": false,
-    "signal_pct": 2.68,
-    "signal_win": 50.9,
-    "signal_turn": 2.2,
-    "pool_cohort": "YESTERDAY_T1",
+    "pool_cohort": "T2_WASH_BACKUP",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:19",
     "intraday_last_hm": "08:58",
@@ -101,7 +90,27 @@
     "v98_tag": "🥈P1首板低开·距压金刀",
     "def_price": 4.47,
     "res_price": 5.05,
-    "sys2_hits": [
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-14",
+    "sys2_signal_close": 4.73,
+    "sys2_score": 91.1,
+    "pool_cohort": "T2_WASH_BACKUP",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "14:03",
+    "intraday_last_hm": "08:58",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 14,
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_line": "P1_ZT_LOW",
+    "fl_signal_date": "2026-12-14",
+    "fl_signal_close": 4.73,
+    "fl_r0_score": 61.1,
+    "exec_date": "2026-12-15",
+    "sys2_last_hits": [
       {
         "cond_id": "COND_F05_LOCK",
         "code": "002010",
@@ -122,27 +131,7 @@
           "days": 1
         }
       }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-14",
-    "sys2_signal_close": 4.73,
-    "sys2_score": 91.1,
-    "pool_cohort": "YESTERDAY_T1",
-    "intraday_status": "ACTIVE",
-    "intraday_first_hm": "14:03",
-    "intraday_last_hm": "08:58",
-    "intraday_dropped_hm": "",
-    "intraday_hit_count": 14,
-    "fl_hits_saved": [
-      "P1_ZT_LOW"
-    ],
-    "fl_line": "P1_ZT_LOW",
-    "fl_signal_date": "2026-12-14",
-    "fl_signal_close": 4.73,
-    "fl_r0_score": 61.1,
-    "exec_date": "2026-12-15"
+    ]
   },
   {
     "code": "600546",
@@ -154,18 +143,7 @@
     "v98_tag": "⚡P3起势·三核去磨叽",
     "def_price": 10.55,
     "res_price": 11.48,
-    "signal_pool": "ORTHO_QI",
-    "signal_date": "2026-12-14",
-    "signal_close": 11.01,
-    "signal_score": 59,
-    "signal_stop": 10.55,
-    "signal_word": "四核2级·正交启",
-    "signal_reason": "主图+量资筹+强弱雷达",
-    "signal_prime5": false,
-    "signal_pct": 2.99,
-    "signal_win": 28.6,
-    "signal_turn": 2.2,
-    "pool_cohort": "YESTERDAY_T1",
+    "pool_cohort": "T2_WASH_BACKUP",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:26",
     "intraday_last_hm": "08:58",
@@ -197,7 +175,7 @@
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 11.71,
     "fl_r0_score": 64.3,
-    "pool_cohort": "YESTERDAY_T1",
+    "pool_cohort": "T2_WASH_BACKUP",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:09",
     "intraday_last_hm": "08:58",
@@ -216,7 +194,28 @@
     "v98_tag": "🥈P1首板低开·距压金刀",
     "def_price": 5.11,
     "res_price": 5.8,
-    "sys2_hits": [
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_signal_date": "2026-12-14",
+    "sys2_signal_close": 5.4,
+    "sys2_score": 89,
+    "pool_cohort": "T2_WASH_BACKUP",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:09",
+    "intraday_last_hm": "08:58",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 19,
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_line": "P1_ZT_LOW",
+    "fl_signal_date": "2026-12-14",
+    "fl_signal_close": 5.4,
+    "fl_r0_score": 70.6,
+    "is_p1p2_dual": true,
+    "exec_date": "2026-12-15",
+    "sys2_last_hits": [
       {
         "cond_id": "COND_F05_LOCK",
         "code": "600821",
@@ -237,28 +236,7 @@
           "days": 1
         }
       }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_signal_date": "2026-12-14",
-    "sys2_signal_close": 5.4,
-    "sys2_score": 89,
-    "pool_cohort": "YESTERDAY_T1",
-    "intraday_status": "ACTIVE",
-    "intraday_first_hm": "10:09",
-    "intraday_last_hm": "08:58",
-    "intraday_dropped_hm": "",
-    "intraday_hit_count": 19,
-    "fl_hits_saved": [
-      "P1_ZT_LOW"
-    ],
-    "fl_line": "P1_ZT_LOW",
-    "fl_signal_date": "2026-12-14",
-    "fl_signal_close": 5.4,
-    "fl_r0_score": 70.6,
-    "is_p1p2_dual": true,
-    "exec_date": "2026-12-15"
+    ]
   },
   {
     "code": "000572",
@@ -279,13 +257,19 @@
     "fl_r0_score": 72.8,
     "sys2_signal_date": "2026-12-14",
     "sys2_signal_close": 3.1,
-    "pool_cohort": "YESTERDAY_T1",
+    "pool_cohort": "T2_WASH_BACKUP",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "08:58",
     "intraday_dropped_hm": "",
     "intraday_hit_count": 29,
-    "sys2_hits": [
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_score": 90.7,
+    "is_p1p2_dual": false,
+    "exec_date": "2026-12-15",
+    "sys2_last_hits": [
       {
         "cond_id": "COND_F05_LOCK",
         "code": "000572",
@@ -306,13 +290,7 @@
           "days": 1
         }
       }
-    ],
-    "sys2_cond_ids": [
-      "COND_F05_LOCK"
-    ],
-    "sys2_score": 90.7,
-    "is_p1p2_dual": false,
-    "exec_date": "2026-12-15"
+    ]
   },
   {
     "code": "600210",
@@ -324,18 +302,7 @@
     "v98_tag": "⚡P3起势·三核去磨叽",
     "def_price": 6.54,
     "res_price": 7.11,
-    "signal_pool": "TU_DEEP",
-    "signal_date": "2026-12-14",
-    "signal_close": 6.74,
-    "signal_score": 56,
-    "signal_stop": 6.54,
-    "signal_word": "四核3级·强突深水",
-    "signal_reason": "主图+资金+雷达",
-    "signal_prime5": false,
-    "signal_pct": 6.31,
-    "signal_win": 82.7,
-    "signal_turn": 3.3,
-    "pool_cohort": "YESTERDAY_T1",
+    "pool_cohort": "T2_WASH_BACKUP",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "08:58",
@@ -367,19 +334,12 @@
     "fl_signal_date": "2026-12-14",
     "fl_signal_close": 9.54,
     "fl_r0_score": 70.4,
-    "pool_cohort": "YESTERDAY_T1",
+    "pool_cohort": "T2_WASH_BACKUP",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "09:53",
     "intraday_last_hm": "08:58",
     "intraday_dropped_hm": "",
     "intraday_hit_count": 17,
-    "signal_pool": "ORTHO_QI",
-    "signal_date": "2026-12-14",
-    "signal_close": 9.54,
-    "signal_score": 51,
-    "signal_stop": 9.15,
-    "signal_word": "四核2级·正交启",
-    "signal_reason": "主图+强弱雷达",
     "is_p1p2_dual": false,
     "exec_date": "2026-12-15"
   }
