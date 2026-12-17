@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP14_17_ALERT_RISK_REFINEMENT_PACK",
-  "updated_at": "2026-12-17 13:07:00 CST",
+  "version": "V2.0_STEP18_21_DATA_POSTMARKET_REVIEW_PACK",
+  "updated_at": "2026-12-17 13:15:30",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -215,5 +215,64 @@
         "OUTER"
       ]
     }
+  },
+  "step18_postmarket_hunter_review": {
+    "enabled": true,
+    "auto_expand_after_cst": "15:00",
+    "buckets": [
+      "auction",
+      "open_v",
+      "bulldozer",
+      "coiled_break"
+    ],
+    "metrics": [
+      "hit_count",
+      "avg_premium_pct",
+      "win_rate_pct",
+      "best_hit"
+    ]
+  },
+  "step19_contract_audit": {
+    "enabled": true,
+    "daily_anchor_schema": "DWL_DAILY_ANCHOR_LITE_V1",
+    "expected_fields": [
+      "c",
+      "ma5",
+      "ma10",
+      "ma20",
+      "res",
+      "ov05",
+      "scr",
+      "amt20",
+      "g60",
+      "ind"
+    ],
+    "min_mainboard_count": 2800,
+    "check_data_json_keys": [
+      "version",
+      "trade_date",
+      "e3_emotion_gate",
+      "market_breadth",
+      "rows"
+    ]
+  },
+  "step20_alert_log_persistence": {
+    "enabled": true,
+    "storage_key_prefix": "DWL_FLOW_RADAR_ALERT_LOG_V2_",
+    "max_daily_entries": 120,
+    "retention_days": 5,
+    "filters": [
+      "ALL",
+      "HUNTER",
+      "BUY",
+      "RISK"
+    ]
+  },
+  "step21_macro_gate_m1_sync": {
+    "enabled": true,
+    "source": "docs/data.json#e3_emotion_gate",
+    "mode": "M1_CLIMAX3_ONLY_CRASH30_WARN",
+    "climax3_hard_stop": true,
+    "crash_dt_warn_min": 30
   }
 }

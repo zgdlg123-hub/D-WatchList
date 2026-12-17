@@ -641,6 +641,38 @@ html[data-theme="capybara_lulu"] .me-box.bad { background: #fff1f2; border-color
 html[data-theme="apple_ios"] .me-box.warn,
 html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-color: #fcd34d; }
 
+/* === FlowRadar V2.0 Step 18~21: 盘后猎手溢价自检 × 字段契约巡检 × 预警日志持久化 × M1+情绪总闸联防 === */
+.m1-gate-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.3px;font-weight:900;padding:2px 8px;border-radius:999px;cursor:pointer;border:1px solid rgba(34,197,94,0.42);background:rgba(34,197,94,0.12);color:#4ade80;transition:all .15s;white-space:nowrap;}
+.m1-gate-pill:hover{filter:brightness(1.12);}
+.m1-gate-pill.warn{border-color:rgba(251,146,60,0.55);background:rgba(251,146,60,0.15);color:#fb923c;}
+.m1-gate-pill.stop{border-color:rgba(244,63,94,0.65);background:rgba(244,63,94,0.18);color:#fb7185;animation:pulseM1Red 1.8s infinite;}
+.m1-gate-pill.boost{border-color:rgba(56,189,248,0.55);background:rgba(56,189,248,0.15);color:#38bdf8;}
+@keyframes pulseM1Red{0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,0.35);}50%{box-shadow:0 0 0 5px rgba(244,63,94,0);}}
+#cacheTelemetryLbl.audit-ok{cursor:pointer;}
+#cacheTelemetryLbl.audit-warn{cursor:pointer;background:rgba(251,146,60,0.18)!important;border-color:rgba(251,146,60,0.55)!important;color:#fb923c!important;}
+.pm-review-card{display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(18,22,34,0.96),rgba(26,22,16,0.94));border:1px solid rgba(212,175,55,0.38);box-shadow:0 6px 20px rgba(0,0,0,0.28);}
+.pm-review-card.show{display:block;}
+.pm-rev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.pm-rev-title{font-size:12.4px;font-weight:900;color:var(--gold-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.pm-rev-meta{font-size:10.5px;color:var(--txt-3);font-weight:700;}
+.pm-rev-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.pm-rev-cell{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:9px;padding:8px 9px;display:flex;flex-direction:column;gap:4px;}
+.pm-rev-cell.has-hit{border-color:rgba(212,175,55,0.36);background:rgba(212,175,55,0.05);}
+.pm-rev-c1{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11.2px;font-weight:900;color:var(--txt-1);}
+.pm-rev-stat{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11px;font-weight:800;}
+.pm-rev-best{font-size:10.4px;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+.pm-rev-best:hover{color:var(--gold-2);text-decoration:underline;}
+.alog-filters{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;}
+.alog-fbtn{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:var(--txt-2);cursor:pointer;}
+.alog-fbtn.on{border-color:var(--gold);background:rgba(212,175,55,0.18);color:var(--gold-2);}
+.alog-list{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;}
+.alog-row{padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:3px;cursor:pointer;}
+.alog-row:hover{border-color:rgba(212,175,55,0.45);background:rgba(212,175,55,0.06);}
+.alog-row.side-buy{border-left:3px solid #22c55e;}
+.alog-row.side-risk{border-left:3px solid #f43f5e;}
+.alog-r1{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;font-weight:800;}
+.alog-r2{font-size:10.8px;color:var(--txt-2);line-height:1.4;}
+@media (max-width:860px){.pm-rev-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
 </head>
 <body>
@@ -650,12 +682,12 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
       <div class="brand">
         <span class="brand-t">📡 FlowRadar 主力意图实时雷达</span>
         <span class="ver-pill" id="radarVerPill"><span class="live-dot" id="radarLiveDot"></span>V2.0 · 主板非ST · 交易时钟自启停</span>
-        <span id="pollStatusLbl" class="num" style="font-size:10.6px;color:var(--txt-3);font-weight:700;">正在连接东财push2+腾讯五档…</span><span id="cacheTelemetryLbl" class="num" style="font-size:10.2px;padding:1.5px 6px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:var(--blue);font-weight:800;">⚡ 本机缓存引擎初始化…</span>
+        <span id="pollStatusLbl" class="num" style="font-size:10.6px;color:var(--txt-3);font-weight:700;">正在连接东财push2+腾讯五档…</span><span id="cacheTelemetryLbl" class="num" onclick="showContractAuditToast()" title="点击查看 daily_anchor_lite.json 与 watch_dashboard.py 字段契约巡检" style="font-size:10.2px;padding:1.5px 6px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:var(--blue);font-weight:800;">⚡ 本机缓存引擎初始化…</span>
       </div>
       <div class="top-acts">
         <button type="button" class="btn-pill on" id="btnAutoPoll" onclick="toggleAutoPoll()">⚡ 4秒实时:开</button><button type="button" class="btn-pill" id="btnWakeLock" onclick="toggleWakeLock()" title="开启后盘中保持屏幕常亮不自动锁屏断语音">💡 常亮:关</button>
         <button type="button" class="btn-pill" id="btnVoice" onclick="toggleVoice()">🔇 语音播报:关</button>
-        <button type="button" class="btn-pill" id="btnWxCfg" onclick="openWxModal()">📲 微信直推</button>
+        <button type="button" class="btn-pill" id="btnAlertLog" onclick="openAlertLogModalV2()" title="查看本机持久化预警日志与盘中溢价回放">📜 日志</button><button type="button" class="btn-pill" id="btnPostReview" onclick="togglePostMarketReviewV2()" title="展开/收起盘后四大猎手当日命中溢价自检汇总卡">📊 复盘</button><button type="button" class="btn-pill" id="btnWxCfg" onclick="openWxModal()">📲 微信直推</button>
         <button type="button" class="btn-pill" onclick="pollAllNow(true)">🔄 立即扫全池</button>
         <a class="btn-back" href="./index.html">← 返回驾驶舱</a>
       </div>
@@ -677,7 +709,7 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
     <div class="hd-head">
       <div class="hd-title-wrap">
         <span class="hd-title">🎯 四大主力猎手作战台 · 3196只主板筹码空间尺联防</span>
-        <span id="hunterWinClockPill" class="hd-clock-pill num">⚡ 正在识别当值黄金击球窗…</span><span id="buyClockLockPill" class="bcl-pill num">⏱️ 买点时钟锁：P1 10:15 / P2·P3 10:30</span>
+        <span id="hunterWinClockPill" class="hd-clock-pill num">⚡ 正在识别当值黄金击球窗…</span><span id="buyClockLockPill" class="bcl-pill num">⏱️ 买点时钟锁：P1 10:15 / P2·P3 10:30</span><span id="macroGateM1Pill" class="m1-gate-pill num" onclick="showMacroGateM1ToastV2()" title="V48.0 M1+情绪总闸联防">🟢 M1+同步中…</span>
       </div>
       <div class="hunter-btns">
         <button type="button" class="h-btn combo" onclick="scanMarketAnomalies('all4')" title="一次并发拉取沪深主板非ST异动池，联合四大主力猎手算子与日线筹码空间尺合流精验">🎯 四猎手全市场联扫</button>
@@ -715,6 +747,21 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
         <div class="hk-desc">≥25m均线上锁筹振≤1.85%·1.75x倍量破顶</div>
       </button>
     </div>
+  </section>
+
+    <section id="postMarketHunterCard" class="pm-review-card" aria-label="盘后四大猎手当日命中溢价自检">
+    <div class="pm-rev-head">
+      <div class="pm-rev-title">
+        <span>📊 盘后四大猎手当日命中溢价自检</span>
+        <span id="pmRevMeta" class="pm-rev-meta num">统计今日预警日志与在池猎手命中…</span>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="btn-pill" onclick="copyPostMarketReviewV2()">📋 复制自检</button>
+        <button type="button" class="btn-pill" onclick="openAlertLogModalV2('HUNTER')">📜 猎手日志</button>
+        <button type="button" class="btn-pill" onclick="togglePostMarketReviewV2(false)">收起 ✕</button>
+      </div>
+    </div>
+    <div id="pmRevGrid" class="pm-rev-grid num"></div>
   </section>
 
   <div id="alertFlashBar" class="alert-flash">
@@ -793,6 +840,31 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
       <div style="display:flex;gap:6px;">
         <button type="button" class="btn-pill" onclick="document.getElementById('wxModal').classList.remove('show')">取消</button>
         <button type="button" class="btn-back" onclick="saveWxToken()">💾 保存生效</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 本机盘口预警日志持久化回放弹窗 (Step 20) -->
+<div class="modal-bg" id="alertLogModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal" style="max-width:560px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <b style="font-size:14.2px;color:var(--gold-2);">📜 本机盘口预警日志持久化回放 (<span id="alogDateLbl" class="num">--</span>)</b>
+      <button type="button" class="btn-pill" onclick="document.getElementById('alertLogModal').classList.remove('show')">✕</button>
+    </div>
+    <div id="alogSummaryLine" class="num" style="font-size:11px;color:var(--txt-3);margin-bottom:4px;">共 0 条 · 刷新不丢失 · 自动保留近 5 日</div>
+    <div class="alog-filters" id="alogFilterBar">
+      <button type="button" class="alog-fbtn on" data-af="ALL" onclick="renderAlertLogModalV2('ALL')">全部</button>
+      <button type="button" class="alog-fbtn" data-af="HUNTER" onclick="renderAlertLogModalV2('HUNTER')">🎯 四猎手</button>
+      <button type="button" class="alog-fbtn" data-af="BUY" onclick="renderAlertLogModalV2('BUY')">🟢 买点/起爆</button>
+      <button type="button" class="alog-fbtn" data-af="RISK" onclick="renderAlertLogModalV2('RISK')">🔴 排雷/风控</button>
+    </div>
+    <div id="alogListBox" class="alog-list num"></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;">
+      <button type="button" class="btn-pill" onclick="clearTodayAlertLogV2()">🗑️ 清空今日</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-pill" onclick="copyTodayAlertLogV2()">📋 复制日志</button>
+        <button type="button" class="btn-back" onclick="document.getElementById('alertLogModal').classList.remove('show')">关闭</button>
       </div>
     </div>
   </div>
@@ -1018,7 +1090,7 @@ function updateCacheTelemetryPill(extraNote) {
   const tot = RADAR.stats.minCacheHits + RADAR.stats.savedPolls + RADAR.stats.minNetFetches;
   const savePct = tot > 0 ? Math.round(((RADAR.stats.minCacheHits + RADAR.stats.savedPolls) / tot) * 100) : 0;
   const parts = [];
-  if (ancCnt > 0) parts.push("📐日线锚点" + ancCnt + "只");
+  if (ancCnt > 0) parts.push((RADAR.contractAudit && !RADAR.contractAudit.ok ? "⚠️契约" : "✅契约") + ancCnt + "只");
   if (tot > 0) parts.push("⚡分时省流" + savePct + "%"); if (RADAR.stats.domIncPatches > 0) parts.push("🧩增量DOM " + RADAR.stats.domIncPatches + "次");
   if (extraNote) parts.push(extraNote);
   el.textContent = parts.length ? parts.join(" · ") : "⚡本机增量缓存已就绪";
@@ -1042,7 +1114,7 @@ async function loadDailyAnchorLite() {
     const cached = await radarIdbGet("anchor_cache", "DAILY_ANCHOR_PACK");
     if (cached && cached.map && typeof cached.map === "object") {
       RADAR.anchorMap = Object.assign({}, cached.map, RADAR.anchorMap);
-      RADAR.anchorTradeDate = cached.tradeDate || RADAR.anchorTradeDate;
+      RADAR.anchorTradeDate = cached.tradeDate || RADAR.anchorTradeDate; if (typeof auditDailyAnchorContractV2 === "function") auditDailyAnchorContractV2(cached, "idb");
       updateCacheTelemetryPill();
       if (cached.tradeDate === getBjDateStrNow() && cached.savedAt && (Date.now() - cached.savedAt < 20 * 60 * 1000) && Object.keys(cached.map).length >= 500) {
         return;
@@ -1056,7 +1128,7 @@ async function loadDailyAnchorLite() {
       const j = await r.json();
       if (j && j.map && typeof j.map === "object") {
         RADAR.anchorMap = Object.assign({}, RADAR.anchorMap, j.map);
-        RADAR.anchorTradeDate = String(j.trade_date || getBjDateStrNow()).slice(0, 10);
+        RADAR.anchorTradeDate = String(j.trade_date || getBjDateStrNow()).slice(0, 10); if (typeof auditDailyAnchorContractV2 === "function") auditDailyAnchorContractV2(j, "live");
         await radarIdbPut("anchor_cache", {
           key: "DAILY_ANCHOR_PACK",
           tradeDate: RADAR.anchorTradeDate,
@@ -5409,7 +5481,7 @@ function triggerMultimodalAlert(entry, intent) { if (!isLiveTradingClockNow()) r
     ts: nowHm, code: entry.code, name: q.name || entry.name,
     trigPx: q.px, badge: intent.badge, reason: intent.reason, side: intent.side
   });
-  if (RADAR.liveAlerts.length > 40) RADAR.liveAlerts.pop();
+  if (RADAR.liveAlerts.length > 40) RADAR.liveAlerts.pop(); if (typeof persistAlertLogEntryV2 === "function") persistAlertLogEntryV2(entry, intent, _cdPlan, nowHm);
 
   const bar = document.getElementById("alertFlashBar");
   const txt = document.getElementById("alertFlashText");
@@ -6219,7 +6291,7 @@ function stopLivePollTimer() {
 function clearClockWakeTimer() {
   if (RADAR.clockWakeTimer) { clearTimeout(RADAR.clockWakeTimer); RADAR.clockWakeTimer = null; }
 }
-function renderClockPowerUi(ph, visible) { updateHunterDeckStatus();
+function renderClockPowerUi(ph, visible) { updateHunterDeckStatus(); if (typeof renderPostMarketHunterCardV2 === "function") renderPostMarketHunterCardV2(false);
   const btn = document.getElementById("btnAutoPoll");
   const dot = document.getElementById("radarLiveDot");
   const pill = document.getElementById("radarVerPill");
@@ -6502,7 +6574,7 @@ async function testWxPush() {
 // ==================== 八、启动水合 ====================
 async function bootRadar() {
   gcRadarIdbOldRecords();
-  loadRadarPrefsStep17();
+  loadRadarPrefsStep17(); if (typeof hydrateAlertLogV2 === "function") hydrateAlertLogV2();
   const anchorBootP = loadDailyAnchorLite();
   try {
     RADAR.wxToken = String(localStorage.getItem(STORAGE_WX_KEY) || "").trim();
@@ -6521,7 +6593,7 @@ async function bootRadar() {
     const r = await fetch("./data.json?_=" + Date.now(), { cache: "no-store" });
     if (r.ok) {
       const data = await r.json();
-      const rows = Array.isArray(data.rows) ? data.rows : [];
+      if (typeof hydrateMacroGateM1AndDataContractV2 === "function") hydrateMacroGateM1AndDataContractV2(data); const rows = Array.isArray(data.rows) ? data.rows : [];
       rows.forEach(row => {
         const c = String(row.code || "").trim();
         if (!isValidMainboardStock(c, row.name) || hiddenSet.has(c)) return;
@@ -6620,9 +6692,374 @@ async function bootRadar() {
 
   await pollAllNow("once");
 
-  RADAR.pollTimer = setInterval(() => {
+  if (typeof renderPostMarketHunterCardV2 === "function") renderPostMarketHunterCardV2(false); RADAR.pollTimer = setInterval(() => {
     if (RADAR.autoPoll && !document.hidden) pollAllNow(false);
   }, 4000);
+}
+
+// ==================== 九、Step 18~21：盘后猎手溢价自检 × 字段契约巡检 × 预警日志持久化 × M1+情绪总闸联防 ====================
+const STORAGE_ALERT_LOG_PREFIX_V2 = "DWL_FLOW_RADAR_ALERT_LOG_V2_";
+const EXPECTED_ANCHOR_FIELDS_V2 = ["c", "ma5", "ma10", "ma20", "res", "ov05", "scr", "amt20", "g60", "ind"];
+RADAR.alertLogV2 = [];
+RADAR.alertLogFilterV2 = "ALL";
+RADAR.contractAudit = { ok: true, anchorCount: 0, badTuples: 0, nonMainboard: 0, schemaOk: true, fieldsOk: true, tradeDate: "", dataTradeDate: "", issues: [] };
+RADAR.macroGateM1 = null;
+RADAR._pmReviewUserDismissed = false;
+
+function mapIntentToHunterBucketV2(intentCode) {
+  const c = String(intentCode || "");
+  if (c === "AUCTION_GAP_GRAB") return "auction";
+  if (c === "OPEN_DEEP_V_FLASH") return "open_v";
+  if (c === "BULLDOZER_ACCUM" || c === "W_DOUBLE_BOTTOM") return "bulldozer";
+  if (c === "COILED_BOX_BREAK") return "coiled_break";
+  return "";
+}
+
+function getTodayAlertLogKeyV2() {
+  return STORAGE_ALERT_LOG_PREFIX_V2 + getBjDateStrNow();
+}
+
+function hydrateAlertLogV2() {
+  try {
+    const todayKey = getTodayAlertLogKeyV2();
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(STORAGE_ALERT_LOG_PREFIX_V2)) keys.push(k);
+    }
+    keys.sort();
+    while (keys.length > 5) {
+      const oldK = keys.shift();
+      if (oldK && oldK !== todayKey) try { localStorage.removeItem(oldK); } catch (_) {}
+    }
+    const raw = localStorage.getItem(todayKey);
+    const arr = raw ? JSON.parse(raw) : [];
+    RADAR.alertLogV2 = Array.isArray(arr) ? arr.slice(0, 120) : [];
+    if (RADAR.alertLogV2.length && (!RADAR.liveAlerts || RADAR.liveAlerts.length === 0)) {
+      RADAR.liveAlerts = RADAR.alertLogV2.slice(0, 40).map(x => ({
+        ts: x.ts, code: x.code, name: x.name, trigPx: x.trigPx, badge: x.badge, reason: x.reason, side: x.side
+      }));
+    }
+  } catch (_) { RADAR.alertLogV2 = []; }
+  updateAlertLogBtnBadgeV2();
+}
+
+function persistAlertLogEntryV2(entry, intent, cdPlan, nowHm) {
+  if (!entry || !entry.quote || !intent) return;
+  const q = entry.quote;
+  const item = {
+    id: Date.now() + "_" + entry.code,
+    ts: nowHm || new Date().toTimeString().slice(0, 8),
+    epoch: Date.now(),
+    code: entry.code,
+    name: q.name || entry.name || entry.code,
+    trigPx: Number(q.px || 0),
+    chg: Number(q.chg || 0),
+    intentCode: String(intent.code || ""),
+    badge: String(intent.badge || ""),
+    reason: String(intent.reason || ""),
+    side: String(intent.side || ""),
+    tier: cdPlan && cdPlan.tier ? String(cdPlan.tier) : "L2",
+    hunterKey: mapIntentToHunterBucketV2(intent.code)
+  };
+  RADAR.alertLogV2.unshift(item);
+  if (RADAR.alertLogV2.length > 120) RADAR.alertLogV2.length = 120;
+  try { localStorage.setItem(getTodayAlertLogKeyV2(), JSON.stringify(RADAR.alertLogV2)); } catch (_) {}
+  updateAlertLogBtnBadgeV2();
+  renderPostMarketHunterCardV2(false);
+}
+
+function updateAlertLogBtnBadgeV2() {
+  const btn = document.getElementById("btnAlertLog");
+  if (!btn) return;
+  const n = RADAR.alertLogV2.length;
+  btn.textContent = n > 0 ? ("📜 日志(" + n + ")") : "📜 日志";
+  btn.classList.toggle("on", n > 0);
+}
+
+function openAlertLogModalV2(filterKind) {
+  const m = document.getElementById("alertLogModal");
+  if (!m) return;
+  const dl = document.getElementById("alogDateLbl");
+  if (dl) dl.textContent = getBjDateStrNow();
+  renderAlertLogModalV2(filterKind || RADAR.alertLogFilterV2 || "ALL");
+  m.classList.add("show");
+}
+
+function renderAlertLogModalV2(filterKind) {
+  const fk = filterKind || "ALL";
+  RADAR.alertLogFilterV2 = fk;
+  document.querySelectorAll("#alogFilterBar .alog-fbtn").forEach(b => {
+    b.classList.toggle("on", b.getAttribute("data-af") === fk);
+  });
+  const list = RADAR.alertLogV2.filter(x => {
+    if (fk === "HUNTER") return Boolean(x.hunterKey);
+    if (fk === "BUY") return x.side === "BUY" || Boolean(x.hunterKey) || ["PRY_LIMIT_BUY", "DIP_DARK_SUCK", "IGNITE_GRAB", "BOARD_IGNITE_BUY", "PULLBACK_LOCK"].includes(x.intentCode);
+    if (fk === "RISK") return x.side === "SELL" || x.side === "WARN" || ["RED_TRAP_WARN", "FLIP_BREAK_VWAP", "FAKE_PRY_TRAP"].includes(x.intentCode);
+    return true;
+  });
+  const sumEl = document.getElementById("alogSummaryLine");
+  if (sumEl) {
+    const hCnt = RADAR.alertLogV2.filter(x => x.hunterKey).length;
+    sumEl.textContent = "今日共 " + RADAR.alertLogV2.length + " 条（四猎手 " + hCnt + " 条）· 当前筛出 " + list.length + " 条 · 刷新不丢失";
+  }
+  const box = document.getElementById("alogListBox");
+  if (!box) return;
+  if (!list.length) {
+    box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--txt-3);font-size:11.6px;">暂无该分类预警记录（盘中触发将自动持久化至此）</div>';
+    return;
+  }
+  box.innerHTML = list.map(x => {
+    const st = RADAR.stocks.get(x.code);
+    const curPx = st && st.quote && st.quote.px > 0 ? st.quote.px : 0;
+    const prem = (curPx > 0 && x.trigPx > 0) ? ((curPx - x.trigPx) / x.trigPx * 100) : null;
+    const premHtml = prem === null ? "" : ('<span style="color:' + (prem >= 0 ? '#4ade80' : '#fb7185') + ';font-weight:900;">现' + curPx.toFixed(2) + '(' + (prem >= 0 ? '+' : '') + prem.toFixed(2) + '%)</span>');
+    const isRisk = x.side === "SELL" || x.side === "WARN" || ["RED_TRAP_WARN", "FLIP_BREAK_VWAP", "FAKE_PRY_TRAP"].includes(x.intentCode);
+    return '<div class="alog-row ' + (isRisk ? 'side-risk' : 'side-buy') + '" onclick="jumpFocusFromAlertLogV2(\'' + esc(x.code) + '\',\'' + esc(x.name) + '\')">'
+      + '<div class="alog-r1"><span>[' + esc(x.ts) + '] ' + esc(x.name) + ' <span style="color:var(--txt-3);">' + esc(x.code) + '</span> · ' + esc(x.badge) + '</span><span>触发' + Number(x.trigPx || 0).toFixed(2) + ' ' + premHtml + '</span></div>'
+      + '<div class="alog-r2">' + esc(x.reason) + '</div></div>';
+  }).join("");
+}
+
+function jumpFocusFromAlertLogV2(code, name) {
+  const m = document.getElementById("alertLogModal");
+  if (m) m.classList.remove("show");
+  if (typeof quickAddAndFocus === "function") quickAddAndFocus(code, name);
+}
+
+function clearTodayAlertLogV2() {
+  RADAR.alertLogV2 = [];
+  try { localStorage.removeItem(getTodayAlertLogKeyV2()); } catch (_) {}
+  updateAlertLogBtnBadgeV2();
+  renderAlertLogModalV2(RADAR.alertLogFilterV2);
+  renderPostMarketHunterCardV2(false);
+  if (typeof showToast === "function") showToast("🗑️ 已清空今日预警日志");
+}
+
+function copyTodayAlertLogV2() {
+  if (!RADAR.alertLogV2.length) {
+    if (typeof showToast === "function") showToast("今日暂无预警日志可复制");
+    return;
+  }
+  const lines = ["【FlowRadar V2.0 盘口预警日志 · " + getBjDateStrNow() + "】共 " + RADAR.alertLogV2.length + " 条"];
+  RADAR.alertLogV2.forEach(x => {
+    const st = RADAR.stocks.get(x.code);
+    const curPx = st && st.quote && st.quote.px > 0 ? st.quote.px : 0;
+    const premStr = (curPx > 0 && x.trigPx > 0) ? (" -> 现价" + curPx.toFixed(2) + "(" + (((curPx - x.trigPx) / x.trigPx) * 100 >= 0 ? "+" : "") + (((curPx - x.trigPx) / x.trigPx) * 100).toFixed(2) + "%)") : "";
+    lines.push("[" + x.ts + "] " + x.name + "(" + x.code + ") " + x.badge + " 触发" + Number(x.trigPx || 0).toFixed(2) + premStr + " | " + x.reason);
+  });
+  const txt = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => { if (typeof showToast === "function") showToast("📋 已复制今日 " + RADAR.alertLogV2.length + " 条预警日志"); }).catch(() => {});
+  }
+}
+
+// Step 19: daily_anchor_lite.json & watch_dashboard.py 字段契约巡检
+function auditDailyAnchorContractV2(payload, srcTag) {
+  const issues = [];
+  const mp = (payload && payload.map && typeof payload.map === "object") ? payload.map : {};
+  const keys = Object.keys(mp);
+  let badTuples = 0;
+  let nonMainboard = 0;
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (!isMainboardCode(k)) nonMainboard++;
+    const v = mp[k];
+    if (!Array.isArray(v) || v.length < 10 || !(Number(v[0]) > 0)) badTuples++;
+  }
+  const schemaOk = srcTag === "idb" ? true : (String(payload && payload.schema || "") === "DWL_DAILY_ANCHOR_LITE_V1");
+  const fieldsArr = Array.isArray(payload && payload.fields) ? payload.fields : null;
+  const fieldsOk = !fieldsArr || EXPECTED_ANCHOR_FIELDS_V2.every((f, idx) => fieldsArr[idx] === f);
+  const td = String((payload && (payload.trade_date || payload.tradeDate)) || "").slice(0, 10);
+  if (!schemaOk) issues.push("schema非DWL_DAILY_ANCHOR_LITE_V1");
+  if (!fieldsOk) issues.push("fields10列顺序偏移");
+  if (keys.length > 0 && keys.length < 2800) issues.push("主板覆盖偏少(" + keys.length + "只)");
+  if (badTuples > 0) issues.push("异常元组" + badTuples + "条");
+  if (nonMainboard > 0) issues.push("混入非主板" + nonMainboard + "只");
+  RADAR.contractAudit = Object.assign({}, RADAR.contractAudit, {
+    ok: issues.length === 0 && keys.length >= 2800,
+    anchorCount: keys.length,
+    badTuples,
+    nonMainboard,
+    schemaOk,
+    fieldsOk,
+    tradeDate: td,
+    issues
+  });
+  const el = document.getElementById("cacheTelemetryLbl");
+  if (el) {
+    el.classList.toggle("audit-ok", RADAR.contractAudit.ok);
+    el.classList.toggle("audit-warn", !RADAR.contractAudit.ok && keys.length > 0);
+  }
+}
+
+function showContractAuditToast() {
+  const a = RADAR.contractAudit || {};
+  const status = a.ok ? "✅ 契约全绿" : ("⚠️ 发现 " + (a.issues || []).length + " 项偏移");
+  const msg = "【字段契约巡检】" + status + " ｜ daily_anchor_lite(" + (a.tradeDate || "--") + "): " + (a.anchorCount || 0) + "只主板10字段元组 ｜ data.json(" + (a.dataTradeDate || "--") + ")" + ((a.issues && a.issues.length) ? (" ｜ 明细：" + a.issues.join("；")) : " ｜ 全字段对齐 watch_dashboard.py");
+  if (typeof showToast === "function") showToast(msg, 4600);
+}
+
+// Step 21: V48.0 M1+ 情绪总闸在雷达顶栏的联防提示 + data.json 契约核验
+function hydrateMacroGateM1AndDataContractV2(data) {
+  if (!data || typeof data !== "object") return;
+  const td = String(data.trade_date || "").slice(0, 10);
+  const miss = [];
+  if (!data.version) miss.push("缺少version");
+  if (!td) miss.push("缺少trade_date");
+  if (!data.e3_emotion_gate) miss.push("缺少e3_emotion_gate");
+  if (!data.market_breadth) miss.push("缺少market_breadth");
+  if (!Array.isArray(data.rows)) miss.push("rows非数组");
+  RADAR.contractAudit.dataTradeDate = td;
+  if (miss.length) {
+    RADAR.contractAudit.ok = false;
+    RADAR.contractAudit.issues = (RADAR.contractAudit.issues || []).concat(miss);
+  }
+  const eg = data.e3_emotion_gate || {};
+  const mb = data.market_breadth || {};
+  const upRatio = Number(eg.up_ratio != null ? eg.up_ratio : (mb.up_ratio || 0));
+  const ztCnt = Number(eg.zt_cnt != null ? eg.zt_cnt : (mb.zt_cnt || 0));
+  const dtCnt = Number(eg.dt_cnt != null ? eg.dt_cnt : (mb.dt_cnt || 0));
+  const isClimax3 = Boolean(eg.is_climax3) || eg.allow_buy === false;
+  const isCrashWarn = Boolean(eg.crash_dt_warn) || dtCnt >= 30;
+  const isIceBreak = Boolean(eg.is_ice_break);
+  RADAR.macroGateM1 = {
+    version: String(eg.version || "M1_PLUS_V480_CHAMPION"),
+    regime: String(eg.regime || "NORMAL"),
+    allowBuy: !isClimax3,
+    isClimax3,
+    isCrashWarn,
+    isIceBreak,
+    upRatio,
+    ztCnt,
+    dtCnt,
+    label: String(eg.label || ""),
+    banner: String(eg.banner || "")
+  };
+  const pill = document.getElementById("macroGateM1Pill");
+  if (!pill) return;
+  pill.classList.remove("warn", "stop", "boost");
+  const statTxt = "涨" + upRatio.toFixed(1) + "%·停" + ztCnt + "/跌" + dtCnt;
+  if (isClimax3) {
+    pill.classList.add("stop");
+    pill.textContent = "🔴 M1+连3高潮停买 · " + statTxt;
+  } else if (isCrashWarn) {
+    pill.classList.add("warn");
+    pill.textContent = "🟠 M1+跌停≥30警戒 · " + statTxt;
+  } else if (isIceBreak) {
+    pill.classList.add("boost");
+    pill.textContent = "🚀 M1+破冰加权 · " + statTxt;
+  } else {
+    pill.textContent = "🟢 M1+绿灯满火 · " + statTxt;
+  }
+  pill.title = (eg.banner || "V48.0 M1+情绪总闸：仅拦连续3日高潮第3天，跌停≥30家预警不锁死").replace(/\*\*/g, "");
+}
+
+function showMacroGateM1ToastV2() {
+  const m = RADAR.macroGateM1;
+  if (!m) {
+    if (typeof showToast === "function") showToast("M1+ 情绪总闸：尚未同步 data.json 广度数据");
+    return;
+  }
+  const cleanBanner = (m.banner || "").replace(/\*\*/g, "");
+  const fallback = "V48.0 M1+情绪总闸（涨" + m.upRatio.toFixed(1) + "% / 涨停" + m.ztCnt + " / 跌停" + m.dtCnt + "）：仅拦截连续3日高潮接棒，分歧与弱市照常水下低吸。";
+  if (typeof showToast === "function") showToast(cleanBanner || fallback, 4800);
+}
+
+// Step 18: 盘后四大猎手当日命中溢价自检汇总卡
+function collectHunterReviewStatsV2() {
+  const defs = [
+    { key: "auction", title: "🏆 ① 竞价越峰" },
+    { key: "open_v", title: "⚡ ② 早盘深V" },
+    { key: "bulldozer", title: "🚜 ③ 推土机/W底" },
+    { key: "coiled_break", title: "📦 ④ 窄箱破顶" }
+  ];
+  const buckets = {};
+  defs.forEach(d => { buckets[d.key] = { key: d.key, title: d.title, items: new Map() }; });
+
+  // 1) 从今日持久化预警日志还原首次触发价
+  for (let i = RADAR.alertLogV2.length - 1; i >= 0; i--) {
+    const x = RADAR.alertLogV2[i];
+    if (!x.hunterKey || !buckets[x.hunterKey]) continue;
+    if (!buckets[x.hunterKey].items.has(x.code)) {
+      const st = RADAR.stocks.get(x.code);
+      const curPx = st && st.quote && st.quote.px > 0 ? st.quote.px : x.trigPx;
+      const prem = x.trigPx > 0 ? ((curPx - x.trigPx) / x.trigPx * 100) : 0;
+      buckets[x.hunterKey].items.set(x.code, { code: x.code, name: x.name, trigPx: x.trigPx, curPx, prem, src: "log" });
+    }
+  }
+  // 2) 补充当前监控池中带有猎手信号的实时命中
+  RADAR.stocks.forEach(st => {
+    if (!st || !st.quote || !st.intent) return;
+    const hk = mapIntentToHunterBucketV2(st.intent.code);
+    if (!hk || !buckets[hk] || buckets[hk].items.has(st.code)) return;
+    const curPx = Number(st.quote.px || 0);
+    const refPx = Number(st.quote.open > 0 ? st.quote.open : (st.quote.prevClose || curPx));
+    const prem = refPx > 0 ? ((curPx - refPx) / refPx * 100) : Number(st.quote.chg || 0);
+    buckets[hk].items.set(st.code, { code: st.code, name: st.quote.name || st.name, trigPx: refPx, curPx, prem, src: "live" });
+  });
+
+  return defs.map(d => {
+    const arr = Array.from(buckets[d.key].items.values());
+    const cnt = arr.length;
+    const avgPrem = cnt ? (arr.reduce((s, it) => s + it.prem, 0) / cnt) : 0;
+    const winRate = cnt ? Math.round((arr.filter(it => it.prem >= 0).length / cnt) * 100) : 0;
+    arr.sort((a, b) => b.prem - a.prem);
+    return { key: d.key, title: d.title, cnt, avgPrem, winRate, best: arr[0] || null, items: arr };
+  });
+}
+
+function togglePostMarketReviewV2(forceShow) {
+  const card = document.getElementById("postMarketHunterCard");
+  if (!card) return;
+  const next = typeof forceShow === "boolean" ? forceShow : !card.classList.contains("show");
+  RADAR._pmReviewUserDismissed = !next;
+  card.classList.toggle("show", next);
+  if (next) renderPostMarketHunterCardV2(true);
+}
+
+function renderPostMarketHunterCardV2(forceOpen) {
+  const card = document.getElementById("postMarketHunterCard");
+  const grid = document.getElementById("pmRevGrid");
+  const meta = document.getElementById("pmRevMeta");
+  if (!card || !grid) return;
+  const ph = typeof getTradingClockPhaseNow === "function" ? getTradingClockPhaseNow() : { phase: "" };
+  const isPost = ph.phase === "POST_MARKET" || String(ph.label || "").includes("收盘") || String(ph.label || "").includes("盘后");
+  if (forceOpen) {
+    RADAR._pmReviewUserDismissed = false;
+    card.classList.add("show");
+  } else if (isPost && !RADAR._pmReviewUserDismissed) {
+    card.classList.add("show");
+  }
+  const stats = collectHunterReviewStatsV2();
+  const totHits = stats.reduce((s, b) => s + b.cnt, 0);
+  if (meta) {
+    meta.textContent = getBjDateStrNow() + " · 合计命中 " + totHits + " 只 · " + (isPost ? "盘后收盘终值自检" : "盘中触发→现价实时溢价");
+  }
+  grid.innerHTML = stats.map(b => {
+    const premCls = b.avgPrem >= 0 ? "#4ade80" : "#fb7185";
+    const bestHtml = b.best
+      ? ('<div class="pm-rev-best" onclick="quickAddAndFocus(\'' + esc(b.best.code) + '\',\'' + esc(b.best.name) + '\')">领涨：' + esc(b.best.name) + ' <b style="color:' + (b.best.prem >= 0 ? '#4ade80' : '#fb7185') + ';">' + (b.best.prem >= 0 ? '+' : '') + b.best.prem.toFixed(2) + '%</b></div>')
+      : '<div class="pm-rev-best" style="color:var(--txt-3);">今日暂无触发记录</div>';
+    return '<div class="pm-rev-cell ' + (b.cnt > 0 ? 'has-hit' : '') + '">'
+      + '<div class="pm-rev-c1"><span>' + esc(b.title) + '</span><span style="color:var(--gold-2);">' + b.cnt + '只</span></div>'
+      + '<div class="pm-rev-stat"><span style="color:' + premCls + ';">均溢价 ' + (b.cnt ? ((b.avgPrem >= 0 ? '+' : '') + b.avgPrem.toFixed(2) + '%') : '--') + '</span><span style="color:var(--txt-2);">胜率 ' + (b.cnt ? (b.winRate + '%') : '--') + '</span></div>'
+      + bestHtml + '</div>';
+  }).join("");
+}
+
+function copyPostMarketReviewV2() {
+  const stats = collectHunterReviewStatsV2();
+  const lines = ["【FlowRadar V2.0 四大猎手当日命中溢价自检 · " + getBjDateStrNow() + "】"];
+  stats.forEach(b => {
+    const bestTxt = b.best ? ("｜领涨 " + b.best.name + "(" + b.best.code + ") " + (b.best.prem >= 0 ? "+" : "") + b.best.prem.toFixed(2) + "%") : "";
+    lines.push(b.title + "：命中" + b.cnt + "只｜均溢价" + (b.cnt ? ((b.avgPrem >= 0 ? "+" : "") + b.avgPrem.toFixed(2) + "%") : "--") + "｜胜率" + (b.cnt ? (b.winRate + "%") : "--") + bestTxt);
+  });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines.join("\n")).then(() => {
+      if (typeof showToast === "function") showToast("📋 已复制四大猎手当日自检汇总");
+    }).catch(() => {});
+  }
 }
 
 bootRadar();
