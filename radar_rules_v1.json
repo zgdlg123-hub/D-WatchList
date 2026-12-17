@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP7_CHIP_SPACE_AND_HUNTER_CHART_OVERLAYS",
-  "updated_at": "2026-12-17 11:28:00 CST",
+  "version": "V2.0_STEP8_COPY_SNAPSHOT_AND_CROSS_MODULE_LINKAGE",
+  "updated_at": "2026-12-17 11:38:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -42,22 +42,27 @@
   },
   "incremental_dom_engine": {
     "watch_list": "patchWatchListIncremental via data-wf cached node refs when list order unchanged",
-    "focus_hero": "patchFocusHeroIncremental via data-hf cached node refs when focusCode unchanged",
+    "focus_hero": "patchFocusHeroIncremental via data-hf cached node refs (including crossMount diffing) when focusCode unchanged",
     "orderbook_5lvl": "in-place price/volume/bar-width diffing via data-ob refs",
     "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme/overlay/eventCount unchanged",
     "watchlist_micro_round_robin": "1 non-focused stock per 4s tick hydrated via 52s-throttled IDB minute cache + 0ms memory tail-stitching"
   },
+  "tactical_share_and_cross_module_v2": {
+    "one_tap_focus_copy": "copyFocusBattleBrief() -> structured clipboard brief (quote + intent + 4-source flow audit + chip space RR + SW3 discipline + intraday inflection replay)",
+    "multi_mode_export_center": "openRadarCopyModal() -> 4 modes (focus_full / pool_full / alerts_only / pure_6digit_codes) + .TXT download",
+    "hd_canvas_battle_card": "exportFocusBattleCard() -> zero-CDN 2x Retina native Canvas composition embedding ECharts getDataURL(pixelRatio:2) + AndroidBridge.saveBase64Image gallery integration + WeChat long-press preview modal",
+    "cross_module_quick_bar": [
+      "index.html (V48.0 Main Cockpit with DWL_RADAR_LAST_FOCUS_CODE handoff)",
+      "doctor.html?code=&mode=general (300d CYQ & 5-dim 100pt deep diagnosis)",
+      "doctor.html?code=&mode=strategy (V48.0 Pure 3-Line gates & 4-chart 12-word verification)",
+      "doctor.html?code=&mode=hold&cost= (SW3/SW2 mechanical holding guard)",
+      "forward.html?tab=ledger / watch5d (Live permanent ledger & 5-day rolling tracker + automatic dwl_forward_journal_cache_v45 & DWL_V314_SOLD_TOMB hydration)",
+      "In-radar instant holding cost setter (DWL_FLOW_RADAR_HOLD_COST_V1) with clickable SW3 order-price pills (+3.5% / +7.0% / -3.0% / -6.5%)"
+    ]
+  },
   "tri_chart_visual_overlays_v2": {
     "toggle_button": "#btnSpaceOverlay (📐 空间&猎手图层:开/关)",
-    "smart_y_axis_anchor_framing": "auto-frames causal resPx within <=4.6% and MA5/MA10/holdCost within <=3.8% (clamped to mainboard +-10.3% limits)",
-    "layers": [
-      "1. Causal Resistance Danger Zone / Crossed Peak Support Band (markArea + markLine)",
-      "2. Clear Profit Runway Band & Live Space Risk-Reward Ruler Bar in Focus Hero",
-      "3. Hunter 4 Coiled Box Consolidation Shelf (markArea [boxStartHm..boxEndHm, boxLow..boxHigh]) + Live Pre-Breakout Coiling Box Detector (>=20m, amp <=1.85%)",
-      "4. Hunter 3 W-Double-Bottom Neckline Segment & Dual-Bottom Anchors + 15m Bulldozer Accumulation Time Band",
-      "5. Hunter 1 09:25 Gap-Break Open Support Line & Hunter 2 Early Deep-V Wash Floor Line",
-      "6. Clickable Timeline Replay Rows -> focusTriChartAtIdx(idx) instant ECharts crosshair & tooltip定位"
-    ]
+    "smart_y_axis_anchor_framing": "auto-frames causal resPx within <=4.6% and MA5/MA10/holdCost within <=3.8% (clamped to mainboard +-10.3% limits)"
   },
   "hunter_deck_ui_v2": {
     "layout": "Desktop 1x4 horizontal deck / Mobile <=860px true 2x2 grid + sticky-bar 1-tap All-4 combo trigger",
@@ -109,49 +114,5 @@
       "max_box_amplitude_pct": 1.85,
       "min_breakout_3m_vol_burst": 1.75
     }
-  },
-  "minute_stream_cache_engine": {
-    "storage": "IndexedDB(DWL_FLOW_RADAR_IDB_V13) + L1 Memory Map",
-    "key_schema": "{tradeDate}_{code}",
-    "auto_gc_keep_days": 3,
-    "throttle_policy": "4s L1 snapshot tail-stitching + fetch 240m minute/fflow series ONLY on minute boundary change or manual force refresh; skip repeat minute-API calls during lunch/close once cached",
-    "switch_stock_latency_ms": "1~5ms local cache switch"
-  },
-  "daily_anchor_fusion": {
-    "fields": [
-      "c",
-      "ma5",
-      "ma10",
-      "ma20",
-      "res",
-      "ov05",
-      "scr",
-      "amt20",
-      "g60",
-      "ind"
-    ],
-    "near_heavy_res_warn_pct": 2.2,
-    "near_heavy_res_ov05_min": 16.0,
-    "high_bias_ma5_warn_pct": 8.5,
-    "high_bias_ma10_warn_pct": 9.5,
-    "ma5_ma10_support_band_pct": 1.35
-  },
-  "screen_wake_lock": {
-    "api": "navigator.wakeLock.request('screen')",
-    "auto_reacquire_on_visibility": true
-  },
-  "anti_trap_calibration": {
-    "passive_limit_down_trap": {
-      "trigger_cond": "eastmoney (f62+f78) >= 500 wan AND chg <= -3.2% AND (isSealedDt OR reboundFromLow < 1.3% OR (belowVwap AND outerRatio < 46.5%))",
-      "action": "override fake positive inflow with active outer-inner net flow and lock as FAKE_PRY_TRAP"
-    },
-    "fake_ignition_6_vulnerabilities_blocked": [
-      "1. Stale morning inflow after pullback >0.85% from intraday high -> blocked from IGNITE_GRAB",
-      "2. Wash-trade lure (Eastmoney f62 big buy >=600w while medium f78 dumps <=-72% or Tencent inner active sell >=52.5%) -> flagged as RED_TRAP_WARN",
-      "3. High-open low-close fake yang (open >=+2.5% and px < open*0.985) -> flagged as RED_TRAP_WARN",
-      "4. Late-session sneak pull (14:35~15:00 sudden spike) -> downgraded to tail-sneak caution, no overnight chase",
-      "5. Fixed 350w threshold micro-false-positive on mega-caps -> upgraded to dynamic max(450w, amtWan*4.0%)",
-      "6. Previously missed +6.0%~+9.5% pre-limit-up breakout -> unlocked BOARD_IGNITE_BUY (zero prior broken-board + speed5m >=1.4% + outerRatio >=54.5%)"
-    ]
   }
 }

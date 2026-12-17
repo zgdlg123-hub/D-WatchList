@@ -528,6 +528,54 @@ html[data-theme="apple_ios"] .clp-tag.box, html[data-theme="capybara_lulu"] .clp
 html[data-theme="apple_ios"] .clp-tag.res-warn, html[data-theme="capybara_lulu"] .clp-tag.res-warn, html[data-theme="smartisan_os"] .clp-tag.res-warn { color: #991b1b; background: #fee2e2; }
 .tl-item.clickable { cursor: pointer; transition: border-color .12s, background .12s; }
 .tl-item.clickable:hover { border-color: var(--gold); }
+.focus-act-cluster { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.btn-act-gold {
+  background: var(--gold-grad); color: var(--gold-on); border: none;
+  font-size: 11px; font-weight: 900; padding: 5px 9.5px; border-radius: 8px;
+  cursor: pointer; white-space: nowrap; box-shadow: 0 3px 10px rgba(248, 207, 92, 0.22);
+}
+.cross-mod-wrap {
+  margin-top: 8px; padding: 7.5px 10px; border-radius: 10px;
+  background: var(--card-2); border: 1px solid var(--border-sub);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.cm-links-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+}
+.cm-links-left { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.cm-chip {
+  text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
+  padding: 3.5px 8px; border-radius: 7px; font-size: 10.6px; font-weight: 800;
+  background: var(--inset); color: var(--txt-2); border: 1px solid var(--border);
+  cursor: pointer; white-space: nowrap; transition: border-color .12s, color .12s;
+}
+.cm-chip:hover { border-color: var(--gold); color: var(--gold-2); }
+.cm-chip.hi { border-color: rgba(56, 189, 248, 0.48); color: var(--blue); background: rgba(56, 189, 248, 0.10); }
+.cm-chip.gold { border-color: rgba(248, 207, 92, 0.52); color: var(--gold-2); background: rgba(248, 207, 92, 0.10); }
+html[data-theme="apple_ios"] .cm-chip.gold, html[data-theme="capybara_lulu"] .cm-chip.gold, html[data-theme="smartisan_os"] .cm-chip.gold {
+  color: #92400e; background: #fef3c7;
+}
+.sw3-hold-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+  padding-top: 6px; border-top: 1px dashed var(--border-sub);
+}
+@media (max-width: 640px) { .sw3-hold-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sw3-pill {
+  background: var(--inset); border: 1px solid var(--border-sub); border-radius: 7px;
+  padding: 4.5px 7px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 4px; font-size: 10.2px; transition: border-color .12s;
+}
+.sw3-pill:hover { border-color: var(--gold); }
+.copy-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 9px; }
+.copy-ta {
+  width: 100%; background: var(--inset); color: var(--txt-1); border: 1px solid var(--border);
+  border-radius: 9px; padding: 8px 10px; font-size: 11.4px; line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical;
+}
+.snap-img-box {
+  text-align: center; max-height: 66vh; overflow-y: auto; background: #05060a;
+  padding: 6px; border-radius: 10px; border: 1px solid var(--border-sub);
+}
 
 /* PushPlus Modal */
 .modal-bg {
@@ -644,7 +692,7 @@ html[data-theme="apple_ios"] .clp-tag.res-warn, html[data-theme="capybara_lulu"]
       <button type="button" class="ftab" id="ft_CUSTOM" onclick="setFilter('CUSTOM')">⭐ 自选加盯 (<span id="cnt_CUSTOM">0</span>)</button>
     </div>
     <div style="font-size:10.8px;color:var(--txt-3);font-weight:700;">
-      双向防骗校准：水下剔除「跌停被动托单假流入」 × 水上剔除「冲高回落老本/明拉暗出对倒/高开低走/尾盘偷拉伪点火」
+      <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>双向防骗校准：水下剔假托单 × 水上剔伪点火</span><button type="button" class="btn-pill" style="padding:3px 8px;font-size:10.5px;" onclick="openRadarCopyModal('pool')">📋 导出全池/代码</button><button type="button" class="btn-pill" style="padding:3px 8px;font-size:10.5px;" onclick="jumpToDoctorFocus()">🩺 筹码深诊 ↗</button><a class="btn-pill" href="./forward.html?tab=ledger" style="padding:3px 8px;font-size:10.5px;text-decoration:none;">📒 实盘账本 ↗</a></span>
     </div>
   </div>
 
@@ -660,7 +708,7 @@ html[data-theme="apple_ios"] .clp-tag.res-warn, html[data-theme="capybara_lulu"]
         <div class="sec-hd">
           <div class="sec-t" id="chartSecTitle">📈 三联分时微结构透视（现价×均价黄线 ｜ 量柱 ｜ 主动校准主力流 vs 东财挂单流 vs 15m边际斜率）</div>
           <div style="display:flex;gap:5px;align-items:center;">
-            <button type="button" class="btn-pill on" id="btnSpaceOverlay" onclick="toggleSpaceOverlay()" title="在分时图叠加显示3.8%因果压力警戒带、筹码净空吃肉区、窄箱蓄势框、W双底颈线与15m推土机吸筹通道">📐 空间&猎手图层:开</button><a id="linkToDoctor" class="btn-pill" href="./doctor.html" style="text-decoration:none;">🩺 300日筹码深诊 ↗</a>
+            <button type="button" class="btn-pill on" id="btnSpaceOverlay" onclick="toggleSpaceOverlay()" title="在分时图叠加显示3.8%因果压力警戒带、筹码净空吃肉区、窄箱蓄势框、W双底颈线与15m推土机吸筹通道">📐 空间&猎手图层:开</button><button type="button" class="btn-pill" onclick="exportFocusBattleCard()" title="零依赖合成含当前三联分时图与筹码空间尺的2x高清战报快照卡">📸 存分时战报图</button><a id="linkToDoctor" class="btn-pill" href="./doctor.html" style="text-decoration:none;">🩺 300日筹码深诊 ↗</a>
           </div>
         </div>
         <div id="chartLayerPills" class="chart-layer-pills num" style="display:none;"></div>
@@ -702,6 +750,74 @@ html[data-theme="apple_ios"] .clp-tag.res-warn, html[data-theme="capybara_lulu"]
   </div>
 </div>
 
+<!-- 4模式盘口战报复制与TXT导出弹窗 -->
+<div class="modal-bg" id="radarCopyModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal" style="max-width:540px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <b style="font-size:14.5px;color:var(--gold-2);" id="radarCopyModalTitle">📋 实战盘口摘要复制与多模导出中心</b>
+      <button type="button" class="btn-pill" onclick="document.getElementById('radarCopyModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="copy-mode-grid">
+      <button type="button" class="btn-pill on" id="rcm_focus" onclick="switchRadarCopyMode('focus')">① 焦点股深度盘口战报</button>
+      <button type="button" class="btn-pill" id="rcm_pool" onclick="switchRadarCopyMode('pool')">② 全监控池意图清单</button>
+      <button type="button" class="btn-pill" id="rcm_alerts" onclick="switchRadarCopyMode('alerts')">③ 仅买卖/猎手触发股</button>
+      <button type="button" class="btn-pill" id="rcm_codes" onclick="switchRadarCopyMode('codes')">④ 纯6位代码(导看盘软件)</button>
+    </div>
+    <textarea id="radarCopyTa" class="copy-ta num" rows="11" readonly></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-pill" onclick="downloadRadarBriefTxt()">📥 下载 .TXT</button>
+        <button type="button" class="btn-pill" onclick="document.getElementById('radarCopyModal').classList.remove('show');exportFocusBattleCard()">📸 转高清战报卡</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-pill" onclick="document.getElementById('radarCopyModal').classList.remove('show')">关闭</button>
+        <button type="button" class="btn-back" onclick="copyRadarModalText()">📋 一键复制文本</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 高清分时战报快照卡预览与保存弹窗 -->
+<div class="modal-bg" id="radarSnapModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal" style="max-width:680px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+      <b style="font-size:14.2px;color:var(--gold-2);" id="radarSnapTitle">📸 高清分时战报快照卡（手机长按图片可直发微信/存相册）</b>
+      <button type="button" class="btn-pill" onclick="document.getElementById('radarSnapModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="snap-img-box">
+      <img id="radarSnapImg" src="" alt="FlowRadar战报快照卡" style="max-width:100%;border-radius:8px;display:block;margin:0 auto;">
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <button type="button" class="btn-pill" onclick="copyFocusBattleBrief()">📋 同步复制配图文案</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-pill" onclick="document.getElementById('radarSnapModal').classList.remove('show')">关闭</button>
+        <a id="radarSnapDl" class="btn-back" download="FlowRadar_战报卡.png" href="#">💾 保存高清 PNG</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 雷达内秒设持仓成本锚弹窗（联动SW3纪律尺与筹码深诊） -->
+<div class="modal-bg" id="radarHoldModal" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal" style="max-width:420px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <b style="font-size:14.5px;color:var(--gold-2);" id="radarHoldModalTitle">💼 设置实盘持仓成本锚（联动 SW3 机械纪律尺）</b>
+      <button type="button" class="btn-pill" onclick="document.getElementById('radarHoldModal').classList.remove('show')">✕</button>
+    </div>
+    <p style="font-size:11.5px;color:var(--txt-2);line-height:1.5;margin:0 0 8px;">
+      填入该股买入均价后，焦点卡与三联分时图自动挂载 <b>成本锚线 + 实时浮盈 + SW3 四档机械止盈止损挂单价（+3.5%卖半 / +7.0%全清 / 14:55破-3%尾盘损 / -6.5%核损）</b>，并同步带入「300日筹码深诊」。
+    </p>
+    <input id="radarHoldCostInp" class="search-inp num" style="width:100%;margin-bottom:10px;" type="number" step="0.001" placeholder="输入买入成本均价（留空或填0为清除持仓标记）">
+    <div style="display:flex;justify-content:space-between;gap:8px;">
+      <button type="button" class="btn-pill" onclick="saveRadarHoldCost(true)">🧹 清除成本标记</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-pill" onclick="document.getElementById('radarHoldModal').classList.remove('show')">取消</button>
+        <button type="button" class="btn-back" onclick="saveRadarHoldCost(false)">💾 保存并点亮纪律尺</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -721,7 +837,7 @@ const RADAR = {
   chart: null,
   liveAlerts: [],
   lastSpokenMap: {},
-  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "", holidayDateDetected: "", auctionAmtMap: {}, auctionMapDate: "", _bgMicroRrIdx: 0, activeHunterKind: "", hunterScanSeq: 0, lastHunterHits: [], showSpaceOverlay: true, _chartStructSig: "",
+  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "", holidayDateDetected: "", auctionAmtMap: {}, auctionMapDate: "", _bgMicroRrIdx: 0, activeHunterKind: "", hunterScanSeq: 0, lastHunterHits: [], showSpaceOverlay: true, _chartStructSig: "", copyMode: "focus",
   sugTimer: null
 };
 
@@ -2850,6 +2966,608 @@ function renderChartLayerPillsDom(pillTags) {
   box.innerHTML = pillTags.map(p => '<span class="clp-tag ' + esc(p.cls) + '">' + esc(p.txt) + '</span>').join("");
 }
 
+// ==================== 零·五、V2.0 实战盘口一键复制 · 零CDN原生2x高清战报快照卡 · 跨模块联动快捷栏 ====================
+const STORAGE_HOLD_COST_KEY = "DWL_FLOW_RADAR_HOLD_COST_V1";
+
+function loadLocalHoldCostMap() {
+  try {
+    const o = JSON.parse(localStorage.getItem(STORAGE_HOLD_COST_KEY) || "{}");
+    return (o && typeof o === "object") ? o : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveLocalHoldCostMap(mp) {
+  try { localStorage.setItem(STORAGE_HOLD_COST_KEY, JSON.stringify(mp || {})); } catch (_) {}
+}
+
+function copyRawTextToClipboard(txt, okToastMsg) {
+  const s = String(txt || "").trim();
+  if (!s) { showToast("⚠️ 当前暂无可复制内容"); return; }
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = s;
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(okToastMsg || "✅ 已复制到剪贴板");
+    } catch (_) {
+      showToast("⚠️ 浏览器限制自动复制，请点「多模导出」长按文本框复制");
+    }
+  };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(s).then(() => showToast(okToastMsg || "✅ 已复制到剪贴板")).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function copyOrderPricePill(pxStr, labelStr) {
+  copyRawTextToClipboard(pxStr, "✅ 已复制" + labelStr + "：" + pxStr + " 元（可直接粘贴委托）");
+}
+
+function recordCrossModuleHandoff(code) {
+  const c = String(code || RADAR.focusCode || "").trim();
+  if (!c) return;
+  try {
+    localStorage.setItem("DWL_RADAR_LAST_FOCUS_CODE", c);
+    localStorage.setItem("DWL_RADAR_LAST_FOCUS_TS", String(Date.now()));
+  } catch (_) {}
+}
+
+function jumpToDoctorFocus(modeOpt) {
+  const ent = RADAR.stocks.get(RADAR.focusCode);
+  const c = ent ? ent.code : RADAR.focusCode;
+  if (!c) { location.href = "./doctor.html"; return; }
+  recordCrossModuleHandoff(c);
+  const cost = ent && ent.holdCost > 0 ? ent.holdCost : 0;
+  const effMode = modeOpt || (cost > 0 ? "hold" : "general");
+  let url = "./doctor.html?code=" + encodeURIComponent(c) + "&mode=" + encodeURIComponent(effMode);
+  if (cost > 0) url += "&cost=" + encodeURIComponent(cost);
+  location.href = url;
+}
+
+function openRadarHoldCostModal() {
+  const ent = RADAR.stocks.get(RADAR.focusCode);
+  if (!ent) return;
+  const t = document.getElementById("radarHoldModalTitle");
+  if (t) setTxtIf(t, "💼 实盘成本锚 · " + (ent.name || ent.code) + "(" + ent.code + ")");
+  const inp = document.getElementById("radarHoldCostInp");
+  if (inp) inp.value = ent.holdCost > 0 ? ent.holdCost : "";
+  const m = document.getElementById("radarHoldModal");
+  if (m) m.classList.add("show");
+}
+
+function saveRadarHoldCost(clearFlag) {
+  const ent = RADAR.stocks.get(RADAR.focusCode);
+  if (!ent) return;
+  const inp = document.getElementById("radarHoldCostInp");
+  const val = clearFlag ? 0 : parseFloat((inp && inp.value) || "0");
+  const mp = loadLocalHoldCostMap();
+  if (val > 0 && isFinite(val)) {
+    ent.holdCost = Math.round(val * 1000) / 1000;
+    ent.role = "HOLD";
+    ent.tag = "持仓";
+    mp[ent.code] = ent.holdCost;
+    saveLocalHoldCostMap(mp);
+    showToast("✅ 已锁定 " + (ent.name || ent.code) + " 持仓成本 " + ent.holdCost.toFixed(2) + " 元，SW3四档纪律尺已激活");
+  } else {
+    ent.holdCost = 0;
+    if (ent.role === "HOLD") { ent.role = "CUSTOM"; ent.tag = "自选"; saveCustomList(); }
+    mp[ent.code] = 0;
+    saveLocalHoldCostMap(mp);
+    showToast("🧹 已清除 " + (ent.name || ent.code) + " 本机持仓成本标记");
+  }
+  const m = document.getElementById("radarHoldModal");
+  if (m) m.classList.remove("show");
+  RADAR._chartDataSig = "";
+  RADAR._chartMountedCode = "";
+  renderWatchList();
+  renderFocusMicroscope();
+}
+
+function computeSw3HoldDiscipline(entry, q) {
+  const cost = Number((entry && entry.holdCost) || 0);
+  if (!(cost > 0)) return null;
+  const px = Number((q && q.px) > 0 ? q.px : cost);
+  const preC = Number((q && q.preC) > 0 ? q.preC : px);
+  const openPx = Number((q && q.open) > 0 ? q.open : px);
+  const pnl = (px - cost) / cost * 100;
+  const splitHalfPx = Math.round(cost * 1.035 * 100) / 100;
+  const fullTpPx = Math.round(cost * 1.070 * 100) / 100;
+  const closeStopPx = Math.round(cost * 0.970 * 100) / 100;
+  const nukePx = Math.round(cost * 0.935 * 100) / 100;
+  const openPct = preC > 0 ? ((openPx - preC) / preC * 100) : 0;
+  const earlyCutPx = Math.round(openPx * 0.995 * 100) / 100;
+  const k11Triggered = Boolean(openPct <= -3.0 && px <= earlyCutPx && !(q && q.isSealedZt));
+  let tip = "🛡️ 守 14:55 尾盘损 " + closeStopPx.toFixed(2) + "(-3%) · 冲 " + splitHalfPx.toFixed(2) + "(+3.5%)先卖半锁利";
+  if (pnl <= -6.5) tip = "🔴 警告：已触及 -6.5% 盘中防核底线(" + nukePx.toFixed(2) + ")，按纪律立即避险！";
+  else if (k11Triggered) tip = "🔴 警告：触发低开<-3%且破开盘-0.5%(" + earlyCutPx.toFixed(2) + ")提前砍纪律！";
+  else if (pnl >= 7.0) tip = "🏆 已达 +7.0% 机械全清区(" + fullTpPx.toFixed(2) + ")，封死涨停锁仓否则挂单落袋！";
+  else if (pnl >= 3.5) tip = "🟢 已达 +3.5% 卖半区(" + splitHalfPx.toFixed(2) + ")，先卖半余半抬保本+0.3%顺5日线格局！";
+  return { cost, px, pnl, splitHalfPx, fullTpPx, closeStopPx, nukePx, earlyCutPx, k11Triggered, tip };
+}
+
+function buildFocusCrossModuleBarHtml(entry, q) {
+  if (!entry) return "";
+  const c = entry.code;
+  const cost = Number(entry.holdCost || 0);
+  const costParam = cost > 0 ? ("&cost=" + encodeURIComponent(cost)) : "";
+  const docGenUrl = "./doctor.html?code=" + encodeURIComponent(c) + "&mode=" + (cost > 0 ? "hold" : "general") + costParam;
+  const docStratUrl = "./doctor.html?code=" + encodeURIComponent(c) + "&mode=strategy" + costParam;
+  const docHoldUrl = "./doctor.html?code=" + encodeURIComponent(c) + "&mode=hold" + costParam;
+  const mainUrl = "./index.html?code=" + encodeURIComponent(c) + "#code=" + encodeURIComponent(c);
+  const fwdLedgerUrl = "./forward.html?tab=ledger&code=" + encodeURIComponent(c);
+  const fwd5dUrl = "./forward.html?tab=watch5d&code=" + encodeURIComponent(c);
+  const emUrl = "https://quote.eastmoney.com/" + (c.startsWith("6") ? "sh" : "sz") + c + ".html";
+
+  const sw3 = computeSw3HoldDiscipline(entry, q);
+  let sw3Html = "";
+  if (sw3) {
+    sw3Html = '<div style="font-size:10.4px;font-weight:800;color:' + (sw3.k11Triggered || sw3.pnl <= -3 ? 'var(--up)' : (sw3.pnl >= 3.5 ? 'var(--dn)' : 'var(--txt-2)')) + ';padding-top:4px;border-top:1px dashed var(--border-sub);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+      '<span>💼 <b>SW3持仓纪律尺</b>(成本 ' + sw3.cost.toFixed(2) + ' · 浮盈 <b class="' + (sw3.pnl >= 0 ? 'up' : 'dn') + '">' + fmtPct(sw3.pnl) + '</b>)：' + esc(sw3.tip) + '</span>' +
+      '<span style="color:var(--txt-3);font-size:9.8px;">点下方价位直接复制委托价 ▾</span>' +
+    '</div>' +
+    '<div class="sw3-hold-strip num">' +
+      '<button type="button" class="sw3-pill" data-p="' + sw3.splitHalfPx.toFixed(2) + '" onclick="copyOrderPricePill(this.dataset.p,\'+3.5%卖半价\')"><span style="color:var(--txt-3);">🟢+3.5%卖半</span><b class="dn">' + sw3.splitHalfPx.toFixed(2) + '</b></button>' +
+      '<button type="button" class="sw3-pill" data-p="' + sw3.fullTpPx.toFixed(2) + '" onclick="copyOrderPricePill(this.dataset.p,\'+7.0%全清价\')"><span style="color:var(--txt-3);">🏆+7.0%全清</span><b style="color:var(--gold);">' + sw3.fullTpPx.toFixed(2) + '</b></button>' +
+      '<button type="button" class="sw3-pill" data-p="' + sw3.closeStopPx.toFixed(2) + '" onclick="copyOrderPricePill(this.dataset.p,\'14:55尾盘损\')"><span style="color:var(--txt-3);">🟠14:55尾盘损</span><b style="color:var(--warn);">' + sw3.closeStopPx.toFixed(2) + '</b></button>' +
+      '<button type="button" class="sw3-pill" data-p="' + sw3.nukePx.toFixed(2) + '" onclick="copyOrderPricePill(this.dataset.p,\'-6.5%核止损\')"><span style="color:var(--txt-3);">🔴-6.5%防核</span><b class="up">' + sw3.nukePx.toFixed(2) + '</b></button>' +
+    '</div>';
+  }
+
+  return '<div class="cross-mod-wrap num">' +
+    '<div class="cm-links-row">' +
+      '<div class="cm-links-left">' +
+        '<span style="font-size:10.3px;font-weight:900;color:var(--gold-2);">🔗 跨舱联动：</span>' +
+        '<a class="cm-chip gold" href="' + mainUrl + '" onclick="recordCrossModuleHandoff(\'' + esc(c) + '\')">🏠 主驾驶舱</a>' +
+        '<a class="cm-chip hi" href="' + docGenUrl + '" onclick="recordCrossModuleHandoff(\'' + esc(c) + '\')">🩺 300日筹码深诊</a>' +
+        '<a class="cm-chip" href="' + docStratUrl + '" onclick="recordCrossModuleHandoff(\'' + esc(c) + '\')">🎯 三线四图核验</a>' +
+        '<a class="cm-chip" href="' + docHoldUrl + '" onclick="recordCrossModuleHandoff(\'' + esc(c) + '\')">🛡️ 持仓守护台</a>' +
+        '<a class="cm-chip" href="' + fwdLedgerUrl + '" onclick="recordCrossModuleHandoff(\'' + esc(c) + '\')">📒 实盘分账本</a>' +
+        '<a class="cm-chip" href="' + fwd5dUrl + '" onclick="recordCrossModuleHandoff(\'' + esc(c) + '\')">🔭 5日追踪池</a>' +
+        '<a class="cm-chip" href="' + emUrl + '" target="_blank" rel="noopener">🌐 东财盘口 ↗</a>' +
+      '</div>' +
+      '<button type="button" class="cm-chip hi" onclick="openRadarHoldCostModal()">💼 ' + (cost > 0 ? ('改成本(' + cost.toFixed(2) + ')') : '设持仓成本尺') + '</button>' +
+    '</div>' +
+    sw3Html +
+  '</div>';
+}
+
+function buildFocusBattleBriefText(entry) {
+  if (!entry) return "";
+  const q = entry.quote || {};
+  const it = entry.intent || classifyRealtimeIntent(entry);
+  const rec = reconcileOrderFlowTruth(q);
+  const cs = evalChipSpaceRuler(entry.code, q, q.px || 0);
+  const da = cs.da;
+  const nowStr = getBjDateStrNow() + " " + new Date().toTimeString().slice(0, 8);
+  const nm = q.name || entry.name || entry.code;
+  const lines = [];
+  lines.push("📡【FlowRadar V2.0 主力意图盘口战报】" + nm + " (" + entry.code + ")");
+  lines.push("⏱️ 采样时间：" + nowStr + " ｜ 角色：" + (entry.role === "HOLD" ? ("实盘持仓(成本" + (entry.holdCost || 0).toFixed(2) + ")") : (entry.tag || "主板监控池")));
+  if (q.px > 0) {
+    lines.push("📊 实时盘口：现价 " + q.px.toFixed(2) + " (" + fmtPct(q.chg) + ") ｜ 今开 " + (q.open || 0).toFixed(2) + " / 最高 " + (q.high || 0).toFixed(2) + " / 最低 " + (q.low || 0).toFixed(2) + " ｜ 均价黄线 " + (q.vwap || 0).toFixed(2) + "(" + fmtPct(it.vsVwap) + ")");
+    lines.push("⚡ 量能流速：成交额 " + fmtWan(q.amtWan || 0).replace("+", "") + " ｜ 换手 " + (q.turn || 0).toFixed(1) + "% ｜ 量比 " + (q.vr || 1).toFixed(2) + "x ｜ 5m涨速 " + fmtPct(q.speed5m || 0, 2));
+  }
+  lines.push("🎯 主力定性：" + (it.badge || "--"));
+  lines.push("👉 意图拆解：" + (it.reason || "--"));
+  lines.push("🔬 四源对账：主动校准主力 " + fmtWan(it.broadW) + "（15m斜率 " + fmtPct(it.slope15, 1) + " / 5m斜率 " + fmtPct(it.slope5, 1) + "）｜ 东财明盘 " + fmtWan(rec.mainW) + " / 中单 " + fmtWan(rec.midW) + " ｜ 腾讯主买差 " + fmtWan(rec.actW) + "（外盘 " + (it.outerRatio || 50).toFixed(0) + "% · 委比 " + fmtPct(q.obi || 0, 0) + "）");
+  if (da && q.px > 0) {
+    const vwap = q.vwap > 0 ? q.vwap : q.px;
+    const maSup = (da.ma5 > 0 && da.ma5 < q.px) ? da.ma5 : ((da.ma10 > 0 && da.ma10 < q.px) ? da.ma10 : q.px * 0.982);
+    const defPx = Math.round(Math.min(q.px * 0.994, Math.max(q.px * 0.962, Math.min(vwap * 0.996, maSup))) * 100) / 100;
+    const rrObj = evalChipSpaceRR(cs, q.px, defPx);
+    const aucInfo = getStockAuctionAmtWan(entry.code, q, entry.micro);
+    const aucTxt = (aucInfo.aucAmtWan > 0 && da.amt20 > 0) ? (" ｜ 09:25竞价 " + fmtWan(aucInfo.aucAmtWan).replace("+", "") + "(占均" + (aucInfo.aucAmtWan / da.amt20 * 100).toFixed(1) + "%)") : "";
+    lines.push("📐 筹码空间尺：" + cs.resLabel + "（近0~5%套牢 " + da.ov05.toFixed(1) + "% · 防守锚 " + defPx.toFixed(2) + " · 空间盈亏比 " + rrObj.rr.toFixed(1) + ":1）｜ MA5 " + da.ma5.toFixed(2) + " / MA10 " + da.ma10.toFixed(2) + " / 20日均额 " + fmtWan(da.amt20).replace("+", "") + aucTxt);
+  }
+  const sw3 = computeSw3HoldDiscipline(entry, q);
+  if (sw3) {
+    lines.push("💼 SW3持仓纪律：成本 " + sw3.cost.toFixed(2) + "（浮盈 " + fmtPct(sw3.pnl) + "）→ +3.5%卖半 " + sw3.splitHalfPx.toFixed(2) + " ｜ +7.0%全清 " + sw3.fullTpPx.toFixed(2) + " ｜ 14:55尾盘损 " + sw3.closeStopPx.toFixed(2) + " ｜ -6.5%防核 " + sw3.nukePx.toFixed(2));
+  }
+  const evs = (entry.micro && Array.isArray(entry.micro.events)) ? entry.micro.events.slice(-3).reverse() : [];
+  if (evs.length) {
+    lines.push("⏱️ 今日分时关键拐点回放：");
+    evs.forEach(ev => {
+      const dp = (q.px > 0 && ev.px > 0) ? ((q.px - ev.px) / ev.px * 100) : 0;
+      lines.push("  · [" + ev.hm + "] " + ev.title + " @ " + ev.px.toFixed(2) + "（至现价 " + fmtPct(dp) + "）");
+    });
+  }
+  lines.push("（个人量化盘口辅助记录，仅限沪深主板非ST，不构成投资建议）");
+  return lines.join("\n");
+}
+
+function buildRadarMultiModeText(mode) {
+  const all = getSortedEntries();
+  const td = getBjDateStrNow() + " " + new Date().toTimeString().slice(0, 8);
+  if (mode === "focus") {
+    const ent = RADAR.stocks.get(RADAR.focusCode) || all[0];
+    return ent ? buildFocusBattleBriefText(ent) : "暂无焦点标的";
+  }
+  if (mode === "codes") {
+    const list = (RADAR.filter !== "ALL")
+      ? all.filter(x => {
+          if (RADAR.filter === "ALERT") return x.intent && ["BUY", "SELL", "BAN"].includes(x.intent.side);
+          if (RADAR.filter === "BUY") return x.intent && x.intent.side === "BUY";
+          if (RADAR.filter === "HOLD") return x.role === "HOLD";
+          if (RADAR.filter === "CUSTOM") return x.role === "CUSTOM";
+          return true;
+        })
+      : all;
+    return (list.length ? list : all).map(x => x.code).join("\n");
+  }
+  const src = mode === "alerts"
+    ? all.filter(x => x.intent && ["BUY", "SELL", "BAN"].includes(x.intent.side))
+    : all;
+  const eff = src.length ? src : all;
+  const hdr = mode === "alerts"
+    ? ("🚨 FlowRadar V2.0 · 买卖/四猎手实时触发清单 (" + td + " · 共" + eff.length + "只)")
+    : ("📡 FlowRadar V2.0 · 沪深主板监控池全景战报 (" + td + " · 共" + eff.length + "只)");
+  const rows = [hdr];
+  eff.forEach((it, idx) => {
+    const q = it.quote || {};
+    const inObj = it.intent || { badge: "待采样", broadW: 0, slope15: 0, outerRatio: 50 };
+    const cs = evalChipSpaceRuler(it.code, q, q.px || 0);
+    rows.push(
+      (idx + 1) + ". " + (q.name || it.name || it.code) + "(" + it.code + ") " +
+      (q.px ? (q.px.toFixed(2) + " " + fmtPct(q.chg)) : "--") +
+      " ｜ " + inObj.badge +
+      " ｜ 校准主力 " + fmtWan(inObj.broadW) + "(外盘" + (inObj.outerRatio || 50).toFixed(0) + "%·15m斜" + fmtPct(inObj.slope15, 1) + ")" +
+      (cs.ready ? (" ｜ " + cs.resLabel) : "")
+    );
+  });
+  return rows.join("\n");
+}
+
+function copyFocusBattleBrief() {
+  const ent = RADAR.stocks.get(RADAR.focusCode);
+  if (!ent) { showToast("⚠️ 请先选择一只主板监控标的"); return; }
+  const txt = buildFocusBattleBriefText(ent);
+  copyRawTextToClipboard(txt, "📋 已一键复制「" + ((ent.quote && ent.quote.name) || ent.name || ent.code) + "」完整实战盘口战报！");
+}
+
+function openRadarCopyModal(defaultMode) {
+  const m = defaultMode || "focus";
+  switchRadarCopyMode(m);
+  const modal = document.getElementById("radarCopyModal");
+  if (modal) modal.classList.add("show");
+}
+
+function switchRadarCopyMode(mode) {
+  RADAR.copyMode = mode || "focus";
+  ["focus", "pool", "alerts", "codes"].forEach(k => {
+    const b = document.getElementById("rcm_" + k);
+    if (b) b.classList.toggle("on", k === RADAR.copyMode);
+  });
+  const ta = document.getElementById("radarCopyTa");
+  if (ta) ta.value = buildRadarMultiModeText(RADAR.copyMode);
+}
+
+function copyRadarModalText() {
+  const ta = document.getElementById("radarCopyTa");
+  copyRawTextToClipboard(ta ? ta.value : "", "✅ 已复制所选模式战报文本！");
+}
+
+function downloadRadarBriefTxt() {
+  const ta = document.getElementById("radarCopyTa");
+  const txt = (ta && ta.value) || "";
+  if (!txt.trim()) { showToast("⚠️ 导出内容为空"); return; }
+  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  const cTag = RADAR.copyMode === "focus" ? (RADAR.focusCode || "focus") : (RADAR.copyMode || "pool");
+  a.href = URL.createObjectURL(blob);
+  a.download = "FlowRadar_" + cTag + "_" + getBjDateStrNow() + ".txt";
+  a.click();
+  setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (_) {} }, 5000);
+  showToast("📥 已导出 TXT 战报文件");
+}
+
+function drawCanvasRoundRect(ctx, x, y, w, h, r, fillStyle, strokeStyle, lineWidth) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+  if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth || 1; ctx.stroke(); }
+}
+
+function wrapCanvasLines(ctx, text, maxWidth, maxLines) {
+  const raw = String(text || "");
+  if (!raw) return [];
+  const out = [];
+  let line = "";
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+      out.push(line);
+      line = ch;
+      if (maxLines && out.length >= maxLines) {
+        out[out.length - 1] = out[out.length - 1].slice(0, -1) + "…";
+        return out;
+      }
+    } else {
+      line = test;
+    }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+async function exportFocusBattleCard() {
+  const entry = RADAR.stocks.get(RADAR.focusCode);
+  if (!entry || !entry.quote) {
+    showToast("⚠️ 正在等待盘口快照就绪，请1秒后再点");
+    return;
+  }
+  showToast("📸 正在合成 2x 超清分时战报快照卡…", 1800);
+  const q = entry.quote;
+  const it = entry.intent || classifyRealtimeIntent(entry);
+  const rec = reconcileOrderFlowTruth(q);
+  const cs = evalChipSpaceRuler(entry.code, q, q.px || 0);
+  const da = cs.da;
+  const sw3 = computeSw3HoldDiscipline(entry, q);
+
+  let chartImg = null;
+  if (RADAR.chart) {
+    try {
+      const url = RADAR.chart.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#080b12" });
+      if (url && url.startsWith("data:image/")) {
+        chartImg = await new Promise(resolve => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = url;
+        });
+      }
+    } catch (_) {}
+  }
+
+  const W = 1080;
+  const chartH = chartImg ? Math.min(620, Math.max(440, Math.round((W - 72) * (chartImg.height / Math.max(1, chartImg.width))))) : 0;
+  const evs = (entry.micro && Array.isArray(entry.micro.events)) ? entry.micro.events.slice(-3).reverse() : [];
+  const sw3H = sw3 ? 74 : 0;
+  const evH = evs.length ? (44 + evs.length * 36) : 0;
+  const H = 486 + sw3H + (chartH > 0 ? (chartH + 54) : 0) + evH + 62;
+
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext("2d");
+  const fontBase = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+
+  // Background & gold frame
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, "#080b13");
+  bgGrad.addColorStop(0.45, "#0c101b");
+  bgGrad.addColorStop(1, "#070910");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+  drawCanvasRoundRect(ctx, 14, 14, W - 28, H - 28, 22, null, "rgba(248, 207, 92, 0.58)", 2.2);
+
+  // Header strip
+  drawCanvasRoundRect(ctx, 32, 30, W - 64, 54, 12, "rgba(248, 207, 92, 0.11)", "rgba(248, 207, 92, 0.35)", 1.2);
+  ctx.font = "900 23px " + fontBase;
+  ctx.fillStyle = "#ffe8a3";
+  ctx.fillText("📡 FlowRadar V2.0 · 沪深主板主力意图实战战报卡", 50, 65);
+  const nowStamp = getBjDateStrNow() + " " + new Date().toTimeString().slice(0, 8) + " · " + getTradingClockPhaseNow().statusText;
+  ctx.font = "700 16px " + fontBase;
+  ctx.fillStyle = "#94a3b8";
+  ctx.textAlign = "right";
+  ctx.fillText(nowStamp, W - 50, 64);
+  ctx.textAlign = "left";
+
+  // Stock title + Price row
+  let y = 122;
+  const nm = q.name || entry.name || entry.code;
+  ctx.font = "900 38px " + fontBase;
+  ctx.fillStyle = "#fbf8f0";
+  ctx.fillText(nm, 38, y);
+  const nmW = ctx.measureText(nm).width;
+  ctx.font = "800 21px " + fontBase;
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText(entry.code + " · 主板10cm" + (q.industry ? (" · " + q.industry) : "") + " · " + (entry.role === "HOLD" ? "实盘持仓" : (entry.tag || "监控池")), 52 + nmW, y - 3);
+
+  const isUp = (q.chg || 0) >= 0;
+  const pxCol = isUp ? "#ff4d5a" : "#22e58b";
+  const pxTxt = (q.px ? q.px.toFixed(2) : "--") + "  " + (q.px ? fmtPct(q.chg) : "");
+  ctx.font = "900 36px " + fontBase;
+  ctx.fillStyle = pxCol;
+  ctx.textAlign = "right";
+  ctx.fillText(pxTxt, W - 38, y);
+  ctx.textAlign = "left";
+
+  y += 28;
+  ctx.font = "700 16.5px " + fontBase;
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(
+    "今开 " + (q.open || 0).toFixed(2) + " ｜ 最高 " + (q.high || 0).toFixed(2) + " ｜ 最低 " + (q.low || 0).toFixed(2) +
+    " ｜ 5m涨速 " + fmtPct(q.speed5m || 0, 2) + " ｜ 成交额 " + fmtWan(q.amtWan || 0).replace("+", "") +
+    " ｜ 换手 " + (q.turn || 0).toFixed(1) + "% ｜ 量比 " + (q.vr || 1).toFixed(2) + "x",
+    38, y
+  );
+
+  // Verdict card
+  y += 18;
+  const vBg = it.side === "BUY" ? "rgba(16, 185, 129, 0.17)" : (it.side === "SELL" || it.side === "BAN" ? "rgba(239, 68, 68, 0.19)" : "rgba(56, 189, 248, 0.11)");
+  const vBd = it.side === "BUY" ? "rgba(52, 211, 153, 0.72)" : (it.side === "SELL" || it.side === "BAN" ? "rgba(248, 113, 113, 0.72)" : "rgba(248, 207, 92, 0.42)");
+  const vCol = it.side === "BUY" ? "#6ee7b7" : (it.side === "SELL" || it.side === "BAN" ? "#fda4af" : "#fde68a");
+  drawCanvasRoundRect(ctx, 36, y, W - 72, 98, 14, vBg, vBd, 1.6);
+  ctx.font = "900 23px " + fontBase;
+  ctx.fillStyle = vCol;
+  ctx.fillText(String(it.badge || ""), 54, y + 34);
+  ctx.font = "700 16.5px " + fontBase;
+  ctx.fillStyle = "#e2e8f0";
+  const rLines = wrapCanvasLines(ctx, "盘口意图：" + String(it.reason || ""), W - 110, 2);
+  rLines.forEach((ln, idx) => ctx.fillText(ln, 54, y + 62 + idx * 22));
+  y += 112;
+
+  // Chip space ruler bar
+  drawCanvasRoundRect(ctx, 36, y, W - 72, 62, 12, "#080b12", "rgba(248, 207, 92, 0.32)", 1.1);
+  ctx.font = "800 16.5px " + fontBase;
+  ctx.fillStyle = cs.blockedByNearRes ? "#fda4af" : "#34d399";
+  if (da && q.px > 0) {
+    const vwap = q.vwap > 0 ? q.vwap : q.px;
+    const maSup = (da.ma5 > 0 && da.ma5 < q.px) ? da.ma5 : ((da.ma10 > 0 && da.ma10 < q.px) ? da.ma10 : q.px * 0.982);
+    const defPx = Math.round(Math.min(q.px * 0.994, Math.max(q.px * 0.962, Math.min(vwap * 0.996, maSup))) * 100) / 100;
+    const rrObj = evalChipSpaceRR(cs, q.px, defPx);
+    ctx.fillText("📐 筹码空间尺：" + cs.resLabel + " · 近套 " + da.ov05.toFixed(1) + "% · 防守锚 " + defPx.toFixed(2) + " · 空间盈亏比 " + rrObj.rr.toFixed(1) + ":1", 52, y + 26);
+    ctx.font = "700 15px " + fontBase;
+    ctx.fillStyle = "#94a3b8";
+    const aucInfo = getStockAuctionAmtWan(entry.code, q, entry.micro);
+    const aucS = (aucInfo.aucAmtWan > 0 && da.amt20 > 0) ? (" ｜ 09:25竞价 " + fmtWan(aucInfo.aucAmtWan).replace("+", "") + "(占均" + (aucInfo.aucAmtWan / da.amt20 * 100).toFixed(1) + "%)") : "";
+    ctx.fillText("MA5 " + da.ma5.toFixed(2) + "(" + fmtPct(da.bias5, 1) + ") · MA10 " + da.ma10.toFixed(2) + " · MA20 " + da.ma20.toFixed(2) + " · 20日均额 " + fmtWan(da.amt20).replace("+", "") + aucS, 52, y + 49);
+  } else {
+    ctx.fillText("📐 筹码空间尺：沪深主板日线撑压锚点实时联防中", 52, y + 36);
+  }
+  y += 74;
+
+  // Optional SW3 Holding Bar
+  if (sw3) {
+    drawCanvasRoundRect(ctx, 36, y, W - 72, 62, 12, "rgba(56, 189, 248, 0.11)", "rgba(56, 189, 248, 0.48)", 1.2);
+    ctx.font = "900 16.5px " + fontBase;
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillText("💼 实盘持仓成本 " + sw3.cost.toFixed(2) + " · 实时浮盈 " + fmtPct(sw3.pnl) + " ｜ " + sw3.tip, 52, y + 25);
+    ctx.font = "800 15.5px " + fontBase;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillText("SW3机械挂单尺：🟢+3.5%卖半 " + sw3.splitHalfPx.toFixed(2) + "   🏆+7.0%全清 " + sw3.fullTpPx.toFixed(2) + "   🟠14:55尾盘损 " + sw3.closeStopPx.toFixed(2) + "   🔴-6.5%防核 " + sw3.nukePx.toFixed(2), 52, y + 49);
+    y += 74;
+  }
+
+  // 4 Microstructure Gauges (1x4)
+  const gW = Math.floor((W - 72 - 30) / 4);
+  const gauges = [
+    { k: "① 均价黄线 (VWAP)", v: (q.vwap ? q.vwap.toFixed(2) : "--") + " (" + fmtPct(it.vsVwap) + ")", s: "距日高 -" + (rec.pullbackHigh || 0).toFixed(1) + "%", col: (it.vsVwap || 0) >= 0 ? "#ff4d5a" : "#22e58b" },
+    { k: "② 主动校准真主力", v: fmtWan(it.broadW), s: "明盘" + fmtWan(rec.mainW) + " / 主买差" + fmtWan(rec.actW), col: (it.broadW || 0) >= 0 ? "#ff4d5a" : "#22e58b" },
+    { k: "③ 15m / 5m 边际斜率", v: fmtPct(it.slope15, 1) + " / " + fmtPct(it.slope5, 1), s: (it.slope15 || 0) >= 4.5 ? "边际增量主动吃货" : ((it.slope15 || 0) <= -4 ? "边际主动资金撤退" : "边际资金流速温和"), col: (it.slope15 || 0) >= 0 ? "#ff4d5a" : "#22e58b" },
+    { k: "④ 主动外盘 & 委比", v: "外盘 " + (it.outerRatio ? it.outerRatio.toFixed(0) + "%" : "--"), s: "委比 " + fmtPct(q.obi || 0, 1) + (rec.isPassiveTrap ? " · 托单挨砸" : (rec.isWashTradeTrap ? " · 对倒派发" : " · 盘口正常")), col: (it.outerRatio || 50) >= 50 ? "#ff4d5a" : "#22e58b" }
+  ];
+  gauges.forEach((g, idx) => {
+    const gx = 36 + idx * (gW + 10);
+    drawCanvasRoundRect(ctx, gx, y, gW, 84, 11, "#080b12", "rgba(255,255,255,0.10)", 1);
+    ctx.font = "800 14px " + fontBase;
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(g.k, gx + 14, y + 24);
+    ctx.font = "900 21px " + fontBase;
+    ctx.fillStyle = g.col;
+    ctx.fillText(g.v, gx + 14, y + 52);
+    ctx.font = "700 13px " + fontBase;
+    ctx.fillStyle = "#64748b";
+    ctx.fillText(g.s, gx + 14, y + 73);
+  });
+  y += 98;
+
+  // Embedded 2x ECharts Tri-Panel
+  if (chartImg && chartH > 0) {
+    drawCanvasRoundRect(ctx, 36, y, W - 72, chartH + 40, 14, "#080b12", "rgba(248, 207, 92, 0.30)", 1.2);
+    ctx.font = "900 16px " + fontBase;
+    ctx.fillStyle = "#ffe8a3";
+    ctx.fillText("📈 三联分时微结构 & 筹码空间尺/四猎手结构透视（现价×均价 ｜ 量柱 ｜ 主动校准主力流 vs 东财账面流）", 52, y + 26);
+    ctx.drawImage(chartImg, 40, y + 34, W - 80, chartH);
+    y += chartH + 54;
+  }
+
+  // Timeline events summary
+  if (evs.length) {
+    drawCanvasRoundRect(ctx, 36, y, W - 72, evH - 10, 12, "#080b12", "rgba(255,255,255,0.10)", 1);
+    ctx.font = "900 15.5px " + fontBase;
+    ctx.fillStyle = "#ffe8a3";
+    ctx.fillText("⏱️ 今日关键资金拐点回放与实测准度验证：", 52, y + 25);
+    evs.forEach((ev, idx) => {
+      const dp = (q.px > 0 && ev.px > 0) ? ((q.px - ev.px) / ev.px * 100) : 0;
+      ctx.font = "800 14.5px " + fontBase;
+      ctx.fillStyle = ev.side === "BUY" ? "#6ee7b7" : "#fda4af";
+      ctx.fillText("[" + ev.hm + "] " + ev.title + " @ " + ev.px.toFixed(2) + "   → 截至现价 " + fmtPct(dp), 54, y + 52 + idx * 32);
+    });
+    y += evH;
+  }
+
+  // Footer
+  ctx.font = "700 13.5px " + fontBase;
+  ctx.fillStyle = "#64748b";
+  ctx.textAlign = "center";
+  ctx.fillText("D-WatchList V48.0 × FlowRadar V2.0 · 沪深主板非ST四源主动资金校准系统 · 个人复盘辅助记录，不构成投资建议", W / 2, H - 28);
+  ctx.textAlign = "left";
+
+  const dataUrl = cv.toDataURL("image/png");
+  const safeFn = "FlowRadar_" + entry.code + "_" + nm.replace(/\s+/g, "") + "_" + getBjDateStrNow() + ".png";
+  if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64Image === "function") {
+    try { window.AndroidBridge.saveBase64Image(dataUrl, safeFn); } catch (_) {}
+  }
+  const imgEl = document.getElementById("radarSnapImg");
+  if (imgEl) imgEl.src = dataUrl;
+  const dlEl = document.getElementById("radarSnapDl");
+  if (dlEl) { dlEl.href = dataUrl; dlEl.download = safeFn; }
+  const tEl = document.getElementById("radarSnapTitle");
+  if (tEl) setTxtIf(tEl, "📸 " + nm + "(" + entry.code + ") 高清分时战报卡（长按图片发微信 / 点右下保存）");
+  const modal = document.getElementById("radarSnapModal");
+  if (modal) modal.classList.add("show");
+}
+
+function hydrateCrossModuleHoldingsCache(hiddenSet) {
+  let tombs = {};
+  try { tombs = JSON.parse(localStorage.getItem("DWL_V314_SOLD_TOMB") || "{}") || {}; } catch (_) {}
+  const localCosts = loadLocalHoldCostMap();
+
+  // 1) Respect sold tombstones from main cockpit / forward ledger unless overridden in radar
+  RADAR.stocks.forEach(ent => {
+    if (ent.role === "HOLD" && tombs[ent.code] && !(Number(localCosts[ent.code]) > 0)) {
+      ent.holdCost = 0;
+      ent.role = "POOL";
+      if (ent.tag === "持仓") ent.tag = "入选池";
+    }
+  });
+
+  // 2) Sync live OPEN holdings edited in forward.html (dwl_forward_journal_cache_v45)
+  try {
+    const fwdArr = JSON.parse(localStorage.getItem("dwl_forward_journal_cache_v45") || "null");
+    if (Array.isArray(fwdArr)) {
+      fwdArr.forEach(rec => {
+        if (!rec || rec.status !== "OPEN" || rec.is_test) return;
+        const c = String(rec.code || "").trim();
+        const bp = Number(rec.buy_price || 0);
+        if (!isValidMainboardStock(c, rec.name) || !(bp > 0) || tombs[c] || (hiddenSet && hiddenSet.has(c))) return;
+        const ex = RADAR.stocks.get(c);
+        if (!ex) {
+          RADAR.stocks.set(c, { code: c, name: rec.name || c, role: "HOLD", holdCost: bp, tag: "持仓" });
+        } else {
+          ex.role = "HOLD";
+          ex.holdCost = bp;
+          ex.tag = "持仓";
+        }
+      });
+    }
+  } catch (_) {}
+
+  // 3) Apply explicit in-radar holding cost overrides (DWL_FLOW_RADAR_HOLD_COST_V1)
+  Object.keys(localCosts).forEach(c => {
+    if (!isMainboardCode(c)) return;
+    const v = Number(localCosts[c]);
+    const ex = RADAR.stocks.get(c);
+    if (v > 0 && isFinite(v)) {
+      if (ex && isValidMainboardStock(c, ex.name)) {
+        ex.holdCost = v;
+        ex.role = "HOLD";
+        ex.tag = "持仓";
+      } else if (!ex && !(hiddenSet && hiddenSet.has(c))) {
+        RADAR.stocks.set(c, { code: c, name: c, role: "HOLD", holdCost: v, tag: "持仓" });
+      }
+    } else if (v === 0 && ex) {
+      ex.holdCost = 0;
+      if (ex.role === "HOLD") { ex.role = "POOL"; ex.tag = "观察"; }
+    }
+  });
+}
+
 // ==================== 一、三源批量盘口 + 主动内外盘 vs 东财四档挂单对账快照 ====================
 async function fetchBatchL1AndFlow(codes) {
   codes = (codes || []).map(c => String(c || "").trim()).filter(isMainboardCode);
@@ -4117,7 +4835,7 @@ function patchFocusHeroIncremental(hero, entry, q, it, rec, pxCls, holdLine, has
       nm: qf("nm"), meta: qf("meta"), px: qf("px"), chg: qf("chg"), holdMount: qf("holdMount"),
       open: qf("open"), high: qf("high"), low: qf("low"), spd: qf("spd"), amt: qf("amt"), turn: qf("turn"), vr: qf("vr"),
       vBox: qf("vBox"), vBadge: qf("vBadge"), vReason: qf("vReason"),
-      recBox: qf("recBox"), recNote: qf("recNote"), ancMount: qf("ancMount"),
+      recBox: qf("recBox"), recNote: qf("recNote"), ancMount: qf("ancMount"), crossMount: qf("crossMount"),
       g1v: qf("g1v"), g1Pct: qf("g1Pct"), g1Val: qf("g1Val"), g1s: qf("g1s"),
       g2v: qf("g2v"), g2s: qf("g2s"),
       g3v: qf("g3v"), g3Val: qf("g3Val"), g3S5: qf("g3S5"), g3s: qf("g3s"),
@@ -4147,7 +4865,7 @@ function patchFocusHeroIncremental(hero, entry, q, it, rec, pxCls, holdLine, has
   setClsIf(r.recBox, "reconcile-bar " + (hasFlowTrap ? "trap " : "") + "num");
   setTxtIf(r.recNote, rec.diagNote);
   const ancHtml = renderFocusDailyAnchorBar(entry, q);
-  if (r.ancMount && hero._lastAncHtml !== ancHtml) { hero._lastAncHtml = ancHtml; r.ancMount.innerHTML = ancHtml; }
+  if (r.ancMount && hero._lastAncHtml !== ancHtml) { hero._lastAncHtml = ancHtml; r.ancMount.innerHTML = ancHtml; } const crossHtml = buildFocusCrossModuleBarHtml(entry, q); if (r.crossMount && hero._lastCrossHtml !== crossHtml) { hero._lastCrossHtml = crossHtml; r.crossMount.innerHTML = crossHtml; }
   setClsIf(r.g1v, "g-v " + ((it.vsVwap || 0) >= 0 ? "up" : "dn"));
   setTxtIf(r.g1Val, q.vwap ? q.vwap.toFixed(2) : "--");
   setTxtIf(r.g1Pct, "(" + fmtPct(it.vsVwap) + ")");
@@ -4263,7 +4981,7 @@ function renderFocusMicroscope() {
 
   const hasFlowTrap = Boolean(rec.isPassiveTrap || rec.isWashTradeTrap);
 
-  if (patchFocusHeroIncremental(hero, entry, q, it, rec, pxCls, holdLine, hasFlowTrap)) { renderOrderbookBox(entry); renderTriMicroChart(entry); renderBackcheckTimeline(entry); return; } hero.dataset.focusCode = entry.code; hero._hRefs = null; hero._lastHoldHtml = holdLine; const _initAncHtml = renderFocusDailyAnchorBar(entry, q); hero._lastAncHtml = _initAncHtml; hero.innerHTML = `
+  if (patchFocusHeroIncremental(hero, entry, q, it, rec, pxCls, holdLine, hasFlowTrap)) { renderOrderbookBox(entry); renderTriMicroChart(entry); renderBackcheckTimeline(entry); return; } hero.dataset.focusCode = entry.code; hero._hRefs = null; hero._lastHoldHtml = holdLine; const _initAncHtml = renderFocusDailyAnchorBar(entry, q); hero._lastAncHtml = _initAncHtml; const _initCrossHtml = buildFocusCrossModuleBarHtml(entry, q); hero._lastCrossHtml = _initCrossHtml; hero.innerHTML = `
     <div class="focus-top">
       <div>
         <div class="f-title num">
@@ -4278,7 +4996,7 @@ function renderFocusMicroscope() {
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <a class="btn-pill" href="https://quote.eastmoney.com/${entry.code.startsWith('6') ? 'sh' : 'sz'}${entry.code}.html" target="_blank" rel="noopener" style="text-decoration:none;">东财盘口 ↗</a>
+        <div class="focus-act-cluster"><button type="button" class="btn-act-gold" onclick="copyFocusBattleBrief()" title="一键复制该股完整实战盘口+筹码空间尺+SW3纪律+拐点战报">📋 复制盘口战报</button><button type="button" class="btn-pill on" onclick="exportFocusBattleCard()" title="零依赖原生合成2x超清分时战报快照长图，支持长按发微信与保存相册">📸 战报快照卡</button><button type="button" class="btn-pill" onclick="openRadarCopyModal('focus')" title="4种模式复制与TXT导出（焦点战报/全池清单/异动触发/纯6位代码）">📤 多模导出</button></div>
       </div>
     </div>
 
@@ -4292,7 +5010,7 @@ function renderFocusMicroscope() {
       <span data-hf="recNote">${esc(rec.diagNote)}</span>
     </div>
 
-    <div data-hf="ancMount">${_initAncHtml}</div><div class="gauge-grid num">
+    <div data-hf="ancMount">${_initAncHtml}</div><div data-hf="crossMount">${_initCrossHtml}</div><div class="gauge-grid num">
       <div class="g-box">
         <div class="g-k">① 分时均价黄线 (VWAP成本锚)</div>
         <div class="g-v ${(it.vsVwap || 0) >= 0 ? 'up' : 'dn'}" data-hf="g1v"><span data-hf="g1Val">${q.vwap ? q.vwap.toFixed(2) : '--'}</span> <span style="font-size:11px;" data-hf="g1Pct">(${fmtPct(it.vsVwap)})</span></div>
@@ -4908,7 +5626,7 @@ async function bootRadar() {
     }
   } catch (_) {}
 
-  await anchorBootP; if (!RADAR._bootClockHooked) { RADAR._bootClockHooked = true; window.setInterval = function(fn, ms) { if (Number(ms) >= 2000 && Number(ms) <= 10000) { window.setInterval = _NATIVE_SET_INTERVAL; return syncTradingClockPowerState(false); } return _NATIVE_SET_INTERVAL.apply(window, arguments); }; renderClockPowerUi(getTradingClockPhaseNow(), isPageForegroundVisible()); } const sp = new URLSearchParams(location.search);
+  hydrateCrossModuleHoldingsCache(hiddenSet); await anchorBootP; if (!RADAR._bootClockHooked) { RADAR._bootClockHooked = true; window.setInterval = function(fn, ms) { if (Number(ms) >= 2000 && Number(ms) <= 10000) { window.setInterval = _NATIVE_SET_INTERVAL; return syncTradingClockPowerState(false); } return _NATIVE_SET_INTERVAL.apply(window, arguments); }; renderClockPowerUi(getTradingClockPhaseNow(), isPageForegroundVisible()); } const sp = new URLSearchParams(location.search);
   const qCode = (sp.get("code") || "").trim();
   const qCost = parseFloat(sp.get("cost") || "0");
   if (isMainboardCode(qCode)) {
