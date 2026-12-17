@@ -1473,6 +1473,40 @@ def verify_vault_integrity(vault_dir: Path, write_report: bool = True) -> tuple[
         lines.append(
             f"- `{fs['file']}`：{fs['stocks']} 只 ｜ {fs['rows']:,} 行 ｜ {fs['date_min']}~{fs['date_max']} ｜ {fs['size_mb']:.2f} MB ｜ sha256:{fs['sha256']}"
         )
+    # V3.0 全维度扩展资产表体检清单
+    v30_globs = [
+        "lhb_daily.parquet", "lhb_org.parquet",
+        "events_unlock_reduce.parquet", "news_telegraph_daily.parquet",
+        "fund_flow_daily.parquet", "auction_0925_daily.parquet",
+        "kline_5m_*.parquet", "sector_daily_6y.parquet", "zt_ladder_6y.parquet",
+    ]
+    v30_stats = []
+    for pat in v30_globs:
+        for p in sorted(vault_dir.glob(pat)):
+            if not p.is_file():
+                continue
+            sz = p.stat().st_size / (1024.0 * 1024.0)
+            rcnt = 0
+            dmin, dmax = "", ""
+            try:
+                _dfv = read_table_safe(p)
+                rcnt = len(_dfv)
+                if "trade_date" in _dfv.columns and rcnt > 0:
+                    _ds = _dfv["trade_date"].astype(str).dropna()
+                    if len(_ds) > 0:
+                        dmin, dmax = str(_ds.min())[:10], str(_ds.max())[:10]
+            except Exception:
+                pass
+            v30_stats.append({"file": p.name, "rows": rcnt, "date_min": dmin, "date_max": dmax, "size_mb": round(sz, 2)})
+            if sz > 50.0:
+                warnings.append(f"V3.0 分片 {p.name} 体积 {sz:.2f} MB 超过 50MB 建议拆分")
+    summary["v30_tables"] = v30_stats
+    if v30_stats:
+        lines.append("")
+        lines.append("## V3.0 全维度扩展资产表（ZSTD 压缩 Parquet · 单文件<50MB）")
+        for vs in v30_stats:
+            lines.append(f"- `{vs['file']}`：{vs['rows']:,} 行 ｜ {vs['date_min']}~{vs['date_max']} ｜ {vs['size_mb']:.2f} MB")
+
     if warnings:
         lines.append("\n## 提示项")
         lines.extend(f"- [WARN] {w}" for w in warnings)
@@ -2158,13 +2192,611 @@ def run_fundamentals_only(vault_dir: Path) -> int:
     return 0
 
 
+
+# ==============================================================================
+# V3.0 全维度 5 大扩展资产表引擎（零破坏现有 kline/indicators 表结构，单文件 <50MB）
+# ==============================================================================
+def _v30_mark_changed(vault_dir: Path):
+    try:
+        (vault_dir / ".changed").write_text(bj_now_str() + "\n", encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _v30_merge_dedup_parquet(path: Path, new_df: pd.DataFrame, subset_cols: list[str], sort_cols: list[str] | None = None) -> int:
+    if new_df is None or new_df.empty:
+        return 0
+    old_df = read_table_safe(path) if path.is_file() else pd.DataFrame()
+    merged = pd.concat([old_df, new_df], ignore_index=True) if (old_df is not None and not old_df.empty) else new_df.copy()
+    valid_sub = [c for c in subset_cols if c in merged.columns]
+    if valid_sub:
+        merged = merged.drop_duplicates(subset=valid_sub, keep="last")
+    if sort_cols:
+        valid_sort = [c for c in sort_cols if c in merged.columns]
+        if valid_sort:
+            merged = merged.sort_values(valid_sort).reset_index(drop=True)
+    atomic_write_parquet(merged, path)
+    return len(merged)
+
+
+def sync_v30_lhb_tables(vault_dir: Path, backfill_6y: bool = False) -> tuple[int, int]:
+    """V3.0 表1: lhb_daily.parquet & lhb_org.parquet（支持6年全历史回补 + 17:45 每日增量）"""
+    ensure_parquet_engine()
+    sess = _get_session()
+    hdr = {"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"}
+    lhb_path = vault_dir / "lhb_daily.parquet"
+    org_path = vault_dir / "lhb_org.parquet"
+    need_backfill_lhb = backfill_6y or (not lhb_path.is_file())
+    need_backfill_org = backfill_6y or (not org_path.is_file())
+
+    # 1) 龙虎榜主榜
+    max_pages_lhb = 95 if need_backfill_lhb else 3
+    lhb_rows = []
+    for pg in range(1, max_pages_lhb + 1):
+        try:
+            url = (
+                "https://datacenter-web.eastmoney.com/api/data/v1/get"
+                f"?sortColumns=TRADE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=500&pageNumber={pg}"
+                "&reportName=RPT_DAILYBILLBOARD_DETAILSNEW"
+                "&columns=SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,CLOSE_PRICE,CHANGE_RATE,"
+                "BILLBOARD_BUY_AMT,BILLBOARD_SELL_AMT,BILLBOARD_NET_AMT,TURNOVERRATE,EXPLANATION"
+            )
+            r = sess.get(url, headers=hdr, timeout=8.0)
+            if r.status_code != 200:
+                break
+            data = (((r.json() or {}).get("result") or {}).get("data")) or []
+            if not data:
+                break
+            stop_early = False
+            for x in data:
+                dt = str(x.get("TRADE_DATE") or "")[:10]
+                if dt < "2021-01-01":
+                    stop_early = True
+                    continue
+                code = str(x.get("SECURITY_CODE") or "").strip()[:6]
+                if not is_mainboard_code(code):
+                    continue
+                lhb_rows.append({
+                    "trade_date": dt,
+                    "code": code,
+                    "name": str(x.get("SECURITY_NAME_ABBR") or "").strip(),
+                    "close": _safe_float(x.get("CLOSE_PRICE"), np.nan),
+                    "change_pct": _safe_float(x.get("CHANGE_RATE"), np.nan),
+                    "buy_amt_wan": round(_safe_float(x.get("BILLBOARD_BUY_AMT"), 0.0) / 10000.0, 2),
+                    "sell_amt_wan": round(_safe_float(x.get("BILLBOARD_SELL_AMT"), 0.0) / 10000.0, 2),
+                    "net_amt_wan": round(_safe_float(x.get("BILLBOARD_NET_AMT"), 0.0) / 10000.0, 2),
+                    "turn_pct": _safe_float(x.get("TURNOVERRATE"), np.nan),
+                    "reason": str(x.get("EXPLANATION") or "")[:64],
+                })
+            if stop_early:
+                break
+        except Exception:
+            break
+
+    n_lhb = _v30_merge_dedup_parquet(lhb_path, pd.DataFrame(lhb_rows), ["trade_date", "code"], ["trade_date", "code"]) if lhb_rows else 0
+
+    # 2) 龙虎榜机构席位明细
+    max_pages_org = 75 if need_backfill_org else 3
+    org_rows = []
+    for pg in range(1, max_pages_org + 1):
+        try:
+            url = (
+                "https://datacenter-web.eastmoney.com/api/data/v1/get"
+                f"?sortColumns=TRADE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=500&pageNumber={pg}"
+                "&reportName=RPT_ORGANIZATION_TRADE_DETAILS"
+                "&columns=SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,BUY_AMT,SELL_AMT,NET_BUY_AMT,ORG_BUY_TIMES,ORG_SELL_TIMES"
+            )
+            r = sess.get(url, headers=hdr, timeout=8.0)
+            if r.status_code != 200:
+                break
+            data = (((r.json() or {}).get("result") or {}).get("data")) or []
+            if not data:
+                break
+            stop_early = False
+            for x in data:
+                dt = str(x.get("TRADE_DATE") or "")[:10]
+                if dt < "2021-01-01":
+                    stop_early = True
+                    continue
+                code = str(x.get("SECURITY_CODE") or "").strip()[:6]
+                if not is_mainboard_code(code):
+                    continue
+                org_rows.append({
+                    "trade_date": dt,
+                    "code": code,
+                    "name": str(x.get("SECURITY_NAME_ABBR") or "").strip(),
+                    "org_buy_wan": round(_safe_float(x.get("BUY_AMT"), 0.0) / 10000.0, 2),
+                    "org_sell_wan": round(_safe_float(x.get("SELL_AMT"), 0.0) / 10000.0, 2),
+                    "org_net_wan": round(_safe_float(x.get("NET_BUY_AMT"), 0.0) / 10000.0, 2),
+                    "org_buy_cnt": int(_safe_float(x.get("ORG_BUY_TIMES"), 0)),
+                    "org_sell_cnt": int(_safe_float(x.get("ORG_SELL_TIMES"), 0)),
+                })
+            if stop_early:
+                break
+        except Exception:
+            break
+
+    n_org = _v30_merge_dedup_parquet(org_path, pd.DataFrame(org_rows), ["trade_date", "code"], ["trade_date", "code"]) if org_rows else 0
+    if n_lhb > 0 or n_org > 0:
+        _v30_mark_changed(vault_dir)
+    print(f"🐉 [V3.0 龙虎榜] lhb_daily={n_lhb}行 | lhb_org={n_org}行", flush=True)
+    return n_lhb, n_org
+
+
+def sync_v30_events_and_news(vault_dir: Path, backfill_6y: bool = False, include_events: bool = True) -> tuple[int, int]:
+    """V3.0 表2: events_unlock_reduce.parquet (6年解禁/减持/业绩预告) & news_telegraph_daily.parquet (财联社+东财7x24电报)"""
+    ensure_parquet_engine()
+    sess = _get_session()
+    hdr = {"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"}
+    ev_path = vault_dir / "events_unlock_reduce.parquet"
+    nw_path = vault_dir / "news_telegraph_daily.parquet"
+    n_ev, n_nw = 0, 0
+
+    if include_events:
+        need_bf = backfill_6y or (not ev_path.is_file())
+        ev_rows = []
+        # A) 限售股解禁
+        for pg in range(1, (25 if need_bf else 2) + 1):
+            try:
+                u = (
+                    "https://datacenter-web.eastmoney.com/api/data/v1/get"
+                    f"?sortColumns=FREE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=500&pageNumber={pg}"
+                    "&reportName=RPT_LIFT_STAGE&columns=SECURITY_CODE,SECURITY_NAME_ABBR,FREE_DATE,FREE_RATIO,LIFT_MARKET_CAP"
+                )
+                r = sess.get(u, headers=hdr, timeout=8.0)
+                arr = (((r.json() or {}).get("result") or {}).get("data")) or []
+                if not arr:
+                    break
+                for x in arr:
+                    dt = str(x.get("FREE_DATE") or "")[:10]
+                    c = str(x.get("SECURITY_CODE") or "").strip()[:6]
+                    if dt < "2021-01-01" or not is_mainboard_code(c):
+                        continue
+                    ev_rows.append({
+                        "trade_date": dt, "code": c, "name": str(x.get("SECURITY_NAME_ABBR") or "").strip(),
+                        "event_type": "UNLOCK", "ratio_pct": round(_safe_float(x.get("FREE_RATIO"), 0.0) * 100.0, 2),
+                        "amount_wan": round(_safe_float(x.get("LIFT_MARKET_CAP"), 0.0) / 10000.0, 1),
+                        "summary": "限售股解禁",
+                    })
+            except Exception:
+                break
+        # B) 业绩预告
+        for pg in range(1, (25 if need_bf else 2) + 1):
+            try:
+                u = (
+                    "https://datacenter-web.eastmoney.com/api/data/v1/get"
+                    f"?sortColumns=NOTICE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=500&pageNumber={pg}"
+                    "&reportName=RPT_PUBLIC_OP_NEWPREDICT&columns=SECURITY_CODE,SECURITY_NAME_ABBR,NOTICE_DATE,PREDICT_TYPE,ADD_AMP_LOWER"
+                )
+                r = sess.get(u, headers=hdr, timeout=8.0)
+                arr = (((r.json() or {}).get("result") or {}).get("data")) or []
+                if not arr:
+                    break
+                for x in arr:
+                    dt = str(x.get("NOTICE_DATE") or "")[:10]
+                    c = str(x.get("SECURITY_CODE") or "").strip()[:6]
+                    if dt < "2021-01-01" or not is_mainboard_code(c):
+                        continue
+                    ev_rows.append({
+                        "trade_date": dt, "code": c, "name": str(x.get("SECURITY_NAME_ABBR") or "").strip(),
+                        "event_type": "EARNINGS", "ratio_pct": round(_safe_float(x.get("ADD_AMP_LOWER"), 0.0), 2),
+                        "amount_wan": 0.0, "summary": str(x.get("PREDICT_TYPE") or "")[:36],
+                    })
+            except Exception:
+                break
+        if ev_rows:
+            n_ev = _v30_merge_dedup_parquet(ev_path, pd.DataFrame(ev_rows), ["trade_date", "code", "event_type"], ["trade_date", "code"])
+
+    # C) 每日归档财联社 + 东财 7x24 电报
+    today_ymd = bj_now().strftime("%Y-%m-%d")
+    nw_rows = []
+    _neg_re = re.compile(r"立案|调查|退市|减持|暴雷|巨亏|预亏|监管函|违约|关税|出口管制|整顿")
+    _pos_re = re.compile(r"预增|回购|增持|中标|重大合同|政策利好|涨价|提价|获批|订单饱满")
+    try:
+        r = sess.get("https://www.cls.cn/nodeapi/updateTelegraphList?app=CailianpressWeb&os=web&rn=100", headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.cls.cn/"}, timeout=5.0)
+        for x in ((((r.json() or {}).get("data") or {}).get("roll_data")) or []):
+            title = str(x.get("title") or "").strip()[:80]
+            content = str(x.get("content") or x.get("brief") or "").strip()[:280]
+            if not (title or content):
+                continue
+            txt = title + " " + content
+            stag = "NEG" if _neg_re.search(txt) else ("POS" if _pos_re.search(txt) else "NEU")
+            nw_rows.append({"trade_date": today_ymd, "pub_time": str(x.get("ctime") or ""), "src": "财联社", "title": title or content[:42], "content": content, "sentiment": stag})
+    except Exception:
+        pass
+    try:
+        r2 = sess.get("https://np-listapi.eastmoney.com/comm/web/getNewsByColumns?client=web&biz=web_news_col&column=350&order=1&needInteractData=0&page_index=1&page_size=100", headers={"User-Agent": "Mozilla/5.0", "Referer": "https://kuaixun.eastmoney.com/"}, timeout=5.0)
+        for x in ((((r2.json() or {}).get("data") or {}).get("list")) or []):
+            title = str(x.get("title") or "").strip()[:80]
+            content = str(x.get("summary") or "").strip()[:280]
+            if not (title or content):
+                continue
+            txt = title + " " + content
+            stag = "NEG" if _neg_re.search(txt) else ("POS" if _pos_re.search(txt) else "NEU")
+            nw_rows.append({"trade_date": today_ymd, "pub_time": str(x.get("showTime") or ""), "src": "东财7x24", "title": title or content[:42], "content": content, "sentiment": stag})
+    except Exception:
+        pass
+    if nw_rows:
+        n_nw = _v30_merge_dedup_parquet(nw_path, pd.DataFrame(nw_rows), ["trade_date", "src", "title"], ["trade_date", "pub_time"])
+    if n_ev > 0 or n_nw > 0:
+        _v30_mark_changed(vault_dir)
+    print(f"📰 [V3.0 事件与电报] events_unlock_reduce={n_ev}行 | news_telegraph_daily={n_nw}行", flush=True)
+    return n_ev, n_nw
+
+
+def sync_v30_fund_flow_daily(vault_dir: Path, backfill_120d: bool = False, workers: int = 20) -> int:
+    """V3.0 表3: fund_flow_daily.parquet（支持近120日回补 + 15:35 每日全主板四档主力资金流永久累积）"""
+    ensure_parquet_engine()
+    sess = _get_session()
+    ff_path = vault_dir / "fund_flow_daily.parquet"
+    today_ymd = bj_now().strftime("%Y-%m-%d")
+    rows = []
+
+    if backfill_120d or (not ff_path.is_file()):
+        meta_df = read_table_safe(vault_dir / "stock_meta.parquet")
+        codes = [str(c).strip()[:6] for c in (meta_df["code"].tolist() if (meta_df is not None and not meta_df.empty and "code" in meta_df.columns) else []) if is_mainboard_code(str(c))]
+        def _fetch_120d(c: str):
+            secid = ("1." if c.startswith("6") else "0.") + c
+            out = []
+            try:
+                u = f"https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=120&klt=101&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56,f57&secid={secid}"
+                r = _get_session().get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=5.0)
+                kl = (((r.json() or {}).get("data") or {}).get("klines")) or []
+                for line in kl:
+                    ps = str(line).split(",")
+                    if len(ps) >= 7:
+                        out.append({
+                            "trade_date": ps[0][:10], "code": c,
+                            "main_net_wan": np.float32(_safe_float(ps[1], 0.0) / 10000.0),
+                            "small_net_wan": np.float32(_safe_float(ps[2], 0.0) / 10000.0),
+                            "mid_net_wan": np.float32(_safe_float(ps[3], 0.0) / 10000.0),
+                            "big_net_wan": np.float32(_safe_float(ps[4], 0.0) / 10000.0),
+                            "super_net_wan": np.float32(_safe_float(ps[5], 0.0) / 10000.0),
+                            "main_net_pct": np.float32(_safe_float(ps[6], 0.0)),
+                        })
+            except Exception:
+                pass
+            return out
+        with ThreadPoolExecutor(max_workers=max(8, min(workers, 24))) as ex:
+            for chunk in ex.map(_fetch_120d, codes):
+                if chunk:
+                    rows.extend(chunk)
+    else:
+        # 15:35 每日极速批量拉取全主板当日四档资金流
+        for pg in range(1, 12):
+            try:
+                u = (
+                    "https://push2.eastmoney.com/api/qt/clist/get"
+                    f"?pn={pg}&pz=400&po=1&np=1&fltt=2&invt=2&fid=f62"
+                    "&fs=m:0+t:6,m:0+t:13,m:1+t:2&fields=f12,f62,f66,f72,f78,f84,f184"
+                )
+                r = sess.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=6.0)
+                diff = (((r.json() or {}).get("data") or {}).get("diff")) or []
+                if not diff:
+                    break
+                for d in diff:
+                    c = str(d.get("f12") or "").strip()[:6]
+                    if not is_mainboard_code(c):
+                        continue
+                    rows.append({
+                        "trade_date": today_ymd, "code": c,
+                        "main_net_wan": np.float32(_safe_float(d.get("f62"), 0.0) / 10000.0),
+                        "super_net_wan": np.float32(_safe_float(d.get("f66"), 0.0) / 10000.0),
+                        "big_net_wan": np.float32(_safe_float(d.get("f72"), 0.0) / 10000.0),
+                        "mid_net_wan": np.float32(_safe_float(d.get("f78"), 0.0) / 10000.0),
+                        "small_net_wan": np.float32(_safe_float(d.get("f84"), 0.0) / 10000.0),
+                        "main_net_pct": np.float32(_safe_float(d.get("f184"), 0.0)),
+                    })
+                if len(diff) < 400:
+                    break
+            except Exception:
+                break
+
+    n_ff = _v30_merge_dedup_parquet(ff_path, pd.DataFrame(rows), ["trade_date", "code"], ["trade_date", "code"]) if rows else 0
+    if n_ff > 0:
+        _v30_mark_changed(vault_dir)
+    print(f"💰 [V3.0 主力资金流] fund_flow_daily={n_ff}行", flush=True)
+    return n_ff
+
+
+def record_v30_auction_0925(vault_dir: Path) -> int:
+    """V3.0 表4A: auction_0925_daily.parquet（09:25:20 录制全主板竞价额与五档委比/压单墙）"""
+    ensure_parquet_engine()
+    sess = _get_session()
+    today_ymd = bj_now().strftime("%Y-%m-%d")
+    rec_ts = bj_now().strftime("%H:%M:%S")
+    # 先拉全主板竞价活跃标的列表
+    cands = []
+    for pg in range(1, 10):
+        try:
+            u = (
+                "https://push2.eastmoney.com/api/qt/clist/get"
+                f"?pn={pg}&pz=400&po=1&np=1&fltt=2&invt=2&fid=f6"
+                "&fs=m:0+t:6,m:0+t:13,m:1+t:2&fields=f12,f14,f2,f3,f6,f17,f18"
+            )
+            r = sess.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=6.0)
+            diff = (((r.json() or {}).get("data") or {}).get("diff")) or []
+            if not diff:
+                break
+            for d in diff:
+                c = str(d.get("f12") or "").strip()[:6]
+                if not is_mainboard_code(c):
+                    continue
+                cands.append({
+                    "code": c, "name": str(d.get("f14") or "").strip(),
+                    "open_px": _safe_float(d.get("f17"), _safe_float(d.get("f2"), 0.0)),
+                    "prev_close": _safe_float(d.get("f18"), 0.0),
+                    "open_pct": _safe_float(d.get("f3"), 0.0),
+                    "auction_amt_wan": round(_safe_float(d.get("f6"), 0.0) / 10000.0, 2),
+                })
+            if len(diff) < 400:
+                break
+        except Exception:
+            break
+
+    # 批量补齐腾讯五档盘口（买1~3 / 卖1~3 / 委比 / 压单墙比）
+    tx_ob = {}
+    all_codes = [x["code"] for x in cands]
+    for i in range(0, len(all_codes), 80):
+        grp = all_codes[i:i + 80]
+        q_str = ",".join(("sh" if c.startswith("6") else "sz") + c for c in grp)
+        try:
+            r = sess.get(f"https://qt.gtimg.cn/q={q_str}", timeout=5.0)
+            r.encoding = "gbk"
+            for line in r.text.splitlines():
+                if "~" not in line or '="' not in line:
+                    continue
+                body = line.split('="', 1)[1].rsplit('"', 1)[0]
+                p = body.split("~")
+                if len(p) >= 29:
+                    c = str(p[2] or "").strip()[:6]
+                    b1v, b2v, b3v = _safe_float(p[10], 0), _safe_float(p[12], 0), _safe_float(p[14], 0)
+                    a1v, a2v, a3v = _safe_float(p[20], 0), _safe_float(p[22], 0), _safe_float(p[24], 0)
+                    bsum = b1v + b2v + b3v
+                    asum = a1v + a2v + a3v
+                    wb = ((bsum - asum) / (bsum + asum) * 100.0) if (bsum + asum) > 0 else 0.0
+                    tx_ob[c] = (
+                        _safe_float(p[9], 0), int(b1v), int(b2v), int(b3v),
+                        _safe_float(p[19], 0), int(a1v), int(a2v), int(a3v),
+                        round(wb, 2), round(asum / max(bsum, 1.0), 2),
+                    )
+        except Exception:
+            pass
+
+    out_rows = []
+    for x in cands:
+        ob = tx_ob.get(x["code"], (0.0, 0, 0, 0, 0.0, 0, 0, 0, 0.0, 0.0))
+        out_rows.append({
+            "trade_date": today_ymd, "rec_ts": rec_ts, "code": x["code"], "name": x["name"],
+            "prev_close": np.float32(x["prev_close"]), "open_px": np.float32(x["open_px"]),
+            "open_pct": np.float32(x["open_pct"]), "auction_amt_wan": np.float32(x["auction_amt_wan"]),
+            "bid1_px": np.float32(ob[0]), "bid1_vol": np.int32(ob[1]), "bid2_vol": np.int32(ob[2]), "bid3_vol": np.int32(ob[3]),
+            "ask1_px": np.float32(ob[4]), "ask1_vol": np.int32(ob[5]), "ask2_vol": np.int32(ob[6]), "ask3_vol": np.int32(ob[7]),
+            "weibi_pct": np.float32(ob[8]), "sell_wall_ratio": np.float32(ob[9]),
+        })
+    n_auc = _v30_merge_dedup_parquet(vault_dir / "auction_0925_daily.parquet", pd.DataFrame(out_rows), ["trade_date", "code"], ["trade_date", "code"]) if out_rows else 0
+    if n_auc > 0:
+        _v30_mark_changed(vault_dir)
+    print(f"⏰ [V3.0 09:25竞价五档] auction_0925_daily={n_auc}行", flush=True)
+    return n_auc
+
+
+def sync_v30_kline_5m_daily(vault_dir: Path, workers: int = 24) -> int:
+    """V3.0 表4B: kline_5m_YYYY.parquet（每日 15:35 追加全主板当日 48 根 5 分钟 K 线，自动控制单文件 <50MB）"""
+    ensure_parquet_engine()
+    today_ymd = bj_now().strftime("%Y-%m-%d")
+    yr = today_ymd[:4]
+    meta_df = read_table_safe(vault_dir / "stock_meta.parquet")
+    codes = [str(c).strip()[:6] for c in (meta_df["code"].tolist() if (meta_df is not None and not meta_df.empty and "code" in meta_df.columns) else []) if is_mainboard_code(str(c))]
+    if not codes:
+        return 0
+
+    def _fetch_5m(c: str):
+        secid = ("1." if c.startswith("6") else "0.") + c
+        out = []
+        try:
+            u = f"https://push2his.eastmoney.com/api/qt/stock/kline/get?secid={secid}&klt=5&fqt=1&lmt=48&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57"
+            r = _get_session().get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=4.5)
+            kl = (((r.json() or {}).get("data") or {}).get("klines")) or []
+            for line in kl:
+                ps = str(line).split(",")
+                if len(ps) >= 7 and ps[0][:10] == today_ymd:
+                    out.append({
+                        "trade_date": today_ymd, "time_hm": ps[0][11:16], "code": c,
+                        "open": np.float32(_safe_float(ps[1], 0.0)), "close": np.float32(_safe_float(ps[2], 0.0)),
+                        "high": np.float32(_safe_float(ps[3], 0.0)), "low": np.float32(_safe_float(ps[4], 0.0)),
+                        "volume": np.int32(_safe_float(ps[5], 0.0)), "amount": np.float32(_safe_float(ps[6], 0.0) / 10000.0),
+                    })
+        except Exception:
+            pass
+        return out
+
+    rows = []
+    with ThreadPoolExecutor(max_workers=max(8, min(workers, 24))) as ex:
+        for chunk in ex.map(_fetch_5m, codes):
+            if chunk:
+                rows.extend(chunk)
+    if not rows:
+        return 0
+    # 按半年分片确保单文件 <50MB
+    half_tag = "H1" if int(today_ymd[5:7]) <= 6 else "H2"
+    target = vault_dir / f"kline_5m_{yr}_{half_tag}.parquet"
+    n_5m = _v30_merge_dedup_parquet(target, pd.DataFrame(rows), ["trade_date", "time_hm", "code"], ["trade_date", "code", "time_hm"])
+    if n_5m > 0:
+        _v30_mark_changed(vault_dir)
+    print(f"⏱️ [V3.0 5分钟K线] {target.name}={n_5m}行", flush=True)
+    return n_5m
+
+
+def rebuild_v30_sector_and_zt_ladder(vault_dir: Path) -> tuple[int, int]:
+    """V3.0 表5: 补齐缺失主板行业映射 + 生成 6 年每日行业指数 (sector_daily_6y.parquet) 与连板梯队 (zt_ladder_6y.parquet)"""
+    ensure_parquet_engine()
+    fund_path = vault_dir / "stock_fundamentals.parquet"
+    fund_df = read_table_safe(fund_path) if fund_path.is_file() else pd.DataFrame()
+    ind_map = {}
+    if fund_df is not None and not fund_df.empty and "code" in fund_df.columns:
+        ind_col = "industry" if "industry" in fund_df.columns else ("hy_name" if "hy_name" in fund_df.columns else "")
+        if ind_col:
+            for c, ind in zip(fund_df["code"].astype(str), fund_df[ind_col].fillna("").astype(str)):
+                c6 = c.strip()[:6]
+                if c6 and ind.strip() and ind.strip() not in ("--", "-", "nan", "None"):
+                    ind_map[c6] = ind.strip()
+
+    # 补齐缺失的 ~370 只主板行业映射（东财全主板 f100 一次补全）
+    try:
+        sess = _get_session()
+        filled = 0
+        for pg in range(1, 12):
+            u = f"https://push2.eastmoney.com/api/qt/clist/get?pn={pg}&pz=400&po=1&np=1&fltt=2&invt=2&fid=f12&fs=m:0+t:6,m:0+t:13,m:1+t:2&fields=f12,f100"
+            r = sess.get(u, headers={"User-Agent": "Mozilla/5.0"}, timeout=6.0)
+            diff = (((r.json() or {}).get("data") or {}).get("diff")) or []
+            if not diff:
+                break
+            for d in diff:
+                c = str(d.get("f12") or "").strip()[:6]
+                ind = str(d.get("f100") or "").strip()
+                if is_mainboard_code(c) and ind and ind not in ("--", "-") and (c not in ind_map):
+                    ind_map[c] = ind
+                    filled += 1
+            if len(diff) < 400:
+                break
+        if filled > 0 and fund_df is not None and not fund_df.empty and "industry" in fund_df.columns:
+            fund_df["industry"] = fund_df.apply(lambda row: ind_map.get(str(row["code"]).strip()[:6], row["industry"]) if (not str(row["industry"] or "").strip() or str(row["industry"]) in ("--", "-", "nan")) else row["industry"], axis=1)
+            atomic_write_parquet(fund_df, fund_path)
+            print(f"🏷️ [V3.0 行业补齐] 新增补全 {filled} 只主板行业映射，总覆盖 {len(ind_map)} 只", flush=True)
+    except Exception:
+        pass
+
+    # 基于现有 6 年 kline_*.parquet 零网络高速生成 sector_daily_6y 与 zt_ladder_6y
+    kl_files = sorted(vault_dir.glob("kline_*.parquet"))
+    kl_files = [p for p in kl_files if not p.name.startswith("kline_5m_")]
+    if not kl_files:
+        return 0, 0
+
+    dfs = []
+    for p in kl_files:
+        d = read_table_safe(p, columns=["trade_date", "code", "open", "high", "low", "close", "amount"])
+        if d is not None and not d.empty:
+            dfs.append(d)
+    if not dfs:
+        return 0, 0
+    full = pd.concat(dfs, ignore_index=True)
+    full["trade_date"] = full["trade_date"].astype(str).str.slice(0, 10)
+    full["code"] = full["code"].astype(str).str.slice(0, 6)
+    full = full.sort_values(["code", "trade_date"]).reset_index(drop=True)
+    full["prev_close"] = full.groupby("code")["close"].shift(1)
+    full["pct"] = (full["close"] / full["prev_close"] - 1.0) * 100.0
+    full["high_pct"] = (full["high"] / full["prev_close"] - 1.0) * 100.0
+    full = full[full["prev_close"].notna() & (full["prev_close"] > 0)].copy()
+
+    # 涨停 / 炸板 / 跌停 / 连板高度计算
+    full["is_zt"] = full["pct"] >= 9.75
+    full["is_bomb"] = (full["high_pct"] >= 9.75) & (~full["is_zt"])
+    full["is_dt"] = full["pct"] <= -9.75
+    full["is_up"] = full["pct"] > 0.0
+    full["is_dn"] = full["pct"] < 0.0
+
+    # 连板天数向量化计算
+    zt_int = full["is_zt"].astype(int)
+    grp_break = (zt_int == 0) | (full["code"] != full["code"].shift(1))
+    streak_grp = grp_break.cumsum()
+    full["lb_days"] = zt_int.groupby(streak_grp).cumsum()
+    full["prev_lb"] = full.groupby("code")["lb_days"].shift(1).fillna(0).astype(int)
+
+    # 1) zt_ladder_6y.parquet
+    zt_g = full.groupby("trade_date", sort=True)
+    lad_df = pd.DataFrame({
+        "trade_date": zt_g.size().index,
+        "total_stocks": zt_g.size().values.astype(np.int32),
+        "zt_cnt": zt_g["is_zt"].sum().values.astype(np.int32),
+        "first_zt_cnt": zt_g["lb_days"].apply(lambda s: int((s == 1).sum())).values.astype(np.int32),
+        "lianban_2_cnt": zt_g["lb_days"].apply(lambda s: int((s == 2).sum())).values.astype(np.int32),
+        "lianban_3p_cnt": zt_g["lb_days"].apply(lambda s: int((s >= 3).sum())).values.astype(np.int32),
+        "max_board": zt_g["lb_days"].max().values.astype(np.int32),
+        "bomb_cnt": zt_g["is_bomb"].sum().values.astype(np.int32),
+        "dt_cnt": zt_g["is_dt"].sum().values.astype(np.int32),
+        "up_cnt": zt_g["is_up"].sum().values.astype(np.int32),
+        "down_cnt": zt_g["is_dn"].sum().values.astype(np.int32),
+    })
+    denom_bomb = (lad_df["zt_cnt"] + lad_df["bomb_cnt"]).replace(0, np.nan)
+    lad_df["bomb_rate_pct"] = (lad_df["bomb_cnt"] / denom_bomb * 100.0).fillna(0.0).round(2).astype(np.float32)
+    lad_df["up_ratio_pct"] = (lad_df["up_cnt"] / lad_df["total_stocks"].replace(0, np.nan) * 100.0).fillna(0.0).round(2).astype(np.float32)
+    prev_first = lad_df["first_zt_cnt"].shift(1).replace(0, np.nan)
+    lad_df["promote_1to2_pct"] = (lad_df["lianban_2_cnt"] / prev_first * 100.0).fillna(0.0).clip(0, 100).round(2).astype(np.float32)
+    atomic_write_parquet(lad_df, vault_dir / "zt_ladder_6y.parquet")
+
+    # 2) sector_daily_6y.parquet
+    full["industry"] = full["code"].map(ind_map).fillna("")
+    sec_sub = full[full["industry"] != ""].copy()
+    sec_df = pd.DataFrame()
+    if not sec_sub.empty:
+        sg = sec_sub.groupby(["trade_date", "industry"], sort=True)
+        sec_df = sg.agg(
+            stock_cnt=("code", "count"),
+            avg_pct=("pct", "mean"),
+            med_pct=("pct", "median"),
+            up_ratio=("is_up", "mean"),
+            zt_cnt=("is_zt", "sum"),
+            total_amt_yi=("amount", lambda s: float(s.sum()) / 1e8),
+        ).reset_index()
+        sec_df["avg_pct"] = sec_df["avg_pct"].round(3).astype(np.float32)
+        sec_df["med_pct"] = sec_df["med_pct"].round(3).astype(np.float32)
+        sec_df["up_ratio"] = (sec_df["up_ratio"] * 100.0).round(2).astype(np.float32)
+        sec_df["zt_cnt"] = sec_df["zt_cnt"].astype(np.int32)
+        sec_df["total_amt_yi"] = sec_df["total_amt_yi"].round(2).astype(np.float32)
+        sec_df["rank_pct"] = (sec_df.groupby("trade_date")["avg_pct"].rank(ascending=False, pct=True) * 100.0).round(2).astype(np.float32)
+        atomic_write_parquet(sec_df, vault_dir / "sector_daily_6y.parquet")
+
+    _v30_mark_changed(vault_dir)
+    print(f"📊 [V3.0 行业与梯队] sector_daily_6y={len(sec_df)}行 | zt_ladder_6y={len(lad_df)}行", flush=True)
+    return len(sec_df), len(lad_df)
+
+
+def run_v30_auction_0925(vault_dir: Path) -> int:
+    record_v30_auction_0925(vault_dir)
+    verify_vault_integrity(vault_dir, write_report=True)
+    return 0
+
+
+def run_v30_daily_1535(vault_dir: Path, workers: int = 28) -> int:
+    rc = run_incremental_update(vault_dir, workers=workers, build_indicators=True)
+    sync_v30_fund_flow_daily(vault_dir, backfill_120d=False, workers=workers)
+    sync_v30_kline_5m_daily(vault_dir, workers=workers)
+    sync_v30_events_and_news(vault_dir, backfill_6y=False, include_events=False)
+    rebuild_v30_sector_and_zt_ladder(vault_dir)
+    verify_vault_integrity(vault_dir, write_report=True)
+    return rc
+
+
+def run_v30_lhb_events_1745(vault_dir: Path) -> int:
+    sync_v30_lhb_tables(vault_dir, backfill_6y=False)
+    sync_v30_events_and_news(vault_dir, backfill_6y=False, include_events=True)
+    verify_vault_integrity(vault_dir, write_report=True)
+    return 0
+
+
+def run_v30_backfill_all(vault_dir: Path, workers: int = 24) -> int:
+    """一次性回补 V3.0 全部 5 张扩展表（6年龙虎榜/机构 + 6年解禁预告 + 120日资金流 + 6年行业与连板梯队 + 当日电报）"""
+    sync_v30_lhb_tables(vault_dir, backfill_6y=True)
+    sync_v30_events_and_news(vault_dir, backfill_6y=True, include_events=True)
+    sync_v30_fund_flow_daily(vault_dir, backfill_120d=True, workers=workers)
+    rebuild_v30_sector_and_zt_ladder(vault_dir)
+    passed, _, report = verify_vault_integrity(vault_dir, write_report=True)
+    print(report, flush=True)
+    return 0 if passed else 1
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="D-WatchList V2.0 全维度6年真实量化数据库引擎")
+    parser = argparse.ArgumentParser(description="D-WatchList V3.0 全维度6年真实量化数据库引擎")
     parser.add_argument("--vault-dir", default=os.environ.get("DWL_VAULT_DIR", "market_data_vault"))
     parser.add_argument("--build", action="store_true", help="全量冷启动建库 (2019-06 ~ 最新，含K线/基本面/35+项指标)")
     parser.add_argument("--update", action="store_true", help="盘后增量保鲜更新 + 自动除权校准 + 当年指标增量")
     parser.add_argument("--fundamentals-only", action="store_true", help="仅刷新企业行业/概念/财务基本面库")
     parser.add_argument("--verify", action="store_true", help="仅执行四重真实性体检")
+    parser.add_argument("--auction-0925", action="store_true", help="V3.0 09:25:20 录制全主板竞价与五档委比/压单墙")
+    parser.add_argument("--daily-1535", action="store_true", help="V3.0 15:35 日线+指标+资金流+5m线+电报+行业梯队")
+    parser.add_argument("--lhb-events-1745", action="store_true", help="V3.0 17:45 龙虎榜+机构+解禁减持+电报")
+    parser.add_argument("--backfill-v30", action="store_true", help="V3.0 一次性回补6年龙虎榜/解禁/120日资金流/6年行业与梯队")
     parser.add_argument("--skip-indicators", action="store_true", help="跳过预计算指标分片")
     parser.add_argument("--workers", type=int, default=28)
     parser.add_argument("--max-stocks", type=int, default=0, help="调试用股票数上限，0=全主板")
@@ -2176,6 +2808,14 @@ def main() -> int:
         passed, _, report = verify_vault_integrity(vdir, write_report=True)
         print(report, flush=True)
         return 0 if passed else 1
+    if args.auction_0925:
+        return run_v30_auction_0925(vdir)
+    if args.daily_1535:
+        return run_v30_daily_1535(vdir, workers=args.workers)
+    if args.lhb_events_1745:
+        return run_v30_lhb_events_1745(vdir)
+    if args.backfill_v30:
+        return run_v30_backfill_all(vdir, workers=args.workers)
     if args.fundamentals_only:
         return run_fundamentals_only(vdir)
     if args.build:

@@ -1,4 +1,4 @@
-name: 🗄️ 6年真实行情永久数据库（全量建库 & 每日盘后增量保鲜）
+name: 🗄️ 6年真实行情永久数据库 V3.0（三节点增量保鲜 & 全维度扩展）
 
 on:
   push:
@@ -8,17 +8,24 @@ on:
       - 'market_data_vault.py'
       - '.github/workflows/market_vault_sync.yml'
   schedule:
-    # 北京时间 周一~周五 16:15 (UTC 08:15) 盘后主保鲜 + 17:30 (UTC 09:30) 幂等兜底补跑
-    - cron: '15 8 * * 1-5'
-    - cron: '30 9 * * 1-5'
+    # 节点1：北京时间 周一~周五 09:25 (UTC 01:25) 录制全主板竞价与五档委比/压单墙
+    - cron: '25 1 * * 1-5'
+    # 节点2：北京时间 周一~周五 15:35 (UTC 07:35) 日线+指标+资金流+5m线+电报+行业梯队
+    - cron: '35 7 * * 1-5'
+    # 节点3：北京时间 周一~周五 17:45 (UTC 09:45) 龙虎榜+机构席位+解禁减持+电报
+    - cron: '45 9 * * 1-5'
   workflow_dispatch:
     inputs:
       mode:
-        description: "运行模式（update=增量保鲜 / full_build=首次全量6年建库 / fundamentals_only=仅刷基本面行业 / verify=仅体检）"
+        description: "运行模式（backfill_v30=一键回补V3.0五表 / daily_1535=15:35全量日更 / lhb_events_1745=17:45龙虎榜事件 / auction_0925=09:25竞价五档 / update=仅K线指标 / full_build=6年冷建 / verify=仅体检）"
         required: true
-        default: "update"
+        default: "backfill_v30"
         type: choice
         options:
+          - backfill_v30
+          - daily_1535
+          - lhb_events_1745
+          - auction_0925
           - update
           - full_build
           - fundamentals_only
@@ -39,7 +46,7 @@ concurrency:
 jobs:
   sync-market-vault:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - name: 极速拉取最新源码
         uses: actions/checkout@v4
@@ -64,7 +71,7 @@ jobs:
           python -m venv "$HOME/.dwl_vault_venv"
           "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q requests pandas numpy pyarrow
 
-      - name: 下载现有云端 6 年量化数据库镜像 (保留已存历史行业与财务档案)
+      - name: 下载现有云端 6 年量化数据库镜像 (含 V2.0 + V3.0 全资产表)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -79,6 +86,9 @@ jobs:
                 -p "market_breadth_6y.parquet" -p "trade_calendar_6y.parquet" \
                 -p "stock_meta.parquet" -p "stock_fundamentals.parquet" \
                 -p "indicators_*_H*.parquet" -p "latest_indicators_snapshot.parquet" \
+                -p "lhb_*.parquet" -p "events_*.parquet" -p "news_*.parquet" \
+                -p "fund_flow_*.parquet" -p "auction_0925_*.parquet" \
+                -p "sector_daily_*.parquet" -p "zt_ladder_*.parquet" \
                 -p "manifest_meta.json" \
                 -D market_data_vault --clobber || true
             fi
@@ -87,23 +97,56 @@ jobs:
             echo "ℹ️ 尚未建立云端量化库，将执行首次全量 6 年建库。"
           fi
 
-      - name: 执行 V2 全维度量化库建库 / 增量保鲜 / 基本面刷新 / 四重体检
+      - name: 执行 V3.0 三节点调度 / 全维度回补 / 四重体检
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
         run: |
-          MODE="${{ github.event.inputs.mode || 'update' }}"
+          EVENT_NAME="${{ github.event_name }}"
+          CRON_EXPR="${{ github.event.schedule }}"
+          MODE="${{ github.event.inputs.mode || '' }}"
           MAX_N="${{ github.event.inputs.max_stocks || '0' }}"
-          if [ "$MODE" = "full_build" ]; then
-            "$HOME/.dwl_vault_venv/bin/python" market_data_vault.py --vault-dir market_data_vault --build --workers 28 --max-stocks "$MAX_N"
+          PY="$HOME/.dwl_vault_venv/bin/python"
+
+          if [ -z "$MODE" ]; then
+            if [ "$EVENT_NAME" = "schedule" ]; then
+              if [ "$CRON_EXPR" = "25 1 * * 1-5" ]; then
+                MODE="auction_0925"
+              elif [ "$CRON_EXPR" = "45 9 * * 1-5" ]; then
+                MODE="lhb_events_1745"
+              else
+                MODE="daily_1535"
+              fi
+            else
+              # push 触发时：若 V3.0 表尚未建齐则自动执行首次回补，否则跑体检/日更
+              if [ ! -f market_data_vault/lhb_daily.parquet ] || [ ! -f market_data_vault/sector_daily_6y.parquet ]; then
+                MODE="backfill_v30"
+              else
+                MODE="verify"
+              fi
+            fi
+          fi
+          echo "🚀 V3.0 Vault 执行模式: $MODE (event=$EVENT_NAME, cron=$CRON_EXPR)"
+
+          if [ "$MODE" = "auction_0925" ]; then
+            sleep 20
+            "$PY" market_data_vault.py --vault-dir market_data_vault --auction-0925
+          elif [ "$MODE" = "daily_1535" ]; then
+            "$PY" market_data_vault.py --vault-dir market_data_vault --daily-1535 --workers 28
+          elif [ "$MODE" = "lhb_events_1745" ]; then
+            "$PY" market_data_vault.py --vault-dir market_data_vault --lhb-events-1745
+          elif [ "$MODE" = "backfill_v30" ]; then
+            "$PY" market_data_vault.py --vault-dir market_data_vault --backfill-v30 --workers 24
+          elif [ "$MODE" = "full_build" ]; then
+            "$PY" market_data_vault.py --vault-dir market_data_vault --build --workers 28 --max-stocks "$MAX_N"
           elif [ "$MODE" = "fundamentals_only" ]; then
-            "$HOME/.dwl_vault_venv/bin/python" market_data_vault.py --vault-dir market_data_vault --fundamentals-only
+            "$PY" market_data_vault.py --vault-dir market_data_vault --fundamentals-only
           elif [ "$MODE" = "verify" ]; then
-            "$HOME/.dwl_vault_venv/bin/python" market_data_vault.py --vault-dir market_data_vault --verify
+            "$PY" market_data_vault.py --vault-dir market_data_vault --verify
           else
-            "$HOME/.dwl_vault_venv/bin/python" market_data_vault.py --vault-dir market_data_vault --update --workers 28
+            "$PY" market_data_vault.py --vault-dir market_data_vault --update --workers 28
           fi
 
-      - name: 发布全维度 6 年量化数据库至 GitHub Releases (market-data-6y-vault)
+      - name: 发布全维度 V3.0 6年量化数据库至 GitHub Releases (market-data-6y-vault)
         if: github.event.inputs.mode != 'verify'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -122,13 +165,10 @@ jobs:
             exit 1
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            for old_yr in 2021 2022 2023 2024 2025 2026; do
-              gh release delete-asset "$TAG" "indicators_${old_yr}.parquet" --yes 2>/dev/null || true
-            done
             gh release upload "$TAG" "${FILES[@]}" --clobber
             gh release edit "$TAG" --notes-file docs/vault_health_report.txt || true
           else
-            gh release create "$TAG" "${FILES[@]}" --title "🗄️ D-WatchList V2.0 全维度6年真实量化数据库 (K线+基本面+指标)" --notes-file docs/vault_health_report.txt
+            gh release create "$TAG" "${FILES[@]}" --title "🗄️ D-WatchList V3.0 全维度6年真实量化数据库 (K线+基本面+指标+龙虎榜+资金流+竞价五档+行业梯队)" --notes-file docs/vault_health_report.txt
           fi
 
       - name: 同步体检报告 docs/vault_health_report.txt 进仓库 (供云盘报告池直读)
@@ -137,7 +177,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           [ -f docs/vault_health_report.txt ] && git add -f docs/vault_health_report.txt
           if ! git diff --cached --quiet; then
-            git commit -m "chore(vault): 更新全维度 6 年量化数据库健康体检报告"
+            git commit -m "chore(vault): 更新 V3.0 全维度 6 年量化数据库健康体检报告"
             for i in 1 2 3; do
               git pull --rebase --autostash origin main || true
               if git push origin main; then
