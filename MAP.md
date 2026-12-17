@@ -39,3 +39,7 @@
 - `auto_brief_and_review.yml` + `auction_brief_0926.py` / `daily_review_1520.py`：交易日 09:26 纯竞价 M1+ 微信秒报 + 15:20 自动复盘记账 JSON。
 - `quick_lab_6y.yml`：GitHub 全自动 6 年量化实验室（零手工直读 Release 6 年库、自动生成 TXT 战报与高清 4 联图、同步 Release 与 Pages 直链并推微信）。
 - `notify_wechat.yml` + `notify_wechat.py`：全链路微信播报（静默过滤 `skipped/neutral`）、APK 一键直链与失败步骤反查。
+
+## V49.0 全站大融合 · 四页合一超级主驾驶舱架构纪要
+- **主入口大一统 (`dashboard_template.html` -> `docs/index.html`)**：物理清除 2MB 旧版轮播台、底栏与 `#v473RightRail` 悬浮条，融合主驾驶舱、FlowRadar 分时四源暗盘、StockDoctor 300 日对数筹码峰（IndexedDB 260 日底仓秒切）与三合一向前分账账本于同一主界面。
+- **前端 5 大底层逻辑护栏**：① 水下暗吸与深水撬板锁死 4 道防飞刀铁闸（近 60 日涨>=45% 或高位破位一票否决并标红警、近套<=16%&距首压>=6%、站稳 VWAP 且外盘>=52%&主动净买>0）；② 单实例交易时钟休眠调度器 + 修复 `buildPrecomputedCyqBase` 增量日切缓存；③ 3 秒腾讯 L1+东财四档 `Promise.all` 全并发 + 分时图 `Promise.any` 两阶段竞速；④ 盘中猎手 `6s` 快扫 + `15s` 精验 + `🟡蓄势预备哨` + PushPlus 微信合并直推；⑤ 全站统一单一 `0~100` 评分（硬雷自动熔断<=49）与 GitHub 三账本原子双向同步。

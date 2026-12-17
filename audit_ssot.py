@@ -318,7 +318,7 @@ def main():
 
     check(core_v98.DEFAULT_STRATEGY_RULES == sr, "后端 core_v98.DEFAULT_STRATEGY_RULES 与 strategy_rules.json 100% 一致")
     check(str(getattr(core_v98, "SYSTEM_VERSION", "")) == "V48.0", f"core_v98.SYSTEM_VERSION 同步为 V48.0 (actual={getattr(core_v98, 'SYSTEM_VERSION', '')})")
-    check('const EMBEDDED_TPL_VER_SHORT = "V48.0";' in html_txt and ">V48.0</span></h1>" in html_txt, "dashboard_template.html 模板版本号与顶栏标同步为 V48.0")
+    check('const EMBEDDED_TPL_VER_SHORT = "V49.0";' in html_txt and ">V49.0</span>" in html_txt, "dashboard_template.html 模板版本号与顶栏标已升级为 V49.0 四页合一超级主界面")
 
     # =========================================================================
     # [3/10] 后端实时加载 + 四池基准价/价格标尺/持仓尺/退出档案全链路一致性断言
@@ -524,15 +524,18 @@ def main():
         "四重纯首板防二板硬闸 & 全站 2 连板硬隔离契约完好",
     )
     check(
-        'id="v476StickyDualBar"' in html_txt
-        and 'id="v476HoldDisciplineBar"' in html_txt
-        and 'id="v473RightRail"' in html_txt
-        and 'id="rrHomeBtn"' in html_txt
-        and 'id="topGolden3Wrap"' in html_txt
-        and 'id="dipPageWrap"' in html_txt
+        'id="v49TopShell"' in html_txt
+        and 'id="liveAlertRiskCabin"' in html_txt
+        and 'id="dualRowFilterCabin"' in html_txt
+        and 'id="v49MainGrid"' in html_txt
+        and 'id="rightDetailCabin"' in html_txt
+        and 'id="ledgerDrawerModal"' in html_txt
+        and 'id="v473RightRail"' not in html_txt
+        and "evalUnderwaterAntiKnife4Gates" in html_txt
+        and "TradingClockSchedulerV49" in html_txt
         and "P4温和起势" not in wd_txt
         and "P4温和起势" not in html_txt,
-        "核心 UI 护栏(双排吸顶栏/持仓纪律栏/右侧悬浮胶囊+首页键/黄金三仓/低吸专窗/P3正名)100% 完好",
+        "V49.0 四页合一超级主界面核心 DOM + 四道防飞刀铁闸 + 单实例时钟引擎 + 僵尸悬浮条物理清零 100% 完好",
     )
 
     # =========================================================================

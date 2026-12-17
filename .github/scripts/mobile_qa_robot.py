@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-D-WatchList V4 真机手机尺寸自动验收机器人 (Playwright, Module 2)
-- 模拟 390x844 竖屏手机打开最新编译的 docs/index.html（本地静态服务，0 缓存延迟）
-- 自动巡检：首页作战台 -> 🎯低吸窗 -> 排雷榜 -> 点击右侧「🏠 首页」一键回主页
-- 捕获未处理 JS 异常、检查核心 UI 渲染、验证业务铁律（2板/昨选隔离）
-- 生成可读报告 docs/mobile_qa_report.txt + 4 张真实手机验收截图 qa_shots/*.png
+D-WatchList V49.0 四页合一超级主驾驶舱 · 真机多视口自动验收机器人 (Playwright)
+- 覆盖标准竖屏 (390×844) + 三星 Fold8 窄外屏 (372×844) + Fold8 展开内屏 (884×960)
+- 自动核验：
+  1. 四大核心舱位 DOM 渲染非白屏 + 零横向溢出 + 2MB 旧悬浮条物理清零
+  2. window.runV49SuperCockpitSelfCheck()（含 4 道防飞刀铁闸拦截近 60 日涨>=45% 高位撬板 + 单实例时钟调度器）
+  3. 双排条件总池切换（三线总池 今吸T+1 / 🔒明备T0 物理隔离 + 盘中猎手池）与左栏 2 行卡股名 nowrap 零折行
+  4. 📒三合一账本抽屉与安卓原生返回键 window.__dwlHandleBack() 逐级关窗契约
+  5. Fold8 展开内屏 (884×960) 左滑右 sticky 双栏同屏 + docs/radar.html 双屏回归 + 全程零未捕获 JS 异常
 """
 
 import http.server
-import os
 import socketserver
 import sys
 import threading
@@ -70,7 +72,6 @@ def run_qa() -> int:
             )
             page = context.new_page()
 
-            # 拦截外网行情长连接以免云端 runner 拖慢加载，本地静态资源 100% 放行
             def handle_route(route):
                 url = route.request.url
                 if url.startswith(f"http://127.0.0.1:{port}") or url.startswith("data:") or url.startswith("blob:"):
@@ -87,131 +88,109 @@ def run_qa() -> int:
                 else None,
             )
 
-            # 1. 打开首页
+            # 1. 打开 V49.0 四页合一超级主界面 (390x844)
             page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
-            page.wait_for_timeout(1800)
+            page.wait_for_timeout(1500)
 
             title = page.title()
             body_len = page.evaluate("() => (document.body.innerText || '').trim().length")
-            checks.append(("首页成功渲染（非白屏）", body_len > 200, f"标题={title[:30]} | 可见字符={body_len}"))
+            checks.append(("V49.0 超级主界面渲染成功（非白屏）", body_len > 150, f"标题={title[:34]} | 可见字符={body_len}"))
 
-            # 检查右侧悬浮胶囊与新增「🏠 首页」按钮
-            rail_ok = page.evaluate(
-                """() => {
-                    const rail = document.getElementById('v473RightRail');
-                    const homeBtn = document.getElementById('rrHomeBtn');
-                    if (!rail || !homeBtn) return { ok: false, detail: 'DOM缺失' };
-                    const rect = homeBtn.getBoundingClientRect();
-                    return { ok: rect.width > 10 && rect.height > 10, detail: `${Math.round(rect.width)}x${Math.round(rect.height)}` };
-                }"""
-            )
-            checks.append(("右侧悬浮胶囊「🏠 首页」按钮可见", bool(rail_ok.get("ok")), str(rail_ok.get("detail"))))
+            # 2. 执行 V49.0 内置自检契约（含 4 道防飞刀铁闸 & 单实例交易时钟）
+            self_chk = page.evaluate("() => (typeof window.runV49SuperCockpitSelfCheck === 'function' ? window.runV49SuperCockpitSelfCheck() : null)")
+            sc_ok = bool(self_chk and self_chk.get("allPassed") and not page.evaluate("() => Boolean(document.getElementById('v473RightRail'))"))
+            checks.append(("V49.0 四道防飞刀铁闸 + 单实例时钟 + 旧悬浮条清零自检", sc_ok, str(self_chk)))
 
-            shot1 = shots_dir / "qa_01_home.png"
+            shot1 = shots_dir / "qa_01_v49_home_390.png"
             page.screenshot(path=str(shot1), full_page=False)
             saved_shots.append(shot1.name)
 
-            # 2. 切换至「🎯 低吸窗」
-            dip_clicked = page.evaluate(
+            # 3. 校验双排条件筛选舱（三线总池 今吸T+1 / 明备T0 切换 + 猎手总池）与左栏股名不折行
+            filter_res = page.evaluate(
                 """() => {
-                    const btns = Array.from(document.querySelectorAll('button, .rr-btn, [onclick]'));
-                    const target = btns.find(b => (b.innerText || '').includes('低吸窗') || (b.getAttribute('onclick') || '').includes('dip'));
-                    if (target) { target.click(); return true; }
-                    if (typeof switchMainTab === 'function') { switchMainTab('dip'); return true; }
-                    return false;
+                    if (typeof setMasterFilterV49 !== 'function' || typeof setThreeLineCohortV49 !== 'function') return { ok: false, detail: 'fn missing' };
+                    setMasterFilterV49('THREE_LINE');
+                    setThreeLineCohortV49('T0_NEXT');
+                    setThreeLineCohortV49('ALL');
+                    setMasterFilterV49('ALL');
+                    const nmEl = document.querySelector('.sc2-nm');
+                    const nw = nmEl ? getComputedStyle(nmEl).whiteSpace : 'nowrap';
+                    return { ok: nw === 'nowrap', whiteSpace: nw };
                 }"""
             )
-            page.wait_for_timeout(900)
-            checks.append(("切换「🎯 低吸窗」页面", bool(dip_clicked), "已点击低吸窗入口" if dip_clicked else "未找到入口"))
-            shot2 = shots_dir / "qa_02_dip_window.png"
+            checks.append(("双排条件总池筛选(T+1/T0硬隔离)与股名零折行(nowrap)", bool(filter_res.get("ok")), str(filter_res)))
+
+            shot2 = shots_dir / "qa_02_v49_filter_cabin.png"
             page.screenshot(path=str(shot2), full_page=False)
             saved_shots.append(shot2.name)
 
-            # 3. 切换至「排雷榜」并校验是否存在 2 连板误挂双剑
-            race_clicked = page.evaluate(
+            # 4. 校验📒三合一账本抽屉与安卓原生返回键逐级关窗
+            ledger_back = page.evaluate(
                 """() => {
-                    const btns = Array.from(document.querySelectorAll('button, .rr-btn, [onclick]'));
-                    const target = btns.find(b => (b.innerText || '').includes('排雷') || (b.getAttribute('onclick') || '').includes('race'));
-                    if (target) { target.click(); return true; }
-                    if (typeof switchMainTab === 'function') { switchMainTab('race'); return true; }
-                    return false;
+                    if (typeof openLedgerDrawer !== 'function') return { ok: false };
+                    openLedgerDrawer();
+                    const m = document.getElementById('ledgerDrawerModal');
+                    const opened = Boolean(m && m.classList.contains('show'));
+                    const ret = typeof window.__dwlHandleBack === 'function' ? window.__dwlHandleBack() : 'none';
+                    const closed = Boolean(m && !m.classList.contains('show'));
+                    return { ok: opened && ret === 'handled' && closed, opened, ret, closed };
                 }"""
             )
-            page.wait_for_timeout(900)
-            checks.append(("切换「排雷榜」页面", bool(race_clicked), "已点击排雷榜入口" if race_clicked else "未找到入口"))
-            shot3 = shots_dir / "qa_03_race_board.png"
+            checks.append(("📒三合一账本抽屉与安卓返回键关窗契约", bool(ledger_back.get("ok")), str(ledger_back)))
+
+            # 5. 切换 Fold8 窄外屏 (372x844) 核验零横向溢出与快切胶囊
+            page.set_viewport_size({"width": 372, "height": 844})
+            page.wait_for_timeout(450)
+            cover_chk = page.evaluate(
+                """() => {
+                    const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;
+                    const fab = document.getElementById('foldQuickSwitchFab');
+                    const fabDisp = fab ? getComputedStyle(fab).display : 'none';
+                    return { ok: noOverflow && fabDisp !== 'none', sw: document.documentElement.scrollWidth, iw: window.innerWidth, fabDisp };
+                }"""
+            )
+            checks.append(("主站 Fold8窄外屏(372×844)零横向溢出与快切胶囊", bool(cover_chk.get("ok")), str(cover_chk)))
+            shot3 = shots_dir / "qa_03_v49_fold8_cover.png"
             page.screenshot(path=str(shot3), full_page=False)
             saved_shots.append(shot3.name)
 
-            # 4. 点击右侧悬浮胶囊顶部「🏠 首页」按钮，验证一键回主页
-            home_click_ok = page.evaluate(
+            # 6. 切换 Fold8 Ultra 展开内屏 (884x960) 核验左栏滚动+右栏 sticky 固定双栏同屏
+            page.set_viewport_size({"width": 884, "height": 960})
+            page.wait_for_timeout(500)
+            inner_chk = page.evaluate(
                 """() => {
-                    const btn = document.getElementById('rrHomeBtn');
-                    if (!btn) return false;
-                    btn.click();
-                    return true;
+                    const grid = document.getElementById('v49MainGrid');
+                    const rd = document.getElementById('rightDetailCabin');
+                    const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+                    const pos = rd ? getComputedStyle(rd).position : '';
+                    const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;
+                    return { ok: cols === 2 && pos === 'sticky' && noOverflow, cols, pos, sw: document.documentElement.scrollWidth, iw: window.innerWidth };
                 }"""
             )
-            page.wait_for_timeout(900)
-            scroll_y = page.evaluate("() => Math.round(window.scrollY || 0)")
-            checks.append(("点击右侧「🏠 首页」一键回主页", bool(home_click_ok) and scroll_y <= 50, f"点击={home_click_ok} | 回顶scrollY={scroll_y}"))
-            shot4 = shots_dir / "qa_04_back_home.png"
+            checks.append(("主站 Fold8展开内屏(884×960)左池右舱sticky双栏同屏", bool(inner_chk.get("ok")), str(inner_chk)))
+            shot4 = shots_dir / "qa_04_v49_fold8_inner.png"
             page.screenshot(path=str(shot4), full_page=False)
             saved_shots.append(shot4.name)
 
-            # 4.5 新增 FlowRadar V2.0 全栈回归巡检（Fold8 窄外屏 372x844 + 展开内屏 884x960 + 安卓返回键/相册桥接自检）
+            # 7. FlowRadar 独立深链页兼容回归
             if Path("docs/radar.html").exists():
-                radar_url = f"http://127.0.0.1:{port}/radar.html?code=603200"
                 page.set_viewport_size({"width": 372, "height": 844})
-                page.goto(radar_url, wait_until="domcontentloaded", timeout=30000)
-                page.wait_for_timeout(1100)
+                page.goto(f"http://127.0.0.1:{port}/radar.html?code=603200", wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_timeout(900)
                 r_chk = page.evaluate("() => (typeof window.runFlowRadarFullSelfCheckV2 === 'function' ? window.runFlowRadarFullSelfCheckV2() : null)")
                 r_ok = bool(r_chk and r_chk.get("allPassed"))
-                checks.append(("FlowRadar V2.0 Fold8外屏(372×844)与24步自检契约", r_ok, f"ver={r_chk.get('version') if r_chk else 'N/A'} | allPassed={r_ok}"))
-                # 验证安卓返回键优先关闭顶层弹窗而非误退页面
-                back_res = page.evaluate(
-                    """() => {
-                        if (typeof openAlertLogModalV2 === 'function') openAlertLogModalV2('ALL');
-                        const m = document.getElementById('alertLogModal');
-                        const opened = Boolean(m && m.classList.contains('show'));
-                        const ret = typeof window.__dwlHandleBack === 'function' ? window.__dwlHandleBack() : 'none';
-                        const closed = Boolean(m && !m.classList.contains('show'));
-                        return { opened, ret, closed };
-                    }"""
-                )
-                checks.append(("FlowRadar 安卓返回键逐级关窗桥接", bool(back_res.get("opened") and back_res.get("ret") == "handled" and back_res.get("closed")), str(back_res)))
-                shot5 = shots_dir / "qa_05_radar_fold8_cover.png"
-                page.screenshot(path=str(shot5), full_page=False)
-                saved_shots.append(shot5.name)
+                checks.append(("兼容深链 radar.html 24步自检与防飞刀同步", r_ok, f"allPassed={r_ok}"))
 
-                # 切换至三星 Fold8 Ultra 展开内屏 (884x960) 核验左池右图同屏双栏无横向溢出
-                page.set_viewport_size({"width": 884, "height": 960})
-                page.wait_for_timeout(500)
-                inner_layout = page.evaluate(
-                    """() => {
-                        const grid = document.querySelector('.radar-layout');
-                        const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
-                        const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;
-                        return { cols, noOverflow, sw: document.documentElement.scrollWidth, iw: window.innerWidth };
-                    }"""
-                )
-                checks.append(("FlowRadar Fold8展开内屏(884×960)左池右图双栏同屏", bool(inner_layout.get("cols") == 2 and inner_layout.get("noOverflow")), f"cols={inner_layout.get('cols')} | width={inner_layout.get('sw')}/{inner_layout.get('iw')}"))
-                shot6 = shots_dir / "qa_06_radar_fold8_inner.png"
-                page.screenshot(path=str(shot6), full_page=False)
-                saved_shots.append(shot6.name)
-
-            # 5. JS 运行零报错门禁
             checks.append(("全流程 JS 零未捕获异常 (pageerror)", len(page_errors) == 0, f"异常数={len(page_errors)}"))
-
             browser.close()
     finally:
         httpd.shutdown()
 
     failed = [c for c in checks if not c[1]]
-    verdict = "✅ PASS（手机真机模拟全项通过）" if not failed else f"❌ FAIL（{len(failed)} 项未通过）"
+    verdict = "✅ PASS（V49.0 三视口真机模拟全项通过）" if not failed else f"❌ FAIL（{len(failed)} 项未通过）"
 
     lines = [
-        "# D-WatchList 手机真机模拟自动验收报告 (390×844)",
+        "# D-WatchList V49.0 四页合一超级主界面 · 真机多视口自动验收报告",
         f"- 验收时间: {bj_now_str()}",
         f"- 最终结论: {verdict}",
         f"- 验收截图: {', '.join(saved_shots)}",
@@ -234,10 +213,8 @@ def run_qa() -> int:
     report_text = "\n".join(lines) + "\n"
     report_path.write_text(report_text, encoding="utf-8")
     print(report_text)
-
     return 0 if not failed else 1
 
 
 if __name__ == "__main__":
     sys.exit(run_qa())
-

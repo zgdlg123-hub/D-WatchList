@@ -4485,7 +4485,7 @@ def main():
         _data_sz = os.path.getsize(DATA_OUT) if os.path.isfile(DATA_OUT) else 0
         _html_check_str = open(HTML_OUT, "r", encoding="utf-8", errors="ignore").read(2500000) if _html_sz > 0 else ""
         _has_unreplaced = ("__INITIAL_DATA_JSON__" in _html_check_str) or ("__REPO_FULL_NAME__" in _html_check_str)
-        _has_v472_dom = ("v476StickyDualBar" in _html_check_str and "v476HoldDisciplineBar" in _html_check_str and "V48.0" in _html_check_str)
+        _has_v472_dom = ("v49TopShell" in _html_check_str and "liveAlertRiskCabin" in _html_check_str and "dualRowFilterCabin" in _html_check_str and "rightDetailCabin" in _html_check_str and "V49.0" in _html_check_str)
         _audit_snip = ""
         if os.path.isfile(v98.AUDIT_GATE_LAST_PATH):
             try:
@@ -4502,10 +4502,10 @@ def main():
             f"仓库标识      : {GITHUB_REPO or '(本地/未注入)'}",
             "----------------------------------------------------------------",
             "【1. 静态网页编译与缓存穿透自检】",
-            f"  docs/index.html 体积 : {_html_sz / 1024:.1f} KB ({'✅ 正常' if _html_sz > 500000 else '❌ 异常偏小'})",
+            f"  docs/index.html 体积 : {_html_sz / 1024:.1f} KB ({'✅ 正常(已清2MB旧僵尸)' if _html_sz > 250000 else '❌ 异常偏小'})",
             f"  docs/data.json  体积 : {_data_sz / 1024:.1f} KB | 总入池行数: {len(rows)} 只",
             f"  模板占位符替换完整性 : {'❌ 发现未替换占位符!' if _has_unreplaced else '✅ 100% 替换干净'}",
-            f"  V47.6 新界面DOM就绪  : {'✅ 双排吸顶工具栏(v476StickyDualBar) + 持仓纪律栏 + 真2x2四宫格 + 精炼右胶囊已编译写入' if _has_v472_dom else '⚠️ 未检出V47.6标记'}",
+            f"  V49.0 超级主界面就绪 : {'✅ 顶栏(v49TopShell) + 常驻提醒风控舱 + 双排条件池 + 左2行卡右全能详情舱已编译写入' if _has_v472_dom else '⚠️ 未检出V49.0标记'}",
             "----------------------------------------------------------------",
             "【2. 纯三线选股与盘口状态快照】",
             f"  交易基准日 : {trade_date} | 时段: {time_phase} | 上证: {state_obj.get('sh_close')} ({state_obj.get('sh_pct')}%)",

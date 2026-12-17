@@ -5357,11 +5357,26 @@ function classifyRealtimeIntent(entry) {
     };
   }
 
-  // 2) 💎 深水/跌停真撬板抢筹（4重 AND 硬核铁证全过）
-  if ((touchedDt || lowPct <= -6.5) && reboundLow >= minRebReq && !hasBadNews && !rec.isPassiveTrap && (slope5 >= 6.5 || (outerRatio >= 50 && rec.actW > 0)) && q.px > q.low * (1 + minRebReq / 100)) {
+  // 2) 💎 深水/跌停真撬板抢筹（V49.0 四道防飞刀铁闸：60日涨>=45%或高位破位一票否决 + 近套<=16%距首压>=6% + 站上VWAP且外盘>=52%&主动净买>0）
+  const _ancRaw = RADAR.anchorMap ? RADAR.anchorMap[entry.code] : null;
+  const _g60Val = Number((_ancRaw && _ancRaw.g60) || 0);
+  const _ov05Val = Number((_ancRaw && _ancRaw.ov05) != null ? _ancRaw.ov05 : 14);
+  const _ma5Val = Number((_ancRaw && _ancRaw.ma5) || 0), _ma10Val = Number((_ancRaw && _ancRaw.ma10) || 0);
+  const _resVal = Number((_ancRaw && _ancRaw.res) || (q.px * 1.038));
+  const _netSpaceVal = (q.px > 0 && _resVal > q.px) ? ((_resVal - q.px) / q.px * 100) : 0;
+  const _isHighRetreatKnife = Boolean(_g60Val >= 45.0 || (_ma5Val > 0 && _ma10Val > 0 && preC < _ma5Val * 0.98 && preC < _ma10Val * 0.98 && _g60Val >= 25));
+  if ((touchedDt || lowPct <= -6.5) && _isHighRetreatKnife) {
+    return {
+      code: "FAKE_PRY_TRAP", side: "BAN", tone: "ban",
+      badge: "☠️ 高位退潮开板钓鱼·严禁接刀",
+      reason: "近60日累计已涨+" + _g60Val.toFixed(1) + "%或高位破MA5·MA10退潮，一票否决一切水下撬板与暗吸！",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: true, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
+    };
+  }
+  if ((touchedDt || lowPct <= -6.5) && reboundLow >= minRebReq && !hasBadNews && !rec.isPassiveTrap && !_isHighRetreatKnife && _ov05Val <= 16.0 && _netSpaceVal >= 6.0 && q.vwap > 0 && q.px >= q.vwap && outerRatio >= 52.0 && rec.actW > 0 && q.px > q.low * (1 + minRebReq / 100)) {
     return {
       code: "PRY_LIMIT_BUY", side: "BUY", tone: "buy",
-      badge: "💎 深水真撬板抢筹(已拉+" + reboundLow.toFixed(1) + "%)",
+      badge: "💎 深水真撬板站均线(已拉+" + reboundLow.toFixed(1) + "%)",
       reason: "触及深水" + q.low.toFixed(2) + "后真金主动向上扫单拉起+" + reboundLow.toFixed(1) + "%，外盘主买占" + outerRatio.toFixed(0) + "%，5分抢筹斜率" + fmtPct(slope5, 1) + "（破今日低点无条件止损）！",
       brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
@@ -5477,7 +5492,7 @@ function classifyRealtimeIntent(entry) {
       brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: true, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
     };
   }
-  if (!isTailSneakTime && !_bclNow.entryLocked && q.chg >= -5.5 && q.chg <= 1.2 && vsVwap >= -0.12 && reboundLow >= 0.8 && !hasBadNews && outerRatio >= 49.5 && (slope15 >= 4.5 || darkW >= 250 || broadW >= 350 || wallPressAbsorb)) {
+  if (!isTailSneakTime && !_bclNow.entryLocked && !_isHighRetreatKnife && _ov05Val <= 16.0 && _netSpaceVal >= 6.0 && q.chg >= -5.5 && q.chg <= 1.2 && q.vwap > 0 && q.px >= q.vwap && reboundLow >= 0.8 && !hasBadNews && outerRatio >= 52.0 && rec.actW > 0 && (slope15 >= 4.5 || darkW >= 250 || broadW >= 350 || wallPressAbsorb)) {
     return {
       code: "DIP_DARK_SUCK", side: "BUY", tone: "buy",
       badge: (dAnc && dAnc.maSupportHit) ? "🟢 日线均线支撑+水下暗吸共振" : (wallPressAbsorb ? "🟢 压单暗吸·吃货上车" : "🟢 水下暗吸·企稳上车"),
@@ -5698,7 +5713,14 @@ async function scanMarketAnomalies(kind) {
       const actW = q.activeNetWan != null ? q.activeNetWan : 0;
       const rebReal = q.low > 0 ? ((q.px - q.low) / q.low * 100) : x.reb;
 
-      if (!isSealedDt && rebReal >= minReb && (outR >= 47.0 || x.sp5 >= 0.6) && (actW > -500 || x.mainW > 0)) {
+      const _ancP = RADAR.anchorMap ? RADAR.anchorMap[x.code] : null;
+      const _g60P = Number((_ancP && _ancP.g60) || 0);
+      const _ov05P = Number((_ancP && _ancP.ov05) != null ? _ancP.ov05 : 18);
+      const _resP = Number((_ancP && _ancP.res) || (q.px * 1.038));
+      const _spaceP = (q.px > 0 && _resP > q.px) ? ((_resP - q.px) / q.px * 100) : 0;
+      const _ma5P = Number((_ancP && _ancP.ma5) || 0), _ma10P = Number((_ancP && _ancP.ma10) || 0);
+      const _retreatKnifeP = Boolean(_g60P >= 45.0 || (_ma5P > 0 && _ma10P > 0 && q.preC < _ma5P * 0.98 && q.preC < _ma10P * 0.98 && _g60P >= 25));
+      if (!isSealedDt && !_retreatKnifeP && _ov05P <= 16.0 && _spaceP >= 6.0 && q.vwap > 0 && q.px >= q.vwap && rebReal >= minReb && outR >= 52.0 && actW > 0) {
         truePryList.push({
           code: x.code, name: x.name, px: q.px, chg: q.chg,
           reb: rebReal, outR, actW, bookBroadW: x.bookBroadW, mainW: x.mainW, sp5: x.sp5
@@ -6823,9 +6845,8 @@ async function bootRadar() {
 
   await pollAllNow("once");
 
-  if (typeof renderPostMarketHunterCardV2 === "function") renderPostMarketHunterCardV2(false); RADAR.pollTimer = setInterval(() => {
-    if (RADAR.autoPoll && !document.hidden) pollAllNow(false);
-  }, 4000);
+  if (typeof renderPostMarketHunterCardV2 === "function") renderPostMarketHunterCardV2(false);
+  syncTradingClockPowerState(false);
 }
 
 // ==================== 九、Step 18~21：盘后猎手溢价自检 × 字段契约巡检 × 预警日志持久化 × M1+情绪总闸联防 ====================

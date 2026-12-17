@@ -1198,7 +1198,7 @@ function buildPrecomputedCyqBase(histBars, anchorLastBar, floatMvYi) {
   const refPx = histBars[histBars.length - 1].c;
   const avgV20 = histBars.slice(Math.max(0, histBars.length - 20)).reduce((a, b) => a + b.v, 0) / Math.min(20, histBars.length);
   const capEst = floatMvYi > 0 ? (floatMvYi * 1e8 / Math.max(refPx, 0.01) / 100) : Math.max(avgV20 * 35, 1);
-  const chips = usePre ? Float64Array.from(optPreBase.baseChips) : new Float64Array(bins);
+  const chips = new Float64Array(bins);
   for (let i = 0; i < histBars.length; i++) {
     const bBar = histBars[i];
     const tRaw = bBar.tr > 0 ? (bBar.tr / 100) : (bBar.v / Math.max(capEst, 1));
@@ -1381,7 +1381,7 @@ function computeCYQAtIndex(bars, endIdx, floatMvYi, optPreBase) {
 
   const avgV20 = slice.slice(Math.max(0, n - 20)).reduce((a, b) => a + b.v, 0) / Math.min(20, n);
   const capEst = floatMvYi > 0 ? (floatMvYi * 1e8 / Math.max(curPx, 0.01) / 100) : Math.max(avgV20 * 35, 1);
-  const chips = new Float64Array(bins);
+  const chips = usePre ? Float64Array.from(optPreBase.baseChips) : new Float64Array(bins);
   for (let i = 0; i < n; i++) {
     if (usePre && i < n - 1) i = n - 1; const bBar = slice[i];
     const tRaw = bBar.tr > 0 ? (bBar.tr / 100) : (bBar.v / Math.max(capEst, 1));

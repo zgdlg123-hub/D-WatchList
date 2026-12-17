@@ -36,18 +36,19 @@ def main() -> int:
     else:
         html_size = html_path.stat().st_size
         stats.append(f"docs/index.html 体积: {html_size // 1024} KB")
-        if html_size < 300 * 1024:
-            errors.append(f"docs/index.html 体积异常过小 ({html_size // 1024} KB < 300 KB)，疑似编译截断")
+        if html_size < 200 * 1024:
+            errors.append(f"docs/index.html 体积异常过小 ({html_size // 1024} KB < 200 KB)，疑似编译截断")
         else:
             html_text = html_path.read_text(encoding="utf-8", errors="replace")
             tail_low = html_text[-1200:].lower()
             if "</html>" not in tail_low:
                 errors.append("docs/index.html 尾部缺少 </html> 闭合标签，疑似写入中断")
             required_markers = [
-                ("v476StickyDualBar", "V47.6 双排吸顶工具栏"),
-                ("v476HoldDisciplineBar", "V47.6 持仓纪律通知栏"),
-                ("v473RightRail", "右侧悬浮导航胶囊"),
-                ("rrHomeBtn", "右侧一键回首页按钮"),
+                ("v49TopShell", "V49.0 极简高密度主控顶栏"),
+                ("liveAlertRiskCabin", "第二顺位常驻实时提醒与持仓风控舱"),
+                ("dualRowFilterCabin", "第三顺位双排条件总池筛选舱"),
+                ("v49MainGrid", "第四顺位双栏独立视口"),
+                ("rightDetailCabin", "右栏一屏固定全能详情舱"),
             ]
             for marker, label in required_markers:
                 if marker not in html_text:
