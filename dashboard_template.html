@@ -450,7 +450,7 @@
     .prog-seg.seg-half { background: #f59e0b; }
     .prog-seg.seg-res  { background: #0ea5e9; border-radius: 0 999px 999px 0; }
     .prog-tick {
-      position: absolute; top: -3px; bottom: -3px; width: 2px; background: rgba(255,255,255,0.85);
+      position: absolute; top: 0; bottom: 0; width: 0; background: transparent;
       pointer-events: none; z-index: 2;
     }
     .prog-tick-lbl {
@@ -470,14 +470,14 @@
     .prog-thumb.zone-half { background: #fbbf24; box-shadow: 0 0 12px #fbbf24, 0 0 4px #fff; z-index: 4; }
     .prog-thumb.zone-res  { background: #38bdf8; box-shadow: 0 0 12px #38bdf8, 0 0 4px #fff; z-index: 4; }
     .ord-box.ord-hit { border-color: var(--gold) !important; box-shadow: 0 0 10px rgba(248,207,92,0.38); background: rgba(248,207,92,0.09); }
-    .micro4-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
+    .micro4-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
     .micro4-card {
       background: var(--inset); border: 1px solid var(--border-sub); border-radius: 9px;
-      padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
+      padding: 7px 9px; display: flex; flex-direction: column; gap: 3px; min-width: 0;
     }
-    .micro4-k { font-size: 9.8px; font-weight: 800; color: var(--txt-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .micro4-v { font-size: 13.2px; font-weight: 900; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .micro4-s { font-size: 9.8px; font-weight: 700; color: var(--txt-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .micro4-k { font-size: 10.4px; font-weight: 800; color: var(--txt-3); white-space: normal; word-break: break-word; line-height: 1.3; }
+    .micro4-v { font-size: 13.4px; font-weight: 900; color: var(--txt-1); white-space: normal; word-break: break-word; line-height: 1.28; }
+    .micro4-s { font-size: 10.2px; font-weight: 700; color: var(--txt-3); white-space: normal; word-break: break-word; line-height: 1.32; }
     .space-layer-bar {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 8px;
       background: var(--inset); border: 1px solid var(--border-sub); border-radius: 9px; font-size: 10.6px;
@@ -488,7 +488,6 @@
     .zoom-modal-card { width: 96vw !important; max-width: 1320px !important; height: 88vh; display: flex; flex-direction: column; }
     #chZoomCanvas { flex: 1; width: 100%; min-height: 360px; }
     @media (max-width: 600px) {
-      .micro4-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .prog-tick-lbl { display: none; }
       .zoom-modal-card { width: 98vw !important; height: 84vh; padding: 10px !important; }
     }
@@ -871,7 +870,7 @@
             <div class="ch-tabs">
               <button type="button" class="ch-tab active" data-ltab="fs" onclick="switchLeftMainChartTab('fs')">⚡三联分时</button>
               <button type="button" class="ch-tab" data-ltab="dk" onclick="switchLeftMainChartTab('dk')">🕯️前复权日K</button>
-              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">🌊30日曲线</button>
+              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">🌊15日曲线</button>
               <button type="button" class="ch-tab" data-ltab="quad" onclick="switchLeftMainChartTab('quad')">🧩四图六灯</button>
             </div>
             <div style="display:flex;align-items:center;gap:5px;"><span style="font-size:10.4px;font-weight:800;color:var(--txt-3);" id="leftChartSubNote">两阶段竞速就绪</span><button type="button" class="pill-btn" id="btnZoomLeftChart" onclick="openChartZoomModalV49('left')" title="全屏高清放大看图">🔍放大</button></div>
@@ -2939,7 +2938,19 @@ function computeUnifiedScore100(code) {
   // 生成 3 句话大白话总评
   const vwapWord = (px > 0 && vwap > 0) ? (px >= vwap ? `稳站均价黄线(${vwap.toFixed(2)})上方` : `处于均价黄线(${vwap.toFixed(2)})水下`) : "待开盘合成均价线";
   const line1Flow = `① <b>盘口真资金</b>：现价${vwapWord}，外盘主动买占比 <b>${outerR.toFixed(1)}%</b>（主动净差 ${actW >= 0 ? "+" : ""}${Math.round(actW)}万），${lw.label}（明盘${mingW >= 0 ? "+" : ""}${Math.round(mingW)}万 / 四源校准暗盘${calDarkW >= 0 ? "+" : ""}${Math.round(calDarkW)}万）。`;
-  const line2Space = `② <b>筹码与压力</b>：300日获利盘 <b>${winner.toFixed(1)}%</b>，近0~5%套牢盘 <b>${ov05.toFixed(1)}%</b>（${ov05 <= 16 ? "上方轻套畅通" : "上方套牢偏重"}），距3.8%第一因果压力位(${resPx > 0 ? resPx.toFixed(2) : "--"})真实空间 <b>${distRes >= 0 ? "+" : ""}${distRes.toFixed(1)}%</b>${row.is_loss ? "（⚠️财报亏损股，注意仓位控制）" : ""}。`;
+  const sup010 = Number((cyq && cyq.sup010Pct) ?? (row.deep_audit && row.deep_audit.sup010_pct) ?? -1);
+  const mainPeakPx = Number((cyq && cyq.mainPeakPx) ?? (row.deep_audit && row.deep_audit.main_peak_px) ?? 0);
+  const peakDiffPct = (px > 0 && mainPeakPx > 0) ? ((mainPeakPx - px) / px) * 100 : null;
+  const supEval = sup010 >= 0
+    ? (sup010 >= 35 ? "下方筹码扎实托底" : (sup010 >= 18 ? "下方筹码承接尚可" : "下方筹码偏松"))
+    : (winner >= 55 ? "下方获利托底较厚" : (winner >= 30 ? "下方筹码承接中性" : "下方筹码托底偏薄"));
+  const peakNote = (peakDiffPct !== null)
+    ? (peakDiffPct <= 0.5 ? `·主筹峰${mainPeakPx.toFixed(2)}(${peakDiffPct.toFixed(1)}%)` : `·主筹峰在上方${mainPeakPx.toFixed(2)}(+${peakDiffPct.toFixed(1)}%)`)
+    : "";
+  const belowChipStr = sup010 >= 0
+    ? `下方0~10%支撑筹码 <b>${sup010.toFixed(1)}%</b>（${supEval}${peakNote}）`
+    : `下方支撑（${supEval}${peakNote}）`;
+  const line2Space = `② <b>筹码与压力</b>：300日获利盘 <b>${winner.toFixed(1)}%</b>，${belowChipStr}；近0~5%套牢盘 <b>${ov05.toFixed(1)}%</b>（${ov05 <= 16 ? "上方轻套畅通" : "上方套牢偏重"}），距3.8%第一因果压力位(${resPx > 0 ? resPx.toFixed(2) : "--"})真实空间 <b>${distRes >= 0 ? "+" : ""}${distRes.toFixed(1)}%</b>${row.is_loss ? "（⚠️财报亏损股，注意仓位控制）" : ""}。`;
 
   let line3Action = "";
   let condTag = "🩺看诊观察";
@@ -5272,29 +5283,34 @@ async function renderActiveLeftMainChartV49(code) {
   }
 
   if (V49.leftChartTab === "d30") {
-    const s30 = bars.slice(-30);
-    const d30Dates = s30.map(b => String(b[0]).slice(5));
-    const closes = s30.map(b => b[2]);
+    const s15 = bars.slice(-15);
+    const d15Dates = s15.map(b => String(b[0]).slice(5));
+    const closes = s15.map(b => b[2]);
     let cumFlow = 0;
-    const flowCurve = s30.map((b, i) => {
-      const prev = i > 0 ? s30[i - 1][2] : b[1];
+    const flowCurve = s15.map((b, i) => {
+      const prev = i > 0 ? s15[i - 1][2] : b[1];
       const dir = b[2] >= prev ? 1 : -0.85;
       cumFlow += dir * (Number(b[6] || 0) / 1e7 || Number(b[5] || 0) / 1e4);
       return Number(cumFlow.toFixed(1));
     });
-    if (noteEl) noteEl.textContent = "30日连续趋势与累计能量潮共振曲线";
+    if (noteEl) noteEl.textContent = "15日连续趋势与累计能量潮共振曲线";
     ch.setOption({
       animation: false,
-      tooltip: { trigger: "axis" },
-      grid: { left: 46, right: 44, top: 20, bottom: 26 },
-      xAxis: { type: "category", data: d30Dates, axisLabel: { fontSize: 10, color: "#94a3b8" } },
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: "rgba(12,15,23,0.94)",
+        borderColor: "rgba(248,207,92,0.45)",
+        textStyle: { color: "#fbf8f0", fontSize: 11 }
+      },
+      grid: { left: 46, right: 44, top: 20, bottom: 28 },
+      xAxis: { type: "category", data: d15Dates, axisLabel: { fontSize: 10, color: "#94a3b8", interval: "auto", hideOverlap: true } },
       yAxis: [
         { type: "value", scale: true, splitLine: { lineStyle: { color: "rgba(148,163,184,0.11)" } }, axisLabel: { fontSize: 10, color: "#fbf8f0" } },
         { type: "value", scale: true, splitLine: { show: false }, axisLabel: { fontSize: 10, color: "#22e58b" } }
       ],
       series: [
-        { name: "30日收盘价", type: "line", yAxisIndex: 0, data: closes, smooth: true, lineStyle: { width: 2.2, color: "#f8cf5c" }, areaStyle: { color: "rgba(248,207,92,0.10)" } },
-        { name: "30日累计资金动量", type: "line", yAxisIndex: 1, data: flowCurve, smooth: true, lineStyle: { width: 1.8, color: "#22e58b" } }
+        { name: "15日收盘价", type: "line", yAxisIndex: 0, data: closes, smooth: true, lineStyle: { width: 2.2, color: "#f8cf5c" }, areaStyle: { color: "rgba(248,207,92,0.10)" } },
+        { name: "15日累计资金动量", type: "line", yAxisIndex: 1, data: flowCurve, smooth: true, lineStyle: { width: 1.8, color: "#22e58b" } }
       ]
     }, true);
     return;
@@ -5394,11 +5410,20 @@ function renderRight300dCyqChartV49(code) {
   const curIdx = findNearestIdx(curPx);
   const resIdx = findNearestIdx(cyq.firstResPx);
 
+  const nearResCur = Math.abs(resIdx - curIdx) <= 10;
+  const resLblPos = resIdx >= curIdx ? "insideEndTop" : "insideEndBottom";
+  const curLblPos = nearResCur ? "insideMiddleBottom" : (resIdx >= curIdx ? "insideEndBottom" : "insideEndTop");
+  const peakLblPos = (peakIdx >= curIdx && Math.abs(peakIdx - curIdx) <= 8) ? "insideStartTop" : (peakIdx < curIdx && Math.abs(peakIdx - curIdx) <= 8 ? "insideStartBottom" : "insideStartTop");
+  const lblPill = { backgroundColor: "rgba(10,14,22,0.88)", padding: [2, 5], borderRadius: 4, distance: [0, 4] };
+
   ch.setOption({
     animation: false,
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
+      backgroundColor: "rgba(12,15,23,0.94)",
+      borderColor: "rgba(248,207,92,0.45)",
+      textStyle: { color: "#fbf8f0", fontSize: 11 },
       formatter: (params) => {
         const p = params && params[0];
         if (!p) return "";
@@ -5409,7 +5434,7 @@ function renderRight300dCyqChartV49(code) {
         return `价位 <b>${pxVal.toFixed(2)} 元</b>（距现价 <b>${pctVal >= 0 ? "+" : ""}${pctVal.toFixed(1)}%</b>）<br/>筹码密度：<b>${Number(p.value).toFixed(2)}%</b><br/>筹码性质：${nature}`;
       }
     },
-    grid: { left: 82, right: 14, top: 12, bottom: 20 },
+    grid: { left: 82, right: 14, top: 18, bottom: 22 },
     xAxis: { type: "value", splitLine: { lineStyle: { color: "rgba(148,163,184,0.1)" } }, axisLabel: { fontSize: 9, color: "#94a3b8" } },
     yAxis: { type: "category", data: yLabels, axisLabel: { fontSize: 9, color: "#94a3b8", interval: 14 } },
     series: [{
@@ -5419,9 +5444,9 @@ function renderRight300dCyqChartV49(code) {
       markLine: {
         symbol: "none",
         data: [
-          { yAxis: curIdx, lineStyle: { color: "#f8cf5c", width: 1.7 }, label: { formatter: "现价 " + curPx.toFixed(2) + " (0.0%)", position: "insideEndTop", color: "#f8cf5c", fontSize: 10 } },
-          { yAxis: peakIdx, lineStyle: { color: "#a855f7", type: "dotted", width: 1.3 }, label: { formatter: "主筹峰 " + (cyq.prices[peakIdx] || 0).toFixed(2) + " (" + (yPcts[peakIdx] >= 0 ? "+" : "") + (yPcts[peakIdx] || 0).toFixed(1) + "%)", position: "insideStartTop", color: "#d8b4fe", fontSize: 9.5 } },
-          { yAxis: resIdx, lineStyle: { color: "#38bdf8", type: "dashed", width: 1.5 }, label: { formatter: "3.8%首压 " + cyq.firstResPx.toFixed(2) + " (+" + (curPx > 0 ? (((cyq.firstResPx - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: "insideEndBottom", color: "#38bdf8", fontSize: 10 } }
+          { yAxis: curIdx, lineStyle: { color: "#f8cf5c", width: 1.7 }, label: Object.assign({ formatter: "现价 " + curPx.toFixed(2) + " (0.0%)", position: curLblPos, color: "#f8cf5c", fontSize: 10 }, lblPill) },
+          { yAxis: peakIdx, lineStyle: { color: "#a855f7", type: "dotted", width: 1.3 }, label: Object.assign({ formatter: "主筹峰 " + (cyq.prices[peakIdx] || 0).toFixed(2) + " (" + (yPcts[peakIdx] >= 0 ? "+" : "") + (yPcts[peakIdx] || 0).toFixed(1) + "%)", position: peakLblPos, color: "#d8b4fe", fontSize: 9.5 }, lblPill) },
+          { yAxis: resIdx, lineStyle: { color: "#38bdf8", type: "dashed", width: 1.5 }, label: Object.assign({ formatter: "3.8%首压 " + cyq.firstResPx.toFixed(2) + " (+" + (curPx > 0 ? (((cyq.firstResPx - curPx) / curPx) * 100).toFixed(1) : "0.0") + "%)", position: resLblPos, color: "#38bdf8", fontSize: 10 }, lblPill) }
         ]
       }
     }]
@@ -6292,13 +6317,14 @@ function collectStockExportItemV49(code) {
   const darkW = Number(qt.calDarkWan ?? (row.lw_3layer && row.lw_3layer.ap_wan) ?? 0);
   const vwap = Number(qt.vwap || row.live_vwap || px);
   const ov05 = Number((cyq && cyq.ov05Pct) ?? anc.ov05 ?? row.ov05_pct ?? 15);
+  const sup010 = Number((cyq && cyq.sup010Pct) ?? (row.deep_audit && row.deep_audit.sup010_pct) ?? -1);
   const winner = Number((cyq && cyq.winnerPct) ?? row.winner ?? 55);
   const scr = Number((cyq && cyq.scr) ?? anc.scr ?? row.scr ?? 18);
   const resPx = Number((cyq && cyq.firstResPx) || rul.fullPx || (px * 1.038));
   const distRes = px > 0 && resPx > 0 ? ((resPx - px) / px) * 100 : 6.0;
   return {
     code: c, name: nm, board, ind, px, prevC, chg, vwap,
-    outR, actW, mingW, darkW, ov05, winner, scr, resPx, distRes,
+    outR, actW, mingW, darkW, ov05, sup010, winner, scr, resPx, distRes,
     sc, rul, cyq
   };
 }
@@ -6332,7 +6358,7 @@ function buildExportTextV49(scope, mode) {
       `   - 入选条件：${it.sc.condTag} ｜ 当下动作：${it.sc.actTag}`,
       `   - 四要素尺：低吸/成本锚 ${it.rul.anchorPx > 0 ? it.rul.anchorPx.toFixed(2) : "--"} ｜ 止损线 ${it.rul.stopPx > 0 ? it.rul.stopPx.toFixed(2) : "--"} ｜ 卖半价 ${it.rul.halfPx > 0 ? it.rul.halfPx.toFixed(2) : "--"} ｜ 首压/全清 ${it.rul.fullPx > 0 ? it.rul.fullPx.toFixed(2) : "--"}`,
       `   - 资金对账：均价黄线 ${it.vwap > 0 ? it.vwap.toFixed(2) : "--"} · 外盘主动比 ${it.outR.toFixed(1)}%(净差${it.actW >= 0 ? "+" : ""}${Math.round(it.actW)}万) · 明盘${it.mingW >= 0 ? "+" : ""}${Math.round(it.mingW)}万 / 四源校准暗盘${it.darkW >= 0 ? "+" : ""}${Math.round(it.darkW)}万`,
-      `   - 筹码结论：300日获利盘 ${it.winner.toFixed(1)}% · 近0~5%套牢 ${it.ov05.toFixed(1)}% · SCR ${it.scr.toFixed(1)} · 距3.8%因果首压 ${it.distRes >= 0 ? "+" : ""}${it.distRes.toFixed(1)}%`,
+      `   - 筹码结论：300日获利盘 ${it.winner.toFixed(1)}% · ${it.sup010 >= 0 ? "下方0~10%支撑 " + it.sup010.toFixed(1) + "% · " : ""}近0~5%套牢 ${it.ov05.toFixed(1)}% · SCR ${it.scr.toFixed(1)} · 距3.8%因果首压 ${it.distRes >= 0 ? "+" : ""}${it.distRes.toFixed(1)}%`,
       `   - 实战裁决：${it.sc.line3Action.replace(/<[^>]+>/g, "").replace(/^③\s*[^：]+：/, "")}`
     ].join("\n");
   });
@@ -6657,7 +6683,7 @@ async function buildExportCanvasDataUrlV49(scope, mode) {
   _cvRoundRect(ctx, 18, chY, leftW, chH, 12); ctx.fill();
   _cvRoundRect(ctx, 18 + leftW + 12, chY, rightW, chH, 12); ctx.fill();
 
-  const tabTitles = { fs: "⚡ 三联分时微结构", dk: "🕯️ 前复权日K & 12单字", d30: "🌊 30日趋势资金曲线", quad: "🧩 独立四图六灯" };
+  const tabTitles = { fs: "⚡ 三联分时微结构", dk: "🕯️ 前复权日K & 12单字", d30: "🌊 15日趋势资金曲线", quad: "🧩 独立四图六灯" };
   ctx.fillStyle = "#f8cf5c";
   ctx.font = `900 13px ${FONT}`;
   ctx.fillText(tabTitles[V49.leftChartTab] || "⚡ 实时主走势图", 32, chY + 24);
