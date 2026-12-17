@@ -1,7 +1,18 @@
 name: V28.3 三核实战选股与盯盘（超短圣杯 × 四核波段 × 首板纯锁）
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'dashboard_template.html'
+      - 'watch_dashboard.py'
+      - 'radar_rules_v1.json'
+      - 'strategy_rules.json'
+      - '.github/workflows/system.yml'
   schedule:
+    # 北京时间 09:20（UTC 01:20）：盘前竞价备战极速保鲜（抢在09:25集合竞价前就绪）
+    - cron: '20 1 * * 1-5'
     # 北京时间 09:35（UTC 01:35）：开盘定调极速保鲜
     - cron: '35 1 * * 1-5'
     # 北京时间 10:30（UTC 02:30）：早盘主升极速保鲜
@@ -110,6 +121,12 @@ jobs:
               EFF_DO_FORWARD="false"
               EFF_STAGE_LABEL="盘中极速保鲜(${EV_CRON})"
             fi
+          elif [ "${EV_NAME}" = "push" ]; then
+            EFF_RUN_MODE="watch_only"
+            EFF_FORCE_RECALC="false"
+            EFF_DO_WATCH="true"
+            EFF_DO_FORWARD="false"
+            EFF_STAGE_LABEL="代码发版即刻编译(push)"
           else
             if [ "${EFF_RUN_MODE}" = "watch_only" ] || [ "${EFF_RUN_MODE}" = "screen_and_watch" ]; then
               EFF_DO_WATCH="true"

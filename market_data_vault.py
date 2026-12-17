@@ -2284,7 +2284,7 @@ def sync_v30_lhb_tables(vault_dir: Path, backfill_6y: bool = False) -> tuple[int
                 "https://datacenter-web.eastmoney.com/api/data/v1/get"
                 f"?sortColumns=TRADE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=500&pageNumber={pg}"
                 "&reportName=RPT_ORGANIZATION_TRADE_DETAILS"
-                "&columns=SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,BUY_AMT,SELL_AMT,NET_BUY_AMT,ORG_BUY_TIMES,ORG_SELL_TIMES"
+                "&columns=SECURITY_CODE,TRADE_DATE,BUY_AMT,SELL_AMT,NET_BUY_AMT"
             )
             r = sess.get(url, headers=hdr, timeout=8.0)
             if r.status_code != 200:
@@ -2388,10 +2388,11 @@ def sync_v30_events_and_news(vault_dir: Path, backfill_6y: bool = False, include
             n_ev = _v30_merge_dedup_parquet(ev_path, pd.DataFrame(ev_rows), ["trade_date", "code", "event_type"], ["trade_date", "code"])
 
     # C) 每日归档财联社 + 东财 7x24 电报
+    import re as _re_mod
     today_ymd = bj_now().strftime("%Y-%m-%d")
     nw_rows = []
-    _neg_re = re.compile(r"立案|调查|退市|减持|暴雷|巨亏|预亏|监管函|违约|关税|出口管制|整顿")
-    _pos_re = re.compile(r"预增|回购|增持|中标|重大合同|政策利好|涨价|提价|获批|订单饱满")
+    _neg_re = _re_mod.compile(r"立案|调查|退市|减持|暴雷|巨亏|预亏|监管函|违约|关税|出口管制|整顿")
+    _pos_re = _re_mod.compile(r"预增|回购|增持|中标|重大合同|政策利好|涨价|提价|获批|订单饱满")
     try:
         r = sess.get("https://www.cls.cn/nodeapi/updateTelegraphList?app=CailianpressWeb&os=web&rn=100", headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.cls.cn/"}, timeout=5.0)
         for x in ((((r.json() or {}).get("data") or {}).get("roll_data")) or []):
