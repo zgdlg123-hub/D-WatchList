@@ -612,6 +612,28 @@ html[data-theme="apple_ios"] .cm-chip.gold, html[data-theme="capybara_lulu"] .cm
 .me-v.bad { color: var(--up); }
 .me-v.warn { color: var(--gold-2); }
 .me-s { font-size: 9.8px; color: var(--txt-2); margin-top: 2px; line-height: 1.32; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wc-pin {
+  background: transparent; border: 1px solid transparent; color: var(--txt-3);
+  border-radius: 6px; padding: 1px 4px; font-size: 11px; cursor: pointer; line-height: 1.2; opacity: 0.65;
+}
+.wc-pin:hover { opacity: 1; border-color: var(--border); }
+.wc-pin.on { opacity: 1; color: var(--gold-2); background: rgba(248, 207, 92, 0.14); border-color: rgba(248, 207, 92, 0.48); }
+.w-card.is-pinned { box-shadow: inset 2.5px 0 0 var(--gold); }
+.sort-sel {
+  background: var(--inset); color: var(--gold-2); border: 1px solid var(--border-hi);
+  border-radius: 999px; padding: 3px 9px; font-size: 10.6px; font-weight: 800; cursor: pointer; outline: none;
+}
+.bcl-pill {
+  font-size: 10.4px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.12); color: #6ee7b7;
+}
+.bcl-pill.half { border-color: rgba(248, 207, 92, 0.52); background: rgba(245, 158, 11, 0.13); color: var(--gold-2); }
+.bcl-pill.locked { border-color: rgba(148, 163, 184, 0.42); background: rgba(148, 163, 184, 0.12); color: var(--txt-2); }
+html[data-theme="apple_ios"] .bcl-pill,
+html[data-theme="capybara_lulu"] .bcl-pill { color: #065f46; background: #dcfce7; border-color: #4ade80; }
+html[data-theme="apple_ios"] .bcl-pill.half,
+html[data-theme="capybara_lulu"] .bcl-pill.half { color: #92400e; background: #fef3c7; border-color: #f59e0b; }
+
 html[data-theme="apple_ios"] .me-box.good,
 html[data-theme="capybara_lulu"] .me-box.good { background: #ecfdf5; border-color: #6ee7b7; }
 html[data-theme="apple_ios"] .me-box.bad,
@@ -655,7 +677,7 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
     <div class="hd-head">
       <div class="hd-title-wrap">
         <span class="hd-title">🎯 四大主力猎手作战台 · 3196只主板筹码空间尺联防</span>
-        <span id="hunterWinClockPill" class="hd-clock-pill num">⚡ 正在识别当值黄金击球窗…</span>
+        <span id="hunterWinClockPill" class="hd-clock-pill num">⚡ 正在识别当值黄金击球窗…</span><span id="buyClockLockPill" class="bcl-pill num">⏱️ 买点时钟锁：P1 10:15 / P2·P3 10:30</span>
       </div>
       <div class="hunter-btns">
         <button type="button" class="h-btn combo" onclick="scanMarketAnomalies('all4')" title="一次并发拉取沪深主板非ST异动池，联合四大主力猎手算子与日线筹码空间尺合流精验">🎯 四猎手全市场联扫</button>
@@ -718,7 +740,7 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
       <button type="button" class="ftab" id="ft_CUSTOM" onclick="setFilter('CUSTOM')">⭐ 自选加盯 (<span id="cnt_CUSTOM">0</span>)</button>
     </div>
     <div style="font-size:10.8px;color:var(--txt-3);font-weight:700;">
-      <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>双向防骗校准：水下剔假托单 × 水上剔伪点火</span><button type="button" class="btn-pill" style="padding:3px 8px;font-size:10.5px;" onclick="openRadarCopyModal('pool')">📋 导出全池/代码</button><button type="button" class="btn-pill" style="padding:3px 8px;font-size:10.5px;" onclick="jumpToDoctorFocus()">🩺 筹码深诊 ↗</button><a class="btn-pill" href="./forward.html?tab=ledger" style="padding:3px 8px;font-size:10.5px;text-decoration:none;">📒 实盘账本 ↗</a></span>
+      <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;"><select id="radarSortSel" class="sort-sel num" onchange="setRadarSortMode(this.value)" title="切换监控矩阵实时排序维度"><option value="SMART">📌 排序:钉住+急警优先</option><option value="SLOPE">📈 排序:15m资金斜率</option><option value="FLOW">💰 排序:校准主力净额</option><option value="CHG">🔥 排序:实时涨跌幅</option><option value="OUTER">⚡ 排序:外盘主动买比</option></select><button type="button" class="btn-pill" style="padding:3px 8px;font-size:10.5px;" onclick="openRadarCopyModal('pool')">📋 导出全池/代码</button><button type="button" class="btn-pill" style="padding:3px 8px;font-size:10.5px;" onclick="jumpToDoctorFocus()">🩺 筹码深诊 ↗</button><a class="btn-pill" href="./forward.html?tab=ledger" style="padding:3px 8px;font-size:10.5px;text-decoration:none;">📒 实盘账本 ↗</a></span>
     </div>
   </div>
 
@@ -864,7 +886,7 @@ const RADAR = {
   liveAlerts: [],
   lastSpokenMap: {},
   wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "", holidayDateDetected: "", auctionAmtMap: {}, auctionMapDate: "", _bgMicroRrIdx: 0, activeHunterKind: "", hunterScanSeq: 0, lastHunterHits: [], showSpaceOverlay: true, _chartStructSig: "", copyMode: "focus",
-  aucTrackMap: {}, aucTrackDate: "", _aucTrackSaveTimer: null, sectorThermoMap: {}, _sectorFetchTs: 0, _sectorFetching: false, sugTimer: null
+  aucTrackMap: {}, aucTrackDate: "", _aucTrackSaveTimer: null, sectorThermoMap: {}, _sectorFetchTs: 0, _sectorFetching: false, pinnedSet: new Set(), sortMode: "SMART", alertCooldownMap: {}, _audioCtx: null, sugTimer: null
 };
 
 const RADAR_IDB_NAME = "DWL_FLOW_RADAR_IDB_V13";
@@ -2476,6 +2498,7 @@ function batchAddHunterHits() {
 }
 
 function updateHunterDeckStatus() {
+  if (typeof syncBuyClockLockPillUi === 'function') syncBuyClockLockPillUi();
   const pill = document.getElementById("hunterWinClockPill");
   const ph = getTradingClockPhaseNow();
   const bj = new Date(Date.now() + 8 * 3600000);
@@ -4223,6 +4246,230 @@ function hydrateCrossModuleHoldingsCache(hiddenSet) {
   });
 }
 
+// ==================== 零·七、V2.0 第14~17步：分级冷却差异化语音 × 09:25~10:30买点时钟锁 × 14:35尾盘防偷袭增强 × 置顶钉住自定义排序 ====================
+const STORAGE_PIN_KEY = "DWL_FLOW_RADAR_PINS_V1";
+const STORAGE_SORT_KEY = "DWL_FLOW_RADAR_SORT_V1";
+
+function loadRadarPrefsStep17() {
+  try {
+    const pins = JSON.parse(localStorage.getItem(STORAGE_PIN_KEY) || "[]");
+    if (Array.isArray(pins)) RADAR.pinnedSet = new Set(pins.map(x => String(x || "").trim()).filter(isMainboardCode));
+  } catch (_) {}
+  try {
+    const sm = String(localStorage.getItem(STORAGE_SORT_KEY) || "SMART").trim();
+    if (["SMART", "SLOPE", "FLOW", "CHG", "OUTER"].includes(sm)) RADAR.sortMode = sm;
+    const sel = document.getElementById("radarSortSel");
+    if (sel) sel.value = RADAR.sortMode;
+  } catch (_) {}
+}
+
+function togglePinStock(code) {
+  const c = String(code || "").trim();
+  if (!c) return;
+  RADAR.pinnedSet = RADAR.pinnedSet || new Set();
+  if (RADAR.pinnedSet.has(c)) {
+    RADAR.pinnedSet.delete(c);
+    showToast("📌 已取消 " + c + " 置顶钉住");
+  } else {
+    RADAR.pinnedSet.add(c);
+    showToast("📌 已将 " + c + " 钉在监控矩阵最顶部");
+  }
+  try { localStorage.setItem(STORAGE_PIN_KEY, JSON.stringify(Array.from(RADAR.pinnedSet))); } catch (_) {}
+  renderWatchList();
+}
+
+function setRadarSortMode(modeVal) {
+  const m = String(modeVal || "SMART").trim();
+  if (!["SMART", "SLOPE", "FLOW", "CHG", "OUTER"].includes(m)) return;
+  RADAR.sortMode = m;
+  try { localStorage.setItem(STORAGE_SORT_KEY, m); } catch (_) {}
+  const box = document.getElementById("watchListBox");
+  if (box) box.dataset.listSig = "";
+  renderWatchList();
+}
+
+// 【第15步】V48.0 SSOT 买点时钟锁联动（P1首板 10:15 关窗 / P2跳空&P3起势 10:30 关窗）
+function inferEntryStrategyLineV2(entry) {
+  const t = String((entry && entry.tag) || "").toUpperCase();
+  if (t.includes("P1") || t.includes("首板")) return "P1";
+  if (t.includes("P2") || t.includes("跳空")) return "P2";
+  if (t.includes("P3") || t.includes("P4") || t.includes("起势") || t.includes("四核")) return "P3";
+  return "";
+}
+
+function evalBuyClockLockStateV2(entry, hmOpt) {
+  const ph = getTradingClockPhaseNow();
+  const bj = new Date(Date.now() + 8 * 3600000);
+  const p2 = n => String(n).padStart(2, "0");
+  const clkHm = p2(bj.getUTCHours()) + ":" + p2(bj.getUTCMinutes());
+  const hm = (hmOpt && /^\d{2}:\d{2}$/.test(hmOpt)) ? hmOpt : clkHm;
+  const toM = s => { const a = s.split(":"); return (+a[0]) * 60 + (+a[1]); };
+  const curM = toM(hm);
+  const p1Left = (10 * 60 + 15) - curM;
+  const p23Left = (10 * 60 + 30) - curM;
+  const inPre = hm < "09:25";
+  const p1Open = hm >= "09:25" && hm <= "10:15";
+  const p23Open = hm >= "09:25" && hm <= "10:30";
+
+  let globalCls = "bcl-pill locked";
+  let globalTxt = "🔒 低吸时钟锁(P1 10:15/P2·P3 10:30已关窗)";
+  if (!ph.isLiveSession) {
+    globalCls = "bcl-pill locked";
+    globalTxt = "⏱️ 买点时钟锁：P1 10:15 / P2·P3 10:30";
+  } else if (inPre) {
+    globalCls = "bcl-pill half";
+    globalTxt = "⏱️ 09:25开启三线买窗(P1 10:15/P2·P3 10:30)";
+  } else if (p1Open) {
+    globalCls = "bcl-pill";
+    globalTxt = "🟢 买窗全开(P1剩" + Math.max(0, p1Left) + "m · P2/P3剩" + Math.max(0, p23Left) + "m)";
+  } else if (p23Open) {
+    globalCls = "bcl-pill half";
+    globalTxt = "🟡 P1已关窗(10:15) · P2/P3买窗剩" + Math.max(0, p23Left) + "m";
+  }
+
+  const line = entry ? inferEntryStrategyLineV2(entry) : "";
+  const isHold = Boolean(entry && (entry.role === "HOLD" || Number(entry.holdCost) > 0));
+  let entryLocked = false;
+  let cutoffHm = "";
+  let entryBadge = "";
+  if (!isHold && line === "P1") {
+    cutoffHm = "10:15";
+    entryLocked = hm > "10:15" && hm <= "15:00";
+    entryBadge = entryLocked ? "🔒P1过10:15锁窗" : (p1Open ? ("🟢P1买窗剩" + Math.max(0, p1Left) + "m") : "⏱️P1锁10:15");
+  } else if (!isHold && (line === "P2" || line === "P3")) {
+    cutoffHm = "10:30";
+    entryLocked = hm > "10:30" && hm <= "15:00";
+    entryBadge = entryLocked ? ("🔒" + line + "过10:30锁窗") : (p23Open ? ("🟢" + line + "买窗剩" + Math.max(0, p23Left) + "m") : ("⏱️" + line + "锁10:30"));
+  }
+  return { hm, p1Open, p23Open, globalCls, globalTxt, line, cutoffHm, entryLocked, entryBadge };
+}
+
+function syncBuyClockLockPillUi() {
+  const el = document.getElementById("buyClockLockPill");
+  if (!el) return;
+  const st = evalBuyClockLockStateV2(null, "");
+  setClsIf(el, st.globalCls + " num");
+  setTxtIf(el, st.globalTxt);
+}
+
+// 【第16步】14:35~15:00 尾盘死水偷袭过滤增强算子
+function evalTailSneakDetailV2(entry, q, isTailSneakTime) {
+  if (!isTailSneakTime || !q || !(q.px > 0)) {
+    return { active: false, isDeadWaterSneak: false, tailJumpPct: 0, note: "" };
+  }
+  const preC = q.preC > 0 ? q.preC : q.px;
+  const s = (entry && entry.micro && Array.isArray(entry.micro.series)) ? entry.micro.series : [];
+  const preBars = s.filter(x => x.hm <= "14:32");
+  if (preBars.length >= 20) {
+    const anchor1430 = preBars[preBars.length - 1];
+    const preChg = ((anchor1430.px - preC) / preC) * 100;
+    const tailJumpPct = anchor1430.px > 0 ? (((q.px - anchor1430.px) / anchor1430.px) * 100) : 0;
+    const aboveCnt = preBars.filter(x => x.px >= (x.avg || x.px) * 0.999).length;
+    const aboveRatio = aboveCnt / preBars.length;
+    const tailAmtW = Math.max(0, (q.amtWan || anchor1430.cumAmtWan) - (anchor1430.cumAmtWan || 0));
+    const tailAmtShare = (q.amtWan > 0) ? (tailAmtW / q.amtWan * 100) : 0;
+    const isDeadWaterSneak = Boolean(tailJumpPct >= 1.65 && (preChg <= 1.8 || aboveRatio < 0.45));
+    return {
+      active: true,
+      isDeadWaterSneak,
+      preChg: Math.round(preChg * 100) / 100,
+      tailJumpPct: Math.round(tailJumpPct * 100) / 100,
+      tailAmtShare: Math.round(tailAmtShare * 10) / 10,
+      aboveRatio: Math.round(aboveRatio * 100),
+      note: isDeadWaterSneak
+        ? ("14:30前全天仅" + fmtPct(preChg, 1) + "(均线上占" + Math.round(aboveRatio * 100) + "%)属弱势死水，14:35后突拉+" + tailJumpPct.toFixed(1) + "%(占全天额" + tailAmtShare.toFixed(0) + "%)系典型花小钱做收盘价骗线")
+        : ("14:35后尾盘异动+" + tailJumpPct.toFixed(1) + "%(14:30前" + fmtPct(preChg, 1) + ")，尾盘半小时严禁空仓追隔夜")
+    };
+  }
+  const openPct = preC > 0 ? (((q.open || q.px) - preC) / preC * 100) : 0;
+  const deadGuess = Boolean(openPct <= 0.5 && q.chg >= 2.2 && (q.speed5m || 0) >= 1.3);
+  return {
+    active: true,
+    isDeadWaterSneak: deadGuess,
+    preChg: openPct,
+    tailJumpPct: q.speed5m || 0,
+    tailAmtShare: 0,
+    aboveRatio: 50,
+    note: deadGuess
+      ? ("平低开弱势震荡后在14:35尾盘急拉(5m涨速+" + (q.speed5m || 0).toFixed(1) + "%)，严防尾盘诱多套现")
+      : "处于14:35~15:00尾盘防偷袭守备窗，空仓不追尾盘留次日竞价确认"
+  };
+}
+
+// 【第14步】Web Audio 零依赖双调合成音 + 持仓/猎手/普通三级分级冷却引擎
+function playRadarSynthChimeV2(tier) {
+  if (!RADAR.voiceOn) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!RADAR._audioCtx) RADAR._audioCtx = new Ctx();
+    const ctx = RADAR._audioCtx;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    const notes = tier === "S_HOLD_SELL"
+      ? [{ f: 880, d: 0.11, t: 0 }, { f: 620, d: 0.14, t: 0.13 }, { f: 880, d: 0.12, t: 0.29 }]
+      : (tier === "A_BUY" ? [{ f: 523.25, d: 0.10, t: 0 }, { f: 783.99, d: 0.15, t: 0.12 }] : [{ f: 440, d: 0.09, t: 0 }]);
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = tier === "S_HOLD_SELL" ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      gain.gain.setValueAtTime(0.001, now + n.t);
+      gain.gain.exponentialRampToValueAtTime(tier === "S_HOLD_SELL" ? 0.16 : 0.09, now + n.t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.02);
+    });
+  } catch (_) {}
+}
+
+function evalAlertCooldownAndVoicePlanV2(entry, intent) {
+  const q = (entry && entry.quote) || {};
+  const isHold = Boolean(entry && (entry.role === "HOLD" || Number(entry.holdCost) > 0));
+  const isSellOrBan = intent.side === "SELL" || intent.side === "BAN";
+  const tier = (isHold && isSellOrBan) ? "S_HOLD_SELL" : (intent.side === "BUY" ? "A_BUY" : "B_POOL_WARN");
+  const cooldownMs = tier === "S_HOLD_SELL" ? 90 * 1000 : (tier === "A_BUY" ? 240 * 1000 : 480 * 1000);
+  RADAR.alertCooldownMap = RADAR.alertCooldownMap || {};
+  const key = entry.code + "::" + tier;
+  const prevRec = RADAR.alertCooldownMap[key] || null;
+  const now = Date.now();
+  const curPx = Number(q.px || 0);
+
+  if (prevRec) {
+    const elapsed = now - prevRec.ts;
+    const deeperDropPierce = Boolean(tier === "S_HOLD_SELL" && prevRec.px > 0 && curPx > 0 && ((prevRec.px - curPx) / prevRec.px * 100) >= 0.8);
+    if (prevRec.code === intent.code && !deeperDropPierce) {
+      return { allow: false, tier };
+    }
+    if (elapsed < cooldownMs && !deeperDropPierce) {
+      return { allow: false, tier };
+    }
+  }
+  RADAR.alertCooldownMap[key] = { ts: now, code: intent.code, px: curPx };
+  const cleanBadge = String(intent.badge || "").replace(/[^\u4e00-\u9fa5A-Za-z0-9.+%-]/g, "");
+  let speechText = "";
+  let rate = 1.06;
+  let pitch = 1.0;
+  if (tier === "S_HOLD_SELL") {
+    const sw3 = computeSw3HoldDiscipline(entry, q);
+    const pnlPart = sw3 ? ("，浮盈" + (sw3.pnl >= 0 ? "正" : "负") + Math.abs(sw3.pnl).toFixed(1) + "点") : "";
+    speechText = "持仓急警！" + (q.name || entry.code) + pnlPart + "，触发" + cleanBadge + "，现价" + curPx.toFixed(2) + "，请核对SW3纪律！";
+    rate = 1.16;
+    pitch = 1.12;
+  } else if (tier === "A_BUY") {
+    speechText = "猎手买点，" + (q.name || entry.code) + "，触发" + cleanBadge + "，现价" + curPx.toFixed(2);
+    rate = 1.06;
+    pitch = 1.02;
+  } else {
+    speechText = (q.name || entry.code) + "，盘口风控警示，" + cleanBadge;
+    rate = 1.04;
+    pitch = 0.95;
+  }
+  return { allow: true, tier, speechText, rate, pitch, skipVoiceIfBusyHold: (tier === "B_POOL_WARN") };
+}
+
 // ==================== 一、三源批量盘口 + 主动内外盘 vs 东财四档挂单对账快照 ====================
 async function fetchBatchL1AndFlow(codes) {
   codes = (codes || []).map(c => String(c || "").trim()).filter(isMainboardCode);
@@ -5017,7 +5264,17 @@ function classifyRealtimeIntent(entry) {
 
   // 5) 🟢 水下暗吸·企稳重夺均价线
   const wallPressAbsorb = (q.obi <= -28 && outerRatio >= 53 && vsVwap >= -0.15);
-  if (q.chg >= -5.5 && q.chg <= 1.2 && vsVwap >= -0.12 && reboundLow >= 0.8 && !hasBadNews && outerRatio >= 49.5 && (slope15 >= 4.5 || darkW >= 250 || broadW >= 350 || wallPressAbsorb)) {
+  const _bclNow = evalBuyClockLockStateV2(entry, effQuoteHm);
+  const _tailDet = evalTailSneakDetailV2(entry, q, isTailSneakTime);
+  if (_tailDet.active && _tailDet.isDeadWaterSneak && entry.role !== "HOLD") {
+    return {
+      code: "RED_TRAP_WARN", side: "SELL", tone: "sell",
+      badge: "🚨 14:35尾盘死水偷拉骗线(突拉+" + _tailDet.tailJumpPct.toFixed(1) + "%)·禁追",
+      reason: _tailDet.note + "，严禁尾盘接盘博隔夜！",
+      brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: true, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
+    };
+  }
+  if (!isTailSneakTime && !_bclNow.entryLocked && q.chg >= -5.5 && q.chg <= 1.2 && vsVwap >= -0.12 && reboundLow >= 0.8 && !hasBadNews && outerRatio >= 49.5 && (slope15 >= 4.5 || darkW >= 250 || broadW >= 350 || wallPressAbsorb)) {
     return {
       code: "DIP_DARK_SUCK", side: "BUY", tone: "buy",
       badge: (dAnc && dAnc.maSupportHit) ? "🟢 日线均线支撑+水下暗吸共振" : (wallPressAbsorb ? "🟢 压单暗吸·吃货上车" : "🟢 水下暗吸·企稳上车"),
@@ -5044,8 +5301,8 @@ function classifyRealtimeIntent(entry) {
       if (isTailSneakTime) {
         return {
           code: "LOCK_TREND", side: "HOLD", tone: "hold",
-          badge: "⚠️ 14:35后尾盘临板突袭·勿盲追隔夜",
-          reason: "虽在+" + q.chg.toFixed(1) + "%放量冲高，但处于尾盘半小时偷袭窗口，次日确定性存疑，持仓可格局等封板，空仓看次日竞价再定！",
+          badge: _tailDet.isDeadWaterSneak ? ("🚨 14:35尾盘死水突袭(+" + _tailDet.tailJumpPct.toFixed(1) + "%)·禁追隔夜") : "⚠️ 14:35后尾盘临板突袭·勿盲追隔夜",
+          reason: (_tailDet.note || "处于14:35后尾盘偷袭窗口") + "，持仓可格局等封板，空仓看次日竞价再定！",
           brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
         };
       }
@@ -5067,8 +5324,8 @@ function classifyRealtimeIntent(entry) {
       if (isTailSneakTime) {
         return {
           code: "LOCK_TREND", side: "HOLD", tone: "hold",
-          badge: "⚠️ 尾盘偷拉做盘·慎追隔夜",
-          reason: "14:35后尾盘突袭拉升(" + fmtPct(q.chg) + ")，多为主力花小钱做收盘价博次日高开兑现，空仓不追尾盘，等次日竞价验证真假！",
+          badge: _tailDet.isDeadWaterSneak ? ("🚨 14:35死水尾盘做盘(+" + _tailDet.tailJumpPct.toFixed(1) + "%)·禁追") : "⚠️ 14:35后尾盘偷拉做盘·慎追隔夜",
+          reason: (_tailDet.note || ("14:35后尾盘突袭拉升(" + fmtPct(q.chg) + ")")) + "，空仓不追尾盘，等次日竞价验证真假！",
           brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
         };
       }
@@ -5083,7 +5340,7 @@ function classifyRealtimeIntent(entry) {
     // 6C: 🐂 突破后良性浅回踩均线确认（仅限浅回落 0.6%~1.8%，绝不放行深回落墓碑线！）
     if (
       isLowIgnZone && trueYangOk &&
-      pullbackHigh > 0.6 && pullbackHigh <= 1.8 && !csLive.blockedByNearRes &&
+      !isTailSneakTime && pullbackHigh > 0.6 && pullbackHigh <= 1.8 && !csLive.blockedByNearRes &&
       vsVwap >= 0.05 && vsVwap <= 0.75 &&
       outerRatio >= 50.5 && slope15 >= 2.0 && slope5 >= -1.5
     ) {
@@ -5127,7 +5384,7 @@ function classifyRealtimeIntent(entry) {
 
   return {
     code: "NEUTRAL_OBS", side: "WAIT", tone: "wait",
-    badge: "⚪ 多空拉锯·等均线方向",
+    badge: (_bclNow && _bclNow.entryLocked && q.chg < 0.8) ? ("🔒 " + _bclNow.line + "已过" + _bclNow.cutoffHm + "低吸锁窗·死水观望") : "⚪ 多空拉锯·等均线方向",
     reason: "现价" + q.px.toFixed(2) + " vs 均价" + q.vwap.toFixed(2) + "，主动校准主力" + fmtWan(broadW) + "(外盘" + outerRatio.toFixed(0) + "%)，多看少动等拐点。",
     brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: rec.isPassiveTrap, isWashTradeTrap: rec.isWashTradeTrap, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
   };
@@ -5135,8 +5392,11 @@ function classifyRealtimeIntent(entry) {
 
 // ==================== 四、语音播报 + 横幅强提醒 + 微信 PushPlus 秒级直推 ====================
 function triggerMultimodalAlert(entry, intent) { if (!isLiveTradingClockNow()) return;
+  const _cdPlan = evalAlertCooldownAndVoicePlanV2(entry, intent);
+  if (!_cdPlan.allow) return;
   const prev = RADAR.lastSpokenMap[entry.code];
-  if (prev === intent.code) return;
+  void prev;
+  // graded cooldown & drawdown-pierce handled by evalAlertCooldownAndVoicePlanV2
   RADAR.lastSpokenMap[entry.code] = intent.code;
   if (!["AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "COILED_BOX_BREAK", "BULLDOZER_ACCUM", "W_DOUBLE_BOTTOM", "PRY_LIMIT_BUY", "DIP_DARK_SUCK", "IGNITE_GRAB", "BOARD_IGNITE_BUY", "PULLBACK_LOCK", "RED_TRAP_WARN", "FLIP_BREAK_VWAP", "FAKE_PRY_TRAP"].includes(intent.code)) {
     return;
@@ -5161,9 +5421,11 @@ function triggerMultimodalAlert(entry, intent) { if (!isLiveTradingClockNow()) r
   if (RADAR.voiceOn && window.speechSynthesis) {
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance((q.name || entry.code) + "，触发" + intent.badge.replace(/[^\u4e00-\u9fa5A-Za-z0-9]/g, "") + "，现价" + q.px.toFixed(2));
+      playRadarSynthChimeV2(_cdPlan.tier);
+      if (_cdPlan.skipVoiceIfBusyHold && window.speechSynthesis.speaking) return;
+      const u = new SpeechSynthesisUtterance(_cdPlan.speechText);
       u.lang = "zh-CN";
-      u.rate = 1.08;
+      u.rate = _cdPlan.rate || 1.08; u.pitch = _cdPlan.pitch || 1.0;
       window.speechSynthesis.speak(u);
     } catch (_) {}
   }
@@ -5459,7 +5721,7 @@ function patchWatchListIncremental(box, list, listSig) {
         nm: qf("nm"), role: qf("role"), px: qf("px"), chg: qf("chg"),
         pill: qf("pill"), badge: qf("badge"), slope: qf("slope"),
         vwap: qf("vwap"), flow: qf("flow"), outer: qf("outer"),
-        ancRow: qf("ancRow"), ancTag: qf("ancTag"), ancMa: qf("ancMa")
+        ancRow: qf("ancRow"), ancTag: qf("ancTag"), ancMa: qf("ancMa"), pin: qf("pin")
       };
     }
     const r = card._wRefs;
@@ -5469,10 +5731,10 @@ function patchWatchListIncremental(box, list, listSig) {
     const toneCard = inObj.side === "BUY" ? "tone-buy" : (inObj.side === "SELL" ? "tone-sell" : "");
     const pxCls = (q.chg || 0) >= 0 ? "up" : "dn";
     const da = evalDailyAnchorResonance(it.code, q);
-    setClsIf(card, "w-card num" + (isAct ? " active" : "") + (toneCard ? " " + toneCard : ""));
+    const isPin = Boolean(RADAR.pinnedSet && RADAR.pinnedSet.has(it.code)); setClsIf(card, "w-card num" + (isAct ? " active" : "") + (isPin ? " is-pinned" : "") + (toneCard ? " " + toneCard : "")); if (r.pin) { setClsIf(r.pin, "wc-pin" + (isPin ? " on" : "")); setTxtIf(r.pin, isPin ? "📌已钉" : "📌"); }
     setTxtIf(r.nm, q.name || it.name || it.code);
     setClsIf(r.role, "wc-role" + (it.role === "HOLD" ? " hold" : (it.role === "CUSTOM" ? "" : " pool")));
-    setTxtIf(r.role, it.role === "HOLD" ? ("💼持仓" + (it.holdCost > 0 ? " " + it.holdCost.toFixed(2) : "")) : (it.role === "CUSTOM" ? "⭐自选" : ("🎯" + (it.tag || "策略池"))));
+    const _bclW = evalBuyClockLockStateV2(it, q.qHm || ""); setTxtIf(r.role, it.role === "HOLD" ? ("💼持仓" + (it.holdCost > 0 ? " " + it.holdCost.toFixed(2) : "")) : (it.role === "CUSTOM" ? "⭐自选" : ("🎯" + (it.tag || "策略池") + (_bclW.entryLocked ? "·🔒关窗" : ""))));
     setClsIf(r.px, "wc-px " + pxCls);
     setTxtIf(r.px, q.px ? q.px.toFixed(2) : "--");
     setClsIf(r.chg, "wc-chg " + pxCls);
@@ -5519,7 +5781,7 @@ function patchFocusHeroIncremental(hero, entry, q, it, rec, pxCls, holdLine, has
   }
   const r = hero._hRefs;
   setTxtIf(r.nm, q.name || entry.name || entry.code);
-  setTxtIf(r.meta, entry.code + " · 沪深主板10cm" + (q.industry ? " · " + q.industry : ""));
+  const _bclF = evalBuyClockLockStateV2(entry, q.qHm || ""); setTxtIf(r.meta, entry.code + " · 沪深主板10cm" + (q.industry ? " · " + q.industry : "") + (_bclF.entryBadge ? " · " + _bclF.entryBadge : ""));
   setClsIf(r.px, "f-px " + pxCls);
   setTxtIf(r.px, q.px ? q.px.toFixed(2) : "--");
   setClsIf(r.chg, pxCls);
@@ -5561,12 +5823,21 @@ function getSortedEntries() {
   const arr = Array.from(RADAR.stocks.values());
   const sideRank = s => (s === "SELL" ? 0 : (s === "BUY" ? 1 : (s === "BAN" ? 2 : 3)));
   const roleRank = r => (r === "HOLD" ? 0 : (r === "CUSTOM" ? 1 : 2));
+  const pins = RADAR.pinnedSet || new Set(); const sm = RADAR.sortMode || "SMART";
   arr.sort((a, b) => {
+    const pa = pins.has(a.code) ? 0 : 1, pb = pins.has(b.code) ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    if (sm === "SLOPE") return ((b.intent && b.intent.slope15) || -999) - ((a.intent && a.intent.slope15) || -999);
+    if (sm === "FLOW") return ((b.intent && b.intent.broadW) || -999999) - ((a.intent && a.intent.broadW) || -999999);
+    if (sm === "CHG") return ((b.quote && b.quote.chg) || -999) - ((a.quote && a.quote.chg) || -999);
+    if (sm === "OUTER") return ((b.intent && b.intent.outerRatio) || 0) - ((a.intent && a.intent.outerRatio) || 0);
     const ia = a.intent || { side: "WAIT" }, ib = b.intent || { side: "WAIT" };
     const sa = sideRank(ia.side), sb = sideRank(ib.side);
     if (sa !== sb) return sa - sb;
     const ra = roleRank(a.role), rb = roleRank(b.role);
     if (ra !== rb) return ra - rb;
+    const fa = (a.intent && a.intent.broadW) || 0, fb = (b.intent && b.intent.broadW) || 0;
+    if (Math.abs(fb - fa) >= 50) return fb - fa;
     return String(a.code).localeCompare(String(b.code));
   });
   return arr;
@@ -5606,7 +5877,7 @@ function renderWatchList() {
     const pxCls = (q.chg || 0) >= 0 ? "up" : "dn";
     const toneCard = inObj.side === "BUY" ? "tone-buy" : (inObj.side === "SELL" ? "tone-sell" : "");
     return `
-      <div class="w-card num ${isAct ? 'active' : ''} ${toneCard}" data-code="${esc(it.code)}" onclick="selectFocusStock('${esc(it.code)}')">
+      <div class="w-card num ${isAct ? 'active' : ''} ${(RADAR.pinnedSet && RADAR.pinnedSet.has(it.code)) ? 'is-pinned' : ''} ${toneCard}" data-code="${esc(it.code)}" onclick="selectFocusStock('${esc(it.code)}')">
         <div class="wc-r1">
           <div style="display:flex;align-items:center;gap:5px;min-width:0;">
             <span class="wc-nm" data-wf="nm">${esc(q.name || it.name || it.code)}</span>
@@ -5618,7 +5889,7 @@ function renderWatchList() {
               <span class="wc-px ${pxCls}" data-wf="px">${q.px ? q.px.toFixed(2) : "--"}</span>
               <span class="wc-chg ${pxCls}" data-wf="chg">${q.px ? fmtPct(q.chg) : ""}</span>
             </div>
-            <button type="button" class="wc-del" title="移出雷达" onclick="event.stopPropagation();removeStock('${esc(it.code)}')">✕</button>
+            <button type="button" class="wc-pin ${(RADAR.pinnedSet && RADAR.pinnedSet.has(it.code)) ? 'on' : ''}" data-wf="pin" title="置顶钉住/取消钉住" onclick="event.stopPropagation();togglePinStock('${esc(it.code)}')">${(RADAR.pinnedSet && RADAR.pinnedSet.has(it.code)) ? "📌已钉" : "📌"}</button><button type="button" class="wc-del" title="移出雷达" onclick="event.stopPropagation();removeStock('${esc(it.code)}')">✕</button>
           </div>
         </div>
         <div class="intent-pill ${inObj.tone}" data-wf="pill">
@@ -5660,7 +5931,7 @@ function renderFocusMicroscope() {
       <div>
         <div class="f-title num">
           <span class="f-nm" data-hf="nm">${esc(q.name || entry.name || entry.code)}</span>
-          <span data-hf="meta" style="font-size:12.5px;color:var(--txt-3);font-weight:800;">${esc(entry.code)} · 沪深主板10cm${q.industry ? ' · ' + esc(q.industry) : ''}</span>
+          <span data-hf="meta" style="font-size:12.5px;color:var(--txt-3);font-weight:800;">${esc(entry.code)} · 沪深主板10cm${q.industry ? ' · ' + esc(q.industry) : ''}${(() => { const _b = evalBuyClockLockStateV2(entry, q.qHm || ""); return _b.entryBadge ? (" · " + esc(_b.entryBadge)) : ""; })()}</span>
           <span class="f-px ${pxCls}" data-hf="px">${q.px ? q.px.toFixed(2) : '--'}</span>
           <span class="${pxCls}" data-hf="chg" style="font-size:14px;font-weight:900;">${q.px ? fmtPct(q.chg) : ''}</span>
           <span data-hf="holdMount">${holdLine}</span>
@@ -6231,6 +6502,7 @@ async function testWxPush() {
 // ==================== 八、启动水合 ====================
 async function bootRadar() {
   gcRadarIdbOldRecords();
+  loadRadarPrefsStep17();
   const anchorBootP = loadDailyAnchorLite();
   try {
     RADAR.wxToken = String(localStorage.getItem(STORAGE_WX_KEY) || "").trim();

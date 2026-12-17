@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP10_13_MICROSTRUCTURE_EVOLUTION_PACK",
-  "updated_at": "2026-12-17 13:02:00 CST",
+  "version": "V2.0_STEP14_17_ALERT_RISK_REFINEMENT_PACK",
+  "updated_at": "2026-12-17 13:07:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -185,6 +185,35 @@
       "intraday_zt_state_machine": "tracks touchZtCount, breakZtCount, peakSealWan, curSealWan, sealRetentionPct, maxBreakDrawdownPct, postBreakOuterRatio",
       "strong_reseal_kinetic": "breakZtCount <=2, drawdown <=2.6%, holds above VWAP, rebounds >=99.2% of ztPx with outerRatio >=53% & slope5 >=5.5",
       "rotten_board_mine": "breakZtCount >=3, or sealed with <1000w & <25% peak seal on >=12% turnover, or broken ZT with >=2.2% drawdown / below VWAP / outerRatio <48%"
+    }
+  },
+  "alert_and_risk_refinement_v2": {
+    "step_14_graded_cooldown_and_voice": {
+      "tiers": {
+        "S_HOLD_CRITICAL": "90s cooldown (immediate pierce on >=0.8% deeper drawdown) + dual-tone 880->620Hz urgent synth chime + rate 1.16 high-priority speech",
+        "A_HUNTER_BUY": "240s anti-jitter cooldown + 523->784Hz rising chime + rate 1.06 steady speech",
+        "B_POOL_WARN": "480s quiet cooldown (banner update without interrupting holding voice alerts)"
+      }
+    },
+    "step_15_buy_clock_lock_linkage": {
+      "ssot_alignment": "P1 first-board cutoff 10:15 | P2 gap & P3 trend cutoff 10:30",
+      "topbar_pill": "#buyClockLockPill real-time countdown & lock status",
+      "post_cutoff_guard": "suppresses late left-side DIP_DARK_SUCK on locked P1/P2/P3 pool stocks after 10:15/10:30 cutoff"
+    },
+    "step_16_tail_1435_sneak_filter": {
+      "window": "14:35~15:00",
+      "dead_water_sneak_veto": "flags pre-14:30 weak/below-VWAP stocks surging >=1.8% after 14:35 as TAIL_DEAD_SNEAK_TRAP and blocks late DIP_DARK_SUCK & PULLBACK_LOCK"
+    },
+    "step_17_pin_and_custom_matrix_sort": {
+      "pin_storage_key": "DWL_FLOW_RADAR_PINS_V1",
+      "sort_storage_key": "DWL_FLOW_RADAR_SORT_V1",
+      "modes": [
+        "SMART",
+        "SLOPE",
+        "FLOW",
+        "CHG",
+        "OUTER"
+      ]
     }
   }
 }
