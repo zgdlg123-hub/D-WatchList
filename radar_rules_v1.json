@@ -1,7 +1,7 @@
 {
-  "version": "V2.0_STEP1_PURE_MAINBOARD_NON_ST_CLEAN",
-  "updated_at": "2026-12-17 09:31:00 CST",
-  "architecture": "PURE_MAINBOARD_NON_ST_MULTI_SOURCE_ACTIVE_TAPE_CALIBRATED_RADAR",
+  "version": "V2.0_STEP2_3_CLOCK_POWER_AND_INC_DOM",
+  "updated_at": "2026-12-17 10:46:00 CST",
+  "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
   "poll_interval_ms": 4000,
@@ -24,11 +24,33 @@
     "exclude_bse_4_8_920": true,
     "exclude_st_and_delist": true
   },
+  "trading_clock_power_engine": {
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "active_windows": [
+      "09:15~11:30",
+      "13:00~15:00"
+    ],
+    "auto_sleep_triggers": [
+      "pre_open (<09:15)",
+      "lunch_break (11:30~13:00)",
+      "after_close (>=15:00)",
+      "weekend (Sat/Sun)",
+      "statutory_holiday (weekday >=09:28 with stale quote tradeDate)",
+      "background_hidden (document.visibilityState === 'hidden')"
+    ],
+    "mute_external_alerts_when_sleeping": true
+  },
+  "incremental_dom_engine": {
+    "watch_list": "patchWatchListIncremental via data-wf cached node refs when list order unchanged",
+    "focus_hero": "patchFocusHeroIncremental via data-hf cached node refs when focusCode unchanged",
+    "orderbook_5lvl": "in-place price/volume/bar-width diffing via data-ob refs",
+    "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme unchanged"
+  },
   "minute_stream_cache_engine": {
     "storage": "IndexedDB(DWL_FLOW_RADAR_IDB_V13) + L1 Memory Map",
     "key_schema": "{tradeDate}_{code}",
     "auto_gc_keep_days": 3,
-    "throttle_policy": "4s L1 snapshot tail-stitching + fetch 240m minute/fflow series ONLY on minute boundary change or manual force refresh; skip repeat minute-API calls after 15:00 close once cached",
+    "throttle_policy": "4s L1 snapshot tail-stitching + fetch 240m minute/fflow series ONLY on minute boundary change or manual force refresh; skip repeat minute-API calls during lunch/close once cached",
     "switch_stock_latency_ms": "1~5ms local cache switch"
   },
   "daily_anchor_fusion": {

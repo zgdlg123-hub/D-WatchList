@@ -567,7 +567,7 @@ const RADAR = {
   chart: null,
   liveAlerts: [],
   lastSpokenMap: {},
-  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "",
+  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "", holidayDateDetected: "",
   sugTimer: null
 };
 
@@ -591,7 +591,7 @@ function getTradingClockPhaseNow() {
   const PM_START = 13 * 3600;
   const PM_END = 15 * 3600 + 5;
   const MAX_CHK_MS = 10 * 60 * 1000;
-  if (dow === 0 || dow === 6) {
+  if (RADAR.holidayDateDetected && RADAR.holidayDateDetected === getBjDateStrNow()) { return { isLiveSession: false, code: "SLEEP_HOLIDAY", btnText: "🌙 节假日休眠断电", statusText: "法定休市 · 已自动休眠断电", nextWakeMs: MAX_CHK_MS }; } if (dow === 0 || dow === 6) {
     return { isLiveSession: false, code: "SLEEP_WEEKEND", btnText: "🌙 周末休眠断电", statusText: "周末休市 · 已自动休眠断电", nextWakeMs: MAX_CHK_MS };
   }
   if (sec < AM_START) {
@@ -1948,7 +1948,7 @@ function classifyRealtimeIntent(entry) {
 }
 
 // ==================== 四、语音播报 + 横幅强提醒 + 微信 PushPlus 秒级直推 ====================
-function triggerMultimodalAlert(entry, intent) {
+function triggerMultimodalAlert(entry, intent) { if (!isLiveTradingClockNow()) return;
   const prev = RADAR.lastSpokenMap[entry.code];
   if (prev === intent.code) return;
   RADAR.lastSpokenMap[entry.code] = intent.code;
@@ -2865,7 +2865,7 @@ async function pollAllNow(manual) {
     }
 
     const nowS = new Date().toTimeString().slice(0, 8);
-    RADAR.lastPollOkMs = Date.now(); const _phNow = getTradingClockPhaseNow(); if (lbl) setTxtIf(lbl, (RADAR.autoPoll && !_phNow.isLiveSession) ? ("🌙 " + _phNow.statusText + " · 快照 " + nowS + " (" + RADAR.stocks.size + "只主板)") : ("⚡ " + _phNow.statusText + " · 已同步 " + RADAR.stocks.size + " 只主板 · " + nowS));
+    RADAR.lastPollOkMs = Date.now(); const _tdNow = getBjDateStrNow(), _bjM = getBjMinsNow(), _qDs = Array.from(RADAR.stocks.values()).map(e => (e.quote && e.quote.qDate) || "").filter(Boolean); if (_qDs.some(d => d === _tdNow)) { if (RADAR.holidayDateDetected === _tdNow) RADAR.holidayDateDetected = ""; } else if (_bjM.dow >= 1 && _bjM.dow <= 5 && _bjM.mins >= (9 * 60 + 28) && _qDs.length > 0 && _qDs.every(d => d < _tdNow)) { RADAR.holidayDateDetected = _tdNow; stopLivePollTimer(); } const _phNow = getTradingClockPhaseNow(); if (lbl) setTxtIf(lbl, (RADAR.autoPoll && !_phNow.isLiveSession) ? ("🌙 " + _phNow.statusText + " · 快照 " + nowS + " (" + RADAR.stocks.size + "只主板)") : ("⚡ " + _phNow.statusText + " · 已同步 " + RADAR.stocks.size + " 只主板 · " + nowS));
     renderWatchList();
     renderFocusMicroscope();
     RADAR.pollBusy = false; if (isManual) showToast("⚡ 已完成全池沪深主板双向真伪资金对账刷新");
@@ -2909,7 +2909,7 @@ function quickAddAndFocus(code, name) {
   }
   RADAR.focusCode = c;
   showToast("✅ 已将 " + (name || c) + " 加入主板雷达做双向真伪资金精验");
-  pollAllNow(false);
+  pollAllNow("once");
 }
 
 function removeStock(code) {
@@ -3110,7 +3110,7 @@ async function bootRadar() {
     }
   } catch (_) {}
 
-  await anchorBootP; const sp = new URLSearchParams(location.search);
+  await anchorBootP; if (!RADAR._bootClockHooked) { RADAR._bootClockHooked = true; window.setInterval = function(fn, ms) { if (Number(ms) >= 2000 && Number(ms) <= 10000) { window.setInterval = _NATIVE_SET_INTERVAL; return syncTradingClockPowerState(false); } return _NATIVE_SET_INTERVAL.apply(window, arguments); }; renderClockPowerUi(getTradingClockPhaseNow(), isPageForegroundVisible()); } const sp = new URLSearchParams(location.search);
   const qCode = (sp.get("code") || "").trim();
   const qCost = parseFloat(sp.get("cost") || "0");
   if (isMainboardCode(qCode)) {
@@ -3128,7 +3128,7 @@ async function bootRadar() {
   }
   if (!RADAR.focusCode) {
     const sorted = getSortedEntries();
-    RADAR.focusCode = sorted[0] ? sorted[0].code : Array.from(RADAR.stocks.keys())[0]; if (!RADAR._bootClockHooked) { RADAR._bootClockHooked = true; window.setInterval = function(fn, ms) { if (Number(ms) >= 2000 && Number(ms) <= 10000) { window.setInterval = _NATIVE_SET_INTERVAL; return syncTradingClockPowerState(false); } return _NATIVE_SET_INTERVAL.apply(window, arguments); }; renderClockPowerUi(getTradingClockPhaseNow(), isPageForegroundVisible()); }
+    RADAR.focusCode = sorted[0] ? sorted[0].code : Array.from(RADAR.stocks.keys())[0];
   }
 
   const inp = document.getElementById("addInput");
