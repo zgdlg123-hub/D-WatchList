@@ -2681,28 +2681,303 @@ def calc_pre_launch_distance_py(res: dict, deep_audit: dict, diag_6d: dict) -> d
 
 
 def attach_pre_launch_pool_to_state(state_obj: dict):
+    """V49.6: 完整打包 pre_launch_pool(差一步启动, 上限16只) 与 LW_STANDBY(形态达标暗盘暂弱保活)"""
     if not isinstance(state_obj, dict):
         return state_obj
     rows = state_obj.get("rows") if isinstance(state_obj.get("rows"), list) else []
     pool_list = []
+    standby_list = []
     for r in rows:
         if not isinstance(r, dict):
             continue
         pw = calc_pre_launch_distance_py(r, r.get("deep_audit"), r.get("diag_6d"))
+        s1c = r.get("sys1_card") if isinstance(r.get("sys1_card"), dict) else {}
+        lw3 = r.get("lw_3layer") if isinstance(r.get("lw_3layer"), dict) else {}
+        is_lw_standby = (str(s1c.get("status") or "").upper() == "LW_STANDBY")
+        if (not is_lw_standby) and (not pw.get("eligible")):
+            fl = r.get("four_lines") if isinstance(r.get("four_lines"), dict) else {}
+            if (fl.get("hits") or []) and (v98.to_float(lw3.get("ap_wan"), 0.0) < 0):
+                is_lw_standby = True
         r["pre_launch_watch"] = pw
         if pw.get("eligible"):
+            r["is_standby_pool"] = True
+            r["standby_kind"] = "PRE_LAUNCH"
+            r["standby_summary_cn"] = pw.get("summary_cn", "")
             pool_list.append({
                 "code": str(r.get("code") or "").strip(),
                 "name": str(r.get("name") or "").strip(),
                 "price": r.get("price"),
                 "change_pct": r.get("change_pct"),
+                "kind": "PRE_LAUNCH",
                 "readiness": pw.get("readiness", 0),
                 "target_zone": pw.get("target_zone", ""),
                 "gaps": pw.get("gaps", []),
                 "summary_cn": pw.get("summary_cn", ""),
             })
+        elif is_lw_standby:
+            ap_w = v98.to_float(lw3.get("ap_wan"), 0.0)
+            sb_gap = f"暗盘待翻红(昨{ap_w:+.0f}万)" if ap_w < 0 else "昨日资金暂弱保活·等盘中放量站均线翻红"
+            r["is_standby_pool"] = True
+            r["standby_kind"] = "LW_STANDBY"
+            r["standby_summary_cn"] = f"形态达标 · {sb_gap}"
+            standby_list.append({
+                "code": str(r.get("code") or "").strip(),
+                "name": str(r.get("name") or "").strip(),
+                "price": r.get("price"),
+                "change_pct": r.get("change_pct"),
+                "kind": "LW_STANDBY",
+                "readiness": 72,
+                "target_zone": "LW_STANDBY 暗盘暂弱保活",
+                "gaps": [sb_gap],
+                "summary_cn": f"形态达标 · {sb_gap}",
+            })
+        else:
+            r["is_standby_pool"] = False
+            r["standby_kind"] = ""
+            r["standby_summary_cn"] = ""
     pool_list.sort(key=lambda x: x.get("readiness", 0), reverse=True)
+    merged_standby = pool_list[:16] + standby_list[:16]
     state_obj["pre_launch_pool"] = pool_list[:16]
+    state_obj["lw_standby_pool"] = standby_list[:16]
+    state_obj["standby_pool_all"] = merged_standby[:24]
+    return state_obj
+
+
+_V496_WD_STOCK_NEG_RE = re.compile(
+    r"立案|调查|退市|风险警示|\*ST|财务造假|实控人被留置|实控人被采取强制措施|"
+    r"清仓减持|大额减持|业绩暴雷|巨亏|预亏|涉嫌违法违规|被证监会|停产|违约|被列为失信"
+)
+_V496_WD_IND_NEG_RE = re.compile(
+    r"集采大幅降价|出口管制|加征关税|全面整顿|监管叫停|限产停工|反倾销裁定|行业严监管|暂停审批"
+)
+_V496_WD_POS_CAT_RE = re.compile(
+    r"业绩预增|净利润同比增长|大额回购|回购股份|增持计划|中标|重大合同|政策利好|"
+    r"产品涨价|提价|获批上市|订单饱满|景气度回升|扭亏为盈"
+)
+
+
+def fetch_v496_realtime_telegraph_py(max_items: int = 80) -> list:
+    """V49.6: 抓取财联社 7x24 + 东财 7x24 实时电报"""
+    items = []
+    try:
+        r = requests.get(
+            "https://www.cls.cn/nodeapi/updateTelegraphList?app=CailianpressWeb&os=web&rn=45",
+            headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.cls.cn/"},
+            timeout=3.5,
+        )
+        if r.status_code == 200:
+            for x in ((((r.json() or {}).get("data") or {}).get("roll_data")) or []):
+                title = str(x.get("title") or "").strip()
+                content = str(x.get("content") or x.get("brief") or "").strip()
+                txt = (title + " " + content).strip()
+                if txt:
+                    items.append({"src": "财联社", "title": title or content[:42], "text": txt[:320], "ts": str(x.get("ctime") or "")})
+    except Exception:
+        pass
+    try:
+        r2 = requests.get(
+            "https://np-listapi.eastmoney.com/comm/web/getNewsByColumns"
+            "?client=web&biz=web_news_col&column=350&order=1&needInteractData=0&page_index=1&page_size=45",
+            headers={"User-Agent": "Mozilla/5.0", "Referer": "https://kuaixun.eastmoney.com/"},
+            timeout=3.5,
+        )
+        if r2.status_code == 200:
+            for x in ((((r2.json() or {}).get("data") or {}).get("list")) or []):
+                title = str(x.get("title") or "").strip()
+                summary = str(x.get("summary") or "").strip()
+                txt = (title + " " + summary).strip()
+                if txt:
+                    items.append({"src": "东财7x24", "title": title or summary[:42], "text": txt[:320], "ts": str(x.get("showTime") or "")})
+    except Exception:
+        pass
+    return items[:max_items]
+
+
+def fetch_v496_lhb_mines_py() -> dict:
+    """V49.6: 拉取东财最新交易日龙虎榜净卖<0 与 机构净卖<-2000万排雷表"""
+    mines = {}
+    hdr = {"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"}
+    try:
+        u1 = (
+            "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            "?sortColumns=TRADE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=120&pageNumber=1"
+            "&reportName=RPT_DAILYBILLBOARD_DETAILSNEW"
+            "&columns=SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,BILLBOARD_NET_AMT"
+        )
+        r = requests.get(u1, headers=hdr, timeout=4.0)
+        if r.status_code == 200:
+            arr = (((r.json() or {}).get("result") or {}).get("data")) or []
+            ldt = str(arr[0].get("TRADE_DATE", ""))[:10] if arr else ""
+            for x in arr:
+                dt = str(x.get("TRADE_DATE", ""))[:10]
+                if ldt and dt != ldt:
+                    continue
+                c = str(x.get("SECURITY_CODE") or "").strip()[:6]
+                nw = v98.to_float(x.get("BILLBOARD_NET_AMT"), 0.0) / 10000.0
+                if c and nw < 0:
+                    mines[c] = {"hit": True, "date": dt, "net_wan": round(nw, 1), "org_net_wan": 0.0, "badge": f"⚠️龙虎榜净卖排雷({nw:+.0f}万)"}
+    except Exception:
+        pass
+    try:
+        u2 = (
+            "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            "?sortColumns=TRADE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=120&pageNumber=1"
+            "&reportName=RPT_ORGANIZATION_TRADE_DETAILS"
+            "&columns=SECURITY_CODE,TRADE_DATE,NET_BUY_AMT"
+        )
+        r2 = requests.get(u2, headers=hdr, timeout=4.0)
+        if r2.status_code == 200:
+            arr2 = (((r2.json() or {}).get("result") or {}).get("data")) or []
+            ldt2 = str(arr2[0].get("TRADE_DATE", ""))[:10] if arr2 else ""
+            osums = {}
+            for x in arr2:
+                dt = str(x.get("TRADE_DATE", ""))[:10]
+                if ldt2 and dt != ldt2:
+                    continue
+                c = str(x.get("SECURITY_CODE") or "").strip()[:6]
+                if c:
+                    osums[c] = osums.get(c, 0.0) + v98.to_float(x.get("NET_BUY_AMT"), 0.0) / 10000.0
+            for c, onw in osums.items():
+                if onw < -2000.0:
+                    cur = mines.get(c) or {"hit": True, "date": ldt2, "net_wan": 0.0, "org_net_wan": 0.0, "badge": ""}
+                    cur["org_net_wan"] = round(onw, 1)
+                    cur["badge"] = f"⚠️龙虎榜净卖排雷(机构{onw:+.0f}万)"
+                    mines[c] = cur
+    except Exception:
+        pass
+    return mines
+
+
+def apply_v496_news_lhb_and_yesterday_py(state_obj: dict):
+    """V49.6: 1) 新闻利空排除/池内标雷/利好标注; 2) 龙虎榜净卖排雷; 3) 昨日三线汇总防盘中冲掉快照"""
+    if not isinstance(state_obj, dict):
+        return state_obj
+    rows = state_obj.get("rows") if isinstance(state_obj.get("rows"), list) else []
+
+    # 1) 昨日三线持久化快照（读取旧 docs/data.json，盘中刷新绝不冲掉昨日三线）
+    cur_td = str(state_obj.get("trade_date") or "")[:10]
+    yest_snap = {"date": "", "items": []}
+    try:
+        if os.path.isfile(DATA_OUT):
+            prev_data = json.load(open(DATA_OUT, "r", encoding="utf-8"))
+            if isinstance(prev_data, dict):
+                prev_td = str(prev_data.get("trade_date") or "")[:10]
+                old_snap = prev_data.get("yesterday_3line_snapshot")
+                if prev_td and cur_td and prev_td < cur_td:
+                    # 跨日切换：把上一交易日所有三线股固化进昨日三线快照
+                    snap_items = []
+                    for pr in (prev_data.get("rows") or []):
+                        if not isinstance(pr, dict):
+                            continue
+                        fl = pr.get("four_lines") if isinstance(pr.get("four_lines"), dict) else {}
+                        hits = fl.get("hits") or []
+                        if hits:
+                            snap_items.append({
+                                "code": str(pr.get("code") or "").strip(),
+                                "name": str(pr.get("name") or "").strip(),
+                                "ind": str(pr.get("real_industry") or pr.get("hy_name") or ""),
+                                "line_hits": list(hits),
+                                "source_cn": " / ".join(hits),
+                                "ref_price": v98.to_float(pr.get("price"), 0.0),
+                                "signal_date": prev_td,
+                            })
+                    if snap_items:
+                        yest_snap = {"date": prev_td, "items": snap_items[:60]}
+                elif isinstance(old_snap, dict) and (old_snap.get("items") or []):
+                    yest_snap = old_snap
+    except Exception:
+        pass
+    # 兜底：若首次升级尚无快照，用当前池中 T+1（昨选今吸）三线股回填
+    if not (yest_snap.get("items") or []):
+        fallback_items = []
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            fl = r.get("four_lines") if isinstance(r.get("four_lines"), dict) else {}
+            if (fl.get("hits") or []) and bool(fl.get("is_t1")):
+                fallback_items.append({
+                    "code": str(r.get("code") or "").strip(),
+                    "name": str(r.get("name") or "").strip(),
+                    "ind": str(r.get("real_industry") or r.get("hy_name") or ""),
+                    "line_hits": list(fl.get("hits") or []),
+                    "source_cn": " / ".join(fl.get("hits") or []),
+                    "ref_price": v98.to_float(r.get("prev_close") or r.get("price"), 0.0),
+                    "signal_date": str(r.get("signal_date") or cur_td)[:10],
+                })
+        if fallback_items:
+            yest_snap = {"date": cur_td, "items": fallback_items[:60]}
+    state_obj["yesterday_3line_snapshot"] = yest_snap
+
+    # 2) 财联社+东财 7x24 电报利空过滤/利好标注 + 龙虎榜净卖排雷
+    telegraphs = fetch_v496_realtime_telegraph_py(max_items=80)
+    lhb_mines = fetch_v496_lhb_mines_py()
+    kept_rows = []
+    excluded_codes = []
+    neg_digest = []
+    pos_digest = []
+
+    for it in telegraphs:
+        txt = it.get("text", "")
+        if _V496_WD_STOCK_NEG_RE.search(txt) or _V496_WD_IND_NEG_RE.search(txt):
+            if len(neg_digest) < 12:
+                neg_digest.append({"src": it["src"], "title": it["title"][:56], "ts": it["ts"]})
+        elif _V496_WD_POS_CAT_RE.search(txt):
+            if len(pos_digest) < 12:
+                pos_digest.append({"src": it["src"], "title": it["title"][:56], "ts": it["ts"]})
+
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        c = str(r.get("code") or "").strip()
+        nm = str(r.get("name") or "").replace("*", "").replace("ST", "").strip()
+        ind_clean = re.sub(r"\(.*?\)|（.*?）", "", str(r.get("real_industry") or r.get("hy_name") or "")).strip()
+        is_protected = (v98.to_float(r.get("hold_cost"), 0.0) > 0) or bool(r.get("user_added")) or (str(r.get("source") or "") in ("manual", "holding", "star"))
+
+        news_risk = None
+        news_cat = None
+        for it in telegraphs:
+            txt = it.get("text", "")
+            hit_s = (c and c in txt) or (len(nm) >= 2 and nm in txt)
+            hit_i = (len(ind_clean) >= 2 and ind_clean in txt)
+            if not (hit_s or hit_i):
+                continue
+            if hit_s and _V496_WD_STOCK_NEG_RE.search(txt):
+                news_risk = {"hit": True, "level": "STOCK_BLACK_SWAN", "badge": "🚨个股黑天鹅", "title": it["title"][:52], "src": it["src"]}
+                break
+            if hit_i and _V496_WD_IND_NEG_RE.search(txt):
+                news_risk = {"hit": True, "level": "IND_NEG", "badge": f"🚨行业利空({ind_clean})", "title": it["title"][:52], "src": it["src"]}
+                break
+            if (news_cat is None) and _V496_WD_POS_CAT_RE.search(txt):
+                news_cat = {"hit": True, "badge": "🔥利好催化", "title": it["title"][:48], "src": it["src"]}
+
+        if news_risk and (not is_protected):
+            excluded_codes.append({"code": c, "name": r.get("name", c), "badge": news_risk["badge"], "title": news_risk["title"]})
+            continue
+
+        r["news_risk"] = news_risk
+        r["news_catalyst"] = news_cat
+
+        lhb_m = lhb_mines.get(c)
+        r["lhb_mine"] = lhb_m
+        if lhb_m:
+            uv = r.get("unified_verdict")
+            if isinstance(uv, dict):
+                uv["lhb_mine_blocked"] = True
+                uv["is_blocked"] = True
+                uv["block_reason"] = (str(uv.get("block_reason") or "") + " " + lhb_m["badge"]).strip()
+
+        kept_rows.append(r)
+
+    state_obj["rows"] = kept_rows
+    state_obj["news_excluded_codes"] = excluded_codes
+    state_obj["lhb_mines_map"] = lhb_mines
+    state_obj["market_news_digest"] = {
+        "updated_at": state_obj.get("update_time", ""),
+        "total_scanned": len(telegraphs),
+        "neg_items": neg_digest,
+        "pos_items": pos_digest,
+        "lhb_mine_cnt": len(lhb_mines),
+    }
     return state_obj
 
 def calc_target_trade_clock_py(trade_date: str, now_bj=None, idx_map=None) -> dict:
@@ -3187,6 +3462,7 @@ def export_daily_anchor_lite_json(state_obj: dict) -> None:
 
 
 def render_outputs(state_obj, charts_map):
+    state_obj = apply_v496_news_lhb_and_yesterday_py(state_obj)
     state_obj = attach_pre_launch_pool_to_state(state_obj)
     export_daily_anchor_lite_json(state_obj)
     # V26.2 全站界面文案彻底去“老王”净化（含第三方模块返回的提示文案，确保界面0出现“老王”）

@@ -1,6 +1,6 @@
 {
-  "version": "V49.5_VISUAL_DUALCORE_FULLPUSH_BLACKBOX",
-  "updated_at": "2026-12-17 21:40:00 CST",
+  "version": "V49.6_6Y_HUNTERS_LHB_NEWS_OB5_YESTERDAY_SSOT",
+  "updated_at": "2026-12-18 06:35:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -604,91 +604,199 @@
     "independent_hunter_6y_winners": {
       "auction_0925": [
         {
-          "id": "IH_AUC_LOW_ZHA",
-          "label": "低位昨炸板温和[+1,+3]%",
+          "id": "H_LOW_BIG_YIN_REV",
+          "label": "低位大阴反包",
+          "grade": "S",
           "g60_max": 15.0,
           "open_range": [
             1.0,
             3.0
           ],
-          "oos_pf": 1.6
+          "ov05_max": 15.0,
+          "ind_top_pct": 50,
+          "exit": "FAST_T1",
+          "oos_pf": 1.76,
+          "oos_win": 67.1
         },
         {
-          "id": "IH_AUC_LOW_BIG_YIN",
-          "label": "低位昨大阴砸盘[+1,+3]%",
+          "id": "H_STRONG_ZHA_REV",
+          "label": "强市炸板反核",
+          "grade": "A+",
           "g60_max": 15.0,
           "open_range": [
             1.0,
             3.0
           ],
-          "oos_pf": 1.17
+          "strong_mkt_only": true,
+          "exit": "SW2",
+          "oos_pf": 2.03
         },
         {
-          "id": "IH_AUC_LOW_FIRST_ZT",
-          "label": "低位昨纯首板[+1,+3]%",
+          "id": "H_STRONG_FIRST_ZT_GRAB",
+          "label": "强市首板抢筹",
+          "grade": "A+",
           "g60_max": 15.0,
           "open_range": [
             1.0,
             3.0
           ],
-          "oos_pf": 1.78
-        },
-        {
-          "id": "IH_AUC_MID_BIG_YANG",
-          "label": "中位昨放量中大阳[+3,+5.5]%",
-          "g60_range": [
-            15.0,
-            45.0
-          ],
-          "open_range": [
-            3.0,
-            5.5
-          ],
-          "oos_pf": 4.56,
-          "weak_market_note": "弱市控仓"
-        },
-        {
-          "id": "IH_AUC_MID_CROSS_RES",
-          "label": "中位竞价越3.8%首压",
-          "g60_range": [
-            15.0,
-            45.0
-          ],
-          "min_amt20_wan": 20000,
-          "max_ov05": 15.0,
-          "oos_pf": 1.53
+          "strong_mkt_only": true,
+          "exit": "SW2",
+          "oos_pf": 2.05
         }
       ],
       "intraday_triggers": [
         {
-          "id": "IH_INTRA_MA5_DIP",
-          "label": "回踩5日线",
-          "desc": "低位昨首板回踩MA5(唯一双段A级·IS PF 1.60/OOS PF 1.21)",
-          "oos_pf": 1.21
-        },
-        {
-          "id": "IH_INTRA_PREV_M2",
-          "label": "回踩昨收-2%",
-          "desc": "低位昨首板回踩昨收-2.0%(双段全正)",
-          "oos_pf": 1.18
-        },
-        {
-          "id": "IH_INTRA_ZHA_REV3",
-          "label": "炸板反核+3%",
-          "desc": "低位昨炸板反核急拉+3.0%(OOS PF 1.38)",
-          "oos_pf": 1.38
-        },
-        {
-          "id": "IH_INTRA_LIGHT_SURGE",
-          "label": "轻套急拉",
-          "desc": "低位轻套<=12%急拉+7.5%~+8.5%(OOS PF 1.30~1.32)",
-          "oos_pf": 1.31
+          "id": "H_FIRST_ZT_MA5_DIP",
+          "label": "首板回踩5日线",
+          "grade": "A",
+          "desc": "低位昨纯首板+SCR>=14+近套<=15%+换手2~10%+盘中回踩MA5承接(IS PF 1.81 / OOS PF 1.27)",
+          "exit": "SW3",
+          "is_pf": 1.81,
+          "oos_pf": 1.27
         }
       ],
       "hard_blacklist": [
-        "高位连板急拉+8.5%扫板(大面56.6%)",
-        "低位放量阳爆空[+5.5,+8.5]%(大面46.2%)"
+        "中位放量阳强势(熊市IS PF 0.61，已物理剔除)",
+        "高位连板急拉扫板(大面56.6%，已物理剔除)"
       ]
+    }
+  },
+  "v496_independent_hunters_6y_ssot": {
+    "calibration_report": "docs/lab_hunter_6y_v2_lhb_report.txt",
+    "calibration_commit": "21b1ce1",
+    "vault_span": "2021-2026 (IS 2021-2023 + OOS 2024-2026)",
+    "active_hunters": [
+      {
+        "id": "H_LOW_BIG_YIN_REV",
+        "legacy_code": "A2",
+        "name": "低位大阴反包",
+        "grade": "S",
+        "badge": "👑S级",
+        "session": "09:25竞价/早盘",
+        "market_gate": "ALL_NON_CLIMAX3",
+        "conditions": {
+          "g60_lt": 15.0,
+          "prev_big_yin": true,
+          "open_pct_range": [
+            1.0,
+            3.0
+          ],
+          "industry_rank_top_pct": 50,
+          "industry_elite_top_pct": 25,
+          "ov05_le": 15.0
+        },
+        "exit_rule": "FAST_T1",
+        "exit_cn": "FAST_T1(次日竞价>=+2%或冲+4%全清，次日收盘清，封涨停顺延)",
+        "oos_win_pct": 67.1,
+        "oos_pf": 1.76,
+        "oos_big_loss_pct": 14.9,
+        "elite_top25_oos_win_pct": 71.1,
+        "elite_top25_oos_pf": 2.36,
+        "elite_top25_big_loss_pct": 12.3
+      },
+      {
+        "id": "H_STRONG_ZHA_REV",
+        "legacy_code": "A1",
+        "name": "强市炸板反核",
+        "grade": "A+",
+        "badge": "🔥强情绪专属",
+        "session": "09:25竞价/早盘",
+        "market_gate": "STRONG_ONLY",
+        "market_gate_rule": {
+          "prev_zt_ge": 60,
+          "prev_up_ratio_ge": 50.0
+        },
+        "conditions": {
+          "g60_lt": 15.0,
+          "prev_zha_ban": true,
+          "open_pct_range": [
+            1.0,
+            3.0
+          ],
+          "ov05_le": 18.0
+        },
+        "exit_rule": "SW2",
+        "exit_cn": "SW2(两日快周转·+3.5%卖半/+7%清/破-3%砍)",
+        "is_pf": 1.8,
+        "oos_pf": 2.03,
+        "oos_big_loss_pct": 15.8
+      },
+      {
+        "id": "H_STRONG_FIRST_ZT_GRAB",
+        "legacy_code": "A3",
+        "name": "强市首板抢筹",
+        "grade": "A+",
+        "badge": "🔥强情绪专属",
+        "session": "09:25竞价/早盘",
+        "market_gate": "STRONG_ONLY",
+        "market_gate_rule": {
+          "prev_zt_ge": 60,
+          "prev_up_ratio_ge": 50.0
+        },
+        "conditions": {
+          "g60_lt": 15.0,
+          "prev_pure_first_zt": true,
+          "open_pct_range": [
+            1.0,
+            3.0
+          ],
+          "ov05_le": 18.0
+        },
+        "exit_rule": "SW2",
+        "exit_cn": "SW2(两日快周转·+3.5%卖半/+7%清/破-3%砍)",
+        "is_pf": 1.9,
+        "oos_pf": 2.05,
+        "oos_big_loss_pct": 14.5
+      },
+      {
+        "id": "H_FIRST_ZT_MA5_DIP",
+        "legacy_code": "B1",
+        "name": "首板回踩5日线",
+        "grade": "A",
+        "badge": "✅A级盘中",
+        "session": "盘中回踩",
+        "market_gate": "ALL_NON_CLIMAX3",
+        "conditions": {
+          "g60_lt": 15.0,
+          "prev_pure_first_zt": true,
+          "scr_ge": 14.0,
+          "ov05_le": 15.0,
+          "turn_range": [
+            2.0,
+            10.0
+          ],
+          "intraday_ma5_support": true
+        },
+        "exit_rule": "SW3",
+        "exit_cn": "SW3(+3.5%卖半抬+0.3%保本/+7.0%全清/破-3%砍)",
+        "is_pf": 1.81,
+        "oos_pf": 1.27
+      }
+    ],
+    "physically_removed_falsified": [
+      "中位放量阳强势(熊市IS PF 0.61，已物理剔除)",
+      "高位连板急拉扫板(大面56.6%，已物理剔除)"
+    ],
+    "lhb_mine_filter": {
+      "enabled": true,
+      "role": "ANTI_CHASE_MINE_FILTER_ONLY",
+      "net_sell_lt_wan": 0.0,
+      "org_net_sell_lt_wan": -2000.0,
+      "badge": "⚠️龙虎榜净卖排雷",
+      "action": "DOWNGRADE_AND_BLOCK_AUTO_BUY"
+    },
+    "news_telegraph_filter": {
+      "enabled": true,
+      "sources": [
+        "CLS_7x24",
+        "EASTMONEY_7x24"
+      ],
+      "poll_interval_sec": 60,
+      "auto_select_exclude_on_hard_neg": true,
+      "protect_user_pool_and_holdings": true,
+      "holding_pierce_cooldown_alert": true,
+      "catalyst_badge": "🔥利好催化"
     }
   }
 }

@@ -355,10 +355,183 @@ def fetch_em_auction_candidates_0925(max_n: int = 80) -> list[dict]:
     return out
 
 
-def scan_independent_hunters_0925(sh_open_pct: float, e3_gate: dict) -> list[str]:
+
+_V496_STOCK_HARD_NEG_RE = re.compile(
+    r"立案|调查|退市|风险警示|\*ST|财务造假|实控人被留置|实控人被采取强制措施|"
+    r"清仓减持|大额减持|业绩暴雷|巨亏|预亏|涉嫌违法违规|被证监会|停产|违约|被列为失信"
+)
+_V496_IND_HARD_NEG_RE = re.compile(
+    r"集采大幅降价|出口管制|加征关税|全面整顿|监管叫停|限产停工|反倾销裁定|行业严监管|暂停审批"
+)
+_V496_POS_CATALYST_RE = re.compile(
+    r"业绩预增|净利润同比增长|大额回购|回购股份|增持计划|中标|重大合同|政策利好|"
+    r"产品涨价|提价|获批上市|订单饱满|景气度回升|扭亏为盈"
+)
+
+
+def fetch_realtime_telegraph_0926(max_items: int = 80) -> list[dict]:
+    """V49.6: 抓取财联社 7x24 + 东财 7x24 实时电报（运行前必扫）"""
+    items: list[dict] = []
+    headers = {"User-Agent": "Mozilla/5.0", "Referer": "https://www.cls.cn/"}
+    try:
+        r = requests.get(
+            "https://www.cls.cn/nodeapi/updateTelegraphList?app=CailianpressWeb&os=web&rn=45",
+            headers=headers, timeout=3.5,
+        )
+        if r.status_code == 200:
+            js = r.json()
+            for x in (((js or {}).get("data") or {}).get("roll_data") or []):
+                title = str(x.get("title") or "").strip()
+                content = str(x.get("content") or x.get("brief") or "").strip()
+                txt = (title + " " + content).strip()
+                if txt:
+                    items.append({"src": "财联社", "title": title or content[:42], "text": txt[:320], "ctime": x.get("ctime", 0)})
+    except Exception:
+        pass
+    try:
+        r2 = requests.get(
+            "https://np-listapi.eastmoney.com/comm/web/getNewsByColumns"
+            "?client=web&biz=web_news_col&column=350&order=1&needInteractData=0&page_index=1&page_size=45",
+            headers={"User-Agent": "Mozilla/5.0", "Referer": "https://kuaixun.eastmoney.com/"},
+            timeout=3.5,
+        )
+        if r2.status_code == 200:
+            js2 = r2.json()
+            for x in (((js2 or {}).get("data") or {}).get("list") or []):
+                title = str(x.get("title") or "").strip()
+                summary = str(x.get("summary") or "").strip()
+                txt = (title + " " + summary).strip()
+                if txt:
+                    items.append({"src": "东财7x24", "title": title or summary[:42], "text": txt[:320], "ctime": x.get("showTime", "")})
+    except Exception:
+        pass
+    return items[:max_items]
+
+
+def eval_news_for_stock_0926(code: str, name: str, ind: str, telegraphs: list[dict]) -> dict:
+    """判定个股黑天鹅 / 行业一级重磅利空 / 利好催化"""
+    res = {"hard_neg": False, "neg_badge": "", "neg_title": "", "pos_hit": False, "pos_badge": "", "pos_title": ""}
+    if not telegraphs:
+        return res
+    nm = str(name or "").replace("*", "").replace("ST", "").strip()
+    ind_clean = re.sub(r"\(.*?\)|（.*?）", "", str(ind or "")).strip()
+    for it in telegraphs:
+        txt = it.get("text", "")
+        hit_stock = (code and code in txt) or (len(nm) >= 2 and nm in txt)
+        hit_ind = (len(ind_clean) >= 2 and ind_clean in txt)
+        if not (hit_stock or hit_ind):
+            continue
+        if hit_stock and _V496_STOCK_HARD_NEG_RE.search(txt):
+            res["hard_neg"] = True
+            res["neg_badge"] = "🚨个股黑天鹅"
+            res["neg_title"] = it.get("title", "")[:46]
+            return res
+        if hit_ind and _V496_IND_HARD_NEG_RE.search(txt):
+            res["hard_neg"] = True
+            res["neg_badge"] = f"🚨行业利空({ind_clean})"
+            res["neg_title"] = it.get("title", "")[:46]
+            return res
+        if (not res["pos_hit"]) and _V496_POS_CATALYST_RE.search(txt):
+            res["pos_hit"] = True
+            res["pos_badge"] = "🔥利好催化"
+            res["pos_title"] = it.get("title", "")[:42]
+    return res
+
+
+def fetch_eastmoney_lhb_mines_0926() -> dict[str, dict]:
+    """V49.6: 拉取最近1个交易日东财龙虎榜主榜 + 机构席位，识别净卖<0 或 机构净卖<-2000万排雷红标"""
+    mines: dict[str, dict] = {}
+    headers = {"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"}
+    try:
+        url = (
+            "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            "?sortColumns=TRADE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=120&pageNumber=1"
+            "&reportName=RPT_DAILYBILLBOARD_DETAILSNEW"
+            "&columns=SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_DATE,BILLBOARD_NET_AMT"
+        )
+        r = requests.get(url, headers=headers, timeout=4.0)
+        if r.status_code == 200:
+            rows = (((r.json() or {}).get("result") or {}).get("data") or [])
+            latest_dt = str(rows[0].get("TRADE_DATE", ""))[:10] if rows else ""
+            for x in rows:
+                dt = str(x.get("TRADE_DATE", ""))[:10]
+                if latest_dt and dt != latest_dt:
+                    continue
+                c = str(x.get("SECURITY_CODE") or "").strip()[:6]
+                net_wan = _sf(x.get("BILLBOARD_NET_AMT"), 0.0) / 10000.0
+                if c and net_wan < 0:
+                    mines[c] = {
+                        "date": dt, "net_wan": round(net_wan, 1), "org_net_wan": 0.0,
+                        "badge": f"⚠️龙虎榜净卖排雷({net_wan:+.0f}万)",
+                    }
+    except Exception:
+        pass
+    try:
+        url2 = (
+            "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            "?sortColumns=TRADE_DATE,SECURITY_CODE&sortTypes=-1,1&pageSize=120&pageNumber=1"
+            "&reportName=RPT_ORGANIZATION_TRADE_DETAILS"
+            "&columns=SECURITY_CODE,TRADE_DATE,NET_BUY_AMT"
+        )
+        r2 = requests.get(url2, headers=headers, timeout=4.0)
+        if r2.status_code == 200:
+            rows2 = (((r2.json() or {}).get("result") or {}).get("data") or [])
+            latest_dt2 = str(rows2[0].get("TRADE_DATE", ""))[:10] if rows2 else ""
+            org_sum: dict[str, float] = {}
+            for x in rows2:
+                dt = str(x.get("TRADE_DATE", ""))[:10]
+                if latest_dt2 and dt != latest_dt2:
+                    continue
+                c = str(x.get("SECURITY_CODE") or "").strip()[:6]
+                if c:
+                    org_sum[c] = org_sum.get(c, 0.0) + _sf(x.get("NET_BUY_AMT"), 0.0) / 10000.0
+            for c, onet in org_sum.items():
+                if onet < -2000.0:
+                    cur = mines.get(c) or {"date": latest_dt2, "net_wan": 0.0, "org_net_wan": 0.0, "badge": ""}
+                    cur["org_net_wan"] = round(onet, 1)
+                    cur["badge"] = f"⚠️龙虎榜净卖排雷(机构{onet:+.0f}万)"
+                    mines[c] = cur
+    except Exception:
+        pass
+    return mines
+
+
+def fetch_industry_rank_top50_0926() -> set[str]:
+    """拉取东财行业涨幅榜前50%行业集合（供低位大阴反包 S 级配方过滤）"""
+    top50: set[str] = set()
+    try:
+        url = (
+            "https://push2.eastmoney.com/api/qt/clist/get"
+            "?pn=1&pz=100&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f14,f3"
+        )
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=3.5)
+        if r.status_code == 200:
+            diff = (((r.json() or {}).get("data") or {}).get("diff") or [])
+            half = max(1, len(diff) // 2)
+            for d in diff[:half]:
+                nm = str(d.get("f14") or "").strip()
+                if nm:
+                    top50.add(nm)
+    except Exception:
+        pass
+    return top50
+
+
+def scan_independent_hunters_0925(
+    sh_open_pct: float,
+    e3_gate: dict,
+    data_obj: dict | None = None,
+    telegraphs: list[dict] | None = None,
+    lhb_mines: dict[str, dict] | None = None,
+) -> list[str]:
     """
-    V49.5 下半栏：独立猎手 09:25 竞价秒单（脱离三线·高低通吃·6年实证胜出配方）
-    直读 docs/daily_anchor_lite.json 叠加东财竞价与腾讯五档实时盘口，过滤物理拉黑坑位。
+    V49.6 下半栏：独立猎手 09:25 竞价秒单（6年 IS+OOS 双段过关 S/A 级大白话配方 + 龙虎榜与新闻排雷）
+    实装 4 大胜出猎手：
+      1) 低位大阴反包 (👑S级 · FAST_T1)
+      2) 强市炸板反核 (🔥强情绪专属 · 仅昨涨停>=60&涨家>=50%开启 · SW2)
+      3) 强市首板抢筹 (🔥强情绪专属 · 仅昨涨停>=60&涨家>=50%开启 · SW2)
+      4) 首板回踩5日线 (✅A级盘中备选提示 · SW3)
+    物理剔除已证伪的「中位放量阳强势」(熊市IS PF 0.61) 与「高位连板急拉扫板」(大面56.6%)。
     """
     anc_raw = load_json_safe(Path("docs/daily_anchor_lite.json"), {})
     anc_map = anc_raw.get("map") if isinstance(anc_raw, dict) else {}
@@ -373,10 +546,21 @@ def scan_independent_hunters_0925(sh_open_pct: float, e3_gate: dict) -> list[str
             return default
         return _sf(arr[idx], default)
 
-    cands = fetch_em_auction_candidates_0925(max_n=90)
+    mb = (data_obj or {}).get("market_breadth") or {}
+    prev_zt = int(_sf(mb.get("zt_cnt") or mb.get("limit_up_cnt") or mb.get("zt"), 0))
+    prev_up = _sf(mb.get("up_cnt") or mb.get("up"), 0.0)
+    prev_dn = _sf(mb.get("down_cnt") or mb.get("down"), 0.0)
+    prev_up_ratio = (prev_up / (prev_up + prev_dn) * 100.0) if (prev_up + prev_dn) > 0 else _sf(mb.get("up_ratio"), 0.0)
+    is_strong_emotion = (prev_zt >= 60) and (prev_up_ratio >= 50.0)
+
+    top50_inds = fetch_industry_rank_top50_0926()
+    telegraphs = telegraphs or []
+    lhb_mines = lhb_mines or {}
+
+    cands = fetch_em_auction_candidates_0925(max_n=100)
     if not cands:
         top_codes = sorted(
-            [c for c, a in anc_map.items() if _af(a, "amt20", 0) >= 12000 and _af(a, "g60", 99) <= 45.0],
+            [c for c, a in anc_map.items() if _af(a, "amt20", 0) >= 8000 and _af(a, "g60", 99) < 15.0],
             key=lambda c: _af(anc_map[c], "amt20", 0),
             reverse=True,
         )[:60]
@@ -387,7 +571,7 @@ def scan_independent_hunters_0925(sh_open_pct: float, e3_gate: dict) -> list[str
             if prev_c <= 0 or op <= 1.5:
                 continue
             op_pct = (op / prev_c - 1.0) * 100.0
-            if 0.8 <= op_pct <= 8.6 and "ST" not in str(q.get("name", "")).upper():
+            if 0.8 <= op_pct <= 4.0 and "ST" not in str(q.get("name", "")).upper():
                 cands.append({
                     "code": c, "name": q.get("name", c), "open_px": op, "prev_c": prev_c,
                     "open_pct": op_pct, "amt_wan": _sf(q.get("amt_wan"), 0.0), "vr": 1.2,
@@ -397,58 +581,58 @@ def scan_independent_hunters_0925(sh_open_pct: float, e3_gate: dict) -> list[str
     if not cands:
         return []
 
-    tx_map = fetch_tx_quotes([x["code"] for x in cands[:60]])
-    is_weak_mkt = (sh_open_pct <= -0.35) or (not e3_gate.get("allow_buy", True))
+    tx_map = fetch_tx_quotes([x["code"] for x in cands[:80]])
     hits: list[tuple[float, str]] = []
 
-    for it in cands[:60]:
+    for it in cands[:80]:
         code = it["code"]
         arr = anc_map.get(code)
         if not isinstance(arr, list):
             continue
         g60 = _af(arr, "g60", 50.0)
         ov05 = _af(arr, "ov05", 25.0)
+        scr = _af(arr, "scr", 0.0)
         amt20 = _af(arr, "amt20", 0.0)
-        res_px = _af(arr, "res", 0.0)
         ma5 = _af(arr, "ma5", 0.0)
         prev_c = it["prev_c"]
         open_px = it["open_px"]
         open_pct = it["open_pct"]
+        ind_str = it["ind"] or (str(arr[fidx["ind"]]) if "ind" in fidx and len(arr) > fidx["ind"] else "")
 
-        # 物理拉黑：高位连板急拉+8.5%扫板(大面56.6%) & 低位放量阳爆空[+5.5,+8.5]%(大面46.2%)
-        if open_pct >= 8.2 and g60 >= 30.0:
+        if g60 >= 15.0 or amt20 < 6000 or open_pct > 3.5:
             continue
-        if g60 < 15.0 and 5.5 <= open_pct <= 8.5:
+
+        nv = eval_news_for_stock_0926(code, it["name"], ind_str, telegraphs)
+        if nv["hard_neg"]:
             continue
-        if amt20 < 6000:
+        if code in lhb_mines:
             continue
 
         b5 = ((prev_c / ma5 - 1.0) * 100.0) if ma5 > 0 else 0.0
         recipe = ""
+        exit_tip = ""
         pf_score = 0.0
-        extra_note = ""
 
-        # 1) 中位(15~45%)竞价越3.8%首压（均额>=2亿+近套<=15%，OOS PF 1.53）
-        if 15.0 <= g60 <= 45.0 and amt20 >= 20000 and ov05 <= 15.0 and res_px > prev_c and open_px >= res_px * 0.998 and open_pct <= 6.2:
-            recipe = "🏆中位竞价越3.8%首压(OOS PF 1.53)"
-            pf_score = 1.53
-        # 2) 中位(15~45%)昨放量中大阳[+3.0,+5.5]%（OOS PF 4.56，弱市控仓）
-        elif 15.0 <= g60 <= 45.0 and 3.0 <= open_pct <= 5.5 and b5 >= 2.0 and ov05 <= 18.0:
-            recipe = "🔥中位放量阳高弹[+3,+5.5]%(OOS PF 4.56·弱市控仓)"
-            pf_score = 4.56 if not is_weak_mkt else 1.40
-            if is_weak_mkt:
-                extra_note = " ⚠️当前弱市请减半/轻仓"
-        # 3) 低位(<15%)温和[+1.0,+3.0]%（昨首板 OOS PF 1.78 / 昨炸板 OOS PF 1.60 / 昨大阴砸盘 PF 1.17）
-        elif g60 < 15.0 and 1.0 <= open_pct <= 3.0 and ov05 <= 20.0:
-            if b5 >= 4.5:
-                recipe = "🥇低位昨首板温和[+1,+3]%(OOS PF 1.78)"
-                pf_score = 1.78
-            elif b5 <= -2.5:
-                recipe = "🛡️低位昨大阴砸盘反核[+1,+3]%(PF 1.17)"
-                pf_score = 1.17
-            else:
-                recipe = "⚡低位昨炸板/震荡温和[+1,+3]%(OOS PF 1.60)"
-                pf_score = 1.60
+        # ① 「低位大阴反包」(👑S级 · FAST_T1)
+        if 1.0 <= open_pct <= 3.0 and b5 <= -2.5 and ov05 <= 15.0 and ((not top50_inds) or (ind_str in top50_inds)):
+            recipe = "👑低位大阴反包(S级·OOS胜67.1%/PF1.76)"
+            exit_tip = "退出尺: FAST_T1(次日竞价>=+2%或冲+4%全清，次日收盘清，封涨停顺延)"
+            pf_score = 2.36 if (ov05 <= 12.0) else 1.76
+        # ② 「强市首板抢筹」(🔥强情绪专属 · SW2)
+        elif is_strong_emotion and 1.0 <= open_pct <= 3.0 and b5 >= 4.5 and ov05 <= 18.0:
+            recipe = "🔥强市首板抢筹(强情绪专属·OOS PF2.05)"
+            exit_tip = "退出尺: SW2(两日快周转·+3.5%卖半/+7%清)"
+            pf_score = 2.05
+        # ③ 「强市炸板反核」(🔥强情绪专属 · SW2)
+        elif is_strong_emotion and 1.0 <= open_pct <= 3.0 and -2.5 < b5 < 4.5 and ov05 <= 18.0:
+            recipe = "⚡强市炸板反核(强情绪专属·OOS PF2.03)"
+            exit_tip = "退出尺: SW2(两日快周转·+3.5%卖半/+7%清)"
+            pf_score = 2.03
+        # ④ 「首板回踩5日线」(✅A级盘中备选)
+        elif b5 >= 4.5 and scr >= 14.0 and ov05 <= 15.0 and -2.0 <= open_pct <= 2.5 and ma5 > 0:
+            recipe = "✅首板回踩5日线(A级盘中·盯MA5承接)"
+            exit_tip = f"盯MA5({ma5:.2f})承接 · 退出尺: SW3(+3.5%卖半抬+0.3%/+7%清)"
+            pf_score = 1.27
 
         if not recipe:
             continue
@@ -457,14 +641,14 @@ def scan_independent_hunters_0925(sh_open_pct: float, e3_gate: dict) -> list[str
         ob_diag, ob_red = diagnose_auction_orderbook(q, max(amt20, 6000.0))
         if ob_red:
             continue
+        cat_tag = f" {nv['pos_badge']}" if nv["pos_hit"] else ""
         vr_str = f"量比{it['vr']:.1f}" if it["vr"] > 0 else ""
-        ind_str = it["ind"] or (str(arr[fidx["ind"]]) if "ind" in fidx and len(arr) > fidx["ind"] else "")
         line = (
-            f"- 🎯 **{it['name']} (`{code}`)** [{recipe}]{extra_note}\n"
+            f"- 🎯 **{it['name']} (`{code}`)** [{recipe}]{cat_tag}\n"
             f"  - 竞价：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 60日涨{g60:+.1f}% ｜ 近套{ov05:.1f}% ｜ 20日均额{amt20/10000:.2f}亿 ｜ {ind_str} {vr_str}\n"
-            f"  - 五档体检：{ob_diag}"
+            f"  - {exit_tip} ｜ 五档体检：{ob_diag}"
         )
-        hits.append((pf_score + (0.15 if ov05 <= 12.0 else 0.0), line))
+        hits.append((pf_score + (0.12 if nv["pos_hit"] else 0.0), line))
 
     hits.sort(key=lambda x: x[0], reverse=True)
     return [x[1] for x in hits[:6]]
@@ -494,6 +678,8 @@ def run_auction_brief() -> int:
     overrides = panel.get("param_overrides") or {}
     max_open_gap = float(overrides.get("max_open_gap_pct", 0.5))
 
+    telegraphs = fetch_realtime_telegraph_0926(max_items=80)
+    lhb_mines = fetch_eastmoney_lhb_mines_0926()
     idx_quotes = fetch_tx_quotes(["sh000001", "sh000852"])
     sh_q = idx_quotes.get("sh000001") or {}
     if is_schedule and sh_q.get("date") and sh_q.get("date") != today_str:
@@ -584,6 +770,17 @@ def run_auction_brief() -> int:
             tags.append(f"💎轻套优选(ov{ov05:.0f}%)")
         if is_weak_industry(ind):
             tags.append(f"⚠️弱势行业({ind}·慎/减半)")
+        nv_3l = eval_news_for_stock_0926(code, name, ind, telegraphs)
+        if nv_3l["hard_neg"] and (code not in custom_watch):
+            banned_list.append(f"- 🚫 **{name} (`{code}`)** [{badge}]：命中{nv_3l['neg_badge']}（{nv_3l['neg_title']}），**自动排除不入选**")
+            continue
+        if nv_3l["hard_neg"] and (code in custom_watch):
+            tags.append(f"{nv_3l['neg_badge']}")
+        if nv_3l["pos_hit"]:
+            tags.append(nv_3l["pos_badge"])
+        lhb_m = lhb_mines.get(code)
+        if lhb_m:
+            tags.append(lhb_m["badge"])
         if r.get("is_loss"):
             tags.append("⚠️财报亏")
         g60_v = _sf(r.get("gain60"), _sf((r.get("deep_audit") or {}).get("gain60"), 0.0))
@@ -609,8 +806,11 @@ def run_auction_brief() -> int:
         elif open_pct < lo_pct:
             banned_list.append(f"- ⛔ **{name} (`{code}`)** [{badge}]：开盘 **{open_pct:+.2f}%** < {lo_pct:+.1f}% 下沿，**低开破带弃买**")
         elif lo_pct <= open_pct <= hi_pct:
-            prefix = "- 🟠 [盘口红警慎接] " if ob_red else "- 🟢 "
-            green_hits.append(prefix + item_line)
+            if lhb_m:
+                pullback_demoted.append(f"- ⚠️ **{name} (`{code}`)** [{badge}]：命中{lhb_m['badge']}，**已从直入带降级拦截防追高**")
+            else:
+                prefix = "- 🟠 [盘口红警慎接] " if ob_red else "- 🟢 "
+                green_hits.append(prefix + item_line)
         else:
             pullback_demoted.append(
                 f"- ⚪ **{name} (`{code}`)** [{badge} · {score}分]：开盘 **{open_pct:+.2f}%**（未一步到位落进 {lo_pct:+.1f}%~{hi_pct:+.1f}%）"
@@ -654,12 +854,12 @@ def run_auction_brief() -> int:
         "③仓位选 **稳健3仓(各1/3·MaxDD-12.2%)** 或 **主战2仓(各1/2·6/6全红)**；④次日提前挂 **+3.5% 卖半**与 **+7.0% 机械全清**限价单（涨停锁仓），低开<-3%且破开盘价-0.5%提前砍，尾盘破 **-3.0%** 坚决砍。"
     )
     # V49.5 下半栏：独立猎手 09:25 竞价秒单（脱离三线·高低通吃·6年实证胜出配方）
-    indep_hits = scan_independent_hunters_0925(sh_open_pct, e3_gate)
+    indep_hits = scan_independent_hunters_0925(sh_open_pct, e3_gate, data_obj=data, telegraphs=telegraphs, lhb_mines=lhb_mines)
     md_parts.append("")
     md_parts.append("#### 🎯 四、独立猎手 09:25 竞价秒单（脱离三线·高低通吃·6年实证胜出配方）")
     if indep_hits:
         md_parts.extend(indep_hits)
-        md_parts.append("> 铁律：已物理拉黑「高位连板+8.5%扫板(大面56.6%)」与「低位放量阳爆空[+5.5,+8.5]%(大面46.2%)」；中位+3~5.5%高弹单弱市减半。")
+        md_parts.append("> 铁律：实装 V49.5 6年双段S/A级4大猎手（低位大阴反包FAST_T1 / 强市炸板反核SW2 / 强市首板抢筹SW2 / 首板回踩5日线SW3）；已物理剔除中位放量阳强势与高位连板急拉扫板，并接入龙虎榜净卖与7x24新闻排雷。")
     else:
         md_parts.append("- 今日 09:25 暂未出现同时过五档体检与 6 年实证胜出配方的独立猎手竞价秒单。")
     md_parts.append("")
