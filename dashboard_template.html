@@ -966,12 +966,13 @@
         <button type="button" class="btn btn-gray" style="white-space:nowrap;" onclick="testPushPlusWechatV49()">测试</button>
       </div>
       <div style="background:var(--inset);padding:9px;border-radius:9px;border:1px solid var(--border-sub);display:grid;grid-template-columns:1fr 1fr;gap:6px;" id="wechatCatSwitchGrid">
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-wcat="HUNTER_MAIN" checked onchange="saveWechatCatPrefsV49()"> 右侧4大猎手+独立猎手</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-wcat="NEAR_BOARD_IGNITE" checked onchange="saveWechatCatPrefsV49()"> 临板点火</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-wcat="DEEP_WATER_PRY" checked onchange="saveWechatCatPrefsV49()"> 深水起爆/撬板(过4闸)</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-wcat="PRE_COIL_WHISTLE" checked onchange="saveWechatCatPrefsV49()"> 蓄势预备哨</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-wcat="DIP_DARK_SUCK" checked onchange="saveWechatCatPrefsV49()"> 暗吸上车</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-wcat="HOLD_RISK" checked onchange="saveWechatCatPrefsV49()"> 持仓SW3/SW2+逃顶红标</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--gold);font-weight:700;"><input type="checkbox" data-wcat="HUNTER_SA_6Y" checked onchange="saveWechatCatPrefsV49()"> 👑6年S/A独立猎手(默认开)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#fca5a5;font-weight:700;"><input type="checkbox" data-wcat="HOLD_RISK" checked onchange="saveWechatCatPrefsV49()"> 🛡️在持SW3/逃顶黑天鹅(默认开)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="LEGACY_4_HUNTERS" onchange="saveWechatCatPrefsV49()"> 旧4大猎手(PF0.57~0.73默认静音)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="NEAR_BOARD_IGNITE" onchange="saveWechatCatPrefsV49()"> 临板点火(PF0.57~0.73默认静音)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="DEEP_WATER_PRY" onchange="saveWechatCatPrefsV49()"> 深水撬板(PF0.57~0.73默认静音)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="PRE_COIL_WHISTLE" onchange="saveWechatCatPrefsV49()"> 蓄势预备哨(PF0.57~0.73默认静音)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="DIP_DARK_SUCK" onchange="saveWechatCatPrefsV49()"> 暗吸上车(PF0.57~0.73默认静音)</label>
       </div>
       <div style="font-size:10.6px;color:var(--txt-3);line-height:1.5;">
         同轮多票自动合并 1 条防刷屏，单股同信号当日冷却；在持股亏损加深 &gt;=0.8% 自动穿透冷却追报！
@@ -1295,17 +1296,19 @@ const DEFAULT_STRATEGY_RULES = {"version":"V48.0_CLEAN_SLATE_M1_CHAMPION_SSOT","
 
 /* 6年全主板 (2021-01-04~2026-12-15 · 3281股 × 1442交易日) 真实零前视因果实测胜率真源 (Commit e3c7845) */
 const HUNTER_6Y_BENCHMARKS_SSOT = {
-  AUCTION_GAP_GRAB:   { id: 1, key: "AUCTION_GAP_GRAB",   shortCn: "🏆①竞价越峰", fullCn: "① 竞价爆量越峰", win6y: 42.9, oosWin: 45.6, plr: 0.98, n6y: 3213,  pushEligible: true,  windowCn: "09:26~09:38" },
-  OPEN_DEEP_V_FLASH:  { id: 2, key: "OPEN_DEEP_V_FLASH",  shortCn: "⚡②早盘深V", fullCn: "② 早盘深V秒拉", win6y: 45.0, oosWin: 46.3, plr: 0.89, n6y: 8981,  pushEligible: true,  windowCn: "09:31~10:00" },
-  BULLDOZER_W_BOTTOM: { id: 3, key: "BULLDOZER_W_BOTTOM", shortCn: "🚜③推土机W底", fullCn: "③ 推土机与W双底", win6y: 41.7, oosWin: 42.6, plr: 0.95, n6y: 37642, pushEligible: true,  windowCn: "09:45~14:34" },
-  COILED_BOX_BREAK:   { id: 4, key: "COILED_BOX_BREAK",   shortCn: "📦④窄箱破顶", fullCn: "④ 窄箱横盘破顶", win6y: 40.2, oosWin: 41.2, plr: 1.01, n6y: 22386, pushEligible: true,  windowCn: "10:00~14:34" },
-  NEAR_BOARD_IGNITE:  { id: 5, key: "NEAR_BOARD_IGNITE",  shortCn: "🔥临板点火", fullCn: "⑤ 临板倍量点火", win6y: 43.6, oosWin: 44.4, plr: 0.95, n6y: 9140,  pushEligible: true,  windowCn: "09:35~14:30" },
-  DEEP_WATER_PRY:     { id: 6, key: "DEEP_WATER_PRY",     shortCn: "💎深水撬板", fullCn: "⑥ 深水真撬板",   win6y: 43.9, oosWin: 43.9, plr: 0.72, n6y: 41,    pushEligible: true,  windowCn: "09:40~14:25" },
-  PRE_COIL_WHISTLE:   { id: 0, key: "PRE_COIL_WHISTLE",   shortCn: "🟡蓄势预备哨", fullCn: "🟡 窄箱蓄势预备哨", win6y: 41.2, oosWin: 42.5, plr: 1.01, n6y: 22386, pushEligible: true,  windowCn: "09:50~14:30" },
-  H_LOW_BIG_YIN_REV:  { id: 11, key: "H_LOW_BIG_YIN_REV",  shortCn: "👑低位大阴反包", fullCn: "👑 低位大阴反包(S级·FAST_T1)", win6y: 67.1, oosWin: 67.1, plr: 1.76, n6y: 2074, pushEligible: true, windowCn: "09:25~10:15", exitCn: "FAST_T1(次日竞价>=+2%或冲+4%全清，次日收盘清，封涨停顺延)" },
-  H_STRONG_ZHA_REV:   { id: 12, key: "H_STRONG_ZHA_REV",   shortCn: "⚡强市炸板反核", fullCn: "⚡ 强市炸板反核(强情绪专属·SW2)", win6y: 64.0, oosWin: 65.5, plr: 2.03, n6y: 480,  pushEligible: true, windowCn: "09:25~10:15", exitCn: "SW2(两日快周转·+3.5%卖半/+7%清)" },
-  H_STRONG_FIRST_ZT_GRAB: { id: 13, key: "H_STRONG_FIRST_ZT_GRAB", shortCn: "🔥强市首板抢筹", fullCn: "🔥 强市首板抢筹(强情绪专属·SW2)", win6y: 65.2, oosWin: 66.8, plr: 2.05, n6y: 520, pushEligible: true, windowCn: "09:25~10:15", exitCn: "SW2(两日快周转·+3.5%卖半/+7%清)" },
-  H_FIRST_ZT_MA5_DIP: { id: 14, key: "H_FIRST_ZT_MA5_DIP", shortCn: "✅首板回踩5日线", fullCn: "✅ 首板回踩5日线(A级盘中·SW3)", win6y: 59.5, oosWin: 58.2, plr: 1.27, n6y: 1350, pushEligible: true, windowCn: "09:35~14:25", exitCn: "SW3(+3.5%卖半抬+0.3%保本/+7%全清)" }
+  AUCTION_GAP_GRAB:   { id: 1, key: "AUCTION_GAP_GRAB",   shortCn: "🏆①竞价越峰", fullCn: "① 竞价爆量越峰(默认静音)", win6y: 42.9, oosWin: 45.6, plr: 0.98, n6y: 3213,  pushEligible: false, windowCn: "09:26~09:38" },
+  OPEN_DEEP_V_FLASH:  { id: 2, key: "OPEN_DEEP_V_FLASH",  shortCn: "⚡②早盘深V", fullCn: "② 早盘深V秒拉(默认静音)", win6y: 45.0, oosWin: 46.3, plr: 0.89, n6y: 8981,  pushEligible: false, windowCn: "09:31~10:00" },
+  BULLDOZER_W_BOTTOM: { id: 3, key: "BULLDOZER_W_BOTTOM", shortCn: "🚜③推土机W底", fullCn: "③ 推土机与W双底(默认静音)", win6y: 41.7, oosWin: 42.6, plr: 0.95, n6y: 37642, pushEligible: false, windowCn: "09:45~14:34" },
+  COILED_BOX_BREAK:   { id: 4, key: "COILED_BOX_BREAK",   shortCn: "📦④窄箱破顶", fullCn: "④ 窄箱横盘破顶(默认静音)", win6y: 40.2, oosWin: 41.2, plr: 1.01, n6y: 22386, pushEligible: false, windowCn: "10:00~14:34" },
+  NEAR_BOARD_IGNITE:  { id: 5, key: "NEAR_BOARD_IGNITE",  shortCn: "🔥临板点火", fullCn: "⑤ 临板倍量点火(默认静音)", win6y: 43.6, oosWin: 44.4, plr: 0.95, n6y: 9140,  pushEligible: false, windowCn: "09:35~14:30" },
+  DEEP_WATER_PRY:     { id: 6, key: "DEEP_WATER_PRY",     shortCn: "💎深水撬板", fullCn: "⑥ 深水真撬板(默认静音)",   win6y: 43.9, oosWin: 43.9, plr: 0.72, n6y: 41,    pushEligible: false, windowCn: "09:40~14:25" },
+  PRE_COIL_WHISTLE:   { id: 0, key: "PRE_COIL_WHISTLE",   shortCn: "🟡蓄势预备哨", fullCn: "🟡 窄箱蓄势预备哨(默认静音)", win6y: 41.2, oosWin: 42.5, plr: 1.01, n6y: 22386, pushEligible: false, windowCn: "09:50~14:30" },
+  H_WARM_DEEP_SUP_SUCK: { id: 10, key: "H_WARM_DEEP_SUP_SUCK", shortCn: "👑温热深水错杀", fullCn: "👑 温热/强市·低位深水错杀支撑(S级·SW3)", win6y: 65.0, oosWin: 65.1, plr: 1.74, n6y: 3211, pushEligible: true, windowCn: "09:25~10:15", exitShort: "SW3", exitCn: "SW3(+3.5%卖半抬+0.3%保本/+7%全清/尾盘-3%砍)" },
+  H_LOW_BIG_YIN_REV:  { id: 11, key: "H_LOW_BIG_YIN_REV",  shortCn: "👑低位大阴反包", fullCn: "👑 低位大阴反包(S级·FAST_T1)", win6y: 67.1, oosWin: 67.1, plr: 1.76, n6y: 2074, pushEligible: true, windowCn: "09:25~10:15", exitShort: "FAST_T1", exitCn: "FAST_T1(次日竞价>=+2%或冲+4%全清，次日收盘清，封涨停顺延)" },
+  H_STRONG_ZHA_REV:   { id: 12, key: "H_STRONG_ZHA_REV",   shortCn: "⚡强市炸板反核", fullCn: "⚡ 强市炸板反核(强情绪专属·SW2)", win6y: 64.0, oosWin: 65.5, plr: 2.03, n6y: 480,  pushEligible: true, windowCn: "09:25~10:15", exitShort: "SW2", exitCn: "SW2(两日快周转·+3.5%卖半/+7%清)" },
+  H_STRONG_FIRST_ZT_GRAB: { id: 13, key: "H_STRONG_FIRST_ZT_GRAB", shortCn: "🔥强市首板抢筹", fullCn: "🔥 强市首板抢筹(强情绪专属·SW2)", win6y: 65.2, oosWin: 66.8, plr: 2.05, n6y: 520, pushEligible: true, windowCn: "09:25~10:15", exitShort: "SW2", exitCn: "SW2(两日快周转·+3.5%卖半/+7%清)" },
+  H_FIRST_ZT_MA5_DIP: { id: 14, key: "H_FIRST_ZT_MA5_DIP", shortCn: "✅首板回踩5日线", fullCn: "✅ 首板回踩5日线(A级盘中·SW3)", win6y: 59.5, oosWin: 58.2, plr: 1.27, n6y: 1350, pushEligible: true, windowCn: "09:35~14:30", exitShort: "SW3", exitCn: "SW3(+3.5%卖半抬+0.3%保本/+7%全清)" },
+  H_STRONG_RESEAL:    { id: 15, key: "H_STRONG_RESEAL",    shortCn: "👑低位强回封", fullCn: "👑 低位纯首板强回封(S级·SW3)", win6y: 71.8, oosWin: 71.8, plr: 2.79, n6y: 640,  pushEligible: true, windowCn: "09:35~14:30", exitShort: "SW3", exitCn: "SW3(封死锁仓，次日+3.5%卖半/+7%全清)" }
 };
 
 const THREE_LINE_BENCHMARKS_SSOT = {
@@ -1724,8 +1727,23 @@ function getOpenDecisionBreakdown(code, row, qt) {
   const buyLo = Number(pr.buy_lo_pct ?? (lineKey === "P1_ZT_LOW" ? -2.5 : -3.5));
   const buyHi = Number(pr.buy_hi_pct ?? (lineKey === "P1_ZT_LOW" ? -1.0 : 0.0));
 
+  const openPx = Number((qt && qt.open) || (row && row.open) || 0);
+  const openPct = (prevC > 0 && openPx > 0) ? ((openPx - prevC) / prevC) * 100 : chg;
+  if (openPct > 0.5 && chg <= 0.0) {
+    return { allowTodayBuy: false, codeTag: "RED_OPEN_JUMP_BAN", shortBadge: "🔴红开跳水禁接", reasonCn: `09:25红开+${openPct.toFixed(2)}%后盘中砸绿至${chg.toFixed(2)}%，严禁跳水接刀(6年P3 PF仅0.38)` };
+  }
   if (chg > 0.5) {
     return { allowTodayBuy: false, codeTag: "RED_OPEN_ABANDON", shortBadge: "🚫红开>+0.5%弃接", reasonCn: `涨幅+${chg.toFixed(2)}%超出+0.5%禁接红线，纪律弃买防追高吃面` };
+  }
+  if (bj.hm >= "14:35" && bj.hm <= "14:44") {
+    return { allowTodayBuy: false, codeTag: "TAIL_1435_SNEAK_BAN", shortBadge: "🔒14:35禁偷袭", reasonCn: "14:35~14:44尾盘偷袭禁区，屏蔽假突破脉冲，P2缩量窗须等14:45后" };
+  }
+  if (lineKey === "P2_GAP_K3" && bj.hm >= "14:45" && bj.hm <= "14:56") {
+    const ancObj = ANCHOR_MAP[normalizeCode6(code)] || {};
+    const ma10Px = Number((row && row.ma10) || ancObj.ma10 || 0);
+    if (chg >= -4.0 && chg <= 0.0 && (ma10Px <= 0 || px >= ma10Px * 0.995)) {
+      return { allowTodayBuy: true, codeTag: "P2_TAIL_SHRINK_WIN", shortBadge: "🟢P2尾盘缩量窗", reasonCn: `14:45~14:56 P2缩量走低(${chg.toFixed(2)}%)稳守MA10(${ma10Px > 0 ? ma10Px.toFixed(2) : "--"})黄金窗(6年SW3 OOS胜63.4%/PF1.96/大面3.0%)` };
+    }
   }
   if (bj.hm > cutoffHm && bj.hm < "15:00") {
     return { allowTodayBuy: false, codeTag: "CLOCK_LOCKED", shortBadge: `⏰${cutoffHm}已关窗`, reasonCn: `已过${cutoffHm}买点时钟锁，午后死水回踩一律撤单不接` };
@@ -2690,12 +2708,7 @@ async function runHunterDeepAudit15s() {
         continue;
       }
 
-      // 右侧猎手统一四道防飞刀硬闸 (radar_rules_v1.json#anti_knife_4_hard_gates)
-      if (amt20 < 6000) continue;
-      if (px < resPx && (spaceToRes < 3.8 || ov05 > 18.0)) continue;
-      if (px >= resPx && ov05 > 20.0) continue;
-      if (g60 > 52.0 || ma10Bias > 11.5 || pullbackFromHigh > 1.2) continue;
-      if (px < vwap * 1.0005 || qt.outerRatio < 52.5 || qt.activeNetWan < 120 || qt.calDarkWan < 0) continue;
+      // V49.7 Bug修复③：先于右侧均价硬闸执行 6年S/A级独立猎手判定（防低位深水错杀与首板回踩5日线被右侧过滤误拦）
       const rowRef = findRowByCodeV49(c);
       if (rowRef && HARD_BLACK_SWAN_RE_V49.test(`${rowRef.black_swan || ""} ${(rowRef.bad_red_reasons || []).join(" ")}`)) continue;
       const v496Hit = evalV496VerifiedHunters(c, qt, anc, rowRef);
@@ -2704,6 +2717,13 @@ async function runHunterDeepAudit15s() {
         if (_isFirst496) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: v496Hit.patKey, note: v496Hit.note });
         continue;
       }
+
+      // 右侧猎手统一四道防飞刀硬闸 (radar_rules_v1.json#anti_knife_4_hard_gates)
+      if (amt20 < 6000) continue;
+      if (px < resPx && (spaceToRes < 3.8 || ov05 > 18.0)) continue;
+      if (px >= resPx && ov05 > 20.0) continue;
+      if (g60 > 52.0 || ma10Bias > 11.5 || pullbackFromHigh > 1.2) continue;
+      if (px < vwap * 1.0005 || qt.outerRatio < 52.5 || qt.activeNetWan < 120 || qt.calDarkWan < 0) continue;
 
       // 拉取分钟序列精验箱体横盘 / 早盘深V / 推土机
       let minPts = (V49.fsCache[c] && (Date.now() - V49.fsCache[c].ts < 25000)) ? V49.fsCache[c].pts : null;
@@ -4541,6 +4561,14 @@ function checkHoldingsLiveAlertsV49() {
           msg: `现价${qt.price.toFixed(2)} (浮盈${hg.pnlPct >= 0 ? "+" : ""}${hg.pnlPct.toFixed(2)}%) · ${hg.actionCn}`,
           canAddPool: false
         });
+        if (typeof pushMergedWechatHunterBatchV49 === "function" && isTradingActiveSessionV49()) {
+          pushMergedWechatHunterBatchV49([{
+            code: c, name: h.name || qt.name || c, chg: qt.chg || 0, px: qt.price,
+            patKey: "HOLD_RISK", forcePierce: hg.level === "URGENT_SELL" || deepened,
+            riskLevel: hg.badge,
+            note: `在持${hg.badge}：现价${qt.price.toFixed(2)} (浮盈${hg.pnlPct >= 0 ? "+" : ""}${hg.pnlPct.toFixed(2)}%) · ${hg.actionCn}`
+          }]);
+        }
       }
     }
   });
@@ -4663,6 +4691,8 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode) {
     if (masterKey === "YEST_HUNTER") return Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
     if (masterKey === "YEST_ALL") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c) || Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
     if (masterKey === "THREE_LINE") {
+      if (subKey === "LW_STANDBY_ONLY") return isLwStandbyPoolRowV497(c, row);
+      if (subKey === "PRE_LAUNCH_ONLY") return isPreLaunchWatchOnlyV497(c, row);
       if (subKey === "PRE_LAUNCH_STANDBY") return isStandbyOrPreLaunchRowV496(c, row);
       if (!lineKey || !classifyStockBoardV49(c, row && row.name).isMainboardNonSt) return false;
       if (cohortMode === "T1_TODAY" && cohort !== "T1_TODAY") return false;
@@ -4729,16 +4759,22 @@ function renderFilterCabinCountsV49() {
     return `<button type="button" class="f-pill ${act}" onclick="setSubCondFilterV49('THREE_LINE','${k}')">${b.shortCn}(${n}) <span class="wr-sub">胜${b.winPct}%</span></button>`;
   }).join("");
 
-  const cntStandby = filterCodesByActiveCabinV49("THREE_LINE", "PRE_LAUNCH_STANDBY", "ALL").length;
-  const actStandby = (V49.masterPool === "THREE_LINE" && V49.subCond === "PRE_LAUNCH_STANDBY") ? "active" : "";
-  const standbyBtn = `<button type="button" class="f-pill ${actStandby}" id="btnStandbyPoolTag" onclick="setSubCondFilterV49('THREE_LINE','PRE_LAUNCH_STANDBY')">🔭备选/预启动(${cntStandby})</button>`;
+  const cntLwStandby = filterCodesByActiveCabinV49("THREE_LINE", "LW_STANDBY_ONLY", "ALL").length;
+  const actLwStandby = (V49.masterPool === "THREE_LINE" && V49.subCond === "LW_STANDBY_ONLY") ? "active" : "";
+  const cntPreLaunch = filterCodesByActiveCabinV49("THREE_LINE", "PRE_LAUNCH_ONLY", "ALL").length;
+  const actPreLaunch = (V49.masterPool === "THREE_LINE" && V49.subCond === "PRE_LAUNCH_ONLY") ? "active" : "";
+  const standbyBtn =
+    `<button type="button" class="f-pill ${actLwStandby}" id="btnLwStandbyPoolTag" onclick="setSubCondFilterV49('THREE_LINE','LW_STANDBY_ONLY')">🧊资金备选(${cntLwStandby})</button>` +
+    `<button type="button" class="f-pill ${actPreLaunch}" id="btnPreLaunchPoolTag" style="border-color:rgba(239,68,68,.45);color:#fca5a5;" onclick="setSubCondFilterV49('THREE_LINE','PRE_LAUNCH_ONLY')">🔭预启动观察(${cntPreLaunch}) 禁直买</button>`;
 
-  const subHunt = ["H_LOW_BIG_YIN_REV", "H_STRONG_ZHA_REV", "H_STRONG_FIRST_ZT_GRAB", "H_FIRST_ZT_MA5_DIP", "PRE_COIL_WHISTLE"].map((k) => {
+  const subHunt = ["H_WARM_DEEP_SUP_SUCK", "H_LOW_BIG_YIN_REV", "H_STRONG_ZHA_REV", "H_STRONG_FIRST_ZT_GRAB", "H_FIRST_ZT_MA5_DIP", "H_STRONG_RESEAL"].map((k) => {
     const b = HUNTER_6Y_BENCHMARKS_SSOT[k];
     if (!b) return "";
     const n = filterCodesByActiveCabinV49("HUNTER", k, "ALL").length;
     const act = V49.subCond === k ? "active" : "";
-    const subMeta = k === "H_LOW_BIG_YIN_REV" ? "S级·FAST_T1" : (k === "H_STRONG_ZHA_REV" || k === "H_STRONG_FIRST_ZT_GRAB" ? "强情绪·SW2" : (k === "H_FIRST_ZT_MA5_DIP" ? "A级·SW3" : "提前哨"));
+    const subMeta = k === "H_LOW_BIG_YIN_REV" ? "S级·FAST_T1"
+      : (k === "H_WARM_DEEP_SUP_SUCK" || k === "H_STRONG_RESEAL" ? "S级·SW3"
+      : (k === "H_STRONG_ZHA_REV" || k === "H_STRONG_FIRST_ZT_GRAB" ? "强情绪·SW2" : "A级·SW3"));
     return `<button type="button" class="f-pill ${act}" onclick="setSubCondFilterV49('HUNTER','${k}')">${b.shortCn}(${n}) <span class="wr-sub">${subMeta}</span></button>`;
   }).join("");
 
@@ -7924,13 +7960,15 @@ V49.zoomChartInst = null;
 V49.lastMicroMeta = {};
 V49.holdLossPierceMap = {};
 const KEY_WECHAT_MASTER_V495 = "DWL_V495_WECHAT_MASTER_ON";
-const KEY_WECHAT_CATS_V495 = "DWL_V495_WECHAT_CATS";
+const KEY_WECHAT_CATS_V495 = "DWL_V497_WECHAT_CATS";
+const V497_SA_HUNTER_SET = new Set(["H_WARM_DEEP_SUP_SUCK", "H_LOW_BIG_YIN_REV", "H_STRONG_ZHA_REV", "H_STRONG_FIRST_ZT_GRAB", "H_FIRST_ZT_MA5_DIP", "H_STRONG_RESEAL"]);
+const V497_LEGACY4_SET = new Set(["AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "BULLDOZER_W_BOTTOM", "COILED_BOX_BREAK"]);
 
 function isWechatPushMasterEnabledV49() {
   try { return localStorage.getItem(KEY_WECHAT_MASTER_V495) !== "0"; } catch (_) { return true; }
 }
 function getWechatCatPrefsV49() {
-  const def = { HUNTER_MAIN: true, NEAR_BOARD_IGNITE: true, DEEP_WATER_PRY: true, PRE_COIL_WHISTLE: true, DIP_DARK_SUCK: true, HOLD_RISK: true };
+  const def = { HUNTER_SA_6Y: true, HOLD_RISK: true, LEGACY_4_HUNTERS: false, NEAR_BOARD_IGNITE: false, DEEP_WATER_PRY: false, PRE_COIL_WHISTLE: false, DIP_DARK_SUCK: false };
   try {
     const raw = localStorage.getItem(KEY_WECHAT_CATS_V495);
     return raw ? Object.assign(def, JSON.parse(raw)) : def;
@@ -7938,12 +7976,14 @@ function getWechatCatPrefsV49() {
 }
 function isWechatCatEnabledV49(patKey) {
   const prefs = getWechatCatPrefsV49();
-  if (patKey === "NEAR_BOARD_IGNITE") return prefs.NEAR_BOARD_IGNITE !== false;
-  if (patKey === "DEEP_WATER_PRY") return prefs.DEEP_WATER_PRY !== false;
-  if (patKey === "PRE_COIL_WHISTLE") return prefs.PRE_COIL_WHISTLE !== false;
-  if (patKey === "DIP_DARK_SUCK") return prefs.DIP_DARK_SUCK !== false;
   if (patKey === "HOLD_RISK") return prefs.HOLD_RISK !== false;
-  return prefs.HUNTER_MAIN !== false;
+  if (V497_SA_HUNTER_SET.has(patKey)) return prefs.HUNTER_SA_6Y !== false;
+  if (V497_LEGACY4_SET.has(patKey)) return prefs.LEGACY_4_HUNTERS === true;
+  if (patKey === "NEAR_BOARD_IGNITE") return prefs.NEAR_BOARD_IGNITE === true;
+  if (patKey === "DEEP_WATER_PRY") return prefs.DEEP_WATER_PRY === true;
+  if (patKey === "PRE_COIL_WHISTLE") return prefs.PRE_COIL_WHISTLE === true;
+  if (patKey === "DIP_DARK_SUCK") return prefs.DIP_DARK_SUCK === true;
+  return prefs.HUNTER_SA_6Y !== false;
 }
 function syncWechatTopBtnStateV49() {
   const btn = document.getElementById("btnWechatPushQuick");
@@ -7965,7 +8005,7 @@ function openWechatPushQuickModalV49() {
   const prefs = getWechatCatPrefsV49();
   document.querySelectorAll("#wechatCatSwitchGrid input[data-wcat]").forEach((cb) => {
     const k = cb.getAttribute("data-wcat");
-    cb.checked = prefs[k] !== false;
+    cb.checked = Boolean(prefs[k]);
   });
   const modal = document.getElementById("wechatPushQuickModal");
   if (modal) modal.classList.add("show");
@@ -8126,17 +8166,18 @@ function updateRulerVisualSegmentsAndMicro4V49(code, px, rul, qt) {
   setTxt("m4Ob5Val", `委比 ${wb >= 0 ? "+" : ""}${wb.toFixed(0)}% · 外盘${outR.toFixed(0)}%`, `micro4-v ${outR >= 52 ? "up" : (outR <= 48 ? "dn" : "")}`);
   setTxt("m4Ob5Sub", `买五${totB}手 vs 卖五${totA}手 · ${obTag}`);
 
-  // 持仓 SW3/SW2 + 亏损加深>=0.8% 穿透冷却微信追报
+  // 持仓 SW3/SW2 + 亏损加深>=0.8% 穿透冷却微信追报 (V49.7 Bug修复①: hold.hold_cost || hold.cost)
   const hold = (V49.holdingsMap[code] && !V49.holdingsMap[code].sold) ? V49.holdingsMap[code] : null;
-  if (hold && px > 0 && Number(hold.cost || 0) > 0 && isTradingActiveSessionV49()) {
-    const pnl = ((px - Number(hold.cost)) / Number(hold.cost)) * 100;
+  const holdCostPx = hold ? Number(hold.hold_cost || hold.cost || 0) : 0;
+  if (hold && px > 0 && holdCostPx > 0 && isTradingActiveSessionV49()) {
+    const pnl = ((px - holdCostPx) / holdCostPx) * 100;
     const prevDeep = V49.holdLossPierceMap[code] ?? -1.5;
     if (pnl <= -1.5 && (prevDeep - pnl) >= 0.8) {
       V49.holdLossPierceMap[code] = pnl;
       pushMergedWechatHunterBatchV49([{
         code, name: qt.name || hold.name || code, chg: qt.chg || 0, px,
         patKey: "HOLD_RISK", forcePierce: true, riskLevel: "🚨亏损加深穿透追报",
-        note: `在持浮亏加深至 ${pnl.toFixed(2)}%（成本 ${Number(hold.cost).toFixed(2)}），触发 SW3/SW2 风控穿透提醒！`
+        note: `在持浮亏加深至 ${pnl.toFixed(2)}%（成本 ${holdCostPx.toFixed(2)}），触发 SW3/SW2 风控穿透提醒！`
       }]);
     }
   }
@@ -8337,6 +8378,25 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
       pushBadge("诱多减半", i, px, true, true);
       caps.push({ text: "⚠️诱多减半(避坑55.4%)", cls: "neg" });
     }
+    // ⑤ 冲高破均（冲高>=3%后放量跌破分时均价线）
+    if (dayMaxPx >= prevC * 1.03 && px < vw * 0.996 && i >= 6 && canMark("冲高破均", i)) {
+      pushBadge("冲高破均", i, px, true, true);
+      caps.push({ text: "🚨冲高破均(放量破均)", cls: "neg" });
+    }
+  }
+  // V49.7: 在持股命中分时 5 大逃顶红标同步触发微信直推（近3分钟内新发）
+  const _holdEsc = (V49.holdingsMap[code] && !V49.holdingsMap[code].sold) ? V49.holdingsMap[code] : null;
+  if (_holdEsc && isTradingActiveSessionV49() && markPoints.length) {
+    const _escNames = new Set(["竞价诱多", "炸板防埋", "高位砸盘", "诱多减半", "冲高破均"]);
+    const _recentEsc = markPoints.filter(m => _escNames.has(m.name) && (n - m.coord[0]) <= 3);
+    if (_recentEsc.length) {
+      const _topE = _recentEsc[_recentEsc.length - 1];
+      pushMergedWechatHunterBatchV49([{
+        code, name: (qt && qt.name) || _holdEsc.name || code, chg: (qt && qt.chg) || 0, px: Number(_topE.coord[1] || (qt && qt.price) || 0),
+        patKey: "HOLD_RISK", forcePierce: true, riskLevel: `🚨在持分时逃顶·${_topE.name}`,
+        note: `在持股分时触发逃顶红标【${_topE.name}】，请结合五档卖单阶梯果断防守！`
+      }]);
+    }
   }
 
   // 更新微观栏下方的形态胶囊
@@ -8390,32 +8450,47 @@ const V496_STOCK_HARD_NEG_RE = /立案|调查|退市|风险警示|\*ST|财务造
 const V496_IND_HARD_NEG_RE = /集采大幅降价|出口管制|加征关税|全面整顿|监管叫停|限产停工|反倾销裁定|行业严监管|暂停审批/;
 const V496_POS_CATALYST_RE = /业绩预增|净利润同比增长|大额回购|回购股份|增持计划|中标|重大合同|政策利好|产品涨价|提价|获批上市|订单饱满|景气度回升|扭亏为盈/;
 
-function isStandbyOrPreLaunchRowV496(code, row) {
+function isLwStandbyPoolRowV497(code, row) {
   const c = normalizeCode6(code);
-  if (row && (row.is_standby_pool || (row.pre_launch_watch && row.pre_launch_watch.eligible) || (row.sys1_card && row.sys1_card.status === "LW_STANDBY"))) return true;
-  const pl = (STATE && Array.isArray(STATE.standby_pool_all)) ? STATE.standby_pool_all : ((STATE && Array.isArray(STATE.pre_launch_pool)) ? STATE.pre_launch_pool : []);
+  if (row && ((row.sys1_card && row.sys1_card.status === "LW_STANDBY") || row.standby_kind === "LW_STANDBY")) return true;
+  const pl = (STATE && Array.isArray(STATE.standby_pool_all)) ? STATE.standby_pool_all : [];
+  return pl.some(x => normalizeCode6(x && x.code) === c && x.kind === "LW_STANDBY");
+}
+
+function isPreLaunchWatchOnlyV497(code, row) {
+  const c = normalizeCode6(code);
+  if (isLwStandbyPoolRowV497(c, row)) return false;
+  if (row && (row.pre_launch_watch && row.pre_launch_watch.eligible)) return true;
+  const pl = (STATE && Array.isArray(STATE.pre_launch_pool)) ? STATE.pre_launch_pool : ((STATE && Array.isArray(STATE.standby_pool_all)) ? STATE.standby_pool_all.filter(x => x && x.kind !== "LW_STANDBY") : []);
   return pl.some(x => normalizeCode6(x && x.code) === c);
+}
+
+function isStandbyOrPreLaunchRowV496(code, row) {
+  return isLwStandbyPoolRowV497(code, row) || isPreLaunchWatchOnlyV497(code, row);
 }
 
 function getStandbyInfoV496(code) {
   const c = normalizeCode6(code);
   const row = findRowByCodeV49(c);
+  const isLw = isLwStandbyPoolRowV497(c, row);
+  const isPre = isPreLaunchWatchOnlyV497(c, row);
+  if (!isLw && !isPre) return null;
   const pl = (STATE && Array.isArray(STATE.standby_pool_all)) ? STATE.standby_pool_all : ((STATE && Array.isArray(STATE.pre_launch_pool)) ? STATE.pre_launch_pool : []);
   const hit = pl.find(x => normalizeCode6(x && x.code) === c);
   const summary = (hit && hit.summary_cn) || (row && row.standby_summary_cn) || (row && row.pre_launch_watch && row.pre_launch_watch.summary_cn) || "";
-  const kind = (hit && hit.kind) || (row && row.standby_kind) || "";
-  if (!summary && !isStandbyOrPreLaunchRowV496(c, row)) return null;
+  const kind = isLw ? "LW_STANDBY" : "PRE_LAUNCH";
   const qt = V49.liveQt[c] || {};
-  const ignited = Boolean(qt.price > 0 && qt.vwap > 0 && qt.price >= qt.vwap * 1.001 && Number(qt.calDarkWan || 0) > 0 && Number(qt.outerRatio || 50) >= 53.0);
+  // 仅 LW_STANDBY 形态达标资金备选允许点亮「🔥备选转强点火」，严禁对 pre_launch_pool 点火
+  const ignited = Boolean(isLw && qt.price > 0 && qt.vwap > 0 && qt.price >= qt.vwap * 1.001 && Number(qt.calDarkWan || 0) > 0 && Number(qt.outerRatio || 50) >= 52.0);
   if (ignited && !V49.standbyIgnitedSet.has(c)) {
     V49.standbyIgnitedSet.add(c);
     pushAlertStreamItemV49({
       code: c, name: (qt.name || (row && row.name) || c), level: "buy",
-      tag: "🔥备选转强点火", msg: `放量站稳均价线+四源暗盘翻红(+${Math.round(qt.calDarkWan)}万) · ${summary.slice(0, 22)}`, canAddPool: true
+      tag: "🔥资金备选转强点火", msg: `放量站稳均价线+四源暗盘翻红(+${Math.round(qt.calDarkWan)}万) · ${summary.slice(0, 22)}`, canAddPool: true
     });
     if (typeof renderAlertRiskCabinV49 === "function") renderAlertRiskCabinV49();
   }
-  return { kind, summary, ignited };
+  return { kind, summary, ignited, isPreOnly: isPre };
 }
 
 function getNewsAndLhbBadgesV496(code) {
@@ -8435,15 +8510,23 @@ function buildV496CardExtraStripHtml(code) {
   if (lhb && lhb.hit) tags.push(`<span class="sc2-tag" style="background:rgba(245,158,11,.20);color:#fcd34d;border:1px solid rgba(245,158,11,.45);">${esc(lhb.badge || "⚠️龙虎榜净卖排雷")}</span>`);
   if (cat && cat.hit) tags.push(`<span class="sc2-tag" style="background:rgba(234,179,8,.18);color:#fde047;border:1px solid rgba(234,179,8,.42);" title="${esc(cat.title || "")}">${esc(cat.badge || "🔥利好催化")}</span>`);
 
-  // 备选池显示「差哪一步启动」与「🔥备选转强点火」
+  // 拆池显示：🧊资金备选转强点火 vs 🔭预启动观察红标禁直买
   const sb = getStandbyInfoV496(c);
-  if (sb && (V49.subCond === "PRE_LAUNCH_STANDBY" || sb.ignited)) {
-    if (sb.ignited) {
-      tags.push(`<span class="sc2-tag" style="background:rgba(16,185,129,.22);color:#6ee7b7;border:1px solid rgba(16,185,129,.5);">🔥备选转强点火</span>`);
+  if (sb && (V49.subCond === "LW_STANDBY_ONLY" || V49.subCond === "PRE_LAUNCH_ONLY" || V49.subCond === "PRE_LAUNCH_STANDBY" || sb.ignited || sb.isPreOnly)) {
+    if (sb.isPreOnly) {
+      tags.push(`<span class="sc2-tag" style="background:rgba(239,68,68,.24);color:#fca5a5;border:1px solid rgba(239,68,68,.55);font-weight:800;">🔴纯预热禁直买(6年PF0.60~0.87)</span>`);
+    } else if (sb.ignited) {
+      tags.push(`<span class="sc2-tag" style="background:rgba(16,185,129,.22);color:#6ee7b7;border:1px solid rgba(16,185,129,.5);">🔥资金备选转强点火</span>`);
     }
     if (sb.summary) {
       tags.push(`<span class="sc2-tag" style="background:rgba(59,130,246,.15);color:#93c5fd;">🔭${esc(sb.summary.slice(0, 28))}</span>`);
     }
+  }
+  // 独立猎手卡片直接展示推荐退出尺（FAST_T1 / SW2 / SW3）
+  const hRecC = V49.hunterArchive && V49.hunterArchive[c];
+  if (hRecC && hRecC.primaryKey && HUNTER_6Y_BENCHMARKS_SSOT[hRecC.primaryKey] && HUNTER_6Y_BENCHMARKS_SSOT[hRecC.primaryKey].exitShort) {
+    const hb = HUNTER_6Y_BENCHMARKS_SSOT[hRecC.primaryKey];
+    tags.push(`<span class="sc2-tag" style="background:rgba(245,158,11,.18);color:#fde047;border:1px solid rgba(245,158,11,.42);" title="${esc(hb.exitCn || "")}">📏退出尺:${esc(hb.exitShort)}</span>`);
   }
 
   // 昨日回顾专属指标：昨选来源 / 昨基准价 / 今09:25开盘% / 现价涨跌% / 是否入带
@@ -8554,8 +8637,10 @@ async function pollRealtimeNewsV496() {
           V49.liveNewsRiskMap[c] = { hit: true, level: "STOCK_BLACK_SWAN", badge: "🚨个股黑天鹅", title: it.title };
           if (!prevHit && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) {
             pushAlertStreamItemV49({ code: c, name: nm || c, level: "urgent", tag: "🚨持仓个股黑天鹅", msg: it.title, canAddPool: false });
-            if (typeof speakAlertV49 === "function") speakAlertV49(`紧急风控！在持股${nm || c}触发个股黑天鹅：${it.title.slice(0, 18)}`, true);
-            if (typeof pushWechatAlertV49 === "function") pushWechatAlertV49("HOLD_URGENT", `🚨持仓个股黑天鹅：${nm}(${c})`, it.title, true);
+            if (typeof speakBriefV49 === "function") speakBriefV49(`紧急风控，在持股${nm || c}触发个股黑天鹅`, `NEWS_SWAN_${c}`, 5000);
+            if (typeof pushMergedWechatHunterBatchV49 === "function") {
+              pushMergedWechatHunterBatchV49([{ code: c, name: nm || c, chg: qt.chg || 0, px: qt.price || 0, patKey: "HOLD_RISK", forcePierce: true, riskLevel: "🚨持仓个股黑天鹅", note: it.title }]);
+            }
           }
           break;
         }
@@ -8564,8 +8649,10 @@ async function pollRealtimeNewsV496() {
           V49.liveNewsRiskMap[c] = { hit: true, level: "IND_NEG", badge: `🚨行业利空(${ind})`, title: it.title };
           if (!prevHit && V49.holdingsMap[c] && !V49.holdingsMap[c].sold) {
             pushAlertStreamItemV49({ code: c, name: nm || c, level: "urgent", tag: "🚨持仓行业利空", msg: it.title, canAddPool: false });
-            if (typeof speakAlertV49 === "function") speakAlertV49(`行业利空预警！在持股${nm || c}所属${ind}触发重磅利空`, true);
-            if (typeof pushWechatAlertV49 === "function") pushWechatAlertV49("HOLD_URGENT", `🚨持仓行业利空：${nm}(${c})`, it.title, true);
+            if (typeof speakBriefV49 === "function") speakBriefV49(`行业利空预警，在持股${nm || c}所属${ind}触发重磅利空`, `NEWS_IND_${c}`, 5000);
+            if (typeof pushMergedWechatHunterBatchV49 === "function") {
+              pushMergedWechatHunterBatchV49([{ code: c, name: nm || c, chg: qt.chg || 0, px: qt.price || 0, patKey: "HOLD_RISK", forcePierce: true, riskLevel: `🚨持仓行业利空(${ind})`, note: it.title }]);
+            }
           }
           break;
         }
@@ -8587,19 +8674,31 @@ function evalV496VerifiedHunters(c, qt, anc, rowRef) {
   const scr = Number(anc.scr || 0);
   const amt20 = Number(anc.amt20 || 0);
   const ma5 = Number(anc.ma5 || 0);
+  const ma10 = Number(anc.ma10 || 0);
+  const ma20 = Number(anc.ma20 || 0);
   const prevC = Number(qt.prevClose || anc.c || 0);
-  const openPct = (prevC > 0 && qt.open > 0) ? ((qt.open - prevC) / prevC * 100) : 0;
+  const openPx = Number(qt.open || 0);
+  const openPct = (prevC > 0 && openPx > 0) ? ((openPx - prevC) / prevC * 100) : 0;
   const px = Number(qt.price || 0);
+  const chg = prevC > 0 ? ((px - prevC) / prevC * 100) : 0;
   const vwap = Number(qt.vwap || px);
   const hsl = Number(qt.hsl || 0);
   if (!(prevC > 0) || !(px > 0) || g60 >= 15.0 || amt20 < 6000) return null; // 物理剔除中位放量阳强势与高位连板急拉扫板
   const b5 = ma5 > 0 ? ((prevC / ma5 - 1) * 100) : 0;
   const mb = (STATE && STATE.market_breadth) || {};
   const prevZt = Number(mb.zt_cnt || mb.limit_up_cnt || mb.zt || 0);
+  const prevDt = Number(mb.dt_cnt || mb.limit_down_cnt || mb.dt || 0);
   const prevUp = Number(mb.up_cnt || mb.up || 0), prevDn = Number(mb.down_cnt || mb.down || 0);
   const upRatio = (prevUp + prevDn) > 0 ? (prevUp / (prevUp + prevDn) * 100) : Number(mb.up_ratio || 0);
+  const isIceMkt = (upRatio > 0 && upRatio < 35.0) || (prevDt >= 15);
+  const isWarmMkt = !isIceMkt && (prevZt >= 45) && (prevDt < 15);
   const isStrongMkt = (prevZt >= 60) && (upRatio >= 50.0);
 
+  // ⓪ 温热/强市·低位深水错杀支撑直吸 (👑V49.7新S级 · SW3 · 冰点自动关闸)
+  const nearMaSup = [ma5, ma10, ma20].some(m => m > 0 && openPx > 0 && Math.abs((openPx - m) / m) * 100 <= 3.0);
+  if (isWarmMkt && openPct >= -5.0 && openPct <= -2.0 && ov05 <= 15.0 && amt20 >= 8000 && nearMaSup) {
+    return { patKey: "H_WARM_DEEP_SUP_SUCK", note: `V49.7新S级温热深水错杀(开${openPct.toFixed(1)}%砸均线支撑·近套${ov05.toFixed(0)}%) · 退出SW3` };
+  }
   // ① 低位大阴反包 (👑S级 · FAST_T1)
   if (openPct >= 1.0 && openPct <= 3.0 && b5 <= -2.5 && ov05 <= 15.0 && px >= vwap * 0.998) {
     return { patKey: "H_LOW_BIG_YIN_REV", note: `S级低位大阴反包(开+${openPct.toFixed(1)}%·近套${ov05.toFixed(0)}%) · 退出FAST_T1` };
@@ -8613,8 +8712,13 @@ function evalV496VerifiedHunters(c, qt, anc, rowRef) {
     return { patKey: "H_STRONG_ZHA_REV", note: `强市炸板反核(昨涨停${prevZt}家·开+${openPct.toFixed(1)}%) · 退出SW2` };
   }
   // ④ 首板回踩5日线 (✅A级盘中 · SW3)
-  if (b5 >= 4.5 && scr >= 14.0 && ov05 <= 15.0 && (hsl === 0 || (hsl >= 2.0 && hsl <= 10.0)) && ma5 > 0 && qt.low <= ma5 * 1.012 && px >= ma5 * 0.995 && Number(qt.outerRatio || 50) >= 51.0) {
+  if (b5 >= 4.5 && scr >= 14.0 && ov05 <= 15.0 && (hsl === 0 || (hsl >= 2.0 && hsl <= 10.5)) && ma5 > 0 && qt.low <= ma5 * 1.012 && px >= ma5 * 0.995 && Number(qt.outerRatio || 50) >= 51.0) {
     return { patKey: "H_FIRST_ZT_MA5_DIP", note: `A级首板回踩MA5(${ma5.toFixed(2)})承接 · SCR${scr.toFixed(0)} · 退出SW3` };
+  }
+  // ⑤ 低位纯首板强回封 (👑S级盘中 · OOS胜71.8%/PF2.79 · SW3)
+  const ztPx = Number((prevC * 1.10).toFixed(2));
+  if (b5 < 9.0 && ov05 <= 18.0 && Number(qt.high || 0) >= ztPx - 0.02 && chg >= 8.2 && px >= vwap * 1.005 && Number(qt.outerRatio || 50) >= 53.0) {
+    return { patKey: "H_STRONG_RESEAL", note: `S级低位纯首板强回封(OOS胜71.8%/PF2.79·外盘${Number(qt.outerRatio || 0).toFixed(0)}%) · 退出SW3` };
   }
   return null;
 }

@@ -1,25 +1,29 @@
-name: V16.0 盯盘钉钉自动守护（早盘战报 · 盘中触线 · 尾盘底仓）
+name: 🛡️ V49.7 云端锁屏微信守护
 
 on:
   schedule:
-    # 北京时间 09:26 ~ 11:36（UTC 01:26 ~ 03:36），每 10 分钟巡检一次
-    - cron: '26,36,46,56 1 * * 1-5'
-    - cron: '6,16,26,36,46,56 2 * * 1-5'
+    # 早盘黄金窗 09:26 ~ 10:36（UTC 01:26 ~ 02:36），每 5~6 分钟高频巡检
+    - cron: '26,32,38,44,50,56 1 * * 1-5'
+    - cron: '2,8,14,20,26,32,36 2 * * 1-5'
+    # 午盘前与午后常规巡检（10:46~11:35 / 13:05~14:35）
+    - cron: '46,56 2 * * 1-5'
     - cron: '6,16,26,35 3 * * 1-5'
-    # 北京时间 13:02 ~ 15:02（UTC 05:02 ~ 07:02），每 10 分钟巡检一次（含 14:40 尾盘底仓播报）
-    - cron: '2,12,22,32,42,52 5 * * 1-5'
-    - cron: '2,12,22,32,40,48,56 6 * * 1-5'
-    - cron: '2 7 * * 1-5'
+    - cron: '5,15,25,35,45,55 5 * * 1-5'
+    - cron: '5,15,25,35 6 * * 1-5'
+    # 尾盘黄金窗：14:46 / 14:52 / 14:56（专盯 P2 尾盘缩量守MA10 + 14:50/14:55 持仓收盘止损终审）
+    - cron: '46,52,56 6 * * 1-5'
+    # 盘后 15:05 收盘明日备战定稿推送
+    - cron: '5 7 * * 1-5'
   workflow_dispatch:
     inputs:
       test_push:
-        description: '立即发送一条钉钉连通测试与当前持仓/T+1实况战报'
+        description: '立即发送一条微信连通测试与当前持仓/V49.7实况战报'
         required: false
         default: true
         type: boolean
 
 concurrency:
-  group: v160-hold-monitor
+  group: v497-hold-monitor
   cancel-in-progress: true
 
 permissions:
@@ -52,7 +56,7 @@ jobs:
           fi
           echo "$HOME/.dwl_venv/bin" >> "$GITHUB_PATH"
 
-      - name: 运行 V16.0 盘中持仓防守 + T+1买点 + 早/尾盘钉钉战报
+      - name: 运行 V49.7 云端锁屏全天候微信守护（5条6年正期望买点 + 持仓逃顶 + 尾盘P2窗）
         env:
           DING_WEBHOOK: ${{ secrets.DING_WEBHOOK }}
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
@@ -68,7 +72,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add hold_alert_state.json stock_pool.json holdings.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "Update V16.0 hold_monitor state"
+            git commit -m "Update V49.7 hold_monitor state"
             git pull --rebase origin main || true
             git push origin main
           fi

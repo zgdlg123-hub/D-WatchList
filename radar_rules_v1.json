@@ -1,6 +1,6 @@
 {
-  "version": "V49.6_6Y_HUNTERS_LHB_NEWS_OB5_YESTERDAY_SSOT",
-  "updated_at": "2026-12-18 06:35:00 CST",
+  "version": "V49.7_CLOUD_LOCKSCREEN_ALERTS_SILENCE_NEG_PF_SSOT",
+  "updated_at": "2026-12-18 07:40:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -330,16 +330,26 @@
     },
     "v495_full_push_upgraded": true,
     "push_eligible_signals": [
-      "NEAR_BOARD_IGNITE",
-      "DEEP_WATER_PRY",
-      "PRE_COIL_WHISTLE",
-      "DIP_DARK_SUCK",
+      "H_WARM_DEEP_SUP_SUCK",
+      "H_LOW_BIG_YIN_REV",
+      "H_STRONG_ZHA_REV",
+      "H_STRONG_FIRST_ZT_GRAB",
+      "H_FIRST_ZT_MA5_DIP",
+      "H_STRONG_RESEAL",
+      "HOLD_SW3_SW2_ESCAPE_BLACKSWAN",
+      "P2_TAIL_1445_SHRINK_MA10",
+      "LW_STANDBY_DARK_TURN_RED"
+    ],
+    "muted_negative_pf_signals": [
       "AUCTION_GAP_GRAB",
       "OPEN_DEEP_V_FLASH",
       "BULLDOZER_W_BOTTOM",
       "COILED_BOX_BREAK",
-      "INDEP_HUNTER_6Y",
-      "HOLDING_SW3_SW2_AND_ESCAPE_RED"
+      "NEAR_BOARD_IGNITE",
+      "DEEP_WATER_PRY",
+      "PRE_COIL_WHISTLE",
+      "DIP_DARK_SUCK",
+      "PRE_LAUNCH_POOL"
     ]
   },
   "v49_expanded_black_swan_veto": {
@@ -427,7 +437,8 @@
         "gate_lift_win_rate_pct": -7.38,
         "gate_lift_pf_delta": -0.49,
         "tier": "B_FLOW_CONFIRMED_RIGHT_SIDE",
-        "push_eligible": true
+        "push_eligible": false,
+        "v497_muted_reason": "6年IS+OOS实测PF 0.57~0.73 负期望，V49.7全端默认静音防误报（含安卓APP后台）"
       },
       "OPEN_DEEP_V_FLASH": {
         "id": 2,
@@ -453,7 +464,8 @@
         "gate_lift_win_rate_pct": 0.14,
         "gate_lift_pf_delta": 0.0,
         "tier": "B_FLOW_CONFIRMED_RIGHT_SIDE",
-        "push_eligible": true
+        "push_eligible": false,
+        "v497_muted_reason": "6年IS+OOS实测PF 0.57~0.73 负期望，V49.7全端默认静音防误报（含安卓APP后台）"
       },
       "BULLDOZER_W_BOTTOM": {
         "id": 3,
@@ -479,7 +491,8 @@
         "gate_lift_win_rate_pct": -3.0,
         "gate_lift_pf_delta": -0.12,
         "tier": "B_FLOW_CONFIRMED_RIGHT_SIDE",
-        "push_eligible": true
+        "push_eligible": false,
+        "v497_muted_reason": "6年IS+OOS实测PF 0.57~0.73 负期望，V49.7全端默认静音防误报（含安卓APP后台）"
       },
       "COILED_BOX_BREAK": {
         "id": 4,
@@ -505,7 +518,8 @@
         "gate_lift_win_rate_pct": -0.91,
         "gate_lift_pf_delta": -0.07,
         "tier": "B_FLOW_CONFIRMED_RIGHT_SIDE",
-        "push_eligible": true
+        "push_eligible": false,
+        "v497_muted_reason": "6年IS+OOS实测PF 0.57~0.73 负期望，V49.7全端默认静音防误报（含安卓APP后台）"
       },
       "NEAR_BOARD_IGNITE": {
         "id": 5,
@@ -531,7 +545,8 @@
         "gate_lift_win_rate_pct": -3.11,
         "gate_lift_pf_delta": -0.13,
         "tier": "C_HIGH_RISK_KNIFE_GUARD",
-        "push_eligible": true
+        "push_eligible": false,
+        "v497_muted_reason": "6年IS+OOS实测PF 0.57~0.73 负期望，V49.7全端默认静音防误报（含安卓APP后台）"
       },
       "DEEP_WATER_PRY": {
         "id": 6,
@@ -557,7 +572,8 @@
         "gate_lift_win_rate_pct": 3.44,
         "gate_lift_pf_delta": -0.02,
         "tier": "C_HIGH_RISK_KNIFE_GUARD",
-        "push_eligible": true
+        "push_eligible": false,
+        "v497_muted_reason": "6年IS+OOS实测PF 0.57~0.73 负期望，V49.7全端默认静音防误报（含安卓APP后台）"
       }
     }
   },
@@ -668,6 +684,19 @@
     "vault_span": "2021-2026 (IS 2021-2023 + OOS 2024-2026)",
     "active_hunters": [
       {
+        "id": "H_WARM_DEEP_SUP_SUCK",
+        "name_cn": "温热/强市·低位深水错杀支撑直吸",
+        "grade": "S",
+        "push_eligible": true,
+        "window": "09:25~10:15",
+        "exit_ruler": "SW3",
+        "market_gate": "昨涨停>=45且跌停<15（冰点市自动关闸）",
+        "conditions": "g60<15% + 深水-5.0%~-2.0%砸在MA5/MA10/MA20支撑±3% + ov05<=15% + 20日均额>=8000万",
+        "oos_win_pct": 65.1,
+        "oos_pf": 1.74,
+        "big_loss_5pct": 9.8
+      },
+      {
         "id": "H_LOW_BIG_YIN_REV",
         "legacy_code": "A2",
         "name": "低位大阴反包",
@@ -772,6 +801,17 @@
         "exit_cn": "SW3(+3.5%卖半抬+0.3%保本/+7.0%全清/破-3%砍)",
         "is_pf": 1.81,
         "oos_pf": 1.27
+      },
+      {
+        "id": "H_STRONG_RESEAL",
+        "name_cn": "低位纯首板强回封",
+        "grade": "S",
+        "push_eligible": true,
+        "window": "09:35~14:30",
+        "exit_ruler": "SW3",
+        "conditions": "低位非连板炸板后守住均价线且外盘>=53%强回封",
+        "oos_win_pct": 71.8,
+        "oos_pf": 2.79
       }
     ],
     "physically_removed_falsified": [
@@ -798,5 +838,41 @@
       "holding_pierce_cooldown_alert": true,
       "catalyst_badge": "🔥利好催化"
     }
+  },
+  "v497_six_session_discipline_matrix": {
+    "version": "V49.7",
+    "calibration_report": "docs/lab_buy_abandon_zones_6y_report.txt",
+    "sessions": [
+      {
+        "id": "S1_AUCTION_0925",
+        "window": "09:25~09:29",
+        "rule": "三线水下直入带 + 温热市低位深水错杀支撑 + 低位大阴反包 + 强市首板/炸板反核；红开>+0.5%直接标红放弃"
+      },
+      {
+        "id": "S2_GOLD_OPEN",
+        "window": "09:30~10:30",
+        "rule": "P1 10:15关窗 / P2·P3 10:30关窗；仅接昨选平开(-1.0%~+0.3%)浅回踩与LW_STANDBY暗盘翻红；严禁红开>+0.5%后跳水接刀(6年P3 PF0.38)"
+      },
+      {
+        "id": "S3_INTRADAY_SA_HUNTER",
+        "window": "10:30~14:30",
+        "rule": "三线过点死水断电；仅放行6年S/A级独立猎手（首板回踩5日线 / 低位纯首板强回封）与在持SW3/SW2/逃顶风控"
+      },
+      {
+        "id": "S4_TAIL_SNEAK_BAN",
+        "window": "14:35~14:44",
+        "rule": "🔒14:35禁偷袭硬闸：拦截尾盘偷袭拉升假突破，仅保留在持急警"
+      },
+      {
+        "id": "S5_P2_TAIL_GOLD_AND_CLOSE_AUDIT",
+        "window": "14:45~14:56",
+        "rule": "🟢P2跳空强势尾盘缩量(<=0.95x)走低(-4%~0%)稳守MA10黄金窗(6年SW3 OOS胜63.4%/PF1.96/大面3.0%·严禁P1/P3) + 14:50/14:55在持收盘止损终审"
+      },
+      {
+        "id": "S6_POST_CLOSE",
+        "window": "15:05~15:25",
+        "rule": "收盘明日备战定稿 + 15:20自动复盘账本 + 15:35 V3.0 6年数据库增量保鲜"
+      }
+    ]
   }
 }
