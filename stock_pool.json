@@ -1,5 +1,59 @@
 [
   {
+    "code": "002881",
+    "name": "美格智能",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-17",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 41.25,
+    "res_price": 44.87,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-17",
+    "fl_signal_close": 43.05,
+    "fl_r0_score": 75.7,
+    "is_p1p2_dual": false,
+    "sys2_signal_date": "2026-12-17",
+    "sys2_signal_close": 43.05,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-18",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "15:26",
+    "intraday_last_hm": "15:26",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 2,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "002881",
+        "name": "美格智能",
+        "close": 43.05,
+        "score": 89.8,
+        "final_score": 89.8,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 8.8,
+        "pos_250": 48.7,
+        "gain60": 31.2,
+        "udv10": 1.43,
+        "stop_hard_px": 40.71,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_score": 89.8
+  },
+  {
     "code": "001317",
     "name": "三羊马",
     "group": "🥈P1首板低开·距压金刀",
@@ -23,9 +77,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:11",
-    "intraday_last_hm": "14:11",
+    "intraday_last_hm": "15:26",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "002273",
@@ -42,16 +96,16 @@
       "P2_GAP_K3"
     ],
     "fl_signal_date": "2026-12-17",
-    "fl_signal_close": 22.82,
-    "fl_r0_score": 58.9,
+    "fl_signal_close": 22.8,
+    "fl_r0_score": 59.0,
     "is_p1p2_dual": false,
     "pool_cohort": "TODAY_T0",
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:11",
-    "intraday_last_hm": "14:11",
+    "intraday_last_hm": "15:26",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "600201",
@@ -75,10 +129,10 @@
     "sys2_signal_close": 14.37,
     "pool_cohort": "TODAY_T0",
     "exec_date": "2026-12-18",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "14:11",
     "intraday_last_hm": "14:11",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "15:26",
     "intraday_hit_count": 1
   },
   {
@@ -105,9 +159,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:13",
-    "intraday_last_hm": "14:11",
+    "intraday_last_hm": "15:26",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "600468",
@@ -133,35 +187,35 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:13",
-    "intraday_last_hm": "14:11",
+    "intraday_last_hm": "15:26",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 6,
+    "intraday_hit_count": 8,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
         "code": "600468",
         "name": "百利电气",
         "close": 5.69,
-        "score": 90.3,
-        "final_score": 90.3,
+        "score": 90.4,
+        "final_score": 90.4,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 5.35,
+        "turnover_pct": 5.54,
         "pos_250": 19.3,
         "gain60": 24.5,
-        "udv10": 1.93,
+        "udv10": 1.97,
         "stop_hard_px": 5.38,
         "exit_mode": "M4",
         "hist_dark_audit": {
           "passed": true,
           "summary": "暗盘历史无异常",
-          "days": 0
+          "days": 1
         }
       }
     ],
     "sys2_cond_ids": [
       "COND_F05_LOCK"
     ],
-    "sys2_score": 90.3
+    "sys2_score": 90.4
   },
   {
     "code": "002583",
@@ -179,7 +233,7 @@
     ],
     "fl_signal_date": "2026-12-17",
     "fl_signal_close": 9.32,
-    "fl_r0_score": 66.9,
+    "fl_r0_score": 61.4,
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-17",
     "sys2_signal_close": 9.32,
@@ -187,9 +241,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "14:11",
+    "intraday_last_hm": "15:26",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "002660",
@@ -207,7 +261,7 @@
     ],
     "fl_signal_date": "2026-12-17",
     "fl_signal_close": 7.29,
-    "fl_r0_score": 69.1,
+    "fl_r0_score": 72.1,
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-17",
     "sys2_signal_close": 7.29,
@@ -215,9 +269,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "14:11",
+    "intraday_last_hm": "15:26",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 10,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -227,16 +281,16 @@
         "score": 89.7,
         "final_score": 89.7,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 3.84,
+        "turnover_pct": 3.99,
         "pos_250": 27.2,
         "gain60": 26.6,
-        "udv10": 1.72,
+        "udv10": 1.75,
         "stop_hard_px": 6.9,
         "exit_mode": "M4",
         "hist_dark_audit": {
           "passed": true,
           "summary": "暗盘历史无异常",
-          "days": 0
+          "days": 1
         }
       }
     ],
@@ -297,9 +351,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "14:11",
+    "intraday_last_hm": "15:26",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 10,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -309,16 +363,16 @@
         "score": 88.8,
         "final_score": 88.8,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 3.91,
+        "turnover_pct": 4.02,
         "pos_250": 17.8,
         "gain60": 17.0,
-        "udv10": 1.42,
+        "udv10": 1.43,
         "stop_hard_px": 8.38,
         "exit_mode": "M4",
         "hist_dark_audit": {
           "passed": true,
           "summary": "暗盘历史无异常",
-          "days": 0
+          "days": 1
         }
       }
     ],
@@ -419,33 +473,5 @@
       "rule_id": "sys1_s1a_t1buf",
       "rule_cn": "四核精锐·T+1防假摔+4日撑压(T+1核-5%/14:55收-3.5%/T+2起-3%/+3%保本)"
     }
-  },
-  {
-    "code": "603637",
-    "name": "镇海股份",
-    "group": "🥈P1首板低开·距压金刀",
-    "source": "auto_sys2",
-    "added_date": "2026-12-15",
-    "hit_times": 1,
-    "v98_tag": "🥈P1首板低开·距压金刀",
-    "def_price": 10.52,
-    "res_price": 11.45,
-    "fl_line": "P1_ZT_LOW",
-    "fl_hits_saved": [
-      "P1_ZT_LOW"
-    ],
-    "fl_signal_date": "2026-12-15",
-    "fl_signal_close": 10.98,
-    "fl_r0_score": 66.9,
-    "is_p1p2_dual": false,
-    "sys2_signal_date": "2026-12-15",
-    "sys2_signal_close": 10.98,
-    "pool_cohort": "T2_WASH_BACKUP",
-    "intraday_status": "ACTIVE",
-    "intraday_first_hm": "11:04",
-    "intraday_last_hm": "08:51",
-    "intraday_dropped_hm": "",
-    "intraday_hit_count": 18,
-    "exec_date": "2026-12-16"
   }
 ]
