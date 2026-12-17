@@ -1,21 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-D-WatchList V49.7 全池「可买成交区 vs 纪律放弃区」× 4套持有周期(SW2/SW3/SW5/SW8波段) 6年全主板穷举定标实验室
+D-WatchList V49.7 (Fix2) 全池「可买成交区 vs 纪律放弃区」× 4套持有周期(SW2/SW3/SW5/SW8波段) 6年全主板穷举定标实验室
 (lab_buy_abandon_zones_6y.py · 100% 物理隔离实盘配置与个人账本 · 零未来函数 · IS/OOS 双段盲测)
 
-核心使命：彻底回答用户实盘最关心的 4 个核心问题，生成可直接贴在每只股票卡片上的「红绿灯买卖区间规范」：
-1. 【纯三线 P1 首板 / P2 跳空 / P3 起势】：
-   - 对比 9 种真实买点（09:25 深水破带 / 水下甜区 / 微绿平开 / 温和红开+0.5~+2.5% / 强势高开+2.5~+5.5% / 爆空>+5.5% / 红开后跳水砸绿接刀 / 14:50 缩量走低洗盘吸 / 14:50 放量砸绿吸）；
-   - 横向 PK 4 套持有周期（SW2 2日快刀 / SW3 现行3日 / SW5 5日骑龙 / SW8_MA10 8日趋势波段），
-     用 6 年 436 万股日验明“10:30 后/尾盘缩量走低买，过几天曲线更好”到底在哪个池、哪个周期成立！
-2. 【独立猎手 · 深水低开猛吸专题】：
-   - 全位置拆解深水核按钮区 [-9.5%,-5.0%] 与深水错杀区 [-5.0%,-2.0%]；
-   - 对比：无支撑乱抄 vs 砸在 MA5/MA10/MA20 强支撑上 + 轻套 ov05<=15%；
-   - 对比入场方式：① 09:25 竞价直接挂单吸 vs ② 盘中拐头反弹 +1.5%/+2.0% 企稳吸（过滤一路按跌停） vs ③ 尾盘承接收稳吸。
-3. 【三线备选/预启动池 (Near-Launch)】：
-   - 对比 09:25 提前买 vs 盘中放量点火(+2%~+4%)买 vs 尾盘确认买，配 4 套持有周期。
-4. 自动产出可直接挂载到股票卡片上的结构化规则 JSON (docs/lab_buy_abandon_zones_6y_spec.json) + 完整战报 + 4 联热力/对比高清图！
+V49.7 Fix2 升级：
+- 根治 V1 使用 kline.turn_hist(NaN) 导致 P1/P2/P3 0 笔的字段错位 Bug，统一改用 indicators.turn_pct 真实换手率，
+  并同步读取 indicators.sig_bits 交叉核对三线样本量；
+- 新增「低位深水错杀[-5%,-2%] + 支撑 + 轻套」的大盘情绪分层消融（全天候 / 冰点分歧 / 非高潮常规 / 强情绪），
+  验证熊市期(2021~2023)能否通过情绪总闸翻正为双段绿灯！
 """
 
 from __future__ import annotations
@@ -72,12 +65,9 @@ def send_pushplus_reliable(title: str, content: str, max_attempts: int = 3) -> T
     return ok_cnt > 0, f"{ok_cnt}/{len(tokens)} ({last_msg})"
 
 
-# ==============================================================================
-# 1. 加载 6 年全主板本地数据库 & 严格因果还原 P1 / P2 / P3 / 备选 / 未来 8 日行情
-# ==============================================================================
 def load_6y_zones_dataset(vault_dir: Path) -> pd.DataFrame:
     t0 = time.time()
-    k_files = sorted(vault_dir.glob("kline_*.parquet"))
+    k_files = sorted(p for p in vault_dir.glob("kline_*.parquet") if not p.name.startswith("kline_5m_"))
     ind_files = sorted(vault_dir.glob("indicators_*.parquet"))
     if not k_files or not ind_files:
         raise FileNotFoundError(f"在 {vault_dir} 中未找到 kline_*.parquet 或 indicators_*.parquet")
@@ -95,7 +85,7 @@ def load_6y_zones_dataset(vault_dir: Path) -> pd.DataFrame:
     kdf = kdf[kdf["code"].str.startswith(MAINBOARD_PREFIXES) & (kdf["code"].str.len() == 6)]
     kdf = kdf.sort_values(["code", "date"]).drop_duplicates(["code", "date"], keep="last")
 
-    i_cols = ["code", "date", "ma5", "ma10", "ma20", "pos_250", "gain60", "vr5", "udv10", "winner", "scr", "ov05", "lights", "eff_res_dist"]
+    i_cols = ["code", "date", "ma5", "ma10", "ma20", "pos_250", "gain60", "vr5", "turn_pct", "udv10", "winner", "scr", "ov05", "lights", "eff_res_dist", "sig_bits"]
     idf = pd.concat([pd.read_parquet(f, columns=i_cols) for f in ind_files], ignore_index=True)
     idf["code"] = idf["code"].astype(str).str.strip()
     idf["date"] = idf["date"].astype(str).str.slice(0, 10)
@@ -104,6 +94,9 @@ def load_6y_zones_dataset(vault_dir: Path) -> pd.DataFrame:
     df = kdf.merge(idf, on=["code", "date"], how="inner")
     df = df[~df["is_st_day"].fillna(False)].copy()
     df = df.sort_values(["code", "date"]).reset_index(drop=True)
+
+    # 统一真实换手率口径：优先 indicators.turn_pct，缺失再回退 turn_hist
+    df["turn_real"] = df["turn_pct"].where(df["turn_pct"].notna() & (df["turn_pct"] > 0), df["turn_hist"]).fillna(0.0)
 
     # 全市场每日情绪（严格 shift(1) 供 T0 使用）
     g0 = df.groupby("code", sort=False)
@@ -118,88 +111,105 @@ def load_6y_zones_dataset(vault_dir: Path) -> pd.DataFrame:
     mkt_day["is_climax3"] = hot_d & hot_d.shift(1).fillna(False) & hot_d.shift(2).fillna(False)
     mkt_day["prev_climax3"] = mkt_day["is_climax3"].shift(1).fillna(False)
     mkt_day["prev_dt_cnt"] = mkt_day["mkt_dt_cnt"].shift(1).fillna(0)
-    df = df.merge(mkt_day[["date", "prev_climax3", "prev_dt_cnt"]], on="date", how="left")
+    mkt_day["prev_zt_cnt"] = mkt_day["mkt_zt_cnt"].shift(1).fillna(40)
+    mkt_day["prev_up_ratio"] = mkt_day["mkt_up_ratio"].shift(1).fillna(50.0)
+    df = df.merge(mkt_day[["date", "prev_climax3", "prev_dt_cnt", "prev_zt_cnt", "prev_up_ratio"]], on="date", how="left")
 
-    # T-1 当日特征（全部在 T-1 盘后已锁定，供 T0 交易日严格因果使用！）
     g = df.groupby("code", sort=False)
-    df["amt20_t0"] = g["amount"].transform(lambda s: s.rolling(20, min_periods=10).mean()) / 10000.0
-    df["amt_wan_t0"] = df["amount"].fillna(0.0) / 10000.0
-    df["prev_c_for_t0"] = g["close_qfq"].shift(1)
-    df["prev_h_for_t0"] = g["high_qfq"].shift(1)
-    df["cpos_t0"] = np.where((df["high_qfq"] - df["low_qfq"]) > 1e-6, (df["close_qfq"] - df["low_qfq"]) / (df["high_qfq"] - df["low_qfq"]), 0.5)
-    df["is_flat_zt_t0"] = df["is_zt"].fillna(False) & ((df["high_qfq"] - df["low_qfq"]) <= np.maximum(0.01, df["close_qfq"] * 0.0015))
-    df["zt_prev1"] = g["is_zt"].shift(1).fillna(False)
-    df["zt_prev2"] = g["is_zt"].shift(2).fillna(False)
-    df["chg_prev1"] = g["_chg0"].shift(1).fillna(0.0)
+    amt20_t0 = g["amount"].transform(lambda s: s.rolling(20, min_periods=10).mean()) / 10000.0
+    amt_wan_t0 = df["amount"].fillna(0.0) / 10000.0
+    prev_c_t0 = g["close_qfq"].shift(1)
+    prev_h_t0 = g["high_qfq"].shift(1)
+    cpos_t0 = np.where((df["high_qfq"] - df["low_qfq"]) > 1e-6, (df["close_qfq"] - df["low_qfq"]) / (df["high_qfq"] - df["low_qfq"]), 0.5)
+    is_flat_zt_t0 = df["is_zt"].fillna(False) & ((df["high_qfq"] - df["low_qfq"]) <= np.maximum(0.01, df["close_qfq"] * 0.0015))
+    zt_prev1 = g["is_zt"].shift(1).fillna(False)
+    zt_prev2 = g["is_zt"].shift(2).fillna(False)
+    chg_prev1 = g["_chg0"].shift(1).fillna(0.0)
+    t_real = df["turn_real"]
 
-    # 在每个交易日按 V48.0 SSOT 精确打标：是否入选 P1 / P2 / P3 / 备选预启动池（然后统一 shift(1) 成为次日可买的 T+1 池！）
-    # 1) P1 纯首板回踩（四重纯首板硬隔离 + ov05<=22 + g60<=35 + turn 3~10 + amt20>=5000 + dist>=4）
+    # 按 V48.0 SSOT 精确打标：P1 / P2 / P3 / 备选预启动池（使用真实 turn_real！）
     p1_day = (
-        df["is_zt"].fillna(False) & (~df["is_flat_zt_t0"])
-        & (~df["zt_prev1"]) & (~df["zt_prev2"]) & (df["chg_prev1"] < 9.5)
-        & (df["close_qfq"] >= 2.5) & (df["amt_wan_t0"] >= 4000.0) & (df["amt20_t0"] >= 5000.0)
+        df["is_zt"].fillna(False) & (~is_flat_zt_t0)
+        & (~zt_prev1) & (~zt_prev2) & (chg_prev1 < 9.5)
+        & (df["close_qfq"] >= 2.5) & (amt_wan_t0 >= 4000.0) & (amt20_t0 >= 5000.0)
         & (df["gain60"].fillna(99.0) <= 35.0) & (df["ov05"].fillna(99.0) <= 22.0)
-        & (df["turn_hist"].fillna(0.0) >= 3.0) & (df["turn_hist"].fillna(99.0) <= 10.0)
+        & (t_real >= 3.0) & (t_real <= 10.0)
         & (df["eff_res_dist"].fillna(0.0) >= 4.0)
     )
-    # 2) P2 跳空强势（跳空>=1%不补昨高 + cpos>=0.60 + pos250<=50 + win<=70 + ov05<=18 + turn 2~8 + amt20>=8000 + dist>=4）
-    gap_pct_t0 = np.where(df["prev_c_for_t0"] > 0, (df["open_qfq"] / df["prev_c_for_t0"] - 1.0) * 100.0, 0.0)
+    gap_pct_t0 = np.where(prev_c_t0 > 0, (df["open_qfq"] / prev_c_t0 - 1.0) * 100.0, 0.0)
     p2_day = (
-        (~df["is_zt"].fillna(False)) & (df["prev_h_for_t0"] > 0)
-        & (gap_pct_t0 >= 1.0) & (df["low_qfq"] >= df["prev_h_for_t0"])
-        & (df["cpos_t0"] >= 0.60) & (df["close_qfq"] >= 2.5)
-        & (df["amt_wan_t0"] >= 6000.0) & (df["amt20_t0"] >= 8000.0)
+        (~df["is_zt"].fillna(False)) & (prev_h_t0 > 0)
+        & (gap_pct_t0 >= 1.0) & (df["low_qfq"] >= prev_h_t0)
+        & (cpos_t0 >= 0.60) & (df["close_qfq"] >= 2.5)
+        & (amt_wan_t0 >= 6000.0) & (amt20_t0 >= 8000.0)
         & (df["pos_250"].fillna(99.0) <= 50.0) & (df["winner"].fillna(99.0) <= 70.0)
         & (df["ov05"].fillna(99.0) <= 18.0)
-        & (df["turn_hist"].fillna(0.0) >= 2.0) & (df["turn_hist"].fillna(99.0) <= 8.0)
+        & (t_real >= 2.0) & (t_real <= 8.0)
         & (df["eff_res_dist"].fillna(0.0) >= 4.0)
     )
-    # 3) P3 起势主线(P4)（3.6~8.8% + cpos>=0.55 + turn 2.5~6.8 + amt20>=8000 + lights 3~4 + SCR>=14 + vr5 1.05~2.0 + dist>=4）
     p3_day = (
         (~df["is_zt"].fillna(False)) & (df["close_qfq"] > df["open_qfq"])
-        & (df["_chg0"] >= 3.6) & (df["_chg0"] <= 8.8) & (df["cpos_t0"] >= 0.55)
-        & (df["close_qfq"] >= 2.5) & (df["amt_wan_t0"] >= 6000.0) & (df["amt20_t0"] >= 8000.0)
+        & (df["_chg0"] >= 3.6) & (df["_chg0"] <= 8.8) & (cpos_t0 >= 0.55)
+        & (df["close_qfq"] >= 2.5) & (amt_wan_t0 >= 6000.0) & (amt20_t0 >= 8000.0)
         & (df["pos_250"].fillna(99.0) <= 60.0) & (df["gain60"].fillna(99.0) <= 38.0)
         & (df["scr"].fillna(0.0) >= 14.0) & (df["lights"].fillna(0) >= 3) & (df["lights"].fillna(9) <= 4)
         & (df["vr5"].fillna(0.0) >= 1.05) & (df["vr5"].fillna(9.0) <= 2.0)
-        & (df["turn_hist"].fillna(0.0) >= 2.5) & (df["turn_hist"].fillna(99.0) <= 6.8)
+        & (t_real >= 2.5) & (t_real <= 6.8)
         & (df["eff_res_dist"].fillna(0.0) >= 4.0)
     )
-    # 4) 三线备选/预启动池（差一步进启动区：未进正式三线，但涨幅1.0~3.6%、轻套ov05<=18%、距压>=4%、均额>=6000万、2~4灯、SCR>=12）
     near_day = (
         (~p1_day) & (~p2_day) & (~p3_day) & (~df["is_zt"].fillna(False))
         & (df["close_qfq"] >= df["open_qfq"]) & (df["_chg0"] >= 1.0) & (df["_chg0"] < 3.6)
-        & (df["amt20_t0"] >= 6000.0) & (df["pos_250"].fillna(99.0) <= 55.0) & (df["gain60"].fillna(99.0) <= 35.0)
+        & (amt20_t0 >= 6000.0) & (df["pos_250"].fillna(99.0) <= 55.0) & (df["gain60"].fillna(99.0) <= 35.0)
         & (df["ov05"].fillna(99.0) <= 18.0) & (df["scr"].fillna(0.0) >= 12.0)
         & (df["lights"].fillna(0) >= 2) & (df["vr5"].fillna(0.0) >= 0.85) & (df["vr5"].fillna(9.0) <= 1.8)
         & (df["eff_res_dist"].fillna(0.0) >= 4.0)
     )
 
+    sb = df["sig_bits"].fillna(0).astype(np.int32)
+    sb_p1 = ((sb & 1) > 0) & (~zt_prev1) & (~zt_prev2) & (chg_prev1 < 9.5)
+    sb_p2 = (sb & 2) > 0
+    sb_p3 = (sb & 4) > 0
+
+    df["amt20_t0"] = amt20_t0
     df["_p1_sig"] = p1_day
     df["_p2_sig"] = p2_day
     df["_p3_sig"] = p3_day
     df["_near_sig"] = near_day
+    df["_sb_p1"] = sb_p1
+    df["_sb_p2"] = sb_p2
+    df["_sb_p3"] = sb_p3
 
-    # 严格 shift(1) 映射到次日 T0（即昨选今战池！）
-    df["t1_p1"] = g["_p1_sig"].shift(1).fillna(False)
-    df["t1_p2"] = g["_p2_sig"].shift(1).fillna(False)
-    df["t1_p3"] = g["_p3_sig"].shift(1).fillna(False)
-    df["t1_near"] = g["_near_sig"].shift(1).fillna(False)
+    # 一次性构建 shift(1) 因果特征与未来 8 日行情（零碎片拼接）
+    g2 = df.groupby("code", sort=False)
+    extra: Dict[str, Any] = {
+        "t1_p1": g2["_p1_sig"].shift(1).fillna(False),
+        "t1_p2": g2["_p2_sig"].shift(1).fillna(False),
+        "t1_p3": g2["_p3_sig"].shift(1).fillna(False),
+        "t1_near": g2["_near_sig"].shift(1).fillna(False),
+        "prev_c": g2["close_qfq"].shift(1),
+        "prev_v": g2["vol"].shift(1),
+        "prev_chg": g2["_chg0"].shift(1).fillna(0.0),
+        "prev_zt": g2["is_zt"].shift(1).fillna(False),
+        "prev_g60": g2["gain60"].shift(1).fillna(0.0),
+        "prev_ov05": g2["ov05"].shift(1).fillna(15.0),
+        "prev_amt20": g2["amt20_t0"].shift(1).fillna(0.0),
+        "prev_ma5": g2["ma5"].shift(1).fillna(0.0),
+        "prev_ma10": g2["ma10"].shift(1).fillna(0.0),
+        "prev_ma20": g2["ma20"].shift(1).fillna(0.0),
+        "prev_udv10": g2["udv10"].shift(1).fillna(1.0),
+    }
+    for k in range(1, 9):
+        extra[f"n{k}_o"] = g2["open_qfq"].shift(-k)
+        extra[f"n{k}_h"] = g2["high_qfq"].shift(-k)
+        extra[f"n{k}_l"] = g2["low_qfq"].shift(-k)
+        extra[f"n{k}_c"] = g2["close_qfq"].shift(-k)
+        extra[f"n{k}_zt"] = g2["is_zt"].shift(-k).fillna(False)
+        extra[f"n{k}_ma5"] = g2["ma5"].shift(-k)
+        extra[f"n{k}_ma10"] = g2["ma10"].shift(-k)
 
-    df["prev_c"] = g["close_qfq"].shift(1)
-    df["prev_v"] = g["vol"].shift(1)
-    df["prev_chg"] = g["_chg0"].shift(1).fillna(0.0)
-    df["prev_zt"] = g["is_zt"].shift(1).fillna(False)
-    df["prev_g60"] = g["gain60"].shift(1).fillna(0.0)
-    df["prev_ov05"] = g["ov05"].shift(1).fillna(15.0)
-    df["prev_amt20"] = g["amt20_t0"].shift(1).fillna(0.0)
-    df["prev_ma5"] = g["ma5"].shift(1).fillna(0.0)
-    df["prev_ma10"] = g["ma10"].shift(1).fillna(0.0)
-    df["prev_ma20"] = g["ma20"].shift(1).fillna(0.0)
-    df["prev_udv10"] = g["udv10"].shift(1).fillna(1.0)
-    df["prev2_chg"] = g["_chg0"].shift(2).fillna(0.0)
+    df = pd.concat([df, pd.DataFrame(extra, index=df.index)], axis=1)
 
-    # T0 当日特征
     pc = df["prev_c"].to_numpy(dtype=np.float64)
     o = df["open_qfq"].to_numpy(dtype=np.float64)
     h = df["high_qfq"].to_numpy(dtype=np.float64)
@@ -210,34 +220,23 @@ def load_6y_zones_dataset(vault_dir: Path) -> pd.DataFrame:
     df["lo_pct"] = np.where(pc > 0, (l / pc - 1.0) * 100.0, 0.0)
     df["chg_pct"] = np.where(pc > 0, (c / pc - 1.0) * 100.0, 0.0)
     df["vol_vs_prev"] = np.where(df["prev_v"] > 0, df["vol"] / df["prev_v"], 1.0)
-    df["is_unbuyable_zt"] = df["is_zt"].fillna(False) & ((h - l) <= np.maximum(0.01, c * 0.0015)) & (df["open_pct"] >= 9.5)
-    df["is_dt_open"] = (df["open_pct"] <= -9.5) & ((h - l) <= np.maximum(0.01, c * 0.0015))
+    is_unbuyable_zt = df["is_zt"].fillna(False) & ((h - l) <= np.maximum(0.01, c * 0.0015)) & (df["open_pct"] >= 9.5)
+    is_dt_open = (df["open_pct"] <= -9.5) & ((h - l) <= np.maximum(0.01, c * 0.0015))
 
-    # 未来 8 个交易日完整行情 + MA5 / MA10（供 SW2 / SW3 / SW5 / SW8_MA10 精确结算）
-    g2 = df.groupby("code", sort=False)
-    for k in range(1, 9):
-        df[f"n{k}_o"] = g2["open_qfq"].shift(-k)
-        df[f"n{k}_h"] = g2["high_qfq"].shift(-k)
-        df[f"n{k}_l"] = g2["low_qfq"].shift(-k)
-        df[f"n{k}_c"] = g2["close_qfq"].shift(-k)
-        df[f"n{k}_zt"] = g2["is_zt"].shift(-k).fillna(False)
-        df[f"n{k}_ma5"] = g2["ma5"].shift(-k)
-        df[f"n{k}_ma10"] = g2["ma10"].shift(-k)
-
-    df = df[(df["date"] >= "2021-01-01") & (df["prev_c"] > 0) & (df["open_qfq"] > 0) & (df["n1_c"] > 0) & (~df["is_unbuyable_zt"]) & (~df["is_dt_open"])].copy()
+    df = df[(df["date"] >= "2021-01-01") & (df["prev_c"] > 0) & (df["open_qfq"] > 0) & (df["n1_c"] > 0) & (~is_unbuyable_zt) & (~is_dt_open)].copy()
     df["year"] = df["date"].str.slice(0, 4).astype(int)
     df["is_oos"] = df["year"] >= 2024
     print(
-        f"✅ 6年全池区间底座就绪: {len(df):,} 股日 | P1={int(df['t1_p1'].sum()):,} | P2={int(df['t1_p2'].sum()):,} | "
-        f"P3={int(df['t1_p3'].sum()):,} | 备选={int(df['t1_near'].sum()):,} | 耗时 {time.time() - t0:.1f}s",
+        f"✅ 6年全池区间底座(Fix2·turn_pct)就绪: {len(df):,} 股日 | "
+        f"P1={int(df['t1_p1'].sum()):,}(sb={int(df['_sb_p1'].sum()):,}) | "
+        f"P2={int(df['t1_p2'].sum()):,}(sb={int(df['_sb_p2'].sum()):,}) | "
+        f"P3={int(df['t1_p3'].sum()):,}(sb={int(df['_sb_p3'].sum()):,}) | "
+        f"预启动={int(df['t1_near'].sum()):,} | 耗时 {time.time() - t0:.1f}s",
         flush=True,
     )
     return df
 
 
-# ==============================================================================
-# 2. 4 套持有/退出周期精准向量化仿真器 (SW2 / SW3 / SW5骑龙 / SW8_MA10波段)
-# ==============================================================================
 HOLD_TRACKS = {
     "SW2": {"max_d": 2, "half": 1.035, "full": 1.070, "be": 1.003, "stop_close": 0.970, "nuke": 0.935, "trail_ma": None, "early_low": True},
     "SW3": {"max_d": 3, "half": 1.035, "full": 1.070, "be": 1.003, "stop_close": 0.970, "nuke": 0.935, "trail_ma": "ma5", "early_low": True},
@@ -302,7 +301,6 @@ def eval_zone_track(
         last_valid_c = np.where(valid, ci, last_valid_c)
         ma_trail = df[f"n{step}_{trail_col}"].to_numpy(dtype=np.float64)[idx] if trail_col else np.zeros(n)
 
-        # 未卖半分支
         m0 = valid & (~half_sold)
         if np.any(m0):
             c1 = m0 & (oi <= nuke_px)
@@ -331,12 +329,10 @@ def eval_zone_track(
             rem = np.where(c5, 0.5, rem)
             half_sold = np.where(c5, True, half_sold)
 
-            # 收盘止损或满期清仓
             m0e = (rem > 0.0) & valid & (~half_sold) & (~is_zt) & ((ci <= stop_px) | (step == max_d))
             realized = np.where(m0e, realized + rem * (ci * slip_s / entry - 1.0), realized)
             rem = np.where(m0e, 0.0, rem)
 
-        # 已卖半分支 (守保本 + 冲全清 + 破MA5/MA10趋势线清 + 满期清)
         m1 = (rem > 0.0) & valid & half_sold
         if np.any(m1):
             cb1 = m1 & (oi <= be_px)
@@ -397,9 +393,6 @@ def classify_zone_light(st: Dict[str, Any]) -> str:
     return "🔴纪律放弃区"
 
 
-# ==============================================================================
-# 3. 运行全部 5 大池子的「可买区 vs 放弃区」× 4套持有周期全穷举
-# ==============================================================================
 def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
     o = df["open_qfq"].to_numpy(dtype=np.float64)
     h = df["high_qfq"].to_numpy(dtype=np.float64)
@@ -415,13 +408,16 @@ def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
     g60 = df["prev_g60"].to_numpy(dtype=np.float64)
     ov05 = df["prev_ov05"].to_numpy(dtype=np.float64)
     amt20 = df["prev_amt20"].to_numpy(dtype=np.float64)
-    m1_ok = (~df["prev_climax3"].fillna(False).to_numpy(dtype=bool)) & (df["prev_dt_cnt"].fillna(0).to_numpy(dtype=np.float64) < 30)
+    prev_climax3 = df["prev_climax3"].fillna(False).to_numpy(dtype=bool)
+    prev_dt = df["prev_dt_cnt"].fillna(0).to_numpy(dtype=np.float64)
+    prev_zt = df["prev_zt_cnt"].fillna(40).to_numpy(dtype=np.float64)
+    prev_up = df["prev_up_ratio"].fillna(50.0).to_numpy(dtype=np.float64)
+    m1_ok = (~prev_climax3) & (prev_dt < 30)
 
-    # 1) 纯三线 P1 / P2 / P3 各自 9 大真实买卖区间 × 4 套持有周期
     three_line_zones: Dict[str, List[Dict[str, Any]]] = {}
     for p_key, p_col in [("P1_首板回踩", "t1_p1"), ("P2_跳空强势", "t1_p2"), ("P3_起势主线", "t1_p3")]:
         p_base = df[p_col].to_numpy(dtype=bool) & m1_ok
-        dip_px = pc * 0.980  # 红开跳水至 -2.0% 强制成交价
+        dip_px = pc * 0.980
         zones_def = [
             ("Z1_09:25深水破带[-7,-3.5)%", p_base & (op >= -7.0) & (op < -3.5), o, 0.20),
             ("Z2_09:25水下甜区[-3.5,-1.0]%", p_base & (op >= -3.5) & (op <= -1.0), o, 0.20),
@@ -455,7 +451,6 @@ def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
             })
         three_line_zones[p_key] = rows
 
-    # 2) 三线备选/预启动池 (Near-Launch) 5 大买点 × 4 套周期
     near_base = df["t1_near"].to_numpy(dtype=bool) & m1_ok
     p_ig2 = pc * 1.025
     near_defs = [
@@ -471,8 +466,6 @@ def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
         best_tk = max(("SW2", "SW3", "SW5", "SW8_MA10"), key=lambda tk: min(track_res[tk]["is_pf"], track_res[tk]["oos_pf"]) if track_res[tk]["is_n"] >= 15 else track_res[tk]["oos_pf"])
         near_rows.append({"zone": z_lbl, "best_track": best_tk, "best_stats": track_res[best_tk], "light": classify_zone_light(track_res[best_tk]), "tracks": track_res})
 
-    # 3) 独立猎手 · 深水低开猛吸全谱穷举 (核按钮 [-9.5%,-5.0%] vs 深水错杀 [-5.0%,-2.0%])
-    # 对比：位置(低/中/高) × 支撑/轻套 × 入场时机(09:25直吸 vs 盘中企稳反弹+2%吸 vs 尾盘企稳吸)
     liq = (amt20 >= 8000.0) & m1_ok
     near_sup = (
         ((ma5_p > 0) & (o >= ma5_p * 0.97) & (o <= ma5_p * 1.02))
@@ -480,11 +473,7 @@ def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
         | ((ma20_p > 0) & (o >= ma20_p * 0.97) & (o <= ma20_p * 1.02))
     )
     deep_rows = []
-    pos_list = [
-        ("低位(<15%)", g60 < 15.0),
-        ("中位(15~45%)", (g60 >= 15.0) & (g60 < 45.0)),
-        ("高位(>=45%反面)", g60 >= 45.0),
-    ]
+    pos_list = [("低位(<15%)", g60 < 15.0), ("中位(15~45%)", (g60 >= 15.0) & (g60 < 45.0)), ("高位(>=45%反面)", g60 >= 45.0)]
     for pos_lbl, pos_m in pos_list:
         for dp_lbl, dp_lo, dp_hi in [("深水核[-9.5,-5.0]%", -9.5, -5.0), ("深水错杀[-5.0,-2.0]%", -5.0, -2.0)]:
             base_d = liq & pos_m & (op >= dp_lo) & (op <= dp_hi)
@@ -494,7 +483,6 @@ def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
                 ("昨大阴连杀超跌+轻套<=15%", (df["prev_chg"].to_numpy() <= -3.5) & (ov05 <= 15.0)),
                 ("昨首板/强阳被错杀低开", (df["prev_chg"].to_numpy() >= 4.0) & (ov05 <= 18.0)),
             ]:
-                # 入场A: 09:25 竞价直接挂单吸
                 st_a_sw3 = eval_zone_track(df, base_d & flt_m, o, "SW3", buy_slip=0.25)
                 st_a_sw5 = eval_zone_track(df, base_d & flt_m, o, "SW5", buy_slip=0.25)
                 best_a_tk = "SW5" if min(st_a_sw5["is_pf"], st_a_sw5["oos_pf"]) > min(st_a_sw3["is_pf"], st_a_sw3["oos_pf"]) else "SW3"
@@ -505,7 +493,6 @@ def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
                         "label": f"{pos_lbl} | {dp_lbl} | {flt_lbl} | 09:25直吸",
                         "best_track": best_a_tk, "stats": st_a, "light": classify_zone_light(st_a),
                     })
-                # 入场B: 盘中拐头反弹 +2.0% 企稳吸（强制按 o*1.02 成交，哪怕后续再砸也照实算亏！）
                 p_reb = o * 1.020
                 m_reb = base_d & flt_m & (h >= p_reb)
                 st_b_sw3 = eval_zone_track(df, m_reb, p_reb, "SW3", buy_slip=0.30)
@@ -519,6 +506,19 @@ def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
                         "best_track": best_b_tk, "stats": st_b, "light": classify_zone_light(st_b),
                     })
 
+    deep_hero_base = (amt20 >= 8000.0) & (g60 < 15.0) & (op >= -5.0) & (op <= -2.0) & near_sup & (ov05 <= 15.0)
+    deep_macro_rows = []
+    for m_lbl, m_flt in [
+        ("全天候(无情绪过滤)", np.ones(len(df), bool)),
+        ("冰点分歧市(昨涨家<35%或跌停>=15)", (prev_up < 35.0) | (prev_dt >= 15)),
+        ("极端恐慌(昨涨家<25%或跌停>=25)", (prev_up < 25.0) | (prev_dt >= 25)),
+        ("常规非高潮(M1+非3日高潮)", ~prev_climax3),
+        ("温热市(昨涨停>=45&跌停<15)", (prev_zt >= 45) & (prev_dt < 15)),
+        ("强情绪市(昨涨停>=60&涨家>=50%)", (prev_zt >= 60) & (prev_up >= 50.0)),
+    ]:
+        st3 = eval_zone_track(df, deep_hero_base & m_flt, o, "SW3", buy_slip=0.25)
+        deep_macro_rows.append({"macro": m_lbl, "stats": st3, "light": classify_zone_light(st3)})
+
     deep_rows.sort(
         key=lambda x: (
             "🟢" in x["light"],
@@ -529,12 +529,9 @@ def run_all_zone_tests(df: pd.DataFrame) -> Dict[str, Any]:
         reverse=True,
     )
 
-    return {"three_line_zones": three_line_zones, "near_rows": near_rows, "deep_rows": deep_rows}
+    return {"three_line_zones": three_line_zones, "near_rows": near_rows, "deep_rows": deep_rows, "deep_macro_rows": deep_macro_rows}
 
 
-# ==============================================================================
-# 4. 生成高清 4 联实证图表（红绿灯买卖区间热力图 + 周期对比 + 深水猛吸榜）
-# ==============================================================================
 def render_zones_4panel_chart(res: Dict[str, Any], out_png: Path):
     import matplotlib
     matplotlib.use("Agg")
@@ -544,7 +541,7 @@ def render_zones_4panel_chart(res: Dict[str, Any], out_png: Path):
     plt.rcParams["axes.unicode_minus"] = False
 
     fig, axes = plt.subplots(2, 2, figsize=(16, 11), facecolor="#0a0e17")
-    fig.suptitle("D-WatchList V49.7 全池「可买成交区 vs 纪律放弃区」× 4周期 × 深水猛吸 6年盲测定标", color="#f8cf5c", fontsize=15, fontweight="bold", y=0.975)
+    fig.suptitle("D-WatchList V49.7(Fix2) 全池「可买成交区 vs 纪律放弃区」× 4周期 × 深水猛吸 6年盲测定标", color="#f8cf5c", fontsize=15, fontweight="bold", y=0.975)
 
     for ax in axes.flat:
         ax.set_facecolor("#111726")
@@ -553,7 +550,6 @@ def render_zones_4panel_chart(res: Dict[str, Any], out_png: Path):
             sp.set_color("#334155")
         ax.grid(True, linestyle="--", alpha=0.18, color="#94a3b8")
 
-    # Panel 1: P1 / P2 / P3 在 9 大买点的最优 OOS PF 矩阵热力图
     ax1 = axes[0, 0]
     pools = ["P1_首板回踩", "P2_跳空强势", "P3_起势主线"]
     z_labels = [r["zone"].split("_", 1)[1][:13] for r in res["three_line_zones"]["P1_首板回踩"]]
@@ -561,7 +557,7 @@ def render_zones_4panel_chart(res: Dict[str, Any], out_png: Path):
     for j, pk in enumerate(pools):
         for i, r in enumerate(res["three_line_zones"][pk]):
             mat[i, j] = min(2.5, r["best_stats"]["oos_pf"])
-    im = ax1.imshow(mat, cmap="RdYlGn", vmin=0.5, vmax=2.0, aspect="auto")
+    ax1.imshow(mat, cmap="RdYlGn", vmin=0.5, vmax=2.0, aspect="auto")
     ax1.set_xticks(range(len(pools)))
     ax1.set_xticklabels(pools, color="#fbf8f0", fontsize=9, fontweight="bold")
     ax1.set_yticks(range(len(z_labels)))
@@ -573,10 +569,9 @@ def render_zones_4panel_chart(res: Dict[str, Any], out_png: Path):
             ax1.text(j, i, f"{st['oos_pf']:.2f} ({st['oos_wr']:.0f}%)\n[{r['best_track']}]", ha="center", va="center", color="#05060a", fontsize=7.5, fontweight="bold")
     ax1.set_title("① 三线 9 大买点区间 OOS_PF 热力图 (绿=黄金可买 / 红=放弃)", color="#f8cf5c", fontsize=11, fontweight="bold")
 
-    # Panel 2: P3 起势主线 4 大持有周期 (SW2 / SW3 / SW5 / SW8_MA10) 在关键买点上的 OOS 均盈对比
     ax2 = axes[0, 1]
     p3_rows = res["three_line_zones"]["P3_起势主线"]
-    pick_idx = [1, 3, 6, 7]  # 水下甜区 / 温和红开 / 红开跳水 / 尾盘缩量走低
+    pick_idx = [1, 3, 6, 7]
     x2 = np.arange(len(pick_idx))
     w = 0.2
     colors_tk = {"SW2": "#38bdf8", "SW3": "#f8cf5c", "SW5": "#22e58b", "SW8_MA10": "#c084fc"}
@@ -589,23 +584,21 @@ def render_zones_4panel_chart(res: Dict[str, Any], out_png: Path):
     ax2.set_title("② P3起势 4 套持有周期(SW2/3/5/8)在不同买点的 OOS_PF 对比", color="#f8cf5c", fontsize=11, fontweight="bold")
     ax2.legend(facecolor="#0a0e17", labelcolor="#e2e8f0", fontsize=8.5)
 
-    # Panel 3: 独立猎手·深水低开猛吸 Top 8 + 最坑高位反面对比
     ax3 = axes[1, 0]
-    deep_show = res["deep_rows"][:7] + [x for x in res["deep_rows"] if "高位" in x["pos"]][-2:]
-    if deep_show:
-        y3 = np.arange(len(deep_show))
-        ax3.barh(y3 - 0.18, [x["stats"]["is_pf"] for x in deep_show], height=0.34, color="#38bdf8", label="IS(21~23) PF")
-        ax3.barh(y3 + 0.18, [x["stats"]["oos_pf"] for x in deep_show], height=0.34, color="#f8cf5c", label="OOS(24~26) PF")
+    dm = res["deep_macro_rows"]
+    if dm:
+        y3 = np.arange(len(dm))
+        ax3.barh(y3 - 0.18, [x["stats"]["is_pf"] for x in dm], height=0.34, color="#38bdf8", label="IS(21~23) PF")
+        ax3.barh(y3 + 0.18, [x["stats"]["oos_pf"] for x in dm], height=0.34, color="#f8cf5c", label="OOS(24~26) PF")
         ax3.axvline(1.0, color="#ff4d5a", linestyle="--", linewidth=1)
         ax3.set_yticks(y3)
-        ax3.set_yticklabels([x["label"][:28] for x in deep_show], color="#fbf8f0", fontsize=7.5)
+        ax3.set_yticklabels([x["macro"][:20] for x in dm], color="#fbf8f0", fontsize=8)
         ax3.invert_yaxis()
-        for i, x in enumerate(deep_show):
-            ax3.text(max(x["stats"]["is_pf"], x["stats"]["oos_pf"]) + 0.03, i, f"胜{x['stats']['oos_wr']:.0f}%/面{x['stats']['bl5']:.0f}%", va="center", color="#e2e8f0", fontsize=7.5)
-    ax3.set_title("③ 深水低开猛吸：09:25直吸 vs 盘中反弹+2%企稳吸 (含高位反面)", color="#f8cf5c", fontsize=11, fontweight="bold")
+        for i, x in enumerate(dm):
+            ax3.text(max(x["stats"]["is_pf"], x["stats"]["oos_pf"]) + 0.03, i, f"OOS胜{x['stats']['oos_wr']:.0f}%/面{x['stats']['bl5']:.0f}%", va="center", color="#e2e8f0", fontsize=7.5)
+    ax3.set_title("③ 低位深水错杀[-5,-2]%+支撑+轻套 大盘情绪分层消融", color="#f8cf5c", fontsize=11, fontweight="bold")
     ax3.legend(facecolor="#0a0e17", labelcolor="#e2e8f0", fontsize=8.5)
 
-    # Panel 4: 三线备选/预启动池 5 大买点 OOS PF & 胜率
     ax4 = axes[1, 1]
     nr = res["near_rows"]
     y4 = np.arange(len(nr))
@@ -619,7 +612,7 @@ def render_zones_4panel_chart(res: Dict[str, Any], out_png: Path):
     for i, x in enumerate(nr):
         st = x["best_stats"]
         ax4.text(st["oos_pf"] + 0.03, i, f"PF{st['oos_pf']:.2f} | 胜{st['oos_wr']:.0f}% [{x['best_track']}]", va="center", color="#fbf8f0", fontsize=8)
-    ax4.set_title("④ 三线备选/预启动池 5 大买点最优周期 OOS_PF 对比", color="#f8cf5c", fontsize=11, fontweight="bold")
+    ax4.set_title("④ 三线预启动池 5 大买点最优周期 OOS_PF 对比 (打假对照)", color="#f8cf5c", fontsize=11, fontweight="bold")
 
     plt.tight_layout(rect=[0, 0.01, 1, 0.945])
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -628,7 +621,7 @@ def render_zones_4panel_chart(res: Dict[str, Any], out_png: Path):
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="D-WatchList V49.7 全池可买区vs放弃区 × 4周期 × 深水猛吸 6年穷举定标")
+    parser = argparse.ArgumentParser(description="D-WatchList V49.7(Fix2) 全池可买区vs放弃区 × 4周期 × 深水猛吸 6年盲测")
     parser.add_argument("--vault-dir", default=os.environ.get("DWL_VAULT_DIR", "market_data_vault"))
     parser.add_argument("--out-report", default="docs/lab_buy_abandon_zones_6y_report.txt")
     parser.add_argument("--out-chart", default="docs/lab_buy_abandon_zones_6y_chart.png")
@@ -646,11 +639,11 @@ def main(argv=None) -> int:
     except Exception as exc:
         print(f"[warn] 出图异常: {exc}", flush=True)
 
-    # 写出可直接供前端股票卡片读取的「红绿灯买卖区间规范」JSON
     spec_obj = {
-        "version": "V49.7_BUY_ABANDON_ZONES_6Y_SPEC",
+        "version": "V49.7_FIX2_BUY_ABANDON_ZONES_6Y_SPEC",
         "generated_at": bj_now_str(),
         "total_stock_days": int(len(df)),
+        "three_line_counts": {"P1": int(df["t1_p1"].sum()), "P2": int(df["t1_p2"].sum()), "P3": int(df["t1_p3"].sum()), "near": int(df["t1_near"].sum())},
         "three_line_zones": {
             pk: [
                 {
@@ -666,18 +659,19 @@ def main(argv=None) -> int:
             {"zone": r["zone"], "light": r["light"], "best_track": r["best_track"], "best_stats": r["best_stats"]}
             for r in res["near_rows"]
         ],
+        "deep_water_macro_ablation": res["deep_macro_rows"],
         "deep_water_hunter_top15": res["deep_rows"][:15],
     }
     Path(args.out_spec).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out_spec).write_text(json.dumps(spec_obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # 组装直观可读的终审战报
     lines = [
         "====================================================================================================",
-        "🎯 D-WatchList V49.7 全池「可买成交区 vs 纪律放弃区」× 4周期 × 深水猛吸 6年盲测定标终审战报",
+        "🎯 D-WatchList V49.7(Fix2·turn_pct满血版) 全池「可买成交区 vs 纪律放弃区」× 4周期 × 深水猛吸 终审战报",
         "====================================================================================================",
         f"生成时间(北京) : {bj_now_str()} (总耗时 {elapsed}s)",
         f"全量样本规模   : {len(df):,} 股日 ({df['code'].nunique():,} 只主板非ST · {df['date'].min()} ~ {df['date'].max()})",
+        f"三线真实命中   : P1首板={int(df['t1_p1'].sum()):,} | P2跳空={int(df['t1_p2'].sum()):,} | P3起势={int(df['t1_p3'].sum()):,} | 预启动={int(df['t1_near'].sum()):,}",
         "红绿灯硬标准   : 🟢黄金可买(双段PF>=1.35 & OOS胜>=56% & 大面<=16.5%) | 🟡控仓可选(PF>=1.10 & 胜>=52%) | 🔴纪律放弃",
         "",
         "【一、纯三线 (P1 首板 / P2 跳空 / P3 起势) 9 大买卖区间 × 4 套持有周期(SW2/SW3/SW5/SW8) 全景红绿灯】",
@@ -697,8 +691,8 @@ def main(argv=None) -> int:
 
     lines.extend([
         "",
-        "【二、三线备选/预启动池 (Near-Launch) 5 大买点 × 4 周期定标】",
-        f"{'备选池买点方式':<40} | {'6年笔':>5} | {'最优尺':<8} | {'IS胜/PF':>11} | {'OOS胜/均/PF':>18} | {'大面5%':>6} | {'SW3 / SW5 / SW8 PF':<20} | {'红绿灯裁决'}",
+        "【二、三线预启动池 (Near-Launch) 5 大买点 × 4 周期定标（严防提前手痒买进未启动票）】",
+        f"{'预启动池买点方式':<40} | {'6年笔':>5} | {'最优尺':<8} | {'IS胜/PF':>11} | {'OOS胜/均/PF':>18} | {'大面5%':>6} | {'SW3 / SW5 / SW8 PF':<20} | {'红绿灯裁决'}",
         "-" * 142,
     ])
     for r in res["near_rows"]:
@@ -712,25 +706,29 @@ def main(argv=None) -> int:
 
     lines.extend([
         "",
-        "【三、独立猎手 · 深水低开猛吸全谱穷举 Top 14 + 高位飞刀反面打假】",
+        "【三、低位深水错杀[-5.0%,-2.0%] + 砸在MA5/10/20支撑 + 轻套<=15% + 09:25直吸 · 大盘情绪分层消融】",
+        f"{'大盘情绪环境':<34} | {'6年笔':>5} | {'T0均%':>6} | {'IS胜/PF':>11} | {'OOS胜/均/PF':>18} | {'大面5%':>6} | {'红绿灯裁决'}",
+        "-" * 116,
+    ])
+    for x in res["deep_macro_rows"]:
+        st = x["stats"]
+        lines.append(
+            f"{x['macro'][:34]:<34} | {st['n']:>5} | {st['t0_avg']:>+5.2f}% | {st['is_wr']:>4.1f}%/{st['is_pf']:>4.2f} | "
+            f"{st['oos_wr']:>4.1f}%/{st['oos_avg']:>+5.2f}%/{st['oos_pf']:>4.2f} | {st['bl5']:>5.1f}% | {x['light']}"
+        )
+
+    lines.extend([
+        "",
+        "【四、独立猎手 · 深水低开猛吸全谱穷举 Top 10 + 高位飞刀反面打假】",
         f"{'深水低开猛吸配方':<54} | {'6年笔':>5} | {'T0均%':>6} | {'最优尺':<5} | {'IS胜/PF':>11} | {'OOS胜/均/PF':>18} | {'大面5%':>6} | {'红绿灯裁决'}",
         "-" * 144,
     ])
-    for x in res["deep_rows"][:14]:
+    for x in res["deep_rows"][:10]:
         st = x["stats"]
         lines.append(
             f"{x['label'][:54]:<54} | {st['n']:>5} | {st['t0_avg']:>+5.2f}% | {x['best_track']:<5} | "
             f"{st['is_wr']:>4.1f}%/{st['is_pf']:>4.2f} | {st['oos_wr']:>4.1f}%/{st['oos_avg']:>+5.2f}%/{st['oos_pf']:>4.2f} | {st['bl5']:>5.1f}% | {x['light']}"
         )
-    hi_bad = [x for x in res["deep_rows"] if "高位" in x["pos"]][-3:]
-    if hi_bad:
-        lines.append("-" * 144)
-        for x in hi_bad:
-            st = x["stats"]
-            lines.append(
-                f"[高位反面] {x['label'][:44]:<44} | {st['n']:>5} | {st['t0_avg']:>+5.2f}% | {x['best_track']:<5} | "
-                f"{st['is_wr']:>4.1f}%/{st['is_pf']:>4.2f} | {st['oos_wr']:>4.1f}%/{st['oos_avg']:>+5.2f}%/{st['oos_pf']:>4.2f} | {st['bl5']:>5.1f}% | {x['light']}"
-            )
 
     rep_txt = "\n".join(lines) + "\n"
     Path(args.out_report).parent.mkdir(parents=True, exist_ok=True)
@@ -741,15 +739,15 @@ def main(argv=None) -> int:
         g_3l = []
         for pk in ("P1_首板回踩", "P2_跳空强势", "P3_起势主线"):
             greens = [r["zone"].split("_", 1)[1][:12] + f"({r['best_track']})" for r in res["three_line_zones"][pk] if "🟢" in r["light"]]
-            g_3l.append(f"{pk[:2]}: {' / '.join(greens) if greens else '仅黄区控仓'}")
-        d0 = res["deep_rows"][0] if res["deep_rows"] else None
+            yellows = [r["zone"].split("_", 1)[1][:12] + f"({r['best_track']})" for r in res["three_line_zones"][pk] if "🟡" in r["light"]]
+            g_3l.append(f"{pk[:2]}: 🟢{'/'.join(greens) if greens else '无'} | 🟡{'/'.join(yellows[:2]) if yellows else '无'}")
         wx_md = (
-            f"### 🎯 全池「可买区 vs 放弃区」6年盲测定标终审出炉 ({elapsed}s)\n"
-            f"- **纯三线黄金可买区**：\n  - " + "\n  - ".join(g_3l) + "\n"
-            f"- **深水低开猛吸榜首**：`{d0['label'] if d0 else '--'}` -> IS PF **{d0['stats']['is_pf'] if d0 else 0}** / OOS胜 **{d0['stats']['oos_wr'] if d0 else 0}%** / PF **{d0['stats']['oos_pf'] if d0 else 0}** / 大面 **{d0['stats']['bl5'] if d0 else 0}%**\n\n"
-            f"> 👉 完整红绿灯区间表与4联热力图已回传云盘，回 Gemini 发 **「看红绿灯区间战报并挂上卡片」** 即可直接标到每只票上！"
+            f"### 🎯 全池「可买区 vs 放弃区」(Fix2满血版) 6年盲测定标出炉 ({elapsed}s)\n"
+            f"- **三线真实样本**：P1={int(df['t1_p1'].sum()):,} / P2={int(df['t1_p2'].sum()):,} / P3={int(df['t1_p3'].sum()):,}\n"
+            f"- **纯三线红绿灯分布**：\n  - " + "\n  - ".join(g_3l) + "\n\n"
+            f"> 👉 完整战报与4联热力图已回传云盘，回 Gemini 发 **「看三线红绿灯最终战报」** 即可定版拆池+挂上卡片！"
         )
-        send_pushplus_reliable("🎯 全池可买区vs放弃区×4周期×深水猛吸6年战报出炉", wx_md)
+        send_pushplus_reliable("🎯 三线+深水红绿灯买卖区间(满血版)6年战报出炉", wx_md)
     return 0
 
 

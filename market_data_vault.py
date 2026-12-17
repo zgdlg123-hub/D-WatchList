@@ -2676,7 +2676,11 @@ def rebuild_v30_sector_and_zt_ladder(vault_dir: Path) -> tuple[int, int]:
 
     dfs = []
     for p in kl_files:
-        d = read_table_safe(p, columns=["trade_date", "code", "open", "high", "low", "close", "amount"])
+        d = read_table_safe(p, columns=["date", "code", "open_qfq", "high_qfq", "low_qfq", "close_qfq", "amount", "is_st_day"])
+        if d is not None and not d.empty:
+            if "is_st_day" in d.columns:
+                d = d[~d["is_st_day"].fillna(False)].copy()
+            d = d.rename(columns={"date": "trade_date", "open_qfq": "open", "high_qfq": "high", "low_qfq": "low", "close_qfq": "close"})
         if d is not None and not d.empty:
             dfs.append(d)
     if not dfs:
