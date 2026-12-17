@@ -25754,6 +25754,7 @@ function openFlowRadarFromCockpit(optCode = "", fromScope = "") {
 }
 
 function checkIncomingCodeFocusFromCrossModule() {
+  const rawHashFull = String(location.hash || "");
   let qCode = "";
   let sp = null;
   let hp = null;
