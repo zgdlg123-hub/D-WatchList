@@ -437,7 +437,26 @@
       background: var(--inset); border: 1px solid var(--border-sub); border-radius: 10px;
       padding: 7px 9px; display: flex; flex-direction: column; gap: 6px;
     }
-    .prog-track-row { display: flex; align-items: center; gap: 8px; font-size: 10.6px; font-weight: 800; color: var(--txt-3); }
+    .prog-track-row { display: flex; align-items: center; gap: 8px; font-size: 10.6px; font-weight: 800; color: var(--txt-3); padding-bottom: 18px; }
+    .hold-act-col { display: flex; flex-direction: column; gap: 4px; }
+    .hold-sell-btn {
+      border: 1px solid #ef4444; background: rgba(239,68,68,0.22); color: #fecaca;
+      border-radius: 8px; padding: 4px 10px; font-size: 11.4px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; display: none; align-items: center; justify-content: center; gap: 3px;
+      box-shadow: 0 0 8px rgba(239,68,68,0.35);
+    }
+    .hold-sell-btn:hover, .hold-sell-btn:active { background: rgba(239,68,68,0.38); }
+    .order-gear-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 8px;
+      background: rgba(15,23,42,0.55); border: 1px dashed var(--border-sub); border-radius: 8px;
+      font-size: 10.4px; color: var(--txt-2);
+    }
+    .gear-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px;
+      font-weight: 800; cursor: pointer; border: 1px solid transparent; white-space: nowrap;
+    }
+    .gear-chip.buy  { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .gear-chip.sell { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
     .prog-bar-bg {
       flex: 1; height: 7px; border-radius: 999px; position: relative;
       height: 12px; background: #1e293b; border: 1px solid rgba(255,255,255,0.16); overflow: visible;
@@ -826,14 +845,25 @@
             <span class="ord-v" style="color:var(--blue);" id="ordV3">--</span>
             <span class="ord-p" id="ordP3">点即复制</span>
           </div>
-          <button type="button" class="hold-act-btn" onclick="openHoldEditModalForCurrent()">
+          <div class="hold-act-col">
+            <button type="button" class="hold-act-btn" style="flex:1;" onclick="openHoldEditModalForCurrent()">
             <span id="btnHoldActMain">💼 记持仓</span>
             <span style="font-size:9.8px;opacity:0.85;" id="btnHoldActSub">改成本/平仓</span>
+            </button>
+            <button type="button" class="hold-sell-btn" id="btnQuickSellHold" onclick="openHoldSellQuickV49()" title="一键卖出/平仓结算">🔴 卖出/平仓</button>
+          </div>
+          <button type="button" style="display:none;">
           </button>
         </div>
       </div>
 
       <!-- 下段同屏看图：左主图四切 + 右侧固定并排(300日筹码峰 / 五档盘口) -->
+      <div class="order-gear-bar num" id="orderGearHintBar">
+        <span style="font-weight:900;color:var(--gold);">⚡档位秒成交挂单：</span>
+        <span class="gear-chip buy" id="gearBuyChip" onclick="copyOrderGearPriceV49('buy')" title="点击复制急买档位价">🟢急买挂卖二/卖三 --（按卖一实价扫货）</span>
+        <span class="gear-chip sell" id="gearSellChip" onclick="copyOrderGearPriceV49('sell')" title="点击复制急卖档位价">🔴急卖挂买三/买四 --（按买一最高价秒清）</span>
+      </div>
+
       <!-- V49.5 微观四小格（经典 FlowRadar 4卡回归：VWAP / 主动校准主力 / 15m&5m斜率 / 委比与内外盘） -->
       <div class="micro4-grid num" id="micro4GridCabin">
         <div class="micro4-card" id="m4CardVwap">
@@ -4954,6 +4984,9 @@ function refreshRightCabinLiveHeaderAndOb5V49() {
 
   const hBtnMain = document.getElementById("btnHoldActMain");
   const hBtnSub = document.getElementById("btnHoldActSub");
+  const sellBtn = document.getElementById("btnQuickSellHold");
+  if (sellBtn) sellBtn.style.display = rul.isHolding ? "inline-flex" : "none";
+  updateOrderGearHintBarV49(c, px, qt);
   if (rul.isHolding) {
     hBtnMain.textContent = `💼 已持 ${rul.anchorPx}`;
     hBtnSub.textContent = "改成本 / 平仓";
@@ -7451,7 +7484,7 @@ function computeIntradayDarkFlowAndSignalsV49(code, pts, prevC, qt, flowMap) {
     const volNow = Number(pts[i][3] || 0);
     const volAvg10 = pts.slice(Math.max(0, i - 10), i).reduce((s, x) => s + Number(x[3] || 0), 0) / Math.max(1, Math.min(10, i));
     const breakDownVw = (surgeSoFarPct >= 3.0 && prevPx >= prevVw * 0.999 && px < vw * 0.9985 && (volAvg10 <= 0 || volNow >= volAvg10 * 1.15));
-    const weakBelowVw = (i >= 10 && px < vw * 0.9965 && prevPx < prevVw * 0.999 && incNow < 0 && calNow < calPrev3);
+    const weakBelowVw = (surgeSoFarPct >= 3.0 && i >= 10 && px < vw * 0.9965 && prevPx < prevVw * 0.999 && incNow < 0 && calNow < calPrev3 && (volAvg10 <= 0 || volNow >= volAvg10 * 1.15));
     if (sellCnt < 3 && (i - lastSellIdx) >= 22 && (i - lastBuyIdx) >= 6 && (breakDownVw || weakBelowVw) && (incNow <= 0 || calNow < calPrev3)) {
       lastSellIdx = i;
       sellCnt++;
@@ -8067,7 +8100,13 @@ function openChartZoomModalV49(side) {
       if (side === "right") {
         dz[0] = { type: "inside", yAxisIndex: [0] };
       } else {
-        dz.push({ type: "slider", xAxisIndex: [0, 1, 2].filter(i => (opt.xAxis || [])[i]), height: 18, bottom: 4 });
+        dz.push({ type: "slider", xAxisIndex: [0, 1, 2].filter(i => (opt.xAxis || [])[i]), height: 16, bottom: 4 });
+        if (Array.isArray(opt.grid)) {
+          opt.grid.forEach((g, gi) => {
+            g.right = Math.max(Number(g.right || 20), 58);
+            if (gi === 2) { g.top = "68%"; g.height = "19%"; }
+          });
+        }
       }
       opt.dataZoom = dz;
       opt.animation = false;
@@ -8249,6 +8288,42 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
   }
 
   return { extraMarkLines, markAreas, slope15Arr };
+}
+
+V49.lastGearPrices = { buy: 0, sell: 0 };
+function updateOrderGearHintBarV49(code, px, qt) {
+  const asks = (qt && Array.isArray(qt.asks)) ? qt.asks : [];
+  const bids = (qt && Array.isArray(qt.bids)) ? qt.bids : [];
+  const ask2 = (asks[1] && asks[1].px > 0) ? Number(asks[1].px) : 0;
+  const ask3 = (asks[2] && asks[2].px > 0) ? Number(asks[2].px) : 0;
+  const bid3 = (bids[2] && bids[2].px > 0) ? Number(bids[2].px) : 0;
+  const bid4 = (bids[3] && bids[3].px > 0) ? Number(bids[3].px) : 0;
+  const buyGearPx = ask3 || ask2 || (px > 0 ? Number((px * 1.003).toFixed(2)) : 0);
+  const sellGearPx = bid4 || bid3 || (px > 0 ? Number((px * 0.995).toFixed(2)) : 0);
+  V49.lastGearPrices = { buy: buyGearPx, sell: sellGearPx };
+
+  const bEl = document.getElementById("gearBuyChip");
+  const sEl = document.getElementById("gearSellChip");
+  if (bEl) {
+    const srcLbl = ask3 ? "卖三" : (ask2 ? "卖二" : "现价+0.3%");
+    bEl.textContent = buyGearPx > 0 ? `🟢急买挂${srcLbl} ${buyGearPx.toFixed(2)}（按卖一实价秒成）` : "🟢急买挂卖二/卖三 --";
+  }
+  if (sEl) {
+    const srcLbl = bid4 ? "买四" : (bid3 ? "买三" : "现价-0.5%");
+    sEl.textContent = sellGearPx > 0 ? `🔴急卖挂${srcLbl} ${sellGearPx.toFixed(2)}（按买一高价秒清）` : "🔴急卖挂买三/买四 --";
+  }
+}
+function copyOrderGearPriceV49(side) {
+  const val = side === "buy" ? V49.lastGearPrices.buy : V49.lastGearPrices.sell;
+  if (!(val > 0)) return showToast("盘口档位价尚未就绪", "warn");
+  copyText(val.toFixed(2), side === "buy" ? "已复制急买扫货档位价（价格优先按卖一实价成交）" : "已复制急卖逃顶档位价（价格优先按买一最高价成交）");
+}
+function openHoldSellQuickV49() {
+  openHoldEditModalForCurrent();
+  setTimeout(() => {
+    const inp = document.getElementById("holdSellPxInp");
+    if (inp) { inp.focus(); inp.select(); }
+  }, 80);
 }
 
 setTimeout(syncWechatTopBtnStateV49, 120);
