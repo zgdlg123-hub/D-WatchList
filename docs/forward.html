@@ -68,6 +68,36 @@
     .act-pill:hover { background: var(--elev); }
     .act-pill.green { color: #6ee7b7; border-color: rgba(52,211,153,0.45); background: rgba(16,185,129,0.12); }
     .act-pill.red { color: #fda4af; border-color: rgba(244,63,94,0.42); background: rgba(244,63,94,0.12); }
+    .act-pill.radar-hi {
+      color: #6ee7b7; border-color: rgba(52, 211, 153, 0.58);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.20), rgba(56, 189, 248, 0.14));
+    }
+    .row-btn.radar {
+      color: #6ee7b7; border-color: rgba(52, 211, 153, 0.48); background: rgba(16, 185, 129, 0.13);
+    }
+    html[data-theme="capybara_lulu"] .act-pill.radar-hi,
+    html[data-theme="smartisan_os"] .act-pill.radar-hi,
+    html[data-theme="apple_ios"] .act-pill.radar-hi,
+    html[data-theme="capybara_lulu"] .row-btn.radar,
+    html[data-theme="smartisan_os"] .row-btn.radar,
+    html[data-theme="apple_ios"] .row-btn.radar {
+      color: #065f46 !important; background: #dcfce7 !important; border-color: #34d399 !important;
+    }
+    tr.row-focus td {
+      background: rgba(248, 207, 92, 0.16) !important;
+      border-top: 1px solid rgba(248, 207, 92, 0.55);
+      border-bottom: 1px solid rgba(248, 207, 92, 0.55);
+    }
+    .m-card.is-focus, .stl-card.is-focus {
+      border: 1.5px solid var(--gold) !important;
+      box-shadow: 0 0 0 2px rgba(248, 207, 92, 0.22);
+    }
+    .fwd-focus-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(248, 207, 92, 0.10));
+      border: 1px solid rgba(52, 211, 153, 0.52); border-radius: 11px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 11.8px;
+    }
 
     /* 3-Tab Switcher */
     .hub-tabs {
@@ -263,13 +293,14 @@
         <div class="meta" id="topMetaLine">基准日：2026-12-17 ｜ 更新：2026-12-17 12:09:06 ｜ 持仓交割永久留存 · 支持逐笔改价删测试单 · Fold8双屏自适应</div>
       </div>
       <div class="top-acts" data-html2canvas-ignore="true">
-        <button type="button" class="act-pill" onclick="refreshAllLiveQuotes(true)">⚡ 刷实时价</button>
+        <button type="button" class="act-pill radar-hi" id="btnFwdTopRadar" onclick="openRadarFromForward()" title="携带在持成本或焦点股直达 FlowRadar V2.0 主力意图实时雷达">📡 主力雷达 ↗</button><button type="button" class="act-pill" onclick="openDoctorFromForward()" title="直达 300 日筹码深诊终端">🩺 筹码深诊 ↗</button><button type="button" class="act-pill" onclick="refreshAllLiveQuotes(true)">⚡ 刷实时价</button>
         <button type="button" class="act-pill" onclick="openCopyShareModal(ACTIVE_TAB)">📋 4模式复制</button>
         <button type="button" class="act-pill" onclick="captureTabScreenshot(ACTIVE_TAB)">📸 高清截图</button>
         <a class="back-btn" href="./index.html">← 返回驾驶舱</a>
       </div>
     </div>
 
+    <div id="fwdFocusBar" class="fwd-focus-bar num" data-html2canvas-ignore="true" style="display:none;"></div>
     <div class="hub-tabs" data-html2canvas-ignore="true">
       <button type="button" class="hub-tab active" id="tabBtn_ledger" onclick="switchHubTab('ledger')">
         <span>📒 实盘实时账本</span>
@@ -362,7 +393,7 @@
       <div class="tbl-wrap desk-tbl">
         <table>
           <thead>
-            <tr><th>股票 / 行业</th><th>入选体系 / 基准价</th><th>进度</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>D5</th><th>5日累计 / 最高</th><th data-html2canvas-ignore="true">复制</th></tr>
+            <tr><th>股票 / 行业</th><th>入选体系 / 基准价</th><th>进度</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>D5</th><th>5日累计 / 最高</th><th data-html2canvas-ignore="true">雷达 / 复制</th></tr>
           </thead>
           <tbody id="w5dTbody"></tbody>
         </table>
@@ -451,6 +482,195 @@
     let STL_MODE = "GOLD_0925";
     let COPY_SCOPE = "ledger";
     let COPY_MODE = "full";
+    let FOCUS_CODE = "";
+    let FOCUS_SCROLLED = false;
+    const FWD_MAINBOARD_RE = /^(600|601|603|605|000|001|002|003)\d{3}$/;
+    const STORAGE_RADAR_HOLD_COST_KEY = "DWL_FLOW_RADAR_HOLD_COST_V1";
+    const STORAGE_RADAR_LAST_CODE_KEY = "DWL_RADAR_LAST_FOCUS_CODE";
+    const STORAGE_RADAR_LAST_TS_KEY = "DWL_RADAR_LAST_FOCUS_TS";
+
+    function isRadarMainboardFwd(code, name) {
+      const c = String(code || "").trim();
+      if (!FWD_MAINBOARD_RE.test(c)) return false;
+      const nm = String(name || "").toUpperCase().replace(/\s+/g, "");
+      if (nm && (nm.includes("ST") || nm.includes("退"))) return false;
+      return true;
+    }
+
+    function findOpenBuyPriceInLedger(code) {
+      const c = String(code || "").trim();
+      if (!c) return 0;
+      const hit = (JOURNAL_RECS || []).find(x => x && x.status === "OPEN" && !x.is_test && String(x.code || "").trim() === c && sf(x.buy_price, 0) > 0);
+      if (hit) return sf(hit.buy_price, 0);
+      const rowHit = ((DASH_STATE && DASH_STATE.rows) || []).find(r => r && String(r.code || "").trim() === c && sf(r.hold_cost, 0) > 0);
+      if (rowHit) return sf(rowHit.hold_cost, 0);
+      return 0;
+    }
+
+    function resolveStockNameFwd(code) {
+      const c = String(code || "").trim();
+      if (!c) return "";
+      const jHit = (JOURNAL_RECS || []).find(x => x && String(x.code || "").trim() === c && x.name && x.name !== c);
+      if (jHit) return String(jHit.name).trim();
+      const wHit = ((WATCH_DB && WATCH_DB.active) || []).find(x => x && String(x.code || "").trim() === c && x.name && x.name !== c);
+      if (wHit) return String(wHit.name).trim();
+      const dHit = ((DASH_STATE && DASH_STATE.rows) || []).find(x => x && String(x.code || "").trim() === c && x.name && x.name !== c);
+      if (dHit) return String(dHit.name).trim();
+      return "";
+    }
+
+    function recordFwdCrossHandoff(code, name) {
+      const c = String(code || "").trim();
+      if (!/^\d{6}$/.test(c)) return;
+      try {
+        if (isRadarMainboardFwd(c, name || resolveStockNameFwd(c))) {
+          localStorage.setItem(STORAGE_RADAR_LAST_CODE_KEY, c);
+          localStorage.setItem(STORAGE_RADAR_LAST_TS_KEY, String(Date.now()));
+        }
+      } catch (_) {}
+    }
+
+    function syncLedgerHoldingsToRadarCache(deletedOpenCode = "", updatedOpenRec = null) {
+      try { localStorage.setItem("dwl_forward_journal_cache_v45", JSON.stringify(JOURNAL_RECS || [])); } catch (_) {}
+      try {
+        const mp = JSON.parse(localStorage.getItem(STORAGE_RADAR_HOLD_COST_KEY) || "{}") || {};
+        let dirty = false;
+        if (deletedOpenCode && FWD_MAINBOARD_RE.test(deletedOpenCode)) {
+          mp[deletedOpenCode] = 0;
+          dirty = true;
+        }
+        if (updatedOpenRec && updatedOpenRec.code && FWD_MAINBOARD_RE.test(updatedOpenRec.code)) {
+          if (updatedOpenRec.status === "OPEN" && !updatedOpenRec.is_test && sf(updatedOpenRec.buy_price, 0) > 0) {
+            mp[updatedOpenRec.code] = Number(sf(updatedOpenRec.buy_price).toFixed(3));
+            dirty = true;
+          } else if (updatedOpenRec.status === "CLOSED" && findOpenBuyPriceInLedger(updatedOpenRec.code) <= 0) {
+            mp[updatedOpenRec.code] = 0;
+            dirty = true;
+          }
+        }
+        if (dirty) localStorage.setItem(STORAGE_RADAR_HOLD_COST_KEY, JSON.stringify(mp));
+      } catch (_) {}
+    }
+
+    function getRecentRadarMainboardFwd() {
+      try {
+        const rc = String(localStorage.getItem(STORAGE_RADAR_LAST_CODE_KEY) || "").trim();
+        const ts = Number(localStorage.getItem(STORAGE_RADAR_LAST_TS_KEY) || "0");
+        if (FWD_MAINBOARD_RE.test(rc) && (!ts || (Date.now() - ts) < 36 * 3600 * 1000)) return rc;
+      } catch (_) {}
+      const openMain = (JOURNAL_RECS || []).find(x => x && x.status === "OPEN" && !x.is_test && isRadarMainboardFwd(x.code, x.name));
+      return openMain ? String(openMain.code).trim() : "";
+    }
+
+    function openRadarFromForward(optCode, optCost, optName) {
+      const c = String(optCode || FOCUS_CODE || getRecentRadarMainboardFwd() || "").trim();
+      const nm = String(optName || resolveStockNameFwd(c) || "");
+      if (c && isRadarMainboardFwd(c, nm)) {
+        recordFwdCrossHandoff(c, nm);
+        const cost = (optCost != null && !isNaN(Number(optCost))) ? Number(optCost) : findOpenBuyPriceInLedger(c);
+        let url = "./radar.html?code=" + encodeURIComponent(c);
+        if (cost > 0) url += "&cost=" + encodeURIComponent(cost);
+        location.href = url;
+        return;
+      }
+      const fb = getRecentRadarMainboardFwd();
+      const fallbackUrl = fb ? ("./radar.html?code=" + encodeURIComponent(fb)) : "./radar.html";
+      if (c) {
+        showToast("ℹ️ 主力雷达 V2.0 专攻沪深主板非ST，正在打开主板雷达监控池…", 1600);
+        setTimeout(() => { location.href = fallbackUrl; }, 450);
+      } else {
+        location.href = fallbackUrl;
+      }
+    }
+
+    function openDoctorFromForward(optCode, optCost) {
+      const openAny = (JOURNAL_RECS || []).find(x => x && x.status === "OPEN" && !x.is_test);
+      const c = String(optCode || FOCUS_CODE || getRecentRadarMainboardFwd() || (openAny && openAny.code) || "").trim();
+      if (!c) { location.href = "./doctor.html"; return; }
+      recordFwdCrossHandoff(c, resolveStockNameFwd(c));
+      const cost = (optCost != null && !isNaN(Number(optCost))) ? Number(optCost) : findOpenBuyPriceInLedger(c);
+      let url = "./doctor.html?code=" + encodeURIComponent(c) + "&mode=" + (cost > 0 ? "hold" : "general");
+      if (cost > 0) url += "&cost=" + encodeURIComponent(cost);
+      location.href = url;
+    }
+
+    function openPrefilledRecordModal(code) {
+      openEditRecordModal("");
+      const c = String(code || FOCUS_CODE || "").trim();
+      if (!c) return;
+      const nm = resolveStockNameFwd(c);
+      const cInp = document.getElementById("er_code");
+      const nInp = document.getElementById("er_name");
+      const stSel = document.getElementById("er_status");
+      if (cInp && !cInp.value) cInp.value = c;
+      if (nInp && !nInp.value && nm) nInp.value = nm;
+      if (stSel) { stSel.value = "OPEN"; toggleSellInputs(); }
+      const q = LIVE_QT[c];
+      const bpInp = document.getElementById("er_buy_px");
+      if (bpInp && !bpInp.value && q && q.px > 0) bpInp.value = q.px.toFixed(2);
+    }
+
+    function clearFwdFocusCode() {
+      FOCUS_CODE = "";
+      try { history.replaceState(null, "", "?tab=" + ACTIVE_TAB); } catch (_) {}
+      renderAllTabs();
+    }
+
+    function applyFwdFocusHighlights() {
+      document.querySelectorAll("tr.row-focus").forEach(el => el.classList.remove("row-focus"));
+      document.querySelectorAll(".is-focus").forEach(el => el.classList.remove("is-focus"));
+      if (!FOCUS_CODE) return;
+      document.querySelectorAll('[data-fcode="' + FOCUS_CODE + '"]').forEach(el => {
+        const tr = el.closest("tr");
+        if (tr) tr.classList.add("row-focus");
+        const card = el.closest(".m-card, .stl-card");
+        if (card) card.classList.add("is-focus");
+      });
+    }
+
+    function scrollToFocusedCardOnce() {
+      if (!FOCUS_CODE || FOCUS_SCROLLED) return;
+      const targets = Array.from(document.querySelectorAll('[data-fcode="' + FOCUS_CODE + '"]'));
+      const vis = targets.find(el => el.offsetParent !== null);
+      if (vis) {
+        FOCUS_SCROLLED = true;
+        setTimeout(() => {
+          try { vis.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+        }, 120);
+      }
+    }
+
+    function renderFwdFocusBar() {
+      applyFwdFocusHighlights();
+      const topBtn = document.getElementById("btnFwdTopRadar");
+      const tgt = FOCUS_CODE || getRecentRadarMainboardFwd();
+      if (topBtn) {
+        const tNm = resolveStockNameFwd(tgt);
+        const tCost = findOpenBuyPriceInLedger(tgt);
+        topBtn.textContent = tgt ? ("📡 主力雷达(" + (tNm || tgt) + (tCost > 0 ? "·在持" : "") + ") ↗") : "📡 主力雷达 ↗";
+      }
+      const bar = document.getElementById("fwdFocusBar");
+      if (!bar) return;
+      if (!FOCUS_CODE) { bar.style.display = "none"; bar.innerHTML = ""; return; }
+      const nm = resolveStockNameFwd(FOCUS_CODE) || FOCUS_CODE;
+      const cost = findOpenBuyPriceInLedger(FOCUS_CODE);
+      const inLedger = (JOURNAL_RECS || []).some(x => x && String(x.code || "").trim() === FOCUS_CODE);
+      const in5d = ((WATCH_DB && WATCH_DB.active) || []).some(x => x && String(x.code || "").trim() === FOCUS_CODE);
+      const statusTags = [];
+      if (cost > 0) statusTags.push("实盘在持(成本 " + cost.toFixed(2) + ")");
+      else if (inLedger) statusTags.push("已有历史交割");
+      if (in5d) statusTags.push("5日追踪在池");
+      if (!statusTags.length) statusTags.push("当前未录入账本");
+
+      bar.style.display = "flex";
+      bar.innerHTML = '<div><b style="color:var(--gold-2);">🎯 跨舱联动定位：' + esc(nm) + ' (' + esc(FOCUS_CODE) + ')</b> · <span style="color:var(--txt-2);">' + esc(statusTags.join(" · ")) + '</span></div>' +
+        '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+          '<button type="button" class="row-btn radar" data-c="' + esc(FOCUS_CODE) + '" data-n="' + esc(nm) + '" onclick="openRadarFromForward(this.dataset.c, null, this.dataset.n)">📡 回主力雷达盯盘 ↗</button>' +
+          '<button type="button" class="row-btn" data-c="' + esc(FOCUS_CODE) + '" onclick="openDoctorFromForward(this.dataset.c)">🩺 300日筹码深诊 ↗</button>' +
+          (!cost ? '<button type="button" class="row-btn edit" data-c="' + esc(FOCUS_CODE) + '" onclick="openPrefilledRecordModal(this.dataset.c)">➕ 记入实盘单</button>' : '') +
+          '<button type="button" class="row-btn" onclick="clearFwdFocusCode()">✕ 取消高亮</button>' +
+        '</div>';
+    }
 
     function esc(s) {
       return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -595,7 +815,7 @@
         if (b) b.classList.toggle("active", k === tab);
         if (s) s.style.display = (k === tab) ? "block" : "none";
       });
-      try { history.replaceState(null, "", `?tab=${tab}`); } catch (_) {}
+      try { history.replaceState(null, "", `?tab=${tab}${FOCUS_CODE ? "&code=" + encodeURIComponent(FOCUS_CODE) : ""}`); } catch (_) {}
       renderAllTabs();
     }
 
@@ -639,7 +859,7 @@
         const pxCol = isOpen
           ? `<b>${sf(x.last_price).toFixed(2)}</b><div class="sub">实时现价</div>`
           : `<b>${sf(x.sell_price).toFixed(2)}</b><div class="sub">${esc(x.sell_date)}</div>`;
-        return `<tr class="num ${isOpen ? 'row-open' : ''} ${x.is_test ? 'row-test' : ''}">
+        return `<tr class="num ${isOpen ? 'row-open' : ''} ${x.is_test ? 'row-test' : ''} ${FOCUS_CODE === x.code ? 'row-focus' : ''}" data-fcode="${esc(x.code)}">
           <td><b>${esc(x.name)}</b><div class="sub">${esc(x.code)} · ${esc(x.strategy)}</div></td>
           <td>${badge}</td>
           <td>${sf(x.buy_price).toFixed(2)}<div class="sub">${esc(x.buy_date)}</div></td>
@@ -647,7 +867,7 @@
           <td class="${pctCls(x.net_pct)}"><b>${fmtPct(x.net_pct)}</b><div class="sub">最高 ${fmtPct(x.max_pct)}</div></td>
           <td style="text-align:left;max-width:190px;font-size:11.2px;">${esc(x.note)}</td>
           <td data-html2canvas-ignore="true">
-            <button class="row-btn edit" onclick="openEditRecordModal('${esc(x.id)}')">✏️ 改价</button>
+            <button class="row-btn radar" data-c="${esc(x.code)}" data-n="${esc(x.name)}" data-bp="${isOpen ? sf(x.buy_price) : 0}" onclick="openRadarFromForward(this.dataset.c, Number(this.dataset.bp), this.dataset.n)" title="带实盘买入成本直跳主力雷达盯分时">📡 盯盘</button><button class="row-btn" data-c="${esc(x.code)}" data-bp="${isOpen ? sf(x.buy_price) : 0}" onclick="openDoctorFromForward(this.dataset.c, Number(this.dataset.bp))" title="300日筹码深诊">🩺</button><button class="row-btn edit" onclick="openEditRecordModal('${esc(x.id)}')">✏️ 改价</button>
             <button class="row-btn del" onclick="deleteSingleRecord('${esc(x.id)}')">🗑️ 删除</button>
             <button class="row-btn" onclick="copySingleRecordText('${esc(x.id)}')">📋</button>
           </td>
@@ -657,7 +877,7 @@
       mob.innerHTML = JOURNAL_RECS.map(x => {
         const isOpen = x.status === "OPEN";
         const badge = x.is_test ? `<span class="badge test">测试单</span>` : (isOpen ? `<span class="badge open">在持中</span>` : `<span class="badge closed">已平仓</span>`);
-        return `<div class="m-card num ${isOpen ? 'is-open' : ''}">
+        return `<div class="m-card num ${isOpen ? 'is-open' : ''} ${FOCUS_CODE === x.code ? 'is-focus' : ''}" data-fcode="${esc(x.code)}">
           <div class="mc-hd">
             <div><b style="font-size:14px;color:var(--txt-1);">${esc(x.name)}</b> <span style="font-size:11px;color:var(--txt-3);">${esc(x.code)} · ${esc(x.strategy)}</span></div>
             <div style="display:flex;align-items:center;gap:5px;">${badge}<b class="${pctCls(x.net_pct)}" style="font-size:14.5px;">${fmtPct(x.net_pct)}</b></div>
@@ -669,7 +889,7 @@
             <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">备注：${esc(x.note || '-')}</div>
           </div>
           <div class="mc-acts" data-html2canvas-ignore="true">
-            <button class="row-btn edit" onclick="openEditRecordModal('${esc(x.id)}')">✏️ 改买卖价/备注</button>
+            <button class="row-btn radar" data-c="${esc(x.code)}" data-n="${esc(x.name)}" data-bp="${isOpen ? sf(x.buy_price) : 0}" onclick="openRadarFromForward(this.dataset.c, Number(this.dataset.bp), this.dataset.n)">📡 盯主力</button><button class="row-btn" data-c="${esc(x.code)}" data-bp="${isOpen ? sf(x.buy_price) : 0}" onclick="openDoctorFromForward(this.dataset.c, Number(this.dataset.bp))">🩺 深诊</button><button class="row-btn edit" onclick="openEditRecordModal('${esc(x.id)}')">✏️ 改买卖价/备注</button>
             <button class="row-btn del" onclick="deleteSingleRecord('${esc(x.id)}')">🗑️ 删除</button>
             <button class="row-btn" onclick="copySingleRecordText('${esc(x.id)}')">📋 复制</button>
           </div>
@@ -703,7 +923,7 @@
     }
 
     async function syncAllLedgersToGitHub(commitMsg, deletedOpenCode = "", updatedOpenRec = null) {
-      try { localStorage.setItem("dwl_forward_journal_cache_v45", JSON.stringify(JOURNAL_RECS)); } catch (_) {}
+      syncLedgerHoldingsToRadarCache(deletedOpenCode, updatedOpenRec);
       if (!getGhPat()) {
         showToast("💡 本机已生效！绑定主站遥控钥匙(PAT)后可同步GitHub云端", 3500);
         return;
@@ -894,7 +1114,7 @@
       document.getElementById("stlListStage").innerHTML = sorted.length ? sorted.map(x => {
         const w = Math.min(100, Math.max(8, Math.abs(x.hit ? x.pnl : x.dayChg) * 10));
         const col = (x.hit ? x.pnl : x.dayChg) >= 0 ? "linear-gradient(90deg,#f43f5e,#fb7185)" : "linear-gradient(90deg,#10b981,#34d399)";
-        return `<div class="stl-card num" style="opacity:${x.hit ? '1' : '0.58'};">
+        return `<div class="stl-card num ${FOCUS_CODE === x.code ? 'is-focus' : ''}" data-fcode="${esc(x.code)}" style="opacity:${x.hit ? '1' : '0.58'};">
           <div class="stl-top">
             <div>
               <b style="font-size:13.6px;">${esc(x.name)}</b>
@@ -907,7 +1127,7 @@
                 : `<span style="font-size:11.2px;color:var(--txt-3);">未触发买点 (现${ fmtPct(x.dayChg) })</span>`}
             </div>
           </div>
-          <div style="font-size:10.8px;color:var(--txt-3);margin-top:3px;">买带 ${x.bLo.toFixed(2)}~${x.bHi.toFixed(2)} ｜ ${esc(x.tag)}</div>
+          <div style="font-size:10.8px;color:var(--txt-3);margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span>买带 ${x.bLo.toFixed(2)}~${x.bHi.toFixed(2)} ｜ ${esc(x.tag)}</span><span data-html2canvas-ignore="true"><button type="button" class="row-btn radar" data-c="${esc(x.code)}" data-n="${esc(x.name)}" onclick="openRadarFromForward(this.dataset.c, null, this.dataset.n)">📡 盯主力</button><button type="button" class="row-btn" data-c="${esc(x.code)}" onclick="openDoctorFromForward(this.dataset.c)">🩺 深诊</button></span></div>
           <div class="stl-bar-bg"><div class="stl-bar-fill" style="width:${w}%;background:${col};"></div></div>
         </div>`;
       }).join("") : `<div class="empty">当前暂无策略池候选数据</div>`;
@@ -993,7 +1213,7 @@
           <td><span class="day-pill">第 ${dcnt}/5 天</span></td>
           ${dCells}
           <td class="${pctCls(x.cum_pct)}"><b>${fmtPct(x.cum_pct)}</b><div class="sub">最高 ${fmtPct(x.max_cum_pct)}</div></td>
-          <td data-html2canvas-ignore="true"><button class="row-btn" onclick="copyTextRaw('${esc(x.name)} ${esc(x.code)}')">📋</button></td>
+          <td data-fcode="${esc(x.code)}" data-html2canvas-ignore="true"><button class="row-btn radar" data-c="${esc(x.code)}" data-n="${esc(x.name)}" onclick="openRadarFromForward(this.dataset.c, null, this.dataset.n)" title="直跳主力雷达盯分时">📡 盯盘</button><button class="row-btn" data-c="${esc(x.code)}" onclick="openDoctorFromForward(this.dataset.c)" title="300日筹码深诊">🩺</button><button class="row-btn" data-txt="${esc(x.name)} ${esc(x.code)}" onclick="copyTextRaw(this.dataset.txt)">📋</button></td>
         </tr>`;
       }).join("") : `<tr><td colspan="10" class="empty">当前暂无进行中的 5 日追踪精品股，选股运行后自动入池追踪 D1~D5！</td></tr>`;
 
@@ -1007,7 +1227,7 @@
             <div><span class="day-pill">D${dcnt}/5</span> <b class="${pctCls(x.cum_pct)}">${fmtPct(x.cum_pct)}</b></div>
           </div>
           <div style="font-size:11px;color:var(--txt-3);margin-bottom:4px;">入选 ${esc(x.entry_date)} · 基准 ${sf(x.entry_price).toFixed(2)} · 最高 ${fmtPct(x.max_cum_pct)}</div>
-          <div style="font-size:11.2px;line-height:1.5;">${dBadges || "今日刚入池"}</div>
+          <div style="font-size:11.2px;line-height:1.5;">${dBadges || "今日刚入池"}</div><div class="mc-acts" data-fcode="${esc(x.code)}" data-html2canvas-ignore="true"><button class="row-btn radar" data-c="${esc(x.code)}" data-n="${esc(x.name)}" onclick="openRadarFromForward(this.dataset.c, null, this.dataset.n)">📡 盯主力</button><button class="row-btn" data-c="${esc(x.code)}" onclick="openDoctorFromForward(this.dataset.c)">🩺 筹码深诊</button><button class="row-btn" data-txt="${esc(x.name)} ${esc(x.code)}" onclick="copyTextRaw(this.dataset.txt)">📋 复制</button></div>
         </div>`;
       }).join("") : `<div class="empty">当前暂无 5 日追踪精品股</div>`;
 
@@ -1026,7 +1246,7 @@
     function renderAllTabs() {
       renderLedgerTab();
       renderSettlementTab();
-      renderWatch5dTab();
+      renderWatch5dTab(); try { localStorage.setItem("dwl_forward_journal_cache_v45", JSON.stringify(JOURNAL_RECS || [])); } catch (_) {} renderFwdFocusBar(); scrollToFocusedCardOnce();
     }
 
     // ==================== 4模式复制、TXT导出与高清合规截图 ====================
@@ -1138,7 +1358,7 @@
     // ==================== 15秒实时行情与云端最新账本水合 ====================
     async function refreshAllLiveQuotes(manual = false) {
       const codes = new Set();
-      JOURNAL_RECS.forEach(x => { if (x.status === "OPEN" && x.code) codes.add(x.code); });
+      if (FOCUS_CODE && /^\d{6}$/.test(FOCUS_CODE)) codes.add(FOCUS_CODE); JOURNAL_RECS.forEach(x => { if (x.status === "OPEN" && x.code) codes.add(x.code); });
       (WATCH_DB.active || []).forEach(x => { if (x.code) codes.add(x.code); });
       getYesterdayT1Rows().forEach(r => { if (r.code) codes.add(r.code); });
       const list = Array.from(codes).filter(c => /^\d{6}$/.test(c));
@@ -1224,7 +1444,7 @@
       JOURNAL_RECS = normalizeAndMergeRecords(JOURNAL_RECS, INITIAL_PAYLOAD.trade_ledger || [], DASH_STATE.rows || []);
       const params = new URLSearchParams(location.search);
       const hashTab = (location.hash || "").replace(/^#tab=/, "").replace(/^#/, "");
-      const initTab = params.get("tab") || hashTab || "ledger";
+      const qCode = (params.get("code") || "").trim(); if (/^\d{6}$/.test(qCode)) FOCUS_CODE = qCode; const initTab = params.get("tab") || hashTab || "ledger";
       switchHubTab(initTab);
       hydrateLatestFromCloudAndDataJson();
       setInterval(() => refreshAllLiveQuotes(false), 15000);

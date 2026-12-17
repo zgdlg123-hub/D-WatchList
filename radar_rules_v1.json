@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP9_1_DOCTOR_RADAR_BIDIRECTIONAL_LINK",
-  "updated_at": "2026-12-17 11:58:00 CST",
+  "version": "V2.0_STEP9_2_FORWARD_LEDGER_RADAR_DUAL_SYNC",
+  "updated_at": "2026-12-17 12:06:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -48,17 +48,21 @@
     "watchlist_micro_round_robin": "1 non-focused stock per 4s tick hydrated via 52s-throttled IDB minute cache + 0ms memory tail-stitching"
   },
   "cross_module_bidirectional_bridge_v2": {
-    "step_9_1_doctor_bridge": {
-      "entry_points_in_doctor": [
-        "Top sticky header glowing pill: 📡 主力雷达 (openFlowRadarFromDoctor)",
-        "Hero decision cockpit cross-module quick bar: 📡 盯主力意图&四猎手分时 / 🏠 主驾驶舱 / 📒 实盘分账本 / 🔭 5日追踪池 / 🌐 东财盘口",
-        "Right-side holding SW3 guard bar: 📡 带成本盯主力分时 ↗ (syncs #holdCostInp directly to DWL_FLOW_RADAR_HOLD_COST_V1)",
-        "Quick-picks bar: auto-surfaces 📡 雷达焦点 (DWL_RADAR_LAST_FOCUS_CODE) and radar custom stocks (DWL_FLOW_RADAR_CUSTOM_V1)"
+    "step_9_1_doctor_bridge": "Completed in 0981b8a: StockDoctor <-> FlowRadar V2.0 bidirectional cost sync & mainboard guardrail",
+    "step_9_2_forward_bridge": {
+      "synced_files": [
+        "forward_tracker.py (FORWARD_HUB_HTML_TEMPLATE SSOT)",
+        "docs/forward.html"
       ],
-      "non_mainboard_guardrail": "When StockDoctor is viewing 300/688/BSE/ST stocks, openFlowRadarFromDoctor gracefully notifies that FlowRadar V2.0 is SH/SZ Mainboard non-ST exclusive and opens the mainboard radar pool using last mainboard focus instead of passing an invalid code",
-      "holding_cost_sync": "Bidirectional localStorage sync across DWL_FLOW_RADAR_HOLD_COST_V1, dwl_forward_journal_cache_v45, DWL_V314_SOLD_TOMB, and URL ?cost="
+      "entry_points_in_forward": [
+        "Top header glowing pill: 📡 主力雷达 ↗ (#btnFwdTopRadar) + 🩺 筹码深诊 ↗",
+        "Tab 1 Live Ledger (Desktop table + Fold8 mobile cards): 📡 盯盘 / 📡 盯主力 auto-passing buy_price as ?cost= for OPEN holdings + 🩺 深诊",
+        "Tab 2 4-Window Dynamic Settlement cards: 📡 盯主力 + 🩺 深诊",
+        "Tab 3 5-Day Rolling Watch Pool (Desktop table + Fold8 mobile cards): 📡 盯盘 / 📡 盯主力 + 🩺 筹码深诊",
+        "Incoming ?code=XXXXXX Handoff Bar (#fwdFocusBar): auto-highlights & scrolls to matched stock across all 3 tabs + 1-tap prefilled ledger entry"
+      ],
+      "holding_cost_sync": "Edits/deletions/hydrations in forward.html automatically sync dwl_forward_journal_cache_v45 and DWL_FLOW_RADAR_HOLD_COST_V1"
     },
-    "step_9_2_forward_bridge": "Planned next: forward_tracker.py + docs/forward.html dual-end radar linkage",
     "step_9_3_cockpit_bridge": "Planned next: dashboard_template.html sticky bar + right rail + detailModal radar linkage"
   },
   "tactical_share_and_cross_module_v2": {
