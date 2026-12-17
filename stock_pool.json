@@ -23,9 +23,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "15:26",
-    "intraday_last_hm": "17:20",
+    "intraday_last_hm": "22:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8,
+    "intraday_hit_count": 10,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -77,9 +77,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:11",
-    "intraday_last_hm": "17:20",
+    "intraday_last_hm": "22:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5
+    "intraday_hit_count": 6
   },
   {
     "code": "002273",
@@ -103,9 +103,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "14:11",
-    "intraday_last_hm": "17:20",
+    "intraday_last_hm": "22:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5
+    "intraday_hit_count": 6
   },
   {
     "code": "002968",
@@ -131,9 +131,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:13",
-    "intraday_last_hm": "17:20",
+    "intraday_last_hm": "22:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 7
+    "intraday_hit_count": 8
   },
   {
     "code": "600468",
@@ -159,9 +159,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:13",
-    "intraday_last_hm": "17:20",
+    "intraday_last_hm": "22:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 14,
+    "intraday_hit_count": 16,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -213,9 +213,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "17:20",
+    "intraday_last_hm": "22:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 8
+    "intraday_hit_count": 9
   },
   {
     "code": "002660",
@@ -241,9 +241,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "17:20",
+    "intraday_last_hm": "22:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 16,
+    "intraday_hit_count": 18,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -295,9 +295,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "17:20",
+    "intraday_last_hm": "22:33",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 16,
+    "intraday_hit_count": 18,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
