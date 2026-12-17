@@ -567,7 +567,7 @@ const RADAR = {
   chart: null,
   liveAlerts: [],
   lastSpokenMap: {},
-  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "", holidayDateDetected: "", auctionAmtMap: {}, auctionMapDate: "",
+  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "", holidayDateDetected: "", auctionAmtMap: {}, auctionMapDate: "", _bgMicroRrIdx: 0,
   sugTimer: null
 };
 
@@ -1586,6 +1586,517 @@ async function scanHunter2OpenDeepVMarket() {
   }
 }
 
+// ==================== 零·二、盘中双猎手 × 筹码空间尺算子（③全天15m推土机真吸/W双底暗吸 × ④≥25m窄幅横盘蓄势突破真点火） ====================
+function evalChipSpaceRR(cs, pxNow, stopPx) {
+  if (!cs || !cs.ready || !(pxNow > 0) || !(stopPx > 0) || stopPx >= pxNow) {
+    return { riskPct: 1.5, upSpacePct: 6.0, rr: 4.0, ok: true };
+  }
+  const riskPct = Math.max(0.4, (pxNow - stopPx) / pxNow * 100);
+  const upSpacePct = cs.crossedCausalPeak ? 8.5 : (cs.spaceToResPct != null ? cs.spaceToResPct : 6.0);
+  const rr = Math.round((upSpacePct / riskPct) * 100) / 100;
+  return {
+    riskPct: Math.round(riskPct * 100) / 100,
+    upSpacePct: Math.round(upSpacePct * 100) / 100,
+    rr,
+    ok: Boolean(cs.crossedCausalPeak || (upSpacePct >= 3.6 && rr >= 1.45))
+  };
+}
+
+function scanSeriesBulldozer15mAt(series, idx, preC, csNow, liveOutR) {
+  if (!Array.isArray(series) || idx < 15 || idx >= series.length || !(preC > 0)) return null;
+  const cur = series[idx];
+  if (!cur || !(cur.px > 0) || cur.hm < "09:45" || cur.hm > "14:45") return null;
+  const chgPct = (cur.px - preC) / preC * 100;
+  if (chgPct < -2.5 || chgPct > 5.8) return null;
+  const vsVwap = cur.avg > 0 ? ((cur.px - cur.avg) / cur.avg * 100) : 0;
+  if (vsVwap < -0.04 || vsVwap > 2.25) return null;
+  if (csNow && (csNow.blockedByNearRes || csNow.highBiasWarn)) return null;
+  if (liveOutR != null && liveOutR < 51.5) return null;
+
+  const s0 = series[idx - 15], s1 = series[idx - 10], s2 = series[idx - 5];
+  if (!s0 || !s1 || !s2 || !(s0.px > 0)) return null;
+  const gain15Pct = (cur.px - s0.px) / s0.px * 100;
+  if (gain15Pct < 0.55 || gain15Pct > 3.65) return null;
+
+  const segF1 = s1.broadW - s0.broadW;
+  const segF2 = s2.broadW - s1.broadW;
+  const segF3 = cur.broadW - s2.broadW;
+  const posSegCnt = (segF1 > 20 ? 1 : 0) + (segF2 > 20 ? 1 : 0) + (segF3 > 30 ? 1 : 0);
+  if (posSegCnt < 2 || segF1 < -120 || segF2 < -120 || segF3 <= 0) return null;
+
+  const dBroad15 = cur.broadW - s0.broadW;
+  const dAmt15 = Math.max(1, cur.cumAmtWan - s0.cumAmtWan);
+  const slope15 = dAmt15 >= 100 ? (dBroad15 / dAmt15 * 100) : (cur.slope15Pct || 0);
+  const minFlow15 = Math.max(350, Math.round(((csNow && csNow.amt20Wan) || 8000) * 0.011));
+  if (dBroad15 < minFlow15 || slope15 < 5.0) return null;
+
+  let upFlatCnt = 0;
+  let peak15 = s0.px;
+  let maxDd15Pct = 0;
+  let vwapHoldCnt = 0;
+  for (let k = idx - 14; k <= idx; k++) {
+    const pt = series[k], pv = series[k - 1];
+    if (pt.px >= pv.px - 0.004) upFlatCnt++;
+    if (pt.px > peak15) peak15 = pt.px;
+    const dd = peak15 > 0 ? ((peak15 - pt.px) / peak15 * 100) : 0;
+    if (dd > maxDd15Pct) maxDd15Pct = dd;
+    if (pt.avg > 0 && pt.px >= pt.avg * 0.9985) vwapHoldCnt++;
+  }
+  if (upFlatCnt < 10 || maxDd15Pct > 0.85 || vwapHoldCnt < 11) return null;
+
+  const rrObj = evalChipSpaceRR(csNow, cur.px, Math.min(cur.avg || cur.px * 0.988, s0.px));
+  if (csNow && csNow.ready && !rrObj.ok) return null;
+
+  return {
+    hit: true,
+    hunterId: "H3_BULLDOZER_15M",
+    subKind: "BULLDOZER_15M",
+    code: "BULLDOZER_ACCUM",
+    gain15Pct: Math.round(gain15Pct * 100) / 100,
+    dBroad15Wan: Math.round(dBroad15),
+    slope15Pct: Math.round(slope15 * 10) / 10,
+    upFlatCnt,
+    maxDd15Pct: Math.round(maxDd15Pct * 100) / 100,
+    vsVwap: Math.round(vsVwap * 100) / 100,
+    rr: rrObj.rr,
+    badge: "🚜 15m推土机持续真吸(" + upFlatCnt + "/15分稳推+" + gain15Pct.toFixed(1) + "%·净扫" + fmtWan(dBroad15) + ")",
+    reason: "近15分钟呈45°推土机碎步稳推+" + gain15Pct.toFixed(2) + "%（" + upFlatCnt + "/15分钟不跌、最大回撤仅-" + maxDd15Pct.toFixed(2) + "%），三段接力主动净吸" + fmtWan(dBroad15) + "（15m斜率+" + slope15.toFixed(1) + "%），稳踏均价黄线（" + (csNow ? csNow.resLabel : "空间充裕") + "）！"
+  };
+}
+
+function scanSeriesWDoubleBottomAt(series, idx, preC, openPx0, csNow, liveOutR) {
+  if (!Array.isArray(series) || idx < 18 || idx >= series.length || !(preC > 0)) return null;
+  const cur = series[idx];
+  if (!cur || !(cur.px > 0) || cur.hm < "09:50" || cur.hm > "14:45") return null;
+  const chgPct = (cur.px - preC) / preC * 100;
+  if (chgPct < -5.2 || chgPct > 3.8) return null;
+  const vsVwap = cur.avg > 0 ? ((cur.px - cur.avg) / cur.avg * 100) : 0;
+  if (vsVwap < -0.05 || vsVwap > 1.85) return null;
+  if (csNow && csNow.blockedByNearRes) return null;
+  if (liveOutR != null && liveOutR < 49.5) return null;
+  if ((cur.slope5Pct || 0) < 4.2) return null;
+
+  // Locate Low2 within [idx - 8 .. idx - 2] (recent 2nd bottom just confirmed)
+  const l2Start = Math.max(10, idx - 9);
+  const l2End = idx - 2;
+  if (l2End < l2Start) return null;
+  let idx2 = -1, low2 = Infinity;
+  for (let k = l2Start; k <= l2End; k++) {
+    if (series[k].px < low2) { low2 = series[k].px; idx2 = k; }
+  }
+  if (idx2 < 10 || !(low2 > 0)) return null;
+  const rebFromLow2 = (cur.px - low2) / low2 * 100;
+  if (rebFromLow2 < 0.68 || rebFromLow2 > 3.2) return null;
+
+  // Locate Low1 within [max(2, idx2 - 95) .. idx2 - 8]
+  const l1Start = Math.max(1, idx2 - 95);
+  const l1End = idx2 - 8;
+  if (l1End < l1Start) return null;
+  let idx1 = -1, low1 = Infinity;
+  let preAnchorHigh = Math.max(preC, openPx0 || preC);
+  for (let k = 0; k <= l1End; k++) {
+    if (series[k].px > preAnchorHigh) preAnchorHigh = series[k].px;
+  }
+  for (let k = l1Start; k <= l1End; k++) {
+    if (series[k].px < low1) { low1 = series[k].px; idx1 = k; }
+  }
+  if (idx1 < 1 || !(low1 > 0) || (idx2 - idx1) < 8) return null;
+
+  const firstDipDrop = preAnchorHigh > 0 ? ((preAnchorHigh - low1) / preAnchorHigh * 100) : 0;
+  if (firstDipDrop < 1.2) return null;
+
+  // Higher-low / double-bottom tolerance: Low2 >= Low1 * 0.9982 and <= Low1 * 1.0125
+  const low2DiffPct = (low2 - low1) / low1 * 100;
+  if (low2DiffPct < -0.18 || low2DiffPct > 1.25) return null;
+
+  // Ensure no bar between idx1 and idx2 broke significantly below Low1, and find Neckline High
+  let neckHigh = 0, idxNeck = -1;
+  for (let k = idx1 + 2; k <= idx2 - 2; k++) {
+    if (series[k].px < low1 * 0.9975) return null;
+    if (series[k].px > neckHigh) { neckHigh = series[k].px; idxNeck = k; }
+  }
+  if (idxNeck < 0 || !(neckHigh > 0)) return null;
+  const neckBouncePct = (neckHigh - low1) / low1 * 100;
+  const secondDipFromNeck = (neckHigh - low2) / neckHigh * 100;
+  if (neckBouncePct < 0.75 || secondDipFromNeck < 0.55) return null;
+
+  // Confirm right-side reclaim: price reclaimed VWAP and reached/pierced neckline zone
+  if (cur.px < neckHigh * 0.9965) return null;
+
+  // Volume exhaustion on 2nd bottom vs 1st bottom
+  const avgVolAround = cIdx => {
+    let s = 0, c = 0;
+    for (let j = Math.max(0, cIdx - 1); j <= Math.min(series.length - 1, cIdx + 1); j++) {
+      s += (series[j].maWan || 0); c++;
+    }
+    return c > 0 ? (s / c) : 1;
+  };
+  const v1 = Math.max(1, avgVolAround(idx1));
+  const v2 = avgVolAround(idx2);
+  const volShrinkRatio = Math.round((v2 / v1) * 100) / 100;
+  if (volShrinkRatio > 1.12) return null;
+
+  // Active / Dark flow divergence: no net dump between Low1 and confirmation
+  const dBroadW = Math.round(cur.broadW - series[idx1].broadW);
+  const dDarkW = Math.round(cur.darkW - series[idx1].darkW);
+  if (dBroadW < 100 && dDarkW < 130) return null;
+
+  return {
+    hit: true,
+    hunterId: "H3_W_DOUBLE_BOTTOM",
+    subKind: "W_DOUBLE_BOTTOM",
+    code: "W_DOUBLE_BOTTOM",
+    low1: Math.round(low1 * 100) / 100,
+    low2: Math.round(low2 * 100) / 100,
+    hm1: series[idx1].hm,
+    hm2: series[idx2].hm,
+    neckHigh: Math.round(neckHigh * 100) / 100,
+    low2DiffPct: Math.round(low2DiffPct * 100) / 100,
+    volShrinkRatio,
+    dBroadW,
+    vsVwap: Math.round(vsVwap * 100) / 100,
+    badge: "〰️ 分时W双底确认暗吸(" + low1.toFixed(2) + "→" + low2.toFixed(2) + "缩量不破·夺均线)",
+    reason: "分时完成标准W双底洗盘：一底" + series[idx1].hm + "(" + low1.toFixed(2) + ")→二底" + series[idx2].hm + "(" + low2.toFixed(2) + "，二底量缩至" + (volShrinkRatio * 100).toFixed(0) + "%抬高不破)，期间主力暗吸+" + fmtWan(Math.max(dBroadW, dDarkW)).replace("+", "") + "，现已放量重夺均价黄线与颈线(" + neckHigh.toFixed(2) + " · " + (csNow ? csNow.resLabel : "上方净空达标") + ")！"
+  };
+}
+
+function evalHunter3BulldozerAndWBottom(code, q, mc, recOpt, ticksOpt) {
+  if (!q || !(q.px > 0) || !isValidMainboardStock(code, q.name) || RADAR.newsBadMap[code] || q.everBrokenZt) return null;
+  const rec = recOpt || reconcileOrderFlowTruth(q);
+  if (rec.isPassiveTrap || rec.isWashTradeTrap) return null;
+  const csNow = evalChipSpaceRuler(code, q, q.px);
+  if (csNow.blockedByNearRes) return null;
+  const outR = q.outerRatio != null ? q.outerRatio : null;
+
+  if (mc && Array.isArray(mc.series) && mc.series.length >= 16) {
+    const s = mc.series;
+    const preC = mc.preC > 0 ? mc.preC : (q.preC || q.px);
+    const openPx0 = q.open > 0 ? q.open : s[0].px;
+    const bull = scanSeriesBulldozer15mAt(s, s.length - 1, preC, csNow, outR);
+    if (bull) { bull.cs = csNow; return bull; }
+    const wBot = scanSeriesWDoubleBottomAt(s, s.length - 1, preC, openPx0, csNow, outR);
+    if (wBot) { wBot.cs = csNow; return wBot; }
+    return null;
+  }
+
+  // Lightweight rolling L1 tick fallback before full minute series arrives
+  if (Array.isArray(ticksOpt) && ticksOpt.length >= 10 && !csNow.highBiasWarn) {
+    const t0 = ticksOpt[0], tLast = ticksOpt[ticksOpt.length - 1];
+    const spanSec = (tLast.t - t0.t) / 1000;
+    const dAmt = (tLast.amt || 0) - (t0.amt || 0);
+    const dFlow = (tLast.broad || 0) - (t0.broad || 0);
+    const vsVwap = q.vwap > 0 ? ((q.px - q.vwap) / q.vwap * 100) : 0;
+    const qHm = String(q.qHm || "");
+    if (
+      spanSec >= 160 && qHm >= "09:45" && qHm <= "14:45" &&
+      q.chg >= -2.0 && q.chg <= 5.5 && vsVwap >= 0.05 && vsVwap <= 1.9 &&
+      dAmt >= 180 && dFlow >= 280 && (dFlow / dAmt * 100) >= 6.5 && (outR || 50) >= 52.5
+    ) {
+      return {
+        hit: true,
+        hunterId: "H3_BULLDOZER_TICK",
+        subKind: "BULLDOZER_15M",
+        code: "BULLDOZER_ACCUM",
+        cs: csNow,
+        badge: "🚜 推土机持续真吸(连续采样净扫" + fmtWan(dFlow) + "·站稳均线)",
+        reason: "连续盘口采样期内主动资金单边稳推净扫" + fmtWan(dFlow) + "，外盘主买" + (outR || 53).toFixed(0) + "%稳守均价黄线（" + csNow.resLabel + "）！"
+      };
+    }
+  }
+  return null;
+}
+
+function scanSeriesCoiledBoxBreakoutAt(series, idx, preC, openPx0, csNow, liveOutR) {
+  if (!Array.isArray(series) || idx < 27 || idx >= series.length || !(preC > 0)) return null;
+  const cur = series[idx];
+  if (!cur || !(cur.px > 0) || cur.hm < "10:00" || cur.hm > "14:35") return null;
+  const chgPct = (cur.px - preC) / preC * 100;
+  if (chgPct < 0.8 || chgPct > 9.2) return null;
+  if (openPx0 > 0 && cur.px < openPx0 * 1.001) return null;
+  const vsVwap = cur.avg > 0 ? ((cur.px - cur.avg) / cur.avg * 100) : 0;
+  if (vsVwap < 0.18 || vsVwap > 3.2) return null;
+  if (csNow && csNow.blockedByNearRes) return null;
+  if (liveOutR != null && liveOutR < 52.0) return null;
+  if ((cur.slope5Pct || 0) < 6.0) return null;
+
+  // Session high check: breakout must be at/near full-day high (no mid-slope fake bounce)
+  let sessHighBefore = preC;
+  for (let k = 0; k <= idx; k++) {
+    if (series[k].px > sessHighBefore) sessHighBefore = series[k].px;
+  }
+  const pullbackSessHigh = sessHighBefore > 0 ? ((sessHighBefore - cur.px) / sessHighBefore * 100) : 0;
+  if (pullbackSessHigh > 0.55) return null;
+
+  const minFlowReq = Math.max(400, Math.round(((csNow && csNow.amt20Wan) || 8000) * 0.014));
+  if ((cur.broadW || 0) < minFlowReq) return null;
+
+  // Search kBreak (1..4 mins after piercing box ceiling) x boxLen (45, 35, 25 mins)
+  const candidateLens = [45, 35, 25];
+  for (let kBreak = 1; kBreak <= 4; kBreak++) {
+    const boxEnd = idx - kBreak;
+    if (boxEnd < 25) continue;
+    for (let li = 0; li < candidateLens.length; li++) {
+      const bLen = candidateLens[li];
+      const boxStart = boxEnd - bLen + 1;
+      if (boxStart < 1) continue;
+
+      let bHigh = -Infinity, bLow = Infinity, bAmtSum = 0, vwapOkCnt = 0;
+      for (let k = boxStart; k <= boxEnd; k++) {
+        const pt = series[k];
+        if (pt.px > bHigh) bHigh = pt.px;
+        if (pt.px < bLow) bLow = pt.px;
+        bAmtSum += (pt.maWan || 0);
+        if (pt.avg > 0 && pt.px >= pt.avg * 0.996) vwapOkCnt++;
+      }
+      if (!(bLow > 0) || !(bHigh >= bLow)) continue;
+      const boxAmpPct = (bHigh - bLow) / bLow * 100;
+      if (boxAmpPct > 1.85) continue;
+      if ((vwapOkCnt / bLen) < 0.70) continue;
+
+      // Ensure earlier session high didn't already tower >> boxHigh (avoid dead-cat shelf after morning dump)
+      let preBoxHigh = preC;
+      for (let k = 0; k < boxStart; k++) {
+        if (series[k].px > preBoxHigh) preBoxHigh = series[k].px;
+      }
+      if (preBoxHigh > bHigh * 1.008) continue;
+
+      // Quiet late-box turnover check (no high-volume distribution inside box)
+      let lateBoxAmt = 0;
+      for (let k = boxEnd - 9; k <= boxEnd; k++) lateBoxAmt += (series[k].maWan || 0);
+      const dayAvgMinAmt = cur.cumAmtWan / Math.max(1, idx + 1);
+      const boxAvgMinAmt = Math.max(1, bAmtSum / bLen);
+      if (dayAvgMinAmt > 0 && (lateBoxAmt / 10) > dayAvgMinAmt * 1.22) continue;
+
+      // Clean ceiling pierce + volume burst during breakout window
+      const piercePct = (cur.px - bHigh) / bHigh * 100;
+      if (piercePct < 0.35 || piercePct > 3.6) continue;
+
+      const brkSpan = idx - boxEnd;
+      let brkAmtSum = 0;
+      for (let k = boxEnd + 1; k <= idx; k++) brkAmtSum += (series[k].maWan || 0);
+      const brkAvgMinAmt = brkAmtSum / Math.max(1, brkSpan);
+      const volBurst = Math.round((brkAvgMinAmt / boxAvgMinAmt) * 100) / 100;
+      if (volBurst < 1.75 || brkAmtSum < 150) continue;
+
+      const dFlowBrk = Math.round(cur.broadW - series[boxEnd].broadW);
+      if (dFlowBrk < 80) continue;
+
+      const rrObj = evalChipSpaceRR(csNow, cur.px, Math.max(bLow, cur.avg * 0.994));
+      if (csNow && csNow.ready && !rrObj.ok) continue;
+
+      const dualPeakCross = Boolean(csNow && csNow.ready && csNow.resPx > 0 && bHigh < csNow.resPx * 1.004 && cur.px >= csNow.resPx * 0.998);
+      return {
+        hit: true,
+        hunterId: "H4_COILED_BOX_BREAK",
+        code: "COILED_BOX_BREAK",
+        boxMins: bLen,
+        boxStartHm: series[boxStart].hm,
+        boxEndHm: series[boxEnd].hm,
+        boxHigh: Math.round(bHigh * 100) / 100,
+        boxLow: Math.round(bLow * 100) / 100,
+        boxAmpPct: Math.round(boxAmpPct * 100) / 100,
+        piercePct: Math.round(piercePct * 100) / 100,
+        volBurst,
+        dFlowBrk,
+        dualPeakCross,
+        rr: rrObj.rr,
+        badge: "📦 " + bLen + "分窄幅蓄势破顶真点火(振" + boxAmpPct.toFixed(1) + "%→" + volBurst.toFixed(1) + "倍量破" + bHigh.toFixed(2) + (dualPeakCross ? "·越日峰" : "") + ")",
+        reason: series[boxStart].hm + "~" + series[boxEnd].hm + "连续" + bLen + "分钟在均价黄线上方极窄幅锁筹蓄势（箱体" + bLow.toFixed(2) + "~" + bHigh.toFixed(2) + "，振幅仅" + boxAmpPct.toFixed(2) + "%），当下放量" + volBurst.toFixed(1) + "倍真阳突破箱顶+" + piercePct.toFixed(2) + "%，突破段主动净扫+" + fmtWan(dFlowBrk).replace("+", "") + "（" + (dualPeakCross ? ("同步越过日线因果峰" + csNow.resPx.toFixed(2)) : (csNow ? csNow.resLabel : "上方净空充裕")) + "）！"
+      };
+    }
+  }
+  return null;
+}
+
+function evalHunter4CoiledBoxBreakout(code, q, mc, recOpt) {
+  if (!q || !(q.px > 0) || !isValidMainboardStock(code, q.name) || RADAR.newsBadMap[code] || q.everBrokenZt) return null;
+  if (!mc || !Array.isArray(mc.series) || mc.series.length < 28) return null;
+  const rec = recOpt || reconcileOrderFlowTruth(q);
+  if (rec.isPassiveTrap || rec.isWashTradeTrap || !(rec.actW > 0)) return null;
+  const csNow = evalChipSpaceRuler(code, q, q.px);
+  if (csNow.blockedByNearRes) return null;
+  const s = mc.series;
+  const preC = mc.preC > 0 ? mc.preC : (q.preC || q.px);
+  const openPx0 = q.open > 0 ? q.open : s[0].px;
+  const hit = scanSeriesCoiledBoxBreakoutAt(s, s.length - 1, preC, openPx0, csNow, q.outerRatio);
+  if (hit) hit.cs = csNow;
+  return hit;
+}
+
+async function scanHunter3BulldozerMarket() {
+  const drawer = document.getElementById("hunterDrawer");
+  const title = document.getElementById("hunterTitle");
+  const body = document.getElementById("hunterBody");
+  if (!drawer || !body) return;
+  drawer.classList.add("show");
+  if (title) title.textContent = "🚜 猎手③ · 沪深主板非ST「全天15m推土机持续真吸 & 分时W双底抬高确认暗吸」× 筹码空间尺";
+  body.innerHTML = '<div style="padding:10px;color:var(--gold);font-size:12px;font-weight:800;">⚡ 第一步筛选东财主板资金净比与稳健涨速池 → 第二步腾讯L1内外盘与筹码空间尺过滤 → 第三步逐只拉取1分钟序列核验15m推土机/W双底…</div>';
+
+  const fieldsStr = "f12,f14,f2,f3,f6,f8,f10,f15,f16,f17,f18,f22,f62,f78,f184";
+  const [rPct, rMain] = await Promise.all([
+    jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=85&po=1&np=1&fltt=2&invt=2&fid=f184&fs=" + EM_MAINBOARD_FS + "&fields=" + fieldsStr, "cb", 4200),
+    jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=85&po=1&np=1&fltt=2&invt=2&fid=f62&fs=" + EM_MAINBOARD_FS + "&fields=" + fieldsStr, "cb", 4200)
+  ]);
+  const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? 0 : Number(v);
+  const candMap = new Map();
+  [rPct, rMain].forEach(rObj => {
+    const arr = (rObj && rObj.data && Array.isArray(rObj.data.diff)) ? rObj.data.diff : [];
+    arr.forEach(it => {
+      const c = String(it.f12 || "").trim();
+      const nm = String(it.f14 || "").trim();
+      if (!isValidMainboardStock(c, nm) || candMap.has(c)) return;
+      const px = nv(it.f2), chg = nv(it.f3), amtW = nv(it.f6) / 1e4, preC = nv(it.f18) || px;
+      const mainW = nv(it.f62) / 1e4, midW = nv(it.f78) / 1e4, sp5 = nv(it.f22);
+      if (!(px > 0) || amtW < 2000 || chg < -4.8 || chg > 5.8) return;
+      if ((mainW + midW) < 280 && sp5 < 0.35) return;
+      const cs = evalChipSpaceRuler(c, { px, preC, name: nm }, px);
+      if (cs.ready && cs.blockedByNearRes) return;
+      candMap.set(c, { code: c, name: nm, px, chg, sp5, flowW: mainW + midW });
+    });
+  });
+
+  const preList = Array.from(candMap.values()).slice(0, 38);
+  const l1Map = await fetchBatchL1AndFlow(preList.map(x => x.code));
+  const finalists = preList.filter(x => {
+    const q = l1Map[x.code];
+    if (!q || !(q.px > 0) || q.isSealedZt || q.everBrokenZt) return false;
+    const rec = reconcileOrderFlowTruth(q);
+    if (rec.isPassiveTrap || rec.isWashTradeTrap) return false;
+    const vsV = q.vwap > 0 ? ((q.px - q.vwap) / q.vwap * 100) : 0;
+    return vsV >= -0.1 && vsV <= 2.25 && (q.outerRatio || 50) >= 49.5;
+  }).slice(0, 14);
+
+  const hits = [];
+  const nearRejected = [];
+  await Promise.all(finalists.map(async x => {
+    const q = l1Map[x.code];
+    if (!RADAR.anchorMap[x.code]) await ensureSingleStockDailyAnchor(x.code);
+    const mc = await getOrFetchMinuteMicro(x.code, q, false);
+    if (!mc || !Array.isArray(mc.series) || mc.series.length < 16) return;
+    const h3 = evalHunter3BulldozerAndWBottom(x.code, q, mc);
+    if (h3) {
+      hits.push({ q, h3 });
+    } else {
+      // Check if an earlier bar today triggered W-bottom or Bulldozer in events for post-close / midday review
+      const evHit = (mc.events || []).slice().reverse().find(e => e.kind === "BULLDOZER_ACCUM" || e.kind === "W_DOUBLE_BOTTOM");
+      if (evHit) {
+        nearRejected.push({ code: x.code, name: q.name || x.name, px: q.px, chg: q.chg, note: evHit.hm + " 曾触发「" + evHit.short + "」@" + evHit.px.toFixed(2) });
+      }
+    }
+  }));
+
+  hits.sort((a, b) => ((b.h3.dBroad15Wan || b.h3.dBroadW || 300) - (a.h3.dBroad15Wan || a.h3.dBroadW || 300)));
+  let html = "";
+  if (hits.length) {
+    html += '<div style="font-size:11.4px;font-weight:900;color:var(--dn);margin-top:7px;">🚜 实时命中「15m推土机持续真吸 / 分时W双底抬高暗吸」（已通过筹码空间尺净空核验）：</div>';
+    html += '<div class="hunter-grid">' + hits.slice(0, 10).map(({ q, h3 }) => `
+      <div class="h-card true-pry num" onclick="quickAddAndFocus('${esc(q.code)}','${esc(q.name)}')">
+        <div>
+          <b>${esc(q.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(q.code)}</span>
+          <div style="font-size:10.2px;color:#6ee7b7;margin-top:2px;">${esc(h3.badge)}</div>
+          <div style="font-size:9.8px;color:var(--txt-3);margin-top:1px;">${esc(h3.cs ? h3.cs.resLabel : '')} · 外盘${(q.outerRatio || 50).toFixed(0)}%</div>
+        </div>
+        <div style="text-align:right;">
+          <b class="${q.chg >= 0 ? 'up' : 'dn'}">${q.px.toFixed(2)}</b>
+          <div class="${q.chg >= 0 ? 'up' : 'dn'}" style="font-size:10.6px;font-weight:800;">${fmtPct(q.chg)}</div>
+        </div>
+      </div>`).join("") + '</div>';
+  } else {
+    html += '<div style="padding:9px 10px;margin-top:7px;border-radius:8px;background:var(--inset);color:var(--txt-2);font-size:11.5px;">🛡️ 当前时刻 <b>0 只</b> 主板股同时满足「15分钟单边碎步推土机 / W双底缩量抬高 + 上方无近压重套墙」（脉冲急拉回落票与近压受阻票已自动过滤）。</div>';
+  }
+  if (nearRejected.length) {
+    html += '<div style="margin-top:8px;font-size:10.6px;color:var(--gold-2);">📌 今日盘中稍早时段曾触发推土机/W双底的候选（点入雷达看分时回放锚点）：' +
+      nearRejected.slice(0, 6).map(r => '<a href="javascript:void(0)" style="color:var(--blue);margin-right:8px;" onclick="quickAddAndFocus('' + esc(r.code) + '','' + esc(r.name) + '')">' + esc(r.name) + '(' + esc(r.note) + ')</a>').join("") + '</div>';
+  }
+  body.innerHTML = html;
+}
+
+async function scanHunter4CoiledBreakMarket() {
+  const drawer = document.getElementById("hunterDrawer");
+  const title = document.getElementById("hunterTitle");
+  const body = document.getElementById("hunterBody");
+  if (!drawer || !body) return;
+  drawer.classList.add("show");
+  if (title) title.textContent = "📦 猎手④ · 沪深主板非ST「≥25分钟窄幅横盘(振幅≤1.85%)蓄势放量突破真点火」× 筹码空间尺";
+  body.innerHTML = '<div style="padding:10px;color:var(--gold);font-size:12px;font-weight:800;">⚡ 正在双榜合流扫描主板 5m涨速+主力净比前排，并逐只拉取1分钟序列检验「≥25m均线上窄箱体 + ≥1.75x倍量破顶」…</div>';
+
+  const fieldsStr = "f12,f14,f2,f3,f6,f8,f10,f15,f16,f17,f18,f22,f62,f78,f184";
+  const [rSpd, rPct] = await Promise.all([
+    jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=75&po=1&np=1&fltt=2&invt=2&fid=f22&fs=" + EM_MAINBOARD_FS + "&fields=" + fieldsStr, "cb", 4200),
+    jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=75&po=1&np=1&fltt=2&invt=2&fid=f184&fs=" + EM_MAINBOARD_FS + "&fields=" + fieldsStr, "cb", 4200)
+  ]);
+  const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? 0 : Number(v);
+  const candMap = new Map();
+  [rSpd, rPct].forEach(rObj => {
+    const arr = (rObj && rObj.data && Array.isArray(rObj.data.diff)) ? rObj.data.diff : [];
+    arr.forEach(it => {
+      const c = String(it.f12 || "").trim();
+      const nm = String(it.f14 || "").trim();
+      if (!isValidMainboardStock(c, nm) || candMap.has(c)) return;
+      const px = nv(it.f2), chg = nv(it.f3), amtW = nv(it.f6) / 1e4, hi = nv(it.f15) || px, op = nv(it.f17) || px, preC = nv(it.f18) || px;
+      const sp5 = nv(it.f22), mainW = nv(it.f62) / 1e4;
+      if (!(px > 0) || amtW < 2500 || chg < 0.8 || chg > 9.3 || px < op) return;
+      if (hi > 0 && ((hi - px) / hi * 100) > 0.85) return;
+      if (sp5 < 0.45 && mainW < 450) return;
+      const cs = evalChipSpaceRuler(c, { px, preC, name: nm }, px);
+      if (cs.ready && cs.blockedByNearRes) return;
+      candMap.set(c, { code: c, name: nm, sp5, mainW });
+    });
+  });
+
+  const preList = Array.from(candMap.values()).slice(0, 36);
+  const l1Map = await fetchBatchL1AndFlow(preList.map(x => x.code));
+  const finalists = preList.filter(x => {
+    const q = l1Map[x.code];
+    if (!q || !(q.px > 0) || q.isSealedZt || q.everBrokenZt) return false;
+    const rec = reconcileOrderFlowTruth(q);
+    return !rec.isPassiveTrap && !rec.isWashTradeTrap && rec.actW > 0 && (q.outerRatio || 50) >= 51.5;
+  }).slice(0, 14);
+
+  const hits = [];
+  const earlierHits = [];
+  await Promise.all(finalists.map(async x => {
+    const q = l1Map[x.code];
+    if (!RADAR.anchorMap[x.code]) await ensureSingleStockDailyAnchor(x.code);
+    const mc = await getOrFetchMinuteMicro(x.code, q, false);
+    if (!mc || !Array.isArray(mc.series) || mc.series.length < 28) return;
+    const h4 = evalHunter4CoiledBoxBreakout(x.code, q, mc);
+    if (h4) {
+      hits.push({ q, h4 });
+    } else {
+      const evHit = (mc.events || []).slice().reverse().find(e => e.kind === "COILED_BOX_BREAK");
+      if (evHit) {
+        earlierHits.push({ code: x.code, name: q.name || x.name, note: evHit.hm + " 曾破箱顶@" + evHit.px.toFixed(2) });
+      }
+    }
+  }));
+
+  hits.sort((a, b) => (b.h4.volBurst * 1.5 + b.h4.boxMins * 0.05) - (a.h4.volBurst * 1.5 + a.h4.boxMins * 0.05));
+  let html = "";
+  if (hits.length) {
+    html += '<div style="font-size:11.4px;font-weight:900;color:var(--gold-2);margin-top:7px;">📦 实时命中「≥25分钟均线上窄幅横盘锁筹 + 倍量破箱顶真点火」：</div>';
+    html += '<div class="hunter-grid">' + hits.slice(0, 10).map(({ q, h4 }) => `
+      <div class="h-card board-ign num" onclick="quickAddAndFocus('${esc(q.code)}','${esc(q.name)}')">
+        <div>
+          <b>${esc(q.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(q.code)}</span>
+          <div style="font-size:10.2px;color:var(--gold);margin-top:2px;">横盘<b>${h4.boxMins}m</b>(振${h4.boxAmpPct.toFixed(1)}%) · <b>${h4.volBurst.toFixed(1)}x</b>倍量破顶</div>
+          <div style="font-size:9.8px;color:var(--txt-3);margin-top:1px;">${esc(h4.cs ? h4.cs.resLabel : '')}${h4.dualPeakCross ? ' · 🔥日内+日线双越峰' : ''}</div>
+        </div>
+        <div style="text-align:right;">
+          <b class="up">${q.px.toFixed(2)}</b>
+          <div class="up" style="font-size:10.6px;font-weight:800;">${fmtPct(q.chg)}</div>
+        </div>
+      </div>`).join("") + '</div>';
+  } else {
+    html += '<div style="padding:9px 10px;margin-top:7px;border-radius:8px;background:var(--inset);color:var(--txt-2);font-size:11.5px;">🛡️ 当前时刻 <b>0 只</b> 主板股正处于「≥25分钟窄幅箱体(≤1.85%)放量≥1.75x突破前4分钟击球点」（无平台旱地虚拉、宽幅杂波震荡与顶近压假突破已全部剔除）。</div>';
+  }
+  if (earlierHits.length) {
+    html += '<div style="margin-top:8px;font-size:10.6px;color:var(--gold-2);">📌 今日盘中稍早已完成窄幅横盘破顶的标的（点入查看分时锚点与买后浮盈自检）：' +
+      earlierHits.slice(0, 6).map(r => '<a href="javascript:void(0)" style="color:var(--blue);margin-right:8px;" onclick="quickAddAndFocus('' + esc(r.code) + '','' + esc(r.name) + '')">' + esc(r.name) + '(' + esc(r.note) + ')</a>').join("") + '</div>';
+  }
+  body.innerHTML = html;
+}
+
 // ==================== 一、三源批量盘口 + 主动内外盘 vs 东财四档挂单对账快照 ====================
 async function fetchBatchL1AndFlow(codes) {
   codes = (codes || []).map(c => String(c || "").trim()).filter(isMainboardCode);
@@ -2114,6 +2625,36 @@ async function fetchFullMinuteMicrostructure(code, quoteRef) {
         continue;
       }
 
+      // 3.5) 猎手④ ≥25分钟窄幅横盘蓄势倍量突破真点火 & 猎手③ 15m推土机持续真吸 / W双底确认暗吸
+      const csReplay = evalChipSpaceRuler(code, Object.assign({}, quoteRef || {}, { px: cur.px, preC: base.preC }), cur.px);
+      if (!everTouchedZt && !csReplay.blockedByNearRes && lastEventKind !== "COILED_BOX_BREAK") {
+        const h4Ev = scanSeriesCoiledBoxBreakoutAt(series, i, base.preC, openPx0, csReplay, null);
+        if (h4Ev) {
+          lastEventKind = "COILED_BOX_BREAK"; lastEventIdx = i;
+          events.push({ idx: i, hm: cur.hm, px: cur.px, kind: "COILED_BOX_BREAK", side: "BUY", short: "横盘突破", title: h4Ev.badge, reason: h4Ev.reason });
+          if (ztPxEst > 0 && runHigh >= ztPxEst - 0.01) everTouchedZt = true;
+          continue;
+        }
+      }
+      if (!everTouchedZt && !csReplay.blockedByNearRes && lastEventKind !== "W_DOUBLE_BOTTOM") {
+        const wEv = scanSeriesWDoubleBottomAt(series, i, base.preC, openPx0, csReplay, null);
+        if (wEv) {
+          lastEventKind = "W_DOUBLE_BOTTOM"; lastEventIdx = i;
+          events.push({ idx: i, hm: cur.hm, px: cur.px, kind: "W_DOUBLE_BOTTOM", side: "BUY", short: "W双底吸", title: wEv.badge, reason: wEv.reason });
+          if (ztPxEst > 0 && runHigh >= ztPxEst - 0.01) everTouchedZt = true;
+          continue;
+        }
+      }
+      if (!everTouchedZt && !csReplay.blockedByNearRes && lastEventKind !== "BULLDOZER_ACCUM") {
+        const bEv = scanSeriesBulldozer15mAt(series, i, base.preC, csReplay, null);
+        if (bEv) {
+          lastEventKind = "BULLDOZER_ACCUM"; lastEventIdx = i;
+          events.push({ idx: i, hm: cur.hm, px: cur.px, kind: "BULLDOZER_ACCUM", side: "BUY", short: "推土机吸", title: bEv.badge, reason: bEv.reason });
+          if (ztPxEst > 0 && runHigh >= ztPxEst - 0.01) everTouchedZt = true;
+          continue;
+        }
+      }
+
       // 4. 全时段(09:33~14:35)沪深主板双档真主力点火：覆盖低位起爆(+1.2%~+6.0%)与水上临板扫板(+6.0%~+9.5%)！
       const minFlowDyn = Math.max(350, cur.cumAmtWan * 0.038);
       const isBoardZone = chgPct >= lim * 0.60 && chgPct <= lim * 0.95;
@@ -2308,6 +2849,27 @@ function classifyRealtimeIntent(entry) {
     }
   }
 
+  // 4.8) 📦/🚜/〰️ 盘中双猎手实时主判定（④ ≥25m窄幅横盘蓄势突破真点火 ｜ ③ 15m推土机持续真吸 & 分时W双底确认暗吸）
+  const csLive = evalChipSpaceRuler(entry.code, q, q.px);
+  if (!hasBadNews && !isTailSneakTime && !csLive.blockedByNearRes) {
+    const h4Live = evalHunter4CoiledBoxBreakout(entry.code, q, entry.micro, rec);
+    if (h4Live) {
+      return {
+        code: "COILED_BOX_BREAK", side: "BUY", tone: "buy",
+        badge: h4Live.badge, reason: h4Live.reason,
+        brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
+      };
+    }
+    const h3Live = evalHunter3BulldozerAndWBottom(entry.code, q, entry.micro, rec, entry.ticks);
+    if (h3Live) {
+      return {
+        code: h3Live.code, side: "BUY", tone: "buy",
+        badge: h3Live.badge, reason: h3Live.reason,
+        brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
+      };
+    }
+  }
+
   // 5) 🟢 水下暗吸·企稳重夺均价线
   const wallPressAbsorb = (q.obi <= -28 && outerRatio >= 53 && vsVwap >= -0.15);
   if (q.chg >= -5.5 && q.chg <= 1.2 && vsVwap >= -0.12 && reboundLow >= 0.8 && !hasBadNews && outerRatio >= 49.5 && (slope15 >= 4.5 || darkW >= 250 || broadW >= 350 || wallPressAbsorb)) {
@@ -2353,7 +2915,7 @@ function classifyRealtimeIntent(entry) {
     // 6B: 🔥 低位(+1.2%~+6.0%) 倍量破高真点火·起爆抢筹（严格要求紧贴日内高点 pullbackHigh <= 0.85 且当下涨速>0！）
     if (
       isLowIgnZone && trueYangOk &&
-      pullbackHigh <= 0.85 &&
+      pullbackHigh <= 0.85 && !csLive.blockedByNearRes &&
       q.vr >= 1.12 && outerRatio >= 52.0 && rec.actW > 0 &&
       ((q.speed5m || 0) >= 0.65 || slope5 >= 5.5) && slope15 >= 3.2
     ) {
@@ -2376,7 +2938,7 @@ function classifyRealtimeIntent(entry) {
     // 6C: 🐂 突破后良性浅回踩均线确认（仅限浅回落 0.6%~1.8%，绝不放行深回落墓碑线！）
     if (
       isLowIgnZone && trueYangOk &&
-      pullbackHigh > 0.6 && pullbackHigh <= 1.8 &&
+      pullbackHigh > 0.6 && pullbackHigh <= 1.8 && !csLive.blockedByNearRes &&
       vsVwap >= 0.05 && vsVwap <= 0.75 &&
       outerRatio >= 50.5 && slope15 >= 2.0 && slope5 >= -1.5
     ) {
@@ -2431,7 +2993,7 @@ function triggerMultimodalAlert(entry, intent) { if (!isLiveTradingClockNow()) r
   const prev = RADAR.lastSpokenMap[entry.code];
   if (prev === intent.code) return;
   RADAR.lastSpokenMap[entry.code] = intent.code;
-  if (!["AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "PRY_LIMIT_BUY", "DIP_DARK_SUCK", "IGNITE_GRAB", "BOARD_IGNITE_BUY", "PULLBACK_LOCK", "RED_TRAP_WARN", "FLIP_BREAK_VWAP", "FAKE_PRY_TRAP"].includes(intent.code)) {
+  if (!["AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "COILED_BOX_BREAK", "BULLDOZER_ACCUM", "W_DOUBLE_BOTTOM", "PRY_LIMIT_BUY", "DIP_DARK_SUCK", "IGNITE_GRAB", "BOARD_IGNITE_BUY", "PULLBACK_LOCK", "RED_TRAP_WARN", "FLIP_BREAK_VWAP", "FAKE_PRY_TRAP"].includes(intent.code)) {
     return;
   }
   const nowHm = new Date().toTimeString().slice(0, 8);
@@ -2485,6 +3047,8 @@ function triggerMultimodalAlert(entry, intent) { if (!isLiveTradingClockNow()) r
 async function scanMarketAnomalies(kind) {
   if (kind === "auction") return scanHunter1AuctionMarket();
   if (kind === "open_v") return scanHunter2OpenDeepVMarket();
+  if (kind === "bulldozer") return scanHunter3BulldozerMarket();
+  if (kind === "coiled_break") return scanHunter4CoiledBreakMarket();
   const drawer = document.getElementById("hunterDrawer");
   const title = document.getElementById("hunterTitle");
   const body = document.getElementById("hunterBody");
@@ -3329,7 +3893,7 @@ async function pollAllNow(manual) {
         const dA = (q.amtWan || 0) - old.amt;
         if (dA >= 50) entry.tickSlopePct = Math.round(((rec.calibFlowW - old.broad) / dA * 100) * 10) / 10;
       }
-      entry.quote = q;
+      entry.quote = q; if (c !== RADAR.focusCode && entry.micro && entry.micro.series && entry.micro.series.length) { patchMicroTailWithLiveQuote(entry.micro, q); }
       entry.name = q.name || entry.name || c;
       entry.intent = classifyRealtimeIntent(entry);
       triggerMultimodalAlert(entry, entry.intent);
@@ -3345,7 +3909,7 @@ async function pollAllNow(manual) {
       }
     }
 
-    const nowS = new Date().toTimeString().slice(0, 8);
+    const _otherCands = codes.filter(c => c !== RADAR.focusCode && RADAR.stocks.has(c)); if (_otherCands.length) { const _pickC = _otherCands[RADAR._bgMicroRrIdx % _otherCands.length]; RADAR._bgMicroRrIdx = (RADAR._bgMicroRrIdx + 1) % 99999; const _pEnt = RADAR.stocks.get(_pickC); if (_pEnt && _pEnt.quote && (!_pEnt.micro || shouldFetchMinuteFromNet(_pEnt.micro, _pEnt.quote, false))) { getOrFetchMinuteMicro(_pickC, _pEnt.quote, false).then(_bgMc => { if (_bgMc && RADAR.stocks.has(_pickC)) { _pEnt.micro = _bgMc; _pEnt.intent = classifyRealtimeIntent(_pEnt); triggerMultimodalAlert(_pEnt, _pEnt.intent); renderWatchList(); } }).catch(() => {}); } } const nowS = new Date().toTimeString().slice(0, 8);
     RADAR.lastPollOkMs = Date.now(); const _tdNow = getBjDateStrNow(), _bjM = getBjMinsNow(), _qDs = Array.from(RADAR.stocks.values()).map(e => (e.quote && e.quote.qDate) || "").filter(Boolean); if (_qDs.some(d => d === _tdNow)) { if (RADAR.holidayDateDetected === _tdNow) RADAR.holidayDateDetected = ""; } else if (_bjM.dow >= 1 && _bjM.dow <= 5 && _bjM.mins >= (9 * 60 + 28) && _qDs.length > 0 && _qDs.every(d => d < _tdNow)) { RADAR.holidayDateDetected = _tdNow; stopLivePollTimer(); } const _phNow = getTradingClockPhaseNow(); if (lbl) setTxtIf(lbl, (RADAR.autoPoll && !_phNow.isLiveSession) ? ("🌙 " + _phNow.statusText + " · 快照 " + nowS + " (" + RADAR.stocks.size + "只主板)") : ("⚡ " + _phNow.statusText + " · 已同步 " + RADAR.stocks.size + " 只主板 · " + nowS));
     renderWatchList();
     renderFocusMicroscope();

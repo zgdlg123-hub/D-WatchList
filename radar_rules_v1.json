@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP4_EARLY_MORNING_DUAL_HUNTERS",
-  "updated_at": "2026-12-17 10:56:00 CST",
+  "version": "V2.0_STEP5_INTRADAY_DUAL_HUNTERS_CHIP_SPACE",
+  "updated_at": "2026-12-17 11:10:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -44,7 +44,8 @@
     "watch_list": "patchWatchListIncremental via data-wf cached node refs when list order unchanged",
     "focus_hero": "patchFocusHeroIncremental via data-hf cached node refs when focusCode unchanged",
     "orderbook_5lvl": "in-place price/volume/bar-width diffing via data-ob refs",
-    "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme unchanged"
+    "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme unchanged",
+    "watchlist_micro_round_robin": "1 non-focused stock per 4s tick hydrated via 52s-throttled IDB minute cache + 0ms memory tail-stitching"
   },
   "hunters_v2": {
     "chip_space_ruler": {
@@ -53,7 +54,8 @@
       "near_heavy_res_block_pct": 2.5,
       "near_heavy_res_ov05_min": 16.0,
       "high_bias_ma5_warn_pct": 8.5,
-      "high_bias_ma10_warn_pct": 9.5
+      "high_bias_ma10_warn_pct": 9.5,
+      "min_rr_space_ratio": 1.5
     },
     "hunter_1_auction_gap_grab": {
       "code": "AUCTION_GAP_GRAB",
@@ -66,35 +68,75 @@
         7.8
       ],
       "require_peak_cross_or_clear_space": true,
-      "ban_one_word_limit_up": true,
-      "auction_source": "live L1 09:25~09:29 sessionStorage cache + Eastmoney trends2(iscr=1) pre-09:30 exact auction extraction"
+      "ban_one_word_limit_up": true
     },
     "hunter_2_open_deep_v_flash": {
       "code": "OPEN_DEEP_V_FLASH",
       "window": "09:30~09:45",
-      "deep_v_submode": {
-        "min_wash_drop_pct": 1.5,
-        "min_rebound_from_low_pct": 1.8,
-        "max_low_drop_pct": -6.8,
-        "require_reclaim_vwap": true,
+      "deep_v_min_wash_drop_pct": 1.5,
+      "deep_v_min_rebound_pct": 1.8,
+      "flash_pull_min_gain_open_pct": 2.0
+    },
+    "hunter_3_bulldozer_and_w_bottom": {
+      "codes": [
+        "BULLDOZER_ACCUM",
+        "W_DOUBLE_BOTTOM"
+      ],
+      "window": "09:45~14:45",
+      "bulldozer_15m": {
+        "chg_pct_range": [
+          -2.5,
+          5.8
+        ],
+        "min_up_flat_mins_of_15": 10,
+        "min_pos_5m_segments_of_3": 2,
+        "max_15m_internal_dd_pct": 0.85,
+        "gain_15m_pct_range": [
+          0.55,
+          3.6
+        ],
+        "min_slope15_pct": 5.0,
+        "min_d_broad15_wan_floor": 350,
+        "vwap_band_pct": [
+          0.0,
+          2.2
+        ],
         "min_outer_ratio_pct": 51.5
       },
-      "flash_pull_submode": {
-        "open_pct_range": [
-          -2.2,
-          4.5
-        ],
-        "min_gain_from_open_pct": 2.0,
+      "w_double_bottom": {
         "chg_pct_range": [
-          1.8,
-          8.5
+          -5.2,
+          3.8
         ],
-        "max_pullback_from_high_pct": 0.65,
-        "max_vwap_bias_pct": 2.5,
-        "min_vol_ratio": 1.35,
-        "min_speed_5m_pct": 1.1,
-        "min_outer_ratio_pct": 53.5
+        "min_leg_sep_mins": 8,
+        "max_leg_sep_mins": 95,
+        "min_first_dip_drop_pct": 1.2,
+        "low2_vs_low1_tol_pct": [
+          -0.18,
+          1.25
+        ],
+        "min_neck_bounce_pct": 0.75,
+        "max_low2_vol_ratio_vs_low1": 1.08,
+        "require_vwap_reclaim": true,
+        "min_slope5_pct": 4.2
       }
+    },
+    "hunter_4_coiled_box_breakout": {
+      "code": "COILED_BOX_BREAK",
+      "window": "10:00~14:35",
+      "lookback_box_mins": [
+        25,
+        35,
+        45
+      ],
+      "max_box_amplitude_pct": 1.85,
+      "min_vwap_hold_ratio_in_box": 0.7,
+      "max_late_box_vol_ratio": 1.18,
+      "min_breakout_3m_vol_burst": 1.75,
+      "min_pierce_above_box_high_pct": 0.35,
+      "max_pullback_from_high_pct": 0.55,
+      "min_slope5_pct": 6.0,
+      "min_outer_ratio_pct": 52.0
     }
   },
   "minute_stream_cache_engine": {
