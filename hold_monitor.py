@@ -1241,6 +1241,44 @@ def main():
     all_quote_codes = sorted(set(watch_codes + list(rows_by_code.keys())[:24]))
     qt_map = v98.fetch_qt_batch([v98.code_to_symbol(c) for c in all_quote_codes]) if all_quote_codes else {}
     em_map = fetch_em_flow_fast_map(all_quote_codes) if all_quote_codes else {}
+    lw_hist_dirty_hm = False
+    if watch_codes and hasattr(lw_eng, "fetch_native_calibrated_dark_flow_batch"):
+        try:
+            _native_hm_map = lw_eng.fetch_native_calibrated_dark_flow_batch(watch_codes, qt_map=qt_map)
+        except Exception as _nf_hm_err:
+            print(f"[warn] 原生四源暗盘巡检降级: {_nf_hm_err}", flush=True)
+            _native_hm_map = {}
+        for _wc, _nf in (_native_hm_map or {}).items():
+            if is_trading_today and str(_nf.get("date") or trade_date)[:10] == str(trade_date)[:10]:
+                lw_eng.record_lw_snapshot(
+                    lw_hist, code=_wc, trade_date=trade_date, ts_str=now_ts,
+                    price=float(_nf.get("px") or 0.0), avg_price=float(_nf.get("vwap") or 0.0),
+                    amt_wan=float(_nf.get("amt_wan") or 0.0),
+                    mp_wan=float(_nf.get("mp_wan") or 0.0), ap_wan=float(_nf.get("ap_wan") or 0.0),
+                    high=float(_nf.get("high") or 0.0), low=float(_nf.get("low") or 0.0),
+                    is_limit_up=bool(_nf.get("is_zt", False)),
+                )
+                lw_hist_dirty_hm = True
+            _rm_obj = rows_by_code.get(_wc)
+            if not isinstance(_rm_obj, dict):
+                _rm_obj = {"code": _wc, "name": str((holdings.get(_wc) or pool_by_code.get(_wc) or {}).get("name") or _wc)}
+                rows_by_code[_wc] = _rm_obj
+            _stg_hm = "holding" if (_wc in holdings) else "t1_buy"
+            _anc_hm = str((holdings.get(_wc) or {}).get("hold_date") or _rm_obj.get("signal_date") or trade_date)
+            _lw3_hm = lw_eng.evaluate_laowang_three_layers(
+                lw_hist, code=_wc, trade_date=trade_date,
+                mp_wan=float(_nf["mp_wan"]), ap_wan=float(_nf["ap_wan"]), amt_wan=float(_nf["amt_wan"]),
+                stage=_stg_hm, anchor_date=_anc_hm, is_swing=False, vwap_hold=bool(_nf.get("vwap_hold", True)),
+            )
+            _rm_obj["lw_mingpan"] = _nf["mp_str"]
+            _rm_obj["lw_anpan"] = _nf["ap_str"]
+            _rm_obj["lw_ts"] = now_ts
+            _rm_obj["lw_3layer"] = _lw3_hm
+    if lw_hist_dirty_hm:
+        try:
+            lw_eng.save_lw_history(lw_hist, lw_eng.HISTORY_FILE)
+        except Exception:
+            pass
 
     alert_state = load_json(ALERT_STATE_FILE, {})
     if not isinstance(alert_state, dict) or alert_state.get("date") != trade_date:

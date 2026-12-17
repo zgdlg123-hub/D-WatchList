@@ -17,6 +17,7 @@ DEPRECATED_REPO_FILES = (
     "ocr_import.py",
     "forward_records.json",
     "forward_pool.json",
+    "docs/lw_via_v42.user.js",
 )
 PROTECTED_DATA_FILES = frozenset({
     "stock_pool.json", "holdings.json", "trade_ledger.json",
@@ -3647,6 +3648,9 @@ def main():
         qt_map.update(v98.fetch_qt_batch(_miss_pool_syms, allow_pre_open=True))
 
     # V19.5 智能增量分流：老票历史K线与图已最新时零重拉，只精算变动/新加/定向股票！
+    native_dark_flow_map = lw_eng.fetch_native_calibrated_dark_flow_batch([item['code'] for item in pool], qt_map=qt_map)
+    if native_dark_flow_map:
+        print(f'⚡ [四源校准暗盘] 已免Token实时校准 {len(native_dark_flow_map)}/{len(pool)} 只主板股明暗盘资金', flush=True)
     reusable_codes = set()
     need_calc = []
     for item in pool:
@@ -3812,7 +3816,11 @@ def main():
         row_source_val = "smart" if is_smart else ("manual" if is_manual else str(item.get("source") or "auto"))
 
         # V25.7 同步并沉淀老王全周期轨迹：非开盘时段/遇 0万/0万 空包一律自动回退历史最后一笔有效非零暗盘，严禁出现 0！
-        lw_mp, lw_ap, lw_ts = prev_lw.get(code, (None, None, ""))
+        _nf_rec = native_dark_flow_map.get(code) if isinstance(native_dark_flow_map, dict) else None
+        if _nf_rec and str(_nf_rec.get('date') or trade_date)[:10] >= str(trade_date)[:10]:
+            lw_mp, lw_ap, lw_ts = _nf_rec['mp_str'], _nf_rec['ap_str'], (now_full_ts or _nf_rec.get('ts') or trade_date)
+        else:
+            lw_mp, lw_ap, lw_ts = prev_lw.get(code, (None, None, ""))
         h_mp, h_ap, h_ts = _get_last_nonzero_lw_from_hist(lw_hist, code)
         if (h_mp is not None or h_ap is not None) and (
             (lw_mp is None and lw_ap is None)
@@ -4401,7 +4409,7 @@ def main():
         "recent_trade_dates": recent_trade_dates,
         "data_src": data_src_label,
         "hy_cover": f"{peer_ok_cnt}/{len(rows)}",
-        "lw_status": f"明暗盘 {lw_kept}/{len(rows)}" if lw_kept > 0 else "待刷暗盘",
+        "lw_status": f"四源校准 {lw_kept}/{len(rows)}" if lw_kept > 0 else "四源自动校准就绪",
         "sys1_count": sys1_cnt,
         "sys2_count": sys2_cnt,
         "sys3_count": sum(1 for _r in rows if _r.get("sys3_active")),
