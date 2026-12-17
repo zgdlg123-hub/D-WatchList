@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP2_3_CLOCK_POWER_AND_INC_DOM",
-  "updated_at": "2026-12-17 10:46:00 CST",
+  "version": "V2.0_STEP4_EARLY_MORNING_DUAL_HUNTERS",
+  "updated_at": "2026-12-17 10:56:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -45,6 +45,57 @@
     "focus_hero": "patchFocusHeroIncremental via data-hf cached node refs when focusCode unchanged",
     "orderbook_5lvl": "in-place price/volume/bar-width diffing via data-ob refs",
     "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme unchanged"
+  },
+  "hunters_v2": {
+    "chip_space_ruler": {
+      "causal_res_field": "res (3.8% unified causal resistance from daily_anchor_lite.json)",
+      "min_clear_space_to_res_pct": 3.8,
+      "near_heavy_res_block_pct": 2.5,
+      "near_heavy_res_ov05_min": 16.0,
+      "high_bias_ma5_warn_pct": 8.5,
+      "high_bias_ma10_warn_pct": 9.5
+    },
+    "hunter_1_auction_gap_grab": {
+      "code": "AUCTION_GAP_GRAB",
+      "window": "09:25~09:38 (09:25 auction match + early open hold confirmation)",
+      "min_auction_amt_wan": 800,
+      "amt20_ratio_min_pct": 2.5,
+      "amt20_ratio_max_pct": 8.5,
+      "open_gap_pct_range": [
+        1.0,
+        7.8
+      ],
+      "require_peak_cross_or_clear_space": true,
+      "ban_one_word_limit_up": true,
+      "auction_source": "live L1 09:25~09:29 sessionStorage cache + Eastmoney trends2(iscr=1) pre-09:30 exact auction extraction"
+    },
+    "hunter_2_open_deep_v_flash": {
+      "code": "OPEN_DEEP_V_FLASH",
+      "window": "09:30~09:45",
+      "deep_v_submode": {
+        "min_wash_drop_pct": 1.5,
+        "min_rebound_from_low_pct": 1.8,
+        "max_low_drop_pct": -6.8,
+        "require_reclaim_vwap": true,
+        "min_outer_ratio_pct": 51.5
+      },
+      "flash_pull_submode": {
+        "open_pct_range": [
+          -2.2,
+          4.5
+        ],
+        "min_gain_from_open_pct": 2.0,
+        "chg_pct_range": [
+          1.8,
+          8.5
+        ],
+        "max_pullback_from_high_pct": 0.65,
+        "max_vwap_bias_pct": 2.5,
+        "min_vol_ratio": 1.35,
+        "min_speed_5m_pct": 1.1,
+        "min_outer_ratio_pct": 53.5
+      }
+    }
   },
   "minute_stream_cache_engine": {
     "storage": "IndexedDB(DWL_FLOW_RADAR_IDB_V13) + L1 Memory Map",
