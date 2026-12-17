@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP6_FOUR_HUNTERS_DECK_AND_DRAWER",
-  "updated_at": "2026-12-17 11:20:00 CST",
+  "version": "V2.0_STEP7_CHIP_SPACE_AND_HUNTER_CHART_OVERLAYS",
+  "updated_at": "2026-12-17 11:28:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -44,18 +44,24 @@
     "watch_list": "patchWatchListIncremental via data-wf cached node refs when list order unchanged",
     "focus_hero": "patchFocusHeroIncremental via data-hf cached node refs when focusCode unchanged",
     "orderbook_5lvl": "in-place price/volume/bar-width diffing via data-ob refs",
-    "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme unchanged",
+    "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme/overlay/eventCount unchanged",
     "watchlist_micro_round_robin": "1 non-focused stock per 4s tick hydrated via 52s-throttled IDB minute cache + 0ms memory tail-stitching"
   },
+  "tri_chart_visual_overlays_v2": {
+    "toggle_button": "#btnSpaceOverlay (📐 空间&猎手图层:开/关)",
+    "smart_y_axis_anchor_framing": "auto-frames causal resPx within <=4.6% and MA5/MA10/holdCost within <=3.8% (clamped to mainboard +-10.3% limits)",
+    "layers": [
+      "1. Causal Resistance Danger Zone / Crossed Peak Support Band (markArea + markLine)",
+      "2. Clear Profit Runway Band & Live Space Risk-Reward Ruler Bar in Focus Hero",
+      "3. Hunter 4 Coiled Box Consolidation Shelf (markArea [boxStartHm..boxEndHm, boxLow..boxHigh]) + Live Pre-Breakout Coiling Box Detector (>=20m, amp <=1.85%)",
+      "4. Hunter 3 W-Double-Bottom Neckline Segment & Dual-Bottom Anchors + 15m Bulldozer Accumulation Time Band",
+      "5. Hunter 1 09:25 Gap-Break Open Support Line & Hunter 2 Early Deep-V Wash Floor Line",
+      "6. Clickable Timeline Replay Rows -> focusTriChartAtIdx(idx) instant ECharts crosshair & tooltip定位"
+    ]
+  },
   "hunter_deck_ui_v2": {
-    "layout": "Desktop 1x4 horizontal deck / Mobile <=820px true 2x2 grid + sticky-bar 1-tap All-4 combo trigger",
-    "drawer_linkage": "7-tab in-drawer instant switcher (all4 / auction / open_v / bulldozer / coiled_break / ignite / pry) + reqSeq race-guard + 1-click batch add to radar + rescan telemetry",
-    "clock_window_highlighting": {
-      "auction": "09:15~09:38",
-      "open_v": "09:30~09:45",
-      "bulldozer": "09:45~14:45",
-      "coiled_break": "10:00~14:35"
-    }
+    "layout": "Desktop 1x4 horizontal deck / Mobile <=860px true 2x2 grid + sticky-bar 1-tap All-4 combo trigger",
+    "drawer_linkage": "7-tab in-drawer instant switcher (all4 / auction / open_v / bulldozer / coiled_break / ignite / pry) + reqSeq race-guard + 1-click batch add to radar + rescan telemetry"
   },
   "hunters_v2": {
     "chip_space_ruler": {
