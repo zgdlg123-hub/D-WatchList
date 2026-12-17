@@ -1568,7 +1568,7 @@ function evalLwDualTrackJs(qt, row, isDipBuyStage = false) {
   const outerR = Number((qt && qt.outerRatio) ?? 50);
 
   // 明拉暗砸诱多红牌：明盘大额拉升而校准暗盘巨额出逃
-  if (mingWan >= 2500 && calDarkWan <= -2200 && (calDarkWan - mingWan) <= -5000) {
+  if (!(qt && qt.isLimitUpSealed) && chg < 9.5 && mingWan >= 2500 && calDarkWan <= -2200 && (calDarkWan - mingWan) <= -5000) {
     return { tier: "red", exempt: false, label: "🚨明拉暗砸诱多", detail: `明盘+${Math.round(mingWan)}万 / 校准暗盘${Math.round(calDarkWan)}万，主力借拉高派发` };
   }
   // 明洗暗吸真拆单夺冠
@@ -2244,7 +2244,14 @@ function mergeFourSourceQuoteV49(code, l1, em) {
   const vwapFactor = (px > 0 && vwap > 0) ? (px >= vwap ? 1.08 : 0.88) : 1.0;
 
   // 四源校准暗盘：主动扫单净额(55%) + 中单拆单吸筹修正(25%) + 明盘大单真伪折算(20%) × VWAP站位系数
-  let calDarkWan = (actWan * 0.55 + Math.max(-1800, midWan * 0.45) * 0.25 + mingWan * 0.20) * vwapFactor;
+  const _chgPct = Number(base.chg ?? 0);
+  const _ask1Vol = (base.asks && base.asks[0]) ? Number(base.asks[0].vol || 0) : -1;
+  const _bid1Vol = (base.bids && base.bids[0]) ? Number(base.bids[0].vol || 0) : 0;
+  const _isLimitUpSealed = (_chgPct >= 9.5 && (_ask1Vol === 0 || _bid1Vol > 0)) || (_ask1Vol === 0 && _bid1Vol > 0 && _chgPct >= 4.7);
+  base.isLimitUpSealed = _isLimitUpSealed;
+  let calDarkWan = _isLimitUpSealed
+    ? ((mingWan * 0.72 + Math.max(-800, midWan * 0.45) * 0.28 + Math.max(0, actWan) * 0.15) * 1.06)
+    : ((actWan * 0.55 + Math.max(-1800, midWan * 0.45) * 0.25 + mingWan * 0.20) * vwapFactor);
   // 防假挂单诱多验伪：若东财大单表面正流入但腾讯真实外盘<47%且现价破VWAP，判定为被动挂单诱多，校准暗盘折为负值
   if (mingWan > 800 && Number(base.outerRatio || 50) < 47.0 && px < vwap) {
     calDarkWan = -Math.abs(actWan || mingWan * 0.45);
@@ -2884,7 +2891,7 @@ function computeUnifiedScore100(code) {
   else if (lw.tier === "green") sFlow += 6;
   else if (lw.tier === "wash_exempt") sFlow += 4;
   else if (lw.tier === "red") sFlow -= 9;
-  if (outerR >= 54) sFlow += 3; else if (outerR < 46) sFlow -= 4;
+  if (outerR >= 54 || (qt && qt.isLimitUpSealed)) sFlow += 3; else if (outerR < 46 && chg < 9.5) sFlow -= 4;
   sFlow = Math.max(1, Math.min(24, Math.round(sFlow)));
 
   // 4) 分时与选股强弱 (0~18)
