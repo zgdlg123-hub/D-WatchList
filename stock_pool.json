@@ -1,5 +1,87 @@
 [
   {
+    "code": "002968",
+    "name": "新大正",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-17",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 8.79,
+    "res_price": 9.56,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-17",
+    "fl_signal_close": 9.17,
+    "fl_r0_score": 64.8,
+    "is_p1p2_dual": false,
+    "sys2_signal_date": "2026-12-17",
+    "sys2_signal_close": 9.17,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-18",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "11:13",
+    "intraday_last_hm": "11:13",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 1
+  },
+  {
+    "code": "600468",
+    "name": "百利电气",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-17",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 5.45,
+    "res_price": 5.93,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-17",
+    "fl_signal_close": 5.69,
+    "fl_r0_score": 75.1,
+    "is_p1p2_dual": false,
+    "sys2_signal_date": "2026-12-17",
+    "sys2_signal_close": 5.69,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-18",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "11:13",
+    "intraday_last_hm": "11:13",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 2,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "600468",
+        "name": "百利电气",
+        "close": 5.69,
+        "score": 89.6,
+        "final_score": 89.6,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 4.26,
+        "pos_250": 19.3,
+        "gain60": 24.5,
+        "udv10": 1.71,
+        "stop_hard_px": 5.38,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_score": 89.6
+  },
+  {
     "code": "002583",
     "name": "海能达",
     "group": "🥈P1首板低开·距压金刀",
@@ -15,7 +97,7 @@
     ],
     "fl_signal_date": "2026-12-17",
     "fl_signal_close": 9.32,
-    "fl_r0_score": 62.4,
+    "fl_r0_score": 65.4,
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-17",
     "sys2_signal_close": 9.32,
@@ -23,9 +105,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "10:17",
+    "intraday_last_hm": "11:13",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "002660",
@@ -51,22 +133,22 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "10:17",
+    "intraday_last_hm": "11:13",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 4,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
         "code": "002660",
         "name": "茂硕电源",
         "close": 7.29,
-        "score": 89.4,
-        "final_score": 89.4,
+        "score": 89.5,
+        "final_score": 89.5,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 3.35,
+        "turnover_pct": 3.52,
         "pos_250": 27.2,
         "gain60": 26.6,
-        "udv10": 1.62,
+        "udv10": 1.65,
         "stop_hard_px": 6.9,
         "exit_mode": "M4",
         "hist_dark_audit": {
@@ -79,7 +161,7 @@
     "sys2_cond_ids": [
       "COND_F05_LOCK"
     ],
-    "sys2_score": 89.4
+    "sys2_score": 89.5
   },
   {
     "code": "002935",
@@ -97,7 +179,7 @@
     ],
     "fl_signal_date": "2026-12-17",
     "fl_signal_close": 14.86,
-    "fl_r0_score": 71.3,
+    "fl_r0_score": 71.4,
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-17",
     "sys2_signal_close": 14.86,
@@ -105,9 +187,9 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "10:17",
+    "intraday_last_hm": "11:13",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "002969",
@@ -125,7 +207,7 @@
     ],
     "fl_signal_date": "2026-12-17",
     "fl_signal_close": 8.86,
-    "fl_r0_score": 68.7,
+    "fl_r0_score": 68.8,
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-17",
     "sys2_signal_close": 8.86,
@@ -133,22 +215,22 @@
     "exec_date": "2026-12-18",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:17",
-    "intraday_last_hm": "10:17",
+    "intraday_last_hm": "11:13",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 2,
+    "intraday_hit_count": 4,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
         "code": "002969",
         "name": "嘉美包装",
         "close": 8.86,
-        "score": 88.6,
-        "final_score": 88.6,
+        "score": 88.7,
+        "final_score": 88.7,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 3.34,
+        "turnover_pct": 3.57,
         "pos_250": 17.8,
         "gain60": 17.0,
-        "udv10": 1.36,
+        "udv10": 1.39,
         "stop_hard_px": 8.38,
         "exit_mode": "M4",
         "hist_dark_audit": {
@@ -161,7 +243,7 @@
     "sys2_cond_ids": [
       "COND_F05_LOCK"
     ],
-    "sys2_score": 88.6
+    "sys2_score": 88.7
   },
   {
     "code": "603266",
@@ -185,10 +267,10 @@
     "sys2_signal_close": 15.47,
     "pool_cohort": "TODAY_T0",
     "exec_date": "2026-12-18",
-    "intraday_status": "ACTIVE",
+    "intraday_status": "OLD",
     "intraday_first_hm": "10:17",
     "intraday_last_hm": "10:17",
-    "intraday_dropped_hm": "",
+    "intraday_dropped_hm": "11:13",
     "intraday_hit_count": 1
   },
   {
