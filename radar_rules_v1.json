@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP8_COPY_SNAPSHOT_AND_CROSS_MODULE_LINKAGE",
-  "updated_at": "2026-12-17 11:38:00 CST",
+  "version": "V2.0_STEP9_1_DOCTOR_RADAR_BIDIRECTIONAL_LINK",
+  "updated_at": "2026-12-17 11:58:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -47,26 +47,32 @@
     "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme/overlay/eventCount unchanged",
     "watchlist_micro_round_robin": "1 non-focused stock per 4s tick hydrated via 52s-throttled IDB minute cache + 0ms memory tail-stitching"
   },
+  "cross_module_bidirectional_bridge_v2": {
+    "step_9_1_doctor_bridge": {
+      "entry_points_in_doctor": [
+        "Top sticky header glowing pill: 📡 主力雷达 (openFlowRadarFromDoctor)",
+        "Hero decision cockpit cross-module quick bar: 📡 盯主力意图&四猎手分时 / 🏠 主驾驶舱 / 📒 实盘分账本 / 🔭 5日追踪池 / 🌐 东财盘口",
+        "Right-side holding SW3 guard bar: 📡 带成本盯主力分时 ↗ (syncs #holdCostInp directly to DWL_FLOW_RADAR_HOLD_COST_V1)",
+        "Quick-picks bar: auto-surfaces 📡 雷达焦点 (DWL_RADAR_LAST_FOCUS_CODE) and radar custom stocks (DWL_FLOW_RADAR_CUSTOM_V1)"
+      ],
+      "non_mainboard_guardrail": "When StockDoctor is viewing 300/688/BSE/ST stocks, openFlowRadarFromDoctor gracefully notifies that FlowRadar V2.0 is SH/SZ Mainboard non-ST exclusive and opens the mainboard radar pool using last mainboard focus instead of passing an invalid code",
+      "holding_cost_sync": "Bidirectional localStorage sync across DWL_FLOW_RADAR_HOLD_COST_V1, dwl_forward_journal_cache_v45, DWL_V314_SOLD_TOMB, and URL ?cost="
+    },
+    "step_9_2_forward_bridge": "Planned next: forward_tracker.py + docs/forward.html dual-end radar linkage",
+    "step_9_3_cockpit_bridge": "Planned next: dashboard_template.html sticky bar + right rail + detailModal radar linkage"
+  },
   "tactical_share_and_cross_module_v2": {
-    "one_tap_focus_copy": "copyFocusBattleBrief() -> structured clipboard brief (quote + intent + 4-source flow audit + chip space RR + SW3 discipline + intraday inflection replay)",
-    "multi_mode_export_center": "openRadarCopyModal() -> 4 modes (focus_full / pool_full / alerts_only / pure_6digit_codes) + .TXT download",
-    "hd_canvas_battle_card": "exportFocusBattleCard() -> zero-CDN 2x Retina native Canvas composition embedding ECharts getDataURL(pixelRatio:2) + AndroidBridge.saveBase64Image gallery integration + WeChat long-press preview modal",
-    "cross_module_quick_bar": [
-      "index.html (V48.0 Main Cockpit with DWL_RADAR_LAST_FOCUS_CODE handoff)",
-      "doctor.html?code=&mode=general (300d CYQ & 5-dim 100pt deep diagnosis)",
-      "doctor.html?code=&mode=strategy (V48.0 Pure 3-Line gates & 4-chart 12-word verification)",
-      "doctor.html?code=&mode=hold&cost= (SW3/SW2 mechanical holding guard)",
-      "forward.html?tab=ledger / watch5d (Live permanent ledger & 5-day rolling tracker + automatic dwl_forward_journal_cache_v45 & DWL_V314_SOLD_TOMB hydration)",
-      "In-radar instant holding cost setter (DWL_FLOW_RADAR_HOLD_COST_V1) with clickable SW3 order-price pills (+3.5% / +7.0% / -3.0% / -6.5%)"
-    ]
+    "one_tap_focus_copy": "copyFocusBattleBrief() -> structured clipboard brief",
+    "multi_mode_export_center": "openRadarCopyModal() -> 4 modes + .TXT download",
+    "hd_canvas_battle_card": "exportFocusBattleCard() -> zero-CDN 2x Retina native Canvas composition"
   },
   "tri_chart_visual_overlays_v2": {
     "toggle_button": "#btnSpaceOverlay (📐 空间&猎手图层:开/关)",
-    "smart_y_axis_anchor_framing": "auto-frames causal resPx within <=4.6% and MA5/MA10/holdCost within <=3.8% (clamped to mainboard +-10.3% limits)"
+    "smart_y_axis_anchor_framing": "auto-frames causal resPx within <=4.6% and MA5/MA10/holdCost within <=3.8%"
   },
   "hunter_deck_ui_v2": {
     "layout": "Desktop 1x4 horizontal deck / Mobile <=860px true 2x2 grid + sticky-bar 1-tap All-4 combo trigger",
-    "drawer_linkage": "7-tab in-drawer instant switcher (all4 / auction / open_v / bulldozer / coiled_break / ignite / pry) + reqSeq race-guard + 1-click batch add to radar + rescan telemetry"
+    "drawer_linkage": "7-tab in-drawer instant switcher + reqSeq race-guard + 1-click batch add to radar"
   },
   "hunters_v2": {
     "chip_space_ruler": {

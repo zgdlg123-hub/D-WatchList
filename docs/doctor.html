@@ -160,6 +160,46 @@ html[data-theme="smartisan_os"] .top-shell {
   font-size: 11.2px; font-weight: 800; padding: 5px 9px; border-radius: 8px; cursor: pointer;
 }
 .btn-ghost:hover { border-color: var(--border-hi); color: var(--txt-1); }
+.btn-radar-top {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16));
+  color: #6ee7b7; border: 1.2px solid rgba(52, 211, 153, 0.58);
+  font-size: 11.4px; font-weight: 900; padding: 5px 10px; border-radius: 8px;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.btn-radar-top:hover { border-color: var(--gold); color: var(--gold-2); }
+html[data-theme="apple_ios"] .btn-radar-top, html[data-theme="capybara_lulu"] .btn-radar-top, html[data-theme="smartisan_os"] .btn-radar-top {
+  color: #065f46; background: #dcfce7; border-color: #34d399;
+}
+.qchip.radar-focus { border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; background: rgba(16, 185, 129, 0.12); }
+html[data-theme="apple_ios"] .qchip.radar-focus, html[data-theme="capybara_lulu"] .qchip.radar-focus, html[data-theme="smartisan_os"] .qchip.radar-focus {
+  color: #065f46; background: #dcfce7;
+}
+.doc-cross-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border-sub);
+}
+.dcb-left { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.dcb-chip {
+  text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
+  padding: 3.5px 8.5px; border-radius: 7px; font-size: 10.8px; font-weight: 800;
+  background: var(--inset); color: var(--txt-2); border: 1px solid var(--border);
+  cursor: pointer; white-space: nowrap; transition: border-color .12s, color .12s;
+}
+.dcb-chip:hover { border-color: var(--gold); color: var(--gold-2); }
+.dcb-chip.radar-hi {
+  border-color: rgba(52, 211, 153, 0.62); color: #6ee7b7;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.12));
+}
+.dcb-chip.radar-muted {
+  border-color: var(--border-sub); color: var(--txt-3); background: var(--inset);
+}
+.dcb-chip.gold { border-color: rgba(248, 207, 92, 0.52); color: var(--gold-2); background: rgba(248, 207, 92, 0.11); }
+html[data-theme="apple_ios"] .dcb-chip.radar-hi, html[data-theme="capybara_lulu"] .dcb-chip.radar-hi, html[data-theme="smartisan_os"] .dcb-chip.radar-hi {
+  color: #065f46; background: #dcfce7; border-color: #34d399;
+}
+html[data-theme="apple_ios"] .dcb-chip.gold, html[data-theme="capybara_lulu"] .dcb-chip.gold, html[data-theme="smartisan_os"] .dcb-chip.gold {
+  color: #92400e; background: #fef3c7;
+}
 
 /* Search & Mode Row */
 .search-row {
@@ -408,7 +448,7 @@ details.fold-card summary::-webkit-details-marker { display: none; }
         <span class="ver-pill">V1.3 · 底仓缓存秒开版</span><span id="docCacheBadge" class="ver-pill" style="background:rgba(56,189,248,0.13);border-color:rgba(56,189,248,0.42);color:var(--blue);cursor:pointer;" onclick="forceRebuildCurrentStock()" title="点击可强制清空该股本机缓存并重拉260日全量K线">⚡ 本机底仓引擎就绪</span>
       </div>
       <div class="top-acts">
-        <button type="button" class="btn-ghost" onclick="location.href='./radar.html'+(APP.code?'?code='+encodeURIComponent(APP.code):'')">📡 实时资金雷达</button><button type="button" class="btn-ghost" onclick="refreshCurrentStock(false)">🔄 实时刷新</button>
+        <button type="button" class="btn-radar-top" id="btnTopGoRadar" onclick="openFlowRadarFromDoctor()" title="携带当前主板股票与持仓成本锚直达 FlowRadar V2.0 主力意图实时雷达">📡 主力雷达 ↗</button><button type="button" class="btn-ghost" onclick="refreshCurrentStock(false)">🔄 实时刷新</button>
         <a class="btn-back" href="./index.html">← 返回驾驶舱</a>
       </div>
     </div>
@@ -474,6 +514,248 @@ function copyVal(val, lbl) {
     showToast("📌 " + lbl + "：" + txt);
   }
 }
+// ==================== V1.4 × FlowRadar V2.0 跨舱双向联动与成本锚同步桥 ====================
+const RADAR_MAINBOARD_RE = /^(600|601|603|605|000|001|002|003)\d{3}$/;
+const STORAGE_RADAR_HOLD_COST_KEY = "DWL_FLOW_RADAR_HOLD_COST_V1";
+const STORAGE_RADAR_LAST_CODE_KEY = "DWL_RADAR_LAST_FOCUS_CODE";
+const STORAGE_RADAR_LAST_TS_KEY = "DWL_RADAR_LAST_FOCUS_TS";
+const STORAGE_RADAR_CUSTOM_KEY = "DWL_FLOW_RADAR_CUSTOM_V1";
+
+function isRadarEligibleMainboard(code, name) {
+  const c = String(code || "").trim();
+  if (!RADAR_MAINBOARD_RE.test(c)) return false;
+  const nm = String(name || "").toUpperCase().replace(/\s+/g, "");
+  if (nm && (nm.includes("ST") || nm.includes("退"))) return false;
+  return true;
+}
+
+function recordDoctorCrossHandoff(code) {
+  const c = String(code || APP.code || "").trim();
+  if (!/^\d{6}$/.test(c)) return;
+  try {
+    localStorage.setItem("DWL_DOCTOR_LAST_CODE", c);
+    if (isRadarEligibleMainboard(c, APP.cur && APP.cur.snap ? APP.cur.snap.name : "")) {
+      localStorage.setItem(STORAGE_RADAR_LAST_CODE_KEY, c);
+      localStorage.setItem(STORAGE_RADAR_LAST_TS_KEY, String(Date.now()));
+    }
+  } catch (_) {}
+}
+
+function resolveCrossModuleHoldCostForDoc(code, poolRow) {
+  const c = String(code || "").trim();
+  if (!/^\d{6}$/.test(c)) return 0;
+  let tombs = {};
+  try { tombs = JSON.parse(localStorage.getItem("DWL_V314_SOLD_TOMB") || "{}") || {}; } catch (_) {}
+  try {
+    const rMap = JSON.parse(localStorage.getItem(STORAGE_RADAR_HOLD_COST_KEY) || "{}");
+    if (rMap && typeof rMap === "object" && Object.prototype.hasOwnProperty.call(rMap, c)) {
+      const rv = Number(rMap[c]);
+      if (rv > 0 && isFinite(rv)) return rv;
+      if (rv === 0) return 0;
+    }
+  } catch (_) {}
+  if (tombs[c]) return 0;
+  try {
+    const fwdArr = JSON.parse(localStorage.getItem("dwl_forward_journal_cache_v45") || "null");
+    if (Array.isArray(fwdArr)) {
+      const hit = fwdArr.find(x => x && x.status === "OPEN" && !x.is_test && String(x.code || "").trim() === c && Number(x.buy_price) > 0);
+      if (hit) return Number(hit.buy_price);
+    }
+  } catch (_) {}
+  try {
+    const hMap = JSON.parse(localStorage.getItem("DWL_V314_LOCAL_HOLD") || "{}");
+    if (hMap && hMap[c] && !hMap[c].sold && !hMap[c].cleared && Number(hMap[c].cost) > 0) {
+      return Number(hMap[c].cost);
+    }
+  } catch (_) {}
+  if (poolRow && Number(poolRow.hold_cost) > 0) return Number(poolRow.hold_cost);
+  return 0;
+}
+
+function syncHoldCostFromDocToRadar(code, costVal) {
+  const c = String(code || "").trim();
+  if (!RADAR_MAINBOARD_RE.test(c)) return;
+  try {
+    const mp = JSON.parse(localStorage.getItem(STORAGE_RADAR_HOLD_COST_KEY) || "{}") || {};
+    mp[c] = costVal > 0 ? Math.round(Number(costVal) * 1000) / 1000 : 0;
+    localStorage.setItem(STORAGE_RADAR_HOLD_COST_KEY, JSON.stringify(mp));
+  } catch (_) {}
+}
+
+function getEffectiveDocCostNow(code) {
+  const c = String(code || APP.code || "").trim();
+  if (c === APP.code && APP.holdCost > 0) return APP.holdCost;
+  if (APP.cur && APP.cur.snap && APP.cur.snap.code === c && APP.cur.holdGuard && APP.cur.holdGuard.cost > 0) {
+    return APP.cur.holdGuard.cost;
+  }
+  const pr = APP.poolRows.find(x => String(x.code || "").trim() === c) || null;
+  return resolveCrossModuleHoldCostForDoc(c, pr);
+}
+
+function getRecentRadarMainboardCode() {
+  try {
+    const rc = String(localStorage.getItem(STORAGE_RADAR_LAST_CODE_KEY) || "").trim();
+    const ts = Number(localStorage.getItem(STORAGE_RADAR_LAST_TS_KEY) || "0");
+    if (RADAR_MAINBOARD_RE.test(rc) && (!ts || (Date.now() - ts) < 36 * 3600 * 1000)) return rc;
+  } catch (_) {}
+  return "";
+}
+
+function openFlowRadarFromDoctor(optCode) {
+  const c = String(optCode || APP.code || "").trim();
+  const snapName = (APP.cur && APP.cur.snap && APP.cur.snap.code === c) ? APP.cur.snap.name : "";
+  const bInfo = c ? getBoardInfo(c, snapName) : null;
+  if (c && isRadarEligibleMainboard(c, snapName)) {
+    recordDoctorCrossHandoff(c);
+    const cost = getEffectiveDocCostNow(c);
+    let url = "./radar.html?code=" + encodeURIComponent(c);
+    if (cost > 0) url += "&cost=" + encodeURIComponent(cost);
+    location.href = url;
+    return;
+  }
+  const fallbackMain = getRecentRadarMainboardCode();
+  const targetUrl = fallbackMain ? ("./radar.html?code=" + encodeURIComponent(fallbackMain)) : "./radar.html";
+  if (c && bInfo) {
+    showToast("ℹ️ 主力雷达 V2.0 专攻沪深主板非ST（当前为" + bInfo.name + "），正在打开主板雷达监控池…");
+    setTimeout(() => { location.href = targetUrl; }, 520);
+  } else {
+    location.href = targetUrl;
+  }
+}
+
+function buildDoctorCrossModuleBarHtml(d) {
+  const c = String((d && d.snap && d.snap.code) || APP.code || "").trim();
+  const nm = String((d && d.snap && d.snap.name) || "");
+  if (!c) return "";
+  const isMainOk = isRadarEligibleMainboard(c, nm);
+  const cost = APP.holdCost > 0 ? APP.holdCost : (d && d.holdGuard && d.holdGuard.cost > 0 ? d.holdGuard.cost : 0);
+  const mainCockpitUrl = "./index.html?code=" + encodeURIComponent(c) + "#code=" + encodeURIComponent(c);
+  const fwdLedgerUrl = "./forward.html?tab=ledger&code=" + encodeURIComponent(c);
+  const fwd5dUrl = "./forward.html?tab=watch5d&code=" + encodeURIComponent(c);
+  const emPrefix = getTxPrefix(c);
+  const emUrl = "https://quote.eastmoney.com/" + emPrefix + c + ".html";
+
+  const radarBtnHtml = isMainOk
+    ? ('<button type="button" class="dcb-chip radar-hi" onclick="openFlowRadarFromDoctor(\'' + esc(c) + '\')">📡 盯主力意图 & 四猎手分时' + (cost > 0 ? ' (带成本' + cost.toFixed(2) + ')' : '') + ' ↗</button>')
+    : ('<button type="button" class="dcb-chip radar-muted" onclick="openFlowRadarFromDoctor(\'' + esc(c) + '\')" title="FlowRadar V2.0 严格锁定沪深主板非ST，点击进入主板雷达池">🛡️ 主力雷达仅限主板(进主板池 ↗)</button>');
+
+  return '<div class="doc-cross-bar num">' +
+    '<div class="dcb-left">' +
+      '<span style="font-size:10.5px;font-weight:900;color:var(--gold-2);">🔗 跨舱直达：</span>' +
+      radarBtnHtml +
+      '<a class="dcb-chip gold" href="' + mainCockpitUrl + '" onclick="recordDoctorCrossHandoff(\'' + esc(c) + '\')">🏠 主驾驶舱</a>' +
+      '<a class="dcb-chip" href="' + fwdLedgerUrl + '" onclick="recordDoctorCrossHandoff(\'' + esc(c) + '\')">📒 实盘分账本</a>' +
+      '<a class="dcb-chip" href="' + fwd5dUrl + '" onclick="recordDoctorCrossHandoff(\'' + esc(c) + '\')">🔭 5日追踪池</a>' +
+      '<a class="dcb-chip" href="' + emUrl + '" target="_blank" rel="noopener">🌐 东财盘口 ↗</a>' +
+    '</div>' +
+    (isMainOk && APP.mode !== "hold" ? ('<button type="button" class="dcb-chip" onclick="switchDoctorMode(\'hold\')">💼 ' + (cost > 0 ? ('SW3守护(' + cost.toFixed(2) + ')') : '测算持仓止盈损') + '</button>') : '') +
+  '</div>';
+}
+
+function syncTopRadarBtnUi(d) {
+  const btn = document.getElementById("btnTopGoRadar");
+  if (!btn || !d || !d.snap) return;
+  const c = String(d.snap.code || "").trim();
+  const nm = String(d.snap.name || c).trim();
+  if (isRadarEligibleMainboard(c, nm)) {
+    const cost = APP.holdCost > 0 ? APP.holdCost : (d.holdGuard && d.holdGuard.cost > 0 ? d.holdGuard.cost : 0);
+    btn.textContent = "📡 主力雷达(" + nm + (cost > 0 ? "·带成本" : "") + ") ↗";
+    btn.style.opacity = "1";
+  } else {
+    btn.textContent = "📡 主板雷达池(当前非主板) ↗";
+    btn.style.opacity = "0.86";
+  }
+}
+
+function clearDocHoldCost() {
+  APP.holdCost = 0;
+  if (APP.code) syncHoldCostFromDocToRadar(APP.code, 0);
+  const inp = document.getElementById("holdCostInp");
+  if (inp) inp.value = "";
+  try { history.replaceState(null, "", "?code=" + encodeURIComponent(APP.code) + "&mode=" + encodeURIComponent(APP.mode)); } catch (_) {}
+  if (APP.cur) {
+    const cleanRow = APP.cur.poolRow ? Object.assign({}, APP.cur.poolRow, { hold_cost: 0 }) : null;
+    APP.cur = analyzeFullStock(APP.cur.snap, APP.cur.bars, APP.cur.benchBars, APP.cur.curve30, APP.cur.fsData, cleanRow);
+    renderApp();
+  }
+  showToast("🧹 已清除该股本机持仓成本锚（已同步至主力雷达）");
+}
+
+function injectRadarCrossQuickPicks(items, seen) {
+  const nameByCode = {};
+  (APP.poolRows || []).forEach(r => {
+    const rc = String((r && r.code) || "").trim();
+    if (rc && r.name) nameByCode[rc] = String(r.name).trim();
+  });
+  try {
+    const customs = JSON.parse(localStorage.getItem(STORAGE_RADAR_CUSTOM_KEY) || "[]");
+    if (Array.isArray(customs)) {
+      customs.forEach(it => {
+        const cc = String((it && it.code) || "").trim();
+        if (cc && it.name && it.name !== cc) nameByCode[cc] = String(it.name).trim();
+      });
+    }
+  } catch (_) {}
+  try {
+    const fwdArr = JSON.parse(localStorage.getItem("dwl_forward_journal_cache_v45") || "null");
+    if (Array.isArray(fwdArr)) {
+      fwdArr.forEach(it => {
+        const fc = String((it && it.code) || "").trim();
+        if (fc && it.name && it.name !== fc) nameByCode[fc] = String(it.name).trim();
+      });
+    }
+  } catch (_) {}
+
+  const lastRadar = getRecentRadarMainboardCode();
+  if (lastRadar && !seen.has(lastRadar)) {
+    seen.add(lastRadar);
+    items.push({
+      code: lastRadar,
+      label: "📡 雷达焦点 " + (nameByCode[lastRadar] || lastRadar),
+      cls: "radar-focus"
+    });
+  }
+
+  // Surface live OPEN holdings from forward ledger / radar cost map
+  let tombs = {};
+  try { tombs = JSON.parse(localStorage.getItem("DWL_V314_SOLD_TOMB") || "{}") || {}; } catch (_) {}
+  try {
+    const rMap = JSON.parse(localStorage.getItem(STORAGE_RADAR_HOLD_COST_KEY) || "{}") || {};
+    Object.keys(rMap).slice(0, 3).forEach(hc => {
+      if (Number(rMap[hc]) > 0 && /^\d{6}$/.test(hc) && !seen.has(hc)) {
+        seen.add(hc);
+        items.push({ code: hc, label: "💼 " + (nameByCode[hc] || hc), cls: "hold" });
+      }
+    });
+  } catch (_) {}
+  try {
+    const fwdArr = JSON.parse(localStorage.getItem("dwl_forward_journal_cache_v45") || "null");
+    if (Array.isArray(fwdArr)) {
+      fwdArr.filter(x => x && x.status === "OPEN" && !x.is_test && Number(x.buy_price) > 0).slice(0, 3).forEach(x => {
+        const fc = String(x.code || "").trim();
+        if (/^\d{6}$/.test(fc) && !tombs[fc] && !seen.has(fc)) {
+          seen.add(fc);
+          items.push({ code: fc, label: "💼 " + (x.name || nameByCode[fc] || fc), cls: "hold" });
+        }
+      });
+    }
+  } catch (_) {}
+
+  // Surface up to 3 custom mainboard stocks watched in FlowRadar
+  try {
+    const customs = JSON.parse(localStorage.getItem(STORAGE_RADAR_CUSTOM_KEY) || "[]");
+    if (Array.isArray(customs)) {
+      customs.slice(0, 3).forEach(it => {
+        const cc = String((it && it.code) || "").trim();
+        if (isRadarEligibleMainboard(cc, it && it.name) && !seen.has(cc)) {
+          seen.add(cc);
+          items.push({ code: cc, label: "📡 " + ((it.name && it.name !== cc) ? it.name : (nameByCode[cc] || cc)), cls: "radar-focus" });
+        }
+      });
+    }
+  } catch (_) {}
+}
+
 function getBoardInfo(code, name) {
   const c = String(code || "").trim();
   const nm = String(name || "").toUpperCase();
@@ -1623,7 +1905,7 @@ function renderApp() {
         <div class="hold-bar">
           <span><b>💼 买入成本价(元)：</b></span>
           <input id="holdCostInp" type="number" step="0.01" value="${esc(holdCostVal)}" placeholder="输入成本价">
-          <button type="button" class="btn-go" style="height:30px;padding:0 12px;font-size:11.6px;" onclick="applyHoldCost()">重算止盈止损</button>
+          <button type="button" class="btn-go" style="height:30px;padding:0 12px;font-size:11.6px;" onclick="applyHoldCost()">重算止盈止损</button>${hg ? '<button type="button" class="btn-ghost" style="height:30px;padding:0 9px;font-size:11px;" onclick="clearDocHoldCost()">🧹 清成本</button>' : ''}${isRadarEligibleMainboard(d.snap.code, d.snap.name) ? ('<button type="button" class="btn-radar-top" style="height:30px;padding:0 10px;font-size:11.2px;" onclick="openFlowRadarFromDoctor(\'' + esc(d.snap.code) + '\')">📡 带成本盯主力分时 ↗</button>') : ''}
           ${hg ? ('<span class="num" style="font-weight:900;color:' + (hg.pnl >= 0 ? 'var(--up)' : 'var(--dn)') + ';">当前浮盈：' + (hg.pnl >= 0 ? '+' : '') + hg.pnl.toFixed(2) + '%</span>') : '<span style="color:var(--txt-3);">填入成本价立即生成全套机械守护线</span>'}
         </div>
         ${hg ? `
@@ -1687,6 +1969,7 @@ function renderApp() {
           <div class="temp-pill">大盘温度：${esc(APP.marketTemp.label)} (仓位×${APP.marketTemp.mult})</div>
         </div>
       </div>
+      ${buildDoctorCrossModuleBarHtml(d)}
       <div class="risk-4">
         <div class="r4-box" onclick="copyVal('${d.risk4.buyLo.toFixed(2)}~${d.risk4.buyHi.toFixed(2)}','参考低吸区')">
           <div class="r4-k">🟢 参考低吸支撑区（点复制）</div>
@@ -1758,7 +2041,7 @@ function renderApp() {
   `;
 
   renderMainTopChart();
-  renderChipPeakChart(cyqActive);
+  syncTopRadarBtnUi(d); renderChipPeakChart(cyqActive);
   if (APP.mode === "general") {
     renderVolAndFlowCharts();
     renderRsChart();
@@ -2123,7 +2406,7 @@ function applyHoldCost() {
   if (!(v > 0)) return showToast("⚠️ 请输入有效的买入成本价");
   APP.holdCost = v;
   if (APP.cur) {
-    APP.cur = analyzeFullStock(APP.cur.snap, APP.cur.bars, APP.cur.benchBars, APP.cur.curve30, APP.cur.fsData, APP.cur.poolRow);
+    syncHoldCostFromDocToRadar(APP.code, v); try { history.replaceState(null, "", "?code=" + encodeURIComponent(APP.code) + "&mode=" + encodeURIComponent(APP.mode) + "&cost=" + encodeURIComponent(v)); } catch (_) {} APP.cur = analyzeFullStock(APP.cur.snap, APP.cur.bars, APP.cur.benchBars, APP.cur.curve30, APP.cur.fsData, APP.cur.poolRow);
     renderApp();
   }
 }
@@ -2143,7 +2426,7 @@ async function diagnoseCode(code, optCost, forceFullNet) {
   if (optCost != null && Number(optCost) > 0) APP.holdCost = Number(optCost);
   else {
     const pr = APP.poolRows.find(x => String(x.code || "").trim() === c);
-    APP.holdCost = (pr && Number(pr.hold_cost) > 0) ? Number(pr.hold_cost) : 0;
+    APP.holdCost = resolveCrossModuleHoldCostForDoc(c, pr);
   }
   const inp = document.getElementById("codeInput");
   if (inp) inp.value = c;
@@ -2169,7 +2452,7 @@ async function diagnoseCode(code, optCost, forceFullNet) {
     }
     const poolRow = APP.poolRows.find(x => String(x.code || "").trim() === c) || null;
     const _tCalc0 = performance.now(); APP.cur = analyzeFullStock(snap, bars, benchBars, curve30, fsData, poolRow, kPack ? kPack.preBase : null); const _calcMs = Math.max(1, Math.round(performance.now() - _tCalc0));
-    try { history.replaceState(null, "", "?code=" + encodeURIComponent(c) + "&mode=" + encodeURIComponent(APP.mode)); } catch (_) {} setTimeout(() => updateDocCacheBadge(Boolean(kPack && kPack.fromCache), _calcMs), 0);
+    recordDoctorCrossHandoff(c); try { history.replaceState(null, "", "?code=" + encodeURIComponent(c) + "&mode=" + encodeURIComponent(APP.mode) + (APP.holdCost > 0 ? ("&cost=" + encodeURIComponent(APP.holdCost)) : "")); } catch (_) {} setTimeout(() => updateDocCacheBadge(Boolean(kPack && kPack.fromCache), _calcMs), 0);
     renderApp();
   } catch (e) {
     document.getElementById("appMain").innerHTML = '<div class="loading-mask" style="color:var(--up);">❌ 诊断过程异常：' + esc((e && e.message) || e) + '</div>';
@@ -2205,7 +2488,7 @@ function renderQuickPicks() {
   if (!el) return;
   const items = [];
   const seen = new Set();
-  APP.poolRows.filter(r => Number(r.hold_cost || 0) > 0).slice(0, 4).forEach(r => {
+  injectRadarCrossQuickPicks(items, seen); APP.poolRows.filter(r => Number(r.hold_cost || 0) > 0).slice(0, 4).forEach(r => {
     seen.add(r.code);
     items.push({ code: r.code, label: "💼 " + r.name, cls: "hold" });
   });
@@ -2276,7 +2559,7 @@ async function bootDoctor() { gcDocIdbOldRecords();
   }
   const qCost = parseFloat(sp.get("cost") || "0");
   const qCode = (sp.get("code") || "").trim();
-  const defCode = /^\d{6}$/.test(qCode) ? qCode : ((APP.poolRows[0] && APP.poolRows[0].code) || "002497");
+  const defCode = /^\d{6}$/.test(qCode) ? qCode : (getRecentRadarMainboardCode() || (APP.poolRows[0] && APP.poolRows[0].code) || "002497");
   renderQuickPicks();
   diagnoseCode(defCode, qCost > 0 ? qCost : null);
 }
