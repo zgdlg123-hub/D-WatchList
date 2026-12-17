@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP9_2_FORWARD_LEDGER_RADAR_DUAL_SYNC",
-  "updated_at": "2026-12-17 12:06:00 CST",
+  "version": "V2.0_STEP9_3_COCKPIT_GLOBAL_RADAR_BRIDGE",
+  "updated_at": "2026-12-17 12:48:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -63,7 +63,41 @@
       ],
       "holding_cost_sync": "Edits/deletions/hydrations in forward.html automatically sync dwl_forward_journal_cache_v45 and DWL_FLOW_RADAR_HOLD_COST_V1"
     },
-    "step_9_3_cockpit_bridge": "Planned next: dashboard_template.html sticky bar + right rail + detailModal radar linkage"
+    "step_9_3_cockpit_bridge": {
+      "synced_files": [
+        "dashboard_template.html (compiled via watch_dashboard.py -> docs/index.html)",
+        "radar_rules_v1.json"
+      ],
+      "purged_legacy_v1_entries": [
+        "Position A (#v476StickyDualBar .v476-act-pills): merged duplicate 📡 资金雷达 + 📡 主力雷达 V1.0 links into #btnTopFlowRadar",
+        "Position B (#diagStudioBox .dsb-acts-r): merged duplicate 📡 实时资金雷达 ↗ + 📡 主力雷达 ↗ V1.0 links into #btnDiagFlowRadar",
+        "Position C (#moreDrawerBg .more-grid): updated to FlowRadar V2.0 沪深主板非ST·四猎手分时 smart trigger",
+        "Position D (.v384-bc-em-link.radar): upgraded diag batch cards to openFlowRadarFromCockpit(code, 'diag')"
+      ],
+      "cockpit_to_radar_bridge": {
+        "entry_fn": "openFlowRadarFromCockpit(optCode, fromScope)",
+        "priority_chain": [
+          "1. explicit optCode (validated SH/SZ mainboard non-ST)",
+          "2. active detailModal stock OPEN_CODE",
+          "3. AI Command Center selected stock AI_CMD_SELECTED_CODE when AI_CMD_OPEN",
+          "4. Diag Studio checked/first mainboard stock when fromScope==='diag' or ACTIVE_ROOM==='diag'",
+          "5. recent radar focus DWL_RADAR_LAST_FOCUS_CODE",
+          "6. first active mainboard holding"
+        ],
+        "new_entries": [
+          "#rrRadarBtn in #v473RightRail between #rrDiagBtn and .rr-sep",
+          "📡 盯主力 ↗ in #detailModal (.ds-head-acts)",
+          "📡 盯主力 in AI Command Center (renderAiCmdFactorPane + .ac-win-r topbar)",
+          "📡 盯主力 in #topHoldingsWrap active holdings header"
+        ],
+        "realtime_cost_sync": "saveHolding, confirmSellAndRemove, clearHoldingMistake, and cloud holdings.json hydration sync DWL_FLOW_RADAR_HOLD_COST_V1"
+      },
+      "incoming_cockpit_fast_locate": {
+        "entry_fn": "checkIncomingCodeFocusFromCrossModule()",
+        "url_contract": "./index.html?code=XXXXXX#code=XXXXXX",
+        "behavior": "cleans URL via history.replaceState; opens openStockDetail immediately if in STATE.rows, otherwise constructs ephemeral watch row + hydrateStockLocalFast(code, false) then opens detailModal without interfering with #dwl_lw="
+      }
+    }
   },
   "tactical_share_and_cross_module_v2": {
     "one_tap_focus_copy": "copyFocusBattleBrief() -> structured clipboard brief",

@@ -7453,6 +7453,25 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.quote {
 }
 </style>
 <style id="v484RadarFusionCss">
+.v484-radar-link { cursor: pointer; }
+html[data-theme="apple_ios"] .v484-radar-link,
+html[data-theme="capybara_lulu"] .v484-radar-link,
+html[data-theme="smartisan_os"] .v484-radar-link {
+  color: #065f46 !important;
+  background: #dcfce7 !important;
+  border-color: #4ade80 !important;
+}
+.rr-btn.rr-radar-btn {
+  color: #6ee7b7;
+  border-color: rgba(34, 229, 139, 0.34);
+  background: rgba(16, 185, 129, 0.11);
+}
+html[data-theme="apple_ios"] .rr-btn.rr-radar-btn,
+html[data-theme="capybara_lulu"] .rr-btn.rr-radar-btn {
+  color: #065f46;
+  background: #dcfce7;
+  border-color: #4ade80;
+}
 .v484-radar-chip {
   border-color: rgba(34, 229, 139, 0.58) !important;
   background: rgba(16, 185, 129, 0.14) !important;
@@ -7531,7 +7550,7 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.radar {
         <div class="v476-act-pills">
           <button type="button" class="top-chip upg-top-btn" id="btnV476QuickScreen" onclick="openScreenModal()" title="触发云端纯三线选股">🎯 选股</button>
           <button type="button" class="top-chip lw-fast-btn" id="btnSmartLw" onclick="goFetchSmartLaowang()" title="极速刷新明暗盘">⚡ 暗盘</button>
-          <a class="top-chip v482-doctor-chip" href="./radar.html" style="text-decoration:none;border-color:rgba(34,229,139,0.56) !important;background:rgba(16,185,129,0.14) !important;color:#6ee7b7 !important;" title="FlowRadar V1.0 全市场独立实时资金意图与盘口狙击雷达（免老王 · 3秒五档+东财逐分主力+自研拆单暗盘 · 跌停撬板/+8%点火/明拉暗出实时语音预警）">📡 资金雷达</a><a class="top-chip v484-radar-chip" href="./radar.html" style="text-decoration:none;" title="FlowRadar V1.0 独立全市场主力意图与盘口实时预警台（0老王依赖·东财四档+腾讯五档+合成暗盘·红盘诱多提前吹哨&深水真撬板实时提醒）">📡 主力雷达</a>
+          <button type="button" class="top-chip v484-radar-chip" id="btnTopFlowRadar" onclick="openFlowRadarFromCockpit()" title="FlowRadar V2.0 沪深主板非ST主力雷达（四猎手分时·真伪对账·带实盘成本秒跳）">📡 主力雷达</button>
             <a class="top-chip v482-doctor-chip" href="./doctor.html" style="text-decoration:none;" title="StockDoctor V1.2 全市场通用诊股终端（支持主板10cm/双创20cm/北交30cm · 30日曲线 · 历史筹码穿越）">🩺 全市场诊股</a>
           <a class="top-chip v481-ledger-chip" href="./forward.html?tab=ledger" style="text-decoration:none;" title="向前分账中心：实盘账本 × 战绩结算 × 5日追踪">📊 账本</a>
           <button type="button" class="top-chip" id="btnV476WinCopy" onclick="openWindowCopyModal(ACTIVE_ROOM || 'hold')" title="复制当前窗口(支持纯代码/名码/买带/详单)">📋 复制本窗</button>
@@ -7591,7 +7610,7 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.radar {
           <div class="dsb-acts-r">
             <button type="button" class="btn btn-green" onclick="goFetchDiagLaowang()">⚡ 刷本批暗盘</button>
             <button type="button" class="btn btn-gray" id="btnRefreshDiagCharts" onclick="refreshDiagStudioCharts()">🔄 重算筹码与主力</button>
-            <a class="btn btn-green" href="./radar.html" style="text-decoration:none;" title="打开 FlowRadar V1.0 独立实时资金意图与盘口狙击雷达（免老王 · 全水位撬板/点火/暗出预警）">📡 实时资金雷达 ↗</a><a class="btn btn-green" href="./radar.html" style="text-decoration:none;" title="打开 FlowRadar V1.0 独立全市场主力意图与盘口实时预警台">📡 主力雷达 ↗</a>
+            <button type="button" class="btn btn-green v484-radar-chip" id="btnDiagFlowRadar" onclick="openFlowRadarFromCockpit('', 'diag')" title="打开 FlowRadar V2.0 沪深主板非ST主力雷达（优先带当前勾选股或诊股池首只主板股直跳）">📡 主力雷达 ↗</button>
               <a class="btn btn-gold" href="./doctor.html" style="text-decoration:none;" title="打开 StockDoctor V1.2 全市场融合诊股终端（30日曲线/历史筹码穿越/五维拆解/RS对比）">🩺 V1.2全市场深诊 ↗</a>
           <button type="button" class="btn btn-blue" id="btnCloudDiagBatch" onclick="triggerDiagBatchCloudHydrate()">☁️ 云端补全本批</button>
           </div>
@@ -7633,6 +7652,9 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.radar {
     <button type="button" class="rr-btn" id="rrDiagBtn" onclick="v473RailNav('diag')" title="一键诊股">
       <span class="rr-ico">🩺</span><span class="rr-lbl">诊股</span><span class="rr-cnt" id="rrCntDiag">0</span>
     </button>
+    <button type="button" class="rr-btn rr-radar-btn" id="rrRadarBtn" onclick="openFlowRadarFromCockpit()" title="FlowRadar V2.0 主力雷达">
+      <span class="rr-ico">📡</span><span class="rr-lbl">雷达</span>
+    </button>
     <span class="rr-sep"></span>
     <button type="button" class="rr-btn rr-util" id="rrCopyBtn" onclick="openWindowCopyModal(ACTIVE_ROOM || 'hold')" title="复制当前窗口">
       <span class="rr-ico">📋</span><span class="rr-lbl">复制</span>
@@ -7663,7 +7685,7 @@ html[data-theme="smartisan_os"] .v384-bc-em-link.radar {
         <button class="mg-item" id="livePill" onclick="toggleAutoLive()"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>15秒自动刷</span></button>
         <button class="mg-item" onclick="closeMoreDrawer();openQuickUpdateModal()"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>暗盘+云重算</span></button>
         <button class="mg-item" onclick="closeMoreDrawer();openAlarmHealthModal()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>闹钟体检</span></button>
-        <a class="mg-item upgrade-hi" style="border-color:rgba(34,229,139,0.68);color:#6ee7b7;text-decoration:none;" href="./radar.html" onclick="closeMoreDrawer()"><span>📡 主力意图实时雷达（独立全市场·0老王依赖·诱多/暗吸/撬板秒警）</span></a>
+        <button type="button" class="mg-item upgrade-hi" style="border-color:rgba(34,229,139,0.68);color:#6ee7b7;" onclick="closeMoreDrawer();openFlowRadarFromCockpit()"><span>📡 主力意图实时雷达（FlowRadar V2.0 沪深主板非ST·四猎手分时）</span></button>
         <a class="mg-item" style="border-color:rgba(52,211,153,0.55);color:#6ee7b7;text-decoration:none;" href="./forward.html?tab=ledger" onclick="closeMoreDrawer()"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>向前分账·实盘账本</span></a>
         <a class="mg-item" style="border-color:rgba(248,207,92,0.55);color:var(--gold);text-decoration:none;" href="./forward.html?tab=settlement" onclick="closeMoreDrawer()"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg><span>向前分账·战绩结算</span></a>
         <a class="mg-item" style="text-decoration:none;" href="./forward.html?tab=watch5d" onclick="closeMoreDrawer()"><svg class="ui-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>向前分账·5日追踪</span></a>
@@ -14462,7 +14484,7 @@ function buildHoldingsBarV481(holds) {
       <div class="v481-hold-r" data-html2canvas-ignore="true">
         <button type="button" class="v481-add-hold-btn" onclick="openQuickAddHoldingModal()" title="手动记一笔已买股票（支持任意主板代码或名称）">➕ 记一笔持仓</button>
         <button type="button" class="v481-hold-sub-btn" onclick="openRealLedgerModal()" title="查看/修改/删除实盘交割账本">📒 账本</button>
-        ${list.length ? `<button type="button" class="v481-hold-sub-btn" onclick="copySectionStocks('holds')">📋 复制</button><button type="button" class="v481-hold-sub-btn" onclick="captureSectionScreenshot('topHoldingsWrap','holds')">📸 截图</button>` : ""}
+        ${list.length ? `<button type="button" class="v481-hold-sub-btn v484-radar-chip" onclick="openFlowRadarFromCockpit()" title="带实盘持仓均价跳入 FlowRadar V2.0 盯SW3纪律">📡 盯主力</button><button type="button" class="v481-hold-sub-btn" onclick="copySectionStocks('holds')">📋 复制</button><button type="button" class="v481-hold-sub-btn" onclick="captureSectionScreenshot('topHoldingsWrap','holds')">📸 截图</button>` : ""}
       </div>
     </div>
   `;
@@ -20599,7 +20621,7 @@ async function openStockDetail(code, viewSys, opts = {}) {
         <div class="ds-head-acts" data-html2canvas-ignore="true">
           <button type="button" class="ds-expand-btn" style="border-color:rgba(248,207,92,0.58);color:var(--gold);" onclick="openBrokerJumpModal(['${esc(c)}'],event)" title="一键跳转官方同花顺或通达信加自选">🚀 同花顺/通达信</button>
           <button type="button" class="ds-expand-btn bm-em" onclick="openEastmoneyStockData('${esc(c)}',event)" title="直达东财资金数据页">东财 ↗</button>
-          <a class="ds-expand-btn v484-radar-link" href="./radar.html?code=${encodeURIComponent(c)}${isH && Number(r.hold_cost || 0) > 0 ? '&cost=' + encodeURIComponent(Number(r.hold_cost)) : ''}" style="text-decoration:none;" title="进入独立全市场主力意图与盘口实时预警台">📡 主力雷达 ↗</a>
+          <button type="button" class="ds-expand-btn v484-radar-link" onclick="openFlowRadarFromCockpit('${esc(c)}')" title="一键带实盘成本跳入 FlowRadar V2.0 三联分时主力显微镜">📡 盯主力 ↗</button>
             <a class="ds-expand-btn v482-doc-link" href="./doctor.html?code=${encodeURIComponent(c)}&mode=${isH ? 'hold' : (isStandaloneDiag ? 'general' : 'strategy')}${isH && Number(r.hold_cost || 0) > 0 ? '&cost=' + encodeURIComponent(Number(r.hold_cost).toFixed(2)) : ''}" style="text-decoration:none;" title="在StockDoctor V1.2全市场诊股终端深度查看(含30日曲线/历史筹码穿越/五维拆解/RS对比)">🩺 V1.2深诊</a>
           <button type="button" class="ds-expand-btn" onclick="copySingleStockBrief('${esc(c)}')" title="一键复制该股详细简报">📋 复制</button>
           <button type="button" class="ds-top-shot ico-btn-in" id="btnDetailTopShot" onclick="captureDetailScreenshot()" title="一键截图">${uiIco("camera")}截图</button>
@@ -20940,6 +20962,7 @@ async function _origSaveHoldingV481() {
   const hMap = Object.assign({}, getLocalHoldMap());
   hMap[c] = { code: c, name, cost, peak, half: half > 0 ? half : null, date: (r && r.hold_date) || today, strategy_id: ep.strategy_id, exit_profile: ep, price: Number((r && r.price) || cost), change_pct: Number((r && r.change_pct) || 0), real_industry: (r && r.real_industry) || "", is_test: isTestHold, sold: false, cleared: false, saved_at: Date.now(), updated_at: nowFullHold };
   const lsSavedOk = saveLocalHoldMap(hMap);
+  syncSingleHoldCostToRadarV2(c, cost);
   // 同步写回回读校验：防浏览器隐身模式或存储配额满导致刷新丢失
   let persistedVerified = Boolean(lsSavedOk);
   try {
@@ -21032,6 +21055,7 @@ async function confirmSellAndRemove() {
   markSoldTombstone(c);
   const hMap = getLocalHoldMap();
   hMap[c] = { code: c, sold: true, cleared: true, sold_at: Date.now() };
+  syncSingleHoldCostToRadarV2(c, 0);
   saveLocalHoldMap(hMap);
   const lwMap = getLocalLwMap(); delete lwMap[c]; saveLocalLwMap(lwMap);
   try { if (typeof EARLY_RACE_MAP === "object" && EARLY_RACE_MAP) delete EARLY_RACE_MAP[c]; } catch (_) {}
@@ -21086,6 +21110,7 @@ async function clearHoldingMistake() {
   const c = EDIT_HOLD_CODE;
   const r = (STATE.rows || []).find(x => String(x.code).trim() === c);
   const hMap = getLocalHoldMap(); hMap[c] = { cleared: true }; saveLocalHoldMap(hMap);
+  syncSingleHoldCostToRadarV2(c, 0);
   if (r) { r.hold_cost = null; r.hold_peak = null; r.hold_half_sell_px = null; r.hold_date = null; }
   closeModal("holdModal");
   renderAll();
@@ -24926,7 +24951,7 @@ function _renderDiagBatchReportHtml(rows) {
             <span class="v384-bc-px">${it.px > 0 ? it.px.toFixed(2) : "--"} <span class="${chgCls}" style="font-size:12px;">(${it.chgStr})</span></span>
             <span class="v384-bc-sc">${esc(it.scoreTxt)}</span>
             <span class="v384-bc-grade ${toneCls}">${esc(it.tierTxt)}</span>
-            <a class="v384-bc-em-link radar" data-html2canvas-ignore="true" href="./radar.html?code=${esc(it.code)}" title="打开该股独立主力意图与实时盘口雷达">📡 盯主力 ↗</a><a class="v384-bc-em-link bm-em" data-html2canvas-ignore="true" href="${esc(it.emLinks.dataUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();if(window.AndroidBridge&&window.AndroidBridge.openExternalUrl){event.preventDefault();window.AndroidBridge.openExternalUrl(this.href);}" title="直达东方财富个股资金与数据页">东财数据 ↗</a><a class="v384-bc-em-link quote" data-html2canvas-ignore="true" href="${esc(it.emLinks.quoteUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();if(window.AndroidBridge&&window.AndroidBridge.openExternalUrl){event.preventDefault();window.AndroidBridge.openExternalUrl(this.href);}" title="直达东方财富个股行情与K线页">东财行情 ↗</a><button type="button" class="v34-fl-btn" data-html2canvas-ignore="true" style="padding:2px 7px;font-size:10px;" onclick="openStockDetail('${esc(it.code)}','sys1',{forceDiagMode:true})">看四图 ▸</button>
+            <button type="button" class="v384-bc-em-link radar" data-html2canvas-ignore="true" onclick="event.stopPropagation();openFlowRadarFromCockpit('${esc(it.code)}','diag')" title="带成本直跳 FlowRadar V2.0 该股三联分时主力雷达">📡 盯主力 ↗</button><a class="v384-bc-em-link bm-em" data-html2canvas-ignore="true" href="${esc(it.emLinks.dataUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();if(window.AndroidBridge&&window.AndroidBridge.openExternalUrl){event.preventDefault();window.AndroidBridge.openExternalUrl(this.href);}" title="直达东方财富个股资金与数据页">东财数据 ↗</a><a class="v384-bc-em-link quote" data-html2canvas-ignore="true" href="${esc(it.emLinks.quoteUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();if(window.AndroidBridge&&window.AndroidBridge.openExternalUrl){event.preventDefault();window.AndroidBridge.openExternalUrl(this.href);}" title="直达东方财富个股行情与K线页">东财行情 ↗</a><button type="button" class="v34-fl-btn" data-html2canvas-ignore="true" style="padding:2px 7px;font-size:10px;" onclick="openStockDetail('${esc(it.code)}','sys1',{forceDiagMode:true})">看四图 ▸</button>
           </div>
         </div>
         <div class="v384-bc-prices">
@@ -25331,6 +25356,272 @@ function applyManualLaowang() {
   if (!raw) return showToast("⚠️ 请先粘贴明暗盘数据", "warn", 2600);
   if (importLaowangLines(raw) > 0) closeModal("importModal");
   else showToast("⚠️ 未匹配到清单中的股票代码", "warn", 3200);
+}
+
+const RADAR_V2_MAINBOARD_RE = /^(600|601|603|605|000|001|002|003)\d{3}$/;
+const KEY_FLOW_RADAR_HOLD_COST = "DWL_FLOW_RADAR_HOLD_COST_V1";
+const KEY_RADAR_LAST_FOCUS_CODE = "DWL_RADAR_LAST_FOCUS_CODE";
+const KEY_RADAR_LAST_FOCUS_TS = "DWL_RADAR_LAST_FOCUS_TS";
+const KEY_FLOW_RADAR_CUSTOM = "DWL_FLOW_RADAR_CUSTOM_V1";
+
+function resolveCockpitStockNameForRadar(code, optName = "") {
+  const c = String(code || "").trim();
+  if (optName && String(optName).trim() && String(optName).trim() !== c) return String(optName).trim();
+  if (!c) return "";
+  const hitRow = ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []).find(x => String((x && x.code) || "").trim() === c);
+  if (hitRow && hitRow.name && String(hitRow.name).trim() !== c) return String(hitRow.name).trim();
+  const hMap = getLocalHoldMap();
+  if (hMap && hMap[c] && hMap[c].name && String(hMap[c].name).trim() !== c) return String(hMap[c].name).trim();
+  const curBatch = getDiagCurBatch();
+  if (curBatch && curBatch.map && curBatch.map[c] && curBatch.map[c].name && String(curBatch.map[c].name).trim() !== c) {
+    return String(curBatch.map[c].name).trim();
+  }
+  const wMap = getLocalWatchMap();
+  if (wMap && wMap[c] && wMap[c].name && String(wMap[c].name).trim() !== c) return String(wMap[c].name).trim();
+  try {
+    const customs = JSON.parse(localStorage.getItem(KEY_FLOW_RADAR_CUSTOM) || "[]");
+    if (Array.isArray(customs)) {
+      const ch = customs.find(it => String((it && it.code) || "").trim() === c);
+      if (ch && ch.name && String(ch.name).trim() !== c) return String(ch.name).trim();
+    }
+  } catch (_) {}
+  try {
+    const jArr = JSON.parse(localStorage.getItem("dwl_forward_journal_cache_v45") || "[]");
+    if (Array.isArray(jArr)) {
+      const jh = jArr.find(it => String((it && it.code) || "").trim() === c);
+      if (jh && jh.name && String(jh.name).trim() !== c) return String(jh.name).trim();
+    }
+  } catch (_) {}
+  return "";
+}
+
+function isFlowRadarMainboardV2(code, optName = "") {
+  const c = String(code || "").trim();
+  if (!RADAR_V2_MAINBOARD_RE.test(c)) return false;
+  const nm = resolveCockpitStockNameForRadar(c, optName).toUpperCase().replace(/\s+/g, "");
+  if (nm && (nm.includes("ST") || nm.includes("退"))) return false;
+  return true;
+}
+
+function resolveCockpitHoldCostForRadar(code) {
+  const c = String(code || "").trim();
+  if (!RADAR_V2_MAINBOARD_RE.test(c)) return 0;
+  const tombs = getSoldTombstones();
+  if (tombs && tombs[c]) return 0;
+  const hMap = getLocalHoldMap();
+  const loc = hMap ? hMap[c] : null;
+  if (loc && (loc.sold || loc.cleared)) return 0;
+  if (loc && Number(loc.cost) > 0) return Number(loc.cost);
+  const r = ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []).find(x => String((x && x.code) || "").trim() === c);
+  if (r && Number(r.hold_cost) > 0) return Number(r.hold_cost);
+  try {
+    const rMap = JSON.parse(localStorage.getItem(KEY_FLOW_RADAR_HOLD_COST) || "{}") || {};
+    if (Number(rMap[c]) > 0) return Number(rMap[c]);
+  } catch (_) {}
+  return 0;
+}
+
+function syncSingleHoldCostToRadarV2(code, costVal) {
+  const c = String(code || "").trim();
+  if (!RADAR_V2_MAINBOARD_RE.test(c)) return;
+  try {
+    const mp = JSON.parse(localStorage.getItem(KEY_FLOW_RADAR_HOLD_COST) || "{}") || {};
+    const num = Number(costVal || 0);
+    mp[c] = (num > 0 && isFinite(num)) ? (Math.round(num * 1000) / 1000) : 0;
+    localStorage.setItem(KEY_FLOW_RADAR_HOLD_COST, JSON.stringify(mp));
+  } catch (_) {}
+}
+
+function syncAllCockpitHoldingsToRadarV2() {
+  try {
+    const mp = JSON.parse(localStorage.getItem(KEY_FLOW_RADAR_HOLD_COST) || "{}") || {};
+    const tombs = getSoldTombstones() || {};
+    const hMap = getLocalHoldMap() || {};
+    let dirty = false;
+    Object.keys(tombs).forEach(c => {
+      if (RADAR_V2_MAINBOARD_RE.test(c) && Number(mp[c]) > 0) {
+        mp[c] = 0;
+        dirty = true;
+      }
+    });
+    Object.entries(hMap).forEach(([k, v]) => {
+      const c = String(k || "").trim();
+      if (!RADAR_V2_MAINBOARD_RE.test(c) || !v) return;
+      if (tombs[c] || v.sold || v.cleared) {
+        if (Number(mp[c]) > 0) { mp[c] = 0; dirty = true; }
+      } else if (Number(v.cost) > 0) {
+        const cv = Math.round(Number(v.cost) * 1000) / 1000;
+        if (Number(mp[c]) !== cv) { mp[c] = cv; dirty = true; }
+      }
+    });
+    ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []).forEach(r => {
+      if (!r || !r.code) return;
+      const c = String(r.code).trim();
+      if (!RADAR_V2_MAINBOARD_RE.test(c) || tombs[c]) return;
+      const loc = hMap[c];
+      if (loc && (loc.sold || loc.cleared)) return;
+      if (isHolding(r) && Number(r.hold_cost) > 0) {
+        const cv = Math.round(Number(r.hold_cost) * 1000) / 1000;
+        if (Number(mp[c]) !== cv) { mp[c] = cv; dirty = true; }
+      }
+    });
+    if (dirty) localStorage.setItem(KEY_FLOW_RADAR_HOLD_COST, JSON.stringify(mp));
+  } catch (_) {}
+}
+
+function resolveFallbackMainboardForRadar(fromScope = "") {
+  const dm = document.getElementById("detailModal");
+  if (OPEN_CODE && (!dm || dm.classList.contains("show")) && isFlowRadarMainboardV2(OPEN_CODE)) {
+    return String(OPEN_CODE).trim();
+  }
+  if (AI_CMD_OPEN) {
+    if (AI_CMD_SELECTED_CODE && isFlowRadarMainboardV2(AI_CMD_SELECTED_CODE)) {
+      return String(AI_CMD_SELECTED_CODE).trim();
+    }
+    try {
+      const cmdData = buildAiCmdData();
+      const firstCmd = ((cmdData && cmdData.items) || []).find(it => it && isFlowRadarMainboardV2(it.code, it.r && it.r.name));
+      if (firstCmd) return String(firstCmd.code).trim();
+    } catch (_) {}
+  }
+  if (fromScope === "diag" || ACTIVE_ROOM === "diag") {
+    const scoped = getDiagScopedRows(DIAG_SCOPE);
+    const allDiag = scoped.length ? scoped : getDiagScopedRows("all");
+    const selHit = allDiag.find(r => r && DIAG_SEL_SET.has(String(r.code || "").trim()) && isFlowRadarMainboardV2(r.code, r.name));
+    if (selHit) return String(selHit.code).trim();
+    const firstDiag = allDiag.find(r => r && isFlowRadarMainboardV2(r.code, r.name));
+    if (firstDiag) return String(firstDiag.code).trim();
+  }
+  try {
+    const lastRadar = String(localStorage.getItem(KEY_RADAR_LAST_FOCUS_CODE) || "").trim();
+    const lastTs = Number(localStorage.getItem(KEY_RADAR_LAST_FOCUS_TS) || "0");
+    if (lastRadar && isFlowRadarMainboardV2(lastRadar) && (!lastTs || (Date.now() - lastTs) < 48 * 3600 * 1000)) {
+      return lastRadar;
+    }
+  } catch (_) {}
+  const holds = ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []).filter(r => r && isHolding(r) && isFlowRadarMainboardV2(r.code, r.name));
+  if (holds.length) return String(holds[0].code).trim();
+  const tombs = getSoldTombstones() || {};
+  const hMap = getLocalHoldMap() || {};
+  const hKey = Object.keys(hMap).find(c => !tombs[c] && hMap[c] && !hMap[c].sold && !hMap[c].cleared && Number(hMap[c].cost) > 0 && isFlowRadarMainboardV2(c, hMap[c].name));
+  if (hKey) return String(hKey).trim();
+  return "";
+}
+
+function buildRadarJumpUrlAndSyncV2(targetCode) {
+  const c = String(targetCode || "").trim();
+  if (!c || !isFlowRadarMainboardV2(c)) return "./radar.html";
+  const cost = resolveCockpitHoldCostForRadar(c);
+  try {
+    localStorage.setItem(KEY_RADAR_LAST_FOCUS_CODE, c);
+    localStorage.setItem(KEY_RADAR_LAST_FOCUS_TS, String(Date.now()));
+  } catch (_) {}
+  syncSingleHoldCostToRadarV2(c, cost);
+  let url = "./radar.html?code=" + encodeURIComponent(c);
+  if (cost > 0) url += "&cost=" + encodeURIComponent(Number(cost).toFixed(2));
+  return url;
+}
+
+function openFlowRadarFromCockpit(optCode = "", fromScope = "") {
+  const explicit = String(optCode || "").trim();
+  if (explicit) {
+    if (isFlowRadarMainboardV2(explicit)) {
+      location.href = buildRadarJumpUrlAndSyncV2(explicit);
+      return;
+    }
+    const fb = resolveFallbackMainboardForRadar(fromScope);
+    const fbUrl = buildRadarJumpUrlAndSyncV2(fb);
+    showToast("ℹ️ FlowRadar V2.0 专攻沪深主板非ST（双创/北交/ST 可点「🩺 深诊」），正在打开主板雷达池…", "warn", 1800);
+    setTimeout(() => { location.href = fbUrl; }, 420);
+    return;
+  }
+  const target = resolveFallbackMainboardForRadar(fromScope);
+  location.href = buildRadarJumpUrlAndSyncV2(target);
+}
+
+function checkIncomingCodeFocusFromCrossModule() {
+  const rawHashFull = String(location.hash || "");
+  if (rawHashFull.includes("dwl_lw=") || rawHashFull.includes("dwl_hub=") || rawHashFull.includes("dwl_tok=") || rawHashFull.includes("dwl_sid=")) {
+    return;
+  }
+  let qCode = "";
+  let sp = null;
+  let hp = null;
+  let urlDirty = false;
+  try {
+    sp = new URLSearchParams(location.search || "");
+    if (sp.has("code")) {
+      qCode = String(sp.get("code") || "").trim();
+      sp.delete("code");
+      urlDirty = true;
+    }
+  } catch (_) {}
+  const cleanHashBody = rawHashFull.replace(/^#/, "");
+  if (cleanHashBody && (cleanHashBody.startsWith("code=") || cleanHashBody.includes("&code="))) {
+    try {
+      hp = new URLSearchParams(cleanHashBody);
+      if (hp.has("code")) {
+        if (!qCode) qCode = String(hp.get("code") || "").trim();
+        hp.delete("code");
+        urlDirty = true;
+      }
+    } catch (_) {}
+  }
+  if (!qCode) return;
+  if (urlDirty) {
+    try {
+      const nextSearch = (sp && sp.toString()) ? ("?" + sp.toString()) : "";
+      const nextHash = hp ? (hp.toString() ? ("#" + hp.toString()) : "") : rawHashFull;
+      history.replaceState(null, "", location.pathname + nextSearch + nextHash);
+    } catch (_) {}
+  }
+  if (!isFlowRadarMainboardV2(qCode)) {
+    if (/^\d{6}$/.test(qCode)) {
+      showToast("ℹ️ 主驾驶舱专注沪深主板非ST（60/00），双创/北交个股请点顶栏「🩺 全市场诊股」查看", "warn", 3200);
+    }
+    return;
+  }
+  try {
+    localStorage.setItem(KEY_RADAR_LAST_FOCUS_CODE, qCode);
+    localStorage.setItem(KEY_RADAR_LAST_FOCUS_TS, String(Date.now()));
+  } catch (_) {}
+  if (AI_CMD_OPEN) closeAiCommandCenter(true);
+  const existingRow = ((STATE && Array.isArray(STATE.rows)) ? STATE.rows : []).find(x => String((x && x.code) || "").trim() === qCode);
+  if (existingRow) {
+    const viewSys = (existingRow.sys2_active && !existingRow.sys1_active) ? "sys2" : "sys1";
+    openStockDetail(qCode, viewSys, { forceDiagMode: isDiagStandaloneStock(existingRow) });
+    if (existingRow.need_calc || !existingRow.deep_audit) {
+      hydrateStockLocalFast(qCode, false).then(() => {
+        if (OPEN_CODE === qCode) {
+          openStockDetail(qCode, OPEN_VIEW_SYS, { preserveScroll: true, forceDiagMode: OPEN_IS_STANDALONE_DIAG });
+        }
+      }).catch(() => {});
+    }
+    return;
+  }
+  const cachedNm = resolveCockpitStockNameForRadar(qCode, "");
+  const tempRow = buildInstantWatchRow(qCode, cachedNm || qCode, null);
+  tempRow._diag_ephemeral = true;
+  const effCost = resolveCockpitHoldCostForRadar(qCode);
+  if (effCost > 0) {
+    const hLoc = (getLocalHoldMap() || {})[qCode];
+    if (hLoc && !hLoc.sold && !hLoc.cleared && Number(hLoc.cost) > 0) {
+      tempRow.hold_cost = Number(hLoc.cost);
+      tempRow.hold_peak = Math.max(Number(hLoc.peak || hLoc.cost), Number(tempRow.price || 0));
+      tempRow.hold_date = hLoc.date || String((STATE && STATE.trade_date) || getBjNow().date);
+    }
+  }
+  if (!Array.isArray(STATE.rows)) STATE.rows = [];
+  STATE.rows.unshift(tempRow);
+  showToast("⏳ 正在秒定位 " + esc(cachedNm || qCode) + " 并水合分时与筹码…", "busy", 1600);
+  fetchSingleQtLive(qCode).catch(() => null).then(qt => {
+    if (qt && qt.name) tempRow.name = qt.name;
+    return hydrateStockLocalFast(qCode, false, qt).catch(() => null);
+  }).then(() => {
+    _hydrateEastmoneyForDiagCodes([qCode]).catch(() => null);
+    renderAll();
+    openStockDetail(qCode, "sys1", { forceDiagMode: !isHolding(tempRow) });
+  });
 }
 
 function checkLaowangHashReturn() {
@@ -27972,6 +28263,7 @@ function renderAiCmdFactorPane() {
     <div class="ac-fac-acts">
       <button type="button" class="btn btn-blue" style="padding:7.5px 10px;font-size:12px;" onclick="openStockFromAiCmd('${esc(hit.code)}')">📊 进入实时画面</button>
       <button type="button" class="btn btn-green" style="padding:7.5px 10px;font-size:12px;" onclick="goFetchLaowang(['${esc(hit.code)}'],'${esc(hit.code)}')">⚡ 刷这只暗盘</button>
+      <button type="button" class="btn btn-green v484-radar-chip" style="padding:7.5px 10px;font-size:12px;" onclick="openFlowRadarFromCockpit('${esc(hit.code)}','cmd')" title="带实盘成本跳入 FlowRadar V2.0 三联分时主力显微镜">📡 盯主力</button>
     </div>
   `;
 }
@@ -28164,6 +28456,7 @@ function renderAiCommandCenter() {
           <button type="button" class="ac-top-btn ${AI_CMD_AUTO_PLAY ? 'on' : ''}" onclick="toggleAiCmdAutoPlay()">${AI_CMD_AUTO_PLAY ? uiIco("play") + '轮播开' : uiIco("pause") + '轮播关'}</button>
           <button type="button" class="ac-top-btn ${AI_CMD_SOUND ? 'on' : ''}" id="btnAiCmdSound" onclick="toggleAiCmdSound()">${AI_CMD_SOUND ? uiIco("volume") : uiIco("mute")}</button>
           <button type="button" class="ac-top-btn gold" onclick="goFetchUnverifiedLwFromCmd()">${uiIco("bolt")}刷暗盘${data.unvLwCnt > 0 ? '(' + data.unvLwCnt + ')' : ''}</button>
+          <button type="button" class="ac-top-btn v484-radar-chip" onclick="openFlowRadarFromCockpit(AI_CMD_SELECTED_CODE,'cmd')" title="带成本跳入当前选中股 FlowRadar V2.0 三联分时主力雷达">📡盯主力</button>
           <button type="button" class="ac-top-btn gold" onclick="openWindowCopyModal('cmd')" title="复制指挥窗当前策略股票(支持纯代码与详细分析)">📋复制</button>
           <button type="button" class="ac-top-btn" id="btnAiCmdShot" onclick="captureAiCmdScreenshot()">${uiIco("camera")}截图</button>
           <button type="button" class="ac-top-btn home" onclick="goBackToHome()">${uiIco("home")}主页</button>
@@ -29027,7 +29320,7 @@ function renderRealLedgerModalBody() {
       if (!ae || (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA")) document.body.classList.remove("kb-open");
     }, 120);
   });
-  try { mergeLocalCachesIntoState(); } catch (e) { console.error("mergeLocalCachesIntoState err:", e); }
+  try { mergeLocalCachesIntoState(); syncAllCockpitHoldingsToRadarV2(); } catch (e) { console.error("mergeLocalCachesIntoState err:", e); }
   try { pullNativeAutoLaowangIfAny(); } catch (e) { console.error("pullNativeAutoLaowangIfAny err:", e); }
   try { autoPurgeBelow80Stocks({ syncCloud: true, showNotice: true }); } catch (_) {}
   ACTIVE_ROOM = "hold";
@@ -29040,7 +29333,8 @@ function renderRealLedgerModalBody() {
     if (hw) hw.innerHTML = `<div style="padding:18px;border:1px solid #f43f5e;border-radius:12px;color:#fda4af;font-size:13px;">⚠️ 页面渲染异常：${String(e && e.message || e)}</div>`;
   }
   checkLaowangHashReturn();
-  window.addEventListener("hashchange", () => { checkLaowangHashReturn(); });
+  checkIncomingCodeFocusFromCrossModule();
+  window.addEventListener("hashchange", () => { checkLaowangHashReturn(); checkIncomingCodeFocusFromCrossModule(); });
   const _handlePageWakeUp = () => {
     const nowMs = Date.now();
     if (nowMs - _DWL_LAST_WAKE_AT < 450) return;
@@ -29098,6 +29392,7 @@ function renderRealLedgerModalBody() {
         });
         if (changed) {
           saveLocalHoldMap(localH);
+          syncAllCockpitHoldingsToRadarV2();
           mergeLocalCachesIntoState();
           if (!isModalOrInputBusy()) renderAll();
         }
