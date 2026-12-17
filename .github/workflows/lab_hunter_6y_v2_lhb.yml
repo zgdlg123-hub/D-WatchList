@@ -1,0 +1,110 @@
+name: 🐉 独立猎手6年V2降大面穷举 × 真实龙虎榜(不限前五) × 4套退出尺PK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'lab_hunter_6y_v2_lhb.py'
+      - '.github/workflows/lab_hunter_6y_v2_lhb.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-lab-hunter-6y-v2-lhb
+  cancel-in-progress: false
+
+jobs:
+  lab-hunter-6y-v2-lhb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: 拉取最新代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 复用 Parquet 与出图科学计算缓存环境
+        id: cache-vault-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.dwl_vault_venv
+          key: dwl-vault-py311-${{ runner.os }}-v3-mpl
+
+      - name: 安装依赖 (pandas / numpy / pyarrow / matplotlib)
+        if: steps.cache-vault-deps.outputs.cache-hit != 'true'
+        run: |
+          python -m venv "$HOME/.dwl_vault_venv"
+          "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q pandas numpy pyarrow matplotlib
+
+      - name: 安装中文字体
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-wqy-zenhei >/dev/null 2>&1 || true
+
+      - name: 秒拉 V2.2 6年全主板本地量化数据库
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p market_data_vault
+          gh release download market-data-6y-vault \
+            -p "kline_*.parquet" \
+            -p "indicators_*_H*.parquet" \
+            -p "stock_fundamentals.parquet" \
+            -D market_data_vault --clobber
+          ls -lh market_data_vault/
+
+      - name: 执行 真实龙虎榜(不限前五) + 6年V2降大面穷举 + 4套退出尺PK + 高清4联出图
+        env:
+          DWL_VAULT_DIR: market_data_vault
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: |
+          "$HOME/.dwl_vault_venv/bin/python" lab_hunter_6y_v2_lhb.py \
+            --vault-dir market_data_vault \
+            --out-report docs/lab_hunter_6y_v2_lhb_report.txt \
+            --out-chart docs/lab_hunter_6y_v2_lhb_chart.png \
+            --out-json docs/lab_hunter_6y_v2_lhb_optimal.json
+
+      - name: 发布 6 年 V2 + 真实龙虎榜战报与高清图表至 Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="lab-hunter-6y-v2-lhb-latest"
+          gh release delete "${TAG}" --yes 2>/dev/null || true
+          ASSETS=(docs/lab_hunter_6y_v2_lhb_report.txt docs/lab_hunter_6y_v2_lhb_optimal.json)
+          [ -f docs/lab_hunter_6y_v2_lhb_chart.png ] && ASSETS+=(docs/lab_hunter_6y_v2_lhb_chart.png)
+          gh release create "${TAG}" "${ASSETS[@]}" \
+            --title "🐉 独立猎手6年V2×真实龙虎榜(不限前五)穷举终审战报 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))" \
+            --notes-file docs/lab_hunter_6y_v2_lhb_report.txt
+
+      - name: 同步战报与最优参数草案进仓库 (零触碰实盘配置与账本)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -f docs/lab_hunter_6y_v2_lhb_report.txt /tmp/_v2l_rep.txt
+          cp -f docs/lab_hunter_6y_v2_lhb_optimal.json /tmp/_v2l_opt.json
+          [ -f docs/lab_hunter_6y_v2_lhb_chart.png ] && cp -f docs/lab_hunter_6y_v2_lhb_chart.png /tmp/_v2l_png.png || true
+          for i in 1 2 3 4; do
+            git fetch origin main
+            git checkout -B main origin/main
+            cp -f /tmp/_v2l_rep.txt docs/lab_hunter_6y_v2_lhb_report.txt
+            cp -f /tmp/_v2l_opt.json docs/lab_hunter_6y_v2_lhb_optimal.json
+            [ -f /tmp/_v2l_png.png ] && cp -f /tmp/_v2l_png.png docs/lab_hunter_6y_v2_lhb_chart.png || true
+            git add -f docs/lab_hunter_6y_v2_lhb_report.txt docs/lab_hunter_6y_v2_lhb_optimal.json
+            [ -f docs/lab_hunter_6y_v2_lhb_chart.png ] && git add -f docs/lab_hunter_6y_v2_lhb_chart.png
+            if git diff --cached --quiet; then
+              exit 0
+            fi
+            git commit -m "chore(lab): 更新独立猎手6年V2与真实龙虎榜穷举终审战报"
+            if git push origin main; then
+              exit 0
+            fi
+            sleep 4
+          done
