@@ -158,7 +158,7 @@ html[data-theme="smartisan_os"] .top-shell {
 .live-dot {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%;
   background: #22e58b; box-shadow: 0 0 8px #22e58b; margin-right: 3px;
-  animation: pulseDot 1.6s infinite;
+  animation: pulseDot 1.6s infinite; } .live-dot.sleep { background: #fbbf24; box-shadow: none; animation: none; opacity: 0.88; } .live-dot.paused { background: #64748b; box-shadow: none; animation: none; opacity: 0.75; } .ver-pill.sleep { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.45); color: var(--warn); } .btn-pill.sleep-mode { border-color: rgba(251, 191, 36, 0.52); background: rgba(251, 191, 36, 0.12); color: var(--warn);
 }
 @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.38; transform: scale(0.82); } }
 .top-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -445,7 +445,7 @@ html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu
     <div class="top-r1">
       <div class="brand">
         <span class="brand-t">📡 FlowRadar 主力意图实时雷达</span>
-        <span class="ver-pill"><span class="live-dot"></span>V2.0 · 沪深主板非ST净池 · 日线撑压共振</span>
+        <span class="ver-pill" id="radarVerPill"><span class="live-dot" id="radarLiveDot"></span>V2.0 · 主板非ST · 交易时钟自启停</span>
         <span id="pollStatusLbl" class="num" style="font-size:10.6px;color:var(--txt-3);font-weight:700;">正在连接东财push2+腾讯五档…</span><span id="cacheTelemetryLbl" class="num" style="font-size:10.2px;padding:1.5px 6px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:var(--blue);font-weight:800;">⚡ 本机缓存引擎初始化…</span>
       </div>
       <div class="top-acts">
@@ -567,7 +567,7 @@ const RADAR = {
   chart: null,
   liveAlerts: [],
   lastSpokenMap: {},
-  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0 },
+  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "",
   sugTimer: null
 };
 
@@ -581,10 +581,47 @@ function getBjDateStrNow() {
   return bj.getUTCFullYear() + "-" + p(bj.getUTCMonth() + 1) + "-" + p(bj.getUTCDate());
 }
 
+function getTradingClockPhaseNow() {
+  const bj = new Date(Date.now() + 8 * 3600000);
+  const dow = bj.getUTCDay();
+  const sec = bj.getUTCHours() * 3600 + bj.getUTCMinutes() * 60 + bj.getUTCSeconds();
+  const AM_START = 9 * 3600 + 15 * 60;
+  const AM_CONT = 9 * 3600 + 30 * 60;
+  const AM_END = 11 * 3600 + 30 * 60 + 5;
+  const PM_START = 13 * 3600;
+  const PM_END = 15 * 3600 + 5;
+  const MAX_CHK_MS = 10 * 60 * 1000;
+  if (dow === 0 || dow === 6) {
+    return { isLiveSession: false, code: "SLEEP_WEEKEND", btnText: "🌙 周末休眠断电", statusText: "周末休市 · 已自动休眠断电", nextWakeMs: MAX_CHK_MS };
+  }
+  if (sec < AM_START) {
+    return { isLiveSession: false, code: "SLEEP_PREOPEN", btnText: "🌙 盘前待命(09:15自启)", statusText: "盘前休眠断电 · 09:15竞价自动运行", nextWakeMs: Math.min(MAX_CHK_MS, Math.max(500, (AM_START - sec) * 1000)) };
+  }
+  if (sec < AM_CONT) {
+    return { isLiveSession: true, code: "LIVE_AUCTION", btnText: "⚡ 竞价4秒:运行中", statusText: "09:15~09:30 竞价实时监控中", nextWakeMs: Math.min(MAX_CHK_MS, Math.max(1000, (AM_END - sec) * 1000)) };
+  }
+  if (sec < AM_END) {
+    return { isLiveSession: true, code: "LIVE_AM", btnText: "⚡ 早盘4秒:运行中", statusText: "09:30~11:30 早盘实时监控中", nextWakeMs: Math.min(MAX_CHK_MS, Math.max(1000, (AM_END - sec) * 1000)) };
+  }
+  if (sec < PM_START) {
+    return { isLiveSession: false, code: "SLEEP_LUNCH", btnText: "🌙 午休断电(13:00自启)", statusText: "11:30~13:00 午间休市 · 自动休眠断电", nextWakeMs: Math.min(MAX_CHK_MS, Math.max(500, (PM_START - sec) * 1000)) };
+  }
+  if (sec < PM_END) {
+    return { isLiveSession: true, code: "LIVE_PM", btnText: "⚡ 午盘4秒:运行中", statusText: "13:00~15:00 午盘实时监控中", nextWakeMs: Math.min(MAX_CHK_MS, Math.max(1000, (PM_END - sec) * 1000)) };
+  }
+  return { isLiveSession: false, code: "SLEEP_CLOSED", btnText: "🌙 15:00收盘休眠", statusText: "15:00已收盘 · 自动休眠断电", nextWakeMs: MAX_CHK_MS };
+}
+
+function isPageForegroundVisible() {
+  return typeof document === "undefined" || document.visibilityState !== "hidden";
+}
+
 function isLiveTradingClockNow() {
-  const clk = getBjMinsNow();
-  if (clk.dow < 1 || clk.dow > 5) return false;
-  return clk.mins >= (9 * 60 + 24) && clk.mins <= (15 * 60 + 3);
+  return getTradingClockPhaseNow().isLiveSession;
+}
+
+function canAutoRunRadarNow() {
+  return Boolean(RADAR.autoPoll && isPageForegroundVisible() && getTradingClockPhaseNow().isLiveSession);
 }
 
 function openRadarIdb() {
@@ -664,7 +701,7 @@ function updateCacheTelemetryPill(extraNote) {
   const savePct = tot > 0 ? Math.round(((RADAR.stats.minCacheHits + RADAR.stats.savedPolls) / tot) * 100) : 0;
   const parts = [];
   if (ancCnt > 0) parts.push("📐日线锚点" + ancCnt + "只");
-  if (tot > 0) parts.push("⚡分时省流" + savePct + "%");
+  if (tot > 0) parts.push("⚡分时省流" + savePct + "%"); if (RADAR.stats.domIncPatches > 0) parts.push("🧩增量DOM " + RADAR.stats.domIncPatches + "次");
   if (extraNote) parts.push(extraNote);
   el.textContent = parts.length ? parts.join(" · ") : "⚡本机增量缓存已就绪";
 }
@@ -837,9 +874,11 @@ function evalDailyAnchorResonance(code, q) {
 
 function renderWatchCardAnchorRow(code, q) {
   const da = evalDailyAnchorResonance(code, q);
-  if (!da) return "";
-  const col = da.tone === "warn" ? "#fbbf24" : (da.tone === "good" ? "#34d399" : "var(--txt-3)");
-  return '<div style="grid-column:1 / -1;margin-top:3px;padding-top:4px;border-top:1px dotted var(--border-sub);font-size:10px;display:flex;justify-content:space-between;color:' + col + ';font-weight:800;"><span>' + esc(da.tag) + '</span><span>MA5 ' + da.ma5.toFixed(2) + ' / MA10 ' + da.ma10.toFixed(2) + '</span></div>';
+  const col = da ? (da.tone === "warn" ? "#fbbf24" : (da.tone === "good" ? "#34d399" : "var(--txt-3)")) : "var(--txt-3)";
+  const disp = da ? "flex" : "none";
+  const tag = da ? esc(da.tag) : "";
+  const ma = da ? ("MA5 " + da.ma5.toFixed(2) + " / MA10 " + da.ma10.toFixed(2)) : "";
+  return '<div data-wf="ancRow" style="grid-column:1 / -1;margin-top:3px;padding-top:4px;border-top:1px dotted var(--border-sub);font-size:10px;display:' + disp + ';justify-content:space-between;color:' + col + ';font-weight:800;"><span data-wf="ancTag">' + tag + '</span><span data-wf="ancMa">' + ma + '</span></div>';
 }
 
 function renderFocusDailyAnchorBar(entry, q) {
@@ -917,7 +956,7 @@ function shouldFetchMinuteFromNet(mc, q, forceNet) {
   const effDate = (q && q.qDate) || getBjDateStrNow();
   if (mc.tradeDate && effDate && mc.tradeDate !== effDate) return true;
   const liveNow = isLiveTradingClockNow();
-  if (!liveNow && mc.lastHm >= "14:59" && mc.series.length >= 235) return false;
+  if (!liveNow && mc.lastHm >= "14:59" && mc.series.length >= 235) return false; if (!liveNow && getTradingClockPhaseNow().code === "SLEEP_LUNCH" && mc.lastHm >= "11:29" && mc.series.length >= 115) return false;
   if (!liveNow && mc.fetchedAt && (Date.now() - mc.fetchedAt < 10 * 60 * 1000)) return false;
   const qHm = (q && q.qHm) || "";
   if (qHm && mc.sourceLastHm === qHm && mc.fetchedAt && (Date.now() - mc.fetchedAt < 52000)) return false;
@@ -1019,7 +1058,7 @@ async function toggleWakeLock() {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && RADAR.wakeLockOn) {
+  syncTradingClockPowerState(document.visibilityState === "visible"); if (document.visibilityState === "visible" && RADAR.wakeLockOn) {
     acquireScreenWakeLock();
   }
 });
@@ -2207,6 +2246,126 @@ async function scanMarketAnomalies(kind) {
 
 // ==================== 六、渲染引擎 ====================
 function cssVar(k) { return getComputedStyle(document.documentElement).getPropertyValue(k).trim(); }
+function setTxtIf(el, txt) {
+  if (!el) return false;
+  const s = String(txt == null ? "" : txt);
+  if (el.textContent !== s) { el.textContent = s; return true; }
+  return false;
+}
+function setClsIf(el, cls) {
+  if (!el) return false;
+  if (el.className !== cls) { el.className = cls; return true; }
+  return false;
+}
+function patchWatchListIncremental(box, list, listSig) {
+  if (box.dataset.listSig !== listSig || box.children.length !== list.length) return false;
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    const card = box.children[i];
+    if (!card || card.dataset.code !== it.code) return false;
+    if (!card._wRefs) {
+      const qf = k => card.querySelector('[data-wf="' + k + '"]');
+      card._wRefs = {
+        nm: qf("nm"), role: qf("role"), px: qf("px"), chg: qf("chg"),
+        pill: qf("pill"), badge: qf("badge"), slope: qf("slope"),
+        vwap: qf("vwap"), flow: qf("flow"), outer: qf("outer"),
+        ancRow: qf("ancRow"), ancTag: qf("ancTag"), ancMa: qf("ancMa")
+      };
+    }
+    const r = card._wRefs;
+    const q = it.quote || {};
+    const inObj = it.intent || { tone: "wait", side: "WAIT", badge: "⏳ 待采样", broadW: 0, slope15: 0 };
+    const isAct = it.code === RADAR.focusCode;
+    const toneCard = inObj.side === "BUY" ? "tone-buy" : (inObj.side === "SELL" ? "tone-sell" : "");
+    const pxCls = (q.chg || 0) >= 0 ? "up" : "dn";
+    const da = evalDailyAnchorResonance(it.code, q);
+    setClsIf(card, "w-card num" + (isAct ? " active" : "") + (toneCard ? " " + toneCard : ""));
+    setTxtIf(r.nm, q.name || it.name || it.code);
+    setClsIf(r.role, "wc-role" + (it.role === "HOLD" ? " hold" : (it.role === "CUSTOM" ? "" : " pool")));
+    setTxtIf(r.role, it.role === "HOLD" ? ("💼持仓" + (it.holdCost > 0 ? " " + it.holdCost.toFixed(2) : "")) : (it.role === "CUSTOM" ? "⭐自选" : ("🎯" + (it.tag || "策略池"))));
+    setClsIf(r.px, "wc-px " + pxCls);
+    setTxtIf(r.px, q.px ? q.px.toFixed(2) : "--");
+    setClsIf(r.chg, "wc-chg " + pxCls);
+    setTxtIf(r.chg, q.px ? fmtPct(q.chg) : "");
+    setClsIf(r.pill, "intent-pill " + (inObj.tone || "wait"));
+    setTxtIf(r.badge, inObj.badge || "⏳ 待采样");
+    setTxtIf(r.slope, "15m斜率 " + fmtPct(inObj.slope15, 1));
+    setClsIf(r.vwap, "wc-m-v" + (q.px && q.vwap ? (q.px >= q.vwap ? " up" : " dn") : ""));
+    setTxtIf(r.vwap, q.vwap ? q.vwap.toFixed(2) : "--");
+    setClsIf(r.flow, "wc-m-v " + ((inObj.broadW || 0) >= 0 ? "up" : "dn"));
+    setTxtIf(r.flow, fmtWan(inObj.broadW));
+    setClsIf(r.outer, "wc-m-v " + ((inObj.outerRatio || 50) >= 50 ? "up" : "dn"));
+    setTxtIf(r.outer, inObj.outerRatio ? (inObj.outerRatio.toFixed(0) + "%") : "--");
+    if (r.ancRow) {
+      const disp = da ? "flex" : "none";
+      if (r.ancRow.style.display !== disp) r.ancRow.style.display = disp;
+      if (da) {
+        const col = da.tone === "warn" ? "#fbbf24" : (da.tone === "good" ? "#34d399" : "var(--txt-3)");
+        if (r.ancRow.style.color !== col) r.ancRow.style.color = col;
+        setTxtIf(r.ancTag, da.tag);
+        setTxtIf(r.ancMa, "MA5 " + da.ma5.toFixed(2) + " / MA10 " + da.ma10.toFixed(2));
+      }
+    }
+  }
+  RADAR.stats.domIncPatches++;
+  updateCacheTelemetryPill();
+  return true;
+}
+function patchFocusHeroIncremental(hero, entry, q, it, rec, pxCls, holdLine, hasFlowTrap) {
+  if (hero.dataset.focusCode !== entry.code) return false;
+  if (!hero._hRefs) {
+    const qf = k => hero.querySelector('[data-hf="' + k + '"]');
+    hero._hRefs = {
+      nm: qf("nm"), meta: qf("meta"), px: qf("px"), chg: qf("chg"), holdMount: qf("holdMount"),
+      open: qf("open"), high: qf("high"), low: qf("low"), spd: qf("spd"), amt: qf("amt"), turn: qf("turn"), vr: qf("vr"),
+      vBox: qf("vBox"), vBadge: qf("vBadge"), vReason: qf("vReason"),
+      recBox: qf("recBox"), recNote: qf("recNote"), ancMount: qf("ancMount"),
+      g1v: qf("g1v"), g1Pct: qf("g1Pct"), g1Val: qf("g1Val"), g1s: qf("g1s"),
+      g2v: qf("g2v"), g2s: qf("g2s"),
+      g3v: qf("g3v"), g3Val: qf("g3Val"), g3S5: qf("g3S5"), g3s: qf("g3s"),
+      g4v: qf("g4v"), g4s: qf("g4s")
+    };
+    if (!hero._hRefs.px || !hero._hRefs.g4v) { hero._hRefs = null; return false; }
+  }
+  const r = hero._hRefs;
+  setTxtIf(r.nm, q.name || entry.name || entry.code);
+  setTxtIf(r.meta, entry.code + " · 沪深主板10cm" + (q.industry ? " · " + q.industry : ""));
+  setClsIf(r.px, "f-px " + pxCls);
+  setTxtIf(r.px, q.px ? q.px.toFixed(2) : "--");
+  setClsIf(r.chg, pxCls);
+  setTxtIf(r.chg, q.px ? fmtPct(q.chg) : "");
+  if (r.holdMount && hero._lastHoldHtml !== holdLine) { hero._lastHoldHtml = holdLine; r.holdMount.innerHTML = holdLine; }
+  setTxtIf(r.open, q.open ? q.open.toFixed(2) : "--");
+  setTxtIf(r.high, q.high ? q.high.toFixed(2) : "--");
+  setTxtIf(r.low, q.low ? q.low.toFixed(2) : "--");
+  setClsIf(r.spd, (q.speed5m || 0) >= 0 ? "up" : "dn");
+  setTxtIf(r.spd, fmtPct(q.speed5m || 0, 2));
+  setTxtIf(r.amt, q.amtWan ? fmtWan(q.amtWan).replace("+", "") : "--");
+  setTxtIf(r.turn, q.turn ? (q.turn.toFixed(1) + "%") : "--");
+  setTxtIf(r.vr, q.vr ? (q.vr.toFixed(2) + "x") : "--");
+  setClsIf(r.vBox, "f-verdict-box " + (it.tone || "wait"));
+  setTxtIf(r.vBadge, it.badge);
+  setTxtIf(r.vReason, "👉 盘口意图拆解：" + (it.reason || ""));
+  setClsIf(r.recBox, "reconcile-bar " + (hasFlowTrap ? "trap " : "") + "num");
+  setTxtIf(r.recNote, rec.diagNote);
+  const ancHtml = renderFocusDailyAnchorBar(entry, q);
+  if (r.ancMount && hero._lastAncHtml !== ancHtml) { hero._lastAncHtml = ancHtml; r.ancMount.innerHTML = ancHtml; }
+  setClsIf(r.g1v, "g-v " + ((it.vsVwap || 0) >= 0 ? "up" : "dn"));
+  setTxtIf(r.g1Val, q.vwap ? q.vwap.toFixed(2) : "--");
+  setTxtIf(r.g1Pct, "(" + fmtPct(it.vsVwap) + ")");
+  setTxtIf(r.g1s, (it.vsVwap || 0) >= 0 ? ("🟢 站稳均本之上 · 距日高-" + (rec.pullbackHigh || 0).toFixed(1) + "%") : "🔴 现价被日内均价成本压制");
+  setClsIf(r.g2v, "g-v " + ((it.broadW || 0) >= 0 ? "up" : "dn"));
+  setTxtIf(r.g2v, fmtWan(it.broadW));
+  setTxtIf(r.g2s, "东财明盘:" + fmtWan(rec.mainW) + "/中单:" + fmtWan(rec.midW) + " ｜ 主买差:" + fmtWan(rec.actW));
+  setClsIf(r.g3v, "g-v " + ((it.slope15 || 0) >= 0 ? "up" : "dn"));
+  setTxtIf(r.g3Val, fmtPct(it.slope15, 1));
+  setTxtIf(r.g3S5, "/ " + fmtPct(it.slope5, 1));
+  setTxtIf(r.g3s, (it.slope15 || 0) <= -4 ? "🚨 边际主动资金加速撤退" : ((it.slope15 || 0) >= 4.5 ? "🔥 边际增量主动资金吃货" : "⚪ 边际资金流速温和"));
+  setClsIf(r.g4v, "g-v " + ((it.outerRatio || 50) >= 50 ? "up" : "dn"));
+  setTxtIf(r.g4v, "外盘 " + (it.outerRatio ? it.outerRatio.toFixed(0) + "%" : "--"));
+  setTxtIf(r.g4s, "委比 " + (q.obi != null ? fmtPct(q.obi, 1) : "--") + " (" + (rec.isPassiveTrap ? "⚠️托单被动挨砸" : (rec.isWashTradeTrap ? "⚠️对倒/老本派发" : (q.obi <= -28 && it.outerRatio >= 53 ? "压单吸筹" : "挂单正常"))) + ")");
+  return true;
+}
 
 function getSortedEntries() {
   const arr = Array.from(RADAR.stocks.values());
@@ -2229,7 +2388,7 @@ function renderWatchList() {
   const cBuy = all.filter(x => x.intent && x.intent.side === "BUY").length;
   const cHold = all.filter(x => x.role === "HOLD").length;
   const cCustom = all.filter(x => x.role === "CUSTOM").length;
-  const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
+  const setT = (id, v) => setTxtIf(document.getElementById(id), v);
   setT("cnt_ALL", all.length); setT("cnt_ALERT", cAlert); setT("cnt_BUY", cBuy); setT("cnt_HOLD", cHold); setT("cnt_CUSTOM", cCustom);
 
   const list = all.filter(x => {
@@ -2243,43 +2402,43 @@ function renderWatchList() {
   const box = document.getElementById("watchListBox");
   if (!box) return;
   if (!list.length) {
-    box.innerHTML = '<div class="sec-card" style="text-align:center;color:var(--txt-3);font-size:12px;padding:24px 12px;">当前筛选下暂无标的，可在上方搜索框输入任意股票加入雷达，或切回「全部盯盘」。</div>';
+    if (box.dataset.listSig !== "__EMPTY__") { box.dataset.listSig = "__EMPTY__"; box.innerHTML = '<div class="sec-card" style="text-align:center;color:var(--txt-3);font-size:12px;padding:24px 12px;">当前筛选下暂无沪深主板非ST标的，可在上方搜索框输入主板代码/简称加入雷达，或切回「全部盯盘」。</div>'; }
     return;
   }
 
-  box.innerHTML = list.map(it => {
+  const _listSig = list.map(x => x.code).join(","); if (patchWatchListIncremental(box, list, _listSig)) return; box.dataset.listSig = _listSig; box.innerHTML = list.map(it => {
     const q = it.quote || {};
     const inObj = it.intent || { tone: "wait", badge: "⏳ 待采样", broadW: 0, slope15: 0 };
     const isAct = it.code === RADAR.focusCode;
     const roleTag = it.role === "HOLD"
-      ? `<span class="wc-role hold">💼持仓${it.holdCost > 0 ? " " + it.holdCost.toFixed(2) : ""}</span>`
-      : (it.role === "CUSTOM" ? `<span class="wc-role">⭐自选</span>` : `<span class="wc-role pool">🎯${esc(it.tag || "策略池")}</span>`);
+      ? `<span class="wc-role hold" data-wf="role">💼持仓${it.holdCost > 0 ? " " + it.holdCost.toFixed(2) : ""}</span>`
+      : (it.role === "CUSTOM" ? `<span class="wc-role" data-wf="role">⭐自选</span>` : `<span class="wc-role pool" data-wf="role">🎯${esc(it.tag || "策略池")}</span>`);
     const pxCls = (q.chg || 0) >= 0 ? "up" : "dn";
     const toneCard = inObj.side === "BUY" ? "tone-buy" : (inObj.side === "SELL" ? "tone-sell" : "");
     return `
-      <div class="w-card num ${isAct ? 'active' : ''} ${toneCard}" onclick="selectFocusStock('${esc(it.code)}')">
+      <div class="w-card num ${isAct ? 'active' : ''} ${toneCard}" data-code="${esc(it.code)}" onclick="selectFocusStock('${esc(it.code)}')">
         <div class="wc-r1">
           <div style="display:flex;align-items:center;gap:5px;min-width:0;">
-            <span class="wc-nm">${esc(q.name || it.name || it.code)}</span>
+            <span class="wc-nm" data-wf="nm">${esc(q.name || it.name || it.code)}</span>
             <span class="wc-cd">${esc(it.code)}</span>
             ${roleTag}
           </div>
           <div class="wc-px-box" style="display:flex;align-items:center;gap:4px;">
             <div>
-              <span class="wc-px ${pxCls}">${q.px ? q.px.toFixed(2) : "--"}</span>
-              <span class="wc-chg ${pxCls}">${q.px ? fmtPct(q.chg) : ""}</span>
+              <span class="wc-px ${pxCls}" data-wf="px">${q.px ? q.px.toFixed(2) : "--"}</span>
+              <span class="wc-chg ${pxCls}" data-wf="chg">${q.px ? fmtPct(q.chg) : ""}</span>
             </div>
             <button type="button" class="wc-del" title="移出雷达" onclick="event.stopPropagation();removeStock('${esc(it.code)}')">✕</button>
           </div>
         </div>
-        <div class="intent-pill ${inObj.tone}">
-          <span>${esc(inObj.badge)}</span>
-          <span>15m斜率 ${fmtPct(inObj.slope15, 1)}</span>
+        <div class="intent-pill ${inObj.tone}" data-wf="pill">
+          <span data-wf="badge">${esc(inObj.badge)}</span>
+          <span data-wf="slope">15m斜率 ${fmtPct(inObj.slope15, 1)}</span>
         </div>
         <div class="wc-metrics">
-          <div>均价黄线<div class="wc-m-v ${q.px && q.vwap ? (q.px >= q.vwap ? 'up' : 'dn') : ''}">${q.vwap ? q.vwap.toFixed(2) : '--'}</div></div>
-          <div>主动校准主力<div class="wc-m-v ${(inObj.broadW || 0) >= 0 ? 'up' : 'dn'}">${fmtWan(inObj.broadW)}</div></div>
-          <div>外盘主动买比<div class="wc-m-v ${(inObj.outerRatio || 50) >= 50 ? 'up' : 'dn'}">${inObj.outerRatio ? inObj.outerRatio.toFixed(0) + '%' : '--'}</div></div>${renderWatchCardAnchorRow(it.code, q)}
+          <div>均价黄线<div class="wc-m-v ${q.px && q.vwap ? (q.px >= q.vwap ? 'up' : 'dn') : ''}" data-wf="vwap">${q.vwap ? q.vwap.toFixed(2) : '--'}</div></div>
+          <div>主动校准主力<div class="wc-m-v ${(inObj.broadW || 0) >= 0 ? 'up' : 'dn'}" data-wf="flow">${fmtWan(inObj.broadW)}</div></div>
+          <div>外盘主动买比<div class="wc-m-v ${(inObj.outerRatio || 50) >= 50 ? 'up' : 'dn'}" data-wf="outer">${inObj.outerRatio ? inObj.outerRatio.toFixed(0) + '%' : '--'}</div></div>${renderWatchCardAnchorRow(it.code, q)}
         </div>
       </div>
     `;
@@ -2306,18 +2465,18 @@ function renderFocusMicroscope() {
 
   const hasFlowTrap = Boolean(rec.isPassiveTrap || rec.isWashTradeTrap);
 
-  hero.innerHTML = `
+  if (patchFocusHeroIncremental(hero, entry, q, it, rec, pxCls, holdLine, hasFlowTrap)) { renderOrderbookBox(entry); renderTriMicroChart(entry); renderBackcheckTimeline(entry); return; } hero.dataset.focusCode = entry.code; hero._hRefs = null; hero._lastHoldHtml = holdLine; const _initAncHtml = renderFocusDailyAnchorBar(entry, q); hero._lastAncHtml = _initAncHtml; hero.innerHTML = `
     <div class="focus-top">
       <div>
         <div class="f-title num">
-          <span class="f-nm">${esc(q.name || entry.name || entry.code)}</span>
-          <span style="font-size:12.5px;color:var(--txt-3);font-weight:800;">${esc(entry.code)} · 沪深主板10cm${q.industry ? ' · ' + esc(q.industry) : ''}</span>
-          <span class="f-px ${pxCls}">${q.px ? q.px.toFixed(2) : '--'}</span>
-          <span class="${pxCls}" style="font-size:14px;font-weight:900;">${q.px ? fmtPct(q.chg) : ''}</span>
-          ${holdLine}
+          <span class="f-nm" data-hf="nm">${esc(q.name || entry.name || entry.code)}</span>
+          <span data-hf="meta" style="font-size:12.5px;color:var(--txt-3);font-weight:800;">${esc(entry.code)} · 沪深主板10cm${q.industry ? ' · ' + esc(q.industry) : ''}</span>
+          <span class="f-px ${pxCls}" data-hf="px">${q.px ? q.px.toFixed(2) : '--'}</span>
+          <span class="${pxCls}" data-hf="chg" style="font-size:14px;font-weight:900;">${q.px ? fmtPct(q.chg) : ''}</span>
+          <span data-hf="holdMount">${holdLine}</span>
         </div>
         <div style="font-size:11px;color:var(--txt-3);margin-top:4px;" class="num">
-          今开 <b>${q.open ? q.open.toFixed(2) : '--'}</b> ｜ 最高 <b class="up">${q.high ? q.high.toFixed(2) : '--'}</b> ｜ 最低 <b class="dn">${q.low ? q.low.toFixed(2) : '--'}</b> ｜ 5m涨速 <b class="${(q.speed5m || 0) >= 0 ? 'up' : 'dn'}">${fmtPct(q.speed5m || 0, 2)}</b> ｜ 成交额 <b>${q.amtWan ? fmtWan(q.amtWan).replace('+','') : '--'}</b> ｜ 换手 <b>${q.turn ? q.turn.toFixed(1) + '%' : '--'}</b> ｜ 量比 <b>${q.vr ? q.vr.toFixed(2) + 'x' : '--'}</b>
+          今开 <b data-hf="open">${q.open ? q.open.toFixed(2) : '--'}</b> ｜ 最高 <b class="up" data-hf="high">${q.high ? q.high.toFixed(2) : '--'}</b> ｜ 最低 <b class="dn" data-hf="low">${q.low ? q.low.toFixed(2) : '--'}</b> ｜ 5m涨速 <b data-hf="spd" class="${(q.speed5m || 0) >= 0 ? 'up' : 'dn'}">${fmtPct(q.speed5m || 0, 2)}</b> ｜ 成交额 <b data-hf="amt">${q.amtWan ? fmtWan(q.amtWan).replace('+','') : '--'}</b> ｜ 换手 <b data-hf="turn">${q.turn ? q.turn.toFixed(1) + '%' : '--'}</b> ｜ 量比 <b data-hf="vr">${q.vr ? q.vr.toFixed(2) + 'x' : '--'}</b>
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -2325,36 +2484,36 @@ function renderFocusMicroscope() {
       </div>
     </div>
 
-    <div class="f-verdict-box ${it.tone}">
-      <div style="font-size:14px;">${esc(it.badge)}</div>
-      <div style="font-size:11.6px;font-weight:700;opacity:0.92;margin-top:3px;">👉 盘口意图拆解：${esc(it.reason)}</div>
+    <div class="f-verdict-box ${it.tone}" data-hf="vBox">
+      <div style="font-size:14px;" data-hf="vBadge">${esc(it.badge)}</div>
+      <div style="font-size:11.6px;font-weight:700;opacity:0.92;margin-top:3px;" data-hf="vReason">👉 盘口意图拆解：${esc(it.reason)}</div>
     </div>
 
-    <div class="reconcile-bar ${hasFlowTrap ? 'trap' : ''} num">
+    <div class="reconcile-bar ${hasFlowTrap ? 'trap' : ''} num" data-hf="recBox">
       <b>🔬 四源数据双向验伪对账（东财挂单规模 vs 腾讯主动吃单方向 vs 日高回落度）：</b><br>
-      ${esc(rec.diagNote)}
+      <span data-hf="recNote">${esc(rec.diagNote)}</span>
     </div>
 
-    ${renderFocusDailyAnchorBar(entry, q)}<div class="gauge-grid num">
+    <div data-hf="ancMount">${_initAncHtml}</div><div class="gauge-grid num">
       <div class="g-box">
         <div class="g-k">① 分时均价黄线 (VWAP成本锚)</div>
-        <div class="g-v ${(it.vsVwap || 0) >= 0 ? 'up' : 'dn'}">${q.vwap ? q.vwap.toFixed(2) : '--'} <span style="font-size:11px;">(${fmtPct(it.vsVwap)})</span></div>
-        <div class="g-s">${(it.vsVwap || 0) >= 0 ? ('🟢 站稳均本之上 · 距日高-' + (rec.pullbackHigh || 0).toFixed(1) + '%') : '🔴 现价被日内均价成本压制'}</div>
+        <div class="g-v ${(it.vsVwap || 0) >= 0 ? 'up' : 'dn'}" data-hf="g1v"><span data-hf="g1Val">${q.vwap ? q.vwap.toFixed(2) : '--'}</span> <span style="font-size:11px;" data-hf="g1Pct">(${fmtPct(it.vsVwap)})</span></div>
+        <div class="g-s" data-hf="g1s">${(it.vsVwap || 0) >= 0 ? ('🟢 站稳均本之上 · 距日高-' + (rec.pullbackHigh || 0).toFixed(1) + '%') : '🔴 现价被日内均价成本压制'}</div>
       </div>
       <div class="g-box">
         <div class="g-k">② 主动校准主力 (剔假单/对倒)</div>
-        <div class="g-v ${(it.broadW || 0) >= 0 ? 'up' : 'dn'}">${fmtWan(it.broadW)}</div>
-        <div class="g-s">东财明盘:${fmtWan(rec.mainW)}/中单:${fmtWan(rec.midW)} ｜ 主买差:${fmtWan(rec.actW)}</div>
+        <div class="g-v ${(it.broadW || 0) >= 0 ? 'up' : 'dn'}" data-hf="g2v">${fmtWan(it.broadW)}</div>
+        <div class="g-s" data-hf="g2s">东财明盘:${fmtWan(rec.mainW)}/中单:${fmtWan(rec.midW)} ｜ 主买差:${fmtWan(rec.actW)}</div>
       </div>
       <div class="g-box">
         <div class="g-k">③ 15m 趋势斜率 / 5m 脉冲斜率</div>
-        <div class="g-v ${(it.slope15 || 0) >= 0 ? 'up' : 'dn'}">${fmtPct(it.slope15, 1)} <span style="font-size:11px;color:var(--txt-2);">/ ${fmtPct(it.slope5, 1)}</span></div>
-        <div class="g-s">${(it.slope15 || 0) <= -4 ? '🚨 边际主动资金加速撤退' : ((it.slope15 || 0) >= 4.5 ? '🔥 边际增量主动资金吃货' : '⚪ 边际资金流速温和')}</div>
+        <div class="g-v ${(it.slope15 || 0) >= 0 ? 'up' : 'dn'}" data-hf="g3v"><span data-hf="g3Val">${fmtPct(it.slope15, 1)}</span> <span style="font-size:11px;color:var(--txt-2);" data-hf="g3S5">/ ${fmtPct(it.slope5, 1)}</span></div>
+        <div class="g-s" data-hf="g3s">${(it.slope15 || 0) <= -4 ? '🚨 边际主动资金加速撤退' : ((it.slope15 || 0) >= 4.5 ? '🔥 边际增量主动资金吃货' : '⚪ 边际资金流速温和')}</div>
       </div>
       <div class="g-box">
         <div class="g-k">④ 五档委比 & 主动内外盘</div>
-        <div class="g-v ${(it.outerRatio || 50) >= 50 ? 'up' : 'dn'}">外盘 ${it.outerRatio ? it.outerRatio.toFixed(0) + '%' : '--'}</div>
-        <div class="g-s">委比 ${q.obi != null ? fmtPct(q.obi, 1) : '--'} (${rec.isPassiveTrap ? '⚠️托单被动挨砸' : (rec.isWashTradeTrap ? '⚠️对倒/老本派发' : (q.obi <= -28 && it.outerRatio >= 53 ? '压单吸筹' : '挂单正常'))})</div>
+        <div class="g-v ${(it.outerRatio || 50) >= 50 ? 'up' : 'dn'}" data-hf="g4v">外盘 ${it.outerRatio ? it.outerRatio.toFixed(0) + '%' : '--'}</div>
+        <div class="g-s" data-hf="g4s">委比 ${q.obi != null ? fmtPct(q.obi, 1) : '--'} (${rec.isPassiveTrap ? '⚠️托单被动挨砸' : (rec.isWashTradeTrap ? '⚠️对倒/老本派发' : (q.obi <= -28 && it.outerRatio >= 53 ? '压单吸筹' : '挂单正常'))})</div>
       </div>
     </div>
   `;
@@ -2378,38 +2537,38 @@ function renderOrderbookBox(entry) {
   for (let i = 4; i >= 0; i--) {
     const a = asks[i];
     const w = Math.round((a.v / maxV) * 100);
-    askHtml += `<div class="ob-row num"><span style="color:var(--txt-3);">卖${i + 1}</span><b class="${pCls(a.p)}">${a.p > 0 ? a.p.toFixed(2) : '--'}</b><span style="text-align:right;">${a.v > 0 ? Math.round(a.v) : '--'}</span><div class="ob-bar" style="width:${w}%;background:#22e58b;"></div></div>`;
+    askHtml += `<div class="ob-row num"><span style="color:var(--txt-3);">卖${i + 1}</span><b data-ob-ap="${i}" class="${pCls(a.p)}">${a.p > 0 ? a.p.toFixed(2) : '--'}</b><span data-ob-av="${i}" style="text-align:right;">${a.v > 0 ? Math.round(a.v) : '--'}</span><div class="ob-bar" data-ob-aw="${i}" style="width:${w}%;background:#22e58b;"></div></div>`;
   }
   let bidHtml = "";
   for (let i = 0; i < 5; i++) {
     const b = bids[i];
     const w = Math.round((b.v / maxV) * 100);
-    bidHtml += `<div class="ob-row num"><span style="color:var(--txt-3);">买${i + 1}</span><b class="${pCls(b.p)}">${b.p > 0 ? b.p.toFixed(2) : '--'}</b><span style="text-align:right;">${b.v > 0 ? Math.round(b.v) : '--'}</span><div class="ob-bar" style="width:${w}%;background:#ff4d5a;"></div></div>`;
+    bidHtml += `<div class="ob-row num"><span style="color:var(--txt-3);">买${i + 1}</span><b data-ob-bp="${i}" class="${pCls(b.p)}">${b.p > 0 ? b.p.toFixed(2) : '--'}</b><span data-ob-bv="${i}" style="text-align:right;">${b.v > 0 ? Math.round(b.v) : '--'}</span><div class="ob-bar" data-ob-bw="${i}" style="width:${w}%;background:#ff4d5a;"></div></div>`;
   }
   const totOI = (q.outerV || 0) + (q.innerV || 0);
   const outPct = totOI > 0 ? Math.round((q.outerV / totOI) * 100) : 50;
 
-  dom.innerHTML = `
+  if (dom.dataset.obReady === "1") { if (!dom._obRefs) { const qo = s => dom.querySelector(s); dom._obRefs = { obi: qo('[data-ob="obi"]'), zt: qo('[data-ob="zt"]'), dt: qo('[data-ob="dt"]'), outPct: qo('[data-ob="outPct"]'), inPct: qo('[data-ob="inPct"]'), imbBar: qo('[data-ob="imbBar"]'), outV: qo('[data-ob="outV"]'), inV: qo('[data-ob="inV"]'), ap: [0,1,2,3,4].map(i => qo('[data-ob-ap="' + i + '"]')), av: [0,1,2,3,4].map(i => qo('[data-ob-av="' + i + '"]')), aw: [0,1,2,3,4].map(i => qo('[data-ob-aw="' + i + '"]')), bp: [0,1,2,3,4].map(i => qo('[data-ob-bp="' + i + '"]')), bv: [0,1,2,3,4].map(i => qo('[data-ob-bv="' + i + '"]')), bw: [0,1,2,3,4].map(i => qo('[data-ob-bw="' + i + '"]')) }; } const _or = dom._obRefs; setTxtIf(_or.obi, "委比 " + (q.obi != null ? fmtPct(q.obi, 0) : "--")); setTxtIf(_or.zt, q.ztPx ? q.ztPx.toFixed(2) : "--"); setTxtIf(_or.dt, q.dtPx ? q.dtPx.toFixed(2) : "--"); for (let i = 0; i < 5; i++) { const a = asks[i], b = bids[i], aw = Math.round((a.v / maxV) * 100) + "%", bw = Math.round((b.v / maxV) * 100) + "%"; setClsIf(_or.ap[i], pCls(a.p)); setTxtIf(_or.ap[i], a.p > 0 ? a.p.toFixed(2) : "--"); setTxtIf(_or.av[i], a.v > 0 ? Math.round(a.v) : "--"); if (_or.aw[i] && _or.aw[i].style.width !== aw) _or.aw[i].style.width = aw; setClsIf(_or.bp[i], pCls(b.p)); setTxtIf(_or.bp[i], b.p > 0 ? b.p.toFixed(2) : "--"); setTxtIf(_or.bv[i], b.v > 0 ? Math.round(b.v) : "--"); if (_or.bw[i] && _or.bw[i].style.width !== bw) _or.bw[i].style.width = bw; } const _wp = outPct + "%"; setTxtIf(_or.outPct, "主动买(外) " + outPct + "%"); setTxtIf(_or.inPct, (100 - outPct) + "% 主动卖(内)"); if (_or.imbBar && _or.imbBar.style.width !== _wp) _or.imbBar.style.width = _wp; setTxtIf(_or.outV, "外 " + (q.outerV ? Math.round(q.outerV) + "手" : "--")); setTxtIf(_or.inV, "内 " + (q.innerV ? Math.round(q.innerV) + "手" : "--")); return; } dom.dataset.obReady = "1"; dom._obRefs = null; dom.innerHTML = `
     <div>
       <div style="display:flex;justify-content:space-between;font-weight:900;color:var(--gold-2);margin-bottom:4px;">
         <span>五档买卖队列</span>
-        <span class="num">委比 ${q.obi != null ? fmtPct(q.obi, 0) : '--'}</span>
+        <span class="num" data-ob="obi">委比 ${q.obi != null ? fmtPct(q.obi, 0) : '--'}</span>
       </div>
       ${askHtml}
       <div class="ob-sep num">
-        涨停 <span class="up">${q.ztPx ? q.ztPx.toFixed(2) : '--'}</span> ｜ 跌停 <span class="dn">${q.dtPx ? q.dtPx.toFixed(2) : '--'}</span>
+        涨停 <span class="up" data-ob="zt">${q.ztPx ? q.ztPx.toFixed(2) : '--'}</span> ｜ 跌停 <span class="dn" data-ob="dt">${q.dtPx ? q.dtPx.toFixed(2) : '--'}</span>
       </div>
       ${bidHtml}
     </div>
     <div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border-sub);" class="num">
       <div style="display:flex;justify-content:space-between;font-size:10.4px;font-weight:800;">
-        <span class="up">主动买(外) ${outPct}%</span>
-        <span class="dn">${100 - outPct}% 主动卖(内)</span>
+        <span class="up" data-ob="outPct">主动买(外) ${outPct}%</span>
+        <span class="dn" data-ob="inPct">${100 - outPct}% 主动卖(内)</span>
       </div>
-      <div class="imbalance-strip"><div class="imb-buy" style="width:${outPct}%;"></div></div>
+      <div class="imbalance-strip"><div class="imb-buy" data-ob="imbBar" style="width:${outPct}%;"></div></div>
       <div style="font-size:10px;color:var(--txt-3);margin-top:4px;display:flex;justify-content:space-between;">
-        <span>外 ${q.outerV ? Math.round(q.outerV) + '手' : '--'}</span>
-        <span>内 ${q.innerV ? Math.round(q.innerV) + '手' : '--'}</span>
+        <span data-ob="outV">外 ${q.outerV ? Math.round(q.outerV) + '手' : '--'}</span>
+        <span data-ob="inV">内 ${q.innerV ? Math.round(q.innerV) + '手' : '--'}</span>
       </div>
     </div>
   `;
@@ -2418,9 +2577,9 @@ function renderOrderbookBox(entry) {
 function renderTriMicroChart(entry) {
   const dom = document.getElementById("triChartDom");
   if (!dom || typeof echarts === "undefined") return;
-  if (!RADAR.chart) RADAR.chart = echarts.init(dom);
+  RADAR._curChartCode = entry.code; if (!RADAR.chart) { const _ec = echarts.init(dom); const _origSetOpt = _ec.setOption.bind(_ec); _ec.setOption = function(opt, notMerge) { if (opt && opt.series) { const _cNow = RADAR._curChartCode || RADAR.focusCode; const _bgNow = cssVar("--chart-bg"); const _full = Boolean(RADAR._chartMountedCode !== _cNow || RADAR._chartMountedBg !== _bgNow); RADAR._chartMountedCode = _cNow; RADAR._chartMountedBg = _bgNow; return _origSetOpt(opt, _full); } return _origSetOpt(opt, notMerge); }; RADAR.chart = _ec; }
   const bg = cssVar("--chart-bg"), ax = cssVar("--chart-axis"), sp = cssVar("--chart-split");
-  const mc = entry.micro;
+  const mc = entry.micro; if (!mc || !mc.series || !mc.series.length) { const _eSig = "EMPTY|" + entry.code + "|" + bg; if (RADAR._chartDataSig === _eSig) return; RADAR._chartDataSig = _eSig; RADAR._chartMountedCode = ""; }
   if (!mc || !mc.series || !mc.series.length) {
     RADAR.chart.setOption({
       backgroundColor: bg,
@@ -2431,7 +2590,7 @@ function renderTriMicroChart(entry) {
 
   const s = mc.series;
   const preC = mc.preC;
-  const times = s.map(x => x.hm);
+  const _lp = s[s.length - 1]; const _daPre = evalDailyAnchorResonance(entry.code, entry.quote); const _cSig = [entry.code, bg, s.length, _lp.hm, _lp.px, _lp.avg, _lp.mv, _lp.broadW, _lp.bookBroadW, _lp.dBroad15Wan, (mc.events || []).length, entry.holdCost || 0, _daPre ? _daPre.resPx : 0].join("|"); if (RADAR._chartDataSig === _cSig) return; RADAR._chartDataSig = _cSig; const times = s.map(x => x.hm);
   const prices = s.map(x => x.px);
   const avgs = s.map(x => x.avg);
   const vols = s.map((x, i) => ({
@@ -2554,7 +2713,7 @@ function renderBackcheckTimeline(entry) {
   const evs = (entry.micro && Array.isArray(entry.micro.events)) ? entry.micro.events.slice().reverse() : [];
 
   if (!evs.length) {
-    if (sumEl) sumEl.textContent = "当日盘口暂未触发剧烈资金背离、倍量真点火或深水真撬板拐点";
+    setTxtIf(sumEl, "当日盘口暂未触发剧烈资金背离、倍量真点火或深水真撬板拐点"); const _lSig = "LIVE|" + RADAR.liveAlerts.length + "|" + (RADAR.liveAlerts[0] ? RADAR.liveAlerts[0].ts + RADAR.liveAlerts[0].code : ""); if (box.dataset.tlSig === _lSig) return; box.dataset.tlSig = _lSig;
     const liveHtml = RADAR.liveAlerts.slice(0, 8).map(a => `
       <div class="tl-item ${a.side === 'BUY' ? 'buy' : 'sell'} num">
         <div><b>[${esc(a.ts)}] ${esc(a.name)}(${esc(a.code)})</b> · ${esc(a.badge)}<div style="font-size:10.6px;color:var(--txt-3);margin-top:2px;">${esc(a.reason)}</div></div>
@@ -2565,7 +2724,7 @@ function renderBackcheckTimeline(entry) {
     return;
   }
 
-  let hitOk = 0;
+  const _evSig = "EV|" + entry.code + "|" + evs.length + "|" + evs[0].hm + ":" + evs[0].kind + ":" + evs[0].px; if (box.dataset.tlSig === _evSig && box.children.length === evs.length) { let _ok = 0; const _cpTxt = "现价 " + (curPx ? curPx.toFixed(2) : "--"); for (let i = 0; i < evs.length; i++) { const ev = evs[i], dp = (curPx > 0 && ev.px > 0) ? ((curPx - ev.px) / ev.px * 100) : 0, gd = ev.side === "SELL" ? (dp <= -0.2) : (dp >= 0.2); if (gd) _ok++; const et = ev.side === "SELL" ? (dp <= -0.2 ? ("✅ 提前避跌 " + dp.toFixed(2) + "%") : ("⚪ 卖后波动 " + fmtPct(dp))) : (dp >= 0.2 ? ("✅ 买后浮盈 +" + dp.toFixed(2) + "%") : ("⚪ 买后波动 " + fmtPct(dp))); const rw = box.children[i], eb = rw && rw.querySelector('[data-tl="evalBox"]'); if (eb) eb.style.color = gd ? "var(--dn)" : "var(--txt-3)"; setTxtIf(rw && rw.querySelector('[data-tl="evalTxt"]'), et); setTxtIf(rw && rw.querySelector('[data-tl="curPx"]'), _cpTxt); } setTxtIf(sumEl, "本股今日共捕捉 " + evs.length + " 次关键资金拐点 · 截至现价有效验证 " + _ok + "/" + evs.length + " 次"); return; } box.dataset.tlSig = _evSig; let hitOk = 0;
   const rowsHtml = evs.map(ev => {
     const diffPct = (curPx > 0 && ev.px > 0) ? ((curPx - ev.px) / ev.px * 100) : 0;
     const isGood = ev.side === "SELL" ? (diffPct <= -0.2) : (diffPct >= 0.2);
@@ -2579,9 +2738,9 @@ function renderBackcheckTimeline(entry) {
           <b>[${esc(ev.hm)}] ${esc(ev.title)}</b> · 触发价 <b>${ev.px.toFixed(2)}</b>
           <div style="font-size:10.8px;color:var(--txt-2);margin-top:2px;">${esc(ev.reason)}</div>
         </div>
-        <div style="text-align:right;font-weight:900;color:${isGood ? 'var(--dn)' : 'var(--txt-3)'};">
-          ${evalTxt}
-          <div style="font-size:10px;color:var(--txt-3);">现价 ${curPx ? curPx.toFixed(2) : '--'}</div>
+        <div data-tl="evalBox" style="text-align:right;font-weight:900;color:${isGood ? 'var(--dn)' : 'var(--txt-3)'};">
+          <span data-tl="evalTxt">${evalTxt}</span>
+          <div data-tl="curPx" style="font-size:10px;color:var(--txt-3);">现价 ${curPx ? curPx.toFixed(2) : '--'}</div>
         </div>
       </div>
     `;
@@ -2592,9 +2751,87 @@ function renderBackcheckTimeline(entry) {
 }
 
 // ==================== 七、轮询调度与池管理 ====================
+const _NATIVE_SET_INTERVAL = window.setInterval.bind(window);
+function stopLivePollTimer() {
+  if (RADAR.pollTimer) { clearInterval(RADAR.pollTimer); RADAR.pollTimer = null; }
+}
+function clearClockWakeTimer() {
+  if (RADAR.clockWakeTimer) { clearTimeout(RADAR.clockWakeTimer); RADAR.clockWakeTimer = null; }
+}
+function renderClockPowerUi(ph, visible) {
+  const btn = document.getElementById("btnAutoPoll");
+  const dot = document.getElementById("radarLiveDot");
+  const pill = document.getElementById("radarVerPill");
+  const lbl = document.getElementById("pollStatusLbl");
+  if (!RADAR.autoPoll) {
+    if (btn) { btn.classList.remove("on", "sleep-mode"); setTxtIf(btn, "⏸️ 自动轮询:已停"); }
+    if (dot) { dot.classList.remove("sleep"); dot.classList.add("paused"); }
+    if (pill) pill.classList.remove("sleep");
+    return;
+  }
+  if (!visible) {
+    if (dot) { dot.classList.remove("paused"); dot.classList.add("sleep"); }
+    if (pill) pill.classList.add("sleep");
+    return;
+  }
+  if (ph.isLiveSession) {
+    if (btn) { btn.classList.remove("sleep-mode"); btn.classList.add("on"); setTxtIf(btn, ph.btnText); }
+    if (dot) dot.classList.remove("sleep", "paused");
+    if (pill) pill.classList.remove("sleep");
+  } else {
+    if (btn) { btn.classList.remove("on"); btn.classList.add("sleep-mode"); setTxtIf(btn, ph.btnText); }
+    if (dot) { dot.classList.remove("paused"); dot.classList.add("sleep"); }
+    if (pill) pill.classList.add("sleep");
+    if (lbl && RADAR.initialBootPolled) {
+      setTxtIf(lbl, "🌙 " + ph.statusText + (RADAR.stocks.size > 0 ? (" · 池" + RADAR.stocks.size + "只主板") : ""));
+    }
+  }
+}
+function onRadarScheduledTick() {
+  if (!canAutoRunRadarNow()) { syncTradingClockPowerState(false); return; }
+  renderClockPowerUi(getTradingClockPhaseNow(), true);
+  pollAllNow("once");
+}
+function syncTradingClockPowerState(triggerImmediateFetch) {
+  clearClockWakeTimer();
+  const visible = isPageForegroundVisible();
+  const ph = getTradingClockPhaseNow();
+  const prevPhase = RADAR.clockPhase;
+  RADAR.clockPhase = ph.code;
+  renderClockPowerUi(ph, visible);
+  if (!visible || !RADAR.autoPoll) {
+    stopLivePollTimer();
+    return null;
+  }
+  if (ph.isLiveSession) {
+    if (!RADAR.pollTimer) {
+      RADAR.pollTimer = _NATIVE_SET_INTERVAL(onRadarScheduledTick, 4000);
+    }
+    RADAR.clockWakeTimer = setTimeout(() => syncTradingClockPowerState(false), ph.nextWakeMs);
+    const enteredLive = Boolean(prevPhase && !prevPhase.startsWith("LIVE_"));
+    if ((triggerImmediateFetch || enteredLive) && (Date.now() - (RADAR.lastPollOkMs || 0) >= 3200)) {
+      pollAllNow("wake");
+    }
+    return RADAR.pollTimer;
+  }
+  stopLivePollTimer();
+  RADAR.clockWakeTimer = setTimeout(() => syncTradingClockPowerState(true), ph.nextWakeMs);
+  return null;
+}
+window.addEventListener("focus", () => {
+  if (isPageForegroundVisible()) syncTradingClockPowerState(true);
+});
+
 async function pollAllNow(manual) {
+  const isManual = (manual === true);
+  const isOneShot = (isManual || manual === "once" || manual === "wake" || !RADAR.initialBootPolled);
+  if (!isOneShot && !canAutoRunRadarNow()) { syncTradingClockPowerState(false); return; }
+  if (RADAR.pollBusy && !isManual && (Date.now() - (RADAR._pollStartMs || 0) < 15000)) return;
+  RADAR.pollBusy = true;
+  RADAR._pollStartMs = Date.now();
+  RADAR.initialBootPolled = true;
   for (const _k of Array.from(RADAR.stocks.keys())) { const _e = RADAR.stocks.get(_k); if (!isValidMainboardStock(_k, _e && _e.name)) RADAR.stocks.delete(_k); } const codes = Array.from(RADAR.stocks.keys());
-  if (!codes.length) return;
+  if (!codes.length) { RADAR.pollBusy = false; renderWatchList(); return; }
   const lbl = document.getElementById("pollStatusLbl");
   try {
     const snapMap = await fetchBatchL1AndFlow(codes);
@@ -2619,7 +2856,7 @@ async function pollAllNow(manual) {
 
     if (RADAR.focusCode && RADAR.stocks.has(RADAR.focusCode)) {
       const fEntry = RADAR.stocks.get(RADAR.focusCode);
-      codes.forEach(c => { if (!RADAR.anchorMap[c]) ensureSingleStockDailyAnchor(c); }); const mc = await getOrFetchMinuteMicro(RADAR.focusCode, fEntry.quote, Boolean(manual));
+      codes.forEach(c => { if (!RADAR.anchorMap[c]) ensureSingleStockDailyAnchor(c); }); const mc = await getOrFetchMinuteMicro(RADAR.focusCode, fEntry.quote, isManual);
       if (mc) {
         fEntry.micro = mc;
         fEntry.intent = classifyRealtimeIntent(fEntry);
@@ -2628,12 +2865,12 @@ async function pollAllNow(manual) {
     }
 
     const nowS = new Date().toTimeString().slice(0, 8);
-    if (lbl) lbl.textContent = "已同步 " + RADAR.stocks.size + " 只主板 · " + nowS;
+    RADAR.lastPollOkMs = Date.now(); const _phNow = getTradingClockPhaseNow(); if (lbl) setTxtIf(lbl, (RADAR.autoPoll && !_phNow.isLiveSession) ? ("🌙 " + _phNow.statusText + " · 快照 " + nowS + " (" + RADAR.stocks.size + "只主板)") : ("⚡ " + _phNow.statusText + " · 已同步 " + RADAR.stocks.size + " 只主板 · " + nowS));
     renderWatchList();
     renderFocusMicroscope();
-    if (manual) showToast("⚡ 已完成全池双向真伪资金对账刷新");
+    RADAR.pollBusy = false; if (isManual) showToast("⚡ 已完成全池沪深主板双向真伪资金对账刷新");
   } catch (e) {
-    if (lbl) lbl.textContent = "网络波动自动重试中…";
+    RADAR.pollBusy = false; if (lbl) setTxtIf(lbl, "网络波动自动重试中…");
   }
 }
 
@@ -2671,7 +2908,7 @@ function quickAddAndFocus(code, name) {
     saveCustomList();
   }
   RADAR.focusCode = c;
-  showToast("✅ 已将 " + (name || c) + " 加入雷达做双向真伪资金精验");
+  showToast("✅ 已将 " + (name || c) + " 加入主板雷达做双向真伪资金精验");
   pollAllNow(false);
 }
 
@@ -2722,8 +2959,8 @@ async function submitAddStock() {
     if (inp) inp.value = "";
     saveCustomList();
     RADAR.focusCode = addedLast;
-    await pollAllNow(false);
-    showToast("✅ 已加入雷达实时监控");
+    await pollAllNow("once");
+    showToast("✅ 已加入主板雷达实时监控");
   } else {
     showToast("⛔ 未匹配到沪深主板非ST标的（已自动拦截双创/北交/ST/退市股）", 3200);
   }
@@ -2740,10 +2977,14 @@ function setFilter(f) {
 
 function toggleAutoPoll() {
   RADAR.autoPoll = !RADAR.autoPoll;
-  const b = document.getElementById("btnAutoPoll");
-  if (b) {
-    b.classList.toggle("on", RADAR.autoPoll);
-    b.textContent = RADAR.autoPoll ? "⚡ 4秒实时:开" : "⏸️ 4秒实时:停";
+  syncTradingClockPowerState(RADAR.autoPoll);
+  if (!RADAR.autoPoll) {
+    const lbl = document.getElementById("pollStatusLbl");
+    if (lbl) setTxtIf(lbl, "⏸️ 已手动暂停自动轮询（点「立即扫全池」可单次刷新）");
+    showToast("⏸️ 已暂停盘中4秒自动轮询");
+  } else {
+    const ph = getTradingClockPhaseNow();
+    showToast(ph.isLiveSession ? ("⚡ 已恢复 " + ph.statusText) : ("🌙 交易时钟自启停已就绪：" + ph.statusText + "（开盘自动唤醒）"), 3000);
   }
 }
 
@@ -2784,7 +3025,7 @@ async function testWxPush() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         token: tok,
-        title: "✅ FlowRadar V1.2 真伪点火6重闸雷达连通成功",
+        title: "✅ FlowRadar V2.0 沪深主板主力意图实时雷达连通成功",
         content: "盘中监控池一旦出现 **红盘诱多减半 / 破均线清仓 / 水下暗吸上车 / 低位倍量真点火 / 临板扫板真点火 / 深水真撬板**，将第一时间直推微信！",
         template: "markdown"
       })
@@ -2887,7 +3128,7 @@ async function bootRadar() {
   }
   if (!RADAR.focusCode) {
     const sorted = getSortedEntries();
-    RADAR.focusCode = sorted[0] ? sorted[0].code : Array.from(RADAR.stocks.keys())[0];
+    RADAR.focusCode = sorted[0] ? sorted[0].code : Array.from(RADAR.stocks.keys())[0]; if (!RADAR._bootClockHooked) { RADAR._bootClockHooked = true; window.setInterval = function(fn, ms) { if (Number(ms) >= 2000 && Number(ms) <= 10000) { window.setInterval = _NATIVE_SET_INTERVAL; return syncTradingClockPowerState(false); } return _NATIVE_SET_INTERVAL.apply(window, arguments); }; renderClockPowerUi(getTradingClockPhaseNow(), isPageForegroundVisible()); }
   }
 
   const inp = document.getElementById("addInput");
@@ -2914,7 +3155,7 @@ async function bootRadar() {
   });
   window.addEventListener("resize", () => { if (RADAR.chart) try { RADAR.chart.resize(); } catch (_) {} });
 
-  await pollAllNow(false);
+  await pollAllNow("once");
 
   RADAR.pollTimer = setInterval(() => {
     if (RADAR.autoPoll && !document.hidden) pollAllNow(false);
