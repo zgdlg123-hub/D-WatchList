@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP22_24_FINAL_RELEASE_COMPLETE",
-  "updated_at": "2026-12-17 13:31:00 CST",
+  "version": "V49.0_STEP1_HUNTER_BENCHMARK_AND_PUSH_CONVERGENCE",
+  "updated_at": "2026-12-17 16:12:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -313,5 +313,143 @@
       "FlowRadar V2.0 (docs/radar.html) Fold8 Cover Screen (372x844) & Unfolded Inner Screen (884x960) zero-error render + Android back-handler + gallery bridge contract"
     ],
     "map_doc_updated": "MAP.md updated to V48.0 × FlowRadar V2.0 (24-step full-stack architecture)"
+  },
+  "v49_push_boundary_convergence": {
+    "three_line_daily_fixed_pushes": [
+      "09:26 竞价入带秒报 (.github/scripts/auction_brief_0926.py)",
+      "15:05 收盘明日备战定稿 (hold_monitor.py#build_post_close_tomorrow_brief_v454 & 15:20 daily_review_1520.py)"
+    ],
+    "purged_intraday_spam_branches": [
+      "hold_monitor.py: eval_v454_dynamic_t1_zone_transition / evaluate_sys1_t1_buy_v262 / evaluate_sys2_t1_buy_v262",
+      "hold_monitor.py: evaluate_true_bull_anytime_v431 multi-round spam & redundant 09:25/10:15/10:30 T+1 broadcasts",
+      "StockMonitorService.kt: legacy SYS1_DIP / SYS2_F05 / SYS2_F01 / COIL_PREP / FL_MAIN / FL_P1 intraday buy pushes & erroneous is_loss filter"
+    ],
+    "intraday_background_unified_duties": {
+      "duty_1_holding_guard": "SW3/SW2 mechanical risk control + below-VWAP 4-source dark-flow flight + expanded black-swan alert + >=0.8% deepening-loss automatic cooldown pierce",
+      "duty_2_mainboard_hunter_fallback": "Full-market SH/SZ non-ST mainboard newly hit compliant right-side hunter targets passing 4 anti-knife hard gates -> WeChat/DingTalk & Android native alert (1x/stock/day)"
+    }
+  },
+  "v49_expanded_black_swan_veto": {
+    "added_dilution_and_dump_terms": [
+      "定增股上市",
+      "限售股上市",
+      "定增上市",
+      "大额解禁",
+      "限售解禁",
+      "巨额解禁",
+      "龙虎榜机构净卖",
+      "机构大额净卖",
+      "折价定增"
+    ],
+    "synced_modules": [
+      "laowang_engine.py#HARD_BLACK_SWAN_RE",
+      "hold_monitor.py#NEWS_STK_SWAN_RE",
+      "android_app/build_android_project.py#StockMonitorService.HARD_BLACK_SWAN_RE+NEWS_BAD_RE"
+    ]
+  },
+  "anti_knife_4_hard_gates": {
+    "gate_1_space_and_light_trapped": {
+      "min_space_to_res_pct_below_res": 3.8,
+      "max_ov05_below_res_pct": 18.0,
+      "max_ov05_breakout_above_res_pct": 20.0,
+      "min_avg_amt20_wan": 6000.0,
+      "desc": "未越过3.8%因果压力位时距压空间>=3.8%且近套ov05<=18%；带量越峰突破压力位时近套ov05<=20%，20日均额>=6000万"
+    },
+    "gate_2_anti_high_chase_and_upper_shadow": {
+      "max_gain60_pct": 52.0,
+      "max_ma10_bias_pct": 11.5,
+      "max_pullback_from_intraday_high_pct": 1.2,
+      "right_side_chg_band_pct": [
+        1.5,
+        8.8
+      ],
+      "desc": "60日累计涨幅<=52%防高位妖股接盘，距MA10乖离<=11.5%防过热透支，距盘中高点回落<=1.2%严禁冲高回落上影飞刀"
+    },
+    "gate_3_four_source_flow_and_vwap_truth": {
+      "require_above_vwap": true,
+      "min_vwap_ratio": 1.001,
+      "min_outer_ratio_pct": 53.0,
+      "min_active_net_wan": 150.0,
+      "require_non_negative_calibrated_dark_flow": true,
+      "ban_wash_trap_and_passive_trap": true,
+      "desc": "现价稳站分时均价VWAP上方，腾讯五档主动外盘占比>=53%且主动扫单净额>=+150万，四源校准暗盘>=0且无明拉暗砸/被动托单诱多"
+    },
+    "gate_4_black_swan_dilution_and_tail_sneak_veto": {
+      "ban_expanded_black_swan_and_dilution": true,
+      "ban_m1_climax3_macro_stop": true,
+      "latest_entry_hm_cst": "14:34",
+      "ban_after_1435_tail_sneak": true,
+      "desc": "命中定增上市/大额解禁/机构净卖/立案减持等硬黑天鹅一票否决；M1+连续3日高潮第3天停手；14:35后尾盘偷袭脉冲一票否决"
+    }
+  },
+  "hunter_6y_benchmarks": {
+    "calibration_status": "PENDING_GITHUB_6Y_VAULT_EXECUTION",
+    "calibration_engine": "quick_lab_6y.py --out-radar-rules radar_rules_v1.json (market-data-6y-vault 2021~2026 SH/SZ mainboard non-ST)",
+    "friction_model": "T+1 settlement + SW3_MA5_H35 mechanical exit + bilateral 0.30% slippage + 0.20% fee (zero lookahead causal trigger)",
+    "calibrated_at": null,
+    "vault_date_range": null,
+    "vault_mainboard_stocks": null,
+    "patterns": {
+      "AUCTION_GAP_GRAB": {
+        "id": 1,
+        "name_cn": "① 竞价爆量越峰",
+        "window_cst": "09:26~09:38",
+        "win_rate_pct": null,
+        "profit_loss_ratio": null,
+        "profit_factor": null,
+        "n_trades_6y": null,
+        "push_eligible": true
+      },
+      "OPEN_DEEP_V_FLASH": {
+        "id": 2,
+        "name_cn": "② 早盘深V秒拉",
+        "window_cst": "09:31~10:00",
+        "win_rate_pct": null,
+        "profit_loss_ratio": null,
+        "profit_factor": null,
+        "n_trades_6y": null,
+        "push_eligible": true
+      },
+      "BULLDOZER_W_BOTTOM": {
+        "id": 3,
+        "name_cn": "③ 推土机与W双底",
+        "window_cst": "09:45~14:34",
+        "win_rate_pct": null,
+        "profit_loss_ratio": null,
+        "profit_factor": null,
+        "n_trades_6y": null,
+        "push_eligible": true
+      },
+      "COILED_BOX_BREAK": {
+        "id": 4,
+        "name_cn": "④ 窄箱横盘破顶",
+        "window_cst": "10:00~14:34",
+        "win_rate_pct": null,
+        "profit_loss_ratio": null,
+        "profit_factor": null,
+        "n_trades_6y": null,
+        "push_eligible": true
+      },
+      "NEAR_BOARD_IGNITE": {
+        "id": 5,
+        "name_cn": "⑤ 临板倍量点火",
+        "window_cst": "09:35~14:30",
+        "win_rate_pct": null,
+        "profit_loss_ratio": null,
+        "profit_factor": null,
+        "n_trades_6y": null,
+        "push_eligible": true
+      },
+      "DEEP_WATER_PRY": {
+        "id": 6,
+        "name_cn": "⑥ 深水撬板",
+        "window_cst": "09:40~14:25",
+        "win_rate_pct": null,
+        "profit_loss_ratio": null,
+        "profit_factor": null,
+        "n_trades_6y": null,
+        "push_eligible": false
+      }
+    }
   }
 }

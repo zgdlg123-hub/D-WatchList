@@ -1,6 +1,6 @@
 {
   "version": "V48.0_CLEAN_SLATE_M1_CHAMPION_SSOT",
-  "updated_at": "2026-12-16 07:50:00",
+  "updated_at": "2026-12-17 16:12:00",
   "description": "V48.0 全栈净仓重构正式版（方案A·M1+满火力总冠军）：①彻底废除大盘破20日线/涨家<35%冰点一刀切红锁与P3冰点休战锁，升级M1+科学情绪总闸（仅拦截连续3日高潮接棒PF0.42与跌停>=30家极端股灾，弱市分歧照常水下低吸，6年严苛滑点+492.9%/MaxDD-15.4%/6年全红）；②彻底废除P2(K>=3)/P3(K>=2)同日共振死锁(need_k=0)；③基于354组盲测科学松绑并提纯三线（P1近套放宽至22%/60日涨35%/废60日新高锁与涨停基因锁；P2近套18%/20日均额8000万；P3废20日均振4%&剔[攻]锁/保留SCR>=14去死水真护城河/20日均额8000万）；④统一全栈单一因果压力位口径与动态读取阈值，根治左手选入右手误杀；⑤物理删除历史废弃脚本与14块旧版冗余配置块。",
   "macro_gate_v48": {
     "enabled": true,
@@ -707,7 +707,7 @@
   },
   "v454_dynamic_push_engine": {
     "enabled": true,
-    "push_state_transitions": true,
+    "push_state_transitions": false,
     "dip_zones": {
       "upper_zone_ratio": 0.5,
       "sweet_deep_zone_ratio": 0.5,
@@ -730,7 +730,9 @@
       "early_low_open_pct": -3.0,
       "early_break_open_pct": -0.5,
       "nuke_stop_pct": -6.5,
-      "tail_review_hm": "14:48"
+      "tail_review_hm": "14:48",
+      "deepen_loss_pierce_step_pct": 0.8,
+      "deepen_loss_pierce_floor_pct": -1.5
     },
     "post_close_tomorrow_brief": {
       "enabled": true,
@@ -791,5 +793,30 @@
     "unified_causal_resistance": true,
     "retired_legacy_blocks_purged": 14,
     "pages_dom_signature": "v476StickyDualBar"
+  },
+  "v490_push_and_hunter_ssot": {
+    "enabled": true,
+    "three_line_fixed_push_nodes": [
+      "09:26_AUCTION_BRIEF_ONLY",
+      "15:05_POST_CLOSE_TOMORROW_BRIEF_AND_1520_REVIEW"
+    ],
+    "intraday_three_line_zone_push_retired": true,
+    "true_bull_multi_round_push_retired": true,
+    "android_legacy_sys1_sys2_push_retired": true,
+    "android_is_loss_erroneous_filter_purged": true,
+    "intraday_background_dual_duty": [
+      "DUTY_1_HOLDING_SW3_SW2_VWAP_DARKFLOW_BLACKSWAN_WITH_LOSS_PIERCE",
+      "DUTY_2_FULL_MAINBOARD_NON_ST_RIGHT_SIDE_HUNTER_4GATE_FALLBACK"
+    ],
+    "deepen_loss_pierce_step_pct": 0.8,
+    "expanded_dilution_swan_keywords": [
+      "定增股上市",
+      "限售股上市",
+      "大额解禁",
+      "限售解禁",
+      "龙虎榜机构净卖",
+      "折价定增"
+    ],
+    "radar_rules_ssot": "radar_rules_v1.json"
   }
 }

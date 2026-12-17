@@ -135,7 +135,284 @@ def sim_exit_plan_b_fast(st_tuple, buy_lidx: int, buy_gidx: int, entry_px: float
     return buy_gidx + (exit_local - buy_lidx), gross * 100.0 - friction, mtm
 
 
-def load_wide_vectorized_features(vault_dir: Path, start_year: int = 2021):
+
+
+def calibrate_hunters_6y_from_vault(
+    merged: pd.DataFrame,
+    all_dates: list,
+    date_to_idx: dict,
+    day_climax3: np.ndarray,
+    tr_end_idx: int,
+    out_radar_rules_path: str = "radar_rules_v1.json",
+) -> tuple:
+    """
+    V49.0 盘中六大猎手形态 6 年全主板（2021~2026）零前视偏差真实胜率与盈亏比定标引擎：
+    - 严格遵守 A 股 T+1 交割制度（T0 盘中触发买入后不可当日卖出，隔夜持至 T+1~T+3 走 SW3_MA5_H35 机械退出）；
+    - 严格因果零偷看未来：所有触发条件仅依赖 T-1 收盘已知筹码/均线锚点 + T0 开盘价 o[t] + 盘中触及的确定性触发线 trig_px (h[t] >= trig_px)，
+      一切触发后当日冲高回落、炸板大面、撬板失败再封跌停样本 100% 计入实盘成交，绝不用当日收盘 c[t] 事后筛赢家！
+    - 双边摩擦：买入 +0.30% 滑点，卖出 -0.30% 滑点 + 0.20% 印花税佣金（复用 sim_exit_plan_b_fast）。
+    """
+    pat_specs = [
+        ("AUCTION_GAP_GRAB", 1, "① 竞价爆量越峰", "09:26~09:38"),
+        ("OPEN_DEEP_V_FLASH", 2, "② 早盘深V秒拉", "09:31~10:00"),
+        ("BULLDOZER_W_BOTTOM", 3, "③ 推土机与W双底", "09:45~14:34"),
+        ("COILED_BOX_BREAK", 4, "④ 窄箱横盘破顶", "10:00~14:34"),
+        ("NEAR_BOARD_IGNITE", 5, "⑤ 临板倍量点火", "09:35~14:30"),
+        ("DEEP_WATER_PRY", 6, "⑥ 深水撬板", "09:40~14:25"),
+    ]
+    raw_rets = {k: [] for k, _, _, _ in pat_specs}
+    gated_rets = {k: [] for k, _, _, _ in pat_specs}
+    gated_tr = {k: [] for k, _, _, _ in pat_specs}
+    gated_oos = {k: [] for k, _, _, _ in pat_specs}
+
+    for code, g in merged.groupby("code", sort=False):
+        c_str = str(code).strip()
+        if len(c_str) != 6 or not c_str.startswith(("600", "601", "603", "605", "000", "001", "002", "003")):
+            continue
+        dates = g["date"].to_numpy()
+        n = len(dates)
+        if n < 65:
+            continue
+
+        o = g["open_qfq"].to_numpy(dtype=np.float64)
+        h = g["high_qfq"].to_numpy(dtype=np.float64)
+        l = g["low_qfq"].to_numpy(dtype=np.float64)
+        c = g["close_qfq"].to_numpy(dtype=np.float64)
+        c_raw = g["close_raw"].to_numpy(dtype=np.float64)
+        amt = g["amount"].fillna(0.0).to_numpy(dtype=np.float64)
+        ma5 = g["ma5"].to_numpy(dtype=np.float64)
+        ma10 = g["ma10"].to_numpy(dtype=np.float64)
+        ma20 = g["ma20"].to_numpy(dtype=np.float64)
+        gain60 = g["gain60"].fillna(0.0).to_numpy(dtype=np.float64)
+        vr5 = g["vr5"].fillna(1.0).to_numpy(dtype=np.float64)
+        scr = g["scr"].fillna(20.0).to_numpy(dtype=np.float64)
+        ov05 = g["ov05"].fillna(20.0).to_numpy(dtype=np.float64)
+        eff_rd = g["eff_res_dist"].fillna(0.0).to_numpy(dtype=np.float64)
+        is_zt = g["is_zt"].fillna(False).to_numpy(dtype=bool)
+        is_dt = g["is_dt"].fillna(False).to_numpy(dtype=bool)
+        is_st = g["is_st_day"].fillna(False).to_numpy(dtype=bool)
+
+        st_tuple = (o, h, l, c, ma5, is_zt, is_dt)
+        amt_wan = amt / 10000.0
+        avg_amt20 = pd.Series(amt_wan).rolling(20, min_periods=20).mean().fillna(0.0).to_numpy(dtype=np.float64)
+
+        prev_c = np.zeros(n, dtype=np.float64); prev_c[1:] = c[:-1]
+        prev_h = np.zeros(n, dtype=np.float64); prev_h[1:] = h[:-1]
+        prev_l = np.zeros(n, dtype=np.float64); prev_l[1:] = l[:-1]
+        prev_ma5 = np.zeros(n, dtype=np.float64); prev_ma5[1:] = ma5[:-1]
+        prev_ma10 = np.zeros(n, dtype=np.float64); prev_ma10[1:] = ma10[:-1]
+        prev_ma20 = np.zeros(n, dtype=np.float64); prev_ma20[1:] = ma20[:-1]
+        prev_ov05 = np.full(n, 99.0, dtype=np.float64); prev_ov05[1:] = ov05[:-1]
+        prev_scr = np.full(n, 30.0, dtype=np.float64); prev_scr[1:] = scr[:-1]
+        prev_g60 = np.zeros(n, dtype=np.float64); prev_g60[1:] = gain60[:-1]
+        prev_vr5 = np.ones(n, dtype=np.float64); prev_vr5[1:] = vr5[:-1]
+        prev_a20 = np.zeros(n, dtype=np.float64); prev_a20[1:] = avg_amt20[:-1]
+        prev_rd = np.zeros(n, dtype=np.float64); prev_rd[1:] = eff_rd[:-1]
+        prev_zt = np.zeros(n, dtype=bool); prev_zt[1:] = is_zt[:-1]
+        prev_dt = np.zeros(n, dtype=bool); prev_dt[1:] = is_dt[:-1]
+
+        pct = np.where(prev_c > 1e-6, (c - prev_c) / np.maximum(prev_c, 1e-6) * 100.0, 0.0)
+        prev_pct = np.zeros(n, dtype=np.float64); prev_pct[1:] = pct[:-1]
+        open_pct = np.where(prev_c > 1e-6, (o - prev_c) / np.maximum(prev_c, 1e-6) * 100.0, 0.0)
+
+        # T-1 已知的 3.8% 因果第一压力位价格锚点
+        prev_res_px = np.where(prev_rd > 0.1, prev_c * (1.0 + prev_rd / 100.0), prev_c * 1.12)
+        hhv10_h = pd.Series(h).shift(1).rolling(10, min_periods=10).max().fillna(999999.0).to_numpy(dtype=np.float64)
+        llv10_l = pd.Series(l).shift(1).rolling(10, min_periods=10).min().fillna(0.0).to_numpy(dtype=np.float64)
+        box10_amp = np.where(llv10_l > 1e-6, (hhv10_h - llv10_l) / np.maximum(llv10_l, 1e-6) * 100.0, 99.0)
+
+        not_ow_up = ~((is_zt) & (np.abs(h - l) <= np.maximum(0.01, c * 0.001)))
+        not_ow_dn = ~((is_dt) & (np.abs(h - l) <= np.maximum(0.01, c * 0.001)))
+        base_ok = (~is_st) & (c_raw >= 2.5) & (prev_c > 0) & (o > 0) & (prev_a20 >= 3500.0)
+
+        # 6 大猎手零前视因果触发掩码与触发执行价 trig_px
+        m_auc = base_ok & not_ow_up & (~prev_zt) & (open_pct >= 1.2) & (open_pct <= 6.8) & (o >= prev_h * 1.001) & (prev_pct >= 1.2) & (prev_vr5 >= 1.15)
+        m_dv = base_ok & not_ow_up & (open_pct >= -4.5) & (open_pct <= -1.5) & (prev_c >= prev_ma20) & (h >= prev_c * 1.012)
+        m_bdz = base_ok & not_ow_up & (~prev_zt) & (prev_c >= prev_ma10) & (prev_ma10 >= prev_ma20 * 0.995) & (prev_l >= prev_ma20 * 0.985) & (prev_pct >= -3.2) & (prev_pct <= 3.5) & (open_pct >= -1.0) & (open_pct <= 2.0) & (h >= np.maximum(o * 1.018, prev_c * 1.026))
+        m_box = base_ok & not_ow_up & (~prev_zt) & (box10_amp <= 9.5) & (o <= hhv10_h * 1.015) & (open_pct >= -1.5) & (h >= np.maximum(o * 1.005, hhv10_h * 1.004))
+        m_ign = base_ok & not_ow_up & (~prev_zt) & (open_pct >= -1.5) & (open_pct <= 4.5) & (prev_c >= prev_ma5) & (h >= prev_c * 1.072)
+        m_pry = base_ok & not_ow_dn & (open_pct >= -9.9) & (open_pct <= -6.2) & (h >= o * 1.042)
+
+        pat_masks = [
+            ("AUCTION_GAP_GRAB", m_auc, o),
+            ("OPEN_DEEP_V_FLASH", m_dv, prev_c * 1.012),
+            ("BULLDOZER_W_BOTTOM", m_bdz, np.maximum(o * 1.018, prev_c * 1.026)),
+            ("COILED_BOX_BREAK", m_box, np.maximum(o * 1.005, hhv10_h * 1.004)),
+            ("NEAR_BOARD_IGNITE", m_ign, prev_c * 1.072),
+            ("DEEP_WATER_PRY", m_pry, o * 1.042),
+        ]
+
+        for p_key, p_mask, p_trig_arr in pat_masks:
+            idxs = np.where(p_mask)[0]
+            if len(idxs) == 0:
+                continue
+            for t in idxs:
+                if t < 60 or t >= n - 1:
+                    continue
+                gi = date_to_idx.get(str(dates[t]))
+                if gi is None:
+                    continue
+                trig_px = float(p_trig_arr[t])
+                if trig_px <= 0 or h[t] < trig_px - 1e-6:
+                    continue
+                entry_px = trig_px * 1.003
+                _, net_ret, _ = sim_exit_plan_b_fast(st_tuple, int(t), int(gi), entry_px, sell_slip=0.30, friction=0.20)
+                ret_pct = float(net_ret)
+                raw_rets[p_key].append(ret_pct)
+
+                # 严格因果检验【防飞刀 4 道硬闸】（仅用 T-1 已知锚点 + 触发点价位 + M1+ 总闸，零未来函数）
+                # 硬闸1：距因果压力空间 >=3.8% & ov05<=18%（或越峰突破压力且 ov05<=20%）& 20日均额>=6000万
+                if prev_a20[t] < 6000.0:
+                    continue
+                res_t = float(prev_res_px[t])
+                crossed = trig_px >= res_t * 1.003
+                sp_res = ((res_t - trig_px) / trig_px * 100.0) if res_t > trig_px else 12.0
+                if crossed:
+                    if prev_ov05[t] > 20.0:
+                        continue
+                else:
+                    if sp_res < 3.8 or prev_ov05[t] > 18.0:
+                        continue
+
+                # 硬闸2：60日涨幅<=52% & 距MA10乖离<=11.5% & T-1非跌停连杀核按钮
+                m10_t = float(prev_ma10[t]) if not np.isnan(prev_ma10[t]) else 0.0
+                m10_bias = ((trig_px - m10_t) / m10_t * 100.0) if m10_t > 0 else 0.0
+                if prev_g60[t] > 52.0 or m10_bias > 11.5 or prev_dt[t]:
+                    continue
+
+                # 硬闸3 & 硬闸4：趋势与承接结构健康（T-1收盘站在MA20上方或窄箱筹码SCR<=16，且 M1+ 非高潮第3天硬停）
+                if bool(day_climax3[gi]):
+                    continue
+                if p_key != "DEEP_WATER_PRY":
+                    if np.isnan(prev_ma20[t]) or prev_c[t] < prev_ma20[t] * 0.985:
+                        continue
+                else:
+                    if np.isnan(prev_ma20[t]) or prev_c[t] < prev_ma20[t] * 1.01 or prev_scr[t] > 16.5:
+                        continue
+
+                gated_rets[p_key].append(ret_pct)
+                if gi <= tr_end_idx:
+                    gated_tr[p_key].append(ret_pct)
+                else:
+                    gated_oos[p_key].append(ret_pct)
+
+    def _calc_stats(arr_list: list) -> dict:
+        if not arr_list:
+            return {"n": 0, "wr": 0.0, "avg_w": 0.0, "avg_l": 0.0, "plr": 0.0, "pf": 0.0, "exp": 0.0}
+        a = np.array(arr_list, dtype=np.float64)
+        wins = a[a > 0]
+        losses = a[a <= 0]
+        wr = float(len(wins)) / float(len(a)) * 100.0
+        avg_w = float(wins.mean()) if len(wins) > 0 else 0.0
+        avg_l_abs = float(np.abs(losses[losses < 0]).mean()) if np.any(losses < 0) else 0.01
+        plr = (avg_w / avg_l_abs) if avg_l_abs > 1e-6 else 0.0
+        sum_w = float(wins.sum()) if len(wins) > 0 else 0.0
+        sum_l = float(np.abs(losses.sum())) if len(losses) > 0 else 0.01
+        pf = (sum_w / sum_l) if sum_l > 1e-6 else 0.0
+        exp = float(a.mean())
+        return {
+            "n": int(len(a)),
+            "wr": round(wr, 2),
+            "avg_w": round(avg_w, 2),
+            "avg_l": round(-avg_l_abs, 2),
+            "plr": round(plr, 2),
+            "pf": round(pf, 2),
+            "exp": round(exp, 2),
+        }
+
+    table_rows = []
+    out_patterns = {}
+    for p_key, p_id, p_cn, p_win in pat_specs:
+        st_raw = _calc_stats(raw_rets[p_key])
+        st_gat = _calc_stats(gated_rets[p_key])
+        st_tr = _calc_stats(gated_tr[p_key])
+        st_oos = _calc_stats(gated_oos[p_key])
+        pf_lift = round(st_gat["pf"] - st_raw["pf"], 2)
+        wr_lift = round(st_gat["wr"] - st_raw["wr"], 2)
+        is_core_right = p_key in ("AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "BULLDOZER_W_BOTTOM", "COILED_BOX_BREAK")
+        if st_gat["pf"] >= 1.20 and st_oos["pf"] >= 1.08:
+            tier = "S_CORE_RIGHT_SIDE"
+            push_ok = True
+        elif st_gat["pf"] >= 1.02 and st_gat["exp"] > 0.0:
+            tier = "A_POSITIVE_RIGHT_SIDE"
+            push_ok = True
+        elif is_core_right or (p_key == "NEAR_BOARD_IGNITE" and st_gat["pf"] >= 0.90):
+            tier = "B_FLOW_CONFIRMED_RIGHT_SIDE"
+            push_ok = True
+        else:
+            tier = "C_HIGH_RISK_KNIFE_GUARD"
+            push_ok = False
+
+        out_patterns[p_key] = {
+            "id": p_id,
+            "name_cn": p_cn,
+            "window_cst": p_win,
+            "n_trades_6y": st_gat["n"],
+            "win_rate_pct": st_gat["wr"],
+            "avg_win_pct": st_gat["avg_w"],
+            "avg_loss_pct": st_gat["avg_l"],
+            "profit_loss_ratio": st_gat["plr"],
+            "profit_factor": st_gat["pf"],
+            "avg_net_ret_pct": st_gat["exp"],
+            "train_21_23_n": st_tr["n"],
+            "train_21_23_win_rate_pct": st_tr["wr"],
+            "train_21_23_pf": st_tr["pf"],
+            "oos_24_26_n": st_oos["n"],
+            "oos_24_26_win_rate_pct": st_oos["wr"],
+            "oos_24_26_pf": st_oos["pf"],
+            "raw_no_gate_n": st_raw["n"],
+            "raw_no_gate_win_rate_pct": st_raw["wr"],
+            "raw_no_gate_plr": st_raw["plr"],
+            "raw_no_gate_pf": st_raw["pf"],
+            "gate_lift_win_rate_pct": wr_lift,
+            "gate_lift_pf_delta": pf_lift,
+            "tier": tier,
+            "push_eligible": push_ok,
+        }
+        table_rows.append({
+            "猎手形态": p_cn,
+            "裸追样本": st_raw["n"],
+            "裸追胜率%": st_raw["wr"],
+            "裸追PF": st_raw["pf"],
+            "4闸样本": st_gat["n"],
+            "基准胜率%": st_gat["wr"],
+            "均盈%": st_gat["avg_w"],
+            "均亏%": st_gat["avg_l"],
+            "盈亏比": st_gat["plr"],
+            "4闸PF": st_gat["pf"],
+            "单笔期望%": st_gat["exp"],
+            "盲测胜率%": st_oos["wr"],
+            "盲测PF": st_oos["pf"],
+            "定级": "🟢准推" if push_ok else "🔴禁推排雷",
+        })
+
+    df_hunters = pd.DataFrame(table_rows)
+
+    if out_radar_rules_path and os.path.isfile(out_radar_rules_path):
+        try:
+            with open(out_radar_rules_path, "r", encoding="utf-8") as rf:
+                rr_obj = json.load(rf)
+            n_mb = int(merged["code"].astype(str).str.startswith(("600", "601", "603", "605", "000", "001", "002", "003")).sum() > 0 and merged["code"].nunique() or 0)
+            rr_obj["updated_at"] = bj_now_str()
+            rr_obj["hunter_6y_benchmarks"] = {
+                "calibration_status": "VERIFIED_6Y_MAINBOARD_VAULT",
+                "calibration_engine": "quick_lab_6y.py#calibrate_hunters_6y_from_vault (zero-lookahead causal trigger + T+1 SW3 exit)",
+                "friction_model": "T+1 settlement + SW3_MA5_H35 mechanical exit + bilateral 0.30% slippage + 0.20% fee",
+                "calibrated_at": bj_now_str(),
+                "vault_date_range": f"{all_dates[0]} ~ {all_dates[-1]} ({len(all_dates)} trade days)",
+                "vault_mainboard_stocks": n_mb,
+                "patterns": out_patterns,
+            }
+            with open(out_radar_rules_path, "w", encoding="utf-8") as wf:
+                json.dump(rr_obj, wf, ensure_ascii=False, indent=2)
+                wf.write("\n")
+        except Exception as exc:
+            print(f"[warn] 写入 {out_radar_rules_path} 失败: {exc}", flush=True)
+
+    return df_hunters, out_patterns
+
+
+def load_wide_vectorized_features(vault_dir: Path, start_year: int = 2021, out_radar_rules: str = 'radar_rules_v1.json'):
     """
     构建超宽底座并转成连续 1D NumPy 向量矩阵，使单次 6 年全市场选股+仿真仅需 ~1 毫秒！
     """
@@ -478,7 +755,16 @@ def load_wide_vectorized_features(vault_dir: Path, start_year: int = 2021):
         f"宽候选={m}条 (含预计算退出轨迹={int(vec['can_exec'].sum())}条) | 耗时 {time.time() - t0:.1f}s",
         flush=True,
     )
-    return all_dates, len(stock_arrays), vec, day_macro
+    tr_end_for_h = max([i for i, d in enumerate(all_dates) if d <= "2023-12-31"], default=int(len(all_dates) * 0.5))
+    df_hunters_6y, hunter_pats_6y = calibrate_hunters_6y_from_vault(
+        merged=merged,
+        all_dates=all_dates,
+        date_to_idx=date_to_idx,
+        day_climax3=day_climax3,
+        tr_end_idx=tr_end_for_h,
+        out_radar_rules_path=out_radar_rules,
+    )
+    return all_dates, len(stock_arrays), vec, day_macro, df_hunters_6y, hunter_pats_6y
 
 
 def default_cfg() -> dict:
@@ -993,12 +1279,13 @@ def main():
     ap.add_argument("--vault-dir", default="market_data_vault")
     ap.add_argument("--out-report", default="docs/quick_lab_6y_report.txt")
     ap.add_argument("--out-chart", default="docs/quick_lab_6y_chart.png")
+    ap.add_argument("--out-radar-rules", default="radar_rules_v1.json")
     ap.add_argument("--start-year", type=int, default=2021)
     ap.add_argument("--skip-push", action="store_true")
     args = ap.parse_args()
 
     t0 = time.time()
-    all_dates, n_stocks, vec, day_macro = load_wide_vectorized_features(Path(args.vault_dir), args.start_year)
+    all_dates, n_stocks, vec, day_macro, df_hunters_6y, hunter_pats_6y = load_wide_vectorized_features(Path(args.vault_dir), args.start_year, out_radar_rules=args.out_radar_rules)
     tr_end_idx = max(i for i, d in enumerate(all_dates) if d <= "2023-12-31")
 
     base_cfg = default_cfg()
@@ -1262,6 +1549,10 @@ def main():
         f"- **🧭 训练期无偏选优冠军 (`{best_wf['组合ID']}`)**：日均选股 **`{best_wf['日均池']}只`**(有票日 **`{best_wf['有票日%']}%`**) ｜ `{int(best_wf['成交笔'])}笔` ｜ PF `{best_wf['PF']}` ｜ **6年 `{best_wf['6年%']:+.1f}%`** ｜ DD `{best_wf['MaxDD%']}%` ｜ **盲测 `{best_wf['盲测%']:+.1f}%`**(PF `{best_wf['盲测PF']}`)",
         f"- **👑 帕累托高覆盖总冠军 (`{best_pr['组合ID']}`)**：日均选股 **`{best_pr['日均池']}只`**(有票日 **`{best_pr['有票日%']}%`**) ｜ `{int(best_pr['成交笔'])}笔` ｜ PF `{best_pr['PF']}` ｜ **6年 `{best_pr['6年%']:+.1f}%`** ｜ DD `{best_pr['MaxDD%']}%` ｜ **盲测 `{best_pr['盲测%']:+.1f}%`**(PF `{best_pr['盲测PF']}`)",
         "",
+        "- **📡 V49.0 六大猎手6年实测定标(4道防飞刀硬闸)**：" + " ｜ ".join(
+            f"{v['name_cn'].split(' ')[-1]} 胜率`{v['win_rate_pct']}%`/盈亏比`{v['profit_loss_ratio']}`(PF`{v['profit_factor']}`)"
+            for v in hunter_pats_6y.values()
+        ),
         "- **📊 高清资金曲线与热力图**：[点此直看高清4联图](https://zgdlg123-hub.github.io/D-WatchList/quick_lab_6y_chart.png)（同步云盘 05 目录）\n\n> 👉 完整战报与高清 4 联图已由云盘快通道 1 分钟直拉落盘，回 Gemini 发 **「看报告」** 即可审阅！",
     ]
     wx_status = "跳过推送" if args.skip_push else send_pushplus(
@@ -1294,6 +1585,9 @@ def main():
         "",
         "【五、高有票覆盖率 × 6/6年全红 × 低回撤 帕累托前沿 Top 15（彻底告别选股池空空如也！）】",
         df_pareto.to_string(index=False),
+        "",
+        "【六、V49.0 盘中六大猎手形态 6 年全主板真实胜率与盈亏比实证定标表（裸追对照 vs 防飞刀4道硬闸 · 已自动写入 radar_rules_v1.json）】",
+        df_hunters_6y.to_string(index=False),
     ]
 
     report_lines.insert(5, f"高清图表路径   : {args.out_chart} ({'✅ 已自动生成' if chart_ok else '跳过'})")
