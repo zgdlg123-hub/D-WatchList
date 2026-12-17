@@ -205,6 +205,26 @@ def run_qa() -> int:
             redir2_ok = ("index.html" in page.url) and page.evaluate("() => document.getElementById('ledgerDrawerModal').classList.contains('show')")
             checks.append(("radar/doctor/forward 旧链接0秒无缝兼容跳转壳", bool(redir1_ok and redir2_ok), f"radar->{redir1_ok} | forward->{redir2_ok}"))
 
+            # 6.5 V49.5 新增视觉交互组件验收（放大镜弹窗、微观四小格、汇总/刷新按钮、微信直推入口）
+            page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="domcontentloaded", timeout=20000)
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(900)
+            v495_chk = page.evaluate(
+                """() => {
+                    const m4 = !!document.getElementById('micro4GridCabin');
+                    const sl = !!document.getElementById('btnToggleSpaceLayer');
+                    const zl = !!document.getElementById('btnZoomLeftChart');
+                    const zr = !!document.getElementById('btnZoomRightChart');
+                    const wx = !!document.getElementById('btnWechatPushQuick');
+                    const s3 = !!document.getElementById('btnThreeLineSummaryTag');
+                    const r3 = !!document.getElementById('btnRefreshThreeLine');
+                    const sh = !!document.getElementById('btnHunterSummaryTag');
+                    const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;
+                    return { ok: m4 && sl && zl && zr && wx && s3 && r3 && sh && noOverflow, m4, sl, zl, zr, wx, s3, r3, sh, noOverflow };
+                }"""
+            )
+            checks.append(("V49.5 视觉交互(微观4格+放大镜+汇总刷新+微信直推+零溢出)", bool(v495_chk.get("ok")), str(v495_chk)))
+
             checks.append(("全流程 JS 零未捕获异常 (pageerror)", len(page_errors) == 0, f"异常数={len(page_errors)}"))
             browser.close()
     finally:
@@ -242,3 +262,5 @@ def run_qa() -> int:
 
 if __name__ == "__main__":
     sys.exit(run_qa())
+
+

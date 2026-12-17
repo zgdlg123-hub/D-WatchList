@@ -306,6 +306,170 @@ def diagnose_auction_orderbook(q: dict | None, prev_amt_wan: float) -> tuple[str
     return (" ｜ ".join(tags) if tags else "五档待撮合"), red_flag
 
 
+
+def fetch_em_auction_candidates_0925(max_n: int = 80) -> list[dict]:
+    """拉取 09:25 沪深主板非ST竞价活跃前排（东财，带超时降级）"""
+    url = (
+        "https://push2.eastmoney.com/api/qt/clist/get?"
+        "pn=1&pz=120&po=1&np=1&fltt=2&invt=2&fid=f3"
+        "&fs=m:0+t:6,m:0+t:13,m:1+t:2"
+        "&fields=f12,f14,f2,f3,f5,f6,f8,f10,f15,f16,f17,f18,f100"
+    )
+    out: list[dict] = []
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0", "Referer": "https://quote.eastmoney.com/"},
+        )
+        with urllib.request.urlopen(req, timeout=4.5) as resp:
+            js = json.loads(resp.read().decode("utf-8", errors="ignore"))
+        diffs = (js.get("data") or {}).get("diff") or []
+        for d in diffs:
+            code = str(d.get("f12", "")).zfill(6)
+            name = str(d.get("f14", "")).strip()
+            if not (code.startswith(("000", "001", "002", "003", "600", "601", "603", "605"))):
+                continue
+            if "ST" in name.upper() or "退" in name:
+                continue
+            open_px = _sf(d.get("f17"), _sf(d.get("f2"), 0.0))
+            prev_c = _sf(d.get("f18"), 0.0)
+            if open_px <= 1.5 or prev_c <= 0:
+                continue
+            open_pct = (open_px / prev_c - 1.0) * 100.0
+            if open_pct < 0.8 or open_pct > 8.6:
+                continue
+            out.append({
+                "code": code,
+                "name": name,
+                "open_px": open_px,
+                "prev_c": prev_c,
+                "open_pct": open_pct,
+                "amt_wan": _sf(d.get("f6"), 0.0) / 10000.0,
+                "vr": _sf(d.get("f10"), 1.0),
+                "ind": str(d.get("f100", "")).strip(),
+            })
+            if len(out) >= max_n:
+                break
+    except Exception:
+        pass
+    return out
+
+
+def scan_independent_hunters_0925(sh_open_pct: float, e3_gate: dict) -> list[str]:
+    """
+    V49.5 下半栏：独立猎手 09:25 竞价秒单（脱离三线·高低通吃·6年实证胜出配方）
+    直读 docs/daily_anchor_lite.json 叠加东财竞价与腾讯五档实时盘口，过滤物理拉黑坑位。
+    """
+    anc_raw = load_json_safe(Path("docs/daily_anchor_lite.json"), {})
+    anc_map = anc_raw.get("map") if isinstance(anc_raw, dict) else {}
+    if not isinstance(anc_map, dict) or not anc_map:
+        return []
+    fields = anc_raw.get("fields") or ["c", "ma5", "ma10", "ma20", "res", "ov05", "scr", "amt20", "g60", "ind"]
+    fidx = {k: i for i, k in enumerate(fields)}
+
+    def _af(arr, key, default=0.0):
+        idx = fidx.get(key)
+        if idx is None or not isinstance(arr, list) or idx >= len(arr):
+            return default
+        return _sf(arr[idx], default)
+
+    cands = fetch_em_auction_candidates_0925(max_n=90)
+    if not cands:
+        top_codes = sorted(
+            [c for c, a in anc_map.items() if _af(a, "amt20", 0) >= 12000 and _af(a, "g60", 99) <= 45.0],
+            key=lambda c: _af(anc_map[c], "amt20", 0),
+            reverse=True,
+        )[:60]
+        tx_fb = fetch_tx_quotes(top_codes)
+        for c, q in tx_fb.items():
+            prev_c = _sf(q.get("prev_close"), 0.0)
+            op = _sf(q.get("open"), _sf(q.get("price"), 0.0))
+            if prev_c <= 0 or op <= 1.5:
+                continue
+            op_pct = (op / prev_c - 1.0) * 100.0
+            if 0.8 <= op_pct <= 8.6 and "ST" not in str(q.get("name", "")).upper():
+                cands.append({
+                    "code": c, "name": q.get("name", c), "open_px": op, "prev_c": prev_c,
+                    "open_pct": op_pct, "amt_wan": _sf(q.get("amt_wan"), 0.0), "vr": 1.2,
+                    "ind": str(anc_map[c][fidx["ind"]]) if "ind" in fidx and len(anc_map[c]) > fidx["ind"] else "",
+                })
+
+    if not cands:
+        return []
+
+    tx_map = fetch_tx_quotes([x["code"] for x in cands[:60]])
+    is_weak_mkt = (sh_open_pct <= -0.35) or (not e3_gate.get("allow_buy", True))
+    hits: list[tuple[float, str]] = []
+
+    for it in cands[:60]:
+        code = it["code"]
+        arr = anc_map.get(code)
+        if not isinstance(arr, list):
+            continue
+        g60 = _af(arr, "g60", 50.0)
+        ov05 = _af(arr, "ov05", 25.0)
+        amt20 = _af(arr, "amt20", 0.0)
+        res_px = _af(arr, "res", 0.0)
+        ma5 = _af(arr, "ma5", 0.0)
+        prev_c = it["prev_c"]
+        open_px = it["open_px"]
+        open_pct = it["open_pct"]
+
+        # 物理拉黑：高位连板急拉+8.5%扫板(大面56.6%) & 低位放量阳爆空[+5.5,+8.5]%(大面46.2%)
+        if open_pct >= 8.2 and g60 >= 30.0:
+            continue
+        if g60 < 15.0 and 5.5 <= open_pct <= 8.5:
+            continue
+        if amt20 < 6000:
+            continue
+
+        b5 = ((prev_c / ma5 - 1.0) * 100.0) if ma5 > 0 else 0.0
+        recipe = ""
+        pf_score = 0.0
+        extra_note = ""
+
+        # 1) 中位(15~45%)竞价越3.8%首压（均额>=2亿+近套<=15%，OOS PF 1.53）
+        if 15.0 <= g60 <= 45.0 and amt20 >= 20000 and ov05 <= 15.0 and res_px > prev_c and open_px >= res_px * 0.998 and open_pct <= 6.2:
+            recipe = "🏆中位竞价越3.8%首压(OOS PF 1.53)"
+            pf_score = 1.53
+        # 2) 中位(15~45%)昨放量中大阳[+3.0,+5.5]%（OOS PF 4.56，弱市控仓）
+        elif 15.0 <= g60 <= 45.0 and 3.0 <= open_pct <= 5.5 and b5 >= 2.0 and ov05 <= 18.0:
+            recipe = "🔥中位放量阳高弹[+3,+5.5]%(OOS PF 4.56·弱市控仓)"
+            pf_score = 4.56 if not is_weak_mkt else 1.40
+            if is_weak_mkt:
+                extra_note = " ⚠️当前弱市请减半/轻仓"
+        # 3) 低位(<15%)温和[+1.0,+3.0]%（昨首板 OOS PF 1.78 / 昨炸板 OOS PF 1.60 / 昨大阴砸盘 PF 1.17）
+        elif g60 < 15.0 and 1.0 <= open_pct <= 3.0 and ov05 <= 20.0:
+            if b5 >= 4.5:
+                recipe = "🥇低位昨首板温和[+1,+3]%(OOS PF 1.78)"
+                pf_score = 1.78
+            elif b5 <= -2.5:
+                recipe = "🛡️低位昨大阴砸盘反核[+1,+3]%(PF 1.17)"
+                pf_score = 1.17
+            else:
+                recipe = "⚡低位昨炸板/震荡温和[+1,+3]%(OOS PF 1.60)"
+                pf_score = 1.60
+
+        if not recipe:
+            continue
+
+        q = tx_map.get(code)
+        ob_diag, ob_red = diagnose_auction_orderbook(q, max(amt20, 6000.0))
+        if ob_red:
+            continue
+        vr_str = f"量比{it['vr']:.1f}" if it["vr"] > 0 else ""
+        ind_str = it["ind"] or (str(arr[fidx["ind"]]) if "ind" in fidx and len(arr) > fidx["ind"] else "")
+        line = (
+            f"- 🎯 **{it['name']} (`{code}`)** [{recipe}]{extra_note}\n"
+            f"  - 竞价：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 60日涨{g60:+.1f}% ｜ 近套{ov05:.1f}% ｜ 20日均额{amt20/10000:.2f}亿 ｜ {ind_str} {vr_str}\n"
+            f"  - 五档体检：{ob_diag}"
+        )
+        hits.append((pf_score + (0.15 if ov05 <= 12.0 else 0.0), line))
+
+    hits.sort(key=lambda x: x[0], reverse=True)
+    return [x[1] for x in hits[:6]]
+
+
 def run_auction_brief() -> int:
     now_dt = bj_now()
     today_str = now_dt.strftime("%Y-%m-%d")
@@ -489,6 +653,19 @@ def run_auction_brief() -> int:
         "> **实战执行口诀**：①只打 **09:25 一步到位进带** 的亮绿票，盘中回踩不接；②09:26~09:29 挂带内限价单（或看 09:30~09:33 砸不穿下沿再挂），避开 🔴 卖压巨墙/爆量砸盘与最后几秒偷袭砸绿；"
         "③仓位选 **稳健3仓(各1/3·MaxDD-12.2%)** 或 **主战2仓(各1/2·6/6全红)**；④次日提前挂 **+3.5% 卖半**与 **+7.0% 机械全清**限价单（涨停锁仓），低开<-3%且破开盘价-0.5%提前砍，尾盘破 **-3.0%** 坚决砍。"
     )
+    # V49.5 下半栏：独立猎手 09:25 竞价秒单（脱离三线·高低通吃·6年实证胜出配方）
+    indep_hits = scan_independent_hunters_0925(sh_open_pct, e3_gate)
+    md_parts.append("")
+    md_parts.append("#### 🎯 四、独立猎手 09:25 竞价秒单（脱离三线·高低通吃·6年实证胜出配方）")
+    if indep_hits:
+        md_parts.extend(indep_hits)
+        md_parts.append("> 铁律：已物理拉黑「高位连板+8.5%扫板(大面56.6%)」与「低位放量阳爆空[+5.5,+8.5]%(大面46.2%)」；中位+3~5.5%高弹单弱市减半。")
+    else:
+        md_parts.append("- 今日 09:25 暂未出现同时过五档体检与 6 年实证胜出配方的独立猎手竞价秒单。")
+    md_parts.append("")
+    if indep_hits:
+        title = f"{title}｜猎手秒单{len(indep_hits)}只"
+
     report_md = "\n".join(md_parts) + "\n"
 
     out_path = Path("docs/auction_brief_0926_latest.txt")
@@ -507,3 +684,5 @@ def run_auction_brief() -> int:
 
 if __name__ == "__main__":
     sys.exit(run_auction_brief())
+
+

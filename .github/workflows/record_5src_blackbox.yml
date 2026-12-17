@@ -1,0 +1,66 @@
+name: 5源资金黑匣子实盘录制器 (V49.5)
+
+on:
+  schedule:
+    # 09:25:15 竞价定格 (UTC 01:25)
+    - cron: '25 1 * * 1-5'
+    # 10:00 早盘博弈节点 (UTC 02:00)
+    - cron: '0 2 * * 1-5'
+    # 13:05 午盘开盘节点 (UTC 05:05)
+    - cron: '5 5 * * 1-5'
+    # 14:50 尾盘定格节点 (UTC 06:50)
+    - cron: '50 6 * * 1-5'
+    # 15:25 盘后回填昨日T+1真实盈亏 (UTC 07:25)
+    - cron: '25 7 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: '录制槽位 (auction_0925 / intraday / postclose_backfill)'
+        required: false
+        default: 'intraday'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blackbox-5src-recorder
+  cancel-in-progress: false
+
+jobs:
+  record-5src:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run 5-Source Blackbox Recorder
+        run: |
+          SLOT="${{ github.event.inputs.slot || 'auto' }}"
+          if [ "$SLOT" = "auto" ]; then
+            HM=$(TZ=Asia/Shanghai date +%H%M)
+            if [ "$HM" -ge 920 ] && [ "$HM" -le 928 ]; then
+              SLOT="auction_0925"
+            elif [ "$HM" -ge 1510 ]; then
+              SLOT="postclose_backfill"
+            else
+              SLOT="intraday"
+            fi
+          fi
+          python3 .github/scripts/record_5src_blackbox.py --slot "$SLOT"
+
+      - name: Commit Blackbox Snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/blackbox_5src_latest.json docs/blackbox_5src_history.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(blackbox): 录制5源资金快照与T+1盈亏回填 [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          fi
