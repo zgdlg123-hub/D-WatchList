@@ -159,6 +159,47 @@ def run_qa() -> int:
             page.screenshot(path=str(shot4), full_page=False)
             saved_shots.append(shot4.name)
 
+            # 4.5 新增 FlowRadar V2.0 全栈回归巡检（Fold8 窄外屏 372x844 + 展开内屏 884x960 + 安卓返回键/相册桥接自检）
+            if Path("docs/radar.html").exists():
+                radar_url = f"http://127.0.0.1:{port}/radar.html?code=603200"
+                page.set_viewport_size({"width": 372, "height": 844})
+                page.goto(radar_url, wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_timeout(1100)
+                r_chk = page.evaluate("() => (typeof window.runFlowRadarFullSelfCheckV2 === 'function' ? window.runFlowRadarFullSelfCheckV2() : null)")
+                r_ok = bool(r_chk and r_chk.get("allPassed"))
+                checks.append(("FlowRadar V2.0 Fold8外屏(372×844)与24步自检契约", r_ok, f"ver={r_chk.get('version') if r_chk else 'N/A'} | allPassed={r_ok}"))
+                # 验证安卓返回键优先关闭顶层弹窗而非误退页面
+                back_res = page.evaluate(
+                    """() => {
+                        if (typeof openAlertLogModalV2 === 'function') openAlertLogModalV2('ALL');
+                        const m = document.getElementById('alertLogModal');
+                        const opened = Boolean(m && m.classList.contains('show'));
+                        const ret = typeof window.__dwlHandleBack === 'function' ? window.__dwlHandleBack() : 'none';
+                        const closed = Boolean(m && !m.classList.contains('show'));
+                        return { opened, ret, closed };
+                    }"""
+                )
+                checks.append(("FlowRadar 安卓返回键逐级关窗桥接", bool(back_res.get("opened") and back_res.get("ret") == "handled" and back_res.get("closed")), str(back_res)))
+                shot5 = shots_dir / "qa_05_radar_fold8_cover.png"
+                page.screenshot(path=str(shot5), full_page=False)
+                saved_shots.append(shot5.name)
+
+                # 切换至三星 Fold8 Ultra 展开内屏 (884x960) 核验左池右图同屏双栏无横向溢出
+                page.set_viewport_size({"width": 884, "height": 960})
+                page.wait_for_timeout(500)
+                inner_layout = page.evaluate(
+                    """() => {
+                        const grid = document.querySelector('.radar-layout');
+                        const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+                        const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;
+                        return { cols, noOverflow, sw: document.documentElement.scrollWidth, iw: window.innerWidth };
+                    }"""
+                )
+                checks.append(("FlowRadar Fold8展开内屏(884×960)左池右图双栏同屏", bool(inner_layout.get("cols") == 2 and inner_layout.get("noOverflow")), f"cols={inner_layout.get('cols')} | width={inner_layout.get('sw')}/{inner_layout.get('iw')}"))
+                shot6 = shots_dir / "qa_06_radar_fold8_inner.png"
+                page.screenshot(path=str(shot6), full_page=False)
+                saved_shots.append(shot6.name)
+
             # 5. JS 运行零报错门禁
             checks.append(("全流程 JS 零未捕获异常 (pageerror)", len(page_errors) == 0, f"异常数={len(page_errors)}"))
 
@@ -199,3 +240,4 @@ def run_qa() -> int:
 
 if __name__ == "__main__":
     sys.exit(run_qa())
+

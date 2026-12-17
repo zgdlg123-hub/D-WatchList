@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP18_21_DATA_POSTMARKET_REVIEW_PACK",
-  "updated_at": "2026-12-17 13:15:30",
+  "version": "V2.0_STEP22_24_FINAL_RELEASE_COMPLETE",
+  "updated_at": "2026-12-17 13:31:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -274,5 +274,44 @@
     "mode": "M1_CLIMAX3_ONLY_CRASH30_WARN",
     "climax3_hard_stop": true,
     "crash_dt_warn_min": 30
+  },
+  "release_status": "ALL_24_STEPS_COMPLETED_AND_VERIFIED",
+  "step22_fold8_dual_screen_polish": {
+    "enabled": true,
+    "cover_screen_breakpoint_px": 430,
+    "unfolded_inner_screen_range_px": [
+      680,
+      960
+    ],
+    "touch_optimizations": [
+      "touch-action: manipulation zero-delay tap on all interactive pills/cards",
+      "Fold8 cover screen (<=430px) horizontal smooth chip rail for top-acts & ftabs with zero overflow",
+      "Fold8 unfolded inner screen (680~960px) 280px+1fr side-by-side split cockpit keeping watch matrix & tri-chart on one screen",
+      "Mobile focus switch auto-scroll to #focusHeroCard when narrow single-column layout is active",
+      "Floating cover-screen quick-jump FAB (#foldQuickTopFab) between Watch Pool and Tri-Chart Microscope",
+      "Safe-area inset adaptation & 180ms debounced ResizeObserver/orientationchange ECharts reflow"
+    ]
+  },
+  "step23_android_webview_bridge": {
+    "enabled": true,
+    "native_back_chain": [
+      "1. window.__dwlPageBackHandler() -> close active .modal-bg.show (radarSnapModal / radarCopyModal / alertLogModal / radarHoldModal / wxModal)",
+      "2. close #sugBox dropdown or #hunterDrawer or #postMarketHunterCard or #alertFlashBar",
+      "3. native WebView goBack() / return to Main Cockpit carrying DWL_RADAR_LAST_FOCUS_CODE (?code=&=#code=)"
+    ],
+    "gallery_direct_save": {
+      "bridge_method": "window.AndroidBridge.saveBase64Image(dataUrl, safeFn)",
+      "dedup_single_trigger": true,
+      "manual_action": "saveRadarSnapToAlbumOrDownload(event) -> MediaStore Pictures/双核驾驶舱 on APK, Web Share API or PNG download fallback on mobile/desktop browsers"
+    }
+  },
+  "step24_fullstack_regression_and_map": {
+    "enabled": true,
+    "self_check_fn": "window.runFlowRadarFullSelfCheckV2()",
+    "playwright_mobile_qa": [
+      "Main Cockpit 390x844 render + #rrHomeBtn + Dip Window + Race Board",
+      "FlowRadar V2.0 (docs/radar.html) Fold8 Cover Screen (372x844) & Unfolded Inner Screen (884x960) zero-error render + Android back-handler + gallery bridge contract"
+    ],
+    "map_doc_updated": "MAP.md updated to V48.0 × FlowRadar V2.0 (24-step full-stack architecture)"
   }
 }

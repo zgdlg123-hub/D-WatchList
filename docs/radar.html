@@ -673,6 +673,136 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
 .alog-r1{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;font-weight:800;}
 .alog-r2{font-size:10.8px;color:var(--txt-2);line-height:1.4;}
 @media (max-width:860px){.pm-rev-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+/* === FlowRadar V2.0 Step 22~24: 三星 Fold8 Ultra 折叠外屏/展开内屏触控精调 × 安卓桥接徽章 × 收官体验 === */
+button, .btn-pill, .btn-back, .h-btn, .hk-card, .ftab, .hd-dtab, .w-card, .alog-fbtn, .sort-sel {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.top-shell {
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+}
+.fold-fab {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right, 12px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 88;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(14, 18, 28, 0.92);
+  color: var(--gold-2);
+  border: 1.2px solid var(--border-hi);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
+  font-size: 11.4px;
+  font-weight: 900;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+html[data-theme="apple_ios"] .fold-fab,
+html[data-theme="capybara_lulu"] .fold-fab,
+html[data-theme="smartisan_os"] .fold-fab {
+  background: rgba(255, 255, 255, 0.94);
+  color: #92400e;
+}
+/* 三星 Fold8 Ultra 展开内屏 (680px ~ 960px 方形大屏)：恢复左池右图同屏双栏，免上下长距离翻滚 */
+@media (min-width: 680px) and (max-width: 960px) {
+  .radar-layout {
+    grid-template-columns: 276px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .watch-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 83vh;
+    overflow-y: auto;
+  }
+  .hunter-4grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pm-rev-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .chart-ob-grid {
+    grid-template-columns: 1fr;
+  }
+  .tri-chart-box {
+    height: 430px;
+  }
+}
+/* 三星 Fold8 Ultra 折叠窄外屏 & 主流竖屏手机 (<=679px) 触控与防挤压精调 */
+@media (max-width: 679px) {
+  .fold-fab { display: inline-flex; }
+  .top-acts {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .top-acts::-webkit-scrollbar { display: none; }
+  .top-acts .btn-pill, .top-acts .btn-back {
+    min-height: 32px;
+    padding: 5px 9px;
+    flex-shrink: 0;
+  }
+  .ftabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .ftabs::-webkit-scrollbar { display: none; }
+  .ftab {
+    flex-shrink: 0;
+    min-height: 31px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .hd-drawer-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 3px;
+  }
+  .hd-drawer-tabs::-webkit-scrollbar { display: none; }
+  .hd-dtab { flex-shrink: 0; min-height: 30px; }
+}
+/* 超窄折叠外屏 (<=430px，含 Fold8 外屏 344~412px) 极致密度与大拇指热区 */
+@media (max-width: 430px) {
+  body { padding: 5px 6px calc(54px + env(safe-area-inset-bottom, 0px)); }
+  .top-shell { padding: 7px 8px; border-radius: 11px; }
+  .brand-t { font-size: 14.2px; }
+  .search-box { flex: 1 1 100%; }
+  .search-row .hunter-btns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .search-row .h-btn {
+    width: 100%;
+    padding: 0 4px;
+    font-size: 10.6px;
+    text-align: center;
+    justify-content: center;
+  }
+  .hunter-deck { padding: 8px; }
+  .hunter-deck .hd-head > .hunter-btns { display: none; }
+  .hunter-4grid { gap: 5px; }
+  .hk-card { padding: 7px 7.5px; min-height: 56px; }
+  .hk-name { font-size: 11.2px; }
+  .hk-desc { font-size: 9.8px; }
+  .tri-chart-box { height: 392px; }
+  .modal { padding: 12px 11px; width: 96vw; max-height: 90vh; overflow-y: auto; }
+}
 </style>
 </head>
 <body>
@@ -689,7 +819,7 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
         <button type="button" class="btn-pill" id="btnVoice" onclick="toggleVoice()">🔇 语音播报:关</button>
         <button type="button" class="btn-pill" id="btnAlertLog" onclick="openAlertLogModalV2()" title="查看本机持久化预警日志与盘中溢价回放">📜 日志</button><button type="button" class="btn-pill" id="btnPostReview" onclick="togglePostMarketReviewV2()" title="展开/收起盘后四大猎手当日命中溢价自检汇总卡">📊 复盘</button><button type="button" class="btn-pill" id="btnWxCfg" onclick="openWxModal()">📲 微信直推</button>
         <button type="button" class="btn-pill" onclick="pollAllNow(true)">🔄 立即扫全池</button>
-        <a class="btn-back" href="./index.html">← 返回驾驶舱</a>
+        <a class="btn-back" href="./index.html" onclick="return navBackToCockpitWithFocusV2(event)">← 返回驾驶舱</a>
       </div>
     </div>
     <div class="search-row">
@@ -911,7 +1041,7 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
       <button type="button" class="btn-pill" onclick="copyFocusBattleBrief()">📋 同步复制配图文案</button>
       <div style="display:flex;gap:6px;">
         <button type="button" class="btn-pill" onclick="document.getElementById('radarSnapModal').classList.remove('show')">关闭</button>
-        <a id="radarSnapDl" class="btn-back" download="FlowRadar_战报卡.png" href="#">💾 保存高清 PNG</a>
+        <a id="radarSnapDl" class="btn-back" download="FlowRadar_战报卡.png" href="#" onclick="return saveRadarSnapToAlbumOrDownload(event)">💾 保存高清 PNG</a>
       </div>
     </div>
   </div>
@@ -938,6 +1068,7 @@ html[data-theme="capybara_lulu"] .me-box.warn { background: #fffbeb; border-colo
   </div>
 </div>
 
+<button type="button" id="foldQuickTopFab" class="fold-fab" onclick="toggleFoldQuickJumpV2()" aria-label="折叠窄屏池图快切">📈 看分时图</button>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -4250,7 +4381,7 @@ async function exportFocusBattleCard() {
 
   const dataUrl = cv.toDataURL("image/png");
   const safeFn = "FlowRadar_" + entry.code + "_" + nm.replace(/\s+/g, "") + "_" + getBjDateStrNow() + ".png";
-  if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64Image === "function") {
+  RADAR._lastSnapDataUrl = dataUrl; RADAR._lastSnapFileName = safeFn; if (typeof syncSnapSaveBtnUiV2 === "function") syncSnapSaveBtnUiV2(); if (false && window.AndroidBridge) {
     try { window.AndroidBridge.saveBase64Image(dataUrl, safeFn); } catch (_) {}
   }
   const imgEl = document.getElementById("radarSnapImg");
@@ -6411,7 +6542,7 @@ async function pollAllNow(manual) {
 function selectFocusStock(code) {
   if (!RADAR.stocks.has(code)) return;
   RADAR.focusCode = code;
-  try { history.replaceState(null, "", "?code=" + encodeURIComponent(code)); } catch (_) {}
+  try { history.replaceState(null, "", "?code=" + encodeURIComponent(code)); } catch (_) {} if (typeof scrollFocusHeroOnNarrowScreenV2 === "function") scrollFocusHeroOnNarrowScreenV2();
   renderWatchList();
   renderFocusMicroscope();
   const entry0 = RADAR.stocks.get(code);
@@ -7062,6 +7193,177 @@ function copyPostMarketReviewV2() {
   }
 }
 
+// ==================== 十、Step 22~24：Fold8 Ultra 折叠双屏精调 × 安卓 APK 返回键/相册直存桥接 × 全链路回归自检 ====================
+RADAR._lastSnapDataUrl = "";
+RADAR._lastSnapFileName = "";
+RADAR._foldResizeTimer = null;
+
+function navBackToCockpitWithFocusV2(ev) {
+  if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+  const c = String(RADAR.focusCode || "").trim();
+  if (isMainboardCode(c)) {
+    try {
+      localStorage.setItem("DWL_RADAR_LAST_FOCUS_CODE", c);
+      localStorage.setItem("DWL_RADAR_LAST_FOCUS_TS", String(Date.now()));
+    } catch (_) {}
+    location.href = "./index.html?code=" + encodeURIComponent(c) + "#code=" + encodeURIComponent(c);
+  } else {
+    location.href = "./index.html";
+  }
+  return false;
+}
+
+function scrollFocusHeroOnNarrowScreenV2() {
+  try {
+    if (window.innerWidth < 680) {
+      const hero = document.getElementById("focusHeroCard");
+      if (hero) {
+        const rect = hero.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.62 || rect.bottom < 80) {
+          hero.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    }
+  } catch (_) {}
+}
+
+function toggleFoldQuickJumpV2() {
+  try {
+    const hero = document.getElementById("focusHeroCard");
+    const pool = document.getElementById("watchListBox");
+    if (!hero || !pool) return;
+    const hRect = hero.getBoundingClientRect();
+    if (hRect.top > 180) {
+      hero.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  } catch (_) {}
+}
+
+function syncFoldQuickFabLabelV2() {
+  const fab = document.getElementById("foldQuickTopFab");
+  if (!fab) return;
+  const hero = document.getElementById("focusHeroCard");
+  if (!hero) return;
+  const hTop = hero.getBoundingClientRect().top;
+  setTxtIf(fab, hTop > 200 ? "📈 看分时图" : "📋 回盯盘池");
+}
+
+function syncSnapSaveBtnUiV2() {
+  const dlEl = document.getElementById("radarSnapDl");
+  if (!dlEl) return;
+  const isNative = Boolean(window.AndroidBridge && typeof window.AndroidBridge.saveBase64Image === "function");
+  setTxtIf(dlEl, isNative ? "📲 一键直存手机相册" : "💾 保存高清 PNG");
+}
+
+function saveRadarSnapToAlbumOrDownload(ev) {
+  const dataUrl = RADAR._lastSnapDataUrl || (document.getElementById("radarSnapImg") && document.getElementById("radarSnapImg").src) || "";
+  const safeFn = RADAR._lastSnapFileName || ("FlowRadar_战报卡_" + getBjDateStrNow() + ".png");
+  if (!dataUrl || dataUrl.indexOf("data:image/") !== 0) {
+    if (typeof showToast === "function") showToast("⚠️ 战报图尚未就绪，请重新点击生成");
+    if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+    return false;
+  }
+  // 1) 安卓 APK 原生桥接：直写系统 MediaStore 相册 Pictures/双核驾驶舱，避免 WebView <a download> 失效与重复弹窗
+  if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64Image === "function") {
+    if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+    try {
+      window.AndroidBridge.saveBase64Image(dataUrl, safeFn);
+      if (typeof showToast === "function") showToast("✅ 已通过原生桥接直存手机相册（Pictures/双核驾驶舱）");
+    } catch (err) {
+      if (typeof showToast === "function") showToast("⚠️ 原生存相册异常，请长按上方图片保存");
+    }
+    return false;
+  }
+  // 2) 桌面/手机浏览器标准下载放行（href 与 download 已绑定）
+  if (typeof showToast === "function") showToast("💾 已触发高清战报 PNG 保存（手机微信内也可长按图片直存）");
+  return true;
+}
+
+// 安卓 APK 物理/手势返回键页面级优先消费契约（MainActivity.__dwlHandleBack 优先委托本钩子）
+function handleRadarBackActionV2() {
+  try {
+    const openModals = document.querySelectorAll(".modal-bg.show");
+    if (openModals && openModals.length > 0) {
+      openModals[openModals.length - 1].classList.remove("show");
+      return "handled";
+    }
+    const sug = document.getElementById("sugBox");
+    if (sug && sug.classList.contains("show")) {
+      sug.classList.remove("show");
+      return "handled";
+    }
+    const dr = document.getElementById("hunterDrawer");
+    if (dr && dr.classList.contains("show")) {
+      closeHunterDrawer();
+      return "handled";
+    }
+    const pm = document.getElementById("postMarketHunterCard");
+    if (pm && pm.classList.contains("show") && !RADAR._pmReviewUserDismissed) {
+      togglePostMarketReviewV2(false);
+      return "handled";
+    }
+    const af = document.getElementById("alertFlashBar");
+    if (af && af.classList.contains("show")) {
+      af.classList.remove("show");
+      return "handled";
+    }
+  } catch (_) {}
+  return "pass";
+}
+
+window.__dwlPageBackHandler = handleRadarBackActionV2;
+if (typeof window.__dwlHandleBack !== "function") {
+  window.__dwlHandleBack = function() {
+    return handleRadarBackActionV2() === "handled" ? "handled" : "exit";
+  };
+}
+
+function initFold8AndNativeBridgeV2() {
+  syncSnapSaveBtnUiV2();
+  const scheduleChartReflow = () => {
+    clearTimeout(RADAR._foldResizeTimer);
+    RADAR._foldResizeTimer = setTimeout(() => {
+      if (RADAR.chart) {
+        try { RADAR.chart.resize(); } catch (_) {}
+      }
+      syncFoldQuickFabLabelV2();
+    }, 160);
+  };
+  window.addEventListener("orientationchange", scheduleChartReflow);
+  window.addEventListener("scroll", () => { syncFoldQuickFabLabelV2(); }, { passive: true });
+  if (typeof ResizeObserver === "function") {
+    try {
+      const box = document.querySelector(".tri-chart-box");
+      if (box) {
+        const ro = new ResizeObserver(() => scheduleChartReflow());
+        ro.observe(box);
+      }
+    } catch (_) {}
+  }
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") handleRadarBackActionV2();
+  });
+}
+
+// Step 24: 全栈 24 步收官自动化回归自检接口（供 Playwright / 控制台一键体检）
+window.runFlowRadarFullSelfCheckV2 = function() {
+  const checks = {
+    version: "V2.0_STEP22_24_FINAL_RELEASE_COMPLETE",
+    mainboardGuardOk: isValidMainboardStock("600519", "贵州茅台") && !isValidMainboardStock("300750", "宁德时代") && !isValidMainboardStock("688981", "中芯国际") && !isValidMainboardStock("600000", "*ST测试"),
+    hunterDeckDomOk: Boolean(document.getElementById("hunterDeckPanel") && document.getElementById("hkCard_auction") && document.getElementById("hkCard_coiled_break")),
+    clockAndM1PillsOk: Boolean(document.getElementById("hunterWinClockPill") && document.getElementById("buyClockLockPill") && document.getElementById("macroGateM1Pill")),
+    postMarketAndLogDomOk: Boolean(document.getElementById("postMarketHunterCard") && document.getElementById("alertLogModal") && document.getElementById("radarSnapModal")),
+    backHandlerReady: typeof window.__dwlPageBackHandler === "function" && typeof window.__dwlHandleBack === "function",
+    snapSaveBridgeReady: typeof saveRadarSnapToAlbumOrDownload === "function",
+    foldFabReady: Boolean(document.getElementById("foldQuickTopFab"))
+  };
+  checks.allPassed = Object.keys(checks).every(k => k === "version" || checks[k] === true);
+  return checks;
+};
+
+initFold8AndNativeBridgeV2();
 bootRadar();
 </script>
 </body>
