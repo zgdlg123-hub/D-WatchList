@@ -1,420 +1,426 @@
 {
-  "version": "V49.7_BUY_ABANDON_ZONES_6Y_SPEC",
-  "generated_at": "2026-12-18 06:57:04 CST",
+  "version": "V49.7_FIX2_BUY_ABANDON_ZONES_6Y_SPEC",
+  "generated_at": "2026-12-18 07:10:06 CST",
   "total_stock_days": 4358154,
+  "three_line_counts": {
+    "P1": 7200,
+    "P2": 1242,
+    "P3": 3499,
+    "near": 67841
+  },
   "three_line_zones": {
     "P1_首板回踩": [
       {
         "zone": "Z1_09:25深水破带[-7,-3.5)%",
-        "light": "⚪样本偏少",
-        "best_track": "SW3",
+        "light": "🔴纪律放弃区",
+        "best_track": "SW2",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 127,
+          "t0_avg": 0.34,
+          "wr": 52.0,
+          "avg": -0.16,
+          "pf": 0.92,
+          "is_n": 60,
+          "is_wr": 48.3,
+          "is_pf": 0.85,
+          "oos_n": 67,
+          "oos_wr": 55.2,
+          "oos_avg": -0.03,
+          "oos_pf": 0.99,
+          "bl5": 14.2
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 55.2,
+            "oos_avg": -0.03,
+            "oos_pf": 0.99,
+            "bl5": 14.2
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 58.2,
+            "oos_avg": 0.12,
+            "oos_pf": 1.06,
+            "bl5": 15.0
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 62.7,
+            "oos_avg": 0.11,
+            "oos_pf": 1.05,
+            "bl5": 29.9
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 62.7,
+            "oos_avg": 0.52,
+            "oos_pf": 1.22,
+            "bl5": 33.9
           }
         }
       },
       {
         "zone": "Z2_09:25水下甜区[-3.5,-1.0]%",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 761,
+          "t0_avg": 0.49,
+          "wr": 52.7,
+          "avg": 0.23,
+          "pf": 1.1,
+          "is_n": 313,
+          "is_wr": 56.9,
+          "is_pf": 1.41,
+          "oos_n": 448,
+          "oos_wr": 49.8,
+          "oos_avg": -0.13,
+          "oos_pf": 0.95,
+          "bl5": 18.1
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 48.2,
+            "oos_avg": -0.18,
+            "oos_pf": 0.92,
+            "bl5": 17.3
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 49.8,
+            "oos_avg": -0.13,
+            "oos_pf": 0.95,
+            "bl5": 18.1
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 55.4,
+            "oos_avg": -0.3,
+            "oos_pf": 0.89,
+            "bl5": 32.1
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 53.6,
+            "oos_avg": -0.37,
+            "oos_pf": 0.88,
+            "bl5": 38.9
           }
         }
       },
       {
         "zone": "Z3_09:25微绿平开(-1.0,+0.5]%",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 1498,
+          "t0_avg": -0.32,
+          "wr": 46.4,
+          "avg": -0.68,
+          "pf": 0.73,
+          "is_n": 623,
+          "is_wr": 46.7,
+          "is_pf": 0.79,
+          "oos_n": 875,
+          "oos_wr": 46.2,
+          "oos_avg": -0.79,
+          "oos_pf": 0.69,
+          "bl5": 21.1
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 43.4,
+            "oos_avg": -0.85,
+            "oos_pf": 0.65,
+            "bl5": 20.4
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 46.2,
+            "oos_avg": -0.79,
+            "oos_pf": 0.69,
+            "bl5": 21.1
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 50.2,
+            "oos_avg": -1.08,
+            "oos_pf": 0.61,
+            "bl5": 36.4
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 50.2,
+            "oos_avg": -1.12,
+            "oos_pf": 0.65,
+            "bl5": 43.9
           }
         }
       },
       {
         "zone": "Z4_09:25温和红开(+0.5,+2.5]%直买",
-        "light": "⚪样本偏少",
-        "best_track": "SW3",
+        "light": "🔴纪律放弃区",
+        "best_track": "SW8_MA10",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 1396,
+          "t0_avg": -0.27,
+          "wr": 51.1,
+          "avg": -0.86,
+          "pf": 0.74,
+          "is_n": 619,
+          "is_wr": 48.5,
+          "is_pf": 0.67,
+          "oos_n": 777,
+          "oos_wr": 53.2,
+          "oos_avg": -0.66,
+          "oos_pf": 0.79,
+          "bl5": 44.6
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 46.7,
+            "oos_avg": -0.45,
+            "oos_pf": 0.82,
+            "bl5": 25.1
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 49.9,
+            "oos_avg": -0.4,
+            "oos_pf": 0.85,
+            "bl5": 25.9
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 53.2,
+            "oos_avg": -0.6,
+            "oos_pf": 0.79,
+            "bl5": 40.5
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 53.2,
+            "oos_avg": -0.66,
+            "oos_pf": 0.79,
+            "bl5": 44.6
           }
         }
       },
       {
         "zone": "Z5_09:25强势高开(+2.5,+5.5]%直买",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 1050,
+          "t0_avg": -0.45,
+          "wr": 44.2,
+          "avg": -0.52,
+          "pf": 0.84,
+          "is_n": 443,
+          "is_wr": 42.4,
+          "is_pf": 0.9,
+          "oos_n": 607,
+          "oos_wr": 45.5,
+          "oos_avg": -0.66,
+          "oos_pf": 0.79,
+          "bl5": 33.2
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 43.7,
+            "oos_avg": -0.71,
+            "oos_pf": 0.77,
+            "bl5": 32.6
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 45.5,
+            "oos_avg": -0.66,
+            "oos_pf": 0.79,
+            "bl5": 33.2
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 47.9,
+            "oos_avg": -0.81,
+            "oos_pf": 0.76,
+            "bl5": 44.3
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 48.4,
+            "oos_avg": -1.11,
+            "oos_pf": 0.7,
+            "bl5": 48.2
           }
         }
       },
       {
         "zone": "Z6_09:25爆空高开(>+5.5%)直买",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 308,
+          "t0_avg": -2.11,
+          "wr": 40.3,
+          "avg": -1.08,
+          "pf": 0.77,
+          "is_n": 117,
+          "is_wr": 37.6,
+          "is_pf": 0.64,
+          "oos_n": 191,
+          "oos_wr": 41.9,
+          "oos_avg": -0.63,
+          "oos_pf": 0.86,
+          "bl5": 47.4
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 41.9,
+            "oos_avg": -0.78,
+            "oos_pf": 0.82,
+            "bl5": 47.4
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 41.9,
+            "oos_avg": -0.63,
+            "oos_pf": 0.86,
+            "bl5": 47.4
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 44.0,
+            "oos_avg": -0.6,
+            "oos_pf": 0.87,
+            "bl5": 53.6
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 43.5,
+            "oos_avg": -1.18,
+            "oos_pf": 0.75,
+            "bl5": 56.5
           }
         }
       },
       {
         "zone": "Z7_红开(>+0.5%)后盘中跳水砸绿接刀(-2%)",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 910,
+          "t0_avg": 0.27,
+          "wr": 47.9,
+          "avg": -0.53,
+          "pf": 0.78,
+          "is_n": 433,
+          "is_wr": 49.0,
+          "is_pf": 0.8,
+          "oos_n": 477,
+          "oos_wr": 47.0,
+          "oos_avg": -0.59,
+          "oos_pf": 0.77,
+          "bl5": 19.7
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 45.3,
+            "oos_avg": -0.6,
+            "oos_pf": 0.75,
+            "bl5": 17.8
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 47.0,
+            "oos_avg": -0.59,
+            "oos_pf": 0.77,
+            "bl5": 19.7
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 51.8,
+            "oos_avg": -0.84,
+            "oos_pf": 0.7,
+            "bl5": 35.2
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 49.5,
+            "oos_avg": -1.06,
+            "oos_pf": 0.67,
+            "bl5": 42.1
           }
         }
       },
       {
         "zone": "Z8_14:50尾盘缩量走低买(跌-4~0%&缩量&守MA10)",
-        "light": "⚪样本偏少",
-        "best_track": "SW3",
+        "light": "🔴纪律放弃区",
+        "best_track": "SW2",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 346,
+          "t0_avg": -0.15,
+          "wr": 47.1,
+          "avg": -0.42,
+          "pf": 0.74,
+          "is_n": 166,
+          "is_wr": 47.0,
+          "is_pf": 0.68,
+          "oos_n": 180,
+          "oos_wr": 47.2,
+          "oos_avg": -0.33,
+          "oos_pf": 0.8,
+          "bl5": 9.2
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 47.2,
+            "oos_avg": -0.33,
+            "oos_pf": 0.8,
+            "bl5": 9.2
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 49.4,
+            "oos_avg": -0.5,
+            "oos_pf": 0.73,
+            "bl5": 11.8
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 57.2,
+            "oos_avg": -0.8,
+            "oos_pf": 0.6,
+            "bl5": 25.4
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 52.2,
+            "oos_avg": -1.03,
+            "oos_pf": 0.61,
+            "bl5": 34.4
           }
         }
       },
       {
         "zone": "Z9_14:50尾盘放量砸绿买(跌-5~-0.5%&放量>1.15x)",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 1144,
+          "t0_avg": -0.15,
+          "wr": 48.3,
+          "avg": -0.78,
+          "pf": 0.63,
+          "is_n": 473,
+          "is_wr": 49.9,
+          "is_pf": 0.68,
+          "oos_n": 671,
+          "oos_wr": 47.2,
+          "oos_avg": -0.89,
+          "oos_pf": 0.6,
+          "bl5": 14.6
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 44.9,
+            "oos_avg": -0.89,
+            "oos_pf": 0.57,
+            "bl5": 12.9
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 47.2,
+            "oos_avg": -0.89,
+            "oos_pf": 0.6,
+            "bl5": 14.6
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 52.5,
+            "oos_avg": -1.45,
+            "oos_pf": 0.41,
+            "bl5": 30.5
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 50.2,
+            "oos_avg": -1.58,
+            "oos_pf": 0.48,
+            "bl5": 37.9
           }
         }
       }
@@ -425,228 +431,228 @@
         "light": "⚪样本偏少",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 17,
+          "t0_avg": 1.81,
+          "wr": 64.7,
+          "avg": 0.01,
+          "pf": 1.01,
+          "is_n": 7,
+          "is_wr": 42.9,
+          "is_pf": 0.25,
+          "oos_n": 10,
+          "oos_wr": 80.0,
+          "oos_avg": 1.42,
+          "oos_pf": 3.13,
+          "bl5": 11.8
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 70.0,
+            "oos_avg": 1.37,
+            "oos_pf": 2.9,
+            "bl5": 11.8
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 80.0,
+            "oos_avg": 1.42,
+            "oos_pf": 3.13,
+            "bl5": 11.8
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 70.0,
+            "oos_avg": 0.77,
+            "oos_pf": 1.71,
+            "bl5": 23.5
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 60.0,
+            "oos_avg": 0.1,
+            "oos_pf": 1.05,
+            "bl5": 41.2
           }
         }
       },
       {
         "zone": "Z2_09:25水下甜区[-3.5,-1.0]%",
-        "light": "⚪样本偏少",
-        "best_track": "SW3",
+        "light": "🔴纪律放弃区",
+        "best_track": "SW8_MA10",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 182,
+          "t0_avg": -0.03,
+          "wr": 65.4,
+          "avg": 0.78,
+          "pf": 1.41,
+          "is_n": 73,
+          "is_wr": 65.8,
+          "is_pf": 1.32,
+          "oos_n": 109,
+          "oos_wr": 65.1,
+          "oos_avg": 0.82,
+          "oos_pf": 1.49,
+          "bl5": 24.2
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 50.5,
+            "oos_avg": -0.05,
+            "oos_pf": 0.96,
+            "bl5": 8.8
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 63.3,
+            "oos_avg": 0.72,
+            "oos_pf": 1.66,
+            "bl5": 10.4
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 70.6,
+            "oos_avg": 1.06,
+            "oos_pf": 2.0,
+            "bl5": 18.1
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 65.1,
+            "oos_avg": 0.82,
+            "oos_pf": 1.49,
+            "bl5": 24.2
           }
         }
       },
       {
         "zone": "Z3_09:25微绿平开(-1.0,+0.5]%",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 341,
+          "t0_avg": -0.21,
+          "wr": 52.5,
+          "avg": 0.25,
+          "pf": 1.17,
+          "is_n": 123,
+          "is_wr": 48.8,
+          "is_pf": 0.97,
+          "oos_n": 218,
+          "oos_wr": 54.6,
+          "oos_avg": 0.43,
+          "oos_pf": 1.32,
+          "bl5": 7.0
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 51.4,
+            "oos_avg": 0.13,
+            "oos_pf": 1.1,
+            "bl5": 6.2
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 54.6,
+            "oos_avg": 0.43,
+            "oos_pf": 1.32,
+            "bl5": 7.0
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 62.8,
+            "oos_avg": 0.44,
+            "oos_pf": 1.3,
+            "bl5": 19.9
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 61.9,
+            "oos_avg": 0.79,
+            "oos_pf": 1.43,
+            "bl5": 27.6
           }
         }
       },
       {
         "zone": "Z4_09:25温和红开(+0.5,+2.5]%直买",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 64,
+          "t0_avg": -0.25,
+          "wr": 54.7,
+          "avg": -0.46,
+          "pf": 0.76,
+          "is_n": 23,
+          "is_wr": 56.5,
+          "is_pf": 0.62,
+          "oos_n": 41,
+          "oos_wr": 53.7,
+          "oos_avg": -0.31,
+          "oos_pf": 0.84,
+          "bl5": 17.2
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 46.3,
+            "oos_avg": -0.42,
+            "oos_pf": 0.79,
+            "bl5": 17.2
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 53.7,
+            "oos_avg": -0.31,
+            "oos_pf": 0.84,
+            "bl5": 17.2
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 51.2,
+            "oos_avg": -1.25,
+            "oos_pf": 0.56,
+            "bl5": 34.4
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 48.8,
+            "oos_avg": -1.1,
+            "oos_pf": 0.65,
+            "bl5": 40.6
           }
         }
       },
       {
         "zone": "Z5_09:25强势高开(+2.5,+5.5]%直买",
-        "light": "⚪样本偏少",
-        "best_track": "SW3",
+        "light": "🔴纪律放弃区",
+        "best_track": "SW5",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 30,
+          "t0_avg": -0.78,
+          "wr": 50.0,
+          "avg": -1.57,
+          "pf": 0.53,
+          "is_n": 9,
+          "is_wr": 44.4,
+          "is_pf": 0.17,
+          "oos_n": 21,
+          "oos_wr": 52.4,
+          "oos_avg": -0.88,
+          "oos_pf": 0.72,
+          "bl5": 43.3
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 33.3,
+            "oos_avg": -1.86,
+            "oos_pf": 0.4,
+            "bl5": 26.7
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 33.3,
+            "oos_avg": -2.01,
+            "oos_pf": 0.43,
+            "bl5": 30.0
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 52.4,
+            "oos_avg": -0.88,
+            "oos_pf": 0.72,
+            "bl5": 43.3
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 42.9,
+            "oos_avg": -4.09,
+            "oos_pf": 0.34,
+            "bl5": 60.0
           }
         }
       },
@@ -655,44 +661,44 @@
         "light": "⚪样本偏少",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
+          "n": 2,
+          "t0_avg": 1.87,
+          "wr": 50.0,
+          "avg": 0.24,
+          "pf": 1.42,
+          "is_n": 1,
           "is_wr": 0.0,
           "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
+          "oos_n": 1,
+          "oos_wr": 100.0,
+          "oos_avg": 1.66,
+          "oos_pf": 9.99,
           "bl5": 0.0
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
+            "oos_wr": 100.0,
+            "oos_avg": 1.66,
+            "oos_pf": 9.99,
             "bl5": 0.0
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
+            "oos_wr": 100.0,
+            "oos_avg": 1.66,
+            "oos_pf": 9.99,
             "bl5": 0.0
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
+            "oos_wr": 100.0,
+            "oos_avg": 1.66,
+            "oos_pf": 9.99,
             "bl5": 0.0
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 100.0,
+            "oos_avg": 2.34,
+            "oos_pf": 9.99,
+            "bl5": 50.0
           }
         }
       },
@@ -701,90 +707,90 @@
         "light": "⚪样本偏少",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 25,
+          "t0_avg": 1.13,
+          "wr": 44.0,
+          "avg": -1.24,
+          "pf": 0.51,
+          "is_n": 10,
+          "is_wr": 30.0,
+          "is_pf": 0.16,
+          "oos_n": 15,
+          "oos_wr": 53.3,
+          "oos_avg": -0.71,
+          "oos_pf": 0.72,
+          "bl5": 16.0
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 53.3,
+            "oos_avg": -0.36,
+            "oos_pf": 0.84,
+            "bl5": 12.0
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 53.3,
+            "oos_avg": -0.71,
+            "oos_pf": 0.72,
+            "bl5": 16.0
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 60.0,
+            "oos_avg": -1.39,
+            "oos_pf": 0.51,
+            "bl5": 36.0
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 40.0,
+            "oos_avg": -3.74,
+            "oos_pf": 0.21,
+            "bl5": 44.0
           }
         }
       },
       {
         "zone": "Z8_14:50尾盘缩量走低买(跌-4~0%&缩量&守MA10)",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 271,
+          "t0_avg": -0.15,
+          "wr": 58.7,
+          "avg": 0.51,
+          "pf": 1.46,
+          "is_n": 107,
+          "is_wr": 51.4,
+          "is_pf": 0.94,
+          "oos_n": 164,
+          "oos_wr": 63.4,
+          "oos_avg": 0.89,
+          "oos_pf": 1.96,
+          "bl5": 3.0
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 56.1,
+            "oos_avg": 0.34,
+            "oos_pf": 1.38,
+            "bl5": 2.2
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 63.4,
+            "oos_avg": 0.89,
+            "oos_pf": 1.96,
+            "bl5": 3.0
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 72.6,
+            "oos_avg": 1.02,
+            "oos_pf": 2.0,
+            "bl5": 15.9
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 66.5,
+            "oos_avg": 1.09,
+            "oos_pf": 1.8,
+            "bl5": 21.0
           }
         }
       },
@@ -793,44 +799,44 @@
         "light": "⚪样本偏少",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 6,
+          "t0_avg": -0.15,
+          "wr": 66.7,
+          "avg": -1.98,
+          "pf": 0.3,
+          "is_n": 1,
+          "is_wr": 100.0,
+          "is_pf": 9.99,
+          "oos_n": 5,
+          "oos_wr": 60.0,
+          "oos_avg": -2.53,
+          "oos_pf": 0.26,
+          "bl5": 16.7
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 60.0,
+            "oos_avg": -2.53,
+            "oos_pf": 0.26,
+            "bl5": 16.7
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 60.0,
+            "oos_avg": -2.53,
+            "oos_pf": 0.26,
+            "bl5": 16.7
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 60.0,
+            "oos_avg": -2.9,
+            "oos_pf": 0.23,
+            "bl5": 33.3
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 60.0,
+            "oos_avg": -2.71,
+            "oos_pf": 0.33,
+            "bl5": 33.3
           }
         }
       }
@@ -838,231 +844,231 @@
     "P3_起势主线": [
       {
         "zone": "Z1_09:25深水破带[-7,-3.5)%",
-        "light": "⚪样本偏少",
-        "best_track": "SW3",
+        "light": "🔴纪律放弃区",
+        "best_track": "SW8_MA10",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 32,
+          "t0_avg": 0.91,
+          "wr": 59.4,
+          "avg": -0.19,
+          "pf": 0.94,
+          "is_n": 7,
+          "is_wr": 28.6,
+          "is_pf": 0.14,
+          "oos_n": 25,
+          "oos_wr": 68.0,
+          "oos_avg": 0.94,
+          "oos_pf": 1.34,
+          "bl5": 40.6
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 68.0,
+            "oos_avg": 0.19,
+            "oos_pf": 1.08,
+            "bl5": 28.1
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 72.0,
+            "oos_avg": 0.41,
+            "oos_pf": 1.18,
+            "bl5": 28.1
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 72.0,
+            "oos_avg": 0.29,
+            "oos_pf": 1.12,
+            "bl5": 37.5
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 68.0,
+            "oos_avg": 0.94,
+            "oos_pf": 1.34,
+            "bl5": 40.6
           }
         }
       },
       {
         "zone": "Z2_09:25水下甜区[-3.5,-1.0]%",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 518,
+          "t0_avg": 0.33,
+          "wr": 57.5,
+          "avg": 0.27,
+          "pf": 1.15,
+          "is_n": 224,
+          "is_wr": 50.9,
+          "is_pf": 1.01,
+          "oos_n": 294,
+          "oos_wr": 62.6,
+          "oos_avg": 0.45,
+          "oos_pf": 1.28,
+          "bl5": 14.1
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 54.8,
+            "oos_avg": 0.05,
+            "oos_pf": 1.03,
+            "bl5": 13.3
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 62.6,
+            "oos_avg": 0.45,
+            "oos_pf": 1.28,
+            "bl5": 14.1
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 68.0,
+            "oos_avg": 0.61,
+            "oos_pf": 1.36,
+            "bl5": 27.4
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 66.7,
+            "oos_avg": 0.92,
+            "oos_pf": 1.46,
+            "bl5": 33.2
           }
         }
       },
       {
         "zone": "Z3_09:25微绿平开(-1.0,+0.5]%",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
+          "n": 1471,
           "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "wr": 50.0,
+          "avg": -0.39,
+          "pf": 0.82,
+          "is_n": 603,
+          "is_wr": 48.9,
+          "is_pf": 0.82,
+          "oos_n": 868,
+          "oos_wr": 50.7,
+          "oos_avg": -0.39,
+          "oos_pf": 0.81,
+          "bl5": 14.9
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 47.0,
+            "oos_avg": -0.53,
+            "oos_pf": 0.75,
+            "bl5": 14.1
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 50.7,
+            "oos_avg": -0.39,
+            "oos_pf": 0.81,
+            "bl5": 14.9
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 55.8,
+            "oos_avg": -0.48,
+            "oos_pf": 0.8,
+            "bl5": 30.7
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 53.8,
+            "oos_avg": -0.45,
+            "oos_pf": 0.84,
+            "bl5": 37.5
           }
         }
       },
       {
         "zone": "Z4_09:25温和红开(+0.5,+2.5]%直买",
-        "light": "⚪样本偏少",
-        "best_track": "SW3",
+        "light": "🔴纪律放弃区",
+        "best_track": "SW5",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 462,
+          "t0_avg": 0.32,
+          "wr": 61.5,
+          "avg": 0.07,
+          "pf": 1.03,
+          "is_n": 152,
+          "is_wr": 60.5,
+          "is_pf": 0.93,
+          "oos_n": 310,
+          "oos_wr": 61.9,
+          "oos_avg": 0.16,
+          "oos_pf": 1.08,
+          "bl5": 27.5
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 54.2,
+            "oos_avg": 0.22,
+            "oos_pf": 1.12,
+            "bl5": 16.0
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 55.5,
+            "oos_avg": 0.28,
+            "oos_pf": 1.14,
+            "bl5": 17.5
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 61.9,
+            "oos_avg": 0.16,
+            "oos_pf": 1.08,
+            "bl5": 27.5
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 60.0,
+            "oos_avg": 0.6,
+            "oos_pf": 1.25,
+            "bl5": 34.2
           }
         }
       },
       {
         "zone": "Z5_09:25强势高开(+2.5,+5.5]%直买",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 72,
+          "t0_avg": 0.02,
+          "wr": 51.4,
+          "avg": 0.34,
+          "pf": 1.14,
+          "is_n": 30,
+          "is_wr": 50.0,
+          "is_pf": 1.1,
+          "oos_n": 42,
+          "oos_wr": 52.4,
+          "oos_avg": 0.41,
+          "oos_pf": 1.17,
+          "bl5": 27.8
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 50.0,
+            "oos_avg": 0.01,
+            "oos_pf": 1.01,
+            "bl5": 26.4
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 52.4,
+            "oos_avg": 0.41,
+            "oos_pf": 1.17,
+            "bl5": 27.8
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 52.4,
+            "oos_avg": 0.09,
+            "oos_pf": 1.03,
+            "bl5": 34.7
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 57.1,
+            "oos_avg": 0.74,
+            "oos_pf": 1.28,
+            "bl5": 38.9
           }
         }
       },
@@ -1071,136 +1077,136 @@
         "light": "⚪样本偏少",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 9,
+          "t0_avg": -1.98,
+          "wr": 22.2,
+          "avg": -3.07,
+          "pf": 0.32,
+          "is_n": 2,
+          "is_wr": 50.0,
+          "is_pf": 0.96,
+          "oos_n": 7,
+          "oos_wr": 14.3,
+          "oos_avg": -3.9,
+          "oos_pf": 0.19,
+          "bl5": 55.6
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 28.6,
+            "oos_avg": -3.63,
+            "oos_pf": 0.21,
+            "bl5": 55.6
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 14.3,
+            "oos_avg": -3.9,
+            "oos_pf": 0.19,
+            "bl5": 55.6
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 42.9,
+            "oos_avg": -3.01,
+            "oos_pf": 0.35,
+            "bl5": 55.6
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 42.9,
+            "oos_avg": -3.87,
+            "oos_pf": 0.16,
+            "bl5": 55.6
           }
         }
       },
       {
         "zone": "Z7_红开(>+0.5%)后盘中跳水砸绿接刀(-2%)",
-        "light": "⚪样本偏少",
-        "best_track": "SW3",
+        "light": "🔴纪律放弃区",
+        "best_track": "SW2",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 106,
+          "t0_avg": -0.11,
+          "wr": 48.1,
+          "avg": -0.6,
+          "pf": 0.75,
+          "is_n": 45,
+          "is_wr": 57.8,
+          "is_pf": 1.47,
+          "oos_n": 61,
+          "oos_wr": 41.0,
+          "oos_avg": -1.72,
+          "oos_pf": 0.38,
+          "bl5": 20.8
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 41.0,
+            "oos_avg": -1.72,
+            "oos_pf": 0.38,
+            "bl5": 20.8
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 41.0,
+            "oos_avg": -1.75,
+            "oos_pf": 0.38,
+            "bl5": 22.6
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 42.6,
+            "oos_avg": -2.37,
+            "oos_pf": 0.33,
+            "bl5": 42.5
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 47.5,
+            "oos_avg": -2.08,
+            "oos_pf": 0.38,
+            "bl5": 43.4
           }
         }
       },
       {
         "zone": "Z8_14:50尾盘缩量走低买(跌-4~0%&缩量&守MA10)",
-        "light": "⚪样本偏少",
+        "light": "🔴纪律放弃区",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 404,
+          "t0_avg": -0.15,
+          "wr": 48.8,
+          "avg": -0.69,
+          "pf": 0.64,
+          "is_n": 190,
+          "is_wr": 48.4,
+          "is_pf": 0.64,
+          "oos_n": 214,
+          "oos_wr": 49.1,
+          "oos_avg": -0.68,
+          "oos_pf": 0.63,
+          "bl5": 10.9
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 41.6,
+            "oos_avg": -0.96,
+            "oos_pf": 0.48,
+            "bl5": 8.4
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 49.1,
+            "oos_avg": -0.68,
+            "oos_pf": 0.63,
+            "bl5": 10.9
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 55.6,
+            "oos_avg": -0.8,
+            "oos_pf": 0.63,
+            "bl5": 30.7
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 52.3,
+            "oos_avg": -0.59,
+            "oos_pf": 0.78,
+            "bl5": 39.1
           }
         }
       },
@@ -1209,44 +1215,44 @@
         "light": "⚪样本偏少",
         "best_track": "SW3",
         "best_stats": {
-          "n": 0,
-          "t0_avg": 0.0,
-          "wr": 0.0,
-          "avg": 0.0,
-          "pf": 0.0,
-          "is_n": 0,
-          "is_wr": 0.0,
-          "is_pf": 0.0,
-          "oos_n": 0,
-          "oos_wr": 0.0,
-          "oos_avg": 0.0,
-          "oos_pf": 0.0,
-          "bl5": 0.0
+          "n": 28,
+          "t0_avg": -0.15,
+          "wr": 46.4,
+          "avg": -1.11,
+          "pf": 0.61,
+          "is_n": 14,
+          "is_wr": 50.0,
+          "is_pf": 1.28,
+          "oos_n": 14,
+          "oos_wr": 42.9,
+          "oos_avg": -2.7,
+          "oos_pf": 0.33,
+          "bl5": 14.3
         },
         "tracks_summary": {
           "SW2": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 35.7,
+            "oos_avg": -2.69,
+            "oos_pf": 0.32,
+            "bl5": 14.3
           },
           "SW3": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 42.9,
+            "oos_avg": -2.7,
+            "oos_pf": 0.33,
+            "bl5": 14.3
           },
           "SW5": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 42.9,
+            "oos_avg": -2.43,
+            "oos_pf": 0.43,
+            "bl5": 28.6
           },
           "SW8_MA10": {
-            "oos_wr": 0.0,
-            "oos_avg": 0.0,
-            "oos_pf": 0.0,
-            "bl5": 0.0
+            "oos_wr": 42.9,
+            "oos_avg": -3.09,
+            "oos_pf": 0.4,
+            "bl5": 46.4
           }
         }
       }
@@ -1258,17 +1264,17 @@
       "light": "🔴纪律放弃区",
       "best_track": "SW3",
       "best_stats": {
-        "n": 12810,
+        "n": 12790,
         "t0_avg": -0.03,
         "wr": 48.8,
         "avg": -0.44,
         "pf": 0.78,
-        "is_n": 6651,
+        "is_n": 6647,
         "is_wr": 49.2,
         "is_pf": 0.82,
-        "oos_n": 6159,
+        "oos_n": 6143,
         "oos_wr": 48.4,
-        "oos_avg": -0.53,
+        "oos_avg": -0.54,
         "oos_pf": 0.74,
         "bl5": 13.4
       }
@@ -1278,15 +1284,15 @@
       "light": "🔴纪律放弃区",
       "best_track": "SW3",
       "best_stats": {
-        "n": 6844,
+        "n": 6838,
         "t0_avg": -0.05,
         "wr": 47.5,
         "avg": -0.34,
-        "pf": 0.83,
-        "is_n": 3216,
+        "pf": 0.82,
+        "is_n": 3214,
         "is_wr": 46.5,
         "is_pf": 0.77,
-        "oos_n": 3628,
+        "oos_n": 3624,
         "oos_wr": 48.4,
         "oos_avg": -0.25,
         "oos_pf": 0.87,
@@ -1298,15 +1304,15 @@
       "light": "🔴纪律放弃区",
       "best_track": "SW2",
       "best_stats": {
-        "n": 11150,
+        "n": 11143,
         "t0_avg": -0.08,
         "wr": 43.3,
         "avg": -0.53,
         "pf": 0.73,
-        "is_n": 5266,
+        "is_n": 5261,
         "is_wr": 42.3,
         "is_pf": 0.71,
-        "oos_n": 5884,
+        "oos_n": 5882,
         "oos_wr": 44.2,
         "oos_avg": -0.5,
         "oos_pf": 0.75,
@@ -1318,17 +1324,17 @@
       "light": "🔴纪律放弃区",
       "best_track": "SW8_MA10",
       "best_stats": {
-        "n": 9509,
+        "n": 9495,
         "t0_avg": -0.15,
         "wr": 48.6,
         "avg": -0.86,
         "pf": 0.65,
-        "is_n": 5080,
+        "is_n": 5078,
         "is_wr": 48.0,
         "is_pf": 0.59,
-        "oos_n": 4429,
+        "oos_n": 4417,
         "oos_wr": 49.2,
-        "oos_avg": -0.64,
+        "oos_avg": -0.65,
         "oos_pf": 0.73,
         "bl5": 29.3
       }
@@ -1338,20 +1344,136 @@
       "light": "🔴纪律放弃区",
       "best_track": "SW8_MA10",
       "best_stats": {
-        "n": 4197,
+        "n": 4194,
         "t0_avg": -0.15,
-        "wr": 47.7,
+        "wr": 47.6,
         "avg": -1.23,
         "pf": 0.56,
-        "is_n": 2027,
-        "is_wr": 47.9,
+        "is_n": 2024,
+        "is_wr": 47.8,
         "is_pf": 0.52,
         "oos_n": 2170,
         "oos_wr": 47.5,
         "oos_avg": -1.14,
         "oos_pf": 0.6,
-        "bl5": 35.5
+        "bl5": 35.6
       }
+    }
+  ],
+  "deep_water_macro_ablation": [
+    {
+      "macro": "全天候(无情绪过滤)",
+      "stats": {
+        "n": 4886,
+        "t0_avg": 0.39,
+        "wr": 59.0,
+        "avg": 0.43,
+        "pf": 1.23,
+        "is_n": 2225,
+        "is_wr": 58.5,
+        "is_pf": 1.23,
+        "oos_n": 2661,
+        "oos_wr": 59.4,
+        "oos_avg": 0.41,
+        "oos_pf": 1.23,
+        "bl5": 15.8
+      },
+      "light": "🟡控仓可选区"
+    },
+    {
+      "macro": "冰点分歧市(昨涨家<35%或跌停>=15)",
+      "stats": {
+        "n": 1646,
+        "t0_avg": -0.17,
+        "wr": 50.5,
+        "avg": -0.49,
+        "pf": 0.8,
+        "is_n": 690,
+        "is_wr": 53.5,
+        "is_pf": 0.88,
+        "oos_n": 956,
+        "oos_wr": 48.4,
+        "oos_avg": -0.64,
+        "oos_pf": 0.76,
+        "bl5": 23.1
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "macro": "极端恐慌(昨涨家<25%或跌停>=25)",
+      "stats": {
+        "n": 1051,
+        "t0_avg": -0.05,
+        "wr": 51.5,
+        "avg": -0.46,
+        "pf": 0.82,
+        "is_n": 337,
+        "is_wr": 52.2,
+        "is_pf": 0.83,
+        "oos_n": 714,
+        "oos_wr": 51.1,
+        "oos_avg": -0.47,
+        "oos_pf": 0.82,
+        "bl5": 24.1
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "macro": "常规非高潮(M1+非3日高潮)",
+      "stats": {
+        "n": 3826,
+        "t0_avg": 0.31,
+        "wr": 57.1,
+        "avg": 0.18,
+        "pf": 1.09,
+        "is_n": 1422,
+        "is_wr": 50.4,
+        "is_pf": 0.85,
+        "oos_n": 2404,
+        "oos_wr": 61.1,
+        "oos_avg": 0.51,
+        "oos_pf": 1.3,
+        "bl5": 17.3
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "macro": "温热市(昨涨停>=45&跌停<15)",
+      "stats": {
+        "n": 3211,
+        "t0_avg": 0.67,
+        "wr": 64.6,
+        "avg": 1.01,
+        "pf": 1.69,
+        "is_n": 1449,
+        "is_wr": 65.0,
+        "is_pf": 1.75,
+        "oos_n": 1762,
+        "oos_wr": 64.2,
+        "oos_avg": 0.89,
+        "oos_pf": 1.64,
+        "bl5": 11.1
+      },
+      "light": "🟢黄金可买区"
+    },
+    {
+      "macro": "强情绪市(昨涨停>=60&涨家>=50%)",
+      "stats": {
+        "n": 2255,
+        "t0_avg": 0.72,
+        "wr": 67.5,
+        "avg": 1.23,
+        "pf": 1.93,
+        "is_n": 1015,
+        "is_wr": 69.4,
+        "is_pf": 2.17,
+        "oos_n": 1240,
+        "oos_wr": 66.0,
+        "oos_avg": 0.99,
+        "oos_pf": 1.74,
+        "bl5": 9.8
+      },
+      "light": "🟢黄金可买区"
     }
   ],
   "deep_water_hunter_top15": [
