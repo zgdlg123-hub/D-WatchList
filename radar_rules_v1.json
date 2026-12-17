@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP9_3_COCKPIT_GLOBAL_RADAR_BRIDGE",
-  "updated_at": "2026-12-17 12:48:00 CST",
+  "version": "V2.0_STEP10_13_MICROSTRUCTURE_EVOLUTION_PACK",
+  "updated_at": "2026-12-17 13:02:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -157,6 +157,34 @@
       ],
       "max_box_amplitude_pct": 1.85,
       "min_breakout_3m_vol_burst": 1.75
+    }
+  },
+  "microstructure_evolution_v2": {
+    "step_10_auction_cancel_mirror": {
+      "window": "09:15~09:20 free-cancel peak vs 09:20~09:25 non-cancelable match slope + 09:30~09:32 open retention backcheck",
+      "session_cache": "DWL_FLOW_RADAR_AUCTRACK_V2_<YYYY-MM-DD>",
+      "fake_cancel_lure_veto": "pre-09:20 virtual chg >=5.0% with >=3000h bid1 followed by post-09:20 chg plunge >=3.2% or bid1 collapse >=62%, or 09:20~09:25 slope <=-1.8% with ask2 wall >=2.2x match",
+      "real_slope_accel": "09:20~09:25 match volume slope >=1.45x with firm/rising price and unmatched bid dominance >=1.5x"
+    },
+    "step_11_active_pulse_cluster": {
+      "tick_slice": "4s L1 delta (dAmtWan, dOuter, dInner, dPxPct) + 1m micro series fallback",
+      "buy_pulse_threshold": "single slice dAmtWan >= max(120, amt20*0.35%) & active outer share >=66% & non-falling price; >=3 pulses in rolling 120s window => BUY_CLUSTER",
+      "dump_cluster_defense": ">=3 consecutive heavy inner-sell slices (>=68% inner share & falling price) => DUMP_CLUSTER"
+    },
+    "step_12_sector_thermometer_resonance": {
+      "live_board_feed": "45s-throttled Eastmoney m:90+t:2 official industry board feed + in-pool peer aggregation fallback",
+      "temperature_0_100": "composite of board chg%, up/down breadth ratio, and board main net flow",
+      "resonance_badges": [
+        "👑 板块领涨龙头共振 (leader match or within 0.35% of board leader when board >=+1.2% & stock >=+3.0%)",
+        "🔥 板块强助攻共振 (board >=+1.2% & breadth >=65% & stock >0%)",
+        "🦅 逆板块独狼抗跌 (board <=-1.2% & stock >=+2.5%)",
+        "❄️ 板块退潮拖累 (board <=-1.5% & stock <0%)"
+      ]
+    },
+    "step_13_board_reseal_and_rotten_mine": {
+      "intraday_zt_state_machine": "tracks touchZtCount, breakZtCount, peakSealWan, curSealWan, sealRetentionPct, maxBreakDrawdownPct, postBreakOuterRatio",
+      "strong_reseal_kinetic": "breakZtCount <=2, drawdown <=2.6%, holds above VWAP, rebounds >=99.2% of ztPx with outerRatio >=53% & slope5 >=5.5",
+      "rotten_board_mine": "breakZtCount >=3, or sealed with <1000w & <25% peak seal on >=12% turnover, or broken ZT with >=2.2% drawdown / below VWAP / outerRatio <48%"
     }
   }
 }
