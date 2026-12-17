@@ -1,10 +1,29 @@
 {
-  "version": "V1.3_FLOW_RADAR_CACHE_AND_DAILY_ANCHOR",
-  "updated_at": "2026-12-17 07:04:00 CST",
-  "architecture": "STANDALONE_MULTI_SOURCE_ACTIVE_TAPE_CALIBRATED_RADAR_WITH_IDB_CACHE",
+  "version": "V2.0_STEP1_PURE_MAINBOARD_NON_ST_CLEAN",
+  "updated_at": "2026-12-17 09:31:00 CST",
+  "architecture": "PURE_MAINBOARD_NON_ST_MULTI_SOURCE_ACTIVE_TAPE_CALIBRATED_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
   "poll_interval_ms": 4000,
+  "stock_universe": {
+    "scope": "SH_SZ_MAINBOARD_NON_ST_ONLY",
+    "allowed_prefixes": [
+      "600",
+      "601",
+      "603",
+      "605",
+      "000",
+      "001",
+      "002",
+      "003"
+    ],
+    "eastmoney_clist_fs": "m:0+t:6,m:0+t:13,m:1+t:2",
+    "limit_pct": 10.0,
+    "exclude_chinext_300_301": true,
+    "exclude_star_688_689": true,
+    "exclude_bse_4_8_920": true,
+    "exclude_st_and_delist": true
+  },
   "minute_stream_cache_engine": {
     "storage": "IndexedDB(DWL_FLOW_RADAR_IDB_V13) + L1 Memory Map",
     "key_schema": "{tradeDate}_{code}",
@@ -29,8 +48,7 @@
     "near_heavy_res_ov05_min": 16.0,
     "high_bias_ma5_warn_pct": 8.5,
     "high_bias_ma10_warn_pct": 9.5,
-    "ma5_ma10_support_band_pct": 1.35,
-    "non_mainboard_on_demand_cache": true
+    "ma5_ma10_support_band_pct": 1.35
   },
   "screen_wake_lock": {
     "api": "navigator.wakeLock.request('screen')",
@@ -42,12 +60,12 @@
       "action": "override fake positive inflow with active outer-inner net flow and lock as FAKE_PRY_TRAP"
     },
     "fake_ignition_6_vulnerabilities_blocked": [
-      "1. Stale morning inflow after pullback >0.85%*scale from intraday high -> blocked from IGNITE_GRAB",
+      "1. Stale morning inflow after pullback >0.85% from intraday high -> blocked from IGNITE_GRAB",
       "2. Wash-trade lure (Eastmoney f62 big buy >=600w while medium f78 dumps <=-72% or Tencent inner active sell >=52.5%) -> flagged as RED_TRAP_WARN",
-      "3. High-open low-close fake yang (open >=+2.5%*scale and px < open*0.985) -> flagged as RED_TRAP_WARN",
+      "3. High-open low-close fake yang (open >=+2.5% and px < open*0.985) -> flagged as RED_TRAP_WARN",
       "4. Late-session sneak pull (14:35~15:00 sudden spike) -> downgraded to tail-sneak caution, no overnight chase",
       "5. Fixed 350w threshold micro-false-positive on mega-caps -> upgraded to dynamic max(450w, amtWan*4.0%)",
-      "6. Previously missed +6%~+9.5% pre-limit-up breakout -> unlocked BOARD_IGNITE_BUY (zero prior broken-board + speed5m >=1.4%*scale + outerRatio >=54.5%)"
+      "6. Previously missed +6.0%~+9.5% pre-limit-up breakout -> unlocked BOARD_IGNITE_BUY (zero prior broken-board + speed5m >=1.4% + outerRatio >=54.5%)"
     ]
   }
 }

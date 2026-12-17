@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>FlowRadar V1.3 · 本机缓存秒切 × 日线撑压共振 × 真伪点火雷达</title>
+<title>FlowRadar V2.0 · 沪深主板非ST净池 × 日线撑压共振 × 主力意图实时雷达</title>
 <script>
 (function(){
   try {
@@ -445,7 +445,7 @@ html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu
     <div class="top-r1">
       <div class="brand">
         <span class="brand-t">📡 FlowRadar 主力意图实时雷达</span>
-        <span class="ver-pill"><span class="live-dot"></span>V1.3 · 分时缓存秒切+日线撑压锚点+6重真点火</span>
+        <span class="ver-pill"><span class="live-dot"></span>V2.0 · 沪深主板非ST净池 · 日线撑压共振</span>
         <span id="pollStatusLbl" class="num" style="font-size:10.6px;color:var(--txt-3);font-weight:700;">正在连接东财push2+腾讯五档…</span><span id="cacheTelemetryLbl" class="num" style="font-size:10.2px;padding:1.5px 6px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:var(--blue);font-weight:800;">⚡ 本机缓存引擎初始化…</span>
       </div>
       <div class="top-acts">
@@ -458,7 +458,7 @@ html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu
     </div>
     <div class="search-row">
       <div class="search-box">
-        <input id="addInput" class="search-inp" type="text" placeholder="输任意A股代码/简称加入盯盘（主板/20cm/30cm/跌停股，多只空格隔开）" autocomplete="off">
+        <input id="addInput" class="search-inp" type="text" placeholder="输入沪深主板非ST代码/简称加入盯盘（600/601/603/605/000/001/002/003，多只空格隔开）" autocomplete="off">
         <button type="button" class="btn-add" onclick="submitAddStock()">➕ 加入雷达</button>
         <div id="sugBox" class="sug-list"></div>
       </div>
@@ -716,7 +716,7 @@ async function loadDailyAnchorLite() {
 
 async function ensureSingleStockDailyAnchor(code) {
   const c = String(code || "").trim();
-  if (!/^\d{6}$/.test(c) || RADAR.anchorMap[c] || RADAR.anchorPending.has(c)) return RADAR.anchorMap[c] || null;
+  if (!isMainboardCode(c) || RADAR.anchorMap[c] || RADAR.anchorPending.has(c)) return RADAR.anchorMap[c] || null;
   const todayKey = "SINGLE_ANC_" + getBjDateStrNow() + "_" + c;
   const idbHit = await radarIdbGet("anchor_cache", todayKey);
   if (idbHit && Array.isArray(idbHit.tuple)) {
@@ -785,8 +785,8 @@ function evalDailyAnchorResonance(code, q) {
   if (!raw || !Array.isArray(raw) || raw.length < 6 || !q || !(q.px > 0)) return null;
   let [refC, ma5, ma10, ma20, resPx, ov05, scr, amt20, g60, ind] = raw;
   if (!(refC > 0)) return null;
-  const lim = getBoardLimitPct(code, q.name || "");
-  const scale = lim >= 20 ? 1.65 : 1.0;
+  const lim = MAINBOARD_LIMIT_PCT;
+  void lim;
 
   const baseRef = q.preC > 0 ? q.preC : q.px;
   if (baseRef > 0 && Math.abs(baseRef - refC) / baseRef > 0.095) {
@@ -805,7 +805,7 @@ function evalDailyAnchorResonance(code, q) {
   const distRes = (resPx > q.px * 1.001) ? Math.round(((resPx - q.px) / q.px * 100) * 10) / 10 : null;
   const trendUp = Boolean((ma5 > 0 && ma10 > 0 && ma5 >= ma10 * 0.995) || (ma20 > 0 && q.px >= ma20 * 0.995));
   const nearHeavyRes = Boolean(distRes != null && distRes < 2.2 && ov05 >= 16.0);
-  const highBiasWarn = Boolean(bias10 >= 9.5 * scale || bias5 >= 8.5 * scale);
+  const highBiasWarn = Boolean(bias10 >= 9.5 || bias5 >= 8.5);
   const onMa5 = ma5 > 0 && Math.abs(bias5) <= 1.35;
   const onMa10 = ma10 > 0 && Math.abs(bias10) <= 1.35;
   const maSupportHit = Boolean(trendUp && (onMa5 || onMa10));
@@ -856,19 +856,7 @@ function renderFocusDailyAnchorBar(entry, q) {
   '</div>';
 }
 
-function buildTriPriceMarkLines(entry, preC, yMin, yMax, ax) {
-  const pLines = buildTriPriceMarkLines(entry, preC, yMin, yMax, ax);
-  const dAnc = evalDailyAnchorResonance(entry.code, entry.quote);
-  if (dAnc) {
-    if (dAnc.resPx >= yMin && dAnc.resPx <= yMax) {
-      pLines.push({ yAxis: dAnc.resPx, lineStyle: { color: "#ff6b81", type: "dashed", width: 1.2 }, label: { formatter: "日压 " + dAnc.resPx.toFixed(2), color: "#fda4af", fontSize: 9.2, position: "insideEndTop" } });
-    }
-    if (dAnc.ma10 >= yMin && dAnc.ma10 <= yMax) {
-      pLines.push({ yAxis: dAnc.ma10, lineStyle: { color: "#c084fc", type: "dotted", width: 1.1 }, label: { formatter: "10日 " + dAnc.ma10.toFixed(2), color: "#d8b4fe", fontSize: 9.2, position: "insideStartBottom" } });
-    }
-  }
-  return pLines;
-}
+
 
 function patchMicroTailWithLiveQuote(mc, q) {
   if (!mc || !Array.isArray(mc.series) || !mc.series.length || !q || !(q.px > 0)) return mc;
@@ -1058,23 +1046,27 @@ function fmtPct(v, d) {
   const n = Number(v);
   return (n > 0 ? "+" : "") + n.toFixed(d == null ? 2 : d) + "%";
 }
+const MAINBOARD_CODE_RE = /^(600|601|603|605|000|001|002|003)\d{3}$/;
+const MAINBOARD_LIMIT_PCT = 10;
+const EM_MAINBOARD_FS = "m:0+t:6,m:0+t:13,m:1+t:2";
+function isMainboardCode(code) {
+  return MAINBOARD_CODE_RE.test(String(code || "").trim());
+}
+function isStOrDelistName(name) {
+  const nm = String(name || "").toUpperCase().replace(/\s+/g, "");
+  return nm.includes("ST") || nm.includes("退");
+}
+function isValidMainboardStock(code, name) {
+  if (!isMainboardCode(code)) return false;
+  if (name && isStOrDelistName(name)) return false;
+  return true;
+}
 function getTxPrefix(code) {
-  const c = String(code || "").trim();
-  if (/^(6|9)/.test(c)) return "sh";
-  if (/^(43|83|87|88|920)/.test(c)) return "bj";
-  return "sz";
+  return /^60[0135]\d{3}$/.test(String(code || "").trim()) ? "sh" : "sz";
 }
 function getEmSecid(code) {
   const c = String(code || "").trim();
-  return (/^(6|9)/.test(c) ? "1." : "0.") + c;
-}
-function getBoardLimitPct(code, name) {
-  const c = String(code || "").trim();
-  const nm = String(name || "").toUpperCase();
-  if (nm.includes("ST") || nm.includes("退")) return 5;
-  if (/^(300|301|688|689)/.test(c)) return 20;
-  if (/^(43|83|87|88|920)/.test(c)) return 30;
-  return 10;
+  return (/^60[0135]\d{3}$/.test(c) ? "1." : "0.") + c;
 }
 function getBjMinsNow() {
   const bj = new Date(Date.now() + 8 * 3600000);
@@ -1123,6 +1115,7 @@ function loadScriptRaw(url, timeoutMs, charset, noRef) {
 
 // ==================== 一、三源批量盘口 + 主动内外盘 vs 东财四档挂单对账快照 ====================
 async function fetchBatchL1AndFlow(codes) {
+  codes = (codes || []).map(c => String(c || "").trim()).filter(isMainboardCode);
   if (!codes.length) return {};
   const out = {};
   for (let offset = 0; offset < codes.length; offset += 45) {
@@ -1207,7 +1200,7 @@ async function fetchBatchL1AndFlow(codes) {
             const vw = (vol > 0 && amtWan > 0) ? ((amtWan * 10000) / (vol * 100)) : ep;
             const bids = [0,1,2,3,4].map(k => ({ p: parseFloat(sp[11 + k*2] || "0"), v: Math.round(parseFloat(sp[10 + k*2] || "0") / 100) }));
             const asks = [0,1,2,3,4].map(k => ({ p: parseFloat(sp[21 + k*2] || "0"), v: Math.round(parseFloat(sp[20 + k*2] || "0") / 100) }));
-            const lim = getBoardLimitPct(c, sp[0] || "");
+            const lim = MAINBOARD_LIMIT_PCT;
             const ztPx = preC > 0 ? Math.round(preC * (1 + lim / 100) * 100) / 100 : 0;
             const dtPx = preC > 0 ? Math.round(preC * (1 - lim / 100) * 100) / 100 : 0;
             const isSealedZt = bids[0].v > 0 && asks[0].v === 0 && ztPx > 0 && ep >= ztPx - 0.01;
@@ -1281,8 +1274,8 @@ async function fetchBatchL1AndFlow(codes) {
 // 2) 水上识破「对倒明拉暗出 / 早盘老本冲高回落墓碑线 / 高开低走假阳对倒」三大伪点火！
 function reconcileOrderFlowTruth(q) {
   if (!q) return { bookBroadW: 0, calibFlowW: 0, calibDarkW: 0, isPassiveTrap: false, isWashTradeTrap: false, washTrapReason: "", diagNote: "" };
-  const lim = getBoardLimitPct(q.code, q.name);
-  const scale = lim >= 20 ? 1.8 : 1.0;
+  const lim = MAINBOARD_LIMIT_PCT;
+  void lim;
   const mainW = q.mainWan != null ? q.mainWan : 0;
   const midW = q.midWan != null ? q.midWan : 0;
   const smallW = q.smallWan != null ? q.smallWan : -(mainW + midW);
@@ -1310,10 +1303,10 @@ function reconcileOrderFlowTruth(q) {
       washTrapReason = midW <= -Math.max(600, mainW * 0.72)
         ? `明盘大单虽点火 ${fmtWan(mainW)}，但拆单中单反向狂逃 ${fmtWan(midW)}（典型明拉暗出对倒派发）`
         : `东财明盘大单账面 ${fmtWan(mainW)}，但腾讯实盘内盘主卖高达 ${(100 - outR).toFixed(0)}%（主卖差 ${fmtWan(actW)}，冲高派发）`;
-    } else if ((mainW >= 800 || bookBroadW >= 800) && pullbackHigh >= 1.8 * scale && (belowVwap || outR < 49.5 || (q.speed5m || 0) <= -0.25 || q.everBrokenZt)) {
+    } else if ((mainW >= 800 || bookBroadW >= 800) && pullbackHigh >= 1.8 && (belowVwap || outR < 49.5 || (q.speed5m || 0) <= -0.25 || q.everBrokenZt)) {
       isWashTradeTrap = true;
       washTrapReason = `${q.everBrokenZt ? "曾摸涨停炸板回落" : ("自最高点 " + q.high.toFixed(2) + " 已回落 -" + pullbackHigh.toFixed(1) + "%")}，东财账面正值(${fmtWan(mainW)})属早盘历史老本，当下动能已熄火转弱`;
-    } else if ((mainW >= 500 || bookBroadW >= 600) && openPct >= 2.5 * scale && q.px < q.open * 0.985) {
+    } else if ((mainW >= 500 || bookBroadW >= 600) && openPct >= 2.5 && q.px < q.open * 0.985) {
       isWashTradeTrap = true;
       washTrapReason = `高开 +${openPct.toFixed(1)}% 后高开低走收水下真阴线(现价低于开盘价 ${((q.px - q.open) / q.open * 100).toFixed(1)}%)，账面正流入属开盘对倒接盘`;
     }
@@ -1349,6 +1342,7 @@ function reconcileOrderFlowTruth(q) {
 
 // ==================== 二、全天逐分钟「价格×均价×东财挂单流×主动校准主力流」与全时段真伪点火回放 ====================
 async function fetchFullMinuteMicrostructure(code, quoteRef) {
+  if (!isMainboardCode(code)) return null;
   const sym = getTxPrefix(code) + code;
   const secid = getEmSecid(code);
 
@@ -1438,8 +1432,8 @@ async function fetchFullMinuteMicrostructure(code, quoteRef) {
   const base = m1 || m2;
   if (!base) return null;
 
-  const lim = getBoardLimitPct(code, quoteRef ? quoteRef.name : "");
-  const scale = lim >= 20 ? 1.8 : 1.0;
+  const lim = MAINBOARD_LIMIT_PCT;
+  void lim;
   const ztPxEst = (quoteRef && quoteRef.ztPx > 0) ? quoteRef.ztPx : Math.round(base.preC * (1 + lim / 100) * 100) / 100;
 
   const series = [];
@@ -1577,7 +1571,7 @@ async function fetchFullMinuteMicrostructure(code, quoteRef) {
       }
 
       if (
-        i >= 18 && chgPct > 0.2 && highPct >= 2.2 * scale && pullbackFromHigh >= 1.1 * scale &&
+        i >= 18 && chgPct > 0.2 && highPct >= 2.2 && pullbackFromHigh >= 1.1 &&
         (cur.slope15Pct <= -4.2 || (cur.dBroad15Wan <= -450 && cur.slope5Pct <= -3.2)) &&
         lastEventKind !== "RED_TRAP_WARN" && lastEventKind !== "FLIP_BREAK_VWAP"
       ) {
@@ -1609,7 +1603,7 @@ async function fetchFullMinuteMicrostructure(code, quoteRef) {
 
       // 3. 深水/跌停真撬板
       const reboundFromLow = runLow > 0 ? ((cur.px - runLow) / runLow * 100) : 0;
-      const minRebReq = lim >= 20 ? 3.2 : 2.2;
+      const minRebReq = 2.2;
       if (
         (everTouchedDt || lowPct <= -6.5) && reboundFromLow >= minRebReq &&
         cur.slope5Pct >= 8.0 && cur.dBroad15Wan >= 350 && cur.px > series[i3].px &&
@@ -1625,10 +1619,10 @@ async function fetchFullMinuteMicrostructure(code, quoteRef) {
         continue;
       }
 
-      // 4. 全时段(09:33~14:35)双档真主力点火：覆盖低位起爆(+1.2%~+6%)与水上临板扫板(+6%~+9.4%/双创+12%~+18.8%)！
+      // 4. 全时段(09:33~14:35)沪深主板双档真主力点火：覆盖低位起爆(+1.2%~+6.0%)与水上临板扫板(+6.0%~+9.5%)！
       const minFlowDyn = Math.max(350, cur.cumAmtWan * 0.038);
       const isBoardZone = chgPct >= lim * 0.60 && chgPct <= lim * 0.95;
-      const isLowIgnZone = chgPct >= 1.2 * scale && chgPct < lim * 0.60;
+      const isLowIgnZone = chgPct >= 1.2 && chgPct < lim * 0.60;
       if (
         cur.hm <= "14:35" &&
         (isLowIgnZone || (isBoardZone && !everTouchedZt)) &&
@@ -1638,7 +1632,7 @@ async function fetchFullMinuteMicrostructure(code, quoteRef) {
         cur.px >= cur.avg * 1.002 &&
         volBurst3 >= 1.65 &&
         dAmt5 >= 180 &&
-        speed5Pct >= (isBoardZone ? 1.5 * scale : 0.9 * scale) &&
+        speed5Pct >= (isBoardZone ? 1.5 : 0.9) &&
         cur.slope5Pct >= 7.2 &&
         cur.broadW >= minFlowDyn &&
         lastEventKind !== (isBoardZone ? "BOARD_IGNITE_BUY" : "IGNITE_GRAB")
@@ -1682,8 +1676,8 @@ function classifyRealtimeIntent(entry) {
   if (!q || !(q.px > 0)) {
     return { code: "WAIT", side: "WAIT", tone: "wait", badge: "⏳ 等待实时盘口…", reason: "正在拉取多源资金流数据", confidence: 0 };
   }
-  const lim = getBoardLimitPct(entry.code, q.name || entry.name);
-  const scale = lim >= 20 ? 1.8 : 1.0;
+  const lim = MAINBOARD_LIMIT_PCT;
+  void lim;
   const preC = q.preC > 0 ? q.preC : q.px;
   const openPct = preC > 0 ? ((q.open - preC) / preC * 100) : 0;
   const highPct = preC > 0 ? ((q.high - preC) / preC * 100) : q.chg;
@@ -1710,7 +1704,7 @@ function classifyRealtimeIntent(entry) {
   const touchedDt = Boolean((q.dtPx > 0 && q.low <= q.dtPx + 0.02) || lowPct <= -(lim - 0.35));
   const dtSealHands = (isAtDt && q.asks && q.asks[0]) ? q.asks[0].v : 0;
   const hasBadNews = Boolean(RADAR.newsBadMap[entry.code]); const dAnc = evalDailyAnchorResonance(entry.code, q);
-  const minRebReq = lim >= 20 ? 3.2 : 2.2;
+  const minRebReq = 2.2;
   const clkNow = getBjMinsNow();
   const lastHmStr = ms ? ms.hm : "";
   const isTailSneakTime = Boolean(clkNow.isLiveTailSneak || (lastHmStr >= "14:35" && lastHmStr < "15:00" && clkNow.dow >= 1 && clkNow.dow <= 5 && clkNow.mins < 15 * 60 + 2));
@@ -1761,8 +1755,8 @@ function classifyRealtimeIntent(entry) {
   }
 
   // 3) 🚨 水上伪点火 / 炸板回落 / 红盘明拉暗出 / 高开低走不封板诱多（优先拦截，绝不放进下方点火分支！）
-  const highOpenFail = (openPct >= 2.0 * scale && highPct < lim - 0.4 && (q.px < q.open * 0.988 || (pullbackHigh >= 1.2 * scale && vsVwap < 0.2)));
-  const redFlowDiverge = (q.chg > 0 && highPct >= 2.0 * scale && pullbackHigh >= 1.0 * scale && (slope15 <= -3.8 || slope5 <= -3.2 || (broadW < -450 && q.vr >= 1.5) || (outerRatio <= 46 && q.vr >= 1.5)));
+  const highOpenFail = (openPct >= 2.0 && highPct < lim - 0.4 && (q.px < q.open * 0.988 || (pullbackHigh >= 1.2 && vsVwap < 0.2)));
+  const redFlowDiverge = (q.chg > 0 && highPct >= 2.0 && pullbackHigh >= 1.0 && (slope15 <= -3.8 || slope5 <= -3.2 || (broadW < -450 && q.vr >= 1.5) || (outerRatio <= 46 && q.vr >= 1.5)));
   if (q.everBrokenZt || rec.isWashTradeTrap || highOpenFail || redFlowDiverge) {
     let badge = "🚨 红盘明拉暗出·诱多减半";
     let reason = "";
@@ -1815,12 +1809,12 @@ function classifyRealtimeIntent(entry) {
   const isLowIgnZone = q.chg > 1.2 && q.chg < lim * 0.60;
 
   if (!hasBadNews && !rec.isWashTradeTrap && vsVwap >= 0.15 && broadW >= minFlowReq && noDarkDump) {
-    // 6A: 🚀 水上 6%~9.5%(双创12%~19%) 临板加速真点火·扫板跟随
+    // 6A: 🚀 水上 6.0%~9.5% 沪深主板临板加速真点火·扫板跟随
     if (
       isBoardZone && !q.everBrokenZt && trueYangOk &&
-      pullbackHigh <= 0.45 * scale &&
+      pullbackHigh <= 0.45 &&
       q.vr >= 1.2 && outerRatio >= 54.5 && rec.actW > 0 &&
-      ((q.speed5m || 0) >= 1.4 * scale || slope5 >= 7.0)
+      ((q.speed5m || 0) >= 1.4 || slope5 >= 7.0)
     ) {
       if (isTailSneakTime) {
         return {
@@ -1838,12 +1832,12 @@ function classifyRealtimeIntent(entry) {
       };
     }
 
-    // 6B: 🔥 低位(+1.2%~+6%) 倍量破高真点火·起爆抢筹（严格要求紧贴日内高点 pullbackHigh <= 0.85*scale 且当下涨速>0！）
+    // 6B: 🔥 低位(+1.2%~+6.0%) 倍量破高真点火·起爆抢筹（严格要求紧贴日内高点 pullbackHigh <= 0.85 且当下涨速>0！）
     if (
       isLowIgnZone && trueYangOk &&
-      pullbackHigh <= 0.85 * scale &&
+      pullbackHigh <= 0.85 &&
       q.vr >= 1.12 && outerRatio >= 52.0 && rec.actW > 0 &&
-      ((q.speed5m || 0) >= 0.65 * scale || slope5 >= 5.5) && slope15 >= 3.2
+      ((q.speed5m || 0) >= 0.65 || slope5 >= 5.5) && slope15 >= 3.2
     ) {
       if (isTailSneakTime) {
         return {
@@ -1864,7 +1858,7 @@ function classifyRealtimeIntent(entry) {
     // 6C: 🐂 突破后良性浅回踩均线确认（仅限浅回落 0.6%~1.8%，绝不放行深回落墓碑线！）
     if (
       isLowIgnZone && trueYangOk &&
-      pullbackHigh > 0.6 * scale && pullbackHigh <= 1.8 * scale &&
+      pullbackHigh > 0.6 && pullbackHigh <= 1.8 &&
       vsVwap >= 0.05 && vsVwap <= 0.75 &&
       outerRatio >= 50.5 && slope15 >= 2.0 && slope5 >= -1.5
     ) {
@@ -1879,8 +1873,8 @@ function classifyRealtimeIntent(entry) {
     // 6D: 已冲高回落超过 1.8% 或涨速停滞横盘 -> 严禁穿透报点火买点！降级为高位换手观察！
     return {
       code: "LOCK_TREND", side: "HOLD", tone: "hold",
-      badge: pullbackHigh > 1.8 * scale ? ("🟡 冲高回落消化(-" + pullbackHigh.toFixed(1) + "%)·勿追高") : "🐉 均线上方强势换手·等二次破高",
-      reason: pullbackHigh > 1.8 * scale
+      badge: pullbackHigh > 1.8 ? ("🟡 冲高回落消化(-" + pullbackHigh.toFixed(1) + "%)·勿追高") : "🐉 均线上方强势换手·等二次破高",
+      reason: pullbackHigh > 1.8
         ? "虽在均价线(" + q.vwap.toFixed(2) + ")上方且累计资金为正，但距日高" + q.high.toFixed(2) + "已回落-" + pullbackHigh.toFixed(1) + "%，空仓严禁半山腰追高，持仓守均价线！"
         : "现价稳守均价黄线(" + q.vwap.toFixed(2) + ")上方横盘蓄势，5分涨速温和，持仓锁仓、空仓等放量突破前高" + q.high.toFixed(2) + "再跟！",
       brightW, darkW, broadW, bookBroadW, actW: rec.actW, isPassiveTrap: false, isWashTradeTrap: false, diagNote: rec.diagNote, slope15, slope5, outerRatio, vsVwap
@@ -1979,9 +1973,9 @@ async function scanMarketAnomalies(kind) {
   body.innerHTML = '<div style="padding:10px;color:var(--gold);font-size:12px;font-weight:800;">⚡ 第一步抓取东财全市场异动池 → 第二步正在用腾讯五档封单、内外盘主动差与日高回落度逐只验伪…</div>';
 
   if (kind === "pry") {
-    title.textContent = "💎 全市场「深水真撬板（4重AND严选）」vs「跌停被动托单假流入警示」（点卡片加入雷达精验）";
+    title.textContent = "💎 沪深主板非ST「深水真撬板（4重AND严选）」vs「跌停被动托单假流入警示」（点卡片加入雷达精验）";
     const res = await jsonpReq(
-      "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=90&po=0&np=1&fltt=2&invt=2&fid=f3&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=f12,f14,f2,f3,f8,f10,f15,f16,f18,f22,f62,f78,f84,f184",
+      "https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=90&po=0&np=1&fltt=2&invt=2&fid=f3&fs=m:0+t:6,m:0+t:13,m:1+t:2&fields=f12,f14,f2,f3,f8,f10,f15,f16,f18,f22,f62,f78,f84,f184",
       "cb", 4200
     );
     const diff = (res && res.data && Array.isArray(res.data.diff)) ? res.data.diff : [];
@@ -1993,7 +1987,7 @@ async function scanMarketAnomalies(kind) {
       const mainW = nv(it.f62) / 1e4, midW = nv(it.f78) / 1e4, smallW = nv(it.f84) / 1e4, sp5 = nv(it.f22);
       const reb = lo > 0 ? ((px - lo) / lo * 100) : 0;
       return { code, name, px, lo, chg, reb, mainW, midW, smallW, bookBroadW: mainW + midW, sp5 };
-    }).filter(x => /^\d{6}$/.test(x.code) && x.px > 0 && !x.name.includes("ST") && x.chg <= -4.5 && (x.reb >= 1.5 || x.bookBroadW >= 600 || x.sp5 >= 0.6))
+    }).filter(x => isValidMainboardStock(x.code, x.name) && x.px > 0 && x.chg <= -4.5 && (x.reb >= 1.5 || x.bookBroadW >= 600 || x.sp5 >= 0.6))
       .slice(0, 42);
 
     const l1Map = await fetchBatchL1AndFlow(preCands.map(x => x.code));
@@ -2003,8 +1997,8 @@ async function scanMarketAnomalies(kind) {
     preCands.forEach(x => {
       const q = l1Map[x.code];
       if (!q) return;
-      const lim = getBoardLimitPct(x.code, x.name);
-      const minReb = lim >= 20 ? 3.2 : 2.0;
+      if (!isValidMainboardStock(x.code, q.name || x.name)) return;
+      const minReb = 2.0;
       const isSealedDt = Boolean(q.isSealedDt || (q.dtPx > 0 && q.px <= q.dtPx + 0.012));
       const outR = q.outerRatio != null ? q.outerRatio : 50;
       const actW = q.activeNetWan != null ? q.activeNetWan : 0;
@@ -2028,7 +2022,7 @@ async function scanMarketAnomalies(kind) {
 
     let html = "";
     if (truePryList.length) {
-      html += `<div style="font-size:11.4px;font-weight:900;color:var(--dn);margin-top:7px;">🟢 已通过 4 重真撬板核验（未封跌停 + 真实拉离低点≥2%/3.2% + 外盘主动吃单确认）：</div>`;
+      html += `<div style="font-size:11.4px;font-weight:900;color:var(--dn);margin-top:7px;">🟢 已通过 4 重真撬板核验（未封跌停 + 真实拉离低点≥2.0% + 外盘主动吃单确认）：</div>`;
       html += `<div class="hunter-grid">` + truePryList.slice(0, 10).map(x => `
         <div class="h-card true-pry num" onclick="quickAddAndFocus('${esc(x.code)}','${esc(x.name)}')">
           <div>
@@ -2067,11 +2061,11 @@ async function scanMarketAnomalies(kind) {
     body.innerHTML = html;
   } else {
     // V1.2 真主力点火双榜合流(实时5分钟涨速榜 f22 + 主力净比榜 f184) × 腾讯L1 6重AND铁闸精验！
-    title.textContent = "🔥 全市场「真主力倍量破高点火（含低位起爆 + 水上6%~9.5%临板扫板）」vs「伪点火老本/对倒陷阱拦截」";
+    title.textContent = "🔥 沪深主板非ST「真主力倍量破高点火（含低位起爆 + 水上6.0%~9.5%临板扫板）」vs「伪点火老本/对倒陷阱拦截」";
     const fieldsStr = "f12,f14,f2,f3,f6,f8,f10,f15,f16,f17,f18,f22,f62,f78,f84,f184";
     const [resSpd, resPct] = await Promise.all([
-      jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=65&po=1&np=1&fltt=2&invt=2&fid=f22&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=" + fieldsStr, "cb", 4200),
-      jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=65&po=1&np=1&fltt=2&invt=2&fid=f184&fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23&fields=" + fieldsStr, "cb", 4200)
+      jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=65&po=1&np=1&fltt=2&invt=2&fid=f22&fs=m:0+t:6,m:0+t:13,m:1+t:2&fields=" + fieldsStr, "cb", 4200),
+      jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=65&po=1&np=1&fltt=2&invt=2&fid=f184&fs=m:0+t:6,m:0+t:13,m:1+t:2&fields=" + fieldsStr, "cb", 4200)
     ]);
     const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? 0 : Number(v);
     const mergedMap = new Map();
@@ -2080,12 +2074,12 @@ async function scanMarketAnomalies(kind) {
       arr.forEach(it => {
         const c = String(it.f12 || "").trim();
         const nm = String(it.f14 || "").trim();
-        if (!/^\d{6}$/.test(c) || nm.includes("ST") || nm.includes("退") || mergedMap.has(c)) return;
+        if (!isValidMainboardStock(c, nm) || mergedMap.has(c)) return;
         const px = nv(it.f2), chg = nv(it.f3), amtW = nv(it.f6) / 1e4, vr = nv(it.f10);
         const hi = nv(it.f15) || px, op = nv(it.f17) || px, preC = nv(it.f18) || px;
         const sp5 = nv(it.f22), mainW = nv(it.f62) / 1e4, midW = nv(it.f78) / 1e4, mainPct = nv(it.f184);
-        const lim = getBoardLimitPct(c, nm);
-        // 覆盖 0.8% ~ 临板(主板9.6% / 双创19.0%) 全区间，拒绝封死一字板与僵尸小额票
+        const lim = MAINBOARD_LIMIT_PCT;
+        // 覆盖 0.8% ~ 主板临板(9.6%) 全区间，拒绝封死一字板与僵尸小额票
         if (px > 0 && amtW >= 2500 && chg >= 0.8 && chg <= lim * 0.96 && (mainW >= 450 || sp5 >= 1.2)) {
           mergedMap.set(c, { code: c, name: nm, px, chg, amtW, vr, hi, op, preC, sp5, mainW, midW, mainPct, lim });
         }
@@ -2102,8 +2096,8 @@ async function scanMarketAnomalies(kind) {
 
     preList.forEach(x => {
       const q = l1Map[x.code];
-      if (!q || !(q.px > 0) || q.isSealedZt) return;
-      const scale = x.lim >= 20 ? 1.8 : 1.0;
+      if (!q || !(q.px > 0) || q.isSealedZt || !isValidMainboardStock(x.code, q.name || x.name)) return;
+      void x.lim;
       const rec = reconcileOrderFlowTruth(q);
       const pullbackH = q.high > 0 ? ((q.high - q.px) / q.high * 100) : 0;
       const vsVwap = q.vwap > 0 ? ((q.px - q.vwap) / q.vwap * 100) : 0;
@@ -2112,8 +2106,8 @@ async function scanMarketAnomalies(kind) {
       const isBoardZone = q.chg >= x.lim * 0.60 && q.chg <= x.lim * 0.96;
 
       const passTrueYang = q.px >= q.open * 1.001 && vsVwap >= 0.15;
-      const passNearHigh = pullbackH <= (isBoardZone ? 0.45 * scale : 0.85 * scale) && (!isBoardZone || !q.everBrokenZt);
-      const passSpeedNow = x.sp5 >= (isBoardZone ? 1.4 * scale : 0.65 * scale);
+      const passNearHigh = pullbackH <= (isBoardZone ? 0.45 : 0.85) && (!isBoardZone || !q.everBrokenZt);
+      const passSpeedNow = x.sp5 >= (isBoardZone ? 1.4 : 0.65);
       const passVolScale = (q.vr >= 1.12 || x.vr >= 1.12) && rec.calibFlowW >= minFlowDyn && x.mainW >= 450;
       const passActiveTape = outR >= (isBoardZone ? 54.5 : 52.0) && rec.actW > 0 && !rec.isWashTradeTrap && rec.midW >= -Math.max(450, Math.abs(x.mainW) * 0.45);
 
@@ -2130,7 +2124,7 @@ async function scanMarketAnomalies(kind) {
         let trapTag = "";
         if (q.everBrokenZt) trapTag = `🚨曾炸板回落(-${pullbackH.toFixed(1)}%)`;
         else if (q.px < q.open * 0.995) trapTag = `📉高开低走真阴线(低于开盘价)`;
-        else if (pullbackH > 1.2 * scale) trapTag = `🪦冲高回落墓碑线(距高-${pullbackH.toFixed(1)}%·吃早盘老本)`;
+        else if (pullbackH > 1.2) trapTag = `🪦冲高回落墓碑线(距高-${pullbackH.toFixed(1)}%·吃早盘老本)`;
         else if (rec.midW < -Math.max(500, x.mainW * 0.55)) trapTag = `🎭对倒明拉暗出(中单狂逃${fmtWan(rec.midW)})`;
         else if (outR < 49 || rec.actW <= 0) trapTag = `⚠️内盘主砸${(100 - outR).toFixed(0)}%(被动挂单接盘)`;
         else if (x.sp5 <= 0.2) trapTag = `💤5分涨速停滞(${fmtPct(x.sp5, 1)}·早盘点过已熄火)`;
@@ -2170,7 +2164,7 @@ async function scanMarketAnomalies(kind) {
       `).join("") + `</div>`;
     }
     if (boardTrueIgn.length) {
-      html += `<div style="font-size:11.4px;font-weight:900;color:var(--gold-2);margin-top:9px;">🚀 二档·水上临板(+6%~+9.5%/双创+12%~+19%)破高扫板真点火（零炸板前科 + 火箭涨速 + 外盘≥55%强扫）：</div>`;
+      html += `<div style="font-size:11.4px;font-weight:900;color:var(--gold-2);margin-top:9px;">🚀 二档·沪深主板水上临板(+6.0%~+9.5%)破高扫板真点火（零炸板前科 + 火箭涨速 + 外盘≥55%强扫）：</div>`;
       html += `<div class="hunter-grid">` + boardTrueIgn.slice(0, 6).map(x => `
         <div class="h-card board-ign num" onclick="quickAddAndFocus('${esc(x.code)}','${esc(x.name)}')">
           <div>
@@ -2300,7 +2294,7 @@ function renderFocusMicroscope() {
   const it = entry.intent || classifyRealtimeIntent(entry);
   const rec = reconcileOrderFlowTruth(q);
   const pxCls = (q.chg || 0) >= 0 ? "up" : "dn";
-  const lim = getBoardLimitPct(entry.code, q.name || entry.name);
+  const lim = MAINBOARD_LIMIT_PCT;
   const docLink = document.getElementById("linkToDoctor");
   if (docLink) docLink.href = "./doctor.html?code=" + encodeURIComponent(entry.code) + (entry.holdCost > 0 ? "&mode=hold&cost=" + encodeURIComponent(entry.holdCost) : "");
 
@@ -2317,7 +2311,7 @@ function renderFocusMicroscope() {
       <div>
         <div class="f-title num">
           <span class="f-nm">${esc(q.name || entry.name || entry.code)}</span>
-          <span style="font-size:12.5px;color:var(--txt-3);font-weight:800;">${esc(entry.code)} · ${lim}cm涨跌停${q.industry ? ' · ' + esc(q.industry) : ''}</span>
+          <span style="font-size:12.5px;color:var(--txt-3);font-weight:800;">${esc(entry.code)} · 沪深主板10cm${q.industry ? ' · ' + esc(q.industry) : ''}</span>
           <span class="f-px ${pxCls}">${q.px ? q.px.toFixed(2) : '--'}</span>
           <span class="${pxCls}" style="font-size:14px;font-weight:900;">${q.px ? fmtPct(q.chg) : ''}</span>
           ${holdLine}
@@ -2479,7 +2473,7 @@ function renderTriMicroChart(entry) {
     }
   }));
 
-  const pLines = [{ yAxis: preC, lineStyle: { color: "#64748b", type: "dashed", width: 1 }, label: { formatter: "昨收 " + preC.toFixed(2), color: ax, fontSize: 9.5 } }];
+  const pLines = [{ yAxis: preC, lineStyle: { color: "#64748b", type: "dashed", width: 1 }, label: { formatter: "昨收 " + preC.toFixed(2), color: ax, fontSize: 9.5 } }]; const _dAncTri = evalDailyAnchorResonance(entry.code, entry.quote); if (_dAncTri) { if (_dAncTri.resPx >= yMin && _dAncTri.resPx <= yMax) pLines.push({ yAxis: _dAncTri.resPx, lineStyle: { color: "#ff6b81", type: "dashed", width: 1.2 }, label: { formatter: "日压 " + _dAncTri.resPx.toFixed(2), color: "#fda4af", fontSize: 9.2, position: "insideEndTop" } }); if (_dAncTri.ma10 >= yMin && _dAncTri.ma10 <= yMax) pLines.push({ yAxis: _dAncTri.ma10, lineStyle: { color: "#c084fc", type: "dotted", width: 1.1 }, label: { formatter: "10日 " + _dAncTri.ma10.toFixed(2), color: "#d8b4fe", fontSize: 9.2, position: "insideStartBottom" } }); }
   if (entry.holdCost > 0 && entry.holdCost >= yMin && entry.holdCost <= yMax) {
     pLines.push({ yAxis: entry.holdCost, lineStyle: { color: "#38bdf8", type: "dotted", width: 1.3 }, label: { formatter: "成本 " + entry.holdCost.toFixed(2), color: "#7dd3fc", fontSize: 9.5 } });
   }
@@ -2599,7 +2593,7 @@ function renderBackcheckTimeline(entry) {
 
 // ==================== 七、轮询调度与池管理 ====================
 async function pollAllNow(manual) {
-  const codes = Array.from(RADAR.stocks.keys());
+  for (const _k of Array.from(RADAR.stocks.keys())) { const _e = RADAR.stocks.get(_k); if (!isValidMainboardStock(_k, _e && _e.name)) RADAR.stocks.delete(_k); } const codes = Array.from(RADAR.stocks.keys());
   if (!codes.length) return;
   const lbl = document.getElementById("pollStatusLbl");
   try {
@@ -2607,7 +2601,7 @@ async function pollAllNow(manual) {
     codes.forEach(c => {
       const entry = RADAR.stocks.get(c);
       const q = snapMap[c];
-      if (!entry || !q) return;
+      if (!entry || !q) return; if (!isValidMainboardStock(c, q.name || entry.name)) { RADAR.stocks.delete(c); saveCustomList(); if (RADAR.focusCode === c) { const _nx = getSortedEntries()[0]; RADAR.focusCode = _nx ? _nx.code : ""; } showToast("⛔ 已自动剔除ST/退市或非主板标的：" + (q.name || c), 3200); return; }
       const rec = reconcileOrderFlowTruth(q);
       entry.ticks = entry.ticks || [];
       entry.ticks.push({ t: Date.now(), amt: q.amtWan || 0, broad: rec.calibFlowW });
@@ -2634,7 +2628,7 @@ async function pollAllNow(manual) {
     }
 
     const nowS = new Date().toTimeString().slice(0, 8);
-    if (lbl) lbl.textContent = "已同步 " + codes.length + " 只 · " + nowS;
+    if (lbl) lbl.textContent = "已同步 " + RADAR.stocks.size + " 只主板 · " + nowS;
     renderWatchList();
     renderFocusMicroscope();
     if (manual) showToast("⚡ 已完成全池双向真伪资金对账刷新");
@@ -2671,7 +2665,7 @@ function saveCustomList() {
 
 function quickAddAndFocus(code, name) {
   const c = String(code || "").trim();
-  if (!/^\d{6}$/.test(c)) return;
+  if (!isValidMainboardStock(c, name)) { showToast("⛔ 仅锁定沪深主板非ST标的（已拦截双创/北交/ST/退市股）", 3200); return; }
   if (!RADAR.stocks.has(c)) {
     RADAR.stocks.set(c, { code: c, name: name || c, role: "CUSTOM", holdCost: 0, tag: "自选" });
     saveCustomList();
@@ -2712,12 +2706,12 @@ async function submitAddStock() {
   let addedLast = "";
   for (const token of parts) {
     if (/^\d{6}$/.test(token)) {
-      if (!RADAR.stocks.has(token)) RADAR.stocks.set(token, { code: token, name: token, role: "CUSTOM", holdCost: 0, tag: "自选" });
+      if (!isMainboardCode(token)) continue; if (!RADAR.stocks.has(token)) RADAR.stocks.set(token, { code: token, name: token, role: "CUSTOM", holdCost: 0, tag: "自选" });
       addedLast = token;
     } else {
-      const res = await jsonpReq("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(token) + "&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=5", "cb", 3000);
+      if (isStOrDelistName(token)) continue; const res = await jsonpReq("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(token) + "&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=15", "cb", 3000);
       const arr = (res && res.QuotationCodeTable && Array.isArray(res.QuotationCodeTable.Data)) ? res.QuotationCodeTable.Data : [];
-      const hit = arr.find(x => /^\d{6}$/.test(String(x.Code || "")));
+      const hit = arr.find(x => isValidMainboardStock(x.Code, x.Name));
       if (hit) {
         if (!RADAR.stocks.has(hit.Code)) RADAR.stocks.set(hit.Code, { code: hit.Code, name: hit.Name || hit.Code, role: "CUSTOM", holdCost: 0, tag: "自选" });
         addedLast = hit.Code;
@@ -2731,7 +2725,7 @@ async function submitAddStock() {
     await pollAllNow(false);
     showToast("✅ 已加入雷达实时监控");
   } else {
-    showToast("⚠️ 未识别到有效的A股代码或名称");
+    showToast("⛔ 未匹配到沪深主板非ST标的（已自动拦截双创/北交/ST/退市股）", 3200);
   }
 }
 
@@ -2826,7 +2820,7 @@ async function bootRadar() {
       const rows = Array.isArray(data.rows) ? data.rows : [];
       rows.forEach(row => {
         const c = String(row.code || "").trim();
-        if (!/^\d{6}$/.test(c) || hiddenSet.has(c)) return;
+        if (!isValidMainboardStock(c, row.name) || hiddenSet.has(c)) return;
         seedAnchorFromDashRow(c, row); const cost = Number(row.hold_cost || 0);
         const fl = row.four_lines || {};
         const tag = cost > 0 ? "持仓" : ((fl.plan && fl.plan.badge) || row.pick_origin || "入选池");
@@ -2840,7 +2834,7 @@ async function bootRadar() {
       if (Array.isArray(data.holdings_journal)) {
         data.holdings_journal.forEach(hj => {
           const c = String(hj.code || "").trim();
-          if (hj.status === "OPEN" && /^\d{6}$/.test(c) && !hiddenSet.has(c)) {
+          if (hj.status === "OPEN" && isValidMainboardStock(c, hj.name) && !hiddenSet.has(c)) {
             const ex = RADAR.stocks.get(c);
             const bp = Number(hj.buy_price || 0);
             if (!ex) RADAR.stocks.set(c, { code: c, name: hj.name || c, role: "HOLD", holdCost: bp, tag: "持仓" });
@@ -2868,7 +2862,7 @@ async function bootRadar() {
     if (Array.isArray(customs)) {
       customs.forEach(it => {
         const c = String((it && it.code) || "").trim();
-        if (/^\d{6}$/.test(c) && !RADAR.stocks.has(c)) {
+        if (!isValidMainboardStock(c, it && it.name)) { setTimeout(saveCustomList, 0); return; } if (!RADAR.stocks.has(c)) {
           RADAR.stocks.set(c, { code: c, name: it.name || c, role: "CUSTOM", holdCost: 0, tag: "自选" });
         }
       });
@@ -2878,7 +2872,7 @@ async function bootRadar() {
   await anchorBootP; const sp = new URLSearchParams(location.search);
   const qCode = (sp.get("code") || "").trim();
   const qCost = parseFloat(sp.get("cost") || "0");
-  if (/^\d{6}$/.test(qCode)) {
+  if (isMainboardCode(qCode)) {
     if (!RADAR.stocks.has(qCode)) {
       RADAR.stocks.set(qCode, { code: qCode, name: qCode, role: qCost > 0 ? "HOLD" : "CUSTOM", holdCost: qCost > 0 ? qCost : 0, tag: qCost > 0 ? "持仓" : "自选" });
     } else if (qCost > 0) {
@@ -2905,9 +2899,9 @@ async function bootRadar() {
       const box = document.getElementById("sugBox");
       if (!q || /^\d{6}$/.test(q) || q.includes(" ")) { if (box) box.classList.remove("show"); return; }
       RADAR.sugTimer = setTimeout(async () => {
-        const res = await jsonpReq("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(q) + "&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=6", "cb", 2500);
+        const res = await jsonpReq("https://searchapi.eastmoney.com/api/suggest/get?input=" + encodeURIComponent(q) + "&type=14&token=D43BF722C8E33BDC906FB84D85E326E8&count=15", "cb", 2500);
         const arr = (res && res.QuotationCodeTable && Array.isArray(res.QuotationCodeTable.Data)) ? res.QuotationCodeTable.Data : [];
-        const list = arr.filter(x => /^\d{6}$/.test(String(x.Code || ""))).slice(0, 6);
+        const list = arr.filter(x => isValidMainboardStock(x.Code, x.Name)).slice(0, 6);
         if (!list.length || !box) { if (box) box.classList.remove("show"); return; }
         box.innerHTML = list.map(x => `<div class="sug-item" onclick="document.getElementById('sugBox').classList.remove('show');document.getElementById('addInput').value='';quickAddAndFocus('${esc(x.Code)}','${esc(x.Name)}')"><span><b>${esc(x.Name)}</b> <span class="num" style="color:var(--txt-3);">${esc(x.Code)}</span></span><span style="font-size:10.5px;color:var(--gold);">➕ 加入盯盘</span></div>`).join("");
         box.classList.add("show");
