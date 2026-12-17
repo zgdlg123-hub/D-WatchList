@@ -1,12 +1,17 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "sent": {
-    "CUTOFF_P1_1015_2026-12-16": "2026-12-16 10:16:50",
-    "MACRO_sina_5283621": "2026-12-16 11:44:43",
-    "MACRO_sina_5283718": "2026-12-16 13:30:06",
-    "POST_CLOSE_TOMORROW_V454_2026-12-16": "2026-12-16 15:43:21"
+    "H_603200_SW3_RED_TAG_609": "2026-12-17 10:09:49"
   },
-  "stock_states": {},
+  "stock_states": {
+    "001267": {
+      "zone": "ABOVE_WAIT",
+      "ever_in_band": false,
+      "ever_broken": false
+    }
+  },
   "bull_rounds": {},
-  "hold_states": {}
+  "hold_states": {
+    "603200": "SW3_RED_TAG"
+  }
 }
