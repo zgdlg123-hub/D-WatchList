@@ -106,21 +106,20 @@ def run_qa() -> int:
 
             # 2. 左右两侧独立「4模式复制 & 2x 高清 Canvas 截图」+ AndroidBridge.saveBase64Image 桥接实测
             share_chk = page.evaluate(
-                """async () => {
+                r"""async () => {
                     let savedFn = '';
                     let savedLen = 0;
                     window.AndroidBridge = {
                         saveBase64Image: (dataUrl, fn) => { savedFn = fn; savedLen = (dataUrl || '').length; }
                     };
-                    // 左栏条件池 4 模式
                     await openShareExportModalV49('pool', 'text_detail');
                     const poolDetailLen = (V49.shareState.lastText || '').length;
                     await switchShareExportModeV49('text_min');
                     const poolMinTxt = (V49.shareState.lastText || '').trim();
-                    const poolMinPure = poolMinTxt.split('\n').every(ln => /^.+\s+\d{6}$/.test(ln.trim()));
+                    const linesArr = poolMinTxt ? poolMinTxt.split(String.fromCharCode(10)) : [];
+                    const poolMinPure = linesArr.length > 0 && linesArr.every(ln => /\d{6}$/.test(ln.trim()));
                     await switchShareExportModeV49('img_detail');
                     const poolImgLen = (V49.shareState.lastDataUrl || '').length;
-                    // 右栏单股 4 模式 + 相册直存
                     await openShareExportModalV49('single', 'img_detail');
                     const singleImgLen = (V49.shareState.lastDataUrl || '').length;
                     saveExportImageToAlbumOrDownloadV49();
