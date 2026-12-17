@@ -1,0 +1,1689 @@
+{
+  "version": "V49.7_BUY_ABANDON_ZONES_6Y_SPEC",
+  "generated_at": "2026-12-18 06:57:04 CST",
+  "total_stock_days": 4358154,
+  "three_line_zones": {
+    "P1_首板回踩": [
+      {
+        "zone": "Z1_09:25深水破带[-7,-3.5)%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z2_09:25水下甜区[-3.5,-1.0]%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z3_09:25微绿平开(-1.0,+0.5]%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z4_09:25温和红开(+0.5,+2.5]%直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z5_09:25强势高开(+2.5,+5.5]%直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z6_09:25爆空高开(>+5.5%)直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z7_红开(>+0.5%)后盘中跳水砸绿接刀(-2%)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z8_14:50尾盘缩量走低买(跌-4~0%&缩量&守MA10)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z9_14:50尾盘放量砸绿买(跌-5~-0.5%&放量>1.15x)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      }
+    ],
+    "P2_跳空强势": [
+      {
+        "zone": "Z1_09:25深水破带[-7,-3.5)%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z2_09:25水下甜区[-3.5,-1.0]%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z3_09:25微绿平开(-1.0,+0.5]%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z4_09:25温和红开(+0.5,+2.5]%直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z5_09:25强势高开(+2.5,+5.5]%直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z6_09:25爆空高开(>+5.5%)直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z7_红开(>+0.5%)后盘中跳水砸绿接刀(-2%)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z8_14:50尾盘缩量走低买(跌-4~0%&缩量&守MA10)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z9_14:50尾盘放量砸绿买(跌-5~-0.5%&放量>1.15x)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      }
+    ],
+    "P3_起势主线": [
+      {
+        "zone": "Z1_09:25深水破带[-7,-3.5)%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z2_09:25水下甜区[-3.5,-1.0]%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z3_09:25微绿平开(-1.0,+0.5]%",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z4_09:25温和红开(+0.5,+2.5]%直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z5_09:25强势高开(+2.5,+5.5]%直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z6_09:25爆空高开(>+5.5%)直买",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z7_红开(>+0.5%)后盘中跳水砸绿接刀(-2%)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z8_14:50尾盘缩量走低买(跌-4~0%&缩量&守MA10)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      },
+      {
+        "zone": "Z9_14:50尾盘放量砸绿买(跌-5~-0.5%&放量>1.15x)",
+        "light": "⚪样本偏少",
+        "best_track": "SW3",
+        "best_stats": {
+          "n": 0,
+          "t0_avg": 0.0,
+          "wr": 0.0,
+          "avg": 0.0,
+          "pf": 0.0,
+          "is_n": 0,
+          "is_wr": 0.0,
+          "is_pf": 0.0,
+          "oos_n": 0,
+          "oos_wr": 0.0,
+          "oos_avg": 0.0,
+          "oos_pf": 0.0,
+          "bl5": 0.0
+        },
+        "tracks_summary": {
+          "SW2": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW3": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW5": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          },
+          "SW8_MA10": {
+            "oos_wr": 0.0,
+            "oos_avg": 0.0,
+            "oos_pf": 0.0,
+            "bl5": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "near_launch_zones": [
+    {
+      "zone": "N1_09:25水下低吸[-3.5,-0.5]%",
+      "light": "🔴纪律放弃区",
+      "best_track": "SW3",
+      "best_stats": {
+        "n": 12810,
+        "t0_avg": -0.03,
+        "wr": 48.8,
+        "avg": -0.44,
+        "pf": 0.78,
+        "is_n": 6651,
+        "is_wr": 49.2,
+        "is_pf": 0.82,
+        "oos_n": 6159,
+        "oos_wr": 48.4,
+        "oos_avg": -0.53,
+        "oos_pf": 0.74,
+        "bl5": 13.4
+      }
+    },
+    {
+      "zone": "N2_09:25温和红开(+0.5,+2.5]%直买",
+      "light": "🔴纪律放弃区",
+      "best_track": "SW3",
+      "best_stats": {
+        "n": 6844,
+        "t0_avg": -0.05,
+        "wr": 47.5,
+        "avg": -0.34,
+        "pf": 0.83,
+        "is_n": 3216,
+        "is_wr": 46.5,
+        "is_pf": 0.77,
+        "oos_n": 3628,
+        "oos_wr": 48.4,
+        "oos_avg": -0.25,
+        "oos_pf": 0.87,
+        "bl5": 12.2
+      }
+    },
+    {
+      "zone": "N3_盘中放量点火拉穿+2.5%(强制成交)",
+      "light": "🔴纪律放弃区",
+      "best_track": "SW2",
+      "best_stats": {
+        "n": 11150,
+        "t0_avg": -0.08,
+        "wr": 43.3,
+        "avg": -0.53,
+        "pf": 0.73,
+        "is_n": 5266,
+        "is_wr": 42.3,
+        "is_pf": 0.71,
+        "oos_n": 5884,
+        "oos_wr": 44.2,
+        "oos_avg": -0.5,
+        "oos_pf": 0.75,
+        "bl5": 11.1
+      }
+    },
+    {
+      "zone": "N4_14:50尾盘缩量走低埋伏(-3.5~0%&缩量)",
+      "light": "🔴纪律放弃区",
+      "best_track": "SW8_MA10",
+      "best_stats": {
+        "n": 9509,
+        "t0_avg": -0.15,
+        "wr": 48.6,
+        "avg": -0.86,
+        "pf": 0.65,
+        "is_n": 5080,
+        "is_wr": 48.0,
+        "is_pf": 0.59,
+        "oos_n": 4429,
+        "oos_wr": 49.2,
+        "oos_avg": -0.64,
+        "oos_pf": 0.73,
+        "bl5": 29.3
+      }
+    },
+    {
+      "zone": "N5_14:50尾盘收阳确认(+2~+6%&放量>=1.2x)",
+      "light": "🔴纪律放弃区",
+      "best_track": "SW8_MA10",
+      "best_stats": {
+        "n": 4197,
+        "t0_avg": -0.15,
+        "wr": 47.7,
+        "avg": -1.23,
+        "pf": 0.56,
+        "is_n": 2027,
+        "is_wr": 47.9,
+        "is_pf": 0.52,
+        "oos_n": 2170,
+        "oos_wr": 47.5,
+        "oos_avg": -1.14,
+        "oos_pf": 0.6,
+        "bl5": 35.5
+      }
+    }
+  ],
+  "deep_water_hunter_top15": [
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "中位(15~45%)",
+      "label": "中位(15~45%) | 深水核[-9.5,-5.0]% | 砸在MA5/10/20支撑+轻套<=15% | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 987,
+        "t0_avg": 0.72,
+        "wr": 51.9,
+        "avg": -0.18,
+        "pf": 0.93,
+        "is_n": 354,
+        "is_wr": 53.7,
+        "is_pf": 0.91,
+        "oos_n": 633,
+        "oos_wr": 50.9,
+        "oos_avg": -0.16,
+        "oos_pf": 0.95,
+        "bl5": 29.5
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "中位(15~45%)",
+      "label": "中位(15~45%) | 深水错杀[-5.0,-2.0]% | 砸在MA5/10/20支撑+轻套<=15% | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 11500,
+        "t0_avg": 0.26,
+        "wr": 51.0,
+        "avg": -0.29,
+        "pf": 0.88,
+        "is_n": 5237,
+        "is_wr": 50.5,
+        "is_pf": 0.88,
+        "oos_n": 6263,
+        "oos_wr": 51.4,
+        "oos_avg": -0.28,
+        "oos_pf": 0.89,
+        "bl5": 23.3
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "②盘中反弹+2%企稳吸",
+      "pos": "低位(<15%)",
+      "label": "低位(<15%) | 深水错杀[-5.0,-2.0]% | 砸在MA5/10/20支撑+轻套<=15% | 盘中反弹+2%吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 2033,
+        "t0_avg": -0.24,
+        "wr": 52.8,
+        "avg": -0.12,
+        "pf": 0.94,
+        "is_n": 724,
+        "is_wr": 50.7,
+        "is_pf": 0.87,
+        "oos_n": 1309,
+        "oos_wr": 54.0,
+        "oos_avg": -0.01,
+        "oos_pf": 0.99,
+        "bl5": 14.5
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "低位(<15%)",
+      "label": "低位(<15%) | 深水错杀[-5.0,-2.0]% | 砸在MA5/10/20支撑+轻套<=15% | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 3384,
+        "t0_avg": 0.32,
+        "wr": 58.0,
+        "avg": 0.29,
+        "pf": 1.15,
+        "is_n": 1292,
+        "is_wr": 50.9,
+        "is_pf": 0.87,
+        "oos_n": 2092,
+        "oos_wr": 62.4,
+        "oos_avg": 0.66,
+        "oos_pf": 1.43,
+        "bl5": 15.8
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "低位(<15%)",
+      "label": "低位(<15%) | 深水错杀[-5.0,-2.0]% | 昨首板/强阳被错杀低开 | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 1216,
+        "t0_avg": 0.5,
+        "wr": 53.1,
+        "avg": -0.08,
+        "pf": 0.97,
+        "is_n": 586,
+        "is_wr": 51.7,
+        "is_pf": 1.05,
+        "oos_n": 630,
+        "oos_wr": 54.4,
+        "oos_avg": -0.28,
+        "oos_pf": 0.87,
+        "bl5": 21.2
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "高位(>=45%反面)",
+      "label": "高位(>=45%反面) | 深水核[-9.5,-5.0]% | 昨大阴连杀超跌+轻套<=15% | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 1355,
+        "t0_avg": 1.14,
+        "wr": 45.7,
+        "avg": -0.42,
+        "pf": 0.89,
+        "is_n": 635,
+        "is_wr": 45.4,
+        "is_pf": 0.87,
+        "oos_n": 720,
+        "oos_wr": 46.0,
+        "oos_avg": -0.38,
+        "oos_pf": 0.9,
+        "bl5": 42.7
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "中位(15~45%)",
+      "label": "中位(15~45%) | 深水错杀[-5.0,-2.0]% | 裸深水(无支撑过滤) | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 30186,
+        "t0_avg": 0.24,
+        "wr": 50.3,
+        "avg": -0.38,
+        "pf": 0.85,
+        "is_n": 14114,
+        "is_wr": 50.3,
+        "is_pf": 0.85,
+        "oos_n": 16072,
+        "oos_wr": 50.4,
+        "oos_avg": -0.38,
+        "oos_pf": 0.85,
+        "bl5": 23.3
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "中位(15~45%)",
+      "label": "中位(15~45%) | 深水错杀[-5.0,-2.0]% | 昨大阴连杀超跌+轻套<=15% | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 2977,
+        "t0_avg": 0.47,
+        "wr": 50.3,
+        "avg": -0.35,
+        "pf": 0.87,
+        "is_n": 1339,
+        "is_wr": 51.6,
+        "is_pf": 0.92,
+        "oos_n": 1638,
+        "oos_wr": 49.2,
+        "oos_avg": -0.48,
+        "oos_pf": 0.83,
+        "bl5": 26.6
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "②盘中反弹+2%企稳吸",
+      "pos": "低位(<15%)",
+      "label": "低位(<15%) | 深水核[-9.5,-5.0]% | 昨大阴连杀超跌+轻套<=15% | 盘中反弹+2%吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 271,
+        "t0_avg": 1.2,
+        "wr": 46.9,
+        "avg": 0.28,
+        "pf": 1.08,
+        "is_n": 140,
+        "is_wr": 46.4,
+        "is_pf": 1.35,
+        "oos_n": 131,
+        "oos_wr": 47.3,
+        "oos_avg": -0.66,
+        "oos_pf": 0.8,
+        "bl5": 33.9
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "中位(15~45%)",
+      "label": "中位(15~45%) | 深水核[-9.5,-5.0]% | 昨大阴连杀超跌+轻套<=15% | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 569,
+        "t0_avg": 1.06,
+        "wr": 43.6,
+        "avg": -0.47,
+        "pf": 0.86,
+        "is_n": 180,
+        "is_wr": 45.0,
+        "is_pf": 0.8,
+        "oos_n": 389,
+        "oos_wr": 42.9,
+        "oos_avg": -0.41,
+        "oos_pf": 0.88,
+        "bl5": 38.5
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "②盘中反弹+2%企稳吸",
+      "pos": "中位(15~45%)",
+      "label": "中位(15~45%) | 深水错杀[-5.0,-2.0]% | 砸在MA5/10/20支撑+轻套<=15% | 盘中反弹+2%吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 7096,
+        "t0_avg": -0.01,
+        "wr": 48.4,
+        "avg": -0.54,
+        "pf": 0.79,
+        "is_n": 3125,
+        "is_wr": 48.4,
+        "is_pf": 0.8,
+        "oos_n": 3971,
+        "oos_wr": 48.4,
+        "oos_avg": -0.57,
+        "oos_pf": 0.78,
+        "bl5": 23.9
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "中位(15~45%)",
+      "label": "中位(15~45%) | 深水错杀[-5.0,-2.0]% | 昨首板/强阳被错杀低开 | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 6755,
+        "t0_avg": 0.24,
+        "wr": 47.1,
+        "avg": -0.55,
+        "pf": 0.79,
+        "is_n": 3233,
+        "is_wr": 46.5,
+        "is_pf": 0.81,
+        "oos_n": 3522,
+        "oos_wr": 47.7,
+        "oos_avg": -0.59,
+        "oos_pf": 0.78,
+        "bl5": 24.4
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "高位(>=45%反面)",
+      "label": "高位(>=45%反面) | 深水错杀[-5.0,-2.0]% | 裸深水(无支撑过滤) | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 26369,
+        "t0_avg": 0.3,
+        "wr": 47.7,
+        "avg": -0.62,
+        "pf": 0.81,
+        "is_n": 13256,
+        "is_wr": 48.7,
+        "is_pf": 0.85,
+        "oos_n": 13113,
+        "oos_wr": 46.6,
+        "oos_avg": -0.74,
+        "oos_pf": 0.78,
+        "bl5": 34.3
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "高位(>=45%反面)",
+      "label": "高位(>=45%反面) | 深水错杀[-5.0,-2.0]% | 昨首板/强阳被错杀低开 | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 8319,
+        "t0_avg": 0.33,
+        "wr": 45.7,
+        "avg": -0.73,
+        "pf": 0.8,
+        "is_n": 4224,
+        "is_wr": 44.7,
+        "is_pf": 0.78,
+        "oos_n": 4095,
+        "oos_wr": 46.6,
+        "oos_avg": -0.66,
+        "oos_pf": 0.81,
+        "bl5": 36.8
+      },
+      "light": "🔴纪律放弃区"
+    },
+    {
+      "entry_type": "①09:25直接吸",
+      "pos": "高位(>=45%反面)",
+      "label": "高位(>=45%反面) | 深水错杀[-5.0,-2.0]% | 砸在MA5/10/20支撑+轻套<=15% | 09:25直吸",
+      "best_track": "SW3",
+      "stats": {
+        "n": 11358,
+        "t0_avg": 0.18,
+        "wr": 47.6,
+        "avg": -0.66,
+        "pf": 0.79,
+        "is_n": 5724,
+        "is_wr": 48.3,
+        "is_pf": 0.82,
+        "oos_n": 5634,
+        "oos_wr": 46.9,
+        "oos_avg": -0.75,
+        "oos_pf": 0.77,
+        "bl5": 33.6
+      },
+      "light": "🔴纪律放弃区"
+    }
+  ]
+}
