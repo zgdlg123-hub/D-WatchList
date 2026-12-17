@@ -1,6 +1,6 @@
 {
-  "version": "V2.0_STEP5_INTRADAY_DUAL_HUNTERS_CHIP_SPACE",
-  "updated_at": "2026-12-17 11:10:00 CST",
+  "version": "V2.0_STEP6_FOUR_HUNTERS_DECK_AND_DRAWER",
+  "updated_at": "2026-12-17 11:20:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -47,6 +47,16 @@
     "echarts_tri_panel": "_chartDataSig signature skip + merge mode when focusCode/theme unchanged",
     "watchlist_micro_round_robin": "1 non-focused stock per 4s tick hydrated via 52s-throttled IDB minute cache + 0ms memory tail-stitching"
   },
+  "hunter_deck_ui_v2": {
+    "layout": "Desktop 1x4 horizontal deck / Mobile <=820px true 2x2 grid + sticky-bar 1-tap All-4 combo trigger",
+    "drawer_linkage": "7-tab in-drawer instant switcher (all4 / auction / open_v / bulldozer / coiled_break / ignite / pry) + reqSeq race-guard + 1-click batch add to radar + rescan telemetry",
+    "clock_window_highlighting": {
+      "auction": "09:15~09:38",
+      "open_v": "09:30~09:45",
+      "bulldozer": "09:45~14:45",
+      "coiled_break": "10:00~14:35"
+    }
+  },
   "hunters_v2": {
     "chip_space_ruler": {
       "causal_res_field": "res (3.8% unified causal resistance from daily_anchor_lite.json)",
@@ -59,16 +69,14 @@
     },
     "hunter_1_auction_gap_grab": {
       "code": "AUCTION_GAP_GRAB",
-      "window": "09:25~09:38 (09:25 auction match + early open hold confirmation)",
+      "window": "09:25~09:38",
       "min_auction_amt_wan": 800,
       "amt20_ratio_min_pct": 2.5,
       "amt20_ratio_max_pct": 8.5,
       "open_gap_pct_range": [
         1.0,
         7.8
-      ],
-      "require_peak_cross_or_clear_space": true,
-      "ban_one_word_limit_up": true
+      ]
     },
     "hunter_2_open_deep_v_flash": {
       "code": "OPEN_DEEP_V_FLASH",
@@ -82,44 +90,7 @@
         "BULLDOZER_ACCUM",
         "W_DOUBLE_BOTTOM"
       ],
-      "window": "09:45~14:45",
-      "bulldozer_15m": {
-        "chg_pct_range": [
-          -2.5,
-          5.8
-        ],
-        "min_up_flat_mins_of_15": 10,
-        "min_pos_5m_segments_of_3": 2,
-        "max_15m_internal_dd_pct": 0.85,
-        "gain_15m_pct_range": [
-          0.55,
-          3.6
-        ],
-        "min_slope15_pct": 5.0,
-        "min_d_broad15_wan_floor": 350,
-        "vwap_band_pct": [
-          0.0,
-          2.2
-        ],
-        "min_outer_ratio_pct": 51.5
-      },
-      "w_double_bottom": {
-        "chg_pct_range": [
-          -5.2,
-          3.8
-        ],
-        "min_leg_sep_mins": 8,
-        "max_leg_sep_mins": 95,
-        "min_first_dip_drop_pct": 1.2,
-        "low2_vs_low1_tol_pct": [
-          -0.18,
-          1.25
-        ],
-        "min_neck_bounce_pct": 0.75,
-        "max_low2_vol_ratio_vs_low1": 1.08,
-        "require_vwap_reclaim": true,
-        "min_slope5_pct": 4.2
-      }
+      "window": "09:45~14:45"
     },
     "hunter_4_coiled_box_breakout": {
       "code": "COILED_BOX_BREAK",
@@ -130,13 +101,7 @@
         45
       ],
       "max_box_amplitude_pct": 1.85,
-      "min_vwap_hold_ratio_in_box": 0.7,
-      "max_late_box_vol_ratio": 1.18,
-      "min_breakout_3m_vol_burst": 1.75,
-      "min_pierce_above_box_high_pct": 0.35,
-      "max_pullback_from_high_pct": 0.55,
-      "min_slope5_pct": 6.0,
-      "min_outer_ratio_pct": 52.0
+      "min_breakout_3m_vol_burst": 1.75
     }
   },
   "minute_stream_cache_engine": {

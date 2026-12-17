@@ -211,9 +211,81 @@ html[data-theme="smartisan_os"] .btn-pill.on { color: #065f46; background: #dcfc
   height: 31px; padding: 0 9px; border-radius: 8px; font-size: 11px; font-weight: 900;
   cursor: pointer; border: 1px solid var(--border); background: var(--card-2); color: var(--txt-2); white-space: nowrap;
 }
+.h-btn.combo { background: var(--gold-grad); color: var(--gold-on); border-color: transparent; box-shadow: 0 3px 10px rgba(248, 207, 92, 0.24); }
 .h-btn.pry { border-color: rgba(56, 189, 248, 0.55); background: rgba(14, 165, 233, 0.14); color: #7dd3fc; }
 .h-btn.ign { border-color: rgba(248, 207, 92, 0.55); background: rgba(248, 207, 92, 0.13); color: var(--gold-2); }
 html[data-theme="apple_ios"] .h-btn.pry, html[data-theme="capybara_lulu"] .h-btn.pry, html[data-theme="smartisan_os"] .h-btn.pry { color: #0369a1; background: #e0f2fe; }
+html[data-theme="apple_ios"] .h-btn.ign, html[data-theme="capybara_lulu"] .h-btn.ign, html[data-theme="smartisan_os"] .h-btn.ign { color: #92400e; background: #fef3c7; }
+
+/* V2.0 Four Mainboard Hunters Cockpit Deck */
+.hunter-deck {
+  background: var(--card); border: 1px solid var(--border-hi); border-radius: 13px;
+  padding: 9px 11px; margin-bottom: 9px; box-shadow: var(--shadow);
+}
+.hd-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap;
+}
+.hd-title-wrap { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.hd-title { font-size: 12.6px; font-weight: 900; color: var(--gold-2); letter-spacing: 0.2px; }
+.hd-clock-pill {
+  font-size: 10.2px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: rgba(34, 229, 139, 0.12); border: 1px solid rgba(34, 229, 139, 0.42); color: var(--dn);
+}
+.hd-clock-pill.idle {
+  background: var(--inset); border-color: var(--border-sub); color: var(--txt-3);
+}
+.hunter-4grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 8px;
+}
+@media (max-width: 860px) {
+  .hunter-4grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.hk-card {
+  text-align: left; background: var(--inset); border: 1px solid var(--border);
+  border-radius: 10px; padding: 7.5px 9px; cursor: pointer; color: var(--txt-1);
+  transition: border-color .14s, transform .1s, box-shadow .14s; position: relative;
+  display: flex; flex-direction: column; gap: 3px; min-width: 0;
+}
+.hk-card:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+.hk-card.in-win {
+  border-color: rgba(34, 229, 139, 0.58);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.11) 0%, var(--inset) 65%);
+}
+.hk-card.active {
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 0 0 1px rgba(248, 207, 92, 0.28);
+  background: linear-gradient(145deg, rgba(248, 207, 92, 0.14) 0%, var(--inset) 68%);
+}
+.hk-r1 { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.hk-name { font-size: 11.8px; font-weight: 900; color: var(--txt-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hk-badges { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.hk-win {
+  font-size: 9.4px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+  background: var(--card-2); border: 1px solid var(--border-sub); color: var(--txt-3);
+}
+.hk-card.in-win .hk-win {
+  background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.55); color: var(--dn);
+}
+.hk-hit {
+  font-size: 9.4px; font-weight: 900; padding: 1px 5px; border-radius: 999px;
+  background: rgba(248, 207, 92, 0.2); border: 1px solid var(--gold); color: var(--gold-2);
+}
+html[data-theme="apple_ios"] .hk-hit, html[data-theme="capybara_lulu"] .hk-hit, html[data-theme="smartisan_os"] .hk-hit {
+  color: #92400e; background: #fef3c7;
+}
+.hk-desc {
+  font-size: 10px; color: var(--txt-3); font-weight: 700; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hd-drawer-tabs {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border-sub);
+}
+.hd-dtab {
+  padding: 3.5px 8.5px; border-radius: 999px; font-size: 10.6px; font-weight: 800; cursor: pointer;
+  border: 1px solid var(--border); background: var(--inset); color: var(--txt-2); white-space: nowrap;
+}
+.hd-dtab.active { background: var(--gold-grad); color: var(--gold-on); border-color: transparent; }
 
 /* Real-Time Alert Flash Banner */
 .alert-flash {
@@ -463,11 +535,55 @@ html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu
         <div id="sugBox" class="sug-list"></div>
       </div>
       <div class="hunter-btns">
-        <button type="button" class="h-btn pry" onclick="scanMarketAnomalies('pry')" title="腾讯五档+内外盘二次精验：严格区分真撬板拉起 vs 跌停被动托单挨砸假流入">💎 扫深水/跌停真撬板</button>
-        <button type="button" class="h-btn ign" onclick="scanMarketAnomalies('ignite')" title="5分涨速榜+主力净比双榜合流×6重AND铁闸：覆盖低位起爆与水上7~9%临板扫板，自动剔除冲高回落老本/对倒暗出/高开低走伪点火">🔥 扫真主力点火(含临板)</button>
+        <button type="button" class="h-btn combo" onclick="scanMarketAnomalies('all4')" title="四大主力猎手全市场一键合流联扫">🎯 四猎手联扫</button><button type="button" class="h-btn pry" onclick="scanMarketAnomalies('pry')" title="腾讯五档+内外盘二次精验：严格区分真撬板拉起 vs 跌停被动托单挨砸假流入">💎 深水真撬</button>
+        <button type="button" class="h-btn ign" onclick="scanMarketAnomalies('ignite')" title="5分涨速榜+主力净比双榜合流×6重AND铁闸：覆盖低位起爆与水上7~9%临板扫板，自动剔除冲高回落老本/对倒暗出/高开低走伪点火">🔥 临板/点火</button>
       </div>
     </div>
   </header>
+
+  <section id="hunterDeckPanel" class="hunter-deck" aria-label="四大主力猎手面板">
+    <div class="hd-head">
+      <div class="hd-title-wrap">
+        <span class="hd-title">🎯 四大主力猎手作战台 · 3196只主板筹码空间尺联防</span>
+        <span id="hunterWinClockPill" class="hd-clock-pill num">⚡ 正在识别当值黄金击球窗…</span>
+      </div>
+      <div class="hunter-btns">
+        <button type="button" class="h-btn combo" onclick="scanMarketAnomalies('all4')" title="一次并发拉取沪深主板非ST异动池，联合四大主力猎手算子与日线筹码空间尺合流精验">🎯 四猎手全市场联扫</button>
+        <button type="button" class="h-btn ign" onclick="scanMarketAnomalies('ignite')" title="5分涨速+主力净比双榜×6重AND铁闸：覆盖低位倍量起爆与水上6~9.5%临板扫板">🔥 临板/倍量点火</button>
+        <button type="button" class="h-btn pry" onclick="scanMarketAnomalies('pry')" title="腾讯五档+内外盘二次精验：严格区分深水真撬板 vs 跌停被动托单假流入">💎 深水真撬板</button>
+      </div>
+    </div>
+    <div class="hunter-4grid num">
+      <button type="button" class="hk-card" id="hkCard_auction" onclick="scanMarketAnomalies('auction')">
+        <div class="hk-r1">
+          <span class="hk-name">🏆 ① 竞价爆量越峰</span>
+          <span class="hk-badges"><span class="hk-hit" id="hkHit_auction" style="display:none;">池0</span><span class="hk-win">09:25~09:38</span></span>
+        </div>
+        <div class="hk-desc">竞额≥800万·占均2.5~8.5%·跳空越因果峰</div>
+      </button>
+      <button type="button" class="hk-card" id="hkCard_open_v" onclick="scanMarketAnomalies('open_v')">
+        <div class="hk-r1">
+          <span class="hk-name">⚡ ② 早盘深V/秒拉</span>
+          <span class="hk-badges"><span class="hk-hit" id="hkHit_open_v" style="display:none;">池0</span><span class="hk-win">09:30~09:45</span></span>
+        </div>
+        <div class="hk-desc">急洗≥1.5%深V夺均线 / 放量1.35x秒拉</div>
+      </button>
+      <button type="button" class="hk-card" id="hkCard_bulldozer" onclick="scanMarketAnomalies('bulldozer')">
+        <div class="hk-r1">
+          <span class="hk-name">🚜 ③ 推土机/W双底</span>
+          <span class="hk-badges"><span class="hk-hit" id="hkHit_bulldozer" style="display:none;">池0</span><span class="hk-win">09:45~14:45</span></span>
+        </div>
+        <div class="hk-desc">15m三段碎步稳推真吸 / W双底缩量抬高</div>
+      </button>
+      <button type="button" class="hk-card" id="hkCard_coiled_break" onclick="scanMarketAnomalies('coiled_break')">
+        <div class="hk-r1">
+          <span class="hk-name">📦 ④ 窄箱横盘破顶</span>
+          <span class="hk-badges"><span class="hk-hit" id="hkHit_coiled_break" style="display:none;">池0</span><span class="hk-win">10:00~14:35</span></span>
+        </div>
+        <div class="hk-desc">≥25m均线上锁筹振≤1.85%·1.75x倍量破顶</div>
+      </button>
+    </div>
+  </section>
 
   <div id="alertFlashBar" class="alert-flash">
     <span id="alertFlashText">🔔 实时预警就绪</span>
@@ -476,9 +592,10 @@ html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu
 
   <section id="hunterDrawer" class="hunter-drawer">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <span id="hunterTitle" style="font-size:12.6px;font-weight:900;color:var(--gold-2);">⚡ 全市场实时异动扫描结果</span>
-      <button type="button" class="btn-pill" onclick="document.getElementById('hunterDrawer').classList.remove('show')">收起 ✕</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;"><span id="hunterTitle" style="font-size:12.6px;font-weight:900;color:var(--gold-2);">⚡ 全市场主力猎手实时扫描结果</span><span id="hunterScanMeta" class="num" style="font-size:10.4px;color:var(--txt-3);font-weight:700;"></span></div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><button type="button" class="btn-pill on" id="btnBatchAddHunter" style="display:none;" onclick="batchAddHunterHits()">📥 命中全入雷达</button><button type="button" class="btn-pill" onclick="rescanActiveHunter()">🔄 重扫</button><button type="button" class="btn-pill" onclick="closeHunterDrawer()">收起 ✕</button></div>
     </div>
+    <div class="hd-drawer-tabs" id="hunterDrawerTabs"><button type="button" class="hd-dtab" data-hkind="all4" onclick="scanMarketAnomalies('all4')">🎯 四猎手联扫</button><button type="button" class="hd-dtab" data-hkind="auction" onclick="scanMarketAnomalies('auction')">🏆 ①竞价越峰</button><button type="button" class="hd-dtab" data-hkind="open_v" onclick="scanMarketAnomalies('open_v')">⚡ ②深V/秒拉</button><button type="button" class="hd-dtab" data-hkind="bulldozer" onclick="scanMarketAnomalies('bulldozer')">🚜 ③推土机/W底</button><button type="button" class="hd-dtab" data-hkind="coiled_break" onclick="scanMarketAnomalies('coiled_break')">📦 ④横盘破顶</button><button type="button" class="hd-dtab" data-hkind="ignite" onclick="scanMarketAnomalies('ignite')">🔥 临板/倍量点火</button><button type="button" class="hd-dtab" data-hkind="pry" onclick="scanMarketAnomalies('pry')">💎 深水真撬板</button></div>
     <div id="hunterBody"></div>
   </section>
 
@@ -486,7 +603,7 @@ html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu
     <div class="ftabs">
       <button type="button" class="ftab active" id="ft_ALL" onclick="setFilter('ALL')">全部盯盘 (<span id="cnt_ALL">0</span>)</button>
       <button type="button" class="ftab" id="ft_ALERT" onclick="setFilter('ALERT')">🚨 买卖/诱多信号 (<span id="cnt_ALERT">0</span>)</button>
-      <button type="button" class="ftab" id="ft_BUY" onclick="setFilter('BUY')">🟢 上车/真点火/撬板 (<span id="cnt_BUY">0</span>)</button>
+      <button type="button" class="ftab" id="ft_BUY" onclick="setFilter('BUY')">🟢 四猎手买点/真点火 (<span id="cnt_BUY">0</span>)</button>
       <button type="button" class="ftab" id="ft_HOLD" onclick="setFilter('HOLD')">💼 实盘持仓 (<span id="cnt_HOLD">0</span>)</button>
       <button type="button" class="ftab" id="ft_CUSTOM" onclick="setFilter('CUSTOM')">⭐ 自选加盯 (<span id="cnt_CUSTOM">0</span>)</button>
     </div>
@@ -535,7 +652,7 @@ html[data-theme="apple_ios"] .reconcile-bar.trap, html[data-theme="capybara_lulu
       <button type="button" class="btn-pill" onclick="document.getElementById('wxModal').classList.remove('show')">✕</button>
     </div>
     <p style="font-size:11.6px;color:var(--txt-2);line-height:1.55;margin:0 0 8px;">
-      填入你的 PushPlus 32位 Token（仅保存在本机浏览器）。开启后，只要雷达页面开着，监控池内任何股票触发<b>「🚨红盘诱多减半 / 🔴破均线清仓 / 🟢水下暗吸上车 / 🔥低位起爆真点火 / 🚀临板加速扫板 / 💎深水真撬板」</b>，1秒同步推送到你微信！
+      填入你的 PushPlus 32位 Token（仅保存在本机浏览器）。开启后，只要雷达页面开着，监控池内任何股票触发<b>「🏆09:25竞价越峰 / ⚡早盘急洗深V·秒拉 / 🚜15m推土机·W双底 / 📦窄箱蓄势破顶 / 🔥临板扫板点火 / 🚨红盘诱多减半 / 🔴破均线清仓」</b>，1秒同步推送到你微信！
     </p>
     <input id="wxTokenInp" class="search-inp" style="width:100%;margin-bottom:10px;" type="text" placeholder="粘贴 PushPlus Token（留空为关闭）">
     <div style="display:flex;justify-content:space-between;gap:8px;">
@@ -567,7 +684,7 @@ const RADAR = {
   chart: null,
   liveAlerts: [],
   lastSpokenMap: {},
-  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "", holidayDateDetected: "", auctionAmtMap: {}, auctionMapDate: "", _bgMicroRrIdx: 0,
+  wakeLockOn: false, wakeLockSentinel: null, newsBadMap: {}, anchorMap: {}, anchorTradeDate: "", anchorPending: new Set(), minMemCache: new Map(), stats: { minCacheHits: 0, minNetFetches: 0, savedPolls: 0, domIncPatches: 0 }, clockWakeTimer: null, clockPhase: "", pollBusy: false, _pollStartMs: 0, lastPollOkMs: 0, initialBootPolled: false, _bootClockHooked: false, _curChartCode: "", _chartDataSig: "", _chartMountedCode: "", _chartMountedBg: "", holidayDateDetected: "", auctionAmtMap: {}, auctionMapDate: "", _bgMicroRrIdx: 0, activeHunterKind: "", hunterScanSeq: 0, lastHunterHits: [],
   sugTimer: null
 };
 
@@ -1435,7 +1552,7 @@ async function fetchExact0925AuctionAmtLight(code, tdHint) {
   return 0;
 }
 
-async function scanHunter1AuctionMarket() {
+async function scanHunter1AuctionMarket(reqId, t0Ms) {
   const drawer = document.getElementById("hunterDrawer");
   const title = document.getElementById("hunterTitle");
   const body = document.getElementById("hunterBody");
@@ -1491,7 +1608,7 @@ async function scanHunter1AuctionMarket() {
       rejected.push({ code: x.code, name: x.name, px: q.px, chg: q.chg });
     }
   });
-  hits.sort((a, b) => (b.h1.aucRatio20 * 1.2 + b.h1.openPct) - (a.h1.aucRatio20 * 1.2 + a.h1.openPct));
+  hits.sort((a, b) => (b.h1.aucRatio20 * 1.2 + b.h1.openPct) - (a.h1.aucRatio20 * 1.2 + a.h1.openPct)); if (!recordHunterScanResult(reqId, hits.map(x => ({ code: x.q.code, name: x.q.name })), t0Ms, "竞价越峰精验")) return;
 
   let html = "";
   if (hits.length) {
@@ -1517,7 +1634,7 @@ async function scanHunter1AuctionMarket() {
   body.innerHTML = html;
 }
 
-async function scanHunter2OpenDeepVMarket() {
+async function scanHunter2OpenDeepVMarket(reqId, t0Ms) {
   const drawer = document.getElementById("hunterDrawer");
   const title = document.getElementById("hunterTitle");
   const body = document.getElementById("hunterBody");
@@ -1560,7 +1677,7 @@ async function scanHunter2OpenDeepVMarket() {
     const liveHit = evalHunter2OpenDeepVFlash(x.code, q, null);
     if (liveHit) hits.push({ q, h2: liveHit });
   });
-  hits.sort((a, b) => (b.h2.reboundFromLow + b.h2.gainFromOpen) - (a.h2.reboundFromLow + a.h2.gainFromOpen));
+  const earlierV2 = []; if (!hits.length) { await Promise.all(preList.slice(0, 12).map(async x => { const q = l1Map[x.code]; if (!q || q.isSealedZt || q.everBrokenZt || (q.vwap > 0 && q.px < q.vwap * 0.997)) return; const mc = await getOrFetchMinuteMicro(x.code, q, false); const ev = mc && Array.isArray(mc.events) ? mc.events.find(e => e.kind === "OPEN_DEEP_V_FLASH") : null; if (ev) earlierV2.push({ code: q.code, name: q.name, note: ev.hm + " " + ev.short + "@" + ev.px.toFixed(2) }); })); } hits.sort((a, b) => (b.h2.reboundFromLow + b.h2.gainFromOpen) - (a.h2.reboundFromLow + a.h2.gainFromOpen)); if (!recordHunterScanResult(reqId, hits.map(x => ({ code: x.q.code, name: x.q.name })), t0Ms, "早盘深V/秒拉")) return;
 
   if (hits.length) {
     body.innerHTML = '<div style="font-size:11.4px;font-weight:900;color:var(--dn);margin-top:7px;">⚡ 09:30~09:45 早盘急洗深V / 放量秒拉实时命中：</div><div class="hunter-grid">' +
@@ -1582,7 +1699,7 @@ async function scanHunter2OpenDeepVMarket() {
     const winTip = (hmNow < "09:30" || hmNow > "09:45")
       ? ("（当前北京时间 " + hmNow + " 已过 09:30~09:45 早盘秒拉击球窗；监控池个股早盘触发记录已保留在下方分时拐点回放台）")
       : "（所有撞近压重套墙或明拉暗出伪秒拉已自动拦截）";
-    body.innerHTML = '<div style="padding:9px 10px;margin-top:7px;border-radius:8px;background:var(--inset);color:var(--txt-2);font-size:11.5px;">🛡️ 当前窗口 <b>0 只</b> 命中 09:30~09:45 急洗深V/放量秒拉硬闸 ' + esc(winTip) + '。</div>';
+    body.innerHTML = '<div style="padding:9px 10px;margin-top:7px;border-radius:8px;background:var(--inset);color:var(--txt-2);font-size:11.5px;">🛡️ 当前窗口 <b>0 只</b> 命中 09:30~09:45 急洗深V/放量秒拉硬闸 ' + esc(winTip) + '。</div>' + renderReplayChipsRow("📌 今日 09:30~09:45 早盘曾触发深V/秒拉且现价稳守均线的回放标的", earlierV2);
   }
 }
 
@@ -1923,7 +2040,7 @@ function evalHunter4CoiledBoxBreakout(code, q, mc, recOpt) {
   return hit;
 }
 
-async function scanHunter3BulldozerMarket() {
+async function scanHunter3BulldozerMarket(reqId, t0Ms) {
   const drawer = document.getElementById("hunterDrawer");
   const title = document.getElementById("hunterTitle");
   const body = document.getElementById("hunterBody");
@@ -1985,7 +2102,7 @@ async function scanHunter3BulldozerMarket() {
     }
   }));
 
-  hits.sort((a, b) => ((b.h3.dBroad15Wan || b.h3.dBroadW || 300) - (a.h3.dBroad15Wan || a.h3.dBroadW || 300)));
+  hits.sort((a, b) => ((b.h3.dBroad15Wan || b.h3.dBroadW || 300) - (a.h3.dBroad15Wan || a.h3.dBroadW || 300))); if (!recordHunterScanResult(reqId, hits.map(x => ({ code: x.q.code, name: x.q.name })), t0Ms, "15m推土机/W双底")) return;
   let html = "";
   if (hits.length) {
     html += '<div style="font-size:11.4px;font-weight:900;color:var(--dn);margin-top:7px;">🚜 实时命中「15m推土机持续真吸 / 分时W双底抬高暗吸」（已通过筹码空间尺净空核验）：</div>';
@@ -2006,12 +2123,12 @@ async function scanHunter3BulldozerMarket() {
   }
   if (nearRejected.length) {
     html += '<div style="margin-top:8px;font-size:10.6px;color:var(--gold-2);">📌 今日盘中稍早时段曾触发推土机/W双底的候选（点入雷达看分时回放锚点）：' +
-      nearRejected.slice(0, 6).map(r => '<a href="javascript:void(0)" style="color:var(--blue);margin-right:8px;" onclick="quickAddAndFocus('' + esc(r.code) + '','' + esc(r.name) + '')">' + esc(r.name) + '(' + esc(r.note) + ')</a>').join("") + '</div>';
+      nearRejected.slice(0, 6).map(r => '<button type="button" class="btn-pill num" style="margin:2px 4px 2px 0;padding:2px 7px;font-size:10.2px;" data-qcode="' + esc(r.code) + '" data-qname="' + esc(r.name) + '" onclick="quickAddAndFocus(this.dataset.qcode,this.dataset.qname)">' + esc(r.name) + '(' + esc(r.note) + ')</button>').join("") + '</div>';
   }
   body.innerHTML = html;
 }
 
-async function scanHunter4CoiledBreakMarket() {
+async function scanHunter4CoiledBreakMarket(reqId, t0Ms) {
   const drawer = document.getElementById("hunterDrawer");
   const title = document.getElementById("hunterTitle");
   const body = document.getElementById("hunterBody");
@@ -2071,7 +2188,7 @@ async function scanHunter4CoiledBreakMarket() {
     }
   }));
 
-  hits.sort((a, b) => (b.h4.volBurst * 1.5 + b.h4.boxMins * 0.05) - (a.h4.volBurst * 1.5 + a.h4.boxMins * 0.05));
+  hits.sort((a, b) => (b.h4.volBurst * 1.5 + b.h4.boxMins * 0.05) - (a.h4.volBurst * 1.5 + a.h4.boxMins * 0.05)); if (!recordHunterScanResult(reqId, hits.map(x => ({ code: x.q.code, name: x.q.name })), t0Ms, "窄箱横盘破顶")) return;
   let html = "";
   if (hits.length) {
     html += '<div style="font-size:11.4px;font-weight:900;color:var(--gold-2);margin-top:7px;">📦 实时命中「≥25分钟均线上窄幅横盘锁筹 + 倍量破箱顶真点火」：</div>';
@@ -2092,8 +2209,266 @@ async function scanHunter4CoiledBreakMarket() {
   }
   if (earlierHits.length) {
     html += '<div style="margin-top:8px;font-size:10.6px;color:var(--gold-2);">📌 今日盘中稍早已完成窄幅横盘破顶的标的（点入查看分时锚点与买后浮盈自检）：' +
-      earlierHits.slice(0, 6).map(r => '<a href="javascript:void(0)" style="color:var(--blue);margin-right:8px;" onclick="quickAddAndFocus('' + esc(r.code) + '','' + esc(r.name) + '')">' + esc(r.name) + '(' + esc(r.note) + ')</a>').join("") + '</div>';
+      earlierHits.slice(0, 6).map(r => '<button type="button" class="btn-pill num" style="margin:2px 4px 2px 0;padding:2px 7px;font-size:10.2px;" data-qcode="' + esc(r.code) + '" data-qname="' + esc(r.name) + '" onclick="quickAddAndFocus(this.dataset.qcode,this.dataset.qname)">' + esc(r.name) + '(' + esc(r.note) + ')</button>').join("") + '</div>';
   }
+  body.innerHTML = html;
+}
+
+// ==================== 零·三、V2.0 四大主力猎手面板状态联动 & 四猎手一键全市场联扫抽屉引擎 ====================
+function syncHunterActiveTabUi(kind) {
+  RADAR.activeHunterKind = kind || "";
+  ["auction", "open_v", "bulldozer", "coiled_break"].forEach(k => {
+    const card = document.getElementById("hkCard_" + k);
+    if (card) card.classList.toggle("active", Boolean(kind && k === kind));
+  });
+  const tabs = document.querySelectorAll("#hunterDrawerTabs .hd-dtab");
+  tabs.forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-hkind") === kind);
+  });
+}
+
+function closeHunterDrawer() {
+  const dr = document.getElementById("hunterDrawer");
+  if (dr) dr.classList.remove("show");
+  syncHunterActiveTabUi("");
+}
+
+function rescanActiveHunter() {
+  scanMarketAnomalies(RADAR.activeHunterKind || "all4");
+}
+
+function recordHunterScanResult(reqId, hitsArr, t0Ms, extraLabel) {
+  if (reqId && reqId !== RADAR.hunterScanSeq) return false;
+  const clean = (hitsArr || []).filter(x => x && isValidMainboardStock(x.code, x.name));
+  const seen = new Set();
+  const dedup = [];
+  clean.forEach(x => {
+    if (!seen.has(x.code)) { seen.add(x.code); dedup.push({ code: x.code, name: x.name || x.code }); }
+  });
+  RADAR.lastHunterHits = dedup;
+  const btn = document.getElementById("btnBatchAddHunter");
+  if (btn) {
+    if (dedup.length > 0) {
+      btn.style.display = "inline-flex";
+      setTxtIf(btn, "📥 一键全入雷达(" + dedup.length + "只)");
+    } else {
+      btn.style.display = "none";
+    }
+  }
+  const meta = document.getElementById("hunterScanMeta");
+  if (meta) {
+    const nowHm = new Date().toTimeString().slice(0, 8);
+    const costS = t0Ms ? ((Date.now() - t0Ms) / 1000).toFixed(1) + "s" : "";
+    const parts = [nowHm];
+    if (costS) parts.push("耗时" + costS);
+    parts.push("实时命中 " + dedup.length + " 只");
+    if (extraLabel) parts.push(extraLabel);
+    setTxtIf(meta, "· " + parts.join(" · "));
+  }
+  return true;
+}
+
+function batchAddHunterHits() {
+  const list = Array.isArray(RADAR.lastHunterHits) ? RADAR.lastHunterHits : [];
+  if (!list.length) {
+    showToast("ℹ️ 当前扫描结果暂无可批量加入的实时命中标的");
+    return;
+  }
+  let added = 0;
+  let firstCode = "";
+  list.slice(0, 12).forEach(it => {
+    const c = String(it.code || "").trim();
+    if (!isValidMainboardStock(c, it.name)) return;
+    if (!firstCode) firstCode = c;
+    if (!RADAR.stocks.has(c)) {
+      RADAR.stocks.set(c, { code: c, name: it.name || c, role: "CUSTOM", holdCost: 0, tag: "猎手" });
+      added++;
+    }
+  });
+  if (added > 0) saveCustomList();
+  if (firstCode) RADAR.focusCode = firstCode;
+  showToast("✅ 已将 " + list.slice(0, 12).length + " 只猎手命中股同步至雷达监控池（新增 " + added + " 只）");
+  pollAllNow("once");
+}
+
+function updateHunterDeckStatus() {
+  const pill = document.getElementById("hunterWinClockPill");
+  const ph = getTradingClockPhaseNow();
+  const bj = new Date(Date.now() + 8 * 3600000);
+  const p2 = n => String(n).padStart(2, "0");
+  const hm = p2(bj.getUTCHours()) + ":" + p2(bj.getUTCMinutes());
+  const live = ph.isLiveSession;
+
+  const w1 = Boolean(live && hm >= "09:15" && hm <= "09:38");
+  const w2 = Boolean(live && hm >= "09:30" && hm <= "09:45");
+  const w3 = Boolean(live && hm >= "09:45" && hm <= "14:45");
+  const w4 = Boolean(live && hm >= "10:00" && hm <= "14:35");
+
+  const setCardWin = (k, on) => {
+    const el = document.getElementById("hkCard_" + k);
+    if (el) el.classList.toggle("in-win", on);
+  };
+  setCardWin("auction", w1);
+  setCardWin("open_v", w2);
+  setCardWin("bulldozer", w3);
+  setCardWin("coiled_break", w4);
+
+  if (pill) {
+    const activeNames = [];
+    if (w1) activeNames.push("①竞价越峰");
+    if (w2) activeNames.push("②深V/秒拉");
+    if (w3) activeNames.push("③推土机/W底");
+    if (w4) activeNames.push("④横盘破顶");
+    if (activeNames.length) {
+      pill.classList.remove("idle");
+      setTxtIf(pill, "⚡ 当值黄金窗：" + activeNames.join(" · "));
+    } else if (live && hm > "14:35") {
+      pill.classList.add("idle");
+      setTxtIf(pill, "🛡️ 14:35~15:00 尾盘防偷袭守备窗");
+    } else {
+      pill.classList.add("idle");
+      setTxtIf(pill, "🌙 " + ph.statusText + "（点击猎手可回溯全天分时拐点）");
+    }
+  }
+
+  let c1 = 0, c2 = 0, c3 = 0, c4 = 0;
+  RADAR.stocks.forEach(ent => {
+    const ic = ent && ent.intent && ent.intent.code;
+    if (ic === "AUCTION_GAP_GRAB") c1++;
+    else if (ic === "OPEN_DEEP_V_FLASH") c2++;
+    else if (ic === "BULLDOZER_ACCUM" || ic === "W_DOUBLE_BOTTOM") c3++;
+    else if (ic === "COILED_BOX_BREAK") c4++;
+  });
+  const setHitPill = (k, cnt) => {
+    const el = document.getElementById("hkHit_" + k);
+    if (!el) return;
+    if (cnt > 0) {
+      if (el.style.display !== "inline-block") el.style.display = "inline-block";
+      setTxtIf(el, "池" + cnt);
+    } else if (el.style.display !== "none") {
+      el.style.display = "none";
+    }
+  };
+  setHitPill("auction", c1);
+  setHitPill("open_v", c2);
+  setHitPill("bulldozer", c3);
+  setHitPill("coiled_break", c4);
+}
+
+function renderReplayChipsRow(label, items) {
+  if (!items || !items.length) return "";
+  return '<div style="margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(56,189,248,0.07);border:1px dashed rgba(56,189,248,0.35);font-size:10.6px;color:var(--gold-2);line-height:1.6;">' +
+    '<b>' + esc(label) + '</b>：' +
+    items.slice(0, 8).map(r =>
+      '<button type="button" class="btn-pill num" style="margin:2px 4px 2px 0;padding:2px 7px;font-size:10.2px;" data-qcode="' + esc(r.code) + '" data-qname="' + esc(r.name) + '" onclick="quickAddAndFocus(this.dataset.qcode,this.dataset.qname)">' +
+      esc(r.name) + '(' + esc(r.code) + ') · ' + esc(r.note) + '</button>'
+    ).join("") + '</div>';
+}
+
+async function scanAllFourHuntersMarket(reqId, t0Ms) {
+  const drawer = document.getElementById("hunterDrawer");
+  const title = document.getElementById("hunterTitle");
+  const body = document.getElementById("hunterBody");
+  if (!drawer || !body) return;
+  drawer.classList.add("show");
+  if (title) title.textContent = "🎯 四大主力猎手全市场合流联扫（沪深主板非ST × 3196只日线筹码空间尺）";
+  body.innerHTML = '<div style="padding:10px;color:var(--gold);font-size:12px;font-weight:800;">⚡ 正在四榜并发拉取沪深主板活跃池 → 腾讯五档主动流精验 → 1分钟序列合流扫描 ①竞价越峰 / ②早盘深V秒拉 / ③15m推土机W底 / ④窄箱破顶…</div>';
+
+  const fieldsStr = "f12,f14,f2,f3,f6,f8,f10,f15,f16,f17,f18,f22,f62,f78,f184";
+  const [rSpd, rPct, rAmt, rChg] = await Promise.all([
+    jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=60&po=1&np=1&fltt=2&invt=2&fid=f22&fs=" + EM_MAINBOARD_FS + "&fields=" + fieldsStr, "cb", 4200),
+    jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=60&po=1&np=1&fltt=2&invt=2&fid=f184&fs=" + EM_MAINBOARD_FS + "&fields=" + fieldsStr, "cb", 4200),
+    jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=55&po=1&np=1&fltt=2&invt=2&fid=f6&fs=" + EM_MAINBOARD_FS + "&fields=" + fieldsStr, "cb", 4200),
+    jsonpReq("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=55&po=1&np=1&fltt=2&invt=2&fid=f3&fs=" + EM_MAINBOARD_FS + "&fields=" + fieldsStr, "cb", 4200)
+  ]);
+  if (reqId !== RADAR.hunterScanSeq) return;
+
+  const nv = v => (v === null || v === undefined || v === "-" || isNaN(Number(v))) ? 0 : Number(v);
+  const candMap = new Map();
+  [rSpd, rPct, rAmt, rChg].forEach(rObj => {
+    const arr = (rObj && rObj.data && Array.isArray(rObj.data.diff)) ? rObj.data.diff : [];
+    arr.forEach(it => {
+      const c = String(it.f12 || "").trim();
+      const nm = String(it.f14 || "").trim();
+      if (!isValidMainboardStock(c, nm) || candMap.has(c)) return;
+      const px = nv(it.f2), chg = nv(it.f3), amtW = nv(it.f6) / 1e4, op = nv(it.f17) || px, preC = nv(it.f18) || px;
+      const sp5 = nv(it.f22), mainW = nv(it.f62) / 1e4, midW = nv(it.f78) / 1e4, mainPct = nv(it.f184);
+      if (!(px > 0) || amtW < 1200 || chg < -4.8 || chg > 9.5) return;
+      const cs = evalChipSpaceRuler(c, { px, preC, name: nm }, px);
+      if (cs.ready && cs.blockedByNearRes) return;
+      const score = sp5 * 2.2 + Math.min(18, mainPct) * 0.45 + (op > preC * 1.012 ? 2.0 : 0) + ((mainW + midW) >= 500 ? 1.8 : 0);
+      candMap.set(c, { code: c, name: nm, score, op, preC });
+    });
+  });
+
+  const preList = Array.from(candMap.values()).sort((a, b) => b.score - a.score).slice(0, 45);
+  const l1Map = await fetchBatchL1AndFlow(preList.map(x => x.code));
+  if (reqId !== RADAR.hunterScanSeq) return;
+
+  const finalists = preList.filter(x => {
+    const q = l1Map[x.code];
+    if (!q || !(q.px > 0) || q.isSealedZt || q.isSealedDt || q.everBrokenZt) return false;
+    const rec = reconcileOrderFlowTruth(q);
+    return !rec.isPassiveTrap && !rec.isWashTradeTrap && (q.outerRatio || 50) >= 49.5;
+  }).slice(0, 16);
+
+  const liveHits = [];
+  const replayHits = [];
+  const phNow = getTradingClockPhaseNow();
+
+  await Promise.all(finalists.map(async x => {
+    const q = l1Map[x.code];
+    if (!RADAR.anchorMap[x.code]) await ensureSingleStockDailyAnchor(x.code);
+    if (phNow.code !== "LIVE_AUCTION" && q.open > q.preC * 1.01) {
+      await fetchExact0925AuctionAmtLight(x.code, q.qDate || getBjDateStrNow());
+    }
+    const mc = phNow.code === "LIVE_AUCTION" ? null : await getOrFetchMinuteMicro(x.code, q, false);
+    const rec = reconcileOrderFlowTruth(q);
+
+    const h1 = evalHunter1AuctionGapGrab(x.code, q, mc, rec);
+    const h2 = evalHunter2OpenDeepVFlash(x.code, q, mc, rec);
+    const h4 = mc ? evalHunter4CoiledBoxBreakout(x.code, q, mc, rec) : null;
+    const h3 = evalHunter3BulldozerAndWBottom(x.code, q, mc, rec, null);
+
+    const effHm = q.qHm || (mc && mc.lastHm) || "";
+    const h1InLiveWin = Boolean(!effHm || (effHm >= "09:25" && effHm <= "09:38"));
+    const picked = (h1 && h1.holdingValid && h1InLiveWin) ? { tag: "🏆①竞价越峰", obj: h1, tone: "board-ign" }
+      : (h2 ? { tag: "⚡②早盘深V/秒拉", obj: h2, tone: "true-pry" }
+      : (h4 ? { tag: "📦④横盘破顶", obj: h4, tone: "board-ign" }
+      : (h3 ? { tag: "🚜③推土机/W底", obj: h3, tone: "true-pry" } : null)));
+
+    if (picked) {
+      liveHits.push({ q, tag: picked.tag, badge: picked.obj.badge, resLabel: (picked.obj.cs && picked.obj.cs.resLabel) || "", tone: picked.tone });
+    } else if (h1 && h1.holdingValid) {
+      replayHits.push({ code: q.code, name: q.name, note: "09:25 竞价越峰(占均" + h1.aucRatio20.toFixed(1) + "%)·现" + fmtPct(q.chg) });
+    } else if (mc && Array.isArray(mc.events) && mc.events.length) {
+      const ev = mc.events.slice().reverse().find(e => ["AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "COILED_BOX_BREAK", "BULLDOZER_ACCUM", "W_DOUBLE_BOTTOM"].includes(e.kind));
+      if (ev) {
+        replayHits.push({ code: q.code, name: q.name, note: ev.hm + " " + ev.short + "@" + ev.px.toFixed(2) });
+      }
+    }
+  }));
+  if (!recordHunterScanResult(reqId, liveHits.map(x => ({ code: x.q.code, name: x.q.name })), t0Ms, "精验" + finalists.length + "只前排")) return;
+
+  let html = "";
+  if (liveHits.length) {
+    html += '<div style="font-size:11.4px;font-weight:900;color:var(--dn);margin-top:7px;">🎯 四大猎手当下实时在窗命中（已全部通过主动吃单校准与日线筹码空间尺排雷）：</div>';
+    html += '<div class="hunter-grid">' + liveHits.slice(0, 12).map(it => `
+      <div class="h-card ${it.tone} num" data-qcode="${esc(it.q.code)}" data-qname="${esc(it.q.name)}" onclick="quickAddAndFocus(this.dataset.qcode,this.dataset.qname)">
+        <div style="min-width:0;">
+          <div><span style="font-size:9.8px;font-weight:900;padding:1px 5px;border-radius:4px;background:rgba(248,207,92,0.18);color:var(--gold-2);margin-right:4px;">${esc(it.tag)}</span><b>${esc(it.q.name)}</b> <span style="font-size:10.5px;color:var(--txt-3);">${esc(it.q.code)}</span></div>
+          <div style="font-size:10.1px;color:#6ee7b7;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.badge)}</div>
+          <div style="font-size:9.8px;color:var(--txt-3);margin-top:1px;">${esc(it.resLabel)} · 外盘${(it.q.outerRatio || 50).toFixed(0)}%</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <b class="${it.q.chg >= 0 ? 'up' : 'dn'}">${it.q.px.toFixed(2)}</b>
+          <div class="${it.q.chg >= 0 ? 'up' : 'dn'}" style="font-size:10.6px;font-weight:800;">${fmtPct(it.q.chg)}</div>
+        </div>
+      </div>`).join("") + '</div>';
+  } else {
+    html += '<div style="padding:9px 10px;margin-top:7px;border-radius:8px;background:var(--inset);color:var(--txt-2);font-size:11.5px;">🛡️ 当前时刻全主板 <b>0 只</b> 标的处于四大猎手实时击球点（休市窗口或盘中冲高回落/近压受阻/对倒伪点火已全部自动剔除，宁缺毋滥）。</div>';
+  }
+  html += renderReplayChipsRow("📌 今日盘中已触发过四大猎手信号且结构完好的回放候选（点胶囊加入雷达看分时锚点）", replayHits);
   body.innerHTML = html;
 }
 
@@ -3045,10 +3420,10 @@ function triggerMultimodalAlert(entry, intent) { if (!isLiveTradingClockNow()) r
 
 // ==================== 五、全市场异动猎手（V1.2：撬板4重AND + 点火双榜合流×6重AND铁闸×伪点火防骗栏） ====================
 async function scanMarketAnomalies(kind) {
-  if (kind === "auction") return scanHunter1AuctionMarket();
-  if (kind === "open_v") return scanHunter2OpenDeepVMarket();
-  if (kind === "bulldozer") return scanHunter3BulldozerMarket();
-  if (kind === "coiled_break") return scanHunter4CoiledBreakMarket();
+  const _hT0 = Date.now(); const _reqId = ++RADAR.hunterScanSeq; syncHunterActiveTabUi(kind); const _metaEl = document.getElementById("hunterScanMeta"); if (_metaEl) setTxtIf(_metaEl, "· 正在扫描主板非ST…"); const _bBtn = document.getElementById("btnBatchAddHunter"); if (_bBtn) _bBtn.style.display = "none"; const _drEl = document.getElementById("hunterDrawer"); if (_drEl) { _drEl.classList.add("show"); try { const _r = _drEl.getBoundingClientRect(); if (_r.top < 0 || _r.top > window.innerHeight * 0.72) _drEl.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {} } if (kind === "all4") return scanAllFourHuntersMarket(_reqId, _hT0); if (kind === "auction") return scanHunter1AuctionMarket(_reqId, _hT0);
+  if (kind === "open_v") return scanHunter2OpenDeepVMarket(_reqId, _hT0);
+  if (kind === "bulldozer") return scanHunter3BulldozerMarket(_reqId, _hT0);
+  if (kind === "coiled_break") return scanHunter4CoiledBreakMarket(_reqId, _hT0);
   const drawer = document.getElementById("hunterDrawer");
   const title = document.getElementById("hunterTitle");
   const body = document.getElementById("hunterBody");
@@ -3102,7 +3477,7 @@ async function scanMarketAnomalies(kind) {
     });
 
     truePryList.sort((a, b) => (b.reb * 1.4 + (b.outR - 45) * 0.4 + b.sp5 * 2) - (a.reb * 1.4 + (a.outR - 45) * 0.4 + a.sp5 * 2));
-    passiveTrapList.sort((a, b) => b.bookBroadW - a.bookBroadW);
+    passiveTrapList.sort((a, b) => b.bookBroadW - a.bookBroadW); if (!recordHunterScanResult(_reqId, truePryList, _hT0, "深水真撬板")) return;
 
     let html = "";
     if (truePryList.length) {
@@ -3225,7 +3600,7 @@ async function scanMarketAnomalies(kind) {
     const rankFn = (a, b) => (b.sp5 * 2.4 + (b.outR - 50) * 0.45 + b.mainPct * 0.25) - (a.sp5 * 2.4 + (a.outR - 50) * 0.45 + a.mainPct * 0.25);
     lowTrueIgn.sort(rankFn);
     boardTrueIgn.sort(rankFn);
-    fakeIgnTraps.sort((a, b) => b.mainW - a.mainW);
+    fakeIgnTraps.sort((a, b) => b.mainW - a.mainW); if (!recordHunterScanResult(_reqId, lowTrueIgn.concat(boardTrueIgn), _hT0, "真主力点火")) return;
 
     let html = "";
     if (clkNow.isLiveTailSneak) {
@@ -3434,7 +3809,7 @@ function renderWatchList() {
   const cHold = all.filter(x => x.role === "HOLD").length;
   const cCustom = all.filter(x => x.role === "CUSTOM").length;
   const setT = (id, v) => setTxtIf(document.getElementById(id), v);
-  setT("cnt_ALL", all.length); setT("cnt_ALERT", cAlert); setT("cnt_BUY", cBuy); setT("cnt_HOLD", cHold); setT("cnt_CUSTOM", cCustom);
+  setT("cnt_ALL", all.length); setT("cnt_ALERT", cAlert); setT("cnt_BUY", cBuy); setT("cnt_HOLD", cHold); setT("cnt_CUSTOM", cCustom); updateHunterDeckStatus();
 
   const list = all.filter(x => {
     if (RADAR.filter === "ALERT") return x.intent && ["BUY", "SELL", "BAN"].includes(x.intent.side);
@@ -3803,7 +4178,7 @@ function stopLivePollTimer() {
 function clearClockWakeTimer() {
   if (RADAR.clockWakeTimer) { clearTimeout(RADAR.clockWakeTimer); RADAR.clockWakeTimer = null; }
 }
-function renderClockPowerUi(ph, visible) {
+function renderClockPowerUi(ph, visible) { updateHunterDeckStatus();
   const btn = document.getElementById("btnAutoPoll");
   const dot = document.getElementById("radarLiveDot");
   const pill = document.getElementById("radarVerPill");
