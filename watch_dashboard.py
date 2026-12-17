@@ -4485,7 +4485,7 @@ def main():
         _data_sz = os.path.getsize(DATA_OUT) if os.path.isfile(DATA_OUT) else 0
         _html_check_str = open(HTML_OUT, "r", encoding="utf-8", errors="ignore").read(2500000) if _html_sz > 0 else ""
         _has_unreplaced = ("__INITIAL_DATA_JSON__" in _html_check_str) or ("__REPO_FULL_NAME__" in _html_check_str)
-        _has_v472_dom = ("v49TopShell" in _html_check_str and "liveAlertRiskCabin" in _html_check_str and "dualRowFilterCabin" in _html_check_str and "rightDetailCabin" in _html_check_str and "V49.0" in _html_check_str)
+        _has_v472_dom = ("v49TopShell" in _html_check_str and "liveAlertRiskCabin" in _html_check_str and "dualRowFilterCabin" in _html_check_str and "rightDetailCabin" in _html_check_str and "shareExportModal" in _html_check_str and "ledgerDrawerModal" in _html_check_str and "settingsToolboxModal" in _html_check_str and "V49.0" in _html_check_str)
         _audit_snip = ""
         if os.path.isfile(v98.AUDIT_GATE_LAST_PATH):
             try:

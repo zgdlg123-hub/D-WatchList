@@ -49,6 +49,9 @@ def main() -> int:
                 ("dualRowFilterCabin", "第三顺位双排条件总池筛选舱"),
                 ("v49MainGrid", "第四顺位双栏独立视口"),
                 ("rightDetailCabin", "右栏一屏固定全能详情舱"),
+                ("shareExportModal", "左右独立4模式复制与2x高清截图中心"),
+                ("ledgerDrawerModal", "页内整合账本与复盘三合一抽屉"),
+                ("settingsToolboxModal", "页内整合7套主题与原子升级设置中心"),
             ]
             for marker, label in required_markers:
                 if marker not in html_text:

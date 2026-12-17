@@ -529,13 +529,17 @@ def main():
         and 'id="dualRowFilterCabin"' in html_txt
         and 'id="v49MainGrid"' in html_txt
         and 'id="rightDetailCabin"' in html_txt
+        and 'id="shareExportModal"' in html_txt
         and 'id="ledgerDrawerModal"' in html_txt
+        and 'id="settingsToolboxModal"' in html_txt
         and 'id="v473RightRail"' not in html_txt
+        and "openShareExportModalV49" in html_txt
+        and "saveBase64Image" in html_txt
         and "evalUnderwaterAntiKnife4Gates" in html_txt
         and "TradingClockSchedulerV49" in html_txt
         and "P4温和起势" not in wd_txt
         and "P4温和起势" not in html_txt,
-        "V49.0 四页合一超级主界面核心 DOM + 四道防飞刀铁闸 + 单实例时钟引擎 + 僵尸悬浮条物理清零 100% 完好",
+        "V49.0 四页合一终局主界面 + 左右独立4模式复制截图 + 页内三合一账本/设置 + 防飞刀铁闸 100% 完好",
     )
 
     # =========================================================================

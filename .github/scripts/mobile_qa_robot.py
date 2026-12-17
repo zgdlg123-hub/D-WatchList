@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-D-WatchList V49.0 四页合一超级主驾驶舱 · 真机多视口自动验收机器人 (Playwright)
-- 覆盖标准竖屏 (390×844) + 三星 Fold8 窄外屏 (372×844) + Fold8 展开内屏 (884×960)
-- 自动核验：
-  1. 四大核心舱位 DOM 渲染非白屏 + 零横向溢出 + 2MB 旧悬浮条物理清零
-  2. window.runV49SuperCockpitSelfCheck()（含 4 道防飞刀铁闸拦截近 60 日涨>=45% 高位撬板 + 单实例时钟调度器）
-  3. 双排条件总池切换（三线总池 今吸T+1 / 🔒明备T0 物理隔离 + 盘中猎手池）与左栏 2 行卡股名 nowrap 零折行
-  4. 📒三合一账本抽屉与安卓原生返回键 window.__dwlHandleBack() 逐级关窗契约
-  5. Fold8 展开内屏 (884×960) 左滑右 sticky 双栏同屏 + docs/radar.html 双屏回归 + 全程零未捕获 JS 异常
+D-WatchList V49.0 终局收官 · 真机三视口与全功能自动验收机器人 (Playwright)
+覆盖：
+1. 390×844 标准竖屏手机：非白屏渲染、四道防飞刀与单实例时钟自检
+2. 左右独立「4模式复制 & 2x Retina 高清黑金截图」实测（左栏总池全景长图/纯净名单 + 右栏单股同屏战报图/名片图 + saveBase64Image 相册直存桥接）
+3. 页内「📒 账本&复盘」3 标签极速抽屉（永久账本 / 昨选4时段&猎手结算 / 精品5日追踪）+「⚙️ 设置」7套高定主题切换 + 安卓返回键逐级关窗
+4. 372×844 三星 Fold8 折叠窄外屏零溢出 + 884×960 Fold8 展开内屏左池右舱 sticky 双栏固定同屏
+5. 旧链接兼容跳转壳（radar.html / doctor.html / forward.html 携带 ?code=&view= 0秒无缝跳回 index.html 对应视图）
+6. 全流程 JS pageerror === 0 严苛门禁
 """
 
 import http.server
@@ -88,75 +88,99 @@ def run_qa() -> int:
                 else None,
             )
 
-            # 1. 打开 V49.0 四页合一超级主界面 (390x844)
+            # 1. 390×844 标准竖屏手机首屏与 V49.0 全功能自检
             page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
-            page.wait_for_timeout(1500)
+            page.wait_for_timeout(1300)
 
             title = page.title()
             body_len = page.evaluate("() => (document.body.innerText || '').trim().length")
-            checks.append(("V49.0 超级主界面渲染成功（非白屏）", body_len > 150, f"标题={title[:34]} | 可见字符={body_len}"))
+            checks.append(("390×844 竖屏首屏渲染成功（非白屏）", body_len > 150, f"标题={title[:32]} | 字符={body_len}"))
 
-            # 2. 执行 V49.0 内置自检契约（含 4 道防飞刀铁闸 & 单实例交易时钟）
             self_chk = page.evaluate("() => (typeof window.runV49SuperCockpitSelfCheck === 'function' ? window.runV49SuperCockpitSelfCheck() : null)")
             sc_ok = bool(self_chk and self_chk.get("allPassed") and not page.evaluate("() => Boolean(document.getElementById('v473RightRail'))"))
-            checks.append(("V49.0 四道防飞刀铁闸 + 单实例时钟 + 旧悬浮条清零自检", sc_ok, str(self_chk)))
+            checks.append(("V49.0 全组件契约(防飞刀4闸+单实例时钟+7主题+3账本标签)", sc_ok, str(self_chk)))
 
             shot1 = shots_dir / "qa_01_v49_home_390.png"
             page.screenshot(path=str(shot1), full_page=False)
             saved_shots.append(shot1.name)
 
-            # 3. 校验双排条件筛选舱（三线总池 今吸T+1 / 明备T0 切换 + 猎手总池）与左栏股名不折行
-            filter_res = page.evaluate(
-                """() => {
-                    if (typeof setMasterFilterV49 !== 'function' || typeof setThreeLineCohortV49 !== 'function') return { ok: false, detail: 'fn missing' };
-                    setMasterFilterV49('THREE_LINE');
-                    setThreeLineCohortV49('T0_NEXT');
-                    setThreeLineCohortV49('ALL');
-                    setMasterFilterV49('ALL');
-                    const nmEl = document.querySelector('.sc2-nm');
-                    const nw = nmEl ? getComputedStyle(nmEl).whiteSpace : 'nowrap';
-                    return { ok: nw === 'nowrap', whiteSpace: nw };
+            # 2. 左右两侧独立「4模式复制 & 2x 高清 Canvas 截图」+ AndroidBridge.saveBase64Image 桥接实测
+            share_chk = page.evaluate(
+                """async () => {
+                    let savedFn = '';
+                    let savedLen = 0;
+                    window.AndroidBridge = {
+                        saveBase64Image: (dataUrl, fn) => { savedFn = fn; savedLen = (dataUrl || '').length; }
+                    };
+                    // 左栏条件池 4 模式
+                    await openShareExportModalV49('pool', 'text_detail');
+                    const poolDetailLen = (V49.shareState.lastText || '').length;
+                    await switchShareExportModeV49('text_min');
+                    const poolMinTxt = (V49.shareState.lastText || '').trim();
+                    const poolMinPure = poolMinTxt.split('\n').every(ln => /^.+\s+\d{6}$/.test(ln.trim()));
+                    await switchShareExportModeV49('img_detail');
+                    const poolImgLen = (V49.shareState.lastDataUrl || '').length;
+                    // 右栏单股 4 模式 + 相册直存
+                    await openShareExportModalV49('single', 'img_detail');
+                    const singleImgLen = (V49.shareState.lastDataUrl || '').length;
+                    saveExportImageToAlbumOrDownloadV49();
+                    await switchShareExportModeV49('img_min');
+                    const singleMinImgLen = (V49.shareState.lastDataUrl || '').length;
+                    return {
+                        ok: poolDetailLen > 40 && poolMinPure && poolImgLen > 4000 && singleImgLen > 5000 && singleMinImgLen > 3000 && savedLen === singleImgLen,
+                        poolDetailLen, poolMinPure, poolImgLen, singleImgLen, singleMinImgLen, savedFn
+                    };
                 }"""
             )
-            checks.append(("双排条件总池筛选(T+1/T0硬隔离)与股名零折行(nowrap)", bool(filter_res.get("ok")), str(filter_res)))
+            checks.append(("左右独立4模式复制与2x高清Canvas战报出图+安卓相册桥接", bool(share_chk.get("ok")), str(share_chk)))
 
-            shot2 = shots_dir / "qa_02_v49_filter_cabin.png"
+            shot2 = shots_dir / "qa_02_v49_share_4modes.png"
             page.screenshot(path=str(shot2), full_page=False)
             saved_shots.append(shot2.name)
 
-            # 4. 校验📒三合一账本抽屉与安卓原生返回键逐级关窗
-            ledger_back = page.evaluate(
-                """() => {
-                    if (typeof openLedgerDrawer !== 'function') return { ok: false };
-                    openLedgerDrawer();
-                    const m = document.getElementById('ledgerDrawerModal');
-                    const opened = Boolean(m && m.classList.contains('show'));
-                    const ret = typeof window.__dwlHandleBack === 'function' ? window.__dwlHandleBack() : 'none';
-                    const closed = Boolean(m && !m.classList.contains('show'));
-                    return { ok: opened && ret === 'handled' && closed, opened, ret, closed };
+            # 验证安卓物理返回键优先关闭 4 模式截图弹窗
+            back1 = page.evaluate("() => window.__dwlHandleBack()")
+            modal1_closed = page.evaluate("() => !document.getElementById('shareExportModal').classList.contains('show')")
+
+            # 3. 页内「📒 账本&复盘」3 标签抽屉与「⚙️ 设置」7套主题 + 返回键逐级关窗实测
+            drawer_chk = page.evaluate(
+                """async () => {
+                    openLedgerDrawer('journal');
+                    await switchLedgerTabV49('settlement');
+                    const setLen = (document.getElementById('settlementBodyBox').innerText || '').length;
+                    await switchLedgerTabV49('watch5d');
+                    const w5Len = (document.getElementById('watch5dBodyBox').innerText || '').length;
+                    const b1 = window.__dwlHandleBack();
+                    const ldgClosed = !document.getElementById('ledgerDrawerModal').classList.contains('show');
+                    openSettingsModal();
+                    applyThemeV49('sapphire_bank');
+                    applyThemeV49('obsidian_gold');
+                    const b2 = window.__dwlHandleBack();
+                    const cfgClosed = !document.getElementById('settingsToolboxModal').classList.contains('show');
+                    return { ok: setLen > 20 && w5Len > 20 && b1 === 'handled' && ldgClosed && b2 === 'handled' && cfgClosed, setLen, w5Len };
                 }"""
             )
-            checks.append(("📒三合一账本抽屉与安卓返回键关窗契约", bool(ledger_back.get("ok")), str(ledger_back)))
+            checks.append(("页内3标签账本复盘抽屉+7套主题设置+安卓返回键逐级关窗", bool(back1 == "handled" and modal1_closed and drawer_chk.get("ok")), str(drawer_chk)))
 
-            # 5. 切换 Fold8 窄外屏 (372x844) 核验零横向溢出与快切胶囊
+            # 4. 三星 Fold8 折叠窄外屏 (372×844) 零横向溢出验收
             page.set_viewport_size({"width": 372, "height": 844})
-            page.wait_for_timeout(450)
+            page.wait_for_timeout(400)
             cover_chk = page.evaluate(
                 """() => {
                     const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;
                     const fab = document.getElementById('foldQuickSwitchFab');
                     const fabDisp = fab ? getComputedStyle(fab).display : 'none';
-                    return { ok: noOverflow && fabDisp !== 'none', sw: document.documentElement.scrollWidth, iw: window.innerWidth, fabDisp };
+                    return { ok: noOverflow && fabDisp !== 'none', sw: document.documentElement.scrollWidth, iw: window.innerWidth };
                 }"""
             )
-            checks.append(("主站 Fold8窄外屏(372×844)零横向溢出与快切胶囊", bool(cover_chk.get("ok")), str(cover_chk)))
+            checks.append(("Fold8 折叠外屏(372×844)零横向溢出与快切胶囊", bool(cover_chk.get("ok")), str(cover_chk)))
             shot3 = shots_dir / "qa_03_v49_fold8_cover.png"
             page.screenshot(path=str(shot3), full_page=False)
             saved_shots.append(shot3.name)
 
-            # 6. 切换 Fold8 Ultra 展开内屏 (884x960) 核验左栏滚动+右栏 sticky 固定双栏同屏
+            # 5. 三星 Fold8 Ultra 展开内屏 (884×960) 左池右舱 sticky 双栏固定同屏验收
             page.set_viewport_size({"width": 884, "height": 960})
-            page.wait_for_timeout(500)
+            page.wait_for_timeout(450)
             inner_chk = page.evaluate(
                 """() => {
                     const grid = document.getElementById('v49MainGrid');
@@ -167,19 +191,20 @@ def run_qa() -> int:
                     return { ok: cols === 2 && pos === 'sticky' && noOverflow, cols, pos, sw: document.documentElement.scrollWidth, iw: window.innerWidth };
                 }"""
             )
-            checks.append(("主站 Fold8展开内屏(884×960)左池右舱sticky双栏同屏", bool(inner_chk.get("ok")), str(inner_chk)))
+            checks.append(("Fold8 展开内屏(884×960)左池右舱sticky双栏同屏", bool(inner_chk.get("ok")), str(inner_chk)))
             shot4 = shots_dir / "qa_04_v49_fold8_inner.png"
             page.screenshot(path=str(shot4), full_page=False)
             saved_shots.append(shot4.name)
 
-            # 7. FlowRadar 独立深链页兼容回归
-            if Path("docs/radar.html").exists():
-                page.set_viewport_size({"width": 372, "height": 844})
-                page.goto(f"http://127.0.0.1:{port}/radar.html?code=603200", wait_until="domcontentloaded", timeout=30000)
-                page.wait_for_timeout(900)
-                r_chk = page.evaluate("() => (typeof window.runFlowRadarFullSelfCheckV2 === 'function' ? window.runFlowRadarFullSelfCheckV2() : null)")
-                r_ok = bool(r_chk and r_chk.get("allPassed"))
-                checks.append(("兼容深链 radar.html 24步自检与防飞刀同步", r_ok, f"allPassed={r_ok}"))
+            # 6. 旧链接轻量兼容跳转壳实测 (radar.html?code=603200 & forward.html -> index.html 0秒无缝跳转)
+            page.goto(f"http://127.0.0.1:{port}/radar.html?code=603200", wait_until="domcontentloaded", timeout=20000)
+            page.wait_for_timeout(700)
+            redir1_ok = ("index.html" in page.url) and ("code=603200" in page.url)
+
+            page.goto(f"http://127.0.0.1:{port}/forward.html", wait_until="domcontentloaded", timeout=20000)
+            page.wait_for_timeout(700)
+            redir2_ok = ("index.html" in page.url) and page.evaluate("() => document.getElementById('ledgerDrawerModal').classList.contains('show')")
+            checks.append(("radar/doctor/forward 旧链接0秒无缝兼容跳转壳", bool(redir1_ok and redir2_ok), f"radar->{redir1_ok} | forward->{redir2_ok}"))
 
             checks.append(("全流程 JS 零未捕获异常 (pageerror)", len(page_errors) == 0, f"异常数={len(page_errors)}"))
             browser.close()
@@ -187,10 +212,10 @@ def run_qa() -> int:
         httpd.shutdown()
 
     failed = [c for c in checks if not c[1]]
-    verdict = "✅ PASS（V49.0 三视口真机模拟全项通过）" if not failed else f"❌ FAIL（{len(failed)} 项未通过）"
+    verdict = "✅ PASS（V49.0 全站大融合终局三视口与全功能验收通过）" if not failed else f"❌ FAIL（{len(failed)} 项未通过）"
 
     lines = [
-        "# D-WatchList V49.0 四页合一超级主界面 · 真机多视口自动验收报告",
+        "# D-WatchList V49.0 全站大融合终局 · 真机三视口与全功能验收报告",
         f"- 验收时间: {bj_now_str()}",
         f"- 最终结论: {verdict}",
         f"- 验收截图: {', '.join(saved_shots)}",

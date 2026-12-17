@@ -5,8 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'dashboard_template.html'
-      - 'watch_dashboard.py'
+      - 'docs/index.html'
       - '.github/scripts/mobile_qa_robot.py'
       - '.github/workflows/mobile_qa_guard.yml'
   workflow_run:

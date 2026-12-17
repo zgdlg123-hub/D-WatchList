@@ -976,7 +976,7 @@ def scan_intraday_mainboard_hunters_v49(
             f"- **形态触发**：`{pat_cn}`{ind_tag} ｜ {pat_reason}\n"
             f"- **四道硬闸**：现价 **{px:.2f}**({chg:+.2f}%) ≥ 均价 `{vwap:.2f}` ｜ {sp_tag} · 近套 `{ov05:.1f}%` · 60日涨 `{g60:.1f}%`\n"
             f"- **四源资金**：明盘 **`{mp_w:+.0f}万`** / 校准暗盘 **`{ap_w:+.0f}万`** ｜ 主动外盘 **`{outer_r:.1f}%`**(`{act_net_w:+.0f}万`)\n"
-            f"- **历史基准**：{bench_str} ｜ [点此直达 FlowRadar 盯盘](https://zgdlg123-hub.github.io/D-WatchList/radar.html?code={c})"
+            f"- **历史基准**：{bench_str} ｜ [点此直达双核驾驶舱盯盘](https://zgdlg123-hub.github.io/D-WatchList/?code={c}&view=radar)"
         )
         hits.append((score, c, nm, pat_key, pat_cn, px, chg, body))
 

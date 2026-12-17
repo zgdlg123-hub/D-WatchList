@@ -1,6 +1,12 @@
 name: 📱 云端免费编译安卓 APP（双核驾驶舱 .apk）
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'android_app/build_android_project.py'
+      - '.github/workflows/build_apk.yml'
   workflow_dispatch:
     inputs:
       app_name:
@@ -8,12 +14,16 @@ on:
         required: false
         default: "双核驾驶舱"
       app_version:
-        description: "APP 版本号（例如：1.0.0）"
+        description: "APP 版本号（例如：2.3.0）"
         required: false
-        default: "1.0.0"
+        default: "2.3.0"
 
 permissions:
   contents: write
+
+concurrency:
+  group: dwl-build-android-apk
+  cancel-in-progress: true
 
 jobs:
   build-apk:
@@ -33,10 +43,10 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: 自动生成安卓原生工程（内置老王 v3.6 + 15秒盯盘闹钟）
+      - name: 自动生成 V49.0 四页合一唯一主页原生安卓工程
         env:
           APP_NAME: ${{ github.event.inputs.app_name || '双核驾驶舱' }}
-          APP_VERSION: ${{ github.event.inputs.app_version || '1.0.0' }}
+          APP_VERSION: ${{ github.event.inputs.app_version || '2.3.0' }}
           DASHBOARD_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
         run: |
           python3 android_app/build_android_project.py
@@ -57,10 +67,10 @@ jobs:
       - name: 自动发布到仓库 Releases（手机浏览器一键直接下载安装）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APP_VER: ${{ github.event.inputs.app_version || '1.0.0' }}
+          APP_VER: ${{ github.event.inputs.app_version || '2.3.0' }}
         run: |
           TAG="app-v${APP_VER}"
           gh release delete "${TAG}" --yes 2>/dev/null || true
           gh release create "${TAG}" DualCockpit_Android.apk \
-            --title "📱 双核驾驶舱 安卓APP v${APP_VER}" \
-            --notes "内置老王全池极速抓数 v3.6 + 盘中15秒原生实时盯盘闹钟 + 折叠屏自适应 + 截长图直存相册。下载下方 DualCockpit_Android.apk 直接安装即可。"
+            --title "📱 双核驾驶舱 安卓APP v${APP_VER} (V49.0 四页合一大融合版)" \
+            --notes "V49.0 四页合一大融合正式版：直连唯一新主页 + 盘中后台持仓SW3守护与四闸猎手原生通知 + Fold8双屏自适应 + 2x高清黑金战报直存系统相册。下载下方 DualCockpit_Android.apk 直接安装即可。"
