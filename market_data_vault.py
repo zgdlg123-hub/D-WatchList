@@ -1309,7 +1309,7 @@ def apply_ex_dividend_scales_to_history(vault_dir: Path, scale_map: dict, exclud
             continue
         factors = df_y.loc[mask, "code"].map(scale_map).to_numpy(dtype=np.float64)
         for col in ("open_qfq", "high_qfq", "low_qfq", "close_qfq", "adj_factor"):
-            df_y.loc[mask, col] = (df_y.loc[mask, col].to_numpy(dtype=np.float64) * factors).astype(np.float64)
+            _v = df_y[col].to_numpy(dtype=np.float64, copy=True); _v[mask.to_numpy(dtype=bool)] *= factors; df_y[col] = _v
         atomic_write_parquet(df_y, fp)
         touched_files.append(fp.name)
     return touched_files
@@ -2059,7 +2059,7 @@ def run_incremental_update(vault_dir: Path, workers: int = 28, lookback_days: in
                 if m_cur.any():
                     facs = df_cur_yr.loc[m_cur, "code"].map(ex_div_scales).to_numpy(dtype=np.float64)
                     for col in ("open_qfq", "high_qfq", "low_qfq", "close_qfq", "adj_factor"):
-                        df_cur_yr.loc[m_cur, col] = (df_cur_yr.loc[m_cur, col].to_numpy(dtype=np.float64) * facs).astype(np.float64)
+                        _v = df_cur_yr[col].to_numpy(dtype=np.float64, copy=True); _v[m_cur.to_numpy(dtype=bool)] *= facs; df_cur_yr[col] = _v
             apply_ex_dividend_scales_to_history(vault_dir, ex_div_scales, exclude_year=cur_year)
 
         inc_all = pd.concat(new_frames, ignore_index=True)
