@@ -1,0 +1,297 @@
+{
+  "generated_at": "2026-12-17 20:15:38 CST",
+  "sample_stock_days": 800,
+  "sample_dates": [
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17"
+  ],
+  "t1_verifiable_stock_days": 640,
+  "best_keywords": {
+    "暗吸上车": {
+      "label": "均偏[-0.3,1.0]%|量>=1.6x|外>=52%|四闸+10:30锁",
+      "params": {
+        "vw_lo": -0.3,
+        "vw_hi": 1.0,
+        "vr_min": 1.6,
+        "outer_min": 52.0,
+        "mode": "四闸+10:30锁",
+        "cutoff_hm": "10:30",
+        "use_4gate": true
+      },
+      "stats": {
+        "n": 58,
+        "intra_hi2": 53.4,
+        "intra_close_wr": 55.2,
+        "intra_avg": 0.83,
+        "t1_n": 42,
+        "t1_wr": 71.4,
+        "t1_avg": 2.58,
+        "t1_pf": 4.27
+      }
+    },
+    "W双底吸": {
+      "label": "二底缩<=1.20x|破量>=1.5x|外>=56%|四闸开",
+      "params": {
+        "shrink_r": 1.2,
+        "brk_vr": 1.5,
+        "outer_min": 56.0,
+        "use_4gate": true
+      },
+      "stats": {
+        "n": 78,
+        "intra_hi2": 42.3,
+        "intra_close_wr": 61.5,
+        "intra_avg": 0.65,
+        "t1_n": 63,
+        "t1_wr": 76.2,
+        "t1_avg": 2.26,
+        "t1_pf": 2.89
+      }
+    },
+    "横盘突破": {
+      "label": "40m窄箱<=1.5%|破量>=1.8x|四闸开",
+      "params": {
+        "win_m": 40,
+        "amp_max": 1.5,
+        "brk_vr": 1.8,
+        "use_4gate": true
+      },
+      "stats": {
+        "n": 45,
+        "intra_hi2": 28.9,
+        "intra_close_wr": 57.8,
+        "intra_avg": 0.42,
+        "t1_n": 40,
+        "t1_wr": 72.5,
+        "t1_avg": 2.23,
+        "t1_pf": 4.3
+      }
+    },
+    "破均清仓": {
+      "label": "连破2m|深<=-0.15%|增量负+外<50|09:50后",
+      "params": {
+        "consec_m": 2,
+        "depth_pct": -0.15,
+        "req_inc_neg": true,
+        "start_hm": "09:50"
+      },
+      "stats": {
+        "n": 863,
+        "avoid_intra_rate": 49.0,
+        "avg_saved_intra": -0.29,
+        "false_kill_rate": 19.4,
+        "t1_n": 658,
+        "avoid_t1_rate": 47.4,
+        "avg_saved_t1": -0.78
+      }
+    },
+    "诱多减半": {
+      "label": "冲高回落>=1.2%|外<=48%|双背离确认|冷25m",
+      "params": {
+        "pull_hi_min": 1.2,
+        "outer_max": 48.0,
+        "req_div": true,
+        "cool_m": 25
+      },
+      "stats": {
+        "n": 468,
+        "avoid_intra_rate": 55.3,
+        "avg_saved_intra": -0.04,
+        "false_kill_rate": 25.0,
+        "t1_n": 340,
+        "avoid_t1_rate": 52.1,
+        "avg_saved_t1": 0.17
+      }
+    },
+    "炸板防埋": {
+      "label": "炸板回撤>=0.6%|开板>=1m|外<50或增量负",
+      "params": {
+        "drop_from_zt": 0.6,
+        "open_mins": 1,
+        "req_outer_weak": true
+      },
+      "stats": {
+        "n": 43,
+        "avoid_intra_rate": 53.5,
+        "avg_saved_intra": 0.4,
+        "false_kill_rate": 2.3,
+        "t1_n": 35,
+        "avoid_t1_rate": 57.1,
+        "avg_saved_t1": -0.88
+      }
+    }
+  },
+  "slot_stats": {
+    "09:30~10:15": {
+      "n": 50,
+      "intra_hi2": 56.0,
+      "intra_close_wr": 58.0,
+      "intra_avg": 0.77,
+      "t1_n": 34,
+      "t1_wr": 73.5,
+      "t1_avg": 2.7,
+      "t1_pf": 3.9
+    },
+    "10:15~11:30": {
+      "n": 84,
+      "intra_hi2": 46.4,
+      "intra_close_wr": 59.5,
+      "intra_avg": 0.78,
+      "t1_n": 70,
+      "t1_wr": 70.0,
+      "t1_avg": 1.98,
+      "t1_pf": 3.23
+    },
+    "13:00~14:30": {
+      "n": 47,
+      "intra_hi2": 21.3,
+      "intra_close_wr": 57.4,
+      "intra_avg": 0.3,
+      "t1_n": 41,
+      "t1_wr": 80.5,
+      "t1_avg": 2.68,
+      "t1_pf": 3.62
+    }
+  },
+  "open_stats": {
+    "低开<-1.0%": {
+      "n": 97,
+      "intra_hi2": 45.4,
+      "intra_close_wr": 69.1,
+      "intra_avg": 0.73,
+      "t1_n": 93,
+      "t1_wr": 75.3,
+      "t1_avg": 1.67,
+      "t1_pf": 2.93
+    },
+    "温和+0.5%~+2.5%": {
+      "n": 27,
+      "intra_hi2": 29.6,
+      "intra_close_wr": 33.3,
+      "intra_avg": -0.27,
+      "t1_n": 14,
+      "t1_wr": 57.1,
+      "t1_avg": 2.4,
+      "t1_pf": 2.19
+    },
+    "平浅[-1.0%,+0.5%]": {
+      "n": 50,
+      "intra_hi2": 40.0,
+      "intra_close_wr": 48.0,
+      "intra_avg": 0.79,
+      "t1_n": 32,
+      "t1_wr": 75.0,
+      "t1_avg": 3.7,
+      "t1_pf": 5.87
+    },
+    "高开>+2.5%": {
+      "n": 7,
+      "intra_hi2": 71.4,
+      "intra_close_wr": 85.7,
+      "intra_avg": 2.04,
+      "t1_n": 6,
+      "t1_wr": 83.3,
+      "t1_avg": 5.45,
+      "t1_pf": 12.56
+    }
+  },
+  "macro_6y": {
+    "ok": true,
+    "total_rows": 4366150,
+    "gate_ablation": [
+      {
+        "name": "无任何铁闸(基准右侧追买)",
+        "n": 143940,
+        "wr": 36.3,
+        "avg": -0.41,
+        "pf": 0.67,
+        "big_loss5": 3.3
+      },
+      {
+        "name": "+去高位(60日涨<45%)",
+        "n": 135033,
+        "wr": 36.5,
+        "avg": -0.38,
+        "pf": 0.68,
+        "big_loss5": 2.8
+      },
+      {
+        "name": "+去重套(近0~5%套<=18%)",
+        "n": 100782,
+        "wr": 35.9,
+        "avg": -0.44,
+        "pf": 0.67,
+        "big_loss5": 4.0
+      },
+      {
+        "name": "+留吃肉空间(距压>=3.8%)",
+        "n": 77245,
+        "wr": 36.7,
+        "avg": -0.43,
+        "pf": 0.67,
+        "big_loss5": 3.5
+      },
+      {
+        "name": "+低开/平开承接(开盘-3%~+0.5%)",
+        "n": 106240,
+        "wr": 35.6,
+        "avg": -0.46,
+        "pf": 0.63,
+        "big_loss5": 3.2
+      },
+      {
+        "name": "四闸全开+非高开透支(推荐买点底座)",
+        "n": 29221,
+        "wr": 35.1,
+        "avg": -0.55,
+        "pf": 0.6,
+        "big_loss5": 3.9
+      },
+      {
+        "name": "反面:高位退潮/高开>+3%追买",
+        "n": 9522,
+        "wr": 35.2,
+        "avg": -0.8,
+        "pf": 0.59,
+        "big_loss5": 10.9
+      }
+    ],
+    "risk_checks": [
+      {
+        "name": "炸板防埋(触及涨停>=9.6%但收盘炸板)",
+        "n": 62683,
+        "avoid_next_drop": 58.4,
+        "avg_next_chg": -0.67,
+        "avg_next_open": -1.0,
+        "false_kill_ge3": 21.6
+      },
+      {
+        "name": "诱多减半(放量>=1.8x且冲高长上影>=3.5%)",
+        "n": 45760,
+        "avoid_next_drop": 57.5,
+        "avg_next_chg": -0.44,
+        "avg_next_open": -1.05,
+        "false_kill_ge3": 18.0
+      },
+      {
+        "name": "深水接飞刀(高位g60>=45%且日内跌<=-5%)",
+        "n": 33695,
+        "avoid_next_drop": 55.0,
+        "avg_next_chg": -0.76,
+        "avg_next_open": -1.35,
+        "false_kill_ge3": 21.5
+      },
+      {
+        "name": "破5日/10日放量阴线(跌<=-3.5%且量>=1.3x)",
+        "n": 79574,
+        "avoid_next_drop": 48.0,
+        "avg_next_chg": -0.01,
+        "avg_next_open": -0.27,
+        "false_kill_ge3": 17.5
+      }
+    ]
+  }
+}
