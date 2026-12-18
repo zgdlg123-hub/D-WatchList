@@ -284,10 +284,10 @@
     .arc-lbl.hold { background: rgba(56,189,248,0.16); color: var(--blue); border: 1px solid rgba(56,189,248,0.4); }
     .arc-lbl.stream { background: rgba(248,207,92,0.15); color: var(--gold); border: 1px solid var(--border); }
     .arc-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 2.5px 8px; border-radius: 7px; font-size: 11.2px; font-weight: 800;
+      display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px;
+      padding: 3px 8px; border-radius: 7px; font-size: 11.2px; font-weight: 800;
       background: var(--inset); border: 1px solid var(--border-sub); color: var(--txt-1);
-      cursor: pointer; flex-shrink: 0;
+      cursor: pointer; flex-shrink: 0; max-width: 92vw; white-space: normal; word-break: break-word; line-height: 1.32;
     }
     .arc-chip.urgent { border-color: rgba(255,77,90,0.68); background: rgba(255,77,90,0.13); }
     .arc-chip.whistle { border-color: rgba(251,191,36,0.65); background: rgba(251,191,36,0.12); }
@@ -307,8 +307,8 @@
     .f-pill {
       border: 1px solid var(--border-sub); background: var(--inset); color: var(--txt-2);
       border-radius: 8px; padding: 4.5px 8.5px; font-size: 11.3px; font-weight: 800;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-      display: inline-flex; align-items: center; gap: 4px; transition: all .12s;
+      cursor: pointer; white-space: normal; word-break: break-word; max-width: 100%; line-height: 1.3; text-align: left;
+      display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; transition: all .12s;
     }
     .f-pill.active {
       background: var(--gold-grad); color: var(--gold-on); border-color: transparent;
@@ -359,16 +359,17 @@
       background: linear-gradient(145deg, rgba(248,207,92,0.13) 0%, var(--card-2) 100%);
       box-shadow: inset 2px 0 0 var(--gold);
     }
-    .sc2-r1, .sc2-r2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
-    .sc2-id { display: flex; align-items: baseline; gap: 5px; min-width: 0; flex: 1; overflow: hidden; }
+    .sc2-r1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+    .sc2-r2 { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+    .sc2-id { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; min-width: 0; flex: 1; }
     .sc2-nm { font-size: 13.4px; font-weight: 900; color: var(--txt-1); white-space: nowrap; flex-shrink: 0; }
     .sc2-cd { font-size: 11px; font-weight: 700; color: var(--txt-3); white-space: nowrap; flex-shrink: 0; }
-    .sc2-ind { font-size: 10.4px; font-weight: 700; color: var(--txt-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc2-ind { font-size: 10.4px; font-weight: 700; color: var(--txt-3); white-space: normal; word-break: break-word; line-height: 1.25; }
     .sc2-px { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; flex-shrink: 0; font-size: 13px; font-weight: 900; }
     .sc2-tag {
       display: inline-flex; align-items: center; gap: 3px;
-      font-size: 10.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 5px;
-      white-space: nowrap; max-width: 58%; overflow: hidden; text-overflow: ellipsis;
+      font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      white-space: normal; word-break: break-word; max-width: 100%; line-height: 1.3;
     }
     .sc2-tag.wrap-tag {
       max-width: 100%; white-space: normal; word-break: break-word;
@@ -396,7 +397,8 @@
     .rd-cd { font-size: 12.5px; font-weight: 800; color: var(--txt-3); }
     .bdg {
       font-size: 10.6px; font-weight: 800; padding: 2px 6.5px; border-radius: 6px;
-      border: 1px solid var(--border); background: var(--inset); color: var(--txt-2); white-space: nowrap;
+      border: 1px solid var(--border); background: var(--inset); color: var(--txt-2);
+      white-space: normal; word-break: break-word; max-width: 100%; line-height: 1.3;
     }
     .bdg.gold-b { border-color: var(--border-hi); color: var(--gold); background: rgba(248,207,92,0.12); }
     .bdg.board-20 { border-color: rgba(192,132,252,0.55); color: var(--purple); background: rgba(192,132,252,0.11); }
@@ -506,7 +508,7 @@
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 8px;
       background: var(--inset); border: 1px solid var(--border-sub); border-radius: 9px; font-size: 10.6px;
     }
-    .pat-cap { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-weight: 800; font-size: 10.2px; border: 1px solid var(--border-sub); background: var(--card-2); color: var(--gold); }
+    .pat-cap { display: inline-flex; align-items: center; padding: 2.5px 7px; border-radius: 8px; font-weight: 800; font-size: 10.2px; border: 1px solid var(--border-sub); background: var(--card-2); color: var(--gold); max-width: 100%; white-space: normal; word-break: break-word; line-height: 1.3; }
     .pat-cap.neg { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
     .pat-cap.pos { color: #6ee7b7; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.12); }
     .zoom-modal-card { width: 96vw !important; max-width: 1320px !important; height: 88vh; display: flex; flex-direction: column; }
@@ -514,6 +516,7 @@
     @media (max-width: 600px) {
       .prog-tick-lbl { display: none; }
       .zoom-modal-card { width: 98vw !important; height: 84vh; padding: 10px !important; }
+      #wechatCatSwitchGrid { grid-template-columns: 1fr !important; }
     }
     .prog-bar-dummy-v495 { display: none;
     }
@@ -529,7 +532,7 @@
       display: flex; flex-direction: column; justify-content: center; gap: 1px;
     }
     .ord-box:hover, .ord-box:active { border-color: var(--gold); }
-    .ord-k { font-size: 10px; font-weight: 700; color: var(--txt-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ord-k { font-size: 10px; font-weight: 700; color: var(--txt-3); white-space: normal; word-break: break-word; line-height: 1.25; }
     .ord-v { font-size: 14.5px; font-weight: 900; }
     .ord-p { font-size: 9.8px; font-weight: 700; color: var(--txt-3); }
     .hold-act-btn {
@@ -5286,19 +5289,19 @@ function renderLeftTriIntradayChartV49(code) {
       }
     },
     grid: [
-      { left: 50, right: 16, top: 46, height: "40%" },
-      { left: 50, right: 16, top: "55%", height: "13%" },
-      { left: 50, right: 16, top: "72%", height: "21%" }
+      { left: 58, right: 16, top: 48, height: "38%" },
+      { left: 58, right: 16, top: "52%", height: "13%" },
+      { left: 58, right: 16, top: "71%", height: "22%" }
     ],
     xAxis: [
       { type: "category", data: times, gridIndex: 0, axisLabel: { show: false }, axisLine: { lineStyle: { color: "rgba(148,163,184,0.25)" } } },
       { type: "category", data: times, gridIndex: 1, axisLabel: { show: false }, axisLine: { lineStyle: { color: "rgba(148,163,184,0.25)" } } },
-      { type: "category", data: times, gridIndex: 2, axisLabel: { fontSize: 10, color: "#94a3b8" }, axisLine: { lineStyle: { color: "rgba(148,163,184,0.25)" } } }
+      { type: "category", data: times, gridIndex: 2, axisLabel: { fontSize: 9.5, color: "#94a3b8", hideOverlap: true }, axisLine: { lineStyle: { color: "rgba(148,163,184,0.25)" } } }
     ],
     yAxis: [
-      { type: "value", scale: true, gridIndex: 0, splitLine: { lineStyle: { color: "rgba(148,163,184,0.11)" } }, axisLabel: { fontSize: 10, color: "#94a3b8" } },
-      { type: "value", scale: true, gridIndex: 1, splitNumber: 2, splitLine: { lineStyle: { color: "rgba(148,163,184,0.08)" } }, axisLabel: { fontSize: 9, color: "#94a3b8" } },
-      { type: "value", scale: true, gridIndex: 2, splitNumber: 3, splitLine: { lineStyle: { color: "rgba(148,163,184,0.09)" } }, axisLabel: { fontSize: 9, color: "#94a3b8", formatter: (v) => (v > 0 ? "+" : "") + Math.round(v) + "万" } }
+      { type: "value", scale: true, gridIndex: 0, splitLine: { lineStyle: { color: "rgba(148,163,184,0.11)" } }, axisLabel: { fontSize: 9.5, color: "#94a3b8", hideOverlap: true } },
+      { type: "value", scale: true, gridIndex: 1, splitNumber: 2, splitLine: { lineStyle: { color: "rgba(148,163,184,0.08)" } }, axisLabel: { fontSize: 9, color: "#94a3b8", showMinLabel: false, hideOverlap: true } },
+      { type: "value", scale: true, gridIndex: 2, splitNumber: 3, splitLine: { lineStyle: { color: "rgba(148,163,184,0.09)" } }, axisLabel: { fontSize: 9, color: "#94a3b8", hideOverlap: true, formatter: (v) => (v > 0 ? "+" : "") + Math.round(v) + "万" } }
     ],
     series: [
       { name: "分时现价", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: pxs, showSymbol: false, lineStyle: { width: 1.8, color: "#fbf8f0" }, areaStyle: { color: "rgba(56,189,248,0.06)" }, markPoint: { data: (V49.spaceLayerOn !== false) ? darkFlowMeta.markPoints : [], animation: false }, markLine: { symbol: "none", data: markLines.concat((V49.spaceLayerOn !== false && darkFlowMeta.extraMarkLines) ? darkFlowMeta.extraMarkLines : []) }, markArea: { silent: true, data: (V49.spaceLayerOn !== false && darkFlowMeta.markAreas) ? darkFlowMeta.markAreas : [] } },
@@ -5393,15 +5396,15 @@ async function renderActiveLeftMainChartV49(code) {
       animation: false,
       tooltip: { trigger: "axis", axisPointer: { type: "cross" }, textStyle: { fontSize: 11 } },
       grid: [
-        { left: 46, right: 14, top: 14, height: "64%" },
-        { left: 46, right: 14, top: "81%", height: "14%" }
+        { left: 52, right: 14, top: 16, height: "63%" },
+        { left: 52, right: 14, top: "82%", height: "13%" }
       ],
       xAxis: [
         { type: "category", data: dates, gridIndex: 0, axisLabel: { show: false } },
-        { type: "category", data: dates, gridIndex: 1, axisLabel: { fontSize: 10, color: "#94a3b8" } }
+        { type: "category", data: dates, gridIndex: 1, axisLabel: { fontSize: 9.5, color: "#94a3b8", hideOverlap: true } }
       ],
       yAxis: [
-        { type: "value", scale: true, gridIndex: 0, splitLine: { lineStyle: { color: "rgba(148,163,184,0.11)" } }, axisLabel: { fontSize: 10, color: "#94a3b8" } },
+        { type: "value", scale: true, gridIndex: 0, splitLine: { lineStyle: { color: "rgba(148,163,184,0.11)" } }, axisLabel: { fontSize: 9.5, color: "#94a3b8", hideOverlap: true } },
         { type: "value", scale: true, gridIndex: 1, splitLine: { show: false }, axisLabel: { show: false } }
       ],
       series: [
@@ -5412,8 +5415,8 @@ async function renderActiveLeftMainChartV49(code) {
           markLine: {
             symbol: "none",
             data: [
-              ...(rul.fullPx > 0 ? [{ yAxis: rul.fullPx, lineStyle: { color: "#38bdf8", type: "dashed" }, label: { formatter: "3.8%首压 " + rul.fullPx.toFixed(2), fontSize: 10 } }] : []),
-              ...(rul.stopPx > 0 ? [{ yAxis: rul.stopPx, lineStyle: { color: "#ff4d5a", type: "dotted" }, label: { formatter: "止损 " + rul.stopPx.toFixed(2), fontSize: 10 } }] : [])
+              ...(rul.fullPx > 0 ? [{ yAxis: rul.fullPx, lineStyle: { color: "#38bdf8", type: "dashed" }, label: { formatter: "3.8%首压 " + rul.fullPx.toFixed(2), position: "insideEndTop", fontSize: 9.5, color: "#38bdf8", backgroundColor: "rgba(15,23,42,0.85)", padding: [1, 4], borderRadius: 3 } }] : []),
+              ...(rul.stopPx > 0 ? [{ yAxis: rul.stopPx, lineStyle: { color: "#ff4d5a", type: "dotted" }, label: { formatter: "止损 " + rul.stopPx.toFixed(2), position: "insideEndBottom", fontSize: 9.5, color: "#ff4d5a", backgroundColor: "rgba(15,23,42,0.85)", padding: [1, 4], borderRadius: 3 } }] : [])
             ]
           }
         },
@@ -5447,11 +5450,11 @@ async function renderActiveLeftMainChartV49(code) {
         borderColor: "rgba(248,207,92,0.45)",
         textStyle: { color: "#fbf8f0", fontSize: 11 }
       },
-      grid: { left: 46, right: 44, top: 20, bottom: 28 },
-      xAxis: { type: "category", data: d15Dates, axisLabel: { fontSize: 10, color: "#94a3b8", interval: "auto", hideOverlap: true } },
+      grid: { left: 52, right: 50, top: 22, bottom: 28 },
+      xAxis: { type: "category", data: d15Dates, axisLabel: { fontSize: 9.5, color: "#94a3b8", interval: "auto", hideOverlap: true } },
       yAxis: [
-        { type: "value", scale: true, splitLine: { lineStyle: { color: "rgba(148,163,184,0.11)" } }, axisLabel: { fontSize: 10, color: "#fbf8f0" } },
-        { type: "value", scale: true, splitLine: { show: false }, axisLabel: { fontSize: 10, color: "#22e58b" } }
+        { type: "value", scale: true, splitLine: { lineStyle: { color: "rgba(148,163,184,0.11)" } }, axisLabel: { fontSize: 9.5, color: "#fbf8f0", hideOverlap: true } },
+        { type: "value", scale: true, splitLine: { show: false }, axisLabel: { fontSize: 9.5, color: "#22e58b", hideOverlap: true } }
       ],
       series: [
         { name: "15日收盘价", type: "line", yAxisIndex: 0, data: closes, smooth: true, lineStyle: { width: 2.2, color: "#f8cf5c" }, areaStyle: { color: "rgba(248,207,92,0.10)" } },
@@ -5497,19 +5500,19 @@ async function renderActiveLeftMainChartV49(code) {
     tooltip: { trigger: "axis" },
     axisPointer: { link: [{ xAxisIndex: [0, 1, 2, 3] }] },
     grid: [
-      { left: 42, right: 12, top: 10, height: "21%" },
-      { left: 42, right: 12, top: "35%", height: "18%" },
-      { left: 42, right: 12, top: "57%", height: "16%" },
-      { left: 42, right: 12, top: "77%", height: "16%" }
+      { left: 50, right: 14, top: 10, height: "20%" },
+      { left: 50, right: 14, top: "35%", height: "17%" },
+      { left: 50, right: 14, top: "57%", height: "15%" },
+      { left: 50, right: 14, top: "77%", height: "16%" }
     ],
     xAxis: [0, 1, 2, 3].map(idx => ({
       type: "category", data: d45, gridIndex: idx,
-      axisLabel: { show: idx === 3, fontSize: 9, color: "#94a3b8" }
+      axisLabel: { show: idx === 3, fontSize: 9, color: "#94a3b8", hideOverlap: true }
     })),
     yAxis: [0, 1, 2, 3].map(idx => ({
       type: "value", scale: true, gridIndex: idx, splitNumber: 2,
       splitLine: { lineStyle: { color: "rgba(148,163,184,0.09)" } },
-      axisLabel: { fontSize: 9, color: "#94a3b8" }
+      axisLabel: { fontSize: 9, color: "#94a3b8", showMinLabel: idx === 3, hideOverlap: true }
     })),
     series: [
       { name: "①主趋势生命线", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: c1Px, showSymbol: false, lineStyle: { width: 1.6, color: "#fbf8f0" } },
@@ -5579,9 +5582,9 @@ function renderRight300dCyqChartV49(code) {
         return `价位 <b>${pxVal.toFixed(2)} 元</b>（距现价 <b>${pctVal >= 0 ? "+" : ""}${pctVal.toFixed(1)}%</b>）<br/>筹码密度：<b>${Number(p.value).toFixed(2)}%</b><br/>筹码性质：${nature}`;
       }
     },
-    grid: { left: 82, right: 14, top: 18, bottom: 22 },
-    xAxis: { type: "value", splitLine: { lineStyle: { color: "rgba(148,163,184,0.1)" } }, axisLabel: { fontSize: 9, color: "#94a3b8" } },
-    yAxis: { type: "category", data: yLabels, axisLabel: { fontSize: 9, color: "#94a3b8", interval: 14 } },
+    grid: { left: 88, right: 16, top: 20, bottom: 24 },
+    xAxis: { type: "value", splitLine: { lineStyle: { color: "rgba(148,163,184,0.1)" } }, axisLabel: { fontSize: 9, color: "#94a3b8", hideOverlap: true } },
+    yAxis: { type: "category", data: yLabels, axisLabel: { fontSize: 9, color: "#94a3b8", interval: 14, hideOverlap: true } },
     series: [{
       type: "bar",
       data: barData,
@@ -6660,10 +6663,10 @@ async function buildExportCanvasDataUrlV49(scope, mode) {
 
     ctx.fillStyle = "#f8cf5c";
     ctx.font = `900 22px ${FONT}`;
-    ctx.fillText(`⚡ ${meta.title} · 全景实战汇总表`, 30, 48);
+    ctx.fillText(`⚡ ${meta.title} · 全景实战汇总表`, 30, 48, W - 60);
     ctx.fillStyle = "#d8d0be";
     ctx.font = `700 12.5px ${FONT}`;
-    ctx.fillText(`${meta.winInfo} ｜ 时间：${bj.full} ｜ 纪律：P1 10:15 / P2·P3 10:30 锁窗 · +3.5%卖半/+7%清`, 30, 75);
+    ctx.fillText(`${meta.winInfo} ｜ 时间：${bj.full} ｜ 纪律：P1 10:15 / P2·P3 10:30 锁窗 · +3.5%卖半/+7%清`, 30, 75, W - 60);
 
     // 表头
     const thY = 104;
@@ -6703,23 +6706,23 @@ async function buildExportCanvasDataUrlV49(scope, mode) {
 
       ctx.fillStyle = "#f8cf5c";
       ctx.font = `800 12.5px ${FONT}`;
-      ctx.fillText(it.sc.condTag.slice(0, 11), colsX[3], y + 26);
+      ctx.fillText(it.sc.condTag, colsX[3], y + 26, 138);
       ctx.fillStyle = it.sc.color;
       ctx.font = `900 12px ${FONT}`;
-      ctx.fillText(`综合 ${it.sc.score}分 (${it.sc.grade})`, colsX[3], y + 47);
+      ctx.fillText(`综合 ${it.sc.score}分 (${it.sc.grade})`, colsX[3], y + 47, 138);
 
       ctx.fillStyle = "#22e58b";
       ctx.font = `800 12px ${FONT}`;
-      ctx.fillText(`锚 ${it.rul.anchorPx > 0 ? it.rul.anchorPx.toFixed(2) : "--"}  损 ${it.rul.stopPx > 0 ? it.rul.stopPx.toFixed(2) : "--"}`, colsX[4], y + 26);
+      ctx.fillText(`锚 ${it.rul.anchorPx > 0 ? it.rul.anchorPx.toFixed(2) : "--"}  损 ${it.rul.stopPx > 0 ? it.rul.stopPx.toFixed(2) : "--"}`, colsX[4], y + 26, 182);
       ctx.fillStyle = "#38bdf8";
-      ctx.fillText(`半 ${it.rul.halfPx > 0 ? it.rul.halfPx.toFixed(2) : "--"}  压 ${it.rul.fullPx > 0 ? it.rul.fullPx.toFixed(2) : "--"}`, colsX[4], y + 47);
+      ctx.fillText(`半 ${it.rul.halfPx > 0 ? it.rul.halfPx.toFixed(2) : "--"}  压 ${it.rul.fullPx > 0 ? it.rul.fullPx.toFixed(2) : "--"}`, colsX[4], y + 47, 182);
 
       ctx.fillStyle = it.darkW >= 0 ? "#ff4d5a" : "#22e58b";
       ctx.font = `800 11.5px ${FONT}`;
-      ctx.fillText(`暗盘${it.darkW >= 0 ? "+" : ""}${Math.round(it.darkW)}万 · 外盘${it.outR.toFixed(0)}%`, colsX[5], y + 26);
+      ctx.fillText(`暗盘${it.darkW >= 0 ? "+" : ""}${Math.round(it.darkW)}万 · 外盘${it.outR.toFixed(0)}%`, colsX[5], y + 26, W - colsX[5] - 24);
       ctx.fillStyle = "#fbf8f0";
       ctx.font = `800 11.5px ${FONT}`;
-      ctx.fillText(it.sc.actTag.slice(0, 12), colsX[5], y + 47);
+      ctx.fillText(it.sc.actTag, colsX[5], y + 47, W - colsX[5] - 24);
     });
 
     ctx.fillStyle = "#8c95a6";
@@ -6750,10 +6753,10 @@ async function buildExportCanvasDataUrlV49(scope, mode) {
   ctx.fill();
   ctx.fillStyle = "#fbf8f0";
   ctx.font = `900 26px ${FONT}`;
-  ctx.fillText(`${it.name}  ${it.code}`, 34, 54);
+  ctx.fillText(`${it.name}  ${it.code}`, 34, 54, W - 310);
   ctx.fillStyle = "#f8cf5c";
   ctx.font = `800 12.5px ${FONT}`;
-  ctx.fillText(`${it.board.boardCn} ｜ ${it.ind || "A股"} ｜ ${it.sc.condTag} ｜ 生成时间 ${bj.full}`, 34, 80);
+  ctx.fillText(`${it.board.boardCn} ｜ ${it.ind || "A股"} ｜ ${it.sc.condTag} ｜ 生成时间 ${bj.full}`, 34, 80, W - 68);
 
   const pCol = it.chg > 0 ? "#ff4d5a" : (it.chg < 0 ? "#22e58b" : "#fbf8f0");
   ctx.fillStyle = pCol;
@@ -7582,13 +7585,14 @@ function computeIntradayDarkFlowAndSignalsV49(code, pts, prevC, qt, flowMap) {
           formatter: "暗吸上车",
           position: "bottom",
           distance: 4,
+          align: i <= 14 ? "left" : (i >= pts.length - 16 ? "right" : "center"),
           backgroundColor: "#0f5132",
           borderColor: "#22e58b",
           borderWidth: 1,
           borderRadius: 4,
           padding: [3, 6],
           color: "#ecfdf5",
-          fontSize: 10.5,
+          fontSize: 10,
           fontWeight: "bold"
         }
       });
@@ -8281,8 +8285,9 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
       itemStyle: { color: isNeg ? "#ef4444" : "#0ea5e9", borderColor: "#ffffff", borderWidth: 1 },
       label: {
         show: true, formatter: tag, position: isTop ? "top" : "bottom", distance: 4,
+        align: idx <= 14 ? "left" : (idx >= n - 16 ? "right" : "center"),
         backgroundColor: isNeg ? "#991b1b" : "#0c4a6e", borderColor: isNeg ? "#ff4d5a" : "#38bdf8",
-        borderWidth: 1, borderRadius: 4, padding: [2, 5], color: "#fff", fontSize: 10, fontWeight: "bold"
+        borderWidth: 1, borderRadius: 4, padding: [2, 5], color: "#fff", fontSize: 9.5, fontWeight: "bold"
       }
     });
   };
