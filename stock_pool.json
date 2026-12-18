@@ -1,5 +1,59 @@
 [
   {
+    "code": "002255",
+    "name": "海陆重工",
+    "group": "🥈P1首板低开·距压金刀",
+    "source": "auto_sys2",
+    "added_date": "2026-12-18",
+    "hit_times": 1,
+    "v98_tag": "🥈P1首板低开·距压金刀",
+    "def_price": 6.79,
+    "res_price": 7.38,
+    "fl_line": "P1_ZT_LOW",
+    "fl_hits_saved": [
+      "P1_ZT_LOW"
+    ],
+    "fl_signal_date": "2026-12-18",
+    "fl_signal_close": 7.08,
+    "fl_r0_score": 55.4,
+    "is_p1p2_dual": false,
+    "sys2_signal_date": "2026-12-18",
+    "sys2_signal_close": 7.08,
+    "pool_cohort": "TODAY_T0",
+    "exec_date": "2026-12-21",
+    "intraday_status": "ACTIVE",
+    "intraday_first_hm": "10:16",
+    "intraday_last_hm": "10:16",
+    "intraday_dropped_hm": "",
+    "intraday_hit_count": 2,
+    "sys2_hits": [
+      {
+        "cond_id": "COND_F05_LOCK",
+        "code": "002255",
+        "name": "海陆重工",
+        "close": 7.08,
+        "score": 88.6,
+        "final_score": 88.6,
+        "sub_tag": "F05_LOCK_BUILTIN",
+        "turnover_pct": 3.42,
+        "pos_250": 15.5,
+        "gain60": 26.4,
+        "udv10": 1.36,
+        "stop_hard_px": 6.69,
+        "exit_mode": "M4",
+        "hist_dark_audit": {
+          "passed": true,
+          "summary": "暗盘历史无异常",
+          "days": 0
+        }
+      }
+    ],
+    "sys2_cond_ids": [
+      "COND_F05_LOCK"
+    ],
+    "sys2_score": 88.6
+  },
+  {
     "code": "002320",
     "name": "海峡股份",
     "group": "🥈P1首板低开·距压金刀",
@@ -23,9 +77,9 @@
     "exec_date": "2026-12-21",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:03",
-    "intraday_last_hm": "10:03",
+    "intraday_last_hm": "10:16",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "002881",
