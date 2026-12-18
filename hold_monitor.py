@@ -384,13 +384,19 @@ def push_dingtalk(title, md_text):
         return False
 
 
+PUSHPLUS_TOPIC = os.environ.get("PUSHPLUS_TOPIC", "001").strip()
+
+
 def push_pushplus(title, md_text):
     if not PUSHPLUS_TOKEN:
         return False
     try:
+        payload = {"token": PUSHPLUS_TOKEN, "title": str(title)[:90], "content": md_text, "template": "markdown"}
+        if PUSHPLUS_TOPIC:
+            payload["topic"] = PUSHPLUS_TOPIC
         r = requests.post(
             "https://www.pushplus.plus/send",
-            json={"token": PUSHPLUS_TOKEN, "title": str(title)[:90], "content": md_text, "template": "markdown"},
+            json=payload,
             timeout=10,
         )
         j = r.json() if r.content else {}

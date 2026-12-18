@@ -100,12 +100,12 @@ def fetch_tx_quotes(codes: list[str]) -> dict[str, dict]:
     return out
 
 
-def send_pushplus(token: str, title: str, content: str) -> bool:
+def send_pushplus(token: str, title: str, content: str, topic: str = "001") -> bool:
     url = "https://www.pushplus.plus/send"
-    payload = json.dumps(
-        {"token": token.strip(), "title": title[:95], "content": content, "template": "markdown"},
-        ensure_ascii=False,
-    ).encode("utf-8")
+    body_obj = {"token": token.strip(), "title": title[:95], "content": content, "template": "markdown"}
+    if topic:
+        body_obj["topic"] = str(topic).strip()
+    payload = json.dumps(body_obj, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(
         url, data=payload, headers={"Content-Type": "application/json; charset=utf-8"}, method="POST"
     )
