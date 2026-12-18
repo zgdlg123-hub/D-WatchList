@@ -1,40 +1,40 @@
 {
   "schema": "DWL_5SRC_BLACKBOX_V495",
   "trade_date": "2026-12-18",
-  "recorded_at": "2026-12-18 15:47:02 CST",
+  "recorded_at": "2026-12-18 16:20:09 CST",
   "slot": "postclose_backfill",
   "probes": [
     {
       "source": "tencent_qt",
       "status": 200,
-      "ms": 1373,
-      "count": 42
+      "ms": 3010,
+      "count": 40
     },
     {
       "source": "sina_moneyflow",
       "status": 200,
-      "ms": 2232,
+      "ms": 2580,
       "count": 29
     },
     {
       "source": "ths_10jqka",
       "status": 0,
-      "ms": 1526,
+      "ms": 1662,
       "bytes": 32
     },
     {
       "source": "eastmoney_push2",
-      "status": 200,
-      "ms": 57620,
-      "count": 25,
-      "breaker_tripped": false
+      "status": 0,
+      "ms": 5069,
+      "count": 0,
+      "breaker_tripped": true
     },
     {
       "source": "kaipanla_5b_5a",
       "status_5b": 200,
-      "ms_5b": 1009,
+      "ms_5b": 1034,
       "status_5a": 200,
-      "ms_5a": 1201,
+      "ms_5a": 854,
       "sector_cnt": 0
     }
   ],
@@ -64,12 +64,6 @@
       "sina_r0_net_wan": 92026.6,
       "sina_netamount_wan": 95950.6,
       "sina_ratioamount": 34.97,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 66158.0,
-      "em_net_ratio": 8.93,
       "t1_ret_pct": null
     },
     {
@@ -84,12 +78,6 @@
       "sina_r0_net_wan": 89435.9,
       "sina_netamount_wan": 101124.7,
       "sina_ratioamount": 22.87,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 76301.7,
-      "em_net_ratio": -9.55,
       "t1_ret_pct": null
     },
     {
@@ -104,12 +92,6 @@
       "sina_r0_net_wan": 87481.9,
       "sina_netamount_wan": 116286.4,
       "sina_ratioamount": 66.63,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 37528.4,
-      "em_net_ratio": 54.06,
       "t1_ret_pct": null
     },
     {
@@ -124,12 +106,6 @@
       "sina_r0_net_wan": 83084.4,
       "sina_netamount_wan": 108339.7,
       "sina_ratioamount": 67.89,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 57391.4,
-      "em_net_ratio": -14.05,
       "t1_ret_pct": null
     },
     {
@@ -144,12 +120,6 @@
       "sina_r0_net_wan": 80993.2,
       "sina_netamount_wan": 76085.1,
       "sina_ratioamount": 16.19,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 125008.2,
-      "em_net_ratio": 1.82,
       "t1_ret_pct": null
     },
     {
@@ -164,12 +134,6 @@
       "sina_r0_net_wan": 71127.8,
       "sina_netamount_wan": 83418.9,
       "sina_ratioamount": 44.56,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 257956.5,
-      "em_net_ratio": -37.52,
       "t1_ret_pct": null
     },
     {
@@ -184,12 +148,6 @@
       "sina_r0_net_wan": 61785.2,
       "sina_netamount_wan": 105398.5,
       "sina_ratioamount": 78.22,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 219939.6,
-      "em_net_ratio": -41.49,
       "t1_ret_pct": null
     },
     {
@@ -204,12 +162,6 @@
       "sina_r0_net_wan": 56607.3,
       "sina_netamount_wan": 53031.1,
       "sina_ratioamount": 17.28,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 2521984.6,
-      "em_net_ratio": 5.34,
       "t1_ret_pct": null
     },
     {
@@ -224,12 +176,6 @@
       "sina_r0_net_wan": 51022.2,
       "sina_netamount_wan": 49495.2,
       "sina_ratioamount": 17.56,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 35640625.7,
-      "em_net_ratio": 8.74,
       "t1_ret_pct": null
     },
     {
@@ -244,12 +190,6 @@
       "sina_r0_net_wan": 46818.2,
       "sina_netamount_wan": 78688.6,
       "sina_ratioamount": 35.65,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 147270.7,
-      "em_net_ratio": 1.25,
       "t1_ret_pct": null
     },
     {
@@ -264,12 +204,6 @@
       "sina_r0_net_wan": 43982.0,
       "sina_netamount_wan": 58268.4,
       "sina_ratioamount": 72.83,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 52691.3,
-      "em_net_ratio": -9.09,
       "t1_ret_pct": null
     },
     {
@@ -284,12 +218,6 @@
       "sina_r0_net_wan": 42317.3,
       "sina_netamount_wan": 50846.0,
       "sina_ratioamount": 20.0,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 2446821.8,
-      "em_net_ratio": -4.08,
       "t1_ret_pct": null
     },
     {
@@ -304,12 +232,6 @@
       "sina_r0_net_wan": 40272.5,
       "sina_netamount_wan": 44707.5,
       "sina_ratioamount": 27.28,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 26160038.1,
-      "em_net_ratio": 11.37,
       "t1_ret_pct": null
     },
     {
@@ -324,12 +246,6 @@
       "sina_r0_net_wan": 31285.6,
       "sina_netamount_wan": 51393.0,
       "sina_ratioamount": 37.8,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 105998.9,
-      "em_net_ratio": -11.06,
       "t1_ret_pct": null
     },
     {
@@ -344,12 +260,6 @@
       "sina_r0_net_wan": 29124.5,
       "sina_netamount_wan": 43412.6,
       "sina_ratioamount": 39.18,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 130629.2,
-      "em_net_ratio": -34.74,
       "t1_ret_pct": null
     },
     {
@@ -364,12 +274,6 @@
       "sina_r0_net_wan": 28329.8,
       "sina_netamount_wan": 18467.8,
       "sina_ratioamount": 4.3,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 774721.7,
-      "em_net_ratio": 29.01,
       "t1_ret_pct": null
     },
     {
@@ -384,12 +288,6 @@
       "sina_r0_net_wan": 27981.8,
       "sina_netamount_wan": 23455.8,
       "sina_ratioamount": 9.42,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 663720.0,
-      "em_net_ratio": 5.26,
       "t1_ret_pct": null
     },
     {
@@ -404,12 +302,6 @@
       "sina_r0_net_wan": 27681.2,
       "sina_netamount_wan": 39640.1,
       "sina_ratioamount": 9.01,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 138537.2,
-      "em_net_ratio": 16.85,
       "t1_ret_pct": null
     },
     {
@@ -424,12 +316,6 @@
       "sina_r0_net_wan": 26654.3,
       "sina_netamount_wan": 29544.6,
       "sina_ratioamount": 14.37,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 34998303.4,
-      "em_net_ratio": 12.33,
       "t1_ret_pct": null
     },
     {
@@ -444,12 +330,6 @@
       "sina_r0_net_wan": 26324.4,
       "sina_netamount_wan": 35272.7,
       "sina_ratioamount": 54.01,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 80043.7,
-      "em_net_ratio": 5.86,
       "t1_ret_pct": null
     },
     {
@@ -464,12 +344,6 @@
       "sina_r0_net_wan": 25622.9,
       "sina_netamount_wan": 24360.6,
       "sina_ratioamount": 24.29,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 124056.8,
-      "em_net_ratio": 10.84,
       "t1_ret_pct": null
     },
     {
@@ -484,12 +358,6 @@
       "sina_r0_net_wan": 25307.1,
       "sina_netamount_wan": 13367.0,
       "sina_ratioamount": 4.27,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 303490.4,
-      "em_net_ratio": 38.59,
       "t1_ret_pct": null
     },
     {
@@ -504,12 +372,6 @@
       "sina_r0_net_wan": 24453.7,
       "sina_netamount_wan": 26345.5,
       "sina_ratioamount": 5.21,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 72795.4,
-      "em_net_ratio": 15.26,
       "t1_ret_pct": null
     },
     {
@@ -524,12 +386,6 @@
       "sina_r0_net_wan": 24270.7,
       "sina_netamount_wan": 34074.6,
       "sina_ratioamount": 15.44,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 118405.9,
-      "em_net_ratio": -12.15,
       "t1_ret_pct": null
     },
     {
@@ -544,12 +400,6 @@
       "sina_r0_net_wan": 24191.2,
       "sina_netamount_wan": 51144.6,
       "sina_ratioamount": 80.99,
-      "em_main_wan": 0.0,
-      "em_super_wan": 0.0,
-      "em_big_wan": 0.0,
-      "em_mid_wan": 0.0,
-      "em_small_wan": 190917.4,
-      "em_net_ratio": 6.4,
       "t1_ret_pct": null
     },
     {
