@@ -8795,6 +8795,16 @@ function pushStockPoolToTopic001V49() {
     content: lines.length ? lines.join("\n") : "当前选股池暂无标的"
   };
   try { localStorage.setItem("DWL_STOCK_PUSH_TOPIC_001_LAST", JSON.stringify({ ts: Date.now(), payload })); } catch (_) {}
+  const tok = (localStorage.getItem("DWL_PUSHPLUS_TOKEN") || localStorage.getItem("PUSHPLUS_TOKEN") || "").trim();
+  if (tok && typeof fetch === "function") {
+    fetch("https://www.pushplus.plus/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: tok, topic, title: payload.title, content: payload.content.replace(/\n/g, "<br>"), template: "html" })
+    }).then(r => r.json()).then(d => {
+      if (typeof showToast === "function") showToast(d && d.code === 200 ? `已推送至群组 ${topic}(${rows.length}只)` : `PushPlus返回:${(d && d.msg) || "失败"}`, d && d.code === 200 ? "success" : "warn", 3200);
+    }).catch(() => {});
+  }
   if (typeof openWechatPushQuickModalV49 === "function") {
     try { openWechatPushQuickModalV49(payload); } catch (_) { openWechatPushQuickModalV49(); }
   }
