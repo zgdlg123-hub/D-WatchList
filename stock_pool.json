@@ -23,9 +23,9 @@
     "exec_date": "2026-12-21",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:14",
-    "intraday_last_hm": "16:02",
+    "intraday_last_hm": "17:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 5
+    "intraday_hit_count": 6
   },
   {
     "code": "002255",
@@ -51,9 +51,9 @@
     "exec_date": "2026-12-21",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:16",
-    "intraday_last_hm": "16:02",
+    "intraday_last_hm": "17:17",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 12,
+    "intraday_hit_count": 14,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
