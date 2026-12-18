@@ -1,13 +1,14 @@
 {
   "date": "2026-12-18",
   "sent": {
-    "H_603200_SW3_EARLY_LOW_OPEN_BREAK_606": "2026-12-18 10:06:39"
+    "H_603200_SW3_EARLY_LOW_OPEN_BREAK_606": "2026-12-18 10:06:39",
+    "H_603200_SW3_EARLY_LOW_OPEN_BREAK_708": "2026-12-18 11:48:38"
   },
   "hold_states": {
     "603200": "SW3_EARLY_LOW_OPEN_BREAK"
   },
   "hold_last_pnl": {
-    "603200": -4.81
+    "603200": -5.62
   },
   "hunter_pushed": {}
 }
