@@ -1,6 +1,6 @@
 {
-  "version": "V49.8_ALLDAY_RESONANCE_ZERO_NOISE_SSOT",
-  "updated_at": "2026-12-18 10:42:00 CST",
+  "version": "V49.9",
+  "updated_at": "2026-12-18 11:10:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -868,5 +868,79 @@
         "rule": "收盘明日备战定稿 + 15:20自动复盘账本 + 15:35 V3.0 6年数据库增量保鲜"
       }
     ]
+  },
+  "v499_p1_high_open_relay_6y_ssot": {
+    "source_report": "docs/lab_p1_high_open_relay_6y_report.txt",
+    "market_preconditions": {
+      "prev_zt_min": 45,
+      "prev_dt_max_exclusive": 15,
+      "exclude_m1_climax_day3": true,
+      "weekdays_allowed": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu"
+      ]
+    },
+    "stock_preconditions": {
+      "line": "P1_ZT_LOW",
+      "pure_first_board_only": true,
+      "gain60_max_exclusive": 15.0,
+      "ov05_max_inclusive": 15.0,
+      "no_black_swan": true,
+      "no_lhb_net_sell": true,
+      "no_ask12_wall": true
+    },
+    "buckets": {
+      "moderate_high_open": {
+        "open_pct_range": [
+          1.0,
+          3.0
+        ],
+        "action": "09:25竞价直买或上攻open×1.018确认买",
+        "oos_win_pct": "64.8%~74.5%",
+        "oos_pf": "2.17~2.71",
+        "exit_ruler": "FAST_T1 / SW3"
+      },
+      "strong_high_open": {
+        "open_pct_range": [
+          3.0,
+          5.5
+        ],
+        "action": "勿09:25盲追，等开盘稳站VWAP且上攻open×1.018确认买(现价<=昨收×1.062)",
+        "confirm_multiplier": 1.018,
+        "max_chase_prev_close_mult": 1.062,
+        "intraday_window": "09:31~10:30",
+        "min_outer_ratio": 52.0,
+        "oos_win_pct": "75.5%",
+        "limit_up_rate_pct": "41.4%",
+        "big_loss_rate_pct": "12.1%",
+        "exit_ruler": "SW3 / WIDE_DRAGON"
+      },
+      "dive_to_zero_blacklist": {
+        "rule": "高开后盘中砸回<=0%昨收永久拉黑当日不推",
+        "oos_pf": 0.56
+      }
+    },
+    "hunter_pool_purification": {
+      "allowed_keys": [
+        "H_WARM_DEEP_SUP_SUCK",
+        "H_LOW_BIG_YIN_REV",
+        "H_STRONG_ZHA_REV",
+        "H_STRONG_FIRST_ZT_GRAB",
+        "H_FIRST_ZT_MA5_DIP",
+        "H_STRONG_RESEAL",
+        "MULTI_RESONANCE"
+      ],
+      "purged_legacy_junk_keys": [
+        "AUCTION_GAP_GRAB",
+        "OPEN_DEEP_V_FLASH",
+        "BULLDOZER_W_BOTTOM",
+        "COILED_BOX_BREAK",
+        "NEAR_BOARD_IGNITE",
+        "DEEP_WATER_PRY",
+        "PRE_COIL_WHISTLE"
+      ]
+    }
   }
 }

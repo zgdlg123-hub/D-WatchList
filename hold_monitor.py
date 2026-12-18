@@ -983,9 +983,11 @@ def scan_intraday_mainboard_hunters_v49(
     rows_by_code: dict = None,
     qt_map: dict = None,
     lhb_mines: dict = None,
+    market_breadth: dict = None,
 ) -> list:
     """
-    V49.8 云端锁屏全天候微信买点守护（彻底脱离东财push2熔断，松绑10:30/14:35截断，精简为3+1高确定性通道）：
+    V49.9 云端锁屏全天候微信买点守护（彻底脱离东财push2熔断，精简高确定性通道）：
+      ⓪ [09:31~10:30] 🔥P1纯首板高开上攻+1.8%确认买（温热/强市+周一~四+低位g60<15%+近套<=15%+稳站均价，砸回0%永久拉黑）
       ① [09:35~14:45] 👑独立猎手·低位纯首板强回封（6年OOS胜71.8%/PF2.79 · SW3）
       ② [09:35~14:45] ✅独立猎手·首板回踩5日线（低位昨纯首板+SCR>=14+近套<=15% 踩MA5企稳 · SW3）
       ③ [09:35~14:45] 🔥全天多词共振起爆（异类关键词>=2类 + 红蓝双线齐升 + 空间>=3.8% · 单日上限3只）
@@ -993,9 +995,10 @@ def scan_intraday_mainboard_hunters_v49(
     """
     if not bool(g3_gate.get("allow_open", True)):
         return []
+    in_p1_relay_win = (9 * 60 + 31 <= now_hm <= 10 * 60 + 30)
     in_allday_combat = (9 * 60 + 35 <= now_hm <= 11 * 60 + 30) or (13 * 60 <= now_hm <= 14 * 60 + 45)
     in_p2_tail = (14 * 60 + 45 <= now_hm <= 14 * 60 + 56)
-    if not (in_allday_combat or in_p2_tail):
+    if not (in_p1_relay_win or in_allday_combat or in_p2_tail):
         return []
     if len(hunter_pushed) >= 6:
         return []
@@ -1035,6 +1038,67 @@ def scan_intraday_mainboard_hunters_v49(
 
     all_ob_codes = list(dict.fromkeys(pool_codes + hunter_cands))
     ob5_map = fetch_tx_ob5_map_v497(all_ob_codes)
+
+    # -------------------------------------------------------------------------
+    # 通道 ⓪：[09:31~10:30] 🔥P1纯首板高开上攻+1.8%确认买（V49.9 6年盲测 OOS胜75.5%/大面仅12.1%）
+    # -------------------------------------------------------------------------
+    if in_p1_relay_win:
+        try:
+            _td_dt = datetime.datetime.strptime(trade_date[:10], "%Y-%m-%d")
+            _is_mon_thu = (0 <= _td_dt.weekday() <= 3)
+        except Exception:
+            _is_mon_thu = (0 <= now_bj_dt().weekday() <= 3) if "now_bj_dt" in globals() else True
+        mb_d = market_breadth if isinstance(market_breadth, dict) else {}
+        _zt_c = int(mb_d.get("zt_cnt") or mb_d.get("limit_up_cnt") or 0)
+        _dt_c = int(mb_d.get("dt_cnt") or mb_d.get("limit_down_cnt") or 0)
+        if _is_mon_thu and _zt_c >= 45 and _dt_c < 15:
+            for c in pool_codes:
+                rm = rows_by_code.get(c) or {}
+                fl = rm.get("four_lines") or {}
+                if str(fl.get("primary") or "") != "P1_ZT_LOW":
+                    continue
+                if fl.get("promoted_2b") or int(fl.get("board_cnt") or rm.get("board_cnt") or 0) >= 2:
+                    continue
+                ex_d = str(rm.get("exec_date") or "")[:10]
+                if ex_d and ex_d > trade_date:
+                    continue
+                nm = str(rm.get("name") or c)
+                ind_s = str(rm.get("real_industry") or rm.get("hy_name") or "")
+                if _is_blocked(c, nm, ind_s):
+                    continue
+                anc = anchor_map.get(c)
+                g60_p1 = v98.to_float(rm.get("gain60"), float(anc[8]) if isinstance(anc, list) and len(anc) > 8 else 99.0)
+                ov05_p1 = v98.to_float((rm.get("deep_audit") or {}).get("ov_0_5_pct"), float(anc[5]) if isinstance(anc, list) and len(anc) > 5 else 99.0)
+                if g60_p1 >= 15.0 or ov05_p1 > 15.0:
+                    continue
+                ob = ob5_map.get(c)
+                if not ob or ob["price"] <= 0 or ob["prev_close"] <= 0 or ob["open"] <= 0:
+                    continue
+                px, prev_c, op_p, low_p = ob["price"], ob["prev_close"], ob["open"], ob["low"]
+                op_pct = (op_p - prev_c) / prev_c * 100.0
+                if not (1.0 <= op_pct <= 5.5):
+                    continue
+                # 若高开后砸回 <= 0% 昨收，当日永久拉黑不推（6年 OOS PF 仅 0.56）
+                if low_p <= prev_c * 1.0005 or px <= prev_c:
+                    hunter_pushed[c] = {"pattern": "P1_HIGH_OPEN_BLACKLIST", "px": round(px, 2), "hm": now_hm}
+                    continue
+                confirm_px = round(op_p * 1.018, 2)
+                max_chase_px = round(prev_c * 1.062, 2)
+                if px >= confirm_px and px <= max_chase_px:
+                    nf = v98.fetch_native_intraday_flow_fast(c, prev_c) if hasattr(v98, "fetch_native_intraday_flow_fast") else {}
+                    vwap = float((nf or {}).get("vwap") or 0.0)
+                    outer_r = float((nf or {}).get("outer_ratio") or 0.0)
+                    if (vwap <= 0 or px >= vwap) and outer_r >= 52.0:
+                        chg = (px - prev_c) / prev_c * 100.0
+                        ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
+                        hunter_pushed[c] = {"pattern": "P1_HIGH_OPEN_CONFIRM_18", "px": round(px, 2), "hm": now_hm}
+                        out_msgs.append((
+                            97,
+                            f"🔥 [P1高开+1.8%确认买] {nm}({c}) {px:.2f}({chg:+.1f}%)",
+                            f"- **V49.9 6年实证**：温热/强市(昨涨停`{_zt_c}`/跌停`{_dt_c}`)周一~四 · 低位(g60 `{g60_p1:+.1f}%`/近套 `{ov05_p1:.1f}%`) · 今开 `{op_p:.2f}`(`{op_pct:+.2f}%`) 稳站均价(`{vwap:.2f}`)并突破确认价 **`{confirm_px:.2f}`**（外盘 `{outer_r:.0f}%` · 6年OOS胜 **75.5%/大面仅12.1%**）\n"
+                            f"- **五档买单阶梯**：{ladder}\n"
+                            f"- **退出纪律**：SW3 或 WIDE_DRAGON（封涨停锁仓格局，不封次日 +3.5% 卖半 / +7% 全清，尾盘 -3% 砍）",
+                        ))
 
     # -------------------------------------------------------------------------
     # 通道 ④：[14:45~14:56] 🟢P2跳空强势·尾盘缩量(<=0.95x昨额)走低(-4%~0%)稳守MA10黄金窗（严禁P1/P3）
@@ -1431,6 +1495,7 @@ def main():
             rows_by_code=rows_by_code,
             qt_map=qt_map,
             lhb_mines=lhb_mines_v497,
+            market_breadth=mb,
         )
         pending_msgs.extend(hunter_msgs)
 

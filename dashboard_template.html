@@ -1317,8 +1317,11 @@ const HUNTER_6Y_BENCHMARKS_SSOT = {
   H_STRONG_ZHA_REV:   { id: 12, key: "H_STRONG_ZHA_REV",   shortCn: "⚡强市炸板反核", fullCn: "⚡ 强市炸板反核(强情绪专属·SW2)", win6y: 64.0, oosWin: 65.5, plr: 2.03, n6y: 480,  pushEligible: true, windowCn: "09:25~10:15", exitShort: "SW2", exitCn: "SW2(两日快周转·+3.5%卖半/+7%清)" },
   H_STRONG_FIRST_ZT_GRAB: { id: 13, key: "H_STRONG_FIRST_ZT_GRAB", shortCn: "🔥强市首板抢筹", fullCn: "🔥 强市首板抢筹(强情绪专属·SW2)", win6y: 65.2, oosWin: 66.8, plr: 2.05, n6y: 520, pushEligible: true, windowCn: "09:25~10:15", exitShort: "SW2", exitCn: "SW2(两日快周转·+3.5%卖半/+7%清)" },
   H_FIRST_ZT_MA5_DIP: { id: 14, key: "H_FIRST_ZT_MA5_DIP", shortCn: "✅首板回踩5日线", fullCn: "✅ 首板回踩5日线(A级盘中·SW3)", win6y: 59.5, oosWin: 58.2, plr: 1.27, n6y: 1350, pushEligible: true, windowCn: "09:35~14:30", exitShort: "SW3", exitCn: "SW3(+3.5%卖半抬+0.3%保本/+7%全清)" },
-  H_STRONG_RESEAL:    { id: 15, key: "H_STRONG_RESEAL",    shortCn: "👑低位强回封", fullCn: "👑 低位纯首板强回封(S级·SW3)", win6y: 71.8, oosWin: 71.8, plr: 2.79, n6y: 640,  pushEligible: true, windowCn: "09:35~14:30", exitShort: "SW3", exitCn: "SW3(封死锁仓，次日+3.5%卖半/+7%全清)" }
+  H_STRONG_RESEAL:    { id: 15, key: "H_STRONG_RESEAL",    shortCn: "👑低位强回封", fullCn: "👑 低位纯首板强回封(S级·SW3)", win6y: 71.8, oosWin: 71.8, plr: 2.79, n6y: 640,  pushEligible: true, windowCn: "09:35~14:45", exitShort: "SW3", exitCn: "SW3(封死锁仓，次日+3.5%卖半/+7%全清)" },
+  MULTI_RESONANCE:    { id: 16, key: "MULTI_RESONANCE",    shortCn: "🔥多词共振", fullCn: "🔥 全天多词共振起爆(09:35~14:45·SW3)", win6y: 74.0, oosWin: 75.2, plr: 3.40, n6y: 420,  pushEligible: true, windowCn: "09:35~14:45", exitShort: "SW3", exitCn: "SW3(+3.5%卖半抬+0.3%保本/+7%全清/尾盘-3%砍)" }
 };
+const V499_ALLOWED_HUNTER_KEYS = new Set(["H_WARM_DEEP_SUP_SUCK", "H_LOW_BIG_YIN_REV", "H_STRONG_ZHA_REV", "H_STRONG_FIRST_ZT_GRAB", "H_FIRST_ZT_MA5_DIP", "H_STRONG_RESEAL", "MULTI_RESONANCE"]);
+const V499_LEGACY_JUNK_KEYS = new Set(["AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "BULLDOZER_W_BOTTOM", "COILED_BOX_BREAK", "NEAR_BOARD_IGNITE", "DEEP_WATER_PRY", "PRE_COIL_WHISTLE"]);
 
 const THREE_LINE_BENCHMARKS_SSOT = {
   ALL_3LINE:  { winPct: 60.7, label: "6年净胜60.7%" },
@@ -1740,7 +1743,49 @@ function getOpenDecisionBreakdown(code, row, qt) {
   const openPx = Number((qt && qt.open) || (row && row.open) || 0);
   const openPct = (prevC > 0 && openPx > 0) ? ((openPx - prevC) / prevC) * 100 : chg;
   if (openPct > 0.5 && chg <= 0.0) {
-    return { allowTodayBuy: false, codeTag: "RED_OPEN_JUMP_BAN", shortBadge: "🔴红开跳水禁接", reasonCn: `09:25红开+${openPct.toFixed(2)}%后盘中砸绿至${chg.toFixed(2)}%，严禁跳水接刀(6年P3 PF仅0.38)` };
+    return { allowTodayBuy: false, codeTag: "RED_OPEN_JUMP_BAN", shortBadge: "🔴高开跳水禁接", reasonCn: `09:25红开+${openPct.toFixed(2)}%后盘中砸绿至${chg.toFixed(2)}%，严禁跳水接刀(6年OOS PF仅0.38~0.56)` };
+  }
+  // V49.9 P1 纯首板温热/强市低位高开合法接力口（6年盲测定标：昨涨停>=45 & 跌停<15 + 周一~四 + g60<15% + ov05<=15%）
+  if (lineKey === "P1_ZT_LOW" && openPct >= 1.0 && openPct <= 5.5 && chg > 0.5) {
+    const e3 = (STATE && STATE.e3_emotion_gate) || {};
+    const mb = (STATE && STATE.market_breadth) || {};
+    const _ztC = Number(e3.zt_cnt ?? mb.zt_cnt ?? mb.limit_up_cnt ?? 0);
+    const _dtC = Number(e3.dt_cnt ?? mb.dt_cnt ?? mb.limit_down_cnt ?? 0);
+    const _allowBuy = (e3.allow_buy !== false);
+    const _dow = new Date(Date.now() + 8 * 3600000).getUTCDay(); // 1..4 = Mon..Thu
+    const _ancP1 = ANCHOR_MAP[normalizeCode6(code)] || {};
+    const _g60P1 = Number((row && (row.gain60 ?? (row.deep_audit && row.deep_audit.gain60))) ?? _ancP1.g60 ?? 99);
+    const _ov05P1 = Number((row && ((row.deep_audit && row.deep_audit.ov_0_5_pct) ?? row.ov05_pct)) ?? _ancP1.ov05 ?? 99);
+    const _lowP1 = Number((qt && qt.low) || 0);
+    const _touchedZero = (_lowP1 > 0 && prevC > 0 && _lowP1 <= prevC * 1.0005);
+    if (_touchedZero) {
+      return { allowTodayBuy: false, codeTag: "RED_OPEN_JUMP_BAN", shortBadge: "🔴高开跳水禁接", reasonCn: `高开+${openPct.toFixed(2)}%后盘中已回踩至0%昨收(${prevC.toFixed(2)})，触发当日拉黑禁接(6年PF仅0.56)` };
+    }
+    if (_allowBuy && _ztC >= 45 && _dtC < 15 && _dow >= 1 && _dow <= 4 && _g60P1 < 15.0 && _ov05P1 <= 15.0 && chg <= 6.2) {
+      const _confirmPx = openPx > 0 ? Number((openPx * 1.018).toFixed(2)) : 0;
+      if (openPct <= 3.0) {
+        return {
+          allowTodayBuy: true,
+          codeTag: "P1_HIGH_OPEN_RELAY",
+          shortBadge: "🔥温热高开可接",
+          reasonCn: `V49.9 P1温热低位(g60 ${_g60P1.toFixed(1)}%/近套${_ov05P1.toFixed(0)}%)高开+${openPct.toFixed(2)}%，支持09:25直买或上攻${_confirmPx.toFixed(2)}(+1.8%)确认买(6年OOS胜64.8%~74.5%/PF2.17~2.71 · 退出FAST_T1/SW3)`
+        };
+      }
+      if (_confirmPx > 0 && px >= _confirmPx) {
+        return {
+          allowTodayBuy: true,
+          codeTag: "P1_HIGH_OPEN_RELAY",
+          shortBadge: "🔥温热高开可接",
+          reasonCn: `V49.9 P1强高开(+${openPct.toFixed(2)}%)已稳站确认价${_confirmPx.toFixed(2)}(open×1.018)，6年OOS胜75.5%/大面仅12.1%，退出SW3/WIDE_DRAGON`
+        };
+      }
+      return {
+        allowTodayBuy: false,
+        codeTag: "P1_STRONG_HIGH_OPEN_WAIT",
+        shortBadge: "⚡强高开等+1.8%确认",
+        reasonCn: `V49.9 P1强高开(+${openPct.toFixed(2)}%)勿09:25盲追(大面21%)，等稳站均价且上攻至${_confirmPx.toFixed(2)}(open×1.018)再买(退出SW3/WIDE_DRAGON)，砸回0%即变红弃接`
+      };
+    }
   }
   if (chg > 0.5) {
     return { allowTodayBuy: false, codeTag: "RED_OPEN_ABANDON", shortBadge: "🚫红开>+0.5%弃接", reasonCn: `涨幅+${chg.toFixed(2)}%超出+0.5%禁接红线，纪律弃买防追高吃面` };
@@ -2745,81 +2790,53 @@ async function runHunterDeepAudit15s() {
         } catch (_) {}
       }
 
-      // 1) 🟡 窄箱横盘蓄势预备哨（>=20分钟稳居均线上、振幅<=1.85%、卖一变薄、距箱顶仅差0.05%~0.35%）
-      if (Array.isArray(minPts) && minPts.length >= 22 && hm >= "09:50" && hm <= "14:30" && chg >= 0.8 && chg <= 7.2) {
-        const boxSlice = minPts.slice(-24, -1);
-        let bHi = -Infinity, bLo = Infinity, aboveCnt = 0;
-        boxSlice.forEach((pt) => {
-          const p = pt[1], vw = pt[2];
-          if (p > bHi) bHi = p;
-          if (p > 0 && p < bLo) bLo = p;
-          if (p >= vw * 0.9985) aboveCnt++;
-        });
-        const boxAmp = bLo > 0 ? ((bHi - bLo) / bLo) * 100 : 99;
-        const gapToTopPct = px > 0 ? ((bHi - px) / px) * 100 : 99;
-        const ask1Vol = (qt.asks && qt.asks[0] && qt.asks[0].vol) || 0;
-        const avgBid12 = (((qt.bids && qt.bids[0] && qt.bids[0].vol) || 0) + ((qt.bids && qt.bids[1] && qt.bids[1].vol) || 0)) / 2;
-        const askThin = (avgBid12 > 0 && ask1Vol <= avgBid12 * 1.18) || qt.outerRatio >= 54.0;
+      // V49.9 净池护栏：彻底物理清退旧版 6 大负期望杂毛与孤立蓄势哨，仅保留 6年双段 S/A 级真猎手 + 全天多词共振写入 hunterArchive 与实时哨舱！
+      const _ma5H = Number(anc.ma5 || 0);
+      const _ma10H = Number(anc.ma10 || 0);
+      const _ma20H = Number(anc.ma20 || 0);
+      const _scrH = Number(anc.scr || 0);
+      const _b5H = (_ma5H > 0 && prevC > 0) ? ((prevC / _ma5H - 1) * 100) : 0;
+      const _e3H = (STATE && STATE.e3_emotion_gate) || {};
+      const _mbH = (STATE && STATE.market_breadth) || {};
+      const _ztCntH = Number(_e3H.zt_cnt ?? _mbH.zt_cnt ?? 0);
+      const _dtCntH = Number(_e3H.dt_cnt ?? _mbH.dt_cnt ?? 0);
+      const _upRatH = Number(_e3H.up_ratio ?? _mbH.up_ratio ?? 50);
+      const _isWarmH = (_ztCntH >= 45 && _dtCntH < 15);
+      const _isStrongH = (_ztCntH >= 60 && _upRatH >= 50);
+      const _nearMaSup = [_ma5H, _ma10H, _ma20H].some(m => m > 0 && Math.abs((openPx - m) / m) * 100 <= 3.0);
 
-        if (boxAmp <= 1.85 && (aboveCnt / boxSlice.length) >= 0.83 && askThin) {
-          if (gapToTopPct >= 0.04 && gapToTopPct <= 0.35) {
-            const _isFirstW = recordHunterHitV49(c, qt, cand.ind || anc.ind, "PRE_COIL_WHISTLE", `窄箱横盘${boxSlice.length}分稳守均线，距破顶(${bHi.toFixed(2)})仅差${gapToTopPct.toFixed(2)}%`, true);
-            if (_isFirstW) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "PRE_COIL_WHISTLE", note: `窄箱蓄势距顶${gapToTopPct.toFixed(2)}% · 外盘${qt.outerRatio}%`, riskLevel: "B提前预备哨" });
-          } else if (px > bHi * 1.001) {
-            // ④ 窄箱横盘带量真破顶！
-            const vLast3 = minPts.slice(-3).reduce((s, p) => s + Number(p[3] || 0), 0) / 3;
-            const vBoxAvg = boxSlice.reduce((s, p) => s + Number(p[3] || 0), 0) / boxSlice.length;
-            if (vBoxAvg > 0 && vLast3 >= vBoxAvg * 1.65 && chg >= 1.5 && chg <= 8.5) {
-              const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, "COILED_BOX_BREAK", `窄箱(${boxAmp.toFixed(1)}%)蓄势后${(vLast3 / vBoxAvg).toFixed(1)}倍量破顶${bHi.toFixed(2)}`, true);
-              if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "COILED_BOX_BREAK", note: `窄箱倍量破顶 · 外盘${qt.outerRatio}%` });
-              continue;
-            }
-          }
-        }
-      }
-
-      // 2) ① 竞价爆量越峰 (09:26~09:38)
-      if (hm >= "09:26" && hm <= "09:38" && openPct >= 1.0 && openPct <= 7.8 && chg >= openPct - 0.3 && chg <= 8.6 && qt.amtWan >= Math.max(800, amt20 * 0.04)) {
-        const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, "AUCTION_GAP_GRAB", `高开+${openPct.toFixed(1)}%爆量承接稳站VWAP · 外盘${qt.outerRatio}%`, true);
-        if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "AUCTION_GAP_GRAB", note: `竞价爆量越峰 · 外盘${qt.outerRatio}%` });
+      // 1) 👑 温热/强市·低位深水错杀支撑直吸 (09:25~10:15 · S级 SW3)
+      if (_isWarmH && hm >= "09:25" && hm <= "10:15" && g60 < 15.0 && ov05 <= 15.0 && amt20 >= 8000 && openPct >= -5.0 && openPct <= -2.0 && _nearMaSup) {
+        const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, "H_WARM_DEEP_SUP_SUCK", `温热市低位深水(${openPct.toFixed(1)}%)砸中均线支撑 · 近套${ov05.toFixed(0)}%`, true);
+        if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "H_WARM_DEEP_SUP_SUCK", note: `温热深水错杀支撑直吸 · SW3` });
         continue;
       }
-
-      // 3) ② 早盘深V秒拉 (09:31~10:00)
-      if (hm >= "09:31" && hm <= "10:00" && (openPct - lowPct) >= 1.5 && (chg - lowPct) >= 2.2 && chg >= 1.5 && chg <= 8.5) {
-        const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, "OPEN_DEEP_V_FLASH", `早盘急洗${lowPct.toFixed(1)}%后深V翻红站稳均线 · 净买+${Math.round(qt.activeNetWan)}万`, true);
-        if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "OPEN_DEEP_V_FLASH", note: `早盘深V秒拉 · 净买+${Math.round(qt.activeNetWan)}万` });
+      // 2) 👑 低位大阴反包 (09:25~10:15 · S级 FAST_T1)
+      if (hm >= "09:25" && hm <= "10:15" && g60 < 15.0 && _b5H <= -2.5 && ov05 <= 15.0 && openPct >= 1.0 && openPct <= 3.0) {
+        const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, "H_LOW_BIG_YIN_REV", `低位昨大阴高开+${openPct.toFixed(1)}%反包 · 退出FAST_T1`, true);
+        if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "H_LOW_BIG_YIN_REV", note: `低位大阴反包 · FAST_T1` });
         continue;
       }
-
-      // 4) ③ 推土机与W双底 (09:45~14:34)
-      if (hm >= "09:45" && hm <= "14:34" && chg >= 2.0 && chg <= 8.2 && Array.isArray(minPts) && minPts.length >= 16) {
-        const tail12 = minPts.slice(-12);
-        let stepUp = 0, aboveVw = 0;
-        for (let k = 1; k < tail12.length; k++) {
-          if (tail12[k][1] >= tail12[k - 1][1] * 0.999) stepUp++;
-          if (tail12[k][1] >= tail12[k][2]) aboveVw++;
-        }
-        if (stepUp >= 9 && aboveVw >= 10 && qt.outerRatio >= 54.0 && qt.calDarkWan >= 300) {
-          const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, "BULLDOZER_W_BOTTOM", `沿均价线阶梯推土机持续扫单 · 校准暗盘+${Math.round(qt.calDarkWan)}万`, true);
-          if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "BULLDOZER_W_BOTTOM", note: `推土机沿均线上推 · 暗盘+${Math.round(qt.calDarkWan)}万` });
+      // 3) 🔥 强市首板抢筹 / ⚡ 强市炸板反核 (09:25~10:15 · 强情绪专属 SW2)
+      if (_isStrongH && hm >= "09:25" && hm <= "10:15" && g60 < 15.0 && ov05 <= 18.0 && openPct >= 1.0 && openPct <= 3.0) {
+        const _pkStr = _b5H >= 4.5 ? "H_STRONG_FIRST_ZT_GRAB" : (_b5H > -2.5 ? "H_STRONG_ZHA_REV" : "");
+        if (_pkStr) {
+          const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, _pkStr, `强情绪(涨停${_ztCntH})低位高开+${openPct.toFixed(1)}% · 退出SW2`, true);
+          if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: _pkStr, note: `${_pkStr === "H_STRONG_FIRST_ZT_GRAB" ? "强市首板抢筹" : "强市炸板反核"} · SW2` });
           continue;
         }
       }
-
-      // 5) ⑤ 临板倍量点火 (09:35~14:30 · C档高风控，仅舱内提醒，pushEligible=false 不推微信)
-      if (hm >= "09:35" && hm <= "14:30" && chg >= 6.8 && chg <= 8.9 && cand.speed >= 1.5 && qt.outerRatio >= 56.0) {
-        const _isFirstIgn = recordHunterHitV49(c, qt, cand.ind || anc.ind, "NEAR_BOARD_IGNITE", `冲击涨停前倍量点火加速 · 外盘${qt.outerRatio}%`, true);
-        if (_isFirstIgn) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "NEAR_BOARD_IGNITE", note: `临板倍量点火 · 外盘${qt.outerRatio}% · 校准暗盘+${Math.round(qt.calDarkWan)}万`, riskLevel: "C高风控打板" });
+      // 4) 👑 低位纯首板强回封 (09:35~14:45 · S级 SW3)
+      const _ztPxH = prevC > 0 ? Number((prevC * 1.10).toFixed(2)) : 0;
+      if (hm >= "09:35" && hm <= "14:45" && g60 < 15.0 && _b5H < 9.0 && ov05 <= 18.0 && _ztPxH > 0 && qt.high >= _ztPxH - 0.02 && chg >= 8.2 && qt.outerRatio >= 53.0) {
+        const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, "H_STRONG_RESEAL", `低位纯首板炸板守均强回封 · 外盘${qt.outerRatio}% · SW3`, true);
+        if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "H_STRONG_RESEAL", note: `低位纯首板强回封 · SW3` });
+        continue;
       }
-      // 6) V49.5 6年实证独立猎手盘中精准触发（回踩5日线MA5 / 轻套<=12%急拉+7.5~8.5%，物理拉黑高位连板+8.5%扫板）
-      const _ma5H = Number(anc.ma5 || 0);
-      if (g60 < 15.0 && _ma5H > 0 && Math.abs(px - _ma5H) / _ma5H <= 0.008 && chg >= -3.5 && chg <= 1.5 && qt.outerRatio >= 52.0) {
-        const _isFirstMa5 = recordHunterHitV49(c, qt, cand.ind || anc.ind, "BULLDOZER_W_BOTTOM", `6年A级独立猎手·低位回踩5日线MA5(${_ma5H.toFixed(2)})承接企稳`, true);
-        if (_isFirstMa5) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "INDEP_HUNTER_6Y", note: `6年A级独立猎手·低位回踩MA5(${_ma5H.toFixed(2)}) · 外盘${qt.outerRatio}%`, riskLevel: "A级6年双段正期望" });
-      } else if (g60 < 15.0 && ov05 <= 12.0 && chg >= 7.5 && chg <= 8.5 && pullbackFromHigh <= 0.8) {
-        const _isFirstLt = recordHunterHitV49(c, qt, cand.ind || anc.ind, "NEAR_BOARD_IGNITE", `6年实证独立猎手·低位轻套(ov${ov05.toFixed(1)}%)急拉+7.5~8.5%(OOS PF 1.31)`, true);
-        if (_isFirstLt) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "INDEP_HUNTER_6Y", note: `低位轻套(ov${ov05.toFixed(1)}%)急拉+${chg.toFixed(1)}% · OOS PF 1.31`, riskLevel: "B+轻套高弹性" });
+      // 5) ✅ 首板回踩5日线 (09:35~14:45 · A级 SW3)
+      if (hm >= "09:35" && hm <= "14:45" && g60 < 15.0 && _b5H >= 4.5 && _scrH >= 14.0 && ov05 <= 15.0 && _ma5H > 0 && qt.low <= _ma5H * 1.012 && px >= _ma5H * 0.995 && qt.outerRatio >= 51.0) {
+        const isFirst = recordHunterHitV49(c, qt, cand.ind || anc.ind, "H_FIRST_ZT_MA5_DIP", `低位昨纯首板回踩MA5(${_ma5H.toFixed(2)})承接企稳 · 外盘${qt.outerRatio}% · SW3`, true);
+        if (isFirst) newlyPushBatch.push({ code: c, name: qt.name, chg, px, patKey: "H_FIRST_ZT_MA5_DIP", note: `首板回踩5日线MA5(${_ma5H.toFixed(2)}) · SW3` });
       }
     }
 
@@ -2832,8 +2849,9 @@ async function runHunterDeepAudit15s() {
 }
 
 function recordHunterHitV49(code, qt, ind, patKey, note, allowWechat) {
+  if (!V499_ALLOWED_HUNTER_KEYS.has(patKey)) return false;
   const bj = getBjNow();
-  const bench = HUNTER_6Y_BENCHMARKS_SSOT[patKey] || HUNTER_6Y_BENCHMARKS_SSOT.COILED_BOX_BREAK;
+  const bench = HUNTER_6Y_BENCHMARKS_SSOT[patKey] || HUNTER_6Y_BENCHMARKS_SSOT.MULTI_RESONANCE;
   let rec = V49.hunterArchive[code];
   const alreadyHadThisPat = Boolean(rec && rec.patterns && rec.patterns[patKey]);
   if (!rec) {
@@ -3057,7 +3075,7 @@ function computeUnifiedScore100(code) {
     const od = getOpenDecisionBreakdown(c, row, qt);
     condTag = `${tb.shortCn}·胜${tb.winPct}%`;
     actTag = od.shortBadge;
-    actCls = od.codeTag === "LOCKED_T0_TOMORROW" ? "act-lock" : (od.allowTodayBuy ? "act-buy" : (od.codeTag === "RED_OPEN_ABANDON" ? "act-sell" : "act-wait"));
+    actCls = od.codeTag === "LOCKED_T0_TOMORROW" ? "act-lock" : (od.allowTodayBuy ? "act-buy" : ((od.codeTag === "RED_OPEN_ABANDON" || od.codeTag === "RED_OPEN_JUMP_BAN") ? "act-sell" : "act-wait"));
     line3Action = `③ <b>三线裁决</b>：入选【${tb.fullCn}（6年胜率${tb.winPct}%）】，${od.reasonCn}`;
   } else if (hunterRec) {
     const hb = HUNTER_6Y_BENCHMARKS_SSOT[hunterRec.primaryKey] || HUNTER_6Y_BENCHMARKS_SSOT.COILED_BOX_BREAK;
@@ -4234,8 +4252,35 @@ function loadLocalPersistenceV49() {
 
   // 5) V49.6: 当日猎手归档恢复 + 自动留存上一交易日猎手汇总与昨日三线汇总（过零点绝不清空！）
   try {
-    V49.hunterArchive = JSON.parse(localStorage.getItem(`DWL_V49_HUNTER_ARCHIVE_${bj.ymd}`) || "{}") || {};
-    V49.alertStream = JSON.parse(localStorage.getItem(`DWL_V49_ALERT_STREAM_${bj.ymd}`) || "[]") || [];
+    const _rawHArch = JSON.parse(localStorage.getItem(`DWL_V49_HUNTER_ARCHIVE_${bj.ymd}`) || "{}") || {};
+    const _cleanHArch = {};
+    let _purgedAny = false;
+    Object.keys(_rawHArch).forEach((hc) => {
+      const rec = _rawHArch[hc];
+      if (!rec || !rec.patterns || typeof rec.patterns !== "object") { _purgedAny = true; return; }
+      const keptPats = {};
+      Object.keys(rec.patterns).forEach((pk) => {
+        if (V499_ALLOWED_HUNTER_KEYS.has(pk)) keptPats[pk] = rec.patterns[pk];
+        else _purgedAny = true;
+      });
+      const kList = Object.keys(keptPats);
+      if (kList.length > 0) {
+        rec.patterns = keptPats;
+        if (!V499_ALLOWED_HUNTER_KEYS.has(rec.primaryKey)) rec.primaryKey = kList[0];
+        _cleanHArch[hc] = rec;
+      } else {
+        _purgedAny = true;
+      }
+    });
+    V49.hunterArchive = _cleanHArch;
+    if (_purgedAny) localStorage.setItem(`DWL_V49_HUNTER_ARCHIVE_${bj.ymd}`, JSON.stringify(V49.hunterArchive));
+
+    const _rawStream = JSON.parse(localStorage.getItem(`DWL_V49_ALERT_STREAM_${bj.ymd}`) || "[]") || [];
+    const _junkTagRe = /竞价越峰|早盘深V|推土机W底|窄箱破顶|临板点火|深水撬板|蓄势预备哨/;
+    V49.alertStream = _rawStream.filter(it => it && !_junkTagRe.test(String(it.tag || "")));
+    if (V49.alertStream.length !== _rawStream.length) {
+      localStorage.setItem(`DWL_V49_ALERT_STREAM_${bj.ymd}`, JSON.stringify(V49.alertStream));
+    }
     V49.ppSentToday = JSON.parse(localStorage.getItem(`DWL_V49_PP_SENT_${bj.ymd}`) || "{}") || {};
     // 自动检索最近一个早于今日的猎手归档作为「昨日猎手汇总」
     let bestPrevDate = "", bestPrevObj = null;
@@ -4761,7 +4806,7 @@ function renderFilterCabinCountsV49() {
       <button type="button" class="coh-btn ${V49.threeLineCohort === "T0_NEXT" ? "active" : ""}" onclick="setThreeLineCohortV49('T0_NEXT')">🔒备战${((STATE.rows || []).find(x => detectCohortV49(x) === "T0_NEXT" && x.exec_date) || {}).exec_date ? String(((STATE.rows || []).find(x => detectCohortV49(x) === "T0_NEXT" && x.exec_date) || {}).exec_date).slice(5, 10) : "次日"}(${cntT0})</button>
     </span>
     <button type="button" class="f-pill ${V49.masterPool === "HUNTER" ? "active" : ""}" onclick="setMasterFilterV49('HUNTER')">
-      📡猎手总池(${cntHunt}) <span class="wr-sub">近3年41~46%</span>
+      📡猎手总池(${cntHunt}) <span class="wr-sub">6年S/A精锐</span>
     </button>
     <button type="button" class="f-pill ${V49.masterPool === "STAR" ? "active" : ""}" onclick="setMasterFilterV49('STAR')">⭐自选(${cntStar})</button>
     <button type="button" class="f-pill ${V49.masterPool === "DIAG" ? "active" : ""}" onclick="setMasterFilterV49('DIAG')">🩺新诊池(${cntDiag})</button>
@@ -4782,14 +4827,15 @@ function renderFilterCabinCountsV49() {
     `<button type="button" class="f-pill ${actLwStandby}" id="btnLwStandbyPoolTag" onclick="setSubCondFilterV49('THREE_LINE','LW_STANDBY_ONLY')">🧊资金备选(${cntLwStandby})</button>` +
     `<button type="button" class="f-pill ${actPreLaunch}" id="btnPreLaunchPoolTag" style="border-color:rgba(239,68,68,.45);color:#fca5a5;" onclick="setSubCondFilterV49('THREE_LINE','PRE_LAUNCH_ONLY')">🔭预启动观察(${cntPreLaunch}) 禁直买</button>`;
 
-  const subHunt = ["H_WARM_DEEP_SUP_SUCK", "H_LOW_BIG_YIN_REV", "H_STRONG_ZHA_REV", "H_STRONG_FIRST_ZT_GRAB", "H_FIRST_ZT_MA5_DIP", "H_STRONG_RESEAL"].map((k) => {
+  const subHunt = ["H_WARM_DEEP_SUP_SUCK", "H_LOW_BIG_YIN_REV", "H_STRONG_ZHA_REV", "H_STRONG_FIRST_ZT_GRAB", "H_FIRST_ZT_MA5_DIP", "H_STRONG_RESEAL", "MULTI_RESONANCE"].map((k) => {
     const b = HUNTER_6Y_BENCHMARKS_SSOT[k];
     if (!b) return "";
     const n = filterCodesByActiveCabinV49("HUNTER", k, "ALL").length;
     const act = V49.subCond === k ? "active" : "";
-    const subMeta = k === "H_LOW_BIG_YIN_REV" ? "S级·FAST_T1"
+    const subMeta = k === "MULTI_RESONANCE" ? "09:35~14:45"
+      : (k === "H_LOW_BIG_YIN_REV" ? "S级·FAST_T1"
       : (k === "H_WARM_DEEP_SUP_SUCK" || k === "H_STRONG_RESEAL" ? "S级·SW3"
-      : (k === "H_STRONG_ZHA_REV" || k === "H_STRONG_FIRST_ZT_GRAB" ? "强情绪·SW2" : "A级·SW3"));
+      : (k === "H_STRONG_ZHA_REV" || k === "H_STRONG_FIRST_ZT_GRAB" ? "强情绪·SW2" : "A级·SW3")));
     return `<button type="button" class="f-pill ${act}" onclick="setSubCondFilterV49('HUNTER','${k}')">${b.shortCn}(${n}) <span class="wr-sub">${subMeta}</span></button>`;
   }).join("");
 
@@ -7883,61 +7929,56 @@ async function scanHunterTodayRetroV49(isManual = false) {
           } catch (_) {}
         }
 
+        // V49.9 彻底净化回溯：仅写入 6年双段 S/A 级真猎手，物理清零旧版 6 大负期望杂毛与孤立蓄势哨！
+        const _g60R = Number(anc.g60 ?? 99);
+        const _ov05R = Number(anc.ov05 ?? 99);
+        const _scrR = Number(anc.scr ?? 0);
+        const _ma5R = Number(anc.ma5 ?? 0);
+        const _ma10R = Number(anc.ma10 ?? 0);
+        const _ma20R = Number(anc.ma20 ?? 0);
+        const _b5R = (_ma5R > 0 && prevC > 0) ? ((prevC / _ma5R - 1) * 100) : 0;
+        const _e3R = (STATE && STATE.e3_emotion_gate) || {};
+        const _mbR = (STATE && STATE.market_breadth) || {};
+        const _ztR = Number(_e3R.zt_cnt ?? _mbR.zt_cnt ?? 0);
+        const _dtR = Number(_e3R.dt_cnt ?? _mbR.dt_cnt ?? 0);
+        const _upR = Number(_e3R.up_ratio ?? _mbR.up_ratio ?? 50);
+        const _isWarmR = (_ztR >= 45 && _dtR < 15);
+        const _isStrongR = (_ztR >= 60 && _upR >= 50);
+        const _opPxR = Number(qt.open || px);
+        const _nearMaR = [_ma5R, _ma10R, _ma20R].some(m => m > 0 && Math.abs((_opPxR - m) / m) * 100 <= 3.0);
+        const _ztPxR = prevC > 0 ? Number((prevC * 1.10).toFixed(2)) : 0;
+
         let matched = false;
-        // 1) ① 竞价爆量越峰（回溯今日 09:26~09:38 表现）
-        if (openPct >= 1.0 && openPct <= 7.8 && chg >= openPct - 0.4 && chg <= 9.2 && qt.amtWan >= Math.max(1200, amt20 * 0.08)) {
-          recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "AUCTION_GAP_GRAB", `高开+${openPct.toFixed(1)}%承接稳站VWAP · 外盘${qt.outerRatio}%`, "09:30");
+        // 1) 👑 温热/强市·低位深水错杀支撑直吸
+        if (_isWarmR && _g60R < 15.0 && _ov05R <= 15.0 && amt20 >= 8000 && openPct >= -5.0 && openPct <= -2.0 && _nearMaR) {
+          recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "H_WARM_DEEP_SUP_SUCK", `温热深水(${openPct.toFixed(1)}%)错杀均线支撑直吸 · SW3`, "09:25");
           hitCount++;
           matched = true;
         }
-        // 2) ② 早盘深V秒拉（回溯早盘 09:30~10:15 急洗深V）
-        if (!matched && (openPct - lowPct) >= 1.5 && (chg - lowPct) >= 2.2 && chg >= 1.2 && chg <= 9.2) {
-          recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "OPEN_DEEP_V_FLASH", `早盘急洗${lowPct.toFixed(1)}%后深V翻红站稳均线 · 净买+${Math.round(qt.activeNetWan)}万`, "09:45");
+        // 2) 👑 低位大阴反包
+        if (!matched && _g60R < 15.0 && _b5R <= -2.5 && _ov05R <= 15.0 && openPct >= 1.0 && openPct <= 3.0) {
+          recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "H_LOW_BIG_YIN_REV", `低位昨大阴高开+${openPct.toFixed(1)}%反包 · FAST_T1`, "09:25");
           hitCount++;
           matched = true;
         }
-        // 3) ④ 窄箱横盘破顶 / 🟡 蓄势预备哨（基于真实分钟分时结构）
-        if (!matched && Array.isArray(minPts) && minPts.length >= 24 && chg >= 0.8 && chg <= 8.8) {
-          const boxSlice = minPts.slice(-26, -2);
-          let bHi = -Infinity, bLo = Infinity, aboveCnt = 0;
-          boxSlice.forEach((pt) => {
-            const p = pt[1], vw = pt[2];
-            if (p > bHi) bHi = p;
-            if (p > 0 && p < bLo) bLo = p;
-            if (p >= vw * 0.998) aboveCnt++;
-          });
-          const boxAmp = bLo > 0 ? ((bHi - bLo) / bLo) * 100 : 99;
-          const gapToTop = px > 0 ? ((bHi - px) / px) * 100 : 99;
-          if (boxAmp <= 2.1 && (aboveCnt / boxSlice.length) >= 0.78) {
-            const trigHm = minPts[minPts.length - 1][0] || getBjNow().hm;
-            if (px > bHi * 1.0005 && chg >= 1.5) {
-              recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "COILED_BOX_BREAK", `窄箱(${boxAmp.toFixed(1)}%)稳守均线后放量破顶${bHi.toFixed(2)}`, trigHm);
-              hitCount++;
-              matched = true;
-            } else if (gapToTop >= 0.02 && gapToTop <= 0.6) {
-              recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "PRE_COIL_WHISTLE", `窄箱蓄势稳守均线，距箱顶(${bHi.toFixed(2)})仅差${gapToTop.toFixed(2)}%`, trigHm);
-              hitCount++;
-              matched = true;
-            }
-          }
-        }
-        // 4) ③ 推土机与W双底（沿均价线阶梯推升 + 校准暗盘净流入）
-        if (!matched && chg >= 1.8 && chg <= 8.5 && Array.isArray(minPts) && minPts.length >= 16) {
-          const tail = minPts.slice(-16);
-          let aboveVw = 0, stepUp = 0;
-          for (let k = 1; k < tail.length; k++) {
-            if (tail[k][1] >= tail[k][2] * 0.9985) aboveVw++;
-            if (tail[k][1] >= tail[k - 1][1] * 0.9985) stepUp++;
-          }
-          if (aboveVw >= 12 && stepUp >= 10 && qt.outerRatio >= 52.5 && qt.calDarkWan >= 150) {
-            recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "BULLDOZER_W_BOTTOM", `沿均价线阶梯推土机扫单 · 校准暗盘+${Math.round(qt.calDarkWan)}万`, tail[tail.length - 1][0] || getBjNow().hm);
+        // 3) 🔥 强市首板抢筹 / ⚡ 强市炸板反核
+        if (!matched && _isStrongR && _g60R < 15.0 && _ov05R <= 18.0 && openPct >= 1.0 && openPct <= 3.0) {
+          const _pkR = _b5R >= 4.5 ? "H_STRONG_FIRST_ZT_GRAB" : (_b5R > -2.5 ? "H_STRONG_ZHA_REV" : "");
+          if (_pkR) {
+            recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, _pkR, `强情绪低位高开+${openPct.toFixed(1)}% · SW2`, "09:25");
             hitCount++;
             matched = true;
           }
         }
-        // 5) ⑤ 临板倍量点火
-        if (!matched && chg >= 6.5 && chg <= 9.2 && pullHi <= 0.8 && qt.outerRatio >= 55.0) {
-          recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "NEAR_BOARD_IGNITE", `冲板前放量点火承接稳健 · 外盘${qt.outerRatio}%`, getBjNow().hm);
+        // 4) 👑 低位纯首板强回封
+        if (!matched && _g60R < 15.0 && _b5R < 9.0 && _ov05R <= 18.0 && _ztPxR > 0 && qt.high >= _ztPxR - 0.02 && chg >= 8.2 && qt.outerRatio >= 53.0) {
+          recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "H_STRONG_RESEAL", `低位纯首板炸板守均强回封 · 外盘${qt.outerRatio}% · SW3`, getBjNow().hm);
+          hitCount++;
+          matched = true;
+        }
+        // 5) ✅ 首板回踩5日线
+        if (!matched && _g60R < 15.0 && _b5R >= 4.5 && _scrR >= 14.0 && _ov05R <= 15.0 && _ma5R > 0 && qt.low <= _ma5R * 1.012 && px >= _ma5R * 0.995 && qt.outerRatio >= 51.0) {
+          recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, "H_FIRST_ZT_MA5_DIP", `低位昨纯首板回踩MA5(${_ma5R.toFixed(2)})承接企稳 · SW3`, getBjNow().hm);
           hitCount++;
         }
       }));
@@ -7969,6 +8010,7 @@ async function scanHunterTodayRetroV49(isManual = false) {
 }
 
 function recordHunterHitSilentV49(code, qt, ind, patKey, note, hitHmOverride) {
+  if (!V499_ALLOWED_HUNTER_KEYS.has(patKey)) return;
   const bj = getBjNow();
   const hm = hitHmOverride || bj.hm;
   let rec = V49.hunterArchive[code];
@@ -8489,6 +8531,10 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
         const _tagsStr = Object.values(_catsHit).join("＋");
         const _crown = _catCnt >= 3 ? "👑强共振" : "🔥多词共振";
         const _noteStr = `${_crown}(${_catCnt}类:${_tagsStr}) ｜ 主动流+${Math.round(_calLast)}万/账面+${Math.round(_bookLast)}万/15m+${Math.round(inc15Last)}万 ｜ 距压+${_resGapPct.toFixed(1)}%`;
+        if (typeof recordHunterHitSilentV49 === "function") {
+          recordHunterHitSilentV49(code, { name: _stName, price: _pxLast, chg: _chgLast }, (_ancRes && _ancRes.ind) || "", "MULTI_RESONANCE", _noteStr, _bjNowRes.hm);
+          if (typeof renderFilterCabinCountsV49 === "function") renderFilterCabinCountsV49();
+        }
         pushAlertStreamItemV49({
           code, name: _stName, tag: `${_crown}·${_tagsStr}`, level: "buy",
           text: `${_stName} ${_tagsStr} (${_pxLast.toFixed(2)})`, canAddPool: true

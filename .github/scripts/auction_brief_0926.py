@@ -660,30 +660,30 @@ def scan_independent_hunters_0925(
             ind_s = str(arr[fidx["ind"]]) if "ind" in fidx and len(arr) > fidx["ind"] else ""
             cands_map[ac] = {
                 "code": ac, "name": nm_q or ac, "ind": ind_s,
-                "price": q["price"], "open": q["open"], "prev_close": q["prev_close"],
-                "open_pct": op_pct, "tx_q": q,
+                "price": q["price"], "open": q["open"], "open_px": q["open"],
+                "prev_close": q["prev_close"], "prev_c": q["prev_close"],
+                "open_pct": round(op_pct, 2), "vr": _sf(q.get("vr"), 0.0), "tx_q": q,
             }
             cands.append(cands_map[ac])
     # 东财 push2 仅作可选补充（即使全面熔断也绝不影响全市场 300 只高活跃主板种子扫描）
     try:
         for x in fetch_em_auction_candidates_0925(max_n=40):
             if x["code"] not in cands_map:
+                x.setdefault("open_px", _sf(x.get("open"), 0.0))
+                x.setdefault("prev_c", _sf(x.get("prev_close"), 0.0))
+                x.setdefault("vr", 0.0)
                 cands_map[x["code"]] = x
                 cands.append(x)
     except Exception:
         pass
-    if False:  # 保留下游字段结构兼容
-        for _, ac in []:
-            if True:
-                cands.append({
-                    "code": ac, "name": q["name"], "prev_c": q["prev_close"],
-                    "open_px": q["open"], "open_pct": round(op_pct, 2), "vr": 0.0, "ind": ind_s,
-                })
 
     if not cands:
         return []
 
-    tx_map = fetch_tx_quotes([x["code"] for x in cands[:140]])
+    need_tx = [x["code"] for x in cands[:140] if x["code"] not in qmap]
+    tx_map = dict(qmap)
+    if need_tx:
+        tx_map.update(fetch_tx_quotes(need_tx))
     hits: list[tuple[float, str]] = []
 
     for it in cands[:140]:
@@ -698,10 +698,12 @@ def scan_independent_hunters_0925(
         ma5 = _af(arr, "ma5", 0.0)
         ma10 = _af(arr, "ma10", 0.0)
         ma20 = _af(arr, "ma20", 0.0)
-        prev_c = it["prev_c"]
-        open_px = it["open_px"]
-        open_pct = it["open_pct"]
-        ind_str = it["ind"] or (str(arr[fidx["ind"]]) if "ind" in fidx and len(arr) > fidx["ind"] else "")
+        prev_c = _sf(it.get("prev_c"), _sf(it.get("prev_close"), 0.0))
+        open_px = _sf(it.get("open_px"), _sf(it.get("open"), 0.0))
+        open_pct = _sf(it.get("open_pct"), ((open_px - prev_c) / prev_c * 100.0) if (prev_c > 0 and open_px > 0) else 0.0)
+        if prev_c <= 0 or open_px <= 0:
+            continue
+        ind_str = str(it.get("ind") or (arr[fidx["ind"]] if "ind" in fidx and len(arr) > fidx["ind"] else ""))
 
         if g60 >= 15.0 or amt20 < 6000 or open_pct > 3.5 or open_pct < -5.2:
             continue
@@ -764,7 +766,8 @@ def scan_independent_hunters_0925(
             continue
         ob5_ladder = format_ob5_buy_ladder_0926(q, target_px=target_buy_px)
         cat_tag = f" {nv['pos_badge']}" if nv["pos_hit"] else ""
-        vr_str = f"量比{it['vr']:.1f}" if it["vr"] > 0 else ""
+        _vr_val = _sf(it.get("vr"), 0.0)
+        vr_str = f"量比{_vr_val:.1f}" if _vr_val > 0 else ""
         line = (
             f"- 🎯 **{it['name']} (`{code}`)** [{recipe}]{cat_tag}\n"
             f"  - 竞价：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 60日涨{g60:+.1f}% ｜ 近套{ov05:.1f}% ｜ 20日均额{amt20/10000:.2f}亿 ｜ {ind_str} {vr_str}\n"
@@ -855,8 +858,18 @@ def run_auction_brief() -> int:
         sh_open_pct = (sh_q["open"] - sh_q["prev_close"]) / sh_q["prev_close"] * 100.0
 
     green_hits = []
+    p1_relay_hits = []
     pullback_demoted = []
     banned_list = []
+
+    # V49.9 P1 高开合法接力口市场前提：温热/强情绪市(昨涨停>=45 & 跌停<15 & 非M1+高潮第3天) + 周一至周四
+    is_mon_thu = (0 <= now_dt.weekday() <= 3)
+    p1_relay_mkt_ok = bool(
+        is_mon_thu
+        and e3_gate.get("allow_buy", True)
+        and int(e3_gate.get("zt_cnt", 0)) >= 45
+        and int(e3_gate.get("dt_cnt", 0)) < 15
+    )
 
     for r in candidates:
         code = str(r.get("code", ""))
@@ -918,7 +931,7 @@ def run_auction_brief() -> int:
         tag_str = (" " + " ".join(tags)) if tags else ""
 
         ob5_ladder = format_ob5_buy_ladder_0926(q, target_px=ref_buy)
-        p2_micro_note = " ｜ 🟡P2微绿平开(-1.0%~+0.5%)控仓可选(6年大面仅7%)" if (line_key == "P2_GAP_K3" and -1.0 <= open_pct <= 0.5) else ""
+        p2_micro_note = " ｜ 🟡P2微绿平开(-1.0%~+0.5%)控仓可选(6年大面仅7%)" if (primary == "P2_GAP_K3" and -1.0 <= open_pct <= 0.5) else ""
         item_line = (
             f"**{name} (`{code}`)** [{badge} · {score}分]{tag_str}{p2_micro_note}\n"
             f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 昨收 {prev_c:.2f} ｜ 纯竞价带 **{buy_lo:.2f}~{buy_hi:.2f}**\n"
@@ -927,12 +940,42 @@ def run_auction_brief() -> int:
             f"  - 纪律尺：挂限价买 **{ref_buy:.2f}** ｜ 次日卖半 **{split_px:.2f}**(+3.5%) ｜ 机械全清 **{full_tp_px:.2f}**(+7%) ｜ 低开<-3%破开盘-0.5%提前砍 ｜ 尾盘损 **{stop_px:.2f}**(-3%) ｜ 核损 {nuke_px:.2f}"
         )
 
-        if open_pct > max_open_gap:
+        # V49.9 P1 纯首板高开合法接力口判定（6年盲测定标）
+        p1_relay_eligible = bool(
+            primary == "P1_ZT_LOW"
+            and p1_relay_mkt_ok
+            and g60_v < 15.0
+            and ov05 <= 15.0
+            and (not lhb_m)
+            and (not ob_red)
+            and (not nv_3l["hard_neg"])
+            and (1.0 <= open_pct <= 5.5)
+        )
+
+        if p1_relay_eligible:
+            confirm_px = round(open_px * 1.018, 2)
+            max_chase_px = round(prev_c * 1.062, 2)
+            ob5_relay = format_ob5_buy_ladder_0926(q, target_px=(open_px if open_pct <= 3.0 else confirm_px))
+            if open_pct <= 3.0:
+                p1_relay_hits.append(
+                    f"- 🔥 **[P1高开合法接力口·+1%~+3%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
+                    f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 低位g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 `{confirm_px:.2f}`(+1.8%)\n"
+                    f"  - 操作口诀：**09:25 竞价直买**（6年167笔 OOS胜64.8%~74.5%/PF2.17~2.71，退出 FAST_T1 或 SW3），或等开盘后稳站均价上攻至 **`{confirm_px:.2f}`** (+1.8%确认买，大面压至13%)；砸回0%({prev_c:.2f})禁接\n"
+                    f"  - 挂单阶梯：{ob5_relay} ｜ 盘口体检：{ob_diag}"
+                )
+            else:
+                p1_relay_hits.append(
+                    f"- ⚡ **[P1强高开等+1.8%确认·+3%~+5.5%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
+                    f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 低位g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 **`{confirm_px:.2f}`** (追高上限 `{max_chase_px:.2f}`)\n"
+                    f"  - 操作口诀：**勿09:25盲追(大面21%)**，等开盘后稳站均价且上攻至 **`{confirm_px:.2f}`** (`open×1.018`) 再买（6年 OOS胜75.5%/封板41.4%/大面仅12.1%，退出 SW3 或 WIDE_DRAGON）；云端盘中守护将同步盯盘直推；砸回0%({prev_c:.2f})永久拉黑禁接\n"
+                    f"  - 挂单阶梯：{ob5_relay} ｜ 盘口体检：{ob_diag}"
+                )
+        elif open_pct > max_open_gap:
             banned_list.append(
                 f"- 🚫 **{name} (`{code}`)** [{badge}]：开盘 **{open_pct:+.2f}%** > +{max_open_gap:.1f}%，**🔴红开纪律放弃，严禁盘中跳水接刀(6年P3 PF仅0.38)**"
             )
         elif open_pct < lo_pct:
-            p2_tail_tip = " ｜ ⏳P2未进带可等 14:45 尾盘缩量守MA10云端提醒(6年OOS胜63.4%/PF1.96/大面仅3%)" if line_key == "P2_GAP_K3" else ""
+            p2_tail_tip = " ｜ ⏳P2未进带可等 14:45 尾盘缩量守MA10云端提醒(6年OOS胜63.4%/PF1.96/大面仅3%)" if primary == "P2_GAP_K3" else ""
             banned_list.append(f"- ⛔ **{name} (`{code}`)** [{badge}]：开盘 **{open_pct:+.2f}%** < {lo_pct:+.1f}% 下沿，**低开破带弃买**{p2_tail_tip}")
         elif lo_pct <= open_pct <= hi_pct:
             if lhb_m:
@@ -941,7 +984,7 @@ def run_auction_brief() -> int:
                 prefix = "- 🟠 [盘口红警慎接] " if ob_red else "- 🟢 "
                 green_hits.append(prefix + item_line)
         else:
-            if line_key == "P2_GAP_K3" and -1.0 <= open_pct <= 0.5:
+            if primary == "P2_GAP_K3" and -1.0 <= open_pct <= 0.5:
                 if lhb_m:
                     pullback_demoted.append(f"- ⚠️ **{name} (`{code}`)** [{badge}]：命中{lhb_m['badge']}，已拦截")
                 else:
@@ -950,7 +993,7 @@ def run_auction_brief() -> int:
                         f"  - ⏳若早盘未进带，可静候 **14:45 尾盘缩量守MA10云端提醒**（6年SW3 OOS胜63.4%/PF1.96/大面仅3.0%）"
                     )
             else:
-                p2_tail_tip = " ｜ ⏳P2可等 14:45 尾盘缩量守MA10云端提醒" if line_key == "P2_GAP_K3" else " → **已降级观察，不接盘中假回踩**"
+                p2_tail_tip = " ｜ ⏳P2可等 14:45 尾盘缩量守MA10云端提醒" if primary == "P2_GAP_K3" else " → **已降级观察，不接盘中假回踩**"
                 pullback_demoted.append(
                     f"- ⚪ **{name} (`{code}`)** [{badge} · {score}分]：开盘 **{open_pct:+.2f}%**（未一步到位落进 {lo_pct:+.1f}%~{hi_pct:+.1f}%）"
                     f" ｜ 盘口：{ob_diag}{p2_tail_tip}"
@@ -959,7 +1002,8 @@ def run_auction_brief() -> int:
     mode_tag = (" 【⚠️冰点防炸·亮色放行】" if e3_gate.get("regime") == "ICE_WARN30" else "") + ("" if is_schedule else " [手动预览]")
     e3_stop_tag = "【🔴M1+停买】" if not e3_gate.get("allow_buy", True) else ("【🔥冰点破局】" if e3_gate.get("regime") == "ICE_BREAK" else "")
     sh_line = f"上证开盘 {sh_q.get('open', 0):.2f} ({sh_open_pct:+.2f}%)" if sh_q else "上证竞价读取中"
-    title = f"⏰ 09:26纯竞价秒报{e3_stop_tag}：直入带{len(green_hits)}只 / 降级回踩{len(pullback_demoted)}只{mode_tag}"
+    _relay_t = f" / P1高开接力{len(p1_relay_hits)}只" if p1_relay_hits else ""
+    title = f"⏰ 09:26纯竞价秒报{e3_stop_tag}：直入带{len(green_hits)}只{_relay_t} / 降级回踩{len(pullback_demoted)}只{mode_tag}"
 
     md_parts = [
         f"### {title}",
@@ -974,8 +1018,12 @@ def run_auction_brief() -> int:
         md_parts.append("> 🛑 **今日触发 V48.0 M1+ 情绪总闸停买（仅拦连续3日高潮或>=30家跌停股灾）**：下方标的仅供盘面观察，**严格空仓管住手即赢大盘！**\n")
 
     if green_hits:
-        md_parts.append("#### 🟢 一、纯 09:25 竞价直入带（唯一主战 · 限价挂单 0 买滑）")
+        md_parts.append("#### 🟢 一、纯 09:25 竞价直入带（主战低吸 · 限价挂单 0 买滑）")
         md_parts.extend(green_hits)
+        md_parts.append("")
+    if p1_relay_hits:
+        md_parts.append("#### 🔥 一B、P1 纯首板高开合法接力口（V49.9 6年盲测过关 · 温热周一~四低位轻套专属）")
+        md_parts.extend(p1_relay_hits)
         md_parts.append("")
     if pullback_demoted:
         md_parts.append("#### ⚪ 二、开盘未进带（盘中回踩已降级警示 · 实测含滑点负期望 -33%）")
@@ -985,7 +1033,7 @@ def run_auction_brief() -> int:
         md_parts.append("#### 🚫 三、超红线 / 破下沿按纪律弃买")
         md_parts.extend(banned_list)
         md_parts.append("")
-    if not (green_hits or pullback_demoted or banned_list):
+    if not (green_hits or p1_relay_hits or pullback_demoted or banned_list):
         md_parts.append("今日无通过防雷与2板隔离后的合规作战标的，**今日空仓管住手（系统准点在线）**。\n")
 
     md_parts.append(
@@ -1004,7 +1052,7 @@ def run_auction_brief() -> int:
     md_parts.append("")
     if indep_hits:
         title = f"{title}｜猎手秒单{len(indep_hits)}只"
-    elif not green_hits:
+    elif not (green_hits or p1_relay_hits):
         title = f"☕ 09:26 晨报·今日空仓管住手（系统准点在线）"
 
     # 附加当前在持股简报（无论当日是否有新买点，保底汇报在持股开盘状态）
@@ -1045,5 +1093,3 @@ def run_auction_brief() -> int:
 
 if __name__ == "__main__":
     sys.exit(run_auction_brief())
-
-
