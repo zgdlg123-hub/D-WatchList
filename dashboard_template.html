@@ -702,8 +702,8 @@
         <span id="m1MacroGateTxt">🟢 M1+满火力</span>
       </div>
 
-      <div class="status-pill num" id="buyClockLockPill" title="三线买点时钟锁：P1首板 10:15关窗 / P2跳空&P3起势 10:30关窗">
-        <span id="buyClockLockTxt">⏰ P1 10:15｜P2·P3 10:30</span>
+      <div class="status-pill num" id="buyClockLockPill" title="三线低吸窗(P1 10:15 / P2·P3 10:30 / P2尾盘14:45) ｜ 关键词共振&6年S/A猎手09:35~14:45全天开">
+        <span id="buyClockLockTxt">三线低吸窗 ｜ 关键词&amp;猎手全天开</span>
       </div>
 
       <div class="omni-box">
@@ -964,9 +964,9 @@
       <button class="modal-x" onclick="closeModal('wechatPushQuickModal')">✕</button>
     </div>
     <div style="display:flex;flex-direction:column;gap:9px;font-size:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--inset);padding:8px 10px;border-radius:9px;border:1px solid var(--border-sub);">
-        <span style="font-weight:900;color:var(--txt-1);">总开关（开启后命中自动直推微信）</span>
-        <button type="button" class="pill-btn gold-act" id="btnWechatMasterToggle" onclick="toggleWechatPushMasterV49()">已开启</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--inset);padding:8px 10px;border-radius:9px;border:1px solid var(--border-sub);">
+        <span style="font-weight:900;color:var(--txt-1);line-height:1.35;">网页端独立直推开关<br/><span style="font-size:10.4px;font-weight:700;color:#6ee7b7;">云端已开启全天候锁屏直推，网页端默认静默防重复，如需浏览器独立直推可手动开启</span></span>
+        <button type="button" class="pill-btn" id="btnWechatMasterToggle" onclick="toggleWechatPushMasterV49()">⚪ 仅云端推送</button>
       </div>
       <div style="display:flex;gap:6px;">
         <input type="password" id="quickPushPlusInp" class="f-inp" placeholder="PushPlus Token（多Token逗号分隔）">
@@ -980,7 +980,8 @@
         <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="NEAR_BOARD_IGNITE" onchange="saveWechatCatPrefsV49()"> 临板点火(PF0.57~0.73默认静音)</label>
         <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="DEEP_WATER_PRY" onchange="saveWechatCatPrefsV49()"> 深水撬板(PF0.57~0.73默认静音)</label>
         <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="PRE_COIL_WHISTLE" onchange="saveWechatCatPrefsV49()"> 蓄势预备哨(PF0.57~0.73默认静音)</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#6ee7b7;font-weight:700;"><input type="checkbox" data-wcat="DIP_DARK_SUCK" checked onchange="saveWechatCatPrefsV49()"> 🔥分时吸筹脉冲(暗吸/一底/二底/W双底/回踩5日·默认开)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#6ee7b7;font-weight:700;"><input type="checkbox" data-wcat="MULTI_RESONANCE" checked onchange="saveWechatCatPrefsV49()"> 🔥全天多词共振起爆(09:35~14:45·默认开)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="DIP_DARK_SUCK" onchange="saveWechatCatPrefsV49()"> 孤立单分时词(防噪音默认静音)</label>
       </div>
       <div style="font-size:10.6px;color:var(--txt-3);line-height:1.5;">
         同轮多票自动合并 1 条防刷屏，单股同信号当日冷却；在持股亏损加深 &gt;=0.8% 自动穿透冷却追报！
@@ -1722,11 +1723,12 @@ function getOpenDecisionBreakdown(code, row, qt) {
   const cohort = detectCohortV49(row);
   const cutoffHm = lineKey === "P1_ZT_LOW" ? "10:15" : "10:30";
   if (cohort === "T0_NEXT") {
+    const _exMd = String((row && row.exec_date) || "").slice(5, 10);
     return {
       allowTodayBuy: false,
       codeTag: "LOCKED_T0_TOMORROW",
-      shortBadge: "🔒明日09:25",
-      reasonCn: "今日盘中/盘后新选T0备战票，严禁今日盘中追高买入，锁定次一交易日09:25竞价核验入带。"
+      shortBadge: _exMd ? `🔒备战${_exMd}` : "🔒次日备战",
+      reasonCn: `今日盘中/盘后新选T0备战票，严禁今日盘中追高买入，锁定${_exMd || "次一交易日"} 09:25竞价核验入带。`
     };
   }
   const prevC = Number((row && (row.fl_signal_close || row.sys2_signal_close || row.prev_close)) || (qt && qt.prevClose) || 0);
@@ -1906,8 +1908,8 @@ function evalUnderwaterAntiKnife4Gates(code, qt, ancOpt, rowOpt) {
   if (e3.is_climax3 || e3.allow_buy === false) {
     return { passed: false, isFishingKnifeTrap: false, grayObserveOnly: true, pushEligible: false, badge: "🛑 M1+高潮3天总闸锁死", reason: "触发M1+连续3日高潮退潮总闸，暂停水下开仓" };
   }
-  if (getBjNow().hm >= "14:35") {
-    return { passed: false, isFishingKnifeTrap: false, grayObserveOnly: true, pushEligible: false, badge: "⏰ 14:35尾盘禁偷袭", reason: "14:35后尾盘死水拉升一票否决" };
+  if (getBjNow().hm >= "14:50") {
+    return { passed: false, isFishingKnifeTrap: false, grayObserveOnly: true, pushEligible: false, badge: "⏰ 14:50尾盘禁偷袭", reason: "14:50后最后10分钟锁防尾盘偷袭做线" };
   }
 
   // 【铁闸 2】强制过300日对数筹码峰与3.8%因果压力尺：近0~5%套牢 <=16% 且 距首压真实净空间 >=6.0%
@@ -2680,7 +2682,7 @@ async function runHunterDeepAudit15s() {
     const bj = getBjNow();
     const hm = bj.hm;
     const e3 = (STATE && STATE.e3_emotion_gate) || {};
-    if (e3.is_climax3 || hm >= "14:35") return; // 铁闸4：M1+高潮3天或14:35后不报新猎手
+    if (e3.is_climax3 || hm >= "14:50") return; // 铁闸4：M1+高潮3天或14:50后最后10分钟不报新猎手（09:35~14:45全天开放）
 
     const newlyPushBatch = [];
 
@@ -4103,18 +4105,23 @@ function isDualSwordRowV49(row) {
   return hits.length >= 2;
 }
 
-/* 严格物理隔离：昨选 T+1 (含 T2_WASH_BACKUP 洗盘替补) = 今日可低吸；今选 TODAY_T0 = 锁定明日09:25备战 */
+/* V49.8 跨日绝对日期裁决：只要 exec_date <= 今日(bjYmd) 或信号日 < 今日，一律判 T1_TODAY，绝不盲信昨晚遗留 TODAY_T0！ */
 function detectCohortV49(row) {
   if (!row) return "NONE";
+  const bjYmd = getBjNow().ymd;
+  const exDate = String(row.exec_date || "").slice(0, 10);
+  if (exDate && /^\d{4}-\d{2}-\d{2}$/.test(exDate)) {
+    return exDate > bjYmd ? "T0_NEXT" : "T1_TODAY";
+  }
+  const sigDate = String(row.fl_signal_date || row.sys2_signal_date || row.added_date || "").slice(0, 10);
+  if (sigDate && /^\d{4}-\d{2}-\d{2}$/.test(sigDate) && sigDate < bjYmd) {
+    return "T1_TODAY";
+  }
   const pc = String(row.pool_cohort || "").toUpperCase();
-  if (pc === "TODAY_T0") return "T0_NEXT";
   if (pc === "T1_ACTIVE" || pc === "YESTERDAY_T1" || pc === "T2_WASH_BACKUP" || Boolean(row.is_t1_dip_watch) || Boolean(row.sys2_t1_watch)) {
     return "T1_TODAY";
   }
-  const sigDate = String(row.fl_signal_date || row.sys2_signal_date || row.added_date || "");
-  const trdDate = String(STATE.trade_date || getBjNow().ymd);
-  if (sigDate && trdDate && sigDate < trdDate) return "T1_TODAY";
-  if (detectThreeLineKeyV49(row)) return "T0_NEXT";
+  if (pc === "TODAY_T0" || detectThreeLineKeyV49(row)) return "T0_NEXT";
   return "NONE";
 }
 
@@ -4748,10 +4755,10 @@ function renderFilterCabinCountsV49() {
     <button type="button" class="f-pill ${V49.masterPool === "THREE_LINE" ? "active" : ""}" onclick="setMasterFilterV49('THREE_LINE')">
       🎯三线总池(${cnt3L}) <span class="wr-sub">6年净胜60.7%</span>
     </button>
-    <span class="cohort-seg" title="三线今明物理硬隔离：今吸T+1为昨选今日可买；明备T0为今日新选锁定明日09:25">
+    <span class="cohort-seg" title="三线今明物理硬隔离：按绝对日期实时裁决今日操作与次日备战">
       <button type="button" class="coh-btn ${V49.threeLineCohort === "ALL" ? "active" : ""}" onclick="setThreeLineCohortV49('ALL')">全部</button>
-      <button type="button" class="coh-btn ${V49.threeLineCohort === "T1_TODAY" ? "active" : ""}" onclick="setThreeLineCohortV49('T1_TODAY')">今吸T+1(${cntT1})</button>
-      <button type="button" class="coh-btn ${V49.threeLineCohort === "T0_NEXT" ? "active" : ""}" onclick="setThreeLineCohortV49('T0_NEXT')">🔒明备T0(${cntT0})</button>
+      <button type="button" class="coh-btn ${V49.threeLineCohort === "T1_TODAY" ? "active" : ""}" onclick="setThreeLineCohortV49('T1_TODAY')">🎯今日${getBjNow().ymd.slice(5)}操作(${cntT1})</button>
+      <button type="button" class="coh-btn ${V49.threeLineCohort === "T0_NEXT" ? "active" : ""}" onclick="setThreeLineCohortV49('T0_NEXT')">🔒备战${((STATE.rows || []).find(x => detectCohortV49(x) === "T0_NEXT" && x.exec_date) || {}).exec_date ? String(((STATE.rows || []).find(x => detectCohortV49(x) === "T0_NEXT" && x.exec_date) || {}).exec_date).slice(5, 10) : "次日"}(${cntT0})</button>
     </span>
     <button type="button" class="f-pill ${V49.masterPool === "HUNTER" ? "active" : ""}" onclick="setMasterFilterV49('HUNTER')">
       📡猎手总池(${cntHunt}) <span class="wr-sub">近3年41~46%</span>
@@ -6133,9 +6140,15 @@ function updateTopClockAndMacroPillsV49() {
     } else if (bj.hm <= "10:30") {
       bcPill.className = "status-pill warn num";
       bcTxt.textContent = "🟡 P1已关窗｜P2·P3剩10:30";
+    } else if (bj.hm <= "14:45") {
+      bcPill.className = "status-pill ok num";
+      bcTxt.textContent = "三线低吸窗已锁 ｜ 🔥关键词&猎手全天开";
+    } else if (bj.hm <= "14:56") {
+      bcPill.className = "status-pill warn num";
+      bcTxt.textContent = "🟢 P2尾盘缩量窗(14:45~14:56)";
     } else {
       bcPill.className = "status-pill num";
-      bcTxt.textContent = "🔒 三线买窗已锁(仅盯持仓&右侧猎手)";
+      bcTxt.textContent = "三线低吸窗 ｜ 关键词&猎手全天开";
     }
   }
 }
@@ -7977,16 +7990,17 @@ V49.spaceLayerOn = true;
 V49.zoomChartInst = null;
 V49.lastMicroMeta = {};
 V49.holdLossPierceMap = {};
-const KEY_WECHAT_MASTER_V495 = "DWL_V495_WECHAT_MASTER_ON";
-const KEY_WECHAT_CATS_V495 = "DWL_V498_WECHAT_CATS";
+const KEY_WECHAT_MASTER_V495 = "DWL_V498_WEB_WECHAT_MASTER_ON";
+const KEY_WECHAT_CATS_V495 = "DWL_V498B_WECHAT_CATS";
 const V497_SA_HUNTER_SET = new Set(["H_WARM_DEEP_SUP_SUCK", "H_LOW_BIG_YIN_REV", "H_STRONG_ZHA_REV", "H_STRONG_FIRST_ZT_GRAB", "H_FIRST_ZT_MA5_DIP", "H_STRONG_RESEAL"]);
 const V497_LEGACY4_SET = new Set(["AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "BULLDOZER_W_BOTTOM", "COILED_BOX_BREAK"]);
 
 function isWechatPushMasterEnabledV49() {
-  try { return localStorage.getItem(KEY_WECHAT_MASTER_V495) !== "0"; } catch (_) { return true; }
+  // V49.8: 网页端默认静默（仅云端锁屏直推），防打开网页时与云端双头重复轰炸；手动开启后置 "1"
+  try { return localStorage.getItem(KEY_WECHAT_MASTER_V495) === "1"; } catch (_) { return false; }
 }
 function getWechatCatPrefsV49() {
-  const def = { HUNTER_SA_6Y: true, HOLD_RISK: true, LEGACY_4_HUNTERS: false, NEAR_BOARD_IGNITE: false, DEEP_WATER_PRY: false, PRE_COIL_WHISTLE: false, DIP_DARK_SUCK: true };
+  const def = { HUNTER_SA_6Y: true, HOLD_RISK: true, MULTI_RESONANCE: true, LEGACY_4_HUNTERS: false, NEAR_BOARD_IGNITE: false, DEEP_WATER_PRY: false, PRE_COIL_WHISTLE: false, DIP_DARK_SUCK: false };
   try {
     const raw = localStorage.getItem(KEY_WECHAT_CATS_V495);
     return raw ? Object.assign(def, JSON.parse(raw)) : def;
@@ -7995,12 +8009,13 @@ function getWechatCatPrefsV49() {
 function isWechatCatEnabledV49(patKey) {
   const prefs = getWechatCatPrefsV49();
   if (patKey === "HOLD_RISK") return prefs.HOLD_RISK !== false;
+  if (patKey === "MULTI_RESONANCE") return prefs.MULTI_RESONANCE !== false;
   if (V497_SA_HUNTER_SET.has(patKey)) return prefs.HUNTER_SA_6Y !== false;
   if (V497_LEGACY4_SET.has(patKey)) return prefs.LEGACY_4_HUNTERS === true;
   if (patKey === "NEAR_BOARD_IGNITE") return prefs.NEAR_BOARD_IGNITE === true;
   if (patKey === "DEEP_WATER_PRY") return prefs.DEEP_WATER_PRY === true;
   if (patKey === "PRE_COIL_WHISTLE") return prefs.PRE_COIL_WHISTLE === true;
-  if (patKey === "DIP_DARK_SUCK") return prefs.DIP_DARK_SUCK !== false;
+  if (patKey === "DIP_DARK_SUCK") return prefs.DIP_DARK_SUCK === true;
   return prefs.HUNTER_SA_6Y !== false;
 }
 function syncWechatTopBtnStateV49() {
@@ -8365,9 +8380,20 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
     if (px > dayMaxPx) dayMaxPx = px;
     if (prevC > 0 && px >= prevC * 1.094) touchedZt = true;
 
-    if (g60 < 15.0 && ma5 > 0 && Math.abs(px - ma5) / ma5 <= 0.005 && px >= vw * 0.996 && canMark("回踩5日线", i)) {
-      pushBadge("回踩5日线", i, px, false, false);
-      caps.push({ text: "🥇独立猎手·回踩5日线", cls: "pos" });
+    if (g60 < 45.0 && ma5 > 0 && Math.abs(px - ma5) / ma5 <= 0.006 && px >= vw * 0.996) {
+      let _ma5PrevHi = -Infinity, _ma5PrevLo = Infinity;
+      for (let _mk = Math.max(0, i - 15); _mk < i; _mk++) {
+        const _mpv = Number(pts[_mk][1] || 0);
+        if (_mpv > _ma5PrevHi) _ma5PrevHi = _mpv;
+        if (_mpv > 0 && _mpv < _ma5PrevLo) _ma5PrevLo = _mpv;
+      }
+      if (_ma5PrevHi > ma5 * 1.006 && px >= ma5 * 0.996 && canMark("回踩5日线", i)) {
+        pushBadge("回踩5日线", i, px, false, false);
+        caps.push({ text: "🥇回踩5日线", cls: "pos" });
+      } else if (_ma5PrevLo < ma5 * 0.995 && px >= ma5 * 1.001 && (inc15mArr[i] && inc15mArr[i].value > 0) && canMark("突破5日线", i)) {
+        pushBadge("突破5日线", i, px, false, false);
+        caps.push({ text: "🚀突破5日线", cls: "pos" });
+      }
     }
     if (g60 < 15.0 && ov05 <= 12.0 && chg >= 7.5 && chg <= 8.5 && canMark("轻套急拉", i)) {
       pushBadge("轻套急拉", i, px, false, false);
@@ -8431,32 +8457,49 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
       : `<span class="pat-cap">结构平稳 · 待形态触发</span>`;
   }
 
-  // V49.8: 全量有效分时吸筹/买点脉冲（暗吸上车/一底/二底缩量/W双底吸/回踩5日线/轻套急拉/横盘突破）近3分钟新发同步触发实时哨舱 + 语音 + 微信直推
-  if (isTradingActiveSessionV49() && markPoints.length) {
-    const _dipBuySet = new Set(["暗吸上车", "一底", "二底缩量", "W双底吸", "回踩5日线", "轻套急拉", "横盘突破"]);
+  // V49.8: 🔥全天多词共振起爆（09:35~14:45，异类>=2类 + 红蓝双线齐升 + 空间>=3.8%，彻底停止孤立单分时词微信刷屏）
+  const _bjNowRes = getBjNow();
+  const _inResWin = (_bjNowRes.hm >= "09:35" && _bjNowRes.hm <= "11:30") || (_bjNowRes.hm >= "13:00" && _bjNowRes.hm <= "14:45");
+  if (isTradingActiveSessionV49() && _inResWin && markPoints.length) {
     const _calLast = calArr.length ? Number(calArr[calArr.length - 1] || 0) : 0;
-    const _recentBuys = markPoints.filter(m => _dipBuySet.has(m.name) && (n - m.coord[0]) <= 3);
-    if (_recentBuys.length && (_calLast > -150 || inc15Last > 0)) {
-      const _topB = _recentBuys[_recentBuys.length - 1];
-      const _sigName = _topB.name;
-      const _sigPx = Number(_topB.coord[1] || (qt && qt.price) || 0);
+    const _bookLast = bookArr.length ? Number(bookArr[bookArr.length - 1] || 0) : 0;
+    const _pxLast = Number(pts[n - 1][1] || (qt && qt.price) || 0);
+    const _vwLast = Number(pts[n - 1][2] || _pxLast);
+    const _chgLast = prevC > 0 ? ((_pxLast - prevC) / prevC) * 100 : Number((qt && qt.chg) || 0);
+    const _outerR = Number((qt && qt.outerRatio) || 52);
+    const _resPxF = Number((anc && anc.resPx) || 0);
+    const _resGapPct = (_resPxF > 0 && _pxLast > 0) ? ((_resPxF - _pxLast) / _pxLast) * 100 : 9.9;
+    const _catsHit = {};
+    markPoints.forEach((m) => {
+      if (["一底", "二底缩量", "W双底吸", "横盘突破"].includes(m.name)) _catsHit["结构"] = m.name;
+      if (["回踩5日线", "突破5日线"].includes(m.name)) _catsHit["均线"] = m.name;
+      if (["暗吸上车", "轻套急拉"].includes(m.name)) _catsHit["资金"] = m.name;
+    });
+    if (!_catsHit["结构"] && markAreas.length) _catsHit["结构"] = "窄箱蓄势";
+    const _catCnt = Object.keys(_catsHit).length;
+    const _passRes4 = (_catCnt >= 2) && (_calLast > 300) && (_bookLast >= 0) && (inc15Last > 0) && (_outerR >= 52)
+      && (_pxLast >= _vwLast * 0.999) && (_chgLast >= -1.5 && _chgLast <= 5.0) && (_resGapPct >= 3.8) && (g60 < 45.0);
+    if (_passRes4) {
       const _stName = (qt && qt.name) || code;
-      const _dedupKey = `${getBjNow().ymd}_${code}_${_sigName}`;
+      const _dedupKey = `${_bjNowRes.ymd}_${code}_MULTI_RES`;
       if (!V49.dipAlertSentSet) V49.dipAlertSentSet = new Set();
-      if (!V49.dipAlertSentSet.has(_dedupKey)) {
+      const _todayResCnt = Array.from(V49.dipAlertSentSet).filter(k => k.startsWith(`${_bjNowRes.ymd}_`) && k.endsWith("_MULTI_RES")).length;
+      if (!V49.dipAlertSentSet.has(_dedupKey) && _todayResCnt < 3) {
         V49.dipAlertSentSet.add(_dedupKey);
-        const _noteStr = `分时触发【${_sigName}】现价${_sigPx.toFixed(2)} ｜ 主动流${_calLast >= 0 ? "+" : ""}${Math.round(_calLast)}万 ｜ 15m增量${inc15Last >= 0 ? "+" : ""}${Math.round(inc15Last)}万`;
+        const _tagsStr = Object.values(_catsHit).join("＋");
+        const _crown = _catCnt >= 3 ? "👑强共振" : "🔥多词共振";
+        const _noteStr = `${_crown}(${_catCnt}类:${_tagsStr}) ｜ 主动流+${Math.round(_calLast)}万/账面+${Math.round(_bookLast)}万/15m+${Math.round(inc15Last)}万 ｜ 距压+${_resGapPct.toFixed(1)}%`;
         pushAlertStreamItemV49({
-          code, name: _stName, tag: `🎯${_sigName}`, level: "buy",
-          text: `${_stName} 触发${_sigName} (${_sigPx.toFixed(2)})`, canAddPool: true
+          code, name: _stName, tag: `${_crown}·${_tagsStr}`, level: "buy",
+          text: `${_stName} ${_tagsStr} (${_pxLast.toFixed(2)})`, canAddPool: true
         });
         if (typeof renderAlertAndHoldStripV49 === "function") renderAlertAndHoldStripV49();
         if (typeof speakBriefV49 === "function") {
-          speakBriefV49(`${_stName}触发${_sigName}，现价${_sigPx.toFixed(2)}`, `DIP_${code}_${_sigName}`, 180000);
+          speakBriefV49(`${_stName}触发${_crown}，${_tagsStr}，现价${_pxLast.toFixed(2)}`, `RES_${code}`, 300000);
         }
         pushMergedWechatHunterBatchV49([{
-          code, name: _stName, chg: (qt && qt.chg) || 0, px: _sigPx,
-          patKey: "DIP_DARK_SUCK", riskLevel: `🔥分时脉冲·${_sigName}`,
+          code, name: _stName, chg: _chgLast, px: _pxLast,
+          patKey: "MULTI_RESONANCE", riskLevel: `${_crown}起爆`,
           note: _noteStr
         }]);
       }

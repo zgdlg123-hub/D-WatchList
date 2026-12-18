@@ -226,8 +226,9 @@ def _builtin_build_sys2_card(df_ohlcv, q, saved_hits=None, is_t1_watch=False, si
         pos = 10 if g_lvl == "YELLOW" else int(r_s2.get("pos_pct_default", 20))
         st = "T1_WAIT_DIP" if is_t1_watch else "T0_READY"
         tone = "warn" if g_lvl == "YELLOW" else "wait"
-        hl = f"🔷 首板纯锁过关 · {'今日' if is_t1_watch else '明09:25'}挂{r_s2['limit_buy_pct']:.1f}%({b_lim:.2f})深吸({pos}%仓)"
-        act = f"次日09:25挂 {b_lim:.2f}({r_s2['limit_buy_pct']:.1f}%) 深水低吸，高开>{b_ban:.2f}或破{b_flr:.2f}弃买，破{stp:.2f}硬损。"
+        _day_lbl = "今日09:25" if is_t1_watch else "明09:25"
+        hl = f"🔷 首板纯锁过关 · {_day_lbl}挂{r_s2['limit_buy_pct']:.1f}%({b_lim:.2f})深吸({pos}%仓)"
+        act = f"{_day_lbl}挂 {b_lim:.2f}({r_s2['limit_buy_pct']:.1f}%) 深水低吸，高开>{b_ban:.2f}或破{b_flr:.2f}弃买，破{stp:.2f}硬损。"
     return {
         "strategy_id": "sys2_v193", "room_name": "🔷 首板纯锁",
         "tier_icon": "🔷", "tier_cn": "首板纯锁·F05" if matched else "未命中首板",
@@ -2360,7 +2361,12 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
         _it_ex_m = resolve_item_exec_date_py(x, idx_map)
         if _it_ex_m and not x.get("exec_date"):
             x["exec_date"] = _it_ex_m
-        is_prev_t1 = bool((_sess_m in ("LIVE_COMBAT", "VIRTUAL_AUCTION") and _it_ex_m == _act_ex_m) or (_sess_m == "REST_PREP" and _it_ex_m and _it_ex_m == _prev_ex_m))
+        _today_ymd_m = now_bj_m.strftime("%Y-%m-%d")
+        is_prev_t1 = bool(
+            (_it_ex_m and _it_ex_m == _today_ymd_m)
+            or (_sess_m in ("LIVE_COMBAT", "VIRTUAL_AUCTION") and _it_ex_m == _act_ex_m)
+            or (_sess_m == "REST_PREP" and _it_ex_m and _it_ex_m == _prev_ex_m)
+        )
         is_today_auto = (
             str(x.get("source") or "").startswith("auto")
             and (not is_prev_t1)
@@ -2409,7 +2415,8 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
 
     def _stamp_today_active(rec: dict, s_obj: dict, fallback_line: str = ""):
         _rec_ex_m = resolve_item_exec_date_py(rec, idx_map)
-        is_y_t1 = bool(_sess_m in ("LIVE_COMBAT", "VIRTUAL_AUCTION") and _rec_ex_m == _act_ex_m)
+        _today_ymd_s = now_bj_m.strftime("%Y-%m-%d")
+        is_y_t1 = bool((_rec_ex_m and _rec_ex_m == _today_ymd_s) or (_sess_m in ("LIVE_COMBAT", "VIRTUAL_AUCTION") and _rec_ex_m == _act_ex_m))
         if is_y_t1:
             rec["pool_cohort"] = "YESTERDAY_T1"
             rec["today_rescan_hit"] = True
@@ -4181,7 +4188,9 @@ def main():
             peer_ok_cnt += 1
 
         pt = normalize_pool_type(res)
-        is_t1_watch = bool(res.get("is_t1_dip_watch", False))
+        _today_ymd_r = v98.get_bj_now().strftime("%Y-%m-%d")
+        _item_ex_r = resolve_item_exec_date_py(item, idx_map)
+        is_t1_watch = bool(res.get("is_t1_dip_watch", False) or (_item_ex_r and _item_ex_r == _today_ymd_r))
         # 老王三层事件锚定透视（买前看2天，持仓看买入日起最多3天，波段/长期自选看5天）
         lw_stage = "holding" if is_holding else ("t1_buy" if bool(is_t1_watch or _is_prev_day_t1_item_py(item, trade_date, idx_map) or str(item.get("pool_cohort") or "") in ("YESTERDAY_T1", "T2_WASH_BACKUP") or ((res.get("four_lines") or {}).get("is_t2_raw"))) else "t0_new")
         lw_anchor = hold_date_val if is_holding else (str(res.get("signal_date") or item.get("signal_date") or "") if is_t1_watch else trade_date)
@@ -4215,6 +4224,15 @@ def main():
             is_holding=is_holding and (hold_info["strategy_id"] != "sys2_v193"),
             hold_info=hold_info,
         )
+        if is_t1_watch and isinstance(sys1_card, dict):
+            for _tk in ("headline",):
+                if isinstance(sys1_card.get(_tk), str):
+                    sys1_card[_tk] = sys1_card[_tk].replace("明09:25", "今日09:25").replace("明日09:25", "今日09:25").replace("次日09:25", "今日09:25")
+            _pd = sys1_card.get("plain_diag")
+            if isinstance(_pd, dict):
+                for _pk in ("status_line", "action_line"):
+                    if isinstance(_pd.get(_pk), str):
+                        _pd[_pk] = _pd[_pk].replace("明09:25", "今日09:25").replace("明日09:25", "今日09:25").replace("次日09:25", "今日09:25")
         # 自选体检股（非四核且无硬伤/无老王出逃）：语气改为温和“自选体检·暂未命中四核”，不误标刺眼红牌
         if (not is_holding) and pt == "DIAG" and sys1_card.get("status") == "REJECT":
             if (not res.get("has_fatal_risk")) and (not res.get("bad_red_tags")) and lw_3layer.get("tier") != "red":
@@ -4397,8 +4415,10 @@ def main():
             "hold_strategy_id": hold_info["strategy_id"], "exit_profile": hold_info["exit_profile"],
             "board_cnt": int(res.get("board_cnt") or 0), "vol_ratio5": res.get("vol_ratio5"),
             "pool_cohort": (
-                ("TODAY_T0" if resolve_item_exec_date_py(item, idx_map) >= active_exec_date else "YESTERDAY_T1") if (session_state == "REST_PREP" and resolve_item_exec_date_py(item, idx_map)) else (("YESTERDAY_T1" if resolve_item_exec_date_py(item, idx_map) == active_exec_date else ("TODAY_T0" if resolve_item_exec_date_py(item, idx_map) > active_exec_date else "T2_WASH_BACKUP")) if resolve_item_exec_date_py(item, idx_map) else ("YESTERDAY_T1" if _is_prev_day_t1_item_py(item, trade_date, idx_map) else "TODAY_T0")) if not is_manual
-                else ("MANUAL" if is_manual else str(item.get("pool_cohort") or "TODAY_T0"))
+                "MANUAL" if is_manual else (
+                    ("TODAY_T0" if _item_ex_r > _today_ymd_r else ("YESTERDAY_T1" if _item_ex_r == _today_ymd_r else "T2_WASH_BACKUP"))
+                    if _item_ex_r else ("YESTERDAY_T1" if _is_prev_day_t1_item_py(item, trade_date, idx_map) else "TODAY_T0")
+                )
             ),
             "intraday_status": ("" if _is_prev_day_t1_item_py(item, trade_date, idx_map) else str(item.get("intraday_status") or ("ACTIVE" if str(item.get("source") or "").startswith("auto") else ""))),
             "intraday_first_hm": str(item.get("intraday_first_hm") or ""),

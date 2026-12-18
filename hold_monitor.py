@@ -789,7 +789,7 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             "headline": f"🚨 [{line_cn}] 竞价诱多逃顶红标(避坑74.5% · {pnl:+.1f}%) · 反抽速撤",
             "body": f"高开 +{open_vs_prev:.1f}% 后迅速砸破开盘价与分时均价({vwap_px:.2f})，现价 **{price:.2f}** ｜ {flow_line}{sell_tail}",
         }
-    if zt_p > 0 and high_p >= zt_p - 0.015 and ((high_p - price) / high_p * 100.0) >= 1.5:
+    if zt_p > 0 and high_p >= zt_p - 0.015 and ((high_p - price) / high_p * 100.0) >= 2.0 and (vwap_px <= 0 or price < vwap_px * 0.998 or ap_w < -50.0):
         return {
             "code": "ESCAPE_ZHA_BAN", "prio": 97, "pnl": pnl,
             "headline": f"🚨 [{line_cn}] 炸板防埋逃顶红标(避坑67.2% · {pnl:+.1f}%) · 立即撤离",
@@ -801,45 +801,12 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             "headline": f"🚨 [{line_cn}] 高位砸盘逃顶红标(避坑62.3% · {pnl:+.1f}%) · 严防大面",
             "body": f"60日高涨幅({g60_h:.0f}%)下破分时均价({vwap_px:.2f})且暗盘派发({ap_w:+.0f}万)，现价 **{price:.2f}** ｜ {flow_line}{sell_tail}",
         }
-    if high_vs_prev >= 3.0 and vwap_px > 0 and price < vwap_px * 0.996 and now_hm >= 9 * 60 + 40:
-        return {
-            "code": "ESCAPE_SURGE_BREAK_VWAP", "prio": 95, "pnl": pnl,
-            "headline": f"🚨 [{line_cn}] 冲高≥3%放量破均线逃顶红标({pnl:+.1f}%) · 落袋防守",
-            "body": f"盘中最高冲至 +{high_vs_prev:.1f}% 后回落跌破均价线({vwap_px:.2f})，现价 **{price:.2f}** ｜ {flow_line}{sell_tail}",
-        }
 
-    red_tags = list((row_meta or {}).get("bad_red_tags") or [])
-    if red_tags:
-        return {
-            "code": "SW3_RED_TAG", "prio": 95, "pnl": pnl,
-            "headline": f"⛔ [{line_cn}] 亮负面走坏红牌[{'/'.join(red_tags)}] · 逢高离场({pnl:+.1f}%)",
-            "body": f"独立四图触发走坏红牌【{'/'.join(red_tags)}】（现价 **{price:.2f}**）｜ {flow_line} ｜ 走坏不恋战，逢反抽果断撤退！{sell_tail}",
-        }
-
-    # 四源校准暗盘破均线出逃 / 明拉暗砸强警报
-    tot_flow_pct = ((mp_w + ap_w) / amt_w * 100.0) if amt_w > 0 else 0.0
-    is_dark_flight = (mp_w > 180.0 and ap_w <= -220.0) or (amt_w > 0 and tot_flow_pct <= -3.2) or (lw_tier == "red")
-    if vwap_px > 0 and price < vwap_px * 0.997 and is_dark_flight and now_hm >= 9 * 60 + 40:
-        dark_why = f"明拉暗砸(明{mp_w:+.0f}万/暗{ap_w:+.0f}万)" if (mp_w > 0 and ap_w < 0) else f"四源校准暗盘出逃(净比{tot_flow_pct:+.1f}%/暗{ap_w:+.0f}万)"
-        return {
-            "code": "HOLD_DARK_FLOW_VWAP_EXIT", "prio": 94, "pnl": pnl,
-            "headline": f"🟠 [{line_cn}] 跌破分时均价且{dark_why}({pnl:+.1f}%) · 防跳水风控",
-            "body": f"现价 **{price:.2f}** 跌破分时均价黄线 {vwap_px:.2f} 且触发【{dark_why}】｜ {flow_line} ｜ 主力暗盘派发压均线，请紧盯保本/止损线果断防守！",
-        }
-
-    da = ((row_meta or {}).get("deep_audit") or {}) if isinstance(row_meta, dict) else {}
-    res_px = float(da.get("first_res_px") or 0.0)
     if pnl >= mech_full_tp_pct:
         return {
             "code": "SW3_MECH_FULL_TP_7", "prio": 93, "pnl": pnl,
             "headline": f"💰 [{line_cn}] 触及+{mech_full_tp_pct:.1f}%机械全清落袋线({pnl:+.1f}%) · 立即全仓落袋！",
             "body": f"现价 **{price:.2f}** 已触及机械全清线 {mech_tp_px:.2f}（浮盈 **{pnl:+.1f}%**，未封死涨停）｜ {flow_line} ｜ 按 {exit_code} 铁律立即全仓挂单落袋防坐电梯（封死涨停自动豁免锁仓）！{sell_tail}",
-        }
-    if res_px > 0 and price >= res_px * 0.996 and pnl >= 4.2 and "新高" not in str(da.get("first_res_src") or ""):
-        return {
-            "code": "SW3_HIGH_TP_RES", "prio": 92, "pnl": pnl,
-            "headline": f"🔥 [{line_cn}] 大肉冲至{pnl:+.1f}%/触强压 · 盯封板不板高抛锁利！",
-            "body": f"现价 **{price:.2f}**（浮盈 **{pnl:+.1f}%**，已触第一筹码强压 {res_px:.2f}）｜ {flow_line} ｜ 不能迅速封涨停可分批高抛吃大肉！",
         }
 
     if (not half_sold) and pnl >= split_half_pct:
@@ -849,29 +816,12 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             "body": f"现价 **{price:.2f}** 已达卖半线 {split_px:.2f} ｜ {flow_line} ｜ 立刻卖出一半锁定利润，余半防守线上移至保本价 **{be_px:.2f}**(+{be_px_pct:.1f}%)顺5日线骑龙（冲 {mech_tp_px:.2f}/+{mech_full_tp_pct:.1f}% 机械全清落袋）！{sell_tail}",
         }
 
-    vg_cfg = v98.get_vwap_guard()
-    if bool(vg_cfg.get("enabled", True)) and now_hm >= 10 * 60 + 30 and pnl < 0.0 and vwap_px > 0:
-        vg_drop = float(vg_cfg.get("drop_pct", 0.8))
-        if price < vwap_px * (1.0 - vg_drop / 100.0):
-            return {
-                "code": "SW3_VWAP_LOSS_GUARD", "prio": 93, "pnl": pnl,
-                "headline": f"⚠️ [{line_cn}] 10:30后浮亏跌破分时均价({vwap_px:.2f}) · 防大面预警({pnl:+.1f}%)",
-                "body": f"现价 **{price:.2f}** 处于浮亏且跌破分时均价黄线 {vwap_px:.2f} 超 {vg_drop:.1f}% ｜ {flow_line} ｜ 谨防午后阴跌扩大亏损！",
-            }
-
     ma5_px = v98.to_float((row_meta or {}).get("ma5") or (pool_item or {}).get("ma5"), 0.0)
-    if ma5_px > 0 and price < ma5_px * 0.998 and now_hm >= 14 * 60 + 40:
+    if ma5_px > 0 and price < ma5_px * 0.998 and now_hm >= 14 * 60 + 48:
         return {
             "code": "SW3_BREAK_MA5_TAIL", "prio": 91, "pnl": pnl,
             "headline": f"📉 [{line_cn}] 尾盘跌破5日均线({ma5_px:.2f}) · 按{sw_tag}纪律离场({pnl:+.1f}%)",
-            "body": f"现价 **{price:.2f}** 尾盘有效跌破5日均线 {ma5_px:.2f} ｜ {flow_line} ｜ 趋势支撑走弱，尾盘兑现离场腾槽！",
-        }
-
-    if (not is_tail_confirm) and pnl <= warn_loss_pct:
-        return {
-            "code": "SW3_WARN_NEAR_STOP", "prio": 89, "pnl": pnl,
-            "headline": f"🟠 [{line_cn}] 浮亏达{pnl:+.1f}%逼近止损带 · 严密盯防反抽与14:50终审",
-            "body": f"现价 **{price:.2f}**（成本 {cost:.2f}，收盘纪律线 {hard_stop_px:.2f}，盘中防核线 {nuke_stop_px:.2f}）｜ {flow_line} ｜ 若反抽无力且14:50仍破 {hard_stop_px:.2f} 果断离场！",
+            "body": f"现价 **{price:.2f}** 尾盘有效跌破5日均线 {ma5_px:.2f} ｜ {flow_line} ｜ 趋势支撑走弱，尾盘兑现离场腾槽！{sell_tail}",
         }
 
     if hold_days >= max_hold_days and now_hm >= 14 * 60 + 40:
@@ -937,6 +887,91 @@ def _fetch_em_mainboard_hunter_seeds() -> dict:
     return seeds
 
 
+def _eval_intraday_multi_resonance_v498(code: str, ob: dict, arr: list, nf: dict):
+    """
+    V49.8 全天「🔥多词共振起爆」云端分时验真（09:35~14:45，直读腾讯1m分时 + 新浪/原生资金，零东财依赖）：
+      - 异类关键词共振 >= 2 类（结构类 / 均线类 / 资金类），3类标 👑强共振
+      - 红蓝双线齐升：主动校准流 > +300万 & 账面/新浪 >= 0 & 15m增量 > 0 & 外盘 >= 52%
+      - 均价与空间状态闸：现价 >= VWAP & -1.5% <= chg <= +5.0% & 距3.8%首压 >= 3.8% & g60 < 45%
+    """
+    px = float(ob.get("price") or 0.0)
+    prev_c = float(arr[0] or ob.get("prev_close") or 0.0)
+    ma5 = float(arr[1] or 0.0)
+    res_px = float(arr[4] or 0.0)
+    ov05 = float(arr[5] or 99.0)
+    g60 = float(arr[8] or 99.0)
+    if px <= 0 or prev_c <= 0 or g60 >= 45.0:
+        return None
+    chg = (px - prev_c) / prev_c * 100.0
+    if not (-1.5 <= chg <= 5.0):
+        return None
+    if res_px > 0 and ((res_px - px) / px * 100.0) < 3.8:
+        return None
+    ap_w = float((nf or {}).get("ap_wan") or 0.0)
+    mp_w = float((nf or {}).get("mp_wan") or 0.0)
+    outer_r = float((nf or {}).get("outer_ratio") or 0.0)
+    vwap = float((nf or {}).get("vwap") or 0.0)
+    if ap_w <= 300.0 or mp_w < 0.0 or outer_r < 52.0 or vwap <= 0 or px < vwap * 0.999:
+        return None
+
+    bars = fetch_intraday_bars(code)
+    if not bars or len(bars) < 20:
+        return None
+    pxs = [float(b.get("p") or 0.0) for b in bars]
+    vws = [float(b.get("v") or b.get("p") or 0.0) for b in bars]
+    vols = [float(b.get("vol") or 0.0) for b in bars]
+    n = len(pxs)
+    # 15m 动量验真（近15分钟价涨量稳）
+    p15 = pxs[max(0, n - 16)]
+    if p15 <= 0 or pxs[-1] < p15 * 0.998:
+        return None
+
+    cats = {}
+    # 1) 结构类：窄箱蓄势/横盘突破(振<=2.0%) 或 W双底结构
+    if n >= 26:
+        b_hi = max(pxs[n - 24 : n - 1])
+        b_lo = min(pxs[n - 24 : n - 1])
+        amp = ((b_hi - b_lo) / b_lo * 100.0) if b_lo > 0 else 99.0
+        above_vw = sum(1 for k in range(n - 24, n - 1) if pxs[k] >= vws[k] * 0.998)
+        if amp <= 2.0 and above_vw >= 17:
+            cats["结构"] = "横盘突破" if pxs[-1] > b_hi * 1.001 else f"窄箱蓄势(振{amp:.1f}%)"
+    if "结构" not in cats and n >= 35:
+        mid = n // 2
+        i1 = min(range(4, mid), key=lambda k: pxs[k])
+        i_nk = max(range(i1 + 2, min(n - 5, i1 + 30)), key=lambda k: pxs[k])
+        i2 = min(range(i_nk + 2, n - 1), key=lambda k: pxs[k])
+        l1, h_nk, l2 = pxs[i1], pxs[i_nk], pxs[i2]
+        if l1 > 0 and l1 * 0.992 <= l2 <= l1 * 1.012 and ((h_nk - l1) / l1 * 100.0) >= 1.1:
+            cats["结构"] = "W双底缩量吸" if vols[i2] <= vols[i1] * 1.05 else "W双底吸"
+
+    # 2) 均线类：回踩5日线（从上方回踩企稳）或 突破5日线（从下方放量上穿）
+    if ma5 > 0 and abs(px - ma5) / ma5 <= 0.012 and px >= ma5 * 0.996:
+        prev_seg = pxs[max(0, n - 20) : max(1, n - 3)]
+        if prev_seg:
+            if max(prev_seg) > ma5 * 1.008 and min(pxs[max(0, n - 10) :]) <= ma5 * 1.006:
+                cats["均线"] = "回踩5日线"
+            elif min(prev_seg) < ma5 * 0.994 and px >= ma5 * 1.001:
+                cats["均线"] = "突破5日线"
+
+    # 3) 资金类：暗吸上车（站稳均价 + 红蓝双线齐升）或 轻套急拉
+    if ap_w > 300.0 and mp_w >= 0.0 and px >= vwap:
+        cats["资金"] = "轻套急拉" if (ov05 <= 12.0 and chg >= 3.5) else "暗吸上车"
+
+    if len(cats) < 2:
+        return None
+    dist_res = ((res_px - px) / px * 100.0) if res_px > 0 else 9.9
+    return {
+        "cat_cnt": len(cats),
+        "tags": list(cats.values()),
+        "ap_w": ap_w,
+        "mp_w": mp_w,
+        "outer_r": outer_r,
+        "vwap": vwap,
+        "dist_res": dist_res,
+        "g60": g60,
+    }
+
+
 def scan_intraday_mainboard_hunters_v49(
     now_hm: int,
     trade_date: str,
@@ -950,21 +985,19 @@ def scan_intraday_mainboard_hunters_v49(
     lhb_mines: dict = None,
 ) -> list:
     """
-    V49.7 云端锁屏全天候微信买点守护（彻底静音旧6大负期望假猎手与pre_launch_pool，仅推5条6年正期望真买点通道）：
-      ① [09:30~10:15 P1 / 10:30 P2·P3] 三线昨选 T+1 平开(-1.0%~+0.3%)浅回踩入带（严禁红开>+0.5%后跳水接刀）
-      ② [09:30~10:30] 🧊资金备选池(LW_STANDBY) 暗盘翻红 + 外盘>=52% + 站稳均价线转强入带（绝不推 pre_launch_pool）
-      ③ [09:30~14:30] ✅独立猎手·首板回踩5日线（低位昨纯首板 + SCR>=14 + 近套<=15% + 换手2~10.5% 踩MA5企稳 · SW3）
-      ④ [09:35~14:30] 👑独立猎手·低位纯首板强回封（低位非连板炸板后守均价强回封 · 6年OOS胜71.8%/PF2.79 · SW3）
-      ⑤ [14:45~14:56] 🟢P2跳空强势·尾盘缩量(<=0.95x昨额)走低(-4%~0%)稳守MA10黄金窗（6年SW3 OOS胜63.4%/PF1.96/大面仅3.0% · 严禁P1/P3）
+    V49.8 云端锁屏全天候微信买点守护（彻底脱离东财push2熔断，松绑10:30/14:35截断，精简为3+1高确定性通道）：
+      ① [09:35~14:45] 👑独立猎手·低位纯首板强回封（6年OOS胜71.8%/PF2.79 · SW3）
+      ② [09:35~14:45] ✅独立猎手·首板回踩5日线（低位昨纯首板+SCR>=14+近套<=15% 踩MA5企稳 · SW3）
+      ③ [09:35~14:45] 🔥全天多词共振起爆（异类关键词>=2类 + 红蓝双线齐升 + 空间>=3.8% · 单日上限3只）
+      ④ [14:45~14:56] 🟢P2跳空强势·尾盘缩量(<=0.95x昨额)走低(-4%~0%)稳守MA10黄金窗（6年大面仅3.0%）
     """
     if not bool(g3_gate.get("allow_open", True)):
         return []
-    in_morning = (9 * 60 + 30 <= now_hm <= 11 * 60 + 30)
-    in_afternoon = (13 * 60 <= now_hm <= 14 * 60 + 30)
+    in_allday_combat = (9 * 60 + 35 <= now_hm <= 11 * 60 + 30) or (13 * 60 <= now_hm <= 14 * 60 + 45)
     in_p2_tail = (14 * 60 + 45 <= now_hm <= 14 * 60 + 56)
-    if not (in_morning or in_afternoon or in_p2_tail):
+    if not (in_allday_combat or in_p2_tail):
         return []
-    if len(hunter_pushed) >= 8:
+    if len(hunter_pushed) >= 6:
         return []
 
     rows_by_code = rows_by_code or {}
@@ -983,117 +1016,80 @@ def scan_intraday_mainboard_hunters_v49(
             return True
         return False
 
-    # 收集需要查五档的标的池（三线/资金备选 + 猎手候选）
+    # 1) 零东财push2依赖：直读 docs/daily_anchor_lite.json 0ms 筛低位轻套活跃主板种子，走100%畅通腾讯qt并发批量拉五档！
     pool_codes = [c for c in rows_by_code.keys() if _is_pure_mainboard_non_st(c)]
-    em_seeds = _fetch_em_mainboard_hunter_seeds() if (in_morning or in_afternoon) else {}
-    hunter_cands = [c for c in em_seeds.keys() if c in anchor_map and c not in holdings and c not in hunter_pushed]
-    if (in_morning or in_afternoon) and len(hunter_cands) < 20 and isinstance(anchor_map, dict):
+    hunter_cands = []
+    if in_allday_combat and isinstance(anchor_map, dict):
         bk = []
         for ac, arr in anchor_map.items():
             if ac in holdings or ac in hunter_pushed or not _is_pure_mainboard_non_st(ac):
                 continue
-            if isinstance(arr, list) and len(arr) >= 9 and float(arr[8] or 99) < 15.0 and float(arr[5] or 99) <= 16.0 and float(arr[7] or 0) >= 6000.0:
-                bk.append((float(arr[7] or 0), ac))
+            if isinstance(arr, list) and len(arr) >= 9:
+                g60_a = float(arr[8] or 99.0)
+                ov05_a = float(arr[5] or 99.0)
+                amt20_a = float(arr[7] or 0.0)
+                if g60_a < 45.0 and ov05_a <= 20.0 and amt20_a >= 6000.0:
+                    bk.append((amt20_a, ac))
         bk.sort(reverse=True)
-        for _, bc in bk[:120]:
-            if bc not in hunter_cands:
-                hunter_cands.append(bc)
+        hunter_cands = [bc for _, bc in bk[:240]]
 
-    all_ob_codes = list(dict.fromkeys(pool_codes + hunter_cands[:120]))
+    all_ob_codes = list(dict.fromkeys(pool_codes + hunter_cands))
     ob5_map = fetch_tx_ob5_map_v497(all_ob_codes)
 
     # -------------------------------------------------------------------------
-    # 通道 ① / ② / ⑤：基于三线池与资金备选池(LW_STANDBY)（严格隔离 pre_launch_pool）
+    # 通道 ④：[14:45~14:56] 🟢P2跳空强势·尾盘缩量(<=0.95x昨额)走低(-4%~0%)稳守MA10黄金窗（严禁P1/P3）
     # -------------------------------------------------------------------------
-    for c in pool_codes:
-        rm = rows_by_code.get(c) or {}
-        nm = str(rm.get("name") or c)
-        ind_s = str(rm.get("real_industry") or rm.get("hy_name") or "")
-        if _is_blocked(c, nm, ind_s):
-            continue
-        ob = ob5_map.get(c)
-        if not ob or ob["price"] <= 0 or ob["prev_close"] <= 0:
-            continue
-        px, prev_c, open_p = ob["price"], ob["prev_close"], ob["open"]
-        chg = (px - prev_c) / prev_c * 100.0
-        open_chg = (open_p - prev_c) / prev_c * 100.0 if open_p > 0 else chg
-        fl = rm.get("four_lines") or {}
-        pri = str(fl.get("primary") or "")
-        cohort = str(rm.get("cohort_tag") or rm.get("cohort") or "")
-        is_t0_new = (cohort == "T0_NEXT")
-        sys1_st = str(((rm.get("sys1_card") or {}).get("status")) or "")
-        is_lw_standby = (sys1_st == "LW_STANDBY") or (str(rm.get("standby_kind") or "") == "LW_STANDBY")
-
-        # 通道 ①：[09:30~10:15 P1 / 10:30 P2·P3] 三线昨选 T+1 平开(-1.0%~+0.3%)浅回踩入带（严禁红开>+0.5%后跳水接刀）
-        if pri in ("P1_ZT_LOW", "P2_GAP_K3", "P4_QUAD_K3") and (not is_t0_new) and in_morning:
-            cutoff = (10 * 60 + 15) if pri == "P1_ZT_LOW" else (10 * 60 + 30)
-            if now_hm <= cutoff and (-1.0 <= open_chg <= 0.3) and open_chg <= 0.5:
-                lo_b = -2.5 if pri == "P1_ZT_LOW" else -3.5
-                hi_b = -1.0 if pri in ("P1_ZT_LOW", "P4_QUAD_K3") else 0.0
-                if lo_b <= chg <= hi_b:
-                    line_cn = {"P1_ZT_LOW": "P1首板回踩", "P2_GAP_K3": "P2跳空强势", "P4_QUAD_K3": "P3起势"}.get(pri, pri)
+    if in_p2_tail:
+        for c in pool_codes:
+            rm = rows_by_code.get(c) or {}
+            nm = str(rm.get("name") or c)
+            ind_s = str(rm.get("real_industry") or rm.get("hy_name") or "")
+            if _is_blocked(c, nm, ind_s):
+                continue
+            ob = ob5_map.get(c)
+            if not ob or ob["price"] <= 0 or ob["prev_close"] <= 0:
+                continue
+            px, prev_c = ob["price"], ob["prev_close"]
+            chg = (px - prev_c) / prev_c * 100.0
+            fl = rm.get("four_lines") or {}
+            pri = str(fl.get("primary") or "")
+            ex_d = str(rm.get("exec_date") or "")[:10]
+            is_t0_new = bool(ex_d and ex_d > trade_date)
+            if pri == "P2_GAP_K3" and (not is_t0_new):
+                anc = anchor_map.get(c)
+                ma10 = float(anc[2]) if isinstance(anc, list) and len(anc) > 2 else v98.to_float(rm.get("ma10"), 0.0)
+                prev_amt_w = v98.to_float(rm.get("amt_wan") or rm.get("amount_wan"), 0.0)
+                if prev_amt_w <= 0 and isinstance(anc, list) and len(anc) > 7:
+                    prev_amt_w = float(anc[7] or 0.0)
+                shrink_ok = (prev_amt_w <= 0) or (ob["amt_wan"] <= prev_amt_w * 0.95)
+                if (-4.0 <= chg <= 0.0) and ma10 > 0 and px >= ma10 * 0.995 and shrink_ok:
                     ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
-                    hunter_pushed[c] = {"pattern": f"3L_T1_DIP_{pri}", "px": round(px, 2), "hm": now_hm}
+                    hunter_pushed[c] = {"pattern": "P2_TAIL_1445_SHRINK_MA10", "px": round(px, 2), "hm": now_hm}
                     out_msgs.append((
-                        94,
-                        f"🎯 [三线T+1浅回踩·{line_cn}] {nm}({c}) {px:.2f}({chg:+.1f}%)",
-                        f"- **触发逻辑**：昨选 T+1 平开 `{open_chg:+.2f}%` 浅回踩精准入带 `[{lo_b}%, {hi_b}%]`（严拒红开>+0.5%跳水飞刀）\n"
+                        95,
+                        f"🟢 [P2尾盘缩量黄金窗] {nm}({c}) {px:.2f}({chg:+.1f}%)",
+                        f"- **6年实证**：P2跳空尾盘缩量走低稳守MA10(`{ma10:.2f}`) · SW3 OOS胜 **63.4%/PF 1.96/大面仅3.0%**（SW5胜72.6% · 严禁P1/P3尾盘）\n"
                         f"- **五档买单阶梯**：{ladder}\n"
-                        f"- **退出纪律**：SW3（+3.5%卖半抬+0.3%保本 / +7%全清 / 尾盘破-3%砍）",
+                        f"- **退出纪律**：SW3/SW5（+3.5%卖半抬+0.3%保本 / 破MA5或满期清）",
                     ))
-                    continue
-
-        # 通道 ②：[09:30~10:30] 🧊资金备选池(LW_STANDBY) 暗盘翻红 + 外盘>=52% + 站稳均价线转强入带（绝不推 pre_launch_pool）
-        if is_lw_standby and (9 * 60 + 30 <= now_hm <= 10 * 60 + 30) and open_chg <= 0.5:
-            nf = v98.fetch_native_intraday_flow_fast(c, prev_c) if hasattr(v98, "fetch_native_intraday_flow_fast") else {}
-            vwap = float((nf or {}).get("vwap") or 0.0)
-            outer_r = float((nf or {}).get("outer_ratio") or 0.0)
-            ap_w = float((nf or {}).get("ap_wan") or 0.0)
-            if vwap > 0 and px >= vwap * 1.001 and outer_r >= 52.0 and ap_w > 0:
-                ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
-                hunter_pushed[c] = {"pattern": "LW_STANDBY_IGNITE", "px": round(px, 2), "hm": now_hm}
-                out_msgs.append((
-                    93,
-                    f"🧊 [资金备选转强·LW_STANDBY] {nm}({c}) {px:.2f}({chg:+.1f}%)",
-                    f"- **触发逻辑**：形态达标三线股暗盘翻红(`{ap_w:+.0f}万`) + 外盘 `{outer_r:.1f}%` + 站稳均价 `{vwap:.2f}`（已物理隔离预启动观察池）\n"
-                    f"- **五档买单阶梯**：{ladder}\n"
-                    f"- **退出纪律**：SW3（+3.5%卖半抬+0.3%保本 / +7%全清）",
-                ))
-                continue
-
-        # 通道 ⑤：[14:45~14:56] 🟢P2跳空强势·尾盘缩量(<=0.95x昨额)走低(-4%~0%)稳守MA10黄金窗（严禁P1/P3）
-        if pri == "P2_GAP_K3" and (not is_t0_new) and in_p2_tail:
-            anc = anchor_map.get(c)
-            ma10 = float(anc[2]) if isinstance(anc, list) and len(anc) > 2 else v98.to_float(rm.get("ma10"), 0.0)
-            prev_amt_w = v98.to_float(rm.get("amt_wan") or rm.get("amount_wan"), 0.0)
-            if prev_amt_w <= 0 and isinstance(anc, list) and len(anc) > 7:
-                prev_amt_w = float(anc[7] or 0.0)
-            shrink_ok = (prev_amt_w <= 0) or (ob["amt_wan"] <= prev_amt_w * 0.95)
-            if (-4.0 <= chg <= 0.0) and ma10 > 0 and px >= ma10 * 0.995 and shrink_ok:
-                ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
-                hunter_pushed[c] = {"pattern": "P2_TAIL_1445_SHRINK_MA10", "px": round(px, 2), "hm": now_hm}
-                out_msgs.append((
-                    95,
-                    f"🟢 [P2尾盘缩量黄金窗] {nm}({c}) {px:.2f}({chg:+.1f}%)",
-                    f"- **6年实证**：P2跳空尾盘缩量走低稳守MA10(`{ma10:.2f}`) · SW3 OOS胜 **63.4%/PF 1.96/大面仅3.0%**（SW5胜72.6% · 严禁P1/P3尾盘）\n"
-                    f"- **五档买单阶梯**：{ladder}\n"
-                    f"- **退出纪律**：SW3/SW5（+3.5%卖半抬+0.3%保本 / 破MA5或满期清）",
-                ))
-                continue
 
     # -------------------------------------------------------------------------
-    # 通道 ③ / ④：[09:30~14:30] 仅推 2 条 6年S/A级盘中独立猎手（首板回踩5日线 / 低位纯首板强回封）
+    # 通道 ① / ② / ③：[09:35~14:45] 低位纯首板强回封 / 首板回踩5日线 / 🔥全天多词共振起爆
     # -------------------------------------------------------------------------
-    if in_morning or in_afternoon:
+    if in_allday_combat:
         hits = []
-        for c in hunter_cands[:120]:
+        res_pushed_cnt = sum(1 for v in hunter_pushed.values() if isinstance(v, dict) and str(v.get("pattern") or "") == "MULTI_RESONANCE")
+        res_checked = 0
+        for c in all_ob_codes:
             arr = anchor_map.get(c)
             if not isinstance(arr, list) or len(arr) < 10:
                 continue
             ob = ob5_map.get(c)
             if not ob or ob["price"] <= 0 or ob["prev_close"] <= 0:
                 continue
-            nm = str((em_seeds.get(c) or {}).get("name") or c)
+            nm = str((rows_by_code.get(c) or {}).get("name") or ob.get("name") or c)
+            if not _is_pure_mainboard_non_st(c, nm):
+                continue
             ind_s = str(arr[9] or "")
             if _is_blocked(c, nm, ind_s):
                 continue
@@ -1102,7 +1098,7 @@ def scan_intraday_mainboard_hunters_v49(
                 float(arr[4] or 0), float(arr[5] or 99), float(arr[6] or 0),
                 float(arr[7] or 0), float(arr[8] or 99),
             )
-            if g60 >= 15.0 or amt20 < 6000.0 or prev_c <= 0:
+            if amt20 < 6000.0 or prev_c <= 0:
                 continue
             px, high_p, low_p = ob["price"], ob["high"], ob["low"]
             chg = (px - prev_c) / prev_c * 100.0
@@ -1110,30 +1106,15 @@ def scan_intraday_mainboard_hunters_v49(
             hsl = float(ob.get("hsl") or 0.0)
             zt_px = round(prev_c * 1.10, 2)
 
-            # 通道 ③：✅独立猎手·首板回踩5日线（低位昨纯首板 + SCR>=14 + 近套<=15% + 换手2~10.5% 盘中踩MA5企稳 · SW3）
-            if b5 >= 4.5 and scr >= 14.0 and ov05 <= 15.0 and (hsl == 0.0 or 2.0 <= hsl <= 10.5) and ma5 > 0 and low_p <= ma5 * 1.012 and px >= ma5 * 0.995:
-                nf = v98.fetch_native_intraday_flow_fast(c, prev_c) if hasattr(v98, "fetch_native_intraday_flow_fast") else {}
-                outer_r = float((nf or {}).get("outer_ratio") or 52.0)
-                if outer_r >= 51.0:
-                    ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
-                    hits.append((
-                        92, c, nm, "H_FIRST_ZT_MA5_DIP",
-                        f"✅ [独立猎手·首板回踩5日线] {nm}({c}) {px:.2f}({chg:+.1f}%)",
-                        f"- **6年A级配方**：低位(60日{g60:+.1f}%)昨纯首板 + SCR `{scr:.1f}` + 近套 `{ov05:.1f}%` + 盘中回踩MA5(`{ma5:.2f}`)承接企稳（外盘`{outer_r:.0f}%`）\n"
-                        f"- **五档买单阶梯**：{ladder}\n"
-                        f"- **退出纪律**：SW3（+3.5%卖半抬+0.3%保本 / +7%全清 / 尾盘-3%砍）",
-                    ))
-                    continue
-
-            # 通道 ④：👑独立猎手·低位纯首板强回封（09:35~14:30 低位非连板炸板后守均价强回封 · 6年OOS胜71.8%/PF2.79 · SW3）
-            if now_hm >= 9 * 60 + 35 and b5 < 9.0 and ov05 <= 18.0 and high_p >= zt_px - 0.02 and chg >= 8.2:
+            # 通道 ①：👑独立猎手·低位纯首板强回封（09:35~14:45 低位非连板炸板后守均价强回封 · 6年OOS胜71.8%/PF2.79）
+            if g60 < 15.0 and b5 < 9.0 and ov05 <= 18.0 and high_p >= zt_px - 0.02 and chg >= 8.2:
                 nf = v98.fetch_native_intraday_flow_fast(c, prev_c) if hasattr(v98, "fetch_native_intraday_flow_fast") else {}
                 vwap = float((nf or {}).get("vwap") or 0.0)
                 outer_r = float((nf or {}).get("outer_ratio") or 0.0)
                 if vwap > 0 and px >= vwap * 1.005 and outer_r >= 53.0:
                     ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
                     hits.append((
-                        95, c, nm, "H_STRONG_RESEAL",
+                        96, c, nm, "H_STRONG_RESEAL",
                         f"👑 [独立猎手·低位纯首板强回封] {nm}({c}) {px:.2f}({chg:+.1f}%)",
                         f"- **6年S级配方**：低位(60日{g60:+.1f}%)非连板炸板后守住均价(`{vwap:.2f}`)强回封（外盘`{outer_r:.0f}%` · 6年OOS胜 **71.8%/PF 2.79**）\n"
                         f"- **五档买单阶梯**：{ladder}\n"
@@ -1141,8 +1122,45 @@ def scan_intraday_mainboard_hunters_v49(
                     ))
                     continue
 
+            # 通道 ②：✅独立猎手·首板回踩5日线（09:35~14:45 低位昨纯首板 + SCR>=14 + 近套<=15% 盘中踩MA5企稳 · SW3）
+            if g60 < 15.0 and b5 >= 4.5 and scr >= 14.0 and ov05 <= 15.0 and (hsl == 0.0 or 2.0 <= hsl <= 10.5) and ma5 > 0 and low_p <= ma5 * 1.012 and px >= ma5 * 0.995:
+                nf = v98.fetch_native_intraday_flow_fast(c, prev_c) if hasattr(v98, "fetch_native_intraday_flow_fast") else {}
+                outer_r = float((nf or {}).get("outer_ratio") or 52.0)
+                if outer_r >= 51.0:
+                    ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
+                    hits.append((
+                        93, c, nm, "H_FIRST_ZT_MA5_DIP",
+                        f"✅ [独立猎手·首板回踩5日线] {nm}({c}) {px:.2f}({chg:+.1f}%)",
+                        f"- **6年A级配方**：低位(60日{g60:+.1f}%)昨纯首板 + SCR `{scr:.1f}` + 近套 `{ov05:.1f}%` + 盘中回踩MA5(`{ma5:.2f}`)承接企稳（外盘`{outer_r:.0f}%`）\n"
+                        f"- **五档买单阶梯**：{ladder}\n"
+                        f"- **退出纪律**：SW3（+3.5%卖半抬+0.3%保本 / +7%全清 / 尾盘-3%砍）",
+                    ))
+                    continue
+
+            # 通道 ③：🔥全天多词共振起爆（09:35~14:45 · 异类>=2类 + 红蓝双线齐升 + 空间>=3.8% · 全市场单日上限3只）
+            if res_pushed_cnt < 3 and res_checked < 28 and (-1.5 <= chg <= 5.0) and g60 < 45.0 and (res_px <= 0 or ((res_px - px) / px * 100.0) >= 3.8):
+                res_checked += 1
+                nf = v98.fetch_native_intraday_flow_fast(c, prev_c) if hasattr(v98, "fetch_native_intraday_flow_fast") else {}
+                rm_res = _eval_intraday_multi_resonance_v498(c, ob, arr, nf)
+                if rm_res:
+                    ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
+                    crown = "👑强共振" if rm_res["cat_cnt"] >= 3 else "🔥多词共振"
+                    tags_s = " ＋ ".join(rm_res["tags"])
+                    hits.append((
+                        95 if rm_res["cat_cnt"] >= 3 else 94, c, nm, "MULTI_RESONANCE",
+                        f"{crown} [全天多词共振起爆] {nm}({c}) {px:.2f}({chg:+.1f}%)",
+                        f"- **共振组合({rm_res['cat_cnt']}类)**：`{tags_s}`（09:35~14:45状态开放，不限10:30）\n"
+                        f"- **红蓝双线验真**：主动流 `{rm_res['ap_w']:+.0f}万` ｜ 账面/大单 `{rm_res['mp_w']:+.0f}万` ｜ 外盘 `{rm_res['outer_r']:.0f}%` ｜ 稳站均价 `{rm_res['vwap']:.2f}` ｜ 距3.8%首压 `+{rm_res['dist_res']:.1f}%`\n"
+                        f"- **五档买单阶梯**：{ladder}\n"
+                        f"- **退出纪律**：SW3（+3.5%卖半抬+0.3%保本 / +7%全清 / 尾盘-3%砍）",
+                    ))
+
         hits.sort(key=lambda x: x[0], reverse=True)
         for prio, c, nm, pkey, hd, bd in hits[:3]:
+            if pkey == "MULTI_RESONANCE":
+                if res_pushed_cnt >= 3:
+                    continue
+                res_pushed_cnt += 1
             hunter_pushed[c] = {"pattern": pkey, "px": round(ob5_map[c]["price"], 2), "hm": now_hm}
             out_msgs.append((prio, hd, bd))
 
@@ -1396,8 +1414,7 @@ def main():
                 pierce_tag = f"🚨[亏损加深{cur_pnl - prev_pnl:.1f}%穿透追报] " if is_loss_pierce else ""
                 pending_msgs.append((max(res["prio"], 97 if is_loss_pierce else res["prio"]), f"💼 {pierce_tag}{nm}({c}) {res['headline']}", res["body"]))
         else:
-            if hold_states.get(c) in ("SW3_WARN_NEAR_STOP", "SW3_VWAP_LOSS_GUARD", "HOLD_DARK_FLOW_VWAP_EXIT", "HOLD_T0_DARK_FLOW_WARN"):
-                hold_states[c] = "SAFE_HOLD"
+            pass  # V49.8: 取消 SAFE_HOLD 反复重置，彻底防在持弱波动反复刷屏
 
     # =========================================================================
     # 盘中核心职责 ②：全市场非 ST 主板盘中猎手新命中的合规右侧好票兜底推送
@@ -1417,16 +1434,7 @@ def main():
         )
         pending_msgs.extend(hunter_msgs)
 
-    # =========================================================================
-    # 固定盘后节点（15:00+）：收盘定稿明日 09:26 三线备战清单（与 09:26 竞价秒报构成每日仅 2 次三线推送）
-    # =========================================================================
-    if is_trading_today and (15 * 60 <= now_hm <= 16 * 60 + 30):
-        post_k = f"POST_CLOSE_TOMORROW_V454_{trade_date}"
-        if post_k not in sent_map:
-            brief = build_post_close_tomorrow_brief_v454(rows_by_code, holdings, qt_map, trade_date, em_map=em_map)
-            if brief:
-                sent_map[post_k] = now_ts
-                pending_msgs.append(brief)
+    # V49.8 推送瘦身：取消 15:05 重复明日备战条，盘后统一由 15:20 daily_review_1520.py 合一推送
 
     # 手动连通测试
     if is_manual_test:

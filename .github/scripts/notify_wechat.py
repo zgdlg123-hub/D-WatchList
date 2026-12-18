@@ -127,7 +127,10 @@ def build_message() -> tuple[bool, str, str]:
     repo = os.environ.get("GITHUB_REPOSITORY", "zgdlg123-hub/D-WatchList")
     now_str = bj_now_str()
 
-    if event_name in ("push", "workflow_dispatch"):
+    if event_name == "push":
+        print("[skip] notify_wechat 代码推送不发例行测试消息，静默跳过。")
+        return False, "", ""
+    if event_name == "workflow_dispatch":
         custom_msg = os.environ.get("TEST_MSG", "").strip()
         if not custom_msg:
             custom_msg = (
@@ -161,19 +164,17 @@ def build_message() -> tuple[bool, str, str]:
         return False, "", ""
 
     is_success = wf_conclusion == "success"
-    is_system_wf = "三核实战选股与盯盘" in wf_name
-    is_apk_wf = "编译安卓" in wf_name
-    is_qa_wf = "手机模拟自动验收" in wf_name
+    is_apk_wf = ("编译安卓" in wf_name) or ("APK" in wf_name.upper())
+    is_lab_wf = any(k in wf_name for k in ("量化实验室", "回测", "盲测", "穷举", "压力测试", "grid"))
 
-    # 防刷屏：盘中例行选股保鲜成功静音；日常非手动触发的手机自动验收成功静音（失败必推！）
-    if is_system_wf and is_success and wf_event == "schedule":
-        hh, mm = bj_hour_min()
-        if (hh, mm) < (14, 20):
-            print(f"[skip] 盘中定时保鲜成功 ({hh:02d}:{mm:02d})，防刷屏静默跳过。")
+    # V49.8 微信推送彻底瘦身：
+    # 日常所有定时/例行工作流(hold_monitor/market_vault_sync/auto_brief_and_review/system.yml/mobile_qa_guard)成功一律静音！
+    # 仅 3 种情况放行微信：① 任何工作流报错/超时 ② 安卓APK编译完成发直链 ③ 手动触发量化回测实验室跑完发战报
+    if is_success:
+        allow_success_push = is_apk_wf or (is_lab_wf and wf_event == "workflow_dispatch")
+        if not allow_success_push:
+            print(f"[skip] V49.8瘦身静音：例行工作流 {wf_name} #{wf_run_num} ({wf_event}) 成功，不刷系统回执。")
             return False, "", ""
-    if is_qa_wf and is_success and wf_event != "workflow_dispatch":
-        print(f"[skip] 手机自动验收例行通过 ({wf_event})，报告与截图已存云盘，防刷屏静音。")
-        return False, "", ""
 
     short_wf = wf_name.split("（")[0].strip()
     extra_block = ""

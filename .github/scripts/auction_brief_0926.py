@@ -635,33 +635,46 @@ def scan_independent_hunters_0925(
     lhb_mines = lhb_mines if lhb_mines is not None else {}
     top50_inds = fetch_industry_rank_top50_0926()
 
+    # V49.8: 彻底摆脱东财 push2 熔断依赖！优先直读 docs/daily_anchor_lite.json 0ms 筛低位轻套活跃主板种子，
+    # 分批并发走 100% 畅通的腾讯 qt（纯标准库 urllib.request）拿全量真实竞价与五档盘口！
     cands_map: dict[str, dict] = {}
-    for x in fetch_em_auction_candidates_0925(max_n=80):
-        cands_map[x["code"]] = x
-    if is_warm_mkt:
-        for x in fetch_em_deep_water_candidates_0925(max_n=80):
-            cands_map.setdefault(x["code"], x)
-    cands = list(cands_map.values())
-
-    if len(cands) < 15:
-        seed_codes = []
-        for ac, arr in anc_map.items():
-            if not isinstance(arr, list) or len(ac) != 6 or not (ac.startswith("60") or ac.startswith("00")):
-                continue
-            if _af(arr, "g60", 99.0) < 15.0 and _af(arr, "ov05", 99.0) <= 18.0 and _af(arr, "amt20", 0.0) >= 6000.0:
-                seed_codes.append((_af(arr, "amt20", 0.0), ac))
-        seed_codes.sort(reverse=True)
-        qmap = fetch_tx_quotes([x[1] for x in seed_codes[:160]])
-        for _, ac in seed_codes[:160]:
-            if ac in cands_map:
-                continue
-            q = qmap.get(ac)
-            if not q or q["prev_close"] <= 0 or q["open"] <= 0:
-                continue
-            op_pct = (q["open"] - q["prev_close"]) / q["prev_close"] * 100.0
-            if (-5.0 <= op_pct <= -2.0 and is_warm_mkt) or (-2.0 <= op_pct <= 3.2):
-                arr = anc_map.get(ac) or []
-                ind_s = str(arr[fidx["ind"]]) if "ind" in fidx and len(arr) > fidx["ind"] else ""
+    seed_codes = []
+    for ac, arr in anc_map.items():
+        if not isinstance(arr, list) or len(ac) != 6 or not (ac.startswith("60") or ac.startswith("00")):
+            continue
+        if _af(arr, "g60", 99.0) < 45.0 and _af(arr, "ov05", 99.0) <= 20.0 and _af(arr, "amt20", 0.0) >= 6000.0:
+            seed_codes.append((_af(arr, "amt20", 0.0), ac))
+    seed_codes.sort(reverse=True)
+    qmap = fetch_tx_quotes([x[1] for x in seed_codes[:300]])
+    cands = []
+    for _, ac in seed_codes[:300]:
+        q = qmap.get(ac)
+        if not q or q["prev_close"] <= 0 or q["open"] <= 0:
+            continue
+        nm_q = str(q.get("name") or "")
+        if "ST" in nm_q.upper() or "退" in nm_q:
+            continue
+        op_pct = (q["open"] - q["prev_close"]) / q["prev_close"] * 100.0
+        if (-5.2 <= op_pct <= -2.0 and is_warm_mkt) or (-2.0 <= op_pct <= 3.2):
+            arr = anc_map.get(ac) or []
+            ind_s = str(arr[fidx["ind"]]) if "ind" in fidx and len(arr) > fidx["ind"] else ""
+            cands_map[ac] = {
+                "code": ac, "name": nm_q or ac, "ind": ind_s,
+                "price": q["price"], "open": q["open"], "prev_close": q["prev_close"],
+                "open_pct": op_pct, "tx_q": q,
+            }
+            cands.append(cands_map[ac])
+    # 东财 push2 仅作可选补充（即使全面熔断也绝不影响全市场 300 只高活跃主板种子扫描）
+    try:
+        for x in fetch_em_auction_candidates_0925(max_n=40):
+            if x["code"] not in cands_map:
+                cands_map[x["code"]] = x
+                cands.append(x)
+    except Exception:
+        pass
+    if False:  # 保留下游字段结构兼容
+        for _, ac in []:
+            if True:
                 cands.append({
                     "code": ac, "name": q["name"], "prev_c": q["prev_close"],
                     "open_px": q["open"], "open_pct": round(op_pct, 2), "vr": 0.0, "ind": ind_s,
@@ -973,7 +986,7 @@ def run_auction_brief() -> int:
         md_parts.extend(banned_list)
         md_parts.append("")
     if not (green_hits or pullback_demoted or banned_list):
-        md_parts.append("今日无通过防雷与2板隔离后的合规作战标的，**空仓管住手即赚钱**。\n")
+        md_parts.append("今日无通过防雷与2板隔离后的合规作战标的，**今日空仓管住手（系统准点在线）**。\n")
 
     md_parts.append(
         "> **实战执行口诀**：①只打 **09:25 一步到位进带** 的亮绿票，盘中回踩不接；②09:26~09:29 挂带内限价单（或看 09:30~09:33 砸不穿下沿再挂），避开 🔴 卖压巨墙/爆量砸盘与最后几秒偷袭砸绿；"
@@ -991,6 +1004,28 @@ def run_auction_brief() -> int:
     md_parts.append("")
     if indep_hits:
         title = f"{title}｜猎手秒单{len(indep_hits)}只"
+    elif not green_hits:
+        title = f"☕ 09:26 晨报·今日空仓管住手（系统准点在线）"
+
+    # 附加当前在持股简报（无论当日是否有新买点，保底汇报在持股开盘状态）
+    try:
+        h_obj = load_json_safe(Path("holdings.json"), {})
+        if isinstance(h_obj, dict) and h_obj:
+            h_codes = [c for c, v in h_obj.items() if isinstance(v, dict) and _sf(v.get("hold_cost"), 0) > 0]
+            if h_codes:
+                hq_map = fetch_tx_quotes(h_codes)
+                md_parts.append("#### 💼 五、当前实盘在持股 09:25 竞价简报")
+                for hc in h_codes:
+                    hv = h_obj[hc]
+                    hq = hq_map.get(hc) or {}
+                    hc_cost = _sf(hv.get("hold_cost"), 0.0)
+                    hc_op = _sf(hq.get("open") or hq.get("price"), 0.0)
+                    hc_pnl = ((hc_op - hc_cost) / hc_cost * 100.0) if (hc_cost > 0 and hc_op > 0) else 0.0
+                    hc_nm = str(hv.get("name") or hq.get("name") or hc)
+                    md_parts.append(f"- **{hc_nm}({hc})**：成本 `{hc_cost:.2f}` ｜ 今开 `{hc_op:.2f}`（相对成本 `{hc_pnl:+.2f}%`）")
+                md_parts.append("")
+    except Exception:
+        pass
 
     report_md = "\n".join(md_parts) + "\n"
 

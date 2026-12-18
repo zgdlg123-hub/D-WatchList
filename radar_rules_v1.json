@@ -1,6 +1,6 @@
 {
-  "version": "V49.7_CLOUD_LOCKSCREEN_ALERTS_SILENCE_NEG_PF_SSOT",
-  "updated_at": "2026-12-18 07:40:00 CST",
+  "version": "V49.8_ALLDAY_RESONANCE_ZERO_NOISE_SSOT",
+  "updated_at": "2026-12-18 10:42:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -316,8 +316,8 @@
   },
   "v49_push_boundary_convergence": {
     "three_line_daily_fixed_pushes": [
-      "09:26 竞价入带秒报 (.github/scripts/auction_brief_0926.py)",
-      "15:05 收盘明日备战定稿 (hold_monitor.py#build_post_close_tomorrow_brief_v454 & 15:20 daily_review_1520.py)"
+      "09:26 竞价秒报(auction_brief_0926.py · 0只保底空仓在线确认报)",
+      "15:20 自动复盘与明日备战合一报(daily_review_1520.py · 取消15:05重复条)"
     ],
     "purged_intraday_spam_branches": [
       "hold_monitor.py: eval_v454_dynamic_t1_zone_transition / evaluate_sys1_t1_buy_v262 / evaluate_sys2_t1_buy_v262",
@@ -330,27 +330,21 @@
     },
     "v495_full_push_upgraded": true,
     "push_eligible_signals": [
-      "H_WARM_DEEP_SUP_SUCK",
-      "H_LOW_BIG_YIN_REV",
-      "H_STRONG_ZHA_REV",
-      "H_STRONG_FIRST_ZT_GRAB",
-      "H_FIRST_ZT_MA5_DIP",
-      "H_STRONG_RESEAL",
-      "HOLD_SW3_SW2_ESCAPE_BLACKSWAN",
-      "P2_TAIL_1445_SHRINK_MA10",
-      "LW_STANDBY_DARK_TURN_RED"
+      "09:35~14:45 👑低位纯首板强回封(OOS胜71.8%/PF2.79·SW3)",
+      "09:35~14:45 ✅首板回踩5日线(SW3)",
+      "09:35~14:45 🔥全天多词共振起爆(异类>=2类+红蓝双线齐升+空间>=3.8%·单日上限3只)",
+      "14:45~14:56 🟢P2跳空缩量守MA10黄金窗(6年大面仅3.0%)",
+      "在持硬风控(-6.5%核损/低开<-3%破开盘-0.5%提前砍/14:50破-3%/+3.5%卖半/+7%全清/3大S级逃顶红标/黑天鹅)"
     ],
     "muted_negative_pf_signals": [
-      "AUCTION_GAP_GRAB",
-      "OPEN_DEEP_V_FLASH",
-      "BULLDOZER_W_BOTTOM",
-      "COILED_BOX_BREAK",
-      "NEAR_BOARD_IGNITE",
-      "DEEP_WATER_PRY",
-      "PRE_COIL_WHISTLE",
-      "DIP_DARK_SUCK",
-      "PRE_LAUNCH_POOL"
-    ]
+      "旧6大负期望假猎手(PF0.57~0.73)",
+      "孤立单分时关键词(DIP_DARK_SUCK)",
+      "预启动观察池(PF0.60~0.87)",
+      "资金备选池盘中弱推(LW_STANDBY)",
+      "持仓弱预警(-2.3%/+4.2%/10:30无量破均/SAFE_HOLD重置)",
+      "日常定时工作流成功系统回执(notify_wechat仅报失败/APK/手动回测)"
+    ],
+    "web_wechat_default_mode": "CLOUD_ONLY_WEB_SILENT_BY_DEFAULT"
   },
   "v49_expanded_black_swan_veto": {
     "added_dilution_and_dump_terms": [
