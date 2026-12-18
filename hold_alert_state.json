@@ -2,13 +2,14 @@
   "date": "2026-12-18",
   "sent": {
     "H_603200_SW3_EARLY_LOW_OPEN_BREAK_606": "2026-12-18 10:06:39",
-    "H_603200_SW3_EARLY_LOW_OPEN_BREAK_708": "2026-12-18 11:48:38"
+    "H_603200_SW3_EARLY_LOW_OPEN_BREAK_708": "2026-12-18 11:48:38",
+    "H_603200_SW3_NUKE_STOP_SSOT_816": "2026-12-18 13:36:00"
   },
   "hold_states": {
-    "603200": "SW3_EARLY_LOW_OPEN_BREAK"
+    "603200": "SW3_NUKE_STOP_SSOT"
   },
   "hold_last_pnl": {
-    "603200": -5.62
+    "603200": -6.69
   },
   "hunter_pushed": {}
 }
