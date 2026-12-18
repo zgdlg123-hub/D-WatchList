@@ -370,6 +370,10 @@
       font-size: 10.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 5px;
       white-space: nowrap; max-width: 58%; overflow: hidden; text-overflow: ellipsis;
     }
+    .sc2-tag.wrap-tag {
+      max-width: 100%; white-space: normal; word-break: break-word;
+      overflow: visible; text-overflow: clip; line-height: 1.32;
+    }
     .sc2-tag.cond { background: rgba(248,207,92,0.13); color: var(--gold); border: 1px solid rgba(248,207,92,0.32); }
     .sc2-tag.act-buy { background: rgba(34,229,139,0.14); color: var(--dn); border: 1px solid rgba(34,229,139,0.4); }
     .sc2-tag.act-sell { background: rgba(255,77,90,0.15); color: var(--up); border: 1px solid rgba(255,77,90,0.45); }
@@ -452,8 +456,9 @@
       font-size: 10.4px; color: var(--txt-2);
     }
     .gear-chip {
-      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px;
-      font-weight: 800; cursor: pointer; border: 1px solid transparent; white-space: nowrap;
+      display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 3px 8px; border-radius: 6px;
+      font-weight: 800; cursor: pointer; border: 1px solid transparent;
+      white-space: normal; word-break: break-word; line-height: 1.42; max-width: 100%;
     }
     .gear-chip.buy  { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
     .gear-chip.sell { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
@@ -972,7 +977,7 @@
         <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="NEAR_BOARD_IGNITE" onchange="saveWechatCatPrefsV49()"> 临板点火(PF0.57~0.73默认静音)</label>
         <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="DEEP_WATER_PRY" onchange="saveWechatCatPrefsV49()"> 深水撬板(PF0.57~0.73默认静音)</label>
         <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="PRE_COIL_WHISTLE" onchange="saveWechatCatPrefsV49()"> 蓄势预备哨(PF0.57~0.73默认静音)</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--txt-3);"><input type="checkbox" data-wcat="DIP_DARK_SUCK" onchange="saveWechatCatPrefsV49()"> 暗吸上车(PF0.57~0.73默认静音)</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:#6ee7b7;font-weight:700;"><input type="checkbox" data-wcat="DIP_DARK_SUCK" checked onchange="saveWechatCatPrefsV49()"> 🔥分时吸筹脉冲(暗吸/一底/二底/W双底/回踩5日·默认开)</label>
       </div>
       <div style="font-size:10.6px;color:var(--txt-3);line-height:1.5;">
         同轮多票自动合并 1 条防刷屏，单股同信号当日冷却；在持股亏损加深 &gt;=0.8% 自动穿透冷却追报！
@@ -4940,10 +4945,9 @@ async function selectFocusStockV49(code, userClicked = false) {
   try { localStorage.setItem("DWL_RADAR_LAST_FOCUS_CODE", c); } catch (_) {}
 
   const row = findRowByCodeV49(c);
-  const cohort = detectCohortV49(row);
-  // 智能默认切图：明日备战 T0 新选票默认先看「前复权日K」，盘中 T+1 / 持仓 / 猎手票默认看「三联分时」
+  // V49.8: 每次点开任意股票，第一眼默认直出「⚡三联分时」，除非用户手动切到日K/15日/四图
   if (changed) {
-    V49.leftChartTab = cohort === "T0_NEXT" ? "dk" : "fs";
+    V49.leftChartTab = "fs";
     syncChartTabButtonsV49();
   }
 
@@ -5246,18 +5250,18 @@ function renderLeftTriIntradayChartV49(code) {
     }
   });
 
-  const darkFlowMeta = computeIntradayDarkFlowAndSignalsV49(code, pts, prevC, qt, flowMap); renderLeftOb5FooterV49(code); const _ancFs = ANCHOR_MAP[code] || {}; const _rowFs = findRowByCodeV49(code) || {}; const _ma5Fs = Number(_ancFs.ma5 || _rowFs.ma5_px || 0); const markLines = [{ yAxis: prevC, lineStyle: { color: "#94a3b8", type: "dashed", width: 1 }, label: { formatter: "昨收 " + prevC.toFixed(2), fontSize: 10, color: "#94a3b8" } }]; if (_ma5Fs > 0 && Math.abs(_ma5Fs - prevC) / Math.max(prevC, 0.01) <= 0.14) { markLines.push({ yAxis: _ma5Fs, lineStyle: { color: "#22e58b", type: "dotted", width: 1.4 }, label: { formatter: "5日 " + _ma5Fs.toFixed(2), position: "insideStartTop", fontSize: 10, color: "#22e58b" } }); }
+  const darkFlowMeta = computeIntradayDarkFlowAndSignalsV49(code, pts, prevC, qt, flowMap); renderLeftOb5FooterV49(code); const _ancFs = ANCHOR_MAP[code] || {}; const _rowFs = findRowByCodeV49(code) || {}; const _ma5Fs = Number(_ancFs.ma5 || _rowFs.ma5_px || 0); const _lblBg = { backgroundColor: "rgba(15,23,42,0.82)", padding: [1, 4], borderRadius: 3 }; const markLines = [{ yAxis: prevC, lineStyle: { color: "#94a3b8", type: "dashed", width: 1 }, label: Object.assign({ formatter: "昨收 " + prevC.toFixed(2), position: "insideEndBottom", fontSize: 9.5, color: "#cbd5e1" }, _lblBg) }]; if (_ma5Fs > 0 && Math.abs(_ma5Fs - prevC) / Math.max(prevC, 0.01) <= 0.14) { markLines.push({ yAxis: _ma5Fs, lineStyle: { color: "#22e58b", type: "dotted", width: 1.4 }, label: Object.assign({ formatter: "5日 " + _ma5Fs.toFixed(2), position: "insideStartTop", fontSize: 9.5, color: "#22e58b" }, _lblBg) }); }
   if (rul.fullPx > 0 && Math.abs(rul.fullPx - prevC) / prevC <= 0.11) {
-    markLines.push({ yAxis: rul.fullPx, lineStyle: { color: "#38bdf8", type: "dotted", width: 1.3 }, label: { formatter: "首压 " + rul.fullPx.toFixed(2), fontSize: 10 } });
+    markLines.push({ yAxis: rul.fullPx, lineStyle: { color: "#38bdf8", type: "dotted", width: 1.3 }, label: Object.assign({ formatter: "首压 " + rul.fullPx.toFixed(2), position: "insideEndTop", fontSize: 9.5, color: "#38bdf8" }, _lblBg) });
   }
   if (rul.isHolding && rul.anchorPx > 0 && Math.abs(rul.anchorPx - prevC) / prevC <= 0.11) {
-    markLines.push({ yAxis: rul.anchorPx, lineStyle: { color: "#f8cf5c", type: "solid", width: 1.3 }, label: { formatter: "成本 " + rul.anchorPx.toFixed(2), fontSize: 10 } });
+    markLines.push({ yAxis: rul.anchorPx, lineStyle: { color: "#f8cf5c", type: "solid", width: 1.4 }, label: Object.assign({ formatter: "成本 " + rul.anchorPx.toFixed(2), position: "insideStartBottom", fontSize: 9.5, color: "#f8cf5c", fontWeight: "bold" }, _lblBg) });
   }
 
   ch.setOption({
     animation: false,
     tooltip: { trigger: "axis", axisPointer: { type: "cross" }, textStyle: { fontSize: 11 } },
-    legend: { top: 2, left: "center", itemWidth: 12, itemHeight: 7, itemGap: 9, textStyle: { fontSize: 10, color: "#cbd5e1" }, data: ["分时现价", "均价黄线", "主动校准主力流(真方向)", "东财挂单账面(含被动/对倒)", "15m边际增量"] }, axisPointer: { link: [{ xAxisIndex: [0, 1, 2] }] },
+    legend: { top: 0, left: "center", itemWidth: 11, itemHeight: 7, itemGap: 7, textStyle: { fontSize: 9.5, color: "#cbd5e1" }, data: ["分时现价", "均价黄线", "主动校准主力流(真方向)", "东财挂单账面(含被动/对倒)", "15m边际增量"] }, axisPointer: { link: [{ xAxisIndex: [0, 1, 2] }] },
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "cross" },
@@ -5282,9 +5286,9 @@ function renderLeftTriIntradayChartV49(code) {
       }
     },
     grid: [
-      { left: 50, right: 20, top: 32, height: "42%" },
-      { left: 50, right: 20, top: "53%", height: "14%" },
-      { left: 50, right: 20, top: "71%", height: "22%" }
+      { left: 50, right: 16, top: 46, height: "40%" },
+      { left: 50, right: 16, top: "55%", height: "13%" },
+      { left: 50, right: 16, top: "72%", height: "21%" }
     ],
     xAxis: [
       { type: "category", data: times, gridIndex: 0, axisLabel: { show: false }, axisLine: { lineStyle: { color: "rgba(148,163,184,0.25)" } } },
@@ -7550,10 +7554,20 @@ function computeIntradayDarkFlowAndSignalsV49(code, pts, prevC, qt, flowMap) {
     const calNow = calArr[i];
     const calPrev3 = calArr[Math.max(0, i - 3)];
 
-    // 🟢 暗吸上车：站回均价线或在均价线附近企稳抬头 + 主动校准流走强 + 15m边际增量转正/放大
+    // 🟢 暗吸上车(V49.8三闸硬过滤)：①主动校准红实线>0 ②15m脉冲>=250万(或>=80万+量能>=1.8x) ③东财蓝虚线未大砸(>= -200万且不急跌) + 价格在均价上0%~+6.2%黄金带
+    const _bkNow = Number(bookArr[i] || 0);
+    const _bkPrev3 = Number(bookArr[Math.max(0, i - 3)] || 0);
+    const _vNow = Number(pts[i][3] || 0);
+    let _vSum10 = 0, _vCnt10 = 0;
+    for (let k = Math.max(0, i - 10); k < i; k++) { _vSum10 += Number(pts[k][3] || 0); _vCnt10++; }
+    const _avgV10 = _vCnt10 > 0 ? (_vSum10 / _vCnt10) : 0;
+    const _chgNow = prevC > 0 ? ((px - prevC) / prevC) * 100 : 0;
     const crossUpVw = (prevPx <= prevVw * 1.002 && px >= vw * 0.999);
-    const holdAboveVwDip = (px >= vw * 0.996 && px <= vw * 1.018 && px > prevPx && incNow > 0 && incNow >= incPrev);
-    if (!blockGreenBuy && buyCnt < 3 && (i - lastBuyIdx) >= 22 && (crossUpVw || holdAboveVwDip) && incNow > 0 && calNow >= calPrev3) {
+    const holdAboveVwDip = (px >= vw * 0.996 && px <= vw * 1.018 && px > prevPx && incNow >= incPrev);
+    const passGate1ActivePos = (calNow > 0 && calNow >= calPrev3);
+    const passGate2RealPulse = (incNow >= 250 || (incNow >= 80 && _avgV10 > 0 && _vNow >= _avgV10 * 1.8));
+    const passGate3BookAndZone = (_bkNow >= -200 && _bkNow >= _bkPrev3 - 50 && _chgNow >= -0.5 && _chgNow <= 6.2);
+    if (!blockGreenBuy && buyCnt < 3 && (i - lastBuyIdx) >= 22 && (crossUpVw || holdAboveVwDip) && passGate1ActivePos && passGate2RealPulse && passGate3BookAndZone) {
       lastBuyIdx = i;
       buyCnt++;
       markPoints.push({
@@ -7960,7 +7974,7 @@ V49.zoomChartInst = null;
 V49.lastMicroMeta = {};
 V49.holdLossPierceMap = {};
 const KEY_WECHAT_MASTER_V495 = "DWL_V495_WECHAT_MASTER_ON";
-const KEY_WECHAT_CATS_V495 = "DWL_V497_WECHAT_CATS";
+const KEY_WECHAT_CATS_V495 = "DWL_V498_WECHAT_CATS";
 const V497_SA_HUNTER_SET = new Set(["H_WARM_DEEP_SUP_SUCK", "H_LOW_BIG_YIN_REV", "H_STRONG_ZHA_REV", "H_STRONG_FIRST_ZT_GRAB", "H_FIRST_ZT_MA5_DIP", "H_STRONG_RESEAL"]);
 const V497_LEGACY4_SET = new Set(["AUCTION_GAP_GRAB", "OPEN_DEEP_V_FLASH", "BULLDOZER_W_BOTTOM", "COILED_BOX_BREAK"]);
 
@@ -7968,7 +7982,7 @@ function isWechatPushMasterEnabledV49() {
   try { return localStorage.getItem(KEY_WECHAT_MASTER_V495) !== "0"; } catch (_) { return true; }
 }
 function getWechatCatPrefsV49() {
-  const def = { HUNTER_SA_6Y: true, HOLD_RISK: true, LEGACY_4_HUNTERS: false, NEAR_BOARD_IGNITE: false, DEEP_WATER_PRY: false, PRE_COIL_WHISTLE: false, DIP_DARK_SUCK: false };
+  const def = { HUNTER_SA_6Y: true, HOLD_RISK: true, LEGACY_4_HUNTERS: false, NEAR_BOARD_IGNITE: false, DEEP_WATER_PRY: false, PRE_COIL_WHISTLE: false, DIP_DARK_SUCK: true };
   try {
     const raw = localStorage.getItem(KEY_WECHAT_CATS_V495);
     return raw ? Object.assign(def, JSON.parse(raw)) : def;
@@ -7982,7 +7996,7 @@ function isWechatCatEnabledV49(patKey) {
   if (patKey === "NEAR_BOARD_IGNITE") return prefs.NEAR_BOARD_IGNITE === true;
   if (patKey === "DEEP_WATER_PRY") return prefs.DEEP_WATER_PRY === true;
   if (patKey === "PRE_COIL_WHISTLE") return prefs.PRE_COIL_WHISTLE === true;
-  if (patKey === "DIP_DARK_SUCK") return prefs.DIP_DARK_SUCK === true;
+  if (patKey === "DIP_DARK_SUCK") return prefs.DIP_DARK_SUCK !== false;
   return prefs.HUNTER_SA_6Y !== false;
 }
 function syncWechatTopBtnStateV49() {
@@ -8299,7 +8313,7 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
         name: `${boxEnd - boxStart + 1}m窄箱 振${amp.toFixed(1)}%`,
         xAxis: boxStart, yAxis: bLo,
         itemStyle: { color: "rgba(248,207,92,0.08)", borderColor: "#f8cf5c", borderWidth: 1.2, borderType: "dashed" },
-        label: { show: true, position: "insideTopLeft", color: "#f8cf5c", fontSize: 10, fontWeight: "bold" }
+        label: { show: true, position: "top", distance: 3, color: "#f8cf5c", fontSize: 9.5, fontWeight: "bold", backgroundColor: "rgba(15,23,42,0.85)", padding: [1, 4], borderRadius: 3 }
       }, { xAxis: boxEnd, yAxis: bHi }]);
       caps.push({ text: `📦${boxEnd - boxStart + 1}m窄箱 振${amp.toFixed(1)}%`, cls: "pos" });
       if (Number(pts[n - 1][1] || 0) > bHi * 1.001 && canMark("横盘突破", n - 1)) {
@@ -8332,7 +8346,7 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
     if (l1 > 0 && l2 >= l1 * 0.992 && l2 <= l1 * 1.012 && wAmp >= 1.1 && i2 > iNeck) {
       if (canMark("一底", i1)) pushBadge("一底", i1, l1, false, false);
       if (canMark("二底缩量", i2)) pushBadge(v2 <= v1 * 1.05 ? "二底缩量" : "W双底吸", i2, l2, false, false);
-      extraMarkLines.push({ yAxis: hNeck, lineStyle: { color: "#38bdf8", type: "dashed", width: 1.3 }, label: { formatter: "W双底颈线 " + hNeck.toFixed(2), position: "insideEndTop", color: "#38bdf8", fontSize: 10 } });
+      extraMarkLines.push({ yAxis: hNeck, lineStyle: { color: "#38bdf8", type: "dashed", width: 1.3 }, label: { formatter: "W双底颈线 " + hNeck.toFixed(2), position: "insideMiddleTop", color: "#38bdf8", fontSize: 9.5, backgroundColor: "rgba(15,23,42,0.85)", padding: [1, 4], borderRadius: 3 } });
       caps.push({ text: `🚜W双底颈线 ${hNeck.toFixed(2)}`, cls: "pos" });
     }
   }
@@ -8356,13 +8370,15 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
     }
 
     // 4) 6年盲测S/A级逃顶排雷红标（同类20分钟冷却防堆叠）
-    // ① 竞价诱多（高开>=2.5% 09:35前快速跌破均价线与开盘）
-    if (i >= 2 && i <= 8 && prevC > 0 && ((pts[0][1] - prevC) / prevC) * 100 >= 2.5 && px < vw * 0.996 && px < pts[0][1] * 0.988 && canMark("竞价诱多", i)) {
+    // ① 竞价诱多(V49.8加资金确认)：高开>=2.5% 09:35前跌破均价与开盘 + 主动校准流转负(<-80万)防误杀良性洗盘
+    const _negFlowAuc = (calArr[i] < -80 || (inc15mArr[i] && inc15mArr[i].value < -80));
+    if (i >= 2 && i <= 8 && prevC > 0 && ((pts[0][1] - prevC) / prevC) * 100 >= 2.5 && px < vw * 0.996 && px < pts[0][1] * 0.988 && _negFlowAuc && canMark("竞价诱多", i)) {
       pushBadge("竞价诱多", i, px, true, true);
       caps.push({ text: "🚨竞价诱多(避坑74.5%)", cls: "neg" });
     }
-    // ② 炸板防埋（触涨停后回落>1.5%）
-    if (touchedZt && dayMaxPx > 0 && ((dayMaxPx - px) / dayMaxPx) * 100 >= 1.5 && canMark("炸板防埋", i)) {
+    // ② 炸板防埋(V49.8防误杀秒回封洗盘)：触涨停后回落>=2.0% 且 (破均价线或15m主力转负<-50万)
+    const _negZha = (px < vw * 0.998 || (inc15mArr[i] && inc15mArr[i].value < -50));
+    if (touchedZt && dayMaxPx > 0 && ((dayMaxPx - px) / dayMaxPx) * 100 >= 2.0 && _negZha && canMark("炸板防埋", i)) {
       pushBadge("炸板防埋", i, px, true, true);
       caps.push({ text: "🚨炸板防埋(避坑67.2%)", cls: "neg" });
     }
@@ -8410,14 +8426,36 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
       : `<span class="pat-cap">结构平稳 · 待形态触发</span>`;
   }
 
-  // 暗吸上车盘中首次命中自动接入微信直推（在持/自选/三线/猎手池）
-  const lastMp = markPoints.length ? markPoints[markPoints.length - 1] : null;
-  if (lastMp && lastMp.name === "暗吸上车" && isTradingActiveSessionV49() && (n - lastMp.coord[0]) <= 3) {
-    pushMergedWechatHunterBatchV49([{
-      code, name: (qt && qt.name) || code, chg: (qt && qt.chg) || 0, px: Number(lastMp.coord[1] || 0),
-      patKey: "DIP_DARK_SUCK", riskLevel: "A级暗吸上车",
-      note: `分时站稳均价黄线 + 15m主动增量转正(+${Math.round(inc15Last)}万)`
-    }]);
+  // V49.8: 全量有效分时吸筹/买点脉冲（暗吸上车/一底/二底缩量/W双底吸/回踩5日线/轻套急拉/横盘突破）近3分钟新发同步触发实时哨舱 + 语音 + 微信直推
+  if (isTradingActiveSessionV49() && markPoints.length) {
+    const _dipBuySet = new Set(["暗吸上车", "一底", "二底缩量", "W双底吸", "回踩5日线", "轻套急拉", "横盘突破"]);
+    const _calLast = calArr.length ? Number(calArr[calArr.length - 1] || 0) : 0;
+    const _recentBuys = markPoints.filter(m => _dipBuySet.has(m.name) && (n - m.coord[0]) <= 3);
+    if (_recentBuys.length && (_calLast > -150 || inc15Last > 0)) {
+      const _topB = _recentBuys[_recentBuys.length - 1];
+      const _sigName = _topB.name;
+      const _sigPx = Number(_topB.coord[1] || (qt && qt.price) || 0);
+      const _stName = (qt && qt.name) || code;
+      const _dedupKey = `${getBjNow().ymd}_${code}_${_sigName}`;
+      if (!V49.dipAlertSentSet) V49.dipAlertSentSet = new Set();
+      if (!V49.dipAlertSentSet.has(_dedupKey)) {
+        V49.dipAlertSentSet.add(_dedupKey);
+        const _noteStr = `分时触发【${_sigName}】现价${_sigPx.toFixed(2)} ｜ 主动流${_calLast >= 0 ? "+" : ""}${Math.round(_calLast)}万 ｜ 15m增量${inc15Last >= 0 ? "+" : ""}${Math.round(inc15Last)}万`;
+        pushAlertStreamItemV49({
+          code, name: _stName, tag: `🎯${_sigName}`, level: "buy",
+          text: `${_stName} 触发${_sigName} (${_sigPx.toFixed(2)})`, canAddPool: true
+        });
+        if (typeof renderAlertAndHoldStripV49 === "function") renderAlertAndHoldStripV49();
+        if (typeof speakBriefV49 === "function") {
+          speakBriefV49(`${_stName}触发${_sigName}，现价${_sigPx.toFixed(2)}`, `DIP_${code}_${_sigName}`, 180000);
+        }
+        pushMergedWechatHunterBatchV49([{
+          code, name: _stName, chg: (qt && qt.chg) || 0, px: _sigPx,
+          patKey: "DIP_DARK_SUCK", riskLevel: `🔥分时脉冲·${_sigName}`,
+          note: _noteStr
+        }]);
+      }
+    }
   }
 
   return { extraMarkLines, markAreas, slope15Arr };
@@ -8434,9 +8472,9 @@ function updateOrderGearHintBarV49(code, px, qt) {
   if (bEl) {
     const qStr = buyAdv.queuePx > 0 ? `买一排队 ${buyAdv.queuePx.toFixed(2)}(零滑)` : "买一 --";
     const fStr = buyAdv.fastPx > 0 ? `卖一/二极速 ${buyAdv.fastPx.toFixed(2)}(挂${buyAdv.ask12Vol}手·滑<=0.3%)` : "卖一/二 --";
-    const warnStr = buyAdv.antiMisWarn ? ` ｜ ${buyAdv.antiMisMsg}` : "";
-    bEl.textContent = `🟢${qStr} ｜ ${fStr}${warnStr}`;
-    bEl.style.color = buyAdv.antiMisWarn ? "#fbbf24" : "";
+    const warnHtml = buyAdv.antiMisWarn ? `<br/><span style="color:#fbbf24;font-weight:800;">${esc(buyAdv.antiMisMsg)}</span>` : "";
+    bEl.innerHTML = `<span>🟢${esc(qStr)} ｜ ${esc(fStr)}</span>${warnHtml}`;
+    bEl.style.color = "";
   }
   if (sEl) {
     const nStr = sellAdv.normPx > 0 ? `买一止盈 ${sellAdv.normPx.toFixed(2)}` : "买一 --";
@@ -8506,27 +8544,27 @@ function buildV496CardExtraStripHtml(code) {
   const c = normalizeCode6(code);
   const tags = [];
   const { risk, cat, lhb } = getNewsAndLhbBadgesV496(c);
-  if (risk && risk.hit) tags.push(`<span class="sc2-tag" style="background:rgba(239,68,68,.22);color:#fca5a5;border:1px solid rgba(239,68,68,.45);" title="${esc(risk.title || "")}">${esc(risk.badge || "🚨新闻利空")}</span>`);
-  if (lhb && lhb.hit) tags.push(`<span class="sc2-tag" style="background:rgba(245,158,11,.20);color:#fcd34d;border:1px solid rgba(245,158,11,.45);">${esc(lhb.badge || "⚠️龙虎榜净卖排雷")}</span>`);
-  if (cat && cat.hit) tags.push(`<span class="sc2-tag" style="background:rgba(234,179,8,.18);color:#fde047;border:1px solid rgba(234,179,8,.42);" title="${esc(cat.title || "")}">${esc(cat.badge || "🔥利好催化")}</span>`);
+  if (risk && risk.hit) tags.push(`<span class="sc2-tag wrap-tag" style="background:rgba(239,68,68,.22);color:#fca5a5;border:1px solid rgba(239,68,68,.45);" title="${esc(risk.title || "")}">${esc(risk.badge || "🚨新闻利空")}</span>`);
+  if (lhb && lhb.hit) tags.push(`<span class="sc2-tag wrap-tag" style="background:rgba(245,158,11,.20);color:#fcd34d;border:1px solid rgba(245,158,11,.45);">${esc(lhb.badge || "⚠️龙虎榜净卖排雷")}</span>`);
+  if (cat && cat.hit) tags.push(`<span class="sc2-tag wrap-tag" style="background:rgba(234,179,8,.18);color:#fde047;border:1px solid rgba(234,179,8,.42);" title="${esc(cat.title || "")}">${esc(cat.badge || "🔥利好催化")}</span>`);
 
   // 拆池显示：🧊资金备选转强点火 vs 🔭预启动观察红标禁直买
   const sb = getStandbyInfoV496(c);
   if (sb && (V49.subCond === "LW_STANDBY_ONLY" || V49.subCond === "PRE_LAUNCH_ONLY" || V49.subCond === "PRE_LAUNCH_STANDBY" || sb.ignited || sb.isPreOnly)) {
     if (sb.isPreOnly) {
-      tags.push(`<span class="sc2-tag" style="background:rgba(239,68,68,.24);color:#fca5a5;border:1px solid rgba(239,68,68,.55);font-weight:800;">🔴纯预热禁直买(6年PF0.60~0.87)</span>`);
+      tags.push(`<span class="sc2-tag wrap-tag" style="background:rgba(239,68,68,.24);color:#fca5a5;border:1px solid rgba(239,68,68,.55);font-weight:800;">🔴纯预热禁直买(PF&lt;0.9)</span>`);
     } else if (sb.ignited) {
-      tags.push(`<span class="sc2-tag" style="background:rgba(16,185,129,.22);color:#6ee7b7;border:1px solid rgba(16,185,129,.5);">🔥资金备选转强点火</span>`);
+      tags.push(`<span class="sc2-tag wrap-tag" style="background:rgba(16,185,129,.22);color:#6ee7b7;border:1px solid rgba(16,185,129,.5);">🔥资金备选转强点火</span>`);
     }
     if (sb.summary) {
-      tags.push(`<span class="sc2-tag" style="background:rgba(59,130,246,.15);color:#93c5fd;">🔭${esc(sb.summary.slice(0, 28))}</span>`);
+      tags.push(`<span class="sc2-tag wrap-tag" style="background:rgba(59,130,246,.15);color:#93c5fd;">🔭${esc(sb.summary.slice(0, 32))}</span>`);
     }
   }
   // 独立猎手卡片直接展示推荐退出尺（FAST_T1 / SW2 / SW3）
   const hRecC = V49.hunterArchive && V49.hunterArchive[c];
   if (hRecC && hRecC.primaryKey && HUNTER_6Y_BENCHMARKS_SSOT[hRecC.primaryKey] && HUNTER_6Y_BENCHMARKS_SSOT[hRecC.primaryKey].exitShort) {
     const hb = HUNTER_6Y_BENCHMARKS_SSOT[hRecC.primaryKey];
-    tags.push(`<span class="sc2-tag" style="background:rgba(245,158,11,.18);color:#fde047;border:1px solid rgba(245,158,11,.42);" title="${esc(hb.exitCn || "")}">📏退出尺:${esc(hb.exitShort)}</span>`);
+    tags.push(`<span class="sc2-tag wrap-tag" style="background:rgba(245,158,11,.18);color:#fde047;border:1px solid rgba(245,158,11,.42);" title="${esc(hb.exitCn || "")}">📏退出尺:${esc(hb.exitShort)}</span>`);
   }
 
   // 昨日回顾专属指标：昨选来源 / 昨基准价 / 今09:25开盘% / 现价涨跌% / 是否入带
