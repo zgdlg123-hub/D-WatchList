@@ -909,10 +909,10 @@
             <div class="ch-tabs">
               <button type="button" class="ch-tab active" data-ltab="fs" onclick="switchLeftMainChartTab('fs')">⚡三联分时</button>
               <button type="button" class="ch-tab" data-ltab="dk" onclick="switchLeftMainChartTab('dk')">🕯️前复权日K</button>
-              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">🌊15日曲线</button>
+              <button type="button" class="ch-tab" data-ltab="d30" onclick="switchLeftMainChartTab('d30')">📈15日分时</button>
               <button type="button" class="ch-tab" data-ltab="quad" onclick="switchLeftMainChartTab('quad')">🧩四图六灯</button>
             </div>
-            <div style="display:flex;align-items:center;gap:5px;"><span style="font-size:10.4px;font-weight:800;color:var(--txt-3);" id="leftChartSubNote">两阶段竞速就绪</span><button type="button" class="pill-btn" id="btnZoomLeftChart" onclick="openChartZoomModalV49('left')" title="全屏高清放大看图">🔍放大</button></div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span id="d15SpanToggle" style="display:none;align-items:center;gap:2px;background:rgba(15,23,42,.65);border:1px solid var(--border-sub);border-radius:999px;padding:1px;"><button type="button" class="pill-btn" id="btnD15M5" onclick="switchFineTrendSpanV500('15d5m')" style="padding:1px 6px;font-size:10px;border:none;background:rgba(248,207,92,.22);color:#f8cf5c;">15日(5分)</button><button type="button" class="pill-btn" id="btnD15M1" onclick="switchFineTrendSpanV500('5d1m')" style="padding:1px 6px;font-size:10px;border:none;background:transparent;color:var(--txt-3);">5日(1分)</button></span><span style="font-size:10.4px;font-weight:800;color:var(--txt-3);" id="leftChartSubNote">两阶段竞速就绪</span><button type="button" class="pill-btn" id="btnZoomLeftChart" onclick="openChartZoomModalV49('left')" title="全屏高清放大看图">🔍放大</button></div>
           </div>
           <div id="chLeftMain" class="main-echart-dom"></div>
       <div id="leftChartOb5Footer" class="num" style="border-top:1px dashed var(--border-sub);padding-top:6px;margin-top:2px;font-size:11px;"></div>
@@ -1360,6 +1360,9 @@ const V49 = {
   sortMode: "SMART",        // SMART | TIME | SCORE | CHG | FLOW
   focusCode: "",
   leftChartTab: "fs",       // fs | dk | d30 | quad
+  d15Span: "15d5m",         // 15d5m | 5d1m
+  fineTrendCache: {},       // code_span -> { bars, ts, src }
+  volRatioPeakMap: {},      // code -> peak intraday vol_ratio (first-wave memory)
   rightSideTab: "cyq",      // cyq | ob5
   autoPollOn: true,
   voiceOn: true,
@@ -1802,6 +1805,23 @@ function getOpenDecisionBreakdown(code, row, qt) {
   }
   if (bj.hm > cutoffHm && bj.hm < "15:00") {
     return { allowTodayBuy: false, codeTag: "CLOCK_LOCKED", shortBadge: `⏰${cutoffHm}已关窗`, reasonCn: `已过${cutoffHm}买点时钟锁，午后死水回踩一律撤单不接` };
+  }
+  // V50.0 6年实证最优选：放量破均出货锁（量比>=1.8[含首波记忆] & 现价<均价×0.996 & 外盘<50%，09:32起生效；反包站稳均线且外盘>=52%自动解锁）
+  const _vrNowV50 = Number((qt && (qt.vr || qt.volRatio)) || (row && row.vol_ratio) || 0);
+  if (_vrNowV50 > 0) {
+    const _prevPk = Number(V49.volRatioPeakMap[code] || 0);
+    if (_vrNowV50 > _prevPk) V49.volRatioPeakMap[code] = _vrNowV50;
+  }
+  const _vrEffV50 = Math.max(_vrNowV50, Number(V49.volRatioPeakMap[code] || 0));
+  const _vwapV50 = Number((qt && qt.vwap) || 0);
+  const _outerV50 = Number((qt && qt.outerRatio) ?? 50);
+  if (bj.hm >= "09:32" && _vrEffV50 >= 1.8 && _vwapV50 > 0 && px > 0 && px < _vwapV50 * 0.996 && _outerV50 < 50.0) {
+    return {
+      allowTodayBuy: false,
+      codeTag: "VOL_BREAK_VWAP_LOCK",
+      shortBadge: "🔴放量破均出货·禁接",
+      reasonCn: `触发V50.0放量破均出货锁：量比${_vrEffV50.toFixed(2)}(>=1.8含首波记忆)+压在均价(${_vwapV50.toFixed(2)})下方+外盘${_outerV50.toFixed(0)}%(<50%)，被拦样本6年大面25.8%/PF仅0.33；反包站稳均价且外盘>=52%自动解锁`
+    };
   }
   if (chg >= buyLo && chg <= buyHi + 0.3) {
     return { allowTodayBuy: true, codeTag: "IN_DIP_BAND", shortBadge: "🎯入低吸甜区", reasonCn: `当前${chg.toFixed(2)}%精准落入[${buyLo}%, ${buyHi}%]黄金低吸带(${cutoffHm}前有效)` };
@@ -3075,7 +3095,7 @@ function computeUnifiedScore100(code) {
     const od = getOpenDecisionBreakdown(c, row, qt);
     condTag = `${tb.shortCn}·胜${tb.winPct}%`;
     actTag = od.shortBadge;
-    actCls = od.codeTag === "LOCKED_T0_TOMORROW" ? "act-lock" : (od.allowTodayBuy ? "act-buy" : ((od.codeTag === "RED_OPEN_ABANDON" || od.codeTag === "RED_OPEN_JUMP_BAN") ? "act-sell" : "act-wait"));
+    actCls = od.codeTag === "LOCKED_T0_TOMORROW" ? "act-lock" : (od.allowTodayBuy ? "act-buy" : ((od.codeTag === "RED_OPEN_ABANDON" || od.codeTag === "RED_OPEN_JUMP_BAN" || od.codeTag === "VOL_BREAK_VWAP_LOCK") ? "act-sell" : "act-wait"));
     line3Action = `③ <b>三线裁决</b>：入选【${tb.fullCn}（6年胜率${tb.winPct}%）】，${od.reasonCn}`;
   } else if (hunterRec) {
     const hb = HUNTER_6Y_BENCHMARKS_SSOT[hunterRec.primaryKey] || HUNTER_6Y_BENCHMARKS_SSOT.COILED_BOX_BREAK;
@@ -4573,12 +4593,20 @@ function confirmClosePositionUnifiedV49() {
   V49.holdingsMap[c] = Object.assign({}, h, { sold: true, updated_at: bj.full });
   const row = findRowByCodeV49(c);
   if (row) row.hold_cost = null;
+  // V50.0 立刻清除内存持仓提醒与该股历史预警流，杜绝卖出后继续弹窗/语音/微信追报
+  if (typeof _holdAlertMemo === "object" && _holdAlertMemo) delete _holdAlertMemo[c];
+  if (V49.holdLossPierceMap) delete V49.holdLossPierceMap[c];
+  if (Array.isArray(V49.alertStream)) {
+    V49.alertStream = V49.alertStream.filter(it => !(it && normalizeCode6(it.code) === c && (it.level === "urgent" || String(it.tag || "").includes("持仓") || String(it.tag || "").includes("止损") || String(it.tag || "").includes("卖") || String(it.tag || "").includes("逃顶"))));
+    try { localStorage.setItem(`DWL_V49_ALERT_STREAM_${bj.ymd}`, JSON.stringify(V49.alertStream)); } catch (_) {}
+  }
 
   persistLocalHoldingsAndLedgerV49();
   closeModal("holdEditModal");
   renderAllV49();
-  showToast(`✅ 已平仓结算 ${esc(h.name)}(${c})：净收益 <b>${net >= 0 ? "+" : ""}${net.toFixed(2)}%</b>`, "info", 3400);
-  atomicPushThreeLedgersToGithubV49(`chore(close): 平仓交割 ${c} 净${net >= 0 ? "+" : ""}${net}%`);
+  const _hasPatClose = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
+  showToast(`✅ 已平仓结算 ${esc(h.name)}(${c})：净收益 <b>${net >= 0 ? "+" : ""}${net.toFixed(2)}%</b>${_hasPatClose ? "（已自动同步云端停报）" : "（已静默网页提醒；如需停用云端微信守护请点右上角同步或清仓云端）"}`, "info", 4200);
+  if (_hasPatClose) atomicPushThreeLedgersToGithubV49(`chore(close): 平仓交割 ${c} 净${net >= 0 ? "+" : ""}${net}%`);
 }
 
 function clearMistakeHoldingV49() {
@@ -4588,19 +4616,30 @@ function clearMistakeHoldingV49() {
   delete V49.holdingsMap[c];
   const row = findRowByCodeV49(c);
   if (row) row.hold_cost = null;
+  if (typeof _holdAlertMemo === "object" && _holdAlertMemo) delete _holdAlertMemo[c];
+  if (V49.holdLossPierceMap) delete V49.holdLossPierceMap[c];
   persistLocalHoldingsAndLedgerV49();
   closeModal("holdEditModal");
   renderAllV49();
-  showToast("🗑️ 已抹除误录持仓（不计入交割胜率）", "info", 2400);
-  atomicPushThreeLedgersToGithubV49(`chore(hold): 抹除误录持仓 ${c}`);
+  const _hasPatClr = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
+  showToast(`🗑️ 已抹除误录持仓（不计入交割胜率）${_hasPatClr ? "，已同步云端" : "；如需停用云端提醒请点右上角同步"}`, "info", 3200);
+  if (_hasPatClr) atomicPushThreeLedgersToGithubV49(`chore(hold): 抹除误录持仓 ${c}`);
 }
 
 /* ==================== 实盘持仓风控巡检 + 第二顺位常驻提醒舱渲染 ==================== */
+function isHoldingActiveV500(code) {
+  const c = normalizeCode6(code);
+  if (!c) return false;
+  if (V49.soldTombs && V49.soldTombs[c]) return false;
+  const h = V49.holdingsMap && V49.holdingsMap[c];
+  if (!h || h.sold === true) return false;
+  return Number(h.hold_cost || h.cost || 0) > 0;
+}
 let _holdAlertMemo = {};
 function checkHoldingsLiveAlertsV49() {
   Object.keys(V49.holdingsMap).forEach((c) => {
+    if (!isHoldingActiveV500(c)) return;
     const h = V49.holdingsMap[c];
-    if (!h || h.sold || !(Number(h.hold_cost) > 0)) return;
     const qt = V49.liveQt[c];
     if (!qt || !(qt.price > 0)) return;
     if (qt.price > Number(h.hold_peak || 0)) h.hold_peak = qt.price;
@@ -4918,6 +4957,13 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     const chg = prevC > 0 && px > 0 ? ((px - prevC) / prevC) * 100 : Number(qt.chg || row.change_pct || 0);
     const trigTs = (hRec && hRec.lastTs) || (V49.diagMap[c] && V49.diagMap[c].addedTs) || 0;
     const flowW = Number(qt.calDarkWan ?? (row.lw_3layer && row.lw_3layer.ap_wan) ?? 0);
+    const lineKey = detectThreeLineKeyV49(row);
+    const ov05 = Number((row.deep_audit && row.deep_audit.ov_0_5_pct) ?? row.ov05_pct ?? anc.ov05 ?? 99);
+    const hsl = Number(qt.hsl ?? row.turnover ?? row.hsl ?? 0);
+    const vr = Number(qt.vr ?? qt.volRatio ?? row.vol_ratio ?? 0);
+    const amt20 = Number(anc.amt20 ?? row.amt20 ?? row.raw_amt_wan ?? 0);
+    const lineRank = lineKey === "P2_GAP_K3" ? 3 : (lineKey === "P4_QUAD_K3" ? 2 : (lineKey === "P1_ZT_LOW" ? 1 : 0));
+    const safeBonus = (ov05 <= 15.0 ? 8 : 0) + ((lineKey === "P4_QUAD_K3" && hsl >= 3.0 && hsl <= 8.0 && amt20 >= 10000 && vr >= 1.2 && vr <= 2.5) ? 5 : 0);
     return {
       code: c,
       name: String(qt.name || row.name || anc.name || (V49.diagMap[c] && V49.diagMap[c].name) || (h && h.name) || c).trim(),
@@ -4928,6 +4974,9 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
       cohort: detectCohortV49(row),
       trigTs,
       flowW,
+      lineRank,
+      smartScore: Number(sc.score || 0) + safeBonus,
+      hsl,
       sc
     };
   });
@@ -4939,9 +4988,11 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
     if (V49.sortMode === "SCORE") return b.sc.score - a.sc.score;
     if (V49.sortMode === "CHG") return b.chg - a.chg;
     if (V49.sortMode === "FLOW") return b.flowW - a.flowW;
-    // SMART 默认：在持置顶 -> 今日T+1优先 -> 最新猎手 -> 综合评分降序
+    // V50.0 SMART 最优安全排序：在持置顶 -> 今日T+1 -> 低大面主线(P2>P3>P1)+轻套加权 -> 仅P3甜区加分 -> 最新猎手 -> 综合分
     if (a.isHold !== b.isHold) return a.isHold ? -1 : 1;
     if ((a.cohort === "T1_TODAY") !== (b.cohort === "T1_TODAY")) return a.cohort === "T1_TODAY" ? -1 : 1;
+    if (b.lineRank !== a.lineRank) return b.lineRank - a.lineRank;
+    if (b.smartScore !== a.smartScore) return b.smartScore - a.smartScore;
     if (b.trigTs !== a.trigTs && (a.trigTs > 0 || b.trigTs > 0)) return b.trigTs - a.trigTs;
     return b.sc.score - a.sc.score;
   });
@@ -4984,7 +5035,7 @@ function renderLeftPoolCardsV49(autoSelectFirst = false) {
         </div>
       </div>
       <div class="sc2-r2">
-        <span class="sc2-tag cond">${esc(it.sc.condTag)} · ${it.sc.score}分</span>
+        <span class="sc2-tag cond">${esc(it.sc.condTag)} · ${it.sc.score}分${(it.hsl > 0 && it.hsl < 1.8) ? ' · 🐢偏慢热' : ''}</span>
         <span class="sc2-tag ${it.sc.actCls}">${esc(it.sc.actTag)}</span>
       </div>
       ${buildV496CardExtraStripHtml(it.code)}
@@ -5245,8 +5296,236 @@ function syncChartTabButtonsV49() {
   if (ob5W) ob5W.classList.toggle("show", V49.rightSideTab === "ob5"); if (typeof renderLeftOb5FooterV49 === "function") renderLeftOb5FooterV49(V49.focusCode);
 }
 
+function switchFineTrendSpanV500(span) {
+  V49.d15Span = (span === "5d1m") ? "5d1m" : "15d5m";
+  const b5 = document.getElementById("btnD15M5");
+  const b1 = document.getElementById("btnD15M1");
+  if (b5 && b1) {
+    const is5 = V49.d15Span === "15d5m";
+    b5.style.background = is5 ? "rgba(248,207,92,.22)" : "transparent";
+    b5.style.color = is5 ? "#f8cf5c" : "var(--txt-3)";
+    b1.style.background = !is5 ? "rgba(248,207,92,.22)" : "transparent";
+    b1.style.color = !is5 ? "#f8cf5c" : "var(--txt-3)";
+  }
+  if (V49.focusCode && V49.leftChartTab === "d30") {
+    renderActiveLeftMainChartV49(V49.focusCode);
+  }
+}
+
+async function fetchFineTrendBarsV500(code, span) {
+  const c = normalizeCode6(code);
+  const key = `${c}_${span}`;
+  const cached = V49.fineTrendCache[key];
+  if (cached && Array.isArray(cached.bars) && cached.bars.length > 20 && (Date.now() - cached.ts < 45000)) {
+    return cached;
+  }
+  const mktEm = (c.startsWith("6") || c.startsWith("9")) ? "1" : "0";
+  const mktTx = (c.startsWith("6") || c.startsWith("9")) ? "sh" : "sz";
+  let bars = [];
+  let src = "";
+
+  if (span === "5d1m") {
+    try {
+      const r = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/day/query?code=${mktTx}${c}`);
+      const j = await r.json();
+      const days = (((j && j.data) || {})[`${mktTx}${c}`] || {}).data || [];
+      days.slice().reverse().forEach((d) => {
+        const dtRaw = String(d.date || "");
+        const dtFmt = dtRaw.length === 8 ? `${dtRaw.slice(0,4)}-${dtRaw.slice(4,6)}-${dtRaw.slice(6,8)}` : dtRaw;
+        (d.data || []).forEach((line) => {
+          const ps = String(line).split(" ");
+          if (ps.length >= 3) {
+            const hm = ps[0].length === 4 ? `${ps[0].slice(0,2)}:${ps[0].slice(2,4)}` : ps[0];
+            const px = Number(ps[1] || 0);
+            const vol = Number(ps[2] || 0);
+            const amt = Number(ps[3] || 0);
+            if (px > 0) bars.push({ dt: `${dtFmt} ${hm}`, day: dtFmt, px, vol, amt });
+          }
+        });
+      });
+      if (bars.length > 20) src = "腾讯5日1分";
+    } catch (_) {}
+  }
+
+  if (bars.length <= 20) {
+    // 主源：东财 push2his 15日5分钟 (720根)
+    try {
+      const r = await fetch(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${mktEm}.${c}&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57&klt=5&fqt=1&lmt=720`);
+      const j = await r.json();
+      const kl = (j && j.data && j.data.klines) || [];
+      bars = kl.map((s) => {
+        const ps = String(s).split(",");
+        const dt = ps[0] || "";
+        return { dt, day: dt.slice(0, 10), px: Number(ps[2] || 0), vol: Number(ps[5] || 0), amt: Number(ps[6] || 0) };
+      }).filter(b => b.px > 0);
+      if (bars.length > 20) src = "东财15日5分";
+    } catch (_) {}
+  }
+
+  if (bars.length <= 20) {
+    // 备源：腾讯 mkline 15日5分钟 (720根)
+    try {
+      const r = await fetch(`https://ifzq.gtimg.cn/appstock/app/kline/mkline?param=${mktTx}${c},m5,,720`);
+      const j = await r.json();
+      const kl = (((j && j.data) || {})[`${mktTx}${c}`] || {}).m5 || [];
+      bars = kl.map((a) => {
+        const dtRaw = String(a[0] || "");
+        const dt = dtRaw.length >= 12 ? `${dtRaw.slice(0,4)}-${dtRaw.slice(4,6)}-${dtRaw.slice(6,8)} ${dtRaw.slice(8,10)}:${dtRaw.slice(10,12)}` : dtRaw;
+        return { dt, day: dt.slice(0, 10), px: Number(a[2] || 0), vol: Number(a[5] || 0), amt: Number(a[6] || 0) };
+      }).filter(b => b.px > 0);
+      if (bars.length > 20) src = "腾讯15日5分";
+    } catch (_) {}
+  }
+
+  const out = { bars, ts: Date.now(), src };
+  if (bars.length > 20) V49.fineTrendCache[key] = out;
+  return out;
+}
+
+async function renderFine15dChartV500(code, ch, dailyBars, noteEl) {
+  const c = normalizeCode6(code);
+  const span = V49.d15Span === "5d1m" ? "5d1m" : "15d5m";
+  if (noteEl) noteEl.textContent = span === "5d1m" ? "拉取近5日1分钟精细走势…" : "拉取近15日5分钟精细走势(720点)…";
+  const res = await fetchFineTrendBarsV500(c, span);
+  if (V49.focusCode !== c || V49.leftChartTab !== "d30") return;
+
+  let pts = res.bars || [];
+  let srcLbl = res.src || "日线兜底";
+  if (pts.length < 10 && Array.isArray(dailyBars) && dailyBars.length) {
+    pts = dailyBars.slice(-15).map(b => ({ dt: String(b[0]), day: String(b[0]), px: Number(b[2] || 0), vol: Number(b[5] || 0), amt: Number(b[6] || 0) }));
+  }
+  if (!pts.length) {
+    if (noteEl) noteEl.textContent = "暂无精细分时数据";
+    return;
+  }
+
+  const xs = pts.map(p => p.dt);
+  const pxArr = pts.map(p => p.px);
+  // 计算连续日内/区间均价黄线
+  let curDay = "", dayVol = 0, dayAmt = 0;
+  const avgArr = pts.map((p) => {
+    if (p.day !== curDay) { curDay = p.day; dayVol = 0; dayAmt = 0; }
+    const v = Math.max(0, Number(p.vol || 0));
+    const a = Number(p.amt || 0) > 0 ? Number(p.amt) : (v * p.px);
+    dayVol += v;
+    dayAmt += a;
+    return dayVol > 0 ? Number((dayAmt / dayVol).toFixed(2)) : p.px;
+  });
+
+  const basePx = pxArr[0] > 0 ? pxArr[0] : (pxArr[pxArr.length - 1] || 1);
+  const lastPx = pxArr[pxArr.length - 1] || basePx;
+  const lastAvg = avgArr[avgArr.length - 1] || lastPx;
+  const spanPct = basePx > 0 ? ((lastPx - basePx) / basePx) * 100 : 0;
+
+  // 对称双 Y 轴范围
+  let maxDev = 0.015;
+  pxArr.forEach(v => { const d = Math.abs(v - basePx) / basePx; if (d > maxDev) maxDev = d; });
+  maxDev = Math.min(0.65, maxDev * 1.12);
+  const yMin = Number((basePx * (1 - maxDev)).toFixed(2));
+  const yMax = Number((basePx * (1 + maxDev)).toFixed(2));
+
+  // 交易日分隔竖线
+  const dayBreaks = [];
+  let prevD = pts[0].day;
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i].day !== prevD) {
+      dayBreaks.push({ xAxis: i, lineStyle: { color: "rgba(148,163,184,0.16)", type: "dashed", width: 1 }, label: { show: false } });
+      prevD = pts[i].day;
+    }
+  }
+  dayBreaks.push({ yAxis: basePx, lineStyle: { color: "rgba(248,207,92,0.38)", type: "dashed", width: 1 }, label: { show: true, position: "insideEndTop", formatter: `基准 ${basePx.toFixed(2)}`, color: "#f8cf5c", fontSize: 9 } });
+
+  // B / S 实盘买卖点锚定（读取当前持仓 & 交割账本）
+  const bsMarks = [];
+  const addBs = (dateStr, label, bgCol) => {
+    const ds = String(dateStr || "").slice(0, 10);
+    if (!ds) return;
+    const idx = pts.findIndex(p => p.day === ds);
+    if (idx >= 0) {
+      bsMarks.push({
+        name: label,
+        coord: [idx, pxArr[idx]],
+        symbol: "roundRect",
+        symbolSize: [16, 16],
+        symbolOffset: [0, label === "B" ? 12 : -12],
+        itemStyle: { color: bgCol, borderColor: "#0c0f17", borderWidth: 1 },
+        label: { show: true, formatter: label, color: "#ffffff", fontSize: 10, fontWeight: "bold" }
+      });
+    }
+  };
+  if (isHoldingActiveV500(c)) {
+    const h = V49.holdingsMap[c];
+    addBs(h.hold_date, "B", "#ef4444");
+  }
+  (V49.ledgerList || []).forEach((tr) => {
+    if (!tr || normalizeCode6(tr.code) !== c) return;
+    addBs(tr.buy_date, "B", "#ef4444");
+    addBs(tr.sell_date, "S", "#3b82f6");
+  });
+
+  // 持仓缩量洗盘未破位护盾提示
+  const qtNow = V49.liveQt[c] || {};
+  const vrNow = Number(qtNow.vr || qtNow.volRatio || 0);
+  let shieldTxt = "";
+  if (isHoldingActiveV500(c)) {
+    const hc = Number((V49.holdingsMap[c] && (V49.holdingsMap[c].hold_cost || V49.holdingsMap[c].cost)) || 0);
+    const pnlPct = hc > 0 ? ((lastPx - hc) / hc) * 100 : 0;
+    if (pnlPct >= -3.0 && (vrNow === 0 || vrNow < 1.1) && lastPx >= lastAvg * 0.992) {
+      shieldTxt = " ｜ 🛡️缩量洗盘未破位·拿住防卖飞";
+    }
+  }
+  if (noteEl) {
+    noteEl.innerHTML = `${pts[pts.length - 1].dt.slice(5)} ｜ 均 ${lastAvg.toFixed(2)} ｜ 现 <b class="${spanPct >= 0 ? "up" : "dn"}">${lastPx.toFixed(2)} (${spanPct >= 0 ? "+" : ""}${spanPct.toFixed(2)}%)</b> · ${srcLbl}${shieldTxt}`;
+  }
+
+  const volData = pts.map((p, i) => {
+    const up = i === 0 ? p.px >= basePx : p.px >= pts[i - 1].px;
+    return { value: p.vol, itemStyle: { color: up ? "rgba(255,77,90,0.75)" : "rgba(34,229,139,0.75)" } };
+  });
+
+  ch.setOption({
+    animation: false,
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "cross", lineStyle: { color: "rgba(248,207,92,0.5)", width: 1 } },
+      backgroundColor: "rgba(12,15,23,0.95)",
+      borderColor: "rgba(248,207,92,0.45)",
+      textStyle: { color: "#fbf8f0", fontSize: 11 },
+      formatter: (params) => {
+        if (!params || !params.length) return "";
+        const i = params[0].dataIndex;
+        const p = pts[i];
+        const a = avgArr[i];
+        const pct = ((p.px - basePx) / basePx) * 100;
+        return `<div style="line-height:1.5;"><b>${p.dt}</b><br/>现价：<span style="color:${pct >= 0 ? "#ff4d5a" : "#22e58b"};font-weight:800;">${p.px.toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span><br/>均价：<span style="color:#f8cf5c;">${a.toFixed(2)}</span> ｜ 量：${Math.round(p.vol)}</div>`;
+      }
+    },
+    axisPointer: { link: [{ xAxisIndex: [0, 1] }] },
+    grid: [
+      { left: 50, right: 50, top: 18, height: "60%" },
+      { left: 50, right: 50, top: "80%", height: "14%" }
+    ],
+    xAxis: [
+      { type: "category", gridIndex: 0, data: xs, boundaryGap: false, axisLine: { lineStyle: { color: "rgba(148,163,184,0.22)" } }, axisTick: { show: false }, axisLabel: { show: false } },
+      { type: "category", gridIndex: 1, data: xs, boundaryGap: false, axisLine: { lineStyle: { color: "rgba(148,163,184,0.22)" } }, axisLabel: { fontSize: 9, color: "#94a3b8", interval: Math.max(1, Math.floor(xs.length / 6)), formatter: (v) => String(v).slice(5, 10) } }
+    ],
+    yAxis: [
+      { type: "value", gridIndex: 0, min: yMin, max: yMax, splitNumber: 4, splitLine: { lineStyle: { color: "rgba(148,163,184,0.10)" } }, axisLabel: { fontSize: 9.2, color: (val) => Number(val) > basePx ? "#ff4d5a" : (Number(val) < basePx ? "#22e58b" : "#f8cf5c"), formatter: (v) => Number(v).toFixed(2) } },
+      { type: "value", gridIndex: 0, min: Number((-maxDev * 100).toFixed(1)), max: Number((maxDev * 100).toFixed(1)), splitNumber: 4, splitLine: { show: false }, axisLabel: { fontSize: 9.2, color: (val) => Number(val) > 0 ? "#ff4d5a" : (Number(val) < 0 ? "#22e58b" : "#f8cf5c"), formatter: (v) => `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)}%` } },
+      { type: "value", gridIndex: 1, splitNumber: 2, splitLine: { show: false }, axisLabel: { show: false } }
+    ],
+    series: [
+      { name: "现价", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: pxArr, showSymbol: false, smooth: false, lineStyle: { width: 1.4, color: "#f1f5f9" }, areaStyle: { color: "rgba(56,189,248,0.08)" }, markLine: { silent: true, symbol: "none", data: dayBreaks }, markPoint: { data: bsMarks } },
+      { name: "均价", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: avgArr, showSymbol: false, smooth: false, lineStyle: { width: 1.15, color: "#f8cf5c" } },
+      { name: "成交量", type: "bar", xAxisIndex: 1, yAxisIndex: 2, data: volData, barMaxWidth: 3 }
+    ]
+  }, true);
+}
+
 function switchLeftMainChartTab(tab) {
   V49.leftChartTab = tab || "fs";
+  const tg = document.getElementById("d15SpanToggle");
+  if (tg) tg.style.display = (V49.leftChartTab === "d30") ? "inline-flex" : "none";
   syncChartTabButtonsV49();
   if (!V49.focusCode) return;
   if (V49.leftChartTab === "fs") {
@@ -5484,36 +5763,7 @@ async function renderActiveLeftMainChartV49(code) {
   }
 
   if (V49.leftChartTab === "d30") {
-    const s15 = bars.slice(-15);
-    const d15Dates = s15.map(b => String(b[0]).slice(5));
-    const closes = s15.map(b => b[2]);
-    let cumFlow = 0;
-    const flowCurve = s15.map((b, i) => {
-      const prev = i > 0 ? s15[i - 1][2] : b[1];
-      const dir = b[2] >= prev ? 1 : -0.85;
-      cumFlow += dir * (Number(b[6] || 0) / 1e7 || Number(b[5] || 0) / 1e4);
-      return Number(cumFlow.toFixed(1));
-    });
-    if (noteEl) noteEl.textContent = "15日连续趋势与累计能量潮共振曲线";
-    ch.setOption({
-      animation: false,
-      tooltip: {
-        trigger: "axis",
-        backgroundColor: "rgba(12,15,23,0.94)",
-        borderColor: "rgba(248,207,92,0.45)",
-        textStyle: { color: "#fbf8f0", fontSize: 11 }
-      },
-      grid: { left: 52, right: 50, top: 22, bottom: 28 },
-      xAxis: { type: "category", data: d15Dates, axisLabel: { fontSize: 9.5, color: "#94a3b8", interval: "auto", hideOverlap: true } },
-      yAxis: [
-        { type: "value", scale: true, splitLine: { lineStyle: { color: "rgba(148,163,184,0.11)" } }, axisLabel: { fontSize: 9.5, color: "#fbf8f0", hideOverlap: true } },
-        { type: "value", scale: true, splitLine: { show: false }, axisLabel: { fontSize: 9.5, color: "#22e58b", hideOverlap: true } }
-      ],
-      series: [
-        { name: "15日收盘价", type: "line", yAxisIndex: 0, data: closes, smooth: true, lineStyle: { width: 2.2, color: "#f8cf5c" }, areaStyle: { color: "rgba(248,207,92,0.10)" } },
-        { name: "15日累计资金动量", type: "line", yAxisIndex: 1, data: flowCurve, smooth: true, lineStyle: { width: 1.8, color: "#22e58b" } }
-      ]
-    }, true);
+    renderFine15dChartV500(c, ch, bars, noteEl);
     return;
   }
 
@@ -6893,7 +7143,7 @@ async function buildExportCanvasDataUrlV49(scope, mode) {
   _cvRoundRect(ctx, 18, chY, leftW, chH, 12); ctx.fill();
   _cvRoundRect(ctx, 18 + leftW + 12, chY, rightW, chH, 12); ctx.fill();
 
-  const tabTitles = { fs: "⚡ 三联分时微结构", dk: "🕯️ 前复权日K & 12单字", d30: "🌊 15日趋势资金曲线", quad: "🧩 独立四图六灯" };
+  const tabTitles = { fs: "⚡ 三联分时微结构", dk: "🕯️ 前复权日K & 12单字", d30: "📈 同花顺15日精细走势图", quad: "🧩 独立四图六灯" };
   ctx.fillStyle = "#f8cf5c";
   ctx.font = `900 13px ${FONT}`;
   ctx.fillText(tabTitles[V49.leftChartTab] || "⚡ 实时主走势图", 32, chY + 24);
@@ -8242,7 +8492,7 @@ function updateRulerVisualSegmentsAndMicro4V49(code, px, rul, qt) {
   setTxt("m4Ob5Sub", `买五${totB}手 vs 卖五${totA}手 · ${obTag}`);
 
   // 持仓 SW3/SW2 + 亏损加深>=0.8% 穿透冷却微信追报 (V49.7 Bug修复①: hold.hold_cost || hold.cost)
-  const hold = (V49.holdingsMap[code] && !V49.holdingsMap[code].sold) ? V49.holdingsMap[code] : null;
+  const hold = isHoldingActiveV500(code) ? V49.holdingsMap[code] : null;
   const holdCostPx = hold ? Number(hold.hold_cost || hold.cost || 0) : 0;
   if (hold && px > 0 && holdCostPx > 0 && isTradingActiveSessionV49()) {
     const pnl = ((px - holdCostPx) / holdCostPx) * 100;
@@ -8473,8 +8723,8 @@ function buildV495PatternAndEscapeOverlay(code, pts, prevC, qt, anc, calArr, boo
       caps.push({ text: "🚨冲高破均(放量破均)", cls: "neg" });
     }
   }
-  // V49.7: 在持股命中分时 5 大逃顶红标同步触发微信直推（近3分钟内新发）
-  const _holdEsc = (V49.holdingsMap[code] && !V49.holdingsMap[code].sold) ? V49.holdingsMap[code] : null;
+  // V49.7/V50.0: 在持股命中分时 5 大逃顶红标同步触发微信直推（严禁对已卖出/墓碑股提醒）
+  const _holdEsc = isHoldingActiveV500(code) ? V49.holdingsMap[code] : null;
   if (_holdEsc && isTradingActiveSessionV49() && markPoints.length) {
     const _escNames = new Set(["竞价诱多", "炸板防埋", "高位砸盘", "诱多减半", "冲高破均"]);
     const _recentEsc = markPoints.filter(m => _escNames.has(m.name) && (n - m.coord[0]) <= 3);

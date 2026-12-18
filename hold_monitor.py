@@ -1307,6 +1307,48 @@ def main():
     holdings = load_json(HOLDINGS_FILE, {})
     if not isinstance(holdings, dict):
         holdings = {}
+    # V50.0 根治已卖出持仓仍提示 Bug：启动强制交叉核对 holdings_journal.json 与 trade_ledger.json
+    _journal_obj = load_json("holdings_journal.json", {})
+    _journal_recs = _journal_obj.get("records") if isinstance(_journal_obj, dict) else (_journal_obj if isinstance(_journal_obj, list) else [])
+    _ledger_obj = load_json("trade_ledger.json", {})
+    _ledger_recs = _ledger_obj.get("trades") if isinstance(_ledger_obj, dict) else (_ledger_obj if isinstance(_ledger_obj, list) else [])
+    _closed_latest = {}
+    for _jr in (_journal_recs or []):
+        if not isinstance(_jr, dict):
+            continue
+        _jc = str(_jr.get("code") or "").strip()
+        if not _jc:
+            continue
+        _jst = str(_jr.get("status") or "").upper()
+        _jsd = str(_jr.get("sell_date") or _jr.get("closed_date") or _jr.get("updated_at") or "")[:10]
+        if _jst == "CLOSED" and _jsd:
+            if _jsd >= _closed_latest.get(_jc, ""):
+                _closed_latest[_jc] = _jsd
+    for _tr in (_ledger_recs or []):
+        if not isinstance(_tr, dict):
+            continue
+        _tc = str(_tr.get("code") or "").strip()
+        _tsd = str(_tr.get("sell_date") or _tr.get("closed_at") or "")[:10]
+        if _tc and _tsd:
+            if _tsd >= _closed_latest.get(_tc, ""):
+                _closed_latest[_tc] = _tsd
+    _holdings_purged = []
+    holdings_dirty_pre = False
+    for _hc in list(holdings.keys()):
+        _hv = holdings.get(_hc) or {}
+        if not isinstance(_hv, dict) or _hv.get("sold") or v98.to_float(_hv.get("hold_cost"), 0.0) <= 0:
+            holdings.pop(_hc, None)
+            holdings_dirty_pre = True
+            _holdings_purged.append(_hc)
+            continue
+        _hdate = str(_hv.get("hold_date") or "")[:10]
+        _csd = _closed_latest.get(_hc, "")
+        if _csd and (not _hdate or _csd >= _hdate):
+            holdings.pop(_hc, None)
+            holdings_dirty_pre = True
+            _holdings_purged.append(_hc)
+    if _holdings_purged:
+        print(f"[V50.0] 自动清理已平仓残留持仓防误报: {_holdings_purged}", flush=True)
     pool = load_json(POOL_FILE, [])
     if not isinstance(pool, list):
         pool = []
@@ -1315,10 +1357,14 @@ def main():
     rows_by_code = {str(r.get("code") or "").strip(): r for r in (data_obj.get("rows") or []) if isinstance(r, dict) and r.get("code")}
     lw_hist = lw_eng.load_lw_history(lw_eng.HISTORY_FILE)
 
-    holdings_dirty = False
+    holdings_dirty = bool(holdings_dirty_pre)
     for c, it in pool_by_code.items():
         hc = v98.to_float(it.get("hold_cost"), 0.0)
         if hc > 0 and c not in holdings:
+            _it_hd = str(it.get("hold_date") or "")[:10]
+            _it_csd = _closed_latest.get(c, "")
+            if _it_csd and (not _it_hd or _it_csd >= _it_hd):
+                continue
             holdings[c] = {
                 "code": c, "name": str(it.get("name") or c), "hold_cost": round(hc, 3),
                 "hold_peak": round(v98.to_float(it.get("hold_peak"), hc), 3),

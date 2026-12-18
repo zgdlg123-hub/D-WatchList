@@ -1,6 +1,6 @@
 {
-  "version": "V49.9",
-  "updated_at": "2026-12-18 11:10:00 CST",
+  "version": "V50.0",
+  "updated_at": "2026-12-18 12:05:00 CST",
   "architecture": "PURE_MAINBOARD_NON_ST_CLOCK_GATED_INCREMENTAL_DOM_RADAR",
   "entry_url": "docs/radar.html",
   "daily_anchor_source": "docs/daily_anchor_lite.json",
@@ -941,6 +941,48 @@
         "DEEP_WATER_PRY",
         "PRE_COIL_WHISTLE"
       ]
+    }
+  },
+  "v500_vol_break_vwap_lock_6y_ssot": {
+    "source_report": "docs/lab_v50_momentum_and_vol_lock_6y_report.txt",
+    "lock_rule": {
+      "effective_from": "09:32",
+      "vol_ratio_min": 1.8,
+      "keep_first_wave_peak_memory": true,
+      "vwap_break_mult": 0.996,
+      "outer_ratio_max_exclusive": 50.0,
+      "auto_release": "px >= vwap and outer_ratio >= 52.0"
+    },
+    "backtest_proof_6y": {
+      "all_3line_is_pf": "1.38 -> 1.69",
+      "all_3line_oos_win_pct": "56.9% -> 60.6%",
+      "all_3line_oos_avg_ret_pct": "+0.40% -> +0.78%",
+      "blocked_178_big_loss_pct": 25.8,
+      "blocked_178_pf": 0.33,
+      "p1_is_pf": "1.64 -> 2.87",
+      "p1_oos_avg_ret_pct": "+0.13% -> +0.96%"
+    },
+    "smart_sort_policy": {
+      "line_priority": [
+        "P2_GAP_K3",
+        "P4_QUAD_K3",
+        "P1_ZT_LOW"
+      ],
+      "light_trap_ov05_bonus": 8,
+      "p3_only_active_sweet_spot": {
+        "hsl_range": [
+          3.0,
+          8.0
+        ],
+        "amt20_min_wan": 10000,
+        "vol_ratio_range": [
+          1.2,
+          2.5
+        ],
+        "bonus": 5
+      },
+      "slow_turnover_hint_threshold_pct": 1.8,
+      "slow_turnover_hard_kill": false
     }
   }
 }
