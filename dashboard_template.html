@@ -8148,11 +8148,7 @@ async function scanHunterTodayRetroV49(isManual = false) {
         continue;
       }
 
-      // 右侧猎手四道防飞刀铁闸
-      if (amt20 < 6000) continue;
-      if (px < resPx && (spaceToRes < 3.8 || ov05 > 18.0)) continue;
-      if (px >= resPx && ov05 > 20.0) continue;
-      if (g60 > 52.0 || ma10Bias > 11.5 || pullHi > 1.5) continue;
+      // V50.2: 硬黑天鹅与 6 年 S/A 配方前置判定（避免 pullHi > 1.5 等右侧铁闸误杀回踩形态）
       const _passRightFlowGate = (px >= vwap * 0.999 && qt.outerRatio >= 51.5 && qt.activeNetWan >= 80 && qt.calDarkWan >= 0);
       if (rowRef && HARD_BLACK_SWAN_RE_V49.test(`${rowRef.black_swan || ""} ${(rowRef.bad_red_reasons || []).join(" ")}`)) continue;
       const v496Retro = evalV496VerifiedHunters(c, qt, anc, rowRef, _passRightFlowGate);
@@ -8160,6 +8156,13 @@ async function scanHunterTodayRetroV49(isManual = false) {
         passed4++; hitCount++;
         recordHunterHitSilentV49(c, qt, cand.ind || anc.ind, v496Retro.patKey, v496Retro.note, "6年S/A配方");
       }
+
+      // 右侧猎手四道防飞刀铁闸
+      if (amt20 < 6000) continue;
+      if (px < resPx && (spaceToRes < 3.8 || ov05 > 18.0)) continue;
+      if (px >= resPx && ov05 > 20.0) continue;
+      if (g60 > 52.0 || ma10Bias > 11.5 || pullHi > 1.5) continue;
+      if (!_passRightFlowGate) continue;
 
       passed4++;
       survivors.push({ cand, c, qt, anc, px, prevC, vwap, chg, lowPct, openPct, pullHi, amt20, resPx });
