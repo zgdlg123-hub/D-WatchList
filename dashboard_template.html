@@ -720,7 +720,7 @@
         <button type="button" class="t-btn on" id="btnVoiceAlert" onclick="toggleVoiceV49()">🔊语音</button>
         <button type="button" class="t-btn" id="btnWakeLock" onclick="toggleWakeLockV49()">💡常亮</button>
         <button type="button" class="t-btn" id="btnOpenLedger" onclick="openLedgerDrawer('journal')">📒账本&复盘</button>
-        <button type="button" class="t-btn" id="btnWechatPushQuick" onclick="openWechatPushQuickModalV49()" title="全量 PushPlus 微信直推快捷开关与配置">📲微信直推</button>
+        <button type="button" class="t-btn gold-act" id="btnStockPushTopic001" onclick="pushStockPoolToTopic001V49()" title="推送当前选股器结果至 PushPlus 群组 001">📤 推选股(001)</button><button type="button" class="t-btn" id="btnWechatPushQuick" onclick="openWechatPushQuickModalV49()" title="全量 PushPlus 微信直推快捷开关与配置">📲微信直推</button>
         <button type="button" class="t-btn" id="btnOpenSettings" onclick="openSettingsModal()">⚙️设置</button>
       </div>
     </div>
@@ -8783,6 +8783,23 @@ function openHoldSellQuickV49() {
 }
 
 setTimeout(syncWechatTopBtnStateV49, 120);
+function pushStockPoolToTopic001V49() {
+  const topic = "001";
+  const rows = (window.STATE && Array.isArray(window.STATE.rows)) ? window.STATE.rows.slice(0, 12) : [];
+  const lines = rows.map(r => `${r.name || r.code}(${r.code}) · ${((r.four_lines && r.four_lines.primary) || "精选")}`);
+  const payload = {
+    topic,
+    channel: "pushplus_group",
+    source: "stock_picker_topbar",
+    title: `D-WatchList 选股推送(群组 ${topic})`,
+    content: lines.length ? lines.join("\n") : "当前选股池暂无标的"
+  };
+  try { localStorage.setItem("DWL_STOCK_PUSH_TOPIC_001_LAST", JSON.stringify({ ts: Date.now(), payload })); } catch (_) {}
+  if (typeof openWechatPushQuickModalV49 === "function") {
+    try { openWechatPushQuickModalV49(payload); } catch (_) { openWechatPushQuickModalV49(); }
+  }
+  if (typeof showToast === "function") showToast(`已准备群组 ${topic} 选股推送内容(${rows.length}只)`, "info", 2600);
+}
 setTimeout(handleIncomingViewRouteV49, 80);
 
 window.runV49SuperCockpitSelfCheck = function () {
