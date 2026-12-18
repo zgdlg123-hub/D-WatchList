@@ -1,33 +1,5 @@
 [
   {
-    "code": "600726",
-    "name": "华电能源",
-    "group": "⚡P3起势·三核去磨叽",
-    "source": "auto",
-    "added_date": "2026-12-18",
-    "hit_times": 1,
-    "v98_tag": "⚡P3起势·三核去磨叽",
-    "def_price": 4.17,
-    "res_price": 4.54,
-    "fl_line": "P4_QUAD_K3",
-    "fl_hits_saved": [
-      "P4_QUAD_K3"
-    ],
-    "fl_signal_date": "2026-12-18",
-    "fl_signal_close": 4.35,
-    "fl_r0_score": 70.0,
-    "is_p1p2_dual": false,
-    "pool_cohort": "TODAY_T0",
-    "exec_date": "2026-12-21",
-    "intraday_status": "OLD",
-    "intraday_first_hm": "14:08",
-    "intraday_last_hm": "14:08",
-    "intraday_dropped_hm": "15:29",
-    "intraday_hit_count": 1,
-    "fl_p4_elite_ov10": false,
-    "fl_amp20": 5.2
-  },
-  {
     "code": "002682",
     "name": "龙洲股份",
     "group": "🥈P1首板低开·距压金刀",
@@ -51,9 +23,9 @@
     "exec_date": "2026-12-21",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:14",
-    "intraday_last_hm": "15:29",
+    "intraday_last_hm": "16:02",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4
+    "intraday_hit_count": 5
   },
   {
     "code": "002255",
@@ -79,9 +51,9 @@
     "exec_date": "2026-12-21",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:16",
-    "intraday_last_hm": "15:29",
+    "intraday_last_hm": "16:02",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 10,
+    "intraday_hit_count": 12,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -108,34 +80,6 @@
       "COND_F05_LOCK"
     ],
     "sys2_score": 91.1
-  },
-  {
-    "code": "002320",
-    "name": "海峡股份",
-    "group": "🥈P1首板低开·距压金刀",
-    "source": "auto_sys2",
-    "added_date": "2026-12-18",
-    "hit_times": 1,
-    "v98_tag": "🥈P1首板低开·距压金刀",
-    "def_price": 5.45,
-    "res_price": 5.93,
-    "fl_line": "P1_ZT_LOW",
-    "fl_hits_saved": [
-      "P1_ZT_LOW"
-    ],
-    "fl_signal_date": "2026-12-18",
-    "fl_signal_close": 5.69,
-    "fl_r0_score": 53.0,
-    "is_p1p2_dual": true,
-    "sys2_signal_date": "2026-12-18",
-    "sys2_signal_close": 5.69,
-    "pool_cohort": "TODAY_T0",
-    "exec_date": "2026-12-21",
-    "intraday_status": "OLD",
-    "intraday_first_hm": "10:03",
-    "intraday_last_hm": "12:14",
-    "intraday_dropped_hm": "14:08",
-    "intraday_hit_count": 4
   },
   {
     "code": "002881",
