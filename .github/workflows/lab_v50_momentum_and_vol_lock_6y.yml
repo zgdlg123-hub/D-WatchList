@@ -1,0 +1,89 @@
+name: 🎯 V50.0 活跃势头甜区 × 放量破均出货锁 6年全主板盲测
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'lab_v50_momentum_and_vol_lock_6y.py'
+      - '.github/workflows/lab_v50_momentum_and_vol_lock_6y.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dwl-lab-v50-momentum-vol-lock
+  cancel-in-progress: false
+
+jobs:
+  lab-v50:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 拉取最新代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 配置 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 复用科学计算缓存环境
+        id: cache-vault-deps
+        uses: actions/cache@v4
+        with:
+          path: ~/.dwl_vault_venv
+          key: dwl-vault-py311-${{ runner.os }}-v3-mpl
+
+      - name: 安装依赖
+        if: steps.cache-vault-deps.outputs.cache-hit != 'true'
+        run: |
+          python -m venv "$HOME/.dwl_vault_venv"
+          "$HOME/.dwl_vault_venv/bin/pip" install --prefer-binary -q pandas numpy pyarrow
+
+      - name: 秒拉 V3.0 6年全主板本地量化数据库
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p market_data_vault
+          gh release download market-data-6y-vault \
+            -p "kline_*.parquet" \
+            -p "indicators_*_H*.parquet" \
+            -p "stock_meta_industry.parquet" \
+            -D market_data_vault --clobber
+          ls -lh market_data_vault/
+
+      - name: 执行 V50.0 活跃势头甜区 × 放量破均出货锁 6年盲测
+        env:
+          DWL_VAULT_DIR: market_data_vault
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: |
+          "$HOME/.dwl_vault_venv/bin/python" lab_v50_momentum_and_vol_lock_6y.py \
+            --vault-dir market_data_vault \
+            --out-report docs/lab_v50_momentum_and_vol_lock_6y_report.txt \
+            --out-spec docs/lab_v50_momentum_and_vol_lock_6y_spec.json
+
+      - name: 同步战报进仓库 (零触碰实盘配置与账本)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -f docs/lab_v50_momentum_and_vol_lock_6y_report.txt /tmp/_v50_rep.txt
+          cp -f docs/lab_v50_momentum_and_vol_lock_6y_spec.json /tmp/_v50_spec.json
+          for i in 1 2 3 4; do
+            git fetch origin main
+            git checkout -B main origin/main
+            cp -f /tmp/_v50_rep.txt docs/lab_v50_momentum_and_vol_lock_6y_report.txt
+            cp -f /tmp/_v50_spec.json docs/lab_v50_momentum_and_vol_lock_6y_spec.json
+            git add -f docs/lab_v50_momentum_and_vol_lock_6y_report.txt docs/lab_v50_momentum_and_vol_lock_6y_spec.json
+            if git diff --cached --quiet; then
+              exit 0
+            fi
+            git commit -m "chore(lab): 更新V50.0活跃势头甜区与放量破均出货锁6年盲测战报"
+            if git push origin main; then
+              exit 0
+            fi
+            sleep 4
+          done
