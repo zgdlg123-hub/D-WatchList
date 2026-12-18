@@ -1,0 +1,731 @@
+{
+  "generated_at": "2026-12-18 11:54:33 CST",
+  "mom_rows": [
+    {
+      "pool": "全三线水下合集",
+      "group": "基准: 全量合规",
+      "stats": {
+        "n": 1267,
+        "wr": 56.3,
+        "avg": 0.54,
+        "pf": 1.28,
+        "is_n": 525,
+        "is_pf": 1.38,
+        "oos_n": 742,
+        "oos_wr": 56.9,
+        "oos_avg": 0.4,
+        "oos_pf": 1.2,
+        "bl5": 15.8,
+        "fast2d_pct": 49.6,
+        "bore3d_pct": 1.2
+      }
+    },
+    {
+      "pool": "全三线水下合集",
+      "group": "安全底线: 轻套ov05<=15%",
+      "stats": {
+        "n": 1027,
+        "wr": 57.7,
+        "avg": 0.62,
+        "pf": 1.32,
+        "is_n": 399,
+        "is_pf": 1.54,
+        "oos_n": 628,
+        "oos_wr": 57.8,
+        "oos_avg": 0.38,
+        "oos_pf": 1.19,
+        "bl5": 15.8,
+        "fast2d_pct": 50.4,
+        "bore3d_pct": 1.3
+      }
+    },
+    {
+      "pool": "全三线水下合集",
+      "group": "活跃甜区: 轻套+换3~8%+均额>=1亿+量比1.2~2.5",
+      "stats": {
+        "n": 410,
+        "wr": 58.5,
+        "avg": 0.3,
+        "pf": 1.17,
+        "is_n": 141,
+        "is_pf": 1.19,
+        "oos_n": 269,
+        "oos_wr": 59.5,
+        "oos_avg": 0.27,
+        "oos_pf": 1.15,
+        "bl5": 15.1,
+        "fast2d_pct": 50.0,
+        "bore3d_pct": 1.7
+      }
+    },
+    {
+      "pool": "全三线水下合集",
+      "group": "活跃甜区+行业前50%",
+      "stats": {
+        "n": 410,
+        "wr": 58.5,
+        "avg": 0.3,
+        "pf": 1.17,
+        "is_n": 141,
+        "is_pf": 1.19,
+        "oos_n": 269,
+        "oos_wr": 59.5,
+        "oos_avg": 0.27,
+        "oos_pf": 1.15,
+        "bl5": 15.1,
+        "fast2d_pct": 50.0,
+        "bore3d_pct": 1.7
+      }
+    },
+    {
+      "pool": "全三线水下合集",
+      "group": "对照慢热: 换手<1.8%或均额<8000万",
+      "stats": {
+        "n": 104,
+        "wr": 55.8,
+        "avg": 1.29,
+        "pf": 1.63,
+        "is_n": 51,
+        "is_pf": 1.37,
+        "oos_n": 53,
+        "oos_wr": 54.7,
+        "oos_avg": 1.87,
+        "oos_pf": 1.84,
+        "bl5": 17.3,
+        "fast2d_pct": 55.8,
+        "bore3d_pct": 0.0
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "group": "基准: 全量合规",
+      "stats": {
+        "n": 579,
+        "wr": 53.0,
+        "avg": 0.55,
+        "pf": 1.25,
+        "is_n": 233,
+        "is_pf": 1.64,
+        "oos_n": 346,
+        "oos_wr": 49.4,
+        "oos_avg": 0.13,
+        "oos_pf": 1.05,
+        "bl5": 18.8,
+        "fast2d_pct": 52.3,
+        "bore3d_pct": 0.2
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "group": "安全底线: 轻套ov05<=15%",
+      "stats": {
+        "n": 487,
+        "wr": 53.6,
+        "avg": 0.61,
+        "pf": 1.27,
+        "is_n": 190,
+        "is_pf": 1.72,
+        "oos_n": 297,
+        "oos_wr": 50.8,
+        "oos_avg": 0.14,
+        "oos_pf": 1.06,
+        "bl5": 19.5,
+        "fast2d_pct": 52.6,
+        "bore3d_pct": 0.2
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "group": "活跃甜区: 轻套+换3~8%+均额>=1亿+量比1.2~2.5",
+      "stats": {
+        "n": 123,
+        "wr": 54.5,
+        "avg": -0.05,
+        "pf": 0.98,
+        "is_n": 41,
+        "is_pf": 0.97,
+        "oos_n": 82,
+        "oos_wr": 52.4,
+        "oos_avg": -0.04,
+        "oos_pf": 0.98,
+        "bl5": 17.9,
+        "fast2d_pct": 52.0,
+        "bore3d_pct": 0.8
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "group": "活跃甜区+行业前50%",
+      "stats": {
+        "n": 123,
+        "wr": 54.5,
+        "avg": -0.05,
+        "pf": 0.98,
+        "is_n": 41,
+        "is_pf": 0.97,
+        "oos_n": 82,
+        "oos_wr": 52.4,
+        "oos_avg": -0.04,
+        "oos_pf": 0.98,
+        "bl5": 17.9,
+        "fast2d_pct": 52.0,
+        "bore3d_pct": 0.8
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "group": "对照慢热: 换手<1.8%或均额<8000万",
+      "stats": {
+        "n": 104,
+        "wr": 55.8,
+        "avg": 1.29,
+        "pf": 1.63,
+        "is_n": 51,
+        "is_pf": 1.37,
+        "oos_n": 53,
+        "oos_wr": 54.7,
+        "oos_avg": 1.87,
+        "oos_pf": 1.84,
+        "bl5": 17.3,
+        "fast2d_pct": 55.8,
+        "bore3d_pct": 0.0
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "group": "基准: 全量合规",
+      "stats": {
+        "n": 182,
+        "wr": 61.0,
+        "avg": 0.5,
+        "pf": 1.36,
+        "is_n": 73,
+        "is_pf": 1.09,
+        "oos_n": 109,
+        "oos_wr": 63.3,
+        "oos_avg": 0.72,
+        "oos_pf": 1.66,
+        "bl5": 10.4,
+        "fast2d_pct": 42.9,
+        "bore3d_pct": 4.9
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "group": "安全底线: 轻套ov05<=15%",
+      "stats": {
+        "n": 167,
+        "wr": 61.1,
+        "avg": 0.51,
+        "pf": 1.37,
+        "is_n": 62,
+        "is_pf": 1.06,
+        "oos_n": 105,
+        "oos_wr": 63.8,
+        "oos_avg": 0.74,
+        "oos_pf": 1.68,
+        "bl5": 10.8,
+        "fast2d_pct": 41.9,
+        "bore3d_pct": 5.4
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "group": "活跃甜区: 轻套+换3~8%+均额>=1亿+量比1.2~2.5",
+      "stats": {
+        "n": 58,
+        "wr": 56.9,
+        "avg": 0.16,
+        "pf": 1.1,
+        "is_n": 14,
+        "is_pf": 1.11,
+        "oos_n": 44,
+        "oos_wr": 56.8,
+        "oos_avg": 0.15,
+        "oos_pf": 1.1,
+        "bl5": 15.5,
+        "fast2d_pct": 36.2,
+        "bore3d_pct": 5.2
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "group": "活跃甜区+行业前50%",
+      "stats": {
+        "n": 58,
+        "wr": 56.9,
+        "avg": 0.16,
+        "pf": 1.1,
+        "is_n": 14,
+        "is_pf": 1.11,
+        "oos_n": 44,
+        "oos_wr": 56.8,
+        "oos_avg": 0.15,
+        "oos_pf": 1.1,
+        "bl5": 15.5,
+        "fast2d_pct": 36.2,
+        "bore3d_pct": 5.2
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "group": "对照慢热: 换手<1.8%或均额<8000万",
+      "stats": {
+        "n": 0,
+        "wr": 0.0,
+        "avg": 0.0,
+        "pf": 0.0,
+        "is_n": 0,
+        "is_pf": 0.0,
+        "oos_n": 0,
+        "oos_wr": 0.0,
+        "oos_avg": 0.0,
+        "oos_pf": 0.0,
+        "bl5": 0.0,
+        "fast2d_pct": 0.0,
+        "bore3d_pct": 0.0
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "group": "基准: 全量合规",
+      "stats": {
+        "n": 518,
+        "wr": 58.1,
+        "avg": 0.54,
+        "pf": 1.3,
+        "is_n": 224,
+        "is_pf": 1.24,
+        "oos_n": 294,
+        "oos_wr": 62.9,
+        "oos_avg": 0.58,
+        "oos_pf": 1.36,
+        "bl5": 14.1,
+        "fast2d_pct": 48.8,
+        "bore3d_pct": 1.2
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "group": "安全底线: 轻套ov05<=15%",
+      "stats": {
+        "n": 383,
+        "wr": 61.6,
+        "avg": 0.67,
+        "pf": 1.4,
+        "is_n": 151,
+        "is_pf": 1.53,
+        "oos_n": 232,
+        "oos_wr": 63.8,
+        "oos_avg": 0.51,
+        "oos_pf": 1.31,
+        "bl5": 13.1,
+        "fast2d_pct": 51.4,
+        "bore3d_pct": 1.0
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "group": "活跃甜区: 轻套+换3~8%+均额>=1亿+量比1.2~2.5",
+      "stats": {
+        "n": 238,
+        "wr": 61.3,
+        "avg": 0.55,
+        "pf": 1.32,
+        "is_n": 90,
+        "is_pf": 1.35,
+        "oos_n": 148,
+        "oos_wr": 64.2,
+        "oos_avg": 0.48,
+        "oos_pf": 1.3,
+        "bl5": 13.4,
+        "fast2d_pct": 52.5,
+        "bore3d_pct": 1.7
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "group": "活跃甜区+行业前50%",
+      "stats": {
+        "n": 238,
+        "wr": 61.3,
+        "avg": 0.55,
+        "pf": 1.32,
+        "is_n": 90,
+        "is_pf": 1.35,
+        "oos_n": 148,
+        "oos_wr": 64.2,
+        "oos_avg": 0.48,
+        "oos_pf": 1.3,
+        "bl5": 13.4,
+        "fast2d_pct": 52.5,
+        "bore3d_pct": 1.7
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "group": "对照慢热: 换手<1.8%或均额<8000万",
+      "stats": {
+        "n": 0,
+        "wr": 0.0,
+        "avg": 0.0,
+        "pf": 0.0,
+        "is_n": 0,
+        "is_pf": 0.0,
+        "oos_n": 0,
+        "oos_wr": 0.0,
+        "oos_avg": 0.0,
+        "oos_pf": 0.0,
+        "bl5": 0.0,
+        "fast2d_pct": 0.0,
+        "bore3d_pct": 0.0
+      }
+    }
+  ],
+  "lock_rows": [
+    {
+      "pool": "全三线水下合集",
+      "rule": "不加锁(原始基准)",
+      "blocked_n": 0,
+      "stats": {
+        "n": 1267,
+        "wr": 56.3,
+        "avg": 0.54,
+        "pf": 1.28,
+        "is_n": 525,
+        "is_pf": 1.38,
+        "oos_n": 742,
+        "oos_wr": 56.9,
+        "oos_avg": 0.4,
+        "oos_pf": 1.2,
+        "bl5": 15.8,
+        "fast2d_pct": 49.6,
+        "bore3d_pct": 1.2
+      }
+    },
+    {
+      "pool": "全三线水下合集",
+      "rule": "放量破均锁(量比>=1.8&破均价 -> 拦截)",
+      "blocked_n": 178,
+      "blocked_bl5": 25.8,
+      "blocked_oos_pf": 0.33,
+      "stats": {
+        "n": 1089,
+        "wr": 60.1,
+        "avg": 0.95,
+        "pf": 1.54,
+        "is_n": 442,
+        "is_pf": 1.69,
+        "oos_n": 647,
+        "oos_wr": 60.6,
+        "oos_avg": 0.78,
+        "oos_pf": 1.44,
+        "bl5": 14.1,
+        "fast2d_pct": 51.7,
+        "bore3d_pct": 1.4
+      }
+    },
+    {
+      "pool": "全三线水下合集",
+      "rule": "放量破均锁(量比>=2.2&破均价 -> 拦截)",
+      "blocked_n": 117,
+      "blocked_bl5": 25.6,
+      "blocked_oos_pf": 0.41,
+      "stats": {
+        "n": 1150,
+        "wr": 58.2,
+        "avg": 0.76,
+        "pf": 1.41,
+        "is_n": 471,
+        "is_pf": 1.53,
+        "oos_n": 679,
+        "oos_wr": 58.9,
+        "oos_avg": 0.61,
+        "oos_pf": 1.33,
+        "bl5": 14.8,
+        "fast2d_pct": 50.5,
+        "bore3d_pct": 1.3
+      }
+    },
+    {
+      "pool": "全三线水下合集",
+      "rule": "放量破均锁(量比>=2.6&破均价 -> 拦截)",
+      "blocked_n": 78,
+      "blocked_bl5": 26.9,
+      "blocked_oos_pf": 0.45,
+      "stats": {
+        "n": 1189,
+        "wr": 57.7,
+        "avg": 0.68,
+        "pf": 1.37,
+        "is_n": 487,
+        "is_pf": 1.5,
+        "oos_n": 702,
+        "oos_wr": 58.1,
+        "oos_avg": 0.52,
+        "oos_pf": 1.28,
+        "bl5": 15.1,
+        "fast2d_pct": 50.2,
+        "bore3d_pct": 1.3
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "rule": "不加锁(原始基准)",
+      "blocked_n": 0,
+      "stats": {
+        "n": 579,
+        "wr": 53.0,
+        "avg": 0.55,
+        "pf": 1.25,
+        "is_n": 233,
+        "is_pf": 1.64,
+        "oos_n": 346,
+        "oos_wr": 49.4,
+        "oos_avg": 0.13,
+        "oos_pf": 1.05,
+        "bl5": 18.8,
+        "fast2d_pct": 52.3,
+        "bore3d_pct": 0.2
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "rule": "放量破均锁(量比>=1.8&破均价 -> 拦截)",
+      "blocked_n": 167,
+      "blocked_bl5": 24.6,
+      "blocked_oos_pf": 0.34,
+      "stats": {
+        "n": 412,
+        "wr": 60.9,
+        "avg": 1.57,
+        "pf": 1.83,
+        "is_n": 157,
+        "is_pf": 2.87,
+        "oos_n": 255,
+        "oos_wr": 55.7,
+        "oos_avg": 0.96,
+        "oos_pf": 1.43,
+        "bl5": 16.5,
+        "fast2d_pct": 58.5,
+        "bore3d_pct": 0.2
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "rule": "放量破均锁(量比>=2.2&破均价 -> 拦截)",
+      "blocked_n": 113,
+      "blocked_bl5": 25.7,
+      "blocked_oos_pf": 0.41,
+      "stats": {
+        "n": 466,
+        "wr": 56.9,
+        "avg": 1.08,
+        "pf": 1.53,
+        "is_n": 182,
+        "is_pf": 2.16,
+        "oos_n": 284,
+        "oos_wr": 52.8,
+        "oos_avg": 0.59,
+        "oos_pf": 1.25,
+        "bl5": 17.2,
+        "fast2d_pct": 55.2,
+        "bore3d_pct": 0.2
+      }
+    },
+    {
+      "pool": "P1首板水下",
+      "rule": "放量破均锁(量比>=2.6&破均价 -> 拦截)",
+      "blocked_n": 78,
+      "blocked_bl5": 26.9,
+      "blocked_oos_pf": 0.45,
+      "stats": {
+        "n": 501,
+        "wr": 55.9,
+        "avg": 0.9,
+        "pf": 1.43,
+        "is_n": 195,
+        "is_pf": 2.08,
+        "oos_n": 306,
+        "oos_wr": 51.3,
+        "oos_avg": 0.38,
+        "oos_pf": 1.16,
+        "bl5": 17.6,
+        "fast2d_pct": 54.1,
+        "bore3d_pct": 0.2
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "rule": "不加锁(原始基准)",
+      "blocked_n": 0,
+      "stats": {
+        "n": 182,
+        "wr": 61.0,
+        "avg": 0.5,
+        "pf": 1.36,
+        "is_n": 73,
+        "is_pf": 1.09,
+        "oos_n": 109,
+        "oos_wr": 63.3,
+        "oos_avg": 0.72,
+        "oos_pf": 1.66,
+        "bl5": 10.4,
+        "fast2d_pct": 42.9,
+        "bore3d_pct": 4.9
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "rule": "放量破均锁(量比>=1.8&破均价 -> 拦截)",
+      "blocked_n": 5,
+      "blocked_bl5": 20.0,
+      "blocked_oos_pf": 0.0,
+      "stats": {
+        "n": 177,
+        "wr": 62.1,
+        "avg": 0.56,
+        "pf": 1.42,
+        "is_n": 69,
+        "is_pf": 1.17,
+        "oos_n": 108,
+        "oos_wr": 63.9,
+        "oos_avg": 0.73,
+        "oos_pf": 1.67,
+        "bl5": 10.2,
+        "fast2d_pct": 43.5,
+        "bore3d_pct": 5.1
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "rule": "放量破均锁(量比>=2.2&破均价 -> 拦截)",
+      "blocked_n": 2,
+      "blocked_bl5": 0.0,
+      "blocked_oos_pf": 0.0,
+      "stats": {
+        "n": 180,
+        "wr": 61.1,
+        "avg": 0.5,
+        "pf": 1.36,
+        "is_n": 71,
+        "is_pf": 1.09,
+        "oos_n": 109,
+        "oos_wr": 63.3,
+        "oos_avg": 0.72,
+        "oos_pf": 1.66,
+        "bl5": 10.6,
+        "fast2d_pct": 42.8,
+        "bore3d_pct": 5.0
+      }
+    },
+    {
+      "pool": "P2跳空水下",
+      "rule": "放量破均锁(量比>=2.6&破均价 -> 拦截)",
+      "blocked_n": 0,
+      "blocked_bl5": 0.0,
+      "blocked_oos_pf": 0.0,
+      "stats": {
+        "n": 182,
+        "wr": 61.0,
+        "avg": 0.5,
+        "pf": 1.36,
+        "is_n": 73,
+        "is_pf": 1.09,
+        "oos_n": 109,
+        "oos_wr": 63.3,
+        "oos_avg": 0.72,
+        "oos_pf": 1.66,
+        "bl5": 10.4,
+        "fast2d_pct": 42.9,
+        "bore3d_pct": 4.9
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "rule": "不加锁(原始基准)",
+      "blocked_n": 0,
+      "stats": {
+        "n": 518,
+        "wr": 58.1,
+        "avg": 0.54,
+        "pf": 1.3,
+        "is_n": 224,
+        "is_pf": 1.24,
+        "oos_n": 294,
+        "oos_wr": 62.9,
+        "oos_avg": 0.58,
+        "oos_pf": 1.36,
+        "bl5": 14.1,
+        "fast2d_pct": 48.8,
+        "bore3d_pct": 1.2
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "rule": "放量破均锁(量比>=1.8&破均价 -> 拦截)",
+      "blocked_n": 6,
+      "blocked_bl5": 66.7,
+      "blocked_oos_pf": 0.09,
+      "stats": {
+        "n": 512,
+        "wr": 58.4,
+        "avg": 0.58,
+        "pf": 1.33,
+        "is_n": 221,
+        "is_pf": 1.26,
+        "oos_n": 291,
+        "oos_wr": 63.2,
+        "oos_avg": 0.62,
+        "oos_pf": 1.4,
+        "bl5": 13.5,
+        "fast2d_pct": 48.8,
+        "bore3d_pct": 1.2
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "rule": "放量破均锁(量比>=2.2&破均价 -> 拦截)",
+      "blocked_n": 2,
+      "blocked_bl5": 50.0,
+      "blocked_oos_pf": 9.99,
+      "stats": {
+        "n": 516,
+        "wr": 58.1,
+        "avg": 0.55,
+        "pf": 1.31,
+        "is_n": 223,
+        "is_pf": 1.26,
+        "oos_n": 293,
+        "oos_wr": 62.8,
+        "oos_avg": 0.58,
+        "oos_pf": 1.36,
+        "bl5": 14.0,
+        "fast2d_pct": 48.8,
+        "bore3d_pct": 1.2
+      }
+    },
+    {
+      "pool": "P3起势水下",
+      "rule": "放量破均锁(量比>=2.6&破均价 -> 拦截)",
+      "blocked_n": 0,
+      "blocked_bl5": 0.0,
+      "blocked_oos_pf": 0.0,
+      "stats": {
+        "n": 518,
+        "wr": 58.1,
+        "avg": 0.54,
+        "pf": 1.3,
+        "is_n": 224,
+        "is_pf": 1.24,
+        "oos_n": 294,
+        "oos_wr": 62.9,
+        "oos_avg": 0.58,
+        "oos_pf": 1.36,
+        "bl5": 14.1,
+        "fast2d_pct": 48.8,
+        "bore3d_pct": 1.2
+      }
+    }
+  ]
+}
