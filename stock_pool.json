@@ -23,9 +23,9 @@
     "exec_date": "2026-12-21",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "11:14",
-    "intraday_last_hm": "11:14",
+    "intraday_last_hm": "12:14",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 1
+    "intraday_hit_count": 2
   },
   {
     "code": "002255",
@@ -43,7 +43,7 @@
     ],
     "fl_signal_date": "2026-12-18",
     "fl_signal_close": 7.08,
-    "fl_r0_score": 55.7,
+    "fl_r0_score": 55.8,
     "is_p1p2_dual": false,
     "sys2_signal_date": "2026-12-18",
     "sys2_signal_close": 7.08,
@@ -51,9 +51,9 @@
     "exec_date": "2026-12-21",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:16",
-    "intraday_last_hm": "11:14",
+    "intraday_last_hm": "12:14",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 4,
+    "intraday_hit_count": 6,
     "sys2_hits": [
       {
         "cond_id": "COND_F05_LOCK",
@@ -63,10 +63,10 @@
         "score": 89.3,
         "final_score": 89.3,
         "sub_tag": "F05_LOCK_BUILTIN",
-        "turnover_pct": 5.66,
+        "turnover_pct": 5.73,
         "pos_250": 15.5,
         "gain60": 26.4,
-        "udv10": 1.59,
+        "udv10": 1.6,
         "stop_hard_px": 6.69,
         "exit_mode": "M4",
         "hist_dark_audit": {
@@ -105,9 +105,9 @@
     "exec_date": "2026-12-21",
     "intraday_status": "ACTIVE",
     "intraday_first_hm": "10:03",
-    "intraday_last_hm": "11:14",
+    "intraday_last_hm": "12:14",
     "intraday_dropped_hm": "",
-    "intraday_hit_count": 3
+    "intraday_hit_count": 4
   },
   {
     "code": "002881",
