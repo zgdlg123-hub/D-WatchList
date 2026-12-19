@@ -430,8 +430,8 @@
         "raw_no_gate_pf": 1.22,
         "gate_lift_win_rate_pct": -7.28,
         "gate_lift_pf_delta": -0.48,
-        "tier": "B_FLOW_CONFIRMED_RIGHT_SIDE",
-        "push_eligible": true
+        "tier": "X_PURGED_NEGATIVE_PF",
+        "push_eligible": false
       },
       "OPEN_DEEP_V_FLASH": {
         "id": 2,
@@ -456,8 +456,8 @@
         "raw_no_gate_pf": 0.73,
         "gate_lift_win_rate_pct": 0.12,
         "gate_lift_pf_delta": 0.0,
-        "tier": "B_FLOW_CONFIRMED_RIGHT_SIDE",
-        "push_eligible": true
+        "tier": "X_PURGED_NEGATIVE_PF",
+        "push_eligible": false
       },
       "BULLDOZER_W_BOTTOM": {
         "id": 3,
@@ -482,8 +482,8 @@
         "raw_no_gate_pf": 0.8,
         "gate_lift_win_rate_pct": -3.0,
         "gate_lift_pf_delta": -0.12,
-        "tier": "B_FLOW_CONFIRMED_RIGHT_SIDE",
-        "push_eligible": true
+        "tier": "X_PURGED_NEGATIVE_PF",
+        "push_eligible": false
       },
       "COILED_BOX_BREAK": {
         "id": 4,
@@ -508,8 +508,8 @@
         "raw_no_gate_pf": 0.75,
         "gate_lift_win_rate_pct": -0.91,
         "gate_lift_pf_delta": -0.08,
-        "tier": "B_FLOW_CONFIRMED_RIGHT_SIDE",
-        "push_eligible": true
+        "tier": "X_PURGED_NEGATIVE_PF",
+        "push_eligible": false
       },
       "NEAR_BOARD_IGNITE": {
         "id": 5,

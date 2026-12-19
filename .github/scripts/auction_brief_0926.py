@@ -61,6 +61,8 @@ def parse_tx_quote_line(line: str) -> dict | None:
     prev_close = _sf(parts[4], 0.0)
     open_px = _sf(parts[5], 0.0)
     vol_hands = _sf(parts[6], 0.0)
+    outer_vol = _sf(parts[7], 0.0)
+    inner_vol = _sf(parts[8], 0.0)
     # 腾讯五档：买1~买5 价/手 = parts[9..18]，卖1~卖5 价/手 = parts[19..28]
     bid_pxs = [_sf(parts[idx], 0.0) for idx in (9, 11, 13, 15, 17)]
     bid_vols = [_sf(parts[idx], 0.0) for idx in (10, 12, 14, 16, 18)]
@@ -71,6 +73,18 @@ def parse_tx_quote_line(line: str) -> dict | None:
     high_px = _sf(parts[33], 0.0)
     low_px = _sf(parts[34], 0.0)
     amt_wan = _sf(parts[37], 0.0)
+    vol_ratio = _sf(parts[49], 0.0) if len(parts) > 49 else 0.0
+    tot_oi = outer_vol + inner_vol
+    outer_ratio = round(outer_vol / tot_oi * 100.0, 1) if tot_oi > 0 else 50.0
+    eff_open = open_px if open_px > 0 else price
+    eff_high = high_px if high_px > 0 else price
+    eff_low = low_px if low_px > 0 else price
+    if vol_hands > 0 and amt_wan > 0:
+        vwap = (amt_wan * 10000.0) / (vol_hands * 100.0)
+        if vwap < eff_low * 0.985 or vwap > eff_high * 1.015:
+            vwap = (eff_open + eff_high + eff_low + price) / 4.0
+    else:
+        vwap = (eff_open + eff_high + eff_low + price) / 4.0
     qdate = f"{ts_raw[0:4]}-{ts_raw[4:6]}-{ts_raw[6:8]}" if len(ts_raw) >= 8 else ""
     return {
         "sym": sym,
@@ -78,12 +92,17 @@ def parse_tx_quote_line(line: str) -> dict | None:
         "name": name,
         "price": price,
         "prev_close": prev_close,
-        "open": open_px if open_px > 0 else price,
-        "high": high_px if high_px > 0 else price,
-        "low": low_px if low_px > 0 else price,
+        "open": eff_open,
+        "high": eff_high,
+        "low": eff_low,
         "pct": pct,
         "vol_hands": vol_hands,
         "amt_wan": amt_wan,
+        "outer_vol": outer_vol,
+        "inner_vol": inner_vol,
+        "outer_ratio": outer_ratio,
+        "vol_ratio": vol_ratio,
+        "vwap": round(vwap, 4),
         "bid1_px": bid_pxs[0],
         "bid2_px": bid_pxs[1],
         "bid3_px": bid_pxs[2],
@@ -209,15 +228,57 @@ def get_line_band_pct(line_key: str, overrides: dict) -> tuple[float, float, str
 
 def line_display_name(line_key: str) -> str:
     return {
-        "P1_ZT_LOW": "P1首板回踩",
-        "P2_GAP_K3": "P2跳空强势",
-        "P4_QUAD_K3": "P3起势",
+        "P1_ZT_LOW": "P1首板(高开接力/水下试错)",
+        "P2_GAP_K3": "P2跳空·黄金主战",
+        "P4_QUAD_K3": "P3起势(3~4灯轻套)",
     }.get(line_key, "自选观察")
 
 
 def is_weak_industry(ind: str) -> bool:
     s = str(ind or "").strip()
     return any(k in s for k in WEAK_IND_KEYWORDS)
+
+
+def norm_industry_key_0926(ind: str) -> str:
+    """归一化细分行业名称，用于同板块最多占 1 仓防撞去重"""
+    s = re.sub(r"\(精准\)|（精准）|\s+", "", str(ind or "")).strip()
+    if s.endswith("行业") and len(s) > 2:
+        s = s[:-2].strip()
+    if s in {"", "主板", "沪深主板", "深市主板", "沪市主板", "未知", "待识别", "精准宽基", "其他", "-", "--"}:
+        return ""
+    return s
+
+
+def check_v50_vol_break_vwap_lock(
+    q: dict | None,
+    now_dt: datetime,
+    lock_cfg: dict | None = None,
+) -> tuple[bool, str]:
+    """
+    V50.0 09:32 放量破均出货锁：
+    量比 >= 1.8 且 现价 < 分时均价 * 0.996 且 主动外盘 < 50%，直接锁死禁接（6年被拦样本大面25.8%/PF0.33）
+    """
+    if not q:
+        return False, ""
+    cfg = lock_cfg or {}
+    eff_hm = str(cfg.get("effective_from", "09:32"))
+    now_hm = now_dt.strftime("%H:%M")
+    force_chk = os.environ.get("FORCE_V50_LOCK_CHECK", "").strip() == "1"
+    if not force_chk and not (eff_hm <= now_hm < "15:00"):
+        return False, ""
+    vr_min = _sf(cfg.get("vol_ratio_min"), 1.8)
+    vwap_mult = _sf(cfg.get("vwap_break_mult"), 0.996)
+    outer_max = _sf(cfg.get("outer_ratio_max_exclusive"), 50.0)
+    vr = _sf(q.get("vol_ratio"), 0.0)
+    px = _sf(q.get("price"), 0.0)
+    vwap = _sf(q.get("vwap"), 0.0)
+    outer = _sf(q.get("outer_ratio"), 50.0)
+    if vr >= vr_min and vwap > 0 and px > 0 and px < vwap * vwap_mult and outer < outer_max:
+        return True, (
+            f"🔴触发V50放量破均出货锁(量比{vr:.2f}>={vr_min:.1f}/现价{px:.2f}<均价{vwap:.2f}×{vwap_mult:.3f}/"
+            f"外盘{outer:.0f}%<{outer_max:.0f}%·6年大面25.8%/PF0.33禁接)"
+        )
+    return False, ""
 
 
 def fetch_auction_hot_sectors(top_n: int = 5) -> str:
@@ -738,17 +799,17 @@ def scan_independent_hunters_0925(
         # ② 👑低位大阴反包 (S级 · FAST_T1)
         elif 1.0 <= open_pct <= 3.0 and b5 <= -2.5 and ov05 <= 15.0 and ((not top50_inds) or (ind_str in top50_inds)):
             recipe = "👑低位大阴反包(S级·OOS胜67.1%/PF1.76)"
-            exit_tip = "退出尺: FAST_T1(次日竞价>=+2%或冲+4%全清，次日收盘清，封涨停顺延)"
+            exit_tip = "勿09:25盲买！须09:35后站稳均价黄线+不破开盘价+外盘>=52%+换手<10%再买 ｜ 退出尺: FAST_T1(次日竞价>=+2%或冲+4%全清，次日收盘清，封涨停顺延)"
             pf_score = 2.36 if (ov05 <= 12.0) else 1.76
         # ③ 🔥强市首板抢筹 (强情绪专属 · SW2)
         elif is_strong_emotion and 1.0 <= open_pct <= 3.0 and b5 >= 4.5 and ov05 <= 18.0:
             recipe = "🔥强市首板抢筹(强情绪专属·OOS PF2.05)"
-            exit_tip = "退出尺: SW2(两日快周转·+3.5%卖半/+7%清)"
+            exit_tip = "勿09:25盲买！须09:35后站稳均价黄线+不破开盘价+外盘>=52%+换手<10%再买 ｜ 退出尺: SW2(两日快周转·+3.5%卖半/+7%清)"
             pf_score = 2.05
         # ④ ⚡强市炸板反核 (强情绪专属 · SW2)
         elif is_strong_emotion and 1.0 <= open_pct <= 3.0 and -2.5 < b5 < 4.5 and ov05 <= 18.0:
             recipe = "⚡强市炸板反核(强情绪专属·OOS PF2.03)"
-            exit_tip = "退出尺: SW2(两日快周转·+3.5%卖半/+7%清)"
+            exit_tip = "勿09:25盲买！须09:35后站稳均价黄线+不破开盘价+外盘>=52%+换手<10%再买 ｜ 退出尺: SW2(两日快周转·+3.5%卖半/+7%清)"
             pf_score = 2.03
         # ⑤ ✅首板回踩5日线 (A级盘中盯MA5承接 · SW3)
         elif b5 >= 4.5 and scr >= 14.0 and ov05 <= 15.0 and -2.0 <= open_pct <= 2.5 and ma5 > 0:
@@ -774,10 +835,20 @@ def scan_independent_hunters_0925(
             f"  - 挂单阶梯：{ob5_ladder}\n"
             f"  - {exit_tip} ｜ 五档体检：{ob_diag}"
         )
-        hits.append((pf_score + (0.12 if nv["pos_hit"] else 0.0), line))
+        hits.append((pf_score + (0.12 if nv["pos_hit"] else 0.0), norm_industry_key_0926(ind_str), line))
 
     hits.sort(key=lambda x: x[0], reverse=True)
-    return [x[1] for x in hits[:8]]
+    deduped_lines: list[str] = []
+    seen_ind_h: set[str] = set()
+    for _, ik_h, ln_h in hits:
+        if ik_h and ik_h in seen_ind_h:
+            continue
+        if ik_h:
+            seen_ind_h.add(ik_h)
+        deduped_lines.append(ln_h)
+        if len(deduped_lines) >= 8:
+            break
+    return deduped_lines
 
 
 def run_auction_brief() -> int:
@@ -845,7 +916,20 @@ def run_auction_brief() -> int:
             continue
         candidates.append(r)
 
-    candidates.sort(key=lambda x: float((x.get("four_lines") or {}).get("r0_score") or 0), reverse=True)
+    radar_cfg = load_json_safe(Path("radar_rules_v1.json"), {})
+    v50_lock_cfg = ((radar_cfg.get("v500_vol_break_vwap_lock_6y_ssot") or {}).get("lock_rule")) or {}
+    sr_cfg = (data.get("strategy_rules") if isinstance(data.get("strategy_rules"), dict) else None) or load_json_safe(Path("strategy_rules.json"), {})
+    us43 = (sr_cfg.get("unified_scoring_v43") or {}) if isinstance(sr_cfg, dict) else {}
+    golden_ov05_max = _sf(overrides.get("golden_slot_ov05_max", us43.get("golden_slot_ov05_max")), 15.0)
+    max_per_ind = max(1, int(_sf(overrides.get("golden_slot_max_per_industry", us43.get("golden_slot_max_per_industry")), 1)))
+
+    candidates.sort(
+        key=lambda x: (
+            1 if _sf((x.get("deep_audit") or {}).get("ov_0_5_pct"), _sf(x.get("ov05_pct"), 99.0)) <= golden_ov05_max else 0,
+            float((x.get("four_lines") or {}).get("r0_score") or 0),
+        ),
+        reverse=True,
+    )
     candidates = candidates[:10]
 
     live_quotes = fetch_tx_quotes([str(r.get("code", "")) for r in candidates])
@@ -861,6 +945,8 @@ def run_auction_brief() -> int:
     p1_relay_hits = []
     pullback_demoted = []
     banned_list = []
+    seen_green_inds: dict[str, int] = {}
+    seen_relay_inds: dict[str, int] = {}
 
     # V49.9 P1 高开合法接力口市场前提：温热/强情绪市(昨涨停>=45 & 跌停<15 & 非M1+高潮第3天) + 周一至周四
     is_mon_thu = (0 <= now_dt.weekday() <= 3)
@@ -931,9 +1017,11 @@ def run_auction_brief() -> int:
         tag_str = (" " + " ".join(tags)) if tags else ""
 
         ob5_ladder = format_ob5_buy_ladder_0926(q, target_px=ref_buy)
+        lights_n = int(_sf(r.get("lights"), 0))
         p2_micro_note = " ｜ 🟡P2微绿平开(-1.0%~+0.5%)控仓可选(6年大面仅7%)" if (primary == "P2_GAP_K3" and -1.0 <= open_pct <= 0.5) else ""
+        p1_dip_note = " ｜ 🟡P1水下仅轻仓试错(6年水下OOS 49.4%，P1主战看温热高开+1.5%)" if primary == "P1_ZT_LOW" else ""
         item_line = (
-            f"**{name} (`{code}`)** [{badge} · {score}分]{tag_str}{p2_micro_note}\n"
+            f"**{name} (`{code}`)** [{badge} · {score}分]{tag_str}{p2_micro_note}{p1_dip_note}\n"
             f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 昨收 {prev_c:.2f} ｜ 纯竞价带 **{buy_lo:.2f}~{buy_hi:.2f}**\n"
             f"  - 挂单阶梯：{ob5_ladder}\n"
             f"  - 盘口体检：{ob_diag}\n"
@@ -953,23 +1041,39 @@ def run_auction_brief() -> int:
         )
 
         if p1_relay_eligible:
-            confirm_px = round(open_px * 1.018, 2)
+            ind_key_r = norm_industry_key_0926(ind)
+            if ind_key_r and seen_relay_inds.get(ind_key_r, 0) >= max_per_ind:
+                pullback_demoted.append(
+                    f"- ⚠️ **{name} (`{code}`)** [{badge} · {score}分]：⚠️同行业防撞顺延（【{ind_key_r}】已有更高分高开接力仓，每日同板块最多占{max_per_ind}仓防团灭）"
+                )
+                continue
+            if ind_key_r:
+                seen_relay_inds[ind_key_r] = seen_relay_inds.get(ind_key_r, 0) + 1
+            confirm_px = round(open_px * 1.015, 2)
             max_chase_px = round(prev_c * 1.062, 2)
-            ob5_relay = format_ob5_buy_ladder_0926(q, target_px=(open_px if open_pct <= 3.0 else confirm_px))
+            ob5_relay = format_ob5_buy_ladder_0926(q, target_px=confirm_px)
             if open_pct <= 3.0:
                 p1_relay_hits.append(
-                    f"- 🔥 **[P1高开合法接力口·+1%~+3%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
-                    f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 低位g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 `{confirm_px:.2f}`(+1.8%)\n"
-                    f"  - 操作口诀：**09:25 竞价直买**（6年167笔 OOS胜64.8%~74.5%/PF2.17~2.71，退出 FAST_T1 或 SW3），或等开盘后稳站均价上攻至 **`{confirm_px:.2f}`** (+1.8%确认买，大面压至13%)；砸回0%({prev_c:.2f})禁接\n"
+                    f"- ⚡ **[P1温热高开等+1.5%确认·+1%~+3%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
+                    f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 低位g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 **`{confirm_px:.2f}`**(+1.5%)\n"
+                    f"  - 操作口诀：**取消09:25盲买**，设条件单等 **09:35后站稳均价黄线 + 外盘 ≥ 52%** 并上攻触及 **`{confirm_px:.2f}`** (+1.5%确认买，6年140笔 OOS胜74.6%/PF3.65/大面压至13.6%，退出 WIDE_DRAGON 或 SW3)；砸回 0% (`{prev_c:.2f}`) 立即取消！\n"
                     f"  - 挂单阶梯：{ob5_relay} ｜ 盘口体检：{ob_diag}"
                 )
             else:
                 p1_relay_hits.append(
-                    f"- ⚡ **[P1强高开等+1.8%确认·+3%~+5.5%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
+                    f"- ⚡ **[P1强高开等+1.5%确认·+3%~+5.5%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
                     f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 低位g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 **`{confirm_px:.2f}`** (追高上限 `{max_chase_px:.2f}`)\n"
-                    f"  - 操作口诀：**勿09:25盲追(大面21%)**，等开盘后稳站均价且上攻至 **`{confirm_px:.2f}`** (`open×1.018`) 再买（6年 OOS胜75.5%/封板41.4%/大面仅12.1%，退出 SW3 或 WIDE_DRAGON）；云端盘中守护将同步盯盘直推；砸回0%({prev_c:.2f})永久拉黑禁接\n"
+                    f"  - 操作口诀：**勿09:25盲追(大面21%)**，等开盘后稳站均价且上攻至 **`{confirm_px:.2f}`** (`open×1.015`) 再买（6年 OOS胜74.5%/封板40.0%/PF3.16/大面仅13.3%，退出 SW3 或 WIDE_DRAGON）；云端盘中守护将同步盯盘直推；砸回0%({prev_c:.2f})永久拉黑禁接\n"
                     f"  - 挂单阶梯：{ob5_relay} ｜ 盘口体检：{ob_diag}"
                 )
+        elif primary == "P1_ZT_LOW" and g60_v >= 35.0 and (code not in custom_watch):
+            banned_list.append(
+                f"- 🚫 **{name} (`{code}`)** [{badge}]：近60日涨幅 **{g60_v:.1f}%** ≥35%，**6年高位首板大面率32.2%/PF仅0.76，按新条件直接弃买**"
+            )
+        elif primary == "P4_QUAD_K3" and lights_n >= 5 and (code not in custom_watch):
+            banned_list.append(
+                f"- ⚪ **{name} (`{code}`)** [{badge}]：亮 **{lights_n}灯** 过热（6年5~6灯OOS PF仅0.81/大面20.6%），**按新条件仅做3~4灯起势，满灯弃买**"
+            )
         elif open_pct > max_open_gap:
             banned_list.append(
                 f"- 🚫 **{name} (`{code}`)** [{badge}]：开盘 **{open_pct:+.2f}%** > +{max_open_gap:.1f}%，**🔴红开纪律放弃，严禁盘中跳水接刀(6年P3 PF仅0.38)**"
@@ -978,9 +1082,23 @@ def run_auction_brief() -> int:
             p2_tail_tip = " ｜ ⏳P2未进带可等 14:45 尾盘缩量守MA10云端提醒(6年OOS胜63.4%/PF1.96/大面仅3%)" if primary == "P2_GAP_K3" else ""
             banned_list.append(f"- ⛔ **{name} (`{code}`)** [{badge}]：开盘 **{open_pct:+.2f}%** < {lo_pct:+.1f}% 下沿，**低开破带弃买**{p2_tail_tip}")
         elif lo_pct <= open_pct <= hi_pct:
+            v50_locked, v50_reason = check_v50_vol_break_vwap_lock(q, now_dt, v50_lock_cfg)
+            ind_key_g = norm_industry_key_0926(ind)
             if lhb_m:
                 pullback_demoted.append(f"- ⚠️ **{name} (`{code}`)** [{badge}]：命中{lhb_m['badge']}，**已从直入带降级拦截防追高**")
+            elif v50_locked:
+                pullback_demoted.append(f"- 🚫 **{name} (`{code}`)** [{badge} · {score}分]：{v50_reason}")
+            elif ov05 > golden_ov05_max and (code not in custom_watch):
+                pullback_demoted.append(
+                    f"- ⚠️ **{name} (`{code}`)** [{badge} · {score}分]：⚠️近套ov05={ov05:.1f}% > {golden_ov05_max:.0f}%黄金仓轻套硬门槛，已降级观察（防套牢盘压顶）"
+                )
+            elif ind_key_g and seen_green_inds.get(ind_key_g, 0) >= max_per_ind and (code not in custom_watch):
+                pullback_demoted.append(
+                    f"- ⚠️ **{name} (`{code}`)** [{badge} · {score}分]：⚠️同行业防撞顺延（【{ind_key_g}】已有更高分主战仓，每日同板块最多占{max_per_ind}仓防团灭）"
+                )
             else:
+                if ind_key_g:
+                    seen_green_inds[ind_key_g] = seen_green_inds.get(ind_key_g, 0) + 1
                 prefix = "- 🟠 [盘口红警慎接] " if ob_red else "- 🟢 "
                 green_hits.append(prefix + item_line)
         else:
@@ -1076,6 +1194,12 @@ def run_auction_brief() -> int:
         pass
 
     report_md = "\n".join(md_parts) + "\n"
+
+    dry_run = os.environ.get("AUCTION_DRY_RUN", "").strip().lower() in ("1", "true", "yes")
+    if dry_run:
+        print(report_md)
+        print("[dry-run] AUCTION_DRY_RUN=1：已跳过写入 docs/auction_brief_0926_latest.txt 与微信推送。")
+        return 0
 
     out_path = Path("docs/auction_brief_0926_latest.txt")
     out_path.parent.mkdir(parents=True, exist_ok=True)

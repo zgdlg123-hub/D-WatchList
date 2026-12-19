@@ -335,6 +335,19 @@
         "max_hold_days": 2,
         "zt_extend": true,
         "rule_cn": "T+2替补专仓：冲+3.5%卖半抬保本(+0.3%) / 冲+7.0%机械全清(涨停锁仓) / 低开<-3.0%破开盘价-0.5%提前砍 / 余半顺5日线最多拿2日 / 盘中防-6.5%核 / 14:55收破-3.0%砍"
+      },
+      "FAST_T1": {
+        "name": "FAST_T1次日快刀(低位大阴反包/高开接力专属)",
+        "auc_sell_pct": 2.0,
+        "tp_pct": 4.0,
+        "mech_full_tp_pct": 4.0,
+        "split_half_pct": 2.0,
+        "trail_ma5": false,
+        "hard_nuke_pct": -6.5,
+        "close_stop_pct": -3.0,
+        "max_hold_days": 1,
+        "zt_extend": true,
+        "rule_cn": "次日竞价>=+2.0%直接止盈 / 盘中冲+4.0%机械全清 / 次日收盘未封涨停清仓 / 盘中防-6.5%核 / 14:55破-3.0%砍(封涨停顺延)"
       }
     },
     "lines": {
@@ -629,7 +642,9 @@
     "top_direct_pick_n": 5,
     "p2p4_dual_bonus": 3.5,
     "p1p2_dual_bonus": 2.0,
-    "p4_elite_ov10_bonus": 2.5
+    "p4_elite_ov10_bonus": 2.5,
+    "golden_slot_ov05_max": 15.0,
+    "golden_slot_max_per_industry": 1
   },
   "diag_6dim_v43": {
     "enabled": true,

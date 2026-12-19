@@ -987,7 +987,7 @@ def scan_intraday_mainboard_hunters_v49(
 ) -> list:
     """
     V49.9 云端锁屏全天候微信买点守护（彻底脱离东财push2熔断，精简高确定性通道）：
-      ⓪ [09:31~10:30] 🔥P1纯首板高开上攻+1.8%确认买（温热/强市+周一~四+低位g60<15%+近套<=15%+稳站均价，砸回0%永久拉黑）
+      ⓪ [09:31~10:30] 🔥P1纯首板高开上攻+1.5%确认买（温热/强市+周一~四+低位g60<15%+近套<=15%+稳站均价，砸回0%永久拉黑）
       ① [09:35~14:45] 👑独立猎手·低位纯首板强回封（6年OOS胜71.8%/PF2.79 · SW3）
       ② [09:35~14:45] ✅独立猎手·首板回踩5日线（低位昨纯首板+SCR>=14+近套<=15% 踩MA5企稳 · SW3）
       ③ [09:35~14:45] 🔥全天多词共振起爆（异类关键词>=2类 + 红蓝双线齐升 + 空间>=3.8% · 单日上限3只）
@@ -1040,7 +1040,7 @@ def scan_intraday_mainboard_hunters_v49(
     ob5_map = fetch_tx_ob5_map_v497(all_ob_codes)
 
     # -------------------------------------------------------------------------
-    # 通道 ⓪：[09:31~10:30] 🔥P1纯首板高开上攻+1.8%确认买（V49.9 6年盲测 OOS胜75.5%/大面仅12.1%）
+    # 通道 ⓪：[09:31~10:30] 🔥P1纯首板高开上攻+1.5%确认买（V49.9 6年盲测 OOS胜74.6%/PF3.65/大面仅13.6%）
     # -------------------------------------------------------------------------
     if in_p1_relay_win:
         try:
@@ -1082,7 +1082,7 @@ def scan_intraday_mainboard_hunters_v49(
                 if low_p <= prev_c * 1.0005 or px <= prev_c:
                     hunter_pushed[c] = {"pattern": "P1_HIGH_OPEN_BLACKLIST", "px": round(px, 2), "hm": now_hm}
                     continue
-                confirm_px = round(op_p * 1.018, 2)
+                confirm_px = round(op_p * 1.015, 2)
                 max_chase_px = round(prev_c * 1.062, 2)
                 if px >= confirm_px and px <= max_chase_px:
                     nf = v98.fetch_native_intraday_flow_fast(c, prev_c) if hasattr(v98, "fetch_native_intraday_flow_fast") else {}
@@ -1091,11 +1091,11 @@ def scan_intraday_mainboard_hunters_v49(
                     if (vwap <= 0 or px >= vwap) and outer_r >= 52.0:
                         chg = (px - prev_c) / prev_c * 100.0
                         ladder = format_ob5_ladder_v497(ob, side="buy", target_px=px)
-                        hunter_pushed[c] = {"pattern": "P1_HIGH_OPEN_CONFIRM_18", "px": round(px, 2), "hm": now_hm}
+                        hunter_pushed[c] = {"pattern": "P1_HIGH_OPEN_CONFIRM_15", "px": round(px, 2), "hm": now_hm}
                         out_msgs.append((
                             97,
-                            f"🔥 [P1高开+1.8%确认买] {nm}({c}) {px:.2f}({chg:+.1f}%)",
-                            f"- **V49.9 6年实证**：温热/强市(昨涨停`{_zt_c}`/跌停`{_dt_c}`)周一~四 · 低位(g60 `{g60_p1:+.1f}%`/近套 `{ov05_p1:.1f}%`) · 今开 `{op_p:.2f}`(`{op_pct:+.2f}%`) 稳站均价(`{vwap:.2f}`)并突破确认价 **`{confirm_px:.2f}`**（外盘 `{outer_r:.0f}%` · 6年OOS胜 **75.5%/大面仅12.1%**）\n"
+                            f"🔥 [P1高开+1.5%确认买] {nm}({c}) {px:.2f}({chg:+.1f}%)",
+                            f"- **V49.9 6年实证**：温热/强市(昨涨停`{_zt_c}`/跌停`{_dt_c}`)周一~四 · 低位(g60 `{g60_p1:+.1f}%`/近套 `{ov05_p1:.1f}%`) · 今开 `{op_p:.2f}`(`{op_pct:+.2f}%`) 稳站均价(`{vwap:.2f}`)并突破确认价 **`{confirm_px:.2f}`**（外盘 `{outer_r:.0f}%` · 6年OOS胜 **74.6%/PF3.65/大面仅13.6%**）\n"
                             f"- **五档买单阶梯**：{ladder}\n"
                             f"- **退出纪律**：SW3 或 WIDE_DRAGON（封涨停锁仓格局，不封次日 +3.5% 卖半 / +7% 全清，尾盘 -3% 砍）",
                         ))
