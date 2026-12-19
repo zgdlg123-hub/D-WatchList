@@ -1,11 +1,11 @@
 【Gate-V48.0 十关单一真源(SSOT)门禁核验记录】
 配置版本: V48.0_CLEAN_SLATE_M1_CHAMPION_SSOT
-通过项数: 51 / 51 | 失败项数: 0
+通过项数: 57 / 57 | 失败项数: 0
   [PASS] strategy_rules.json 结构完整 (version=V48.0_CLEAN_SLATE_M1_CHAMPION_SSOT)
   [PASS] 全部核心 Python 模块 AST 语法零错误 (core_v98.py, watch_dashboard.py, hold_monitor.py, build_android_project.py, laowang_engine.py, forward_tracker.py, auction_brief_0926.py)
   [PASS] dashboard_template.html 占位符严格唯一 (DATA=1, REPO=1)
   [PASS] dashboard_template.html <script> 与 </script> 标签严格成对零截断 (open=3, close=3)
-  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (837,279 chars))
+  [PASS] dashboard_template.html JS 严格语法校验 (Node V8 严格语法校验通过 (880,012 chars))
   [PASS] core_v98.py 已导出 chart.bbi 序列供持仓守护 BBI 终审读取
   [PASS] watch_dashboard.py 已挂载跨日缓存失效且 schema_ver 同步为 V48.0
   [PASS] watch_dashboard.py 已将 strategy_rules 打包下发至 data.json
@@ -52,3 +52,9 @@
   [PASS] 个人资产(持仓/交割账本/自选/5日追踪/暗盘历史/自定义相册图标) 100% 纳入 UPGRADE_PROTECTED_FILES 物理隔离保护
   [PASS] .github/scripts/auction_brief_0926.py 已同步升级 V48.0 M1+ 情绪总闸
   [PASS] 云端极速引擎 + 去循环原地编译 + 三账合一全栈就绪
+  [PASS] strategy_rules.json 已固化 v51_unified_combat_ssot 全栈统一实战真源节点
+  [PASS] 方案B黄金窗终点 buy_clock_lock_v431.golden_end_hm 已统一对齐 09:45
+  [PASS] 后端 4 端(core/wd/hold/auction) 已全部接入 v51_unified_combat_ssot 与低中位档位函数
+  [PASS] hold_monitor.py 已根治 P1 高开旧时钟窗口漂移(09:31~10:30->09:35~10:15)并补齐换手与轻套硬校验
+  [PASS] dashboard_template.html 已接入 V51.2 SSOT + 位置档位 + P3高位拦截 + four_lines真源修复 + 止损对齐(-6.5%)
+  [PASS] 三端 DEFAULT_STRATEGY_RULES (含 V51.2 SSOT) 100% 字节级一致无漂移

@@ -632,6 +632,56 @@ def main():
         check(True, "auction_brief_0926.py（增量目录未携带，跳过）")
     check("est_turn" in wd_txt and "safeCloneStateForPersistJs" in html_txt, "云端极速引擎 + 去循环原地编译 + 三账合一全栈就绪")
 
+    # =========================================================================
+    # [11/11] V51.2 全栈前后端参数大统一 + 低中位提纯永久防漂移门禁
+    # =========================================================================
+    print("\n=== [11/11] V51.2 全栈前后端参数大统一 + 低中位提纯防漂移门禁 ===")
+    v51_cfg = sr.get("v51_unified_combat_ssot") or {}
+    check(
+        bool(v51_cfg.get("enabled"))
+        and abs(float(v51_cfg.get("p1_confirm_mult", 0)) - 1.015) < 1e-6
+        and abs(float(v51_cfg.get("pos_tier_low_max_g60", 0)) - 15.0) < 1e-6
+        and v51_cfg.get("p1_relay_start_hm") == "09:35"
+        and v51_cfg.get("p1_relay_end_hm") == "10:15"
+        and v51_cfg.get("plan_b_golden_end_hm") == "09:45"
+        and abs(float(v51_cfg.get("empty_hard_nuke_pct", 0)) - (-6.5)) < 1e-6
+        and abs(float(v51_cfg.get("p3_high_pos_ban_g60", 0)) - 35.0) < 1e-6,
+        "strategy_rules.json 已固化 v51_unified_combat_ssot 全栈统一实战真源节点",
+    )
+    check(
+        (sr.get("buy_clock_lock_v431") or {}).get("golden_end_hm") == "09:45",
+        "方案B黄金窗终点 buy_clock_lock_v431.golden_end_hm 已统一对齐 09:45",
+    )
+    auc_full_txt = read_text(AUCTION_PATH) if os.path.exists(AUCTION_PATH) else ""
+    check(
+        "def get_v51_combat_ssot" in core_txt
+        and "def classify_pos_tier_v51" in core_txt
+        and "get_v51_combat_ssot" in wd_txt
+        and "classify_pos_tier_v51" in wd_txt
+        and "get_v51_combat_ssot" in hold_txt
+        and "v51_unified_combat_ssot" in auc_full_txt,
+        "后端 4 端(core/wd/hold/auction) 已全部接入 v51_unified_combat_ssot 与低中位档位函数",
+    )
+    check(
+        "9 * 60 + 31 <= now_hm <= 10 * 60 + 30" not in hold_txt
+        and "high_open_hsl_max" in hold_txt
+        and "ov05_light_max" in hold_txt,
+        "hold_monitor.py 已根治 P1 高开旧时钟窗口漂移(09:31~10:30->09:35~10:15)并补齐换手与轻套硬校验",
+    )
+    check(
+        "function getV51CombatSsot" in html_txt
+        and "function classifyPosTierV51" in html_txt
+        and "P3_HIGH_POS_BAN" in html_txt
+        and "sr.four_lines && sr.four_lines.lines" in html_txt
+        and "stopPct = -5.0 * scale" not in html_txt
+        and "上攻+1.8%" not in html_txt,
+        "dashboard_template.html 已接入 V51.2 SSOT + 位置档位 + P3高位拦截 + four_lines真源修复 + 止损对齐(-6.5%)",
+    )
+    check(
+        js_sr == sr and core_v98.DEFAULT_STRATEGY_RULES == sr,
+        "三端 DEFAULT_STRATEGY_RULES (含 V51.2 SSOT) 100% 字节级一致无漂移",
+    )
+
     print("\n================================================================")
     gate_summary_lines = [
         "【Gate-V48.0 十关单一真源(SSOT)门禁核验记录】",

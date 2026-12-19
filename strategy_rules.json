@@ -669,7 +669,7 @@
   "buy_clock_lock_v431": {
     "enabled": true,
     "golden_start_hm": "09:25",
-    "golden_end_hm": "09:40",
+    "golden_end_hm": "09:45",
     "p1_cutoff_hm": "10:15",
     "p2_p4_cutoff_hm": "10:30",
     "diag_dip_cutoff_hm": "10:30",
@@ -693,13 +693,13 @@
     "settlement_modes": [
       {
         "id": "GOLD_0925",
-        "name": "👑 09:25~09:40 黄金窗实盘价",
+        "name": "👑 09:25~09:45 黄金窗实盘价",
         "tag": "09:25实盘定调 · 零水分主视角"
       },
       {
         "id": "PB_1030",
-        "name": "🔔 09:40~10:30 二次回踩接回价",
-        "tag": "10:30前冲高首回踩"
+        "name": "🔔 09:46~10:30 尾段回踩轻仓价",
+        "tag": "方案B尾段轻仓 · 避红开砸绿"
       },
       {
         "id": "DEAD_AFTER",
@@ -833,5 +833,46 @@
       "折价定增"
     ],
     "radar_rules_ssot": "radar_rules_v1.json"
+  },
+  "v51_unified_combat_ssot": {
+    "enabled": true,
+    "pos_tier_low_max_g60": 15.0,
+    "pos_tier_mid_max_g60": 35.0,
+    "ov05_light_max": 15.0,
+    "p1_high_open_min_pct": 1.0,
+    "p1_high_open_max_pct": 5.5,
+    "p1_confirm_mult": 1.015,
+    "p1_confirm_max_chg_pct": 6.2,
+    "p1_warm_zt_min": 45,
+    "p1_warm_dt_max": 15,
+    "p1_relay_start_hm": "09:35",
+    "p1_relay_end_hm": "10:15",
+    "p1_relay_weekdays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "plan_b_golden_start_hm": "09:25",
+    "plan_b_golden_end_hm": "09:45",
+    "p1_cutoff_hm": "10:15",
+    "p2_p3_cutoff_hm": "10:30",
+    "p2_tail_start_hm": "14:45",
+    "p2_tail_end_hm": "14:56",
+    "p2_tail_chg_min_pct": -4.0,
+    "p2_tail_chg_max_pct": 0.0,
+    "p2_tail_shrink_max_ratio": 0.95,
+    "p3_lights_min": 3,
+    "p3_lights_max": 4,
+    "p3_high_pos_ban_g60": 35.0,
+    "vol_dump_lock_hm": "09:32",
+    "vol_dump_vr_min": 1.8,
+    "vol_dump_vwap_ratio": 0.996,
+    "vol_dump_outer_max": 50.0,
+    "high_open_outer_min": 52.0,
+    "high_open_hsl_max": 10.0,
+    "red_open_jump_ban_pct": 0.5,
+    "empty_hard_nuke_pct": -6.5,
+    "empty_close_stop_pct": -3.0
   }
 }

@@ -920,7 +920,21 @@ def run_auction_brief() -> int:
     v50_lock_cfg = ((radar_cfg.get("v500_vol_break_vwap_lock_6y_ssot") or {}).get("lock_rule")) or {}
     sr_cfg = (data.get("strategy_rules") if isinstance(data.get("strategy_rules"), dict) else None) or load_json_safe(Path("strategy_rules.json"), {})
     us43 = (sr_cfg.get("unified_scoring_v43") or {}) if isinstance(sr_cfg, dict) else {}
-    golden_ov05_max = _sf(overrides.get("golden_slot_ov05_max", us43.get("golden_slot_ov05_max")), 15.0)
+    v51_ssot = (sr_cfg.get("v51_unified_combat_ssot") or {}) if isinstance(sr_cfg, dict) else {}
+    _low_g60_lim = _sf(v51_ssot.get("pos_tier_low_max_g60"), 15.0)
+    _mid_g60_lim = _sf(v51_ssot.get("pos_tier_mid_max_g60"), 35.0)
+    _p3_ban_g60 = _sf(v51_ssot.get("p3_high_pos_ban_g60"), 35.0)
+    _p1_zt_min = int(_sf(v51_ssot.get("p1_warm_zt_min"), 45))
+    _p1_dt_max = int(_sf(v51_ssot.get("p1_warm_dt_max"), 15))
+    _p1_ho_min = _sf(v51_ssot.get("p1_high_open_min_pct"), 1.0)
+    _p1_ho_max = _sf(v51_ssot.get("p1_high_open_max_pct"), 5.5)
+    _p1_cf_mult = _sf(v51_ssot.get("p1_confirm_mult"), 1.015)
+    _p1_cf_max_chg = _sf(v51_ssot.get("p1_confirm_max_chg_pct"), 6.2)
+    _ho_outer_min = _sf(v51_ssot.get("high_open_outer_min"), 52.0)
+    _ho_hsl_max = _sf(v51_ssot.get("high_open_hsl_max"), 10.0)
+    _p2_tail_start = str(v51_ssot.get("p2_tail_start_hm") or "14:45")
+    _plan_b_end = str(v51_ssot.get("plan_b_golden_end_hm") or "09:45")
+    golden_ov05_max = _sf(overrides.get("golden_slot_ov05_max", v51_ssot.get("ov05_light_max", us43.get("golden_slot_ov05_max"))), 15.0)
     max_per_ind = max(1, int(_sf(overrides.get("golden_slot_max_per_industry", us43.get("golden_slot_max_per_industry")), 1)))
 
     candidates.sort(
@@ -948,13 +962,14 @@ def run_auction_brief() -> int:
     seen_green_inds: dict[str, int] = {}
     seen_relay_inds: dict[str, int] = {}
 
-    # V49.9 P1 高开合法接力口市场前提：温热/强情绪市(昨涨停>=45 & 跌停<15 & 非M1+高潮第3天) + 周一至周四
-    is_mon_thu = (0 <= now_dt.weekday() <= 3)
+    # V51.2 P1 高开合法接力口市场前提（直读 v51_unified_combat_ssot）
+    _relay_wds = set(int(w) for w in (v51_ssot.get("p1_relay_weekdays") or [1, 2, 3, 4]))
+    is_mon_thu = ((now_dt.weekday() + 1) in _relay_wds)
     p1_relay_mkt_ok = bool(
         is_mon_thu
         and e3_gate.get("allow_buy", True)
-        and int(e3_gate.get("zt_cnt", 0)) >= 45
-        and int(e3_gate.get("dt_cnt", 0)) < 15
+        and int(e3_gate.get("zt_cnt", 0)) >= _p1_zt_min
+        and int(e3_gate.get("dt_cnt", 0)) < _p1_dt_max
     )
 
     for r in candidates:
@@ -1006,6 +1021,8 @@ def run_auction_brief() -> int:
         if r.get("is_loss"):
             tags.append("⚠️财报亏")
         g60_v = _sf(r.get("gain60"), _sf((r.get("deep_audit") or {}).get("gain60"), 0.0))
+        _pos_bdg = "🟢低位" if g60_v < _low_g60_lim else ("🟡中位" if g60_v < _mid_g60_lim else "🔴高位")
+        tags.append(f"{_pos_bdg}({g60_v:.0f}%)")
         if g60_v >= 45.0:
             tags.append(f"⚠️高位警戒(60日+{g60_v:.0f}%)")
         ma5_v = _sf(r.get("ma5"), 0.0)
@@ -1028,16 +1045,16 @@ def run_auction_brief() -> int:
             f"  - 纪律尺：挂限价买 **{ref_buy:.2f}** ｜ 次日卖半 **{split_px:.2f}**(+3.5%) ｜ 机械全清 **{full_tp_px:.2f}**(+7%) ｜ 低开<-3%破开盘-0.5%提前砍 ｜ 尾盘损 **{stop_px:.2f}**(-3%) ｜ 核损 {nuke_px:.2f}"
         )
 
-        # V49.9 P1 纯首板高开合法接力口判定（6年盲测定标）
+        # V51.2 P1 纯首板高开合法接力口判定（全参数直读 v51_unified_combat_ssot）
         p1_relay_eligible = bool(
             primary == "P1_ZT_LOW"
             and p1_relay_mkt_ok
-            and g60_v < 15.0
-            and ov05 <= 15.0
+            and g60_v < _low_g60_lim
+            and ov05 <= golden_ov05_max
             and (not lhb_m)
             and (not ob_red)
             and (not nv_3l["hard_neg"])
-            and (1.0 <= open_pct <= 5.5)
+            and (_p1_ho_min <= open_pct <= _p1_ho_max)
         )
 
         if p1_relay_eligible:
@@ -1049,26 +1066,31 @@ def run_auction_brief() -> int:
                 continue
             if ind_key_r:
                 seen_relay_inds[ind_key_r] = seen_relay_inds.get(ind_key_r, 0) + 1
-            confirm_px = round(open_px * 1.015, 2)
-            max_chase_px = round(prev_c * 1.062, 2)
+            confirm_px = round(open_px * _p1_cf_mult, 2)
+            max_chase_px = round(prev_c * (1.0 + _p1_cf_max_chg / 100.0), 2)
+            _cf_pct_s = f"+{(_p1_cf_mult - 1.0) * 100:.1f}%"
             ob5_relay = format_ob5_buy_ladder_0926(q, target_px=confirm_px)
             if open_pct <= 3.0:
                 p1_relay_hits.append(
-                    f"- ⚡ **[P1温热高开等+1.5%确认·+1%~+3%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
-                    f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 低位g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 **`{confirm_px:.2f}`**(+1.5%)\n"
-                    f"  - 操作口诀：**取消09:25盲买**，设条件单等 **09:35后站稳均价黄线 + 外盘 ≥ 52%** 并上攻触及 **`{confirm_px:.2f}`** (+1.5%确认买，6年140笔 OOS胜74.6%/PF3.65/大面压至13.6%，退出 WIDE_DRAGON 或 SW3)；砸回 0% (`{prev_c:.2f}`) 立即取消！\n"
+                    f"- ⚡ **[P1温热高开等{_cf_pct_s}确认·+1%~+3%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
+                    f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ {_pos_bdg}g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 **`{confirm_px:.2f}`**({_cf_pct_s})\n"
+                    f"  - 操作口诀：**取消09:25盲买**，设条件单等 **09:35后站稳均价黄线 + 外盘 ≥ {_ho_outer_min:.0f}% + 换手 < {_ho_hsl_max:.0f}%** 并上攻触及 **`{confirm_px:.2f}`** ({_cf_pct_s}确认买，退出 WIDE_DRAGON 或 SW3)；砸回 0% (`{prev_c:.2f}`) 立即取消！\n"
                     f"  - 挂单阶梯：{ob5_relay} ｜ 盘口体检：{ob_diag}"
                 )
             else:
                 p1_relay_hits.append(
-                    f"- ⚡ **[P1强高开等+1.5%确认·+3%~+5.5%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
-                    f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ 低位g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 **`{confirm_px:.2f}`** (追高上限 `{max_chase_px:.2f}`)\n"
-                    f"  - 操作口诀：**勿09:25盲追(大面21%)**，等开盘后稳站均价且上攻至 **`{confirm_px:.2f}`** (`open×1.015`) 再买（6年 OOS胜74.5%/封板40.0%/PF3.16/大面仅13.3%，退出 SW3 或 WIDE_DRAGON）；云端盘中守护将同步盯盘直推；砸回0%({prev_c:.2f})永久拉黑禁接\n"
+                    f"- ⚡ **[P1强高开等{_cf_pct_s}确认·+3%~+5.5%]** **{name} (`{code}`)** [{badge} · {score}分]{tag_str}\n"
+                    f"  - 竞价开盘：**{open_px:.2f}** ({open_pct:+.2f}%) ｜ {_pos_bdg}g60 `{g60_v:+.1f}%` ｜ 近套 `{ov05:.1f}%` ｜ 确认价 **`{confirm_px:.2f}`** (追高上限 `{max_chase_px:.2f}`)\n"
+                    f"  - 操作口诀：**勿09:25盲追(大面21%)**，等 09:35 后稳站均价 + 外盘≥{_ho_outer_min:.0f}% + 换手<{_ho_hsl_max:.0f}% 且上攻至 **`{confirm_px:.2f}`** (`open×{_p1_cf_mult:.3f}`) 再买（退出 SW3 或 WIDE_DRAGON）；砸回0%({prev_c:.2f})永久拉黑禁接\n"
                     f"  - 挂单阶梯：{ob5_relay} ｜ 盘口体检：{ob_diag}"
                 )
-        elif primary == "P1_ZT_LOW" and g60_v >= 35.0 and (code not in custom_watch):
+        elif primary == "P1_ZT_LOW" and g60_v >= _mid_g60_lim and (code not in custom_watch):
             banned_list.append(
-                f"- 🚫 **{name} (`{code}`)** [{badge}]：近60日涨幅 **{g60_v:.1f}%** ≥35%，**6年高位首板大面率32.2%/PF仅0.76，按新条件直接弃买**"
+                f"- 🚫 **{name} (`{code}`)** [{badge}]：近60日涨幅 **{g60_v:.1f}%** ≥{_mid_g60_lim:.0f}%，**6年高位首板大面率32.2%/PF仅0.76，按新条件直接弃买**"
+            )
+        elif primary == "P4_QUAD_K3" and g60_v >= _p3_ban_g60 and (code not in custom_watch):
+            banned_list.append(
+                f"- 🚫 **{name} (`{code}`)** [{badge}]：P3高位(g60 **{g60_v:.1f}%** ≥{_p3_ban_g60:.0f}%)，**6年实测大面率28.0%/IS PF仅0.97，纪律弃买**"
             )
         elif primary == "P4_QUAD_K3" and lights_n >= 5 and (code not in custom_watch):
             banned_list.append(
@@ -1079,7 +1101,7 @@ def run_auction_brief() -> int:
                 f"- 🚫 **{name} (`{code}`)** [{badge}]：开盘 **{open_pct:+.2f}%** > +{max_open_gap:.1f}%，**🔴红开纪律放弃，严禁盘中跳水接刀(6年P3 PF仅0.38)**"
             )
         elif open_pct < lo_pct:
-            p2_tail_tip = " ｜ ⏳P2未进带可等 14:45 尾盘缩量守MA10云端提醒(6年OOS胜63.4%/PF1.96/大面仅3%)" if primary == "P2_GAP_K3" else ""
+            p2_tail_tip = f" ｜ ⏳P2未进带可等 {_p2_tail_start} 尾盘缩量守MA10云端提醒(6年OOS胜69.6%/PF2.88/大面仅3.4%)" if primary == "P2_GAP_K3" else ""
             banned_list.append(f"- ⛔ **{name} (`{code}`)** [{badge}]：开盘 **{open_pct:+.2f}%** < {lo_pct:+.1f}% 下沿，**低开破带弃买**{p2_tail_tip}")
         elif lo_pct <= open_pct <= hi_pct:
             v50_locked, v50_reason = check_v50_vol_break_vwap_lock(q, now_dt, v50_lock_cfg)
@@ -1155,8 +1177,8 @@ def run_auction_brief() -> int:
         md_parts.append("今日无通过防雷与2板隔离后的合规作战标的，**今日空仓管住手（系统准点在线）**。\n")
 
     md_parts.append(
-        "> **实战执行口诀**：①只打 **09:25 一步到位进带** 的亮绿票，盘中回踩不接；②09:26~09:29 挂带内限价单（或看 09:30~09:33 砸不穿下沿再挂），避开 🔴 卖压巨墙/爆量砸盘与最后几秒偷袭砸绿；"
-        "③仓位选 **稳健3仓(各1/3·MaxDD-12.2%)** 或 **主战2仓(各1/2·6/6全红)**；④次日提前挂 **+3.5% 卖半**与 **+7.0% 机械全清**限价单（涨停锁仓），低开<-3%且破开盘价-0.5%提前砍，尾盘破 **-3.0%** 坚决砍。"
+        f"> **实战执行口诀（方案B两段式）**：①**09:25~{_plan_b_end} 黄金窗**：竞价一步到位进带直接限价挂单；②**09:46~10:15(P1)/10:30(P2·P3) 尾段轻仓**：仅限开盘≤+0.5%且未触发09:32放量破均出货锁的标的可轻仓回踩接；**严禁红开>+0.5%后砸绿接刀**；"
+        "③仓位选 **稳健3仓(各1/3)** 或 **主战2仓(各1/2)**；④次日提前挂 **+3.5% 卖半**与 **+7.0% 机械全清**限价单（涨停锁仓），盘中防核 **-6.5%**，尾盘收破 **-3.0%** 坚决砍。"
     )
     # V49.5 下半栏：独立猎手 09:25 竞价秒单（脱离三线·高低通吃·6年实证胜出配方）
     indep_hits = scan_independent_hunters_0925(sh_open_pct, e3_gate, data_obj=data, telegraphs=telegraphs, lhb_mines=lhb_mines)

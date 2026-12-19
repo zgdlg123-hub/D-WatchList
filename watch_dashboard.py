@@ -2222,12 +2222,29 @@ def run_dual_system_screener(idx_map, stock_to_hy, is_live_intraday, from_open, 
                     h_copy["_all_hits"] = s2_h_list
                     s2_flat_hits.append(h_copy)
 
-    # 1) 四线直通配额：严格按 R0 综合安全分从高到低择优取前 N 只（全参数直读 strategy_rules.json）
+    # 1) 四线直通配额：V51.2 实测提纯排序（P1低位轻套置顶 / P3剔除高位沉底 / 全参数直读 strategy_rules.json）
+    _v51_wd = v98.get_v51_combat_ssot()
+    _low_g60_wd = float(_v51_wd.get("pos_tier_low_max_g60", 15.0))
+    _p3_ban_g60_wd = float(_v51_wd.get("p3_high_pos_ban_g60", 35.0))
+    _ov_light_wd = float(_v51_wd.get("ov05_light_max", 15.0))
+
+    def _bucket_sort_key(lk_name, item_tup):
+        c_k, r0_k, _q_k = item_tup
+        _s_k = (s_cache.get(c_k) or (None, None))[0] or {}
+        _n_k = int(_s_k.get("n") or 0)
+        _g60_k = float(_s_k["gain60"][_n_k - 1]) if (_n_k > 0 and "gain60" in _s_k) else 99.0
+        _ov_k = float(_s_k["ov_0_5"][_n_k - 1]) if (_n_k > 0 and "ov_0_5" in _s_k) else 99.0
+        if lk_name == "P1_ZT_LOW":
+            return (1 if _g60_k < _low_g60_wd else 0, 1 if _ov_k <= _ov_light_wd else 0, r0_k)
+        if lk_name == "P4_QUAD_K3":
+            return (1 if _g60_k < _p3_ban_g60_wd else 0, 1 if _ov_k <= _ov_light_wd else 0, 1 if _g60_k < _low_g60_wd else 0, r0_k)
+        return (1 if _ov_k <= _ov_light_wd else 0, r0_k)
+
     fl_picked_codes = set()
     fl_counts = {}
     for lk, cfg_l in (("P1_ZT_LOW", p1_p), ("P2_GAP_K3", p2_p), ("P4_QUAD_K3", p4_p)):
         lim_l = int(cfg_l.get("quota_top_n", 8))
-        arr = sorted(fl_buckets[lk], key=lambda x: x[1], reverse=True)
+        arr = sorted(fl_buckets[lk], key=lambda x: _bucket_sort_key(lk, x), reverse=True)
         picked_n = 0
         for c_code, _r0, _q in arr[:lim_l]:
             fl_picked_codes.add(c_code)
@@ -4474,6 +4491,8 @@ def main():
             "lights": int(res.get("lights") or 0), "rr": res.get("rr"),
             "alpha_id": res.get("alpha_id"), "pos_250": res.get("pos_250"), "cost_ratio": res.get("cost_ratio"),
             "gain60": res.get("gain60"), "status_code": int(res.get("status_code") or 0),
+            "pos_tier": v98.classify_pos_tier_v51(res.get("gain60"))["tier"],
+            "pos_tier_badge": v98.classify_pos_tier_v51(res.get("gain60"))["badge"],
             "pos_pct": int(sys1_card.get("suggested_pos_pct") or 0),
             "pos_pct_conservative": int(sys1_card.get("pos_cons_pct") or 0),
             "pos_pct_aggressive": int(sys1_card.get("pos_aggr_pct") or 0),
