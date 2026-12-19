@@ -1738,7 +1738,8 @@ function getLastTradingDayV51(ymd) {
 function getPickAndPrepScheduleV51(bjOpt) {
   const bj = bjOpt || getBjNow();
   const todayIsTrade = isCnTradingDayV51(bj.ymd);
-  const pickYmd = todayIsTrade ? bj.ymd : getLastTradingDayV51(bj.ymd);
+  const isPreOpenWorkday = Boolean(todayIsTrade && bj.hm < "09:15");
+  const pickYmd = (todayIsTrade && !isPreOpenWorkday) ? bj.ymd : getLastTradingDayV51(bj.ymd);
   const prepYmd = getNextTradingDayV51(pickYmd);
   const pickWd = getWeekdayCnV51(pickYmd);
   const prepWd = getWeekdayCnV51(prepYmd);
@@ -1746,7 +1747,7 @@ function getPickAndPrepScheduleV51(bjOpt) {
   const nDt = _parseYmdUtcV51(prepYmd);
   const gapDays = (pDt && nDt) ? Math.round((nDt - pDt) / 86400000) : 1;
   const isCrossWeekend = (gapDays >= 3 || prepWd === "周一");
-  const prepPrefix = isCrossWeekend ? "下" : "明日";
+  const prepPrefix = (prepYmd === bj.ymd) ? "今日" : (isCrossWeekend ? "下" : "明日");
   return {
     pickYmd,
     prepYmd,
@@ -1756,6 +1757,7 @@ function getPickAndPrepScheduleV51(bjOpt) {
     prepLabel: `${prepPrefix}${prepWd}(${prepYmd.slice(5)})`,
     prepShort: prepWd,
     isTodayTrade: todayIsTrade,
+    isPreOpenWorkday,
     isAfterCloseOrOffDay: (!todayIsTrade || bj.hm >= "15:00" || bj.hm < "09:15")
   };
 }
@@ -2223,6 +2225,7 @@ function getOpenDecisionBreakdown(code, row, qt) {
   const lineKey = detectThreeLineKeyV49(row);
   const pr = getPoolRule(lineKey || "P2_GAP_K3");
   const bj = getBjNow();
+  const sch = getPickAndPrepScheduleV51(bj);
   const cohort = detectCohortV49(row);
   const cutoffHm = lineKey === "P1_ZT_LOW" ? "10:15" : "10:30";
   const anc = ANCHOR_MAP[c] || {};
@@ -2248,6 +2251,47 @@ function getOpenDecisionBreakdown(code, row, qt) {
       confirmPx: 0,
       shortBadge: _exMd ? `🔒备战${_exMd}` : "🔒次日备战",
       reasonCn: `今日新选T0备战票（买带 ${buyBandLoPx > 0 ? buyBandLoPx.toFixed(2) + "~" + buyBandHiPx.toFixed(2) : `${buyLo}%~${buyHi}%`}），严禁今日盘中提前买，锁定${_exMd || "次一交易日"} 09:25 核验入带。`
+    };
+  }
+
+  const v51Pre = getV51CombatSsot();
+  const _midMaxPre = Number(v51Pre.pos_tier_mid_max_g60 ?? 35.0);
+  const _p3BanPre = Number(v51Pre.p3_high_pos_ban_g60 ?? 35.0);
+  const _p3LMaxPre = Number(v51Pre.p3_lights_max ?? 4);
+  if (sch.isPreOpenWorkday && cohort === "T1_TODAY") {
+    if (lineKey === "P1_ZT_LOW" && g60 >= _midMaxPre) {
+      return {
+        allowTodayBuy: false, codeTag: "HIGH_POS_P1_BAN", orderMode: "NO_BUY",
+        buyBandLoPx, buyBandHiPx, confirmPx: 0,
+        shortBadge: "🚫高位首板弃(大面32%)",
+        reasonCn: `近60日涨幅${g60.toFixed(1)}%≥${_midMaxPre.toFixed(0)}%，6年高位首板大面率32.2%/PF仅0.76，按新选股条件直接弃买。`
+      };
+    }
+    if (lineKey === "P4_QUAD_K3" && g60 >= _p3BanPre) {
+      return {
+        allowTodayBuy: false, codeTag: "P3_HIGH_POS_BAN", orderMode: "NO_BUY",
+        buyBandLoPx, buyBandHiPx, confirmPx: 0,
+        shortBadge: "🚫高位P3弃(大面28%)",
+        reasonCn: `P3近60日涨幅${g60.toFixed(1)}%≥${_p3BanPre.toFixed(0)}%，6年实测大面率28.0%/IS PF仅0.97，按V51.2提纯纪律弃买。`
+      };
+    }
+    if (lineKey === "P4_QUAD_K3" && lightsN > _p3LMaxPre) {
+      return {
+        allowTodayBuy: false, codeTag: "P3_OVERHEAT_LIGHTS_BAN", orderMode: "NO_BUY",
+        buyBandLoPx, buyBandHiPx, confirmPx: 0,
+        shortBadge: "⚪P3满灯过热弃(PF0.81)",
+        reasonCn: `P3亮${lightsN}灯（5~6灯满灯过热6年PF仅0.81/大面20.6%），按新选股条件仅做3~4灯起势，满灯弃买。`
+      };
+    }
+    return {
+      allowTodayBuy: false,
+      codeTag: "PRE_OPEN_WAIT",
+      orderMode: "WAIT_AUCTION",
+      buyBandLoPx,
+      buyBandHiPx,
+      confirmPx: 0,
+      shortBadge: "⏳今日09:25备战",
+      reasonCn: `${sch.pickLabel}严选，今日(${bj.ymd.slice(5)})尚未开盘（买带 ${buyBandLoPx > 0 ? buyBandLoPx.toFixed(2) + "~" + buyBandHiPx.toFixed(2) : `${buyLo}%~${buyHi}%`}），等待 09:25 集合竞价落定后按方案B/高开确认执行。`
     };
   }
 
@@ -4050,7 +4094,7 @@ function evalUnifiedBuyVerdictV51(code) {
         "VOL_BREAK_VWAP_LOCK", "CLOCK_LOCKED", "DEEP_BREAK_WAIT",
         "HIGH_POS_P1_BAN", "P3_HIGH_POS_BAN", "P3_OVERHEAT_LIGHTS_BAN", "HEAVY_TRAP_DEMOTE", "TAIL_1435_SNEAK_BAN"
       ]);
-      if (cohort === "T0_NEXT" && !isPreLaunchWatchOnlyV497(c, row)) {
+      if ((cohort === "T0_NEXT" && !isPreLaunchWatchOnlyV497(c, row)) || od.codeTag === "PRE_OPEN_WAIT") {
         if (chip.ov05 <= 15.0) {
           addPass("次日备战轻套达标", `${chip.ov05.toFixed(1)}%`, "≤15.0%", "6年实证");
         } else {
@@ -4059,6 +4103,9 @@ function evalUnifiedBuyVerdictV51(code) {
         if (failReasons.length > 0) {
           canBuyNow = false; qualTier = 0; verdictTone = "ban";
           verdictBadge = `🚫禁止买 · ${failReasons[0].label}`;
+        } else if (od.codeTag === "PRE_OPEN_WAIT") {
+          canBuyNow = false; qualTier = chip.ov05 <= 15.0 ? 2 : 1; verdictTone = "lock";
+          verdictBadge = "⏳今日09:25备战";
         } else {
           canBuyNow = false; qualTier = chip.ov05 <= 15.0 ? 2 : 1; verdictTone = "lock";
           verdictBadge = `🔒${sch.pickWd}选·${sch.prepShort}买`;
@@ -4082,7 +4129,7 @@ function evalUnifiedBuyVerdictV51(code) {
         verdictSummary = `🟢 ${od.shortBadge} · ${od.reasonCn}`;
       } else {
         canBuyNow = false; qualTier = 1; verdictTone = sch.isAfterCloseOrOffDay ? "lock" : "wait";
-        verdictBadge = sch.isAfterCloseOrOffDay ? `🔒已收盘·${sch.prepShort}再看` : od.shortBadge;
+        verdictBadge = sch.isAfterCloseOrOffDay ? (sch.isPreOpenWorkday ? "⏳盘前·待09:25竞价" : `🔒已收盘·${sch.prepShort}再看`) : od.shortBadge;
         verdictSummary = `${verdictBadge} · ${od.reasonCn}`;
       }
     } else if (hRec && hRec.primaryKey) {
@@ -6385,13 +6432,18 @@ function renderFilterCabinCountsV49() {
   const actLwStandby = (V49.masterPool === "THREE_LINE" && V49.subCond === "LW_STANDBY_ONLY") ? "active" : "";
   const scanTxt = V49.hunterScanning ? "⏳扫描中…" : "🔄扫今日猎手";
 
+  const _schCab = getPickAndPrepScheduleV51();
+  const _t1LblCab = _schCab.isTodayTrade ? `🎯今日${getBjNow().ymd.slice(5)}(${cntT1})` : `🎯上日${_schCab.pickYmd.slice(5)}(${cntT1})`;
+  const _t0RowCab = (STATE.rows || []).find(x => detectCohortV49(x) === "T0_NEXT" && x.exec_date);
+  const _t0MdCab = (_t0RowCab && _t0RowCab.exec_date) ? String(_t0RowCab.exec_date).slice(5, 10) : (_schCab.isTodayTrade && !_schCab.isPreOpenWorkday ? getNextTradingDayV51(getBjNow().ymd).slice(5) : _schCab.prepYmd.slice(5));
+
   r1.innerHTML = `
     <button type="button" class="f-pill ${V49.masterPool === "ALL" && V49.subCond === "NONE" ? "active" : ""}" onclick="setMasterFilterV49('ALL')">🌐全站总池(${cntAll})</button>
     <button type="button" class="f-pill ${V49.masterPool === "THREE_LINE" && V49.subCond === "NONE" ? "active" : ""}" onclick="setMasterFilterV49('THREE_LINE')">🎯三线汇总(${cnt3L})</button>
     <span class="cohort-seg" title="三线今明物理隔离：今日操作 vs 次日备战">
       <button type="button" class="coh-btn ${V49.threeLineCohort === "ALL" ? "active" : ""}" onclick="setThreeLineCohortV49('ALL')">全部</button>
-      <button type="button" class="coh-btn ${V49.threeLineCohort === "T1_TODAY" ? "active" : ""}" onclick="setThreeLineCohortV49('T1_TODAY')">🎯今日${getBjNow().ymd.slice(5)}(${cntT1})</button>
-      <button type="button" class="coh-btn ${V49.threeLineCohort === "T0_NEXT" ? "active" : ""}" onclick="setThreeLineCohortV49('T0_NEXT')">🔒备战${((STATE.rows || []).find(x => detectCohortV49(x) === "T0_NEXT" && x.exec_date) || {}).exec_date ? String(((STATE.rows || []).find(x => detectCohortV49(x) === "T0_NEXT" && x.exec_date) || {}).exec_date).slice(5, 10) : "次日"}(${cntT0})</button>
+      <button type="button" class="coh-btn ${V49.threeLineCohort === "T1_TODAY" ? "active" : ""}" onclick="setThreeLineCohortV49('T1_TODAY')">${_t1LblCab}</button>
+      <button type="button" class="coh-btn ${V49.threeLineCohort === "T0_NEXT" ? "active" : ""}" onclick="setThreeLineCohortV49('T0_NEXT')">🔒备战${_t0MdCab}(${cntT0})</button>
     </span>
     <button type="button" class="f-pill ${actLwStandby}" id="btnLwStandbyPoolTag" onclick="setSubCondFilterV49('THREE_LINE','LW_STANDBY_ONLY')">🧊资金备选(${cntLwStandby})</button>
     <button type="button" class="f-pill ${V49.masterPool === "YEST_ALL" ? "active" : ""}" id="btnYestAll" onclick="setMasterFilterV49('YEST_ALL')">📅昨日回顾(${cntYA})</button>
@@ -11609,7 +11661,9 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     const nm = getStockDisplayNameV51(c, r, qt, ANCHOR_MAP[c]);
     const px = Number(qt.price || r.price || 0);
     const chg = Number(qt.chg || 0);
-    if (detectCohortV49(r) === "T0_NEXT") {
+    const rowEx = String(r.exec_date || "").slice(0, 10);
+    const isPrepRow = (detectCohortV49(r) === "T0_NEXT") || (sch.isPreOpenWorkday && rowEx === sch.prepYmd);
+    if (isPrepRow) {
       const planTxt = buildNextDayBuyPlanTextV51(c, r, rul, sch);
       const _ptP = classifyPosTierV51(uv.chip.g60);
       tomorrowLines.push(`- **${nm}(${c})** [${sch.pickWd}严选 · ${lk === "P2_GAP_K3" ? "P2跳空" : (lk === "P1_ZT_LOW" ? "P1首板" : "P3起势")} · ${_ptP.badge}] ｜ ${planTxt}`);
@@ -11700,8 +11754,10 @@ function pushStockPoolToTopic001V49(isAuto = false) {
 function maybeAutoPushNextDayPoolV50() {
   if (!isWechatPushMasterEnabledV49() || !isWechatCatEnabledV49("NEXT_DAY_T0_POOL")) return;
   const bj = getBjNow();
+  if (!isCnTradingDayV51(bj.ymd)) return;
   if (bj.hm < "15:10" || bj.hm > "21:30") return;
-  const key = `DWL_V50_T0_AUTOPUSH_${bj.ymd}`;
+  const sch = getPickAndPrepScheduleV51(bj);
+  const key = `DWL_V50_T0_AUTOPUSH_${sch.pickYmd}`;
   try {
     if (localStorage.getItem(key) === "1") return;
   } catch (_) {}
