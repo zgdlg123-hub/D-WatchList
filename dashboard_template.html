@@ -3427,7 +3427,7 @@ function checkFourTrackLiveBuyAlertsV50() {
 
   (STATE.rows || []).forEach((r) => {
     const c = normalizeCode6(r && r.code);
-    if (!c || detectCohortV49(r) !== "T1_TODAY") return;
+    if (!c || detectCohortV49(r) !== "T1_TODAY" || isExpiredT1PickV50(r)) return;
     if (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) return;
     if (V49.dismissedTodaySet && V49.dismissedTodaySet.has(c)) return;
     const lk = detectThreeLineKeyV49(r);
@@ -4695,6 +4695,23 @@ function detectCohortV49(row) {
   return "NONE";
 }
 
+/* 第一天选的股，第二天交易结束(>=15:00)或已过执行日自动失效清理，不再滞留主框 */
+function isExpiredT1PickV50(row) {
+  if (!row) return false;
+  const bj = getBjNow();
+  const exDate = String(row.exec_date || "").slice(0, 10);
+  if (exDate && /^\d{4}-\d{2}-\d{2}$/.test(exDate)) {
+    if (exDate < bj.ymd) return true;
+    if (exDate === bj.ymd && bj.hm >= "15:00") return true;
+    return false;
+  }
+  const sigDate = String(row.fl_signal_date || row.sys2_signal_date || row.added_date || "").slice(0, 10);
+  if (sigDate && /^\d{4}-\d{2}-\d{2}$/.test(sigDate) && sigDate < bj.ymd && bj.hm >= "15:00") {
+    return true;
+  }
+  return false;
+}
+
 /* ==================== 本地存储 + 防复活墓碑 + 云端三账本双向同步 ==================== */
 function loadLocalPersistenceV49() {
   const bj = getBjNow();
@@ -5248,7 +5265,7 @@ function renderAlertRiskCabinV49() {
     const maxPerInd = Math.max(1, Number(us43.golden_slot_max_per_industry ?? 1));
     const battleChips = [];
     const seenDipInd = {};
-    const t1Rows = (STATE.rows || []).filter(r => r && r.code && detectCohortV49(r) === "T1_TODAY");
+    const t1Rows = (STATE.rows || []).filter(r => r && r.code && detectCohortV49(r) === "T1_TODAY" && !isExpiredT1PickV50(r));
     t1Rows.sort((a, b) => {
       const oa = Number((a.deep_audit && a.deep_audit.ov_0_5_pct) ?? a.ov05_pct ?? 99);
       const ob = Number((b.deep_audit && b.deep_audit.ov_0_5_pct) ?? b.ov05_pct ?? 99);
@@ -5383,12 +5400,16 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode) {
     const hRec = V49.hunterArchive[c];
 
     if (masterKey === "HOLD") return Boolean(h);
-    if (masterKey === "URGENT") return isUrgentOrSellCodeV49(c);
     if (masterKey === "STAR") return V49.starSet.has(c);
     if (masterKey === "DIAG") return Boolean(V49.diagMap[c]);
     if (masterKey === "YEST_3LINE") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c);
     if (masterKey === "YEST_HUNTER") return Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
     if (masterKey === "YEST_ALL") return (V49.yesterday3LineSnap || []).some(x => normalizeCode6(x && x.code) === c) || Boolean(V49.yesterdayHunterArchive && V49.yesterdayHunterArchive[c]);
+    const isProtectedActive = Boolean(h || V49.starSet.has(c) || V49.diagMap[c] || hRec);
+    const isExpiredAuto = Boolean(row && !isProtectedActive && isExpiredT1PickV50(row));
+    const isOnlyYestArchive = !isProtectedActive && !row;
+    if (isExpiredAuto || isOnlyYestArchive) return false;
+    if (masterKey === "URGENT") return isUrgentOrSellCodeV49(c);
     if (masterKey === "THREE_LINE") {
       if (subKey === "LW_STANDBY_ONLY") return isLwStandbyPoolRowV497(c, row);
       if (subKey === "PRE_LAUNCH_ONLY") return isPreLaunchWatchOnlyV497(c, row);
@@ -10510,6 +10531,7 @@ function pushStockPoolToTopic001V49(isAuto = false) {
     const c = normalizeCode6(r && r.code);
     if (!c) return;
     if (V49.dismissedTodaySet && V49.dismissedTodaySet.has(c)) return;
+    if (isExpiredT1PickV50(r)) return;
     const h = (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
     if (h) return;
     const lk = detectThreeLineKeyV49(r);

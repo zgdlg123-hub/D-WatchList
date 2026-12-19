@@ -2363,9 +2363,9 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
             x["exec_date"] = _it_ex_m
         _today_ymd_m = now_bj_m.strftime("%Y-%m-%d")
         is_prev_t1 = bool(
-            (_it_ex_m and _it_ex_m == _today_ymd_m)
-            or (_sess_m in ("LIVE_COMBAT", "VIRTUAL_AUCTION") and _it_ex_m == _act_ex_m)
-            or (_sess_m == "REST_PREP" and _it_ex_m and _it_ex_m == _prev_ex_m)
+            _sess_m in ("LIVE_COMBAT", "VIRTUAL_AUCTION")
+            and _it_ex_m
+            and (_it_ex_m == _today_ymd_m or _it_ex_m == _act_ex_m)
         )
         is_today_auto = (
             str(x.get("source") or "").startswith("auto")
@@ -2377,7 +2377,11 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 or str(x.get("sys2_signal_date") or "") >= str(trade_date)
             )
         )
-        is_t2_bk = (not is_prev_t1) and _is_t2_wash_backup_item_py(x, trade_date, idx_map)
+        is_t2_bk = (
+            (not is_prev_t1)
+            and (not (_sess_m == "REST_PREP" and _it_ex_m and _it_ex_m < _act_ex_m))
+            and _is_t2_wash_backup_item_py(x, trade_date, idx_map)
+        )
         if is_prev_t1:
             x["pool_cohort"] = "YESTERDAY_T1"
             kept.append(x)
@@ -2400,6 +2404,17 @@ def merge_dual_screener_into_pool(pool, s1_items, s2_pairs, trade_date, idx_map,
                 if not x.get("intraday_first_hm"):
                     x["intraday_first_hm"] = x.get("intraday_last_hm") or now_hm
             kept.append(x)
+            continue
+        is_expired_auto = bool(
+            str(x.get("source") or "").startswith("auto")
+            and (not is_prot)
+            and _it_ex_m
+            and (
+                (_it_ex_m < _today_ymd_m)
+                or (_sess_m == "REST_PREP" and _it_ex_m < _act_ex_m)
+            )
+        )
+        if is_expired_auto:
             continue
         if is_prot or (not clear_old_auto):
             kept.append(x)
