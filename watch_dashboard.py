@@ -3690,14 +3690,15 @@ def main():
         except Exception:
             pass
     pool_by_c = {str(x.get("code") or "").strip(): x for x in pool if isinstance(x, dict) and x.get("code")}
+    _has_holdings_file = os.path.exists(HOLDINGS_FILE)
     _cleaned_sold_pool = False
     for _c, _x in list(pool_by_c.items()):
         _hc = v98.to_float(_x.get("hold_cost"), 0.0)
         if _hc > 0 and _c not in holdings_vault:
             _hd = str(_x.get("hold_date") or "").strip()[:10]
             _sd = _sold_latest_date.get(_c, "")
-            # V31.6 防卖出复活护盾：若该股已在 trade_ledger.json 平仓且未在 holdings.json 重新买入，直接清掉残留持仓标，绝不复活！
-            if _sd and ((not _hd) or _sd >= _hd):
+            # V50.4 真源收口：若 holdings.json 已存在，以 holdings.json 为唯一在持真源，直接清掉 stock_pool.json 残留 hold_cost 防僵尸持仓复活！
+            if _has_holdings_file or (_sd and ((not _hd) or _sd >= _hd)):
                 for _hk in ("hold_cost", "hold_peak", "hold_dd_pct", "hold_half_sell_px", "hold_date", "hold_strategy_id", "exit_profile"):
                     _x.pop(_hk, None)
                 _cleaned_sold_pool = True

@@ -699,10 +699,14 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
     fl_meta = ((row_meta or {}).get("four_lines") or {}) if isinstance(row_meta, dict) else {}
     pri_line = str(fl_meta.get("primary") or "")
     ep_obj = h_item.get("exit_profile") if isinstance(h_item.get("exit_profile"), dict) else {}
-    exit_code = str(ep_obj.get("exit_code") or h_item.get("exit_code") or fl_meta.get("exit_code") or "SW3_MA5_H35")
-    if "SW2" not in exit_code:
+    _rule_id = str(ep_obj.get("rule_id") or ep_obj.get("exit_code") or h_item.get("exit_code") or fl_meta.get("exit_code") or "SW3_MA5_H35")
+    if "FAST_T1" in _rule_id:
+        exit_code = "FAST_T1"
+    elif "SW2" in _rule_id:
+        exit_code = "SW2_MA5_H35"
+    else:
         exit_code = "SW3_MA5_H35"
-    sw_tag = "SW2两日替补" if exit_code == "SW2_MA5_H35" else "SW3三剑主仓"
+    sw_tag = "FAST_T1次日快刀" if exit_code == "FAST_T1" else ("SW2两日替补" if exit_code == "SW2_MA5_H35" else "SW3三剑主仓")
     _p3_tag_hm = "💎P3轻套四核" if bool(fl_meta.get("is_p4_elite_ov10")) else "⚡P3三核起势"
     line_cn = {"P2_GAP_K3": "👑P2跳空", "P4_QUAD_K3": _p3_tag_hm, "P1_ZT_LOW": "🥈P1首板"}.get(pri_line, f"🛡️{sw_tag}")
 
@@ -801,6 +805,27 @@ def evaluate_holding_v262(h_item, pool_item, row_meta, qt, wash, news_swan, hold
             "headline": f"🚨 [{line_cn}] 高位砸盘逃顶红标(避坑62.3% · {pnl:+.1f}%) · 严防大面",
             "body": f"60日高涨幅({g60_h:.0f}%)下破分时均价({vwap_px:.2f})且暗盘派发({ap_w:+.0f}万)，现价 **{price:.2f}** ｜ {flow_line}{sell_tail}",
         }
+
+    if exit_code == "FAST_T1":
+        if pnl >= 4.0:
+            return {
+                "code": "FAST_T1_FULL_TP_4", "prio": 94, "pnl": pnl,
+                "headline": f"💰 [{line_cn}] FAST_T1达+4%机械全清({pnl:+.1f}%) · 立即落袋！",
+                "body": f"现价 **{price:.2f}** 已达 FAST_T1 次日快刀 +4% 目标（成本 {cost:.2f}）｜ {flow_line} ｜ 立刻全清落袋腾槽！{sell_tail}",
+            }
+        if (9 * 60 + 25 <= now_hm <= 9 * 60 + 35) and pnl >= 2.0:
+            return {
+                "code": "FAST_T1_AUC_TP_2", "prio": 93, "pnl": pnl,
+                "headline": f"⚡ [{line_cn}] FAST_T1竞价达+2%快跑({pnl:+.1f}%) · 立即止盈！",
+                "body": f"竞价/早盘窗口现价 **{price:.2f}** 已达 FAST_T1 +2% 快跑目标（成本 {cost:.2f}）｜ {flow_line} ｜ 直接落袋不拖泥带水！{sell_tail}",
+            }
+        if now_hm >= 14 * 60 + 45:
+            return {
+                "code": "FAST_T1_TAIL_CLOSE", "prio": 90, "pnl": pnl,
+                "headline": f"⏰ [{line_cn}] FAST_T1次日尾盘清仓腾槽({pnl:+.1f}%)",
+                "body": f"FAST_T1 持仓已到次日尾盘且未封涨停（现价 **{price:.2f}**）｜ {flow_line} ｜ 14:55 前清仓腾槽！{sell_tail}",
+            }
+        return None
 
     if pnl >= mech_full_tp_pct:
         return {

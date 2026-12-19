@@ -1518,6 +1518,8 @@ const KEY_PP_TOKEN_V453 = "DWL_V453_PUSHPLUS_TOKEN";
 const KEY_HOLD_MAP_LOCAL = "DWL_LOCAL_HOLDINGS_V45";
 const KEY_RADAR_HOLD_COST = "DWL_FLOW_RADAR_HOLD_COST_V1";
 const KEY_SOLD_TOMBS = "DWL_SOLD_TOMBSTONES_V45";
+const KEY_UNSTAR_TOMBS_V50 = "DWL_V50_UNSTAR_TOMBS";
+const KEY_PERM_DEL_V50 = "DWL_V50_PERM_DELETED";
 const KEY_STAR_CODES = "DWL_STAR_POOL_CODES_V49";
 const KEY_DIAG_CODES = "DWL_DIAG_TEMP_POOL_V49";
 const KEY_LEDGER_CACHE = "DWL_TRADE_LEDGER_CACHE_V49";
@@ -1556,6 +1558,8 @@ const V49 = {
   alertStream: [],          // [{ id, ts, hm, code, name, level, tag, msg, canAddPool }]
   holdingsMap: {},          // code -> { code, name, hold_cost, hold_peak, hold_half_sell_px, hold_date, exit_track, is_test, sold, updated_at }
   soldTombs: {},            // code -> timestamp
+  unstarredTombs: {},       // code -> timestamp
+  permDeletedSet: new Set(),
   starSet: new Set(),
   diagMap: {},              // code -> { code, name, addedTs, boardInfo }
   ledgerList: [],
@@ -1899,10 +1903,21 @@ function evalHoldingGuardV278(code, holdObj, qt, row) {
       ? `${isSw2 ? "SW2两日快周转·" : ""}已卖半锁利，余仓保本线 ${stopPx.toFixed(2)}(+0.3%)，冲 ${fullPx.toFixed(2)}(+7.0%) 全清`
       : `${isSw2 ? "SW2两日快周转·" : ""}守核线 ${stopPx.toFixed(2)}，冲 ${halfPx.toFixed(2)}(+3.5%) 卖半抬保本，冲 ${fullPx.toFixed(2)}(+7.0%) 全清`);
 
-  // 1) 硬雷一票避险
+  // 1) 硬雷一票避险（即使 T+0 当日不可卖也提示风险避险）
   const swanTxt = String((row && row.black_swan) || (row && (row.bad_red_reasons || []).join(" ")) || "");
   if (swanTxt && HARD_BLACK_SWAN_RE_V49.test(swanTxt)) {
     return { level: "URGENT_SELL", badge: "☠️硬雷立即避险", actionCn: `命中硬黑天鹅(${swanTxt.slice(0, 22)})，无条件反抽离场`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+  }
+  // 1b) T+0 买入当日锁仓保护（A股当日买入不可卖出，严禁乱报今日必卖警报）
+  if (h.hold_date && h.hold_date === bj.ymd) {
+    const lwT0 = evalLwDualTrackJs(qt, row, false);
+    if (px < vwap * 0.996 && lwT0.tier === "red") {
+      return { level: "WARN_FLOW", badge: "🟠T+0破均暗盘流出(禁补仓)", actionCn: `今日新仓(${cost.toFixed(2)})破均价线(${vwap.toFixed(2)})且${lwT0.label}；T+0不可卖出，严禁补仓摊平，明早严盯低开破位纪律`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+    }
+    if (isSealedZt) {
+      return { level: "HOLD_ZT", badge: "🔥T+0封板锁仓", actionCn: `今日新仓已封涨停(${px.toFixed(2)})，锁仓享受溢价，明日开盘按纪律执行`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+    }
+    return { level: "HOLD_SAFE", badge: "🛡️T+0当日锁仓(明日可执行卖点)", actionCn: `A股T+0规则当日买入不可卖；明日执行参考：止损${stopPx.toFixed(2)} / ${isFastT1 ? `快刀+2%=${halfPx.toFixed(2)} / +4%=${fullPx.toFixed(2)}` : `卖半+3.5%=${halfPx.toFixed(2)} / 全清+7%=${fullPx.toFixed(2)}`}`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
   }
   // 2) 盘中 -6.5% 硬核线（或卖半后破 +0.3% 保本线）
   if (halfDone && px <= stopPx) {
@@ -1915,9 +1930,10 @@ function evalHoldingGuardV278(code, holdObj, qt, row) {
   if (openChg <= -3.0 && dropFromOpen <= -0.5 && px < vwap) {
     return { level: "URGENT_SELL", badge: "🚨恶劣低开破开盘砍", actionCn: `低开${openChg.toFixed(1)}%且破开盘-0.5%未站均价线(${vwap.toFixed(2)})，按${isFastT1 ? "FAST_T1" : (isSw2 ? "SW2" : "SW3")}纪律提前止损`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
   }
-  // 4) 14:55 尾盘收破 -3.0% 机械砍
-  if (bj.hm >= (vg.tail_check_hm || "14:55") && bj.hm <= "15:05" && pnlPct <= -3.0) {
-    return { level: "URGENT_SELL", badge: "🚨14:55收破-3%尾盘砍", actionCn: `尾盘14:55浮亏${pnlPct.toFixed(2)}%破-3.0%防守线(${tailStopPx.toFixed(2)})，机械出局不隔夜`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+  // 4) 14:48+ 尾盘收破 -3.0% 机械砍
+  const tailChkHm = (vg.tail_check_hm && vg.tail_check_hm < "14:48") ? vg.tail_check_hm : "14:48";
+  if (bj.hm >= tailChkHm && bj.hm <= "15:05" && pnlPct <= -3.0) {
+    return { level: "URGENT_SELL", badge: "🚨尾盘收破-3%机械砍", actionCn: `尾盘(${bj.hm})浮亏${pnlPct.toFixed(2)}%破-3.0%防守线(${tailStopPx.toFixed(2)})，机械出局不隔夜`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
   }
   if (isSealedZt) {
     return { level: "HOLD_ZT", badge: "🔥封死涨停锁仓格局", actionCn: `已封涨停(${px.toFixed(2)})锁仓享受溢价，一旦炸板且跌破均价线立即兑现`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
@@ -1929,7 +1945,7 @@ function evalHoldingGuardV278(code, holdObj, qt, row) {
     if (bj.hm >= "09:25" && bj.hm <= "09:35" && pnlPct >= 2.0) {
       return { level: "TAKE_PROFIT_FULL", badge: "⚡FAST_T1竞价+2%快跑", actionCn: `竞价窗口浮盈+${pnlPct.toFixed(2)}%达到+2.0%(${halfPx.toFixed(2)})，按FAST_T1次日快刀直接止盈`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
     }
-    if (h.hold_date && h.hold_date < bj.ymd && bj.hm >= "14:50" && bj.hm <= "15:05") {
+    if (h.hold_date && h.hold_date < bj.ymd && bj.hm >= "14:48" && bj.hm <= "15:05") {
       return { level: "TAKE_PROFIT_FULL", badge: "⏰FAST_T1次日收盘清仓", actionCn: `FAST_T1持仓已到次日尾盘且未封涨停，按纪律机械清仓腾槽`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
     }
   } else {
@@ -1940,6 +1956,26 @@ function evalHoldingGuardV278(code, holdObj, qt, row) {
     // 6) 冲 +3.5% 卖半抬 +0.3% 保本
     if (!halfDone && pnlPct >= 3.5) {
       return { level: "TAKE_PROFIT_HALF", badge: "🟡达+3.5%卖半抬保本", actionCn: `浮盈+${pnlPct.toFixed(2)}%已达${halfPx.toFixed(2)}，立即卖出一半并将余仓止损上移至${(cost * 1.003).toFixed(2)}`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+    }
+    // 6b) 尾盘跌破5日均线离场（对齐 hold_monitor.py SW3_BREAK_MA5_TAIL）
+    const ma5Px = Number((row && row.ma5) || (ANCHOR_MAP[code] && ANCHOR_MAP[code].ma5) || 0);
+    if (ma5Px > 0 && px < ma5Px * 0.998 && bj.hm >= "14:48" && bj.hm <= "15:05") {
+      return { level: "URGENT_SELL", badge: "📉尾盘破5日线离场", actionCn: `尾盘现价(${px.toFixed(2)})有效跌破5日均线(${ma5Px.toFixed(2)})，趋势支撑走弱果断离场腾槽`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+    }
+    // 6c) 满周期尾盘清仓腾槽（SW2=2个交易日 / SW3=3个交易日，跳过周末近似估算）
+    if (h.hold_date && h.hold_date < bj.ymd && bj.hm >= "14:40" && bj.hm <= "15:05") {
+      let _td = 0;
+      const _dCur = new Date(`${h.hold_date}T00:00:00Z`);
+      const _dEnd = new Date(`${bj.ymd}T00:00:00Z`);
+      while (_dCur < _dEnd && _td < 30) {
+        _dCur.setUTCDate(_dCur.getUTCDate() + 1);
+        const _wd = _dCur.getUTCDay();
+        if (_wd !== 0 && _wd !== 6) _td++;
+      }
+      const _maxD = isSw2 ? 2 : 3;
+      if (_td >= _maxD) {
+        return { level: "TAKE_PROFIT_FULL", badge: `⏰满${_td}/${_maxD}日尾盘清仓腾槽`, actionCn: `已满${isSw2 ? "SW2" : "SW3"} ${ _maxD }日快周转周期且未封涨停，14:55前清仓腾出黄金槽位`, pnlPct, cost, halfPx, fullPx, stopPx, pr };
+      }
     }
   }
   // 7) 破分时均价线 + 四源暗盘出逃预警
@@ -4808,12 +4844,29 @@ function loadLocalPersistenceV49() {
   });
   V49.ledgerList = Array.from(mergedMap.values()).sort((a, b) => String(b.closed_at || b.sell_date || "").localeCompare(String(a.closed_at || a.sell_date || "")));
 
-  // 4) 自选池与新诊池恢复
+  // 4) 自选池与新诊池恢复（挂载取关墓碑与永久删除集合，严禁 user_added 死灰复燃！）
+  let unstarTombs = {};
+  let permDelArr = [];
+  try { unstarTombs = JSON.parse(localStorage.getItem(KEY_UNSTAR_TOMBS_V50) || "{}") || {}; } catch (_) { unstarTombs = {}; }
+  try { permDelArr = JSON.parse(localStorage.getItem(KEY_PERM_DEL_V50) || "[]") || []; } catch (_) { permDelArr = []; }
+  V49.unstarredTombs = unstarTombs;
+  V49.permDeletedSet = new Set(Array.isArray(permDelArr) ? permDelArr.map(x => normalizeCode6(x)).filter(Boolean) : []);
+  V49.starSet = new Set();
   try {
     const stArr = JSON.parse(localStorage.getItem(KEY_STAR_CODES) || "[]") || [];
-    stArr.forEach(c => { const nc = normalizeCode6(c); if (nc) V49.starSet.add(nc); });
+    stArr.forEach(c => {
+      const nc = normalizeCode6(c);
+      if (nc && !V49.unstarredTombs[nc] && !V49.permDeletedSet.has(nc)) V49.starSet.add(nc);
+    });
   } catch (_) {}
-  (STATE.rows || []).forEach(r => { if (r && r.user_added && r.code) V49.starSet.add(normalizeCode6(r.code)); });
+  (STATE.rows || []).forEach(r => {
+    if (r && r.user_added && r.code) {
+      const nc = normalizeCode6(r.code);
+      if (nc && !isCodeSoldLocally(nc) && !V49.unstarredTombs[nc] && !V49.permDeletedSet.has(nc)) {
+        V49.starSet.add(nc);
+      }
+    }
+  });
 
   try {
     V49.diagMap = JSON.parse(localStorage.getItem(KEY_DIAG_CODES) || "{}") || {};
@@ -5032,6 +5085,24 @@ async function atomicPushThreeLedgersToGithubV49(commitMsg) {
     let poolArr = [];
     try { poolArr = JSON.parse(await ghGetTextRaw("stock_pool.json") || "[]"); } catch (_) { poolArr = []; }
     if (Array.isArray(poolArr)) {
+      poolArr = poolArr.filter((x) => {
+        const xc = normalizeCode6(x && x.code);
+        if (!xc) return false;
+        if (cleanHoldings[xc]) return true;
+        if (V49.permDeletedSet && V49.permDeletedSet.has(xc)) return false;
+        if (V49.soldTombs && V49.soldTombs[xc]) {
+          delete x.hold_cost; delete x.hold_peak; delete x.hold_dd_pct;
+          delete x.hold_half_sell_px; delete x.hold_date; delete x.hold_strategy_id;
+          delete x.exit_profile; delete x.user_added;
+          if (x.source === "manual" || x.source === "user_manual" || !x.fl_line || String(x.exec_date || "") <= bj.ymd) {
+            return false;
+          }
+        }
+        if (V49.unstarredTombs && V49.unstarredTombs[xc] && !V49.starSet.has(xc)) {
+          delete x.user_added;
+        }
+        return true;
+      });
       const existSet = new Set(poolArr.map(x => normalizeCode6(x && x.code)));
       V49.starSet.forEach((sc) => {
         if (!existSet.has(sc) && classifyStockBoardV49(sc).isMainboardNonSt) {
@@ -5106,6 +5177,12 @@ function saveHoldingUnifiedV49() {
   const peakPx = Number(document.getElementById("holdPeakPxInp").value || qt.price || cost);
 
   delete V49.soldTombs[c];
+  if (V49.unstarredTombs) delete V49.unstarredTombs[c];
+  if (V49.permDeletedSet) V49.permDeletedSet.delete(c);
+  try {
+    localStorage.setItem(KEY_UNSTAR_TOMBS_V50, JSON.stringify(V49.unstarredTombs || {}));
+    localStorage.setItem(KEY_PERM_DEL_V50, JSON.stringify(Array.from(V49.permDeletedSet || [])));
+  } catch (_) {}
   V49.holdingsMap[c] = {
     code: c,
     name: qt.name || row.name || anc.name || c,
@@ -5151,9 +5228,23 @@ function confirmClosePositionUnifiedV49() {
     closed_at: bj.full
   });
   V49.soldTombs[c] = Date.now();
+  if (!V49.unstarredTombs) V49.unstarredTombs = {};
+  V49.unstarredTombs[c] = Date.now();
+  V49.starSet.delete(c);
+  if (!V49.dismissedTodaySet) V49.dismissedTodaySet = new Set();
+  V49.dismissedTodaySet.add(c);
+  if (!V49.permDeletedSet) V49.permDeletedSet = new Set();
+  V49.permDeletedSet.add(c);
+  try {
+    localStorage.setItem(KEY_STAR_CODES, JSON.stringify(Array.from(V49.starSet)));
+    localStorage.setItem(KEY_UNSTAR_TOMBS_V50, JSON.stringify(V49.unstarredTombs));
+    localStorage.setItem(`DWL_V50_DISMISSED_${bj.ymd}`, JSON.stringify(Array.from(V49.dismissedTodaySet)));
+    localStorage.setItem(KEY_PERM_DEL_V50, JSON.stringify(Array.from(V49.permDeletedSet)));
+  } catch (_) {}
   V49.holdingsMap[c] = Object.assign({}, h, { sold: true, updated_at: bj.full });
   const row = findRowByCodeV49(c);
-  if (row) row.hold_cost = null;
+  if (row) { row.hold_cost = null; row.user_added = false; }
+  if (V49.focusCode === c) V49.focusCode = "";
   // V50.0 立刻清除内存持仓提醒与该股历史预警流，杜绝卖出后继续弹窗/语音/微信追报
   if (typeof _holdAlertMemo === "object" && _holdAlertMemo) delete _holdAlertMemo[c];
   if (V49.holdLossPierceMap) delete V49.holdLossPierceMap[c];
@@ -5173,17 +5264,32 @@ function confirmClosePositionUnifiedV49() {
 function clearMistakeHoldingV49() {
   const c = V49.focusCode;
   if (!c || !V49.holdingsMap[c]) return closeModal("holdEditModal");
+  const bj = getBjNow();
   V49.soldTombs[c] = Date.now();
+  if (!V49.unstarredTombs) V49.unstarredTombs = {};
+  V49.unstarredTombs[c] = Date.now();
+  V49.starSet.delete(c);
+  if (!V49.dismissedTodaySet) V49.dismissedTodaySet = new Set();
+  V49.dismissedTodaySet.add(c);
+  if (!V49.permDeletedSet) V49.permDeletedSet = new Set();
+  V49.permDeletedSet.add(c);
+  try {
+    localStorage.setItem(KEY_STAR_CODES, JSON.stringify(Array.from(V49.starSet)));
+    localStorage.setItem(KEY_UNSTAR_TOMBS_V50, JSON.stringify(V49.unstarredTombs));
+    localStorage.setItem(`DWL_V50_DISMISSED_${bj.ymd}`, JSON.stringify(Array.from(V49.dismissedTodaySet)));
+    localStorage.setItem(KEY_PERM_DEL_V50, JSON.stringify(Array.from(V49.permDeletedSet)));
+  } catch (_) {}
   delete V49.holdingsMap[c];
   const row = findRowByCodeV49(c);
-  if (row) row.hold_cost = null;
+  if (row) { row.hold_cost = null; row.user_added = false; }
+  if (V49.focusCode === c) V49.focusCode = "";
   if (typeof _holdAlertMemo === "object" && _holdAlertMemo) delete _holdAlertMemo[c];
   if (V49.holdLossPierceMap) delete V49.holdLossPierceMap[c];
   persistLocalHoldingsAndLedgerV49();
   closeModal("holdEditModal");
   renderAllV49();
   const _hasPatClr = Boolean(getPat() && REPO && REPO.indexOf("/") !== -1);
-  showToast(`🗑️ 已抹除误录持仓（不计入交割胜率）${_hasPatClr ? "，已同步云端" : "；如需停用云端提醒请点右上角同步"}`, "info", 3200);
+  showToast(`🗑️ 已抹除误录持仓并移出池子（不计入交割胜率）${_hasPatClr ? "，已同步云端" : "；如需同步清理云端持仓请在设置填Token"}`, "info", 3200);
   if (_hasPatClr) atomicPushThreeLedgersToGithubV49(`chore(hold): 抹除误录持仓 ${c}`);
 }
 
@@ -5395,6 +5501,7 @@ function filterCodesByActiveCabinV49(masterKey, subKey, cohortMode) {
     const row = findRowByCodeV49(c);
     const h = (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
     if (V49.dismissedTodaySet && V49.dismissedTodaySet.has(c) && !h && masterKey !== "HOLD") return false;
+    if (V49.permDeletedSet && V49.permDeletedSet.has(c) && !h && masterKey !== "HOLD" && !masterKey.startsWith("YEST_")) return false;
     const lineKey = detectThreeLineKeyV49(row);
     const cohort = detectCohortV49(row);
     const hRec = V49.hunterArchive[c];
@@ -5630,16 +5737,24 @@ function toggleStarFromCardV50(ev, code) {
   const bj = getBjNow();
   if (V49.starSet.has(c)) {
     V49.starSet.delete(c);
+    if (!V49.unstarredTombs) V49.unstarredTombs = {};
+    V49.unstarredTombs[c] = Date.now();
     showToast(`已从⭐自选移出 ${c}`, "info", 1800);
   } else {
     V49.starSet.add(c);
+    if (V49.unstarredTombs) delete V49.unstarredTombs[c];
+    if (V49.permDeletedSet) V49.permDeletedSet.delete(c);
     if (V49.dismissedTodaySet) {
       V49.dismissedTodaySet.delete(c);
       try { localStorage.setItem(`DWL_V50_DISMISSED_${bj.ymd}`, JSON.stringify(Array.from(V49.dismissedTodaySet))); } catch (_) {}
     }
     showToast(`⭐ 已加入长期自选池 ${c}`, "info", 1800);
   }
-  try { localStorage.setItem(KEY_STAR_CODES, JSON.stringify(Array.from(V49.starSet))); } catch (_) {}
+  try {
+    localStorage.setItem(KEY_STAR_CODES, JSON.stringify(Array.from(V49.starSet)));
+    localStorage.setItem(KEY_UNSTAR_TOMBS_V50, JSON.stringify(V49.unstarredTombs || {}));
+    localStorage.setItem(KEY_PERM_DEL_V50, JSON.stringify(Array.from(V49.permDeletedSet || [])));
+  } catch (_) {}
   renderFilterCabinCountsV49();
   renderLeftPoolCardsV49(false);
   if (V49.focusCode === c) refreshRightCabinLiveHeaderAndOb5V49();
@@ -5796,7 +5911,10 @@ function deleteStockFromCardV50(ev, code) {
   const c = normalizeCode6(code);
   if (!c) return;
   const h = (V49.holdingsMap[c] && !V49.holdingsMap[c].sold) ? V49.holdingsMap[c] : null;
-  if (h) return showToast("💼 实盘在持请点「买入/改仓」或进详情平仓，防止误删", "warn", 2400);
+  if (h) {
+    openHoldEditModalForCurrent(c);
+    return showToast("💼 该股当前在实盘持仓中，已为你打开平仓/误录抹除窗口，确认平仓或抹除即可彻底移出", "warn", 3600);
+  }
 
   const bj = getBjNow();
   if (V49.starSet.has(c)) {
@@ -5811,13 +5929,26 @@ function deleteStockFromCardV50(ev, code) {
     delete V49.hunterArchive[c];
     persistHunterArchiveTodayV49();
   }
+  if (!V49.unstarredTombs) V49.unstarredTombs = {};
+  V49.unstarredTombs[c] = Date.now();
   if (!V49.dismissedTodaySet) V49.dismissedTodaySet = new Set();
   V49.dismissedTodaySet.add(c);
-  try { localStorage.setItem(`DWL_V50_DISMISSED_${bj.ymd}`, JSON.stringify(Array.from(V49.dismissedTodaySet))); } catch (_) {}
+  if (!V49.permDeletedSet) V49.permDeletedSet = new Set();
+  V49.permDeletedSet.add(c);
+  try {
+    localStorage.setItem(KEY_UNSTAR_TOMBS_V50, JSON.stringify(V49.unstarredTombs));
+    localStorage.setItem(`DWL_V50_DISMISSED_${bj.ymd}`, JSON.stringify(Array.from(V49.dismissedTodaySet)));
+    localStorage.setItem(KEY_PERM_DEL_V50, JSON.stringify(Array.from(V49.permDeletedSet)));
+  } catch (_) {}
+  const row = findRowByCodeV49(c);
+  if (row) row.user_added = false;
   if (V49.focusCode === c) V49.focusCode = "";
   renderFilterCabinCountsV49();
   renderLeftPoolCardsV49(false);
-  showToast(`🗑️ 已删除 ${c}（今日列表不再显示）`, "info", 1800);
+  showToast(`🗑️ 已彻底删除 ${c}（刷新不再复活）`, "info", 2000);
+  if (getPat() && REPO && REPO.indexOf("/") !== -1) {
+    atomicPushThreeLedgersToGithubV49(`chore(pool): 删除标的 ${c}`);
+  }
 }
 
 function getStockTimingBadgeV50(it, row, hRec) {
@@ -6339,12 +6470,20 @@ function toggleStarCurrentStock() {
   if (!c) return;
   if (V49.starSet.has(c)) {
     V49.starSet.delete(c);
+    if (!V49.unstarredTombs) V49.unstarredTombs = {};
+    V49.unstarredTombs[c] = Date.now();
     showToast(`已从自选移除 ${c}`, "info", 1800);
   } else {
     V49.starSet.add(c);
+    if (V49.unstarredTombs) delete V49.unstarredTombs[c];
+    if (V49.permDeletedSet) V49.permDeletedSet.delete(c);
     showToast(`⭐ 已加入长期自选池 ${c}`, "info", 1800);
   }
-  try { localStorage.setItem(KEY_STAR_CODES, JSON.stringify(Array.from(V49.starSet))); } catch (_) {}
+  try {
+    localStorage.setItem(KEY_STAR_CODES, JSON.stringify(Array.from(V49.starSet)));
+    localStorage.setItem(KEY_UNSTAR_TOMBS_V50, JSON.stringify(V49.unstarredTombs || {}));
+    localStorage.setItem(KEY_PERM_DEL_V50, JSON.stringify(Array.from(V49.permDeletedSet || [])));
+  } catch (_) {}
   refreshRightCabinLiveHeaderAndOb5V49();
   renderFilterCabinCountsV49();
 }
